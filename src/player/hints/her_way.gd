@@ -64,17 +64,40 @@ static func _middle_of_her_sidewalk(map: CityMap, tile: Vector2i, along_x: bool)
 	var centre := (WorldMap.centre_of(tile) + WorldMap.centre_of(other)) * 0.5
 	return centre.y if along_x else centre.x
 
+## The unit step along the axis this way mostly goes in, down the screen or across it (the one fact of which way the street it
+## runs along runs, derived here and nowhere else); down the screen for a way with no direction, as `direction_at()` says.
+func step_along() -> Vector2i:
+	var axis := direction_at(start())
+	if absf(axis.y) > absf(axis.x):
+		return Vector2i(0, 1 if axis.y > 0.0 else -1)
+	return Vector2i(1 if axis.x > 0.0 else -1, 0)
+
+## Which way the street this way runs along runs: `Vector2i.DOWN` or `Vector2i.RIGHT`, the axis of `step_along()`, what
+## `CityMap.street_runs_along()` answers of a tile of that street.
+func street_runs() -> Vector2i:
+	return Vector2i.DOWN if step_along().y != 0 else Vector2i.RIGHT
+
 ## **This way cut at the corner where `route`'s line turns off it**: the first piece of the route's line whose direction
 ## has a cosine under `along_cosine` against this way's own, the line turning onto a crossing street. Where the line only
 ## changes side and goes on along the street (a junction that carries the line from one sidewalk to the other) there is
 ## no corner and the way is whole. What lies past the corner is the route's own business, not her way along this street.
 func until_it_turns_off(route: HerWay, along_cosine: float) -> HerWay:
-	var corner := route._corner_off(direction_at(start()), along_cosine)
+	var corner := corner_off_by(route, along_cosine)
 	if corner == Vector2.INF:
 		return self
 	var axis := direction_at(start())
 	var cut := clampf((corner - start()).dot(axis), 0.0, _length)
 	return HerWay.new(PackedVector2Array([start(), start() + axis * cut]), _is_the_routes)
+
+## **The corner where `route`'s line turns off this way** (`until_it_turns_off()`'s test, as a point): `Vector2.INF` where it
+## does not.
+func corner_off_by(route: HerWay, along_cosine: float) -> Vector2:
+	return route._corner_off(direction_at(start()), along_cosine)
+
+## **Whether `route`'s line turns off this way at a corner** (`until_it_turns_off()`'s test): false where the line keeps along
+## it, a change of side included, so what stands on this street is on the street her way goes on along.
+func is_turned_off_by(route: HerWay, along_cosine: float) -> bool:
+	return corner_off_by(route, along_cosine) != Vector2.INF
 
 ## Where the line first turns off `axis`, the start of the first piece (of a pixel or more) whose direction's cosine
 ## against it is under `along_cosine`; `Vector2.INF` for a line that keeps along it.

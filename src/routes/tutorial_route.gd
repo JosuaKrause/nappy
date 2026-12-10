@@ -294,7 +294,7 @@ func _ground_past_the_first_block() -> Dictionary:
 	return found
 
 static func _box(junction: Vector2i) -> Rect2i:
-	return Rect2i(junction * CityMap.period(), Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
+	return CityMap.junction_box_rect(junction)
 
 # ------------------------------------------------------------------- lessons ---
 

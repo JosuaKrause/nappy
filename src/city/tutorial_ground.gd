@@ -214,8 +214,7 @@ func _work_out_the_paving() -> void:
 	for key in _marked_in_order:
 		_paving.append(StreetNetwork.Segment.new(Vector2i(key.x, key.y), key.z == 0).tile_rect())
 	for junction in _boxes(0):
-		_paving.append(Rect2i(junction * CityMap.period(),
-				Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH)))
+		_paving.append(CityMap.junction_box_rect(junction))
 
 ## Every junction box of both walks from index `from` of each walk's junctions on, and both park
 ## streets' far junctions, each once, in a fixed order.

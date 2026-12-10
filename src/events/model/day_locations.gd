@@ -266,7 +266,7 @@ static func _junction_boxes(map: CityMap, corridor: Corridor) -> Array[Location]
 	keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	var found: Array[Location] = []
 	for junction: Vector2i in keys:
-		var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+		var box := CityMap.junction_box_rect(junction)
 		found.append(_ground_location(map, corridor, box, 0, Location.Kind.JUNCTION, box))
 	return found
 

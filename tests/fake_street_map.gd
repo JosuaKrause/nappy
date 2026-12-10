@@ -9,6 +9,8 @@ extends CityMap
 
 var _ground := {}
 var _closed := {}
+var _obstructed := {}
+var _barred_from := -1
 
 ## Lays `type` on `tile`.
 func lay(tile: Vector2i, type: GameEnums.TileType) -> void:
@@ -17,6 +19,12 @@ func lay(tile: Vector2i, type: GameEnums.TileType) -> void:
 ## Shuts `tile`, as a closure does.
 func close(tile: Vector2i) -> void:
 	_closed[tile] = true
+
+## Stands a solid body on `tile`, as a hard seal's does, and bars the street from its row on down the screen
+## (`is_barred_at()`), the way a seal shuts the street segment it stands on.
+func seal(tile: Vector2i) -> void:
+	_obstructed[tile] = true
+	_barred_from = tile.y
 
 ## Lays a street's corridor: sidewalk, carriageway, sidewalk across it, `length` tiles long from
 ## `first`, running down the screen when `down` is true and across it otherwise. The sidewalk lanes are
@@ -32,6 +40,18 @@ func lay_a_street(first: Vector2i, length: int, down: bool) -> void:
 ## Overrides CityMap.tile_at.
 func tile_at(tile: Vector2i) -> GameEnums.TileType:
 	return _ground.get(tile, GameEnums.TileType.BUILDING)
+
+## Overrides WorldMap.is_obstructed.
+func is_obstructed(tile: Vector2i) -> bool:
+	return _obstructed.has(tile)
+
+## Overrides CityMap.is_barred_at.
+func is_barred_at(tile: Vector2i) -> bool:
+	return _barred_from >= 0 and tile.y >= _barred_from
+
+## Overrides CityMap.is_closed.
+func is_closed(tile: Vector2i) -> bool:
+	return _closed.has(tile)
 
 ## Overrides CityMap.is_open.
 func is_open(tile: Vector2i) -> bool:

@@ -1,0 +1,752 @@
+SHOWS day 2 seed 1000 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1000 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1000 [bare] LINE: thing 756501454086 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1000 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1000 [bare] LINE: nothing
+SHOWS day 2 seed 1001 [bare] LINE: walk_past/fine_room/food_cart 4.6..8.6 | walk_past/fine_room/cafe_tables 23.0..27.0 | way_to_park/-/- 27.1..29.0
+PICTURES day 2 seed 1001 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_past/fine_room/cafe_tables [events/cafe_table] | way_to_park/-/- []
+TEXT day 2 seed 1001 [bare] LINE: longest unbroken stretch 4.0 s from 23.0; frames holding two texts 0
+SAID day 2 seed 1001 [bare] LINE: nothing
+SHOWS day 2 seed 1002 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1002 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1002 [bare] LINE: thing 2171860955313 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1002 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1002 [bare] LINE: nothing
+SHOWS day 2 seed 1003 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1003 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1003 [bare] LINE: thing 2847563327812 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1003 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1003 [bare] LINE: nothing
+SHOWS day 2 seed 1004 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | walk_wide/cross/ice_cream_van 9.9..12.4 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1004 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/cross/ice_cream_van [events/ice_cream_van] | way_to_park/-/- []
+TEXT day 2 seed 1004 [bare] LINE: longest unbroken stretch 4.3 s from 9.9; frames holding two texts 0
+SAID day 2 seed 1004 [bare] LINE: 11.3 cross/ice_cream_van CROSS stood 2.9 s
+SHOWS day 2 seed 1005 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1005 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1005 [bare] LINE: thing 4231700426863 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1005 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1005 [bare] LINE: nothing
+SHOWS day 2 seed 1006 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1006 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1006 [bare] LINE: thing 4954613885383 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1006 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1006 [bare] LINE: nothing
+SHOWS day 2 seed 1007 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1007 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1007 [bare] LINE: thing 5638738425796 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1007 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1007 [bare] LINE: nothing
+SHOWS day 2 seed 1008 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1008 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1008 [bare] LINE: thing 6294140371690 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1008 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1008 [bare] LINE: nothing
+SHOWS day 2 seed 1009 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1009 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1009 [bare] LINE: thing 6977157611030 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1009 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1009 [bare] LINE: nothing
+SHOWS day 2 seed 1010 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1010 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1010 [bare] LINE: thing 7711949341460 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1010 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1010 [bare] LINE: nothing
+SHOWS day 2 seed 1011 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1011 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1011 [bare] LINE: thing 8352553773254 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1011 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1011 [bare] LINE: nothing
+SHOWS day 2 seed 1012 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1012 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1012 [bare] LINE: thing 9002519906197 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1012 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1012 [bare] LINE: nothing
+SHOWS day 2 seed 1013 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1013 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1013 [bare] LINE: thing 9741807918951 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1013 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1013 [bare] LINE: nothing
+SHOWS day 2 seed 1014 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | walk_wide/keep_away/leaf_blower 10.6..12.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1014 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1014 [bare] LINE: thing 10372631240968 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1014 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1014 [bare] LINE: 11.4 keep_away/leaf_blower PLAIN stood 2.9 s
+SHOWS day 2 seed 1015 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1015 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1015 [bare] LINE: thing 10979496707753 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1015 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1015 [bare] LINE: nothing
+SHOWS day 2 seed 1016 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1016 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1016 [bare] LINE: thing 11690297015645 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1016 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1016 [bare] LINE: nothing
+SHOWS day 2 seed 1017 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1017 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1017 [bare] LINE: thing 12401986522205 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1017 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1017 [bare] LINE: nothing
+SHOWS day 2 seed 1018 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1018 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1018 [bare] LINE: thing 13081849628864 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1018 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1018 [bare] LINE: nothing
+SHOWS day 2 seed 1019 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1019 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1019 [bare] LINE: thing 13808722528256 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1019 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1019 [bare] LINE: nothing
+SHOWS day 2 seed 1020 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1020 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1020 [bare] LINE: thing 14498349994858 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1020 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1020 [bare] LINE: nothing
+SHOWS day 2 seed 1021 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1021 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1021 [bare] LINE: thing 15197523678772 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1021 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1021 [bare] LINE: nothing
+SHOWS day 2 seed 1022 [bare] LINE: walk_past/fine_room/food_cart 4.9..7.1 | walk_wide/not_that_way/car_accident 7.1..10.1 | walk_wide/cross/leaf_blower 10.1..12.4 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1022 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1022 [bare] LINE: thing 15882201860287 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1022 [bare] LINE: longest unbroken stretch 9.3 s from 4.9; frames holding two texts 0
+SAID day 2 seed 1022 [bare] LINE: 11.3 cross/leaf_blower CROSS stood 2.9 s
+SHOWS day 2 seed 1023 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1023 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1023 [bare] LINE: thing 16500928827307 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1023 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1023 [bare] LINE: nothing
+SHOWS day 2 seed 1024 [bare] LINE: walk_past/fine_room/food_cart 4.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1024 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1024 [bare] LINE: thing 17281153243445 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1024 [bare] LINE: longest unbroken stretch 6.2 s from 4.9; frames holding two texts 0
+SAID day 2 seed 1024 [bare] LINE: nothing
+SHOWS day 2 seed 1025 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1025 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1025 [bare] LINE: thing 17945346455641 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1025 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1025 [bare] LINE: nothing
+SHOWS day 2 seed 1026 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1026 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1026 [bare] LINE: thing 18671934117503 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1026 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1026 [bare] LINE: nothing
+SHOWS day 2 seed 1027 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1027 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/not_that_way/cafe_tables [events/cafe_table] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1027 [bare] LINE: thing 19335271698435 car_accident sorted at 6.5, thought said at 6.5 | thing 19357467954418 cafe_tables sorted at 11.7, thought said at 11.7 | kept
+TEXT day 2 seed 1027 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1027 [bare] LINE: nothing
+SHOWS day 2 seed 1028 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | walk_wide/cross/leaf_blower 10.1..12.4 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1028 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 2 seed 1028 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SAID day 2 seed 1028 [bare] LINE: nothing
+SHOWS day 2 seed 1029 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1029 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1029 [bare] LINE: thing 20715197701175 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1029 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1029 [bare] LINE: nothing
+SHOWS day 2 seed 1030 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1030 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1030 [bare] LINE: thing 21381437735048 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1030 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1030 [bare] LINE: nothing
+SHOWS day 2 seed 1031 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1031 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1031 [bare] LINE: thing 22125154934425 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1031 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1031 [bare] LINE: nothing
+SHOWS day 2 seed 1032 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1032 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1032 [bare] LINE: thing 22776597470033 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1032 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1032 [bare] LINE: nothing
+SHOWS day 2 seed 1033 [bare] LINE: walk_past/fine_room/food_cart 4.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1033 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1033 [bare] LINE: thing 23439750488788 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1033 [bare] LINE: longest unbroken stretch 6.2 s from 4.9; frames holding two texts 0
+SAID day 2 seed 1033 [bare] LINE: nothing
+SHOWS day 2 seed 1034 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1034 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1034 [bare] LINE: thing 24128337748784 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1034 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1034 [bare] LINE: nothing
+SHOWS day 2 seed 1035 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1035 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1035 [bare] LINE: thing 24846268389081 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1035 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1035 [bare] LINE: nothing
+SHOWS day 2 seed 1036 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1036 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1036 [bare] LINE: thing 25614010560837 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1036 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1036 [bare] LINE: nothing
+SHOWS day 2 seed 1037 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/pigeon_flock 22.1..26.1 | way_to_park/-/- 26.2..29.6
+PICTURES day 2 seed 1037 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/pigeon_flock [events/pigeon] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1037 [bare] LINE: thing 26333098820850 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1037 [bare] LINE: longest unbroken stretch 7.5 s from 22.1; frames holding two texts 0
+SAID day 2 seed 1037 [bare] LINE: 24.8 cross/pigeon_flock CROSS stood 2.9 s
+SHOWS day 2 seed 1038 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1038 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1038 [bare] LINE: thing 27078594423669 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1038 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1038 [bare] LINE: nothing
+SHOWS day 2 seed 1039 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1039 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1039 [bare] LINE: thing 27713964364646 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1039 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1039 [bare] LINE: nothing
+SHOWS day 2 seed 1040 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1040 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1040 [bare] LINE: thing 28398659322347 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1040 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1040 [bare] LINE: nothing
+SHOWS day 2 seed 1041 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1041 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1041 [bare] LINE: thing 29120381610784 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1041 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1041 [bare] LINE: nothing
+SHOWS day 2 seed 1042 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/leaf_blower 23.4..27.4 | way_to_park/-/- 27.5..29.6
+PICTURES day 2 seed 1042 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1042 [bare] LINE: thing 29788802660631 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1042 [bare] LINE: longest unbroken stretch 6.2 s from 23.4; frames holding two texts 0
+SAID day 2 seed 1042 [bare] LINE: 25.3 cross/leaf_blower CROSS stood 3.0 s
+SHOWS day 2 seed 1043 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1043 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1043 [bare] LINE: thing 30533190956682 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1043 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1043 [bare] LINE: nothing
+SHOWS day 2 seed 1044 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1044 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1044 [bare] LINE: thing 31211779025858 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1044 [bare] LINE: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 1044 [bare] LINE: nothing
+SHOWS day 2 seed 1045 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | walk_wide/between/homeless_yeller 16.4..19.3 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1045 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1045 [bare] LINE: thing 31903973384430 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1045 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1045 [bare] LINE: 18.2 between/homeless_yeller PLAIN stood 2.9 s
+SHOWS day 2 seed 1046 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1046 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1046 [bare] LINE: thing 32614052298472 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1046 [bare] LINE: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 1046 [bare] LINE: nothing
+SHOWS day 2 seed 1047 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1047 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1047 [bare] LINE: thing 33319601337027 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1047 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1047 [bare] LINE: nothing
+SHOWS day 2 seed 1048 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/keep_away/leaf_blower 11.2..13.9 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1048 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1048 [bare] LINE: thing 34070918626925 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1048 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1048 [bare] LINE: 12.8 keep_away/leaf_blower PLAIN stood 2.9 s
+SHOWS day 2 seed 1049 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1049 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1049 [bare] LINE: thing 34756100120554 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1049 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1049 [bare] LINE: nothing
+SHOWS day 2 seed 1050 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1050 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1050 [bare] LINE: thing 35440962833361 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1050 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1050 [bare] LINE: nothing
+SHOWS day 2 seed 1051 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/not_that_way/market_stall 11.2..15.2 | walk_past/fine_room/cafe_tables 22.5..26.5 | way_to_park/-/- 26.6..29.6
+PICTURES day 2 seed 1051 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/not_that_way/market_stall [events/stall] | walk_past/fine_room/cafe_tables [events/cafe_table] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1051 [bare] LINE: thing 36150739736730 car_accident sorted at 7.1, thought said at 7.1 | thing 36169010142264 market_stall sorted at 10.9, thought said at 11.2 | kept
+TEXT day 2 seed 1051 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1051 [bare] LINE: nothing
+SHOWS day 2 seed 1052 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1052 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1052 [bare] LINE: thing 36832616129121 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1052 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1052 [bare] LINE: nothing
+SHOWS day 2 seed 1053 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1053 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1053 [bare] LINE: thing 37485182746035 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1053 [bare] LINE: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 1053 [bare] LINE: nothing
+SHOWS day 2 seed 1054 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1054 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1054 [bare] LINE: thing 38195077089872 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1054 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1054 [bare] LINE: nothing
+SHOWS day 2 seed 1055 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1055 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1055 [bare] LINE: thing 38870930452196 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1055 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1055 [bare] LINE: nothing
+SHOWS day 2 seed 1056 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1056 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1056 [bare] LINE: thing 39659040178711 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1056 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1056 [bare] LINE: nothing
+SHOWS day 2 seed 1057 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1057 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1057 [bare] LINE: thing 40293319579922 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1057 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1057 [bare] LINE: nothing
+SHOWS day 2 seed 1058 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1058 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1058 [bare] LINE: thing 40944158136344 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1058 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1058 [bare] LINE: nothing
+SHOWS day 2 seed 1059 [bare] LINE: walk_wide/cross/homeless_yeller 1.4..5.4 | walk_past/fine_room/food_cart 7.4..11.4 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1059 [bare] LINE: walk_wide/cross/homeless_yeller [events/yeller] | walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1059 [bare] LINE: thing 41598620563424 car_accident sorted at 7.1, thought not said | kept
+TEXT day 2 seed 1059 [bare] LINE: longest unbroken stretch 4.9 s from 1.4; frames holding two texts 0
+SAID day 2 seed 1059 [bare] LINE: 3.3 cross/homeless_yeller CROSS stood 3.0 s
+SHOWS day 2 seed 1060 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1060 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1060 [bare] LINE: thing 42270900369917 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1060 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1060 [bare] LINE: nothing
+SHOWS day 2 seed 1061 [bare] LINE: walk_past/fine_room/cafe_tables 16.0..20.0 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1061 [bare] LINE: walk_past/fine_room/cafe_tables [events/cafe_table] | way_to_park/-/- []
+TEXT day 2 seed 1061 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1061 [bare] LINE: nothing
+SHOWS day 2 seed 1062 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1062 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1062 [bare] LINE: thing 43620174423197 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1062 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1062 [bare] LINE: nothing
+SHOWS day 2 seed 1063 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | walk_past/fine_room/cafe_tables 16.0..20.0 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1063 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | walk_past/fine_room/cafe_tables [events/cafe_table] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1063 [bare] LINE: thing 44282589253207 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1063 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1063 [bare] LINE: nothing
+SHOWS day 2 seed 1064 [bare] LINE: walk_past/fine_room/food_cart 4.9..8.9 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1064 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+TEXT day 2 seed 1064 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SAID day 2 seed 1064 [bare] LINE: nothing
+SHOWS day 2 seed 1065 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1065 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1065 [bare] LINE: thing 45608157059775 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1065 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1065 [bare] LINE: nothing
+SHOWS day 2 seed 1066 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1066 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1066 [bare] LINE: thing 46353434548901 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1066 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1066 [bare] LINE: nothing
+SHOWS day 2 seed 1067 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1067 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1067 [bare] LINE: thing 47068596953637 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1067 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1067 [bare] LINE: nothing
+SHOWS day 2 seed 1068 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/ice_cream_van 23.2..27.2 | way_to_park/-/- 27.3..29.6
+PICTURES day 2 seed 1068 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/ice_cream_van [events/ice_cream_van] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1068 [bare] LINE: thing 47756697698118 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1068 [bare] LINE: longest unbroken stretch 6.4 s from 23.2; frames holding two texts 0
+SAID day 2 seed 1068 [bare] LINE: 25.1 cross/ice_cream_van CROSS stood 3.0 s
+SHOWS day 2 seed 1069 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1069 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1069 [bare] LINE: thing 48376783605489 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1069 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1069 [bare] LINE: nothing
+SHOWS day 2 seed 1070 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1070 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1070 [bare] LINE: thing 49038460221469 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1070 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1070 [bare] LINE: nothing
+SHOWS day 2 seed 1071 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1071 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1071 [bare] LINE: thing 49728876212963 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1071 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1071 [bare] LINE: nothing
+SHOWS day 2 seed 1072 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1072 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1072 [bare] LINE: thing 50372433455200 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1072 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1072 [bare] LINE: nothing
+SHOWS day 2 seed 1073 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1073 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1073 [bare] LINE: thing 51034412063159 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1073 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1073 [bare] LINE: nothing
+SHOWS day 2 seed 1074 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1074 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1074 [bare] LINE: thing 51699561569011 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1074 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1074 [bare] LINE: nothing
+SHOWS day 2 seed 1075 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1075 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1075 [bare] LINE: thing 52371103197761 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1075 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1075 [bare] LINE: nothing
+SHOWS day 2 seed 1076 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1076 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1076 [bare] LINE: thing 53125490711765 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1076 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1076 [bare] LINE: nothing
+SHOWS day 2 seed 1077 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_past/fine_room/cafe_tables 22.5..26.5 | way_to_park/-/- 26.6..29.6
+PICTURES day 2 seed 1077 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_past/fine_room/cafe_tables [events/cafe_table] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1077 [bare] LINE: thing 53828808375939 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1077 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1077 [bare] LINE: nothing
+SHOWS day 2 seed 1078 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1078 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1078 [bare] LINE: thing 54573398011596 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1078 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1078 [bare] LINE: nothing
+SHOWS day 2 seed 1079 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1079 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1079 [bare] LINE: thing 55317081627886 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1079 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1079 [bare] LINE: nothing
+SHOWS day 2 seed 1080 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/ice_cream_van 23.2..27.2 | way_to_park/-/- 27.3..29.6
+PICTURES day 2 seed 1080 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/ice_cream_van [events/ice_cream_van] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1080 [bare] LINE: thing 55946160147752 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1080 [bare] LINE: longest unbroken stretch 6.4 s from 23.2; frames holding two texts 0
+SAID day 2 seed 1080 [bare] LINE: 25.1 cross/ice_cream_van CROSS stood 3.0 s
+SHOWS day 2 seed 1081 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1081 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1081 [bare] LINE: thing 56654661973845 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1081 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1081 [bare] LINE: nothing
+SHOWS day 2 seed 1082 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_past/fine_room/cafe_tables 22.5..26.5 | way_to_park/-/- 26.6..29.6
+PICTURES day 2 seed 1082 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_past/fine_room/cafe_tables [events/cafe_table] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1082 [bare] LINE: thing 57314660849982 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1082 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1082 [bare] LINE: nothing
+SHOWS day 2 seed 1083 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1083 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1083 [bare] LINE: thing 57979558693366 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1083 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1083 [bare] LINE: nothing
+SHOWS day 2 seed 1084 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1084 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1084 [bare] LINE: thing 58729030514862 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1084 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1084 [bare] LINE: nothing
+SHOWS day 2 seed 1085 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1085 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1085 [bare] LINE: thing 59431123463537 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1085 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1085 [bare] LINE: nothing
+SHOWS day 2 seed 1086 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1086 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1086 [bare] LINE: thing 60134021687140 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1086 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1086 [bare] LINE: nothing
+SHOWS day 2 seed 1087 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1087 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1087 [bare] LINE: thing 60877101360935 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1087 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1087 [bare] LINE: nothing
+SHOWS day 2 seed 1088 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1088 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1088 [bare] LINE: thing 61613839250215 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1088 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1088 [bare] LINE: nothing
+SHOWS day 2 seed 1089 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1089 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1089 [bare] LINE: thing 62321015698054 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1089 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1089 [bare] LINE: nothing
+SHOWS day 2 seed 1090 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1090 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1090 [bare] LINE: thing 62970394615078 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1090 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1090 [bare] LINE: nothing
+SHOWS day 2 seed 1091 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/keep_away/leaf_blower 11.2..13.9 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1091 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1091 [bare] LINE: thing 63633849630403 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1091 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1091 [bare] LINE: 12.8 keep_away/leaf_blower PLAIN stood 2.9 s
+SHOWS day 2 seed 1092 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1092 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1092 [bare] LINE: thing 64288211382161 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1092 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1092 [bare] LINE: nothing
+SHOWS day 2 seed 1093 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..10.1 | walk_wide/cross/leaf_blower 10.1..12.4 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1093 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1093 [bare] LINE: thing 64964047961505 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1093 [bare] LINE: longest unbroken stretch 8.6 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1093 [bare] LINE: 11.3 cross/leaf_blower CROSS stood 2.9 s
+SHOWS day 2 seed 1094 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | walk_wide/keep_away/leaf_blower 10.6..12.3 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1094 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1094 [bare] LINE: thing 65668137405224 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1094 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1094 [bare] LINE: 11.2 keep_away/leaf_blower PLAIN stood 2.9 s
+SHOWS day 2 seed 1095 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1095 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1095 [bare] LINE: thing 66375246727323 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1095 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1095 [bare] LINE: nothing
+SHOWS day 2 seed 1096 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1096 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1096 [bare] LINE: thing 67056300991060 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1096 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1096 [bare] LINE: nothing
+SHOWS day 2 seed 1097 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_past/fine_quiet/construction 15.1..19.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1097 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_past/fine_quiet/construction [events/barrier_segment] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1097 [bare] LINE: thing 67697777889515 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1097 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1097 [bare] LINE: nothing
+SHOWS day 2 seed 1098 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1098 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1098 [bare] LINE: thing 68368463848051 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1098 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1098 [bare] LINE: nothing
+SHOWS day 2 seed 1099 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1099 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1099 [bare] LINE: thing 69039015644103 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1099 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1099 [bare] LINE: nothing
+SHOWS day 2 seed 1100 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1100 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1100 [bare] LINE: thing 69752164765454 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1100 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1100 [bare] LINE: nothing
+SHOWS day 2 seed 1101 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1101 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+TEXT day 2 seed 1101 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SAID day 2 seed 1101 [bare] LINE: nothing
+SHOWS day 2 seed 1102 [bare] LINE: walk_wide/keep_away/leaf_blower 10.0..12.3 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1102 [bare] LINE: walk_wide/keep_away/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 2 seed 1102 [bare] LINE: longest unbroken stretch 4.1 s from 10.0; frames holding two texts 0
+SAID day 2 seed 1102 [bare] LINE: 11.2 keep_away/leaf_blower PLAIN stood 2.9 s
+SHOWS day 2 seed 1103 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..10.1 | walk_wide/cross/leaf_blower 10.1..12.4 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1103 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1103 [bare] LINE: thing 71798867677216 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1103 [bare] LINE: longest unbroken stretch 8.6 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1103 [bare] LINE: 11.3 cross/leaf_blower CROSS stood 2.9 s
+SHOWS day 2 seed 1104 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1104 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1104 [bare] LINE: thing 72456769417722 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1104 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1104 [bare] LINE: nothing
+SHOWS day 2 seed 1105 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1105 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1105 [bare] LINE: thing 73126700426616 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1105 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1105 [bare] LINE: nothing
+SHOWS day 2 seed 1106 [bare] LINE: walk_past/fine_room/food_cart 4.6..8.6 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1106 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+TEXT day 2 seed 1106 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1106 [bare] LINE: nothing
+SHOWS day 2 seed 1107 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1107 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1107 [bare] LINE: thing 74496073579761 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1107 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1107 [bare] LINE: nothing
+SHOWS day 2 seed 1108 [bare] LINE: walk_past/fine_room/food_cart 4.3..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1108 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1108 [bare] LINE: thing 75218718610489 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1108 [bare] LINE: longest unbroken stretch 6.2 s from 4.3; frames holding two texts 0
+SAID day 2 seed 1108 [bare] LINE: nothing
+SHOWS day 2 seed 1109 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1109 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1109 [bare] LINE: thing 75898581722075 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1109 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1109 [bare] LINE: nothing
+SHOWS day 2 seed 1110 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1110 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1110 [bare] LINE: thing 76511319205738 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1110 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1110 [bare] LINE: nothing
+SHOWS day 2 seed 1111 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1111 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1111 [bare] LINE: thing 77198849525970 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1111 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1111 [bare] LINE: nothing
+SHOWS day 2 seed 1112 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..10.1 | walk_wide/cross/leaf_blower 10.1..12.4 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1112 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1112 [bare] LINE: thing 77835695875523 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1112 [bare] LINE: longest unbroken stretch 8.6 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1112 [bare] LINE: 11.3 cross/leaf_blower CROSS stood 2.9 s
+SHOWS day 2 seed 1113 [bare] LINE: walk_wide/keep_away/leaf_blower 1.5..3.1 | walk_past/fine_room/food_cart 5.1..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1113 [bare] LINE: walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1113 [bare] LINE: thing 78496600736477 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1113 [bare] LINE: longest unbroken stretch 5.4 s from 5.1; frames holding two texts 0
+SAID day 2 seed 1113 [bare] LINE: nothing
+SHOWS day 2 seed 1114 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1114 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1114 [bare] LINE: thing 79160357738208 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1114 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1114 [bare] LINE: nothing
+SHOWS day 2 seed 1115 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1115 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1115 [bare] LINE: thing 79835321894134 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1115 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1115 [bare] LINE: nothing
+SHOWS day 2 seed 1116 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/leaf_blower 23.4..27.4 | way_to_park/-/- 27.5..29.6
+PICTURES day 2 seed 1116 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1116 [bare] LINE: thing 80451834258608 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1116 [bare] LINE: longest unbroken stretch 6.2 s from 23.4; frames holding two texts 0
+SAID day 2 seed 1116 [bare] LINE: 25.8 cross/leaf_blower CROSS stood 2.9 s
+SHOWS day 2 seed 1117 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1117 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1117 [bare] LINE: thing 81148592036566 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1117 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1117 [bare] LINE: nothing
+SHOWS day 2 seed 1118 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | walk_wide/cross/leaf_blower 10.9..13.2 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1118 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1118 [bare] LINE: thing 81846859781307 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1118 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1118 [bare] LINE: nothing
+SHOWS day 2 seed 1119 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1119 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1119 [bare] LINE: thing 82663121663331 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1119 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1119 [bare] LINE: nothing
+SHOWS day 2 seed 1120 [bare] LINE: way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1120 [bare] LINE: way_to_park/-/- []
+TEXT day 2 seed 1120 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1120 [bare] LINE: nothing
+SHOWS day 2 seed 1121 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1121 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1121 [bare] LINE: thing 84003268908805 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1121 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1121 [bare] LINE: nothing
+SHOWS day 2 seed 1122 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1122 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1122 [bare] LINE: thing 84620016151132 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1122 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1122 [bare] LINE: nothing
+SHOWS day 2 seed 1123 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1123 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1123 [bare] LINE: thing 85259563626108 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1123 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1123 [bare] LINE: nothing
+SHOWS day 2 seed 1124 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1124 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1124 [bare] LINE: thing 86035191075071 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1124 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1124 [bare] LINE: nothing
+SHOWS day 2 seed 1125 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1125 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1125 [bare] LINE: thing 86708662105772 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1125 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1125 [bare] LINE: nothing
+SHOWS day 2 seed 1126 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1126 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1126 [bare] LINE: thing 87443135051148 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1126 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1126 [bare] LINE: nothing
+SHOWS day 2 seed 1127 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1127 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1127 [bare] LINE: thing 88081659103127 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1127 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1127 [bare] LINE: nothing
+SHOWS day 2 seed 1128 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | walk_wide/keep_away/leaf_blower 10.6..12.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1128 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1128 [bare] LINE: thing 88691494154819 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1128 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1128 [bare] LINE: 11.4 keep_away/leaf_blower PLAIN stood 2.9 s
+SHOWS day 2 seed 1129 [bare] LINE: way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1129 [bare] LINE: way_to_park/-/- []
+TEXT day 2 seed 1129 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SAID day 2 seed 1129 [bare] LINE: nothing
+SHOWS day 2 seed 1130 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1130 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1130 [bare] LINE: thing 90021105295829 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1130 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1130 [bare] LINE: nothing
+SHOWS day 2 seed 1131 [bare] LINE: walk_past/fine_room/food_cart 5.0..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1131 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1131 [bare] LINE: thing 90666608685128 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1131 [bare] LINE: longest unbroken stretch 5.5 s from 5.0; frames holding two texts 0
+SAID day 2 seed 1131 [bare] LINE: nothing
+SHOWS day 2 seed 1132 [bare] LINE: walk_past/fine_room/food_cart 4.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/keep_away/leaf_blower 11.2..13.7 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1132 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1132 [bare] LINE: thing 91343753896132 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1132 [bare] LINE: longest unbroken stretch 6.2 s from 4.9; frames holding two texts 0
+SAID day 2 seed 1132 [bare] LINE: 12.6 keep_away/leaf_blower PLAIN stood 2.9 s
+SHOWS day 2 seed 1133 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1133 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1133 [bare] LINE: thing 92097218663382 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1133 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1133 [bare] LINE: nothing
+SHOWS day 2 seed 1134 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1134 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+TEXT day 2 seed 1134 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SAID day 2 seed 1134 [bare] LINE: nothing
+SHOWS day 2 seed 1135 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1135 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1135 [bare] LINE: thing 93492747500927 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1135 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1135 [bare] LINE: nothing
+SHOWS day 2 seed 1136 [bare] LINE: walk_wide/cross/homeless_yeller 2.2..5.8 | walk_past/fine_room/food_cart 7.8..11.8 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1136 [bare] LINE: walk_wide/cross/homeless_yeller [events/yeller] | walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1136 [bare] LINE: thing 94170798682756 car_accident sorted at 7.1, thought not said | kept
+TEXT day 2 seed 1136 [bare] LINE: longest unbroken stretch 4.9 s from 2.2; frames holding two texts 0
+SAID day 2 seed 1136 [bare] LINE: 4.1 cross/homeless_yeller CROSS stood 3.0 s
+SHOWS day 2 seed 1137 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1137 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1137 [bare] LINE: thing 94900389470410 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1137 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1137 [bare] LINE: nothing
+SHOWS day 2 seed 1138 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1138 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1138 [bare] LINE: thing 95558006014276 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1138 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1138 [bare] LINE: nothing
+SHOWS day 2 seed 1139 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1139 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1139 [bare] LINE: thing 96204214037029 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1139 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1139 [bare] LINE: nothing
+SHOWS day 2 seed 1140 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1140 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1140 [bare] LINE: thing 96967761919617 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1140 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1140 [bare] LINE: nothing
+SHOWS day 2 seed 1141 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1141 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1141 [bare] LINE: thing 97590481849538 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1141 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1141 [bare] LINE: nothing
+SHOWS day 2 seed 1142 [bare] LINE: walk_past/fine_room/food_cart 4.3..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1142 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1142 [bare] LINE: thing 98264170953729 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1142 [bare] LINE: longest unbroken stretch 6.2 s from 4.3; frames holding two texts 0
+SAID day 2 seed 1142 [bare] LINE: nothing
+SHOWS day 2 seed 1143 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1143 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1143 [bare] LINE: thing 98928867435488 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1143 [bare] LINE: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 1143 [bare] LINE: nothing
+SHOWS day 2 seed 1144 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1144 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1144 [bare] LINE: thing 99663810201477 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1144 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1144 [bare] LINE: nothing
+SHOWS day 2 seed 1145 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1145 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1145 [bare] LINE: thing 100432491889358 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1145 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1145 [bare] LINE: nothing
+SHOWS day 2 seed 1146 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | walk_past/fine_room/cafe_tables 14.6..18.6 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1146 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_past/fine_room/cafe_tables [events/cafe_table] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1146 [bare] LINE: thing 101139752230534 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1146 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 1146 [bare] LINE: nothing
+SHOWS day 2 seed 1147 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1147 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1147 [bare] LINE: thing 101811360963788 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1147 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1147 [bare] LINE: nothing
+SHOWS day 2 seed 1148 [bare] LINE: walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.3..28.3
+PICTURES day 2 seed 1148 [bare] LINE: walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1148 [bare] LINE: thing 102499243592580 car_accident sorted at 6.5, thought said at 6.5 | kept
+TEXT day 2 seed 1148 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SAID day 2 seed 1148 [bare] LINE: nothing
+SHOWS day 2 seed 1149 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.5..27.5
+PICTURES day 2 seed 1149 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1149 [bare] LINE: thing 103211839063207 car_accident sorted at 7.1, thought said at 7.1 | kept
+TEXT day 2 seed 1149 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 1149 [bare] LINE: nothing
+HELD day 2 [bare] LINE, 150 walks: said the cross text 12; said the plain text 8; said both 0; nothing counted 130 (no moment 130, a refunded line only 0); walks with a refunded line 0; a refunded plain line then the cross text 0; frames holding two texts 0
+HELDNONE day 2 LINE: seeds with no moment: 1000 none 1001 none 1002 none 1003 none 1005 none 1006 none 1007 none 1008 none 1009 none 1010 none 1011 none 1012 none 1013 none 1015 none 1016 none 1017 none 1018 none 1019 none 1020 none 1021 none 1023 none 1024 none 1025 none 1026 none 1027 none 1028 none 1029 none 1030 none 1031 none 1032 none 1033 none 1034 none 1035 none 1036 none 1038 none 1039 none 1040 none 1041 none 1043 none 1044 none 1046 none 1047 none 1049 none 1050 none 1051 none 1052 none 1053 none 1054 none 1055 none 1056 none 1057 none 1058 none 1060 none 1061 none 1062 none 1063 none 1064 none 1065 none 1066 none 1067 none 1069 none 1070 none 1071 none 1072 none 1073 none 1074 none 1075 none 1076 none 1077 none 1078 none 1079 none 1081 none 1082 none 1083 none 1084 none 1085 none 1086 none 1087 none 1088 none 1089 none 1090 none 1092 none 1095 none 1096 none 1097 none 1098 none 1099 none 1100 none 1101 none 1104 none 1105 none 1106 none 1107 none 1108 none 1109 none 1110 none 1111 none 1113 none 1114 none 1115 none 1117 none 1118 none 1119 none 1120 none 1121 none 1122 none 1123 none 1124 none 1125 none 1126 none 1127 none 1129 none 1130 none 1131 none 1133 none 1134 none 1135 none 1137 none 1138 none 1139 none 1140 none 1141 none 1142 none 1143 none 1144 none 1145 none 1146 none 1147 none 1148 none 1149 none
+NTWSUMMARY day 2 [bare] LINE, 150 walks: a not-that-way thought said on 137; lost (another thing of its row passed with no thought) on 0: 
+BLOCKEDSUMMARY day 2 [bare] LINE, 150 walks: the cross_street thought on 0 (a second one on 0); first one's way: none
+BLOCKEDROWS day 2 LINE: by row none
+BLOCKEDSETS day 2 LINE: by the rows asking together none
+BLOCKEDROWWAY day 2 LINE: by row and way none
+BLOCKEDNONE day 2 LINE: no body found for seeds 
+FIRSTASKSUMMARY day 2 [bare] LINE, 150 walks: the watcher asked after the crossing on 0; its first asker is the one the thought is up for on 0; no thought followed on 0; seconds from the first ask to the thought: none
+FIRSTASKROWS day 2 LINE: by row none
+FIRSTASKSETS day 2 LINE: by the rows asking together none
+FIRSTASKHOLDERS day 2 LINE: the line held by none
+DOGSENTSUMMARY day 2 [bare] LINE, 150 walks: sent on 0; sent more than 0.3 s after the mark on 0: none; never sent: 1000 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010 1011 1012 1013 1014 1015 1016 1017 1018 1019 1020 1021 1022 1023 1024 1025 1026 1027 1028 1029 1030 1031 1032 1033 1034 1035 1036 1037 1038 1039 1040 1041 1042 1043 1044 1045 1046 1047 1048 1049 1050 1051 1052 1053 1054 1055 1056 1057 1058 1059 1060 1061 1062 1063 1064 1065 1066 1067 1068 1069 1070 1071 1072 1073 1074 1075 1076 1077 1078 1079 1080 1081 1082 1083 1084 1085 1086 1087 1088 1089 1090 1091 1092 1093 1094 1095 1096 1097 1098 1099 1100 1101 1102 1103 1104 1105 1106 1107 1108 1109 1110 1111 1112 1113 1114 1115 1116 1117 1118 1119 1120 1121 1122 1123 1124 1125 1126 1127 1128 1129 1130 1131 1132 1133 1134 1135 1136 1137 1138 1139 1140 1141 1142 1143 1144 1145 1146 1147 1148 1149

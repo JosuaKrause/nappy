@@ -1,0 +1,924 @@
+DOGSENT day 1 seed 1000 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1000 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1000 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/cross/leaf_blower 10.1..12.4 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1000 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1000 [bare] LINE: longest unbroken stretch 12.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1000 [bare] LINE: 8.5 cross/dog_walker CROSS stood 1.6 s
+DOGSENT day 1 seed 1001 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1001 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1001 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1001 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/not_that_way/cafe_tables [events/cafe_table] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1001 [bare] LINE: thing 1518572936848 cafe_tables sorted at 11.7, thought said at 11.7 | kept
+TEXT day 1 seed 1001 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1001 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1002 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1002 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1002 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1002 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1002 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1002 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1003 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1003 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1003 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1003 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1003 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1003 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1004 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1004 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1004 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1004 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1004 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1004 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1005 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1005 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1005 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/keep_away/leaf_blower 16.3..17.4 | walk_wide/between/homeless_yeller 17.4..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1005 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1005 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1005 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1006 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1006 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1006 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1006 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1006 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1006 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1007 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1007 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1007 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1007 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1007 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1007 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1008 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1008 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1008 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1008 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1008 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1008 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1009 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1009 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1009 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1009 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1009 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1009 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1010 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1010 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1010 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1010 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1010 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1010 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1011 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1011 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1011 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1011 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1011 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1011 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1012 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1012 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1012 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1012 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1012 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1012 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1013 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1013 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1013 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1013 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1013 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1013 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1014 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1014 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1014 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1014 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1014 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1014 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1015 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1015 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1015 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1015 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1015 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1015 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1016 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1016 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1016 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1016 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1016 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1016 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1017 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1017 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1017 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1017 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1017 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1017 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1018 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1018 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1018 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..20.6 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1018 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1018 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1018 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1019 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1019 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1019 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1019 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1019 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1019 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1020 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1020 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1020 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1020 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1020 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1020 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1021 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1021 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1021 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1021 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1021 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1021 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1022 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1022 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1022 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1022 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1022 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1022 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1023 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1023 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1023 [bare] LINE: walk_wide/between/homeless_yeller 1.0..4.6 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1023 [bare] LINE: walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1023 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1023 [bare] LINE: 2.9 between/homeless_yeller PLAIN stood 2.4 s | 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1024 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1024 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1024 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1024 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1024 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1024 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1025 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1025 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1025 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1025 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1025 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1025 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1026 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1026 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1026 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1026 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1026 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1026 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1027 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1027 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1027 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1027 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1027 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1027 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1028 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1028 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1028 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/cross/leaf_blower 10.1..12.4 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1028 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1028 [bare] LINE: longest unbroken stretch 12.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1028 [bare] LINE: 8.5 cross/dog_walker CROSS stood 1.6 s
+DOGSENT day 1 seed 1029 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1029 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1029 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1029 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1029 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1029 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1030 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1030 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1030 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..22.2 | walk_wide/keep_away/leaf_blower 22.2..23.8
+PICTURES day 1 seed 1030 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- [] | walk_wide/keep_away/leaf_blower [events/leaf_blower]
+NOTTHATWAY day 1 seed 1030 [bare] LINE: thing 22155085505035 cafe_tables sorted at 6.2, thought not said | kept
+TEXT day 1 seed 1030 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1030 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1031 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1031 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1031 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1031 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1031 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1031 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1032 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1032 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1032 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1032 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1032 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1032 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1033 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1033 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1033 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1033 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1033 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1033 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1034 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1034 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1034 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1034 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1034 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1034 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1035 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1035 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1035 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1035 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1035 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1035 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1036 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1036 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1036 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1036 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1036 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1036 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1037 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1037 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1037 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | walk_wide/cross/leaf_blower 21.3..23.6 | way_to_park/-/- 23.7..26.1
+PICTURES day 1 seed 1037 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 1 seed 1037 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1037 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1038 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1038 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1038 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.4..21.4 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1038 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1038 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1038 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1039 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1039 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1039 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1039 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1039 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1039 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1040 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1040 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1040 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1040 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1040 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1040 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1041 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1041 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1041 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1041 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1041 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1041 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1042 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1042 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1042 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1042 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1042 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1042 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1043 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1043 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 620 px away, 183 px behind along her heading
+SHOWS day 1 seed 1043 [bare] LINE: walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1043 [bare] LINE: walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1043 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1043 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1044 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1044 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1044 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | walk_wide/cross/leaf_blower 19.9..23.6 | way_to_park/-/- 23.7..26.1
+PICTURES day 1 seed 1044 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 1 seed 1044 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1044 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1045 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1045 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1045 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1045 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1045 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1045 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1046 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1046 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1046 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1046 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1046 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1046 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1047 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1047 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1047 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1047 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1047 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1047 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1048 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1048 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1048 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1048 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1048 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1048 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1049 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1049 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1049 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..22.2 | walk_wide/keep_away/leaf_blower 22.2..23.6
+PICTURES day 1 seed 1049 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- [] | walk_wide/keep_away/leaf_blower [events/leaf_blower]
+TEXT day 1 seed 1049 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1049 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1050 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1050 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1050 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1050 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1050 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1050 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1051 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1051 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1051 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1051 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1051 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1051 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1052 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1052 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1052 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1052 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1052 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1052 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1053 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1053 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1053 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1053 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1053 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1053 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1054 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1054 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1054 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1054 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1054 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1054 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1055 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1055 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1055 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1055 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1055 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1055 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1056 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1056 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1056 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1056 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1056 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1056 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1057 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1057 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1057 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | walk_wide/cross/leaf_blower 21.3..23.6 | way_to_park/-/- 23.7..26.1
+PICTURES day 1 seed 1057 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 1 seed 1057 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1057 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1058 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1058 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1058 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1058 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1058 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1058 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1059 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1059 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1059 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1059 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1059 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1059 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1060 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1060 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1060 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1060 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1060 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1060 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1061 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1061 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 958 px away, 903 px behind along her heading
+SHOWS day 1 seed 1061 [bare] LINE: walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1061 [bare] LINE: walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1061 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1061 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1062 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1062 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1062 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1062 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1062 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1062 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1063 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1063 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1063 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/keep_away/pigeon_flock 10.0..14.0 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1063 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/pigeon_flock [events/pigeon] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1063 [bare] LINE: longest unbroken stretch 13.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1063 [bare] LINE: 7.2 cross/dog_walker CROSS stood 2.8 s
+DOGSENT day 1 seed 1064 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1064 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1064 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1064 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1064 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1064 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1065 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1065 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1065 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1065 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1065 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1065 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1066 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1066 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1066 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1066 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1066 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1066 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1067 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1067 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1067 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1067 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1067 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1067 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1068 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1068 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1068 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1068 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1068 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1068 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1069 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1069 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1069 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1069 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1069 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1069 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1070 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1070 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1070 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1070 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1070 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1070 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1071 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1071 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1071 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1071 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1071 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1071 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1072 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1072 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1072 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1072 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1072 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1072 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1073 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1073 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1073 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1073 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1073 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1073 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1074 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1074 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1074 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1074 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1074 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1074 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1075 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1075 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1075 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1075 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1075 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1075 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1076 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1076 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1076 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1076 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1076 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1076 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1077 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1077 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1077 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1077 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1077 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1077 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1078 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1078 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1078 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1078 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1078 [bare] LINE: thing 56446272182762 leaf_blower sorted at 6.3, thought not said | kept
+TEXT day 1 seed 1078 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1078 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1079 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1079 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1079 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/cross/leaf_blower 10.1..12.4 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1079 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1079 [bare] LINE: longest unbroken stretch 12.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1079 [bare] LINE: 8.5 cross/dog_walker CROSS stood 1.6 s
+DOGSENT day 1 seed 1080 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1080 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1080 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1080 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1080 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1080 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1081 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1081 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1081 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..20.6 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1081 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1081 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1081 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1082 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1082 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1082 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/keep_away/leaf_blower 10.9..13.7 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1082 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1082 [bare] LINE: longest unbroken stretch 13.6 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1082 [bare] LINE: 8.5 cross/dog_walker CROSS stood 2.4 s
+DOGSENT day 1 seed 1083 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1083 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1083 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1083 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1083 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1083 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1084 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1084 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1084 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1084 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1084 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1084 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1085 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1085 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1085 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1085 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1085 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1085 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1086 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1086 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1086 [bare] LINE: walk_past/fine_far/market_stall 1.6..2.7 | walk_wide/between/homeless_yeller 2.7..5.7 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/cross/leaf_blower 16.4..19.7 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1086 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 1 seed 1086 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1086 [bare] LINE: 4.6 between/homeless_yeller PLAIN stood 2.0 s | 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1087 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1087 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1087 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1087 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1087 [bare] LINE: thing 62997154267080 leaf_blower sorted at 6.3, thought not said | kept
+TEXT day 1 seed 1087 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1087 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1088 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1088 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1088 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1088 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1088 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1088 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1089 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1089 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1089 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1089 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1089 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1089 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1090 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1090 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1090 [bare] LINE: walk_wide/between/homeless_yeller 1.0..2.8 | walk_wide/cross/dog_walker 5.3..8.9 | walk_past/fine_room/cafe_tables 16.0..20.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1090 [bare] LINE: walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/dog_walker [events/dog] | walk_past/fine_room/cafe_tables [events/cafe_table] | way_to_park/-/- []
+TEXT day 1 seed 1090 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1090 [bare] LINE: 1.7 between/homeless_yeller PLAIN stood 2.9 s | 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1091 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1091 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1091 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1091 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1091 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1091 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1092 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1092 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1092 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1092 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1092 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1092 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1093 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1093 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1093 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | walk_wide/cross/leaf_blower 21.3..23.6 | way_to_park/-/- 23.7..26.1
+PICTURES day 1 seed 1093 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1093 [bare] LINE: thing 67287054852434 cafe_tables sorted at 22.1, thought not said | kept
+TEXT day 1 seed 1093 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1093 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1094 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1094 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1094 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1094 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1094 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1094 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1095 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1095 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1095 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1095 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1095 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1095 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1096 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1096 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1096 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1096 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1096 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1096 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1097 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1097 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1097 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | walk_wide/cross/leaf_blower 21.3..23.6 | way_to_park/-/- 23.7..26.1
+PICTURES day 1 seed 1097 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 1 seed 1097 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1097 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1098 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1098 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1098 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1098 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1098 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1098 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1099 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1099 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1099 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/not_that_way/cafe_tables 12.0..16.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1099 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/not_that_way/cafe_tables [events/cafe_table] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1099 [bare] LINE: thing 71500988191979 cafe_tables sorted at 10.9, thought said at 12.0 | kept
+TEXT day 1 seed 1099 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1099 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1100 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1100 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1100 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1100 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1100 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1100 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1101 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1101 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1101 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1101 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1101 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1101 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1102 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1102 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1102 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1102 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1102 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1102 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1103 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1103 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1103 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1103 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1103 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1103 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1104 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1104 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1104 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1104 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1104 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1104 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1105 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1105 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1105 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1105 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1105 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1105 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1106 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1106 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1106 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1106 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1106 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1106 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1107 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1107 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1107 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1107 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1107 [bare] LINE: thing 76926672747259 cafe_tables sorted at 6.8, thought not said | kept
+TEXT day 1 seed 1107 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1107 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1108 [bare] LINE: at 7.1 he is created at tile (61, 77), she is at tile (61, 84), 213 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 3.0 past -31 aside 0
+DOGTHOUGHT day 1 seed 1108 [bare] LINE: cross at 7.6, he is 152 px away, her tile (61, 82); the nearest market stall is 267 px away, 201 px behind along her heading
+SHOWS day 1 seed 1108 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 7.6..10.0 | walk_wide/between/homeless_yeller 16.6..19.0 | walk_past/fine_quiet/delivery_van 21.0..25.0 | way_to_park/-/- 25.1..25.5
+PICTURES day 1 seed 1108 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | walk_past/fine_quiet/delivery_van [events/delivery_van] | way_to_park/-/- []
+TEXT day 1 seed 1108 [bare] LINE: longest unbroken stretch 7.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1108 [bare] LINE: 8.9 cross/dog_walker CROSS stood 2.9 s
+DOGSENT day 1 seed 1109 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1109 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1109 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/cross/leaf_blower 10.1..12.4 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1109 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1109 [bare] LINE: thing 78311430591675 cafe_tables sorted at 6.8, thought not said | kept
+TEXT day 1 seed 1109 [bare] LINE: longest unbroken stretch 12.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1109 [bare] LINE: 8.5 cross/dog_walker CROSS stood 1.6 s
+DOGSENT day 1 seed 1110 [bare] LINE: at 4.1 he is created at tile (99, 93), she is at tile (91, 84), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.1 late 0.0 past -131 aside 0
+DOGTHOUGHT day 1 seed 1110 [bare] LINE: cross at 6.0, he is 220 px away, her tile (96, 84); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1110 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 6.0..9.4 | walk_wide/between/homeless_yeller 17.7..21.6 | way_to_park/-/- 23.9..26.9
+PICTURES day 1 seed 1110 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1110 [bare] LINE: longest unbroken stretch 10.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1110 [bare] LINE: 7.9 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1111 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1111 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1111 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/cross/homeless_yeller 15.1..17.9 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1111 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1111 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1111 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1112 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1112 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1112 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1112 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1112 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1112 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1113 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1113 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1113 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1113 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1113 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1113 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1114 [bare] LINE: at 4.1 he is created at tile (99, 93), she is at tile (91, 84), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.1 late 0.0 past -131 aside 0
+DOGTHOUGHT day 1 seed 1114 [bare] LINE: cross at 6.0, he is 220 px away, her tile (96, 84); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1114 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 6.0..9.4 | walk_wide/cross/leaf_blower 10.9..13.2 | walk_wide/between/homeless_yeller 17.7..21.6 | way_to_park/-/- 23.9..26.9
+PICTURES day 1 seed 1114 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1114 [bare] LINE: longest unbroken stretch 13.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1114 [bare] LINE: 7.9 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1115 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1115 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1115 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1115 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1115 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1115 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1116 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1116 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1116 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1116 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1116 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1116 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1117 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1117 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1117 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1117 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1117 [bare] LINE: thing 83822678929526 cafe_tables sorted at 6.2, thought not said | kept
+TEXT day 1 seed 1117 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1117 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1118 [bare] LINE: at 4.1 he is created at tile (99, 93), she is at tile (91, 84), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.1 late 0.0 past -131 aside 0
+DOGTHOUGHT day 1 seed 1118 [bare] LINE: cross at 6.0, he is 220 px away, her tile (96, 84); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1118 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 6.0..9.4 | walk_wide/between/homeless_yeller 17.7..21.6 | way_to_park/-/- 23.9..26.9
+PICTURES day 1 seed 1118 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1118 [bare] LINE: longest unbroken stretch 10.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1118 [bare] LINE: 7.9 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1119 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1119 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1119 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1119 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1119 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1119 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1120 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1120 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1120 [bare] LINE: walk_wide/between/homeless_yeller 0.4..2.8 | walk_wide/cross/dog_walker 5.3..8.9 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1120 [bare] LINE: walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1120 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1120 [bare] LINE: 1.7 between/homeless_yeller PLAIN stood 2.9 s | 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1121 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1121 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1121 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1121 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1121 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1121 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1122 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1122 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1122 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1122 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1122 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1122 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1123 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1123 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1123 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1123 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1123 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1123 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1124 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1124 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1124 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1124 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1124 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1124 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1125 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1125 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1125 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/cross/leaf_blower 10.1..12.4 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1125 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 1 seed 1125 [bare] LINE: longest unbroken stretch 12.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1125 [bare] LINE: 8.5 cross/dog_walker CROSS stood 1.6 s
+DOGSENT day 1 seed 1126 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1126 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1126 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1126 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1126 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1126 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1127 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1127 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1127 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/cross/leaf_blower 10.1..12.4 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1127 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1127 [bare] LINE: longest unbroken stretch 12.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1127 [bare] LINE: 8.5 cross/dog_walker CROSS stood 1.6 s
+DOGSENT day 1 seed 1128 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1128 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1128 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..20.6 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1128 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1128 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1128 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1129 [bare] LINE: at 8.1 he is created at tile (99, 101), she is at tile (99, 90), 351 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 3.4 past 143 aside 0
+DOGTHOUGHT day 1 seed 1129 [bare] LINE: keep_away at 9.4, he is 190 px away, her tile (99, 94); the nearest market stall is 145 px away, 137 px ahead along her heading
+SHOWS day 1 seed 1129 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/keep_away/dog_walker 9.4..12.2 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1129 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/keep_away/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1129 [bare] LINE: longest unbroken stretch 7.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1129 [bare] LINE: 11.1 keep_away/dog_walker PLAIN stood 2.9 s
+DOGSENT day 1 seed 1130 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1130 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1130 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/not_that_way/cafe_tables 12.0..16.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1130 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/not_that_way/cafe_tables [events/cafe_table] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1130 [bare] LINE: thing 93004899562481 cafe_tables sorted at 10.9, thought said at 12.0 | kept
+TEXT day 1 seed 1130 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1130 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1131 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1131 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1131 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1131 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1131 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1131 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1132 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1132 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1132 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1132 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1132 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1132 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1133 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1133 [bare] LINE: keep_away at 5.8, he is 176 px away, her tile (96, 84); the nearest market stall is 138 px away, 53 px behind along her heading
+SHOWS day 1 seed 1133 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.7 | walk_wide/between/homeless_yeller 4.7..5.8 | walk_wide/keep_away/dog_walker 5.8..8.9 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1133 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/between/homeless_yeller [events/yeller] | walk_wide/keep_away/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1133 [bare] LINE: longest unbroken stretch 10.6 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1133 [bare] LINE: 7.7 keep_away/dog_walker PLAIN stood 3.0 s
+DOGSENT day 1 seed 1134 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1134 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1134 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1134 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1134 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1134 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1135 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1135 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1135 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1135 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1135 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1135 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1136 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1136 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1136 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1136 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1136 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1136 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1137 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1137 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1137 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1137 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+NOTTHATWAY day 1 seed 1137 [bare] LINE: thing 97954916498338 cafe_tables sorted at 6.2, thought not said | kept
+TEXT day 1 seed 1137 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1137 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1138 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1138 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1138 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1138 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1138 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1138 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1139 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1139 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1139 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1139 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1139 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1139 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1140 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1140 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1140 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1140 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1140 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1140 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1141 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1141 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1141 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1141 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1141 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1141 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1142 [bare] LINE: at 7.1 he is created at tile (61, 77), she is at tile (61, 84), 213 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 3.0 past -31 aside 0
+DOGTHOUGHT day 1 seed 1142 [bare] LINE: cross at 7.6, he is 152 px away, her tile (61, 82); the nearest market stall is 267 px away, 201 px behind along her heading
+SHOWS day 1 seed 1142 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 7.6..10.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1142 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | way_to_park/-/- []
+TEXT day 1 seed 1142 [bare] LINE: longest unbroken stretch 7.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1142 [bare] LINE: 8.9 cross/dog_walker CROSS stood 2.9 s
+DOGSENT day 1 seed 1143 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1143 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1143 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.6..19.9 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1143 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1143 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1143 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1144 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1144 [bare] LINE: cross at 5.3, he is 215 px away, her tile (94, 84); the nearest market stall is 128 px away, 7 px behind along her heading
+SHOWS day 1 seed 1144 [bare] LINE: walk_past/fine_far/market_stall 1.5..5.3 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.1..18.5 | way_to_park/-/- 22.5..25.5
+PICTURES day 1 seed 1144 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1144 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1144 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1145 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1145 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+SHOWS day 1 seed 1145 [bare] LINE: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+PICTURES day 1 seed 1145 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1145 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1145 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1146 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1146 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1146 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1146 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1146 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1146 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1147 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1147 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1147 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1147 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1147 [bare] LINE: longest unbroken stretch 11.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1147 [bare] LINE: 8.5 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1148 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 1148 [bare] LINE: cross at 5.3, he is 215 px away, her tile (65, 84); the nearest market stall is 134 px away, 39 px behind along her heading
+SHOWS day 1 seed 1148 [bare] LINE: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.3..8.9 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+PICTURES day 1 seed 1148 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/between/homeless_yeller [events/yeller] | way_to_park/-/- []
+TEXT day 1 seed 1148 [bare] LINE: longest unbroken stretch 10.1 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1148 [bare] LINE: 7.2 cross/dog_walker CROSS stood 3.0 s
+DOGSENT day 1 seed 1149 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past -3 aside 0
+DOGTHOUGHT day 1 seed 1149 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+SHOWS day 1 seed 1149 [bare] LINE: walk_past/fine_far/market_stall 1.6..4.3 | walk_wide/between/homeless_yeller 4.3..6.6 | walk_wide/cross/dog_walker 6.6..10.0 | walk_wide/cross/leaf_blower 10.1..12.4 | way_to_park/-/- 21.7..25.7
+PICTURES day 1 seed 1149 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/between/homeless_yeller [events/yeller] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+TEXT day 1 seed 1149 [bare] LINE: longest unbroken stretch 12.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1149 [bare] LINE: 6.2 between/homeless_yeller PLAIN stood 0.4 s refunded | 8.5 cross/dog_walker CROSS stood 1.6 s
+HELD day 1 [bare] LINE, 150 walks: said the cross text 148; said the plain text 6; said both 4; nothing counted 0 (no moment 0, a refunded line only 0); walks with a refunded line 1; a refunded plain line then the cross text 1; frames holding two texts 0
+HELDNONE day 1 LINE: seeds with no moment: 
+NTWSUMMARY day 1 [bare] LINE, 150 walks: a not-that-way thought said on 3; lost (another thing of its row passed with no thought) on 0: 
+BLOCKEDSUMMARY day 1 [bare] LINE, 150 walks: the cross_street thought on 0 (a second one on 0); first one's way: none
+BLOCKEDROWS day 1 LINE: by row none
+BLOCKEDSETS day 1 LINE: by the rows asking together none
+BLOCKEDROWWAY day 1 LINE: by row and way none
+BLOCKEDNONE day 1 LINE: no body found for seeds 
+FIRSTASKSUMMARY day 1 [bare] LINE, 150 walks: the watcher asked after the crossing on 0; its first asker is the one the thought is up for on 0; no thought followed on 0; seconds from the first ask to the thought: none
+FIRSTASKROWS day 1 LINE: by row none
+FIRSTASKSETS day 1 LINE: by the rows asking together none
+FIRSTASKHOLDERS day 1 LINE: the line held by none
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 3: 1108 (3.0 s), 1129 (3.4 s), 1142 (3.0 s); never sent: none

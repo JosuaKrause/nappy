@@ -2006,8 +2006,7 @@ static func _tutorial_walk_problem(map: CityMap, walk: TutorialGround.Walk) -> S
 	var boxes: Array[Vector2i] = walk.junctions()
 	boxes.append(walk.park_street_far_junction())
 	for junction in boxes:
-		var box := Rect2i(junction * CityMap.period(),
-				Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
+		var box := CityMap.junction_box_rect(junction)
 		for tile in map.rect_tiles(box):
 			if not map.is_driveable_at(true, tile):
 				return "its junction %s is paved at %s" % [junction, tile]

@@ -1,0 +1,9 @@
+   1.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   2.2  cross    stepped into the road at (73,84), at a zebra
+   4.9  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+   5.1  cue      thought bubble: walk_wide/not_that_way/cafe_tables replaced after 0.17 s, its show given back
+   5.1  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   7.4  cue      thought bubble: walk_wide obsolete after 2.30 s
+  10.2  cross    stepped into the road at (61,73), at a zebra
+  11.6  cross    stepped into the road at (59,70), at a zebra
+  11.7  cue      thought bubble: walk_wide/not_that_way/market_stall (show 1), case not_that_way

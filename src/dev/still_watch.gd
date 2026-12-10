@@ -249,7 +249,6 @@ static func _nearest_visible_signalled_junction(map: CityMap, signals: TrafficSi
 		position: Vector2, view: Rect2) -> Vector2i:
 	var top_left := map.world_to_tile(view.position)
 	var bottom_right := map.world_to_tile(view.end)
-	var period := CityMap.period()
 	var min_junction := Vector2i(CityMap.junction_index(top_left.x) - 1,
 			CityMap.junction_index(top_left.y) - 1)
 	var max_junction := Vector2i(CityMap.junction_index(bottom_right.x) + 1,
@@ -261,8 +260,7 @@ static func _nearest_visible_signalled_junction(map: CityMap, signals: TrafficSi
 			var junction := Vector2i(jx, jy)
 			if not signals.is_signalled(junction):
 				continue
-			var box := map.tile_rect_to_world(
-					Rect2i(junction * period, Vector2i.ONE * Tuning.STREET_WIDTH))
+			var box := map.tile_rect_to_world(CityMap.junction_box_rect(junction))
 			if not view.intersects(box):
 				continue
 			var distance := position.distance_to(box.get_center())

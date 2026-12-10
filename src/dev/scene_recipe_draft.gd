@@ -178,7 +178,7 @@ static func _add_the_ground_of(map: CityMap, tile: Vector2i, ground: Dictionary,
 			_add_walkable(map, alley, ground)
 
 static func _junction_box(junction: Vector2i) -> Rect2i:
-	return Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+	return CityMap.junction_box_rect(junction)
 
 static func _add_walkable(map: CityMap, rect: Rect2i, ground: Dictionary) -> void:
 	for tile in map.rect_tiles(rect):

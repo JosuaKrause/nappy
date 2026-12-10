@@ -14,6 +14,21 @@ extends RefCounted
 ## **Nothing is offered before her first step of the walk**, her own (she steers herself; a passer-by's push
 ## is no step), and a thing already in view then is first seen at that step: until she has walked, the walking line is the one thing she needs to read.
 ##
+## **Where a thing is sorted**: against where she stands. The route's line is her way. While she stands on a sidewalk tile
+## of a street (a sidewalk tile a street runs along; a junction's box, its corner and the carriageway are not) and the line only changes side and
+## goes on along her street, a thing on the street is sorted against her own sidewalk straight on (*cross* from its side,
+## *fine, far* once she is across); in a junction box, on its corner and on the carriageway it is sorted against the
+## line, where no sidewalk of hers runs straight on. Where the line turns off at a corner a thing straight on is
+## *not that way*: it stands on the tiles of the street straight on, that street is open to her tile by tile up to it
+## (`OpenStreet`) or the thing is itself what shuts it, the thing is quiet (no more than the walking decay) everywhere on the
+## junction box where the line turns off, and it has been sorted for `NOT_THAT_WAY_AFTER_SECONDS`.
+##
+## **A *not that way* waits 1.2 s from the first look that sorts the thing**, in any case, no case included: a loud
+## thing is often sorted *keep away*, *cross* or none before she has the street straight on in view, and a thought that
+## stands under a second is replaced by the next one before she can read it. Every other case is offered at its first
+## sort. The second counts from that look, not from the thing's first sight and not from the look it first is *not that
+## way*, so a thing sorted another way for 1.2 s and then *not that way* is offered at once.
+##
 ## **What reaches her way** (3.3): the rate of the thing's field at the top of its beat
 ## (`EventInstance.loudest_at()`), read at the middle of the lane of her sidewalk furthest from the thing,
 ## above the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`). Under the decay, walking past nets
@@ -41,10 +56,27 @@ const ON_HER_SIDEWALK_PX := 48.0
 ## How far from her line a thing on the street straight on still is that street's: from the middle of her sidewalk to
 ## the far curb.
 const ON_HER_STREET_PX := float((Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH / 2) * Tuning.TILE_SIZE)
+## How long after the first look that sorts a thing a *not that way* is offered, in seconds: the second a thought must
+## stand to be read (`HintWatch.STAND_SECONDS`, which it mirrors so the sorter does not depend on the watch) and a margin
+## of 0.2 s, since the thought that replaces a standing *not that way* at once (a thought that asks a move) can come
+## 1.1 s after the thing is first sorted (the longest lead measured, on one seed). Measured on the probe's walks of both days, at
+## the middle of her sidewalk, the wall and the curb, with both readers; not guaranteed: a longer lead than the length would be
+## a flash.
+const NOT_THAT_WAY_AFTER_SECONDS := 1.2
+## Where a tile is in no junction box (`WorldMap.junction_box_at()`).
+const NO_BOX := Vector2i(-1, -1)
+
+## How many points a tile is read at along each side when a box's loudest is looked for: a quarter tile apart.
+const BOX_SAMPLES_PER_TILE := 4
+
+## What a look's clock may fall short of the wait by: the looks' tenths are summed in floats, and a sum a hair under the wait
+## must not cost a whole further look.
+const CLOCK_SLACK := 0.001
 
 var _events: EventManager
 var _map: CityMap
 var _crossings: NearestCrossing
+var _open_street: OpenStreet
 var _route: TutorialRoute = null
 var _route_line: RouteLine = null
 var _walked := false
@@ -52,13 +84,17 @@ var _last_frame: HintFrame = null
 var _since_look := LOOK_EVERY_SECONDS
 var _partly := {}
 var _seen := {}
+## The walk's clock, in seconds, and the time on it of the look that first sorted each thing (by id).
+var _clock := 0.0
+var _first_sorted := {}
 var _spent := {}
 var _found: Array[SeenThing] = []
 
-func _init(events: EventManager, map: CityMap, crossings: NearestCrossing) -> void:
+func _init(events: EventManager, map: CityMap, crossings: NearestCrossing, open_street: OpenStreet) -> void:
 	_events = events
 	_map = map
 	_crossings = crossings
+	_open_street = open_street
 
 ## Starts a walk afresh with its tutorial route (null for none): nothing seen, nothing spent. The watchers
 ## each call it at a walk's start; a second call before any look changes nothing.
@@ -72,6 +108,8 @@ func begin_walk(route: TutorialRoute) -> void:
 	_since_look = LOOK_EVERY_SECONDS
 	_partly = {}
 	_seen = {}
+	_clock = 0.0
+	_first_sorted = {}
 	_spent = {}
 	_found.clear()
 
@@ -88,6 +126,7 @@ func look(frame: HintFrame) -> void:
 		return
 	var seconds := _since_look
 	_since_look = 0.0
+	_clock += seconds
 	_found.clear()
 	if _walked:
 		_look_at_what_is_in_view(frame, seconds)
@@ -118,8 +157,13 @@ func give_back(thing: SeenThing) -> void:
 func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
 	var way := _her_way(frame)
 	var straight := way
+	var sorted_by := way
 	if way.is_the_routes():
 		straight = HerWay.straight_on(_map, frame.position(), frame.heading())
+		# Where the route's line only changes side and goes on along her street, a thing is sorted where she stands:
+		# against her own sidewalk straight on, not the line's other one, if she stands on a sidewalk of a street.
+		if _stands_on_a_streets_sidewalk(frame) and not straight.is_turned_off_by(way, CrossStreetWatcher.ALONG_COSINE):
+			sorted_by = straight
 	var present := {}
 	for event in _events.rows_in_sight():
 		if not _is_a_thing(event):
@@ -134,12 +178,23 @@ func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
 		_seen[id] = true
 		if not way.covers(event.body_position()):
 			continue
-		var thing := _sort(event, way, straight)
+		if not _first_sorted.has(id):
+			_first_sorted[id] = _clock
+		var thing := _sort(event, sorted_by, straight)
+		if thing.case() == SeenCase.Kind.NOT_THAT_WAY \
+				and _clock - float(_first_sorted[id]) < NOT_THAT_WAY_AFTER_SECONDS - CLOCK_SLACK:
+			continue
 		if thing.case() != SeenCase.Kind.NONE:
 			_found.append(thing)
 	for id: Variant in _partly.keys():
 		if not present.has(id):
 			_partly.erase(id)
+
+## Whether she stands on a sidewalk tile that a street runs along: not in a junction box, on its corner or on the
+## carriageway, where no sidewalk of hers runs straight on.
+func _stands_on_a_streets_sidewalk(frame: HintFrame) -> bool:
+	var tile := _map.world_to_tile(frame.position())
+	return _map.tile_at(tile) == GameEnums.TileType.SIDEWALK and _map.street_runs_along(tile) != Vector2i.ZERO
 
 ## Whether the whole of the event's drawn box is in view, or some of it has been for `FALLBACK_SECONDS`.
 func _has_come_into_view(event: EventInstance, id: int, seconds: float) -> bool:
@@ -219,8 +274,39 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 	if way.is_the_routes() and straight.covers(at) and straight.distance_to(at) <= ON_HER_STREET_PX \
 			and event.loudest_at(FarSidewalk.new(_map, straight.nearest_to(at),
 			straight.direction_at(at)).farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
-		return SeenCase.Kind.NOT_THAT_WAY
+		# Said only of a thing on the street straight on (a side street's noise is not that street's), and only where that
+		# way is open to her: beyond a seal the barrier is why she cannot go, not the noise.
+		if not _is_on_the_street_of(at, straight):
+			return SeenCase.Kind.NONE
+		var drawn := event.drawn_box()
+		if _open_street.is_open_through(straight, at, Rect2(event.global_position + drawn.position, drawn.size)) \
+				and _is_quiet_where_her_route_turns(event, way, straight):
+			return SeenCase.Kind.NOT_THAT_WAY
+		return SeenCase.Kind.NONE
 	return SeenCase.Kind.FINE_FAR if street.stands_across(at) else SeenCase.Kind.NONE
+
+## **Whether `event`'s noise, at the top of its beat, is no more than the walking decay everywhere on the junction box where her
+## route's line turns off the street straight on** (`Tuning.EXCITEMENT_DECAY_WALKING`). "That's loud. Let's not go that way." is
+## true only then: where the thing's noise lands on the box she rounds her corner in, keeping to the route is the very way
+## into it, and the thought would be undone by the rim lighting on her. The corner is the route line's
+## (`HerWay.corner_off_by()`), its box the junction box holding that tile (`CityMap.junction_box_rect()`); where the line
+## has no corner within the way, her own tile's box; a tile in no box is read as that one tile.
+func _is_quiet_where_her_route_turns(event: EventInstance, way: HerWay, straight: HerWay) -> bool:
+	var corner := straight.corner_off_by(way, CrossStreetWatcher.ALONG_COSINE)
+	var tile := _map.world_to_tile(straight.start() if corner == Vector2.INF else corner)
+	var junction := _map.junction_box_at(tile)
+	var box := Rect2i(tile, Vector2i.ONE) if junction == NO_BOX else CityMap.junction_box_rect(junction)
+	var step := float(Tuning.TILE_SIZE) / float(BOX_SAMPLES_PER_TILE)
+	for x in range(0, box.size.x * BOX_SAMPLES_PER_TILE + 1):
+		for y in range(0, box.size.y * BOX_SAMPLES_PER_TILE + 1):
+			var point := Vector2(box.position * Tuning.TILE_SIZE) + Vector2(float(x), float(y)) * step
+			if event.loudest_at(point) > Tuning.EXCITEMENT_DECAY_WALKING:
+				return false
+	return true
+
+## Whether `at` stands on a tile of the street `straight` runs along.
+func _is_on_the_street_of(at: Vector2, straight: HerWay) -> bool:
+	return _map.street_runs_along(_map.world_to_tile(at)) == straight.street_runs()
 
 ## Whether crossing the street is the answer to `event`: its field does not reach the far sidewalk, which
 ## is open abreast of the noise (the stretch of the thing's own street, across from it, that she would walk beside
