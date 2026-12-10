@@ -1,0 +1,29 @@
+# Test runs for the review of pull request 2090, on this branch at d7279e0f5 and 2d5f46438
+# (tools/test.sh, headless). Each block is the runner's summary and the lines it printed for the
+# checks named; a mutation is applied to the source for its run and reverted after.
+
+## As committed: test_opening_shot.gd test_camera_start.gd test_main.gd
+[test_main] the shot's hand-back moves the view by (0.0, 0.0)
+314 checks, 0 failures
+
+## The shot's line ended on drawing.global_position (where her camera stands) instead of
+## drawing.get_screen_center_position() (what it shows): test_opening_shot.gd test_main.gd
+[test_main] the shot's hand-back moves the view by (-46.0, 0.0)
+FAIL  her camera's first frame shows the shot's last, to the pixel (moved by (-46.0, 0.0))
+FAIL  on her camera's own view ((900.0, 900.0), hers (854.0, 900.0))
+FAIL  the focus keeps where the view ended ((900.0, 900.0))
+FAIL  its last frame is the frame her camera draws next ((320.0, 900.0), hers (320.0, 854.0))
+289 checks, 4 failures
+
+## Stroller.settle_the_view() taken out of Main._play_the_opening_shot(): test_main.gd
+[test_main] the shot's hand-back moves the view by (0.0, 0.0)
+FAIL  and her view holds there while she stands (41.06 px at most)
+264 checks, 1 failures
+
+## A skip with the scenery not prepared over her view in Main._on_opening_shot_finished():
+## test_camera_start.gd
+FAIL  the ground her view shows is prepared when the shot is skipped (12 chunks left)
+26 checks, 1 failures
+
+## test_camera_start.gd as committed
+26 checks, 0 failures

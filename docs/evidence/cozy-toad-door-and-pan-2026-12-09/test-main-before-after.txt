@@ -1,8 +1,0 @@
-# tests/test_main.gd, _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door
-# Before: this branch with Stroller.settle_the_view() taken out of Main._play_the_opening_shot():
-[test_main] the shot's hand-back moves the view by (0.0, 0.0)
-FAIL  and her view holds there while she stands (41.06 px at most)
-264 checks, 1 failures
-# After: this branch as committed:
-[test_main] the shot's hand-back moves the view by (0.0, 0.0)
-264 checks, 0 failures

@@ -944,7 +944,8 @@ door's swing with its open picture, with no flag).
   on it, she not yet shown; then she is shown on the doorstep, as the day has her stand, with the door
   open, the day's clock and her control begin, and the door shuts behind her in the first moments of
   her walk (`swing_shut()`), so the door delays no play beyond its open beat. A skip opens the door and
-  hands the view back in the same frame, and the door still shuts behind her. A day that opens on no
+  hands the view back in the same frame, her ground and buildings already laid in it, and the door
+  still shuts behind her. A day that opens on no
   shot leaves the door as it is, and a sealed door is never opened. The swing is a picture swap on the
   one sprite, as the raid's seal is; no sound is played.
 - **No cars are near her door when the view comes back.** `Crowd.hold_new_cars()` runs on the shot's

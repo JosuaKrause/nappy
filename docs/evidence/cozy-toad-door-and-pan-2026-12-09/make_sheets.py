@@ -1,5 +1,6 @@
 """Builds this folder's review pictures from the renders and bursts its README names.
-Usage: python make_sheets.py <door previews dir> <before burst dir> <after burst dir> <out dir>"""
+Usage: python make_sheets.py <door previews dir> <before burst dir> <after burst dir> <out dir>
+       python make_sheets.py --skip <skipped-shot burst dir> <out dir>"""
 import sys
 from pathlib import Path
 
@@ -55,6 +56,12 @@ def door_strip(burst: Path, first: int, last: int, out: Path) -> None:
 
 
 def main() -> None:
+    if sys.argv[1] == "--skip":
+        skip, out = Path(sys.argv[2]), Path(sys.argv[3])
+        out.mkdir(parents=True, exist_ok=True)
+        strip(skip, 4, 19, out / "skip-burst-frames-4-19.png")
+        door_strip(skip, 4, 19, out / "skip-burst-door-frames-4-19.png")
+        return
     previews, before, after, out = (Path(a) for a in sys.argv[1:5])
     out.mkdir(parents=True, exist_ok=True)
     door_sheet(previews, out / "doors-closed-open-sealed-4x.png")

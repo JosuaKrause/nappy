@@ -3,8 +3,11 @@
 **The claim.** Day 1's opening shot ends on the frame her own camera starts from, to the pixel, and
 her view holds still once she is shown; her street door stands open while the view holds on it with
 her not yet shown, she appears on the doorstep with the door open, and the door shuts behind her a
-moment later. Before this change the hand-back frame itself already matched, and what moved was her
-camera's look-ahead easing in from nothing after she appeared, against the way the shot had come.
+moment later. A skipped shot cuts to the same view with the door open and her ground already laid,
+and the door shuts behind her the same way. Before this change what moved was her camera's
+look-ahead easing in from nothing after she appeared, against the way the shot had come; the windowed
+before burst shows no step at the hand-back itself, the first step after the shot stops being that
+slide.
 
 **Limits.** One seed (4242), one window size (1280x720), one desktop run per side, no touch and no
 portrait phone. A burst is twelve frames a second, so it cannot show a single drawn frame, only that
@@ -28,11 +31,26 @@ frame by the test.
   door's open beat (frames 14 to 19, she not yet shown), her stepping out with the door open (frame
   20) and the door shut behind her (frame 28). The door strip is a full-size crop of her door and
   doorstep from each frame.
-- `before-headless-frames.txt`: the booted test's frame series on unchanged game code: the shot's last
-  frame and her first are the same point, then the view slides left 4.6, 4.1, 3.7 ... world px a tick.
-- `test-main-before-after.txt`: the booted test's own lines, with `Stroller.settle_the_view()` taken out
-  (the slide fails it at 41 px within its window) and as committed (0 px at the hand-back, none after).
-- `measure_burst_shift.py`, `make_sheets.py`: the two scripts that made the text and the pictures.
+- `skip-burst-frames-4-19.png`, `skip-burst-door-frames-4-19.png`, `skip-burst-shift.txt`: a windowed
+  burst of a skipped shot on this branch (rev `2d5f46438`). Frames 2 to 6 are the shot travelling
+  (68 screen px a frame); the skip lands between frames 6 and 7, and frame 7 is her view, whole, with
+  the door open and the HUD up; every later frame moves 0 px, and the door has shut by frame 15. The
+  pause button joins the HUD one frame after the rest of it (frame 8).
+- `skip-unfixed-burst-door-frames-4-19.png`, `skip-unfixed-burst-shift.txt`: the same skip one commit
+  earlier (rev `d7279e0f5`), before the hand-back prepared her scenery: frame 7 has the right part
+  of her view black, her door's right half included, and frame 8 is whole. This is the failed trial
+  that `2d5f46438` fixes.
+- `before-headless-frames.txt`: a probe's frame series on unchanged game code (rev `bb32aa747`): the
+  view slides left 4.6, 4.1, 3.7 ... world px a tick after she is shown. The probe paired each centre
+  with the camera current one frame earlier, so its frame labelled the shot's last already holds her
+  camera's centre: it is no evidence about the hand-back frame itself, only about the slide after it.
+- `test-runs-review.txt`: the booted and unit suites as committed, and with each mutation that the
+  review asked to see fail: the shot's line ended on where her camera stands (a 46 px move at the
+  hand-back, which fails both suites), `Stroller.settle_the_view()` taken out (0 px at the hand-back,
+  then a 41 px slide, which fails), and a skip without her scenery prepared (12 chunks of her view
+  unprepared, which fails).
+- `measure_burst_shift.py`, `make_sheets.py`: the two scripts that made the text and the pictures
+  (`make_sheets.py --skip <burst dir> <out dir>` makes the two skip sheets).
 
 ## Source and commands
 
@@ -42,7 +60,13 @@ frame by the test.
   `0a801db7f`.
 - The bursts came from the run folders `rig-222935-seed4242-v0.30.0-rc.11-227-gbb32aa747-dirty`
   (before) and `rig-224626-seed4242-v0.30.0-rc.11-228-g0a801db7f` (after), each under `asked/burst-*`;
-  only the frames the sheets show are kept, drawn into the sheets.
+  only the frames the sheets show are kept, drawn into the sheets. The skip bursts came from
+  `rig-003448-seed4242-v0.30.0-rc.11-234-gd7279e0f5` (unfixed, clean) and
+  `rig-003705-seed4242-v0.30.0-rc.11-235-g2d5f46438-dirty` (fixed; dirty only in this folder's
+  `make_sheets.py`, no game code), each under `asked/burst-*`.
+- The skip bursts: `tools/shot.sh <scratch>/skip.png 9 --seed 4242 --title --press ui_accept 1
+  --press key:space 4.5 --press snapshot_burst 4 --player-view` (the shot skipped by a space press
+  at 4.5 s, mid-way back; the burst runs from 4 s to 7 s).
 - Both bursts: `tools/shot.sh <scratch>/<side>.png 10 --seed 4242 --title --press ui_accept 1
   --press snapshot_burst 6 --player-view` (the title held up and started by the accept action at 1 s,
   so the shot plays; the burst runs from 6 s to 9 s).
