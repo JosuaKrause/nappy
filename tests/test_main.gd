@@ -469,6 +469,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t)
 	await _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t)
 	await _test_a_run_on_another_seed_opens_on_the_shot(t)
+	await _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t)
 	await _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t)
 	await _test_a_session_on_one_booted_game(t)
 	_test_the_unclamped_view_at_every_corner_is_painted(t)
@@ -1123,6 +1124,144 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 	Boot.skip_the_opening_shot(main)
 	booted.free_all()
 	seat.end()
+
+## **Day 1's opening shot drives cars on the pan and keeps them out of the home block's picture, sits
+## the park's squirrels from its first frame, and fades into play** (inbox #2088 in freckled-owl).
+## Booted on the suite's seed, whose tutorial park has a group of squirrels, and played to its end
+## on real physics frames: every frame the cars of the crowd are read against the picture the shot
+## ends on and the one the shot's camera shows. From the frame the home picture comes into view to
+## the hand-over no car stands in both, no car appears or vanishes in view on the way, and the
+## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
+## the world and drawn on the first frame, through the shot, and out of it a few frames after the
+## hand-over; the veil is over the world until the door has shut and then gone.
+func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
+			MapCache.source())
+	var main := booted.main
+	await Boot.press_title(t, main, "Tap", true)
+	var city := Boot.city(main)
+	var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
+	var events := main.find_children("*", "EventManager", true, false)[0] as EventManager
+	var shot := main.find_children("*", "OpeningShot", false, false)[0] as OpeningShot
+	var tutorial := city.streets().tutorial_route()
+	var park := city.map().tile_rect_to_world(
+			ClosurePlanner.calm_area_rect(city.map(), tutorial.park_block()))
+	var squirrels := _squirrels_in(events, park)
+	t.check(squirrels.size() == 1 and squirrels[0].is_inside_tree(),
+			"the shot's first frame has the park's group of squirrels in the world (%d)"
+			% squirrels.size())
+	var home := Rect2(Boot.player(main).camera().get_screen_center_position()
+			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+	var veil := main.get_node_or_null("OpeningVeil") as OpeningVeil
+	t.check(veil != null, "the morning veil stands over the shot")
+	var squirrels_every_frame := true
+	var in_home_picture := 0
+	var home_in_view := false
+	var appeared := 0
+	var vanished := 0
+	var most_in_view := 0
+	var frames := 0
+	var frames_with_a_car := 0
+	var strongest := 0.0
+	var before: Dictionary = {}
+	var last_in_view: Dictionary = {}
+	var rest_frames := ceili(OpeningShot.REST_SECONDS * float(Engine.physics_ticks_per_second))
+	var limit := 30 * 12
+	while is_instance_valid(shot) and shot.is_running() and limit > 0:
+		limit -= 1
+		await t.get_tree().physics_frame
+		if not is_instance_valid(shot) or shot.camera() == null:
+			break
+		var view := Rect2(shot.camera().get_screen_center_position() - Tuning.VIEW_HALF_EXTENT,
+				Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
+		squirrels_every_frame = squirrels_every_frame and _squirrels_in(events, park).size() == 1
+		var now: Dictionary = {}
+		for agent in crowd.agents():
+			if agent.lane().kind() != CrowdAgent.Kind.CAR:
+				continue
+			now[agent.get_instance_id()] = agent.position
+			if not before.is_empty() and view.has_point(agent.position) \
+					and (not before.has(agent.get_instance_id())
+					or (before[agent.get_instance_id()] as Vector2).distance_to(agent.position) > 60.0):
+				appeared += 1
+		for id: int in before:
+			if view.has_point(before[id] as Vector2) and not now.has(id):
+				vanished += 1
+		before = now
+		home_in_view = home_in_view or view.intersects(home)
+		last_in_view.clear()
+		for id: int in now:
+			if view.has_point(now[id] as Vector2):
+				last_in_view[id] = now[id]
+				if home_in_view and home.grow(20.0).has_point(now[id] as Vector2):
+					in_home_picture += 1
+		most_in_view = maxi(most_in_view, last_in_view.size())
+		frames += 1
+		if frames > rest_frames and not last_in_view.is_empty():
+			frames_with_a_car += 1
+		if is_instance_valid(veil):
+			strongest = maxf(strongest, (veil.get_node("Cover") as ColorRect).color.a)
+	t.check(limit > 0 and home_in_view, "the shot ran to its end, and the home block came into view")
+	var share := float(frames_with_a_car) / float(maxi(frames - rest_frames, 1))
+	t.check(share >= 0.5, "a car is in view for most of the pan (%.2f of its frames, up to %d at once)"
+			% [share, most_in_view])
+	t.check(in_home_picture == 0,
+			"no car stands in the home block's picture from when it comes into view to the hand-over (%d car-frames)"
+			% in_home_picture)
+	t.check(appeared == 0 and vanished == 0,
+			"no car appears or vanishes in view on the pan (%d appeared, %d vanished)"
+			% [appeared, vanished])
+	t.check(squirrels_every_frame, "the squirrels sit in the park through the whole shot")
+	var overlaps := 0
+	if squirrels.size() == 1:
+		var group := Rect2(squirrels[0].position, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
+		for figure in city.park_people_within(park):
+			if ParkPeople.drawn_rect(figure.pose(), figure.position).intersects(group):
+				overlaps += 1
+	t.check(overlaps == 0, "none of the park's people stands where the squirrels do (%d)" % overlaps)
+	t.check(strongest > 0.9 * OpeningVeil.PEAK, "the veil rose to about its peak (%.3f)" % strongest)
+	await t.get_tree().physics_frame
+	var moved := 0.0
+	var kept := true
+	for id: int in last_in_view:
+		var found := false
+		for agent in crowd.agents():
+			if agent.get_instance_id() == id:
+				found = true
+				moved = maxf(moved, (last_in_view[id] as Vector2).distance_to(agent.position))
+		kept = kept and found
+	t.check(kept and moved <= Tuning.CAR_SPEED.y / float(Engine.physics_ticks_per_second) * 2.0,
+			"on the hand-over the cars in view are still there and drive on (%d of them, %.1f px at most)"
+			% [last_in_view.size(), moved])
+	for _frame in 8:
+		await t.get_tree().physics_frame
+	t.check(_squirrels_in(events, park).is_empty(),
+			"a few frames after the hand-over the group is out of the world, as streaming has it by her")
+	# Play on past the door's shutting and a few seconds more, her first picture watched every frame:
+	# the car-free start holds from the hand-over on, so no car, the pan's own least of all, drives into it.
+	var in_her_picture := 0
+	var her_picture := Rect2(Boot.player(main).camera().get_screen_center_position()
+			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
+	for _frame in ceili((OpeningShot.DOOR_CLOSE_SECONDS + 3.0) * float(Engine.physics_ticks_per_second)):
+		await t.get_tree().physics_frame
+		for agent in crowd.agents():
+			if agent.lane().kind() == CrowdAgent.Kind.CAR and her_picture.has_point(agent.position):
+				in_her_picture += 1
+	t.check(in_her_picture == 0,
+			"no car drives into her first picture from the hand-over to a few seconds after the door shuts (%d car-frames)"
+			% in_her_picture)
+	t.check(main.get_node_or_null("OpeningVeil") == null, "the veil is gone once the door has shut")
+	booted.free_all()
+	seat.end()
+
+## The squirrels of `events` standing in `park`.
+func _squirrels_in(events: EventManager, park: Rect2) -> Array[EventInstance]:
+	var found: Array[EventInstance] = []
+	for instance in events.instances():
+		if instance.row_id() == "squirrels" and park.has_point(instance.position):
+			found.append(instance)
+	return found
 
 ## **Day 1's opening shot ends on her own view and lets her out of her door** (inbox #2078 and
 ## #2081 in dappled-otter: the view jumped as she appeared; the door is to open, she to appear, and

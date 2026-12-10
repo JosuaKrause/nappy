@@ -166,6 +166,11 @@ var _loss_reason: LossReason
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
+## The morning fade over the shot's end (`OpeningVeil`) while it lasts.
+var _opening_veil: OpeningVeil
+## The tutorial park's ground in world pixels while day 1's opening shot holds its squirrels in the
+## world (`EventManager.keep_live_within()`); empty otherwise.
+var _opening_shot_park := Rect2()
 ## Whether the window lost focus while the opening shot ran, so the pause opens when it ends.
 var _focus_lost_in_the_shot := false
 var _title: TitleScreen
@@ -1473,13 +1478,19 @@ func _the_opening_shot_route() -> TutorialRoute:
 
 ## **Day 1's opening shot**, an experiment the player tries before it is kept (`OpeningShot`): the
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
-## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera and the cars are held from its first frame, in that
-## order (the box measures what is out of sight from where it stands, so held before it moves the
-## cars at her door would still be in sight), so none is near her door when the view comes back
-## (`Crowd.hold_new_cars()`; the car-free start's own hold then finds them parked). The walking
+## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, cars
+## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
+## the picture the shot ends on, grown by what a car covers before the hand-over, is held for new cars
+## from the first frame, in that order (the box measures what is out of sight from where it stands,
+## so held before it moves the cars at her door would still be in sight), so none is near her door
+## when the view comes back and none stands in it from when it comes into view
+## (`Crowd.hold_new_cars_in()`); the whole city's hold takes over at the hand-over
+## (`_on_opening_shot_finished()`, then the car-free start's own). The park's squirrels are held in
+## the world for the shot's length (`EventManager.keep_live_within()`) and a morning veil rises over
+## its end (`OpeningVeil`). The walking
 ## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
 ## is paused.
-## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
+## **To take it out**, delete this function, `OpeningVeil`, `_begin_the_day()` (its two callers, the title's press
 ## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
 ## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it. What only it uses
 ## goes with it: `Stroller.settle_the_view()`, `City.home_door()`, the home door's swing and its open
@@ -1506,10 +1517,31 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
 	_city.prepare_scenery_in(CameraView.shown_by(shot.camera(), get_viewport_rect().size))
 	if crowd:
-		# Held once the box is on the park: the cars left at her door are then out of sight, and
-		# park at once rather than driving on, unseen, in a box that has left them.
+		# The box is on the park first, so the cars left at her door are out of sight, and the hold of
+		# her view's patch parks them at once rather than leaving them to drive on, unseen, in a box
+		# that has left them. Every other car drives the pan.
 		crowd.use_focus(shot.focus())
-		crowd.hold_new_cars()
+		var picture := CameraView.shown_by(_player.camera(), get_viewport_rect().size)
+		var pan_cars := RandomNumberGenerator.new()
+		pan_cars.seed = hash("opening_shot_cars:%d" % _city.map().city_seed())
+		crowd.seat_cars_for_the_shot(OpeningShot.PAN_CARS, pan_cars,
+				func(at: Vector2, velocity: Vector2, lead: float, unseen: bool) -> bool:
+					return shot.suits_a_car(at, velocity, lead, picture, unseen),
+				shot.camera_point_in, OpeningShot.CAR_SEATING_SPAN)
+		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
+		shot.keep_cars_off(picture)
+	# The park's squirrels sit in it from the shot's first frame, held in the world until the
+	# hand-over (`_on_opening_shot_finished()`): the park is in view only during the shot, and her own
+	# distance would leave them out of the world while it shows.
+	var events := _event_source()
+	if events:
+		_opening_shot_park = _city.map().tile_rect_to_world(
+				ClosurePlanner.calm_area_rect(_city.map(), route.park_block()))
+		events.keep_live_within("squirrels", _opening_shot_park)
+	# The morning fade rises over the pan's last seconds and falls once she is out (`OpeningVeil`).
+	_opening_veil = OpeningVeil.new()
+	add_child(_opening_veil)
+	_opening_veil.watch(shot)
 
 ## The shot ran out or was skipped: her own camera has the view back, she steps out of her open
 ## door, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus).
@@ -1517,9 +1549,29 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 ## from here, as the walk it is now part of does.
 func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	_pauses_with_the_game(shot)
+	if is_instance_valid(_opening_veil):
+		_pauses_with_the_game(_opening_veil)
 	if _opening_shot == shot:
 		_opening_shot = null
+	var events := _event_source()
+	if events and _opening_shot_park.has_area():
+		# Streaming is by her again: the group goes out of the world once she is beyond its radius,
+		# out of her view.
+		events.let_go_of_within("squirrels", _opening_shot_park)
+	_opening_shot_park = Rect2()
 	_player.camera().reset_smoothing()
+	# The whole city's hold takes over the patch's before play begins: the cars out of sight are
+	# parked, the ones in view drive on and leave, and none comes in, as the car-free start holds
+	# them from here (`CarFreeStart`).
+	var crowd := _crowd_now()
+	if crowd:
+		# The view is cut to hers, so what stands in her picture, a skip's cars, is taken out with it:
+		# the cut is what hides it. A shot that ran its length has none there.
+		crowd.park_cars_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
+		# The pan's own cars go with the shot, the ones just off her screen too: left in sight (the
+		# crowd's radius reaches past the screen) they would drive into her first picture.
+		crowd.let_go_of_the_shot_cars()
+		crowd.hold_new_cars()
 	# Her ground and buildings are prepared before the frame she is shown in draws, over what her
 	# camera shows: a skip cuts straight from the middle of the way back to her, and the shot's
 	# travel has left the scenery round her door to the view it moved through, which a frame drawn

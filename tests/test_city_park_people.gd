@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_the_park_people_wait_for_the_scenery_round_them(t)
 	_test_the_same_day_stands_the_same_people(t)
 	_test_a_spoiled_park_stands_nobody(t)
+	_test_nobody_stands_on_the_ground_the_dawn_kept_clear(t)
 	_test_a_day_not_peopled_has_nobody_in_its_parks(t)
 	_test_someone_who_stepped_away_is_no_longer_in_the_park(t)
 	_test_the_park_people_are_neither_crowd_nor_noise(t)
@@ -35,14 +36,15 @@ func run(t: TestRunner) -> void:
 
 ## Day `day` dressed (`City.start_day()`), and its parks peopled clear of `spoiled` unless
 ## `peopled` is false. Answers the day's park blocks.
-func _dress(day: int, spoiled: Array[Rect2i] = [], peopled := true) -> Array[Vector2i]:
+func _dress(day: int, spoiled: Array[Rect2i] = [], peopled := true,
+		kept_clear: Array[Rect2] = []) -> Array[Vector2i]:
 	var state := CityState.new()
 	state.begin_day(_city.map().plans_by_block(), day)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%d" % [SEED, day])
 	_city.start_day(state, day, rng, DaySpec.for_day(day))
 	if peopled:
-		_city.people_the_parks(spoiled)
+		_city.people_the_parks(spoiled, kept_clear)
 	var parks: Array[Vector2i] = []
 	for block: Vector2i in _city.map().blocks_with_plans():
 		if state.purpose_of(_city.map().plans_by_block(), block) == GameEnums.BlockPurpose.PARK:
@@ -152,6 +154,27 @@ func _test_a_spoiled_park_stands_nobody(t: TestRunner) -> void:
 	for block: Vector2i in others:
 		same = same and _in(block).map(_key) == others[block]
 	t.check(same, "and the other parks stand who they would have")
+
+## **Nobody stands on ground the dawn kept clear** (the squirrels' group): every figure of a first
+## dressing's picture is asked to be kept clear of, one at a time, and the dressing that follows
+## stands no figure over it, and stands the rest of the park's people still.
+func _test_nobody_stands_on_the_ground_the_dawn_kept_clear(t: TestRunner) -> void:
+	_dress(1)
+	var first := _everyone()
+	if first.is_empty():
+		t.check(false, "the day stands park people")
+		return
+	var asked := ParkPeople.drawn_rect(first[0].pose(), first[0].position)
+	var clear: Array[Rect2] = [asked]
+	_dress(1, _none, true, clear)
+	var over := 0
+	for figure in _everyone():
+		if ParkPeople.drawn_rect(figure.pose(), figure.position).intersects(asked):
+			over += 1
+	t.check(over == 0, "no figure's picture is over the ground asked clear (%d are)" % over)
+	t.check(_everyone().size() >= first.size() - 1,
+			"and the park still stands its people, one spot rolled again at most (%d of %d)"
+			% [_everyone().size(), first.size()])
 
 ## **A dressing that is not peopled has nobody in its parks**, yesterday's taken down with the
 ## props: the escape's walk, with nobody on its streets, is dressed and never peopled

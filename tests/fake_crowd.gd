@@ -22,6 +22,8 @@ var _fake_started: Array[Dictionary] = []
 var _fake_gates: Array[GateState] = []
 var _fake_stretches := 0
 var _fake_car_free_start: CarFreeStart = null
+var _fake_patches: Array[Rect2] = []
+var _fake_seated: Array[int] = []
 
 ## A crowd that notes its asks as lines of `asked`, the list a suite shares among its stand-ins.
 func _init(asked: Array[String] = []) -> void:
@@ -62,6 +64,32 @@ func start_day(day: int, _rng: RandomNumberGenerator, focus := Vector2.INF,
 ## Overrides Crowd.hold_new_cars.
 func hold_new_cars() -> void:
 	_fake_asked.append("crowd hold_new_cars")
+
+## Overrides Crowd.hold_new_cars_in.
+func hold_new_cars_in(patch: Rect2) -> void:
+	_fake_asked.append("crowd hold_new_cars_in")
+	_fake_patches.append(patch)
+
+## Overrides Crowd.let_go_of_the_shot_cars.
+func let_go_of_the_shot_cars() -> void:
+	_fake_asked.append("crowd let_go_of_the_shot_cars")
+
+## Overrides Crowd.park_cars_in.
+func park_cars_in(_area: Rect2) -> void:
+	_fake_asked.append("crowd park_cars_in")
+
+## Overrides Crowd.seat_cars_for_the_shot.
+func seat_cars_for_the_shot(count: int, _rng: RandomNumberGenerator, _suits: Callable,
+		_aim: Callable, _span: float) -> void:
+	_fake_seated.append(count)
+
+## How many cars each `seat_cars_for_the_shot()` asked for, in order.
+func cars_seated() -> Array[int]:
+	return _fake_seated
+
+## The patches `hold_new_cars_in()` was asked for, in order.
+func patches_held() -> Array[Rect2]:
+	return _fake_patches
 
 ## Overrides Crowd.let_cars_in.
 func let_cars_in() -> void:

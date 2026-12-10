@@ -24,6 +24,8 @@ extends RefCounted
 const SEED := 1717
 ## The calm ground the suite's events say their dawn spoiled.
 const SPOILED_LOT := Rect2i(8, 8, 8, 8)
+## The ground the fake events' ambient animals stand on.
+const AMBIENT_RECT := Rect2(300.0, 400.0, 90.0, 90.0)
 const EndedClock := preload("res://tests/ended_clock.gd")
 
 var _ended: Array = []
@@ -42,6 +44,7 @@ func run(t: TestRunner) -> void:
 	_test_a_section_is_ended_but_not_settled(t)
 	_test_a_city_section_won_carries_the_way_out(t)
 	_test_a_day_starts_in_its_order(t)
+	_test_the_shots_park_people_keep_clear_of_its_group_alone(t)
 	_test_day_one_starts_car_free_on_the_tutorial_route(t)
 	_test_she_is_put_down_facing_along_the_days_route(t)
 	_test_each_walk_starts_the_thought_bubbles_afresh(t)
@@ -395,6 +398,9 @@ func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 			+ "dawn spoiled, peopled and put down in that order (%s)"
 			% [_asked])
 	t.check(_stood == rig["world"], "the world announced as it stands is the one the source stood")
+	var dressing: FakeCityDressing = rig["city"]
+	t.check(dressing.peopled_clear_of().is_empty(),
+			"with no shot's park the people are kept clear of no ground (%s)" % [dressing.peopled_clear_of()])
 	var events: _FakeEvents = rig["events"]
 	t.check(events.planned_with == spec and events.planned_around == Vector2(100.0, 200.0),
 			"its events are planned on its own spec round where the world puts her")
@@ -409,6 +415,31 @@ func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 	t.check(clock.is_running() and is_equal_approx(clock.seconds_total(), 210.0)
 			and clock.spec() == spec, "the clock runs the day's own spec and length")
 	_put_the_start_away(rig)
+
+## **The people of the park the opening shot shows are kept clear of its group, and no other's**: on
+## day 1, which opens on a shot, the director asks the events for the ground standing in the calm
+## ground of the route's park and hands what they answer to the dressing; on day 2, which plays none,
+## it asks nothing and hands none.
+func _test_the_shots_park_people_keep_clear_of_its_group_alone(t: TestRunner) -> void:
+	var spec := DaySpec.for_day(1, 210.0)
+	var rig := _start_rig(t, spec, false, null, _route_to_the_east())
+	_start(rig["director"], spec)
+	var dressing: FakeCityDressing = rig["city"]
+	var events: _FakeEvents = rig["events"]
+	var map: CityMap = rig["map"]
+	var park := map.tile_rect_to_world(ClosurePlanner.calm_area_rect(map, Vector2i.ZERO))
+	t.check(events.asked_within == park, "the events are asked of the route's park (%s, not %s)"
+			% [events.asked_within, park])
+	t.check(dressing.peopled_clear_of() == [AMBIENT_RECT],
+			"and the people are kept clear of what they answer")
+	_put_the_start_away(rig)
+	var second := DaySpec.for_day(2, 210.0)
+	var rig2 := _start_rig(t, second, false, null, _route_to_the_east())
+	_start(rig2["director"], second)
+	var events2: _FakeEvents = rig2["events"]
+	t.check(not events2.asked_within.has_area() and (rig2["city"] as FakeCityDressing).peopled_clear_of().is_empty(),
+			"on day 2, with no shot, none is asked and none kept clear of")
+	_put_the_start_away(rig2)
 
 ## A tutorial route whose first junction lies east of the doorstep the rig puts her down at
 ## (100, 200): along the doorstep's street, which runs east and west, it leaves toward the east.
@@ -952,6 +983,8 @@ class _FakeEvents extends EventManager:
 	var planned_on: RandomNumberGenerator
 	var one_shots_spent: Array[String] = []
 	var planned_around := Vector2.INF
+	## The area the last `ambient_ground()` was asked of; empty until it is asked.
+	var asked_within := Rect2()
 	var _the_walk := FinalePlanner.Plan.new()
 
 	## The real manager's parts, idle over an empty world, so what this does not override answers as
@@ -987,6 +1020,15 @@ class _FakeEvents extends EventManager:
 	func spoiled_ground() -> Array[Rect2i]:
 		var spoiled: Array[Rect2i] = [SPOILED_LOT]
 		return spoiled
+
+	## The ground its ambient animals stand on in the area asked for: one rect, so a check sees it
+	## handed on, and the area it was asked of.
+	##
+	## Overrides EventManager.ambient_ground.
+	func ambient_ground(within: Rect2) -> Array[Rect2]:
+		asked_within = within
+		var ground: Array[Rect2] = [AMBIENT_RECT]
+		return ground
 
 	## Overrides EventManager.plans.
 	func plans() -> Array[EventPlan]:

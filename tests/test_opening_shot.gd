@@ -14,6 +14,8 @@ func run(t: TestRunner) -> void:
 	await _test_the_shot_rests_moves_opens_the_door_and_hands_back_her_own_view(t)
 	await _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t)
 	await _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t)
+	await _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t)
+	_test_a_car_suits_the_pan_when_it_comes_into_view_and_never_drives_at_the_picture(t)
 
 ## A route of two lesson streets: the doorstep's street ends at junction (2, 2), the first lesson
 ## street runs down to (2, 3), the second right to (3, 3), and the park is block (3, 3).
@@ -173,6 +175,71 @@ func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: Test
 	shot.free()
 	door.free()
 	hers.free()
+
+## The patch the crowd holds new cars in, as the shot says it each tick (`car_patch_changed`): the
+## picture grown by the way the fastest car covers in the time left and a margin, so each patch
+## encloses the next, the first is wider than the last by the shot's length at the fastest car's
+## speed, and the last is the picture and little more.
+func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRunner) -> void:
+	var hers := _her_camera(t, Vector2(900.0, 900.0))
+	var shot := _shot(t)
+	var door := _door(t)
+	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
+	var picture := Rect2(1000.0, 2000.0, 640.0, 360.0)
+	var patches: Array[Rect2] = []
+	shot.car_patch_changed.connect(func(patch: Rect2) -> void: patches.append(patch))
+	shot.begin(hers, line, door)
+	shot.keep_cars_off(picture)
+	var first_ticks := patches.size()
+	for _tick in _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS
+			+ OpeningShot.DOOR_OPEN_SECONDS) + 2:
+		await t.get_tree().physics_frame
+	t.check(first_ticks == 1 and patches.size() > 100,
+			"the patch is said as the picture is given and on every tick of the way (%d patches)" % patches.size())
+	var shrinking := true
+	for i in range(1, patches.size()):
+		shrinking = shrinking and patches[i - 1].encloses(patches[i])
+	t.check(shrinking, "each patch encloses the next")
+	var span := OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS + OpeningShot.DOOR_OPEN_SECONDS
+	t.check(is_equal_approx(patches[0].size.x, picture.size.x + 2.0 * (Tuning.CAR_SPEED.y * span
+			+ OpeningShot.CAR_PATCH_ROOM)),
+			"the first is the picture grown by the fastest car's whole way and the margin (%s)" % patches[0].size)
+	var last := patches[patches.size() - 1]
+	t.check(last.encloses(picture.grow(OpeningShot.CAR_PATCH_ROOM))
+			and last.size.x < picture.size.x + 2.0 * (OpeningShot.CAR_PATCH_ROOM + Tuning.CAR_SPEED.y * 0.1),
+			"and the last is the picture and its margin, with a tick's drive at most (%s)" % last.size)
+	shot.queue_free()
+	door.queue_free()
+	hers.queue_free()
+
+## On a line running right from the park, at the start of the shot: a car that drives into the view
+## well ahead of its edge suits, one that is in view now does not when asked for an unseen one, one
+## that never reaches the view does not, and one whose road runs into the picture does not.
+func _test_a_car_suits_the_pan_when_it_comes_into_view_and_never_drives_at_the_picture(
+		t: TestRunner) -> void:
+	var hers := _her_camera(t, Vector2(4000.0, 900.0))
+	var shot := _shot(t)
+	var door := _door(t)
+	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(2000.0, 0.0)]
+	shot.begin(hers, line, door)
+	var picture := Rect2(-320.0, 200.0, 640.0, 360.0)
+	var lead := 0.5
+	var there := shot.camera_point_in(lead)
+	t.check(shot.camera_point_in(0.0) == line[0] and there == line[0],
+			"the camera is on the park through the rest, wherever it is asked for within it")
+	var ahead := shot.camera_point_in(4.0)
+	t.check(shot.suits_a_car(there + Vector2(0.0, 75.0), Vector2(0.0, -150.0), lead, picture, false),
+			"a car that drives into the view's middle at that second, away from the picture, suits")
+	t.check(not shot.suits_a_car(there + Vector2(0.0, -3000.0), Vector2(0.0, 150.0), lead, picture, false),
+			"one that is nowhere near the view then does not")
+	t.check(not shot.suits_a_car(there + Vector2(0.0, 75.0), Vector2(0.0, -150.0), lead, picture, true),
+			"one standing in the view now does not when it is to be unseen")
+	t.check(not shot.suits_a_car(there + Vector2(0.0, -75.0), Vector2(0.0, 150.0), lead, picture, false),
+			"and one in the same place whose road runs down into the picture does not")
+	t.check(ahead.x > there.x, "the camera moves on after its rest (%s then %s)" % [there, ahead])
+	shot.queue_free()
+	hers.queue_free()
+	door.queue_free()
 
 func _press_key() -> InputEventKey:
 	var key := InputEventKey.new()

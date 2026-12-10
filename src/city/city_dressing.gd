@@ -61,8 +61,9 @@ func refresh_street_trees() -> void:
 
 ## **The park's people stood in every park the day leaves open**, once the day's plan is made:
 ## none where the dawn spoiled the calm ground (`spoiled`, tile rects) or in the park this run
-## fences (`City.people_the_parks()`).
-func people_the_parks(_spoiled: Array[Rect2i]) -> void:
+## fences (`City.people_the_parks()`); and kept clear of `_kept_clear`, the ground the day's ambient
+## animals stand on (`EventManager.ambient_ground()`), which the figures are stood round.
+func people_the_parks(_spoiled: Array[Rect2i], _kept_clear: Array[Rect2] = []) -> void:
 	pass
 
 ## The kerbs of `route` tinted, for a walk handed in rather than grown (`City.tint_the_route()`).

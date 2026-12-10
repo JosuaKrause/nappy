@@ -22,11 +22,15 @@ const SEED := 4242
 const DAY := 3
 
 ## The parks of the hand map: a two-by-two park she has not used (`WIDE`), a one-block park she
-## has used (`USED`), a one-block park whose calm ground is too small for the inset (`SMALL`), a
-## courtyard (`COURT`), and a one-block park whose lawn is all playground but one tile (`PLAY`).
+## has used (`USED`), a one-block park whose calm ground has grass only inside the least inset
+## (`SMALL`, a six-tile square, so its deeper tiles are none: it has a group on the days the opening
+## shot plays when it is the park the shot shows, and none otherwise), a
+## courtyard (`COURT`), a one-block park whose lawn is all playground but one tile (`PLAY`), and
+## a four-tile-square park (`TINY`) that has no tile two in.
 const WIDE := Vector2i(1, 1)
 const USED := Vector2i(4, 1)
 const SMALL := Vector2i(6, 1)
+const TINY := Vector2i(8, 1)
 const COURT := Vector2i(1, 4)
 const PLAY := Vector2i(4, 4)
 ## The one tile of `PLAY`'s inset lawn left as grass: inside its calm ground by the inset.
@@ -36,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_a_park_she_has_not_used_has_one_group_well_inside_on_grass(t)
 	_test_where_a_group_stands_is_the_days_and_the_parks_alone(t)
 	_test_no_other_placement_is_refused_for_a_group(t)
+	_test_the_park_the_opening_shot_shows_reaches_deeper_and_no_other_group_moves(t)
 	_test_a_day_past_the_rows_days_has_none(t)
 	_test_a_group_whose_field_reaches_a_doors_clear_ground_is_not_made(t)
 
@@ -43,7 +48,7 @@ func run(t: TestRunner) -> void:
 static func _map() -> CityMap:
 	var map := CityMap.new()
 	map.fill_rect(CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))), GameEnums.TileType.PARK)
-	var one_block: Array[Vector2i] = [USED, SMALL, PLAY]
+	var one_block: Array[Vector2i] = [USED, SMALL, PLAY, TINY]
 	for park in one_block:
 		map.fill_rect(CityMap.block_rect(park), GameEnums.TileType.PARK)
 	map.fill_rect(CityMap.block_rect(COURT), GameEnums.TileType.COURTYARD)
@@ -53,11 +58,14 @@ static func _map() -> CityMap:
 	return map
 
 ## Each calm area's ground as the real `CalmAreas` answers it: the park's tiles in world space.
-## `SMALL`'s is a six-tile square inside its block, too small for the inset on either axis.
+## `SMALL`'s is a six-tile square inside its block, which has tiles only inside the least inset;
+## `TINY`'s is a four-tile square, which has none.
 static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
 	var calm := FakeCalmAreas.new()
 	var small := Rect2i(CityMap.block_rect(SMALL).position + Vector2i.ONE, Vector2i(6, 6))
+	var tiny := Rect2i(CityMap.block_rect(TINY).position + Vector2i(2, 2), Vector2i(4, 4))
 	var rects := {
+		TINY: tiny,
 		WIDE: CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))),
 		USED: CityMap.block_rect(USED),
 		SMALL: small,
@@ -72,10 +80,12 @@ static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
 ## The groups the phase stands on `map` for `day` and `seed_value`, she having settled in
 ## `used` this act.
 static func _groups(map: CityMap, used: Array[Vector2i], day := DAY,
-		seed_value := SEED, doors := PackedVector2Array()) -> Array[EventPlan]:
+		seed_value := SEED, doors := PackedVector2Array(), shown := Vector2i(-1, -1)) -> Array[EventPlan]:
 	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(day), seed_value, map,
 			RouteSource.new(), _calm(map, used), null, Callable())
 	context.use_the_run([], [], 0)
+	if shown != Vector2i(-1, -1):
+		context.use_the_tutorial_route(_Shown.new(shown))
 	context.use_the_doors(doors)
 	DawnAmbient.new().run(context)
 	var groups: Array[EventPlan] = []
@@ -128,16 +138,17 @@ func _test_a_park_she_has_not_used_has_one_group_well_inside_on_grass(t: TestRun
 	t.check(groups.size() == 2, "two parks she has not used have room on grass, so two groups (%d)"
 			% groups.size())
 	t.check(by_area.get(WIDE, 0) == 1 and by_area.get(PLAY, 0) == 1,
-			"one group in the wide park and one in the playground park (%s)" % [by_area])
+			"one group in the wide park and the playground park (%s)" % [by_area])
+	t.check(not by_area.has(SMALL), "none in the small park, whose grass is all inside the inset")
 	t.check(not by_area.has(USED), "none in the park she settled in this act")
-	t.check(not by_area.has(SMALL), "none in a park too small for the inset")
+	t.check(not by_area.has(TINY), "none in a park too small for even the least inset")
 	t.check(not by_area.has(COURT), "none in a courtyard")
 	for group in groups:
 		var tile := map.world_to_tile(group.placed_at())
 		var area := _area_at(map, calm, group.placed_at())
 		var inset := calm.rect_of(area).grow(-DawnAmbient.SQUIRRELS_INSET_TILES)
 		t.check(inset.has_point(tile),
-				"the group in %s stands at least the inset inside its calm ground (%s in %s)"
+				"the group in %s stands at least its inset inside its calm ground (%s in %s)"
 				% [area, tile, inset])
 		t.check(map.tile_at(tile) == GameEnums.TileType.PARK,
 				"and on park grass, never a playground (%s)" % tile)
@@ -168,6 +179,50 @@ func _test_where_a_group_stands_is_the_days_and_the_parks_alone(t: TestRunner) -
 		tiles[_wide_tile(map, none, seed_value)] = true
 	t.check(tiles.size() > 1, "other seeds stand it on other tiles (%d tiles over 8 seeds)"
 			% tiles.size())
+
+## A tutorial route that shows the park of block `block`: all the phase asks of one.
+class _Shown extends TutorialRoute:
+	var _block := Vector2i.ZERO
+
+	func _init(block: Vector2i) -> void:
+		super(null, null, [] as Array[StreetNetwork.Segment], [] as Array[Vector2i],
+				block, Rect2i())
+		_block = block
+
+## **The park the opening shot shows reaches down to the least inset on the shot's day, and nothing
+## else moves.** The small park is that park on day 1: it has its group, at least the least inset
+## inside its calm ground, on grass. On day 3, which plays no shot, the same route leaves it with
+## none, and on day 1 every other park's group stands on the tile it stood on without the route.
+func _test_the_park_the_opening_shot_shows_reaches_deeper_and_no_other_group_moves(
+		t: TestRunner) -> void:
+	var map := _map()
+	var calm := _calm(map, [USED])
+	var used: Array[Vector2i] = [USED]
+	var shown := _groups(map, used, 1, SEED, PackedVector2Array(), SMALL)
+	var plain := _groups(map, used, 1, SEED)
+	var in_small: Array[EventPlan] = []
+	var elsewhere_shown := {}
+	var elsewhere_plain := {}
+	for group in shown:
+		if _area_at(map, calm, group.placed_at()) == SMALL:
+			in_small.append(group)
+		else:
+			elsewhere_shown[_area_at(map, calm, group.placed_at())] = group.placed_at()
+	for group in plain:
+		elsewhere_plain[_area_at(map, calm, group.placed_at())] = group.placed_at()
+	t.check(in_small.size() == 1, "on day 1 the park the shot shows has its group (%d)" % in_small.size())
+	if in_small.size() == 1:
+		var tile := map.world_to_tile(in_small[0].placed_at())
+		t.check(calm.rect_of(SMALL).grow(-DawnAmbient.SQUIRRELS_LEAST_INSET_TILES).has_point(tile)
+				and map.tile_at(tile) == GameEnums.TileType.PARK,
+				"at least the least inset inside, on grass (%s)" % tile)
+	t.check(elsewhere_shown == elsewhere_plain,
+			"and every other park's group stands where it stood with no shot (%s)" % [elsewhere_shown])
+	var no_shot_day := _groups(map, used, DAY, SEED, PackedVector2Array(), SMALL)
+	var none_there := true
+	for group in no_shot_day:
+		none_there = none_there and _area_at(map, calm, group.placed_at()) != SMALL
+	t.check(none_there, "on a day that plays no shot the small park has none, route or not")
 
 ## The tile of the wide park's group on `map`, she having used `used`; `CalmAreas.NONE` for none.
 static func _wide_tile(map: CityMap, used: Array[Vector2i], seed_value: int) -> Vector2i:
