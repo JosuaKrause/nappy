@@ -7,7 +7,7 @@ priority: now
 **What exists today** (searched first; records `grassy-beaver-polite-alpaca` and `jolly-lark`, `docs/MECHANICS.md` "The opening shot"). Day 1's first attempt, and a resumed day 1, opens on `OpeningShot` (`src/day/opening_shot.gd`): a camera of its own cuts to the tutorial park, rests `REST_SECONDS` (1 s), travels `TRAVEL_SECONDS` (5 s) along the tutorial route's junctions to her doorstep and is freed, which hands the view to her camera; `Main._play_the_opening_shot()` and `_on_opening_shot_finished()` wire it, the crowd's box follows the shot's camera (`CameraFocus`), and the day, her clock and her visibility wait for `Main._engage_the_day()` (`Stroller.step_back_in()`). The home door is `City.HomeDoor`, a one-picture `Sprite2D` (`DOOR_TEXTURE`, sealed variant `home_door_sealed`, one canvas and feet anchor). No earlier word of the player or open entry is about the door's motion or the shot's end point.
 
 **The items.**
-- `people-in-the-park.md`: the opening shot shows the park with people (carries an open question).
+- `people-in-the-park.md`: every park has people, silent scenery, from the opening shot on and through play.
 - `the-pan-ends-on-her.md`: the shot's last frame is the frame her own camera shows when play begins.
 - `the-door-opens-she-spawns-the-door-closes.md`: the door sequence at the shot's end.
 
