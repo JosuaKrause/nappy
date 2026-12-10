@@ -12,6 +12,6 @@ after: 2026-12-08-olive-yak
 **The items.**
 - `a-thought-where-the-noise-reaches-her-corner.md`: design first, by the two planners, then built if the design finds a true lesson.
 
-**Order.** `after:` olive-yak, since the item waits on that entry's "Every row declares its thought" (a thought here is declared by the thing's row); the words are the entry leafy-goose's.
+**Order.** `after:` olive-yak, since the item waits on that entry's "Every row declares its thought" (a thought here is declared by the thing's row); the words are the entry leafy-goose's, in the first-person voice of the entry azure-toad.
 
 **Proposed, not asked for** (the filer's): the band `now`, as olive-yak's own band, since this is that audit's work; the plainer alternative is `next`. That the design may conclude no thought belongs there, leaving the eighteen walks silent, is an outcome the player's rule allows.
