@@ -29,7 +29,10 @@ const SEED := 4243
 const FOUR_BLOCK_PARK_SEED := 4242
 ## How many times the game's view box the four-block case's camera takes in about her, so the whole
 ## park, 704px a side, is in it wherever its swing stands: everyone in it gets up and walks out in
-## turn, and the last of them are still crossing it when the rest of its edge is taped.
+## turn, and the last of them are still crossing it when the rest of its edge is taped. **A stand-in,
+## not a view the game shows**: the game's view box is 640x360 in every presentation, and at it the
+## last walker leaves 1.7 s before the gap closes on seed 1717 (3.9 s on 4243, 5.8 s on 4242), so the
+## wait is not reached there; the wider view is what makes this case hold the wait to its job.
 const WHOLE_PARK_VIEW := 4.0
 const STEP := 1.0 / 60.0
 ## How long a check waits for the cordon to close before calling it stuck.
@@ -812,7 +815,9 @@ func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRun
 	_the_parks_own_people_walk_out(t, 0, 1.0)
 
 ## **On a four-block park the last gap waits for the park's people** (`FOUR_BLOCK_PARK_SEED`): some
-## two dozen people, most of them in her view, get up `ParkCordon.PARK_PEOPLE_STAGGER` apart and
+## two dozen people, all of them in a view widened to take in the whole park (`WHOLE_PARK_VIEW`, a
+## stand-in: no view the game shows takes in a four-block park), get up
+## `ParkCordon.PARK_PEOPLE_STAGGER` apart and
 ## walk out across a park 22 tiles wide at `ParkCordon.PARK_CLOSING_LEAVE_SPEED`, so the last of
 ## them are still inside when every other stretch of the edge is taped. The gap stays open until
 ## none of them is inside, which the same checks as the small park's hold here, and nobody is shut
