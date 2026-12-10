@@ -559,7 +559,8 @@ src/
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, then back along the
-	                      tutorial route to her door; a tap skips it; `main` runs it from the title
+	                      tutorial route to her own view at her door, which opens for her to step
+	                      out and shuts behind her; a tap skips to that; `main` runs it from the title
 	day_world_source.gd   where the day director gets the world a spec is walked in: stands it and
 	                      answers it standing; `main` implements it, a test hands a fake
 	day_world.gd          a world standing for one spec: the scene, its events, her and the baby,

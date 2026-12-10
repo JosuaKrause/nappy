@@ -1481,7 +1481,9 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## is paused.
 ## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
 ## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
-## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it.
+## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it. What only it uses
+## goes with it: `Stroller.settle_the_view()`, `City.home_door()`, the home door's swing and its open
+## picture.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
 func _play_the_opening_shot(route: TutorialRoute) -> void:
