@@ -1,0 +1,10 @@
+   0.8  cross    stepped into the road at (81,86), mid-block
+   1.8  cue      thought bubble: walk_wide/leaf_blower (show 1), case cross
+   2.3  cue      thought bubble: walk_wide obsolete after 0.53 s
+   2.7  cross    stepped into the road at (86,88), at a zebra
+   3.4  cue      thought bubble: walk_wide/leaf_blower taken down after 0.53 s, its show given back
+   6.2  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   7.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   8.6  cue      thought bubble: walk_wide obsolete after 1.33 s
+  10.9  cross    stepped into the road at (100,98), at a zebra
+  12.1  cross    stepped into the road at (102,100), at a zebra

@@ -41,7 +41,15 @@ func run(t: TestRunner) -> void:
 	_test_between_is_for_a_beat_that_reaches_the_far_sidewalk_too(t)
 	_test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t)
 	_test_a_body_far_past_the_noise_does_not_shut_crossing(t)
-	_test_not_that_way_is_a_loud_thing_on_the_street_the_route_turns_off(t)
+	_test_not_that_way_is_not_said_of_a_thing_on_a_shut_street(t)
+	_test_the_street_is_asked_with_the_things_own_box(t)
+	_test_not_that_way_is_said_only_if_the_box_her_route_turns_in_is_quiet(t)
+	_test_not_that_way_waits_a_second_from_the_first_sort(t)
+	_test_the_wait_is_counted_from_the_first_sort_whatever_its_case(t)
+	_test_the_wait_is_counted_from_the_first_sort_and_not_from_first_sight(t)
+	_test_not_that_way_is_said_only_of_a_thing_on_the_street_straight_on(t)
+	_test_a_thing_is_sorted_where_she_stands_only_on_a_sidewalk_of_a_street(t)
+	_test_a_thing_where_the_route_changes_side_is_cross_from_its_side_and_fine_far_from_across(t)
 	_test_loud_but_across_the_street_is_for_a_thing_across_the_street(t)
 	_test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_sidewalk(t)
 	_test_a_thing_that_goes_away_is_still_given_back(t)
@@ -80,9 +88,28 @@ func _everywhere(thing: FakeEvent, events: _Events) -> void:
 	events.shown.append(thing)
 	events.whole[thing] = true
 
+## Looks enough to have waited out a *not that way*'s wait, whatever its length: for the tests that only need it offered.
+func _waited_looks() -> int:
+	return roundi(SeenThings.NOT_THAT_WAY_AFTER_SECONDS / SeenThings.LOOK_EVERY_SECONDS)
+
+## The looks, at a tenth of a second each, in the second a thought must stand to be read (`HintWatch.STAND_SECONDS`), the
+## floor the wait exists for: counted from that and never from the wait, so a wait set shorter fails the tests that use it.
+func _reading_looks() -> int:
+	return roundi(HintWatch.STAND_SECONDS / SeenThings.LOOK_EVERY_SECONDS)
+
+## The looks it takes a *not that way* to be offered: the first look sorts the thing, and the wait is counted from it.
+func _looks_to_offer() -> int:
+	return ceili(SeenThings.NOT_THAT_WAY_AFTER_SECONDS / SeenThings.LOOK_EVERY_SECONDS) + 1
+
+## Looks `looks` times at her walking at `her`, a tenth of a second apart: the first look is the one that first sorts what
+## is in view, and `looks` is how many have passed.
+func _look_for(things: SeenThings, her: Vector2, looks: int) -> void:
+	for i in looks:
+		things.look(_frame(her if i == 0 else her + Vector2(0.0, 4.0)))
+
 ## A `SeenThings` that has seen her take her first step at `her` and look.
 func _walking(map: FakeStreetMap, events: _Events, her: Vector2) -> SeenThings:
-	var things := SeenThings.new(events, map, NearestCrossing.new(map))
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
 	things.begin_walk(null)
 	things.look(_frame(her))
 	things.look(_frame(her + Vector2(0.0, 4.0)))
@@ -114,7 +141,7 @@ func _test_nothing_is_offered_before_her_first_step(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var thing := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 1000.0)
 	_everywhere(thing, events)
-	var things := SeenThings.new(events, map, NearestCrossing.new(map))
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
 	things.begin_walk(null)
 	things.look(_frame(_her(2), 0.1, false))
 	things.look(_frame(_her(2), 0.1, false))
@@ -173,7 +200,7 @@ func _test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turn
 func _is_offered(thing: FakeEvent, route: TutorialRoute, map: FakeStreetMap, her: Vector2) -> bool:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	_everywhere(thing, events)
-	var things := SeenThings.new(events, map, NearestCrossing.new(map))
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
 	things.begin_walk(route)
 	things.look(_frame(her))
 	things.look(_frame(her + Vector2(0.0, 4.0)))
@@ -353,23 +380,123 @@ func _test_a_body_far_past_the_noise_does_not_shut_crossing(t: TestRunner) -> vo
 	stall.free()
 	before.free()
 
-## **Not that way**: a route that turns off a street where a loud thing stands on the street straight on, whose
-## field is too weak to reach the route's own line.
-func _test_not_that_way_is_a_loud_thing_on_the_street_the_route_turns_off(t: TestRunner) -> void:
+## A route that runs down her street and turns off it at the fourth row, so that what stands on the street beyond the corner is
+## straight on from her and off the line.
+func _route_that_turns_off_early() -> FakeLineRoute:
+	var p := CityMap.period()
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p, p + 4, 2, 3), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p, p + 7, 12, 2), 3, Vector2i.RIGHT, true)
+	return route
+
+## What the route that turns off her street is walked with: the loud thing `thing_row` rows down it, `street` the asker of
+## whether the street straight on is open (a fake that answers what it is told).
+func _not_that_way_case(thing_row: int, street: FakeOpenStreet) -> SeenCase.Kind:
+	var p := CityMap.period()
 	var map := _street()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var thing := _thing(_her(12) + Vector2(-16.0, 0.0), 10.0, 90.0)
+	var thing := _thing(_her(thing_row - p - 4) + Vector2(-16.0, 0.0), 10.0, 40.0)
 	_everywhere(thing, events)
-	var route := _route_that_turns_off()
-	var things := SeenThings.new(events, map, NearestCrossing.new(map))
-	things.begin_walk(route)
-	things.look(_frame(_her(2), 0.1, true))
-	things.look(_frame(_her(2) + Vector2(0.0, 4.0), 0.1, true))
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), street)
+	things.begin_walk(_route_that_turns_off_early())
+	_look_for(things, _her(2), _waited_looks() + 2)
 	var found := things.nearest(_all())
-	t.check(found != null and found.case() == SeenCase.Kind.NOT_THAT_WAY,
-			"a loud thing on the street straight on, off the route's line, is not that way")
 	events.free()
 	thing.free()
+	return found.case() if found != null else SeenCase.Kind.NONE
+
+## **Not that way is said only where that way is open to her**: a loud thing on the street straight on is *not that way*
+## where the street is open to it, and named by no case where it is shut, since the barrier and not the noise is why she
+## cannot go there. What shuts a street is `OpenStreet`'s own suite's business; this one is handed the answer.
+func _test_not_that_way_is_not_said_of_a_thing_on_a_shut_street(t: TestRunner) -> void:
+	var thing_row := CityMap.period() + 12
+	t.check(_not_that_way_case(thing_row, FakeOpenStreet.new(true)) == SeenCase.Kind.NOT_THAT_WAY,
+			"a loud thing on an open street straight on is not that way")
+	t.check(_not_that_way_case(thing_row, FakeOpenStreet.new(false)) == SeenCase.Kind.NONE,
+			"the same thing where that street is shut is named by no case")
+
+## A route that runs down her street and turns off it inside the junction box at rows 14 to 19 below the street's first
+## block (the box the corner's tile stands in), so that what stands on the street past the box is straight on from her.
+func _route_that_turns_off_in_a_box() -> FakeLineRoute:
+	var p := CityMap.period()
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p, p + 4, 2, 11), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p, p + 15, 12, 2), 11, Vector2i.RIGHT, true)
+	return route
+
+## What the route that turns off in a box is walked with: the loud thing on the street straight on past the box, `reach`
+## pixels loud at its beat's top, and her `tiles` down the street from its first row.
+func _case_past_the_box(reach: float, thing_tiles := 18, tiles := 8) -> SeenCase.Kind:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(thing_tiles) + Vector2(-16.0, 0.0), 10.0, reach)
+	_everywhere(thing, events)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
+	things.begin_walk(_route_that_turns_off_in_a_box())
+	_look_for(things, _her(tiles), _waited_looks() + 2)
+	var found := things.nearest(_all())
+	events.free()
+	thing.free()
+	return found.case() if found != null else SeenCase.Kind.NONE
+
+## **Not that way is said only if the thing is quiet everywhere on the box where her route turns off**: a thing whose field
+## reaches that box (the corner she rounds on her own route is where it lands on her) gets no thought, and the same thing
+## beyond reach of the box, far down the street straight on and quiet on the box as the crash on day 2 is, keeps it. **The box is
+## read whole, never the route's line**: the 80 px thing is 64 px from the box's far edge and about 190 px from the route's
+## line, which crosses the box where its noise does not reach, so the check that refuses it is also the one that fails when
+## the box test reads the line in place of the box.
+func _test_not_that_way_is_said_only_if_the_box_her_route_turns_in_is_quiet(t: TestRunner) -> void:
+	t.check(_case_past_the_box(40.0) == SeenCase.Kind.NOT_THAT_WAY,
+			"a thing quiet on the box her route turns in, far past it, is still not that way")
+	t.check(_case_past_the_box(80.0) == SeenCase.Kind.NONE,
+			"the same thing, its field reaching the box her route turns in, is named by no case")
+
+## **The street is asked about the thing's own place and its own drawn box**, so a thing that is itself what shuts the street
+## (day 2's loud crash in the route's mouth) is left out of the tiles asked and keeps its thought.
+func _test_the_street_is_asked_with_the_things_own_box(t: TestRunner) -> void:
+	var p := CityMap.period()
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(8) + Vector2(-16.0, 0.0), 10.0, 40.0)
+	_everywhere(thing, events)
+	var street := FakeOpenStreet.new()
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), street)
+	things.begin_walk(_route_that_turns_off_early())
+	_look_for(things, _her(2), _waited_looks() + 2)
+	t.check(street.asks > 0, "the street is asked of a thing that could be not that way")
+	t.check(street.last_at == thing.body_at, "about the place the thing stands")
+	t.check(street.last_own == Rect2(thing.global_position + thing.box.position, thing.box.size),
+			"and with the box its drawing fills, in the world")
+	events.free()
+	thing.free()
+
+## **Sorted where she stands**: a route whose line changes side and goes on along her street, and a loud thing on the
+## sidewalk it leaves, which she walks. From that sidewalk it is *cross* (the far sidewalk is open and a crosswalk is near),
+## and from across the street *fine, far*; never *not that way*.
+func _test_a_thing_where_the_route_changes_side_is_cross_from_its_side_and_fine_far_from_across(t: TestRunner) -> void:
+	var p := CityMap.period()
+	var map := _street()
+	map.lay(Vector2i(p + 2, p + 4 + 10), GameEnums.TileType.CROSSING)
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p, p + 4, 2, 6), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p + 4, p + 4 + 12, 2, 8), 6, Vector2i.DOWN, true)
+	var places: Array[Vector2] = [_her(2), _her(2) + Vector2(float(4) * _tile, 0.0)]
+	var expected: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.FINE_FAR]
+	var wording: Array[String] = ["on its own sidewalk, where the line leaves it, the thing is cross",
+			"across the street, where the line goes on, it is fine, far"]
+	for k in places.size():
+		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+		var thing := _thing(_her(9) + Vector2(-16.0, 0.0), 10.0, 100.0)
+		thing.beating = true
+		_everywhere(thing, events)
+		var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
+		things.begin_walk(route)
+		things.look(_frame(places[k], 0.1, true))
+		things.look(_frame(places[k] + Vector2(0.0, 4.0), 0.1, true))
+		var found := things.nearest(_all())
+		t.check(found != null and found.case() == expected[k], wording[k])
+		events.free()
+		thing.free()
 
 ## **Loud, but across the street is for a thing across the street**: one on her own side off the sidewalk (an
 ## alley mouth) is no such thing, and is named by no case.
@@ -460,7 +587,7 @@ func _test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_si
 		body.solid_extent = 40.0
 		events.bodies.append(body)
 		_everywhere(dog, events)
-		var things := SeenThings.new(events, map, NearestCrossing.new(map))
+		var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
 		things.begin_walk(route)
 		things.look(HintFrame.new(her, Vector2.RIGHT, 0.1, true))
 		things.look(HintFrame.new(her + Vector2(4.0, 0.0), Vector2.RIGHT, 0.1, true))
@@ -500,3 +627,119 @@ func _test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(
 		dog.free()
 		if stall != null:
 			stall.free()
+
+## **A *not that way* waits from the first look that sorts the thing**: one a loud thing on an open street straight on is
+## at its first sort is not offered while a second (the one a thought must stand to be read) has not passed, and is when
+## its wait has.
+func _test_not_that_way_waits_a_second_from_the_first_sort(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(8) + Vector2(-16.0, 0.0), 10.0, 40.0)
+	_everywhere(thing, events)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
+	things.begin_walk(_route_that_turns_off_early())
+	_look_for(things, _her(2), _reading_looks())
+	t.check(things.nearest(_all()) == null, "a thing first sorted not that way is not offered while the second it must stand is not out")
+	_look_for(things, _her(2), _looks_to_offer() - _reading_looks())
+	var found := things.nearest(_all())
+	t.check(found != null and found.case() == SeenCase.Kind.NOT_THAT_WAY, "and is offered when its wait from the first sort is out")
+	events.free()
+	thing.free()
+
+## **The second is counted from the first look that sorts the thing, in any case, no case included**: one sorted by no case
+## for more than a second before it turns *not that way* (loud only from then) is offered at that look.
+func _test_the_wait_is_counted_from_the_first_sort_whatever_its_case(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(8) + Vector2(-16.0, 0.0), 10.0, 40.0)
+	thing.field_peak = 0.0
+	_everywhere(thing, events)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
+	things.begin_walk(_route_that_turns_off_early())
+	_look_for(things, _her(2), _waited_looks() + 5)
+	t.check(things.nearest(_all()) == null, "a quiet thing is offered in no case")
+	thing.field_peak = 5.0
+	_look_for(things, _her(2), 1)
+	var found := things.nearest(_all())
+	t.check(found != null and found.case() == SeenCase.Kind.NOT_THAT_WAY,
+			"one sorted a second or more before it turns not that way is offered at its first not that way look")
+	events.free()
+	thing.free()
+
+## **Nor is it counted from first sight**: a thing in view that her way does not reach yet is sorted by no look, and the
+## second is counted from the first look her way reaches it.
+func _test_the_wait_is_counted_from_the_first_sort_and_not_from_first_sight(t: TestRunner) -> void:
+	var p := CityMap.period()
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(18) + Vector2(-16.0, 0.0), 10.0, 40.0)
+	_everywhere(thing, events)
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p, p + 4, 2, 12), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p, p + 16, 12, 2), 12, Vector2i.RIGHT, true)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
+	things.begin_walk(route)
+	_look_for(things, _her(0), _waited_looks() + 5)
+	t.check(things.nearest(_all()) == null, "a thing beyond the ten tiles her way reaches is sorted by no look")
+	_look_for(things, _her(9), _reading_looks())
+	t.check(things.nearest(_all()) == null, "and once her way reaches it, it waits from that look")
+	_look_for(things, _her(9), _looks_to_offer() - _reading_looks())
+	t.check(things.nearest(_all()) != null, "and is offered when the second has passed")
+	events.free()
+	thing.free()
+
+## **Not that way is said only of a thing on the tiles of the street straight on**: the same loud thing standing in the
+## junction box beside that street, within a street's width of her sidewalk, is named by no case.
+func _test_not_that_way_is_said_only_of_a_thing_on_the_street_straight_on(t: TestRunner) -> void:
+	var p := CityMap.period()
+	t.check(_not_that_way_case(p + 12, FakeOpenStreet.new()) == SeenCase.Kind.NOT_THAT_WAY,
+			"a loud thing on the street straight on is not that way")
+	t.check(_not_that_way_case(p + 16, FakeOpenStreet.new()) == SeenCase.Kind.NONE,
+			"the same thing in the junction box beside the street is named by no case")
+
+## What a beating loud thing in a junction's box is, to her standing at `her_tile` (the middle of the tile) with the route's line
+## changing side and going on along her street: the route's line is sorted against, since no sidewalk of hers runs straight
+## on from a corner, a box or the carriageway; her own sidewalk straight on would pass the thing between its beats.
+func _sorted_standing_on(her_tile: Vector2i, map: FakeStreetMap, thing_tile := Vector2i.ZERO, reach := 100.0) -> SeenCase.Kind:
+	var p := CityMap.period()
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p, p + 4, 2, 10), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p + 4, p + 22, 2, 6), 10, Vector2i.DOWN, true)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var in_box := thing_tile if thing_tile != Vector2i.ZERO else Vector2i(p + 3, p + 16)
+	var thing := _thing(WorldMap.centre_of(in_box), 10.0, reach)
+	thing.beating = true
+	_everywhere(thing, events)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
+	things.begin_walk(route)
+	_look_for(things, WorldMap.centre_of(her_tile), 2)
+	var found := things.nearest(_all())
+	events.free()
+	thing.free()
+	return found.case() if found != null else SeenCase.Kind.NONE
+
+## **A thing is sorted where she stands, only while she stands on a sidewalk tile of a street**: with the route's line changing
+## side and going on along her street, she stands on a junction's corner (a sidewalk tile no street runs along), in its box
+## (a road tile no street runs along) or on the carriageway (a road tile a street runs along), and a beating thing stands in
+## the box. From each it is sorted against the route's line, which its beat reaches (*keep away*), and not against a
+## sidewalk of hers straight on, which would pass it between its beats (the plan's "never keep away" is for a thing that does not
+## beat, which this one does, so the setup differs on purpose). The corner fails with the condition as the tile's type alone, the
+## carriageway (where the thing is one the line reaches and the carriageway straight on does not) with the street's run alone.
+func _test_a_thing_is_sorted_where_she_stands_only_on_a_sidewalk_of_a_street(t: TestRunner) -> void:
+	var p := CityMap.period()
+	var map := _street()
+	var corner := Vector2i(p + 1, p + 14)
+	t.check(map.tile_at(corner) == GameEnums.TileType.SIDEWALK and map.street_runs_along(corner) == Vector2i.ZERO,
+			"the corner is a sidewalk tile no street runs along")
+	var in_box := Vector2i(p + 3, p + 15)
+	t.check(map.tile_at(in_box) == GameEnums.TileType.ROAD and map.street_runs_along(in_box) == Vector2i.ZERO,
+			"the box tile is a road tile no street runs along")
+	var road := Vector2i(p + 3, p + 11)
+	t.check(map.tile_at(road) == GameEnums.TileType.ROAD and map.street_runs_along(road) != Vector2i.ZERO,
+			"the carriageway tile is a road tile a street runs along")
+	t.check(_sorted_standing_on(corner, map) == SeenCase.Kind.KEEP_AWAY,
+			"on a junction's corner sidewalk tile a thing in the box is sorted against the route's line")
+	t.check(_sorted_standing_on(in_box, map) == SeenCase.Kind.KEEP_AWAY,
+			"in the junction's box it is sorted against the route's line")
+	t.check(_sorted_standing_on(road, map, Vector2i(p, p + 16), 40.0) == SeenCase.Kind.KEEP_AWAY,
+			"and on the carriageway of the street too, a thing the line reaches and the carriageway straight on does not")

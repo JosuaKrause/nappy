@@ -83,8 +83,7 @@ func touches(tile: Vector2i) -> bool:
 ## The cells of the edge in or beside `junction`'s box, as cell coordinates in the edge's order: the
 ## ground a route reaches the area from at that junction, where it steps off toward the grass.
 func end_cells_at(junction: Vector2i) -> Array[Vector2i]:
-	var box := Rect2i(junction * CityMap.period(),
-			Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
+	var box := CityMap.junction_box_rect(junction)
 	var along_x := box.grow_individual(1, 0, 1, 0)
 	var along_y := box.grow_individual(0, 1, 0, 1)
 	var found: Array[Vector2i] = []

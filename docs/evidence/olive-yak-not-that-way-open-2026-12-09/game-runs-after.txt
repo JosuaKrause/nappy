@@ -1,0 +1,74 @@
+# The game's own run, days 1 and 2, six seeds: every thought bubble line of the run log
+
+Revision the branch head 7fdfdc020 (docs-only changes after it), builder worktree, windowed, one Godot at a time. Each run:
+  tools/shot.sh <out>.png <seconds+3> --seed <seed> --day <day> --walk <walk> --player-view --no-save
+then: grep "thought bubble" <user dir>/telemetry/<date>/rig-*-seed<seed>-*/run.log
+The walks are the twelve of game-runs-fable.txt in the olive-yak audit folder, the player's-view runs of that audit.
+
+## day 1 seed 4400   --walk 1.7e0.2s4.9e4.9n1.4e4.9n1.4w5.6n0.5w0.2s   (27 s)
+   1.5  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+   2.5  cue      thought bubble: walk_wide obsolete after 1.03 s
+   5.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   7.7  cue      thought bubble: walk_wide obsolete after 2.40 s
+  22.4  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 5152   --walk 1.7w1.6s4.9w3.5s1.4w9.8s1.4e2.1s0.5e0.2s   (29 s)
+   1.1  cue      thought bubble: walk_wide/market_stall (show 1), case cross
+   2.2  cue      thought bubble: walk_wide obsolete after 1.07 s
+   7.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   9.7  cue      thought bubble: walk_wide obsolete after 2.17 s
+  17.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  19.1  cue      thought bubble: walk_wide obsolete after 1.53 s
+  22.2  cue      thought bubble: walk_past/cafe_tables (show 1), case fine_room
+## day 1 seed 71717   --walk 1.7e1.6s4.9e3.5s1.4e4.9s1.4w7.0s0.5w0.2s   (29 s)
+   3.3  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   7.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   9.7  cue      thought bubble: walk_wide obsolete after 2.17 s
+  23.8  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 4431   --walk 1.7e0.2s4.9e4.9n1.4e4.9n1.4w5.6n0.5w0.2s   (27 s)
+   1.5  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   5.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   7.7  cue      thought bubble: walk_wide obsolete after 2.43 s
+  17.4  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  21.4  cue      thought bubble: walk_wide obsolete after 3.97 s
+  22.5  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 5165   --walk 1.7e1.6s4.9e3.5s1.4e4.9s1.4w7.0s0.5w0.2s   (29 s)
+   3.3  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   7.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   9.7  cue      thought bubble: walk_wide obsolete after 2.17 s
+  17.2  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  20.3  cue      thought bubble: walk_wide obsolete after 2.63 s
+  23.8  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 71808   --walk 1.7w0.2s4.9w4.9n1.4w9.8n1.4e0.7n0.5e0.2s   (27 s)
+   1.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   5.4  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   7.7  cue      thought bubble: walk_wide obsolete after 2.33 s
+  16.7  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  17.9  cue      thought bubble: walk_wide obsolete after 1.17 s
+  21.1  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 4400   --walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e   (31 s)
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.6  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  11.6  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 5152   --walk 1.7w1.6s4.9w3.5s1.4w9.8s4.9w1.4s0.7w0.5s0.2e   (32 s)
+   5.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   8.0  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.0  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  26.2  cue      thought bubble: walk_wide obsolete after 2.23 s
+  27.5  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 71717   --walk 1.7e1.6s4.9e3.5s1.4e9.8s4.9e1.4s0.7e0.5s0.2e   (32 s)
+   6.4  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   8.0  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.3  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 4431   --walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e   (31 s)
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.6  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 5165   --walk 1.7e1.6s4.9e3.5s1.4e9.8s4.9e1.4s0.7e0.5s0.2e   (32 s)
+   6.4  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   8.0  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 71808   --walk 1.7w0.2s4.9w4.9n1.4w9.8n5.6w0.5n0.2e   (31 s)
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.6  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)

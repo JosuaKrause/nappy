@@ -511,8 +511,7 @@ static func _seal_a_named_mouth(rows: EventCatalogue, map: CityMap, segment: Str
 			return route != null and route.carries_a_route(tile)):
 		return null
 	var junction := segment.a if at_a else segment.b
-	var box_tiles := map.rect_tiles(Rect2i(junction * CityMap.period(),
-			Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH)))
+	var box_tiles := map.rect_tiles(CityMap.junction_box_rect(junction))
 	for body in bodies:
 		for tile in box_tiles:
 			if _is_along_the_field(map, body, tile, segment, field_reach):

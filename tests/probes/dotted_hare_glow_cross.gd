@@ -528,7 +528,8 @@ class Walk:
 		watch.begin_walk(route)
 		_cross = CrossStreetWatcher.new(city.map(), _events, NearestCrossing.new(city.map()))
 		_cross.begin_walk(route)
-		_sights = SeenThings.new(_events, city.map(), NearestCrossing.new(city.map()))
+		_sights = SeenThings.new(_events, city.map(), NearestCrossing.new(city.map()),
+				OpenStreet.new(city.map(), WayBack.new(city.map())))
 		_sights.begin_walk(route)
 		var up := _on_up
 		var down := _on_down

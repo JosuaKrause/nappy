@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t)
 	_test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t)
 	_test_her_way_is_cut_where_the_routes_line_turns_off_it(t)
+	_test_a_way_says_which_axis_its_street_runs_along(t)
 
 func _close(t: TestRunner, actual: float, expected: float, epsilon: float, message: String) -> void:
 	t.close_to(actual, expected, message, epsilon)
@@ -158,3 +159,15 @@ func _test_her_way_is_cut_where_the_routes_line_turns_off_it(t: TestRunner) -> v
 	var keeping_on := HerWay.new(PackedVector2Array([straight.start(), straight.start() + Vector2.DOWN * 320.0]), true)
 	_close(t, straight.until_it_turns_off(keeping_on, 0.7).length(), straight.length(), 0.01,
 			"and a line that keeps straight on leaves it whole")
+
+## **Which axis the street runs along is read off the way's direction in one place**: down the screen or across it by the
+## larger component, and the unit step along it.
+func _test_a_way_says_which_axis_its_street_runs_along(t: TestRunner) -> void:
+	var down := HerWay.new(PackedVector2Array([Vector2(0.0, 0.0), Vector2(10.0, 100.0)]))
+	t.check(down.step_along() == Vector2i(0, 1) and down.street_runs() == Vector2i.DOWN, "a way mostly down the screen runs down it")
+	var up := HerWay.new(PackedVector2Array([Vector2(0.0, 100.0), Vector2(10.0, 0.0)]))
+	t.check(up.step_along() == Vector2i(0, -1) and up.street_runs() == Vector2i.DOWN, "up the screen is the same street, the other step")
+	var left := HerWay.new(PackedVector2Array([Vector2(100.0, 0.0), Vector2(0.0, 10.0)]))
+	t.check(left.step_along() == Vector2i(-1, 0) and left.street_runs() == Vector2i.RIGHT, "a way mostly across the screen runs across it")
+	var none := HerWay.new(PackedVector2Array([Vector2(5.0, 5.0), Vector2(5.0, 5.0)]))
+	t.check(none.step_along() == Vector2i(0, 1) and none.street_runs() == Vector2i.DOWN, "a way with no direction runs down the screen, as its direction does")

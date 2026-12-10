@@ -434,7 +434,7 @@ func _route_pieces() -> Array[_Piece]:
 ## no route drawn down either.
 func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segment) -> _Piece:
 	var piece := _Piece.new()
-	var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+	var box := CityMap.junction_box_rect(junction)
 	var extent := box
 	for y in range(box.position.y, box.end.y):
 		for x in range(box.position.x, box.end.x):
