@@ -8,9 +8,11 @@ priority: now
 
 **The design** is the joint plan of two planners, Fable and Opus, in `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/` (`plan.md` is the design; its README lists the rest). Every item names the plan's step it builds. A builder of an item reads the plan whole once, then its step.
 
+**The plan's word lines are superseded.** The joint plan's steps 4 and 5 and its discussion rounds carry draft word lines (the *between* and *fine, with room* lines, the hut line, the timed pass) that a builder does not build: the words of every thought are the entry leafy-goose's (inbox #2073 in striped-hare). The plan's pictures, rows and tests stand.
+
 **The steps and their order.**
 - Steps 1 and 4 reverse the record sunny-tapir-gray-llama's rejection of naming the thought of each row; that rejection was the planners' own, not the player's words, and the reversal is the planners' over it (the player's second statement is what it answers). Step 1, a plain person in no cloud, is built, so no item stands for it; step 1b, the rule in the cues skill, is built too.
 - Plan step 2, the dog walker no longer landing her at the market stall, is built, as is step 3, the thought "not that way" said only where that way is open; no item stands for either.
-- "Every row declares its thought" (step 4), then "Pictures and words" (step 5; its words part may run beside step 4).
+- "Every row declares its thought" (step 4), then "Pictures and words" (step 5, pictures only; its words are the entry leafy-goose's; the pictures may run beside step 4).
 
 **Proposed, not asked for** (the planners' picks, open to the player's overturn): that a row declares its thought rather than a rule deriving it from solid bodies and figures; that the dog walker's cloud holds the dog alone from existing art; that the chatting mother raises no thought; that a harmless cloud has no sign. The plan's "Forks that do not block" has each with its alternative. The screen-edge badge is its own entry, rosy-elk.

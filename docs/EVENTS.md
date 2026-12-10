@@ -3750,7 +3750,10 @@ down: the lesson (what the player knows or does after it), and how the picture, 
 say it. A bubble added, or one whose trigger or picture is widened, gets its line here first. The sign is
 the bubble's own row of the vocabulary (a question mark, three amber sound lines, the blue U-turn arrow, the
 slim blue arrow laid on the crosswalk), and a how-to carries none. The words are the line her thought says on
-the HUD while the cloud stands (`HintWords`, from `Texts`).
+the HUD while the cloud stands (`HintWords`, from `Texts`); text in play is her thought and nothing else, so
+no words explain a cue, a rule or a picture (**cues**, "Text in play is her thought and nothing else"; inbox #2073
+in striped-hare), **false where it is said today**: the glow's line (the visual vocabulary's thought-bubble row) and the
+case lines that name no thing are changed by leafy-goose (Text only voices her thoughts), by its glow line and her-words items.
 
 **The hints that are not about a thing seen.**
 

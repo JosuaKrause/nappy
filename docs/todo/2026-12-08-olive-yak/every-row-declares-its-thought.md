@@ -4,4 +4,4 @@
 
 **The design** is step 4 of the joint plan, `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/plan.md`: how `ThoughtSpec` grows, the table of what every row declares, the catalogue and sorting tests with their mutations (among them the crash seal on the route's mouth staying "not that way"), the number that day 2's crash stays at 419 of 450 unchanged, the dead code that goes, the probe that lays the sheet, and the record and review item.
 
-**Order.** It changes the sorting function of `SeenThings`, which plan step 3 has changed. Its words part, step 5, may run beside it.
+**Order.** It changes the sorting function of `SeenThings`, which plan step 3 has changed. Step 5's pictures may run beside it; its words are the entry leafy-goose's.
