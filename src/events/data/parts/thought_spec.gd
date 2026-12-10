@@ -1,30 +1,122 @@
 class_name ThoughtSpec
 extends RefCounted
-## **Whether a row may be the subject of a thought about a thing she has seen**, as one value. A
-## row's draft holds one (`EventDraft.thought()` writes it) and `EventDef.raises_a_thought()` asks it; nothing
-## changes it once it exists. `by_its_case()` is a
-## row the sorting of `SeenThings` may name: it is sorted into its case as it stands to her way.
-## `none()` is a row that is offered in no case, whatever its field and its place: a figure who
-## makes no noise and is no obstacle is neither to avoid nor to point at, and a thought that drew
-## one would teach that a passer-by is a thing to avoid (inbox #2066 in velvet-kestrel).
+## **Which thought a row may raise about a thing she has seen**, as one value: to avoid (and which of
+## the answers to it are true of the row), harmless with room, harmless and quiet, or none. A row's
+## draft holds one (`EventDraft.thought()` writes it), `EventDef.thought()` hands it on and nothing
+## changes it once it exists (a refinement returns a new value, as `WarningSpec`'s do). `SeenThings`
+## asks it before each case and names a case only where the row declares it, so a thought comes from
+## what the row says and never from a rule that sorts every row alike: a rule over a field and a body
+## cannot tell a night raid from a street musician, or a person from a skip (inbox #2066 in
+## velvet-kestrel).
 ##
-## **A thought comes from a declaration on the row**, not from a rule over every row alike: a rule
-## over solidity and looks cannot tell a person from a skip (`EventLooks.for_row()` draws a figure
-## for both), so the row says it.
+## - **To avoid** (`to_avoid()`): the row is noise to keep off. *Keep away* and *not that way* are
+##   open to every such row (*not that way* is true wherever the street straight on is open to her,
+##   or the thing is what shuts it, whatever the thing is). The three refinements say which further
+##   answers are true of it: `crossed_for()` (the far sidewalk is an answer: it does not come at her
+##   faster than she walks), `timed()` (a pass between its beats is an answer: it is loud in bursts
+##   she can wait out) and `fine_across()` (worth telling her it is fine from across the street).
+## - **Harmless with room** (`harmless_with_room()`): a thing on her own sidewalk whose field is under
+##   what walking recovers and which leaves her a lane, *fine, with room*.
+## - **Harmless and quiet** (`harmless_quiet()`): a silent solid thing on her own sidewalk that leaves
+##   her a lane, *fine, quiet*.
+## - **None** (`none()`): the row is offered in no case, whatever its field and its place: a figure who
+##   makes no noise and is no obstacle is neither to avoid nor to point at, a thing that has a thought
+##   of its own (a chase, a boom, a hut) needs no other, and a thing that is no lesson raises none.
+##
+## **A row declares one** (`EventDef.validate()` refuses a row that does not), and `undeclared()` is
+## only what a draft holds until its row says: it raises nothing.
 
-## Whether the row is offered as the subject of a thought about a thing seen.
-var _raises := true
+enum Kind { UNDECLARED, NONE, TO_AVOID, HARMLESS_WITH_ROOM, HARMLESS_QUIET }
 
-## A row sorted into its case as it stands to her way, which is every row until one says otherwise.
-static func by_its_case() -> ThoughtSpec:
+var _kind := Kind.UNDECLARED
+## Whether crossing to the far sidewalk may be the answer to a thing to avoid.
+var _crossed_for := false
+## Whether a pass between a thing's beats may be the answer to it.
+var _timed := false
+## Whether a thing to avoid is worth telling her is fine from across the street.
+var _fine_across := false
+
+## A row that has not said which thought it raises; it raises none.
+static func undeclared() -> ThoughtSpec:
 	return ThoughtSpec.new()
 
-## A row that raises no thought about a thing seen.
+## A row offered in no case.
 static func none() -> ThoughtSpec:
+	return _of(Kind.NONE)
+
+## A thing to avoid, with none of the three further answers: *keep away* and *not that way* only.
+static func to_avoid() -> ThoughtSpec:
+	return _of(Kind.TO_AVOID)
+
+## A thing on her own sidewalk that costs her less than walking recovers and leaves her a lane.
+static func harmless_with_room() -> ThoughtSpec:
+	return _of(Kind.HARMLESS_WITH_ROOM)
+
+## A silent solid thing on her own sidewalk that leaves her a lane.
+static func harmless_quiet() -> ThoughtSpec:
+	return _of(Kind.HARMLESS_QUIET)
+
+static func _of(kind: Kind) -> ThoughtSpec:
 	var spec := ThoughtSpec.new()
-	spec._raises = false
+	spec._kind = kind
 	return spec
 
-## Whether the row may be the subject of a thought about a thing seen.
+## The same thing to avoid, with crossing the street an answer to it.
+func crossed_for() -> ThoughtSpec:
+	var spec := _copy_of_a_thing_to_avoid()
+	spec._crossed_for = true
+	return spec
+
+## The same thing to avoid, with a pass between its beats an answer to it.
+func timed() -> ThoughtSpec:
+	var spec := _copy_of_a_thing_to_avoid()
+	spec._timed = true
+	return spec
+
+## The same thing to avoid, worth telling her it is fine from across the street.
+func fine_across() -> ThoughtSpec:
+	var spec := _copy_of_a_thing_to_avoid()
+	spec._fine_across = true
+	return spec
+
+func _copy_of_a_thing_to_avoid() -> ThoughtSpec:
+	assert(_kind == Kind.TO_AVOID, "only a thing to avoid has answers to refine")
+	var spec := ThoughtSpec.new()
+	spec._kind = _kind
+	spec._crossed_for = _crossed_for
+	spec._timed = _timed
+	spec._fine_across = _fine_across
+	return spec
+
+## Whether the row said which thought it raises, none included.
+func is_declared() -> bool:
+	return _kind != Kind.UNDECLARED
+
+## Whether the row may be the subject of a thought about a thing seen at all.
 func raises() -> bool:
-	return _raises
+	return _kind != Kind.UNDECLARED and _kind != Kind.NONE
+
+## Whether it is a thing to avoid.
+func is_to_avoid() -> bool:
+	return _kind == Kind.TO_AVOID
+
+## Whether it is harmless with room beside it.
+func is_harmless_with_room() -> bool:
+	return _kind == Kind.HARMLESS_WITH_ROOM
+
+## Whether it is harmless and quiet.
+func is_harmless_quiet() -> bool:
+	return _kind == Kind.HARMLESS_QUIET
+
+## Whether crossing the street may be the answer to it: a thing to avoid declared `crossed_for()`.
+func may_be_crossed_for() -> bool:
+	return _kind == Kind.TO_AVOID and _crossed_for
+
+## Whether a pass between its beats may be the answer to it: a thing to avoid declared `timed()`.
+func may_be_timed() -> bool:
+	return _kind == Kind.TO_AVOID and _timed
+
+## Whether it is worth telling her it is fine from across the street: a thing to avoid declared
+## `fine_across()`.
+func may_be_called_fine_across() -> bool:
+	return _kind == Kind.TO_AVOID and _fine_across

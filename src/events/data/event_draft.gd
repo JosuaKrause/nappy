@@ -65,7 +65,7 @@ var _hunts: HuntSpec = null
 var _hunting: HuntSpec = null
 var _vehicle: VehicleSpec = null
 var _aftermath := Aftermath.none()
-var _thought := ThoughtSpec.by_its_case()
+var _thought := ThoughtSpec.undeclared()
 
 
 ## A draft of the row called `row_id`.
@@ -353,7 +353,7 @@ func aftermath(spec: Aftermath) -> void:
 	_aftermath = spec
 
 
-## Whether a thought about a thing seen may be about it (`ThoughtSpec`).
+## Which thought about a thing seen the row may raise, if any (`ThoughtSpec`): every row says.
 func thought(spec: ThoughtSpec) -> void:
 	_thought = spec
 

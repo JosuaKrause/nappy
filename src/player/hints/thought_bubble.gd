@@ -33,10 +33,9 @@ extends Node2D
 const FRAME := &"ui/thought_bubble"
 ## The atlas pages the bubble's pictures are regions of, each held for as long as it stands: the
 ## frame's own page (the signs and the crosswalk glyphs are regions of it too), the events'
-## silhouettes, the closure's barrier and sign, the chalk mark, the crowd's bodies and the pram that
-## stands on the crosswalk's band (the `stroller` page, held for the whole run anyway).
-const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"crowd",
-		&"stroller"]
+## silhouettes, the closure's barrier and sign, the chalk mark and the pram that stands on the
+## crosswalk's band (the `stroller` page, held for the whole run anyway).
+const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller"]
 ## From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
 const FOOT_HEIGHT := 50.0
 ## The cloud's rectangle in world px from her origin: the frame (66x46) standing on its anchor, the

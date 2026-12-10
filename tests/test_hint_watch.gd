@@ -22,7 +22,6 @@ class _Cue extends HintWatcher:
 	var _every_time := false
 	var _walks: Array[TutorialRoute] = []
 	var _subject: Array[StringName] = []
-	var _tints: Array[Color] = []
 	var _direction := Vector2i.ZERO
 	var _over := false
 	var _obsolete := false
@@ -156,14 +155,9 @@ class _Cue extends HintWatcher:
 	func show_given_back() -> void:
 		given_back += 1
 
-	## Names the thing the hint is about, as the pictures are asked, and the colours it is drawn in.
-	func be_about(names: Array[StringName], tints: Array[Color] = []) -> void:
+	## Names the thing the hint is about, as the pictures are asked.
+	func be_about(names: Array[StringName]) -> void:
 		_subject = names
-		_tints = tints
-
-	## Overrides HintWatcher.subject_tints.
-	func subject_tints() -> Array[Color]:
-		return _tints
 
 	## Overrides HintWatcher.subject.
 	func subject() -> Array[StringName]:
@@ -195,7 +189,6 @@ class _Pictures extends HintPictures:
 	var _made := {}
 	var _without: Array[HintKind.Kind] = []
 	var _asked: Array[Array] = []
-	var _asked_tints: Array[Array] = []
 	var _asked_directions: Array[Vector2i] = []
 
 	func _init() -> void:
@@ -216,19 +209,13 @@ class _Pictures extends HintPictures:
 	func subjects_asked() -> Array[Array]:
 		return _asked
 
-	## The colours the pictures were asked with, in order.
-	func tints_asked() -> Array[Array]:
-		return _asked_tints
-
 	## The directions the pictures were asked with, in order.
 	func directions_asked() -> Array[Vector2i]:
 		return _asked_directions
 
 	## Overrides HintPictures.of.
-	func of(kind: HintKind.Kind, subject: Array[StringName], tints: Array[Color] = [],
-			direction := Vector2i.ZERO) -> HintPicture:
+	func of(kind: HintKind.Kind, subject: Array[StringName], direction := Vector2i.ZERO) -> HintPicture:
 		_asked.append(subject)
-		_asked_tints.append(tints)
 		_asked_directions.append(direction)
 		if _without.has(kind):
 			return null
@@ -580,8 +567,7 @@ func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: Tes
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
 	var names: Array[StringName] = [&"events/skip"]
-	var coat: Array[Color] = [Color.CRIMSON]
-	cue.be_about(names, coat)
+	cue.be_about(names)
 	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)
 	watch.use_player(her)
@@ -590,7 +576,6 @@ func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: Tes
 	t.check(bubble.told() == up, "the picture answered for the winner's kind is the one told")
 	t.check(_pictures.subjects_asked().has(names as Array),
 			"and the pictures were asked with the very thing the hint is about")
-	t.check(_pictures.tints_asked().has(coat as Array), "and the colours the street draws it in")
 	_finish(her, watch)
 
 func _test_the_pictures_are_asked_with_the_way_the_watcher_points(t: TestRunner) -> void:

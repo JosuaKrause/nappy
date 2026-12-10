@@ -2383,10 +2383,16 @@ func thought_picture() -> Array[StringName]:
 		return []
 	return EventPictures.thought_picture_of(_def.picture())
 
-## Whether a thought about a thing seen may be about this one (`EventDef.raises_a_thought()`); false
-## for an instance with no row.
+## **The thought its row declares about a thing seen** (`EventDef.thought()`); none for an instance with no
+## row.
+func thought() -> ThoughtSpec:
+	if _def == null:
+		return ThoughtSpec.none()
+	return _def.thought()
+
+## Whether a thought about a thing seen may be about this one: its row declares one (`ThoughtSpec.raises()`).
 func has_a_thought() -> bool:
-	return _def != null and _def.raises_a_thought()
+	return thought().raises()
 
 ## The id of the row this is a live one of (`EventDef.id()`), which the run log's chase
 ## lines and the poster walls name it by. `logged_name()` is the name a log line calls the
