@@ -14,6 +14,7 @@ class _Events extends EventManager:
 		thing.body_at = at
 		thing.loudest_rate = rate
 		thing.loudest_reach = reach
+		thing.heard = reach
 		_loud.append(thing)
 
 	## Overrides EventManager.rows_in_sight.
@@ -136,9 +137,10 @@ func _test_a_point_stands_across_only_within_the_far_sidewalk(t: TestRunner) -> 
 	t.check(not street.stands_across(_her_line() + Vector2(-100.0, 40.0)), "nor one in an alley beside her side, as near as the far curb")
 	t.check(not street.stands_across(_her_line() + Vector2(64.0, 40.0)), "nor one on the carriageway")
 
-## **A far stretch a loud thing's field reaches is no way across**: a thing in sight louder than the walking decay
-## at the lane of the stretch furthest from it, whichever side of the street it stands on and whether it stands abreast
-## of the stretch or past its end, shuts crossing; one under the decay, or out of reach, does not.
+## **A far stretch a loud thing's field reaches is no way across**: a thing in sight whose field on the lane of the stretch
+## furthest from it would raise her meter over a walk past (`FarSidewalk.pass_net_beside()` above zero: louder than the
+## walking decay, for a steady thing), whichever side of the street it stands on and whether it stands abreast of the
+## stretch or past its end, shuts crossing; one under the decay, or out of reach, does not.
 func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) -> void:
 	var map := _street()
 	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 8), GameEnums.TileType.CROSSING)

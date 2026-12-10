@@ -17,6 +17,8 @@ const ROOM := 2.0 * Tuning.PLAYER_BODY_RADIUS
 ## her *centre* comes to rest against it, so it holds her radius already, and what is left to the curb needs
 ## hold only the other radius for her centre to pass.
 const FAR_ROOM := Tuning.PLAYER_BODY_RADIUS
+## How far one sample of a pass beside a thing reaches along the street, in pixels (`pass_net_beside()`).
+const PASS_STEP := 8.0
 
 ## How far, in the components of a unit heading, the across part may fall short of the along part for the heading
 ## still to count as across: 0.01, about 0.4 degrees short of the diagonal. On a diagonal the two are equal
@@ -141,20 +143,38 @@ func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: 
 			return false
 	return crossings.is_near(_map.world_to_tile(_on_way))
 
-## **Whether `thing` is louder than the walking decay somewhere on the far sidewalk's stretch from `from_px` to
-## `to_px`**, read at the lane of that stretch farthest from it, at the point of the lane nearest it along the street
-## (`EventInstance.loudest_at()`, the field at the top of its beat): the lane a careful walk takes. A cross thought
-## then never sends her onto a sidewalk a thing she can see is loud on, whichever thing it is. **Each thing is judged
-## alone**, not summed: the walking decay is the rate her excitement falls at, and the line between *fine, far* and a
-## noise to avoid is drawn per thing (`SeenThings`), so two things each under it on one lane do not make the lane
-## loud here. **Every thing's field is allowed up to that decay, its own too**: `SeenThings._crossing_answers()` draws
-## the same line for the thing the thought is about, since on a far sidewalk where its noise is no more than what
-## walking recovers she still calms, which is what crossing is for.
+## **Whether walking the far sidewalk's stretch from `from_px` to `to_px` past `thing` would raise her meter**
+## (`pass_net_beside()` above zero), on the lane of that stretch farthest from it, the lane a careful walk takes. A
+## cross thought then never sends her onto a sidewalk where a thing she can see would leave her higher than she began,
+## whichever thing it is. **Each thing is judged alone**, not summed: the line between *fine, far* and a noise to avoid is
+## drawn per thing (`SeenThings`), so two things each under it on one lane do not make the lane loud here.
+## `SeenThings._crossing_answers()` draws the same line for the thing the thought is about.
 func _is_loud_on_the_far_stretch(thing: EventInstance, from_px: float, to_px: float) -> bool:
+	return pass_net_beside(thing, farthest_far_lane_from(thing.body_position()), from_px, to_px) > 0.0
+
+## **The points a walk along `lane` (a point of it: `farthest_far_lane_from()` the thing, the lane a careful walk takes) nets
+## her, from `from_px` to `to_px` along the street, while she is inside the reach of `thing`**, at `Tuning.WALK_SPEED`, awake: the field averaged over a whole beat
+## (`EventInstance.mean_over_its_beat()` of `loudest_at()`) less the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`),
+## summed over the lane's samples inside its reach, each a `PASS_STEP` of the walk. Positive is a rise in her meter
+## over the pass, zero or less is a pass she comes out of no higher than she went in. It is the pass the cost table
+## prices (`M174Pass.pass_net_averaged()`) with the thing held where it stands now: one pass is a few seconds, so
+## where a pacing thing is during it is not asked.
+func pass_net_beside(thing: EventInstance, lane: Vector2, from_px: float, to_px: float) -> float:
 	var at := thing.body_position()
-	var along := clampf(along_of(at), from_px, to_px)
-	var lane := farthest_far_lane_from(at)
-	return thing.loudest_at(lane + _axis * along) > Tuning.EXCITEMENT_DECAY_WALKING
+	if lane == Vector2.INF:
+		return 0.0
+	var along := along_of(at)
+	var reach := thing.heard_within()
+	var mean := thing.mean_over_its_beat()
+	var net := 0.0
+	var px := maxf(along - reach, from_px)
+	var to := minf(along + reach, to_px)
+	while px <= to:
+		var field := thing.loudest_at(lane + _axis * (px - along_of(lane)))
+		if field > 0.0:
+			net += (field * mean - Tuning.EXCITEMENT_DECAY_WALKING) * PASS_STEP / Tuning.WALK_SPEED
+		px += PASS_STEP
+	return net
 
 ## Whether `point` stands across the street: within the far sidewalk's band, on the other side of the carriageway.
 func stands_across(point: Vector2) -> bool:

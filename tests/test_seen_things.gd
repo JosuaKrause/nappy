@@ -26,20 +26,6 @@ class _Events extends EventManager:
 				found.append(body)
 		return found
 
-## A thing whose noise is `near_rate` within `NEAR` of it and `far_rate` out to its reach: loud beside it and weaker farther
-## off, as a real field is, so the far sidewalk across the street hears less than her own sidewalk does.
-class _Fading extends FakeEvent:
-	const NEAR := 100.0
-	var near_rate := 10.0
-	var far_rate := 5.0
-
-	## Overrides FakeEvent.loudest_at.
-	func loudest_at(point: Vector2) -> float:
-		var away := point.distance_to(body_at)
-		if away <= NEAR:
-			return near_rate
-		return far_rate if away <= loudest_reach else 0.0
-
 const ROW_SIZE := 32.0
 
 var _tile := float(Tuning.TILE_SIZE)
@@ -72,7 +58,7 @@ func run(t: TestRunner) -> void:
 	_test_a_thing_is_named_only_by_the_cases_its_row_declares(t)
 	_test_a_harmless_row_is_never_told_as_noise(t)
 	_test_a_row_is_told_only_by_the_answers_it_declares(t)
-	_test_crossing_answers_while_the_far_sidewalk_is_no_louder_than_walking_recovers(t)
+	_test_crossing_answers_where_the_pass_on_the_far_sidewalk_nets_no_rise(t)
 	_test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t)
 	_test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turns_to_it(t)
 
@@ -598,36 +584,32 @@ func _test_a_row_is_told_only_by_the_answers_it_declares(t: TestRunner) -> void:
 	dog.thought_spec = Shipped.rows().by_id("loose_dog").thought()
 	t.check(_case_of(dog, map) == SeenCase.Kind.NONE, "and the loose dog, which declares no fine-from-across, is not")
 
-## **Crossing is an answer while the noise on the far sidewalk is no more than what walking recovers**
-## (`Tuning.EXCITEMENT_DECAY_WALKING`), not only where there is none: a thing whose noise carries over the street but falls
-## faster than she walks is still *cross* (she calms on the far side; inbox #2080 in dappled-otter), and one louder there is
-## *keep away*. The test is shared by every row that declares crossing, so each is asked; a row that does not declare it is
-## *keep away* whatever it hears.
-func _test_crossing_answers_while_the_far_sidewalk_is_no_louder_than_walking_recovers(t: TestRunner) -> void:
+## **Crossing is an answer where a walk past on the far sidewalk raises her meter no higher than it began**
+## (`FarSidewalk.pass_net_beside()`: the field averaged over a whole beat against the walking decay, summed over the
+## lane inside its reach), not where the top of its beat is under the decay: a pulsing thing whose top is above the decay
+## on the far lane but whose mean is under it is still *cross* (she calms on the way past; inbox #2080 in dappled-otter),
+## and one whose mean is over is *keep away*. The test is shared by every row that declares crossing, so each is asked;
+## a row that does not declare it is *keep away* whatever it hears. The rates sit either side of the line a pulse of
+## 0.625 makes of the decay (6 / 0.625 = 9.6).
+func _test_crossing_answers_where_the_pass_on_the_far_sidewalk_nets_no_rise(t: TestRunner) -> void:
 	var map := _street()
 	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
 	var on_her_lane := _her(7) + Vector2(-16.0, 0.0)
-	var rates := [Tuning.EXCITEMENT_DECAY_WALKING - 1.0, Tuning.EXCITEMENT_DECAY_WALKING,
-			Tuning.EXCITEMENT_DECAY_WALKING + 1.0]
 	var crossed_for: Array[String] = ["homeless_yeller", "dog_walker", "busker", "market_stall", "leaf_blower", "ice_cream_van",
 			"cafe_tables"]
 	var every: Array[String] = crossed_for.duplicate()
 	every.append_array(["basement_steam", "night_raid"])
+	var line := Tuning.EXCITEMENT_DECAY_WALKING / EventInstance.PULSE_MEAN
 	for id in every:
-		for rate: float in rates:
-			var thing := _Fading.new()
-			thing.position = on_her_lane
-			thing.body_at = on_her_lane
-			thing.box = Rect2(Vector2(-ROW_SIZE, -ROW_SIZE) / 2.0, Vector2(ROW_SIZE, ROW_SIZE))
-			thing.field_peak = 5.0
-			thing.loudest_reach = 200.0
-			thing.heard = 200.0
-			thing.far_rate = rate
-			thing.thought_spec = Shipped.rows().by_id(id).thought()
-			var cross := crossed_for.has(id) and rate <= Tuning.EXCITEMENT_DECAY_WALKING
-			var expected := SeenCase.Kind.CROSS if cross else SeenCase.Kind.KEEP_AWAY
-			t.check(_case_of(thing, map) == expected, "'%s' heard at %.0f on the far sidewalk is %s" % [
-					id, rate, SeenCase.id_of(expected)])
+		for pulsing: bool in [true, false]:
+			for rate: float in [line - 0.1, line + 0.1]:
+				var thing := _thing(on_her_lane, rate, 200.0)
+				thing.pulse_length = 5.0 if pulsing else 0.0
+				thing.thought_spec = Shipped.rows().by_id(id).thought()
+				var net_is_no_rise := (rate * (EventInstance.PULSE_MEAN if pulsing else 1.0)) <= Tuning.EXCITEMENT_DECAY_WALKING
+				var expected := SeenCase.Kind.CROSS if crossed_for.has(id) and net_is_no_rise else SeenCase.Kind.KEEP_AWAY
+				t.check(_case_of(thing, map) == expected, "'%s' %s at %.1f on the far sidewalk is %s" % [
+						id, "pulsing" if pulsing else "steady", rate, SeenCase.id_of(expected)])
 
 ## **A thing that goes away while its thought stands** is given back by the id taken when it was sorted.
 func _test_a_thing_that_goes_away_is_still_given_back(t: TestRunner) -> void:

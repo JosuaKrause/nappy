@@ -320,15 +320,18 @@ func _is_quiet_where_her_route_turns(event: EventInstance, way: HerWay, straight
 func _is_on_the_street_of(at: Vector2, straight: HerWay) -> bool:
 	return _map.street_runs_along(_map.world_to_tile(at)) == straight.street_runs()
 
-## Whether crossing the street is the answer to `event`: its field on the far sidewalk is no more than what walking
-## recovers (`Tuning.EXCITEMENT_DECAY_WALKING`, the line the far-sidewalk check `FarSidewalk.is_a_way_across()` draws per thing),
-## so that she still calms there, and the far sidewalk is open abreast of the noise (the stretch of the thing's own street, across from it, that she would walk beside
-## it: where it is heard, its position plus or minus `heard_within()`), with a crosswalk within ten tiles.
+## Whether crossing the street is the answer to `event`: a walk past it on the far sidewalk raises her meter no higher than it
+## began (`FarSidewalk.pass_net_beside()` zero or less: its field averaged over a whole beat against the walking decay,
+## the line the far-sidewalk check `FarSidewalk.is_a_way_across()` draws per thing), so that she still calms there, and the
+## far sidewalk is open abreast of the noise (the stretch of the thing's own street, across from it, that she would walk
+## beside it: where it is heard, its position plus or minus `heard_within()`), with a crosswalk within ten tiles.
 func _crossing_answers(event: EventInstance, street: FarSidewalk) -> bool:
 	if not street.has_a_far_side():
 		return false
-	if event.loudest_at(street.farthest_far_lane_from(event.body_position())) > Tuning.EXCITEMENT_DECAY_WALKING:
-		return false
 	var along := street.along_of(event.body_position())
+	var lane := street.farthest_far_lane_from(event.body_position())
+	if street.pass_net_beside(event, lane, maxf(along - event.heard_within(), 0.0),
+			maxf(along + event.heard_within(), FarSidewalk.LANE)) > 0.0:
+		return false
 	return street.is_a_way_across(_events, _crossings, maxf(along - event.heard_within(), 0.0),
 			maxf(along + event.heard_within(), FarSidewalk.LANE))

@@ -13,6 +13,9 @@ extends Node2D
 ## Fraction of full intensity an event emits while still telegraphing.
 const TELEGRAPH_INTENSITY_FRACTION := 0.15
 
+## A pulsing field's mean over whole beats, as a share of its top: `0.25 + 0.75 × (0.5 − 0.5·cos)` averages to this.
+const PULSE_MEAN := 0.625
+
 var _def: EventDef
 ## Waypoints for a mobile event, in world space. Empty for a stationary one.
 var _path: PackedVector2Array = PackedVector2Array()
@@ -1579,7 +1582,13 @@ func current_intensity(pulse_multiplier_override := -1.0) -> float:
 static func _pulse_mean_multiplier(age: float, horizon: float, period: float) -> float:
 	var w := TAU / period
 	var mean_cos := (sin(w * (age + horizon)) - sin(w * age)) / (w * horizon)
-	return 0.625 - 0.375 * mean_cos
+	return PULSE_MEAN - 0.375 * mean_cos
+
+## **What its field averages to over a whole beat, as a share of its top**: `0.625` for a pulsing field (the envelope's
+## own mean, the `_pulse_mean_multiplier()` whole-period case), 1 for one that does not pulse. What a walk past it that
+## takes longer than a beat lives through, where `loudest_at()` is only the top of a beat.
+func mean_over_its_beat() -> float:
+	return PULSE_MEAN if pulses_every() > 0.0 else 1.0
 
 ## The multiplier the phase this instance is in puts on its row's peak, and the one place the
 ## three answers live — `caret_intensity_over_horizon()` divides by exactly this rather than
