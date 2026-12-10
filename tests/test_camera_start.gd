@@ -95,6 +95,15 @@ func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner)
 			"the first frame after the title's disc is pressed is the opening shot's, away from her")
 	await Boot.UI.frames(t)
 	Boot.skip_the_opening_shot(main)
+	# A skip cuts from the park straight back to her: the ground her view shows is prepared by the
+	# time the skip has been taken, before the frame she is shown in draws, or that frame shows it
+	# black.
+	var her_view := CameraView.shown_by(player.camera(), main.get_viewport().get_visible_rect().size)
+	var unprepared := city.scenery_ground.keys_in(her_view).filter(func(key: Vector2i) -> bool:
+			return not city.scenery_ground.chunks().has(key))
+	t.check(not city.scenery_ground.keys_in(her_view).is_empty() and unprepared.is_empty(),
+			"the ground her view shows is prepared when the shot is skipped (%d chunks left)"
+			% unprepared.size())
 	await Boot.UI.frames(t)
 	# Her view rests a look-ahead ahead of her from the shot on (`Stroller.settle_the_view()`): her
 	# position and the lead for the way she faces, squashed down the screen as the ground is.

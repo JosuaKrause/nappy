@@ -1520,6 +1520,11 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	if _opening_shot == shot:
 		_opening_shot = null
 	_player.camera().reset_smoothing()
+	# Her ground and buildings are prepared before the frame she is shown in draws, over what her
+	# camera shows: a skip cuts straight from the middle of the way back to her, and the shot's
+	# travel has left the scenery round her door to the view it moved through, which a frame drawn
+	# first would show black.
+	_city.prepare_scenery_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
 	_engage_the_day()
 	# The window lost focus while the shot ran: the pause it would have opened opens now that play
 	# has begun, as it does for a day whose window is left.
