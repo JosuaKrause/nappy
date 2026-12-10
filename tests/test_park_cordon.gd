@@ -64,6 +64,7 @@ func run(t: TestRunner) -> void:
 	_test_a_taped_stretch_is_solid_and_no_tape_goes_up_through_her(t)
 	_test_no_tape_goes_up_through_the_pram(t)
 	_test_the_parks_people_are_walked_out_through_the_gap(t)
+	_test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t)
 	_test_a_person_walked_out_never_ends_in_her_view(t)
 	_test_the_way_out_never_crosses_ground_the_day_shut_beside_the_gap(t)
 	_test_someone_already_leaving_is_walked_out_through_the_gap(t)
@@ -785,6 +786,83 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 			"the gap closes only once they are both out of it")
 	t.check(escort.is_queued_for_deletion() and not seen.gone_seen,
 			"and the officer is gone where she cannot see him (%.1fs)" % waited)
+	_end(fixture)
+
+## **The park's own people get up and walk out ahead of the tape** (the still figures every park
+## has, `ParkFigure`, stood on the city's parks before the touch): nobody vanishes in her view, since
+## whoever she can see is replaced in the same tick by a walker standing where they stood, and a
+## walker is gone only where she cannot see it; whoever she cannot see is gone at once. Nobody walks
+## through tape that is up, everyone crosses the line within the last gap, and the gap closes only
+## once none of them is inside it.
+func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRunner) -> void:
+	var fixture := _at_the_swing(t, func() -> void:
+		var none: Array[Rect2i] = []
+		_city.people_the_parks(none))
+	var happenings: ResistanceHappenings = fixture.happenings
+	var park: Vector2i = fixture.park
+	var area := _city.map().tile_rect_to_world(ClosurePlanner.calm_area_rect(_city.map(), park))
+	var standing := _city.park_people_within(area)
+	t.check(not standing.is_empty(), "the swing's park has people in it (%d)" % standing.size())
+	var her := [fixture.swing]
+	var shows := _camera_on(her)
+	var officer := Shipped.rows().by_id(ParkCordon.OFFICER_ROW)
+	var seen := {"vanished": 0, "gone_in_view": 0, "through_tape": 0, "crossed_wide": 0,
+			"walked": 0, "closed_with_them_inside": false}
+	var last := {}
+	var waited := 0.0
+	var cordon: ParkCordon = null
+	while waited < PATIENCE:
+		var there := standing.filter(func(figure: ParkFigure) -> bool: return not figure.is_gone())
+		var was_closed := cordon != null and cordon.is_closed()
+		_tick(happenings, her[0], shows.is_valid())
+		cordon = happenings.cordon
+		waited += STEP
+		var walkers: Array[ParkLeaver] = []
+		for node in _city.find_children("*", "ParkLeaver", true, false):
+			var walker := node as ParkLeaver
+			if not walker.is_queued_for_deletion():
+				walkers.append(walker)
+		for figure: ParkFigure in there:
+			if figure.is_gone() and shows.call(officer, figure.position) \
+					and not walkers.any(func(walker: ParkLeaver) -> bool:
+						return walker.position.distance_to(figure.position) < 1.0):
+				seen.vanished += 1
+		# Where a walker is let go is where it stood in the tick that let it go: still in the tree,
+		# queued for deletion, until the frame ends.
+		for walker: ParkLeaver in last:
+			if walkers.has(walker):
+				continue
+			var let_go_at: Vector2 = walker.position if is_instance_valid(walker) else last[walker]
+			if shows.call(officer, let_go_at):
+				seen.gone_in_view += 1
+		var now := {}
+		for walker in walkers:
+			now[walker] = walker.position
+			if last.has(walker):
+				var before: Vector2 = last[walker]
+				if CordonInTheWorld.is_across_tape(_city, before, walker.position):
+					seen.through_tape += 1
+				if _line().has_point(before) and not _line().has_point(walker.position) \
+						and walker.position.distance_to(cordon.last_gap) > Tuning.TILE_SIZE * 1.5:
+					seen.crossed_wide += 1
+			else:
+				seen.walked += 1
+		last = now
+		if not was_closed and cordon != null and cordon.is_closed():
+			seen.closed_with_them_inside = walkers.any(func(walker: ParkLeaver) -> bool:
+					return _line().has_point(walker.position))
+		if cordon != null and cordon.is_closed() and walkers.is_empty():
+			break
+	t.check(seen.walked > 0, "someone she can see gets up and walks out (%d)" % seen.walked)
+	t.check(standing.all(func(figure: ParkFigure) -> bool: return figure.is_gone()),
+			"and nobody of the park's people is left standing in it")
+	t.check(seen.vanished == 0, "nobody vanishes in her view as they get up (%d)" % seen.vanished)
+	t.check(seen.gone_in_view == 0, "nor once they are walking (%d)" % seen.gone_in_view)
+	t.check(seen.through_tape == 0, "nobody walks through tape that is up (%d)" % seen.through_tape)
+	t.check(seen.crossed_wide == 0, "everyone leaves the park through the last gap (%d did not)"
+			% seen.crossed_wide)
+	t.check(cordon != null and cordon.is_closed() and not seen.closed_with_them_inside,
+			"and the gap closes only once they are all out of it")
 	_end(fixture)
 
 ## Where the suite's people stand: the park's north-west, or, on a park that puts that corner out of

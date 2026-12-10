@@ -34,6 +34,8 @@ class Plan extends RefCounted:
 	var _belongs_to_a_day := true
 	## The calm areas the walk was planned against (`calm()`).
 	var _calm: CalmAreas = null
+	## The calm ground the dawn spoiled (`spoiled()`).
+	var _spoiled: Array[Rect2i] = []
 
 	## **A plan of `placements`, stated against `walk`**, whose region doors stand at `doors`
 	## (a day's only) and which is a day's unless `belongs_to_a_day` says it is not.
@@ -73,6 +75,17 @@ class Plan extends RefCounted:
 	## Hands the plan the calm areas it was planned against. See `calm()`.
 	func use_calm(calm: CalmAreas) -> void:
 		_calm = calm
+
+	## **The calm areas the dawn spoiled**, each its lot as tile rects: those some row of the day's
+	## plan reaches (`DayEvents.is_spoiled()`), which on a day is the parks she used this act that
+	## the spoilers stand in (`DawnSpoilers`). Empty for a walk with no calm areas and for one
+	## planned whole before she sets off.
+	func spoiled() -> Array[Rect2i]:
+		return _spoiled
+
+	## Hands the plan the calm ground its dawn spoiled. See `spoiled()`.
+	func use_spoiled(spoiled: Array[Rect2i]) -> void:
+		_spoiled = spoiled
 
 	## The day's locations, as the dawn's context laid them out (`DawnContext.locations()`) or a
 	## scene recipe laid them out for its rows (`EventManager.start_recipe()`), which the walk
@@ -257,6 +270,11 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	placements.append_array(region_plan.door_plans())
 	var result := Plan.new(placements, tree, doors)
 	result.use_calm(calm)
+	var spoiled: Array[Rect2i] = []
+	for block in calm.blocks():
+		if dawn.events().is_spoiled(block):
+			spoiled.append(calm.rect_of(block))
+	result.use_spoiled(spoiled)
 	result.use_locations(dawn.locations())
 	result.use_ground(dawn.ground())
 	result.use_unit_draw(dawn.unit_draw())

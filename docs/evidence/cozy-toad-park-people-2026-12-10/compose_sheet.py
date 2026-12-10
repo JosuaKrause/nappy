@@ -2,7 +2,8 @@
 
 Each figure is its two layers drawn as the game draws them: the near-white coat layer (the
 `_body` file) with every colour multiplied by a coat from `Palette.COATS`, the outline included,
-and the untinted `_trim` layer above it, standing on its feet anchor. Beside them stand the crowd's
+and the untinted `_trim` layer above it, standing on its feet anchor; a seated person's bench
+(`park_bench.svg`) is drawn under the coat, as the game draws it. Beside them stand the crowd's
 own walker (front view) in the same way, the playground's swing frame on a sand patch and a park
 tree, all at their own size on the park's grass (`Palette.GRASS`).
 
@@ -46,7 +47,8 @@ def size(svg: str) -> tuple[float, float]:
     return float(width.group(1)), float(height.group(1))
 
 
-def figure(base: str, feet_x: float, feet_y: float, coat: str, mirrored: bool = False) -> str:
+def figure(base: str, feet_x: float, feet_y: float, coat: str, mirrored: bool = False,
+           under: str = "") -> str:
     body = Path(f"{base}_body.svg").read_text()
     trim = Path(f"{base}_trim.svg").read_text()
     width, height = size(body)
@@ -55,7 +57,8 @@ def figure(base: str, feet_x: float, feet_y: float, coat: str, mirrored: bool = 
         tinted = tinted.replace(white, multiply(white, coat))
     place = (f"translate({feet_x + width / 2} {feet_y - height}) scale(-1 1)" if mirrored
              else f"translate({feet_x - width / 2} {feet_y - height})")
-    return (f'<g transform="{place}"><g stroke="{multiply(OUTLINE, coat)}" {STROKE}>{tinted}</g>'
+    below = f'<g stroke="{OUTLINE}" {STROKE}>{inner(Path(under).read_text())}</g>' if under else ""
+    return (f'<g transform="{place}">{below}<g stroke="{multiply(OUTLINE, coat)}" {STROKE}>{tinted}</g>'
             f'<g stroke="{OUTLINE}" {STROKE}>{inner(trim)}</g></g>')
 
 
@@ -69,14 +72,14 @@ def whole(path: str, feet_x: float, feet_y: float) -> str:
 def main() -> None:
     parts = [
         figure("art/crowd/walker_front", 14, 50, COATS[0]),
-        figure("art/props/park_stander", 40, 50, COATS[1]),
-        figure("art/props/park_stander", 62, 50, COATS[4], mirrored=True),
-        figure("art/props/park_sitter", 97, 50, COATS[2]),
-        figure("art/props/park_sitter", 135, 50, COATS[6]),
+        figure("art/crowd/park_stander", 40, 50, COATS[1]),
+        figure("art/crowd/park_stander", 62, 50, COATS[4], mirrored=True),
+        figure("art/crowd/park_sitter", 97, 50, COATS[2], under="art/crowd/park_bench.svg"),
+        figure("art/crowd/park_sitter", 135, 50, COATS[6], under="art/crowd/park_bench.svg"),
         whole("art/props/swing_frame.svg", 196, 50),
-        figure("art/props/park_child", 164, 50, COATS[3]),
-        figure("art/props/park_child", 228, 50, COATS[7], mirrored=True),
-        figure("art/props/park_child", 242, 50, COATS[5]),
+        figure("art/crowd/park_child", 164, 50, COATS[3]),
+        figure("art/crowd/park_child", 228, 50, COATS[7], mirrored=True),
+        figure("art/crowd/park_child", 242, 50, COATS[5]),
         whole("art/props/tree_a.svg", 290, 56),
     ]
     sheet = (

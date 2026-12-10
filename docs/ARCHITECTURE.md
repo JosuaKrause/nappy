@@ -149,6 +149,10 @@ src/
 	city_exit.gd          the two ways out of the city, the tunnel or the bridge, as a value (data:
 	                      the texts, the day's spec and the finale key on it)
 	prop.gd               small scenery, feet-anchored so it y-sorts against the player
+	park_people.gd        where a park's people stand, from the city seed, clear of what the park
+	                      stands; a pure placement a suite asks of a map
+	park_figure.gd        one of a park's people: a still, silent figure registered with the
+	                      scenery residency; it steps away only when a cordon walks it out
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
 	                      props draw with it and the street trees' planner keeps it clear
 	traffic_signals.gd    which arm of a signalled junction is let through, and when
@@ -591,6 +595,8 @@ src/
 	                         city (`setup()`, `start_day()`, `tick()`)
 	resistance_steps.gd     the calendar: a mark and the perform step it unlocks share one day,
 	                         plus the finale
+	park_leaver.gd          one of a park's people walking out of day 12's park ahead of the tape,
+	                         drawn as the crowd's walker in their coat, moved by the cordon
 	contact_point.gd        touch to complete — a chalk mark, a task's own event instance, or a
 	                         bare point a task computes for itself (a region door, a park's swing)
   telemetry/
@@ -824,7 +830,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   checkpoints/            the region door: hut, boom gate, guards
   interior/               the escape building's floor plan and stair parts
   closures/               barriers, the sign, what is lying in the road, and the crane
-  crowd/                  walkers and cars, body plus colour trim
+  crowd/                  walkers and cars, and the park's people, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
@@ -1511,7 +1517,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its contact shadow is a `GroundShadow` child drawn from the shadow page wherever it is a level oval (her,
-  the pram, the crowd, the props, the signal heads, the cordon officers, the closure cause lying across the street, the events) or the polygon
+  the pram, the crowd, the props, the park's people, the signal heads, the cordon officers, the closure cause lying across the street, the events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small

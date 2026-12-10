@@ -88,6 +88,10 @@ func refresh_street_trees() -> void:
 				emptied += 1
 	_fake_emptied_at_refresh.append(emptied)
 
+## Overrides CityDressing.people_the_parks.
+func people_the_parks(spoiled: Array[Rect2i]) -> void:
+	_fake_asked.append("people_the_parks %s" % [spoiled])
+
 ## Overrides CityDressing.tint_the_route.
 func tint_the_route(route: RouteSource) -> void:
 	_fake_tinted = route

@@ -1,0 +1,10 @@
+<!-- A park bench seen from the front, the seat one of the park's people sits on: drawn under the
+     person, so it stands on when they get up and walk out. Weathered wood in the cafe table's
+     browns. Feet anchor (16, 31), the seated person's own canvas. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="31" viewBox="0 0 32 31" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M2.2 10.5 L3.8 10.5 L3.8 24 L2.2 24 ZM28.2 10.5 L29.8 10.5 L29.8 24 L28.2 24 Z" fill="#5c5248"/>
+  <path d="M1.6 12 L30.4 12 L30.4 14 L1.6 14 Z" fill="#9c8a72"/>
+  <path d="M1.6 15.5 L30.4 15.5 L30.4 17.5 L1.6 17.5 Z" fill="#7a6a58"/>
+  <path d="M3 24.6 L4.6 24.6 L4.6 31 L3 31 ZM27.4 24.6 L29 24.6 L29 31 L27.4 31 Z" fill="#221f28"/>
+  <path d="M1.4 21.6 L30.6 21.6 L30.6 24.8 L1.4 24.8 Z" fill="#9c8a72"/>
+</svg>

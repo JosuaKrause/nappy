@@ -288,6 +288,12 @@ func _plan_the_walk(world: DayWorld, today: int) -> void:
 	# tree's own pit. `City.start_day` already emptied the pits its own closures took, so this is
 	# the second half of one refresh rather than a repair of it — see `City.refresh_street_trees`.
 	_dressing.refresh_street_trees()
+	# **The park's people stand once the dawn has said which parks it spoils**, so a spoiled park
+	# is empty from the first frame rather than emptied in front of her, and before her first frame,
+	# so nothing in a park is added while she looks. A walk with nobody on its streets (the escape)
+	# has nobody in its parks either; yesterday's went with yesterday's props in the repaint.
+	if _spec.crowd_share() > 0.0:
+		_dressing.people_the_parks(_events.spoiled_ground())
 	if _spec.closes_the_streets():
 		return
 	# **The kerb tint follows the plan's walk.** A day's tree is tinted as it is grown

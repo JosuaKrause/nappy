@@ -99,7 +99,8 @@ Sources:
 The crowd is the same kind of quantity as an event and is summed the same way, which is
 what makes the **noise floor emergent**. There is no city-wide "background noise" number
 anywhere; a street is loud in proportion to how busy it is, and a park is quiet because
-nobody is in it. Both facts are visible on screen, which a constant never could be.
+no crowd walks it: the people sitting and standing in it are scenery and make no sound
+(`ParkFigure`). Both facts are visible on screen, which a constant never could be.
 
 Excitement moves at the **net** rate, `incoming − decay`, and the decay is two things multiplied:
 what she is doing, times what she is standing on.
@@ -927,6 +928,10 @@ door's swing with its open picture, with no flag).
   is what a game closed on the first day leaves, and the day starts at her door at dawn either way).
   **Day 2 opens on no shot** (inbox #1954 in cozy-squirrel). A retry, a checkpoint carried on and a resumed later day start on her; so does a city with no
   tutorial route, an authored scene's (every generated city has one).
+- **The park it rests on has its people in it from the first frame**: they stand before the
+  first frame of the day (`City.people_the_parks()`, `docs/CITY.md`, "Life on the streets") and are
+  drawn with the scenery prepared round the park, and the same people stand when the shot hands
+  her the view, none added and none taken away (`tests/test_main.gd`).
 - **The length** is `REST_SECONDS` (1 s on the park), `TRAVEL_SECONDS` (5 s along the whole route,
   whatever its length), `DOOR_OPEN_SECONDS` (0.5 s on her open door before she steps out) and
   `DOOR_CLOSE_SECONDS` (0.6 s from her stepping out to the door shutting, which play runs through),

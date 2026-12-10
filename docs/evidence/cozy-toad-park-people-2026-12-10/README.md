@@ -19,7 +19,9 @@ palette, where the game rolls one from the city's seed. It says nothing about wh
 in a park.
 
 **Source.** `art/props/park_{sitter,stander,child}_{body,trim}.svg` at the commit that adds this
-folder; the crowd walker `art/crowd/walker_front_{body,trim}.svg`, `art/props/swing_frame.svg` and
+folder (`c4cc7ff69`); the pictures stand under `art/crowd/` now, on the crowd's atlas page, and the
+seated person's bench is a picture of its own (`art/crowd/park_bench.svg`) drawn under the coat, so
+`compose_sheet.py` composes them from there; the crowd walker `art/crowd/walker_front_{body,trim}.svg`, `art/props/swing_frame.svg` and
 `art/props/tree_a.svg` from the same commit.
 
 **Command**, from the repository root, into a fresh scratch directory:
