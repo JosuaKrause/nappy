@@ -1,0 +1,161 @@
+extends RefCounted
+## The Fable planner's second probe for the design policeman-warning (the entry gentle-tapir), for the
+## critique of the Opus plan. Not a suite and not for the tree: it prints, asserts nothing, and is run only
+## in a detached checkout. It walks the policeman a patrol car lets out past her as
+## tests/probes/tall_otter_follow.gd does, from a bar that starts at 0, 30 and 60, and works out, outside
+## `src/`, what the Opus plan's caret reads on each tick: his stop written into his projected series from a
+## pure-pursuit catch time (the arithmetic of probe-opus/prototype.patch.txt, mode 3) and the peak of the
+## running net over the horizon, both as the prototype sums it (everything that arrives) and as the plan's
+## text states it (what arrives above what lands now).
+const STEP := 0.05
+## The bar's decay in points a second: her walking decay times the ground's multiplier (`City`: 0.02 on a
+## main road, 1.0 on an ordinary street, 1.5 in a precinct, 2.0 on calm ground).
+var _decay := Tuning.EXCITEMENT_DECAY_WALKING
+
+func run(t: TestRunner) -> void:
+	var def := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(8))
+	for ground: float in [1.0, 0.02, 1.5, 2.0]:
+		_decay = Tuning.EXCITEMENT_DECAY_WALKING * ground
+		for bar_at_start: float in [0.0, 30.0, 60.0]:
+			for ahead: float in [0.0, 80.0, 160.0]:
+				for side: float in [48.0, 96.0, 144.0]:
+					_walk(t, "ground%.2f|bar%.0f|walk|ahead%.0f|side%.0f" % [ground, bar_at_start, ahead, side],
+							def, Vector2(ahead, side), Vector2(Tuning.WALK_SPEED, 0.0), bar_at_start)
+			for side: float in [48.0, 96.0, 144.0]:
+				_walk(t, "ground%.2f|bar%.0f|stand|side%.0f" % [ground, bar_at_start, side], def,
+						Vector2(0.0, side), Vector2.ZERO, bar_at_start)
+	t.check(true, "a probe asserts nothing")
+
+static func _landed_by(x: float, points: float, lasts: float) -> float:
+	return 2.0 * points / lasts * (x - x * x / (2.0 * lasts))
+
+## The pure-pursuit catch time of the prototype's mode 3, in seconds from now, or INF.
+func _catch_time(def: EventDef, instance: EventInstance, her: Vector2, velocity: Vector2) -> float:
+	var hand_left := 0.0
+	if instance.is_telegraphing():
+		hand_left = maxf(def.telegraphs_for() - instance.age(), 0.0)
+	var speed := def.chase_speed()
+	var her_then := her + velocity * hand_left
+	var line := her_then - instance.global_position
+	var far := line.length()
+	var pace := velocity.length()
+	var cosine := 0.0
+	if pace > 0.0 and far > 0.0:
+		cosine = velocity.dot(line) / (pace * far)
+	if speed <= pace:
+		return INF
+	return hand_left + maxf(far - def.lethal_reach(), 0.0) * (speed + pace * cosine) \
+			/ (speed * speed - pace * pace)
+
+## His projected series with the stop written in from `caught`, as the prototype writes it.
+func _with_the_stop(def: EventDef, instance: EventInstance, series: PackedFloat64Array, her: Vector2,
+		velocity: Vector2, caught: float) -> PackedFloat64Array:
+	var out := series.duplicate()
+	if caught > Tuning.EXPECTED_IMPACT_HORIZON or out.is_empty():
+		return out
+	var dt := ExcitementSource.SAMPLE_STEP
+	var points := def.pursuit().stop_excitement()
+	var lasts := Tuning.OFFICER_STOP_SECONDS
+	var caught_at := her + velocity * caught
+	for i in out.size():
+		var time := float(i + 1) * dt
+		if time > caught:
+			var before := clampf(caught - (time - dt), 0.0, dt) / dt
+			var a := clampf(time - dt - caught, 0.0, lasts)
+			var b := clampf(time - caught, 0.0, lasts)
+			var rate := (_landed_by(b, points, lasts) - _landed_by(a, points, lasts)) / dt
+			var stop_rate := 0.0
+			if rate > 0.0:
+				stop_rate = def.emission_at_distance(instance.field_distance_from(caught_at, def.datum(),
+						instance.solid_axis(), her + velocity * time, Vector2.ZERO), rate)
+			out[i] = out[i] * before + stop_rate
+	return out
+
+## The peak of the running net over the horizon from a bar at `bar`; `above` is taken off each sample's
+## arrival first (0 for everything that arrives, his present rate for what arrives above it).
+func _peak(series: PackedFloat64Array, bar: float, above: float) -> float:
+	var dt := ExcitementSource.SAMPLE_STEP
+	var running := 0.0
+	var peak := 0.0
+	var ahead := bar
+	for k in series.size():
+		var arriving := series[k] * dt
+		var back := minf(_decay * dt, ahead + arriving)
+		ahead = clampf(ahead + arriving - back, 0.0, Tuning.METER_MAX)
+		running += arriving - above * dt - back
+		peak = maxf(peak, running)
+	return peak
+
+## The same peak with the decay shared as today's net shares it: of each sample's decay, the part his gain
+## is of what arrives.
+func _peak_shared(series: PackedFloat64Array, bar: float, above: float) -> float:
+	var dt := ExcitementSource.SAMPLE_STEP
+	var running := 0.0
+	var peak := 0.0
+	var ahead := bar
+	for k in series.size():
+		var arriving := series[k] * dt
+		var back := minf(_decay * dt, ahead + arriving)
+		ahead = clampf(ahead + arriving - back, 0.0, Tuning.METER_MAX)
+		var gain := arriving - above * dt
+		if arriving > 0.0:
+			running += gain - back * (gain / arriving)
+		peak = maxf(peak, running)
+	return peak
+
+func _walk(t: TestRunner, tag: String, def: EventDef, at: Vector2, velocity: Vector2,
+		bar_at_start: float) -> void:
+	var where := WhereSheIs.nowhere()
+	var instance := EventInstance.new()
+	instance.setup(def, at, PackedVector2Array(), (Vector2.ZERO - at).normalized(),
+			EventSurroundings.new().reading(Shipped.rows()).hearing(where))
+	t.add_child(instance)
+	instance.set_process(false)
+	var source := instance.source()
+	var window := int(round(Tuning.EXPECTED_IMPACT_HORIZON / STEP))
+	var landed: Array[float] = []
+	var taken: Array[float] = []
+	var bar := bar_at_start
+	var elapsed := 0.0
+	var her := Vector2.ZERO
+	while elapsed < 12.0:
+		where.tell(her, Vector2.INF, null, false, true)
+		instance.step(STEP)
+		her += velocity * STEP
+		elapsed += STEP
+		if instance.is_gone():
+			break
+		var rate := source.contribution_at(her)
+		var incoming := rate * STEP
+		var given := minf(_decay * STEP, bar + incoming)
+		bar = clampf(bar + incoming - given, 0.0, Tuning.METER_MAX)
+		landed.append(incoming)
+		taken.append(given)
+		var landed_in_window := 0.0
+		var taken_in_window := 0.0
+		for k in range(maxi(0, landed.size() - window), landed.size()):
+			landed_in_window += landed[k]
+			taken_in_window += taken[k]
+		var rim := maxf(0.0, landed_in_window - taken_in_window)
+		source.set_her_motion(velocity, _decay, 1.0)
+		source.expected_gross_at(her)
+		var series := source.projected_series().duplicate()
+		var live := not (instance.is_waiting() or instance.is_on_its_way_out() or instance.has_stopped_her())
+		var caught := INF
+		var peak_all := _peak(series, bar, 0.0)
+		var peak_above := _peak(series, bar, rate)
+		var peak_shared := _peak_shared(series, bar, rate)
+		if live:
+			caught = _catch_time(def, instance, her, velocity)
+			var with_stop := _with_the_stop(def, instance, series, her, velocity, caught)
+			peak_all = _peak(with_stop, bar, 0.0)
+			peak_above = _peak(with_stop, bar, rate)
+			peak_shared = _peak_shared(with_stop, bar, rate)
+		var phase := "T" if instance.is_telegraphing() else "L"
+		if instance.has_stopped_her():
+			phase += "s"
+		if instance.is_on_its_way_out():
+			phase += "o"
+		print("GP|%s|%.2f|%s|%.2f|%.2f|%.2f|%.2f|%s|%.2f|%.2f|%.2f" % [tag, elapsed, phase, rate, bar, rim,
+				landed_in_window, ("%.2f" % caught) if caught != INF else "-", peak_all, peak_above, peak_shared])
+	instance.free()

@@ -1,0 +1,158 @@
+extends RefCounted
+## The Fable planner's probe for the design policeman-warning (the entry gentle-tapir, the policeman's stop
+## lands with no caret before it). Not a suite and not for the tree: it prints, asserts nothing, and is run
+## only in a detached checkout. Built on tests/probes/tall_otter_follow.gd's walk.
+##
+## Per tick one GT line for the policeman a patrol car lets out, with the caret as built and what four
+## candidate rules would read:
+##   A   his own course (caret_velocity), her held fixed, comes within his catch's reach inside the horizon
+##   I   the pair's two straight lines come within his catch's reach at a sample of the horizon
+##   netA / netI   the caret's net with the stop spliced into the projected series from that catch time,
+##                 netted as the game nets (the bar stepped through the horizon)
+##   cutA          the same with the horizon cut where the stop has landed
+##   B   the gap between them, closing at the rate it closes now (his caret_velocity less her velocity, along
+##       the line between them), is shut to his catch's reach inside the horizon
+const STEP := 0.05
+const DECAY := Tuning.EXCITEMENT_DECAY_WALKING
+
+func run(t: TestRunner) -> void:
+	var def := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(8))
+	print("GTROW|reach %.1f|stop %.1f|speed %.1f|field reach %.1f|ends the day %s" % [def.lethal_reach(),
+			def.pursuit().stop_excitement(), def.chase_speed(), def.field_reach(), def.ends_the_day()])
+	for ahead: float in [0.0, 80.0, 160.0]:
+		for side: float in [48.0, 96.0, 144.0]:
+			_walk(t, "walk|ahead%.0f|side%.0f" % [ahead, side], def, Vector2(ahead, side),
+					Vector2(Tuning.WALK_SPEED, 0.0), false, 1.0)
+	for side: float in [48.0, 96.0, 144.0]:
+		_walk(t, "stand|side%.0f" % side, def, Vector2(0.0, side), Vector2.ZERO, false, 1.0)
+	for behind: float in [60.0, 140.0]:
+		_walk(t, "away|behind%.0f" % behind, def, Vector2(-behind, 0.0), Vector2(Tuning.WALK_SPEED, 0.0), false, 1.0)
+	_walk(t, "toward|ahead150", def, Vector2(150.0, 0.0), Vector2(Tuning.WALK_SPEED, 0.0), false, 1.0)
+	_walk(t, "run|ahead0|side96", def, Vector2(0.0, 96.0), Vector2(Tuning.RUN_SPEED, 0.0), true, 1.0)
+	_walk(t, "away|behind200", def, Vector2(-200.0, 0.0), Vector2(Tuning.WALK_SPEED, 0.0), false, 1.0)
+	_walk(t, "run|toward|ahead150", def, Vector2(150.0, 0.0), Vector2(Tuning.RUN_SPEED, 0.0), true, 1.0)
+	_walk(t, "run|behind100", def, Vector2(-100.0, 0.0), Vector2(Tuning.RUN_SPEED, 0.0), true, 1.0)
+	_walk(t, "asleep|ahead0|side96", def, Vector2(0.0, 96.0), Vector2(Tuning.WALK_SPEED, 0.0), false,
+			Baby.SLEEPING_SENSITIVITY)
+	t.check(true, "a probe asserts nothing")
+
+func _stop_points(def: EventDef, from: float, to: float, caught: float) -> float:
+	# The stop's points landing between two times: 2S/T (1 - u/T) from the catch, over T.
+	var whole := def.pursuit().stop_excitement()
+	var length := Tuning.OFFICER_STOP_SECONDS
+	var a := clampf((from - caught) / length, 0.0, 1.0)
+	var b := clampf((to - caught) / length, 0.0, 1.0)
+	return whole * ((2.0 * b - b * b) - (2.0 * a - a * a))
+
+func _net(def: EventDef, series: PackedFloat64Array, rate: float, bar: float, caught: float,
+		sensitivity: float, cut: bool) -> float:
+	var dt := ExcitementSource.SAMPLE_STEP
+	var steps := ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	var whole := 0.0
+	var ahead := bar
+	var given_back := 0.0
+	var horizon := 0.0
+	for k in steps:
+		var from := float(k) * dt
+		var to := float(k + 1) * dt
+		if cut and caught != INF and from >= caught + Tuning.OFFICER_STOP_SECONDS:
+			break
+		horizon = to
+		var arriving := 0.0
+		if caught == INF or to <= caught:
+			arriving = (series[k] if k < series.size() else 0.0) * dt
+		elif from < caught:
+			arriving = (series[k] if k < series.size() else 0.0) * (caught - from) \
+					+ _stop_points(def, from, to, caught)
+		else:
+			arriving = _stop_points(def, from, to, caught)
+		arriving *= sensitivity
+		whole += arriving
+		var back := minf(DECAY * dt, ahead + arriving)
+		given_back += back
+		ahead = clampf(ahead + arriving - back, 0.0, Tuning.METER_MAX)
+	var gross := maxf(whole - rate * sensitivity * horizon, 0.0)
+	return ExcitementSource.net_landed(gross, whole, given_back)
+
+func _walk(t: TestRunner, tag: String, def: EventDef, at: Vector2, velocity: Vector2, running: bool,
+		sensitivity: float) -> void:
+	var where := WhereSheIs.nowhere()
+	var instance := EventInstance.new()
+	instance.setup(def, at, PackedVector2Array(), (Vector2.ZERO - at).normalized(),
+			EventSurroundings.new().reading(Shipped.rows()).hearing(where))
+	t.add_child(instance)
+	instance.set_process(false)
+	var source := instance.source()
+	var window := int(round(Tuning.EXPECTED_IMPACT_HORIZON / STEP))
+	var landed: Array[float] = []
+	var taken: Array[float] = []
+	var bar := 0.0
+	var elapsed := 0.0
+	var her := Vector2.ZERO
+	var reach := def.lethal_reach()
+	while elapsed < 12.0:
+		where.tell(her, Vector2.INF, null, running, sensitivity >= 1.0)
+		instance.step(STEP)
+		her += velocity * STEP
+		elapsed += STEP
+		if instance.is_gone():
+			print("GTEND|%s|%.2f|gone" % [tag, elapsed])
+			break
+		var rate := source.contribution_at(her)
+		var incoming := rate * sensitivity * STEP
+		var given := minf(DECAY * STEP, bar + incoming)
+		bar = clampf(bar + incoming - given, 0.0, Tuning.METER_MAX)
+		landed.append(incoming)
+		taken.append(given)
+		var landed_in_window := 0.0
+		var taken_in_window := 0.0
+		for k in range(maxi(0, landed.size() - window), landed.size()):
+			landed_in_window += landed[k]
+			taken_in_window += taken[k]
+		var rim := maxf(0.0, landed_in_window - taken_in_window)
+		source.set_her_motion(velocity, DECAY, sensitivity)
+		source.expected_gross_at(her)
+		var series := source.projected_series().duplicate()
+		var built := _net(def, series, rate, bar, INF, sensitivity, false)
+		var his := instance.global_position
+		var course := instance.caret_velocity()
+		var gap := his.distance_to(her)
+		var live := not (instance.is_waiting() or instance.is_on_its_way_out() or instance.has_stopped_her())
+		# A: his own course, her held fixed.
+		var caught_a := INF
+		if live and not course.is_zero_approx():
+			for i in 21:
+				var time := float(i) * 0.25
+				if (his + course * time).distance_to(her) <= reach:
+					caught_a = time
+					break
+		# I: the pair's two straight lines.
+		var caught_i := INF
+		if live:
+			for i in 21:
+				var time := float(i) * 0.25
+				if (his + course * time).distance_to(her + velocity * time) <= reach:
+					caught_i = time
+					break
+		# B: the gap, closing at the rate it closes now.
+		var shuts_b := false
+		if live:
+			var to_her := her - his
+			var open := to_her.length() - reach
+			var closing := (course - velocity).dot(to_her.normalized())
+			shuts_b = open <= 0.0 or (closing > 0.0 and open <= closing * Tuning.EXPECTED_IMPACT_HORIZON)
+		var net_a := _net(def, series, rate, bar, caught_a, sensitivity, false)
+		var net_i := _net(def, series, rate, bar, caught_i, sensitivity, false)
+		var cut_a := _net(def, series, rate, bar, caught_a, sensitivity, true)
+		var phase := "W" if instance.is_waiting() else ("T" if instance.is_telegraphing() else "L")
+		if instance.is_chasing():
+			phase += "c"
+		if instance.has_stopped_her():
+			phase += "s"
+		if instance.is_on_its_way_out():
+			phase += "o"
+		print("GT|%s|%.2f|%s|%.0f|%.2f|%.2f|%.2f|%.2f|%s|%s|%.2f|%.2f|%.2f|%d|%d" % [tag, elapsed, phase, gap,
+				rate, bar, rim, built, ("%.2f" % caught_a) if caught_a != INF else "-",
+				("%.2f" % caught_i) if caught_i != INF else "-", net_a, net_i, cut_a,
+				source.caret_strength(), 1 if shuts_b else 0])
+	instance.free()

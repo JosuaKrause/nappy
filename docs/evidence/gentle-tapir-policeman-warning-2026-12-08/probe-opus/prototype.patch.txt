@@ -1,0 +1,147 @@
+diff --git i/src/events/simulation/event_excitement.gd w/src/events/simulation/event_excitement.gd
+index 550698eb4..a9301cf03 100644
+--- i/src/events/simulation/event_excitement.gd
++++ w/src/events/simulation/event_excitement.gd
+@@ -211,3 +211,70 @@ func _caret_key() -> Variant:
+ ## Overrides ExcitementSource._may_mark.
+ func _may_mark() -> bool:
+ 	return not (_event.is_gone() or _event.is_on_its_way_out() or _row.is_ambient())
++
++# ----------------------------------------------- PROTOTYPE gentle-tapir, never committed ---
++
++## Overrides ExcitementSource._sample_expected_landed.
++func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> float:
++	var integral := super(player_position, velocity)
++	var mode := OS.get_environment("ZZ_STOP")
++	if mode == "" or mode == "0":
++		return integral
++	var chase := _row.pursuit()
++	if chase == null or chase.stop_excitement() <= 0.0 or _event.has_stopped_her() \
++			or _event.is_waiting():
++		return integral
++	var hand_left := 0.0
++	if _event.is_telegraphing():
++		hand_left = maxf(_event._notice_time() - _event._chase_age(), 0.0)
++	var speed := _row.chase_speed()
++	var reach := _row.lethal_reach()
++	var dt := SAMPLE_STEP
++	var steps := sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
++	var from := _event.global_position
++	var catch_t := INF
++	if mode == "1":
++		for i in steps:
++			var t := float(i + 1) * dt
++			if t < hand_left:
++				continue
++			var his := from + velocity * (t - hand_left)
++			if his.distance_to(player_position + _player_velocity * t) <= reach:
++				catch_t = t
++				break
++	elif mode == "2":
++		catch_t = hand_left + maxf(from.distance_to(player_position) - reach, 0.0) / speed
++	elif mode == "3":
++		var her0 := player_position + _player_velocity * hand_left
++		var los := her0 - from
++		var r0 := los.length()
++		var u := _player_velocity.length()
++		var cos_t := 0.0
++		if u > 0.0 and r0 > 0.0:
++			cos_t = _player_velocity.dot(los) / (u * r0)
++		if speed > u:
++			catch_t = hand_left + maxf(r0 - reach, 0.0) * (speed + u * cos_t) / (speed * speed - u * u)
++	if catch_t > Tuning.EXPECTED_IMPACT_HORIZON:
++		return integral
++	var points := chase.stop_excitement()
++	var lasts := Tuning.OFFICER_STOP_SECONDS
++	var caught_at := player_position + _player_velocity * catch_t
++	integral = 0.0
++	for i in steps:
++		var t := float(i + 1) * dt
++		if t > catch_t:
++			var before := clampf(catch_t - (t - dt), 0.0, dt) / dt
++			var a := clampf(t - dt - catch_t, 0.0, lasts)
++			var b := clampf(t - catch_t, 0.0, lasts)
++			var rate := (_proto_landed_by(b, points, lasts) - _proto_landed_by(a, points, lasts)) / dt
++			var her := player_position + _player_velocity * t
++			var stop_rate := 0.0
++			if rate > 0.0:
++				stop_rate = _row.emission_at_distance(_event.field_distance_from(caught_at,
++						_row.datum(), _event.solid_axis(), her, Vector2.ZERO), rate)
++			_series_sampled[i] = _series_sampled[i] * before + stop_rate
++		integral += _series_sampled[i] * dt
++	return integral
++
++static func _proto_landed_by(x: float, points: float, lasts: float) -> float:
++	return 2.0 * points / lasts * (x - x * x / (2.0 * lasts))
+diff --git i/tests/probes/tall_otter_follow.gd w/tests/probes/tall_otter_follow.gd
+index 9857eaac8..eec572f40 100644
+--- i/tests/probes/tall_otter_follow.gd
++++ w/tests/probes/tall_otter_follow.gd
+@@ -41,6 +41,13 @@ var _mismatches := 0
+ func run(t: TestRunner) -> void:
+ 	_mismatches = 0
+ 	var rows := Shipped.rows()
++	if OS.get_environment("ZZ_ONLY_OFFICER") == "1":
++		var him := rows.man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(8))
++		_officer(t, him)
++		_officer_more(t, him)
++		print("ZFCHECK|mismatches|%d" % _mismatches)
++		t.check(true, "a probe asserts nothing")
++		return
+ 	_yeller(t, rows.by_id("homeless_yeller"))
+ 	_loose_dog(t, rows.by_id("loose_dog"))
+ 	_dog(t, rows.by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY + 2), "dogwaits")
+@@ -132,6 +139,23 @@ func _officer(t: TestRunner, def: EventDef) -> void:
+ 					(Vector2.ZERO - at).normalized(), 0.0, -1.0, Vector2.ZERO,
+ 					Vector2(Tuning.WALK_SPEED, 0.0), 16.0)
+ 
++## PROTOTYPE: walks away, running away, toward, standing, and running across.
++func _officer_more(t: TestRunner, def: EventDef) -> void:
++	for d: float in [48.0, 96.0, 144.0]:
++		var behind := Vector2(-d, 0.0)
++		_walk(t, "officer|away|d%.0f" % d, def, behind, PackedVector2Array(), Vector2.RIGHT, 0.0, -1.0,
++				Vector2.ZERO, Vector2(Tuning.WALK_SPEED, 0.0), 16.0)
++		_walk(t, "officer|runaway|d%.0f" % d, def, behind, PackedVector2Array(), Vector2.RIGHT, 0.0,
++				-1.0, Vector2.ZERO, Vector2(Tuning.RUN_SPEED, 0.0), 16.0)
++		var ahead := Vector2(d + 80.0, 0.0)
++		_walk(t, "officer|toward|d%.0f" % d, def, ahead, PackedVector2Array(), Vector2.LEFT, 0.0, -1.0,
++				Vector2.ZERO, Vector2(Tuning.WALK_SPEED, 0.0), 16.0)
++		var side := Vector2(0.0, d)
++		_walk(t, "officer|still|d%.0f" % d, def, side, PackedVector2Array(), Vector2.UP, 0.0, -1.0,
++				Vector2.ZERO, Vector2.ZERO, 8.0)
++		_walk(t, "officer|runacross|d%.0f" % d, def, side, PackedVector2Array(), Vector2.UP, 0.0, -1.0,
++				Vector2.ZERO, Vector2(Tuning.RUN_SPEED, 0.0), 16.0)
++
+ ## One walk: the instance set up on open ground hearing where she is, in the tree so a flock has its
+ ## birds, stepped `warm` seconds unseen (or restored `spent_age` old), then she walks from
+ ## `her` at `velocity` for `seconds`, or until it is gone or has caught her.
+@@ -187,6 +211,15 @@ func _walk(t: TestRunner, tag: String, def: EventDef, at: Vector2, path: PackedV
+ 			given_back += back
+ 			ahead = clampf(ahead + arriving - back, 0.0, Tuning.METER_MAX)
+ 		var own_net := ExcitementSource.net_landed(gross, whole, given_back)
++		var running := 0.0
++		var peak := 0.0
++		var ahead2 := bar
++		for k in series.size():
++			var arriving2 := series[k] * ExcitementSource.SAMPLE_STEP
++			var back2 := minf(DECAY * ExcitementSource.SAMPLE_STEP, ahead2 + arriving2)
++			ahead2 = clampf(ahead2 + arriving2 - back2, 0.0, Tuning.METER_MAX)
++			running += arriving2 - back2
++			peak = maxf(peak, running)
+ 		source.set_expected_horizon(whole, given_back)
+ 		var net := source.expected_impact_at(her)
+ 		if absf(net - own_net) > CHECK_TOLERANCE:
+@@ -199,10 +232,11 @@ func _walk(t: TestRunner, tag: String, def: EventDef, at: Vector2, path: PackedV
+ 		if instance.is_on_its_way_out():
+ 			phase += "o"
+ 		var course := instance.caret_velocity()
+-		print("ZF|%s|%.2f|%.2f|%.2f|%.2f|%.2f|%d|%.2f|%.2f|%.2f|%.0f|%s|%.1f|%.1f|%.1f|%.1f" % [
++		print("ZF|%s|%.2f|%.2f|%.2f|%.2f|%.2f|%d|%.2f|%.2f|%.2f|%.0f|%s|%.1f|%.1f|%.1f|%.1f|%.2f" % [
+ 				tag, elapsed, rate, gross, whole, net, 1 if source.will_be_lethal(her) else 0, bar,
+ 				rim, landed_in_window, instance.global_position.distance_to(her), phase,
+-				instance.global_position.x, instance.global_position.y, course.x, course.y])
++				instance.global_position.x, instance.global_position.y, course.x, course.y,
++				peak])
+ 		if instance.is_lethal_at(her):
+ 			print("ZFEND|%s|%.2f|caught" % [tag, elapsed])
+ 			break
