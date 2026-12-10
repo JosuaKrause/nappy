@@ -8,4 +8,4 @@
 
 **The question a run answers.** Does the caret over the policeman a patrol car lets out say, before his stop, what the stop costs her, on every ground, or does it stand over a stop that does little where the ground gives most of it back?
 
-**The pick open to overturn:** he is careted whenever he is about to stop her, on every ground (the record gentle-tapir). The way back is a caret only where what she nets reaches the amber line.
+**The pick the player chose to try:** he is careted whenever he is about to stop her, on every ground (the record gentle-tapir; inbox #2085 in merry-bison). The way back, if the run says the caret stands over a stop that does little, is a caret only where what she nets reaches the amber line.
