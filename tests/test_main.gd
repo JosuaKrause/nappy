@@ -1194,7 +1194,7 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 					in_home_picture += 1
 		most_in_view = maxi(most_in_view, last_in_view.size())
 		if is_instance_valid(veil):
-			strongest = maxf(strongest, veil.strength())
+			strongest = maxf(strongest, (veil.get_node("Cover") as ColorRect).color.a)
 	t.check(limit > 0 and home_in_view, "the shot ran to its end, and the home block came into view")
 	t.check(most_in_view > 0, "cars drive on the pan: up to %d in view at once" % most_in_view)
 	t.check(in_home_picture == 0,

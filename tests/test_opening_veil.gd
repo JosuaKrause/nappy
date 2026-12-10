@@ -38,6 +38,10 @@ func _begin(t: TestRunner) -> Array:
 	shot.begin(hers, line, door)
 	return [hers, shot, door, veil]
 
+## How strongly the veil's cover is drawn now.
+func _alpha(veil: OpeningVeil) -> float:
+	return (veil.get_node("Cover") as ColorRect).color.a
+
 func _free(nodes: Array) -> void:
 	for entry: Variant in nodes:
 		if is_instance_valid(entry):
@@ -64,7 +68,7 @@ func _test_the_veil_rises_to_the_hand_over_and_is_below_its_peak_on_the_first_pl
 		await t.get_tree().physics_frame
 		if not is_instance_valid(veil):
 			break
-		samples.append(veil.strength())
+		samples.append(_alpha(veil))
 		running.append(shot.is_running())
 	var last := running.rfind(true)
 	t.check(last > 0 and last < samples.size() - 1, "the shot ran and then handed back (frame %d of %d)"
@@ -99,7 +103,8 @@ func _test_the_veil_rises_to_the_hand_over_and_is_below_its_peak_on_the_first_pl
 	_free(made)
 
 ## **A skipped shot makes no veil**: a press at the first frame, in the rise and in the door's beat
-## each leaves the frame after it, the first of play, with no veil at all, and it holds no input.
+## each leaves the very call that hands the view back with no veil at all, so the first frame of
+## play has none.
 func _test_a_skipped_shot_makes_no_veil_at_any_frame(t: TestRunner) -> void:
 	var press_at: Array[float] = [0.0, OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS
 			- OpeningVeil.RISE_SECONDS * 0.5, OpeningShot.REST_SECONDS
@@ -114,16 +119,11 @@ func _test_a_skipped_shot_makes_no_veil_at_any_frame(t: TestRunner) -> void:
 		key.keycode = KEY_SPACE
 		key.pressed = true
 		t.get_viewport().push_input(key)
-		await t.get_tree().process_frame
-		var shown := veil.strength() if is_instance_valid(veil) else 0.0
-		var cover_alpha := 0.0
-		if is_instance_valid(veil):
-			cover_alpha = (veil.get_child(0) as ColorRect).color.a
+		var cover_alpha := _alpha(veil) if is_instance_valid(veil) else 0.0
 		t.check(shot.was_skipped() and not shot.is_running(),
 				"a press at %.2f s skips the shot" % seconds)
-		t.check(cover_alpha == 0.0 and shown == 0.0 or not is_instance_valid(veil),
+		t.check(cover_alpha == 0.0,
 				"and the frame after it has no veil (cover %.3f)" % cover_alpha)
-		await t.get_tree().physics_frame
-		await t.get_tree().physics_frame
+		await t.get_tree().process_frame
 		t.check(not is_instance_valid(veil), "which is freed after it")
 		_free(made)

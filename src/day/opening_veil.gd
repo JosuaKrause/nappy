@@ -46,27 +46,25 @@ func _init() -> void:
 
 ## The strength `seconds_to_go` before the hand-over, rising: 0 until `RISE_SECONDS` before it and
 ## `PEAK` at it.
-static func rising(seconds_to_go: float) -> float:
+static func _rising(seconds_to_go: float) -> float:
 	return PEAK * clampf(1.0 - seconds_to_go / RISE_SECONDS, 0.0, 1.0)
 
 ## The strength `seconds_since` the hand-over's tick, falling: `PEAK` at it and 0 when the door has
 ## shut, `OpeningShot.DOOR_CLOSE_SECONDS` later.
-static func falling(seconds_since: float) -> float:
+static func _falling(seconds_since: float) -> float:
 	return PEAK * clampf(1.0 - seconds_since / OpeningShot.DOOR_CLOSE_SECONDS, 0.0, 1.0)
 
 ## Starts the veil on `shot`'s clock, which must have begun.
 func watch(shot: OpeningShot) -> void:
 	_shot = shot
+	_shot.finished.connect(_on_the_shot_finished)
 	set_physics_process(true)
 
-## The cover's opacity as it stands now.
-func strength() -> float:
-	return _strength
-
-## A press that skips the shot ends the veil in the frame the press lands in, before that frame
+## A press that skips the shot ends the veil in the call that hands the view back, before the frame
 ## draws, so the first frame of play has none (the physics tick would end it a frame late).
-func _process(_delta: float) -> void:
-	if is_instance_valid(_shot) and _shot.was_skipped():
+func _on_the_shot_finished() -> void:
+	if _shot.was_skipped():
+		_strength = 0.0
 		_cover.color.a = 0.0
 		queue_free()
 
@@ -76,9 +74,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _shot.has_handed_back():
 		_since += delta
-		_strength = falling(_since)
+		_strength = _falling(_since)
 	else:
-		_strength = rising(_shot.seconds_until_the_hand_over())
+		_strength = _rising(_shot.seconds_until_the_hand_over())
 	_cover.color.a = _strength
 	if _shot.has_handed_back() and _strength <= 0.0:
 		queue_free()

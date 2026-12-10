@@ -1478,13 +1478,18 @@ func _the_opening_shot_route() -> TutorialRoute:
 
 ## **Day 1's opening shot**, an experiment the player tries before it is kept (`OpeningShot`): the
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
-## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera and the cars are held from its first frame, in that
+## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera and
+## the picture the shot ends on is held for cars from its first frame, in that
 ## order (the box measures what is out of sight from where it stands, so held before it moves the
 ## cars at her door would still be in sight), so none is near her door when the view comes back
-## (`Crowd.hold_new_cars()`; the car-free start's own hold then finds them parked). The walking
+## and none stands in it from when it comes into view (`Crowd.hold_new_cars_in()`); every other car
+## drives the pan, and the whole city's hold takes over at the hand-over
+## (`_on_opening_shot_finished()`, then the car-free start's own). The park's squirrels are held in
+## the world for the shot's length (`EventManager.keep_live_within()`) and a morning veil rises over
+## its end (`OpeningVeil`). The walking
 ## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
 ## is paused.
-## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
+## **To take it out**, delete this function, `OpeningVeil`, `_begin_the_day()` (its two callers, the title's press
 ## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
 ## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it. What only it uses
 ## goes with it: `Stroller.settle_the_view()`, `City.home_door()`, the home door's swing and its open

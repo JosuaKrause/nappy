@@ -1589,8 +1589,10 @@ func hold_new_cars() -> void:
 ## **Holds the cars of one patch** of the city, a rectangle in world pixels, and no others: every car
 ## inside it that nobody can see is parked at once and at every tick after, so none stands there
 ## when the patch comes into view and none re-enters there; a car in view is left driving (nothing
-## vanishes in view), and every car outside the patch drives and re-enters as in play. The cars stay
-## parked until `let_cars_in()`; `hold_new_cars()` covers the patch and replaces it.
+## vanishes in view), and every car outside the patch drives and re-enters as in play. A parked car
+## re-enters through the ordinary recycle, at the box's edge out of sight, and is parked again at
+## once if it lands in the patch, so the crowd keeps its count outside it. `hold_new_cars()` covers
+## the patch and replaces it; `let_cars_in()` ends it.
 func hold_new_cars_in(patch: Rect2) -> void:
 	_entry_hold.hold_in(patch)
 	_park_the_cars_in_the_patch()
@@ -1630,7 +1632,7 @@ func _park(agent: CrowdAgent) -> void:
 	_parked.append(agent)
 
 func _let_the_parked_in(delta: float) -> void:
-	if _entry_hold.holds() or _entry_hold.holds_a_patch() or _parked.is_empty():
+	if _entry_hold.holds() or _parked.is_empty():
 		return
 	_let_in_clock -= delta
 	if _let_in_clock > 0.0:
