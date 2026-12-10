@@ -27,8 +27,16 @@ const SALT := 9
 ## refuses any candidate within `EventScheduler.EVENT_SPACING_ANY` (64px) of a plan it is judged
 ## among, and a group's middle three tiles in (112px from the edge at the tile's centre) puts that
 ## whole disc inside the calm ground the unused-calm rule already refuses to every row, so a
-## group refuses nothing that was not refused. A park too small for it has none.
+## group refuses nothing that was not refused. **A park whose lawn is all inside the deeper tiles
+## taken (a small park's middle is its playground) takes the least inset that still keeps the
+## disc inside**, `SQUIRRELS_LEAST_INSET_TILES`: a group two tiles in stands 80px from the edge at
+## the tile's centre, the disc's 64px inside it, so the guarantee holds and every park with any
+## open grass two tiles in has its group. A park too small for even that has none.
 const SQUIRRELS_INSET_TILES := 3
+## The least inset a group stands at: the smallest whole number of tiles that keeps its 64px disc
+## inside the calm ground (two tiles and half of one, 80px, is more than 64px; one and a half,
+## 48px, is not).
+const SQUIRRELS_LEAST_INSET_TILES := 2
 
 ## Overrides DawnPhase.run.
 func run(context: DawnContext) -> void:
@@ -83,10 +91,22 @@ static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPla
 
 ## **The tiles of `calm_ground` a group may stand on**, in the map's order: park grass that is open
 ## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so neither a
-## playground nor a path, at least `SQUIRRELS_INSET_TILES` inside every edge of the calm ground.
+## playground nor a path, `SQUIRRELS_INSET_TILES` inside every edge of the calm ground, or where
+## that leaves no grass, one tile less at a time down to `SQUIRRELS_LEAST_INSET_TILES`.
 static func _lawn_of(map: CityMap, calm_ground: Rect2i) -> Array[Vector2i]:
+	var inset_tiles := SQUIRRELS_INSET_TILES
+	while inset_tiles >= SQUIRRELS_LEAST_INSET_TILES:
+		var lawn := _lawn_inside(map, calm_ground, inset_tiles)
+		if not lawn.is_empty():
+			return lawn
+		inset_tiles -= 1
+	var none: Array[Vector2i] = []
+	return none
+
+## The open park grass at least `inset_tiles` inside every edge of `calm_ground`.
+static func _lawn_inside(map: CityMap, calm_ground: Rect2i, inset_tiles: int) -> Array[Vector2i]:
 	var lawn: Array[Vector2i] = []
-	var inset := calm_ground.grow(-SQUIRRELS_INSET_TILES)
+	var inset := calm_ground.grow(-inset_tiles)
 	if inset.size.x <= 0 or inset.size.y <= 0:
 		return lawn
 	for tile in map.rect_tiles(inset):

@@ -22,11 +22,14 @@ const SEED := 4242
 const DAY := 3
 
 ## The parks of the hand map: a two-by-two park she has not used (`WIDE`), a one-block park she
-## has used (`USED`), a one-block park whose calm ground is too small for the inset (`SMALL`), a
-## courtyard (`COURT`), and a one-block park whose lawn is all playground but one tile (`PLAY`).
+## has used (`USED`), a one-block park whose calm ground has grass only inside the least inset
+## (`SMALL`, a six-tile square, so its deeper tiles are none), a
+## courtyard (`COURT`), a one-block park whose lawn is all playground but one tile (`PLAY`), and
+## a four-tile-square park (`TINY`) that has no tile two in.
 const WIDE := Vector2i(1, 1)
 const USED := Vector2i(4, 1)
 const SMALL := Vector2i(6, 1)
+const TINY := Vector2i(8, 1)
 const COURT := Vector2i(1, 4)
 const PLAY := Vector2i(4, 4)
 ## The one tile of `PLAY`'s inset lawn left as grass: inside its calm ground by the inset.
@@ -43,7 +46,7 @@ func run(t: TestRunner) -> void:
 static func _map() -> CityMap:
 	var map := CityMap.new()
 	map.fill_rect(CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))), GameEnums.TileType.PARK)
-	var one_block: Array[Vector2i] = [USED, SMALL, PLAY]
+	var one_block: Array[Vector2i] = [USED, SMALL, PLAY, TINY]
 	for park in one_block:
 		map.fill_rect(CityMap.block_rect(park), GameEnums.TileType.PARK)
 	map.fill_rect(CityMap.block_rect(COURT), GameEnums.TileType.COURTYARD)
@@ -53,11 +56,14 @@ static func _map() -> CityMap:
 	return map
 
 ## Each calm area's ground as the real `CalmAreas` answers it: the park's tiles in world space.
-## `SMALL`'s is a six-tile square inside its block, too small for the inset on either axis.
+## `SMALL`'s is a six-tile square inside its block, which has tiles only inside the least inset;
+## `TINY`'s is a four-tile square, which has none.
 static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
 	var calm := FakeCalmAreas.new()
 	var small := Rect2i(CityMap.block_rect(SMALL).position + Vector2i.ONE, Vector2i(6, 6))
+	var tiny := Rect2i(CityMap.block_rect(TINY).position + Vector2i(2, 2), Vector2i(4, 4))
 	var rects := {
+		TINY: tiny,
 		WIDE: CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))),
 		USED: CityMap.block_rect(USED),
 		SMALL: small,
@@ -125,19 +131,21 @@ func _test_a_park_she_has_not_used_has_one_group_well_inside_on_grass(t: TestRun
 	for group in groups:
 		var area := _area_at(map, calm, group.placed_at())
 		by_area[area] = int(by_area.get(area, 0)) + 1
-	t.check(groups.size() == 2, "two parks she has not used have room on grass, so two groups (%d)"
+	t.check(groups.size() == 3, "three parks she has not used have room on grass, so three groups (%d)"
 			% groups.size())
-	t.check(by_area.get(WIDE, 0) == 1 and by_area.get(PLAY, 0) == 1,
-			"one group in the wide park and one in the playground park (%s)" % [by_area])
+	t.check(by_area.get(WIDE, 0) == 1 and by_area.get(PLAY, 0) == 1 and by_area.get(SMALL, 0) == 1,
+			"one group in the wide park, the playground park and the small park (%s)" % [by_area])
 	t.check(not by_area.has(USED), "none in the park she settled in this act")
-	t.check(not by_area.has(SMALL), "none in a park too small for the inset")
+	t.check(not by_area.has(TINY), "none in a park too small for even the least inset")
 	t.check(not by_area.has(COURT), "none in a courtyard")
 	for group in groups:
 		var tile := map.world_to_tile(group.placed_at())
 		var area := _area_at(map, calm, group.placed_at())
-		var inset := calm.rect_of(area).grow(-DawnAmbient.SQUIRRELS_INSET_TILES)
+		var least := DawnAmbient.SQUIRRELS_LEAST_INSET_TILES if area == SMALL \
+				else DawnAmbient.SQUIRRELS_INSET_TILES
+		var inset := calm.rect_of(area).grow(-least)
 		t.check(inset.has_point(tile),
-				"the group in %s stands at least the inset inside its calm ground (%s in %s)"
+				"the group in %s stands at least its inset inside its calm ground (%s in %s)"
 				% [area, tile, inset])
 		t.check(map.tile_at(tile) == GameEnums.TileType.PARK,
 				"and on park grass, never a playground (%s)" % tile)

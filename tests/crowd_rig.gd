@@ -90,6 +90,7 @@ const PARTS := {
 		"_test_the_morning_is_indexed_before_the_first_frame",
 		"_test_held_cars_are_parked_and_let_back_in",
 		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
+		"_test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1814,6 +1815,47 @@ func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner
 	crowd.let_cars_in()
 
 ## How many cars are out of sight inside `patch`.
+## **Cars seated for the opening shot stand where the shot asks, and a cut parks the cars in a
+## picture**: `seat_cars_for_the_shot()` adds cars the shot's own question accepts (here, ones that
+## drive into a rect round her), and `park_cars_in()` takes every car in an area off the road, in
+## sight or not.
+func _test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture(
+		t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var before: Array[CrowdAgent] = []
+	for agent in crowd.agents():
+		before.append(agent)
+	var ahead := Rect2(at - Vector2(600.0, 600.0), Vector2(1200.0, 1200.0))
+	var asked: Array[int] = [0]
+	var suits := func(position: Vector2, velocity: Vector2, lead: float, _unseen: bool) -> bool:
+		asked[0] += 1
+		return ahead.has_point(position + velocity * lead)
+	var aim := func(_lead: float) -> Vector2:
+		return at
+	crowd.seat_cars_for_the_shot(6, _rng(2), suits, aim, 5.0)
+	var seated: Array[CrowdAgent] = []
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and not before.has(agent):
+			seated.append(agent)
+	t.check(seated.size() >= 4 and asked[0] >= seated.size(),
+			"most of the six cars asked for are seated, each after the shot's question (%d seated, %d asked)"
+			% [seated.size(), asked[0]])
+	var where_asked := true
+	for agent in seated:
+		var gets_there := false
+		for second in range(0, 6):
+			gets_there = gets_there or ahead.has_point(agent.position + agent.velocity() * float(second))
+		where_asked = where_asked and gets_there
+	t.check(where_asked, "and each drives within the rect the question gave within the seating span")
+	crowd.park_cars_in(Rect2(Vector2.ZERO, _city.map().world_size()))
+	t.check(_cars_on_the_road() == 0, "parking the cars in a picture takes every car in it off the road (%d left)"
+			% _cars_on_the_road())
+	crowd.hold_new_cars()
+
 func _cars_out_of_sight_in(patch: Rect2) -> int:
 	var count := 0
 	for agent in RunCity.crowd(_city).agents():

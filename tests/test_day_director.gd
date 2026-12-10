@@ -24,6 +24,8 @@ extends RefCounted
 const SEED := 1717
 ## The calm ground the suite's events say their dawn spoiled.
 const SPOILED_LOT := Rect2i(8, 8, 8, 8)
+## The ground the fake events' ambient animals stand on.
+const AMBIENT_RECT := Rect2(300.0, 400.0, 90.0, 90.0)
 const EndedClock := preload("res://tests/ended_clock.gd")
 
 var _ended: Array = []
@@ -395,6 +397,9 @@ func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 			+ "dawn spoiled, peopled and put down in that order (%s)"
 			% [_asked])
 	t.check(_stood == rig["world"], "the world announced as it stands is the one the source stood")
+	var dressing: FakeCityDressing = rig["city"]
+	t.check(dressing.peopled_clear_of() == [AMBIENT_RECT],
+			"the parks' people are kept clear of the ground its ambient animals stand on")
 	var events: _FakeEvents = rig["events"]
 	t.check(events.planned_with == spec and events.planned_around == Vector2(100.0, 200.0),
 			"its events are planned on its own spec round where the world puts her")
@@ -987,6 +992,13 @@ class _FakeEvents extends EventManager:
 	func spoiled_ground() -> Array[Rect2i]:
 		var spoiled: Array[Rect2i] = [SPOILED_LOT]
 		return spoiled
+
+	## The ground its ambient animals stand on: one rect, so a check sees it handed on.
+	##
+	## Overrides EventManager.ambient_ground.
+	func ambient_ground() -> Array[Rect2]:
+		var ground: Array[Rect2] = [AMBIENT_RECT]
+		return ground
 
 	## Overrides EventManager.plans.
 	func plans() -> Array[EventPlan]:

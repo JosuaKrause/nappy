@@ -99,6 +99,10 @@ var _walk: RouteSource = null
 
 ## Authored scenes install a complete event plan; ambient directors cannot replace its actors.
 var _recipe_plan := false
+## How far past a group's spread its animals' pictures reach, in px: a squirrel sitting up is under
+## thirty px tall and wide, so half of that and some air.
+const AMBIENT_ROOM := 16.0
+
 ## The calm ground the walk's dawn spoiled (`spoiled_ground()`), taken with each walk's plan.
 var _spoiled_ground: Array[Rect2i] = []
 
@@ -895,6 +899,17 @@ func planned_count() -> int:
 ## she sets off, and before any walk.
 func spoiled_ground() -> Array[Rect2i]:
 	return _spoiled_ground
+
+## **The ground the day's ambient animals stand on**, a world rect round each ambient group's middle
+## (the squirrels): its spread and `AMBIENT_ROOM` for the animals' own pictures. The city stands the
+## park's people clear of it (`City.people_the_parks()`).
+func ambient_ground() -> Array[Rect2]:
+	var ground: Array[Rect2] = []
+	for plan in plans():
+		var row := plan.row()
+		if row.is_ambient() and row.flock().count() > 1:
+			ground.append(Rect2(plan.placed_at(), Vector2.ZERO).grow(row.flock().spread() + AMBIENT_ROOM))
+	return ground
 
 ## The day's plan, for the readouts and the telemetry. Not for anything that acts on it.
 func plans() -> Array[EventPlan]:

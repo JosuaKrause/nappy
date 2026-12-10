@@ -1161,9 +1161,12 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var appeared := 0
 	var vanished := 0
 	var most_in_view := 0
+	var frames := 0
+	var frames_with_a_car := 0
 	var strongest := 0.0
 	var before: Dictionary = {}
 	var last_in_view: Dictionary = {}
+	var rest_frames := ceili(OpeningShot.REST_SECONDS * float(Engine.physics_ticks_per_second))
 	var limit := 30 * 12
 	while is_instance_valid(shot) and shot.is_running() and limit > 0:
 		limit -= 1
@@ -1178,7 +1181,8 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			if agent.lane().kind() != CrowdAgent.Kind.CAR:
 				continue
 			now[agent.get_instance_id()] = agent.position
-			if view.has_point(agent.position) and (not before.has(agent.get_instance_id())
+			if not before.is_empty() and view.has_point(agent.position) \
+					and (not before.has(agent.get_instance_id())
 					or (before[agent.get_instance_id()] as Vector2).distance_to(agent.position) > 60.0):
 				appeared += 1
 		for id: int in before:
@@ -1193,10 +1197,15 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 				if home_in_view and home.grow(20.0).has_point(now[id] as Vector2):
 					in_home_picture += 1
 		most_in_view = maxi(most_in_view, last_in_view.size())
+		frames += 1
+		if frames > rest_frames and not last_in_view.is_empty():
+			frames_with_a_car += 1
 		if is_instance_valid(veil):
 			strongest = maxf(strongest, (veil.get_node("Cover") as ColorRect).color.a)
 	t.check(limit > 0 and home_in_view, "the shot ran to its end, and the home block came into view")
-	t.check(most_in_view > 0, "cars drive on the pan: up to %d in view at once" % most_in_view)
+	var share := float(frames_with_a_car) / float(maxi(frames - rest_frames, 1))
+	t.check(share >= 0.5, "a car is in view for most of the pan (%.2f of its frames, up to %d at once)"
+			% [share, most_in_view])
 	t.check(in_home_picture == 0,
 			"no car stands in the home block's picture from when it comes into view to the hand-over (%d car-frames)"
 			% in_home_picture)
@@ -1204,6 +1213,13 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			"no car appears or vanishes in view on the pan (%d appeared, %d vanished)"
 			% [appeared, vanished])
 	t.check(squirrels_every_frame, "the squirrels sit in the park through the whole shot")
+	var overlaps := 0
+	if squirrels.size() == 1:
+		var group := Rect2(squirrels[0].position, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
+		for figure in city.park_people_within(park):
+			if ParkPeople.drawn_rect(figure.pose(), figure.position).intersects(group):
+				overlaps += 1
+	t.check(overlaps == 0, "none of the park's people stands where the squirrels do (%d)" % overlaps)
 	t.check(strongest > 0.9 * OpeningVeil.PEAK, "the veil rose to about its peak (%.3f)" % strongest)
 	await t.get_tree().physics_frame
 	var moved := 0.0

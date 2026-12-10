@@ -177,6 +177,25 @@ var _entry_hold := CarEntryHold.new()
 ## the gates are rebuilt from `_cars` every tick), and given back to the street by
 ## `let_cars_in()`.
 var _parked: Array[CrowdAgent] = []
+## The cars seated for day 1's opening shot (`seat_cars_for_the_shot()`), let go rather than parked.
+var _shot_cars: Array[CrowdAgent] = []
+## What says where a seated car is wanted (`seat_cars_for_the_shot()`), and the stream it rolls on.
+var _shot_suits := Callable()
+var _shot_aim := Callable()
+var _shot_rng: RandomNumberGenerator = null
+## How many spots one seated car is rolled for before the last is kept.
+const SHOT_CAR_TRIES := 60
+## The room a seated car has in its lane, ahead and behind, in px: a few cars' gaps
+## (`Tuning.CAR_GAP_MIN`).
+const SHOT_CAR_ROOM := 3.0 * Tuning.CAR_GAP_MIN
+
+## How many seated cars are looked at, and let go of if no use, in one tick.
+const SHOT_CAR_RESEATS_PER_TICK := 1
+## How many spots a car seated while the shot runs is rolled for before the tick moves on (each costs a
+## placement, so a tick keeps to a few).
+const SHOT_CAR_RESEAT_TRIES := 30
+## The seconds ahead a seated car is looked for in view at.
+const SHOT_CAR_LEADS: Array[float] = [0.4, 0.8, 1.2, 1.6, 2.0]
 ## Seconds until the next parked car re-enters, and the gap between two of them.
 var _let_in_clock := 0.0
 var _let_in_gap := 0.0
@@ -560,6 +579,8 @@ func clear() -> void:
 	_agents.clear()
 	_cars.clear()
 	_walkers.clear()
+	_shot_cars.clear()
+	_shot_suits = Callable()
 	# Nobody is standing at a checkpoint any more, and a hut that is still holding a freed walker
 	# never lets anybody in again — see `WalkerDoorHold.empty()`.
 	for hold in _door_holds:
@@ -1575,6 +1596,7 @@ func _tick_the_car_free_start(delta: float) -> void:
 	if _car_free_start != null and _player != null:
 		_car_free_start.watch_her(_player.global_position)
 	_let_the_parked_in(delta)
+	_reseat_the_shot_cars()
 
 ## **Holds new cars**: a car that would re-enter at the box's edge is parked instead, and every car
 ## nobody can see is parked at once; one in her view keeps driving and is parked when it leaves
@@ -1596,6 +1618,104 @@ func hold_new_cars() -> void:
 func hold_new_cars_in(patch: Rect2) -> void:
 	_entry_hold.hold_in(patch)
 	_park_the_cars_in_the_patch()
+
+## **Seats `count` more cars on the streets of the crowd's box**, for day 1's opening shot to drive
+## on (`OpeningShot.PAN_CARS`): the morning's density leaves the pan with a car in view now and then,
+## and the player asked for some driving, and the view outruns traffic (it moves at about 450px/s, the
+## fastest car at 185), so a car is in it for a second or less. Each is placed as the morning places
+## a car (`LaneMover.setup()`), rolled again until `suits` (`(at: Vector2, velocity: Vector2, lead:
+## float, unseen: bool) -> bool`, the shot's own `suits_a_car()`) takes it, where `lead` is the seconds from now it
+## is to be in view, spread over `span` seconds across the `count`, and `aim` (`(lead: float) ->
+## Vector2`) where the view is then, which the roll is made round; before the shot's first frame
+## draws, so none appears in view. They are the shot's alone, **and kept coming**: a seated car that
+## nobody sees and that will not be in view within two seconds is let go and another seated out of sight
+## where it will (`_reseat_the_shot_cars()`), so the pan has cars to meet all the way along. A hold
+## lets go of any of them it would park (`_park()`), so they are gone, out of sight, once the shot
+## is, and the day's crowd keeps its own count.
+func seat_cars_for_the_shot(count: int, rng: RandomNumberGenerator, suits: Callable,
+		aim: Callable, span: float) -> void:
+	_shot_suits = suits
+	_shot_aim = aim
+	_shot_rng = rng
+	for i in count:
+		var lead := (float(i) + 0.5) / float(count) * span
+		_seat_a_shot_car(lead, false)
+	_resolve_and_settle()
+
+## One car seated to be in view `lead` seconds from now: placed, rolled again while `_shot_suits`
+## refuses the spot (and, with `unseen`, while it is on the screen). Null for none seated.
+func _seat_a_shot_car(lead: float, unseen: bool, tries := SHOT_CAR_TRIES) -> CrowdAgent:
+	var agent := _make_an_agent(CrowdAgent.Kind.CAR)
+	var seated := false
+	# The rolls are made round where the view will be, so more of them land where it is going.
+	var looking := _field.looking_at()
+	_field.centre_on(_shot_aim.call(lead))
+	for _try in tries:
+		agent.setup(CrowdAgent.Kind.CAR, _map, _field, _shot_rng.randi(), _shot_rng.randf())
+		if _shot_suits.call(agent.position, agent.velocity(), lead, unseen) \
+				and _has_room_in_its_lane(agent):
+			seated = true
+			break
+	_field.centre_on(looking)
+	if not seated:
+		agent.free()
+		return null
+	_world.add_entity(agent)
+	_agents.append(agent)
+	_shot_cars.append(agent)
+	return agent
+
+## Whether no other car stands within `SHOT_CAR_ROOM` of `agent` along its own lane: a car seated among a
+## queue would be pushed apart from it by the next resolve, a jump the player could see.
+func _has_room_in_its_lane(agent: CrowdAgent) -> bool:
+	var key := agent.lane_key()
+	var along := agent.queue_position()
+	for other in _agents:
+		if other != agent and other.lane().kind() == CrowdAgent.Kind.CAR \
+				and other.lane_key() == key and absf(other.queue_position() - along) < SHOT_CAR_ROOM:
+			return false
+	return true
+
+## Lets go of the seated cars that nobody sees and that will not be in view in the next two seconds, and
+## seats others in their place out of sight, where they will be: a few a tick.
+func _reseat_the_shot_cars() -> void:
+	if _shot_cars.is_empty() or not _shot_suits.is_valid():
+		return
+	var reseated := 0
+	for agent: CrowdAgent in _shot_cars.duplicate():
+		if reseated >= SHOT_CAR_RESEATS_PER_TICK:
+			break
+		if not agent.is_out_of_sight() or _is_coming_into_view(agent):
+			continue
+		var fresh := _seat_a_shot_car(_shot_rng.randf_range(0.6, 2.0), true, SHOT_CAR_RESEAT_TRIES)
+		if fresh == null:
+			continue
+		reseated += 1
+		fresh.reset_physics_interpolation()
+		_agents.erase(agent)
+		_cars.erase(agent)
+		_shot_cars.erase(agent)
+		agent.get_parent().remove_child(agent)
+		agent.free()
+	# The new cars are spaced from the ones they stand among now, out of sight, and not by the next
+	# tick's resolve, which moves a car by as much as an overlap asks.
+	if reseated > 0:
+		_resolve_and_settle()
+
+## Whether `_shot_suits` takes `agent` as it drives now for one of the next two seconds.
+func _is_coming_into_view(agent: CrowdAgent) -> bool:
+	for lead: float in SHOT_CAR_LEADS:
+		if _shot_suits.call(agent.position, agent.velocity(), lead, false):
+			return true
+	return false
+
+## **Takes every car standing in `area` out of the world, in sight or not**: for a cut of the view, which
+## hides what it takes (day 1's shot skipped to her door, `Main`). A car seated for the shot is let go,
+## the day's are parked.
+func park_cars_in(area: Rect2) -> void:
+	for agent: CrowdAgent in _agents.duplicate():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and area.has_point(agent.position):
+			_park(agent)
 
 ## Lets cars in again, for good until the next hold: the parked cars re-enter through the ordinary
 ## recycle, one after another over `LET_IN_OVER` seconds.
@@ -1629,6 +1749,12 @@ func _park(agent: CrowdAgent) -> void:
 	_cars.erase(agent)
 	if agent.get_parent() != null:
 		agent.get_parent().remove_child(agent)
+	# A car seated for the shot is not the day's: it is let go rather than parked, so it never
+	# re-enters when the cars are let in.
+	if _shot_cars.has(agent):
+		_shot_cars.erase(agent)
+		agent.free()
+		return
 	_parked.append(agent)
 
 func _let_the_parked_in(delta: float) -> void:

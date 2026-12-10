@@ -294,7 +294,7 @@ func _plan_the_walk(world: DayWorld, today: int) -> void:
 	# so nothing in a park is added while she looks. A walk with nobody on its streets (the escape)
 	# has nobody in its parks either; yesterday's went with yesterday's props in the repaint.
 	if _spec.crowd_share() > 0.0:
-		_dressing.people_the_parks(_events.spoiled_ground())
+		_dressing.people_the_parks(_events.spoiled_ground(), _events.ambient_ground())
 	if _spec.closes_the_streets():
 		return
 	# **The kerb tint follows the plan's walk.** A day's tree is tinted as it is grown

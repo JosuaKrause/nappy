@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 		_test_the_instance_behind_a_crying_loss_landed_the_most,
 		_test_an_event_waits_until_she_is_near_it,
 		_test_a_row_held_live_in_an_area_stays_until_it_is_let_go,
+		_test_an_ambient_group_answers_the_ground_it_stands_on,
 		_test_an_event_that_has_run_does_not_run_again,
 		_test_an_ambient_row_that_has_run_stays_spent,
 		_test_a_running_event_comes_back_where_it_got_to,
@@ -751,6 +752,24 @@ func _test_a_row_held_live_in_an_area_stays_until_it_is_let_go(t: TestRunner) ->
 	_stage.events().let_go_of_within("squirrels", area)
 	_stage.events().stream_around(away)
 	t.check(not held.is_in_the_world(), "let go of, it goes out as she is beyond its radius")
+
+## **The ground the day's ambient animals stand on** is a rect round each flock of an ambient row
+## (the squirrels) and round nothing else: a one-body ambient row (a playground) and a one-shot
+## stand on none, which is what the city keeps the park's people clear of.
+func _test_an_ambient_group_answers_the_ground_it_stands_on(t: TestRunner) -> void:
+	var at := CrowdLanes.arterial_pavement(_stage.map())
+	var group := EventPlan.new(Shipped.rows().by_id("squirrels"), at)
+	var other := EventPlan.new(Shipped.rows().by_id("burning_building"), at + Vector2(300.0, 0.0))
+	_stage.events().start_recipe([group, other] as Array[EventPlan], DaySpec.for_day(1), 1, at)
+	var ground := _stage.events().ambient_ground()
+	var spread := Shipped.rows().by_id("squirrels").flock().spread()
+	t.check(ground.size() == 1, "one rect for the one group, none for the other row (%d)" % ground.size())
+	if ground.is_empty():
+		return
+	t.check(ground[0].has_point(at + Vector2(spread, 0.0)) and ground[0].has_point(at - Vector2(0.0, spread)),
+			"it takes in the whole of the group's spread round its middle")
+	t.check(not ground[0].has_point(at + Vector2(spread + EventManager.AMBIENT_ROOM + 2.0, 0.0)),
+			"and goes no further than the animals' pictures")
 
 func _widest_field() -> float:
 	var widest := 0.0
