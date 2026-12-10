@@ -1108,7 +1108,7 @@ func _asks_with_a_body_below(route: TutorialRoute, rows: int) -> bool:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, rows), Vector2i.ONE)).get_center(), 40.0)
 	var crossings := NearestCrossing.new(map)
-	var things := SeenThings.new(events, map, crossings)
+	var things := SeenThings.new(events, map, crossings, FakeOpenStreet.new())
 	things.begin_walk(route)
 	var asks := CrossStreetWatcher.new(map, events, crossings, things).asks(_frame_at(her, 0.1, Vector2.DOWN))
 	events.free()
@@ -1635,7 +1635,7 @@ func _seeing(thing: _Door, her: Vector2) -> _Seen:
 	seen.map = _seen_street()
 	seen.events = _Events.new(Shipped.rows(), EventSurroundings.new())
 	seen.events.show_things([thing] as Array[EventInstance])
-	seen.things = SeenThings.new(seen.events, seen.map, NearestCrossing.new(seen.map))
+	seen.things = SeenThings.new(seen.events, seen.map, NearestCrossing.new(seen.map), FakeOpenStreet.new())
 	seen.thing = thing
 	return seen
 

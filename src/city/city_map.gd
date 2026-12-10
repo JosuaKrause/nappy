@@ -1426,6 +1426,11 @@ func street_runs_along(tile: Vector2i) -> Vector2i:
 		return Vector2i.RIGHT
 	return Vector2i.ZERO
 
+## The tiles of the junction box of `junction` (what `junction_box_at()` answers): a street's width square at the junction's
+## lattice position. The one reader of where a box lies; the tutorial route and the thoughts about a thing in a box ask it.
+static func junction_box_rect(junction: Vector2i) -> Rect2i:
+	return Rect2i(junction * period(), Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
+
 ## Overrides WorldMap.junction_box_at.
 func junction_box_at(tile: Vector2i) -> Vector2i:
 	return junction_at(tile)

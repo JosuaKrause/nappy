@@ -32,12 +32,8 @@ func _init(map: CityMap, back: WayBack) -> void:
 ## Whether nothing shuts the street along `way` (her own sidewalk straight on) from her tile up to the thing at `at`,
 ## the tiles in `own`, the world box the thing draws, left out.
 func is_open_through(way: HerWay, at: Vector2, own: Rect2) -> bool:
-	var axis := way.direction_at(way.start())
-	if axis.is_zero_approx():
-		return true
-	var vertical := absf(axis.y) > absf(axis.x)
-	var runs := Vector2i.DOWN if vertical else Vector2i.RIGHT
-	var step := Vector2i(0, 1 if axis.y > 0.0 else -1) if vertical else Vector2i(1 if axis.x > 0.0 else -1, 0)
+	var step := way.step_along()
+	var runs := way.street_runs()
 	var across := Vector2i(step.y, -step.x)
 	var from := _map.world_to_tile(way.start())
 	var to := _map.world_to_tile(at)
