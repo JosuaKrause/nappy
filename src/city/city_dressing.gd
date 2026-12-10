@@ -2,9 +2,9 @@ class_name CityDressing
 extends WorldContext
 ## **What the day director and an authored scene ask of the city a walk starts in**: dress it for
 ## the day, put it under the act's cast and the light, refresh its street trees once the day's seals
-## are planned, tint the kerbs of a walk handed in, and prepare the scenery round where she is put
-## down (`DayDirector.start()`); and, for an authored scene, set a recipe's roof furniture, start
-## the traffic signals at the scene's moment and answer which buildings and props it stands
+## are planned, stand the park's people once the plan says which parks it spoils, tint the kerbs of
+## a walk handed in, and prepare the scenery round where she is put down (`DayDirector.start()`);
+## and, for an authored scene, set a recipe's roof furniture, start the traffic signals at the scene's moment and answer which buildings and props it stands
 ## (`AuthoredScene.install()`). The city scene is the one that does each, so `City` extends this and
 ## overrides every method; the director and the scene are handed it through the world it stands
 ## (`DayWorld.dressing()`) in place of the whole city, and a test hands a fake that notes what it
@@ -57,6 +57,12 @@ func light_the_sky(_level: float) -> void:
 ## The street trees shown or taken away by what today's plan took their pits for, once the day's
 ## seals are planned (`City.refresh_street_trees()`).
 func refresh_street_trees() -> void:
+	pass
+
+## **The park's people stood in every park the day leaves open**, once the day's plan is made:
+## none where the dawn spoiled the calm ground (`spoiled`, tile rects) or in the park this run
+## fences (`City.people_the_parks()`).
+func people_the_parks(_spoiled: Array[Rect2i]) -> void:
 	pass
 
 ## The kerbs of `route` tinted, for a walk handed in rather than grown (`City.tint_the_route()`).

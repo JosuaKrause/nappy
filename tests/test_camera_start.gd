@@ -95,10 +95,30 @@ func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner)
 			"the first frame after the title's disc is pressed is the opening shot's, away from her")
 	await Boot.UI.frames(t)
 	Boot.skip_the_opening_shot(main)
+	# The HUD and the pause button come back together, at the moment the skip is taken, before any
+	# frame of the controls' own: the press can land after their step in its frame, and a button
+	# shown only by that step would follow the HUD a frame later.
+	t.check(Boot.hud(main).visible and Boot.touch_controls(main).visible,
+			"the pause button shows with the HUD the moment the shot is skipped (HUD %s, button %s)"
+			% [Boot.hud(main).visible, Boot.touch_controls(main).visible])
+	# A skip cuts from the park straight back to her: the ground her view shows is prepared by the
+	# time the skip has been taken, before the frame she is shown in draws, or that frame shows it
+	# black.
+	var her_view := CameraView.shown_by(player.camera(), main.get_viewport().get_visible_rect().size)
+	var unprepared := city.scenery_ground.keys_in(her_view).filter(func(key: Vector2i) -> bool:
+			return not city.scenery_ground.chunks().has(key))
+	t.check(not city.scenery_ground.keys_in(her_view).is_empty() and unprepared.is_empty(),
+			"the ground her view shows is prepared when the shot is skipped (%d chunks left)"
+			% unprepared.size())
 	await Boot.UI.frames(t)
-	t.check(Stroller.view_centre_of(player).distance_to(player.global_position)
-				< Tuning.TILE_SIZE,
-			"and once the shot is skipped the view is back within a tile of her")
+	# Her view rests a look-ahead ahead of her from the shot on (`Stroller.settle_the_view()`): her
+	# position and the lead for the way she faces, squashed down the screen as the ground is.
+	var facing := player.facing_direction()
+	var settled := player.global_position \
+			+ Vector2(facing.x, facing.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+	t.check(Stroller.view_centre_of(player).distance_to(settled) < 1.0,
+			"and once the shot is skipped the view is where it rests ahead of her (%s, not %s)"
+			% [Stroller.view_centre_of(player), settled])
 	# A dawn after finishing far away must prepare home before the next process callback: she is
 	# put far from home, the day is lost and its summary continued, and the home's ground is read
 	# the moment the next attempt has been placed and its clock started — the clock's first reading

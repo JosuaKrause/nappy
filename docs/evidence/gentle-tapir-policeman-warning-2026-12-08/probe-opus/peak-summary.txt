@@ -1,0 +1,32 @@
+officer|ahead0|side48 | stop 2.65 | rim40 3.05 | toprim 51.3 | P0: first - lead - top 34.3 ticks 0/52 | P2: first 0.10 lead 2.55 top 41.5 ticks 12/52 | P3: first 0.45 lead 2.20 top 51.4 ticks 32/52
+officer|ahead0|side96 | stop 3.15 | rim40 3.45 | toprim 55.4 | P0: first - lead - top 33.6 ticks 0/62 | P2: first 0.05 lead 3.10 top 43.0 ticks 19/62 | P3: first 0.70 lead 2.45 top 49.6 ticks 37/62
+officer|ahead0|side144 | stop 3.75 | rim40 3.95 | toprim 59.4 | P0: first - lead - top 34.4 ticks 0/74 | P2: first 0.05 lead 3.70 top 43.3 ticks 29/74 | P3: first 1.05 lead 2.70 top 50.5 ticks 42/74
+officer|ahead80|side48 | stop 1.20 | rim40 - | toprim 37.4 | P0: first - lead - top 8.9 ticks 0/23 | P2: first - lead - top 39.3 ticks 0/23 | P3: first - lead - top 39.2 ticks 0/23
+officer|ahead80|side96 | stop 1.80 | rim40 2.45 | toprim 43.2 | P0: first - lead - top 17.8 ticks 0/35 | P2: first 0.30 lead 1.50 top 41.3 ticks 10/35 | P3: first 0.75 lead 1.05 top 42.0 ticks 11/35
+officer|ahead80|side144 | stop 2.50 | rim40 2.95 | toprim 49.2 | P0: first - lead - top 26.4 ticks 0/49 | P2: first 0.25 lead 2.25 top 42.5 ticks 17/49 | P3: first 1.00 lead 1.50 top 43.7 ticks 19/49
+officer|ahead160|side48 | stop 1.30 | rim40 - | toprim 38.6 | P0: first - lead - top 9.9 ticks 0/25 | P2: first 0.30 lead 1.00 top 41.1 ticks 11/25 | P3: first 0.05 lead 1.25 top 42.8 ticks 12/25
+officer|ahead160|side96 | stop 1.55 | rim40 2.35 | toprim 40.7 | P0: first - lead - top 10.3 ticks 0/30 | P2: first 0.35 lead 1.20 top 42.0 ticks 13/30 | P3: first 0.05 lead 1.50 top 42.1 ticks 20/30
+officer|ahead160|side144 | stop 2.00 | rim40 2.60 | toprim 44.3 | P0: first - lead - top 10.8 ticks 0/39 | P2: first 0.35 lead 1.65 top 42.7 ticks 17/39 | P3: first 0.55 lead 1.45 top 42.2 ticks 20/39
+officer|away|d48 | stop 3.75 | rim40 3.95 | toprim 60.4 | P0: first 0.20 lead 3.55 top 47.6 ticks 53/74 | P2: first 0.05 lead 3.70 top 44.7 ticks 21/74 | P3: first 0.05 lead 3.70 top 69.4 ticks 62/74
+officer|runaway|d48 | stop - | rim40 - | toprim 0.2 | P0: first - lead - top 25.8 ticks 0/320 | P2: first 0.05 lead - top 40.0 ticks 1/320 | P3: first - lead - top 25.8 ticks 0/320
+officer|toward|d48 | stop 1.05 | rim40 - | toprim 36.3 | P0: first - lead - top 8.5 ticks 0/20 | P2: first - lead - top 39.5 ticks 0/20 | P3: first 0.05 lead 1.00 top 41.5 ticks 6/20
+officer|still|d48 | stop 1.15 | rim40 - | toprim 37.6 | P0: first - lead - top 9.7 ticks 0/22 | P2: first 0.05 lead 1.10 top 43.5 ticks 19/22 | P3: first 0.05 lead 1.10 top 43.5 ticks 19/22
+officer|runacross|d48 | stop - | rim40 - | toprim 4.0 | P0: first - lead - top 8.8 ticks 0/320 | P2: first - lead - top 36.6 ticks 0/320 | P3: first - lead - top 8.8 ticks 0/320
+officer|away|d96 | stop 5.00 | rim40 5.10 | toprim 67.2 | P0: first 0.05 lead 4.95 top 47.6 ticks 82/99 | P2: first 0.05 lead 4.95 top 47.8 ticks 44/99 | P3: first 0.05 lead 4.95 top 67.3 ticks 87/99
+officer|runaway|d96 | stop - | rim40 - | toprim 0.0 | P0: first - lead - top 14.2 ticks 0/320 | P2: first - lead - top 39.3 ticks 0/320 | P3: first - lead - top 14.2 ticks 0/320
+officer|toward|d96 | stop 1.30 | rim40 - | toprim 38.5 | P0: first - lead - top 10.3 ticks 0/25 | P2: first 0.30 lead 1.00 top 41.2 ticks 11/25 | P3: first 0.05 lead 1.25 top 43.0 ticks 10/25
+officer|still|d96 | stop 1.50 | rim40 2.25 | toprim 41.0 | P0: first - lead - top 13.2 ticks 0/29 | P2: first 0.05 lead 1.45 top 47.0 ticks 19/29 | P3: first 0.05 lead 1.45 top 47.0 ticks 19/29
+officer|runacross|d96 | stop - | rim40 - | toprim 2.3 | P0: first - lead - top 5.6 ticks 0/320 | P2: first - lead - top 33.8 ticks 0/320 | P3: first - lead - top 5.6 ticks 0/320
+officer|away|d144 | stop 6.25 | rim40 6.30 | toprim 67.4 | P0: first 0.05 lead 6.20 top 47.6 ticks 82/124 | P2: first 0.05 lead 6.20 top 49.0 ticks 40/124 | P3: first 0.05 lead 6.20 top 67.1 ticks 95/124
+officer|runaway|d144 | stop - | rim40 - | toprim 0.0 | P0: first - lead - top 5.1 ticks 0/320 | P2: first - lead - top 34.0 ticks 0/320 | P3: first - lead - top 5.1 ticks 0/320
+officer|toward|d144 | stop 1.50 | rim40 2.30 | toprim 40.3 | P0: first - lead - top 11.3 ticks 0/29 | P2: first 0.25 lead 1.25 top 42.6 ticks 16/29 | P3: first 0.05 lead 1.45 top 44.2 ticks 14/29
+officer|still|d144 | stop 1.90 | rim40 2.50 | toprim 44.2 | P0: first - lead - top 16.5 ticks 0/37 | P2: first 0.05 lead 1.85 top 50.3 ticks 25/37 | P3: first 0.05 lead 1.85 top 50.3 ticks 25/37
+officer|runacross|d144 | stop - | rim40 - | toprim 0.3 | P0: first - lead - top 4.7 ticks 0/320 | P2: first - lead - top 29.1 ticks 0/320 | P3: first - lead - top 4.7 ticks 0/320
+
+yeller: walks 136, rim reaches 40 in 0; caret first (end net) 0, (peak) 0; walks with a peak caret and no end-net caret 0; amber then top rim under 30: end 0, peak 0; peak earlier than end by []
+loosedog: walks 12, rim reaches 40 in 0; caret first (end net) 0, (peak) 0; walks with a peak caret and no end-net caret 0; amber then top rim under 30: end 0, peak 0; peak earlier than end by []
+dogwaits: walks 4, rim reaches 40 in 0; caret first (end net) 0, (peak) 0; walks with a peak caret and no end-net caret 0; amber then top rim under 30: end 0, peak 0; peak earlier than end by []
+dogsent: walks 6, rim reaches 40 in 0; caret first (end net) 0, (peak) 0; walks with a peak caret and no end-net caret 0; amber then top rim under 30: end 0, peak 0; peak earlier than end by []
+flock: walks 5, rim reaches 40 in 1; caret first (end net) 1, (peak) 1; walks with a peak caret and no end-net caret 0; amber then top rim under 30: end 0, peak 0; peak earlier than end by [0]
+wreck: walks 3, rim reaches 40 in 3; caret first (end net) 3, (peak) 3; walks with a peak caret and no end-net caret 0; amber then top rim under 30: end 0, peak 0; peak earlier than end by [0,0,0]
+officer: walks 9, rim reaches 40 in 7; caret first (end net) 0, (peak) 7; walks with a peak caret and no end-net caret 8; amber then top rim under 30: end 0, peak 0; peak earlier than end by []

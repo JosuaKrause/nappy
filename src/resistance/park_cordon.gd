@@ -49,7 +49,10 @@ extends RefCounted
 ##   its end until she could not be watching), walks out behind them, and is gone once out of her
 ##   sight. Anyone in the park already leaving on their own is turned onto the way too. What the
 ##   day planned in the park that has not streamed in yet is taken out of the day. The crowd never
-##   walks a park, so it has no part in this.
+##   walks a park, so it has no part in this. **The park's own people** (`ParkFigure`, the still
+##   figures every park has) get up one by one, nearest the gap first, and walk out down the same
+##   way by themselves, and whoever she could not see is gone at once
+##   (`_send_the_park_people_out()`); a seated person's bench stays.
 ## - **If the last gap is taped while she is inside the tape, the day ends**: she is shut in the
 ##   park, a hard fail of its own (`TRAPPED`, `DayController`'s sentence for it). Nothing else about
 ##   the cordon costs her anything: the officers are not pursuers, catch nobody and carry no field.
@@ -72,6 +75,9 @@ const PARK_CLOSING_ESCORTS := 2
 ## How fast the park's people walk out once an officer has sent them off: an unhurried walk, under
 ## the officers' own pace so the officer walks out behind them.
 const PARK_CLOSING_LEAVE_SPEED := 50.0
+## How long after the one before each of the park's own people gets up to walk out, so they leave
+## one by one rather than as one body.
+const PARK_PEOPLE_STAGGER := 0.5
 ## How fast the cordon's officers walk in and away: a brisk walk, slower than hers
 ## (`Tuning.WALK_SPEED`), so they never read as coming after her.
 const PARK_CLOSING_OFFICER_SPEED := 80.0
@@ -218,6 +224,19 @@ class Officer extends RefCounted:
 	## he stands (`ParkCordon._take_on()`).
 	var move := MoveProposal.new()
 
+## One of the park's own people (`ParkFigure`) walking out ahead of the tape: the still figure until
+## their turn to get up, then a walking figure (`ParkLeaver`) down the way out.
+class Leaver extends RefCounted:
+	var figure: ParkFigure = null
+	var at := Vector2.ZERO
+	var heading := Vector2.DOWN
+	var path := PackedVector2Array()
+	## How long they stay where they are before they get up.
+	var wait := 0.0
+	## Their walking figure once they are up, null before.
+	var node: ParkLeaver = null
+	var gone := false
+
 var _map: CityMap
 ## The day's events (`EventManager`), handed in: what the line is checked clear of, the park's people
 ## it walks out and what it takes away. Null for none: a rig with no events, where nothing is asked.
@@ -276,6 +295,8 @@ var _exit := PackedVector2Array()
 var _exit_crossing := {}
 ## The park's people sent off down `_exit`, still walking out.
 var _leaving: Array[EventInstance] = []
+## The park's own people walking out (`_send_the_park_people_out()`).
+var _people: Array[Leaver] = []
 var _started := false
 ## Where the cordon writes its own account for the run log; the happenings' trace, handed on as it is
 ## built.
@@ -351,6 +372,9 @@ func clear() -> void:
 		_let_go(officer)
 	_officers.clear()
 	_leaving.clear()
+	for person in _people:
+		_let_go_of_the_person(person)
+	_people.clear()
 	for post in _posts:
 		if is_instance_valid(post):
 			post.queue_free()
@@ -365,6 +389,8 @@ func tick(delta: float, her: Vector2) -> void:
 		_set_out(her)
 	for officer in _officers:
 		_move(officer, delta, her)
+	for person in _people:
+		_walk_out(person, delta)
 	if not is_closed() and _every_stretch_taped() and not _a_taper_inside():
 		_close(her)
 
@@ -633,6 +659,7 @@ func _set_out(her: Vector2) -> void:
 	_exit = _way_out_through_the_gap(her)
 	_exit_crossing = _tiles_along(_exit[0], _exit.slice(1, 2))
 	_send_escorts()
+	_send_the_park_people_out()
 	_time_the_close(her)
 	_trace.note("contact", "the police set out to cordon the park at block %s: %d stretches, "
 			% [_park, _needed_count()] + "the last gap at %s, closing %.1fs after the swing"
@@ -1020,6 +1047,85 @@ func _send_off(person: EventInstance) -> void:
 		return
 	_leaving.append(person)
 
+# ------------------------------------------------------- the park's own people ---
+
+## **The park's own people walk out too**: the still figures every park has (`ParkFigure`, handed
+## by the world it draws in, `WorldContext.park_people_within()`). Whoever she could see gets up in
+## turn, nearest the last gap first, `PARK_PEOPLE_STAGGER` apart, and walks out on foot down the
+## way out at `PARK_CLOSING_LEAVE_SPEED`, laid round the day's bodies (`_lay()`); whoever she could
+## not see is taken away at once, out of her sight. A seated person's bench stays.
+func _send_the_park_people_out() -> void:
+	if not _world:
+		return
+	var figures := _world.park_people_within(_area)
+	var gap_at := last_gap
+	figures.sort_custom(func(a: ParkFigure, b: ParkFigure) -> bool:
+		return a.position.distance_squared_to(gap_at) < b.position.distance_squared_to(gap_at))
+	var walking := 0
+	for figure in figures:
+		if not _seen(figure.position):
+			figure.step_away()
+			continue
+		var person := Leaver.new()
+		person.figure = figure
+		person.at = figure.position
+		person.wait = walking * PARK_PEOPLE_STAGGER
+		person.path = _lay(person.at, _way_out_from(person.at), Rect2i())
+		_people.append(person)
+		walking += 1
+	if not figures.is_empty():
+		_trace.note("contact", "%d of the park's people get up and walk out through the last gap, "
+				% walking + "%d out of her sight are gone" % (figures.size() - walking))
+
+## One of the park's people's tick: standing where they stood until their turn, then up and walking
+## down the way out, and gone once she could not see them.
+func _walk_out(person: Leaver, delta: float) -> void:
+	if person.gone:
+		return
+	if person.node == null:
+		if not _seen(person.at):
+			person.figure.step_away()
+			person.gone = true
+			return
+		person.wait -= delta
+		if person.wait > 0.0:
+			return
+		_get_up(person)
+	var from := person.at
+	var step := PARK_CLOSING_LEAVE_SPEED * delta
+	while step > 0.0 and not person.path.is_empty():
+		var next := person.path[0]
+		var left := person.at.distance_to(next)
+		if left <= step:
+			person.at = next
+			step -= left
+			person.path.remove_at(0)
+		else:
+			person.at += (next - person.at) / left * step
+			step = 0.0
+	if person.at != from:
+		person.heading = (person.at - from).normalized()
+	person.node.position = person.at
+	person.node.walk(person.heading, from.distance_to(person.at))
+	if not _seen(person.at):
+		_let_go_of_the_person(person)
+
+## The still figure gets up: drawn no more where it stood, and a walking figure in its coat in its
+## place in the same tick, so nobody vanishes and nobody appears.
+func _get_up(person: Leaver) -> void:
+	person.figure.step_away()
+	var node := ParkLeaver.new()
+	node.dress(_atlas, person.figure.pose(), person.figure.coat())
+	node.position = person.at
+	person.node = node
+	_world.add_entity(node)
+
+func _let_go_of_the_person(person: Leaver) -> void:
+	if person.node and is_instance_valid(person.node):
+		person.node.queue_free()
+	person.node = null
+	person.gone = true
+
 # ----------------------------------------------------------------- walking ---
 
 ## **An officer's tick, recorded and committed** (`MoveProposal`, the world's shape for every
@@ -1289,6 +1395,9 @@ func _walkers() -> PackedVector2Array:
 		if is_instance_valid(person) and not person.is_gone() \
 				and not person.is_queued_for_deletion() and not _leaving.has(person):
 			found.append(person.global_position)
+	for person in _people:
+		if not person.gone:
+			found.append(person.at)
 	return found
 
 ## Whether anyone the cordon is walking out has still to come out through the last gap: an escort
@@ -1309,6 +1418,9 @@ func _still_to_come_out() -> bool:
 		if is_instance_valid(person) and not person.is_gone() \
 				and not person.is_queued_for_deletion() \
 				and at_the_line.has_point(person.global_position):
+			return true
+	for person in _people:
+		if not person.gone and at_the_line.has_point(person.at):
 			return true
 	return false
 

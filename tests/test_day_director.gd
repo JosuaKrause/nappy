@@ -22,6 +22,8 @@ extends RefCounted
 ## there, so it is checked there.
 
 const SEED := 1717
+## The calm ground the suite's events say their dawn spoiled.
+const SPOILED_LOT := Rect2i(8, 8, 8, 8)
 const EndedClock := preload("res://tests/ended_clock.gd")
 
 var _ended: Array = []
@@ -385,10 +387,12 @@ func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 	var errors := _start(director, spec)
 	t.check(errors.is_empty(), "a day's start stands")
 	t.check(_asked_in_order(["started 1", "stand %d" % spec.day_number(), "stood", "dress start_day",
-			"set_act 1", "plan %s" % spec.day_number(), "refresh_street_trees", "resistance 1 210",
+			"set_act 1", "plan %s" % spec.day_number(), "refresh_street_trees",
+			"people_the_parks %s" % [[SPOILED_LOT]], "resistance 1 210",
 			"draw (100.0, 200.0)", "stream (100.0, 200.0)", "crowd start_day",
 			"reset_at (100.0, 200.0) (0.0, 1.0)", "baby reset"]),
-			"a day is announced, stood, dressed, planned, peopled and put down in that order (%s)"
+			"a day is announced, stood, dressed, planned, its parks peopled clear of the ground its "
+			+ "dawn spoiled, peopled and put down in that order (%s)"
 			% [_asked])
 	t.check(_stood == rig["world"], "the world announced as it stands is the one the source stood")
 	var events: _FakeEvents = rig["events"]
@@ -582,6 +586,8 @@ func _test_the_city_section_starts_on_its_settings(t: TestRunner) -> void:
 			"and the walk's shape is written to the run log (%s)" % [lines])
 	t.check(not _asked.has("resistance 1 180") and _run.resistance().is_carrying_package(),
 			"no resistance runs and no dawn is photographed")
+	t.check(not _asked_any(["people_the_parks"]),
+			"and with nobody on its streets nobody is stood in its parks (%s)" % [_asked])
 	_put_the_start_away(rig)
 
 ## The escape's building is a world with no city: nothing is dressed, no crowd is started, its events
@@ -974,6 +980,13 @@ class _FakeEvents extends EventManager:
 	## Overrides EventManager.walk.
 	func walk() -> RouteSource:
 		return _the_walk
+
+	## The calm ground its dawn spoiled: one lot, so a check sees it handed on.
+	##
+	## Overrides EventManager.spoiled_ground.
+	func spoiled_ground() -> Array[Rect2i]:
+		var spoiled: Array[Rect2i] = [SPOILED_LOT]
+		return spoiled
 
 	## Overrides EventManager.plans.
 	func plans() -> Array[EventPlan]:

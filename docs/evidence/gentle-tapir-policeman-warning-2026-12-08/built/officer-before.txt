@@ -1,0 +1,21 @@
+# the nine officer walks of tests/probes/tall_otter_follow.gd at the base: officer-stops.js, the follow.js officer lines, and the ZFCHECK line
+officer|ahead0|side48 | hand up 0.05-0.95 | stops her 2.65 | hand down 1.70 s before the stop | rim 40 at 3.05 | caret before rim 40: no | any caret in the walk: no | top net 7.6
+officer|ahead0|side96 | hand up 0.05-0.95 | stops her 3.15 | hand down 2.20 s before the stop | rim 40 at 3.45 | caret before rim 40: no | any caret in the walk: no | top net 1.9
+officer|ahead0|side144 | hand up 0.05-0.95 | stops her 3.75 | hand down 2.80 s before the stop | rim 40 at 3.95 | caret before rim 40: no | any caret in the walk: no | top net 1.9
+officer|ahead80|side48 | hand up 0.05-0.95 | stops her 1.20 | hand down 0.25 s before the stop | rim 40 at - | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead80|side96 | hand up 0.05-0.95 | stops her 1.80 | hand down 0.85 s before the stop | rim 40 at 2.45 | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead80|side144 | hand up 0.05-0.95 | stops her 2.50 | hand down 1.55 s before the stop | rim 40 at 2.95 | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead160|side48 | hand up 0.05-0.95 | stops her 1.30 | hand down 0.35 s before the stop | rim 40 at - | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead160|side96 | hand up 0.05-0.95 | stops her 1.55 | hand down 0.60 s before the stop | rim 40 at 2.35 | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead160|side144 | hand up 0.05-0.95 | stops her 2.00 | hand down 1.05 s before the stop | rim 40 at 2.60 | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer                    walks   9 | rim>=30 9 (amber 0, red 0, neither 9) | rim>=40 7 (amber 0, red 0, neither 7) | amber, rim never 30: 0 | landing: signed -56.9 abs 56.9 worst -64.3 / +0.0 | net-rim: signed -49.6 abs 49.6 | top net 7.6 top rim 59.4
+officer|ahead0|side48      walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 1 (amber 0, red 0, neither 1) | amber, rim never 30: 0 | landing: signed -53.6 abs 53.6 worst -55.7 / +0.0 | net-rim: signed -41.8 abs 41.8 | top net 7.6 top rim 51.3
+officer|ahead0|side96      walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 1 (amber 0, red 0, neither 1) | amber, rim never 30: 0 | landing: signed -55.1 abs 55.1 worst -59.4 / +0.0 | net-rim: signed -47.5 abs 47.5 | top net 1.9 top rim 55.4
+officer|ahead0|side144     walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 1 (amber 0, red 0, neither 1) | amber, rim never 30: 0 | landing: signed -59.2 abs 59.2 worst -64.3 / +0.0 | net-rim: signed -52.9 abs 52.9 | top net 1.9 top rim 59.4
+officer|ahead80|side48     walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 0 (amber 0, red 0, neither 0) | amber, rim never 30: 0 | landing: signed - abs - worst 0.0 / +0.0 | net-rim: signed - abs - | top net 0.0 top rim 37.4
+officer|ahead80|side96     walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 1 (amber 0, red 0, neither 1) | amber, rim never 30: 0 | landing: signed - abs - worst 0.0 / +0.0 | net-rim: signed - abs - | top net 0.0 top rim 43.2
+officer|ahead80|side144    walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 1 (amber 0, red 0, neither 1) | amber, rim never 30: 0 | landing: signed -47.5 abs 47.5 worst -47.5 / +0.0 | net-rim: signed -39.3 abs 39.3 | top net 0.0 top rim 49.2
+officer|ahead160|side48    walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 0 (amber 0, red 0, neither 0) | amber, rim never 30: 0 | landing: signed - abs - worst 0.0 / +0.0 | net-rim: signed - abs - | top net 0.0 top rim 38.6
+officer|ahead160|side96    walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 1 (amber 0, red 0, neither 1) | amber, rim never 30: 0 | landing: signed - abs - worst 0.0 / +0.0 | net-rim: signed - abs - | top net 0.0 top rim 40.7
+officer|ahead160|side144   walks   1 | rim>=30 1 (amber 0, red 0, neither 1) | rim>=40 1 (amber 0, red 0, neither 1) | amber, rim never 30: 0 | landing: signed - abs - worst 0.0 / +0.0 | net-rim: signed - abs - | top net 0.0 top rim 44.3
+ZFCHECK|mismatches|0

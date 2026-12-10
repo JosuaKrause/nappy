@@ -7,7 +7,9 @@ extends RefCounted
 ## past its horizon, two sources share the decay the way the halo does, a cat dashing at her is
 ## unmarked, a pack of schoolchildren is marked as its projection says on her line and not across the
 ## street, the street chase running straight through a standing player is never red, a cyclist or a thing telegraphing on course is the doubled red and one passing wide is
-## not, a caret is hollow while its thing is in its warning and filled once it starts, the mark
+## not, a caret is hollow while its thing is in its warning and filled once it starts, the policeman a
+## patrol car lets out carries the amber caret from the moment he is about to stop her until he has (and
+## none while she runs away from him, while the baby sleeps or while a door holds her), the mark
 ## still breathes, and a figure drawn as layers of its own carries it over them. The danger vocabulary's other half (the crowd's marks, the cue
 ## over the player, the screen edge and the pram) is `test_danger.gd`'s.
 ##
@@ -37,6 +39,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_cyclist_on_course_is_red_one_passing_wide_is_not(t)
 	await _test_a_telegraphing_lethal_thing_on_course_is_still_red(t)
 	await _test_a_caret_is_hollow_while_its_thing_warns_and_filled_once_it_starts(t)
+	await _test_the_man_a_patrol_car_lets_out_carries_the_amber_caret_before_his_stop(t)
 	await _test_the_mark_still_breathes(t)
 	await _test_a_figure_in_parts_carries_its_caret_over_them(t)
 	_atlas.release(&"events")
@@ -589,6 +592,156 @@ func _test_a_caret_is_hollow_while_its_thing_warns_and_filled_once_it_starts(t: 
 					+ "same two chevrons")
 	cyclist.free()
 
+## **The policeman a patrol car lets out carries the amber caret from the moment he is about to stop her
+## until he has**: his catch is a stop, a cost of `EventCatalogue.OFFICER_STOP_EXCITEMENT` points that
+## lands in a second and that no projection of his field holds, so his net never reaches the amber
+## line and his caret counts the stop whole (`EventExcitement._expected_catch_at()`). He is the shipped
+## row (`EventCatalogue.man_out_of()`), a real instance hearing a `WhereSheIs` told before every
+## step, sited facing the way the spawner sites him; she starts at the origin and the suite tells the
+## source her motion as the halo does. Seven cases: she walks past, she stands, the baby sleeps, she runs
+## straight away, she walks straight away, and a district door holds her.
+func _test_the_man_a_patrol_car_lets_out_carries_the_amber_caret_before_his_stop(
+		t: TestRunner) -> void:
+	var def := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(8))
+	t.check(def.pursuit().stop_excitement() >= Tuning.EXPECTED_IMPACT_POINTS,
+			("his stop (%.1f) is at least the amber line (%.1f): his caret counts the stop whole, so a "
+			+ "stop tuned under the line loses it. Decide the caret or the number; this check is not "
+			+ "to be changed to fit") % [def.pursuit().stop_excitement(), Tuning.EXPECTED_IMPACT_POINTS])
+
+	var past := await _walk_the_man(t, def, Vector2(0.0, 96.0), Vector2(Tuning.WALK_SPEED, 0.0), true)
+	var hand: Array[int] = past["hand"]
+	var before: Array[int] = past["before"]
+	var after: Array[int] = past["after"]
+	t.check(past["stopped"] and not hand.is_empty() and hand.all(_is_amber),
+			"1. she walks past: his caret is amber on every tick of his raised hand (%s)" % [_counted(hand)])
+	t.check(not before.is_empty() and before.all(_is_amber),
+			"1. and on every tick until he has stopped her, never the doubled red (%s)" % [_counted(before)])
+	t.check(not after.is_empty() and after.all(func(s: int) -> bool: return s == 0),
+			"1. and none from the tick he has stopped her, through his walk back (%s)" % [_counted(after)])
+	var hollow: Array[Dictionary] = past["drawn_in_his_hand"]
+	var filled: Array[Dictionary] = past["drawn_running"]
+	t.check(hollow.size() == 1 and hollow[0]["colour"] == Palette.MARK_COSTLY and _is_hollow(hollow[0]),
+			"1. drawn, one amber caret, hollow, on a frame with his hand up (%d drawn)" % hollow.size())
+	t.check(filled.size() == 1 and filled[0]["colour"] == Palette.MARK_COSTLY
+			and not _is_hollow(filled[0]),
+			"1. and one amber caret, filled, on a frame while he runs (%d drawn)" % filled.size())
+
+	var still := await _walk_the_man(t, def, Vector2(0.0, 96.0), Vector2.ZERO)
+	var still_before := _until_the_stop(still)
+	t.check(still["stopped"] and not still_before.is_empty() and still_before.all(_is_amber),
+			"1b. she stands: amber on every tick until he has stopped her (%s)" % [_counted(still_before)])
+
+	var asleep := await _walk_the_man(t, def, Vector2(0.0, 96.0), Vector2(Tuning.WALK_SPEED, 0.0),
+			false, Baby.SLEEPING_SENSITIVITY)
+	var asleep_before := _until_the_stop(asleep)
+	t.check(asleep["stopped"] and not asleep_before.is_empty()
+			and asleep_before.all(func(s: int) -> bool: return s == 0),
+			("2. the baby asleep: no caret before the stop, his stop counted at her sensitivity, which "
+			+ "is under the line (%s)") % [_counted(asleep_before)])
+
+	var runaway := await _walk_the_man(t, def, Vector2(-100.0, 0.0), Vector2(Tuning.RUN_SPEED, 0.0),
+			false, 1.0, true)
+	var runaway_before := _until_the_stop(runaway)
+	t.check(not runaway["stopped"] and not runaway_before.is_empty()
+			and runaway_before.all(func(s: int) -> bool: return s == 0),
+			"3. she runs straight away from him: no caret on any tick and he never stops her (%s)"
+			% [_counted(runaway_before)])
+
+	var away := await _walk_the_man(t, def, Vector2(-60.0, 0.0), Vector2(Tuning.WALK_SPEED, 0.0))
+	var away_before := _until_the_stop(away)
+	t.check(away["stopped"] and not away_before.is_empty() and away_before.all(_is_amber),
+			("4. she walks straight away from him and he closes: amber on every tick until he has "
+			+ "stopped her (%s)") % [_counted(away_before)])
+
+	await _the_man_held_at_a_door(t, def)
+
+## The strengths of a walk (`_walk_the_man()`) from the man's first tick until he has stopped her.
+func _until_the_stop(walk: Dictionary) -> Array[int]:
+	var strengths: Array[int] = []
+	strengths.append_array(walk["hand"] as Array[int])
+	strengths.append_array(walk["before"] as Array[int])
+	return strengths
+
+## What a list of caret strengths holds, for a failure's message: how many ticks, and how many were
+## the amber caret (1), the doubled red (2) and none (0).
+func _counted(strengths: Array[int]) -> String:
+	return "%d ticks: %d amber, %d doubled red, %d none" % [strengths.size(),
+			strengths.count(1), strengths.count(2), strengths.count(0)]
+
+## Whether a caret strength is the amber one (1), not the doubled red (2) and not none.
+func _is_amber(strength: int) -> bool:
+	return strength == 1
+
+## Case 5 of the man's caret: she stands 96 px from him, held at a district door from the first tick
+## through his raised hand, where he does not stop her: no caret on any tick of his hand, and the
+## tick after the hold is lifted the caret is amber.
+func _the_man_held_at_a_door(t: TestRunner, def: EventDef) -> void:
+	var where := WhereSheIs.nowhere()
+	var man := _instance(def, PackedVector2Array(), where, Vector2.RIGHT, Vector2(0.0, 96.0))
+	var held: Array[int] = []
+	while man.age() < def.telegraphs_for() - 2.0 * STEP:
+		held.append(_the_man_ticks(man, where, Vector2.ZERO, Vector2.ZERO, false, 1.0, true))
+	var hand_up := man.is_telegraphing()
+	var lifted := _the_man_ticks(man, where, Vector2.ZERO, Vector2.ZERO, false, 1.0, false)
+	t.check(hand_up and not held.is_empty() and held.all(func(s: int) -> bool: return s == 0),
+			"5. held at a door: no caret on any tick of his raised hand (%s)" % [_counted(held)])
+	t.check(lifted == 1, "5. and amber on the next tick once the hold is lifted (%d)" % lifted)
+	man.free()
+
+## One walk of the man `def` from `him` (her at the origin, going at `velocity`, told running when
+## `runs`, the baby's sensitivity `sensitivity`), up to twelve seconds, or until he has stopped her and
+## walked away. Answers the caret's strength tick by tick in three lists: `hand` while his hand is up,
+## `before` from then until he stops her, `after` from the tick he has stopped her (`stopped` says he
+## did); with `draws`, the carets drawn on the first tick and on the first tick he runs, in
+## `drawn_in_his_hand` and `drawn_running`.
+func _walk_the_man(t: TestRunner, def: EventDef, him: Vector2, velocity: Vector2, draws := false,
+		sensitivity := 1.0, runs := false) -> Dictionary:
+	var where := WhereSheIs.nowhere()
+	var man := _instance(def, PackedVector2Array(), where, Vector2.RIGHT, him)
+	if draws:
+		t.add_child(man)
+	var hand: Array[int] = []
+	var before: Array[int] = []
+	var after: Array[int] = []
+	var in_his_hand: Array[Dictionary] = []
+	var while_he_runs: Array[Dictionary] = []
+	var stopped := false
+	var her := Vector2.ZERO
+	for _i in int(round(12.0 / STEP)):
+		var strength := _the_man_ticks(man, where, her, velocity, runs, sensitivity, false)
+		her += velocity * STEP
+		if man.is_gone() or after.size() > int(round(2.0 / STEP)):
+			break
+		if man.has_stopped_her():
+			stopped = true
+			after.append(strength)
+		elif man.is_telegraphing():
+			hand.append(strength)
+			if draws and in_his_hand.is_empty():
+				in_his_hand = await _carets(t, man)
+		else:
+			before.append(strength)
+			if draws and while_he_runs.is_empty():
+				while_he_runs = await _carets(t, man)
+	man.free()
+	return {"hand": hand, "before": before, "after": after, "stopped": stopped,
+			"drawn_in_his_hand": in_his_hand, "drawn_running": while_he_runs}
+
+## One tick of the man's walk, the order the game plays it: the word on where she is told (`held` for a
+## district door's hold), the source told her motion as the halo tells it, the man stepped, and the
+## caret asked. `her` is where she stands when this tick begins. Answers the caret's strength.
+func _the_man_ticks(man: EventInstance, where: WhereSheIs, her: Vector2, velocity: Vector2,
+		runs: bool, sensitivity: float, held: bool) -> int:
+	where.tell(her, Vector2.INF, null, runs, sensitivity >= 1.0, held)
+	var decay := Tuning.EXCITEMENT_DECAY_WALKING
+	if runs:
+		decay = Baby.EXCITEMENT_DECAY_RUNNING
+	elif velocity.is_zero_approx():
+		decay = Baby.EXCITEMENT_DECAY_IDLE
+	man.source().set_her_motion(velocity, decay, sensitivity)
+	man.step(STEP)
+	return man.source().caret_strength()
+
 ## Whether a caret the recording drawer holds was drawn hollow.
 func _is_hollow(entry: Dictionary) -> bool:
 	return entry["hollow"] == true
@@ -686,14 +839,14 @@ func _is_the_doubled_red(carets: Array[Dictionary]) -> bool:
 ## word on where she is it hears, which the manager tells in the game: a test that puts her
 ## somewhere tells it.
 func _instance(def: EventDef, route := PackedVector2Array(),
-		where: WhereSheIs = null, heading := Vector2.RIGHT) -> EventInstance:
+		where: WhereSheIs = null, heading := Vector2.RIGHT, at := Vector2.ZERO) -> EventInstance:
 	var instance := EventInstance.new()
 	var surroundings := EventSurroundings.new().reading(Shipped.rows()) \
 			.drawn_from(_atlas) \
 			.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new(_atlas)))
 	if where != null:
 		surroundings.hearing(where)
-	instance.setup(def, Vector2.ZERO, route, heading, surroundings)
+	instance.setup(def, at, route, heading, surroundings)
 	return instance
 
 func _advance(instance: EventInstance, seconds: float) -> void:

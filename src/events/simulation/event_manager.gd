@@ -99,6 +99,8 @@ var _walk: RouteSource = null
 
 ## Authored scenes install a complete event plan; ambient directors cannot replace its actors.
 var _recipe_plan := false
+## The calm ground the walk's dawn spoiled (`spoiled_ground()`), taken with each walk's plan.
+var _spoiled_ground: Array[Rect2i] = []
 
 ## Builds the parts, each handed the one world, and connects the doors' intents and crossings.
 ## `surroundings` is what its events are set up in, built where the world is
@@ -285,6 +287,7 @@ func _take(spec: DaySpec, plan: DayPlanner.Plan, focus: Vector2, records_its_bod
 	world.take_the_day(spec.day_number() if plan.belongs_to_a_day() else world.run().header().day())
 	_encounters.count_under(spec.day_number())
 	_walk = plan.walk()
+	_spoiled_ground = plan.spoiled()
 	# Where she can get to from home, worked out as the walk starts, from what it planned and the
 	# map's closures and soft seals as they stand now, and told what each unit draws (`DayReach`).
 	var reach := DayReach.of(world.city_map(), plan.placements()) if world.city_map() else null
@@ -875,6 +878,13 @@ func silence_all_masts() -> int:
 ## How many sited events the day is carrying (`EventStreaming.planned_count()`).
 func planned_count() -> int:
 	return _streaming.planned_count()
+
+## **The calm ground today's dawn spoiled**, each calm area's lot as tile rects
+## (`DayPlanner.Plan.spoiled()`): the parks whose things standing in them are what they are busy with
+## today, which the city stands none of the park's people in (`City.people_the_parks()`). Empty for a walk planned whole before
+## she sets off, and before any walk.
+func spoiled_ground() -> Array[Rect2i]:
+	return _spoiled_ground
 
 ## The day's plan, for the readouts and the telemetry. Not for anything that acts on it.
 func plans() -> Array[EventPlan]:

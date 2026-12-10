@@ -75,6 +75,13 @@ func excitement_sources_at(world_position: Vector2) -> Array:
 func add_entity(node: Node, layer: int = DrawLayer.Layer.ENTITIES) -> void:
 	layers().node(layer).add_child(node)
 
+## **The park's people standing in `area`** (`ParkFigure`, the still figures every park has) and not
+## yet gone, for what empties a park while she walks: day 12's cordon, which walks them out
+## (`ParkCordon`). None in this base, a world with no parks.
+func park_people_within(_area: Rect2) -> Array[ParkFigure]:
+	var none: Array[ParkFigure] = []
+	return none
+
 ## The nodes this world draws its layers in. The city and the building hand over the ones their
 ## scenes hold when they are built; any other layer, and every layer of a test's stand-in world,
 ## gets a node of its own the first time something is added to it.

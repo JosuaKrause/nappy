@@ -219,6 +219,13 @@ var scenery: SceneryResidency
 var _tinted_route: RouteSource = null
 ## Rebuilt every day from the block purposes; freed and replaced wholesale.
 var _props: Array[Node2D] = []
+## Today's park's people (`ParkFigure`), stood by `people_the_parks()` once the day's plan is made
+## and taken down with yesterday's props (`_dress_blocks()`).
+var _park_people: Array[ParkFigure] = []
+## What each park dressed today already stands, its trees and its swing frame, each the ground its
+## picture is drawn over (`Array[Rect2]`), keyed by block: what `people_the_parks()` keeps the
+## park's people clear of. Only a park is keyed. Rebuilt with the props.
+var _park_pictures := {}
 ## The barriers and wreckage that say which streets today closed (`_streets.closures()`). Rebuilt
 ## daily.
 var _closure_nodes: Array[Node] = []
@@ -259,6 +266,10 @@ const DOOR_TEXTURE := &"props/door"
 ## home_door_sealed.svg`, the same 26×34 canvas and feet anchor as `DOOR_TEXTURE` (`docs/
 ## GRAPHICS.md`), so swapping `_home_door`'s texture needs no change to its offset or position.
 const SEALED_DOOR_TEXTURE := &"buildings/home_door_sealed"
+## Region name of her street door standing open, for the moment she steps out of it at the end of
+## day 1's opening shot (`OpeningShot`) — `art/buildings/home_door_open.svg`, the same 26×34 canvas
+## and feet anchor as `DOOR_TEXTURE`, so the swing needs no change to the sprite's offset either.
+const OPEN_DOOR_TEXTURE := &"buildings/home_door_open"
 ## `run.attempt_spend().scars()` id for the sealed street door, recorded at the doorstep by
 ## `ResistanceHappenings._maybe_raid()` once the raid actually arrives. No `since_day` comparison
 ## is needed the way `DawnMasts.SILENCED_MAST` reads one: `_spawn_home()` and `start_day()`'s
@@ -300,6 +311,17 @@ class HomeDoor extends Sprite2D:
 
 	func _scenery_bounds() -> Rect2:
 		return Rect2(global_position + offset, Vector2(AtlasTable.baked().native_size(picture)))
+
+	## Shows the door standing open for her to step out of (`OPEN_DOOR_TEXTURE`), from the ordinary
+	## closed door only: a sealed door is left as it is.
+	func swing_open() -> void:
+		if picture == DOOR_TEXTURE:
+			picture = OPEN_DOOR_TEXTURE
+
+	## Shuts the door she stepped out of, back to the ordinary door, from the open one only.
+	func swing_shut() -> void:
+		if picture == OPEN_DOOR_TEXTURE:
+			picture = DOOR_TEXTURE
 
 ## Hands the scene's `Buildings` and `Entities` over as the city's nodes for those draw layers
 ## (`add_entity()`), both y-sorted: everything on the ground sorts at its feet, and two lots sharing
@@ -565,6 +587,11 @@ func _spawn_home() -> void:
 	_home_door.position = Vector2((x_range.x + x_range.y) * 0.5, stoop.position.y)
 	add_entity(_home_door)
 	scenery.register(_home_door.residence())
+
+## Her street door, which day 1's opening shot opens for her to step out of and shuts behind her
+## (`OpeningShot`, handed it by `main`).
+func home_door() -> HomeDoor:
+	return _home_door
 
 ## `SEALED_DOOR_TEXTURE` once the scar it leaves is on record, `DOOR_TEXTURE` before then.
 func _door_texture_for_today() -> StringName:
@@ -1454,6 +1481,8 @@ func _dress_blocks(state: CityState) -> void:
 	for prop in _props:
 		prop.queue_free()
 	_props.clear()
+	_take_down_the_park_people()
+	_park_pictures.clear()
 	if _map.has_stretch():
 		_dress_the_stretch()
 	else:
@@ -1510,6 +1539,10 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 	var layout: BlockLayout = _map.layout_of(block)
 	if not layout or not layout.has_open_ground():
 		return
+	# What the park's people keep clear of (`people_the_parks()`): only a park has them.
+	var pictures: Array[Rect2] = []
+	if purpose == GameEnums.BlockPurpose.PARK:
+		_park_pictures[block] = pictures
 	var monument_at := Vector2.INF
 	if layout.has_monument():
 		monument_at = _map.tile_rect_to_world(layout.monument_rect()).get_center()
@@ -1524,6 +1557,8 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		frame.dress(_atlas, Prop.Kind.PLAYGROUND_FRAME, block.x * 31 + block.y)
 		frame.position = Vector2(playground.get_center().x, playground.end.y - 8.0)
 		_add_prop(frame)
+		pictures.append(Sprites.standing_rect(Vector2(playground.get_center().x, playground.end.y - 8.0),
+				Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
 
 	var per_block: int = _TREES.get(purpose, 0)
 	if per_block == 0:
@@ -1571,11 +1606,13 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		if at.distance_to(monument_at) < Prop.MONUMENT_FOOTING_RADIUS + spacing:
 			continue
 		var tree := Prop.new()
-		tree.dress(_atlas, Prop.Kind.TREE, rng.randi(),
-				rng.randf_range(PARK_TREE_SCALES.x, PARK_TREE_SCALES.y))
+		var variant := rng.randi()
+		var scaled := rng.randf_range(PARK_TREE_SCALES.x, PARK_TREE_SCALES.y)
+		tree.dress(_atlas, Prop.Kind.TREE, variant, scaled)
 		tree.position = at
 		_add_prop(tree)
 		planted.append(at)
+		pictures.append(Sprites.standing_rect(at, TreePictures.drawn_size(variant, scaled)))
 		placed += 1
 
 ## The least two trees in one lot may stand apart, centre to centre — read off the pictures rather
@@ -1592,6 +1629,60 @@ static func _too_close_to_a_planted_tree(at: Vector2, planted: Array[Vector2],
 		spacing: float) -> bool:
 	for other in planted:
 		if at.distance_to(other) < spacing:
+			return true
+	return false
+
+# ----------------------------------------------------------- the park's people ---
+
+## **The park's people stood in every park the day leaves open** (`ParkPeople`, `ParkFigure`):
+## every park dressed today (`_dress_block()`), kept clear of its trees and its swing frame, unless
+## it is the park this run fences, whose fence is the whole of what it shows, or calm ground today's
+## dawn spoils (`spoiled`, tile rects: `EventManager.spoiled_ground()`), whose things standing in
+## it are what the park is busy with today, so the spoiler empties it from the first frame rather
+## than in front of her. Asked once the day's plan is made, before the first frame of the day
+## (`DayDirector._plan_the_walk()`), so from the opening shot's first frame to the end of the day
+## nothing is added and nothing is taken away but by day 12's cordon (`park_people_within()`).
+## Yesterday's are taken down first, so asking again for the same day stands the same people.
+##
+## Overrides CityDressing.people_the_parks.
+func people_the_parks(spoiled: Array[Rect2i]) -> void:
+	_take_down_the_park_people()
+	for block: Vector2i in _park_pictures:
+		var layout: BlockLayout = _map.layout_of(block)
+		if block == _map.fenced_park_block() or _is_spoiled(layout.open_ground(), spoiled):
+			continue
+		var standing: Array[Rect2] = []
+		standing.assign(_park_pictures[block])
+		for placed in ParkPeople.placed(_map, block, layout, standing):
+			if not _recipe_contains(placed.at()):
+				continue
+			var figure := ParkFigure.new()
+			figure.dress(_atlas, placed)
+			_park_people.append(figure)
+			add_entity(figure)
+			scenery.register(figure.residence())
+
+## The park's people standing in `area` and not yet gone, for day 12's cordon, which walks them
+## out (`ParkCordon`).
+##
+## Overrides WorldContext.park_people_within.
+func park_people_within(area: Rect2) -> Array[ParkFigure]:
+	var found: Array[ParkFigure] = []
+	for figure in _park_people:
+		if is_instance_valid(figure) and not figure.is_gone() and area.has_point(figure.position):
+			found.append(figure)
+	return found
+
+func _take_down_the_park_people() -> void:
+	for figure in _park_people:
+		if is_instance_valid(figure):
+			figure.queue_free()
+	_park_people.clear()
+
+## Whether `ground` overlaps any of `spoiled`, the calm areas the day's dawn spoiled.
+static func _is_spoiled(ground: Rect2i, spoiled: Array[Rect2i]) -> bool:
+	for rect in spoiled:
+		if rect.intersects(ground):
 			return true
 	return false
 

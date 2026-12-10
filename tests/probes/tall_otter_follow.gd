@@ -17,7 +17,10 @@ extends RefCounted
 ## series read, the horizon told with `set_expected_horizon()`, the caret asked with
 ## `expected_impact_at()`), and this probe's own figure of it (`ExcitementSource.net_landed()` over the same
 ## series) is kept beside it as a check: one `ZFCHECK|mismatches|<count>` line counts the ticks where the two
-## differ by more than 0.05.
+## differ by more than 0.05. **For the policeman the source's answer is the larger of the net and his whole stop**
+## (`EventExcitement._expected_catch_at()`), so his net column carries his counted stop while he is about to stop
+## her, and the check allows a tick where the source's answer is the larger of this probe's net and the row's
+## `PursuitSpec.stop_excitement()` (her sensitivity 1.0); the probe keeps no copy of when he counts.
 ##
 ## **Its limits:** open ground with no walls and no crowd, one thing at a time, a calm bar at the start,
 ## walking pace only, and the bar stepped by a copy of `Baby`'s rule (walking decay, awake) because one source
@@ -189,7 +192,10 @@ func _walk(t: TestRunner, tag: String, def: EventDef, at: Vector2, path: PackedV
 		var own_net := ExcitementSource.net_landed(gross, whole, given_back)
 		source.set_expected_horizon(whole, given_back)
 		var net := source.expected_impact_at(her)
-		if absf(net - own_net) > CHECK_TOLERANCE:
+		var with_the_stop := own_net
+		if def.pursues():
+			with_the_stop = maxf(own_net, def.pursuit().stop_excitement())
+		if absf(net - own_net) > CHECK_TOLERANCE and absf(net - with_the_stop) > CHECK_TOLERANCE:
 			_mismatches += 1
 		var phase := "W" if instance.is_waiting() else ("T" if instance.is_telegraphing() else "L")
 		if instance.is_chasing():

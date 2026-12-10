@@ -57,12 +57,17 @@ static func mirrored_transform(canvas: CanvasItem, at: Vector2) -> Transform2D:
 ##
 ## `size` overrides the texture's own, which is how a fire scales its flames with what it
 ## is emitting and a tree scales with its variant.
+## The ground a picture of `size` standing on `at` is drawn over: bottom-centre on `at`, as
+## `draw_standing()` draws it, the one place that anchor is worked out, so what keeps clear of a
+## standing picture measures the picture as it is drawn.
+static func standing_rect(at: Vector2, size: Vector2) -> Rect2:
+	return Rect2(at - Vector2(size.x * 0.5, size.y), size)
+
 static func draw_standing(canvas: CanvasItem, texture: Texture2D, at: Vector2,
 		size := Vector2.ZERO, flip_h := false, modulate := Color.WHITE) -> void:
 	var extent := size if size != Vector2.ZERO else texture.get_size()
 	if not flip_h:
-		canvas.draw_texture_rect(texture,
-				Rect2(at - Vector2(extent.x * 0.5, extent.y), extent), false, modulate)
+		canvas.draw_texture_rect(texture, standing_rect(at, extent), false, modulate)
 		return
 	# Mirroring about `at` rather than passing a negative width: a negative-width Rect2 is
 	# normalised on the way through, which slides the sprite a full width sideways off its

@@ -48,8 +48,9 @@ tasks are posted in the inbox, questions and answers are on the board (inbox #16
 recurring read is what finds an answer the player left; the player is in code mode and looks at the
 board rather than the chat, so the board is where the orchestrating session communicates with them
 (inbox #1619 in teal-dolphin). The read before a turn's first write is what keeps a write from
-landing on a page the player has changed since, and every board read by the orchestrating session rewrites the board's time in the
-restart prompt's `## Last checked` (**session-cleanup**, step 8).
+landing on a page the player has changed since, and every board read by the orchestrating session rewrites the board's time and the count of
+what waits on the player in the restart prompt's `## Last checked`, whose one form is given in
+**session-cleanup**, step 8 (inbox #2082 in tall-finch).
 Between the session's own consecutive writes there is no read: each write's acknowledgement is the
 next one's anchor ("Keeping it cheap"). A report from an agent, a merge or
 a review verdict is not written to the Running table at once: the board is the player's information

@@ -1,0 +1,6 @@
+# From a throwaway copy of the probe that printed the amber answer per tick (not kept): the seconds the amber caret stands in away|96, away|144 and the runacross walks, and whether it stands at the first tick he has stopped her
+runacross|48: amber runs 0.05-0.25 ; first stopped tick -, amber there: -; amber at the last tick before the stop: 0
+away|96: amber runs 0.05-4.95 ; first stopped tick 5, amber there: 0; amber at the last tick before the stop: 1
+runacross|96: amber runs 0.05-0.45 ; first stopped tick -, amber there: -; amber at the last tick before the stop: 0
+away|144: amber runs 0.05-0.75, 1.40-6.20 ; first stopped tick 6.25, amber there: 0; amber at the last tick before the stop: 1
+runacross|144: amber runs 0.05-0.60 ; first stopped tick -, amber there: -; amber at the last tick before the stop: 0

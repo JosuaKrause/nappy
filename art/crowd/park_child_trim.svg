@@ -1,0 +1,12 @@
+<!-- The child's head, hands, legs and shoes: never tinted. Feet anchor (7, 26). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="26" viewBox="0 0 14 26" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M4.2 19 L6.6 19 L6.6 24 L4.2 24 Z M7.4 19 L9.8 19 L9.8 24 L7.4 24 Z" fill="#5b6b8a"/>
+  <path d="M3.6 23.5 L7 23.5 L6.9 26 L3.3 26 Z M7 23.5 L10.4 23.5 L10.7 26 L7.1 26 Z" fill="#2f2a2c"/>
+  <circle cx="1.9" cy="4.6" r="1.1" fill="#d9a878"/>
+  <circle cx="12.1" cy="4.6" r="1.1" fill="#d9a878"/>
+  <path d="M3.5 5 Q3.8 0 7 0 Q10.2 0 10.5 5 Q9.6 9 7 9 Q4.4 9 3.5 5 Z" fill="#d9a878"/>
+  <path d="M3.5 5 Q3.6 0 7 0 Q10.4 0 10.5 5 Q9.2 2.6 7 3.4 Q4.8 2.6 3.5 5 Z" fill="#5b4433"/>
+  <circle cx="5.8" cy="5.4" r="0.65" fill="#221f28"/>
+  <circle cx="8.2" cy="5.4" r="0.65" fill="#221f28"/>
+  <path d="M6 7.2 Q7 7.9 8 7.2" fill="none" stroke="#7a3f36" stroke-width="0.6"/>
+</svg>

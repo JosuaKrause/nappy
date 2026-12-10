@@ -134,6 +134,10 @@ const FINALE_STEAM_BLOWS_FOR := 2.0
 ## is his field, spent in a second at its full width, so walking away the instant he reaches her
 ## takes little of it off; a sleeping baby takes `Baby.SLEEPING_SENSITIVITY` of it, as of
 ## everything.
+##
+## **His amber caret before the stop stands only while this, times her sensitivity, is at least
+## `Tuning.EXPECTED_IMPACT_POINTS`** (`EventExcitement._expected_catch_at()`), and
+## `tests/test_event_carets.gd` holds the relationship.
 const OFFICER_STOP_EXCITEMENT := 40.0
 
 # ------------------------------------------------------------------- bodies ---
@@ -2569,7 +2573,7 @@ var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 ## the man who takes a passer-by look the same until the dangerous one charges. The raid's men keep the mark;
 ## the patrol car's man raises neither the mark nor the doubled red caret, since his catch is a stop and does not
 ## end the day (the mark goes up only for a thing that does): his warning is the car stopping to let him out and
-## his raised hand.
+## his raised hand, and the amber caret over him from the moment he is about to stop her.
 ##
 ## A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
 func man_out_of(vehicle: EventDef, spec: DaySpec) -> EventDef:
