@@ -985,13 +985,13 @@ func _test_the_report_carries_the_case_and_the_thing(t: TestRunner) -> void:
 	var bus := _BUS.new()
 	_listened_to(bus, told)
 	var cue := _Cue.new(HintKind.Kind.CROSS_STREET)
-	cue.be_about_a(&"between", 77, &"yeller")
+	cue.be_about_a(&"keep_away", 77, &"yeller")
 	var watch := _watch(t, [cue] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
 			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 6)
-	t.check(told == ["up cross_street (0, 0) between 77 yeller"],
+	t.check(told == ["up cross_street (0, 0) keep_away 77 yeller"],
 			"the cloud going up reports its case, its thing and what she calls it (%s)" % [told])
 	_finish(her, watch)
 	bus.free()

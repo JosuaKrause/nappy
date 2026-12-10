@@ -885,13 +885,13 @@ func _test_her_thought_says_the_words_of_the_case_it_reports(t: TestRunner) -> v
 	var thought := _thought(hud)
 	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
 	var words := HintWords.new()
-	var between := SeenCase.id_of(SeenCase.Kind.BETWEEN)
-	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, between, 7, &"yeller")
-	t.check(thought.get_parsed_text() == words.line_for(avoid, Vector2i.ZERO, between, &"yeller")
-			and thought.get_parsed_text() != "", "a thing she cannot cross away from says its case's words about it")
-	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, between, 7, &"steam")
-	t.check(thought.get_parsed_text() == words.line_for(avoid, Vector2i.ZERO, between, &"steam")
-			and thought.get_parsed_text() != words.line_for(avoid, Vector2i.ZERO, between, &"yeller"),
+	var keep_away := SeenCase.id_of(SeenCase.Kind.KEEP_AWAY)
+	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, keep_away, 7, &"yeller")
+	t.check(thought.get_parsed_text() == words.line_for(avoid, Vector2i.ZERO, keep_away, &"yeller")
+			and thought.get_parsed_text() != "", "a thing to keep away from says its case's words about it")
+	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, keep_away, 7, &"steam")
+	t.check(thought.get_parsed_text() == words.line_for(avoid, Vector2i.ZERO, keep_away, &"steam")
+			and thought.get_parsed_text() != words.line_for(avoid, Vector2i.ZERO, keep_away, &"yeller"),
 			"another thing in the same case says its own name")
 	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WALK_PAST), Vector2i.ZERO,
 			SeenCase.id_of(SeenCase.Kind.FINE_QUIET), 8, &"moving_van")

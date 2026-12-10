@@ -10,7 +10,7 @@ extends RefCounted
 ## **What is on it.** First every hint that is not about a thing seen (the way to the park, the wrong way, the
 ## crosswalk, crossing the street, turning back, the chalk mark, the hut). Then each row that declares a thought
 ## (`EventDef.thought()`), one cloud for each case its declaration may raise (the cases `SeenThings` names it by:
-## *keep away* and *not that way* for a thing to avoid, with *cross*, *between* and *fine, far* where it declares
+## *keep away* and *not that way* for a thing to avoid, with *cross* and *fine, far* where it declares
 ## that answer; *fine, with room* or *fine, quiet* for a harmless one), the row's thought picture
 ## (`EventPictures.thought_picture_of()`) beside three sound lines for a thing to avoid and alone for a harmless one.
 ## Last the rows that declare none, each with the reason written above its declaration in `event_catalogue.gd`
@@ -42,7 +42,6 @@ const BAND := Color("b2ab99")
 ## Every lesson a case teaches, in a line (`docs/EVENTS.md`, "What each thought teaches").
 const CASE_LESSONS := {
 	&"cross": "cross the street at the crosswalk, away from the noise",
-	&"between": "it reaches both sidewalks, so get past it",
 	&"keep_away": "keep clear of it",
 	&"not_that_way": "her way leaves that street before its noise, so she is not going that way anyway",
 	&"fine_far": "a noise across the street does not cost her",
@@ -158,10 +157,10 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 			"the chalk mark", "go and look"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WALK_THROUGH_HUT,
 			EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT), Vector2i.ZERO,
-			"the checkpoint hut", "you may pass this door"))
+			"the checkpoint hut", "you may pass this door", WalkThroughHutWatcher.HUT))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WALK_THROUGH_HUT,
 			EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST), Vector2i.ZERO,
-			"the guard at an alley's post", "you may pass this door"))
+			"the guard at an alley's post", "you may pass this door", WalkThroughHutWatcher.POST))
 	sections.append({"title": "Hints that are not about a thing seen", "clouds": fixed})
 	var avoid: Array[_Cloud] = []
 	var harmless: Array[_Cloud] = []
@@ -185,8 +184,6 @@ func _cases_of(spec: ThoughtSpec) -> Array[SeenCase.Kind]:
 	if spec.is_to_avoid():
 		if spec.may_be_crossed_for():
 			found.append(SeenCase.Kind.CROSS)
-		if spec.may_be_timed():
-			found.append(SeenCase.Kind.BETWEEN)
 		found.append(SeenCase.Kind.KEEP_AWAY)
 		found.append(SeenCase.Kind.NOT_THAT_WAY)
 		if spec.may_be_called_fine_across():
@@ -198,14 +195,14 @@ func _cases_of(spec: ThoughtSpec) -> Array[SeenCase.Kind]:
 	return found
 
 func _fixed(pictures: HintPictures, signs: HintSigns, words: HintWords, kind: HintKind.Kind,
-		subject: Array[StringName], direction: Vector2i, title: String, lesson: String) -> _Cloud:
+		subject: Array[StringName], direction: Vector2i, title: String, lesson: String, called := &"") -> _Cloud:
 	var cloud := _Cloud.new()
 	cloud.title = title
 	cloud.picture = pictures.of(kind, subject, direction)
 	cloud.sign = signs.of(kind, direction)
 	cloud.sign_name = String(cloud.sign.region()) if not cloud.sign.is_none() else "none"
 	cloud.regions = ", ".join(subject) if not subject.is_empty() else "the hint's own picture"
-	cloud.words = words.line_for(HintKind.id_of(kind), direction)
+	cloud.words = words.line_for(HintKind.id_of(kind), direction, &"", called)
 	cloud.lesson = lesson
 	return cloud
 

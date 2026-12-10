@@ -18,7 +18,7 @@ extends HintWatcher
 ## **Not while she already does it, and how it comes down early** (inbox #2043 in dappled-hawk): a thing to
 ## cross for is no longer asked once she is crossing its street or is across it (`HerPlace`: on the carriageway or
 ## the stripes of its street headed across, or on its far sidewalk; not while she is on the street before the turn
-## into it, nor while she walks along her own street through a junction's stripes), and its thought is obsolete then; the cross, between and keep-away thoughts are obsolete once the thing is behind her.
+## into it, nor while she walks along her own street through a junction's stripes), and its thought is obsolete then; the cross and keep-away thoughts are obsolete once the thing is behind her.
 ## *Not that way* and the harmless thoughts stand their time: they ask no move.
 
 ## The most shows a thing's own row gets in a run.

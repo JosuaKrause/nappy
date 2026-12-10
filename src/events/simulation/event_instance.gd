@@ -1722,16 +1722,6 @@ func loudest_at(point: Vector2) -> float:
 		return 0.0
 	return field_at(point, _def.peak(), Vector2.INF)
 
-## Whether it paces a beat (`EventDef.paces_a_beat()`): it walks a fixed stretch to and fro, so that where in its pace it
-## stands, and which way it faces, say nothing of how it will be when she passes.
-func paces_a_beat() -> bool:
-	return _def != null and _def.paces_a_beat()
-
-## Whether its field beats: it swells and falls away on a rhythm of its own (`pulses_every()`), so a
-## pass can be timed.
-func beats() -> bool:
-	return _def != null and _def.pulses_every() > 0.0
-
 ## A flock is its birds, summed.
 ##
 ## The same shape as `WorldContext.excitement_sources_at` one level down: nothing is pushed anywhere, the

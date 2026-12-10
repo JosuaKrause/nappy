@@ -21,15 +21,17 @@ var _plain := {}
 ## What each case of a thing she has seen says, by the case's id: a sentence with her name for the thing and,
 ## for a case of a loud thing, the sound it makes.
 var _by_case := {}
+## What she says of a door she may walk through, by what she calls it (`WalkThroughHutWatcher.HUT`, `POST`).
+var _doors := {}
 
 func _init() -> void:
 	_plain[HintKind.id_of(HintKind.Kind.USE_ZEBRA)] = Texts.THOUGHT_USE_CROSSWALK
 	_plain[HintKind.id_of(HintKind.Kind.CROSS_STREET)] = Texts.THOUGHT_CROSS_STREET
 	_plain[HintKind.id_of(HintKind.Kind.WAY_TO_PARK)] = Texts.THOUGHT_PARK
 	_plain[HintKind.id_of(HintKind.Kind.CHALK_MARK)] = Texts.THOUGHT_CHALK_MARK
-	_plain[HintKind.id_of(HintKind.Kind.WALK_THROUGH_HUT)] = Texts.THOUGHT_GUARD_HUT
+	_doors[WalkThroughHutWatcher.HUT] = Texts.THOUGHT_GUARD_HUT
+	_doors[WalkThroughHutWatcher.POST] = Texts.THOUGHT_GUARD_POST
 	_by_case[SeenCase.id_of(SeenCase.Kind.CROSS)] = Texts.THOUGHT_CROSS
-	_by_case[SeenCase.id_of(SeenCase.Kind.BETWEEN)] = Texts.THOUGHT_BETWEEN
 	_by_case[SeenCase.id_of(SeenCase.Kind.KEEP_AWAY)] = Texts.THOUGHT_KEEP_AWAY
 	_by_case[SeenCase.id_of(SeenCase.Kind.NOT_THAT_WAY)] = Texts.THOUGHT_NOT_THAT_WAY
 	_by_case[SeenCase.id_of(SeenCase.Kind.FINE_FAR)] = Texts.THOUGHT_FINE_FAR
@@ -38,7 +40,8 @@ func _init() -> void:
 
 ## The line hint `hint` says while its bubble stands with its arrow pointing `direction` on the screen
 ## (`Vector2i.ZERO` for no arrow), about a thing of case `about` (empty for none) that she calls `called` (a key of
-## `Texts.THING_NAMES`), or "" for an id no hint has. A thought about a thing she has seen (to avoid or harmless)
+## `Texts.THING_NAMES`, or for a door she may walk through, `WalkThroughHutWatcher.HUT` or `POST`), or "" for an id no hint
+## has. A thought about a thing she has seen (to avoid or harmless)
 ## says its case's line with her name for the thing; with no case or no name it says nothing.
 func line_for(hint: StringName, direction: Vector2i, about := &"", called := &"") -> String:
 	if hint == HintKind.id_of(HintKind.Kind.WALK_WIDE) or hint == HintKind.id_of(HintKind.Kind.WALK_PAST):
@@ -48,12 +51,16 @@ func line_for(hint: StringName, direction: Vector2i, about := &"", called := &""
 	if hint == HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE):
 		var way := _way(direction)
 		return Texts.THOUGHT_WRONG_WAY_NO_ARROW if way == "" else Texts.THOUGHT_WRONG_WAY % way
+	if hint == HintKind.id_of(HintKind.Kind.WALK_THROUGH_HUT):
+		return _doors.get(called, "")
 	return _plain.get(hint, "")
 
 ## Every line a thought can say, once each: what the HUD draws ahead of the first show of any. A thing's lines are
 ## its case's sentences with its name, and its sound where it has one, for every name she has.
 func every_line() -> Array[String]:
 	var lines: Array[String] = []
+	for door: StringName in _doors.keys():
+		lines.append(line_for(HintKind.id_of(HintKind.Kind.WALK_THROUGH_HUT), Vector2i.ZERO, &"", door))
 	var directions: Array[Vector2i] = [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP,
 			Vector2i.DOWN]
 	for kind: HintKind.Kind in HintKind.Kind.values():

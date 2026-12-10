@@ -6,11 +6,18 @@ extends HintWatcher
 ## events' answer (`EventManager.doors_in_sight()`). A door's bodies in view when the bubble goes
 ## up are all met; the next door she sees asks again, within the lesson's few shows.
 
+## What she calls a district door (`called()`): a checkpoint hut, which she walks through, and an alley's post, a guard
+## alone, who lets her pass. `HintWords` says each its own line.
+const HUT := &"hut"
+const POST := &"post"
+
 var _events: EventManager
 ## The instance ids of the doors' bodies met this walk.
 var _met := {}
 ## The pictures of the door the bubble is about.
 var _subject: Array[StringName] = []
+## What she calls the door the bubble is about.
+var _called := &""
 
 func _init(events: EventManager) -> void:
 	_events = events
@@ -23,6 +30,7 @@ func kind() -> HintKind.Kind:
 func begin_walk(_route: TutorialRoute) -> void:
 	_met.clear()
 	_subject = []
+	_called = &""
 
 ## The door in sight she has not met, as it is shown small.
 ##
@@ -30,11 +38,18 @@ func begin_walk(_route: TutorialRoute) -> void:
 func subject() -> Array[StringName]:
 	return _subject
 
+## What she calls the door the bubble is about, `HUT` or `POST`.
+##
+## Overrides HintWatcher.called.
+func called() -> StringName:
+	return _called
+
 ## Overrides HintWatcher.asks.
 func asks(_frame: HintFrame) -> bool:
 	for door in _events.doors_in_sight():
 		if not _met.has(door.get_instance_id()) and not door.silhouette().is_empty():
 			_subject = door.silhouette()
+			_called = HUT if _subject == EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT) else POST
 			return true
 	return false
 

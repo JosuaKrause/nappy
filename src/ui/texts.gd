@@ -128,7 +128,10 @@ const THOUGHT_USE_CROSSWALK := "I shouldn't walk in the road. I'll use the cross
 const THOUGHT_CROSS_STREET := "The sidewalk is blocked. I should cross the street."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
 const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
+## The thought of a district door she may walk through, by what she calls it (`WalkThroughHutWatcher`): a checkpoint
+## hut has a hut to walk through; an alley's post is a guard alone, who lets her pass.
 const THOUGHT_GUARD_HUT := "I can walk through the guard hut."
+const THOUGHT_GUARD_POST := "The guard will let me through."
 ## The four screen directions as the wrong-way line says them.
 const THOUGHT_LEFT := "to the left"
 const THOUGHT_RIGHT := "to the right"
@@ -146,7 +149,7 @@ const THING_NAMES := {
 	&"cafe": "those diners",
 	&"musician": "that musician",
 	&"kids": "those kids",
-	&"chase": "those runners",
+	&"chase": "that robber",
 	&"market_stall": "that seller",
 	&"leaf_blower": "that leaf blower",
 	&"pigeons": "those pigeons",
@@ -171,7 +174,7 @@ const THING_SOUNDS := {
 	&"dog": "is barking",
 	&"loose_dog": "is barking",
 	&"cafe": "are chattering",
-	&"musician": "is blasting",
+	&"musician": "is playing loud",
 	&"kids": "are shouting",
 	&"chase": "are shouting",
 	&"market_stall": "is calling out",
@@ -188,18 +191,16 @@ const THING_SOUNDS := {
 }
 
 ## What she thinks of a thing, by the case it is sorted into (`SeenCase`); the first `%s` is its name and
-## the second the sound it makes. Loud and across the street is the answer (cross); loud where crossing does
-## not help (between: it reaches both sidewalks, so all she can do is get past it); loud and none of those
-## (keep away); and loud on the street her way turns off before (not that way). Each fits the HUD's one line.
+## the second the sound it makes. Loud, with the far sidewalk free of it (cross); loud and none of that (keep
+## away); and loud on the street her way turns off before (not that way). Each fits the HUD's one line.
 const THOUGHT_CROSS := "%s %s. I'll cross the street."
-const THOUGHT_BETWEEN := "%s %s. I'd better hurry past."
 const THOUGHT_KEEP_AWAY := "%s %s. I'd better keep away."
 const THOUGHT_NOT_THAT_WAY := "%s %s. I'm not going that way."
-## A harmless thing, by its case: loud but across the street, loud and in the way of nothing, and quiet (whose
-## one `%s` is the name alone).
-const THOUGHT_FINE_FAR := "%s %s. I'm across the street."
+## A harmless thing, by its case: loud but not on her side of the street, loud and in the way of nothing, and quiet
+## (whose one `%s` is the name alone).
+const THOUGHT_FINE_FAR := "%s %s, but not on my side."
 const THOUGHT_FINE_ROOM := "%s %s, but I can get by."
-const THOUGHT_FINE_QUIET := "I hear nothing from %s. I can walk by."
+const THOUGHT_FINE_QUIET := "I can get past %s on this side."
 
 # ------------------------------------------------------------------------ HUD ---
 # The two meter bars' labels and the task line.

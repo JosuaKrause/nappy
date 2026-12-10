@@ -73,7 +73,7 @@ var emitting := 0.0
 var core_reached := false
 var core_asked: Array[Vector2] = []
 ## What its field is at the top of its beat: `loudest_at()` answers `loudest_rate` for a point within
-## `loudest_reach` of its body and zero beyond, whether it beats (`beats()`), whether it is solid now
+## `loudest_reach` of its body and zero beyond, whether it is solid now
 ## (`is_solid()`) and the id of its row (`row_id()`).
 ## Whether it is a checkpoint's hut or post she may walk through (`inspects_her()`) and its boom
 ## (`is_a_boom()`).
@@ -81,15 +81,12 @@ var inspecting := false
 var boom := false
 var loudest_rate := 0.0
 var loudest_reach := 0.0
-var beating := false
-## Whether it paces a beat (`paces_a_beat()`): it walks a fixed stretch to and fro.
-var pacing := false
 var solid := false
 var row_name := ""
 ## The thought its row declares about a thing seen (`thought()`): a thing to avoid with every answer
 ## declared, unless a test says otherwise, and the pictures its badge (`silhouette()`) and a thought about it
 ## (`thought_picture()`) show.
-var thought_spec := ThoughtSpec.to_avoid().crossed_for().timed().fine_across()
+var thought_spec := ThoughtSpec.to_avoid().crossed_for().fine_across()
 var badge_names: Array[StringName] = []
 var thought_names: Array[StringName] = []
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.
@@ -193,7 +190,6 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.solid_direction = instance.solid_axis()
 	fake.spread_direction = instance.spread_axis()
 	fake.side_on = instance.stands_side_on()
-	fake.pacing = instance.paces_a_beat()
 	fake.variant = instance.picture_variant()
 	fake.guard_warning = instance.is_its_guard_warning()
 	fake.guard_inside = instance.is_its_guard_inside()
@@ -212,7 +208,6 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.rim_halo = instance.rim()
 	fake.inspecting = instance.inspects_her()
 	fake.boom = instance.is_a_boom()
-	fake.beating = instance.beats()
 	fake.solid = instance.is_solid()
 	fake.row_name = instance.row_id()
 	fake.thought_spec = instance.thought()
@@ -390,14 +385,6 @@ func inspects_her() -> bool:
 ## Overrides EventInstance.is_a_boom.
 func is_a_boom() -> bool:
 	return boom
-
-## Overrides EventInstance.beats.
-func beats() -> bool:
-	return beating
-
-## Overrides EventInstance.paces_a_beat.
-func paces_a_beat() -> bool:
-	return pacing
 
 ## Overrides EventInstance.is_solid.
 func is_solid() -> bool:

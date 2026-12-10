@@ -1,6 +1,6 @@
 extends RefCounted
 ## `HintWords`: which words her thought has, by the hint's id and the way its arrow points. A pure
-## lookup, so it is built with nothing. Held: every hint of `HintKind` that is not about a thing seen has a
+## lookup, so it is built with nothing. Held: every hint of `HintKind` that is not about a thing seen or a door has a
 ## line, with and without a direction (walking the enum, so a ninth hint without words fails; the two about a thing
 ## need its case and its name); a line names a direction only
 ## where the hint's arrow can point one and only when handed one; the four directions are four
@@ -19,6 +19,28 @@ func run(t: TestRunner) -> void:
 	_test_a_thought_about_a_thing_says_its_cases_words(t)
 	_test_every_line_about_a_thing_names_it(t)
 	_test_no_thought_speaks_to_a_listener_or_says_a_timing(t)
+	_test_each_door_she_may_walk_through_has_its_own_line(t)
+
+## Whether the hint's line is said about something she calls by a name (a thing seen, a door), so it has no line
+## without one.
+func _says_by_name(kind: HintKind.Kind) -> bool:
+	return kind == HintKind.Kind.WALK_PAST or kind == HintKind.Kind.WALK_WIDE \
+			or kind == HintKind.Kind.WALK_THROUGH_HUT
+
+## **A door she may walk through says what is true of it**: a checkpoint's hut has a hut to walk through, and an alley's
+## post is a guard alone, who lets her pass, so each place has its own line, both are listed, and a door she has no name
+## for says nothing.
+func _test_each_door_she_may_walk_through_has_its_own_line(t: TestRunner) -> void:
+	var words := HintWords.new()
+	var through := HintKind.id_of(HintKind.Kind.WALK_THROUGH_HUT)
+	var hut := words.line_for(through, Vector2i.ZERO, &"", WalkThroughHutWatcher.HUT)
+	var post := words.line_for(through, Vector2i.ZERO, &"", WalkThroughHutWatcher.POST)
+	t.check(hut != "" and post != "" and hut != post, "the hut and the post each say a line of their own")
+	t.check(hut.to_lower().contains("hut") and not post.to_lower().contains("hut"),
+			"only the hut's line speaks of a hut: the post has none")
+	t.check(words.every_line().has(hut) and words.every_line().has(post), "and both are listed")
+	t.check(words.line_for(through, Vector2i.ZERO) == "" and words.line_for(through, Vector2i.ZERO, &"", &"no_such_door") == "",
+			"a door she has no name for says nothing")
 
 ## The phrases a line says a direction with, one per screen direction.
 func _phrases() -> Array[String]:
@@ -33,7 +55,7 @@ func _names_a_direction(line: String) -> bool:
 func _test_every_hint_has_a_line_with_and_without_a_direction(t: TestRunner) -> void:
 	var words := HintWords.new()
 	for kind: HintKind.Kind in HintKind.Kind.values():
-		if kind == HintKind.Kind.WALK_PAST or kind == HintKind.Kind.WALK_WIDE:
+		if _says_by_name(kind):
 			continue
 		var id := HintKind.id_of(kind)
 		t.check(words.line_for(id, Vector2i.ZERO) != "", "hint %s has a line with no arrow" % id)
@@ -82,7 +104,7 @@ func _test_every_line_is_listed_once_and_is_one_a_hint_says(t: TestRunner) -> vo
 		t.check(not seen.has(line), "the line '%s' is listed once" % line)
 		seen[line] = true
 	for kind: HintKind.Kind in HintKind.Kind.values():
-		if kind == HintKind.Kind.WALK_PAST or kind == HintKind.Kind.WALK_WIDE:
+		if _says_by_name(kind):
 			continue
 		var id := HintKind.id_of(kind)
 		t.check(listed.has(words.line_for(id, Vector2i.ZERO)), "hint %s's line with no arrow is listed" % id)

@@ -11,10 +11,9 @@ extends RefCounted
 ##
 ## - **To avoid** (`to_avoid()`): the row is noise to keep off. *Keep away* and *not that way* are
 ##   open to every such row (*not that way* is true wherever the street straight on is open to her,
-##   or the thing is what shuts it, whatever the thing is). The three refinements say which further
+##   or the thing is what shuts it, whatever the thing is). The two refinements say which further
 ##   answers are true of it: `crossed_for()` (the far sidewalk is an answer: it does not come at her
-##   faster than she walks), `timed()` (a pass between its beats is an answer: it is loud in bursts
-##   she can wait out) and `fine_across()` (worth telling her it is fine from across the street).
+##   faster than she walks) and `fine_across()` (worth telling her it is fine from across the street).
 ## - **Harmless with room** (`harmless_with_room()`): a thing on her own sidewalk whose field is under
 ##   what walking recovers and which leaves her a lane, *fine, with room*.
 ## - **Harmless and quiet** (`harmless_quiet()`): a silent solid thing on her own sidewalk that leaves
@@ -36,8 +35,6 @@ enum Kind { UNDECLARED, NONE, TO_AVOID, HARMLESS_WITH_ROOM, HARMLESS_QUIET }
 var _kind := Kind.UNDECLARED
 ## Whether crossing to the far sidewalk may be the answer to a thing to avoid.
 var _crossed_for := false
-## Whether a pass between a thing's beats may be the answer to it.
-var _timed := false
 ## Whether a thing to avoid is worth telling her is fine from across the street.
 var _fine_across := false
 ## The key of what she calls the thing (`Texts.THING_NAMES`), empty until the row says.
@@ -51,7 +48,7 @@ static func undeclared() -> ThoughtSpec:
 static func none() -> ThoughtSpec:
 	return _of(Kind.NONE)
 
-## A thing to avoid, with none of the three further answers: *keep away* and *not that way* only.
+## A thing to avoid, with none of the two further answers: *keep away* and *not that way* only.
 static func to_avoid() -> ThoughtSpec:
 	return _of(Kind.TO_AVOID)
 
@@ -72,12 +69,6 @@ static func _of(kind: Kind) -> ThoughtSpec:
 func crossed_for() -> ThoughtSpec:
 	var spec := _copy_of_a_thing_to_avoid()
 	spec._crossed_for = true
-	return spec
-
-## The same thing to avoid, with a pass between its beats an answer to it.
-func timed() -> ThoughtSpec:
-	var spec := _copy_of_a_thing_to_avoid()
-	spec._timed = true
 	return spec
 
 ## The same thing to avoid, worth telling her it is fine from across the street.
@@ -102,7 +93,6 @@ func _copy() -> ThoughtSpec:
 	var spec := ThoughtSpec.new()
 	spec._kind = _kind
 	spec._crossed_for = _crossed_for
-	spec._timed = _timed
 	spec._fine_across = _fine_across
 	spec._called = _called
 	return spec
@@ -119,11 +109,6 @@ func raises() -> bool:
 func called_as() -> StringName:
 	return _called
 
-## Whether the thing is loud to her: a thing to avoid, or a harmless one with room beside it. Its key has a
-## sound in `Texts.THING_SOUNDS`.
-func is_loud() -> bool:
-	return _kind == Kind.TO_AVOID or _kind == Kind.HARMLESS_WITH_ROOM
-
 ## Whether it is a thing to avoid.
 func is_to_avoid() -> bool:
 	return _kind == Kind.TO_AVOID
@@ -139,10 +124,6 @@ func is_harmless_quiet() -> bool:
 ## Whether crossing the street may be the answer to it: a thing to avoid declared `crossed_for()`.
 func may_be_crossed_for() -> bool:
 	return _kind == Kind.TO_AVOID and _crossed_for
-
-## Whether a pass between its beats may be the answer to it: a thing to avoid declared `timed()`.
-func may_be_timed() -> bool:
-	return _kind == Kind.TO_AVOID and _timed
 
 ## Whether it is worth telling her it is fine from across the street: a thing to avoid declared
 ## `fine_across()`.

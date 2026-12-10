@@ -35,7 +35,7 @@ extends RefCounted
 ## recovery, which is the catalogue's own reason a food cart is no wall.
 ##
 ## **A row says which cases may name it** (`EventInstance.thought()`, a `ThoughtSpec`): *keep away* and *not that
-## way* are open to every row declared to avoid, *cross*, *between* and *fine, far* only to a row that declares that answer,
+## way* are open to every row declared to avoid, *cross* and *fine, far* only to a row that declares that answer,
 ## *fine, with room* and *fine, quiet* only to a row declared harmless that way, and a row that declares none is named by no
 ## case. A row that ends the day, chases her, drives, inspects her or is a boom declares none, since each has a warning or
 ## a thought of its own, and nothing here asks what it is.
@@ -261,7 +261,7 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 		# A thing whose noise reaches her way is a thing to avoid, or it is named by no case.
 		if not thought.is_to_avoid():
 			return SeenCase.Kind.NONE
-		return _answer_to_noise_that_reaches_her(event, thought, way, street)
+		return _answer_to_noise_that_reaches_her(event, thought, street)
 	if hers and event.is_solid() and street.room_beside(at, event.solid_reach()) < ROOM:
 		return SeenCase.Kind.NONE
 	if hers:
@@ -287,29 +287,17 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 	return SeenCase.Kind.NONE
 
 ## **What a thing to avoid whose noise reaches her way is to her**: *cross* where its row says crossing the street is an
-## answer to it and the crossing answers (`_crossing_answers()`), *between* where its row says a pass between its beats is
-## one and it beats, *keep away* otherwise. A row that does not declare an answer is never told by it: a thing that comes
-## at her faster than she walks is never *cross*, a thing that is no beat to wait out is never *between*.
-func _answer_to_noise_that_reaches_her(event: EventInstance, thought: ThoughtSpec, way: HerWay,
+## answer to it and the crossing answers (`_crossing_answers()`), *keep away* otherwise. A row that does not declare an
+## answer is never told by it: a thing that comes at her faster than she walks is never *cross*. How the noise beats is no
+## part of the answer: bursts do not matter to the player's thought (inbox #2080 in dappled-otter).
+func _answer_to_noise_that_reaches_her(event: EventInstance, thought: ThoughtSpec,
 		street: FarSidewalk) -> SeenCase.Kind:
-	var at := event.body_position()
 	if thought.may_be_crossed_for() and _crossing_answers(event, street):
 		return SeenCase.Kind.CROSS
-	if not thought.may_be_timed():
-		return SeenCase.Kind.KEEP_AWAY
-	# A thing that paces a beat and beats is told by its beat, wherever in its pace it stands, and is never read as
-	# walking her way: which way he happens to face would otherwise decide his thought.
-	if event.paces_a_beat() and event.beats():
-		return SeenCase.Kind.BETWEEN
-	var overtaken := event.moves() and not event.paces_a_beat() \
-			and event.travel_velocity().dot(way.direction_at(at)) > 0.0
-	var reaches_the_far_side := street.has_a_far_side() \
-			and event.loudest_at(street.farthest_far_lane_from(at)) > 0.0
-	return SeenCase.Kind.BETWEEN if event.beats() and reaches_the_far_side and not overtaken \
-			else SeenCase.Kind.KEEP_AWAY
+	return SeenCase.Kind.KEEP_AWAY
 
 ## **Whether `event`'s noise, at the top of its beat, is no more than the walking decay everywhere on the junction box where her
-## route's line turns off the street straight on** (`Tuning.EXCITEMENT_DECAY_WALKING`). "That's loud. Let's not go that way." is
+## route's line turns off the street straight on** (`Tuning.EXCITEMENT_DECAY_WALKING`). "I'm not going that way." is
 ## true only then: where the thing's noise lands on the box she rounds her corner in, keeping to the route is the very way
 ## into it, and the thought would be undone by the rim lighting on her. The corner is the route line's
 ## (`HerWay.corner_off_by()`), its box the junction box holding that tile (`CityMap.junction_box_rect()`); where the line

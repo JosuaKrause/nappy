@@ -882,9 +882,10 @@ func _homeless_yeller() -> EventDef:
 	# - open ground, 0.0042: rare on open ground, where the street musician is nine tenths of
 	#   what stands: its share there against his.
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.0042)
-	# **Thought**: a man shouting in bursts: a noise to cross away from, or to pass between (lesson 6,
-	# gentle-owl #1253) (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().timed().called(&"yeller"))
+	# **Thought**: a man shouting: a noise to cross away from where the far sidewalk is free of it, and to keep
+	# away from otherwise; the bursts are no part of it (inbox #2080 in dappled-otter; inbox #2066 in
+	# velvet-kestrel).
+	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"yeller"))
 	return row.build()
 
 ## Slow, and it owns the sidewalk it is on.
@@ -2139,9 +2140,9 @@ func _loudspeaker() -> EventDef:
 	# more: the mast day 11 queued for her task (`EventManager.queue_a_mast()`), which
 	# once she silenced it `DawnMasts` plans again from its scar on every later day.
 	row.drawn(1.0, Tuning.MAST_COUNT)
-	# **Thought**: a mast that pulses, with no sidewalk of its own to cross from: pass it between its
-	# pulses, or keep away (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().timed().called(&"loudspeaker"))
+	# **Thought**: a mast, with no sidewalk of its own to cross from: keep away from it (inbox #2066 in
+	# velvet-kestrel).
+	row.thought(ThoughtSpec.to_avoid().called(&"loudspeaker"))
 	return row.build()
 
 ## What the masts carry on `DawnMasts.CURFEW_ANNOUNCE_DAY` on top of their ordinary broadcast:
@@ -2766,8 +2767,7 @@ func _night_raid() -> EventDef:
 	row.field(FieldSpec.of(24.0, 70.0, 330.0).pulsing_every(6.0))
 	row.warning(WarningSpec.lasting(3.0))
 	row.hunt(HuntSpec.letting_out(2))
-	# **Thought**: passing within its reach lets its men out, so no crossing and no pass between its
-	# beats is ever the answer: keep away (inbox #2066 in velvet-kestrel).
+	# **Thought**: passing within its reach lets its men out, so no crossing is ever the answer: keep away (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().called(&"raid_van"))
 	return row.build()
 
@@ -3511,7 +3511,7 @@ func _basement_steam() -> EventDef:
 	# times over by the notice she is owed for the noise.
 	row.warning(WarningSpec.lasting(1.2))
 	row.lasts(FINALE_STEAM_BLOWS_FOR)
-	# **Thought**: steam that pulses: pass it between its bursts, or keep away (inbox #2066 in
+	# **Thought**: steam from the ground, no sidewalk of its own to cross from: keep away from it (inbox #2066 in
 	# velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().timed().called(&"steam"))
+	row.thought(ThoughtSpec.to_avoid().called(&"steam"))
 	return row.build()

@@ -37,16 +37,17 @@ func _test_a_lost_days_summary_says_it_is_tried_again(t: TestRunner) -> void:
 	var run := _run_on(4, 2)
 	run.resistance().set_progress(2)
 	var model := SummaryModel.day_over(run, _ended(GameEnums.DayResult.LOST_CRYING,
-			"She started crying. There is no settling her now.", 84.0))
-	t.check(model.title_text() == "She started crying after 1:24. There is no settling her now.",
+			Texts.DAY_LOST_CRYING, 84.0))
+	t.check(model.title_text() == "She started crying after 1:24. "
+			+ Texts.DAY_LOST_CRYING.substr(Texts.DAY_LOST_CRYING.find(". ") + 2),
 			"a crying loss reads the clock into its first sentence ('%s')" % model.title_text())
 	var lines := model.body("").split("\n")
 	t.check(lines.has("You try day 4 again.") and lines[lines.size() - 1] == "Errands run: 2 of %d"
 			% Tuning.RESISTANCE_GOAL, "it says the day is tried again, then the tally ('%s')"
 			% model.body(""))
 	var timeout := SummaryModel.day_over(run, _ended(GameEnums.DayResult.LOST_TIMEOUT,
-			"Dusk. You are still out.", 180.0))
-	t.check(timeout.title_text() == "Dusk. You are still out.", "a timeout shows its reason and no clock")
+			Texts.DAY_LOST_DUSK, 180.0))
+	t.check(timeout.title_text() == Texts.DAY_LOST_DUSK, "a timeout shows its reason and no clock")
 
 func _test_a_last_nerve_names_the_checkpoint(t: TestRunner) -> void:
 	var run := _run_on(8, Tuning.STARTING_NERVES)
