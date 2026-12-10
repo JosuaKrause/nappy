@@ -1472,8 +1472,8 @@ func _the_opening_shot_route() -> TutorialRoute:
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 
 ## **Day 1's opening shot**, an experiment the player tries before it is kept (`OpeningShot`): the
-## view cuts to the tutorial park and comes back along `route` to her door before she is handed to
-## the day. The crowd's box follows its camera and the cars are held from its first frame, in that
+## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
+## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera and the cars are held from its first frame, in that
 ## order (the box measures what is out of sight from where it stands, so held before it moves the
 ## cars at her door would still be in sight), so none is near her door when the view comes back
 ## (`Crowd.hold_new_cars()`; the car-free start's own hold then finds them parked). The walking
@@ -1481,21 +1481,27 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## is paused.
 ## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
 ## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
-## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it.
+## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it. What only it uses
+## goes with it: `Stroller.settle_the_view()`, `City.home_door()`, the home door's swing and its open
+## picture.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
 func _play_the_opening_shot(route: TutorialRoute) -> void:
 	# The day waits for the shot's end: the title leaves the tree paused, and a resumed day's brief
 	# unpauses it as it is dismissed (`SummaryScreen.dismiss()`), so it is stopped again here.
 	get_tree().paused = true
-	var line := OpeningShot.line_for(route, _city.map().doorstep_world_position())
+	var line := OpeningShot.line_for(route)
 	var crowd := _crowd_now()
 	var shot := OpeningShot.new()
 	shot.name = "OpeningShot"
 	_opening_shot = shot
 	add_child(shot)
 	shot.finished.connect(_on_opening_shot_finished.bind(shot))
-	shot.begin(_player.camera(), line)
+	shot.closed.connect(shot.queue_free)
+	# Her look-ahead is put where it comes to rest before the shot reads where her camera looks, so
+	# the shot ends on the very frame she starts from and her view does not slide once she is shown.
+	_player.settle_the_view()
+	shot.begin(_player.camera(), line, _city.home_door())
 	# The park's ground and buildings are prepared before its first frame draws, over what the
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
 	_city.prepare_scenery_in(CameraView.shown_by(shot.camera(), get_viewport_rect().size))
@@ -1505,13 +1511,20 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		crowd.use_focus(shot.focus())
 		crowd.hold_new_cars()
 
-## The shot ran out or was skipped: her own camera has the view back, and play begins, which hands
-## her to the crowd (`StrollerFocus` replaces the shot's focus).
+## The shot ran out or was skipped: her own camera has the view back, she steps out of her open
+## door, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus).
+## The shot stays until her door has shut behind her (`OpeningShot.closed`), pausing with the game
+## from here, as the walk it is now part of does.
 func _on_opening_shot_finished(shot: OpeningShot) -> void:
-	shot.queue_free()
+	_pauses_with_the_game(shot)
 	if _opening_shot == shot:
 		_opening_shot = null
 	_player.camera().reset_smoothing()
+	# Her ground and buildings are prepared before the frame she is shown in draws, over what her
+	# camera shows: a skip cuts straight from the middle of the way back to her, and the shot's
+	# travel has left the scenery round her door to the view it moved through, which a frame drawn
+	# first would show black.
+	_city.prepare_scenery_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
 	_engage_the_day()
 	# The window lost focus while the shot ran: the pause it would have opened opens now that play
 	# has begun, as it does for a day whose window is left.
@@ -1587,6 +1600,10 @@ func _engage_the_day() -> void:
 		_readout.show_for_the_walk()
 	if is_inside_tree():
 		get_tree().paused = false
+	# The pause button shows with the HUD, in the same frame, wherever in the frame the tree was
+	# unpaused: a press that ends the opening shot can land after the controls' own step has run.
+	if _touch_controls:
+		_touch_controls.match_the_pause()
 	if _flow.spec().title() != "":
 		_hud.say_once(_flow.spec().title())
 	if _flow.spec().is_saved_as_under_way():

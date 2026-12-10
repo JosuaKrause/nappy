@@ -60,6 +60,7 @@ func run(t: TestRunner) -> void:
 	_test_the_neighbors_window_boards_once_and_stays_on_one_cell(t)
 	_test_the_sealed_door_stands_after_a_reload(t)
 	_test_a_lost_day_ten_restores_the_ordinary_door(t)
+	_test_her_door_swings_open_and_shut_and_a_sealed_one_stays_sealed(t)
 
 # ------------------------------------------------------------------- fixtures ---
 
@@ -524,3 +525,28 @@ func _test_a_lost_day_ten_restores_the_ordinary_door(t: TestRunner) -> void:
 	city.start_day(state, ResistanceSteps.NEIGHBOR_DAY, rng)
 	t.check(not HomeDoorReads.is_sealed(city), "a lost day 10 restores the ordinary door")
 	city.free()
+
+## **Her door swings open for her to step out and shut behind her** (day 1's opening shot asks it,
+## `OpeningShot`), on the city's own door: the open picture, then the ordinary one. **A sealed door is
+## never opened**: from the raid on the door is the sealed picture, whatever it is asked.
+func _test_her_door_swings_open_and_shut_and_a_sealed_one_stays_sealed(t: TestRunner) -> void:
+	for sealed: bool in [false, true]:
+		var run := RunState.new()
+		run.start_run(RUN_SEED)
+		if sealed:
+			GivenRun.scars(run, [{"id": City.SEALED_DOOR_SCAR, "position": Vector2.ZERO,
+					"since_day": 10}])
+		var city: City = CITY_SCENE.instantiate()
+		t.add_child(city)
+		RunCity.build(city, run, CityGenerator.generate(SHORT_SEED))
+		city.home_door().swing_open()
+		var opened: Variant = HomeDoorReads.door(city).get("picture")
+		city.home_door().swing_shut()
+		var shut: Variant = HomeDoorReads.door(city).get("picture")
+		if sealed:
+			t.check(opened == City.SEALED_DOOR_TEXTURE and shut == City.SEALED_DOOR_TEXTURE,
+					"a sealed door stays sealed, opened and shut (%s, %s)" % [opened, shut])
+		else:
+			t.check(opened == City.OPEN_DOOR_TEXTURE, "her door stands open (%s)" % opened)
+			t.check(shut == City.DOOR_TEXTURE, "and shuts to the ordinary door (%s)" % shut)
+		city.free()

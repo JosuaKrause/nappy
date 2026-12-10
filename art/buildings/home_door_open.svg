@@ -1,0 +1,23 @@
+<!-- Her building's street door standing open: art/props/door.svg, the same 26x34 canvas and the
+     same feet anchor (bottom centre, on the ground plane), the same frame. The leaf has swung in
+     on its hinges on the left, the side away from the knob, and is seen nearly edge-on against
+     that jamb, foreshortened: its far edge stands shorter than its hinge edge, its panel and knob
+     squeezed with it. Through the doorway the hall of her building is dark, its back wall a shade
+     lighter than the dark around it and its floor a lighter band where the street's light falls
+     in. The opening shot shows this picture for the moment she steps out
+     (OpeningShot, City.HomeDoor.swing_open()), and the closed door comes back as she walks on. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34"
+     shape-rendering="crispEdges">
+  <rect x="0" y="0" width="26" height="34" fill="#8d5c48"/>
+  <!-- The doorway: the hall's dark, its back wall, its floor with the street's light on it. -->
+  <rect x="3" y="3" width="20" height="31" fill="#2a1a16"/>
+  <rect x="10" y="7" width="11" height="21" fill="#3a241e"/>
+  <path d="M10 28h11l2 6h-15z" fill="#4a2e26"/>
+  <rect x="10" y="28" width="11" height="1" fill="#3a241e"/>
+  <!-- The leaf, swung in against the hinge jamb, its far edge shorter than its hinge edge. -->
+  <path d="M3 3l6 3v25l-6 3z" fill="#5c3a30"/>
+  <path d="M4 8l4 1.5v8l-4-0.5z" fill="#4a2e26"/>
+  <rect x="8" y="22" width="1" height="2" fill="#c9a86a"/>
+  <!-- The leaf's free edge, catching the light. -->
+  <rect x="9" y="6" width="1" height="25" fill="#8d5c48"/>
+</svg>

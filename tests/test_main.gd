@@ -29,6 +29,8 @@ const UI := preload("res://tests/ui_screens.gd")
 const GroundCells := preload("res://tests/ground_cells.gd")
 const Boot := preload("res://tests/booted_main.gd")
 const Seat := preload("res://tests/seat.gd")
+## Her street door, read off the city's nodes.
+const HomeDoorReads := preload("res://tests/home_door_reads.gd")
 const RecordingLog := preload("res://tests/recording_log.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const DAY_SUMMARY_SCENE := preload("res://scenes/ui/day_summary.tscn")
@@ -46,6 +48,8 @@ const SECOND_SEED := 166299
 const _SCRATCH_SAVE := "user://test_main_scratch.json"
 ## The factor the still-watch check's wait runs at, in ticks of that many times real time.
 const _SCALE := 4.0
+## The factor day 1's opening shot is played at when a check waits for its end.
+const _SHOT_SCALE := 2.0
 var _save := GameSave.new(_SCRATCH_SAVE)
 
 ## A map source that records what it is asked and hands back the cache's city of that seed, the
@@ -465,6 +469,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t)
 	await _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t)
 	await _test_a_run_on_another_seed_opens_on_the_shot(t)
+	await _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t)
 	await _test_a_session_on_one_booted_game(t)
 	_test_the_unclamped_view_at_every_corner_is_painted(t)
 	_test_the_overview_is_landscape_to_every_edge(t)
@@ -480,6 +485,37 @@ func run(t: TestRunner) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_SCRATCH_SAVE))
 
 # ------------------------------------------------------------------ finding and booting ---
+
+## **The view each frame draws, read off the viewport with the camera that draws it, and what stood
+## at her door.** Each process frame starts after the frame's physics, and everything is read then,
+## at one moment: the current camera, the canvas transform it has set (a camera made current or freed
+## in the frame's physics sets or hands back the transform there and then) and the door. Each entry
+## is `[camera name, world centre, she is shown, door's picture]`, recorded until `done` answers
+## true and `after` frames more.
+func _drawn_frames(t: TestRunner, main: Node, done: Callable, after: int) -> Array[Array]:
+	var frames: Array[Array] = []
+	var left := after
+	var limit := 30 * 60
+	while left > 0 and limit > 0:
+		limit -= 1
+		await t.get_tree().process_frame
+		var viewport := main.get_viewport()
+		var centre := viewport.get_canvas_transform().affine_inverse() \
+				* (viewport.get_visible_rect().size * 0.5)
+		var current := viewport.get_camera_2d()
+		var door := HomeDoorReads.door(Boot.city(main))
+		frames.append([String(current.name) if current else "none", centre,
+				Boot.player(main).visible, door.get("picture") if door else &""])
+		if done.call():
+			left -= 1
+	return frames
+
+## The index of the first frame no shot camera drew, after one it did; -1 with none.
+func _hand_back_frame(frames: Array[Array]) -> int:
+	for i in range(1, frames.size()):
+		if frames[i - 1][0] == "ShotCamera" and frames[i][0] != "ShotCamera":
+			return i
+	return -1
 
 ## Every node under `root` that is a `type_name`: a script class by its `class_name` (the scene
 ## root of a screen is one), anything else by the engine's class.
@@ -1085,6 +1121,50 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 	t.check(Boot.city(main).map().city_seed() == MapCache.of(SECOND_SEED).city_seed(),
 			"the run plays the seed's own city (%d)" % Boot.city(main).map().city_seed())
 	Boot.skip_the_opening_shot(main)
+	booted.free_all()
+	seat.end()
+
+## **Day 1's opening shot ends on her own view and lets her out of her door** (inbox #2078 and
+## #2081 in dappled-otter: the view jumped as she appeared; the door is to open, she to appear, and
+## the door to close again). The shot is played to its own end on the suite's seed, faster than real
+## time, and every frame's view is read off the viewport with the camera that drew it
+## (`_drawn_frames()`): the frame her camera draws first shows what the shot's camera drew last, to
+## the pixel, and her view holds there while she stands, her look-ahead already at rest
+## (`Stroller.settle_the_view()`). Her door stands open while the view holds on it with her not yet
+## shown, she is shown with it open, and it is shut by the time the shot has gone.
+func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
+			MapCache.source())
+	var main := booted.main
+	await Boot.press_title(t, main, "Tap", true)
+	var clock := Engine.time_scale
+	Engine.time_scale = _SHOT_SCALE
+	var frames := await _drawn_frames(t, main, func() -> bool:
+			return main.find_children("*", "OpeningShot", false, false).is_empty(), 3)
+	Engine.time_scale = clock
+	var at := _hand_back_frame(frames)
+	t.check(at > 0, "the shot's camera handed the view to hers (%d frames)" % frames.size())
+	if at > 0:
+		var last: Vector2 = frames[at - 1][1]
+		var first: Vector2 = frames[at][1]
+		print("[test_main] the shot's hand-back moves the view by %s" % (first - last))
+		t.check(first.distance_to(last) < 0.5,
+				"her camera's first frame shows the shot's last, to the pixel (moved by %s)"
+				% (first - last))
+		var drift := 0.0
+		for frame: Array in frames.slice(at):
+			drift = maxf(drift, (frame[1] as Vector2).distance_to(first))
+		t.check(drift < 0.5, "and her view holds there while she stands (%.2f px at most)" % drift)
+		var beat := frames.slice(0, at).filter(func(frame: Array) -> bool:
+				return frame[3] == City.OPEN_DOOR_TEXTURE)
+		t.check(not beat.is_empty() and beat.all(func(frame: Array) -> bool:
+					return frame[0] == "ShotCamera" and not frame[2]),
+				"her door stands open while the shot's view holds on it, she not yet shown (%d frames)"
+				% beat.size())
+		t.check(frames[at][2] and frames[at][3] == City.OPEN_DOOR_TEXTURE,
+				"she is shown as the view comes back, her door open")
+		t.check(frames.back()[3] == City.DOOR_TEXTURE, "and it is shut once the shot has gone")
 	booted.free_all()
 	seat.end()
 

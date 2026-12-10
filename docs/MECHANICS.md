@@ -912,22 +912,42 @@ populated. Day 2 lets its cars in from the first frame: it has no car-free start
 
 A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
 1, when its brief is continued) the view cuts to the tutorial park, rests there, follows the
-tutorial route back at one pace to her door and hands the view to her own camera, and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
-the park's centre, the junctions the route passes back to the one it leaves the doorstep's street
-at, and the doorstep, is `OpeningShot.line_for()`). The route ends at the junction on the park's
+tutorial route back at one pace to her door, her door opens, the view goes back to her own camera as she
+steps out and play begins, and the door shuts behind her a moment later (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
+the park's centre and the junctions the route passes back to the one it leaves the doorstep's street
+at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). The route ends at the junction on the park's
 near corner, so the shot crosses the park's own corner to that junction and follows the lesson
-streets home; it never travels the street along the park. A tap or a key skips it. It is an **experiment**:
+streets home; it never travels the street along the park. A tap or a key skips to her stepping out. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
-class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
+class, `CameraFocus`, `Main._play_the_opening_shot()`, `Stroller.settle_the_view()`, and the home
+door's swing with its open picture, with no flag).
 
 - **It plays on day 1 alone, from a title's start**: day 1's first attempt, and a
   resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
   is what a game closed on the first day leaves, and the day starts at her door at dawn either way).
   **Day 2 opens on no shot** (inbox #1954 in cozy-squirrel). A retry, a checkpoint carried on and a resumed later day start on her; so does a city with no
   tutorial route, an authored scene's (every generated city has one).
-- **The length** is `REST_SECONDS` (1 s on the park) and `TRAVEL_SECONDS` (5 s along the whole route,
-  whatever its length), constants on the class. The camera is a plain `Camera2D` of its own, at her
-  zoom, turn and limits, freed at the end, which hands the view back to hers.
+- **The length** is `REST_SECONDS` (1 s on the park), `TRAVEL_SECONDS` (5 s along the whole route,
+  whatever its length), `DOOR_OPEN_SECONDS` (0.5 s on her open door before she steps out) and
+  `DOOR_CLOSE_SECONDS` (0.6 s from her stepping out to the door shutting, which play runs through),
+  constants on the class. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
+  freed as she steps out, which hands the view back to hers.
+- **The shot ends on the frame her own camera starts from, to the pixel** (inbox #2078 in
+  dappled-otter). Before the shot reads where her camera looks, her look-ahead is put where her walking
+  follow brings it to rest for the way she faces (`Stroller.settle_the_view()`), and the line ends on
+  that camera's screen centre, her look-ahead and its limits applied: so neither the frame of the
+  hand-back nor the frames after it move while she stands. Eased in from nothing as it is on any other
+  day, the look-ahead would slide the view by the camera's whole lead (`Stroller.CAMERA_LOOK_AHEAD`) in her first two
+  seconds, against the way the shot had come.
+- **Her door opens, she steps out, and the door shuts** (inbox #2081 in dappled-otter). When the camera
+  arrives, her street door shows its open picture (`City.HomeDoor.swing_open()`) and the view holds
+  on it, she not yet shown; then she is shown on the doorstep, as the day has her stand, with the door
+  open, the day's clock and her control begin, and the door shuts behind her in the first moments of
+  her walk (`swing_shut()`), so the door delays no play beyond its open beat. A skip opens the door and
+  hands the view back in the same frame, her ground and buildings already laid in it, and the door
+  still shuts behind her. A day that opens on no
+  shot leaves the door as it is, and a sealed door is never opened. The swing is a picture swap on the
+  one sprite, as the raid's seal is; no sound is played.
 - **No cars are near her door when the view comes back.** `Crowd.hold_new_cars()` runs on the shot's
   first frame, once the crowd's box follows the shot's camera (`CameraFocus`, a `CrowdFocus` answering
   where the camera looks; the hold parks the cars out of sight of the box's own centre, so the box
@@ -935,11 +955,11 @@ class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
   behind the camera. A car that happens to drive inside the box all the way back is still there:
   nothing vanishes in view. `StrollerFocus` replaces the shot's focus when she is handed to the crowd
   at play's start (`WorldSimulation.meet_her()`).
-- **The day does not run during it.** She is handed to the day when the shot ends, so the clock, the
+- **The day does not run during it.** She is handed to the day as she steps out, so the clock, the
   save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
   shot, because no HUD line's clock runs while the tree is paused.
 - **The window losing focus during it opens no pause over it** (the shot takes any key as its skip);
-  the loss is remembered and the pause opens when the shot ends and play begins. Like the walking
+  the loss is remembered and the pause opens when she steps out and play begins. Like the walking
   line's wait for the end, this goes beyond the player's words and is open to overturn.
 - **The boot's first frame and the title stay on the doorstep**: only the cut after the title's press
   moves the view.
