@@ -1,0 +1,48 @@
+{
+ "version": 1,
+ "name": "Day 12: the investigating patrol car stops for her at heat 3 and the policeman it lets out chases her, carrying the amber caret before his stop",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "car": {
+   "world": [
+    2320,
+    2736
+   ]
+  },
+  "start": {
+   "world": [
+    2560,
+    2736
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 12,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "events": [
+   {
+    "name": "car",
+    "row": "police_patrol",
+    "at": "car",
+    "heat": 3
+   }
+  ]
+ },
+ "playback": {
+  "walk": "10w",
+  "duration": 14,
+  "capture_at": 6,
+  "observations": []
+ }
+}

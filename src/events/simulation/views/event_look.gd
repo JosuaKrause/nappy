@@ -508,7 +508,8 @@ func _shadow_pieces() -> Array[StandingPiece]:
 ## **A thing already landing on her with nothing about to change carries no caret.** The caret is the
 ## thing's gain above what it lands now (`expected_impact_at()`), which is nothing for a still thing
 ## beside a still mother; the halo reports what has landed from the moment she is in its field, and
-## the caret marks what she can still change.
+## the caret marks what she can still change. The one exception is a pursuer whose catch is a stop (the
+## man a patrol car lets out), whose stop is counted whole while he is about to land it.
 func _wants_a_mark() -> bool:
 	return event.source().caret_strength() > 0
 

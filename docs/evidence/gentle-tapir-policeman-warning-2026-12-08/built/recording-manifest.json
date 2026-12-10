@@ -1,0 +1,206 @@
+{
+	"anchors": {
+		"car": [
+			2320.0,
+			2736.0
+		],
+		"start": [
+			2560.0,
+			2736.0
+		]
+	},
+	"authored_posters": [],
+	"bounds": [
+		0,
+		0,
+		160,
+		160
+	],
+	"checks": [
+		"construction_schema",
+		"production_choice_predicates",
+		"whole_visible_footprints",
+		"full_context_guarantees"
+	],
+	"choices": {
+		"context_seed": 1917501.0
+	},
+	"classification": "normal",
+	"context_seed": 1917501,
+	"engine": "4.7.2-stable (official)",
+	"expected_violations": [],
+	"final_activity": {
+		"moving_crowd": 0,
+		"visible_cars": 0,
+		"visible_events": {},
+		"visible_walkers": 0,
+		"walker_streets": {},
+		"walkers_left": 0,
+		"walkers_right": 0
+	},
+	"final_actors": {
+		"car": {
+			"position": [
+				2320.0,
+				1914.6
+			],
+			"pursuing": false,
+			"row": "police_patrol",
+			"telegraphing": false
+		},
+		"player": {
+			"carrying": false,
+			"gait_frame": 1,
+			"position": [
+				1641.3381,
+				2736.0
+			],
+			"speed": 0.0
+		}
+	},
+	"final_crowd": {
+		"cars": 0,
+		"moving": 0,
+		"moving_cars": 0,
+		"quadrants": {
+			"ne": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"nw": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"se": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"sw": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			}
+		},
+		"scope": "local",
+		"total": 0,
+		"walkers": 0
+	},
+	"initial_activity": {
+		"moving_crowd": 0,
+		"visible_cars": 0,
+		"visible_events": {
+			"police_patrol": 1
+		},
+		"visible_walkers": 0,
+		"walker_streets": {},
+		"walkers_left": 0,
+		"walkers_right": 0
+	},
+	"initial_actors": {
+		"car": {
+			"position": [
+				2320.0,
+				2736.0
+			],
+			"pursuing": false,
+			"row": "police_patrol",
+			"telegraphing": false
+		},
+		"player": {
+			"carrying": false,
+			"gait_frame": 1,
+			"position": [
+				2560.0,
+				2736.0
+			],
+			"speed": 0.0
+		}
+	},
+	"initial_crowd": {
+		"cars": 0,
+		"moving": 0,
+		"moving_cars": 0,
+		"quadrants": {
+			"ne": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"nw": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"se": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"sw": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			}
+		},
+		"scope": "local",
+		"total": 0,
+		"walkers": 0
+	},
+	"installed_events": [
+		{
+			"facing": [
+				1.0,
+				0.0
+			],
+			"position": [
+				2320.0,
+				2736.0
+			],
+			"row": "police_patrol"
+		}
+	],
+	"observations": [],
+	"physics_ticks_per_second": 30,
+	"playback_complete": true,
+	"recipe": "Day 12: the investigating patrol car stops for her at heat 3 and the policeman it lets out chases her, carrying the amber caret before his stop",
+	"recipe_sha256": "6ae5a411cfbaaa2d758f912c9e404a2e6316956e35734179d17e5818c3e1258a",
+	"scope": "full",
+	"seed": 11,
+	"setup": {
+		"day": 12.0,
+		"events": [
+			{
+				"at": "car",
+				"heat": 3.0,
+				"name": "car",
+				"row": "police_patrol"
+			}
+		],
+		"parent": "mother",
+		"player": {
+			"at": "start",
+			"facing": "west"
+		},
+		"tutorial_complete": true
+	},
+	"violations": []
+}

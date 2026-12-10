@@ -98,7 +98,8 @@ const CHAT_EXCITEMENT := 25.0
 ## Points of the meter a source has to be *projected* to net her over
 ## `EXPECTED_IMPACT_HORIZON`, beyond what it already lands, before it earns an amber caret: the
 ## projection carries her on walking the way she is (PLAYTEST-115 7), and a thing already landing on
-## her with nothing about to change has no gain and carries none
+## her with nothing about to change has no gain and carries none, but for the one exception of a pursuer
+## whose catch is a stop, whose stop is counted whole when he is about to land it
 ## (`ExcitementSource.expected_impact_at()`) — and the same points a source's halo rim reads fully
 ## red once it has *actually* landed them. One number for both directions, because an amount means
 ## the same thing whether it already happened or is about to. *(2026-09-08, the player, on a five-second horizon and a line

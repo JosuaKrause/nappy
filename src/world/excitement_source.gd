@@ -411,13 +411,19 @@ func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> flo
 ## gives back stepped from what it holds (`Baby.decay_taken_over()`), so a calm bar gives back only
 ## what arrives and the carets of the things that land share it as their rims will. Told nothing
 ## (`set_expected_horizon()` never called), it nets the whole nominal decay against this source.
+##
+## **A source whose catch is a cost adds it whole** (`_expected_catch_at()`): the answer is the larger
+## of the net and that catch. The net alone cannot show it, since it charges five seconds of decay
+## against a cost that lands in one, and the field the projection samples does not contain the cost.
 func expected_impact_at(player_position: Vector2) -> float:
 	var gross := expected_gross_at(player_position)
-	if gross <= 0.0:
-		return 0.0
-	if _player_expected_total_landing >= 0.0:
-		return net_landed(gross, _player_expected_total_landing, _player_expected_decay_taken)
-	return maxf(gross - player_decay_rate * Tuning.EXPECTED_IMPACT_HORIZON, 0.0)
+	var net := 0.0
+	if gross > 0.0:
+		if _player_expected_total_landing >= 0.0:
+			net = net_landed(gross, _player_expected_total_landing, _player_expected_decay_taken)
+		else:
+			net = maxf(gross - player_decay_rate * Tuning.EXPECTED_IMPACT_HORIZON, 0.0)
+	return maxf(net, _expected_catch_at(player_position))
 
 ## The seconds between two samples of the projection.
 const SAMPLE_STEP := 0.25
@@ -470,6 +476,15 @@ func _projects() -> bool:
 func _projection_velocity() -> Vector2:
 	return Vector2.ZERO
 
+## What this source's catch lands on her, whole, if it is about to catch her and the catch is a cost
+## rather than the end of the day; 0.0 for a source with no such catch. It is for a cost that lands in
+## about a second and that no projection of the source's field contains: `expected_impact_at()`
+## answers the larger of its net and this, and `caret_strength()` reads that, so the caret stands
+## over the source from the moment it is about to land. **The answer is after her sensitivity**
+## (`_player_sensitivity`), the units the net is in, and has no decay netted against it.
+func _expected_catch_at(_player_position: Vector2) -> float:
+	return 0.0
+
 ## The furthest this source's field can reach, which the projection's early-out is stated over.
 func _projection_reach() -> float:
 	return 0.0
@@ -500,7 +515,8 @@ var _caret := 0
 
 ## The caret's own answer for this source, 0 (none), 1 (amber) or 2 (doubled red), against where
 ## she is (`_her_at()`): doubled exactly when `will_be_lethal()`, amber when `expected_impact_at()` reaches
-## `Tuning.EXPECTED_IMPACT_POINTS` *(2026-09-08, the player: "carets shouldn't be chosen by source
+## `Tuning.EXPECTED_IMPACT_POINTS` (the net, or the whole catch of a source whose catch is a cost,
+## `_expected_catch_at()`) *(2026-09-08, the player: "carets shouldn't be chosen by source
 ## value but by expected impact value")*. **Cached on `_caret_key()`**: a body's drawing and its
 ## redraw check both ask in the same frame, and each answer is a fresh sampling loop.
 func caret_strength() -> int:

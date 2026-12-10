@@ -53,7 +53,8 @@ since it is a warning put up before its thing exists.
 
 - the **entity itself** carries most of it
 - a **caret above the entity** for anything projected to net her that much if both keep doing what
-  they are doing — amber at `Tuning.EXPECTED_IMPACT_POINTS`; doubled deep red when the source's own
+  they are doing — amber at `Tuning.EXPECTED_IMPACT_POINTS`, or when a man whose catch is a stop, the one a
+  patrol car lets out, is about to stop her (`references/halo-and-projection.md`); doubled deep red when the source's own
   course, her position held fixed, reaches its lethal reach, except for the man an unmarked van
   lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`) while his hand is up;
   flashing and hollow while it has not started yet, steady and filled once it has
@@ -363,6 +364,14 @@ picture and layout runs, and the engine's own data before any drawing — is
 `_draw()`.
 
 ## Proposed, not asked for
+
+- **The amber caret over the man a patrol car lets out counts his stop whole, on every ground**: the
+  planners' pick (the record gentle-tapir), open to the player's overturn. The words it extends are
+  PLAYTEST-115 7 (the caret is the net gain she very likely gets, and the halo roughly matches) and inbox #669
+  in coral-lark (his catch is a substantial cost that ends the day only from a meter already high). **The
+  pick departs from PLAYTEST-115 7 where the ground gives part of the stop back**: counting the stop whole
+  there reads more than she nets (the record gives how much). The alternative is a caret only where what she
+  nets reaches the amber line, which leaves most of his stops on an ordinary street with no caret.
 
 - **The man an unmarked van lets out raises neither the mark over her head nor the doubled caret
   while his hand is up** (the escape van's included): the orchestrator's pick in the design of the

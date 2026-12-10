@@ -1,0 +1,30 @@
+# tests/test_event_carets.gd, the new test, run once for each change undone in src/ (74 checks each; the change put back after)
+
+## undone: override returns 0.0
+FAIL  1. she walks past: his caret is amber on every tick of his raised hand (59 ticks: 0 amber, 0 doubled red, 59 none)
+FAIL  1. and on every tick until he has stopped her, never the doubled red (137 ticks: 0 amber, 0 doubled red, 137 none)
+FAIL  1. drawn, one amber caret, hollow, on a frame with his hand up (0 drawn)
+FAIL  1. and one amber caret, filled, on a frame while he runs (0 drawn)
+FAIL  1b. she stands: amber on every tick until he has stopped her (91 ticks: 0 amber, 0 doubled red, 91 none)
+FAIL  4. she walks straight away from him and he closes: amber on every tick until he has stopped her (253 ticks: 11 amber, 0 doubled red, 242 none)
+FAIL  5. and amber on the next tick once the hold is lifted (0)
+74 checks, 7 failures
+## undone: sensitivity removed
+FAIL  2. the baby asleep: no caret before the stop, his stop counted at her sensitivity, which is under the line (196 ticks: 196 amber, 0 doubled red, 0 none)
+74 checks, 1 failures
+## undone: her velocity not subtracted
+FAIL  3. she runs straight away from him: no caret on any tick and he never stops her (121 ticks: 90 amber, 0 doubled red, 31 none)
+74 checks, 1 failures
+## undone: door clause removed
+FAIL  5. held at a door: no caret on any tick of his raised hand (58 ticks: 58 amber, 0 doubled red, 0 none)
+74 checks, 1 failures
+## undone: constant lowered
+FAIL  his stop (30.0) is at least the amber line (40.0): his caret counts the stop whole, so a stop tuned under the line loses it. Decide the caret or the number; this check is not to be changed to fit
+FAIL  1. she walks past: his caret is amber on every tick of his raised hand (59 ticks: 0 amber, 0 doubled red, 59 none)
+FAIL  1. and on every tick until he has stopped her, never the doubled red (137 ticks: 0 amber, 0 doubled red, 137 none)
+FAIL  1. drawn, one amber caret, hollow, on a frame with his hand up (0 drawn)
+FAIL  1. and one amber caret, filled, on a frame while he runs (0 drawn)
+FAIL  1b. she stands: amber on every tick until he has stopped her (91 ticks: 0 amber, 0 doubled red, 91 none)
+FAIL  4. she walks straight away from him and he closes: amber on every tick until he has stopped her (253 ticks: 11 amber, 0 doubled red, 242 none)
+FAIL  5. and amber on the next tick once the hold is lifted (0)
+74 checks, 8 failures
