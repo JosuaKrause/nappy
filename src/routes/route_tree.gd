@@ -566,8 +566,7 @@ func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
 				_put_node_of(tile, bars.streets)
 	var index := 0
 	for junction in edge.junctions():
-		for tile in _rect_tiles(Rect2i(junction * CityMap.period(),
-				Vector2i.ONE * Tuning.STREET_WIDTH)):
+		for tile in _rect_tiles(CityMap.junction_box_rect(junction)):
 			_put_node_of(tile, bars.boxes, index)
 		index += 1
 	_bars[area.block] = bars

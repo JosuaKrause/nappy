@@ -44,7 +44,6 @@ func run(t: TestRunner) -> void:
 	_test_not_that_way_is_not_said_of_a_thing_on_a_shut_street(t)
 	_test_the_street_is_asked_with_the_things_own_box(t)
 	_test_not_that_way_is_said_only_if_the_box_her_route_turns_in_is_quiet(t)
-	_test_the_box_is_read_whole_and_not_only_along_the_routes_line(t)
 	_test_not_that_way_waits_a_second_from_the_first_sort(t)
 	_test_the_wait_is_counted_from_the_first_sort_whatever_its_case(t)
 	_test_the_wait_is_counted_from_the_first_sort_and_not_from_first_sight(t)
@@ -442,19 +441,15 @@ func _case_past_the_box(reach: float, thing_tiles := 18, tiles := 8) -> SeenCase
 
 ## **Not that way is said only if the thing is quiet everywhere on the box where her route turns off**: a thing whose field
 ## reaches that box (the corner she rounds on her own route is where it lands on her) gets no thought, and the same thing
-## beyond reach of the box, far down the street straight on and quiet on the box as the crash on day 2 is, keeps it.
+## beyond reach of the box, far down the street straight on and quiet on the box as the crash on day 2 is, keeps it. **The box is
+## read whole, never the route's line**: the 80 px thing is 64 px from the box's far edge and about 190 px from the route's
+## line, which crosses the box where its noise does not reach, so the check that refuses it is also the one that fails when
+## the box test reads the line in place of the box.
 func _test_not_that_way_is_said_only_if_the_box_her_route_turns_in_is_quiet(t: TestRunner) -> void:
 	t.check(_case_past_the_box(40.0) == SeenCase.Kind.NOT_THAT_WAY,
 			"a thing quiet on the box her route turns in, far past it, is still not that way")
 	t.check(_case_past_the_box(80.0) == SeenCase.Kind.NONE,
 			"the same thing, its field reaching the box her route turns in, is named by no case")
-
-## **The box is read whole, never the route's line**: the line crosses the box where the thing's noise does not reach, so a
-## thing loud on the part of the box beside it, off the line, is still refused. (A box test that reads the line
-## says *not that way* there.)
-func _test_the_box_is_read_whole_and_not_only_along_the_routes_line(t: TestRunner) -> void:
-	t.check(_case_past_the_box(80.0) == SeenCase.Kind.NONE,
-			"a thing loud on the box's near edge, off the route's line across it, is named by no case")
 
 ## **The street is asked about the thing's own place and its own drawn box**, so a thing that is itself what shuts the street
 ## (day 2's loud crash in the route's mouth) is left out of the tiles asked and keeps its thought.

@@ -1716,8 +1716,8 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 	t.check(fine.rests_after_another(), "a harmless thought rests after another")
 	plain.free_all()
 
-## A route that runs down her street and turns off it at the fourth row, so the box it turns in is out of reach of a thing 40 px loud
-## eight rows down, the way `test_seen_things.gd` lays one.
+## A route that runs down her street and turns off it at the fourth row (rows p+7 and p+8 are in no junction box, so the corner's one
+## tile is what the box test reads), out of reach of a thing 40 px loud eight rows down, the way `test_seen_things.gd` lays one.
 func _route_that_turns_off() -> FakeLineRoute:
 	var p := CityMap.period()
 	var route := FakeLineRoute.new()
