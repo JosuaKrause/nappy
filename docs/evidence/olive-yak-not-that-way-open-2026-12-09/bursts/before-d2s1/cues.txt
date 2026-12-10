@@ -1,0 +1,6 @@
+   0.8  cross    stepped into the road at (81,86), mid-block
+   2.7  cross    stepped into the road at (86,88), at a zebra
+   5.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.8  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  11.0  cross    stepped into the road at (100,98), at a zebra
+  12.2  cross    stepped into the road at (102,100), at a zebra
