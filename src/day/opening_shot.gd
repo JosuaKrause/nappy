@@ -29,9 +29,11 @@ extends Node
 ## wrap it, a fade for one, wraps that call and nothing else.
 ##
 ## **The crowd's box goes with the camera** (`focus()`, a `CameraFocus`): for the shot's length the
-## crowd simulates the streets in the picture, so with the cars held the ones left near her door are
-## outside the box, where they park, and none comes back in behind the camera. A car that happens to
-## drive inside the box all the way is still there, since nothing vanishes in view.
+## crowd simulates the streets in the picture, so the cars drive the pan as they do under the title.
+## The cars of the picture the shot ends on, and of `CAR_PATCH_MARGIN` round it, are held
+## (`car_patch()`, `Crowd.hold_new_cars_in()`): a car there that nobody can see is parked, so none
+## stands in the picture when it comes into view and none re-enters there, while a car in view is
+## left driving, since nothing vanishes in view.
 ##
 ## Lives under `Main` and keeps running while the tree is paused, as the title does. The day's clock
 ## does not run until `finished`: she is handed to the day as she steps out.
@@ -51,6 +53,12 @@ const DOOR_OPEN_SECONDS := 0.5
 ## Seconds from her stepping out to the door shutting behind her, which play runs through.
 const DOOR_CLOSE_SECONDS := 0.6
 
+## How far round her camera's picture the cars are kept out, in world pixels (`car_patch()`): a
+## car that is out of sight inside the patch is parked, so none stands in the picture the shot ends on
+## when it comes into view, and a car in view can cross the margin only by driving the whole way
+## in sight before the hand-over.
+const CAR_PATCH_MARGIN := 640.0
+
 ## Where the shot is: on its way back, at the open door before she steps out, at the door after
 ## she has stepped out, or done.
 enum Stage { OVER, TRAVEL, DOOR_OPEN, DOOR_CLOSING }
@@ -65,6 +73,8 @@ var _elapsed := 0.0
 ## Seconds left of the door's stage.
 var _left := 0.0
 var _stage := Stage.OVER
+## Whether a press ended the way back (`_unhandled_input()`) rather than its own length.
+var _skipped := false
 
 func _ready() -> void:
 	set_physics_process(false)
@@ -131,6 +141,25 @@ func focus() -> CameraFocus:
 func is_running() -> bool:
 	return _stage == Stage.TRAVEL or _stage == Stage.DOOR_OPEN
 
+## Seconds left until the hand-back: the rest of the way and the door's open beat while the shot
+## runs, 0 once her camera has the view. What a veil over the pan's end rises on (`OpeningVeil`).
+func seconds_until_the_hand_over() -> float:
+	match _stage:
+		Stage.TRAVEL:
+			return maxf(REST_SECONDS + TRAVEL_SECONDS - _elapsed, 0.0) + DOOR_OPEN_SECONDS
+		Stage.DOOR_OPEN:
+			return maxf(_left, 0.0)
+		_:
+			return 0.0
+
+## Whether the view has gone back to her camera: the shot has begun and is past `finished`.
+func has_handed_back() -> bool:
+	return _stage == Stage.DOOR_CLOSING or (_stage == Stage.OVER and _door != null)
+
+## Whether a press, and not the shot's own length, ended the way back.
+func was_skipped() -> bool:
+	return _skipped
+
 func _physics_process(delta: float) -> void:
 	match _stage:
 		Stage.TRAVEL:
@@ -153,6 +182,12 @@ func _physics_process(delta: float) -> void:
 				set_physics_process(false)
 				closed.emit()
 
+## The patch of the city the opening shot keeps its cars out of, round her camera's view `view`
+## (the picture the shot ends on): the view and `CAR_PATCH_MARGIN` on every side
+## (`Crowd.hold_new_cars_in()`).
+static func car_patch(view: Rect2) -> Rect2:
+	return view.grow(CAR_PATCH_MARGIN)
+
 ## The point `distance` px along the line, the last point past its end.
 func _point_at(distance: float) -> Vector2:
 	for i in range(1, _line.size()):
@@ -173,6 +208,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch \
 			or event is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()
+		_skipped = true
 		if _stage == Stage.TRAVEL:
 			_door.swing_open()
 		_hand_back()

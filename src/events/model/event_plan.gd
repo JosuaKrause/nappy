@@ -211,6 +211,11 @@ func enter_the_world(where: WhereItStands) -> void:
 func keep_in_the_world() -> void:
 	_kept_in_the_world = true
 
+## Lets streaming take this plan's instance out again once she is far enough from it, which
+## `keep_in_the_world()` stopped (`EventStreaming.let_go_of_within()`).
+func let_go_of_the_world() -> void:
+	_kept_in_the_world = false
+
 ## Whether something asked for this plan's instance to stay in the world for the rest of the day
 ## (`keep_in_the_world()`), which streaming asks before it takes the instance away.
 func is_kept_in_the_world() -> bool:

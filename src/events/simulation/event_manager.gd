@@ -837,6 +837,16 @@ func draw_round_her_start(at: Vector2) -> void:
 func keep_live(id: String, at: Vector2) -> EventInstance:
 	return _streaming.keep_live(id, at)
 
+## The planned instance of the row `id` inside `area`, put in the world and held there
+## (`EventStreaming.keep_live_within()`).
+func keep_live_within(id: String, area: Rect2) -> EventInstance:
+	return _streaming.keep_live_within(id, area)
+
+## Releases the hold `keep_live_within()` put on the row `id` inside `area`
+## (`EventStreaming.let_go_of_within()`).
+func let_go_of_within(id: String, area: Rect2) -> void:
+	_streaming.let_go_of_within(id, area)
+
 ## Takes today's plans of the rows `ids` inside `rect` out of the day
 ## (`EventStreaming.take_away_within()`), the units over `rect` drawn first
 ## (`_draw_the_ground_over()`).

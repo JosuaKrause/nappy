@@ -674,6 +674,8 @@ func _step_the_agents(delta: float) -> void:
 		agent.step(delta)
 	if _entry_hold.holds():
 		_park_the_held_cars()
+	elif _entry_hold.holds_a_patch():
+		_park_the_cars_in_the_patch()
 
 ## The tick's shared first half, whatever is driving it: the movers the crowd gives way to, the
 ## day's signal clock, the map's own pockets, the traffic queue and the walkers' doors, in that
@@ -1576,12 +1578,22 @@ func _tick_the_car_free_start(delta: float) -> void:
 
 ## **Holds new cars**: a car that would re-enter at the box's edge is parked instead, and every car
 ## nobody can see is parked at once; one in her view keeps driving and is parked when it leaves
-## the box (nothing vanishes in view). The cars stay parked until `let_cars_in()`.
+## the box (nothing vanishes in view). The cars stay parked until `let_cars_in()`. It covers
+## `hold_new_cars_in()`'s patch, which it replaces.
 func hold_new_cars() -> void:
 	_entry_hold.hold()
 	for agent: CrowdAgent in _agents.duplicate():
 		if agent.lane().kind() == CrowdAgent.Kind.CAR and agent.is_out_of_sight():
 			_park(agent)
+
+## **Holds the cars of one patch** of the city, a rectangle in world pixels, and no others: every car
+## inside it that nobody can see is parked at once and at every tick after, so none stands there
+## when the patch comes into view and none re-enters there; a car in view is left driving (nothing
+## vanishes in view), and every car outside the patch drives and re-enters as in play. The cars stay
+## parked until `let_cars_in()`; `hold_new_cars()` covers the patch and replaces it.
+func hold_new_cars_in(patch: Rect2) -> void:
+	_entry_hold.hold_in(patch)
+	_park_the_cars_in_the_patch()
 
 ## Lets cars in again, for good until the next hold: the parked cars re-enter through the ordinary
 ## recycle, one after another over `LET_IN_OVER` seconds.
@@ -1596,6 +1608,12 @@ func _park_every_car() -> void:
 			_park(agent)
 
 ## Parks the cars that met the hold when they would have been recycled, after the agents' step.
+func _park_the_cars_in_the_patch() -> void:
+	for agent: CrowdAgent in _agents.duplicate():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and _entry_hold.covers(agent.position) \
+				and agent.is_out_of_sight():
+			_park(agent)
+
 func _park_the_held_cars() -> void:
 	for agent: CrowdAgent in _agents.duplicate():
 		if agent.is_held_back():
@@ -1612,7 +1630,7 @@ func _park(agent: CrowdAgent) -> void:
 	_parked.append(agent)
 
 func _let_the_parked_in(delta: float) -> void:
-	if _entry_hold.holds() or _parked.is_empty():
+	if _entry_hold.holds() or _entry_hold.holds_a_patch() or _parked.is_empty():
 		return
 	_let_in_clock -= delta
 	if _let_in_clock > 0.0:

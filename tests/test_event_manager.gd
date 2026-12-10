@@ -45,6 +45,7 @@ func run(t: TestRunner) -> void:
 		_test_a_catch_by_the_vans_man_is_lost_to_the_van,
 		_test_the_instance_behind_a_crying_loss_landed_the_most,
 		_test_an_event_waits_until_she_is_near_it,
+		_test_a_row_held_live_in_an_area_stays_until_it_is_let_go,
 		_test_an_event_that_has_run_does_not_run_again,
 		_test_an_ambient_row_that_has_run_stays_spent,
 		_test_a_running_event_comes_back_where_it_got_to,
@@ -719,6 +720,37 @@ func _test_an_event_waits_until_she_is_near_it(t: TestRunner) -> void:
 			"an event streams in from further out (%.0f) than its own reach (%.0f), so it is "
 			% [Tuning.EVENT_STREAM_RADIUS, _widest_field()]
 			+ "never already on top of her when it appears")
+
+## **A row held live inside an area is in the world wherever she is, and only that row's plan inside
+## it** (`EventManager.keep_live_within()`, for the opening shot's view of a park she is not at): a
+## row of another kind standing beside it, and the same row elsewhere, stay out until she is near,
+## and once it is let go of (`let_go_of_within()`) streaming is by her again.
+func _test_a_row_held_live_in_an_area_stays_until_it_is_let_go(t: TestRunner) -> void:
+	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
+	var at := CrowdLanes.arterial_pavement(_stage.map())
+	var area := Rect2(at - Vector2(60.0, 60.0), Vector2(400.0, 120.0))
+	var held := EventPlan.new(Shipped.rows().by_id("squirrels"), at)
+	var beside := EventPlan.new(Shipped.rows().by_id("burning_building"), at + Vector2(200.0, 0.0))
+	var elsewhere := EventPlan.new(Shipped.rows().by_id("squirrels"),
+			at + Vector2(0.0, Tuning.EVENT_STREAM_RADIUS * 1.5))
+	var away := at - Vector2(Tuning.EVENT_STREAM_RADIUS * 4.0, 0.0)
+	_stage.events().start_recipe([held, beside, elsewhere] as Array[EventPlan], DaySpec.for_day(1),
+			1, away)
+	t.check(not held.is_in_the_world() and not beside.is_in_the_world(),
+			"she is far from all three, so none is in the world")
+	var live := _stage.events().keep_live_within("squirrels", area)
+	t.check(live != null and held.is_in_the_world() and _live(held) == live,
+			"holding the row in the area puts its plan there in the world now")
+	t.check(not beside.is_in_the_world() and not elsewhere.is_in_the_world(),
+			"and nothing else: not another row beside it, not the row elsewhere")
+	_stage.events().stream_around(away)
+	t.check(held.is_in_the_world() and _live(held) == live,
+			"it stays while she is far away, the very instance")
+	t.check(_stage.events().keep_live_within("burning_building", Rect2(at + Vector2(900.0, 900.0),
+			Vector2.ONE)) == null, "an area with none of the row in it holds nothing")
+	_stage.events().let_go_of_within("squirrels", area)
+	_stage.events().stream_around(away)
+	t.check(not held.is_in_the_world(), "let go of, it goes out as she is beyond its radius")
 
 func _widest_field() -> float:
 	var widest := 0.0

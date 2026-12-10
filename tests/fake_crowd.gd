@@ -22,6 +22,7 @@ var _fake_started: Array[Dictionary] = []
 var _fake_gates: Array[GateState] = []
 var _fake_stretches := 0
 var _fake_car_free_start: CarFreeStart = null
+var _fake_patches: Array[Rect2] = []
 
 ## A crowd that notes its asks as lines of `asked`, the list a suite shares among its stand-ins.
 func _init(asked: Array[String] = []) -> void:
@@ -62,6 +63,15 @@ func start_day(day: int, _rng: RandomNumberGenerator, focus := Vector2.INF,
 ## Overrides Crowd.hold_new_cars.
 func hold_new_cars() -> void:
 	_fake_asked.append("crowd hold_new_cars")
+
+## Overrides Crowd.hold_new_cars_in.
+func hold_new_cars_in(patch: Rect2) -> void:
+	_fake_asked.append("crowd hold_new_cars_in")
+	_fake_patches.append(patch)
+
+## The patches `hold_new_cars_in()` was asked for, in order.
+func patches_held() -> Array[Rect2]:
+	return _fake_patches
 
 ## Overrides Crowd.let_cars_in.
 func let_cars_in() -> void:

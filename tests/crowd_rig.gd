@@ -89,6 +89,7 @@ const PARTS := {
 		"_test_the_morning_is_unpacked_before_the_first_frame",
 		"_test_the_morning_is_indexed_before_the_first_frame",
 		"_test_held_cars_are_parked_and_let_back_in",
+		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1770,6 +1771,58 @@ func _test_held_cars_are_parked_and_let_back_in(t: TestRunner) -> void:
 	_advance(Crowd.LET_IN_OVER + 2.0)
 	t.check(_cars_on_the_road() == all,
 			"let in, every parked car is back on the road (%d of %d)" % [_cars_on_the_road(), all])
+
+## **Holding one patch parks the cars nobody can see inside it, at once and at every tick after, and
+## no others**: a car in her view inside it keeps driving, every car outside it drives and
+## re-enters as in play, and `hold_new_cars()` then covers the patch and the whole city's cars are
+## held. A recycle lands at the box's edge, out of her view, so a car landing inside the patch is
+## the case the tick's own sweep catches: without `Crowd._park_the_cars_in_the_patch()` in the
+## tick the cars come back into the patch; without the `_let_the_parked_in()` guard the parked ones
+## come straight back.
+func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var patch := Rect2(at + Vector2(-2000.0, -2000.0), Vector2(2000.0, 4000.0))
+	var inside := _cars_out_of_sight_in(patch)
+	var outside := _cars_on_the_road() - inside
+	t.check(inside >= 2 and outside >= 2,
+			"day 1 has cars out of sight in the patch and cars outside it to tell apart (%d in, %d out)"
+			% [inside, outside])
+	var in_view := _cars_in_view_of(at)
+	crowd.hold_new_cars_in(patch)
+	t.check(_cars_out_of_sight_in(patch) == 0 and _cars_on_the_road() == outside,
+			"holding the patch parks the cars out of sight inside it and no others (%d left, %d expected)"
+			% [_cars_on_the_road(), outside])
+	var still_driving := true
+	for car in in_view:
+		still_driving = still_driving and crowd.agents().has(car)
+	t.check(still_driving, "and no car in her view")
+	var strays := 0
+	var outside_at_the_end := 0
+	for second in 45:
+		_advance(1.0)
+		strays += _cars_out_of_sight_in(patch)
+	outside_at_the_end = _cars_on_the_road()
+	t.check(strays == 0, "no car stands out of sight in the patch for 45 s (%d car-seconds)" % strays)
+	t.check(outside_at_the_end >= 2,
+			"the cars outside it keep driving and re-entering (%d on the road)" % outside_at_the_end)
+	crowd.hold_new_cars()
+	t.check(_cars_on_the_road() == _cars_in_view_of(at).size(),
+			"the whole city's hold covers the patch: only the cars in her view are left (%d of %d)"
+			% [_cars_on_the_road(), _cars_in_view_of(at).size()])
+	crowd.let_cars_in()
+
+## How many cars are out of sight inside `patch`.
+func _cars_out_of_sight_in(patch: Rect2) -> int:
+	var count := 0
+	for agent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and patch.has_point(agent.position) \
+				and agent.is_out_of_sight():
+			count += 1
+	return count
 
 ## **A morning started held has its cars parked**, none standing near her door, and the next
 ## morning, started after the cars are let in, is full again.
