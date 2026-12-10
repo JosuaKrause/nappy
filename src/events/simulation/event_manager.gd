@@ -913,8 +913,7 @@ func ambient_ground(within: Rect2) -> Array[Rect2]:
 				ground.append(stands_on)
 	return ground
 
-## The day's plan, for the readouts and the telemetry. Not for anything that acts on it but
-## `ambient_ground()`, which asks where a plan stands.
+## The day's plan, for the readouts and the telemetry. Not for anything that acts on it.
 func plans() -> Array[EventPlan]:
 	return _walk_events.plans()
 
