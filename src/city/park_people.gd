@@ -112,7 +112,7 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 	if not layout or not layout.has_open_ground():
 		return found
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("park people:%d:%d:%d" % [map.city_seed(), block.x, block.y])
+	rng.seed = hash("park_people:%d:%d:%d" % [map.city_seed(), block.x, block.y])
 	var taken: Array[Rect2] = standing.duplicate()
 	var open := layout.open_ground()
 	var block_area := float(Tuning.BLOCK_SIZE * Tuning.BLOCK_SIZE)
