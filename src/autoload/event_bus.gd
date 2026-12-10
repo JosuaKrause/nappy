@@ -281,22 +281,3 @@ signal thought_taken_down()
 ## by her doing what it asks: said once per bubble, as the fade begins, so the HUD fades her words over
 ## the same seconds and the two leave together. `thought_taken_down` follows when they are gone.
 signal thought_leaving(seconds: float)
-## The standing thought became obsolete: her doing what it asks, or its thing being behind her, began its
-## last second (`HintWatch`, where the run log writes "obsolete after N s"). Said once per obsolescence,
-## never for a thought that is not standing. The HUD releases a thought's words for the glow's line at once
-## (`HudLines`), since obsolete words ask nothing more of her.
-signal thought_obsolete()
-## A thing's rim is drawn or is no longer: its noise reaches her above `ExcitementHalo.CONTRIBUTION_FLOOR`
-## where she stands, at any strength down to the floor of one. `thing` is the instance id of the source's
-## body, the id `thought_put_up` carries for the thing a thought is about. Said by `ExcitementHalo` when a
-## source is first told a strength above zero and when it is told zero, never twice for one change.
-signal rim_drawn(thing: int, drawn: bool)
-## The glow's line (the teaching line's sentence on what a rim means, `HudLines`) goes up: `cross` is whether it
-## is the cross text, which adds why she crosses, and not the plain one. Said once as it goes up, for the run
-## log's `cue` line (`TelemetryObserver`); nothing in the HUD hears it.
-signal glow_line_said(cross: bool)
-## The glow's line ends, its three seconds out or a thought that asks a move taking the line from it: `cross` as
-## in `glow_line_said`, `seconds` how long it was shown (the seconds it stood under the run lesson and under a pause are not
-## shown), and `given_back` whether it was shown too briefly to count and its show went back to the run's
-## ledger. Said once for each `glow_line_said`: a line standing when the day ends is ended then.
-signal glow_line_ended(cross: bool, seconds: float, given_back: bool)

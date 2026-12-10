@@ -48,13 +48,6 @@ static func id_of(kind: Kind) -> StringName:
 			return &"fine_quiet"
 	return &""
 
-## The case whose id is `id` (`NONE` for an id no case has), as `EventBus.thought_put_up` carries it.
-static func kind_of(id: StringName) -> Kind:
-	for kind: Kind in Kind.values():
-		if kind != Kind.NONE and id_of(kind) == id:
-			return kind
-	return Kind.NONE
-
 ## The cases whose thing is one to avoid: its thought carries the sound lines.
 static func to_avoid() -> Array[Kind]:
 	return [Kind.CROSS, Kind.BETWEEN, Kind.KEEP_AWAY, Kind.NOT_THAT_WAY]

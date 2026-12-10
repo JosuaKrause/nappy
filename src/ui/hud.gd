@@ -58,7 +58,6 @@ var _run: RunState
 ## draws both lines at once, and by a test that builds one.
 func use_run(run: RunState) -> void:
 	_run = run
-	_lines = HudLines.new(run.hints(), _lessons_learned, EventBus)
 
 ## Hands the HUD the canvas its words are drawn once through ahead of their labels
 ## (`_warm_the_words_of_the_touch()`). The HUD makes its own; a suite hands one that writes down
@@ -123,12 +122,9 @@ func _ready() -> void:
 	EventBus.city_went_quiet.connect(_on_city_went_quiet)
 	EventBus.event_telegraphed.connect(_on_event_telegraphed)
 	EventBus.controls_chosen.connect(_on_controls_chosen)
-	EventBus.day_ended.connect(_on_day_ended)
 	EventBus.thought_put_up.connect(_on_thought_put_up)
 	EventBus.thought_taken_down.connect(_on_thought_taken_down)
 	EventBus.thought_leaving.connect(_on_thought_leaving)
-	EventBus.thought_obsolete.connect(_on_thought_obsolete)
-	EventBus.rim_drawn.connect(_on_rim_drawn)
 	_warm_the_thoughts()
 
 	_baby = get_tree().get_first_node_in_group("baby") as Baby
@@ -313,12 +309,6 @@ func _on_controls_chosen(joystick: bool, _by_key: bool) -> void:
 	if _run.header().day() == 1:
 		_say_the_walking_lesson(joystick)
 
-## A day's end ends a glow line still standing, so its shows are given back if it was shown for under
-## a second (`HudLines.end_the_day()`), and the labels follow.
-func _on_day_ended(_day: int, _result: GameEnums.DayResult, _cause: String, _elapsed: float) -> void:
-	_lines.end_the_day()
-	_show_the_lines()
-
 ## How the run lessons put it. *(2026-10-04, the player, inbox #533: "joystick run should now say
 ## hold <run button> or double tap to run where it makes sense".)* The joystick scheme draws a run
 ## button from the first frame of play, so there the line shows it; the tap scheme draws none, so
@@ -340,8 +330,8 @@ func _say(line: String, seconds: float, kind := HudLines.Teach.PLAIN) -> void:
 # together, and follow the cloud with no tail of their own, whether or not the control lessons are learned,
 # since the bubble is rationed by the run's `HintLedger`.
 
-## Which of her words and the teaching line stands, handed the run's ledger when the run is (`use_run()`).
-var _lines: HudLines
+## Which of her words and the teaching line stands.
+var _lines := HudLines.new()
 ## What each label shows now, so a label is laid out again only when its line changes.
 var _teaching_shown := ""
 var _words_shown := ""
@@ -358,20 +348,9 @@ func _on_thought_taken_down() -> void:
 func _on_thought_leaving(seconds: float) -> void:
 	_lines.the_cloud_is_leaving(seconds)
 
-func _on_thought_obsolete() -> void:
-	_lines.the_thought_is_obsolete()
-	_show_the_lines()
-
-func _on_rim_drawn(thing: int, drawn: bool) -> void:
-	_lines.rim_is_drawn(thing, drawn)
-	_show_the_lines()
-
-## Puts on each label what `HudLines` says it shows, the glow's line broken between its sentences where it
-## must wrap.
+## Puts on each label what `HudLines` says it shows.
 func _show_the_lines() -> void:
 	var teaching := _lines.teaching_line()
-	if _lines.shows_the_glow():
-		teaching = SentenceLines.break_for_help(teaching, _teach)
 	if teaching != _teaching_shown:
 		_teaching_shown = teaching
 		_teach.show_line(teaching)
@@ -382,7 +361,7 @@ func _show_the_lines() -> void:
 		_thought.show_line(words)
 	_thought.modulate.a = _lines.words_alpha()
 
-## Draws every line a thought can say once, and the glow's lines, ahead of its first show, through the font,
+## Draws every line a thought can say once ahead of its first show, through the font,
 ## size and outline the label that shows it draws with, so its first show costs no long frame (`GlyphWarmUp`).
 func _warm_the_thoughts() -> void:
 	var oversampling := get_viewport().get_oversampling()
@@ -390,10 +369,6 @@ func _warm_the_thoughts() -> void:
 		_glyphs.draw_once(_thought.get_theme_font("normal_font"), line,
 				_thought.get_theme_font_size("normal_font_size"),
 				_thought.get_theme_constant("outline_size"), oversampling)
-	for line: String in [Texts.GLOW_LESSON, Texts.GLOW_LESSON_CROSS]:
-		_glyphs.draw_once(_teach.get_theme_font("normal_font"), line,
-				_teach.get_theme_font_size("normal_font_size"),
-				_teach.get_theme_constant("outline_size"), oversampling)
 
 ## The escape's two hint lines — *"Escape the building"* and *"Escape the city"*, each section's own
 ## words (`DaySpec.title()`) — said by `main` every time a section is engaged, a first entry, a retry

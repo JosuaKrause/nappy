@@ -322,7 +322,6 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_says_the_shows_each_hint_has_left(t)
 	await _test_a_bubble_she_makes_obsolete_stands_its_second_and_fades_out(t)
 	await _test_an_obsolete_bubble_has_its_time_back_until_the_fade_begins(t)
-	await _test_the_bus_says_once_that_a_thought_is_obsolete(t)
 	await _test_a_bubble_fades_over_the_last_of_its_time_and_says_so_once(t)
 	await _test_an_untrue_arrow_comes_off_at_once_and_the_bubble_goes_after_its_second(t)
 	await _test_a_true_arrow_stays_to_the_end(t)
@@ -760,29 +759,6 @@ func _test_an_obsolete_bubble_has_its_time_back_until_the_fade_begins(t: TestRun
 	await _frames(t, 20)
 	t.check(not bubble.is_shown_now() and leaving.size() == 1,
 			"she stops once it fades: it goes all the same (%s)" % [leaving])
-	_finish(her, watch)
-	bus.free()
-
-## **The bus says once that the standing thought is obsolete**, where the run log writes "obsolete after N s": the
-## HUD releases her words for the glow's line at that moment. A thought that is not obsolete says nothing.
-func _test_the_bus_says_once_that_a_thought_is_obsolete(t: TestRunner) -> void:
-	var bus := _BUS.new()
-	var said: Array[bool] = []
-	bus.thought_obsolete.connect(func() -> void: said.append(true))
-	var cue := _Cue.new(HintKind.Kind.USE_ZEBRA, true, true)
-	var bubble := _Bubble.new()
-	var watch := _watch(t, [cue] as Array[HintWatcher], [], bubble, HintWatch.SHOW_SECONDS, 0.0,
-			HintLedger.new(), bus, 1.0, 0.1)
-	var her := _her(t)
-	watch.use_player(her)
-	await _frames(t, 6)
-	t.check(said.is_empty(), "a thought that stands and is not obsolete says nothing")
-	cue.stop()
-	cue.be_obsolete()
-	await _frames(t, 6)
-	t.check(said.size() == 1, "it says so when its test starts to hold (%d)" % said.size())
-	await _frames(t, 10)
-	t.check(said.size() == 1, "and only once while it holds (%d)" % said.size())
 	_finish(her, watch)
 	bus.free()
 

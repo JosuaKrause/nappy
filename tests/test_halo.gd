@@ -28,8 +28,6 @@ extends RefCounted
 ## `draw` signal, which a headless run emits like any other.
 
 const HaloRig = preload("res://tests/halo_rig.gd")
-## The bus's script, so the bus a halo is handed has a class.
-const _BUS := preload("res://src/autoload/event_bus.gd")
 const STEP := 1.0 / 60.0
 ## The fewest frames the rim-budget walk takes, so it fills the budget at any frame length.
 const WALK_FRAMES := 40
@@ -43,7 +41,6 @@ func run(t: TestRunner) -> void:
 	await _test_a_weak_source_is_left_out(t)
 	await _test_a_source_above_the_floor_is_selected(t)
 	await _test_it_goes_to_zero_out_of_reach(t)
-	await _test_a_rim_is_said_drawn_when_first_told_and_gone_when_told_zero(t)
 	await _test_the_cap_keeps_the_strongest(t)
 	_test_landed_accumulates_and_decays(t)
 	_test_net_landed_shares_decay_by_proportion(t)
@@ -181,48 +178,6 @@ func _test_it_goes_to_zero_out_of_reach(t: TestRunner) -> void:
 	var far := Vector2(def.heard_within() + 1.0, 0.0)
 	t.check((await HaloRig.lit_among(t, [instance.source()], far)).is_empty(),
 			"a field she has walked out of contributes nothing, so nothing is drawn for it")
-	instance.free()
-
-# ------------------------------------------------------------------ the bus ---
-
-## **The halo says which rims are drawn** (`EventBus.rim_drawn`, which the HUD's glow line reads): when a source's rim
-## is first told a strength above zero (the floor strength too, a source that has landed nothing yet) and when it is
-## told zero, with its body's instance id, and never twice for one change.
-func _test_a_rim_is_said_drawn_when_first_told_and_gone_when_told_zero(t: TestRunner) -> void:
-	var instance := _instance_at(_def("said", 10.0), Vector2.ZERO)
-	var source := instance.source()
-	var body: Node2D = source.body()
-	source.use_rim(HaloRig.ToldRim.new(SourceRim.new(func() -> EntityHalo:
-			var halo := EntityHalo.new(func(_canvas: CanvasItem) -> void: pass,
-					func() -> float: return 0.0)
-			body.add_child(halo)
-			return halo)))
-	var set := HaloRig.ListSet.new()
-	set.sources.append(source)
-	var player := Node2D.new()
-	t.add_child(player)
-	var baby := HaloRig.DecayedBaby.new()
-	var bus := _BUS.new()
-	var said: Array[Array] = []
-	bus.rim_drawn.connect(func(thing: int, drawn: bool) -> void: said.append([thing, drawn]))
-	var halo := ExcitementHalo.new()
-	var sets: Array[ExcitementSources] = [set]
-	halo.setup(sets, player, baby)
-	halo.use_bus(bus)
-	t.add_child(halo)
-	for _frame in 4:
-		await t.get_tree().process_frame
-	t.check(said == [[instance.get_instance_id(), true]],
-			"a source that clears the floor is said drawn once, at its floor strength, by its body's id (%s)" % [said])
-	player.global_position = Vector2(instance.heard_within() + 1.0, 0.0)
-	for _frame in 4:
-		await t.get_tree().process_frame
-	t.check(said == [[instance.get_instance_id(), true], [instance.get_instance_id(), false]],
-			"and said gone once when told zero, never twice for one change (%s)" % [said])
-	halo.free()
-	player.free()
-	baby.free()
-	bus.free()
 	instance.free()
 
 # ------------------------------------------------------------------- the cap ---

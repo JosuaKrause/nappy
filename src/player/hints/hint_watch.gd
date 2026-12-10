@@ -303,8 +303,6 @@ func _follow_the_obsolescence(obsolete: bool, seconds: float) -> void:
 		_stood_when_obsolete = _show_seconds - _left
 		_trace.note("cue", "thought bubble: %s obsolete after %.2f s" % [
 				HintKind.id_of(_showing.kind()), _show_seconds - _left])
-		if is_instance_valid(_bus):
-			_bus.thought_obsolete.emit()
 
 ## How long the showing bubble has left: its show's time, or its obsolete second's if that is less.
 func _time_left() -> float:

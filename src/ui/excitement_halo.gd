@@ -176,19 +176,6 @@ func setup(sets: Array[ExcitementSources], player: Node2D, baby: Baby) -> void:
 func use_frame_timing(timing: FrameTiming) -> void:
 	_timing = timing
 
-## The event bus script, so the bus handed on has a class.
-const _BUS := preload("res://src/autoload/event_bus.gd")
-## The bus a rim drawn or gone is said on (`EventBus.rim_drawn`), handed in by `use_bus()`; none says
-## nothing.
-var _bus: _BUS = null
-## The instance ids of the bodies whose rim was last told a strength above zero, as dictionary keys: what
-## `_say_the_rims()` compares the next frame with, so a rim is said once for each change.
-var _drawn := {}
-
-## Hands the halo the bus it says which rims are drawn on (`EventBus.rim_drawn`): `main` hands the game's.
-func use_bus(bus: _BUS) -> void:
-	_bus = bus
-
 ## Every frame: tell every candidate where she is standing, pick the sources, tell each one's rim
 ## how bright it reads and what colour it is, and tell everything else zero.
 ##
@@ -230,7 +217,6 @@ func _process(_delta: float) -> void:
 ## Picking the rims and predicting the carets, timed under `FrameTiming.CUES`.
 func _pick_and_predict() -> void:
 	if _sets.is_empty() or not _player or not _baby:
-		_say_the_rims({})
 		return
 	var here := _player.global_position
 	var player_velocity := (_player as CharacterBody2D).velocity \
@@ -282,7 +268,6 @@ func _pick_and_predict() -> void:
 			if going:
 				going.release()
 	var holders := {}
-	var lit := {}
 	for source: ExcitementSource in _candidates:
 		source.set_expected_horizon(total_landing, decay_taken)
 		if picked_set.has(source):
@@ -325,20 +310,4 @@ func _pick_and_predict() -> void:
 			holders[source] = true
 		var net := ExcitementSource.net_landed(source.landed(), total_landed, decay)
 		rim.set_strength(_magnitude_for(net), _colour_for(net))
-		lit[source.body().get_instance_id()] = true
 	_holders = holders
-	_say_the_rims(lit)
-
-## Says on the bus which bodies' rims were told a strength above zero (`lit`, by instance id) since the
-## last frame and which were told zero: a rim at its floor strength is drawn too, and a change is said once.
-func _say_the_rims(lit: Dictionary) -> void:
-	var before := _drawn
-	_drawn = lit
-	if not is_instance_valid(_bus):
-		return
-	for id: int in lit:
-		if not before.has(id):
-			_bus.rim_drawn.emit(id, true)
-	for id: int in before:
-		if not lit.has(id):
-			_bus.rim_drawn.emit(id, false)

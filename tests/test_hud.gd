@@ -59,13 +59,10 @@ func run(t: TestRunner) -> void:
 	await _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls(t)
 	_test_every_thought_fits_its_label_on_one_line(t)
 	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
-	await _test_the_glow_line_takes_the_line_from_her_words(t)
 	await _test_no_line_clock_runs_while_the_tree_is_paused(t)
-	await _test_a_paused_glow_line_is_neither_spent_nor_put_up(t)
+	await _test_her_words_do_not_fade_while_the_tree_is_paused(t)
 	await _test_the_announcement_waits_out_a_pause(t)
-	await _test_the_days_end_ends_a_standing_glow_line(t)
 	await _test_the_walking_lesson_chosen_behind_the_shot_is_whole_when_play_begins(t)
-	_test_the_glow_lines_fit_the_teaching_line_and_are_drawn_ahead(t)
 	_release_actions()
 
 ## A HUD configured as `main` configures it, before it enters the tree: `debug` false is the release
@@ -1018,27 +1015,6 @@ func _test_every_thought_is_drawn_once_ahead_of_its_first_show(t: TestRunner) ->
 				"'%s' is drawn ahead of its show with the size and outline its label has" % line)
 	hud.free()
 
-## **The glow's line takes the line from her words** (`HudLines`): a thing to cross for stands in a thought, its
-## rim is drawn and its words are obsolete, so the teaching label says what a glow means and the words label
-## says nothing; it is counted in the run's ledger, once.
-func _test_the_glow_line_takes_the_line_from_her_words(t: TestRunner) -> void:
-	var run := _run_on(1)
-	var hud := _hud(t, run)
-	var teach := _teach(hud)
-	var thought := _thought(hud)
-	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
-	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.CROSS), 77)
-	EventBus.rim_drawn.emit(77, true)
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_CROSS_AT_THE_CROSSWALK and teach.get_parsed_text() == "",
-			"a drawn rim does not raise the glow's line before her words have stood two seconds")
-	EventBus.thought_obsolete.emit()
-	t.check(teach.get_parsed_text().replace("\n", " ") == Texts.GLOW_LESSON_CROSS and thought.get_parsed_text() == "",
-			"the thought obsolete, the glow's line takes the line: the cross text, her words gone")
-	t.check(not run.hints().has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN),
-			"and the run's ledger counts it")
-	hud.free()
-	await t.get_tree().process_frame
-
 # ------------------------------------------------------------------- the pause ---
 # The HUD keeps running under a pause (it inherits `PROCESS_MODE_ALWAYS` from `main`), so a paused case sets
 # the suite's HUD and its stopwatch to that mode, as `main` does for the HUD: neither the runner nor the suite
@@ -1060,14 +1036,6 @@ func _stand_paused(t: TestRunner, hud: Hud, watch: Stopwatch, seconds: float) ->
 func _stand_playing(t: TestRunner, watch: Stopwatch, seconds: float) -> void:
 	await _stand(t, watch, seconds, func() -> bool: return false)
 
-## A thing to cross for stands in her thought with its rim drawn and the thought obsolete: the moment the
-## glow's cross line goes up.
-func _cross_moment(thing := 77) -> void:
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WALK_WIDE), Vector2i.ZERO,
-			SeenCase.id_of(SeenCase.Kind.CROSS), thing)
-	EventBus.rim_drawn.emit(thing, true)
-	EventBus.thought_obsolete.emit()
-
 ## **No line's clock runs while the tree is paused**: a line the pause covers keeps the seconds it had left, and
 ## shows whole when play goes on.
 func _test_no_line_clock_runs_while_the_tree_is_paused(t: TestRunner) -> void:
@@ -1087,55 +1055,20 @@ func _test_no_line_clock_runs_while_the_tree_is_paused(t: TestRunner) -> void:
 	hud.free()
 	await t.get_tree().process_frame
 
-## **A paused second is not a second shown**: a glow line the pause covers is not spent (it ends after the
-## seconds it had left, counted as shown), and one whose moment has not come is not put up under the pause.
-func _test_a_paused_glow_line_is_neither_spent_nor_put_up(t: TestRunner) -> void:
-	var said: Array[bool] = []
-	var ended: Array[Array] = []
-	var on_said := func(cross: bool) -> void: said.append(cross)
-	var on_ended := func(cross: bool, seconds: float, given_back: bool) -> void:
-		ended.append([cross, seconds, given_back])
-	EventBus.glow_line_said.connect(on_said)
-	EventBus.glow_line_ended.connect(on_ended)
-
-	var run := _run_on(1)
-	var hud := _hud(t, run)
+## **Her words' fade counts seconds of play** as the teaching line does: the cloud begins its last 0.4 seconds, a
+## pause of a whole second leaves her words whole, and the same seconds of play fade them out.
+func _test_her_words_do_not_fade_while_the_tree_is_paused(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
 	var watch := Stopwatch.new()
 	t.add_child(watch)
-	var teach := _teach(hud)
-	_cross_moment()
-	t.check(said == [true], "the cross line is said going up (%s)" % [said])
-	await _stand_playing(t, watch, 0.5)
-	await _stand_paused(t, hud, watch, 4.0)
-	t.check(teach.get_parsed_text().replace("\n", " ") == Texts.GLOW_LESSON_CROSS and ended.is_empty(),
-			"the line still stands after a pause longer than its three seconds, and has not ended (%s)" % [ended])
-	await _stand(t, watch, 4.0, func() -> bool: return not ended.is_empty())
-	t.check(ended.size() == 1 and ended[0][0] == true and not ended[0][2]
-			and float(ended[0][1]) >= HudLines.GLOW_LINE_SECONDS and float(ended[0][1]) < HudLines.GLOW_LINE_SECONDS + 0.5,
-			"it ends once, with its three seconds of play shown and its show kept (%s)" % [ended])
-	watch.free()
-	hud.free()
-	await t.get_tree().process_frame
-
-	said.clear()
-	ended.clear()
-	run = _run_on(1)
-	hud = _hud(t, run)
-	watch = Stopwatch.new()
-	t.add_child(watch)
-	teach = _teach(hud)
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WALK_WIDE), Vector2i.ZERO,
-			SeenCase.id_of(SeenCase.Kind.CROSS), 77)
-	EventBus.rim_drawn.emit(77, true)
-	await _stand_playing(t, watch, 1.0)
-	await _stand_paused(t, hud, watch, 3.0)
-	t.check(said.is_empty() and teach.get_parsed_text() == "",
-			"her words' two seconds do not run out under a pause: the glow's line is not put up (%s)" % [said])
-	t.check(run.hints().has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN)
-			and run.hints().has_shows_left(HudLines.GLOW_CROSS_HINT, HudLines.GLOW_SHOWS_A_RUN),
-			"and the run's ledger still has both of its shows")
-	EventBus.glow_line_said.disconnect(on_said)
-	EventBus.glow_line_ended.disconnect(on_ended)
+	var thought := _thought(hud)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	EventBus.thought_leaving.emit(0.4)
+	await _stand_paused(t, hud, watch, 1.0)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK and is_equal_approx(thought.modulate.a, 1.0),
+			"her words stand whole through a pause longer than their fade")
+	await _stand_playing(t, watch, 0.6)
+	t.check(thought.modulate.a < 0.05, "and fade out over the seconds of play (%.2f)" % thought.modulate.a)
 	watch.free()
 	hud.free()
 	await t.get_tree().process_frame
@@ -1163,34 +1096,6 @@ func _test_the_announcement_waits_out_a_pause(t: TestRunner) -> void:
 	hud.free()
 	stroller.free()
 
-## **A day's end ends a standing glow line**: the label no longer shows it, it is said ended, and a line
-## shown under a second has its shows back in the run's ledger.
-func _test_the_days_end_ends_a_standing_glow_line(t: TestRunner) -> void:
-	var ended: Array[Array] = []
-	var on_ended := func(cross: bool, seconds: float, given_back: bool) -> void:
-		ended.append([cross, seconds, given_back])
-	EventBus.glow_line_ended.connect(on_ended)
-	var run := _run_on(1)
-	var hud := _hud(t, run)
-	var watch := Stopwatch.new()
-	t.add_child(watch)
-	var teach := _teach(hud)
-	_cross_moment()
-	await _stand_playing(t, watch, 0.5)
-	t.check(teach.get_parsed_text().replace("\n", " ") == Texts.GLOW_LESSON_CROSS,
-			"the glow's line stands as the day ends")
-	EventBus.day_ended.emit(1, GameEnums.DayResult.WON, "", 10.0)
-	t.check(teach.get_parsed_text() == "", "the day's end takes it off the label")
-	t.check(ended.size() == 1 and ended[0][0] == true and ended[0][2] == true and float(ended[0][1]) < 1.0,
-			"it is said ended, shown under a second and given back (%s)" % [ended])
-	t.check(run.hints().has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN)
-			and run.hints().has_shows_left(HudLines.GLOW_CROSS_HINT, HudLines.GLOW_SHOWS_A_RUN),
-			"and both ids have their show again in the run's ledger")
-	EventBus.glow_line_ended.disconnect(on_ended)
-	watch.free()
-	hud.free()
-	await t.get_tree().process_frame
-
 ## **The walking lesson chosen behind the opening shot is whole when play begins**: the title and the shot
 ## hold the tree paused, so the line said at the choice keeps its full seven seconds.
 func _test_the_walking_lesson_chosen_behind_the_shot_is_whole_when_play_begins(t: TestRunner) -> void:
@@ -1206,31 +1111,3 @@ func _test_the_walking_lesson_chosen_behind_the_shot_is_whole_when_play_begins(t
 	watch.free()
 	hud.free()
 	await t.get_tree().process_frame
-
-## Both glow lines fit the teaching label (one line, or sentences each of which does), and are drawn once ahead
-## of their first show with the size and outline that label draws with.
-func _test_the_glow_lines_fit_the_teaching_line_and_are_drawn_ahead(t: TestRunner) -> void:
-	var hud: Hud = HUD_SCENE.instantiate()
-	hud.configure(true, false, false)
-	hud.use_touch(false)
-	hud.use_run(_run_on(1))
-	var canvas := RecordingScratchCanvas.new()
-	hud.use_scratch_canvas(canvas)
-	t.add_child(hud)
-	var teach := _teach(hud)
-	var font_size: int = teach.get_theme_font_size("normal_font_size")
-	var width: float = teach.custom_minimum_size.x
-	var drawn := {}
-	for written in canvas.written():
-		var text: String = written[0]
-		drawn[text] = [written[1], written[2]]
-	var as_the_label_draws: Array = [font_size, teach.get_theme_constant("outline_size")]
-	for line: String in [Texts.GLOW_LESSON, Texts.GLOW_LESSON_CROSS]:
-		var broken := SentenceLines.break_for_help(line, teach)
-		t.check(broken.replace("\n", " ") == line, "'%s' only gains a break" % line)
-		for part: String in broken.split("\n"):
-			var w := ThemeDB.fallback_font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-			t.check(w <= width, "'%s' fits the teaching line (%d px of %d)" % [part, int(w), int(width)])
-		t.check(drawn.get(line, []) == as_the_label_draws,
-				"'%s' is drawn ahead of its show with the size and outline the teaching label has" % line)
-	hud.free()
