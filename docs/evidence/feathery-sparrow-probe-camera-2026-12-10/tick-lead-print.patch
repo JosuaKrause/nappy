@@ -1,0 +1,14 @@
+diff --git i/src/player/camera_tick_place.gd w/src/player/camera_tick_place.gd
+index 66260fc75..85bc154e3 100644
+--- i/src/player/camera_tick_place.gd
++++ w/src/player/camera_tick_place.gd
+@@ -44,6 +44,9 @@ func hold_now() -> void:
+ 	_travel = travel
+ 	_place = place
+ 	_held = true
++	if OS.get_environment("TICK_LEAD") != "":
++		var body := _camera.get_parent() as Node2D
++		print("TICKLEAD %d %.3f %.3f" % [Engine.get_physics_frames(), place.x - body.global_position.x, place.y - body.global_position.y])
+ 
+ ## Holds `place` as the tick's, for a caller that has just put the camera somewhere outright
+ ## (`Stroller.reset_at()`), where the picture does not travel from the place it left (the camera's

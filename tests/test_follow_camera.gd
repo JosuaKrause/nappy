@@ -11,7 +11,13 @@ extends RefCounted
 ## south, where the look-ahead is squashed by `Stroller.OBLIQUE_Y` (the lead is 46 px at rest on the full
 ## look-ahead, 32.2 px on the squashed one, less the 18 px the camera trails her by at that speed). A stroller
 ## walked on a headless run's frames leads her 39 px, the drawn camera's smoothing running on the frames' own
-## deltas, so the headless game is no measure of it.
+## deltas, so the headless game is no measure of it (that 39 px was read once, by a suite not kept).
+##
+## **Steady walk only: the start from rest, the run and the turn are not measured** against the drawn camera
+## (the evidence folder of feathery-sparrow's probe-camera item says how a reading is made again). The east and
+## west, north and south and the squashed-axis checks hold by construction, since the rig's lead is linear in her
+## facing and `Stroller.OBLIQUE_Y` is below 1: they catch a sign error in the rig, and they do not say that the
+## game leads her alike both ways, which no windowed number here measures.
 ##
 ## Not combined: the camera is the rig's own `FollowCamera`, handed a plain body and a camera that is not
 ## the viewport's, and no city is built.
