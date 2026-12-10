@@ -11,7 +11,7 @@ extends RefCounted
 ## obstacles to avoid and which are harmless (the plan's section 3.3).
 
 enum Kind {
-	## Loud, reaches her way, the far sidewalk is past its reach and open, a crosswalk is near.
+	## Loud, reaches her way, the far sidewalk is open and no louder than walking recovers there, a crosswalk is near.
 	CROSS,
 	## Loud, reaches her way, and none of the above.
 	KEEP_AWAY,
