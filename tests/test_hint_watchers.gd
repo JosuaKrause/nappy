@@ -1617,6 +1617,8 @@ func _seen_thing(at: Vector2, rate: float, row: String) -> _Door:
 	thing.loudest_rate = rate
 	thing.loudest_reach = 1000.0
 	thing.row_name = row
+	if row == "scaffold":
+		thing.thought_spec = ThoughtSpec.harmless_quiet()
 	return thing
 
 ## A watcher over a walk she has begun at `her`, with the thing in sight.
