@@ -891,7 +891,8 @@ wedging against it.
 ### The car-free start
 
 Day 1 starts with no new cars (`DaySpec.starts_car_free()`, `CarFreeStart`, `src/crowd/car_free_start.gd`): the title keeps the
-traffic it drives today, and from the first frame of the opening shot (below), or from the first tick
+traffic it drives today, the opening shot's pan keeps it too, with a patch held round her door (below), and from the
+hand-over that ends the shot (`Main._on_opening_shot_finished()`), or from the first tick
 of play where no shot plays, a car that would re-enter the crowd's box
 is **parked** instead (`Crowd.hold_new_cars()`: out of the simulation and the tree, drawn nowhere,
 holding no slot, since the traffic index, the junction boxes and the gates are rebuilt each tick
@@ -950,16 +951,70 @@ door's swing with its open picture, with no flag).
   open, the day's clock and her control begin, and the door shuts behind her in the first moments of
   her walk (`swing_shut()`), so the door delays no play beyond its open beat. A skip opens the door and
   hands the view back in the same frame, her ground and buildings already laid in it, and the door
-  still shuts behind her. A day that opens on no
+  still shuts behind her, with no fade. A day that opens on no
   shot leaves the door as it is, and a sealed door is never opened. The swing is a picture swap on the
   one sprite, as the raid's seal is; no sound is played.
-- **No cars are near her door when the view comes back.** `Crowd.hold_new_cars()` runs on the shot's
-  first frame, once the crowd's box follows the shot's camera (`CameraFocus`, a `CrowdFocus` answering
-  where the camera looks; the hold parks the cars out of sight of the box's own centre, so the box
-  moves first), so the cars left at the door are outside the box and park at once, and none enters
-  behind the camera. A car that happens to drive inside the box all the way back is still there:
-  nothing vanishes in view. `StrollerFocus` replaces the shot's focus when she is handed to the crowd
-  at play's start (`WorldSimulation.meet_her()`).
+- **Cars drive the pan for most of its travel, and none is in the home block's picture from the
+  moment it comes into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows
+  the shot's camera (`CameraFocus`, a `CrowdFocus` answering where the camera looks), and the view
+  outruns traffic (it moves at about 450px/s, the fastest car at 185), so a car is in it for a second
+  or less: the morning's own density leaves most of the pan with none. So the shot supplies cars.
+  **Seated**: before the first frame `OpeningShot.PAN_CARS` cars are placed on the streets of the
+  box (`Crowd.seat_cars_for_the_shot()`), each rolled again until `OpeningShot.suits_a_car()` takes
+  it: driving straight on, it is in view (`CAR_VIEW_ROOM` inside the edge) at its own second across
+  the first `CAR_SEATING_SPAN` seconds, its road does not lead to the picture in the time left, and
+  the patch below never parks it before the view has it. **Kept coming**: each tick the crowd lets go
+  of one seated car that nobody sees and will not see within two seconds, and seats a fresh one
+  out of sight (`CAR_UNSEEN_ROOM` outside the view) where it will be in view within two seconds
+  (`Crowd._reseat_the_shot_cars()`; the rolls are made round where the view will be, and a spot
+  within three car gaps of another car in its lane is refused, so the next resolve moves nothing a
+  player could see). **Kept out of the picture**: the picture the shot ends on, her own camera's
+  view, grown by what the fastest car covers in the time left and `CAR_PATCH_ROOM`
+  (`OpeningShot._car_patch()`), is held for new cars from the first frame and on every tick
+  (`Crowd.hold_new_cars_in()`, handed on through `car_patch_changed`; the hold parks the cars out
+  of sight of the box's own centre, so the box moves first): the patch shrinks to the picture as the
+  hand-over nears, a car outside it cannot reach the picture in time, and a car out of sight inside
+  it is parked, a seated car being let go of rather than parked for later (`_park()`). A car in
+  view is left driving, so nothing appears or vanishes in view.
+  **What it does not promise**: the view is on the picture for the shot's last second or so, when no
+  car can be in it, and a seated car's road is predicted as a straight line, so a car that turns is
+  not where it was placed for. **At the hand-over every car seated for the shot goes**
+  (`Crowd.let_go_of_the_shot_cars()`: in sight or not, since the crowd's radius reaches past her
+  screen and one left just off it would drive into her first picture while the door stands open), and
+  with it the crowd's questions to the shot, which is freed a moment later (`_reseat_the_shot_cars()`
+  has nothing to ask). The cars standing in her first picture are parked first
+  (`Crowd.park_cars_in()`), so a skip, which reaches the hand-over from the middle of the pan,
+  leaves none at her door. Then the whole city's hold takes over (`Crowd.hold_new_cars()`, which
+  replaces the patch's), the day's own cars in view drive on and leave, and the car-free start above
+  goes on. `StrollerFocus` replaces the shot's focus when she is handed to the crowd at
+  play's start (`WorldSimulation.meet_her()`).
+- **The park's squirrels sit in it from the first frame** (inbox #2088 in freckled-owl). The group
+  the `squirrels` row plans on the tutorial park's lawn (`docs/EVENTS.md`, "Ambient rows") is in the
+  world and drawn on the shot's first frame, held there for the shot's length
+  (`EventManager.keep_live_within()`, one narrow call and not a streaming focus on the shot's camera, which would
+  bring in every planned event within the stream radius of the pan), and let go of at the hand-over
+  (`let_go_of_within()`), when streaming is by her again and the group leaves the world, out of her
+  view, since the park is out of it. The events manager steps while the shot runs (the city and
+  what is under it run while the tree is paused until play begins), so the animals live as they do in
+  play: they sit and forage, and bolt if she comes within their notice, which she does not. The tutorial park has its group on every
+  city: where it has no open grass tile three tiles in, `DawnAmbient` stands the group two tiles in
+  (`SQUIRRELS_LEAST_INSET_TILES`, the nearest that still leaves the group's own ground inside the
+  calm ground), which every tutorial park has, on the days the shot plays (`DaySpec.opens_on_a_shot()`)
+  and in that park only: every other park keeps the inset of three, and its group. That park's people
+  stand clear of the group (`EventManager.ambient_ground()`, asked of that park's ground and handed to
+  `City.people_the_parks()`): the people yield, since the animals' place is the day's and theirs is
+  the city's, and every other park's people stand where they stood before.
+- **A morning fade eases the pan into play** (inbox #2088 in freckled-owl). `OpeningVeil`
+  (`src/day/opening_veil.gd`) is a warm pale cover over the world and under the HUD that is nothing until
+  `RISE_SECONDS` (0.8 s) before the hand-over, rises evenly to `PEAK` (0.4 of the cover's opacity) on
+  the shot's last frame, her door open and she not yet shown, and falls evenly to nothing over
+  `OpeningShot.DOOR_CLOSE_SECONDS`, so it is gone as the door has shut. The fall counts from the tick
+  the hand-over happens in, so the first frame of play is below the peak and never the strongest. It
+  holds no input and no clock: play begins on the frame it would without it. A press before the rise makes
+  none; a press once it has begun lets it fall from the strength it stood at, in the time that
+  strength takes to fall at the curve's pace (never more than the door's closing time), so a still
+  picture is not cleared in one frame. A retry, a checkpoint or any later day opens on no shot and has
+  none.
 - **The day does not run during it.** She is handed to the day as she steps out, so the clock, the
   save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
   shot, because no HUD line's clock runs while the tree is paused.

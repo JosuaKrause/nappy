@@ -89,6 +89,9 @@ const PARTS := {
 		"_test_the_morning_is_unpacked_before_the_first_frame",
 		"_test_the_morning_is_indexed_before_the_first_frame",
 		"_test_held_cars_are_parked_and_let_back_in",
+		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
+		"_test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture",
+		"_test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1770,6 +1773,141 @@ func _test_held_cars_are_parked_and_let_back_in(t: TestRunner) -> void:
 	_advance(Crowd.LET_IN_OVER + 2.0)
 	t.check(_cars_on_the_road() == all,
 			"let in, every parked car is back on the road (%d of %d)" % [_cars_on_the_road(), all])
+
+## **Holding one patch parks the cars nobody can see inside it, at once and at every tick after, and
+## no others**: a car in her view inside it keeps driving, every car outside it drives and
+## re-enters as in play, and `hold_new_cars()` then covers the patch and the whole city's cars are
+## held. A recycle lands at the box's edge, out of her view, so a car landing inside the patch is
+## the case the tick's own sweep catches: without `Crowd._park_the_cars_in_the_patch()` in the
+## tick the cars come back into the patch.
+func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var patch := Rect2(at + Vector2(-2000.0, -2000.0), Vector2(2000.0, 4000.0))
+	var inside := _cars_out_of_sight_in(patch)
+	var outside := _cars_on_the_road() - inside
+	t.check(inside >= 2 and outside >= 2,
+			"day 1 has cars out of sight in the patch and cars outside it to tell apart (%d in, %d out)"
+			% [inside, outside])
+	var in_view := _cars_in_view_of(at)
+	crowd.hold_new_cars_in(patch)
+	t.check(_cars_out_of_sight_in(patch) == 0 and _cars_on_the_road() == outside,
+			"holding the patch parks the cars out of sight inside it and no others (%d left, %d expected)"
+			% [_cars_on_the_road(), outside])
+	var still_driving := true
+	for car in in_view:
+		still_driving = still_driving and crowd.agents().has(car)
+	t.check(still_driving, "and no car in her view")
+	var strays := 0
+	for second in 45:
+		_advance(1.0)
+		strays += _cars_out_of_sight_in(patch)
+	var outside_at_the_end := _cars_on_the_road()
+	t.check(strays == 0, "no car stands out of sight in the patch for 45 s (%d car-seconds)" % strays)
+	t.check(outside_at_the_end >= 2,
+			"the cars outside it keep driving and re-entering (%d on the road)" % outside_at_the_end)
+	crowd.hold_new_cars()
+	t.check(_cars_on_the_road() == _cars_in_view_of(at).size(),
+			"the whole city's hold covers the patch: only the cars in her view are left (%d of %d)"
+			% [_cars_on_the_road(), _cars_in_view_of(at).size()])
+	crowd.let_cars_in()
+
+## How many cars are out of sight inside `patch`.
+## **Cars seated for the opening shot stand where the shot asks, and a cut parks the cars in a
+## picture**: `seat_cars_for_the_shot()` adds cars the shot's own question accepts (here, ones that
+## drive into a rect round her), and `park_cars_in()` takes every car in an area off the road, in
+## sight or not.
+func _test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture(
+		t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var before: Array[CrowdAgent] = []
+	for agent in crowd.agents():
+		before.append(agent)
+	var ahead := Rect2(at - Vector2(600.0, 600.0), Vector2(1200.0, 1200.0))
+	var asked: Array[int] = [0]
+	var suits := func(position: Vector2, velocity: Vector2, lead: float, _unseen: bool) -> bool:
+		asked[0] += 1
+		return ahead.has_point(position + velocity * lead)
+	var aim := func(_lead: float) -> Vector2:
+		return at
+	crowd.seat_cars_for_the_shot(6, _rng(2), suits, aim, 5.0)
+	var seated: Array[CrowdAgent] = []
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and not before.has(agent):
+			seated.append(agent)
+	t.check(seated.size() >= 4 and asked[0] >= seated.size(),
+			"most of the six cars asked for are seated, each after the shot's question (%d seated, %d asked)"
+			% [seated.size(), asked[0]])
+	var where_asked := true
+	for agent in seated:
+		var gets_there := false
+		for second in range(0, 6):
+			gets_there = gets_there or ahead.has_point(agent.position + agent.velocity() * float(second))
+		where_asked = where_asked and gets_there
+	t.check(where_asked, "and each drives within the rect the question gave within the seating span")
+	crowd.park_cars_in(Rect2(Vector2.ZERO, _city.map().world_size()))
+	t.check(_cars_on_the_road() == 0, "parking the cars in a picture takes every car in it off the road (%d left)"
+			% _cars_on_the_road())
+	crowd.hold_new_cars()
+
+## **Ending the shot's seating lets go of every car seated for it and the crowd asks the shot nothing
+## more**: the shot is freed a moment after the hand-over, and a question put to it then is a call on
+## a freed node. The seated cars are counted and the questions asked of the callables handed in; after
+## the call, with the crowd stepped on for ten seconds (the cars that stood out of sight drive off, the
+## reseating that kept the pan supplied has nothing to do), neither a car of the shot nor one more
+## question is left.
+func _test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more(
+		t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var before: Array[CrowdAgent] = []
+	for agent in crowd.agents():
+		before.append(agent)
+	var ahead := Rect2(at - Vector2(900.0, 900.0), Vector2(1800.0, 1800.0))
+	var asked: Array[int] = [0, 0]
+	var suits := func(position: Vector2, velocity: Vector2, lead: float, _unseen: bool) -> bool:
+		asked[0] += 1
+		return ahead.has_point(position + velocity * lead)
+	var aim := func(_lead: float) -> Vector2:
+		asked[1] += 1
+		return at
+	crowd.seat_cars_for_the_shot(8, _rng(2), suits, aim, 5.0)
+	_advance(5.0)
+	var seated := 0
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and not before.has(agent):
+			seated += 1
+	t.check(seated >= 4 and asked[0] > 8,
+			"the shot's cars are seated and kept coming while the seating runs (%d cars, %d questions)"
+			% [seated, asked[0]])
+	crowd.let_go_of_the_shot_cars()
+	var left := 0
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and not before.has(agent):
+			left += 1
+	var questions := asked.duplicate()
+	_advance(10.0)
+	t.check(left == 0, "ending it lets go of every car seated for the shot (%d left)" % left)
+	t.check(asked == questions, "and nothing is asked of the shot after it (%s, then %s)" % [questions, asked])
+	crowd.hold_new_cars()
+
+func _cars_out_of_sight_in(patch: Rect2) -> int:
+	var count := 0
+	for agent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and patch.has_point(agent.position) \
+				and agent.is_out_of_sight():
+			count += 1
+	return count
 
 ## **A morning started held has its cars parked**, none standing near her door, and the next
 ## morning, started after the cars are let in, is full again.

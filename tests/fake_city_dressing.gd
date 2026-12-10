@@ -17,6 +17,7 @@ extends CityDressing
 
 var _fake_asked: Array[String]
 var _fake_tinted: RouteSource
+var _fake_kept_clear: Array[Rect2] = []
 var _fake_prepared: Array[Rect2] = []
 var _fake_map: CityMap
 var _fake_emptied_at_refresh: Array[int] = []
@@ -89,8 +90,13 @@ func refresh_street_trees() -> void:
 	_fake_emptied_at_refresh.append(emptied)
 
 ## Overrides CityDressing.people_the_parks.
-func people_the_parks(spoiled: Array[Rect2i]) -> void:
+func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_fake_asked.append("people_the_parks %s" % [spoiled])
+	_fake_kept_clear = kept_clear
+
+## The ground the last `people_the_parks()` was asked to keep clear.
+func peopled_clear_of() -> Array[Rect2]:
+	return _fake_kept_clear
 
 ## Overrides CityDressing.tint_the_route.
 func tint_the_route(route: RouteSource) -> void:

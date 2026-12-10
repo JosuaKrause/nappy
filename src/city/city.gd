@@ -1642,10 +1642,14 @@ static func _too_close_to_a_planted_tree(at: Vector2, planted: Array[Vector2],
 ## than in front of her. Asked once the day's plan is made, before the first frame of the day
 ## (`DayDirector._plan_the_walk()`), so from the opening shot's first frame to the end of the day
 ## nothing is added and nothing is taken away but by day 12's cordon (`park_people_within()`).
+## **Every figure's picture keeps clear of `kept_clear`**, world rects of what the dawn stood in the
+## parks before them (the squirrels' group: `EventManager.ambient_ground()`), so a person and an
+## animal never share ground; the people yield because the animals' place is the day's and theirs is
+## the city's, so what moves is a figure's spot, rolled again as for a tree.
 ## Yesterday's are taken down first, so asking again for the same day stands the same people.
 ##
 ## Overrides CityDressing.people_the_parks.
-func people_the_parks(spoiled: Array[Rect2i]) -> void:
+func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_take_down_the_park_people()
 	for block: Vector2i in _park_pictures:
 		var layout: BlockLayout = _map.layout_of(block)
@@ -1653,6 +1657,7 @@ func people_the_parks(spoiled: Array[Rect2i]) -> void:
 			continue
 		var standing: Array[Rect2] = []
 		standing.assign(_park_pictures[block])
+		standing.append_array(kept_clear)
 		for placed in ParkPeople.placed(_map, block, layout, standing):
 			if not _recipe_contains(placed.at()):
 				continue

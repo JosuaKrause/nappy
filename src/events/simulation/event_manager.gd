@@ -99,6 +99,10 @@ var _walk: RouteSource = null
 
 ## Authored scenes install a complete event plan; ambient directors cannot replace its actors.
 var _recipe_plan := false
+## How far past a group's spread its animals' pictures reach, in px: a squirrel sitting up is under
+## thirty px tall and wide, so half of that and some air.
+const AMBIENT_ROOM := 16.0
+
 ## The calm ground the walk's dawn spoiled (`spoiled_ground()`), taken with each walk's plan.
 var _spoiled_ground: Array[Rect2i] = []
 
@@ -837,6 +841,16 @@ func draw_round_her_start(at: Vector2) -> void:
 func keep_live(id: String, at: Vector2) -> EventInstance:
 	return _streaming.keep_live(id, at)
 
+## The planned instance of the row `id` inside `area`, put in the world and held there
+## (`EventStreaming.keep_live_within()`).
+func keep_live_within(id: String, area: Rect2) -> EventInstance:
+	return _streaming.keep_live_within(id, area)
+
+## Releases the hold `keep_live_within()` put on the row `id` inside `area`
+## (`EventStreaming.let_go_of_within()`).
+func let_go_of_within(id: String, area: Rect2) -> void:
+	_streaming.let_go_of_within(id, area)
+
 ## Takes today's plans of the rows `ids` inside `rect` out of the day
 ## (`EventStreaming.take_away_within()`), the units over `rect` drawn first
 ## (`_draw_the_ground_over()`).
@@ -885,6 +899,19 @@ func planned_count() -> int:
 ## she sets off, and before any walk.
 func spoiled_ground() -> Array[Rect2i]:
 	return _spoiled_ground
+
+## **The ground the day's ambient groups standing in `within` stand on**, each plan's own answer
+## (`EventPlan.flock_ground()`: its flock's spread and `AMBIENT_ROOM` for the animals' own pictures).
+## The city stands the park's people clear of it (`City.people_the_parks()`), for the one park the
+## opening shot shows.
+func ambient_ground(within: Rect2) -> Array[Rect2]:
+	var ground: Array[Rect2] = []
+	for plan in _walk_events.plans():
+		if plan.row().is_ambient() and within.has_point(plan.placed_at()):
+			var stands_on := plan.flock_ground(AMBIENT_ROOM)
+			if stands_on.has_area():
+				ground.append(stands_on)
+	return ground
 
 ## The day's plan, for the readouts and the telemetry. Not for anything that acts on it.
 func plans() -> Array[EventPlan]:

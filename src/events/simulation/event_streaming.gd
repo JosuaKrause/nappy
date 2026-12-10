@@ -226,6 +226,28 @@ func keep_live(id: String, at: Vector2) -> EventInstance:
 		return event_of(plan)
 	return null
 
+## **Puts the planned instance of the row `id` standing inside `area` in the world now and holds it
+## there** wherever she is, as `keep_live()` does for one row at a point, for a scene that shows a
+## place she is not at: day 1's opening shot, on the park its squirrels sit in. Only that row's plan
+## inside `area`, never what else is planned near it. Null when today plans none there. Released by
+## `let_go_of_within()`, after which streaming is by her again.
+func keep_live_within(id: String, area: Rect2) -> EventInstance:
+	for plan in _walk.placed_within(area):
+		if plan.row_id() != id:
+			continue
+		if event_of(plan) == null:
+			stream_in(plan)
+		plan.keep_in_the_world()
+		return event_of(plan)
+	return null
+
+## Releases what `keep_live_within()` held for `id` inside `area`: streaming takes the instance out
+## when she is beyond the stream radius and its hysteresis, as for any other, and not before.
+func let_go_of_within(id: String, area: Rect2) -> void:
+	for plan in _walk.placed_within(area):
+		if plan.row_id() == id:
+			plan.let_go_of_the_world()
+
 func stream_in(plan: EventPlan) -> void:
 	var first_time := not plan.has_been_in_the_world()
 	# The scar is recorded the first time the event is put in the world and never again: walking
