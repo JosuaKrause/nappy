@@ -15,7 +15,7 @@ func _init(size: Vector2) -> void:
 	_size = size
 
 ## Puts `texture` over the layers so far, the whole of it filling `rect` of the picture, in `tint`
-## (white leaves the texture's own colours: the colour the street draws a crowd body in is its tint).
+## (white leaves the texture's own colours: the chalk mark is laid in ink).
 ## Answers the picture, so the layers read in the order they are laid.
 func with_layer(texture: Texture2D, rect: Rect2, tint := Color.WHITE) -> HintPicture:
 	_textures.append(texture)

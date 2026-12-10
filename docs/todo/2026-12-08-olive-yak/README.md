@@ -12,7 +12,7 @@ priority: now
 
 **The steps and their order.**
 - Steps 1 and 4 reverse the record sunny-tapir-gray-llama's rejection of naming the thought of each row; that rejection was the planners' own, not the player's words, and the reversal is the planners' over it (the player's second statement is what it answers). Step 1, a plain person in no cloud, is built, so no item stands for it; step 1b, the rule in the cues skill, is built too.
-- Plan step 2, the dog walker no longer landing her at the market stall, is built, as is step 3, the thought "not that way" said only where that way is open; no item stands for either.
-- "Every row declares its thought" (step 4), then "Pictures and words" (step 5, pictures only; its words are the entry leafy-goose's; the pictures may run beside step 4).
+- Plan step 2, the dog walker no longer landing her at the market stall, is built, as is step 3, the thought "not that way" said only where that way is open, and step 4, every row declaring its thought (a row declares which cases may name it, and `EventDef.validate()` refuses a row that does not); no item stands for any of them.
+- "Pictures and words" (step 5, pictures only; its words are the entry leafy-goose's).
 
 **Proposed, not asked for** (the planners' picks, open to the player's overturn): that a row declares its thought rather than a rule deriving it from solid bodies and figures; that the dog walker's cloud holds the dog alone from existing art; that the chatting mother raises no thought; that a harmless cloud has no sign. The plan's "Forks that do not block" has each with its alternative. The screen-edge badge is its own entry, rosy-elk.

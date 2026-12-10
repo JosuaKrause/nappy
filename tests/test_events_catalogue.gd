@@ -47,7 +47,11 @@ func run(t: TestRunner) -> void:
 	_test_no_two_rows_draw_the_same_picture(t)
 	_test_every_look_carries_its_own_silhouette(t)
 	_test_the_silhouette_is_the_badges_body_and_wheels(t)
-	_test_only_the_neighbor_and_the_chatting_mother_declare_no_thought(t)
+	_test_every_row_declares_its_thought(t)
+	_test_the_rows_a_lesson_is_taught_on_declare_what_it_needs(t)
+	_test_a_harmless_row_has_a_solid_body(t)
+	_test_a_row_with_a_warning_of_its_own_declares_no_thought(t)
+	_test_the_neighbor_and_the_chatting_mother_declare_no_thought(t)
 	_test_the_explosions_crater_leaves_the_other_lane(t)
 	_test_a_row_drawn_on_a_building_stands_nothing_on_the_sidewalk(t)
 	_test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t)
@@ -933,20 +937,82 @@ func _test_the_silhouette_is_the_badges_body_and_wheels(t: TestRunner) -> void:
 		t.check(names.size() == (2 if rolls else 1),
 				"'%s' has its wheels over it exactly where it rolls" % def.id())
 
-## **A row declares no thought about a thing seen only where a person is neither to avoid nor to point at**:
-## every row drawn as the neighbor or as the chatting mother raises none, and no other row does
-## (`ThoughtSpec.none()`, inbox #2066 in velvet-kestrel). The neighbor's day-10 copy is the same figure.
-func _test_only_the_neighbor_and_the_chatting_mother_declare_no_thought(t: TestRunner) -> void:
-	var none := 0
+## **Every row says which thought a thing seen may raise** (`EventDef.thought()`, `ThoughtSpec`), none included:
+## the shipped rows, their heated copies, the escape's rows and every copy of a row (`EventDraft.copy()` carries the
+## declaration), and a draft that has not said builds a row that is not declared. The neighbor, the chatting mother and
+## every row that stands for a passer-by or a thing with a thought of its own declare none
+## (inbox #2066 in velvet-kestrel).
+func _test_every_row_declares_its_thought(t: TestRunner) -> void:
+	var undeclared: Array[String] = []
+	for def in _every_row_and_copy():
+		if not def.thought().is_declared():
+			undeclared.append(def.id())
+	t.check(undeclared.is_empty(), "every row declares its thought (not declared: %s)" % ", ".join(undeclared))
+	var bare := EventDraft.new("bare_row").build()
+	t.check(not bare.thought().is_declared() and not bare.thought().raises(),
+			"a draft that does not declare builds a row that is not declared and raises none")
+	var declared := EventDraft.new("declared_row")
+	declared.thought(ThoughtSpec.harmless_quiet())
+	t.check(declared.copy().build().thought().is_harmless_quiet(), "and a copy of a draft keeps its declaration")
+
+## Every row of the shipped catalogue and the copies the game builds of them.
+func _every_row_and_copy() -> Array[EventDef]:
+	var rows := Shipped.rows()
+	var found: Array[EventDef] = []
 	for def in CatalogueRows.every():
-		var a_passer_by := def.picture() == EventDef.Look.NEIGHBOR \
-				or def.picture() == EventDef.Look.CHATTING_MOTHER
-		t.check(def.raises_a_thought() == not a_passer_by,
-				"'%s' %s" % [def.id(), "raises no thought" if a_passer_by else "may raise a thought"])
-		none += 1 if a_passer_by else 0
-	t.check(none == 2, "two rows are those figures (%d)" % none)
-	var home := Shipped.rows().neighbor_heading_home()
-	t.check(not home.raises_a_thought(), "and the neighbor's copy walking home is the same figure")
+		found.append(def)
+		for level in range(1, EventCatalogue.heat_levels()):
+			found.append(rows.heated(def, level))
+	found.append_array([rows.escape_roadblock(), rows.escape_van(), rows.task_guard(), rows.task_guard_sent(),
+			rows.building_fire(), rows.explosion_outside(), rows.neighbor_heading_home(), rows.mast(),
+			rows.mark_guard(), rows.door_guard(), rows.lesson_of(rows.by_id("charging_dog"))])
+	return found
+
+## **A row that is none of a thing to avoid raises no noise thought, and the rows a lesson is taught on declare what
+## the lesson needs**: the dog walker is crossed for, the market stall is fine from across the street, the man
+## shouting is timed, the food cart is the pinch, the crash seal is a thing to avoid and nothing more.
+func _test_the_rows_a_lesson_is_taught_on_declare_what_it_needs(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	t.check(rows.by_id("dog_walker").thought().may_be_crossed_for(), "the dog walker may be crossed for")
+	t.check(rows.by_id(TutorialLessons.NOISE_PASSED_WIDE).thought().may_be_called_fine_across(),
+			"the market stall may be called fine from across the street")
+	t.check(rows.by_id(TutorialLessons.PACES_HER_SIDEWALK).thought().may_be_timed(), "the man shouting may be timed")
+	t.check(rows.by_id(TutorialLessons.A_PINCH).thought().is_harmless_with_room(), "the food cart is harmless with room")
+	t.check(rows.by_id(TutorialLessons.SHUTS_HER_SIDEWALK).thought().is_harmless_quiet(),
+			"the delivery van that shuts her sidewalk is harmless and quiet")
+	var crash := rows.by_id("car_accident").thought()
+	t.check(crash.is_to_avoid() and not crash.may_be_crossed_for() and not crash.may_be_timed(),
+			"the crash seal is a thing to avoid, never crossed for and never timed")
+
+## **A row that declares a harmless thought has a solid body**: the thought says she passes it on its own sidewalk and
+## leaves it room, which is a claim about a thing in her way, and a figure who walks through no body is none.
+func _test_a_harmless_row_has_a_solid_body(t: TestRunner) -> void:
+	var harmless := 0
+	for def in CatalogueRows.every():
+		if not (def.thought().is_harmless_quiet() or def.thought().is_harmless_with_room()):
+			continue
+		harmless += 1
+		t.check(def.obstructs_within() > 0.0, "'%s' declares a harmless thought and has a solid body" % def.id())
+	t.check(harmless == 8, "eight rows declare a harmless thought (%d)" % harmless)
+
+## **A row that pursues her, drives, ends the day, inspects her or is a boom declares none**: each has a warning or a
+## thought of its own, and a thought of the thing seen about it would be a second one. `SeenThings` asks no
+## such question: the declaration is the whole answer.
+func _test_a_row_with_a_warning_of_its_own_declares_no_thought(t: TestRunner) -> void:
+	var checked := 0
+	for def in _every_row_and_copy():
+		if def.pursues() or def.drives() or def.ends_the_day() or def.detains_again() or def.is_a_boom():
+			checked += 1
+			t.check(not def.thought().raises(), "'%s' has a warning of its own and raises no thought" % def.id())
+	t.check(checked > 20, "the sweep met rows with a warning of their own (%d)" % checked)
+
+## **The neighbor and the chatting mother declare none**: a passer-by is neither to avoid nor to point at. The
+## neighbor's day-10 copy is the same figure.
+func _test_the_neighbor_and_the_chatting_mother_declare_no_thought(t: TestRunner) -> void:
+	for id: String in ["neighbor", "chatting_mother"]:
+		t.check(not Shipped.rows().by_id(id).thought().raises(), "'%s' raises no thought" % id)
+	t.check(not Shipped.rows().neighbor_heading_home().thought().raises(),
+			"and the neighbor's copy walking home is the same figure")
 
 ## **A row drawn on a building stands nothing on the sidewalk**: no body and no shadow where the
 ## row is sited, since its picture is on the building behind it. `docs/EVENTS.md`, "Solid things

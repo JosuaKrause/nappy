@@ -53,16 +53,14 @@ var _atlas: AtlasLibrary
 func _init(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
 
-## The picture hint `kind` shows, over `subject` where the watcher has one, each of its layers in the
-## colour `tints` gives it (the colour the street draws that body in; white where `tints` is short);
+## The picture hint `kind` shows, over `subject` where the watcher has one, each layer as the atlas draws it;
 ## null where neither answers. `direction` is the way across the street for the two crosswalk hints,
 ## which lay the crosswalk glyph the way its street runs on the screen: up or down (the street runs
 ## across the screen) or left or right (it runs up the screen); zero, where none is known, lays it
 ## upright.
-func of(kind: HintKind.Kind, subject: Array[StringName], tints: Array[Color] = [],
-		direction := Vector2i.ZERO) -> HintPicture:
+func of(kind: HintKind.Kind, subject: Array[StringName], direction := Vector2i.ZERO) -> HintPicture:
 	if not subject.is_empty():
-		return _silhouette(subject, tints)
+		return _silhouette(subject)
 	match kind:
 		HintKind.Kind.WAY_TO_PARK, HintKind.Kind.BACK_TO_ROUTE:
 			return _silhouette([TreePictures.region(0)] as Array[StringName])
@@ -82,7 +80,7 @@ func of(kind: HintKind.Kind, subject: Array[StringName], tints: Array[Color] = [
 	return null
 
 ## The regions `names` laid over one canvas the size of the first, back to front.
-func _silhouette(names: Array[StringName], tints: Array[Color] = []) -> HintPicture:
+func _silhouette(names: Array[StringName]) -> HintPicture:
 	var body := _atlas.region(names[0])
 	if body == null:
 		return null
@@ -91,8 +89,7 @@ func _silhouette(names: Array[StringName], tints: Array[Color] = []) -> HintPict
 		var layer := _atlas.region(names[i])
 		if layer == null:
 			return null
-		picture.with_layer(layer, Rect2(Vector2.ZERO, body.get_size()),
-				tints[i] if i < tints.size() else Color.WHITE)
+		picture.with_layer(layer, Rect2(Vector2.ZERO, body.get_size()))
 	return picture
 
 ## The crosswalk's `band` with the pram's own region `pram` standing on it at its own size, centred

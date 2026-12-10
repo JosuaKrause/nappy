@@ -408,6 +408,7 @@ func _test_hard_fail_only_when_active(t: TestRunner) -> void:
 	draft.body(BodySpec.none().walked_round().going_on())
 	draft.field(FieldSpec.of(20.0, 40.0, 120.0))
 	draft.lethal(LethalSpec.at_its_core())
+	draft.thought(ThoughtSpec.none())
 	# The telegraph is the minimum this row's own field and body ask, so it is read off the row
 	# built without one.
 	draft.warning(WarningSpec.lasting(draft.build().minimum_telegraph()))

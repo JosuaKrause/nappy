@@ -55,9 +55,12 @@ share a picture or two looks share a silhouette.
 
 **A new row's thought is judged under the cues rule** (**cues**, "The thought bubble is a cloud, a picture and
 at most one sign"; inbox #2066 in velvet-kestrel), and its line goes in `docs/EVENTS.md`, "What each thought
-teaches": the lesson, and how its picture, sign and words teach it. A row that raises none says
-`row.thought(ThoughtSpec.none())`; a row that writes none is sorted into its case by `SeenThings`
-(`ThoughtSpec.by_its_case()`, every row's default), which is the generalizing the player objected to (inbox #2066 in velvet-kestrel).
+teaches": the lesson, and how its picture, sign and words teach it. **Every row declares its thought**
+(`row.thought(...)`, and `EventDef.validate()` refuses a row that does not): `ThoughtSpec.to_avoid()` with the answers true of
+it (`.crossed_for()`, `.timed()`, `.fine_across()`), `harmless_with_room()`, `harmless_quiet()`, or `none()` for a figure who is
+neither to avoid nor to point at and for every row that has a warning or a thought of its own; its reason stands in a
+`# **Thought**:` comment above the line. `SeenThings` names a thing only by the cases its row declares, and no thought comes from
+a rule that sorts every row alike, which is the generalizing the player objected to (inbox #2066 in velvet-kestrel).
 
 How a row is drawn is a `LookSpec` (`EventDef.look()`): its picture, the picture it warns in,
 whether a shadow goes under it, how far behind it what it trails reaches (a lead, a pack), whether
