@@ -69,7 +69,7 @@ The excitement fingerprint (16,207 lines) is identical before and after. The tut
 
 ## The pick, open to the player's overturn: he is careted whenever he is about to stop her, on every ground
 
-**It departs from PLAYTEST-115 7 where the ground gives part of the stop back.** Those words make the caret the net gain she very likely gets; on a precinct or calm ground from a bar that is not calm, counting the stop whole reads more than she nets (the limit below says how much). The question is on the board as `policeman-warning-calm-ground`, and this pull request waits on the answer.
+**It departs from PLAYTEST-115 7 where the ground gives part of the stop back.** Those words make the caret the net gain she very likely gets; on a precinct or calm ground from a bar that is not calm, counting the stop whole reads more than she nets (the limit below says how much). The question was on the board as `policeman-warning-calm-ground`; the player's answer is below.
 
 **The stated limit.** From a bar that is not calm, on ground that gives much back, the amber caret is followed by a rim under 30: from a bar of 30, 3 of 9 walks in a precinct and 9 of 9 on calm ground (rims 21.5 to 28.8), while the bar itself rises 30 to 33 points in the second. Amber means 40 or more, so on calm ground from a bar of 30 the caret reads 7 to 10 points above the 30 to 33 the bar rises and more than 10 above the rim's 21.5 to 28.8: counting the stop whole reads more than she nets there.
 
@@ -80,6 +80,10 @@ The excitement fingerprint (16,207 lines) is identical before and after. The tut
 - From a bar of 60 his stop takes the bar to the cap in 4 of 9 walks on an ordinary street.
 
 **What reopens it:** the player says his caret stood over a stop that did little, or overturns the pick. The way back is then a caret only where what she nets reaches the amber line, or counting what a thing already landed in its caret, which the record tall-otter sends to the board first. The review item `docs/review/2026-12-07-gentle-tapir.md` asks for it in play.
+
+## The player's answer: let's try it
+
+The player answered the question `policeman-warning-calm-ground` (may the amber warning over the policeman a patrol car lets out show whenever he is about to stop her, even where his stop costs less than 40; option A, warn always, is the build) with "let's try it" (inbox #2085 in merry-bison). The pick stands: he is careted whenever he is about to stop her, on every ground. The answer is to build it and judge it in play, not a sign-off that the caret reads right where the ground gives part of the stop back, so the review item `docs/review/2026-12-07-gentle-tapir.md` stays and still asks for that; the way back named under "What reopens it" holds.
 
 ## The planners' own calls, not for the player
 
