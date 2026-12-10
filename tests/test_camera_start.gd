@@ -95,6 +95,12 @@ func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner)
 			"the first frame after the title's disc is pressed is the opening shot's, away from her")
 	await Boot.UI.frames(t)
 	Boot.skip_the_opening_shot(main)
+	# The HUD and the pause button come back together, at the moment the skip is taken, before any
+	# frame of the controls' own: the press can land after their step in its frame, and a button
+	# shown only by that step would follow the HUD a frame later.
+	t.check(Boot.hud(main).visible and Boot.touch_controls(main).visible,
+			"the pause button shows with the HUD the moment the shot is skipped (HUD %s, button %s)"
+			% [Boot.hud(main).visible, Boot.touch_controls(main).visible])
 	# A skip cuts from the park straight back to her: the ground her view shows is prepared by the
 	# time the skip has been taken, before the frame she is shown in draws, or that frame shows it
 	# black.

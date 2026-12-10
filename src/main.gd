@@ -1600,6 +1600,10 @@ func _engage_the_day() -> void:
 		_readout.show_for_the_walk()
 	if is_inside_tree():
 		get_tree().paused = false
+	# The pause button shows with the HUD, in the same frame, wherever in the frame the tree was
+	# unpaused: a press that ends the opening shot can land after the controls' own step has run.
+	if _touch_controls:
+		_touch_controls.match_the_pause()
 	if _flow.spec().title() != "":
 		_hud.say_once(_flow.spec().title())
 	if _flow.spec().is_saved_as_under_way():

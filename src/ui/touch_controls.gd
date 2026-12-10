@@ -346,17 +346,9 @@ func _on_visibility_changed() -> void:
 		_release_all()
 
 ## The pause button's own visibility, gated on pause only — every device shows it now, not only a
-## touch one. Any pause landing, on any device, force-releases whatever direction and `run` were
-## held: the tree pausing is the one signal both halves of this file share, so it is what
-## `_release_all()` is hung off rather than the visibility toggle alone.
+## touch one, read every frame (`match_the_pause()`).
 func _process(_delta: float) -> void:
-	var paused := get_tree().paused
-	var showing := not paused
-	if showing != visible:
-		visible = showing
-	if paused and not _was_paused:
-		_release_all()
-	_was_paused = paused
+	var showing := match_the_pause()
 	if showing:
 		# Every frame, not only on a change here — see `_draw_focus_circles()`'s own doc.
 		# `current_heading()` reads `Input.get_vector()` fresh each time, and a real key can change
@@ -365,6 +357,23 @@ func _process(_delta: float) -> void:
 		# `DangerEdge` and `HomeArrow` redraw every frame while active: something that is not this
 		# node's own state can change what they draw.
 		queue_redraw()
+
+## **Shows the pause button while the tree runs and hides it while the tree is paused, now**, and
+## answers whether it shows. Any pause landing, on any device, force-releases whatever direction and
+## `run` were held: the tree pausing is the one signal both halves of this file share, so it is what
+## `_release_all()` is hung off rather than the visibility toggle alone. It runs every frame, and
+## whoever unpauses the tree for the day runs it at that moment too (`Main._engage_the_day()`), so
+## the button appears in the very frame the HUD does, wherever in that frame the tree was unpaused: a
+## press that ends the opening shot can land after this node's own step has run.
+func match_the_pause() -> bool:
+	var paused := get_tree().paused
+	var showing := not paused
+	if showing != visible:
+		visible = showing
+	if paused and not _was_paused:
+		_release_all()
+	_was_paused = paused
+	return showing
 
 ## Every real touch, always; a mouse click stands in for one too, on every build including a
 ## release export — *(2026-09-06, on a laptop: "I still need to press space even in mouse mode",
