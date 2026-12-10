@@ -90,7 +90,9 @@
       "lifetime": "held from startup for the life of the process, so nothing ever starts loading in the frame that needs it: every day has a crowd",
       "padding": "transparent",
       "consumers": [
-        "src/crowd/crowd_agent.gd"
+        "src/crowd/crowd_agent.gd",
+        "src/resistance/park_leaver.gd",
+        "src/city/park_figure.gd"
       ],
       "members": [
         "art/crowd/car_back_body.svg",
@@ -108,6 +110,13 @@
         "art/crowd/car_side_body.svg",
         "art/crowd/car_side_trim.svg",
         "art/crowd/car_side_wheels.svg",
+        "art/crowd/park_bench.svg",
+        "art/crowd/park_child_body.svg",
+        "art/crowd/park_child_trim.svg",
+        "art/crowd/park_sitter_body.svg",
+        "art/crowd/park_sitter_trim.svg",
+        "art/crowd/park_stander_body.svg",
+        "art/crowd/park_stander_trim.svg",
         "art/crowd/walker_back_body.svg",
         "art/crowd/walker_back_body_b.svg",
         "art/crowd/walker_back_diagonal_body.svg",

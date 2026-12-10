@@ -1138,6 +1138,20 @@ func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner)
 			MapCache.source())
 	var main := booted.main
 	await Boot.press_title(t, main, "Tap", true)
+	# The park's people (inbox #2077 in dappled-otter): drawn in the shot's first frame, and the same
+	# people, none added and none taken away, once it has handed her the view.
+	var city := Boot.city(main)
+	var whole := Rect2(Vector2.ZERO, city.map().world_size())
+	var people := city.park_people_within(whole)
+	var camera := main.get_viewport().get_camera_2d()
+	var view := Rect2(camera.get_screen_center_position() - Tuning.VIEW_HALF_EXTENT,
+			Tuning.VIEW_HALF_EXTENT * 2.0)
+	var in_view := people.filter(func(figure: ParkFigure) -> bool:
+			return view.has_point(figure.position))
+	t.check(not in_view.is_empty() and in_view.all(func(figure: ParkFigure) -> bool:
+				return figure.residence().is_resident()),
+			"the shot's first frame shows the park's people, every one drawn (%d of %d in view)"
+			% [in_view.size(), people.size()])
 	var clock := Engine.time_scale
 	Engine.time_scale = _SHOT_SCALE
 	var frames := await _drawn_frames(t, main, func() -> bool:
@@ -1165,6 +1179,9 @@ func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner)
 		t.check(frames[at][2] and frames[at][3] == City.OPEN_DOOR_TEXTURE,
 				"she is shown as the view comes back, her door open")
 		t.check(frames.back()[3] == City.DOOR_TEXTURE, "and it is shut once the shot has gone")
+	t.check(city.park_people_within(whole) == people,
+			"the same park people stand once the shot has gone, none added or taken away (%d)"
+			% people.size())
 	booted.free_all()
 	seat.end()
 
