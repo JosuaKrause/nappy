@@ -3,14 +3,16 @@ extends RefCounted
 ##
 ## The city draws her door as a sprite of its own on the entities layer, whose `picture` is the
 ## ordinary door's region until the raid seals it and the sealed door's after (`City.DOOR_TEXTURE`,
-## `City.SEALED_DOOR_TEXTURE`), and the one home-block building the door's notch is cut into is the
+## `City.SEALED_DOOR_TEXTURE`), the open door's for the moment she steps out at the end of day 1's
+## opening shot (`City.OPEN_DOOR_TEXTURE`), and the one home-block building the door's notch is cut into is the
 ## lot its span overlaps. A suite asking either asks what the city built, not a member of `City`.
 
 ## The sprite the city drew her street door as, or null where there is none.
 static func door(city: City) -> Sprite2D:
 	for node in city.find_children("*", "Sprite2D", true, false):
 		var picture: Variant = node.get("picture")
-		if picture == City.DOOR_TEXTURE or picture == City.SEALED_DOOR_TEXTURE:
+		if picture == City.DOOR_TEXTURE or picture == City.SEALED_DOOR_TEXTURE \
+				or picture == City.OPEN_DOOR_TEXTURE:
 			return node
 	return null
 

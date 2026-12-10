@@ -96,9 +96,10 @@ func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner)
 	await Boot.UI.frames(t)
 	Boot.skip_the_opening_shot(main)
 	await Boot.UI.frames(t)
+	# Her view rests a look-ahead ahead of her from the shot on (`Stroller.settle_the_view()`).
 	t.check(Stroller.view_centre_of(player).distance_to(player.global_position)
-				< Tuning.TILE_SIZE,
-			"and once the shot is skipped the view is back within a tile of her")
+				< Tuning.TILE_SIZE + Stroller.CAMERA_LOOK_AHEAD,
+			"and once the shot is skipped the view is back within a tile of where it rests on her")
 	# A dawn after finishing far away must prepare home before the next process callback: she is
 	# put far from home, the day is lost and its summary continued, and the home's ground is read
 	# the moment the next attempt has been placed and its clock started — the clock's first reading
