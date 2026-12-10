@@ -65,7 +65,6 @@ var _elapsed := 0.0
 ## Seconds left of the door's stage.
 var _left := 0.0
 var _stage := Stage.OVER
-var _running := false
 
 func _ready() -> void:
 	set_physics_process(false)
@@ -115,7 +114,6 @@ func begin(drawing: Camera2D, line: Array[Vector2], door: City.HomeDoor) -> void
 	_focus = CameraFocus.new(_camera)
 	_elapsed = 0.0
 	_stage = Stage.TRAVEL
-	_running = true
 	set_physics_process(true)
 	set_process_unhandled_input(true)
 
@@ -131,7 +129,7 @@ func focus() -> CameraFocus:
 ## Whether the shot is running: begun, and she has not stepped out yet. While it is, the window
 ## losing focus opens no pause over it (`Main._pause_on_focus_lost()`).
 func is_running() -> bool:
-	return _running
+	return _stage == Stage.TRAVEL or _stage == Stage.DOOR_OPEN
 
 func _physics_process(delta: float) -> void:
 	match _stage:
@@ -170,7 +168,7 @@ func _point_at(distance: float) -> Vector2:
 ## that dismissed the title is not its skip: the title starts the run two frames after the press and
 ## a key's own press is held (an echo) or handled by then.
 func _unhandled_input(event: InputEvent) -> void:
-	if not _running or event.is_echo() or not event.is_pressed():
+	if not is_running() or event.is_echo() or not event.is_pressed():
 		return
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch \
 			or event is InputEventJoypadButton:
@@ -182,7 +180,6 @@ func _unhandled_input(event: InputEvent) -> void:
 ## **The hand-back**: the view goes back to her camera and she steps out of the open door, and the
 ## door's last stage starts.
 func _hand_back() -> void:
-	_running = false
 	set_process_unhandled_input(false)
 	# The focus reads the camera once more, so it keeps where the view ended, and freeing the current
 	# camera hands the view back to hers.

@@ -486,15 +486,14 @@ func run(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------ finding and booting ---
 
-## **The view each frame draws, read off the viewport with the camera that drew it, and what stood
-## at her door.** Each process frame starts after the frame's physics: the canvas transform then
-## still holds what the frame before drew, while the current camera is the one that draws this
-## frame, so a reading pairs the centre read at one frame's start with what was read at the start of
-## the frame before. Each entry is `[camera name, world centre, she is shown, door's picture]`,
-## recorded until `done` answers true and `after` frames more.
+## **The view each frame draws, read off the viewport with the camera that draws it, and what stood
+## at her door.** Each process frame starts after the frame's physics, and everything is read then,
+## at one moment: the current camera, the canvas transform it has set (a camera made current or freed
+## in the frame's physics sets or hands back the transform there and then) and the door. Each entry
+## is `[camera name, world centre, she is shown, door's picture]`, recorded until `done` answers
+## true and `after` frames more.
 func _drawn_frames(t: TestRunner, main: Node, done: Callable, after: int) -> Array[Array]:
 	var frames: Array[Array] = []
-	var drawn: Array = []
 	var left := after
 	var limit := 30 * 60
 	while left > 0 and limit > 0:
@@ -503,13 +502,10 @@ func _drawn_frames(t: TestRunner, main: Node, done: Callable, after: int) -> Arr
 		var viewport := main.get_viewport()
 		var centre := viewport.get_canvas_transform().affine_inverse() \
 				* (viewport.get_visible_rect().size * 0.5)
-		if not drawn.is_empty():
-			drawn[1] = centre
-			frames.append(drawn)
 		var current := viewport.get_camera_2d()
 		var door := HomeDoorReads.door(Boot.city(main))
-		drawn = [String(current.name) if current else "none", Vector2.INF, Boot.player(main).visible,
-				door.get("picture") if door else &""]
+		frames.append([String(current.name) if current else "none", centre,
+				Boot.player(main).visible, door.get("picture") if door else &""])
 		if done.call():
 			left -= 1
 	return frames
