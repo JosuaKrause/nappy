@@ -9,6 +9,7 @@ func run(t: TestRunner) -> void:
 	_test_a_refunded_show_is_not_counted(t)
 	_test_a_lost_attempt_gives_its_shows_back(t)
 	_test_the_ledger_survives_the_save(t)
+	_test_a_save_holding_the_ids_of_the_removed_glow_line_loads(t)
 
 func _test_a_hint_has_a_few_shows_and_then_none(t: TestRunner) -> void:
 	var ledger := RunState.new().hints()
@@ -67,3 +68,21 @@ func _test_the_ledger_survives_the_save(t: TestRunner) -> void:
 	var fresh := HintLedger.new()
 	fresh.restore({})
 	t.check(fresh.has_shows_left(&"back_to_route", 1), "a save from before the bubbles loads with none shown")
+
+## A run saved while the HUD still said what a glow means holds the two ids that line counted under. The ledger
+## loads such a save as it loads any: the ids stay as counts nobody asks for, nothing is migrated, and every id a
+## hint does ask for answers as it did.
+func _test_a_save_holding_the_ids_of_the_removed_glow_line_loads(t: TestRunner) -> void:
+	var saved := {
+		"shown": {"glow_line": 1, "glow_line_cross": 1, "back_to_route": 2},
+		"dawn_shown": {"glow_line": 1, "back_to_route": 1},
+	}
+	var ledger := HintLedger.new()
+	ledger.restore(saved)
+	t.check(not ledger.has_shows_left(&"back_to_route", 2), "the hints' own counts load beside the ids")
+	t.check(ledger.has_shows_left(&"way_to_park", 1), "a hint the save did not count has its shows")
+	ledger.give_back()
+	t.check(ledger.has_shows_left(&"back_to_route", 2) and not ledger.has_shows_left(&"back_to_route", 1),
+			"the dawn's photograph loads too, and a lost attempt gives its shows back")
+	var json := JSON.new()
+	t.check(json.parse(JSON.stringify(ledger.to_data())) == OK, "and the ledger still writes JSON-safe data")

@@ -282,8 +282,6 @@ func setup(run: RunState, clock: DayController, resistance: ResistanceDirector, 
 	EventBus.car_near_miss.connect(_on_near_miss)
 	EventBus.pelican_sighted.connect(_on_pelican_sighted)
 	EventBus.pelican_struck_her.connect(_on_pelican_struck_her)
-	EventBus.glow_line_said.connect(_on_glow_line_said)
-	EventBus.glow_line_ended.connect(_on_glow_line_ended)
 
 ## The world a walk is walked in, as it stands: `map`, the map of the ground she walks; `events`, the
 ## events walked among; her and the baby; and where the world is a city, `city_map`, today's
@@ -1139,22 +1137,6 @@ func _on_baby_state_changed(state: GameEnums.BabyState) -> void:
 
 func _on_city_went_quiet() -> void:
 	_log.note("quiet", "the blackout came; every city-wide source is off")
-
-## The glow's line goes up on the HUD's teaching line (`EventBus.glow_line_said`), as a `cue` line: which text, the
-## plain one or the cross one. Each is said once a run, so the run log is the one place that says whether a run was
-## told what a glow means, which text and when. Written from the HUD's own report, since nothing in `src/ui` holds
-## the run's trace.
-func _on_glow_line_said(cross: bool) -> void:
-	_log.note("cue", "glow line: %s up" % _glow_text(cross))
-
-## The glow's line ends (`EventBus.glow_line_ended`): how long it was shown, and whether that was too briefly to
-## count, which gives its show back.
-func _on_glow_line_ended(cross: bool, seconds: float, given_back: bool) -> void:
-	_log.note("cue", "glow line gone: %s after %.1fs%s" % [_glow_text(cross), seconds,
-			", its show given back" if given_back else ""])
-
-func _glow_text(cross: bool) -> String:
-	return "cross text" if cross else "plain text"
 
 ## The pelican's first frame on screen (`EventBus.pelican_sighted`), as a `near` line of its own:
 ## the moment she could first see the one rider in about four hundred that is a pelican, which the
