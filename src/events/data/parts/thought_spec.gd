@@ -25,6 +25,11 @@ extends RefCounted
 ##
 ## **A row declares one** (`EventDef.validate()` refuses a row that does not), and `undeclared()` is
 ## only what a draft holds until its row says: it raises nothing.
+##
+## **A row that raises a thought also says what she calls the thing** (`called()`): one key, under which
+## `Texts` holds her name for it and, for a thing that is loud, the sound it makes (`Texts.THING_NAMES`,
+## `THING_SOUNDS`), which `HintWords` builds a line from. The row holds only the key, so the events layer
+## holds no words.
 
 enum Kind { UNDECLARED, NONE, TO_AVOID, HARMLESS_WITH_ROOM, HARMLESS_QUIET }
 
@@ -35,6 +40,8 @@ var _crossed_for := false
 var _timed := false
 ## Whether a thing to avoid is worth telling her is fine from across the street.
 var _fine_across := false
+## The key of what she calls the thing (`Texts.THING_NAMES`), empty until the row says.
+var _called := &""
 
 ## A row that has not said which thought it raises; it raises none.
 static func undeclared() -> ThoughtSpec:
@@ -79,13 +86,25 @@ func fine_across() -> ThoughtSpec:
 	spec._fine_across = true
 	return spec
 
+## The same thought, with her name for the thing under `key` (`Texts.THING_NAMES`; its sound, where the thing
+## is loud, under the same key in `Texts.THING_SOUNDS`). Only a row that raises a thought is called anything.
+func called(key: StringName) -> ThoughtSpec:
+	assert(raises(), "only a row that raises a thought has a name for the thing")
+	var spec := _copy()
+	spec._called = key
+	return spec
+
 func _copy_of_a_thing_to_avoid() -> ThoughtSpec:
 	assert(_kind == Kind.TO_AVOID, "only a thing to avoid has answers to refine")
+	return _copy()
+
+func _copy() -> ThoughtSpec:
 	var spec := ThoughtSpec.new()
 	spec._kind = _kind
 	spec._crossed_for = _crossed_for
 	spec._timed = _timed
 	spec._fine_across = _fine_across
+	spec._called = _called
 	return spec
 
 ## Whether the row said which thought it raises, none included.
@@ -95,6 +114,15 @@ func is_declared() -> bool:
 ## Whether the row may be the subject of a thought about a thing seen at all.
 func raises() -> bool:
 	return _kind != Kind.UNDECLARED and _kind != Kind.NONE
+
+## The key of what she calls the thing, empty where the row has not said (`called()`).
+func called_as() -> StringName:
+	return _called
+
+## Whether the thing is loud to her: a thing to avoid, or a harmless one with room beside it. Its key has a
+## sound in `Texts.THING_SOUNDS`.
+func is_loud() -> bool:
+	return _kind == Kind.TO_AVOID or _kind == Kind.HARMLESS_WITH_ROOM
 
 ## Whether it is a thing to avoid.
 func is_to_avoid() -> bool:

@@ -560,7 +560,7 @@ day 15 Escape the building  run seed 1674637177  length 180.0s
    4.2  cue      edge badge: masked_pursuer at 421px, closing 130px/s
    5.9  cue      edge badge gone: masked_pursuer after 1.7s, now 175px away
    6.2  near     masked_pursuer at (132,5), 120px, exc 1, in 5.5/s (crowd 0.0, events 10.2), sleep 100
-   6.9  lost     lost_hard_fail in the building after 6.9s to masked-pursuer — He caught you on the stairs. | exc 7, ... | near: masked_pursuer 25px
+   6.9  lost     lost_hard_fail in the building after 6.9s to masked-pursuer — He caught me on the stairs. | exc 7, ... | near: masked_pursuer 25px
 
 day 15 Escape the building  run seed 1674637177  length 180.0s
    0.0  start    restarted the building at (7,1), facing 0°

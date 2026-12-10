@@ -28,7 +28,7 @@ func _test_one_line_of_text_at_a_time(t: TestRunner) -> void:
 	var lines := _lines()
 	lines.say("Tap to walk", 7.0)
 	t.check(lines.teaching_line() == "Tap to walk" and lines.words_line() == "", "a lesson alone is the teaching line")
-	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	t.check(lines.words_line() == Texts.THOUGHT_PARK and lines.teaching_line() == "",
 			"her words cover it: one text, never two")
 	lines.the_thought_is_down()
@@ -37,7 +37,7 @@ func _test_one_line_of_text_at_a_time(t: TestRunner) -> void:
 func _test_a_covered_line_keeps_its_clock_and_shows_again(t: TestRunner) -> void:
 	var lines := _lines()
 	lines.say("Tap to walk", 7.0)
-	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	_stand(lines, 4.0)
 	lines.the_thought_is_down()
 	t.check(lines.teaching_line() == "Tap to walk", "a lesson covered four seconds of its seven shows again")
@@ -45,7 +45,7 @@ func _test_a_covered_line_keeps_its_clock_and_shows_again(t: TestRunner) -> void
 	t.check(lines.teaching_line() == "", "but its clock ran on under the words: it is over when its seven are")
 	var short := _lines()
 	short.say("Tap to walk", 2.0)
-	short.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	short.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	_stand(short, 3.0)
 	short.the_thought_is_down()
 	t.check(short.teaching_line() == "", "a lesson whose time ran out under the words does not come back")
@@ -53,7 +53,7 @@ func _test_a_covered_line_keeps_its_clock_and_shows_again(t: TestRunner) -> void
 func _test_a_lesson_asked_while_a_thought_stands_waits(t: TestRunner) -> void:
 	var lines := _lines()
 	t.check(lines.is_free(), "with nothing standing a lesson may start")
-	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	t.check(not lines.is_free(), "while a thought stands none starts: the HUD waits")
 	lines.the_thought_is_down()
 	t.check(lines.is_free(), "and once it is down one may")
@@ -64,7 +64,7 @@ func _test_a_lesson_asked_while_a_thought_stands_waits(t: TestRunner) -> void:
 
 func _test_the_run_lesson_takes_the_line_from_her_words(t: TestRunner) -> void:
 	var lines := _lines()
-	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	lines.say("Double tap to run", 5.0, HudLines.Teach.RUN)
 	t.check(lines.teaching_line() == "Double tap to run" and lines.words_line() == "",
 			"the run lesson, an instruction about danger, takes the line from her words")
@@ -74,26 +74,26 @@ func _test_the_run_lesson_takes_the_line_from_her_words(t: TestRunner) -> void:
 
 func _test_her_words_fade_with_the_cloud(t: TestRunner) -> void:
 	var lines := _lines()
-	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	t.close_to(lines.words_alpha(), 1.0, "her words stand whole while the cloud does", 0.001)
 	lines.the_cloud_is_leaving(0.4)
 	lines.step(0.2)
 	t.close_to(lines.words_alpha(), 0.5, "told the cloud is leaving, they fade over the same seconds", 0.001)
-	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.UP, &"", 0)
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.UP, &"", 0, &"")
 	t.close_to(lines.words_alpha(), 0.5, "the same thought reported again does not bring them back", 0.001)
-	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE), Vector2i.LEFT, &"", 0)
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE), Vector2i.LEFT, &"", 0, &"")
 	t.close_to(lines.words_alpha(), 1.0, "a thought going up stands whole again", 0.001)
 
 func _test_a_thought_about_another_thing_of_the_same_kind_is_a_new_thought(t: TestRunner) -> void:
 	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
 	var lines := _lines()
-	lines.the_thought_stands(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), 77)
+	lines.the_thought_stands(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), 77, &"dog")
 	lines.the_cloud_is_leaving(0.4)
 	lines.step(0.2)
 	t.close_to(lines.words_alpha(), 0.5, "the cloud leaving fades her words", 0.001)
-	lines.the_thought_stands(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), 77)
+	lines.the_thought_stands(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), 77, &"dog")
 	t.close_to(lines.words_alpha(), 0.5, "the same thought about the same thing reported again does not bring them back", 0.001)
-	lines.the_thought_stands(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), 78)
+	lines.the_thought_stands(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), 78, &"dog")
 	t.close_to(lines.words_alpha(), 1.0, "the same hint and case about another thing stands whole: the cloud is whole", 0.001)
 
 ## **One line of text at a time, in the order the run lesson, her words, the teaching line**: in every frame of a
@@ -105,10 +105,10 @@ func _test_no_two_texts_stand_in_any_frame_of_a_lesson_a_thought_and_the_run_les
 	var frames := 0
 	var script: Array[Callable] = [
 		func() -> void: lines.say("Tap to walk", 6.0),
-		func() -> void: lines.the_thought_stands(WAY, Vector2i.ZERO, &"", 0),
+		func() -> void: lines.the_thought_stands(WAY, Vector2i.ZERO, &"", 0, &""),
 		func() -> void: lines.say("Double tap to run", 3.0, HudLines.Teach.RUN),
 		func() -> void: lines.the_thought_is_down(),
-		func() -> void: lines.the_thought_stands(WAY, Vector2i.ZERO, &"", 0),
+		func() -> void: lines.the_thought_stands(WAY, Vector2i.ZERO, &"", 0, &""),
 	]
 	for step_in: Callable in script:
 		step_in.call()
@@ -119,7 +119,7 @@ func _test_no_two_texts_stand_in_any_frame_of_a_lesson_a_thought_and_the_run_les
 				both += 1
 	t.check(frames == 125 and both == 0, "in no frame of the sequence are both labels set (%d of %d)" % [both, frames])
 	var order := _lines()
-	order.the_thought_stands(WAY, Vector2i.ZERO, &"", 0)
+	order.the_thought_stands(WAY, Vector2i.ZERO, &"", 0, &"")
 	order.say("Tap to walk", 6.0)
 	t.check(order.words_line() == Texts.THOUGHT_PARK and order.teaching_line() == "",
 			"her words rank over the teaching line, which waits under them")
@@ -134,7 +134,7 @@ func _test_no_two_texts_stand_in_any_frame_of_a_lesson_a_thought_and_the_run_les
 func _test_a_new_day_clears_both_lines(t: TestRunner) -> void:
 	var lines := _lines()
 	lines.say("Tap to walk", 6.0)
-	lines.the_thought_stands(WAY, Vector2i.ZERO, &"", 0)
+	lines.the_thought_stands(WAY, Vector2i.ZERO, &"", 0, &"")
 	lines.begin_day()
 	t.check(lines.teaching_line() == "" and lines.words_line() == "" and lines.is_free(),
 			"a new day begins with no line standing")

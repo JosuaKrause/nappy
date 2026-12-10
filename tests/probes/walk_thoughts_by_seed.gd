@@ -943,7 +943,7 @@ class Walk:
 			_van_state = state
 			_lines.append("%5.1f VAN %s, %.0f px away" % [_clock, state, here.distance_to(nearest.body_position())])
 
-	func _on_up(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
+	func _on_up(hint: StringName, direction: Vector2i, about: StringName, thing: int, called: StringName) -> void:
 		_close_standing()
 		var instance := instance_from_id(thing) as EventInstance
 		var row := instance.row_id() if instance != null else "-"
@@ -956,7 +956,7 @@ class Walk:
 				_map.world_to_tile(instance.body_position()) if instance != null else Vector2i.ZERO,
 				_map.world_to_tile(_player.global_position)])
 		var same := hint == _thought_hint and about == _thought_case and thing == _thought_thing
-		_hud.the_thought_stands(hint, direction, about, thing)
+		_hud.the_thought_stands(hint, direction, about, thing, called)
 		if not same:
 			_thought_hint = hint
 			_thought_case = about

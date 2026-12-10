@@ -63,6 +63,10 @@ func about() -> StringName:
 func thing() -> int:
 	return _standing.id() if _standing != null and _standing.is_standing() else 0
 
+## Overrides HintWatcher.called.
+func called() -> StringName:
+	return _standing.called() if _standing != null else &""
+
 ## The hint and the thing's row; the hint, the case and the row for a thing *not that way*; the hint and the
 ## case for *fine, quiet*.
 ##

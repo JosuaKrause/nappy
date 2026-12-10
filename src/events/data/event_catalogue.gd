@@ -884,7 +884,7 @@ func _homeless_yeller() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.0042)
 	# **Thought**: a man shouting in bursts: a noise to cross away from, or to pass between (lesson 6,
 	# gentle-owl #1253) (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().timed())
+	row.thought(ThoughtSpec.to_avoid().crossed_for().timed().called(&"yeller"))
 	return row.build()
 
 ## Slow, and it owns the sidewalk it is on.
@@ -937,7 +937,7 @@ func _dog_walker() -> EventDef:
 	row.drawn(4.5, 26)
 	# **Thought**: his dog barks: a noise to cross away from, and fine from across the street; its
 	# bursts travel with him, so there is no beat to time a pass by (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across())
+	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"dog"))
 	return row.build()
 
 ## The sidewalk, taken. A cafe spilling out of its frontage: chairs, tables, conversation, and no
@@ -978,7 +978,7 @@ func _cafe_tables() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	# **Thought**: chairs and voices: a noise to cross away from and fine from across the street; no
 	# pass to time (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across())
+	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"cafe"))
 	return row.build()
 
 ## Parked at the kerb, hazards going, half unloaded. Constant and stationary: the plain obstacle the
@@ -1010,7 +1010,7 @@ func _delivery_van() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet())
+	row.thought(ThoughtSpec.harmless_quiet().called(&"delivery_van"))
 	return row.build()
 
 ## A park spoiler, and a pleasant one. Nothing about it is threatening; it is simply interesting,
@@ -1051,7 +1051,7 @@ func _busker() -> EventDef:
 	row.drawn(2.0, 10)
 	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across())
+	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"musician"))
 	return row.build()
 
 ## The widest body in Act I. It fills the sidewalk band it stands on, which makes it a **wall**
@@ -1083,7 +1083,7 @@ func _construction() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet())
+	row.thought(ThoughtSpec.harmless_quiet().called(&"roadworks"))
 	return row.build()
 
 ## **A utility crew at work at the kerb: their van, an open manhole in a yellow guard frame, a worker
@@ -1126,7 +1126,7 @@ func _repair_van() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet())
+	row.thought(ThoughtSpec.harmless_quiet().called(&"repair_van"))
 	return row.build()
 
 ## Audible from streets away, moving fast down an arterial road, and it parks at the fire
@@ -1310,7 +1310,7 @@ func _loose_dog() -> EventDef:
 	row.drawn(3.0, 24)
 	# **Thought**: it comes at her faster than she walks, so a crossing may be farther than she has
 	# time to reach: keep away only (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid())
+	row.thought(ThoughtSpec.to_avoid().called(&"loose_dog"))
 	return row.build()
 
 ## **Five schoolchildren running down her sidewalk at her, a pack that takes both lanes of it for a few
@@ -1363,7 +1363,7 @@ func _schoolchildren() -> EventDef:
 	row.drawn(1.5, 6)
 	# **Thought**: they come at her faster than she walks, so a crossing may be farther than she has
 	# time to reach: keep away only (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid())
+	row.thought(ThoughtSpec.to_avoid().called(&"kids"))
 	return row.build()
 
 ## **A man runs down her sidewalk at her with a snatched handbag, and a policeman runs after him**
@@ -1415,7 +1415,7 @@ func _street_chase() -> EventDef:
 	row.drawn(0.5, 1)
 	# **Thought**: it comes at her faster than she walks, so a crossing may be farther than she has
 	# time to reach: keep away only (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid())
+	row.thought(ThoughtSpec.to_avoid().called(&"chase"))
 	return row.build()
 
 ## A market trestle taking the sidewalk, and the second thing on day 1 she has to walk round.
@@ -1449,7 +1449,7 @@ func _market_stall() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.00098)
 	# **Thought**: a noise to cross away from and fine from across the street (lesson 2's stall);
 	# timing a pass is the man shouting's lesson, not its (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across())
+	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"market_stall"))
 	return row.build()
 
 ## The loudest thing in act I, and it is a man tidying a park.
@@ -1515,7 +1515,7 @@ func _leaf_blower() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.3)
 	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across())
+	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"leaf_blower"))
 	return row.build()
 
 ## Pigeons off the sidewalk all at once: standing on the ground long before she is near, then up as
@@ -1634,7 +1634,7 @@ func _pigeon_flock() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.0038)
 	# **Thought**: a flock that bursts up and settles: fine from across the street, no sidewalk to
 	# cross to for it and no beat to time (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().fine_across())
+	row.thought(ThoughtSpec.to_avoid().fine_across().called(&"pigeons"))
 	return row.build()
 
 ## **The first thing in the game that can end your day, and it arrives on day 2.**
@@ -1734,7 +1734,7 @@ func _ice_cream_van() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	# **Thought**: a noise to cross away from and fine from across the street; no pass to time (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across())
+	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"ice_cream_van"))
 	return row.build()
 
 ## **A food cart at the kerb, the vendor at the grill under a striped umbrella** *(minty-hedgehog 13:
@@ -1781,7 +1781,7 @@ func _food_cart() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	# **Thought**: its field is under the walking decay and it leaves her a lane: a pinch she squeezes
 	# past (lesson 7's) (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_with_room())
+	row.thought(ThoughtSpec.harmless_with_room().called(&"food_cart"))
 	return row.build()
 
 ## A box lorry reversing across the sidewalk into a yard, beeper going. Act I's second lethal thing,
@@ -2141,7 +2141,7 @@ func _loudspeaker() -> EventDef:
 	row.drawn(1.0, Tuning.MAST_COUNT)
 	# **Thought**: a mast that pulses, with no sidewalk of its own to cross from: pass it between its
 	# pulses, or keep away (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().timed())
+	row.thought(ThoughtSpec.to_avoid().timed().called(&"loudspeaker"))
 	return row.build()
 
 ## What the masts carry on `DawnMasts.CURFEW_ANNOUNCE_DAY` on top of their ordinary broadcast:
@@ -2768,7 +2768,7 @@ func _night_raid() -> EventDef:
 	row.hunt(HuntSpec.letting_out(2))
 	# **Thought**: passing within its reach lets its men out, so no crossing and no pass between its
 	# beats is ever the answer: keep away (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid())
+	row.thought(ThoughtSpec.to_avoid().called(&"raid_van"))
 	return row.build()
 
 # ------------------------------------------------------------ Act IV: open (12+) ---
@@ -2800,7 +2800,7 @@ func _military_convoy() -> EventDef:
 	row.sent_ahead(SentAhead.warned_first())
 	row.drawn(2.0, 1)
 	# **Thought**: keep away only: never timed and never crossed for (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid())
+	row.thought(ThoughtSpec.to_avoid().called(&"convoy"))
 	return row.build()
 
 ## The widest hard seal: placed every morning from act IV on across a street off the day's route
@@ -2874,7 +2874,7 @@ func _protest() -> EventDef:
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 2.8)
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.074)
 	# **Thought**: keep away only: never timed and never crossed for (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid())
+	row.thought(ThoughtSpec.to_avoid().called(&"protest"))
 	return row.build()
 
 ## The last thing in the catalogue and the worst. Static, extreme, lethal at the centre, and it
@@ -2972,7 +2972,7 @@ func _car_accident() -> EventDef:
 		row.warning(WarningSpec.lasting(1.2))
 	# **Thought**: day 2's loud crash in the route's mouth: keep away, and *not that way* where it is
 	# what shuts the street; never timed and never crossed for (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid())
+	row.thought(ThoughtSpec.to_avoid().called(&"crash"))
 	return row.build()
 
 ## Where the two cars stand, read off the two authored pictures at the scale
@@ -3009,7 +3009,7 @@ func _skip() -> EventDef:
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet())
+	row.thought(ThoughtSpec.harmless_quiet().called(&"dumpster"))
 	return row.build()
 
 ## The other half of the same soft seal: boards over the far footway. `pavement_side` stays `ANY`
@@ -3026,7 +3026,7 @@ func _scaffolding() -> EventDef:
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet())
+	row.thought(ThoughtSpec.harmless_quiet().called(&"scaffolding"))
 	return row.build()
 
 ## A hard seal: a crater with water across the asphalt and a municipal barrier at each kerb, "the
@@ -3087,7 +3087,7 @@ func _moving_van() -> EventDef:
 	# segment rather than a point — see `EventInstance.solid_axis()`.
 	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet())
+	row.thought(ThoughtSpec.harmless_quiet().called(&"moving_van"))
 	return row.build()
 
 ## A hard seal, acts II-IV: a car burnt to the shell, `BURNT_SHELL`'s charred palette moved onto a
@@ -3106,7 +3106,7 @@ func _burnt_out_car() -> EventDef:
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a silent solid body she passes on its own sidewalk where it leaves her a lane (inbox
 	# #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.harmless_quiet())
+	row.thought(ThoughtSpec.harmless_quiet().called(&"burnt_car"))
 	return row.build()
 
 ## A hard seal, acts II-IV: rubble spilled frontage to frontage. Single-copy geometry like
@@ -3513,5 +3513,5 @@ func _basement_steam() -> EventDef:
 	row.lasts(FINALE_STEAM_BLOWS_FOR)
 	# **Thought**: steam that pulses: pass it between its bursts, or keep away (inbox #2066 in
 	# velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().timed())
+	row.thought(ThoughtSpec.to_avoid().timed().called(&"steam"))
 	return row.build()

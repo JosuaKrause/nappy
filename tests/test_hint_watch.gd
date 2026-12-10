@@ -30,6 +30,7 @@ class _Cue extends HintWatcher:
 	var _rests := false
 	var _case := &""
 	var _thing := 0
+	var _called := &""
 	var given_back := 0
 	var _per_thing := false
 	var _urgent := false
@@ -126,10 +127,11 @@ class _Cue extends HintWatcher:
 		_runs = runs
 		_rests = rests
 
-	## Says the case and the thing the standing thought is about.
-	func be_about_a(case_id: StringName, thing: int) -> void:
+	## Says the case, the thing and what she calls it, for the standing thought.
+	func be_about_a(case_id: StringName, thing: int, called := &"") -> void:
 		_case = case_id
 		_thing = thing
+		_called = called
 
 	## Overrides HintWatcher.counted_as.
 	func counted_as() -> StringName:
@@ -150,6 +152,10 @@ class _Cue extends HintWatcher:
 	## Overrides HintWatcher.thing.
 	func thing() -> int:
 		return _thing
+
+	## Overrides HintWatcher.called.
+	func called() -> StringName:
+		return _called
 
 	## Overrides HintWatcher.show_given_back.
 	func show_given_back() -> void:
@@ -979,13 +985,14 @@ func _test_the_report_carries_the_case_and_the_thing(t: TestRunner) -> void:
 	var bus := _BUS.new()
 	_listened_to(bus, told)
 	var cue := _Cue.new(HintKind.Kind.CROSS_STREET)
-	cue.be_about_a(&"between", 77)
+	cue.be_about_a(&"between", 77, &"yeller")
 	var watch := _watch(t, [cue] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
 			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 6)
-	t.check(told == ["up cross_street (0, 0) between 77"], "the cloud going up reports its case and its thing (%s)" % [told])
+	t.check(told == ["up cross_street (0, 0) between 77 yeller"],
+			"the cloud going up reports its case, its thing and what she calls it (%s)" % [told])
 	_finish(her, watch)
 	bus.free()
 
@@ -1006,8 +1013,10 @@ func _test_a_given_back_show_is_told_to_its_watcher(t: TestRunner) -> void:
 
 ## A bus that writes down what it is told of the cloud: "up <hint> <direction>" and "down", in order.
 func _listened_to(bus: _BUS, told: Array[String]) -> void:
-	bus.thought_put_up.connect(func(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
-			told.append("up %s %s" % [hint, direction] + (" %s %d" % [about, thing] if about != &"" else "")))
+	bus.thought_put_up.connect(func(hint: StringName, direction: Vector2i, about: StringName, thing: int,
+			called: StringName) -> void:
+			told.append("up %s %s" % [hint, direction]
+					+ (" %s %d %s" % [about, thing, called] if about != &"" else "")))
 	bus.thought_taken_down.connect(func() -> void: told.append("down"))
 
 ## What the report says of `kind` standing with its arrow pointing `direction`.

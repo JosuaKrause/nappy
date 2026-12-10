@@ -197,7 +197,7 @@ func _test_the_masked_pursuer_has_its_own_hard_fail_line(t: TestRunner) -> void:
 	_day.start(300.0)
 	EventBus.hard_fail_triggered.emit("masked_pursuer")
 	t.check(_results == [GameEnums.DayResult.LOST_HARD_FAIL], "the masked man ends the day too")
-	t.check(_day.loss_reason() == "He caught you on the stairs.",
+	t.check(_day.loss_reason() == Texts.HARD_FAIL_TEXT["masked_pursuer"],
 			"and names him rather than falling back to the generic line (got '%s')"
 			% _day.loss_reason())
 	_teardown()

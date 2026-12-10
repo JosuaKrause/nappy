@@ -948,6 +948,22 @@ func _test_every_row_declares_its_thought(t: TestRunner) -> void:
 		if not def.thought().is_declared():
 			undeclared.append(def.id())
 	t.check(undeclared.is_empty(), "every row declares its thought (not declared: %s)" % ", ".join(undeclared))
+	# A row that raises a thought says what she calls the thing, a name `Texts` has, and a loud one the sound it makes.
+	var unnamed: Array[String] = []
+	var voiceless: Array[String] = []
+	for def in _every_row_and_copy():
+		if not def.thought().raises():
+			continue
+		var called := def.thought().called_as()
+		if not Texts.THING_NAMES.has(called):
+			unnamed.append(def.id())
+		if def.thought().is_loud() != Texts.THING_SOUNDS.has(called):
+			voiceless.append(def.id())
+	t.check(unnamed.is_empty(), "every row that raises a thought is called something she has a name for (not: %s)"
+			% ", ".join(unnamed))
+	t.check(voiceless.is_empty(), "and exactly the loud ones have a sound she says (not: %s)" % ", ".join(voiceless))
+	t.check(ThoughtSpec.to_avoid().called(&"dog").crossed_for().timed().fine_across().called_as() == &"dog",
+			"a refinement of a named thought keeps the name")
 	var bare := EventDraft.new("bare_row").build()
 	t.check(not bare.thought().is_declared() and not bare.thought().raises(),
 			"a draft that does not declare builds a row that is not declared and raises none")

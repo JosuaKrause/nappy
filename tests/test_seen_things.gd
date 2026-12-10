@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_each_case_is_read_off_the_field_the_body_and_the_beat(t)
 	_test_first_sight_is_the_whole_box_or_half_a_second_of_it(t)
 	_test_only_what_is_ahead_is_seen(t)
+	_test_a_thing_carries_what_its_row_calls_it(t)
 	_test_a_thing_named_by_no_case_is_never_offered(t)
 	_test_a_spent_thing_is_not_offered_until_given_back(t)
 	_test_the_where_asked_picks_her_sidewalk_or_elsewhere(t)
@@ -138,6 +139,19 @@ func _case_of(thing: FakeEvent, map: FakeStreetMap) -> SeenCase.Kind:
 	events.free()
 	thing.free()
 	return found.case() if found != null else SeenCase.Kind.NONE
+
+## **A thing carries the key its row says she calls it**, taken when it is sorted, so her words name the thing the
+## row declares and no other.
+func _test_a_thing_carries_what_its_row_calls_it(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 1000.0)
+	thing.thought_spec = ThoughtSpec.to_avoid().called(&"leaf_blower")
+	_everywhere(thing, events)
+	var found := _walking(map, events, _her(2)).nearest(_all())
+	t.check(found != null and found.called() == &"leaf_blower", "the thing is called what its row says")
+	events.free()
+	thing.free()
 
 func _test_nothing_is_offered_before_her_first_step(t: TestRunner) -> void:
 	var map := _street()

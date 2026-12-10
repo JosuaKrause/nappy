@@ -739,8 +739,9 @@ src/
 	                      words, in the teach line's place, from the bus) and the status line
 	hud_lines.gd          `HudLines`: which of her words and the teaching line stands, one line of text at a
 	                      time
-	hint_words.gd         `HintWords`: which words her thought has, by the hint's id and the way its
-	                      arrow points, from `Texts`
+	hint_words.gd         `HintWords`: which words her thought has, by the hint's id, the way its
+	                      arrow points and, for a thing seen, its case and what her row calls it, from
+	                      `Texts`
 	texts.gd              `Texts`, every text the game shows on screen: one constant per line, grouped by
 	                      screen, and the `{pause}` and `{run}` tokens `HelpText` draws as a button's symbol;
 	                      callers read `Texts.<NAME>`, and tests/test_texts_catalogue.gd fails on a

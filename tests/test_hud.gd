@@ -855,25 +855,25 @@ func _test_her_thought_stands_in_words_while_the_cloud_does(t: TestRunner) -> vo
 	var hud := _hud(t, _run_on(1))
 	var thought := _thought(hud)
 	t.check(thought.get_parsed_text() == "", "no cloud, no thought")
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK, "the report of a bubble puts its words up")
 	EventBus.thought_taken_down.emit()
 	t.check(thought.get_parsed_text() == "", "the report of it coming down clears them at once")
 
-	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0)
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
 			"the wrong way says the way its arrow points")
-	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.DOWN, &"", 0)
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.DOWN, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_DOWN,
 			"and says the new way when the arrow turns")
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.USE_ZEBRA), Vector2i.ZERO, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.USE_ZEBRA), Vector2i.ZERO, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_USE_CROSSWALK, "another hint replaces the words")
 	hud.use_the_day(DaySpec.for_day(2, 210.0))
 	t.check(thought.get_parsed_text() == "", "a new day starts with no thought")
 	hud.free()
 
 	var learned := _hud(t, _run_on(1), true, false, true)
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.CHALK_MARK), Vector2i.ZERO, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.CHALK_MARK), Vector2i.ZERO, &"", 0, &"")
 	t.check(_thought(learned).get_parsed_text() == Texts.THOUGHT_CHALK_MARK,
 			"the thought shows with the control lessons already learned")
 	learned.free()
@@ -884,11 +884,19 @@ func _test_her_thought_says_the_words_of_the_case_it_reports(t: TestRunner) -> v
 	var hud := _hud(t, _run_on(1))
 	var thought := _thought(hud)
 	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
-	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.BETWEEN), 7)
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_BETWEEN, "a thing to wait out between its beats says so")
+	var words := HintWords.new()
+	var between := SeenCase.id_of(SeenCase.Kind.BETWEEN)
+	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, between, 7, &"yeller")
+	t.check(thought.get_parsed_text() == words.line_for(avoid, Vector2i.ZERO, between, &"yeller")
+			and thought.get_parsed_text() != "", "a thing she cannot cross away from says its case's words about it")
+	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, between, 7, &"steam")
+	t.check(thought.get_parsed_text() == words.line_for(avoid, Vector2i.ZERO, between, &"steam")
+			and thought.get_parsed_text() != words.line_for(avoid, Vector2i.ZERO, between, &"yeller"),
+			"another thing in the same case says its own name")
 	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WALK_PAST), Vector2i.ZERO,
-			SeenCase.id_of(SeenCase.Kind.FINE_QUIET), 8)
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_FINE_QUIET, "a harmless thing says it is fine")
+			SeenCase.id_of(SeenCase.Kind.FINE_QUIET), 8, &"moving_van")
+	t.check(thought.get_parsed_text() == words.line_for(HintKind.id_of(HintKind.Kind.WALK_PAST), Vector2i.ZERO,
+			SeenCase.id_of(SeenCase.Kind.FINE_QUIET), &"moving_van"), "a harmless thing says it is fine")
 	hud.free()
 	await t.get_tree().process_frame
 
@@ -898,7 +906,7 @@ func _test_her_thought_says_the_words_of_the_case_it_reports(t: TestRunner) -> v
 func _test_her_words_fade_with_the_cloud_and_come_back_whole(t: TestRunner) -> void:
 	var hud := _hud(t, _run_on(1))
 	var thought := _thought(hud)
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	await t.get_tree().process_frame
 	t.check(is_equal_approx(thought.modulate.a, 1.0), "her words stand at full strength while the cloud does")
 	EventBus.thought_leaving.emit(0.4)
@@ -911,10 +919,10 @@ func _test_her_words_fade_with_the_cloud_and_come_back_whole(t: TestRunner) -> v
 	while watch.seconds < 0.6:
 		await t.get_tree().process_frame
 	t.check(is_equal_approx(thought.modulate.a, 0.0), "and are gone as the cloud's last moment ends")
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.UP, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.UP, &"", 0, &"")
 	t.check(is_equal_approx(thought.modulate.a, 0.0),
 			"the same thought reported again while it fades (its arrow turning or off) does not bring its words back")
-	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0)
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0, &"")
 	t.check(is_equal_approx(thought.modulate.a, 1.0), "a thought going up stands whole again")
 	EventBus.thought_leaving.emit(0.4)
 	EventBus.thought_taken_down.emit()
@@ -934,14 +942,14 @@ func _test_her_words_cover_the_teaching_line_and_it_shows_again(t: TestRunner) -
 	var thought := _thought(hud)
 	var lesson := teach.get_parsed_text()
 	t.check(lesson != "", "day 1 says its walking lesson at dawn")
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK and teach.get_parsed_text() == "",
 			"her words cover the walking lesson: never two texts in one frame")
 	EventBus.thought_taken_down.emit()
 	t.check(teach.get_parsed_text() == lesson and thought.get_parsed_text() == "",
 			"the thought coming down shows the lesson again, its time not spent")
 	hud.use_the_day(DaySpec.for_day(2, 210.0))
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	t.check(teach.get_parsed_text() == "", "a thought puts nothing on the teaching line")
 	hud.free()
 	await t.get_tree().process_frame
@@ -951,7 +959,7 @@ func _test_her_words_cover_the_teaching_line_and_it_shows_again(t: TestRunner) -
 func _test_turning_the_screen_leaves_her_thought_as_it_was(t: TestRunner) -> void:
 	var hud := _hud(t, _run_on(1))
 	var thought := _thought(hud)
-	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0)
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
 			"upright, a world arrow pointing left is said to the left")
 	hud.set_rotated(true)
@@ -968,7 +976,7 @@ func _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls
 	var hud := _hud(t, _run_on(1))
 	var teach := _teach(hud)
 	var thought := _thought(hud)
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	for i in 3:
 		await t.get_tree().process_frame
 	t.check(is_equal_approx(thought.get_global_rect().end.y, teach.get_global_rect().end.y),
@@ -1062,7 +1070,7 @@ func _test_her_words_do_not_fade_while_the_tree_is_paused(t: TestRunner) -> void
 	var watch := Stopwatch.new()
 	t.add_child(watch)
 	var thought := _thought(hud)
-	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	EventBus.thought_leaving.emit(0.4)
 	await _stand_paused(t, hud, watch, 1.0)
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK and is_equal_approx(thought.modulate.a, 1.0),

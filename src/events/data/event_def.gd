@@ -1228,6 +1228,11 @@ func validate() -> bool:
 	if not _thought.is_declared():
 		push_error("event '%s' does not declare its thought (`row.thought(ThoughtSpec....)`): a to-avoid, a harmless one or none" % _id)
 		return false
+	# **A row that raises a thought says what she calls the thing** (`ThoughtSpec.called()`), or the thought
+	# would name nothing.
+	if _thought.raises() and _thought.called_as() == &"":
+		push_error("event '%s' raises a thought but does not say what she calls the thing (`ThoughtSpec....called(key)`)" % _id)
+		return false
 	# **A row that comes again comes from a plan**: a repeat is kept on its plan's clock, and only a
 	# `MAP` row has a plan.
 	# `MAP` row has a plan to keep it on.

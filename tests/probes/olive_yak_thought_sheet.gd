@@ -25,7 +25,7 @@ extends RefCounted
 ## Output goes to `OUT_DIR`: `sheet.png` and `sheet.txt` (every cloud with its picture's regions, its sign, its words and its
 ## lesson, then every row that declares none).
 
-const OUT_DIR := "res://docs/evidence/olive-yak-thought-sheet-2026-12-10"
+const OUT_DIR := "res://docs/evidence/leafy-goose-her-words-sheet-2026-12-10"
 const CATALOGUE_SOURCE := "res://src/events/data/event_catalogue.gd"
 ## The camera's play zoom (`scenes/player/stroller.tscn`): screen pixels per world pixel.
 const ZOOM := 2
@@ -42,7 +42,7 @@ const BAND := Color("b2ab99")
 ## Every lesson a case teaches, in a line (`docs/EVENTS.md`, "What each thought teaches").
 const CASE_LESSONS := {
 	&"cross": "cross the street at the crosswalk, away from the noise",
-	&"between": "pass it between its beats",
+	&"between": "it reaches both sidewalks, so get past it",
 	&"keep_away": "keep clear of it",
 	&"not_that_way": "her way leaves that street before its noise, so she is not going that way anyway",
 	&"fine_far": "a noise across the street does not cost her",
@@ -219,7 +219,7 @@ func _thing_seen(pictures: HintPictures, signs: HintSigns, words: HintWords, def
 	cloud.sign = signs.of(hint)
 	cloud.sign_name = String(cloud.sign.region()) if not cloud.sign.is_none() else "none"
 	cloud.regions = ", ".join(subject)
-	cloud.words = words.line_for(HintKind.id_of(hint), Vector2i.ZERO, SeenCase.id_of(kind))
+	cloud.words = words.line_for(HintKind.id_of(hint), Vector2i.ZERO, SeenCase.id_of(kind), def.thought().called_as())
 	cloud.lesson = String(CASE_LESSONS[SeenCase.id_of(kind)])
 	return cloud
 
