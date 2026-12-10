@@ -17,6 +17,4 @@ priority: next
 
 **Also open in this entry** (the record's departures, for the planners): the crash's *not that way* on day 2 lost on 9 of 450 walks to part (f)'s rest; a runner meets him on his street.
 
-**Also in this entry:** `the-probes-camera-leads-her-too-far.md`, the probe's camera and the walk rig's, which lead her 6 px more than the windowed game's.
-
 **Order.** Step 3 of the olive-yak plan ("Not that way only where that way is open") is its neighbor.

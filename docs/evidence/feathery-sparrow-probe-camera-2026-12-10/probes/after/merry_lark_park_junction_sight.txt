@@ -1,0 +1,11 @@
+
+SIGHT 24 cities | a spoiler wholly in view along the line: with the sight spoiler 24, without 13
+SIGHT along the line from the box's middle (tiles, first wholly in view) | with: n 24 | min -2.8 | median -2.0 | max 2.3 | without: n 13 | min 2.3 | median 2.3 | max 2.3
+SIGHT cities where one is wholly in view from the box's corner squares (NW NE SW SE): [13, 13, 11, 11]
+SIGHT net points by a lone busker where the sight spoiler stands | along the line n 24 | min -1.7 | median 0.0 | max 0.0 | into the corner n 24 | min 15.3 | median 22.4 | max 22.4
+SIGHT net points by a lone leaf_blower where the sight spoiler stands | along the line n 24 | min -1.7 | median 0.0 | max 0.0 | into the corner n 24 | min 21.8 | median 36.8 | max 36.8
+SIGHT net points by a lone pigeon_flock where the sight spoiler stands | along the line n 24 | min 0.0 | median 0.0 | max 0.0 | into the corner n 24 | min 17.2 | median 34.1 | max 34.1
+SIGHT net points by a lone food_cart where the sight spoiler stands | along the line n 24 | min 0.0 | median 0.0 | max 0.0 | into the corner n 24 | min 0.2 | median 1.8 | max 1.8
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/merry_lark_park_junction_sight.gd. Not a green build.

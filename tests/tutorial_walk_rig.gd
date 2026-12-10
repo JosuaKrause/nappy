@@ -14,10 +14,10 @@ extends RefCounted
 ## (`EventManager.step_the_repeats()`), which changes nothing it reports; a probe that reads a source's ledger
 ## (`ExcitementSource.landed()`) on a walk stepped this way runs that step first in its own tick, as the game's tick does.
 ##
-## **Her camera is where the game's would be** (`FollowCamera`): leading her along her facing by the
-## look-ahead (`Stroller.CAMERA_LOOK_AHEAD`), eased in, and trailing her by the position smoothing of
-## her scene's camera, stepped at the physics rate, so the director judges sight against the view
-## the player has; or, for a measurement, a fixed distance ahead of her (`walk()`'s `ahead`).
+## **Her camera is where the windowed game's would be** (`FollowCamera`): leading her along her facing by the
+## look-ahead (`Stroller.CAMERA_LOOK_AHEAD`), eased in, and trailing her as the drawn camera does, so the
+## director judges sight against the view the player has (28 px ahead of her at a steady walk, not 46);
+## or, for a measurement, a fixed distance ahead of her (`walk()`'s `ahead`).
 ##
 ## **Met** is a live dog walker inside that view (`Tuning.VIEW_HALF_EXTENT` about the camera's centre).
 ## For each dog walker `walk()` says where she was when it came nearest, on the leg it was first seen
@@ -86,7 +86,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	# current one off the origin, which would put every place down her line out of sight.
 	camera.enabled = false
 	player.add_child(camera)
-	var follow := FollowCamera.new(camera, ahead, _smoothing_speed())
+	var follow := following(camera, ahead)
 	t.add_child(player)
 	player.set_physics_process(false)
 	RunCity.events(city).use_player(player)
@@ -226,6 +226,11 @@ static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: City
 		landed = true
 	return moved
 
+## **Her camera as the windowed game moves it** (`FollowCamera`), on `camera`, which is the rig's own for
+## a walk and the suite's for the camera's own check: `ahead` px along her facing, or as in play.
+static func following(camera: Camera2D, ahead := AS_IN_PLAY) -> FollowCamera:
+	return FollowCamera.new(camera, ahead, _smoothing_speed())
+
 static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 		follow: FollowCamera, speed: float, watch := Callable()) -> void:
 	for point in points:
@@ -238,14 +243,25 @@ static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 			tick.call()
 			follow.carry(player, toward.normalized(), stride, STEP)
 
-## **Her camera as the game moves it, for a stroller that runs no frames**: each step it carries her
+## **Her camera as the windowed game moves it, for a stroller that runs no frames**: each step it carries her
 ## `stride` along `facing` and puts the camera where the game's would be drawing from by then. In
 ## play (`AS_IN_PLAY`), stepped at the physics rate as `Stroller._update_camera()` and the camera's
 ## position smoothing step it: the offset eased toward the look-ahead along her facing
 ## (`Stroller.CAMERA_LOOK_AHEAD`, its height times `Stroller.OBLIQUE_Y`), and the smoothed point
-## eased toward her at the scene camera's smoothing speed (Godot's `Camera2D` moves it that share of
-## the way each tick). Otherwise a fixed `ahead` px along her facing.
+## eased toward the place she stood `DRAWN_PLACE_LAG_TICKS` ago at the scene camera's smoothing speed
+## (Godot's `Camera2D` moves it that share of the way each tick). Otherwise a fixed `ahead` px along her facing.
+##
+## **The place the events read is the windowed game's, not a headless one's**: the camera's tick place there
+## is one the drawn frames' smoothing leaves, against the interpolated place of the stroller, which stands a
+## tick behind her, and it depends on the frames' own deltas, so a stroller walked on headless frames leads
+## her 39 px at a steady walk and the windowed game's 28. `DRAWN_PLACE_LAG_TICKS` is what the tick-wise
+## smoothing alone (a lead of 34 px) falls short of that by, measured on a windowed run (`tests/test_follow_camera.gd`
+## holds the lead).
 class FollowCamera:
+	## How many ticks the smoothing chases the place she stood at, behind her tick place: the smoothed point
+	## trails her by the 4 ticks of `share` (0.2) and these on top, 5.88 ticks of her walk, 18 px at `Tuning.WALK_SPEED`.
+	const DRAWN_PLACE_LAG_TICKS := 1.88
+	var _trail: Array[Vector2] = []
 	var _camera: Camera2D
 	var _ahead: float
 	var _smoothing: float
@@ -267,12 +283,26 @@ class FollowCamera:
 			_smoothed = player.global_position
 		var ticks := maxi(1, roundi(seconds * Engine.physics_ticks_per_second))
 		var tick := seconds / float(ticks)
+		if _trail.is_empty():
+			_trail.append(player.global_position)
 		for i in ticks:
 			player.global_position += facing * (stride / float(ticks))
+			_trail.append(player.global_position)
 			_offset = _offset.lerp(lead * Stroller.CAMERA_LOOK_AHEAD, clampf(tick * 3.0, 0.0, 1.0))
 			var share := clampf(_smoothing * tick, 0.0, 1.0) if _smoothing > 0.0 else 1.0
-			_smoothed += (player.global_position - _smoothed) * share
+			_smoothed += (_place_behind(DRAWN_PLACE_LAG_TICKS) - _smoothed) * share
 		_camera.position = _smoothed + _offset - player.global_position
+
+	## The place she stood `ticks` ago (a fraction between two ticks' places), her first place before there
+	## were that many.
+	func _place_behind(ticks: float) -> Vector2:
+		var at := float(_trail.size() - 1) - ticks
+		if at <= 0.0:
+			return _trail[0]
+		if at >= float(_trail.size() - 1):
+			return _trail.back()
+		var from := int(floor(at))
+		return _trail[from].lerp(_trail[from + 1], at - float(from))
 
 ## The position smoothing speed of the camera in her scene (`scenes/player/stroller.tscn`), read off
 ## the scene rather than restated; 0 where it sets none, which leaves no lag (`FollowCamera`).
