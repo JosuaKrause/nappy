@@ -1777,8 +1777,7 @@ func _test_held_cars_are_parked_and_let_back_in(t: TestRunner) -> void:
 ## re-enters as in play, and `hold_new_cars()` then covers the patch and the whole city's cars are
 ## held. A recycle lands at the box's edge, out of her view, so a car landing inside the patch is
 ## the case the tick's own sweep catches: without `Crowd._park_the_cars_in_the_patch()` in the
-## tick the cars come back into the patch; without the `_let_the_parked_in()` guard the parked ones
-## come straight back.
+## tick the cars come back into the patch.
 func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner) -> void:
 	var crowd := RunCity.crowd(_city)
 	var at := _city.map().world_size() * 0.5
@@ -1801,11 +1800,10 @@ func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner
 		still_driving = still_driving and crowd.agents().has(car)
 	t.check(still_driving, "and no car in her view")
 	var strays := 0
-	var outside_at_the_end := 0
 	for second in 45:
 		_advance(1.0)
 		strays += _cars_out_of_sight_in(patch)
-	outside_at_the_end = _cars_on_the_road()
+	var outside_at_the_end := _cars_on_the_road()
 	t.check(strays == 0, "no car stands out of sight in the patch for 45 s (%d car-seconds)" % strays)
 	t.check(outside_at_the_end >= 2,
 			"the cars outside it keep driving and re-entering (%d on the road)" % outside_at_the_end)

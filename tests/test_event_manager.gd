@@ -734,7 +734,7 @@ func _test_a_row_held_live_in_an_area_stays_until_it_is_let_go(t: TestRunner) ->
 	var elsewhere := EventPlan.new(Shipped.rows().by_id("squirrels"),
 			at + Vector2(0.0, Tuning.EVENT_STREAM_RADIUS * 1.5))
 	var away := at - Vector2(Tuning.EVENT_STREAM_RADIUS * 4.0, 0.0)
-	_stage.events().start_recipe([held, beside, elsewhere] as Array[EventPlan], DaySpec.for_day(1),
+	_stage.events().start_recipe([beside, held, elsewhere] as Array[EventPlan], DaySpec.for_day(1),
 			1, away)
 	t.check(not held.is_in_the_world() and not beside.is_in_the_world(),
 			"she is far from all three, so none is in the world")
