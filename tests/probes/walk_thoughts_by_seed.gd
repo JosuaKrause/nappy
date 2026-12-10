@@ -8,14 +8,14 @@ extends RefCounted
 ## It is built on the game's own seeding: the city of the run seed
 ## (`RunCity.started_run()`), the day's closures and events on `hash("<seed>:1:<stream>")` as
 ## `RunCalendar.day_rng()` draws them, and her doorstep handed to `EventManager.start_day()` as its focus, as
-## `DayDirector._plan_the_walk()` does. A day is walked three ways a seed, with the real thought-bubble watchers
+## `DayDirector._plan_the_walk()` does. A day is walked two ways a seed by default, `LINE` and `CROSSING`, and `HIS` only when `WALK_MODES` names it (a comma list, such as `LINE,HIS`), with the real thought-bubble watchers
 ## driven by the real `HintWatch`, the real `HudLines` over the run's own `HintLedger`, and the halo's own rim
 ## selection (`ExcitementHalo._select_sources()`, each source handed what lands on her as the baby hands it):
 ##
 ## - `LINE`: the route's line all the way, which walks at the dog walker (the man whose thought says to cross).
 ## - `CROSSING`: she crosses at the crosswalk when the dog walker's thought goes up, walks the far sidewalk of his
 ##   street and rejoins the line.
-## - `HIS`: she crosses likewise and walks the far side of the street he is on, not hers (the `HISCROSS` lines say where).
+## - `HIS` (only when named): she crosses likewise and walks the far side of the street he is on, not hers (the `HISCROSS` lines say where).
 ##
 ## Not a suite: it prints rather than asserts, so it lives under `tests/probes/`, where the runner never discovers
 ## it, and runs only by name, one Godot at a time:
