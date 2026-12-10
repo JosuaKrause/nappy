@@ -2409,12 +2409,13 @@ is loud, and the reason a park is quiet.
 - **Density is per act.** The crowd thins as the occupation settles in: act III's streets
   are close to deserted, which makes the city *easier*. See docs/NARRATIVE.md.
 - **Nobody walks through a park.** The crowd lives on the street lattice only, which is the
-  structural half of "a park is quiet because nobody is in it". `tests/crowd_rig.gd`
+  structural half of a park being quiet: no crowd walks it. `tests/crowd_rig.gd`
   asserts the middle of every park is out of earshot.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of still figures, seated on benches, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
-  grown-ups for each block's worth of its open ground, as many as fit clear of its trees, and
+  grown-ups for each block's worth (64 tiles) of its open ground, 3 in a one-block park and 23 in a
+  four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
   people every morning and on a retry. They have no body, no field and no noise, and none is a
   crowd agent, so the park keeps its quiet: the noise floor is the crowd's sum and they are not in

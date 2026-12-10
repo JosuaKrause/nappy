@@ -24,6 +24,13 @@ const CordonInTheWorld := preload("res://tests/cordon_in_the_world.gd")
 const ResistanceReads := preload("res://tests/resistance_reads.gd")
 const RecordingAtlas := preload("res://tests/recording_atlas.gd")
 const SEED := 4243
+## A city whose day-12 swing park is a four-block calm zone, 22 tiles a side and some two dozen
+## people: the park whose people are still walking out when the rest of its edge is taped.
+const FOUR_BLOCK_PARK_SEED := 4242
+## How many times the game's view box the four-block case's camera takes in about her, so the whole
+## park, 704px a side, is in it wherever its swing stands: everyone in it gets up and walks out in
+## turn, and the last of them are still crossing it when the rest of its edge is taped.
+const WHOLE_PARK_VIEW := 4.0
 const STEP := 1.0 / 60.0
 ## How long a check waits for the cordon to close before calling it stuck.
 const PATIENCE := 40.0
@@ -34,6 +41,8 @@ const REACTION := 2.0
 ## could not be watching (`Tuning.OUT_OF_SIGHT`), so a person sent off is walking, not gone.
 const PERSON_REACH := Tuning.OUT_OF_SIGHT * 0.5
 
+## The seed of the city `_at_the_swing()` builds: `SEED`, or another a case sets and puts back.
+var _seed := SEED
 ## The city the running test stands in, made fresh by `_at_the_swing()` and freed by `_end()`.
 var _city: City
 ## The run that city stands in, made fresh with it and handed to the city (`RunCity.build()`).
@@ -65,6 +74,7 @@ func run(t: TestRunner) -> void:
 	_test_no_tape_goes_up_through_the_pram(t)
 	_test_the_parks_people_are_walked_out_through_the_gap(t)
 	_test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t)
+	_test_on_a_four_block_park_the_last_gap_waits_for_the_parks_people(t)
 	_test_a_person_walked_out_never_ends_in_her_view(t)
 	_test_the_way_out_never_crosses_ground_the_day_shut_beside_the_gap(t)
 	_test_someone_already_leaving_is_walked_out_through_the_gap(t)
@@ -96,11 +106,11 @@ func _at_the_swing(t: TestRunner, before_the_touch := Callable(), through_the_di
 		before_the_day := Callable(), ground_of := Callable(),
 		takes_the_park := true) -> Dictionary:
 	_run = RunState.new()
-	_run.start_run(SEED)
+	_run.start_run(_seed)
 	_city = RunCity.new_city(CITY_SCENE)
 	t.add_child(_city)
 	_library = AtlasLibrary.new()
-	RunCity.build(_city, _run, MapCache.of(SEED), null, false, _library)
+	RunCity.build(_city, _run, MapCache.of(_seed), null, false, _library)
 	GivenRun.completed_steps(_run, [])
 	GivenRun.failed_steps(_run, [])
 	_run.resistance().set_progress(0)
@@ -158,15 +168,17 @@ func _end(fixture: Dictionary) -> void:
 
 func _rng(day: int, stream: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d:%s" % [SEED, day, stream])
+	rng.seed = hash("%d:%d:%s" % [_seed, day, stream])
 	return rng
 
 ## What the camera sees with her at `her[0]`: the game's own view box round her, against the whole
 ## of what `row` draws standing at `feet` — `SpawnSiting.Rule.DRAWING_OFF_THE_VIEW`'s question.
-func _camera_on(her: Array) -> Callable:
+## `scale` widens the view box by that factor about her, as a camera that takes in more would.
+func _camera_on(her: Array, scale := 1.0) -> Callable:
 	return func(row: EventDef, feet: Vector2) -> bool:
 		var centre: Vector2 = her[0]
-		var view := Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+		var view := Rect2(centre - Tuning.VIEW_HALF_EXTENT * scale,
+				Tuning.VIEW_HALF_EXTENT * 2.0 * scale)
 		var box := EventFootprints.footprint_of(row)
 		if not box.has_area():
 			return view.has_point(feet)
@@ -174,8 +186,8 @@ func _camera_on(her: Array) -> Callable:
 
 ## The camera on `at` as the game's view is, or on nothing, then one tick of the happenings: what the
 ## cordon's officers are placed out of sight of is the city's own view (`SpawnSiting`'s).
-func _tick(happenings: ResistanceHappenings, at: Vector2, camera := true) -> void:
-	_look(_city, at if camera else null)
+func _tick(happenings: ResistanceHappenings, at: Vector2, camera := true, scale := 1.0) -> void:
+	_look(_city, at if camera else null, scale)
 	happenings.tick(STEP, at, Vector2.ZERO)
 	_clock += STEP
 
@@ -185,12 +197,13 @@ func _ground() -> Rect2:
 func _line() -> Rect2:
 	return _line_rect
 
-static func _look(city: City, at: Variant) -> void:
+static func _look(city: City, at: Variant, scale := 1.0) -> void:
 	var view := RunCity.events(city).visible_view()
 	if at == null:
 		view.look(Rect2(), null)
 	else:
-		view.look(Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+		view.look(Rect2(at - Tuning.VIEW_HALF_EXTENT * scale,
+				Tuning.VIEW_HALF_EXTENT * 2.0 * scale), null)
 
 ## Whether day 12's park is still being closed: the happenings have a cordon with a gap left.
 static func _is_closing(happenings: ResistanceHappenings) -> bool:
@@ -793,8 +806,27 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 ## whoever she can see is replaced in the same tick by a walker standing where they stood, and a
 ## walker is gone only where she cannot see it; whoever she cannot see is gone at once. Nobody walks
 ## through tape that is up, everyone crosses the line within the last gap, and the gap closes only
-## once none of them is inside it.
+## once none of them is inside it. On the suite's city the park is small and everyone is out long
+## before the close, so the gap's wait for them is held by the four-block park's case below.
 func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRunner) -> void:
+	_the_parks_own_people_walk_out(t, 0, 1.0)
+
+## **On a four-block park the last gap waits for the park's people** (`FOUR_BLOCK_PARK_SEED`): some
+## two dozen people, most of them in her view, get up `ParkCordon.PARK_PEOPLE_STAGGER` apart and
+## walk out across a park 22 tiles wide at `ParkCordon.PARK_CLOSING_LEAVE_SPEED`, so the last of
+## them are still inside when every other stretch of the edge is taped. The gap stays open until
+## none of them is inside, which the same checks as the small park's hold here, and nobody is shut
+## in or crosses tape that is up.
+func _test_on_a_four_block_park_the_last_gap_waits_for_the_parks_people(t: TestRunner) -> void:
+	_seed = FOUR_BLOCK_PARK_SEED
+	_the_parks_own_people_walk_out(t, 20, WHOLE_PARK_VIEW)
+	_seed = SEED
+
+## The park's own people stood on the city's parks, the swing touched, and the cordon ticked with her
+## at the swing until it has closed and every walker is gone, checking each tick what the cases
+## above say. `at_least` is how many people the swing's park holds at the least, so a case about a
+## large park fails rather than passes on a small one.
+func _the_parks_own_people_walk_out(t: TestRunner, at_least: int, view_scale: float) -> void:
 	var fixture := _at_the_swing(t, func() -> void:
 		var none: Array[Rect2i] = []
 		_city.people_the_parks(none))
@@ -802,19 +834,21 @@ func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRun
 	var park: Vector2i = fixture.park
 	var area := _city.map().tile_rect_to_world(ClosurePlanner.calm_area_rect(_city.map(), park))
 	var standing := _city.park_people_within(area)
-	t.check(not standing.is_empty(), "the swing's park has people in it (%d)" % standing.size())
+	t.check(not standing.is_empty() and standing.size() >= at_least,
+			"the swing's park on seed %d has people in it (%d, at least %d)"
+			% [_seed, standing.size(), at_least])
 	var her := [fixture.swing]
-	var shows := _camera_on(her)
+	var shows := _camera_on(her, view_scale)
 	var officer := Shipped.rows().by_id(ParkCordon.OFFICER_ROW)
 	var seen := {"vanished": 0, "gone_in_view": 0, "through_tape": 0, "crossed_wide": 0,
-			"walked": 0, "closed_with_them_inside": false}
+			"walked": 0, "closed_with_them_inside": false, "closed_at": -1.0}
 	var last := {}
 	var waited := 0.0
 	var cordon: ParkCordon = null
 	while waited < PATIENCE:
 		var there := standing.filter(func(figure: ParkFigure) -> bool: return not figure.is_gone())
 		var was_closed := cordon != null and cordon.is_closed()
-		_tick(happenings, her[0], shows.is_valid())
+		_tick(happenings, her[0], shows.is_valid(), view_scale)
 		cordon = happenings.cordon
 		waited += STEP
 		var walkers: Array[ParkLeaver] = []
@@ -849,8 +883,11 @@ func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRun
 				seen.walked += 1
 		last = now
 		if not was_closed and cordon != null and cordon.is_closed():
+			seen.closed_at = waited
 			seen.closed_with_them_inside = walkers.any(func(walker: ParkLeaver) -> bool:
-					return _line().has_point(walker.position))
+					return _line().has_point(walker.position)) \
+					or standing.any(func(figure: ParkFigure) -> bool:
+						return not figure.is_gone() and _line().has_point(figure.position))
 		if cordon != null and cordon.is_closed() and walkers.is_empty():
 			break
 	t.check(seen.walked > 0, "someone she can see gets up and walks out (%d)" % seen.walked)
@@ -862,7 +899,7 @@ func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRun
 	t.check(seen.crossed_wide == 0, "everyone leaves the park through the last gap (%d did not)"
 			% seen.crossed_wide)
 	t.check(cordon != null and cordon.is_closed() and not seen.closed_with_them_inside,
-			"and the gap closes only once they are all out of it")
+			"and the gap closes only once they are all out of it (closed at %.1fs)" % seen.closed_at)
 	_end(fixture)
 
 ## Where the suite's people stand: the park's north-west, or, on a park that puts that corner out of

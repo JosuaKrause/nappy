@@ -4,8 +4,9 @@ extends Node
 ##
 ## This is where the noise floor comes from. Before it, a day could be won by circling the
 ## starting block, because an empty street was as quiet as a park; the city was decoration.
-## Now a street is loud in proportion to how busy it is, a park is quiet because nobody is
-## in it, and the player can see exactly why in both cases. Nothing in here is a
+## Now a street is loud in proportion to how busy it is, a park is quiet because no crowd walks
+## it and its own people (`ParkFigure`) make no sound, and the player can see exactly why in both
+## cases. Nothing in here is a
 ## city-wide constant — the floor is emergent, and it is standing right in front of you.
 ##
 ## Lookup is a linear scan, as it is for events. The population is an order of magnitude

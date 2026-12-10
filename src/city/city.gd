@@ -1557,7 +1557,7 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		frame.dress(_atlas, Prop.Kind.PLAYGROUND_FRAME, block.x * 31 + block.y)
 		frame.position = Vector2(playground.get_center().x, playground.end.y - 8.0)
 		_add_prop(frame)
-		pictures.append(_standing_rect(Vector2(playground.get_center().x, playground.end.y - 8.0),
+		pictures.append(Sprites.standing_rect(Vector2(playground.get_center().x, playground.end.y - 8.0),
 				Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
 
 	var per_block: int = _TREES.get(purpose, 0)
@@ -1612,7 +1612,7 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		tree.position = at
 		_add_prop(tree)
 		planted.append(at)
-		pictures.append(_standing_rect(at, TreePictures.drawn_size(variant, scaled)))
+		pictures.append(Sprites.standing_rect(at, TreePictures.drawn_size(variant, scaled)))
 		placed += 1
 
 ## The least two trees in one lot may stand apart, centre to centre — read off the pictures rather
@@ -1685,10 +1685,6 @@ static func _is_spoiled(ground: Rect2i, spoiled: Array[Rect2i]) -> bool:
 		if rect.intersects(ground):
 			return true
 	return false
-
-## The ground a picture of `size` standing with its feet at `at` is drawn over.
-static func _standing_rect(at: Vector2, size: Vector2) -> Rect2:
-	return Rect2(at - Vector2(size.x * 0.5, size.y), size)
 
 ## A line of posts across the carriageway at each mouth of every precinct, so a street that
 ## meets one reads as closed on purpose rather than as the road running out. Placed from the map

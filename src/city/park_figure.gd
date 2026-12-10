@@ -22,7 +22,7 @@ const PERSON_SHADOW := {
 	ParkPeople.Pose.STANDING: 6.5,
 	ParkPeople.Pose.CHILD: 4.5,
 }
-## The bench's ground, a segment between its two legs (`art/props/park_bench.svg`'s legs stand
+## The bench's ground, a segment between its two legs (`art/crowd/park_bench.svg`'s legs stand
 ## 12px either side of the middle), whose shadow is one oval under each leg, as the swing frame's
 ## is under each A-frame.
 const BENCH_HALF_LENGTH := 12.0

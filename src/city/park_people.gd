@@ -22,9 +22,11 @@ extends RefCounted
 ## The three ways one of the park's people is drawn: seated on a bench, standing, a child at play.
 enum Pose { SITTING, STANDING, CHILD }
 
-## **Grown-ups per block's worth of a park's open ground**, the unit the park's trees are counted in
-## (`City._TREES`), so a four-block park holds four times a one-block park's. A handful, not a
-## crowd: a park is still the empty-looking answer to a noisy street.
+## **Grown-ups per block's worth of a park's open ground**: three for every 64 tiles of it, the area
+## of one block, the unit the park's trees are counted in (`City._TREES`). A four-block calm zone's
+## lot takes in the streets it absorbs, 22 tiles a side, so it stands 23 grown-ups against a
+## one-block park's 3. A handful, not a crowd: a park is still the empty-looking answer to a noisy
+## street.
 const ADULTS_PER_BLOCK := 3
 ## Of the grown-ups, the share seated on a bench; the rest stand.
 const SITTING_SHARE := 0.5
@@ -99,8 +101,7 @@ static func trim_of(pose: Pose) -> StringName:
 ## bottom centre, the bench included for a seated one. Read off the region table, which answers with
 ## nothing acquired.
 static func drawn_rect(pose: Pose, at: Vector2) -> Rect2:
-	var size := Vector2(AtlasTable.baked().native_size(body_of(pose)))
-	return Rect2(at - Vector2(size.x * 0.5, size.y), size)
+	return Sprites.standing_rect(at, Vector2(AtlasTable.baked().native_size(body_of(pose))))
 
 ## **The people of the park on `block`**, laid out as `layout` carves it on `map`, kept clear of
 ## `standing`, the pictures the park already stands (its trees and its swing frame, each the
