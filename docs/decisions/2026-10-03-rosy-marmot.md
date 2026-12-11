@@ -6,7 +6,7 @@ payload's `tool_input.command` (a list-form command joined with spaces), cut to 
 with `...` when longer; a payload the guard cannot read back shows "(the command could not be read back)".
 
 **Why:** the reason built from the kind of write alone (`git push`) left the player unable to tell which
-push, to where, or whether it pushed anything (minty-hedgehog 15). The hook's comment claimed the mobile
+push, to where, or whether it pushed anything (minty-hedgehog #459). The hook's comment claimed the mobile
 app "shows only the command"; the prompt carries the reason alone, so the comment now says that.
 
 **The cause of "it shows me the hook's code" was not reproduced.** Run by hand, the hook's output holds no

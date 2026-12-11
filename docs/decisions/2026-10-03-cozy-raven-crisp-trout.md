@@ -1,7 +1,7 @@
 # cozy-raven — A repair van at the kerb, three crews from one row, a wall by fit · 2026-12-02
 
 The player listed a "sewer/cable/electricity repair van with orange cones and manhole" among the
-events they wanted (minty-hedgehog 13). The design for the entry's six (its section 6, written by
+events they wanted (minty-hedgehog #450). The design for the entry's six (its section 6, written by
 Fable) made it the parked van's decision in three more faces: a utility crew's site at the kerb that
 takes its sidewalk whole, silent, so the street it stands on is one she walks the far side of, drawn
 as one of three crews. That is what is built here, by Opus. **It was the entry's last event**: with it,
@@ -115,7 +115,7 @@ All in `docs/evidence/cozy-raven-repair-van-2026-12-02/`.
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
 
-The design's, read from the player's words (minty-hedgehog 13), which name the trades, the cones and
+The design's, read from the player's words (minty-hedgehog #450), which name the trades, the cones and
 the manhole and say nothing of where, when or what it costs:
 
 1. **A silent wall by fit, with nothing new for the route**: a pulsing pump or generator would make it

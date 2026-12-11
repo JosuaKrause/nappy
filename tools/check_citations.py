@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the citations of the player's words in CLAUDE.md and the skills.
+"""Check the citations of the player's words in CLAUDE.md, the skills, the records, the queue and the review items.
 
 CLAUDE.md says once how a citation is found. A name such as `woolly-penguin` or `PLAYTEST-16` is
 the file `docs/playtests/<date>-<name>.md` (or `<name>.md` for a numbered playtest), and a record
@@ -21,6 +21,10 @@ one other form. This flags, as `file:line: label`:
 
 A number that is both a numbered heading and a numbered statement in its file (`## Finding 3` and a
 `3.` list item) means the heading; the check only asks that the number exists, so it accepts either.
+
+Where it reads: CLAUDE.md and `.claude/skills/**/*.md` fully; `docs/decisions/`, `docs/todo/` and
+`docs/review/` for resolution only, so the link and path bullets above do not apply there (the entries name
+a playtest by its path); `docs/playtests/` never, being primary sources.
 
 What is read where: fenced code blocks are never read. Links and paths are flagged everywhere
 else, inside code spans too, since a path in backticks is still a path. Parenthesised citations
@@ -62,6 +66,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 POOLS = ("docs/playtests", "docs/decisions")
+# Where only the resolution of a citation is checked: the records, the queue and the review items may
+# name a playtest by its path or link it, as their entries do.
+RESOLVE_ONLY = ("docs/decisions", "docs/todo", "docs/review")
 DATE = re.compile(r"^\d{4}-\d\d-\d\d-")
 FENCE = re.compile(r"^[ \t]*```.*?^[ \t]*```[^\n]*$", re.MULTILINE | re.DOTALL)
 CODE_SPAN = re.compile(r"`[^`\n]*(?:\n[^`\n]*)?`")
@@ -115,6 +122,11 @@ def names(root: Path) -> dict[str, list[Path]]:
     return found
 
 
+def shortened(name: str, pool: dict[str, list[Path]]) -> bool:
+    """Whether a name that is no file begins a longer record name (`merry-lark` for `merry-lark-mossy-plover`)."""
+    return any(key.startswith(name + "-") for key in pool)
+
+
 def numbers_in(spec: str) -> list[str]:
     """`18-23, 25` as the numbers whose existence is checked: each one, and each end of a range."""
     out: list[str] = []
@@ -124,7 +136,8 @@ def numbers_in(spec: str) -> list[str]:
 
 
 def check_text(rel: str, text: str, pool: dict[str, list[Path]], root: Path) -> list[str]:
-    """The hits in one file's text, each `rel:line: label`."""
+    """The hits in one file's text, each `rel:line: label`. A link or a path is a hit only in the strict files."""
+    strict = is_strict(rel)
     lines = text.split("\n")
     hits: list[str] = []
     cited: dict[Path, Cited] = {}
@@ -148,11 +161,12 @@ def check_text(rel: str, text: str, pool: dict[str, list[Path]], root: Path) -> 
         return cited[files[0]]
 
     prose = FENCE.sub(blank, text)
-    for match in LINK.finditer(prose):
-        hit(match.start(), f"a link into docs/playtests/ or docs/decisions/, cite the bare name: {match.group(1)}")
-    prose = LINK.sub(blank, prose)  # a link is one hit, not a second one for the path inside it
-    for match in PATH.finditer(prose):
-        hit(match.start(), f"a path citation, cite the bare name: {match.group(0)}")
+    if strict:
+        for match in LINK.finditer(prose):
+            hit(match.start(), f"a link into docs/playtests/ or docs/decisions/, cite the bare name: {match.group(1)}")
+        prose = LINK.sub(blank, prose)  # a link is one hit, not a second one for the path inside it
+        for match in PATH.finditer(prose):
+            hit(match.start(), f"a path citation, cite the bare name: {match.group(0)}")
     prose = CODE_SPAN.sub(blank, prose)
 
     for match in INBOX_IN.finditer(prose):
@@ -164,12 +178,14 @@ def check_text(rel: str, text: str, pool: dict[str, list[Path]], root: Path) -> 
                 hit(match.start(), f"(inbox #{number} in {match.group(2)}): it has no `## #{number}` heading")
 
     def cite(offset: int, name: str, spec: str | None) -> None:
+        if not strict and spec is None and name not in pool and not shortened(name, pool):
+            return  # prose in a record or an entry: `(mid-map)` or a queue entry's name is no citation
         target = one(offset, name)
         if target is None:
             return
         where = target.path.relative_to(root).as_posix()
         if spec is None:
-            if target.several():
+            if strict and target.several():
                 form = "#N" if target.notes else "the statement's number"
                 hit(offset, f"({name}): {where} has several statements, cite one with {form}")
         elif spec.startswith("#"):
@@ -209,23 +225,35 @@ def check_text(rel: str, text: str, pool: dict[str, list[Path]], root: Path) -> 
 
 def governed(root: Path) -> list[Path]:
     files = [root / "CLAUDE.md"] if (root / "CLAUDE.md").is_file() else []
-    return files + sorted((root / ".claude" / "skills").rglob("*.md"))
+    files += sorted((root / ".claude" / "skills").rglob("*.md"))
+    for folder in RESOLVE_ONLY:
+        files += sorted((root / folder).rglob("*.md"))
+    return files
+
+
+def is_strict(rel: str) -> bool:
+    """Whether a link or a path into the pools is a hit here: CLAUDE.md and the skills only."""
+    return rel == "CLAUDE.md" or rel.startswith(".claude/skills/")
 
 
 def in_scope(rel: str) -> bool:
-    return rel == "CLAUDE.md" or (rel.startswith(".claude/skills/") and rel.endswith(".md"))
+    if not rel.endswith(".md"):
+        return False
+    return is_strict(rel) or any(rel.startswith(folder + "/") for folder in RESOLVE_ONLY)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="tools/check_citations.py",
         description=(
-            "Checks the citations of the player's words in CLAUDE.md and every .claude/skills/**/*.md:"
-            " no Markdown link, path or anchor into docs/playtests/ or docs/decisions/; every cited name"
+            "Checks the citations of the player's words in CLAUDE.md, every .claude/skills/**/*.md,"
+            " docs/decisions/, docs/todo/ and docs/review/ (those three for resolution only: a link or a path there"
+            " is allowed). In CLAUDE.md and the skills no Markdown link, path or anchor into docs/playtests/ or"
+            " docs/decisions/; everywhere every cited name"
             " is exactly one file there; a file with several statements is cited with one, #N for a"
             " `## #N` heading or the file's own statement number otherwise, and that statement exists;"
             " `inbox #N in name` names a playtest with that `## #N`. Given files, checks those of them"
-            " that are CLAUDE.md or under .claude/skills/ and ignores the rest."
+            " that are in those places and ignores the rest."
             " Prints file:line: label per hit and exits 1 if there is one."
             " A name with a number is read wherever it stands in a parenthesis, a bare name after a comma, `see`,"
             " `also` or `and` (`(PLAYTEST-16 7, see polite-marten)`), so a hyphenated word alone there that is no"

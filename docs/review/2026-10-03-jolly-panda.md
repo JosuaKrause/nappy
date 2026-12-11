@@ -19,7 +19,7 @@ a quay, and the wall as a wall about a tile high; the lanterns' height against h
 the bridge; and whether anything along the edge appears late or breaks at the screen's edge.
 
 **The question a run answers.** A or B: a guard rail or mooring bollards along the sea wall? You
-offered either (minty-hedgehog 14), and neither changes play: both are drawn in the bulkhead row
+offered either (minty-hedgehog #451), and neither changes play: both are drawn in the bulkhead row
 outside the map with no body, the map is the same tile for tile, and the boundary wall at the map's
 edge is what stops her either way. The rail is the built pick because it is the one that shows
 that wall: a continuous rail reads as *the edge, no further*, where a row of bollards with stone

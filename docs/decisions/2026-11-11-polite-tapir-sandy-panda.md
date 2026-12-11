@@ -28,7 +28,7 @@ player's are cited or changed.
 `visible_view.gd` naming `Stroller`, and none is new (the new `Stroller` names in `event_manager.gd`, simulation, and
 `danger_edge.gd`, view, point down). The reviewer confirmed it, with line numbers stripped, and that `look_through(`, the public
 `camera_screen_center(` and an argument-less `City.camera_bounds()` are left nowhere under `src/`, `tests/`, `tools/`, the
-top-level docs or the skills. Tests, each by mutation on the head: `test_city_world` (the framing at look-ahead 0 and 46 differs
+top-level docs or the skills. Tests, each by mutation on the head: `test_city_world` (the framing at a look-ahead of 0 and of 46 differs
 by exactly the look-ahead on each edge; fails if the argument is ignored), `test_visible_view` (the view is laid about the centre
 handed in; fails with the centre ignored) and `test_stroller` (a plain body is viewed from its own position, and a rig whose
 camera is current, limited to a 4000px rectangle and standing in its corner, from the camera's centre, not from her; fails with

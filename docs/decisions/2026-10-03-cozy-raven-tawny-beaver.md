@@ -2,7 +2,7 @@
 
 The player listed "a robber being chased by the police (not lethal; should only happen in the first
 act; probably later in the act; is used to establish law enforcement as helpers which is then
-overturned in the next act)" among the events they wanted (minty-hedgehog 13). The design for the
+overturned in the next act)" among the events they wanted (minty-hedgehog #450). The design for the
 entry's six (its section 3, written by Fable) made it a story beat with a small price: a man running
 at her down her own sidewalk with a policeman after him, on day 3, ensured once. That is what is built
 here, by Opus. Two of the entry's events remain: the food cart and the repair van.
@@ -113,7 +113,7 @@ All in `docs/evidence/cozy-raven-robber-chase-2026-12-02/`.
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
 
-The design's, read from the player's words (minty-hedgehog 13), none of which they overturn: not
+The design's, read from the player's words (minty-hedgehog #450), none of which they overturn: not
 lethal, act I only, late in it, the police read as helpers before act II.
 
 1. **Day 3 only, ensured once.** "Probably later in the act" read as the act's last day, the day

@@ -15,7 +15,7 @@ word. **The entry asks the player when it is picked up** (the filer's proposal),
 (**board**), with the measured cost of a day carrying the package at 0.5 against the main road's 0.02
 and an alley's 0.58, and what each choice costs; it changes no number before the answer.
 
-**Source:** finding of the Opus review of PR #1795 (amber-ibis), on the comment above the constant in
+**Source:** finding of the Opus review of PR #1795, of the entry amber-ibis, on the comment above the constant in
 `src/city/city.gd`; the record `amber-ibis-quiet-stork` had it under "Left open".
 
 **Proposed, not asked for:** the band `later` (the filer's proposal; the player named none).

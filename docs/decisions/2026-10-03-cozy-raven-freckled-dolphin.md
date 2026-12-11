@@ -1,6 +1,6 @@
 # cozy-raven — A food cart at the kerb of her sidewalk, a pinch she squeezes past · 2026-12-02
 
-The player listed "food cart" among the events they wanted (minty-hedgehog 13), with nothing more
+The player listed "food cart" among the events they wanted (minty-hedgehog #450), with nothing more
 said of it. The design for the entry's six (its section 5, written by Fable) made it a pinch: a cart
 at the kerb that takes one lane of her sidewalk and leaves her the other, so it is friction and stands
 on the sidewalks her routes run along, priced by the lane the crowd has to share at it rather than by
@@ -92,7 +92,7 @@ All in `docs/evidence/cozy-raven-food-cart-2026-12-02/`.
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
 
-The design's, read from the player's two words "food cart" (minty-hedgehog 13), which say nothing of
+The design's, read from the player's two words "food cart" (minty-hedgehog #450), which say nothing of
 where, when or what it costs:
 
 1. **A pinch that is friction**, priced by the lane and not by its field, so she meets it on her own

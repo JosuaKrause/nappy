@@ -1,7 +1,7 @@
 # cozy-raven — Schoolchildren run down her sidewalk at her, a pack of five, days 2 to 7 · 2026-12-02
 
 The player listed a "group of school children running on the street" among the events they wanted
-(minty-hedgehog 13). The design for the entry's six (its section 2, written by Fable) made it the
+(minty-hedgehog #450). The design for the entry's six (its section 2, written by Fable) made it the
 loose dog's question with a wide body: a pack coming at her down her own sidewalk that she cannot
 out-walk, answered by a route. That is what is built here, by Opus. Three of the entry's events
 remain: the robber chased by the police, the food cart and the repair van.
@@ -168,7 +168,7 @@ behind her. The frames are in the evidence folder.
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
 
-The design's, read from "group of school children running on the street" (minty-hedgehog 13),
+The design's, read from "group of school children running on the street" (minty-hedgehog #450),
 which says what and where and nothing about how it is met:
 
 1. **On the sidewalk and squares**, never the carriageway, whose cars are lethal and know nothing

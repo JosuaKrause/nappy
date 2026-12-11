@@ -46,7 +46,7 @@ them):
   "there are too few windows in the escape" and the player's wall pattern for the hallways, which names no
   lobby.
 - **The stair doors under the end windows**, columns 0 and 14 of the south row, inside the fifteen-tile run.
-  The reading filed with the player's words (merry-swan 18) puts them outside the run, which a seventeen-tile
+  The reading filed with the player's words (merry-swan #1971) puts them outside the run, which a seventeen-tile
   hallway with doors at columns 0 and 16 would do; the doors stand in the south row and never break the north
   wall, so the pattern reads the same either way, and the hallway stays fifteen tiles.
 - **The chandelier's new place**, over the window west of the lift (above).

@@ -1,7 +1,7 @@
 # speckled-lemur — A quiet square has a statue or a fountain · 2026-12-01
 
 The player asked for variety on the concrete calm areas, statues or fountains at their centre
-(minty-hedgehog 11), and, asked whether such a thing is solid or decoration, answered that a
+(minty-hedgehog #447), and, asked whether such a thing is solid or decoration, answered that a
 fountain and a statue block at their footing. The entry proposed one per quiet square at its centre,
 which of the two by the city's seed; that proposal is what was built, open to the player's overturn.
 

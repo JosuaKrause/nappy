@@ -2,7 +2,7 @@
 
 The player found that the waterfront goes straight into a short wall and then water, and asked for
 it to be improved, with either a guard rail or ship bollards, and perhaps lanterns (minty-hedgehog
-14). The entry proposed showing the choice between a rail and bollards on a review sheet, and the
+#451). The entry proposed showing the choice between a rail and bollards on a review sheet, and the
 fittings drawn outside the map and not solid. Where the player's words leave a choice open, it is
 built on a pick and named open to their overturn (inbox #1831 in dotted-raven); the rail is that
 pick, and the review sheet shows the bollards beside it.

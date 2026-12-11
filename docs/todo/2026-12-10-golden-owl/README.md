@@ -11,12 +11,11 @@ upnext: true
 
 **What exists today** (searched: `tools/decisions.sh --in all` for `lint`, `one mechanism`, `debate`, the orchestrating skill and its references, `tools/lint.sh`, `tools/check_citations.py`, `tools/queue.sh`).
 - **Sizing** is in `references/writing-a-brief.md`, "Sizing the task": one mechanism per pull request and a fresh builder per pull request of a plan. `.claude/hooks/resume-guard.py` reads the 300k number out of one sentence of that section, and `tools/test_resume_guard.py` fails when the sentence's form changes.
-- **`tools/lint.sh`** checks the volatile-fact shapes in the governed docs (AGENTS.md, CLAUDE.md, README.md, every skill file, `docs/*.md`, `docs/todo/`, `docs/review/`); the queue's layout (a name used for two things, a checkbox under `docs/todo/`, a link in `docs/TODO.md` to an entry that is gone, every band line through `tools/queue.sh --check`); the citations of the player's words in `CLAUDE.md` and the skills only (`tools/check_citations.py`); and that no doc or `.gd` comment names a `tests/` file that does not exist (`tools/check_test_paths.py`). CI's `gates` job runs it (`.github/workflows/ci.yml`).
+- **`tools/lint.sh`** checks the volatile-fact shapes in the governed docs (AGENTS.md, CLAUDE.md, README.md, every skill file, `docs/*.md`, `docs/todo/`, `docs/review/`); the queue's layout (a name used for two things, a checkbox under `docs/todo/`, a link in `docs/TODO.md` to an entry that is gone, every band line through `tools/queue.sh --check`); the citations of the player's words in `CLAUDE.md`, the skills, the records, the queue and the review items (`tools/check_citations.py`; links and paths count as hits in the first two only); and that no doc or `.gd` comment names a `tests/` file that does not exist (`tools/check_test_paths.py`). CI's `gates` job runs it (`.github/workflows/ci.yml`).
 - **No queue entry** is about lint or task size, and no record weighed the five checks (searched above).
 
 **Order.** Each lint check follows the classification's order. The lint items are sequential because each edits `tools/lint.sh` and most edit `tools/check_*.py` or add one beside them (**orchestrating**: a shared file is a sequence).
-1. `lint-citations-in-records-and-queue.md`
-2. `lint-no-local-path-in-docs.md`
+1. `lint-no-local-path-in-docs.md`
 
 **Models**, the filer's proposal from the orchestrating table: the five lint items are Sonnet builds with a Sonnet review, since they are tooling, under **python-tooling** and **cli-tools**.
 

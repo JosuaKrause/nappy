@@ -1,7 +1,7 @@
 # cozy-raven — Squirrels in the park: a group on the lawn of each park she has not used, gone as she comes · 2026-12-02
 
 The first of cozy-raven's six events, the player's "squirrels in the park (that run away when
-arriving)" (minty-hedgehog 13), built as the design for it said (the design brief for cozy-raven,
+arriving)" (minty-hedgehog #450), built as the design for it said (the design brief for cozy-raven,
 section 1, written by Fable and built by Opus). The other five stay in the entry.
 
 ## What was built
@@ -70,7 +70,7 @@ beside it (the machine was busy throughout, two probe runs side by side; nothing
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
 
-The design's, read from "squirrels in the park (that run away when arriving)" (minty-hedgehog 13),
+The design's, read from "squirrels in the park (that run away when arriving)" (minty-hedgehog #450),
 which says where and what they do and nothing else:
 
 1. **Free.** The alternative is a small startle like the alley mouse's, which would make the row a

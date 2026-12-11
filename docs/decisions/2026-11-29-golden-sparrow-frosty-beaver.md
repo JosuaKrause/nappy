@@ -1,6 +1,6 @@
 # golden-sparrow — Day 1 walks the route the city was laid round: the search, the redraw and the save's city seed go · 2026-11-29
 
-**Asked** (inbox #1838, #1841 in 2026-11-29-merry-wombat): lay a tutorial park and a one-bend route first and keep lasting barriers off it, and teach finding a park with cues that exist every day. The first record of the entry (golden-sparrow) lays the ground, `TutorialGround`. This is the second item: day 1 walks that route and nothing else, and everything that existed to cope with a city that held none goes.
+**Asked** (inbox #1838, #1841 in merry-wombat): lay a tutorial park and a one-bend route first and keep lasting barriers off it, and teach finding a park with cues that exist every day. The first record of the entry (golden-sparrow) lays the ground, `TutorialGround`. This is the second item: day 1 walks that route and nothing else, and everything that existed to cope with a city that held none goes.
 
 **Built.**
 
