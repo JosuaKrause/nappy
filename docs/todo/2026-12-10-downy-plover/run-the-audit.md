@@ -7,6 +7,6 @@ No test, no source file and no tracked doc is edited. The output is the report t
 - **Overlap.** The tests whose failure set is contained in another's, found by reading and by mutation; each judged necessary or not, unique or overlapping.
 - **Restatement.** The tests that assert a constant's value, a settings row, or code written out again, against what **writing-tests** rules.
 
-Every proposal says whether it rests on evidence or on judgement. A proposal to remove a test marked judgement is the player's to decide, so the report lists those apart. The filer proposes a Sonnet measuring step first for the churn table and Opus for the judging; open to the player's overturn.
+Every proposal says whether it rests on evidence or on judgement. A proposal to remove a test marked judgement is the player's to decide, so the report lists those apart. The filer proposes Sonnet for the churn table, under the orchestrating table's "Measure with interpretation" row (mapping a test to its module and telling noise from real churn are judgements), and Opus for the judging; open to the player's overturn.
 
 The report names anything the skill did not cover or got wrong while it was followed; that is what `fold-the-first-run-into-the-skill.md` writes back.
