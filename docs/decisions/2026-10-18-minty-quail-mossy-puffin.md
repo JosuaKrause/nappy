@@ -1,6 +1,6 @@
 # minty-quail — A scene makes one RowGround for its placements and its walk (D3) · 2026-11-24
 
-minty-quail's scene recipes' pass (the design `minty-quail-scene-recipes-pass`, not committed, D3,
+minty-quail's scene recipes' pass (the design `minty-quail-scene-recipes-pass`, local to the orchestrator's checkout and never committed, D3,
 §2.12 and §2.13), the last case of `re-derived-cases.md` (the facts derived in more than one place,
 inbox #1156 in gray-dolphin): the ground cache, which tiles each row may stand on. A day's walk derived
 it once in `RowGround`; a scene recipe still scanned for itself in three places:

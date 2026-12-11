@@ -1,7 +1,7 @@
 # grassy-beaver — The car-free start: no new cars until the crossing with cars · 2026-11-26
 
 The item car-free-start (day 1 starts with no new cars; the crossing bubble is the thought bubbles'),
-built from the design's section for it (`grassy-beaver`, not committed).
+built from the design's section for it (`grassy-beaver`, local to the orchestrator's checkout and never committed).
 Its file is deleted.
 
 ## What the player said

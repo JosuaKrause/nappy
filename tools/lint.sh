@@ -35,7 +35,7 @@
 #
 # One check reads the history and the docs for a path only one machine has (tools/check_local_paths.py): a
 # /Users/<name>, /tmp/, /private/tmp/, /private/var/ or /var/folders/ path, $CLAUDE_JOB_DIR, or a file inside the
-# git-ignored .claude/briefs/, in README.md, docs/*.md but DECISIONS.md, docs/decisions/ and docs/review/.
+# git-ignored .claude/briefs/, in README.md, docs/*.md but DECISIONS.md, docs/decisions/, docs/review/ and the queue.
 #
 # One check reads the evidence folders (tools/check_evidence_folders.py): every folder directly under
 # docs/evidence/ (not archive/) dated on or after the day the README rule landed holds a README.md,
@@ -99,7 +99,7 @@ evidence folder directly under docs/evidence/ dated on or after the day the READ
 no README footprint line states a wrong file count (tools/check_evidence_folders.py; on a full lint over all folders, else over
 the folders of the named files under docs/evidence/), and that no committed doc names a path only one machine has (a /Users/<name>, /tmp/,
 /private/tmp/, /private/var/ or /var/folders/ path, $CLAUDE_JOB_DIR, or a file inside the git-ignored .claude/briefs/) in
-README.md, docs/*.md but DECISIONS.md, docs/decisions/ and docs/review/ (tools/check_local_paths.py; on a full lint over all
+README.md, docs/*.md but DECISIONS.md, docs/decisions/, docs/review/ and the queue's files (tools/check_local_paths.py; on a full lint over all
 of them, else over the named files it covers). Given file arguments, scans only those --
 how the PostToolUse hook calls it after an edit -- and runs the layout check each one belongs to.
 A named file that does not exist is an error, not a silent skip.
@@ -690,7 +690,7 @@ lint_evidence_folders() {
 
 # No committed doc names a path only one machine has (tools/check_local_paths.py, under the host's
 # python3). On a full lint it reads everything it covers; given files, the ones of them it covers
-# (README.md, a top-level docs/*.md but DECISIONS.md, a record, a review item).
+# (README.md, a top-level docs/*.md but DECISIONS.md, a record, a review item, a queue file).
 lint_local_paths() {
     local targets=() f out status
     if [[ $# -gt 0 ]]; then
@@ -699,7 +699,7 @@ lint_local_paths() {
             # The script's own scope, so a lint of a file it does not read never starts it.
             case "$f" in
                 docs/DECISIONS.md) ;;
-                README.md|docs/decisions/*.md|docs/review/*.md) targets+=("$f") ;;
+                README.md|docs/decisions/*.md|docs/review/*.md|docs/todo/*/*.md) targets+=("$f") ;;
                 docs/*/*) ;;
                 docs/*.md) targets+=("$f") ;;
             esac

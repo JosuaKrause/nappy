@@ -1,6 +1,6 @@
 # minty-quail — The resistance director's recipe task gets a suite of its own (D4c) · 2026-11-24
 
-minty-quail's scene recipes' pass (the design `minty-quail-scene-recipes-pass`, not committed, D4c, §4.3's
+minty-quail's scene recipes' pass (the design `minty-quail-scene-recipes-pass`, local to the orchestrator's checkout and never committed, D4c, §4.3's
 director cases). `test_scene_recipe_task` built a whole `City` for cases that test the resistance
 director alone.
 

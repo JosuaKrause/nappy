@@ -64,19 +64,25 @@ class CheckLocalPathsTests(unittest.TestCase):
         doc = "`build/tmp/x`, `a.tmp/x`, `src/Users/x.gd`, `my-tmp/`, `/temp/x`, `/Userspace/`.\n"
         self.assertEqual(hits({RECORD: doc}), [])
 
+    def test_a_path_under_the_home_folder_is_no_machine_path(self) -> None:
+        doc = "`~/tmp/x`, `~/private/tmp/z` and `~/var/folders/y`.\n"
+        self.assertEqual(hits({RECORD: doc}), [])
+
     def test_a_home_path_is_not_read(self) -> None:
         doc = "Settings live in `~/.claude/settings.json`, the saves under `~/Library/Application Support/`.\n"
         self.assertEqual(hits({RECORD: doc, "docs/TELEMETRY.md": doc}), [])
 
-    def test_the_scope_is_the_readme_the_top_level_docs_the_records_and_the_review_items(self) -> None:
+    def test_the_scope_is_the_readme_the_top_level_docs_the_records_the_review_items_and_the_queue(self) -> None:
         bad = "`/tmp/x.log`\n"
         files = {
             "README.md": bad,
             "docs/CITY.md": bad,
             RECORD: bad,
             "docs/review/2026-01-01-calm-owl.md": bad,
+            "docs/todo/2026-01-01-calm-owl/README.md": bad,
+            "docs/todo/2026-01-01-calm-owl/an-item.md": bad,
         }
-        self.assertEqual(len(hits(files)), 4)
+        self.assertEqual(len(hits(files)), 6)
 
     def test_what_teaches_or_quotes_is_not_read(self) -> None:
         bad = "`/tmp/x.log` and `.claude/briefs/designs/plan.md`\n"
@@ -87,7 +93,8 @@ class CheckLocalPathsTests(unittest.TestCase):
             ".claude/skills/x/references/y.md": bad,
             "docs/DECISIONS.md": bad,
             "docs/playtests/2026-01-01-calm-owl.md": bad,
-            "docs/todo/2026-01-01-calm-owl/README.md": bad,
+            "docs/todo/README.md": bad,
+            "docs/todo/2026-01-01-calm-owl/sub/deeper.md": bad,
             "docs/decisions/sub/deeper.md": bad,
             "docs/evidence/folder/README.md": bad,
             "tools/notes.md": bad,

@@ -1,6 +1,6 @@
 # minty-quail — The probes hold the run, the trace and the atlas they hand the city (minty-quail, C6b) · 2026-11-24
 
-C6b of the city scene's pass (the design `minty-quail-city-scene-pass`, not committed): no file under
+C6b of the city scene's pass (the design `minty-quail-city-scene-pass`, local to the orchestrator's checkout and never committed): no file under
 `tests/`, `src/` or `tools/` reads `city.run`, `city.trace` or `city.atlas` any more, apart from the one
 read left for C7 ("Reads left"). C6a did the suites and the rigs; this is the probes, by hand.
 

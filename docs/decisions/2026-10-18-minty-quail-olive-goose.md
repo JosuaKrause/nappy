@@ -1,7 +1,7 @@
 # minty-quail — The event manager's five parts go private (A2b Z) · 2026-11-24
 
 The last of the pull requests of the design that makes the event manager's five parts internal
-(the design `minty-quail-manager-members`, not committed). Six pull requests did the pass: M moved the
+(the design `minty-quail-manager-members`, local to the orchestrator's checkout and never committed). Six pull requests did the pass: M moved the
 manager's own suites and added the hand-in `use_sitings()` and the two kept forwards `route_row()` and
 `way_on()`; D moved the door suites to real ticks and added `step_the_doors()`; P moved `--pelican`
 into the event surroundings and gave the rigs parts of their own; S moved the other suites to

@@ -4,7 +4,7 @@
 should return to. other places the arrows would be okay if they actually give a sensible direction"
 (inbox #1830 in jolly-llama), refining the removal of every arrow (speckled-elk #1811), which removed
 arrows that pointed at a point at any angle, re-aimed every tick. Fable's design
-(the design `cozy-finch-bubbles-two`, local to the orchestrator's checkout) is the
+(the design `cozy-finch-bubbles-two`, local to the orchestrator's checkout and never committed) is the
 second of the entry's three pull requests; this builds the turn-back and back-to-the-route arrows.
 
 **Built.** An arrow is true or it is not there: one of up, down, left or right on the screen, a way she can

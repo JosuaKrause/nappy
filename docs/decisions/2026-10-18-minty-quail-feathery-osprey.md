@@ -1,6 +1,6 @@
 # minty-quail — The city's map is asked: City.map is private behind map() · 2026-11-24
 
-C5 of the city scene's pass (the design `minty-quail-city-scene-pass`, not committed): the map
+C5 of the city scene's pass (the design `minty-quail-city-scene-pass`, local to the orchestrator's checkout and never committed): the map
 `City.build()` was handed is `_map`, asked through `City.map()`, named as `navigator()`,
 `streets()` and `fronts()` are.
 

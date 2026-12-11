@@ -14,10 +14,10 @@ else checked it. This reads the history and the docs and fails every place that 
   (`.claude/briefs/` with nothing after it), is not a pointer and is not read.
 
 The scope is what a reader opens as a source: `README.md`, the top-level `docs/*.md` but
-`docs/DECISIONS.md`, `docs/decisions/` and `docs/review/`. It does not read `CLAUDE.md`, the skills and
-their references, which teach these conventions; `docs/playtests/`, which are the player's words as
-the note was written; `docs/todo/`, where an entry may say where a future report will be written; nor
-`~/` anywhere, since every `~/` the docs hold names where the game, a tool or the player's settings
+`docs/DECISIONS.md`, `docs/decisions/`, `docs/review/` and the queue's files (`docs/todo/<entry>/*.md`). It
+does not read `CLAUDE.md`, the skills and their references, which teach these conventions; `docs/playtests/`,
+which are the player's words as the note was written; nor `~/` anywhere (a path under `~` is no
+machine path), since every `~/` the docs hold names where the game, a tool or the player's settings
 keep their own files on a user's machine, which is the subject of the sentence and no pointer to read.
 No check asks `git check-ignore` about a backticked path: measured over the scope, the only
 git-ignored backticked paths were `.godot/`, a convention, and a `.claude/briefs/` path this check
@@ -40,12 +40,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKIPPED_DOCS = frozenset({"docs/DECISIONS.md"})
 FOLDERS = ("docs/decisions", "docs/review")
+QUEUE = "docs/todo"
 # A machine's own path, a job's scratch folder, or a path into the briefs folder (a name after its
 # slash, also when the line wraps there). The lookbehind keeps `build/tmp/` and `a.tmp/` out.
 LOCAL = re.compile(
-    r"(?<![\w.-])(?:/Users/\w|/private/(?:tmp|var)/|/var/folders/|/tmp/)"
+    r"(?<![\w.~-])(?:/Users/\w|/private/(?:tmp|var)/|/var/folders/|/tmp/)"
     r"|\$\{?CLAUDE_JOB_DIR\b"
-    r"|(?<![\w.-])\.claude/briefs/(?:[\w.-]|\n[ \t]*[\w.-]+/)"
+    r"|(?<![\w.~-])\.claude/briefs/(?:[\w.-]|\n[ \t]*[\w.-]+/)"
 )
 ALLOW = re.compile(r"<!--[^>]*lint-allow")
 
@@ -57,6 +58,8 @@ def in_scope(rel: str) -> bool:
     if not rel.endswith(".md") or rel in SKIPPED_DOCS:
         return False
     if rel.startswith("docs/") and rel.count("/") == 1:
+        return True
+    if rel.startswith(QUEUE + "/") and rel.count("/") == 3:
         return True
     return any(rel.startswith(folder + "/") and rel.count("/") == folder.count("/") + 1 for folder in FOLDERS)
 
@@ -71,6 +74,9 @@ def scope(root: Path) -> list[str]:
         base = root / folder
         if base.is_dir():
             found += sorted(p.relative_to(root).as_posix() for p in base.glob("*.md"))
+    base = root / QUEUE
+    if base.is_dir():
+        found += sorted(p.relative_to(root).as_posix() for p in base.glob("*/*.md"))
     return [rel for rel in found if in_scope(rel)]
 
 
@@ -102,8 +108,8 @@ def main(argv: list[str] | None = None) -> int:
         prog="tools/check_local_paths.py",
         description="Fails a path only one machine has (/Users/<name>, /tmp/, /private/tmp/, /private/var/, "
         "/var/folders/, $CLAUDE_JOB_DIR, a file inside the git-ignored .claude/briefs/) in README.md, the "
-        "top-level docs/*.md but DECISIONS.md, docs/decisions/ and docs/review/. Given files, reads only "
-        "those of them it covers.",
+        "top-level docs/*.md but DECISIONS.md, docs/decisions/, docs/review/ and the queue's files. "
+        "Given files, reads only those of them it covers.",
         epilog="example: uv run python tools/check_local_paths.py docs/decisions/2026-09-25-M204.md",
         allow_abbrev=False,
     )

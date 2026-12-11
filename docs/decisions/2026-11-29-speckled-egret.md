@@ -3,7 +3,7 @@
 **The words.** "different bubbles serve different purposes so it's important to distinguish them"
 and the chalk mark with a "?" "could encourage to check it out" (inbox #1830 in jolly-llama), with the
 street under the chalk mark to go. Fable's design (`cozy-finch-bubbles-two`,
-local to the orchestrator's checkout) split the answer in three pull requests; this is the first,
+local to the orchestrator's checkout and never committed) split the answer in three pull requests; this is the first,
 `a-sign-for-each-purpose` of the entry.
 
 **Built.** A bubble is the cloud, the picture of the thing and at most one sign, and the sign is the
@@ -36,7 +36,7 @@ became two, fitted by the drawing and not its empty border).
   the second.
 
 **Not built, by a later design.** The way-to-park bubble's arrows (P7 of the bubbles design) are not
-built here or in the next pull request: the design `tutorial-first-city` (not committed; inbox #1841)
+built here or in the next pull request: the design `tutorial-first-city` (local to the orchestrator's checkout and never committed; inbox #1841)
 has day 1 teach finding a park with what exists every day, so the park tree stays with no arrow.
 
 **Left open.** The captures cover every bubble in play (the evidence README), but not the walk-wide
