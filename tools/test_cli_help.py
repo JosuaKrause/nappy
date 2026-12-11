@@ -71,6 +71,7 @@ ENTRY_POINTS = (
     "check_overrides.py",
     "check_closure_writers.py",
     "check_test_paths.py",
+    "check_doc_paths.py",
     "check_test_only_members.py",
     "merge-test-only-members.py",
     "check_field_reads.py",

@@ -547,6 +547,7 @@ class SparseLintTests(unittest.TestCase):
             "check_overrides.py",
             "check_closure_writers.py",
             "check_test_paths.py",
+            "check_doc_paths.py",
         ):
             shutil.copy2(ROOT / "tools" / tool, self.root / "tools" / tool)
         (self.root / "art").mkdir()

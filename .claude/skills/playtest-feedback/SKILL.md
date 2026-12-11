@@ -110,7 +110,7 @@ number keep it, and so do the entries and records that already have one.
   one exception the player named, a bug a refactor step finds, which **orchestrating** files `bug`
   (inbox #1519 in breezy-magpie). The
   rest of the `README.md` holds the player's words, the playtest links and the context. **Each item
-  is a file of its own** beside it, under a short descriptive name (`stack-in-front.md`), written in
+  is a file of its own** beside it, under a short descriptive name (`<short-name>.md`), written in
   full prose with no checkbox (PLAYTEST-144 7); an item somebody is mid-way through says so in its
   text. Finishing an item deletes its file.
 - **A decision** is `docs/decisions/<entry name>.md`, written by the PR that builds the work
