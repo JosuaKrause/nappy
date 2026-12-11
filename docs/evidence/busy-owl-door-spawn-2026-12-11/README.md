@@ -28,8 +28,9 @@ every seed.
 - `no-black-ground.txt`: the dark-pixel count behind "no black ground".
 - `pan-cars-share-stretch-in-view.txt`: the share of the pan with a car in view and the longest frame, per seed, on 54
   seeds on the branch and on main, and the five low seeds and two more twice: branch minimum 0.566 (seed 15) and
-  mean 0.755 against main's 0.602 and 0.772; seeds 15 and 33 lose to the narrowed seating (0.566 and 0.657 against
-  main's 0.777), and the file says why the number was left alone.
+  mean 0.755 against main's 0.602 and 0.772; seeds 15 and 33 (0.566 and 0.657 against
+  main's 0.777) give the same with no narrowing, so the pan's new end point is the cause and not the seating; the file
+  says why the number was left alone and gives the figures of the other builds.
 - `pan-cars-share.txt`: the share of the pan with a car in view on 26 seeds before and after moving where she
   appears, with the rolls over the whole box: the one side effect found (the pan's end point moved, so the
   seated cars were rolled again; the mean fell from 0.77 to 0.71 and seed 4242 from 0.77 to 0.39), which the
