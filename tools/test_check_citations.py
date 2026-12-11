@@ -233,6 +233,66 @@ class CheckCitationsTests(unittest.TestCase):
         code, _, _ = self.run_check(".claude/skills/demo/SKILL.md")
         self.assertEqual(code, 1)
 
+    def resolve_only(self, text: str) -> list[tuple[int, str, str]]:
+        """The check's result for the same text in a record, a queue entry and a review item."""
+        results = []
+        for name in ("docs/decisions/2026-12-01-demo.md", "docs/todo/2026-12-01-demo/README.md", "docs/review/demo.md"):
+            self.write(name, text)
+            results.append(self.run_check(name))
+        return results
+
+    def test_a_record_a_queue_file_and_a_review_item_are_read_for_resolution(self) -> None:
+        # Mutations: the folders left out of the scope; a name or a number accepted without looking it up.
+        for code, out, _ in self.resolve_only(
+            "Words (woolly-penguin #760), (woolly-pengiun 3), inbox #760 in woolly-penguin.\n"
+        ):
+            self.assertEqual(code, 1)
+            self.assertIn("has no `## #760` heading", out)
+            self.assertIn("(woolly-pengiun) names no file", out)
+
+    def test_a_citation_that_resolves_passes_in_a_record_a_queue_file_and_a_review_item(self) -> None:
+        for result in self.resolve_only("Words (woolly-penguin #759; PLAYTEST-16 7), inbox #758 in woolly-penguin.\n"):
+            self.assertEqual(result, (0, "", ""))
+
+    def test_a_link_or_a_path_is_no_hit_in_those_folders_but_is_one_in_a_skill(self) -> None:
+        text = "See [it](../playtests/2026-10-17-woolly-penguin.md) and docs/playtests/2026-10-17-woolly-penguin.md.\n"
+        for result in self.resolve_only(text):
+            self.assertEqual(result, (0, "", ""))
+        self.skill(text)
+        self.assertEqual(self.run_check(".claude/skills/demo/SKILL.md")[0], 1)
+
+    def test_a_bare_name_or_a_hyphenated_word_is_prose_there(self) -> None:
+        # A record is free prose: `(mid-map)` and a queue entry's name are no citation, and a bare name for a
+        # file of several statements is no resolution failure.
+        for result in self.resolve_only(
+            "Prose (mid-map), (woolly-penguin), (PLAYTEST-16), (a-queue-entry, task-06).\n"
+        ):
+            self.assertEqual(result, (0, "", ""))
+
+    def test_a_name_that_shortens_a_record_name_is_flagged_there(self) -> None:
+        for code, out, _ in self.resolve_only("The record (polite-marten-brisk) is meant, as is (polite).\n"):
+            self.assertEqual(code, 1)
+            self.assertNotIn("(polite)", out)
+        self.write("docs/decisions/2026-12-02-polite-marten-quiet-owl.md", "# Quiet owl\n")
+        for code, out, _ in self.resolve_only("The record (polite-marten) and (polite-marten-quiet).\n"):
+            self.assertEqual(code, 1)
+            self.assertIn("(polite-marten-quiet) names no file", out)
+
+    def test_a_plain_number_for_a_file_of_notes_is_flagged_there(self) -> None:
+        for code, out, _ in self.resolve_only("Words (woolly-penguin 759).\n"):
+            self.assertEqual(code, 1)
+            self.assertIn("cite the note as #N", out)
+
+    def test_a_date_in_an_inbox_citation_is_flagged_there(self) -> None:
+        for code, out, _ in self.resolve_only("Words (inbox #758 in 2017-10-17-woolly-penguin).\n"):
+            self.assertEqual(code, 1)
+            self.assertIn("names no file", out)
+
+    def test_a_playtest_is_not_read(self) -> None:
+        self.write("docs/playtests/2026-12-03-demo.md", "# Demo\n\nWords (no-such-name 3).\n")
+        self.assertEqual(self.run_check("docs/playtests/2026-12-03-demo.md"), (0, "", ""))
+        self.assertEqual(self.run_check()[0], 0)
+
     def test_a_missing_file_or_one_outside_the_repository_is_a_clean_error(self) -> None:
         code, _, err = self.run_check("CLAUDE.md")
         self.assertEqual(code, 2)
@@ -291,6 +351,15 @@ class LintRunsTheCheckTests(unittest.TestCase):
         result = self.lint("docs/playtests/2026-10-17-woolly-penguin.md")
         self.assertEqual(result.returncode, 1)
         self.assertIn(".claude/skills/bad/SKILL.md:1:", result.stdout)
+
+    def test_a_queue_file_and_a_review_item_it_is_given_are_checked(self) -> None:
+        for name in ("docs/todo/2026-12-01-demo/README.md", "docs/review/demo.md"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("A cite (woolly-penguin #999).\n", encoding="utf-8")
+            result = self.lint(name)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(f"{name}:1: (woolly-penguin #999)", result.stdout)
 
     def test_a_missing_python3_is_a_hit_not_a_skip(self) -> None:
         bin_dir = self.root / "bin"

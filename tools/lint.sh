@@ -49,10 +49,11 @@
 # that is gone, with a line of any queue file that narrates work done (a leading status word, or work
 # merged or built in a PR or a branch), which tools/check_queue_layout.py judges.
 #
-# One check is about the citations of the player's words in CLAUDE.md and the skills, and runs
-# whenever one of them, a playtest or a record is linted: no Markdown link, path or anchor into
-# docs/playtests/ or docs/decisions/, every cited name exactly one file there, and every `#N` a
-# `## #N` heading in it (tools/check_citations.py, under the host's python3).
+# One check is about the citations of the player's words in CLAUDE.md, the skills, the records, the
+# queue and the review items, and runs whenever one of them or a playtest is linted: every cited name
+# exactly one file under docs/playtests/ or docs/decisions/, and every `#N` a `## #N` heading in it;
+# in CLAUDE.md and the skills also no Markdown link, path or anchor into those two folders
+# (tools/check_citations.py, under the host's python3).
 #
 # A hit is `file:line: label`, and a nonzero exit if there is at least one. The marker
 # `lint-allow` inside an HTML comment on the same line is a deliberate exception and is not
@@ -81,8 +82,8 @@ docs/decisions, docs/review and docs/playtests (a decision or review item drawn 
 heading ends "· not from an entry", beside an entry of the same date and pair is one), a checkbox under docs/todo/, a link in
 docs/TODO.md to an entry folder that does not exist, and every entry's band line (through
 tools/queue.sh --check), a README naming an item file that is gone and a queue line narrating work done
-(tools/check_queue_layout.py; the same scope, the queue's files), and the citations of the player's words in CLAUDE.md and every
-.claude/skills/**/*.md (tools/check_citations.py), and that every method of src/ and tests/ overriding a
+(tools/check_queue_layout.py; the same scope, the queue's files), and the citations of the player's words in CLAUDE.md, every
+.claude/skills/**/*.md, docs/decisions/, docs/todo/ and docs/review/ (tools/check_citations.py), and that every method of src/ and tests/ overriding a
 method of a project class carries its `## Overrides Class.method.` doc line and every such line is true
 (tools/check_overrides.py; run on a full lint and when a .gd file is named), that nothing under src/
 closes a street or writes the closed ground where the closure planner does not reach
@@ -433,15 +434,16 @@ PY
 
 # The citations of the player's words (CLAUDE.md, "cite the player's words and never quote
 # them"). tools/check_citations.py does the reading under the host's python3, since CI runs this
-# before it installs uv. Given files, it checks CLAUDE.md and the skill files among them; a
-# playtest or a record among them can break a citation anywhere, so that checks them all.
+# before it installs uv. Given files, it checks CLAUDE.md, the skill files, the queue's and the review
+# items' among them; a playtest or a record among them can break a citation anywhere, so that checks
+# them all.
 lint_citations() {
     local targets=() f out status all=0
     [[ $# -eq 0 ]] && all=1
     for f in "$@"; do
         case "$f" in
             docs/playtests/*|docs/decisions/*) all=1 ;;
-            CLAUDE.md|.claude/skills/*.md) targets+=("$f") ;;
+            CLAUDE.md|.claude/skills/*.md|docs/todo/*.md|docs/todo/*/*.md|docs/review/*.md) targets+=("$f") ;;
         esac
     done
     if [[ "$all" -eq 0 && ${#targets[@]} -eq 0 ]]; then

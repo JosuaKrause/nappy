@@ -20,7 +20,7 @@ measured share per view and day (`VIEW_SHARES`), scaled per view and per day (`O
 `ADJACENT_SHARE_SCALES`, `OFF_SHARE_SCALES`, fitted on 18 seeds); the moments she is owed stay in the
 director's bag, from `MOMENTS_PER_DAY`. Heat raises a pressing row's weight with its cap. The draw is handed each row's cap; on the
 gatehouse day every wall-role row has its weight and its cap scaled by the day's share (azure-puffin
-4), a fractional cap rounded up or down at random on its own stream, so a wall whose cap binds is
+#664), a fractional cap rounded up or down at random on its own stream, so a wall whose cap binds is
 thinned as well. Deleted:
 the fill, the day's budget (`budget_for`'s use as a budget, `EventDef.cost`), the wall thinning,
 `_pick_weighted`, the old mouse preference, and the fill's day-13 roadblocks, which now come from

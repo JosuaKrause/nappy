@@ -1,7 +1,7 @@
 # cozy-raven — A red crane closes a whole street, as a kind of road closure · 2026-12-02
 
 The player listed a red construction crane blocking the whole street among the events they wanted
-(minty-hedgehog 13). The entry filed all six of that list as catalogue rows, each a row of its own,
+(minty-hedgehog #450). The entry filed all six of that list as catalogue rows, each a row of its own,
 and read the crane as a closure under the city's checked-before-accepted rule. The design for the
 entry's six (its section 4) took the second reading: **the crane is a seventh kind of road
 closure** (`RoadClosure.Kind.CRANE`), not a catalogue row. That is the design's pick, built here,

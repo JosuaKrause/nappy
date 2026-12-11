@@ -48,7 +48,7 @@ the owed truck or van stands in no segment or location of the street, so a stree
 most (inbox #1185 in gentle-owl). frosty-marmot's reading that her walk meets more trucks than explosions heard does
 not hold under bag `D` as measured here or under bag `E`; the player's order is the bag's counts (inbox #2030 in
 leafy-yak), so it does not need to. Its own figures for bag `D` (commit dde7cc2a4: trucks 4.67 / 3.33 against
-explosions 4.00 / 3.17) were taken on an older main, whose convoy siting has changed since (tall-raven #1850 among
+explosions 4.00 / 3.17) were taken on an older main, whose convoy siting has changed since (tall-raven, PR #1850, among
 other changes), and which of those moved them is not known.
 
 **What was measured** (plans and walks over twenty-four seeds 4242, 1, 77, 9001, 23, 5, 31337, 2024, 7, 808,

@@ -1,6 +1,6 @@
 # feathery-wombat — The board's eight waiting questions move to the Review tab under the build-first rule · 2026-11-29 · not from an entry
 
-**The words.** The player's note asks that everything come off the board that would not appear there as a question under the new rule, moved to the Review tab if that serves (inbox #1834 in 2026-11-29-jolly-llama). The new rule is the build-first rule (inbox #1831 in dotted-raven), which the player's note #1833 refines: a question whose pick can be built is built on the pick and judged in play, so the board asks only what cannot be built, is very costly to undo, or overturns the player's words.
+**The words.** The player's note asks that everything come off the board that would not appear there as a question under the new rule, moved to the Review tab if that serves (inbox #1834 in jolly-llama). The new rule is the build-first rule (inbox #1831 in dotted-raven), which the player's note #1833 refines: a question whose pick can be built is built on the pick and judged in play, so the board asks only what cannot be built, is very costly to undo, or overturns the player's words.
 
 **Read as** (the filer's reading, open to the player's correction): a question the rule would not ask is built on its pick and then waits on the Review tab as a thing to play, not on the board's main tab.
 

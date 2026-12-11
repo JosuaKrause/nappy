@@ -4,7 +4,7 @@ The events skill's rule "nothing else happens inside a lethal event's field" is 
 `StreetInvalidation.room_around()` for every plan that keeps its field clear (`EventPlan.keeps_its_field_clear()`:
 it ends the day, is not a wall and does not pursue). Every lethal row a day places on a tile is a wall or a pursuer,
 both exempt, so the one lethal row the rule binds is the cyclist, which the director sends at her and no dawn phase or
-unit places. The finding is the Opus review of PR #1795 (amber-ibis), left open in the record amber-ibis-quiet-stork:
+unit places. The finding is the Opus review of PR #1795, of the entry amber-ibis, left open in the record amber-ibis-quiet-stork:
 nothing kept a placed plan out of the field of a cyclist the director sent.
 
 **What was built first, and overturned.** The director refused a cyclist where a placed, unspent plan stood inside his

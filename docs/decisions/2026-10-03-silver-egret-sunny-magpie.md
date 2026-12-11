@@ -1,6 +1,6 @@
 # silver-egret — The swing frame stands on its feet and the riot and moving vans on their wheels · 2026-11-25
 
-*(minty-hedgehog 1, inbox #423: a shadow sits where the object meets the ground, not across its
+*(inbox #423 in minty-hedgehog: a shadow sits where the object meets the ground, not across its
 whole picture.)* One agent branch, `feature-silver-egret-swing-and-vans`, building the entry's two
 open items after the vehicles (the record silver-egret). The swing frame is built on the
 orchestrator's pick on the board (swing-frame-shadow, open to the player's overturn): ovals under
@@ -46,7 +46,7 @@ a private member of `Prop`, is gone; `_shape_the_touch()` asks `Prop.swing_frame
 **The spot is found by its red arrow, with no mark.** The shadow no longer shows the spot, and
 nothing is drawn in its place: the red arrow ends on the frame's base, as every red-arrow task's
 does, and the two ovals lie inside the spot. A red-arrow task's destination draws no chalk mark (the
-record snowy-kestrel, azure-koala 6: "red arrow tasks show a chalk mark at their destination", which
+record snowy-kestrel, inbox #601 in azure-koala: "red arrow tasks show a chalk mark at their destination", which
 the player called wrong: the alleys have one, the tasks should not), and day 12's swing is one of
 the four destinations that record took the mark off, so a mark there would overturn the player's
 words. The pick's first version drew the chalk task's usual mark at the spot; it was corrected on

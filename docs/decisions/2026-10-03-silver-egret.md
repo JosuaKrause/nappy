@@ -1,7 +1,7 @@
 # silver-egret — A car's shadow lies under its wheels: one oval per wheel pair · 2026-11-25
 
-*(minty-hedgehog 1, inbox #423: a shadow sits where the object meets the ground, not across its
-whole picture, a car's only where its wheels would be; azure-koala 10, inbox #601: the police car's
+*(inbox #423 in minty-hedgehog: a shadow sits where the object meets the ground, not across its
+whole picture, a car's only where its wheels would be; inbox #601 in azure-koala: the police car's
 shadow makes it look floating.)* One agent branch, `feature-silver-egret-shadows`. The player gave
 two ways and chose neither; this builds the entry's proposed reading, the first way, open to their
 overturn: the ovals stay, drawn from each object's `GroundShape` (the M61 record, one shape per
@@ -77,6 +77,6 @@ second ride frame among them, and two in-game before-and-after stills.
 plaid-chipmunk entry: it answered an optimisation candidate of M159's frame-record investigation,
 drawing shadows as pictures on an atlas page for cost, and says yes to that; its "the ellipse ones
 don't work well" repeats minty-hedgehog 1's complaint and does not choose between its two ways. On
-2026-11-01 (tiny-lark 18-19) the player kept this entry with the choice between the two ways
+2026-11-01 (tiny-lark #927) the player kept this entry with the choice between the two ways
 described as unmade, so building the first way overturns nothing, and the review item names the
 second way as the alternative if the ovals still read wrong.
