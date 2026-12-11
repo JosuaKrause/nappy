@@ -240,10 +240,13 @@ How the rethink runs:
 The brief names the PR, its branch, the playtests and queue entry it answers, and anything the
 orchestrator already knows is contested. It asks for this skill's order (semantic first, then code),
 one review posted on the PR, and a report back: the verdict, each finding with its severity, and the
-review's URL. It carries the agent contract's rule on Workflows and agents of its own
-(**orchestrating**, `references/agent-contract.md`, "Scope"): the reviewer starts none, and runs no
-`/code-review` level that starts agents (`max`, `ultra`), unless the brief names it and, for a Workflow,
-cites where the player's opt-in is recorded. **Which model reviews is decided by the orchestrating skill's model table**, whose
+review's URL. It carries the agent contract's rule on Workflows and helper agents
+(**orchestrating**, `references/agent-contract.md`, "Scope"): the reviewer starts no Workflow and runs
+no `/code-review` level that starts agents (`max`, `ultra`) unless the brief names it and, for a
+Workflow, cites where the player's opt-in is recorded. It may start helpers in the contract's
+structure; a review helper takes the reviewer's own row of the model table, edits no file of the
+pull request and posts nothing, and the reviewer posts the one review, owns its verdict and names
+each helper in its report. **Which model reviews is decided by the orchestrating skill's model table**, whose
 rows for a review go by what the pull request carries, apart from the one case this skill fixes
 itself: a queue update's review is Sonnet's (bouncy-heron 8; "A queue update is reviewed for
 faithfulness and merged first"). The review of anything Fable designed is Opus's, labelled
