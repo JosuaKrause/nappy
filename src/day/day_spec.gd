@@ -256,7 +256,8 @@ var _keeps_unused_calm_clear := true
 ## (`RowGround.tiles_for()`) or round the home block (`CityMap.held`). The
 ## escape keeps its own rule instead, by the player's word (minty-lemur #785): she sets off from the
 ## service exit, which opens onto one of those streets, and only the ground she stands on is
-## refused (`EventScheduler.clearance_around_her()`). Read through `keeps_the_home_streets_clear()`.
+## refused (`EventScheduler.clearance_around_her()`), which a day refuses round where she steps
+## out as well. Read through `keeps_the_home_streets_clear()`.
 var _holds_the_home_streets := true
 ## The share of its **wall**-role rows the day draws: every wall-role row's weight in a unit's bag
 ## is scaled by it, while its row marbles are measured against every wall weighed in full

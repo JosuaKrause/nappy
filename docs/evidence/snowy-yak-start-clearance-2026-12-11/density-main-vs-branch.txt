@@ -1,0 +1,23 @@
+Placed plans per day start, main against the branch, read by tests/probes/start_clearance.gd
+(runs of seeds 5000 to 5019 and the two named seeds 5024 and 1234567, days 4 to 14, each day started by
+the real DayDirector; a plan is its row and its position).
+
+day  day-starts  placed-plans  starts-with-a-change  plans-gone-from-main  plans-new-on-branch
+  4          22          8230                     0                     0                    0
+  5          22          8855                     1                     1                    1
+  6          22          9034                     0                     0                    0
+  7          22          9010                     0                     0                    0
+  8          22          8719                     0                     0                    0
+  9          22          6787                     0                     0                    0
+ 10          22          6875                     0                     0                    0
+ 11          22          7186                     0                     0                    0
+ 12          22          6981                     0                     0                    0
+ 13          22          7823                     0                     0                    0
+ 14          22          7555                     1                     1                    1
+
+Every plan that differs (row, position):
+seed 5007 day 14: main charging_dog@2864,2832  ->  branch charging_dog@2736,2864  (placed plans 356 on main, 356 on the branch)
+seed 5024 day 5: main charging_dog@2704,2736  ->  branch charging_dog@2832,2704  (placed plans 384 on main, 384 on the branch)
+
+Total placed plans over the 242 day starts: 87055 on main, 87055 on the branch.
+Day starts with a lethal row inside its clearance of where she steps out: main 1 (NEAR 5024 5 charging_dog d=173 clearance=199), branch 0.

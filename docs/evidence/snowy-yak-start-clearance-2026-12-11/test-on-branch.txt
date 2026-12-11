@@ -1,0 +1,5 @@
+The same suite with the change:
+
+-- test_events_start_clearance.gd         68716 ms
+239 checks, 0 failures
+PARTIAL RUN — only suites matching test_events_start_clearance.gd. Not a green build.

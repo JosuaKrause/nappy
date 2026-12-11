@@ -3,17 +3,18 @@ extends RefCounted
 ## A day is handed the catalogue's rows of a kind in the shape the run's heat puts them in; a walk
 ## with a bag of its own, which stands that bag's rows and no other, is handed none of any kind. A
 ## walk with no corridor is laid out along the streets it names, and the ground she is put down on is
-## the walk's start where the spec does not hold the home's streets.
+## where her door puts her on a day and the walk's start on the escape.
 ##
 ## Built as the game builds it, by hand: the walk's spec (data) and the day's seed, with the heat
 ## handed as the dawn hands it (`use_the_run()`). The map, the walk, the calm areas and the plan
-## builder are `null`, since nothing under test reads them.
+## builder are `null`, since nothing under test reads them, bar the case of the ground she is put
+## down on, which is handed a bare map with her door laid on it.
 
 func run(t: TestRunner) -> void:
 	_test_a_day_is_handed_the_catalogues_rows_as_the_heat_puts_them(t)
 	_test_a_walk_with_a_bag_of_its_own_is_handed_none(t)
 	_test_a_walk_with_no_corridor_is_laid_out_along_its_streets(t)
-	_test_the_ground_she_starts_on_is_kept_where_the_home_streets_are_not_held(t)
+	_test_the_ground_she_starts_on_is_where_the_walk_puts_her(t)
 	_test_a_dawn_keeps_the_main_road_open_by_its_walks_own_spec(t)
 	_test_only_the_park_a_route_remembers_is_seen_from_its_junction(t)
 
@@ -128,21 +129,23 @@ func _test_a_walk_with_no_corridor_is_laid_out_along_its_streets(t: TestRunner) 
 		seen[location.segment().key()] = true
 	t.check(seen.size() == 2, "and both streets it names are laid out (%d seen)" % seen.size())
 
-## **The ground she is put down on** is kept clear by the existing setting: a spec that holds the
-## home's streets answers no point, one that does not answers where the walk starts.
-func _test_the_ground_she_starts_on_is_kept_where_the_home_streets_are_not_held(
-		t: TestRunner) -> void:
+## **The ground she is put down on** is kept clear where she is put down: a day answers the spot
+## her door puts her on, not the doorstep tile its route starts from, and the escape answers where
+## its walk starts.
+func _test_the_ground_she_starts_on_is_where_the_walk_puts_her(t: TestRunner) -> void:
 	var walk := _Walk.new()
-	var held := DaySpec.for_day(1)
-	var not_held := DaySpec.for_section(DaySpec.Section.CITY, 180.0)
-	var of_a_day := DawnContext.new(Shipped.rows(), held, 7, null, walk, null, null,
+	var map := CityMap.new()
+	map.lay_home(Rect2i(40, 50, 2, 2))
+	var of_a_day := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), 7, map, walk, null, null,
 			Callable())
-	var of_the_escape := DawnContext.new(Shipped.rows(), not_held, 7, null, walk,
-			null, null, Callable())
-	t.check(of_a_day.ground_she_starts_on() == Vector2.INF,
-			"a walk that holds the home's streets keeps no ground clear for her start")
+	var of_the_escape := DawnContext.new(Shipped.rows(),
+			DaySpec.for_section(DaySpec.Section.CITY, 180.0), 7, map, walk, null, null, Callable())
+	t.check(of_a_day.ground_she_starts_on() == map.stepping_out_position(),
+			"a day keeps the ground she steps out on clear (%s)" % of_a_day.ground_she_starts_on())
+	t.check(of_a_day.ground_she_starts_on() != walk.start(),
+			"and not the walk's own start, the doorstep below it")
 	t.check(of_the_escape.ground_she_starts_on() == walk.begins,
-			"a walk that does not keeps the ground she starts on clear (%s)"
+			"the escape keeps the ground its walk starts on clear (%s)"
 			% of_the_escape.ground_she_starts_on())
 
 ## **Only the park a route remembers is seen from its junction** (`DawnContext.seen_from()`): the

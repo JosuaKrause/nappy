@@ -5,8 +5,9 @@ extends RefCounted
 ## day (`RowGround.offers_for_role_at()`: off every tile a route runs along for a wall, off a held or
 ## closed street, the home block, a tree, the side of the sidewalk the row wants), and the
 ## candidate built on one of them as any placement is (`PlanBuilder.build()`: its
-## facing and its path). On a walk that starts where she stands (the escape), a body is never offered
-## the ground she starts on (`EventScheduler.clearance_around_her()`). Whether the candidate may stand
+## facing and its path). A body and a lethal field are never offered the ground she is put down on
+## (`EventScheduler.clearance_around_her()`), on a day from where she steps out as on the escape.
+## Whether the candidate may stand
 ## is the rules' (`StreetInvalidation`). The day's ground is asked of the tiles of the locations
 ## asked about, once a tile and row, never of the whole city. Model: no node.
 
@@ -23,8 +24,8 @@ var _roles := {}
 
 ## The fit on `map` for `day`: `builder` builds a candidate on a tile, `ground` is the walk's
 ## ground for a row (`RowGround`, which knows the walk's routes and whether the home's streets are
-## the walk's), and `start` where she is put down on a walk that starts there, `Vector2.INF` on a
-## day.
+## the walk's), and `start` where she is put down, `Vector2.INF` where the fit is made for a row
+## no walk's start decides (a row sited while she walks).
 func _init(day: int, map: CityMap, builder: PlanBuilder, ground: RowGround,
 		start := Vector2.INF) -> void:
 	_day = day

@@ -2882,7 +2882,8 @@ wins: a row with a body keeps her body plus its body clear, and a lethal row kee
 because it is what the telegraph contract promises her time to walk out of, and a lethal row
 placed inside it has spent her notice before she has taken a step. Both carry half a tile on top,
 since a stationary body is recentred on the pavement band when the instance is built. Refused at
-the candidate loop, never moved afterwards.
+the candidate loop, never moved afterwards. A day keeps it too, from where she steps out of her door
+("The contract is per event, and the player experiences the sum").
 
 **And no street of the walk is closed by what stands on it.** *(Inbox #747: "roadblocks currently
 are impossible to get past. one sidewalk must be open if they're en-route.")* On a day the
@@ -3190,6 +3191,17 @@ off (`DaySpec.draws_before_she_sets_off()`) decided is already filled. Only a sl
 unknown draws while she walks, so no draw is made to wait for him or to keep out of his way. A row a dawn phase or a unit places whose plan keeps its
 field clear (`EventPlan.keeps_its_field_clear()`: it ends the day, is not a wall and does not
 pursue) adds the walk, in `tests/test_events_scheduler.gd`, which holds the planned days.
+
+**And no lethal row is placed inside the clearance of where she steps out**, a waiting pursuer
+included (the charging dog that stands where it is put until she comes close). Where a day puts her
+down (`CityMap.stepping_out_position()`, just below her door) is handed to the day's fit
+(`DawnContext.ground_she_starts_on()`), and `LocationFit` is never offered a lethal row the tiles
+within `EventScheduler.clearance_around_her()` of it: the whole outer radius and half a tile, the
+radius the doubled exclamation mark is raised over her at (PLAYTEST-94 9), so no warning shows on her
+first frame and a player who stands still is not charged. It is refused at the candidate loop, as the
+escape's is, never moved afterwards, and reaches as far as the row's own radius, which a rule about
+the tiles beside the home street does not. `tests/test_events_start_clearance.gd` starts every day of
+several runs as the game starts one and measures every lethal row on the first frame.
 
 Two cases are exempt, and both are about the field having no fixed place to keep clear of
 anything. **Off the day's corridor**, where the whole point of the ground is that she should not

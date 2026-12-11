@@ -1,0 +1,17 @@
+# The clearance round where she steps out (snowy-yak)
+
+The evidence for the record `docs/decisions/2026-12-11-snowy-yak.md`.
+
+**The claim and its limits.** With the change, no lethal row of a day's first frame stands inside its clearance of where she steps out on the 22 runs and days 4 to 14 read, and the change moves two plans in 87,055, both a charging dog to another tile. The reading is of 22 runs; no rate over every city is claimed.
+
+**Source revision.** Main at 7465017fa for the "main" side; the branch of the pull request that carries this folder for the other side. Both ran `tests/probes/start_clearance.gd` unchanged, one run each, in a worktree with its own save folder.
+
+**Commands.** `tools/test.sh probes/start_clearance.gd` (seeds 5000 to 5019, 5024 and 1234567, days 4 to 14 of each run, each day started by `DayStarts`: the real `DayDirector`, her settling on calm ground and the day banked between days, nothing ticking) and `tools/test.sh test_events_start_clearance.gd`. The probe's `PLAN` lines (every placed plan, about 87,000 lines a run of the probe) were diffed by row and position per seed and day and are not kept.
+
+**Files kept.**
+- `test-on-main.txt`: the suite on main's source, failing on seed 5024 day 5 (a charging dog 173 px from where she steps out, inside its 199 px clearance).
+- `test-on-branch.txt`: the same suite with the change, no failure.
+- `density-main-vs-branch.txt`: what the change moves, the diff of the placed plans.
+- `probe-main-day-lines.txt`, `probe-branch-day-lines.txt`: the probe's `DAY seed day placed lethal` and `NEAR` lines for each day start of each side, which show the diff's totals and the one `NEAR` line.
+
+Footprint: 6 files.
