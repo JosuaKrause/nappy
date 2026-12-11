@@ -20,11 +20,10 @@ upnext: true
 **Order.** The two rule items go first, since work on how the project is worked on goes first, and each lint check follows in the classification's order. The lint items are sequential because each edits `tools/lint.sh` and most edit `tools/check_*.py` or add one beside them (**orchestrating**: a shared file is a sequence).
 1. `one-mechanism-per-pull-request.md`
 2. `debate-for-structural-designs-only.md`
-3. `lint-backticked-paths-exist.md`
-4. `lint-queue-layout.md`
-5. `lint-evidence-folders.md`
-6. `lint-citations-in-records-and-queue.md`
-7. `lint-no-local-path-in-docs.md`
+3. `lint-queue-layout.md`
+4. `lint-evidence-folders.md`
+5. `lint-citations-in-records-and-queue.md`
+6. `lint-no-local-path-in-docs.md`
 
 **Models**, the filer's proposal from the orchestrating table: the two rule items are Sonnet builds with an Opus review, since each is a change to what a rule says; the five lint items are Sonnet builds with a Sonnet review, since they are tooling, under **python-tooling** and **cli-tools**.
 

@@ -56,7 +56,7 @@ should cease existing in the build once they get baked into an atlas."* Nothing 
 one: a consumer holds the region name its picture is baked under, `<family>/<name>`.
 
 What stays under `assets/` is what the engine itself reads at runtime: the gitignored baked pages
-with `regions.json` beside them, `assets/atlases/membership.json`, `assets/ground_tileset.tres`,
+with `assets/atlases/baked/regions.json` beside them, `assets/atlases/membership.json`, `assets/ground_tileset.tres`,
 `assets/ground_layers.json` and `assets/shaders/`. The identity images — the wordmark, the
 stroller icon sizes and the social card — are `art/`'s too; the application icon is the
 repository root's own `icon.png`, which the engine does load.
@@ -69,8 +69,8 @@ remain the existing game's responsibility.
 ## Baked atlases
 
 `tools/bake-atlases.sh` writes one PNG page per group of `assets/atlases/membership.json` into
-the gitignored `assets/atlases/baked/`, beside `regions.json` — where each picture sits on its
-page and how big it is — and `bake_manifest.json`, which records the SHA-256 of every input the
+the gitignored `assets/atlases/baked/`, beside `assets/atlases/baked/regions.json` — where each picture sits on its
+page and how big it is — and `assets/atlases/baked/bake_manifest.json`, which records the SHA-256 of every input the
 bake read. The bake is the engine itself, headless: each authored SVG goes through
 `Image.load_svg_from_buffer()` at scale 1.0 and `fix_alpha_edges()`, which is the same
 rasterizer and the same alpha treatment the import pass gives the same file under
@@ -161,7 +161,7 @@ resident.
 
 `tools/audit-pck.sh` reads an exported `.pck`'s own file table and answers two questions about
 it: whether any baked constituent is still in it — a member's source, its `.import` sidecar or
-its imported `.ctex` — and whether any baked page in it is one the pack's own `regions.json`
+its imported `.ctex` — and whether any baked page in it is one the pack's own `assets/atlases/baked/regions.json`
 names no group for, which is what a group folded into another leaves behind.
 `tools/export-web.sh` runs it with `--fatal` after every export, so either fails the export.
 
