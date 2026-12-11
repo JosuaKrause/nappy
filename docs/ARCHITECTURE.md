@@ -1676,7 +1676,7 @@ field with its value before and after (`tests/shared_state.gd`).
 - `test_events_start_clearance.gd` — no lethal row, a waiting charging dog included, stands inside its
   clearance of where she steps out, so no "!!" shows on her first frame: on a hand-drawn map for the
   dog, on a generated day 13 for the firefight and the roadblock (each phase of the dawn is handed her
-  start), and over a few runs' days (`tests/day_starts.gd`, the one setup of a run's days that
+  start; the alley robber of a chalk mark on a door laid by hand, in test_resistance_traps), and over a few runs' days (`tests/day_starts.gd`, the one setup of a run's days that
   `tests/full_run_rig.gd` shares, each day started by the real DayDirector and read on its first frame).
 
 These are the places a bug is invisible until it ruins a run, so they are the places with

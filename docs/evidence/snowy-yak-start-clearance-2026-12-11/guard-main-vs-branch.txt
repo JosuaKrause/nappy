@@ -1,0 +1,14 @@
+The alley robber a chalk mark sets at dawn, main's rule (his notice of the doorstep) against the branch's
+(and his clearance of where she steps out), read by tests/probes/guard_start_clearance.gd:
+40 generated cities (seeds 1 to 40), days 6 to 14, each dawn run through the real day order
+(City.start_day, the events, ResistanceDirector.start_day) on a run of its own.
+
+Dawn guards read: 317 on main, 317 on the branch.
+Guards whose distance from where she steps out differs between the two: 0.
+Nearest guard to where she steps out, either side: 293.8 px (the clearance is 261 px).
+
+So no robber moves on a generated city: no door puts him inside the ring between his notice radius of
+the doorstep and his clearance. The case that does is laid by hand, tests/test_resistance_traps.gd,
+_test_a_dawn_guard_keeps_clear_of_where_she_steps_out: her door laid 245 px south of the guard the day-6
+mark sets. It fails on the branch with the start left out of the call (256 px from where she steps out,
+inside the 261 px clearance, seeds 4242 and 555555) and passes with it.

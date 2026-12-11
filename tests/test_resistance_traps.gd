@@ -31,6 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_a_task_that_rides_on_a_row_stands_unguarded_until_it_is_handed_over(t)
 	_test_the_van_task_stands_unguarded_until_it_is_handed_over(t)
 	_test_the_roadblock_keeps_a_waiting_guard(t)
+	_test_a_dawn_guard_keeps_clear_of_where_she_steps_out(t)
 	await _test_every_guarded_target_sends_a_robber_from_off_screen(t)
 	await _test_the_handover_sets_a_robber_on_her_from_off_screen(t)
 	await _test_the_van_handover_sets_a_guard_on_her_from_off_screen(t)
@@ -339,13 +340,58 @@ func _test_every_guarded_target_sends_a_robber_from_off_screen(t: TestRunner) ->
 		player.free()
 		director.free()
 
+## **The robber a chalk mark sets at dawn is kept out of his clearance of where she steps out**
+## (`EventScheduler.clearance_around_her()`: 261px, the radius the warning is raised over her at),
+## not only out of his notice radius of the doorstep tile a step below her. The case is the one
+## the doorstep rule lets through: on the least, the day-6 mark's guard is found, then her door is
+## laid so that she steps out 245px north of him, his notice of the doorstep (225px) clear and his
+## clearance of her not. Laid with `CityMap.lay_home()` on the cached city's copy, since a
+## generated city's own door puts him there on no seed (the scan of 40 cities, days 6 to 14,
+## has the nearest at 293px). The same dawn is then run with her door there: his spot must be
+## another, or none.
+func _test_a_dawn_guard_keeps_clear_of_where_she_steps_out(t: TestRunner) -> void:
+	var clearance := EventScheduler.clearance_around_her(Shipped.rows().mark_guard())
+	for seed_value: int in [4242, 555555]:
+		_build_the_least_in_a_new_run(t, seed_value)
+		var waits_at := _dawn_guard_on_the_least(t, seed_value)
+		t.check(waits_at != Vector2.INF, "seed %d: the day-6 mark has a guard at dawn" % seed_value)
+		if waits_at == Vector2.INF:
+			continue
+		_build_the_least_in_a_new_run(t, seed_value)
+		var door := waits_at + Vector2(0.0, 245.0)
+		_least_map.lay_home(Rect2i(roundi(door.x / Tuning.TILE_SIZE - 1.0),
+				roundi((door.y - Tuning.TILE_SIZE * 0.5) / Tuning.TILE_SIZE), 2, 2))
+		var start := _least_map.stepping_out_position()
+		t.check(waits_at.distance_to(start) <= clearance
+				and waits_at.distance_to(_least_map.doorstep_world_position())
+				> Shipped.rows().mark_guard().notice_within(),
+				"seed %d: where he stood is inside her clearance and outside the doorstep's notice (%d, %d px)"
+				% [seed_value, roundi(waits_at.distance_to(start)),
+				roundi(waits_at.distance_to(_least_map.doorstep_world_position()))])
+		var now := _dawn_guard_on_the_least(t, seed_value)
+		t.check(now == Vector2.INF or now.distance_to(start) > clearance,
+				"seed %d: the guard is kept outside her %d px clearance (%d px)"
+				% [seed_value, roundi(clearance), roundi(now.distance_to(start)) if now != Vector2.INF else -1])
+	_free_the_least()
+
+## Where the guard the day-6 mark sets at dawn stands on the least, `Vector2.INF` when it sets none.
+func _dawn_guard_on_the_least(t: TestRunner, seed_value: int) -> Vector2:
+	var director := _director_on_the_least(t)
+	director.start_day(6, _rng(6, "resistance", seed_value), 300.0)
+	var at := Vector2.INF
+	for instance in _least_events.instances():
+		if instance.row_id() == Shipped.rows().mark_guard().id():
+			at = instance.global_position
+	director.free()
+	return at
+
 ## Day `day` of a guarded target, in a city of a run of its own, through the real day order
 ## (`City.start_day()`, then the events): the steps before it done (every one but the finale's on
 ## the last night, with the goal met), the director started, and a mark, when the day offers one,
 ## read with nobody in the world. `[director, the robbers in the street before it started, the
 ## guard the mark set or null]`.
-func _start_a_guarded_target_day(t: TestRunner, day: int) -> Array:
-	var run := _build_city_in_a_new_run(t)
+func _start_a_guarded_target_day(t: TestRunner, day: int, city_seed := SEED) -> Array:
+	var run := _build_city_in_a_new_run(t, city_seed)
 	run.header().set_day(day)
 	var finale := day == Tuning.RUN_LENGTH_DAYS
 	GivenRun.completed_steps(run, _all_but_the_finale() if finale \

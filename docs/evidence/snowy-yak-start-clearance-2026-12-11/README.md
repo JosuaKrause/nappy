@@ -15,6 +15,7 @@ The evidence for the record `docs/decisions/2026-12-11-snowy-yak.md`.
 - `test-on-branch.txt`: the same suite with the change, no failure.
 - `density-main-vs-branch.txt`: what the change moves, the diff of the placed plans.
 - `test-without-each-fix.txt`: the suite failing once for each of the two phases the first version of the change skipped (the firefight's and the roadblock's), the other fix kept.
+- `guard-main-vs-branch.txt`: the alley robber a chalk mark sets at dawn, main against the branch over 40 cities and days 6 to 14: none moves.
 - `probe-main-day-lines.txt`, `probe-branch-day-lines.txt`: the probe's `DAY seed day placed lethal` and `NEAR` lines for each day start of each side, which show the diff's totals and the one `NEAR` line.
 
-Footprint: 7 files.
+Footprint: 8 files.
