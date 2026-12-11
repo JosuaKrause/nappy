@@ -46,6 +46,9 @@ The rules the orchestrating session must not miss, one line each; the sections b
 - **After a report**: the queue move, a review under **pr-review**, the merge and the retirement
   under **committing**, and a grade in `tools/agent-stats.py`.
 - **A usage limit changes nothing about delegation.**
+- **A slow or swapping machine is no reason to pause running agents** (inbox #2131 in calm-magpie):
+  the orchestrator reports what uses the memory and keeps the work moving ("Running agents in
+  parallel").
 
 **When delegating a milestone, give the implementation agent an isolated git worktree;
 the orchestrating session specifies, relays the planners' debate, reviews integration and maintains the queue.**
@@ -355,6 +358,15 @@ other route, before a batch of several checkouts, imports, builds or captures (e
 only its own call, so the batch as a whole is checked by whoever starts it), and on any disk
 warning.
 
+**A slow or swapping machine is no reason to pause running agents** (inbox #2131 in calm-magpie).
+When the machine is sluggish, with swap nearly full or a high load, the orchestrator tells the
+player what uses the memory (which processes, the agents' game runs among them) and keeps the work
+moving: it pauses or stops no running agent, and holds back no startable work, because of it. What
+bounds the load is the orchestrator's own plan of how many agents run the game at once, each agent
+running one Godot at a time (the agent contract's "Machine": keep engine runs short and
+sequential). Only the disk reserve's rule above stops new work: a full disk stops a tool, a slow
+machine only costs time.
+
 **One repo takes several agents at once when each works in its own worktree.** What makes it safe
 is not the worktrees — merging is what collides — so parallelism is planned at the file level,
 before spawning:
@@ -574,6 +586,13 @@ coming. **Run `tools/agent-status.sh` before touching anything**, then follow
 
 The rules in this file that are the filer's proposal or reading, not the player's words, each open
 to the player's correction:
+
+- **What a slow machine calls for instead of a pause** ("Running agents in parallel"): the player's
+  words are that the orchestrator does not need to pause things (inbox #2131 in calm-magpie). The
+  orchestrator's readings, open to the player's overturn: that the rule covers stopping a running
+  agent too, not only a pause, and holding back startable work; that the orchestrator's plan of how
+  many agents run the game at once, each running one Godot at a time, is what bounds the load; and
+  that the orchestrator tells the player what uses the memory rather than saying nothing.
 
 - **What happens where the records and playtests say nothing about a thing a refactor found**
   ("What the orchestrator keeps", the bullet on a defect a refactor step finds): that the question
