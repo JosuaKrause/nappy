@@ -264,16 +264,16 @@ Every later `SendMessage` that changes the agent's scope or task is appended to 
 started into an existing worktree gets its `agent:` line appended the moment its id is known**
 (`tools/agent-setup.sh --agent <branch> <id>`), a fresh spawn and a replacement alike.
 
-**A brief is one pull request, and a pull request is one mechanism** (inbox #2106 in azure-stork).
-A mechanism is one thing a change does that the next change could be built or reverted without
-(one rule, one check, one cue, one tool), and the brief's first line names it. A plan with several
-steps (the debate's `plan.md`, an entry with several items) is split into one brief per step
-**before any builder is spawned**: the orchestrator writes the briefs of the steps it starts, the
-later steps wait for their own briefs, and no builder is handed the whole plan. Each step's builder
-is fresh, and neither the planner nor the builder of the step before takes it
-(`references/writing-a-brief.md`, "Sizing the task"). This is a rule about what the orchestrator
-writes, so nothing checks it, and it does not police a size (inbox #874 in minty-dolphin; inbox #896
-in plaid-raven).
+**A brief is one pull request, a pull request has one fresh builder, and a plan's steps are split
+into briefs before any builder is spawned** (inbox #2106 in azure-stork). `references/writing-a-brief.md`,
+"Sizing the task", holds what a mechanism is and the rest of the rule, and the brief's first line
+names its mechanism. A plan with several steps (the debate's `plan.md`, an entry with several items)
+is cut into its steps before any builder is spawned, each step's mechanism named and one brief per
+step; no builder is handed the whole plan, and neither the planner nor the builder of the step
+before takes a step. Proposed: each brief's text is written from `origin/main` when its step
+starts, since a brief written up front goes stale once an earlier step merges. This is a rule about
+what the orchestrator writes, so nothing checks it, and it does not police a size (inbox #874 in
+minty-dolphin; inbox #896 in plaid-raven).
 
 **After the report**, the agent has not merged and has not deleted its branch. A red PR goes back
 to it with the failing output. Then the orchestrator commits the queue's move on the PR branch — the
@@ -334,8 +334,9 @@ before spawning:
   (`references/worktrees-and-disk.md`, "The session stays in the main checkout").
 - **A push that starts no CI run is diagnosed, not waited on**: `references/recovery.md` says how.
 - **A plan's steps are not parallel agents on one pull request.** Each step is its own pull
-  request and its own brief ("The task description is the contract"); steps that touch disjoint
-  files start together, and steps that share a file run in sequence.
+  request and its own brief ("The task description is the contract"); steps that neither share a
+  file nor build on another step's change start together, and a step that shares a file or builds
+  on another waits for it to merge, since a builder branches from `main`.
 - **Tell each agent who else is alive** and which files those agents own, so a scope fence is a
   sentence in the prompt and not a discovery in the diff.
 
@@ -462,15 +463,15 @@ before spawning:
   spends no model tokens. The orchestrator sizes every task before spawning it so that it
   finishes well under the limit.
   `references/writing-a-brief.md` says where the limit falls and how a task is cut to it (one kind
-  of work per agent, one mechanism per build, a fresh agent per pull request of a split plan).
+  of work per agent, one mechanism per pull request, a fresh builder per pull request of a split plan).
 - **A warm agent is reused while rebriefing would cost more** (inbox #896 in plaid-raven). Briefing a fresh agent
   costs tokens too, so work on the agent's own pull request (review fixes, a delta review, a merge
   of `main`) goes back to its agent while it is warm (the
   cold-resume rule below), under the size a resume is refused at and not compacted automatically,
-  which saves the rebriefing. The next pull request of a plan is not that work: it is a new
-  mechanism and goes to a fresh builder. Past that size, or once compacted, only the short jobs the refusal
+  which saves the rebriefing. A builder never takes the next step of a change, whatever its size:
+  it is a new mechanism and goes to a fresh builder. Past that size, or once compacted, only the short jobs the refusal
   names as a follow-up (a delta review, review or CI fixes, a merge of `main`, a stop or wrap-up)
-  still save it, and the next step of the change is new work for a fresh agent, which is the
+  still save it, and new work is a fresh agent's, which is the
   question the hook's refusal asks. What the orchestrator is told for free, such as the token
   count in an agent's finishing notification, is used: it says whether the agent is past the size
   a resume is refused at, and how the next brief should be sized.
@@ -557,14 +558,14 @@ to the player's correction:
   Opus planner writes design only and the review is a fresh agent; that the forks pass the board's
   check; that with the debate Fable is one of the two planners under `fable-only`; and the
   evidence folder and record that keep the working.
-- **What a mechanism is, and where the rule stands** ("The task description is the contract",
-  "Running agents in parallel", the opening list): the player's words are "do all four" to the
-  suggestion of one mechanism and one fresh builder per pull request, with a plan's steps split
-  into separate briefs before anyone is spawned (inbox #2106 in azure-stork). The filer's: the
-  definition of a mechanism (one thing the next change could be built or reverted without, named in
-  the brief's first line), that the rule is also a line in the opening list, that steps on
-  disjoint files start together, and that a builder's own review fixes and merges of `main` stay
-  with it while it is warm.
+- **Where the rule stands** ("The task description is the contract", "Running agents in parallel",
+  the opening list): the player's words are "do all four" to the suggestion of one mechanism and
+  one fresh builder per pull request, with a plan's steps split into separate briefs before anyone
+  is spawned (inbox #2106 in azure-stork). The filer's: the definition of a mechanism (in
+  `references/writing-a-brief.md`), that the rule is also a line in the opening list, that a
+  brief's text is written from `origin/main` when its step starts, that steps which neither share
+  a file nor build on another step's change start together, and that a builder's own review fixes
+  and merges of `main` stay with it while it is warm.
 - **That a brief names the layer its work belongs to** ("Code is designed by layer"), made in
   **designing-classes** (plush-kestrel).
 - **What going first comes to for work on how the project is worked on** ("What the orchestrator
