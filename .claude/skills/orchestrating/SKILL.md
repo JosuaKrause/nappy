@@ -301,7 +301,9 @@ know**: its task, its own read-first items, the layer its work belongs to, for w
 acts as** (always, since an agent with no role named has nothing to check `status` against; which
 role is **committing**'s), its fence, whether the evidence is a still or a burst, whether the
 capture may be invincible, whether this is a local-full-run case, and a paragraph on the other live
-agents and the files they own. `references/writing-a-brief.md` says what each of those must say
+agents and the files they own. **Every brief, a review, measure or design brief included, carries the
+agent contract's rule on Workflows and agents of its own** ("Scope" there): none unless the brief
+names one, with where the player's opt-in is recorded for a Workflow. `references/writing-a-brief.md` says what each of those must say
 and how a task is sized so that it finishes well under an agent's limit: read it before writing a
 brief.
 

@@ -104,6 +104,15 @@ and keep each hunk small. Before pushing your last commit, `git fetch origin mai
 it moved, as **merging-main** says (explicit theirs/ours/base review, then a semantic
 reconciliation of the merge result).
 
+**An agent starts no Workflow and spawns no agent of its own unless its brief says so by name.** The
+orchestrator plans which agents run and how many run the game at once (the engine limit agents
+keep), and an agent's own agents are invisible to that plan. The same holds for `/code-review`'s
+many-agent levels (`max` and `ultra`), which start reviewer agents of their own. A Workflow
+needs the player's explicit opt-in, which only the player gives: a brief that names one cites where
+the opt-in is recorded, an inbox note or a playtest statement, as the citation rule forms it
+(`inbox #N in <playtest>`, `PLAYTEST-N M`), and neither the orchestrator nor a brief grants it on
+its own.
+
 **A doc sentence outside your files that your change makes untrue**: fix it if it is in a file you
 own, otherwise report the sentence and its replacement.
 
@@ -205,3 +214,8 @@ that did not happen.
   **designing-classes** (plush-kestrel) and open to the player's correction.
 - **The ten minutes between reads of CI's state** ("CI's state is read through GraphQL, sparingly")
   are the filer's proposal (amber-swan), open to the player's correction.
+- **That an agent starts no Workflow and spawns no agent of its own unless its brief says so**
+  ("Scope", the first two sentences, the reach to `/code-review`'s many-agent levels, and the
+  sentence in **orchestrating** that every brief carries it) is the
+  orchestrator's proposal (tawny-ibis), open to the player's overturn. The Workflow's opt-in is the
+  harness's requirement, not part of the proposal.
