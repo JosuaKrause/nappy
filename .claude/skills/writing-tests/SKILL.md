@@ -66,9 +66,8 @@ behaviour is what matters, and those are examples, not the only reasons
   the generator's own suite.
 - **A failing seed is investigated and never swapped for one that passes** (inbox #2130 in
   calm-magpie). A test that fails on its seed after a change fails because of the game, the rig or
-  the test, and finding which is the work, since a swapped seed can hide a defect the game has or a check that
-  passed by luck. A case that
-  needs a seed to come out right is a case to mock.
+  the test, and finding which is the work, since a swapped seed can hide a defect the game has or a
+  check that passed by luck. A case that needs a seed to come out right is a case to mock.
 - **A suite a pull request touches for another reason is converted only as far as the pull
   request's change reaches** (inbox #1159 in gray-dolphin).
 - **A test reads what it tests only through methods** (inbox #1182 in gray-dolphin): a field becomes
