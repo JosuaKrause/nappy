@@ -913,7 +913,7 @@ populated. Day 2 lets its cars in from the first frame: it has no car-free start
 ### The opening shot
 
 A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
-1, when its brief is continued) the view cuts to the tutorial park, rests there, follows the
+1, when its brief is continued) the view cuts to the tutorial park (a new game's press under the morning fade below), rests there, follows the
 tutorial route back at one pace to her door, her door opens, the view goes back to her own camera as she
 steps out and play begins, and the door shuts behind her a moment later (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre and the junctions the route passes back to the one it leaves the doorstep's street
@@ -1004,17 +1004,19 @@ door's swing with its open picture, with no flag).
   stand clear of the group (`EventManager.ambient_ground()`, asked of that park's ground and handed to
   `City.people_the_parks()`): the people yield, since the animals' place is the day's and theirs is
   the city's, and every other park's people stand where they stood before.
-- **A morning fade eases the pan into play** (inbox #2088 in freckled-owl). `OpeningVeil`
-  (`src/day/opening_veil.gd`) is a warm pale cover over the world and under the HUD that is nothing until
-  `RISE_SECONDS` (0.8 s) before the hand-over, rises evenly to `PEAK` (0.4 of the cover's opacity) on
-  the shot's last frame, her door open and she not yet shown, and falls evenly to nothing over
-  `OpeningShot.DOOR_CLOSE_SECONDS`, so it is gone as the door has shut. The fall counts from the tick
-  the hand-over happens in, so the first frame of play is below the peak and never the strongest. It
-  holds no input and no clock: play begins on the frame it would without it. A press before the rise makes
-  none; a press once it has begun lets it fall from the strength it stood at, in the time that
-  strength takes to fall at the curve's pace (never more than the door's closing time), so a still
-  picture is not cleared in one frame. A retry, a checkpoint or any later day opens on no shot and has
-  none.
+- **A morning fade takes the title into the park** (inbox #2098 and #2102 in tiny-swan). A new
+  game's press on the title starts a fade (`MorningFade`, `src/day/morning_fade.gd`, timed by
+  `MorningFadeClock`, `src/day/morning_fade_clock.gd`) that runs in two phases: the title goes to
+  black over `OUT_SECONDS` (0.4 s), then the park comes up from black over `IN_SECONDS` (1.2 s), the
+  cover turning from black to a warm morning colour by half way and falling to nothing, so the picture
+  ends as it normally looks and no tint is ever laid over one already showing normally. Under the black,
+  once it is whole, the title closes and the shot begins, so the park's first frame, its cars, its
+  squirrels and its scenery are all in place before any of it shows and nothing appears during the fade;
+  the pan begins while the park is still coming up (the shot rests `OpeningShot.REST_SECONDS` first).
+  A press that skips the shot lands on the normal picture at once. A press on the title while it goes
+  to black starts nothing twice and skips nothing, since no shot is running yet. The fade holds no
+  clock of the day and no input: play begins on the frame it would without it. A resumed day 1's cut
+  from its brief to the shot, a retry, a checkpoint and any later day have no fade.
 - **The day does not run during it.** She is handed to the day as she steps out, so the clock, the
   save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
   shot, because no HUD line's clock runs while the tree is paused.

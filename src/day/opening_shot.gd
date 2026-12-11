@@ -93,8 +93,6 @@ var _elapsed := 0.0
 ## Seconds left of the door's stage.
 var _left := 0.0
 var _stage := Stage.OVER
-## Whether a press ended the way back (`_unhandled_input()`) rather than its own length.
-var _skipped := false
 ## The picture the shot ends on, whose cars are kept out (`keep_cars_off()`).
 var _picture := Rect2()
 
@@ -164,7 +162,7 @@ func is_running() -> bool:
 	return _stage == Stage.TRAVEL or _stage == Stage.DOOR_OPEN
 
 ## Seconds left until the hand-back: the rest of the way and the door's open beat while the shot
-## runs, 0 once her camera has the view. What a veil over the pan's end rises on (`OpeningVeil`).
+## runs, 0 once her camera has the view. What the cars' patch shrinks on (`_car_patch()`).
 func seconds_until_the_hand_over() -> float:
 	match _stage:
 		Stage.TRAVEL:
@@ -173,14 +171,6 @@ func seconds_until_the_hand_over() -> float:
 			return maxf(_left, 0.0)
 		_:
 			return 0.0
-
-## Whether the view has gone back to her camera: the shot has begun and is past `finished`.
-func has_handed_back() -> bool:
-	return _stage == Stage.DOOR_CLOSING or (_stage == Stage.OVER and _door != null)
-
-## Whether a press, and not the shot's own length, ended the way back.
-func was_skipped() -> bool:
-	return _skipped
 
 func _physics_process(delta: float) -> void:
 	if _picture.has_area() and _stage in [Stage.TRAVEL, Stage.DOOR_OPEN]:
@@ -280,7 +270,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch \
 			or event is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()
-		_skipped = true
 		if _stage == Stage.TRAVEL:
 			_door.swing_open()
 		_hand_back()

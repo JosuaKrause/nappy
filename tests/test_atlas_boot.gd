@@ -379,7 +379,7 @@ func _press_tap(t: TestRunner, main: MAIN_SCRIPT) -> void:
 	await UI.frames(t)
 	UI.push(title, UI.touch_at(UI.centre(UI.button(title, "Tap")), true))
 	await UI.frames(t)
-	Boot.skip_the_opening_shot(main)
+	await Boot.skip_the_opening_shot(main)
 
 ## The one node under `root` whose script's class or file is named `type_name`, or null.
 func _one(root: Node, type_name: String) -> Node:

@@ -94,7 +94,7 @@ func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner)
 	t.check(view_during_the_shot.distance_to(player.global_position) > Tuning.TILE_SIZE * 4.0,
 			"the first frame after the title's disc is pressed is the opening shot's, away from her")
 	await Boot.UI.frames(t)
-	Boot.skip_the_opening_shot(main)
+	await Boot.skip_the_opening_shot(main)
 	# The HUD and the pause button come back together, at the moment the skip is taken, before any
 	# frame of the controls' own: the press can land after their step in its frame, and a button
 	# shown only by that step would follow the HUD a frame later.

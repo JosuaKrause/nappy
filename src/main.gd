@@ -166,12 +166,14 @@ var _loss_reason: LossReason
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
-## The morning fade over the shot's end (`OpeningVeil`) while it lasts.
-var _opening_veil: OpeningVeil
+## The morning fade from the title to the park (`MorningFade`) while the title is going to black;
+## null before and after, when the fade only draws.
+var _morning_fade: MorningFade
 ## The tutorial park's ground in world pixels while day 1's opening shot holds its squirrels in the
 ## world (`EventManager.keep_live_within()`); empty otherwise.
 var _opening_shot_park := Rect2()
-## Whether the window lost focus while the opening shot ran, so the pause opens when it ends.
+## Whether the window lost focus while the title went to black or the opening shot ran, so the pause
+## opens when the shot ends.
 var _focus_lost_in_the_shot := false
 var _title: TitleScreen
 ## The small corner symbol a change in the save state shows — see `SaveIndicator`'s own doc. Raised
@@ -1428,13 +1430,18 @@ func _open_the_title() -> void:
 ## `main` already in the tree.
 ##
 ## **With no resume, this is also the moment she starts playing** — `_begin_the_day()` runs
-## immediately: day 1 opens on the opening shot (`_play_the_opening_shot()`) and it is the shot's end
+## at once, or, on a day that opens on a shot, under the morning fade's black
+## (`_fade_from_the_title_to_the_park()`): day 1 opens on the opening shot (`_play_the_opening_shot()`) and it is the shot's end
 ## that engages the day. **With a resume, it is not**: `_show_the_resume_gate()` opens instead, and
 ## it is *that* screen's own continue that reaches `_begin_the_day()`, through
 ## `_on_summary_continued()` with the flow in `RunFlow.Mode.BRIEF`, so a resumed day 1 plays the
 ## shot behind its brief.
 func _on_title_start(mode: ControlsMode.Mode, by_key := false,
 		side := ControlsMode.Side.LEFT) -> void:
+	# The title stays up, going to black, for the fade's first phase: a second press in it is no
+	# second start.
+	if is_instance_valid(_morning_fade):
+		return
 	# Which control scheme was picked, or that a key began the run: the HUD rewords its walking
 	# lesson by it and the page counts it.
 	EventBus.controls_chosen.emit(mode == ControlsMode.Mode.JOYSTICK, by_key)
@@ -1448,11 +1455,36 @@ func _on_title_start(mode: ControlsMode.Mode, by_key := false,
 	if _resume.is_empty():
 		_run.calendar().choose_mode(_title.hard_mode_checked())
 		EventBus.run_mode_chosen.emit(_run.calendar().in_hard_mode(), _run.header().day())
-	_title.close()
 	if not _resume.is_empty():
+		_title.close()
 		_show_the_resume_gate()
 		return
+	if _the_opening_shot_route() != null:
+		_fade_from_the_title_to_the_park()
+		return
+	_title.close()
 	_begin_the_day()
+
+## **The morning fade from the title to day 1's opening shot** (`MorningFade`): the title goes to
+## black, and under the black the title is closed and the shot put up (`_begin_the_day()`), so the
+## park's first frame is whole before it shows, and then the park comes up from black through
+## morning colours to its normal colours as the pan begins. A skip of the shot ends the fade on the
+## normal picture. **To take it out**, `_on_title_start()` closes the title and calls
+## `_begin_the_day()` itself, and `MorningFade` and `MorningFadeClock` go.
+func _fade_from_the_title_to_the_park() -> void:
+	var fade := MorningFade.new(MorningFadeClock.new())
+	_morning_fade = fade
+	add_child(fade)
+	fade.went_black.connect(_on_the_title_has_faded.bind(fade))
+
+## The title has gone to black: it is closed, and the shot begins behind the cover, which the fade
+## then lifts.
+func _on_the_title_has_faded(fade: MorningFade) -> void:
+	_title.close()
+	_begin_the_day()
+	if _opening_shot:
+		fade.watch(_opening_shot)
+	_morning_fade = null
 
 ## Hands her the day the title or the resumed day's brief let through: day 1 opens on its opening
 ## shot, whose end engages the day (`_on_opening_shot_finished()`), and any other day, or a city
@@ -1486,11 +1518,11 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## when the view comes back and none stands in it from when it comes into view
 ## (`Crowd.hold_new_cars_in()`); the whole city's hold takes over at the hand-over
 ## (`_on_opening_shot_finished()`, then the car-free start's own). The park's squirrels are held in
-## the world for the shot's length (`EventManager.keep_live_within()`) and a morning veil rises over
-## its end (`OpeningVeil`). The walking
+## the world for the shot's length (`EventManager.keep_live_within()`). A fresh run's shot is put up
+## under the morning fade (`_fade_from_the_title_to_the_park()`). The walking
 ## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
 ## is paused.
-## **To take it out**, delete this function, `OpeningVeil`, `_begin_the_day()` (its two callers, the title's press
+## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
 ## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
 ## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it. What only it uses
 ## goes with it: `Stroller.settle_the_view()`, `City.home_door()`, the home door's swing and its open
@@ -1501,6 +1533,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	# The day waits for the shot's end: the title leaves the tree paused, and a resumed day's brief
 	# unpauses it as it is dismissed (`SummaryScreen.dismiss()`), so it is stopped again here.
 	get_tree().paused = true
+	print("[Main] opening shot begun")
 	var line := OpeningShot.line_for(route)
 	var crowd := _crowd_now()
 	var shot := OpeningShot.new()
@@ -1538,10 +1571,6 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		_opening_shot_park = _city.map().tile_rect_to_world(
 				ClosurePlanner.calm_area_rect(_city.map(), route.park_block()))
 		events.keep_live_within("squirrels", _opening_shot_park)
-	# The morning fade rises over the pan's last seconds and falls once she is out (`OpeningVeil`).
-	_opening_veil = OpeningVeil.new()
-	add_child(_opening_veil)
-	_opening_veil.watch(shot)
 
 ## The shot ran out or was skipped: her own camera has the view back, she steps out of her open
 ## door, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus).
@@ -1549,8 +1578,6 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 ## from here, as the walk it is now part of does.
 func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	_pauses_with_the_game(shot)
-	if is_instance_valid(_opening_veil):
-		_pauses_with_the_game(_opening_veil)
 	if _opening_shot == shot:
 		_opening_shot = null
 	var events := _event_source()
@@ -2774,6 +2801,11 @@ func _pause_on_focus_lost() -> void:
 	# `_summary.is_showing()` already excludes every screen the escape raises (a section's brief,
 	# a lost section's outcome screen and the epilogue) on exactly the same terms it excludes a
 	# day's own summary and ending — nothing escape-specific to add here, unlike Esc.
+	# The title stays up, going to black, for the morning fade's first phase and the shot is put up
+	# only under the black: a loss in that gap is remembered as one in the shot is.
+	if is_instance_valid(_morning_fade):
+		_focus_lost_in_the_shot = true
+		return
 	if _pause.is_open() or _title.is_open() or _walk_in.is_walking() \
 			or (_summary and _summary.is_showing()):
 		return
