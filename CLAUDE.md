@@ -113,7 +113,7 @@ rather than a place:
 | Before you… | Load |
 |---|---|
 | need a tool for a job and do not know its name, or are about to repeat a manual sequence | **using-tools** |
-| are asked to audit the tests, or to find tests that can go | **test-audit** |
+| audit the tests, or look for tests that can go | **test-audit** |
 | respond to a playtest or a design instruction, *before* any file is touched | **playtest-feedback** |
 | write a brief or a design that shapes classes | **designing-classes** |
 | brief an agent to write or change tests, or write them | **writing-tests** |
