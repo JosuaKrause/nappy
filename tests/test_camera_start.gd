@@ -2,7 +2,7 @@ extends RefCounted
 ## The map's top-left corner must never show for a moment when a run starts — PLAYTEST-76: "when
 ## starting the game I can briefly see the top left of the map." The world's origin is the map's
 ## top-left, so any frame drawn before a camera has taken her position would show that corner
-## unless something else is already current and looking at the doorstep by then.
+## unless something else is already current and looking at where she appears by then.
 ##
 ## **Only a real boot of `scenes/main.tscn` reaches the frame that matters.** No hand-built rig
 ## gets there: the gap is between `City.build()` and `_player` existing at all, which is inside
@@ -31,7 +31,7 @@ const _SCRATCH_SAVE := "user://test_camera_start_scratch.json"
 const _SEED := 4242
 
 func run(t: TestRunner) -> void:
-	await _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t)
+	await _test_a_boot_camera_stands_where_she_appears_before_she_exists(t)
 	await _test_a_boot_camera_is_turned_for_a_portrait_phone_before_the_first_frame(t)
 
 ## The real `main.tscn` handed a scratch save, `config` and a run of its own (parked in a home the
@@ -60,7 +60,7 @@ func _end_the_boot(boot: Array) -> void:
 ## Boots for real, checks the frame the bug lived on, then lets the boot finish and checks the two
 ## frames PLAYTEST-76's own entry named as candidates: the first with the run started, and the
 ## first after the title's disc is pressed.
-func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner) -> void:
+func _test_a_boot_camera_stands_where_she_appears_before_she_exists(t: TestRunner) -> void:
 	# Seeded: a run's random seed is a city with no tutorial route about one time in thirty, and
 	# a city with none has no opening shot to check below.
 	var boot := _start_a_boot(t, Boot.config(["--seed", str(_SEED)]))
@@ -69,15 +69,15 @@ func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner)
 	# The suspended point. She is only built after the canvas warm-up returns, so no camera of
 	# *hers* exists yet — confirming this is really the gap the doc above describes, not a
 	# coincidence of timing. The boot camera stands in for her: the viewport's own current camera
-	# should already be on the doorstep, the same ground the title screen will show.
+	# should already be where she appears, the same ground the title screen will show.
 	t.check(Boot.player(main) == null,
 			"no player camera exists yet at the point the first frame would be drawn from")
 	var boot_camera := main.get_viewport().get_camera_2d()
 	var city := Boot.city(main)
 	t.check(boot_camera != null, "a camera is already current before she exists")
 	t.check(boot_camera != null and city != null and boot_camera.get_screen_center_position()
-				.distance_to(city.map().doorstep_world_position()) < Tuning.TILE_SIZE,
-			"and it is already looking at the doorstep rather than the world's default transform, "
+				.distance_to(city.map().stepping_out_position()) < 1.0,
+			"and it is already looking at where she appears rather than the world's default transform, "
 			+ "which puts its own top-left corner on screen")
 
 	await Boot.until_booted(t, main)
@@ -110,15 +110,12 @@ func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner)
 	t.check(not city.scenery_ground.keys_in(her_view).is_empty() and unprepared.is_empty(),
 			"the ground her view shows is prepared when the shot is skipped (%d chunks left)"
 			% unprepared.size())
+	# A skip puts her where her door does, her view centred on her with no look-ahead ahead of her.
+	t.check(player.global_position.distance_to(city.map().stepping_out_position()) < 3.0
+			and Stroller.view_centre_of(player).distance_to(player.global_position) < 3.0,
+			"and once the shot is skipped the view is centred on where she appears (%s, her view %s)"
+			% [player.global_position, Stroller.view_centre_of(player)])
 	await Boot.UI.frames(t)
-	# Her view rests a look-ahead ahead of her from the shot on (`Stroller.settle_the_view()`): her
-	# position and the lead for the way she faces, squashed down the screen as the ground is.
-	var facing := player.facing_direction()
-	var settled := player.global_position \
-			+ Vector2(facing.x, facing.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
-	t.check(Stroller.view_centre_of(player).distance_to(settled) < 1.0,
-			"and once the shot is skipped the view is where it rests ahead of her (%s, not %s)"
-			% [Stroller.view_centre_of(player), settled])
 	# A dawn after finishing far away must prepare home before the next process callback: she is
 	# put far from home, the day is lost and its summary continued, and the home's ground is read
 	# the moment the next attempt has been placed and its clock started — the clock's first reading

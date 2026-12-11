@@ -27,8 +27,8 @@ var _park := Rect2()
 var _start_due := false
 var _sight_due := false
 var _in_the_park := false
-## How long she has had control on this walk, in seconds, and where she stood at its first tick (her
-## doorstep); whether she has since left it (stepped a tile away), and whether the start's thought is the one
+## How long she has had control on this walk, in seconds, and where she stood at the first tick of her
+## control (her doorstep); whether she has since left it (stepped a tile away), and whether the start's thought is the one
 ## standing.
 var _walked_for := 0.0
 var _doorstep := Vector2.INF
@@ -80,15 +80,19 @@ func shown() -> void:
 	if _view.sees_any(_park):
 		_sight_due = false
 
-## Counts the time she has had control and notes the moment she steps a tile off her doorstep.
+## Counts the time she has had control and notes the moment she steps a tile off her doorstep. **Ticks the
+## game leads her through are none of it** (`HintFrame.is_led()`: the walk out of her door on days 1 and 2): the
+## doorstep is where she stands once control is hers, and the eight seconds count from then.
 func _watch_the_doorstep(frame: HintFrame) -> void:
+	if frame.is_led():
+		return
 	if _doorstep == Vector2.INF:
 		_doorstep = frame.position()
 	_walked_for += frame.delta()
 	if _is_off_the_doorstep(frame.position()):
 		_left_the_doorstep = true
 
-## Whether `at` is more than a tile from where she stood at the walk's first tick.
+## Whether `at` is more than a tile from where she stood at the first tick of her control.
 func _is_off_the_doorstep(at: Vector2) -> bool:
 	return _doorstep != Vector2.INF and at.distance_to(_doorstep) > Tuning.TILE_SIZE
 

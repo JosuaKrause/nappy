@@ -197,7 +197,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_rest_left = maxf(0.0, _rest_left - delta)
 	var frame := HintFrame.new(_player.global_position, _player.facing_direction(), delta,
-			_player.steering_direction() != Vector2.ZERO)
+			_player.steering_direction() != Vector2.ZERO, _player.is_led())
 	var winner := _asked_in_order(frame)
 	if _player.alert_level() != Stroller.Alert.NONE:
 		_lower_the_bubble()

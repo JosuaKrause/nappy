@@ -1,5 +1,5 @@
 extends Node2D
-## Boot scene: generate the city, drop the player on the doorstep, then the HUD.
+## Boot scene: generate the city, drop the player just below her door, then the HUD.
 ##
 ## **The composition root.** The run's configuration (`config`, a `RunConfig`) is resolved once at
 ## boot and handed from here: to the observers (the run log `Telemetry`, `GameSave`, `VisitCounter`,
@@ -123,6 +123,9 @@ var _day: DayController
 ## The escape's last steps, the game walking her into the tunnel or across the bridge once the
 ## city section is won (`_walk_out_of_the_city()`). Built with the day.
 var _walk_in: EscapeWalkIn
+## The game walking her out of her door on the days that walk a tutorial route
+## (`_step_her_out_of_the_door()`). Built with the day.
+var _step_out: DoorStepOut
 var _resistance: ResistanceDirector
 ## The run log's owner for this boot — see `RunSession`. Built first in `_ready()`; null for a
 ## script-only `main` a test drives with no boot behind it.
@@ -476,8 +479,8 @@ func _ready() -> void:
 		_build_the_city()
 		print("[Main] city generated in %d ms (seed %d)" % [
 			Time.get_ticks_msec() - elapsed, _city.map().city_seed()])
-		ground = _city.map().doorstep_world_position()
-	# On the doorstep before her own `Camera2D` exists, so the two frames `_warm_the_canvas_shaders()`
+		ground = _city.map().stepping_out_position()
+	# Where she is put down (just below her door) before her own `Camera2D` exists, so the two frames `_warm_the_canvas_shaders()`
 	# awaits below draw the ground the title screen and the day itself will, rather than the
 	# world's default identity transform — see `_new_boot_camera()`'s own doc. Freed once she has
 	# been put down for real. In the escape nothing of the world is built yet, so world origin is
@@ -532,6 +535,11 @@ func _ready() -> void:
 	_walk_in = EscapeWalkIn.new()
 	_walk_in.name = "WalkIn"
 	add_child(_walk_in)
+	# Pauses with the game: a real pause stops her steps as it stops her.
+	_step_out = DoorStepOut.new()
+	_step_out.name = "StepOut"
+	add_child(_step_out)
+	_pauses_with_the_game(_step_out)
 	if _readout:
 		_readout.watch(_player, _baby, _day)
 
@@ -760,6 +768,9 @@ func _build_the_screens() -> void:
 	_hud.use_touch(_touch_available)
 	add_child(_hud)
 	_flow.day_started.connect(_hud.use_the_day)
+	# The walk out of her door starts wherever a day 1 or 2 begins (a title, a brief, the shot, a summary's
+	# continue, a retry, a rig), once she is put down; it waits behind whatever gate has the tree paused.
+	_flow.day_planned.connect(_step_her_out_of_the_door.unbind(2))
 	if _player:
 		_add_danger_edge()
 		_add_excitement_halo()
@@ -1024,7 +1035,7 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 				_run.calendar().day_rng(_run.header().day(), "finale-city-night").randi())
 	var home_map: CityMap = _city.map() if spec.goal_kind() == DaySpec.Goal.HOME else null
 	var exits: Dictionary = _the_city_exits() if spec.goal_kind() == DaySpec.Goal.CITY_EDGE else {}
-	var start_at := _city.map().doorstep_world_position()
+	var start_at := _city.map().stepping_out_position()
 	if spec.start_point() == DaySpec.Start.SERVICE_EXIT:
 		start_at = _finale_start_position()
 	# The city's parts, each on its own: a walk and an authored scene are handed the same world.
@@ -1525,8 +1536,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
 ## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
 ## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it. What only it uses
-## goes with it: `Stroller.settle_the_view()`, `City.home_door()`, the home door's swing and its open
-## picture.
+## goes with it: `City.home_door()`, the home door's swing and its open picture.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
 func _play_the_opening_shot(route: TutorialRoute) -> void:
@@ -1542,9 +1552,8 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	add_child(shot)
 	shot.finished.connect(_on_opening_shot_finished.bind(shot))
 	shot.closed.connect(shot.queue_free)
-	# Her look-ahead is put where it comes to rest before the shot reads where her camera looks, so
-	# the shot ends on the very frame she starts from and her view does not slide once she is shown.
-	_player.settle_the_view()
+	# Her camera looks at her, no look-ahead yet (`Stroller.reset_at()`), so the shot ends on her
+	# door's foot, centred on where she appears, and her view does not slide once she is shown.
 	shot.begin(_player.camera(), line, _city.home_door())
 	# The park's ground and buildings are prepared before its first frame draws, over what the
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
@@ -1690,6 +1699,26 @@ func _engage_the_day() -> void:
 	elif _flow.spec().section_kind() != DaySpec.Section.NONE:
 		_save_now(false, true)
 
+## **The game walks her out of her door** on a day that walks a tutorial route (days 1 and 2,
+## `DaySpec.walks_the_tutorial()`) when she stands where her door puts her
+## (`CityMap.stepping_out_position()`; the developer's `--spawn` starts her elsewhere and she is
+## left there): down onto the sidewalk, turned to the way the route goes, before the first press is
+## hers (`DoorStepOut`). **Asked at `RunFlow.day_planned`, the one point every start of such a day
+## passes** (the title's press, a brief's continue, the opening shot, a summary's continue into day 2, a
+## lost day's retry, a rig's boot): the walk is led under whatever gate has the tree paused and goes on
+## when the tree is let go. Every other day she stands facing south, as she appeared.
+func _step_her_out_of_the_door() -> void:
+	if not _flow.spec().walks_the_tutorial() or _city == null or _step_out == null:
+		return
+	var route: TutorialRoute = _city.streets().tutorial_route() if _city.streets() else null
+	if route == null:
+		return
+	var map := _city.map()
+	if _player.global_position.distance_to(map.stepping_out_position()) > 1.0:
+		return
+	var doorstep := map.doorstep_world_position()
+	_step_out.begin(_player, doorstep.y, route.facing_from(doorstep))
+
 ## The screen-edge half of the danger vocabulary, in its own layer.
 ##
 ## Built here rather than inside the HUD scene because it has to ask the world where things are
@@ -1778,7 +1807,7 @@ func _world_now() -> Node2D:
 	return _interior
 
 ## A plain camera made current before the boot's own player exists, so the two frames
-## `_warm_the_canvas_shaders()` awaits below draw `ground` — the doorstep, in `_ready()`'s case —
+## `_warm_the_canvas_shaders()` awaits below draw `ground` — where she is put down, just below her door, in `_ready()`'s case —
 ## rather than the world's default identity transform, whose origin sits at the top-left of
 ## whatever is in the tree under it.
 ##
@@ -2253,6 +2282,8 @@ func _write_dawn_for_a_resumed_run() -> void:
 ## *(minty-lemur #785: "losing an escape should still state the reason like the rest of the game.
 ## nothing should be different.")*
 func _on_day_finished(result: GameEnums.DayResult) -> void:
+	if _step_out:
+		_step_out.cancel()
 	var end := _new_director().finish_day(result)
 	# Said for the browser check, which holds her walk until the day ends instead of timing it.
 	print("[Main] day ended: %s" % GameEnums.DayResult.keys()[result])

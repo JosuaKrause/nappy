@@ -325,6 +325,7 @@ func run(t: TestRunner) -> void:
 	_test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is_obsolete_crossing_from_it(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
+	_test_the_game_leading_her_out_of_her_door_does_not_silence_the_start(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
 	_test_turn_back_is_silent_short_of_a_sealed_side_street(t)
 	_test_turn_back_asks_when_she_is_stopped_by_a_seal(t)
@@ -803,6 +804,31 @@ func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_vi
 	seen_at_the_start.shown()
 	t.check(not seen_at_the_start.asks(_frame_at(start, eight)),
 			"a park already in view when the start's bubble goes up is not shown a second time")
+
+## **The game's walk out of her door does not silence the start's thought** (`DoorStepOut`, days 1 and 2): the
+## ticks she is led through are not counted and do not leave the doorstep, which is where she stands once
+## control is hers, so the eight seconds count from the hand-back.
+func _test_the_game_leading_her_out_of_her_door_does_not_silence_the_start(t: TestRunner) -> void:
+	var park_block := Vector2i(1, 1)
+	var route := _Route.new(-1, CityMap.block_rect(park_block), [Vector2i(1, 0)] as Array[Vector2i], park_block)
+	var watcher := WayToParkWatcher.new(_Ground.new(), _View.new())
+	watcher.begin_walk(route)
+	var door := Vector2i(2, 2)
+	var sidewalk := Vector2i(2, 4)
+	var eight := WayToParkWatcher.ON_THE_DOORSTEP_SECONDS
+	watcher.asks(_led_frame_at(door, 1.0))
+	watcher.asks(_led_frame_at(sidewalk, 1.0))
+	t.check(not watcher.asks(_frame_at(sidewalk, eight - 1.0)),
+			"the seconds she is led do not count toward the eight")
+	t.check(watcher.asks(_frame_at(sidewalk, 1.5)),
+			"it asks eight seconds after control, two tiles from where the walk began")
+	watcher.shown()
+	t.check(not watcher.is_obsolete(_frame_at(sidewalk)),
+			"and its thought stands, the walk not having counted as leaving the doorstep")
+
+func _led_frame_at(tile: Vector2i, seconds: float) -> HintFrame:
+	return HintFrame.new(Vector2(tile * Tuning.TILE_SIZE) + Vector2.ONE * 16.0, Vector2.DOWN, seconds,
+			false, true)
 
 ## **On a route she has walked before the start asks nothing** (`TutorialRoute.is_walked_again()`,
 ## day 2's): she is heading for a park she remembers, so the bubble waits for the new park to come

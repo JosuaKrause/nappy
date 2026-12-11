@@ -1,0 +1,34 @@
+The share of the opening shot's pan (frames after its 1 s rest) with a car in the shot camera's view, per
+seed, one boot each (the booted test's own measure, the shot played on real physics frames). "Before" is
+main at 801ee0041 (the branch's base), "after" is this branch at 6c10cecab. Runs are not exactly
+repeatable (frame timing); each seed was run once on each side.
+
+seed     before  after
+4242     0.774   0.390
+166299   0.787   0.622
+1        0.841   0.756
+2        0.768   0.750
+3        0.640   0.752
+5        0.774   0.742
+6        0.793   0.601
+7        0.720   0.701
+8        0.758   0.762
+9        0.756   0.756
+10       0.774   0.720
+11       0.835   0.750
+12       0.841   0.817
+13       0.787   0.750
+14       0.829   0.761
+15       0.774   0.527
+16       0.595   0.764
+17       0.750   0.713
+18       0.756   0.739
+19       0.762   0.762
+20       0.683   0.500
+21       0.841   0.699
+22       0.787   0.762
+23       0.773   0.811
+24       0.774   0.750
+25       0.768   0.732
+
+mean over the 26 seeds: before 0.77, after 0.71.

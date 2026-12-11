@@ -65,13 +65,13 @@ func update_follow_camera(events: EventManager) -> void:
 ## WorldContext answers can be checked without walking across the city to find one. The targets are
 ## `park`, `alley`, `square`, `playground`, `arterial`, `closure[:n]`, `zone[:n]`, `landmark`,
 ## `power_station`, `signal`, `edge[:s|e|w]`, `precinct`, `corner[:nw|ne|sw|se]`, `contact`,
-## `door[:n]`, `statue`, `fountain` and `event[:id]`; "" is the doorstep, and anything else warns and starts her there —
+## `door[:n]`, `statue`, `fountain` and `event[:id]`; "" is where her door puts her (`CityMap.stepping_out_position()`), and anything else warns and starts her there —
 ## this is the one list, one branch per target. `header` is the run's, whose day a warning names.
 static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		streets: DayStreets, resistance: ResistanceDirector, header: RunHeader,
 		trace: RunTrace) -> Vector2:
 	if target == "":
-		return map.doorstep_world_position()
+		return map.stepping_out_position()
 
 	# `event` takes the first non-ambient event; `event:<id>` targets a specific one.
 	if target.begins_with("event"):

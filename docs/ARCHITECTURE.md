@@ -557,6 +557,9 @@ src/
 	                      the tunnel or the bridge, leads her on by herself into the tunnel's
 	                      opening or across the deck and says when she is in; `main` freezes the
 	                      world for it and raises the ending after
+	door_step_out.gd      the first steps of day 1 and day 2: she appears below her door facing
+	                      south, the game leads her straight down onto the sidewalk and turns her
+	                      to the route's way, then gives her back; `main` starts it as play begins
 	loss_cause.gd         what ended a hard-fail or crying day: pure rules over plain values, no
 	                      nodes and no globals; `DayDirector` reads the world and hands them in
 	loss_hold.gd          the beat a lost day holds before its summary: the world stops on a flash,
