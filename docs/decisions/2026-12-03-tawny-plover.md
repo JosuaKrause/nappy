@@ -2,7 +2,7 @@
 
 Inbox #1951 in mossy-hare, said while playing day 1: the thought bubbles during the tutorial are confusing; going the wrong
 way shows the zebra crossing instead of the turn-around, and no bubble tells her to change direction. The
-design is `.claude/briefs/designs/wrong-way-bubble/` (the orchestrator's, written against main before
+design is the `wrong-way-bubble` design (the orchestrator's, not committed, written against main before
 route-ends-at-park part A merged); this record is what was built against the tree after part A, what it
 measured, and every pick, each open to the player's overturn in play.
 

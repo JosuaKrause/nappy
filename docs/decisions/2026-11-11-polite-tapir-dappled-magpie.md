@@ -2,7 +2,7 @@
 
 **What it is.** The first of placement step 5's three pull requests (polite-tapir's
 `placement-by-construction.md`, step 5: the escape city's draw is the same unit draw), built from
-Fable's design (`.claude/briefs/designs/placement-step5-escape-unit-draw-design.md` in the
+Fable's design (`placement-step5-escape-unit-draw-design` in the
 orchestrator's checkout, not tracked). It changes nothing in play: the placement fingerprint
 (`tests/probes/placement_fingerprint.gd`) prints the same lines at main and at the head.
 

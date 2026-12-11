@@ -3,7 +3,7 @@
 **What it is.** The second half of placement step 4's third pull request (polite-tapir's
 `placement-by-construction.md`, step 4), after the first half handed the siting in (the record
 polite-tapir-coral-egret). It builds Fable's design
-(`.claude/briefs/designs/placement-step4-rigged-marbles-design.md` in the orchestrator's checkout,
+(the design `placement-step4-rigged-marbles-design` in the orchestrator's checkout,
 not tracked), sections 4.3 to 4.7 and 4.12 to 4.13.
 
 **What was built.** The walk's siting roll, the roomiest of 24 tries

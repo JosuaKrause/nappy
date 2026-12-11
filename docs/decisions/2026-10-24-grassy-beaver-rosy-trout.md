@@ -1,7 +1,7 @@
 # grassy-beaver — Day two's open walk and dead end · 2026-11-26
 
 The item day-two (day 2 teaches the dead end and passes day 1's park; how day 1's car losses are
-answered), built from the design's section for it (`.claude/briefs/designs/grassy-beaver.md`, not
+answered), built from the design's section for it (`grassy-beaver`, not
 committed). Its file is deleted; what it said that still holds is kept below.
 
 ## What the player said

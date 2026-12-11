@@ -1,6 +1,6 @@
 # minty-quail — CityMap's tiles, stretch, stretch_active and recipe_bounds go private, and the scene recipes read the map through its methods (D2b) · 2026-11-23
 
-minty-quail's scene recipes' pass (`.claude/briefs/designs/minty-quail-scene-recipes-pass.md`, D2b),
+minty-quail's scene recipes' pass (the design `minty-quail-scene-recipes-pass`, not committed, D2b),
 after D1 (the scene installs into the world it is handed). Four fields of `CityMap` were read from
 outside by the scene recipes' runtime and draft and written by tests: `tiles`, `stretch`,
 `stretch_active` and `recipe_bounds`.

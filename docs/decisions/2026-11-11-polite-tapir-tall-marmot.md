@@ -2,7 +2,7 @@
 
 **What it is.** The first of placement step 4's four pull requests (polite-tapir's
 `placement-by-construction.md`, step 4: the beats become rigged marbles, and the old siting roll
-goes), built from Fable's design (`.claude/briefs/designs/placement-step4-rigged-marbles-design.md`
+goes), built from Fable's design (`placement-step4-rigged-marbles-design`
 in the orchestrator's checkout, not tracked). It changes nothing in play: the crews' and the fire's
 probes print the baseline's rows.
 

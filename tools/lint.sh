@@ -33,6 +33,10 @@
 # a path of this repository (a top-level folder's path, or a bare file name with a repository
 # extension) must name a file or a folder, git-ignored ones included (tools/check_doc_paths.py).
 #
+# One check reads the history and the docs for a path only one machine has (tools/check_local_paths.py): a
+# /Users/<name>, /tmp/, /private/tmp/, /private/var/ or /var/folders/ path, $CLAUDE_JOB_DIR, or a file inside the
+# git-ignored .claude/briefs/, in README.md, docs/*.md but DECISIONS.md, docs/decisions/ and docs/review/.
+#
 # One check reads the evidence folders (tools/check_evidence_folders.py): every folder directly under
 # docs/evidence/ (not archive/) dated on or after the day the README rule landed holds a README.md,
 # GENERATION.md or manifest, and the "N files" of a README's footprint line is the folder's count. It reads
@@ -93,7 +97,10 @@ full lint over everything it covers, else over the named files it covers), and t
 names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope), and that every
 evidence folder directly under docs/evidence/ dated on or after the day the README rule landed has a README or manifest and
 no README footprint line states a wrong file count (tools/check_evidence_folders.py; on a full lint over all folders, else over
-the folders of the named files under docs/evidence/). Given file arguments, scans only those --
+the folders of the named files under docs/evidence/), and that no committed doc names a path only one machine has (a /Users/<name>, /tmp/,
+/private/tmp/, /private/var/ or /var/folders/ path, $CLAUDE_JOB_DIR, or a file inside the git-ignored .claude/briefs/) in
+README.md, docs/*.md but DECISIONS.md, docs/decisions/ and docs/review/ (tools/check_local_paths.py; on a full lint over all
+of them, else over the named files it covers). Given file arguments, scans only those --
 how the PostToolUse hook calls it after an edit -- and runs the layout check each one belongs to.
 A named file that does not exist is an error, not a silent skip.
 
@@ -681,6 +688,48 @@ lint_evidence_folders() {
     fi
 }
 
+# No committed doc names a path only one machine has (tools/check_local_paths.py, under the host's
+# python3). On a full lint it reads everything it covers; given files, the ones of them it covers
+# (README.md, a top-level docs/*.md but DECISIONS.md, a record, a review item).
+lint_local_paths() {
+    local targets=() f out status
+    if [[ $# -gt 0 ]]; then
+        for f in "$@"; do
+            [[ -f "$f" ]] || continue
+            # The script's own scope, so a lint of a file it does not read never starts it.
+            case "$f" in
+                docs/DECISIONS.md) ;;
+                README.md|docs/decisions/*.md|docs/review/*.md) targets+=("$f") ;;
+                docs/*/*) ;;
+                docs/*.md) targets+=("$f") ;;
+            esac
+        done
+        [[ ${#targets[@]} -eq 0 ]] && return
+    fi
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the docs for local paths and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    if [[ ${#targets[@]} -eq 0 ]]; then
+        out="$(python3 tools/check_local_paths.py 2>&1)"
+    else
+        out="$(python3 tools/check_local_paths.py "${targets[@]}" 2>&1)"
+    fi
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            [[ "$line" == tools/check_local_paths.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+        if [[ -z "$out" ]]; then
+            echo "tools/lint.sh: tools/check_local_paths.py failed without naming a line" >&2
+            hits=$((hits + 1))
+        fi
+    fi
+}
+
 lint_svgs "$@"
 lint_overrides "$@"
 if [[ $# -eq 0 ]]; then
@@ -689,12 +738,14 @@ if [[ $# -eq 0 ]]; then
     lint_doc_paths
     lint_queue_layout
     lint_evidence_folders
+    lint_local_paths
 else
     lint_closure_writers "${files[@]}"
     lint_test_paths "${files[@]}"
     lint_doc_paths "${files[@]}"
     lint_queue_layout "${files[@]}"
     lint_evidence_folders "${files[@]}"
+    lint_local_paths "${files[@]}"
 fi
 if [[ $# -eq 0 ]]; then
     lint_citations

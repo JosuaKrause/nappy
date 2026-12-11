@@ -44,7 +44,7 @@ woman-leg-trial must instead use preserved historical SVG bytes. Its PNG mapping
 registered originals are the intended approach. Do not claim the combined tree reproduces until
 that specific remaining issue is corrected and inspected under renewed authorization.
 
-Neither checkpoint is cherry-picked into the PR. `/tmp/nappy-pr234-shipping-body.md` is only
+Neither checkpoint is cherry-picked into the PR. The shipping body drafted for pull request 234, a file on the author's disk, is only
 an unpublished draft and contains an `INSTALLATION_CHECKS_PENDING` placeholder; do not publish
 it unchanged. The accepted PNG/GIF embeds remain on the PR at their original immutable image
 commit. PR #216 is owned elsewhere. No new main merge, release, branch deletion or further

@@ -7,7 +7,7 @@ isolation and the full suite green after the sweep:
   match) and missed `MultiEdit` (which sends `file_path`, so batched edits silently skipped the
   rules). Now `Edit|Write|MultiEdit`. The hook also matched paths by substring anywhere on disk;
   it now exits early for anything outside the repo root — verified by feeding it literal hook JSON
-  for `/tmp/elsewhere/src/events/x.gd` (silent) against an in-repo path (injects).
+  for an `src/events/x.gd` in a folder outside the repository (silent) against an in-repo path (injects).
 - `shot.sh` and `test.sh` gained the missing-Godot guard the other tools had; `test.sh`'s
   `/dev/null` import pass had been swallowing exactly that failure. `check.sh` now checks both its
   invocations' exit statuses — it could print `OK` over a crash that printed no error string.

@@ -745,7 +745,7 @@ Run it with Godot's normal scene argument; the existing screenshot flags work:
 
 ```sh
 godot --path . res://scenes/dev/illustrated_actor_review.tscn --resolution 1280x720 \
-  -- --screenshot /private/tmp/illustrated-actor-review.png --after 1
+  -- --screenshot illustrated-actor-review.png --after 1
 ```
 
 Use an external timeout for a windowed capture. This is a static registration diagnostic;

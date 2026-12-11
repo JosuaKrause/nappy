@@ -550,6 +550,7 @@ class SparseLintTests(unittest.TestCase):
             "check_doc_paths.py",
             "check_queue_layout.py",
             "check_evidence_folders.py",
+            "check_local_paths.py",
         ):
             shutil.copy2(ROOT / "tools" / tool, self.root / "tools" / tool)
         (self.root / "art").mkdir()

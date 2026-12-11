@@ -93,6 +93,7 @@ run uv run python tools/test_check_test_paths.py
 run uv run python tools/test_check_doc_paths.py
 run uv run python tools/test_check_queue_layout.py
 run uv run python tools/test_check_evidence_folders.py
+run uv run python tools/test_check_local_paths.py
 run uv run python tools/test_check_test_only_members.py
 run uv run python tools/test_merge_test_only_members.py
 run uv run python tools/test_check_field_reads.py

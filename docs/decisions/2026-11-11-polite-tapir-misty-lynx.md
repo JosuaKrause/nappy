@@ -3,7 +3,7 @@
 **What it is.** The second of placement step 5's three pull requests (polite-tapir's
 `placement-by-construction.md`, step 5, the escape city's draw is the same unit draw), after the
 seam (the record polite-tapir-dappled-magpie). It builds section 5.2 of Fable's design
-(`.claude/briefs/designs/placement-step5-escape-unit-draw-design.md` in the orchestrator's checkout,
+(the design `placement-step5-escape-unit-draw-design` in the orchestrator's checkout,
 not tracked). It changes nothing placed: the placement fingerprint prints the same at main and after,
 the escape's own lines included, since the escape is still drawn by its own loop until the switch.
 
