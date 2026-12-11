@@ -1,0 +1,347 @@
+diff --git i/src/player/hints/seen_thing_watcher.gd w/src/player/hints/seen_thing_watcher.gd
+index 67267aab5..a01fdfa46 100644
+--- i/src/player/hints/seen_thing_watcher.gd
++++ w/src/player/hints/seen_thing_watcher.gd
+@@ -79,6 +79,10 @@ func counted_as() -> StringName:
+ 		return StringName("%s/%s" % [hint, SeenCase.id_of(_candidate.case())])
+ 	if _candidate.case() == SeenCase.Kind.NOT_THAT_WAY:
+ 		return StringName("%s/%s/%s" % [hint, SeenCase.id_of(_candidate.case()), _candidate.row()])
++	# EXPERIMENT (curly-llama): a corner's *keep away* counted apart from the row's passing thought.
++	if SeenThings.exp_corner == "keepown" and _candidate.case() == SeenCase.Kind.KEEP_AWAY \
++			and SeenThings.exp_flagged.has(_candidate.id()):
++		return StringName("%s/corner/%s" % [hint, _candidate.row()])
+ 	return StringName("%s/%s" % [hint, _candidate.row()])
+ 
+ ## Overrides HintWatcher.shows_a_run.
+diff --git i/src/player/hints/seen_things.gd w/src/player/hints/seen_things.gd
+index ca847c47f..f013ada20 100644
+--- i/src/player/hints/seen_things.gd
++++ w/src/player/hints/seen_things.gd
+@@ -95,6 +95,18 @@ var _first_sorted := {}
+ var _spent := {}
+ var _found: Array[SeenThing] = []
+ 
++# EXPERIMENT (curly-llama, evidence only, never merged). `EXP_CORNER` names what a thing is called where every test of
++# *not that way* holds but the junction box her route's line turns in is loud: "" or "diag" (no case, as shipped; the thing
++# is flagged), "keep" (*keep away*, counted under its row), "keepown" (*keep away*, counted under a key of its own) or
++# "name" (the no-move thought with *not that way*'s wait, count and rest). `exp_flagged` holds each flagged thing by
++# instance id, for every sorter of the process, so the probe reads what the watchers' sorter found.
++# "keepway" is *keep away* only where the thing is over the walking decay somewhere on `exp_way`, the waypoints of the drawn
++# line she walks (the probe hands them in: the sorter has no reader of that line).
++static var exp_corner := OS.get_environment("EXP_CORNER")
++static var exp_flagged := {}
++static var exp_way: Array[Vector2] = []
++var _exp_her := Vector2.ZERO
++
+ func _init(events: EventManager, map: CityMap, crossings: NearestCrossing, open_street: OpenStreet) -> void:
+ 	_events = events
+ 	_map = map
+@@ -160,6 +172,7 @@ func give_back(thing: SeenThing) -> void:
+ 	_spent.erase(thing.id())
+ 
+ func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
++	_exp_her = frame.position()
+ 	var way := _her_way(frame)
+ 	var straight := way
+ 	var sorted_by := way
+@@ -278,9 +291,16 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
+ 		if not _is_on_the_street_of(at, straight):
+ 			return SeenCase.Kind.NONE
+ 		var drawn := event.drawn_box()
+-		if _open_street.is_open_through(straight, at, Rect2(event.global_position + drawn.position, drawn.size)) \
+-				and _is_quiet_where_her_route_turns(event, way, straight):
+-			return SeenCase.Kind.NOT_THAT_WAY
++		if _open_street.is_open_through(straight, at, Rect2(event.global_position + drawn.position, drawn.size)):
++			if _is_quiet_where_her_route_turns(event, way, straight):
++				return SeenCase.Kind.NOT_THAT_WAY
++			_exp_flag(event, way, straight)
++			if exp_corner == "keep" or exp_corner == "keepown":
++				return SeenCase.Kind.KEEP_AWAY
++			if exp_corner == "name":
++				return SeenCase.Kind.NOT_THAT_WAY
++			if exp_corner == "keepway" and _exp_lands_on_her_way(event):
++				return SeenCase.Kind.KEEP_AWAY
+ 		return SeenCase.Kind.NONE
+ 	if thought.may_be_called_fine_across() and street.stands_across(at):
+ 		return SeenCase.Kind.FINE_FAR
+@@ -316,6 +336,50 @@ func _is_quiet_where_her_route_turns(event: EventInstance, way: HerWay, straight
+ 				return false
+ 	return true
+ 
++## EXPERIMENT (curly-llama): whether `event` is over the walking decay, at the top of its beat, somewhere on `exp_way`.
++func _exp_lands_on_her_way(event: EventInstance) -> bool:
++	for i in range(0, exp_way.size() - 1):
++		var leg := exp_way[i + 1] - exp_way[i]
++		var pieces := maxi(1, ceili(leg.length() / 4.0))
++		for s in range(0, pieces + 1):
++			if event.loudest_at(exp_way[i] + leg * (float(s) / float(pieces))) > Tuning.EXCITEMENT_DECAY_WALKING:
++				return true
++	return false
++
++## EXPERIMENT (curly-llama): notes `event` as a thing whose noise reaches the box her route's line turns in, with the box
++## as `_is_quiet_where_her_route_turns()` reads it: where she stood, the corner's tile, the box, its loudest and the tiles of it
++## that are over the walking decay anywhere.
++func _exp_flag(event: EventInstance, way: HerWay, straight: HerWay) -> void:
++	var id := event.get_instance_id()
++	if exp_flagged.has(id):
++		var known: Dictionary = exp_flagged[id]
++		known["looks"] = int(known["looks"]) + 1
++		known["last"] = _clock
++		return
++	var corner := straight.corner_off_by(way, CrossStreetWatcher.ALONG_COSINE)
++	var tile := _map.world_to_tile(straight.start() if corner == Vector2.INF else corner)
++	var junction := _map.junction_box_at(tile)
++	var box := Rect2i(tile, Vector2i.ONE) if junction == NO_BOX else CityMap.junction_box_rect(junction)
++	var step := float(Tuning.TILE_SIZE) / float(BOX_SAMPLES_PER_TILE)
++	var loud := 0.0
++	var over: Array[Vector2i] = []
++	var heard: Array[Vector2i] = []
++	for tx in range(box.position.x, box.end.x):
++		for ty in range(box.position.y, box.end.y):
++			var most := 0.0
++			for sx in range(0, BOX_SAMPLES_PER_TILE + 1):
++				for sy in range(0, BOX_SAMPLES_PER_TILE + 1):
++					most = maxf(most, event.loudest_at(Vector2(float(tx * Tuning.TILE_SIZE), float(ty * Tuning.TILE_SIZE))
++							+ Vector2(float(sx), float(sy)) * step))
++			loud = maxf(loud, most)
++			if most > Tuning.EXCITEMENT_DECAY_WALKING:
++				over.append(Vector2i(tx, ty))
++			if most > 0.0:
++				heard.append(Vector2i(tx, ty))
++	exp_flagged[id] = {"event": event, "row": event.row_id(), "first": _clock, "last": _clock, "looks": 1, "her": _exp_her,
++			"corner": tile, "has_corner": corner != Vector2.INF, "box": box, "loud": loud, "over": over, "heard": heard,
++			"first_sorted": float(_first_sorted.get(id, _clock))}
++
+ ## Whether `at` stands on a tile of the street `straight` runs along.
+ func _is_on_the_street_of(at: Vector2, straight: HerWay) -> bool:
+ 	return _map.street_runs_along(_map.world_to_tile(at)) == straight.street_runs()
+diff --git i/tests/probes/walk_thoughts_by_seed.gd w/tests/probes/walk_thoughts_by_seed.gd
+index a8430cd1b..c6f10c2c0 100644
+--- i/tests/probes/walk_thoughts_by_seed.gd
++++ w/tests/probes/walk_thoughts_by_seed.gd
+@@ -442,6 +442,14 @@ class Walk:
+ 	## Where she stood every half second, for `WALKTRAIL`.
+ 	var _trail: Array[Vector2] = []
+ 	var _trail_every := 0.0
++	## EXPERIMENT (curly-llama): every loud thing to avoid whose noise at the top of its beat was on her, by instance id
++	## (`GRAZE`), what each source really landed on her, and each flagged thing's tile and lane readings (`CORNER`).
++	var _graze := {}
++	var _real_points := {}
++	var _real_peak := {}
++	var _corner_lanes := {}
++	var _corner_tile := {}
++	var _corner_way := {}
+ 
+ 	func _init(t: TestRunner, seed_value: int, day: int, crowd: bool, mode: WalkThoughtsBySeed.Mode) -> void:
+ 		_t = t
+@@ -457,6 +465,7 @@ class Walk:
+ 	## Walks, and answers what the gates read: the seed, `two_texts`, what was said, the sidewalk-is-blocked and first-ask
+ 	## records, and the sent dog walker's timing.
+ 	func walk() -> Dictionary:
++		SeenThings.exp_flagged = {}
+ 		var run := RunCity.started_run(_seed)
+ 		var city: City = RunCity.new_city(WalkThoughtsBySeed.CITY_SCENE)
+ 		_t.add_child(city)
+@@ -562,8 +571,11 @@ class Walk:
+ 			_step_the_reach()
+ 			_note_the_mark()
+ 			_note_the_dog_walker_sent()
++			SeenThings.exp_way = _path
+ 			_step_the_rims()
++			_note_the_grazes()
+ 			_step_the_hud()
++		SeenThings.exp_way = _path
+ 		_march(tick, follow.carry)
+ 		EventBus.thought_put_up.disconnect(up)
+ 		EventBus.thought_taken_down.disconnect(down)
+@@ -578,6 +590,8 @@ class Walk:
+ 		print("SHOWS %s: %s" % [_tag(), " | ".join(_shows)])
+ 		print("PICTURES %s: %s" % [_tag(), " | ".join(_pictures)])
+ 		var result := _report()
++		SeenThings.exp_flagged = {}
++		SeenThings.exp_way = []
+ 		watch.free()
+ 		_player.free()
+ 		city.free()
+@@ -787,6 +801,9 @@ class Walk:
+ 			var contribution := source.contribution_at(here)
+ 			if contribution > 0.0:
+ 				source.accumulate_landed(contribution * step)
++				var body_id := source.body().get_instance_id()
++				_real_points[body_id] = float(_real_points.get(body_id, 0.0)) + contribution * step
++				_real_peak[body_id] = maxf(float(_real_peak.get(body_id, 0.0)), contribution)
+ 		for source: ExcitementSource in candidates:
+ 			total += source.landed()
+ 		_decay_history.append([_clock, Tuning.EXCITEMENT_DECAY_WALKING * step])
+@@ -815,6 +832,163 @@ class Walk:
+ 				_rim_on_a_crosswalk[id] = int(_rim_on_a_crosswalk.get(id, 0)) + 1
+ 		_drawn = lit
+ 
++	# --------------------------------------------------------------- the grazes ---
++
++	## EXPERIMENT (curly-llama): what each loud thing to avoid lands on her at the top of its beat, tick by tick, and, the
++	## tick a thing is first flagged by the sorter (`SeenThings.exp_flagged`), what her way from there on would read at
++	## each place across it.
++	func _note_the_grazes() -> void:
++		var here := _player.global_position
++		var decay := Tuning.EXCITEMENT_DECAY_WALKING
++		for instance in _events.instances():
++			if instance.is_gone() or instance.peak() <= 0.0 or not instance.thought().is_to_avoid():
++				continue
++			var loud := instance.loudest_at(here)
++			if loud <= 0.0:
++				continue
++			var id := instance.get_instance_id()
++			if not _graze.has(id):
++				_graze[id] = {"row": instance.row_id(), "tile": _map.world_to_tile(instance.body_position()), "peak": 0.0,
++						"over": 0, "first_over": -1.0, "last_over": -1.0, "points": 0.0, "her_tile": Vector2i.ZERO,
++						"moves": instance.global_position}
++			var graze: Dictionary = _graze[id]
++			if loud > float(graze["peak"]):
++				graze["peak"] = loud
++				graze["her_tile"] = _map.world_to_tile(here)
++			if loud > decay:
++				graze["over"] = int(graze["over"]) + 1
++				if float(graze["first_over"]) < 0.0:
++					graze["first_over"] = _clock
++				graze["last_over"] = _clock
++				graze["points"] = float(graze["points"]) + (loud - decay) * WalkThoughtsBySeed.STEP
++		for id: int in SeenThings.exp_flagged:
++			if _corner_lanes.has(id):
++				continue
++			var flagged: Dictionary = SeenThings.exp_flagged[id]
++			var event: EventInstance = flagged["event"]
++			if not is_instance_valid(event):
++				_corner_lanes[id] = "gone"
++				continue
++			var points: Array[Vector2] = [here]
++			var length := 0.0
++			for j in range(_index, _path.size()):
++				var last := points[points.size() - 1]
++				if _path[j].distance_to(last) <= 1.0:
++					continue
++				length += _path[j].distance_to(last)
++				points.append(_path[j])
++				if length > 16.0 * Tuning.TILE_SIZE:
++					break
++			_corner_tile[id] = _map.world_to_tile(event.body_position())
++			var named: Array[String] = []
++			for point in points:
++				named.append("(%.2f,%.2f)" % [point.x / float(Tuning.TILE_SIZE), point.y / float(Tuning.TILE_SIZE)])
++			_corner_way[id] = "%s, the thing at (%.2f,%.2f)" % [" ".join(named),
++					event.body_position().x / float(Tuning.TILE_SIZE), event.body_position().y / float(Tuning.TILE_SIZE)]
++			_corner_lanes[id] = _lanes_past(event, points)
++
++	## What `event` would land on a walker of `points` at the top of its beat, for the way as it is and moved aside from the
++	## thing by each of a few distances (negative: toward it): the peak, the seconds over the walking decay at a walk, the
++	## points over it and how near the thing she comes.
++	func _lanes_past(event: EventInstance, points: Array[Vector2]) -> String:
++		if points.size() < 2:
++			return "no way"
++		var at := event.body_position()
++		var decay := Tuning.EXCITEMENT_DECAY_WALKING
++		var parts: Array[String] = []
++		var asides: Array[float] = [0.0, 6.0, 12.0, 16.0, 18.0, -18.0]
++		for aside in asides:
++			var moved := WalkThoughtsBySeed.Walk._moved_from(points, at, aside)
++			var peak := 0.0
++			var over_px := 0.0
++			var over_points := 0.0
++			var nearest := INF
++			for i in range(0, moved.size() - 1):
++				var leg := moved[i + 1] - moved[i]
++				var pieces := maxi(1, ceili(leg.length() / 2.0))
++				var px := leg.length() / float(pieces)
++				for s in range(0, pieces):
++					var point := moved[i] + leg * (float(s) / float(pieces))
++					var loud := event.loudest_at(point)
++					peak = maxf(peak, loud)
++					nearest = minf(nearest, point.distance_to(at))
++					if loud > decay:
++						over_px += px
++						over_points += (loud - decay) * px / Tuning.WALK_SPEED
++			parts.append("%+.0f px: peak %.1f, over the decay %.2f s, %.2f points, nearest %.0f px" % [aside, peak,
++					over_px / Tuning.WALK_SPEED, over_points, nearest])
++		return "; ".join(parts)
++
++	## `points` with every leg moved `aside` px across itself, away from `thing` (toward it for a negative `aside`), the
++	## corners joined.
++	static func _moved_from(points: Array[Vector2], thing: Vector2, aside: float) -> Array[Vector2]:
++		var shifts: Array[Vector2] = []
++		for i in range(0, points.size() - 1):
++			var leg := (points[i + 1] - points[i]).normalized()
++			var across := Vector2(-leg.y, leg.x)
++			var middle := Geometry2D.get_closest_point_to_segment(thing, points[i], points[i + 1])
++			if (middle - thing).dot(across) < 0.0:
++				across = -across
++			shifts.append(across * aside)
++		var moved: Array[Vector2] = []
++		for i in points.size():
++			if i == 0:
++				moved.append(points[0] + shifts[0])
++			elif i == points.size() - 1:
++				moved.append(points[i] + shifts[i - 1])
++			else:
++				var before := (points[i] - points[i - 1]).normalized()
++				var after := (points[i + 1] - points[i]).normalized()
++				if absf(before.dot(after)) < 0.5:
++					moved.append(points[i] + shifts[i - 1] + shifts[i])
++				else:
++					moved.append(points[i] + shifts[i])
++		return moved
++
++	## Every thought said about the thing `id`, in order, as `hint/case at second`; "none" for none.
++	func _thoughts_about(id: int) -> String:
++		var said: Array[String] = []
++		for line in _thoughts_said:
++			if int(line["id"]) == id:
++				said.append("%s/%s at %.1f" % [line["hint"], line["case"], float(line["at"])])
++		return ", ".join(said) if not said.is_empty() else "none"
++
++	func _rim_of(id: int) -> String:
++		if not _rim_first.has(id):
++			return "none"
++		return "%.1f..%.1f, %.1f s" % [float(_rim_first[id]), float(_rim_last[id]),
++				float(_rim_ticks[id]) * WalkThoughtsBySeed.STEP]
++
++	func _on_her_from(id: int) -> String:
++		if not _graze.has(id):
++			return "never heard"
++		var graze: Dictionary = _graze[id]
++		if int(graze["over"]) == 0:
++			return "never over the decay, peak %.1f a second" % float(graze["peak"])
++		return "over the decay %.1f..%.1f, %.1f s, peak %.1f a second with her at tile %s, %.2f points over the decay at the top of its beat, %.2f points landed in all (peak landed %.1f a second)" % [
++				float(graze["first_over"]), float(graze["last_over"]), float(int(graze["over"])) * WalkThoughtsBySeed.STEP,
++				float(graze["peak"]), graze["her_tile"], float(graze["points"]), float(_real_points.get(id, 0.0)),
++				float(_real_peak.get(id, 0.0))]
++
++	## `GRAZE`: each loud thing to avoid whose noise at the top of its beat was over the walking decay on her, with the
++	## thoughts said about it and its rim. `CORNER`: each thing the sorter flagged, with its box and her lanes.
++	func _say_the_grazes() -> void:
++		for id: int in _graze:
++			var graze: Dictionary = _graze[id]
++			if int(graze["over"]) == 0:
++				continue
++			print("GRAZE %s: %s at tile %s | on her: %s | thought %s | rim %s | flagged %s" % [_tag(), graze["row"],
++					graze["tile"], _on_her_from(id), _thoughts_about(id), _rim_of(id),
++					"yes" if SeenThings.exp_flagged.has(id) else "no"])
++		for id: int in SeenThings.exp_flagged:
++			var flagged: Dictionary = SeenThings.exp_flagged[id]
++			print("CORNER %s: %s at tile %s | flagged %.1f..%.1f on %d looks (first sorted %.1f), her tile then %s, the corner's tile %s (%s), box %s, loudest on the box %.1f, its tiles over the decay %s, tiles it is heard on %d | thought %s | on her: %s | rim %s | lanes: %s | her way: %s" % [
++					_tag(), flagged["row"], _corner_tile.get(id, "?"), float(flagged["first"]), float(flagged["last"]),
++					int(flagged["looks"]), float(flagged["first_sorted"]), _map.world_to_tile(flagged["her"]), flagged["corner"],
++					"the line's corner" if bool(flagged["has_corner"]) else "her own tile", flagged["box"],
++					float(flagged["loud"]), flagged["over"], (flagged["heard"] as Array).size(), _thoughts_about(id),
++					_on_her_from(id), _rim_of(id), _corner_lanes.get(id, "?"), _corner_way.get(id, "?")])
++
+ 	# ------------------------------------------------------------------ the hud ---
+ 
+ 	## One frame of the lines, and the text the player would read in it: never two, and how long it runs unbroken.
+@@ -855,6 +1029,7 @@ class Walk:
+ 			print("RIM %s: %s drawn %.1f..%.1f, %.1f s in all, %.1f s of them on a crosswalk" % [_tag(), row,
+ 					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * WalkThoughtsBySeed.STEP,
+ 					on_a_crosswalk])
++		_say_the_grazes()
+ 		print("TEXT %s: longest unbroken stretch %.1f s from %.1f; frames holding two texts %d" % [
+ 				_tag(), _longest, _longest_from, _two_texts])
+ 		var said: Array[String] = []
