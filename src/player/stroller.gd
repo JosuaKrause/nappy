@@ -638,6 +638,9 @@ func is_detained() -> bool:
 	return _detained_for > 0.0
 
 ## Whether the game has her by the hand (`lead()`).
+func is_led() -> bool:
+	return _led
+
 func _is_led() -> bool:
 	return _led
 

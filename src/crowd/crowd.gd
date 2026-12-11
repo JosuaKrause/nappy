@@ -183,8 +183,11 @@ var _shot_cars: Array[CrowdAgent] = []
 var _shot_suits := Callable()
 var _shot_aim := Callable()
 var _shot_rng: RandomNumberGenerator = null
-## How many spots one seated car is rolled for before the last is kept.
-const SHOT_CAR_TRIES := 60
+## How many spots one seated car is rolled for before the last is kept. Most slots find none (a car
+## has to be in view, on a road that does not lead to the picture, with room in its lane, and the
+## pan's end point moves which do), so the number is what keeps the share of the pan with a car in
+## view above the bar the suite holds across seeds; the seating is made before the shot's first frame.
+const SHOT_CAR_TRIES := 400
 ## The room a seated car has in its lane, ahead and behind, in px: a few cars' gaps
 ## (`Tuning.CAR_GAP_MIN`).
 const SHOT_CAR_ROOM := 3.0 * Tuning.CAR_GAP_MIN

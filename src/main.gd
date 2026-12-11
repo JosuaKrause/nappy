@@ -1,5 +1,5 @@
 extends Node2D
-## Boot scene: generate the city, drop the player on the doorstep, then the HUD.
+## Boot scene: generate the city, drop the player just below her door, then the HUD.
 ##
 ## **The composition root.** The run's configuration (`config`, a `RunConfig`) is resolved once at
 ## boot and handed from here: to the observers (the run log `Telemetry`, `GameSave`, `VisitCounter`,
@@ -479,8 +479,8 @@ func _ready() -> void:
 		_build_the_city()
 		print("[Main] city generated in %d ms (seed %d)" % [
 			Time.get_ticks_msec() - elapsed, _city.map().city_seed()])
-		ground = _city.map().doorstep_world_position()
-	# On the doorstep before her own `Camera2D` exists, so the two frames `_warm_the_canvas_shaders()`
+		ground = _city.map().stepping_out_position()
+	# Where she is put down (just below her door) before her own `Camera2D` exists, so the two frames `_warm_the_canvas_shaders()`
 	# awaits below draw the ground the title screen and the day itself will, rather than the
 	# world's default identity transform — see `_new_boot_camera()`'s own doc. Freed once she has
 	# been put down for real. In the escape nothing of the world is built yet, so world origin is
@@ -768,6 +768,9 @@ func _build_the_screens() -> void:
 	_hud.use_touch(_touch_available)
 	add_child(_hud)
 	_flow.day_started.connect(_hud.use_the_day)
+	# The walk out of her door starts wherever a day 1 or 2 begins (a title, a brief, the shot, a summary's
+	# continue, a retry, a rig), once she is put down; it waits behind whatever gate has the tree paused.
+	_flow.day_planned.connect(_step_her_out_of_the_door.unbind(2))
 	if _player:
 		_add_danger_edge()
 		_add_excitement_halo()
@@ -1689,7 +1692,6 @@ func _engage_the_day() -> void:
 	# unpaused: a press that ends the opening shot can land after the controls' own step has run.
 	if _touch_controls:
 		_touch_controls.match_the_pause()
-	_step_her_out_of_the_door()
 	if _flow.spec().title() != "":
 		_hud.say_once(_flow.spec().title())
 	if _flow.spec().is_saved_as_under_way():
@@ -1697,15 +1699,19 @@ func _engage_the_day() -> void:
 	elif _flow.spec().section_kind() != DaySpec.Section.NONE:
 		_save_now(false, true)
 
-## **The game walks her out of her door** when play begins on a day that walks a tutorial route
-## (days 1 and 2, `DaySpec.walks_the_tutorial()`) and she stands where her door puts her
+## **The game walks her out of her door** on a day that walks a tutorial route (days 1 and 2,
+## `DaySpec.walks_the_tutorial()`) when she stands where her door puts her
 ## (`CityMap.stepping_out_position()`; the developer's `--spawn` starts her elsewhere and she is
 ## left there): down onto the sidewalk, turned to the way the route goes, before the first press is
-## hers (`DoorStepOut`). Every other day she stands facing south, as she appeared.
+## hers (`DoorStepOut`). **Asked at `RunFlow.day_planned`, the one point every start of such a day
+## passes** (the title's press, a brief's continue, the opening shot, a summary's continue into day 2, a
+## lost day's retry, a rig's boot): the walk is led under whatever gate has the tree paused and goes on
+## when the tree is let go. Every other day she stands facing south, as she appeared.
 func _step_her_out_of_the_door() -> void:
-	var streets := _city.streets() if _city else null
-	var route: TutorialRoute = streets.tutorial_route() if streets else null
-	if route == null or not _flow.spec().walks_the_tutorial():
+	if not _flow.spec().walks_the_tutorial() or _city == null or _step_out == null:
+		return
+	var route: TutorialRoute = _city.streets().tutorial_route() if _city.streets() else null
+	if route == null:
 		return
 	var map := _city.map()
 	if _player.global_position.distance_to(map.stepping_out_position()) > 1.0:
@@ -1801,7 +1807,7 @@ func _world_now() -> Node2D:
 	return _interior
 
 ## A plain camera made current before the boot's own player exists, so the two frames
-## `_warm_the_canvas_shaders()` awaits below draw `ground` — the doorstep, in `_ready()`'s case —
+## `_warm_the_canvas_shaders()` awaits below draw `ground` — where she is put down, just below her door, in `_ready()`'s case —
 ## rather than the world's default identity transform, whose origin sits at the top-left of
 ## whatever is in the tree under it.
 ##

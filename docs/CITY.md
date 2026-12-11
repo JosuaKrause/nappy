@@ -452,11 +452,9 @@ so the block reads the same however a run's own dice landed elsewhere. Her own b
 wall rows are more of its lot than a rolled building's own `MAX_HEIGHT_FRACTION` cap would allow,
 which is deliberate: she lives on the third floor (row index 3, ground floor is row 0), where the
 escape begins (PLAYTEST-131). `Building.neighbor_window_row()` boards that same floor for the
-neighbor too, down the hall from her own door — off the top of the screen at the normal camera on
-her doorstep, since she starts facing away down the street and the camera's own look-ahead
-(`Stroller.CAMERA_LOOK_AHEAD`) leads the view in whatever direction she faces, but it does not
-have to be visible immediately (PLAYTEST-134, statement 4 revisited): turning to face the building
-brings it into frame. A roof this shallow (two rows on her own building, one on the other two) is
+neighbor too, down the hall from her own door — in frame from the first frame, since she starts just below her
+door with the view centred on her and the building's whole front above her (PLAYTEST-134, statement 4
+revisited). A roof this shallow (two rows on her own building, one on the other two) is
 under the three interior rows `Building._build_roof_furniture()` needs to place anything, so none
 of the three ever carries roof furniture — not a rule written for the home block, just what its
 own fixed height already means for that guard. Everything else about a home-block front — the
@@ -2616,10 +2614,10 @@ kerb tint is drawn on day 1 as on every day, for now
 street, and on the streets of the day's other branches.
 
 - **From her door** on day 1 the opening shot shows the way once, from the park back to the doorstep
-  ("The opening shot", `docs/MECHANICS.md`): day 2 plays none (inbox #1954 in cozy-squirrel). On both days she is
-  put down facing along her street toward the route (`TutorialRoute.facing_from()`, read by
-  `DayDirector` from the route the day's streets hold once the city is dressed), since her facing leads
-  the camera.
+  ("The opening shot", `docs/MECHANICS.md`): day 2 plays none (inbox #1954 in cozy-squirrel). On every day she is
+  put down just below her door facing south, the camera centred on her; on both days the game then walks
+  her down onto the sidewalk and turns her to face along her street toward the route
+  (`TutorialRoute.facing_from()`, `DoorStepOut`) before the first press is hers.
 - **From play's start** on day 1 the way-to-park bubble shows the park tree alone, and on both days
   again when the park comes into view (`docs/EVENTS.md`, the thought bubble): day 2 shows none at its
   start, since she walks a way she knows. In the first block she may go another way, and

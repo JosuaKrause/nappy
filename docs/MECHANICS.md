@@ -1027,8 +1027,11 @@ picture, with no flag).
   and 2) the game then leads her (`Stroller.lead()`) straight down at her walking pace onto the
   sidewalk and turns her on the spot to the way the route goes (`TutorialRoute.facing_from()`)
   before the first press is hers (`DoorStepOut`, `src/day/door_step_out.gd`, started by
-  `Main._step_her_out_of_the_door()` as play begins). The day's clock runs through the walk, a second
-  or so, and the camera follows it. A skip of the opening shot hands her to the same walk. The developer's `--spawn`
+  `Main._step_her_out_of_the_door()` as the day is planned, which every way into days 1 and 2 passes: the
+  title's press, a brief's continue, the opening shot, a summary's continue, a lost day's retry; the walk
+  waits behind whatever screen has the game paused). The walk is 64 px down (about 6 more of
+  overshoot) and she is turned after about a second. The day's clock runs through it and the camera
+  follows it. A skip of the opening shot hands her to the same walk. The developer's `--spawn`
   starts her elsewhere and the walk is left out. Every other day she stands where she appeared, facing
   south, and the view's look-ahead eases in as it does on any day.
 - **The day does not run during the shot.** She is handed to the day as she steps out, so the clock, the
@@ -1037,8 +1040,8 @@ picture, with no flag).
 - **The window losing focus during it opens no pause over it** (the shot takes any key as its skip);
   the loss is remembered and the pause opens when she steps out and play begins. Like the walking
   line's wait for the end, this goes beyond the player's words and is open to overturn.
-- **The boot's first frame and the title stay on the doorstep**: only the cut after the title's press
-  moves the view.
+- **The boot's first frame and the title rest on where she appears** (`CityMap.stepping_out_position()`,
+  just below her door): only the cut after the title's press moves the view.
 
 ## The world near you
 

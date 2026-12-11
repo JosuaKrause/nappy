@@ -2,7 +2,7 @@ Share of pixels that are near-black (R+G+B below 12) in the darkest frame of eac
 what unprepared scenery looks like (the cozy-toad skip once showed a black half of her view):
 
 d1-seed4242: darkest frame 25, 0.017% of pixels near-black
-d1-seed166299: darkest frame 32, 0.022% of pixels near-black
+d1-seed166299: darkest frame 24, 0.021% of pixels near-black
 d2-seed4242: darkest frame 22, 0.000% of pixels near-black
 d2-seed166299: darkest frame 13, 0.000% of pixels near-black
 d3-seed4242: darkest frame 5, 0.000% of pixels near-black

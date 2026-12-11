@@ -80,8 +80,12 @@ func shown() -> void:
 	if _view.sees_any(_park):
 		_sight_due = false
 
-## Counts the time she has had control and notes the moment she steps a tile off her doorstep.
+## Counts the time she has had control and notes the moment she steps a tile off her doorstep. **Ticks the
+## game leads her through are none of it** (`HintFrame.is_led()`: the walk out of her door on days 1 and 2): the
+## doorstep is where she stands once control is hers, and the eight seconds count from then.
 func _watch_the_doorstep(frame: HintFrame) -> void:
+	if frame.is_led():
+		return
 	if _doorstep == Vector2.INF:
 		_doorstep = frame.position()
 	_walked_for += frame.delta()

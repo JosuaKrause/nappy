@@ -1197,13 +1197,10 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 ## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
 ## the world and drawn on the first frame, through the shot, and out of it a few frames after the
 ## hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
-## before the hand-over, so no cover is over her first picture. **Booted on the second seed**: the share of
-## the pan with a car in view is a roll of the cars seated for it (they are rolled until each suits,
-## in order, so a change of the pan's end point re-rolls the lot), about 0.4 to 0.85 across seeds, and
-## the suite's own seed rolls its lower end.
+## before the hand-over, so no cover is over her first picture.
 func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner) -> void:
 	var seat := Seat.new(t)
-	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SECOND_SEED)], null, false,
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
 			MapCache.source())
 	var main := booted.main
 	await Boot.press_title(t, main, "Tap", true)
@@ -1583,6 +1580,10 @@ func _check_play_seconds_only_advance_while_the_world_moves(t: TestRunner, main:
 	UI.push(summary, UI.touch_at(UI.centre(UI.button(summary, "Continue")), true))
 	await UI.frames(t)
 	await tree.physics_frame
+	# The day it leads to is one of the first two, which the game walks her out of her door on: the
+	# walk starts from the continue as it does from every other way a day begins.
+	t.check(Boot.player(main).is_led(),
+			"the summary's continue into a day that walks the tutorial has the game lead her out of her door")
 	ticks_before = run.header().play_ticks()
 	for i in 3:
 		await tree.physics_frame

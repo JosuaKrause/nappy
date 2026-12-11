@@ -49,7 +49,7 @@ func release() -> void:
 	_fake_led = Vector2.ZERO
 	_fake_releases += 1
 
-## Whether she is led.
+## Overrides Stroller.is_led.
 func is_led() -> bool:
 	return _fake_led != Vector2.ZERO
 
