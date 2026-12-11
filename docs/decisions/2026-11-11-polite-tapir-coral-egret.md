@@ -2,7 +2,7 @@
 
 **What it is.** The first half of placement step 4's third pull request (polite-tapir's
 `placement-by-construction.md`, step 4), cut at the maker as Fable's design allows
-(`.claude/briefs/designs/placement-step4-rigged-marbles-design.md` in the orchestrator's checkout,
+(the design `placement-step4-rigged-marbles-design` in the orchestrator's checkout,
 not tracked). It changes nothing in play: the placement fingerprint and the crews' and fire's probes
 print what main does.
 

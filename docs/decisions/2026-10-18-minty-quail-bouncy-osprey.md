@@ -1,6 +1,6 @@
 # minty-quail — The suites and rigs hold the run, the trace and the atlas they hand the city (minty-quail, C6a) · 2026-11-24
 
-C6a of the city scene's pass (`.claude/briefs/designs/minty-quail-city-scene-pass.md`): no suite or rig
+C6a of the city scene's pass (the design `minty-quail-city-scene-pass`, local to the orchestrator's checkout and never committed): no suite or rig
 reads `city.run`, `city.trace` or `city.atlas` any more; each keeps the run, the trace or the library
 it hands the city, apart from the one read left for C7 ("Reads left") and the probes' own, which
 are C6b's.

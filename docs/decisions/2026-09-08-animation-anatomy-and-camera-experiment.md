@@ -31,7 +31,7 @@ kept anatomy unaccepted, and the separate merge-skill refinements remained intac
 
 The [zoom-1 capture](../evidence/archive/session-captures/2026-09-08/illustrated-camera-zoom1.png)
 showed the wider scene in a 1280×720 PNG, with smaller actors and unchanged HUD scale. It did not
-demonstrate improved detail or animation. Its command was `tools/shot.sh /private/tmp/nappy-zoom1.png
+demonstrate improved detail or animation. Its command was `tools/shot.sh nappy-zoom1.png
 0.8 --illustrated --illustrated-zoom 1 --seed 2468684785 --walk south`. The attempted
 [baseline capture](../evidence/archive/session-captures/2026-09-08/illustrated-camera-zoom2-ended.png)
 used the same seed with `--spawn arterial --walk 1s3e` at three seconds, but a traffic collision

@@ -9,7 +9,7 @@ people around", the escape "makes that not work", and "there should be another v
 with no normal person getting grabbed. they should be indistinguishable from each to other to imply the same risk
 even if one of them is not a danger to player"; corrected later to: the look-alike van takes her and nobody else.
 
-**Built, in ten pull requests.** The design is Fable's (`.claude/briefs/designs/brisk-marmot-the-take.md`, kept
+**Built, in ten pull requests.** The design is Fable's (`brisk-marmot-the-take`, kept
 outside the repository with its probes), reviewed by Opus, built by Sonnet.
 - **The man a vehicle lets out is chosen from its live hunt** (#2021): `EventCatalogue.man_out_of()` replaces the
   yes-or-no `out_of_the_car()`.

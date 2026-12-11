@@ -3,7 +3,7 @@
 The second item of amber-yak, the cues that reach the player through one channel today get a second: the thought
 bubble's hint (the hollow caret, the telegraph phase, is the other and has its own record). Inbox #1976 in
 dotted-heron: the player always wants multiple channels to convey information to the user. The design is
-`.claude/briefs/designs/amber-yak/design.md` (Fable's), its thought-bubble part, built as written; this record is
+Fable's `amber-yak` design (local to the orchestrator's checkout and never committed), its thought-bubble part, built as written; this record is
 what was built, what the design set aside, and every pick, each open to the player's overturn in play.
 
 ## The reading, settled as a reading and not asked

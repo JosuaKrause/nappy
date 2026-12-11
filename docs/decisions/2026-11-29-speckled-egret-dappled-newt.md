@@ -4,7 +4,7 @@
 do an arrow *on top of* the street spelling out the move exactly. or a symbolic way to indicate switching
 the side", with "in some situations arrows could help over a clean design but not everywhere" and different
 bubbles for different purposes told apart (inbox #1830 in jolly-llama). Fable's design
-(`.claude/briefs/designs/cozy-finch-bubbles-two.md`, local to the orchestrator's checkout) is the third of
+(the design `cozy-finch-bubbles-two`, local to the orchestrator's checkout and never committed) is the third of
 the entry's three pull requests; this builds the crosswalk picture and cross the street's arrow.
 
 **Built.** The two crosswalk bubbles show the crosswalk between its two curbs, made of the street's own tiles

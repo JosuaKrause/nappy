@@ -74,6 +74,7 @@ ENTRY_POINTS = (
     "check_doc_paths.py",
     "check_queue_layout.py",
     "check_evidence_folders.py",
+    "check_local_paths.py",
     "check_test_only_members.py",
     "merge-test-only-members.py",
     "check_field_reads.py",

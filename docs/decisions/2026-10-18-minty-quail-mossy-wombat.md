@@ -1,6 +1,6 @@
 # minty-quail — The scene recipes' private reaches go through public answers (D2c) · 2026-11-24
 
-minty-quail's scene recipes' pass (`.claude/briefs/designs/minty-quail-scene-recipes-pass.md`, D2c,
+minty-quail's scene recipes' pass (the design `minty-quail-scene-recipes-pass`, local to the orchestrator's checkout and never committed, D2c,
 §2.8 to §2.10). The scene recipes' runtime and draft reached into other classes' private members:
 `ResistanceHappenings._bring_the_column()`, `CrowdAgent._beyond_every_view()`, an agent's `_corridor`,
 `_vertical`, `_direction` and `_speed` by string, `ZoomOutCamera._process(0)` called by hand, and

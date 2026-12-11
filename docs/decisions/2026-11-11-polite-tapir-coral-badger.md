@@ -3,7 +3,7 @@
 **What it is.** The last of placement step 5's three pull requests (polite-tapir's
 `placement-by-construction.md`, step 5, the escape city's draw is the same unit draw), after the
 seam (the record polite-tapir-dappled-magpie) and the ground (polite-tapir-misty-lynx). It builds
-section 5.3 of Fable's design (`.claude/briefs/designs/placement-step5-escape-unit-draw-design.md`
+section 5.3 of Fable's design (`placement-step5-escape-unit-draw-design`
 in the orchestrator's checkout, not tracked). Two builders wrote it: the first built the code and
 the suites and stopped at its context limit; the second wrote the docs, re-recorded the run-log
 fixture, ran the probes and opened it.

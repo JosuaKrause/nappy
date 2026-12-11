@@ -2,8 +2,7 @@
 
 **The words.** "the graphics don't look like the in-game counterparts so that's very confusing"
 (speckled-elk #1811). The first record of this entry, `2026-11-28-cozy-finch`, took the arrows out and
-set each hint's moment; this one finishes the entry: the pictures. Fable's design (`.claude/briefs/
-designs/cozy-finch-woolly-owl.md`, local to the orchestrator's checkout) put the answer in its
+set each hint's moment; this one finishes the entry: the pictures. Fable's design (the design `cozy-finch-woolly-owl`, local to the orchestrator's checkout) put the answer in its
 section 4, built here as its 9.3.
 
 **Built.** A bubble holds the picture the street holds, laid through the same `SceneryDrawer` and

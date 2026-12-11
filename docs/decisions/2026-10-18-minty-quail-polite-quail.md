@@ -1,7 +1,7 @@
 # minty-quail — The door suites take real ticks (A2b D) · 2026-11-24
 
 minty-quail's pass over the event manager's five members only tests read
-(`.claude/briefs/designs/minty-quail-manager-members.md`, PR D). The door suites read the
+(the design `minty-quail-manager-members`, local to the orchestrator's checkout and never committed, PR D). The door suites read the
 manager's `checkpoints` and stepped the door watch by hand on a city that never ticks.
 
 **Built.**

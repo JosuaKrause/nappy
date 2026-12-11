@@ -1,7 +1,7 @@
 # polite-tapir — A save's change is answered on the settled signal · 2026-11-23
 
 **What it is.** Pull request 3 of Fable's design for polite-tapir's standing layer breaks
-(`.claude/briefs/designs/polite-tapir-standing-rest.md` in the orchestrator's checkout, not tracked),
+(the design `polite-tapir-standing-rest` in the orchestrator's checkout, not tracked),
 section 4: the save indicator (a view) named the observers' `GameSave` for two values of its enum, and
 the view and the observers are siblings that name neither the other (inbox #904 in freckled-moose).
 

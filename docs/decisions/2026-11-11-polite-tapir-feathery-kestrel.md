@@ -2,7 +2,7 @@
 
 **What it is.** Placement step 4's last pull request (polite-tapir's `placement-by-construction.md`,
 step 4: the beats become rigged marbles), the design's pull request 4
-(`.claude/briefs/designs/placement-step4-rigged-marbles-design.md` in the orchestrator's checkout, not
+(the design `placement-step4-rigged-marbles-design` in the orchestrator's checkout, not
 tracked), built by Opus agents from the written design and the player's board answers, since
 Fable's quota was out; the player chose that it waits for Fable's review before it merges (inbox
 #1547), a hold the player lifted while Fable's
