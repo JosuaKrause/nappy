@@ -356,9 +356,10 @@ warning.
 **A slow or swapping machine is no reason to pause running agents** (inbox #2131 in calm-magpie).
 When the machine is sluggish, with swap nearly full or a high load, the orchestrator tells the
 player what uses the memory (which processes, the agents' game runs among them) and keeps the work
-moving: it pauses, stops or holds back no running agent because of it, and the engine limit on
-agents that run the game at once (the agent contract's "Scope") is what bounds the load. This is not
-the disk reserve's rule above, which stops *new* work and stays: a full disk stops a tool, a slow
+moving: it pauses or stops no running agent, and holds back no startable work, because of it. What
+bounds the load is the orchestrator's own plan of how many agents run the game at once, each agent
+running one Godot at a time (the agent contract's "Machine": keep engine runs short and
+sequential). Only the disk reserve's rule above stops new work: a full disk stops a tool, a slow
 machine only costs time.
 
 **One repo takes several agents at once when each works in its own worktree.** What makes it safe
@@ -583,8 +584,9 @@ to the player's correction:
 
 - **What a slow machine calls for instead of a pause** ("Running agents in parallel"): the player's
   words are that the orchestrator does not need to pause things (inbox #2131 in calm-magpie). The
-  orchestrator's readings, open to the player's overturn: that the rule covers stopping or holding
-  back a running agent too, not only a pause; that the engine limit is what bounds the load; and
+  orchestrator's readings, open to the player's overturn: that the rule covers stopping a running
+  agent too, not only a pause, and holding back startable work; that the orchestrator's plan of how
+  many agents run the game at once, each running one Godot at a time, is what bounds the load; and
   that the orchestrator tells the player what uses the memory rather than saying nothing.
 
 - **What happens where the records and playtests say nothing about a thing a refactor found**
