@@ -2285,6 +2285,8 @@ func _on_day_finished(result: GameEnums.DayResult) -> void:
 	if _step_out:
 		_step_out.cancel()
 	var end := _new_director().finish_day(result)
+	# Said for the browser check, which holds her walk until the day ends instead of timing it.
+	print("[Main] day ended: %s" % GameEnums.DayResult.keys()[result])
 	_facts.set_last_day_seconds(end.lasted_seconds())
 	if end.ends_a_section():
 		_finish_the_section(end)
