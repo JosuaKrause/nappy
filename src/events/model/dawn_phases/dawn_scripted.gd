@@ -17,7 +17,8 @@ func run(context: DawnContext) -> void:
 	var events := context.events()
 	var ground := context.ground()
 	var phase_ground := RuledLocationGround.new(day, context.day_seed(), map, events.standing(),
-			context.corridor(), LocationFit.new(day, map, context.builder(), ground),
+			context.corridor(), LocationFit.new(day, map, context.builder(), ground,
+					context.ground_she_starts_on()),
 			context.rules(), ground)
 	var weigh := func(def: EventDef, location: Location) -> float:
 		return _weight_in(def, location, day, map, ground)

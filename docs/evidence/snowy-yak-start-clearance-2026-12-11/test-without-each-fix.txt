@@ -1,0 +1,9 @@
+The suite tests/test_events_start_clearance.gd with one fix taken out of the change at a time (the other kept).
+
+Without the scripted rows' start (DawnScripted not handed where she steps out; the roadblock filter then read only lethal rows, so the roadblock case did not fire yet):
+FAIL  no lethal row of the day stands inside its clearance of a start on the spot a 'firefight' stood (1, clearance 390 px)
+249 checks, 1 failures
+
+Without the roadblock phase's start (RuledRoadblockGround not handed it), after the case reads the roadblock itself:
+FAIL  no lethal row of the day stands inside its clearance of a start on the spot a 'roadblock' stood (1, clearance 94 px)
+249 checks, 1 failures

@@ -1673,9 +1673,11 @@ field with its value before and after (`tests/shared_state.gd`).
   played through all 14 days with the real City, EventManager and ResistanceDirector, each day started
   by the real DayDirector, with time actually advancing. This is the check
   that catches "day 12 throws", which no amount of unit coverage does.
-- `test_events_start_clearance.gd` — a few runs' days (`tests/day_starts.gd`, each day started by the real
-  DayDirector and read on its first frame, nothing ticking): no lethal row, a waiting charging dog
-  included, stands inside its clearance of where she steps out, so no "!!" shows on her first frame.
+- `test_events_start_clearance.gd` — no lethal row, a waiting charging dog included, stands inside its
+  clearance of where she steps out, so no "!!" shows on her first frame: on a hand-drawn map for the
+  dog, on a generated day 13 for the firefight and the roadblock (each phase of the dawn is handed her
+  start), and over a few runs' days (`tests/day_starts.gd`, the one setup of a run's days that
+  `tests/full_run_rig.gd` shares, each day started by the real DayDirector and read on its first frame).
 
 These are the places a bug is invisible until it ruins a run, so they are the places with
 tests. Anything a screenshot would catch is checked with `tools/shot.sh` instead.

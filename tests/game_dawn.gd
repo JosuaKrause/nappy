@@ -35,6 +35,9 @@ var _tutorial: TutorialRoute = null
 var _undrawn := false
 var _rows: Array[EventDef] = []
 var _catalogue: EventCatalogue = null
+## Where the test puts her down (`she_starts_at()`), where it is not where the day does.
+var _starts_at := Vector2.INF
+var _start_is_said := false
 
 ## A dawn whose catalogue answers with some rows replaced: what the game's own rows are, but for the
 ## ones the test hands in, each taking the place of the catalogue's row of its id
@@ -42,11 +45,23 @@ var _catalogue: EventCatalogue = null
 ## (`row.redraft()...build()`), so the catalogue's own row is never written.
 class _Dawn extends DawnContext:
 	var _handed: Array[EventDef] = []
+	## Where she is put down where the test says so, else where the day puts her.
+	var _starts_at := Vector2.INF
+	var _start_is_said := false
 
 	func _init(rows: EventCatalogue, spec: DaySpec, seed_value: int, map: CityMap, walk: RouteSource,
 			calm: CalmAreas, builder: PlanBuilder, ground_of: Callable, handed: Array[EventDef]) -> void:
 		super(rows, spec, seed_value, map, walk, calm, builder, ground_of)
 		_handed = handed
+
+	## Puts her down at `at`, wherever the day would.
+	func put_her_down_at(at: Vector2) -> void:
+		_starts_at = at
+		_start_is_said = true
+
+	## Overrides DawnContext.ground_she_starts_on.
+	func ground_she_starts_on() -> Vector2:
+		return _starts_at if _start_is_said else super()
 
 	## Overrides DawnContext.catalogue_rows.
 	func catalogue_rows(kind: GameEnums.EventKind) -> Array[EventDef]:
@@ -128,6 +143,13 @@ func catalogue(rows: EventCatalogue) -> GameDawn:
 	_catalogue = rows
 	return self
 
+## Where she is put down, where the test puts her somewhere the day does not: what every phase
+## that stands a row keeps clear of (`DawnContext.ground_she_starts_on()`).
+func she_starts_at(at: Vector2) -> GameDawn:
+	_starts_at = at
+	_start_is_said = true
+	return self
+
 ## The row the roadblock phase stands beside the day's routes.
 func roadblock(row: EventDef) -> GameDawn:
 	_roadblock = row
@@ -148,6 +170,8 @@ func context() -> DawnContext:
 			_walk if _walk else RouteTree.for_day(_map, _spec.day_number(), _tutorial),
 			_calm if _calm else CalmAreas.of(_map), GamePlanBuilder.over(_map),
 			EventScheduler.row_ground, _rows)
+	if _start_is_said:
+		dawn.put_her_down_at(_starts_at)
 	dawn.use_the_run(_spent, _scars, _heat)
 	dawn.use_the_doors(_doors)
 	dawn.use_what_stands(_standing)

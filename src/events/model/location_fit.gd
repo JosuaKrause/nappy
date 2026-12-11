@@ -6,7 +6,8 @@ extends RefCounted
 ## closed street, the home block, a tree, the side of the sidewalk the row wants), and the
 ## candidate built on one of them as any placement is (`PlanBuilder.build()`: its
 ## facing and its path). A body and a lethal field are never offered the ground she is put down on
-## (`EventScheduler.clearance_around_her()`), on a day from where she steps out as on the escape.
+## (`EventScheduler.clearance_around_her()`): every dawn phase that stands a row on a location hands
+## it where she is put down, on a day from where she steps out as on the escape.
 ## Whether the candidate may stand
 ## is the rules' (`StreetInvalidation`). The day's ground is asked of the tiles of the locations
 ## asked about, once a tile and row, never of the whole city. Model: no node.

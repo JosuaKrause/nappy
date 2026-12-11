@@ -20,8 +20,11 @@ extends RoadblockGround
 ## - **Close by** is the walk her paths take, without leaving the circle of `TASK_ROW_CLOSE_BY` round
 ##   it, from the ground she touches it from (`close_by()`), with its own body standing.
 ##
+## **And never within the row's clearance of where she is put down** (`EventScheduler.clearance_around_her()`):
+## a tile that close to her start is not offered, as no other row of the day is.
+##
 ## Handed the task's row, the day, the map, the plan builder, the day's plan, the walk's ground,
-## its corridor and the day's rules. Model: no node.
+## its corridor, the day's rules and where she is put down. Model: no node.
 
 ## The widest a task's row is searched for round where she read its mark: a block and a street past
 ## the 576px circle round it (`ResistanceDirector.ROADBLOCK_WIDER_REACH`'s last ring), 1,024px. What
@@ -39,11 +42,16 @@ var _rules: StreetInvalidation
 ## The row's own ground for its role, as the day's ground answers it (`tile -> times offered`).
 var _own := {}
 var _shut := {}
+## Where she is put down, `Vector2.INF` where no walk's start decides.
+var _start := Vector2.INF
 
-## `ground` is the day's ground (`RowGround`), asked once for the row's own.
+## `ground` is the day's ground (`RowGround`), asked once for the row's own, and `start` is where
+## she is put down (`DawnContext.ground_she_starts_on()`).
 func _init(def: EventDef, day: int, map: CityMap, builder: PlanBuilder, events: DayEvents,
-		ground: RowGround, corridor: Corridor, rules: StreetInvalidation) -> void:
+		ground: RowGround, corridor: Corridor, rules: StreetInvalidation,
+		start := Vector2.INF) -> void:
 	_def = def
+	_start = start
 	_role = EventScheduler.role_for(def, day)
 	_map = map
 	_builder = builder
@@ -82,7 +90,7 @@ func offer(section: Location) -> EventPlan:
 	var fits: Array[Vector2i] = []
 	for y in range(tiles.position.y, tiles.end.y):
 		for x in range(tiles.position.x, tiles.end.x):
-			if _own.has(Vector2i(x, y)):
+			if _own.has(Vector2i(x, y)) and not _is_inside_her_clearance(Vector2i(x, y)):
 				fits.append(Vector2i(x, y))
 	fits.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		var da := (a - middle).length_squared()
@@ -98,6 +106,11 @@ func offer(section: Location) -> EventPlan:
 		if candidate and _rules.room(candidate, _role, tile, already, reach_context) == INF:
 			return candidate
 	return null
+
+## Whether `tile` is within the row's clearance of where she is put down.
+func _is_inside_her_clearance(tile: Vector2i) -> bool:
+	return _start != Vector2.INF and _map.tile_to_world(tile).distance_to(_start) \
+			<= EventScheduler.clearance_around_her(_def)
 
 ## Overrides RoadblockGround.covers.
 func covers(plan: EventPlan) -> Array[Vector2i]:

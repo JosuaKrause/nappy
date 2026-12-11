@@ -9,7 +9,6 @@ extends RefCounted
 ## and every day remaining winnable. It is the check that catches "day 12 throws" — which no amount
 ## of unit coverage does.
 
-const CITY_SCENE := preload("res://scenes/world/city.tscn")
 ## Long enough for the slowest mobile one-shot to finish its route.
 const SIMULATED_SECONDS := 25.0
 ## How many times real time the engine runs the physics ticks of a played day (`PhysicsTicks.pass_ticks()`),
@@ -34,51 +33,15 @@ func run(t: TestRunner, seed_value: int) -> void:
 ## `main` hands it (the city standing with her and the baby in it, `StandingCity`, the
 ## resistance and the day's clock), and played on real physics ticks.
 func _play_a_run(t: TestRunner, seed_value: int) -> void:
-	var run := RunCity.started_run(seed_value)
-	var city: City = RunCity.new_city(CITY_SCENE)
-	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(run.header().run_seed()))
+	var starts := DayStarts.of_the_run(t, seed_value)
+	var run := starts.run()
+	var city := starts.city()
+	var resistance := starts.resistance()
+	var clock := starts.clock()
 	# No player walks this run, so nothing would ever come within streaming reach. This suite is
 	# about a run's whole chain — one-shots, successors, scars — which is a property of the
 	# fourteen *plans*, so it puts every day in the world at once. See `EventManager`.
 	RunCity.events(city).stream_within(INF)
-
-	var resistance := ResistanceDirector.new()
-	resistance.use_bus(EventBus)
-	t.add_child(resistance)
-	resistance.set_process(false)
-	resistance.setup(Shipped.rows(), city.map(), run, RunCity.events(city),
-			city.streets(), city.fronts(), city, null, RunCity.spawn_siting(city))
-
-	# Her, in the tree as the scene has her, so the baby takes the stroller she rides in from her
-	# parent; and the day's clock, handed the run the way `main` hands it, so falling asleep on calm
-	# ground is remembered where the game remembers it (`DayController._remember_the_calm_she_found()`)
-	# once each day's start has handed it her and the home's map from the world it stood.
-	# Neither walks nor ticks: nobody steers her, `main` is what ticks the clock, and the baby's
-	# meters are not this suite's question — she settles when the rig says she does (`_settle()`).
-	var player := Stroller.new()
-	var camera := Camera2D.new()
-	camera.name = "Camera2D"
-	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
-	player.add_child(camera)
-	var baby := Baby.new()
-	baby.name = "Baby"
-	baby.use_bus(EventBus)
-	player.add_child(baby)
-	t.add_child(player)
-	player.set_physics_process(false)
-	baby.set_physics_process(false)
-	# The walls and the blackout see her for the whole run: crews paste for her and the last
-	# night's sabotage puts the lights out once she is clear of the station.
-	RunCity.show_her_to_the_walls_and_the_blackout(city, player)
-	var clock := DayController.new()
-	t.add_child(clock)
-	clock.setup(run)
-
-	var config := RunConfig.parse(PackedStringArray(), "", true)
-	var days := DayDirector.new(run.calendar(), run.facts(), run.attempt_spend())
-	days.use_the_world(null, resistance, clock)
-	days.use_worlds(StandingCity.new(city, player, baby))
 
 	var one_shots_seen := {}
 	var contacts_offered := 0
@@ -89,7 +52,7 @@ func _play_a_run(t: TestRunner, seed_value: int) -> void:
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 		t.check(run.header().day() == day,
 				"seed %d: the calendar is on day %d (%d)" % [seed_value, day, run.header().day()])
-		days.start(DaySpec.for_day(day, config.day_length_for(day)))
+		starts.start(day)
 		# Every area off today's tree is one she used earlier this act, the fenced park included —
 		# it is chosen from the areas handed over as used, so it holds no exemption here; a wiring
 		# that shut the wrong area fails on the day it does. Whether any day shuts one at all is
@@ -146,17 +109,13 @@ func _play_a_run(t: TestRunner, seed_value: int) -> void:
 			# the day is banked — only the perform half grants progress, and nothing offers it
 			# again at tomorrow's dawn. `current_step()` keeps naming the finished step until
 			# the next `start_day()`, so the index comparison is what ends the walk.
-			var offered: int = resistance.current_step().index
-			_touch(resistance)
-			while resistance.current_step() and resistance.current_step().index != offered:
-				offered = resistance.current_step().index
-				_touch(resistance)
+			starts.touch_the_steps_on_offer()
 
 		# A won day is one she settled on: on calm ground, through the baby's own falling asleep,
 		# which the clock hears and remembers (`RunCalendar.remember_where_she_settled()`) and the
 		# events hear too (the return patrols owed). What she used is what the next day of the act
 		# reads back through `DayDirector.start()` (`CityMap.set_spent_calm()`).
-		_settle(city, run, player, baby)
+		starts.settle()
 		t.check(clock.is_running(), "seed %d day %d: the day is still under way when she settles"
 				% [seed_value, day])
 		t.check(GivenRun.settled_on(run, day) != Vector2i(-1, -1),
@@ -181,34 +140,4 @@ func _play_a_run(t: TestRunner, seed_value: int) -> void:
 	t.check(days_with_a_crowd == Tuning.RUN_LENGTH_DAYS,
 			"seed %d: every day has its crowd (%d days)" % [seed_value, days_with_a_crowd])
 
-	clock.free()
-	player.free()
-	resistance.free()
-	city.free()
-
-## Completes the step on offer the way her touch does: through the contact's own completion
-## (`ContactPoint.complete_now()`), which the director hears.
-func _touch(resistance: ResistanceDirector) -> void:
-	var contact := resistance.contact()
-	if contact:
-		contact.complete_now()
-
-## Settles her on today's calm ground the way a won day does: she stands on the calm ground
-## (`CalmSpot.of()`) of the nearest calm area to home that she has not used this act and that today's
-## tree has not taken off, and the baby falls asleep there (`Baby.force_sleep()`, which announces it
-## as falling asleep does).
-func _settle(city: City, run: RunState, player: Stroller, baby: Baby) -> void:
-	var map := city.map()
-	var used := run.calendar().settled_this_act()
-	var home := map.home_world_position()
-	var best := Vector2.INF
-	for block: Vector2i in map.calm_blocks_now():
-		var anchor := map.anchor_of(block)
-		if used.has(anchor) or map.shut_calm().has(anchor) or anchor == map.fenced_park_block():
-			continue
-		var spot := CalmSpot.of(map, block)
-		if spot != Vector2.INF and spot.distance_to(home) < best.distance_to(home):
-			best = spot
-	if best != Vector2.INF:
-		player.global_position = best
-	baby.force_sleep()
+	starts.stand_down()
