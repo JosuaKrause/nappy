@@ -14,7 +14,7 @@ description: How a test is written — a suite tests the one module it is named 
 - **A suite, a rig, a fake and a probe are typed like the code they test**: a new suite opens with the typed runner header and carries no opt-out line.
 - **A test reads what it tests only through methods**, never another object's field.
 - **A test reaches the game the way the game does**: through methods and seams the game itself uses; a private read is a sign to look again.
-- **A hand-drawn map for one specific interaction; a generated map for a realistic walk or a measurement.**
+- **A mocked city for one specific interaction; a generated map for a realistic walk; a measurement across generated cities is no test; a failing seed is investigated, never swapped.**
 - **The suite exits clean**: a leak warning at shutdown is a real retain bug, and `tools/test.sh` fails the run on it.
 
 Test what a screenshot cannot see, and screenshot what a test cannot judge. How a change is
@@ -47,15 +47,27 @@ behaviour is what matters, and those are examples, not the only reasons
   in no time, where generating a city and planning a day is slow setup.
 - **Plain values and data are built as they are** (a position, a day's spec, a `Tuning`
   constant); only collaborators that do something are mocked (inbox #1159 in gray-dolphin).
-- **Which map a test uses depends on what it checks** (inbox #1172 in gray-dolphin). A test of one specific
-  interaction between her and her surroundings, an edge case, uses a hand-drawn map built to the
-  case, so no seed has to be searched for. A test of a realistic walk, and any measurement, uses a
-  real generated map: a realistic walk needs what only the generator guarantees (the whole street
-  network the crowd's lanes run on, a home, calm ground; on a hand map smaller than the full
-  11×11 blocks the crowd walks off the edge), and a measurement must come from a city the
-  generator can produce. The bullet only chooses the map: a suite that builds a `City` on either
-  kind and is not a direct test of the city gives its reason in its header, as the rule below
-  requires.
+- **Which map a test uses depends on what it checks** (inbox #1172 in gray-dolphin; inbox #2130 in
+  calm-magpie). A test of one specific interaction between her and her surroundings, an edge case,
+  uses a mocked city: the hand-drawn map built to the case, made as the realistic mock in two steps
+  ("A realistic mock is made in two steps"), so no seed is searched for and a change to the generator
+  cannot move the case. A test of a realistic walk uses a real generated map: it
+  needs what only the generator guarantees (the whole street network the crowd's lanes run on, a
+  home, calm ground; on a hand map smaller than the full 11×11 blocks the crowd walks off the edge).
+  A suite that builds a `City` on either kind and is not a direct test of the city gives its reason
+  in its header, as the rule below requires.
+- **A measurement across generated cities is not a test** (inbox #2130 in calm-magpie). A density, a
+  share or a spread read over many cities has no expected result to fail on, only a floor that one
+  seed's noise can cross, so it leaves the suite and becomes a measurement tool, which still reads
+  generated cities, since a measurement must come from a city the generator can produce (inbox #1172
+  in gray-dolphin). The rule the measurement stood in for is tested on a mocked city, where the
+  expected result is exact. A sweep that asserts an exact guarantee of every generated city (the
+  street network is connected, every day-1 city has a tutorial route) is a test of the generator, in
+  the generator's own suite.
+- **A failing seed is investigated and never swapped for one that passes** (inbox #2130 in
+  calm-magpie). A test that fails on its seed after a change fails because of the game, the rig or
+  the test, and finding which is the work, since a swapped seed can hide a defect the game has or a
+  check that passed by luck. A case that needs a seed to come out right is a case to mock.
 - **A suite a pull request touches for another reason is converted only as far as the pull
   request's change reaches** (inbox #1159 in gray-dolphin).
 - **A test reads what it tests only through methods** (inbox #1182 in gray-dolphin): a field becomes
@@ -182,7 +194,8 @@ the real build nor the step that read it off survives into the pull request.
   constants that encodes such a guarantee** survives every rebalance that respects it; and any defect **verify**'s "What each one
   cannot see" names, which has already shipped once.
 - **A test that is true by luck is worse than no test**: if it would pass with the code deleted,
-  or passes only on the seed it was written against, it is not holding anything.
+  or passes only on the seed it was written against, it is not holding anything; a seed that
+  fails is investigated, never swapped ("Which map a test uses", above).
 - **A check that asserts back what the test just set holds nothing**: it sets a field, then reads
   the field; it hands a fake a value, then reads the value off the fake. It can only be true, so
   it cannot fail (inbox #1097 in curly-rabbit).
@@ -245,6 +258,17 @@ the real build nor the step that read it off survives into the pull request.
 These rules above are the filer's or the orchestrator's proposals and readings, not the player's
 words, and hold until the player corrects them. The citation is the player's word each one extends:
 
+- **That a measurement across generated cities becomes a probe under `tests/probes/` or a script
+  under `tools/`**, the builder's choice per measurement, whose figures go to `docs/evidence/`
+  (**session-captures**) when the placement, the generator or the setting it reads changes; the
+  player said only that it is a measurement (inbox #2130 in calm-magpie).
+- **That a sweep asserting an exact guarantee for every generated city stays a test**, in the
+  generator's own suite, since it checks a rule exactly; the plainer alternative, that every check
+  over generated cities leaves the suite, is not chosen (inbox #2130 in calm-magpie).
+- **That the full runs (`test_full_run_a`, `_b` and `_c`) and `test_observers` keep their
+  generated city**, since they test the game's composition over a whole run, which a mocked city
+  cannot play; what the rule changes for them is that a failing seed is investigated (inbox #2130 in
+  calm-magpie).
 - **A check whose subject is another object's answers moves to that object's suite** ("A suite
   tests the one module it is named for"), a reading of "only mock what you do not want to test"
   (inbox #1159 in gray-dolphin).
