@@ -74,6 +74,27 @@ class TestChurnTests(unittest.TestCase):
         self.assertEqual(row.modules, ("src/a/door_planner.gd", "src/b/event_manager.gd"))
         self.assertEqual((row.test_commits, row.alone, row.module_commits), (1, 1, 3))
 
+    def test_a_collaborator_only_a_later_paragraph_mentions_is_not_paired(self) -> None:
+        self.repo.commit("src/a/city.gd", "src/b/door_planner.gd")
+        header = "## The door: `DoorPlanner`.\n##\n## It reads `City.buildings()` for the sites.\n\nvar x\n"
+        self.repo.commit("tests/test_door.gd", text=header)
+        row = self.rows()["tests/test_door.gd"]
+        self.assertEqual(row.modules, ("src/b/door_planner.gd",))
+
+    def test_a_suite_with_only_a_later_paragraph_naming_a_module_is_unpaired(self) -> None:
+        self.repo.commit("src/a/city.gd")
+        header = "## The four kinds of placement.\n##\n## It reads `City.buildings()` for the sites.\n\nvar x\n"
+        self.repo.commit("tests/test_kinds.gd", text=header)
+        row = self.rows()["tests/test_kinds.gd"]
+        self.assertEqual((row.pairing, row.modules), ("none", ()))
+
+    def test_a_gd_suite_is_never_paired_with_a_tools_script(self) -> None:
+        self.repo.commit("tools/scene-recipes.sh", "src/a/recipe.gd")
+        header = "## A recipe, run by `tools/scene-recipes.sh` and `Recipe`.\n\nvar x\n"
+        self.repo.commit("tests/test_recipe_task.gd", text=header)
+        row = self.rows()["tests/test_recipe_task.gd"]
+        self.assertEqual(row.modules, ("src/a/recipe.gd",))
+
     def test_a_suite_whose_header_names_no_module_is_unpaired_and_still_counted(self) -> None:
         self.repo.commit("src/a/thing.gd")
         self.repo.commit("tests/test_whole.gd", text="## Nothing named here.\n")

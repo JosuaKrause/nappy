@@ -11,11 +11,12 @@ Which modules a test is paired with, by the first rule that finds one:
   name    tests/test_<x>.gd is paired with every src/**/<x>.gd, and a tools test with tools/<x>.py or
           tools/<x>.sh (a _ in <x> also as -); then the same with each word of <x> made singular
           (events_scheduler as event_scheduler)
-  header  the modules the suite's own leading comment names (writing-tests asks a combined suite to
-          say which and why): a backticked src/ path, a backticked <name>.gd, or a backticked class
-          name (EventManager is event_manager.gd), read from the first block of `##` lines of a
-          .gd suite and the first 40 lines of a tools test; the churn of the modules is counted
-          together
+  header  the modules the suite's own leading comment names as what it tests (writing-tests asks a
+          combined suite to say which and why): a backticked src/ path, a backticked <name>.gd, or a
+          backticked class name (EventManager is event_manager.gd). A .gd suite is read from the first
+          paragraph of its `##` header (up to the first bare `##` line; later paragraphs only
+          mention collaborators) and pairs only with src/ modules, never a tools/ script; a tools test
+          is read from its first 40 lines. The churn of the modules is counted together
   none    the header names none: the suite is unpaired, and its own churn is still shown
 The pairing is printed beside each test so a reader knows how far to trust it; it is never read
 from what a test imports.
@@ -155,6 +156,8 @@ def header_of(test: str, root: Path) -> list[str]:
                 if block:
                     break
                 continue
+            if line.strip() == "##" and block:
+                break
             block.append(line)
         return block
     return lines[:HEADER_LINES]
@@ -175,7 +178,7 @@ def by_header(test: str, files: list[str], root: Path) -> tuple[str, ...]:
             for f in files:
                 if not is_module_file(f) or f == test or not (f == word or Path(f).name == Path(word).name):
                     continue
-                if test.endswith(".gd") or f.startswith("tools/"):
+                if not test.endswith(".gd") or f.startswith("src/"):
                     found.add(f)
     return tuple(sorted(found))
 
