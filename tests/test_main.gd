@@ -468,6 +468,8 @@ func run(t: TestRunner) -> void:
 	await _test_the_title_choice_survives_the_handover_to_the_escape(t)
 	await _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t)
 	await _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t)
+	await _test_focus_lost_while_the_title_goes_to_black_opens_the_pause_when_the_shot_ends(t)
+	await _test_a_skip_during_the_rise_leaves_no_cover_over_her_view(t)
 	await _test_a_run_on_another_seed_opens_on_the_shot(t)
 	await _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t)
 	await _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t)
@@ -1104,6 +1106,44 @@ func _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t: Te
 				% ["up" if lost_focus else "not up", lost_focus])
 		booted.free_all()
 		seat.end()
+
+## **A window that loses focus in the 0.4 s the title takes to go to black gets its pause when the
+## shot ends**, as one lost in the shot does: the press has been made and no shot runs yet, so the
+## loss is remembered and no pause opens over the fade.
+func _test_focus_lost_while_the_title_goes_to_black_opens_the_pause_when_the_shot_ends(
+		t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
+			MapCache.source())
+	var main := booted.main
+	var pause := _one(main, "PauseScreen") as PauseScreen
+	await Boot.press_title_button(t, main)
+	t.check(Boot.a_fade_stands(main), "the title is going to black under the fade")
+	main.get_node("ReturnWindow").notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	t.check(not pause.is_open(), "no pause opens over the fade")
+	await Boot.wait_for_the_opening_shot(main)
+	t.check(not pause.is_open(), "nor over the shot")
+	await Boot.skip_the_opening_shot(main)
+	await Boot.UI.frames(t)
+	t.check(pause.is_open(), "the pause is up when the shot ends")
+	booted.free_all()
+	seat.end()
+
+## **A skip during the park's rise from black leaves no cover over her view**, in the frame the key
+## lands: the fade is told the shot is over (`main` hands it the shot it begins), so the tint does not
+## stay over the normal picture for what is left of the rise.
+func _test_a_skip_during_the_rise_leaves_no_cover_over_her_view(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
+			MapCache.source())
+	var main := booted.main
+	await Boot.press_title(t, main, "Tap", true)
+	await Boot.UI.frames(t)
+	t.check(Boot.morning_fade_cover(main) > 0.0, "the park is still coming up from black")
+	await Boot.skip_the_opening_shot(main)
+	t.check(Boot.morning_fade_cover(main) == 0.0, "the skip leaves no cover over her view")
+	booted.free_all()
+	seat.end()
 
 ## **A run plays its seed's own city, and day 1 opens on its opening shot on any seed**, since every
 ## generated city is laid round its tutorial route. The suite's city source is the cache of the

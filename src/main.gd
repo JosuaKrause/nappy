@@ -172,7 +172,8 @@ var _morning_fade: MorningFade
 ## The tutorial park's ground in world pixels while day 1's opening shot holds its squirrels in the
 ## world (`EventManager.keep_live_within()`); empty otherwise.
 var _opening_shot_park := Rect2()
-## Whether the window lost focus while the opening shot ran, so the pause opens when it ends.
+## Whether the window lost focus while the title went to black or the opening shot ran, so the pause
+## opens when the shot ends.
 var _focus_lost_in_the_shot := false
 var _title: TitleScreen
 ## The small corner symbol a change in the save state shows — see `SaveIndicator`'s own doc. Raised
@@ -1532,6 +1533,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	# The day waits for the shot's end: the title leaves the tree paused, and a resumed day's brief
 	# unpauses it as it is dismissed (`SummaryScreen.dismiss()`), so it is stopped again here.
 	get_tree().paused = true
+	print("[Main] opening shot begun")
 	var line := OpeningShot.line_for(route)
 	var crowd := _crowd_now()
 	var shot := OpeningShot.new()
@@ -2799,6 +2801,11 @@ func _pause_on_focus_lost() -> void:
 	# `_summary.is_showing()` already excludes every screen the escape raises (a section's brief,
 	# a lost section's outcome screen and the epilogue) on exactly the same terms it excludes a
 	# day's own summary and ending — nothing escape-specific to add here, unlike Esc.
+	# The title stays up, going to black, for the morning fade's first phase and the shot is put up
+	# only under the black: a loss in that gap is remembered as one in the shot is.
+	if is_instance_valid(_morning_fade):
+		_focus_lost_in_the_shot = true
+		return
 	if _pause.is_open() or _title.is_open() or _walk_in.is_walking() \
 			or (_summary and _summary.is_showing()):
 		return

@@ -531,7 +531,7 @@ func _test_a_resumed_day_one_plays_the_opening_shot_once_its_brief_is_continued(
 		t.check(_on_disk().get("day_under_way") == false,
 				"the save does not say the day is under way while the shot runs")
 
-		Boot.skip_the_opening_shot(main)
+		await Boot.skip_the_opening_shot(main)
 		await Boot.UI.frames(t)
 		t.check(_running_shot(main) == null and not t.get_tree().paused,
 				"skipping the shot hands her the day, the tree running")
