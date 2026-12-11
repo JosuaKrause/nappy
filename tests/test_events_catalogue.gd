@@ -948,6 +948,32 @@ func _test_every_row_declares_its_thought(t: TestRunner) -> void:
 		if not def.thought().is_declared():
 			undeclared.append(def.id())
 	t.check(undeclared.is_empty(), "every row declares its thought (not declared: %s)" % ", ".join(undeclared))
+	# A row that raises a thought says what she calls the thing, a name `Texts` has, and a loud one the sound it makes.
+	var unnamed: Array[String] = []
+	var voiceless: Array[String] = []
+	for def in _every_row_and_copy():
+		if not def.thought().raises():
+			continue
+		var called := def.thought().called_as()
+		if not Texts.THING_NAMES.has(called):
+			unnamed.append(def.id())
+		if (def.thought().is_to_avoid() or def.thought().is_harmless_with_room()) != Texts.THING_SOUNDS.has(called):
+			voiceless.append(def.id())
+	t.check(unnamed.is_empty(), "every row that raises a thought is called something she has a name for (not: %s)"
+			% ", ".join(unnamed))
+	t.check(voiceless.is_empty(), "and exactly the loud ones have a sound she says (not: %s)" % ", ".join(voiceless))
+	# A door she may walk through says which it is, the key its hint's line is chosen by.
+	t.check(Shipped.rows().by_id("checkpoint_hut").thought().called_as() == WalkThroughHutWatcher.HUT
+			and Shipped.rows().by_id("checkpoint_post").thought().called_as() == WalkThroughHutWatcher.POST,
+			"the checkpoint's hut and the alley's post say which door they are")
+	var nameless_doors: Array[String] = []
+	for def in _every_row_and_copy():
+		if def.detains_again() and not [WalkThroughHutWatcher.HUT, WalkThroughHutWatcher.POST].has(def.thought().called_as()):
+			nameless_doors.append(def.id())
+	t.check(nameless_doors.is_empty(), "every door she may walk through says which it is, as `validate()` requires (not: %s)"
+			% ", ".join(nameless_doors))
+	t.check(ThoughtSpec.to_avoid().called(&"dog").crossed_for().fine_across().called_as() == &"dog",
+			"a refinement of a named thought keeps the name")
 	var bare := EventDraft.new("bare_row").build()
 	t.check(not bare.thought().is_declared() and not bare.thought().raises(),
 			"a draft that does not declare builds a row that is not declared and raises none")
@@ -970,19 +996,20 @@ func _every_row_and_copy() -> Array[EventDef]:
 
 ## **A row that is none of a thing to avoid raises no noise thought, and the rows a lesson is taught on declare what
 ## the lesson needs**: the dog walker is crossed for, the market stall is fine from across the street, the man
-## shouting is timed, the food cart is the pinch, the crash seal is a thing to avoid and nothing more.
+## shouting is crossed for, the food cart is the pinch, the crash seal is a thing to avoid and nothing more.
 func _test_the_rows_a_lesson_is_taught_on_declare_what_it_needs(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	t.check(rows.by_id("dog_walker").thought().may_be_crossed_for(), "the dog walker may be crossed for")
 	t.check(rows.by_id(TutorialLessons.NOISE_PASSED_WIDE).thought().may_be_called_fine_across(),
 			"the market stall may be called fine from across the street")
-	t.check(rows.by_id(TutorialLessons.PACES_HER_SIDEWALK).thought().may_be_timed(), "the man shouting may be timed")
+	t.check(rows.by_id(TutorialLessons.PACES_HER_SIDEWALK).thought().may_be_crossed_for(),
+			"the man shouting may be crossed for: his own thought is to cross (inbox #2080 in dappled-otter)")
 	t.check(rows.by_id(TutorialLessons.A_PINCH).thought().is_harmless_with_room(), "the food cart is harmless with room")
 	t.check(rows.by_id(TutorialLessons.SHUTS_HER_SIDEWALK).thought().is_harmless_quiet(),
 			"the delivery van that shuts her sidewalk is harmless and quiet")
 	var crash := rows.by_id("car_accident").thought()
-	t.check(crash.is_to_avoid() and not crash.may_be_crossed_for() and not crash.may_be_timed(),
-			"the crash seal is a thing to avoid, never crossed for and never timed")
+	t.check(crash.is_to_avoid() and not crash.may_be_crossed_for() ,
+			"the crash seal is a thing to avoid and never crossed for")
 
 ## **A row that declares a harmless thought has a solid body**: the thought says she passes it on its own sidewalk and
 ## leaves it room, which is a claim about a thing in her way, and a figure who walks through no body is none.

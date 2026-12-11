@@ -1,0 +1,18 @@
+{
+ "walks": 450,
+ "same": 443,
+ "caseChanged": 7,
+ "timeOnly": 0,
+ "byChange": {
+  "walk_wide/between/homeless_yeller -> walk_wide/keep_away/homeless_yeller": 7
+ }
+}
+CASE-CHANGED WALKS
+2 LINE 56: walk_wide/between/homeless_yeller | walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | way_to_park/-/-  =>  walk_wide/keep_away/homeless_yeller | walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | way_to_park/-/-
+2 LINE 64: walk_wide/between/homeless_yeller | walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | way_to_park/-/-  =>  walk_wide/keep_away/homeless_yeller | walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | way_to_park/-/-
+2 LINE 122: walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | walk_wide/between/homeless_yeller | way_to_park/-/-  =>  walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | walk_wide/keep_away/homeless_yeller | way_to_park/-/-
+2 LINE 129: walk_past/fine_room/food_cart | walk_wide/between/homeless_yeller | walk_past/fine_quiet/construction | way_to_park/-/-  =>  walk_past/fine_room/food_cart | walk_wide/keep_away/homeless_yeller | walk_past/fine_quiet/construction | way_to_park/-/-
+2 LINE 1045: walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | walk_wide/between/homeless_yeller | way_to_park/-/-  =>  walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | walk_wide/keep_away/homeless_yeller | way_to_park/-/-
+2 LINE 1201: walk_wide/between/homeless_yeller | walk_past/fine_room/food_cart | way_to_park/-/-  =>  walk_wide/keep_away/homeless_yeller | walk_past/fine_room/food_cart | way_to_park/-/-
+2 LINE 1288: walk_wide/between/homeless_yeller | walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | way_to_park/-/-  =>  walk_wide/keep_away/homeless_yeller | walk_past/fine_room/food_cart | walk_wide/not_that_way/car_accident | way_to_park/-/-
+TIME-ONLY WALKS:

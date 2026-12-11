@@ -14,6 +14,7 @@ class _Events extends EventManager:
 		thing.body_at = at
 		thing.loudest_rate = rate
 		thing.loudest_reach = reach
+		thing.heard = reach
 		_loud.append(thing)
 
 	## Overrides EventManager.rows_in_sight.
@@ -55,6 +56,7 @@ func run(t: TestRunner) -> void:
 	_test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_near(t)
 	_test_a_point_stands_across_only_within_the_far_sidewalk(t)
 	_test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t)
+	_test_the_pass_is_summed_along_the_lane(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -136,9 +138,10 @@ func _test_a_point_stands_across_only_within_the_far_sidewalk(t: TestRunner) -> 
 	t.check(not street.stands_across(_her_line() + Vector2(-100.0, 40.0)), "nor one in an alley beside her side, as near as the far curb")
 	t.check(not street.stands_across(_her_line() + Vector2(64.0, 40.0)), "nor one on the carriageway")
 
-## **A far stretch a loud thing's field reaches is no way across**: a thing in sight louder than the walking decay
-## at the lane of the stretch furthest from it, whichever side of the street it stands on and whether it stands abreast
-## of the stretch or past its end, shuts crossing; one under the decay, or out of reach, does not.
+## **A far stretch a loud thing's field reaches is no way across**: a thing in sight whose field on the lane of the stretch
+## furthest from it would raise her meter over a walk past (`FarSidewalk.pass_net_beside()` above zero: louder than the
+## walking decay, for a steady thing), whichever side of the street it stands on and whether it stands abreast of the
+## stretch or past its end, shuts crossing; one under the decay, or out of reach, does not.
 func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) -> void:
 	var map := _street()
 	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 8), GameEnums.TileType.CROSSING)
@@ -160,3 +163,32 @@ func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) ->
 		t.check(street.is_a_way_across(events, crossings, 0.0, 320.0) == bool(one[4]),
 				"crossing %s a way across with %s" % ["is" if bool(one[4]) else "is not", one[0]])
 		events.free()
+
+## **The pass's net is summed along the lane** (`FarSidewalk.pass_net_beside()`): a thing whose field falls off with the distance
+## (`1 - (d / reach)^2`, as a row's does) stands on her own sidewalk reaching 200 px, so the far lane is 160 px from it: its field
+## there is 0.36 of the rate at the nearest point and 0.24 of the rate on average over the stretch of the lane inside its reach (120 px
+## each way). A rate whose nearest point is over the walking decay and whose average is under it nets no rise, and one whose average
+## is over nets a rise: a net read from the nearest point alone would give the first the other sign.
+func _test_the_pass_is_summed_along_the_lane(t: TestRunner) -> void:
+	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
+	var at := _her_line() + Vector2(-16.0, 100.0)
+	var lane := street.farthest_far_lane_from(at)
+	var along := street.along_of(at)
+	# [rate, a beat of this length (zero for a steady thing), whether the pass nets a rise, wording]
+	var cases: Array[Array] = [
+		[20.0, 0.0, false, "steady, 7.2 at the nearest point and 4.8 on average"],
+		[30.0, 0.0, true, "steady, 10.8 at the nearest point and 7.2 on average"],
+		[32.0, 5.0, false, "pulsing, 7.2 at the nearest point once its beat is averaged and 4.8 along the lane"],
+		[44.0, 5.0, true, "pulsing, 9.9 at the nearest point once its beat is averaged and 6.6 along the lane"],
+	]
+	for one in cases:
+		var thing := FakeEvent.new()
+		thing.body_at = at
+		thing.loudest_rate = float(one[0])
+		thing.loudest_reach = 200.0
+		thing.heard = 200.0
+		thing.loudest_falls_off = true
+		thing.pulse_length = float(one[1])
+		var net := street.pass_net_beside(thing, lane, along - 200.0, along + 200.0)
+		t.check((net > 0.0) == bool(one[2]), "a falling field %s nets %s (%.1f)" % [one[3], "a rise" if bool(one[2]) else "no rise", net])
+		thing.free()

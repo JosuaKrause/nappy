@@ -609,7 +609,7 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 ## **What a thought about a thing in sight asks of the events**: the rows with a picture any part of which is in
 ## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_the_whole_of()`), the solid bodies whose
 ## centre stands on a stretch, never one that only reaches it (`bodies_centred_on()`), and of a live row what its field
-## is at the top of its beat at a point (`loudest_at()`) and whether it beats (`beats()`).
+## is at the top of its beat at a point (`loudest_at()`).
 func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it(t: TestRunner) -> void:
 	var events := _stage.events()
 	var her := CrowdLanes.arterial_pavement(_stage.map())
@@ -628,7 +628,6 @@ func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_who
 			"a stretch the body only reaches has none centred on it")
 	t.check(cyclist.loudest_at(cyclist.body_position()) > 0.0 and cyclist.loudest_at(her + Vector2(5000.0, 0.0)) == 0.0,
 			"a row with a field is loud at its own feet and silent far off")
-	t.check(cyclist.beats() == (cyclist.pulses_every() > 0.0), "it beats when its row pulses")
 	events.visible_view().look(VisibleView.around(her + Vector2(5000.0, 5000.0), null).camera_view(), null)
 	t.check(not events.rows_in_sight().has(hut) and not events.sees_the_whole_of(hut),
 			"and out of her view it is neither in sight nor wholly seen")

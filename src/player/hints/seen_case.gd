@@ -1,6 +1,6 @@
 class_name SeenCase
 extends RefCounted
-## **The cases a thing in sight is sorted into**, as `HintKind` is the list of hints: four to avoid
+## **The cases a thing in sight is sorted into**, as `HintKind` is the list of hints: three to avoid
 ## (a thing whose noise reaches her way) and three harmless (a thing that does not), and `NONE` for a
 ## thing that is named by no case (a quiet thing off her sidewalk, a body that leaves her no room, which
 ## cross the street answers). `SeenThings` is the one place that decides a thing's case; `HintWords`
@@ -11,10 +11,9 @@ extends RefCounted
 ## obstacles to avoid and which are harmless (the plan's section 3.3).
 
 enum Kind {
-	## Loud, reaches her way, the far sidewalk is past its reach and open, a crosswalk is near.
+	## Loud, reaches her way, a walk past it on the far sidewalk leaves her no higher than she began, that sidewalk is open
+	## and a crosswalk is near.
 	CROSS,
-	## Loud, reaches her way and the far sidewalk too, its field beats, and she meets it.
-	BETWEEN,
 	## Loud, reaches her way, and none of the above.
 	KEEP_AWAY,
 	## Loud, stands on the street straight ahead, and her way turns off before its noise reaches her.
@@ -34,8 +33,6 @@ static func id_of(kind: Kind) -> StringName:
 	match kind:
 		Kind.CROSS:
 			return &"cross"
-		Kind.BETWEEN:
-			return &"between"
 		Kind.KEEP_AWAY:
 			return &"keep_away"
 		Kind.NOT_THAT_WAY:
@@ -50,13 +47,13 @@ static func id_of(kind: Kind) -> StringName:
 
 ## The cases whose thing is one to avoid: its thought carries the sound lines.
 static func to_avoid() -> Array[Kind]:
-	return [Kind.CROSS, Kind.BETWEEN, Kind.KEEP_AWAY, Kind.NOT_THAT_WAY]
+	return [Kind.CROSS, Kind.KEEP_AWAY, Kind.NOT_THAT_WAY]
 
 ## The cases whose thing is harmless: its thought is the picture alone.
 static func harmless() -> Array[Kind]:
 	return [Kind.FINE_FAR, Kind.FINE_ROOM, Kind.FINE_QUIET]
 
-## Whether the thought comes down early once the thing is behind her: the three whose thing is
+## Whether the thought comes down early once the thing is behind her: the two whose thing is
 ## passed on her way. *Not that way* and the harmless ones stand their time.
 static func ends_behind_her(kind: Kind) -> bool:
-	return kind == Kind.CROSS or kind == Kind.BETWEEN or kind == Kind.KEEP_AWAY
+	return kind == Kind.CROSS or kind == Kind.KEEP_AWAY

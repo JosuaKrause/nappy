@@ -51,9 +51,8 @@ func _test_a_decimal_and_a_clock_reading_never_split(t: TestRunner) -> void:
 	var decimal := "The distance was 1.5 miles today."
 	t.check(SentenceLines.break_for_label(decimal, narrow) == decimal,
 			"a period followed by a digit, not a space, never ends a sentence — \"1.5\" stays whole")
-	var clock := "She started crying after 0:10. There is no settling her now."
-	t.check(SentenceLines.break_for_label(clock, narrow)
-				== "She started crying after 0:10.\nThere is no settling her now.",
+	var clock := "She started crying after 0:10. " + _settling()
+	t.check(SentenceLines.break_for_label(clock, narrow) == "She started crying after 0:10.\n" + _settling(),
 			"a period followed by a space still ends a sentence even right after a clock reading")
 	narrow.free()
 
@@ -75,20 +74,22 @@ func _test_a_too_narrow_multi_sentence_text_breaks_between_every_sentence(t: Tes
 
 # -------------------------------------------------------- the two pinned stills ---
 
+## The crying reason's second sentence, whatever words `Texts` gives it.
+func _settling() -> String:
+	return Texts.DAY_LOST_CRYING.substr(Texts.DAY_LOST_CRYING.find(". ") + 2)
+
 ## *(2026-09-27, the player: "if a text has multiple sentences like \"She started crying after
-## 0:10. There is no settling now.\" the newline comes after the period".)* The exact line quoted
-## is the title `SummaryModel.day_over()` builds from `DayController`'s `"She started crying.
-## There is no settling her now."` with the clock worked into the first sentence — see
-## `SummaryModel._clock_line()`'s own doc.
+## 0:10. There is no settling now.\" the newline comes after the period".)* The line quoted
+## is the title `SummaryModel.day_over()` builds from `Texts.DAY_LOST_CRYING` with the clock worked into the first
+## sentence — see `SummaryModel._clock_line()`'s own doc.
 func _test_a_day_lost_to_crying_pins_the_players_own_two_lines(t: TestRunner) -> void:
 	var summary: DaySummary = SUMMARY_SCENE.instantiate()
 	t.add_child(summary)
-	var end := DayEnd.new(GameEnums.DayResult.LOST_CRYING,
-			"She started crying. There is no settling her now.", 10.0)
+	var end := DayEnd.new(GameEnums.DayResult.LOST_CRYING, Texts.DAY_LOST_CRYING, 10.0)
 	var run := RunState.new()
 	summary.show_summary(SummaryModel.day_over(run, end), RunFlow.Mode.DAY_OVER)
 	var title: Label = summary.get_node("Root/Center/Lines/Title")
-	t.check(title.text == "She started crying after 0:10.\nThere is no settling her now.",
+	t.check(title.text == "She started crying after 0:10.\n" + _settling(),
 			"the day summary's title breaks after the first sentence's own period, exactly where " +
 			"the player's own example put it")
 	summary.queue_free()

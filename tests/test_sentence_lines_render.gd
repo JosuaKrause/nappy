@@ -25,7 +25,7 @@ func run(t: TestRunner) -> void:
 	for kind: CityExit.Kind in Texts.FINALE_BODY.keys():
 		_check_label(t, Texts.FINALE_BODY[kind], body, "finale body %d" % kind)
 	_check_label(t, Texts.RESUMED_DAY_LOST, note, "the resumed-day note")
-	_check_label(t, "She started crying after 0:10. There is no settling her now.", title,
+	_check_label(t, "She started crying after 0:10. " + Texts.DAY_LOST_CRYING.substr(Texts.DAY_LOST_CRYING.find(". ") + 2), title,
 			"the lost-day title")
 	var hard_fails: Dictionary = Texts.HARD_FAIL_TEXT
 	var hard_fail_run := RunState.new()
@@ -37,7 +37,7 @@ func run(t: TestRunner) -> void:
 		var crying_end := DayEnd.new(GameEnums.DayResult.LOST_CRYING, Texts.crying_reason(group), 190.0)
 		var crying_line := SummaryModel.day_over(hard_fail_run, crying_end).title_text()
 		_check_label(t, crying_line, title, "the crying day's title for the %s" % group)
-	_check_label(t, "Dusk. You are still out.", title, "the dusk title")
+	_check_label(t, Texts.DAY_LOST_DUSK, title, "the dusk title")
 	summary.queue_free()
 
 	var run := RunState.new()

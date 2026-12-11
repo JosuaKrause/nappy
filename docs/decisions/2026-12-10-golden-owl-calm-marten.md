@@ -25,7 +25,9 @@ Run bare over the current docs the check first flagged 44 tokens. Read one by on
 
 **Deliberate, marked `lint-allow` on their own lines** (each names a file the sentence means not to exist, or an invented example): `docs/GRAPHICS.md` says the old `delivery_van_end.svg` was never authored; `docs/REVIEW.md` shows the old naming of a review item by an example name of a file long closed; `.claude/skills/playtest-feedback/SKILL.md` shows `stack-in-front.md` as the form of a short descriptive name.
 
-**Left for the files' owners, with the sentence**: `docs/EVENTS.md` names a closed review item (`docs/review/2026-09-25-hand-a-note-to-the-man.md`, gone since its items were closed), which no path edit can mend without changing what the row cites, and `.claude/skills/orchestrating/references/worktrees-and-disk.md` names `save.json`, the player's save under `user://` (the fix is `user://save.json`). Both files were another open pull request's when this was built, so a lint of the tree names them until that change lands.
+**Fixed once the other pull requests merged**: `docs/EVENTS.md` pointed at a review item closed as superseded (`docs/review/2026-09-25-hand-a-note-to-the-man.md`), and now names the record `docs/decisions/2026-09-13-M137.md`, which holds the question; `.claude/skills/orchestrating/references/worktrees-and-disk.md` named `save.json` bare and now names `user://save.json`.
+
+**No rule covers the three deliberate examples**: one follows "old" (a file said never to have been authored), one stands in parentheses after the form of a review item's name, one in parentheses after "a short descriptive name". A rule wide enough for all three (a name in parentheses, a name after "old") would let through a real stale path in the same position, so each keeps its `lint-allow`.
 
 ## Rejected
 

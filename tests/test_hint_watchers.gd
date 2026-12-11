@@ -183,8 +183,10 @@ class _Way extends WayBack:
 class _Door extends FakeEvent:
 	var _names: Array[StringName] = []
 
-	func _init(names: Array[StringName]) -> void:
+	func _init(names: Array[StringName], called := &"") -> void:
 		_names = names
+		if called != &"":
+			thought_spec = ThoughtSpec.none().called(called)
 
 	## Overrides FakeEvent.silhouette.
 	func silhouette() -> Array[StringName]:
@@ -334,6 +336,7 @@ func run(t: TestRunner) -> void:
 	_test_the_crosswalk_is_laid_the_way_the_street_she_stands_on_runs(t)
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
+	_test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t)
 	_test_the_hut_asks_only_for_a_thing_with_a_picture(t)
 	_test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t)
 	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
@@ -1361,6 +1364,27 @@ func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
 	other.free()
 	events.free()
 
+## **The hut watcher says what she calls the door, as the door's row says it** (`ThoughtSpec.called()` on `checkpoint_hut`
+## and `checkpoint_post`, not a comparison of pictures): a checkpoint's hut is a hut, and the guard alone at an alley's post is
+## a post, so the words say what is true of the place (the post has no hut to walk through).
+func _test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t: TestRunner) -> void:
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var hut := _Door.new(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT), Shipped.rows().by_id("checkpoint_hut").thought().called_as())
+	var post := _Door.new(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST), Shipped.rows().by_id("checkpoint_post").thought().called_as())
+	var watcher := WalkThroughHutWatcher.new(events)
+	watcher.begin_walk(null)
+	t.check(watcher.called() == &"", "before a door is met she calls nothing")
+	events.show_doors([hut] as Array[EventInstance])
+	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.called() == WalkThroughHutWatcher.HUT,
+			"a checkpoint's hut is called a hut")
+	watcher.begin_walk(null)
+	events.show_doors([post] as Array[EventInstance])
+	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.called() == WalkThroughHutWatcher.POST,
+			"an alley's post is called a post")
+	hut.free()
+	post.free()
+	events.free()
+
 ## **A thing with no silhouette puts no bubble up**: a door that is shown as nothing asks nothing.
 func _test_the_hut_asks_only_for_a_thing_with_a_picture(t: TestRunner) -> void:
 	var no_names: Array[StringName] = []
@@ -1642,8 +1666,7 @@ func _seeing(thing: _Door, her: Vector2) -> _Seen:
 	return seen
 
 func _avoid(seen: _Seen, where: SeenThings.Where) -> SeenThingWatcher:
-	var cases: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.BETWEEN, SeenCase.Kind.KEEP_AWAY,
-			SeenCase.Kind.NOT_THAT_WAY]
+	var cases: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY, SeenCase.Kind.NOT_THAT_WAY]
 	var watcher := SeenThingWatcher.new(seen.things, HintKind.Kind.WALK_WIDE, cases, where)
 	watcher.begin_walk(null)
 	return watcher

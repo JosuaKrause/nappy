@@ -57,9 +57,9 @@ share a picture or two looks share a silhouette.
 at most one sign"; inbox #2066 in velvet-kestrel), and its line goes in `docs/EVENTS.md`, "What each thought
 teaches": the lesson, and how its picture, sign and words teach it. **Every row declares its thought**
 (`row.thought(...)`, and `EventDef.validate()` refuses a row that does not): `ThoughtSpec.to_avoid()` with the answers true of
-it (`.crossed_for()`, `.timed()`, `.fine_across()`), `harmless_with_room()`, `harmless_quiet()`, or `none()` for a figure who is
+it (`.crossed_for()`, `.fine_across()`), `harmless_with_room()`, `harmless_quiet()`, or `none()` for a figure who is
 neither to avoid nor to point at and for every row that has a warning or a thought of its own; its reason stands in a
-`# **Thought**:` comment above the line. `SeenThings` names a thing only by the cases its row declares, and no thought comes from
+`# **Thought**:` comment above the line; a row that raises one also says what she calls the thing (`.called(&"key")`, a key of `Texts.THING_NAMES`, and of `Texts.THING_SOUNDS` where it is loud), and `validate()` refuses one that does not. `SeenThings` names a thing only by the cases its row declares, and no thought comes from
 a rule that sorts every row alike, which is the generalizing the player objected to (inbox #2066 in velvet-kestrel).
 
 How a row is drawn is a `LookSpec` (`EventDef.look()`): its picture, the picture it warns in,

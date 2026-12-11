@@ -81,17 +81,29 @@ limit falls and how a task is cut to it:
   capturing pictures are separate agents on the one pull request, each briefed from the brief
   file, the review threads and what the one before it left. A measurement
   or a capture is what makes an agent huge, since every run's output stays in its context.
-- One mechanism per build: a change that reaches several mechanisms, or whose reading list runs
-  past a handful of files, is split into pull requests, or into agents on one pull request.
+- One mechanism per pull request, and one fresh builder per pull request (inbox #2106 in
+  azure-stork). A mechanism is one thing a change does that works on its own: the steps after it are
+  not needed for it to work, and it can be reverted without breaking what came before it (one rule,
+  one check, one cue, one tool). Its pull request carries its tests, its docs, any hook row it
+  needs, its record and its queue move, so a rule and the hook row that enforces it are one
+  mechanism; a refactor that has to move several files at once is one mechanism when it is one move.
+  The brief's first line names it. A change that reaches several mechanisms, or whose reading list
+  runs past a handful of files, is split into pull requests, one brief each, and never into several
+  builders that each take a part of one pull request; a fresh agent that takes over a cold or dead
+  builder's pull request replaces it and is not a second builder.
 - The brief names every probe, suite and evidence rig the work needs, with its command, so no
   turns go on finding them.
 - A cold agent's follow-up goes to a fresh agent briefed from the brief file, the review threads
   and what the one before it left, and so does new work for an agent past the size a resume is
   refused at (**orchestrating**, "What the orchestrator keeps").
-- A builder stays with its pull request through merges of `main` while it is warm
-  (**orchestrating**'s cold-resume rule), since that work reuses the context it built.
-- A plan split across several pull requests is built by a fresh agent per pull request, each
-  briefed with its part, not by the agent that wrote the plan.
+- A builder stays with its pull request through its review fixes and merges of `main` while it is
+  warm (**orchestrating**'s cold-resume rule), since that work reuses the context it built; it does
+  not take the next pull request.
+- A plan with several steps (the debate's `plan.md`, an entry with several items) is cut into its
+  steps before any builder is spawned, each step's mechanism named and one brief per step (inbox
+  #2106 in azure-stork); no builder is handed the whole plan. Each pull request gets a fresh
+  builder briefed with its part, not the agent that wrote the plan and not the builder of the step
+  before. Each brief's text is written when its step starts.
 - A brief names the files and the records to read and does not ask for the whole history,
   so a fresh agent's start stays small.
 - A reviewer is fresh per pull request and is resumed, while warm, for that pull request's
@@ -108,3 +120,7 @@ player's correction:
   are the player's (inbox #1298 in merry-badger; inbox #1917 in feathery-pelican).
 - **That a brief names the layer its work belongs to**, made in **designing-classes**
   (plush-kestrel).
+- **What a mechanism is, and when a later step's brief is written**: the filer's definition and
+  reading, in "Sizing the task", beside the split by a handful of files, which is the filer's too.
+  The player's words are the rule, one mechanism and one fresh builder per pull request, with a
+  plan's steps split into briefs before anyone is spawned (inbox #2106 in azure-stork).

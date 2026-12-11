@@ -1,7 +1,7 @@
 extends RefCounted
 ## `SeenThings`: what she has seen ahead and the case each thing is to her way. A street is laid on a
 ## stand-in map, the events are a stand-in that shows the fakes set on it and which of them are wholly in
-## view, and each thing is a `FakeEvent` that answers the field, the body and the beat the case is
+## view, and each thing is a `FakeEvent` that answers the field and the body the case is
 ## read from, so no city, no row and no view is built.
 
 ## Events that show the things set on them and the ones among them wholly in view.
@@ -35,10 +35,10 @@ func run(t: TestRunner) -> void:
 	_test_each_case_is_read_off_the_field_the_body_and_the_beat(t)
 	_test_first_sight_is_the_whole_box_or_half_a_second_of_it(t)
 	_test_only_what_is_ahead_is_seen(t)
+	_test_a_thing_carries_what_its_row_calls_it(t)
 	_test_a_thing_named_by_no_case_is_never_offered(t)
 	_test_a_spent_thing_is_not_offered_until_given_back(t)
 	_test_the_where_asked_picks_her_sidewalk_or_elsewhere(t)
-	_test_between_is_for_a_beat_that_reaches_the_far_sidewalk_too(t)
 	_test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t)
 	_test_a_body_far_past_the_noise_does_not_shut_crossing(t)
 	_test_not_that_way_is_not_said_of_a_thing_on_a_shut_street(t)
@@ -58,9 +58,10 @@ func run(t: TestRunner) -> void:
 	_test_a_thing_is_named_only_by_the_cases_its_row_declares(t)
 	_test_a_harmless_row_is_never_told_as_noise(t)
 	_test_a_row_is_told_only_by_the_answers_it_declares(t)
+	_test_crossing_answers_where_the_pass_on_the_far_sidewalk_nets_no_rise(t)
+	_test_crossing_reads_the_whole_pass_and_not_the_nearest_point_of_it(t)
 	_test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t)
 	_test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turns_to_it(t)
-	_test_a_man_who_paces_a_beat_is_told_by_his_beat_and_not_by_the_way_he_faces(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -128,7 +129,7 @@ func _route_that_turns_off() -> FakeLineRoute:
 	return route
 
 func _all() -> Array[SeenCase.Kind]:
-	return [SeenCase.Kind.CROSS, SeenCase.Kind.BETWEEN, SeenCase.Kind.KEEP_AWAY, SeenCase.Kind.NOT_THAT_WAY,
+	return [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY, SeenCase.Kind.NOT_THAT_WAY,
 			SeenCase.Kind.FINE_FAR, SeenCase.Kind.FINE_ROOM, SeenCase.Kind.FINE_QUIET]
 
 func _case_of(thing: FakeEvent, map: FakeStreetMap) -> SeenCase.Kind:
@@ -138,6 +139,19 @@ func _case_of(thing: FakeEvent, map: FakeStreetMap) -> SeenCase.Kind:
 	events.free()
 	thing.free()
 	return found.case() if found != null else SeenCase.Kind.NONE
+
+## **A thing carries the key its row says she calls it**, taken when it is sorted, so her words name the thing the
+## row declares and no other.
+func _test_a_thing_carries_what_its_row_calls_it(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 1000.0)
+	thing.thought_spec = ThoughtSpec.to_avoid().called(&"leaf_blower")
+	_everywhere(thing, events)
+	var found := _walking(map, events, _her(2)).nearest(_all())
+	t.check(found != null and found.called() == &"leaf_blower", "the thing is called what its row says")
+	events.free()
+	thing.free()
 
 func _test_nothing_is_offered_before_her_first_step(t: TestRunner) -> void:
 	var map := _street()
@@ -169,15 +183,6 @@ func _test_each_case_is_read_off_the_field_the_body_and_the_beat(t: TestRunner) 
 			"a loud one whose field is under the walking decay at her furthest lane is fine, with room")
 	t.check(_case_of(_thing(on_her_lane, 10.0, 1000.0), map) == SeenCase.Kind.KEEP_AWAY,
 			"one that reaches her way with no crosswalk near is keep away")
-	var beats := _thing(on_her_lane, 10.0, 1000.0)
-	beats.beating = true
-	t.check(_case_of(beats, map) == SeenCase.Kind.BETWEEN, "and the same thing with a beat is between")
-	var overtaken := _thing(on_her_lane, 10.0, 1000.0)
-	overtaken.beating = true
-	overtaken.travels = true
-	overtaken.travelling_at = Vector2.DOWN * 30.0
-	t.check(_case_of(overtaken, map) == SeenCase.Kind.KEEP_AWAY,
-			"a beating thing walking the way she goes cannot be passed between its beats: keep away")
 	var far := _thing(Vector2(float(CityMap.period() + 5) * _tile - 16.0, _her(7).y), 3.0, 1000.0)
 	t.check(_case_of(far, map) == SeenCase.Kind.FINE_FAR, "a loud one on the far sidewalk, short of her way, is fine, far")
 	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
@@ -214,25 +219,6 @@ func _is_offered(thing: FakeEvent, route: TutorialRoute, map: FakeStreetMap, her
 	events.free()
 	thing.free()
 	return offered
-
-## **A man who paces a beat is told by his beat, wherever in his pace he stands**: loud in bursts, he is *between* whichever
-## way he faces, where a dog walker beating along the way she goes is not to be passed between his beats and is *keep away*.
-func _test_a_man_who_paces_a_beat_is_told_by_his_beat_and_not_by_the_way_he_faces(t: TestRunner) -> void:
-	var map := _street()
-	var on_her_lane := _her(7) + Vector2(-16.0, 0.0)
-	var pacer := _thing(on_her_lane, 10.0, 1000.0)
-	pacer.beating = true
-	pacer.pacing = true
-	pacer.travels = true
-	pacer.travelling_at = Vector2.DOWN * 30.0
-	t.check(_case_of(pacer, map) == SeenCase.Kind.BETWEEN,
-			"a man who paces a beat, walking the way she goes, is told by his beat: between")
-	var walker := _thing(on_her_lane, 10.0, 1000.0)
-	walker.beating = true
-	walker.travels = true
-	walker.travelling_at = Vector2.DOWN * 30.0
-	t.check(_case_of(walker, map) == SeenCase.Kind.KEEP_AWAY,
-			"a dog walker beating along the way she goes is keep away")
 
 func _test_first_sight_is_the_whole_box_or_half_a_second_of_it(t: TestRunner) -> void:
 	var map := _street()
@@ -318,28 +304,6 @@ func _test_the_where_asked_picks_her_sidewalk_or_elsewhere(t: TestRunner) -> voi
 	near.free()
 	far.free()
 
-## **Between is for a beat that reaches the far sidewalk too** (the plan's 3.3): a field that stops short of
-## it leaves the far sidewalk to walk, so it is keep away where crossing is no answer, and cross where it is.
-func _test_between_is_for_a_beat_that_reaches_the_far_sidewalk_too(t: TestRunner) -> void:
-	var map := _street()
-	var on_her_lane := _her(7) + Vector2(-16.0, 0.0)
-	var stops_short := _thing(on_her_lane, 10.0, 100.0)
-	stops_short.beating = true
-	t.check(_case_of(stops_short, map) == SeenCase.Kind.KEEP_AWAY,
-			"a beating thing whose field stops short of the far sidewalk, with no crosswalk, is keep away, not between")
-	var reaches := _thing(on_her_lane, 10.0, 1000.0)
-	reaches.beating = true
-	t.check(_case_of(reaches, map) == SeenCase.Kind.BETWEEN, "one whose beat reaches the far sidewalk is between")
-	var lone := FakeStreetMap.new()
-	lone.lay_a_street(Vector2i(CityMap.period(), CityMap.period() + 4), 24, true)
-	for y in range(CityMap.period() + 4, CityMap.period() + 28):
-		for x: int in [CityMap.period() + 4, CityMap.period() + 5]:
-			lone.lay(Vector2i(x, y), GameEnums.TileType.BUILDING)
-	var no_far_side := _thing(on_her_lane, 10.0, 1000.0)
-	no_far_side.beating = true
-	t.check(_case_of(no_far_side, lone) == SeenCase.Kind.KEEP_AWAY,
-			"on a street with no far sidewalk there is none for a beat to reach: keep away")
-
 ## **Crossing is shut only by a body that leaves her no room on the far sidewalk**, not by any solid body
 ## along it: a narrow one leaves her room (and so the thing is cross), a wide one does not (keep away).
 func _test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t: TestRunner) -> void:
@@ -351,7 +315,6 @@ func _test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t: TestRun
 	for width in cases:
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 		var dog := _thing(on_her_lane, 10.0, 100.0)
-		dog.beating = true
 		var body := _thing(far_edge if width[0] == 8.0 else Vector2(float(CityMap.period() + 5) * _tile, _her(7).y), 0.0, 0.0)
 		body.solid = true
 		body.solid_extent = width[0]
@@ -372,7 +335,6 @@ func _test_a_body_far_past_the_noise_does_not_shut_crossing(t: TestRunner) -> vo
 	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var dog := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 100.0)
-	dog.beating = true
 	var stall := _thing(Vector2(float(CityMap.period() + 5) * _tile, _her(7).y + 10.0 * _tile), 0.0, 0.0)
 	stall.solid = true
 	stall.solid_extent = 40.0
@@ -428,7 +390,7 @@ func _test_not_that_way_is_not_said_of_a_thing_on_a_shut_street(t: TestRunner) -
 			"the same thing where that street is shut is named by no case")
 
 ## **Day 2's crash in the route's mouth stays *not that way***: the row declares a thing to avoid and nothing more
-## (never crossed for, never timed), and *not that way* is open to every such row, where the street straight on is open
+## (never crossed for), and *not that way* is open to every such row, where the street straight on is open
 ## to her or the thing is what shuts it. A row declared harmless, or none, never gets it, however loud its field.
 func _test_not_that_way_is_open_to_every_row_that_declares_a_thing_to_avoid(t: TestRunner) -> void:
 	var thing_row := CityMap.period() + 12
@@ -514,7 +476,6 @@ func _test_a_thing_where_the_route_changes_side_is_cross_from_its_side_and_fine_
 	for k in places.size():
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 		var thing := _thing(_her(9) + Vector2(-16.0, 0.0), 10.0, 100.0)
-		thing.beating = true
 		_everywhere(thing, events)
 		var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
 		things.begin_walk(route)
@@ -585,8 +546,8 @@ func _test_a_harmless_row_is_never_told_as_noise(t: TestRunner) -> void:
 	t.check(_case_of(cart, map) == SeenCase.Kind.NONE, "a harmless row whose field reaches her way is named by no case")
 
 ## **The answers a row declares are the only ones it is told by**, one test a fallback, each through the real row:
-## a thing that comes at her faster than she walks is *keep away* and never *cross*, the night raid is *keep away* and
-## never *between*, a burning building and a food cart across the street are named by no case.
+## a thing that comes at her faster than she walks is *keep away* and never *cross*, the night raid, the man shouting where the far sidewalk is in his noise, the loudspeaker mast and the
+## steam are *keep away*, a burning building and a food cart across the street are named by no case.
 func _test_a_row_is_told_only_by_the_answers_it_declares(t: TestRunner) -> void:
 	var map := _street()
 	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
@@ -601,15 +562,16 @@ func _test_a_row_is_told_only_by_the_answers_it_declares(t: TestRunner) -> void:
 		comes_at_her.thought_spec = Shipped.rows().by_id(id).thought()
 		t.check(_case_of(comes_at_her, map) == SeenCase.Kind.KEEP_AWAY,
 				"'%s' is keep away where the dog walker is cross, and never cross" % id)
-	var beating := _thing(on_her_lane, 10.0, 1000.0)
-	beating.beating = true
-	beating.thought_spec = Shipped.rows().by_id("homeless_yeller").thought()
-	t.check(_case_of(beating, map) == SeenCase.Kind.BETWEEN, "fixture: a thing whose row is timed and whose field beats is between")
-	for id: String in ["night_raid", "protest", "busker", "ice_cream_van", "dog_walker", "cafe_tables"]:
-		var raid := _thing(on_her_lane, 10.0, 1000.0)
-		raid.beating = true
-		raid.thought_spec = Shipped.rows().by_id(id).thought()
-		t.check(_case_of(raid, map) == SeenCase.Kind.KEEP_AWAY, "'%s' in reach is keep away and never between" % id)
+	var yeller := _thing(on_her_lane, 10.0, 100.0)
+	yeller.thought_spec = Shipped.rows().by_id("homeless_yeller").thought()
+	t.check(_case_of(yeller, map) == SeenCase.Kind.CROSS,
+			"fixture: the man shouting, whose row is crossed for, is cross where the far sidewalk is free of his noise")
+	for id: String in ["homeless_yeller", "basement_steam", "night_raid", "protest", "busker", "ice_cream_van", "dog_walker",
+			"cafe_tables"]:
+		var reaching := _thing(on_her_lane, 10.0, 1000.0)
+		reaching.thought_spec = Shipped.rows().by_id(id).thought()
+		t.check(_case_of(reaching, map) == SeenCase.Kind.KEEP_AWAY,
+				"'%s' whose noise reaches the far sidewalk too is keep away, a case of its own for none" % id)
 	var fire := _thing(on_her_lane, 0.0, 0.0)
 	fire.thought_spec = Shipped.rows().by_id("burning_building").thought()
 	t.check(_case_of(fire, map) == SeenCase.Kind.NONE, "a burning building on her sidewalk is named by no case")
@@ -622,6 +584,56 @@ func _test_a_row_is_told_only_by_the_answers_it_declares(t: TestRunner) -> void:
 	var dog := _thing(across_at, 3.0, 1000.0)
 	dog.thought_spec = Shipped.rows().by_id("loose_dog").thought()
 	t.check(_case_of(dog, map) == SeenCase.Kind.NONE, "and the loose dog, which declares no fine-from-across, is not")
+
+## **Crossing is an answer where a walk past on the far sidewalk raises her meter no higher than it began**
+## (`FarSidewalk.pass_net_beside()`: the field averaged over a whole beat against the walking decay, summed over the
+## lane inside its reach), not where the top of its beat is under the decay: a pulsing thing whose top is above the decay
+## on the far lane but whose mean is under it is still *cross* (she calms on the way past; inbox #2080 in dappled-otter),
+## and one whose mean is over is *keep away*. The test is shared by every row that declares crossing, so each is asked;
+## a row that does not declare it is *keep away* whatever it hears. The rates sit either side of the line a pulse of
+## 0.625 makes of the decay (6 / 0.625 = 9.6).
+func _test_crossing_answers_where_the_pass_on_the_far_sidewalk_nets_no_rise(t: TestRunner) -> void:
+	var map := _street()
+	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
+	var on_her_lane := _her(7) + Vector2(-16.0, 0.0)
+	var crossed_for: Array[String] = ["homeless_yeller", "dog_walker", "busker", "market_stall", "leaf_blower", "ice_cream_van",
+			"cafe_tables"]
+	var every: Array[String] = crossed_for.duplicate()
+	every.append_array(["basement_steam", "night_raid"])
+	var line := Tuning.EXCITEMENT_DECAY_WALKING / EventInstance.PULSE_MEAN
+	for id in every:
+		for pulsing: bool in [true, false]:
+			for rate: float in [line - 0.1, line + 0.1]:
+				var thing := _thing(on_her_lane, rate, 200.0)
+				thing.pulse_length = 5.0 if pulsing else 0.0
+				thing.thought_spec = Shipped.rows().by_id(id).thought()
+				var net_is_no_rise := (rate * (EventInstance.PULSE_MEAN if pulsing else 1.0)) <= Tuning.EXCITEMENT_DECAY_WALKING
+				var expected := SeenCase.Kind.CROSS if crossed_for.has(id) and net_is_no_rise else SeenCase.Kind.KEEP_AWAY
+				t.check(_case_of(thing, map) == expected, "'%s' %s at %.1f on the far sidewalk is %s" % [
+						id, "pulsing" if pulsing else "steady", rate, SeenCase.id_of(expected)])
+
+## **The pass's net is the sum along the lane, not the field at its nearest point**: a thing whose field falls off with the
+## distance (as a row's does: `1 - (d / reach)^2`) is heard loudest where the far lane comes nearest it and less along the rest of the
+## lane, so a thing whose nearest point is over the walking decay but whose pass nets no rise is *cross*, and one whose pass nets a
+## rise is *keep away*. The thing stands on her own sidewalk, reaching 200 px: the far lane is 160 px from it, its field there
+## 0.36 of the rate at the nearest point and 0.24 of the rate on average over the lane inside its reach.
+func _test_crossing_reads_the_whole_pass_and_not_the_nearest_point_of_it(t: TestRunner) -> void:
+	var map := _street()
+	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
+	var on_her_lane := _her(7) + Vector2(-16.0, 0.0)
+	# [rate, a beat of this length (zero for a steady thing), expected case, wording]
+	var cases: Array[Array] = [
+		[20.0, 0.0, SeenCase.Kind.CROSS, "steady, 7.2 at the nearest point and 4.8 on average"],
+		[30.0, 0.0, SeenCase.Kind.KEEP_AWAY, "steady, 10.8 at the nearest point and 7.2 on average"],
+		[32.0, 5.0, SeenCase.Kind.CROSS, "pulsing, 7.2 at the nearest point once its beat is averaged and 4.8 along the lane"],
+		[44.0, 5.0, SeenCase.Kind.KEEP_AWAY, "pulsing, 9.9 at the nearest point once its beat is averaged and 6.6 along the lane"],
+	]
+	for one in cases:
+		var thing := _thing(on_her_lane, float(one[0]), 200.0)
+		thing.loudest_falls_off = true
+		thing.pulse_length = float(one[1])
+		thing.thought_spec = Shipped.rows().by_id("homeless_yeller").thought()
+		t.check(_case_of(thing, map) == one[2], "a falling field %s is %s" % [one[3], SeenCase.id_of(one[2])])
 
 ## **A thing that goes away while its thought stands** is given back by the id taken when it was sorted.
 func _test_a_thing_that_goes_away_is_still_given_back(t: TestRunner) -> void:
@@ -663,7 +675,6 @@ func _test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_si
 	for k in bodies_at.size():
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 		var dog := _thing(_her(5) + Vector2(-16.0, 0.0), 10.0, 100.0)
-		dog.beating = true
 		var body := _thing(bodies_at[k], 0.0, 0.0)
 		body.solid = true
 		body.solid_extent = 40.0
@@ -691,7 +702,7 @@ func _test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_si
 func _test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t: TestRunner) -> void:
 	var map := _street()
 	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
-	var answered: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.BETWEEN, SeenCase.Kind.KEEP_AWAY]
+	var answered: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]
 	for with_a_stall: bool in [false, true]:
 		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 		var dog := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 100.0)
@@ -781,7 +792,7 @@ func _test_not_that_way_is_said_only_of_a_thing_on_the_street_straight_on(t: Tes
 
 ## What a beating loud thing in a junction's box is, to her standing at `her_tile` (the middle of the tile) with the route's line
 ## changing side and going on along her street: the route's line is sorted against, since no sidewalk of hers runs straight
-## on from a corner, a box or the carriageway; her own sidewalk straight on would pass the thing between its beats.
+## on from a corner, a box or the carriageway; her own sidewalk straight on would pass the thing by.
 func _sorted_standing_on(her_tile: Vector2i, map: FakeStreetMap, thing_tile := Vector2i.ZERO, reach := 100.0) -> SeenCase.Kind:
 	var p := CityMap.period()
 	var route := FakeLineRoute.new()
@@ -790,7 +801,6 @@ func _sorted_standing_on(her_tile: Vector2i, map: FakeStreetMap, thing_tile := V
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var in_box := thing_tile if thing_tile != Vector2i.ZERO else Vector2i(p + 3, p + 16)
 	var thing := _thing(WorldMap.centre_of(in_box), 10.0, reach)
-	thing.beating = true
 	_everywhere(thing, events)
 	var things := SeenThings.new(events, map, NearestCrossing.new(map), FakeOpenStreet.new())
 	things.begin_walk(route)
@@ -804,8 +814,8 @@ func _sorted_standing_on(her_tile: Vector2i, map: FakeStreetMap, thing_tile := V
 ## side and going on along her street, she stands on a junction's corner (a sidewalk tile no street runs along), in its box
 ## (a road tile no street runs along) or on the carriageway (a road tile a street runs along), and a beating thing stands in
 ## the box. From each it is sorted against the route's line, which its beat reaches (*keep away*), and not against a
-## sidewalk of hers straight on, which would pass it between its beats (the plan's "never keep away" is for a thing that does not
-## beat, which this one does, so the setup differs on purpose). The corner fails with the condition as the tile's type alone, the
+## sidewalk of hers straight on, which would pass it (the plan's "never keep away" is for a thing that does not
+## reach the line, which this one does, so the setup differs on purpose). The corner fails with the condition as the tile's type alone, the
 ## carriageway (where the thing is one the line reaches and the carriageway straight on does not) with the street's run alone.
 func _test_a_thing_is_sorted_where_she_stands_only_on_a_sidewalk_of_a_street(t: TestRunner) -> void:
 	var p := CityMap.period()

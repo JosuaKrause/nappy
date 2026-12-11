@@ -1,0 +1,25 @@
+# tally.js (the olive-yak step 2 counts) on the day 1 mid-place instant-reader runs, main (ad63282b0) | this branch
+
+## LINE
+main:
+{"walks":450,"cross":447,"keepAway":3,"kaAfterCross":0,"kaInPlace":3,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":27,"back":0,"firstAsk":0,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":415,"cross":5},"ntwNext":"0/0/0"}
+branch:
+{"walks":450,"cross":449,"keepAway":1,"kaAfterCross":0,"kaInPlace":1,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":27,"back":0,"firstAsk":0,"twoTexts":0}
+{"ntwRows":{},"yeller":{"keep_away":184,"cross":236},"ntwNext":"0/0/0"}
+
+## CROSSING
+main:
+{"walks":450,"cross":447,"keepAway":3,"kaAfterCross":0,"kaInPlace":3,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":1,"back":0,"firstAsk":220,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":416,"cross":4},"ntwNext":"0/0/0"}
+branch:
+{"walks":450,"cross":449,"keepAway":1,"kaAfterCross":0,"kaInPlace":1,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":1,"back":0,"firstAsk":247,"twoTexts":0}
+{"ntwRows":{},"yeller":{"keep_away":334,"cross":86},"ntwNext":"0/0/0"}
+
+## HIS
+main:
+{"walks":450,"cross":447,"keepAway":3,"kaAfterCross":0,"kaInPlace":3,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":1,"back":0,"firstAsk":220,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":413,"cross":8},"ntwNext":"0/0/0"}
+branch:
+{"walks":450,"cross":449,"keepAway":1,"kaAfterCross":0,"kaInPlace":1,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":1,"back":0,"firstAsk":247,"twoTexts":0}
+{"ntwRows":{},"yeller":{"keep_away":187,"cross":234},"ntwNext":"0/0/0"}
