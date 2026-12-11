@@ -125,7 +125,7 @@ func _far_stretch(from_px: float, to_px: float) -> Rect2:
 
 ## Whether crossing is an answer: a far sidewalk whose stretch from `from_px` to `to_px` along the street has
 ## every tile open and no body centred on it that leaves her no room (a checkpoint's hut, post or boom always
-## shuts it), no thing in her sight louder than the walking decay on it (`_is_loud_on_the_far_stretch()`), and a
+## shuts it), no thing in her sight whose noise a walk along it would leave her higher for (`_is_loud_on_the_far_stretch()`), and a
 ## crosswalk within ten tiles (`crossings`). The stretch is the one she would walk: the whole of her own sidewalk's
 ## for a body shutting it, abreast of a noise for a thing to avoid.
 func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: float, to_px: float) -> bool:
