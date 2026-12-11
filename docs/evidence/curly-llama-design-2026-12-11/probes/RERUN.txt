@@ -1,0 +1,61 @@
+How the curly-llama design's numbers are made again (design: ../design.md)
+
+The patch
+  experiments-curly-llama.patch applies to 648fb22c4 (git apply; git apply -R takes it off). It is scratch and is never
+  committed. It adds to SeenThings a flag for every thing the box test refuses (a thing to avoid on the street straight on,
+  open to her, whose top-of-beat noise is over the walking decay somewhere on the junction box her route's line turns in),
+  the variants below behind the environment variable EXP_CORNER, and to tests/probes/walk_thoughts_by_seed.gd two printed
+  lines a walk: GRAZE (every loud thing to avoid whose top-of-beat noise was over the walking decay on her, with the
+  thoughts said about it and its rim) and CORNER (every flagged thing: the box, what lands on her, the rim, and what her
+  way would read moved 6, 12, 16 and 18 px away from the thing and 18 px toward it).
+
+EXP_CORNER
+  diag      flags and prints only; every thought is main's (runs/control-main-d*.txt.gz, made with the patch reversed,
+            say the same thoughts at the same seconds on their 21 walks)
+  keep      candidate A keyed on the box test: keep away for every flagged thing, counted under the row's own count
+  keepown   the same under a count of its own (walk_wide/corner/<row>)
+  keepway   candidate A keyed on her walked way: keep away only where the thing is over the decay somewhere on the way the
+            probe's walker walks (the probe hands the way in; the game has no reader of it)
+  name      candidate B's timing: the not-that-way thought as it was said before the box test (the 1.2 s wait and all)
+
+One run (one Godot at a time; the script waits while two other game Godot processes run)
+  ./chain.sh <worktree> <variant> <day> <LINE|CROSSING,HIS> <tag> [aside px] [react s] [seeds...]
+  no seeds: the gates' three ranges 1:150 1000:1149 1150:1299; NAME=flagged names the file of a long seed list
+  aside 18 is the wall place, -18 the curb place; output runs/d<day>-<tag>-<variant>-<seeds>.txt (kept gzipped here)
+
+The runs kept in runs/
+  d1-mid-instant-line-diag-{1-150,1000-1149,1150-1299}   450 line walks, day 1, main's thoughts
+  d2-mid-instant-line-diag-...                            450 line walks, day 2
+  d1-mid-instant-xh-diag-...                              450 crossing and 450 his-side walks, day 1
+  d<day>-mid-instant-line-{keep,keepown,keepway,name}-flagged   each variant on the line walker's flagged seeds
+      day 1: 2,17,18,23,33,65,82,121,134,148,1001,1006,1030,1078,1087,1093,1099,1107,1109,1117,1119,1128,1130,1137,1159,
+             1163,1164,1175,1177,1191,1194,1196,1200,1217,1228,1264,1265,1288,1294
+      day 2: 26,42,147,1027,1051,1151,1158,1189,1219,1232
+  d1-mid-instant-xh-{keep,name,keepway}-flagged           each variant on the 86 seeds either of those walkers flags
+  d<day>-{wall,curb}-instant-line-{diag,keepway,name}-flagged   the line walker's flagged seeds at the wall and the curb
+  control-main-d1, control-main-d2                        the unpatched probe on day 1 seeds 2,121,148,1001,1163,1264
+                                                          (three walkers) and day 2 seeds 26,147,1158
+
+Counting (node, from this folder; every script reads .txt and .txt.gz)
+  node corner-count.js corners <files>        one row per CORNER line, then the flagged seeds per day
+  node corner-count.js grazes <files>         GRAZE lines tallied
+  node corner-count.js shows <files>          the gates' counts that still exist
+  node corner-shape.js <files>                for each grazed corner, whether the box's other crossing avoids it
+  node silent-grazes.js <day> <LINE|CROSSING|HIS> <files>   things whose noise was over the decay on her with no thought
+  node gate-compare.js <day> <walker> <files A> -- <files B>   walks whose SHOWS lines differ (SHOW=n prints n of them)
+  node <evidence>/recount.js <day> <walker> <files>         the gates' own recount (docs/evidence/olive-yak-not-that-way-open-2026-12-09/)
+  e.g. node gate-compare.js 1 LINE runs/d1-mid-instant-line-diag-1*.txt.gz -- runs/d1-mid-instant-line-keepway-flagged.txt.gz
+
+Not comparable seed by seed: the committed gate runs under docs/evidence/olive-yak-not-that-way-open-2026-12-09/gates/.
+They were made before the man shouting's thought changed case on main, so 419 of 450 day-1 line walks say other thoughts
+today; every candidate here is compared with the diag runs above instead.
+
+Counts the revised design adds (after the critique), all from the kept runs
+  the leaf blower by the first junction: node corner-count.js corners runs/d1-mid-instant-xh-diag-1*.txt.gz, the
+      leaf_blower rows (25 CROSSING and 15 HIS walks over the decay; "+16" is the walked way moved 16 px away)
+  seed 40's trail: gzcat runs/d1-mid-instant-xh-diag-1-150.txt.gz | grep -E "^(DOGTHOUGHT|REACH|HISCROSS|SHOWS|GRAZE|CORNER) day 1 seed 40 "
+  the dog walker's own noise by walker (450 LINE, 441 CROSSING, 1 HIS walks):
+      gzcat runs/d1-mid-instant-xh-diag-1*.txt.gz | grep -c "^GRAZE day 1 seed [0-9]* \[bare\] CROSSING: dog_walker "
+      (HIS likewise; LINE on runs/d1-mid-instant-line-diag-1*.txt.gz)
+  silent landings by the row: silent-grazes.js, the sum of each row's rowSilentAllWalk (106 day 1 LINE, 205 day 2 LINE)
+  keep on the two other walkers: node gate-compare.js 1 HIS runs/d1-mid-instant-xh-diag-1*.txt.gz -- runs/d1-mid-instant-xh-keep-flagged.txt.gz
