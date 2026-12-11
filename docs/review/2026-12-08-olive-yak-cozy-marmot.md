@@ -1,6 +1,6 @@
 # olive-yak — Judge the sheet of every thought cloud · 2026-12-10
 
-Open `docs/evidence/leafy-goose-her-words-sheet-2026-12-10/sheet.png` (or the pull request's embedded copy): every thought cloud the game can raise, at its real size, with the words her thought says under it today, the lesson it teaches and, at the bottom, every row that raises none with why. This is the picture of the player's second statement (inbox #2066 in velvet-kestrel): for every possible bubble, what it teaches.
+Open `docs/evidence/olive-yak-pictures-2026-12-11/sheet.png` (or the pull request's embedded copy): every thought cloud the game can raise, at its real size, with the words her thought says under it today, the lesson it teaches and, at the bottom, every row that raises none with why. This is the picture of the player's second statement (inbox #2066 in velvet-kestrel): for every possible bubble, what it teaches.
 
 The questions a look answers:
 

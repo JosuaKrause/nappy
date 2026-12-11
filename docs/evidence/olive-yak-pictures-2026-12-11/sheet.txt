@@ -1,0 +1,115 @@
+== Hints that are not about a thing seen
+the way to the park | the hint's own picture | sign: none | "I should take her to a park. She'll sleep there." | lesson: the goal is a park, and that one is it
+the wrong way, arrow left | the hint's own picture | sign: ui/hint_sign_turn | "Wrong way. The park must be to the left." | lesson: the park is that way
+use the crosswalk, a street running up the screen | the hint's own picture | sign: none | "I shouldn't walk in the road. I'll use the crosswalk." | lesson: the road is for cars, cross on the stripes
+use the crosswalk, a street running across the screen | the hint's own picture | sign: none | "I shouldn't walk in the road. I'll use the crosswalk." | lesson: the road is for cars, cross on the stripes
+cross the street, to the right | the hint's own picture | sign: ui/hint_sign_move | "The sidewalk is blocked. I should cross the street." | lesson: a blocked sidewalk is answered on the other one
+cross the street, down | the hint's own picture | sign: ui/hint_sign_move | "The sidewalk is blocked. I should cross the street." | lesson: a blocked sidewalk is answered on the other one
+turn back, a way back is true | the hint's own picture | sign: ui/hint_sign_turn | "The way is blocked. I'd better turn back." | lesson: this street is shut, go back
+turn back, no way back is true | the hint's own picture | sign: none | "I can't get through here." | lesson: this street is shut
+the chalk mark | the hint's own picture | sign: ui/hint_sign_question | "Hmm, what is that chalk mark?" | lesson: go and look
+the checkpoint hut (also with a post in sight) | checkpoints/hut_south | sign: none | "I can walk through the guard hut." | lesson: you may pass this door
+the guard at an alley's post, no hut in sight | checkpoints/guard_standing | sign: none | "The guard will let me through." | lesson: you may pass this door
+== Things to avoid: the picture beside three sound lines
+loudspeaker, keep_away | events/mast | sign: ui/hint_sign_noise | "That loudspeaker is blaring. I'd better keep away." | lesson: keep clear of it
+loudspeaker, not_that_way | events/mast | sign: ui/hint_sign_noise | "That loudspeaker is blaring. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+car_accident, keep_away | events/car_accident | sign: ui/hint_sign_noise | "Those cars are honking. I'd better keep away." | lesson: keep clear of it
+car_accident, not_that_way | events/car_accident | sign: ui/hint_sign_noise | "Those cars are honking. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+basement_steam, keep_away | events/steam | sign: ui/hint_sign_noise | "That steam pipe is hissing. I'd better keep away." | lesson: keep clear of it
+basement_steam, not_that_way | events/steam | sign: ui/hint_sign_noise | "That steam pipe is hissing. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+dog_walker, cross | events/dog | sign: ui/hint_sign_noise | "That dog is barking. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+dog_walker, keep_away | events/dog | sign: ui/hint_sign_noise | "That dog is barking. I'd better keep away." | lesson: keep clear of it
+dog_walker, not_that_way | events/dog | sign: ui/hint_sign_noise | "That dog is barking. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+dog_walker, fine_far | events/dog | sign: ui/hint_sign_noise | "That dog is barking, but not on my side." | lesson: a noise across the street does not cost her
+cafe_tables, cross | events/cafe_sitter_side, events/cafe_table | sign: ui/hint_sign_noise | "Those diners are chattering. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+cafe_tables, keep_away | events/cafe_sitter_side, events/cafe_table | sign: ui/hint_sign_noise | "Those diners are chattering. I'd better keep away." | lesson: keep clear of it
+cafe_tables, not_that_way | events/cafe_sitter_side, events/cafe_table | sign: ui/hint_sign_noise | "Those diners are chattering. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+cafe_tables, fine_far | events/cafe_sitter_side, events/cafe_table | sign: ui/hint_sign_noise | "Those diners are chattering, but not on my side." | lesson: a noise across the street does not cost her
+homeless_yeller, cross | events/yeller | sign: ui/hint_sign_noise | "That guy is yelling. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+homeless_yeller, keep_away | events/yeller | sign: ui/hint_sign_noise | "That guy is yelling. I'd better keep away." | lesson: keep clear of it
+homeless_yeller, not_that_way | events/yeller | sign: ui/hint_sign_noise | "That guy is yelling. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+loose_dog, keep_away | events/dog | sign: ui/hint_sign_noise | "That loose dog is barking. I'd better keep away." | lesson: keep clear of it
+loose_dog, not_that_way | events/dog | sign: ui/hint_sign_noise | "That loose dog is barking. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+market_stall, cross | events/stall | sign: ui/hint_sign_noise | "That seller is calling out. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+market_stall, keep_away | events/stall | sign: ui/hint_sign_noise | "That seller is calling out. I'd better keep away." | lesson: keep clear of it
+market_stall, not_that_way | events/stall | sign: ui/hint_sign_noise | "That seller is calling out. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+market_stall, fine_far | events/stall | sign: ui/hint_sign_noise | "That seller is calling out, but not on my side." | lesson: a noise across the street does not cost her
+leaf_blower, cross | events/leaf_blower | sign: ui/hint_sign_noise | "That leaf blower is roaring. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+leaf_blower, keep_away | events/leaf_blower | sign: ui/hint_sign_noise | "That leaf blower is roaring. I'd better keep away." | lesson: keep clear of it
+leaf_blower, not_that_way | events/leaf_blower | sign: ui/hint_sign_noise | "That leaf blower is roaring. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+leaf_blower, fine_far | events/leaf_blower | sign: ui/hint_sign_noise | "That leaf blower is roaring, but not on my side." | lesson: a noise across the street does not cost her
+pigeon_flock, keep_away | events/pigeon | sign: ui/hint_sign_noise | "Those pigeons are flapping. I'd better keep away." | lesson: keep clear of it
+pigeon_flock, not_that_way | events/pigeon | sign: ui/hint_sign_noise | "Those pigeons are flapping. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+pigeon_flock, fine_far | events/pigeon | sign: ui/hint_sign_noise | "Those pigeons are flapping, but not on my side." | lesson: a noise across the street does not cost her
+busker, cross | events/busker | sign: ui/hint_sign_noise | "That musician is playing loud. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+busker, keep_away | events/busker | sign: ui/hint_sign_noise | "That musician is playing loud. I'd better keep away." | lesson: keep clear of it
+busker, not_that_way | events/busker | sign: ui/hint_sign_noise | "That musician is playing loud. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+busker, fine_far | events/busker | sign: ui/hint_sign_noise | "That musician is playing loud, but not on my side." | lesson: a noise across the street does not cost her
+schoolchildren, keep_away | events/schoolchild_a, events/schoolchild_b, events/schoolchild_a | sign: ui/hint_sign_noise | "Those kids are shouting. I'd better keep away." | lesson: keep clear of it
+schoolchildren, not_that_way | events/schoolchild_a, events/schoolchild_b, events/schoolchild_a | sign: ui/hint_sign_noise | "Those kids are shouting. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+ice_cream_van, cross | events/ice_cream_van | sign: ui/hint_sign_noise | "That ice cream van is jingling. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+ice_cream_van, keep_away | events/ice_cream_van | sign: ui/hint_sign_noise | "That ice cream van is jingling. I'd better keep away." | lesson: keep clear of it
+ice_cream_van, not_that_way | events/ice_cream_van | sign: ui/hint_sign_noise | "That ice cream van is jingling. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+ice_cream_van, fine_far | events/ice_cream_van | sign: ui/hint_sign_noise | "That ice cream van is jingling, but not on my side." | lesson: a noise across the street does not cost her
+street_chase, keep_away | events/robber_fleeing | sign: ui/hint_sign_noise | "That robber is shouting. I'd better keep away." | lesson: keep clear of it
+street_chase, not_that_way | events/robber_fleeing | sign: ui/hint_sign_noise | "That robber is shouting. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+night_raid, keep_away | events/riot_van, events/riot_van_wheels | sign: ui/hint_sign_noise | "That police van is wailing. I'd better keep away." | lesson: keep clear of it
+night_raid, not_that_way | events/riot_van, events/riot_van_wheels | sign: ui/hint_sign_noise | "That police van is wailing. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+protest, keep_away | events/protester | sign: ui/hint_sign_noise | "That crowd is chanting. I'd better keep away." | lesson: keep clear of it
+protest, not_that_way | events/protester | sign: ui/hint_sign_noise | "That crowd is chanting. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+military_convoy, keep_away | events/army_truck, events/army_truck_wheels | sign: ui/hint_sign_noise | "That army convoy is rumbling. I'd better keep away." | lesson: keep clear of it
+military_convoy, not_that_way | events/army_truck, events/army_truck_wheels | sign: ui/hint_sign_noise | "That army convoy is rumbling. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+== Harmless things: the picture alone
+skip, fine_quiet | events/skip | sign: none | "I can get past that dumpster on this side." | lesson: pass it on its own sidewalk
+scaffolding, fine_quiet | events/scaffolding | sign: none | "I can get past that scaffolding on this side." | lesson: pass it on its own sidewalk
+moving_van, fine_quiet | events/moving_van | sign: none | "I can get past that moving van on this side." | lesson: pass it on its own sidewalk
+burnt_out_car, fine_quiet | events/burnt_out_car | sign: none | "I can get past that burnt-out car on this side." | lesson: pass it on its own sidewalk
+delivery_van, fine_quiet | events/delivery_van | sign: none | "I can get past that delivery van on this side." | lesson: pass it on its own sidewalk
+construction, fine_quiet | events/barrier_segment | sign: none | "I can get past those roadworks on this side." | lesson: pass it on its own sidewalk
+repair_van, fine_quiet | events/repair_site | sign: none | "I can get past that repair van on this side." | lesson: pass it on its own sidewalk
+food_cart, fine_room | events/food_cart | sign: none | "That food cart is sizzling, but I can get by." | lesson: pass it on its own sidewalk
+== The altered pictures beside their alternatives (the pick is marked PICK)
+A. schoolchildren: one child (before; the badge) | events/schoolchild_a | sign: ui/hint_sign_noise | "Those kids are shouting. I'd better keep away." | lesson: keep clear of it
+B. schoolchildren: two children (alternative) | events/schoolchild_a, events/schoolchild_b | sign: ui/hint_sign_noise | "Those kids are shouting. I'd better keep away." | lesson: keep clear of it
+C. schoolchildren: three children (PICK) | events/schoolchild_a, events/schoolchild_b, events/schoolchild_a | sign: ui/hint_sign_noise | "Those kids are shouting. I'd better keep away." | lesson: keep clear of it
+D. cafe tables: the bare table (before; alternative) | events/cafe_table | sign: ui/hint_sign_noise | "Those diners are chattering. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+E. cafe tables: the table with its sitter (PICK) | events/cafe_sitter_side, events/cafe_table | sign: ui/hint_sign_noise | "Those diners are chattering. I'll cross the street." | lesson: cross the street at the crosswalk, away from the noise
+== Rows that declare no thought
+fire_truck | a car that drives has its horn and its own warning (inbox #2066 in velvet-kestrel).
+burnt_shell | a burnt scar on a building: nothing to avoid and nothing to point at (inbox #2066 in velvet-kestrel).
+curfew_announce | an announcement with nothing drawn in the street to show (inbox #2066 in velvet-kestrel).
+checkpoint_hut | a district door has its own thought and its own warning (inbox #2066 in velvet-kestrel).
+checkpoint_gate | a district door has its own thought and its own warning (inbox #2066 in velvet-kestrel).
+checkpoint_post | a district door has its own thought and its own warning (inbox #2066 in velvet-kestrel).
+door_guard | it chases her and has its own warning (inbox #2066 in velvet-kestrel).
+barricade | a seal that shuts its street: its thought is the turn-back one, once she stands against it (inbox #2066 in velvet-kestrel).
+fallen_tree | a seal that shuts its street: its thought is the turn-back one, once she stands against it (inbox #2066 in velvet-kestrel).
+burst_water_main | a seal that shuts its street: its thought is the turn-back one, once she stands against it (inbox #2066 in velvet-kestrel).
+collapsed_frontage | a seal that shuts its street: its thought is the turn-back one, once she stands against it (inbox #2066 in velvet-kestrel).
+works_fence | a seal that shuts its street: its thought is the turn-back one, once she stands against it (inbox #2066 in velvet-kestrel).
+neighbor | none: nothing points at him (`docs/NARRATIVE.md`), and a passer-by is neither to avoid nor to point at (inbox #2066 in velvet-kestrel).
+robber_giving_chase | it chases her and has its own warning (inbox #2066 in velvet-kestrel).
+van_guard_giving_chase | it chases her and has its own warning (inbox #2066 in velvet-kestrel).
+policeman_giving_chase | a redraft of another row (known_as): it inherits that row's declaration and its reason
+guardsman_giving_chase | a redraft of another row (known_as): it inherits that row's declaration and its reason
+finale_explosion | the escape's blast has its screen-edge badge; no thought of the thing seen (inbox #2066 in velvet-kestrel).
+lane_crater | a hole in the road she routes round: its thought is the turn-back one, if she is pressed against it (inbox #2066 in velvet-kestrel).
+impact_crater | a hole in the road she routes round: its thought is the turn-back one, if she is pressed against it (inbox #2066 in velvet-kestrel).
+masked_pursuer | it chases her and has its own warning (inbox #2066 in velvet-kestrel).
+playground | ambient scenery: nothing to avoid and nothing to point at (inbox #2066 in velvet-kestrel).
+squirrels | ambient scenery: nothing to avoid and nothing to point at (inbox #2066 in velvet-kestrel).
+cat_dash | it dashes across in a moment, too short for a thought to stand: no lesson to teach (inbox #2066 in velvet-kestrel).
+alley_mouse | it dashes across in a moment, too short for a thought to stand: no lesson to teach (inbox #2066 in velvet-kestrel).
+chatting_mother | none: neither harmless line is true of her (her hold reaches 48px and costs a 5s stop, and her field is under the walking decay), and a passer-by is neither to avoid nor to point at (inbox #2066 in velvet-kestrel); her own lesson has no words yet.
+cyclist | it ends the day and has its own warning, and a thought of the thing seen would be a second one (inbox #2066 in velvet-kestrel).
+burning_building | its danger is the engine on its way, and "that one is quiet" is false of it (inbox #2066 in velvet-kestrel).
+reversing_lorry | it ends the day and has its own warning, and a thought of the thing seen would be a second one (inbox #2066 in velvet-kestrel).
+charging_dog | it chases her and has its own warning (inbox #2066 in velvet-kestrel).
+police_patrol | a car that drives has its horn and its own warning (inbox #2066 in velvet-kestrel).
+poster_crew | people at work: neither noise to avoid nor an obstacle to point at (inbox #2066 in velvet-kestrel).
+poster_crew_square | people at work: neither noise to avoid nor an obstacle to point at (inbox #2066 in velvet-kestrel).
+roadblock | a roadblock's barrier has its own thought (turn back, once she stands against it) and its guards their own warning (inbox #2066 in velvet-kestrel).
+closing_roadblock | a roadblock's barrier has its own thought (turn back, once she stands against it) and its guards their own warning (inbox #2066 in velvet-kestrel).
+abduction | a car that drives has its horn and its own warning (inbox #2066 in velvet-kestrel).
+alley_robbery | it chases her and has its own warning (inbox #2066 in velvet-kestrel).
+firefight | it ends the day and has its own warning (inbox #2066 in velvet-kestrel).

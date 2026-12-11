@@ -78,7 +78,7 @@ var _way: WayBack
 var _armed := true
 var _pressed := 0.0
 ## The pictures of the body she is against, empty for a closure or for none.
-var _subject: Array[StringName] = []
+var _subject := ThoughtPicture.new()
 ## The barrier she was last pressed against: its tile and where it stands, and where she stands now.
 var _barrier_tile := NO_TILE
 var _barrier_at := Vector2.ZERO
@@ -108,7 +108,7 @@ func pre_empts() -> bool:
 func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true
 	_pressed = 0.0
-	_subject = []
+	_subject = ThoughtPicture.new()
 	_barrier_tile = NO_TILE
 	_way_at_press = Vector2i.ZERO
 	_has_press = false
@@ -119,7 +119,7 @@ func begin_walk(_route: TutorialRoute) -> void:
 ## (`HintPictures`), and never a body that closes nothing.
 ##
 ## Overrides HintWatcher.subject.
-func subject() -> Array[StringName]:
+func subject() -> ThoughtPicture:
 	return _subject
 
 ## The way back, on the screen, for the barrier she was last pressed against (`WayBack.from()`); zero
@@ -176,7 +176,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 	var ahead := _rect_ahead(at, step)
 	var closed := _closed_tile_under(ahead)
 	if closed != NO_TILE:
-		_subject = []
+		_subject = ThoughtPicture.new()
 		_stand_barrier(closed, _map.tile_to_world(closed))
 		return true
 	var along := Vector2(step)
@@ -187,7 +187,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 		if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
 				or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
 				Stroller.PRAM_BODY_RADIUS):
-			_subject = body.silhouette()
+			_subject = EventPictures.overlaid(body.silhouette())
 			_stand_barrier(tile, body.body_position())
 			return true
 	return false

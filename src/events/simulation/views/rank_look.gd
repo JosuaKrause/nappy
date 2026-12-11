@@ -21,9 +21,10 @@ func _draw_figure(canvas: CanvasItem) -> void:
 ##
 ## Alternate tables are mirrored, which turns a rank of clones into pairs facing each other — the
 ## same reason a spoiled park rolls a different def per cell. The chair's own shift stays *along*
-## the spread axis, same as the table it sits beside; the −7 lift is a fixed screen-depth nudge that
-## puts a sitter visibly behind their table whichever way the row runs, so it stays a plain Y offset
-## rather than turning with the spread.
+## the spread axis, same as the table it sits beside (`EventPictures.CAFE_SEAT_ALONG` of the table's
+## length); the `EventPictures.CAFE_SEAT_LIFT` lift is a fixed screen-depth nudge that puts a sitter
+## visibly behind their table whichever way the row runs, so it stays a plain Y offset rather than
+## turning with the spread. A thought about the cafe seats its sitter by the same two numbers.
 ##
 ## **On the screen each table and its sitter are a slice of their own** (`_slice_plan()`), standing
 ## at their share of the run's feet, so each table sorts against her and against the next table and
@@ -73,14 +74,15 @@ func _draw_cafe_sitter(canvas: CanvasItem, half: float, width: float, i: int) ->
 func _cafe_seat(half: float, width: float, i: int) -> Array:
 	var along := -half + width * (i + 0.5)
 	var alternate := i % 2 == 1
-	var chair_along := along + width * (0.26 if alternate else -0.26)
-	# Face the table from this chair. The +Vector2(0, -7) below is a screen-depth lift for the
+	var chair_along := along + width * (EventPictures.CAFE_SEAT_ALONG if alternate
+			else -EventPictures.CAFE_SEAT_ALONG)
+	# Face the table from this chair. The `CAFE_SEAT_LIFT` below is a screen-depth lift for the
 	# sitter's projected feet; it is deliberately not part of the table-facing bearing.
 	var sitter_sector := EightDirection.nearest(_cafe_seat_heading(event.runs_vertically(),
 			alternate))
 	return [EventPictures.EIGHT_VIEW_BY_SECTOR[sitter_sector],
 			EightDirection.is_mirrored(sitter_sector),
-			event.spread_at(chair_along) + Vector2(0.0, -7.0)]
+			event.spread_at(chair_along) + Vector2(0.0, -EventPictures.CAFE_SEAT_LIFT)]
 
 ## Table `i` of the frontage, standing at the middle of its share of the run, alternate ones
 ## mirrored.

@@ -21,7 +21,7 @@ class _Cue extends HintWatcher:
 	var _applies := true
 	var _every_time := false
 	var _walks: Array[TutorialRoute] = []
-	var _subject: Array[StringName] = []
+	var _subject := ThoughtPicture.new()
 	var _direction := Vector2i.ZERO
 	var _over := false
 	var _obsolete := false
@@ -162,11 +162,11 @@ class _Cue extends HintWatcher:
 		given_back += 1
 
 	## Names the thing the hint is about, as the pictures are asked.
-	func be_about(names: Array[StringName]) -> void:
-		_subject = names
+	func be_about(picture: ThoughtPicture) -> void:
+		_subject = picture
 
 	## Overrides HintWatcher.subject.
-	func subject() -> Array[StringName]:
+	func subject() -> ThoughtPicture:
 		return _subject
 
 	## Overrides HintWatcher.direction.
@@ -194,7 +194,7 @@ class _Cue extends HintWatcher:
 class _Pictures extends HintPictures:
 	var _made := {}
 	var _without: Array[HintKind.Kind] = []
-	var _asked: Array[Array] = []
+	var _asked: Array[ThoughtPicture] = []
 	var _asked_directions: Array[Vector2i] = []
 
 	func _init() -> void:
@@ -212,7 +212,7 @@ class _Pictures extends HintPictures:
 		return picture
 
 	## The subjects the pictures were asked with, in order.
-	func subjects_asked() -> Array[Array]:
+	func subjects_asked() -> Array[ThoughtPicture]:
 		return _asked
 
 	## The directions the pictures were asked with, in order.
@@ -220,7 +220,7 @@ class _Pictures extends HintPictures:
 		return _asked_directions
 
 	## Overrides HintPictures.of.
-	func of(kind: HintKind.Kind, subject: Array[StringName], direction := Vector2i.ZERO) -> HintPicture:
+	func of(kind: HintKind.Kind, subject: ThoughtPicture, direction := Vector2i.ZERO) -> HintPicture:
 		_asked.append(subject)
 		_asked_directions.append(direction)
 		if _without.has(kind):
@@ -572,15 +572,15 @@ func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: Tes
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
-	var names: Array[StringName] = [&"events/skip"]
-	cue.be_about(names)
+	var skip := ThoughtPicture.overlaid([&"events/skip"] as Array[StringName], Vector2(30.0, 20.0))
+	cue.be_about(skip)
 	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
 	var up: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.TURN_BACK)]
 	t.check(bubble.told() == up, "the picture answered for the winner's kind is the one told")
-	t.check(_pictures.subjects_asked().has(names as Array),
+	t.check(_pictures.subjects_asked().has(skip),
 			"and the pictures were asked with the very thing the hint is about")
 	_finish(her, watch)
 
