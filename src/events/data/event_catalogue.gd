@@ -937,8 +937,9 @@ func _dog_walker() -> EventDef:
 	# `EVENT_SPACING_SAME` answers two of them thirty pixels apart.
 	row.drawn(4.5, 26)
 	# **Thought**: his dog barks: a noise to cross away from, and fine from across the street; its
-	# bursts travel with him, so there is no beat to time a pass by (inbox #2066 in velvet-kestrel).
-	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().called(&"dog"))
+	# bursts travel with him, so there is no beat to time a pass by; it goes up at the first of him in her view, since
+	# his dog is heard before the whole of him is seen and she follows the line while she reads (inbox #2066 in velvet-kestrel).
+	row.thought(ThoughtSpec.to_avoid().crossed_for().fine_across().at_first_glimpse().called(&"dog"))
 	return row.build()
 
 ## The sidewalk, taken. A cafe spilling out of its frontage: chairs, tables, conversation, and no

@@ -10,7 +10,8 @@ extends RefCounted
 ## **First sight** (the plan's section 3.1, inbox #2045 in teal-gecko: the thought and the routing
 ## decision come "when seeing an obstacle", never at the amber caret): the whole of a thing's drawn box
 ## in view (`EventManager.sees_the_whole_of()`, the test a warning is already held to), or any of it for
-## `FALLBACK_SECONDS` where it is never wholly in view, ahead of her within `AHEAD_COSINE` of her facing.
+## `FALLBACK_SECONDS` where it is never wholly in view, ahead of her within `AHEAD_COSINE` of her facing; **a row
+## that declares `ThoughtSpec.at_first_glimpse()` is seen at the first of its box in view**, which is the dog walker's.
 ## **Nothing is offered before her first step of the walk**, her own (she steers herself; a passer-by's push
 ## is no step), and a thing already in view then is first seen at that step: until she has walked, the walking line is the one thing she needs to read.
 ##
@@ -201,9 +202,10 @@ func _stands_on_a_streets_sidewalk(frame: HintFrame) -> bool:
 	var tile := _map.world_to_tile(frame.position())
 	return _map.tile_at(tile) == GameEnums.TileType.SIDEWALK and _map.street_runs_along(tile) != Vector2i.ZERO
 
-## Whether the whole of the event's drawn box is in view, or some of it has been for `FALLBACK_SECONDS`.
+## Whether the whole of the event's drawn box is in view, or some of it has been for `FALLBACK_SECONDS`, or, for a row
+## seen at its first glimpse, some of it is (it is among `EventManager.rows_in_sight()`).
 func _has_come_into_view(event: EventInstance, id: int, seconds: float) -> bool:
-	if _events.sees_the_whole_of(event):
+	if event.thought().is_raised_at_first_glimpse() or _events.sees_the_whole_of(event):
 		return true
 	_partly[id] = float(_partly.get(id, 0.0)) + seconds
 	return float(_partly[id]) >= FALLBACK_SECONDS
