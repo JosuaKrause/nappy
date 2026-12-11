@@ -1,6 +1,6 @@
 # A measurement across generated cities is a tool, not a test
 
-**Asked** (inbox #2130 in calm-magpie), direct quote: "what is the point of such a test? that's not a test. that's a measurement" **Waits on** `run-the-audit.md` of downy-plover (the filer's reading, as in the first item's). **Read as**: a check that measures across many generated cities is a tool and not a test.
+**Asked** (inbox #2130 in calm-magpie), direct quote: "what is the point of such a test? that's not a test. that's a measurement" **Waits on** `run-the-audit.md` of downy-plover (the filer's reading, as in `rewrite-the-seed-pinned-suites-on-a-mocked-city.md`). **Read as**: a check that measures across many generated cities is a tool and not a test.
 
 The first is `tests/test_posters.gd`: its density floors over `SEEDS` were re-picked because they fell a point short by one seed's noise, a floor that two seeds' noise can cross. It is split in two. The measurement, how many posters a generated city gets, becomes a tool that prints the figures over as many cities as it needs, and the figures go to `docs/evidence/` when the placement, the generator or the setting that sets the density changes (**session-captures** says where, **balance** when the number is a balance number). The test is the rule the measurement stood in for (where a poster may stand, how many a block of a given kind takes), checked on a mocked city with an exact expectation.
 
