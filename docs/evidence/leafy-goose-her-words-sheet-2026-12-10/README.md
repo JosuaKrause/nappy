@@ -8,7 +8,7 @@ Claim: every thought line is her own first-person words naming the thing she see
 
 ## The gates: the timed case goes, and cross is the pass's net
 
-**Claim.** Taking the *between* case away and drawing *cross* by the pass's net changes day 1's and day 2's walks in these ways only: the man shouting's thought is *cross* or *keep away* where it was *between* (and *cross* on 5, 4 and 8 walks already), the leaf blower and the dog walker are *cross* where they were *keep away* on a few walks (the same shared test), and a few walks gain or lose a *way to the park* beside them; no thought's time, picture or text changes anywhere.
+**Claim.** Taking the *between* case away and drawing *cross* by the pass's net changes day 1's and day 2's walks in these ways only: the man shouting's thought is *cross* or *keep away* where it was *between* (and *cross* on 5, 4 and 8 walks already), the leaf blower and the dog walker are *cross* where they were *keep away* on a few walks (the same shared test), a leaf blower thought goes up beside the dog walker's on two walks, and `firstAsk` moves from 220 to 247 on the CROSSING and HIS walks; no thought's time, picture or text changes anywhere, and no walk gains or loses a *way to the park*.
 
 `tests/probes/walk_thoughts_by_seed.gd`, the #2095 gates' method (`WALK_DAY=1 WALK_MODES=LINE`, `WALK_DAY=1 WALK_MODES=CROSSING,HIS`, `WALK_DAY=2 WALK_MODES=LINE`; seeds 1 to 150, 1000 to 1149 and 1150 to 1299, each range apart; the mid place and the instant reader; one Godot at a time; bare). `gates/after-*` are this branch's runs at 2999c47b5; `gates/main-*` are main's at ad63282b0 **run on that tree**, not main's earlier files: the walk rig's camera changed under them (#2097), which moves every walk's times, so the earlier files cannot be compared. Counted by `recount.js` and `tally.js` of `docs/evidence/olive-yak-not-that-way-open-2026-12-09/` (`gates/day1-tally.txt`) and compared walk by walk by `gates/compare.js` (`gates/changed-walks-*.txt`; the other rows' changes in `gates/changed-walks-other-rows.txt`):
 
@@ -20,10 +20,10 @@ Claim: every thought line is her own first-person words naming the thing she see
 | day 1, HIS (450, 421 meet him) | *between* 413, *cross* 8 | *cross* 234, *keep away* 187 |
 | day 1, CROSSING (450, 420 meet him) | *between* 416, *cross* 4 | *cross* 86, *keep away* 334 |
 | day 2, LINE (12 meet him) | *between* 7, *cross* 5 | *keep away* 7, *cross* 5 |
-| day 1, the leaf blower *keep away* to *cross* | | 11 LINE walks, 8 CROSSING and HIS walks, and 2 more that had a *way to the park* in its place |
+| day 1, the leaf blower *keep away* to *cross* | | 11 LINE walks and 10 CROSSING and HIS walks (on 2 of them, seed 1266, a leaf blower thought goes up beside the dog walker's that main did not show; each keeps its *way to the park*) |
 | day 1, the dog walker *keep away* to *cross* | | 2 LINE walks (seeds 1133, 1266), 4 CROSSING and HIS walks |
-| day 1, a *way to the park* gained or lost beside them | | 2 CROSSING and HIS walks |
-| every other `tally.js` and `recount.js` number (not that way 0, the stall's "fine, far" 430, back over the street 0, two texts 0, standing 3.8 s or more) | | identical |
+| day 1, `firstAsk` (walks on which the watcher first asks after the crossing), CROSSING and HIS | 220 | 247: 27 more, the man shouting's thought now being a *cross* one that asks |
+| every `tally.js` and `recount.js` number not named above (not that way 0, the stall's "fine, far" 430, back over the street 0, two texts 0, standing 3.8 s or more) | | identical |
 | day 2: the crash's *not that way*, every other thought | 419 of 450 | 419 of 450, identical |
 | walks whose only difference is a time | | none |
 
