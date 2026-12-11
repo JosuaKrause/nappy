@@ -51,8 +51,7 @@ behaviour is what matters, and those are examples, not the only reasons
   calm-magpie). A test of one specific interaction between her and her surroundings, an edge case,
   uses a mocked city: the hand-drawn map built to the case, made as the realistic mock in two steps
   ("A realistic mock is made in two steps"), so no seed is searched for and a change to the generator
-  cannot move the case. This holds for every case that would pin a generated city by its seed, not
-  only the ones that draw a map by hand. A test of a realistic walk uses a real generated map: it
+  cannot move the case. A test of a realistic walk uses a real generated map: it
   needs what only the generator guarantees (the whole street network the crowd's lanes run on, a
   home, calm ground; on a hand map smaller than the full 11×11 blocks the crowd walks off the edge).
   A suite that builds a `City` on either kind and is not a direct test of the city gives its reason
@@ -67,8 +66,8 @@ behaviour is what matters, and those are examples, not the only reasons
   the generator's own suite.
 - **A failing seed is investigated and never swapped for one that passes** (inbox #2130 in
   calm-magpie). A test that fails on its seed after a change fails because of the game, the rig or
-  the test, and finding which is the work: a re-picked seed has hidden a charging dog that caught
-  her at the doorstep, and a re-picked set of density seeds a floor that passed by luck. A case that
+  the test, and finding which is the work, since a swapped seed can hide a defect the game has or a check that
+  passed by luck. A case that
   needs a seed to come out right is a case to mock.
 - **A suite a pull request touches for another reason is converted only as far as the pull
   request's change reaches** (inbox #1159 in gray-dolphin).

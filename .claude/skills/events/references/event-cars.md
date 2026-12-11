@@ -64,5 +64,5 @@ stands there.
 - **A car that stops where it noticed her stops in junction boxes**, standing in the crossing
   traffic's way for a whole chase. One that notices her with any of its body on a junction drives on
   until it is clear of the box (`EventInvestigation._stands_in_a_junction()`). A test on a hand-made
-  straight route away from junctions cannot see this; `tests/test_pursuer_on_foot.gd` drives real
-  routes on three seeds.
+  straight route away from junctions cannot see this; the case is one interaction, so it is tested
+  on a mocked city that holds a junction box (**writing-tests**), not on seeds.
