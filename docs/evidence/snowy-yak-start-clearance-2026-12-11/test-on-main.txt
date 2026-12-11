@@ -1,0 +1,6 @@
+tools/test.sh test_events_start_clearance.gd, the suite and its helper written first, the source as on main (7465017fa):
+
+-- test_events_start_clearance.gd         68732 ms
+FAIL  seed 5024 day 5: 'charging_dog' stands 173 px from where she steps out, outside its 199 px clearance
+239 checks, 1 failures
+PARTIAL RUN — only suites matching test_events_start_clearance.gd. Not a green build.

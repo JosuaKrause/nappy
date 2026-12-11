@@ -276,14 +276,16 @@ func locations() -> DayLocations:
 				else DayLocations.along(_map, _walk.streets_on_the_walk())
 	return _locations
 
-## **Where she is put down, on a walk that keeps that ground clear**: the walk's start
-## (`RouteSource.start()`) where the spec does not hold the home's streets
-## (`DaySpec.keeps_the_home_streets_clear()`), the rule a walk that sets off elsewhere keeps in their
-## place; `Vector2.INF` on a walk that holds them, where the street her door opens onto is refused
-## to every row instead (`RowGround`). What the fit is handed, so no body and no lethal field is
-## offered the ground she is put down on (`LocationFit`).
+## **Where she is put down**: the spot stepping out of her front door puts her on a walk that starts
+## at the door (`CityMap.stepping_out_position()`, where `main` puts her, never the doorstep tile
+## the day's route starts from), and the walk's start (`RouteSource.start()`) on one that sets off
+## elsewhere, the escape's service exit. What the fit is handed, so no body and no lethal field is
+## offered the ground she is put down on (`LocationFit`): on a day the street her door opens onto
+## is refused to every row as well (`RowGround`), and this reaches as far as a row's own reach.
 func ground_she_starts_on() -> Vector2:
-	return Vector2.INF if _spec.keeps_the_home_streets_clear() else _walk.start()
+	if _spec.start_point() == DaySpec.Start.DOORSTEP:
+		return _map.stepping_out_position()
+	return _walk.start()
 
 ## **Tells the dawn which calm area it keeps clean** besides the ones she has not used
 ## (`DawnCalmKeptClean`), `CalmAreas.NONE` for none: its ground joins what nothing may reach.

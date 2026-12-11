@@ -2882,7 +2882,8 @@ wins: a row with a body keeps her body plus its body clear, and a lethal row kee
 because it is what the telegraph contract promises her time to walk out of, and a lethal row
 placed inside it has spent her notice before she has taken a step. Both carry half a tile on top,
 since a stationary body is recentred on the pavement band when the instance is built. Refused at
-the candidate loop, never moved afterwards.
+the candidate loop, never moved afterwards. A day keeps it too, from where she steps out of her door
+("The contract is per event, and the player experiences the sum").
 
 **And no street of the walk is closed by what stands on it.** *(Inbox #747: "roadblocks currently
 are impossible to get past. one sidewalk must be open if they're en-route.")* On a day the
@@ -3200,6 +3201,8 @@ than sitting on a tile the day chose, so there is no ground for the rule to be s
 `charging_dog`, `alley_robbery`, a hunting `roadblock` and the men a hunting van lets out all carry a
 lethal radius with them wherever she is, and `EventPlan.keeps_its_field_clear()` says so by name
 rather than leaving it to follow from the `WALL` case by coincidence.
+
+**The exemptions above are about a field's spacing from other fields, and never about her start.** No lethal row is placed inside the clearance of where she steps out, a waiting pursuer included (the charging dog that stands where it is put until she comes close, exempt from the spacing above, is kept clear of her start like every other row). Where a day puts her down (`CityMap.stepping_out_position()`, just below her door) is handed to every dawn phase that can place a lethal row (`DawnContext.ground_she_starts_on()`: the units' draw `DawnDraw`, the scripted rows `DawnScripted` such as the firefight, and the roadblock phase `DawnRoadblocks`), and to the resistance director, which stands the alley robber a chalk mark sets at dawn from day 6 (`ResistanceDirector._maybe_set_a_trap()`); none is offered a lethal row on the tiles within `EventScheduler.clearance_around_her()` of it. The tutorial, ambient, spoiler, mast and scar phases (`DawnTutorial`, `DawnAmbient`, `DawnSpoilers`, `DawnMasts`, `DawnScars`) place no lethal row and are not handed it. The radius is the whole outer radius and half a tile, the radius the doubled exclamation mark is raised over her at (PLAYTEST-94 9), so no warning shows on her first frame and a player who stands still is not charged. It is refused at the candidate loop, as the escape's is, never moved afterwards, and reaches as far as the row's own radius, which a rule about the tiles beside the home street does not. `tests/test_events_start_clearance.gd` holds it on a hand-drawn map for the charging dog, on a generated day 13 for the firefight and the roadblock, and on every day of several runs started as the game starts one; `tests/test_resistance_traps.gd` holds it for the alley robber, on a door laid where the doorstep rule alone lets him stand.
 
 ## What an event actually costs
 

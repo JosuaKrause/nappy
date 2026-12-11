@@ -39,7 +39,7 @@ func run(context: DawnContext) -> void:
 	var map := context.map()
 	def = def.for_day(day)
 	var judged := RuledRoadblockGround.new(def, day, map, context.builder(), context.events(),
-			context.ground(), context.corridor(), context.rules())
+			context.ground(), context.corridor(), context.rules(), context.ground_she_starts_on())
 	var phase := RoadblockPhase.new(context.locations(), judged)
 	var placed: Array[String] = []
 	for plan in phase.place(context.stream(RoadblockPhase.SALT)):

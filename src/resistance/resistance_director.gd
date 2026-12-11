@@ -749,8 +749,10 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 	# a dawn guard — only ever a mark's, since the last night's door, the one task offered at dawn,
 	# is not guarded — is kept clear of the doorstep, where the day starts her, and never asked
 	# about the screen: the day's draws follow from the run seed and the day alone, a retry
-	# included. A guard placed the instant she reads a mark asks her live position and the screen,
-	# which the route she walked decides.
+	# included. And from where she steps out, `CityMap.stepping_out_position()`, by his clearance
+	# (`EventScheduler.clearance_around_her()`), so no warning shows over her on her first frame.
+	# A guard placed the instant she reads a mark asks her live position and the screen, which the
+	# route she walked decides.
 	#
 	# **A roadblock is guarded from its body, not from the point beside it**: she completes it from
 	# anywhere within `_body_touch_reach()` of the body's own centre
@@ -768,7 +770,8 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 				approach = _approach_to(_rider, _player_position())
 		if at_dawn:
 			_maybe_set_a_trap(_day, _rng, guarded_at, _step.is_pickup,
-					_map.doorstep_world_position(), false, guarded_reach)
+					_map.doorstep_world_position(), false, guarded_reach, Vector2.ZERO,
+					_map.stepping_out_position())
 		else:
 			_maybe_set_a_trap(_day, _rng, guarded_at, _step.is_pickup, _player_position(), true,
 					guarded_reach, approach)
@@ -1014,7 +1017,7 @@ func _fronts_a_fire_catches_on() -> Array[Vector2i]:
 ## follows her to is, where every unit has drawn.
 func _maybe_set_a_trap(day: int, rng: RandomNumberGenerator, at: Vector2, for_mark: bool,
 		her: Vector2, on_screen_matters: bool, reach := ContactPoint.REACH,
-		approach := Vector2.ZERO) -> void:
+		approach := Vector2.ZERO, start := Vector2.INF) -> void:
 	if day < TRAP_FIRST_DAY:
 		return
 	var robbery := _rows.mark_guard() if for_mark else _rows.task_guard()
@@ -1027,7 +1030,8 @@ func _maybe_set_a_trap(day: int, rng: RandomNumberGenerator, at: Vector2, for_ma
 		_guard = null
 	else:
 		_task_guard = null
-	var guard_at := _guard_position(rng, at, for_mark, her, on_screen_matters, reach, approach)
+	var guard_at := _guard_position(rng, at, for_mark, her, on_screen_matters, reach, approach,
+			true, start)
 	var placement := "band"
 	if for_mark:
 		placement = "two-thirds in" if not _through_alley_span(at).is_empty() \
@@ -1057,7 +1061,10 @@ func _maybe_set_a_trap(day: int, rng: RandomNumberGenerator, at: Vector2, for_ma
 ## `_maybe_set_a_trap()`). A mark stands only on a mark tile (`_marks()`; a recipe's pin off one is
 ## refused, `_the_pinned_mark()`), and every mark tile is in a through-alley or past a courtyard's
 ## passage, so a point on neither has no guard, as `_guard_spot()` answers off an alley. Every
-## candidate is refused within his `EventDef.notice_within()` of `her` and, with
+## candidate is refused within his `EventDef.notice_within()` of `her`, **at dawn within his
+## `EventScheduler.clearance_around_her()` of `start` too, where she steps out**
+## (`CityMap.stepping_out_position()`, 261px for the robber: the doorstep tile `her` is a step off
+## it, and the warning over her is raised at the clearance, not the notice), and, with
 ## `on_screen_matters`, where he would be drawn in her view (brisk-wombat, "a robber also
 ## appeared out of nowhere and instakilled me"): his spot is worked out from the contact
 ## alone, so those refusals are what keep him off her. `Vector2.INF` when no candidate
@@ -1068,7 +1075,7 @@ func _maybe_set_a_trap(day: int, rng: RandomNumberGenerator, at: Vector2, for_ma
 ## guard already there, which is how `_move_the_task_guard_to_her_target()` asks.
 func _guard_position(rng: RandomNumberGenerator, at: Vector2, for_mark: bool, her: Vector2,
 		on_screen_matters: bool, reach := ContactPoint.REACH, approach := Vector2.ZERO,
-		near_side_too := true) -> Vector2:
+		near_side_too := true, start := Vector2.INF) -> Vector2:
 	if not for_mark:
 		return _roadblock_guard_spot(rng, at, reach, her, approach, on_screen_matters,
 				near_side_too)
@@ -1076,14 +1083,15 @@ func _guard_position(rng: RandomNumberGenerator, at: Vector2, for_mark: bool, he
 	var min_distance := robbery.core_within() + reach
 	var max_distance := robbery.notice_within() + reach
 	var her_refuse_within := robbery.notice_within() if her != Vector2.INF else 0.0
+	var start_refuse_within := EventScheduler.clearance_around_her(robbery)
 	var span := _through_alley_span(at)
 	if not span.is_empty():
 		return _guard_two_thirds_through(at, span, min_distance, her, her_refuse_within,
-				on_screen_matters)
+				on_screen_matters, start, start_refuse_within)
 	var far := _far_alley_mouth(at)
 	if far != Vector2.INF:
 		return _draw_guard_position_near_far_mouth(rng, at, far, min_distance, max_distance,
-				her, her_refuse_within, on_screen_matters)
+				her, her_refuse_within, on_screen_matters, start, start_refuse_within)
 	return Vector2.INF
 
 ## **Where the roadblock's guard stands**, for a roadblock whose body is at `body`, touched from
@@ -1482,7 +1490,8 @@ func _depth_of_the_mark(at: Vector2, near: Vector2, axis: Vector2) -> float:
 ## never past the far end tile's centre. `Vector2.INF` when none qualifies. Draws nothing from the
 ## day's RNG.
 func _guard_two_thirds_through(at: Vector2, span: Array[Vector2], min_distance: float,
-		her: Vector2, her_refuse_within: float, on_screen_matters: bool) -> Vector2:
+		her: Vector2, her_refuse_within: float, on_screen_matters: bool, start := Vector2.INF,
+		start_refuse_within := 0.0) -> Vector2:
 	var ground := _spawn_siting.ask_of_ground(GUARD_BOX)
 	var near: Vector2 = span[0]
 	var far: Vector2 = span[1]
@@ -1504,6 +1513,8 @@ func _guard_two_thirds_through(at: Vector2, span: Array[Vector2], min_distance: 
 	for offset in offsets:
 		var candidate := near + axis * offset
 		if her != Vector2.INF and candidate.distance_to(her) <= her_refuse_within:
+			continue
+		if start != Vector2.INF and candidate.distance_to(start) <= start_refuse_within:
 			continue
 		if on_screen_matters and not _spawn_siting.allows(
 				SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, ground, candidate):
@@ -1547,7 +1558,7 @@ func _guard_spot(at: Vector2) -> Vector2:
 ## refused — the inner end last of all, after `TRAP_DRAW_LIMIT` draws in from it.
 func _draw_guard_position_near_far_mouth(rng: RandomNumberGenerator, at: Vector2, far: Vector2,
 		min_distance: float, max_distance: float, her: Vector2, her_refuse_within: float,
-		on_screen_matters: bool) -> Vector2:
+		on_screen_matters: bool, start := Vector2.INF, start_refuse_within := 0.0) -> Vector2:
 	var ground := _spawn_siting.ask_of_ground(GUARD_BOX)
 	var span := at.distance_to(far)
 	if span < min_distance:
@@ -1561,6 +1572,8 @@ func _draw_guard_position_near_far_mouth(rng: RandomNumberGenerator, at: Vector2
 	candidates.append(far)
 	for candidate in candidates:
 		if her != Vector2.INF and candidate.distance_to(her) <= her_refuse_within:
+			continue
+		if start != Vector2.INF and candidate.distance_to(start) <= start_refuse_within:
 			continue
 		if on_screen_matters and not _spawn_siting.allows(
 				SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, ground, candidate):
