@@ -113,21 +113,30 @@ nor a brief grants it on its own. The same holds for `/code-review`'s many-agent
 
 **An agent may start helper agents with the Agent tool, without its brief naming them, inside
 these limits** (the orchestrator's pick on the player's go-ahead, open to their overturn; inbox #2128
-in coral-beaver). They keep the orchestrator's plan true when an agent delegates: the engine limit,
-the model table, the grading and the worktree fences.
+in coral-beaver). They keep the orchestrator's plan true when an agent delegates: the limit on how
+many agents run the game at once, the model table, the grading, the worktree fences and one fresh
+builder per pull request (inbox #2106 in azure-stork).
 
 - **One level deep.** A helper starts no helper, no Workflow and no agent of its own.
 - **At most three helpers live at once** per agent.
-- **A helper's model is the model table's, by its task** (**orchestrating**): a measure is Haiku, an
-  interpretation or a review is Sonnet, drawing is Opus.
-- **A helper that runs the game counts toward the engine limit** as its parent's own run would, so the
+- **A helper's model is the model table's row for its task** (**orchestrating**), with no fixed model
+  per kind of task; a review helper takes the review row of the pull request it reviews (Opus for a
+  play-changing, rule-change or design pull request and for anything Fable designed, Sonnet for a
+  queue update, docs or a small delta).
+- **A helper that runs the game counts toward that limit** as its parent's own run would, so the
   parent waits for it as for its own runs: the parent and its helpers together hold at most one Godot
   run at a time ("Machine").
-- **A helper writes only inside its parent's worktree, or the parent's named folder under the main
-  checkout's `.claude/briefs/designs/`.** It makes no commit, pushes nothing and does no GitHub write; a
-  review helper posts nothing, and its parent posts.
-- **The parent's brief rules apply to the helper**, and the parent passes on its fences (the files it
-  may touch, the role, headless first, no editor) in the helper's own brief.
+- **A helper edits no file the pull request carries**, since a helper that did would be a second
+  builder on one pull request. It writes only its own outputs (probe results, logs, proposals, a draft
+  for the parent to read) into a folder of its own under the parent's named folder in the main
+  checkout's `.claude/briefs/designs/` or under the parent's scratch space. The parent alone edits the
+  pull request's files, commits, pushes and posts; a helper makes no commit, pushes nothing and does
+  no GitHub write, and a review helper posts nothing.
+- **The parent's brief rules apply to the helper**, and the parent's brief to it says that it is a
+  helper of the named parent and carries these limits so it can follow them: it starts no agent and no
+  Workflow, writes only its own folder, makes no commit, push or GitHub write, and runs no game unless
+  the parent counts the run. It also passes on the parent's fences (the files it may read, headless
+  first, no editor), and no GitHub role, since a helper writes nothing there.
 - **The parent names each helper in its report** (agent id, model, task), so the orchestrator grades it
   with `tools/agent-stats.py` and the cost is counted.
 
@@ -223,7 +232,7 @@ Also the PR description, and the merge review's input: per item, what was built 
 verified; every choice made where the design was silent, each with the words read for it; every
 fork left open; any part of the work only a person can judge, named as such with what to look at,
 so that the orchestrator files its review item (woolly-finch 18); the answers to the architecture
-questions, where the paths ask for them; the PR URL. An outcome it does not mention is an outcome
+questions, where the paths ask for them; each helper started (agent id, model, task); the PR URL. An outcome it does not mention is an outcome
 that did not happen.
 
 ## Proposed, not asked for
@@ -233,9 +242,8 @@ that did not happen.
 - **The ten minutes between reads of CI's state** ("CI's state is read through GraphQL, sparingly")
   are the filer's proposal (amber-swan), open to the player's correction.
 - **The structure of an agent's own helpers** ("Scope": one level, three at once, the model by task,
-  the engine limit, the worktree and the report) is the orchestrator's pick on the player's go-ahead to
-  allow helpers in a structured manner (inbox #2128 in coral-beaver; the record misty-pelican, which
-  changed what tawny-ibis proposed), open to the player's overturn. That the structure is the
+  the game-run limit, the helper's own files and the report) is the orchestrator's pick on the player's go-ahead to
+  allow helpers in a structured manner (inbox #2128 in coral-beaver; the record misty-pelican), open to the player's overturn. That the structure is the
   orchestrator's, that no Workflow starts unless its brief names it, and the sentence in **orchestrating**
   and in **pr-review** that carry it are the same proposal. The Workflow's opt-in is the harness's
   requirement, not part of the proposal.

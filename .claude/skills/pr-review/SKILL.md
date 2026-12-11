@@ -244,8 +244,9 @@ review's URL. It carries the agent contract's rule on Workflows and helper agent
 (**orchestrating**, `references/agent-contract.md`, "Scope"): the reviewer starts no Workflow and runs
 no `/code-review` level that starts agents (`max`, `ultra`) unless the brief names it and, for a
 Workflow, cites where the player's opt-in is recorded. It may start helpers in the contract's
-structure (a helper that reads and interprets is Sonnet's); a review helper posts nothing, the
-reviewer posts the one review and owns its verdict, and names each helper in its report. **Which model reviews is decided by the orchestrating skill's model table**, whose
+structure; a review helper takes the reviewer's own row of the model table, edits no file of the
+pull request and posts nothing, and the reviewer posts the one review, owns its verdict and names
+each helper in its report. **Which model reviews is decided by the orchestrating skill's model table**, whose
 rows for a review go by what the pull request carries, apart from the one case this skill fixes
 itself: a queue update's review is Sonnet's (bouncy-heron 8; "A queue update is reviewed for
 faithfulness and merged first"). The review of anything Fable designed is Opus's, labelled

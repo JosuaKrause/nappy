@@ -304,10 +304,11 @@ role is **committing**'s), its fence, whether the evidence is a still or a burst
 capture may be invincible, whether this is a local-full-run case, and a paragraph on the other live
 agents and the files they own. **Every brief, a review, measure or design brief included, carries the
 agent contract's rule on Workflows and helper agents** ("Scope" there): no Workflow unless the brief
-names one, with where the player's opt-in is recorded, and helpers only in the structure the
-contract gives (one level deep, three at once, the model table's model by task, the engine limit, no
-write outside the parent's worktree). A brief may narrow it, to no helpers at all, and the
-orchestrator counts a helper's game run in the engine limit it plans. `references/writing-a-brief.md` says what each of those must say
+names one, with where the player's opt-in is recorded, and helpers only in the structure that
+section gives, which the contract states in full and this skill does not restate. A brief may narrow
+it, to no helpers at all. The orchestrator counts a helper's game run as its parent's one Godot run
+at a time ("Machine" there), and a helper edits no file the pull request carries, so one fresh builder
+per pull request holds. `references/writing-a-brief.md` says what each of those must say
 and how a task is sized so that it finishes well under an agent's limit: read it before writing a
 brief.
 

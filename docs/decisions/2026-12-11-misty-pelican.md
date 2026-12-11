@@ -8,14 +8,19 @@ helper agents with the Agent tool, without its brief naming them, inside these l
 
 - one level deep: a helper starts no helper, no Workflow and no agent of its own;
 - at most three helpers live at once per agent;
-- a helper's model is the model table's, by its task: a measure is Haiku, an interpretation or a review
-  is Sonnet, drawing is Opus;
-- a helper that runs the game counts toward the engine limit as its parent's own run would, so the
-  parent and its helpers together hold at most one Godot run at a time;
-- a helper writes only inside its parent's worktree or the parent's named design folder in the main
-  checkout, makes no commit, pushes nothing and does no GitHub write; a
-  review helper posts nothing and its parent posts;
-- the parent's brief rules apply to the helper, and the parent passes on its fences;
+- a helper's model is the model table's row for its task, with no fixed model per kind; a review helper
+  takes the review row of the pull request it reviews (Opus for a play-changing, rule-change or design
+  pull request and for anything Fable designed, Sonnet for a queue update, docs or a small delta);
+- a helper that runs the game counts toward the limit on agents running the game at once as its
+  parent's own run would, so the parent and its helpers together hold at most one Godot run at a time;
+- a helper edits no file the pull request carries; it writes only its own outputs (probe results, logs,
+  proposals, a draft for the parent to read) into a folder of its own under the parent's named design
+  folder in the main checkout or the parent's scratch space, and makes no commit, push or GitHub write;
+  the parent alone edits the pull request's files, commits, pushes and posts, and a review helper
+  posts nothing;
+- the parent's brief to a helper says it is a helper and carries these limits (it starts no agent,
+  writes only its own folder, runs no game unless the parent counts the run), passes on the parent's
+  fences, and passes no GitHub role, since a helper writes nothing there;
 - the parent names each helper (agent id, model, task) in its report.
 
 `/code-review`'s many-agent levels (`max`, `ultra`) stay outside the structure: they start agents it
@@ -24,18 +29,20 @@ brief carries the rule, and the one in **pr-review** for a review brief, say the
 
 ## Why
 
-Each limit keeps one thing the orchestrator plans true when an agent delegates. The engine limit says
-how many agents run the game at once, and a helper's run is counted as its parent's. The model table
-gives the model for each kind of task, and a helper's task has a row. The grading counts each agent's
-cost and result with `tools/agent-stats.py`, which needs the helper named in the report. The worktree
-fences keep the files an agent may touch, the commits and the GitHub writes with the one agent the
-brief names, so a helper never writes where its parent may not.
+Each limit keeps one thing the orchestrator plans true when an agent delegates. The limit on agents
+running the game at once is kept by counting a helper's run as its parent's. The model table gives the
+model for each kind of task, and a helper's task has a row. The grading counts each agent's cost and
+result with `tools/agent-stats.py`, which needs the helper named in the report. The worktree fences
+keep the files an agent may touch, the commits and the GitHub writes with the one agent the brief
+names. One fresh builder per pull request (inbox #2106 in azure-stork) is the clash a helper could
+cause: a helper that edited the pull request's files would be a second builder on it, so a helper
+writes only its own outputs and the parent alone edits what the pull request carries.
 
 ## What tawny-ibis said and why it changed
 
 tawny-ibis (`tools/decisions.sh tawny-ibis`) made the rule that an agent spawns no agent of its own
 unless its brief says so by name, because an agent's own agents were invisible to the orchestrator's plan
-and a sub-agent had started a Workflow of three agents of its own. The rule rested on the engine limit,
+and a sub-agent had started a Workflow of three agents of its own. The rule rested on the limit on agents running the game at once,
 the model table, the grading and the worktree isolation, and was the orchestrator's proposal alone; only
 the Workflow's opt-in was the harness's requirement.
 
@@ -49,7 +56,7 @@ The Workflow part of tawny-ibis stands as it was.
 ## Rejected
 
 - **Read-only helpers that run no game**, the narrowing the orchestrator offered first. It keeps the
-  engine limit by never touching it, and it forbids a measure helper that has to run the game, which is
+  game-run limit by never touching it, and it forbids a measure helper that has to run the game, which is
   the commonest helper job. Counting a helper's run toward its parent's one run costs the same
   guarantee and allows it.
 - **Helpers that start helpers.** A second level makes the count of live agents the product of two
