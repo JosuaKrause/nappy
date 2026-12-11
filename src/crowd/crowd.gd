@@ -183,11 +183,11 @@ var _shot_cars: Array[CrowdAgent] = []
 var _shot_suits := Callable()
 var _shot_aim := Callable()
 var _shot_rng: RandomNumberGenerator = null
-## How many spots one seated car is rolled for before the last is kept. Most slots find none (a car
-## has to be in view, on a road that does not lead to the picture, with room in its lane, and the
-## pan's end point moves which do), so the number is what keeps the share of the pan with a car in
-## view above the bar the suite holds across seeds; the seating is made before the shot's first frame.
-const SHOT_CAR_TRIES := 400
+## How many spots one seated car is rolled for before the last is kept. The spots are drawn only from
+## the lanes the view will have in sight and the stretch of each a car can drive to it from
+## (`CrowdField.seat_within()`), so a few rolls find one; the seating is made before the shot's first
+## frame, which the player waits through.
+const SHOT_CAR_TRIES := 60
 ## The room a seated car has in its lane, ahead and behind, in px: a few cars' gaps
 ## (`Tuning.CAR_GAP_MIN`).
 const SHOT_CAR_ROOM := 3.0 * Tuning.CAR_GAP_MIN
@@ -1666,13 +1666,17 @@ func _seat_a_shot_car(lead: float, unseen: bool, tries := SHOT_CAR_TRIES) -> Cro
 	var seated := false
 	# The rolls are made round where the view will be, so more of them land where it is going.
 	var looking := _field.looking_at()
-	_field.centre_on(_shot_aim.call(lead))
+	var aim: Vector2 = _shot_aim.call(lead)
+	_field.centre_on(aim)
+	_field.seat_within(Rect2(aim - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0),
+			Tuning.CAR_SPEED.y * lead)
 	for _try in tries:
 		agent.setup(CrowdAgent.Kind.CAR, _map, _field, _shot_rng.randi(), _shot_rng.randf())
 		if _shot_suits.call(agent.position, agent.velocity(), lead, unseen) \
 				and _has_room_in_its_lane(agent):
 			seated = true
 			break
+	_field.end_seating()
 	_field.centre_on(looking)
 	if not seated:
 		agent.free()

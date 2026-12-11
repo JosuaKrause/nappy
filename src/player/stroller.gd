@@ -550,7 +550,7 @@ func _physics_process(delta: float) -> void:
 		input_dir = Vector2.ZERO
 	input_dir = _redirect_along_a_flight(input_dir)
 	var top_speed := Tuning.RUN_SPEED if Input.is_action_pressed("run") else Tuning.WALK_SPEED
-	if _is_led():
+	if is_led():
 		input_dir = _led_heading
 		top_speed = _led_speed
 	_steering = input_dir
@@ -641,9 +641,6 @@ func is_detained() -> bool:
 func is_led() -> bool:
 	return _led
 
-func _is_led() -> bool:
-	return _led
-
 ## **The game walks her on by herself**: she goes `heading` at `speed` whatever is held, through
 ## anything that would stop her, the map's boundary walls included, since the escape's end walks her
 ## past the map's edge into the tunnel or across the bridge (`EscapeWalkIn`). Her body, her gait,
@@ -651,7 +648,7 @@ func _is_led() -> bool:
 ## Asked every tick the walk goes on; `release()` gives her back. Her collision mask is put away
 ## for it and restored there, whatever the heading (a zero one stands her still, led).
 func lead(heading: Vector2, speed: float) -> void:
-	if not _is_led():
+	if not is_led():
 		_led = true
 		_mask_before_the_lead = collision_mask
 		collision_mask = 0
@@ -660,7 +657,7 @@ func lead(heading: Vector2, speed: float) -> void:
 
 ## Hands her back to her own input and her own ground after `lead()`, standing still.
 func release() -> void:
-	if not _is_led():
+	if not is_led():
 		return
 	collision_mask = _mask_before_the_lead
 	_led = false

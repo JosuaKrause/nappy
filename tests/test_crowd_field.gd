@@ -24,6 +24,29 @@ func run(t: TestRunner) -> void:
 		return
 	var map: CityMap = built.map
 	_test_the_crowd_enters_at_the_ends(t, map)
+	_test_a_seating_narrows_the_roll_to_what_reaches_the_view(t, map)
+
+## **A seating's rolls are drawn from the streets and stretches that can reach the view it seats for**
+## (`CrowdField.seat_within()`), not from the whole box, and the box is whole again once it ends.
+func _test_a_seating_narrows_the_roll_to_what_reaches_the_view(t: TestRunner, map: CityMap) -> void:
+	var centre := map.world_size() * 0.5
+	var field := CrowdField.new(map, centre)
+	var box_across := field.corridor_range(true)
+	var box_along := field.along_bounds(true)
+	var view := Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+	var reach := 100.0
+	field.seat_within(view, reach)
+	var across := field.corridor_range(true)
+	var along := field.along_bounds(true)
+	t.check(across.x >= box_across.x and across.y <= box_across.y,
+			"a seating's corridors are among the box's (%s of %s)" % [across, box_across])
+	t.check(along.x >= maxf(box_along.x, view.position.y - reach)
+			and along.y <= minf(box_along.y, view.end.y + reach),
+			"a seating's stretch along a street is the view's, grown by what a car drives (%s)" % along)
+	t.check(along.y - along.x < box_along.y - box_along.x, "and it is narrower than the box's")
+	field.end_seating()
+	t.check(field.corridor_range(true) == box_across and field.along_bounds(true) == box_along,
+			"the whole box is the field's again once the seating ends")
 
 func _test_the_crowd_enters_at_the_ends(t: TestRunner, map: CityMap) -> void:
 	var field := CrowdField.new(map, Vector2.ZERO)

@@ -92,7 +92,7 @@ func _watch_the_doorstep(frame: HintFrame) -> void:
 	if _is_off_the_doorstep(frame.position()):
 		_left_the_doorstep = true
 
-## Whether `at` is more than a tile from where she stood at the walk's first tick.
+## Whether `at` is more than a tile from where she stood at the first tick of her control.
 func _is_off_the_doorstep(at: Vector2) -> bool:
 	return _doorstep != Vector2.INF and at.distance_to(_doorstep) > Tuning.TILE_SIZE
 
