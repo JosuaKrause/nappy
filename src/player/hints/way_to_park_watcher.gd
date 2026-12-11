@@ -27,8 +27,8 @@ var _park := Rect2()
 var _start_due := false
 var _sight_due := false
 var _in_the_park := false
-## How long she has had control on this walk, in seconds, and where she stood at its first tick (her
-## doorstep); whether she has since left it (stepped a tile away), and whether the start's thought is the one
+## How long she has had control on this walk, in seconds, and where she stood at the first tick of her
+## control (her doorstep); whether she has since left it (stepped a tile away), and whether the start's thought is the one
 ## standing.
 var _walked_for := 0.0
 var _doorstep := Vector2.INF

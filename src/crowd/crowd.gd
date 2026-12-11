@@ -183,10 +183,9 @@ var _shot_cars: Array[CrowdAgent] = []
 var _shot_suits := Callable()
 var _shot_aim := Callable()
 var _shot_rng: RandomNumberGenerator = null
-## How many spots one seated car is rolled for before the last is kept. The spots are drawn only from
-## the lanes the view will have in sight and the stretch of each a car can drive to it from
-## (`CrowdField.seat_within()`), so a few rolls find one; the seating is made before the shot's first
-## frame, which the player waits through.
+## How many spots one seated car is rolled for before the last is kept. Along each street the spots
+## are drawn only from the stretch a car can drive to the view from (`CrowdField.seat_within()`), so a
+## few rolls find one; the seating is made before the shot's first frame, which the player waits through.
 const SHOT_CAR_TRIES := 60
 ## The room a seated car has in its lane, ahead and behind, in px: a few cars' gaps
 ## (`Tuning.CAR_GAP_MIN`).

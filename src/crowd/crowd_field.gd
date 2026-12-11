@@ -206,12 +206,14 @@ func along_bounds(vertical: bool) -> Vector2:
 	var seated := Vector2(maxf(bounds.x, from), minf(bounds.y, to))
 	return seated if seated.x < seated.y else bounds
 
-## **Narrows the placements that follow to what can reach `view`** (a car's seating for a view that is
-## elsewhere, `Crowd.seat_cars_for_the_shot()`): the corridors whose street crosses `view`, and along
-## each the stretch of `view`'s own length grown by `reach`, the farthest a car drives before it is
-## seen. A placement rolled over the whole box lands in a view that is a tenth of it only now and then,
-## and seating by chance until one does is a cost on a frame the player waits through. Ended by
-## `end_seating()`; where the narrowing and the box do not meet, the box stands.
+## **Narrows the stretch a placement rolls along to what can reach `view`** (a car's seating for a view
+## that is elsewhere, `Crowd.seat_cars_for_the_shot()`): along each street, `view`'s own length grown
+## by `reach`, the farthest a car drives before it is seen. A placement rolled along the whole box
+## lands in a view that is a tenth of it only now and then, and seating by chance until one does is a
+## cost on a frame the player waits through. The street itself is still drawn from every one the box
+## holds, weighted as ever: narrowing the streets to the ones crossing the view as well leaves some
+## cities too few lanes to seat the pan's cars on. Ended by `end_seating()`; where the narrowing and
+## the box do not meet, the box stands.
 func seat_within(view: Rect2, reach: float) -> void:
 	_seating_view = view
 	_seating_reach = reach
@@ -239,12 +241,4 @@ func corridor_range(vertical: bool) -> Vector2i:
 	var here: float = _centre.x if vertical else _centre.y
 	var lo := floori((here - radius) / float(CityMap.period() * Tuning.TILE_SIZE))
 	var hi := floori((here + radius) / float(CityMap.period() * Tuning.TILE_SIZE))
-	var box := Vector2i(clampi(lo, 0, last), clampi(hi, 0, last))
-	if not _seating_view.has_area():
-		return box
-	var seen_lo: float = _seating_view.position.x if vertical else _seating_view.position.y
-	var seen_hi: float = _seating_view.end.x if vertical else _seating_view.end.y
-	var cell := float(CityMap.period() * Tuning.TILE_SIZE)
-	var seated := Vector2i(maxi(box.x, clampi(floori(seen_lo / cell), 0, last)),
-			mini(box.y, clampi(floori(seen_hi / cell), 0, last)))
-	return seated if seated.x <= seated.y else box
+	return Vector2i(clampi(lo, 0, last), clampi(hi, 0, last))

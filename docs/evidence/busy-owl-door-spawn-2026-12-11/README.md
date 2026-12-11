@@ -26,21 +26,20 @@ every seed.
 - `d3-seed4242-burst-frames-1-36.png`, `d3-seed166299-burst-frames-1-36.png`: day 3: she stands where she
   appeared, facing south, below the door; no walk.
 - `no-black-ground.txt`: the dark-pixel count behind "no black ground".
-- `pan-cars-share-lanes-in-view.txt`: the share of the pan with a car in view and the longest frame, per seed, on 54
-  seeds twice: minimum 0.554, mean 0.745, run-to-run spread 0.007 on average and 0.096 at most; main's seeds
-  4242 and 166299 beside them.
+- `pan-cars-share-stretch-in-view.txt`: the share of the pan with a car in view and the longest frame, per seed, on 54
+  seeds on the branch and on main, and the five low seeds and two more twice: branch minimum 0.566 (seed 15) and
+  mean 0.755 against main's 0.602 and 0.772; seeds 15 and 33 lose to the narrowed seating (0.566 and 0.657 against
+  main's 0.777), and the file says why the number was left alone.
 - `pan-cars-share.txt`: the share of the pan with a car in view on 26 seeds before and after moving where she
   appears, with the rolls over the whole box: the one side effect found (the pan's end point moved, so the
   seated cars were rolled again; the mean fell from 0.77 to 0.71 and seed 4242 from 0.77 to 0.39), which the
-  rolls drawn from the lanes in view remove.
+  rolls drawn along the stretch in view mostly remove.
 
 ## Source and commands
 
 - Source: branch `game-busy-owl-door-spawn`, the tree of the commit that adds this folder (the sheets, the share and the
-  longest frame were taken from the same files, uncommitted). The bursts were each `asked/burst-*` under the run folders
-  `rig-052847-seed4242`, `rig-052909-seed166299`, `rig-052926-seed4242`, `rig-052939-seed166299`, `rig-052951-seed4242`,
-  `rig-053004-seed166299` of `2026-12-11` in the agent's user folder; only the sheets are kept, each frame at a fifth of its
-  size.
+  longest frame were taken from the same files, uncommitted). The bursts were each `asked/burst-*` under a run folder
+  of `2026-12-11` in the agent's user folder; only the sheets are kept, each frame at a fifth of its size with a caption and a gutter, as a 256-colour PNG.
 - Day 2's sheets start the day from the title's press, not from the summary's continue: a rig's `--press`
   does not reach the summary's continue (the rig's input lock empties the action bindings, and the summary
   answers a touch or the bound key), and `--tap` is sent once at the run's start, before any summary. The
@@ -52,7 +51,7 @@ every seed.
   ui_accept 1 --press snapshot_burst 1.05 --player-view`. A run with no title (`--day 2` alone) plans the day at
   the boot (`RunFlow.day_planned`, which starts the walk), so the walk is over before a burst armed with `--press`
   can begin; the sheets start at the title's press for that reason.
-- The sheets: a scratch Pillow script pasting frames 1 to 36 at 0.22 scale in six columns; the dark-pixel
+- The sheets: a scratch Pillow script pasting frames 1 to 36 at a fifth of their size in six columns, each labelled "frame N" and set apart by a gutter; the dark-pixel
   count, a scratch numpy script over the same frames.
 - The share and the longest frame: `tests/probes/busy_owl_pan_cars.gd`, which boots the game on each seed as the
   booted cars case of `tests/test_main.gd` does; run on this branch and on main.
