@@ -67,6 +67,7 @@ run uv run python tools/test_agent_identity.py
 run uv run python tools/test_agent_stats.py
 run uv run python tools/test_usage_report.py
 run uv run python tools/test_agents_to_reassess.py
+run uv run python tools/test_test_churn.py
 run uv run python tools/test_compare_placement_rows.py
 run uv run python tools/test_synthesize_sfx.py
 run uv run python tools/test_cli_help.py
@@ -89,6 +90,7 @@ run uv run python tools/test_check_layers.py
 run uv run python tools/test_check_overrides.py
 run uv run python tools/test_check_closure_writers.py
 run uv run python tools/test_check_test_paths.py
+run uv run python tools/test_check_doc_paths.py
 run uv run python tools/test_check_test_only_members.py
 run uv run python tools/test_merge_test_only_members.py
 run uv run python tools/test_check_field_reads.py

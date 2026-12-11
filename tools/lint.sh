@@ -29,6 +29,10 @@
 # not exist (tools/check_test_paths.py), which reads the governed docs but DECISIONS.md and the
 # queue's and review list's files, and the comments of every .gd file under src/, tests/ and tools/.
 #
+# One check reads the governed docs for a path that is not there: every backticked token shaped like
+# a path of this repository (a top-level folder's path, or a bare file name with a repository
+# extension) must name a file or a folder, git-ignored ones included (tools/check_doc_paths.py).
+#
 # Four checks are about the queue's layout rather than a sentence, and run on the history too:
 # a name (<date>-<word>-<word>) used for two different things across docs/todo, docs/decisions,
 # docs/review and docs/playtests; a checkbox anywhere under
@@ -76,7 +80,8 @@ method of a project class carries its `## Overrides Class.method.` doc line and 
 closes a street or writes the closed ground where the closure planner does not reach
 (tools/check_closure_writers.py; run on a full lint and when a .gd file under src/ is named), and
 that no doc or .gd comment names a tests/ file that does not exist (tools/check_test_paths.py; on a
-full lint over everything it covers, else over the named files it covers). Given file arguments, scans only those --
+full lint over everything it covers, else over the named files it covers), and that no governed doc
+names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope). Given file arguments, scans only those --
 how the PostToolUse hook calls it after an edit -- and runs the layout check each one belongs to.
 A named file that does not exist is an error, not a silent skip.
 
@@ -548,14 +553,56 @@ lint_test_paths() {
     fi
 }
 
+# No governed doc names, in backticks, a path of this repository that does not exist
+# (tools/check_doc_paths.py, under the host's python3). On a full lint it reads everything it
+# covers; given files, the ones of them it covers (a governed doc).
+lint_doc_paths() {
+    local targets=() f out status
+    if [[ $# -gt 0 ]]; then
+        for f in "$@"; do
+            [[ -f "$f" ]] || continue
+            # The script's own scope, so a lint of a file it does not read never starts it.
+            case "$f" in
+                docs/DECISIONS.md|docs/*/*) ;;
+                AGENTS.md|CLAUDE.md|README.md|.claude/skills/*.md|docs/*.md) targets+=("$f") ;;
+            esac
+        done
+        [[ ${#targets[@]} -eq 0 ]] && return
+    fi
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the named paths and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    if [[ ${#targets[@]} -eq 0 ]]; then
+        out="$(python3 tools/check_doc_paths.py 2>&1)"
+    else
+        out="$(python3 tools/check_doc_paths.py "${targets[@]}" 2>&1)"
+    fi
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            [[ "$line" == tools/check_doc_paths.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+        if [[ -z "$out" ]]; then
+            echo "tools/lint.sh: tools/check_doc_paths.py failed without naming a line" >&2
+            hits=$((hits + 1))
+        fi
+    fi
+}
+
 lint_svgs "$@"
 lint_overrides "$@"
 if [[ $# -eq 0 ]]; then
     lint_closure_writers
     lint_test_paths
+    lint_doc_paths
 else
     lint_closure_writers "${files[@]}"
     lint_test_paths "${files[@]}"
+    lint_doc_paths "${files[@]}"
 fi
 if [[ $# -eq 0 ]]; then
     lint_citations

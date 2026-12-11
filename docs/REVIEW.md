@@ -10,7 +10,7 @@ on a feature that may be changed later anyway (inbox #1869 in misty-chipmunk).
 **How it is kept.** Each item is a file under [review/](review/), named after the queue entry whose
 work it asks about (`<entry name>.md`, and `<entry name>-<adjective>-<animal>.md` for a second item from the same
 entry); an item from before names is named by the date it was written and its first words
-(`2026-09-13-touch-the-day-4-chalk-mark.md`). It enters when work lands that only a person can
+(`<date>-<first words>.md`). It enters when work lands that only a person can
 judge, in the same PR as the work, and names what to do, where to look, and the question a run
 answers — not what was built, which is the record's under [decisions/](decisions/). A playtest
 closes the items it covered: the finding goes in the playtest's file, the item's file is deleted in

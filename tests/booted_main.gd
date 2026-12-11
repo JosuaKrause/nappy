@@ -198,22 +198,39 @@ static func touch_controls(main: Node) -> TouchControls:
 ## A press on the title's button `button_name` ("Left", "Tap", "Right"), pushed through the
 ## viewport where the layout draws it, with the frames the tap's acknowledgement takes.
 ##
-## **Day 1's opening shot, which the press starts, is skipped the way a player taps through it**
-## unless `plays_the_shot`, so the day is being played when this returns.
+## **Day 1's opening shot, which the press starts under the morning fade, is skipped the way a
+## player taps through it** unless `plays_the_shot`, so the day is being played when this returns;
+## with `plays_the_shot` the fade's first phase is waited out in real frames, so the shot is running.
 static func press_title(t: TestRunner, main: Node, button_name := "Tap",
 		plays_the_shot := false) -> void:
+	await press_title_button(t, main, button_name)
+	if not plays_the_shot:
+		await skip_the_opening_shot(main)
+		return
+	await wait_for_the_opening_shot(main)
+
+## The press alone, returning with the title going to black under the morning fade, before the
+## shot is put up.
+static func press_title_button(t: TestRunner, main: Node, button_name := "Tap") -> void:
 	var screen := title(main)
 	await UI.frames(t)
 	UI.push(screen, UI.touch_at(UI.centre(UI.button(screen, button_name)), true))
 	await UI.frames(t)
-	if not plays_the_shot:
-		skip_the_opening_shot(main)
 
 ## **Skips day 1's opening shot** the way a player does, with a key pushed through the viewport, when
 ## one is running under `main`; does nothing otherwise. A press before the shot has begun does
 ## nothing, and the title starts the run two frames after its own press, so this is called a frame
-## or two after the title's press.
+## or two after the title's press. The title's fade to black is waited out first
+## (`wait_for_the_opening_shot()`), so the shot has begun, and two frames of it are drawn before the
+## key. The old synchronous start left that gap between the shot's start and the skip, and
+## `test_frame_record_wiring` reads its frames through it: its walk stops on the first stored row
+## holding a scenery update and its ticks, and a skip in the frame right after the shot's heavy
+## set-up frame gives such a row before the baby's influence sweep has run.
 static func skip_the_opening_shot(main: Node) -> void:
+	if a_fade_stands(main) and not _a_shot_runs(main):
+		await wait_for_the_opening_shot(main)
+		for _frame in 2:
+			await main.get_tree().process_frame
 	for found: Node in main.find_children("*", "OpeningShot", false, false):
 		var shot := found as OpeningShot
 		if shot == null or not shot.is_running():
@@ -226,6 +243,32 @@ static func skip_the_opening_shot(main: Node) -> void:
 		release.keycode = KEY_SPACE
 		UI.push(main, release)
 		return
+
+## Lets real frames pass while a morning fade is on its way and no opening shot is running, until the
+## shot it puts up has begun; returns at once when there is no fade or a shot is already running.
+static func wait_for_the_opening_shot(main: Node) -> void:
+	var give_up_at := Time.get_ticks_msec() + 5000
+	while Time.get_ticks_msec() < give_up_at and a_fade_stands(main) and not _a_shot_runs(main):
+		await main.get_tree().process_frame
+
+## The opacity of the morning fade's cover now: 0 when no fade stands or one is ending.
+static func morning_fade_cover(main: Node) -> float:
+	for found: Node in main.find_children("*", "MorningFade", false, false):
+		if not found.is_queued_for_deletion():
+			return ((found as MorningFade).get_node("Cover") as ColorRect).color.a
+	return 0.0
+
+static func a_fade_stands(main: Node) -> bool:
+	for found: Node in main.find_children("*", "MorningFade", false, false):
+		if not found.is_queued_for_deletion():
+			return true
+	return false
+
+static func _a_shot_runs(main: Node) -> bool:
+	for found: Node in main.find_children("*", "OpeningShot", false, false):
+		if (found as OpeningShot).is_running():
+			return true
+	return false
 
 ## A press on the summary's continue button (a brief, a day's end, an outcome screen), the way the
 ## title's is pressed.

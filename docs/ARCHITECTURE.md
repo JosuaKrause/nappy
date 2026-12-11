@@ -571,8 +571,11 @@ src/
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, then back along the
 	                      tutorial route to her own view at her door, which opens for her to step
 	                      out and shuts behind her; a tap skips to that; `main` runs it from the title
-	opening_veil.gd       the morning fade over the shot's end: a warm cover under the HUD that rises
-	                      to the hand-over and falls as the door shuts; none on a skip
+	morning_fade.gd       the morning fade from the title to the park: a cover over the whole screen
+	                      that goes black over the title, then comes up through morning colours;
+	                      `main` puts the shot up under its black; a skip lands on the normal picture
+	morning_fade_clock.gd the fade's timing, derived once: its phases (out, in, done), their lengths and
+	                      the cover each shows; a skip in the park's coming up ends it
 	day_world_source.gd   where the day director gets the world a spec is walked in: stands it and
 	                      answers it standing; `main` implements it, a test hands a fake
 	day_world.gd          a world standing for one spec: the scene, its events, her and the baby,

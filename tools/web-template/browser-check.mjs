@@ -224,14 +224,26 @@ try {
   // A nearly settled baby makes the win and summary bounded. The game still handles movement,
   // sleep, the win and next-day construction through ordinary input. She walks north into her
   // own front step and falls asleep on it, which wins the day on the spot. Day 1's first attempt
-  // opens with the opening shot, which a key starts and a fresh key press skips (the held key's
-  // repeats are echoes, which the shot ignores), so the walk begins once play has.
+  // opens with the opening shot, which a key starts under the morning fade (the title goes to black
+  // over 0.4 s and the shot begins under the black, which the game logs, so no key skips it before then) and a fresh key
+  // press skips (the held key's repeats are echoes, which the shot ignores), so the walk begins once
+  // play has.
   await key(' ', 'Space', 32);
-  await pause(500);
+  await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] opening shot begun')), 'the opening shot begins');
   await key(' ', 'Space', 32);
-  await pause(500);
-  await hold('ArrowUp', 'ArrowUp', 38, 2000);
+  // No wait follows the skip: the held key below is itself a fresh press, so it skips the shot if the
+  // Space did not, and the game reads a held key's state once play has begun.
+  // The walk lasts as long as the page's frame rate makes it, so the key is held until the game says
+  // the day ended, never for a fixed time: a slow runner reaches her step later, not never.
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
+  try {
+    await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] day ended')), 'the walk ends the day');
+  } finally {
+    await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
+  }
   await snapshot('day-summary');
+  const ended = logs.slice(transitionStart).find(line => line.includes('[Main] day ended'));
+  assert(ended.includes('day ended: WON'), `the scripted walk did not win the day: ${ended} (see day-summary.png)`);
   await key(' ', 'Space', 32);
   // A second day 1 is the lost day's retry: said at once rather than as a two-minute timeout.
   await until(() => {
