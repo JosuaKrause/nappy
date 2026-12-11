@@ -325,7 +325,7 @@ for a in "\$@"; do
     if [[ \$a == fetch ]]; then
         echo "\$*" >> "\$FETCHLOG"
         for b in "\$@"; do
-            if [[ -n "\${STALLREF:-}" && \$b == "+refs/heads/\$STALLREF:"* ]]; then exec sleep 600; fi
+            if [[ -n "\${STALLREF:-}" && \$b == "+refs/heads/\$STALLREF:"* ]]; then sleep 600 & echo \$! > "\${CHILDPID:-/dev/null}"; wait; fi
         done
         break
     fi
@@ -388,6 +388,36 @@ check "a stalled fetch names the ref and the stall" \
     bash -c "grep -qF 'origin/feature/stall' '$work/bounded.out' && grep -qF 'no answer within 2s' '$work/bounded.out'"
 check "a stalled fetch made no worktree" test ! -e "$main/.claude/worktrees/review-stall"
 same "a stalled fetch registered no worktree" "$before_worktrees" "$(count_worktrees)"
+# The kill reaches git's own children, prints no job line of its own, and leaves nothing behind.
+same "a stalled fetch prints only the refusal (no job-control line)" 0 \
+    "$(grep -c -i 'terminated\|killed' "$work/bounded.out")"
+STALLREF=feature/stall CHILDPID="$work/child.pid" AGENT_SETUP_FETCH_TIMEOUT=1 PATH="$work/fetchbin:$PATH" \
+    run_bounded 30 "$tool" --detach origin/feature/stall review-stall-child
+check "a stalled fetch's child process is killed with it" \
+    bash -c "! kill -0 \$(cat '$work/child.pid') 2>/dev/null"
+# An interrupt (TERM here, as INT is ignored by a background job) stops the fetch and removes its files.
+mkdir -p "$work/tmpd"
+STALLREF=feature/stall CHILDPID="$work/child2.pid" AGENT_SETUP_FETCH_TIMEOUT=100 TMPDIR="$work/tmpd" \
+    PATH="$work/fetchbin:$PATH" "$tool" --detach origin/feature/stall review-intr >"$work/intr.out" 2>&1 &
+intr_pid=$!
+for i in $(seq 1 100); do [[ -s "$work/child2.pid" ]] && break; sleep 0.1; done
+kill -TERM "$intr_pid" 2>/dev/null
+wait "$intr_pid" 2>/dev/null
+check "an interrupted run kills the fetch and its child" \
+    bash -c "! kill -0 \$(cat '$work/child2.pid') 2>/dev/null"
+same "an interrupted run leaves no temporary file" "" "$(ls -A "$work/tmpd")"
+check "an interrupted run made no worktree" test ! -e "$main/.claude/worktrees/review-intr"
+# A short hash that is also a branch only origin has is ambiguous; the full hash is the commit.
+amb="$(git -C "$main" rev-parse --short=8 "$new_sha")"
+git -C "$work/pusher" push -q origin "$decoy_sha:refs/heads/$amb"
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach "$amb" review-ambiguous
+check "a short hash that is also a branch of origin is refused" test "$bounded_status" -ne 0
+check "that refusal says it is ambiguous and how to choose" \
+    bash -c "grep -qF 'ambiguous' '$work/bounded.out' && grep -qF 'origin/$amb' '$work/bounded.out'"
+check "that refusal made no worktree" test ! -e "$main/.claude/worktrees/review-ambiguous"
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach "$new_sha" review-ambiguous-full
+same "the full hash of the same commit is the commit" \
+    "$new_sha" "$(git -C "$main/.claude/worktrees/review-ambiguous-full" rev-parse HEAD 2>/dev/null)"
 refuse "a bad AGENT_SETUP_FETCH_TIMEOUT is refused" \
     env AGENT_SETUP_FETCH_TIMEOUT=soon "$tool" --detach origin/main review-badtimeout
 

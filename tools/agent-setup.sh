@@ -67,7 +67,8 @@ origin/main (one list, so the checks that read docs/evidence/ keep what they rea
                           fetch of a branch of that name; a branch of origin (origin/<branch>
                           or a bare name), fetched first so the remote's head wins over a
                           stale tracking ref; a tag or local ref. A hash that resolves nowhere
-                          is refused as neither a branch of origin nor a commit here. Every
+                          is refused as neither a branch of origin nor a commit here, and a short
+                          hash that is also a branch only origin has as ambiguous. Every
                           fetch is bounded by AGENT_SETUP_FETCH_TIMEOUT seconds (default 60):
                           a stall is refused with a message before any worktree is made.
                           Remove it with --remove <name>.
@@ -325,27 +326,53 @@ fetch_timeout="${AGENT_SETUP_FETCH_TIMEOUT:-60}"
 [[ "$fetch_timeout" =~ ^[1-9][0-9]*$ ]] \
     || { err "AGENT_SETUP_FETCH_TIMEOUT must be a whole number of seconds, got: $fetch_timeout"; exit 2; }
 fetch_err=""
-bounded_fetch() {
-    local errfile pid ticks=0 limit=$((fetch_timeout * 10)) rc
-    errfile="$(mktemp)" || { fetch_err="cannot make a temporary file"; return 1; }
-    git -C "$main" fetch --quiet "$@" 2>"$errfile" &
-    pid=$!
-    while kill -0 "$pid" 2>/dev/null; do
+git_out=""
+fetch_pid=""
+fetch_dir=""
+# Ends the bounded git command still running, its whole process group (git's ssh or credential
+# helper included), and removes its scratch files. Also the INT, TERM and EXIT trap, so an
+# interrupted run leaves nothing behind.
+stop_fetch() {
+    if [[ -n "$fetch_pid" ]]; then
+        kill -TERM -- "-$fetch_pid" 2>/dev/null
+        sleep 0.2
+        kill -KILL -- "-$fetch_pid" 2>/dev/null
+        { wait "$fetch_pid"; } 2>/dev/null
+        fetch_pid=""
+    fi
+    [[ -z "$fetch_dir" ]] || rm -rf "$fetch_dir"
+    fetch_dir=""
+}
+trap stop_fetch EXIT
+trap 'stop_fetch; exit 130' INT
+trap 'stop_fetch; exit 143' TERM
+# Runs git -C "$main" "$@" for at most $fetch_timeout seconds in a process group of its own:
+# stdout in $git_out, stderr in $fetch_err, git's status returned, 124 for a stall.
+bounded_git() {
+    local ticks=0 limit=$((fetch_timeout * 10)) rc
+    fetch_dir="$(mktemp -d)" || { fetch_err="cannot make a temporary folder"; return 1; }
+    set -m
+    git -C "$main" "$@" >"$fetch_dir/out" 2>"$fetch_dir/err" &
+    fetch_pid=$!
+    set +m
+    while kill -0 "$fetch_pid" 2>/dev/null; do
         if [[ $ticks -ge $limit ]]; then
-            kill "$pid" 2>/dev/null; sleep 0.2; kill -9 "$pid" 2>/dev/null
-            wait "$pid" 2>/dev/null
-            fetch_err="git fetch origin gave no answer within ${fetch_timeout}s (a network, ssh or credential stall)"
-            rm -f "$errfile"
+            git_out=""
+            fetch_err="git $1 origin gave no answer within ${fetch_timeout}s (a network, ssh or credential stall)"
+            stop_fetch
             return 124
         fi
         sleep 0.1
         ticks=$((ticks + 1))
     done
-    wait "$pid"; rc=$?
-    fetch_err="$(cat "$errfile")"
-    rm -f "$errfile"
+    { wait "$fetch_pid"; } 2>/dev/null; rc=$?
+    fetch_pid=""
+    git_out="$(cat "$fetch_dir/out")"
+    fetch_err="$(cat "$fetch_dir/err")"
+    stop_fetch
     return $rc
 }
+bounded_fetch() { bounded_git fetch --quiet "$@"; }
 
 bounded_fetch origin main || { err "cannot fetch origin main: $fetch_err"; exit 1; }
 git -C "$main" rev-parse --verify --quiet origin/main >/dev/null \
@@ -389,7 +416,8 @@ if [[ $mode == setup ]]; then
 else
     # A ref is read in this order, and the one taken is printed:
     #   1. a commit hash (4-40 hex digits) that names a commit this checkout holds and is no
-    #      branch or tag name here: that commit, with no fetch of a branch of that name;
+    #      branch or tag name here: that commit, with no fetch of a branch of that name; a short
+    #      one that is also a branch only origin has is refused as ambiguous;
     #   2. a branch of origin (`origin/<branch>` or a bare name): fetched first, so the remote's
     #      current head wins over a stale local tracking ref; a fetch that stalls refuses;
     #   3. anything else that resolves here: a tag, a local branch.
@@ -404,6 +432,21 @@ else
         && ! git -C "$main" show-ref --verify --quiet "refs/tags/$ref"; then
         commit="$(git -C "$main" rev-parse --verify --quiet "$ref^{commit}")" || commit=""
         [[ -z "$commit" ]] || ref_kind="a commit hash"
+        # A short hash that is also a branch only origin has is ambiguous: refused, never guessed
+        # (the full 40 digits can only be the commit). ls-remote asks origin, bounded, and fetches
+        # nothing; an answer it cannot get (offline) leaves the commit.
+        if [[ -n "$commit" && ${#ref} -lt 40 ]]; then
+            bounded_git ls-remote --heads origin "refs/heads/$ref"
+            ls_rc=$?
+            if [[ $ls_rc -eq 124 ]]; then
+                err "cannot read $ref: $fetch_err; no worktree was made"
+                exit 1
+            fi
+            if [[ $ls_rc -eq 0 && -n "$git_out" ]]; then
+                err "$ref is ambiguous: a commit here and a branch of origin; give the full hash for the commit or origin/$ref for the branch"
+                exit 1
+            fi
+        fi
     fi
     if [[ -z "$commit" ]]; then
         # The fetch lands in the branch's own remote-tracking ref and that ref is read back:

@@ -16,3 +16,5 @@ The hang the orchestrator saw did not reproduce against the real origin (the ent
 
 - **60 s default bound**, read from `AGENT_SETUP_FETCH_TIMEOUT`; no flag, since the tool's flags are the player's forms.
 - **A stall refuses outright** rather than falling back to the local tracking ref.
+- **A short hash that is also a branch only origin has is refused as ambiguous**, not resolved to the branch (a review's fourth finding offered either). The pick: the hash path then stays free of any fetch of a hash-named branch, and the message says how to choose (the full hash for the commit, `origin/<ref>` for the branch). It costs one bounded `git ls-remote --heads origin` per short hash; a full 40-digit hash skips it, and an ls-remote that fails other than by stalling (offline) leaves the commit.
+- **The bounded fetch runs in a process group of its own** (`set -m` around the launch), so a stall's kill reaches git's ssh or credential helper, and the script traps INT, TERM and EXIT to kill the group and remove its scratch folder; the kill's job-control line is silenced so the refusal is the only message.
