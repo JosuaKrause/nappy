@@ -33,6 +33,11 @@
 # a path of this repository (a top-level folder's path, or a bare file name with a repository
 # extension) must name a file or a folder, git-ignored ones included (tools/check_doc_paths.py).
 #
+# One check reads the evidence folders (tools/check_evidence_folders.py): every folder directly under
+# docs/evidence/ (not archive/) dated on or after the day the README rule landed holds a README.md,
+# GENERATION.md or manifest, and the "N files" of a README's footprint line is the folder's count. It reads
+# the folders from git, so a sparse checkout, where docs/evidence/ is absent, reads the same as a full one.
+#
 # Five checks are about the queue's layout rather than a sentence, and run on the history too:
 # a name (<date>-<word>-<word>) used for two different things across docs/todo, docs/decisions,
 # docs/review and docs/playtests; a checkbox anywhere under
@@ -84,7 +89,10 @@ closes a street or writes the closed ground where the closure planner does not r
 (tools/check_closure_writers.py; run on a full lint and when a .gd file under src/ is named), and
 that no doc or .gd comment names a tests/ file that does not exist (tools/check_test_paths.py; on a
 full lint over everything it covers, else over the named files it covers), and that no governed doc
-names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope). Given file arguments, scans only those --
+names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope), and that every
+evidence folder directly under docs/evidence/ dated on or after the day the README rule landed has a README or manifest and
+no README footprint line states a wrong file count (tools/check_evidence_folders.py; on a full lint over all folders, else over
+the folders of the named files under docs/evidence/). Given file arguments, scans only those --
 how the PostToolUse hook calls it after an edit -- and runs the layout check each one belongs to.
 A named file that does not exist is an error, not a silent skip.
 
@@ -634,6 +642,43 @@ lint_queue_layout() {
     fi
 }
 
+# Every evidence folder has a README or manifest and a true footprint count
+# (tools/check_evidence_folders.py, under the host's python3, reading the folders from git). On a full
+# lint it reads every folder; given files, the folders of those of them under docs/evidence/.
+lint_evidence_folders() {
+    local targets=() f out status
+    if [[ $# -gt 0 ]]; then
+        for f in "$@"; do
+            case "$f" in
+                docs/evidence/*/*) targets+=("$f") ;;
+            esac
+        done
+        [[ ${#targets[@]} -eq 0 ]] && return
+    fi
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the evidence folders and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    if [[ ${#targets[@]} -eq 0 ]]; then
+        out="$(python3 tools/check_evidence_folders.py 2>&1)"
+    else
+        out="$(python3 tools/check_evidence_folders.py "${targets[@]}" 2>&1)"
+    fi
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            [[ "$line" == tools/check_evidence_folders.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+        if [[ -z "$out" ]]; then
+            echo "tools/lint.sh: tools/check_evidence_folders.py failed without naming a line" >&2
+            hits=$((hits + 1))
+        fi
+    fi
+}
+
 lint_svgs "$@"
 lint_overrides "$@"
 if [[ $# -eq 0 ]]; then
@@ -641,11 +686,13 @@ if [[ $# -eq 0 ]]; then
     lint_test_paths
     lint_doc_paths
     lint_queue_layout
+    lint_evidence_folders
 else
     lint_closure_writers "${files[@]}"
     lint_test_paths "${files[@]}"
     lint_doc_paths "${files[@]}"
     lint_queue_layout "${files[@]}"
+    lint_evidence_folders "${files[@]}"
 fi
 if [[ $# -eq 0 ]]; then
     lint_citations

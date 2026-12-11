@@ -16,7 +16,8 @@ description: Where gameplay stills, bursts and run folders are kept as evidence,
 - **Retain what the run was meant to show**, with contradictory results and failed trials, and
   leave the rest in scratch space.
 - **A new evidence folder carries a README or manifest**: the claim, its limits, the source
-  revision, the command and settings.
+  revision, the command and settings. `tools/lint.sh` fails a folder with none, and a README
+  footprint line whose file count is not the folder's (`tools/check_evidence_folders.py`).
 - **A capture that aborts, or a headless display, is reported**, never replaced by a made-up frame.
 - **A short clip is committed only when a pull request needs it to show motion; a recording of a
   whole run never is** (PLAYTEST-139 11; woolly-finch 30).
