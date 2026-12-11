@@ -10,14 +10,14 @@ The rule of inbox #2051 in curly-lynx asked for the debate on every design for a
 - `.claude/skills/pr-review/SKILL.md`'s rethink paragraph points at both paths.
 - **The limits**: a design is structural when it decides geometry, placement or a contract (an interface between classes or systems). Every other design takes the lighter path, with any structural part or any doubt making it structural.
 - **The revision**: the Fable designer revises `design.md` once from the Opus critique, answering each point in a line (adopted, or set aside with the reason), with no reply back to the critic; a point only the player can decide goes to the board before the build; the revised design lives in the entry's folder and every step's brief points at it, so a later step reads it from `origin/main`.
-- **`fable-only`**: the label is the player's choice of Fable, so such a design waits for Fable; the Opus fallback holds only for an unlabelled one, in both paths.
+- **When Fable is out**: Opus takes its place in both paths, a `fable-only` design included, as the player's answer lets Opus do Fable's task (inbox #1560 in grassy-bison).
 
 ## Picks left open to overturn
 
-The orchestrator's, listed under "Proposed, not asked for": that every design that is not structural takes the lighter path (the player named wording, feel and cues), the meaning of a contract, structural when in doubt, the path named on its own line of the designer's brief after the mechanism's, the critique reduced to what is wrong with the one design, the revision and where the revised design lives, the board for a point only the player can decide, and the `fable-only` wait.
+The orchestrator's, listed under "Proposed, not asked for": that every design that is not structural takes the lighter path (the player named wording, feel and cues), the meaning of a contract, structural when in doubt, the path named on its own line of the designer's brief after the mechanism's, the critique reduced to what is wrong with the one design, the revision and where the revised design lives, the board for a point only the player can decide, and the Opus designer and critic of the lighter path (the debate's fallback is the player's answer).
 
 ## Rejected
 
 - **The orchestrator resolving the critique into the builder's brief**: it is what the record misty-dolphin rejected for the debate (the orchestrating session drafting the joint plan, which would put the session's view into a plan meant to be the planners'). Here the same view would shape the design, and it would be investigation done in the orchestrator's context, kept only in a brief a later step cannot read. The revision by the designer differs in that the design stays its author's: the answer to each point is the designer's, and the revised file is what every brief points at. It is one pass and the critic does not reply, so it adds no discussion round.
 - **Handing the builder the critique unresolved**: the builder would adjudicate it.
-- **The Opus designer replacing Fable under `fable-only`**: the label is the player's choice of Fable.
+- **A wait for Fable under `fable-only`**: it would overturn the player's answer that Opus designs in Fable's place while Fable is out, `fable-only` work included (inbox #1560 in grassy-bison).

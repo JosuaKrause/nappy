@@ -81,7 +81,7 @@ design cites, a patch script.
 | A structural design for an open work item (a queue entry or item that needs a design before it can be built), and any planning session of that size, when it is structural ("How a design is made", "Which path") | Two planners, Fable and Opus, in the debate there; each writes the design alone, never code or a review (inbox #2051 in curly-lynx, inbox #2046 in teal-gecko, inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
 | Every other design for an open work item, by "Which path" | One Fable design, one Opus critique of it and one revision by the designer, no discussion rounds, in "The lighter path"; Fable writes the design alone and Opus writes the critique alone, never code or a review (inbox #2106 in azure-stork, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
 | Any other task that needs planning or complex reasoning (a fix of a few files with a test, an investigation) | Fable is considered, and what it writes is the design alone (inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur); an investigation of an unexplained result is the lowest model that can do it (the build row) |
-| A pull request labelled `fable-only`, a label put only on work the player names; the label also comes from the entry the pull request builds, whose opening block says `fable-only: true` (`docs/TODO.md`) | The label marks the work as the player's choice of Fable's to design; Fable's part is the design alone, as for all Fable work, and the orchestrator picks the model that builds it, the lowest that can do it from that design (inbox #1293 in grassy-trout, inbox #1299 in grassy-trout, inbox #1432 in minty-rabbit, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur); with the debate, Fable is one of the two planners (inbox #2051 in curly-lynx), and on the lighter path it is the one designer (inbox #2106 in azure-stork); with Fable unavailable the design waits for Fable ("How a design is made") |
+| A pull request labelled `fable-only`, a label put only on work the player names; the label also comes from the entry the pull request builds, whose opening block says `fable-only: true` (`docs/TODO.md`) | The label marks the work as the player's choice of Fable's to design; Fable's part is the design alone, as for all Fable work, and the orchestrator picks the model that builds it, the lowest that can do it from that design (inbox #1293 in grassy-trout, inbox #1299 in grassy-trout, inbox #1432 in minty-rabbit, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur); with the debate, Fable is one of the two planners (inbox #2051 in curly-lynx), and on the lighter path it is the one designer (inbox #2106 in azure-stork); with Fable unavailable Opus designs in its place, a `fable-only` design included (inbox #1560 in grassy-bison; "How a design is made") |
 | The code of anything Fable designed | the lowest model that can build it from the design, the orchestrator's choice; never Fable (inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
 | The review of anything Fable designed | Opus (inbox #1504 in silky-lemur) |
 | Drawing: making or revising artwork, SVG, PNG or a review sheet | Opus (PLAYTEST-123 8) |
@@ -212,10 +212,10 @@ discussion rounds, then the build (inbox #2106 in azure-stork). In order:
    (step 4 of the debate) and are built on the pick unless they block.
 
 **When Fable cannot be used**, an Opus agent takes its place: in the debate a second Opus planner,
-in the lighter path an Opus designer and a second Opus agent as the critic (the precedent of inbox #1560
-in grassy-bison and inbox #1571 in teal-quail; the record grassy-ibis). This holds only for a
-design with no `fable-only` label; a `fable-only` design waits for Fable, since the label is the
-player's choice of Fable's to design (inbox #1293 in grassy-trout).
+in the lighter path an Opus designer and a second Opus agent as the critic. The player's answer
+(inbox #1560 in grassy-bison) lets Opus do Fable's task while Fable is out, and it covers a
+`fable-only` design too; inbox #1571 in teal-quail lifts Fable's review requirement (the record
+grassy-ibis).
 
 **Where the files go.** The working lives in the main checkout's `.claude/briefs/designs/<name>/`
 while it is made. When the plan is signed, it lives as `plan.md` in the folder of the entry it
@@ -606,9 +606,10 @@ to the player's correction:
   to the critic (the orchestrator resolving it instead is what the record misty-dolphin rejected
   for the debate's joint plan: the session's view in the design); that a point only the player can
   decide goes to the board before the build; that the revised design is in the entry's folder and
-  every step's brief points at it; that the working lives where the debate's does; that an Opus
-  designer and a second Opus critic take Fable's place for a design with no `fable-only` label,
-  and one with the label waits for Fable (the same holds for the debate's second planner).
+  every step's brief points at it; that the working lives where the debate's does; that the lighter
+  path's Opus designer and second Opus critic take Fable's place when it cannot be used, as the
+  player's answer lets Opus do Fable's task, a `fable-only` design included (inbox #1560 in
+  grassy-bison).
 - **How the two-planner debate is run** ("How a design is made", "The debate"): the player's words
   are that the debate and several planning agents are used for upcoming planning sessions, open work
   items included (inbox #2051 in curly-lynx), and, for the first run, a Fable and an Opus planner who
