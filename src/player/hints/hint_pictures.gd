@@ -10,12 +10,13 @@ extends RefCounted
 ## there a better way?"), and the pram standing on them is the pram's own region, as the bake draws
 ## it, so nothing in the picture is a copy of a thing in the street.
 ##
-## **A subject wins**: the very thing a hint is about, handed as its silhouette (region names, back
-## to front, laid over one canvas the way the badge lays a body and its wheels), when the watcher
-## has one: the barrier she is against, the door in sight, and the thing she has seen ahead, which is
-## shown as its thought picture, the part of it that is the lesson (the dog walker's dog, not the
-## walker who makes no noise). With no
-## subject, a hint has its fixed picture; a hint with neither has none (null) and no bubble goes up.
+## **A subject wins**: the very thing a hint is about, handed as a `ThoughtPicture` (regions, back to
+## front, each laid where it says), when the watcher has one: the barrier she is against and the door in
+## sight, each over one canvas the way the badge lays a body and its wheels, and the thing she has seen
+## ahead, which is shown as its thought picture, the part of it that is the lesson laid as the street
+## lays it (the dog walker's dog, not the walker who makes no noise; three schoolchildren side by side;
+## a cafe table with its sitter). With no subject, a hint has its fixed picture; a hint with neither has
+## none (null) and no bubble goes up.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: the park tree for the way back to the
 ## route, which has no single thing to show; the pram standing on a short band of bold stripes for
@@ -58,12 +59,12 @@ func _init(atlas: AtlasLibrary) -> void:
 ## which lay the crosswalk glyph the way its street runs on the screen: up or down (the street runs
 ## across the screen) or left or right (it runs up the screen); zero, where none is known, lays it
 ## upright.
-func of(kind: HintKind.Kind, subject: Array[StringName], direction := Vector2i.ZERO) -> HintPicture:
+func of(kind: HintKind.Kind, subject: ThoughtPicture, direction := Vector2i.ZERO) -> HintPicture:
 	if not subject.is_empty():
-		return _silhouette(subject)
+		return _laid(subject)
 	match kind:
 		HintKind.Kind.WAY_TO_PARK, HintKind.Kind.BACK_TO_ROUTE:
-			return _silhouette([TreePictures.region(0)] as Array[StringName])
+			return _laid(ThoughtPicture.overlaid([TreePictures.region(0)] as Array[StringName]))
 		HintKind.Kind.USE_ZEBRA:
 			if direction.y != 0:
 				return _pram_on(CROSSWALK_BAND_STACKED, StringName(Stroller.PRAM_FRONT),
@@ -71,25 +72,24 @@ func of(kind: HintKind.Kind, subject: Array[StringName], direction := Vector2i.Z
 			return _pram_on(CROSSWALK_BAND_UPRIGHT, StringName(Stroller.PRAM_SIDE),
 					PRAM_FOOT_UPRIGHT)
 		HintKind.Kind.CROSS_STREET:
-			return _silhouette([CROSSWALK_STACKED if direction.y != 0
-					else CROSSWALK_UPRIGHT] as Array[StringName])
+			return _laid(ThoughtPicture.overlaid([CROSSWALK_STACKED if direction.y != 0
+					else CROSSWALK_UPRIGHT] as Array[StringName]))
 		HintKind.Kind.TURN_BACK:
 			return _closure()
 		HintKind.Kind.CHALK_MARK:
 			return _chalk_mark()
 	return null
 
-## The regions `names` laid over one canvas the size of the first, back to front.
-func _silhouette(names: Array[StringName]) -> HintPicture:
-	var body := _atlas.region(names[0])
-	if body == null:
-		return null
-	var picture := HintPicture.new(body.get_size())
+## The parts of `subject`, back to front, each the region the atlas draws laid where the subject says;
+## null where a region is not on the pages.
+func _laid(subject: ThoughtPicture) -> HintPicture:
+	var picture := HintPicture.new(subject.size())
+	var names := subject.names()
 	for i in names.size():
 		var layer := _atlas.region(names[i])
 		if layer == null:
 			return null
-		picture.with_layer(layer, Rect2(Vector2.ZERO, body.get_size()))
+		picture.with_layer(layer, subject.rect(i))
 	return picture
 
 ## The crosswalk's `band` with the pram's own region `pram` standing on it at its own size, centred

@@ -8,7 +8,7 @@ var _event: EventInstance
 var _id := 0
 var _row := ""
 var _called := &""
-var _picture: Array[StringName] = []
+var _picture: ThoughtPicture = null
 var _case := SeenCase.Kind.NONE
 var _on_her_sidewalk := false
 var _distance := 0.0
@@ -40,8 +40,8 @@ func row() -> String:
 func called() -> StringName:
 	return _called
 
-## The pictures a thought about it shows (`EventInstance.thought_picture()`), taken when it was sorted.
-func picture() -> Array[StringName]:
+## The picture a thought about it shows (`EventInstance.thought_picture()`), taken when it was sorted.
+func picture() -> ThoughtPicture:
 	return _picture
 
 ## The live event: only while `is_standing()`.

@@ -4,7 +4,8 @@ extends RefCounted
 ## with none answers its fixed picture's layers where the street, or for the crosswalk its own
 ## glyph, takes them from, and a hint with neither answers null.
 
-const NO_SUBJECT: Array[StringName] = []
+## A watcher's subject when it has no single thing in front of her: no parts.
+var _no_subject := ThoughtPicture.new()
 const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller"]
 
 func run(t: TestRunner) -> void:
@@ -12,6 +13,7 @@ func run(t: TestRunner) -> void:
 	for group in GROUPS:
 		atlas.acquire(group)
 	_test_a_subject_wins_and_lays_its_layers_over_one_canvas(t, atlas)
+	_test_a_subjects_parts_are_laid_where_it_places_them(t, atlas)
 	_test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t, atlas)
 	_test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t, atlas)
 	_test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t, atlas)
@@ -26,7 +28,7 @@ func _pictures(atlas: AtlasLibrary) -> HintPictures:
 func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var lorry := EventPictures.silhouette_of(EventDef.Look.LORRY)
 	t.check(lorry.size() == 2, "a lorry's silhouette is its body and its wheels (%s)" % [lorry])
-	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, lorry)
+	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, ThoughtPicture.overlaid(lorry))
 	var body := atlas.region(lorry[0])
 	t.check(picture != null and picture.layer_count() == 2 and picture.size() == body.get_size(),
 			"the picture is the body's size, one layer for each of the silhouette's")
@@ -34,13 +36,27 @@ func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atl
 			"back to front, the body then its wheels")
 	t.check(picture.rect(0) == Rect2(Vector2.ZERO, body.get_size()) and picture.rect(1) == picture.rect(0),
 			"on one canvas, as the badge lays them")
-	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, lorry)
+	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, ThoughtPicture.overlaid(lorry))
 	t.check(over_a_fixed.layer_count() == 2, "a subject wins over the hint's own picture")
+
+## **A subject's parts are laid where it places them**, each the region the atlas draws at the rectangle the
+## subject gives it, and the picture is the subject's size: a pack side by side stays side by side in the cloud.
+func _test_a_subjects_parts_are_laid_where_it_places_them(t: TestRunner, atlas: AtlasLibrary) -> void:
+	var pair: Array[StringName] = [&"events/skip", &"events/dog"]
+	var subject := ThoughtPicture.side_by_side(pair)
+	var picture := _pictures(atlas).of(HintKind.Kind.WALK_WIDE, subject)
+	t.check(picture != null and picture.layer_count() == 2 and picture.size() == subject.size(),
+			"one layer a part, the picture the subject's size (%s)" % [subject.size()])
+	if picture == null or picture.layer_count() != 2:
+		return
+	for i in pair.size():
+		t.check(picture.texture(i) == atlas.region(pair[i]) and picture.rect(i) == subject.rect(i),
+				"part %d is its region, laid at the subject's rectangle (%s)" % [i, picture.rect(i)])
 
 func _test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var tree := atlas.region(TreePictures.region(0))
 	for kind: HintKind.Kind in [HintKind.Kind.WAY_TO_PARK, HintKind.Kind.BACK_TO_ROUTE]:
-		var picture := _pictures(atlas).of(kind, NO_SUBJECT)
+		var picture := _pictures(atlas).of(kind, _no_subject)
 		t.check(picture != null and picture.layer_count() == 1 and picture.texture(0) == tree
 				and picture.size() == tree.get_size(), "%s shows the park tree as the street draws it"
 				% HintKind.id_of(kind))
@@ -81,7 +97,7 @@ func _test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t: TestRunner
 func _check_the_glyph(t: TestRunner, atlas: AtlasLibrary, way: Vector2i, region: StringName,
 		what: String) -> void:
 	var glyph := atlas.region(region)
-	var picture := _pictures(atlas).of(HintKind.Kind.CROSS_STREET, NO_SUBJECT, way)
+	var picture := _pictures(atlas).of(HintKind.Kind.CROSS_STREET, _no_subject, way)
 	t.check(picture != null and glyph != null and picture.layer_count() == 1
 			and picture.texture(0) == glyph and picture.size() == glyph.get_size()
 			and picture.rect(0) == Rect2(Vector2.ZERO, glyph.get_size()), what)
@@ -93,7 +109,7 @@ func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector
 		pram: StringName, foot: float, what: String) -> void:
 	var ground := atlas.region(band)
 	var body := atlas.region(pram)
-	var picture := _pictures(atlas).of(HintKind.Kind.USE_ZEBRA, NO_SUBJECT, way)
+	var picture := _pictures(atlas).of(HintKind.Kind.USE_ZEBRA, _no_subject, way)
 	t.check(picture != null and ground != null and body != null and picture.layer_count() == 2
 			and picture.size() == ground.get_size(), what + ": the band and the pram")
 	if picture == null or picture.layer_count() != 2:
@@ -109,7 +125,7 @@ func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector
 			what + ": centred, its foot on the band's line, inside the picture (%s)" % [stands])
 
 func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner, atlas: AtlasLibrary) -> void:
-	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, NO_SUBJECT)
+	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, _no_subject)
 	var panel := atlas.region(ClosureMarker.FENCE_ACROSS)
 	var sign_picture := atlas.region(ClosureMarker.SIGN)
 	t.check(picture != null and picture.layer_count() == HintPictures.CLOSURE_PANELS + 1,
@@ -130,7 +146,7 @@ func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner
 ## near-black through the layer tint, twice over, and the picture is the mark's drawing with a pixel of
 ## margin, so the bubble fits the drawing and not its empty border.
 func _test_the_chalk_mark_stands_alone_in_the_outlines_ink(t: TestRunner, atlas: AtlasLibrary) -> void:
-	var picture := _pictures(atlas).of(HintKind.Kind.CHALK_MARK, NO_SUBJECT)
+	var picture := _pictures(atlas).of(HintKind.Kind.CHALK_MARK, _no_subject)
 	var mark := atlas.region(ContactPoint.MARK)
 	t.check(picture != null and picture.layer_count() == HintPictures.CHALK_PASSES
 			and picture.layer_count() > 1, "the chalk mark with no street under it, laid more than once")
@@ -145,5 +161,5 @@ func _test_the_chalk_mark_stands_alone_in_the_outlines_ink(t: TestRunner, atlas:
 
 func _test_a_hint_with_neither_answers_null(t: TestRunner, atlas: AtlasLibrary) -> void:
 	for kind: HintKind.Kind in [HintKind.Kind.WALK_WIDE, HintKind.Kind.WALK_THROUGH_HUT]:
-		t.check(_pictures(atlas).of(kind, NO_SUBJECT) == null,
+		t.check(_pictures(atlas).of(kind, _no_subject) == null,
 				"%s has no fixed picture and no subject: none" % HintKind.id_of(kind))
