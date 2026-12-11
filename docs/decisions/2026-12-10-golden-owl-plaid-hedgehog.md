@@ -27,7 +27,7 @@ The classification's other examples (PR 2075, PR 2019) are the same shapes: a no
 
 ## Open for the player
 
-- **The relaxed reading in the three folders** (no bare-name-for-several rule, no unnumbered name unless it shortens a record name) is the builder's pick, made because the unrelaxed rules flagged 195 places and almost all were prose. The plainer alternative is the rules of the skills everywhere, with the 138 words reworded across the records. A misspelt unnumbered name that shortens no record name goes unseen in a record; a numbered one, an `inbox #N in name` and a `#N` are still read.
+- **The relaxed reading in the three folders** (no bare-name-for-several rule, no unnumbered name unless it shortens a record name) is the builder's pick, made because the unrelaxed rules flagged 195 places and almost all were prose. The plainer alternative is the rules of the skills everywhere, with the 140 words reworded across the records. A misspelt unnumbered name that shortens no record name goes unseen in a record; a numbered one, an `inbox #N in name` and a `#N` are still read.
 
 ## Rejected
 
