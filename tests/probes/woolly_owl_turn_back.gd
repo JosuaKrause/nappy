@@ -165,7 +165,7 @@ class _MainWatcher extends HintWatcher:
 			if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
 					or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
 					Stroller.PRAM_BODY_RADIUS):
-				_subject = ThoughtPicture.overlaid(body.silhouette())
+				_subject = EventPictures.overlaid(body.silhouette())
 				return true
 		return false
 

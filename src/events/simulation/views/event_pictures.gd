@@ -1186,21 +1186,29 @@ static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
 static func thought_picture_of(look: EventDef.Look) -> ThoughtPicture:
 	match look:
 		EventDef.Look.DOG_WALKER:
-			return ThoughtPicture.overlaid([StringName(DOG)] as Array[StringName])
+			return overlaid([StringName(DOG)] as Array[StringName])
 		EventDef.Look.SCHOOLCHILDREN:
 			return _schoolchildren_thought()
 		EventDef.Look.CAFE:
 			return _cafe_thought()
-	return ThoughtPicture.overlaid(silhouette_of(look))
+	return overlaid(silhouette_of(look))
+
+## The parts `names` as a thought picture over one canvas the first part's own size, back to front: a silhouette as
+## the screen-edge badge lays it (a body and its wheels). No parts for none.
+static func overlaid(names: Array[StringName]) -> ThoughtPicture:
+	if names.is_empty():
+		return ThoughtPicture.new()
+	return ThoughtPicture.overlaid(names, native_size(String(names[0])))
 
 ## The schoolchildren as a thought shows them: `SCHOOLCHILDREN_IN_A_THOUGHT` children side by side in the
 ## side view the pack runs in, the two children's pictures alternating as they alternate down the pack
 ## (`FigureLook._pack_picture()`), the first child at each end.
 static func _schoolchildren_thought() -> ThoughtPicture:
-	var children: Array[StringName] = []
+	var children := ThoughtPicture.new()
 	for i in SCHOOLCHILDREN_IN_A_THOUGHT:
-		children.append(StringName(SCHOOLCHILD_A if i % 2 == 0 else str(SCHOOLCHILD_B_BY_VIEW["side"])))
-	return ThoughtPicture.side_by_side(children)
+		var child := SCHOOLCHILD_A if i % 2 == 0 else str(SCHOOLCHILD_B_BY_VIEW["side"])
+		children.beside(StringName(child), native_size(child))
+	return children
 
 ## The cafe as a thought shows it: one table with its sitter seated behind it, to its left and facing it, as
 ## the street seats the sitter of a frontage's first table on a street that runs across the screen
@@ -1208,10 +1216,10 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 ## up the screen, in the side view), the sitter laid first so the table stands over the sitter's lap.
 static func _cafe_thought() -> ThoughtPicture:
 	var table := native_size(CAFE_TABLE)
+	var sitter := str(CAFE_SITTER_BY_VIEW["side"])
 	return ThoughtPicture.new() \
-			.standing(StringName(str(CAFE_SITTER_BY_VIEW["side"])),
-					Vector2(-table.x * CAFE_SEAT_ALONG, -CAFE_SEAT_LIFT)) \
-			.standing(StringName(CAFE_TABLE), Vector2.ZERO)
+			.standing(StringName(sitter), native_size(sitter), Vector2(-table.x * CAFE_SEAT_ALONG, -CAFE_SEAT_LIFT)) \
+			.standing(StringName(CAFE_TABLE), table, Vector2.ZERO)
 
 ## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`,
 ## `WORKS_FENCE`) draws,

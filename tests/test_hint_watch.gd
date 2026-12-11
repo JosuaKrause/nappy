@@ -572,7 +572,7 @@ func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: Tes
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
-	var skip := ThoughtPicture.overlaid([&"events/skip"] as Array[StringName])
+	var skip := ThoughtPicture.overlaid([&"events/skip"] as Array[StringName], Vector2(30.0, 20.0))
 	cue.be_about(skip)
 	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)

@@ -182,6 +182,8 @@ class _Way extends WayBack:
 ## A door in sight, shown small as the names set on it.
 class _Door extends FakeEvent:
 	var _names: Array[StringName] = []
+	## Whether it has held her (`has_chatted()`): she has walked through it.
+	var held := false
 
 	func _init(names: Array[StringName], called := &"") -> void:
 		_names = names
@@ -191,6 +193,10 @@ class _Door extends FakeEvent:
 	## Overrides FakeEvent.silhouette.
 	func silhouette() -> Array[StringName]:
 		return _names
+
+	## Overrides EventInstance.has_chatted.
+	func has_chatted() -> bool:
+		return held
 
 ## The names of a skip's silhouette: the picture of a body the suite stands.
 const SKIP: Array[StringName] = [&"events/skip"]
@@ -1388,8 +1394,9 @@ func _test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t: TestR
 
 ## **The hut thought shows the hut where the door has one, and the guard alone only at an alley's post**
 ## (inbox #2066 in velvet-kestrel): with a hut and a post both in sight, the bubble is about the hut, whichever
-## the events list first; while a hut is in sight, met or not, the post asks nothing; and a post with no hut in
-## sight is shown as its guard.
+## the events list first; while a hut is in sight, met or not, the post asks nothing, and a post held back so
+## asks nothing once the hut has gone, since she has passed that door; a post with no hut in sight is shown as
+## its guard; and a door that has held her, a post or a hut, asks nothing.
 func _test_the_hut_thought_shows_the_hut_and_never_the_guard_while_a_hut_is_in_sight(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var hut_names := EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT)
@@ -1410,8 +1417,17 @@ func _test_the_hut_thought_shows_the_hut_and_never_the_guard_while_a_hut_is_in_s
 	events.show_doors([hut, post] as Array[EventInstance])
 	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a post she has not met asks nothing while a hut she has met is in sight")
 	events.show_doors([post] as Array[EventInstance])
+	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)),
+			"a post held back while a hut was in sight asks nothing once the hut has gone: she has passed that door")
+	watcher.begin_walk(null)
+	events.show_doors([post] as Array[EventInstance])
 	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.subject().names() == guard
 			and watcher.called() == WalkThroughHutWatcher.POST, "a post with no hut in sight is shown as its guard")
+	post.held = true
+	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a post that has held her asks nothing")
+	hut.held = true
+	events.show_doors([hut] as Array[EventInstance])
+	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a hut that has held her asks nothing")
 	hut.free()
 	post.free()
 	events.free()
@@ -1664,7 +1680,7 @@ func _her_at(tiles: int) -> Vector2:
 func _seen_thing(at: Vector2, rate: float, row: String) -> _Door:
 	var names: Array[StringName] = [StringName("events/%s" % row)]
 	var thing := _Door.new(names)
-	thing.thought_drawn = ThoughtPicture.overlaid(names)
+	thing.thought_drawn = ThoughtPicture.overlaid(names, Vector2(32.0, 32.0))
 	thing.position = at
 	thing.body_at = at
 	thing.box = Rect2(Vector2(-16.0, -16.0), Vector2(32.0, 32.0))

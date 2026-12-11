@@ -64,7 +64,7 @@ func of(kind: HintKind.Kind, subject: ThoughtPicture, direction := Vector2i.ZERO
 		return _laid(subject)
 	match kind:
 		HintKind.Kind.WAY_TO_PARK, HintKind.Kind.BACK_TO_ROUTE:
-			return _laid(ThoughtPicture.overlaid([TreePictures.region(0)] as Array[StringName]))
+			return _alone(TreePictures.region(0))
 		HintKind.Kind.USE_ZEBRA:
 			if direction.y != 0:
 				return _pram_on(CROSSWALK_BAND_STACKED, StringName(Stroller.PRAM_FRONT),
@@ -72,8 +72,7 @@ func of(kind: HintKind.Kind, subject: ThoughtPicture, direction := Vector2i.ZERO
 			return _pram_on(CROSSWALK_BAND_UPRIGHT, StringName(Stroller.PRAM_SIDE),
 					PRAM_FOOT_UPRIGHT)
 		HintKind.Kind.CROSS_STREET:
-			return _laid(ThoughtPicture.overlaid([CROSSWALK_STACKED if direction.y != 0
-					else CROSSWALK_UPRIGHT] as Array[StringName]))
+			return _alone(CROSSWALK_STACKED if direction.y != 0 else CROSSWALK_UPRIGHT)
 		HintKind.Kind.TURN_BACK:
 			return _closure()
 		HintKind.Kind.CHALK_MARK:
@@ -91,6 +90,13 @@ func _laid(subject: ThoughtPicture) -> HintPicture:
 			return null
 		picture.with_layer(layer, subject.rect(i))
 	return picture
+
+## The region `name` alone at its own size; null where it is not on the pages.
+func _alone(name: StringName) -> HintPicture:
+	var layer := _atlas.region(name)
+	if layer == null:
+		return null
+	return HintPicture.new(layer.get_size()).with_layer(layer, Rect2(Vector2.ZERO, layer.get_size()))
 
 ## The crosswalk's `band` with the pram's own region `pram` standing on it at its own size, centred
 ## across the band and its foot on the line `foot`: whichever pram the bake drew, the illustrated one

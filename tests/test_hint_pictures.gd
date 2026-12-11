@@ -28,22 +28,24 @@ func _pictures(atlas: AtlasLibrary) -> HintPictures:
 func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var lorry := EventPictures.silhouette_of(EventDef.Look.LORRY)
 	t.check(lorry.size() == 2, "a lorry's silhouette is its body and its wheels (%s)" % [lorry])
-	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, ThoughtPicture.overlaid(lorry))
 	var body := atlas.region(lorry[0])
+	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, ThoughtPicture.overlaid(lorry, body.get_size()))
 	t.check(picture != null and picture.layer_count() == 2 and picture.size() == body.get_size(),
 			"the picture is the body's size, one layer for each of the silhouette's")
 	t.check(picture.texture(0) == body and picture.texture(1) == atlas.region(lorry[1]),
 			"back to front, the body then its wheels")
 	t.check(picture.rect(0) == Rect2(Vector2.ZERO, body.get_size()) and picture.rect(1) == picture.rect(0),
 			"on one canvas, as the badge lays them")
-	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, ThoughtPicture.overlaid(lorry))
+	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, ThoughtPicture.overlaid(lorry, body.get_size()))
 	t.check(over_a_fixed.layer_count() == 2, "a subject wins over the hint's own picture")
 
 ## **A subject's parts are laid where it places them**, each the region the atlas draws at the rectangle the
 ## subject gives it, and the picture is the subject's size: a pack side by side stays side by side in the cloud.
 func _test_a_subjects_parts_are_laid_where_it_places_them(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var pair: Array[StringName] = [&"events/skip", &"events/dog"]
-	var subject := ThoughtPicture.side_by_side(pair)
+	var subject := ThoughtPicture.new()
+	for name in pair:
+		subject.beside(name, atlas.region(name).get_size())
 	var picture := _pictures(atlas).of(HintKind.Kind.WALK_WIDE, subject)
 	t.check(picture != null and picture.layer_count() == 2 and picture.size() == subject.size(),
 			"one layer a part, the picture the subject's size (%s)" % [subject.size()])

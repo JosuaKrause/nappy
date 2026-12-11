@@ -160,10 +160,10 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.CHALK_MARK, none, Vector2i.ZERO,
 			"the chalk mark", "go and look"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WALK_THROUGH_HUT,
-			ThoughtPicture.overlaid(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT)), Vector2i.ZERO,
+			EventPictures.overlaid(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT)), Vector2i.ZERO,
 			"the checkpoint hut (also with a post in sight)", "you may pass this door", WalkThroughHutWatcher.HUT))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WALK_THROUGH_HUT,
-			ThoughtPicture.overlaid(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST)), Vector2i.ZERO,
+			EventPictures.overlaid(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST)), Vector2i.ZERO,
 			"the guard at an alley's post, no hut in sight", "you may pass this door", WalkThroughHutWatcher.POST))
 	sections.append({"title": "Hints that are not about a thing seen", "clouds": fixed})
 	var avoid: Array[_Cloud] = []
@@ -193,13 +193,14 @@ func _alternatives(pictures: HintPictures, signs: HintSigns, words: HintWords) -
 	var b := StringName(str(EventPictures.SCHOOLCHILD_B_BY_VIEW["side"]))
 	var clouds: Array[_Cloud] = []
 	clouds.append(_thing_seen(pictures, signs, words, school, SeenCase.Kind.KEEP_AWAY,
-			ThoughtPicture.overlaid([a] as Array[StringName]), "A. schoolchildren: one child (before; the badge)"))
+			EventPictures.overlaid([a] as Array[StringName]), "A. schoolchildren: one child (before; the badge)"))
 	clouds.append(_thing_seen(pictures, signs, words, school, SeenCase.Kind.KEEP_AWAY,
-			ThoughtPicture.side_by_side([a, b] as Array[StringName]), "B. schoolchildren: two children (alternative)"))
+			ThoughtPicture.new().beside(a, EventPictures.native_size(String(a)))
+					.beside(b, EventPictures.native_size(String(b))), "B. schoolchildren: two children (alternative)"))
 	clouds.append(_thing_seen(pictures, signs, words, school, SeenCase.Kind.KEEP_AWAY, null,
 			"C. schoolchildren: three children (PICK)"))
 	clouds.append(_thing_seen(pictures, signs, words, cafe, SeenCase.Kind.CROSS,
-			ThoughtPicture.overlaid([StringName(EventPictures.CAFE_TABLE)] as Array[StringName]),
+			EventPictures.overlaid([StringName(EventPictures.CAFE_TABLE)] as Array[StringName]),
 			"D. cafe tables: the bare table (before; alternative)"))
 	clouds.append(_thing_seen(pictures, signs, words, cafe, SeenCase.Kind.CROSS, null,
 			"E. cafe tables: the table with its sitter (PICK)"))

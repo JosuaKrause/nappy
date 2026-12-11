@@ -9,7 +9,10 @@ extends HintWatcher
 ## **The picture is the hut where the door has one, and the guard alone only at an alley's post**: an
 ## unmet hut in sight is the door the bubble is about before any post, and while a hut is in sight no
 ## post is, so the guard who stands at a post is never the picture of a door that has a hut she walks
-## through (inbox #2066 in velvet-kestrel: a bubble's picture is altered until it teaches its lesson).
+## through (inbox #2066 in velvet-kestrel: a bubble's picture is altered until it teaches its lesson). A post seen
+## while a hut is in sight is met, as the hut speaks for it, so its thought does not go up later for a door she
+## has already passed; and a door that has held her (`EventInstance.has_chatted()`) asks nothing, since she has
+## already walked through it.
 
 ## What she calls a district door (`called()`): a checkpoint hut, which she walks through, and an alley's post, a guard
 ## alone, who lets her pass. The door's row says which it is (`ThoughtSpec.called()` on its `checkpoint_hut` and
@@ -55,27 +58,34 @@ func asks(_frame: HintFrame) -> bool:
 	var door := _door_to_show()
 	if door == null:
 		return false
-	_subject = ThoughtPicture.overlaid(door.silhouette())
+	_subject = EventPictures.overlaid(door.silhouette())
 	_called = door.thought().called_as()
 	return true
 
-## The door in sight the bubble is about, or null: an unmet one with a picture, a hut (`HUT`, as its row
-## calls it) before a post, and no post while any hut is in sight, met or not.
+## The door in sight the bubble is about, or null: an unmet one with a picture that has not held her, a hut (`HUT`,
+## as its row calls it) before a post, and no post while any hut is in sight, met or not: each post in sight then
+## counts as met.
 func _door_to_show() -> EventInstance:
-	var post: EventInstance = null
+	var doors: Array[EventInstance] = []
 	var a_hut_in_sight := false
 	for door in _events.doors_in_sight():
-		if door.silhouette().is_empty():
+		if not door.silhouette().is_empty():
+			doors.append(door)
+			a_hut_in_sight = a_hut_in_sight or _is_a_hut(door)
+	var post: EventInstance = null
+	for door in doors:
+		if a_hut_in_sight and not _is_a_hut(door):
+			_met[door.get_instance_id()] = true
+		if _met.has(door.get_instance_id()) or door.has_chatted():
 			continue
-		var is_a_hut := door.thought().called_as() == HUT
-		a_hut_in_sight = a_hut_in_sight or is_a_hut
-		if _met.has(door.get_instance_id()):
-			continue
-		if is_a_hut:
+		if _is_a_hut(door):
 			return door
 		if post == null:
 			post = door
-	return null if a_hut_in_sight else post
+	return post
+
+func _is_a_hut(door: EventInstance) -> bool:
+	return door.thought().called_as() == HUT
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:

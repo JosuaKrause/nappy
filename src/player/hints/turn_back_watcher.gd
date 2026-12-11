@@ -187,7 +187,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 		if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
 				or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
 				Stroller.PRAM_BODY_RADIUS):
-			_subject = ThoughtPicture.overlaid(body.silhouette())
+			_subject = EventPictures.overlaid(body.silhouette())
 			_stand_barrier(tile, body.body_position())
 			return true
 	return false
