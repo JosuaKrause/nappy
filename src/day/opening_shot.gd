@@ -13,11 +13,12 @@ extends Node
 ## `Camera2D` of its own, made current over hers (hers sits on her, dormant), and freed as she steps
 ## out, which hands the view back to hers, the way `LossHold` does. It copies hers for the zoom, the
 ## turn and the limits, so the phone's rotated presentation reads the same through it, and its way
-## ends on her camera's own screen centre as it stands when the shot begins, her look-ahead and the
-## limits already applied: the shot's last frame is the first frame hers draws, to the pixel
+## ends on her camera's own screen centre as it stands when the shot begins, the limits already
+## applied: the shot's last frame is the first frame hers draws, to the pixel
 ## *(inbox #2078 in dappled-otter: "the camera pan doesn't end exactly on the player. there is a jump
-## when the player spawns.")*. Whoever hands it her camera settles that camera's look-ahead first
-## (`Stroller.settle_the_view()`), so hers does not slide off that place once she is shown.
+## when the player spawns.")*. She is put down facing south with her camera on her and no look-ahead
+## (`Stroller.reset_at()`), so that screen centre is where she appears, just below her door, centred
+## *(inbox #2099 in tiny-swan: "the camera should center that position before the player spawns")*.
 ##
 ## **The door is the shot's last part.** When the camera arrives, her door opens
 ## (`City.HomeDoor.swing_open()`) and the view holds on it, she still hidden, for

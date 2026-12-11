@@ -123,6 +123,9 @@ var _day: DayController
 ## The escape's last steps, the game walking her into the tunnel or across the bridge once the
 ## city section is won (`_walk_out_of_the_city()`). Built with the day.
 var _walk_in: EscapeWalkIn
+## The game walking her out of her door on the days that walk a tutorial route
+## (`_step_her_out_of_the_door()`). Built with the day.
+var _step_out: DoorStepOut
 var _resistance: ResistanceDirector
 ## The run log's owner for this boot — see `RunSession`. Built first in `_ready()`; null for a
 ## script-only `main` a test drives with no boot behind it.
@@ -532,6 +535,11 @@ func _ready() -> void:
 	_walk_in = EscapeWalkIn.new()
 	_walk_in.name = "WalkIn"
 	add_child(_walk_in)
+	# Pauses with the game: a real pause stops her steps as it stops her.
+	_step_out = DoorStepOut.new()
+	_step_out.name = "StepOut"
+	add_child(_step_out)
+	_pauses_with_the_game(_step_out)
 	if _readout:
 		_readout.watch(_player, _baby, _day)
 
@@ -1024,7 +1032,7 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 				_run.calendar().day_rng(_run.header().day(), "finale-city-night").randi())
 	var home_map: CityMap = _city.map() if spec.goal_kind() == DaySpec.Goal.HOME else null
 	var exits: Dictionary = _the_city_exits() if spec.goal_kind() == DaySpec.Goal.CITY_EDGE else {}
-	var start_at := _city.map().doorstep_world_position()
+	var start_at := _city.map().stepping_out_position()
 	if spec.start_point() == DaySpec.Start.SERVICE_EXIT:
 		start_at = _finale_start_position()
 	# The city's parts, each on its own: a walk and an authored scene are handed the same world.
@@ -1525,8 +1533,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
 ## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
 ## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it. What only it uses
-## goes with it: `Stroller.settle_the_view()`, `City.home_door()`, the home door's swing and its open
-## picture.
+## goes with it: `City.home_door()`, the home door's swing and its open picture.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
 func _play_the_opening_shot(route: TutorialRoute) -> void:
@@ -1542,9 +1549,8 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	add_child(shot)
 	shot.finished.connect(_on_opening_shot_finished.bind(shot))
 	shot.closed.connect(shot.queue_free)
-	# Her look-ahead is put where it comes to rest before the shot reads where her camera looks, so
-	# the shot ends on the very frame she starts from and her view does not slide once she is shown.
-	_player.settle_the_view()
+	# Her camera looks at her, no look-ahead yet (`Stroller.reset_at()`), so the shot ends on her
+	# door's foot, centred on where she appears, and her view does not slide once she is shown.
 	shot.begin(_player.camera(), line, _city.home_door())
 	# The park's ground and buildings are prepared before its first frame draws, over what the
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
@@ -1683,12 +1689,29 @@ func _engage_the_day() -> void:
 	# unpaused: a press that ends the opening shot can land after the controls' own step has run.
 	if _touch_controls:
 		_touch_controls.match_the_pause()
+	_step_her_out_of_the_door()
 	if _flow.spec().title() != "":
 		_hud.say_once(_flow.spec().title())
 	if _flow.spec().is_saved_as_under_way():
 		_save_now(true)
 	elif _flow.spec().section_kind() != DaySpec.Section.NONE:
 		_save_now(false, true)
+
+## **The game walks her out of her door** when play begins on a day that walks a tutorial route
+## (days 1 and 2, `DaySpec.walks_the_tutorial()`) and she stands where her door puts her
+## (`CityMap.stepping_out_position()`; the developer's `--spawn` starts her elsewhere and she is
+## left there): down onto the sidewalk, turned to the way the route goes, before the first press is
+## hers (`DoorStepOut`). Every other day she stands facing south, as she appeared.
+func _step_her_out_of_the_door() -> void:
+	var streets := _city.streets() if _city else null
+	var route: TutorialRoute = streets.tutorial_route() if streets else null
+	if route == null or not _flow.spec().walks_the_tutorial():
+		return
+	var map := _city.map()
+	if _player.global_position.distance_to(map.stepping_out_position()) > 1.0:
+		return
+	var doorstep := map.doorstep_world_position()
+	_step_out.begin(_player, doorstep.y, route.facing_from(doorstep))
 
 ## The screen-edge half of the danger vocabulary, in its own layer.
 ##
@@ -2253,6 +2276,8 @@ func _write_dawn_for_a_resumed_run() -> void:
 ## *(minty-lemur #785: "losing an escape should still state the reason like the rest of the game.
 ## nothing should be different.")*
 func _on_day_finished(result: GameEnums.DayResult) -> void:
+	if _step_out:
+		_step_out.cancel()
 	var end := _new_director().finish_day(result)
 	_facts.set_last_day_seconds(end.lasted_seconds())
 	if end.ends_a_section():

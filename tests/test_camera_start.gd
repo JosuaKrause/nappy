@@ -110,15 +110,12 @@ func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner)
 	t.check(not city.scenery_ground.keys_in(her_view).is_empty() and unprepared.is_empty(),
 			"the ground her view shows is prepared when the shot is skipped (%d chunks left)"
 			% unprepared.size())
+	# A skip puts her where her door does, her view centred on her with no look-ahead ahead of her.
+	t.check(player.global_position.distance_to(city.map().stepping_out_position()) < 3.0
+			and Stroller.view_centre_of(player).distance_to(player.global_position) < 3.0,
+			"and once the shot is skipped the view is centred on where she appears (%s, her view %s)"
+			% [player.global_position, Stroller.view_centre_of(player)])
 	await Boot.UI.frames(t)
-	# Her view rests a look-ahead ahead of her from the shot on (`Stroller.settle_the_view()`): her
-	# position and the lead for the way she faces, squashed down the screen as the ground is.
-	var facing := player.facing_direction()
-	var settled := player.global_position \
-			+ Vector2(facing.x, facing.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
-	t.check(Stroller.view_centre_of(player).distance_to(settled) < 1.0,
-			"and once the shot is skipped the view is where it rests ahead of her (%s, not %s)"
-			% [Stroller.view_centre_of(player), settled])
 	# A dawn after finishing far away must prepare home before the next process callback: she is
 	# put far from home, the day is lost and its summary continued, and the home's ground is read
 	# the moment the next attempt has been placed and its clock started — the clock's first reading

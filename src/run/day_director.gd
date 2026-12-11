@@ -334,7 +334,7 @@ func _put_her_down(world: DayWorld, today: int) -> void:
 		# no-op day for `Crowd`. A walk that grows no tree stands no wall and has no gates.
 		if _streets.region_plan():
 			_crowd.set_gates(_streets.region_plan().gate_states())
-	_player.reset_at(start_at, _facing_as_she_is_put_down(world, start_at))
+	_player.reset_at(start_at, world.start_facing())
 	_prepare_the_scenery_round_her()
 	baby.reset()
 	if _spec.starts_with_the_baby_asleep():
@@ -387,15 +387,6 @@ func _start_the_car_free_start() -> void:
 	_crowd.use_car_free_start(start)
 	if not _title_in_front:
 		start.hold_now()
-
-## **Which way she faces as she is put down** at `start_at`: the world's own facing (south, out of her
-## door), bar a day the dawn handed a tutorial route (`DayStreets.tutorial_route()`, read after the city
-## is dressed, so it is the route the day was planned on), which she is turned along her street
-## toward, since her facing leads the camera (`TutorialRoute.facing_from()`). The second day's route
-## starts as the first day's does, so the way she remembers is the way she faces.
-func _facing_as_she_is_put_down(world: DayWorld, start_at: Vector2) -> Vector2:
-	var route: TutorialRoute = _streets.tutorial_route() if _streets else null
-	return route.facing_from(start_at) if route != null else world.start_facing()
 
 ## The thought bubbles started afresh for this walk (`HintWatch.begin_walk()`), as the car-free start
 ## is: handed today's tutorial route when the spec walks it, and none on every other walk, so a

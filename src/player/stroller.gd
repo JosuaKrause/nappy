@@ -1060,23 +1060,6 @@ func _update_camera(delta: float) -> void:
 func _lead() -> Vector2:
 	return Vector2(_facing.x, _facing.y * OBLIQUE_Y) * CAMERA_LOOK_AHEAD
 
-## **Puts her view where her walking follow comes to rest for the way she faces, at once**: the
-## look-ahead taken the whole way to its lead (`_lead()`) instead of eased there, and the camera
-## asked to work its place out now. For a view another camera hands back to hers, day 1's opening
-## shot, which ends on the place this leaves her camera at (`OpeningShot`), so nothing moves once she
-## is shown: eased in from nothing, the lead slides the picture `CAMERA_LOOK_AHEAD` px in her first
-## two seconds, which reads as the view jumping as she appears *(inbox #2078 in dappled-otter: "there
-## is a jump when the player spawns.")*.
-func settle_the_view() -> void:
-	_camera.offset = _lead()
-	_shaken_by = Vector2.ZERO
-	_camera.reset_smoothing()
-	# Under physics interpolation the camera works its screen centre out from the transforms it held
-	# on the last two ticks, so those are made the settled one before it is asked; forced, since she
-	# stands hidden behind the title or a brief when this is called.
-	_force_reset_camera_interpolation()
-	_camera.force_update_scroll()
-
 ## **Shakes her view a little for an explosion landing `share` of its full strength on her** (0
 ## to 1; `ViewShake`): eased, small, and on the walking follow only, so a focus on a hut is never
 ## shaken. Told by the light of the bombs (`BlastLight`).
