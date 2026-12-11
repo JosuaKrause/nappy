@@ -242,8 +242,8 @@ orchestrator already knows is contested. It asks for this skill's order (semanti
 one review posted on the PR, and a report back: the verdict, each finding with its severity, and the
 review's URL. It carries the agent contract's rule on Workflows and agents of its own
 (**orchestrating**, `references/agent-contract.md`, "Scope"): the reviewer starts none, and runs no
-`/code-review` level that starts agents (`max`, `ultra`), unless the brief names it and cites where
-the player's opt-in is recorded. **Which model reviews is decided by the orchestrating skill's model table**, whose
+`/code-review` level that starts agents (`max`, `ultra`), unless the brief names it and, for a Workflow,
+cites where the player's opt-in is recorded. **Which model reviews is decided by the orchestrating skill's model table**, whose
 rows for a review go by what the pull request carries, apart from the one case this skill fixes
 itself: a queue update's review is Sonnet's (bouncy-heron 8; "A queue update is reviewed for
 faithfulness and merged first"). The review of anything Fable designed is Opus's, labelled

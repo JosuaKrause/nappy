@@ -215,6 +215,7 @@ that did not happen.
 - **The ten minutes between reads of CI's state** ("CI's state is read through GraphQL, sparingly")
   are the filer's proposal (amber-swan), open to the player's correction.
 - **That an agent starts no Workflow and spawns no agent of its own unless its brief says so**
-  ("Scope", the first two sentences and the reach to `/code-review`'s many-agent levels) is the
+  ("Scope", the first two sentences, the reach to `/code-review`'s many-agent levels, and the
+  sentence in **orchestrating** that every brief carries it) is the
   orchestrator's proposal (tawny-ibis), open to the player's overturn. The Workflow's opt-in is the
   harness's requirement, not part of the proposal.
