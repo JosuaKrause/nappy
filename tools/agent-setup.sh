@@ -9,6 +9,10 @@
 #   tools/agent-setup.sh --remove <name>
 #   tools/agent-setup.sh --user-dir <name>
 #
+# A --detach <ref> is read as, in order: a commit hash this checkout holds (never fetched as a
+# branch), a branch of origin (fetched first, bounded by AGENT_SETUP_FETCH_TIMEOUT seconds, 60 by
+# default, a stall refusing before any worktree), or a tag or local ref. It prints which it took.
+#
 # Bash 3.2-safe, like the rest of tools/. Run it from any checkout of the repository; the
 # worktree and the brief always go to the main checkout (the first entry of `git worktree list`),
 # where tools/agent-status.sh and tools/prune-merged.sh look for them.
@@ -56,9 +60,17 @@ origin/main (one list, so the checks that read docs/evidence/ keep what they rea
   --release <branch>      adds "cleanup: ready" to the header, which tools/prune-merged.sh needs
                           before it removes the worktree. Only after the agent's processes stop.
   --detach <ref> <name>   a review agent's scratch checkout: the same sparse worktree under
-                          .claude/worktrees/<name>, detached at <ref> (origin/<branch> or a
-                          branch name, fetched from origin first; or a commit), with no
-                          branch and no brief, so agent-status.sh never counts it as an agent.
+                          .claude/worktrees/<name>, detached at <ref>, with no branch and no
+                          brief, so agent-status.sh never counts it as an agent. The ref is
+                          read in this order, and the one taken is printed: a commit hash (4-40
+                          hex digits) naming a commit this checkout holds, detached at with no
+                          fetch of a branch of that name; a branch of origin (origin/<branch>
+                          or a bare name), fetched first so the remote's head wins over a
+                          stale tracking ref; a tag or local ref. A hash that resolves nowhere
+                          is refused as neither a branch of origin nor a commit here, and a short
+                          hash that is also a branch only origin has as ambiguous. Every
+                          fetch is bounded by AGENT_SETUP_FETCH_TIMEOUT seconds (default 60):
+                          a stall is refused with a message before any worktree is made.
                           Remove it with --remove <name>.
   --remove <name>         removes a --detach checkout, .claude/worktrees/<name>, with a plain
                           `git worktree remove`, never forced. Refuses one that has a branch
@@ -308,7 +320,61 @@ if [[ $mode == user-dir ]]; then
 fi
 
 # --- setup and --detach -----------------------------------------------------------------------
-git -C "$main" fetch --quiet origin main || { err "cannot fetch origin main"; exit 1; }
+# Every fetch is bounded: a network or credential stall ends with a message naming it, never a
+# silent hang. $fetch_err holds git's own words (or the stall) for the caller to tell.
+fetch_timeout="${AGENT_SETUP_FETCH_TIMEOUT:-60}"
+[[ "$fetch_timeout" =~ ^[1-9][0-9]*$ ]] \
+    || { err "AGENT_SETUP_FETCH_TIMEOUT must be a whole number of seconds, got: $fetch_timeout"; exit 2; }
+fetch_err=""
+git_out=""
+fetch_pid=""
+fetch_dir=""
+# Ends the bounded git command still running, its whole process group (git's ssh or credential
+# helper included), and removes its scratch files. Also the INT, TERM and EXIT trap, so an
+# interrupted run leaves nothing behind.
+stop_fetch() {
+    if [[ -n "$fetch_pid" ]]; then
+        kill -TERM -- "-$fetch_pid" 2>/dev/null
+        sleep 0.2
+        kill -KILL -- "-$fetch_pid" 2>/dev/null
+        { wait "$fetch_pid"; } 2>/dev/null
+        fetch_pid=""
+    fi
+    [[ -z "$fetch_dir" ]] || rm -rf "$fetch_dir"
+    fetch_dir=""
+}
+trap stop_fetch EXIT
+trap 'stop_fetch; exit 130' INT
+trap 'stop_fetch; exit 143' TERM
+# Runs git -C "$main" "$@" for at most $fetch_timeout seconds in a process group of its own:
+# stdout in $git_out, stderr in $fetch_err, git's status returned, 124 for a stall.
+bounded_git() {
+    local ticks=0 limit=$((fetch_timeout * 10)) rc
+    fetch_dir="$(mktemp -d "${TMPDIR:-/tmp}/agent-setup.XXXXXX")" || { fetch_err="cannot make a temporary folder"; return 1; }
+    set -m
+    git -C "$main" "$@" >"$fetch_dir/out" 2>"$fetch_dir/err" &
+    fetch_pid=$!
+    set +m
+    while kill -0 "$fetch_pid" 2>/dev/null; do
+        if [[ $ticks -ge $limit ]]; then
+            git_out=""
+            fetch_err="git $1 origin gave no answer within ${fetch_timeout}s (a network, ssh or credential stall)"
+            stop_fetch
+            return 124
+        fi
+        sleep 0.1
+        ticks=$((ticks + 1))
+    done
+    { wait "$fetch_pid"; } 2>/dev/null; rc=$?
+    fetch_pid=""
+    git_out="$(cat "$fetch_dir/out")"
+    fetch_err="$(cat "$fetch_dir/err")"
+    stop_fetch
+    return $rc
+}
+bounded_fetch() { bounded_git fetch --quiet "$@"; }
+
+bounded_fetch origin main || { err "cannot fetch origin main: $fetch_err"; exit 1; }
 git -C "$main" rev-parse --verify --quiet origin/main >/dev/null \
     || { err "no origin/main"; exit 1; }
 
@@ -348,23 +414,68 @@ if [[ $mode == setup ]]; then
         err "brief already exists: $brief"; failures=1
     fi
 else
-    # The remote's current head wins over a stale local tracking ref: `origin/<branch>` and a
-    # bare branch name are fetched from origin first. A SHA, a tag or anything origin does not
-    # have falls back to what resolves locally.
+    # A ref is read in this order, and the one taken is printed:
+    #   1. a commit hash (4-40 hex digits) that names a commit this checkout holds and is no
+    #      branch or tag name here: that commit, with no fetch of a branch of that name; a short
+    #      one that is also a branch only origin has is refused as ambiguous;
+    #   2. a branch of origin (`origin/<branch>` or a bare name): fetched first, so the remote's
+    #      current head wins over a stale local tracking ref; a fetch that stalls refuses;
+    #   3. anything else that resolves here: a tag, a local branch.
+    # A hash that resolves nowhere is refused as neither a branch of origin nor a commit here.
     commit=""
-    # The fetch lands in the branch's own remote-tracking ref and that ref is read back: FETCH_HEAD
-    # is one file in the shared .git, so another agent's fetch between the two commands would
-    # change what it names.
-    fetched="${ref#origin/}"
-    if git -C "$main" fetch --quiet origin \
-            "+refs/heads/$fetched:refs/remotes/origin/$fetched" 2>/dev/null; then
-        commit="$(git -C "$main" rev-parse --verify --quiet \
-            "refs/remotes/origin/$fetched^{commit}")" || commit=""
+    ref_kind=""
+    hexish=0
+    [[ "$ref" =~ ^[0-9a-fA-F]{4,40}$ ]] && hexish=1
+    if [[ $hexish -eq 1 ]] \
+        && ! git -C "$main" show-ref --verify --quiet "refs/heads/$ref" \
+        && ! git -C "$main" show-ref --verify --quiet "refs/remotes/origin/$ref" \
+        && ! git -C "$main" show-ref --verify --quiet "refs/tags/$ref"; then
+        commit="$(git -C "$main" rev-parse --verify --quiet "$ref^{commit}")" || commit=""
+        [[ -z "$commit" ]] || ref_kind="a commit hash"
+        # A short hash that is also a branch only origin has is ambiguous: refused, never guessed
+        # (the full 40 digits can only be the commit). ls-remote asks origin, bounded, and fetches
+        # nothing; an answer it cannot get (offline) leaves the commit.
+        if [[ -n "$commit" && ${#ref} -lt 40 ]]; then
+            bounded_git ls-remote --heads origin "refs/heads/$ref"
+            ls_rc=$?
+            if [[ $ls_rc -eq 124 ]]; then
+                err "cannot read $ref: $fetch_err; no worktree was made"
+                exit 1
+            fi
+            if [[ $ls_rc -eq 0 && -n "$git_out" ]]; then
+                err "$ref is ambiguous: a commit here and a branch of origin; give the full hash for the commit or origin/$ref for the branch"
+                exit 1
+            fi
+        fi
+    fi
+    if [[ -z "$commit" ]]; then
+        # The fetch lands in the branch's own remote-tracking ref and that ref is read back:
+        # FETCH_HEAD is one file in the shared .git, so another agent's fetch between the two
+        # commands would change what it names.
+        fetched="${ref#origin/}"
+        bounded_fetch origin "+refs/heads/$fetched:refs/remotes/origin/$fetched"
+        fetch_rc=$?
+        if [[ $fetch_rc -eq 0 ]]; then
+            commit="$(git -C "$main" rev-parse --verify --quiet \
+                "refs/remotes/origin/$fetched^{commit}")" || commit=""
+            [[ -z "$commit" ]] || ref_kind="a branch of origin"
+        elif [[ $fetch_rc -eq 124 ]]; then
+            err "cannot read $ref: $fetch_err; no worktree was made"
+            exit 1
+        fi
     fi
     if [[ -z "$commit" ]]; then
         commit="$(git -C "$main" rev-parse --verify --quiet "$ref^{commit}")" || commit=""
+        [[ -z "$commit" ]] || ref_kind="a tag or local ref"
     fi
-    [[ -n "$commit" ]] || { err "cannot resolve $ref to a commit"; failures=1; }
+    if [[ -z "$commit" ]]; then
+        if [[ $hexish -eq 1 ]]; then
+            err "cannot resolve $ref: it is neither a branch of origin nor a commit here (git said: ${fetch_err:-nothing})"
+        else
+            err "cannot resolve $ref to a commit (git said: ${fetch_err:-nothing})"
+        fi
+        failures=1
+    fi
 fi
 [[ $failures -eq 0 ]] || exit 1
 
@@ -404,6 +515,7 @@ write_agent_override "$worktree" "$name" || fail_cleanup "cannot write override.
 
 if [[ $mode == detach ]]; then
     echo "worktree: $worktree (detached at $commit; no branch, no brief)"
+    echo "ref:      $ref read as $ref_kind"
     echo "user://:  $(godot_user_dir "$worktree")"
     echo "sparse:   $(printf '%s\n' "$patterns" | tr '\n' ' ')"
     echo "remove:   tools/agent-setup.sh --remove $name"
