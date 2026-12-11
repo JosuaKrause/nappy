@@ -13,8 +13,16 @@ priority: now
 - The way she faces on day 1 is `TutorialRoute.facing_from()` (record golden-sparrow, "Day 1's ground is one street along her own street, the bend, then four"): toward the route's first leg, not out of the door.
 - The record cozy-toad (`docs/decisions/2026-12-09-cozy-toad.md`) put her look-ahead at rest before she is shown (`Stroller.settle_the_view()`), so the shot ends on a view that stands `Stroller.CAMERA_LOOK_AHEAD` (46 px) ahead of her toward the route. Its review item named this a pick the run can overturn: "the shot ends on her view at rest, which stands a look-ahead ... ahead of her toward the route rather than centred on her, so the camera does not move once she is shown". This entry overturns that pick (the filer's reading of the words; the items say what replaces it).
 
-**Which way she faces is not settled by the player's words.** The board holds the question `which-way-she-faces-at-the-door`. The orchestrator's pick, which this entry is built on and which the board's answer can overturn, is south, out of the door, against the route facing of record golden-sparrow (`TutorialRoute.facing_from()`). If the answer differs, only the facing item changes.
+**Which way she faces is settled by a second note** (inbox #2101 in tiny-swan, direct quote): "then let's do this: she spawns exactly where it would make sense when exiting the door facing down. on day 1 and 2 she then automatically walks down and faces the correct direction before the player gains control". It answers the board question which-way-she-faces-at-the-door.
+
+**Read as** (the filer's reading of #2101):
+- she appears exactly where stepping out of the door facing down puts her: just below the door, centred under it, facing south;
+- on days 1 and 2 she then walks down by herself (the game leads her, as `Stroller.lead()` does) and turns to face the route's direction (`TutorialRoute.facing_from()`) before the player gets control;
+- every other day she simply appears facing south;
+- the camera is centred on where she appears, before she appears.
+
+**What this replaces, as they stand:** cozy-toad's at-rest look-ahead (the shot ends on a view a look-ahead ahead of her toward the route) and golden-sparrow's start facing (she starts facing `TutorialRoute.facing_from()`). The route facing is kept: it is reached by the walk, not by the start.
 
 **The item.** `appear-below-the-door-centred.md`.
 
-**Proposed, not asked for** (the filer's): the band `now`, as a playtest note; building on south for the facing; keeping the day's start and end position as it is for every other day and system unless the item finds the new spot must be the day's start position too (the item says which).
+**Proposed, not asked for** (the filer's, open to the player's overturn): how far she walks down (about one step, onto the sidewalk's middle), its speed (her own walk), and whether the camera follows the walk or stays where it is centred; the band `now`, as a playtest note. The plainer alternatives: a longer walk, a faster one, a camera that stays.
