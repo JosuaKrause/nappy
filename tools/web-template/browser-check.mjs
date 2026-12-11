@@ -232,7 +232,16 @@ try {
   await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] opening shot begun')), 'the opening shot begins');
   await key(' ', 'Space', 32);
   await pause(500);
-  await hold('ArrowUp', 'ArrowUp', 38, 2000);
+  // The walk lasts as long as the page's frame rate makes it, so the key is held until the game says
+  // the day ended, never for a fixed time: a slow runner reaches her step later, not never.
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
+  try {
+    await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] day ended')), 'the walk ends the day');
+  } finally {
+    await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
+  }
+  assert(logs.slice(transitionStart).some(line => line.includes('[Main] day ended: WON')),
+    'the scripted walk did not win the day (see day-summary.png)');
   await snapshot('day-summary');
   await key(' ', 'Space', 32);
   // A second day 1 is the lost day's retry: said at once rather than as a two-minute timeout.
