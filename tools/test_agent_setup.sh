@@ -21,6 +21,10 @@
 #   - --detach makes the same sparse checkout at a commit with no branch and no brief, and refuses
 #     an unknown ref and an existing path, and lands on the named branch's head even when another
 #     fetch writes FETCH_HEAD between its fetch and its read, and prints the --remove line for it
+#   - --detach reads a ref as a commit hash first (never fetched as a branch of that name; one
+#     that resolves nowhere is refused as neither a branch of origin nor a commit here), then as a
+#     branch of origin, then as a tag or local ref, and says which; a fetch that stalls ends within
+#     AGENT_SETUP_FETCH_TIMEOUT with a message naming the ref and the stall, before any worktree
 #   - --remove removes a clean detached checkout, regenerable ignored caches and all, and refuses,
 #     leaving the worktree as it stands: a path in place of a name, a name nothing is at, a
 #     worktree with a branch, a locked one, the caller's own, one with a changed or an untracked
@@ -310,6 +314,114 @@ check "the race wrapper left FETCH_HEAD on the decoy" \
 refuse "--detach of an unknown ref refused" "$tool" --detach no-such-ref review-two
 check "--detach refusal made no worktree" test ! -e "$main/.claude/worktrees/review-two"
 refuse "--detach onto an existing path refused" "$tool" --detach origin/main review-one
+
+# A commit hash is a commit, never a branch of that name, and a fetch that stalls ends with a message.
+# A git stub in front of the real one records every fetch's arguments and hangs on a fetch of the
+# branch named in STALLREF, the way a network or credential stall would.
+mkdir -p "$work/fetchbin"
+cat > "$work/fetchbin/git" <<EOF
+#!/usr/bin/env bash
+for a in "\$@"; do
+    if [[ \$a == fetch ]]; then
+        echo "\$*" >> "\$FETCHLOG"
+        for b in "\$@"; do
+            if [[ -n "\${STALLREF:-}" && \$b == "+refs/heads/\$STALLREF:"* ]]; then sleep 600 & echo \$! > "\${CHILDPID:-/dev/null}"; wait; fi
+        done
+        break
+    fi
+done
+exec "$real_git" "\$@"
+EOF
+chmod +x "$work/fetchbin/git"
+export FETCHLOG="$work/fetch.log"
+# Runs a command for at most $1 seconds (a script that hangs fails the case instead of the run),
+# its output in $work/bounded.out and its status in $bounded_status (124 when it was cut off).
+run_bounded() {
+    local secs="$1" pid ticks=0; shift
+    "$@" > "$work/bounded.out" 2>&1 &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        if [[ $ticks -ge $((secs * 10)) ]]; then
+            pkill -9 -P "$pid" 2>/dev/null; kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+            bounded_status=124; return
+        fi
+        sleep 0.1; ticks=$((ticks + 1))
+    done
+    wait "$pid"; bounded_status=$?
+}
+short_sha="$(git -C "$main" rev-parse --short=9 origin/main)"
+: > "$FETCHLOG"
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach "$short_sha" review-short
+same "--detach of a short hash lands on its commit" \
+    "$head_sha" "$(git -C "$main/.claude/worktrees/review-short" rev-parse HEAD 2>/dev/null)"
+check "--detach of a hash says it took a commit hash" \
+    grep -qF "read as a commit hash" "$work/bounded.out"
+check "--detach of a hash never fetches it as a branch" \
+    bash -c "! grep -qF 'refs/heads/$short_sha' '$FETCHLOG'"
+: > "$FETCHLOG"
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach "$head_sha" review-full
+check "--detach of a full hash never fetches it as a branch" \
+    bash -c "! grep -qF 'refs/heads/$head_sha' '$FETCHLOG'"
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach abcdef012345 review-nohash
+check "--detach of an unresolvable hash is refused" test "$bounded_status" -ne 0
+check "that refusal says it is neither a branch of origin nor a commit here" \
+    grep -qF "neither a branch of origin nor a commit here" "$work/bounded.out"
+check "that refusal made no worktree" test ! -e "$main/.claude/worktrees/review-nohash"
+git -C "$main" tag review-tag origin/main
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach review-tag review-tagged
+same "--detach of a tag lands on its commit" \
+    "$head_sha" "$(git -C "$main/.claude/worktrees/review-tagged" rev-parse HEAD 2>/dev/null)"
+check "--detach of a tag says so" grep -qF "read as a tag or local ref" "$work/bounded.out"
+git -C "$work/pusher" push -q origin "$decoy_sha:refs/heads/cafe1234"
+: > "$FETCHLOG"
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach cafe1234 review-hexbranch
+same "--detach of a branch whose name looks like a hash fetches the branch" \
+    "$decoy_sha" "$(git -C "$main/.claude/worktrees/review-hexbranch" rev-parse HEAD 2>/dev/null)"
+check "--detach of a branch of origin says so" grep -qF "read as a branch of origin" "$work/bounded.out"
+git -C "$work/pusher" push -q origin "$new_sha:refs/heads/feature/stall"
+before_worktrees="$(count_worktrees)"
+STALLREF=feature/stall AGENT_SETUP_FETCH_TIMEOUT=2 PATH="$work/fetchbin:$PATH" \
+    run_bounded 30 "$tool" --detach origin/feature/stall review-stall
+check "a stalled fetch ends the script within the bound" test "$bounded_status" -ne 124
+check "a stalled fetch exits non-zero" test "$bounded_status" -ne 0
+check "a stalled fetch names the ref and the stall" \
+    bash -c "grep -qF 'origin/feature/stall' '$work/bounded.out' && grep -qF 'no answer within 2s' '$work/bounded.out'"
+check "a stalled fetch made no worktree" test ! -e "$main/.claude/worktrees/review-stall"
+same "a stalled fetch registered no worktree" "$before_worktrees" "$(count_worktrees)"
+# The kill reaches git's own children, prints no job line of its own, and leaves nothing behind.
+same "a stalled fetch prints only the refusal (no job-control line)" 0 \
+    "$(grep -c -i 'terminated\|killed' "$work/bounded.out")"
+STALLREF=feature/stall CHILDPID="$work/child.pid" AGENT_SETUP_FETCH_TIMEOUT=1 PATH="$work/fetchbin:$PATH" \
+    run_bounded 30 "$tool" --detach origin/feature/stall review-stall-child
+check "a stalled fetch's child process is killed with it" \
+    bash -c "! kill -0 \$(cat '$work/child.pid') 2>/dev/null"
+# An interrupt (TERM here, as INT is ignored by a background job) stops the fetch and removes its files.
+mkdir -p "$work/tmpd"
+STALLREF=feature/stall CHILDPID="$work/child2.pid" AGENT_SETUP_FETCH_TIMEOUT=100 TMPDIR="$work/tmpd" \
+    PATH="$work/fetchbin:$PATH" "$tool" --detach origin/feature/stall review-intr >"$work/intr.out" 2>&1 &
+intr_pid=$!
+for i in $(seq 1 100); do [[ -s "$work/child2.pid" ]] && break; sleep 0.1; done
+check "a running fetch keeps its scratch folder under TMPDIR" \
+    bash -c "ls '$work/tmpd' | grep -q '^agent-setup\.'"
+kill -TERM "$intr_pid" 2>/dev/null
+wait "$intr_pid" 2>/dev/null
+check "an interrupted run kills the fetch and its child" \
+    bash -c "! kill -0 \$(cat '$work/child2.pid') 2>/dev/null"
+same "an interrupted run leaves no temporary file" "" "$(ls -A "$work/tmpd")"
+check "an interrupted run made no worktree" test ! -e "$main/.claude/worktrees/review-intr"
+# A short hash that is also a branch only origin has is ambiguous; the full hash is the commit.
+amb="$(git -C "$main" rev-parse --short=8 "$new_sha")"
+git -C "$work/pusher" push -q origin "$decoy_sha:refs/heads/$amb"
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach "$amb" review-ambiguous
+check "a short hash that is also a branch of origin is refused" test "$bounded_status" -ne 0
+check "that refusal says it is ambiguous and how to choose" \
+    bash -c "grep -qF 'ambiguous' '$work/bounded.out' && grep -qF 'origin/$amb' '$work/bounded.out'"
+check "that refusal made no worktree" test ! -e "$main/.claude/worktrees/review-ambiguous"
+PATH="$work/fetchbin:$PATH" run_bounded 30 "$tool" --detach "$new_sha" review-ambiguous-full
+same "the full hash of the same commit is the commit" \
+    "$new_sha" "$(git -C "$main/.claude/worktrees/review-ambiguous-full" rev-parse HEAD 2>/dev/null)"
+refuse "a bad AGENT_SETUP_FETCH_TIMEOUT is refused" \
+    env AGENT_SETUP_FETCH_TIMEOUT=soon "$tool" --detach origin/main review-badtimeout
 
 # ------------------------------------------------------------------------------------- remove ---
 check "--detach prints the --remove line for its checkout" \
