@@ -1,6 +1,6 @@
 # One mechanism per pull request, one fresh builder per pull request
 
-**Asked** (inbox #2106 in azure-stork): "do all four", answering "One mechanism per PR, one fresh builder per PR. This targets the 3.5× PR growth, the Opus builds peaking at 365k, and the compactions. When a plan lists several steps, the orchestrator splits them into separate briefs before spawning anyone." **Read as** (the capturing agent's reading, agreed): a rule in the orchestrating skill and in `references/writing-a-brief.md`. Sonnet builds; Opus reviews, since it is a change to what a rule says.
+**Asked** (inbox #2106 in azure-stork): "do all four", answering "One mechanism per PR, one fresh builder per PR. This targets the 3.5× PR growth, the Opus builds peaking at 365k, and the compactions. When a plan lists several steps, the orchestrator splits them into separate briefs before spawning anyone." **Read as** (the capturing agent's reading, which the filer shares): a rule in the orchestrating skill and in `references/writing-a-brief.md`. Sonnet builds; Opus reviews, since it is a change to what a rule says.
 
 **The figures behind it**, from the note: the median diff of a game pull request grew from 343 lines (Nov 18-26) to 1,217 (Dec 4-10) and its median files from 16 to 33; 63% of pull requests got two or more changes-requested reviews against 36%; the Opus builds of Dec 4-10 peaked at a median 365k context and 75% compacted; the eight pull requests built from a signed plan had a median diff of 4,769 lines.
 

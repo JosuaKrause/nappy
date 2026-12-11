@@ -38,7 +38,7 @@ One note from the orchestrating session's inbox, copied as it stood when filed. 
 
 4. **Note** (the assistant's):
 
-   The classification for the third item (the lint checks). The data is in /Users/krause/workspace/nappy-claude/.claude/briefs/designs/review-paperwork-lint/:
+   The classification for the third item (the lint checks). The data is in a git-ignored design folder of the main checkout. It is copied into the repository, in `docs/evidence/golden-owl-review-findings-2026-12-10/` (the filing replaces the local path the note gave; `findings.json` joins the items and the three class files for the 573 findings, and `lint-candidates.json` is the totals):
    - items.json: each item, with its PR;
    - class-0.json, class-1.json, class-2.json: per item, whether it is a finding, its category, whether a script could catch it, and the check;
    - lint-candidates.json: the totals.
