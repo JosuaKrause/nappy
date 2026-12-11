@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_nothing_is_offered_before_her_first_step(t)
 	_test_each_case_is_read_off_the_field_the_body_and_the_beat(t)
 	_test_first_sight_is_the_whole_box_or_half_a_second_of_it(t)
+	_test_a_row_seen_at_its_first_glimpse_is_seen_with_any_of_it_in_view(t)
 	_test_only_what_is_ahead_is_seen(t)
 	_test_a_thing_carries_what_its_row_calls_it(t)
 	_test_a_thing_named_by_no_case_is_never_offered(t)
@@ -238,6 +239,24 @@ func _test_first_sight_is_the_whole_box_or_half_a_second_of_it(t: TestRunner) ->
 	t.check(again.nearest(_all()) != null, "and the whole box in view is seen at once")
 	events.free()
 	thing.free()
+
+func _test_a_row_seen_at_its_first_glimpse_is_seen_with_any_of_it_in_view(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var glimpsed := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 1000.0)
+	glimpsed.thought_spec = ThoughtSpec.to_avoid().crossed_for().at_first_glimpse()
+	events.shown.append(glimpsed)
+	var found := _walking(map, events, _her(2)).nearest(_all())
+	t.check(found != null, "a row seen at its first glimpse is seen with only part of its box in view, in the first looks")
+	var behind := _thing(_her(0) + Vector2(-16.0, 0.0), 10.0, 1000.0)
+	behind.thought_spec = ThoughtSpec.to_avoid().crossed_for().at_first_glimpse()
+	var behind_events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	behind_events.shown.append(behind)
+	t.check(_walking(map, behind_events, _her(5)).nearest(_all()) == null, "a glimpse of a thing behind her is not a sight")
+	events.free()
+	behind_events.free()
+	glimpsed.free()
+	behind.free()
 
 func _test_only_what_is_ahead_is_seen(t: TestRunner) -> void:
 	var map := _street()

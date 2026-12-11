@@ -22,6 +22,11 @@ extends RefCounted
 ##   makes no noise and is no obstacle is neither to avoid nor to point at, a thing that has a thought
 ##   of its own (a chase, a boom, a hut) needs no other, and a thing that is no lesson raises none.
 ##
+## **When the thing is first seen** is the row's too: by default the whole of its drawn box in view, or any of it for
+## half a second; a row that `at_first_glimpse()` is seen the moment any of its box is in view ahead of her. The dog
+## walker's is that, since his noise reaches her before the whole of him is in sight and the thought has to leave her
+## the time to act on it (inbox #2066 in velvet-kestrel: a thought she cannot act on in the time it gives teaches nothing).
+##
 ## **A row declares one** (`EventDef.validate()` refuses a row that does not), and `undeclared()` is
 ## only what a draft holds until its row says: it raises nothing.
 ##
@@ -39,6 +44,8 @@ var _crossed_for := false
 var _fine_across := false
 ## The key of what she calls the thing (`Texts.THING_NAMES`), empty until the row says.
 var _called := &""
+## Whether the thing is seen at the first of its box that comes into view, not when the whole of it has.
+var _at_first_glimpse := false
 
 ## A row that has not said which thought it raises; it raises none.
 static func undeclared() -> ThoughtSpec:
@@ -77,6 +84,13 @@ func fine_across() -> ThoughtSpec:
 	spec._fine_across = true
 	return spec
 
+## The same thought, raised the moment any of the thing's drawn box is in her view ahead of her, not when the whole of it is.
+func at_first_glimpse() -> ThoughtSpec:
+	assert(raises(), "only a thought a row raises has a moment")
+	var spec := _copy()
+	spec._at_first_glimpse = true
+	return spec
+
 ## The same thought, with her name for the thing under `key` (`Texts.THING_NAMES`; its sound, where the thing
 ## is loud, under the same key in `Texts.THING_SOUNDS`). A district door's row is called too (`&"hut"`,
 ## `&"post"`, the keys `WalkThroughHutWatcher` hands on), though it raises no thought of a thing.
@@ -96,6 +110,7 @@ func _copy() -> ThoughtSpec:
 	spec._crossed_for = _crossed_for
 	spec._fine_across = _fine_across
 	spec._called = _called
+	spec._at_first_glimpse = _at_first_glimpse
 	return spec
 
 ## Whether the row said which thought it raises, none included.
@@ -109,6 +124,10 @@ func raises() -> bool:
 ## The key of what she calls the thing, empty where the row has not said (`called()`).
 func called_as() -> StringName:
 	return _called
+
+## Whether the thing is seen at the first of its box in view (`at_first_glimpse()`).
+func is_raised_at_first_glimpse() -> bool:
+	return _at_first_glimpse
 
 ## Whether it is a thing to avoid.
 func is_to_avoid() -> bool:
