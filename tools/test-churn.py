@@ -16,8 +16,8 @@ Which modules a test is paired with, by the first rule that finds one:
           backticked class name (EventManager is event_manager.gd). A .gd suite is read from the first
           paragraph of its `##` header (up to the first bare `##` line) only, so a suite that
           names its module later (test_resistance_arrow.gd, test_heat.gd, test_barrier_stays.gd) is
-          unpaired and the judging step pairs it by hand; it pairs only with src/ modules, never a tools/ script; a tools test
-          is read from its first 40 lines. The churn of the modules is counted together
+          unpaired and the judging step pairs it by hand; it pairs only with src/ modules, never a
+          tools/ script; a tools test is read from its first 40 lines. The churn of the modules is counted together
   none    the header names none: the suite is unpaired, and its own churn is still shown
 The pairing is printed beside each test so a reader knows how far to trust it; it is never read
 from what a test imports.
