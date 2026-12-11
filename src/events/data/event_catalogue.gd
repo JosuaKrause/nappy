@@ -64,7 +64,7 @@ const CHARGER_REACH := 1.25
 ## **How long the dog walker's dog stops to look at the pram**, in seconds, the first time the whole of him
 ## is in her view (`RouteSpec.stopping_to_look_for()`), his noise going on. A player who follows the
 ## drawn line while she reads his thought turns toward him, and meets him that much later.
-const DOG_WALKER_STOP_SECONDS := 1.5
+const DOG_WALKER_STOP_SECONDS := 2.5
 ## How far past a door body's own solid edge the inspection starts (PLAYTEST-57).
 ##
 ## **Stated over the hut, never over her.** Her centre is stopped `obstructs_within() +

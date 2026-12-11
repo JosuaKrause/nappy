@@ -1321,11 +1321,13 @@ static func _lesson_walker_reach(homeward: bool) -> float:
 const LESSON_WALKER_HEAD_START := 2.5
 
 ## **How many tiles short of the end of lesson (2)'s street she is when lesson (3)'s dog walker is sent**, going to
-## the park: seven. His thought then goes up as the stall's comes down, 73 or 137 px before the corner his street
-## begins at, with the crosswalk over his street straight ahead of her. Sent earlier he is at the corner before she is
-## and his noise is on her first; sent later she has less of the street to reach the stripes in (the measurement is
-## the decision record's, `docs/decisions/2026-12-08-feathery-sparrow.md`).
-const LESSON_WALKER_SEND_TILES := 7
+## the park: eight. His thought then goes up before the stall's has come down, 73 or 137 px before the corner his street
+## begins at, with the crosswalk over his street straight ahead of her, and his dog stops to look at the pram
+## (`EventCatalogue.DOG_WALKER_STOP_SECONDS`) while she reads, so that he is not at the corner before she is. Sent
+## later she has less of the street to reach the stripes in, and the stop is not long enough for a player who
+## follows the line while she reads (the measurement is the decision record's,
+## `docs/decisions/2026-12-08-feathery-sparrow.md`).
+const LESSON_WALKER_SEND_TILES := 8
 
 ## **How far apart the points of lesson (3)'s dog walker's way are looked at for the edge of her view**, going to the
 ## park: 4 px, so that where he is created follows the edge of her view to within 4 px wherever she walks
