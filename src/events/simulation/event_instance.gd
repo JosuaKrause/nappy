@@ -2368,18 +2368,18 @@ func row() -> EventDef:
 
 ## **The pictures this event is shown small as in the screen-edge badge**, back to front: its row's
 ## silhouette (`EventPictures.silhouette_of()`). The thought bubble that names the thing shows its
-## `thought_picture()`, which is this one for every row but the dog walker's. Empty for an instance
-## with no row.
+## `thought_picture()`, which lays this one for every row but the dog walker's, the schoolchildren's and
+## the cafe tables'. Empty for an instance with no row.
 func silhouette() -> Array[StringName]:
 	if _def == null:
 		return []
 	return EventPictures.silhouette_of(_def.picture())
 
-## **The pictures a thought about this thing shows**, back to front: the part of the thing that is
-## the lesson (`EventPictures.thought_picture_of()`). Empty for an instance with no row.
-func thought_picture() -> Array[StringName]:
+## **The picture a thought about this thing shows**: the part of the thing that is the lesson, laid as the
+## street lays it (`EventPictures.thought_picture_of()`). No parts for an instance with no row.
+func thought_picture() -> ThoughtPicture:
 	if _def == null:
-		return []
+		return ThoughtPicture.new()
 	return EventPictures.thought_picture_of(_def.picture())
 
 ## **The thought its row declares about a thing seen** (`EventDef.thought()`); none for an instance with no

@@ -124,8 +124,8 @@ class _Pictures extends HintPictures:
 		super(null)
 
 	## Overrides HintPictures.of.
-	func of(kind: HintKind.Kind, subject: Array[StringName], _direction := Vector2i.ZERO) -> HintPicture:
-		last_subject[HintKind.id_of(kind)] = "+".join(subject)
+	func of(kind: HintKind.Kind, subject: ThoughtPicture, _direction := Vector2i.ZERO) -> HintPicture:
+		last_subject[HintKind.id_of(kind)] = "+".join(subject.names())
 		return HintPicture.new(Vector2.ONE)
 
 ## Signs that are one dummy for every hint.

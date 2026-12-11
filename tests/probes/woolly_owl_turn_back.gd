@@ -116,7 +116,7 @@ class _MainWatcher extends HintWatcher:
 	var _events: EventManager
 	var _armed := true
 	var _pressed := 0.0
-	var _subject: Array[StringName] = []
+	var _subject := ThoughtPicture.new()
 
 	func _init(map: CityMap, events: EventManager) -> void:
 		_map = map
@@ -130,10 +130,10 @@ class _MainWatcher extends HintWatcher:
 	func begin_walk(_route: TutorialRoute) -> void:
 		_armed = true
 		_pressed = 0.0
-		_subject = []
+		_subject = ThoughtPicture.new()
 
 	## Overrides HintWatcher.subject.
-	func subject() -> Array[StringName]:
+	func subject() -> ThoughtPicture:
 		return _subject
 
 	## Overrides HintWatcher.asks.
@@ -156,7 +156,7 @@ class _MainWatcher extends HintWatcher:
 		var at := frame.position()
 		var ahead := _rect_ahead(at, step)
 		if _closed_under(ahead):
-			_subject = []
+			_subject = ThoughtPicture.new()
 			return true
 		var along := Vector2(step)
 		for body in _events.bodies_on(ahead):
@@ -165,7 +165,7 @@ class _MainWatcher extends HintWatcher:
 			if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
 					or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
 					Stroller.PRAM_BODY_RADIUS):
-				_subject = body.silhouette()
+				_subject = EventPictures.overlaid(body.silhouette())
 				return true
 		return false
 

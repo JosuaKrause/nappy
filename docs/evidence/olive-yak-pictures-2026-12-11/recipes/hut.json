@@ -1,0 +1,53 @@
+{
+ "version": 1,
+ "name": "The hut thought at a district door",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    2834,
+    3168
+   ]
+  },
+  "gate": {
+   "world": [
+    3120,
+    3168
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 13,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "background": {
+   "crowd": true
+  },
+  "gates": [
+   {
+    "segment": [
+     6,
+     7,
+     0
+    ]
+   }
+  ]
+ },
+ "playback": {
+  "settled_camera": true,
+  "walk": "2.2e",
+  "smooth": true,
+  "duration": 2.2,
+  "capture_at": 1.2
+ }
+}

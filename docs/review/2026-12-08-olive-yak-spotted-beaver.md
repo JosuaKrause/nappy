@@ -1,0 +1,9 @@
+# olive-yak-spotted-beaver — Three children, a table with its sitter, and the hut over its post · 2026-12-11
+
+Open `docs/evidence/olive-yak-pictures-2026-12-11/options-schoolchildren-and-cafe.png` (or the pull request's embedded copy). It shows the clouds the schoolchildren and the cafe tables can raise, each at its real size with her words under it: the schoolchildren as one child (A, the screen-edge badge's picture), two children (B) and three (C, built), and the cafe tables as the bare table (D) and as a table with its sitter seated behind it (E, built). Choose a letter for each; the built pick stands until you name another.
+
+Then play day 3 to the schoolchildren, the pack of children who come down the sidewalk shouting, and to the cafe tables, a cafe's tables and chairs out on the sidewalk, and see whether the cloud says *the noise is them* at a glance while she walks (`in-game-schoolchildren-day3-seed11.png` and `in-game-cafe-day3-seed11.png` are what it looks like). The cafe cloud is drawn smaller than the bare table was, since the sitter is taller than the table; say whether it still reads.
+
+Last, on a day with the checkpoints, the guard huts at the district doors, walk toward a hut while an alley's post, the guard who stands alone at an alley's mouth, is in sight too: the cloud shows the hut, never the guard alone, and no cloud shows the post while a hut is in sight, nor later for a post you saw beside a hut and have since passed (`in-game-hut-day13-seed11.png`; the hut with both guards of an alley door beside it, day 11, seed 5165, zoomed out so all three fit, is below). The question a run answers: does the hut cloud ever point you at the wrong door.
+
+![Day 11, seed 5165, zoomed out: the checkpoint hut and an alley door's two guards are all in view; her cloud holds the hut and the HUD reads I can walk through the guard hut.](../evidence/olive-yak-pictures-2026-12-11/in-game-hut-and-posts-day11-seed5165.png)

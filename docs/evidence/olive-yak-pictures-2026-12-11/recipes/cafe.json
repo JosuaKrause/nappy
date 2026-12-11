@@ -1,0 +1,53 @@
+{
+ "version": 1,
+ "name": "The cafe thought",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    1536,
+    2384
+   ]
+  },
+  "cafe": {
+   "world": [
+    1776,
+    2384
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 3,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east",
+   "sleep": 0,
+   "excitement": 0
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "cafe",
+    "row": "cafe_tables",
+    "at": "cafe"
+   }
+  ]
+ },
+ "playback": {
+  "settled_camera": true,
+  "walk": "3e",
+  "smooth": true,
+  "duration": 3,
+  "capture_at": 1.2
+ }
+}

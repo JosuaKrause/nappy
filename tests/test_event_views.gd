@@ -184,6 +184,8 @@ func run(t: TestRunner) -> void:
 	_test_a_vehicle_badge_draws_its_wheels(t)
 	_test_a_live_event_is_shown_small_as_its_rows_silhouette(t)
 	_test_a_thought_about_the_dog_walker_shows_the_dog_alone(t)
+	_test_a_thought_about_the_schoolchildren_shows_children_side_by_side(t)
+	_test_a_thought_about_the_cafe_shows_a_table_with_its_sitter_seated_as_the_street_seats_one(t)
 	_test_every_other_look_is_thought_of_as_its_badge_shows_it(t)
 	_test_a_live_event_is_thought_of_as_its_rows_thought_picture(t)
 	await _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t)
@@ -1868,7 +1870,7 @@ func _test_a_live_event_is_shown_small_as_its_rows_silhouette(t: TestRunner) -> 
 ## draws at the end of his lead, one layer. His badge still draws the walker.
 func _test_a_thought_about_the_dog_walker_shows_the_dog_alone(t: TestRunner) -> void:
 	var dog: Array[StringName] = [&"events/dog"]
-	var names := EventPictures.thought_picture_of(EventDef.Look.DOG_WALKER)
+	var names := EventPictures.thought_picture_of(EventDef.Look.DOG_WALKER).names()
 	t.check(names == dog, "a thought about the dog walker shows the dog alone (%s)" % [names])
 	t.check(EventPictures.DOG == EventPictures.DOG_BY_VIEW["side"],
 			"and the dog is the side view the street draws at the end of his lead")
@@ -1876,17 +1878,65 @@ func _test_a_thought_about_the_dog_walker_shows_the_dog_alone(t: TestRunner) -> 
 	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).has(StringName(EventPictures.PERSON)),
 			"while the screen-edge badge still draws the walker")
 
-## **Every other look is thought of as its badge shows it**: the dog walker's is the one look whose lesson is
-## a part of it, and a row that ships no other override leaves a thought about it the picture the street
-## shows small, wheels included.
+## **A thought about the schoolchildren shows a pack**: more than one child, side by side on one ground line, the
+## two children's pictures alternating as they alternate down the pack, so the cloud says a pack of children
+## that comes at her and not one child, who is a passer-by (inbox #2066 in velvet-kestrel).
+func _test_a_thought_about_the_schoolchildren_shows_children_side_by_side(t: TestRunner) -> void:
+	var picture := EventPictures.thought_picture_of(EventDef.Look.SCHOOLCHILDREN)
+	var names := picture.names()
+	var a := StringName(EventPictures.SCHOOLCHILD_A)
+	var b := StringName(str(EventPictures.SCHOOLCHILD_B_BY_VIEW["side"]))
+	t.check(names.size() == EventPictures.SCHOOLCHILDREN_IN_A_THOUGHT and names.size() > 1,
+			"a thought about the schoolchildren shows a pack (%s)" % [names])
+	for i in names.size():
+		t.check(names[i] == (a if i % 2 == 0 else b), "child %d is the pack's %s child, as the pack alternates them"
+				% [i, "first" if i % 2 == 0 else "second"])
+		if i == 0:
+			continue
+		t.check(picture.rect(i - 1).end.x <= picture.rect(i).position.x
+				and is_equal_approx(picture.rect(i - 1).end.y, picture.rect(i).end.y),
+				"child %d stands beside the one before, not over it, on the same ground line" % i)
+
+## **A thought about the cafe tables shows a table with its sitter**, seated as the street seats the sitter of a
+## frontage's first table: the side view, its feet `CAFE_SEAT_ALONG` of the table's length toward the chair and
+## `CAFE_SEAT_LIFT` up the screen from the table's, laid first so the table stands over the sitter. The
+## conversation is the noise and the table the obstacle; a bare table under the sound lines teaches that
+## furniture makes a noise (inbox #2066 in velvet-kestrel).
+func _test_a_thought_about_the_cafe_shows_a_table_with_its_sitter_seated_as_the_street_seats_one(t: TestRunner) -> void:
+	var picture := EventPictures.thought_picture_of(EventDef.Look.CAFE)
+	var sitter := StringName(str(EventPictures.CAFE_SITTER_BY_VIEW["side"]))
+	var table := StringName(EventPictures.CAFE_TABLE)
+	var parts: Array[StringName] = [sitter, table]
+	t.check(picture.names() == parts, "a thought about the cafe shows its sitter and then its table (%s)" % [picture.names()])
+	if picture.names().size() != 2:
+		return
+	var seat := picture.rect(0)
+	var at_the_table := picture.rect(1)
+	t.check(seat.size == EventPictures.native_size(String(sitter))
+			and at_the_table.size == EventPictures.native_size(String(table)), "each at its own size")
+	var from_the_table := Vector2(seat.get_center().x, seat.end.y) - Vector2(at_the_table.get_center().x, at_the_table.end.y)
+	t.check(from_the_table.is_equal_approx(Vector2(-at_the_table.size.x * EventPictures.CAFE_SEAT_ALONG,
+			-EventPictures.CAFE_SEAT_LIFT)), "the sitter's feet stand where the street seats a sitter from its table's (%s)"
+			% [from_the_table])
+	t.check(seat.intersects(at_the_table), "so the sitter sits behind the table, not beside it")
+
+## **Every other look is thought of as its badge shows it**: the dog walker, the schoolchildren and the cafe
+## tables are the looks whose lesson is laid otherwise, and a row that ships no other override leaves a thought
+## about it the picture the street shows small, wheels included, over one canvas.
 func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -> void:
+	var laid_otherwise: Array[EventDef.Look] = [EventDef.Look.NONE, EventDef.Look.DOG_WALKER,
+			EventDef.Look.SCHOOLCHILDREN, EventDef.Look.CAFE]
 	var looks := {}
 	for def in CatalogueRows.every():
-		if def.picture() != EventDef.Look.NONE and def.picture() != EventDef.Look.DOG_WALKER:
+		if not laid_otherwise.has(def.picture()):
 			looks[def.picture()] = def.id()
 	t.check(looks.size() > 20, "there are looks to ask (%d)" % looks.size())
 	for look: EventDef.Look in looks.keys():
-		t.check(EventPictures.thought_picture_of(look) == EventPictures.silhouette_of(look),
+		var picture := EventPictures.thought_picture_of(look)
+		var one_canvas := true
+		for i in picture.names().size():
+			one_canvas = one_canvas and picture.rect(i) == Rect2(Vector2.ZERO, picture.size())
+		t.check(picture.names() == EventPictures.silhouette_of(look) and one_canvas,
 				"'%s' is thought of as its badge shows it" % looks[look])
 
 ## **A live event is thought of as its row's thought picture** (`EventInstance.thought_picture()`): the dog
@@ -1895,12 +1945,12 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 	var walker := EventInstance.new()
 	walker.setup(Shipped.rows().by_id("dog_walker"), Vector2.ZERO)
 	var dog: Array[StringName] = [&"events/dog"]
-	t.check(walker.thought_picture() == dog, "a live dog walker is thought of as the dog")
-	t.check(walker.thought_picture() != walker.silhouette(), "which is not the picture of his badge")
+	t.check(walker.thought_picture().names() == dog, "a live dog walker is thought of as the dog")
+	t.check(walker.thought_picture().names() != walker.silhouette(), "which is not the picture of his badge")
 	walker.free()
 	var lorry := EventInstance.new()
 	lorry.setup(Shipped.rows().by_id("reversing_lorry"), Vector2.ZERO)
-	t.check(lorry.thought_picture().size() == 2 and lorry.thought_picture() == lorry.silhouette(),
+	t.check(lorry.thought_picture().names().size() == 2 and lorry.thought_picture().names() == lorry.silhouette(),
 			"a live reversing lorry is thought of with its wheels, as its badge shows it")
 	lorry.free()
 	var bare := EventInstance.new()
