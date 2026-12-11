@@ -216,9 +216,14 @@ static func press_title(t: TestRunner, main: Node, button_name := "Tap",
 ## one is running under `main`; does nothing otherwise. A press before the shot has begun does
 ## nothing, and the title starts the run two frames after its own press, so this is called a frame
 ## or two after the title's press. The title's fade to black is waited out first
-## (`wait_for_the_opening_shot()`), so the shot has begun.
+## (`wait_for_the_opening_shot()`), so the shot has begun, and two frames of it are drawn before the
+## key, as a player's press is never in the shot's own first frame: the park's scenery is being
+## prepared then, and a day engaged in the same frame starts on that work.
 static func skip_the_opening_shot(main: Node) -> void:
-	await wait_for_the_opening_shot(main)
+	if _a_fade_stands(main) and not _a_shot_runs(main):
+		await wait_for_the_opening_shot(main)
+		for _frame in 2:
+			await main.get_tree().process_frame
 	for found: Node in main.find_children("*", "OpeningShot", false, false):
 		var shot := found as OpeningShot
 		if shot == null or not shot.is_running():
