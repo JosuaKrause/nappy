@@ -43,9 +43,10 @@ writes only its own outputs and the parent alone edits what the pull request car
 
 tawny-ibis (`tools/decisions.sh tawny-ibis`) made the rule that an agent spawns no agent of its own
 unless its brief says so by name, because an agent's own agents were invisible to the orchestrator's plan
-and a sub-agent had started a Workflow of three agents of its own. The rule rested on the one Godot run at a time,
-the model table, the grading and the worktree isolation, and was the orchestrator's proposal alone; only
-the Workflow's opt-in was the harness's requirement.
+and a sub-agent had started a Workflow of three agents of its own. The rule rested on the orchestrator's count of the agents running the game at once, to
+which an agent's own agents add runs it never counted; the orchestrator's answer to the player added the
+model table, the grading and the worktree isolation. It was the orchestrator's proposal alone; only the
+Workflow's opt-in was the harness's requirement.
 
 The player asked what the issue with a sub-agent running sub-agents is, and, given the reasons, said it
 may be allowed in a structured manner (inbox #2128 in coral-beaver). The structure above is the
