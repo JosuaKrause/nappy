@@ -10,9 +10,10 @@ The rules the orchestrating session must not miss, one line each; the sections b
 - **Delegating is the default.** Code under `src/` or `tests/` is an agent's unless the design is
   still moving or the change is one sentence in one file with no test.
 - **A design question that blocks goes to the player first**, before any agent.
-- **A design for an open work item is made by two planners, Fable and Opus**, who plan apart,
-  critique each other and discuss to one plan (inbox #2051 in curly-lynx; "A design is made by two
-  planners").
+- **A structural design for an open work item (geometry, placement, contracts) is made by two
+  planners, Fable and Opus**, who plan apart, critique each other and discuss to one plan; a design
+  of wording, feel or a cue is one Fable design and one Opus critique, no rounds (inbox #2051 in
+  curly-lynx, inbox #2106 in azure-stork; "A design is made by two planners").
 - **The work keeps moving until none is left**: every startable item is briefed and spawned, which
   while the player has put one entry first means that entry's items (inbox #1210 in gentle-owl)
   and the work that goes first (inbox #1305 in grassy-trout), and a running agent is looked at at least every 45 minutes.
@@ -77,15 +78,16 @@ design cites, a patch script.
 
 | Task kind | Model |
 |---|---|
-| A design for an open work item (a queue entry or item that needs a design before it can be built), and any planning session of that size | Two planners, Fable and Opus, in the debate below ("A design is made by two planners"); each writes the design alone, never code or a review (inbox #2051 in curly-lynx, inbox #2046 in teal-gecko, inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
+| A structural design for an open work item (a queue entry or item that needs a design before it can be built), and any planning session of that size: it fixes geometry, a placement or a contract | Two planners, Fable and Opus, in the debate below ("A design is made by two planners"); each writes the design alone, never code or a review (inbox #2051 in curly-lynx, inbox #2046 in teal-gecko, inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
+| A design for an open work item of the words a thing says, how it feels or what cue shows it, with no structural part | One Fable design and one Opus critique of it, no discussion rounds, in "The lighter path" below; Fable writes the design alone and Opus writes the critique alone, never code or a review (inbox #2106 in azure-stork, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
 | Any other task that needs planning or complex reasoning (a fix of a few files with a test, an investigation) | Fable is considered, and what it writes is the design alone (inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur); an investigation of an unexplained result is the lowest model that can do it (the build row) |
-| A pull request labelled `fable-only`, a label put only on work the player names; the label also comes from the entry the pull request builds, whose opening block says `fable-only: true` (`docs/TODO.md`) | The label marks the work as the player's choice of Fable's to design; Fable's part is the design alone, as for all Fable work, and the orchestrator picks the model that builds it, the lowest that can do it from that design (inbox #1293 in grassy-trout, inbox #1299 in grassy-trout, inbox #1432 in minty-rabbit, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur); with the debate, Fable is one of the two planners (inbox #2051 in curly-lynx) |
+| A pull request labelled `fable-only`, a label put only on work the player names; the label also comes from the entry the pull request builds, whose opening block says `fable-only: true` (`docs/TODO.md`) | The label marks the work as the player's choice of Fable's to design; Fable's part is the design alone, as for all Fable work, and the orchestrator picks the model that builds it, the lowest that can do it from that design (inbox #1293 in grassy-trout, inbox #1299 in grassy-trout, inbox #1432 in minty-rabbit, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur); with the debate, Fable is one of the two planners (inbox #2051 in curly-lynx), and on the lighter path it is the one designer (inbox #2106 in azure-stork) |
 | The code of anything Fable designed | the lowest model that can build it from the design, the orchestrator's choice; never Fable (inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
 | The review of anything Fable designed | Opus (inbox #1504 in silky-lemur) |
 | Drawing: making or revising artwork, SVG, PNG or a review sheet | Opus (PLAYTEST-123 8) |
 | Waiting on a merge or a check, polling | no agent: a timer or a script in a background shell, which costs no tokens (inbox #1070 in gentle-walrus, inbox #1072 in gentle-walrus) |
 | Merging | the orchestrating session, with no agent spawned for it; an agent or a monitor may run a merge the session hands it (**committing**, "Merging") |
-| A design: always detailed, the kind a builder works from | a stronger model (inbox #1432 in minty-rabbit); for an open work item, the two planners above |
+| A design: always detailed, the kind a builder works from | a stronger model (inbox #1432 in minty-rabbit); for an open work item, the two planners above, or, for a design of wording, feel or a cue, the Fable design and the Opus critique |
 | A build, and every other task no row names that is neither a design nor a review, an investigation of an unexplained result included | the lowest model that can do it; for a build, the detailed design is what lets a weaker model do it (inbox #1432 in minty-rabbit, inbox #1436 in tiny-squirrel) |
 | Measure: run a named probe batch into a fixed table, no conclusion | Haiku |
 | Measure with interpretation: what is noise, what is real, what a picture shows | Sonnet |
@@ -136,11 +138,13 @@ agents can continue — see "Recovering from an interruption".
 
 ## A design is made by two planners
 
-**A design for an open work item, and any planning session of that size, is made by two planners,
-one Fable and one Opus, who plan apart, critique each other and discuss to one plan both sign**
-(inbox #2051 in curly-lynx, after the run asked for in inbox #2046 in teal-gecko; the record
+**A structural design for an open work item, and any planning session of that size, is made by two
+planners, one Fable and one Opus, who plan apart, critique each other and discuss to one plan both
+sign** (inbox #2051 in curly-lynx, after the run asked for in inbox #2046 in teal-gecko; the record
 curly-puffin, `tools/decisions.sh curly-puffin`, shows that run). An open work item is a queue entry
-or item that needs a design before it can be built. The rule does not cover a fix of a few files with
+or item that needs a design before it can be built. A design is structural when it fixes geometry, a
+placement or a contract, where a critique finds factual errors in the other plan; the lighter path
+below takes the rest (inbox #2106 in azure-stork). The rule does not cover a fix of a few files with
 a test, an investigation, or a build from a signed plan; those keep their rows. In that role each
 planner writes design only: the Fable planner never writes code or a review, as the table says, and
 the Opus planner writes none either; the review of the pull request that builds the plan is a fresh
@@ -148,7 +152,7 @@ Opus agent, neither planner. When Fable cannot be used, a second Opus planner ta
 Opus designed in Fable's place while its quota was out (inbox #1560 in grassy-bison, which has Opus do Fable's task while its quota is out, and inbox #1571 in
 teal-quail, which lifts Fable's review requirement; the record grassy-ibis).
 
-The steps, in order. **The file names are the run's** (the Fable planner's `design.md`, the Opus
+The steps of the debate, in order. **The file names are the run's** (the Fable planner's `design.md`, the Opus
 planner's `plan-opus.md`); a second Opus planner's plan is named for its role:
 
 1. **Two independent plans.** Each planner is briefed alone with the same task, the player's words,
@@ -175,12 +179,46 @@ planner's `plan-opus.md`); a second Opus planner's plan is named for its role:
    player's overturn (inbox #1831 in dotted-raven); one that blocks goes to the player first, as the
    rule at the top says.
 
+### Which path
+
+**The orchestrator decides, when it briefs the designer, by the design's subject, and writes the path
+in the brief's first line.** A design that fixes geometry, a placement or a contract is structural
+and takes the debate above. A design of the words a thing says, how it feels or what cue shows it
+takes the lighter path. A design with both a structural and a feel part is structural, and in doubt
+it is structural; the debate keeps everything it owes a structural design.
+
+### The lighter path
+
+One Fable design, one Opus critique of it, no discussion rounds, then the build
+(inbox #2106 in azure-stork). In order:
+
+1. **One design.** The Fable designer is briefed as a planner of the debate is, and writes
+   `design.md` to the main checkout's `.claude/briefs/designs/<name>/`, with any probe outputs and
+   scripts beside it. It ends in a "For the player" section holding only the forks only the player
+   can decide, in the board's form (**board**), each with the designer's pick.
+2. **One critique.** An Opus agent reads the design whole, against the code, the records and any
+   probes, and writes what is wrong with it to `critique-of-fable-by-opus.md` in the same folder. It
+   writes no plan of its own.
+3. **The orchestrator resolves the critique.** It reads the critique against the code and the
+   records and writes into the builder's brief which of its points the build adopts and which it
+   sets aside, each set aside with its reason. The builder is never handed an unresolved critique,
+   and the designer does not revise: that would be a discussion round.
+4. **The forks** go to the board through its check ("Before a question goes up") as the debate's
+   do; they are the design's, not a signed plan's, and are built on the pick unless they block, as
+   in step 4 above.
+
+When Fable cannot be used, an Opus designer takes its place and a second Opus agent writes the
+critique.
+
 **Where the files go.** The working lives in the main checkout's `.claude/briefs/designs/<name>/`
 while it is made. When the plan is signed, it lives as `plan.md` in the folder of the entry it
 belongs to (`docs/todo/<entry>/plan.md`, which for an open work item is its own entry), and the
 plans, the critiques, the discussion, the probe outputs and the signed copy (`joint-plan.md`) are
 copied under `docs/evidence/<entry name>-plans-<date>/`, named in the decision record, which says
-what each planner conceded and held and what the plan rejected.
+what each planner conceded and held and what the plan rejected. The lighter path's `design.md` and
+critique live in the same folder while it is made and are copied under
+`docs/evidence/<entry name>-plans-<date>/` when the design is built, named in the record, which says
+which critique points the build adopted and which it set aside.
 
 **A planner is resumed like any agent.** The hook (**What the orchestrator keeps**) refuses, once,
 the resume of an agent past its limits and passes the same message when it is sent again; past the
@@ -546,11 +584,22 @@ to the player's correction:
 - **That a pull request that carries a drawing is reviewed by Opus** ("The model table"); the
   player's words are about the model that makes the drawing (PLAYTEST-123 8), not the one that
   reviews it.
+- **Which design takes the lighter path** ("A design is made by two planners", "Which path", "The
+  lighter path"): the player's words are "do all four" to the suggestion to use the debate only
+  for structural designs and, for wording, feel and cues, one Fable design plus one Opus critique
+  with no discussion rounds, then build (inbox #2106 in azure-stork); the reasons are the usage
+  analysis's, not the player's. The filer's: that the orchestrator decides by the design's subject
+  and writes the path in the brief's first line, that a design with both parts is structural and
+  so is one in doubt, that the critique is the second planner's reduced to what is wrong with the
+  one design with no plan of its own, that the orchestrator resolves it into the builder's brief
+  (the plainer alternative, the designer revising once, adds the round the player's words ask to
+  avoid), that the design carries the forks, that the working lives where the debate's does, and
+  that an Opus designer and a second Opus critic take Fable's place when it cannot be used.
 - **How the two-planner debate is run** ("A design is made by two planners"): the player's words
   are that the debate and several planning agents are used for upcoming planning sessions, open work
   items included (inbox #2051 in curly-lynx), and, for the first run, a Fable and an Opus planner who
   plan, critique each other's plan and discuss to the actual plan (inbox #2046 in teal-gecko). The
-  filer's readings: that it covers a design for an open work item and any planning session of that
+  filer's readings: that it covers a structural design for an open work item and any planning session of that
   size, and not a fix of a few files with a test, an investigation or a build from a signed plan;
   that the pair is Fable and Opus, a second Opus planner taking Fable's place when Fable cannot be
   used (the precedent of inbox #1560 in grassy-bison and inbox #1571 in teal-quail); the rounds, who relays them and that a planner

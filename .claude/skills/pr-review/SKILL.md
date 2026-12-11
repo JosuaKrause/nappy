@@ -204,7 +204,7 @@ per pull request, and a verdict counts unless its findings are all on wrong text
 
 **Who writes it is decided case by case** (inbox #842 in minty-dolphin). The orchestrating session asks the
 builder for the rethink when it judges the builder has the context and the capability for it, and
-otherwise writes it itself or, when the rethink is a design, has two planners make it (**orchestrating**, "A design is made by two planners"); a builder on a small model
+otherwise writes it itself or, when the rethink is a design, has it designed as **orchestrating** says ("A design is made by two planners": two planners for a structural design, one Fable design and one Opus critique for a wording, feel or cue design); a builder on a small model
 (Haiku) is the player's example of one that may not.
 
 How the rethink runs:
