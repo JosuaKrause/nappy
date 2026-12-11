@@ -6,8 +6,12 @@ priority: now
 
 **Then, right after** (inbox #2104 in curly-dolphin), direct quote: "let's also make this a test audit skill".
 
+**Then, about how churn is measured** (inbox #2107 in curly-dolphin; the part before the dash quotes the orchestrator's summary, the player's words are after it), direct quote: "how often a test changes, compared with how often the code it tests changes. -- if both change frequently that's a smell, too".
+
+**Read as** (the filer's reading of #2107): churn has two smells. A test that changes while its module does not is badly formulated. A test and its module that both change often is a test bound to the implementation rather than to the behaviour, or a module that is itself unsettled. The skill and the audit measure both; the report names which of the two each finding is, and for the second says whether the test or the code is what to fix.
+
 **Read as** (the filer's reading): three questions put to the whole suite, under `tests/` and the Python and shell tests under `tools/`:
-1. Which tests change often? Frequent change is a smell that a test is badly formulated, so each is looked at for why it changes.
+1. Which tests change often? Frequent change is a smell that a test is badly formulated, so each is looked at for why it changes, against how often the module it tests changes: a test changing alone is one smell, a test and its module both changing often is another (inbox #2107 in curly-dolphin).
 2. Which tests could be removed with nothing left unchecked? For each, is it necessary: does it test something no other test tests (unique), or does another test fail on everything it fails on (overlapping)?
 3. Which tests only restate code or settings: assert a constant's value, a settings row, or code written out again?
 

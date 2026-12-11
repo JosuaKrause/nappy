@@ -2,7 +2,7 @@
 
 2026-12-10.
 
-Two notes from the orchestrating session, copied from the inbox as they stood when filed. The second was said right after the first.
+Two notes from the orchestrating session, copied from the inbox as they stood when filed. The second was said right after the first, and the third a little later, about how churn is measured.
 
 ## #2103
 
@@ -23,3 +23,13 @@ Two notes from the orchestrating session, copied from the inbox as they stood wh
 2. **Context** (the assistant's):
 
    Said in the orchestrating session right after inbox #2103 (a test audit: tests that change frequently, tests removable without losing coverage, tests that only restate code or settings), while that note was being filed into the queue.
+
+## #2107
+
+1. **The note.**
+
+   > how often a test changes, compared with how often the code it tests changes. -- if both change frequently that's a smell, too
+
+2. **Context** (the assistant's):
+
+   Said in the orchestrating session about the test audit filed as downy-plover (PR 2105, from inbox #2103 and #2104). The first part, before the dash, quotes the orchestrator's summary of how churn is measured: how often a test changes, compared with how often the code it tests changes, where a test that changes while its module does not is the smell. The player's addition is after the dash: a test and its code both changing frequently is a smell too.
