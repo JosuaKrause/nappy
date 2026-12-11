@@ -20,6 +20,7 @@ def hits(files: dict[str, str], only: list[str] | None = None) -> list[str]:
         root = Path(raw)
         tree = {
             "src/thing.gd": "extends RefCounted\n",
+            "tools/real.sh": "#!/bin/sh\n",
             "art/crowd/park_bench.svg": "<svg/>\n",
             "docs/review/2026-01-01-a-b.md": "# x\n",
         }
@@ -41,6 +42,26 @@ class CheckDocPathsTests(unittest.TestCase):
         self.assertEqual(
             found, ["docs/EVENTS.md:2: art/props/park_bench.svg names no file or folder of the repository"]
         )
+
+    def test_an_anchor_is_read_off_the_path(self) -> None:
+        doc = "See `docs/review/2026-01-01-a-b.md#the-question` and `src/thing.gd#L3`.\n"
+        self.assertEqual(hits({"docs/EVENTS.md": doc}), [])
+        found = hits({"docs/EVENTS.md": "See `src/gone.gd#the-question`.\n"})
+        self.assertEqual(found, ["docs/EVENTS.md:1: src/gone.gd names no file or folder of the repository"])
+
+    def test_the_first_word_of_a_command_is_read(self) -> None:
+        self.assertEqual(hits({"docs/EVENTS.md": "Run `tools/real.sh --help` or `real.sh -h`.\n"}), [])
+        found = hits({"docs/EVENTS.md": "Run `tools/nope.sh --help`, then `nope.sh -h`.\n"})
+        self.assertEqual(
+            found,
+            [
+                "docs/EVENTS.md:1: tools/nope.sh names no file or folder of the repository",
+                "docs/EVENTS.md:1: nope.sh names no file or folder of the repository",
+            ],
+        )
+
+    def test_a_phrase_that_does_not_start_with_a_path_is_not_read(self) -> None:
+        self.assertEqual(hits({"docs/EVENTS.md": "A `the src/gone.gd file` and `run tools/nope.sh`.\n"}), [])
 
     def test_a_folder_that_names_nothing_fails(self) -> None:
         self.assertEqual(len(hits({"CLAUDE.md": "See `src/gone/`.\n"})), 1)

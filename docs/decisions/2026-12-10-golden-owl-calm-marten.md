@@ -23,11 +23,11 @@ Run bare over the current docs the check first flagged 44 tokens. Read one by on
 
 **Fixed, the path alone**: `docs/VISUALS.md` named the bake's `regions.json` and `bake_manifest.json` bare, in four places, which is no file at any depth (the pages and both files are generated, under `assets/atlases/baked/`); each now carries its path.
 
-**Deliberate, marked `lint-allow` on their own lines** (each names a file the sentence means not to exist, or an invented example): `docs/GRAPHICS.md` says the old `delivery_van_end.svg` was never authored; `docs/REVIEW.md` shows the old naming of a review item by an example name of a file long closed; `.claude/skills/playtest-feedback/SKILL.md` shows `stack-in-front.md` as the form of a short descriptive name.
+**Deliberate examples, reworded** (review of the pull request): `docs/GRAPHICS.md` says the old delivery_van_end.svg was never authored, now without backticks; `docs/REVIEW.md` and the playtest-feedback skill showed an invented example name, now the placeholders `<date>-<first words>.md` and `<short-name>.md`. No `lint-allow` is left.
 
 **Fixed once the other pull requests merged**: `docs/EVENTS.md` pointed at a review item closed as superseded (`docs/review/2026-09-25-hand-a-note-to-the-man.md`), and now names the record `docs/decisions/2026-09-13-M137.md`, which holds the question; `.claude/skills/orchestrating/references/worktrees-and-disk.md` named `save.json` bare and now names `user://save.json`.
 
-**No rule covers the three deliberate examples**: one follows "old" (a file said never to have been authored), one stands in parentheses after the form of a review item's name, one in parentheses after "a short descriptive name". A rule wide enough for all three (a name in parentheses, a name after "old") would let through a real stale path in the same position, so each keeps its `lint-allow`.
+**Also read** (review): a `#fragment` is read off a path before the check, and a span with whitespace is read by its first word when that is path-shaped (`tools/nope.sh --help`); neither found a further hit in the current docs.
 
 ## Rejected
 

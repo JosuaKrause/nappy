@@ -11,6 +11,8 @@ repository and names no file or folder:
 - **a path**: a first segment that is one of the repository's top-level folders (`src/`, `tests/`,
   `tools/`, `docs/`, `art/`, `assets/`, `scenes/`, `scene-recipes/`, `.claude/`, `.github/`), with or
   without `res://`, a trailing `:<line>` or `:<line>-<line>` read off, and a trailing `/` naming a folder;
+- **a command**: a span with whitespace is read by its first word when that is a path or a bare file name
+  (`tools/nope.sh --help`), and a `#fragment` is read off the end;
 - **a bare file name** with an extension the repository uses (`.gd`, `.md`, `.py`, `.sh`, `.tscn`,
   `.json`, `.svg`), which names a file of that name at any depth.
 
@@ -50,7 +52,7 @@ FOLDERS = ("src", "tests", "tools", "docs", "art", "assets", "scenes", "scene-re
 EXTENSIONS = (".gd", ".md", ".py", ".sh", ".tscn", ".json", ".svg")
 SPAN = re.compile(r"`([^`\n]+)`")
 FENCE = re.compile(r"^\s*(```|~~~)")
-UNREAD = re.compile(r"[<>*{}$\s\[\]|]|\.\.\.|…")
+UNREAD = re.compile(r"[<>*{}$\[\]|]|\.\.\.|…")
 LINE_SUFFIX = re.compile(r":\d+(?:-\d+)?$")
 NOT_YET = re.compile(r"(?:\bnew|\bno|to be written|not yet written)\W*$", re.IGNORECASE)
 
@@ -114,10 +116,18 @@ class Tree:
 
 
 def read_token(span: str) -> str | None:
-    """The path a backticked span names, or None when the span is not shaped like a path of the repository."""
-    token = span.strip()
+    """The path a backticked span names, or None when the span is not shaped like a path of the repository.
+
+    A span with whitespace is a command or a phrase: its first word is read when it is path-shaped
+    (`tools/nope.sh --help`), and the rest is not. A `#fragment` is read off the end.
+    """
+    words = span.split()
+    if not words:
+        return None
+    token = words[0]
     if token.startswith("res://"):
         token = token[len("res://") :]
+    token = token.split("#", 1)[0]
     if not token or UNREAD.search(token):
         return None
     token = LINE_SUFFIX.sub("", token)
@@ -125,8 +135,6 @@ def read_token(span: str) -> str | None:
     if "/" in token and first in FOLDERS:
         return token
     if "/" not in token and token.lower().endswith(EXTENSIONS) and not token.startswith((".", "_")):
-        return token
-    if token.startswith(".claude/") or token.startswith(".github/"):
         return token
     return None
 
