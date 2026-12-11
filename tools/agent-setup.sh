@@ -350,7 +350,7 @@ trap 'stop_fetch; exit 143' TERM
 # stdout in $git_out, stderr in $fetch_err, git's status returned, 124 for a stall.
 bounded_git() {
     local ticks=0 limit=$((fetch_timeout * 10)) rc
-    fetch_dir="$(mktemp -d)" || { fetch_err="cannot make a temporary folder"; return 1; }
+    fetch_dir="$(mktemp -d "${TMPDIR:-/tmp}/agent-setup.XXXXXX")" || { fetch_err="cannot make a temporary folder"; return 1; }
     set -m
     git -C "$main" "$@" >"$fetch_dir/out" 2>"$fetch_dir/err" &
     fetch_pid=$!

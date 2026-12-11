@@ -401,6 +401,8 @@ STALLREF=feature/stall CHILDPID="$work/child2.pid" AGENT_SETUP_FETCH_TIMEOUT=100
     PATH="$work/fetchbin:$PATH" "$tool" --detach origin/feature/stall review-intr >"$work/intr.out" 2>&1 &
 intr_pid=$!
 for i in $(seq 1 100); do [[ -s "$work/child2.pid" ]] && break; sleep 0.1; done
+check "a running fetch keeps its scratch folder under TMPDIR" \
+    bash -c "ls '$work/tmpd' | grep -q '^agent-setup\.'"
 kill -TERM "$intr_pid" 2>/dev/null
 wait "$intr_pid" 2>/dev/null
 check "an interrupted run kills the fetch and its child" \
