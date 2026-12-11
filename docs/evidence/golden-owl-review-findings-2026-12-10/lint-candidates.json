@@ -1,0 +1,153 @@
+{
+ "categories": {
+  "unmarked-reading": 26,
+  "doc-false": 158,
+  "citation": 14,
+  "pr-description": 65,
+  "wording": 14,
+  "other": 36,
+  "evidence": 61,
+  "queue-layout": 23,
+  "record": 42,
+  "player-fidelity": 12,
+  "test": 56,
+  "code-bug": 46,
+  "review-item": 8,
+  "layering": 12
+ },
+ "scriptable": {
+  "no": 487,
+  "yes": 35,
+  "partly": 51
+ },
+ "groups": {
+  "a citation resolves (statement number, playtest, record name)": {
+   "n": 10,
+   "yes": 6,
+   "partly": 4,
+   "ids": [
+    10,
+    369,
+    489,
+    598,
+    599,
+    610,
+    711,
+    830,
+    994,
+    1146
+   ]
+  },
+  "a path, file or identifier named in a doc exists at the head": {
+   "n": 26,
+   "yes": 9,
+   "partly": 17,
+   "ids": [
+    12,
+    22,
+    73,
+    132,
+    453,
+    469,
+    472,
+    483,
+    535,
+    543,
+    548,
+    554,
+    705,
+    721,
+    729,
+    867,
+    869,
+    901,
+    974,
+    993,
+    1017,
+    1223,
+    1226,
+    1228,
+    1330,
+    1354
+   ]
+  },
+  "evidence folder: README present, file sizes under the cap, counts and revision match": {
+   "n": 13,
+   "yes": 5,
+   "partly": 8,
+   "ids": [
+    56,
+    57,
+    134,
+    349,
+    350,
+    403,
+    488,
+    577,
+    664,
+    1352,
+    1378,
+    1379,
+    1380
+   ]
+  },
+  "other": {
+   "n": 20,
+   "yes": 10,
+   "partly": 10,
+   "ids": [
+    95,
+    142,
+    268,
+    510,
+    606,
+    648,
+    710,
+    872,
+    923,
+    941,
+    990,
+    1110,
+    1111,
+    1142,
+    1171,
+    1299,
+    1377,
+    1383,
+    1387,
+    1389
+   ]
+  },
+  "queue: entry README lists only its item files; an emptied entry is deleted; no past tense in docs/todo": {
+   "n": 14,
+   "yes": 2,
+   "partly": 12,
+   "ids": [
+    601,
+    812,
+    912,
+    989,
+    1016,
+    1096,
+    1166,
+    1243,
+    1259,
+    1265,
+    1288,
+    1301,
+    1314,
+    1384
+   ]
+  },
+  "no local or git-ignored path (/Users, .claude/briefs) in a committed doc": {
+   "n": 3,
+   "yes": 3,
+   "partly": 0,
+   "ids": [
+    824,
+    829,
+    1113
+   ]
+  }
+ }
+}
