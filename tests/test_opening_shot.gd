@@ -41,8 +41,7 @@ func _test_the_line_runs_from_the_park_back_along_the_route(t: TestRunner) -> vo
 			"then the junctions from the route's far end back to where it leaves the doorstep's street")
 
 ## A camera standing for hers, in the tree and current, standing at `at` and looking `lead` ahead
-## of it, as hers looks ahead of her once `Stroller.settle_the_view()` has put her look-ahead at
-## rest, its screen centre worked out. With the look-ahead, where it stands and what it shows are two
+## of it, as hers looks ahead of her once she has walked on, its screen centre worked out. With the look-ahead, where it stands and what it shows are two
 ## points, so a shot that ends on the wrong one is seen.
 func _her_camera(t: TestRunner, at: Vector2,
 		lead := Vector2(-Stroller.CAMERA_LOOK_AHEAD, 0.0)) -> Camera2D:

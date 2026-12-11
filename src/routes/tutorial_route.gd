@@ -116,10 +116,10 @@ func doorstep_street() -> StreetNetwork.Segment:
 func junctions() -> Array[Vector2i]:
 	return _junctions.duplicate()
 
-## **Which way she faces as day 1 starts**, put down at `doorstep`: along the doorstep's street
-## toward the junction where the route leaves it, as a step along the street's axis. The camera
-## leads where she faces, so the first frame shows the street the route takes rather than the front
-## of her own building.
+## **Which way she faces once the game has walked her out of her door** on days 1 and 2
+## (`DoorStepOut`), standing on `doorstep`: along the doorstep's street toward the junction where the
+## route leaves it, as a step along the street's axis. The camera leads where she faces, so the first
+## picture of play shows the street the route takes rather than the front of her own building.
 func facing_from(doorstep: Vector2) -> Vector2:
 	var junction := _map.tile_rect_to_world(_box(_junctions[0])).get_center()
 	if _home.horizontal:

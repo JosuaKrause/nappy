@@ -449,22 +449,22 @@ func _route_to_the_east() -> TutorialRoute:
 	var junctions: Array[Vector2i] = [Vector2i(1, 0)]
 	return TutorialRoute.new(CityMap.new(), home, streets, junctions, Vector2i.ZERO, Rect2i())
 
-## **She is put down facing along the route the dawn handed the day**, on day 1 and on day 2 alike
-## (the route is read from the day's streets once the city is dressed, `DayStreets.tutorial_route()`),
-## and facing south, out of her door, on a day that walks none.
+## **She is put down facing south, out of her door, on every day**, the days that walk a route
+## included, whose way east the route's own answer would give (`TutorialRoute.facing_from()`): the game
+## turns her to it once it has walked her down (`DoorStepOut`), after she is put down.
 func _test_she_is_put_down_facing_along_the_days_route(t: TestRunner) -> void:
 	for day: int in [1, 2]:
 		var spec := DaySpec.for_day(day, 210.0)
 		var rig := _start_rig(t, spec, false, null, _route_to_the_east())
 		_start(rig["director"], spec)
-		t.check(_asked.has("reset_at (100.0, 200.0) (1.0, 0.0)"),
-				"day %d's start puts her down facing east, along the route (%s)" % [day, _asked])
+		t.check(_asked.has("reset_at (100.0, 200.0) (0.0, 1.0)"),
+				"day %d's start puts her down facing south whatever way the route goes (%s)" % [day, _asked])
 		_put_the_start_away(rig)
 	var plain := DaySpec.for_day(3, 210.0)
 	var rig := _start_rig(t, plain)
 	_start(rig["director"], plain)
 	t.check(_asked.has("reset_at (100.0, 200.0) (0.0, 1.0)"),
-			"a day that walks no route puts her down facing south (%s)" % [_asked])
+			"and a day that walks no route puts her down facing south too (%s)" % [_asked])
 	_put_the_start_away(rig)
 
 ## **Day 1 on the tutorial route hands the crowd the car-free start**, every other day takes it away

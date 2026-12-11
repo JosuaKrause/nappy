@@ -51,11 +51,9 @@ const MAX_HEIGHT_FRACTION := 0.55
 ## which is the ground floor, and its three hallways above it (`tests/test_home_block.gd` counts them off the escape's own plan). The
 ## ground floor is row 0, so four rows reach the third floor, where she lives
 ## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_row()`
-## boards the neighbor's window on, down the hall from her own door. It sits above the top of the
-## screen at the normal camera on her doorstep, since she starts facing away down the street and
-## `Stroller._update_camera()`'s own look-ahead leads the view in whatever direction she faces —
-## but it does not have to be visible immediately (PLAYTEST-134, statement 4 revisited): turning to
-## face the building brings it into frame. `_home_building_height()` does not apply
+## boards the neighbor's window on, down the hall from her own door. It is in frame from the first
+## frame, since she starts just below her door with the view centred on her and the building's
+## whole front above her (PLAYTEST-134, statement 4 revisited). `_home_building_height()` does not apply
 ## `MAX_HEIGHT_FRACTION` to this lot on purpose: four rows of six is more wall than that ratio
 ## would allow, and what actually keeps a roof showing is `Building.wall_tiles()`'s own hard clamp
 ## to `rows() - 1`, which this still goes through.

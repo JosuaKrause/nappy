@@ -921,8 +921,8 @@ at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own ca
 near corner, so the shot crosses the park's own corner to that junction and follows the lesson
 streets home; it never travels the street along the park. A tap or a key skips to her stepping out. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
-class, `CameraFocus`, `Main._play_the_opening_shot()`, `Stroller.settle_the_view()`, and the home
-door's swing with its open picture, with no flag).
+class, `CameraFocus`, `Main._play_the_opening_shot()`, and the home door's swing with its open
+picture, with no flag).
 
 - **It plays on day 1 alone, from a title's start**: day 1's first attempt, and a
   resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
@@ -938,18 +938,18 @@ door's swing with its open picture, with no flag).
   `DOOR_CLOSE_SECONDS` (0.6 s from her stepping out to the door shutting, which play runs through),
   constants on the class. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
   freed as she steps out, which hands the view back to hers.
-- **The shot ends on the frame her own camera starts from, to the pixel** (inbox #2078 in
-  dappled-otter). Before the shot reads where her camera looks, her look-ahead is put where her walking
-  follow brings it to rest for the way she faces (`Stroller.settle_the_view()`), and the line ends on
-  that camera's screen centre, her look-ahead and its limits applied: so neither the frame of the
-  hand-back nor the frames after it move while she stands. Eased in from nothing as it is on any other
-  day, the look-ahead would slide the view by the camera's whole lead (`Stroller.CAMERA_LOOK_AHEAD`) in her first two
-  seconds, against the way the shot had come.
+- **The shot ends on the frame her own camera starts from, to the pixel, centred on where she
+  appears** (inbox #2078 in dappled-otter, inbox #2099 in tiny-swan). She is put down at her door
+  facing south with her camera on her and no look-ahead (`Stroller.reset_at()`), and the line ends on
+  that camera's screen centre, its limits applied: the hand-back frame does not move, and the view is
+  centred on the spot she appears at (the next bullet), with no look-ahead ahead of her toward the
+  route. The camera then follows her first steps as it follows any, its look-ahead easing toward the
+  way she goes.
 - **Her door opens, she steps out, and the door shuts** (inbox #2081 in dappled-otter). When the camera
   arrives, her street door shows its open picture (`City.HomeDoor.swing_open()`) and the view holds
-  on it, she not yet shown; then she is shown on the doorstep, as the day has her stand, with the door
-  open, the day's clock and her control begin, and the door shuts behind her in the first moments of
-  her walk (`swing_shut()`), so the door delays no play beyond its open beat. A skip opens the door and
+  on it, she not yet shown; then she is shown just below it (the next bullet), with the door open,
+  the day's clock begins, and the door shuts behind her in the first moments of her walk
+  (`swing_shut()`), so the door delays no play beyond its open beat. A skip opens the door and
   hands the view back in the same frame, her ground and buildings already laid in it, and the door
   still shuts behind her, with no fade. A day that opens on no
   shot leaves the door as it is, and a sealed door is never opened. The swing is a picture swap on the
@@ -1017,14 +1017,31 @@ door's swing with its open picture, with no flag).
   to black starts nothing twice and skips nothing, since no shot is running yet. The fade holds no
   clock of the day and no input: play begins on the frame it would without it. A resumed day 1's cut
   from its brief to the shot, a retry, a checkpoint and any later day have no fade.
-- **The day does not run during it.** She is handed to the day as she steps out, so the clock, the
+- **She appears where stepping out of her door facing south puts her, on every day, and the game
+  walks her out on days 1 and 2** (inbox #2099 and #2101 in tiny-swan). Every day she is put down just
+  below the door, centred under it, half a tile below its foot on the first row of the two-tile notch her
+  door stands at the back of (`CityMap.stepping_out_position()`), facing south. The sidewalk below
+  the notch, `CityMap.doorstep_world_position()`, stays the anchor of everything else about her door's
+  street: the day's end, the flood from home, the routes and closures, the placements, the scenery kept
+  resident round her door. On the days that walk a tutorial route (`DaySpec.walks_the_tutorial()`, days 1
+  and 2) the game then leads her (`Stroller.lead()`) straight down at her walking pace onto the
+  sidewalk and turns her on the spot to the way the route goes (`TutorialRoute.facing_from()`)
+  before the first press is hers (`DoorStepOut`, `src/day/door_step_out.gd`, started by
+  `Main._step_her_out_of_the_door()` as the day is planned, which every way into days 1 and 2 passes: the
+  title's press, a brief's continue, the opening shot, a summary's continue, a lost day's retry; the walk
+  waits behind whatever screen has the game paused). The walk is 64 px down (about 6 more of
+  overshoot) and she is turned after about a second. The day's clock runs through it and the camera
+  follows it. A skip of the opening shot hands her to the same walk. The developer's `--spawn`
+  starts her elsewhere and the walk is left out. Every other day she stands where she appeared, facing
+  south, and the view's look-ahead eases in as it does on any day.
+- **The day does not run during the shot.** She is handed to the day as she steps out, so the clock, the
   save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
   shot, because no HUD line's clock runs while the tree is paused.
 - **The window losing focus during it opens no pause over it** (the shot takes any key as its skip);
   the loss is remembered and the pause opens when she steps out and play begins. Like the walking
   line's wait for the end, this goes beyond the player's words and is open to overturn.
-- **The boot's first frame and the title stay on the doorstep**: only the cut after the title's press
-  moves the view.
+- **The boot's first frame and the title rest on where she appears** (`CityMap.stepping_out_position()`,
+  just below her door): only the cut after the title's press moves the view.
 
 ## The world near you
 

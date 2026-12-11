@@ -22,6 +22,7 @@ func facing_when_put() -> Vector2:
 
 ## The heading and speed she was last led by (`lead()`), and how many times she was released.
 var _fake_led := Vector2.ZERO
+var _fake_faces := Vector2.ZERO
 var _fake_led_speed := 0.0
 var _fake_releases := 0
 
@@ -29,15 +30,26 @@ var _fake_releases := 0
 ## Each ask carries her one tick on, as her own physics would.
 func lead(heading: Vector2, speed: float) -> void:
 	_fake_led = heading.normalized()
+	_fake_faces = _fake_led
 	_fake_led_speed = speed
 	global_position += _fake_led * speed / float(Engine.physics_ticks_per_second)
+
+## Overrides Stroller._physics_process.
+## She is moved by what leads her and nothing else: she has no camera or input to step.
+func _physics_process(_delta: float) -> void:
+	pass
+
+## Overrides Stroller.facing_direction.
+## She faces the way she was last led, at once, and the way she is put down before that.
+func facing_direction() -> Vector2:
+	return _fake_faces if _fake_faces != Vector2.ZERO else super()
 
 ## Overrides Stroller.release.
 func release() -> void:
 	_fake_led = Vector2.ZERO
 	_fake_releases += 1
 
-## Whether she is led.
+## Overrides Stroller.is_led.
 func is_led() -> bool:
 	return _fake_led != Vector2.ZERO
 

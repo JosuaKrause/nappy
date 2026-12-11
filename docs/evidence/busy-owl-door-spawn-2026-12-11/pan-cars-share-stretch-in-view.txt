@@ -1,0 +1,91 @@
+The share of the opening shot's pan (frames after its 1 s rest) with a car in the shot camera's view, and the
+longest gap between two frames from the title's press to the shot's end (the seating of the pan's cars is
+made in one frame under the morning fade's black), per seed, one boot each. Measured with
+`PAN_SEEDS=4242,166299,1:52 tools/test.sh probes/busy_owl_pan_cars.gd` on this branch (`Crowd.SHOT_CAR_TRIES` 60,
+each roll's stretch along its street drawn only from what can reach the view, `CrowdField.seat_within()`) and on
+main (eb42a4a54, the same probe, 60 tries over the whole box).
+
+Over 54 seeds, one run each: the branch has a minimum of 0.566 (seed 15) and a mean of 0.755; main has a minimum of
+0.602 (seed 16) and a mean of 0.772. Under 0.60: the branch, seed 15 (0.566, main 0.777); main, none. Under 0.70 on main:
+seeds 3 (0.645), 16 (0.602), 20 (0.651), 43 (0.693), 44 (0.687) and 4242 (0.639). The branch is more than 0.05 under
+main on 12 seeds, among them 15 and 33 (0.657, main 0.777). Longest frame: branch median 118 ms, maximum 170 ms; main median 148 ms,
+maximum 198 ms.
+
+**The five seeds the previous build had under 0.60** (2, 20, 26, 28, 40), and the two the suite and the burst sheets
+use, two runs each (main's two runs differ here only on 4242):
+
+seed     branch run 1, run 2    main run 1, run 2
+2        0.753, 0.753        0.771, 0.771
+20       0.753, 0.753        0.687, 0.687
+26       0.747, 0.753        0.777, 0.777
+28       0.753, 0.753        0.777, 0.777
+40       0.753, 0.753        0.831, 0.831
+4242     0.753, 0.753        0.777, 0.639
+166299   0.753, 0.759        0.789, 0.789
+
+The branch sits at about 0.75 on them, above main on seed 20 and 0.02 to 0.08 below it on 2, 26, 28 and 40. The
+same ceiling stands when every roll is drawn over the whole box with 400 tries (the previous build, 0.74 to 0.77
+on these seeds), so the gap to main is not the seating's luck: the pan's end point moved with where she appears,
+and the share is counted over a pan whose last seconds keep cars out of her picture.
+
+**Seeds 15 and 33 are not the narrowing's loss**: with no narrowing at all (60 rolls over the whole box) they give the
+same 0.56 and 0.657, so the cause is the pan now ending on her spot, which the player asked for. With 60 tries the head
+gives 0.566 and 0.657, with 200 tries 0.753 and 0.753, at a longest frame of 339 and 304 ms; more tries would cost the
+frame the seating exists to keep short. The number was left alone.
+54-seed minimum and mean (the reviewer's runs, one Godot at a time): main 0.602 and 0.772; the head (the stretch alone) 0.566 and 0.757; the streets alone 0.542 and 0.755; both halves 0.554 and 0.744.
+
+seed    branch  main    longest frame ms (branch, main)
+1       0.753   0.843   104, 186
+2       0.753   0.771   108, 150
+3       0.741   0.645   105, 155
+4       0.765   0.789   111, 151
+5       0.753   0.777   119, 150
+6       0.753   0.795   114, 161
+7       0.807   0.729   149, 142
+8       0.765   0.789   134, 158
+9       0.753   0.759   144, 147
+10      0.765   0.783   144, 138
+11      0.753   0.837   122, 146
+12      0.753   0.843   118, 160
+13      0.705   0.789   119, 146
+14      0.807   0.843   131, 159
+15      0.566   0.777   114, 143
+16      0.765   0.602   110, 142
+17      0.723   0.753   109, 157
+18      0.753   0.771   111, 143
+19      0.747   0.765   98, 146
+20      0.753   0.651   109, 142
+21      0.765   0.843   110, 146
+22      0.765   0.789   116, 148
+23      0.819   0.777   117, 138
+24      0.753   0.777   102, 140
+25      0.819   0.771   117, 175
+26      0.747   0.777   125, 154
+27      0.735   0.735   140, 170
+28      0.753   0.777   115, 143
+29      0.747   0.777   130, 146
+30      0.765   0.789   127, 156
+31      0.753   0.771   157, 145
+32      0.765   0.789   170, 162
+33      0.657   0.777   117, 160
+34      0.765   0.777   136, 143
+35      0.729   0.777   121, 145
+36      0.753   0.777   121, 139
+37      0.765   0.789   125, 143
+38      0.765   0.837   122, 155
+39      0.753   0.777   121, 144
+40      0.753   0.831   112, 147
+41      0.735   0.789   109, 158
+42      0.753   0.777   117, 145
+43      0.753   0.693   127, 149
+44      0.765   0.687   119, 147
+45      0.819   0.759   124, 148
+46      0.717   0.777   109, 149
+47      0.819   0.843   117, 148
+48      0.753   0.723   108, 142
+49      0.765   0.843   122, 146
+50      0.807   0.831   114, 150
+51      0.765   0.705   123, 146
+52      0.753   0.789   111, 161
+4242    0.753   0.639   111, 198
+166299  0.753   0.789   145, 192

@@ -35,6 +35,10 @@ var _centre := Vector2.ZERO:
 ## Half-extent of the box. Read by everything that places or recycles an agent; never set from
 ## outside, because it is a function of where the centre is.
 var radius := Tuning.CROWD_FIELD_RADIUS
+## The view a seating is narrowed to and how far a car drives before it is seen there
+## (`seat_within()`); empty when placements are over the whole box.
+var _seating_view := Rect2()
+var _seating_reach := 0.0
 var _map: CityMap
 ## A recipe's city overview simulates every visible street at the ordinary field density.
 ## The normal moving field remains the default, including after another day is started.
@@ -188,12 +192,36 @@ func _city_area(at: Vector2, half: float) -> float:
 	return maxf(0.0, across) * maxf(0.0, down)
 
 ## The lowest and highest coordinate the box spans along an axis, clamped to the map. Agents
-## enter at one of these and leave at the other.
+## enter at one of these and leave at the other. While a seating is under way (`seat_within()`) the
+## stretch a seated car can reach the view from, where that meets the box.
 func along_bounds(vertical: bool) -> Vector2:
 	var extent := _map.world_size()
 	var here: float = _centre.y if vertical else _centre.x
 	var limit: float = extent.y if vertical else extent.x
-	return Vector2(maxf(0.0, here - radius), minf(limit, here + radius))
+	var bounds := Vector2(maxf(0.0, here - radius), minf(limit, here + radius))
+	if not _seating_view.has_area():
+		return bounds
+	var from := (_seating_view.position.y if vertical else _seating_view.position.x) - _seating_reach
+	var to := (_seating_view.end.y if vertical else _seating_view.end.x) + _seating_reach
+	var seated := Vector2(maxf(bounds.x, from), minf(bounds.y, to))
+	return seated if seated.x < seated.y else bounds
+
+## **Narrows the stretch a placement rolls along to what can reach `view`** (a car's seating for a view
+## that is elsewhere, `Crowd.seat_cars_for_the_shot()`): along each street, `view`'s own length grown
+## by `reach`, the farthest a car drives before it is seen. A placement rolled along the whole box
+## lands in a view that is a tenth of it only now and then, and seating by chance until one does is a
+## cost on a frame the player waits through. The street itself is still drawn from every one the box
+## holds, weighted as ever: narrowing the streets to the ones crossing the view as well leaves some
+## cities too few lanes to seat the pan's cars on. Ended by `end_seating()`; where the narrowing and
+## the box do not meet, the box stands.
+func seat_within(view: Rect2, reach: float) -> void:
+	_seating_view = view
+	_seating_reach = reach
+
+## Ends `seat_within()`: placements are over the whole box again.
+func end_seating() -> void:
+	_seating_view = Rect2()
+	_seating_reach = 0.0
 
 ## The corridors of one axis that the box overlaps, as an inclusive index range.
 ##

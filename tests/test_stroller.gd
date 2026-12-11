@@ -29,7 +29,6 @@ func run(t: TestRunner) -> void:
 	_test_polygon_shadows_leave_her_no_shadow_node(t)
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
-	await _test_a_settled_view_stands_where_her_look_ahead_rests(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
 
@@ -385,29 +384,6 @@ func _test_the_view_centre_is_her_camera_or_a_bodys_position(t: TestRunner) -> v
 	camera.force_update_scroll()
 	t.check(Stroller.view_centre_of(rig).distance_to(rig.global_position) > 100.0,
 			"she is viewed from her current camera's centre, which the limits hold off her")
-	rig.free()
-
-## **`settle_the_view()` puts her view where her look-ahead comes to rest, at once, and it stays there
-## while she stands**: what day 1's opening shot ends on (`OpeningShot`), so nothing slides once she
-## is shown. Put down facing east, her camera looks at her; settled, it looks `CAMERA_LOOK_AHEAD` px
-## ahead of her, and real ticks with nothing pressed leave it there.
-func _test_a_settled_view_stands_where_her_look_ahead_rests(t: TestRunner) -> void:
-	var rig := _rig(t)
-	var camera := rig.get_node("Camera2D") as Camera2D
-	camera.make_current()
-	rig.clear_camera_limits()
-	rig.reset_at(Vector2(800.0, 600.0), Vector2.RIGHT)
-	t.check(Stroller.view_centre_of(rig).distance_to(rig.global_position) < 0.5,
-			"put down, her camera looks at her")
-	rig.settle_the_view()
-	var settled := Stroller.view_centre_of(rig)
-	var rest := rig.global_position + Vector2(Stroller.CAMERA_LOOK_AHEAD, 0.0)
-	t.check(settled.distance_to(rest) < 0.5,
-			"settled, it looks where her look-ahead rests, ahead of her (%s, not %s)" % [settled, rest])
-	for _tick in 10:
-		await t.get_tree().physics_frame
-	t.check(Stroller.view_centre_of(rig).distance_to(settled) < 0.5,
-			"and stays there while she stands (%s)" % Stroller.view_centre_of(rig))
 	rig.free()
 
 ## `Tuning.PLAYER_BODY_RADIUS` is a copy of a number authored in the player's scene, and the rule

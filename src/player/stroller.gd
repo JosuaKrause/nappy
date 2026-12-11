@@ -550,7 +550,7 @@ func _physics_process(delta: float) -> void:
 		input_dir = Vector2.ZERO
 	input_dir = _redirect_along_a_flight(input_dir)
 	var top_speed := Tuning.RUN_SPEED if Input.is_action_pressed("run") else Tuning.WALK_SPEED
-	if _is_led():
+	if is_led():
 		input_dir = _led_heading
 		top_speed = _led_speed
 	_steering = input_dir
@@ -638,7 +638,7 @@ func is_detained() -> bool:
 	return _detained_for > 0.0
 
 ## Whether the game has her by the hand (`lead()`).
-func _is_led() -> bool:
+func is_led() -> bool:
 	return _led
 
 ## **The game walks her on by herself**: she goes `heading` at `speed` whatever is held, through
@@ -648,7 +648,7 @@ func _is_led() -> bool:
 ## Asked every tick the walk goes on; `release()` gives her back. Her collision mask is put away
 ## for it and restored there, whatever the heading (a zero one stands her still, led).
 func lead(heading: Vector2, speed: float) -> void:
-	if not _is_led():
+	if not is_led():
 		_led = true
 		_mask_before_the_lead = collision_mask
 		collision_mask = 0
@@ -657,7 +657,7 @@ func lead(heading: Vector2, speed: float) -> void:
 
 ## Hands her back to her own input and her own ground after `lead()`, standing still.
 func release() -> void:
-	if not _is_led():
+	if not is_led():
 		return
 	collision_mask = _mask_before_the_lead
 	_led = false
@@ -1059,23 +1059,6 @@ func _update_camera(delta: float) -> void:
 ## ahead of her, squashed on the screen's up-down axis as the ground is.
 func _lead() -> Vector2:
 	return Vector2(_facing.x, _facing.y * OBLIQUE_Y) * CAMERA_LOOK_AHEAD
-
-## **Puts her view where her walking follow comes to rest for the way she faces, at once**: the
-## look-ahead taken the whole way to its lead (`_lead()`) instead of eased there, and the camera
-## asked to work its place out now. For a view another camera hands back to hers, day 1's opening
-## shot, which ends on the place this leaves her camera at (`OpeningShot`), so nothing moves once she
-## is shown: eased in from nothing, the lead slides the picture `CAMERA_LOOK_AHEAD` px in her first
-## two seconds, which reads as the view jumping as she appears *(inbox #2078 in dappled-otter: "there
-## is a jump when the player spawns.")*.
-func settle_the_view() -> void:
-	_camera.offset = _lead()
-	_shaken_by = Vector2.ZERO
-	_camera.reset_smoothing()
-	# Under physics interpolation the camera works its screen centre out from the transforms it held
-	# on the last two ticks, so those are made the settled one before it is asked; forced, since she
-	# stands hidden behind the title or a brief when this is called.
-	_force_reset_camera_interpolation()
-	_camera.force_update_scroll()
 
 ## **Shakes her view a little for an explosion landing `share` of its full strength on her** (0
 ## to 1; `ViewShake`): eased, small, and on the walking follow only, so a focus on a hut is never

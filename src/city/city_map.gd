@@ -1701,6 +1701,15 @@ func doorstep_world_position() -> Vector2:
 		return (tile_to_world(tile) + tile_to_world(beside)) * 0.5
 	return tile_to_world(tile)
 
+## **Where stepping out of her front door, facing south, puts her**: centred under the door (the door
+## stands at the middle of the notch's back wall, the notch being two tiles wide), half a tile below
+## its foot, on the notch's first row. Where she is put down on every day that starts at her door; the
+## day's end, the flood from home and everything else that anchors on her door's street keep
+## `doorstep_world_position()`, the sidewalk below the notch.
+func stepping_out_position() -> Vector2:
+	var notch := tile_rect_to_world(_home_rect)
+	return Vector2(notch.get_center().x, notch.position.y + Tuning.TILE_SIZE * 0.5)
+
 # ------------------------------------------------------------ block purpose ---
 
 ## What a block was generated as. Fixed for the run — building heights, alley chances and
