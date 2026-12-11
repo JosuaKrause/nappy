@@ -15,10 +15,9 @@ upnext: true
 - **No queue entry** is about lint or task size, and no record weighed the five checks (searched above).
 
 **Order.** Each lint check follows the classification's order. The lint items are sequential because each edits `tools/lint.sh` and most edit `tools/check_*.py` or add one beside them (**orchestrating**: a shared file is a sequence).
-1. `lint-queue-layout.md`
-2. `lint-evidence-folders.md`
-3. `lint-citations-in-records-and-queue.md`
-4. `lint-no-local-path-in-docs.md`
+1. `lint-evidence-folders.md`
+2. `lint-citations-in-records-and-queue.md`
+3. `lint-no-local-path-in-docs.md`
 
 **Models**, the filer's proposal from the orchestrating table: the five lint items are Sonnet builds with a Sonnet review, since they are tooling, under **python-tooling** and **cli-tools**.
 
