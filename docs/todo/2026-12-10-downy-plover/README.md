@@ -25,11 +25,10 @@ And the method of the audit is written as a project skill, so the audit can be r
 - **No earlier measurement of how often a test file changes** against how often the module it tests does.
 
 **Order of the items** (the player's words ask for the skill; the order is the orchestrator's, from the rule that work on how the project is worked on goes first, inbox #1305 in grassy-trout):
-1. `test-audit-skill.md`, the skill, with its row in `CLAUDE.md`.
-2. `run-the-audit.md`, the audit by following the skill, a report and no edits.
-3. `fold-the-first-run-into-the-skill.md`, what the run taught, into the skill.
-4. `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
-5. `a-missing-rule-in-writing-tests.md`, only if the run finds one (the filer's proposal, not asked for; see below).
+1. `run-the-audit.md`, the audit by following the skill, a report and no edits.
+2. `fold-the-first-run-into-the-skill.md`, what the run taught, into the skill.
+3. `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
+4. `a-missing-rule-in-writing-tests.md`, only if the run finds one (the filer's proposal, not asked for; see below).
 
 **Proposed, not asked for** (the filer's, open to the player's overturn):
 - **The churn window**: the last 90 days of commits (the repository's history is a little over 100 days old), counted per test file against the commits that touch the module the test is named for. The alternative is the last 500 commits.
