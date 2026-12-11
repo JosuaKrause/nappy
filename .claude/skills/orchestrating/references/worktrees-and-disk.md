@@ -48,7 +48,7 @@ such spawn leaves a `worktree-agent-*` branch pointing at the worktree's base, w
 
 **Every worktree made by `tools/agent-setup.sh`, a `--detach` review checkout included, has its own
 `user://` folder**, so a headless test, rig, shot or probe run from it never writes into the
-player's (logs, telemetry, `save.json`). The tool writes a git-ignored `override.cfg` into the
+player's (logs, telemetry, `user://save.json`). The tool writes a git-ignored `override.cfg` into the
 worktree's root, which Godot reads over `project.godot`: `application/config/use_custom_user_dir`
 on and `custom_user_dir_name` `Nappy-agent-<worktree name>`. Godot puts that folder directly under
 the platform's user-data base (`~/Library/Application Support/` on macOS, `$XDG_DATA_HOME` or
