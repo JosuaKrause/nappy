@@ -15,23 +15,3 @@ Built from inbox #2106 in azure-stork, "do all four", the first of its four sugg
 ## Rejected
 
 A check or a hook (the rule is about what the orchestrator writes in a brief, which nothing can hook), a change to the model table, and any size policing (inbox #874 in minty-dolphin; inbox #896 in plaid-raven).
-
-## The debate for structural designs only
-
-Built from inbox #2106 in azure-stork, "do all four", the second of its four suggestions: use the debate only for structural designs, and give a design of wording, feel or a cue one Fable design and one Opus critique with no discussion rounds, then the build. The player's words accept the suggestion and say nothing else about it; the reasons are the usage analysis's, not the player's. The analysis (the assistant's, in the note) gave two-planner designs at $16-51 each against a median of $11 for a single Fable design the week before, and listed picks the player overturned within days (the policeman warning, the glow line, the thought texts). It does not say the debate failed to catch those picks, and this record does not either.
-
-The rule of inbox #2051 in curly-lynx asked for the debate on every design for an open work item (the record misty-dolphin; the first run is curly-puffin). It now covers structural designs only: geometry, placement and contracts, where the critique finds factual errors in the other plan, and it keeps its two plans, two critiques, rounds and one signed plan unchanged.
-
-### What was built
-
-- `.claude/skills/orchestrating/SKILL.md` states the two paths in the opening list, in the model table (the design row split in two, the `fable-only` row and the "A design: always detailed" row naming both), in "A design is made by two planners" (the opening paragraph says what is structural, a new "Which path" and "The lighter path" give the decision and the four steps, "Where the files go" names the lighter path's files), and in "Proposed, not asked for".
-- `.claude/skills/pr-review/SKILL.md`'s mention of two planners for a rethink that is a design points at both paths.
-- **The lighter path**: Fable writes `design.md` with its "For the player" forks; an Opus agent writes `critique-of-fable-by-opus.md` and no plan of its own; the orchestrator writes into the builder's brief which critique points the build adopts and which it sets aside, with the reasons; the forks go to the board through its check. The model table's rule that Fable writes only the design and Opus reviews the build is unchanged.
-
-### Picks left open to overturn
-
-The filer's, listed under "Proposed, not asked for": the orchestrator decides the path by subject and names it in the designer's brief; a design with both parts, or in doubt, is structural; the critique is the second planner's reduced to the one design; the orchestrator resolves it into the brief; the working lives where the debate's does; an Opus designer and a second Opus critic take Fable's place when it cannot be used.
-
-### Rejected
-
-The designer revising once from the critique: it adds the round the player's words ask to avoid. Handing the builder the critique unresolved: the builder would adjudicate it.
