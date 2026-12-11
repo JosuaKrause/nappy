@@ -61,6 +61,10 @@ const CHARGER_WARNING := 1.75
 ## `tests/probes/charger_warning.gd` takes. The run plays it through `ChargerTiming`, so
 ## `--chargers` can try another.
 const CHARGER_REACH := 1.25
+## **How long the dog walker's dog stops to look at the pram**, in seconds, the first time the whole of him
+## is in her view (`RouteSpec.stopping_to_look_for()`), his noise going on. A player who follows the
+## drawn line while she reads his thought turns toward him, and meets him that much later.
+const DOG_WALKER_STOP_SECONDS := 1.5
 ## How far past a door body's own solid edge the inspection starts (PLAYTEST-57).
 ##
 ## **Stated over the hut, never over her.** Her centre is stopped `obstructs_within() +
@@ -923,7 +927,11 @@ func _dog_walker() -> EventDef:
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(33.0, 26.0, 105.0).pulsing_every(3.5))
 	row.warning(WarningSpec.lasting(1.4))
-	row.route(RouteSpec.at(32.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(30))
+	# **His dog stops to look at the pram** the first time the whole of him is in her view, and he walks on
+	# after `DOG_WALKER_STOP_SECONDS`, his noise going on: a player who follows the drawn line while she
+	# reads his thought meets him later than she would have, so there is time to turn for the crosswalk.
+	row.route(RouteSpec.at(32.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(30)
+			.stopping_to_look_for(DOG_WALKER_STOP_SECONDS))
 	# **Sent ahead of her on an ordinary day** (`EventDraft.sent_ahead()`; inbox #1460 in silky-lemur, "the same for
 	# the dog walker"): the director creates it at once just out of sight down her own sidewalk,
 	# walking toward her, as the loose dog comes, so the dog-walker decision is one she always meets.

@@ -67,6 +67,12 @@ var _paces := false
 ## exclamation mark over her reads that as a closing speed).
 var _parks := false
 
+## **Seconds it stands still, the first time the whole of it is in her view, and then walks on**:
+## the dog walker's dog stops to look at the pram. 0 for a row that never stops for her. Its field
+## goes on while it stands, so what it asks of her is how long she has to turn before he reaches
+## her, not a quieter street (`EventRouteWalk`).
+var _looks_for := 0.0
+
 ## A row that stays where it is placed.
 static func none() -> RouteSpec:
 	return RouteSpec.new()
@@ -100,6 +106,14 @@ func parking_where_it_arrives() -> RouteSpec:
 	spec._parks = true
 	return spec
 
+## The same route, stood still for `seconds` the first time the whole of it is in her view.
+func stopping_to_look_for(seconds: float) -> RouteSpec:
+	assert(_moves, "a row that never moves has no walk to stop")
+	assert(seconds > 0.0, "a stop is a stretch of time")
+	var spec := _copy()
+	spec._looks_for = seconds
+	return spec
+
 ## Whether it moves along a route of its own.
 func moves() -> bool:
 	return _moves
@@ -124,6 +138,10 @@ func paces_a_beat() -> bool:
 func parks_where_it_arrives() -> bool:
 	return _parks
 
+## Seconds it stands still the first time the whole of it is in her view, or 0 for a row that does not.
+func looks_for() -> float:
+	return _looks_for
+
 func _copy() -> RouteSpec:
 	var spec := RouteSpec.new()
 	spec._moves = _moves
@@ -132,4 +150,5 @@ func _copy() -> RouteSpec:
 	spec._tiles = _tiles
 	spec._paces = _paces
 	spec._parks = _parks
+	spec._looks_for = _looks_for
 	return spec

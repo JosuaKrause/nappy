@@ -442,6 +442,17 @@ func body_position() -> Vector2:
 	var post := _composed.barrier_post()
 	return post.body_position() if post else global_position
 
+## **Whether the whole of its drawn box is in her view this tick** (`VisibleView.sees_all()`, the test a
+## thing's thought and a charger's warning are held to): what a row that stops to look at her
+## (`RouteSpec.looks_for()`) waits for. False for an instance nobody has handed a view, so a row
+## nobody looks at never stops.
+func _is_whole_in_her_view() -> bool:
+	var view := _where.view()
+	if view == null or not view.camera_view().has_area():
+		return false
+	var box := drawn_box()
+	return box.has_area() and view.sees_all(Rect2(global_position + box.position, box.size))
+
 ## **Whether a waiting charger would raise his warning in her view**: the whole of his warning
 ## picture (`warning_rect()`) in sight this frame (`VisibleView.sees_all()` on `WhereSheIs.view()`;
 ## inbox #788 in minty-lemur): inside the camera's view, look-ahead and trailing included, and in the
@@ -2176,6 +2187,10 @@ class Figure:
 	## view (`EventInstance._would_stand_in_her_view()`).
 	func would_stand_in_her_view() -> bool:
 		return _of._would_stand_in_her_view()
+
+	## Whether the whole of its drawn box is in her view (`EventInstance._is_whole_in_her_view()`).
+	func is_whole_in_her_view() -> bool:
+		return _of._is_whole_in_her_view()
 
 	## Whether every place the men a vehicle lets out may get out is at least his least gap from her
 	## (`EventInstance._would_let_its_men_out_clear_of_her()`).

@@ -29,6 +29,9 @@ var _queue: EventDoorQueue = null
 var _into_the_doorway := Vector2.INF
 ## How many times it has been given a way again.
 var _reroutes := 0
+## Seconds it has stood still looking at her (`RouteSpec.looks_for()`): 0 before it first stood, and the
+## whole stop, or more, once it has walked on, so it stops once.
+var _stood_for := 0.0
 
 ## How many times a figure going to a door is given a way again, at most: a way is only asked
 ## again where ground shut on the one it had, so a figure stopped over and over where the search
@@ -60,6 +63,8 @@ func advance(delta: float) -> void:
 	if _steps_into_the_doorway(delta):
 		return
 	if _queue != null and _queue.holds_still(delta):
+		return
+	if _stands_to_look(delta):
 		return
 	var path := _figure.walks()
 	# Movement starts when the telegraph does, so an approaching siren is audible and
@@ -104,6 +109,17 @@ func advance(delta: float) -> void:
 	# nominal duration says — and it keeps going until it is out of sight, rather than stopping
 	# dead on the pavement she is walking down. See `EventInstance._end_its_route()`.
 	_figure.end_its_route()
+
+## **Whether it stands still this tick to look at her** (`RouteSpec.stopping_to_look_for()`): from the
+## first tick the whole of it is in her view, for the stop's seconds, once. Its field goes on.
+func _stands_to_look(delta: float) -> bool:
+	var stop := _course.looks_for()
+	if stop <= 0.0 or _stood_for >= stop:
+		return false
+	if _stood_for == 0.0 and not _figure.is_whole_in_her_view():
+		return false
+	_stood_for += delta
+	return true
 
 ## **Moves this figure to `on_the_route`, the point its route has reached, through the navigator**:
 ## the whole way where nothing solid stands between (`Navigator.move_to()`), which is every frame of
@@ -190,6 +206,18 @@ func _goes_on() -> bool:
 		return false
 	_figure.walk_further(leg)
 	return true
+
+## Its own state for a plan carried out of the world: how long it has stood looking at her.
+##
+## Overrides EventBehaviour.save.
+func save() -> Dictionary:
+	return {"stood_for": _stood_for}
+
+## Puts back what `save()` gave.
+##
+## Overrides EventBehaviour.restore.
+func restore(state: Dictionary) -> void:
+	_stood_for = float(state.get("stood_for", 0.0))
 
 ## The length of the whole route, in px.
 func length() -> float:
