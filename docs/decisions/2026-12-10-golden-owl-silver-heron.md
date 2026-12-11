@@ -13,12 +13,13 @@ Let through: a sentence with a future or conditional marker (to be, once, until,
 
 ## What was measured, and what was chosen
 
-- **The listing half was dropped.** Of the 47 entries that have item files, 13 name any of them in their README and 34 do not, so the listing is the exception, as the item said to measure. An "item file the README leaves out" rule would pass the 34 by its own wording and be a rule about 13 entries; it is not built. The other half, a README naming a gone file, found no hit among those 13.
-- **The narration shapes found no hit in the current queue**, so no entry file was edited. The queue holds sentences in other shapes that a script cannot tell from a true statement ("the fix shipped", "are built and recorded in" a record) and which the check does not flag, a false negative the item accepted by flagging a status word only in the shapes above.
+- **The listing half was dropped.** Of the 47 entries that have item files, 13 name any of them in their README and 34 do not, so the listing is the exception. The item allowed dropping the half on that measurement; the measurement and the call to drop it are the builder's, open to the player's overturn. An "item file the README leaves out" rule would pass the 34 by its own wording and be a rule about 13 entries; it is not built. The other half, a README naming a gone file, found no hit among those 13.
+- **The narration shapes found no hit in the current queue**, so no entry file was edited. The queue holds sentences in other shapes that a script cannot tell from a true statement ("the fix shipped", "are built and recorded in" a record) and which the check does not flag, a false negative the item accepted by flagging a status word only in the shapes above. The two found, in the merry-lynx and round-wombat READMEs, are reworded in this pull request to say what is open.
 - **The classification's "an entry with no item files left is deleted" is not a check**: an entry may be filed with a README and no item files (16 of the 63 entries have none), so an emptied entry cannot be told from one filed that way.
 
 ## Rejected
 
+- **The branch-name prefixes** (`tooling-`, `game-`, `rules-`, `docs-`, `art-`, `fix-`, `feature-`, `agent-`) that make a backticked name a branch are the builder's pick, open to the player's overturn: a two-word record name looks the same and must not be a hit.
 - **A bare "built" or "done" as a hit**: the queue says "Nothing is built before the player answers it" and "done when" in future and definitional senses.
 - **A check on the files a pull request changes only**, leaving old hits: the current queue has none, so the whole queue is read.
 - **Extending `tools/check_doc_paths.py`**: it reads the governed docs and skips the queue on purpose, since a queue entry may name a file not written yet; this check reads the queue alone and imports that script's backtick and fence readers instead of copying them.
