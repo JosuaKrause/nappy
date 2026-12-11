@@ -104,6 +104,12 @@ and keep each hunk small. Before pushing your last commit, `git fetch origin mai
 it moved, as **merging-main** says (explicit theirs/ours/base review, then a semantic
 reconciliation of the merge result).
 
+**An agent starts no Workflow and spawns no agent of its own unless its brief says so by name.** The
+orchestrator plans who runs and how many agents and Godot runs are live at once, and an agent's own
+agents are invisible to that plan. A Workflow also needs the player's explicit opt-in, which only
+the player gives: neither the orchestrator nor a brief grants it on its own. The rule is the
+orchestrator's proposal, open to the player's overturn.
+
 **A doc sentence outside your files that your change makes untrue**: fix it if it is in a file you
 own, otherwise report the sentence and its replacement.
 
