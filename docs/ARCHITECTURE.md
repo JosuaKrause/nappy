@@ -468,7 +468,10 @@ src/
 	  views/                how an event looks, asked of the event and, in the family looks,
 	                         still partly read off its public state: `EventPictures` names
 	                         every picture (each a region of the baked `events` page) and the
-	                         tables that pick one; `EventLooks.for_row()` gives each row the look
+	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
+	                         (`views/thought_picture.gd`: region names, each with the rect it is
+	                         laid in on one canvas, overlaid, side by side or stood at a foot);
+	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
