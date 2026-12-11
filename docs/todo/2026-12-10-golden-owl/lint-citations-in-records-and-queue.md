@@ -1,0 +1,15 @@
+# Lint: citations in the records, the queue and the review items resolve
+
+**Asked** (inbox #2106 in azure-stork): "do all four", of which the third is lint for the paperwork findings. **Read as** (the capturing agent's classification, agreed): the fourth check in its list, "a citation in docs/decisions, docs/todo and docs/review resolves (the playtest exists and holds the statement number, a named record exists), as check_citations.py already does for CLAUDE.md and the skills", covering 10 of 573 findings (6 fully, 4 partly). Sonnet builds and Sonnet reviews (tooling), under **python-tooling** and **cli-tools**. It follows the lint-evidence-folders item, since both edit `tools/lint.sh`.
+
+**Search first, and say what exists:** `tools/check_citations.py` (its header says what it reads and flags) reads `CLAUDE.md` and the skills. `tools/inbox.py cite` writes the `inbox #N in name` form. `CLAUDE.md`'s citation rule says the one form for a cited statement. Nothing checks a citation written in a record, an entry or a review item.
+
+**What it does**, the filer's proposal: extend `tools/check_citations.py` to read the same citations (a cited name that is a playtest or a record, the `#N` or plain statement number that file has, `inbox #N in name` with its `## #N` heading) in `docs/decisions/`, `docs/todo/` and `docs/review/`.
+- **Only the resolution checks apply there.** The rule that a citation is never a link, a path or an anchor is written for `CLAUDE.md` and the skills; the queue and the records may name a playtest file by its path (the entries do, as `docs/playtests/2026-12-10-curly-dolphin.md` in the downy-plover entry). The builder measures how many links and paths the three folders hold before deciding; if they are the practice there, the check does not flag them, and the report says so.
+- **Not read:** `docs/playtests/` (primary sources), and fenced code blocks and code spans as the check already skips them.
+
+**What it lets through:** a bare hyphenated word that is not a name (the check's own rules for that stay as written, with its `<!-- lint-allow -->` marker); a record or entry that cites a playtest by number when it is a numbered playtest.
+
+**How a false positive is avoided:** by the check's existing reading rules, which this item reuses and does not loosen, and by running over the three folders first (the records alone are several hundred files) and reporting each hit as real or false before the check is turned on.
+
+**Existing violations** are fixed in the same pull request, with one fork the builder returns: a record is history, and correcting a name or a number in one is an edit to a record, which **committing** owns; if the hits are many, the builder reports the list and the filer's pick, which is that the check reads only a file the pull request changes (as the post-edit lint hook calls it with file arguments), with the old hits fixed in a later item. Never `lint-allow` to hide one. **It runs from `tools/lint.sh`**, whenever one of these folders, a playtest or a record is linted (as the citation check does today).
