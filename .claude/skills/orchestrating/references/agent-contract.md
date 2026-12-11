@@ -113,19 +113,19 @@ nor a brief grants it on its own. The same holds for `/code-review`'s many-agent
 
 **An agent may start helper agents with the Agent tool, without its brief naming them, inside
 these limits** (the orchestrator's pick on the player's go-ahead, open to their overturn; inbox #2128
-in coral-beaver). They keep the orchestrator's plan true when an agent delegates: the limit on how
-many agents run the game at once, the model table, the grading, the worktree fences and one fresh
+in coral-beaver). They keep the orchestrator's plan true when an agent delegates: each agent's one Godot run at a time
+("Machine"), the model table, the grading, the worktree fences and one fresh
 builder per pull request (inbox #2106 in azure-stork).
 
 - **One level deep.** A helper starts no helper, no Workflow and no agent of its own.
 - **At most three helpers live at once** per agent.
 - **A helper's model is the model table's row for its task** (**orchestrating**), with no fixed model
-  per kind of task; a review helper takes the review row of the pull request it reviews (Opus for a
-  play-changing, rule-change or design pull request and for anything Fable designed, Sonnet for a
-  queue update, docs or a small delta).
-- **A helper that runs the game counts toward that limit** as its parent's own run would, so the
-  parent waits for it as for its own runs: the parent and its helpers together hold at most one Godot
-  run at a time ("Machine").
+  per kind of task; a review helper takes the review row of the pull request it reviews (the table has
+  the rows: Opus for a play-changing, design or drawing pull request, a change to what a rule says
+  and anything Fable designed; Sonnet for a queue update, a skill's wording alone or a small delta).
+- **A helper that runs the game counts as its parent's own run**: each agent holds one Godot run at a
+  time ("Machine"), and a parent and its helpers share that one, so the parent waits for a helper's
+  run as for its own.
 - **A helper edits no file the pull request carries**, since a helper that did would be a second
   builder on one pull request. It writes only its own outputs (probe results, logs, proposals, a draft
   for the parent to read) into a folder of its own under the parent's named folder in the main
@@ -242,7 +242,7 @@ that did not happen.
 - **The ten minutes between reads of CI's state** ("CI's state is read through GraphQL, sparingly")
   are the filer's proposal (amber-swan), open to the player's correction.
 - **The structure of an agent's own helpers** ("Scope": one level, three at once, the model by task,
-  the game-run limit, the helper's own files and the report) is the orchestrator's pick on the player's go-ahead to
+  the one Godot run, the helper's own files and the report) is the orchestrator's pick on the player's go-ahead to
   allow helpers in a structured manner (inbox #2128 in coral-beaver; the record misty-pelican), open to the player's overturn. That the structure is the
   orchestrator's, that no Workflow starts unless its brief names it, and the sentence in **orchestrating**
   and in **pr-review** that carry it are the same proposal. The Workflow's opt-in is the harness's

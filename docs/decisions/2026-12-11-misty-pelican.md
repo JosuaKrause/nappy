@@ -9,10 +9,11 @@ helper agents with the Agent tool, without its brief naming them, inside these l
 - one level deep: a helper starts no helper, no Workflow and no agent of its own;
 - at most three helpers live at once per agent;
 - a helper's model is the model table's row for its task, with no fixed model per kind; a review helper
-  takes the review row of the pull request it reviews (Opus for a play-changing, rule-change or design
-  pull request and for anything Fable designed, Sonnet for a queue update, docs or a small delta);
-- a helper that runs the game counts toward the limit on agents running the game at once as its
-  parent's own run would, so the parent and its helpers together hold at most one Godot run at a time;
+  takes the review row of the pull request it reviews (the table has the rows: Opus for a play-changing,
+  design or drawing pull request, a change to what a rule says and anything Fable designed; Sonnet for
+  a queue update, a skill's wording alone or a small delta);
+- a helper that runs the game counts as its parent's own run: each agent holds one Godot run at a time
+  (the contract's "Machine"), and a parent and its helpers share that one;
 - a helper edits no file the pull request carries; it writes only its own outputs (probe results, logs,
   proposals, a draft for the parent to read) into a folder of its own under the parent's named design
   folder in the main checkout or the parent's scratch space, and makes no commit, push or GitHub write;
@@ -29,8 +30,8 @@ brief carries the rule, and the one in **pr-review** for a review brief, say the
 
 ## Why
 
-Each limit keeps one thing the orchestrator plans true when an agent delegates. The limit on agents
-running the game at once is kept by counting a helper's run as its parent's. The model table gives the
+Each limit keeps one thing the orchestrator plans true when an agent delegates. The rule that each agent
+holds one Godot run at a time is kept by counting a helper's run as its parent's. The model table gives the
 model for each kind of task, and a helper's task has a row. The grading counts each agent's cost and
 result with `tools/agent-stats.py`, which needs the helper named in the report. The worktree fences
 keep the files an agent may touch, the commits and the GitHub writes with the one agent the brief
@@ -42,7 +43,7 @@ writes only its own outputs and the parent alone edits what the pull request car
 
 tawny-ibis (`tools/decisions.sh tawny-ibis`) made the rule that an agent spawns no agent of its own
 unless its brief says so by name, because an agent's own agents were invisible to the orchestrator's plan
-and a sub-agent had started a Workflow of three agents of its own. The rule rested on the limit on agents running the game at once,
+and a sub-agent had started a Workflow of three agents of its own. The rule rested on the one Godot run at a time,
 the model table, the grading and the worktree isolation, and was the orchestrator's proposal alone; only
 the Workflow's opt-in was the harness's requirement.
 
@@ -56,7 +57,7 @@ The Workflow part of tawny-ibis stands as it was.
 ## Rejected
 
 - **Read-only helpers that run no game**, the narrowing the orchestrator offered first. It keeps the
-  game-run limit by never touching it, and it forbids a measure helper that has to run the game, which is
+  one-run rule by never touching it, and it forbids a measure helper that has to run the game, which is
   the commonest helper job. Counting a helper's run toward its parent's one run costs the same
   guarantee and allows it.
 - **Helpers that start helpers.** A second level makes the count of live agents the product of two
