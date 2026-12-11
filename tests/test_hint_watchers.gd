@@ -182,6 +182,8 @@ class _Way extends WayBack:
 ## A door in sight, shown small as the names set on it.
 class _Door extends FakeEvent:
 	var _names: Array[StringName] = []
+	## Whether it has held her (`has_chatted()`): she has walked through it.
+	var held := false
 
 	func _init(names: Array[StringName], called := &"") -> void:
 		_names = names
@@ -191,6 +193,10 @@ class _Door extends FakeEvent:
 	## Overrides FakeEvent.silhouette.
 	func silhouette() -> Array[StringName]:
 		return _names
+
+	## Overrides EventInstance.has_chatted.
+	func has_chatted() -> bool:
+		return held
 
 ## The names of a skip's silhouette: the picture of a body the suite stands.
 const SKIP: Array[StringName] = [&"events/skip"]
@@ -339,6 +345,7 @@ func run(t: TestRunner) -> void:
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
 	_test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t)
 	_test_the_hut_asks_only_for_a_thing_with_a_picture(t)
+	_test_the_hut_thought_shows_the_hut_and_never_the_guard_while_a_hut_is_in_sight(t)
 	_test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t)
 	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
 	_test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_street(t)
@@ -904,9 +911,9 @@ func _test_a_press_names_the_body_that_closes_its_street(t: TestRunner) -> void:
 	way.open_tiles[sealed + Vector2i.LEFT] = true
 	var watcher := _turn_back(mouth.map, mouth.events, way, false)
 	watcher.asks(_frame_over(stopped, Vector2.DOWN))
-	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.subject() == SKIP,
+	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.subject().names() == SKIP,
 			"a sealed body she is pressed against is named by its own silhouette, not the one beside it that closes nothing (%s)"
-			% [watcher.subject()])
+			% [watcher.subject().names()])
 	mouth.free_all()
 	var closure_map := _Ground.new()
 	_street_row(closure_map, 3, 0, 20)
@@ -1411,6 +1418,46 @@ func _test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t: TestR
 	post.free()
 	events.free()
 
+## **The hut thought shows the hut where the door has one, and the guard alone only at an alley's post**
+## (inbox #2066 in velvet-kestrel): with a hut and a post both in sight, the bubble is about the hut, whichever
+## the events list first; while a hut is in sight, met or not, the post asks nothing, and a post held back so
+## asks nothing once the hut has gone, since she has passed that door; a post with no hut in sight is shown as
+## its guard; and a door that has held her, a post or a hut, asks nothing.
+func _test_the_hut_thought_shows_the_hut_and_never_the_guard_while_a_hut_is_in_sight(t: TestRunner) -> void:
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var hut_names := EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT)
+	var guard := EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST)
+	var hut := _Door.new(hut_names, Shipped.rows().by_id("checkpoint_hut").thought().called_as())
+	var post := _Door.new(guard, Shipped.rows().by_id("checkpoint_post").thought().called_as())
+	var watcher := WalkThroughHutWatcher.new(events)
+	watcher.begin_walk(null)
+	events.show_doors([post, hut] as Array[EventInstance])
+	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.subject().names() == hut_names
+			and watcher.called() == WalkThroughHutWatcher.HUT,
+			"a hut and a post in sight, the post listed first: the bubble shows the hut (%s)" % [watcher.subject().names()])
+	t.check(not watcher.subject().names().has(guard[0]), "and never the guard")
+	watcher.begin_walk(null)
+	events.show_doors([hut] as Array[EventInstance])
+	watcher.asks(_frame_at(Vector2i.ZERO))
+	watcher.shown()
+	events.show_doors([hut, post] as Array[EventInstance])
+	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a post she has not met asks nothing while a hut she has met is in sight")
+	events.show_doors([post] as Array[EventInstance])
+	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)),
+			"a post held back while a hut was in sight asks nothing once the hut has gone: she has passed that door")
+	watcher.begin_walk(null)
+	events.show_doors([post] as Array[EventInstance])
+	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.subject().names() == guard
+			and watcher.called() == WalkThroughHutWatcher.POST, "a post with no hut in sight is shown as its guard")
+	post.held = true
+	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a post that has held her asks nothing")
+	hut.held = true
+	events.show_doors([hut] as Array[EventInstance])
+	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a hut that has held her asks nothing")
+	hut.free()
+	post.free()
+	events.free()
+
 ## **A thing with no silhouette puts no bubble up**: a door that is shown as nothing asks nothing.
 func _test_the_hut_asks_only_for_a_thing_with_a_picture(t: TestRunner) -> void:
 	var no_names: Array[StringName] = []
@@ -1433,7 +1480,7 @@ func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
 			+ Stroller.PRAM_BODY_RADIUS)
 	turn_back.asks(_frame_over(stopped, Vector2.DOWN))
-	t.check(turn_back.asks(_frame_over(stopped, Vector2.DOWN)) and turn_back.subject() == SKIP,
+	t.check(turn_back.asks(_frame_over(stopped, Vector2.DOWN)) and turn_back.subject().names() == SKIP,
 			"turn back names the body she is stopped against")
 	turn_back.begin_walk(null)
 	t.check(turn_back.subject().is_empty(), "and nothing once the walk begins afresh")
@@ -1444,7 +1491,7 @@ func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 	events.show_doors([door] as Array[EventInstance])
 	var through := WalkThroughHutWatcher.new(events)
 	through.begin_walk(null)
-	t.check(through.asks(_frame_at(Vector2i.ZERO)) and through.subject() == hut,
+	t.check(through.asks(_frame_at(Vector2i.ZERO)) and through.subject().names() == hut,
 			"walk through the hut names the door in sight")
 	door.free()
 	events.free()
@@ -1659,7 +1706,7 @@ func _her_at(tiles: int) -> Vector2:
 func _seen_thing(at: Vector2, rate: float, row: String) -> _Door:
 	var names: Array[StringName] = [StringName("events/%s" % row)]
 	var thing := _Door.new(names)
-	thing.thought_names = names
+	thing.thought_drawn = ThoughtPicture.overlaid(names, Vector2(32.0, 32.0))
 	thing.position = at
 	thing.body_at = at
 	thing.box = Rect2(Vector2(-16.0, -16.0), Vector2(32.0, 32.0))

@@ -87,10 +87,10 @@ var solid := false
 var row_name := ""
 ## The thought its row declares about a thing seen (`thought()`): a thing to avoid with every answer
 ## declared, unless a test says otherwise, and the pictures its badge (`silhouette()`) and a thought about it
-## (`thought_picture()`) show.
+## (`thought_picture()`, `thought_drawn`) show.
 var thought_spec := ThoughtSpec.to_avoid().crossed_for().fine_across()
 var badge_names: Array[StringName] = []
-var thought_names: Array[StringName] = []
+var thought_drawn := ThoughtPicture.new()
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.
 var solid_extent := 0.0
 ## The outline its row's ground is (`ground_shape()`), null for a row with no picture, and the
@@ -214,7 +214,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.row_name = instance.row_id()
 	fake.thought_spec = instance.thought()
 	fake.badge_names = instance.silhouette()
-	fake.thought_names = instance.thought_picture()
+	fake.thought_drawn = instance.thought_picture()
 	fake.excitement.caret = instance.source().caret_strength()
 	return fake
 
@@ -411,8 +411,8 @@ func silhouette() -> Array[StringName]:
 	return badge_names
 
 ## Overrides EventInstance.thought_picture.
-func thought_picture() -> Array[StringName]:
-	return thought_names
+func thought_picture() -> ThoughtPicture:
+	return thought_drawn
 
 ## Overrides EventInstance.solid_reach.
 func solid_reach() -> float:

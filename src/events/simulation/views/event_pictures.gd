@@ -276,6 +276,13 @@ const POSTER_CREW_SQUARE_BY_VIEW := {
 	"front_diagonal": "events/poster_crew_square_front_diagonal",
 	"back_diagonal": "events/poster_crew_square_back_diagonal",
 }
+## Where a cafe's sitter sits from the middle of the table it sits at: `CAFE_SEAT_ALONG` of the table's
+## length along the frontage toward the chair, and `CAFE_SEAT_LIFT` px up the screen, a fixed screen-depth
+## nudge that puts the sitter visibly behind the table whichever way the frontage runs. The street seats
+## every sitter by it (`RankLook._cafe_seat()`), and a thought about the cafe seats its one sitter by it
+## (`thought_picture_of()`), so the cloud's table and sitter stand as the street's do.
+const CAFE_SEAT_ALONG := 0.26
+const CAFE_SEAT_LIFT := 7.0
 const CAFE_SITTER_BY_VIEW := {
 	"front": "events/cafe_sitter_front",
 	"back": "events/cafe_sitter_back",
@@ -699,6 +706,10 @@ const SCHOOLCHILD_A_BY_VIEW_B := {
 	"front_diagonal": "events/schoolchild_a_front_diagonal_b",
 	"back_diagonal": "events/schoolchild_a_back_diagonal_b",
 }
+## How many children a thought about the schoolchildren shows side by side (`thought_picture_of()`): a
+## pack, where one child is a passer-by, at the scale one child is shown at (three children, 42x30, fit
+## the bubble's box by its height as one does).
+const SCHOOLCHILDREN_IN_A_THOUGHT := 3
 ## The pack's second child (ginger hair in a ponytail, a green coat, grey shorts, a red satchel),
 ## drawn on its odd slots, on the same canvas and anchor as the first.
 const SCHOOLCHILD_B_BY_VIEW := {
@@ -1160,15 +1171,55 @@ static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
 			names.append(StringName(name))
 	return names
 
-## **The pictures a thought about `look`'s thing shows**, back to front: the part of the thing that is
-## the lesson, never a figure who only stands beside it. The dog walker's is the dog alone, the
-## side view the street draws at the end of his lead (`DOG`): the dog makes the noise, and the
-## walker who holds the lead makes none (inbox #2066 in velvet-kestrel). Every other look shows its `silhouette_of()`.
-## The choice is made here because a part under `src/events/data` may not name a view class.
-static func thought_picture_of(look: EventDef.Look) -> Array[StringName]:
-	if look == EventDef.Look.DOG_WALKER:
-		return [StringName(DOG)]
-	return silhouette_of(look)
+## **The picture a thought about `look`'s thing shows**: the part of the thing that is the lesson, laid as
+## the street lays it, never a figure who only stands beside it (inbox #2066 in velvet-kestrel: a bubble that
+## teaches nothing or a wrong lesson is altered until it makes sense).
+## - **The dog walker**: the dog alone, the side view the street draws at the end of his lead (`DOG`): the
+##   dog makes the noise, and the walker who holds the lead makes none.
+## - **The schoolchildren**: `SCHOOLCHILDREN_IN_A_THOUGHT` children side by side, so the cloud shows a pack
+##   of children where one child would be a passer-by (`_schoolchildren_thought()`).
+## - **The cafe tables**: a table with its sitter, as the street seats one (`_cafe_thought()`): the
+##   conversation is the noise and the table the obstacle, and a bare table under the sound lines is
+##   furniture that makes a noise.
+## Every other look shows its `silhouette_of()`, over one canvas. The choice is made here because a part
+## under `src/events/data` may not name a view class.
+static func thought_picture_of(look: EventDef.Look) -> ThoughtPicture:
+	match look:
+		EventDef.Look.DOG_WALKER:
+			return overlaid([StringName(DOG)] as Array[StringName])
+		EventDef.Look.SCHOOLCHILDREN:
+			return _schoolchildren_thought()
+		EventDef.Look.CAFE:
+			return _cafe_thought()
+	return overlaid(silhouette_of(look))
+
+## The parts `names` as a thought picture over one canvas the first part's own size, back to front: a silhouette as
+## the screen-edge badge lays it (a body and its wheels). No parts for none.
+static func overlaid(names: Array[StringName]) -> ThoughtPicture:
+	if names.is_empty():
+		return ThoughtPicture.new()
+	return ThoughtPicture.overlaid(names, native_size(String(names[0])))
+
+## The schoolchildren as a thought shows them: `SCHOOLCHILDREN_IN_A_THOUGHT` children side by side in the
+## side view the pack runs in, the two children's pictures alternating as they alternate down the pack
+## (`FigureLook._pack_picture()`), the first child at each end.
+static func _schoolchildren_thought() -> ThoughtPicture:
+	var children := ThoughtPicture.new()
+	for i in SCHOOLCHILDREN_IN_A_THOUGHT:
+		var child := SCHOOLCHILD_A if i % 2 == 0 else str(SCHOOLCHILD_B_BY_VIEW["side"])
+		children.beside(StringName(child), native_size(child))
+	return children
+
+## The cafe as a thought shows it: one table with its sitter seated behind it, to its left and facing it, as
+## the street seats the sitter of a frontage's first table on a street that runs across the screen
+## (`RankLook._cafe_seat()`: `CAFE_SEAT_ALONG` of the table's length from its middle, `CAFE_SEAT_LIFT`
+## up the screen, in the side view), the sitter laid first so the table stands over the sitter's lap.
+static func _cafe_thought() -> ThoughtPicture:
+	var table := native_size(CAFE_TABLE)
+	var sitter := str(CAFE_SITTER_BY_VIEW["side"])
+	return ThoughtPicture.new() \
+			.standing(StringName(sitter), native_size(sitter), Vector2(-table.x * CAFE_SEAT_ALONG, -CAFE_SEAT_LIFT)) \
+			.standing(StringName(CAFE_TABLE), table, Vector2.ZERO)
 
 ## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`,
 ## `WORKS_FENCE`) draws,
