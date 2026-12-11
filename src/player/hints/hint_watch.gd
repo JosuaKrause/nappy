@@ -95,6 +95,7 @@ var _reported := &""
 var _reported_direction := Vector2i.ZERO
 var _reported_about := &""
 var _reported_thing := 0
+var _reported_called := &""
 ## The id the showing bubble's show is counted under in the ledger (`HintWatcher.counted_as()`).
 var _counted := &""
 ## How long, in seconds, a thought that rests has still to wait (`REST_SECONDS`).
@@ -358,15 +359,17 @@ func _raise_the_bubble() -> void:
 	var id := HintKind.id_of(_showing.kind())
 	var about := _showing.about()
 	var thing := _showing.thing()
+	var called := _showing.called()
 	if id == _reported and _shown_direction == _reported_direction and about == _reported_about \
-			and thing == _reported_thing:
+			and thing == _reported_thing and called == _reported_called:
 		return
 	_reported = id
 	_reported_direction = _shown_direction
 	_reported_about = about
 	_reported_thing = thing
+	_reported_called = called
 	if is_instance_valid(_bus):
-		_bus.thought_put_up.emit(id, _shown_direction, about, thing)
+		_bus.thought_put_up.emit(id, _shown_direction, about, thing, called)
 
 ## Takes the bubble down and reports it, unless no cloud was reported standing.
 func _lower_the_bubble() -> void:
@@ -381,6 +384,7 @@ func _report_down() -> void:
 	_reported_direction = Vector2i.ZERO
 	_reported_about = &""
 	_reported_thing = 0
+	_reported_called = &""
 	_leaving_reported = false
 	if is_instance_valid(_bus):
 		_bus.thought_taken_down.emit()

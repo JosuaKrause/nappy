@@ -7,6 +7,7 @@ extends RefCounted
 var _event: EventInstance
 var _id := 0
 var _row := ""
+var _called := &""
 var _picture: Array[StringName] = []
 var _case := SeenCase.Kind.NONE
 var _on_her_sidewalk := false
@@ -19,6 +20,7 @@ func _init(event: EventInstance, case: SeenCase.Kind, on_her_sidewalk: bool, dis
 	_event = event
 	_id = event.get_instance_id()
 	_row = event.row_id()
+	_called = event.thought().called_as()
 	_picture = event.thought_picture()
 	_case = case
 	_on_her_sidewalk = on_her_sidewalk
@@ -33,6 +35,10 @@ func id() -> int:
 ## The id of its event's row, taken when it was sorted.
 func row() -> String:
 	return _row
+
+## The key of what she calls it (`ThoughtSpec.called_as()`), taken when it was sorted.
+func called() -> StringName:
+	return _called
 
 ## The pictures a thought about it shows (`EventInstance.thought_picture()`), taken when it was sorted.
 func picture() -> Array[StringName]:

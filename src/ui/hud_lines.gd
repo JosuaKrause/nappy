@@ -32,11 +32,12 @@ var _teach_left := 0.0
 var _teach_kind := Teach.PLAIN
 
 ## The thought that stands, as the last report said (`&""` for none): its hint, the way its arrow points, the
-## case and the id of the thing it is about.
+## case, the id of the thing it is about and what she calls it.
 var _hint := &""
 var _direction := Vector2i.ZERO
 var _about := &""
 var _thing := 0
+var _called := &""
 ## Whether her words fade, and how.
 var _fading := false
 var _fade_left := 0.0
@@ -85,13 +86,15 @@ func words_alpha() -> float:
 	return _fade_left / _fade_total
 
 ## The thought bubble stands with `hint` and an arrow pointing `direction`, about a thing of case `about` that
-## stands as `thing` (`EventBus.thought_put_up`).
-func the_thought_stands(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
-	var fading_on := _fading and hint == _hint and about == _about and thing == _thing
+## stands as `thing` and that she calls `called` (`EventBus.thought_put_up`).
+func the_thought_stands(hint: StringName, direction: Vector2i, about: StringName, thing: int,
+		called: StringName) -> void:
+	var fading_on := _fading and hint == _hint and about == _about and thing == _thing and called == _called
 	_hint = hint
 	_direction = direction
 	_about = about
 	_thing = thing
+	_called = called
 	if not fading_on:
 		_stand_whole()
 
@@ -101,6 +104,7 @@ func the_thought_is_down() -> void:
 	_direction = Vector2i.ZERO
 	_about = &""
 	_thing = 0
+	_called = &""
 	_stand_whole()
 
 ## The cloud begins its last `seconds`: her words fade over the same ones.
@@ -130,7 +134,7 @@ func _run_stands() -> bool:
 func _words_text() -> String:
 	if _hint == &"":
 		return ""
-	return _words.line_for(_hint, _direction, _about)
+	return _words.line_for(_hint, _direction, _about, _called)
 
 func _words_stand() -> bool:
 	return _words_text() != ""

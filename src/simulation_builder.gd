@@ -218,8 +218,7 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
 	var things := SeenThings.new(events, map, crossings, OpenStreet.new(map, WayBack.new(map)))
 	var avoided := SeenCase.to_avoid()
-	var avoided_here: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.BETWEEN,
-			SeenCase.Kind.KEEP_AWAY]
+	var avoided_here: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]
 	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
 			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings),
 			SeenThingWatcher.new(things, HintKind.Kind.WALK_WIDE, avoided_here,

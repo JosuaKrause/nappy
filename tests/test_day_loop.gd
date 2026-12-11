@@ -197,7 +197,7 @@ func _test_the_masked_pursuer_has_its_own_hard_fail_line(t: TestRunner) -> void:
 	_day.start(300.0)
 	EventBus.hard_fail_triggered.emit("masked_pursuer")
 	t.check(_results == [GameEnums.DayResult.LOST_HARD_FAIL], "the masked man ends the day too")
-	t.check(_day.loss_reason() == "He caught you on the stairs.",
+	t.check(_day.loss_reason() == Texts.HARD_FAIL_TEXT["masked_pursuer"],
 			"and names him rather than falling back to the generic line (got '%s')"
 			% _day.loss_reason())
 	_teardown()
@@ -493,20 +493,21 @@ func _test_the_summary_shows_when_the_day_ended(t: TestRunner) -> void:
 	t.check(_line(summary, "Title").text == "She fell asleep after 1:24.",
 			"a won day names the clock it ended on ('%s')" % _line(summary, "Title").text)
 
-	_show_day(summary, run, _ended(GameEnums.DayResult.LOST_CRYING,
-			"She started crying. There is no settling her now.", 84.0))
-	t.check(_line(summary, "Title").text == "She started crying after 1:24.\nThere is no settling her now.",
+	var settling := Texts.DAY_LOST_CRYING.substr(Texts.DAY_LOST_CRYING.find(". ") + 2)
+	_show_day(summary, run, _ended(GameEnums.DayResult.LOST_CRYING, Texts.DAY_LOST_CRYING, 84.0))
+	t.check(_line(summary, "Title").text == "She started crying after 1:24.\n" + settling,
 			"a crying loss reads the clock into its own first sentence, breaking the line after " +
 			"it ('%s')" % _line(summary, "Title").text)
 
-	_show_day(summary, run, _ended(GameEnums.DayResult.LOST_HARD_FAIL,
-			"It never slowed down. You were in the road.", 84.0))
-	t.check(_line(summary, "Title").text == "It never slowed down.\nYou were in the road. After 1:24.",
+	var car: String = Texts.HARD_FAIL_TEXT["car_strike"]
+	var car_second := car.substr(car.find(". ") + 2)
+	_show_day(summary, run, _ended(GameEnums.DayResult.LOST_HARD_FAIL, car, 84.0))
+	t.check(_line(summary, "Title").text == car.substr(0, car.find(". ") + 1) + "\n" + car_second + " After 1:24.",
 			"a hard fail keeps its own sentence whole, with the clock following it, and breaks " +
 			"the line at whichever sentence end splits it most evenly ('%s')" % _line(summary, "Title").text)
 
-	_show_day(summary, run, _ended(GameEnums.DayResult.LOST_TIMEOUT, "Dusk. You are still out.", 180.0))
-	t.check(_line(summary, "Title").text == "Dusk. You are still out.",
+	_show_day(summary, run, _ended(GameEnums.DayResult.LOST_TIMEOUT, Texts.DAY_LOST_DUSK, 180.0))
+	t.check(_line(summary, "Title").text == Texts.DAY_LOST_DUSK,
 			"a timeout still shows its own reason ('%s')" % _line(summary, "Title").text)
 	t.check(not "3:00" in _line(summary, "Title").text,
 			"and the day's own length is not printed back at it, since dusk already is the whole "

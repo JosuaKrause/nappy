@@ -112,38 +112,95 @@ const PAUSE_LESSON := "Press %s to pause"
 const CITY_WENT_QUIET := "The loudspeakers cut out mid-sentence."
 
 # --------------------------------------------------------------- her thought ---
-# Said by `HUD` while the thought bubble over her stands, one line per hint (`HintWords` says which),
-# in her voice, for the two of them. The cloud holds none of it. Open to the player's overturn.
+# Said by `HUD` while the thought bubble over her stands, one line per hint (`HintWords` says which), in her
+# voice: first person singular, to herself, never a word to the baby or to a listener (inbox #2079 in
+# dappled-otter), naming what a thing does in plain words and never its timing (inbox #2080 in dappled-otter).
+# The cloud holds none of it. Open to the player's overturn.
 
 ## Turn back at a barrier: with an arrow (a true way back), and without one.
-const THOUGHT_BLOCKED_GO_BACK := "The way is blocked. Let's go back."
-const THOUGHT_BLOCKED := "The way is blocked."
+const THOUGHT_BLOCKED_GO_BACK := "The way is blocked. I'd better turn back."
+const THOUGHT_BLOCKED := "I can't get through here."
 ## The wrong way on day 1: `%s` is the way the bubble's arrow points, as one of the four phrases
 ## below; with no arrow the line names none.
-const THOUGHT_WRONG_WAY := "Wrong way. The way to the park is %s."
-const THOUGHT_WRONG_WAY_NO_ARROW := "Wrong way. Let's find the way to the park."
-const THOUGHT_USE_CROSSWALK := "Not on the road. Let's use the crosswalk."
-const THOUGHT_CROSS_STREET := "The sidewalk is blocked. Let's cross the street."
-## A thing to avoid, by the case it is sorted into (`SeenCase`): loud and across the street is the answer
-## (cross), loud in bursts she meets (between), loud and none of those (keep away, `THOUGHT_LOUD`), and
-## loud on the street her way turns off before (not that way).
-const THOUGHT_CROSS_AT_THE_CROSSWALK := "That's loud. Let's cross at the crosswalk."
-const THOUGHT_BETWEEN := "Loud in bursts. Let's pass between them."
-const THOUGHT_LOUD := "That's loud. Let's keep our distance."
-const THOUGHT_NOT_THAT_WAY := "That's loud. Let's not go that way."
-## A harmless thing, by its case: loud but across the street, in the way of nothing though it is
-## loud, and quiet.
-const THOUGHT_FINE_FAR := "Loud, but across the street. We're fine."
-const THOUGHT_FINE_ROOM := "We can squeeze past this one."
-const THOUGHT_FINE_QUIET := "That one is quiet. We can walk past it."
-const THOUGHT_PARK := "A park will get her to sleep."
-const THOUGHT_CHALK_MARK := "What is that mark?"
-const THOUGHT_GUARD_HUT := "We can walk through the guard hut."
+const THOUGHT_WRONG_WAY := "Wrong way. The park must be %s."
+const THOUGHT_WRONG_WAY_NO_ARROW := "Wrong way. I should find the park."
+const THOUGHT_USE_CROSSWALK := "I shouldn't walk in the road. I'll use the crosswalk."
+const THOUGHT_CROSS_STREET := "The sidewalk is blocked. I should cross the street."
+const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
+const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
+## The thought of a district door she may walk through, by what she calls it (`WalkThroughHutWatcher`): a checkpoint
+## hut has a hut to walk through; an alley's post is a guard alone, who lets her pass.
+const THOUGHT_GUARD_HUT := "I can walk through the guard hut."
+const THOUGHT_GUARD_POST := "The guard will let me through."
 ## The four screen directions as the wrong-way line says them.
 const THOUGHT_LEFT := "to the left"
 const THOUGHT_RIGHT := "to the right"
 const THOUGHT_UP := "up from here"
 const THOUGHT_DOWN := "down from here"
+
+## **What she calls each thing she can see, and the sound it makes**, by the key its row declares
+## (`ThoughtSpec.called()`): the name as it stands in a sentence, lower case, and for a thing that is
+## loud the sound as a verb phrase that agrees with the name ("is barking", "are shouting"). A quiet thing has
+## no sound. `HintWords` builds a thing's line from its case's sentence below and these two.
+const THING_NAMES := {
+	&"yeller": "that guy",
+	&"dog": "that dog",
+	&"loose_dog": "that loose dog",
+	&"cafe": "those diners",
+	&"musician": "that musician",
+	&"kids": "those kids",
+	&"chase": "that robber",
+	&"market_stall": "that seller",
+	&"leaf_blower": "that leaf blower",
+	&"pigeons": "those pigeons",
+	&"ice_cream_van": "that ice cream van",
+	&"food_cart": "that food cart",
+	&"loudspeaker": "that loudspeaker",
+	&"raid_van": "that police van",
+	&"convoy": "that army convoy",
+	&"protest": "that crowd",
+	&"crash": "those cars",
+	&"steam": "that steam pipe",
+	&"delivery_van": "that delivery van",
+	&"roadworks": "those roadworks",
+	&"repair_van": "that repair van",
+	&"dumpster": "that dumpster",
+	&"scaffolding": "that scaffolding",
+	&"moving_van": "that moving van",
+	&"burnt_car": "that burnt-out car",
+}
+const THING_SOUNDS := {
+	&"yeller": "is yelling",
+	&"dog": "is barking",
+	&"loose_dog": "is barking",
+	&"cafe": "are chattering",
+	&"musician": "is playing loud",
+	&"kids": "are shouting",
+	&"chase": "is shouting",
+	&"market_stall": "is calling out",
+	&"leaf_blower": "is roaring",
+	&"pigeons": "are flapping",
+	&"ice_cream_van": "is jingling",
+	&"food_cart": "is sizzling",
+	&"loudspeaker": "is blaring",
+	&"raid_van": "is wailing",
+	&"convoy": "is rumbling",
+	&"protest": "is chanting",
+	&"crash": "are honking",
+	&"steam": "is hissing",
+}
+
+## What she thinks of a thing, by the case it is sorted into (`SeenCase`); the first `%s` is its name and
+## the second the sound it makes. Loud, with the far sidewalk free of it (cross); loud and none of that (keep
+## away); and loud on the street her way turns off before (not that way). Each fits the HUD's one line.
+const THOUGHT_CROSS := "%s %s. I'll cross the street."
+const THOUGHT_KEEP_AWAY := "%s %s. I'd better keep away."
+const THOUGHT_NOT_THAT_WAY := "%s %s. I'm not going that way."
+## A harmless thing, by its case: loud but not on her side of the street, loud and in the way of nothing, and quiet
+## (whose one `%s` is the name alone).
+const THOUGHT_FINE_FAR := "%s %s, but not on my side."
+const THOUGHT_FINE_ROOM := "%s %s, but I can get by."
+const THOUGHT_FINE_QUIET := "I can get past %s on this side."
 
 # ------------------------------------------------------------------------ HUD ---
 # The two meter bars' labels and the task line.
@@ -222,8 +279,8 @@ const SUMMARY_TALLY_LOST := "   (%d contacts lost)"
 
 ## What a day's loss says. The key is the id of what ended the day (an event's id, or a
 ## `ParkCordon` cause); `DAY_LOST_DEFAULT` answers one that has no line of its own.
-const DAY_LOST_DUSK := "Dusk. You are still out."
-const DAY_LOST_CRYING := "She started crying. There is no settling her now."
+const DAY_LOST_DUSK := "Dusk. I'm still out here."
+const DAY_LOST_CRYING := "She started crying. I can't settle her now."
 const DAY_LOST_DEFAULT := "It went wrong."
 ## **What wore the baby down, for a crying day no one thing caused**, by the group `LossCause` names it
 ## (`crowd`, `traffic`, `self`): one plain sentence after the first, so the reason says on its own
@@ -241,66 +298,66 @@ const CRYING_BY_GROUP := {
 static func crying_reason(cause: String) -> String:
 	return CRYING_BY_GROUP.get(cause, DAY_LOST_CRYING)
 const HARD_FAIL_TEXT := {
-	"abduction": "The van door opened. Nobody saw where you went.",
+	"abduction": "The van door opened. Nobody saw where I went.",
 	# The unmarked van's own strike, driving down the street she stood in: a car's line with the van
 	# named, never the van door's, which is its man's catch.
-	"unmarked_van": "The van never slowed down. You were in the road.",
+	"unmarked_van": "The van never slowed down. I was in the road.",
 	"alley_robbery": "They were waiting in the alley.",
 	# Day 13's task guard, the alley robber under a row of his own, and his line.
 	"task_guard": "They were waiting in the alley.",
 	# The same man, sent after her by a handed-over task rather than met in an alley, so the line
 	# is the alley robber's with the alley taken out of it.
-	"robber_giving_chase": "They were waiting for you.",
+	"robber_giving_chase": "They were waiting for me.",
 	# Day 13's task guard sent from out of her view: the robber a task sends, under a row of its
 	# own, and his line.
-	"task_guard_sent": "They were waiting for you.",
+	"task_guard_sent": "They were waiting for me.",
 	# The van's own guard, sent after her the same way — but he is the door's own man rather than
 	# the alley's, so his line follows `door_guard`'s tone (a detention, not a killing) with the
 	# package named as the reason, the same "what is lost is named, never dwelt on" rule.
-	"van_guard_giving_chase": "He caught up with the package still on her. They took her in.",
+	"van_guard_giving_chase": "He caught me with the package. They took me in.",
 	# The pursuer on foot a torn poster sends, or an investigating car lets out — the robber's line
 	# in a uniform: who caught her, then what it means, plainly, with the poster left unnamed, since
 	# the same man gets out of a car that never saw one torn.
-	"policeman_giving_chase": "The policeman caught up with you. They took you in.",
-	"guardsman_giving_chase": "The guard caught up with you. They took you in.",
-	"firefight": "You walked into the middle of it.",
+	"policeman_giving_chase": "The policeman caught up with me. They took me in.",
+	"guardsman_giving_chase": "The guard caught up with me. They took me in.",
+	"firefight": "I walked into the middle of it.",
 	# Not an event, and the only hard fail the player can walk into rather than be caught by.
-	"car_strike": "It never slowed down. You were in the road.",
+	"car_strike": "It never slowed down. I was in the road.",
 	# The patrol car strikes the way a car does, in front of it on the carriageway, so its line is
 	# the car's with the car named.
-	"police_patrol": "The patrol car never slowed down. You were in the road.",
+	"police_patrol": "The patrol car never slowed down. I was in the road.",
 	# The fire engine, driving to the fire down a street she stood in: a car's line with the engine named.
-	"fire_truck": "The fire engine never slowed down. You were in the road.",
+	"fire_truck": "The fire engine never slowed down. I was in the road.",
 	# Act I's two, and they are deliberately the most ordinary sentences in this table:
 	# the danger act I was missing is not sinister, it is a street.
 	"cyclist": "The bell, and then the bike. She is screaming.",
-	"reversing_lorry": "It never saw you. Nobody was looking behind it.",
+	"reversing_lorry": "It never saw me. Nobody was looking behind it.",
 	# The escape's own catch, on the stairs rather than the street — the same figure as
 	# `roadblock`'s guard (`EventCatalogue`, `masked_pursuer`'s own doc), and the same tone rule
 	# the rest of this table already keeps: what is lost is named, never dwelt on.
-	"masked_pursuer": "He caught you on the stairs.",
+	"masked_pursuer": "He caught me on the stairs.",
 	# The roadblock's guard, who leaves his post when she is near enough and catches her in the
 	# street, on a day and in the escape city alike: the same man as the stairs' (`EventCatalogue`,
 	# `_roadblock_draft()`), caught on a street, so the line names his post and ends the way a
 	# detention's does (`door_guard`): what happened, then what it means, never dwelt on. The
 	# closing roadblock's guard is the same man at the same kind of post.
-	"roadblock": "The roadblock's guard caught up with you. They took you in.",
-	"closing_roadblock": "The roadblock's guard caught up with you. They took you in.",
+	"roadblock": "The roadblock's guard caught up with me. They took me in.",
+	"closing_roadblock": "The roadblock's guard caught up with me. They took me in.",
 	# The dog that charges at her, in act I's teaching day and every day after: it is the run
 	# button's lesson, so the line says what answers it, once, in the ordinary voice of the cyclist's
 	# and the lorry's.
-	"charging_dog": "The dog was on you before you could run.",
-	"charging_dog_tutorial": "The dog was on you before you could run.",
+	"charging_dog": "The dog was on me before I could run.",
+	"charging_dog_tutorial": "The dog was on me before I could run.",
 	# The door's own guard, after she walked under a raised boom rather than through a hut: a
 	# detention, not a death — *"She gets detained/imprisoned or whatever in that case"* — said as
 	# plainly as the rest of the table, with the reason in the first half and the baby left out of
 	# it, since the regime never puts her in narrative danger directly (docs/NARRATIVE.md, the
 	# tone rules).
-	"door_guard": "You went under the barrier. They took you in.",
+	"door_guard": "I went under the barrier. They took me in.",
 	# Day 12's park, cordoned off by the police with her still inside (`ParkCordon`): not a catch
 	# but a place closed round her, said as plainly as the rest, with what it means left to the
 	# reader.
-	"park_cordon": "They taped the park shut with you inside.",
+	"park_cordon": "They taped the park shut with me inside.",
 }
 
 # ----------------------------------------------------------------- resumed day ---

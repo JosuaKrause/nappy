@@ -336,8 +336,9 @@ var _lines := HudLines.new()
 var _teaching_shown := ""
 var _words_shown := ""
 
-func _on_thought_put_up(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
-	_lines.the_thought_stands(hint, direction, about, thing)
+func _on_thought_put_up(hint: StringName, direction: Vector2i, about: StringName, thing: int,
+		called: StringName) -> void:
+	_lines.the_thought_stands(hint, direction, about, thing, called)
 	_show_the_lines()
 
 func _on_thought_taken_down() -> void:

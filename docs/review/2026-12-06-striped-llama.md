@@ -2,7 +2,7 @@
 
 **What to do.** Play day 1 from a fresh run, and day 2, with the keyboard and with a joystick or touch, and walk onto the crosswalks the route uses, once stepping onto the road first and once straight onto the stripes. Then follow a cross-the-street bubble across the street.
 
-- **The crosswalk bubble.** Does the "Not on the road. Let's use the crosswalk." bubble stay away while she is on the stripes, and go once she is headed onto them?
+- **The crosswalk bubble.** Does the "I shouldn't walk in the road. I'll use the crosswalk." bubble stay away while she is on the stripes, and go once she is headed onto them?
 - **Not abrupt.** When a bubble becomes obsolete, does it stand about a second and then fade, and does that read as gentle rather than a snap? Do her words on the HUD fade with it?
 - **The arrow.** While she follows a bubble's arrow, does the arrow stay until the bubble goes?
 

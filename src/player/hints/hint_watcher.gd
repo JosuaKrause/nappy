@@ -83,6 +83,11 @@ func about() -> StringName:
 func thing() -> int:
 	return 0
 
+## **The key of what she calls the thing the standing thought is about** (`ThoughtSpec.called_as()`), which her
+## words name it by; empty for a thought about no thing. Read every tick the bubble is up, after `shown()`.
+func called() -> StringName:
+	return &""
+
 ## Called when the show this watcher put up is given back to the ledger (it was replaced, or came down,
 ## before she could see it), so the watcher may ask for the same moment again.
 func show_given_back() -> void:

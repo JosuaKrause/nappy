@@ -11,10 +11,9 @@ extends RefCounted
 ##
 ## - **To avoid** (`to_avoid()`): the row is noise to keep off. *Keep away* and *not that way* are
 ##   open to every such row (*not that way* is true wherever the street straight on is open to her,
-##   or the thing is what shuts it, whatever the thing is). The three refinements say which further
+##   or the thing is what shuts it, whatever the thing is). The two refinements say which further
 ##   answers are true of it: `crossed_for()` (the far sidewalk is an answer: it does not come at her
-##   faster than she walks), `timed()` (a pass between its beats is an answer: it is loud in bursts
-##   she can wait out) and `fine_across()` (worth telling her it is fine from across the street).
+##   faster than she walks) and `fine_across()` (worth telling her it is fine from across the street).
 ## - **Harmless with room** (`harmless_with_room()`): a thing on her own sidewalk whose field is under
 ##   what walking recovers and which leaves her a lane, *fine, with room*.
 ## - **Harmless and quiet** (`harmless_quiet()`): a silent solid thing on her own sidewalk that leaves
@@ -25,16 +24,21 @@ extends RefCounted
 ##
 ## **A row declares one** (`EventDef.validate()` refuses a row that does not), and `undeclared()` is
 ## only what a draft holds until its row says: it raises nothing.
+##
+## **A row that raises a thought also says what she calls the thing** (`called()`): one key, under which
+## `Texts` holds her name for it and, for a thing that is loud, the sound it makes (`Texts.THING_NAMES`,
+## `THING_SOUNDS`), which `HintWords` builds a line from. The row holds only the key, so the events layer
+## holds no words.
 
 enum Kind { UNDECLARED, NONE, TO_AVOID, HARMLESS_WITH_ROOM, HARMLESS_QUIET }
 
 var _kind := Kind.UNDECLARED
 ## Whether crossing to the far sidewalk may be the answer to a thing to avoid.
 var _crossed_for := false
-## Whether a pass between a thing's beats may be the answer to it.
-var _timed := false
 ## Whether a thing to avoid is worth telling her is fine from across the street.
 var _fine_across := false
+## The key of what she calls the thing (`Texts.THING_NAMES`), empty until the row says.
+var _called := &""
 
 ## A row that has not said which thought it raises; it raises none.
 static func undeclared() -> ThoughtSpec:
@@ -44,7 +48,7 @@ static func undeclared() -> ThoughtSpec:
 static func none() -> ThoughtSpec:
 	return _of(Kind.NONE)
 
-## A thing to avoid, with none of the three further answers: *keep away* and *not that way* only.
+## A thing to avoid, with none of the two further answers: *keep away* and *not that way* only.
 static func to_avoid() -> ThoughtSpec:
 	return _of(Kind.TO_AVOID)
 
@@ -67,25 +71,31 @@ func crossed_for() -> ThoughtSpec:
 	spec._crossed_for = true
 	return spec
 
-## The same thing to avoid, with a pass between its beats an answer to it.
-func timed() -> ThoughtSpec:
-	var spec := _copy_of_a_thing_to_avoid()
-	spec._timed = true
-	return spec
-
 ## The same thing to avoid, worth telling her it is fine from across the street.
 func fine_across() -> ThoughtSpec:
 	var spec := _copy_of_a_thing_to_avoid()
 	spec._fine_across = true
 	return spec
 
+## The same thought, with her name for the thing under `key` (`Texts.THING_NAMES`; its sound, where the thing
+## is loud, under the same key in `Texts.THING_SOUNDS`). A district door's row is called too (`&"hut"`,
+## `&"post"`, the keys `WalkThroughHutWatcher` hands on), though it raises no thought of a thing.
+func called(key: StringName) -> ThoughtSpec:
+	assert(is_declared(), "a name goes on a thought the row has declared")
+	var spec := _copy()
+	spec._called = key
+	return spec
+
 func _copy_of_a_thing_to_avoid() -> ThoughtSpec:
 	assert(_kind == Kind.TO_AVOID, "only a thing to avoid has answers to refine")
+	return _copy()
+
+func _copy() -> ThoughtSpec:
 	var spec := ThoughtSpec.new()
 	spec._kind = _kind
 	spec._crossed_for = _crossed_for
-	spec._timed = _timed
 	spec._fine_across = _fine_across
+	spec._called = _called
 	return spec
 
 ## Whether the row said which thought it raises, none included.
@@ -95,6 +105,10 @@ func is_declared() -> bool:
 ## Whether the row may be the subject of a thought about a thing seen at all.
 func raises() -> bool:
 	return _kind != Kind.UNDECLARED and _kind != Kind.NONE
+
+## The key of what she calls the thing, empty where the row has not said (`called()`).
+func called_as() -> StringName:
+	return _called
 
 ## Whether it is a thing to avoid.
 func is_to_avoid() -> bool:
@@ -111,10 +125,6 @@ func is_harmless_quiet() -> bool:
 ## Whether crossing the street may be the answer to it: a thing to avoid declared `crossed_for()`.
 func may_be_crossed_for() -> bool:
 	return _kind == Kind.TO_AVOID and _crossed_for
-
-## Whether a pass between its beats may be the answer to it: a thing to avoid declared `timed()`.
-func may_be_timed() -> bool:
-	return _kind == Kind.TO_AVOID and _timed
 
 ## Whether it is worth telling her it is fine from across the street: a thing to avoid declared
 ## `fine_across()`.

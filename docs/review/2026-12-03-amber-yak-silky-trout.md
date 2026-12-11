@@ -18,10 +18,10 @@ the exclamation mark has the column. The cloud itself holds no words.
    and does it help the street she is deciding about, or crowd it?
 2. Do its words match what the cloud says, every time, and does it come and go with the cloud, never earlier,
    never later?
-3. Do the words sound like her: "The way is blocked. Let's go back.", "Wrong way. The way to the park is to the
-   left." (right, up from here, down from here), "Not on the road. Let's use the crosswalk.", "The sidewalk is
-   blocked. Let's cross the street.", "That's loud. Let's keep our distance.", "A park will get her to sleep.",
-   "What is that mark?", "We can walk through the guard hut."?
+3. Do the words sound like her: "The way is blocked. I'd better turn back.", "Wrong way. The park must be to the
+   left." (right, up from here, down from here), "I shouldn't walk in the road. I'll use the crosswalk.", "The sidewalk is
+   blocked. I should cross the street.", "That loose dog is barking. I'd better keep away.", "I should take her to a park. She'll sleep there.",
+   "Hmm, what is that chalk mark?", "I can walk through the guard hut."?
 4. On a phone in portrait, do the words name the way the cloud's arrow points as it is seen on the glass? (The HUD
    and the world turn together, so they should always agree.)
 

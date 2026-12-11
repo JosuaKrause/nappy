@@ -37,7 +37,7 @@ extends RefCounted
 ## - `RIM`: each thing's rim, the first and last second it is drawn and its seconds in all.
 ## - `TEXT`: the longest unbroken stretch of text and the frames that held two texts.
 ## - `NOTTHATWAY`: each thing sorted *not that way*, keyed by the thing (`SeenThing.id()`, never by its row), its row and
-##   whether its thought was said; whether another thing of that row was later sorted *cross*, *between* or *keep away*
+##   whether its thought was said; whether another thing of that row was later sorted *cross* or *keep away*
 ##   and whether that one's thought was said. A walk is `lost` when a *not that way* thought was said and another thing
 ##   of its row was passed with no thought.
 ##
@@ -50,7 +50,7 @@ extends RefCounted
 ## `WALK_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
-## `BLOCKED` (striped-newt): each time the "The sidewalk is blocked. Let's cross the street." thought (`cross_street`)
+## `BLOCKED` (striped-newt): each time the "The sidewalk is blocked. I should cross the street." thought (`cross_street`)
 ## goes up, its second, the way across it points, whether that way is back over the street she crossed at the dog walker
 ## (`BACK`) or on (`ONWARD`; `NOCROSS` on a walk that did not cross), and the bodies that ask for it: the row, tile and
 ## distance of each solid body in view that stands on her sidewalk's stretch straight ahead and leaves her no room, found
@@ -874,11 +874,11 @@ class Walk:
 		return -1.0
 
 	## `NOTTHATWAY`: per thing sorted *not that way* (keyed by the thing), its row and whether its thought was said, and
-	## whether another thing of that row was sorted *cross*, *between* or *keep away* after it, and whether that one's
+	## whether another thing of that row was sorted *cross* or *keep away* after it, and whether that one's
 	## thought was said. `ntw_said` holds when some such thought was said, `ntw_lost` when a thing of its row was passed
 	## with no thought after it.
 	func _not_that_way_report() -> Dictionary:
-		var passing: Array[StringName] = [&"cross", &"between", &"keep_away"]
+		var passing: Array[StringName] = [&"cross", &"keep_away"]
 		var ntw: Array[StringName] = [&"not_that_way"]
 		var any_said := false
 		var lost := false
@@ -943,7 +943,7 @@ class Walk:
 			_van_state = state
 			_lines.append("%5.1f VAN %s, %.0f px away" % [_clock, state, here.distance_to(nearest.body_position())])
 
-	func _on_up(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
+	func _on_up(hint: StringName, direction: Vector2i, about: StringName, thing: int, called: StringName) -> void:
 		_close_standing()
 		var instance := instance_from_id(thing) as EventInstance
 		var row := instance.row_id() if instance != null else "-"
@@ -956,7 +956,7 @@ class Walk:
 				_map.world_to_tile(instance.body_position()) if instance != null else Vector2i.ZERO,
 				_map.world_to_tile(_player.global_position)])
 		var same := hint == _thought_hint and about == _thought_case and thing == _thought_thing
-		_hud.the_thought_stands(hint, direction, about, thing)
+		_hud.the_thought_stands(hint, direction, about, thing, called)
 		if not same:
 			_thought_hint = hint
 			_thought_case = about

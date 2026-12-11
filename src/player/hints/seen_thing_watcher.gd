@@ -18,7 +18,7 @@ extends HintWatcher
 ## **Not while she already does it, and how it comes down early** (inbox #2043 in dappled-hawk): a thing to
 ## cross for is no longer asked once she is crossing its street or is across it (`HerPlace`: on the carriageway or
 ## the stripes of its street headed across, or on its far sidewalk; not while she is on the street before the turn
-## into it, nor while she walks along her own street through a junction's stripes), and its thought is obsolete then; the cross, between and keep-away thoughts are obsolete once the thing is behind her.
+## into it, nor while she walks along her own street through a junction's stripes), and its thought is obsolete then; the cross and keep-away thoughts are obsolete once the thing is behind her.
 ## *Not that way* and the harmless thoughts stand their time: they ask no move.
 
 ## The most shows a thing's own row gets in a run.
@@ -62,6 +62,10 @@ func about() -> StringName:
 ## Overrides HintWatcher.thing.
 func thing() -> int:
 	return _standing.id() if _standing != null and _standing.is_standing() else 0
+
+## Overrides HintWatcher.called.
+func called() -> StringName:
+	return _standing.called() if _standing != null else &""
 
 ## The hint and the thing's row; the hint, the case and the row for a thing *not that way*; the hint and the
 ## case for *fine, quiet*.
