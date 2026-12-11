@@ -21,7 +21,12 @@ priority: now
 - every other day she simply appears facing south;
 - the camera is centred on where she appears, before she appears.
 
-**What this replaces, as they stand:** cozy-toad's at-rest look-ahead (the shot ends on a view a look-ahead ahead of her toward the route) and golden-sparrow's start facing (she starts facing `TutorialRoute.facing_from()`). The route facing is kept: it is reached by the walk, not by the start.
+**What this replaces, as they stand:**
+- cozy-toad's at-rest look-ahead (the shot ends on a view a look-ahead ahead of her toward the route). It is replaced by a view centred on where she appears.
+- cozy-toad's spot, quoted from its record's picks open to overturn: "She appears on the doorstep tile, where the day has always put her, at the foot of her front steps below the door. The alternative is a short walk down the steps out of the doorway, which the words do not ask for and which would move her start." It is replaced by her spot just below the door, centred under it, on every day, which does move her start; and on days 1 and 2 #2101 now asks for a walk down, so the rejected alternative's walk is built, as the game's own lead after she appears, not as a walk down steps out of the doorway.
+- golden-sparrow's start facing (she starts facing `TutorialRoute.facing_from()`). It is replaced by facing south at the spot; the route facing is kept, reached by the walk on days 1 and 2.
+
+**Scope.** Her spot just below the door, centred under it, and facing south apply on every day, since it is where every day starts (`doorstep_world_position()` has many readers, which the item checks first). The walk down and the turn to the route's facing are days 1 and 2 only. After a skip of the opening shot she lands at the walk's end, already turned, with no pop.
 
 **The item.** `appear-below-the-door-centred.md`.
 
