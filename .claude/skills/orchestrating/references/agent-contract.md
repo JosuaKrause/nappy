@@ -104,14 +104,32 @@ and keep each hunk small. Before pushing your last commit, `git fetch origin mai
 it moved, as **merging-main** says (explicit theirs/ours/base review, then a semantic
 reconciliation of the merge result).
 
-**An agent starts no Workflow and spawns no agent of its own unless its brief says so by name.** The
-orchestrator plans which agents run and how many run the game at once (the engine limit agents
-keep), and an agent's own agents are invisible to that plan. The same holds for `/code-review`'s
-many-agent levels (`max` and `ultra`), which start reviewer agents of their own. A Workflow
-needs the player's explicit opt-in, which only the player gives: a brief that names one cites where
-the opt-in is recorded, an inbox note or a playtest statement, as the citation rule forms it
-(`inbox #N in <playtest>`, `PLAYTEST-N M`), and neither the orchestrator nor a brief grants it on
-its own.
+**An agent starts no Workflow unless its brief names it, and starts helper agents only in the
+structure below.** A Workflow needs the player's explicit opt-in, which only the player gives: a
+brief that names one cites where the opt-in is recorded, an inbox note or a playtest statement, as
+the citation rule forms it (`inbox #N in <playtest>`, `PLAYTEST-N M`), and neither the orchestrator
+nor a brief grants it on its own. The same holds for `/code-review`'s many-agent levels (`max` and
+`ultra`), which start reviewer agents outside the structure: none unless the brief names them.
+
+**An agent may start helper agents with the Agent tool, without its brief naming them, inside
+these limits** (the orchestrator's pick on the player's go-ahead, open to their overturn; inbox #2128
+in coral-beaver). They keep the orchestrator's plan true when an agent delegates: the engine limit,
+the model table, the grading and the worktree fences.
+
+- **One level deep.** A helper starts no helper, no Workflow and no agent of its own.
+- **At most three helpers live at once** per agent.
+- **A helper's model is the model table's, by its task** (**orchestrating**): a measure is Haiku, an
+  interpretation or a review is Sonnet, drawing is Opus.
+- **A helper that runs the game counts toward the engine limit** as its parent's own run would, so the
+  parent waits for it as for its own runs: the parent and its helpers together hold at most one Godot
+  run at a time ("Machine").
+- **A helper writes only inside its parent's worktree, or the parent's named folder under the main
+  checkout's `.claude/briefs/designs/`.** It makes no commit, pushes nothing and does no GitHub write; a
+  review helper posts nothing, and its parent posts.
+- **The parent's brief rules apply to the helper**, and the parent passes on its fences (the files it
+  may touch, the role, headless first, no editor) in the helper's own brief.
+- **The parent names each helper in its report** (agent id, model, task), so the orchestrator grades it
+  with `tools/agent-stats.py` and the cost is counted.
 
 **A doc sentence outside your files that your change makes untrue**: fix it if it is in a file you
 own, otherwise report the sentence and its replacement.
@@ -214,8 +232,10 @@ that did not happen.
   **designing-classes** (plush-kestrel) and open to the player's correction.
 - **The ten minutes between reads of CI's state** ("CI's state is read through GraphQL, sparingly")
   are the filer's proposal (amber-swan), open to the player's correction.
-- **That an agent starts no Workflow and spawns no agent of its own unless its brief says so**
-  ("Scope", the first two sentences, the reach to `/code-review`'s many-agent levels, and the
-  sentence in **orchestrating** that every brief carries it) is the
-  orchestrator's proposal (tawny-ibis), open to the player's overturn. The Workflow's opt-in is the
-  harness's requirement, not part of the proposal.
+- **The structure of an agent's own helpers** ("Scope": one level, three at once, the model by task,
+  the engine limit, the worktree and the report) is the orchestrator's pick on the player's go-ahead to
+  allow helpers in a structured manner (inbox #2128 in coral-beaver; the record misty-pelican, which
+  changed what tawny-ibis proposed), open to the player's overturn. That the structure is the
+  orchestrator's, that no Workflow starts unless its brief names it, and the sentence in **orchestrating**
+  and in **pr-review** that carry it are the same proposal. The Workflow's opt-in is the harness's
+  requirement, not part of the proposal.

@@ -122,7 +122,8 @@ are made as a routine: the counter's statistics decide, and a row they leave amb
 tested by running one task on both models (inbox #900 in freckled-moose).
 
 **The orchestrator grades every finished agent with `tools/agent-stats.py add`** (kind, model, PR,
-rounds, grade; `--redone` when it redid the agent's own conclusion), and the SubagentStop hook
+rounds, grade; `--redone` when it redid the agent's own conclusion), each helper an agent names in
+its report included, and the SubagentStop hook
 (`.claude/hooks/agent-stats.py`) records the tokens and tool calls beside it; `summary` shows what
 each kind and model cost and how it went. The data lives outside the repository, in
 `~/.claude/nappy-agent-stats/` (inbox #900 in freckled-moose): a shared log in git would conflict
@@ -302,8 +303,11 @@ acts as** (always, since an agent with no role named has nothing to check `statu
 role is **committing**'s), its fence, whether the evidence is a still or a burst, whether the
 capture may be invincible, whether this is a local-full-run case, and a paragraph on the other live
 agents and the files they own. **Every brief, a review, measure or design brief included, carries the
-agent contract's rule on Workflows and agents of its own** ("Scope" there): none unless the brief
-names one, with where the player's opt-in is recorded for a Workflow. `references/writing-a-brief.md` says what each of those must say
+agent contract's rule on Workflows and helper agents** ("Scope" there): no Workflow unless the brief
+names one, with where the player's opt-in is recorded, and helpers only in the structure the
+contract gives (one level deep, three at once, the model table's model by task, the engine limit, no
+write outside the parent's worktree). A brief may narrow it, to no helpers at all, and the
+orchestrator counts a helper's game run in the engine limit it plans. `references/writing-a-brief.md` says what each of those must say
 and how a task is sized so that it finishes well under an agent's limit: read it before writing a
 brief.
 
