@@ -33,14 +33,16 @@
 # a path of this repository (a top-level folder's path, or a bare file name with a repository
 # extension) must name a file or a folder, git-ignored ones included (tools/check_doc_paths.py).
 #
-# Four checks are about the queue's layout rather than a sentence, and run on the history too:
+# Five checks are about the queue's layout rather than a sentence, and run on the history too:
 # a name (<date>-<word>-<word>) used for two different things across docs/todo, docs/decisions,
 # docs/review and docs/playtests; a checkbox anywhere under
 # docs/todo/, where finishing an item deletes its file; a link in docs/TODO.md to an entry
 # folder that does not exist; and an entry's band line, which tools/queue.sh --check judges (no
 # `priority:` line opening its README.md, a band outside bug/now/next/later/parked, an `after:` naming
 # neither an open entry nor a closed one's record, an `after:` cycle, a band line below the opening
-# block), so the band set lives in that one script.
+# block), so the band set lives in that one script; and an entry's README that names an item file
+# that is gone, with a line of any queue file that narrates work done (a leading status word, or work
+# merged or built in a PR or a branch), which tools/check_queue_layout.py judges.
 #
 # One check is about the citations of the player's words in CLAUDE.md and the skills, and runs
 # whenever one of them, a playtest or a record is linted: no Markdown link, path or anchor into
@@ -73,7 +75,8 @@ a project-settings save can copy them into project.godot), on a full lint and wh
 docs/decisions, docs/review and docs/playtests (a decision or review item drawn without `--entry`, whose
 heading ends "· not from an entry", beside an entry of the same date and pair is one), a checkbox under docs/todo/, a link in
 docs/TODO.md to an entry folder that does not exist, and every entry's band line (through
-tools/queue.sh --check), and the citations of the player's words in CLAUDE.md and every
+tools/queue.sh --check), a README naming an item file that is gone and a queue line narrating work done
+(tools/check_queue_layout.py; the same scope, the queue's files), and the citations of the player's words in CLAUDE.md and every
 .claude/skills/**/*.md (tools/check_citations.py), and that every method of src/ and tests/ overriding a
 method of a project class carries its `## Overrides Class.method.` doc line and every such line is true
 (tools/check_overrides.py; run on a full lint and when a .gd file is named), that nothing under src/
@@ -593,16 +596,56 @@ lint_doc_paths() {
     fi
 }
 
+# An entry's README names no item file that is gone, and no queue file narrates work done
+# (tools/check_queue_layout.py, under the host's python3). On a full lint it reads the whole queue;
+# given files, the ones of them in an entry's folder.
+lint_queue_layout() {
+    local targets=() f out status
+    if [[ $# -gt 0 ]]; then
+        for f in "$@"; do
+            [[ -f "$f" ]] || continue
+            case "$f" in
+                docs/todo/*/*.md) targets+=("$f") ;;
+            esac
+        done
+        [[ ${#targets[@]} -eq 0 ]] && return
+    fi
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the queue's files and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    if [[ ${#targets[@]} -eq 0 ]]; then
+        out="$(python3 tools/check_queue_layout.py 2>&1)"
+    else
+        out="$(python3 tools/check_queue_layout.py "${targets[@]}" 2>&1)"
+    fi
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            [[ "$line" == tools/check_queue_layout.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+        if [[ -z "$out" ]]; then
+            echo "tools/lint.sh: tools/check_queue_layout.py failed without naming a line" >&2
+            hits=$((hits + 1))
+        fi
+    fi
+}
+
 lint_svgs "$@"
 lint_overrides "$@"
 if [[ $# -eq 0 ]]; then
     lint_closure_writers
     lint_test_paths
     lint_doc_paths
+    lint_queue_layout
 else
     lint_closure_writers "${files[@]}"
     lint_test_paths "${files[@]}"
     lint_doc_paths "${files[@]}"
+    lint_queue_layout "${files[@]}"
 fi
 if [[ $# -eq 0 ]]; then
     lint_citations
