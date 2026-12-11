@@ -4,8 +4,7 @@ The evidence for the queue entry snowy-yak (`docs/todo/2026-12-11-snowy-yak/`): 
 `test_full_run_c` at seed 1234567, day 4, written by an investigation agent on 2026-12-11 for downy-plover's
 audit (its report is report-churn.md in the audit's design folder).
 
-**The claim and its limits.** A charging dog is placed inside her notice radius at control on about 1 in 100 day starts
-of days 4 and 5; the cause is a placement rule the doorstep leaves open. The scans place days and list lethal rows near
+**The claim and its limits.** A charging dog is placed inside her notice radius at control on 1 of 100 day starts at 6c6f90fbf and 1 of 300 on main (days 1 to 5; no rate is claimed from one hit); the cause is a placement rule the doorstep leaves open. The scans place days and list lethal rows near
 her start; none ticks the game, so the catch of seed 5024 day 5 is inferred from seed 1234567 day 4, which was ticked.
 No burst was taken.
 
