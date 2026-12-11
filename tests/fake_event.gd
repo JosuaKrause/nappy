@@ -73,7 +73,8 @@ var emitting := 0.0
 var core_reached := false
 var core_asked: Array[Vector2] = []
 ## What its field is at the top of its beat: `loudest_at()` answers `loudest_rate` for a point within
-## `loudest_reach` of its body and zero beyond, whether it is solid now
+## `loudest_reach` of its body and zero beyond, or, with `loudest_falls_off`, the rate times `1 - (d / reach)^2`
+## at a distance `d` from its body, as a row's field does; whether it is solid now
 ## (`is_solid()`) and the id of its row (`row_id()`).
 ## Whether it is a checkpoint's hut or post she may walk through (`inspects_her()`) and its boom
 ## (`is_a_boom()`).
@@ -81,6 +82,7 @@ var inspecting := false
 var boom := false
 var loudest_rate := 0.0
 var loudest_reach := 0.0
+var loudest_falls_off := false
 var solid := false
 var row_name := ""
 ## The thought its row declares about a thing seen (`thought()`): a thing to avoid with every answer
@@ -372,11 +374,17 @@ func core_reaches(point: Vector2) -> bool:
 	core_asked.append(point)
 	return core_reached
 
-## Answers `loudest_rate` within `loudest_reach` of the body and zero beyond.
+## Answers `loudest_rate` within `loudest_reach` of the body and zero beyond, falling off with the distance
+## squared over the reach squared when `loudest_falls_off` is set.
 ##
 ## Overrides EventInstance.loudest_at.
 func loudest_at(point: Vector2) -> float:
-	return loudest_rate if point.distance_to(body_at) <= loudest_reach else 0.0
+	var distance := point.distance_to(body_at)
+	if distance > loudest_reach:
+		return 0.0
+	if not loudest_falls_off:
+		return loudest_rate
+	return loudest_rate * (1.0 - pow(distance / loudest_reach, 2.0))
 
 ## Overrides EventInstance.inspects_her.
 func inspects_her() -> bool:

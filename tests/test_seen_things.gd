@@ -59,6 +59,7 @@ func run(t: TestRunner) -> void:
 	_test_a_harmless_row_is_never_told_as_noise(t)
 	_test_a_row_is_told_only_by_the_answers_it_declares(t)
 	_test_crossing_answers_where_the_pass_on_the_far_sidewalk_nets_no_rise(t)
+	_test_crossing_reads_the_whole_pass_and_not_the_nearest_point_of_it(t)
 	_test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t)
 	_test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turns_to_it(t)
 
@@ -610,6 +611,29 @@ func _test_crossing_answers_where_the_pass_on_the_far_sidewalk_nets_no_rise(t: T
 				var expected := SeenCase.Kind.CROSS if crossed_for.has(id) and net_is_no_rise else SeenCase.Kind.KEEP_AWAY
 				t.check(_case_of(thing, map) == expected, "'%s' %s at %.1f on the far sidewalk is %s" % [
 						id, "pulsing" if pulsing else "steady", rate, SeenCase.id_of(expected)])
+
+## **The pass's net is the sum along the lane, not the field at its nearest point**: a thing whose field falls off with the
+## distance (as a row's does: `1 - (d / reach)^2`) is heard loudest where the far lane comes nearest it and less along the rest of the
+## lane, so a thing whose nearest point is over the walking decay but whose pass nets no rise is *cross*, and one whose pass nets a
+## rise is *keep away*. The thing stands on her own sidewalk, reaching 200 px: the far lane is 160 px from it, its field there
+## 0.36 of the rate at the nearest point and 0.24 of the rate on average over the lane inside its reach.
+func _test_crossing_reads_the_whole_pass_and_not_the_nearest_point_of_it(t: TestRunner) -> void:
+	var map := _street()
+	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
+	var on_her_lane := _her(7) + Vector2(-16.0, 0.0)
+	# [rate, a beat of this length (zero for a steady thing), expected case, wording]
+	var cases: Array[Array] = [
+		[20.0, 0.0, SeenCase.Kind.CROSS, "steady, 7.2 at the nearest point and 4.8 on average"],
+		[30.0, 0.0, SeenCase.Kind.KEEP_AWAY, "steady, 10.8 at the nearest point and 7.2 on average"],
+		[32.0, 5.0, SeenCase.Kind.CROSS, "pulsing, 7.2 at the nearest point once its beat is averaged and 4.8 along the lane"],
+		[44.0, 5.0, SeenCase.Kind.KEEP_AWAY, "pulsing, 9.9 at the nearest point once its beat is averaged and 6.6 along the lane"],
+	]
+	for one in cases:
+		var thing := _thing(on_her_lane, float(one[0]), 200.0)
+		thing.loudest_falls_off = true
+		thing.pulse_length = float(one[1])
+		thing.thought_spec = Shipped.rows().by_id("homeless_yeller").thought()
+		t.check(_case_of(thing, map) == one[2], "a falling field %s is %s" % [one[3], SeenCase.id_of(one[2])])
 
 ## **A thing that goes away while its thought stands** is given back by the id taken when it was sorted.
 func _test_a_thing_that_goes_away_is_still_given_back(t: TestRunner) -> void:

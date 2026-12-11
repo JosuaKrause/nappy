@@ -287,8 +287,8 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 	return SeenCase.Kind.NONE
 
 ## **What a thing to avoid whose noise reaches her way is to her**: *cross* where its row says crossing the street is an
-## answer to it and the crossing answers (`_crossing_answers()`: the far sidewalk is open and what is heard on it falls faster
-## than she walks), *keep away* otherwise. A row that does not declare an
+## answer to it and the crossing answers (`_crossing_answers()`: a walk past it on the far sidewalk leaves her meter no higher than it
+## began, and that sidewalk is open), *keep away* otherwise. A row that does not declare an
 ## answer is never told by it: a thing that comes at her faster than she walks is never *cross*. How the noise beats is no
 ## part of the answer: bursts do not matter to the player's thought (inbox #2080 in dappled-otter).
 func _answer_to_noise_that_reaches_her(event: EventInstance, thought: ThoughtSpec,
