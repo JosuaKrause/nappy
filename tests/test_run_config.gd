@@ -625,9 +625,11 @@ func _the_screens_answer(t: TestRunner, flagged: bool) -> void:
 			"%s, Q on the title %s" % [label, "does nothing" if flagged else "quits"])
 	UI.push(title, UI.mouse_at(UI.centre(UI.button(title, "Tap")), true))
 	await UI.frames(t, 4)
+	# A press starts the run under the morning fade's black, which closes the title.
+	await Boot.wait_for_the_opening_shot(main)
 	t.check(title.visible == flagged, "%s, a mouse click on the title's tap button %s" % [label,
 			"is not a press" if flagged else "starts the run"])
-	Boot.skip_the_opening_shot(main)
+	await Boot.skip_the_opening_shot(main)
 	if flagged:
 		await Boot.press_title(t, main)
 		t.check(not title.visible, "%s, and a finger on it starts the run" % label)

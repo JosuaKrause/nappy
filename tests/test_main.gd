@@ -596,14 +596,14 @@ func _press_on_the_title(t: TestRunner, main: Boot.MainScript, button_name: Stri
 	await UI.frames(t)
 	UI.push(title, UI.touch_at(UI.centre(UI.button(title, button_name)), true))
 	await UI.frames(t)
-	Boot.skip_the_opening_shot(main)
+	await Boot.skip_the_opening_shot(main)
 
 ## What a player's keys on the title end up as: a run started by a key, in tap mode.
 func _start_by_key(t: TestRunner, main: Boot.MainScript) -> void:
 	(_one(main, "TitleScreen") as TitleScreen).start_requested.emit(
 			ControlsMode.Mode.TAP, true, ControlsMode.Side.LEFT)
 	await UI.frames(t)
-	Boot.skip_the_opening_shot(main)
+	await Boot.skip_the_opening_shot(main)
 
 func _key(code: Key, pressed := true, echo := false) -> InputEventKey:
 	var event := InputEventKey.new()
@@ -1097,7 +1097,7 @@ func _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t: Te
 		if lost_focus:
 			main.get_node("ReturnWindow").notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 		t.check(not pause.is_open(), "no pause opens over the shot")
-		Boot.skip_the_opening_shot(main)
+		await Boot.skip_the_opening_shot(main)
 		await Boot.UI.frames(t)
 		t.check(pause.is_open() == lost_focus,
 				"when the shot ends the pause is %s (focus lost: %s)"
@@ -1121,7 +1121,7 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 	t.check(shot_runs, "the title's press starts the opening shot on the second seed")
 	t.check(Boot.city(main).map().city_seed() == MapCache.of(SECOND_SEED).city_seed(),
 			"the run plays the seed's own city (%d)" % Boot.city(main).map().city_seed())
-	Boot.skip_the_opening_shot(main)
+	await Boot.skip_the_opening_shot(main)
 	booted.free_all()
 	seat.end()
 
@@ -1133,7 +1133,8 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 ## the hand-over no car stands in both, no car appears or vanishes in view on the way, and the
 ## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
 ## the world and drawn on the first frame, through the shot, and out of it a few frames after the
-## hand-over; the veil is over the world until the door has shut and then gone.
+## hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
+## before the hand-over, so no cover is over her first picture.
 func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
@@ -1153,8 +1154,11 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			% squirrels.size())
 	var home := Rect2(Boot.player(main).camera().get_screen_center_position()
 			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
-	var veil := main.get_node_or_null("OpeningVeil") as OpeningVeil
-	t.check(veil != null, "the morning veil stands over the shot")
+	var fade := main.get_node_or_null("MorningFade") as MorningFade
+	t.check(fade != null and (fade.get_node("Cover") as ColorRect).color.a >= 0.95
+			and not Boot.title(main).visible,
+			"the shot's first frame is under the fade's black, and the title is closed")
+	var fade_cover := 1.0
 	var squirrels_every_frame := true
 	var in_home_picture := 0
 	var home_in_view := false
@@ -1163,7 +1167,6 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var most_in_view := 0
 	var frames := 0
 	var frames_with_a_car := 0
-	var strongest := 0.0
 	var before: Dictionary = {}
 	var last_in_view: Dictionary = {}
 	var rest_frames := ceili(OpeningShot.REST_SECONDS * float(Engine.physics_ticks_per_second))
@@ -1200,8 +1203,8 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 		frames += 1
 		if frames > rest_frames and not last_in_view.is_empty():
 			frames_with_a_car += 1
-		if is_instance_valid(veil):
-			strongest = maxf(strongest, (veil.get_node("Cover") as ColorRect).color.a)
+		if is_instance_valid(fade):
+			fade_cover = (fade.get_node("Cover") as ColorRect).color.a
 	t.check(limit > 0 and home_in_view, "the shot ran to its end, and the home block came into view")
 	var share := float(frames_with_a_car) / float(maxi(frames - rest_frames, 1))
 	t.check(share >= 0.5, "a car is in view for most of the pan (%.2f of its frames, up to %d at once)"
@@ -1220,7 +1223,8 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			if ParkPeople.drawn_rect(figure.pose(), figure.position).intersects(group):
 				overlaps += 1
 	t.check(overlaps == 0, "none of the park's people stands where the squirrels do (%d)" % overlaps)
-	t.check(strongest > 0.9 * OpeningVeil.PEAK, "the veil rose to about its peak (%.3f)" % strongest)
+	t.check(not is_instance_valid(fade) or fade.is_queued_for_deletion(),
+			"the fade has lifted by the hand-over, and no cover is over her picture (%.3f)" % fade_cover)
 	await t.get_tree().physics_frame
 	var moved := 0.0
 	var kept := true
@@ -1251,7 +1255,6 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	t.check(in_her_picture == 0,
 			"no car drives into her first picture from the hand-over to a few seconds after the door shuts (%d car-frames)"
 			% in_her_picture)
-	t.check(main.get_node_or_null("OpeningVeil") == null, "the veil is gone once the door has shut")
 	booted.free_all()
 	seat.end()
 
