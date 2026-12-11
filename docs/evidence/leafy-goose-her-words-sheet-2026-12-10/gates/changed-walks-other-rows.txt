@@ -1,0 +1,31 @@
+## d1-mid-instant-line: 13 walks whose other thoughts change (main at ad63282b0 => this branch; the man shouting's own change is in changed-walks-*.txt)
+1 LINE 15: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 71: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 141: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 1005: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 1086: fine_far/market_stall | between/homeless_yeller | cross/dog_walker | keep_away/leaf_blower | way_to_park/-/-  =>  fine_far/market_stall | keep_away/homeless_yeller | cross/dog_walker | cross/leaf_blower | way_to_park/-/-
+1 LINE 1131: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 1133: fine_far/market_stall | between/homeless_yeller | keep_away/dog_walker | way_to_park/-/-  =>  fine_far/market_stall | keep_away/homeless_yeller | cross/dog_walker | way_to_park/-/-
+1 LINE 1166: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 1190: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 1223: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 1230: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 LINE 1266: between/homeless_yeller | keep_away/dog_walker | way_to_park/-/-  =>  keep_away/homeless_yeller | cross/dog_walker | way_to_park/-/-
+1 LINE 1285: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+
+## d1-mid-instant-xh: 12 walks whose other thoughts change (main at ad63282b0 => this branch; the man shouting's own change is in changed-walks-*.txt)
+1 HIS 71: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 HIS 141: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 HIS 1005: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 HIS 1086: fine_far/market_stall | between/homeless_yeller | cross/dog_walker | keep_away/leaf_blower | way_to_park/-/-  =>  fine_far/market_stall | keep_away/homeless_yeller | cross/dog_walker | cross/leaf_blower | way_to_park/-/-
+1 HIS 1131: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 CROSSING 1133: fine_far/market_stall | between/homeless_yeller | keep_away/dog_walker | way_to_park/-/-  =>  fine_far/market_stall | keep_away/homeless_yeller | cross/dog_walker | way_to_park/-/-
+1 HIS 1133: fine_far/market_stall | between/homeless_yeller | keep_away/dog_walker | way_to_park/-/-  =>  fine_far/market_stall | keep_away/homeless_yeller | cross/dog_walker | way_to_park/-/-
+1 HIS 1166: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 HIS 1190: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+1 CROSSING 1266: between/homeless_yeller | keep_away/dog_walker | way_to_park/-/-  =>  keep_away/homeless_yeller | cross/dog_walker | cross/leaf_blower | way_to_park/-/-
+1 HIS 1266: between/homeless_yeller | keep_away/dog_walker | way_to_park/-/-  =>  keep_away/homeless_yeller | cross/dog_walker | cross/leaf_blower | way_to_park/-/-
+1 HIS 1285: fine_far/market_stall | cross/dog_walker | keep_away/leaf_blower | between/homeless_yeller | way_to_park/-/-  =>  fine_far/market_stall | cross/dog_walker | cross/leaf_blower | cross/homeless_yeller | way_to_park/-/-
+
+## d2-line: 0 walks whose other thoughts change (main at ad63282b0 => this branch; the man shouting's own change is in changed-walks-*.txt)
+
