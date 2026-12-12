@@ -163,8 +163,6 @@ def changed_since(root: Path, base: str) -> set[str] | None:
                 "diff",
                 "--raw",
                 "--no-abbrev",
-                "-M",
-                "-C",
                 "--diff-filter=ACMRT",
                 f"{base}...HEAD",
                 "--",
