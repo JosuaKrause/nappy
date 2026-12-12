@@ -16,32 +16,45 @@ reading the evidence:
   "some", "over" or "under" is an estimate and is not read; a count for a part of the folder ("of
   its 40 files, 12 are kept") is not on a footprint line and is not read.
 
-The size of a file and the revision a README names are not checked: no written rule gives a size,
-and a revision named by a README is on a branch that was squash-merged and deleted as often as not,
+The revision named by a README is on a branch that was squash-merged and deleted as often as not,
 so whether it is fetchable depends on the clone that asks.
 
-The folders are read from git (the index, plus files not ignored), never from the disk alone:
-`docs/evidence/` is absent from an agent's sparse worktree and from CI's `gates` job, where a check
-of the disk would pass for want of anything to read. A README is read from the disk when it is
-there, else from the index.
+A third check is about the evidence added from SIZE_RULE_DATE on, and has no exemption list:
 
-This runs under the host's own `python3` (tools/lint.sh calls it), so it stays 3.9-compatible.
+- **its size**: a file is at most MAX_FILE_BYTES (a million bytes) *as stored*, so a `.gz` counts at
+  its compressed size, and a folder has no cap. The player asked for small evidence, a `.gz` as an
+  option, and only what is relevant to the item kept, and said the files already in the repository
+  are left as they are, since a rewritten file is a new blob beside the old one in history and even
+  zipping them would use more space (inbox #2137 in azure-kestrel). The million bytes and the absence
+  of a folder cap are the orchestrating session's choices (golden-owl-olive-bison). What is judged: every
+  file in a folder directly under `docs/evidence/` whose name is dated SIZE_RULE_DATE or later, and, in a
+  pull request, every file the branch added or changed (a rewritten old file is a new blob, so it is
+  held to the cap). `archive/`, the loose files and the folders dated before are not swept.
 
-  uv run python tools/check_evidence_folders.py
-  uv run python tools/check_evidence_folders.py docs/evidence/some-folder-2026-12-01
+What can be sized depends on the clone. A file on the disk, or in the index of a clone that holds its
+blob, is sized from there. CI's `gates` job is a blobless sparse clone that must not download the
+evidence (decision M201), so it sizes the files a pull request changed (`--base`, whose blobs are
+fetched) and, on a push to `main`, the swept files from GitHub's tree of the pushed commit
+(`--github`), which lists each blob's size and downloads none. A base or a tree that cannot be read
+is a failure.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = "docs/evidence"
 RULE_DATE = "2026-10-03"
+MAX_FILE_BYTES = 1_000_000
+SIZE_RULE_DATE = "2026-12-12"  # the day the size cap landed; older evidence is not swept
 ACCEPTED = re.compile(r"^(README\.md|GENERATION\.md|manifest\.(md|json|txt))$", re.IGNORECASE)
 DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 NUMBERS = {
@@ -87,6 +100,176 @@ def tracked_files(root: Path) -> list[str]:
             return sorted(p.relative_to(root).as_posix() for p in (root / EVIDENCE).rglob("*") if p.is_file())
         found |= {line for line in listed.stdout.splitlines() if line}
     return sorted(found)
+
+
+def index_blobs(root: Path) -> dict[str, str]:
+    """The object of each file under docs/evidence/ in the index, by path (stage 0)."""
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "--cached", "-s", "--", EVIDENCE],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return {}
+    blobs: dict[str, str] = {}
+    for line in listed.stdout.splitlines():
+        meta, _, rel = line.partition("\t")
+        fields = meta.split()
+        if len(fields) == 3 and fields[2] == "0":
+            blobs[rel] = fields[1]
+    return blobs
+
+
+def object_sizes(root: Path, shas: list[str], fetch: bool) -> dict[str, int]:
+    """The size of each object in `shas` the repository holds; `fetch` lets a partial clone fetch the rest."""
+    if not shas:
+        return {}
+    env = dict(os.environ)
+    if not fetch:
+        env["GIT_NO_LAZY_FETCH"] = "1"
+    try:
+        asked = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "--batch-check=%(objectname) %(objectsize)"],
+            input="\n".join(shas) + "\n",
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        )
+    except OSError:
+        return {}
+    sizes: dict[str, int] = {}
+    for line in asked.stdout.splitlines():
+        sha, _, size = line.partition(" ")
+        if size.isdigit():
+            sizes[sha] = int(size)
+    return sizes
+
+
+def changed_since(root: Path, base: str) -> set[str] | None:
+    """The files under docs/evidence/ that HEAD added or changed since `base` and whose blob `base` does not hold.
+
+    A move, a copy or a change of mode alone writes no new blob, so the file is not listed: only a blob that
+    is new beside the old ones in history counts as evidence added. None when it cannot be told.
+    """
+    try:
+        diffed = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(root),
+                "diff",
+                "--raw",
+                "--no-abbrev",
+                "--diff-filter=ACMRT",
+                f"{base}...HEAD",
+                "--",
+                EVIDENCE,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if diffed.returncode != 0:
+        return None
+    candidates: dict[str, str] = {}
+    for line in diffed.stdout.splitlines():
+        meta, _, paths = line.partition("\t")
+        fields = meta.lstrip(":").split()
+        if len(fields) < 5 or not paths:
+            continue
+        old_sha, new_sha = fields[2], fields[3]
+        if new_sha != old_sha:
+            candidates[paths.split("\t")[-1]] = new_sha
+    if not candidates:
+        return set()
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(root), "ls-tree", "-r", base, "--", EVIDENCE],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if listed.returncode != 0:
+        return None
+    held = {line.partition("\t")[0].split()[2] for line in listed.stdout.splitlines() if line.count(" ") >= 2}
+    return {path for path, sha in candidates.items() if sha not in held}
+
+
+def gh_api(path: str) -> dict[str, Any]:
+    """The JSON of one GitHub API read through `gh`, or a RuntimeError saying why there is none."""
+    try:
+        done = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=False)
+    except OSError as error:
+        raise RuntimeError(f"gh could not be run: {error}") from error
+    if done.returncode != 0:
+        raise RuntimeError(f"gh api {path} failed: {done.stderr.strip() or done.stdout.strip()}")
+    try:
+        body = json.loads(done.stdout)
+    except ValueError as error:
+        raise RuntimeError(f"gh api {path} did not answer JSON") from error
+    if not isinstance(body, dict):
+        raise RuntimeError(f"gh api {path} did not answer an object")
+    return body
+
+
+def github_sizes(repo: str, commit: str) -> dict[str, int]:
+    """The size of every file under docs/evidence/ in `commit` of `repo` (OWNER/NAME), read from GitHub's tree.
+
+    The tree lists each blob's size, so no blob is downloaded. A tree GitHub cut short (its `truncated`
+    flag) is a RuntimeError, not a partial answer: a file past the cut would go unsized.
+    """
+    node = gh_api(f"repos/{repo}/git/commits/{commit}")["tree"]
+    tree = gh_api(f"repos/{repo}/git/trees/{node['sha']}")
+    for part in EVIDENCE.split("/"):
+        entry = next((e for e in tree.get("tree", []) if e.get("path") == part and e.get("type") == "tree"), None)
+        if entry is None:
+            raise RuntimeError(f"the tree of {commit} has no {part}/")
+        last = part == EVIDENCE.split("/")[-1]
+        tree = gh_api(f"repos/{repo}/git/trees/{entry['sha']}" + ("?recursive=1" if last else ""))
+    if tree.get("truncated"):
+        raise RuntimeError(f"GitHub cut the tree of {EVIDENCE}/ short, so not every file is sized")
+    return {f"{EVIDENCE}/{e['path']}": int(e["size"]) for e in tree.get("tree", []) if e.get("type") == "blob"}
+
+
+def file_sizes(root: Path, files: list[str], fetch: set[str], remote: dict[str, int] | None = None) -> dict[str, int]:
+    """The size as stored of each file in `files` whose size can be read: on the disk, else in the index.
+
+    A file whose blob the clone does not hold is left out, unless it is in `fetch`, whose blobs are fetched.
+    With `remote` (the sizes GitHub's tree gives) a file off the disk is read from it and the clone's own
+    objects are not asked.
+    """
+    sizes: dict[str, int] = {}
+    absent: list[str] = []
+    for rel in files:
+        path = root / rel
+        if path.is_file():
+            sizes[rel] = path.stat().st_size
+        else:
+            absent.append(rel)
+    if not absent:
+        return sizes
+    if remote is not None:
+        sizes.update({rel: remote[rel] for rel in absent if rel in remote})
+        return sizes
+    blobs = index_blobs(root)
+    held = object_sizes(root, [blobs[rel] for rel in absent if rel in blobs and rel not in fetch], False)
+    wanted = object_sizes(root, [blobs[rel] for rel in absent if rel in blobs and rel in fetch], True)
+    for rel in absent:
+        sha = blobs.get(rel)
+        if sha is None:
+            continue
+        if rel in fetch and sha in wanted:
+            sizes[rel] = wanted[sha]
+        elif sha in held:
+            sizes[rel] = held[sha]
+    return sizes
 
 
 def footprint_lines(root: Path, readmes: list[str]) -> dict[str, list[tuple[int, str]]]:
@@ -171,9 +354,58 @@ def check_folder(name: str, files: list[str], footprints: dict[str, list[tuple[i
     return failures
 
 
-def check(root: Path, only: list[str] | None = None) -> list[str]:
-    """Every failure in the checkout at `root`, over the folders named in `only` or all of them."""
-    folders = folders_of(tracked_files(root))
+def swept(rel: str) -> bool:
+    """Whether a file is sized though no pull request changed it: its folder is dated SIZE_RULE_DATE or later."""
+    parts = rel.split("/")
+    dated = DATE.search(parts[2]) if len(parts) > 3 else None
+    return dated is not None and dated.group(1) >= SIZE_RULE_DATE
+
+
+def check_sizes(root: Path, files: list[str], fetch: set[str], remote: dict[str, int] | None = None) -> list[str]:
+    """Every file of `files` that is over MAX_FILE_BYTES as stored, by path.
+
+    With `remote`, a file the checkout lacks that the remote sizes do not list is a failure too.
+    """
+    failures: list[str] = []
+    sized = file_sizes(root, files, fetch, remote)
+    if remote is not None:
+        failures += [
+            f"{rel}: GitHub's tree lists no size for it, so it is not judged" for rel in files if rel not in sized
+        ]
+    for rel, size in sorted(sized.items()):
+        if size > MAX_FILE_BYTES:
+            failures.append(
+                f"{rel}: {size:,} bytes as stored, over the {MAX_FILE_BYTES:,}-byte cap of a file under {EVIDENCE}/"
+                " (gzip text, crop or shrink a picture, or drop a file the README does not rely on)"
+            )
+    return failures
+
+
+def check(root: Path, only: list[str] | None = None, base: str | None = None, github: str | None = None) -> list[str]:
+    """Every failure in the checkout at `root`, over the folders named in `only` or all of them.
+
+    `base` names the revision the checkout branched from: the blobs of the files changed since it are
+    fetched when the clone lacks them, so that their sizes are judged too. `github` (OWNER/NAME@COMMIT)
+    sizes every file off the disk from GitHub's tree of that commit instead, the sweep of a push to
+    `main`, which downloads no blob.
+    """
+    every = tracked_files(root)
+    fetch: set[str] = set()
+    remote: dict[str, int] | None = None
+    if github is not None:
+        repo, _, commit = github.partition("@")
+        if not repo or not commit:
+            return [f"{EVIDENCE}: --github takes OWNER/NAME@COMMIT, not {github!r}"]
+        try:
+            remote = github_sizes(repo, commit)
+        except (RuntimeError, KeyError, ValueError) as error:
+            return [f"{EVIDENCE}: cannot read the file sizes of {commit} from GitHub: {error}"]
+    if base is not None:
+        changed = changed_since(root, base)
+        if changed is None:
+            return [f"{EVIDENCE}: cannot tell what changed since {base}, so the sizes of a new file are not judged"]
+        fetch = changed
+    folders = folders_of(every)
     names = sorted(folders)
     if only is not None:
         wanted = set(only)
@@ -183,7 +415,13 @@ def check(root: Path, only: list[str] | None = None) -> list[str]:
     failures: list[str] = []
     for name in names:
         failures += check_folder(name, folders[name], footprints)
-    return failures
+    wanted_names = set(only) if only is not None else None
+    sized = [
+        rel
+        for rel in every
+        if (wanted_names is None or rel.split("/")[2] in wanted_names) and (rel in fetch or swept(rel))
+    ]
+    return failures + check_sizes(root, sized, fetch, remote)
 
 
 def folder_name(arg: str) -> str:
@@ -198,17 +436,35 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="tools/check_evidence_folders.py",
         description="Fails an evidence folder directly under docs/evidence/ (not archive/) that is dated on or "
-        "after " + RULE_DATE + " and has no README.md, GENERATION.md or manifest, and a README footprint line "
-        "whose 'N files' is not the folder's file count. Reads the folders from git, so a sparse checkout "
-        "reads the same as a full one. Given folders or files in them, reads only those folders.",
-        epilog="example: uv run python tools/check_evidence_folders.py docs/evidence/some-folder-2026-12-01",
+        "after " + RULE_DATE + " and has no README.md, GENERATION.md or manifest, a README footprint line "
+        "whose 'N files' is not the folder's file count, and any file over "
+        + f"{MAX_FILE_BYTES:,}"
+        + " bytes as stored in a folder dated "
+        + SIZE_RULE_DATE
+        + " or later or added or changed since --base. Reads the folders from git, so a sparse "
+        "checkout reads the same as a full one; a file whose blob the clone lacks is not sized unless --base "
+        "names the files to fetch. Given folders or files in them, reads only those folders.",
+        epilog="example: uv run python tools/check_evidence_folders.py --base origin/main "
+        "docs/evidence/some-folder-2026-12-01",
         allow_abbrev=False,
     )
     parser.add_argument("--root", type=Path, default=ROOT, help="the checkout to read (default: this one)")
+    parser.add_argument(
+        "--base",
+        metavar="REF",
+        help="the revision this checkout branched from: also size the files changed since it, fetching their "
+        "blobs if the clone lacks them (default: only files the clone holds are sized)",
+    )
+    parser.add_argument(
+        "--github",
+        metavar="OWNER/NAME@COMMIT",
+        help="size the swept files the checkout lacks from GitHub's tree of that commit, which lists each blob's size "
+        "and downloads none: the sweep of a push to main (needs gh and a token; a failure to read it is a failure)",
+    )
     parser.add_argument("paths", nargs="*", help="evidence folders (or files in them) to read (default: all)")
     args = parser.parse_args(argv)
     only = [folder_name(arg) for arg in args.paths] if args.paths else None
-    failures = check(args.root.resolve(), only)
+    failures = check(args.root.resolve(), only, args.base, args.github)
     for failure in failures:
         print(failure)
     if failures:

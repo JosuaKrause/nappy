@@ -161,7 +161,11 @@ jobs:
             /docs/evidence/m159-event-shape-cache-2026-09-29/measure-native.py
             /docs/evidence/m159-danger-prediction-reuse-2026-09-29/measure-native.py
 
+      # On a push to main the evidence's size cap is read from GitHub's tree of the pushed commit
+      # (tools/check_evidence_folders.py --github), which needs gh's token and downloads no blob.
       - name: Lint the docs
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: ./tools/lint.sh
 
       # Needs nothing but bash and the scripts under test -- no uv, no real Godot binary (it

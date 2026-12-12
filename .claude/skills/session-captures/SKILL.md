@@ -15,6 +15,13 @@ description: Where gameplay stills, bursts and run folders are kept as evidence,
   build, seed, route and presentation state.
 - **Retain what the run was meant to show**, with contradictory results and failed trials, and
   leave the rest in scratch space.
+- **Evidence is kept small**: only what is relevant to the item, and a `.gz` is an option for text
+  (inbox #2137 in azure-kestrel). The evidence already in the repository is left as it is: a rewritten
+  file is a new blob beside the old one, so shrinking or zipping it only adds space (the same note). New
+  evidence is at most 1 MB per file as stored (a `.gz` at its compressed size), a folder has no cap of its
+  own and no list exempts a file; those are the orchestrating session's choices, open to the player's
+  overturn (golden-owl-olive-bison). `tools/lint.sh` fails a file over the cap in a folder dated 2026-12-12
+  or later, or that a pull request adds or changes (`tools/check_evidence_folders.py`).
 - **A new evidence folder carries a README or manifest**: the claim, its limits, the source
   revision, the command and settings. `tools/lint.sh` fails a folder with none, and a README
   footprint line whose file count is not the folder's (`tools/check_evidence_folders.py`).
@@ -51,7 +58,8 @@ is headless, report it instead of fabricating a frame.
 **Retain what the run or rig was meant to show, not everything it happened to write.** Keep the
 stills, burst frames, timing sidecars, maps or log excerpts that support the intended claim and its
 limits. Keep relevant primary player evidence, contradictory results and failed trials; selection
-must not turn mixed evidence into a clean success. Leave unrelated automatic screenshots, generic
+must not turn mixed evidence into a clean success. What is kept is also small: a log is gzipped where a `.gz` serves and only what is relevant is kept
+(inbox #2137 in azure-kestrel), within the 1 MB a new file may be as stored (golden-owl-olive-bison). Leave unrelated automatic screenshots, generic
 boot output, irrelevant logs and redundant copies in scratch space. A complete `run.log` belongs
 only when its ordered behavior, non-replayable player input, diagnostics or otherwise unrecorded
 provenance supports the claim.

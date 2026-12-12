@@ -39,8 +39,12 @@
 #
 # One check reads the evidence folders (tools/check_evidence_folders.py): every folder directly under
 # docs/evidence/ (not archive/) dated on or after the day the README rule landed holds a README.md,
-# GENERATION.md or manifest, and the "N files" of a README's footprint line is the folder's count. It reads
-# the folders from git, so a sparse checkout, where docs/evidence/ is absent, reads the same as a full one.
+# GENERATION.md or manifest, and the "N files" of a README's footprint line is the folder's count; and no
+# file is over 1 MB as stored in a folder dated 2026-12-12 or later, or added or changed by the pull request
+# (evidence from before that day, archive/ and the loose files are left as they are, unless a pull request
+# rewrites one). It reads the folders from git, so a sparse checkout, where docs/evidence/ is absent, reads
+# the same as a full one; a clone that lacks the blobs (CI's gates job) sizes a pull request's changed files,
+# named by --base origin/$GITHUB_BASE_REF, and on a push to main the dated folders' files from GitHub's tree.
 #
 # Five checks are about the queue's layout rather than a sentence, and run on the history too:
 # a name (<date>-<word>-<word>) used for two different things across docs/todo, docs/decisions,
@@ -96,8 +100,10 @@ that no doc or .gd comment names a tests/ file that does not exist (tools/check_
 full lint over everything it covers, else over the named files it covers), and that no governed doc
 names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope), and that every
 evidence folder directly under docs/evidence/ dated on or after the day the README rule landed has a README or manifest and
-no README footprint line states a wrong file count (tools/check_evidence_folders.py; on a full lint over all folders, else over
-the folders of the named files under docs/evidence/), and that no committed doc names a path only one machine has (a /Users/<name>, /tmp/,
+no README footprint line states a wrong file count and no file is over 1 MB as stored in a folder dated 2026-12-12 or later or
+added or changed by the pull request, older evidence being left as it is (tools/check_evidence_folders.py;
+on a full lint over all folders, else over the folders of the named files under docs/evidence/; in a pull request's CI run the
+sizes of the files it changed are read as well, where the clone lacks the blobs, and on a push to main the dated folders' files are sized from GitHub's tree), and that no committed doc names a path only one machine has (a /Users/<name>, /tmp/,
 /private/tmp/, /private/var/ or /var/folders/ path, $CLAUDE_JOB_DIR, or a file inside the git-ignored .claude/briefs/) in
 README.md, docs/*.md but DECISIONS.md, docs/decisions/, docs/review/ and the queue's files (tools/check_local_paths.py; on a full lint over all
 of them, else over the named files it covers). Given file arguments, scans only those --
@@ -653,13 +659,24 @@ lint_queue_layout() {
 
 # Every evidence folder has a README or manifest and a true footprint count
 # (tools/check_evidence_folders.py, under the host's python3, reading the folders from git). On a full
-# lint it reads every folder; given files, the folders of those of them under docs/evidence/.
+# lint it reads every folder; given files, the folders of those of them under docs/evidence/. The size cap
+# needs a blob a partial clone does not hold, so CI reads it one of two ways and neither is skipped quietly:
+# in a pull request's run (GITHUB_BASE_REF set) it sizes the files the pull request changed since
+# origin/$GITHUB_BASE_REF, whose blobs are fetched, and a base that does not resolve is a failure; in a
+# push's run (GITHUB_EVENT_NAME is push, with GITHUB_REPOSITORY and GITHUB_SHA) it sizes the files of the folders
+# dated 2026-12-12 or later from GitHub's tree of the pushed commit, which downloads no blob (it needs gh and
+# GH_TOKEN, and a tree it cannot read is a failure). A pull request's changed files are judged wherever they are.
 lint_evidence_folders() {
-    local targets=() f out status
+    local targets=() flags=() f out status
+    if [[ "${GITHUB_EVENT_NAME:-}" == push && -n "${GITHUB_REPOSITORY:-}" && -n "${GITHUB_SHA:-}" ]]; then
+        flags+=(--github "${GITHUB_REPOSITORY}@${GITHUB_SHA}")
+    elif [[ -n "${GITHUB_BASE_REF:-}" ]]; then
+        flags+=(--base "origin/${GITHUB_BASE_REF}")
+    fi
     if [[ $# -gt 0 ]]; then
         for f in "$@"; do
             case "$f" in
-                docs/evidence/*/*) targets+=("$f") ;;
+                docs/evidence/*) targets+=("$f") ;;
             esac
         done
         [[ ${#targets[@]} -eq 0 ]] && return
@@ -670,9 +687,9 @@ lint_evidence_folders() {
         return
     fi
     if [[ ${#targets[@]} -eq 0 ]]; then
-        out="$(python3 tools/check_evidence_folders.py 2>&1)"
+        out="$(python3 tools/check_evidence_folders.py ${flags[@]+"${flags[@]}"} 2>&1)"
     else
-        out="$(python3 tools/check_evidence_folders.py "${targets[@]}" 2>&1)"
+        out="$(python3 tools/check_evidence_folders.py ${flags[@]+"${flags[@]}"} "${targets[@]}" 2>&1)"
     fi
     status=$?
     if [[ "$status" -ne 0 ]]; then
