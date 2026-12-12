@@ -11,6 +11,7 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 
 func run(t: TestRunner) -> void:
 	_test_a_dark_junction_is_negotiated(t)
+	_test_amber_is_a_clearance_period(t)
 
 ## With no light, nothing but the crowd's own box rule decides a spine junction: a car with nobody
 ## crossing is let through on the spine exactly as on a side street, rather than held at a red that no
@@ -32,3 +33,54 @@ func _test_a_dark_junction_is_negotiated(t: TestRunner) -> void:
 	t.check(not signals.is_signalled(junction),
 			"a dark one is left to the crowd's own give-way, the same as a side street's")
 	t.check(signals.has_lights(junction), "though its lights still stand there")
+
+## **Amber is a clearance period** (the crowd-traffic skill's signals contract): the arm that is
+## losing its green shows amber, and the crossing arm stays red through it, so a car that was too
+## close to stop has the amber to clear the box before anybody crosses its path. Two arms are never
+## green together, and whenever one arm turns green the other has been off green for at least an
+## amber, over two whole cycles at a spine junction.
+func _test_amber_is_a_clearance_period(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var signals := TrafficSignals.new(map)
+	var junction := Vector2i(map.main_road_corridor(), 3)
+	var step := 0.05
+	var cycle := Tuning.signal_cycle_seconds()
+	# Time of the last green of each arm (index 0 the main arm, 1 the side street's), -INF before.
+	var last_green: Array[float] = [-INF, -INF]
+	var both_green := 0
+	var crossing_green_in_amber := 0
+	var green_too_soon := 0
+	var ambers: Array[int] = [0, 0]
+	var now := 0.0
+	while now < 2.0 * cycle:
+		var main_green := signals.green_for(junction, true)
+		var side_green := signals.green_for(junction, false)
+		if main_green and side_green:
+			both_green += 1
+		if (signals.amber_for(junction, true) and side_green) \
+				or (signals.amber_for(junction, false) and main_green):
+			crossing_green_in_amber += 1
+		if signals.amber_for(junction, true):
+			ambers[0] += 1
+		if signals.amber_for(junction, false):
+			ambers[1] += 1
+		# An arm turning green needs the other arm to have been off green for an amber, less one
+		# sample of the clock's step.
+		if main_green and now - last_green[1] < Tuning.SIGNAL_AMBER_SECONDS - step:
+			green_too_soon += 1
+		if side_green and now - last_green[0] < Tuning.SIGNAL_AMBER_SECONDS - step:
+			green_too_soon += 1
+		if main_green:
+			last_green[0] = now
+		if side_green:
+			last_green[1] = now
+		signals.advance(step)
+		now += step
+	t.check(ambers[0] > 0 and ambers[1] > 0,
+			"each arm shows an amber before its red (%d and %d samples)" % [ambers[0], ambers[1]])
+	t.check(both_green == 0, "the two arms are never green together (%d samples)" % both_green)
+	t.check(crossing_green_in_amber == 0,
+			"the crossing arm stays red through an arm's amber (%d samples)" % crossing_green_in_amber)
+	t.check(green_too_soon == 0,
+			"an arm turns green only an amber after the other left its green (%d samples)"
+			% green_too_soon)
