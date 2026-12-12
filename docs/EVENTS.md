@@ -1671,6 +1671,17 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   its lesson streets and their junction boxes, and of the streets the route leaves open and their far
   boxes (the street along its park, and on day 2 day 1's park street too), is drawn empty at dawn. *Proposed, not asked for:*
   the orchestrator's reading (gentle-owl #1253), open to the player's correction.
+  **Once the lessons stand, no row drawn afterwards is loud on lesson (3)'s street or on the junction
+  box at either end of it** (`TutorialRoute.quiet_ground()`, `QuietGroundRule`, told to the day's rules
+  by the tutorial's phase, `StreetInvalidation.keep_quiet()`). Loud is over the walking decay at the
+  top of the row's pulse (`EventDef.loud_within()`, 5.2 tiles for a leaf blower). A leaf blower drawn
+  for a side street beside one of those boxes stands from the sixth of the street's eight tiles on or
+  nowhere, so the player who answers the dog walker's thought by crossing is not met by a noise no
+  thought named. The lessons stand first and may be loud there; the seals, the pigeons and what a
+  phase before the tutorial stands are not judged. Day 2 has no lesson (3), so it is not changed.
+  *Proposed, not asked for:* the ground is the narrowest that mends it, a reading of gentle-owl #1253
+  (placement off the route happens normally), which it narrows, open to the player's overturn; whether
+  the same ground covers the whole route past the first block is the player's question.
 - **The director holds its bag on the route, and lesson (3)'s street sends the two dog walkers.**
   While she is on the route, or on ground that touches the tutorial park (the sidewalk along it, her
   last steps to the grass), and has not yet stood in the park, and on her walk home until
@@ -1747,7 +1758,8 @@ Each item quotes the code on this branch.
    a day none of the sidewalk below its door can be reached: it stands where the run's fire
    burned, which passes unasked. The other siting that draws nothing is the fire lit at dusk on a
    won day, after which nothing draws. Today's placement rules are the invalidation,
-   one class each (`StreetRule`: the calm she has not used, a door's clear ground, her line from a
+   one class each (`StreetRule`: the calm she has not used, a door's clear ground, the ground a tutorial
+   route keeps quiet once its lessons stand (`QuietGroundRule`), her line from a
    route's junction box onto the sidewalks she walks, her walked sidewalk, a pacing beat's opening
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
    routes kept open past the bodies drawn on it, on a day's walk the main road's carriageway kept

@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_her_front_step_is_ground_the_route_starts_on(t)
 	_test_beside_the_park_is_the_park_and_a_street_round_it(t, map, route)
 	_test_the_lessons_stand_on_the_streets_the_layout_names(t, map)
+	_test_the_quiet_ground_is_lesson_three_s_street_and_the_box_at_each_end(t, map)
 	_test_she_is_coming_to_lesson_threes_street_from_her_front_step_on_her_way_out(t, map)
 	_test_the_line_crosses_lesson_fours_street_and_ends_beside_the_park(t, map)
 	_test_the_steps_short_of_a_lessons_street_count_to_its_end(t, map)
@@ -315,10 +316,36 @@ func _test_a_zone_block_of_the_park(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------- lessons ---
 
+## **The ground no row drawn after the lessons may be loud on** is the street lesson (3) is met on and
+## the junction box at each of its two ends, as the lattice draws them: her box onto it and the
+## box she leaves it by. A route whose layout has no lesson (3) answers none, whether it is day 2's table or
+## day 1's with the lesson on a street the route does not have.
+func _test_the_quiet_ground_is_lesson_three_s_street_and_the_box_at_each_end(t: TestRunner,
+		map: CityMap) -> void:
+	var route := _lesson_route(map)
+	var street := route.lesson_streets()[1]
+	t.check(route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
+			street.tile_rect().get_center()),
+			"the guard that the street the cases name is the one lesson (3) stands on")
+	var wanted: Array[Rect2i] = [street.tile_rect(),
+			CityMap.junction_box_rect(Vector2i(2, 3)), CityMap.junction_box_rect(Vector2i(3, 3))]
+	t.check(route.quiet_ground() == wanted,
+			"the quiet ground is lesson (3)'s street and the box at each end of it (got %s)"
+			% [route.quiet_ground()])
+	var second := _lesson_route(map, false,
+			TutorialLessons.layout_for(DaySpec.TutorialWalk.SECOND))
+	t.check(second.quiet_ground().is_empty(),
+			"day 2's table has no lesson (3), so it keeps no ground quiet")
+	var absent := _lesson_route(map, false, TutorialLessons.Layout.new(
+			{TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM: 9}))
+	t.check(absent.quiet_ground().is_empty(),
+			"a route with lesson (3) on a street it does not have keeps none quiet")
+
 ## A route of four lesson streets with day 1's lessons (`TutorialLessons.layout_for()`): south from
 ## (2, 2), east twice, south, ending at (4, 4), the park's north-west corner, the park street going on
 ## south along its west side; `first` puts one more lesson street before them, south from (2, 1).
-static func _lesson_route(map: CityMap, first := false) -> TutorialRoute:
+static func _lesson_route(map: CityMap, first := false,
+		layout := TutorialLessons.layout_for(DaySpec.TutorialWalk.FIRST)) -> TutorialRoute:
 	var junctions: Array[Vector2i] = [Vector2i(2, 2), Vector2i(2, 3), Vector2i(3, 3),
 			Vector2i(4, 3), Vector2i(4, 4)]
 	if first:
@@ -329,7 +356,7 @@ static func _lesson_route(map: CityMap, first := false) -> TutorialRoute:
 	return TutorialRoute.new(map, _arm_of(map, junctions[0], junctions[0] + Vector2i.LEFT),
 			streets, junctions, Vector2i(4, 4), CityMap.block_rect(Vector2i(4, 4)),
 			_arm_of(map, Vector2i(4, 4), Vector2i(4, 5)), [] as Array[StreetNetwork.Segment],
-			Rect2i(), TutorialLessons.layout_for(DaySpec.TutorialWalk.FIRST))
+			Rect2i(), layout)
 
 static func _arm_of(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
 	for segment in map.street_network().at_junction(junction):

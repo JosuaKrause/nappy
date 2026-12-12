@@ -11,7 +11,8 @@ extends RefCounted
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
 ## time (`DaySpec.notices_one_at_a_time()`) and its walk kept open (`DaySpec.keeps_her_walk_open()`), its
-## own stricter rule in place of the one sidewalk.
+## own stricter rule in place of the one sidewalk. A tutorial day's dawn tells them one more once its
+## lessons stand: the ground no row drawn after them may be loud on (`keep_quiet()`, `QuietGroundRule`).
 ##
 ## `room()` answers what a placement weighs a candidate by: `-INF` where a rule refuses it, else the
 ## room round it among what the walk has placed (`room_around()`, `INF` where it
@@ -32,7 +33,9 @@ var _refusals := {}
 ## asks none of the route rules): `leave_alone` the calm ground she
 ## has not used, `doors` where the region doors' bodies stand, `one_notice` the plan builder where
 ## the spec keeps one waiting guard's notice at a time (it says where each band stands), else null,
-## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question.
+## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question;
+## it belongs to the escape alone (`DaySpec.keeps_her_walk_open()`), which walks no tutorial route, so
+## the quiet ground (`keep_quiet()`) and the walk's rule never meet.
 ## `boxes` is the day's one reading of the plans' boxes where a caller keeps one for the same plans
 ## (`WalkSiting.plan_boxes()`, which the director reads too), else this makes its own.
 ## `keeps_the_main_road_open` is the walk's own answer, `not
@@ -58,6 +61,19 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		_rules.append(OneNoticeRule.new(one_notice))
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
+
+## **From here on no row may be loud on `ground`** (world rects, `QuietGroundRule`). Said by the
+## dawn phase that has stood what the ground is kept for, so those rows were judged without it.
+## Said at most once a day, between two asks and never during one. The rules only gain a refusal
+## by it: what was refused before it stays refused, so a refusal remembered by the ground alone
+## (`RuledLocationGround`) stays exact.
+func keep_quiet(ground: Array[Rect2]) -> void:
+	assert(not _keeps_quiet, "the quiet ground is told once a day")
+	_keeps_quiet = true
+	_rules.append(QuietGroundRule.new(ground))
+
+## Whether `keep_quiet()` has been said.
+var _keeps_quiet := false
 
 ## **Has every rule do now what its first ask would do later** (`StreetRule.prepare()`), at a moment
 ## the caller picks. Said as often as the caller likes: a rule keeps what it worked out.

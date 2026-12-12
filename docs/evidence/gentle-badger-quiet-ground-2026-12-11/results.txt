@@ -1,0 +1,101 @@
+gentle-badger: what the branch measured. Branch head 30f2c13db (the probe lines of probes/probe-only.patch are diagnostic and print only) against main 29502d1c8; the main runs are the kept runs of docs/evidence/curly-llama-design-2026-12-11/ (the LINE and CROSSING and HIS walkers, the patch's diag lines, no rule) and, for the dawn's placements, this design's d1-base-his runs of main. Every block below is the output of the command above it, run from probes/ with R = the branch's three runs (chain.sh, files d1-base-line-crossing-his-<range>.txt), CL = the curly-llama runs. The raw runs (about 100 MB) stay in scratch.
+
+=== 1. The gate. Day 1, 450 seeds (1-150, 1000-1299): a leaf blower's noise over the walking decay, from the dog walker's thought going up to 3 s after, with no leaf blower thought before it
+branch:  node count.js gate R/*.txt   (summarized per walker)
+LINE      walks 450 | leaf blower noise over the decay from his thought up to 3 s after, no leaf blower thought before: n 0 (over 10 points 0) | other rows in that window {} | leaf blower landings with no thought, whole walk: {"grazes":33,"walks":33,"over10":11,"before":5,"under":0,"after":28}
+CROSSING  walks 450 | leaf blower noise over the decay from his thought up to 3 s after, no leaf blower thought before: n 0 (over 10 points 0) | other rows in that window {"pigeon_flock":{"walks":1,"over10":0,"max":0.09}} | leaf blower landings with no thought, whole walk: {"grazes":36,"walks":36,"over10":11,"before":5,"under":0,"after":31}
+HIS       walks 450 | leaf blower noise over the decay from his thought up to 3 s after, no leaf blower thought before: n 0 (over 10 points 0) | other rows in that window {} | leaf blower landings with no thought, whole walk: {"grazes":33,"walks":33,"over10":11,"before":5,"under":0,"after":28}
+main:    node count.js gate CL/d1-mid-instant-line-diag-*.gz CL/d1-mid-instant-xh-diag-*.gz
+LINE      walks 450 | same window: n 1 (over 10 points 1) | leaf blower landings with no thought, whole walk: {"grazes":75,"walks":74,"over10":25,"before":5,"under":1,"after":69}
+CROSSING  walks 450 | same window: n 78 (over 10 points 25) | leaf blower landings with no thought, whole walk: {"grazes":154,"walks":144,"over10":49,"before":5,"under":78,"after":71}
+HIS       walks 450 | same window: n 47 (over 10 points 20) | leaf blower landings with no thought, whole walk: {"grazes":83,"walks":74,"over10":31,"before":5,"under":47,"after":31}
+
+=== 2. The branch against the design's scratch runs of the same ground (ends3), every walk's SHOWS, GRAZE and DOGTHOUGHT lines
+node count.js same R/*.txt -- DP/runs/d1-ends3-line-crossing-his-*.txt
+{"compared":1350,"same":1350,"differ":0,"which":[]}
+
+=== 3. The dog walker sent more than 0.3 s after the mark (count.js sent; ranges that have none are left out)
+branch:
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 2: 1108 (3.0 s), 1142 (3.0 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] CROSSING, 150 walks: sent on 150; sent more than 0.3 s after the mark on 2: 1108 (3.0 s), 1142 (3.0 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] HIS, 150 walks: sent on 150; sent more than 0.3 s after the mark on 2: 1108 (3.0 s), 1142 (3.0 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 4: 1179 (3.0 s), 1197 (3.0 s), 1210 (3.0 s), 1252 (3.0 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] CROSSING, 150 walks: sent on 150; sent more than 0.3 s after the mark on 4: 1179 (3.0 s), 1197 (3.0 s), 1210 (3.0 s), 1252 (3.0 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] HIS, 150 walks: sent on 150; sent more than 0.3 s after the mark on 4: 1179 (3.0 s), 1197 (3.0 s), 1210 (3.0 s), 1252 (3.0 s); never sent: none
+main (LINE walker; the crossing and his-side walkers' runs give the same):
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 1: 27 (3.4 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 3: 1108 (3.0 s), 1129 (3.4 s), 1142 (3.0 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 6: 1179 (3.0 s), 1197 (3.0 s), 1210 (3.0 s), 1252 (3.0 s), 1266 (3.4 s), 1279 (3.4 s); never sent: none
+
+=== 4. Why four sends are no longer late (27, 1129, 1266, 1279; each 3.4 s late on main)
+On main each of the four has a row on his street beside the tile where he is created (cafe tables on 27, a market stall on the other three; on 1129 also a leaf blower at tile (98, 83), one tile north of his junction box); the branch draws none of them there, and he is sent on the mark. The code that holds a send for a row in his way is not read here; what is shown is the rows and the send.
+== seed 27: main (curly-llama's runs, the LINE walker)
+DOGSENT day 1 seed 27 [bare] LINE: at 8.1 he is created at tile (99, 99), she is at tile (99, 90), 281 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6,
+DOGTHOUGHT day 1 seed 27 [bare] LINE: keep_away at 8.9, he is 183 px away, her tile (99, 93); the nearest market stall is 302 px away, 265 px behind along her heading
+GRAZE day 1 seed 27 [bare] LINE: cafe_tables at tile (97, 99) | on her: over the decay 10.6..10.9, 0.4 s, peak 10.2 a second with her at til
+-- branch
+DOGSENT day 1 seed 27 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6,
+DOGTHOUGHT day 1 seed 27 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+== seed 1129: main (curly-llama's runs, the LINE walker)
+DOGSENT day 1 seed 1129 [bare] LINE: at 8.1 he is created at tile (99, 99), she is at tile (99, 90), 281 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (
+DOGTHOUGHT day 1 seed 1129 [bare] LINE: cross at 8.9, he is 183 px away, her tile (99, 93); the nearest market stall is 189 px away, 183 px ahead along her heading
+GRAZE day 1 seed 1129 [bare] LINE: market_stall at tile (97, 99) | on her: over the decay 10.6..11.0, 0.5 s, peak 11.9 a second with her at 
+-- branch
+DOGSENT day 1 seed 1129 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (
+DOGTHOUGHT day 1 seed 1129 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+== seed 1266: main (curly-llama's runs, the LINE walker)
+DOGSENT day 1 seed 1266 [bare] LINE: at 8.1 he is created at tile (99, 99), she is at tile (99, 90), 281 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (
+DOGTHOUGHT day 1 seed 1266 [bare] LINE: cross at 8.9, he is 183 px away, her tile (99, 93); the nearest market stall is 189 px away, 183 px ahead along her heading
+GRAZE day 1 seed 1266 [bare] LINE: market_stall at tile (97, 99) | on her: over the decay 10.6..11.0, 0.5 s, peak 11.9 a second with her at 
+-- branch
+DOGSENT day 1 seed 1266 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (
+DOGTHOUGHT day 1 seed 1266 [bare] LINE: cross at 6.6, he is 220 px away, her tile (96, 89); the nearest market stall is 146 px away, 71 px behind along her heading
+== seed 1279: main (curly-llama's runs, the LINE walker)
+DOGSENT day 1 seed 1279 [bare] LINE: at 8.1 he is created at tile (61, 99), she is at tile (61, 90), 281 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (
+DOGTHOUGHT day 1 seed 1279 [bare] LINE: cross at 8.9, he is 183 px away, her tile (61, 93); the nearest market stall is 189 px away, 183 px ahead along her heading
+GRAZE day 1 seed 1279 [bare] LINE: market_stall at tile (62, 99) | on her: over the decay 10.6..11.0, 0.5 s, peak 11.9 a second with her at 
+-- branch
+DOGSENT day 1 seed 1279 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 365 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (
+DOGTHOUGHT day 1 seed 1279 [bare] LINE: cross at 6.6, he is 220 px away, her tile (63, 89); the nearest market stall is 164 px away, 103 px behind along her heading
+
+== the box on main and on the branch, seed 1129 and 27 (JUNCTION lines of the HIS walker)
+main   JUNCTION day 1 seed 1129 [bare] HIS: box [P: (98, 84), S: (6, 6)] | market_stall at tile (94, 85) (94.50, 85.50) drawn role 1 dawn | skip at tile (99, 82) (99.50, 82.50) fixed role 0 dawn | scaffolding at tile (102, 82) (102.50, 82.50) fixed role 0 dawn | moving_van at tile (105, 85) (105.50, 85.50) fixed role 0 dawn | moving_van at tile (105, 88) (105.50, 88.50) fixed role 0 dawn | leaf_blower at tile (98, 83) (98.50, 83.50) drawn role 1 dawn | cafe_tables at tile (103, 81) (103.50, 81.50) drawn role 1 dawn
+branch JUNCTION day 1 seed 1129 [bare] HIS: box [P: (98, 84), S: (6, 6)] | market_stall at tile (94, 85) (94.50, 85.50) drawn role 1 dawn | skip at tile (99, 82) (99.50, 82.50) fixed role 0 dawn | scaffolding at tile (102, 82) (102.50, 82.50) fixed role 0 dawn | moving_van at tile (105, 85) (105.50, 85.50) fixed role 0 dawn | moving_van at tile (105, 88) (105.50, 88.50) fixed role 0 dawn | cafe_tables at tile (99, 81) (99.50, 81.50) drawn role 1 dawn
+main   JUNCTION day 1 seed 27 [bare] HIS: box [P: (98, 84), S: (6, 6)] | market_stall at tile (94, 85) (94.50, 85.50) drawn role 1 dawn | moving_van at tile (99, 82) (99.50, 82.50) fixed role 0 dawn | moving_van at tile (102, 82) (102.50, 82.50) fixed role 0 dawn | skip at tile (105, 85) (105.50, 85.50) fixed role 0 dawn | scaffolding at tile (105, 88) (105.50, 88.50) fixed role 0 dawn | scaffolding at tile (104, 81) (104.50, 81.00) fixed role 0 dawn | scaffolding at tile (104, 95) (104.50, 95.00) fixed role 0 dawn | market_stall at tile (103, 82) (103.50, 82.50) drawn role 1 dawn | cafe_tables at tile (109, 89) (109.50, 89.50) drawn role 1 dawn
+branch JUNCTION day 1 seed 27 [bare] HIS: box [P: (98, 84), S: (6, 6)] | market_stall at tile (94, 85) (94.50, 85.50) drawn role 1 dawn | moving_van at tile (99, 82) (99.50, 82.50) fixed role 0 dawn | moving_van at tile (102, 82) (102.50, 82.50) fixed role 0 dawn | skip at tile (105, 85) (105.50, 85.50) fixed role 0 dawn | scaffolding at tile (105, 88) (105.50, 88.50) fixed role 0 dawn | scaffolding at tile (104, 81) (104.50, 81.00) fixed role 0 dawn | scaffolding at tile (104, 95) (104.50, 95.00) fixed role 0 dawn | market_stall at tile (102, 81) (102.50, 81.50) drawn role 1 dawn | cafe_tables at tile (109, 89) (109.50, 89.50) drawn role 1 dawn
+
+=== 5. Walks whose thoughts are the same at the same seconds as main (same-thoughts.js)
+LINE compared 450 same 403 differ 47 seeds 3,10,11,12,14,27,29,38,46,47,50,52,53,90,121,131,140,1000,1028,1063,1079,1082,1109,1114,1125,1127,1129,1133,1149,1154,1172,1176,1178,1211,1213,1215,1228,1240,1254,1259,1262,1266,1271,1272,1275,1279,1282CROSSING compared 450 same 403 differ 47 seeds 3,10,11,12,14,27,29,38,46,47,50,52,53,90,121,131,140,1000,1028,1063,1079,1082,1109,1114,1125,1127,1129,1133,1149,1154,1172,1176,1178,1211,1213,1215,1228,1240,1254,1259,1262,1266,1271,1272,1275,1279,1282HIS compared 450 same 368 differ 82 seeds 3,4,8,11,14,15,27,29,38,46,47,49,50,51,53,59,62,67,75,79,80,84,90,104,121,125,131,139,140,150,1016,1018,1025,1027,1032,1038,1040,1045,1050,1063,1069,1077,1079,1081,1082,1095,1096,1109,1113,1114,1118,1125,1127,1129,1133,1147,1149,1155,1160,1171,1172,1178,1183,1205,1208,1215,1223,1228,1230,1236,1253,1254,1259,1262,1266,1267,1270,1272,1275,1279,1282,1283
+=== 6. What differs on the 47 LINE walks that differ (diff of the SHOWS lines, branch against main; the 47 seeds are in the first block of section 5)
+36 walks: the leaf blower thought main says is not said on the branch: 3,10,11,12,14,27,29,46,47,50,52,53,90,121,131,1000,1028,1079,1082,1114,1125,1127,1149,1154,1176,1178,1211,1213,1215,1228,1240,1254,1259,1262,1271,1275
+6 walks: the man shouting thought: main says a stray one by his street before the lesson one, the branch only the lesson one (or the other case): 38,140,1133,1172,1272,1282
+1 walks: a pigeon flock thought main says is not said on the branch: 1063
+1 walks: other: 1109
+3 walks: only the dog walker thought: 6.6 s on the branch, 8.9 s on main (a late send on main): 1129,1266,1279
+of the leaf blower ones, also another change: 27 (also add walk_wide/cross/dog_walker; moved ) | 1149 (also add walk_wide/cross/homeless_yeller; moved walk_past/fine_far/market_stall) | 1215 (also add walk_wide/not_that_way/market_stall; moved )
+Read: 36 of the 47 lose the leaf blower's thought (the leaf blower no longer stands where it did; the line walker's leaf blower thoughts go from 61 walks to 25). Of those, 27 also gets the dog walker's *cross* at 6.6 s in place of main's *keep away* at 8.9 s (the late send gone), 1149 a man shouting's *cross* in place of a stray *keep away*, 1215 the market stall's *not that way* at 12.0 s. Six walks lose a stray man shouting's thought by his street (main: before 12 s on 19 walks, branch 13) and say only the lesson's, 1063 loses a pigeon flock's thought (the flock is not judged by the rule; why its thought goes is not traced), 1109 says its leaf blower thought at 21.4 s for one further on where main said it at 10.2 s, and 1129, 1266 and 1279 say the dog walker's thought at 6.6 s in place of 8.9 s.
+
+=== 7. The line walker's thoughts (thoughts.js) and the leaf blower thoughts by whether they warned (trade.js); branch, then main
+{"walker":"LINE","walks":450,"stall":{"said":430,"long":327,"short":4},"dogWalker":{"cross":450},"yeller":{"after12":407,"before12":13,"cases":{"keep_away":166,"cross":241}},"leafBlower":{"walks":25,"cases":{"cross":19,"keep_away":6}},"notThatWay":{"walks":1,"seeds":[1215]},"wayToPark":{"said":450,"under2":8},"kinds":{"walk_past":431,"walk_wide":450,"way_to_park":450}}
+{"walker":"LINE","walks":450,"thoughtWalks":25,"warned":23,"late":0,"neverLands":2,"warnedOver10":6,"silent":{"n":33,"walks":33,"over10":11},"byRow":{"homeless_yeller":{"n":157,"walks":148,"over10":147},"cafe_tables":{"n":17,"walks":17,"over10":0},"pigeon_flock":{"n":4,"walks":4,"over10":1},"market_stall":{"n":6,"walks":5,"over10":0}}}
+MAIN
+{"walker":"LINE","walks":450,"stall":{"said":430,"long":325,"short":4},"dogWalker":{"cross":449,"keep_away":1},"yeller":{"after12":401,"before12":19,"cases":{"keep_away":165,"cross":236}},"leafBlower":{"walks":61,"cases":{"cross":42,"keep_away":19}},"notThatWay":{"walks":0,"seeds":[]},"wayToPark":{"said":450,"under2":8},"kinds":{"walk_past":431,"walk_wide":450,"way_to_park":450}}
+{"walker":"LINE","walks":450,"thoughtWalks":61,"warned":47,"late":1,"neverLands":13,"warnedOver10":18,"silent":{"n":75,"walks":74,"over10":25},"byRow":{"homeless_yeller":{"n":164,"walks":153,"over10":154},"cafe_tables":{"n":33,"walks":33,"over10":0},"pigeon_flock":{"n":4,"walks":4,"over10":1},"market_stall":{"n":19,"walks":18,"over10":0}}}
+
+=== 8. Density (count.js placed; main is the design's run d1-base-his-*, 450 days)
+branch: dawn mean 363.6 later mean 23.2 {"alley_mouse":711,"burst_water_main":11616,"cafe_tables":26916,"cat_dash":2792,"chatting_mother":706,"delivery_van":22945,"dog_walker":5342,"fallen_tree":475,"homeless_yeller":2699,"leaf_blower":3162,"loose_dog":3566,"market_stall":24150,"moving_van":25595,"pigeon_flock":1577,"playground":1538,"scaffolding":15124,"skip":12734,"squirrels":1157,"works_fence":813}
+main:   dawn mean 363.92 later mean 23.2 {"alley_mouse":711,"burst_water_main":11616,"cafe_tables":26907,"cat_dash":2792,"chatting_mother":705,"delivery_van":22945,"dog_walker":5342,"fallen_tree":475,"homeless_yeller":2720,"leaf_blower":3304,"loose_dog":3566,"market_stall":24143,"moving_van":25595,"pigeon_flock":1577,"playground":1538,"scaffolding":15124,"skip":12734,"squirrels":1157,"works_fence":813}
+The rows' totals that differ: leaf_blower 3304 to 3162 (-142, -4.3 percent), homeless_yeller 2720 to 2699 (-21), cafe_tables 26907 to 26916 (+9), market_stall 24143 to 24150 (+7), chatting_mother 705 to 706 (+1); pigeon_flock is 1577 on both. The rows drawn during the walk (laterRowsMean) are equal for every row.
+Not measured: how many plans are live inside the stream radius, and how many stand on screen at once. No probe reports them for a walk; they would be read off a plan list that differs from main's by 0.32 plans of 363.9 a day (0.09 percent), all of them on or beside the quiet ground, so a count of them could differ from main's by that much at most and by nothing anywhere else. What a player meets on the route is the measure above (the gate, the landings with no thought, the thoughts said).
+
+=== 9. Day 2, the line walker, 450 seeds (WALK_DAY=2): walks whose SHOWS, GRAZE and DOGTHOUGHT lines are the same as main's
+node count.js same R/d2-base-line-*.txt -- CL/d2-mid-instant-line-diag-*.gz
+{"compared":450,"same":450,"differ":0,"which":[]}
+
+=== 10. Her walk home, and both boxes, by the dawn's plans (tests/probes/gentle_badger_quiet_ground.gd, run for QUIET_SEEDS 1:150, 1000:1149 and 1150:1299)
+No walker of the probe walks home. What can be read of both boxes is what the dawn leaves on the quiet ground: each plan that counts against her line and is loud on the street or on the box at either end (EventPlan.is_loud_on()), planned as tests/test_dawn_tutorial.gd plans a day (GameDawn, about 100 plans a seed, not the walk probe's 363). The last line is QUIET_GROW=200 QUIET_SEEDS=1:25, the same ground grown by 200 px: it shows the probe sees loud plans (the lessons themselves, which stand, 75 of the 139, and rows the rule refuses on the ground itself, 64).
+QUIETTOTAL seeds 150 placed 15381 loud_on_quiet_ground 0 by row {  }
+QUIETTOTAL seeds 150 placed 15102 loud_on_quiet_ground 0 by row {  }
+QUIETTOTAL seeds 150 placed 14931 loud_on_quiet_ground 0 by row {  }
+QUIETTOTAL seeds 25 placed 2544 loud_on_quiet_ground 139 by row { "lesson market_stall": 35, "lesson homeless_yeller": 40, "other cafe_tables": 35, "other leaf_blower": 29 }
+The rows a unit's draw adds while she walks are judged by the same rules object (DawnTutorial's header); the walk probe's laterRowsMean in section 8 is 23.2 a walk, the same rows as main.

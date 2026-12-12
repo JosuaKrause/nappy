@@ -4,7 +4,10 @@ extends RefCounted
 ## cities, and each lesson's row read off where it stands against the route's own answers
 ## (`TutorialRoute`). **It builds real cities, and says why**: the guarantee is the dawn's as a
 ## whole, the lessons judged by every rule of the day among the seals, then every unit drawn round
-## them, which only the real planning reaches.
+## them, which only the real planning reaches. **The telling of the quiet ground is checked on stand-ins**
+## (a route, the rules and a context that record what they are asked and told, on a hand street map):
+## that it is told is a fact about the phase alone, and what the rule then refuses is
+## `tests/test_quiet_ground_rule.gd`'s and `tests/test_street_invalidation.gd`'s.
 
 ## The city suites' seeds of the 5150 family and 4431, planned whole; a lesson whose slot has no
 ## tile the day's rules allow on a seed stands nowhere there (the record grassy-beaver-golden-puffin
@@ -21,7 +24,79 @@ const _OWN_TABLE_SEEDS: Array[int] = [4431, 5150, 5163]
 ## How many of the seeds are planned a second time, for the replay.
 const REPLAYED := 2
 
+## The route's answers the phase reads, with the quiet ground and the one slot the case sets.
+class _Route extends TutorialRoute:
+	var slots: Array[TutorialLessons.Slot] = []
+	var streets: Array[StreetNetwork.Segment] = []
+	var quiet: Array[Rect2i] = []
+
+	func _init() -> void:
+		super(null, null, [] as Array[StreetNetwork.Segment], [] as Array[Vector2i],
+				Vector2i(-1, -1), Rect2i())
+
+	## Overrides TutorialRoute.lesson_slots.
+	func lesson_slots() -> Array[TutorialLessons.Slot]:
+		return slots
+
+	## Overrides TutorialRoute.lesson_streets.
+	func lesson_streets() -> Array[StreetNetwork.Segment]:
+		return streets
+
+	## Overrides TutorialRoute.far_sidewalk.
+	func far_sidewalk(street: StreetNetwork.Segment) -> Rect2i:
+		var rect := street.tile_rect()
+		return Rect2i(rect.position, Vector2i(rect.size.x, Tuning.SIDEWALK_WIDTH))
+
+	## Overrides TutorialRoute.units_past_the_first_block.
+	func units_past_the_first_block() -> Array[Rect2i]:
+		return [] as Array[Rect2i]
+
+	## Overrides TutorialRoute.left_open_units.
+	func left_open_units() -> Array[Rect2i]:
+		return [] as Array[Rect2i]
+
+	## Overrides TutorialRoute.quiet_ground.
+	func quiet_ground() -> Array[Rect2i]:
+		return quiet
+
+## The day's rules, noting every ask made of them and every telling, in the order they came, and
+## answering no lesson a room (so none stands).
+class _Rules extends StreetInvalidation:
+	var told: Array[Array] = []
+	var asks := 0
+	var asked_before_the_telling := 0
+
+	func _init() -> void:
+		super(null, null, [] as Array[Rect2], PackedVector2Array(), null)
+
+	## Overrides StreetInvalidation.begin_room.
+	func begin_room(_candidate: EventPlan, _role: GameEnums.BlockerRole, _tile: Vector2i,
+			_placed: Array[EventPlan], _around: Array[EventPlan]) -> RoomAsk:
+		asks += 1
+		if told.is_empty():
+			asked_before_the_telling += 1
+		return RoomAsk.answered(-INF, false)
+
+	## Overrides StreetInvalidation.keep_quiet.
+	func keep_quiet(ground: Array[Rect2]) -> void:
+		told.append(ground.duplicate())
+
+## The dawn's context, handing the recording rules to every judge and the locations of the one
+## street the case lays.
+class _Told extends DawnContext:
+	var recording := _Rules.new()
+	var along: DayLocations = null
+
+	## Overrides DawnContext.locations.
+	func locations() -> DayLocations:
+		return along
+
+	## Overrides DawnContext.rules.
+	func rules() -> StreetInvalidation:
+		return recording
+
 func run(t: TestRunner) -> void:
+	_test_the_quiet_ground_is_told_once_the_lessons_are_judged(t)
 	var stood_on := {}
 	var seeds := _seeds()
 	for i in seeds.size():
@@ -241,3 +316,46 @@ static func _planned_day(seed_value: int, day: int, layout: TutorialLessons.Layo
 		if location and beside_the_park.has(location.part_of()):
 			on_the_park_street.append(plan.row_id())
 	return [stood, route, on_the_park_street]
+
+## **The phase tells the rules the route's quiet ground, once, after its lessons are judged**: told the
+## route's tile rects in the world (`CityMap.tile_rect_to_world()`), in order, with one slot offered
+## to the rules before the telling; told nothing where the route answers no quiet ground.
+func _test_the_quiet_ground_is_told_once_the_lessons_are_judged(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var first := Vector2i(2, 2)
+	var street := StreetNetwork.Segment.new(first, true)
+	var quiet: Array[Rect2i] = [street.tile_rect(), CityMap.junction_box_rect(first),
+			CityMap.junction_box_rect(first + Vector2i.RIGHT)]
+	for answers_quiet_ground: bool in [true, false]:
+		var route := _Route.new()
+		route.streets = [street]
+		route.slots = [TutorialLessons.Slot.new(TutorialLessons.NOISE_PASSED_WIDE, 0,
+				TutorialLessons.Sidewalk.FAR, TutorialLessons.From.MIDDLE)]
+		if answers_quiet_ground:
+			route.quiet = quiet
+		var context := _Told.new(Shipped.rows(), DaySpec.for_day(1), 4711, map, RouteSource.new(),
+				CalmAreas.of(map, [] as Array[Vector2i]), GamePlanBuilder.over(map),
+				EventScheduler.row_ground)
+		var laid: Array[StreetNetwork.Segment] = [street]
+		context.along = DayLocations.along(map, laid)
+		context.use_the_run([], [], 0)
+		context.use_the_tutorial_route(route)
+		DawnTutorial.new().run(context)
+		var label := "with quiet ground" if answers_quiet_ground else "with none"
+		if not answers_quiet_ground:
+			t.check(context.recording.told.is_empty(), "%s, the rules are told nothing" % label)
+			continue
+		var wanted: Array[Rect2] = []
+		for rect in quiet:
+			wanted.append(map.tile_rect_to_world(rect))
+		t.check(context.recording.told.size() == 1, "%s, the rules are told once (%d)"
+				% [label, context.recording.told.size()])
+		var told_once: Array[Array] = [wanted]
+		t.check(context.recording.told == told_once,
+				"told the route's rects in the world, in order (got %s)" % [context.recording.told])
+		t.check(context.recording.asks > 0,
+				"the guard that the lesson was offered to the rules at all (%d asks)"
+				% context.recording.asks)
+		t.check(context.recording.asked_before_the_telling == context.recording.asks,
+				"and every ask came before the telling (%d of %d)"
+				% [context.recording.asked_before_the_telling, context.recording.asks])

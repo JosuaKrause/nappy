@@ -2054,12 +2054,19 @@ func line_reach() -> float:
 		if ends_the_day():
 			_line_reach = maxf(heard_within(), obstructs_within())
 		else:
-			_line_reach = maxf(reach_above(Tuning.EXCITEMENT_DECAY_WALKING), obstructs_within())
+			_line_reach = maxf(loud_within(), obstructs_within())
 	return _line_reach
 
 ## `line_reach()`, `-1` until asked: worked out from settings that never change once the row is
 ## built, and asked of every row near a junction by every candidate a unit's draw tries there.
 var _line_reach := -1.0
+
+## **How far from its centre the row is loud**: over the walking decay at the top of its pulse
+## (`reach_above(Tuning.EXCITEMENT_DECAY_WALKING)`), the distance at which walking through it
+## raises the meter. Zero for a row quieter than the decay everywhere. The plain disc, as
+## `line_reach()` is, which states its reach over this.
+func loud_within() -> float:
+	return reach_above(Tuning.EXCITEMENT_DECAY_WALKING)
 
 ## How far from the centre a row still emits more than `rate`, over both parts of its field
 ## (`FieldSpec.reach_above()`): the field itself, and the core where it has one.
