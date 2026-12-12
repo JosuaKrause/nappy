@@ -24,6 +24,8 @@ junction deserves under the dog walker's *cross*) is not settled here; it is sta
 - Used parks: spoiled on 40 of 40; spoilers 284 to 277.
 - The gate (his-side walker, day 1, 450 walks): 47 to 36 walks with a leaf blower's noise landing under the dog walker's thought.
 
+**Goldens re-recorded** by the plan the rule changes: `tests/fixtures/observed_run_log.txt` line 80 (the escape-free day's plan events: homeless yeller 6 to 2, leaf blower 12 to 11; no other line moves) and the day 10, run seed 2 walk in `tests/test_route_rig.gd` (its first 30 samples are unchanged and she is routed another way from the 31st; the printed walk is identical on CI's x86 runner and on arm64).
+
 **Chosen where the design was silent, open to overturn.** A spoiler the rule refuses on every tile of its cell left a used park with none on days 5, 7, 11 and 13 of the suite's pinned city, against
 "a used park is shut by the events placed in it" (PLAYTEST-140 8). `DawnSpoilers` therefore tries the other rows of its pool in the cell and ends on a row that counts against no line (a pigeon flock);
 pigeon spoilers rise from 53 to 75 over the 40 cities. The alternative, leaving the park unspoiled where nothing else fits, is the plainer reading of #2139 against PLAYTEST-140 8.
