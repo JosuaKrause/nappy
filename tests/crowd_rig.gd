@@ -545,25 +545,12 @@ func _mean_excitement(at: Vector2, seconds: float) -> float:
 # negotiation. These are the checks a screenshot cannot make — a strike box that reaches over
 # the kerb kills people standing on the pavement, and it looks exactly like a fair death.
 
-## The traffic fairness contract. A car is not an event, so `validate_event()` never sees it:
-## what stands in for the telegraph is the painted road plus the horn, and the horn has to be
-## long enough to walk the whole carriageway with the doubled margin a hard fail is owed.
+## The traffic fairness contract's end that test_tuning_fairness does not state: the horn arrives
+## before the car does, at the slowest a car ever goes. The horn's length against the carriageway
+## and the horn's watch are that suite's.
 func _test_the_traffic_contract_is_fair(t: TestRunner) -> void:
-	t.check(Tuning.CAR_HORN_TIME >= Tuning.required_horn_time(),
-			"horn %.2fs >= the %.2fs it takes to walk %.0fpx of carriageway, doubled"
-			% [Tuning.CAR_HORN_TIME, Tuning.required_horn_time(),
-			Tuning.carriageway_width()])
-	# The other end of the same contract: the warning has to arrive before the car does, at
-	# the slowest a car ever goes as well as the fastest.
 	t.check(Tuning.CAR_SPEED.x * Tuning.CAR_HORN_TIME > Tuning.CAR_STRIKE_HALF_LENGTH * 2.0,
 			"even the slowest car sounds its horn from further off than its own length")
-	# M191: the duration above is only true if the crowd watches far enough out to let a car
-	# sound it. `CAR_HORN_SIGHT` is that watch, wider than the strike's own `CAR_ZEBRA_SIGHT`
-	# so the fastest car is not clipped short of `CAR_HORN_TIME` by the watch itself.
-	t.check(Crowd.CAR_HORN_SIGHT >= Tuning.required_horn_sight(),
-			"the horn's watch (%.0fpx) reaches as far as the fastest car's own horn needs "
-			% Crowd.CAR_HORN_SIGHT + "(%.0fpx/s x %.2fs = %.0fpx)"
-			% [Tuning.CAR_SPEED.y, Tuning.CAR_HORN_TIME, Tuning.required_horn_sight()])
 
 ## Giving way has to be *visible from the kerb*, which means the braking starts well before
 ## the crossing rather than at it. Stated as a relationship so a faster car or a softer brake
@@ -1182,12 +1169,9 @@ func _spine_cars_ignore_the_kerb(t: TestRunner) -> int:
 				% [cruising, agent.speed()])
 	return tested
 
-## The contract the light replaces the courtesy with. Stated over the **side** street's green,
-## because that is what is running while the main road is stopped and she is on the paint.
+## The contract the light replaces the courtesy with: the amber clears the box, and the wave
+## meets a green. The side street's green against the walk across is test_tuning_fairness's.
 func _test_a_signal_gives_her_time_to_cross(t: TestRunner) -> void:
-	t.check(Tuning.SIGNAL_SIDE_GREEN_SECONDS > Tuning.required_horn_time(),
-			"a green is longer than the walk across it (%.2fs vs %.2fs)"
-			% [Tuning.SIGNAL_SIDE_GREEN_SECONDS, Tuning.required_horn_time()])
 	# The amber is a clearance period, so a car that has just committed has to be out of the box
 	# before the crossing arm goes green. Slowest car, longest box.
 	var box := Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE) + Tuning.CAR_STRIKE_HALF_LENGTH * 2.0
