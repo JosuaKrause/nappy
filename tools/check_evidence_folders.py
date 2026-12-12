@@ -19,16 +19,14 @@ reading the evidence:
 A third check is about the README of a folder dated COMMIT_RULE_DATE or later, and reads no evidence:
 
 - **its commit**: the README (or GENERATION.md or a manifest) says where the pictures and numbers came
-  from, and "where" names the commit in full, 40 hex digits, with `refs/pull/N/head` beside it for a
-  pull request's head (the player's answer: the README explains where, why and how the evidence came
-  to be, inbox #2138 in amber-lynx). The check reads the commit and nothing else. That a README says
-  *why* and *how* is not a thing a pattern can tell, since READMEs here have no fixed headings, so
-  session-captures states it and the review reads it. A folder whose README names no 40-hex commit
-  fails, and so does a README that names a short hash (seven to thirty-nine hex digits that mix digits
-  with the letters a to f and stand alone, not in a path, a file name or a longer word), since a short
-  hash can stop being unique and cannot be fetched by a ref. Reachability is not checked: the revision
-  is on a branch that was squash-merged and deleted as often as not, so whether it is fetchable depends
-  on the clone that asks, and the check must pass the same locally and in CI.
+  from, and the filing reads "where" as naming the commit in full, 40 hex digits (inbox #2138 in
+  amber-lynx; golden-owl-mossy-walrus). The check requires at least one run of 40 hex digits and nothing
+  else: not why or how, which no pattern can tell, since READMEs here have no fixed headings, and not a
+  short hash, which it does not read at all, since digests, the engine's build hash, cache keys and
+  colour codes are hex text too. It does not check that the commit is reachable: the revision is on a
+  branch that was squash-merged and deleted as often as not, so whether it is fetchable depends on the
+  clone that asks, and the check must pass the same locally and in CI. Any 40-hex run counts, a SHA-1
+  digest included.
 
 A fourth check is about the evidence added from SIZE_RULE_DATE on, and has no exemption list:
 
@@ -67,11 +65,10 @@ RULE_DATE = "2026-10-03"
 MAX_FILE_BYTES = 1_000_000
 SIZE_RULE_DATE = "2026-12-12"  # the day the size cap landed; older evidence is not swept
 COMMIT_RULE_DATE = "2026-12-12"  # the day the full-commit rule landed; older folders are not read for it
-FULL_HASH = re.compile(r"(?<!\w)[0-9a-f]{40}(?!\w)")
-# a run of 7 to 39 hex digits with a digit and a letter in it, standing alone: not in a path, a file name, a number
-# or a word (a 64-digit digest is one run too long to match)
-SHORT_HASH = re.compile(r"(?<![\w./-])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,39}(?!\w|[./-]\w)")
-HEX_RUN = "[0-9a-f]{7,}"
+# a run of exactly 40 hex digits, in either case, standing alone (a 64-digit digest is one run too long to match);
+# the same pattern, as an extended regex, is what the lines are pre-filtered by
+HEX_COMMIT = "[0-9a-f]{40}"
+FULL_HASH = re.compile(r"(?<!\w)" + HEX_COMMIT + r"(?!\w)", re.IGNORECASE)
 ACCEPTED = re.compile(r"^(README\.md|GENERATION\.md|manifest\.(md|json|txt))$", re.IGNORECASE)
 DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 NUMBERS = {
@@ -295,8 +292,8 @@ def footprint_lines(root: Path, readmes: list[str]) -> dict[str, list[tuple[int,
 
 
 def hash_lines(root: Path, files: list[str]) -> dict[str, list[tuple[int, str]]]:
-    """The lines holding a run of seven or more hex digits of each file (relative to the root), numbered from 1."""
-    return matching_lines(root, files, HEX_RUN)
+    """The lines holding a run of forty hex digits of each file (relative to the root), numbered from 1."""
+    return matching_lines(root, files, HEX_COMMIT)
 
 
 def matching_lines(root: Path, readmes: list[str], pattern: str) -> dict[str, list[tuple[int, str]]]:
@@ -368,21 +365,13 @@ def commit_failures(name: str, top: list[str], hashes: dict[str, list[tuple[int,
     """
     base = f"{EVIDENCE}/{name}/"
     papers = [base + t for t in top if ACCEPTED.match(t)]
-    failures: list[str] = []
-    full = False
-    for rel in papers:
-        for number, line in hashes.get(rel, []):
-            full = full or FULL_HASH.search(line) is not None
-            failures += [
-                f"{rel}:{number}: `{short.group(0)}` is a short hash; name the commit in full (40 hex digits)"
-                for short in SHORT_HASH.finditer(line)
-            ]
-    if papers and not full:
-        failures.append(
+    named = any(FULL_HASH.search(line) for rel in papers for _, line in hashes.get(rel, []))
+    if papers and not named:
+        return [
             f"{papers[0]}: names no commit in full (40 hex digits) in a folder dated {COMMIT_RULE_DATE} or later:"
             " say where the evidence came from, the commit and, for a pull request's head, refs/pull/N/head"
-        )
-    return failures
+        ]
+    return []
 
 
 def check_folder(
@@ -408,7 +397,7 @@ def check_folder(
                 f"{readme}:{number}: the footprint says {stated} files, the folder holds {len(files)}"
                 f" ({len(files) - 1} without its README)"
             )
-    if dated and dated.group(1) >= COMMIT_RULE_DATE and hashes is not None:
+    if committed(name) and hashes is not None:
         failures += commit_failures(name, top, hashes)
     return failures
 
@@ -511,7 +500,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Fails an evidence folder directly under docs/evidence/ (not archive/) that is dated on or "
         "after " + RULE_DATE + " and has no README.md, GENERATION.md or manifest, a README footprint line "
         "whose 'N files' is not the folder's file count, a README of a folder dated " + COMMIT_RULE_DATE + " or later "
-        "that names no commit in full (40 hex digits) or names a short hash, and any file over "
+        "that names no commit in full (40 hex digits), and any file over "
         + f"{MAX_FILE_BYTES:,}"
         + " bytes as stored in a folder dated "
         + SIZE_RULE_DATE

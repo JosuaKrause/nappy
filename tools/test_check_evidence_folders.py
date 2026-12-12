@@ -177,28 +177,25 @@ class CommitTests(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertTrue(found[0].startswith(f"{RECENT}/README.md: names no commit in full (40 hex digits)"), found[0])
 
-    def test_a_short_hash_fails_with_its_line_even_beside_a_full_one(self) -> None:
-        text = f"Taken on {COMMIT}.\nThe fix is 6ab6838 and a1b2c3d4e5f6.\n"
-        found = hits({f"{RECENT}/README.md": text, f"{RECENT}/a.png": "p"})
-        self.assertEqual(
-            found,
-            [
-                f"{RECENT}/README.md:2: `6ab6838` is a short hash; name the commit in full (40 hex digits)",
-                f"{RECENT}/README.md:2: `a1b2c3d4e5f6` is a short hash; name the commit in full (40 hex digits)",
-            ],
-        )
-
-    def test_a_forty_one_digit_run_is_not_a_full_commit_and_a_short_hash_in_full_context_is_not_one(self) -> None:
-        near = COMMIT + "8"
-        found = hits({f"{RECENT}/README.md": f"Taken on {near}.\n", f"{RECENT}/a.png": "p"})
+    def test_a_short_hash_is_not_read_so_it_neither_fails_nor_counts(self) -> None:
+        with_full = f"Taken on {COMMIT}; the fix is 6ab6838 and a1b2c3d4e5f6.\n"
+        self.assertEqual(hits({f"{RECENT}/README.md": with_full, f"{RECENT}/a.png": "p"}), [])
+        found = hits({f"{RECENT}/README.md": "Taken on 6ab6838.\n", f"{RECENT}/a.png": "p"})
         self.assertEqual(len(found), 1)
         self.assertIn("names no commit in full", found[0])
 
-    def test_what_only_looks_like_a_short_hash_is_not_one(self) -> None:
+    def test_a_forty_one_digit_run_is_not_a_full_commit(self) -> None:
+        found = hits({f"{RECENT}/README.md": f"Taken on {COMMIT}8.\n", f"{RECENT}/a.png": "p"})
+        self.assertEqual(len(found), 1)
+        self.assertIn("names no commit in full", found[0])
+
+    def test_an_uppercase_commit_counts(self) -> None:
+        self.assertEqual(hits({f"{RECENT}/README.md": f"Taken on {COMMIT.upper()}.\n", f"{RECENT}/a.png": "p"}), [])
+
+    def test_hex_text_that_is_not_a_commit_is_left_alone(self) -> None:
         text = (
             f"Commit {COMMIT}.\n"
-            "Dated 2026-12-12, seed 90210, 1234567 bytes, a 1000000-byte cap, deadbeef and decade-old words.\n"
-            "Files: img-1a2b3c4d.png, tools/1a2b3c4d/run.sh, v1.2b3c4d5, run_1a2b3c4.log.\n"
+            "Godot 4.7.2 (ed1daf0bf), receipt key 3ea03ee7c647, sha-256 ea0a6f8cacb48194, colour #ff00aa80, 1e10000.\n"
             "Digest sha256 " + "ab12" * 16 + ".\n"
         )
         self.assertEqual(hits({f"{RECENT}/README.md": text, f"{RECENT}/a.png": "p"}), [])
@@ -230,7 +227,7 @@ class CommitTests(unittest.TestCase):
         good = {f"{RECENT}/README.md": f"Taken on {COMMIT}.\n", f"{RECENT}/a.png": "p"}
         self.assertEqual(hits(good, sparse=True), [])
         bad = {f"{RECENT}/README.md": "Taken on 6ab6838.\n", f"{RECENT}/a.png": "p"}
-        self.assertEqual(len(hits(bad, sparse=True)), 2)
+        self.assertEqual(len(hits(bad, sparse=True)), 1)
 
     def test_only_the_named_folders_are_read(self) -> None:
         files = {f"{RECENT}/README.md": "x\n", "docs/evidence/other-2026-12-13/README.md": "y\n"}

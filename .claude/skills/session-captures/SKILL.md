@@ -24,15 +24,16 @@ description: Where gameplay stills, bursts and run folders are kept as evidence,
   or later, or that a pull request adds or changes (`tools/check_evidence_folders.py`).
 - **A new evidence folder carries a README or manifest** that explains where, why and how the evidence
   came to be (inbox #2138 in amber-lynx): the claim and its limits (why), the command and settings
-  (how), and the source revision (where). **"Where" names the commit its pictures and numbers came from in full, 40 hex
-  digits, never a short hash, and `refs/pull/N/head` beside it for a pull request's head**, since a
-  squash-merged branch is gone and a short hash can stop being unique. It is an explanation, not a copy of the README
-  of the pull request or of the files beside it. `tools/lint.sh` fails a folder dated 2026-12-12 or later whose README names no
-  full commit or names a short one, a folder with no README or manifest, and a README footprint line
-  whose file count is not the folder's (`tools/check_evidence_folders.py`); it reads no more of the
-  explanation than the commit, and does not check that the commit is reachable (the same check must
-  pass in CI and locally), so that the why and the how are what a review reads. Folders from before
-  2026-12-12 stay as they are (inbox #2137 in azure-kestrel).
+  (how), and the source revision (where). The filing reads "where" as naming the
+  commit its pictures and numbers came from in full, 40 hex digits (inbox #2138 in amber-lynx), and the
+  orchestrating session chose to ask for `refs/pull/N/head` beside it for a pull request's head, since a
+  squash-merged branch is gone (golden-owl-mossy-walrus); both are open to the player's overturn.
+  `tools/lint.sh` fails a folder dated 2026-12-12 or later whose README, GENERATION.md or manifest names
+  no commit in full, a folder with no README or manifest, and a README footprint line whose file count
+  is not the folder's (`tools/check_evidence_folders.py`). It reads no more of the explanation than a
+  40-hex run, and does not check that the commit is reachable (the same check must pass in CI and
+  locally), so the why and the how are what a review reads. Folders from before 2026-12-12 stay as they
+  are (inbox #2137 in azure-kestrel).
 - **A capture that aborts, or a headless display, is reported**, never replaced by a made-up frame.
 - **A short clip is committed only when a pull request needs it to show motion; a recording of a
   whole run never is** (PLAYTEST-139 11; woolly-finch 30).
@@ -93,6 +94,10 @@ a still cannot show what the PR changed — a turn, a gait, a pursuer arriving. 
 rig run and the trailer are made and watched locally and stay out of the repository.
 
 ## Proposed, not asked for
+
+- **That "where" is the full commit, and `refs/pull/N/head` beside it for a pull request's head** is the
+  filing's reading of the player's words and the orchestrating session's choice: the player said only that
+  a README explains where, why and how the evidence came to be (inbox #2138 in amber-lynx; golden-owl-mossy-walrus).
 
 - **The date in a folder's name is the day the evidence is made** is the filer's reading: the
   player's wording gives the name a date and does not say which day (polite-sparrow).
