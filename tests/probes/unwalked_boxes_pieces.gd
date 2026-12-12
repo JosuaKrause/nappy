@@ -2,8 +2,7 @@ extends RefCounted
 ## **What the line rule's pieces are, and where her line fails among them**, over the cities and days of
 ## `placement_rows.gd` (`PlacementProbeDay`, each day handed its tutorial route as the game hands it): for each
 ## day and city, the boxes the corridor's list names (`Corridor.route_junctions()`) and the home street's two,
-## which is what `RouteLineGround` took a piece of before it kept only the boxes she walks to, against the
-## pieces the ground holds (`RouteLineGround._route_pieces()`), and for each piece whether her line survives
+## against the pieces the ground holds (`RouteLineGround._route_pieces()`), and for each piece whether her line survives
 ## with everything the day placed standing (`_flood_among()` with no candidate) and, where it does not, what
 ## alone restores it. Prints `ZP` progress lines, `ZQ <day> <key> <count>` lines summed over the cities of a
 ## day, `ZX` for each piece whose line fails, and `ZE` for the named examples of the entry tawny-moose.

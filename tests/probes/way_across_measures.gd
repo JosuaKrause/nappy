@@ -189,11 +189,8 @@ func _count_the_lines(mode: String, the_day: PlacementProbeDay, all: Array[Event
 	var none: Array[EventPlan] = []
 	for index in pieces.size():
 		var piece: Object = pieces[index]
-		var is_asked: bool = piece.get("is_asked")
 		var lines: Array = piece.get("lines")
 		_add("%s pieces" % mode)
-		if not is_asked:
-			continue
 		var held: Object = ground.call("_standing_among", all, index, piece, null)
 		var found: int = ground.call("_ways_among", piece, held)
 		if found == -1:

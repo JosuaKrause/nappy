@@ -89,6 +89,7 @@ func run(t: TestRunner) -> void:
 	_test_the_sidewalk_across_from_hers_is_a_line(t)
 	_test_a_box_the_route_leaves_the_street_short_of_is_no_piece(t)
 	_test_a_crossed_boxs_arm_ends_where_the_route_leaves_the_street(t)
+	_test_a_far_sidewalk_another_route_walks_is_still_passed_on(t)
 
 ## `id` standing at the middle of `tile`, walking a beat to `to` where one is given.
 func _standing(id: String, tile: Vector2i, to := Vector2i(-1, -1)) -> EventPlan:
@@ -107,7 +108,8 @@ func _rule(streets: Array[Vector3i], sides: Array[Rect2i],
 		for y in range(side.position.y, side.end.y):
 			for x in range(side.position.x, side.end.x):
 				tiles.append(Vector2i(x, y))
-	var corridor := FakeCorridor.new().set_routes(streets, [JUNCTION] as Array[Vector2i], tiles)
+	var corridor := FakeCorridor.new().set_routes(streets, [JUNCTION] as Array[Vector2i],
+			_crossing(tiles, JUNCTION))
 	return RouteLineGround.new(_map, corridor)
 
 func _west_to_south() -> RouteLineGround:
@@ -297,7 +299,7 @@ func _test_the_box_keeps_its_way_into_a_mouth(t: TestRunner) -> void:
 			if x >= 46:
 				park.append(Vector2i(x, y))
 	var corridor := FakeCorridor.new().set_routes([SOUTH] as Array[Vector3i],
-			[JUNCTION] as Array[Vector2i], park + _tiles_of(SOUTH_EAST_SIDE))
+			[JUNCTION] as Array[Vector2i], _crossing(park + _tiles_of(SOUTH_EAST_SIDE), JUNCTION))
 	var rule := RouteLineGround.new(map, corridor)
 	var corner := Vector2i(46, 43)
 	var other := Vector2i(43, 43)
@@ -395,13 +397,26 @@ func _keeps_the_ways(ground: RouteLineGround, candidate: EventPlan,
 			return false
 	return true
 
-## The ground of routes along `streets` walking `rects` (box tiles her routes cross included), on `map`.
+## The ground of routes along `streets` walking `rects` (box tiles her routes cross included), on `map`;
+## with `crossed` a tile of the box carries a route where no rect has one.
 func _ground_of(map: CityMap, streets: Array[Vector3i], rects: Array[Rect2i],
-		junctions: Array[Vector2i] = [JUNCTION]) -> RouteLineGround:
+		junctions: Array[Vector2i] = [JUNCTION], crossed := true) -> RouteLineGround:
 	var tiles: Array[Vector2i] = []
 	for rect in rects:
 		tiles.append_array(_tiles_of(rect))
+	if crossed:
+		tiles = _crossing(tiles, junctions[0])
 	return RouteLineGround.new(map, FakeCorridor.new().set_routes(streets, junctions, tiles))
+
+## `tiles` with one tile of `junction`'s box added where none of them stands in it: the route crosses the box.
+func _crossing(tiles: Array[Vector2i], junction: Vector2i) -> Array[Vector2i]:
+	var box := CityMap.junction_box_rect(junction)
+	for tile in tiles:
+		if box.has_point(tile):
+			return tiles
+	var crossed := tiles.duplicate()
+	crossed.append(box.position + Vector2i(2, 4))
+	return crossed
 
 ## The straight route: up the north street's east sidewalk, across the box's east columns and on down the
 ## south street's east sidewalk. The far column of the line it walks is column 42.
@@ -551,13 +566,15 @@ func _test_a_row_that_counts_against_no_line_denies_nothing(t: TestRunner) -> vo
 			"pigeons at (42, 42) stand among the tables")
 
 ## **A box no route crosses asks nothing**: with the north street's east sidewalk the only walked ground and
-## no route tile in the box (the route leaves the street before it), the leaf blower of the first case stands
-## whether the sidewalk is walked for four of its eight tiles or all eight.
+## no route tile in the box, the leaf blower of the first case stands whether the sidewalk is walked for four
+## of its eight tiles or all eight, and no piece of the ground is the box's.
 func _test_a_box_no_route_crosses_asks_nothing(t: TestRunner) -> void:
 	var at := Vector2i(41, 43)
 	for rect: Rect2i in [NORTH_EAST_SIDE, Rect2i(46, 34, 2, 4)]:
-		var ground := _ground_of(_map, [NORTH] as Array[Vector3i], [rect] as Array[Rect2i])
-		t.check(_keeps_the_ways(ground, _standing("leaf_blower", at), NONE),
+		var ground := _ground_of(_map, [NORTH] as Array[Vector3i], [rect] as Array[Rect2i],
+				[JUNCTION] as Array[Vector2i], false)
+		var blower := _standing("leaf_blower", at)
+		t.check(ground.pieces_touched_by(blower).is_empty() and _keeps_the_ways(ground, blower, NONE),
 				"the leaf blower stands with %s walked: the box is no crossing" % [rect])
 
 ## **The sidewalk across from hers is a line too**: she comes up the south street's east sidewalk, crosses the
@@ -584,8 +601,9 @@ func _test_the_sidewalk_across_from_hers_is_a_line(t: TestRunner) -> void:
 ## **A box the route leaves the street short of is no piece**: the route walks the north street's east
 ## sidewalk for four of its eight tiles and leaves it by an alley (and, in the second round, a park cut), so
 ## the street's far box, which the tree's list still names, has no route cell in it and no walked sidewalk
-## reaching it. An ice cream van whose field covers the whole box stands, and touches no piece; where the
-## route walks the sidewalk on to the box, the same van is refused.
+## reaching it. An ice cream van whose field covers the whole box stands, and touches no piece; so does it
+## where the route walks the sidewalk on to the box's edge and no further, since her line joins the sidewalk's
+## end to where she leaves without the box; where a route cell stands in the box, the same van is refused.
 func _test_a_box_the_route_leaves_the_street_short_of_is_no_piece(t: TestRunner) -> void:
 	for kind: GameEnums.TileType in [GameEnums.TileType.ALLEY, GameEnums.TileType.PARK]:
 		var map := StreetMap.full()
@@ -595,14 +613,17 @@ func _test_a_box_the_route_leaves_the_street_short_of_is_no_piece(t: TestRunner)
 		var mouth := Rect2i(48, 35, 2, 2)
 		var van := EventPlan.new(Shipped.rows().by_id("ice_cream_van"), map.tile_to_world(Vector2i(44, 44)))
 		var leaves := _ground_of(map, [NORTH] as Array[Vector3i],
-				[Rect2i(46, 34, 2, 4), mouth] as Array[Rect2i])
+				[Rect2i(46, 34, 2, 4), mouth] as Array[Rect2i], [JUNCTION] as Array[Vector2i], false)
 		t.check(leaves.pieces_touched_by(van).is_empty() and _allows(leaves, van, Vector2i(44, 44), NONE, NONE),
 				"a box the route leaves the street short of by %s is no piece: the van covering it stands"
 				% [GameEnums.TileType.keys()[kind]])
 		var arrives := _ground_of(map, [NORTH] as Array[Vector3i],
-				[NORTH_EAST_SIDE, mouth] as Array[Rect2i])
-		t.check(not _allows(arrives, van, Vector2i(44, 44), NONE, NONE),
-				"and with the sidewalk walked on to the box the same van is refused")
+				[NORTH_EAST_SIDE, mouth] as Array[Rect2i], [JUNCTION] as Array[Vector2i], false)
+		t.check(arrives.pieces_touched_by(van).is_empty() and _allows(arrives, van, Vector2i(44, 44), NONE, NONE),
+				"a sidewalk walked to the box's edge with no route cell in the box makes it no piece either")
+		var crosses := _ground_of(map, [NORTH] as Array[Vector3i], [NORTH_EAST_SIDE, mouth] as Array[Rect2i])
+		t.check(not _allows(crosses, van, Vector2i(44, 44), NONE, NONE),
+				"and with a route cell in the box the same van is refused")
 
 ## **A crossed box's arm ends where the route leaves the street**: the route crosses the box and walks the
 ## south street's east sidewalk for four of its eight tiles, leaving by an alley. A market stall across the
@@ -628,6 +649,24 @@ func _test_a_crossed_boxs_arm_ends_where_the_route_leaves_the_street(t: TestRunn
 	var far := EventPlan.new(Shipped.rows().by_id("market_stall"), map.tile_to_world(Vector2i(46, 54)))
 	t.check(not _allows(whole, far, Vector2i(46, 54), NONE, NONE),
 			"the same stall is refused where the route walks the sidewalk to its far end")
+
+## **A second route walking the far half of the far sidewalk changes nothing about the ground she is passed on**:
+## her routes are `_west_to_south()`'s, and another walks the south street's west sidewalk only at its far half
+## (rows 52 to 55) from the street's far box and turns west into an alley. The man shouting pacing her walked
+## sidewalk (the east one, from (47, 54) to (47, 46)) is passed on that west sidewalk, which her arm keeps as the
+## sidewalk across from hers, within its reach, whoever else walks it: allowed, as where no second route walks it.
+func _test_a_far_sidewalk_another_route_walks_is_still_passed_on(t: TestRunner) -> void:
+	var alley: Array[Vector2i] = []
+	for y in range(52, 54):
+		for x in range(40, 42):
+			alley.append(Vector2i(x, y))
+	var with_second := _rule([WEST, SOUTH] as Array[Vector3i],
+			[WEST_SOUTH_SIDE, SOUTH_EAST_SIDE, Rect2i(42, 52, 2, 4)] as Array[Rect2i], alley)
+	var man := _standing("homeless_yeller", Vector2i(47, 54), Vector2i(47, 46))
+	t.check(_allows(_west_to_south(), man, Vector2i(47, 54), NONE, NONE),
+			"without a second route the man pacing her walked sidewalk stands")
+	t.check(_allows(with_second, man, Vector2i(47, 54), NONE, NONE),
+			"with a second route on the far half of the far sidewalk he stands too")
 
 func _tiles_of(rect: Rect2i) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []

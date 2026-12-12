@@ -25,9 +25,9 @@ extends RefCounted
 ## sidewalk of each route street on the line, and no further: every unit whose rows can deny a tile
 ## the ground reads touches every other such unit (below), and a plan at the next box along a street
 ## is in a unit that does not see this box's. Only a box a route crosses, or an end of the street her
-## door opens onto, is asked a way across: a box a walked sidewalk reaches with no route cell in it
-## guards nothing she crosses. A box no route walks to is no piece at all, and an arm of a box ends
-## where the route leaves its street (`_route_pieces()`).
+## door opens onto, is a piece (`_route_pieces()`): a box no route cell stands in is guarded by
+## nothing here, though a walked sidewalk ends beside it, since her line joins the sidewalk's far end
+## to where she leaves without it. An arm of a box ends where the route leaves its street.
 ##
 ## **The home street is part of her line**: the street the front door opens onto is the first
 ## stretch of every route, though the tree does not carry it (a door is not a route), so at each of
@@ -102,15 +102,13 @@ class _Line extends RefCounted:
 ## **A route's junction box and what the flood joins through it**: the box's open tiles, the
 ## route streets meeting it, the ground off the street (or the end cell of a route to a park) a route
 ## runs along next to the box or a walked sidewalk (each mouth a four-connected run of it), the world
-## rect all of it lies in and the lines a way across is asked of (`is_asked`).
+## rect all of it lies in and the lines a way across is asked of.
 class _Piece extends RefCounted:
 	var box: Array[Vector2i] = []
 	var arms: Array[_Arm] = []
 	var mouths: Array[_Mouth] = []
 	var lines: Array[_Line] = []
 	var world := Rect2()
-	## Whether a route crosses the box or it is an end of the home street.
-	var is_asked := false
 
 	## The bit of every line: the answer when each line has a way across.
 	func all_ways() -> int:
@@ -221,10 +219,10 @@ func keeps_her_line(index: int, candidate: EventPlan, around: Array[EventPlan]) 
 ## **Whether every line through the piece at `index` that has a way across among `around` has one
 ## with `candidate` standing too**: the candidate is refused only where it takes the last one, a line
 ## already without one (the city's own ground) refusing nothing. True where her line does not survive
-## (that is `keeps_her_line()`'s refusal, not this one's) and for a piece no route crosses.
+## (that is `keeps_her_line()`'s refusal, not this one's).
 func keeps_the_ways_across(index: int, candidate: EventPlan, around: Array[EventPlan]) -> bool:
 	var piece := _route_pieces()[index]
-	if not piece.is_asked or piece.lines.is_empty():
+	if piece.lines.is_empty():
 		return true
 	var others := _standing_among(around, index, piece, candidate)
 	var after := _answer(index, piece, candidate, others)
@@ -363,7 +361,7 @@ func _flood_among(piece: _Piece, candidate: EventPlan, others: _Standing) -> _An
 				break
 	var answer := _Answer.new()
 	answer.survives = not reached.is_empty()
-	if answer.survives and piece.is_asked:
+	if answer.survives:
 		answer.ways = _ways_in(piece, reached, free, candidate, others)
 	return answer
 
@@ -478,11 +476,11 @@ func _a_beat_stands_on(street: StreetNetwork.Segment, standing: Array[EventPlan]
 
 ## The routes' junction boxes with the ground the flood runs over round each, worked out once a
 ## ground: a few dozen boxes, its own facts about the routes. **A box is a piece only where she
-## walks to it**: a route cell stands in it, or a walked sidewalk joins it (`_piece_at()`). The
-## corridor's list (`Corridor.route_junctions()`) also names the far end of every street on the tree,
-## which a route can leave by an alley or a park cut before it gets there; such a box is guarded by
-## nothing here. The home street's two boxes are pieces whether or not a route crosses one, since her
-## line starts on that street.
+## crosses it**: a route cell stands in it (`_is_a_crossing()`). The corridor's list
+## (`Corridor.route_junctions()`) also names the far end of every street on the tree, which a route can
+## leave by an alley or a park cut before it gets there, or end beside; such a box is guarded by
+## nothing here, since her line joins the arm's far end to the mouth without it. The home street's two
+## boxes are pieces whether or not a route crosses one, since her line starts on that street.
 func _route_pieces() -> Array[_Piece]:
 	if not _pieces_are_known:
 		var walked := {}
@@ -500,15 +498,26 @@ func _route_pieces() -> Array[_Piece]:
 				if not junctions.has(junction):
 					junctions.append(junction)
 		for junction in junctions:
-			var piece := _piece_at(junction, walked, home)
-			if piece.is_asked or not piece.arms.is_empty():
-				_pieces.append(piece)
+			if _is_a_crossing(junction, home):
+				_pieces.append(_piece_at(junction, walked, home))
 		var worlds: Array[Rect2] = []
 		for piece in _pieces:
 			worlds.append(piece.world)
 		_piece_buckets = RectBuckets.new(worlds)
 		_pieces_are_known = true
 	return _pieces
+
+## Whether the box of `junction` is one she crosses: a route cell stands in it, or it ends the home
+## street (`home`, null for none).
+func _is_a_crossing(junction: Vector2i, home: StreetNetwork.Segment) -> bool:
+	if home != null and (home.a == junction or home.b == junction):
+		return true
+	var box := CityMap.junction_box_rect(junction)
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			if _corridor.carries_a_route(Vector2i(x, y)):
+				return true
+	return false
 
 ## The piece round one route junction. **The arms are the on-corridor streets and the home street,
 ## and nothing else**: a turning off the corridor is not ground the guarantee is about. `walked` is
@@ -517,7 +526,8 @@ func _route_pieces() -> Array[_Piece]:
 ## no route drawn down either. **A route street's arm is the part of its walked sidewalks that
 ## runs on from the box** (`_joined_part()`): where the route leaves the street by an alley or a park
 ## cut, the arm ends, and the stretch past it, which she never walks, is no ground of her line. A
-## route street no walked cell of which touches the box is no arm of it.
+## route street no walked cell of which touches the box is no arm of it; every sidewalk of a street
+## that is not joined to the box, another route's included, is the sidewalk across from the arm's.
 func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segment) -> _Piece:
 	var piece := _Piece.new()
 	var box := CityMap.junction_box_rect(junction)
@@ -538,18 +548,20 @@ func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segme
 		var arm := _Arm.new(segment)
 		var away := segment.other_end(junction) - junction
 		var reach := _NO_TILE_ALONG
+		var joined_bands: Array[Rect2i] = []
 		for band in bands:
 			var joined := {}
 			if not is_home:
 				joined = _joined_part(band, Vector2i(signi(away.x), signi(away.y)), box)
 				if joined.is_empty():
 					continue
+			joined_bands.append(band)
 			reach = maxi(reach, _take_band(band, segment.horizontal, away, arm.walked,
 					arm.walked_end, joined))
 		if arm.walked.is_empty() and not is_home:
 			continue
 		for band in Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal):
-			if not bands.has(band):
+			if not joined_bands.has(band):
 				_take_band(band, segment.horizontal, away, arm.across, arm.across_end, {}, reach)
 		piece.arms.append(arm)
 		extent = extent.merge(segment.tile_rect())
@@ -558,13 +570,7 @@ func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segme
 		for tile in mouth.tiles:
 			extent = extent.expand(tile).expand(tile + Vector2i.ONE)
 	piece.world = _map.tile_rect_to_world(extent)
-	piece.is_asked = home != null and (home.a == junction or home.b == junction)
-	for tile in piece.box:
-		if _corridor.carries_a_route(tile):
-			piece.is_asked = true
-			break
-	if piece.is_asked:
-		piece.lines = _lines_of(piece, junction)
+	piece.lines = _lines_of(piece, junction)
 	return piece
 
 ## **The lines of a box**: one for each sidewalk of each route street meeting it, a street's two

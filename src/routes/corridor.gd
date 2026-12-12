@@ -113,7 +113,7 @@ static func of(tree: RouteTree) -> Corridor:
 ## The junctions today's routes cross or may cross — `RouteTree.junctions()`, carried here because
 ## every placement decision is stated against a `Corridor` rather than against the tree itself. It
 ## names the far end of every street on the tree, which a route may leave short of; the line rules keep
-## only the boxes she walks to (`RouteLineGround`), and `_is_beside_the_routes()` asks it for every box.
+## only the boxes a route cell stands in (`RouteLineGround`), and `_is_beside_the_routes()` asks the whole list.
 ##
 ## It is a list of **junction coordinates** rather than a question about a tile, which is the one
 ## place this class answers in the tree's own units: the rule stated over it (`RouteLineRule`)
@@ -238,8 +238,8 @@ func is_in_a_gap(tile: Vector2i) -> bool:
 ##   which the player's example asks for: a restaurant drawn on one side leaves the side across it a
 ##   subset to draw from (inbox #1185 in gentle-owl), so the street as a whole is the route's;
 ## - **route-adjacent** where it is beside the routes (`_is_beside_the_routes()`): off them, one of
-##   its two junctions crossed by a route (`route_junctions()`), a junction a park or alley cut
-##   crosses included;
+##   its two junctions on the list of `route_junctions()`: a box a route crosses (a junction a park or
+##   alley cut crosses included) or the far end of a street a route runs along, which it may leave short of;
 ## - **off the route** everywhere else, and everywhere for a corridor with no tree.
 ##
 ## *Read as, the orchestrator's and open to correction:* the street grain and the junctions a park or
@@ -270,8 +270,8 @@ func view_of_ground(tiles: Rect2i) -> int:
 	return PlacementView.View.OFF_THE_ROUTE
 
 ## **Whether `segment` is beside the routes**: a street no route runs along (its whole street is off
-## the tree, `depth()` above zero) one of whose two junction boxes a route crosses
-## (`route_junctions()`). Where dawn stands day 13's roadblocks and the task's swap takes a section,
+## the tree, `depth()` above zero) one of whose two junction boxes is on the list of
+## `route_junctions()`, a box a route crosses or the far end of a street a route runs along. Where dawn stands day 13's roadblocks and the task's swap takes a section,
 ## close to her way and off it (inbox #1185 in gentle-owl).
 func _is_beside_the_routes(segment: StreetNetwork.Segment) -> bool:
 	if int(_segment_depth.get(segment.key(), DEEP)) == 0:

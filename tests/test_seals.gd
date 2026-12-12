@@ -1318,10 +1318,10 @@ func _test_the_catalogue_sees_a_seal_at_a_route_junction(t: TestRunner) -> void:
 				# asked at its own placement (see above).
 				if not a_row_reaches:
 					continue
-				# And only a crossing she walks to: the corridor's list also names the far end of a
-				# street a route leaves by an alley or a park cut short of it, which the rule leaves
-				# be (`RouteLineGround`).
-				if not _walked_to(map, corridor, junction, box):
+				# And only a crossing a route cell stands in: the corridor's list also names the far
+				# end of a street a route leaves by an alley or a park cut short of it, which the rule
+				# leaves be (`RouteLineGround`).
+				if not _crossed_by_a_route(corridor, box):
 					continue
 				checked += 1
 				t.check(_the_crossing_is_walkable(map, corridor, junction, box, here),
@@ -1338,16 +1338,12 @@ func _ids_of(rows: Array[EventPlan]) -> String:
 		ids[plan.row_id()] = true
 	return ", ".join(PackedStringArray(ids.keys()))
 
-## Whether a route cell stands in `box`, or a street meeting it is walked to it.
-func _walked_to(map: CityMap, corridor: Corridor, junction: Vector2i, box: Rect2i) -> bool:
+## Whether a route cell stands in `box`.
+func _crossed_by_a_route(corridor: Corridor, box: Rect2i) -> bool:
 	for y in range(box.position.y, box.end.y):
 		for x in range(box.position.x, box.end.x):
 			if corridor.carries_a_route(Vector2i(x, y)):
 				return true
-	for segment in map.street_network().at_junction(junction):
-		if corridor.depth(segment.tile_rect().position) == 0 \
-				and _street_is_walked_to(corridor, box, segment.other_end(junction) - junction):
-			return true
 	return false
 
 ## Whether a route cell stands on the street leaving `box` in the direction `step`, in the row of

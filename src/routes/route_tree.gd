@@ -1300,7 +1300,7 @@ func start() -> Vector2:
 ## `tests/probes/m129_zero_cost_line.gd` measured it as the shape that breaks more routes than
 ## every other shape together (135 of 298 routes, 401 of the cuts). The day's rules refuse a row
 ## the ground that would close one — see `RouteLineRule`, which keeps of this list the boxes a route
-## cell stands in or a walked sidewalk reaches (`RouteLineGround`).
+## cell stands in (`RouteLineGround`).
 ##
 ## **Both halves are needed and neither implies the other.** A street on the tree is a street a route
 ## runs along, and a route can leave it by an alley or a park cut before its far box, so the street's
