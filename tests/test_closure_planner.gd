@@ -8,6 +8,14 @@ extends RefCounted
 ## the bar the guarantee is held to and pass. The guarantee is "two", so this suite states it as
 ## two and fails when the constant drops below it.
 ##
+## Raising the floor fails here too: three reachable areas let one be shut (the control), so a floor
+## of three refuses it.
+##
+## **The map is a real `CityMap` with a hand-drawn tile grid, not a mock of one**, since `calm_to_shut`
+## asks the grid itself (`walk_field`, `reaches`, `rect_tiles`) and a fake would have to answer those
+## from the same tiles; the one answer a subclass gives is which blocks are calm, which is the day's
+## repaint and no part of the planner. It is the hand-drawn shape `test_city_map_calm_reach` uses.
+##
 ## **The map is a hand-drawn lattice, the planner's only collaborator**: a strip of sidewalk with
 ## the home at its west end, and a park on each of three blocks of the first row, as many of them
 ## connected to the strip as a case wants. Which blocks are calm is the one answer the mock gives

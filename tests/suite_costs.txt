@@ -40,7 +40,7 @@ test_car_front.gd 8305
 test_car_views.gd 490
 test_checkpoints.gd 71177
 test_city_decay.gd 8000
-test_city_map_blocked_segments.gd 1200
+test_city_map_blocked_segments.gd 21
 test_closure_marker.gd 27
 test_closure_planner.gd 40
 test_crowd_bodies.gd 49995
