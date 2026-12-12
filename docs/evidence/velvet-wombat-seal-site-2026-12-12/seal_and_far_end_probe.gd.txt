@@ -79,6 +79,9 @@ func _seals(the_day: PlacementProbeDay, day: int, i: int) -> void:
 		if not plan in seals:
 			walls.append(plan)
 	_add("seals planned", seals.size())
+	# Every counted key is printed, a zero included, so that a count of none is a line and not a silence.
+	for key: String in ["pieces","pieces her line fails on with nothing standing","pieces a seal reaches (counts against the line within its line reach)","pieces a wall body reaches","pieces her line fails on with only the seals standing","pieces a way across is lost on with only the seals standing","pieces her line fails on with only the wall standing","pieces her line fails on with seals and wall standing","pieces a way across is lost on with seals and wall standing"]:
+		_add(key, 0)
 	var blank := RouteLineGround._Standing.new()
 	for index in pieces.size():
 		var piece := pieces[index]

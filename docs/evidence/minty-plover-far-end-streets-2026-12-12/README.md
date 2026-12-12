@@ -56,4 +56,4 @@ route-adjacent only through it; day 2, city 4, box (2, 9), the street `(2, 8, 1)
 
 - `probe-far-ends-40-cities.txt`: the `ZQ` lines of part two (streets by class, day by day; roadblocks, day 13) and the `ZE` lines of the named cases.
 
-**Footprint:** 2 files, about 10 KB, none over 1 MB.
+**Footprint:** 2 files, 7.0 KB, none over 1 MB.
