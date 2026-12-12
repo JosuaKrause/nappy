@@ -11,15 +11,13 @@ extends RefCounted
 ## Raising the floor fails here too: three reachable areas let one be shut (the control), so a floor
 ## of three refuses it.
 ##
-## **The map is a real `CityMap` with a hand-drawn tile grid, not a mock of one**, since `calm_to_shut`
-## asks the grid itself (`walk_field`, `reaches`, `rect_tiles`) and a fake would have to answer those
-## from the same tiles; the one answer a subclass gives is which blocks are calm, which is the day's
-## repaint and no part of the planner. It is the hand-drawn shape `test_city_map_calm_reach` uses.
-##
-## **The map is a hand-drawn lattice, the planner's only collaborator**: a strip of sidewalk with
-## the home at its west end, and a park on each of three blocks of the first row, as many of them
-## connected to the strip as a case wants. Which blocks are calm is the one answer the mock gives
-## (`CityMap.calm_blocks_now()`), the rest is the tiles drawn, swept as the game sweeps them.
+## **The map is a real `CityMap` with a hand-drawn tile grid, not a mock of one**: a strip of
+## sidewalk with the home at its west end, and a park on each of three blocks of the first row, as
+## many of them connected to the strip as a case wants. `calm_to_shut` asks the grid itself
+## (`walk_field`, `reaches`, `rect_tiles`), and a fake would have to answer those from the same
+## tiles, so the tiles are drawn and swept as the game sweeps them, in the hand-drawn shape
+## `test_city_map_calm_reach` uses. The one answer a subclass gives is which blocks are calm
+## (`CityMap.calm_blocks_now()`), which is the day's repaint and no part of the planner.
 
 const BLOCK_A := Vector2i(0, 0)
 const BLOCK_B := Vector2i(1, 0)
