@@ -29,7 +29,7 @@ func run(t: TestRunner) -> void:
 ## is the painted carriageway and the horn, stated in seconds of the car's own travel.
 func _test_the_horn_is_long_enough_to_cross_the_carriageway(t: TestRunner) -> void:
 	var required := Tuning.required_horn_time()
-	t.check(Tuning.CAR_HORN_TIME + 0.001 >= required,
+	t.check(Tuning.CAR_HORN_TIME >= required,
 			"Unfair traffic: CAR_HORN_TIME %.2fs < required %.2fs (carriageway %.0fpx)"
 			% [Tuning.CAR_HORN_TIME, required, Tuning.carriageway_width()])
 
@@ -71,7 +71,7 @@ func _test_a_walker_can_get_round_a_body(t: TestRunner) -> void:
 ## the light she is watching: it is the side street that is green while the main road is stopped.
 func _test_the_side_streets_green_clears_the_carriageway(t: TestRunner) -> void:
 	var required := Tuning.required_horn_time()
-	t.check(Tuning.SIGNAL_SIDE_GREEN_SECONDS + 0.001 >= required,
+	t.check(Tuning.SIGNAL_SIDE_GREEN_SECONDS > required,
 			"Unfair signal: side green %.2fs < %.2fs needed to cross %.0fpx of carriageway"
 			% [Tuning.SIGNAL_SIDE_GREEN_SECONDS, required, Tuning.carriageway_width()])
 

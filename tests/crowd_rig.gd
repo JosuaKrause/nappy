@@ -69,7 +69,7 @@ const PARTS := {
 		"_test_a_park_is_out_of_earshot_of_the_traffic",
 		"_test_a_busy_street_never_lets_the_meter_fall",
 		"_test_the_arterial_is_the_busiest_street",
-		"_test_the_traffic_contract_is_fair",
+		"_test_the_slowest_cars_horn_outruns_its_own_length",
 		"_test_a_car_can_always_stop_for_a_zebra_it_can_see",
 		"_test_the_horn_watches_further_than_the_strike_does",
 		"_test_every_car_drives_on_its_own_right",
@@ -548,7 +548,7 @@ func _mean_excitement(at: Vector2, seconds: float) -> float:
 ## The traffic fairness contract's end that test_tuning_fairness does not state: the horn arrives
 ## before the car does, at the slowest a car ever goes. The horn's length against the carriageway
 ## and the horn's watch are that suite's.
-func _test_the_traffic_contract_is_fair(t: TestRunner) -> void:
+func _test_the_slowest_cars_horn_outruns_its_own_length(t: TestRunner) -> void:
 	t.check(Tuning.CAR_SPEED.x * Tuning.CAR_HORN_TIME > Tuning.CAR_STRIKE_HALF_LENGTH * 2.0,
 			"even the slowest car sounds its horn from further off than its own length")
 
