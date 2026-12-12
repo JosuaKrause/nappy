@@ -23,7 +23,7 @@ DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s a
 DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 6: 1179 (3.0 s), 1197 (3.0 s), 1210 (3.0 s), 1252 (3.0 s), 1266 (3.4 s), 1279 (3.4 s); never sent: none
 
 === 5. Density (node count.js placed): plans the dawn places a seed, and the row totals over 450 dawns that differ
-dawn plans a seed: main 362.95 branch 362.63 ; rows drawn during the walk a seed: main 21.87 branch 22.54
+dawn plans a seed: main 362.95 branch 362.63 ; rows drawn during the walk a seed: main 21.87 (LINE walker only, the one walker its run has) branch 22.54 (the figure is the HIS walker's, whose run only the branch has; see section 7)
 cafe_tables main 26905 branch 26914
 chatting_mother main 709 branch 710
 delivery_van main 22945 branch 22946
@@ -36,3 +36,9 @@ QUIETTOTAL seeds 150 placed 14996 loud_on_quiet_ground 0 by row {  }
 QUIETTOTAL seeds 150 placed 14736 loud_on_quiet_ground 0 by row {  }
 QUIETTOTAL seeds 150 placed 14565 loud_on_quiet_ground 0 by row {  }
 QUIETTOTAL seeds 25 placed 2480 loud_on_quiet_ground 132 by row { "lesson market_stall": 35, "lesson homeless_yeller": 34, "other cafe_tables": 35, "other leaf_blower": 28 }
+=== 7. Why the rows drawn during the walk read 21.87 on main and 22.54 here: the two runs hold different walkers (PLACED lines of the d1 runs, "later N" a seed, mean over the 450 seeds; the per-seed, per-row comparison is LINE against LINE)
+branch LINE walker: dawn 362.63, later 21.87 (450 seeds)
+branch CROSSING walker: dawn 362.63, later 22.82 (450 seeds)
+branch HIS walker: dawn 362.63, later 22.54 (450 seeds)
+main LINE walker: later 21.87 (9840 rows over 450 seeds; main's run holds the LINE walker only)
+LINE against LINE, per seed: later differs on 0 of 450 seeds; per row over 450 seeds (main = branch): alley_mouse 361, cafe_tables 3154, chatting_mother 427, delivery_van 823, homeless_yeller 1008, leaf_blower 1504, market_stall 1530, pigeon_flock 1033 (9840 in all).
