@@ -37,6 +37,7 @@ test_burst_capture.gd 302
 test_camera_start.gd 5326
 test_car_driving.gd 141
 test_car_front.gd 8305
+test_car_strategy.gd 530
 test_car_views.gd 490
 test_checkpoints.gd 71177
 test_city_decay.gd 8000
@@ -50,6 +51,7 @@ test_crowd_closures_c.gd 72573
 test_crowd_contributions.gd 879
 test_crowd_coverage.gd 5146
 test_crowd_field.gd 40530
+test_crowd_on_streets.gd 5375
 test_crowd_streets.gd 34957
 test_crowd_traffic.gd 61517
 test_crowd_yields.gd 967
@@ -211,6 +213,8 @@ test_telemetry.gd 53696
 test_texts_catalogue.gd 1693
 test_through_roads.gd 37
 test_touch.gd 1022
+test_traffic_index.gd 6
+test_traffic_signals.gd 102
 test_trailer_flags.gd 31
 test_tuning_fairness.gd 30
 test_turns.gd 8631
@@ -222,6 +226,7 @@ test_visuals.gd 138
 test_walk_plan.gd 50796
 test_walk_siting.gd 668
 test_walk_siting_spec.gd 2924
+test_walker_door_hold.gd 22
 test_walker_views.gd 394
 test_wall_shield.gd 8081
 test_way_on.gd 98
