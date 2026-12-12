@@ -68,10 +68,12 @@ useful data, compress it where appropriate, and explain why it belongs in the re
 compact result can record historical medians and tails without promising arbitrary reanalysis
 of the original capture. Fresh reruns reproduce the experiment; timing varies between launches.
 
-**No file under `docs/evidence/` is over 1 MB as stored**, a `.gz` counted at its compressed size, and a folder
-has no cap of its own (inbox #2137 in azure-kestrel; `tools/lint.sh` fails a file over it, `archive/` and the loose
-files included). A log or a trace is gzipped, a still is cropped or shrunk to what the claim needs, a burst is a
-sheet of every few frames, and a file the folder's README does not rely on is not committed.
+Evidence is kept small: only what is relevant, and a `.gz` is an option for text (inbox #2137 in azure-kestrel).
+**No file under `docs/evidence/` is over 1 MB as stored**, a `.gz` counted at its compressed size, a folder has no cap
+of its own and no file is exempt, `archive/` and the loose files included; the number and those two rules are the
+orchestrating session's choices, open to the player's overturn (golden-owl-olive-bison). `tools/lint.sh` fails a file
+over the cap. A log or a trace is gzipped, a still is cropped or shrunk without changing what it shows, and a file the
+folder's README does not rely on is not committed.
 
 Before committing, count the evidence files and bytes and report that footprint in the PR.
 Verify compact results against the original output before discarding it, remove redundant

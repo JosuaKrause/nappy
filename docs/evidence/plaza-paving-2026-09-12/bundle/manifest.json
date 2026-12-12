@@ -6,10 +6,10 @@
   "method": "built-in imagegen raw output, direct LANCZOS downsample to 32x32; no recoloring or paint-over",
   "raw": {
     "path": "raw/plaza-generated.png",
-    "sha256": "01ae53c26f0d154490d43df833d532be5db23ebab7b0e4f08a786d32373803e1",
+    "sha256": "677248eff526ce86db926ddf8dd8d903a4af3ca63b003296d47489261ccd31b4",
     "size": [
-      1129,
-      1129
+      1254,
+      1254
     ]
   },
   "sources": {

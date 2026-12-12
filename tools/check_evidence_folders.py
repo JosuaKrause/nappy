@@ -23,35 +23,28 @@ A third check is about every file under `docs/evidence/`, `archive/` and the loo
 included, and has no exemption:
 
 - **its size**: a file is at most MAX_FILE_BYTES (a million bytes) *as stored*, so a `.gz` counts at
-  its compressed size, and a folder has no cap (inbox #2137 in azure-kestrel: evidence is
-  small, a `.gz` is fine, and only what is relevant to the item is kept). A file over it is cut down
-  (text gzipped, a picture cropped or shrunk) or dropped, never allowed.
+  its compressed size, and a folder has no cap. The player asked for small evidence, a `.gz` as an
+  option, and only what is relevant to the item kept (inbox #2137 in azure-kestrel); the million bytes,
+  the absence of a folder cap and of an exemption list are the orchestrating session's choices
+  (golden-owl-olive-bison). A file over the cap is cut down, gzipped or dropped, never listed.
 
-The folders are read from git (the index, plus files not ignored), never from the disk alone:
-`docs/evidence/` is absent from an agent's sparse worktree and from CI's `gates` job, where a check
-of the disk would pass for want of anything to read. A README is read from the disk when it is
-there, else from the index.
-
-A size is read from the disk when the file is there, else from the index's object, **never fetching**
-it (`GIT_NO_LAZY_FETCH`): CI's `gates` job is a partial clone that does not download the evidence
-(M201), so a file whose blob is not in the clone is not sized. `--base REF` names the revision a pull
-request branched from and sizes the files changed since it as well, fetching only those blobs, which is
-how that job judges a pull request's own evidence (tools/lint.sh passes `origin/$GITHUB_BASE_REF`).
-
-This runs under the host's own `python3` (tools/lint.sh calls it), so it stays 3.9-compatible.
-
-  uv run python tools/check_evidence_folders.py
-  uv run python tools/check_evidence_folders.py docs/evidence/some-folder-2026-12-01
+What can be sized depends on the clone. A file on the disk, or in the index of a clone that holds its
+blob, is sized from there. CI's `gates` job is a blobless sparse clone that must not download the
+evidence (decision M201), so it sizes the files a pull request changed (`--base`, whose blobs are
+fetched) and, on a push to `main`, every file from GitHub's tree of the pushed commit (`--github`),
+which lists each blob's size and downloads none. A base or a tree that cannot be read is a failure.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = "docs/evidence"
@@ -154,7 +147,7 @@ def changed_since(root: Path, base: str) -> set[str] | None:
     """The files under docs/evidence/ that HEAD added or changed since `base`, or None when it cannot be told."""
     try:
         diffed = subprocess.run(
-            ["git", "-C", str(root), "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD", "--", EVIDENCE],
+            ["git", "-C", str(root), "diff", "--name-only", "--diff-filter=ACMRT", f"{base}...HEAD", "--", EVIDENCE],
             capture_output=True,
             text=True,
             check=False,
@@ -166,10 +159,48 @@ def changed_since(root: Path, base: str) -> set[str] | None:
     return {line for line in diffed.stdout.splitlines() if line}
 
 
-def file_sizes(root: Path, files: list[str], fetch: set[str]) -> dict[str, int]:
+def gh_api(path: str) -> dict[str, Any]:
+    """The JSON of one GitHub API read through `gh`, or a RuntimeError saying why there is none."""
+    try:
+        done = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=False)
+    except OSError as error:
+        raise RuntimeError(f"gh could not be run: {error}") from error
+    if done.returncode != 0:
+        raise RuntimeError(f"gh api {path} failed: {done.stderr.strip() or done.stdout.strip()}")
+    try:
+        body = json.loads(done.stdout)
+    except ValueError as error:
+        raise RuntimeError(f"gh api {path} did not answer JSON") from error
+    if not isinstance(body, dict):
+        raise RuntimeError(f"gh api {path} did not answer an object")
+    return body
+
+
+def github_sizes(repo: str, commit: str) -> dict[str, int]:
+    """The size of every file under docs/evidence/ in `commit` of `repo` (OWNER/NAME), read from GitHub's tree.
+
+    The tree lists each blob's size, so no blob is downloaded. A tree GitHub cut short (its `truncated`
+    flag) is a RuntimeError, not a partial answer: a file past the cut would go unsized.
+    """
+    node = gh_api(f"repos/{repo}/git/commits/{commit}")["tree"]
+    tree = gh_api(f"repos/{repo}/git/trees/{node['sha']}")
+    for part in EVIDENCE.split("/"):
+        entry = next((e for e in tree.get("tree", []) if e.get("path") == part and e.get("type") == "tree"), None)
+        if entry is None:
+            raise RuntimeError(f"the tree of {commit} has no {part}/")
+        last = part == EVIDENCE.split("/")[-1]
+        tree = gh_api(f"repos/{repo}/git/trees/{entry['sha']}" + ("?recursive=1" if last else ""))
+    if tree.get("truncated"):
+        raise RuntimeError(f"GitHub cut the tree of {EVIDENCE}/ short, so not every file is sized")
+    return {f"{EVIDENCE}/{e['path']}": int(e["size"]) for e in tree.get("tree", []) if e.get("type") == "blob"}
+
+
+def file_sizes(root: Path, files: list[str], fetch: set[str], remote: dict[str, int] | None = None) -> dict[str, int]:
     """The size as stored of each file in `files` whose size can be read: on the disk, else in the index.
 
     A file whose blob the clone does not hold is left out, unless it is in `fetch`, whose blobs are fetched.
+    With `remote` (the sizes GitHub's tree gives) a file off the disk is read from it and the clone's own
+    objects are not asked.
     """
     sizes: dict[str, int] = {}
     absent: list[str] = []
@@ -180,6 +211,9 @@ def file_sizes(root: Path, files: list[str], fetch: set[str]) -> dict[str, int]:
         else:
             absent.append(rel)
     if not absent:
+        return sizes
+    if remote is not None:
+        sizes.update({rel: remote[rel] for rel in absent if rel in remote})
         return sizes
     blobs = index_blobs(root)
     held = object_sizes(root, [blobs[rel] for rel in absent if rel in blobs and rel not in fetch], False)
@@ -277,10 +311,18 @@ def check_folder(name: str, files: list[str], footprints: dict[str, list[tuple[i
     return failures
 
 
-def check_sizes(root: Path, files: list[str], fetch: set[str]) -> list[str]:
-    """Every file of `files` that is over MAX_FILE_BYTES as stored, by path."""
+def check_sizes(root: Path, files: list[str], fetch: set[str], remote: dict[str, int] | None = None) -> list[str]:
+    """Every file of `files` that is over MAX_FILE_BYTES as stored, by path.
+
+    With `remote`, a file the checkout lacks that the remote sizes do not list is a failure too.
+    """
     failures: list[str] = []
-    for rel, size in sorted(file_sizes(root, files, fetch).items()):
+    sized = file_sizes(root, files, fetch, remote)
+    if remote is not None:
+        failures += [
+            f"{rel}: GitHub's tree lists no size for it, so it is not judged" for rel in files if rel not in sized
+        ]
+    for rel, size in sorted(sized.items()):
         if size > MAX_FILE_BYTES:
             failures.append(
                 f"{rel}: {size:,} bytes as stored, over the {MAX_FILE_BYTES:,}-byte cap of a file under {EVIDENCE}/"
@@ -289,14 +331,25 @@ def check_sizes(root: Path, files: list[str], fetch: set[str]) -> list[str]:
     return failures
 
 
-def check(root: Path, only: list[str] | None = None, base: str | None = None) -> list[str]:
+def check(root: Path, only: list[str] | None = None, base: str | None = None, github: str | None = None) -> list[str]:
     """Every failure in the checkout at `root`, over the folders named in `only` or all of them.
 
     `base` names the revision the checkout branched from: the blobs of the files changed since it are
-    fetched when the clone lacks them, so that their sizes are judged too.
+    fetched when the clone lacks them, so that their sizes are judged too. `github` (OWNER/NAME@COMMIT)
+    sizes every file off the disk from GitHub's tree of that commit instead, the sweep of a push to
+    `main`, which downloads no blob.
     """
     every = tracked_files(root)
     fetch: set[str] = set()
+    remote: dict[str, int] | None = None
+    if github is not None:
+        repo, _, commit = github.partition("@")
+        if not repo or not commit:
+            return [f"{EVIDENCE}: --github takes OWNER/NAME@COMMIT, not {github!r}"]
+        try:
+            remote = github_sizes(repo, commit)
+        except (RuntimeError, KeyError, ValueError) as error:
+            return [f"{EVIDENCE}: cannot read the file sizes of {commit} from GitHub: {error}"]
     if base is not None:
         changed = changed_since(root, base)
         if changed is None:
@@ -314,7 +367,7 @@ def check(root: Path, only: list[str] | None = None, base: str | None = None) ->
         failures += check_folder(name, folders[name], footprints)
     wanted_names = set(only) if only is not None else None
     sized = [rel for rel in every if wanted_names is None or rel.split("/")[2] in wanted_names]
-    return failures + check_sizes(root, sized, fetch)
+    return failures + check_sizes(root, sized, fetch, remote)
 
 
 def folder_name(arg: str) -> str:
@@ -345,10 +398,16 @@ def main(argv: list[str] | None = None) -> int:
         help="the revision this checkout branched from: also size the files changed since it, fetching their "
         "blobs if the clone lacks them (default: only files the clone holds are sized)",
     )
+    parser.add_argument(
+        "--github",
+        metavar="OWNER/NAME@COMMIT",
+        help="size every file the checkout lacks from GitHub's tree of that commit, which lists each blob's size "
+        "and downloads none: the sweep of a push to main (needs gh and a token; a failure to read it is a failure)",
+    )
     parser.add_argument("paths", nargs="*", help="evidence folders (or files in them) to read (default: all)")
     args = parser.parse_args(argv)
     only = [folder_name(arg) for arg in args.paths] if args.paths else None
-    failures = check(args.root.resolve(), only, args.base)
+    failures = check(args.root.resolve(), only, args.base, args.github)
     for failure in failures:
         print(failure)
     if failures:

@@ -21,8 +21,8 @@ COMMITTED_REVIEW = ROOT / REVIEW_RELATIVE
 FAMILY = RAW / "roof-family-cardinal-v2.png"
 DUCT = RAW / "roof-duct-run-cardinal-v2.png"
 EXPECTED = {
-    FAMILY: "63d504cf7f8f0d2a0eca51339c6dd89171b1674033aae2730853ac2f03ba9eee",
-    DUCT: "deb5ef583c29e399585a78e675232fd2e87124c3ab08f7fd8f1ab636f363c9be",
+    FAMILY: "18bf57e7da22c4db095d1490a69010cdfa32519057399cab177f1a0d1995dc2e",
+    DUCT: "aef595d6170d395baf2f65bc0a69d0446fb6d6d7b6f7e8dc62afd838d58e6cda",
 }
 
 

@@ -19,7 +19,7 @@ ALPHA_CUTOFF = 8
 NEAR_OPAQUE = 248
 
 RAW_INPUTS = {
-    "trees-family-v2-cardinal.png": "4522b1dcba91a0d729cfdb8a664ce93e631011172780cf0d95c7ccf373eab066",
+    "trees-family-v2-cardinal.png": "1caa7f0fda1849a981c5b63a9327f00a8301721ce3b27ea0e8216fbb9cb52b2e",
     "water-horizontal-layers-v1.png": "ba470782beee03204c29edde97b9ac2c34385d89940c66e3f3285cab9f83f44f",
     "water-vertical-layers-v1.png": "86af2b3e2604ebd60b8c760d1680f55b369b7d0946e9f432ea675372fe847807",
 }

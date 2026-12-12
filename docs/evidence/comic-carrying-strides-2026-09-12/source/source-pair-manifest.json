@@ -7,13 +7,13 @@
     "c"
   ],
   "raw": "docs/evidence/comic-carrying-strides-2026-09-12/raw/carrying-acb-selected.png",
-  "raw_sha256": "2ba298f70e1fa4e86d359d5f71c6df9c4f71b59a56ce05867334927e3e42c83c",
+  "raw_sha256": "ada9b2764a99fdf4389f69a85470475fbeb085391b3d310d8371cb1a929e6ea2",
   "raw_dimensions": [
     1380,
     1140
   ],
   "identity_target": "docs/evidence/comic-carrying-redraw-2026-09-12/carrying-atlas-selected.png",
-  "identity_target_sha256": "8df519045471e4573186542301af6c2725b0e7a0d3a34e5363faa732282d8cb2",
+  "identity_target_sha256": "1b79199cfe6be78013804771f61a5279008f5487927fc52d83523208d4146b61",
   "pose_authority": "docs/evidence/comic-carrying-strides-2026-09-12/source/svg-acb-6x.png",
   "pose_authority_sha256": "0a0d40d1fbdb9d83c44a85ca7d0867cc296af9f0c816499c819c65bcadfa8ccf",
   "review_font": "/System/Library/Fonts/SFNS.ttf",
@@ -21,7 +21,7 @@
   "generation_history": [
     {
       "output": "docs/evidence/comic-carrying-strides-2026-09-12/raw/carrying-acb-pass1.png",
-      "output_sha256": "8b512397b271fb8309d56cc57901a018b0a7af86818dd50e8747cbe0f8a3f165",
+      "output_sha256": "f715f4c3a43fb7b683fce7de0959e0d8e498de9bac5d3a957686b5ca6071cc0a",
       "prompt": "docs/evidence/comic-carrying-strides-2026-09-12/prompt.txt",
       "prompt_sha256": "80b2a3cd4c0c98446e6673dcac413ebff95d99b5c96ebcad693b9aa115ddeb7b",
       "inputs": [
@@ -31,7 +31,7 @@
     },
     {
       "output": "docs/evidence/comic-carrying-strides-2026-09-12/raw/carrying-acb-pass2.png",
-      "output_sha256": "b8b0089f2bae45a12ce1c5789044b9cc0b11e9dff6ec3d114e2d09645d34315c",
+      "output_sha256": "6507fe36d3939dcb5675e656142350d0ca52787991dec37a88f1e65b84e936e0",
       "prompt": "docs/evidence/comic-carrying-strides-2026-09-12/prompt-b-row.txt",
       "prompt_sha256": "33b0ebd1756a3d76b260cce91fb31689ed8f67c6d7b1e3792b0f20c74c580cbd",
       "inputs": [
@@ -41,7 +41,7 @@
     },
     {
       "output": "docs/evidence/comic-carrying-strides-2026-09-12/raw/carrying-acb-selected.png",
-      "output_sha256": "2ba298f70e1fa4e86d359d5f71c6df9c4f71b59a56ce05867334927e3e42c83c",
+      "output_sha256": "ada9b2764a99fdf4389f69a85470475fbeb085391b3d310d8371cb1a929e6ea2",
       "prompt": "docs/evidence/comic-carrying-strides-2026-09-12/prompt-side-back-diagonal.txt",
       "prompt_sha256": "23983bd44d4cad43609f409c0639ca013349df6481ddb470ca6e0deda179d1bc",
       "inputs": [

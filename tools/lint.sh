@@ -657,12 +657,18 @@ lint_queue_layout() {
 
 # Every evidence folder has a README or manifest and a true footprint count
 # (tools/check_evidence_folders.py, under the host's python3, reading the folders from git). On a full
-# lint it reads every folder; given files, the folders of those of them under docs/evidence/. In a pull
-# request's CI run (GITHUB_BASE_REF set, and origin/$GITHUB_BASE_REF a commit of this checkout) it also
-# sizes the files the pull request changed, whose blobs a partial clone fetches.
+# lint it reads every folder; given files, the folders of those of them under docs/evidence/. The size cap
+# needs a blob a partial clone does not hold, so CI reads it one of two ways and neither is skipped quietly:
+# in a pull request's run (GITHUB_BASE_REF set) it sizes the files the pull request changed since
+# origin/$GITHUB_BASE_REF, whose blobs are fetched, and a base that does not resolve is a failure; in a
+# push's run (GITHUB_EVENT_NAME is push, with GITHUB_REPOSITORY and GITHUB_SHA) it sizes every file from
+# GitHub's tree of the pushed commit, which downloads no blob (it needs gh and GH_TOKEN, and a tree it
+# cannot read is a failure).
 lint_evidence_folders() {
     local targets=() flags=() f out status
-    if [[ -n "${GITHUB_BASE_REF:-}" ]] && git rev-parse --verify -q "origin/${GITHUB_BASE_REF}^{commit}" >/dev/null 2>&1; then
+    if [[ "${GITHUB_EVENT_NAME:-}" == push && -n "${GITHUB_REPOSITORY:-}" && -n "${GITHUB_SHA:-}" ]]; then
+        flags+=(--github "${GITHUB_REPOSITORY}@${GITHUB_SHA}")
+    elif [[ -n "${GITHUB_BASE_REF:-}" ]]; then
         flags+=(--base "origin/${GITHUB_BASE_REF}")
     fi
     if [[ $# -gt 0 ]]; then

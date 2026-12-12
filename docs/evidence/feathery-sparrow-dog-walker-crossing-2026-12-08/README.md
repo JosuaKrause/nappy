@@ -32,4 +32,4 @@ Evidence of the record `docs/decisions/2026-12-08-feathery-sparrow.md`.
 - The seed-6 and seed-2 walks share a trail because both cities lay their first streets alike; the cafe tables show in seed 2 only.
 - The twelve game runs are one run each, not rates. The four bursts are of the head (`b4374d94c`, a clean build for `s6-hold`; the other three ran with only evidence files changed); `sunny-tapir-dog-walker-after.txt` is of the build before part (i).
 
-Footprint: about 14 MB, the largest files the four sheets (0.5 to 1 MB each) and the gate files (up to about 0.9 MB).
+Footprint: about 10 MB, the largest files the four sheets (about 1 MB each) and the gate files (up to about 0.9 MB).

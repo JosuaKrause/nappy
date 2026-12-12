@@ -88,4 +88,4 @@ Timings vary between launches.
 - The shader's settings are its defaults: a cell of 48 world pixels, a jitter of 0.8 of a cell, an
   intensity of up to 0.25 of a cell, periods between 3 and 7 s, outlines 1.25 world pixels wide,
   the base `#215979` (the average of today's water tile) and white at 85%.
-- Footprint: five files and this README, about 1.9 MB, most of it the two GIFs.
+- Footprint: five files and this README, about 2.4 MB, most of it the two GIFs.

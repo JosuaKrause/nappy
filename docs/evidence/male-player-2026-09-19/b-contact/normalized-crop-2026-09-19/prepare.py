@@ -22,7 +22,7 @@ SOURCE = {
         "father_upper_source_y": 242,
         "mother": ROOT
         / "docs/evidence/comic-pushing-strides-2026-09-12/registered/p2-acb-pass4-side-ne-extracted.png",
-        "mother_sha256": "c6da014437ab9236c0e8598c5e01663d8b280816da8b4421c839fd6e82033c67",
+        "mother_sha256": "b67f962870ee64cf4301c2eed1c448a47b6ab51259a086b5a8d1c5ae455db4a3",
         "mother_whole": (748, 623, 904, 911),
         "mother_x": 0,
         "mother_min_leg_y": 168,
@@ -36,7 +36,7 @@ SOURCE = {
         "father_upper_source_y": 242,
         "mother": ROOT
         / "docs/evidence/comic-pushing-strides-2026-09-12/registered/p2-acb-pass2-extracted.png",
-        "mother_sha256": "78928afb97647e67d1620669a14056ccfba1e6e4df53ee28b848ae8362721657",
+        "mother_sha256": "f810a0b54821f7e3cb5669cce674c6c574d0f01656e9bc67bbd7fab5235b0c2d",
         "mother_whole": (1088, 625, 1203, 916),
         "mother_x": 48,
         "mother_min_leg_y": 168,

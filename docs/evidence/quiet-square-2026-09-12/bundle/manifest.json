@@ -6,7 +6,7 @@
   "method": "built-in imagegen raw output, direct LANCZOS downsample to 32x32; no recoloring or paint-over",
   "raw": {
     "path": "raw/quiet-square-generated.png",
-    "sha256": "f1b3802eb437d6404eed0f638eaa874eba834f19a876a0d2635466803b37cf54",
+    "sha256": "ec8f167149c9e6eaf8b94e9ba6f267ac244a6445ea47ccd2fae21a6e90c46e2f",
     "size": [
       1254,
       1254

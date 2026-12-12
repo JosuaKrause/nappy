@@ -183,7 +183,7 @@ def contact_proof(cells):
 def prepare(output):
     if output.exists():
         raise FileExistsError(f"output must be fresh: {output}")
-    assert digest(RAW) == "2a96e26a5127eb7c1c732f3caff780d4a54106ff5c49d446cb5e7af599a9310d"
+    assert digest(RAW) == "27ba7489bf0efbf9e475c72bbd7f7670841c7111a0703355641122873ad8f7fb"
     assert digest(REMOVER) == "34e03aefd5aa2b3ed0025ce5801cb25bc3fa6ab9ce00669727e57c9b8fe71716"
     for record in SOURCE.values():
         assert digest(record["registered"]) == record["registered_sha256"]

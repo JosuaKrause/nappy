@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import gzip
 import io
+import json
 import os
 import subprocess
 import sys
@@ -270,6 +271,75 @@ class BlobslessCloneTests(unittest.TestCase):
             self.assertIn("cannot tell what changed since no-such-ref", found[0])
 
 
+class GithubSweepTests(unittest.TestCase):
+    """The sweep of a push to main: sizes from GitHub's tree, a blob of the clone never fetched."""
+
+    def fake_gh(
+        self, directory: Path, entries: list[dict[str, object]], truncated: bool = False, fail: bool = False
+    ) -> None:
+        answers = {
+            "repos/o/r/git/commits/abc": {"tree": {"sha": "T0"}},
+            "repos/o/r/git/trees/T0": {"tree": [{"path": "docs", "type": "tree", "sha": "T1"}]},
+            "repos/o/r/git/trees/T1": {"tree": [{"path": "evidence", "type": "tree", "sha": "T2"}]},
+            "repos/o/r/git/trees/T2?recursive=1": {"tree": entries, "truncated": truncated},
+        }
+        script = directory / "gh"
+        cases = "".join(f"    {path!r}) cat <<'EOF'\n{json.dumps(body)}\nEOF\n;;\n" for path, body in answers.items())
+        script.write_text(
+            "#!/bin/sh\n" + ("echo boom >&2; exit 1\n" if fail else f'case "$2" in\n{cases}  *) exit 1;;\nesac\n')
+        )
+        script.chmod(0o755)
+
+    def sweep(self, entries: list[dict[str, object]], **kw: bool) -> list[str]:
+        with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
+            root = Path(raw) / "repo"
+            (root / NEW).mkdir(parents=True)
+            git(root, "init", "-q")
+            git(root, "config", "user.email", "t@example.com")
+            git(root, "config", "user.name", "t")
+            (root / NEW / "README.md").write_bytes(b"r")
+            (root / NEW / "a.png").write_bytes(b"x" * 11)
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "x")
+            git(root, "sparse-checkout", "set", "--no-cone", "/*", "!/docs/evidence/")
+            self.assertFalse((root / "docs/evidence").exists())
+            bin_dir = Path(raw) / "bin"
+            bin_dir.mkdir()
+            self.fake_gh(bin_dir, entries, **kw)
+            with mock.patch.dict(os.environ, {"PATH": f"{bin_dir}:{os.environ['PATH']}"}):
+                return check_evidence_folders.check(root, github="o/r@abc")
+
+    def blob(self, name: str, size: int) -> dict[str, object]:
+        return {"path": f"fresh-pictures-2026-12-01/{name}", "type": "blob", "size": size}
+
+    def test_a_file_over_the_cap_in_the_tree_fails_and_one_at_it_passes(self) -> None:
+        found = self.sweep([self.blob("README.md", 1), self.blob("a.png", 11)])
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0].startswith(f"{NEW}/a.png: 11 bytes as stored, over the 10-byte cap"), found[0])
+        self.assertEqual(self.sweep([self.blob("README.md", 1), self.blob("a.png", 10)]), [])
+
+    def test_a_file_the_tree_does_not_list_is_a_failure(self) -> None:
+        found = self.sweep([self.blob("README.md", 1)])
+        self.assertEqual(len(found), 1)
+        self.assertIn("a.png: GitHub's tree lists no size for it", found[0])
+
+    def test_a_truncated_tree_is_a_failure_not_a_partial_pass(self) -> None:
+        found = self.sweep([self.blob("README.md", 1), self.blob("a.png", 1)], truncated=True)
+        self.assertEqual(len(found), 1)
+        self.assertIn("cut the tree", found[0])
+
+    def test_gh_failing_is_a_failure_not_a_pass(self) -> None:
+        found = self.sweep([], fail=True)
+        self.assertEqual(len(found), 1)
+        self.assertIn("cannot read the file sizes of abc from GitHub", found[0])
+
+    def test_a_malformed_argument_is_a_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            found = check_evidence_folders.check(Path(raw), github="no-commit")
+        self.assertEqual(len(found), 1)
+        self.assertIn("--github takes OWNER/NAME@COMMIT", found[0])
+
+
 class CommandLineTests(unittest.TestCase):
     def run_main(self, argv: list[str]) -> tuple[int, str]:
         out = io.StringIO()
@@ -291,6 +361,15 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("--base", text)
         self.assertIn("1,000,000", text)
+
+    def test_the_help_names_the_github_sweep(self) -> None:
+        code, text = self.run_main(["--help"])
+        self.assertEqual(code, 0)
+        self.assertIn("--github", text)
+
+    def test_a_github_flag_without_its_value_is_refused(self) -> None:
+        code, _ = self.run_main(["--github"])
+        self.assertEqual(code, 2)
 
     def test_a_base_flag_without_its_value_is_refused(self) -> None:
         code, _ = self.run_main(["--base"])

@@ -19,10 +19,10 @@ RIG = ROOT / "art/illustrated/svg-transfer/rig"
 
 EXPECTED_HASHES = {
     "docs/evidence/comic-rig-2026-09-12/pram-atlas-background-corrected.png": (
-        "40f516abb5c0eb0b8641d552ffb7f690a4b24beba22a5562d53cfa7840dfdec6"
+        "549a1573c8f68d6216a703d2e033923a4e2109a9b3782eeb4804404728295d08"
     ),
     "docs/evidence/comic-rig-2026-09-12/registered/pram-atlas-extracted.png": (
-        "68a787f3ee0f595f0d7b8ec5f7760aedcafd2abec8a31859c707575acac61fd8"
+        "e7d74176c74c80de4c99886d616e98a1e4fc86cadbf406cc62da7b518f0bb743"
     ),
     "art/illustrated/svg-transfer/rig/pram_back.png": (
         "c2e711adf9942321ac903168f696795219e6f6f02a93cdc9be307b841fdfb440"

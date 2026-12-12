@@ -14,13 +14,13 @@
       "father": "docs/evidence/male-player-2026-09-19/registered/extracted/father_side_b.png",
       "father_sha256": "3fe82dc8e3e2c23578742ce35fb1dd34869081cdde3b8b5632457b84490bb7ae",
       "mother": "docs/evidence/comic-pushing-strides-2026-09-12/registered/p2-acb-pass4-side-ne-extracted.png",
-      "mother_sha256": "c6da014437ab9236c0e8598c5e01663d8b280816da8b4421c839fd6e82033c67"
+      "mother_sha256": "b67f962870ee64cf4301c2eed1c448a47b6ab51259a086b5a8d1c5ae455db4a3"
     },
     "front_diagonal": {
       "father": "docs/evidence/male-player-2026-09-19/registered/extracted/father_front_diagonal_b.png",
       "father_sha256": "3c2b3219bb71158a57078dcd782eaacb172f17f55bce09e43518e352488b323a",
       "mother": "docs/evidence/comic-pushing-strides-2026-09-12/registered/p2-acb-pass2-extracted.png",
-      "mother_sha256": "78928afb97647e67d1620669a14056ccfba1e6e4df53ee28b848ae8362721657"
+      "mother_sha256": "f810a0b54821f7e3cb5669cce674c6c574d0f01656e9bc67bbd7fab5235b0c2d"
     }
   },
   "crops": {

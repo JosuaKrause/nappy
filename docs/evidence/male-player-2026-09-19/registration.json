@@ -1,9 +1,9 @@
 {
   "pillow_version": "12.3.0",
   "inputs": {
-    "docs/evidence/male-player-2026-09-19/raw/pushing.png": "f6714e6d89f5cd9142d18974a1cf0ae068fd57885cf5ca943d3e7b11e264ffc8",
-    "docs/evidence/male-player-2026-09-19/raw/carrying.png": "82c7df25174a2186e3692ae31432d9c3bd9153ba0651ac49df5d095866466487",
-    "docs/evidence/male-player-2026-09-19/reference-male-scene.jpeg": "f7912ed0cdb5a9216508f466df40f9d1a7246458254244fcb334cd63cc637f0a",
+    "docs/evidence/male-player-2026-09-19/raw/pushing.png": "9dbf608ce0a61a15335f4c5766c015d4598274c515b97edf7e6f18d962c63e90",
+    "docs/evidence/male-player-2026-09-19/raw/carrying.png": "5611d2fc1e58c35301e1dd7a2a385562689e7f99f14f35a4ff889faaae99ad73",
+    "docs/evidence/male-player-2026-09-19/reference-male-scene.jpeg": "b77db6902ad9f9d7a477f908a480075f4f965eeee7157f9903870dea7fbb7f38",
     "docs/evidence/male-player-2026-09-19/prompt-pushing.txt": "a58000f82c5f182e016e81e8a1ca2decd068103bf2b5ed2c9c29bca73c9d7cc6",
     "docs/evidence/male-player-2026-09-19/prompt-carrying.txt": "107610d06132d0839b3c42bd51f86300425010be875947c290e0286530a07d3c",
     "docs/evidence/male-player-2026-09-19/register.py": "d099bf45562304037b795fa00c885fca6e5e771857410a5675e792a25e5bdc69",
