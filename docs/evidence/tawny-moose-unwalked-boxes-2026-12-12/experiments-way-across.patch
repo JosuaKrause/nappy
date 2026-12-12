@@ -1,0 +1,63 @@
+diff --git i/src/events/model/dawn_context.gd w/src/events/model/dawn_context.gd
+index b6cfcc338..c2bfeeb58 100644
+--- i/src/events/model/dawn_context.gd
++++ w/src/events/model/dawn_context.gd
+@@ -364,7 +364,19 @@ func hold_fixed_part(part: EventPlan) -> void:
+ ## has no tile.
+ func keeps_the_routes(plan: EventPlan) -> bool:
+ 	var none: Array[EventPlan] = []
+-	return _route_ground_rule().allows(plan, _map.world_to_tile(plan.placed_at()), none, none)
++	var kept := _route_ground_rule().allows(plan, _map.world_to_tile(plan.placed_at()), none, none)
++	# SCRATCH (route-rule design measurement, never committed): the two line questions, asked of a spoiler or a scar.
++	if kept and OS.get_environment("EXP_WAY_SPOILERS") != "" and OS.get_environment("EXP_WAY_SPOILERS") != "0" and rules().zz_way() != null:
++		var around: Array[EventPlan] = events().placements()
++		around.append_array(events().standing())
++		var tile := _map.world_to_tile(plan.placed_at())
++		if OS.get_environment("EXP_WAY_SPOILERS") == "1":
++			kept = rules().zz_line().allows(plan, tile, none, around)
++		kept = kept and rules().zz_way().allows(plan, tile, none, around)
++	if kept and Engine.has_meta("zz_unjudged"):
++		var seen: Array = Engine.get_meta("zz_unjudged")
++		seen.append(plan)
++	return kept
+ 
+ ## The rule `keeps_the_routes()` asks, made on the first ask.
+ func _route_ground_rule() -> RouteGroundRule:
+diff --git i/src/events/model/street_invalidation.gd w/src/events/model/street_invalidation.gd
+index 83669c76b..c107b45b4 100644
+--- i/src/events/model/street_invalidation.gd
++++ w/src/events/model/street_invalidation.gd
+@@ -38,6 +38,19 @@ var _refusals := {}
+ ## `keeps_the_main_road_open` is the walk's own answer, `not
+ ## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
+ ## which seals the main road itself.
++## SCRATCH (route-rule design measurement, never committed): the prototype way-across rule, where EXP_WAY is
++## set, and the line rule, for the spoilers and the scars to be asked.
++var _zz_way: StreetRule = null
++var _zz_line: StreetRule = null
++
++## SCRATCH: the prototype rule, or null.
++func zz_way() -> StreetRule:
++	return _zz_way
++
++## SCRATCH: the line rule.
++func zz_line() -> StreetRule:
++	return _zz_line
++
+ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
+ 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
+ 		keeps_the_main_road_open: bool = true, boxes: PlanBoxes = null) -> void:
+@@ -48,7 +61,12 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
+ 	_rules.append(DoorClearanceRule.new(doors))
+ 	if keeps_the_main_road_open:
+ 		_rules.append(MainRoadOpenRule.new(map))
+-	_rules.append(RouteLineRule.new(map, corridor))
++	_zz_line = RouteLineRule.new(map, corridor)
++	_rules.append(_zz_line)
++	if corridor and OS.get_environment("EXP_WAY") != "":
++		var zz_script: GDScript = load("res://tests/probes/zz_way_across_proto.gd")
++		_zz_way = zz_script.new(map, corridor)
++		_rules.append(_zz_way)
+ 	_rules.append(RouteSidewalkRule.new(map, corridor))
+ 	_rules.append(PacingOpeningRule.new(map, corridor))
+ 	_rules.append(RouteGroundRule.new(map, corridor))

@@ -1,0 +1,32 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+ZX day 2 seed 2 junction (4, 9) | box tiles 36, carrying a route 0 | survives with nothing standing false | near 0 | alone restores: none | arm (4, 9, 0) walked-open 12 (a band is 16) of which carry a route 4, on the tree true; | mouth [(68, 125), (69, 125)]
+[RunState] run started, seed=2
+ZX day 2 seed 3 junction (6, 10) | box tiles 36, carrying a route 12 | survives with nothing standing true | near 6 | alone restores: none | arm (6, 10, 0) walked-open 16 (a band is 16) of which carry a route 8, on the tree true; arm (6, 9, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | mouth [(92, 146), (93, 146)]
+ZX day 2 seed 3 junction (7, 10) | box tiles 36, carrying a route 0 | survives with nothing standing true | near 6 | alone restores: scaffolding (seal) at (96, 144) role 0; | arm (6, 10, 0) walked-open 16 (a band is 16) of which carry a route 8, on the tree true; | mouth [(92, 146), (93, 146)]
+ZX day 2 seed 3 junction (6, 9) | box tiles 36, carrying a route 12 | survives with nothing standing true | near 2 | alone restores: none | arm (6, 9, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (6, 8, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | no mouth
+[RunState] run started, seed=2
+ZX day 2 seed 4 junction (3, 4) | box tiles 36, carrying a route 0 | survives with nothing standing false | near 0 | alone restores: none | arm (3, 3, 1) walked-open 12 (a band is 16) of which carry a route 8, on the tree true; | mouth [(48, 50), (48, 51)]
+ZX day 2 seed 4 junction (1, 9) | box tiles 36, carrying a route 12 | survives with nothing standing true | near 3 | alone restores: scaffolding (seal) at (26, 130) role 0; | arm (1, 9, 0) walked-open 16 (a band is 16) of which carry a route 8, on the tree true; arm (1, 8, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | mouth [(22, 132), (23, 132)]
+ZX day 2 seed 4 junction (2, 9) | box tiles 36, carrying a route 0 | survives with nothing standing true | near 4 | alone restores: scaffolding (seal) at (26, 130) role 0; | arm (1, 9, 0) walked-open 16 (a band is 16) of which carry a route 8, on the tree true; | mouth [(22, 132), (23, 132)]
+ZX day 2 seed 4 junction (5, 10) | box tiles 36, carrying a route 12 | survives with nothing standing true | near 2 | alone restores: none | arm (5, 10, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (5, 9, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | no mouth
+ZX day 2 seed 4 junction (5, 9) | box tiles 36, carrying a route 12 | survives with nothing standing true | near 2 | alone restores: none | arm (5, 9, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (5, 8, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | no mouth
+ZX day 2 seed 4 junction (6, 10) | box tiles 36, carrying a route 0 | survives with nothing standing false | near 0 | alone restores: none | arm (6, 10, 0) walked-open 12 (a band is 16) of which carry a route 12, on the tree true; | mouth [(92, 146), (93, 146)]
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+ZX day 2 seed 8 junction (5, 2) | box tiles 36, carrying a route 24 | survives with nothing standing true | near 1 | alone restores: leaf_blower (spoiler or scar) at (68, 36) role 0; | arm (5, 2, 0) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (5, 2, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (5, 1, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | no mouth
+ZX day 2 seed 8 junction (5, 3) | box tiles 36, carrying a route 20 | survives with nothing standing true | near 1 | alone restores: leaf_blower (spoiler or scar) at (68, 36) role 0; | arm (5, 3, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (5, 2, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | no mouth
+ZX day 2 seed 8 junction (7, 1) | box tiles 36, carrying a route 20 | survives with nothing standing false | near 0 | alone restores: none | arm (7, 1, 0) walked-open 12 (a band is 16) of which carry a route 12, on the tree true; arm (7, 0, 1) walked-open 16 (a band is 16) of which carry a route 8, on the tree true; | mouth [(97, 18), (97, 19)] mouth [(106, 13), (107, 13)] mouth [(104, 10), (104, 11), (104, 12), (104, 13)]
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+-- zz_way_across_cut.gd                   20510 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_way_across_cut.gd. Not a green build.
