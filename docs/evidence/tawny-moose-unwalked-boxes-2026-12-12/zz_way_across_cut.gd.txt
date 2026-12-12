@@ -1,0 +1,70 @@
+extends RefCounted
+## Scratch diagnostic for the route-rule design's defect note (never committed): **the pieces where her line
+## does not survive as main places the day** (RouteLineRule's own question asked with no candidate), each
+## printed with what the piece is made of: whether a route crosses its box, each arm's walked tiles (open, and
+## of those how many carry a route), its mouths, whether the line survives with nothing standing, and the one
+## row whose removal restores it. Prints ZX lines. Environment: ZX_DAYS "2:2", ZX_SEEDS 12.
+
+const PROTO := preload("res://tests/probes/zz_way_across_proto.gd")
+
+func run(t: TestRunner) -> void:
+	var span := OS.get_environment("ZX_DAYS").split(":") if OS.get_environment("ZX_DAYS") != "" else PackedStringArray(["2", "2"])
+	var seeds := int(OS.get_environment("ZX_SEEDS")) if OS.get_environment("ZX_SEEDS") != "" else 12
+	for day in range(int(span[0]), int(span[1]) + 1):
+		for i in seeds:
+			var unjudged: Array = []
+			Engine.set_meta("zz_unjudged", unjudged)
+			var the_day := PlacementProbeDay.prepared(day, i, "placement_rows", t, true)
+			var map := the_day.map
+			var corridor := the_day.corridor
+			var all: Array[EventPlan] = the_day.placements()
+			Engine.remove_meta("zz_unjudged")
+			all.append_array(the_day._standing)
+			var way: StreetRule = PROTO.new(map, corridor, "both", 2, 0, 1)
+			var count: int = way.call("piece_count")
+			var none: Array[EventPlan] = []
+			for index in count:
+				var near: Array[EventPlan] = way.call("near_of", index, all)
+				if int(way.call("ways", index, near)) != -1:
+					continue
+				var piece: RouteLineRule._Piece = way.call("piece_at", index)
+				var junction: Vector2i = way.call("junction_of", index)
+				var box_route := 0
+				for tile in piece.box:
+					if corridor.carries_a_route(tile):
+						box_route += 1
+				var arms := ""
+				for arm in piece.arms:
+					var carried := 0
+					for tile in arm.walked:
+						if corridor.carries_a_route(tile):
+							carried += 1
+					var band_tiles := 0
+					var rect := arm.street.tile_rect()
+					band_tiles = (rect.size.x if arm.street.horizontal else rect.size.y) * Tuning.SIDEWALK_WIDTH
+					arms += " arm %s walked-open %d (a band is %d) of which carry a route %d, on the tree %s;" % [
+							arm.street.key(), arm.walked.size(), band_tiles, carried,
+							corridor.depth(rect.position) == 0]
+				var mouths := ""
+				for mouth in piece.mouths:
+					mouths += " mouth %s" % [mouth.tiles]
+				var bare := int(way.call("ways", index, none)) != -1
+				var restorer := ""
+				for plan in near:
+					var without: Array[EventPlan] = near.duplicate()
+					without.erase(plan)
+					if int(way.call("ways", index, without)) != -1:
+						var kind := "judged"
+						if plan in the_day._seals:
+							kind = "seal"
+						elif plan in the_day._standing:
+							kind = "wall plan"
+						elif plan in unjudged:
+							kind = "spoiler or scar"
+						restorer += " %s (%s) at %s role %d;" % [plan.row_id(), kind,
+								map.world_to_tile(plan.placed_at()), plan.role()]
+				print("ZX day %d seed %d junction %s | box tiles %d, carrying a route %d | survives with nothing standing %s | near %d | alone restores:%s |%s |%s" % [
+						day, i, junction, piece.box.size(), box_route, bare, near.size(),
+						restorer if restorer != "" else " none", arms, mouths if mouths != "" else " no mouth"])
+			the_day.city.free()
+	t.check(true, "a probe asserts nothing")
