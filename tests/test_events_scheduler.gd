@@ -1534,7 +1534,7 @@ func _test_the_city_remembers_where_she_went(t: TestRunner) -> void:
 					"day %d puts '%s' in her park, which is loud rather than lethal"
 					% [day, plan.row_id()])
 
-	# **Open question, on the board**: the way-across rule (inbox #2139 in curly-bison) leaves this one-cell park no
+	# **Open question, on the board as curly-bison-used-park**: the way-across rule (inbox #2139 in curly-bison) leaves this one-cell park no
 	# tile for a loud spoiler on four of the thirteen days, against "a used park is shut by the events placed in
 	# it" (PLAYTEST-140 8), so the park is spoiled on nine. The pin is nine until the board answers; it is restored
 	# to ten if the answer keeps the park spoiled.
@@ -1550,7 +1550,7 @@ func _test_the_city_remembers_where_she_went(t: TestRunner) -> void:
 	for step in _the_act_walk():
 		var used_this_act: Array[Vector2i] = step["used"]
 		var quietest: Vector2i = step["quietest"]
-		# The open question above: a used park the rule leaves no spoiler on is the quietest block, so the day is
+		# The open question above (the board question curly-bison-used-park): a used park the rule leaves no spoiler on is the quietest block, so the day is
 		# not held to send her elsewhere. Only a used block with no spoiler at all is excused.
 		var day_events: DayEvents = step["events"]
 		if used_this_act.has(quietest) and day_events.spoilers_of(quietest).is_empty():

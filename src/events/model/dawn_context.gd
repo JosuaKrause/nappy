@@ -113,6 +113,11 @@ func use_the_roadblock_row(row: EventDef) -> void:
 func use_the_judge_of_her_lines(judge: StreetInvalidation) -> void:
 	_line_judge = judge
 
+## Hands the dawn the free ground round the junction boxes that its judges ask (`rules()`, the judge of her
+## lines), where a caller keeps one; else the dawn derives one on the first ask and every judge shares it.
+func use_the_line_ground(ground: RouteLineGround) -> void:
+	_line_ground = ground
+
 ## Hands the dawn the tutorial route of the day whose spec walks one (`DayStreets.tutorial_route()`),
 ## null on every other day: the lessons stand on it (`DawnTutorial`).
 func use_the_tutorial_route(route: TutorialRoute) -> void:

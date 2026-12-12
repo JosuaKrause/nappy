@@ -18,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_a_dawn_keeps_the_main_road_open_by_its_walks_own_spec(t)
 	_test_only_the_park_a_route_remembers_is_seen_from_its_junction(t)
 	_test_a_scar_or_spoiler_is_asked_her_lines_among_what_is_placed_and_stands(t)
+	_test_the_two_judges_of_a_dawn_share_one_line_ground(t)
 
 ## The calm areas of the park case: two blocks with the calm ground each is handed, nothing else.
 class _Areas extends CalmAreas:
@@ -244,3 +245,25 @@ func _test_a_scar_or_spoiler_is_asked_her_lines_among_what_is_placed_and_stands(
 			and judge.asked_among.has(placed),
 			"each is asked among the plan placed and the one that stands (%d asks, %d plans)"
 			% [judge.asks, judge.asked_among.size()])
+
+## **The dawn's two judges ask one ground** (`DawnContext.rules()` and the judge of her lines that
+## `keeps_the_routes()` asks): a stand-in ground handed to the context answers both, so each ask of either
+## reaches it. A dawn whose two judges derived a ground each would leave this one unasked by one of them, and
+## the flood would be done twice.
+func _test_the_two_judges_of_a_dawn_share_one_line_ground(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var at := Vector2i(41, 43)
+	var ground := FakeRouteLineGround.new().touching([0] as Array[int])
+	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), 7, map, _Walk.new(), CalmAreas.new(),
+			null, Callable())
+	context.use_the_run([], [], 0)
+	context.use_the_line_ground(ground)
+	var none: Array[EventPlan] = []
+	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"), map.tile_to_world(at))
+	context.rules().room(blower, GameEnums.BlockerRole.WALL, at, none, none)
+	var after_the_rules := ground.log().size()
+	t.check(after_the_rules > 0, "the day's rules ask the ground the dawn was handed (%d asks)" % after_the_rules)
+	context.keeps_the_routes(blower)
+	t.check(ground.log().size() > after_the_rules,
+			"and so does the judge of her lines, which a ground of its own would leave unasked (%d asks)"
+			% ground.log().size())

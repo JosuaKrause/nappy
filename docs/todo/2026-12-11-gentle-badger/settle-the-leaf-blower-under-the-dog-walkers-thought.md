@@ -7,6 +7,6 @@ Settle which of these the first lesson owes her, by a design that measures each 
 - or which thought is said first, the leaf blower's or the dog walker's;
 - and which street the thought means, since the his-side walker and the crossing walker differ by that alone.
 
-With *keep away* keyed on the box (curly-llama's variant `keep`), the crossing walker's 25 get no leaf blower thought and 10 of the his-side walker's 15 get one that stands 1.1 s and ends as the dog walker's thought goes up, 0.7 to 1.2 s before the noise, so a corner thought does not answer it. The review item sunny-tapir (`docs/review/2026-12-06-sunny-tapir.md`, which has the player meet the leaf blower where the route turns off its street) is the nearest thing filed.
+With *keep away* keyed on the box (curly-llama's variant `keep`), the crossing walker's 25 get no leaf blower thought and 10 of the his-side walker's 15 that landed before the rule get one that stands 1.1 s and ends as the dog walker's thought goes up, 0.7 to 1.2 s before the noise, so a corner thought does not answer it. The review item sunny-tapir (`docs/review/2026-12-06-sunny-tapir.md`, which has the player meet the leaf blower where the route turns off its street) is the nearest thing filed.
 
 Two things beside it decide part of this: the pull request that asks the quiet ground rule of the rows placed (#2135) and the board question about where the whole route's noise is held (gentle-badger-whole-route). A design here takes their answers for the rows they move.
