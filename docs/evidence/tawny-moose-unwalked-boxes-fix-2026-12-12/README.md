@@ -1,17 +1,24 @@
 # tawny-moose: her line ends where the route leaves the street (the fix's figures)
 
-Evidence for the queue entry tawny-moose, which the pull request of the branch `bug-tawny-moose-unwalked-boxes` finishes.
+Evidence for the queue entry tawny-moose, which the pull request of the branch `bug-tawny-moose-unwalked-boxes` (#2148) finishes.
 It measures `RouteLineGround` (the ground `RouteLineRule` and `WayAcrossRule` share) over the same 40 cities of
 `PlacementProbeDay`'s family, days 1 to 14 (560 city-days), that `docs/evidence/tawny-moose-unwalked-boxes-2026-12-12/`
-measured, on main at `fd874a6783f164548fdbc22ed7f6e1f36ea8ba1a` (with the way-across rule, #2143, which asks the park
-spoilers and the scars the line questions too) and on the branch.
+measured.
+
+## Source revisions
+
+- **main column**: `fd874a6783f164548fdbc22ed7f6e1f36ea8ba1a`, main with the way-across rule (#2143), which asks the park spoilers
+  and the scars the line questions too. The probe was copied into a detached worktree of it.
+- **branch column**: `3542b054059c79bfcad29793d447fbc88635d4fe`, the head of the code of the pull request when the figures were taken (the commits after it only
+  add this folder and the record). Fetch it from a fresh clone, where the branch is gone once the pull request is merged:
+  `git fetch origin refs/pull/2148/head` and `git checkout 3542b054059c79bfcad29793d447fbc88635d4fe`.
 
 ## Claim and limits
 
-- A box is a piece only where a route cell stands in it, a walked sidewalk joins it, or it is an end of the home street;
-  an arm is the run of walked cells that runs on from the box. The routes are the same on both sides (the 38,182 boxes the
-  corridor's list and the home street name, and the 2,329 of them with no route cell, are identical), so the pieces differ
-  only by the fix; the placements differ by what the rule then lets stand.
+- A box is a piece only where a route cell stands in it, or it is an end of the home street; an arm is the run of walked cells
+  that runs on from the box. The routes are the same on both sides (the 38,182 boxes the corridor's list and the home street
+  name, and the 2,329 of them with no route cell, are identical), so the pieces differ only by the fix; the placements differ by
+  what the rule then lets stand.
 - The probe cannot tell a park spoiler from a judged row on main (a scratch hook in `DawnContext.keeps_the_routes()` that appends
   each plan it is asked to `Engine.get_meta("zz_unjudged")` is not committed), so a spoiler's pieces count under the rows in the
   causes. The counts that matter here, nothing standing and the examples, do not depend on it.
@@ -41,10 +48,10 @@ grep "^ZQ " probe.txt | awk '{k=""; for(i=3;i<NF;i++) k=k" "$i; s[k]+=$NF} END {
 | of them with no route cell in the box, not the home street's | 2,329 | 2,329 |
 | pieces with a route cell in the box | 34,733 | 34,733 |
 | pieces at an end of the home street | 1,120 | 1,120 |
-| pieces with no route cell in the box, not the home street's (a walked arm joins it) | 2,329 | 201 |
-| pieces in all | 38,182 | 36,054 |
+| pieces with no route cell in the box, not the home street's | 2,329 | 0 |
+| pieces in all | 38,182 | 35,853 |
 | pieces where her line fails with everything placed standing | 128 | 0 |
-| of them, nothing standing | 70 (28 crossed, 42 walked-to) | 0 |
+| of them, nothing standing | 70 (28 crossed, 42 with no route cell in the box) | 0 |
 
 Main's 128 is main at fd874a678, which asks the park spoilers too (the 156 of `027805d4f` counted 14 park-spoiler pieces and one judged
 row that the way-across rule has since closed). Its causes: nothing standing 70, one seal alone 18, several rows 40 (the probe's
@@ -64,9 +71,9 @@ The five named examples (`ZE` lines; a city is the probe's seed):
 
 | | main | branch | change |
 |---|---|---|---|
-| placed | 54,974 | 55,088 | +0.21% |
-| met on a route (placed on a depth-zero tile) | 13,752 | 13,826 | +0.54% |
-| live inside the stream radius, mean over cells | 8.480 | 8.505 | +0.3% |
+| placed | 54,974 | 55,097 | +0.22% |
+| met on a route (placed on a depth-zero tile) | 13,752 | 13,835 | +0.60% |
+| live inside the stream radius, mean over cells | 8.480 | 8.508 | +0.3% |
 | on screen at once, mean over cells | 0.925 | 0.929 | +0.5% |
 | most live in one cell, summed over the city-days | 9,612 | 9,644 | +0.3% |
 | most on screen in one cell, summed over the city-days | 2,512 | 2,519 | +0.3% |
