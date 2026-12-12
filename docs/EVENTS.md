@@ -2950,11 +2950,11 @@ catch lies inside its band, so the one-sidewalk rule reads every row at `blockin
 exception for the roadblock (`docs/CITY.md`, "A street of her routes keeps one sidewalk past its
 bodies"). The run's scars and the park spoilers are asked `RouteGroundRule` with a street's route tiles counted too,
 and the street she starts on, every route's first stretch, which the tree does not carry, and the two line
-questions (`RouteLineRule`, `WayAcrossRule`; inbox #2139 in gentle-badger) among what is placed and stands:
+questions (`RouteLineRule`, `WayAcrossRule`; inbox #2139 in curly-bison) among what is placed and stands:
 a barricade the run left across a route's sidewalk or across her own street, or one that takes her line or a way
 across the street, is not stood that day, and a spoiler whose body would is stood on the nearest tile of its own
-cell of the park that it does not (or, where it stands on none, a row of the pool that counts against no line
-does), since a used park is shut by the events placed in it (PLAYTEST-140 8).
+cell of the park that it does not, and a cell with no such tile stands without one: a used park is shut by the
+events placed in it (PLAYTEST-140 8), and where the two meet, a cell the rule leaves no tile loses its spoiler.
 Nothing is dropped after planning, so the day is never illegal on the way. A walk's sitings (the dusk fire, day 6's
 second man shouting and day 7's second van, day 11's added mast and the rest) and an authored scene's row are asked the same rules.
 The escape's draw asks none of the route rules, since its walk grows no corridor

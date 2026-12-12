@@ -19,7 +19,7 @@ extends RefCounted
 ##
 ## **A way across** is a tile against the buildings across the street from one sidewalk of a route
 ## street (that line's far column), free and joined over free ground to the piece her line survives
-## on (`keeps_the_ways_across()`; inbox #2139 in gentle-badger). Every sidewalk of every route street is a
+## on (`keeps_the_ways_across()`; inbox #2139 in curly-bison). Every sidewalk of every route street is a
 ## line, the one her routes walk and the one across from it, carried straight on through the box.
 ## The far column is the box's two far corners and the first `WAY_ACROSS_FAR_TILES` tiles of the far
 ## sidewalk of each route street on the line, and no further: every unit whose rows can deny a tile

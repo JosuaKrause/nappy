@@ -1356,14 +1356,14 @@ overall share of the friction, and that the days it samples place rows narrow en
 beside a crossing; no suite holds that those rows keep their whole share of the corridor.
 
 **A way across the street stays at every junction her routes cross** (`WayAcrossRule`; inbox #2139 in
-gentle-badger: a dog walker and a leaf blower cannot be placed so that no valid path is left while she
+curly-bison: a dog walker and a leaf blower cannot be placed so that no valid path is left while she
 is on the path). The dog walker walks her own line, to the pixel, down a sidewalk she walks, slower than
 she does, and she steps across at the box behind or ahead of her, waits out of his reach and comes back, so at every junction box a route crosses, or an end of the street her door opens onto,
 **each sidewalk of each route street is a line, carried straight on through the box, and keeps a way
 across**: a tile of the column against the buildings across the street (the far column: the box's two far
 corners' two tiles and the first two tiles of the far sidewalk of each route street on the line), free of
 everything placed that counts against a line and joined over free tiles to the free ground her own line
-survives on (`RouteLineGround`, which `RouteLineRule` and `WayAcrossRule` ask, one flood a candidate).
+survives on (`RouteLineGround`, which `RouteLineRule` and `WayAcrossRule` ask, one flood a candidate; a dawn derives it once and hands it to the judge of its rows and the judge of its scars and spoilers alike).
 A candidate is refused only where it takes the last way across of a line that had one among what
 stands, so a line the city's own ground leaves none refuses nothing. The column against the buildings is
 the one place out of his bark from every line of hers (a place on her own side round the corner is no way

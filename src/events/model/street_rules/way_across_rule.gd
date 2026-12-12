@@ -5,7 +5,7 @@ extends StreetRule
 ## of everything placed that is loud or lethal, and joined to her line over free ground, so that when
 ## the dog walker comes down her line she can cross, wait out of his reach and come back
 ## (PLAYTEST-71 1: "the player can cross the street, wait, then come back without ever getting excited
-## by it"). *(inbox #2139 in gentle-badger: "it's not about the thought. it's about the route. a dog
+## by it"). *(inbox #2139 in curly-bison: "it's not about the thought. it's about the route. a dog
 ## walker and a leaf blower can't be placed in a way that leaves no valid path while on the path".)*
 ##
 ## A plan is refused only where it takes the last way across of a line that had one among what

@@ -413,7 +413,7 @@ func _corner() -> RouteLineGround:
 	return _ground_of(_map, [EAST, NORTH] as Array[Vector3i],
 			[Rect2i(48, 42, 8, 2), Rect2i(46, 42, 2, 2), NORTH_EAST_SIDE] as Array[Rect2i])
 
-## **The player's case** (inbox #2139 in gentle-badger): a leaf blower on the west street's north sidewalk one
+## **The player's case** (inbox #2139 in curly-bison): a leaf blower on the west street's north sidewalk one
 ## tile from the box keeps her line (the box's east column is 6.08 tiles off its 5.17) and covers every
 ## far-column tile of the north street's line, so the dog walker down that line would leave her no place across
 ## the street. It is refused for the way across at one, two and three tiles from the box and stands from four.

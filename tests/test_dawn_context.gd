@@ -17,6 +17,7 @@ func run(t: TestRunner) -> void:
 	_test_the_ground_she_starts_on_is_where_the_walk_puts_her(t)
 	_test_a_dawn_keeps_the_main_road_open_by_its_walks_own_spec(t)
 	_test_only_the_park_a_route_remembers_is_seen_from_its_junction(t)
+	_test_a_scar_or_spoiler_is_asked_her_lines_among_what_is_placed_and_stands(t)
 
 ## The calm areas of the park case: two blocks with the calm ground each is handed, nothing else.
 class _Areas extends CalmAreas:
@@ -48,6 +49,24 @@ class _Remembering extends TutorialRoute:
 	## Overrides TutorialRoute.remembered_park_junction.
 	func remembered_park_junction() -> Array[Vector2i]:
 		return box
+
+## The judge of her lines of the scar and spoiler case: refuses the plans standing on the tiles it is handed
+## and records the list each of its asks is made among.
+class _Judge extends StreetInvalidation:
+	var refused: Array[Vector2i] = []
+	var asked_among: Array[EventPlan] = []
+	var asks := 0
+	var _lattice: CityMap
+
+	func _init(map: CityMap) -> void:
+		super(map, null, [] as Array[Rect2], PackedVector2Array(), null)
+		_lattice = map
+
+	## Overrides StreetInvalidation.keeps_her_lines.
+	func keeps_her_lines(candidate: EventPlan, around: Array[EventPlan]) -> bool:
+		asks += 1
+		asked_among = around
+		return not refused.has(_lattice.world_to_tile(candidate.placed_at()))
 
 ## The corridor of the hand-drawn map the main-road case runs on.
 const SPINE := 3
@@ -197,3 +216,31 @@ func _test_a_dawn_keeps_the_main_road_open_by_its_walks_own_spec(t: TestRunner) 
 			"an ordinary day's dawn refuses a roadblock across the main road, by the main-road rule")
 	t.check(escape_asked.size() == 2 and escape_asked[0] != -INF and escape_asked[1] == false,
 			"the escape's dawn does not ask that rule")
+
+## **A scar and a spoiler are asked her lines among what is placed and stands so far** (`keeps_the_routes()`,
+## inbox #2139 in curly-bison): the dawn answers what the judge of her lines answers for a plan, and the judge
+## is asked among the plans the dawn has placed and the ones that stand for the day (the seals and the region
+## wall), the way the day's rules read them. What the judge refuses by its own rules is its own suite's
+## (`tests/test_street_invalidation.gd`).
+func _test_a_scar_or_spoiler_is_asked_her_lines_among_what_is_placed_and_stands(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var judge := _Judge.new(map)
+	var at := Vector2i(41, 43)
+	judge.refused.append(at)
+	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), 7, map, _Walk.new(), CalmAreas.new(),
+			null, Callable())
+	context.use_the_run([], [], 0)
+	var seal := EventPlan.new(Shipped.rows().by_id("construction"), map.tile_to_world(Vector2i(20, 20)))
+	var standing: Array[EventPlan] = [seal]
+	context.use_what_stands(standing)
+	var placed := EventPlan.new(Shipped.rows().by_id("cafe_tables"), map.tile_to_world(Vector2i(30, 30)))
+	context.events().add(placed)
+	context.use_the_judge_of_her_lines(judge)
+	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"), map.tile_to_world(at))
+	var elsewhere := EventPlan.new(Shipped.rows().by_id("leaf_blower"), map.tile_to_world(Vector2i(37, 43)))
+	t.check(not context.keeps_the_routes(blower), "a plan the judge of her lines refuses is not kept")
+	t.check(context.keeps_the_routes(elsewhere), "and one it lets stand is")
+	t.check(judge.asks == 2 and judge.asked_among.size() == 2 and judge.asked_among.has(seal)
+			and judge.asked_among.has(placed),
+			"each is asked among the plan placed and the one that stands (%d asks, %d plans)"
+			% [judge.asks, judge.asked_among.size()])

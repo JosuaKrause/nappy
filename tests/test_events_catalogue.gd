@@ -907,8 +907,7 @@ func _test_the_explosions_crater_leaves_the_other_lane(t: TestRunner) -> void:
 
 ## **A row that comes down a sidewalk toward her on foot, slower than she walks, is not heard at the far column of
 ## her line**: its line reach stays under the distance from a sidewalk's curb edge to the column against the
-## buildings across the street (`EventDef.WAY_ACROSS_REACH_BOUND`, `WayAcrossRule`'s place across, inbox #2139 in
-## gentle-badger), at every heat. The dog walker, the one such row, is under it. The same row widened to the bound is
+## buildings across the street (`EventDef.WAY_ACROSS_REACH_BOUND`, `WayAcrossRule`'s place across, inbox #2139 in curly-bison), at every heat. The dog walker, the one such row, is under it. The same row widened to the bound is
 ## held and one a hair under is not, the same widened row at her walking speed is not held, nor is a car that keeps
 ## to the carriageway however far it is heard.
 func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRunner) -> void:

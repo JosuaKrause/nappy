@@ -1,5 +1,5 @@
 extends RefCounted
-## Measurement probe for the way-across rule (`WayAcrossRule`, inbox #2139 in gentle-badger): **what the day places
+## Measurement probe for the way-across rule (`WayAcrossRule`, inbox #2139 in curly-bison): **what the day places
 ## and what stands where a line through a junction box her routes cross has no way across the street**, on the cities
 ## and streams of `placement_rows.gd` (`PlacementProbeDay`, each day handed its tutorial route as the game hands it).
 ## Not a suite: it prints, so it lives under `tests/probes/` and runs only by name:

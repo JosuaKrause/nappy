@@ -10,6 +10,8 @@ var _line_refused: Array[int] = []
 var _ways_refused: Array[int] = []
 var _asked: Array[int] = []
 var _has_routes := true
+var _told: Array[EventPlan] = []
+var _log: Array[String] = []
 
 func _init() -> void:
 	super(null, null)
@@ -38,6 +40,20 @@ func without_routes() -> FakeRouteLineGround:
 func asked_pieces() -> Array[int]:
 	return _asked
 
+## What the ground was told and asked, in order: "read" for each list it was told the asks are made among,
+## "line N" and "ways N" for each question of piece N.
+func log() -> Array[String]:
+	return _log
+
+## Overrides RouteLineGround.reads_among.
+func reads_among(around: Array[EventPlan]) -> void:
+	_told = around
+	_log.append("read")
+
+## Overrides RouteLineGround.is_reading_among.
+func is_reading_among(around: Array[EventPlan]) -> bool:
+	return is_same(around, _told)
+
 ## Overrides RouteLineGround.has_routes.
 func has_routes() -> bool:
 	return _has_routes
@@ -49,9 +65,11 @@ func pieces_touched_by(_candidate: EventPlan) -> PackedInt32Array:
 ## Overrides RouteLineGround.keeps_her_line.
 func keeps_her_line(index: int, _candidate: EventPlan, _around: Array[EventPlan]) -> bool:
 	_asked.append(index)
+	_log.append("line %d" % index)
 	return not _line_refused.has(index)
 
 ## Overrides RouteLineGround.keeps_the_ways_across.
 func keeps_the_ways_across(index: int, _candidate: EventPlan, _around: Array[EventPlan]) -> bool:
 	_asked.append(index)
+	_log.append("ways %d" % index)
 	return not _ways_refused.has(index)

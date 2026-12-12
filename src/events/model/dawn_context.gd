@@ -54,6 +54,9 @@ var _rules: StreetInvalidation = null
 var _route_ground: RouteGroundRule = null
 ## The judge of her lines for the scars and the spoilers (`_her_lines()`).
 var _line_judge: StreetInvalidation = null
+## The free ground round the junction boxes a route crosses, derived once a dawn and handed to both judges of
+## her lines (`rules()`, `_her_lines()`).
+var _line_ground: RouteLineGround = null
 var _unit_draw: UnitDraw = null
 
 ## The dawn of the walk `spec` describes, on `map`, placed against `walk` and `calm`:
@@ -103,6 +106,12 @@ func use_trace(trace: RunTrace) -> void:
 ## Hands the dawn the row its roadblock phase stands beside the day's routes (`roadblock_row()`).
 func use_the_roadblock_row(row: EventDef) -> void:
 	_roadblock_row = row
+
+## Hands the dawn the judge of her lines that `keeps_the_routes()` asks of a scar and a spoiler
+## (`StreetInvalidation.keeps_her_lines()`), where a caller keeps one; else the dawn makes its own on the first
+## ask over the ground it shares with its day's rules.
+func use_the_judge_of_her_lines(judge: StreetInvalidation) -> void:
+	_line_judge = judge
 
 ## Hands the dawn the tutorial route of the day whose spec walks one (`DayStreets.tutorial_route()`),
 ## null on every other day: the lessons stand on it (`DawnTutorial`).
@@ -319,7 +328,7 @@ func rules() -> StreetInvalidation:
 			walk_ground = WalkGround.new(_map, events().standing(), _walk)
 		_rules = StreetInvalidation.new(_map, corridor(), _leave_alone(), _doors,
 				_builder if _spec.notices_one_at_a_time() else null, walk_ground,
-				not _spec.seals_off_the_main_road())
+				not _spec.seals_off_the_main_road(), null, _route_line_ground())
 	return _rules
 
 ## **Holds the day's unit draw** (`UnitDraw`), which the dawn draw's phase prepares
@@ -346,7 +355,7 @@ func hold_fixed_part(part: EventPlan) -> void:
 ## body of theirs covers a tile a route runs along, the streets' included, nor the street she
 ## starts on, and neither of her lines' questions fails among what is placed and stands so far
 ## (`StreetInvalidation.keeps_her_lines()`: her line survives and a way across the street stays at
-## each junction box a route crosses; inbox #2139 in gentle-badger). A scar refused stands nowhere
+## each junction box a route crosses; inbox #2139 in curly-bison). A scar refused stands nowhere
 ## that day, and a spoiler refused stands on the next tile of its cell.
 ##
 ## The street the front door opens onto, which nothing is placed on: the day's ground refuses it
@@ -376,11 +385,19 @@ func keeps_the_routes(plan: EventPlan) -> bool:
 
 ## The two line rules `keeps_the_routes()` asks, made on the first ask: a judge of its own, since
 ## the scars are asked before the day's rules (`rules()`) are built over the calm ground the dawn
-## keeps clean, and the two line rules read neither that ground nor the doors.
+## keeps clean, and the two line rules read neither that ground nor the doors. It shares the day's rules'
+## free ground round the junction boxes, which is derived once (`_route_line_ground()`).
 func _her_lines() -> StreetInvalidation:
 	if _line_judge == null:
-		_line_judge = StreetInvalidation.new(_map, corridor(), [] as Array[Rect2], _doors, null)
+		_line_judge = StreetInvalidation.new(_map, corridor(), [] as Array[Rect2], _doors, null, null,
+				true, null, _route_line_ground())
 	return _line_judge
+
+## The ground round the junction boxes, derived the first time a judge of her lines is built.
+func _route_line_ground() -> RouteLineGround:
+	if _line_ground == null:
+		_line_ground = RouteLineGround.new(_map, corridor())
+	return _line_ground
 
 ## The rule `keeps_the_routes()` asks, made on the first ask.
 func _route_ground_rule() -> RouteGroundRule:

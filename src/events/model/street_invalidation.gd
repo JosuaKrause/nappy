@@ -40,13 +40,16 @@ var _refusals := {}
 ## the spec keeps one waiting guard's notice at a time (it says where each band stands), else null,
 ## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question.
 ## `boxes` is the day's one reading of the plans' boxes where a caller keeps one for the same plans
-## (`WalkSiting.plan_boxes()`, which the director reads too), else this makes its own.
+## (`WalkSiting.plan_boxes()`, which the director reads too), else this makes its own. `line_ground` is the
+## free ground round the route boxes where a caller keeps one for the same map and corridor (the dawn's two
+## judges share one, `DawnContext`), else this derives its own.
 ## `keeps_the_main_road_open` is the walk's own answer, `not
 ## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
 ## which seals the main road itself.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
-		keeps_the_main_road_open: bool = true, boxes: PlanBoxes = null) -> void:
+		keeps_the_main_road_open: bool = true, boxes: PlanBoxes = null,
+		line_ground: RouteLineGround = null) -> void:
 	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
 	_corridor = corridor
@@ -54,7 +57,7 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(DoorClearanceRule.new(doors))
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
-	_ground = RouteLineGround.new(map, corridor)
+	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
 	_line_rule = RouteLineRule.new(_ground)
 	_way_rule = WayAcrossRule.new(_ground)
 	_rules.append(_line_rule)

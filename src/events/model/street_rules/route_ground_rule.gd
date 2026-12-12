@@ -21,9 +21,9 @@ extends StreetRule
 ##
 ## **One setting, whether a street's route tiles count** (`counts_the_streets`). Off for a judge
 ## the line rules also ask (`StreetInvalidation`), which asks the cost half too, since it is a line
-## rule; on for what the line rules are not asked of, the
-## run's scars and the park spoilers, which are not spaced and not given a role and stand where they
-## stand: for them a route's sidewalk is ground no body may cover either, so a barricade the run
+## rule; on for the run's scars and the park spoilers, which are asked the two line questions as well
+## (`StreetInvalidation.keeps_her_lines()`, inbox #2139 in curly-bison) but not the spacing, and are not given
+## a role and stand where they stand: for them a route's sidewalk is ground no body may cover either, so a barricade the run
 ## left across a route's street is not stood, and one on the far sidewalk is. So is the street she
 ## starts on (`home_street`, handed in with the setting), every route's first stretch, which the
 ## tree does not carry because a door is not a route (`RouteTree`): the home is a notch with one
