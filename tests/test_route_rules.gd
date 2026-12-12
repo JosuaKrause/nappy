@@ -356,7 +356,7 @@ static func _pacing(map: CityMap, from: Vector2i, to: Vector2i) -> EventPlan:
 			PackedVector2Array([map.tile_to_world(from), map.tile_to_world(to)]))
 
 func _test_the_home_street_is_part_of_her_line_in_the_real_corridor(t: TestRunner) -> void:
-	var rule := RouteLineRule.new(_map, _corridor)
+	var rule := RouteLineRule.new(RouteLineGround.new(_map, _corridor))
 	var burst := Shipped.rows().by_id("burst_water_main")
 	var home := _tree.street_it_starts_in().tile_rect().get_center()
 	var far := _far_from_the_routes()

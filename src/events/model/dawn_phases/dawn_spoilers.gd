@@ -23,6 +23,11 @@ extends DawnPhase
 ## its fence is the whole of what it shows, and a spoiler behind it would be noise on the pavement
 ## beside a park nobody can enter.
 ##
+## **A spoiler is asked her line and a way across the street** like any row that counts against a line
+## (`DawnContext.keeps_the_routes()`, inbox #2139 in curly-bison): where it would take the last of either at a
+## junction her routes cross it stands on the nearest tile of its cell that does not, and a cell with no such tile
+## stands without one.
+##
 ## Three things keep it from being a punishment for playing well, and all three are load-bearing:
 ##
 ## - **It spoils with events, not by taking the ground away.** The park is still there, still
@@ -165,7 +170,9 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 		var at := map.tile_to_world(_nearest_of(open, map.world_to_tile(cell)))
 		var plan := EventPlan.new(def, at)
 		# A body on a tile a route runs along stands beside the route instead, in its own cell:
-		# the park is shut by what is placed in it (PLAYTEST-140 8), so a cell keeps its spoiler.
+		# the park is shut by what is placed in it (PLAYTEST-140 8), so a cell keeps its spoiler where
+		# any tile of it allows one; where none does (the two line questions also refuse a tile that takes
+		# her line or the last way across the street, inbox #2139 in curly-bison) the cell stands without.
 		if not context.keeps_the_routes(plan):
 			plan = _beside_the_routes(def, cell, cells, open, context)
 			if plan == null:

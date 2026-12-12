@@ -397,7 +397,9 @@ src/
 	  room_ask.gd           the day's rules asked of one candidate under way, a rule's answer a step:
 	                        the room it has, or that a rule refused it and whether only the ground did
 	  street_rules/         one file per rule: the unused calm, a door's clear ground, her line from a
-	                        route's junction box onto the sidewalks she walks, her walked sidewalk, a
+	                        route's junction box onto the sidewalks she walks (over route_line_ground.gd,
+	                        the ground both line rules ask), the way across the street kept at each
+	                        junction box she crosses, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
 	                        bodies and of cost, one sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept

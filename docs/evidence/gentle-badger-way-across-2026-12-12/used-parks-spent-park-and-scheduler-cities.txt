@@ -1,0 +1,134 @@
+# seeds 4242 and 14040 + 37 i (i 0..5), days 2 to 14, the probe's own used area
+UPAREA main 4242 2 (4, 2) cells 4 spoilers 6 events 5
+UPAREA rule 4242 2 (4, 2) cells 4 spoilers 6 events 4
+UPAREA main 4242 3 (2, 2) cells 4 spoilers 5 events 6
+UPAREA rule 4242 3 (2, 2) cells 4 spoilers 5 events 6
+UPAREA main 4242 4 (4, 8) cells 9 spoilers 17 events 11
+UPAREA rule 4242 4 (4, 8) cells 9 spoilers 16 events 11
+UPAREA main 4242 5 (1, 4) cells 1 spoilers 2 events 1
+UPAREA rule 4242 5 (1, 4) cells 1 spoilers 2 events 1
+UPAREA main 4242 6 (1, 6) cells 4 spoilers 5 events 4
+UPAREA rule 4242 6 (1, 6) cells 4 spoilers 5 events 4
+UPAREA main 4242 7 (6, 2) cells 4 spoilers 5 events 4
+UPAREA rule 4242 7 (6, 2) cells 4 spoilers 4 events 3
+UPAREA main 4242 12 (4, 8) cells 9 spoilers 12 events 11
+UPAREA rule 4242 12 (4, 8) cells 9 spoilers 11 events 11
+UPAREA main 14040 2 (8, 7) cells 9 spoilers 11 events 9
+UPAREA rule 14040 2 (8, 7) cells 9 spoilers 11 events 9
+UPAREA main 14040 3 (4, 9) cells 4 spoilers 7 events 6
+UPAREA rule 14040 3 (4, 9) cells 4 spoilers 5 events 4
+UPAREA main 14040 4 (1, 4) cells 4 spoilers 5 events 4
+UPAREA rule 14040 4 (1, 4) cells 4 spoilers 5 events 4
+UPAREA main 14040 5 (8, 2) cells 4 spoilers 5 events 4
+UPAREA rule 14040 5 (8, 2) cells 4 spoilers 5 events 4
+UPAREA main 14040 6 (2, 7) cells 4 spoilers 6 events 4
+UPAREA rule 14040 6 (2, 7) cells 4 spoilers 5 events 1
+UPAREA main 14040 7 (2, 1) cells 9 spoilers 12 events 9
+UPAREA rule 14040 7 (2, 1) cells 9 spoilers 11 events 9
+UPAREA main 14077 2 (9, 9) cells 4 spoilers 6 events 4
+UPAREA rule 14077 2 (9, 9) cells 4 spoilers 6 events 4
+UPAREA main 14077 3 (5, 1) cells 1 spoilers 2 events 1
+UPAREA rule 14077 3 (5, 1) cells 1 spoilers 3 events 1
+UPAREA main 14077 4 (9, 7) cells 4 spoilers 8 events 4
+UPAREA rule 14077 4 (9, 7) cells 4 spoilers 7 events 4
+UPAREA main 14077 5 (2, 9) cells 4 spoilers 8 events 6
+UPAREA rule 14077 5 (2, 9) cells 4 spoilers 8 events 6
+UPAREA main 14077 6 (4, 9) cells 4 spoilers 5 events 5
+UPAREA rule 14077 6 (4, 9) cells 4 spoilers 3 events 3
+UPAREA main 14077 7 (2, 1) cells 4 spoilers 5 events 4
+UPAREA rule 14077 7 (2, 1) cells 4 spoilers 5 events 4
+UPAREA main 14114 2 (6, 9) cells 4 spoilers 8 events 6
+UPAREA rule 14114 2 (6, 9) cells 4 spoilers 8 events 6
+UPAREA main 14114 3 (2, 8) cells 4 spoilers 8 events 6
+UPAREA rule 14114 3 (2, 8) cells 4 spoilers 6 events 4
+UPAREA main 14114 4 (8, 6) cells 9 spoilers 13 events 9
+UPAREA rule 14114 4 (8, 6) cells 9 spoilers 13 events 9
+UPAREA main 14114 5 (1, 4) cells 9 spoilers 11 events 9
+UPAREA rule 14114 5 (1, 4) cells 9 spoilers 11 events 9
+UPAREA main 14114 6 (2, 1) cells 1 spoilers 4 events 1
+UPAREA rule 14114 6 (2, 1) cells 1 spoilers 3 events 1
+UPAREA main 14114 7 (9, 1) cells 4 spoilers 8 events 6
+UPAREA rule 14114 7 (9, 1) cells 4 spoilers 8 events 6
+UPAREA main 14114 12 (9, 1) cells 4 spoilers 9 events 6
+UPAREA rule 14114 12 (9, 1) cells 4 spoilers 10 events 6
+UPAREA main 14151 2 (1, 8) cells 1 spoilers 2 events 1
+UPAREA rule 14151 2 (1, 8) cells 1 spoilers 2 events 1
+UPAREA main 14151 3 (4, 2) cells 4 spoilers 8 events 6
+UPAREA rule 14151 3 (4, 2) cells 4 spoilers 7 events 6
+UPAREA main 14151 4 (2, 2) cells 4 spoilers 8 events 6
+UPAREA rule 14151 4 (2, 2) cells 4 spoilers 7 events 6
+UPAREA main 14151 5 (8, 7) cells 9 spoilers 12 events 9
+UPAREA rule 14151 5 (8, 7) cells 9 spoilers 11 events 9
+UPAREA main 14151 6 (3, 8) cells 8 spoilers 13 events 10
+UPAREA rule 14151 6 (3, 8) cells 8 spoilers 11 events 8
+UPAREA main 14151 7 (2, 5) cells 4 spoilers 7 events 6
+UPAREA rule 14151 7 (2, 5) cells 4 spoilers 7 events 6
+UPAREA main 14188 2 (7, 1) cells 9 spoilers 11 events 9
+UPAREA rule 14188 2 (7, 1) cells 9 spoilers 11 events 9
+UPAREA main 14188 3 (2, 2) cells 4 spoilers 7 events 6
+UPAREA rule 14188 3 (2, 2) cells 4 spoilers 7 events 6
+UPAREA main 14188 4 (4, 2) cells 4 spoilers 8 events 6
+UPAREA rule 14188 4 (4, 2) cells 4 spoilers 6 events 4
+UPAREA main 14188 5 (1, 7) cells 9 spoilers 9 events 9
+UPAREA rule 14188 5 (1, 7) cells 9 spoilers 9 events 9
+UPAREA main 14188 6 (8, 5) cells 4 spoilers 4 events 4
+UPAREA rule 14188 6 (8, 5) cells 4 spoilers 4 events 4
+UPAREA main 14188 7 (2, 5) cells 4 spoilers 6 events 4
+UPAREA rule 14188 7 (2, 5) cells 4 spoilers 5 events 3
+UPAREA main 14188 12 (2, 2) cells 4 spoilers 6 events 6
+UPAREA rule 14188 12 (2, 2) cells 4 spoilers 6 events 6
+UPAREA main 14225 2 (8, 8) cells 9 spoilers 11 events 9
+UPAREA rule 14225 2 (8, 8) cells 9 spoilers 11 events 9
+UPAREA main 14225 3 (1, 2) cells 4 spoilers 5 events 4
+UPAREA rule 14225 3 (1, 2) cells 4 spoilers 5 events 4
+UPAREA main 14225 4 (8, 6) cells 4 spoilers 5 events 6
+UPAREA rule 14225 4 (8, 6) cells 4 spoilers 4 events 5
+UPAREA main 14225 5 (9, 4) cells 1 spoilers 2 events 1
+UPAREA rule 14225 5 (9, 4) cells 1 spoilers 2 events 1
+UPAREA main 14225 6 (4, 2) cells 4 spoilers 4 events 4
+UPAREA rule 14225 6 (4, 2) cells 4 spoilers 1 events 1
+UPAREA main 14225 7 (1, 4) cells 4 spoilers 5 events 4
+UPAREA rule 14225 7 (1, 4) cells 4 spoilers 4 events 4
+UP main areas-with-no-event 0.0
+UP main areas-with-no-spoiler 0.0
+UP main dawn-usec 45189002.0
+UP main dawns 91.0
+UP main events-standing-in-them 255.0
+UP main grid-cells-offered 219.0
+UP main spoilers-standing 326.0
+UP main used-areas 45.0
+UP rule areas-with-no-event 0.0
+UP rule areas-with-no-spoiler 0.0
+UP rule dawn-usec 43872828.0
+UP rule dawns 91.0
+UP rule events-standing-in-them 235.0
+UP rule grid-cells-offered 219.0
+UP rule spoilers-standing 302.0
+UP rule used-areas 45.0
+# seed 4242 as tests/test_events_scheduler.gd plans it (UP_SCHEDULER=1 UP_USED=1,4), days 2 to 14
+UPAREA main 4242 2 (1, 4) cells 1 spoilers 1 events 1
+UPAREA rule 4242 2 (1, 4) cells 1 spoilers 2 events 1
+UPAREA main 4242 3 (1, 4) cells 1 spoilers 1 events 1
+UPAREA rule 4242 3 (1, 4) cells 1 spoilers 1 events 1
+UPAREA main 4242 4 (1, 4) cells 1 spoilers 2 events 1
+UPAREA rule 4242 4 (1, 4) cells 1 spoilers 2 events 1
+UPAREA main 4242 5 (1, 4) cells 1 spoilers 1 events 1
+UPAREA rule 4242 5 (1, 4) cells 1 spoilers 0 events 0
+UPAREA main 4242 6 (1, 4) cells 1 spoilers 2 events 1
+UPAREA rule 4242 6 (1, 4) cells 1 spoilers 2 events 1
+UPAREA main 4242 7 (1, 4) cells 1 spoilers 1 events 1
+UPAREA rule 4242 7 (1, 4) cells 1 spoilers 0 events 0
+UPAREA main 4242 8 (1, 4) cells 1 spoilers 3 events 1
+UPAREA rule 4242 8 (1, 4) cells 1 spoilers 3 events 1
+UPAREA main 4242 9 (1, 4) cells 1 spoilers 1 events 1
+UPAREA rule 4242 9 (1, 4) cells 1 spoilers 1 events 1
+UPAREA main 4242 10 (1, 4) cells 1 spoilers 2 events 1
+UPAREA rule 4242 10 (1, 4) cells 1 spoilers 2 events 1
+UPAREA main 4242 11 (1, 4) cells 1 spoilers 1 events 1
+UPAREA rule 4242 11 (1, 4) cells 1 spoilers 0 events 0
+UPAREA main 4242 12 (1, 4) cells 1 spoilers 2 events 1
+UPAREA rule 4242 12 (1, 4) cells 1 spoilers 4 events 1
+UPAREA main 4242 13 (1, 4) cells 1 spoilers 1 events 1
+UPAREA rule 4242 13 (1, 4) cells 1 spoilers 0 events 0
+UPAREA main 4242 14 (1, 4) cells 1 spoilers 2 events 1
+UPAREA rule 4242 14 (1, 4) cells 1 spoilers 2 events 1
