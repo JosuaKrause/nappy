@@ -6,8 +6,8 @@ extends "res://tests/crowd_street_rig.gd"
 ##
 ## A car's strategy is the part of the car that reads its lane, its mover and the map, so each case
 ## stands one real car on a hand-drawn map of nothing but streets (`tests/fixtures/street_map.gd`; no
-## city, no seed) in a bare crowd (`crowd_street_rig.gd`) and steps the crowd as the game does
-## (`Crowd.step()`); her position is told to the car through the lane's `see_a_pedestrian_at()`, the
+## city, so no map seed is searched for or pinned; the crowd's own random numbers are seeded with 1)
+## in a bare crowd (`crowd_street_rig.gd`) and steps the crowd as the game does (`Crowd.step()`); her position is told to the car through the lane's `see_a_pedestrian_at()`, the
 ## way the crowd's player half tells it, and a figure is a move put on the map's list by hand
 ## (`WorldMap.list_move()`), which is all the crowd ever reads of an event. The crowd's own rules at
 ## a box and a horn are `test_crowd_on_streets.gd`'s.

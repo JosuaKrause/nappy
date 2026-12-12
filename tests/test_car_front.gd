@@ -144,8 +144,3 @@ func _test_a_fast_car_is_foreseen(t: TestRunner, crowd: Crowd, map: CityMap, str
 	var beyond := top * Tuning.EXPECTED_IMPACT_HORIZON + Tuning.CAR_STRIKE_HALF_LENGTH + 40.0
 	t.check(not car.mood().will_be_lethal(car.global_position + forward * beyond),
 			"and not one beyond the horizon")
-	# The caret warns as early as the horizon allows: she is foreseen struck anywhere the car
-	# reaches within it, not only in the last stretch before the strike.
-	var within := top * Tuning.EXPECTED_IMPACT_HORIZON * 0.9 + Tuning.CAR_STRIKE_HALF_LENGTH
-	t.check(car.mood().will_be_lethal(car.global_position + forward * within),
-			"a car at top speed is foreseen to strike her anywhere it reaches within the horizon")

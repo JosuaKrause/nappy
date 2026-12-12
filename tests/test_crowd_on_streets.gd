@@ -1,9 +1,12 @@
 extends "res://tests/crowd_street_rig.gd"
 ## **`Crowd`'s own rules, one interaction at a time, on a hand-drawn map of nothing but streets**
-## (`tests/fixtures/street_map.gd`; no generated city, no seed): the day's start putting the lights
-## back to the top of their cycle, a junction's right of way going to the nearest car, a car
-## striking and sounding its horn only for somebody on the carriageway, and a car crediting its
-## leader's speed when it asks whether it may enter a box.
+## (`tests/fixtures/street_map.gd`; no generated city, so no map seed is searched for or pinned; the
+## crowd's own random numbers are seeded with 1, as a day's start needs a generator and the cases do
+## not depend on which): the day's start putting the lights back to the top of their cycle, a
+## junction's right of way going to the nearest car, a car striking and sounding its horn only for
+## somebody on the carriageway, a car crediting its leader's speed when it asks whether it may enter a
+## box, a car's caret reaching the whole impact horizon, and a turning car's landing being booked in
+## the index for the cars that step before it.
 ##
 ## The crowd is a real `Crowd` on that map in a bare world (`crowd_street_rig.gd`'s way of building
 ## one, with the lights handed in so a test can read them), its cars the real cars the game places
@@ -19,6 +22,8 @@ func run(t: TestRunner) -> void:
 	_test_the_nearest_car_takes_an_unsignalled_box_first(t)
 	await _test_a_car_warns_and_strikes_only_on_the_carriageway(t)
 	_test_a_car_may_follow_a_moving_leader_into_a_box(t)
+	_test_a_car_foresees_her_anywhere_within_the_horizon(t)
+	_test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t)
 
 ## A crowd on `map` whose lights are `signals`, in a bare world held under `t`.
 func _a_crowd_with_lights(t: TestRunner, map: CityMap, signals: TrafficSignals) -> Crowd:
@@ -194,4 +199,72 @@ func _test_a_car_may_follow_a_moving_leader_into_a_box(t: TestRunner) -> void:
 	t.check(slowest > cruise * 0.95,
 			"a car whose leader is moving off past the box is not held at the line (slowest %.0f of %.0f px/s)"
 			% [slowest, cruise])
+	free_crowd(crowd)
+
+## The caret warns as early as the impact horizon allows: a car at top speed is foreseen to strike her
+## anywhere it reaches within the horizon, and not beyond it.
+func _test_a_car_foresees_her_anywhere_within_the_horizon(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _a_crowd_with_lights(t, map, TrafficSignals.new(map))
+	crowd.start_day(1, _rng(), Vector2.ZERO)
+	crowd.clear()
+	var top := Tuning.CAR_SPEED.y
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(true, 1.0),
+			24.0 * float(Tuning.TILE_SIZE), 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, top)
+	var forward := car.heading()
+	var within := top * Tuning.EXPECTED_IMPACT_HORIZON * 0.9 + Tuning.CAR_STRIKE_HALF_LENGTH
+	t.check(car.mood().will_be_lethal(car.global_position + forward * within),
+			"a car at top speed is foreseen to strike her anywhere it reaches within the horizon")
+	var beyond := top * Tuning.EXPECTED_IMPACT_HORIZON * 1.1 + Tuning.CAR_STRIKE_HALF_LENGTH
+	t.check(not car.mood().will_be_lethal(car.global_position + forward * beyond),
+			"and not one further off than that")
+	free_crowd(crowd)
+
+## **Two cars turning from opposite arms into the one exit lane never turn at once**, whichever steps
+## first in a frame. A car turning south-to-east is on its arc, and a car coming the other way, which
+## is first in the crowd's order and so steps before it, plans a turn into the same eastbound lane
+## 32px beside the landing: the crowd books the turner's landing in the day's index when it rebuilds
+## it, so the car that steps first finds the landing taken and waits, where without the booking it
+## would see an index that predates the turner's claim and commit to the same piece of road.
+##
+## Walls close each car's way on (a lane of the street beyond the box, in its own lane only) and the
+## west arm, so both turn east. The first car is placed first, so it steps first.
+func _test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _a_crowd_with_lights(t, map, TrafficSignals.new(map))
+	crowd.start_day(1, _rng(), Vector2.ZERO)
+	crowd.clear()
+	var period := CityMap.period()
+	var south_lane := CrowdLanes.road_lane(true, 1.0)
+	var north_lane := CrowdLanes.road_lane(true, -1.0)
+	var walls: Array[Vector2i] = []
+	for row: int in [34, 35]:
+		walls.append(Vector2i(2 * period + south_lane, row))
+	for row: int in [26, 27]:
+		walls.append(Vector2i(2 * period + north_lane, row))
+	for column: int in [26, 27]:
+		for row in range(28, 34):
+			walls.append(Vector2i(column, row))
+	map.obstruct_tiles(1, walls)
+	var box := _box_of(2, 2)
+	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
+	var cruise := Tuning.CAR_SPEED.x
+	var northbound := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, north_lane, box.end.y + 230.0,
+			-1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+	var southbound := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, south_lane,
+			box.position.y - 150.0, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+	var both_turning := 0
+	var first_turned := false
+	var second_turned := false
+	for frame in 600:
+		crowd.step(STEP)
+		first_turned = first_turned or southbound.is_turning()
+		second_turned = second_turned or northbound.is_turning()
+		if southbound.is_turning() and northbound.is_turning():
+			both_turning += 1
+	t.check(first_turned and second_turned, "both cars take their turn in the end (%s, %s)"
+			% [first_turned, second_turned])
+	t.check(both_turning == 0,
+			"the car that steps first does not turn into the lane the other has booked (%d frames of both turning)"
+			% both_turning)
 	free_crowd(crowd)
