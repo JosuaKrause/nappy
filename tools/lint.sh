@@ -662,7 +662,7 @@ lint_queue_layout() {
 # in a pull request's run (GITHUB_BASE_REF set) it sizes the files the pull request changed since
 # origin/$GITHUB_BASE_REF, whose blobs are fetched, and a base that does not resolve is a failure; in a
 # push's run (GITHUB_EVENT_NAME is push, with GITHUB_REPOSITORY and GITHUB_SHA) it sizes every file from
-# GitHub's tree of the pushed commit, which downloads no blob (it needs gh and GH_TOKEN, and a tree it
+# GitHub's tree of the pushed commit, which downloads no blob (only files in folders dated 2026-12-12 or later, and a pull request's changed files, are judged) (it needs gh and GH_TOKEN, and a tree it
 # cannot read is a failure).
 lint_evidence_folders() {
     local targets=() flags=() f out status

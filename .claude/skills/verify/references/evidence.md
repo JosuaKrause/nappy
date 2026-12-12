@@ -69,10 +69,11 @@ compact result can record historical medians and tails without promising arbitra
 of the original capture. Fresh reruns reproduce the experiment; timing varies between launches.
 
 Evidence is kept small: only what is relevant, and a `.gz` is an option for text (inbox #2137 in azure-kestrel).
-**No file under `docs/evidence/` is over 1 MB as stored**, a `.gz` counted at its compressed size, a folder has no cap
-of its own and no file is exempt, `archive/` and the loose files included; the number and those two rules are the
-orchestrating session's choices, open to the player's overturn (golden-owl-olive-bison). `tools/lint.sh` fails a file
-over the cap. A log or a trace is gzipped, a still is cropped or shrunk without changing what it shows, and a file the
+The evidence already in the repository is left as it is, since a rewritten file is a new blob beside the old one and
+zipping it only adds space (the same note). **No new file under `docs/evidence/` is over 1 MB as stored**, a `.gz`
+counted at its compressed size, a folder has no cap of its own and no list exempts a file; the number and those two
+rules are the orchestrating session's choices, open to the player's overturn (golden-owl-olive-bison). `tools/lint.sh`
+fails a file over the cap in a folder dated 2026-12-12 or later, or that a pull request adds or changes. A log or a trace is gzipped, a still is cropped or shrunk without changing what it shows, and a file the
 folder's README does not rely on is not committed.
 
 Before committing, count the evidence files and bytes and report that footprint in the PR.

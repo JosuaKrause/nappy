@@ -19,7 +19,7 @@
     {
       "name": "sidewalk",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-      "raw_sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51",
+      "raw_sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896",
       "raw_dimensions": [
         1254,
         1254
@@ -76,7 +76,7 @@
     {
       "name": "sidewalk_cracked_hairline_a",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_hairline_a.png",
-      "raw_sha256": "30f6c74d2ef8ad6aeafa4260f36300ffaba2fd947b81507c43adaca3f592c0f0",
+      "raw_sha256": "dffa382d4feeb73c471719d47af2f91eab7815a7d5458fc877f4f1183ca589ec",
       "raw_dimensions": [
         1254,
         1254
@@ -106,7 +106,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
+          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
         },
         {
           "role": "SVG-derived damage source",
@@ -133,7 +133,7 @@
     {
       "name": "sidewalk_cracked_hairline_b",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_hairline_b.png",
-      "raw_sha256": "3c60061e47d7928eca6dc1e09025807b66369463b28c256c154d19683d6d922c",
+      "raw_sha256": "3c05f8abe624c9d7ac0dd413cc51c6941d06a6b8bc6e2cf4b586613a276fb635",
       "raw_dimensions": [
         1254,
         1254
@@ -163,7 +163,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
+          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
         },
         {
           "role": "SVG-derived damage source",
@@ -220,7 +220,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
+          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
         },
         {
           "role": "SVG-derived damage source",
@@ -247,7 +247,7 @@
     {
       "name": "sidewalk_cracked_cracked_b",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_cracked_b.png",
-      "raw_sha256": "1c7be39907bbd5f20f6fe63e7cea092c273a4a25935aed9ac58db1a8e07f79ee",
+      "raw_sha256": "e749ffae4c6f3e4b68fde0435c5c0b58ca9225d96d50407169f34a5f0b8615e3",
       "raw_dimensions": [
         1254,
         1254
@@ -277,7 +277,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
+          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
         },
         {
           "role": "SVG-derived damage source",
@@ -334,7 +334,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
+          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
         },
         {
           "role": "SVG-derived damage source",
@@ -391,7 +391,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
+          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
         },
         {
           "role": "SVG-derived damage source",

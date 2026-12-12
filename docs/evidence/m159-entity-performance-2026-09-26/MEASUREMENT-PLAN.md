@@ -92,8 +92,7 @@ several offsets, so its draw cost also needs a separate reading.
   are diagnostic interventions and do not by themselves establish a causal timing delta.
 
 The [measurement record](README.md) retains the native
-every-frame breakdown in its summaries, the scene records, logs, analyzer outputs and rejected trials; the
-function-profiler streams are not kept (each is over the 1 MB file cap of `docs/evidence/`). It distinguishes
+every-frame breakdown, raw streams, analyzer outputs and rejected trials. It distinguishes
 steady entity and prediction work from building-redraw spikes, and states the profiler's
 material perturbation. The player's desktop stutter observation and separate-animation request
 are in [Sunny lynx](../../playtests/2026-09-26-sunny-lynx.md); the open implementation is M159's queue entry.

@@ -142,12 +142,8 @@ hash as two integers with no formatting, and the function is cars only).
 
 ## Retained, and how to rerun
 
-Footprint: 10 files, about 1.7 MB, the patch 0.7 KB gzipped. Each `.jsonl.gz` file is under the 1 MB file cap
-of `docs/evidence/`: runs 1 and 3 keep every run's position chains and, in place of the per-tick rows of each `whole` run,
-the count, mean, median and 95th percentile of each column (the `summary` a `split` run carries). The per-tick rows of
-runs 1 and 3 are not kept, so `analyse.py report` prints tables only from `ab-runs.jsonl.gz`; the tables above are
-what those rows gave. They came from `run.sh` at the full commit IDs in the `commit` column of each run's `.tsv` file, which
-stay in the repository's history.
+Footprint: 10 files, about 3.3 MB, the patch 0.7 KB gzipped (the three `.jsonl.gz` files are 1.3, 0.8 and 1.2 MB: each
+`whole` run keeps its per-tick numbers so the distributions can be recomputed).
 
 - `run.sh <scratch-dir> <rounds> <label=sha>...` makes a sparse detached worktree per revision in a
   new scratch directory, imports each, copies the last revision's probe over all of them, and runs
@@ -162,7 +158,7 @@ stay in the repository's history.
   checks parity and prints every table, including the paired and best-of reading. Standard library
   only.
 - `runs.jsonl.gz` and `runs.tsv` are run 1, `ab-runs.jsonl.gz` and `ab-runs.tsv` run 2,
-  `cde-runs.jsonl.gz` and `cde-runs.tsv` run 3 (runs 1 and 3 without their per-tick rows). The `.tsv` files carry each run's start time, the
+  `cde-runs.jsonl.gz` and `cde-runs.tsv` run 3. The `.tsv` files carry each run's start time, the
   1-minute load before it and the SHA-256 of the three files compared. A `split` run keeps its
   column means, medians and 95th percentiles rather than every tick.
 - Not retained: the probe logs, the import logs and the worktrees (scratch space).

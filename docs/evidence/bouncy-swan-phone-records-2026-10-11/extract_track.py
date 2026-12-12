@@ -1,12 +1,9 @@
-"""Write one attempt of a frame record's position track as `seconds x y events_usec` lines.
-
-The record is the phone's JSON, or its gzipped copy (`.json.gz`) as kept in the evidence folder."""
-import gzip
+"""Write one attempt of a frame record's position track as `seconds x y events_usec` lines."""
 import json
 import sys
 
 record, attempt, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-d = json.load(gzip.open(record, "rt") if record.endswith(".gz") else open(record))
+d = json.load(open(record))
 ci = {n: i for i, n in enumerate(d["columns"])}
 rows = d["rows"]
 doorstep = (2560, 2704)

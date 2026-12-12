@@ -11,16 +11,15 @@ fixed. This folder holds three things:
 
 ## The phone's records
 
-Both of the player's frame records are kept, byte for byte and gzipped (each name with `.gz` added), in
+Both of the player's frame records are kept, unchanged, in
 [../velvet-marten-phone-records-2026-10-11/](../velvet-marten-phone-records-2026-10-11/). Their
-README gives the hash and byte count of each file as the page wrote it, which `gzip -dc` gives back,
-and what it holds. `extract_track.py` reads the `.json.gz` as it is. In short:
+README gives each file's hash and what it holds. In short:
 
 - **The build**: the released v0.27.1 page, seed 67, ground mode 2.
 - **The device**: Chrome 154 on Android, as far as the user agent says.
-- **Day 9**: `nappy-frames-seed67-2026-10-11T17-30-58.json.gz`, 10,628 frames over three attempts,
+- **Day 9**: `nappy-frames-seed67-2026-10-11T17-30-58.json`, 10,628 frames over three attempts,
   each starting at the doorstep.
-- **Day 14**: `nappy-frames-seed67-2026-10-11T17-40-04.json.gz`. Nothing here uses it.
+- **Day 14**: `nappy-frames-seed67-2026-10-11T17-40-04.json`. Nothing here uses it.
 
 **Day 9's frames with the most `events` time**, as process frame, seconds into the record, the
 frame and its `events` time, and her position:
@@ -164,7 +163,7 @@ means for the day-12 softlock.
 
 ## What is here
 
-- **`measure.sh <before-rev> <after-rev> <day-9-record.json[.gz]> [out-dir]`** reruns the day-9
+- **`measure.sh <before-rev> <after-rev> <day-9-record.json> [out-dir]`** reruns the day-9
   measurement. It exports both revisions into a fresh scratch directory, bakes and imports them,
   times the third attempt three times per side, alternating, and replays all three attempts under
   `--invincible`. `GODOT` picks the engine and `RUNS` the number of timed pairs. Each revision must

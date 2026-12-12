@@ -2,7 +2,7 @@
 # Reruns the day-9 stall measurement: the phone's third day-9 attempt replayed on two revisions,
 # timed headless, then the three attempts replayed under --invincible to compare every siting.
 #
-# usage: measure.sh <before-rev> <after-rev> <day-9-frame-record.json[.gz]> [out-dir]
+# usage: measure.sh <before-rev> <after-rev> <day-9-frame-record.json> [out-dir]
 #
 #   GODOT=/path/to/Godot  the engine (default: /Applications/Godot.app/Contents/MacOS/Godot)
 #   RUNS=3                timed runs per side, alternating before and after

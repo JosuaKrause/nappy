@@ -21,6 +21,7 @@ import check_evidence_folders
 
 NEW = "docs/evidence/fresh-pictures-2026-12-01"
 OLD = "docs/evidence/old-pictures-2026-09-12"
+SWEPT = "docs/evidence/swept-pictures-2026-12-12"
 
 
 def git(root: Path, *args: str) -> None:
@@ -167,51 +168,65 @@ class SizeCapTests(unittest.TestCase):
             return check_evidence_folders.check(root, only)
 
     def test_a_file_at_the_cap_passes_and_one_byte_over_fails(self) -> None:
-        self.assertEqual(self.sized({f"{NEW}/README.md": b"r", f"{NEW}/a.png": b"0123456789"}), [])
-        found = self.sized({f"{NEW}/README.md": b"r", f"{NEW}/a.png": b"0123456789a"})
+        self.assertEqual(self.sized({f"{SWEPT}/README.md": b"r", f"{SWEPT}/a.png": b"0123456789"}), [])
+        found = self.sized({f"{SWEPT}/README.md": b"r", f"{SWEPT}/a.png": b"0123456789a"})
         self.assertEqual(len(found), 1)
-        self.assertTrue(found[0].startswith(f"{NEW}/a.png: 11 bytes as stored, over the 10-byte cap"), found[0])
+        self.assertTrue(found[0].startswith(f"{SWEPT}/a.png: 11 bytes as stored, over the 10-byte cap"), found[0])
 
     def test_a_gz_counts_at_its_compressed_size(self) -> None:
         text = b"a line of a log\n" * 4000
         packed = gzip.compress(text)
         self.assertGreater(len(text), 10)
-        self.assertEqual(self.sized({f"{OLD}/run.log.gz": packed[:10]}), [])
-        self.assertEqual(len(self.sized({f"{OLD}/run.log.gz": packed})), 1)
+        readme = {f"{SWEPT}/README.md": b"r"}
+        self.assertEqual(self.sized(readme | {f"{SWEPT}/run.log.gz": packed[:10]}), [])
+        self.assertEqual(len(self.sized(readme | {f"{SWEPT}/run.log.gz": packed})), 1)
 
     def test_a_folder_has_no_cap_of_its_own(self) -> None:
-        files = {f"{NEW}/README.md": b"r"} | {f"{NEW}/f{n}.png": b"0123456789" for n in range(20)}
+        files = {f"{SWEPT}/README.md": b"r"} | {f"{SWEPT}/f{n}.png": b"0123456789" for n in range(20)}
         self.assertEqual(self.sized(files), [])
 
-    def test_no_file_is_exempt_by_where_it_is(self) -> None:
+    def test_a_folder_dated_on_or_after_the_rule_date_is_swept_and_older_evidence_is_not(self) -> None:
         big = b"x" * 11
-        files = {
-            f"{OLD}/a.png": big,
-            "docs/evidence/merry-elk/b.png": big,
-            "docs/evidence/archive/rejected-graphics/c.png": big,
-            "docs/evidence/archive/session-captures/2026-09-06/d.png": big,
-            "docs/evidence/loose.jpeg": big,
-            f"{NEW}/deep/er/e.png": big,
-            f"{NEW}/README.md": b"r",
+        swept = {
+            f"{SWEPT}/README.md": b"r",
+            f"{SWEPT}/deep/er/e.png": big,
+            "docs/evidence/merry-elk-2026-12-20/b.png": big,
+            "docs/evidence/merry-elk-2026-12-20/README.md": b"r",
         }
-        found = self.sized(files)
-        self.assertEqual(len(found), 6)
-        self.assertEqual([line.split(":")[0] for line in found], sorted(line.split(":")[0] for line in found))
+        older = {
+            f"{OLD}/a.png": big,
+            "docs/evidence/merry-elk-2026-12-11/README.md": b"r",
+            "docs/evidence/merry-elk-2026-12-11/f.png": big,
+            "docs/evidence/undated/d.png": big,
+            "docs/evidence/archive/rejected-graphics/c.png": big,
+            "docs/evidence/loose.jpeg": big,
+        }
+        found = self.sized(swept | older)
+        self.assertEqual(
+            [line.split(":")[0] for line in found],
+            ["docs/evidence/merry-elk-2026-12-20/b.png", f"{SWEPT}/deep/er/e.png"],
+        )
 
     def test_a_file_the_checkout_lacks_is_sized_from_the_index(self) -> None:
-        found = self.sized({f"{NEW}/README.md": b"r", f"{NEW}/a.png": b"x" * 11}, sparse=True)
+        found = self.sized({f"{SWEPT}/README.md": b"r", f"{SWEPT}/a.png": b"x" * 11}, sparse=True)
         self.assertEqual(len(found), 1)
 
     def test_only_the_named_folders_are_sized(self) -> None:
         big = b"x" * 11
-        files = {f"{NEW}/a.png": big, "docs/evidence/other-2026-12-02/b.png": big, "docs/evidence/loose.png": big}
+        files = {
+            f"{SWEPT}/README.md": b"r",
+            f"{SWEPT}/a.png": big,
+            "docs/evidence/other-2026-12-13/README.md": b"r",
+            "docs/evidence/other-2026-12-13/b.png": big,
+            "docs/evidence/loose.png": big,
+        }
 
         def over(only: list[str] | None) -> int:
             return len([line for line in self.sized(files, only=only) if "bytes as stored" in line])
 
-        self.assertEqual(over(["other-2026-12-02"]), 1)
-        self.assertEqual(over(["loose.png"]), 1)
-        self.assertEqual(over(None), 3)
+        self.assertEqual(over(["other-2026-12-13"]), 1)
+        self.assertEqual(over(["loose.png"]), 0)
+        self.assertEqual(over(None), 2)
 
 
 class BlobslessCloneTests(unittest.TestCase):
@@ -226,11 +241,13 @@ class BlobslessCloneTests(unittest.TestCase):
         git(origin, "config", "uploadpack.allowFilter", "true")
         (origin / OLD).mkdir(parents=True)
         (origin / OLD / "legacy.png").write_bytes(b"x" * 11)
+        (origin / OLD / "untouched.png").write_bytes(b"u" * 11)
         git(origin, "add", "-A")
         git(origin, "commit", "-q", "-m", "base")
-        (origin / NEW).mkdir(parents=True)
-        (origin / NEW / "README.md").write_bytes(b"r")
-        (origin / NEW / "new.png").write_bytes(b"y" * 11)
+        (origin / SWEPT).mkdir(parents=True)
+        (origin / SWEPT / "README.md").write_bytes(b"r")
+        (origin / SWEPT / "new.png").write_bytes(b"y" * 11)
+        (origin / OLD / "legacy.png").write_bytes(b"z" * 12)
         git(origin, "add", "-A")
         git(origin, "commit", "-q", "-m", "pull request")
         clone = Path(raw) / "clone"
@@ -256,12 +273,14 @@ class BlobslessCloneTests(unittest.TestCase):
             _, clone = self.build(raw)
             self.assertFalse((clone / "docs/evidence").exists())
             self.assertEqual(check_evidence_folders.check(clone), [])
-            self.assertFalse(self.holds(clone, f"{NEW}/new.png"))
+            self.assertFalse(self.holds(clone, f"{SWEPT}/new.png"))
             found = check_evidence_folders.check(clone, base="HEAD~1")
-            self.assertEqual(len(found), 1)
-            self.assertTrue(found[0].startswith(f"{NEW}/new.png: 11 bytes as stored"), found[0])
-            self.assertTrue(self.holds(clone, f"{NEW}/new.png"))
-            self.assertFalse(self.holds(clone, f"{OLD}/legacy.png"))
+            self.assertEqual(len(found), 2)
+            self.assertTrue(found[0].startswith(f"{OLD}/legacy.png: 12 bytes as stored"), found[0])
+            self.assertTrue(found[1].startswith(f"{SWEPT}/new.png: 11 bytes as stored"), found[1])
+            self.assertTrue(self.holds(clone, f"{SWEPT}/new.png"))
+            self.assertTrue(self.holds(clone, f"{OLD}/legacy.png"))
+            self.assertFalse(self.holds(clone, f"{OLD}/untouched.png"))
 
     def test_a_base_that_does_not_resolve_is_a_failure_not_a_pass(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -293,12 +312,12 @@ class GithubSweepTests(unittest.TestCase):
     def sweep(self, entries: list[dict[str, object]], **kw: bool) -> list[str]:
         with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
             root = Path(raw) / "repo"
-            (root / NEW).mkdir(parents=True)
+            (root / SWEPT).mkdir(parents=True)
             git(root, "init", "-q")
             git(root, "config", "user.email", "t@example.com")
             git(root, "config", "user.name", "t")
-            (root / NEW / "README.md").write_bytes(b"r")
-            (root / NEW / "a.png").write_bytes(b"x" * 11)
+            (root / SWEPT / "README.md").write_bytes(b"r")
+            (root / SWEPT / "a.png").write_bytes(b"x" * 11)
             git(root, "add", "-A")
             git(root, "commit", "-q", "-m", "x")
             git(root, "sparse-checkout", "set", "--no-cone", "/*", "!/docs/evidence/")
@@ -310,12 +329,12 @@ class GithubSweepTests(unittest.TestCase):
                 return check_evidence_folders.check(root, github="o/r@abc")
 
     def blob(self, name: str, size: int) -> dict[str, object]:
-        return {"path": f"fresh-pictures-2026-12-01/{name}", "type": "blob", "size": size}
+        return {"path": f"swept-pictures-2026-12-12/{name}", "type": "blob", "size": size}
 
     def test_a_file_over_the_cap_in_the_tree_fails_and_one_at_it_passes(self) -> None:
         found = self.sweep([self.blob("README.md", 1), self.blob("a.png", 11)])
         self.assertEqual(len(found), 1)
-        self.assertTrue(found[0].startswith(f"{NEW}/a.png: 11 bytes as stored, over the 10-byte cap"), found[0])
+        self.assertTrue(found[0].startswith(f"{SWEPT}/a.png: 11 bytes as stored, over the 10-byte cap"), found[0])
         self.assertEqual(self.sweep([self.blob("README.md", 1), self.blob("a.png", 10)]), [])
 
     def test_a_file_the_tree_does_not_list_is_a_failure(self) -> None:

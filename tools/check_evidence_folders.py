@@ -19,20 +19,24 @@ reading the evidence:
 The revision named by a README is on a branch that was squash-merged and deleted as often as not,
 so whether it is fetchable depends on the clone that asks.
 
-A third check is about every file under `docs/evidence/`, `archive/` and the loose files at the top
-included, and has no exemption:
+A third check is about the evidence added from SIZE_RULE_DATE on, and has no exemption list:
 
 - **its size**: a file is at most MAX_FILE_BYTES (a million bytes) *as stored*, so a `.gz` counts at
   its compressed size, and a folder has no cap. The player asked for small evidence, a `.gz` as an
-  option, and only what is relevant to the item kept (inbox #2137 in azure-kestrel); the million bytes,
-  the absence of a folder cap and of an exemption list are the orchestrating session's choices
-  (golden-owl-olive-bison). A file over the cap is cut down, gzipped or dropped, never listed.
+  option, and only what is relevant to the item kept, and said the files already in the repository
+  are left as they are, since a rewritten file is a new blob beside the old one in history and even
+  zipping them would use more space (inbox #2137 in azure-kestrel). The million bytes and the absence
+  of a folder cap are the orchestrating session's choices (golden-owl-olive-bison). What is judged: every
+  file in a folder directly under `docs/evidence/` whose name is dated SIZE_RULE_DATE or later, and, in a
+  pull request, every file the branch added or changed (a rewritten old file is a new blob, so it is
+  held to the cap). `archive/`, the loose files and the folders dated before are not swept.
 
 What can be sized depends on the clone. A file on the disk, or in the index of a clone that holds its
 blob, is sized from there. CI's `gates` job is a blobless sparse clone that must not download the
 evidence (decision M201), so it sizes the files a pull request changed (`--base`, whose blobs are
-fetched) and, on a push to `main`, every file from GitHub's tree of the pushed commit (`--github`),
-which lists each blob's size and downloads none. A base or a tree that cannot be read is a failure.
+fetched) and, on a push to `main`, the swept files from GitHub's tree of the pushed commit
+(`--github`), which lists each blob's size and downloads none. A base or a tree that cannot be read
+is a failure.
 """
 
 from __future__ import annotations
@@ -50,6 +54,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = "docs/evidence"
 RULE_DATE = "2026-10-03"
 MAX_FILE_BYTES = 1_000_000
+SIZE_RULE_DATE = "2026-12-12"  # the day the size cap landed; older evidence is not swept
 ACCEPTED = re.compile(r"^(README\.md|GENERATION\.md|manifest\.(md|json|txt))$", re.IGNORECASE)
 DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 NUMBERS = {
@@ -311,6 +316,13 @@ def check_folder(name: str, files: list[str], footprints: dict[str, list[tuple[i
     return failures
 
 
+def swept(rel: str) -> bool:
+    """Whether a file is sized though no pull request changed it: its folder is dated SIZE_RULE_DATE or later."""
+    parts = rel.split("/")
+    dated = DATE.search(parts[2]) if len(parts) > 3 else None
+    return dated is not None and dated.group(1) >= SIZE_RULE_DATE
+
+
 def check_sizes(root: Path, files: list[str], fetch: set[str], remote: dict[str, int] | None = None) -> list[str]:
     """Every file of `files` that is over MAX_FILE_BYTES as stored, by path.
 
@@ -366,7 +378,11 @@ def check(root: Path, only: list[str] | None = None, base: str | None = None, gi
     for name in names:
         failures += check_folder(name, folders[name], footprints)
     wanted_names = set(only) if only is not None else None
-    sized = [rel for rel in every if wanted_names is None or rel.split("/")[2] in wanted_names]
+    sized = [
+        rel
+        for rel in every
+        if (wanted_names is None or rel.split("/")[2] in wanted_names) and (rel in fetch or swept(rel))
+    ]
     return failures + check_sizes(root, sized, fetch, remote)
 
 
@@ -383,8 +399,11 @@ def main(argv: list[str] | None = None) -> int:
         prog="tools/check_evidence_folders.py",
         description="Fails an evidence folder directly under docs/evidence/ (not archive/) that is dated on or "
         "after " + RULE_DATE + " and has no README.md, GENERATION.md or manifest, a README footprint line "
-        "whose 'N files' is not the folder's file count, and any file under docs/evidence/ (archive/ included) "
-        "that is over " + f"{MAX_FILE_BYTES:,}" + " bytes as stored. Reads the folders from git, so a sparse "
+        "whose 'N files' is not the folder's file count, and any file over "
+        + f"{MAX_FILE_BYTES:,}"
+        + " bytes as stored in a folder dated "
+        + SIZE_RULE_DATE
+        + " or later or added or changed since --base. Reads the folders from git, so a sparse "
         "checkout reads the same as a full one; a file whose blob the clone lacks is not sized unless --base "
         "names the files to fetch. Given folders or files in them, reads only those folders.",
         epilog="example: uv run python tools/check_evidence_folders.py --base origin/main "
@@ -401,7 +420,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--github",
         metavar="OWNER/NAME@COMMIT",
-        help="size every file the checkout lacks from GitHub's tree of that commit, which lists each blob's size "
+        help="size the swept files the checkout lacks from GitHub's tree of that commit, which lists each blob's size "
         "and downloads none: the sweep of a push to main (needs gh and a token; a failure to read it is a failure)",
     )
     parser.add_argument("paths", nargs="*", help="evidence folders (or files in them) to read (default: all)")

@@ -6,11 +6,6 @@ like-for-like one of the first two columns' one call), and their frame profiles 
 also has the unmodified launcher's runs, listed as they came out (see the README)."""
 import glob, gzip, json, os, re, statistics as st
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw/timed")
-def log_text(path):
-    """The text of a probe log: the .log, or its lossless .log.gz where the .log is not kept (the file cap of docs/evidence/)."""
-    if os.path.exists(path):
-        return open(path).read()
-    return gzip.open(path + ".gz", "rt").read()
 def spread(v): return "median %.1f (min %.1f, max %.1f)" % (st.median(v), min(v), max(v))
 
 print("== 4. dawn planning: seconds inside build_day(), 14 cities x 14 days, per run n=1..3")
@@ -18,7 +13,7 @@ for t, name in (("before", "dawn_before_{}"), ("today", "dawn_today_{}"),
                 ("placement closed", "dawn_placement_closed_run2_{}"), ("after 4b", "dawn_after_4b_{}")):
     b, d, w = [], [], []
     for n in (1, 2, 3):
-        text = log_text(f"{H}/{name.format(n)}.log")
+        text = open(f"{H}/{name.format(n)}.log").read()
         m = re.search(r"build_day_sec ([\d.]+) (?:draw_every_unit_sec ([\d.]+) )?whole_probe_sec ([\d.]+)", text)
         b.append(float(m[1])); w.append(float(m[3]))
         if m[2]: d.append(float(m[2]))
@@ -32,7 +27,7 @@ for t in ("before", "today", "placement_closed", "after_4b"):
     agents, tick = [], []
     for n in (1, 2, 3):
         a_, t_ = [], []
-        for l in log_text(f"{H}/crowdtick_{t}_{n}.log").splitlines():
+        for l in open(f"{H}/crowdtick_{t}_{n}.log"):
             if not l.startswith("CROWD_TICK_JSON"): continue
             j = json.loads(l[16:])
             if j["mode"] != "whole": continue

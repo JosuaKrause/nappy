@@ -17,3 +17,11 @@ One note, the player's answer on the board to the question golden-owl-evidence-s
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
    A per-file cap, small (1 MB), counted as stored so a .gz counts compressed; an oversized file is cut down or dropped, not exempted.
+
+4. **The note, appended** (the player's further words on the same note, about the files already in the repository):
+
+   > let's not change those since they're already in the repository. Even zipping them would just use up more space
+
+5. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Existing evidence stays exactly as it is: a rewritten file is a new blob and history keeps the old one, so shrinking, zipping or dropping adds space instead of saving it. The cap holds evidence added from today on.
