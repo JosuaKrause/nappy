@@ -27,10 +27,10 @@ runtime PNGs:
 
 - E/W: `registered/p2-acb-pass4-side-ne-extracted.png`, whole-figure crop
   `[748,623,904,911)`, SHA-256
-  `b67f962870ee64cf4301c2eed1c448a47b6ab51259a086b5a8d1c5ae455db4a3`.
+  `c6da014437ab9236c0e8598c5e01663d8b280816da8b4421c839fd6e82033c67`.
 - SE/SW: `registered/p2-acb-pass2-extracted.png`, whole-figure crop
   `[1088,625,1203,916)`, SHA-256
-  `f810a0b54821f7e3cb5669cce674c6c574d0f01656e9bc67bbd7fab5235b0c2d`.
+  `78928afb97647e67d1620669a14056ccfba1e6e4df53ee28b848ae8362721657`.
 
 The source PNGs retain the raw generated alpha. The E/W lower crop is `[748,798,904,911)` and the
 SE/SW lower crop is `[1088,800,1203,916)`. In both whole figures, y=192 is the first row retained

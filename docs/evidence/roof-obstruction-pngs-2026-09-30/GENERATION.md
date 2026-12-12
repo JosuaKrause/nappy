@@ -8,7 +8,7 @@ generation inputs.
 ## First family source
 
 `raw/roof-family-v1.png` is the built-in image generator's 1536×1024 RGBA result, SHA-256
-`f113353b8142041106a2bca70465fa3773e11f7fd6bcf4d19ba6498cad9dfa67`. It is the first retained
+`419bf91f3775c5bb82f3dc75025ca9fde2bf8c764f00bd2c011223dae5ce728d`. It is the first retained
 concept because it answers the two explicit rejection points: its water tower has a closed
 conical roof, and its straight and elbow ducts stand on visible roof mounts. It also proposes
 credible roof variety: two HVAC forms, two skylights, a vent group, an exhaust housing, a service
@@ -73,7 +73,7 @@ deterministic and recorded here with the final installed family.
 ## Cardinal family source
 
 `raw/roof-family-cardinal-v2.png` is the built-in image generator's 1536×1024 RGBA result,
-SHA-256 `18bf57e7da22c4db095d1490a69010cdfa32519057399cab177f1a0d1995dc2e`. The accepted first
+SHA-256 `63d504cf7f8f0d2a0eca51339c6dd89171b1674033aae2730853ac2f03ba9eee`. The accepted first
 sheet supplies concept and style only; the approved cardinal gameplay reference supplies the
 projection. The result keeps horizontal roof-grid edges screen-horizontal, keeps vertical
 supports screen-vertical, and leaves tall units at their full height above a bottom-center roof
@@ -117,7 +117,7 @@ Avoid: isometric camera, diagonal roof grid, diagonal yaw, perspective convergen
 ## Rejected continuous cardinal duct run
 
 `raw/roof-duct-run-cardinal-v1.png` is the built-in image generator's 1536×1024 RGBA result,
-SHA-256 `781a762c5dcf250be3dd1bec296d1adec2cbda8b6e0331a9a435d0d8a513d6da`. It replaces the
+SHA-256 `a50a6f8a5f2a0e8aeeae8c6745c8d738b5e550ba684f4a5f2a6923b6d9374255`. It replaces the
 cardinal sheet's still-diagonal elbow with one continuous L-shaped assembly. The assembly occupies
 the same three-cell L footprint as the existing straight-plus-corner placement, so density and
 placement cost stays fixed while every joint becomes visually continuous. The player rejected it
@@ -146,7 +146,7 @@ Avoid: diagonal elbow, isometric projection, perspective convergence, separate p
 ## Corrected continuous cardinal duct run
 
 `raw/roof-duct-run-cardinal-v2.png` is the targeted built-in image-generator edit selected for
-registration, SHA-256 `aef595d6170d395baf2f65bc0a69d0446fb6d6d7b6f7e8dc62afd838d58e6cda`.
+registration, SHA-256 `deb5ef583c29e399585a78e675232fd2e87124c3ab08f7fd8f1ab636f363c9be`.
 It preserves the approved L footprint, supports and family style while showing opaque exterior
 metal at both away-facing ends rather than impossible dark openings.
 

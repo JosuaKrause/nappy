@@ -54,14 +54,14 @@
   },
   "raw_inputs": {
     "raw/carrying-f-selected.png": {
-      "sha256": "27ba7489bf0efbf9e475c72bbd7f7670841c7111a0703355641122873ad8f7fb",
+      "sha256": "2a96e26a5127eb7c1c732f3caff780d4a54106ff5c49d446cb5e7af599a9310d",
       "dimensions": [
         1380,
         1140
       ]
     },
     "raw/carrying-f-c-row.png": {
-      "sha256": "4d7bfa5d751f67ebab3eb6a2b93cc9870580d92380bf709d07ffcc703a12156e",
+      "sha256": "f63cd52179ae3bae44a1351e7eb65c9cdbb13e752afdcaa10d2c8abef1c9ab70",
       "dimensions": [
         2172,
         724

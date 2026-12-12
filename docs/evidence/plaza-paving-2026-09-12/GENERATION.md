@@ -23,7 +23,7 @@ Materials/textures: subtle fine stone grain and restrained slab wear, low contra
 Constraints: fully opaque 32×32 tile after registration; only plaza paving and its slab edge joint; no curb, road paint, crosswalk, grass, trees, furniture, people, vehicles, shadows, border, watermark, text, or transparent background. Do not alter the SVG or invent additional slabs.
 ```
 
-The built-in generator's raw output is retained unchanged. The registration script records its hash,
+The built-in generator's raw output is retained, recompressed (a palette, scaled to 1129×1129) to fit the 1 MB file cap. The registration script records its hash,
 the source SVG render, approved style references, the old plaza brightness reference, the approved
 quiet-square identity reference (SHA-256 `ab2778c32eba5d5719211a501baeb6fd85153a34cf736370c62174f568961029`),
 and frozen neighbor materials. A later rebuild copies only these frozen inputs and does not read

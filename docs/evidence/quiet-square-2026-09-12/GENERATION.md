@@ -1,7 +1,7 @@
 # Quiet-square paving registration
 
 The runtime quiet-square tile is generated with the built-in image generation tool. The raw output
-is retained at `source/quiet-square-generated.png` and copied unchanged into the bundle. The
+is retained at `source/quiet-square-generated.png`, recompressed to a palette to fit the 1 MB file cap, and copied into the bundle. The
 authored `assets/tiles/quiet_square.svg` supplies the four-slab subject and its cool-stone role;
 `render-quiet-square-source.gd` creates the 8× SVG raster supplied to the generator.
 This material registration uses direct LANCZOS downsampling to a 32×32 fully opaque PNG, with no

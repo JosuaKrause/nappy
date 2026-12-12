@@ -7,7 +7,7 @@
     {
       "path": "../comic-carrying-strides-2026-09-12/raw/carrying-acb-selected.png",
       "role": "User-selected high-resolution edit target; preserve unmarked figures",
-      "sha256": "ada9b2764a99fdf4389f69a85470475fbeb085391b3d310d8371cb1a929e6ea2",
+      "sha256": "2ba298f70e1fa4e86d359d5f71c6df9c4f71b59a56ce05867334927e3e42c83c",
       "dimensions": [
         1380,
         1140
@@ -52,7 +52,7 @@
   ],
   "output": {
     "path": "raw/carrying-f-selected.png",
-    "sha256": "27ba7489bf0efbf9e475c72bbd7f7670841c7111a0703355641122873ad8f7fb",
+    "sha256": "2a96e26a5127eb7c1c732f3caff780d4a54106ff5c49d446cb5e7af599a9310d",
     "dimensions": [
       1380,
       1140
@@ -71,12 +71,12 @@
         {
           "path": "raw/carrying-f-selected.png",
           "role": "Whole-atlas proportion edit target",
-          "sha256": "27ba7489bf0efbf9e475c72bbd7f7670841c7111a0703355641122873ad8f7fb"
+          "sha256": "2a96e26a5127eb7c1c732f3caff780d4a54106ff5c49d446cb5e7af599a9310d"
         }
       ],
       "output": {
         "path": "raw/carrying-f-proportions-attempt.png",
-        "sha256": "95012b2a3a3bf9a3ddee4a62028a6f55568f4d44fc77b1ba6e2101996f3a7ccb",
+        "sha256": "ee30132924789b9e358cbddcf4d106c1f5f4ad86876e7c9d609d3822c70307c9",
         "dimensions": [1380, 1140],
         "selection": "Preserved displayed candidate; not used for final frames"
       }
@@ -100,7 +100,7 @@
       ],
       "output": {
         "path": "raw/carrying-f-c-row.png",
-        "sha256": "4d7bfa5d751f67ebab3eb6a2b93cc9870580d92380bf709d07ffcc703a12156e",
+        "sha256": "f63cd52179ae3bae44a1351e7eb65c9cdbb13e752afdcaa10d2c8abef1c9ab70",
         "dimensions": [2172, 724],
         "selection": "Five whole together figures; registration.json records final extraction"
       }

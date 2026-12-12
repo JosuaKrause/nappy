@@ -54,7 +54,7 @@ nested breakdown below or to the engine totals. Physics callbacks use the 181 fr
 exactly one physics tick; the other 273 frames have none. No measured frame has multiple ticks.
 Times are milliseconds; p95 uses the nearest-rank definition. Maxima in different rows need not
 occur on the same frame. Full per-function self time, inclusive time and call distributions are
-in the summary JSON, and all original frame records are retained.
+in the summary JSON. The function-profiler streams the summaries were computed from are not kept: each is over the 1 MB a file under `docs/evidence/` may be, and the summary carries every figure above.
 
 | Callback work | Median | p95 | Max | Calls, median |
 | --- | ---: | ---: | ---: | ---: |
@@ -147,7 +147,7 @@ the actual main game inside the probe observer scene. The receiver enables nativ
 profiling with 16,384 function slots and native-call expansion disabled. It retains every
 message in memory and writes JSON after the child exits. The observer collects scene facts in
 late `_process`, before render submission. It writes on exit even if a timed rig ends early.
-Both startup-inclusive raw streams and the exact warmup-filtered analysis are preserved.
+The exact warmup-filtered analysis is preserved in each summary JSON; the startup-inclusive function-profiler streams are not (they are over the 1 MB file cap).
 
 The installed engine source defines the protocol and timing interpretation:
 
@@ -196,7 +196,7 @@ player is standing; neither supplies gameplay timing conclusions. `entity-render
 scene JSON because its observer flushes only on successful completion. `entity-rendered-2`
 preserves only 1.084 seconds of draw-callback observations despite continued process profiling.
 Draw suppression when covered is the working explanation; extending the backup timer alone
-does not fix it. All available raw streams and logs for these trials are retained as rejected.
+does not fix it. The logs, scene records, frame traces and summaries these trials have are retained as rejected; their function-profiler streams are not, since a rejected trial gives no result for them to carry and each is over the 1 MB file cap.
 No rejected trial is pooled into the result tables.
 
 Verification consists of the repository import/boot gate, actual headless and rendered probe

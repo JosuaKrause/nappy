@@ -1,7 +1,7 @@
 {
   "purpose": "Frozen source and exact prompt hashes for the two pre-splice rejected atlas attempts; these images are not read by the final father-only splice pipeline.",
   "files": {
-    "docs/evidence/male-player-2026-09-19/raw/pushing.png": "9dbf608ce0a61a15335f4c5766c015d4598274c515b97edf7e6f18d962c63e90",
+    "docs/evidence/male-player-2026-09-19/raw/pushing.png": "f6714e6d89f5cd9142d18974a1cf0ae068fd57885cf5ca943d3e7b11e264ffc8",
     "docs/evidence/comic-pushing-strides-2026-09-12/registered/p2-selected-generation.png": "993fc177fc303bfb491f79bd2146924a4b28e527fa078bcea044d99ddf9ae578",
     "docs/evidence/male-player-2026-09-19/b-contact/inputs/svg-targets-8x.png": "8c4a0379bea3d8d9f1cc3b55be412b3cddd898d36c90e6e794406b2d28eb19ed",
     "docs/style-references/graphics-reference-urban-01.jpeg": "8ae95f917da8dae7abb22508a61efac3dff2ccbef69b80b859bb2a828b10cc5d",

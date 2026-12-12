@@ -1,6 +1,6 @@
 {
   "raw_source": "docs/evidence/comic-carrying-hip-motion-2026-09-12/raw/carrying-f-selected.png",
-  "raw_source_sha256": "27ba7489bf0efbf9e475c72bbd7f7670841c7111a0703355641122873ad8f7fb",
+  "raw_source_sha256": "2a96e26a5127eb7c1c732f3caff780d4a54106ff5c49d446cb5e7af599a9310d",
   "neutral_remover": "tools/remove-checkerboard.py",
   "neutral_remover_sha256": "34e03aefd5aa2b3ed0025ce5801cb25bc3fa6ab9ce00669727e57c9b8fe71716",
   "panel_order": [

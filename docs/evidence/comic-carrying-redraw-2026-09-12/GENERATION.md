@@ -41,7 +41,7 @@ chest overlap needed to add the supported baby.
 
 The selected raw result is `carrying-atlas-selected.png`, a 1689×931 RGB image with five columns
 (`front`, `back`, `side`, `front_diagonal`, `back_diagonal`) and two rows (`a`, `b`). Its SHA-256 is
-`1b79199cfe6be78013804771f61a5279008f5487927fc52d83523208d4146b61`. The requested uniform white
+`8df519045471e4573186542301af6c2725b0e7a0d3a34e5363faa732282d8cb2`. The requested uniform white
 background was delivered without a painted checkerboard. The repository's authorized
 `tools/remove-checkerboard.py` removes that connected neutral background into
 `registered/carrying-atlas-extracted.png`; inspection over the slate review background found no

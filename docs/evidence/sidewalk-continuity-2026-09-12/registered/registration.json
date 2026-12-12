@@ -19,7 +19,7 @@
     {
       "name": "sidewalk",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-      "raw_sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896",
+      "raw_sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51",
       "raw_dimensions": [
         1254,
         1254
@@ -76,7 +76,7 @@
     {
       "name": "sidewalk_cracked_hairline_a",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_hairline_a.png",
-      "raw_sha256": "dffa382d4feeb73c471719d47af2f91eab7815a7d5458fc877f4f1183ca589ec",
+      "raw_sha256": "30f6c74d2ef8ad6aeafa4260f36300ffaba2fd947b81507c43adaca3f592c0f0",
       "raw_dimensions": [
         1254,
         1254
@@ -106,7 +106,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
+          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
         },
         {
           "role": "SVG-derived damage source",
@@ -133,7 +133,7 @@
     {
       "name": "sidewalk_cracked_hairline_b",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_hairline_b.png",
-      "raw_sha256": "3c05f8abe624c9d7ac0dd413cc51c6941d06a6b8bc6e2cf4b586613a276fb635",
+      "raw_sha256": "5f1fe764cb0d453e63099a914edf70a51210ac8f041f36855a3c31fd1924e9cf",
       "raw_dimensions": [
         1254,
         1254
@@ -163,7 +163,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
+          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
         },
         {
           "role": "SVG-derived damage source",
@@ -190,7 +190,7 @@
     {
       "name": "sidewalk_cracked_cracked_a",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_cracked_a.png",
-      "raw_sha256": "052ef198ee9eb8a93a3d91c3d7b11dae3bfdd9f2bf033b338d7171b5d7cc08f1",
+      "raw_sha256": "7ba4c19d1c8448d58a958098c066aaedaf32c60a5086995a9bf5fbe9ba3b2010",
       "raw_dimensions": [
         1254,
         1254
@@ -220,7 +220,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
+          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
         },
         {
           "role": "SVG-derived damage source",
@@ -247,7 +247,7 @@
     {
       "name": "sidewalk_cracked_cracked_b",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_cracked_b.png",
-      "raw_sha256": "e749ffae4c6f3e4b68fde0435c5c0b58ca9225d96d50407169f34a5f0b8615e3",
+      "raw_sha256": "a3fc096fd68e89489342b570db1d098f4a59b96527fddc879b03ed9445d054ed",
       "raw_dimensions": [
         1254,
         1254
@@ -277,7 +277,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
+          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
         },
         {
           "role": "SVG-derived damage source",
@@ -304,7 +304,7 @@
     {
       "name": "sidewalk_cracked_broken_a",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_broken_a.png",
-      "raw_sha256": "80343d8762db6427cba3926a15e35f43a51fe51f63b430b33627e326b2572dd7",
+      "raw_sha256": "730e3786eec5a6c3743bebaf441a0d3ca10d32c927f576acc108dfd02c073dc3",
       "raw_dimensions": [
         1254,
         1254
@@ -334,7 +334,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
+          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
         },
         {
           "role": "SVG-derived damage source",
@@ -361,7 +361,7 @@
     {
       "name": "sidewalk_cracked_broken_b",
       "raw": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk_cracked_broken_b.png",
-      "raw_sha256": "112c955f1748e2e21b5fb8a11eb2733c8d6021bb958b331496da2561b8a1af94",
+      "raw_sha256": "1487669c4d785bbe9ff05beffdcd46d400f23e0603ee5fa98b831404ca4d5938",
       "raw_dimensions": [
         1254,
         1254
@@ -391,7 +391,7 @@
         {
           "role": "edit target and exact family base",
           "path": "docs/evidence/sidewalk-continuity-2026-09-12/generated/sidewalk.png",
-          "sha256": "c09d8f05663f73a41426909d38d18928bb33a23a97bd6998e24a7a95d523e896"
+          "sha256": "7fc7d69b58c388b90b16e67bac08c986a2340a44ba895c4a26ba2f09f00b6a51"
         },
         {
           "role": "SVG-derived damage source",

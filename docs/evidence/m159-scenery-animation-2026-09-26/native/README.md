@@ -19,8 +19,8 @@ records their SHA-256 hashes and the one analyzer hash used for both sides. The 
 p99 output without changing collection or acceptance criteria. `measure-native.py` runs
 before/after three times, then one before/after pair with the function profiler disabled.
 Each receiver has a 45-second internal deadline and a 60-second external deadline; only one
-measured game runs at once. The compressed scene/profiler records, launch logs and individual
-summaries retain all eight accepted runs. There are no rejected timing runs.
+measured game runs at once. The compressed scene records, launch logs and individual
+summaries retain all eight accepted runs; the six function-profiler streams of the profiled pairs are not kept (each is over the 1 MB file cap, and the summaries and `comparison.json` carry the figures). There are no rejected timing runs.
 
 Godot 4.7.2, native macOS, Apple M2, GL compatibility renderer, 1280×720, 30 Hz physics,
 120 FPS cap and disabled vsync. The scene uses seed 4242/day 1, arterial spawn and continuous

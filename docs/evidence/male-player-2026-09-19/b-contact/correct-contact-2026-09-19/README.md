@@ -33,7 +33,7 @@ The [final family](../whole-figure-color-2026-09-19/README.md) contains the acce
 ## Frozen source selection
 
 The exact final source is `raw/carrying-f-selected.png`, 1380×1140 RGB, SHA-256
-`27ba7489bf0efbf9e475c72bbd7f7670841c7111a0703355641122873ad8f7fb`. `prepare.py` extracts
+`2a96e26a5127eb7c1c732f3caff780d4a54106ff5c49d446cb5e7af599a9310d`. `prepare.py` extracts
 the neutral background with the pinned `tools/remove-checkerboard.py` algorithm and asserts the
 result equals the already registered source pixel for pixel.
 
