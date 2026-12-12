@@ -28,7 +28,7 @@ DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s a
 DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 6: 1179 (3.0 s), 1197 (3.0 s), 1210 (3.0 s), 1252 (3.0 s), 1266 (3.4 s), 1279 (3.4 s); never sent: none
 
 === 4. Why four sends are no longer late (27, 1129, 1266, 1279; each 3.4 s late on main)
-On main each of the four has a row on his street beside the tile where he is created (cafe tables on 27, a market stall on the other three; on 1129 also a leaf blower in his junction box); the branch draws none of them there, and he is sent on the mark. The code that holds a send for a row in his way is not read here; what is shown is the rows and the send.
+On main each of the four has a row on his street beside the tile where he is created (cafe tables on 27, a market stall on the other three; on 1129 also a leaf blower at tile (98, 83), one tile north of his junction box); the branch draws none of them there, and he is sent on the mark. The code that holds a send for a row in his way is not read here; what is shown is the rows and the send.
 == seed 27: main (curly-llama's runs, the LINE walker)
 DOGSENT day 1 seed 27 [bare] LINE: at 8.1 he is created at tile (99, 99), she is at tile (99, 90), 281 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6,
 DOGTHOUGHT day 1 seed 27 [bare] LINE: keep_away at 8.9, he is 183 px away, her tile (99, 93); the nearest market stall is 302 px away, 265 px behind along her heading
