@@ -47,7 +47,7 @@ Each built-in image generator call uses its numbered source sheet as the geometr
 target, then `docs/style-references/graphics-reference-urban-01.jpeg` and
 `docs/style-references/graphics-reference-cardinal.jpeg` as style-only inputs, in that order.
 `prompt-01.txt` through `prompt-04.txt` preserve the exact prompts. `generated-01.png` through
-`generated-04.png` are the unmodified 1254×1254 outputs.
+`generated-04.png` are the 1254×1254 outputs, recompressed afterwards (a palette of at most 256 colors, same size) to keep each file under the 1 MB a file under `docs/evidence/` may be; the generator's own bytes are not kept.
 
 Registration crops normalized quarter-sheet cells, rounding their pixel boundaries, resizes
 each cell to 32×32 with Lanczos and restores the exact native SVG alpha. It does not fit

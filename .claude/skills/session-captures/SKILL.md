@@ -15,6 +15,10 @@ description: Where gameplay stills, bursts and run folders are kept as evidence,
   build, seed, route and presentation state.
 - **Retain what the run was meant to show**, with contradictory results and failed trials, and
   leave the rest in scratch space.
+- **A file under `docs/evidence/` is at most 1 MB as stored**, a `.gz` at its compressed size, with no cap
+  on a folder and no exemption (inbox #2137 in azure-kestrel). Text over it is gzipped, a picture is
+  cropped or shrunk to what the claim needs, and what the README does not rely on is dropped;
+  `tools/lint.sh` fails the rest (`tools/check_evidence_folders.py`).
 - **A new evidence folder carries a README or manifest**: the claim, its limits, the source
   revision, the command and settings. `tools/lint.sh` fails a folder with none, and a README
   footprint line whose file count is not the folder's (`tools/check_evidence_folders.py`).
@@ -51,7 +55,9 @@ is headless, report it instead of fabricating a frame.
 **Retain what the run or rig was meant to show, not everything it happened to write.** Keep the
 stills, burst frames, timing sidecars, maps or log excerpts that support the intended claim and its
 limits. Keep relevant primary player evidence, contradictory results and failed trials; selection
-must not turn mixed evidence into a clean success. Leave unrelated automatic screenshots, generic
+must not turn mixed evidence into a clean success. What is kept is also small: a file is at most 1 MB
+as stored, so a log is gzipped, a burst is a sheet of every few frames and a still shows the part that proves
+the claim (inbox #2137 in azure-kestrel). Leave unrelated automatic screenshots, generic
 boot output, irrelevant logs and redundant copies in scratch space. A complete `run.log` belongs
 only when its ordered behavior, non-replayable player input, diagnostics or otherwise unrecorded
 provenance supports the claim.

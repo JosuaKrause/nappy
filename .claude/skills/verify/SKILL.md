@@ -13,7 +13,7 @@ description: How to verify a change in this project — the verification command
 - **Evidence about anything that moves is a burst, not a still.**
 - **A suite leaves the shared state as it found it and never quits the tree, and an engine error or a leak at exit fails the run.**
 - **A check that compares a doc with the code is a `tools/` script in CI's `gates` job**, never an assertion in a suite.
-- **Evidence a doc points at is committed under `docs/evidence/`, and kept compact.**
+- **Evidence a doc points at is committed under `docs/evidence/`, and kept compact: no file over 1 MB as stored.**
 
 ## Headless unless a window is the only way
 
