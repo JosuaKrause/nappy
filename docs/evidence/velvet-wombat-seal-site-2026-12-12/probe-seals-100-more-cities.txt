@@ -1,0 +1,168 @@
+ZQ 1 pieces 7185
+ZQ 1 pieces a seal reaches (counts against the line within its line reach) 2040
+ZQ 1 seal rows reaching a piece: burst_water_main 550
+ZQ 1 seal rows reaching a piece: cafe_tables 841
+ZQ 1 seal rows reaching a piece: fallen_tree 47
+ZQ 1 seal rows reaching a piece: market_stall 885
+ZQ 1 seal rows reaching a piece: moving_van 14
+ZQ 1 seal rows reaching a piece: scaffolding 264
+ZQ 1 seal rows reaching a piece: skip 13
+ZQ 1 seal rows reaching a piece: works_fence 24
+ZQ 1 seals planned 28637
+ZQ 2 pieces 6409
+ZQ 2 pieces a seal reaches (counts against the line within its line reach) 1700
+ZQ 2 seal rows reaching a piece: burst_water_main 329
+ZQ 2 seal rows reaching a piece: cafe_tables 578
+ZQ 2 seal rows reaching a piece: car_accident 358
+ZQ 2 seal rows reaching a piece: construction 311
+ZQ 2 seal rows reaching a piece: fallen_tree 38
+ZQ 2 seal rows reaching a piece: market_stall 514
+ZQ 2 seal rows reaching a piece: moving_van 2
+ZQ 2 seal rows reaching a piece: scaffolding 7
+ZQ 2 seal rows reaching a piece: skip 7
+ZQ 2 seal rows reaching a piece: works_fence 21
+ZQ 2 seals planned 28900
+ZQ 3 pieces 7056
+ZQ 3 pieces a seal reaches (counts against the line within its line reach) 1887
+ZQ 3 seal rows reaching a piece: burst_water_main 491
+ZQ 3 seal rows reaching a piece: cafe_tables 682
+ZQ 3 seal rows reaching a piece: car_accident 441
+ZQ 3 seal rows reaching a piece: construction 10
+ZQ 3 seal rows reaching a piece: fallen_tree 39
+ZQ 3 seal rows reaching a piece: market_stall 728
+ZQ 3 seal rows reaching a piece: works_fence 27
+ZQ 3 seals planned 27224
+ZQ 4 pieces 7007
+ZQ 4 pieces a seal reaches (counts against the line within its line reach) 1961
+ZQ 4 seal rows reaching a piece: burnt_out_car 337
+ZQ 4 seal rows reaching a piece: burst_water_main 354
+ZQ 4 seal rows reaching a piece: cafe_tables 592
+ZQ 4 seal rows reaching a piece: car_accident 319
+ZQ 4 seal rows reaching a piece: collapsed_frontage 375
+ZQ 4 seal rows reaching a piece: fallen_tree 27
+ZQ 4 seal rows reaching a piece: market_stall 548
+ZQ 4 seal rows reaching a piece: works_fence 11
+ZQ 4 seals planned 30589
+ZQ 5 pieces 7102
+ZQ 5 pieces a seal reaches (counts against the line within its line reach) 1996
+ZQ 5 seal rows reaching a piece: burnt_out_car 312
+ZQ 5 seal rows reaching a piece: burst_water_main 357
+ZQ 5 seal rows reaching a piece: cafe_tables 606
+ZQ 5 seal rows reaching a piece: car_accident 360
+ZQ 5 seal rows reaching a piece: collapsed_frontage 358
+ZQ 5 seal rows reaching a piece: fallen_tree 50
+ZQ 5 seal rows reaching a piece: market_stall 561
+ZQ 5 seal rows reaching a piece: works_fence 14
+ZQ 5 seals planned 30319
+ZQ 6 pieces 6990
+ZQ 6 pieces a seal reaches (counts against the line within its line reach) 2013
+ZQ 6 seal rows reaching a piece: burnt_out_car 288
+ZQ 6 seal rows reaching a piece: burst_water_main 384
+ZQ 6 seal rows reaching a piece: cafe_tables 587
+ZQ 6 seal rows reaching a piece: car_accident 368
+ZQ 6 seal rows reaching a piece: collapsed_frontage 334
+ZQ 6 seal rows reaching a piece: construction 6
+ZQ 6 seal rows reaching a piece: fallen_tree 36
+ZQ 6 seal rows reaching a piece: market_stall 580
+ZQ 6 seal rows reaching a piece: works_fence 12
+ZQ 6 seals planned 30415
+ZQ 7 pieces 7055
+ZQ 7 pieces a seal reaches (counts against the line within its line reach) 1981
+ZQ 7 seal rows reaching a piece: burnt_out_car 333
+ZQ 7 seal rows reaching a piece: burst_water_main 355
+ZQ 7 seal rows reaching a piece: cafe_tables 586
+ZQ 7 seal rows reaching a piece: car_accident 334
+ZQ 7 seal rows reaching a piece: collapsed_frontage 316
+ZQ 7 seal rows reaching a piece: fallen_tree 55
+ZQ 7 seal rows reaching a piece: market_stall 562
+ZQ 7 seal rows reaching a piece: works_fence 14
+ZQ 7 seals planned 30470
+ZQ 8 pieces 6887
+ZQ 8 pieces a seal reaches (counts against the line within its line reach) 1985
+ZQ 8 seal rows reaching a piece: burnt_out_car 322
+ZQ 8 seal rows reaching a piece: burst_water_main 332
+ZQ 8 seal rows reaching a piece: cafe_tables 591
+ZQ 8 seal rows reaching a piece: car_accident 311
+ZQ 8 seal rows reaching a piece: collapsed_frontage 376
+ZQ 8 seal rows reaching a piece: construction 9
+ZQ 8 seal rows reaching a piece: fallen_tree 38
+ZQ 8 seal rows reaching a piece: market_stall 583
+ZQ 8 seal rows reaching a piece: works_fence 8
+ZQ 8 seals planned 30728
+ZQ 9 pieces 6533
+ZQ 9 pieces a seal reaches (counts against the line within its line reach) 929
+ZQ 9 pieces a wall body reaches 1283
+ZQ 9 seal rows reaching a piece: burnt_out_car 140
+ZQ 9 seal rows reaching a piece: burst_water_main 165
+ZQ 9 seal rows reaching a piece: cafe_tables 203
+ZQ 9 seal rows reaching a piece: car_accident 141
+ZQ 9 seal rows reaching a piece: collapsed_frontage 168
+ZQ 9 seal rows reaching a piece: fallen_tree 11
+ZQ 9 seal rows reaching a piece: market_stall 218
+ZQ 9 seal rows reaching a piece: works_fence 7
+ZQ 9 seals planned 13827
+ZQ 10 pieces 6116
+ZQ 10 pieces a seal reaches (counts against the line within its line reach) 844
+ZQ 10 pieces a wall body reaches 1215
+ZQ 10 seal rows reaching a piece: burnt_out_car 136
+ZQ 10 seal rows reaching a piece: burst_water_main 123
+ZQ 10 seal rows reaching a piece: cafe_tables 204
+ZQ 10 seal rows reaching a piece: car_accident 115
+ZQ 10 seal rows reaching a piece: collapsed_frontage 135
+ZQ 10 seal rows reaching a piece: construction 3
+ZQ 10 seal rows reaching a piece: fallen_tree 14
+ZQ 10 seal rows reaching a piece: market_stall 231
+ZQ 10 seal rows reaching a piece: works_fence 2
+ZQ 10 seals planned 14348
+ZQ 11 pieces 5800
+ZQ 11 pieces a seal reaches (counts against the line within its line reach) 809
+ZQ 11 pieces a wall body reaches 1151
+ZQ 11 seal rows reaching a piece: burnt_out_car 113
+ZQ 11 seal rows reaching a piece: burst_water_main 113
+ZQ 11 seal rows reaching a piece: cafe_tables 197
+ZQ 11 seal rows reaching a piece: car_accident 106
+ZQ 11 seal rows reaching a piece: collapsed_frontage 132
+ZQ 11 seal rows reaching a piece: fallen_tree 15
+ZQ 11 seal rows reaching a piece: market_stall 216
+ZQ 11 seal rows reaching a piece: works_fence 4
+ZQ 11 seals planned 14658
+ZQ 12 pieces 6021
+ZQ 12 pieces a seal reaches (counts against the line within its line reach) 898
+ZQ 12 pieces a wall body reaches 1251
+ZQ 12 seal rows reaching a piece: barricade 103
+ZQ 12 seal rows reaching a piece: burnt_out_car 130
+ZQ 12 seal rows reaching a piece: burst_water_main 136
+ZQ 12 seal rows reaching a piece: cafe_tables 190
+ZQ 12 seal rows reaching a piece: car_accident 104
+ZQ 12 seal rows reaching a piece: collapsed_frontage 117
+ZQ 12 seal rows reaching a piece: construction 3
+ZQ 12 seal rows reaching a piece: fallen_tree 19
+ZQ 12 seal rows reaching a piece: market_stall 207
+ZQ 12 seal rows reaching a piece: works_fence 5
+ZQ 12 seals planned 14567
+ZQ 13 pieces 5174
+ZQ 13 pieces a seal reaches (counts against the line within its line reach) 707
+ZQ 13 pieces a wall body reaches 1100
+ZQ 13 seal rows reaching a piece: barricade 89
+ZQ 13 seal rows reaching a piece: burnt_out_car 85
+ZQ 13 seal rows reaching a piece: burst_water_main 101
+ZQ 13 seal rows reaching a piece: cafe_tables 152
+ZQ 13 seal rows reaching a piece: car_accident 111
+ZQ 13 seal rows reaching a piece: collapsed_frontage 98
+ZQ 13 seal rows reaching a piece: fallen_tree 3
+ZQ 13 seal rows reaching a piece: market_stall 145
+ZQ 13 seal rows reaching a piece: works_fence 4
+ZQ 13 seals planned 14985
+ZQ 14 pieces 5318
+ZQ 14 pieces a seal reaches (counts against the line within its line reach) 705
+ZQ 14 pieces a wall body reaches 1111
+ZQ 14 seal rows reaching a piece: barricade 103
+ZQ 14 seal rows reaching a piece: burnt_out_car 92
+ZQ 14 seal rows reaching a piece: burst_water_main 103
+ZQ 14 seal rows reaching a piece: cafe_tables 123
+ZQ 14 seal rows reaching a piece: car_accident 87
+ZQ 14 seal rows reaching a piece: collapsed_frontage 103
+ZQ 14 seal rows reaching a piece: fallen_tree 7
+ZQ 14 seal rows reaching a piece: market_stall 144
+ZQ 14 seal rows reaching a piece: works_fence 2
+ZQ 14 seals planned 14872

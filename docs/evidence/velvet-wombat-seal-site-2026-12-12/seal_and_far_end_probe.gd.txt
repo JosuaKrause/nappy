@@ -1,0 +1,173 @@
+extends RefCounted
+## Probe for two queue entries filed from the tawny-moose record: (1) what a seal's site is not asked, (2) the streets that
+## are route-adjacent only through the far end of a route street the route left short of.
+## Same cities as tests/probes/unwalked_boxes_pieces.gd: tag "placement_rows", 40 cities, days 1 to 14 (ZQ_DAYS, ZQ_SEEDS).
+## Seals: for each piece RouteLineGround holds, her line and the ways across with only the seals standing, only the wall's bodies, nothing.
+## Far ends: each street the corridor calls route-adjacent, told by a box a route cell stands in (or an end of the home street) from a
+## street adjacent only through a far end; on day 13 the roadblocks the dawn stands, by the kind of street they stand on.
+## Environment: ZQ_DAYS "1:14", ZQ_SEEDS 40, ZQ_FIRST 0 (the first city), ZQ_SEALS_ONLY (set: only part 1).
+## Prints ZS (seals), ZF (far ends), ZR (roadblocks), ZE (the named examples) lines.
+
+const EXAMPLES := {
+	"2:2": [Vector2i(4, 9)],
+	"5:7": [Vector2i(3, 8)],
+	"2:4": [Vector2i(2, 9)],
+}
+
+var _counts := {}
+
+func run(t: TestRunner) -> void:
+	var span := _env("ZQ_DAYS", "1:14").split(":")
+	var seeds := int(_env("ZQ_SEEDS", "40"))
+	var first := int(_env("ZQ_FIRST", "0"))
+	var started := Time.get_ticks_msec()
+	for day in range(int(span[0]), int(span[1]) + 1):
+		_counts = {}
+		for i in range(first, first + seeds):
+			_one(t, day, i)
+			print("ZP day %d seed %d at %d s" % [day, i, (Time.get_ticks_msec() - started) / 1000])
+		var keys := _counts.keys()
+		keys.sort()
+		for key: String in keys:
+			print("ZQ %d %s %s" % [day, key, _counts[key]])
+	t.check(true, "a probe asserts nothing")
+
+func _env(name: String, otherwise: String) -> String:
+	var value := OS.get_environment(name)
+	return value if value != "" else otherwise
+
+func _add(key: String, by := 1) -> void:
+	_counts[key] = int(_counts.get(key, 0)) + by
+
+func _one(t: TestRunner, day: int, i: int) -> void:
+	var the_day := PlacementProbeDay.prepared(day, i, "placement_rows", t, true)
+	var map := the_day.map
+	var corridor := the_day.corridor
+	var home := corridor.street_it_starts_in()
+	_seals(the_day, day, i)
+	if _env("ZQ_SEALS_ONLY", "") != "":
+		the_day.city.free()
+		return
+	var firm := _firm_boxes(map, corridor, home)
+	_far_ends(the_day, firm, day, i)
+	if day == 13:
+		_roadblocks(the_day, firm)
+	the_day.city.free()
+
+## A box a route cell stands in, or an end of the home street: what RouteLineGround takes as a piece.
+func _firm_boxes(map: CityMap, corridor: Corridor, home: StreetNetwork.Segment) -> Dictionary:
+	var firm := {}
+	if home:
+		firm[home.a] = true
+		firm[home.b] = true
+	for junction in corridor.route_junctions():
+		var box := CityMap.junction_box_rect(junction)
+		for y in range(box.position.y, box.end.y):
+			for x in range(box.position.x, box.end.x):
+				if corridor.carries_a_route(Vector2i(x, y)):
+					firm[junction] = true
+	return firm
+
+# ---------------------------------------------------------------- (1) the seals ---
+
+func _seals(the_day: PlacementProbeDay, day: int, i: int) -> void:
+	var ground := RouteLineGround.new(the_day.map, the_day.corridor)
+	var pieces: Array[RouteLineGround._Piece] = ground._route_pieces()
+	var seals: Array[EventPlan] = the_day._seals
+	var walls: Array[EventPlan] = []
+	for plan in the_day._standing:
+		if not plan in seals:
+			walls.append(plan)
+	_add("seals planned", seals.size())
+	var blank := RouteLineGround._Standing.new()
+	for index in pieces.size():
+		var piece := pieces[index]
+		_add("pieces")
+		var base := ground._flood_among(piece, null, blank)
+		if not base.survives:
+			_add("pieces her line fails on with nothing standing")
+			continue
+		var by_seals := ground._read_standing(seals, index, piece, null)
+		var by_walls := ground._read_standing(walls, index, piece, null)
+		var by_both := ground._read_standing(the_day._standing, index, piece, null)
+		var only_seals := ground._flood_among(piece, null, by_seals)
+		var only_walls := ground._flood_among(piece, null, by_walls)
+		var both := ground._flood_among(piece, null, by_both)
+		if not by_seals.plans.is_empty():
+			_add("pieces a seal reaches (counts against the line within its line reach)")
+			for plan in by_seals.plans:
+				_add("seal rows reaching a piece: %s" % plan.row_id())
+		if not by_walls.plans.is_empty():
+			_add("pieces a wall body reaches")
+		if not only_seals.survives:
+			_add("pieces her line fails on with only the seals standing")
+			print("ZS day %d seed %d piece %d box %s: her line FAILS with the seals alone (%s)" % [day, i, index,
+					CityMap.junction_at(piece.box[0]) if not piece.box.is_empty() else Vector2i(-1, -1),
+					_ids(by_seals.plans)])
+		elif (base.ways & ~only_seals.ways) != 0:
+			_add("pieces a way across is lost on with only the seals standing")
+			print("ZS day %d seed %d piece %d box %s: a way across lost with the seals alone (%s)" % [day, i, index,
+					CityMap.junction_at(piece.box[0]) if not piece.box.is_empty() else Vector2i(-1, -1),
+					_ids(by_seals.plans)])
+		if not only_walls.survives:
+			_add("pieces her line fails on with only the wall standing")
+		if not both.survives:
+			_add("pieces her line fails on with seals and wall standing")
+		elif (base.ways & ~both.ways) != 0:
+			_add("pieces a way across is lost on with seals and wall standing")
+
+func _ids(plans: Array[EventPlan]) -> String:
+	var ids := {}
+	for plan in plans:
+		ids[plan.row_id()] = true
+	return ",".join(PackedStringArray(ids.keys()))
+
+# ---------------------------------------------------------- (2) the far-end streets ---
+
+## 0 where a route runs along the street, 1 route-adjacent through a firm box, 2 route-adjacent only through the far end of a route street, 3 off.
+func _class_of(corridor: Corridor, firm: Dictionary, segment: StreetNetwork.Segment) -> int:
+	var view := corridor.view_of(segment)
+	if view == PlacementView.View.ON_THE_ROUTE:
+		return 0
+	if view == PlacementView.View.ROUTE_ADJACENT:
+		return 1 if (firm.has(segment.a) or firm.has(segment.b)) else 2
+	return 3
+
+func _nearest_route_cell(the_day: PlacementProbeDay, at: Vector2) -> float:
+	var tree := the_day.tree()
+	var best := INF
+	for cell in tree.cells():
+		best = minf(best, tree.cell_centre(cell).distance_to(at))
+	return best
+
+func _far_ends(the_day: PlacementProbeDay, firm: Dictionary, day: int, i: int) -> void:
+	var map := the_day.map
+	var corridor := the_day.corridor
+	for segment in map.street_network().segments():
+		var kind := _class_of(corridor, firm, segment)
+		_add("streets class %d" % kind)
+	var example_key := "%d:%d" % [day, i]
+	if EXAMPLES.has(example_key):
+		for junction: Vector2i in EXAMPLES[example_key]:
+			var in_list := corridor.route_junctions().has(junction)
+			for segment in map.street_network().at_junction(junction):
+				print("ZE day %d seed %d box %s (on the corridor's list: %s, firm: %s): street %s depth %d class %d" % [
+						day, i, junction, in_list, firm.has(junction), segment.key(),
+						corridor.depth(segment.tile_rect().position), _class_of(corridor, firm, segment)])
+
+func _roadblocks(the_day: PlacementProbeDay, firm: Dictionary) -> void:
+	var map := the_day.map
+	var corridor := the_day.corridor
+	var close_by: float = RuledRoadblockGround.TASK_ROW_CLOSE_BY
+	for plan in the_day.placements():
+		if not plan.is_placed() or not plan.row_id().contains("roadblock"):
+			continue
+		var segment := map.street_network().segment_containing(map.world_to_tile(plan.placed_at()))
+		var kind := 9
+		if segment:
+			kind = _class_of(corridor, firm, segment)
+		var near := _nearest_route_cell(the_day, plan.placed_at())
+		_add("roadblocks %s class %d" % [plan.row_id(), kind])
+		if near > close_by:
+			_add("roadblocks %s class %d farther than the close-by circle from every route cell" % [plan.row_id(), kind])
+		_add("roadblocks class %d nearest route cell summed px" % kind, int(near))

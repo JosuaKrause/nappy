@@ -1,0 +1,76 @@
+ZQ 1 streets class 0 2988
+ZQ 1 streets class 1 4114
+ZQ 1 streets class 2 209
+ZQ 1 streets class 3 3249
+ZE day 2 seed 2 box (4, 9) (on the corridor's list: true, firm: false): street (4, 9, 0) depth 0 class 0
+ZE day 2 seed 2 box (4, 9) (on the corridor's list: true, firm: false): street (3, 9, 0) depth 1 class 2
+ZE day 2 seed 2 box (4, 9) (on the corridor's list: true, firm: false): street (4, 9, 1) depth 1 class 1
+ZE day 2 seed 2 box (4, 9) (on the corridor's list: true, firm: false): street (4, 8, 1) depth 1 class 1
+ZE day 2 seed 4 box (2, 9) (on the corridor's list: true, firm: false): street (2, 9, 0) depth 1 class 1
+ZE day 2 seed 4 box (2, 9) (on the corridor's list: true, firm: false): street (1, 9, 0) depth 0 class 0
+ZE day 2 seed 4 box (2, 9) (on the corridor's list: true, firm: false): street (2, 9, 1) depth 1 class 1
+ZE day 2 seed 4 box (2, 9) (on the corridor's list: true, firm: false): street (2, 8, 1) depth 1 class 2
+ZQ 2 streets class 0 2757
+ZQ 2 streets class 1 3913
+ZQ 2 streets class 2 243
+ZQ 2 streets class 3 3647
+ZQ 3 streets class 0 2915
+ZQ 3 streets class 1 3953
+ZQ 3 streets class 2 233
+ZQ 3 streets class 3 3459
+ZQ 4 streets class 0 3047
+ZQ 4 streets class 1 4002
+ZQ 4 streets class 2 237
+ZQ 4 streets class 3 3274
+ZE day 5 seed 7 box (3, 8) (on the corridor's list: true, firm: false): street (3, 8, 0) depth 1 class 2
+ZE day 5 seed 7 box (3, 8) (on the corridor's list: true, firm: false): street (2, 8, 0) depth 1 class 1
+ZE day 5 seed 7 box (3, 8) (on the corridor's list: true, firm: false): street (3, 8, 1) depth 0 class 0
+ZE day 5 seed 7 box (3, 8) (on the corridor's list: true, firm: false): street (3, 7, 1) depth 1 class 2
+ZQ 5 streets class 0 2966
+ZQ 5 streets class 1 3983
+ZQ 5 streets class 2 224
+ZQ 5 streets class 3 3387
+ZQ 6 streets class 0 3018
+ZQ 6 streets class 1 4023
+ZQ 6 streets class 2 208
+ZQ 6 streets class 3 3311
+ZQ 7 streets class 0 3176
+ZQ 7 streets class 1 4123
+ZQ 7 streets class 2 207
+ZQ 7 streets class 3 3054
+ZQ 8 streets class 0 2840
+ZQ 8 streets class 1 3781
+ZQ 8 streets class 2 295
+ZQ 8 streets class 3 3644
+ZQ 9 streets class 0 2762
+ZQ 9 streets class 1 3774
+ZQ 9 streets class 2 259
+ZQ 9 streets class 3 3765
+ZQ 10 streets class 0 2561
+ZQ 10 streets class 1 3585
+ZQ 10 streets class 2 235
+ZQ 10 streets class 3 4179
+ZQ 11 streets class 0 2383
+ZQ 11 streets class 1 3370
+ZQ 11 streets class 2 336
+ZQ 11 streets class 3 4471
+ZQ 12 streets class 0 2381
+ZQ 12 streets class 1 3354
+ZQ 12 streets class 2 233
+ZQ 12 streets class 3 4592
+ZQ 13 roadblocks class 1 nearest route cell summed px 146885
+ZQ 13 roadblocks class 2 nearest route cell summed px 27584
+ZQ 13 roadblocks class 3 nearest route cell summed px 63350
+ZQ 13 roadblocks closing_roadblock class 1 5
+ZQ 13 roadblocks closing_roadblock class 3 68
+ZQ 13 roadblocks closing_roadblock class 3 farther than the close-by circle from every route cell 22
+ZQ 13 roadblocks roadblock class 1 696
+ZQ 13 roadblocks roadblock class 2 71
+ZQ 13 streets class 0 2075
+ZQ 13 streets class 1 2944
+ZQ 13 streets class 2 251
+ZQ 13 streets class 3 5290
+ZQ 14 streets class 0 2217
+ZQ 14 streets class 1 3112
+ZQ 14 streets class 2 315
+ZQ 14 streets class 3 4916
