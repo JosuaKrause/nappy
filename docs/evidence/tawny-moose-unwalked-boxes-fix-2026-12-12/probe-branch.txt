@@ -1,0 +1,187 @@
+ZQ 1 density cells 25262
+ZQ 1 density days 40
+ZQ 1 density live-in-stream-most-in-a-city-summed 757
+ZQ 1 density live-in-stream-sum 230984
+ZQ 1 density met-on-a-route-tile 1052
+ZQ 1 density on-screen-most-in-a-city-summed 190
+ZQ 1 density on-screen-sum 25563
+ZQ 1 density placed 3946
+ZQ 1 listed boxes 2986
+ZQ 1 listed boxes no route cell in them and not the home street's 152
+ZQ 1 pieces crossed 2754
+ZQ 1 pieces home 80
+ZQ 1 pieces walked-to 11
+ZE day 2 seed 2 junction (4, 9): no piece
+ZE day 2 seed 4 junction (1, 9): a piece, her line survives with the plans standing, 2 arms
+ZE day 2 seed 4 junction (2, 9): no piece
+ZQ 2 density cells 22744
+ZQ 2 density days 40
+ZQ 2 density live-in-stream-most-in-a-city-summed 841
+ZQ 2 density live-in-stream-sum 207253
+ZQ 2 density met-on-a-route-tile 915
+ZQ 2 density on-screen-most-in-a-city-summed 231
+ZQ 2 density on-screen-sum 22465
+ZQ 2 density placed 3835
+ZQ 2 listed boxes 2785
+ZQ 2 listed boxes no route cell in them and not the home street's 157
+ZQ 2 pieces crossed 2548
+ZQ 2 pieces home 80
+ZQ 2 pieces walked-to 10
+ZQ 3 density cells 25181
+ZQ 3 density days 40
+ZQ 3 density live-in-stream-most-in-a-city-summed 673
+ZQ 3 density live-in-stream-sum 204748
+ZQ 3 density met-on-a-route-tile 938
+ZQ 3 density on-screen-most-in-a-city-summed 170
+ZQ 3 density on-screen-sum 22410
+ZQ 3 density placed 3505
+ZQ 3 listed boxes 2917
+ZQ 3 listed boxes no route cell in them and not the home street's 158
+ZQ 3 pieces crossed 2679
+ZQ 3 pieces home 80
+ZQ 3 pieces walked-to 15
+ZQ 4 density cells 26049
+ZQ 4 density days 40
+ZQ 4 density live-in-stream-most-in-a-city-summed 725
+ZQ 4 density live-in-stream-sum 237675
+ZQ 4 density met-on-a-route-tile 1352
+ZQ 4 density on-screen-most-in-a-city-summed 190
+ZQ 4 density on-screen-sum 27823
+ZQ 4 density placed 3955
+ZQ 4 listed boxes 3006
+ZQ 4 listed boxes no route cell in them and not the home street's 159
+ZQ 4 pieces crossed 2767
+ZQ 4 pieces home 80
+ZQ 4 pieces walked-to 13
+ZE day 5 seed 7 junction (3, 8): no piece
+ZE day 5 seed 10 junction (5, 2): a piece, her line survives with the plans standing, 3 arms
+ZQ 5 density cells 25123
+ZQ 5 density days 40
+ZQ 5 density live-in-stream-most-in-a-city-summed 710
+ZQ 5 density live-in-stream-sum 228660
+ZQ 5 density met-on-a-route-tile 1306
+ZQ 5 density on-screen-most-in-a-city-summed 183
+ZQ 5 density on-screen-sum 25905
+ZQ 5 density placed 4090
+ZQ 5 listed boxes 2973
+ZQ 5 listed boxes no route cell in them and not the home street's 178
+ZQ 5 pieces crossed 2715
+ZQ 5 pieces home 80
+ZQ 5 pieces walked-to 13
+ZQ 6 density cells 25636
+ZQ 6 density days 40
+ZQ 6 density live-in-stream-most-in-a-city-summed 772
+ZQ 6 density live-in-stream-sum 250203
+ZQ 6 density met-on-a-route-tile 1432
+ZQ 6 density on-screen-most-in-a-city-summed 201
+ZQ 6 density on-screen-sum 28846
+ZQ 6 density placed 4501
+ZQ 6 listed boxes 3004
+ZQ 6 listed boxes no route cell in them and not the home street's 153
+ZQ 6 pieces crossed 2771
+ZQ 6 pieces home 80
+ZQ 6 pieces walked-to 13
+ZQ 7 density cells 27227
+ZQ 7 density days 40
+ZQ 7 density live-in-stream-most-in-a-city-summed 719
+ZQ 7 density live-in-stream-sum 249478
+ZQ 7 density met-on-a-route-tile 1344
+ZQ 7 density on-screen-most-in-a-city-summed 191
+ZQ 7 density on-screen-sum 28572
+ZQ 7 density placed 4130
+ZQ 7 listed boxes 3138
+ZQ 7 listed boxes no route cell in them and not the home street's 157
+ZQ 7 pieces crossed 2901
+ZQ 7 pieces home 80
+ZQ 7 pieces walked-to 11
+ZQ 8 density cells 24161
+ZQ 8 density days 40
+ZQ 8 density live-in-stream-most-in-a-city-summed 813
+ZQ 8 density live-in-stream-sum 257901
+ZQ 8 density met-on-a-route-tile 1440
+ZQ 8 density on-screen-most-in-a-city-summed 213
+ZQ 8 density on-screen-sum 28751
+ZQ 8 density placed 4859
+ZQ 8 listed boxes 2836
+ZQ 8 listed boxes no route cell in them and not the home street's 191
+ZQ 8 pieces crossed 2565
+ZQ 8 pieces home 80
+ZQ 8 pieces walked-to 14
+ZQ 9 density cells 23361
+ZQ 9 density days 40
+ZQ 9 density live-in-stream-most-in-a-city-summed 574
+ZQ 9 density live-in-stream-sum 153945
+ZQ 9 density met-on-a-route-tile 750
+ZQ 9 density on-screen-most-in-a-city-summed 156
+ZQ 9 density on-screen-sum 16443
+ZQ 9 density placed 3284
+ZQ 9 listed boxes 2766
+ZQ 9 listed boxes no route cell in them and not the home street's 171
+ZQ 9 pieces crossed 2515
+ZQ 9 pieces home 80
+ZQ 9 pieces walked-to 15
+ZQ 10 density cells 21532
+ZQ 10 density days 40
+ZQ 10 density live-in-stream-most-in-a-city-summed 544
+ZQ 10 density live-in-stream-sum 140002
+ZQ 10 density met-on-a-route-tile 678
+ZQ 10 density on-screen-most-in-a-city-summed 149
+ZQ 10 density on-screen-sum 14527
+ZQ 10 density placed 3287
+ZQ 10 listed boxes 2582
+ZQ 10 listed boxes no route cell in them and not the home street's 162
+ZQ 10 pieces crossed 2340
+ZQ 10 pieces home 80
+ZQ 10 pieces walked-to 21
+ZQ 11 density cells 19731
+ZQ 11 density days 40
+ZQ 11 density live-in-stream-most-in-a-city-summed 559
+ZQ 11 density live-in-stream-sum 129788
+ZQ 11 density met-on-a-route-tile 635
+ZQ 11 density on-screen-most-in-a-city-summed 155
+ZQ 11 density on-screen-sum 13665
+ZQ 11 density placed 3275
+ZQ 11 listed boxes 2420
+ZQ 11 listed boxes no route cell in them and not the home street's 198
+ZQ 11 pieces crossed 2142
+ZQ 11 pieces home 80
+ZQ 11 pieces walked-to 20
+ZQ 12 density cells 20069
+ZQ 12 density days 40
+ZQ 12 density live-in-stream-most-in-a-city-summed 617
+ZQ 12 density live-in-stream-sum 149540
+ZQ 12 density met-on-a-route-tile 705
+ZQ 12 density on-screen-most-in-a-city-summed 170
+ZQ 12 density on-screen-sum 15100
+ZQ 12 density placed 3879
+ZQ 12 listed boxes 2398
+ZQ 12 listed boxes no route cell in them and not the home street's 147
+ZQ 12 pieces crossed 2171
+ZQ 12 pieces home 80
+ZQ 12 pieces walked-to 13
+ZQ 13 density cells 17344
+ZQ 13 density days 40
+ZQ 13 density live-in-stream-most-in-a-city-summed 741
+ZQ 13 density live-in-stream-sum 165240
+ZQ 13 density met-on-a-route-tile 637
+ZQ 13 density on-screen-most-in-a-city-summed 171
+ZQ 13 density on-screen-sum 15998
+ZQ 13 density placed 4641
+ZQ 13 listed boxes 2117
+ZQ 13 listed boxes no route cell in them and not the home street's 158
+ZQ 13 pieces crossed 1879
+ZQ 13 pieces home 80
+ZQ 13 pieces walked-to 16
+ZQ 14 density cells 18134
+ZQ 14 density days 40
+ZQ 14 density live-in-stream-most-in-a-city-summed 599
+ZQ 14 density live-in-stream-sum 129555
+ZQ 14 density met-on-a-route-tile 642
+ZQ 14 density on-screen-most-in-a-city-summed 149
+ZQ 14 density on-screen-sum 12700
+ZQ 14 density placed 3901
+ZQ 14 listed boxes 2254
+ZQ 14 listed boxes no route cell in them and not the home street's 188
+ZQ 14 pieces crossed 1986
+ZQ 14 pieces home 80
+ZQ 14 pieces walked-to 16

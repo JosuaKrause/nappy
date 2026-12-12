@@ -175,7 +175,7 @@ func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
 	t.check(rules.refusals().get("UnusedCalmRule", 0) == 1, "a step on an ask that is over counts nothing")
 	var seam := StreetMap.full()
 	var tiles: Array[Vector2i] = []
-	for x in range(34, 42):
+	for x in range(34, 48):
 		tiles.append_array([Vector2i(x, 46), Vector2i(x, 47)] as Array[Vector2i])
 	for y in range(48, 56):
 		tiles.append_array([Vector2i(46, y), Vector2i(47, y)] as Array[Vector2i])
@@ -230,7 +230,7 @@ func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner)
 func _test_a_day_and_the_escape_compose_their_rules(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var tiles: Array[Vector2i] = []
-	for x in range(34, 42):
+	for x in range(34, 48):
 		tiles.append_array([Vector2i(x, 46), Vector2i(x, 47)] as Array[Vector2i])
 	for y in range(48, 56):
 		tiles.append_array([Vector2i(46, y), Vector2i(47, y)] as Array[Vector2i])
