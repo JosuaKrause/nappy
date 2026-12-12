@@ -149,10 +149,27 @@ def object_sizes(root: Path, shas: list[str], fetch: bool) -> dict[str, int]:
 
 
 def changed_since(root: Path, base: str) -> set[str] | None:
-    """The files under docs/evidence/ that HEAD added or changed since `base`, or None when it cannot be told."""
+    """The files under docs/evidence/ that HEAD added or changed since `base` and whose blob `base` does not hold.
+
+    A move, a copy or a change of mode alone writes no new blob, so the file is not listed: only a blob that
+    is new beside the old ones in history counts as evidence added. None when it cannot be told.
+    """
     try:
         diffed = subprocess.run(
-            ["git", "-C", str(root), "diff", "--name-only", "--diff-filter=ACMRT", f"{base}...HEAD", "--", EVIDENCE],
+            [
+                "git",
+                "-C",
+                str(root),
+                "diff",
+                "--raw",
+                "--no-abbrev",
+                "-M",
+                "-C",
+                "--diff-filter=ACMRT",
+                f"{base}...HEAD",
+                "--",
+                EVIDENCE,
+            ],
             capture_output=True,
             text=True,
             check=False,
@@ -161,7 +178,30 @@ def changed_since(root: Path, base: str) -> set[str] | None:
         return None
     if diffed.returncode != 0:
         return None
-    return {line for line in diffed.stdout.splitlines() if line}
+    candidates: dict[str, str] = {}
+    for line in diffed.stdout.splitlines():
+        meta, _, paths = line.partition("\t")
+        fields = meta.lstrip(":").split()
+        if len(fields) < 5 or not paths:
+            continue
+        old_sha, new_sha = fields[2], fields[3]
+        if new_sha != old_sha:
+            candidates[paths.split("\t")[-1]] = new_sha
+    if not candidates:
+        return set()
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(root), "ls-tree", "-r", base, "--", EVIDENCE],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if listed.returncode != 0:
+        return None
+    held = {line.partition("\t")[0].split()[2] for line in listed.stdout.splitlines() if line.count(" ") >= 2}
+    return {path for path, sha in candidates.items() if sha not in held}
 
 
 def gh_api(path: str) -> dict[str, Any]:

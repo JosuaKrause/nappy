@@ -282,6 +282,48 @@ class BlobslessCloneTests(unittest.TestCase):
             self.assertTrue(self.holds(clone, f"{OLD}/legacy.png"))
             self.assertFalse(self.holds(clone, f"{OLD}/untouched.png"))
 
+    def test_a_move_or_a_mode_change_of_an_old_oversized_file_writes_no_blob_and_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
+            self.build(raw)
+            # a clone that holds the blobs, where the move and the mode change can be made
+            full = Path(raw) / "full"
+            subprocess.run(
+                ["git", "clone", "-q", str(Path(raw) / "origin"), str(full)], check=True, capture_output=True
+            )
+            git(full, "config", "user.email", "t@example.com")
+            git(full, "config", "user.name", "t")
+            git(full, "checkout", "-q", "-b", "move", "HEAD~1")
+            (full / "docs/evidence/archive").mkdir(parents=True)
+            git(full, "mv", f"{OLD}/legacy.png", "docs/evidence/archive/legacy.png")
+            git(full, "commit", "-q", "-m", "move")
+            self.assertEqual(check_evidence_folders.check(full, base="HEAD~1"), [])
+            (full / "docs/evidence/archive/legacy.png").chmod(0o755)
+            git(full, "update-index", "--chmod=+x", "docs/evidence/archive/legacy.png")
+            git(full, "commit", "-q", "-m", "mode")
+            self.assertEqual(check_evidence_folders.check(full, base="HEAD~2"), [])
+
+    def test_a_copy_of_a_blob_the_base_holds_passes_and_a_rewrite_does_not(self) -> None:
+        with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
+            self.build(raw)
+            full = Path(raw) / "full"
+            subprocess.run(
+                ["git", "clone", "-q", str(Path(raw) / "origin"), str(full)], check=True, capture_output=True
+            )
+            git(full, "config", "user.email", "t@example.com")
+            git(full, "config", "user.name", "t")
+            git(full, "checkout", "-q", "-b", "copy", "HEAD~1")
+            (full / "docs/evidence/archive").mkdir(parents=True)
+            (full / "docs/evidence/archive/again.png").write_bytes(b"x" * 11)
+            git(full, "add", "-A")
+            git(full, "commit", "-q", "-m", "copy")
+            self.assertEqual(check_evidence_folders.check(full, base="HEAD~1"), [])
+            (full / f"{OLD}/legacy.png").write_bytes(b"w" * 13)
+            git(full, "add", "-A")
+            git(full, "commit", "-q", "-m", "rewrite")
+            found = check_evidence_folders.check(full, base="HEAD~2")
+            self.assertEqual(len(found), 1)
+            self.assertTrue(found[0].startswith(f"{OLD}/legacy.png: 13 bytes as stored"), found[0])
+
     def test_a_base_that_does_not_resolve_is_a_failure_not_a_pass(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             _, clone = self.build(raw)
