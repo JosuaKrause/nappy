@@ -1502,7 +1502,9 @@ reachability check is ruled out (gray-dolphin #1173).
 - **Route-adjacent**: the player said "the off route events need to be route adjacent. anything deep
   wouldn't be reachable at all" (gray-dolphin #1173). *Read as* (the orchestrator's, open to
   correction): off the routes, on a street touching one (gray-dolphin #1173), which is a street one
-  of whose two junctions a route crosses, a junction only a park or alley cut crosses included.
+  of whose two junctions is on the corridor's list (`Corridor.route_junctions()`): a box a route crosses, a
+  junction only a park or alley cut crosses included, or the far end of a street a route runs along, which the
+  route may leave short of.
 - **Off the route** is the third view (inbox #1185 in gentle-owl).
 - `Corridor.view_of()` is the one place the view of a street is decided, and each location is told
   its view once, at dawn (`DayLocations`).

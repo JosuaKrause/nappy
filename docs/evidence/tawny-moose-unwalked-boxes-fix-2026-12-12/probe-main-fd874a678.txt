@@ -1,0 +1,366 @@
+ZX day 1 seed 4 junction (6, 10) walked-to | standing near 0 | cause nothing-stands
+ZX day 1 seed 5 junction (7, 10) walked-to | standing near 4 | cause seal
+ZX day 1 seed 5 junction (7, 11) crossed | standing near 2 | cause seal
+ZX day 1 seed 6 junction (3, 10) crossed | standing near 2 | cause seal
+ZX day 1 seed 6 junction (4, 10) walked-to | standing near 4 | cause seal
+ZX day 1 seed 14 junction (4, 7) crossed | standing near 3 | cause seal
+ZX day 1 seed 14 junction (3, 7) crossed | standing near 2 | cause seal
+ZX day 1 seed 15 junction (7, 10) walked-to | standing near 4 | cause seal
+ZX day 1 seed 15 junction (8, 10) crossed | standing near 2 | cause seal
+ZX day 1 seed 15 junction (8, 4) walked-to | standing near 0 | cause nothing-stands
+ZX day 1 seed 16 junction (11, 1) walked-to | standing near 1 | cause several
+ZX day 1 seed 19 junction (9, 10) crossed | standing near 1 | cause several
+ZX day 1 seed 20 junction (4, 0) crossed | standing near 0 | cause nothing-stands
+ZX day 1 seed 23 junction (1, 7) crossed | standing near 1 | cause several
+ZX day 1 seed 26 junction (10, 11) walked-to | standing near 1 | cause several
+ZX day 1 seed 30 junction (5, 5) walked-to | standing near 0 | cause nothing-stands
+ZX day 1 seed 32 junction (5, 1) crossed | standing near 0 | cause nothing-stands
+ZX day 1 seed 34 junction (0, 9) crossed | standing near 1 | cause several
+ZX day 1 seed 35 junction (0, 2) walked-to | standing near 0 | cause nothing-stands
+ZQ 1 density cells 25262
+ZQ 1 density days 40
+ZQ 1 density live-in-stream-most-in-a-city-summed 752
+ZQ 1 density live-in-stream-sum 230060
+ZQ 1 density met-on-a-route-tile 1044
+ZQ 1 density on-screen-most-in-a-city-summed 189
+ZQ 1 density on-screen-sum 25384
+ZQ 1 density placed 3933
+ZQ 1 line-cut crossed nothing-stands 2
+ZQ 1 line-cut crossed seal 5
+ZQ 1 line-cut crossed several 3
+ZQ 1 line-cut walked-to nothing-stands 4
+ZQ 1 line-cut walked-to seal 3
+ZQ 1 line-cut walked-to several 2
+ZQ 1 listed boxes 2986
+ZQ 1 listed boxes no route cell in them and not the home street's 152
+ZQ 1 pieces crossed 2754
+ZQ 1 pieces home 80
+ZQ 1 pieces walked-to 152
+ZX day 2 seed 2 junction (4, 9) walked-to | standing near 0 | cause nothing-stands
+ZE day 2 seed 2 junction (4, 9): a piece, her line FAILS with the plans standing, 1 arms
+ZX day 2 seed 3 junction (6, 10) crossed | standing near 2 | cause seal
+ZX day 2 seed 3 junction (7, 10) walked-to | standing near 4 | cause seal
+ZX day 2 seed 4 junction (3, 4) walked-to | standing near 0 | cause nothing-stands
+ZX day 2 seed 4 junction (1, 9) crossed | standing near 3 | cause seal
+ZX day 2 seed 4 junction (2, 9) walked-to | standing near 4 | cause seal
+ZX day 2 seed 4 junction (6, 10) walked-to | standing near 0 | cause nothing-stands
+ZE day 2 seed 4 junction (1, 9): a piece, her line FAILS with the plans standing, 2 arms
+ZE day 2 seed 4 junction (2, 9): a piece, her line FAILS with the plans standing, 1 arms
+ZX day 2 seed 8 junction (7, 1) crossed | standing near 0 | cause nothing-stands
+ZX day 2 seed 17 junction (4, 6) crossed | standing near 4 | cause seal
+ZX day 2 seed 17 junction (4, 7) crossed | standing near 4 | cause seal
+ZX day 2 seed 18 junction (3, 7) crossed | standing near 0 | cause nothing-stands
+ZX day 2 seed 19 junction (10, 10) walked-to | standing near 0 | cause nothing-stands
+ZX day 2 seed 27 junction (5, 4) crossed | standing near 0 | cause nothing-stands
+ZX day 2 seed 32 junction (5, 1) crossed | standing near 2 | cause several
+ZX day 2 seed 35 junction (0, 2) walked-to | standing near 0 | cause nothing-stands
+ZX day 2 seed 39 junction (7, 5) crossed | standing near 3 | cause seal
+ZX day 2 seed 39 junction (7, 6) crossed | standing near 2 | cause seal
+ZX day 2 seed 39 junction (8, 5) crossed | standing near 2 | cause seal
+ZX day 2 seed 39 junction (8, 6) crossed | standing near 3 | cause seal
+ZQ 2 density cells 22744
+ZQ 2 density days 40
+ZQ 2 density live-in-stream-most-in-a-city-summed 831
+ZQ 2 density live-in-stream-sum 206191
+ZQ 2 density met-on-a-route-tile 905
+ZQ 2 density on-screen-most-in-a-city-summed 230
+ZQ 2 density on-screen-sum 22347
+ZQ 2 density placed 3818
+ZQ 2 line-cut crossed nothing-stands 3
+ZQ 2 line-cut crossed seal 8
+ZQ 2 line-cut crossed several 1
+ZQ 2 line-cut walked-to nothing-stands 5
+ZQ 2 line-cut walked-to seal 2
+ZQ 2 listed boxes 2785
+ZQ 2 listed boxes no route cell in them and not the home street's 157
+ZQ 2 pieces crossed 2548
+ZQ 2 pieces home 80
+ZQ 2 pieces walked-to 157
+ZX day 3 seed 4 junction (6, 10) walked-to | standing near 0 | cause nothing-stands
+ZX day 3 seed 6 junction (1, 8) walked-to | standing near 2 | cause several
+ZX day 3 seed 6 junction (1, 7) crossed | standing near 0 | cause nothing-stands
+ZX day 3 seed 7 junction (3, 5) crossed | standing near 0 | cause nothing-stands
+ZX day 3 seed 10 junction (5, 2) walked-to | standing near 0 | cause nothing-stands
+ZX day 3 seed 11 junction (8, 7) crossed | standing near 1 | cause several
+ZX day 3 seed 20 junction (4, 0) crossed | standing near 2 | cause several
+ZX day 3 seed 21 junction (10, 9) crossed | standing near 1 | cause several
+ZX day 3 seed 23 junction (1, 7) crossed | standing near 2 | cause several
+ZX day 3 seed 36 junction (10, 9) walked-to | standing near 0 | cause nothing-stands
+ZX day 3 seed 39 junction (5, 11) walked-to | standing near 0 | cause nothing-stands
+ZQ 3 density cells 25181
+ZQ 3 density days 40
+ZQ 3 density live-in-stream-most-in-a-city-summed 675
+ZQ 3 density live-in-stream-sum 204784
+ZQ 3 density met-on-a-route-tile 939
+ZQ 3 density on-screen-most-in-a-city-summed 170
+ZQ 3 density on-screen-sum 22430
+ZQ 3 density placed 3505
+ZQ 3 line-cut crossed nothing-stands 2
+ZQ 3 line-cut crossed several 4
+ZQ 3 line-cut walked-to nothing-stands 4
+ZQ 3 line-cut walked-to several 1
+ZQ 3 listed boxes 2917
+ZQ 3 listed boxes no route cell in them and not the home street's 158
+ZQ 3 pieces crossed 2679
+ZQ 3 pieces home 80
+ZQ 3 pieces walked-to 158
+ZX day 4 seed 4 junction (6, 10) walked-to | standing near 0 | cause nothing-stands
+ZX day 4 seed 13 junction (6, 3) walked-to | standing near 0 | cause nothing-stands
+ZX day 4 seed 14 junction (6, 7) crossed | standing near 0 | cause nothing-stands
+ZX day 4 seed 15 junction (8, 5) crossed | standing near 1 | cause several
+ZX day 4 seed 25 junction (4, 5) walked-to | standing near 0 | cause nothing-stands
+ZX day 4 seed 27 junction (4, 7) walked-to | standing near 1 | cause several
+ZX day 4 seed 32 junction (9, 11) crossed | standing near 1 | cause several
+ZX day 4 seed 34 junction (0, 9) walked-to | standing near 1 | cause several
+ZX day 4 seed 37 junction (2, 6) walked-to | standing near 0 | cause nothing-stands
+ZQ 4 density cells 26049
+ZQ 4 density days 40
+ZQ 4 density live-in-stream-most-in-a-city-summed 726
+ZQ 4 density live-in-stream-sum 236882
+ZQ 4 density met-on-a-route-tile 1346
+ZQ 4 density on-screen-most-in-a-city-summed 190
+ZQ 4 density on-screen-sum 27696
+ZQ 4 density placed 3945
+ZQ 4 line-cut crossed nothing-stands 1
+ZQ 4 line-cut crossed several 2
+ZQ 4 line-cut walked-to nothing-stands 4
+ZQ 4 line-cut walked-to several 2
+ZQ 4 listed boxes 3006
+ZQ 4 listed boxes no route cell in them and not the home street's 159
+ZQ 4 pieces crossed 2767
+ZQ 4 pieces home 80
+ZQ 4 pieces walked-to 159
+ZX day 5 seed 4 junction (3, 5) walked-to | standing near 1 | cause several
+ZX day 5 seed 7 junction (3, 8) walked-to | standing near 0 | cause nothing-stands
+ZE day 5 seed 7 junction (3, 8): a piece, her line FAILS with the plans standing, 1 arms
+ZX day 5 seed 10 junction (5, 2) crossed | standing near 0 | cause nothing-stands
+ZE day 5 seed 10 junction (5, 2): a piece, her line FAILS with the plans standing, 4 arms
+ZX day 5 seed 14 junction (6, 7) crossed | standing near 3 | cause several
+ZX day 5 seed 23 junction (1, 7) crossed | standing near 2 | cause several
+ZX day 5 seed 24 junction (4, 1) walked-to | standing near 0 | cause nothing-stands
+ZX day 5 seed 32 junction (9, 11) walked-to | standing near 1 | cause several
+ZX day 5 seed 35 junction (0, 2) walked-to | standing near 1 | cause several
+ZQ 5 density cells 25123
+ZQ 5 density days 40
+ZQ 5 density live-in-stream-most-in-a-city-summed 708
+ZQ 5 density live-in-stream-sum 228411
+ZQ 5 density met-on-a-route-tile 1306
+ZQ 5 density on-screen-most-in-a-city-summed 183
+ZQ 5 density on-screen-sum 25842
+ZQ 5 density placed 4087
+ZQ 5 line-cut crossed nothing-stands 1
+ZQ 5 line-cut crossed several 2
+ZQ 5 line-cut walked-to nothing-stands 2
+ZQ 5 line-cut walked-to several 3
+ZQ 5 listed boxes 2973
+ZQ 5 listed boxes no route cell in them and not the home street's 178
+ZQ 5 pieces crossed 2715
+ZQ 5 pieces home 80
+ZQ 5 pieces walked-to 178
+ZX day 6 seed 9 junction (7, 8) walked-to | standing near 0 | cause nothing-stands
+ZX day 6 seed 14 junction (6, 7) crossed | standing near 0 | cause nothing-stands
+ZX day 6 seed 16 junction (10, 11) walked-to | standing near 0 | cause nothing-stands
+ZX day 6 seed 20 junction (4, 0) crossed | standing near 0 | cause nothing-stands
+ZX day 6 seed 27 junction (5, 4) walked-to | standing near 0 | cause nothing-stands
+ZX day 6 seed 27 junction (4, 1) crossed | standing near 0 | cause nothing-stands
+ZX day 6 seed 32 junction (7, 9) crossed | standing near 0 | cause nothing-stands
+ZX day 6 seed 32 junction (5, 1) crossed | standing near 2 | cause several
+ZX day 6 seed 34 junction (0, 9) crossed | standing near 2 | cause several
+ZX day 6 seed 35 junction (0, 2) crossed | standing near 0 | cause nothing-stands
+ZQ 6 density cells 25636
+ZQ 6 density days 40
+ZQ 6 density live-in-stream-most-in-a-city-summed 768
+ZQ 6 density live-in-stream-sum 249041
+ZQ 6 density met-on-a-route-tile 1425
+ZQ 6 density on-screen-most-in-a-city-summed 201
+ZQ 6 density on-screen-sum 28671
+ZQ 6 density placed 4487
+ZQ 6 line-cut crossed nothing-stands 5
+ZQ 6 line-cut crossed several 2
+ZQ 6 line-cut walked-to nothing-stands 3
+ZQ 6 listed boxes 3004
+ZQ 6 listed boxes no route cell in them and not the home street's 153
+ZQ 6 pieces crossed 2771
+ZQ 6 pieces home 80
+ZQ 6 pieces walked-to 153
+ZX day 7 seed 3 junction (6, 1) crossed | standing near 0 | cause nothing-stands
+ZX day 7 seed 4 junction (6, 10) walked-to | standing near 0 | cause nothing-stands
+ZX day 7 seed 7 junction (3, 1) walked-to | standing near 0 | cause nothing-stands
+ZX day 7 seed 15 junction (8, 5) crossed | standing near 1 | cause several
+ZX day 7 seed 16 junction (10, 11) walked-to | standing near 1 | cause several
+ZX day 7 seed 26 junction (10, 11) walked-to | standing near 0 | cause nothing-stands
+ZX day 7 seed 27 junction (5, 4) crossed | standing near 2 | cause several
+ZX day 7 seed 27 junction (4, 1) walked-to | standing near 0 | cause nothing-stands
+ZX day 7 seed 32 junction (5, 1) crossed | standing near 0 | cause nothing-stands
+ZQ 7 density cells 27227
+ZQ 7 density days 40
+ZQ 7 density live-in-stream-most-in-a-city-summed 717
+ZQ 7 density live-in-stream-sum 248553
+ZQ 7 density met-on-a-route-tile 1336
+ZQ 7 density on-screen-most-in-a-city-summed 190
+ZQ 7 density on-screen-sum 28452
+ZQ 7 density placed 4118
+ZQ 7 line-cut crossed nothing-stands 2
+ZQ 7 line-cut crossed several 2
+ZQ 7 line-cut walked-to nothing-stands 4
+ZQ 7 line-cut walked-to several 1
+ZQ 7 listed boxes 3138
+ZQ 7 listed boxes no route cell in them and not the home street's 157
+ZQ 7 pieces crossed 2901
+ZQ 7 pieces home 80
+ZQ 7 pieces walked-to 157
+ZX day 8 seed 4 junction (3, 4) walked-to | standing near 0 | cause nothing-stands
+ZX day 8 seed 6 junction (11, 7) crossed | standing near 0 | cause nothing-stands
+ZX day 8 seed 7 junction (3, 5) walked-to | standing near 0 | cause nothing-stands
+ZX day 8 seed 11 junction (0, 8) crossed | standing near 0 | cause nothing-stands
+ZX day 8 seed 13 junction (6, 3) walked-to | standing near 0 | cause nothing-stands
+ZX day 8 seed 18 junction (3, 7) crossed | standing near 0 | cause nothing-stands
+ZX day 8 seed 21 junction (10, 9) walked-to | standing near 0 | cause nothing-stands
+ZX day 8 seed 29 junction (0, 10) walked-to | standing near 0 | cause nothing-stands
+ZQ 8 density cells 24161
+ZQ 8 density days 40
+ZQ 8 density live-in-stream-most-in-a-city-summed 812
+ZQ 8 density live-in-stream-sum 257802
+ZQ 8 density met-on-a-route-tile 1436
+ZQ 8 density on-screen-most-in-a-city-summed 213
+ZQ 8 density on-screen-sum 28705
+ZQ 8 density placed 4857
+ZQ 8 line-cut crossed nothing-stands 3
+ZQ 8 line-cut walked-to nothing-stands 5
+ZQ 8 listed boxes 2836
+ZQ 8 listed boxes no route cell in them and not the home street's 191
+ZQ 8 pieces crossed 2565
+ZQ 8 pieces home 80
+ZQ 8 pieces walked-to 191
+ZX day 9 seed 15 junction (8, 5) crossed | standing near 1 | cause several
+ZX day 9 seed 15 junction (8, 4) crossed | standing near 1 | cause several
+ZX day 9 seed 25 junction (4, 5) walked-to | standing near 0 | cause nothing-stands
+ZX day 9 seed 27 junction (5, 4) walked-to | standing near 0 | cause nothing-stands
+ZX day 9 seed 30 junction (5, 5) crossed | standing near 1 | cause several
+ZX day 9 seed 37 junction (2, 6) walked-to | standing near 0 | cause nothing-stands
+ZX day 9 seed 39 junction (5, 7) crossed | standing near 1 | cause several
+ZQ 9 density cells 23361
+ZQ 9 density days 40
+ZQ 9 density live-in-stream-most-in-a-city-summed 573
+ZQ 9 density live-in-stream-sum 153693
+ZQ 9 density met-on-a-route-tile 748
+ZQ 9 density on-screen-most-in-a-city-summed 157
+ZQ 9 density on-screen-sum 16361
+ZQ 9 density placed 3281
+ZQ 9 line-cut crossed several 4
+ZQ 9 line-cut walked-to nothing-stands 3
+ZQ 9 listed boxes 2766
+ZQ 9 listed boxes no route cell in them and not the home street's 171
+ZQ 9 pieces crossed 2515
+ZQ 9 pieces home 80
+ZQ 9 pieces walked-to 171
+ZX day 10 seed 6 junction (1, 7) crossed | standing near 0 | cause nothing-stands
+ZX day 10 seed 14 junction (6, 7) crossed | standing near 1 | cause several
+ZX day 10 seed 25 junction (4, 5) crossed | standing near 2 | cause several
+ZX day 10 seed 25 junction (11, 9) walked-to | standing near 0 | cause nothing-stands
+ZX day 10 seed 27 junction (5, 4) walked-to | standing near 0 | cause nothing-stands
+ZX day 10 seed 30 junction (11, 9) crossed | standing near 1 | cause several
+ZX day 10 seed 32 junction (5, 1) walked-to | standing near 1 | cause several
+ZX day 10 seed 35 junction (0, 2) crossed | standing near 0 | cause nothing-stands
+ZQ 10 density cells 21532
+ZQ 10 density days 40
+ZQ 10 density live-in-stream-most-in-a-city-summed 544
+ZQ 10 density live-in-stream-sum 139533
+ZQ 10 density met-on-a-route-tile 673
+ZQ 10 density on-screen-most-in-a-city-summed 149
+ZQ 10 density on-screen-sum 14452
+ZQ 10 density placed 3281
+ZQ 10 line-cut crossed nothing-stands 2
+ZQ 10 line-cut crossed several 3
+ZQ 10 line-cut walked-to nothing-stands 2
+ZQ 10 line-cut walked-to several 1
+ZQ 10 listed boxes 2582
+ZQ 10 listed boxes no route cell in them and not the home street's 162
+ZQ 10 pieces crossed 2340
+ZQ 10 pieces home 80
+ZQ 10 pieces walked-to 162
+ZX day 11 seed 0 junction (1, 5) crossed | standing near 3 | cause several
+ZX day 11 seed 19 junction (9, 10) crossed | standing near 0 | cause nothing-stands
+ZX day 11 seed 35 junction (0, 2) crossed | standing near 0 | cause nothing-stands
+ZQ 11 density cells 19731
+ZQ 11 density days 40
+ZQ 11 density live-in-stream-most-in-a-city-summed 557
+ZQ 11 density live-in-stream-sum 129254
+ZQ 11 density met-on-a-route-tile 628
+ZQ 11 density on-screen-most-in-a-city-summed 153
+ZQ 11 density on-screen-sum 13561
+ZQ 11 density placed 3267
+ZQ 11 line-cut crossed nothing-stands 2
+ZQ 11 line-cut crossed several 1
+ZQ 11 listed boxes 2420
+ZQ 11 listed boxes no route cell in them and not the home street's 198
+ZQ 11 pieces crossed 2142
+ZQ 11 pieces home 80
+ZQ 11 pieces walked-to 198
+ZX day 12 seed 4 junction (3, 5) crossed | standing near 0 | cause nothing-stands
+ZX day 12 seed 10 junction (5, 2) walked-to | standing near 0 | cause nothing-stands
+ZX day 12 seed 13 junction (6, 3) walked-to | standing near 0 | cause nothing-stands
+ZX day 12 seed 14 junction (6, 7) walked-to | standing near 0 | cause nothing-stands
+ZX day 12 seed 18 junction (3, 7) walked-to | standing near 3 | cause several
+ZX day 12 seed 25 junction (4, 5) walked-to | standing near 0 | cause nothing-stands
+ZX day 12 seed 32 junction (7, 9) crossed | standing near 0 | cause nothing-stands
+ZX day 12 seed 35 junction (0, 2) crossed | standing near 2 | cause several
+ZQ 12 density cells 20069
+ZQ 12 density days 40
+ZQ 12 density live-in-stream-most-in-a-city-summed 613
+ZQ 12 density live-in-stream-sum 149036
+ZQ 12 density met-on-a-route-tile 698
+ZQ 12 density on-screen-most-in-a-city-summed 167
+ZQ 12 density on-screen-sum 14969
+ZQ 12 density placed 3872
+ZQ 12 line-cut crossed nothing-stands 2
+ZQ 12 line-cut crossed several 1
+ZQ 12 line-cut walked-to nothing-stands 4
+ZQ 12 line-cut walked-to several 1
+ZQ 12 listed boxes 2398
+ZQ 12 listed boxes no route cell in them and not the home street's 147
+ZQ 12 pieces crossed 2171
+ZQ 12 pieces home 80
+ZQ 12 pieces walked-to 147
+ZX day 13 seed 14 junction (6, 7) crossed | standing near 1 | cause several
+ZX day 13 seed 25 junction (4, 5) crossed | standing near 0 | cause nothing-stands
+ZX day 13 seed 25 junction (11, 9) crossed | standing near 1 | cause several
+ZX day 13 seed 33 junction (11, 7) walked-to | standing near 1 | cause several
+ZX day 13 seed 39 junction (5, 7) walked-to | standing near 0 | cause nothing-stands
+ZQ 13 density cells 17344
+ZQ 13 density days 40
+ZQ 13 density live-in-stream-most-in-a-city-summed 738
+ZQ 13 density live-in-stream-sum 164102
+ZQ 13 density met-on-a-route-tile 627
+ZQ 13 density on-screen-most-in-a-city-summed 171
+ZQ 13 density on-screen-sum 15854
+ZQ 13 density placed 4626
+ZQ 13 line-cut crossed nothing-stands 1
+ZQ 13 line-cut crossed several 2
+ZQ 13 line-cut walked-to nothing-stands 1
+ZQ 13 line-cut walked-to several 1
+ZQ 13 listed boxes 2117
+ZQ 13 listed boxes no route cell in them and not the home street's 158
+ZQ 13 pieces crossed 1879
+ZQ 13 pieces home 80
+ZQ 13 pieces walked-to 158
+ZX day 14 seed 6 junction (1, 7) crossed | standing near 1 | cause several
+ZX day 14 seed 14 junction (6, 7) crossed | standing near 0 | cause nothing-stands
+ZX day 14 seed 16 junction (11, 1) walked-to | standing near 0 | cause nothing-stands
+ZX day 14 seed 35 junction (0, 2) crossed | standing near 0 | cause nothing-stands
+ZQ 14 density cells 18134
+ZQ 14 density days 40
+ZQ 14 density live-in-stream-most-in-a-city-summed 598
+ZQ 14 density live-in-stream-sum 129245
+ZQ 14 density met-on-a-route-tile 641
+ZQ 14 density on-screen-most-in-a-city-summed 149
+ZQ 14 density on-screen-sum 12654
+ZQ 14 density placed 3897
+ZQ 14 line-cut crossed nothing-stands 2
+ZQ 14 line-cut crossed several 1
+ZQ 14 line-cut walked-to nothing-stands 1
+ZQ 14 listed boxes 2254
+ZQ 14 listed boxes no route cell in them and not the home street's 188
+ZQ 14 pieces crossed 1986
+ZQ 14 pieces home 80
+ZQ 14 pieces walked-to 188
