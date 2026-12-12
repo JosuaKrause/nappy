@@ -1,0 +1,27 @@
+diff --git a/src/events/model/dawn_context.gd b/src/events/model/dawn_context.gd
+index a396871b4..11004f519 100644
+--- a/src/events/model/dawn_context.gd
++++ b/src/events/model/dawn_context.gd
+@@ -381,6 +381,8 @@ func keeps_the_routes(plan: EventPlan) -> bool:
+ 		return false
+ 	var among: Array[EventPlan] = events().placements()
+ 	among.append_array(events().standing())
++	if OS.get_environment("ZZ_NO_WAY") == "1":
++		return true
+ 	return _her_lines().keeps_her_lines(plan, among)
+ 
+ ## The two line rules `keeps_the_routes()` asks, made on the first ask: a judge of its own, since
+diff --git a/src/events/model/street_invalidation.gd b/src/events/model/street_invalidation.gd
+index c017ae9bd..d098a2b39 100644
+--- a/src/events/model/street_invalidation.gd
++++ b/src/events/model/street_invalidation.gd
+@@ -61,7 +61,8 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
+ 	_line_rule = RouteLineRule.new(_ground)
+ 	_way_rule = WayAcrossRule.new(_ground)
+ 	_rules.append(_line_rule)
+-	_rules.append(_way_rule)
++	if OS.get_environment("ZZ_NO_WAY") != "1":
++		_rules.append(_way_rule)
+ 	_rules.append(RouteSidewalkRule.new(map, corridor))
+ 	_rules.append(PacingOpeningRule.new(map, corridor))
+ 	_rules.append(RouteGroundRule.new(map, corridor))
