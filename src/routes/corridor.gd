@@ -110,8 +110,10 @@ static func of(tree: RouteTree) -> Corridor:
 	corridor._home_street = tree.street_it_starts_in()
 	return corridor
 
-## The junctions today's routes cross — `RouteTree.junctions()`, carried here because every
-## placement decision is stated against a `Corridor` rather than against the tree itself.
+## The junctions today's routes cross or may cross — `RouteTree.junctions()`, carried here because
+## every placement decision is stated against a `Corridor` rather than against the tree itself. It
+## names the far end of every street on the tree, which a route may leave short of; the line rules keep
+## only the boxes she walks to (`RouteLineGround`), and `_is_beside_the_routes()` asks it for every box.
 ##
 ## It is a list of **junction coordinates** rather than a question about a tile, which is the one
 ## place this class answers in the tree's own units: the rule stated over it (`RouteLineRule`)

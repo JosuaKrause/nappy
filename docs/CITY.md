@@ -1288,8 +1288,11 @@ one pavement still has the other; a crossing covered end to end has nowhere to t
 has to go back the way it came.
 
 So **her line is followed from a junction the day's routes cross onto the sidewalks she walks to it
-and from it** — the junctions at each end of every street the tree runs along, plus any the tree
-cuts through from a park or an alley (`RouteTree.junctions()`) — and the box and those sidewalks
+and from it** — a box with a route cell in it, or a walked sidewalk reaching it, of the junctions at
+each end of every street the tree runs along and any the tree cuts through from a park or an alley
+(`RouteTree.junctions()`); a route that leaves a street by an alley or a park cut before its far box
+guards neither that box nor the stretch past where it left, and a sidewalk is ground of her line only as
+far as a route runs on along it from the box — and the box and those sidewalks
 are flooded as one piece of ground (`RouteLineRule`). A row is refused ground where its reach,
 together with everything the morning has already put down, would leave no free walk from the far
 end of one route street meeting the box, through the box, to the far end of every other, and to

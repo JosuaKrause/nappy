@@ -87,6 +87,8 @@ func run(t: TestRunner) -> void:
 	_test_a_row_that_counts_against_no_line_denies_nothing(t)
 	_test_a_box_no_route_crosses_asks_nothing(t)
 	_test_the_sidewalk_across_from_hers_is_a_line(t)
+	_test_a_box_the_route_leaves_the_street_short_of_is_no_piece(t)
+	_test_a_crossed_boxs_arm_ends_where_the_route_leaves_the_street(t)
 
 ## `id` standing at the middle of `tile`, walking a beat to `to` where one is given.
 func _standing(id: String, tile: Vector2i, to := Vector2i(-1, -1)) -> EventPlan:
@@ -280,7 +282,7 @@ func _test_three_route_streets_stay_joined(t: TestRunner) -> void:
 			"a barricade on the corner the south street opens from cuts it and is refused")
 
 func _test_a_box_no_street_uses_keeps_a_free_tile(t: TestRunner) -> void:
-	var rule := _rule([] as Array[Vector3i], [] as Array[Rect2i])
+	var rule := _rule([] as Array[Vector3i], [] as Array[Rect2i], [Vector2i(44, 44)] as Array[Vector2i])
 	t.check(not _allows(rule, _standing("ice_cream_van", Vector2i(44, 44)), Vector2i(44, 44),
 			NONE, NONE), "a field covering the whole box of a route junction is refused")
 	t.check(_allows(rule, _standing("leaf_blower", Vector2i(51, 46)), Vector2i(51, 46), NONE, NONE),
@@ -578,6 +580,54 @@ func _test_the_sidewalk_across_from_hers_is_a_line(t: TestRunner) -> void:
 			"the man pacing beside the box stands alone")
 	t.check(not _keeps_the_ways(ground, beside, with_up) and not _keeps_the_ways(ground, up, with_beside),
 			"each is refused among the other: the other sidewalk's line has no way across left")
+
+## **A box the route leaves the street short of is no piece**: the route walks the north street's east
+## sidewalk for four of its eight tiles and leaves it by an alley (and, in the second round, a park cut), so
+## the street's far box, which the tree's list still names, has no route cell in it and no walked sidewalk
+## reaching it. An ice cream van whose field covers the whole box stands, and touches no piece; where the
+## route walks the sidewalk on to the box, the same van is refused.
+func _test_a_box_the_route_leaves_the_street_short_of_is_no_piece(t: TestRunner) -> void:
+	for kind: GameEnums.TileType in [GameEnums.TileType.ALLEY, GameEnums.TileType.PARK]:
+		var map := StreetMap.full()
+		for y in range(35, 37):
+			for x in range(48, 50):
+				map.set_tile(Vector2i(x, y), kind)
+		var mouth := Rect2i(48, 35, 2, 2)
+		var van := EventPlan.new(Shipped.rows().by_id("ice_cream_van"), map.tile_to_world(Vector2i(44, 44)))
+		var leaves := _ground_of(map, [NORTH] as Array[Vector3i],
+				[Rect2i(46, 34, 2, 4), mouth] as Array[Rect2i])
+		t.check(leaves.pieces_touched_by(van).is_empty() and _allows(leaves, van, Vector2i(44, 44), NONE, NONE),
+				"a box the route leaves the street short of by %s is no piece: the van covering it stands"
+				% [GameEnums.TileType.keys()[kind]])
+		var arrives := _ground_of(map, [NORTH] as Array[Vector3i],
+				[NORTH_EAST_SIDE, mouth] as Array[Rect2i])
+		t.check(not _allows(arrives, van, Vector2i(44, 44), NONE, NONE),
+				"and with the sidewalk walked on to the box the same van is refused")
+
+## **A crossed box's arm ends where the route leaves the street**: the route crosses the box and walks the
+## south street's east sidewalk for four of its eight tiles, leaving by an alley. A market stall across the
+## sidewalk's unwalked end, and scaffolding standing there as a seal does, close ground she never walks and
+## stand; a stall between the box and the alley, which she does walk, is refused.
+func _test_a_crossed_boxs_arm_ends_where_the_route_leaves_the_street(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	for y in range(50, 52):
+		for x in range(48, 50):
+			map.set_tile(Vector2i(x, y), GameEnums.TileType.ALLEY)
+	var ground := _ground_of(map, [SOUTH] as Array[Vector3i],
+			[Rect2i(46, 46, 2, 2), Rect2i(46, 48, 2, 4), Rect2i(48, 50, 2, 2)] as Array[Rect2i])
+	for id: String in ["market_stall", "scaffolding"]:
+		var at := Vector2i(46, 54)
+		var unwalked := EventPlan.new(Shipped.rows().by_id(id), map.tile_to_world(at))
+		t.check(_allows(ground, unwalked, at, NONE, NONE),
+				"a %s closing the sidewalk's unwalked end past the alley stands" % id)
+	var walked := EventPlan.new(Shipped.rows().by_id("market_stall"), map.tile_to_world(Vector2i(46, 49)))
+	t.check(not _allows(ground, walked, Vector2i(46, 49), NONE, NONE),
+			"a stall closing the sidewalk between the box and the alley is refused")
+	var whole := _ground_of(map, [SOUTH] as Array[Vector3i],
+			[Rect2i(46, 46, 2, 2), SOUTH_EAST_SIDE] as Array[Rect2i])
+	var far := EventPlan.new(Shipped.rows().by_id("market_stall"), map.tile_to_world(Vector2i(46, 54)))
+	t.check(not _allows(whole, far, Vector2i(46, 54), NONE, NONE),
+			"the same stall is refused where the route walks the sidewalk to its far end")
 
 func _tiles_of(rect: Rect2i) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []

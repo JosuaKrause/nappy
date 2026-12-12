@@ -1293,19 +1293,20 @@ func start() -> Vector2:
 	return _map.doorstep_world_position() if _map else Vector2.INF
 
 ## Every junction a route passes through, and the junction at each end of every street the tree
-## runs along — **the crossings a walk along a route has no way around**.
+## runs along: **every box a walk along a route might cross, and no promise that it does**.
 ##
 ## A junction is the only place a line may change from one pavement to the other, so a junction
 ## whose box is covered is a route cut in a way no amount of ground on either side can answer:
 ## `tests/probes/m129_zero_cost_line.gd` measured it as the shape that breaks more routes than
 ## every other shape together (135 of 298 routes, 401 of the cuts). The day's rules refuse a row
-## the ground that would close one — see `RouteLineRule`.
+## the ground that would close one — see `RouteLineRule`, which keeps of this list the boxes a route
+## cell stands in or a walked sidewalk reaches (`RouteLineGround`).
 ##
-## **Both halves are needed and neither implies the other.** A street on the tree is walked end to
-## end, so both of its junctions are crossings the route uses, even though no route *cell* need
-## stand inside either box. And a route that crosses a junction from an alley, or from calm ground a
-## fallback walks, contributes a junction no on-tree street names, because the cells either side of
-## it resolve to no segment at all.
+## **Both halves are needed and neither implies the other.** A street on the tree is a street a route
+## runs along, and a route can leave it by an alley or a park cut before its far box, so the street's
+## two junctions are the boxes it meets, and a route cell need not stand inside either. And a route
+## that crosses a junction from an alley, or from calm ground a fallback walks, contributes a junction
+## no on-tree street names, because the cells either side of it resolve to no segment at all.
 func junctions() -> Array[Vector2i]:
 	_ensure_street_keys()
 	var found := {}

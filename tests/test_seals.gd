@@ -1318,6 +1318,11 @@ func _test_the_catalogue_sees_a_seal_at_a_route_junction(t: TestRunner) -> void:
 				# asked at its own placement (see above).
 				if not a_row_reaches:
 					continue
+				# And only a crossing she walks to: the corridor's list also names the far end of a
+				# street a route leaves by an alley or a park cut short of it, which the rule leaves
+				# be (`RouteLineGround`).
+				if not _walked_to(map, corridor, junction, box):
+					continue
 				checked += 1
 				t.check(_the_crossing_is_walkable(map, corridor, junction, box, here),
 						("seed %d day %d: a route junction at %s is left closed beside the " +
@@ -1332,6 +1337,36 @@ func _ids_of(rows: Array[EventPlan]) -> String:
 	for plan in rows:
 		ids[plan.row_id()] = true
 	return ", ".join(PackedStringArray(ids.keys()))
+
+## Whether a route cell stands in `box`, or a street meeting it is walked to it.
+func _walked_to(map: CityMap, corridor: Corridor, junction: Vector2i, box: Rect2i) -> bool:
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			if corridor.carries_a_route(Vector2i(x, y)):
+				return true
+	for segment in map.street_network().at_junction(junction):
+		if corridor.depth(segment.tile_rect().position) == 0 \
+				and _street_is_walked_to(corridor, box, segment.other_end(junction) - junction):
+			return true
+	return false
+
+## Whether a route cell stands on the street leaving `box` in the direction `step`, in the row of
+## tiles touching the box.
+func _street_is_walked_to(corridor: Corridor, box: Rect2i, step: Vector2i) -> bool:
+	var unit := Vector2i(signi(step.x), signi(step.y))
+	for i in Tuning.STREET_WIDTH:
+		var edge := box.position + Vector2i(i, i)
+		if unit.x > 0:
+			edge = box.position + Vector2i(Tuning.STREET_WIDTH - 1, i)
+		elif unit.x < 0:
+			edge = box.position + Vector2i(0, i)
+		elif unit.y > 0:
+			edge = box.position + Vector2i(i, Tuning.STREET_WIDTH - 1)
+		else:
+			edge = box.position + Vector2i(i, 0)
+		if corridor.carries_a_route(edge + unit):
+			return true
+	return false
 
 ## Whether a line can still cross the junction box `box` of `junction`: take every row's reach off
 ## the box and ask whether what is left joins every route street that meets it, and has somewhere
@@ -1364,6 +1399,8 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 		if corridor.depth(segment.tile_rect().position) != 0:
 			continue
 		var step := segment.other_end(junction) - junction
+		if not _street_is_walked_to(corridor, box, step):
+			continue
 		var open_here: Array[Vector2i] = []
 		for i in Tuning.STREET_WIDTH:
 			var tile := box.position + Vector2i(i, i)

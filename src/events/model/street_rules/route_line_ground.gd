@@ -25,8 +25,9 @@ extends RefCounted
 ## sidewalk of each route street on the line, and no further: every unit whose rows can deny a tile
 ## the ground reads touches every other such unit (below), and a plan at the next box along a street
 ## is in a unit that does not see this box's. Only a box a route crosses, or an end of the street her
-## door opens onto, is asked a way across: a box on the route tree's list that no route reaches
-## guards nothing she walks.
+## door opens onto, is asked a way across: a box a walked sidewalk reaches with no route cell in it
+## guards nothing she crosses. A box no route walks to is no piece at all, and an arm of a box ends
+## where the route leaves its street (`_route_pieces()`).
 ##
 ## **The home street is part of her line**: the street the front door opens onto is the first
 ## stretch of every route, though the tree does not carry it (a door is not a route), so at each of
@@ -50,6 +51,10 @@ extends RefCounted
 ## How many tiles of a route street's far sidewalk, counted from the box, are ground a way across
 ## may be joined over and stand in the far column.
 const WAY_ACROSS_FAR_TILES := 2
+
+## How far along a street no tile lies (`_take_band()`), and the bound that leaves a band whole.
+const _NO_TILE_ALONG := -(1 << 30)
+const _NO_LIMIT := 1 << 30
 
 var _map: CityMap
 var _corridor: Corridor
@@ -472,8 +477,12 @@ func _a_beat_stands_on(street: StreetNetwork.Segment, standing: Array[EventPlan]
 # ---------------------------------------------------------------- the pieces ---
 
 ## The routes' junction boxes with the ground the flood runs over round each, worked out once a
-## ground: a few dozen boxes, its own facts about the routes. The home street's two boxes are among
-## them whether or not a route crosses one, since her line starts on that street.
+## ground: a few dozen boxes, its own facts about the routes. **A box is a piece only where she
+## walks to it**: a route cell stands in it, or a walked sidewalk joins it (`_piece_at()`). The
+## corridor's list (`Corridor.route_junctions()`) also names the far end of every street on the tree,
+## which a route can leave by an alley or a park cut before it gets there; such a box is guarded by
+## nothing here. The home street's two boxes are pieces whether or not a route crosses one, since her
+## line starts on that street.
 func _route_pieces() -> Array[_Piece]:
 	if not _pieces_are_known:
 		var walked := {}
@@ -491,7 +500,9 @@ func _route_pieces() -> Array[_Piece]:
 				if not junctions.has(junction):
 					junctions.append(junction)
 		for junction in junctions:
-			_pieces.append(_piece_at(junction, walked, home))
+			var piece := _piece_at(junction, walked, home)
+			if piece.is_asked or not piece.arms.is_empty():
+				_pieces.append(piece)
 		var worlds: Array[Rect2] = []
 		for piece in _pieces:
 			worlds.append(piece.world)
@@ -503,7 +514,10 @@ func _route_pieces() -> Array[_Piece]:
 ## and nothing else**: a turning off the corridor is not ground the guarantee is about. `walked` is
 ## each route street's walked bands, by its key (`Corridor.walked_sidewalks()`); the home street
 ## (`home`, null for none) has both its sidewalks walked, since she leaves the door onto it with
-## no route drawn down either.
+## no route drawn down either. **A route street's arm is the part of its walked sidewalks that
+## runs on from the box** (`_joined_part()`): where the route leaves the street by an alley or a park
+## cut, the arm ends, and the stretch past it, which she never walks, is no ground of her line. A
+## route street no walked cell of which touches the box is no arm of it.
 func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segment) -> _Piece:
 	var piece := _Piece.new()
 	var box := CityMap.junction_box_rect(junction)
@@ -514,7 +528,8 @@ func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segme
 				piece.box.append(Vector2i(x, y))
 	for segment in _map.street_network().at_junction(junction):
 		var bands: Array[Rect2i] = []
-		if home and segment.key() == home.key():
+		var is_home := home != null and segment.key() == home.key()
+		if is_home:
 			bands = Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal)
 		elif _corridor.depth(segment.tile_rect().position) == 0 and walked.has(segment.key()):
 			bands = walked[segment.key()]
@@ -522,11 +537,20 @@ func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segme
 			continue
 		var arm := _Arm.new(segment)
 		var away := segment.other_end(junction) - junction
+		var reach := _NO_TILE_ALONG
 		for band in bands:
-			_take_band(band, segment.horizontal, away, arm.walked, arm.walked_end)
+			var joined := {}
+			if not is_home:
+				joined = _joined_part(band, Vector2i(signi(away.x), signi(away.y)), box)
+				if joined.is_empty():
+					continue
+			reach = maxi(reach, _take_band(band, segment.horizontal, away, arm.walked,
+					arm.walked_end, joined))
+		if arm.walked.is_empty() and not is_home:
+			continue
 		for band in Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal):
 			if not bands.has(band):
-				_take_band(band, segment.horizontal, away, arm.across, arm.across_end)
+				_take_band(band, segment.horizontal, away, arm.across, arm.across_end, {}, reach)
 		piece.arms.append(arm)
 		extent = extent.merge(segment.tile_rect())
 	piece.mouths = _mouths_of(piece)
@@ -593,28 +617,60 @@ func _lines_of(piece: _Piece, junction: Vector2i) -> Array[_Line]:
 						line.far.append(tile)
 	return lines
 
-## Adds a band's open tiles to `tiles` and those of its outermost open column away from the box
-## (`away`, a step along the street) to `end`. Open is walkable today and not a carriageway tile,
-## so a street built over at its far end ends where its sidewalk does.
-func _take_band(band: Rect2i, horizontal: bool, away: Vector2i,
-		tiles: Array[Vector2i], end: Array[Vector2i]) -> void:
-	var outward := away.x + away.y
-	var open: Array[Vector2i] = []
-	var furthest := 0
+## **The tiles of `band` a route runs on from the box**: the four-connected run of the band's tiles
+## that carry a route (`Corridor.carries_a_route()`, the cell grain), beginning at those that touch the
+## box (`box`, the street leaving it in the direction `step`). Empty where no route cell of the band
+## touches the box: a sidewalk walked from somewhere else.
+func _joined_part(band: Rect2i, step: Vector2i, box: Rect2i) -> Dictionary:
+	var part := {}
+	var queue: Array[Vector2i] = []
 	for y in range(band.position.y, band.end.y):
 		for x in range(band.position.x, band.end.x):
 			var tile := Vector2i(x, y)
+			if _corridor.carries_a_route(tile) and box.has_point(tile - step):
+				part[tile] = true
+				queue.append(tile)
+	var head := 0
+	while head < queue.size():
+		var at := queue[head]
+		head += 1
+		for next_step in StreetRule.NEIGHBOUR_STEPS:
+			var next: Vector2i = at + next_step
+			if band.has_point(next) and not part.has(next) and _corridor.carries_a_route(next):
+				part[next] = true
+				queue.append(next)
+	return part
+
+## Adds a band's open tiles to `tiles` and those of its outermost open column away from the box
+## (`away`, a step along the street) to `end`, and answers how far along the street, counted in the
+## direction `away` points, the furthest of them lies (`_NO_TILE_ALONG` for none). Open is walkable
+## today and not a carriageway tile, so a street built over at its far end ends where its sidewalk
+## does. With `only` non-empty the tiles are those of it, and none lies further along than `up_to`
+## (the reach of the arm's walked sidewalks, which the sidewalk across from them keeps to).
+func _take_band(band: Rect2i, horizontal: bool, away: Vector2i,
+		tiles: Array[Vector2i], end: Array[Vector2i], only := {}, up_to := _NO_LIMIT) -> int:
+	var outward := away.x + away.y
+	var open: Array[Vector2i] = []
+	var furthest := _NO_TILE_ALONG
+	for y in range(band.position.y, band.end.y):
+		for x in range(band.position.x, band.end.x):
+			var tile := Vector2i(x, y)
+			if not only.is_empty() and not only.has(tile):
+				continue
 			if not _map.is_open(tile) \
 					or RouteSidewalkRule.is_a_carriageway_tile(_map, tile, horizontal):
 				continue
 			var along: int = (x if horizontal else y) * outward
-			furthest = along if open.is_empty() else maxi(furthest, along)
+			if along > up_to:
+				continue
+			furthest = maxi(furthest, along)
 			open.append(tile)
 	for tile in open:
 		tiles.append(tile)
 		var along: int = (tile.x if horizontal else tile.y) * outward
 		if along == furthest:
 			end.append(tile)
+	return furthest
 
 ## The tiles a route runs along next to the box or a walked sidewalk of `piece` that are off the street
 ## (`Corridor.carries_a_route()`, `RouteGroundRule.is_ground_off_the_street()`) or on a street the
