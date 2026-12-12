@@ -1,0 +1,365 @@
+extends StreetRule
+## Scratch prototype of the route-rule design's WayAcrossRule (never committed): **each line through a route's
+## junction box keeps a way across**, asked of a candidate before it is accepted. It is not the build: it floods a
+## piece again for every candidate where the build keeps one flood, and it reads RouteLineRule's private pieces.
+##
+## A line is one sidewalk of a route street (or of the home street), carried straight on through the box. Its far
+## column is the column of tiles against the buildings across that street's carriageway: the box's two corners over
+## there, and the first `columns` tiles of that column on the far sidewalk of each route street on the line. A way
+## across is a far-column tile that is free and joined over free tiles to the piece of free ground her line survives
+## on (RouteLineRule's own flood). A candidate is refused where a line has a way across without it and none with it.
+##
+## Settings (the constructor's, or the environment's where the scratch hook in StreetInvalidation makes it):
+## - mode / EXP_WAY: "both" asks both sidewalks of a route street, "walked" only the ones her routes walk.
+## - columns / EXP_WAY_COLS: how many tiles of the far sidewalk beyond the box count (0, 2 or 8), 2 unset.
+## - either / EXP_WAY_EITHER=1: both columns of the far side count, not only the one against the buildings.
+## - phantoms / EXP_WAY_PHANTOMS=1: also the boxes no route crosses (a route street's far end past a mouth).
+
+class Line extends RefCounted:
+	var horizontal := false
+	var at := 0
+	var walked := false
+	var far: Array[Vector2i] = []
+	var extra: Array[Vector2i] = []
+
+var _map: CityMap
+var _corridor: Corridor
+var _line_rule: RouteLineRule
+var _pieces: Array[RouteLineRule._Piece] = []
+var _junctions: Array[Vector2i] = []
+var _lines: Array[Array] = []
+var _crossed: Array[bool] = []
+var _home: Array[bool] = []
+var _known := false
+var _both := true
+var _columns := 2
+var _either := false
+var _phantoms := false
+var _kept := {}
+var _masts := false
+## What it refused, a line each: "row tile junction line", for a probe to read.
+var refused: Array[String] = []
+
+func _init(map: CityMap, corridor: Corridor, mode := "", columns := -1, either := -1, phantoms := -1) -> void:
+	_map = map
+	_corridor = corridor
+	if mode == "":
+		mode = OS.get_environment("EXP_WAY")
+	_both = mode != "walked"
+	if columns < 0:
+		columns = int(OS.get_environment("EXP_WAY_COLS")) if OS.get_environment("EXP_WAY_COLS") != "" else 2
+	_columns = columns
+	_either = (OS.get_environment("EXP_WAY_EITHER") == "1") if either < 0 else either == 1
+	_phantoms = (OS.get_environment("EXP_WAY_PHANTOMS") == "1") if phantoms < 0 else phantoms == 1
+	if corridor:
+		_line_rule = RouteLineRule.new(map, corridor)
+
+## Overrides StreetRule.allows.
+func allows(candidate: EventPlan, _tile: Vector2i, _placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
+	if not _corridor or not candidate.counts_against_the_line():
+		return true
+	_learn()
+	var reach := candidate.line_reach()
+	for index in _pieces.size():
+		if not is_asked(index):
+			continue
+		var piece := _pieces[index]
+		if not candidate.reach_touches(piece.world, reach):
+			continue
+		var near := near_of(index, around, candidate)
+		var with: Array[EventPlan] = near.duplicate()
+		with.append(candidate)
+		var after := ways(index, with)
+		if after == -1 or after == all_ways(index):
+			continue
+		var before := _ways_kept(index, near)
+		if before == -1:
+			continue
+		var lost := before & ~after
+		if lost != 0:
+			refused.append("%s %s %s %d" % [candidate.row_id(), _map.world_to_tile(candidate.body_at()),
+					_junctions[index], lost])
+			if Engine.has_meta("zz_way_refused"):
+				var log: Dictionary = Engine.get_meta("zz_way_refused")
+				log[candidate.row_id()] = int(log.get(candidate.row_id(), 0)) + 1
+			return false
+	return true
+
+## The plans of `around`, `candidate` left out, that count against her line and reach the piece at `index`.
+func near_of(index: int, around: Array[EventPlan], candidate: EventPlan = null) -> Array[EventPlan]:
+	_learn()
+	var piece := _pieces[index]
+	var near: Array[EventPlan] = []
+	for plan in around:
+		if plan != candidate and (plan.counts_against_the_line() \
+				or (_masts and plan.is_placed() and plan.is_a_mast())) \
+				and plan.reach_touches(piece.world, plan.line_reach()):
+			near.append(plan)
+	return near
+
+## Counts the loudspeaker masts against the lines too (the recorded exemption left out), for a measurement.
+func count_masts() -> void:
+	_masts = true
+	_kept.clear()
+
+func piece_count() -> int:
+	_learn()
+	return _pieces.size()
+
+func junction_of(index: int) -> Vector2i:
+	_learn()
+	return _junctions[index]
+
+func piece_at(index: int) -> RouteLineRule._Piece:
+	_learn()
+	return _pieces[index]
+
+func is_crossed(index: int) -> bool:
+	_learn()
+	return _crossed[index]
+
+func is_home(index: int) -> bool:
+	_learn()
+	return _home[index]
+
+## Whether the lines of the piece at `index` are asked: a route crosses its box, or it is a box of the home street.
+func is_asked(index: int) -> bool:
+	_learn()
+	return _phantoms or _crossed[index] or _home[index]
+
+func lines_of(index: int) -> Array:
+	_learn()
+	return _lines[index]
+
+func all_ways(index: int) -> int:
+	_learn()
+	return (1 << _lines[index].size()) - 1
+
+func line_rule() -> RouteLineRule:
+	return _line_rule
+
+## Which lines of the piece at `index` have a way across among `standing`, a bit a line; -1 where her line does
+## not survive the piece among them (RouteLineRule's question, not this one's).
+func ways(index: int, standing: Array[EventPlan]) -> int:
+	_learn()
+	var reached := reached_at(index, standing)
+	if reached.is_empty():
+		return -1
+	var found := 0
+	var lines: Array = _lines[index]
+	for i in lines.size():
+		var line: Line = lines[i]
+		for tile in line.far:
+			if reached.has(tile):
+				found |= 1 << i
+				break
+	return found
+
+func _ways_kept(index: int, near: Array[EventPlan]) -> int:
+	var ids := PackedInt64Array()
+	for plan in near:
+		ids.append(plan.get_instance_id())
+		ids.append(plan.line_version())
+	var key: Array = [index, ids]
+	if _kept.has(key):
+		var kept: int = _kept[key]
+		return kept
+	var found := ways(index, near)
+	if _kept.size() >= 4096:
+		_kept.clear()
+	_kept[key] = found
+	return found
+
+## The piece of free ground her line survives on at the piece at `index` among `standing`
+## (RouteLineRule._her_line_survives()'s, with no candidate), carried on over the free far-sidewalk tiles the
+## lines count; empty where her line does not survive.
+func reached_at(index: int, standing: Array[EventPlan]) -> Dictionary:
+	_learn()
+	var piece := _pieces[index]
+	var ground: Array[Vector2i] = piece.box.duplicate()
+	var ends: Array = []
+	for arm in piece.arms:
+		var end: Array[Vector2i] = []
+		ground.append_array(arm.walked)
+		end.append_array(arm.walked_end)
+		if _line_rule._a_beat_stands_on(arm.street, standing):
+			ground.append_array(arm.across)
+			end.append_array(arm.across_end)
+		if not end.is_empty():
+			ends.append(end)
+	for mouth in piece.mouths:
+		ground.append_array(mouth.tiles)
+		var tiles: Array[Vector2i] = mouth.tiles.duplicate()
+		ends.append(tiles)
+	var free := {}
+	for tile in ground:
+		if is_free(tile, standing):
+			free[tile] = true
+	var reached := {}
+	if ends.is_empty():
+		for tile in piece.box:
+			if free.has(tile) and not reached.has(tile):
+				var one: Array[Vector2i] = [tile]
+				reached.merge(_flood(one, free))
+	else:
+		var first: Array[Vector2i] = ends[0]
+		for start in first:
+			if not free.has(start):
+				continue
+			var one: Array[Vector2i] = [start]
+			var got := _flood(one, free)
+			var has_box := false
+			for tile in piece.box:
+				if got.has(tile):
+					has_box = true
+					break
+			if not has_box:
+				continue
+			var joins := true
+			for e in range(1, ends.size()):
+				var end_tiles: Array[Vector2i] = ends[e]
+				var hit := false
+				for tile in end_tiles:
+					if got.has(tile):
+						hit = true
+						break
+				if not hit:
+					joins = false
+					break
+			if joins:
+				reached = got
+				break
+	if reached.is_empty():
+		return reached
+	var more := false
+	var lines: Array = _lines[index]
+	for entry: Line in lines:
+		for tile in entry.extra:
+			if not free.has(tile) and is_free(tile, standing):
+				free[tile] = true
+				more = true
+	if more:
+		var starts: Array[Vector2i] = []
+		for tile: Vector2i in reached:
+			starts.append(tile)
+		reached = _flood(starts, free)
+	return reached
+
+func is_free(tile: Vector2i, standing: Array[EventPlan]) -> bool:
+	var at := _map.tile_to_world(tile)
+	for plan in standing:
+		if plan.denies(at, plan.line_reach()):
+			return false
+	return true
+
+func _flood(starts: Array[Vector2i], free: Dictionary) -> Dictionary:
+	var reached := {}
+	var queue: Array[Vector2i] = []
+	for start in starts:
+		if free.has(start) and not reached.has(start):
+			reached[start] = true
+			queue.append(start)
+	var head := 0
+	while head < queue.size():
+		var at: Vector2i = queue[head]
+		head += 1
+		for step in StreetRule.NEIGHBOUR_STEPS:
+			var next: Vector2i = at + step
+			if free.has(next) and not reached.has(next):
+				reached[next] = true
+				queue.append(next)
+	return reached
+
+func _learn() -> void:
+	if _known:
+		return
+	_known = true
+	if not _corridor:
+		return
+	_pieces = _line_rule._route_pieces()
+	_junctions = _corridor.route_junctions().duplicate()
+	var home := _corridor.street_it_starts_in()
+	if home:
+		for junction: Vector2i in [home.a, home.b]:
+			if not _junctions.has(junction):
+				_junctions.append(junction)
+	var walked := {}
+	for entry: Array in _corridor.walked_sidewalks(_map):
+		var segment: StreetNetwork.Segment = entry[0]
+		var band: Rect2i = entry[1]
+		if not walked.has(segment.key()):
+			walked[segment.key()] = [] as Array[Rect2i]
+		var bands: Array[Rect2i] = walked[segment.key()]
+		bands.append(band)
+	for index in _pieces.size():
+		var piece := _pieces[index]
+		var junction := _junctions[index]
+		var crossed := false
+		for tile in piece.box:
+			if _corridor.carries_a_route(tile):
+				crossed = true
+				break
+		_crossed.append(crossed)
+		_home.append(home != null and (home.a == junction or home.b == junction))
+		_lines.append(_lines_at(piece, junction, walked, home))
+
+func _lines_at(piece: RouteLineRule._Piece, junction: Vector2i, walked: Dictionary,
+		home: StreetNetwork.Segment) -> Array:
+	var box := CityMap.junction_box_rect(junction)
+	var found := {}
+	var order: Array = []
+	for arm in piece.arms:
+		var street := arm.street
+		var horizontal := street.horizontal
+		var rect := street.tile_rect()
+		var bands := Corridor.sidewalk_bands(rect, horizontal)
+		var its_walked: Array[Rect2i] = []
+		if home and street.key() == home.key():
+			its_walked = bands
+		elif walked.has(street.key()):
+			its_walked.assign(walked[street.key()])
+		var away := street.other_end(junction) - junction
+		var step := signi(away.x + away.y)
+		for band in bands:
+			var is_walked := its_walked.has(band)
+			if not _both and not is_walked:
+				continue
+			var other: Rect2i = bands[1] if bands[0] == band else bands[0]
+			var at := band.position.y if horizontal else band.position.x
+			var first := other.position.y if horizontal else other.position.x
+			var low := rect.position.y if horizontal else rect.position.x
+			var outer := first if first == low else first + Tuning.SIDEWALK_WIDTH - 1
+			var inner := first + Tuning.SIDEWALK_WIDTH - 1 if first == low else first
+			var key := [horizontal, at]
+			var line: Line = found.get(key)
+			if line == null:
+				line = Line.new()
+				line.horizontal = horizontal
+				line.at = at
+				found[key] = line
+				order.append(line)
+				var corner_low := box.position.x if horizontal else box.position.y
+				var corner_high := box.end.x if horizontal else box.end.y
+				for along: int in [corner_low, corner_low + 1, corner_high - 2, corner_high - 1]:
+					for across: int in [outer, inner]:
+						var tile := Vector2i(along, across) if horizontal else Vector2i(across, along)
+						if not _map.is_open(tile):
+							continue
+						if across == outer or _either:
+							line.far.append(tile)
+			line.walked = line.walked or is_walked
+			for k in _columns:
+				var along: int
+				if horizontal:
+					along = box.end.x + k if step > 0 else box.position.x - 1 - k
+				else:
+					along = box.end.y + k if step > 0 else box.position.y - 1 - k
+				for across: int in [outer, inner]:
+					var tile := Vector2i(along, across) if horizontal else Vector2i(across, along)
+					if not rect.has_point(tile) or not _map.is_open(tile) \
+							or RouteSidewalkRule.is_a_carriageway_tile(_map, tile, horizontal):
+						continue
+					line.extra.append(tile)
+					if across == outer or _either:
+						line.far.append(tile)
+	return order
