@@ -19,6 +19,7 @@ extends RefCounted
 
 func run(t: TestRunner) -> void:
 	_test_a_protest_stays_something_she_can_be_routed_through(t)
+	_test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t)
 	_test_one_barrier_costs_less_than_the_hold_it_stands_at(t)
 	_test_catalogue_is_fair(t)
 	_test_every_charger_is_built_from_the_runs_charger_timing(t)
@@ -903,6 +904,48 @@ func _test_the_explosions_crater_leaves_the_other_lane(t: TestRunner) -> void:
 	var tiles := crater.ground_shape().tiles_under(Vector2(10.5, 7.5) * Tuning.TILE_SIZE)
 	t.check(crater.has_a_body() and tiles.size() == 1 and tiles[0] == Vector2i(10, 7),
 			"the crater '%s' covers its own lane's tile and no other: %s" % [crater.id(), tiles])
+
+## **A row that comes down a sidewalk toward her on foot, slower than she walks, is not heard at the far column of
+## her line**: its line reach stays under the distance from a sidewalk's curb edge to the column against the
+## buildings across the street (`EventDef.WAY_ACROSS_REACH_BOUND`, `WayAcrossRule`'s place across, inbox #2139 in curly-bison), at every heat. The dog walker, the one such row, is under it. The same row widened to the bound is
+## held and one a hair under is not, the same widened row at her walking speed is not held, nor is a car that keeps
+## to the carriageway however far it is heard.
+func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	var walker := rows.by_id("dog_walker")
+	for level in range(0, EventCatalogue.heat_levels()):
+		var heated := rows.heated(walker, level)
+		t.check(not heated.is_heard_at_the_far_column(),
+				"the dog walker at heat %d reaches %.1fpx, under the far column's %.1fpx"
+				% [level, heated.line_reach(), EventDef.WAY_ACROSS_REACH_BOUND])
+	var low := walker.field().heard_within()
+	var high := EventDef.WAY_ACROSS_REACH_BOUND * 4.0
+	for _step in 40:
+		var middle := (low + high) * 0.5
+		if _widened(walker, middle).is_heard_at_the_far_column():
+			high = middle
+		else:
+			low = middle
+	t.check(_widened(walker, high).is_heard_at_the_far_column() and not _widened(walker, low).is_heard_at_the_far_column()
+			and high - low < 0.01 and _widened(walker, low).line_reach() < EventDef.WAY_ACROSS_REACH_BOUND
+			and _widened(walker, high).line_reach() >= EventDef.WAY_ACROSS_REACH_BOUND,
+			"the walker widened to the bound is held and a hair under it is not (outer %.2fpx)" % high)
+	var at_her_pace := _widened(walker, high).redraft()
+	at_her_pace.route(_route_at_another_speed(walker.route(), Tuning.WALK_SPEED))
+	t.check(not at_her_pace.build().is_heard_at_the_far_column(), "the same row at her walking speed is not held")
+	var patrol := rows.by_id("police_patrol")
+	var loud_car := patrol.redraft()
+	loud_car.field(patrol.field().reaching(EventDef.WAY_ACROSS_REACH_BOUND * 4.0))
+	var car := loud_car.build()
+	t.check(car.keeps_to_the_carriageway() and car.line_reach() >= EventDef.WAY_ACROSS_REACH_BOUND
+			and not car.is_heard_at_the_far_column(),
+			"a car on the carriageway is not held however far it is heard (%.1fpx)" % car.line_reach())
+
+## `row` with its field reaching `outer` px, built.
+func _widened(row: EventDef, outer: float) -> EventDef:
+	var draft := row.redraft()
+	draft.field(row.field().reaching(outer))
+	return draft.build()
 
 ## And no two of those pictures are the same texture.
 ##

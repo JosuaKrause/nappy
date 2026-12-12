@@ -1852,7 +1852,8 @@ EventScheduler.build_day(context):
    The roadblock phase, the scripted rows and the draw are asked all the day's rules
    (StreetInvalidation), the route rules among them; the scars and the spoilers are asked,
    as each body is placed, whether it covers a tile a route runs along (RouteGroundRule,
-   the streets counted); the region wall, the seals, the masts and the ambient rows stand by
+   the streets counted) and whether her line and a way across the street survive it among
+   what stands (RouteLineRule, WayAcrossRule); the region wall, the seals, the masts and the ambient rows stand by
    their own planners' guarantees. Nothing is checked or repaired after.
 ```
 
@@ -1942,7 +1943,9 @@ so it is asked of the placement instead of the pool: a row may not cut her line 
 the day's routes depend on. `RouteLineRule` asks, before the row is accepted, whether the junction
 box and the sidewalks she walks to it and from it still carry one free walk joining the far ends of
 the route streets that meet there, the home street counting as one — with this row standing and everything already down standing
-too — and re-rolls where it does not. A junction is the only place a line may change pavement, so
+too — and re-rolls where it does not. `WayAcrossRule` asks beside it whether every sidewalk of those streets
+still has a place against the buildings across the street, free and joined to that walk, that the row does not
+take the last of (`docs/CITY.md`, "A way across the street stays at every junction her routes cross"). A junction is the only place a line may change pavement, so
 this is the one refusal a street's far side cannot answer; see `docs/CITY.md`, "Her line is
 followed through a route's junctions", for the rule and for the kinds of row that are outside it.
 
@@ -2945,12 +2948,13 @@ as bodies for both, by the ground their catch shuts where they hold their place:
 progress is not something you walk through to reach the park behind it. The hunting roadblock's
 catch lies inside its band, so the one-sidewalk rule reads every row at `blocking_radius()` with no
 exception for the roadblock (`docs/CITY.md`, "A street of her routes keeps one sidewalk past its
-bodies"). The run's scars and the park spoilers, which the line
-rules are not asked of, are asked `RouteGroundRule` alone with a street's route tiles counted too,
-and the street she starts on, every route's first stretch, which the tree does not carry: a
-barricade the run left across a route's sidewalk or across her own street is not stood that day,
-and a spoiler whose body would cover a route tile stands on the nearest tile of its own cell of the
-park that covers none, since a used park is shut by the events placed in it (PLAYTEST-140 8).
+bodies"). The run's scars and the park spoilers are asked `RouteGroundRule` with a street's route tiles counted too,
+and the street she starts on, every route's first stretch, which the tree does not carry, and the two line
+questions (`RouteLineRule`, `WayAcrossRule`; inbox #2139 in curly-bison) among what is placed and stands:
+a barricade the run left across a route's sidewalk or across her own street, or one that takes her line or a way
+across the street, is not stood that day, and a spoiler whose body would is stood on the nearest tile of its own
+cell of the park that it does not, and a cell with no such tile stands without one: a used park is shut by the
+events placed in it (PLAYTEST-140 8), and where the two meet, a cell the rule leaves no tile loses its spoiler.
 Nothing is dropped after planning, so the day is never illegal on the way. A walk's sitings (the dusk fire, day 6's
 second man shouting and day 7's second van, day 11's added mast and the rest) and an authored scene's row are asked the same rules.
 The escape's draw asks none of the route rules, since its walk grows no corridor
