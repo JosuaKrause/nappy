@@ -1,0 +1,120 @@
+extends "res://tests/crowd_street_rig.gd"
+## `CarStrategy`, what a crowd car does about the things on its road: it stops short of a zebra
+## somebody waits at unless it is too close to stop, in which case it clears the paint (the commit
+## rule), and it stops for an event figure in its own lane and not for one in the lane beside it, however
+## long the figure is.
+##
+## A car's strategy is the part of the car that reads its lane, its mover and the map, so each case
+## stands one real car on a hand-drawn map of nothing but streets (`tests/fixtures/street_map.gd`; no
+## city, no seed) in a bare crowd (`crowd_street_rig.gd`) and steps the crowd as the game does
+## (`Crowd.step()`); her position is told to the car through the lane's `see_a_pedestrian_at()`, the
+## way the crowd's player half tells it, and a figure is a move put on the map's list by hand
+## (`WorldMap.list_move()`), which is all the crowd ever reads of an event. The crowd's own rules at
+## a box and a horn are `test_crowd_on_streets.gd`'s.
+
+const STEP := 1.0 / 60.0
+## The street the cases drive down: the vertical corridor and the first row of the next box's paint
+## (the zebra that crosses the carriageway at the box's near edge, found by the case).
+const CORRIDOR := 2
+
+func run(t: TestRunner) -> void:
+	_test_a_car_too_close_to_stop_clears_the_zebra_she_waits_at(t)
+	_test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t)
+	_test_a_figure_in_the_next_lane_does_not_stop_a_car(t)
+	_test_a_figure_in_its_own_lane_does(t)
+
+## A crowd on a map of streets with one day started and emptied, and its first road lane, driving
+## south.
+func _a_street_crowd(t: TestRunner, map: CityMap) -> Crowd:
+	var crowd := a_crowd(t, map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	crowd.start_day(1, rng, Vector2.ZERO)
+	crowd.clear()
+	return crowd
+
+## The first row of a zebra on corridor `CORRIDOR`'s road lane `lane` after row `after`, or -1.
+func _first_zebra_row(map: CityMap, lane: int, after: int) -> int:
+	var column := CORRIDOR * CityMap.period() + lane
+	for row in range(after, map.size_in_tiles().y):
+		if map.is_crossing(Vector2i(column, row)):
+			return row
+	return -1
+
+## A car driving south down the lane `room` pixels short of the first zebra after tile row 10, her
+## standing at the kerb beside the paint, for `seconds`. Reports how fast it went at the end and
+## whether its centre ended on the paint.
+func _drive_at_a_zebra(t: TestRunner, room: float, seconds: float) -> Dictionary:
+	var map := StreetMap.full()
+	var crowd := _a_street_crowd(t, map)
+	var lane := CrowdLanes.road_lane(true, 1.0)
+	var row := _first_zebra_row(map, lane, 10)
+	var edge := float(row * Tuning.TILE_SIZE)
+	var her := Vector2(CrowdLanes.lane_centre(CORRIDOR, 1), edge + float(Tuning.TILE_SIZE))
+	crowd.use_focus(FakeCrowdFocus.new(her))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, edge - room, 1.0, true,
+			CrowdLanes.SIDEWALK_OFFSETS, Tuning.CAR_SPEED.x)
+	for frame in int(round(seconds / STEP)):
+		car.lane().see_a_pedestrian_at(her)
+		crowd.step(STEP)
+	var result := {"row": row, "speed": car.speed(),
+			"on_the_paint": map.is_crossing(map.world_to_tile(car.global_position))}
+	free_crowd(crowd)
+	return result
+
+## A car that cannot stop short of the paint any more drives on across it and leaves it, however
+## late she stepped up to the kerb: stopping would park it on the crossing.
+func _test_a_car_too_close_to_stop_clears_the_zebra_she_waits_at(t: TestRunner) -> void:
+	var late := CarStrategy.braking_distance(Tuning.CAR_SPEED.x) * 0.75
+	var ended := _drive_at_a_zebra(t, late, 0.5)
+	t.check(ended["row"] >= 0, "the street has a zebra for the car to meet")
+	t.check(ended["speed"] > Tuning.CAR_SPEED.x * 0.9,
+			"a car too close to stop short of the paint does not brake for it (%.0f px/s)" % ended["speed"])
+
+## The same car with room to stop stands short of the paint, so the case above is the commit rule's
+## and not a zebra nobody gives way at.
+func _test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t: TestRunner) -> void:
+	var ended := _drive_at_a_zebra(t, 140.0, 3.0)
+	t.check(ended["speed"] < 1.0 and not ended["on_the_paint"],
+			"a car with room to stop does, short of the paint (%.0f px/s)" % ended["speed"])
+
+## The slowest speed of one car driving south down its lane past an event figure standing `lanes`
+## road lanes over from it (zero: in its own lane), a vehicle's reach round the whole of its body,
+## which is its length across the lane it stands in.
+func _slowest_driving_past_a_figure(t: TestRunner, lanes: int) -> float:
+	var map := StreetMap.full()
+	var crowd := _a_street_crowd(t, map)
+	var lane := CrowdLanes.road_lane(true, 1.0)
+	var from := 22.0 * float(Tuning.TILE_SIZE)
+	crowd.use_focus(FakeCrowdFocus.new(Vector2(CrowdLanes.lane_centre(CORRIDOR, lane), from)))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, from, 1.0, true,
+			CrowdLanes.SIDEWALK_OFFSETS, Tuning.CAR_SPEED.x)
+	var move := MoveProposal.new()
+	move.use_body_radius(Shipped.rows().by_id("police_patrol").ground_shape().reach())
+	move.be_walked_round(true)
+	# Stepped into place from beside the lane on the second frame, as a figure that has moved: the
+	# crowd gives way to a figure that moved and not to one that was only put there.
+	var at := Vector2(CrowdLanes.lane_centre(CORRIDOR, lane) + float(lanes * Tuning.TILE_SIZE),
+			from + 140.0)
+	map.list_move(move, at + Vector2(6.0, 0.0))
+	var slowest := INF
+	for frame in 90:
+		if frame == 2:
+			move.place(at)
+		crowd.step(STEP)
+		slowest = minf(slowest, car.speed())
+	map.unlist_move(move)
+	free_crowd(crowd)
+	return slowest
+
+## A vehicle standing in the lane beside the car's is no obstacle however long it is: a car counts at
+## most its own strike width of a figure across its lane (`CarStrategy.FIGURE_WIDEST`).
+func _test_a_figure_in_the_next_lane_does_not_stop_a_car(t: TestRunner) -> void:
+	var slowest := _slowest_driving_past_a_figure(t, 1)
+	t.check(slowest > Tuning.CAR_SPEED.x * 0.95,
+			"a car does not slow for a vehicle in the next lane (slowest %.0f px/s)" % slowest)
+
+func _test_a_figure_in_its_own_lane_does(t: TestRunner) -> void:
+	var slowest := _slowest_driving_past_a_figure(t, 0)
+	t.check(slowest < Tuning.CAR_SPEED.x * 0.5,
+			"and it does for the same vehicle in its own lane (slowest %.0f px/s)" % slowest)
