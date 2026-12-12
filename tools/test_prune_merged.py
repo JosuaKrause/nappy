@@ -562,10 +562,38 @@ class SparseLintTests(unittest.TestCase):
     def git(self, *args: str) -> None:
         subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
 
-    def lint(self, *args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    # The variables a CI run sets for the pull request or push being checked. They describe that checkout, not
+    # this throwaway repository, which has no origin and no GitHub commit, so a run inside CI drops them.
+    CI_VARIABLES = ("GITHUB_BASE_REF", "GITHUB_EVENT_NAME", "GITHUB_REPOSITORY", "GITHUB_SHA")
+
+    def lint(
+        self, *args: str, env: dict[str, str] | None = None, ci: dict[str, str] | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        kept = {k: v for k, v in (os.environ if env is None else env).items() if k not in self.CI_VARIABLES}
         return subprocess.run(
-            [str(self.root / "tools/lint.sh"), *args], env=env, capture_output=True, text=True, check=False
+            [str(self.root / "tools/lint.sh"), *args],
+            env=kept | (ci or {}),
+            capture_output=True,
+            text=True,
+            check=False,
         )
+
+    def test_a_pull_request_base_that_does_not_resolve_fails_loudly(self) -> None:
+        result = self.lint(ci={"GITHUB_BASE_REF": "main"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cannot tell what changed since origin/main", result.stdout)
+
+    def test_a_push_whose_tree_cannot_be_read_fails_loudly(self) -> None:
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        gh = bin_dir / "gh"
+        gh.write_text("#!/bin/sh\nexit 1\n")
+        gh.chmod(0o755)
+        env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}")
+        ci = {"GITHUB_EVENT_NAME": "push", "GITHUB_REPOSITORY": "o/r", "GITHUB_SHA": "abc"}
+        result = self.lint(env=env, ci=ci)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cannot read the file sizes of abc from GitHub", result.stdout)
 
     def test_missing_tracked_svg_fails_instead_of_printing_ok(self) -> None:
         self.svg.unlink()

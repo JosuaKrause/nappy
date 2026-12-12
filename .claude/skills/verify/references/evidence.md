@@ -27,7 +27,8 @@ proves the actual behavior, preserves non-replayable player input, diagnoses a r
 supplies provenance that is not recorded elsewhere.
 
 The evidence folder's README or manifest records enough context to interpret and reproduce the
-selection: the source revision, command and settings, and the seed and timing when they matter,
+selection: the source revision (the commit in full, 40 hex digits, with `refs/pull/N/head` beside it for a
+pull request's head; `tools/lint.sh` fails the README of a folder dated 2026-12-12 or later that names no full commit), command and settings, and the seed and timing when they matter,
 plus the claim and its limits. When selected artifacts come from
 `user://telemetry/<day>/<run>/`, keep them under the run folder's original name, which carries its
 time, seed and commit; the README or manifest makes explicit which files were selected and why.
@@ -67,6 +68,14 @@ results cannot substantiate, or records something the rerun cannot recreate. Kee
 useful data, compress it where appropriate, and explain why it belongs in the repository. A
 compact result can record historical medians and tails without promising arbitrary reanalysis
 of the original capture. Fresh reruns reproduce the experiment; timing varies between launches.
+
+Evidence is kept small: only what is relevant, and a `.gz` is an option for text (inbox #2137 in azure-kestrel).
+The evidence already in the repository is left as it is, since a rewritten file is a new blob beside the old one and
+zipping it only adds space (the same note). **No new file under `docs/evidence/` is over 1 MB as stored**, a `.gz`
+counted at its compressed size, a folder has no cap of its own and no list exempts a file; the number and those two
+rules are the orchestrating session's choices, open to the player's overturn (golden-owl-olive-bison). `tools/lint.sh`
+fails a file over the cap in a folder dated 2026-12-12 or later, or that a pull request adds or changes. A log or a trace is gzipped, a still is cropped or shrunk without changing what it shows, and a file the
+folder's README does not rely on is not committed.
 
 Before committing, count the evidence files and bytes and report that footprint in the PR.
 Verify compact results against the original output before discarding it, remove redundant
