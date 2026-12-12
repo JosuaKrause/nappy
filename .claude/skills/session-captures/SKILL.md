@@ -22,9 +22,17 @@ description: Where gameplay stills, bursts and run folders are kept as evidence,
   own and no list exempts a file; those are the orchestrating session's choices, open to the player's
   overturn (golden-owl-olive-bison). `tools/lint.sh` fails a file over the cap in a folder dated 2026-12-12
   or later, or that a pull request adds or changes (`tools/check_evidence_folders.py`).
-- **A new evidence folder carries a README or manifest**: the claim, its limits, the source
-  revision, the command and settings. `tools/lint.sh` fails a folder with none, and a README
-  footprint line whose file count is not the folder's (`tools/check_evidence_folders.py`).
+- **A new evidence folder carries a README or manifest** that explains where, why and how the evidence
+  came to be (inbox #2138 in amber-lynx): the claim and its limits (why), the command and settings
+  (how), and the source revision (where). **"Where" names the commit its pictures and numbers came from in full, 40 hex
+  digits, never a short hash, and `refs/pull/N/head` beside it for a pull request's head**, since a
+  squash-merged branch is gone and a short hash can stop being unique. It is an explanation, not a copy of the README
+  of the pull request or of the files beside it. `tools/lint.sh` fails a folder dated 2026-12-12 or later whose README names no
+  full commit or names a short one, a folder with no README or manifest, and a README footprint line
+  whose file count is not the folder's (`tools/check_evidence_folders.py`); it reads no more of the
+  explanation than the commit, and does not check that the commit is reachable (the same check must
+  pass in CI and locally), so that the why and the how are what a review reads. Folders from before
+  2026-12-12 stay as they are (inbox #2137 in azure-kestrel).
 - **A capture that aborts, or a headless display, is reported**, never replaced by a made-up frame.
 - **A short clip is committed only when a pull request needs it to show motion; a recording of a
   whole run never is** (PLAYTEST-139 11; woolly-finch 30).
@@ -65,7 +73,7 @@ only when its ordered behavior, non-replayable player input, diagnostics or othe
 provenance supports the claim.
 
 A new evidence folder carries a README or manifest that names the claim and its limits and records
-the source revision, command and settings, plus the seed and timing when they matter. It also says
+the source revision (the commit in full, 40 hex digits), command and settings, plus the seed and timing when they matter. It also says
 which run artifacts were retained and why, so a selected still has enough ancestry to interpret
 without requiring unrelated neighbors from the same run. Many older folders have neither; what
 was written about one is in the decision records — under the entry, milestone or playtest its

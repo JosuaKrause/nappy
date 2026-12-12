@@ -27,7 +27,8 @@ proves the actual behavior, preserves non-replayable player input, diagnoses a r
 supplies provenance that is not recorded elsewhere.
 
 The evidence folder's README or manifest records enough context to interpret and reproduce the
-selection: the source revision, command and settings, and the seed and timing when they matter,
+selection: the source revision (the commit in full, 40 hex digits, with `refs/pull/N/head` beside it for a
+pull request's head: `tools/lint.sh` fails the README of a folder dated 2026-12-12 or later without one), command and settings, and the seed and timing when they matter,
 plus the claim and its limits. When selected artifacts come from
 `user://telemetry/<day>/<run>/`, keep them under the run folder's original name, which carries its
 time, seed and commit; the README or manifest makes explicit which files were selected and why.
