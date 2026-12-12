@@ -39,7 +39,8 @@
 #
 # One check reads the evidence folders (tools/check_evidence_folders.py): every folder directly under
 # docs/evidence/ (not archive/) dated on or after the day the README rule landed holds a README.md,
-# GENERATION.md or manifest, and the "N files" of a README's footprint line is the folder's count; and no
+# GENERATION.md or manifest, the "N files" of a README's footprint line is the folder's count, a folder dated
+# 2026-12-12 or later names a commit in full (40 hex digits) in it; and no
 # file is over 1 MB as stored in a folder dated 2026-12-12 or later, or added or changed by the pull request
 # (evidence from before that day, archive/ and the loose files are left as they are, unless a pull request
 # rewrites one). It reads the folders from git, so a sparse checkout, where docs/evidence/ is absent, reads
@@ -100,7 +101,7 @@ that no doc or .gd comment names a tests/ file that does not exist (tools/check_
 full lint over everything it covers, else over the named files it covers), and that no governed doc
 names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope), and that every
 evidence folder directly under docs/evidence/ dated on or after the day the README rule landed has a README or manifest and
-no README footprint line states a wrong file count and no file is over 1 MB as stored in a folder dated 2026-12-12 or later or
+no README footprint line states a wrong file count and, from 2026-12-12 on, the README names a commit in full (40 hex digits) and no file is over 1 MB as stored in a folder dated 2026-12-12 or later or
 added or changed by the pull request, older evidence being left as it is (tools/check_evidence_folders.py;
 on a full lint over all folders, else over the folders of the named files under docs/evidence/; in a pull request's CI run the
 sizes of the files it changed are read as well, where the clone lacks the blobs, and on a push to main the dated folders' files are sized from GitHub's tree), and that no committed doc names a path only one machine has (a /Users/<name>, /tmp/,
@@ -657,7 +658,8 @@ lint_queue_layout() {
     fi
 }
 
-# Every evidence folder has a README or manifest and a true footprint count
+# Every evidence folder has a README or manifest, a true footprint count and, from 2026-12-12 on, a commit named in
+# full (40 hex digits) in it
 # (tools/check_evidence_folders.py, under the host's python3, reading the folders from git). On a full
 # lint it reads every folder; given files, the folders of those of them under docs/evidence/. The size cap
 # needs a blob a partial clone does not hold, so CI reads it one of two ways and neither is skipped quietly:

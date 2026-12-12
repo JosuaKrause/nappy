@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Fails an evidence folder that has no README or manifest, and a README whose footprint line states a
-number of files that is not the folder's.
+"""Fails an evidence folder that has no README or manifest, a README whose footprint line states a
+number of files that is not the folder's, and a recent README that names no commit in full.
 
 `docs/evidence/` holds one folder per piece of evidence, directly under it (`archive/` and the loose
 files at its top are not folders of this kind). Two things about a folder are checkable without
@@ -16,10 +16,19 @@ reading the evidence:
   "some", "over" or "under" is an estimate and is not read; a count for a part of the folder ("of
   its 40 files, 12 are kept") is not on a footprint line and is not read.
 
-The revision named by a README is on a branch that was squash-merged and deleted as often as not,
-so whether it is fetchable depends on the clone that asks.
+A third check is about the README of a folder dated COMMIT_RULE_DATE or later, and reads no evidence:
 
-A third check is about the evidence added from SIZE_RULE_DATE on, and has no exemption list:
+- **its commit**: the README (or GENERATION.md or a manifest) says where the pictures and numbers came
+  from, and the filing reads "where" as naming the commit in full, 40 hex digits (inbox #2138 in
+  amber-lynx; golden-owl-mossy-walrus). The check requires at least one run of 40 hex digits and nothing
+  else: not why or how, which no pattern can tell, since READMEs here have no fixed headings, and not a
+  short hash, which it does not read at all, since digests, the engine's build hash, cache keys and
+  colour codes are hex text too. It does not check that the commit is reachable: the revision is on a
+  branch that was squash-merged and deleted as often as not, so whether it is fetchable depends on the
+  clone that asks, and the check must pass the same locally and in CI. Any 40-hex run counts, a SHA-1
+  digest included.
+
+A fourth check is about the evidence added from SIZE_RULE_DATE on, and has no exemption list:
 
 - **its size**: a file is at most MAX_FILE_BYTES (a million bytes) *as stored*, so a `.gz` counts at
   its compressed size, and a folder has no cap. The player asked for small evidence, a `.gz` as an
@@ -55,6 +64,11 @@ EVIDENCE = "docs/evidence"
 RULE_DATE = "2026-10-03"
 MAX_FILE_BYTES = 1_000_000
 SIZE_RULE_DATE = "2026-12-12"  # the day the size cap landed; older evidence is not swept
+COMMIT_RULE_DATE = "2026-12-12"  # the day the full-commit rule landed; older folders are not read for it
+# a run of exactly 40 hex digits, in either case, standing alone (a 64-digit digest is one run too long to match);
+# the same pattern, as an extended regex, is what the lines are pre-filtered by
+HEX_COMMIT = "[0-9a-f]{40}"
+FULL_HASH = re.compile(r"(?<!\w)" + HEX_COMMIT + r"(?!\w)", re.IGNORECASE)
 ACCEPTED = re.compile(r"^(README\.md|GENERATION\.md|manifest\.(md|json|txt))$", re.IGNORECASE)
 DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 NUMBERS = {
@@ -273,7 +287,17 @@ def file_sizes(root: Path, files: list[str], fetch: set[str], remote: dict[str, 
 
 
 def footprint_lines(root: Path, readmes: list[str]) -> dict[str, list[tuple[int, str]]]:
-    """The lines saying "footprint" of each README (relative to the root), numbered from 1.
+    """The lines saying "footprint" of each README (relative to the root), numbered from 1."""
+    return matching_lines(root, readmes, "footprint")
+
+
+def hash_lines(root: Path, files: list[str]) -> dict[str, list[tuple[int, str]]]:
+    """The lines holding a run of forty hex digits of each file (relative to the root), numbered from 1."""
+    return matching_lines(root, files, HEX_COMMIT)
+
+
+def matching_lines(root: Path, readmes: list[str], pattern: str) -> dict[str, list[tuple[int, str]]]:
+    """The lines matching the extended regex `pattern`, ignoring case, of each file (relative to the root).
 
     A README on the disk is read from it. The others are those of a sparse checkout, which leaves
     docs/evidence/ out and holds the files as blobs in the index only: one `git grep --cached` asks
@@ -282,18 +306,19 @@ def footprint_lines(root: Path, readmes: list[str]) -> dict[str, list[tuple[int,
     """
     found: dict[str, list[tuple[int, str]]] = {}
     absent: list[str] = []
+    grep = re.compile(pattern, re.IGNORECASE)
     for rel in readmes:
         path = root / rel
         if path.is_file():
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-            found[rel] = [(n, line) for n, line in enumerate(lines, start=1) if "footprint" in line.lower()]
+            found[rel] = [(n, line) for n, line in enumerate(lines, start=1) if grep.search(line)]
         else:
             absent.append(rel)
     if not absent:
         return found
     try:
         searched = subprocess.run(
-            ["git", "-C", str(root), "grep", "--cached", "-I", "-n", "-i", "-e", "footprint", "--", *absent],
+            ["git", "-C", str(root), "grep", "--cached", "-I", "-n", "-i", "-E", "-e", pattern, "--", *absent],
             capture_output=True,
             text=True,
             errors="replace",
@@ -333,7 +358,28 @@ def stated_count(line: str) -> int | None:
     return NUMBERS[word] if word in NUMBERS else int(word.replace(",", ""))
 
 
-def check_folder(name: str, files: list[str], footprints: dict[str, list[tuple[int, str]]]) -> list[str]:
+def commit_failures(name: str, top: list[str], hashes: dict[str, list[tuple[int, str]]]) -> list[str]:
+    """What the README of the folder `name` (its accepted top-level files, `top`) lacks of a commit named in full.
+
+    A folder with no such file is already a failure of its own and is not reported twice.
+    """
+    base = f"{EVIDENCE}/{name}/"
+    papers = [base + t for t in top if ACCEPTED.match(t)]
+    named = any(FULL_HASH.search(line) for rel in papers for _, line in hashes.get(rel, []))
+    if papers and not named:
+        return [
+            f"{papers[0]}: names no commit in full (40 hex digits) in a folder dated {COMMIT_RULE_DATE} or later:"
+            " say where the evidence came from, the commit and, for a pull request's head, refs/pull/N/head"
+        ]
+    return []
+
+
+def check_folder(
+    name: str,
+    files: list[str],
+    footprints: dict[str, list[tuple[int, str]]],
+    hashes: dict[str, list[tuple[int, str]]] | None = None,
+) -> list[str]:
     """Every failure of the folder `name`, whose files (relative to the root) are `files`."""
     base = f"{EVIDENCE}/{name}/"
     top = [rel[len(base) :] for rel in files if "/" not in rel[len(base) :]]
@@ -351,7 +397,15 @@ def check_folder(name: str, files: list[str], footprints: dict[str, list[tuple[i
                 f"{readme}:{number}: the footprint says {stated} files, the folder holds {len(files)}"
                 f" ({len(files) - 1} without its README)"
             )
+    if committed(name) and hashes is not None:
+        failures += commit_failures(name, top, hashes)
     return failures
+
+
+def committed(name: str) -> bool:
+    """Whether the folder `name` is dated COMMIT_RULE_DATE or later, so that its README is read for its commit."""
+    dated = DATE.search(name)
+    return dated is not None and dated.group(1) >= COMMIT_RULE_DATE
 
 
 def swept(rel: str) -> bool:
@@ -412,9 +466,17 @@ def check(root: Path, only: list[str] | None = None, base: str | None = None, gi
         names = [name for name in names if name in wanted]
     readmes = [f"{EVIDENCE}/{name}/README.md" for name in names if f"{EVIDENCE}/{name}/README.md" in folders[name]]
     footprints = footprint_lines(root, readmes)
+    papers = [
+        rel
+        for name in names
+        if committed(name)
+        for rel in folders[name]
+        if rel.count("/") == 3 and ACCEPTED.match(rel.rsplit("/", 1)[1])
+    ]
+    hashes = hash_lines(root, papers)
     failures: list[str] = []
     for name in names:
-        failures += check_folder(name, folders[name], footprints)
+        failures += check_folder(name, folders[name], footprints, hashes)
     wanted_names = set(only) if only is not None else None
     sized = [
         rel
@@ -437,7 +499,8 @@ def main(argv: list[str] | None = None) -> int:
         prog="tools/check_evidence_folders.py",
         description="Fails an evidence folder directly under docs/evidence/ (not archive/) that is dated on or "
         "after " + RULE_DATE + " and has no README.md, GENERATION.md or manifest, a README footprint line "
-        "whose 'N files' is not the folder's file count, and any file over "
+        "whose 'N files' is not the folder's file count, a README of a folder dated " + COMMIT_RULE_DATE + " or later "
+        "that names no commit in full (40 hex digits), and any file over "
         + f"{MAX_FILE_BYTES:,}"
         + " bytes as stored in a folder dated "
         + SIZE_RULE_DATE

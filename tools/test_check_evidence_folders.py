@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections.abc import Iterator
 from pathlib import Path
 from unittest import mock
 
@@ -22,10 +23,22 @@ import check_evidence_folders
 NEW = "docs/evidence/fresh-pictures-2026-12-01"
 OLD = "docs/evidence/old-pictures-2026-09-12"
 SWEPT = "docs/evidence/swept-pictures-2026-12-12"
+RECENT = "docs/evidence/recent-pictures-2026-12-12"
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 
 def git(root: Path, *args: str) -> None:
     subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+
+@contextlib.contextmanager
+def tiny_cap() -> Iterator[None]:
+    """A file cap of ten bytes, so that a file over it is small, and no commit rule, whose README is not."""
+    with (
+        mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10),
+        mock.patch.object(check_evidence_folders, "COMMIT_RULE_DATE", "9999-12-31"),
+    ):
+        yield
 
 
 def hits(files: dict[str, str], only: list[str] | None = None, sparse: bool = False, commit: bool = True) -> list[str]:
@@ -147,11 +160,85 @@ class CheckEvidenceFoldersTests(unittest.TestCase):
             self.assertEqual(check_evidence_folders.folder_name(arg), "fresh-2026-12-01")
 
 
+class CommitTests(unittest.TestCase):
+    """The README of a folder dated 2026-12-12 or later names the commit its evidence came from, in full."""
+
+    def test_a_readme_naming_a_full_commit_passes(self) -> None:
+        for text in (
+            f"Taken on commit {COMMIT}.\n",
+            f"Taken on `{COMMIT}` (`refs/pull/2143/head`), the head of pull request 2143.\n",
+            f"Branch x, commit:{COMMIT}\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(hits({f"{RECENT}/README.md": text, f"{RECENT}/a.png": "p"}), [])
+
+    def test_a_readme_naming_no_commit_fails_and_says_what_it_lacks(self) -> None:
+        found = hits({f"{RECENT}/README.md": "Taken on main.\n", f"{RECENT}/a.png": "p"})
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0].startswith(f"{RECENT}/README.md: names no commit in full (40 hex digits)"), found[0])
+
+    def test_a_short_hash_is_not_read_so_it_neither_fails_nor_counts(self) -> None:
+        with_full = f"Taken on {COMMIT}; the fix is 6ab6838 and a1b2c3d4e5f6.\n"
+        self.assertEqual(hits({f"{RECENT}/README.md": with_full, f"{RECENT}/a.png": "p"}), [])
+        found = hits({f"{RECENT}/README.md": "Taken on 6ab6838.\n", f"{RECENT}/a.png": "p"})
+        self.assertEqual(len(found), 1)
+        self.assertIn("names no commit in full", found[0])
+
+    def test_a_forty_one_digit_run_is_not_a_full_commit(self) -> None:
+        found = hits({f"{RECENT}/README.md": f"Taken on {COMMIT}8.\n", f"{RECENT}/a.png": "p"})
+        self.assertEqual(len(found), 1)
+        self.assertIn("names no commit in full", found[0])
+
+    def test_an_uppercase_commit_counts(self) -> None:
+        self.assertEqual(hits({f"{RECENT}/README.md": f"Taken on {COMMIT.upper()}.\n", f"{RECENT}/a.png": "p"}), [])
+
+    def test_hex_text_that_is_not_a_commit_is_left_alone(self) -> None:
+        text = (
+            f"Commit {COMMIT}.\n"
+            "Godot 4.7.2 (ed1daf0bf), receipt key 3ea03ee7c647, sha-256 ea0a6f8cacb48194, colour #ff00aa80, 1e10000.\n"
+            "Digest sha256 " + "ab12" * 16 + ".\n"
+        )
+        self.assertEqual(hits({f"{RECENT}/README.md": text, f"{RECENT}/a.png": "p"}), [])
+
+    def test_a_folder_dated_before_the_rule_is_not_read(self) -> None:
+        older = "docs/evidence/recent-pictures-2026-12-11"
+        self.assertEqual(hits({f"{older}/README.md": "Taken on 6ab6838.\n", f"{older}/a.png": "p"}), [])
+
+    def test_a_folder_with_no_readme_fails_once(self) -> None:
+        found = hits({f"{RECENT}/a.png": "p"})
+        self.assertEqual(len(found), 1)
+        self.assertIn("no README.md, GENERATION.md or manifest", found[0])
+
+    def test_a_generation_file_or_a_manifest_may_hold_the_commit(self) -> None:
+        for name in ("GENERATION.md", "manifest.md", "manifest.txt", "manifest.json"):
+            with self.subTest(name=name):
+                files = {f"{RECENT}/{name}": f'{{"commit": "{COMMIT}"}}\n', f"{RECENT}/a.png": "p"}
+                self.assertEqual(hits(files), [])
+
+    def test_a_commit_in_another_file_or_below_the_top_is_not_the_readmes(self) -> None:
+        files = {
+            f"{RECENT}/README.md": "Taken on main.\n",
+            f"{RECENT}/notes.md": f"{COMMIT}\n",
+            f"{RECENT}/sub/README.md": f"{COMMIT}\n",
+        }
+        self.assertEqual(len(hits(files)), 1)
+
+    def test_a_checkout_that_lacks_the_folder_is_read_from_the_index(self) -> None:
+        good = {f"{RECENT}/README.md": f"Taken on {COMMIT}.\n", f"{RECENT}/a.png": "p"}
+        self.assertEqual(hits(good, sparse=True), [])
+        bad = {f"{RECENT}/README.md": "Taken on 6ab6838.\n", f"{RECENT}/a.png": "p"}
+        self.assertEqual(len(hits(bad, sparse=True)), 1)
+
+    def test_only_the_named_folders_are_read(self) -> None:
+        files = {f"{RECENT}/README.md": "x\n", "docs/evidence/other-2026-12-13/README.md": "y\n"}
+        self.assertEqual(len(hits(files, only=["other-2026-12-13"])), 1)
+
+
 class SizeCapTests(unittest.TestCase):
     """The per-file cap, against a cap of ten bytes so that a file over it is small."""
 
     def sized(self, files: dict[str, bytes], only: list[str] | None = None, sparse: bool = False) -> list[str]:
-        with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
+        with tempfile.TemporaryDirectory() as raw, tiny_cap():
             root = Path(raw)
             git(root, "init", "-q")
             git(root, "config", "user.email", "t@example.com")
@@ -269,7 +356,7 @@ class BlobslessCloneTests(unittest.TestCase):
         return done.returncode == 0
 
     def test_the_evidence_is_not_downloaded_without_a_base_and_only_what_changed_is_with_one(self) -> None:
-        with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
+        with tempfile.TemporaryDirectory() as raw, tiny_cap():
             _, clone = self.build(raw)
             self.assertFalse((clone / "docs/evidence").exists())
             self.assertEqual(check_evidence_folders.check(clone), [])
@@ -283,7 +370,7 @@ class BlobslessCloneTests(unittest.TestCase):
             self.assertFalse(self.holds(clone, f"{OLD}/untouched.png"))
 
     def test_a_move_or_a_mode_change_of_an_old_oversized_file_writes_no_blob_and_passes(self) -> None:
-        with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
+        with tempfile.TemporaryDirectory() as raw, tiny_cap():
             self.build(raw)
             # a clone that holds the blobs, where the move and the mode change can be made
             full = Path(raw) / "full"
@@ -303,7 +390,7 @@ class BlobslessCloneTests(unittest.TestCase):
             self.assertEqual(check_evidence_folders.check(full, base="HEAD~2"), [])
 
     def test_a_copy_of_a_blob_the_base_holds_passes_and_a_rewrite_does_not(self) -> None:
-        with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
+        with tempfile.TemporaryDirectory() as raw, tiny_cap():
             self.build(raw)
             full = Path(raw) / "full"
             subprocess.run(
@@ -352,7 +439,7 @@ class GithubSweepTests(unittest.TestCase):
         script.chmod(0o755)
 
     def sweep(self, entries: list[dict[str, object]], **kw: bool) -> list[str]:
-        with tempfile.TemporaryDirectory() as raw, mock.patch.object(check_evidence_folders, "MAX_FILE_BYTES", 10):
+        with tempfile.TemporaryDirectory() as raw, tiny_cap():
             root = Path(raw) / "repo"
             (root / SWEPT).mkdir(parents=True)
             git(root, "init", "-q")
