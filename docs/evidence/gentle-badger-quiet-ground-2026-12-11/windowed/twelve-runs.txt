@@ -1,0 +1,301 @@
+The game's twelve windowed runs, branch head 49ac77664 (the tree also held the queue move's docs, uncommitted) against main 29502d1c8, one Godot at a time on the same machine, each
+  tools/shot.sh <out>.png <seconds> --seed <seed> --day <day> --walk <walk> --player-view
+with the walks of docs/evidence/feathery-sparrow-dog-walker-crossing-2026-12-08/game-runs-send-in-view.txt. Every "thought bubble" line and every "ahead ... dog_walker" line of each run log, branch then main.
+Windowed runs run on real frames and a crowd, so two runs of the same code differ by tenths of a second: day 2, where the rule tells nothing, differs between branch and main in 4 of its 6 runs (a bubble's second, a late bubble), and day 1 differs in the same way. Thought lists agree exactly in 3 of 12 runs.
+Read as expected: the dog walker's line is the same second and place on 11 of 12 runs (329 px against 326 px on day 1 seed 71808); no thought about a leaf blower is said at his junction in any of the 12, branch or main. A differing late thought (day 1 seed 5152, branch: cross_street at 18.4 s where main says the man shouting's cross at 20.6 s; 71717 and 4431 and 71808 later bubbles) is a different walk of the same script, not a thought about a leaf blower.
+
+## day 1 seed 4400  walk 1.7e0.2s4.9e4.9n1.4e4.9n1.4w5.6n0.5w0.2s  (27 s)
+-- branch
+   1.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case keep_away
+   3.7  cue      thought bubble: walk_wide obsolete after 2.10 s
+   6.2  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  13.2  cue      thought bubble: use_zebra (show 1)
+  14.6  cue      thought bubble: use_zebra obsolete after 1.40 s
+  19.3  cue      thought bubble: back_to_route (show 1)
+  19.4  cue      thought bubble: back_to_route obsolete after 0.10 s
+  20.4  cue      thought bubble: back_to_route taken down after 0.10 s, its show given back
+  25.3  cue      thought bubble: turn_back (show 1)
+   5.0  ahead    dog_walker comes at her from 326px in front of her at (91,85), unannounced
+-- main
+   1.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case keep_away
+   3.7  cue      thought bubble: walk_wide obsolete after 2.10 s
+   6.2  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  13.2  cue      thought bubble: use_zebra (show 1)
+  14.6  cue      thought bubble: use_zebra obsolete after 1.40 s
+  19.2  cue      thought bubble: back_to_route (show 1)
+  19.4  cue      thought bubble: back_to_route obsolete after 0.13 s
+  20.4  cue      thought bubble: back_to_route taken down after 0.13 s, its show given back
+  25.3  cue      thought bubble: turn_back (show 1)
+   5.0  ahead    dog_walker comes at her from 326px in front of her at (91,85), unannounced
+
+## day 1 seed 5152  walk 1.7w1.6s4.9w3.5s1.4w9.8s1.4e2.1s0.5e0.2s  (29 s)
+-- branch
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.8  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   5.8  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   8.4  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  18.4  cue      thought bubble: cross_street (show 1)
+  23.5  cue      thought bubble: turn_back (show 1)
+  24.2  cue      thought bubble: turn_back obsolete after 0.73 s
+  25.3  cue      thought bubble: turn_back taken down after 0.73 s, its show given back
+  25.3  cue      thought bubble: back_to_route (show 1)
+  26.6  cue      thought bubble: turn_back (show 1)
+  26.8  cue      thought bubble: turn_back obsolete after 0.17 s
+  27.8  cue      thought bubble: turn_back taken down after 0.17 s, its show given back
+   6.4  ahead    dog_walker comes at her from 374px in front of her at (68,89), unannounced
+-- main
+   2.1  cue      thought bubble: use_zebra (show 1)
+   2.8  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.8  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   5.8  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   8.4  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  18.1  cue      thought bubble: use_zebra (show 1)
+  19.5  cue      thought bubble: use_zebra obsolete after 1.40 s
+  20.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case cross
+  21.9  cue      thought bubble: walk_wide obsolete after 1.30 s
+  24.2  cue      thought bubble: turn_back (show 1)
+  24.3  cue      thought bubble: turn_back obsolete after 0.10 s
+  26.9  cue      thought bubble: turn_back obsolete after 2.70 s
+  27.1  cue      thought bubble: turn_back obsolete after 2.90 s
+  28.1  cue      thought bubble: back_to_route (show 1)
+   6.4  ahead    dog_walker comes at her from 374px in front of her at (68,89), unannounced
+
+## day 1 seed 71717  walk 1.7e1.6s4.9e3.5s1.4e4.9s1.4w7.0s0.5w0.2s  (29 s)
+-- branch
+   1.9  cue      thought bubble: use_zebra (show 1)
+   2.6  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.7  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   5.7  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   8.4  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  18.8  cue      thought bubble: turn_back (show 1)
+  18.9  cue      thought bubble: turn_back obsolete after 0.10 s
+  19.9  cue      thought bubble: turn_back taken down after 0.10 s, its show given back
+  19.9  cue      thought bubble: back_to_route (show 1)
+   6.4  ahead    dog_walker comes at her from 374px in front of her at (91,89), unannounced
+-- main
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.8  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   5.8  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   8.4  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  13.2  cue      thought bubble: use_zebra (show 1)
+  14.6  cue      thought bubble: use_zebra obsolete after 1.40 s
+  19.2  cue      thought bubble: back_to_route (show 1)
+   6.4  ahead    dog_walker comes at her from 374px in front of her at (91,89), unannounced
+
+## day 1 seed 4431  walk 1.7e0.2s4.9e4.9n1.4e4.9n1.4w5.6n0.5w0.2s  (27 s)
+-- branch
+   2.6  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   6.2  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  12.2  cue      thought bubble: walk_past/cafe_tables (show 1), case fine_far
+  18.9  cue      thought bubble: turn_back (show 1)
+  19.2  cue      thought bubble: turn_back obsolete after 0.37 s
+  20.3  cue      thought bubble: turn_back taken down after 0.37 s, its show given back
+  20.3  cue      thought bubble: back_to_route (show 1)
+  25.2  cue      thought bubble: turn_back (show 1)
+   5.0  ahead    dog_walker comes at her from 326px in front of her at (91,85), unannounced
+-- main
+   2.6  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   6.2  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  12.2  cue      thought bubble: walk_past/cafe_tables (show 1), case fine_far
+  13.2  cue      thought bubble: walk_past/cafe_tables replaced after 0.97 s, its show given back
+  13.2  cue      thought bubble: use_zebra (show 1)
+  14.6  cue      thought bubble: use_zebra obsolete after 1.40 s
+  19.1  cue      thought bubble: turn_back (show 1)
+  19.3  cue      thought bubble: turn_back obsolete after 0.20 s
+  20.4  cue      thought bubble: turn_back taken down after 0.20 s, its show given back
+  20.4  cue      thought bubble: back_to_route (show 1)
+  25.3  cue      thought bubble: turn_back (show 1)
+   5.0  ahead    dog_walker comes at her from 326px in front of her at (91,85), unannounced
+
+## day 1 seed 5165  walk 1.7e1.6s4.9e3.5s1.4e4.9s1.4w7.0s0.5w0.2s  (29 s)
+-- branch
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.7  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   5.7  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   8.4  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  19.2  cue      thought bubble: back_to_route (show 1)
+   6.4  ahead    dog_walker comes at her from 374px in front of her at (91,89), unannounced
+-- main
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.7  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   5.7  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   8.4  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  19.2  cue      thought bubble: back_to_route (show 1)
+   6.4  ahead    dog_walker comes at her from 374px in front of her at (91,89), unannounced
+
+## day 1 seed 71808  walk 1.7w0.2s4.9w4.9n1.4w9.8n1.4e0.7n0.5e0.2s  (27 s)
+-- branch
+   2.3  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   6.2  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  18.1  cue      thought bubble: use_zebra (show 1)
+  19.5  cue      thought bubble: use_zebra obsolete after 1.40 s
+  20.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case keep_away
+  21.6  cue      thought bubble: walk_wide obsolete after 1.03 s
+  24.2  cue      thought bubble: back_to_route (show 1)
+  25.2  cue      thought bubble: back_to_route replaced after 0.97 s, its show given back
+  25.2  cue      thought bubble: turn_back (show 1)
+   5.0  ahead    dog_walker comes at her from 326px in front of her at (68,85), unannounced
+-- main
+   2.3  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   6.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+  13.3  cue      thought bubble: use_zebra (show 1)
+  14.6  cue      thought bubble: use_zebra obsolete after 1.37 s
+  18.2  cue      thought bubble: use_zebra (show 2)
+  19.6  cue      thought bubble: use_zebra obsolete after 1.40 s
+  20.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case keep_away
+  21.7  cue      thought bubble: walk_wide obsolete after 1.03 s
+  24.3  cue      thought bubble: back_to_route (show 1)
+  25.3  cue      thought bubble: back_to_route replaced after 0.97 s, its show given back
+  25.3  cue      thought bubble: turn_back (show 1)
+   5.0  ahead    dog_walker comes at her from 329px in front of her at (68,85), unannounced
+
+## day 2 seed 4400  walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e  (31 s)
+-- branch
+   5.6  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+
+-- main
+   5.6  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+
+
+## day 2 seed 5152  walk 1.7w1.6s4.9w3.5s1.4w9.8s4.9w1.4s0.7w0.5s0.2e  (32 s)
+-- branch
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.7  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   6.6  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+
+-- main
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.7  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   6.6  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+
+
+## day 2 seed 71717  walk 1.7e1.6s4.9e3.5s1.4e9.8s4.9e1.4s0.7e0.5s0.2e  (32 s)
+-- branch
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.7  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   7.3  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  14.3  cue      thought bubble: use_zebra (show 1)
+  14.5  cue      thought bubble: use_zebra obsolete after 0.17 s
+  15.5  cue      thought bubble: use_zebra taken down after 0.17 s, its show given back
+  18.0  cue      thought bubble: use_zebra (show 1)
+  20.1  cue      thought bubble: use_zebra obsolete after 0.03 s
+  21.1  cue      thought bubble: use_zebra taken down after 0.03 s, its show given back
+  24.2  cue      thought bubble: turn_back (show 1)
+  27.7  cue      thought bubble: turn_back obsolete after 3.50 s
+  28.3  cue      thought bubble: back_to_route (show 1)
+  29.4  cue      thought bubble: turn_back (show 2)
+  29.8  cue      thought bubble: turn_back obsolete after 0.37 s
+
+-- main
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.7  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   7.3  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  14.3  cue      thought bubble: use_zebra (show 1)
+  14.5  cue      thought bubble: use_zebra obsolete after 0.17 s
+  15.5  cue      thought bubble: use_zebra taken down after 0.17 s, its show given back
+  18.0  cue      thought bubble: use_zebra (show 1)
+  20.1  cue      thought bubble: use_zebra obsolete after 0.03 s
+  21.1  cue      thought bubble: use_zebra taken down after 0.03 s, its show given back
+  24.2  cue      thought bubble: turn_back (show 1)
+  27.7  cue      thought bubble: turn_back obsolete after 3.47 s
+  28.3  cue      thought bubble: back_to_route (show 1)
+  29.4  cue      thought bubble: turn_back (show 2)
+  29.8  cue      thought bubble: turn_back obsolete after 0.37 s
+
+
+## day 2 seed 4431  walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e  (31 s)
+-- branch
+   5.6  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  13.2  cue      thought bubble: walk_wide/not_that_way/car_accident replaced after 0.93 s, its show given back
+  13.2  cue      thought bubble: use_zebra (show 1)
+  14.6  cue      thought bubble: use_zebra obsolete after 1.43 s
+  18.1  cue      thought bubble: use_zebra (show 2)
+  19.5  cue      thought bubble: use_zebra obsolete after 1.40 s
+  24.3  cue      thought bubble: turn_back (show 1)
+  28.4  cue      thought bubble: back_to_route (show 1)
+  29.3  cue      thought bubble: back_to_route replaced after 0.83 s, its show given back
+  29.3  cue      thought bubble: turn_back (show 2)
+
+-- main
+   5.6  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  13.2  cue      thought bubble: walk_wide/not_that_way/car_accident replaced after 0.97 s, its show given back
+  13.2  cue      thought bubble: use_zebra (show 1)
+  14.6  cue      thought bubble: use_zebra obsolete after 1.43 s
+  18.1  cue      thought bubble: use_zebra (show 2)
+  19.5  cue      thought bubble: use_zebra obsolete after 1.40 s
+  24.4  cue      thought bubble: turn_back (show 1)
+  28.4  cue      thought bubble: back_to_route (show 1)
+  29.3  cue      thought bubble: back_to_route replaced after 0.83 s, its show given back
+  29.3  cue      thought bubble: turn_back (show 2)
+
+
+## day 2 seed 5165  walk 1.7e1.6s4.9e3.5s1.4e9.8s4.9e1.4s0.7e0.5s0.2e  (32 s)
+-- branch
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.7  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   7.3  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  14.4  cue      thought bubble: use_zebra (show 1)
+  14.5  cue      thought bubble: use_zebra obsolete after 0.17 s
+  15.6  cue      thought bubble: use_zebra taken down after 0.17 s, its show given back
+  18.0  cue      thought bubble: use_zebra (show 1)
+  20.8  cue      thought bubble: use_zebra obsolete after 0.03 s
+  21.8  cue      thought bubble: use_zebra taken down after 0.03 s, its show given back
+  24.5  cue      thought bubble: back_to_route (show 1)
+
+-- main
+   2.0  cue      thought bubble: use_zebra (show 1)
+   2.7  cue      thought bubble: use_zebra obsolete after 0.70 s
+   3.8  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back
+   7.3  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.1  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  13.1  cue      thought bubble: walk_wide/not_that_way/car_accident replaced after 0.93 s, its show given back
+  13.1  cue      thought bubble: use_zebra (show 1)
+  14.5  cue      thought bubble: use_zebra obsolete after 1.43 s
+  18.0  cue      thought bubble: use_zebra (show 2)
+  20.5  cue      thought bubble: use_zebra obsolete after 0.03 s
+  21.5  cue      thought bubble: use_zebra taken down after 0.03 s, its show given back
+  24.5  cue      thought bubble: back_to_route (show 1)
+
+
+## day 2 seed 71808  walk 1.7w0.2s4.9w4.9n1.4w9.8n5.6w0.5n0.2e  (31 s)
+-- branch
+   5.6  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  14.0  cue      thought bubble: use_zebra (show 1)
+  17.9  cue      thought bubble: use_zebra obsolete after 0.47 s
+  23.9  cue      thought bubble: use_zebra taken down after 0.47 s, its show given back
+  24.5  cue      thought bubble: back_to_route (show 1)
+  24.5  cue      thought bubble: back_to_route replaced after 0.03 s, its show given back
+  24.5  cue      thought bubble: turn_back (show 1)
+  28.4  cue      thought bubble: turn_back obsolete after 3.87 s
+
+-- main
+   5.6  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+  12.2  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  13.1  cue      thought bubble: walk_wide/not_that_way/car_accident replaced after 0.90 s, its show given back
+  13.1  cue      thought bubble: use_zebra (show 1)
+  17.9  cue      thought bubble: use_zebra obsolete after 1.40 s
+  24.5  cue      thought bubble: back_to_route (show 1)
+  24.6  cue      thought bubble: back_to_route replaced after 0.07 s, its show given back
+  24.6  cue      thought bubble: turn_back (show 1)
+  28.4  cue      thought bubble: turn_back obsolete after 3.83 s
+
+

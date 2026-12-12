@@ -1,0 +1,169 @@
+gentle-badger: what the branch measured (branch head 49ac77664 plus the probe lines of probes/probe-only.patch, which are diagnostic and print only; main is 29502d1c8)
+
+=== Day 1, 450 seeds (1-150, 1000-1299), the gate: a leaf blower's noise over the walking decay beginning from the dog walker's thought going up to 3 s after, with no leaf blower thought before it (count.js gate)
+LINE      : n 0 (over 10 points 0)   leaf blower landings no thought named, whole walk: 33 walks, 11 over 10 points (before his thought 5, in the window 0, after 28)
+CROSSING  : n 0 (over 10 points 0)   landings no thought named: 36 walks, 11 over 10 (5 / 0 / 31); other rows in the window: pigeon_flock 1 walk, 0.09 points
+HIS       : n 0 (over 10 points 0)   landings no thought named: 33 walks, 11 over 10 (5 / 0 / 28)
+main (the design's runs): HIS 47 (20 over 10 points), CROSSING 78 (25), LINE 1.
+
+=== The branch against the design's scratch runs of the same ground (count.js same ... -- design runs d1-ends3-*): SHOWS, GRAZE and DOGTHOUGHT lines of every walk
+{"compared":1350,"same":1350,"differ":0,"which":[]}
+
+=== The dog walker sent more than 0.3 s after the mark (count.js sent): six walks, seeds 1108, 1142, 1179, 1197, 1210, 1252, each 3.0 s late, the same six for the line, crossing and his-side walker. Main: ten (the design's count).
+
+=== Walks whose thoughts are the same at the same seconds as main (same-thoughts.js, against curly-llama's kept runs of main)
+{"walker":"LINE","compared":450,"same":403,"differ":47,"which":[3,10,11,12,14,27,29,38,46,47,50,52,53,90,121,131,140,1000,1028,1063,1079,1082,1109,1114,1125,1127,1129,1133,1149,1154,1172,1176,1178,1211,1213,1215,1228,1240,1254,1259,1262,1266,1271,1272,1275,1279,1282]}
+{"walker":"HIS","compared":450,"same":368,"differ":82,"which":[3,4,8,11,14,15,27,29,38,46,47,49,50,51,53,59,62,67,75,79,80,84,90,104,121,125,131,139,140,150,1016,1018,1025,1027,1032,1038,1040,1045,1050,1063,1069,1077,1079,1081,1082,1095,1096,1109,1113,1114,1118,1125,1127,1129,1133,1147,1149,1155,1160,1171,1172,1178,1183,1205,1208,1215,1223,1228,1230,1236,1253,1254,1259,1262,1266,1267,1270,1272,1275,1279,1282,1283]}
+{"walker":"CROSSING","compared":450,"same":403,"differ":47,"which":[3,10,11,12,14,27,29,38,46,47,50,52,53,90,121,131,140,1000,1028,1063,1079,1082,1109,1114,1125,1127,1129,1133,1149,1154,1172,1176,1178,1211,1213,1215,1228,1240,1254,1259,1262,1266,1271,1272,1275,1279,1282]}
+
+=== The line walker's thoughts (thoughts.js) and the leaf blower thoughts by whether they warned (trade.js)
+{"walker":"LINE","walks":450,"stall":{"said":430,"long":327,"short":4},"dogWalker":{"cross":450},"yeller":{"after12":407,"before12":13,"cases":{"keep_away":166,"cross":241}},"leafBlower":{"walks":25,"cases":{"cross":19,"keep_away":6}},"notThatWay":{"walks":1,"seeds":[1215]},"wayToPark":{"said":450,"under2":8},"kinds":{"walk_past":431,"walk_wide":450,"way_to_park":450}}
+{"walker":"LINE","walks":450,"thoughtWalks":25,"warned":23,"late":0,"neverLands":2,"warnedOver10":6,"silent":{"n":33,"walks":33,"over10":11},"byRow":{"homeless_yeller":{"n":157,"walks":148,"over10":147},"cafe_tables":{"n":17,"walks":17,"over10":0},"pigeon_flock":{"n":4,"walks":4,"over10":1},"market_stall":{"n":6,"walks":5,"over10":0}}}
+
+=== Density (count.js placed; main is the design's run d1-base-his-*, 450 days)
+plans the dawn places a day: main 363.92, branch 363.60 (0.32 fewer); drawn later in the walk: 23.2 both
+over the 450 days, only these totals differ: leaf_blower 3304 -> 3162 (-142, -4.3%), homeless_yeller 2720 -> 2699 (-21, -0.8%), cafe_tables 26907 -> 26916 (+9), market_stall 24143 -> 24150 (+7), chatting_mother 705 -> 706 (+1)
+rows drawn during the walk, mean a walk: identical for every row.
+
+=== Day 2, the line walker, 450 seeds (WALK_DAY=2): walks whose lines (SHOWS, GRAZE, DOGTHOUGHT) are the same as main's kept day-2 runs
+{"compared":450,"same":450,"differ":0,"which":[]}
+
+=== Her walk home, and both boxes, by the dawn's plans (tests/probes/gentle_badger_quiet_ground.gd)
+No walker of the probe walks home. What can be read of both boxes is what the dawn leaves on the quiet ground: each plan that counts against her line and is loud on the street or on the box at either end (EventPlan.is_loud_on()), over the same 450 seeds, planned as tests/test_dawn_tutorial.gd plans a day:
+ripgrep 15.2.0
+Andrew Gallant <jamslam@gmail.com>
+
+ripgrep (rg) recursively searches the current directory for lines matching
+a regex pattern. By default, ripgrep will respect gitignore rules and
+automatically skip hidden files/directories and binary files.
+
+Use -h for short descriptions and --help for more details.
+
+Project home page: https://github.com/BurntSushi/ripgrep
+
+USAGE:
+  rg [OPTIONS] PATTERN [PATH ...]
+
+POSITIONAL ARGUMENTS:
+  <PATTERN>   A regular expression used for searching.
+  <PATH>...   A file or directory to search.
+
+INPUT OPTIONS:
+  -e, --regexp=PATTERN            A pattern to search for.
+  -f, --file=PATTERNFILE          Search for patterns from the given file.
+  --pre=COMMAND                   Search output of COMMAND for each PATH.
+  --pre-glob=GLOB                 Include or exclude files from a preprocessor.
+  -z, --search-zip                Search in compressed files.
+
+SEARCH OPTIONS:
+  -s, --case-sensitive            Search case sensitively (default).
+  --crlf                          Use CRLF line terminators (nice for Windows).
+  --dfa-size-limit=NUM            The upper size limit of the regex DFA.
+  -E, --encoding=ENCODING         Specify the text encoding of files to search.
+  --engine=ENGINE                 Specify which regex engine to use.
+  -F, --fixed-strings             Treat all patterns as literals.
+  -i, --ignore-case               Case insensitive search.
+  -v, --invert-match              Invert matching.
+  -x, --line-regexp               Show matches surrounded by line boundaries.
+  -m, --max-count=NUM             Limit the number of matching lines.
+  --mmap                          Search with memory maps when possible.
+  -U, --multiline                 Enable searching across multiple lines.
+  --multiline-dotall              Make '.' match line terminators.
+  --no-unicode                    Disable Unicode mode.
+  --null-data                     Use NUL as a line terminator.
+  -P, --pcre2                     Enable PCRE2 matching.
+  --regex-size-limit=NUM          The size limit of the compiled regex.
+  -S, --smart-case                Smart case search.
+  --stop-on-nonmatch              Stop searching after a non-match.
+  -a, --text                      Search binary files as if they were text.
+  -j, --threads=NUM               Set the approximate number of threads to use.
+  -w, --word-regexp               Show matches surrounded by word boundaries.
+  --auto-hybrid-regex             (DEPRECATED) Use PCRE2 if appropriate.
+  --no-pcre2-unicode              (DEPRECATED) Disable Unicode mode for PCRE2.
+
+FILTER OPTIONS:
+  --binary                        Search binary files.
+  -L, --follow                    Follow symbolic links.
+  -g, --glob=GLOB                 Include or exclude file paths.
+  --glob-case-insensitive         Process all glob patterns case insensitively.
+  -., --hidden                    Search hidden files and directories.
+  --iglob=GLOB                    Include/exclude paths case insensitively.
+  --ignore-file=PATH              Specify additional ignore files.
+  --ignore-file-case-insensitive  Process ignore files case insensitively.
+  -d, --max-depth=NUM             Descend at most NUM directories.
+  --max-filesize=NUM              Ignore files larger than NUM in size.
+  --no-ignore                     Don't use ignore files.
+  --no-ignore-dot                 Don't use .ignore or .rgignore files.
+  --no-ignore-exclude             Don't use local exclusion files.
+  --no-ignore-files               Don't use --ignore-file arguments.
+  --no-ignore-global              Don't use global ignore files.
+  --no-ignore-parent              Don't use ignore files in parent directories.
+  --no-ignore-vcs                 Don't use ignore files from source control.
+  --no-require-git                Use .gitignore outside of git repositories.
+  --one-file-system               Skip directories on other file systems.
+  -t, --type=TYPE                 Only search files matching TYPE.
+  -T, --type-not=TYPE             Do not search files matching TYPE.
+  --type-add=TYPESPEC             Add a new glob for a file type.
+  --type-clear=TYPE               Clear globs for a file type.
+  -u, --unrestricted              Reduce the level of "smart" filtering.
+
+OUTPUT OPTIONS:
+  -A, --after-context=NUM         Show NUM lines after each match.
+  -B, --before-context=NUM        Show NUM lines before each match.
+  --block-buffered                Force block buffering.
+  -b, --byte-offset               Print the byte offset for each matching line.
+  --color=WHEN                    When to use color.
+  --colors=COLOR_SPEC             Configure color settings and styles.
+  --column                        Show column numbers.
+  -C, --context=NUM               Show NUM lines before and after each match.
+  --context-separator=SEP         Set the separator for contextual chunks.
+  --field-context-separator=SEP   Set the field context separator.
+  --field-match-separator=SEP     Set the field match separator.
+  --heading                       Print matches grouped by each file.
+  -h, --help                      Show help output.
+  --hostname-bin=COMMAND          Run a program to get this system's hostname.
+  --hyperlink-format=FORMAT       Set the format of hyperlinks.
+  --include-zero                  Include zero matches in summary output.
+  --line-buffered                 Force line buffering.
+  -n, --line-number               Show line numbers.
+  -N, --no-line-number            Suppress line numbers.
+  -M, --max-columns=NUM           Omit lines longer than this limit.
+  --max-columns-preview           Show preview for lines exceeding the limit.
+  -0, --null                      Print a NUL byte after file paths.
+  -o, --only-matching             Print only matched parts of a line.
+  --path-separator=SEP            Set the path separator for printing paths.
+  --passthru                      Print both matching and non-matching lines.
+  -p, --pretty                    Alias for colors, headings and line numbers.
+  -q, --quiet                     Do not print anything to stdout.
+  -r, --replace=TEXT              Replace matches with the given text.
+  --sort=SORTBY                   Sort results in ascending order.
+  --sortr=SORTBY                  Sort results in descending order.
+  --trim                          Trim prefix whitespace from matches.
+  --vimgrep                       Print results in a vim compatible format.
+  -H, --with-filename             Print the file path with each matching line.
+  -I, --no-filename               Never print the path with each matching line.
+  --sort-files                    (DEPRECATED) Sort results by file path.
+
+OUTPUT MODES:
+  -c, --count                     Show count of matching lines for each file.
+  --count-matches                 Show count of every match for each file.
+  -l, --files-with-matches        Print the paths with at least one match.
+  --files-without-match           Print the paths that contain zero matches.
+  --json                          Show search results in a JSON Lines format.
+
+LOGGING OPTIONS:
+  --debug                         Show debug messages.
+  --no-ignore-messages            Suppress gitignore parse error messages.
+  --no-messages                   Suppress some error messages.
+  --stats                         Print statistics about the search.
+  --trace                         Show trace messages.
+
+OTHER BEHAVIORS:
+  --files                         Print each file that would be searched.
+  --generate=KIND                 Generate man pages and completion scripts.
+  --no-config                     Never read configuration files.
+  --pcre2-version                 Print the version of PCRE2 that ripgrep uses.
+  --type-list                     Show all supported file types.
+  -V, --version                   Print ripgrep's version.
+A margin of 200 px round the same ground over seeds 1 to 25 finds 139 such plans (market stalls and men shouting 75, cafe tables 35, leaf blowers 29), so the probe sees what stands beside the ground (QUIET_GROW=200 QUIET_SEEDS=1:25). The 450-seed run is of the probe before it gained the margin option and the placements print; the rule and the counted plans are the same.
+The rows a unit's draw adds while she walks are judged by the same rules object (DawnTutorial's header); the walk probe's PLACED lines show 23.2 a walk, the same rows as main.

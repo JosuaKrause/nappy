@@ -71,6 +71,7 @@ func run(t: TestRunner) -> void:
 			Vector2i.ZERO, NONE, NONE), "a candidate that is allowed has no refusal to read")
 	t.check(RouteLineRule.new(map, null).reads_the_plans(), "a rule that asks the plans says so")
 	_test_a_room_is_asked_a_rule_at_a_time(t)
+	_test_the_quiet_ground_is_kept_from_the_moment_it_is_told(t)
 	_test_a_day_and_the_escape_compose_their_rules(t)
 	_test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t)
 
@@ -287,3 +288,25 @@ func _test_a_candidates_own_field_is_kept_clear_past_every_spacing(t: TestRunner
 	t.check(StreetInvalidation.room_around(beyond, plans) == INF
 			and StreetInvalidation.room_around(beyond, plans, boxes) == INF,
 			"and one just outside the field leaves all the room there is")
+
+## **`keep_quiet()` adds a refusal from the moment it is said**: before it a leaf blower loud on the
+## ground has room, after it none, refused by the ground alone and counted under the rule's name,
+## and one standing past its loud reach keeps all its room.
+func _test_the_quiet_ground_is_kept_from_the_moment_it_is_told(t: TestRunner) -> void:
+	var leaf := Shipped.rows().by_id("leaf_blower")
+	var ground := Rect2(Vector2(3000, 3000), Vector2(256, 256))
+	var middle := ground.get_center().y
+	var loud := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() * 0.5, middle))
+	var past := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() - 40.0, middle))
+	var rules := StreetInvalidation.new(CityMap.new(), null, [] as Array[Rect2], PackedVector2Array(), null)
+	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
+			"before the quiet ground is told a leaf blower beside it has all the room there is")
+	rules.keep_quiet([ground] as Array[Rect2])
+	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == -INF,
+			"after it, the same leaf blower has none")
+	t.check(_refused_by_the_ground_alone(rules, loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO,
+			NONE, NONE), "and is refused by the ground alone, among any plans")
+	t.check(int(rules.refusals().get("QuietGroundRule", 0)) >= 1,
+			"the refusal is counted under the rule's name")
+	t.check(rules.room(past, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
+			"one standing past its loud reach keeps its room")

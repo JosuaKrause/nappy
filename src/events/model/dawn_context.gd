@@ -304,7 +304,8 @@ func kept_clean() -> Vector2i:
 ## every judge of the dawn: the calm ground to leave alone, the doors' clear ground and the route
 ## rules of the walk's corridor; one waiting guard's notice at a time where the spec keeps it
 ## (`DaySpec.notices_one_at_a_time()`), the walk kept open past what stands on it where the spec
-## keeps that (`DaySpec.keeps_her_walk_open()`, `WalkGround`).
+## keeps that (`DaySpec.keeps_her_walk_open()`, `WalkGround`). The tutorial's phase tells them the
+## quiet ground once its lessons stand (`StreetInvalidation.keep_quiet()`).
 func rules() -> StreetInvalidation:
 	if _rules == null:
 		var walk_ground: WalkGround = null

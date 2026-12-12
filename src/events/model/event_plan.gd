@@ -524,6 +524,41 @@ func reach_touches(rect: Rect2, reach: float) -> bool:
 			return true
 	return false
 
+## **Whether it is loud anywhere on `ground`** (a world rect): where its body stands
+## (`body_at()`), or a point of the beat it paces, is within `EventDef.loud_within()` of the rect,
+## the distance measured to the rect itself, so a row diagonal from a corner is measured to the
+## corner (`reach_touches()` grows the rect square and would refuse it up to 41% further out than it
+## is heard). False for a row that is never loud. Under the decay a row may be heard on the ground:
+## walking through it nets the meter down.
+##
+## **Two bounded errors.** A beat is sampled every 16 px along each leg, so a leg can pass up to
+## 8 px nearer the ground than its nearest sample. And `body_at()` is the plan's own reading without
+## a map (`BodyStance.stands_without_a_map()`): a row that stands on its sidewalk band's middle is
+## built up to half a tile (16 px) across its sidewalk from it. Every other disc reading of a
+## plan reads the same point (`RouteSidewalkRule`, `RouteGroundRule`, `DoorClearanceRule`).
+func is_loud_on(ground: Rect2) -> bool:
+	var reach := _def.loud_within()
+	if reach <= 0.0:
+		return false
+	if _is_within(body_at(), ground, reach):
+		return true
+	for leg in range(_path.size() - 1):
+		var steps := int(ceilf(_path[leg].distance_to(_path[leg + 1]) / _BEAT_SAMPLE_STEP))
+		for step in range(steps + 1):
+			var at := _path[leg].lerp(_path[leg + 1], float(step) / float(maxi(steps, 1)))
+			if _is_within(at, ground, reach):
+				return true
+	return false
+
+## The distance, in pixels, between the samples `is_loud_on()` takes along a beat's legs.
+const _BEAT_SAMPLE_STEP := 16.0
+
+## Whether `point` is at most `reach` from `rect` itself (its nearest point).
+static func _is_within(point: Vector2, rect: Rect2, reach: float) -> bool:
+	var nearest := Vector2(clampf(point.x, rect.position.x, rect.end.x),
+			clampf(point.y, rect.position.y, rect.end.y))
+	return point.distance_to(nearest) <= reach
+
 ## **A box every rect `reach_touches()` answers true for meets**: the box round where it stands and
 ## each corner of its route, grown by `reach` and a pixel (the edge a point on it counts or does not
 ## count by). A rect that does not meet it is not touched, so a caller with many rects asks
