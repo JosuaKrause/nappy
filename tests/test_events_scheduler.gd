@@ -80,6 +80,7 @@ func run(t: TestRunner) -> void:
 	_test_a_scripted_row_takes_a_location_of_its_own(t)
 	_test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t)
 	_test_a_spoiler_on_a_route_stands_beside_it(t)
+	_test_a_spoiler_or_scar_is_asked_her_lines(t)
 	_test_calm_she_has_not_used_is_left_alone(t)
 	_test_successors_resolve(t)
 	_test_sighted_successors_resolve(t)
@@ -1038,6 +1039,35 @@ func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 			if route.carries_a_route(tile):
 				on_the_route += 1
 	t.check(on_the_route == 0, "no body the day places covers a route tile (%d)" % on_the_route)
+
+## **A spoiler or a scar is asked her line and the way across the street** (inbox #2139 in gentle-badger, which
+## lifts the recorded exemption of the line rules for them): on a hand-drawn map (`StreetMap.full()`) whose
+## route comes along the east street's north sidewalk and up the north street's east sidewalk, the day's dawn
+## refuses a leaf blower one tile west of the box on the west street's north sidewalk, which keeps her line and
+## takes every place across the street from the north street's sidewalk, lets cafe tables on the same tile
+## stand, and lets the leaf blower stand four tiles out.
+func _test_a_spoiler_or_scar_is_asked_her_lines(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var tiles: Array[Vector2i] = []
+	for rect: Rect2i in [Rect2i(48, 42, 8, 2), Rect2i(46, 42, 2, 2), Rect2i(46, 34, 2, 8)]:
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				tiles.append(Vector2i(x, y))
+	var corridor := FakeCorridor.new().set_routes(
+			[Vector3i(3, 3, 0), Vector3i(3, 2, 1)] as Array[Vector3i],
+			[Vector2i(3, 3)] as Array[Vector2i], tiles)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _CHOICE_DRAW_SEED
+	var consumed: Array[String] = []
+	var dawn := GameDawn.of(DaySpec.for_day(_SPOILER_DAY), rng, map).masts([] as Array[MastSites.Site]) \
+			.spent(consumed).on(_Walk.new(corridor)).planned()
+	var beside := map.tile_to_world(Vector2i(41, 43))
+	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"), beside)
+	var tables := EventPlan.new(Shipped.rows().by_id("cafe_tables"), beside)
+	var out := EventPlan.new(Shipped.rows().by_id("leaf_blower"), map.tile_to_world(Vector2i(37, 43)))
+	t.check(not dawn.keeps_the_routes(blower), "a spoiler that takes the last way across is not kept")
+	t.check(dawn.keeps_the_routes(tables) and dawn.keeps_the_routes(out),
+			"tables on the same tile, and the leaf blower four tiles out, are")
 
 ## Marks in `keep` (by key) every street segment on the shortest walk from the doorstep to `to`.
 ## False when no walk exists.

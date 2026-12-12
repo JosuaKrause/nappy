@@ -1,0 +1,15 @@
+--- a/src/events/model/street_invalidation.gd
++++ b/src/events/model/street_invalidation.gd
+@@ -58,5 +58,6 @@
+ 	_rules.append(_line_rule)
+-	_rules.append(_way_rule)
++	if OS.get_environment("ZZ_NO_WAY") != "1":
++		_rules.append(_way_rule)
+ 	_rules.append(RouteSidewalkRule.new(map, corridor))
+--- a/src/events/model/dawn_context.gd
++++ b/src/events/model/dawn_context.gd
+@@ -372,4 +372,6 @@
+ 	among.append_array(events().standing())
++	if OS.get_environment("ZZ_NO_WAY") == "1":
++		return true
+ 	return _her_lines().keeps_her_lines(plan, among)

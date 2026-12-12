@@ -69,10 +69,55 @@ func run(t: TestRunner) -> void:
 			"and one a plan beside it leaves no room is not either")
 	t.check(not _refused_by_the_ground_alone(day, clear, GameEnums.BlockerRole.FRICTION,
 			Vector2i.ZERO, NONE, NONE), "a candidate that is allowed has no refusal to read")
-	t.check(RouteLineRule.new(map, null).reads_the_plans(), "a rule that asks the plans says so")
+	t.check(RouteLineRule.new(RouteLineGround.new(map, null)).reads_the_plans(), "a rule that asks the plans says so")
 	_test_a_room_is_asked_a_rule_at_a_time(t)
+	_test_the_way_across_is_asked_and_counted_under_its_own_rule(t)
+	_test_the_ground_is_told_the_announced_list_once(t)
 	_test_a_day_and_the_escape_compose_their_rules(t)
 	_test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t)
+
+## **A way across is asked, and counted under its own rule** (inbox #2139 in gentle-badger): her route comes
+## along the east street's north sidewalk and goes up the north street's east sidewalk, and a leaf blower on
+## the west street's north sidewalk one tile from the box keeps her line and takes every place across the
+## street. It is refused with no room, the refusal counted under `WayAcrossRule` and not under
+## `RouteLineRule`; a walk with no route tree is not asked; `keeps_her_lines()`, the question of a plan that
+## is no draw's candidate, refuses it and lets cafe tables on the same tile stand.
+func _test_the_way_across_is_asked_and_counted_under_its_own_rule(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var tiles: Array[Vector2i] = []
+	for rect: Rect2i in [Rect2i(48, 42, 8, 2), Rect2i(46, 42, 2, 2), Rect2i(46, 34, 2, 8)]:
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				tiles.append(Vector2i(x, y))
+	var corridor := FakeCorridor.new().set_routes(
+			[Vector3i(3, 3, 0), Vector3i(3, 2, 1)] as Array[Vector3i],
+			[Vector2i(3, 3)] as Array[Vector2i], tiles)
+	var at := Vector2i(41, 43)
+	var day := StreetInvalidation.new(map, corridor, [] as Array[Rect2], PackedVector2Array(), null)
+	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"), map.tile_to_world(at))
+	t.check(day.room(blower, GameEnums.BlockerRole.WALL, at, NONE, NONE) == -INF
+			and day.refusals().get("WayAcrossRule", 0) == 1 and not day.refusals().has("RouteLineRule"),
+			"a leaf blower that takes the last way across is refused, counted under the way rule alone")
+	var bare := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null)
+	t.check(bare.room(blower, GameEnums.BlockerRole.WALL, at, NONE, NONE) > -INF,
+			"a walk with no route tree is not asked")
+	var judge := StreetInvalidation.new(map, corridor, [] as Array[Rect2], PackedVector2Array(), null)
+	var tables := EventPlan.new(Shipped.rows().by_id("cafe_tables"), map.tile_to_world(at))
+	t.check(not judge.keeps_her_lines(blower, NONE) and judge.keeps_her_lines(tables, NONE),
+			"keeps_her_lines() refuses the leaf blower and lets cafe tables on the same tile stand")
+
+## **The ground is told the announced list once, whichever of the two line rules asks first**: the
+## invalidation reads a list as announced only where its ground reads it too, and a list it was not told is
+## not.
+func _test_the_ground_is_told_the_announced_list_once(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var day := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null)
+	var told: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("cafe_tables"), Vector2(1408.0, 1408.0))]
+	var other: Array[EventPlan] = []
+	t.check(not day.is_reading_among(told), "a list nobody announced is not read as announced")
+	day.reads_among(told)
+	t.check(day.is_reading_among(told) and not day.is_reading_among(other),
+			"an announced list is, and another list is not")
 
 ## **`begin_room()` is taken a rule at a time and answers what `room()` answers**: a candidate no rule
 ## refuses has its room after as many steps as the day has rules, the room round it where plans stand

@@ -4,7 +4,8 @@ extends RefCounted
 ## invalidation the design's draw leaves a refused row out by (inbox #1185 in gentle-owl, `docs/EVENTS.md`, "The
 ## three views and the placement order"), and the judge every other placement asks too, so the rules
 ## are stated once. A walk composes them from its spec: every walk's route rules (her line followed
-## from a route's junction box onto the sidewalks she walks, her walked sidewalk, a beat's opening,
+## from a route's junction box onto the sidewalks she walks, a way across the street kept at each
+## junction box she crosses (`WayAcrossRule`), her walked sidewalk, a beat's opening,
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
 ## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
 ## that closes ground (`MainRoadOpenRule`); on a day's walk, one sidewalk of every street of her routes kept
@@ -23,6 +24,11 @@ extends RefCounted
 var _map: CityMap
 var _corridor: Corridor
 var _rules: Array[StreetRule] = []
+## The free ground round the junction boxes a route crosses, which the two route-line rules ask
+## (`RouteLineGround`): told the list announced once, here.
+var _ground: RouteLineGround
+var _line_rule: RouteLineRule
+var _way_rule: WayAcrossRule
 ## The box round each plan the room is weighed among (`room_around()`).
 var _boxes: PlanBoxes
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
@@ -48,7 +54,11 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(DoorClearanceRule.new(doors))
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
-	_rules.append(RouteLineRule.new(map, corridor))
+	_ground = RouteLineGround.new(map, corridor)
+	_line_rule = RouteLineRule.new(_ground)
+	_way_rule = WayAcrossRule.new(_ground)
+	_rules.append(_line_rule)
+	_rules.append(_way_rule)
 	_rules.append(RouteSidewalkRule.new(map, corridor))
 	_rules.append(PacingOpeningRule.new(map, corridor))
 	_rules.append(RouteGroundRule.new(map, corridor))
@@ -62,6 +72,7 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 ## **Has every rule do now what its first ask would do later** (`StreetRule.prepare()`), at a moment
 ## the caller picks. Said as often as the caller likes: a rule keeps what it worked out.
 func prepare() -> void:
+	_ground.prepare()
 	for rule in _rules:
 		rule.prepare()
 
@@ -70,6 +81,7 @@ func prepare() -> void:
 ## as often as the caller likes, a plan read being read again only where it has changed.
 func read_ahead(plans: Array[EventPlan]) -> void:
 	_boxes.read_ahead(plans)
+	_ground.read_ahead(plans)
 	for rule in _rules:
 		rule.read_ahead(plans)
 
@@ -78,6 +90,7 @@ func read_ahead(plans: Array[EventPlan]) -> void:
 ## (`StreetRule.reads_among()`): a run of candidates judged among one list, the tiles of one
 ## location's offer, has each rule read the plans once instead of once a candidate.
 func reads_among(around: Array[EventPlan]) -> void:
+	_ground.reads_among(around)
 	for rule in _rules:
 		rule.reads_among(around)
 
@@ -86,10 +99,22 @@ func reads_among(around: Array[EventPlan]) -> void:
 ## list again where this answers no. A rule handed a list it was not told reads it where it stands,
 ## so the answer to an ask is the same either way and only its cost differs.
 func is_reading_among(around: Array[EventPlan]) -> bool:
+	if not _ground.is_reading_among(around):
+		return false
 	for rule in _rules:
 		if not rule.is_announced(around):
 			return false
 	return true
+
+## **Whether `candidate` keeps both of her lines' questions among `around`**: her line survives each
+## route junction box it reaches (`RouteLineRule`) and a way across the street stays at each
+## (`WayAcrossRule`), asked of a plan that is no draw's candidate (a park spoiler, a scar,
+## `DawnContext.keeps_the_routes()`). Nothing else is asked.
+func keeps_her_lines(candidate: EventPlan, around: Array[EventPlan]) -> bool:
+	var none: Array[EventPlan] = []
+	var tile := _map.world_to_tile(candidate.placed_at())
+	return _line_rule.allows(candidate, tile, none, around) \
+			and _way_rule.allows(candidate, tile, none, around)
 
 ## **The candidate's room, or `-INF` where a rule refuses it**, having given it its role: `role`,
 ## or a wall's where a pacing beat walls its sidewalk. What makes a man walking a beat passable is

@@ -52,6 +52,8 @@ var _locations: DayLocations = null
 var _kept_clean := CalmAreas.NONE
 var _rules: StreetInvalidation = null
 var _route_ground: RouteGroundRule = null
+## The judge of her lines for the scars and the spoilers (`_her_lines()`).
+var _line_judge: StreetInvalidation = null
 var _unit_draw: UnitDraw = null
 
 ## The dawn of the walk `spec` describes, on `map`, placed against `walk` and `calm`:
@@ -340,10 +342,12 @@ func hold_fixed_part(part: EventPlan) -> void:
 
 ## **Whether `plan`, stood where it is, leaves the day's routes their ground**: what the run's
 ## scars and the park spoilers are asked (`RouteGroundRule`, counting the streets). Their ground
-## is not the bags', and they keep the spacing and the line rules they stand without, so only
-## this is asked of them: no body of theirs covers a tile a route runs along, the streets'
-## included, nor the street she starts on. A field of one stands on a route's line as it always
-## did; the question asks nothing of what the day holds or what stands.
+## is not the bags', and they keep the spacing they stand without, so what is asked of them is: no
+## body of theirs covers a tile a route runs along, the streets' included, nor the street she
+## starts on, and neither of her lines' questions fails among what is placed and stands so far
+## (`StreetInvalidation.keeps_her_lines()`: her line survives and a way across the street stays at
+## each junction box a route crosses; inbox #2139 in gentle-badger). A scar refused stands nowhere
+## that day, and a spoiler refused stands on the next tile of its cell.
 ##
 ## The street the front door opens onto, which nothing is placed on: the day's ground refuses it
 ## to every row (`RowGround.tiles_for()`), and the route's ground rule is handed it.
@@ -364,7 +368,19 @@ func hold_fixed_part(part: EventPlan) -> void:
 ## has no tile.
 func keeps_the_routes(plan: EventPlan) -> bool:
 	var none: Array[EventPlan] = []
-	return _route_ground_rule().allows(plan, _map.world_to_tile(plan.placed_at()), none, none)
+	if not _route_ground_rule().allows(plan, _map.world_to_tile(plan.placed_at()), none, none):
+		return false
+	var among: Array[EventPlan] = events().placements()
+	among.append_array(events().standing())
+	return _her_lines().keeps_her_lines(plan, among)
+
+## The two line rules `keeps_the_routes()` asks, made on the first ask: a judge of its own, since
+## the scars are asked before the day's rules (`rules()`) are built over the calm ground the dawn
+## keeps clean, and the two line rules read neither that ground nor the doors.
+func _her_lines() -> StreetInvalidation:
+	if _line_judge == null:
+		_line_judge = StreetInvalidation.new(_map, corridor(), [] as Array[Rect2], _doors, null)
+	return _line_judge
 
 ## The rule `keeps_the_routes()` asks, made on the first ask.
 func _route_ground_rule() -> RouteGroundRule:

@@ -23,6 +23,11 @@ extends DawnPhase
 ## its fence is the whole of what it shows, and a spoiler behind it would be noise on the pavement
 ## beside a park nobody can enter.
 ##
+## **A spoiler is asked her line and a way across the street like any row that counts against a line**
+## (`DawnContext.keeps_the_routes()`, inbox #2139 in gentle-badger): where it would take the last of either at a
+## junction her routes cross it is not stood there, and the park keeps one by the nearest tile of its cell that does not
+## or, where no tile of the cell does, by a row of the pool that counts against no line (a flock of pigeons).
+##
 ## Three things keep it from being a punishment for playing well, and all three are load-bearing:
 ##
 ## - **It spoils with events, not by taking the ground away.** The park is still there, still
@@ -169,9 +174,11 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 		if not context.keeps_the_routes(plan):
 			plan = _beside_the_routes(def, cell, cells, open, context)
 			if plan == null:
+				plan = _another_beside_the_routes(def, pool, cell, cells, open, context)
+			if plan == null:
 				continue
 		events.add(plan)
-		placed.append(def.id())
+		placed.append(plan.row_id())
 		standing.append(map.world_to_tile(plan.placed_at()))
 	var in_sight := _stand_one_in_sight(context, rng, context.seen_from(block), pool, open, standing)
 	if in_sight != null:
@@ -250,6 +257,21 @@ static func _beside_the_routes(def: EventDef, cell: Vector2, cells: Array[Vector
 			continue
 		var plan := EventPlan.new(def, at)
 		if context.keeps_the_routes(plan):
+			return plan
+	return null
+
+## **The first of `pool` but `def` that stands in `cell` where `def` itself stands nowhere in it**
+## (`_beside_the_routes()`), or null: a park whose cell lies against a junction box a route crosses can
+## leave every tile of it to a row that takes her line or the way across the street there, and a
+## row that counts against no line (the pigeons) stands where a loud one cannot, so the cell still
+## keeps its spoiler (PLAYTEST-140 8: "a used park is shut by the events placed in it, as before").
+static func _another_beside_the_routes(def: EventDef, pool: Array[EventDef], cell: Vector2,
+		cells: Array[Vector2], open: Array[Vector2i], context: DawnContext) -> EventPlan:
+	for other in pool:
+		if other == def:
+			continue
+		var plan := _beside_the_routes(other, cell, cells, open, context)
+		if plan != null:
 			return plan
 	return null
 

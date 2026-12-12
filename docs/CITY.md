@@ -334,14 +334,15 @@ bodies never seal it off:
   would cut off every tile of it is refused. The second opinion, as it is for the calm.
 - **The catalogue's own bodies keep the tree open as they are placed**, since friction stands on the
   corridor: every body a day judges, at dawn or on her walk, is judged by the rules that keep her
-  line through its junctions, its walked sidewalk and a pacing beat's opening open (`RouteLineRule`,
-  `RouteSidewalkRule`, `PacingOpeningRule`) and by the one that keeps its ground off the streets
+  line through its junctions, a way across the street at each, its walked sidewalk and a pacing
+  beat's opening open (`RouteLineRule`, `WayAcrossRule`, `RouteSidewalkRule`, `PacingOpeningRule`) and by the one that keeps its ground off the streets
   free (`RouteGroundRule`: no obstructing body's disc, no deadly row's catch round where it
   holds its place and no counted row's line reach covers a tile a route runs along on an alley, a
   park cut or a square), asked against everything already down, the seals and the region wall's own
-  bodies included. The run's scars and the park spoilers are asked `RouteGroundRule` alone, with
-  a street's route tiles and the street she starts on counted too, since they stand where they
-  stand rather than where a draw put them and the line rules are not asked of them. So no body
+  bodies included. The run's scars and the park spoilers are asked `RouteGroundRule`, with
+  a street's route tiles and the street she starts on counted too, and the two line questions
+  (`RouteLineRule`, `WayAcrossRule`) among what is placed and stands so far, since they stand where
+  they stand rather than where a draw put them; the spacing is not asked of them. So no body
   closes the tree, and nothing floods the city to see whether one has. A soft seal stands only off
   the tree, so its bands never cut the tree's way to the place.
 
@@ -1353,6 +1354,26 @@ covers a whole crossing loses most of the corridor; a row narrower than a juncti
 width loses none of it. `tests/test_events_placement.gd` asserts the first half, the corridor's
 overall share of the friction, and that the days it samples place rows narrow enough to stand
 beside a crossing; no suite holds that those rows keep their whole share of the corridor.
+
+**A way across the street stays at every junction her routes cross** (`WayAcrossRule`; inbox #2139 in
+gentle-badger: a dog walker and a leaf blower cannot be placed so that no valid path is left while she
+is on the path). The dog walker walks her own line, to the pixel, down a sidewalk she walks, slower than
+she does, and she steps across at the box behind or ahead of her, waits out of his reach and comes back, so at every junction box a route crosses, or an end of the street her door opens onto,
+**each sidewalk of each route street is a line, carried straight on through the box, and keeps a way
+across**: a tile of the column against the buildings across the street (the far column: the box's two far
+corners' two tiles and the first two tiles of the far sidewalk of each route street on the line), free of
+everything placed that counts against a line and joined over free tiles to the free ground her own line
+survives on (`RouteLineGround`, which `RouteLineRule` and `WayAcrossRule` ask, one flood a candidate).
+A candidate is refused only where it takes the last way across of a line that had one among what
+stands, so a line the city's own ground leaves none refuses nothing. The column against the buildings is
+the one place out of his bark from every line of hers (a place on her own side round the corner is no way
+across, since the player met the dog walker where one stood); a box a route does not cross is not asked.
+Every row a unit draws, a dawn phase offers or her walk sites is asked, and so are the park spoilers and the
+scars; the loudspeaker masts stay exempt (inbox #684 in coral-lark), the region doors deny nothing
+(a door costs by design), and the seals and the region wall's bodies are stood before any row is judged, so they are
+part of what a row is judged among. `EventDef.validate()` holds the catalogue to the far column's distance: a
+row that comes down a sidewalk toward her on foot, slower than she walks, has a line reach under the distance
+from a sidewalk's curb edge to the far column (`EventDef.WAY_ACROSS_REACH_BOUND`).
 
 ### Nothing takes the sidewalk a route is walked along
 

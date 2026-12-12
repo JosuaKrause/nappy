@@ -21,6 +21,9 @@ const CLEAN := Vector2i(1, 1)
 class _Seen extends DawnContext:
 	var tiles: Array[Vector2i] = []
 	var refused := {}
+	## Whether every row that counts against a line is refused wherever it stands, as a park whose
+	## every tile lies against a junction box that row would take the way across at.
+	var refuses_loud_rows := false
 
 	## Overrides DawnContext.seen_from.
 	func seen_from(_block: Vector2i) -> Array[Vector2i]:
@@ -28,6 +31,8 @@ class _Seen extends DawnContext:
 
 	## Overrides DawnContext.keeps_the_routes.
 	func keeps_the_routes(plan: EventPlan) -> bool:
+		if refuses_loud_rows and plan.counts_against_the_line():
+			return false
 		return not refused.has(map().world_to_tile(plan.placed_at()))
 
 func run(t: TestRunner) -> void:
@@ -40,6 +45,21 @@ func run(t: TestRunner) -> void:
 	_test_the_grid_is_the_same_with_and_without_it(t, map, lot, without)
 	_test_a_grid_spoiler_on_the_tile_it_is_seen_from_leaves_nothing_more(t, map, without)
 	_test_the_thing_stands_where_the_routes_allow_it(t, map, lot, without)
+	_test_a_cell_no_loud_row_stands_in_keeps_a_row_that_counts_against_no_line(t, map, without)
+
+## **A cell whose every tile refuses the loud rows keeps a spoiler**, a row that counts against no line
+## (a flock of pigeons): the park is shut by what is placed in it (PLAYTEST-140 8) wherever a row of the
+## pool stands in the cell, and the way across the street a loud row would take is kept.
+func _test_a_cell_no_loud_row_stands_in_keeps_a_row_that_counts_against_no_line(t: TestRunner,
+		map: CityMap, without: Array[Array]) -> void:
+	var none: Array[Vector2i] = []
+	var planned := _planned(map, none, {}, true)
+	var quiet := true
+	for stood in planned:
+		quiet = quiet and not Shipped.rows().by_id(stood[0]).has_a_line_to_avoid()
+	t.check(not without.is_empty() and not planned.is_empty() and quiet,
+			"with every loud row refused the park keeps spoilers that count against no line (%d of %d)"
+			% [planned.size(), without.size()])
 
 ## Two one-block parks on a street map with a home, as the generator's calm blocks are planned.
 func _map_with_two_parks() -> CityMap:
@@ -58,7 +78,8 @@ func _map_with_two_parks() -> CityMap:
 
 ## What the phase stands in the used park, as `[row id, tile]` in the order it stands them, when the park
 ## is seen from `tiles` and `refused` tiles keep no body.
-func _planned(map: CityMap, tiles: Array[Vector2i], refused: Dictionary) -> Array[Array]:
+func _planned(map: CityMap, tiles: Array[Vector2i], refused: Dictionary,
+		refuses_loud_rows := false) -> Array[Array]:
 	var used: Array[Vector2i] = [USED]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
@@ -67,6 +88,7 @@ func _planned(map: CityMap, tiles: Array[Vector2i], refused: Dictionary) -> Arra
 	context.use_the_run([], [], 0)
 	context.tiles = tiles
 	context.refused = refused
+	context.refuses_loud_rows = refuses_loud_rows
 	DawnSpoilers.new().run(context)
 	var found: Array[Array] = []
 	for plan in context.events().placements():
