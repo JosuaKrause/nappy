@@ -658,11 +658,13 @@ lint_queue_layout() {
 # Every evidence folder has a README or manifest and a true footprint count
 # (tools/check_evidence_folders.py, under the host's python3, reading the folders from git). On a full
 # lint it reads every folder; given files, the folders of those of them under docs/evidence/. In a pull
-# request's CI run (GITHUB_BASE_REF set) it also sizes the files the pull request changed, whose blobs a
-# partial clone fetches.
+# request's CI run (GITHUB_BASE_REF set, and origin/$GITHUB_BASE_REF a commit of this checkout) it also
+# sizes the files the pull request changed, whose blobs a partial clone fetches.
 lint_evidence_folders() {
     local targets=() flags=() f out status
-    [[ -n "${GITHUB_BASE_REF:-}" ]] && flags+=(--base "origin/${GITHUB_BASE_REF}")
+    if [[ -n "${GITHUB_BASE_REF:-}" ]] && git rev-parse --verify -q "origin/${GITHUB_BASE_REF}^{commit}" >/dev/null 2>&1; then
+        flags+=(--base "origin/${GITHUB_BASE_REF}")
+    fi
     if [[ $# -gt 0 ]]; then
         for f in "$@"; do
             case "$f" in
