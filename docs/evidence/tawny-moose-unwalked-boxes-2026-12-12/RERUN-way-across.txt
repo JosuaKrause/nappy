@@ -1,0 +1,66 @@
+route-rule design (WayAcrossRule): how each number was made, and how to make it again
+=====================================================================================
+
+Everything runs in a worktree of the repo, headless, one Godot at a time. Nothing here is committed.
+Measured on main at 027805d4f.
+
+D  = .claude/briefs/designs/gentle-badger/route-rule   (this folder's parent)
+GB = .claude/briefs/designs/gentle-badger/probes        (gentle-badger's probes: probe-only.patch, count.js)
+
+1. The scratch hook (never committed; taken off with git apply -R)
+
+   probes/experiments-way-across.patch
+       src/events/model/street_invalidation.gd   appends the prototype rule after RouteLineRule where EXP_WAY is
+                                                 set ("both" or "walked"); zz_way() and zz_line() hand the two
+                                                 rules to the dawn's context
+       src/events/model/dawn_context.gd          keeps_the_routes() asks a spoiler or a scar the two line
+                                                 questions where EXP_WAY_SPOILERS is 1 (any other value but 0:
+                                                 the way across alone), and notes each plan it lets stand where
+                                                 a probe asks (the "zz_unjudged" meta)
+   With neither variable set nothing main does changes.
+
+       git -C <worktree> apply $D/probes/experiments-way-across.patch
+       cp $D/probes/zz_way_across_*.gd <worktree>/tests/probes/
+       ... the runs ...
+       git -C <worktree> apply -R $D/probes/experiments-way-across.patch
+       rm <worktree>/tests/probes/zz_way_across_*
+
+   The prototype's settings, where the hook makes it: EXP_WAY (both|walked), EXP_WAY_COLS (0, 2 or 8; 2 unset),
+   EXP_WAY_EITHER=1, EXP_WAY_PHANTOMS=1.
+
+2. The runs (each from the worktree; times are this machine's, under load)
+
+   tools/test.sh probes/zz_way_across_arith.gd                                     > runs/way-across-arith.txt   (seconds)
+   ZW_DAYS=1:14 ZW_SEEDS=40 tools/test.sh probes/zz_way_across_cost.gd              > runs/way-across-cost-40.txt  (35 min)
+       made with the first form of the hook, in which a spoiler was asked the way across only; today's hook
+       gives that with ZW_SPOILERS=way
+   ZS_SEEDS=4 ZS_DAYS=1:14 tools/test.sh probes/zz_way_across_sent.gd               > runs/way-across-sent.txt     (1 min)
+   ZX_DAYS=2:2 ZX_SEEDS=12 tools/test.sh probes/zz_way_across_cut.gd                > runs/way-across-cut-day-2.txt
+   ZX_DAYS=5:5 ZX_SEEDS=26 tools/test.sh probes/zz_way_across_cut.gd                > runs/way-across-cut-day-5.txt
+   ZW_DAYS=2:2 ZW_SEEDS=120 ZW_VARIANTS=both2 tools/test.sh probes/zz_way_across_cost.gd
+                                                                                    > runs/way-across-spoilers-day-2.txt (7 min)
+   ZW_DAYS=1:14 ZW_SEEDS=40 ZW_AFTER=none ZW_VARIANTS=both2,masts2 tools/test.sh probes/zz_way_across_cost.gd
+                                                                                    > runs/way-across-masts.txt
+   ZW_DAYS=1:14 ZW_SEEDS=12 ZW_VARIANTS=both2 ZW_WORKED=7 tools/test.sh probes/zz_way_across_cost.gd
+                                                                                    > runs/way-across-worked.txt
+   ZW_DAYS=1:1 ZW_SEEDS=40 ZW_AFTER=none ZW_VARIANTS=both2 ZW_PRINT_UNWALKED=1 tools/test.sh probes/zz_way_across_cost.gd
+                                                                                    > runs/way-across-unwalked-day-1.txt
+   probes/chain-runs2.sh <worktree> $D/probes $GB        the cut, spoiler and mast runs and then the gate, in order
+   probes/chain-way.sh <worktree> $D/probes/runs         the gate alone: gentle-badger's probe-only.patch applied,
+                                                         EXP_WAY=both EXP_WAY_SPOILERS=1 EXP_CORNER=diag WALK_DAY=1
+                                                         WALK_MODES=HIS, the ranges 1:150, 1000:1149, 1150:1299
+                                                         (runs/d1-way-his-*.txt)
+
+3. The counts
+
+   ZW lines are "ZW <day> <main|rule> <key ...> <count>", summed over the day's cities:
+       <reading> lines | no-way | no-way-by <what decides> | no-way-side <box kind> <walked|unwalked>
+       <reading> rows-the-rule-refuses <row|ALL> | taker <class> <row> | pieces <kind> | line-cut <kind> <cause>
+       placed | on-route | stream-sum | screen-sum <row|ALL>, cells, stream-most, screen-most
+       walls-by-distance <band>, walls-by-distance-row <row> <band>
+       refusals <row> (the prototype's), fewer-in-a-city / more-in-a-city <row> (net by city and row)
+       areas-with-a-spoiler, spoilers-and-scars, placed-as-a-spoiler-or-scar <row>
+   readings: both2 (the design), walked2, both0 (corners alone), both8 (whole far sidewalk), either2,
+   walked0, phantoms2 (boxes no route crosses asked too), masts2 (the masts counted).
+   Sum a key over the days with:  grep "^ZW " <file> | awk '{k=""; for(i=3;i<NF;i++) k=k" "$i; s[k]+=$NF} END {for(k in s) print s[k], k}' | sort -k2
+   The gate:  node $GB/count.js gate runs/d1-way-his-*.txt

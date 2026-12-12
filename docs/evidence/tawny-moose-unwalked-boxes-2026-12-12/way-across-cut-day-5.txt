@@ -1,0 +1,39 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+ZX day 5 seed 4 junction (3, 5) | box tiles 36, carrying a route 0 | survives with nothing standing false | near 1 | alone restores: none | arm (3, 4, 1) walked-open 12 (a band is 16) of which carry a route 8, on the tree true; | mouth [(41, 64), (41, 65)]
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+ZX day 5 seed 7 junction (3, 8) | box tiles 36, carrying a route 0 | survives with nothing standing false | near 0 | alone restores: none | arm (3, 8, 1) walked-open 12 (a band is 16) of which carry a route 12, on the tree true; | mouth [(41, 120), (41, 121)]
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+ZX day 5 seed 10 junction (5, 2) | box tiles 36, carrying a route 36 | survives with nothing standing false | near 0 | alone restores: none | arm (5, 2, 0) walked-open 12 (a band is 16) of which carry a route 8, on the tree true; arm (4, 2, 0) walked-open 32 (a band is 16) of which carry a route 32, on the tree true; arm (5, 2, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (5, 1, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | mouth [(80, 34), (81, 34)]
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+ZX day 5 seed 14 junction (6, 7) | box tiles 36, carrying a route 28 | survives with nothing standing false | near 3 | alone restores: none | arm (6, 7, 0) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (5, 7, 0) walked-open 16 (a band is 16) of which carry a route 4, on the tree true; arm (6, 7, 1) walked-open 12 (a band is 16) of which carry a route 12, on the tree true; arm (6, 6, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | mouth [(82, 104), (83, 104)] mouth [(83, 106), (83, 107)]
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+ZX day 5 seed 23 junction (1, 7) | box tiles 36, carrying a route 4 | survives with nothing standing false | near 2 | alone restores: none | arm (1, 7, 0) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; arm (1, 7, 1) walked-open 12 (a band is 16) of which carry a route 8, on the tree true; arm (1, 6, 1) walked-open 16 (a band is 16) of which carry a route 16, on the tree true; | mouth [(20, 108), (20, 109)]
+[RunState] run started, seed=2
+ZX day 5 seed 24 junction (4, 1) | box tiles 36, carrying a route 0 | survives with nothing standing false | near 0 | alone restores: none | arm (4, 1, 1) walked-open 12 (a band is 16) of which carry a route 8, on the tree true; | mouth [(55, 24), (55, 25)]
+[RunState] run started, seed=2
+-- zz_way_across_cut.gd                   45037 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_way_across_cut.gd. Not a green build.

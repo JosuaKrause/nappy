@@ -1,5 +1,6 @@
 extends RefCounted
-## The lane mover's recycle (`LaneMover`, which every crowd body is), for a walker. A recycle is the
+## The lane mover's recycle (`LaneMover`, which every crowd body is), for a walker, and for the car's
+## record of the junction box it lands in. A recycle is the
 ## mover asking the walker's strategy it is composed of (`WalkerStrategy`) for a lane and placing the
 ## body by the answer, so the two are the part under test together: the heading is the strategy's
 ## roll, and where it comes in is the mover's.
@@ -17,10 +18,13 @@ const SIZE := 8 * Tuning.BLOCK_SIZE + 9 * Tuning.STREET_WIDTH
 const RECYCLES := 40
 ## How many times the one walker is recycled among bodies.
 const RECYCLES_AMONG_BODIES := 600
+## How many times the one car is recycled.
+const CAR_RECYCLES := 200
 
 func run(t: TestRunner) -> void:
 	_test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t)
 	_test_a_recycled_walker_is_never_placed_inside_a_body(t)
+	_test_a_recycled_car_records_the_box_it_holds(t)
 
 ## **A recycled walker is a fresh person walking in from the edge of the field**: each recycle rolls
 ## its lane again, so over the recycles of one seeded walker it comes in along both axes and both
@@ -79,3 +83,36 @@ func _test_a_recycled_walker_is_never_placed_inside_a_body(t: TestRunner) -> voi
 			"over %d recycles among bodies the walker is never placed in one (%d were)"
 			% [RECYCLES_AMONG_BODIES, inside])
 	walker.free()
+
+## **A recycled car tells the day's traffic index which box it holds**, as the morning's draw does, so
+## that the next car placed in the same frame, whose index predates both, sees a box a crossing car
+## holds and keeps clear of it (the cars that cannot stop short of a box are counted in it). Over a run
+## of recycles, each in a frame of its own with the index emptied before it, every one that comes in
+## standing in a box or too close to stop short of one is held across the other arm.
+func _test_a_recycled_car_records_the_box_it_holds(t: TestRunner) -> void:
+	var map := CityMap.new(Vector2i(SIZE, SIZE))
+	map.index_posts()
+	StreetLayout.lay(map)
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var index := TrafficIndex.new()
+	var car := CrowdAgent.new()
+	car.setup(CrowdAgent.Kind.CAR, map, field, 7, 0.0)
+	car.use_crowd_parts(index, null, null, null)
+	var in_a_box := 0
+	var unrecorded := 0
+	for i in CAR_RECYCLES:
+		index.rebuild({})
+		index.rebuild_boxes({})
+		car.lane().be_recycled()
+		var held := car.box_held()
+		if held.z == 0:
+			continue
+		in_a_box += 1
+		var arm := held.z & 3
+		if not index.box_is_held_across(Vector2i(held.x, held.y), 3 - arm):
+			unrecorded += 1
+	t.check(in_a_box > 0, "some of the recycles put the car in a box or at its edge (%d)" % in_a_box)
+	t.check(unrecorded == 0,
+			"each of them records the box the car holds for the next placement (%d of %d did not)"
+			% [unrecorded, in_a_box])
+	car.free()

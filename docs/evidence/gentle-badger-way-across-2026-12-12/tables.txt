@@ -1,0 +1,65 @@
+row | placed main -> rule | on-route main -> rule | stream mean main -> rule | screen mean main -> rule
+ALL | 56319 -> 54996 | 13791 -> 13752 | 8.726 -> 8.484 | 0.951 -> 0.925
+alley_mouse | 1898 -> 1898 | 0 -> 0 | 0.282 -> 0.282 | 0.029 -> 0.029
+alley_robbery | 564 -> 564 | 0 -> 0 | 0.062 -> 0.062 | 0.005 -> 0.005
+busker | 2308 -> 2297 | 0 -> 0 | 0.263 -> 0.261 | 0.018 -> 0.017
+cafe_tables | 9514 -> 9520 | 3245 -> 3248 | 1.759 -> 1.760 | 0.214 -> 0.214
+charging_dog | 1393 -> 1407 | 50 -> 50 | 0.129 -> 0.132 | 0.008 -> 0.008
+chatting_mother | 1962 -> 2004 | 1042 -> 1064 | 0.347 -> 0.355 | 0.051 -> 0.052
+closing_roadblock | 422 -> 422 | 0 -> 0 | 0.029 -> 0.029 | 0.001 -> 0.001
+construction | 2960 -> 2963 | 1086 -> 1087 | 0.538 -> 0.538 | 0.067 -> 0.067
+curfew_announce | 231 -> 231 | 33 -> 33 | 0.019 -> 0.019 | 0.002 -> 0.002
+delivery_van | 2574 -> 2575 | 1489 -> 1490 | 0.427 -> 0.428 | 0.058 -> 0.058
+firefight | 40 -> 40 | 0 -> 0 | 0.002 -> 0.002 | 0.000 -> 0.000
+food_cart | 866 -> 867 | 571 -> 572 | 0.166 -> 0.166 | 0.023 -> 0.023
+homeless_yeller | 5752 -> 4590 | 2004 -> 1916 | 0.863 -> 0.650 | 0.105 -> 0.081
+ice_cream_van | 1553 -> 1500 | 0 -> 0 | 0.260 -> 0.247 | 0.018 -> 0.018
+leaf_blower | 4884 -> 4636 | 0 -> 0 | 0.769 -> 0.727 | 0.057 -> 0.053
+loudspeaker | 2292 -> 2292 | 219 -> 219 | 0.160 -> 0.160 | 0.015 -> 0.015
+market_stall | 4060 -> 4058 | 1388 -> 1387 | 0.777 -> 0.777 | 0.095 -> 0.095
+night_raid | 40 -> 40 | 0 -> 0 | 0.003 -> 0.002 | 0.000 -> 0.000
+pigeon_flock | 4719 -> 4807 | 1177 -> 1200 | 0.662 -> 0.679 | 0.074 -> 0.076
+playground | 1697 -> 1697 | 0 -> 0 | 0.351 -> 0.351 | 0.028 -> 0.028
+poster_crew_square | 31 -> 31 | 0 -> 0 | 0.004 -> 0.004 | 0.000 -> 0.000
+protest | 1360 -> 1359 | 0 -> 0 | 0.071 -> 0.071 | 0.001 -> 0.001
+repair_van | 1186 -> 1186 | 719 -> 719 | 0.199 -> 0.199 | 0.027 -> 0.027
+reversing_lorry | 902 -> 902 | 0 -> 0 | 0.065 -> 0.065 | 0.002 -> 0.002
+roadblock | 2220 -> 2219 | 768 -> 767 | 0.339 -> 0.339 | 0.039 -> 0.039
+squirrels | 891 -> 891 | 0 -> 0 | 0.178 -> 0.178 | 0.014 -> 0.014
+cells 321554 321554
+walls: {"main walls-by-distance 1-2":6940,"main walls-by-distance 15-22":1900,"main walls-by-distance 23+":3034,"main walls-by-distance 3-4":8959,"main walls-by-distance 5-6":2490,"main walls-by-distance 7-8":1887,"main walls-by-distance 9-14":4281,"main walls-by-distance in-the-box":380,"rule walls-by-distance 1-2":6761,"rule walls-by-distance 15-22":1900,"rule walls-by-distance 23+":3034,"rule walls-by-distance 3-4":9005,"rule walls-by-distance 5-6":2545,"rule walls-by-distance 7-8":1919,"rule walls-by-distance 9-14":4283,"rule walls-by-distance in-the-box":158}
+spoilers: {"main spoilers-of-a-used-area busker":96,"main spoilers-of-a-used-area cafe_tables":6,"main spoilers-of-a-used-area chatting_mother":1,"main spoilers-of-a-used-area construction":9,"main spoilers-of-a-used-area food_cart":1,"main spoilers-of-a-used-area homeless_yeller":7,"main spoilers-of-a-used-area ice_cream_van":10,"main spoilers-of-a-used-area leaf_blower":94,"main spoilers-of-a-used-area market_stall":5,"main spoilers-of-a-used-area pigeon_flock":53,"main spoilers-of-a-used-area repair_van":2,"rule spoilers-of-a-used-area busker":85,"rule spoilers-of-a-used-area cafe_tables":5,"rule spoilers-of-a-used-area chatting_mother":1,"rule spoilers-of-a-used-area construction":9,"rule spoilers-of-a-used-area food_cart":1,"rule spoilers-of-a-used-area homeless_yeller":6,"rule spoilers-of-a-used-area ice_cream_van":9,"rule spoilers-of-a-used-area leaf_blower":81,"rule spoilers-of-a-used-area market_stall":4,"rule spoilers-of-a-used-area pigeon_flock":75,"rule spoilers-of-a-used-area repair_van":2}
+refuses: {"main rows-the-rule-refuses ALL":2171,"main rows-the-rule-refuses homeless_yeller":1279,"main rows-the-rule-refuses leaf_blower":506,"main rows-the-rule-refuses market_stall":9,"main rows-the-rule-refuses busker":20,"main rows-the-rule-refuses ice_cream_van":325,"main rows-the-rule-refuses cafe_tables":10,"main rows-the-rule-refuses reversing_lorry":6,"main rows-the-rule-refuses construction":4,"main rows-the-rule-refuses roadblock":3,"main rows-the-rule-refuses night_raid":4,"main rows-the-rule-refuses firefight":5}
+
+{
+ "main": {
+  "lines": 110828,
+  "noway": 2761,
+  "cut": 97,
+  "placed": 56319,
+  "onroute": 13791,
+  "days": 560,
+  "used": 40,
+  "spoiled": 40,
+  "refuses": 2171,
+  "by": {
+   "main no-way-by judged-or-spoiler": 2655,
+   "main no-way-by several-rows": 64,
+   "main no-way-by the-citys-own-ground": 42
+  }
+ },
+ "rule": {
+  "lines": 110898,
+  "noway": 42,
+  "cut": 69,
+  "placed": 54996,
+  "onroute": 13752,
+  "days": 560,
+  "used": 40,
+  "spoiled": 40,
+  "refuses": 0,
+  "by": {
+   "rule no-way-by the-citys-own-ground": 42
+  }
+ }
+}

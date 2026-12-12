@@ -455,7 +455,7 @@ func line_version() -> int:
 ##   on her route, are exempt too (inbox #684 in coral-lark, "Exempt like fixed masts"), because a mast's field
 ##   reaches the junction box at the end of whatever street it stands on, so held to the line it
 ##   would have almost no place on a route tree. A mast is asked none of the rules that keep a line
-##   along her routes (`RouteLineRule`, `RouteSidewalkRule._leaves_the_routes_sidewalk_open`,
+##   along her routes (`RouteLineRule`, `WayAcrossRule`, `RouteSidewalkRule._leaves_the_routes_sidewalk_open`,
 ##   `PacingOpeningRule._leaves_a_pacing_beats_opening` and the cost half of `RouteGroundRule`). What every mast keeps is its site check (`MastSites.is_eligible()`: off the home
 ##   street and a calm interior), door clearance, the unused calm, spacing and a way out.
 ## - **`Role.SCENERY`** (`pigeon_flock`) is free already — *"flocks are basically free already, don't

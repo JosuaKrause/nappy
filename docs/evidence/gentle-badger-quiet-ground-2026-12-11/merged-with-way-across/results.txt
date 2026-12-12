@@ -1,0 +1,38 @@
+=== The branch with main (fd874a678, which holds the way-across rule) merged in, against main with its way-across rule; day 1, 450 seeds (1-150, 1000-1299); each block names its command
+
+=== 1. The gate (node count.js gate on the branch's run, then on main's): walks, walks with a leaf blower's noise over the decay from his thought going up to 3 s after and no leaf blower thought before it, and the silent landings anywhere on the walk
+branch LINE walks 450 gate walks 0 over 10 points 0 silent landings on the whole walk 25 on 25 walks, over 10 points 7
+branch CROSSING walks 450 gate walks 0 over 10 points 0 silent landings on the whole walk 28 on 28 walks, over 10 points 7
+branch HIS walks 450 gate walks 0 over 10 points 0 silent landings on the whole walk 25 on 25 walks, over 10 points 7
+main LINE walks 450 gate walks 1 over 10 points 1 silent landings on the whole walk 67 on 66 walks, over 10 points 21
+main's his-side and crossing walkers were not rerun here; the way-across pull request's gate.json (docs/evidence/gentle-badger-way-across-2026-12-12/) gives the his-side walker 36 of 450 on main.
+
+=== 2. Day 2, line walker, 450 seeds: walks whose SHOWS, GRAZE and DOGTHOUGHT lines are main's (node count.js same <branch> -- <main>)
+{"compared":450,"same":450,"differ":0,"which":[]}
+
+=== 3. Day 1, line walker: the same against main
+compared 450 same 344 differ 106
+
+=== 4. Dog walker sent more than 0.3 s after the mark (node count.js sent), the branch's line walker, then main's
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 0: none; never sent: none
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 2: 1108 (3.0 s), 1142 (3.0 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 4: 1179 (3.0 s), 1197 (3.0 s), 1210 (3.0 s), 1252 (3.0 s); never sent: none
+main:
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 1: 27 (3.4 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 3: 1108 (3.0 s), 1129 (3.4 s), 1142 (3.0 s); never sent: none
+DOGSENTSUMMARY day 1 [bare] LINE, 150 walks: sent on 150; sent more than 0.3 s after the mark on 6: 1179 (3.0 s), 1197 (3.0 s), 1210 (3.0 s), 1252 (3.0 s), 1266 (3.4 s), 1279 (3.4 s); never sent: none
+
+=== 5. Density (node count.js placed): plans the dawn places a seed, and the row totals over 450 dawns that differ
+dawn plans a seed: main 362.95 branch 362.63 ; rows drawn during the walk a seed: main 21.87 branch 22.54
+cafe_tables main 26905 branch 26914
+chatting_mother main 709 branch 710
+delivery_van main 22945 branch 22946
+homeless_yeller main 2339 branch 2319
+leaf_blower main 3229 branch 3087
+market_stall main 24143 branch 24150
+
+=== 6. The dawn's quiet ground (tests/probes/gentle_badger_quiet_ground.gd; QUIET_SEEDS 1:150, 1000:1149, 1150:1299, then QUIET_GROW=200 QUIET_SEEDS=1:25; the QUIETTOTAL lines)
+QUIETTOTAL seeds 150 placed 14996 loud_on_quiet_ground 0 by row {  }
+QUIETTOTAL seeds 150 placed 14736 loud_on_quiet_ground 0 by row {  }
+QUIETTOTAL seeds 150 placed 14565 loud_on_quiet_ground 0 by row {  }
+QUIETTOTAL seeds 25 placed 2480 loud_on_quiet_ground 132 by row { "lesson market_stall": 35, "lesson homeless_yeller": 34, "other cafe_tables": 35, "other leaf_blower": 28 }

@@ -1228,6 +1228,15 @@ func validate() -> bool:
 	if not _thought.is_declared():
 		push_error("event '%s' does not declare its thought (`row.thought(ThoughtSpec....)`): a to-avoid, a harmless one or none" % _id)
 		return false
+	# **A row that comes down a sidewalk toward her on foot, slower than she walks, is heard from no
+	# line of hers at the far column** (`WAY_ACROSS_REACH_BOUND`): `WayAcrossRule` names the place she
+	# steps across to by the lattice and carries no row's id, so a slow row down her line that grew
+	# past the bound fails here instead of quietly falling outside the rule.
+	if is_heard_at_the_far_column():
+		push_error(("event '%s' comes down a sidewalk on foot slower than she walks with a line reach "
+				% _id) + "of %.1fpx, not under the %.1fpx from a sidewalk's curb edge to the far column" % [
+				line_reach(), WAY_ACROSS_REACH_BOUND])
+		return false
 	# **A row that raises a thought says what she calls the thing** (`ThoughtSpec.called()`), or the thought
 	# would name nothing.
 	if _thought.raises() and _thought.called_as() == &"":
@@ -2028,6 +2037,19 @@ const _THE_FAR_LANE := float((Tuning.SIDEWALK_WIDTH - 1) * Tuning.TILE_SIZE)
 ## to get past is itself billed.
 func reaches_the_far_lane() -> bool:
 	return line_reach() >= _THE_FAR_LANE
+
+## **Whether a row that comes down a sidewalk toward her on foot, slower than she walks, is heard at the
+## far column of her line** (`WAY_ACROSS_REACH_BOUND`): it is sent ahead of her or comes down her line,
+## does not keep to the carriageway, and its line reach is not under the bound. `validate()` refuses it.
+func is_heard_at_the_far_column() -> bool:
+	return (is_sent_ahead() or comes_down_her_line()) and not keeps_to_the_carriageway() \
+			and speed() < Tuning.WALK_SPEED and line_reach() >= WAY_ACROSS_REACH_BOUND
+
+## The distance from a sidewalk's curb edge to the middle of the column against the buildings across
+## the street (`WayAcrossRule`'s far column), in px: what a row slower than she is that comes down her
+## sidewalk on foot must stay under (`validate()`), so that the far column is out of its reach from
+## every line of hers.
+const WAY_ACROSS_REACH_BOUND := (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH - 0.5) * Tuning.TILE_SIZE
 
 ## How far a row denies ground: **the disc it charges for**, `obstructs_within()` wherever it has a
 ## body, the larger of the two where both apply. A row that neither charges nor obstructs (the
