@@ -1,0 +1,253 @@
+ZQ 1 pieces 2834
+ZQ 1 pieces a seal reaches (counts against the line within its line reach) 803
+ZQ 1 pieces a wall body reaches 0
+ZQ 1 pieces a way across is lost on with only the seals standing 0
+ZQ 1 pieces a way across is lost on with seals and wall standing 0
+ZQ 1 pieces her line fails on with nothing standing 0
+ZQ 1 pieces her line fails on with only the seals standing 0
+ZQ 1 pieces her line fails on with only the wall standing 0
+ZQ 1 pieces her line fails on with seals and wall standing 0
+ZQ 1 seal rows reaching a piece: burst_water_main 240
+ZQ 1 seal rows reaching a piece: cafe_tables 305
+ZQ 1 seal rows reaching a piece: fallen_tree 16
+ZQ 1 seal rows reaching a piece: market_stall 340
+ZQ 1 seal rows reaching a piece: moving_van 10
+ZQ 1 seal rows reaching a piece: scaffolding 113
+ZQ 1 seal rows reaching a piece: skip 8
+ZQ 1 seal rows reaching a piece: works_fence 8
+ZQ 1 seals planned 11529
+ZQ 2 pieces 2628
+ZQ 2 pieces a seal reaches (counts against the line within its line reach) 722
+ZQ 2 pieces a wall body reaches 0
+ZQ 2 pieces a way across is lost on with only the seals standing 0
+ZQ 2 pieces a way across is lost on with seals and wall standing 0
+ZQ 2 pieces her line fails on with nothing standing 0
+ZQ 2 pieces her line fails on with only the seals standing 0
+ZQ 2 pieces her line fails on with only the wall standing 0
+ZQ 2 pieces her line fails on with seals and wall standing 0
+ZQ 2 seal rows reaching a piece: burst_water_main 152
+ZQ 2 seal rows reaching a piece: cafe_tables 259
+ZQ 2 seal rows reaching a piece: car_accident 131
+ZQ 2 seal rows reaching a piece: construction 136
+ZQ 2 seal rows reaching a piece: fallen_tree 11
+ZQ 2 seal rows reaching a piece: market_stall 231
+ZQ 2 seal rows reaching a piece: moving_van 6
+ZQ 2 seal rows reaching a piece: scaffolding 2
+ZQ 2 seal rows reaching a piece: skip 2
+ZQ 2 seal rows reaching a piece: works_fence 10
+ZQ 2 seals planned 11490
+ZQ 3 pieces 2759
+ZQ 3 pieces a seal reaches (counts against the line within its line reach) 763
+ZQ 3 pieces a wall body reaches 0
+ZQ 3 pieces a way across is lost on with only the seals standing 0
+ZQ 3 pieces a way across is lost on with seals and wall standing 0
+ZQ 3 pieces her line fails on with nothing standing 0
+ZQ 3 pieces her line fails on with only the seals standing 0
+ZQ 3 pieces her line fails on with only the wall standing 0
+ZQ 3 pieces her line fails on with seals and wall standing 0
+ZQ 3 seal rows reaching a piece: burst_water_main 166
+ZQ 3 seal rows reaching a piece: cafe_tables 309
+ZQ 3 seal rows reaching a piece: car_accident 158
+ZQ 3 seal rows reaching a piece: fallen_tree 19
+ZQ 3 seal rows reaching a piece: market_stall 308
+ZQ 3 seal rows reaching a piece: works_fence 17
+ZQ 3 seals planned 11092
+ZQ 4 pieces 2847
+ZQ 4 pieces a seal reaches (counts against the line within its line reach) 839
+ZQ 4 pieces a wall body reaches 0
+ZQ 4 pieces a way across is lost on with only the seals standing 0
+ZQ 4 pieces a way across is lost on with seals and wall standing 0
+ZQ 4 pieces her line fails on with nothing standing 0
+ZQ 4 pieces her line fails on with only the seals standing 0
+ZQ 4 pieces her line fails on with only the wall standing 0
+ZQ 4 pieces her line fails on with seals and wall standing 0
+ZQ 4 seal rows reaching a piece: burnt_out_car 141
+ZQ 4 seal rows reaching a piece: burst_water_main 140
+ZQ 4 seal rows reaching a piece: cafe_tables 223
+ZQ 4 seal rows reaching a piece: car_accident 157
+ZQ 4 seal rows reaching a piece: collapsed_frontage 143
+ZQ 4 seal rows reaching a piece: construction 3
+ZQ 4 seal rows reaching a piece: fallen_tree 12
+ZQ 4 seal rows reaching a piece: market_stall 279
+ZQ 4 seal rows reaching a piece: works_fence 5
+ZQ 4 seals planned 11982
+ZQ 5 pieces 2795
+ZQ 5 pieces a seal reaches (counts against the line within its line reach) 837
+ZQ 5 pieces a wall body reaches 0
+ZQ 5 pieces a way across is lost on with only the seals standing 0
+ZQ 5 pieces a way across is lost on with seals and wall standing 0
+ZQ 5 pieces her line fails on with nothing standing 0
+ZQ 5 pieces her line fails on with only the seals standing 0
+ZQ 5 pieces her line fails on with only the wall standing 0
+ZQ 5 pieces her line fails on with seals and wall standing 0
+ZQ 5 seal rows reaching a piece: burnt_out_car 133
+ZQ 5 seal rows reaching a piece: burst_water_main 161
+ZQ 5 seal rows reaching a piece: cafe_tables 235
+ZQ 5 seal rows reaching a piece: car_accident 153
+ZQ 5 seal rows reaching a piece: collapsed_frontage 150
+ZQ 5 seal rows reaching a piece: construction 3
+ZQ 5 seal rows reaching a piece: fallen_tree 9
+ZQ 5 seal rows reaching a piece: market_stall 226
+ZQ 5 seal rows reaching a piece: works_fence 8
+ZQ 5 seals planned 12106
+ZQ 6 pieces 2851
+ZQ 6 pieces a seal reaches (counts against the line within its line reach) 808
+ZQ 6 pieces a wall body reaches 0
+ZQ 6 pieces a way across is lost on with only the seals standing 0
+ZQ 6 pieces a way across is lost on with seals and wall standing 0
+ZQ 6 pieces her line fails on with nothing standing 0
+ZQ 6 pieces her line fails on with only the seals standing 0
+ZQ 6 pieces her line fails on with only the wall standing 0
+ZQ 6 pieces her line fails on with seals and wall standing 0
+ZQ 6 seal rows reaching a piece: burnt_out_car 140
+ZQ 6 seal rows reaching a piece: burst_water_main 149
+ZQ 6 seal rows reaching a piece: cafe_tables 220
+ZQ 6 seal rows reaching a piece: car_accident 129
+ZQ 6 seal rows reaching a piece: collapsed_frontage 142
+ZQ 6 seal rows reaching a piece: fallen_tree 12
+ZQ 6 seal rows reaching a piece: market_stall 237
+ZQ 6 seal rows reaching a piece: works_fence 6
+ZQ 6 seals planned 12146
+ZQ 7 pieces 2981
+ZQ 7 pieces a seal reaches (counts against the line within its line reach) 847
+ZQ 7 pieces a wall body reaches 0
+ZQ 7 pieces a way across is lost on with only the seals standing 0
+ZQ 7 pieces a way across is lost on with seals and wall standing 0
+ZQ 7 pieces her line fails on with nothing standing 0
+ZQ 7 pieces her line fails on with only the seals standing 0
+ZQ 7 pieces her line fails on with only the wall standing 0
+ZQ 7 pieces her line fails on with seals and wall standing 0
+ZQ 7 seal rows reaching a piece: burnt_out_car 123
+ZQ 7 seal rows reaching a piece: burst_water_main 134
+ZQ 7 seal rows reaching a piece: cafe_tables 261
+ZQ 7 seal rows reaching a piece: car_accident 150
+ZQ 7 seal rows reaching a piece: collapsed_frontage 133
+ZQ 7 seal rows reaching a piece: construction 6
+ZQ 7 seal rows reaching a piece: fallen_tree 16
+ZQ 7 seal rows reaching a piece: market_stall 255
+ZQ 7 seal rows reaching a piece: works_fence 4
+ZQ 7 seals planned 11931
+ZQ 8 pieces 2645
+ZQ 8 pieces a seal reaches (counts against the line within its line reach) 781
+ZQ 8 pieces a wall body reaches 0
+ZQ 8 pieces a way across is lost on with only the seals standing 0
+ZQ 8 pieces a way across is lost on with seals and wall standing 0
+ZQ 8 pieces her line fails on with nothing standing 0
+ZQ 8 pieces her line fails on with only the seals standing 0
+ZQ 8 pieces her line fails on with only the wall standing 0
+ZQ 8 pieces her line fails on with seals and wall standing 0
+ZQ 8 seal rows reaching a piece: burnt_out_car 118
+ZQ 8 seal rows reaching a piece: burst_water_main 174
+ZQ 8 seal rows reaching a piece: cafe_tables 227
+ZQ 8 seal rows reaching a piece: car_accident 136
+ZQ 8 seal rows reaching a piece: collapsed_frontage 129
+ZQ 8 seal rows reaching a piece: fallen_tree 15
+ZQ 8 seal rows reaching a piece: market_stall 227
+ZQ 8 seal rows reaching a piece: works_fence 2
+ZQ 8 seals planned 12451
+ZQ 9 pieces 2595
+ZQ 9 pieces a seal reaches (counts against the line within its line reach) 358
+ZQ 9 pieces a wall body reaches 516
+ZQ 9 pieces a way across is lost on with only the seals standing 0
+ZQ 9 pieces a way across is lost on with seals and wall standing 0
+ZQ 9 pieces her line fails on with nothing standing 0
+ZQ 9 pieces her line fails on with only the seals standing 0
+ZQ 9 pieces her line fails on with only the wall standing 0
+ZQ 9 pieces her line fails on with seals and wall standing 0
+ZQ 9 seal rows reaching a piece: burnt_out_car 63
+ZQ 9 seal rows reaching a piece: burst_water_main 62
+ZQ 9 seal rows reaching a piece: cafe_tables 76
+ZQ 9 seal rows reaching a piece: car_accident 40
+ZQ 9 seal rows reaching a piece: collapsed_frontage 67
+ZQ 9 seal rows reaching a piece: fallen_tree 2
+ZQ 9 seal rows reaching a piece: market_stall 80
+ZQ 9 seal rows reaching a piece: works_fence 3
+ZQ 9 seals planned 5648
+ZQ 10 pieces 2420
+ZQ 10 pieces a seal reaches (counts against the line within its line reach) 337
+ZQ 10 pieces a wall body reaches 503
+ZQ 10 pieces a way across is lost on with only the seals standing 0
+ZQ 10 pieces a way across is lost on with seals and wall standing 0
+ZQ 10 pieces her line fails on with nothing standing 0
+ZQ 10 pieces her line fails on with only the seals standing 0
+ZQ 10 pieces her line fails on with only the wall standing 0
+ZQ 10 pieces her line fails on with seals and wall standing 0
+ZQ 10 seal rows reaching a piece: burnt_out_car 52
+ZQ 10 seal rows reaching a piece: burst_water_main 50
+ZQ 10 seal rows reaching a piece: cafe_tables 88
+ZQ 10 seal rows reaching a piece: car_accident 48
+ZQ 10 seal rows reaching a piece: collapsed_frontage 43
+ZQ 10 seal rows reaching a piece: fallen_tree 6
+ZQ 10 seal rows reaching a piece: market_stall 75
+ZQ 10 seal rows reaching a piece: works_fence 2
+ZQ 10 seals planned 5751
+ZQ 11 pieces 2222
+ZQ 11 pieces a seal reaches (counts against the line within its line reach) 300
+ZQ 11 pieces a wall body reaches 456
+ZQ 11 pieces a way across is lost on with only the seals standing 0
+ZQ 11 pieces a way across is lost on with seals and wall standing 0
+ZQ 11 pieces her line fails on with nothing standing 0
+ZQ 11 pieces her line fails on with only the seals standing 0
+ZQ 11 pieces her line fails on with only the wall standing 0
+ZQ 11 pieces her line fails on with seals and wall standing 0
+ZQ 11 seal rows reaching a piece: burnt_out_car 50
+ZQ 11 seal rows reaching a piece: burst_water_main 47
+ZQ 11 seal rows reaching a piece: cafe_tables 60
+ZQ 11 seal rows reaching a piece: car_accident 62
+ZQ 11 seal rows reaching a piece: collapsed_frontage 45
+ZQ 11 seal rows reaching a piece: market_stall 82
+ZQ 11 seal rows reaching a piece: works_fence 1
+ZQ 11 seals planned 5905
+ZQ 12 pieces 2251
+ZQ 12 pieces a seal reaches (counts against the line within its line reach) 316
+ZQ 12 pieces a wall body reaches 446
+ZQ 12 pieces a way across is lost on with only the seals standing 0
+ZQ 12 pieces a way across is lost on with seals and wall standing 0
+ZQ 12 pieces her line fails on with nothing standing 0
+ZQ 12 pieces her line fails on with only the seals standing 0
+ZQ 12 pieces her line fails on with only the wall standing 0
+ZQ 12 pieces her line fails on with seals and wall standing 0
+ZQ 12 seal rows reaching a piece: barricade 45
+ZQ 12 seal rows reaching a piece: burnt_out_car 38
+ZQ 12 seal rows reaching a piece: burst_water_main 38
+ZQ 12 seal rows reaching a piece: cafe_tables 72
+ZQ 12 seal rows reaching a piece: car_accident 49
+ZQ 12 seal rows reaching a piece: collapsed_frontage 43
+ZQ 12 seal rows reaching a piece: fallen_tree 4
+ZQ 12 seal rows reaching a piece: market_stall 65
+ZQ 12 seals planned 5835
+ZQ 13 pieces 1959
+ZQ 13 pieces a seal reaches (counts against the line within its line reach) 259
+ZQ 13 pieces a wall body reaches 406
+ZQ 13 pieces a way across is lost on with only the seals standing 0
+ZQ 13 pieces a way across is lost on with seals and wall standing 0
+ZQ 13 pieces her line fails on with nothing standing 0
+ZQ 13 pieces her line fails on with only the seals standing 0
+ZQ 13 pieces her line fails on with only the wall standing 0
+ZQ 13 pieces her line fails on with seals and wall standing 0
+ZQ 13 seal rows reaching a piece: barricade 23
+ZQ 13 seal rows reaching a piece: burnt_out_car 40
+ZQ 13 seal rows reaching a piece: burst_water_main 44
+ZQ 13 seal rows reaching a piece: cafe_tables 60
+ZQ 13 seal rows reaching a piece: car_accident 35
+ZQ 13 seal rows reaching a piece: collapsed_frontage 43
+ZQ 13 seal rows reaching a piece: market_stall 52
+ZQ 13 seals planned 6261
+ZQ 14 pieces 2066
+ZQ 14 pieces a seal reaches (counts against the line within its line reach) 265
+ZQ 14 pieces a wall body reaches 447
+ZQ 14 pieces a way across is lost on with only the seals standing 0
+ZQ 14 pieces a way across is lost on with seals and wall standing 0
+ZQ 14 pieces her line fails on with nothing standing 0
+ZQ 14 pieces her line fails on with only the seals standing 0
+ZQ 14 pieces her line fails on with only the wall standing 0
+ZQ 14 pieces her line fails on with seals and wall standing 0
+ZQ 14 seal rows reaching a piece: barricade 46
+ZQ 14 seal rows reaching a piece: burnt_out_car 31
+ZQ 14 seal rows reaching a piece: burst_water_main 36
+ZQ 14 seal rows reaching a piece: cafe_tables 50
+ZQ 14 seal rows reaching a piece: car_accident 35
+ZQ 14 seal rows reaching a piece: collapsed_frontage 28
+ZQ 14 seal rows reaching a piece: fallen_tree 3
+ZQ 14 seal rows reaching a piece: market_stall 64
+ZQ 14 seals planned 6263
