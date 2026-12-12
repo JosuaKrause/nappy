@@ -21,6 +21,7 @@ func run(t: TestRunner) -> void:
 	_test_the_box_round_what_it_measures_from(t)
 	_test_the_box_a_reach_touches_is_inside(t)
 	_test_the_reach_box_starts_where_the_body_stands(t)
+	_test_where_it_is_loud(t)
 
 ## A body of the row `id` as the region planner stands it, at `at`.
 func _sealed(id: String, at := Vector2(320, 320)) -> EventPlan:
@@ -373,3 +374,35 @@ func _test_the_reach_box_starts_where_the_body_stands(t: TestRunner) -> void:
 					outside += 1
 	t.check(touched > 50, "the sweep has rects the roadblock's reach touches (%d)" % touched)
 	t.check(outside == 0, "none of them lies outside the box (%d do)" % outside)
+
+## **Where a plan is loud**: over the walking decay at the top of its pulse (`EventDef.loud_within()`)
+## anywhere on a rect, measured to the rect itself. A plan diagonal from a corner, further from it than
+## its reach but inside the square a reach grows the rect by (what `reach_touches()` reads), is not
+## loud; one beside an edge inside its reach is, and one a pixel past it is not; a row that paces is
+## loud where the middle of a leg passes the rect though its body and both beat ends stand clear.
+func _test_where_it_is_loud(t: TestRunner) -> void:
+	var leaf := Shipped.rows().by_id("leaf_blower")
+	var reach := leaf.loud_within()
+	var ground := Rect2(Vector2(1000, 1000), Vector2(100, 100))
+	t.check(reach > 40.0, "the guard that the leaf blower is loud far enough to tell the cases apart (%.0fpx)" % reach)
+	var corner := EventPlan.new(leaf, ground.end + Vector2.ONE * reach * 0.8)
+	t.check(corner.reach_touches(ground, reach) and not corner.is_loud_on(ground),
+			"a leaf blower diagonal from a corner, past its reach from it, is not loud there though the grown square holds it")
+	var level := ground.get_center().y
+	t.check(EventPlan.new(leaf, Vector2(ground.position.x - reach + 1.0, level)).is_loud_on(ground),
+			"beside an edge, a pixel inside its reach, it is loud")
+	t.check(not EventPlan.new(leaf, Vector2(ground.position.x - reach - 1.0, level)).is_loud_on(ground),
+			"a pixel past its reach it is not")
+	var yeller := Shipped.rows().by_id("homeless_yeller")
+	var beat := yeller.loud_within()
+	t.check(beat > 40.0, "the guard that the man shouting is loud far enough to tell the cases apart (%.0fpx)" % beat)
+	var along := ground.end.y + beat - 10.0
+	var start := Vector2(ground.get_center().x - beat * 3.0, along)
+	var finish := Vector2(ground.get_center().x + beat * 3.0, along)
+	var paces := EventPlan.new(yeller, start, PackedVector2Array([start, finish]))
+	t.check(not EventPlan.new(yeller, start).is_loud_on(ground),
+			"the guard that his body and the beat's ends stand clear of the ground")
+	t.check(paces.is_loud_on(ground), "but pacing past it, the middle of a leg inside his reach, he is loud on it")
+	var quiet := Shipped.rows().by_id("playground")
+	t.check(quiet.loud_within() == 0.0 and not EventPlan.new(quiet, ground.get_center()).is_loud_on(ground),
+			"a row quieter than the decay everywhere is never loud, standing on the ground itself")

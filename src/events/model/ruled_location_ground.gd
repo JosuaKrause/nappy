@@ -179,7 +179,8 @@ var _piles := {}
 ## judged among changes, so `begin_offer()` answers null for the pair without building a candidate. Exact
 ## because the ground-only rules read only what the day's rules were built over (the calm rects as
 ## `CalmAreas.unused_ground()` answered at the dawn, the doors, the corridor and the map after the
-## dawn's closures), and the stream a pair is built on is its own (`_stream_of()`), so skipping the
+## dawn's closures; the quiet ground is told once and only adds a refusal, so a location remembered as
+## refused stays refused), and the stream a pair is built on is its own (`_stream_of()`), so skipping the
 ## ask moves no other draw.
 var _nowhere := {}
 

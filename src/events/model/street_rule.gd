@@ -49,7 +49,7 @@ func _read_afresh() -> void:
 	pass
 
 ## **Whether `allows()` reads the plans it is handed**: false for a rule about the candidate and the
-## ground alone (the calm ground, the doors), whose refusal no plan placed beside it changes, so a
+## ground alone (the calm ground, the doors, the quiet ground), whose refusal no plan placed beside it changes, so a
 ## row it refuses at every tile of a location is refused there among any plans
 ## (`RoomAsk.was_refused_by_the_ground_alone()`). True by default.
 func reads_the_plans() -> bool:

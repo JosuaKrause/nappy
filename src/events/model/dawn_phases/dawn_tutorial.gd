@@ -35,7 +35,17 @@ extends DawnPhase
 ## slot takes is not placed and the run log says so, which is the right failure direction. Nothing
 ## is drawn on a stream, so a retried day 1 replays the same lessons. *Proposed, not asked for:* the
 ## route's other locations left empty is the orchestrator's reading (gentle-owl #1253), open to the
-## player's correction. Model: no node.
+## player's correction.
+##
+## **Once the lessons stand, no row drawn after them is loud on the route's quiet ground**
+## (`TutorialRoute.quiet_ground()`: the dog walker's street and the junction box at each end,
+## `StreetInvalidation.keep_quiet()`), so the player who answers his thought by crossing is not met
+## by a leaf blower drawn for a side street beside it, heard on the route with no thought of its
+## own. The lessons are judged before it is told, since one may be loud there and must stand all
+## the same. Every judge after this phase asks it, a unit's draw during the walk included.
+## *Proposed, not asked for:* the ground is the narrowest that mends the entry, a reading of
+## gentle-owl #1253 (placement off the route happens normally), which it narrows, open to the
+## player's overturn; the whole route is the board's question. Model: no node.
 
 ## Overrides DawnPhase.run.
 func run(context: DawnContext) -> void:
@@ -58,6 +68,11 @@ func run(context: DawnContext) -> void:
 		context.note("plan", "day %d's tutorial: %s %s" % [day, row_id,
 				("at " + RunTrace.tile(map.world_to_tile(plan.placed_at()))) if plan
 				else "has no tile of its slot the day's rules allow"])
+	var quiet: Array[Rect2] = []
+	for unit in route.quiet_ground():
+		quiet.append(map.tile_rect_to_world(unit))
+	if not quiet.is_empty():
+		context.rules().keep_quiet(quiet)
 	var units := {}
 	for unit in route.units_past_the_first_block():
 		units[unit] = true

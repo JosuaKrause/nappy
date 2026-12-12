@@ -520,6 +520,25 @@ func ground_past_the_crossing_with_no_cars() -> Array[Rect2i]:
 		rects.append(_box(_junctions[i]))
 	return rects
 
+## **The ground no row drawn after the lessons may be loud on**, as tile rects: the street lesson
+## (3) is met on (both sidewalks and the carriageway) and the junction box at each end. The director
+## sends a dog walker toward her down that street going to the park and again going home, and his
+## thought sends her across it, so the far sidewalk and the box she crosses in are where she
+## lands, from either end. Empty for a route whose layout has no lesson (3), the second walk's, and
+## on a route too short for it. *Proposed, not asked for:* which ground is quiet is the design's
+## reading of gentle-owl #1253, and whether it is the whole route past the first block is the
+## player's question on the board (gentle-badger-whole-route): that ground is
+## `units_past_the_first_block()` returned here and nothing else changed.
+func quiet_ground() -> Array[Rect2i]:
+	var rects: Array[Rect2i] = []
+	var index := _index_of(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM)
+	if index < 0:
+		return rects
+	rects.append(_streets[index].tile_rect())
+	rects.append(_box(_junctions[index]))
+	rects.append(_box(_junctions[index + 1]))
+	return rects
+
 ## **The junction where she comes onto `segment`**, a lesson street: its end nearer the doorstep
 ## along the route. `NO_JUNCTION` for a street the route does not run down.
 func arrives_at(segment: StreetNetwork.Segment) -> Vector2i:

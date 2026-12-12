@@ -2,7 +2,7 @@
 
 The player's words are inbox #2139 in curly-bison: a dog walker and a leaf blower cannot be placed so that no valid path is left while she is on the path.
 That is about the route she can take, not about the thought a row raises. This record builds the route rule only; the entry's thought question (which thought a leaf blower beside the first
-junction deserves under the dog walker's *cross*) stays in the queue entry gentle-badger.
+junction deserves under the dog walker's *cross*) was left to the queue entry gentle-badger.
 
 **Built.** `WayAcrossRule`, a street rule beside `RouteLineRule`, over one shared ground, `RouteLineGround`:
 - At every junction box a route crosses, or an end of the street her door opens onto, each sidewalk of each route street is a line, carried straight on through the box. A line
@@ -30,4 +30,4 @@ junction deserves under the dog walker's *cross*) stays in the queue entry gentl
 
 **Rejected.** Asking every box the route tree lists, walked or not; the whole far sidewalk as the far column; a repair after placement (closures and events are checked before they are accepted).
 
-**Still open elsewhere.** The thought question belongs to the queue entry gentle-badger; 36 of 450 walks still meet the leaf blower's noise within three seconds of the dog walker's thought.
+**Still open elsewhere.** At the time of this record 36 of 450 walks still met the leaf blower's noise within three seconds of the dog walker's thought; the quiet ground built under the entry gentle-badger (`tools/decisions.sh gentle-badger`) takes that to 0 and closes the entry.
