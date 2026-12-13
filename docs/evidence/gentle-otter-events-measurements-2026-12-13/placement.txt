@@ -1,0 +1,6 @@
+GENTLE_OTTER_PLACEMENT city 4242 walls 376 across 76 | friction 183 on_route 66 share 0.361 unweighted 43.9 narrow 100 | lethal 39 deep 0.974 costly 337 deep 0.175 | gaps 77 walled 0.805
+GENTLE_OTTER_PLACEMENT city 90210 walls 414 across 70 | friction 175 on_route 52 share 0.297 unweighted 37.8 narrow 90 | lethal 39 deep 0.949 costly 375 deep 0.240 | gaps 83 walled 0.735
+GENTLE_OTTER_PLACEMENT city 7 walls 373 across 85 | friction 184 on_route 55 share 0.299 unweighted 34.8 narrow 100 | lethal 33 deep 0.939 costly 340 deep 0.282 | gaps 62 walled 0.742
+GENTLE_OTTER_PLACEMENT city 31337 walls 382 across 85 | friction 165 on_route 59 share 0.358 unweighted 40.5 narrow 81 | lethal 38 deep 0.974 costly 344 deep 0.209 | gaps 78 walled 0.756
+GENTLE_OTTER_PLACEMENT city 555 walls 369 across 83 | friction 181 on_route 52 share 0.287 unweighted 41.5 narrow 104 | lethal 33 deep 0.970 costly 336 deep 0.241 | gaps 66 walled 0.697
+GENTLE_OTTER_PLACEMENT pooled walls 1914 across 399 | friction 888 on_route 284 share 0.320 unweighted 198.4 narrow 475 | lethal 182 deep 0.962 costly 1732 deep 0.230 | gaps 366 walled 0.749

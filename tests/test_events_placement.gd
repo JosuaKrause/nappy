@@ -1,6 +1,6 @@
 extends "res://tests/events_shared_city.gd"
-## The two halves of `EventScheduler.role_for`: a lethal event is a wall and a wall never stands
-## on ground a route runs along, and friction is aimed at the route as a weight rather than a rule.
+## What `EventScheduler.role_for` makes of a placed row: a lethal event is a wall and a wall never
+## stands on ground a route runs along, and a row aimed at the route can still be walked past.
 ## Plus the placement rules a pinned or pacing row keeps on top of that: a pinned row is only
 ## offered ground it can be pinned on, a square's own poster crew never leaves the square, a pacing
 ## row on the route's sidewalk can still be left room to pass, a route's own junctions and sidewalk
@@ -95,10 +95,9 @@ func run(t: TestRunner) -> void:
 	_test_a_spread_never_lands_on_a_corner(t)
 
 
-## The two halves of `EventScheduler.role_for`, checked in one pass over the days because each of
-## them costs a whole `build_day` and the suite is already the slowest thing in this project.
-##
-## **A lethal event is a wall, and a wall never stands on ground a route runs along.**
+## **A lethal event is a wall, and a wall never stands on ground a route runs along**, checked in one
+## pass over the days because each of them costs a whole `build_day` and the suite is already the
+## slowest thing in this project.
 ## *(`docs/CITY.md`: "hard and lethal blockers form the paths — they are the walls… the route is
 ## what is left between them.")* This is the one absolute in `RowGround._times_for_role()` and it is what the
 ## milestone can most easily get wrong: a lethal row on the route she is being guided down is not a
@@ -110,24 +109,16 @@ func run(t: TestRunner) -> void:
 ## on the other side of the street"*. `corridor.depth()` cannot tell those two apart, so the
 ## assertion asks `carries_a_route()` and the count is what shows the distinction is live.
 ##
-## **Friction is aimed at the route**, which is the other half of the same sentence: *"benign
-## blockers go on the route… to make it more challenging."* That one is a **weight**
-## (`EVENT_CORRIDOR_WEIGHT`, four copies of an on-corridor tile in the roll). Its upper bound is
-## asserted: a corridor carrying nearly all of it would mean every street off the route is empty,
-## which reads as a set rather than as a city. **The floor is a relation, not a number**: the share
-## depends on the city (three rules take corridor ground away from a row: one cutting her line
-## through a crossing is refused it, `RouteLineRule`; one that would close the route's sidewalk,
-## `RouteSidewalkRule`; a pacing row with no way off its sidewalk,
-## `StreetInvalidation._a_pacing_beat_walls_a_sidewalk`), so the costly rows placed on the corridor are compared with
-## what a draw without the weight would put there: for each, the corridor's share of the ground
-## `RowGround.tiles_for()` offers that row, summed. With the weight at 1 the placed count
-## falls under that sum; with it on, it stands well over it on every city tried.
-##
-## **The whole share sits under its own natural ceiling because `delivery_van` counts as a wall in
-## this tally while its own ground is weighted exactly like friction.** `delivery_van` is a wall by
-## fit (`_closes_the_band_by_its_own_placement`) and is refused every route-carrying cell like any
-## other wall, so it never shows up as `friction_on_the_route` even though `RowGround._times_for_role()`'s `by_cost`
-## clause spreads its ground the same way friction's is spread.
+## **Where a row's weight sends it is not asked here.** How often friction lands on the corridor, how
+## much further off the routes a deadly wall stands than a costly one and how many gaps between
+## strands carry a wall are shares, which move with the catalogue and the city and have no expected
+## result to fail on: `tests/probes/gentle_otter_events_placement.gd` prints them. The rules they
+## stood in for are held exactly on drawn ground, where each answer is one number: friction
+## weighed onto a route's streets, a wall never offered a tile a route runs along, a costly wall
+## weighed at the rim and a gap again as much, a lethal wall past the rim
+## (`tests/test_row_ground.gd`), the same weights in a unit's bag by view
+## (`tests/test_unit_fills.gd`), and a location in a gap weighing a wall again as much
+## (`tests/test_ruled_location_ground.gd`).
 ##
 ## An `AHEAD_OF_PLAYER` row is exempt from the first half and the exemption is the design rather
 ## than a hole: the charging dog is sited by `EventDirector` in front of wherever she turns out to
@@ -142,12 +133,6 @@ func run(t: TestRunner) -> void:
 ## arcs are calm is what a `RouteTree` grows from, so the tree has to be grown against today's
 ## paint. The shared map is handed out pristine and the day plans memoized against it would be
 ## answers about a city that no longer existed if this repainted underneath them.
-## Half the width of a junction box (`Tuning.STREET_WIDTH` tiles square, 192px), which is the reach
-## below which a row standing on a street beside a crossing cannot cover the box's own six-tile arm
-## however close it stands. Used to split the friction into the rows the box's half of the line
-## rule (`RouteLineRule`) can refuse corridor ground and the rows it cannot.
-const _A_JUNCTION_BOXES_HALF_WIDTH := Tuning.STREET_WIDTH * Tuning.TILE_SIZE * 0.5
-
 func _test_the_day_is_placed_by_role(t: TestRunner) -> void:
 	var map := MapCache.of(4242)
 	var sites := _sites_of(map)
@@ -159,69 +144,32 @@ func _test_the_day_is_placed_by_role(t: TestRunner) -> void:
 	var crew := crew_draft.build()
 	var walls := 0
 	var walls_across_the_street := 0
-	var friction_on_the_route := 0
-	var friction := 0
-	# What a draw with no weight would put on the corridor: per friction row, the corridor's share of
-	# the ground that row may stand on.
-	var friction_on_the_route_unweighted := 0.0
-	var narrow := 0
-	var deep := {true: 0, false: 0}
-	var placed := {true: 0, false: 0}
-	# Every gap of every day sampled, and which of them a wall was put in. Keyed by day as well as
-	# by street, because the same street is a gap on one day and ordinary ground on another.
-	var gaps := {}
-	var gaps_walled := {}
 	for day: int in [1, 5, 8, 11, 14]:
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), day)
 		map.repaint(state)
 		var tree := RouteTree.for_day(map, day, null)
 		var corridor := Corridor.of(tree)
-		for key in tree.gaps():
-			gaps["%d:%s" % [day, key]] = true
 		var consumed: Array[String] = []
-		var ground := EventScheduler.row_ground(map)
 		for plan in GameDawn.of(DaySpec.for_day(day), _rng(day), map) \
 				.masts(sites).with_row(crew) \
 				.spent(consumed).on(tree).plan().placements():
-			if not plan.is_placed():
+			if not plan.is_placed() or plan.role() != GameEnums.BlockerRole.WALL:
 				continue
 			var tile := map.world_to_tile(plan.placed_at())
-			var away := corridor.depth(tile)
-			if plan.role() == GameEnums.BlockerRole.WALL and corridor.is_in_a_gap(tile):
-				var segment := map.street_network().segment_containing(tile)
-				if segment:
-					gaps_walled["%d:%s" % [day, segment.key()]] = true
-			if plan.role() == GameEnums.BlockerRole.WALL:
-				walls += 1
-				t.check(plan.ends_the_day()
-						or plan.row().walk_through_cost() >= EventScheduler.WALL_WORTH_OF_COST
-						or _takes_a_whole_sidewalk(plan.row())
-						or _paces_a_beat_with_no_way_out(plan, map),
-						"day %d: '%s' is a wall because it is lethal, very costly, leaves no line"
-						% [day, plan.row_id()] + " past it on a sidewalk, or paces one with no"
-						+ " crossing in its beat")
-				t.check(not corridor.carries_a_route(tile),
-						"day %d: the wall '%s' at %s stands on no ground a route runs along"
-						% [day, plan.row_id(), RunTrace.tile(tile)])
-				if away == 0:
-					walls_across_the_street += 1
-				placed[plan.ends_the_day()] += 1
-				if away >= 2:
-					deep[plan.ends_the_day()] += 1
-			elif plan.role() == GameEnums.BlockerRole.FRICTION:
-				friction += 1
-				if away == 0:
-					friction_on_the_route += 1
-				var offered := ground.tiles_for(plan.row())
-				var on_it := 0
-				for offered_tile in offered:
-					if corridor.depth(offered_tile) == 0:
-						on_it += 1
-				friction_on_the_route_unweighted += float(on_it) / maxf(1.0, float(offered.size()))
-				# The rows small enough to stand beside a crossing without taking it.
-				if plan.line_reach() <= _A_JUNCTION_BOXES_HALF_WIDTH:
-					narrow += 1
+			walls += 1
+			t.check(plan.ends_the_day()
+					or plan.row().walk_through_cost() >= EventScheduler.WALL_WORTH_OF_COST
+					or _takes_a_whole_sidewalk(plan.row())
+					or _paces_a_beat_with_no_way_out(plan, map),
+					"day %d: '%s' is a wall because it is lethal, very costly, leaves no line"
+					% [day, plan.row_id()] + " past it on a sidewalk, or paces one with no"
+					+ " crossing in its beat")
+			t.check(not corridor.carries_a_route(tile),
+					"day %d: the wall '%s' at %s stands on no ground a route runs along"
+					% [day, plan.row_id(), RunTrace.tile(tile)])
+			if corridor.depth(tile) == 0:
+				walls_across_the_street += 1
 	# A sample with no walls in it would pass every assertion above and mean nothing.
 	t.check(walls > 20, "the days sampled place walls at all (%d)" % walls)
 	# And a sample where no wall ever landed across the street from a route would satisfy the
@@ -231,51 +179,6 @@ func _test_the_day_is_placed_by_role(t: TestRunner) -> void:
 	# chosen"* is the placement that had to become possible, so it is counted.
 	t.check(walls_across_the_street > 0,
 			"and some of them stand on a route street's far sidewalk (%d)" % walls_across_the_street)
-	t.check(friction > 0, "and friction at all (%d)" % friction)
-	t.check(narrow > 50, "and enough of it narrow enough to stand beside a crossing (%d)" % narrow)
-	var share := float(friction_on_the_route) / maxf(1.0, float(friction))
-	t.check(friction_on_the_route > friction_on_the_route_unweighted,
-			("the weight puts more costly rows on the corridor (%d) than a draw over the ground "
-			+ "they may stand on would (%.1f of %d)")
-			% [friction_on_the_route, friction_on_the_route_unweighted, friction])
-	t.check(share < 0.9, "and the streets off it are not empty (%.0f%% on it)" % (share * 100.0))
-
-	# **The range, as a relationship rather than as two numbers.** *"It ranges from very costly to
-	# deadly"* is a claim about which of the two is further from the routes, so that is what is
-	# asserted: a day where both bands happened to be equally deep would satisfy any pair of
-	# thresholds and would not be a gradient. `dog_walker` staying friction is the other half and is
-	# checked where the constant is set — see `EventScheduler.WALL_WORTH_OF_COST`.
-	t.check(placed[true] > 10 and placed[false] > 10,
-			"the sample has both kinds of wall in it (%d lethal, %d very costly)"
-			% [placed[true], placed[false]])
-	var deadly_deep := float(deep[true]) / maxf(1.0, float(placed[true]))
-	var costly_deep := float(deep[false]) / maxf(1.0, float(placed[false]))
-	t.check(deadly_deep > costly_deep,
-			"and the deadly end of the range sits further off the routes than the costly end "
-			+ "(%.0f%% against %.0f%% two turnings out)" % [deadly_deep * 100.0, costly_deep * 100.0])
-
-	# **A gap is sometimes closed and sometimes open, and both halves are the instruction.** *(M55,
-	# playtest 17 finding 2: "sometimes put a blocker between (wall or event) and sometimes leave it
-	# open".)* Asserted as a band rather than a number, because `EVENT_WALL_GAP_WEIGHT` is a weight
-	# and the exact share moves with the catalogue — what may not move is that neither end is empty.
-	# A day that walled every gap would have turned one corridor into several separate ones, which
-	# is the shape `RouteTree` deliberately does not grow; a day that walled none is the finding.
-	#
-	# **The floor is 0.2 because a precinct is safe ground and a wall is danger.** A precinct's box
-	# carries no `ROAD` or `CROSSING` tile, so the rows that place on a carriageway — the patrol, the
-	# roadblock — cannot sit in a gap that runs through one. The `SIDEWALK`-placed rows still can,
-	# which is why this is a smaller pool of candidates rather than a gap nothing may ever wall, and
-	# why the denominator is still every gap: measured over the same map and the same sampled days,
-	# 26 of 89 gaps carried a wall before the precinct's box was paved and 21 of 89 after it — the
-	# count of gaps itself does not move, because which segments qualify is `RouteTree`'s business
-	# and nothing here touches it. Five gaps, all of them through the one stretch of the city whose
-	# design is that it is the safest ground in it. The band is what the check is for; the exact
-	# share moves with the catalogue.
-	t.check(gaps.size() > 20, "the days sampled have gaps between adjacent strands (%d)" % gaps.size())
-	var walled_share := float(gaps_walled.size()) / maxf(1.0, float(gaps.size()))
-	t.check(walled_share > 0.2, "%d of %d gaps carry a wall" % [gaps_walled.size(), gaps.size()])
-	t.check(walled_share < 0.85,
-			"and the rest are left open (%.0f%% walled)" % (walled_share * 100.0))
 
 ## **Anything the day still aims at the route can be walked past on the route's own sidewalk.**
 ## *(PLAYTEST-77: "on the side of the street where the path was chosen only obstacles that can be

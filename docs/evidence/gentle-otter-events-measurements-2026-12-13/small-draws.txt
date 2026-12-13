@@ -1,0 +1,2 @@
+GENTLE_OTTER_SMALL scripted rolls 4000 heavy 3018 share 0.754
+GENTLE_OTTER_SMALL nearby plans 189 routes 800 fewer 800 share 1.000

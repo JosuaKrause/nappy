@@ -1,7 +1,7 @@
 class_name RouteDifficulty
 extends RefCounted
-## **What stands on her route**, read off the events a dawn planned: a helper for the scheduler's suite and
-## its probe, not a suite (the runner loads only `test_*.gd`).
+## **What stands on her route**, read off the events a dawn planned: a helper for the scheduler's probes, not a
+## suite (the runner loads only `test_*.gd`).
 ##
 ## **Her route** is the streets of every route of the day's route tree (`Corridor.view_of()` on the
 ## street an event stands on, `Corridor.depth()` zero for ground that is on no street), the ground
