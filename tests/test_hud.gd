@@ -55,7 +55,6 @@ func run(t: TestRunner) -> void:
 	await _test_her_thought_says_the_words_of_the_case_it_reports(t)
 	await _test_her_words_fade_with_the_cloud_and_come_back_whole(t)
 	await _test_her_words_cover_the_teaching_line_and_it_shows_again(t)
-	_test_turning_the_screen_leaves_her_thought_as_it_was(t)
 	await _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls(t)
 	_test_every_thought_fits_its_label_on_one_line(t)
 	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
@@ -850,7 +849,7 @@ func _wrong_way() -> StringName:
 	return HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE)
 
 ## The report of a bubble puts its words on the thought line and the report of it coming down clears
-## them at once; the arrow turning says the line again for the new way; a new day clears a line; and
+## them at once; the arrow coming off says the line again for the way with no arrow; a new day clears a line; and
 ## it follows the bubble whether or not the control lessons are learned.
 func _test_her_thought_stands_in_words_while_the_cloud_does(t: TestRunner) -> void:
 	var hud := _hud(t, _run_on(1))
@@ -862,11 +861,10 @@ func _test_her_thought_stands_in_words_while_the_cloud_does(t: TestRunner) -> vo
 	t.check(thought.get_parsed_text() == "", "the report of it coming down clears them at once")
 
 	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0, &"")
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
-			"the wrong way says the way its arrow points")
-	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.DOWN, &"", 0, &"")
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_DOWN,
-			"and says the new way when the arrow turns")
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY, "the wrong way with its arrow up says its line")
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.ZERO, &"", 0, &"")
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY_NO_ARROW,
+			"and says its other line when the arrow comes off")
 	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.USE_ZEBRA), Vector2i.ZERO, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_USE_CROSSWALK, "another hint replaces the words")
 	hud.use_the_day(DaySpec.for_day(2, 210.0))
@@ -954,22 +952,6 @@ func _test_her_words_cover_the_teaching_line_and_it_shows_again(t: TestRunner) -
 	t.check(teach.get_parsed_text() == "", "a thought puts nothing on the teaching line")
 	hud.free()
 	await t.get_tree().process_frame
-
-## The HUD and the world turn by the same quarter on a turned screen, so the arrow's way and the words
-## agree whatever the presentation: turning the screen leaves the line as it was.
-func _test_turning_the_screen_leaves_her_thought_as_it_was(t: TestRunner) -> void:
-	var hud := _hud(t, _run_on(1))
-	var thought := _thought(hud)
-	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0, &"")
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
-			"upright, a world arrow pointing left is said to the left")
-	hud.set_rotated(true)
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
-			"turned, the arrow and the words turn together, so it is still said to the left")
-	hud.set_rotated(false)
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
-			"turned back, it is said to the left still")
-	hud.free()
 
 ## Her words stand in the teaching line's own place, since the two never stand together, and the words' box
 ## keeps clear of the two corners the on-screen controls cover.

@@ -2,9 +2,8 @@ extends RefCounted
 ## `HintWords`: which words her thought has, by the hint's id and the way its arrow points. A pure
 ## lookup, so it is built with nothing. Held: every hint of `HintKind` that is not about a thing seen or a door has a
 ## line, with and without a direction (walking the enum, so a ninth hint without words fails; the two about a thing
-## need its case and its name); a line names a direction only
-## where the hint's arrow can point one and only when handed one; the four directions are four
-## different phrases; an id no hint has says nothing; `every_line()` lists each line once; a thing's line names
+## need its case and its name); the wrong way says one line while its arrow is up, whichever way it
+## points, and another once it is off; an id no hint has says nothing; `every_line()` lists each line once; a thing's line names
 ## the thing and, where it is loud, what it does; and no thought speaks to a listener or says a timing. The
 ## words are settings, so no check holds a sentence's wording.
 
@@ -12,8 +11,7 @@ const FOUR: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vecto
 
 func run(t: TestRunner) -> void:
 	_test_every_hint_has_a_line_with_and_without_a_direction(t)
-	_test_only_the_wrong_way_names_a_direction_and_only_when_handed_one(t)
-	_test_the_four_directions_are_said_four_ways(t)
+	_test_the_wrong_way_says_the_same_whichever_way_its_arrow_points(t)
 	_test_an_id_no_hint_has_says_nothing(t)
 	_test_every_line_is_listed_once_and_is_one_a_hint_says(t)
 	_test_a_thought_about_a_thing_says_its_cases_words(t)
@@ -59,16 +57,6 @@ func _test_every_name_and_sound_agree_in_number(t: TestRunner) -> void:
 		var line := words.line_for(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), called)
 		t.check(line.to_lower().begins_with("%s %s" % [thing_name, sound]), "and the line says them together (%s)" % line)
 
-## The phrases a line says a direction with, one per screen direction.
-func _phrases() -> Array[String]:
-	return [Texts.THOUGHT_LEFT, Texts.THOUGHT_RIGHT, Texts.THOUGHT_UP, Texts.THOUGHT_DOWN]
-
-func _names_a_direction(line: String) -> bool:
-	for phrase in _phrases():
-		if phrase in line:
-			return true
-	return false
-
 func _test_every_hint_has_a_line_with_and_without_a_direction(t: TestRunner) -> void:
 	var words := HintWords.new()
 	for kind: HintKind.Kind in HintKind.Kind.values():
@@ -80,34 +68,17 @@ func _test_every_hint_has_a_line_with_and_without_a_direction(t: TestRunner) -> 
 			t.check(words.line_for(id, direction) != "",
 					"hint %s has a line with its arrow pointing %s" % [id, direction])
 
-func _test_only_the_wrong_way_names_a_direction_and_only_when_handed_one(t: TestRunner) -> void:
+## She cannot know where the park is, so the wrong way's line does not depend on the way its arrow points: every
+## arrow says one line, and no arrow says another.
+func _test_the_wrong_way_says_the_same_whichever_way_its_arrow_points(t: TestRunner) -> void:
 	var words := HintWords.new()
 	var wrong_way := HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE)
-	for kind: HintKind.Kind in HintKind.Kind.values():
-		var id := HintKind.id_of(kind)
-		t.check(not _names_a_direction(words.line_for(id, Vector2i.ZERO)),
-				"hint %s names no direction when it has no arrow" % id)
-		for direction in FOUR:
-			var names := _names_a_direction(words.line_for(id, direction))
-			t.check(names == (id == wrong_way),
-					"hint %s %s a direction in words when its arrow points %s"
-					% [id, "names" if names else "names no", direction])
-
-func _test_the_four_directions_are_said_four_ways(t: TestRunner) -> void:
-	var words := HintWords.new()
-	var wrong_way := HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE)
-	var said: Array[String] = []
+	var with_arrow := words.line_for(wrong_way, Vector2i.LEFT)
 	for direction in FOUR:
-		var line := words.line_for(wrong_way, direction)
-		t.check(not said.has(line), "the wrong-way line for %s is not the line for another way" % direction)
-		said.append(line)
-	t.check(words.line_for(wrong_way, Vector2i(1, 1)) == words.line_for(wrong_way, Vector2i.ZERO),
-			"a direction that is not one of the four says what no direction says")
-	t.check(words.line_for(wrong_way, Vector2i.LEFT).contains(Texts.THOUGHT_LEFT)
-			and words.line_for(wrong_way, Vector2i.RIGHT).contains(Texts.THOUGHT_RIGHT)
-			and words.line_for(wrong_way, Vector2i.UP).contains(Texts.THOUGHT_UP)
-			and words.line_for(wrong_way, Vector2i.DOWN).contains(Texts.THOUGHT_DOWN),
-			"each direction is said with its own phrase")
+		t.check(words.line_for(wrong_way, direction) == with_arrow,
+				"the wrong-way line with the arrow pointing %s is the line for every arrow" % direction)
+	var without := words.line_for(wrong_way, Vector2i.ZERO)
+	t.check(without != "" and without != with_arrow, "with no arrow it says its other line")
 
 func _test_an_id_no_hint_has_says_nothing(t: TestRunner) -> void:
 	t.check(HintWords.new().line_for(&"no_such_hint", Vector2i.LEFT) == "", "an unknown id says nothing")
@@ -130,8 +101,8 @@ func _test_every_line_is_listed_once_and_is_one_a_hint_says(t: TestRunner) -> vo
 					"hint %s's line for %s is listed" % [id, direction])
 
 ## **A thought about a thing she has seen says the words of its case, naming the thing**: a thing to avoid and
-## a harmless one each have a line for every case they carry, no two cases say the same of one thing, no line
-## names a direction, every line is listed, and a thing she has no name for, or a case that is none, says nothing.
+## a harmless one each have a line for every case they carry, no two cases say the same of one thing, every line
+## is listed, and a thing she has no name for, or a case that is none, says nothing.
 func _test_a_thought_about_a_thing_says_its_cases_words(t: TestRunner) -> void:
 	var words := HintWords.new()
 	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
@@ -144,7 +115,7 @@ func _test_a_thought_about_a_thing_says_its_cases_words(t: TestRunner) -> void:
 		var line := words.line_for(hint, Vector2i.ZERO, id, &"dog" if kind != SeenCase.Kind.FINE_QUIET else &"moving_van")
 		t.check(line != "", "case %s has a line" % id)
 		t.check(not said.has(line), "case %s says words no other case says" % id)
-		t.check(listed.has(line) and not _names_a_direction(line), "and it is listed and names no direction")
+		t.check(listed.has(line), "and it is listed")
 		said.append(line)
 	t.check(words.line_for(avoid, Vector2i.ZERO) == "", "a thing to avoid with no case and no name says nothing")
 	t.check(words.line_for(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY)) == "",
