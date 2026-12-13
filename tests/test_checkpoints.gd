@@ -18,26 +18,28 @@ extends RefCounted
 ## gate's cases, a real `City` on drawn streets handed a gate. Door bodies are stood as a scene
 ## recipe's walk stands its plans (`EventManager.start_recipe()`), all of a case's at once.
 ##
-## **Generated cities, each for a stated reason**: the planner's own rules (`RegionPlanner`: every
-## door's three bodies, each on its own segment, the boom across the carriageway, nothing the day
-## places inside a door's gap, where `--spawn door` and `--spawn event` stand her) are guarantees of
-## every city the generator makes, asserted over the four cities of `_maps`, since the planner
-## cuts the doors out of the whole street network and the regions the walls make of it, which no
-## drawn street holds; and the one case that asks the city's own dawn
-## (`_test_the_manager_actually_places_the_door_structure()`) stands the manager on the door plan the
-## dawn grew, because that the dawn hands its plans on is the wiring it holds. No case rests on a
-## city that happens to lay a door in a place: the gate's and the street door's cases lay theirs.
+## **Doors laid by hand on drawn streets, and two generated cities for stated reasons.** The cases about a
+## door (what `--spawn door` and `--spawn event` stand her beside, the boom's picture across the carriageway,
+## her walk into the arm, the guard's warning) lay it as `RegionPlanner._add_door_bodies()` does, in a
+## `RegionPlan` or a real `City`'s manager on `DrawnStreetMap`, so no seed has to lay a door where the case
+## needs one. The planner's own rules of every city the generator makes (every door's three bodies, each on
+## its own segment, the gate on the carriageway level with its huts, nothing the day places inside a door's
+## gap) are `tests/test_regions.gd`'s, and so is that no door stands before the region wall. Two cases build
+## a generated city: `_test_the_manager_actually_places_the_door_structure()` stands the manager on the door
+## plan the city's own dawn grew (`City.start_day()`, on `CityGenerator.generate(BASE_SEED)`), because that
+## the dawn hands its plan to the manager is the wiring it holds, so it rests on that seed laying a door on
+## day `Tuning.REGION_WALL_FIRST_DAY` (a check says so before the rest); and
+## `_test_the_three_rows_validate_and_are_never_rolled()` asks the scheduler's roll over every day of one
+## generated city, the catalogue's flag being a rule of the scheduler, not of a map's shape.
 
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HaloRig := preload("res://tests/halo_rig.gd")
 const StrollerSpy := preload("res://tests/stroller_interpolation_spy.gd")
 const CameraSpy := preload("res://tests/camera_interpolation_spy.gd")
-const DoorGround := preload("res://tests/door_ground.gd")
 const EastWestStreet := preload("res://tests/east_west_street.gd")
 const NorthSouthStreet := preload("res://tests/north_south_street.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 60.0
-const SEEDS := 4
 const BASE_SEED := 771105
 ## The seed of the run each test hands its manager, and the city it builds.
 const RUN_SEED := 2
@@ -51,7 +53,8 @@ const WAIT_SCALE := 3.0
 ## running: a leak smaller than this is one the assertion could not tell from a pass.
 const TOLL_TOLERANCE := 1.5
 
-var _maps: Array[CityMap] = []
+## The generated city of the one case that rolls the scheduler over its days.
+var _map: CityMap
 
 ## The run's mast sites on each city as it was built, worked out once and kept for the run as
 ## the game does (`EventWorld.work_out_mast_sites()`), by the city's seed.
@@ -77,20 +80,15 @@ class RecordingStroller extends Stroller:
 
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
-	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 251))
-		_mast_sites[_maps[i].city_seed()] = MastSites.compute(Shipped.rows(),
-				_maps[i])
-	_test_every_door_has_its_three_bodies(t)
-	_test_door_bodies_stand_on_their_own_ground(t)
+	_map = CityGenerator.generate(BASE_SEED)
+	_mast_sites[_map.city_seed()] = MastSites.compute(Shipped.rows(), _map)
 	await _test_the_boom_bars_the_carriageway(t)
 	_test_the_three_rows_validate_and_are_never_rolled(t)
 	_test_the_manager_actually_places_the_door_structure(t)
-	_test_no_door_before_the_region_wall_starts(t)
+	_test_spawn_door_with_no_door_in_the_plan_falls_back_to_the_doorstep(t)
 	_test_door_target_lands_on_the_approach_side_of_a_hut(t)
 	_test_event_spawn_off_a_checkpoint_stands_clear_of_its_hold(t)
 	_test_a_solid_row_beside_a_door_does_not_lengthen_the_spawn_stand_off(t)
-	_test_nothing_the_day_places_reaches_into_a_doors_gap(t)
 	await _test_a_hut_detains_and_releases_on_the_other_side(t)
 	await _test_she_stands_still_when_a_hold_lets_her_out(t)
 	await _test_the_hold_charges_only_its_toll(t)
@@ -100,7 +98,6 @@ func run(t: TestRunner) -> void:
 	await _test_the_release_resets_interpolation_after_showing_her_again(t)
 	await _test_a_day_boundary_mid_hold_resets_interpolation_after_showing_her_again(t)
 	await _test_entering_a_hold_resets_the_cameras_interpolation_too(t)
-	_test_the_ground_she_is_let_out_onto_is_survivable(t)
 	_test_the_run_that_killed_her_five_times(t)
 	await _test_a_stroller_stopped_against_the_hut_is_detained(t)
 	await _test_she_and_the_guard_are_gone_during_the_hold(t)
@@ -129,79 +126,57 @@ func run(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------------ setup ---
 
-func _repaint_for(map: CityMap, day: int) -> void:
-	var state := CityState.new()
-	state.begin_day(map.plans_by_block(), day)
-	map.repaint(state)
-
-## Every (map, day) pair worth sampling: `Tuning.REGION_WALL_FIRST_DAY` through the end of the run,
-## on every seed this suite generated.
-func _sampled_days() -> Array[Array]:
-	var found: Array[Array] = []
-	for map in _maps:
-		for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
-			found.append([map, day])
-	return found
-
-## `RegionPlanner.plan_day()`'s own answer for a (map, day) pair, computed once and shared by the
-## three shape tests below rather than once each. **M125: measured at 112ms a pair** — repainting
-## the map and planning the day is real work, and asking the same 32 pairs three times over was
-## three-quarters of what this suite's shape section cost (10.8s of its ~11s, against 3.6s once
-## the plan is shared). Keyed on `map.city_seed()`, which is distinct per generated map, rather than
-## on the map object itself, so the cache reads the same regardless of which test asks first.
-var _plan_cache: Dictionary[String, RegionPlan] = {}
-
-func _plan_for(map: CityMap, day: int) -> RegionPlan:
-	var key := "%d:%d" % [map.city_seed(), day]
-	if not _plan_cache.has(key):
-		_repaint_for(map, day)
-		var tree := RouteTree.for_day(map, day, null)
-		_plan_cache[key] = RegionPlanner.plan_day(Shipped.rows(), map,
-				DaySpec.for_day(day), tree)
-	return _plan_cache[key]
-
-## The streets of `day` on `map`: the day's region plan and no closure, the tree being data the
+## The streets on a day whose region plan is `plan` and which closes nothing, the tree being data the
 ## door target never asks.
-func _streets_of(map: CityMap, day: int) -> DayStreets:
+func _streets_of(plan: RegionPlan) -> DayStreets:
 	var streets := DayStreets.new()
 	var no_closures: Array[RoadClosure] = []
-	streets.begin_day(RouteTree.new(), _plan_for(map, day), no_closures)
+	streets.begin_day(RouteTree.new(), plan, no_closures)
 	return streets
 
-## `DevRig.for_spawn_target("door")` as `main` asks it, on the streets of `day`: where it stands her,
-## and what it told the run log.
-func _spawn_at_a_door(map: CityMap, day: int, target: String, told: Array[String]) -> Vector2:
+## `DevRig.for_spawn_target()` as `main` asks it, on the streets of `plan`: where it stands her.
+func _spawn_at_a_door(map: CityMap, plan: RegionPlan, target: String) -> Vector2:
 	var header := RunHeader.new()
-	header.set_day(day)
-	return DevRig.for_spawn_target(target, map, null, _streets_of(map, day), null, header,
+	header.set_day(Tuning.REGION_WALL_FIRST_DAY)
+	var told: Array[String] = []
+	return DevRig.for_spawn_target(target, map, null, _streets_of(plan), null, header,
 			RecordingTrace.new(told))
 
-## Before the region wall exists, the region plan holds no door bodies on any seed: `--spawn door`
-## reaches its target on a day too early for it and falls back to the doorstep.
-func _test_no_door_before_the_region_wall_starts(t: TestRunner) -> void:
-	var day := 6
-	var map := _maps[0]
-	t.check(day < Tuning.REGION_WALL_FIRST_DAY,
-			"day %d is before the region wall starts (day %d)" % [day, Tuning.REGION_WALL_FIRST_DAY])
-	var told: Array[String] = []
-	var at := _spawn_at_a_door(map, day, "door", told)
+## A street door laid by hand on an east-west street of drawn streets (a north-south one when asked): its gate on the middle of the
+## carriageway and a hut either side of it across the street, all facing along the street, as
+## `_street_door_rig()` lays one, in a region plan the way `RegionPlanner` hands one over.
+func _a_street_door_by_hand(north_south := false) -> RegionPlan:
+	var axis := Vector2.DOWN if north_south else Vector2.RIGHT
+	var across := Vector2(-axis.y, axis.x)
+	var gate_at := STREET_DOOR_ON_A_NORTH_SOUTH_STREET if north_south else STREET_DOOR_ON_AN_EAST_WEST_STREET
+	var state := GateState.new(gate_at)
+	var plan := RegionPlan.new()
+	plan.add_gate(state)
+	plan.add_door_plan(_door_plan("checkpoint_gate", gate_at, axis, state))
+	for side: float in [-1.0, 1.0]:
+		plan.add_door_plan(_door_plan("checkpoint_hut", gate_at + across * side * STREET_DOOR_HUT_OFFSET, axis))
+	return plan
+
+## **`--spawn door` with no door in the day's plan** falls back to the doorstep: on a day too early for
+## the region wall the plan holds no door bodies (`tests/test_regions.gd` holds that of every city), so the
+## rig has nothing to stand her beside.
+func _test_spawn_door_with_no_door_in_the_plan_falls_back_to_the_doorstep(t: TestRunner) -> void:
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], Vector2i(3, 3))
+	var at := _spawn_at_a_door(map, RegionPlan.new(), "door")
 	t.check(at == map.home_world_position(),
-			"no checkpoint exists yet, so --spawn door falls back to the doorstep")
+			"no checkpoint is planned, so --spawn door falls back to the doorstep")
 
 ## `door:0` lands on a walkable tile `TILE_SIZE * 4` back from the first hut, along its own
-## `faces()` axis: the approach side a `--walk` in that same direction closes toward.
+## `faces()` axis: the approach side a `--walk` in that same direction closes toward. On a door laid by
+## hand on drawn streets.
 func _test_door_target_lands_on_the_approach_side_of_a_hut(t: TestRunner) -> void:
-	var day := Tuning.REGION_WALL_FIRST_DAY
-	var map := _maps[0]
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	var plan := _a_street_door_by_hand()
 	var huts: Array[EventPlan] = []
-	for body in _plan_for(map, day).door_plans():
+	for body in plan.door_plans():
 		if body.row_id() == "checkpoint_hut":
 			huts.append(body)
-	t.check(not huts.is_empty(), "seed %d day %d has at least one checkpoint hut" % [BASE_SEED, day])
-	if huts.is_empty():
-		return
-	var told: Array[String] = []
-	var at := _spawn_at_a_door(map, day, "door:0", told)
+	var at := _spawn_at_a_door(map, plan, "door:0")
 	t.check(map.is_walkable(map.world_to_tile(at)), "--spawn door:0 lands on a walkable tile (%s)" % at)
 	var hut := huts[0]
 	var expected := hut.placed_at() - hut.faces() * Tuning.TILE_SIZE * 4.0
@@ -215,76 +190,61 @@ func _test_door_target_lands_on_the_approach_side_of_a_hut(t: TestRunner) -> voi
 ## `--spawn event:checkpoint_hut` (and the post and the gate) stands her outside the row's whole
 ## hold, not on its tile: a hut takes her in from `detain_distance()` (its body and the detain
 ## reach), nearer than the 60% of its field the step across the street covers, so a spawn inside
-## it is inspected on the first frame. The door's bodies are stood in a manager on the real map, as
+## it is inspected on the first frame. The door's bodies are stood in a manager on drawn streets, as
 ## the day's streaming holds them, and the rig is asked as `main` asks it.
 func _test_event_spawn_off_a_checkpoint_stands_clear_of_its_hold(t: TestRunner) -> void:
-	var day := Tuning.REGION_WALL_FIRST_DAY
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	var plan := _a_street_door_by_hand()
+	var stood: Array[EventPlan] = []
+	stood.assign(plan.door_plans())
+	var manager := _manager(t, map)
+	_stand(manager, stood)
+	var header := RunHeader.new()
+	header.set_day(Tuning.REGION_WALL_FIRST_DAY)
 	var seen := 0
-	for map in _maps:
-		var bodies := _plan_for(map, day).door_plans()
-		if bodies.is_empty():
+	for id: String in ["checkpoint_hut", "checkpoint_gate"]:
+		var first: EventPlan = null
+		for candidate in manager.plans():
+			if candidate.row_id() == id and candidate.is_placed():
+				first = candidate
+				break
+		if first == null:
 			continue
-		var stood: Array[EventPlan] = []
-		for body in bodies:
-			stood.append(_door_plan(body.row_id(), body.placed_at(), body.faces(), body.gate()))
-		var manager := _manager(t, map)
-		_stand(manager, stood)
-		var header := RunHeader.new()
-		header.set_day(day)
-		for id: String in ["checkpoint_hut", "checkpoint_post", "checkpoint_gate"]:
-			var first: EventPlan = null
-			for plan in manager.plans():
-				if plan.row_id() == id and plan.is_placed():
-					first = plan
-					break
-			if first == null:
-				continue
-			seen += 1
-			var told: Array[String] = []
-			var at := DevRig.for_spawn_target("event:" + id, map, manager, _streets_of(map, day), null,
-					header, RecordingTrace.new(told))
-			t.check(at.distance_to(first.placed_at()) > maxf(first.detain_distance(), first.solid_reach()),
-					"--spawn event:%s on seed %d stands outside its own hold (%.0fpx from it)"
-							% [id, map.city_seed(), at.distance_to(first.placed_at())])
-			for other in stood:
-				var reach := maxf(other.detain_distance(), other.solid_reach())
-				t.check(at.distance_to(other.placed_at()) > reach,
-						"--spawn event:%s on seed %d stands outside the hold of the door's %s too (%.0fpx, hold %.0fpx)"
-								% [id, map.city_seed(), other.row_id(), at.distance_to(other.placed_at()), reach])
-			t.check(map.is_walkable(map.world_to_tile(at)),
-					"--spawn event:%s on seed %d stands on a walkable tile" % [id, map.city_seed()])
-		_free_manager(manager)
-	t.check(seen > 0, "the sampled days stand at least one checkpoint structure to spawn beside (%d)" % seen)
+		seen += 1
+		var told: Array[String] = []
+		var at := DevRig.for_spawn_target("event:" + id, map, manager, _streets_of(plan), null,
+				header, RecordingTrace.new(told))
+		t.check(at.distance_to(first.placed_at()) > maxf(first.detain_distance(), first.solid_reach()),
+				"--spawn event:%s stands outside its own hold (%.0fpx from it)"
+						% [id, at.distance_to(first.placed_at())])
+		for other in stood:
+			var reach := maxf(other.detain_distance(), other.solid_reach())
+			t.check(at.distance_to(other.placed_at()) > reach,
+					"--spawn event:%s stands outside the hold of the door's %s too (%.0fpx, hold %.0fpx)"
+							% [id, other.row_id(), at.distance_to(other.placed_at()), reach])
+		t.check(map.is_walkable(map.world_to_tile(at)), "--spawn event:%s stands on a walkable tile" % id)
+	t.check(seen == 2, "the door's hut and gate were both spawned beside (%d)" % seen)
+	_free_manager(manager)
 
 ## A solid row that holds nobody has a `detain_distance()` as well (its body's reach), so a closing
 ## roadblock (reach 96px, past a hut's 80px hold) stood within three tiles of a hut must not lengthen
 ## the hut's stand-off: only the rows that detain her count, and the spawn is where it is without it.
 func _test_a_solid_row_beside_a_door_does_not_lengthen_the_spawn_stand_off(t: TestRunner) -> void:
-	var day := Tuning.REGION_WALL_FIRST_DAY
-	var map: CityMap = null
-	var bodies: Array[EventPlan] = []
-	for candidate in _maps:
-		bodies = _plan_for(candidate, day).door_plans()
-		if not bodies.is_empty():
-			map = candidate
-			break
-	t.check(map != null, "a sampled map has a door on day %d" % day)
-	if map == null:
-		return
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	var plan := _a_street_door_by_hand()
 	var stood: Array[EventPlan] = []
+	stood.assign(plan.door_plans())
 	var hut: EventPlan = null
-	for body in bodies:
-		var copy := _door_plan(body.row_id(), body.placed_at(), body.faces(), body.gate())
-		stood.append(copy)
+	for body in stood:
 		if hut == null and body.row_id() == "checkpoint_hut":
-			hut = copy
+			hut = body
 	var manager := _manager(t, map)
 	_stand(manager, stood)
 	var header := RunHeader.new()
-	header.set_day(day)
+	header.set_day(Tuning.REGION_WALL_FIRST_DAY)
 	var told: Array[String] = []
 	var alone := DevRig.for_spawn_target("event:checkpoint_hut", map, manager,
-			_streets_of(map, day), null, header, RecordingTrace.new(told))
+			_streets_of(plan), null, header, RecordingTrace.new(told))
 	var block := _door_plan("closing_roadblock", hut.placed_at() + hut.faces() * Tuning.TILE_SIZE, hut.faces())
 	t.check(block.detain_distance() > hut.detain_distance(),
 			"the closing roadblock's reach (%.0fpx) is longer than the hut's hold (%.0fpx), so it could lengthen the step"
@@ -294,99 +254,13 @@ func _test_a_solid_row_beside_a_door_does_not_lengthen_the_spawn_stand_off(t: Te
 	with_block.append(block)
 	_stand(manager, with_block)
 	var beside := DevRig.for_spawn_target("event:checkpoint_hut", map, manager,
-			_streets_of(map, day), null, header, RecordingTrace.new(told))
+			_streets_of(plan), null, header, RecordingTrace.new(told))
 	t.check(beside == alone,
 			"--spawn event:checkpoint_hut stands where it did with a closing roadblock a tile from the hut (%s, was %s)"
 					% [beside, alone])
 	_free_manager(manager)
 
 # ------------------------------------------------------------------- the shape ---
-
-## Every street door stands exactly three bodies — two `checkpoint_hut` and one `checkpoint_gate`
-## — at its own mouth; every alley door stands exactly two `checkpoint_post`, one at each mouth.
-## Also the measurement the report asked for: doors and bodies per sampled day.
-func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
-	var sampled := 0
-	var total_doors := 0
-	var total_alley_doors := 0
-	var total_huts := 0
-	var total_gates := 0
-	var total_posts := 0
-	for pair: Array in _sampled_days():
-		var map: CityMap = pair[0]
-		var day: int = pair[1]
-		var plan := _plan_for(map, day)
-		sampled += 1
-		total_doors += plan.door_segments().size()
-		total_alley_doors += plan.door_alleys().size()
-
-		var counts: Dictionary[String, int] = {}
-		for body in plan.door_plans():
-			counts[body.row_id()] = counts.get(body.row_id(), 0) + 1
-		var huts: int = counts.get("checkpoint_hut", 0)
-		var gates: int = counts.get("checkpoint_gate", 0)
-		var posts: int = counts.get("checkpoint_post", 0)
-		total_huts += huts
-		total_gates += gates
-		total_posts += posts
-
-		t.check(huts == plan.door_segments().size() * 2,
-				"seed %d day %d: two huts per street door (%d doors, %d huts)"
-				% [map.city_seed(), day, plan.door_segments().size(), huts])
-		t.check(gates == plan.door_segments().size(),
-				"seed %d day %d: one gate per street door (%d doors, %d gates)"
-				% [map.city_seed(), day, plan.door_segments().size(), gates])
-		t.check(posts == plan.door_alleys().size() * 2,
-				"seed %d day %d: two posts per alley door (%d alley doors, %d posts)"
-				% [map.city_seed(), day, plan.door_alleys().size(), posts])
-		t.check(plan.gate_states().size() == plan.door_segments().size(),
-				"seed %d day %d: one GateState per street door (%d doors, %d gates)"
-				% [map.city_seed(), day, plan.door_segments().size(),
-				plan.gate_states().size()])
-	t.check(sampled > 0, "at least one (seed, day) pair was sampled (%d)" % sampled)
-	print(("[test_checkpoints] over %d sampled (seed, day) pairs: %d street doors (%d huts, " +
-			"%d gates), %d alley doors (%d posts)")
-			% [sampled, total_doors, total_huts, total_gates, total_alley_doors, total_posts])
-
-## No door body stands on tree ground other than the door's own segment: a street door's three
-## bodies land on tiles belonging to that segment and no other, and an alley door's two posts land
-## in that alley's own rect. The check a segment-level assertion alone cannot make — see
-## `tests/test_regions.gd`, "The check a segment-level rule cannot do" — is that a body's own
-## `obstructs_within()` circle never reaches a *different* boundary crossing's ground either.
-func _test_door_bodies_stand_on_their_own_ground(t: TestRunner) -> void:
-	var checked := 0
-	for pair: Array in _sampled_days():
-		var map: CityMap = pair[0]
-		var day: int = pair[1]
-		var plan := _plan_for(map, day)
-
-		# Every door body's own tile belongs to the segment or the alley it was built for.
-		for segment in plan.door_segments():
-			var mouth := DoorGround.rect(map, segment)
-			for body in plan.door_plans():
-				if body.row_id() != "checkpoint_hut" and body.row_id() != "checkpoint_gate":
-					continue
-				if not mouth.has_point(body.placed_at()):
-					continue
-				checked += 1
-				var tile := map.world_to_tile(body.placed_at())
-				var containing := map.street_network().segment_containing(tile)
-				t.check(containing != null and containing.key() == segment.key(),
-						"seed %d day %d: door body %s at %s stands on its own segment %s (got %s)"
-						% [map.city_seed(), day, body.row_id(), body.placed_at(), segment.key(),
-						containing.key() if containing else "none"])
-
-		# And every wall body never reaches inside a door's own mouth, the same direction
-		# `test_regions.gd`'s own alley-mouth check runs.
-		for wall_body in plan.wall_plans():
-			for segment in plan.door_segments():
-				var mouth_centre := DoorGround.rect(map, segment).get_center()
-				var distance := wall_body.placed_at().distance_to(mouth_centre)
-				t.check(distance > wall_body.obstructs_within(),
-						("seed %d day %d: a wall body at %s (radius %.0f) does not reach the door " +
-						"at %s (%.0fpx away)") % [map.city_seed(), day, wall_body.placed_at(),
-						wall_body.obstructs_within(), segment.key(), distance])
-	t.check(checked > 0, "at least one door body was checked against its own segment (%d)" % checked)
 
 ## *(PLAYTEST-57: "the gate for the cars is too high up. it needs to be further down".)* The boom
 ## is the one body at a door whose picture is much wider than the body under it, so where the bar
@@ -395,82 +269,52 @@ func _test_door_bodies_stand_on_their_own_ground(t: TestRunner) -> void:
 ## draws: a real gate is drawn through a recording drawer (`tests/recording_event_drawer.gd`) and the
 ## lowered boom's opaque pixels are measured where it lands (`_drawn_boom_span()`).
 ##
-## Three things about a street door, over every sampled day: the gate stands level with its two
-## huts along the street, its own ground point is on the carriageway's centre line, and the arm it
-## draws crosses the whole carriageway rather than lying along a kerb. The last one is what the
-## picture got wrong: hung from the near post, the arm sat entirely to one side of the ground
-## point, at the height of the road's upper kerb with the lanes open under it.
+## On a street door laid by hand on drawn streets, running each way (where the planner puts the gate, on
+## the carriageway's centre line level with its huts, is `tests/test_regions.gd`'s, of every city): the
+## arm it draws crosses the whole carriageway rather than lying along a kerb, its middle is over the lanes,
+## and it never reaches past the door's own solid line. What the picture got wrong: hung from the near
+## post, the arm sat entirely to one side of the ground point, at the height of the road's upper kerb with
+## the lanes open under it.
 func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
-	var checked := 0
-	var spans: Dictionary[Vector2, Vector2] = {}
-	for pair: Array in _sampled_days():
-		var map: CityMap = pair[0]
-		var day: int = pair[1]
-		var plan := _plan_for(map, day)
-		for segment in plan.door_segments():
-			var mouth := DoorGround.rect(map, segment)
-			var gate: EventPlan = null
-			var huts: Array[EventPlan] = []
-			for body in plan.door_plans():
-				if not mouth.has_point(body.placed_at()):
-					continue
-				if body.row_id() == "checkpoint_gate":
-					gate = body
-				elif body.row_id() == "checkpoint_hut":
-					huts.append(body)
-			if not gate or huts.size() != 2:
-				continue
-			checked += 1
-
-			# The cross-street axis, and the carriageway band on it: the middle of the street's own
-			# cross-section, with `Tuning.SIDEWALK_WIDTH` tiles of pavement on either side of it.
-			var across_low: float = (mouth.position.y if segment.horizontal else mouth.position.x) \
-					+ Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE
-			var road_width: float = (Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH) \
-					* Tuning.TILE_SIZE
-			var across_high := across_low + road_width
-			var gate_across: float = gate.placed_at().y if segment.horizontal else gate.placed_at().x
-			var gate_along: float = gate.placed_at().x if segment.horizontal else gate.placed_at().y
-
-			for hut in huts:
-				var hut_along: float = hut.placed_at().x if segment.horizontal else hut.placed_at().y
-				t.check(is_equal_approx(hut_along, gate_along),
-						"seed %d day %d: the gate stands level with its huts along the street "
-						% [map.city_seed(), day] + "(gate %.1f, hut %.1f)" % [gate_along, hut_along])
-			t.check(gate_across > across_low and gate_across < across_high,
-					"seed %d day %d: the gate's ground point is on the carriageway, not a kerb "
-					% [map.city_seed(), day] + "(%.1f in %.1f..%.1f)"
-					% [gate_across, across_low, across_high])
-
-			if not spans.has(gate.faces()):
-				spans[gate.faces()] = await _drawn_boom_span(t, gate)
-			var span: Vector2 = spans[gate.faces()]
-			var arm_near := gate_across + span.x
-			var arm_far := gate_across + span.y
-			t.check(arm_near <= across_low and arm_far >= across_high,
-					("seed %d day %d: the lowered arm crosses the whole carriageway (%.1f..%.1f " +
-					"over %.1f..%.1f)")
-					% [map.city_seed(), day, arm_near, arm_far, across_low, across_high])
-			var arm_middle := 0.5 * (arm_near + arm_far)
-			t.check(arm_middle > across_low and arm_middle < across_high,
-					"seed %d day %d: and the middle of the bar is over the lanes, not a kerb "
-					% [map.city_seed(), day] + "(%.1f in %.1f..%.1f)"
-					% [arm_middle, across_low, across_high])
-
-			# And the picture stays over ground the door is actually solid on: the three bodies
-			# tile the street edge to edge at `Tuning.TILE_SIZE` spacing, so an arm that reaches
-			# past the gate's own body is still over a hut's.
-			var solid_low := gate_across - gate.obstructs_within()
-			var solid_high := gate_across + gate.obstructs_within()
-			for hut in huts:
-				var hut_across: float = hut.placed_at().y if segment.horizontal else hut.placed_at().x
-				solid_low = minf(solid_low, hut_across - hut.obstructs_within())
-				solid_high = maxf(solid_high, hut_across + hut.obstructs_within())
-			t.check(arm_near >= solid_low and arm_far <= solid_high,
-					("seed %d day %d: the arm never reaches past the door's own solid line " +
-					"(%.1f..%.1f over %.1f..%.1f)")
-					% [map.city_seed(), day, arm_near, arm_far, solid_low, solid_high])
-	t.check(checked > 0, "at least one street door's boom was measured (%d)" % checked)
+	for north_south: bool in [false, true]:
+		var plan := _a_street_door_by_hand(north_south)
+		var gate: EventPlan = null
+		var huts: Array[EventPlan] = []
+		for body in plan.door_plans():
+			if body.row_id() == "checkpoint_gate":
+				gate = body
+			else:
+				huts.append(body)
+		var way := "north-south" if north_south else "east-west"
+		# The carriageway band on the cross-street axis: the middle of the street's own cross-section
+		# between `Tuning.SIDEWALK_WIDTH` tiles of pavement on either side, which the gate stands in the
+		# middle of.
+		var gate_across: float = gate.placed_at().x if north_south else gate.placed_at().y
+		var road_width: float = (Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH) * Tuning.TILE_SIZE
+		var across_low := gate_across - road_width / 2.0
+		var across_high := gate_across + road_width / 2.0
+		var span := await _drawn_boom_span(t, gate)
+		var arm_near := gate_across + span.x
+		var arm_far := gate_across + span.y
+		t.check(arm_near <= across_low and arm_far >= across_high,
+				"the lowered arm of a %s door crosses the whole carriageway (%.1f..%.1f over %.1f..%.1f)"
+				% [way, arm_near, arm_far, across_low, across_high])
+		var arm_middle := 0.5 * (arm_near + arm_far)
+		t.check(arm_middle > across_low and arm_middle < across_high,
+				"and the middle of the bar is over the lanes, not a kerb (%.1f in %.1f..%.1f)"
+				% [arm_middle, across_low, across_high])
+		# And the picture stays over ground the door is actually solid on: the three bodies tile the
+		# street edge to edge at `Tuning.TILE_SIZE` spacing, so an arm that reaches past the gate's own
+		# body is still over a hut's.
+		var solid_low := gate_across - gate.obstructs_within()
+		var solid_high := gate_across + gate.obstructs_within()
+		for hut in huts:
+			var hut_across: float = hut.placed_at().x if north_south else hut.placed_at().y
+			solid_low = minf(solid_low, hut_across - hut.obstructs_within())
+			solid_high = maxf(solid_high, hut_across + hut.obstructs_within())
+		t.check(arm_near >= solid_low and arm_far <= solid_high,
+				"the arm never reaches past the door's own solid line (%.1f..%.1f over %.1f..%.1f)"
+				% [arm_near, arm_far, solid_low, solid_high])
 
 ## How far the lowered boom a gate planned like `gate` draws reaches to either side of its ground
 ## point, across the road it bars: `x` the near edge (negative), `y` the far edge, along the
@@ -532,7 +376,7 @@ func _test_the_three_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
 	for id: String in ["checkpoint_hut", "checkpoint_gate", "checkpoint_post"]:
 		t.check(Shipped.rows().by_id(id) != null, "'%s' is in the catalogue" % id)
 
-	var map := _maps[0]
+	var map := _map
 	var rolled := 0
 	var scheduled := 0
 	for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
@@ -613,89 +457,6 @@ func _test_the_manager_actually_places_the_door_structure(t: TestRunner) -> void
 				"the live gate instance is handed the shared GateState (raising it raises the boom), not a null default")
 
 	city.free()
-
-## **Nothing the day places reaches into a door's own clear ground** — *(2026-09-20, the player:
-## "there should be a gap for events immediately surrounding the gates".)* Asked of the rule
-## itself, `DoorClearanceRule.clear_of_the_doors()`, over a whole planned day rather than over one
-## contrived placement: the ways a row gets onto the map are several (the dawn draw, a scripted
-## row's dawn phase, the roadblock phase) and a check on one of them would say nothing about the rest.
-## Each plan is read where its body stands (`EventPlan.body_at()`), as the rule reads a candidate:
-## a roadblock placed in a carriageway lane stands on its kerb or on the middle of its street.
-##
-## **And the same day planned with no doors is what says the sweep is not vacuous**, and what
-## measures the price of the rule at the same time. The second call is the identical call with the
-## argument empty, off the same seed and the same tree, so the only thing that differs between the
-## two plans is which candidates were refused. The assertion on the cost is a relationship rather
-## than a count. A location near a door draws among the rows its ground still accepts, so it draws
-## empty more often, while the rows it refused stay in the bag for the locations after it
-## (`ViewBag.draw()`): the day gives up a share of its events near the doors, never most of them.
-func _test_nothing_the_day_places_reaches_into_a_doors_gap(t: TestRunner) -> void:
-	var days: Array[int] = [Tuning.REGION_WALL_FIRST_DAY, Tuning.REGION_WALL_FIRST_DAY + 4]
-	var kept := 0
-	var loose := 0
-	var found_a_door := false
-	for map: CityMap in _maps.slice(0, 2):
-		for day in days:
-			_repaint_for(map, day)
-			var tree := RouteTree.for_day(map, day, null)
-			var doors := PackedVector2Array()
-			for body in RegionPlanner.plan_day(Shipped.rows(), map,
-					DaySpec.for_day(day), tree).door_plans():
-				doors.append(body.placed_at())
-			if doors.is_empty():
-				continue
-			found_a_door = true
-			var guarded := _planned_day(map, day, tree, doors)
-			var ungraded := _planned_day(map, day, tree, PackedVector2Array())
-			kept += _placed_count(guarded)
-			loose += _placed_count(ungraded)
-			var inside := 0
-			for plan in guarded:
-				if not plan.is_placed():
-					continue
-				if not DoorClearanceRule.clear_of_the_doors(plan.body_at(), plan.walks(), doors,
-						plan.field_reach()):
-					inside += 1
-			var inside_before := 0
-			for plan in ungraded:
-				if not plan.is_placed():
-					continue
-				if not DoorClearanceRule.clear_of_the_doors(plan.body_at(), plan.walks(), doors,
-						plan.field_reach()):
-					inside_before += 1
-			t.check(inside == 0,
-					"seed %d day %d: nothing the day placed reaches inside a door's %.0fpx gap "
-					% [map.city_seed(), day, Tuning.CHECKPOINT_EVENT_GAP] + "(%d of %d)"
-					% [inside, _placed_count(guarded)])
-			t.check(inside_before > 0,
-					("seed %d day %d: and the same day planned without the gap puts %d there — " +
-					"otherwise this sweep is checking nothing")
-					% [map.city_seed(), day, inside_before])
-	t.check(found_a_door, "the sampled days actually carry doors to keep clear of")
-	t.check(kept >= int(round(0.8 * float(loose))),
-			("the gap costs the day a little: %d placed with it against %d without, and a " +
-			"refusal that emptied a day would be a density change rather than a spacing rule")
-			% [kept, loose])
-
-## One day's catalogue placements against `doors`, with a rig's empty run history — the same call
-## `EventManager.start_day()` makes, minus the scars and settled calm a real run carries.
-func _planned_day(map: CityMap, day: int, tree: RouteTree,
-		doors: PackedVector2Array) -> Array[EventPlan]:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("checkpoint-gap:%d:%d" % [map.city_seed(), day])
-	var consumed: Array[String] = []
-	var scars: Array[Dictionary] = []
-	var used_calm: Array[Vector2i] = []
-	return GameDawn.of(DaySpec.for_day(day), rng, map).masts(_masts_of(map)) \
-			.calm(CalmAreas.of(map, used_calm)).spent(consumed).scars(scars).on(tree) \
-			.doors(doors).plan().placements()
-
-func _placed_count(plans: Array[EventPlan]) -> int:
-	var total := 0
-	for plan in plans:
-		if plan.is_placed():
-			total += 1
-	return total
 
 # ------------------------------------------------------------------- the detention ---
 # A manager over open ground and a run of its own, set up as the escape's building is
@@ -1412,8 +1173,8 @@ func _test_entering_a_hold_resets_the_cameras_interpolation_too(t: TestRunner) -
 # alternative and that is what is built: *"or the things that make it so are not placed beside
 # it"*, which is `Tuning.CHECKPOINT_EVENT_GAP`, plus the boundary kit charging as one source.
 #
-# With those two in, the release point is survivable **by construction**, and the sweep below is
-# what proves it over real cities rather than by argument:
+# With those two in, the release point is survivable **by construction**, and the measurement of it over
+# real cities (`tests/probes/gentle_otter_door_release_ground.gd`) walks it out rather than arguing it:
 #
 # - She arrives at the toll, `Tuning.CHAT_EXCITEMENT`, and nothing else was charged during the hold.
 # - Out to the gap's edge, no catalogue row's field can reach her — that is what the gap *is*.
@@ -1478,80 +1239,6 @@ func _peak_walking_out(plans: Array[EventPlan], from: Vector2,
 		peak = maxf(peak, meter)
 		walked += step
 	return peak
-
-## The release points a door body has: `CheckpointController.CHECKPOINT_RELEASE_MARGIN` past its own solid edge
-## on each side of the crossing, sampled across the pavement band because the release preserves
-## whatever cross-street offset she walked in on.
-func _release_points(body: EventPlan) -> Array[Vector2]:
-	var axis: Vector2 = body.faces()
-	var across := Vector2(-axis.y, axis.x)
-	var clearance := body.obstructs_within() + Tuning.PLAYER_BODY_RADIUS \
-			+ CheckpointController.CHECKPOINT_RELEASE_MARGIN
-	var points: Array[Vector2] = []
-	for side: float in [-1.0, 1.0]:
-		for lane: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-			points.append(body.placed_at() + axis * side * clearance
-					+ across * lane * float(Tuning.TILE_SIZE))
-	return points
-
-## **A gate never lets her out into something that kills her at once.** Swept over real days: every
-## door body, both sides, five lanes across, walked out of the door's own gap from the toll.
-##
-## **And the same days planned without the gap are what says the sweep is not vacuous.** The run
-## this milestone comes from was let out at 72 and crying 0.4s later, so the unguarded number has to
-## be able to break the same bound — a sweep whose "before" also passed would be measuring nothing.
-## So the sweep takes every day the region wall stands, not two of them: whether a day without the
-## gap puts something loud beside a door is the draw's, and two days are too few to count on it.
-func _test_the_ground_she_is_let_out_onto_is_survivable(t: TestRunner) -> void:
-	var days: Array[int] = []
-	for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
-		days.append(day)
-	var worst_guarded := 0.0
-	var worst_unguarded := 0.0
-	var releases := 0
-	var unguarded_over := 0
-	for map: CityMap in _maps.slice(0, 2):
-		for day in days:
-			_repaint_for(map, day)
-			var tree := RouteTree.for_day(map, day, null)
-			var region := RegionPlanner.plan_day(Shipped.rows(), map,
-					DaySpec.for_day(day), tree)
-			if region.door_plans().is_empty():
-				continue
-			var doors := PackedVector2Array()
-			for body in region.door_plans():
-				doors.append(body.placed_at())
-			var guarded := _planned_day(map, day, tree, doors)
-			var unguarded := _planned_day(map, day, tree, PackedVector2Array())
-			# The wall and the door structure stand whatever the catalogue was allowed to place, so
-			# both plans carry them — otherwise the "before" would be missing the very barriers the
-			# non-additive rule is about.
-			guarded.append_array(region.wall_plans())
-			guarded.append_array(region.door_plans())
-			unguarded.append_array(region.wall_plans())
-			unguarded.append_array(region.door_plans())
-			for body in region.door_plans():
-				for point in _release_points(body):
-					var heading := (point - body.placed_at()).normalized()
-					releases += 1
-					worst_guarded = maxf(worst_guarded, _peak_walking_out(guarded, point, heading))
-					var loose := _peak_walking_out(unguarded, point, heading)
-					worst_unguarded = maxf(worst_unguarded, loose)
-					if loose >= Tuning.METER_MAX:
-						unguarded_over += 1
-	print("[test_checkpoints] walking out of %d release points from the toll: peak %.1f with the "
-			% [releases, worst_guarded] + "gap, %.1f without (%d of them over %.0f)"
-			% [worst_unguarded, unguarded_over, Tuning.METER_MAX])
-	t.check(releases > 0, "the sampled days put release points on the map to walk out of (%d)"
-			% releases)
-	t.check(worst_guarded < Tuning.METER_MAX,
-			("walking out of every door on every sampled day, from the toll and on the worst " +
-			"ground in the city, the meter peaks at %.1f against %.0f")
-			% [worst_guarded, Tuning.METER_MAX])
-	t.check(unguarded_over > 0,
-			("and the same days without the gap put %d of %d release points over it, peaking at " +
-			"%.1f — otherwise this sweep is checking nothing")
-			% [unguarded_over, releases, worst_unguarded])
 
 ## **The shape of the run that ended day 7 five times, as a regression.** She was let out on the
 ## north side of a `checkpoint_hut` 57, 61 and 112px from three `roadblock`s of the region wall
@@ -2168,18 +1855,15 @@ func _test_the_boom_never_inspects_her(t: TestRunner) -> void:
 ## inside the boom's reach of the street's middle, where a gatehouse does not take her in
 ## (`CheckpointController._on_a_booms_carriageway()`). A disc across the road slid her out to exactly
 ## that reach on every off-centre walk, the edge of where the gatehouse's hold starts, which is the
-## slide the player saw. Walked on a real street's door, on each way a street runs, so the arm lies
+## slide the player saw. Walked on a door laid by hand on drawn streets, on each way a street runs, so the arm lies
 ## across the street the way the game lays it; and a raised arm stops nobody.
 func _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t: TestRunner) -> void:
-	var tried: Dictionary[Vector2, bool] = {}
-	for pair: Array in _sampled_days():
-		var map: CityMap = pair[0]
-		for gate in _plan_for(map, pair[1]).door_plans():
-			if gate.row_id() != "checkpoint_gate" or tried.has(gate.faces()):
-				continue
-			tried[gate.faces()] = true
-			await _press_into_the_boom_of(t, map, gate)
-	t.check(tried.size() == 2, "a door on a street running each way was tried (%d)" % tried.size())
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	var gates: Array[EventPlan] = [
+		_door_plan("checkpoint_gate", STREET_DOOR_ON_AN_EAST_WEST_STREET, Vector2.RIGHT),
+		_door_plan("checkpoint_gate", STREET_DOOR_ON_A_NORTH_SOUTH_STREET, Vector2.DOWN)]
+	for gate in gates:
+		await _press_into_the_boom_of(t, map, gate)
 
 ## Walks her up the street from 70px short of a street door's boom into it, at lane offsets from one
 ## kerb to the other, and checks where she stops and where the slide leaves her, then the same walks

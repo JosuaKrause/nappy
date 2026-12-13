@@ -1319,34 +1319,25 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		probe_edge.free()
 	t.check(measured >= 2, "the cyclist was walked on both axes (%d)" % measured)
 
-## **The route-redundancy guarantee with it parked** (the **city** skill: a day leaves distinct
-## routes from home to its calm areas, counted as a max flow, `StreetNetwork.route_count()`). The
-## engine parks on the carriageway's near tile across from the fire
-## (`CityMap.kerb_across_from()`), its body a capsule along the street. On a drawn map with her home
-## and two parks, at every such kerb tried, every tile the body overlaps at all is blocked; the
-## street it stands in counts as closed unless a way along it past the body is left inside its own
-## corridor; and every calm area must keep as many distinct routes from home, up to two, as it had without
-## it. The same check run with a body the street's whole width finds the street closed, which is
-## what shows it can fail; the lattice leaves every calm area its routes past most single closed
-## streets, so the count of routes lost is reported for it rather than required.
+## **A parked engine closes no street.** The engine parks on the carriageway's near tile across from
+## the fire (`CityMap.kerb_across_from()`), its body a capsule along the street. On drawn streets, at
+## every such kerb tried, every tile the body overlaps at all is blocked, and the street it stands in
+## counts as closed unless a way along it past the body is left inside its own corridor. The same check
+## run with a body the street's whole width finds the street closed, which is what shows it can fail.
+## Not closing a street is the part of the route-redundancy guarantee (the **city** skill: distinct routes
+## from home to a day's calm areas, a max flow) a parked body can break; the count of routes itself is the
+## closure planner's own, over the streets it closes.
 func _test_a_parked_body_closes_no_street(t: TestRunner) -> void:
-	var parks: Array[Vector2i] = [Vector2i(1, 1), Vector2i(8, 8)]
-	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], Vector2i(3, 3), parks)
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
 	var kerbs := _kerbs(map)
-	t.check(ClosurePlanner.calm_areas(map).size() == parks.size(),
-			"the drawn parks are the city's calm areas to keep a route to (%d)"
-			% ClosurePlanner.calm_areas(map).size())
 	t.check(kerbs.size() >= 20, "enough kerbs were tried (%d)" % kerbs.size())
 	var truck := Shipped.rows().by_id("fire_truck").ground_shape()
-	var lost := _routes_lost(map, kerbs, truck)
-	t.check(lost.x == 0 and lost.y == 0,
-			"with the parked engine's tiles blocked, no street is closed (%d) and no calm area "
-			% lost.x + "loses a route from home (%d)" % lost.y)
+	var closed := _streets_closed(map, kerbs, truck)
+	t.check(closed == 0, "with the parked engine's tiles blocked, no street is closed (%d)" % closed)
 	var street := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
-	var wide := _routes_lost(map, kerbs, GroundShape.segment(truck.spine_half_length(), street))
-	t.check(wide.x > 0,
-			"and a body the street's whole width closes the street it stands in (%d of %d kerbs; "
-			% [wide.x, kerbs.size()] + "%d calm areas then lose a route)" % wide.y)
+	var wide := _streets_closed(map, kerbs, GroundShape.segment(truck.spine_half_length(), street))
+	t.check(wide > 0, "and a body the street's whole width closes the street it stands in (%d of %d kerbs)"
+			% [wide, kerbs.size()])
 
 ## The kerbs a summoned engine can park at on `map`, as `[park, along]`: the carriageway tile
 ## against the kerb across from every sidewalk tile beside a carriageway
@@ -1367,16 +1358,9 @@ func _kerbs(map: CityMap) -> Array[Array]:
 		kerbs.append([park, Vector2(absf(float(inward.y)), absf(float(inward.x)))])
 	return kerbs
 
-## With `body` parked at each of `kerbs`: how many times the street it stands in is closed, as
-## `x`, and how many calm areas have fewer distinct routes from home than without it, as `y`.
-func _routes_lost(map: CityMap, kerbs: Array[Array], body: GroundShape) -> Vector2i:
-	var home := ClosurePlanner.home_street(map)
-	var areas := ClosurePlanner.calm_areas(map)
-	var open := map.blocked_segments()
-	var before: Array[int] = []
-	for area in areas:
-		before.append(map.street_network().route_count(home, area.access, open, 2))
-	var lost := Vector2i.ZERO
+## With `body` parked at each of `kerbs`: how many times the street it stands in is closed.
+func _streets_closed(map: CityMap, kerbs: Array[Array], body: GroundShape) -> int:
+	var closed := 0
 	for kerb: Array in kerbs:
 		var park: Vector2 = kerb[0]
 		var along: Vector2 = kerb[1]
@@ -1384,13 +1368,8 @@ func _routes_lost(map: CityMap, kerbs: Array[Array], body: GroundShape) -> Vecto
 		var segment := map.street_network().segment_containing(map.world_to_tile(park))
 		if segment == null or _passes(map, park, along, body, blocked):
 			continue
-		lost.x += 1
-		var closed := open.duplicate()
-		closed[segment.key()] = true
-		for i in areas.size():
-			if map.street_network().route_count(home, areas[i].access, closed, 2) < before[i]:
-				lost.y += 1
-	return lost
+		closed += 1
+	return closed
 
 ## Every tile `body`, parked at `at` along `along`, overlaps at all — not only the tiles whose
 ## centres it covers, which for a 26px body is one tile in six across the street.

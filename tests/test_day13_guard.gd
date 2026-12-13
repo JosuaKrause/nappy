@@ -35,8 +35,8 @@ extends RefCounted
 ## director and the event manager together, so both are real here and neither is handed a stand-in,
 ## and the day's roadblocks, the task's guard and the arrow are what the day's order plans on a
 ## generated city: no drawn street holds a day 13. **No case rests on a city's luck**: the walk of a
-## guard who comes round the buildings is bounded by the distance (`CHASE_DETOUR_ALLOWED`), so it
-## holds on any city, and the placement and the far side are asserted over several cities
+## guard who comes round the buildings is bounded by the streets' walk to her over his speed
+## (`_the_walk_between()`), so it holds on any city, and the placement and the far side are asserted over several cities
 ## (`PLACEMENT_SEEDS`, and the two cities of the probes' days on which a guard once stood on her
 ## only way), a guarantee of every city the generator makes; a seed that fails is investigated.
 ##
@@ -558,10 +558,17 @@ static func _follows_the_arrow(director: ResistanceDirector, guard: EventInstanc
 ## slices the walk to a roadblock is swept in on a test city.
 const ARROW_TURN_CHOICES := 24
 
-## How many times the straight distance from the task's own roadblock to where she touches the other
-## one the case lets the guard walk: he goes round the buildings between them (`EventInstance._chase_way`)
-## along streets no longer than this many times the line between the two, whatever city they stand in.
-const CHASE_DETOUR_ALLOWED := 4.0
+## How many tiles she would walk from `from` to `to` on foot, round the buildings, as the sweep the guard's
+## way round is made from reads it (`WalkField` over `WalkField.ground_for()`, the four-way walk of the
+## city's streets): the length of the way the guard's walk follows, at most, since he cuts the corners it
+## takes. The case bounds his time by this length over his chase speed.
+func _the_walk_between(map: CityMap, from: Vector2, to: Vector2) -> int:
+	var target: Array[Dictionary] = [{"key": 0, "at": to, "reach": 0.0, "beat": PackedVector2Array()}]
+	var field := WalkField.start(map, target, Vector2i(map.day_record_version(), map.obstruction_version()))
+	var ground := WalkField.ground_for(map)
+	while not field.is_done():
+		field.advance(map, ground, 5000)
+	return field.length_at(map.world_to_tile(from))
 
 ## **The done task sets the guard on her, wherever he stands.** With `parked`, she touches another
 ## live roadblock while the guard is held at the task's own by her view on him; without, he has
@@ -644,7 +651,9 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 	var nearest := start
 	var walked := 0.0
 	var lethal := false
-	var walk_for := maxf(30.0, CHASE_DETOUR_ALLOWED * start / guard.row().chase_speed())
+	# The walk of the streets between them, at his speed, and a second for the tenth-second steps.
+	var street_walk := float(_the_walk_between(map, guard.global_position, at)) * Tuning.TILE_SIZE
+	var walk_for := street_walk / guard.row().chase_speed() + 1.0
 	while walked < walk_for and not lethal and not guard.is_gone():
 		RunCity.events(city).world.where_she_is().tell(at)
 		guard.step(0.1)

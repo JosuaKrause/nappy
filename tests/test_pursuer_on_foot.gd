@@ -17,7 +17,8 @@ extends RefCounted
 ## carriageway lane through junction boxes, so it names its lanes and finds no city that happens to
 ## lay them. The other cases keep a generated city, each for the reason its comment gives: a real
 ## `City` and the manager's own steps over the streets the generator made, and, for the whole
-## encounter's cost, the real routes of three cities, a measurement of the worst over many walks.
+## encounter's cost, the real routes of three cities, a worst over many walks that is a measurement and
+## is queued to leave the suite (`docs/todo/2026-12-11-gentle-otter/measurements-leave-the-suite.md`).
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -810,39 +811,54 @@ func _the_whole_encounter(t: TestRunner, city: City, her: Node2D, hot: EventDef,
 ## drawn streets (`StreetMap.full()`, the lattice's junction boxes and nothing else) and not a
 ## generated city: the rule is about one stretch of carriageway through junction boxes. A heated patrol
 ## is driven down each of `_LANES` at full heat, the lane the director sends it down, her standing on
-## the sidewalk beside the lane at several places along it, until it stops for her. Wherever it stops,
-## no part of its body — spine and width — is on a junction's tiles, the crossing street's corridor
-## with its zebras; and some of those cars saw her from inside a box and drove on out of it first, so
-## the rule is exercised and not only never met.
+## the sidewalk beside the lane at each of `_PLACES`, and the case drives all sixteen pairs, which
+## the drawn streets make exact: `_OUTCOMES` names what each pair does, and the case asserts every
+## pair does that and no other. A car that is first inside its notice distance on a clear line with
+## its body clear of every box stops there (`STOPS`); one that is first in notice with its body in a
+## box drives on and stops once it is out (`STOPS_AFTER_A_BOX`); a car that never stops for her in
+## the minute it is given stands still where it halts (`HELD`, the measured fact of the pair, not a
+## rule of the car's); and a place with no sidewalk beside the lane is no pair (`NO_SIDEWALK`).
+## Wherever a car stops, no part of its body, spine and width, is on a junction's tiles, the crossing
+## street's corridor with its zebras.
 func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("police_patrol"),
 			Tuning.RESISTANCE_GOAL)
 	var map := StreetMap.full()
-	var stops := 0
 	var in_a_box := 0
-	var drove_out := 0
-	for lane: Array in _LANES:
+	for lane_index in _LANES.size():
+		var lane: Array = _LANES[lane_index]
 		var route := PackedVector2Array([map.tile_to_world(lane[0]), map.tile_to_world(lane[1])])
 		var along := (route[1] - route[0]).normalized()
-		for fraction: float in [0.35, 0.55, 0.75, 0.9]:
-			var her := _beside(map, route[0].lerp(route[1], fraction), along)
-			if her == Vector2.INF:
-				continue
-			var result := _drive_until_it_stops(t, hot, route, map, her)
-			if result.is_empty():
-				continue
-			stops += 1
-			var car: EventInstance = result[0]
-			if _body_on_a_junction(map, car):
-				in_a_box += 1
-			if result[1]:
-				drove_out += 1
-			car.free()
-	t.check(stops >= 8, "the lanes stopped %d investigating cars" % stops)
-	t.check(in_a_box == 0, "and none of them stood with its body in a junction box (%d did)"
-			% in_a_box)
-	t.check(drove_out > 0, "%d of them saw her from inside a box and drove out of it first"
-			% drove_out)
+		for place_index in _PLACES.size():
+			var her := _beside(map, route[0].lerp(route[1], _PLACES[place_index]), along)
+			var outcome := Outcome.NO_SIDEWALK
+			if her != Vector2.INF:
+				var result := _drive_until_it_stops(t, hot, route, map, her)
+				outcome = Outcome.HELD
+				if not result.is_empty():
+					outcome = Outcome.STOPS_AFTER_A_BOX if result[1] else Outcome.STOPS
+					var car: EventInstance = result[0]
+					if _body_on_a_junction(map, car):
+						in_a_box += 1
+					car.free()
+			t.check(outcome == _OUTCOMES[lane_index][place_index],
+					"lane %d, place %d: %s (expected %s)" % [lane_index, place_index,
+					Outcome.keys()[outcome], Outcome.keys()[_OUTCOMES[lane_index][place_index]]])
+	t.check(in_a_box == 0, "and no car stood with its body in a junction box (%d did)" % in_a_box)
+
+## What a drive of `_test_an_investigating_car_never_stops_in_a_junction_box()` ends in.
+enum Outcome { NO_SIDEWALK, HELD, STOPS, STOPS_AFTER_A_BOX }
+
+## Where along a lane her place is, as a fraction of the lane's length.
+const _PLACES: Array[float] = [0.35, 0.55, 0.75, 0.9]
+
+## The outcome of each lane's four places, read off the drive of every pair on these streets once.
+const _OUTCOMES: Array[Array] = [
+	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.STOPS, Outcome.HELD],
+	[Outcome.HELD, Outcome.HELD, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS_AFTER_A_BOX],
+	[Outcome.HELD, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK],
+	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK, Outcome.HELD],
+]
 
 ## The lanes of `_test_an_investigating_car_never_stops_in_a_junction_box()`, each `[from tile, to
 ## tile]` of a carriageway lane, the way the director sends a patrol ahead of her on real cities: a
