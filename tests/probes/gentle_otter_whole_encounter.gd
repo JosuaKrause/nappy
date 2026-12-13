@@ -9,22 +9,20 @@ extends RefCounted
 ## walk, stop and walk back, and the car driving on, until it has left her field. What the day's events land on
 ## her is the whole cost, since she stands still and decays nothing (`Baby.EXCITEMENT_DECAY_IDLE` is 0).
 ## Printed per city (`GENTLE_OTTER_ENCOUNTER`): the encounters played out, the least and the worst, then pooled.
+## Her stand-in is a `Stroller` with the camera the game gives her, handed to the manager as the game hands it
+## (`StrollerViewFocus`, her camera's place on the tick), and the probe has the manager look through it each tick
+## (`EventManager.step_what_is_ahead()`): a vehicle lets its men out only where all of them can be seen in her
+## view (`EventInstance._would_stand_in_her_view()`), so a view that does not follow her stops cars that would stop
+## for her in play.
 ## **An encounter that does not finish** ends within the probe's forty seconds of play with no man out and done,
 ## and is counted in one of four ways, none of which adds to the least or the worst:
 ## - **Created inside its notice distance** (`BORN_NEAR`): the route starts nearer her than the car notices from
-##   (her place is a fraction of the route's length, and a route of 426px puts the first place 170px from its start),
-##   and a car created already inside its notice drives on past her without stopping. The director sends a patrol
-##   from further ahead of her than that, so play does not meet it; the probe's places do.
-## - **Drove on from further off** (`DROVE_ON`): it drove on without stopping for her though created outside its
-##   notice distance. The one case in the figures is a route created inside a junction box (it starts at x 1521,
-##   in the box at tiles 42 to 47, heading west) with her 105px short of the box's far edge; the case the suite
-##   holds for a car that notices her inside a box says it drives on and stops once it is out of it, and this one
-##   did not, which the probe does not explain.
-## - **Stood** (`STOOD`): it stood where it was for the forty seconds, 191 to 227px from her, 34 to 35px short of
-##   a junction box's entry line, with her within 56px along of the paint of the zebra on the box's far side
-##   (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`), so it holds at the box as at a red light
-##   (`EventCarDriving._room_to_its_line()`) and, outside its notice distance, never notices her. It is the
-##   zebra's give-way rule working as written for a woman standing there for forty seconds.
+##   and the car drove on without letting a man out.
+## - **Drove on from further off** (`DROVE_ON`): the same for a route that starts outside it.
+## - **Stood** (`STOOD`): it stood where it was for the forty seconds, short of a junction box's entry line, with
+##   her within `GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of the paint of the zebra on the box's far side, so it holds at
+##   the box as at a red light (`EventCarDriving._room_to_its_line()`) and, outside its notice distance, never
+##   notices her. It is the zebra's give-way rule working as written for a woman standing there for forty seconds.
 ## - **Man not done** (`MAN_NOT_DONE`): a man out and not done by the forty seconds.
 ##
 ## **It is a measurement, not a test**: the suite's check held the worst over three cities' routes under
@@ -63,7 +61,7 @@ func run(t: TestRunner) -> void:
 		map.repaint(state)
 		var rig := _city_with_her(t, 8, seed_value, map)
 		var city: City = rig[0]
-		var her: Node2D = rig[1]
+		var her: Stroller = rig[1]
 		var tally := Tally.new()
 		for route: PackedVector2Array in _patrol_routes(seed_value, map).slice(0, ROUTES_PER_CITY):
 			var along := (route[1] - route[0]).normalized()
@@ -72,6 +70,7 @@ func run(t: TestRunner) -> void:
 				if at == Vector2.INF:
 					continue
 				her.global_position = at
+				(her.get_node("CameraTickPlace") as CameraTickPlace).hold_now()
 				var played := await _the_whole_encounter(t, city, her, hot, route)
 				var landed: float = played["landed"]
 				var kind: Tally.Kind = played["kind"]
@@ -115,10 +114,19 @@ func _city_with_her(t: TestRunner, day: int, seed_value: int, map: CityMap) -> A
 	RunCity.build(city, run, map)
 	var no_plans: Array[EventPlan] = []
 	RunCity.events(city).start_recipe(no_plans, DaySpec.for_day(day), day, Vector2.ZERO)
-	var her := CharacterBody2D.new()
+	# A `Stroller` with the camera the game gives her (not the current one, as the rigs build it), so that the
+	# view the events ask "can she see it" of is the game's: `StrollerViewFocus`, her camera's place on the tick.
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false
+	her.add_child(camera)
+	t.add_child(her)
+	her.set_physics_process(false)
 	her.add_to_group("player")
 	RunCity.events(city).use_player(her)
-	t.add_child(her)
+	RunCity.events(city).use_view_focus(StrollerViewFocus.new(her))
 	her.global_position = _a_sidewalk(map)
 	return [city, her]
 
@@ -187,6 +195,7 @@ func _the_whole_encounter(t: TestRunner, city: City, her: Node2D, hot: EventDef,
 	var officer: EventInstance = null
 	var elapsed := 0.0
 	while elapsed < 40.0:
+		events.step_what_is_ahead(STEP)
 		events.step_the_encounters(STEP)
 		events.check_hard_fails()
 		elapsed += STEP
