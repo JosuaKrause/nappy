@@ -1,12 +1,15 @@
 <!-- Her building's street door standing open after the raid has sealed it: art/props/door.svg, the
      same 26x34 canvas, feet anchor (bottom centre, on the ground plane) and frame as
-     home_door_open.svg, with what the seal leaves of itself. The leaf has swung in against the hinge
-     jamb on the left as there, and the notice's sheet shows as a pale edge on the leaf's free edge. The
-     two seal strips, cut along the gap on the lock side when the door was first opened after the
-     raid (home_door_sealed.svg), leave their frame halves stuck on the right jamb, each with its half
-     of the red stamp and a curl at its cut end. City.HomeDoor.swing_open() shows this picture for the
-     moment she steps out on a day the door is sealed (every day from day 11), and
-     home_door_sealed.svg comes back as she walks on. -->
+     home_door_open.svg, with the seal still on it. The leaf has swung in against the hinge jamb on
+     the left as there, and its street face, where the notice is pasted (home_door_sealed.svg), is
+     seen nearly edge-on: the notice is foreshortened with the leaf, a pale sheet four pixels wide
+     whose top steps down toward the free edge, with its dark header bar, a gray print line and its
+     red stamp near the free edge. The two seal strips are cut along the gap on the lock side, as in
+     the sealed door: the leaf's halves, each with its half of the red stamp, ride on the leaf's
+     free edge with their torn ends flapping past it, and the frame's halves stay stuck on the right
+     jamb, each with the other half of the stamp and a curl at its cut end. City.HomeDoor.swing_open()
+     shows this picture for the moment she steps out on a day the door is sealed (every day from
+     day 11), and home_door_sealed.svg comes back as she walks on. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34"
      shape-rendering="crispEdges">
   <rect x="0" y="0" width="26" height="34" fill="#8d5c48"/>
@@ -19,9 +22,23 @@
   <path d="M3 3l6 3v25l-6 3z" fill="#5c3a30"/>
   <path d="M4 8l4 1.5v8l-4-0.5z" fill="#4a2e26"/>
   <rect x="8" y="22" width="1" height="2" fill="#c9a86a"/>
-  <!-- The leaf's free edge, catching the light, and the notice's sheet along its upper part. -->
+  <!-- The leaf's free edge, catching the light. -->
   <rect x="9" y="6" width="1" height="25" fill="#8d5c48"/>
-  <rect x="9" y="9" width="1" height="8" fill="#ebe4d2"/>
+  <!-- The notice, foreshortened on the leaf's street face: the sheet, one column per step of the
+       leaf's slanting top and bottom, then its header bar, a print line and the stamp. -->
+  <path d="M4 6h1v1h1v0h1v1h1v12h-1v1h-3z" fill="#ebe4d2"/>
+  <path d="M4 8h1v1h2v1h1v2h-1v-1h-2v-1h-1z" fill="#2c2a30"/>
+  <path d="M4 13h2v1h1v1h-1v-1h-2z" fill="#8f8a80"/>
+  <rect x="6" y="16" width="2" height="3" fill="#a33b34"/>
+  <rect x="3" y="6" width="1" height="15" fill="#3b3034"/>
+  <!-- The leaf's halves of the two seal strips on its free edge, each with half the stamp and its
+       torn end hanging past the edge. -->
+  <rect x="7" y="5" width="2" height="2" fill="#ebe4d2"/>
+  <rect x="8" y="5" width="1" height="2" fill="#a33b34"/>
+  <rect x="9" y="6" width="1" height="2" fill="#ebe4d2"/>
+  <rect x="7" y="26" width="2" height="2" fill="#ebe4d2"/>
+  <rect x="8" y="26" width="1" height="2" fill="#a33b34"/>
+  <rect x="9" y="27" width="1" height="2" fill="#ebe4d2"/>
   <!-- The frame halves of the two cut seal strips on the right jamb, as in the sealed door. -->
   <rect x="23" y="3" width="3" height="2" fill="#ebe4d2"/>
   <rect x="23" y="3" width="1" height="2" fill="#a33b34"/>
