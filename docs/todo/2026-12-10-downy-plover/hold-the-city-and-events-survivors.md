@@ -4,7 +4,7 @@
 
 **Build it like pull request 2151** (the rest gaps): a test in the suite of the module the code is in, on a hand-drawn map or a stand-in (**writing-tests**: no seed searched for, other modules mocked), shown to fail with its mutation applied to `src/` and to pass without it, `git checkout -- src` after each and the status read clean; the pull request's table has the mutation, the test, and the failures with it.
 
-**Order of work.** Apply each mutation below by exact text and run it against the whole suite (`tools/test.sh`; the sharded runner prints no suite beside a FAIL line, so a failure is placed by running the suites it names singly; waits for no other Godot run). Then, for each:
+**Order of work.** Apply each mutation below by exact text and run it against the whole suite (`tools/test.sh`; the sharded runner starts each FAIL line with the suite's file name, so a failure is placed by that name; waits for no other Godot run). Then, for each:
 - **caught by some suite**: no gap; the record names the suite.
 - **survives**: the test above, in the suite of the module.
 - **survives and no input tells it from the original** (reachable inputs only; a replica or a sweep as in downy-plover-dappled-osprey): argued in the record, no test, as that record does for the residual back edge, and the dead code is reported as a `src/` change for the player.

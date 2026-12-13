@@ -128,9 +128,9 @@ func _test_a_camera_put_down_outright_is_held_where_it_stands(t: TestRunner) -> 
 		await t.get_tree().physics_frame
 	var before_the_move := node.where()
 	var put := before_the_move + Vector2(5000.0, 0.0)
-	node.hold_at(put, 4.0)
-	t.check(node.where() == put and is_equal_approx(node.margin(), VisibleView.margin_after(4.0, 4.0)),
-			"hold_at() holds the place it is given, with the first step the camera is to make from there")
+	node.hold_at(put)
+	t.check(node.where() == put and is_equal_approx(node.margin(), VisibleView.margin_after(0.0)),
+			"hold_at() holds the place it is given, with the camera at rest there")
 	node.hold_at(put)
 	while (rig[2] as Reader).held.size() < 5:
 		await t.get_tree().physics_frame

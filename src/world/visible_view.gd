@@ -143,9 +143,10 @@ const TRAVEL_FACTOR := 1.5
 ## How many times the growth in travel counts: an ease speeds up as a square of its time, so the
 ## travel of its next tick is the last tick's and twice the growth beyond it, not the growth once.
 const GROWTH_WEIGHT := 2.0
-## What a camera at rest can still move by on its next tick: the look-ahead's first step toward its
-## lead (`Stroller.CAMERA_LOOK_AHEAD` at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second on a 30 Hz tick, 4.6 px) when
-## it comes back onto her after an ease, which no earlier travel foretells.
+## What a camera at rest can still move by on its next tick, which no earlier travel foretells: the
+## look-ahead's first step toward its lead (`Stroller.CAMERA_LOOK_AHEAD` at `Stroller.CAMERA_LOOK_AHEAD_EASE`
+## a second on a 30 Hz tick, 4.6 px) on her first step after `Stroller.reset_at()` put her down
+## standing, and when it comes back onto her after an ease.
 const MARGIN_FLOOR := 5.0
 
 ## `visible_share()` for `rect` against what `look()` was last told.
