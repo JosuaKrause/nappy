@@ -266,7 +266,7 @@ src/
 	    hold_spec.gd          whether a row holds her when she comes to it: its seconds, its reach, whether it holds again
 	    warning_spec.gd       what a row does before it acts: its telegraph, whether it holds still, whether its coming is announced, whether it is warned first
 	    thought_spec.gd       which thought about a thing she has seen a row may raise: a thing to avoid with the answers true of it, harmless with room or quiet, or none; every row declares one
-	    route_spec.gd         how a row travels: whether it moves, how fast, how its route is built and how long, whether it paces a beat, whether it parks where it arrives
+	    route_spec.gd         how a row travels: whether it moves, how fast, how its route is built and how long, whether it paces a beat, whether it parks where it arrives, whether it stops to look at her
 	    flock_spec.gd         how many creatures a row is and how far they spread
 	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, whether its hold hides it, the pelican, its guards' sides
 	model/                the day's plans and everything that builds them: the scheduler, the draws,
