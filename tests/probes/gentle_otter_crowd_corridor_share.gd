@@ -10,14 +10,18 @@ extends RefCounted
 ## key. Reported per city, over its mornings, as the main road's walkers against the busiest other
 ## corridor's (`GENTLE_OTTER_SHARE`: ordinary, then uniform), and over all cities and mornings as the
 ## mean and the worst of each (`GENTLE_OTTER_ALL`). One more line reads the recipe map the old check
-## stood on (`trailer-dog.json`, built by `RecipeCityBuilder`).
+## stood on (`trailer-dog.json`, built by `RecipeCityBuilder`). It also reads, on the uniform day, the
+## share of sidewalk lanes that hold both headings and the share of walkers that move in a second
+## (`GENTLE_OTTER_UNIFORM`, per city, and the recipe city's), the two majority checks the suite's
+## recipe case held.
 ##
 ## **It is a measurement, not a test**: a share with a margin has no expected result to fail on (the
 ## old check held the uniform day under 1.25 of the busiest other corridor and the ordinary day
 ## above 1.25 times the uniform figure, on one city, and one city's noise can cross either). The
 ## rules it stood in for are `tests/test_crowd_coverage.gd`'s, on a hand-drawn map of streets: a
-## uniform day's corridors of one axis differ by at most one walker, and an ordinary day's walker
-## stands on the corridor its own draw weighs out by `CrowdLanes.busyness_for()`. It reads generated
+## uniform day's corridors of one axis differ by at most one walker, each walker walks the heading its
+## place rolls and walks, and an ordinary day's walker stands on the corridor its own draw weighs out
+## by `CrowdLanes.busyness_for()`, the main road's weight being the largest. It reads generated
 ## cities because a measurement must come from a city the generator can produce.
 ##
 ## **Its figures are stale when any of these changes**: `CrowdLanes.ARTERIAL_BUSYNESS` or the
@@ -49,6 +53,9 @@ func run(t: TestRunner) -> void:
 		for morning: int in MORNINGS:
 			ordinary.append(_main_road_share(crowd, map, morning, false))
 			uniform.append(_main_road_share(crowd, map, morning, true))
+		print("GENTLE_OTTER_UNIFORM seed ", seed_value, " lanes with both headings ",
+				"%.2f" % _both_headings_share(crowd, map, CrowdLanes.arterial_pavement(map)),
+				" walkers moving ", "%.2f" % _moving_share(crowd, CrowdLanes.arterial_pavement(map)))
 		_rig.free_crowd(crowd)
 		ordinary_all.append_array(ordinary)
 		uniform_all.append_array(uniform)
@@ -63,6 +70,9 @@ func run(t: TestRunner) -> void:
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	var recipe_map: CityMap = built.map
 	var recipe_crowd := _rig.a_crowd(t, recipe_map)
+	print("GENTLE_OTTER_UNIFORM trailer-dog lanes with both headings ",
+			"%.2f" % _both_headings_share(recipe_crowd, recipe_map, Vector2(1952, 1936)),
+			" walkers moving ", "%.2f" % _moving_share(recipe_crowd, Vector2(1952, 1936)))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	recipe_crowd.start_day(1, rng, Vector2(1952, 1936), true, false, true, 2)
@@ -97,6 +107,44 @@ func _share_of(crowd: Crowd, map: CityMap) -> float:
 		if key != main_key:
 			busiest = maxi(busiest, int(counts[key]))
 	return float(int(counts.get(main_key, 0))) / float(busiest)
+
+## The share of the uniform day's sidewalk lanes (axis, corridor, lane) whose walkers walk both ways.
+func _both_headings_share(crowd: Crowd, _map: CityMap, focus: Vector2) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	crowd.start_day(1, rng, focus, true, false, true, 2.0)
+	var ways := {}
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR:
+			continue
+		var parts := LANE_KEYS.parts_of(agent.lane_key())
+		var lane := "%s:%d:%d" % [parts[0], parts[1], parts[2]]
+		if not ways.has(lane):
+			ways[lane] = {}
+		ways[lane][parts[3]] = true
+	var both := 0
+	for directions: Dictionary in ways.values():
+		both += int(directions.size() == 2)
+	return float(both) / float(maxi(ways.size(), 1))
+
+## The share of the uniform day's walkers that cover more than a pixel and less than a step and a
+## half of the fastest walker in a second, the field held on `focus`.
+func _moving_share(crowd: Crowd, focus: Vector2) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	crowd.use_focus(FakeCrowdFocus.new(focus))
+	crowd.start_day(1, rng, focus, true, false, true, 2.0)
+	var before := {}
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.WALKER:
+			before[agent] = agent.position
+	for frame in 30:
+		crowd.step(1.0 / 30.0)
+	var moving := 0
+	for agent: CrowdAgent in before:
+		var distance := agent.position.distance_to(before[agent])
+		moving += int(distance > 1.0 and distance < Tuning.PEDESTRIAN_SPEED.y * 1.5)
+	return float(moving) / float(maxi(before.size(), 1))
 
 func _mean(values: Array[float]) -> float:
 	var total := 0.0
