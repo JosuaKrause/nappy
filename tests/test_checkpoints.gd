@@ -2268,7 +2268,7 @@ func _test_going_back_through_the_park_beside_the_street_calls_the_warning_off(t
 	var walked := 0.0
 	var stride := Tuning.RUN_SPEED * STEP
 	var stroller: Stroller = rig["stroller"]
-	for goal: Vector2 in [lane + axis * 45.0, park_at + axis * 45.0, park_at - axis * 20.0]:
+	for goal: Vector2 in [lane + axis * 85.0, park_at + axis * 85.0, park_at - axis * 20.0]:
 		while stroller.global_position.distance_to(goal) > stride:
 			await _step_her_to(t, rig, stroller.global_position
 					+ (goal - stroller.global_position).normalized() * stride)
