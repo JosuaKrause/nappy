@@ -9,8 +9,8 @@ here, and it does: see the item. It is filed by the orchestrator with no inbox n
 
 *Not asked for:* the item is a defect found in review, not the player's request. The band `later` is the
 filer's proposal, open to the player's correction. What the player sees is rare and small: a patrol car (or
-any event car that drives) caught in a junction box as she comes to the far zebra stands there, in the
-crossing traffic's way, until she moves.
+any event car that drives) caught in a junction box as she waits at the far zebra, off its lane, stands on the
+crossing street's carriageway for as long as she waits, and the crossing traffic drives through it.
 
 **What is there.** `EventCarDriving._room_to_its_line()` in
 `src/events/simulation/behaviours/event_car_driving.gd` decides a far zebra at the box's entry line, but only
