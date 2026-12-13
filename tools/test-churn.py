@@ -41,17 +41,37 @@ is at least 1 and ties at the cutoff are all flagged. The printed cutoffs say wh
 The window (--days, default 90), the share (--top) and the cutoff (--mass, default 50) are this
 tool's own choices, nobody's rule.
 
+A finished programme (one conversion of every suite, in commits too small for --mass) can make up
+most of a window's test commits, and then alone and both measure the programme, not a badly
+formulated test. Two flags count around it:
+  --exclude-subject REGEX  leaves out every commit whose subject matches the regular expression
+                           (re.search, so a programme's record name is enough); the number left out
+                           is printed
+  --since DATE             starts the window on DATE (YYYY-MM-DD, that day included), after a
+                           programme closes; with --days too the window starts at the later of the two
+
+After the table the tool prints, for each commit that touched a flagged test, the classification
+the judging step makes: the commit's subject, the lines changed in its test files, the test files
+and the flagged tests it touched, the functions added and removed (a `func` or `def` line, or a shell `name() {` or
+`function name` line),
+and the seed or golden names edited in place (a name containing seed or golden that a file's diff both
+removes and adds an assignment to; a new constant counts nothing).
+So the judge reads every such commit, not a sample; what a commit was for is still read from its
+diff. --no-commits leaves the listing out.
+
 Rows are printed for every test, most-changed first, with the smells it carries.
 
 Read-only and offline. Exit status: 0 for any report; 2 for a bad argument or an unreadable history.
 
   uv run python tools/test-churn.py
   uv run python tools/test-churn.py --days 60 --top 0.05
+  uv run python tools/test-churn.py --since 2026-11-20 --exclude-subject 'conversion|renamed-suites'
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import math
 import re
 import subprocess
@@ -61,7 +81,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = "\x1e"
+FIELD = "\x1f"
 HEADER_LINES = 40
+DEFAULT_DAYS = 90
+FUNC = re.compile(r"^[+-]\s*(?:(?:static\s+)?(?:func|def)\s|function\s+\w|[A-Za-z_][\w-]*\s*\(\)\s*\{)")
+SEED = re.compile(r"(?i)^[+-]\s*(?:(?:const|var)\s+)?(\w*(?:seed|golden)\w*)\s*(?::[^=]*)?=(?!=)")
+TEST_PATHS = ("tests/test_*.gd", "tools/test_*.py", "tools/test_*.sh")
 
 
 @dataclass(frozen=True)
@@ -69,6 +94,37 @@ class Cutoffs:
     test: int
     alone: int
     module: int
+
+
+@dataclass(frozen=True)
+class Commit:
+    sha: str
+    subject: str
+    lines: dict[str, int]
+
+    @property
+    def files(self) -> frozenset[str]:
+        return frozenset(self.lines)
+
+
+@dataclass(frozen=True)
+class Window:
+    """What a read of the history kept and what it left out, and why."""
+
+    commits: list[Commit]
+    mass: int
+    excluded: int
+
+
+@dataclass(frozen=True)
+class Classified:
+    commit: Commit
+    flagged: tuple[str, ...]
+    test_files: int
+    test_lines: int
+    funcs_added: int
+    funcs_removed: int
+    seeds: int
 
 
 @dataclass(frozen=True)
@@ -92,8 +148,18 @@ class Row:
         return found
 
 
-def commits(days: int, mass: int, root: Path) -> tuple[list[frozenset[str]], int]:
-    """The file sets of the window's first-parent commits, and how many mass commits were left out."""
+def window_start(days: int | None, since: datetime.date | None) -> datetime.datetime:
+    """The window's first moment: --days back from now, or --since's day, the later of the two."""
+    starts = []
+    if days is not None or since is None:
+        starts.append(datetime.datetime.now().astimezone() - datetime.timedelta(days=days or DEFAULT_DAYS))
+    if since is not None:
+        starts.append(datetime.datetime.combine(since, datetime.time.min).astimezone())
+    return max(starts)
+
+
+def commits(start: datetime.datetime, mass: int, exclude: re.Pattern[str] | None, root: Path) -> Window:
+    """The window's first-parent commits with their lines changed per file, less those left out."""
     out = subprocess.run(
         [
             "git",
@@ -101,24 +167,34 @@ def commits(days: int, mass: int, root: Path) -> tuple[list[frozenset[str]], int
             "--first-parent",
             "--diff-merges=first-parent",
             "--no-renames",
-            f"--since={days} days ago",
-            "--name-only",
-            f"--format={RECORD}%H",
+            f"--since={start.isoformat()}",
+            "--numstat",
+            f"--format={RECORD}%H{FIELD}%s",
         ],
         cwd=root,
         capture_output=True,
         text=True,
         check=True,
     ).stdout
-    kept: list[frozenset[str]] = []
+    kept: list[Commit] = []
     dropped = 0
+    excluded = 0
     for block in out.split(RECORD)[1:]:
-        files = frozenset(line for line in block.splitlines()[1:] if line)
-        if len(files) > mass:
+        head, *rows = block.splitlines()
+        sha, _, subject = head.partition(FIELD)
+        lines: dict[str, int] = {}
+        for row in rows:
+            parts = row.split("\t", 2)
+            if len(parts) == 3:
+                added, deleted, path = parts
+                lines[path] = (int(added) + int(deleted)) if added.isdigit() and deleted.isdigit() else 0
+        if exclude is not None and exclude.search(subject):
+            excluded += 1
+        elif len(lines) > mass:
             dropped += 1
         else:
-            kept.append(files)
-    return kept, dropped
+            kept.append(Commit(sha, subject, lines))
+    return Window(kept, dropped, excluded)
 
 
 def tracked(root: Path) -> list[str]:
@@ -193,8 +269,19 @@ def percentile_cutoff(counts: list[int], top: float) -> int:
     return max(1, ordered[index])
 
 
-def measure(days: int, top: float, mass: int, root: Path) -> tuple[list[Row], Cutoffs, int, int]:
-    sets, dropped = commits(days, mass, root)
+@dataclass(frozen=True)
+class Report:
+    rows: list[Row]
+    cut: Cutoffs
+    window: Window
+    start: datetime.datetime
+
+
+def measure(
+    start: datetime.datetime, top: float, mass: int, root: Path, exclude: re.Pattern[str] | None = None
+) -> Report:
+    window = commits(start, mass, exclude, root)
+    sets = [c.files for c in window.commits]
     files = tracked(root)
     rows: list[Row] = []
     for test in sorted(f for f in files if is_test(f)):
@@ -215,27 +302,123 @@ def measure(days: int, top: float, mass: int, root: Path) -> tuple[list[Row], Cu
         percentile_cutoff([r.alone for r in paired], top),
         percentile_cutoff([r.module_commits for r in paired], top),
     )
-    return rows, cut, dropped, len(sets)
+    return Report(rows, cut, window, start)
+
+
+def parameter_line(line: str) -> bool:
+    """A line of a signature's parameters, not an assignment: it ends in a comma or closes a bracket it never opened."""
+    return line.rstrip().endswith(",") or line.count(")") > line.count("(")
+
+
+def count_patch(patch: str) -> tuple[int, int, int]:
+    """The functions added and removed, and the seed or golden names edited in place, in one commit's diff.
+
+    A function is a `func` or `def` line or a shell `name() {` or `function name` line. A name is edited
+    in place when one file's diff removes an assignment to it and adds one, a changed value (a parameter line
+    of a signature is no assignment); a name only added or only removed is a new constant or a dropped one
+    and counts nothing.
+    """
+    added = removed = seeds = 0
+    gone: set[str] = set()
+    came: set[str] = set()
+    for line in [*patch.splitlines(), "diff --git"]:
+        if line.startswith("diff --git"):
+            seeds += len(gone & came)
+            gone, came = set(), set()
+        elif line[:1] in "+-" and not line.startswith(("+++", "---")):
+            if FUNC.match(line):
+                added, removed = (added + 1, removed) if line[0] == "+" else (added, removed + 1)
+            if (m := SEED.match(line)) is not None and not parameter_line(line):
+                (came if line[0] == "+" else gone).add(m.group(1))
+    return added, removed, seeds
+
+
+def patches(start: datetime.datetime, root: Path) -> dict[str, str]:
+    """Every window commit's diff of the test files, from one `git log -p` pass."""
+    out = subprocess.run(
+        [
+            "git",
+            "log",
+            "--first-parent",
+            "--diff-merges=first-parent",
+            "--no-renames",
+            f"--since={start.isoformat()}",
+            "-p",
+            "-U0",
+            f"--format={RECORD}%H",
+            "--",
+            *TEST_PATHS,
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    found = {}
+    for block in out.split(RECORD)[1:]:
+        sha, _, patch = block.partition("\n")
+        found[sha] = patch
+    return found
+
+
+def classify(report: Report, root: Path) -> list[Classified]:
+    """Every counted commit that touched a flagged test, with what the judging step reads first."""
+    flagged = {r.test for r in report.rows if r.smells(report.cut)}
+    patch_of = patches(report.start, root)
+    found = []
+    for commit in report.window.commits:
+        tests = sorted(f for f in commit.files if is_test(f))
+        hit = tuple(t for t in tests if t in flagged)
+        if not hit:
+            continue
+        added, removed, seeds = count_patch(patch_of.get(commit.sha, ""))
+        found.append(Classified(commit, hit, len(tests), sum(commit.lines[t] for t in tests), added, removed, seeds))
+    return found
+
+
+def cell(text: str) -> str:
+    return text.replace("|", "/")
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="test-churn.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--days", type=int, default=90, help="the window, in days back from now (default 90)")
+    parser.add_argument("--days", type=int, help=f"the window, in days back from now (default {DEFAULT_DAYS})")
+    parser.add_argument(
+        "--since", help="the window starts on this day, YYYY-MM-DD, included (after a programme closes)"
+    )
     parser.add_argument("--top", type=float, default=0.1, help="the share of each count that is often (default 0.1)")
     parser.add_argument("--mass", type=int, default=50, help="a commit touching more files is left out (default 50)")
+    parser.add_argument("--exclude-subject", metavar="REGEX", help="leave out the commits whose subject matches")
+    parser.add_argument("--no-commits", action="store_true", help="do not list the commits that touched a flagged test")
     args = parser.parse_args(argv)
-    if args.days < 1 or args.mass < 1 or not 0 < args.top <= 1:
+    if (args.days is not None and args.days < 1) or args.mass < 1 or not 0 < args.top <= 1:
         parser.error("--days and --mass are each at least 1, and --top is above 0 and at most 1")
+    since = None
+    if args.since is not None:
+        try:
+            since = datetime.date.fromisoformat(args.since)
+        except ValueError:
+            parser.error("--since is a day, YYYY-MM-DD")
+    exclude = None
+    if args.exclude_subject is not None:
+        try:
+            exclude = re.compile(args.exclude_subject)
+        except re.error as e:
+            parser.error(f"--exclude-subject is not a regular expression: {e}")
+    start = window_start(args.days, since)
     try:
-        rows, cut, dropped, counted = measure(args.days, args.top, args.mass, ROOT)
+        report = measure(start, args.top, args.mass, ROOT, exclude)
+        listing = [] if args.no_commits else classify(report, ROOT)
     except (subprocess.CalledProcessError, OSError) as e:
         print(f"test-churn.py: cannot read the git history: {e}", file=sys.stderr)
         return 2
+    rows, cut, window = report.rows, report.cut, report.window
     print(
-        f"window: last {args.days} days; commits counted: {counted}; "
-        f"left out as mass (more than {args.mass} files): {dropped}"
+        f"window: from {start.date().isoformat()}; commits counted: {len(window.commits)}; "
+        f"left out as mass (more than {args.mass} files): {window.mass}; "
+        f"left out by --exclude-subject: {window.excluded}"
     )
     print(
         f"often: top {args.top:g} of each count; cutoffs: test commits {cut.test}, "
@@ -254,6 +437,18 @@ def main(argv: list[str]) -> int:
     flagged = sum(1 for r in rows if r.smells(cut))
     unpaired = sum(1 for r in rows if not r.modules)
     print(f"tests: {len(rows)}; flagged: {flagged}; unpaired: {unpaired}")
+    if not args.no_commits:
+        print()
+        print(f"commits that touched a flagged test: {len(listing)}")
+        print(
+            "| commit | subject | test lines | test files | flagged tests touched | funcs +/- | seed or golden edited |"
+        )
+        print("|---|---|---|---|---|---|---|")
+        for c in listing:
+            print(
+                f"| {c.commit.sha[:9]} | {cell(c.commit.subject)} | {c.test_lines} | {c.test_files} | "
+                f"{', '.join(c.flagged)} | +{c.funcs_added}/-{c.funcs_removed} | {c.seeds} |"
+            )
     return 0
 
 

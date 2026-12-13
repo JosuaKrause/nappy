@@ -6,8 +6,6 @@ Each suite below has a check whose expectation is a measured share, density or s
 
 **Open, each read from the suite's own lines:**
 
-- `tests/test_blocks.gd`: the share of ordinary streets that are tree-lined is at most a cap on every seed, with a "some seed has trees" guard.
-- `tests/test_generator.gd`: a city averages at least `MIN_CUL_DE_SACS` dead ends and at least `MIN_BIG_BUILDINGS` big buildings over the seeds (two floors on means; the all-seed guarantees in the same suite stay).
 - `tests/test_crowd_coverage.gd`: the main road's walker count against the busiest other corridor's, a ratio under 1.25 on the uniform day and above 1.25 times that on an ordinary day, on one city.
 
 The suites other pending items own (the seed-pinned ones in `rewrite-the-seed-pinned-suites-on-a-mocked-city.md`, the resistance suites) and the removal candidates of downy-plover's audit are not listed here.
