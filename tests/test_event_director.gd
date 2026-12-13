@@ -25,11 +25,12 @@ extends RefCounted
 ## 2 to 7 and on no other; and the street chase is rigged into her route's bag on day 3, behind day
 ## 3's lesson, and on no other day, nor under `--force`; and lesson (3)'s send going to the park, which asks
 ## what a further leg is asked (the doors and the fields a plan keeps clear, not the start's spacing from a
-## placed plan, so a plan standing beside the place he is created at does not send him late; and is never created on a
-## shut tile), where walking home
+## placed plan, so a plan standing beside the place he is created at does not send him late), where walking home
 ## it asks what every sent row is asked, and whose row stops to look at the pram where the walk home's does not.
-## That he is never created inside a solid is `Navigator.trim()`'s (`tests/test_world_passability.gd`: a route
-## starting inside a building is refused), not this suite's.
+## That he is never created inside a solid is held here by two cases of the send: the search for his start skips ground
+## a solid body shuts (the siting's open-to-it rule, so his first point is never on a shut tile), and the route he is
+## handed is cut by `Navigator.trim()` before a solid on his way (the case that fails with the untrimmed path).
+## `Navigator.trim()`'s own cut of a route starting inside a building is `tests/test_world_passability.gd`'s.
 ##
 ## On a hand-drawn map, one street running the whole length of the map (`_street()`, north-south or
 ## the same map turned; `_crossroads()` adds a street crossing it at the box ahead of her), with
@@ -2120,8 +2121,8 @@ func _test_going_to_the_park_a_field_kept_clear_across_his_way_still_refuses_him
 ## **Going to the park he is never created inside a thing.** The point he is created at with nothing standing
 ## has the tiles round it shut as a solid body shuts them (`WorldMap.obstruct_tiles()`): no route he is handed starts
 ## on a shut tile, whatever row she is on. The start's spacing from a placed plan no longer guards this for him
-## (`clear_to_go_on()` does not ask it); `Navigator.trim()`, which answers an empty route for a first point that is
-## not ground he may stand on, does.
+## (`clear_to_go_on()` does not ask it); the search for his start does, by skipping ground a body shuts, so this case
+## holds the search and not `Navigator.trim()` (the next case holds the trim).
 func _test_going_to_the_park_he_is_not_created_on_a_tile_a_solid_body_shuts(t: TestRunner) -> void:
 	var open_due := _first_sent_from_the_far_end(0.0)[1] as Array
 	if open_due.size() < 2:

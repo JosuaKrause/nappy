@@ -6,6 +6,6 @@ run 2 | 18.1 s | 21.2 s
 run 3 | 21.2 s | 21.2 s
 run 4 | - | 21.2 s
 run 5 | - | 21.2 s
-Also on the built code with the stop set to 0.0 s (send change kept): 18.1 s; with stop 0.0 s and the send change reverted: no cross_street at all, "onto the corridor" at 18.1 s; with only the send change reverted: no cross_street, "onto the corridor" at 18.2 s. (src/ restored after each.)
+Also on the built code, ONE run each (so these are single samples of a game that varied between runs): with the stop set to 0.0 s (send change kept): 18.1 s; with stop 0.0 s and the send change reverted: no cross_street at all, "onto the corridor" at 18.1 s; with only the send change reverted: no cross_street, "onto the corridor" at 18.2 s. (src/ restored after each.)
 
 Where it differs: on both builds she steps off the route's corridor at (60,100) at 16.6 to 16.7 s and the van stands at (60,104). The thought goes up when she is back onto the corridor at (61,104): on the built run 1 after 1.5 s off it (18.2 s), on main after 4.6 s (21.2 s), where the log has "pressed 180 degrees for 1.0 s at (60,103) without moving" at 18.7 s: she is held in the crowd by the van. His meeting with her is at 13.2 s on the built code (110 px) and 11.9 s on main.
