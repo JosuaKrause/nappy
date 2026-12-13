@@ -47,6 +47,12 @@ extends RefCounted
 ## he was sent after it, how many px past the far end of his street he was created and her place aside; `DOGSENTSUMMARY`
 ## names every walk sent more than 0.3 s after the mark.
 ##
+## `WALK_TOUCH=1` hands the events the joystick scheme's covered corners as the game does (`EventManager.use_controls()`), so
+## what a thing's share in view and its thought are judged on leaves the corners the controls cover out.
+##
+## `WALK_CAMTRACK=1` prints a `CAMTRACK` line every tick: where she stands, where the camera's view is centred and where the
+## dog walker stands, which is what `tests/dog_walker_tracks.gd` was read off (seeds 1 and 2).
+##
 ## `WALK_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
@@ -56,6 +62,9 @@ extends RefCounted
 ## distance of each solid body in view that stands on her sidewalk's stretch straight ahead and leaves her no room, found
 ## by the watcher's own test (`CrossStreetWatcher._is_shut_by_a_body()`, redone here since the thought carries no thing).
 ## `BLOCKEDSUMMARY` counts the walks by the row asking for the first such thought of each.
+##
+## `WHOLEPEAK` (feathery-sparrow): on any walk, his loudest noise on her at any tick from the second his *cross* thought goes up to the end of the walk, whether or not she
+## crosses, so the walker who keeps to the line is read at his pass.
 ##
 ## `REACH` (feathery-sparrow): on a `CROSSING` walk, from the second the dog walker's *cross* goes up, how far off the crosswalk's stripes
 ## are, whether his noise (`EventInstance.loudest_at()`, over zero) is on her then, the seconds she takes to reach the stripes and
@@ -398,6 +407,8 @@ class Walk:
 	var _mark := -1.0
 	var _dog_sent := {}
 	var _peak := 0.0
+	## His loudest noise on her at any tick from the second his *cross* thought goes up to the end of the walk, for `WHOLEPEAK`.
+	var _whole_peak := 0.0
 	var _stripes_at := Vector2.INF
 	var _landing_at := Vector2.INF
 	var _reach := {}
@@ -478,6 +489,9 @@ class Walk:
 		city.start_day(state, _day, WalkThoughtsBySeed._rng(_seed, _day, "closures"))
 		var consumed: Array[String] = []
 		_events = RunCity.events(city)
+		if OS.get_environment("WALK_TOUCH") != "":
+			# The joystick scheme's two covered corners in force on the day's view, as the game hands them to the events.
+			_events.use_controls(TouchControls._covered_screen(true))
 		_events.start_day(DaySpec.for_day(_day), WalkThoughtsBySeed._rng(_seed, _day, "events"), consumed,
 				city.map().doorstep_world_position())
 		var at_dawn := _events.plans().size()
@@ -543,6 +557,14 @@ class Walk:
 			var per_tick: float = travel / (WalkThoughtsBySeed.STEP * float(Engine.physics_ticks_per_second))
 			focus.move_to(looked_from, VisibleView.margin_after(per_tick, per_tick - float(last_travel[0])))
 			last_travel[0] = per_tick
+			if OS.get_environment("WALK_CAMTRACK") != "":
+				var dogat := Vector2.INF
+				for other in _events.instances():
+					if other.row_id() == "dog_walker":
+						dogat = other.global_position
+				print("CAMTRACK seed %d %.1f her %.1f %.1f cam %.1f %.1f dog %.1f %.1f" % [_seed, _clock,
+						_player.global_position.x, _player.global_position.y, looked_from.x, looked_from.y,
+						dogat.x, dogat.y])
 			# As the game's tick does first (`EventManager._tick_the_events()`): the finished are retired and
 			# what repeats comes back, so no finished thing's ledger stays in the total a rim's net is shared over.
 			_events.step_the_repeats(WalkThoughtsBySeed.STEP)
@@ -575,6 +597,7 @@ class Walk:
 			print("BUBBLES %s: %d lines, walked %.1f s" % [_tag(), _lines.size(), _clock])
 			for line in _lines:
 				print("  %s" % line)
+		print("WHOLEPEAK %s: his loudest on her at any tick from his thought to the end of the walk %.1f a second (the walking decay is %.1f)" % [_tag(), _whole_peak, Tuning.EXCITEMENT_DECAY_WALKING])
 		print("SHOWS %s: %s" % [_tag(), " | ".join(_shows)])
 		print("PICTURES %s: %s" % [_tag(), " | ".join(_pictures)])
 		var result := _report()
@@ -983,6 +1006,8 @@ class Walk:
 			print("DOGTHOUGHT %s: %s at %.1f, he is %.0f px away, her tile %s; the nearest market stall is %.0f px away, %.0f px %s along her heading" % [
 					_tag(), about, _clock, gap, _map.world_to_tile(_player.global_position), nearest_stall, absf(stall_along),
 					"ahead" if stall_along > 0.0 else "behind"])
+		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and _dog_id == 0:
+			_dog_id = thing
 		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and not _crossed_at_the_dog_walker \
 				and _mode != WalkThoughtsBySeed.Mode.LINE:
 			_crossed_at_the_dog_walker = true
@@ -1058,10 +1083,13 @@ class Walk:
 		if _react_at >= 0.0 and _clock >= _react_at:
 			_react_at = -1.0
 			_begin_the_crossing()
-		if _dog_id != 0 and not _reach.has("landed"):
+		if _dog_id != 0:
 			var dog_now := instance_from_id(_dog_id) as EventInstance
 			if dog_now != null:
-				_peak = maxf(_peak, dog_now.loudest_at(_player.global_position))
+				var loud := dog_now.loudest_at(_player.global_position)
+				_whole_peak = maxf(_whole_peak, loud)
+				if not _reach.has("landed"):
+					_peak = maxf(_peak, loud)
 		if _reach.is_empty() or _reach.has("landed"):
 			return
 		if _dogs_noise_on_her() and not _reach.has("field_first"):
