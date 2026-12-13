@@ -55,7 +55,9 @@ headroom_preflight tools/scene-recipes.sh "$output" "$headroom_hint" "$headroom_
 mkdir -p "$output"
 output="$(cd "$output" && pwd)"
 cd "$root"
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 source "$root/tools/lib_dev_flags.sh"
 PROJECT_DIR="$root"
 for file in "${recipes[@]}"; do

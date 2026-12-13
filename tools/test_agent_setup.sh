@@ -146,7 +146,7 @@ mkdir -p "$seed/tools" "$seed/.github/workflows" "$seed/docs/evidence/run" \
     "$seed/docs/style-references" "$seed/src"
 git init -q -b main "$seed"
 cp "$root/tools/agent-setup.sh" "$root/tools/lib_disk_headroom.sh" \
-    "$root/tools/lib_regenerable_ignored.sh" "$root/tools/lib_user_dir.sh" "$seed/tools/"
+    "$root/tools/lib_regenerable_ignored.sh" "$root/tools/lib_user_dir.sh" "$root/tools/lib_platform.sh" "$seed/tools/"
 chmod +x "$seed/tools/agent-setup.sh"
 write_ci "$seed/.github/workflows/ci.yml"
 echo claude > "$seed/CLAUDE.md"
@@ -592,7 +592,7 @@ real="$work/real"
 mkdir -p "$real/tools" "$real/.github/workflows"
 git init -q -b main "$real"
 cp "$root/tools/agent-setup.sh" "$root/tools/lib_disk_headroom.sh" \
-    "$root/tools/lib_regenerable_ignored.sh" "$root/tools/lib_user_dir.sh" "$real/tools/"
+    "$root/tools/lib_regenerable_ignored.sh" "$root/tools/lib_user_dir.sh" "$root/tools/lib_platform.sh" "$real/tools/"
 cp "$root/.github/workflows/ci.yml" "$real/.github/workflows/ci.yml"
 echo claude > "$real/CLAUDE.md"
 echo /override.cfg > "$real/.gitignore"
@@ -703,7 +703,7 @@ check "the repository's own project.godot sets neither" "$root/tools/lint.sh" "$
 # in a checkout with no override.cfg.
 tt="$work/tt"
 mkdir -p "$tt/tools"
-cp "$root/tools/telemetry.sh" "$root/tools/lib_user_dir.sh" "$tt/tools/"
+cp "$root/tools/telemetry.sh" "$root/tools/lib_user_dir.sh" "$root/tools/lib_platform.sh" "$tt/tools/"
 same "telemetry.sh -d in a checkout with no override.cfg is the player's folder" \
     "$player/telemetry" "$("$tt/tools/telemetry.sh" -d)"
 printf '%s\n' '[application]' 'config/use_custom_user_dir=true' \

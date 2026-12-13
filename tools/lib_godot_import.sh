@@ -18,21 +18,24 @@
 #
 # Bash 3.2-safe, like the rest of tools/.
 
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+
 godot_import() {
     local godot="$1" project="$2" tmp_root scratch version settings_dir status
     tmp_root="${TMPDIR:-/tmp}"
     # No trailing slash: a `//` in the path Godot derives its user directory from makes it print an ERROR line.
     scratch="$(mktemp -d "${tmp_root%/}/godot-import-config.XXXXXX")" || return 1
     version="$("$godot" --version 2>/dev/null | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')"
-    case "$(uname -s)" in
-        Darwin) settings_dir="$scratch/Library/Application Support/Godot" ;;
+    case "$(platform_name)" in
+        darwin) settings_dir="$scratch/Library/Application Support/Godot" ;;
         *) settings_dir="$scratch/godot" ;;
     esac
     mkdir -p "$settings_dir/app_userdata"
     printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\ntext_editor/behavior/files/convert_indent_on_save = false\n' \
         > "$settings_dir/editor_settings-${version:-4}.tres"
-    case "$(uname -s)" in
-        Darwin) HOME="$scratch" "$godot" --headless --import --path "$project" ;;
+    case "$(platform_name)" in
+        darwin) HOME="$scratch" "$godot" --headless --import --path "$project" ;;
         *) XDG_CONFIG_HOME="$scratch" "$godot" --headless --import --path "$project" ;;
     esac
     status=$?

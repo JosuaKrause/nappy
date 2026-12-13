@@ -28,6 +28,8 @@ import wave
 from pathlib import Path
 from typing import Any
 
+import lib_platform
+
 TOOLS = Path(__file__).resolve().parent
 PROJECT_ROOT = TOOLS.parent
 
@@ -112,6 +114,7 @@ class CliHelpTests(unittest.TestCase):
             "lib_movie_evidence.sh",
             "lib_disk_headroom.sh",
             "lib_quiet_machine.sh",
+            "lib_platform.sh",
         ):
             shutil.copy2(TOOLS / name, root / "tools" / name)
         shutil.copy2(TOOLS / "trailer" / "shots.json", root / "tools" / "trailer" / "shots.json")
@@ -642,7 +645,7 @@ class CliHelpTests(unittest.TestCase):
                     self.assertFalse(marker.exists(), f"split-scenes.py {flag} launched Godot")
 
     def test_split_scenes_crop_helper_help_and_unknown_flag_do_no_work(self) -> None:
-        godot = Path(os.environ.get("GODOT", "/Applications/Godot.app/Contents/MacOS/Godot"))
+        godot = Path(lib_platform.godot_binary())
         if not godot.is_file():
             self.skipTest("Godot is unavailable for the direct helper CLI boundary")
         helper = TOOLS / "split-scenes-crop.gd"

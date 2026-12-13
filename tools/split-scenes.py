@@ -8,7 +8,6 @@ import copy
 import difflib
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -16,6 +15,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import TypedDict, cast
+
+import lib_platform
 
 
 class DraftLayer(TypedDict):
@@ -60,7 +61,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--godot",
-        default=os.environ.get("GODOT", "/Applications/Godot.app/Contents/MacOS/Godot"),
+        default=lib_platform.godot_binary(),
         help="Godot executable used to rasterize and crop the authored SVG spans",
     )
     parser.add_argument(

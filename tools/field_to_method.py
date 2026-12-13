@@ -27,14 +27,14 @@ string a suite writes out and boots; the remaining-uses list is how those are fo
 
 A scratch copy needs the engine's class cache, so it runs the import pass first, through
 `tools/lib_godot_import.sh`'s `godot_import`. Godot is
-`$GODOT`, or `/Applications/Godot.app/Contents/MacOS/Godot`; `--godot` names another.
+`$GODOT`, else the one `tools/lib_platform.py` answers (machine.env, then the platform's own); `--godot` names another.
 
 usage: tools/field_to_method.py [--help|-h] [--dry-run] [--godot PATH] [--root DIR] CLASS_FILE FIELD[=METHOD] [...]
 
   CLASS_FILE   the file declaring the class (`class_name`), relative to the root, e.g. src/city/city.gd
   FIELD        a public `var` of that class; `FIELD=METHOD` names a method other than the field's own name
   --dry-run    list the uses and the count of rewrites; write nothing in the checkout
-  --godot PATH the engine binary (default: $GODOT, or the macOS application's)
+  --godot PATH the engine binary (default: $GODOT, machine.env, or the platform's own)
   --root DIR   the checkout to rewrite (default: the one this file is in)
 
   uv run python tools/field_to_method.py --dry-run src/city/city.gd map
@@ -54,7 +54,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
+import lib_platform
+
 PROBE_SCENE = "res://tools/field_to_method_probe.tscn"
 PROBE_FILES = ("field_to_method_probe.gd", "field_to_method_probe.tscn")
 GODOT_IMPORT_LIB = Path(__file__).resolve().parent / "lib_godot_import.sh"
@@ -461,7 +462,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--dry-run", action="store_true", help="list the uses and the count; write nothing")
-    parser.add_argument("--godot", default=os.environ.get("GODOT", DEFAULT_GODOT), help="the engine binary")
+    parser.add_argument("--godot", default=lib_platform.godot_binary(), help="the engine binary")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent), help="the checkout")
     parser.add_argument("class_file", help="the file declaring the class, relative to the root")
     parser.add_argument("fields", nargs="+", metavar="FIELD[=METHOD]", help="a public var to put behind a method")
