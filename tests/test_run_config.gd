@@ -663,6 +663,8 @@ func _the_screens_answer(t: TestRunner, flagged: bool) -> void:
 	await UI.frames(t, 4)
 	t.check(summary.is_showing() == flagged, "%s, a mouse click on the summary %s" % [label,
 			"is not a press" if flagged else "goes on"])
+	# A click that goes on starts the day behind her door's opening, which takes Esc until she steps out.
+	await Boot.wait_out_her_door(t, main)
 	if flagged:
 		await Boot.press_continue(t, main)
 		t.check(not summary.is_showing(), "%s, and a finger on it goes on" % label)
