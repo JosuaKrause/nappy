@@ -74,7 +74,7 @@ waiting off its lane at the far kerb:
 `tests/test_tuning_fairness.gd`'s traffic check does not decide between them: it compares the horn's time and
 sight against constants, and says nothing about a car already moving when she steps out. What decides is the
 player's reading of the case played or captured once: her at the far kerb as a patrol clears the box, whether
-that reads as fair. The builder reports it as a review item for that (**playtest-feedback**), and builds (a).
+that reads as fair. The builder reports it as a review item for that (**playtest-feedback**), and builds (a). The case played or captured for the player includes her standing on the zebra paint beside the car's lane, at one offset between 0 and 64px out (the cases measured are 0, 64 and 96px), besides her at the far kerb.
 
 **The test.** Two suite cases of behaviour in `tests/test_police_car.gd`, beside
 `_test_a_far_zebra_holds_it_out_of_the_box`, on a **mocked junction named `OneBoxStreet`** (a new
