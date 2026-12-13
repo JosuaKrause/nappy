@@ -29,7 +29,8 @@ func _test_a_door_on_a_street_along_the_home_block_is_not_in_the_pool(t: TestRun
 	plan.add_door(far)
 	var tiles := NarrowTargetPool.tiles(ResistanceSteps.narrow_target_on(9), map, plan)
 	var middle := far.tile_rect().position + far.tile_rect().size / 2
-	t.check(tiles == [middle] as Array[Vector2i],
+	var expected: Array[Vector2i] = [middle]
+	t.check(tiles == expected,
 			"the pool is the far door's middle tile and not the home block's door's (%s)" % [tiles])
 
 func _test_no_region_plan_has_no_door_to_stand_at(t: TestRunner) -> void:
