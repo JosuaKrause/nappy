@@ -566,9 +566,16 @@ func _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t: TestRunner
 func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot: Vector2,
 		start: String) -> void:
 	var opened := [false]
+	var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
+	var clock: Array[float] = []
+	var street: Array[Vector2] = []
 	var frames := await _drawn_frames(t, main, func() -> bool:
 			var door := HomeDoorReads.door(city)
 			var picture: Variant = door.get("picture") if door else &""
+			if picture == City.OPEN_DOOR_TEXTURE and not Boot.player(main).visible:
+				clock.append(Boot.day(main).seconds_left())
+				var agents := crowd.agents()
+				street.append(agents[0].position if not agents.is_empty() else Vector2.ZERO)
 			opened[0] = opened[0] or picture == City.OPEN_DOOR_TEXTURE
 			return opened[0] and picture == City.DOOR_TEXTURE, 3)
 	var beat := frames.filter(func(frame: Array) -> bool:
@@ -578,6 +585,10 @@ func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot
 	t.check(beat.all(func(frame: Array) -> bool:
 				return (frame[1] as Vector2).distance_to(spot) < 3.0),
 			"%s: and the view is already centred on the spot just below it" % start)
+	t.check(clock.size() > 3 and clock.all(func(left: float) -> bool: return left == clock[0]),
+			"%s: the day's clock holds still while the door stands open" % start)
+	t.check(street.size() > 3 and street.any(func(at: Vector2) -> bool: return at != street[0]),
+			"%s: and the street moves on behind it (the first crowd agent is not frozen)" % start)
 	var out := frames.filter(func(frame: Array) -> bool:
 			return frame[3] == City.OPEN_DOOR_TEXTURE and frame[2])
 	t.check(not out.is_empty() and (out[0][4] as Vector2).distance_to(spot) < 3.0

@@ -312,6 +312,8 @@ func _test_a_tap_then_a_key_continue_once(t: TestRunner) -> void:
 	# `main` takes in place of reloading the runner's scene, and the tree it unpauses keeps running.
 	var reloads: Array[int] = []
 	main.use_reload(func() -> void: reloads.append(1))
+	# The day the continue started opens her door first, and is walked only as she steps out.
+	await Boot.wait_out_her_door(t, main)
 	t.get_tree().paused = false
 	var ticks := _run.header().play_ticks()
 	await _physics_frames(t, 4)

@@ -11,7 +11,7 @@
 
 ## What was built
 
-- **`DoorOpening` (`src/day/door_opening.gd`) holds the door's sequence once**: open (`OPEN_SECONDS`, 0.5 s, with her not yet shown), she steps out (`stepped_out`), shut (`CLOSE_SECONDS`, 0.6 s later; `closed`). `OpeningShot` no longer holds the door's lengths or timer: it holds its camera on the open beat and ends in the same class (its `DOOR_OPEN_SECONDS` and `DOOR_CLOSE_SECONDS` are gone). `Main._open_her_door_for_the_day()` runs the class for every other start at her door: the world is paused, she stands aside (`Stroller.stand_aside()`: hidden, out of the world, the camera on the spot below the door), the HUD waits, the door opens, and when the beat ends she is shown there facing south and the day is engaged as at every start. The door's last stage runs on while she walks and pauses with the game.
+- **`DoorOpening` (`src/day/door_opening.gd`) holds the door's sequence once**: open (`OPEN_SECONDS`, 0.5 s, with her not yet shown), she steps out (`stepped_out`), shut (`CLOSE_SECONDS`, 0.6 s later; `closed`). `OpeningShot` no longer holds the door's lengths or timer: it holds its camera on the open beat and ends in the same class (its `DOOR_OPEN_SECONDS` and `DOOR_CLOSE_SECONDS` are gone). `Main._open_her_door_for_the_day()` runs the class for every other start at her door: the day's clock and the resistance are paused with the tree while the city runs on as it does behind day 1's shot (cars, walkers, pigeons), she stands aside (`Stroller.stand_aside()`: hidden, out of the world, the camera on the spot below the door), the HUD waits, the door opens, and when the beat ends she is shown there facing south and the day is engaged as at every start. The door's last stage runs on while she walks and pauses with the game.
 - **A skip** of the shot shows the door already open, as before. A day that opens on no shot has no skip: its beat is half a second.
 - **The walk down and the turn stay on days 1 and 2** (`DoorStepOut`, `DaySpec.walks_the_tutorial()`). From day 3 on she stands where she appeared, facing south, as she did.
 - **A sealed door opens too.** From day 11 her door is the raid's sealed one; the brief says every day, so a new picture was drawn, `art/buildings/home_door_sealed_open.svg` (the open door with the notice's pale edge on the leaf and the cut seal strips left as halves on the right jamb), `City.SEALED_OPEN_DOOR_TEXTURE`, and `City.HomeDoor` swings each door to its own open picture and back.
@@ -25,15 +25,16 @@
 Each where the words read say nothing:
 
 - **Days 3 on keep what they did after she appeared**: she stays facing down. The walk and the turn stay on days 1 and 2 (the orchestrator's pick). The alternative is the walk on every day.
-- **A paused half second with no skip** on a day that opens on no shot: the world waits behind the door (cars, events and the clock start as she steps out), so the start is as fair as it was. The alternative is a door opening while the day already runs, or one the player can skip.
-- **A sealed door opens in its own picture** (day 11 on). The alternative is no opening on those four days, which the words ("every day") do not suggest. This overturns the old pick of cozy-toad that a sealed door is never opened, which held while the door ran on day 1 only.
+- **A half second with no skip** on a day that opens on no shot: the day's clock and the resistance wait behind the door as they wait behind day 1's shot, and the city runs on, so the street does not freeze. The alternative is a door opening while the day already runs, or one the player can skip.
+- **A sealed door opens in its own picture** (day 11 on). The seal is on the street door she walks out of every morning from day 11 on (PLAYTEST-131), so "every day" includes it; the alternative is no opening on those four days, which the words do not suggest. Cozy-toad's "a sealed door is never opened" was a filer's pick, made while the door ran on day 1 only, and not the player's words.
 - **Rigs, an authored scene and `--spawn` start at once**: the beat is a player's start. The alternative is every rig walking the beat, which moves every measuring walk's timing by half a second.
 - **The HUD is hidden during the beat** and shown as she steps out, as it is behind the shot.
 
 ## Rejected
 
 - **A second copy of the door's timer for the other days** next to the shot's: two places to change a length, and the door could drift between day 1 and the rest.
-- **The beat running with the day (the tree unpaused)**: the crowd and the day's clock would run while she is not in the world, and the events' fairness at a start (nothing placed on her door's street in her first seconds) is worked out for her being there.
+- **The beat running with the day (the tree unpaused)**: the day's clock would run while she is not in the world.
+- **The whole world paused for the beat**: built first, and the street froze for the half second (the burst's first frames were byte-identical), which reads as a hitch; the city now runs on as behind day 1's shot.
 - **Opening the door on the walk-down days only**: the note answers exactly that.
 
 ## What a person has to judge

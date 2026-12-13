@@ -1723,11 +1723,13 @@ func _open_her_door_for_the_day() -> bool:
 			or _flow.spec().start_point() != DaySpec.Start.DOORSTEP or not _stands_at_her_door():
 		return false
 	var opening := _the_door_opening()
-	# The day waits behind the door: the world stands still, she is out of the world and out of the
-	# picture (`Stroller.stand_aside()`, as behind the title), and what the day shows of itself waits
-	# with her.
-	_pauses_with_the_game(_city)
+	# The day waits behind the door as it waits behind day 1's shot: the day's clock and the resistance
+	# are paused with the tree, and the city runs on (cars, walkers, pigeons) as it does behind the
+	# title. She is out of the world and out of the picture (`Stroller.stand_aside()`).
+	# `_engage_the_day()` makes the city pause with the game again.
+	_city.process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
+	_player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_player.stand_aside()
 	_hud.visible = false
 	_edge_layer.visible = false

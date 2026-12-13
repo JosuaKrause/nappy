@@ -923,8 +923,9 @@ continue into the next day. **All fourteen days start at her door** (`DaySpec.St
 station is its goal, not its start), so none is left out; the escape's two sections start inside the
 building and at its service exit (`Start.FLAT`, `Start.SERVICE_EXIT`) and have no door of hers to open.
 So do the rigs: a `--no-title` boot, an authored scene and the developer's `--spawn` away from her door
-start the day at once, as before. During the beat on a day with no shot the world is paused, she stands
-aside (hidden, out of the world, the camera on the spot) and the HUD waits; Esc is taken and does
+start the day at once, as before. During the beat on a day with no shot the day waits as it waits behind day 1's
+shot (the day's clock and the resistance are paused with the tree, the city runs on: cars, walkers and
+pigeons move), she stands aside (hidden, out of the world, the camera on the spot) and the HUD waits; Esc is taken and does
 nothing, and a window losing focus opens its pause when she steps out. There is no skip: the beat is half
 a second. **Days 1 and 2 then walk her down and turn her** (`DoorStepOut`, below); from day 3 on she
 stays facing south where she appeared. **A sealed door (day 11 on) opens too**, in its own picture
@@ -943,7 +944,7 @@ near corner, so the shot crosses the park's own corner to that junction and foll
 streets home; it never travels the street along the park. A tap or a key skips to her stepping out. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
 class, `CameraFocus`, `Main._play_the_opening_shot()`; the door's sequence stays, since every day
-opens it), with no flag).
+opens it), with no flag.
 
 - **It plays on day 1 alone, from a title's start**: day 1's first attempt, and a
   resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
