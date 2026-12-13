@@ -14,6 +14,8 @@ The merge is by key and by the identity of the line:
   replaced in place when its text differs, added when it is absent;
 - a `statusLine` that already says what the piece says is left, and one set to something else is left
   and reported, since its owner may have their own;
+- a missing `autoMode.environment` is created as `["$defaults", <line>]`, so Claude Code's built-in entries stay;
+  a list the person has is left alone apart from the one line;
 - every other key, and the order of every key, is kept.
 
 A change belongs to a group: `plain` (the status line) or `permissions` (the allow rules and the
@@ -45,6 +47,7 @@ PLACEHOLDER = "@NAPPY_REPO@"
 GROUP_PLAIN = "plain"
 GROUP_PERMISSIONS = "permissions"
 GROUPS = (GROUP_PLAIN, GROUP_PERMISSIONS)
+DEFAULTS_TOKEN = "$defaults"
 EXIT_UNREADABLE = 4
 
 
@@ -59,6 +62,7 @@ class Change(NamedTuple):
     action: str  # add, replace or keep
     path: str
     text: str
+    old: str = ""  # a replaced line's earlier text
 
 
 def repo_prose(repo: Path, home: Path) -> str:
@@ -108,8 +112,10 @@ def load_settings(path: Path) -> dict[str, Any]:
     return loaded
 
 
-def _list_at(settings: dict[str, Any], outer: str, inner: str, *, create: bool) -> list[Any]:
-    """The list at settings[outer][inner]; empty when absent (made there when `create`)."""
+def _list_at(
+    settings: dict[str, Any], outer: str, inner: str, *, create: bool, seed: tuple[str, ...] = ()
+) -> list[Any]:
+    """The list at settings[outer][inner]; empty when absent (made there, holding `seed`, when `create`)."""
     section = settings.get(outer)
     if section is None:
         if not create:
@@ -121,23 +127,26 @@ def _list_at(settings: dict[str, Any], outer: str, inner: str, *, create: bool) 
     if items is None:
         if not create:
             return []
-        items = section[inner] = []
+        items = section[inner] = list(seed)
     if not isinstance(items, list):
         raise SettingsError(f"{outer}.{inner} is not a list")
     return items
 
 
-def _put_line(items: list[Any], line: str) -> str | None:
-    """Adds an autoMode line to `items`, or replaces the one with the same opening words; None if it is there."""
+def _put_line(items: list[Any], line: str) -> tuple[str, str] | None:
+    """Adds an autoMode line to `items`, or replaces the one with the same opening words.
+
+    Returns the action and the replaced text, or None if the line is there."""
     identity = line_identity(line)
     found = next((i for i, item in enumerate(items) if isinstance(item, str) and item.startswith(identity)), None)
     if found is None:
         items.append(line)
-        return "add"
+        return "add", ""
     if items[found] == line:
         return None
+    old = str(items[found])
     items[found] = line
-    return "replace"
+    return "replace", old
 
 
 def merge(
@@ -173,14 +182,16 @@ def merge(
         if allowed:
             _list_at(merged, "permissions", "allow", create=True).append(rule)
 
-    environment = _list_at(planned, "autoMode", "environment", create=True)
+    # A list made here keeps Claude Code's built-in entries (trusted repos, source control) by naming them:
+    # without "$defaults" a custom list replaces them. A list the person has is left as it is.
+    environment = _list_at(planned, "autoMode", "environment", create=True, seed=(DEFAULTS_TOKEN,))
     for line in pieces.get("autoMode", {}).get("environment", []):
-        action = _put_line(environment, line)
-        if action is None:
+        put = _put_line(environment, line)
+        if put is None:
             continue
-        changes.append(Change(GROUP_PERMISSIONS, action, "autoMode.environment", line))
+        changes.append(Change(GROUP_PERMISSIONS, put[0], "autoMode.environment", line, put[1]))
         if allowed:
-            _put_line(_list_at(merged, "autoMode", "environment", create=True), line)
+            _put_line(_list_at(merged, "autoMode", "environment", create=True, seed=(DEFAULTS_TOKEN,)), line)
     return merged, changes
 
 

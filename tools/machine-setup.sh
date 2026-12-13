@@ -68,6 +68,10 @@ for arg in "$@"; do
     esac
 done
 
+# A scratch folder for what a check needs written (read-only checks are pointed here, never at the home folder).
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+
 would_change=0   # a --dry-run run exits 3 when this is 1
 blocked=0        # a required thing that stays missing: exit 1
 left=()          # what step 5 lists beyond the secrets
@@ -167,15 +171,6 @@ install_programs() {
             shown brew install $packages || true
             ;;
         apt)
-            for program in "${want[@]}"; do
-                case "$program" in
-                    uv) uv_by_script=1; continue ;;
-                    gh) if have apt-cache && apt-cache show gh >/dev/null 2>&1; then :; else gh_by_repo=1; continue; fi ;;
-                esac
-                package="$(apt_package "$program")"
-                case " $packages " in *" $package "*) ;; *) packages="$packages $package" ;; esac
-            done
-            packages="${packages# }"
             if [[ "$(id -u 2>/dev/null)" != 0 ]]; then
                 if have sudo; then
                     sudo_cmd=(sudo)
@@ -184,16 +179,25 @@ install_programs() {
                     return
                 fi
             fi
+            # The package lists are fetched first, so that gh is looked for in a current archive.
+            if (( ! dry )) && [[ "${want[*]}" != uv ]]; then
+                shown ${sudo_cmd[@]+"${sudo_cmd[@]}"} apt-get update || true
+            fi
+            for program in "${want[@]}"; do
+                case "$program" in
+                    uv) uv_by_script=1; continue ;;
+                    gh) if (( dry )) || { have apt-cache && apt-cache show gh >/dev/null 2>&1; }; then :; else gh_by_repo=1; continue; fi ;;
+                esac
+                package="$(apt_package "$program")"
+                case " $packages " in *" $package "*) ;; *) packages="$packages $package" ;; esac
+            done
+            packages="${packages# }"
             if (( dry )); then
                 for program in "${want[@]}"; do
                     case "$program" in
                         uv) say "would install" uv "the official installer script, into ~/.local/bin" ;;
                         gh)
-                            if (( gh_by_repo )); then
-                                say "would not" gh "not in this apt archive: a real run prints its repository lines for you to run"
-                            else
-                                say "would install" gh "sudo apt-get install -y gh"
-                            fi
+                            say "would install" gh "sudo apt-get install -y gh, if the archive has it once its lists are updated; else its repository lines are printed"
                             ;;
                         *) say "would install" "$program" "sudo apt-get install -y $(apt_package "$program")" ;;
                     esac
@@ -202,7 +206,6 @@ install_programs() {
                 return
             fi
             if [[ -n "$packages" ]]; then
-                shown ${sudo_cmd[@]+"${sudo_cmd[@]}"} apt-get update || true
                 shown ${sudo_cmd[@]+"${sudo_cmd[@]}"} apt-get install -y $packages || true
             fi
             if (( uv_by_script )); then
@@ -355,7 +358,7 @@ fi
 echo
 echo "3. repository"
 if have uv; then
-    if (cd "$root" && uv sync --check >/dev/null 2>&1); then
+    if (cd "$root" && UV_CACHE_DIR="$scratch/uv-cache" uv sync --check >/dev/null 2>&1); then
         say ok "uv sync" ".venv is in step with uv.lock"
     elif (( dry )); then
         say "would run" "uv sync" "in $root"
@@ -412,17 +415,18 @@ else
 
     settings="$claude_dir/settings.json"
     merge_args=(--settings "$settings" --pieces "$templates_dir/settings-pieces.json" --repo "$main_repo" --home "$HOME")
-    changes="$(python3 "$helper" merge "${merge_args[@]}" 2>&1)"
+    changes="$(python3 "$helper" merge "${merge_args[@]}" 2>"$scratch/merge.err")"
     status=$?
+    if (( status == 0 )) && ! jq -e 'type == "array"' <<<"$changes" >/dev/null 2>&1; then status=1; fi
     if (( status != 0 )); then
-        say stopped "settings.json" "$changes"
+        say stopped "settings.json" "$(cat "$scratch/merge.err")$changes"
         blocked=1
     else
         plain_n="$(jq '[.[] | select(.group == "plain" and .action != "keep")] | length' <<<"$changes")"
         perm_n="$(jq '[.[] | select(.group == "permissions")] | length' <<<"$changes")"
         keep_n="$(jq '[.[] | select(.action == "keep")] | length' <<<"$changes")"
         show() {
-            jq -r --arg g "$1" '.[] | select(.group == $g) | (if .action == "add" then "+ " elif .action == "replace" then "~ " else "! " end) + .path + ": " + .text' <<<"$changes" |
+            jq -r --arg g "$1" '.[] | select(.group == $g) | (if .action == "replace" then "- " + .path + ": " + .old + "\n" else "" end) + (if .action == "add" then "+ " elif .action == "replace" then "+ " else "! " end) + .path + ": " + .text' <<<"$changes" |
                 sed 's/^/                  /'
         }
         if (( keep_n )); then
@@ -444,7 +448,8 @@ else
             elif [[ -t 0 && -t 1 ]]; then
                 if (( dry )); then
                     consent=1
-                    say "would ask" "settings.json: permissions" "$entries, at the prompt"
+                    say "would ask" "settings.json: permissions" "$entries, at the prompt:"
+                    show permissions
                 else
                     say "needs your yes" "settings.json: permissions" "$entries, the standing permissions to review and to merge:"
                     show permissions
@@ -502,7 +507,7 @@ if [[ -f "$root/.env" ]]; then
 else
     say "missing, yours" ".env" "in the clone: GOATCOUNTER_TOKEN=<token> for tools/goatcounter.sh"
 fi
-if have gh && gh auth status >/dev/null 2>&1; then
+if have gh && GH_NO_UPDATE_NOTIFIER=1 GH_PROMPT_DISABLED=1 XDG_STATE_HOME="$scratch/state" XDG_CACHE_HOME="$scratch/cache" gh auth status >/dev/null 2>&1; then
     say ok "gh sign-in" "gh auth status"
 else
     say "missing, yours" "gh sign-in" "gh auth login"

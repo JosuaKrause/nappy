@@ -51,8 +51,10 @@ class Merge(unittest.TestCase):
         result = merged({})
         self.assertEqual(result["statusLine"], pieces()["statusLine"])
         self.assertEqual(result["permissions"]["allow"], pieces()["permissions"]["allow"])
-        self.assertEqual(result["autoMode"]["environment"], pieces()["autoMode"]["environment"])
-        self.assertIn(REPO, result["autoMode"]["environment"][0])
+        self.assertEqual(result["autoMode"]["environment"][1:], pieces()["autoMode"]["environment"])
+        self.assertEqual(result["autoMode"]["environment"][0], "$defaults")
+        self.assertIn(REPO, result["autoMode"]["environment"][1])
+        self.assertEqual(len(result["autoMode"]["environment"]), 2)
 
     def test_the_players_own_keys_are_kept_in_their_order(self) -> None:
         own = {
@@ -109,6 +111,18 @@ class Merge(unittest.TestCase):
             ),
             1,
         )
+
+    def test_a_list_the_person_has_gets_no_defaults_token(self) -> None:
+        for own in ([OWN_LINE], [], ["$defaults", OWN_LINE]):
+            with self.subTest(own=own):
+                environment = merged({"autoMode": {"environment": list(own)}})["autoMode"]["environment"]
+                self.assertEqual(environment[:-1], own)
+                self.assertEqual(environment[-1], pieces()["autoMode"]["environment"][0])
+
+    def test_a_replaced_line_reports_its_old_text(self) -> None:
+        replaced = [c for c in changes({"autoMode": {"environment": [OLD_REVIEW_LINE]}}) if c.action == "replace"]
+        self.assertEqual([c.old for c in replaced], [OLD_REVIEW_LINE])
+        self.assertEqual(replaced[0].text, pieces()["autoMode"]["environment"][0])
 
     def test_an_absent_autoMode_line_is_added_at_the_end(self) -> None:
         environment = merged({"autoMode": {"environment": [OWN_LINE]}})["autoMode"]["environment"]
@@ -200,7 +214,7 @@ class Files(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(self.backups(), [])
         written = json.loads(self.path.read_text(encoding="utf-8"))
-        self.assertIn("/srv/clone", written["autoMode"]["environment"][0])
+        self.assertIn("/srv/clone", written["autoMode"]["environment"][1])
 
     def test_a_change_saves_the_old_file_once_and_a_second_run_changes_nothing(self) -> None:
         self.path.parent.mkdir()

@@ -78,13 +78,21 @@ stub uname 'case "$1" in -m) echo x86_64 ;; *) echo "${FAKE_UNAME:-Linux}" ;; es
 stub id 'echo 1000'
 stub sudo "$recording"'
 exec "$@"'
-stub apt-cache '[[ "$*" == "show gh" && "${APT_HAS_GH:-1}" == 1 ]]'
+stub apt-cache "$recording"'
+[[ "$*" == "show gh" && "${APT_HAS_GH:-1}" == 1 ]]'
 stub gh "$recording"'
-[[ "$1 $2" == "auth status" ]] && exit "${GH_AUTH_STATUS:-1}"
+if [[ "$1 $2" == "auth status" ]]; then
+    # a real gh writes state under the home folder unless it is pointed elsewhere
+    [[ -n "${XDG_STATE_HOME:-}" ]] || mkdir -p "$HOME/.local/state/gh"
+    exit "${GH_AUTH_STATUS:-1}"
+fi
 exit 0'
 stub uv "$recording"'
 case "$1 $2" in
-    "sync --check") [[ -d .venv ]]; exit $? ;;
+    "sync --check")
+        # a real uv writes its cache under the home folder unless it is pointed elsewhere
+        [[ -n "${UV_CACHE_DIR:-}" ]] || mkdir -p "$HOME/.cache/uv"
+        [[ -d .venv ]]; exit $? ;;
     "sync ") mkdir -p .venv; exit 0 ;;
 esac
 exit 0'
@@ -218,7 +226,11 @@ check_that "linux: the status line is installed" '[[ -f "$home/.claude/statuslin
 check_that "linux: the helpers have the clone's path and no placeholder" \
     'mine "$home/.claude/nappy-orchestrator-helpers.js" "globalThis.R = '"'"'$clone_real'"'"'" && ! mine "$home/.claude/nappy-orchestrator-helpers.js" "@NAPPY_REPO@"'
 check_that "linux: settings.json holds the status line, the three rules and the autoMode line with the clone ~-relative" \
-    '[[ "$(jq -r ".statusLine.command" "$home/.claude/settings.json")" == "bash ~/.claude/statusline.sh" ]] && [[ "$(jq ".permissions.allow | length" "$home/.claude/settings.json")" -eq 3 ]] && jq -r ".autoMode.environment[0]" "$home/.claude/settings.json" | grep -qF "**PR review in nappy (~/src/clone)**"'
+    '[[ "$(jq -r ".statusLine.command" "$home/.claude/settings.json")" == "bash ~/.claude/statusline.sh" ]] && [[ "$(jq ".permissions.allow | length" "$home/.claude/settings.json")" -eq 3 ]] && jq -r ".autoMode.environment[1]" "$home/.claude/settings.json" | grep -qF "**PR review in nappy (~/src/clone)**"'
+check_that "linux: a settings file with no autoMode list gets [\"\$defaults\", the line], so the built-in entries stay" \
+    '[[ "$(jq -r ".autoMode.environment[0]" "$home/.claude/settings.json")" == "\$defaults" ]] && [[ "$(jq ".autoMode.environment | length" "$home/.claude/settings.json")" -eq 2 ]]'
+check_that "linux: the package lists are fetched before gh is looked for" \
+    '[[ "$(grep -n "^sudo apt-get update" "$log" | head -n 1 | cut -d: -f1)" -lt "$(grep -n "^apt-cache show gh" "$log" | head -n 1 | cut -d: -f1)" ]]'
 check_that "linux: a first settings.json is made with no backup" '[[ -z "$(ls "$home/.claude" | grep "bak-")" ]]'
 check_that "linux: a missing role key is named and none is created" \
     'mine "$out" "claude-coder key" && mine "$out" "agent-identity.py create claude-coder claude-orchestrator claude-reviewer" && [[ ! -e "$home/.config/nappy-agents" ]]'
@@ -247,6 +259,27 @@ check_that "dry run: the home folder has no .claude and no .config" '[[ ! -e "$h
 run_setup --dry-run
 check_that "dry run with no terminal and no flag: the permission entries are listed as the player's" \
     'mine "$out" "entries not written"'
+
+# A dry run on a new home folder writes nothing there, not even what uv and gh keep for themselves.
+new_case
+add apt-get sudo apt-cache uv gh rg ffmpeg ffprobe curl unzip node
+before="$(state)"
+run_setup --dry-run --permissions
+check_that "dry run with uv and gh present: nothing is created under the home folder (no cache, no state)" \
+    '[[ "$(state)" == "$before" ]] && [[ ! -e "$home/.cache" && ! -e "$home/.local" && ! -e "$home/.config" ]]'
+check_that "dry run: the entries it would ask about are listed, not counted" \
+    'mine "$out" "+ permissions.allow: Bash(uv run python tools/agent-identity.py run claude-reviewer -- gh pr review *)"'
+
+# A warning on the host python's stderr is not read as "nothing to do".
+new_case
+add apt-get sudo apt-cache uv gh rg ffmpeg ffprobe curl unzip node
+printf '#!/bin/sh\necho "python warning" >&2\nexec "%s" "$@"\n' "$real_python" > "$stubs/python3"
+chmod +x "$stubs/python3"
+cp "$work/lib/godot-fake" "$home/own-godot"
+extra_env=(GODOT="$home/own-godot")
+run_setup --permissions
+check_that "a stderr warning from python does not turn the settings step into ok" \
+    '! mine "$out" "every piece is already merged" && [[ "$(jq -r .statusLine.command "$home/.claude/settings.json")" == "bash ~/.claude/statusline.sh" ]]'
 
 # --------------------------------------------------------------------- a first run on macOS ---
 new_case
@@ -317,6 +350,10 @@ check_that "kept: their own statusLine is left and said to be theirs" \
 check_that "kept: their allow rule stays and ours are added" '[[ "$(jq ".permissions.allow | length" "$settings")" -eq 4 ]] && [[ "$(jq -r ".permissions.allow[0]" "$settings")" == "Bash(ls)" ]]'
 check_that "kept: the changed autoMode line is replaced in place, their own line stays first" \
     '[[ "$(jq ".autoMode.environment | length" "$settings")" -eq 2 ]] && jq -r ".autoMode.environment[0]" "$settings" | grep -qF "their own words" && jq -r ".autoMode.environment[1]" "$settings" | grep -qF "(~/src/clone)"'
+check_that "kept: the line being replaced is shown beside its new text" \
+    'mine "$out" "- autoMode.environment: **PR review in nappy (~/old/place)**: an older text" && mine "$out" "+ autoMode.environment: **PR review in nappy (~/src/clone)**"'
+check_that "kept: their own autoMode list is left alone but for the one line (no defaults token added)" \
+    '! jq -e ".autoMode.environment | index(\"\$defaults\")" "$settings" >/dev/null'
 check_that "kept: the old settings.json is saved once" '[[ "$(ls "$home/.claude" | grep -c "settings.json.bak-")" -eq 1 ]] && grep -qF "their-own.sh" "$home/.claude/"settings.json.bak-*'
 check_that "kept: nothing under ~/.config/nappy-agents is created" '[[ ! -e "$home/.config/nappy-agents" ]]'
 after_state="$(state)"
@@ -341,7 +378,7 @@ check_that "no yes: the first write saved the old file once" '[[ "$(ls "$home/.c
 rm -f "$home/.claude/"settings.json.bak-*
 run_setup --permissions
 check_that "with --permissions: the rules and the line are written" \
-    '[[ "$(jq ".permissions.allow | length" "$settings")" -eq 3 ]] && [[ "$(jq ".autoMode.environment | length" "$settings")" -eq 1 ]]'
+    '[[ "$(jq ".permissions.allow | length" "$settings")" -eq 3 ]] && [[ "$(jq ".autoMode.environment | length" "$settings")" -eq 2 ]]'
 check_that "with --permissions: a change saves the old file" '[[ "$(ls "$home/.claude" | grep -c "settings.json.bak-")" -eq 1 ]]'
 
 # -------------------------------------------------------- a settings.json that is not JSON ---
