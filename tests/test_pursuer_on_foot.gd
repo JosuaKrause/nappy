@@ -731,14 +731,12 @@ func _test_the_whole_encounter_from_calm_costs_what_its_lane_gives(t: TestRunner
 ## way, on top of the push at the cap (`Baby.EXCITEMENT_OVERFLOW_TO_CRY`) that would end the day.
 const ENCOUNTER_MARGIN := 10.0
 
-## How far the encounter's landed cost may stand from `_what_the_lane_gives()`: the manager steps in
-## sixtieths of a second and the geometry in thousandths, which leaves each of the car's and the man's
-## fields' integrals up to a few tenths apart, under two percent of what the encounter costs.
-const LANE_TOLERANCE := 1.0
+## How far the encounter's landed cost may stand from `_what_the_lane_gives()`, which steps the expected cost
+## as the manager lands it: the rounding of the sums of floats, a hundredth of a point.
+const LANE_TOLERANCE := 0.01
 
-## How far the car's stop may stand from where the lane's geometry first puts her inside its notice: a
-## tick of its own drive, 74px/s over a sixtieth of a second, and a little more.
-const LANE_STOP_TOLERANCE := 2.0
+## How far the car's stop may stand from where the lane's geometry stops it: the rounding of floats.
+const LANE_STOP_TOLERANCE := 0.01
 
 ## The lane, on the drawn streets of `StreetMap.full()` (a junction box every fourteen tiles, six
 ## tiles across): it starts at the first tile past the box at the map's corner, on the carriageway row of
@@ -756,21 +754,24 @@ const LANE_LENGTH := 960.0
 const HER_BESIDE_THE_LANE := Vector2(838.0, 592.0)
 
 ## The cost of the whole encounter that the lane's geometry gives, worked out apart from the manager from
-## the lane's distances and speeds and the shape of a field, in the four parts the encounter has, and
-## answered as `{"cost": the sum, "car_stops_at": where the car first has her inside its notice}`:
+## the lane's distances and speeds and the shape of a field, tick by tick as the manager lands it
+## (`STEP` seconds a tick, each tick's rate read after the tick's moves), in the four parts the encounter has, and
+## answered as `{"cost": the sum, "car_stops_at": where the car stands}`:
 ##
-## - **The car's drive**: it drives `route` at its own speed until she is within its notice distance,
-##   its field stretched ahead of it as a moving field is (`GroundShape.field_distance()`).
-## - **His notice**: he gets out at the car's flank on her side, a body's reach and a pixel from its edge,
-##   and stands for his warning, quiet at `EventInstance.TELEGRAPH_INTENSITY_FRACTION` of his peak.
-## - **His walk at her**: straight at her at his chase speed until his catch's reach
-##   (`EventDef.lethal_reach()`), his field stretched ahead of him.
-## - **His stop**: `EventCatalogue.OFFICER_STOP_EXCITEMENT` whole. The stop's curve is twice its mean rate
-##   falling to nothing over `Tuning.OFFICER_STOP_SECONDS`, so what it lands on her beside him is its
-##   points exactly.
+## - **The car's drive**: it moves its speed's share of a tick along `route` until she is within its notice
+##   distance after a move, its field stretched ahead of it as a moving field is (`GroundShape.field_distance()`);
+##   it stands the next tick, charging nothing at the edge of its field.
+## - **His notice**: the tick it stands he gets out at the car's flank on her side, a body's reach and a pixel from
+##   its edge, and stands his warning (`EventDef.telegraphs_for()`), quiet at
+##   `EventInstance.TELEGRAPH_INTENSITY_FRACTION` of his peak.
+## - **His walk at her**: straight at her, his chase speed's share of a tick a tick, his field stretched ahead of
+##   him, until a move brings him within his catch's reach (`EventDef.lethal_reach()`).
+## - **His stop**: from that tick, twice the stop's mean rate falling to nothing over `Tuning.OFFICER_STOP_SECONDS`,
+##   so the ticks land `EventCatalogue.OFFICER_STOP_EXCITEMENT` and a tick's share of the curve's first rate.
 ##
 ## Walking back he charges nothing, and the car standing and driving off beyond her field charges nothing
-## either, so they add nothing. Integrated in steps of `GEOMETRY_STEP` seconds.
+## either, so they add nothing. The sum is the manager's to the rounding of floats, so `LANE_TOLERANCE` is
+## that and no more.
 func _what_the_lane_gives(hot: EventDef, man: EventDef, route: PackedVector2Array,
 		her: Vector2) -> Dictionary:
 	var along := (route[1] - route[0]).normalized()
@@ -778,26 +779,28 @@ func _what_the_lane_gives(hot: EventDef, man: EventDef, route: PackedVector2Arra
 	var cost := 0.0
 	var at := route[0]
 	while at.distance_to(her) > hot.notice_within():
-		cost += hot.emission_at_distance(hot.ground_shape().field_distance(at, along, drive, her)) \
-				* GEOMETRY_STEP
-		at += drive * GEOMETRY_STEP
+		at += drive * STEP
+		cost += hot.emission_at_distance(hot.ground_shape().field_distance(at, along, drive, her)) * STEP
 	var stops_at := at
 	var across := along.orthogonal() * (1.0 if (her - at).dot(along.orthogonal()) > 0.0 else -1.0)
 	var door := at + across * (hot.ground_shape().rounding_radius() + man.ground_shape().reach() + 1.0)
 	var at_him := (her - door).normalized()
-	cost += man.emission_at_distance(man.ground_shape().field_distance(door, at_him, Vector2.ZERO, her),
-			man.peak() * EventInstance.TELEGRAPH_INTENSITY_FRACTION) * man.telegraphs_for()
+	var quiet := man.emission_at_distance(man.ground_shape().field_distance(door, at_him, Vector2.ZERO, her),
+			man.peak() * EventInstance.TELEGRAPH_INTENSITY_FRACTION)
+	cost += quiet * STEP * roundf(man.telegraphs_for() / STEP)
 	var walk := at_him * man.chase_speed()
 	var he := door
-	while he.distance_to(her) > man.lethal_reach():
-		cost += man.emission_at_distance(man.ground_shape().field_distance(he, at_him, walk, her)) \
-				* GEOMETRY_STEP
-		he += walk * GEOMETRY_STEP
-	cost += EventCatalogue.OFFICER_STOP_EXCITEMENT
+	while true:
+		he += walk * STEP
+		if he.distance_to(her) <= man.lethal_reach():
+			break
+		cost += man.emission_at_distance(man.ground_shape().field_distance(he, at_him, walk, her)) * STEP
+	var stopped_for := 0.0
+	while stopped_for < Tuning.OFFICER_STOP_SECONDS:
+		cost += 2.0 * EventCatalogue.OFFICER_STOP_EXCITEMENT / Tuning.OFFICER_STOP_SECONDS \
+				* (1.0 - stopped_for / Tuning.OFFICER_STOP_SECONDS) * STEP
+		stopped_for += STEP
 	return {"cost": cost, "car_stops_at": stops_at}
-
-## The seconds a step of `_what_the_lane_gives()` covers.
-const GEOMETRY_STEP := 0.001
 
 ## Drives one heated patrol down `route` at her where she stands, through the manager's own steps with no
 ## lights, until it has let its man out, he is done, and the car has left her field — or is gone — or 40s

@@ -9,7 +9,23 @@ extends RefCounted
 ## walk, stop and walk back, and the car driving on, until it has left her field. What the day's events land on
 ## her is the whole cost, since she stands still and decays nothing (`Baby.EXCITEMENT_DECAY_IDLE` is 0).
 ## Printed per city (`GENTLE_OTTER_ENCOUNTER`): the encounters played out, the least and the worst, then pooled.
-## "Skipped" means an encounter that did not finish: an encounter that did not end within the probe's forty seconds of play: the car never stopped for her (held at a box's entry line or a zebra it gives way at, or its route ended before it had her inside its notice), or its man was not done by then. The probe does not tell these apart. The least and the worst are over those that did.
+## **An encounter that does not finish** ends within the probe's forty seconds of play with no man out and done,
+## and is counted in one of four ways, none of which adds to the least or the worst:
+## - **Created inside its notice distance** (`BORN_NEAR`): the route starts nearer her than the car notices from
+##   (her place is a fraction of the route's length, and a route of 426px puts the first place 170px from its start),
+##   and a car created already inside its notice drives on past her without stopping. The director sends a patrol
+##   from further ahead of her than that, so play does not meet it; the probe's places do.
+## - **Drove on from further off** (`DROVE_ON`): it drove on without stopping for her though created outside its
+##   notice distance. The one case in the figures is a route created inside a junction box (it starts at x 1521,
+##   in the box at tiles 42 to 47, heading west) with her 105px short of the box's far edge; the case the suite
+##   holds for a car that notices her inside a box says it drives on and stops once it is out of it, and this one
+##   did not, which the probe does not explain.
+## - **Stood** (`STOOD`): it stood where it was for the forty seconds, 191 to 227px from her, 34 to 35px short of
+##   a junction box's entry line, with her within 56px along of the paint of the zebra on the box's far side
+##   (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`), so it holds at the box as at a red light
+##   (`EventCarDriving._room_to_its_line()`) and, outside its notice distance, never notices her. It is the
+##   zebra's give-way rule working as written for a woman standing there for forty seconds.
+## - **Man not done** (`MAN_NOT_DONE`): a man out and not done by the forty seconds.
 ##
 ## **It is a measurement, not a test**: the suite's check held the worst over three cities' routes under
 ## `Tuning.METER_MAX` by a margin of 10 and the least over his stop alone, and asked for twenty encounters
@@ -56,13 +72,11 @@ func run(t: TestRunner) -> void:
 				if at == Vector2.INF:
 					continue
 				her.global_position = at
-				var landed := await _the_whole_encounter(t, city, her, hot, route)
-				if landed < 0.0:
-					tally.skipped += 1
-					pooled.skipped += 1
-				else:
-					tally.add(landed)
-					pooled.add(landed)
+				var played := await _the_whole_encounter(t, city, her, hot, route)
+				var landed: float = played["landed"]
+				var kind: Tally.Kind = played["kind"]
+				tally.add(kind, landed)
+				pooled.add(kind, landed)
 		print("GENTLE_OTTER_ENCOUNTER city %d: %s" % [seed_value, tally.line()])
 		her.free()
 		city.free()
@@ -70,20 +84,27 @@ func run(t: TestRunner) -> void:
 
 ## The encounters of a city or of all of them: how many played out, how many did not, the least and the worst.
 class Tally extends RefCounted:
-	var played := 0
-	var skipped := 0
+	## How an encounter ended: it finished; the car was created already inside its notice distance of her and
+	## drove on without stopping; it drove on without stopping for her from further off; it stood where it was for
+	## the whole forty seconds with no man out; or a man was out and not done.
+	enum Kind { FINISHED, BORN_NEAR, DROVE_ON, STOOD, MAN_NOT_DONE }
+
+	var counts: Array[int] = [0, 0, 0, 0, 0]
 	var least := INF
 	var worst := 0.0
 
-	func add(landed: float) -> void:
-		played += 1
-		least = minf(least, landed)
-		worst = maxf(worst, landed)
+	func add(kind: Kind, landed: float) -> void:
+		counts[kind] += 1
+		if kind == Kind.FINISHED:
+			least = minf(least, landed)
+			worst = maxf(worst, landed)
 
 	func line() -> String:
-		if played == 0:
-			return "no encounter played out (%d skipped)" % skipped
-		return "%d played out, %d skipped; least %.1f, worst %.1f" % [played, skipped, least, worst]
+		var ends := "did not finish: %d created inside its notice and drove on, %d drove on from further off, %d stood, %d with a man out and not done" \
+				% [counts[Kind.BORN_NEAR], counts[Kind.DROVE_ON], counts[Kind.STOOD], counts[Kind.MAN_NOT_DONE]]
+		if counts[Kind.FINISHED] == 0:
+			return "none finished; " + ends
+		return "%d finished, %s; least %.1f, worst %.1f" % [counts[Kind.FINISHED], ends, least, worst]
 
 ## A real city on `map` (the generated map of `seed_value`) in the tree, over a run of its own, its events told
 ## it is `day`, and a stand-in for her at a sidewalk beside a building, returned as `[city, her]`.
@@ -157,7 +178,7 @@ func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
 ## left her. Answers what landed on her, or -1 when the car never stopped for her or its man was not done.
 ## Everything the encounter put in the world is retired.
 func _the_whole_encounter(t: TestRunner, city: City, her: Node2D, hot: EventDef,
-		route: PackedVector2Array) -> float:
+		route: PackedVector2Array) -> Dictionary:
 	var events := RunCity.events(city)
 	events.world.surroundings().stopping_at(null)
 	var car := events.spawn_extra(hot, route[0], route)
@@ -178,8 +199,17 @@ func _the_whole_encounter(t: TestRunner, city: City, her: Node2D, hot: EventDef,
 		if car.is_gone() or car.is_on_its_way_out() or (his_man_is_back and out_of_reach):
 			break
 	var finished := officer != null and (not is_instance_valid(officer) or officer.is_gone())
+	var kind := Tally.Kind.FINISHED
+	if officer == null:
+		if car.is_gone() or car.is_on_its_way_out():
+			kind = Tally.Kind.BORN_NEAR if route[0].distance_to(her.global_position) <= hot.notice_within() \
+					else Tally.Kind.DROVE_ON
+		else:
+			kind = Tally.Kind.STOOD
+	elif not finished:
+		kind = Tally.Kind.MAN_NOT_DONE
 	for instance: EventInstance in events.instances().duplicate():
 		events.retire(instance)
 	# The tick after the retiring sweeps them out of the world.
 	await PhysicsTicks.pass_ticks(t, 1)
-	return landed if finished else -1.0
+	return {"landed": landed, "kind": kind}
