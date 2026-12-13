@@ -47,12 +47,11 @@ func hold_now() -> void:
 
 ## Holds `place` as the tick's, for a caller that has just put the camera somewhere outright
 ## (`Stroller.reset_at()`), where the picture does not travel from the place it left (the camera's
-## interpolation is reset with it). `first_step` is how far the camera moves on its first tick from
-## there (the look-ahead easing in), held as the last tick's travel and as its growth, since the
-## camera goes from rest to that step at once.
-func hold_at(place: Vector2, first_step := 0.0) -> void:
-	_travel = first_step
-	_growth = first_step
+## interpolation is reset with it) and the camera stands at rest: no travel and no growth are held, and
+## the first step a camera takes from rest is the margin's floor (`VisibleView.MARGIN_FLOOR`).
+func hold_at(place: Vector2) -> void:
+	_travel = 0.0
+	_growth = 0.0
 	_place = place
 	_held = true
 

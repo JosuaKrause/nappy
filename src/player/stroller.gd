@@ -376,8 +376,9 @@ var _led_heading := Vector2.ZERO
 ## *not led* while her collision mask is away.
 var _led := false
 var _led_speed := 0.0
-## Whether she has taken a step since `reset_at()` put her down: moved by her own input or by
-## `lead()`. Her view's look-ahead is for where she is going, so it stays at nothing until then.
+## Whether she has taken a step since `reset_at()` put her down: moved from where she stood by her own
+## input or by `lead()`; pressing into a wall turns her and moves her nowhere, so it is none. Her
+## view's look-ahead is for where she is going, so it stays at nothing until then.
 var _has_stepped := false
 ## The collision mask she had before `lead()` took it away.
 var _mask_before_the_lead := 0
@@ -559,7 +560,6 @@ func _physics_process(delta: float) -> void:
 	_steering = input_dir
 
 	if input_dir != Vector2.ZERO:
-		_has_stepped = true
 		velocity = velocity.move_toward(input_dir * top_speed, Tuning.ACCELERATION * delta)
 		_turn_toward(input_dir.normalized(), delta)
 	else:
@@ -572,7 +572,11 @@ func _physics_process(delta: float) -> void:
 		# `Tuning.PLAYER_BODY_RADIUS` circle rather than out at the pram's drawn position.
 		_pram_collision.position = _facing * Tuning.PLAYER_BODY_RADIUS
 	_cast_shadows()
+	var before_the_slide := global_position
 	move_and_slide()
+	# A step is a move her own steering (or the game's hand on her) made, not a turn against a wall.
+	if input_dir != Vector2.ZERO and not global_position.is_equal_approx(before_the_slide):
+		_has_stepped = true
 
 	# The deflection is moved separately rather than added to `velocity`, which stays what she
 	# is steering. Folding it in would have made `is_idle()` and `run_excess_ratio()` — the two
@@ -1074,6 +1078,13 @@ func _lead() -> Vector2:
 func shake_the_view(share: float) -> void:
 	_shake.start(share)
 
+## Rests her view's look-ahead at once on the lead of the way she faces, as if she had already
+## stepped, for a scripted scene whose first view is a walk's in progress (the scene recipes' settled
+## camera). Her camera follows from there as it follows any walk.
+func rest_the_look_ahead() -> void:
+	_has_stepped = true
+	_camera.offset = _lead()
+
 ## Puts the rig back on the doorstep at the start of a day, stopped and facing the street.
 func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	global_position = where
@@ -1111,8 +1122,8 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 		# them (it is asked to work its place out now), not where it was before she was put down.
 		_camera.force_update_scroll()
 		# She stands, so the look-ahead has no step to take on the camera's first tick: the view
-		# holds still until her first step, and a camera that then starts from rest is what
-		# `CameraTickPlace`'s growth already covers.
+		# holds still until her first step, and the first step of a camera starting from rest is
+		# what `VisibleView.MARGIN_FLOOR` covers.
 		_tick_place.hold_at(CameraTickPlace.screen_centre_of(_camera))
 	# A reset has no preceding turn to preserve, so choose `look` directly instead of applying the
 	# moving-view hold from whichever direction the last day happened to finish facing.
