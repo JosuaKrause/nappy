@@ -113,6 +113,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t)
 	_test_the_arm_never_comes_down_on_her(t)
 	await _test_walking_under_the_boom_sets_a_guard_on_her(t)
+	await _test_the_guard_steps_out_on_the_side_she_crossed_to_going_the_other_way(t)
 	await _test_the_guard_who_warned_is_the_guard_who_comes(t)
 	await _test_a_hand_under_a_covered_corner_is_not_raised(t)
 	_test_the_guard_leaves_room_to_answer(t)
@@ -2228,6 +2229,32 @@ func _test_walking_under_the_boom_sets_a_guard_on_her(t: TestRunner) -> void:
 	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() + 0.2)
 	t.check(_walks_under(walks_told) == walks + 1 and _door_guard_after_her(RunCity.events(city)) == guard,
 			"walking back under it while he is after her sets nobody else on her")
+	_free_street_door_rig(rig)
+
+## **The guard steps out on the side of the line she crossed to, whichever way she crosses.** The case
+## above walks her across toward the street's far end only; this walks her back the other way under the
+## raised boom, and the `door_guard` stands on the side she came to, which is the other side of the hut.
+func _test_the_guard_steps_out_on_the_side_she_crossed_to_going_the_other_way(t: TestRunner) -> void:
+	var rig := _street_door_rig(t)
+	var city: City = rig["city"]
+	var gate: EventInstance = rig["gate"]
+	var huts: Array[EventInstance] = []
+	huts.assign(rig["huts"])
+	var axis := gate.facing_now()
+	var across := Vector2(-axis.y, axis.x)
+	(rig["state"] as GateState).set_boom_up(true)
+	var lane := gate.global_position + across * 16.0
+	await _step_her_to(t, rig, lane + axis * 20.0)
+	await _stand_for(t, rig, 0.5)
+	await _step_her_to(t, rig, lane - axis * 20.0)
+	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() + 0.2)
+	var guard := _door_guard_after_her(RunCity.events(city))
+	t.check(guard != null, "staying across, a door_guard is set on her")
+	if guard:
+		var from_hut := huts[0] if huts[0].global_position.distance_to(guard.global_position) \
+				< huts[1].global_position.distance_to(guard.global_position) else huts[1]
+		t.check((guard.global_position - from_hut.global_position).dot(axis) < 0.0,
+				"on the side of the line she crossed to, which is the side of its hut she came to")
 	_free_street_door_rig(rig)
 
 ## **A raised hand she cannot see is not the crossing's warning** (feathery-lynx #581: the bottom
