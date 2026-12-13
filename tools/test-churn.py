@@ -52,8 +52,10 @@ formulated test. Two flags count around it:
 
 After the table the tool prints, for each commit that touched a flagged test, the classification
 the judging step makes: the commit's subject, the lines changed in its test files, the test files
-and the flagged tests it touched, the test functions added and removed (a `func` or `def` line),
-and the seed or golden constants edited (a changed line that sets a name containing seed or golden).
+and the flagged tests it touched, the functions added and removed (a `func` or `def` line, or a shell `name() {` or
+`function name` line),
+and the seed or golden names edited in place (a name containing seed or golden that a file's diff both
+removes and adds an assignment to; a new constant counts nothing).
 So the judge reads every such commit, not a sample; what a commit was for is still read from its
 diff. --no-commits leaves the listing out.
 
@@ -82,8 +84,9 @@ RECORD = "\x1e"
 FIELD = "\x1f"
 HEADER_LINES = 40
 DEFAULT_DAYS = 90
-FUNC = re.compile(r"^[+-]\s*(static\s+)?(func|def)\s")
-SEED = re.compile(r"(?i)^[+-]\s*(?:(?:const|var)\s+)?\w*(?:seed|golden)\w*\s*(?::[^=]*)?=(?!=)")
+FUNC = re.compile(r"^[+-]\s*(?:(?:static\s+)?(?:func|def)\s|function\s+\w|[A-Za-z_][\w-]*\s*\(\)\s*\{)")
+SEED = re.compile(r"(?i)^[+-]\s*(?:(?:const|var)\s+)?(\w*(?:seed|golden)\w*)\s*(?::[^=]*)?=(?!=)")
+TEST_PATHS = ("tests/test_*.gd", "tools/test_*.py", "tools/test_*.sh")
 
 
 @dataclass(frozen=True)
@@ -271,6 +274,7 @@ class Report:
     rows: list[Row]
     cut: Cutoffs
     window: Window
+    start: datetime.datetime
 
 
 def measure(
@@ -298,34 +302,76 @@ def measure(
         percentile_cutoff([r.alone for r in paired], top),
         percentile_cutoff([r.module_commits for r in paired], top),
     )
-    return Report(rows, cut, window)
+    return Report(rows, cut, window, start)
 
 
-def patch_counts(sha: str, tests: list[str], root: Path) -> tuple[int, int, int]:
-    """The test functions added and removed, and the seed or golden lines changed, in a commit's test files."""
+def parameter_line(line: str) -> bool:
+    """A line of a signature's parameters, not an assignment: it ends in a comma or closes a bracket it never opened."""
+    return line.rstrip().endswith(",") or line.count(")") > line.count("(")
+
+
+def count_patch(patch: str) -> tuple[int, int, int]:
+    """The functions added and removed, and the seed or golden names edited in place, in one commit's diff.
+
+    A function is a `func` or `def` line or a shell `name() {` or `function name` line. A name is edited
+    in place when one file's diff removes an assignment to it and adds one, a changed value (a parameter line
+    of a signature is no assignment); a name only added or only removed is a new constant or a dropped one
+    and counts nothing.
+    """
+    added = removed = seeds = 0
+    gone: set[str] = set()
+    came: set[str] = set()
+    for line in [*patch.splitlines(), "diff --git"]:
+        if line.startswith("diff --git"):
+            seeds += len(gone & came)
+            gone, came = set(), set()
+        elif line[:1] in "+-" and not line.startswith(("+++", "---")):
+            if FUNC.match(line):
+                added, removed = (added + 1, removed) if line[0] == "+" else (added, removed + 1)
+            if (m := SEED.match(line)) is not None and not parameter_line(line):
+                (came if line[0] == "+" else gone).add(m.group(1))
+    return added, removed, seeds
+
+
+def patches(start: datetime.datetime, root: Path) -> dict[str, str]:
+    """Every window commit's diff of the test files, from one `git log -p` pass."""
     out = subprocess.run(
-        ["git", "show", "--diff-merges=first-parent", "--no-renames", "--format=", "-U0", sha, "--", *tests],
+        [
+            "git",
+            "log",
+            "--first-parent",
+            "--diff-merges=first-parent",
+            "--no-renames",
+            f"--since={start.isoformat()}",
+            "-p",
+            "-U0",
+            f"--format={RECORD}%H",
+            "--",
+            *TEST_PATHS,
+        ],
         cwd=root,
         capture_output=True,
         text=True,
         check=True,
     ).stdout
-    changed = [line for line in out.splitlines() if line[:1] in "+-" and not line.startswith(("+++", "---"))]
-    added = sum(1 for line in changed if line[0] == "+" and FUNC.match(line))
-    removed = sum(1 for line in changed if line[0] == "-" and FUNC.match(line))
-    return added, removed, sum(1 for line in changed if SEED.match(line))
+    found = {}
+    for block in out.split(RECORD)[1:]:
+        sha, _, patch = block.partition("\n")
+        found[sha] = patch
+    return found
 
 
 def classify(report: Report, root: Path) -> list[Classified]:
     """Every counted commit that touched a flagged test, with what the judging step reads first."""
     flagged = {r.test for r in report.rows if r.smells(report.cut)}
+    patch_of = patches(report.start, root)
     found = []
     for commit in report.window.commits:
         tests = sorted(f for f in commit.files if is_test(f))
         hit = tuple(t for t in tests if t in flagged)
         if not hit:
             continue
-        added, removed, seeds = patch_counts(commit.sha, tests, root)
+        added, removed, seeds = count_patch(patch_of.get(commit.sha, ""))
         found.append(Classified(commit, hit, len(tests), sum(commit.lines[t] for t in tests), added, removed, seeds))
     return found
 
@@ -395,7 +441,7 @@ def main(argv: list[str]) -> int:
         print()
         print(f"commits that touched a flagged test: {len(listing)}")
         print(
-            "| commit | subject | test lines | test files | flagged tests touched | funcs +/- | seed or golden lines |"
+            "| commit | subject | test lines | test files | flagged tests touched | funcs +/- | seed or golden edited |"
         )
         print("|---|---|---|---|---|---|---|")
         for c in listing:

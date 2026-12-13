@@ -173,25 +173,52 @@ class TestChurnTests(unittest.TestCase):
         self.assertLess(abs(tool.window_start(10, long_ago) - (now - datetime.timedelta(days=10))).total_seconds(), 5)
         self.assertEqual(tool.window_start(None, long_ago).date(), long_ago)
 
-    def test_a_commit_that_touched_a_flagged_test_is_classified(self) -> None:
-        self.repo.commit("src/thing.gd", "tests/test_thing.gd", "tests/test_other.gd", text="x\n")
-        body = "func test_a() -> void:\n\tpass\nconst SEED := 7\nvar golden_walk = 3\nvar x == 3\n"
-        self.repo.commit("tests/test_thing.gd", text=body, subject="a new case")
+    def classified(self, subject: str) -> Any:
         report = self.report()
         report.rows[:] = [r for r in report.rows if r.test == "tests/test_thing.gd"]
-        flagged = [c for c in tool.classify(report, self.repo.root) if c.commit.subject == "a new case"]
-        self.assertEqual(len(flagged), 1)
-        c = flagged[0]
-        self.assertEqual((c.flagged, c.test_files, c.test_lines), (("tests/test_thing.gd",), 1, 5))
-        self.assertEqual((c.funcs_added, c.funcs_removed, c.seeds), (1, 0, 2))
+        found = [c for c in tool.classify(report, self.repo.root) if c.commit.subject == subject]
+        self.assertEqual(len(found), 1)
+        return found[0]
+
+    def test_a_commit_that_touched_a_flagged_test_is_classified(self) -> None:
+        self.repo.commit("src/thing.gd", "tests/test_thing.gd", "tests/test_other.gd")
+        self.repo.commit("tests/test_thing.gd", text="func test_a() -> void:\n\tpass\nvar x == 3\n", subject="new")
+        c = self.classified("new")
+        self.assertEqual((c.flagged, c.test_files, c.test_lines), (("tests/test_thing.gd",), 1, 3))
+        self.assertEqual((c.funcs_added, c.funcs_removed, c.seeds), (1, 0, 0))
+
+    def test_a_new_seed_constant_counts_nothing(self) -> None:
+        self.repo.commit("tests/test_thing.gd", text="const SEEDS := 50\nvar golden_walk = 3\n", subject="new seeds")
+        self.assertEqual(self.classified("new seeds").seeds, 0)
+
+    def test_a_seed_edited_in_place_counts_once_per_name(self) -> None:
+        self.repo.commit("tests/test_thing.gd", text="const SEED := 7\nconst OTHER_SEED := 1\n")
+        (self.repo.root / "tests/test_thing.gd").write_text("const SEED := 9\nconst OTHER_SEED := 1\nvar golden = 2\n")
+        self.repo.git("add", "-A")
+        self.repo.git("commit", "-q", "-m", "re-picks the seed")
+        self.assertEqual(self.classified("re-picks the seed").seeds, 1)
 
     def test_a_removed_function_is_counted(self) -> None:
         self.repo.commit("tests/test_thing.gd", text="func test_a() -> void:\n\tpass\n")
         (self.repo.root / "tests/test_thing.gd").write_text("pass\n")
         self.repo.git("add", "-A")
         self.repo.git("commit", "-q", "-m", "drops it")
-        sha = self.repo.git("rev-parse", "HEAD").strip()
-        self.assertEqual(tool.patch_counts(sha, ["tests/test_thing.gd"], self.repo.root), (0, 1, 0))
+        self.assertEqual(self.classified("drops it").funcs_removed, 1)
+
+    def test_shell_functions_are_counted_with_python_and_gdscript_ones(self) -> None:
+        patch = "diff --git a/x b/x\n+case_a() {\n+function case_b {\n+  echo hi\n"
+        patch += "+def test_c(self):\n-func test_d():\n+foo = bar()\n"
+        self.assertEqual(tool.count_patch(patch), (3, 1, 0))
+
+    def test_a_signature_line_that_names_a_seed_parameter_is_not_an_assignment(self) -> None:
+        patch = (
+            "diff --git a/x b/x\n-\t\tseed_value := SEED, doors := 1) -> void:\n+\t\tseed_value := SEED, doors := 1,\n"
+        )
+        self.assertEqual(tool.count_patch(patch), (0, 0, 0))
+
+    def test_a_name_edited_in_one_file_and_added_in_another_is_not_in_place(self) -> None:
+        patch = "diff --git a/x b/x\n-const SEED := 1\ndiff --git a/y b/y\n+const SEED := 2\n"
+        self.assertEqual(tool.count_patch(patch), (0, 0, 0))
 
 
 if __name__ == "__main__":
