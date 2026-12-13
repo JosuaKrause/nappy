@@ -1,0 +1,16 @@
+# gentle-otter — The crowd's corridor share becomes a measurement and the suite holds the two rules · 2026-12-13
+
+**Asked** (inbox #2130 in calm-magpie): a check that measures across generated cities is not a test but a measurement. The item `measurements-leave-the-suite.md` named the crowd coverage suite's check of the main road's walkers against the busiest other corridor's.
+
+**Built.** `tests/test_crowd_coverage.gd` no longer compares walker counts between corridors with a margin (under 1.25 of the busiest other corridor on a scene recipe's uniform day, above 1.25 times that figure on an ordinary day, on one recipe city). The measurement is `tests/probes/gentle_otter_crowd_corridor_share.gd`: eleven generated cities, five morning seeds each, the field centred on the pavement beside the main road (`CrowdLanes.arterial_pavement()`), the ordinary day and the uniform one, and the recipe city the old check stood on. Its header says which changes make its figures stale; its figures are in `docs/evidence/gentle-otter-crowd-corridor-share-2026-12-13/`.
+
+The suite holds the two rules the share stood in for, on a hand-drawn map of nothing but streets (`StreetMap.full()`, in a bare crowd as the rest of the suite builds it):
+
+- **a uniform day gives every corridor of an axis the same walkers, the main road's among them**: the day takes every n-th place of an evenly spaced list of the field's sidewalk lanes, corridor after corridor, so two corridors of one axis differ by at most one walker (the field's corridors from `CrowdField.corridor_range()`);
+- **an ordinary day gives each walker the corridor its own draw weighs out by `CrowdLanes.busyness_for()`**: each walker is set up from a seed of the day's generator, its first roll the door answer and its second the corridor, and a second generator with the day's seed gives every walker's expected corridor, checked for all of the day's walkers.
+
+**Checked to fail.** Scaling the roll of `CrowdLanes.pick_corridor_in_range()` fails the ordinary day's case; taking the first candidates instead of the evenly spaced ones in `Crowd._populate_uniform_walkers()` fails the uniform day's case. Both were reverted.
+
+**Found.** The old floor was a draw's luck: over the generated cities the ordinary day's share has a morning below 1.25 times the uniform day's figure, and three cities' lowest mornings are within a few percent of it (the evidence README). With the field round the doorstep instead of the main road, the main road is out of the field in some cities, so the probe centres it on the main road.
+
+**Rejected.** The ratio kept on a hand-drawn map (still a margin on a share, not a rule). A stream-exact check of `WalkerStrategy.choose_lane()`'s uniform branch: a uniform field still draws the weighted roll first and overrides it with an even draw, so the check would restate a wasted draw, and the uniform day's population does not go through that branch at all. Left in the suite as they are: the majority checks of the same function, that more than half of the lanes of the recipe city hold both headings and that more than half of its uniform walkers move in a second (the item does not list them; they read one recipe city's walkers and no corridor share).
