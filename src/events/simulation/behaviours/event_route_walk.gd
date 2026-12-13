@@ -127,7 +127,7 @@ func advance(delta: float) -> void:
 ## never changes how he walks.
 func _stands_to_look(delta: float) -> bool:
 	var stop := _course.looks_for()
-	if stop <= 0.0 or _stood_for >= stop:
+	if delta <= 0.0 or stop <= 0.0 or _stood_for >= stop:
 		return false
 	var her: Vector2 = _where.at()
 	if her != Vector2.INF and _figure.place().distance_to(her) <= _row.heard_within():
@@ -227,7 +227,7 @@ func _goes_on() -> bool:
 
 ## Its own state for a plan carried out of the world: how long it has stood to look at her, so a dog
 ## walker streamed out mid-stand finishes the rest of it and one streamed out after it does not stand again.
-## A walk that has not stood keeps nothing.
+## A walk whose stop has neither begun nor been spent keeps nothing.
 ##
 ## Overrides EventBehaviour.save.
 func save() -> Dictionary:

@@ -25,7 +25,8 @@ extends RefCounted
 ## 2 to 7 and on no other; and the street chase is rigged into her route's bag on day 3, behind day
 ## 3's lesson, and on no other day, nor under `--force`; and lesson (3)'s send going to the park, which asks
 ## what a further leg is asked (the doors and the fields a plan keeps clear, not the start's spacing from a
-## placed plan, so a plan standing beside the place he is created at does not send him late), where walking home
+## placed plan, so a plan standing beside the place he is created at does not send him late; and is never created on a
+## shut tile), where walking home
 ## it asks what every sent row is asked, and whose row stops to look at the pram where the walk home's does not.
 ## That he is never created inside a solid is `Navigator.trim()`'s (`tests/test_world_passability.gd`: a route
 ## starting inside a building is refused), not this suite's.
@@ -142,6 +143,8 @@ func run(t: TestRunner) -> void:
 	_test_going_to_the_park_a_plan_beside_the_place_he_is_created_at_does_not_hold_him_back(t)
 	_test_walking_home_the_same_plan_still_holds_him_back(t)
 	_test_going_to_the_park_a_field_kept_clear_across_his_way_still_refuses_him(t)
+	_test_going_to_the_park_he_is_not_created_on_a_tile_a_solid_body_shuts(t)
+	_test_going_to_the_park_his_route_stops_short_of_a_solid_body_on_his_way(t)
 	_test_going_to_the_park_the_dog_walker_handed_out_stops_to_look_and_walking_home_he_does_not(t)
 	_test_going_to_the_park_the_dog_walker_waits_for_seven_tiles_short_of_the_stalls_street_end(t)
 	_test_an_ordinary_day_one_is_not_held(t)
@@ -2113,6 +2116,58 @@ func _test_going_to_the_park_a_field_kept_clear_across_his_way_still_refuses_him
 	var sent := _first_sent_from_the_far_end(0.0, -1, placed)
 	t.check((sent[1] as Array).is_empty() and not (_first_sent_from_the_far_end(0.0)[1] as Array).is_empty(),
 			"he is sent with nothing standing and not with a field kept clear across his street")
+
+## **Going to the park he is never created inside a thing.** The point he is created at with nothing standing
+## has the tiles round it shut as a solid body shuts them (`WorldMap.obstruct_tiles()`): no route he is handed starts
+## on a shut tile, whatever row she is on. The start's spacing from a placed plan no longer guards this for him
+## (`clear_to_go_on()` does not ask it); `Navigator.trim()`, which answers an empty route for a first point that is
+## not ground he may stand on, does.
+func _test_going_to_the_park_he_is_not_created_on_a_tile_a_solid_body_shuts(t: TestRunner) -> void:
+	var open_due := _first_sent_from_the_far_end(0.0)[1] as Array
+	if open_due.size() < 2:
+		t.check(false, "he is sent with nothing standing")
+		return
+	var start := (open_due[1] as PackedVector2Array)[0]
+	var map := _street()
+	var tile := map.world_to_tile(start)
+	var body: Array[Vector2i] = []
+	for across in range(-1, 2):
+		for along in range(-1, 2):
+			body.append(tile + Vector2i(across, along))
+	map.obstruct_tiles(1, body)
+	t.check(map.is_obstructed(tile), "the tile he is created at is shut")
+	var due := _first_sent_from_the_far_end(0.0, -1, [], map)[1] as Array
+	t.check(due.size() < 2 or not map.is_obstructed(map.world_to_tile((due[1] as PackedVector2Array)[0])),
+			"no route he is handed starts on a shut tile")
+
+## **Going to the park the route he is handed stops short of a solid body on his way**: the tiles round a point six
+## tiles along his street from where he is created are shut: he is not sent, or his route ends before them. It is
+## `Navigator.trim()`'s cut (the send hands it the route it builds); the search for his start skips shut ground too, so
+## this is the case in which the trim is the only guard.
+func _test_going_to_the_park_his_route_stops_short_of_a_solid_body_on_his_way(t: TestRunner) -> void:
+	var open_due := _first_sent_from_the_far_end(0.0)[1] as Array
+	if open_due.size() < 2:
+		t.check(false, "he is sent with nothing standing")
+		return
+	var open_path := open_due[1] as PackedVector2Array
+	var start := open_path[0]
+	var along := start.direction_to(open_path[open_path.size() - 1])
+	var ahead := start + along * float(TILE) * 6.0
+	var map := _street()
+	var tile := map.world_to_tile(ahead)
+	var body: Array[Vector2i] = []
+	for across in range(-1, 2):
+		for further in range(-1, 2):
+			body.append(tile + Vector2i(across, further))
+	map.obstruct_tiles(1, body)
+	var due := _first_sent_from_the_far_end(0.0, -1, [], map)[1] as Array
+	if due.size() < 2:
+		t.check(true, "he is not sent with a solid body in his way")
+		return
+	var path := due[1] as PackedVector2Array
+	var reaches := start.distance_to(path[path.size() - 1])
+	t.check(reaches < float(TILE) * 6.0,
+			"a route he is handed is cut before the solid (%.0f px of the %.0f to it)" % [reaches, float(TILE) * 6.0])
 
 ## **Going to the park the dog walker handed out stops to look at the pram, and walking home he does not.** The
 ## scope of the stop: the row the director hands out for lesson (3) on the way out answers a stop and the one handed
