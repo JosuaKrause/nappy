@@ -9,4 +9,4 @@ No test, no source file and no tracked doc is edited. The output is the report t
 
 Every proposal says whether it rests on evidence or on judgement. A proposal to remove a test marked judgement is the player's to decide, so the report lists those apart. The filer proposes Sonnet for the churn table, under the orchestrating table's "Measure with interpretation" row (mapping a test to its module and telling noise from real churn are judgements), and Opus for the judging; open to the player's overturn.
 
-The report names anything the skill did not cover or got wrong while it was followed; that is what `fold-the-first-run-into-the-skill.md` writes back.
+The report names anything the skill did not cover or got wrong while it was followed; its lessons are in the skill.
