@@ -9,7 +9,7 @@ what a heated patrol's whole encounter landed on her over the routes of the citi
 city or a route it did not read.
 
 **Where.** Source revision `7e56b5a6a0c0083516585593f0017f28d34c0e63`, the commit that holds the probe and the
-suite's case (the pull request that carries it keeps it reachable under `refs/pull/N/head`, N being its number,
+suite's case (the pull request that carries it keeps it reachable under `refs/pull/2172/head`,
 whose head also holds these files).
 
 **How.** Headless through `tools/test.sh` in an agent worktree, one run at a time:
