@@ -746,8 +746,7 @@ func _test_the_walls_fill_day_by_day_and_a_retry_pastes_the_same_dawn(t: TestRun
 ## **A burnt wall takes nothing**, and the walls the dawn asks before it hold exactly the sheets they
 ## held with none burnt. (The walls it asks after it are not held to that: a burnt wall that would
 ## have been worked skips the draws its working consumes, so the stream moves for every wall after
-## it. `PosterWalls._paste_the_dawn()`'s comment says it never does; the pull request that adds this
-## test reports it.)
+## it, as `PosterWalls._paste_the_dawn()`'s comment says.)
 func _test_a_burnt_wall_takes_nothing_and_the_walls_before_it_are_unmoved(t: TestRunner) -> void:
 	var whole := _DrawnWalls.new(1)
 	GivenRun.pasted_through(whole.run, 11)
