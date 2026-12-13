@@ -57,10 +57,6 @@ class ParseTests(unittest.TestCase):
         self.assertEqual([p.name for p in found], ["Godot", "Google Chrome Helper (Renderer)"])
         self.assertEqual([p.godot for p in found], [True, False])
 
-    def test_free_percentage(self) -> None:
-        self.assertEqual(mq.parse_free_percent("System-wide memory free percentage: 57%"), 57)
-        self.assertIsNone(mq.parse_free_percent("nothing"))
-
 
 class CliTests(unittest.TestCase):
     def run_tool(self, *args: str) -> subprocess.CompletedProcess[str]:

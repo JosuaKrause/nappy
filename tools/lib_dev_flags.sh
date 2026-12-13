@@ -7,6 +7,9 @@
 # time either script runs and a typo is rejected the same way -- see the cli-tools skill and
 # dev_flags.gd's own doc comment for what the table's columns mean.
 
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+
 # Prints "flag arity" pairs, one per line, extracted from dev_flags.gd's DEV_FLAG_TABLE.
 _dev_flag_table() {
     local file="$PROJECT_DIR/src/dev/dev_flags.gd"
@@ -403,7 +406,7 @@ wait_or_kill() {
 
 # Whether this Mac can run the watcher below at all.
 rig_focus_guard_available() {
-    [[ "$(uname -s 2>/dev/null)" == "Darwin" ]] || return 1
+    [[ "$(platform_name)" == darwin ]] || return 1
     command -v lsappinfo >/dev/null 2>&1 || return 1
     command -v open >/dev/null 2>&1 || return 1
     return 0

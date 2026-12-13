@@ -44,7 +44,9 @@
 # unless it fails, and it runs only when the cache is missing and a bake is about to happen.
 set -uo pipefail
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$PROJECT_DIR/assets/atlases/baked/bake_manifest.json"
 # shellcheck source=tools/lib_disk_headroom.sh

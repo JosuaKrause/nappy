@@ -10,7 +10,9 @@
 # its value, or a stray word is rejected the same way, on stderr, before Godot is launched.
 set -euo pipefail
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$PROJECT_DIR/tools/lib_dev_flags.sh"

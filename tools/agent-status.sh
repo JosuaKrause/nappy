@@ -102,6 +102,8 @@ done
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "not a git repository" >&2; exit 1; }
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 1
+# shellcheck source=tools/lib_platform.sh
+source "$root/tools/lib_platform.sh"
 
 # Everything this survey looks up more than once -- a clone's transcript index, its meta map, a
 # pull request's rollup -- is computed once into this directory, never once per worktree: the
@@ -131,10 +133,7 @@ CODEX_ACTIVE_MINUTES=2
 STALE_MARGIN_MINUTES=5
 
 mtime_of() {
-    case "$(uname -s)" in
-        Darwin) stat -f %m "$1" ;;
-        *)      stat -c %Y "$1" ;;
-    esac
+    platform_file_mtime "$1"
 }
 
 # `git worktree list --porcelain` always names the main checkout first (tools/prune-merged.sh

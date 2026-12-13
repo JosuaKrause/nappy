@@ -74,7 +74,9 @@ for f in "${files[@]}"; do
 done
 [[ ${#scales[@]} -gt 0 ]] || scales=(1 3)
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ ! -x "$GODOT" ]]; then
     echo "godot not found at $GODOT (override with GODOT=...)" >&2

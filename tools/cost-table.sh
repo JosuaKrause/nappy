@@ -14,7 +14,9 @@
 # moved the table without regenerating it cannot merge.
 set -uo pipefail
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 usage() {

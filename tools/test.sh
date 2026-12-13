@@ -58,7 +58,9 @@
 set -uo pipefail
 shopt -s nullglob
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # The longest suite sets a floor on wall time: see tests/suite_costs.txt for what it currently
 # is. Locally, four shards is a reasonable default for one machine's cores; CI's matrix instead

@@ -23,6 +23,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, NoReturn
 
+import lib_platform
+
 COLLECTOR_FILES = ("entity_frame_profile.gd", "entity_frame_profile.tscn", "entity_frame_profile_observer.gd")
 ANALYZER = "tests/probes/entity_frame_profile_analyze.py"
 ORDERS = ("before-after", "after-before", "alternating")
@@ -91,18 +93,18 @@ def _resolve_godot(parser: argparse.ArgumentParser, requested: str | None) -> st
     if requested:
         candidate = requested
         source = "--godot"
-    elif os.environ.get("GODOT"):
-        candidate = os.environ["GODOT"]
-        source = "GODOT"
+    elif named := lib_platform.godot_from_settings():
+        candidate, source = named
     else:
         on_path = shutil.which("godot")
         if on_path:
             return str(Path(on_path).resolve())
-        if sys.platform == "darwin":
-            candidate = "/Applications/Godot.app/Contents/MacOS/Godot"
-            source = "the macOS application fallback"
-        else:
+        default = lib_platform.godot_default()
+        if default is None:
             parser.error("no Godot executable found; use --godot, set GODOT, or put godot on PATH")
+        candidate = default
+        on_mac = lib_platform.platform_name() == "darwin"
+        source = "the macOS application fallback" if on_mac else "the platform's default"
 
     resolved = shutil.which(candidate)
     if resolved is None:
