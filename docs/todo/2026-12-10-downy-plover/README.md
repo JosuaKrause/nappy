@@ -26,11 +26,12 @@ And the method of the audit is written as a project skill, so the audit can be r
 
 **Order of the items** (the player's words ask for the skill; the order is the orchestrator's, from the rule that work on how the project is worked on goes first, inbox #1305 in grassy-trout):
 1. `run-the-audit.md`, the audit by following the skill, a report and no edits.
-2. `fold-the-first-run-into-the-skill.md`, what the run taught, into the skill.
-3. `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
-4. `a-missing-rule-in-writing-tests.md`, only if the run finds one (the filer's proposal, not asked for; see below).
+2. `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
+3. `a-missing-rule-in-writing-tests.md`, the five kinds of restatement the first run found that the rule list does not name (the filer's proposal, not asked for; see below).
+4. `a-mutation-driver-tool.md`, `the-runner-names-the-suite-beside-each-fail.md` and `test-churn-leaves-a-programme-out.md`, the tools the first run showed the audit needs (the driver is owed under woolly-finch 23; the other two are the filer's proposals, not asked for).
 
 **Proposed, not asked for** (the filer's, open to the player's overturn):
+- **The report saves the hand pairings to a file, and a `--pairs` flag of `tools/test-churn.py` reads it**, so the next run pairs the unpaired suites as the first did: the reviewer's suggestion on the skill's pull request.
 - **The churn window**: the last 90 days of commits (the repository's history is a little over 100 days old), counted per test file against the commits that touch the modules the test is named for or, for a combined suite, names in its header. The alternative, not chosen, is the last 500 commits. What is "often" is the top tenth of each count, and a commit touching more than 50 files is left out as a sweep; both are the builder's choices, open to the player's overturn.
 - **Models**: the churn table is Sonnet, under the orchestrating table's row "Measure with interpretation", not Haiku's fixed-table row: mapping each test to the module it tests is a judgement, and so is telling noise (mass renames, formatting sweeps) from real churn. Opus for the audit's judging over a large suite has no row in that table; it is the filer's proposal, since the lowest model that can judge overlap and restatement across a suite this size is not known.
 - **Acting on the report** (`act-on-the-report.md`) is the filer's reading, not asked for. The player asked for the audit to look for and check tests that can be removed, and whether they are necessary or overlapping (inbox #2103 in curly-dolphin); the reading takes that as a call to act on the answer. The plainer alternative is that the audit ends with the report and the player decides whether anything is acted on.
