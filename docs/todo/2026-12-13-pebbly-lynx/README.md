@@ -1,4 +1,4 @@
-priority: next
+priority: now
 
 # pebbly-lynx — Machine setup: one tool brings a fresh clone to a working state · filed 2026-12-13
 
@@ -22,8 +22,11 @@ one tool prints the memory and storage figures. **The second, this entry's one i
 tool that brings a fresh clone on a Mac or Linux machine (WSL included) to a working state. "Ready for later" reads as: both
 merged before the move, so the move uses them.
 
-*Not asked for:* the band `next` is the filer's proposal. The note carried the label `queue_now`, which the orchestrator set
-by mistake at capture (the appended comment on the note says so): the player named no band. The tool's whole shape is
+*Not asked for:* the band `now` is the filer's reading, stated as a reading and not asked: "ready for later" answered a question about
+queueing the setup tool after the platform-layer pull request, in a conversation about moving to WSL that afternoon, so
+"later" means ready for that move, and the work belongs ahead of the entries that do not serve it. The note carried the label
+`queue_now`, which the orchestrator set by mistake at capture (the appended comment on the note says so); the player named
+no band. The tool's whole shape is
 the filer's proposal too and is marked as such in the item, together with the one choice the player's words leave open.
 
 **Items.** [machine-setup-tool](machine-setup-tool.md).
