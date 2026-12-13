@@ -121,9 +121,11 @@ const CITY_WENT_QUIET := "The loudspeakers cut out mid-sentence."
 const THOUGHT_BLOCKED_GO_BACK := "The way is blocked. I'd better turn back."
 const THOUGHT_BLOCKED := "I can't get through here."
 ## The wrong way on day 1, with the arrow up: she cannot know where the park is, so the line says only that this
-## is not right and that she will try another way. Once the arrow is off, the next line says what she is after.
-const THOUGHT_WRONG_WAY := "This doesn't look right. I'll try another way."
-const THOUGHT_WRONG_WAY_NO_ARROW := "I should find the park."
+## is not right and that she will try a different way. Once the arrow is off, the next line says what she is after,
+## a park and not the park (she may not have seen one), and no longer opens with "Wrong way.", which she cannot
+## know either.
+const THOUGHT_WRONG_WAY := "This doesn't look right. I'll try a different way."
+const THOUGHT_WRONG_WAY_NO_ARROW := "I should find a park."
 const THOUGHT_USE_CROSSWALK := "I shouldn't walk in the road. I'll use the crosswalk."
 const THOUGHT_CROSS_STREET := "The sidewalk is blocked. I should cross the street."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."

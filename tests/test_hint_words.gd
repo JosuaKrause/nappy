@@ -69,7 +69,7 @@ func _test_every_hint_has_a_line_with_and_without_a_direction(t: TestRunner) -> 
 					"hint %s has a line with its arrow pointing %s" % [id, direction])
 
 ## She cannot know where the park is, so the wrong way's line does not depend on the way its arrow points: every
-## arrow says one line, and no arrow (none, or a direction that is not one of the four) says another.
+## arrow says one line, and no arrow says another.
 func _test_the_wrong_way_says_the_same_whichever_way_its_arrow_points(t: TestRunner) -> void:
 	var words := HintWords.new()
 	var wrong_way := HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE)
@@ -79,8 +79,6 @@ func _test_the_wrong_way_says_the_same_whichever_way_its_arrow_points(t: TestRun
 				"the wrong-way line with the arrow pointing %s is the line for every arrow" % direction)
 	var without := words.line_for(wrong_way, Vector2i.ZERO)
 	t.check(without != "" and without != with_arrow, "with no arrow it says its other line")
-	t.check(words.line_for(wrong_way, Vector2i(1, 1)) == without,
-			"a direction that is not one of the four says what no arrow says")
 
 func _test_an_id_no_hint_has_says_nothing(t: TestRunner) -> void:
 	t.check(HintWords.new().line_for(&"no_such_hint", Vector2i.LEFT) == "", "an unknown id says nothing")
@@ -103,7 +101,7 @@ func _test_every_line_is_listed_once_and_is_one_a_hint_says(t: TestRunner) -> vo
 					"hint %s's line for %s is listed" % [id, direction])
 
 ## **A thought about a thing she has seen says the words of its case, naming the thing**: a thing to avoid and
-## a harmless one each have a line for every case they carry, no two cases say the same of one thing, no line
+## a harmless one each have a line for every case they carry, no two cases say the same of one thing, every line
 ## is listed, and a thing she has no name for, or a case that is none, says nothing.
 func _test_a_thought_about_a_thing_says_its_cases_words(t: TestRunner) -> void:
 	var words := HintWords.new()

@@ -144,7 +144,7 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.WAY_TO_PARK, none, Vector2i.ZERO,
 			"the way to the park", "the goal is a park, and that one is it"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.BACK_TO_ROUTE, none, Vector2i.LEFT,
-			"the wrong way, arrow left", "the park is that way"))
+			"the wrong way, arrow left", "this is not the way, so she turns back"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.USE_ZEBRA, none, Vector2i.ZERO,
 			"use the crosswalk, a street running up the screen", "the road is for cars, cross on the stripes"))
 	fixed.append(_fixed(pictures, signs, words, HintKind.Kind.USE_ZEBRA, none, Vector2i.DOWN,

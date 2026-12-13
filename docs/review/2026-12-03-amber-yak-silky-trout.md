@@ -9,7 +9,7 @@ names the command of each. On a phone held in portrait, play day 1 the same way.
 
 **Where to look.** The line is a small cream line on the HUD, directly above the teaching line (or in its place
 when that is empty), clear of the two on-screen controls. It stands exactly while the cloud over her does: it goes
-up and comes down with it, changes when the cloud's arrow turns or a higher hint replaces it, and is gone while
+up and comes down with it, changes when the cloud's arrow comes off or a higher hint replaces it, and is gone while
 the exclamation mark has the column. The cloud itself holds no words.
 
 **The question a run answers.**
@@ -19,7 +19,7 @@ the exclamation mark has the column. The cloud itself holds no words.
 2. Do its words match what the cloud says, every time, and does it come and go with the cloud, never earlier,
    never later?
 3. Do the words sound like her: "The way is blocked. I'd better turn back.", "This doesn't look right. I'll try another
-   way." (the wrong way with its arrow up, and "I should find the park." once the arrow is off), "I shouldn't walk in the road. I'll use the crosswalk.", "The sidewalk is
+   way." (the wrong way with its arrow up, and "I should find a park." once the arrow is off), "I shouldn't walk in the road. I'll use the crosswalk.", "The sidewalk is
    blocked. I should cross the street.", "That loose dog is barking. I'd better keep away.", "I should take her to a park. She'll sleep there.",
    "Hmm, what is that chalk mark?", "I can walk through the guard hut."?
 
