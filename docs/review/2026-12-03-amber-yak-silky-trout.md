@@ -5,7 +5,7 @@ beside the thought bubble over her: at the start (the way to the park, above day
 stepping off the route (the wrong way), on the road away from a crosswalk, pressed against
 a seal, a van or a closure, and where a street's sidewalk is blocked. The same words can be seen without playing
 the run through: a still of each is under `docs/evidence/amber-yak-thought-words-2026-12-04/`, whose README
-names the command of each. On a phone held in portrait, play day 1 the same way.
+names the command of each, except the wrong way: stills 02 and 05 to 07 there show the line this thought no longer says, and its still is `docs/evidence/cozy-swan-wrong-way-words-2026-12-12/`. On a phone held in portrait, play day 1 the same way.
 
 **Where to look.** The line is a small cream line on the HUD, directly above the teaching line (or in its place
 when that is empty), clear of the two on-screen controls. It stands exactly while the cloud over her does: it goes
