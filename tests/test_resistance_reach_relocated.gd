@@ -4,31 +4,25 @@ extends "res://tests/resistance_rig.gd"
 ## **A real city, for a stated reason**: the case that a relocated mark is never placed in an
 ## alley she cannot reach reads which alleys a day's real plan, its closures and the bodies its
 ## events stand leave her; a fake would have to answer that, and the answer is what the case
-## checks. The day-11 case checks a chain that runs through a day's real plan on four real cities:
+## checks. The day-11 case checks a chain that runs through a day's real plan on two real cities:
 ## the director sends the task to a mast the manager has just generated (`EventManager.queue_a_mast()`)
 ## where no planned mast stands near the mark, reaching it silences it and records its scar, and the
 ## dawns of the next day and of the last night plan their masts from that scar. What the manager's
 ## acceptance refuses is `tests/test_masts.gd`'s, and the case asks only that the chain holds over
-## the day's real plan.
+## the day's real plan. The case of a scarred mast planned again only where the day leaves it room stands the
+## city on a drawn map (`DrawnStreetMap`) with her home on a block and two scars written through the
+## run (`GivenRun.scars()`), since what it asks of the dawn is exact on any city.
 
 const ResistanceReads := preload("res://tests/resistance_reads.gd")
 
 func run(t: TestRunner) -> void:
 	_test_day_eleven_puts_up_a_mast_near_the_mark_when_none_is_near(t)
+	_test_a_scarred_mast_is_planned_again_only_where_the_day_leaves_it_room(t)
 	_test_a_relocated_mark_is_never_placed_in_an_alley_she_cannot_reach(t)
 	_free_city()
 
-## The third city of the case below: one where day 12 has room for the mast at its foot, so it stands
-## again. The day's closures, holds and district doors can leave a scarred mast no room, which
-## `DawnMasts` answers by planning it on no such day: about one city in five.
-const CITY_WITH_ROOM_THE_NEXT_DAY := 7
-
-## The fourth: one where day 12 leaves the mast no room, so it is absent that day and the check asks
-## the day, as the last night's does, rather than for the mast.
-const CITY_WITHOUT_ROOM_THE_NEXT_DAY := 46
-
 ## feathery-marmot, day 11 — *"Now just add a new mast close by"* (the player, 2026-10-03, quiet-yak, inbox #486, on a
-## mark with no live mast near it). On four cities, day 11 is planned the way a played day is and
+## mark with no live mast near it). On two cities, day 11 is planned the way a played day is and
 ## its mark read standing on it: where no planned mast stands where her paths reach in the circle,
 ## the task goes to a mast the scheduler has just generated near her (`EventManager.queue_a_mast()`)
 ## — a `loudspeaker` plan under `DawnMasts.added_mast_id()`, on the edge of the circle and out
@@ -40,9 +34,7 @@ const CITY_WITHOUT_ROOM_THE_NEXT_DAY := 46
 func _test_day_eleven_puts_up_a_mast_near_the_mark_when_none_is_near(t: TestRunner) -> void:
 	var added := [0]
 	var room_days := [0]
-	var room_next_days := [0]
-	var crowded_next_days := [0]
-	for seed_value: int in [SEED, 90210, CITY_WITH_ROOM_THE_NEXT_DAY, CITY_WITHOUT_ROOM_THE_NEXT_DAY]:
+	for seed_value: int in [SEED, 90210]:
 		# A city and a run of its own for every seed: the scar the task leaves is this run's.
 		_build_city_in_a_new_run(t, seed_value)
 		var read := _read_the_mark_on(t, 11, seed_value)
@@ -133,10 +125,6 @@ func _test_day_eleven_puts_up_a_mast_near_the_mark_when_none_is_near(t: TestRunn
 						and plan.placed_at().distance_to(foot) < 1.0:
 					stands_again = true
 			var no_room_on_12 := _the_day_leaves_no_room_for(foot)
-			if no_room_on_12:
-				crowded_next_days[0] += 1
-			else:
-				room_next_days[0] += 1
 			t.check(stands_again == not no_room_on_12,
 					"seed %d: and the next day stands it again, silenced, exactly where it leaves room (%s)"
 					% [seed_value, "room" if not no_room_on_12 else "no room"])
@@ -158,10 +146,44 @@ func _test_day_eleven_puts_up_a_mast_near_the_mark_when_none_is_near(t: TestRunn
 			% added[0])
 	t.check(room_days[0] > 0, "some seed's last night left the mast room, so it was planned (%d)"
 			% room_days[0])
-	t.check(room_next_days[0] > 0, "some seed's day 12 left the mast room, so it stood again (%d)"
-			% room_next_days[0])
-	t.check(crowded_next_days[0] > 0, "some seed's day 12 left the mast no room, so it was absent (%d)"
-			% crowded_next_days[0])
+
+## **A scarred mast is planned again where the day leaves it room and not where it leaves none**
+## (`DawnMasts`): on a city drawn with her home on block `_MAST_HOME`, two masts she silenced on day 11
+## stand in the run's scars, one on a street tile and one on the home block's ground, where nothing is
+## placed (`CityMap.is_on_home_block()`). Day 12, planned in the day's real order, stands the first
+## again at its own foot, silenced, and leaves the second absent.
+func _test_a_scarred_mast_is_planned_again_only_where_the_day_leaves_it_room(t: TestRunner) -> void:
+	var map := DrawnStreetMap.drawn(_MAST_MAIN_ROAD, [], [], _MAST_HOME)
+	var run := _build_city_on_a_map_in_a_new_run(t, map)
+	var with_room := _city.map().tile_to_world(_MAST_ROOM_TILE)
+	var crowded := _city.map().tile_to_world(_MAST_HOME_TILE)
+	var scars: Array[Dictionary] = []
+	for foot: Vector2 in [with_room, crowded]:
+		scars.append({"id": DawnMasts.SILENCED_MAST, "position": foot, "since_day": 11})
+	GivenRun.scars(run, scars)
+	_plan_the_day(12, SEED)
+	t.check(not _the_day_leaves_no_room_for(with_room) and _the_day_leaves_no_room_for(crowded),
+			"the case is real: day 12 leaves the street tile room and the home block's tile none")
+	t.check(_silenced_mast_stands_at(with_room),
+			"day 12 stands the scarred mast again at its foot, silenced, where the day leaves it room")
+	t.check(not _silenced_mast_stands_at(crowded),
+			"and leaves the one scarred on the home block absent")
+	_free_city()
+
+## Whether the day just planned has a silenced mast of the scar's making standing at `foot`.
+func _silenced_mast_stands_at(foot: Vector2) -> bool:
+	for plan in RunCity.events(_city).plans():
+		if plan.mast_id() == DawnMasts.added_mast_id(foot) and plan.is_silenced() \
+				and plan.placed_at().distance_to(foot) < 1.0:
+			return true
+	return false
+
+## The drawn city of the case above: the main road on corridor 8, her home on block `_MAST_HOME`, a street
+## tile far from it and from the main road's masts, and a tile of the home block's own ground.
+const _MAST_MAIN_ROAD := 8
+const _MAST_HOME := Vector2i(3, 5)
+const _MAST_ROOM_TILE := Vector2i(20, 85)
+const _MAST_HOME_TILE := Vector2i(51, 80)
 
 ## Whether the day just planned on the test city refuses a mast at `foot`: its tile closed, held or
 ## on the home block, or a district door's checkpoint within the gap and a mast's field of it

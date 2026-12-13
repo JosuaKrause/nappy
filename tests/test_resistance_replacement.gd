@@ -3,7 +3,9 @@ extends "res://tests/resistance_rig.gd"
 ##
 ## **A real city, for a stated reason**: moving an unseen mark to an alley she comes near is the
 ## director's choice over a day's real streets, the bodies its events stand and what the day shows
-## of her view, and the raid and neighbor it hands the street are placed on the same streets.
+## of her view, and the raid and neighbor it hands the street are placed on the same streets. The
+## region case stands the city on a drawn map (`DrawnStreetMap`), handed the plan of a day with the wall
+## up, since what it asks is that the city's siting reads its streets' region, whichever city it is.
 
 ## Every test that needs a city builds its own, in a run of its own (`_build_city_in_a_new_run()`),
 ## and sets on that run what the day it asks about needs; none reads what another left. A mark is
@@ -150,9 +152,23 @@ func _test_an_onscreen_but_far_mark_is_not_seen_and_still_relocates(t: TestRunne
 	player.free()
 	director.free()
 
-## The city of the day 10 region case below: its wall has a walled-off alley only in some cities, so
-## the seed is read again whenever the generator changes what a city is.
-const REGION_CITY_SEED := 3
+## The drawn city of the day 10 region case below: the main road on corridor 8, her home on block
+## `_REGION_HOME`, and the plan of a day with the region wall up (`_region_plan()`): one body of the wall
+## in the street at `_REGION_WALL_TILE` and one crossing alley walled off, `_REGION_ALLEY`, a stretch of
+## a street's sidewalk that is ground on any other day.
+const _REGION_MAIN_ROAD := 8
+const _REGION_HOME := Vector2i(3, 5)
+const _REGION_WALL_TILE := Vector2i(52, 84)
+const _REGION_ALLEY := Rect2i(76, 85, 3, 2)
+
+## The plan the day's region grows, as a day with the wall up has it: a roadblock of the wall on
+## `_REGION_WALL_TILE` and the alley `_REGION_ALLEY` walled off.
+func _region_plan(map: CityMap) -> RegionPlan:
+	var plan := RegionPlan.new()
+	plan.add_wall_plan(EventPlan.new(Shipped.rows().by_id("roadblock"),
+			map.tile_to_world(_REGION_WALL_TILE)))
+	plan.add_walled_alley(_REGION_ALLEY)
+	return plan
 
 ## **The siting the director relocates by reads today's region off the city's streets**: the city
 ## hands its spawn siting the region its `DayStreets` derives (`City.streets()`), and the director
@@ -160,13 +176,14 @@ const REGION_CITY_SEED := 3
 ## siting answers: a run at her standing on a body of the wall passes through that body from
 ## anywhere, so the siting refuses every start for it (`CLEAR_OF_THE_BOUNDARY`) only when it holds
 ## the body; and a tile of a walled-off alley that is ground on any other day is refused as ground
-## (`LEGAL_GROUND`) only when it holds the alley. How the region is built and handed again is
+## (`LEGAL_GROUND`) only when it holds the alley. The city stands on the drawn map and is handed
+## the day's plan as a rig authors a day's wall (`DayStreets.replace_region_plan()`), so no seed is
+## searched for a city that happens to wall an alley. How the region is built and handed again is
 ## `tests/test_day_streets.gd`'s.
 func _test_the_siting_reads_the_days_region_off_the_streets(t: TestRunner) -> void:
-	_build_city_in_a_new_run(t, REGION_CITY_SEED)
-	var state := CityState.new()
-	state.begin_day(_city.map().plans_by_block(), 10)
-	_city.start_day(state, 10, RandomNumberGenerator.new())
+	var map := DrawnStreetMap.drawn(_REGION_MAIN_ROAD, [], [], _REGION_HOME)
+	_build_city_on_a_map_in_a_new_run(t, map)
+	_city.streets().replace_region_plan(_region_plan(_city.map()))
 	var region := _city.streets().siting_region()
 	t.check(region != null and region.centres.size() > 0, "day 10 has a region wall and doors")
 	t.check(region != null and not region.walled_alleys.is_empty(), "and walls off an alley")
