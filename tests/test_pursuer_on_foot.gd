@@ -816,10 +816,14 @@ func _the_whole_encounter(t: TestRunner, city: City, her: Node2D, hot: EventDef,
 ## pair does that and no other. A car that is first inside its notice distance on a clear line with
 ## its body clear of every box stops there (`STOPS`); one that is first in notice with its body in a
 ## box drives on and stops once it is out (`STOPS_AFTER_A_BOX`); a car that never stops for her in
-## the minute it is given stands still where it halts (`HELD`, the measured fact of the pair, not a
-## rule of the car's); and a place with no sidewalk beside the lane is no pair (`NO_SIDEWALK`).
-## Wherever a car stops, no part of its body, spine and width, is on a junction's tiles, the crossing
-## street's corridor with its zebras.
+## the minute it is given has been held at a box's entry line, as at a red light (`HELD_AT_THE_LINE`):
+## the zebra give-way rule (`EventCarDriving._room_to_its_line()`) holds it from the box's sight
+## distance out whenever she waits at the zebra beyond, wherever it noticed her from, and the line is
+## short of the box by a nose, beyond its notice distance, so it never reaches her; and a place with no
+## sidewalk beside the lane is no pair (`NO_SIDEWALK`). Wherever a car stops or is held, no part of
+## its body, spine and width, is on a junction's tiles, the crossing street's corridor with its
+## zebras, and a held car's nose is short of the box ahead. Every lane starts outside a box: a car born
+## inside one is committed to it and stands in it, which is another case.
 func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("police_patrol"),
 			Tuning.RESISTANCE_GOAL)
@@ -834,10 +838,16 @@ func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> 
 			var outcome := Outcome.NO_SIDEWALK
 			if her != Vector2.INF:
 				var result := _drive_until_it_stops(t, hot, route, map, her)
-				outcome = Outcome.HELD
+				outcome = Outcome.DROVE_PAST
 				if not result.is_empty():
-					outcome = Outcome.STOPS_AFTER_A_BOX if result[1] else Outcome.STOPS
 					var car: EventInstance = result[0]
+					if not result[2]:
+						outcome = Outcome.HELD_AT_THE_LINE
+						t.check(not _body_on_a_junction(map, car) and _a_box_lies_just_ahead(map, car),
+								"lane %d, place %d: held with its body short of the box ahead (at %s)"
+								% [lane_index, place_index, car.global_position])
+					else:
+						outcome = Outcome.STOPS_AFTER_A_BOX if result[1] else Outcome.STOPS
 					if _body_on_a_junction(map, car):
 						in_a_box += 1
 					car.free()
@@ -847,27 +857,27 @@ func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> 
 	t.check(in_a_box == 0, "and no car stood with its body in a junction box (%d did)" % in_a_box)
 
 ## What a drive of `_test_an_investigating_car_never_stops_in_a_junction_box()` ends in.
-enum Outcome { NO_SIDEWALK, HELD, STOPS, STOPS_AFTER_A_BOX }
+enum Outcome { NO_SIDEWALK, DROVE_PAST, HELD_AT_THE_LINE, STOPS, STOPS_AFTER_A_BOX }
 
 ## Where along a lane her place is, as a fraction of the lane's length.
 const _PLACES: Array[float] = [0.35, 0.55, 0.75, 0.9]
 
 ## The outcome of each lane's four places, read off the drive of every pair on these streets once.
 const _OUTCOMES: Array[Array] = [
-	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.STOPS, Outcome.HELD],
-	[Outcome.HELD, Outcome.HELD, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS_AFTER_A_BOX],
-	[Outcome.HELD, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK],
-	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK, Outcome.HELD],
+	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.STOPS, Outcome.HELD_AT_THE_LINE],
+	[Outcome.STOPS, Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS_AFTER_A_BOX],
+	[Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK],
+	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK, Outcome.HELD_AT_THE_LINE],
 ]
 
 ## The lanes of `_test_an_investigating_car_never_stops_in_a_junction_box()`, each `[from tile, to
 ## tile]` of a carriageway lane, the way the director sends a patrol ahead of her on real cities: a
 ## straight lane a street's span long that crosses a junction box. The first is the first corridor's
 ## west lane running south over the box of the next street, the second the east-west street at row
-## 17 running east over two boxes; each is also driven the other way.
+## 17 running east over two boxes; each is also driven the other way, from a tile outside the box.
 const _LANES: Array[Array] = [
 	[Vector2i(2, 6), Vector2i(2, 20)],
-	[Vector2i(2, 20), Vector2i(2, 6)],
+	[Vector2i(2, 22), Vector2i(2, 6)],
 	[Vector2i(10, 17), Vector2i(32, 17)],
 	[Vector2i(32, 17), Vector2i(10, 17)],
 ]
@@ -885,8 +895,9 @@ func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
 	return Vector2.INF
 
 ## Drives a fresh heated patrol down `route` on `map` with her standing at `her` until it stops for
-## her: `[car, saw her from inside a box]`, or empty when it reaches the end of its route without
-## stopping. The car is left for the caller to free.
+## her: `[car, saw her from inside a box, stopped for her]`, the last false for a car still held where it
+## stands when a minute is up, or empty when it leaves the lane or is gone. The car is left for the
+## caller to free.
 func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Array, map: CityMap,
 		her: Vector2) -> Array:
 	var car_where := WhereSheIs.nowhere()
@@ -912,10 +923,16 @@ func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Arr
 		elapsed += STEP
 		if seen_her and car.is_waiting():
 			saw_in_a_box = true
-	if car.is_waiting() or car.is_on_its_way_out() or car.is_gone():
+	if car.is_on_its_way_out() or car.is_gone():
 		car.free()
 		return []
-	return [car, saw_in_a_box]
+	return [car, saw_in_a_box, not car.is_waiting()]
+
+## Whether a junction box lies within 40px past the car's nose along its heading: it stands short of
+## the box's entry line, as a car held at a red light does.
+func _a_box_lies_just_ahead(map: CityMap, car: EventInstance) -> bool:
+	var ahead := car.global_position + car.facing_now().normalized() * (car.ground_shape().reach() + 40.0)
+	return CityMap.junction_at(map.world_to_tile(ahead)) != Vector2i(-1, -1)
 
 ## Whether any tile under the car's body — along its spine from tail to nose, and across its width
 ## — is on a junction: inside the crossing corridor as well as its own (`CityMap.junction_at()`).
