@@ -82,6 +82,8 @@ static func boot(t: TestRunner, scratch_path: String, config: RunConfig = null,
 		before.call(booted.main)
 	t.add_child(booted.main)
 	await until_booted(t, booted.main, still)
+	if not still:
+		await wait_out_her_door(t, booted.main)
 	return booted
 
 ## Lets real frames pass until `main`'s boot has finished: a frame has passed with her in a world
@@ -271,12 +273,30 @@ static func _a_shot_runs(main: Node) -> bool:
 	return false
 
 ## A press on the summary's continue button (a brief, a day's end, an outcome screen), the way the
-## title's is pressed.
+## title's is pressed. **A day that starts at her door is waited out to the moment she steps out**
+## (`wait_out_her_door()`), so the day is being played when this returns.
 static func press_continue(t: TestRunner, main: Node) -> void:
+	await press_continue_button(t, main)
+	await wait_out_her_door(t, main)
+
+## The press alone, returning with the day's start (her door's opening) under way and not waited out.
+static func press_continue_button(t: TestRunner, main: Node) -> void:
 	var screen := summary(main)
 	await UI.frames(t)
 	UI.push(screen, UI.touch_at(UI.centre(UI.button(screen, "Continue")), true))
 	await UI.frames(t)
+
+## **Waits out the beat her door holds the start of a day for** (`DoorOpening`), on real physics frames
+## (the engine's time scale is left alone: a raised one disturbs the ticks counted after it), when one is running under `main`; does nothing otherwise. A suite that starts
+## a day through a continue, or boots one carried on from a checkpoint, and reads the day at once calls
+## this first, since she is shown and the day engaged only as the beat ends.
+static func wait_out_her_door(t: TestRunner, main: Node) -> void:
+	var opening := main.get_node_or_null("DoorOpening") as DoorOpening
+	if opening != null and opening.is_holding():
+		var limit := ceili(DoorOpening.OPEN_SECONDS * Engine.physics_ticks_per_second) + 30
+		while is_instance_valid(opening) and opening.is_holding() and limit > 0:
+			await t.get_tree().physics_frame
+			limit -= 1
 
 ## **Waits out the beat a lost day holds on its cause** (`LossHold`), which nothing skips, on real
 ## physics frames, when one is running under `main`; does nothing otherwise. A suite that loses a
