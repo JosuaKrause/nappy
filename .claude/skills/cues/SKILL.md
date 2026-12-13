@@ -218,10 +218,9 @@ the run lesson holds the line of text** (`HudLines`: one line of text at a time,
 #2040 in dappled-hawk), when the cloud stands alone and its words wait under them. That is the one place the
 two-channel rule's second channel is knowingly withheld: the run lesson is an instruction about danger. The line shows
 whether or not the control lessons are learned, since the bubble is already rationed by the run's
-`HintLedger`. It names a direction only for the wrong way on day 1, built from the direction the arrow
-was made from, unturned: on a screen turned for a portrait phone the HUD and the world turn by the same
-quarter, so the arrow's own way is the way the player sees it point and the words stay true as they
-are. Its box stands between the two corners the on-screen controls cover, and every line fits it on one
+`HintLedger`. It names no direction and no place she could not know (inbox #2152 in speckled-pelican): the
+wrong way on day 1 says only that this does not look right and that she will try another way, whichever
+way the arrow points, since she cannot know where the park is. Its box stands between the two corners the on-screen controls cover, and every line fits it on one
 line.
 
 **Text in play is her thought and nothing else** (inbox #2073 in striped-hare): no text explains a cue, a rule or a picture, and the text that stands in play is her thought put into words, in her voice. The player gave two reasons as examples: a line that says what a glow means is outside her world, since she would not say it; and the lines that belong are her own remarks on a dog she sees and on a man who seems to be muttering and shouting. A new text that says what a cue, a rule or a picture means is not written; what the player must learn from a cue is learned from the cue and from her thought beside it, and the words that are the second channel of a cue (the two-channel rule) are her thought's words.
@@ -395,9 +394,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   say it. The line's other picks, each open to the player's overturn: it mirrors the cloud with no tail,
   except while the run lesson holds the line of text (above); it is in the teaching line's place and never beside it (one line of text at a time, inbox #2040 in dappled-hawk; the teaching line
   is covered and shows again when time is left), in the same lettering at a smaller size so the longest line fits between the
-  controls' corners; the wrong way's direction is also said in words, from the arrow's own
-  direction, as one of "to the left", "to the right", "up from here", "down from here"; and the
-  lines are drafts in her voice (the design's, after the player's own example in curly-moose #819).
+  controls' corners; the lines are drafts in her voice (the design's, after the player's own example in curly-moose #819).
 
 - **The telegraph phase's second channel is the caret drawn hollow until its thing starts, round a
   pale middle, with the flash kept** (amber-yak): the player asked for at least two channels and

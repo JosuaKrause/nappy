@@ -120,10 +120,10 @@ const CITY_WENT_QUIET := "The loudspeakers cut out mid-sentence."
 ## Turn back at a barrier: with an arrow (a true way back), and without one.
 const THOUGHT_BLOCKED_GO_BACK := "The way is blocked. I'd better turn back."
 const THOUGHT_BLOCKED := "I can't get through here."
-## The wrong way on day 1: `%s` is the way the bubble's arrow points, as one of the four phrases
-## below; with no arrow the line names none.
-const THOUGHT_WRONG_WAY := "Wrong way. The park must be %s."
-const THOUGHT_WRONG_WAY_NO_ARROW := "Wrong way. I should find the park."
+## The wrong way on day 1, with the arrow up: she cannot know where the park is, so the line says only that this
+## is not right and that she will try another way. Once the arrow is off, the next line says what she is after.
+const THOUGHT_WRONG_WAY := "This doesn't look right. I'll try another way."
+const THOUGHT_WRONG_WAY_NO_ARROW := "I should find the park."
 const THOUGHT_USE_CROSSWALK := "I shouldn't walk in the road. I'll use the crosswalk."
 const THOUGHT_CROSS_STREET := "The sidewalk is blocked. I should cross the street."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
@@ -132,11 +132,6 @@ const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
 ## hut has a hut to walk through; an alley's post is a guard alone, who lets her pass.
 const THOUGHT_GUARD_HUT := "I can walk through the guard hut."
 const THOUGHT_GUARD_POST := "The guard will let me through."
-## The four screen directions as the wrong-way line says them.
-const THOUGHT_LEFT := "to the left"
-const THOUGHT_RIGHT := "to the right"
-const THOUGHT_UP := "up from here"
-const THOUGHT_DOWN := "down from here"
 
 ## **What she calls each thing she can see, and the sound it makes**, by the key its row declares
 ## (`ThoughtSpec.called()`): the name as it stands in a sentence, lower case, and for a thing that is
