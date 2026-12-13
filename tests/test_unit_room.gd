@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_after_a_section_at_least_two_more_draws_follow(t)
 	_test_after_a_small_marble_only_small_ones_until_its_section_is_full(t)
 	_test_a_street_part_of_which_is_held_starts_with_what_is_left(t)
+	_test_a_section_one_sidewalk_of_which_is_held_is_not_a_whole_section(t)
 	_test_off_the_streets_each_open_location_takes_one_marble(t)
 	_test_a_unit_with_nothing_open_has_no_room(t)
 
@@ -106,6 +107,24 @@ func _test_a_street_part_of_which_is_held_starts_with_what_is_left(t: TestRunner
 			"a street one sidewalk location of which is held fits no section until its half is "
 			+ "filled")
 	t.check(_draws(room, SMALL) == 5, "and draws five small marbles")
+
+## A section is whole only while **both** its sidewalk locations are open as well as the section
+## itself: a section left open with one sidewalk held (a plan on the sidewalk through
+## `Location.take()`, which closes no section by itself) is a half, so no section marble fits it, and
+## a whole street's six small marbles are five, the held sidewalk's location taking none.
+func _test_a_section_one_sidewalk_of_which_is_held_is_not_a_whole_section(t: TestRunner) -> void:
+	var street := _street()
+	var held := street.locations()[3]
+	held.take(EventPlan.new(Shipped.rows().by_id("cafe_tables"), held.centre()))
+	var section := street.locations()[0]
+	t.check(section.is_open() and not held.is_open(),
+			"the case holds one sidewalk of a section that is itself still open")
+	var room := UnitRoom.of(street)
+	t.check(not room.fits(SECTION),
+			"a section marble does not fit while a half-held section is left, however many whole "
+			+ "sections stand beside it")
+	t.check(_draws(room, SMALL) == 5,
+			"and the street draws five small marbles: the held sidewalk's own takes none")
 
 func _test_off_the_streets_each_open_location_takes_one_marble(t: TestRunner) -> void:
 	var box := UnitRoom.of(_ground(PlacementGround.Kind.JUNCTION, Location.Kind.JUNCTION, 1))
