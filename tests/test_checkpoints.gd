@@ -114,6 +114,7 @@ func run(t: TestRunner) -> void:
 	_test_the_arm_never_comes_down_on_her(t)
 	await _test_walking_under_the_boom_sets_a_guard_on_her(t)
 	await _test_the_guard_steps_out_on_the_side_she_crossed_to_going_the_other_way(t)
+	await _test_going_back_through_the_park_beside_the_street_calls_the_warning_off(t)
 	await _test_the_guard_who_warned_is_the_guard_who_comes(t)
 	await _test_a_hand_under_a_covered_corner_is_not_raised(t)
 	_test_the_guard_leaves_room_to_answer(t)
@@ -2028,9 +2029,11 @@ func _test_a_raised_boom_does_not_open_the_checkpoint_for_her(t: TestRunner) -> 
 ## all three facing along the street) — stood up live in a real `City`'s manager, with a real
 ## stroller. A real city because what a walk under the boom sets off is added to it like any
 ## unplanned event, and asks its map for walkable ground. The door is on an east-west street, or on
-## a north-south one where `along` runs up or down.
-func _street_door_rig(t: TestRunner, along := Vector2.ZERO) -> Dictionary:
-	var map: CityMap = DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+## a north-south one where `along` runs up or down. `park` is a block to lay as open ground, a
+## walkable park, when it is given.
+func _street_door_rig(t: TestRunner, along := Vector2.ZERO, park := Vector2i(-1, -1)) -> Dictionary:
+	var map: CityMap = DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [] as Array[Vector2i],
+			[] as Array[Vector4i], Vector2i(-1, -1), park)
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -2060,7 +2063,7 @@ func _street_door_rig(t: TestRunner, along := Vector2.ZERO) -> Dictionary:
 	RunCity.show_her_to_the_walls_and_the_blackout(city, stroller)
 	t.check(gate != null and huts.size() == 2,
 			"the rig stood a gate and the two huts on its line (%d huts)" % huts.size())
-	return {"city": city, "gate": gate, "huts": huts, "stroller": stroller, "state": state}
+	return {"city": city, "gate": gate, "huts": huts, "stroller": stroller, "state": state, "map": map}
 
 ## The middle of the carriageway of the east-west street whose rows are 28 to 33, in the span of
 ## tiles 34 to 41 between two junction boxes, and of the north-south street whose columns are the
@@ -2229,6 +2232,55 @@ func _test_walking_under_the_boom_sets_a_guard_on_her(t: TestRunner) -> void:
 	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() + 0.2)
 	t.check(_walks_under(walks_told) == walks + 1 and _door_guard_after_her(RunCity.events(city)) == guard,
 			"walking back under it while he is after her sets nobody else on her")
+	_free_street_door_rig(rig)
+
+## **Going back over the door's line through the park beside the street calls the warning off.** The
+## door's line does not end at the street's kerbs: it runs on across the block beside the street, and
+## where that block is a walkable park she can cross it back where none of the door's bodies is near
+## enough to see it, so only the warning's own check of which side she is on (`_crossed_to`) calls it
+## off. On the street's south side the park block (2, 2) lies beside the door; she walks under the
+## raised boom, which starts the warning, then runs east, south across the street to the park, and
+## west back across the line's far end, and the warning runs out with no guard set on her and no
+## hand raised.
+func _test_going_back_through_the_park_beside_the_street_calls_the_warning_off(t: TestRunner) -> void:
+	var rig := _street_door_rig(t, Vector2.ZERO, Vector2i(2, 2))
+	var city: City = rig["city"]
+	var gate: EventInstance = rig["gate"]
+	var huts: Array[EventInstance] = []
+	huts.assign(rig["huts"])
+	if not gate or huts.size() != 2:
+		_free_street_door_rig(rig)
+		return
+	var axis := gate.facing_now()
+	var across := Vector2(-axis.y, axis.x)
+	(rig["state"] as GateState).set_boom_up(true)
+	var lane := gate.global_position + across * 16.0
+	var park_at := gate.global_position + across * 125.0
+	var map: CityMap = rig["map"]
+	t.check(map.is_walkable(map.world_to_tile(park_at)),
+			"the ground beside the street, where the line runs on, is a walkable park")
+	await _step_her_to(t, rig, lane - axis * 20.0)
+	await _stand_for(t, rig, 0.5)
+	await _step_her_to(t, rig, lane + axis * 20.0)
+	await _stand_for(t, rig, 0.1)
+	t.check(huts[0].is_its_guard_warning() or huts[1].is_its_guard_warning(),
+			"under the raised boom, a guard's hand is raised")
+	var walked := 0.0
+	var stride := Tuning.RUN_SPEED * STEP
+	var stroller: Stroller = rig["stroller"]
+	for goal: Vector2 in [lane + axis * 45.0, park_at + axis * 45.0, park_at - axis * 20.0]:
+		while stroller.global_position.distance_to(goal) > stride:
+			await _step_her_to(t, rig, stroller.global_position
+					+ (goal - stroller.global_position).normalized() * stride)
+			walked += STEP
+	t.check(walked < Shipped.rows().charger_timing().warning(),
+			"she is back across the line inside the warning's time (%.1fs of %.1fs)"
+			% [walked, Shipped.rows().charger_timing().warning()])
+	t.check(not huts[0].is_its_guard_warning() and not huts[1].is_its_guard_warning(),
+			"back across the line through the park, the hands are down")
+	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() * 2.0)
+	t.check(_door_guard_after_her(RunCity.events(city)) == null,
+			"the warning was called off, so nobody comes")
 	_free_street_door_rig(rig)
 
 ## **The guard steps out on the side of the line she crossed to, whichever way she crosses.** The case
