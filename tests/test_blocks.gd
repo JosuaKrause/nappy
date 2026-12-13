@@ -386,7 +386,7 @@ func _test_tree_runs_are_fixed_for_the_seed(t: TestRunner) -> void:
 ## front of housing or shops, whole or not at all; there are at most `StreetTrees.STREET_TREE_RUNS`
 ## of them, none shares a street with another, and no tree stands off a run. How large a share of a
 ## *generated* city's ordinary streets that comes to is a measurement and not a test:
-## `tests/probes/m115_tree_rarity.gd` prints it over the cities the old cap stood on.
+## `tests/probes/m115_tree_rarity.gd` prints it over 54 generated cities.
 func _test_trees_line_only_the_streets_a_run_may_take(t: TestRunner) -> void:
 	_check_a_full_lattice_is_lined_by_a_handful_of_runs(t)
 	_check_runs_stay_on_the_one_street_line_that_may_take_them(t)
@@ -415,7 +415,6 @@ func _check_a_full_lattice_is_lined_by_a_handful_of_runs(t: TestRunner) -> void:
 	var map := _drawn_city(GameEnums.BlockPurpose.RESIDENTIAL)
 	var runs := StreetTrees.runs(map)
 	var run_streets := _run_streets(runs)
-	var total_streets := map.street_network().segments().size()
 	var along_runs := 0
 	for run in runs:
 		along_runs += run.length
@@ -428,12 +427,6 @@ func _check_a_full_lattice_is_lined_by_a_handful_of_runs(t: TestRunner) -> void:
 	t.check(run_streets.size() <= StreetTrees.STREET_TREE_RUNS * StreetTrees.STREET_TREE_RUN_MAX_BLOCKS,
 			"the runs cover at most %d streets (%d)" % [StreetTrees.STREET_TREE_RUNS
 			* StreetTrees.STREET_TREE_RUN_MAX_BLOCKS, run_streets.size()])
-	# The player's word is *rare*, which the placement keeps by the count above: even on the
-	# lattice with the most ordinary streets a city could have, the lined ones are under the
-	# quarter the old measurement capped them at.
-	t.check(4 * run_streets.size() <= total_streets,
-			"%d lined streets of the lattice's %d are at most a quarter"
-			% [run_streets.size(), total_streets])
 	var planted := StreetTrees.planted(map)
 	t.check(not planted.is_empty(), "and the runs carry trees")
 	for tree in planted:
@@ -488,8 +481,13 @@ func _check_no_street_in_front_of_calm_ground_is_lined(t: TestRunner) -> void:
 	var runs := StreetTrees.runs(half)
 	t.check(not runs.is_empty(), "streets with housing on one side are lined")
 	for key: Vector3i in _run_streets(runs):
+		# A segment key names the block it runs along the north or west edge of (`Vector3i(x, y, 0)`
+		# is the street above block (x, y), `Vector3i(x, y, 1)` the street left of it), and the
+		# block across is one step back: stated here from the drawn map's own plans, not by asking
+		# `StreetTrees` which blocks it looked at.
+		var across := Vector2i(key.x, key.y - 1) if key.z == 0 else Vector2i(key.x - 1, key.y)
 		var fronts_housing := false
-		for block in StreetTrees._bordering_blocks(half.street_network().by_key(key)):
+		for block: Vector2i in [Vector2i(key.x, key.y), across]:
 			if half.has_plan_for(block) and half.starting_purpose(block) == GameEnums.BlockPurpose.RESIDENTIAL:
 				fronts_housing = true
 		t.check(fronts_housing, "the street %s of a run is in front of housing" % key)

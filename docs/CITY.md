@@ -1005,8 +1005,9 @@ that: the whole claim of a landmark is about how it reads from the street.
 **The gate is reachability: every calm area the run will ever use can still be walked to.**
 
 It is not the stronger two-routes gate, and the difference costs almost nothing either way: with
-candidates already off the reference tree, **99% of them pass either gate**, and a city gets 5.9
-dead ends against a rolled 4–8 (`tests/probes/gentle_otter_city_counts.gd` prints the figures per city).
+candidates already off the reference tree, **99% of them pass either gate**, and a city gets about as many
+dead ends as the roll's 4–8 (`tests/probes/gentle_otter_city_counts.gd` measures it; the figures are in
+`docs/evidence/gentle-otter-city-measurements-2026-12-13/`).
 
 What makes reachability the *right* gate here rather than merely an allowed one is that
 cul-de-sacs are the point. Every dead end takes one of some area's ways in, so a two-routes rule

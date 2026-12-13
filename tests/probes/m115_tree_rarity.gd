@@ -3,8 +3,8 @@ extends RefCounted
 ## `StreetTrees.STREET_TREE_RUNS` is set from and the one the quarter-of-ordinary-streets ceiling is
 ## read off. Prints, per city, the ordinary streets, the tree-lined ones (a street with at least one
 ## pit on it), the share, whether it is over a quarter, and the runs and pits; then a summary line
-## per sweep. The two sweeps are the thirty cities the figure was first read over and the
-## twenty-four `tests/test_blocks.gd` once held the ceiling over.
+## per sweep. The two sweeps are thirty cities (505050 + 13 a city) and twenty-four (90210 + 7 a
+## city).
 ##
 ## **It is a measurement, not a test**: a share over generated cities has no expected result to fail
 ## on, only a cap one city's noise can cross, so nothing runs it in a suite (the rule that keeps trees

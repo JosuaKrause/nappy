@@ -727,34 +727,37 @@ func _test_a_dead_end_is_a_dead_end(t: TestRunner) -> void:
 			t.check(not calm.has(block) and not calm.has(opposite),
 					"seed %d: %s does not run alongside calm ground" % [_seed(i), key])
 
-## **The two placements make as many as they rolled, and no more or fewer than the lattice has room
-## for**, which a generated city cannot show: its gate may lawfully refuse a candidate, so one city's
-## count is a roll less what was refused, and how a city averages is the probe's
-## (`tests/probes/gentle_otter_city_counts.gd`). The placements run here on a drawn lattice, a `CityMap`
-## filled in through the writers the generator uses with every street in it and every block housing,
-## where nothing is refused: `CityGenerator._place_dead_ends()` and `_place_big_buildings()` are
-## handed what they take (a route tree with no street on it, no calm area to keep reachable, a
-## seeded roll), the generator's own business, and a private call is the one way to ask them alone.
+## **The two placements make exactly as many as they rolled when the lattice has room for them**,
+## which a generated city cannot show: its reachability gate may lawfully refuse a candidate, so one
+## city's count is the roll less what was refused (how a generated city averages is the probe's,
+## `tests/probes/gentle_otter_city_counts.gd`). The placements run here on a drawn lattice, a
+## `CityMap` filled in through the writers the generator uses with every street in it and every block
+## housing, where nothing is refused. `CityGenerator._place_dead_ends()` and `_place_big_buildings()`
+## are handed what they take (a route tree with no street on it, no calm area to keep reachable, a
+## seeded roll): a private call is the one way to ask them alone, and the generator's own suite is the
+## one that makes it.
 ##
-## A drawn lattice gets, over forty rolls, from `MIN_CUL_DE_SACS` to `Tuning.MAX_CUL_DE_SACS` dead
-## ends and from `MIN_BIG_BUILDINGS` to `MAX_BIG_BUILDINGS` landmarks, **the power station one of
-## them** (`docs/CITY.md`, "The power station": the roll counts it, so the ordinary ones are one
-## fewer). A lattice with three streets left to take gets three dead ends, never a made-up fourth.
+## The roll is the placement's first draw from its rng, so a second rng with the same seed gives it:
+## the count must equal that draw, `MIN_CUL_DE_SACS` to `Tuning.MAX_CUL_DE_SACS` for the dead ends and
+## `MIN_BIG_BUILDINGS` to `MAX_BIG_BUILDINGS` for the landmarks, **the power station one of them**
+## (`docs/CITY.md`, "The power station": the roll counts it, so the ordinary ones are one fewer). A
+## lattice with three streets left to take gets three dead ends, never a made-up fourth.
 func _test_the_placements_make_what_they_roll(t: TestRunner) -> void:
 	for roll in 40:
+		var wanted_dead_ends := _roll_of(roll, CityGenerator.MIN_CUL_DE_SACS, Tuning.MAX_CUL_DE_SACS)
 		var map := _drawn_lattice()
-		var dead_ends := _place_dead_ends_on(map, roll)
-		t.check(dead_ends >= CityGenerator.MIN_CUL_DE_SACS and dead_ends <= Tuning.MAX_CUL_DE_SACS,
-				"roll %d: %d dead ends, from %d to %d" % [roll, dead_ends,
-				CityGenerator.MIN_CUL_DE_SACS, Tuning.MAX_CUL_DE_SACS])
+		t.check(_place_dead_ends_on(map, roll) == wanted_dead_ends,
+				"roll %d: %d dead ends, as many as the %d it drew" % [roll,
+				_dead_ends_of(map).size(), wanted_dead_ends])
 
+		var wanted_landmarks := _roll_of(roll, CityGenerator.MIN_BIG_BUILDINGS,
+				CityGenerator.MAX_BIG_BUILDINGS)
 		var landmarks := _drawn_lattice()
 		_place_big_buildings_on(landmarks, roll)
 		var pairs := landmarks.big_building_pairs()
-		t.check(pairs.size() >= CityGenerator.MIN_BIG_BUILDINGS
-				and pairs.size() <= CityGenerator.MAX_BIG_BUILDINGS,
-				"roll %d: %d landmarks, from %d to %d" % [roll, pairs.size(),
-				CityGenerator.MIN_BIG_BUILDINGS, CityGenerator.MAX_BIG_BUILDINGS])
+		t.check(pairs.size() == wanted_landmarks,
+				"roll %d: %d landmarks, the power station among them, as many as the %d it drew"
+				% [roll, pairs.size(), wanted_landmarks])
 		t.check(landmarks.has_power_station() and pairs.has(landmarks.power_station_blocks()),
 				"roll %d: and the power station is one of them" % roll)
 
@@ -765,6 +768,13 @@ func _test_the_placements_make_what_they_roll(t: TestRunner) -> void:
 			scarce.mark_street_absent(segment.key())
 	t.check(_place_dead_ends_on(scarce, 7) == left.size(),
 			"three streets left to take: three dead ends (%d)" % _dead_ends_of(scarce).size())
+
+## The first draw of a fresh rng seeded `roll`, from `low` to `high`: the number a placement seeded the
+## same way rolls first.
+func _roll_of(roll: int, low: int, high: int) -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = roll
+	return rng.randi_range(low, high)
 
 ## The block in the middle of the lattice, which the generator's placements take the home to be on.
 func _middle_block() -> Vector2i:

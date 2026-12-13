@@ -1,8 +1,7 @@
 extends RefCounted
-## How many dead ends and big buildings a generated city gets: the figures the two floors of
-## `tests/test_generator.gd` (a city averages at least `CityGenerator.MIN_CUL_DE_SACS` dead ends and
-## `MIN_BIG_BUILDINGS` big buildings) stood on. Over `CITIES` cities (the seeds of that suite, 1000 +
-## 7919 a city) it prints each city's dead ends and big buildings (the power station counted, as the
+## How many dead ends and big buildings a generated city gets, against the roll's minimum
+## (`CityGenerator.MIN_CUL_DE_SACS` dead ends, `MIN_BIG_BUILDINGS` big buildings). Over `CITIES` cities
+## (1000 + 7919 a city) it prints each city's dead ends and big buildings (the power station counted, as the
 ## roll counts it), the least and the most, the cities under each minimum, and the means.
 ##
 ## **It is a measurement, not a test**: a mean over generated cities has no expected result to fail

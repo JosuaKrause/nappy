@@ -1,11 +1,10 @@
 # Tree-lined share and dead-end and landmark counts over generated cities (gentle-otter, 2026-12-13)
 
 **Claim.** What share of a generated city's ordinary streets is tree-lined, over fifty-four cities
-(the thirty the figure was first read over and the twenty-four `tests/test_blocks.gd` once held a
-quarter ceiling over), and how many dead ends and big buildings a generated city gets, over sixty-four
-cities (the seeds `tests/test_generator.gd` once held two floors over, 1000 + 7919 a city). They are
-the measurements the three checks stood in for; the suites now hold the placements' rules on drawn
-cities and read no share or mean.
+(thirty and twenty-four), and how many dead ends and big buildings a generated city gets, over
+sixty-four cities (1000 + 7919 a city). They are the measurements the suites do not make: 
+`tests/test_blocks.gd` and `tests/test_generator.gd` hold the placements' rules on drawn cities and
+read no share or mean.
 
 **Limits.** A measurement of these cities at this revision, not a guarantee for any other city. The
 figures go stale when `StreetTrees`, the city generator (the lattice, the street kinds, the block
