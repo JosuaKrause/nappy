@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_the_arterial_at_ordinary_density_marks_nobody(t)
 	await _test_a_warning_cannot_be_cleared_by_somebody_who_cannot_see_it(t)
 	_test_a_car_sounding_its_horn_carries_its_own_mark(t)
-	_test_the_screen_edge_is_the_same_size_for_everyone(t)
+	await _test_the_screen_edge_is_the_same_size_for_everyone(t)
 	await _test_the_edge_badges_only_what_the_row_announces(t)
 	await _test_a_live_instance_keeps_its_badge_and_a_gone_one_loses_it(t)
 	await _test_a_source_can_take_down_its_own_warning_and_nobody_elses(t)
@@ -186,10 +186,24 @@ func _test_a_car_sounding_its_horn_carries_its_own_mark(t: TestRunner) -> void:
 ## only a fair rule if every player's screen shows the same slice of world. `"expand"` would let a
 ## wide monitor see a coming thing sooner than a laptop does, taking its badge down earlier for
 ## nothing the player did — `"keep"` holds the viewport at a fixed 1280×720 and bars the rest, so
-## what is out of sight is the same world for everyone.
+## what is out of sight is the same world for everyone. The check is the behavior, not the setting:
+## the root window is resized to a wide, a tall and a square-ish screen and the slice of the world it
+## shows stays the one the viewport is built for (`"expand"` shows 1280x1280 at 1000x1000 and 1706x720
+## at 2560x1080), and the window is put back as it was.
 func _test_the_screen_edge_is_the_same_size_for_everyone(t: TestRunner) -> void:
-	t.check(ProjectSettings.get_setting("display/window/stretch/aspect") == "keep",
-			"the window letterboxes instead of showing more or less city on a different screen")
+	var root: Window = t.get_tree().root
+	var window_before := root.size
+	var designed := Vector2(
+			ProjectSettings.get_setting("display/window/size/viewport_width"),
+			ProjectSettings.get_setting("display/window/size/viewport_height"))
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1000, 1000), Vector2i(2560, 1080)]:
+		root.size = size
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		t.check(root.get_visible_rect().size == designed,
+				"a %s window shows the same slice of the city, not more or less (%s)"
+				% [size, root.get_visible_rect().size])
+	root.size = window_before
 
 ## **The edge badges what the row announces, and nothing else that comes fast.** Whether a row's
 ## coming is worth an arrow is the row's own answer (`EventDef.announces_its_coming()`); this is

@@ -265,11 +265,12 @@ audit's third question; the answer for each is the filer's, "Proposed, not asked
 the kind is, what it holds, what to write instead and one example in the tree.
 
 - **Output recorded from the code and re-recorded holds only that nothing changed.** A golden file, a
-  list of positions, a generated city pinned by a seed for what the generator happens to lay there:
+  generated city pinned by a seed for what the generator happens to lay there:
   each is made by running the code and keeping what came out, so it passes on the code that made it,
   fails on every change to that code or to anything the code reads, and is cured by recording again,
   which no reader can tell from a defect hidden; a restatement doubles the work of a change
-  (PLAYTEST-67). It says nothing about what the output is for. **Write the property the recording
+  (PLAYTEST-67). It says nothing about what the output is for. (The route rig's recorded walk is not decided here:
+  what replaces it waits on the player's answer.) **Write the property the recording
   stood in for**: for a log, the lines the module under test writes for each event it handles and
   their order, leaving every other module's lines to its own suite; for a seed, the hand-drawn map
   built to the case, since a case that needs a seed to come out right is a case to mock ("Which map
@@ -285,10 +286,12 @@ the kind is, what it holds, what to write instead and one example in the tree.
   setting back and compares it with the value: a deliberate change edits both, and a breach of the
   reason that leaves the value alone passes. It is no exception to "A test never asserts what a
   setting is" (PLAYTEST-67). **Write the check of what the reason names**, through the game: the
-  world the camera shows is the same at two window sizes; or, where the reason is two settings kept
-  in step, the relationship, naming both sides. *Example:* `display/window/stretch/aspect == "keep"` in
-  `tests/test_danger.gd`, whose reason is that every screen shows the same slice of the city, so a
-  screen-edge badge comes down at the same moment for everyone.
+  world the camera shows is the same at several window sizes; or, where the reason is two settings
+  kept in step, the relationship, naming both sides. *Example:* `display/window/stretch/aspect == "keep"`,
+  whose reason is that every screen shows the same slice of the city, so a screen-edge badge comes down
+  at the same moment for everyone: `tests/test_danger.gd` resizes the root window to a wide, a tall and
+  a square-ish size and checks that the visible slice stays the one the viewport is built for, which
+  fails with the aspect set to `"expand"`, where a headless run sees the difference.
 - **A copy of the code written out again, to check an optimization of it, restates the code unless it
   is independent.** A copy that follows the code whenever the code's behavior changes is two places to
   edit and checks nothing. It holds something only when all three hold: it is the unoptimized meaning,
@@ -315,7 +318,8 @@ the kind is, what it holds, what to write instead and one example in the tree.
   game does as the player met it (the seconds a walk takes, per answer, through the game's own walk),
   written as literals, with the player's statement cited in the test's doc comment (PLAYTEST-145 12).
   A number the builder chose, or one the player merely did not object to, is a setting, and one still
-  being tuned is not approved yet. *Example:* the day-3 dog's chase in `tests/test_events_pursuit.gd`,
+  being tuned is not approved yet. A test that only restates the approved number is removed like any
+  restated table (PLAYTEST-67), so the number is never guarded as a setting. *Example:* the day-3 dog's chase in `tests/test_events_pursuit.gd`,
   0.35s walking into it, 0.60s standing and 2.05s walking away, the lesson's own timing.
 
 ## Proposed, not asked for
@@ -370,9 +374,9 @@ words, and hold until the player corrects them. The citation is the player's wor
   seed by a mocked city, inbox #2130 in calm-magpie), a single setting with a reason by the behavior or
   relationship the reason names, a reference copy stays where the module has no path without the
   optimization, an outside literal stays as written text, and an approved number stays as the
-  behavior the player approved. What the section leaves to the player, asked on the board with the
-  pull request: a setting whose reason a headless run cannot see, whether a test may assert an
-  approved setting itself, and what replaces the route rig's recorded walk.
+  behavior the player approved, read from the player's words that tests only restating numbers in
+  tables can be removed (PLAYTEST-67). What the section leaves to the player, asked on the board with
+  the pull request: what replaces the route rig's recorded walk.
 - **A hand-in stays public, in a kept group**, a clock with a wall-clock default only tests replace
   included, open to the player's overturn: read strictly, the seam rule would rule those setters
   out and replace them with real time and short waits (minty-lemur #794; inbox #1095 in
