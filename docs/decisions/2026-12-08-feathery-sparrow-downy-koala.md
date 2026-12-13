@@ -24,9 +24,9 @@ The line follower reads for 1.5 s (`WALK_REACT=1.5`), the standing reader stands
 | Sent more than 0.3 s after the mark (seeds 1108, 1142, 1179, 1197, 1210, 1252) | 0 | 6 | 0 |
 | His thought moves | only the six late sends | - | the six, 7.6 s to 5.3 s |
 | The stall's thought differs | only where the send moved | - | seeds 1179, 1197, 1210 (4.0 s to 3.7 s) |
-| 3a The stall's thought, of 439 walks: 4.0 s / 3.7 s / 1.2 to 1.6 s | not below main, walk for walk | 334 / 102 / 3 | 331 / 105 / 3 |
+| 3a Walks on which the stall's thought stands 3.7 s or more, of 439 | as many as main | 436 (334 at 4.0 s, 102 at 3.7 s) | 436 (331 at 4.0 s, 105 at 3.7 s) |
 
-**Gate 3a is restated as "not below main, walk for walk"** (the orchestrator's pick, open to overturn), in place of the plan's "3.8 s or more on at least 400": main itself stands 4.0 s on 334 walks, 3.7 s on 102 and 1.2 to 1.6 s on 3, so a floor of 3.8 s is not a property of main's. The three walks that move go to 3.7 s, a value 102 walks already have on main; none goes below main's least.
+**Gate 3a is restated as "the stall's thought stands 3.7 s or more on as many walks as main"** (the orchestrator's pick, open to overturn), in place of the plan's "3.8 s or more on at least 400": main itself stands 4.0 s on 334 walks, 3.7 s on 102 and 1.2 to 1.6 s on 3, so 3.8 s is not a floor main keeps, and 436 of 439 walks stand 3.7 s or more on main and on the build. The stall's thought is not unchanged walk for walk: on seeds 1179, 1197 and 1210 it comes down 0.3 s earlier (3.7 s, not 4.0 s). Those three are late sends on main, and his thought is on time on the build: it goes up at 5.3 s and takes the stall's thought down then, as it does on the 102 ordinary walks that stand 3.7 s on main.
 
 `tests/test_tutorial_dog_walkers.gd` holds with the rig change (217 checks). Two replays of real day-1 walks (`tests/dog_walker_tracks.gd`: seed 2, a reader who stands two seconds; seed 1, one who follows the line) show him staying outside his 105 px noise of her with the stop (124 and 126 px at the closest) and coming inside it without (48 and 71 px).
 

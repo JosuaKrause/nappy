@@ -14,7 +14,8 @@ Probe `tests/probes/walk_thoughts_by_seed.gd`, day 1, `WALK_MODES=HIS`, ranges `
 - line follower, follows the drawn line 1.5 s: `WALK_REACT=1.5` (`gate/*/*his1.5-*`);
 - standing reader, stands 2 s where his thought finds her: `WALK_STAND=1 WALK_REACT=2.0` (`gate/*/*stand2.0-*`).
 Run as `tools/test.sh probes/walk_thoughts_by_seed.gd` with those variables. `gate/tally-and-compare.txt` is the output of the design's `tally.py` and `compare.py` (the design's tools, run with `python3 -I`) over both columns, and the six late seeds' `DOGSENT` lines of the built code.
-Bursts: `bursts/s6-hold` and `bursts/s6-follow` are the earlier entry's two seed-6 captures (`command.txt` in each: `tools/shot.sh` with `--seed 6 --day 1 --player-view --no-save`, a `--walk` script, `--press snapshot_burst 5.0`), taken on this commit, 36 frames each; the sheet is every third frame at 400x225, `burst.json` has the frame times, and one full frame shows the top edge where he stands.
+Windowed game runs: the twelve walks of the earlier entry's `game-runs-send-in-view.txt`, days 1 and 2, each as `tools/shot.sh out.png <seconds> --seed S --day D --walk W --player-view --no-save` then the run log's thought and dog walker lines, on main (`extra/game-runs-main.txt`, a detached checkout of `2eb15ad53`) and on this head (`extra/game-runs-head.txt`).
+Bursts: `bursts/s6-hold` and `bursts/s6-follow` are the earlier entry's two seed-6 captures (`command.txt` in each: `tools/shot.sh` with `--seed 6 --day 1 --player-view --no-save`, a `--walk` script, `--press snapshot_burst 5.0`, pressed at 5.0 s into the run), taken on this commit, 36 frames each over about 3.0 s (about 0.083 s apart, `burst.json`); the sheet is every third frame at 400x225, `burst.json` has the frame times, and one full frame shows the top edge where he stands.
 
 ## Results
 | gate | main | built |
@@ -24,15 +25,19 @@ Bursts: `bursts/s6-hold` and `bursts/s6-follow` are the earlier entry's two seed
 | sent more than 0.3 s after the mark (six late seeds 1108, 1142, 1179, 1197, 1210, 1252) | 6 | 0 |
 | his thought moves | - | on the six late sends only (7.6 s to 5.3 s) |
 | the stall thought ("we're fine") differs | - | on seeds 1179, 1197, 1210 only |
-| stall thought at 4.0 s / 3.7 s / 1.2 to 1.6 s (of 439) | 334 / 102 / 3 | 331 / 105 / 3 |
+| gate 3a: stall thought stands 3.7 s or more, of 439 | 436 (334 at 4.0 s, 102 at 3.7 s) | 436 (331 at 4.0 s, 105 at 3.7 s) |
+| instant walkers, seeds 1 to 30, 90 walks (extra/instant-1-30-*) | - | the list of thoughts is the same on all 90; his thought comes down 0.4 to 0.5 s later on the 30 line walks (10.0 s to 10.5 s, 8.9 s to 9.3 s); the walker who crosses never hears him on 60 of 60, as on main; no keep away of his after his cross |
+| day 2, seeds 1 to 150, both walks, 300 walks (extra/day2-*) | - | every list of thoughts and every second equal to main on all 300 |
 
-The stall thought on main is at 4.0 s on 334 walks, 3.7 s on 102. On the built code three walks move from 4.0 s to 3.7 s (1179, 1197, 1210), a value 102 walks already have on main; none is moved below the least main has.
+On main the stall's thought stands 4.0 s on 334 walks and 3.7 s on 102. On the built code three walks move from 4.0 s to 3.7 s (1179, 1197, 1210): on main those are late sends, his thought is held late and the stall's thought stays up until 5.6 s; built, his thought is on time at 5.3 s and takes the stall's thought down 0.3 s earlier, as it does on the 102 ordinary walks. The restated gate counts the walks at 3.7 s or more, the orchestrator's pick.
 
 ## Limits
 - The gate walks two idealized readers on day 1 with the camera leading her as in play; a real player is neither.
-- A still cannot show a man standing. The sheets show him at the edge of the view on the frames he is standing in and walking on later; the stand itself is held by the suites (`tests/test_event_route_walk.gd`, two replays of real walks in `tests/dog_walker_tracks.gd`). Whether it reads as a man pausing to look at the pram is for a person to judge.
+- A still cannot show a man standing. Neither burst shows him walking on: each ends while he still stands. He is at the top edge of the view with only his legs and the dog (the lower third of his box) on screen, motionless for about 2.5 s while her camera pans; in `s6-hold` his legs and the dog sit at the top edge from about frame 12 to frame 33 (the end), in `s6-follow` from frame 12 to 18, then her camera turns down toward the road. It does not read as a man looking at the pram; that is what the player judges the board's fork `dog-stop-scope` on. The stand itself is held by the suites (`tests/test_event_route_walk.gd`, two replays of real walks in `tests/dog_walker_tracks.gd`). Whether it reads as a man pausing to look at the pram is for a person to judge.
 - The touch-controls variant of the probe (`WALK_TOUCH=1`, the joystick scheme's covered corners) was run over the three ranges on the built code (`gate/touch/`, `gate/touch-tally.txt`): both readers over the decay on 0 of 450, none sent late. The stall's thought differs on 224 walks from the run without the cover (the cover moves when it is judged in view); main under the cover was not run, so gate 3a is not compared with main there.
+- - The twelve windowed runs are one run each and the game's timing is not the probe's: ten of the twelve have the same lines on both builds or differ by 0.1 to 0.4 s in a thought's time; day 1 seed 5152 has *cross the street* at 18.7 s on the built code and 21.2 s on main, which was not traced. The `bursts/s1108-line` burst was taken on the same walk the probe printed, and in the game he was sent at 5.1 s instead of the probe's 4.1 s, so no frame shows him beside the scaffolding: the burst the design asks for there is not captured. `bursts/s1-line` shows the line walk past the dog walker's street; neither frame set shows him.
+- The design's measurement of the line walker's noise to the end of the walk (the probe's `WHOLEPEAK` of the design's emulation) was not run: the probe in the repository does not print it, so the instant line walker's noise at his pass is not compared with main.
 - Day 1 only; the walk home, days 2 to 14 and the catalogue row are untouched and not measured here.
 
 ## Footprint
-Footprint: 28 files.
+Footprint: 40 files.
