@@ -208,7 +208,8 @@ def build_parser() -> argparse.ArgumentParser:
         choices=(1, 2, 4),
         default=DEFAULT_MAX_MEMORY_LEVEL,
         metavar="LEVEL",
-        help="busy above this macOS memory pressure level: 1 normal, 2 warning, 4 critical "
+        help="busy above this memory pressure level (macOS: the system's own; Linux: derived from MemAvailable): "
+        "1 normal, 2 warning, 4 critical "
         f"(default {DEFAULT_MAX_MEMORY_LEVEL})",
     )
     parser.add_argument("--strict", action="store_true", help="exit 1 when the machine is busy (default: exit 0)")
