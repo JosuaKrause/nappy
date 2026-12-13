@@ -3,8 +3,8 @@ extends RefCounted
 ## place beyond**, on every drawn frame of the walks that move it most: a steady walk and run, a run
 ## reversed and turned a quarter, quick left-and-right dodges, the camera's ease onto a hut and
 ## back (`Stroller.focus_camera_on()`) with her standing and running, and the start of a day
-## (`Stroller.reset_at()`), where the camera goes from rest to its look-ahead's first step. A thing placed just out of sight of the view the decisions
-## read (`ViewFocus.where()`) is placed beyond that grown by `ViewFocus.margin()`; the picture draws
+## (`Stroller.reset_at()`), where the camera stands at rest until her first step. A thing placed just out of
+## sight of the view the decisions read (`ViewFocus.where()`) is placed beyond that grown by `ViewFocus.margin()`; the picture draws
 ## the camera on the line through the last two ticks' places, up to about one and a half ticks of its
 ## travel past the earlier, so a margin that covers a walk and not a run, or a camera that eases, lets
 ## a thing show at the edge *(olive-hedgehog #598: "I don't want any pop in")*.

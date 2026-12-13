@@ -1197,8 +1197,7 @@ func _settle_starting_camera() -> void:
 ## Puts `camera` on `player` with her facing lead, at once and with no smoothing left to arrive: the
 ## first view of a scripted scene is the player, not a camera travelling to her.
 static func _settle_camera_on(camera: Camera2D, player: Stroller) -> void:
-	camera.offset = Vector2(player.facing_direction().x,
-			player.facing_direction().y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+	player.rest_the_look_ahead()
 	camera.force_update_scroll()
 	camera.reset_smoothing()
 	camera.reset_physics_interpolation()

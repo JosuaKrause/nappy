@@ -34,6 +34,8 @@ func run(t: TestRunner) -> void:
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
 	await _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t)
+	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
+	await _test_pressing_into_a_wall_is_not_a_first_step(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
 
@@ -401,15 +403,69 @@ func _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t: TestRunne
 	var camera := rig.get_node("Camera2D") as Camera2D
 	camera.make_current()
 	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
+	_steer(Vector2.RIGHT)
 	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
 	var across := camera.offset.x
 	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.DOWN)
+	_steer(Vector2.DOWN)
 	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
 	var down := camera.offset.y
+	_steer(Vector2.ZERO)
 	t.check(across > 0.0 and down > 0.0,
 			"her camera leads her along the way she faces (%.1f across, %.1f down)" % [across, down])
 	t.close_to(down, across * Stroller.OBLIQUE_Y,
 			"and down the screen by the squash the ground has, not the full distance", 0.01)
+	rig.free()
+
+## **The view stays centred on her while she stands at the start of a day**: put down facing south
+## (`reset_at()`, as the day does from its third on), with nothing pressed, the camera's look-ahead
+## is still nothing after the ticks it takes to settle, so nothing but her own step moves the view.
+## Turning her on the spot (another look handed to `reset_at()`) leads nowhere either.
+func _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.DOWN)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	t.check(camera.offset == Vector2.ZERO,
+			"she stands facing south and the view stays centred on her (offset %s)" % camera.offset)
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	t.check(camera.offset == Vector2.ZERO,
+			"and put down facing another way it stays centred (offset %s)" % camera.offset)
+	rig.free()
+
+## **Pressing into a wall turns her and does not move her, so it is no first step**: stood against a
+## wall that blocks her, with the right key held, the view stays centred on her.
+func _test_pressing_into_a_wall_is_not_a_first_step(t: TestRunner) -> void:
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	(rig.get_node("Baby") as Baby).use_bus(EventBus)
+	t.add_child(rig)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	var wall := StaticBody2D.new()
+	wall.name = "Wall"
+	wall.collision_layer = rig.collision_mask
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(100.0, 400.0)
+	shape.shape = box
+	wall.add_child(shape)
+	t.add_child(wall)
+	var at := Vector2(2000.0, 2000.0)
+	# Her front, the pram's body on her circle's edge, touches the wall's face.
+	var face := at.x + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS + 0.02
+	wall.global_position = Vector2(face + 50.0, at.y)
+	rig.reset_at(at, Vector2.RIGHT)
+	_steer(Vector2.RIGHT)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	_steer(Vector2.ZERO)
+	t.check(rig.global_position.distance_to(at) < 0.1,
+			"she is held against the wall and has not moved (%s)" % rig.global_position)
+	t.check(camera.offset == Vector2.ZERO,
+			"and the view stays centred on her (offset %s)" % camera.offset)
+	wall.free()
 	rig.free()
 
 ## `Tuning.PLAYER_BODY_RADIUS` is a copy of a number authored in the player's scene, and the rule
