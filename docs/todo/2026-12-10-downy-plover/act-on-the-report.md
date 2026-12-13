@@ -12,4 +12,6 @@ Each pull request takes one area of the report (the suites of one module family)
 
 **The city's guarantee gaps are not this item's**: `test_street_network`, `test_closure_planner` and `test_city_map_blocked_segments` hold the closed-street count, the cap, the floor of two calm areas and `blocked_segments()` (record downy-plover-dappled-osprey), and the residual back edge of the max flow has no test because no input tells it from its absence.
 
+**The drawing gaps are not this item's** either: the unit room's whole section, the roadblock's far guard's first heading, the route line of an event that stands and the pavement cracking before the road are held, and two survivors are argued to change nothing the game can show (record downy-plover-fluffy-hawk). The five judgement removals of that report, precinct_posts' gap test, one of park_people and city_park_people's pair, atlas_ground's rotation test, the lifecycle trio's start-path cases and city_buildings' sweep of generated cities, stay here for the player.
+
 The entry's later items are filed fresh from the report when it exists: how many pull requests and which areas are known only then.

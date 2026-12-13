@@ -87,24 +87,43 @@ func _test_cracks_are_deterministic_and_grow(t: TestRunner) -> void:
 			last_count = count
 		t.check(_count_cracked(map, sidewalks, 1) == 0, "day 1 has no cracked sidewalk tiles")
 
+## **The pavement cracks before the road**: a tile's severity is drawn from its own place and the
+## city's seed, whatever ground it is, so the same place laid as road and laid as sidewalk is the same
+## draw read against two thresholds, and everything the road shows cracked on a day the sidewalk shows
+## cracked too, with some of the sidewalk cracked where the road still is not. Two hand-made yards of
+## one ground each stand in for the city, so the answer is exact and no seed is asked
+## (**writing-tests**: a share over generated cities is a measurement, not a test).
 func _test_pavement_cracks_before_road(t: TestRunner) -> void:
-	var total_sidewalk := 0
-	var total_road := 0
-	var cracked_sidewalk := 0
-	var cracked_road := 0
-	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i)
-		var sidewalks := _tiles_of(map, GameEnums.TileType.SIDEWALK)
-		var roads := _tiles_of(map, GameEnums.TileType.ROAD)
-		total_sidewalk += sidewalks.size()
-		total_road += roads.size()
-		cracked_sidewalk += _count_cracked(map, sidewalks, Tuning.RUN_LENGTH_DAYS)
-		cracked_road += _count_cracked(map, roads, Tuning.RUN_LENGTH_DAYS)
-	var share_sidewalk := float(cracked_sidewalk) / float(maxi(1, total_sidewalk))
-	var share_road := float(cracked_road) / float(maxi(1, total_road))
-	t.check(share_sidewalk > share_road,
-			"on the last day a larger share of pavement is cracked than of road (%.3f vs %.3f)"
-			% [share_sidewalk, share_road])
+	var size := Vector2i(40, 40)
+	var pavement := CityMap.new(size)
+	pavement.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.SIDEWALK)
+	var road := CityMap.new(size)
+	road.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.ROAD)
+	# Only the places where both grounds are plain asphalt and plain paving, the ones that crack: a
+	# kerb or a lane line is drawn as it is on every day.
+	var tiles: Array[Vector2i] = []
+	for y in size.y:
+		for x in size.x:
+			var tile := Vector2i(x, y)
+			if GroundTiles.source_for(pavement, tile, 1) == GroundTiles.SIDEWALK \
+					and GroundTiles.source_for(road, tile, 1) == GroundTiles.ROAD:
+				tiles.append(tile)
+	t.check(tiles.size() > 400, "there are plain places to ask (%d)" % tiles.size())
+	var sidewalk_only := 0
+	for day: int in [Tuning.DEGRADATION_FIRST_DAY, 8, 11, Tuning.RUN_LENGTH_DAYS]:
+		var road_only := 0
+		for tile in tiles:
+			var road_cracked := GroundTiles.source_for(road, tile, day) != GroundTiles.source_for(road, tile, 1)
+			var pavement_cracked := GroundTiles.source_for(pavement, tile, day) \
+					!= GroundTiles.source_for(pavement, tile, 1)
+			if road_cracked and not pavement_cracked:
+				road_only += 1
+			if pavement_cracked and not road_cracked:
+				sidewalk_only += 1
+		t.check(road_only == 0,
+				"on day %d no place shows a cracked road and an uncracked sidewalk (%d do)" % [day, road_only])
+	t.check(sidewalk_only > 0,
+			"and some sidewalk is cracked where the road is not (%d places)" % sidewalk_only)
 
 # ---------------------------------------------------------------------- litter ---
 
