@@ -161,6 +161,7 @@ test_resistance_reach_marks.gd 71337
 test_resistance_reach_narrow.gd 61804
 test_resistance_reach_relocated.gd 47497
 test_resistance_replacement.gd 25573
+test_resistance_sealed_ground.gd 2129
 test_resistance_steps.gd 24286
 test_resistance_traps.gd 37327
 test_return_patrols.gd 4030

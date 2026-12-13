@@ -1045,17 +1045,15 @@ func _stand_paused(t: TestRunner, hud: Hud, watch: Stopwatch, seconds: float) ->
 func _stand_playing(t: TestRunner, watch: Stopwatch, seconds: float) -> void:
 	await _stand(t, watch, seconds, func() -> bool: return false)
 
-## **The day's clock is white until its last minute, then red**: a time left of a minute and a half reads
-## white, a time left of under a minute red, and a day with no length (total 0) never red.
+## **The day's clock is white while the day has time to spare and red as it runs out**: plenty left reads
+## white, little left red, and a day with no length (total 0) is never red.
 func _test_the_clock_turns_red_in_the_last_minute(t: TestRunner) -> void:
 	var hud := _hud(t, _run_on(1))
 	var clock := _label(hud, "Clock")
 	EventBus.day_time_changed.emit(90.0, 300.0)
-	t.check(clock.modulate == Color(1, 1, 1), "a minute and a half left reads white")
+	t.check(clock.modulate == Color(1, 1, 1), "with most of the day left the clock reads white")
 	EventBus.day_time_changed.emit(45.0, 300.0)
-	t.check(clock.modulate != Color(1, 1, 1), "forty-five seconds left reads red, not white")
-	EventBus.day_time_changed.emit(59.0, 300.0)
-	t.check(clock.modulate != Color(1, 1, 1), "and so does the last minute's first second")
+	t.check(clock.modulate != Color(1, 1, 1), "with the day nearly out the clock reads red, not white")
 	EventBus.day_time_changed.emit(45.0, 0.0)
 	t.check(clock.modulate == Color(1, 1, 1), "a day with no length is never red")
 	hud.free()

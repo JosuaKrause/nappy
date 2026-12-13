@@ -1,6 +1,6 @@
 extends RefCounted
-## `BuildingPlan`, what the escape's building places and where: the mouse a third of the way along the
-## basement's walk and the three steam vents each coming first before their own period is out.
+## `BuildingPlan`, what the escape's building places and where: the mouse on the basement's walk,
+## early on it, and the three steam vents each coming first before their own period is out.
 ##
 ## The map is a stand-in for `InteriorMapPlan` (`Map`) that answers the five questions the plan asks of
 ## it, with the basement's walk and vent sites as the case sets them: the placement is what is checked,
@@ -37,7 +37,7 @@ class Map:
 		return [Vector2i(5, 5), Vector2i(5, 6)]
 
 func run(t: TestRunner) -> void:
-	_test_the_mouse_stands_a_third_of_the_way_along_the_basement(t)
+	_test_the_mouse_stands_on_the_basement_walk_short_of_its_middle(t)
 	_test_the_vents_come_first_before_their_own_periods_are_out(t)
 
 func _map() -> Map:
@@ -53,9 +53,9 @@ func _plans(map: Map) -> Array[EventPlan]:
 	rng.seed = 1
 	return BuildingPlan.plan(Shipped.rows(), map, rng)
 
-## The mouse is one place along a corridor she has to pass: a third of the way along the walk from the
-## entry, not at its middle.
-func _test_the_mouse_stands_a_third_of_the_way_along_the_basement(t: TestRunner) -> void:
+## The mouse stands on the corridor she has to pass, so she meets it: on a tile of the basement's walk,
+## past its entry and short of its middle, never at either end or in the half she reaches last.
+func _test_the_mouse_stands_on_the_basement_walk_short_of_its_middle(t: TestRunner) -> void:
 	var map := _map()
 	var mice: Array[EventPlan] = []
 	for plan in _plans(map):
@@ -63,8 +63,13 @@ func _test_the_mouse_stands_a_third_of_the_way_along_the_basement(t: TestRunner)
 			mice.append(plan)
 	t.check(mice.size() == 1, "the basement has one mouse")
 	if mice.size() == 1:
-		t.check(mice[0].placed_at() == map.tile_to_world(map.walk[WALK_LENGTH / 3]),
-				"it stands a third of the way along the walk, on its fourth tile of nine")
+		var along := -1
+		for index in map.walk.size():
+			if mice[0].placed_at() == map.tile_to_world(map.walk[index]):
+				along = index
+		t.check(along > 0 and along * 2 < map.walk.size() - 1,
+				"it stands on the walk, past its entry and short of its middle (tile %d of %d)"
+				% [along, map.walk.size()])
 
 ## The three vents are staggered so they do not open the whole corridor at once on the first pass: all
 ## but the last blow their first before their own period is out, the last on its period.

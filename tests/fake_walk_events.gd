@@ -11,11 +11,32 @@ extends WalkEvents
 var added: Array[EventPlan] = []
 
 var _fake_plans: Array[EventPlan] = []
+var _fake_reach: DayReach = null
+var _fake_unit_draw: UnitDraw = null
 
 ## Sets the walk's plans.
 func set_plans(plans: Array[EventPlan]) -> FakeWalkEvents:
 	_fake_plans = plans.duplicate()
 	return self
+
+## Sets where she can get to from home (`reach()`): none, as the walk of a rig placing on a bare map has,
+## makes the resistance's director read one of its own over the walk's plans (`DayReach.of()`).
+func use_reach(reach: DayReach) -> FakeWalkEvents:
+	_fake_reach = reach
+	return self
+
+## Sets the day's units' draw (`unit_draw()`): none, as a walk that draws nothing as she walks has.
+func use_unit_draw(unit_draw: UnitDraw) -> FakeWalkEvents:
+	_fake_unit_draw = unit_draw
+	return self
+
+## Overrides WalkEvents.reach.
+func reach() -> DayReach:
+	return _fake_reach
+
+## Overrides WalkEvents.unit_draw.
+func unit_draw() -> UnitDraw:
+	return _fake_unit_draw
 
 ## Overrides WalkEvents.add.
 func add(plan: EventPlan) -> void:
