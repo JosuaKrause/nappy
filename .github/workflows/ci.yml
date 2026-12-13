@@ -585,6 +585,27 @@ jobs:
           fi
           echo "OK: the fixture failed the gate fast, by name, with a summary line"
 
+      # tests/runner_fixtures/failing_check.gd fails one check on purpose: the FAIL line the runner
+      # prints names the suite whose check it was, which is all a sharded run's end-of-run list of
+      # failures has to say which suite failed.
+      - name: A failed check must name its suite
+        run: |
+          set +e
+          GODOT="$HOME/godot/godot-bin" ./tools/test.sh runner_fixtures/failing_check.gd \
+            > failing_check_fixture.log 2>&1
+          status=$?
+          set -e
+          cat failing_check_fixture.log
+          if [[ $status -eq 0 ]]; then
+            echo "FAILED: runner_fixtures/failing_check.gd exited 0 -- a failed check passed the gate" >&2
+            exit 1
+          fi
+          if ! grep -qE '^FAIL  failing_check\.gd: ' failing_check_fixture.log; then
+            echo "FAILED: the FAIL line does not name the suite whose check failed" >&2
+            exit 1
+          fi
+          echo "OK: the failed check was reported beside its suite's name"
+
   # The timings every shard plans from, frozen once per run before any shard starts. Every shard
   # must plan the same split or a suite runs twice or not at all, so the shards never look the
   # file up themselves: a lookup per shard could see two different files (a cache saved between
