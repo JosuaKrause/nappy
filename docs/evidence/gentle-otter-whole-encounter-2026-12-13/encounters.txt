@@ -1,0 +1,9 @@
+GENTLE_OTTER_ENCOUNTER city 4242: 9 played out, 5 skipped; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 90210: 11 played out, 4 skipped; least 59.1, worst 77.5
+GENTLE_OTTER_ENCOUNTER city 314159: 9 played out, 5 skipped; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 7: 11 played out, 4 skipped; least 59.1, worst 77.5
+GENTLE_OTTER_ENCOUNTER city 31337: 10 played out, 5 skipped; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 555: 10 played out, 6 skipped; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 77: 9 played out, 5 skipped; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 1301: 11 played out, 4 skipped; least 59.1, worst 77.5
+GENTLE_OTTER_ENCOUNTER pooled over 8 cities: 80 played out, 38 skipped; least 56.1, worst 77.5
