@@ -766,6 +766,10 @@ func _test_the_placements_make_what_they_roll(t: TestRunner) -> void:
 	t.check(_place_dead_ends_on(scarce, 7) == left.size(),
 			"three streets left to take: three dead ends (%d)" % _dead_ends_of(scarce).size())
 
+## The block in the middle of the lattice, which the generator's placements take the home to be on.
+func _middle_block() -> Vector2i:
+	return (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
+
 ## A lattice with every street in it and every block housing, with its plans and carves written the
 ## way the generator writes them.
 func _drawn_lattice() -> CityMap:
@@ -779,7 +783,7 @@ func _drawn_lattice() -> CityMap:
 
 ## Runs the dead-end placement on `map` with the roll `roll` seeds; how many dead ends it left.
 func _place_dead_ends_on(map: CityMap, roll: int) -> int:
-	var home := map.street_network().beside_block(CityGenerator.home_block(), StreetNetwork.Side.SOUTH)
+	var home := map.street_network().beside_block(_middle_block(), StreetNetwork.Side.SOUTH)
 	var areas: Array[ClosurePlanner.CalmArea] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = roll
@@ -796,7 +800,7 @@ func _place_big_buildings_on(map: CityMap, roll: int) -> void:
 			purposes[block] = GameEnums.BlockPurpose.RESIDENTIAL
 			var none: Array[Rect2i] = []
 			block_rects[block] = none
-	var home := map.street_network().beside_block(CityGenerator.home_block(), StreetNetwork.Side.SOUTH)
+	var home := map.street_network().beside_block(_middle_block(), StreetNetwork.Side.SOUTH)
 	var areas: Array[ClosurePlanner.CalmArea] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = roll
