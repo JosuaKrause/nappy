@@ -61,8 +61,8 @@ const KIND_WEIGHTS := [
 ## too. Raised after a playtest ("on the first day with posters it's very hard to find one --
 ## increase the probability throughout"): measured along the routes she walks (`tests/probes/
 ## merry_elk_poster_density.gd`), a sheet is in view along at least 45% of the way, pooled over
-## the routes, on the first poster day (one route can pass as few as two sheets);
-## `tests/test_posters.gd` pins that floor. Taste, open to overturn.
+## the routes, on the first poster day (one route can pass as few as one sheet); the probe prints
+## that figure for every city it reads, and no test holds it. Taste, open to overturn.
 const DAWN_SHARE_ON_ROUTES := [0.0, 0.55, 0.65, 0.80]
 const DAWN_SHARE_OFF_ROUTES := [0.0, 0.30, 0.35, 0.40]
 ## Extra share of the walls the first morning of each act beyond the first works, on top of the
@@ -287,7 +287,10 @@ func _paste_the_dawn(day: int, corridor: Corridor) -> void:
 				else DAWN_SHARE_OFF_ROUTES[act - 1]
 		if first_morning:
 			share += ACT_MORNING_SHARE
-		# Rolled for every wall, burnt or not, so a block burning never moves another wall's roll.
+		# Rolled for every wall, burnt or not. A burnt wall that the roll picks skips the draws its
+		# working consumes (count, start, each sheet's offset and side), so every wall asked after
+		# it draws from a moved stream: a burnt block changes how the later walls are pasted. A
+		# retry and a save paste the same dawn because the burnt set is the same.
 		var roll := rng.randf()
 		var kind := _kind_for(day, rng)
 		if roll >= share or building.is_burnt():

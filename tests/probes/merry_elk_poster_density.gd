@@ -12,10 +12,29 @@ extends RefCounted
 ##   worst     fewest distinct sheets any route passes, over all seeds
 ##   bare      share of routes passing fewer than 3 sheets
 ##   underfoot sheets whose sidewalk tile is on the route: the ones a push could tear
+##   MERRY_ELK_SEED lines give each city's own figures on the first poster day and the last day: the
+##   share of route cells with a sheet in view and the fewest sheets any one route passes (the figures
+##   the density floors of `tests/test_posters.gd` once held), the sheets on the walls on the first
+##   poster day and the last, and the share of sheets showing an older one beneath.
+##
+## **It is a measurement, not a test**: a density has no expected result to fail on, so nothing runs
+## it in a suite (the rule it stood in for, where a sheet may stand and how many a wall takes, is
+## `tests/test_posters.gd` on a mocked city). It reads generated cities because a measurement must
+## come from a city the generator can produce.
+##
+## **Its figures are stale when any of these changes**: `PosterWalls`' dawn (`DAWN_SHARE_ON_ROUTES`,
+## `DAWN_SHARE_OFF_ROUTES`, `ACT_MORNING_SHARE`, `KIND_WEIGHTS`, `KIND_FIRST_DAY`, `OVERPASTE_SHARE`,
+## `_sheets_for()`), what counts as a front (`PosterWalls._is_a_front()`, `Building.
+## blank_ground_floor_cells()`), the city generator (the lots and streets a wall stands on), the route
+## tree a dawn weighs by (`RouteTree`, `Corridor`) or `Tuning.VIEW_HALF_EXTENT`. Run it again and put
+## the figures in a new folder under `docs/evidence/` (the last one is
+## `docs/evidence/gentle-otter-poster-density-2026-12-13/`).
 ## Run: tools/test.sh probes/merry_elk_poster_density.gd   (prints MERRY_ELK lines)
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
-const SEEDS := [4242, 90210, 7, 31337, 555, 1234, 98765, 2024]
+## The eight cities the figures were first read over, then the two the density floors of
+## `tests/test_posters.gd` stood on.
+const SEEDS := [4242, 90210, 7, 31337, 555, 1234, 98765, 2024, 4248, 90215]
 const BARE_BELOW := 3
 const POSTER_VIEW := preload("res://tests/fixtures/poster_view.gd")
 ## The chance that one sheet underfoot is torn by accident on a walk. Not measured: an assumed
@@ -40,6 +59,8 @@ func run(t: TestRunner) -> void:
 			if day < PosterWalls.FIRST_DAY:
 				continue
 			_measure(city, run, map, day, rows)
+			if day == PosterWalls.FIRST_DAY or day == Tuning.RUN_LENGTH_DAYS:
+				_print_the_city(city, run, map, seed_value, day)
 		city.free()
 	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
 		var r: Dictionary = rows[day]
@@ -62,6 +83,21 @@ func run(t: TestRunner) -> void:
 				100.0 * float(r["empty"]) / maxi(1, int(r["cells"])), sum / maxi(1, routes.size()),
 				worst, 100.0 * bare / maxi(1, routes.size())])
 	t.check(rows.size() > 0, "measured")
+
+## One city's own figures on `day`.
+func _print_the_city(city: City, run: RunState, map: CityMap, seed_value: int, day: int) -> void:
+	var w: Dictionary = POSTER_VIEW.walk(city, run, map)
+	var sheets := 0
+	var beneath := 0
+	for tile: Vector2i in run.posters().cells():
+		sheets += 1
+		if int(run.posters().sheet_at(tile)["under"]) != PosterState.NONE:
+			beneath += 1
+	var routes: Array = w["routes"]
+	print("MERRY_ELK_SEED seed %6d day %2d  view %5.1f%%  fewest %3d  sheets %4d  with one beneath %5.1f%%"
+			% [seed_value, day, 100.0 * float(w["with_sheet"]) / maxi(1, int(w["cells"])),
+			routes.min() if not routes.is_empty() else 0, sheets,
+			100.0 * beneath / maxi(1, sheets)])
 
 func _measure(city: City, run: RunState, map: CityMap, day: int, rows: Dictionary) -> void:
 	if not rows.has(day):
