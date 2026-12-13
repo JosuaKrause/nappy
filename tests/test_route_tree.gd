@@ -235,7 +235,7 @@ func _test_an_area_with_no_other_way_is_grown_without_the_rule(t: TestRunner) ->
 
 ## The hand-drawn map of the fallback with its rolled order varied: `_grown_on_the_fallback_map()` grows the tree
 ## on the fenced park and its four diagonal parks and answers it with the park's blocks.
-const SEEDS_OF_THE_FALLBACK_MAP := 24
+const SEEDS_OF_THE_FALLBACK_MAP := 300
 
 func _grown_on_the_fallback_map(seed_value: int, closed := {}) -> RouteTree:
 	var map := StreetMap.full()

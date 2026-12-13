@@ -2241,7 +2241,9 @@ func _test_going_back_round_the_end_of_the_boom_calls_the_warning_off(t: TestRun
 	var rig := _street_door_rig(t)
 	var city: City = rig["city"]
 	var gate: EventInstance = rig["gate"]
-	if not gate:
+	var huts: Array[EventInstance] = []
+	huts.assign(rig["huts"])
+	if not gate or huts.size() != 2:
 		_free_street_door_rig(rig)
 		return
 	var axis := gate.facing_now()
@@ -2252,8 +2254,12 @@ func _test_going_back_round_the_end_of_the_boom_calls_the_warning_off(t: TestRun
 	await _stand_for(t, rig, 0.5)
 	await _step_her_to(t, rig, lane + axis * 20.0)
 	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() * 0.5)
-	t.check(_door_guard_after_her(RunCity.events(city)) == null, "across the line, nobody is after her yet")
-	await _step_her_to(t, rig, lane + across * 2000.0 - axis * 20.0)
+	t.check(huts[0].is_its_guard_warning() or huts[1].is_its_guard_warning(),
+			"across the line, a guard's hand is raised")
+	await _step_her_to(t, rig, lane + across * 500.0 - axis * 20.0)
+	await _stand_for(t, rig, 0.2)
+	t.check(not huts[0].is_its_guard_warning() and not huts[1].is_its_guard_warning(),
+			"found back on the first side far beyond the boom, the hands are down")
 	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() * 2.0)
 	t.check(_door_guard_after_her(RunCity.events(city)) == null,
 			"found back on the first side far beyond the boom, the warning is called off and nobody comes")
