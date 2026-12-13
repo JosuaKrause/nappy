@@ -1,0 +1,23 @@
+GENTLE_OTTER_WALLS city 4242 day 9 full 123 game 56
+GENTLE_OTTER_WALLS city 4242 day 11 full 105 game 54
+GENTLE_OTTER_WALLS city 4242 day 13 full 107 game 64
+GENTLE_OTTER_WALLS city 4242 share 0.519 (174 of 335)
+GENTLE_OTTER_WALLS city 77 day 9 full 134 game 75
+GENTLE_OTTER_WALLS city 77 day 11 full 118 game 50
+GENTLE_OTTER_WALLS city 77 day 13 full 122 game 57
+GENTLE_OTTER_WALLS city 77 share 0.487 (182 of 374)
+GENTLE_OTTER_WALLS city 1301 day 9 full 92 game 45
+GENTLE_OTTER_WALLS city 1301 day 11 full 101 game 49
+GENTLE_OTTER_WALLS city 1301 day 13 full 107 game 48
+GENTLE_OTTER_WALLS city 1301 share 0.473 (142 of 300)
+GENTLE_OTTER_WALLS city 90210 day 9 full 103 game 57
+GENTLE_OTTER_WALLS city 90210 day 11 full 109 game 58
+GENTLE_OTTER_WALLS city 90210 day 13 full 101 game 54
+GENTLE_OTTER_WALLS city 90210 share 0.540 (169 of 313)
+GENTLE_OTTER_WALLS city 90241 day 9 full 92 game 55
+GENTLE_OTTER_WALLS city 90241 day 11 full 120 game 64
+GENTLE_OTTER_WALLS city 90241 day 13 full 126 game 63
+GENTLE_OTTER_WALLS city 90241 share 0.538 (182 of 338)
+GENTLE_OTTER_WALLS pooled share 0.511 (849 of 1660), the setting is 0.50
+GENTLE_OTTER_SMALL scripted rolls 4000 heavy 3018 share 0.754
+GENTLE_OTTER_SMALL nearby plans 189 routes 800 fewer 800 share 1.000

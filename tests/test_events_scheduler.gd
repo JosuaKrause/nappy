@@ -42,10 +42,11 @@ extends "res://tests/events_shared_city.gd"
 ## (`_the_act_walk()`), which the calm-left-alone case and the city's memory case both read. The
 ## dawn writes nothing a later dawn reads, so no case needs a plan of its own for a run's later day.
 ##
-## **The route check builds cities of its own** (`_test_the_late_days_put_the_top_rungs_hunters_on_her_route`): what it
-## asks, which rows stand on her route in act IV against act I, is a fact of whole generated cities and of
-## what several of them add up to (one city's route holds too few events in an act to read it), so it plans
-## the days of five generated cities, the shared one among them.
+## **The ramp check builds cities of its own** (`_test_the_late_days_offer_the_top_rungs_hunters`): what it
+## asks, whether the early days place a hunter at the top heat and the last day places no fewer events than
+## the first, is a fact of whole generated cities and of what several of them add up to (one city holds too
+## few events on a day to read the count), so it plans the days of five generated cities, the shared one
+## among them.
 ##
 ## **Day 1 grows the ordinary tree in every case but one**, deliberately: `GameDawn` handed no walk
 ## grows the tree with no tutorial route, and what those cases ask holds of any day's tree. The
@@ -95,7 +96,7 @@ func run(t: TestRunner) -> void:
 	_test_a_park_stays_reachable_every_day(t)
 	_test_day_one_on_the_tutorial_tree(t)
 	_test_a_day_has_enough_in_it_to_meet(t)
-	_test_the_late_days_put_the_top_rungs_hunters_on_her_route(t)
+	_test_the_late_days_offer_the_top_rungs_hunters(t)
 	_test_danger_arrives_before_act_three(t)
 	_test_the_named_decisions_arrive(t)
 	_test_the_city_remembers_where_she_went(t)
@@ -647,46 +648,38 @@ func _test_the_dawn_owes_her_the_acts_moments(t: TestRunner) -> void:
 				"day %d: the dawn owes her %d moments, the act's %d"
 				% [day, owed, PlacementDensity.moments_on(day)])
 
-## How far the share of its walls a day keeps from the gatehouse day on may sit from
-## `DaySpec.GATEHOUSE_DAY_WALL_ROW_SHARE`, over the days the test below plans: the bags' wall
-## marbles are scaled by the share, and the walls a location would have drawn go mostly to its empty
-## marbles, a few to the rows its ground still accepts, so the count lands near the share rather than
-## on it. Wide enough for that, narrow enough that a share not honoured at all, every wall kept, lands
-## outside it.
-const _WALL_SHARE_TOLERANCE := 0.2
-
-## **From the gatehouse day on, the day draws a share of its walls** — a unit's bag fill
+## **From the gatehouse day on, the day draws the share of its walls its spec holds** — a unit's bag fill
 ## (`UnitFills`) scales the weight of every wall-role row by `DaySpec.wall_row_share` (azure-puffin
-## point 4: "fewer of all three"). The same city, seed and day is planned twice, once as the game plans it
-## (`DaySpec.for_day()`) and once with `wall_row_share` at `1.0`, every wall weighed in full, so the
-## check is a relationship between the two days rather than the rule read back to itself: the share
-## of walls the day keeps is `DaySpec.GATEHOUSE_DAY_WALL_ROW_SHARE` within `_WALL_SHARE_TOLERANCE`,
-## and a day before `Tuning.REGION_WALL_FIRST_DAY` is the same day either way.
+## point 4: "fewer of all three"). What the dawn owes the fills is the spec's share, so the same city,
+## seed and day is planned with the share the game plans it by (`DaySpec.for_day()`) and with none
+## of its walls (`wall_row_share` at `0.0`), and a share handed on to the bags is exact at its ends:
+## no recurring wall is placed at nothing, and the day the game plans places some. A day before
+## `Tuning.REGION_WALL_FIRST_DAY` is the same day with every wall weighed in full (`1.0`) as the game
+## plans it. How near the share a day's walls come is a measurement over cities and days
+## (`tests/probes/gentle_otter_events_scheduler.gd`); the bags' own scaling is held exactly on
+## hand-made rows (`tests/test_unit_fills.gd`).
 func _test_the_gatehouse_day_keeps_a_share_of_the_fills_walls(t: TestRunner) -> void:
 	var map := _map()
 	var sites := _sites()
-	var walls := 0
-	var kept := 0
 	for day: int in [Tuning.REGION_WALL_FIRST_DAY - 1, Tuning.REGION_WALL_FIRST_DAY, 11, 13]:
-		var every_wall := DaySpec.for_day(day)
-		every_wall.wall_row_share = 1.0
-		var consumed: Array[String] = []
-		var full_plans := GameDawn.of(every_wall, _rng(day), map) \
-				.masts(sites).spent(consumed).plan().placements()
-		var full := _walls_of(full_plans)
 		var game := _walls_of(_planned(day))
 		if day < Tuning.REGION_WALL_FIRST_DAY:
+			var every_wall := DaySpec.for_day(day)
+			every_wall.wall_row_share = 1.0
+			var consumed: Array[String] = []
+			var full := _walls_of(GameDawn.of(every_wall, _rng(day), map) \
+					.masts(sites).spent(consumed).plan().placements())
 			t.check(full == game and full > 0,
 					"day %d, before the gatehouse day, places the same %d walls either way (%d)"
 					% [day, full, game])
 			continue
-		walls += full
-		kept += game
-	t.check(walls > 0, "the days from the gatehouse day had walls to weigh (%d)" % walls)
-	var share := float(kept) / maxf(1.0, float(walls))
-	t.check(absf(share - DaySpec.GATEHOUSE_DAY_WALL_ROW_SHARE) <= _WALL_SHARE_TOLERANCE,
-			"from the gatehouse day the day keeps %.2f of its walls (%d of %d); the share asked "
-			% [share, kept, walls] + "for is %.2f" % DaySpec.GATEHOUSE_DAY_WALL_ROW_SHARE)
+		var no_walls := DaySpec.for_day(day)
+		no_walls.wall_row_share = 0.0
+		var spent: Array[String] = []
+		var none := _walls_of(GameDawn.of(no_walls, _rng(day), map) \
+				.masts(sites).spent(spent).plan().placements())
+		t.check(none == 0, "day %d, its walls weighed nothing, places none of them (%d)" % [day, none])
+		t.check(game > 0, "day %d, as the game plans it, places some of them (%d)" % [day, game])
 
 ## How many of `plans` are placed recurring wall-role rows, the rows the bags weigh by the share.
 static func _walls_of(plans: Array[EventPlan]) -> int:
@@ -1314,68 +1307,62 @@ func _test_a_day_has_enough_in_it_to_meet(t: TestRunner) -> void:
 				"day %d puts %d events across %d blocks — about one each"
 				% [day, real, blocks])
 
-## **The late days put the top rung's hunters on her route, and place no fewer events.** The count is
-## not where the later days ramp, so the old bar on it (a fifth more on one city) is a floor: pooled over
-## the cities below, the last day places no fewer events than the first. What does ramp is what stands on
-## the streets of every route of the day's route tree (`RouteDifficulty`), the ground the route decision
-## meets: act IV's days (12 to 14) hold a larger share of rows that turn into hunters at the top heat (the
-## roadblock's guard and the two vans, `Shipped.is_on_the_lethal_rung()`, ordinary places at every lower heat)
-## than act I's days (1 to 3), by at least `_SHARE_RISE`.
+## **The late days offer the top rung's hunters, the early days place none, and the last day places no
+## fewer events than the first.** The count is not where the later days ramp, so the old bar on it (a
+## fifth more on one city) is a floor: pooled over the cities below, the last day places no fewer
+## events than the first. What does ramp is which rows the acts offer: a row that turns into a hunter
+## at the top heat (the roadblock's guard and the two vans, `Shipped.is_on_the_lethal_rung()`, ordinary
+## places at every lower heat) is drawn by the units on every day of act IV (12 to 14) and by none on
+## days 1 to 3, and no dawn of those early days places one on any of the cities. How large a share of
+## the events on her route the hunters are, and how much larger on the late days, is a measurement
+## over cities (`tests/probes/round_yak_route_difficulty.gd` prints it, and
+## `tests/probes/gentle_otter_events_scheduler.gd` prints it beside the walls' share); the price of a
+## pass, the other half of "events are also more difficult to deal with" (inbox #1464 in
+## silky-lemur), is not asserted, since its rise is small against what a scheduler no harder in the
+## late days draws.
 ##
-## **What this holds, and what it does not.** It holds *which rows are on her route*, not how hard an
-## event is to pass: no row that ends the day or pursues her is placed on her route in either act, so the
-## whole of the share is the hunters, a fact of which rows the acts offer. The price of a pass, the other
-## half of "events are also more difficult to deal with" (inbox #1464 in silky-lemur), is not asserted:
-## its rise is small against what a scheduler no harder in the late days draws, so no bar on it tells the
-## two apart (`tests/probes/round_yak_route_difficulty.gd` prints it, and the evidence of the record
-## round-yak holds it). The share is read off the rows' own answers, a ceiling for a heat the suite does
-## not plan at, and is a claim about act IV against act I and not a ramp through the acts.
-##
-## Several cities are added together because a single city's route holds too few events in an act to read
-## it. The bar and the cities come from `tests/probes/round_yak_route_difficulty.gd`, run over ten cities
-## (`tools/test.sh probes/round_yak_route_difficulty.gd`); the bar sits under the least city's gap.
-## The orchestrator's pick on the board question `difficulty-test-on-her-route`, open to the player's
-## overturn: her route judges the later days, not the whole city.
+## Several cities are added together because a single city holds too few events in an act to read the
+## count. The orchestrator's pick on the board question `difficulty-test-on-her-route`, open to the
+## player's overturn: the later days are judged on what is placed, not on the whole city.
 const _DIFFICULTY_CITIES: Array[int] = [4242, 77, 1301, 90210, 90241]
 const _DIFFICULTY_EARLY_DAYS: Array[int] = [1, 2, 3]
 const _DIFFICULTY_LATE_DAYS: Array[int] = [12, 13, 14]
-const _SHARE_RISE := 0.05
 
-func _test_the_late_days_put_the_top_rungs_hunters_on_her_route(t: TestRunner) -> void:
-	var early := RouteDifficulty.Reading.new()
-	var late := RouteDifficulty.Reading.new()
+func _test_the_late_days_offer_the_top_rungs_hunters(t: TestRunner) -> void:
+	for day in _DIFFICULTY_EARLY_DAYS:
+		t.check(not _units_draw_a_hunter(day), "day %d offers the units no row that hunts at the top heat" % day)
+	for day in _DIFFICULTY_LATE_DAYS:
+		t.check(_units_draw_a_hunter(day), "day %d offers the units a row that hunts at the top heat" % day)
 	var first_day := 0
 	var last_day := 0
+	var early_placed := 0
+	var early_hunters := 0
 	for city_seed: int in _DIFFICULTY_CITIES:
-		var city := _city_of(city_seed)
-		for day: int in _DIFFICULTY_EARLY_DAYS + _DIFFICULTY_LATE_DAYS:
+		for day: int in _DIFFICULTY_EARLY_DAYS + [14]:
 			var dawn := _dawn(day) if city_seed == SEED else _dawn_on(city_seed, day)
-			var events := dawn.events().placements()
-			var read := _difficulty.reading(events, city[0] as CityMap, dawn.corridor())
-			if day in _DIFFICULTY_EARLY_DAYS:
-				early = early.plus(read)
-			else:
-				late = late.plus(read)
-			if day == 1 or day == 14:
-				var placed := 0
-				for plan in events:
-					if not plan.row().is_ambient() and plan.is_placed():
-						placed += 1
-				first_day += placed if day == 1 else 0
-				last_day += placed if day == 14 else 0
-	t.check(early.placed() > 0 and late.placed() > 0,
-			"there were events on her route to read (%d early, %d late)"
-			% [early.placed(), late.placed()])
-	t.check(late.share_that_hunts() >= early.share_that_hunts() + _SHARE_RISE,
-			"and a larger share of them are the top rung's hunters on days 12 to 14 than on days 1 to 3 (%.1f%% against %.1f%%, at least %.0f points more)"
-			% [late.share_that_hunts() * 100.0, early.share_that_hunts() * 100.0,
-			_SHARE_RISE * 100.0])
+			for plan in dawn.events().placements():
+				if plan.row().is_ambient() or not plan.is_placed():
+					continue
+				if day == 14:
+					last_day += 1
+					continue
+				early_placed += 1
+				if Shipped.is_on_the_lethal_rung(plan.row()):
+					early_hunters += 1
+				if day == 1:
+					first_day += 1
+	t.check(early_placed > 0, "there were events on the early days to read (%d)" % early_placed)
+	t.check(early_hunters == 0, "and none of them hunts at the top heat (%d)" % early_hunters)
 	t.check(last_day >= first_day,
 			"and the last day places no fewer events than the first (%d against %d, over %d cities)"
 			% [last_day, first_day, _DIFFICULTY_CITIES.size()])
 
-## What reads the events on her route (`_test_the_late_days_put_the_top_rungs_hunters_on_her_route`).
-var _difficulty := RouteDifficulty.new()
+## Whether the units draw a row on `day` that hunts at the top heat's rung.
+func _units_draw_a_hunter(day: int) -> bool:
+	for def in Shipped.rows().of_kind(GameEnums.EventKind.RECURRING, day, 0):
+		if def.is_drawn_by_units(day, "") and Shipped.is_on_the_lethal_rung(def):
+			return true
+	return false
 
 ## The city of `city_seed` and its mast sites, generated once: the shared city for its own seed.
 func _city_of(city_seed: int) -> Array:

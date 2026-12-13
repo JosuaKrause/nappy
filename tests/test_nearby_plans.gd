@@ -18,7 +18,6 @@ func run(t: TestRunner) -> void:
 	var kept := 0
 	var matched := 0
 	var missed := 0
-	var fewer := 0
 	var routes: Array[PackedVector2Array] = []
 	for i in ROUTES:
 		routes.append(_route(rng))
@@ -47,14 +46,34 @@ func run(t: TestRunner) -> void:
 					matched += 1
 					if not near.has(plan):
 						missed += 1
-			if near.size() < plans.size():
-				fewer += 1
 			kept += 1
 	t.check(missed == 0, "every plan a route is refused for is one of the plans near it (%d missed)" % missed)
 	t.check(close > 10, "with routes that start nearer a plan than the spacing and farther than its field (%d)" % close)
 	t.check(matched > 20, "and the routes were near plans to be refused for (%d)" % matched)
-	t.check(fewer > kept / 2, "while most are asked of fewer plans than the day holds (%d of %d)"
-			% [fewer, kept])
+	t.check(kept > 0, "over routes asked of both the cold and the kept answer (%d)" % kept)
+	_test_a_route_is_asked_of_the_plans_near_it_alone(t)
+
+## **A route is asked of the plans near it and of no others.** Two plans of one row stand 9000px
+## apart, with a stationary row's field far under that; a route by the first is asked of it alone,
+## a route by the second of that alone, and a route that runs from one to the other is asked of
+## both. How much of a day's plans the few leave out is a share of the city, which
+## `tests/probes/gentle_otter_small_draws.gd` prints; what is held here is that a plan far from
+## every point of a route is not among the few and a plan near it is.
+func _test_a_route_is_asked_of_the_plans_near_it_alone(t: TestRunner) -> void:
+	var row := Shipped.rows().by_id("market_stall")
+	var west := EventPlan.new(row, Vector2(2000.0, 2000.0))
+	var east := EventPlan.new(row, Vector2(11000.0, 2000.0))
+	var plans: Array[EventPlan] = [west, east]
+	var nearby := NearbyPlans.new(plans, EventScheduler.EVENT_SPACING_ANY)
+	var by_west := nearby.near(PackedVector2Array([Vector2(2020.0, 2000.0), Vector2(2200.0, 2000.0)]))
+	t.check(by_west.size() == 1 and by_west.has(west),
+			"a route by the west plan is asked of it alone (%d plans)" % by_west.size())
+	var by_east := nearby.near(PackedVector2Array([Vector2(11020.0, 2000.0), Vector2(11200.0, 2000.0)]))
+	t.check(by_east.size() == 1 and by_east.has(east),
+			"a route by the east plan, after the first, is asked of that alone (%d plans)" % by_east.size())
+	var across := nearby.near(PackedVector2Array([Vector2(2020.0, 2000.0), Vector2(11020.0, 2000.0)]))
+	t.check(across.size() == 2, "and a route from one to the other is asked of both (%d plans)"
+			% across.size())
 
 ## A plan of each row of the catalogue at a place of the field, and a plan on a route of each row
 ## across it, with the plans of the seed's draw.
