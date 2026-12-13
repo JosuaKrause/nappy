@@ -289,8 +289,8 @@ the kind is, what it holds, what to write instead and one example in the tree.
   world the camera shows is the same at several window sizes; or, where the reason is two settings
   kept in step, the relationship, naming both sides. *Example:* `display/window/stretch/aspect == "keep"`,
   whose reason is that every screen shows the same slice of the city, so a screen-edge badge comes down
-  at the same moment for everyone: `tests/test_danger.gd` resizes the root window to a wide, a tall and
-  a square-ish size and checks that the visible slice stays the one the viewport is built for, which
+  at the same moment for everyone: `tests/test_danger.gd` resizes the root window to a wide, a square-ish,
+  an ultra-wide and a portrait size and checks that the visible slice stays the one the viewport is built for, which
   fails with the aspect set to `"expand"`, where a headless run sees the difference.
 - **A copy of the code written out again, to check an optimization of it, restates the code unless it
   is independent.** A copy that follows the code whenever the code's behavior changes is two places to

@@ -187,7 +187,7 @@ func _test_a_car_sounding_its_horn_carries_its_own_mark(t: TestRunner) -> void:
 ## wide monitor see a coming thing sooner than a laptop does, taking its badge down earlier for
 ## nothing the player did — `"keep"` holds the viewport at a fixed 1280×720 and bars the rest, so
 ## what is out of sight is the same world for everyone. The check is the behavior, not the setting:
-## the root window is resized to a wide, a tall and a square-ish screen and the slice of the world it
+## the root window is resized to a wide, a square-ish, an ultra-wide and a portrait (tall) screen and the slice of the world it
 ## shows stays the one the viewport is built for (`"expand"` shows 1280x1280 at 1000x1000 and 1706x720
 ## at 2560x1080), and the window is put back as it was.
 func _test_the_screen_edge_is_the_same_size_for_everyone(t: TestRunner) -> void:
@@ -196,7 +196,8 @@ func _test_the_screen_edge_is_the_same_size_for_everyone(t: TestRunner) -> void:
 	var designed := Vector2(
 			ProjectSettings.get_setting("display/window/size/viewport_width"),
 			ProjectSettings.get_setting("display/window/size/viewport_height"))
-	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1000, 1000), Vector2i(2560, 1080)]:
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1000, 1000), Vector2i(2560, 1080),
+			Vector2i(720, 1280)]:
 		root.size = size
 		await t.get_tree().process_frame
 		await t.get_tree().process_frame
