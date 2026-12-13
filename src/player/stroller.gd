@@ -376,6 +376,9 @@ var _led_heading := Vector2.ZERO
 ## *not led* while her collision mask is away.
 var _led := false
 var _led_speed := 0.0
+## Whether she has taken a step since `reset_at()` put her down: moved by her own input or by
+## `lead()`. Her view's look-ahead is for where she is going, so it stays at nothing until then.
+var _has_stepped := false
 ## The collision mask she had before `lead()` took it away.
 var _mask_before_the_lead := 0
 ## Deflection from being walked into, decaying like any other velocity. Kept apart from
@@ -556,6 +559,7 @@ func _physics_process(delta: float) -> void:
 	_steering = input_dir
 
 	if input_dir != Vector2.ZERO:
+		_has_stepped = true
 		velocity = velocity.move_toward(input_dir * top_speed, Tuning.ACCELERATION * delta)
 		_turn_toward(input_dir.normalized(), delta)
 	else:
@@ -1055,9 +1059,13 @@ func _update_camera(delta: float) -> void:
 	_camera.offset = follow + shake
 	_shaken_by = shake
 
-## Where her walking follow's look-ahead comes to rest for the way she faces: `CAMERA_LOOK_AHEAD` px
-## ahead of her, squashed on the screen's up-down axis as the ground is.
+## Where her walking follow's look-ahead comes to rest: `CAMERA_LOOK_AHEAD` px ahead of her in the
+## way she faces, squashed on the screen's up-down axis as the ground is, and nothing while she has
+## not stepped since `reset_at()` (turning on the spot leads nowhere), so the view stands still on her
+## from the day's first frame and eases in on her first step.
 func _lead() -> Vector2:
+	if not _has_stepped:
+		return Vector2.ZERO
 	return Vector2(_facing.x, _facing.y * OBLIQUE_Y) * CAMERA_LOOK_AHEAD
 
 ## **Shakes her view a little for an explosion landing `share` of its full strength on her** (0
@@ -1072,6 +1080,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	_outright_moves += 1
 	velocity = Vector2.ZERO
 	_facing = look.normalized()
+	_has_stepped = false
 	_shove = Vector2.ZERO
 	_detained_for = 0.0
 	_alert = Alert.NONE
@@ -1101,10 +1110,10 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 		# The tick's place is where the camera now stands, limits and look-ahead as the camera applies
 		# them (it is asked to work its place out now), not where it was before she was put down.
 		_camera.force_update_scroll()
-		# The camera moves on its first tick by the look-ahead's first step toward the lead she faces.
-		var first_step := Vector2(_facing.x, _facing.y * OBLIQUE_Y).length() * CAMERA_LOOK_AHEAD \
-				* CAMERA_LOOK_AHEAD_EASE / float(Engine.physics_ticks_per_second)
-		_tick_place.hold_at(CameraTickPlace.screen_centre_of(_camera), first_step)
+		# She stands, so the look-ahead has no step to take on the camera's first tick: the view
+		# holds still until her first step, and a camera that then starts from rest is what
+		# `CameraTickPlace`'s growth already covers.
+		_tick_place.hold_at(CameraTickPlace.screen_centre_of(_camera))
 	# A reset has no preceding turn to preserve, so choose `look` directly instead of applying the
 	# moving-view hold from whichever direction the last day happened to finish facing.
 	_view_direction = _nearest_view_direction()

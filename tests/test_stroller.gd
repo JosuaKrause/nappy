@@ -34,6 +34,8 @@ func run(t: TestRunner) -> void:
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
 	await _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t)
+	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
+	await _test_her_view_leads_her_only_once_she_steps_off(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
 
@@ -401,15 +403,54 @@ func _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t: TestRunne
 	var camera := rig.get_node("Camera2D") as Camera2D
 	camera.make_current()
 	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
+	_steer(Vector2.RIGHT)
 	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
 	var across := camera.offset.x
 	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.DOWN)
+	_steer(Vector2.DOWN)
 	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
 	var down := camera.offset.y
+	_steer(Vector2.ZERO)
 	t.check(across > 0.0 and down > 0.0,
 			"her camera leads her along the way she faces (%.1f across, %.1f down)" % [across, down])
 	t.close_to(down, across * Stroller.OBLIQUE_Y,
 			"and down the screen by the squash the ground has, not the full distance", 0.01)
+	rig.free()
+
+## **The view stays centred on her while she stands at the start of a day**: put down facing south
+## (`reset_at()`, as the day does from its third on), with nothing pressed, the camera's look-ahead
+## is still nothing after the ticks it takes to settle, so nothing but her own step moves the view.
+## Turning her on the spot (another look handed to `reset_at()`) leads nowhere either.
+func _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.DOWN)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	t.check(camera.offset == Vector2.ZERO,
+			"she stands facing south and the view stays centred on her (offset %s)" % camera.offset)
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	t.check(camera.offset == Vector2.ZERO,
+			"and put down facing another way it stays centred (offset %s)" % camera.offset)
+	rig.free()
+
+## **Her first step of the day eases the look-ahead in**, toward where she faces and squashed up and
+## down the screen as the ground is, the same lead every walk settles on.
+func _test_her_view_leads_her_only_once_she_steps_off(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.DOWN)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	var standing := camera.offset
+	_steer(Vector2.DOWN)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	_steer(Vector2.ZERO)
+	t.check(standing == Vector2.ZERO and camera.offset.y > 0.0,
+			"the view is still while she stands and leads her once she steps (%s, then %s)" % [standing, camera.offset])
+	t.close_to(camera.offset.y, Stroller.CAMERA_LOOK_AHEAD * Stroller.OBLIQUE_Y,
+			"south by the look-ahead squashed up and down the screen", 0.01)
 	rig.free()
 
 ## `Tuning.PLAYER_BODY_RADIUS` is a copy of a number authored in the player's scene, and the rule

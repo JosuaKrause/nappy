@@ -965,8 +965,8 @@ opens it), with no flag.
   facing south with her camera on her and no look-ahead (`Stroller.reset_at()`), and the line ends on
   that camera's screen centre, its limits applied: the hand-back frame does not move, and the view is
   centred on the spot she appears at (the next bullet), with no look-ahead ahead of her toward the
-  route. The camera then follows her first steps as it follows any, its look-ahead easing toward the
-  way she goes.
+  route. The camera then follows her first steps as it follows any, its look-ahead easing in on her first
+  step toward the way she goes.
 - **Her door opens, she steps out, and the door shuts** (inbox #2081 in dappled-otter). When the camera
   arrives, her street door shows its open picture (`City.HomeDoor.swing_open()`) and the view holds
   on it, she not yet shown; then she is shown just below it (the next bullet), with the door open,
@@ -1054,7 +1054,8 @@ opens it), with no flag.
   overshoot) and she is turned after about a second. The day's clock runs through it and the camera
   follows it. A skip of the opening shot hands her to the same walk. The developer's `--spawn`
   starts her elsewhere and the walk is left out. Every other day she stands where she appeared, facing
-  south, and the view's look-ahead eases in as it does on any day.
+  south, and the view's look-ahead stays at nothing while she stands, so the view holds still, centred on her;
+  it eases in on her first step (turning on the spot is not one), as it does on days 1 and 2.
 - **The day does not run during the shot.** She is handed to the day as she steps out, so the clock, the
   save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
   shot, because no HUD line's clock runs while the tree is paused.
