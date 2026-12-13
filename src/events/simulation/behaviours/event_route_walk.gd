@@ -227,9 +227,12 @@ func _goes_on() -> bool:
 
 ## Its own state for a plan carried out of the world: how long it has stood to look at her, so a dog
 ## walker streamed out mid-stand finishes the rest of it and one streamed out after it does not stand again.
+## A walk that has not stood keeps nothing.
 ##
 ## Overrides EventBehaviour.save.
 func save() -> Dictionary:
+	if _stood_for == 0.0:
+		return {}
 	return {"stood_for": _stood_for}
 
 ## Puts back what `save()` gave.
