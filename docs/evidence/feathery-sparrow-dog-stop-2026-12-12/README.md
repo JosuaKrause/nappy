@@ -1,7 +1,7 @@
 # feathery-sparrow: the first dog walker stops to look at the pram (2026-12-12)
 
 ## Where
-Built code: commit 14a323d7e46ccfbdcb3aa440d6d09cb0762453e9, branch `game-feathery-sparrow-tutorial-dog-stop`, from main `2eb15ad53`.
+Built code: commit 14a323d7e46ccfbdcb3aa440d6d09cb0762453e9 (`refs/pull/2150/head`), branch `game-feathery-sparrow-tutorial-dog-stop`, from main `2eb15ad53`.
 The "main" column is the design's recorded outputs of main `2b9ce6ace`; `src/`, `tests/` and `tools/` are identical between that commit and `2eb15ad53` (`git diff` is empty), so they stand for main.
 
 ## Why
