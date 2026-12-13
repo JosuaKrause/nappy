@@ -1,6 +1,8 @@
 """tools/test-churn.py against a scratch git repository, never this one's history."""
 
+import datetime
 import importlib.util
+import re
 import subprocess
 import sys
 import tempfile
@@ -28,14 +30,14 @@ class Repo:
         done = subprocess.run(["git", *env, *args], cwd=self.root, check=True, capture_output=True, text=True)
         return done.stdout
 
-    def commit(self, *names: str, text: str = "x\n") -> None:
+    def commit(self, *names: str, text: str = "x\n", subject: str = "c") -> None:
         for name in names:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("a") as f:
                 f.write(text)
         self.git("add", "-A")
-        self.git("commit", "-q", "-m", "c")
+        self.git("commit", "-q", "-m", subject)
 
 
 class TestChurnTests(unittest.TestCase):
@@ -44,9 +46,12 @@ class TestChurnTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.repo = Repo(Path(scratch.name))
 
+    def report(self, mass: int = 50, exclude: str | None = None, since: str | None = None) -> Any:
+        start = tool.window_start(None if since else 90, datetime.date.fromisoformat(since) if since else None)
+        return tool.measure(start, 0.1, mass, self.repo.root, re.compile(exclude) if exclude else None)
+
     def rows(self, mass: int = 50) -> dict[str, Any]:
-        rows, _, _, _ = tool.measure(90, 0.1, mass, self.repo.root)
-        return {r.test: r for r in rows}
+        return {r.test: r for r in self.report(mass).rows}
 
     def test_a_test_is_counted_against_the_module_it_is_named_for(self) -> None:
         self.repo.commit("src/a/thing.gd", "tests/test_thing.gd")
@@ -125,8 +130,8 @@ class TestChurnTests(unittest.TestCase):
         self.repo.commit("src/thing.gd", "tests/test_thing.gd", *[f"docs/{i}.md" for i in range(5)])
         self.assertEqual(self.rows(mass=4)["tests/test_thing.gd"].test_commits, 0)
         self.assertEqual(self.rows(mass=50)["tests/test_thing.gd"].test_commits, 1)
-        _, _, dropped, counted = tool.measure(90, 0.1, 4, self.repo.root)
-        self.assertEqual((dropped, counted), (1, 0))
+        window = self.report(mass=4).window
+        self.assertEqual((window.mass, len(window.commits)), (1, 0))
 
     def test_a_pull_request_merged_with_a_merge_commit_counts_once(self) -> None:
         self.repo.commit("src/thing.gd", "tests/test_thing.gd")
@@ -147,6 +152,46 @@ class TestChurnTests(unittest.TestCase):
         rows = self.rows()
         self.assertEqual(rows["tools/test_do_it.py"].modules, ("tools/do-it.py",))
         self.assertEqual(rows["tools/test_orphan.py"].pairing, "none")
+
+    def test_a_commit_whose_subject_matches_is_left_out_of_every_count(self) -> None:
+        self.repo.commit("src/thing.gd", "tests/test_thing.gd", subject="[tests] conversion of every suite (a)")
+        self.repo.commit("tests/test_thing.gd", subject="[tests] a new case")
+        report = self.report(exclude=r"conversion of every suite")
+        row = {r.test: r for r in report.rows}["tests/test_thing.gd"]
+        self.assertEqual((row.test_commits, row.module_commits, report.window.excluded), (1, 0, 1))
+        self.assertEqual(self.rows()["tests/test_thing.gd"].test_commits, 2)
+
+    def test_a_window_starting_after_a_date_leaves_out_the_commits_before_it(self) -> None:
+        self.repo.commit("tests/test_thing.gd")
+        today = datetime.date.today()
+        self.assertEqual(self.report(since=today.isoformat()).rows[0].test_commits, 1)
+        self.assertEqual(self.report(since=(today + datetime.timedelta(days=2)).isoformat()).rows[0].test_commits, 0)
+
+    def test_since_and_days_together_start_at_the_later_of_the_two(self) -> None:
+        now = datetime.datetime.now().astimezone()
+        long_ago = datetime.date.today() - datetime.timedelta(days=400)
+        self.assertLess(abs(tool.window_start(10, long_ago) - (now - datetime.timedelta(days=10))).total_seconds(), 5)
+        self.assertEqual(tool.window_start(None, long_ago).date(), long_ago)
+
+    def test_a_commit_that_touched_a_flagged_test_is_classified(self) -> None:
+        self.repo.commit("src/thing.gd", "tests/test_thing.gd", "tests/test_other.gd", text="x\n")
+        body = "func test_a() -> void:\n\tpass\nconst SEED := 7\nvar golden_walk = 3\nvar x == 3\n"
+        self.repo.commit("tests/test_thing.gd", text=body, subject="a new case")
+        report = self.report()
+        report.rows[:] = [r for r in report.rows if r.test == "tests/test_thing.gd"]
+        flagged = [c for c in tool.classify(report, self.repo.root) if c.commit.subject == "a new case"]
+        self.assertEqual(len(flagged), 1)
+        c = flagged[0]
+        self.assertEqual((c.flagged, c.test_files, c.test_lines), (("tests/test_thing.gd",), 1, 5))
+        self.assertEqual((c.funcs_added, c.funcs_removed, c.seeds), (1, 0, 2))
+
+    def test_a_removed_function_is_counted(self) -> None:
+        self.repo.commit("tests/test_thing.gd", text="func test_a() -> void:\n\tpass\n")
+        (self.repo.root / "tests/test_thing.gd").write_text("pass\n")
+        self.repo.git("add", "-A")
+        self.repo.git("commit", "-q", "-m", "drops it")
+        sha = self.repo.git("rev-parse", "HEAD").strip()
+        self.assertEqual(tool.patch_counts(sha, ["tests/test_thing.gd"], self.repo.root), (0, 1, 0))
 
 
 if __name__ == "__main__":
