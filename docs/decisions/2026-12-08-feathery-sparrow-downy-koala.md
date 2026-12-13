@@ -25,6 +25,9 @@ The line follower reads for 1.5 s (`WALK_REACT=1.5`), the standing reader stands
 | His thought moves | only the six late sends | - | the six, 7.6 s to 5.3 s |
 | The stall's thought differs | only where the send moved | - | seeds 1179, 1197, 1210 (4.0 s to 3.7 s) |
 | 3a Walks on which the stall's thought stands 3.7 s or more, of 439 | as many as main | 436 (334 at 4.0 s, 102 at 3.7 s) | 436 (331 at 4.0 s, 105 at 3.7 s) |
+| Instant walkers, seeds 1 to 30 (90 walks) | same lists, no keep away of his after his cross | - | lists the same on all 90; his thought comes down 0.4 to 0.5 s later on the 30 line walks |
+| Whole-walk noise of the instant walkers, seeds 1 to 30 | as main | LINE 33.0 a second on 30 of 30, CROSSING 33.0 on 30, HIS 0.0 on 30 | the same |
+| Day 2, seeds 1 to 150, both walks | thought lists not below main | - | every list and every second equal to main on 300 walks |
 
 **Gate 3a is restated as "the stall's thought stands 3.7 s or more on as many walks as main"** (the orchestrator's pick, open to overturn), in place of the plan's "3.8 s or more on at least 400": main itself stands 4.0 s on 334 walks, 3.7 s on 102 and 1.2 to 1.6 s on 3, so 3.8 s is not a floor main keeps, and 436 of 439 walks stand 3.7 s or more on main and on the build. The stall's thought is not unchanged walk for walk: on seeds 1179, 1197 and 1210 it comes down 0.3 s earlier (3.7 s, not 4.0 s). Those three are late sends on main, and his thought is on time on the build: it goes up at 5.3 s and takes the stall's thought down then, as it does on the 102 ordinary walks that stand 3.7 s on main.
 
@@ -34,6 +37,8 @@ With the joystick scheme's covered corners handed to the events (`WALK_TOUCH=1`)
 
 ## What is not known
 
+- **The windowed runs are not repeatable to the second.** Of the twelve game runs of the earlier entry on main and the built code, ten have the same lines or differ by 0.1 to 0.4 s; day 1 seed 5152 has *cross the street* at 18.7 s built and 21.2 s on main. Traced (`extra/seed-5152-trace.txt` of the evidence folder): the thought goes up when she is back on the route's corridor beside a van, and the crowd holds her there 3 s longer or not; the same command on the built code gave 18.7, 18.1 and 21.2 s, main 21.2 s four times, and with the send reverted or the stop set to 0 the thought is at 18.1 s or absent. It is the crowd's landing after the stop moves when he meets her, not a path of the send or the stop that the thought reads.
+- The seed-1108 burst (`bursts/s1108-line`) shows the man with the leash at the top edge beside the scaffolding, head to about the waist, from about frame 25 to the end; the seed-1 burst shows no frame of him. The whole-walk noise counts the peak only and from his thought, not the seconds over the decay.
 - The seed-6 bursts on the built code (`bursts/s6-hold`, `bursts/s6-follow` of the evidence folder) are for a person to judge: a still cannot show a man standing.
 - **The after-landing case is not answered.** The probe's reader stops at her landing; a follower who crosses as told, lands and walks on along her route meets him on the far sidewalk. The stop is spent by then (he stands once).
 - Day 1 only: days 2 to 14 and the walk home are untouched and not measured here.

@@ -63,6 +63,9 @@ extends RefCounted
 ## by the watcher's own test (`CrossStreetWatcher._is_shut_by_a_body()`, redone here since the thought carries no thing).
 ## `BLOCKEDSUMMARY` counts the walks by the row asking for the first such thought of each.
 ##
+## `WHOLEPEAK` (feathery-sparrow): on any walk, his loudest noise on her at any tick from the second his *cross* thought goes up to the end of the walk, whether or not she
+## crosses, so the walker who keeps to the line is read at his pass.
+##
 ## `REACH` (feathery-sparrow): on a `CROSSING` walk, from the second the dog walker's *cross* goes up, how far off the crosswalk's stripes
 ## are, whether his noise (`EventInstance.loudest_at()`, over zero) is on her then, the seconds she takes to reach the stripes and
 ## whether his noise is on her there, and the seconds to land on the far sidewalk: the plan's test of whether she can reach the
@@ -404,6 +407,8 @@ class Walk:
 	var _mark := -1.0
 	var _dog_sent := {}
 	var _peak := 0.0
+	## His loudest noise on her at any tick from the second his *cross* thought goes up to the end of the walk, for `WHOLEPEAK`.
+	var _whole_peak := 0.0
 	var _stripes_at := Vector2.INF
 	var _landing_at := Vector2.INF
 	var _reach := {}
@@ -592,6 +597,7 @@ class Walk:
 			print("BUBBLES %s: %d lines, walked %.1f s" % [_tag(), _lines.size(), _clock])
 			for line in _lines:
 				print("  %s" % line)
+		print("WHOLEPEAK %s: his loudest on her at any tick from his thought to the end of the walk %.1f a second (the walking decay is %.1f)" % [_tag(), _whole_peak, Tuning.EXCITEMENT_DECAY_WALKING])
 		print("SHOWS %s: %s" % [_tag(), " | ".join(_shows)])
 		print("PICTURES %s: %s" % [_tag(), " | ".join(_pictures)])
 		var result := _report()
@@ -1000,6 +1006,8 @@ class Walk:
 			print("DOGTHOUGHT %s: %s at %.1f, he is %.0f px away, her tile %s; the nearest market stall is %.0f px away, %.0f px %s along her heading" % [
 					_tag(), about, _clock, gap, _map.world_to_tile(_player.global_position), nearest_stall, absf(stall_along),
 					"ahead" if stall_along > 0.0 else "behind"])
+		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and _dog_id == 0:
+			_dog_id = thing
 		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and not _crossed_at_the_dog_walker \
 				and _mode != WalkThoughtsBySeed.Mode.LINE:
 			_crossed_at_the_dog_walker = true
@@ -1075,10 +1083,13 @@ class Walk:
 		if _react_at >= 0.0 and _clock >= _react_at:
 			_react_at = -1.0
 			_begin_the_crossing()
-		if _dog_id != 0 and not _reach.has("landed"):
+		if _dog_id != 0:
 			var dog_now := instance_from_id(_dog_id) as EventInstance
 			if dog_now != null:
-				_peak = maxf(_peak, dog_now.loudest_at(_player.global_position))
+				var loud := dog_now.loudest_at(_player.global_position)
+				_whole_peak = maxf(_whole_peak, loud)
+				if not _reach.has("landed"):
+					_peak = maxf(_peak, loud)
 		if _reach.is_empty() or _reach.has("landed"):
 			return
 		if _dogs_noise_on_her() and not _reach.has("field_first"):
