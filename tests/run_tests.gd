@@ -314,12 +314,18 @@ func _matches(file: String, filters: PackedStringArray) -> bool:
 
 # --------------------------------------------------------------- assertions ---
 
+## A failed check's message with the file name of the suite that is running before it, so a `FAIL`
+## line of a run of many suites says which suite failed (a sharded run prints them all together at
+## the end, with no suite's output beside them). Outside a suite there is no name to put before it.
+func _named(message: String) -> String:
+	return "%s: %s" % [_running, message] if not _running.is_empty() else message
+
 func check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:
-		failures.append(message)
+		failures.append(_named(message))
 
 func close_to(actual: float, expected: float, message: String, epsilon := 0.02) -> void:
 	checks += 1
 	if absf(actual - expected) > epsilon:
-		failures.append("%s (got %.4f, want %.4f)" % [message, actual, expected])
+		failures.append(_named("%s (got %.4f, want %.4f)" % [message, actual, expected]))

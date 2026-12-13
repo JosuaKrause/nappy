@@ -40,6 +40,8 @@ shard is dropped. The runner prints a `QUIT` line naming the suite that was runn
 timing line). `tests/runner_fixtures/quits_the_tree.gd` proves it, and a suite that drives code
 which quits (as `RouteRig` does) uses a stand-in that does not (`tests/route_rig_no_quit.gd`).
 
+**A failed check's `FAIL` line starts with the file name of the suite that was running** (`FAIL  test_run_flow.gd: message`, after a `[pass K/N] ` tag in a repeated run), so the list a sharded run prints at its end says which suite failed with no rerun. `tests/runner_fixtures/failing_check.gd` proves it, and CI's step "A failed check must name its suite" runs it.
+
 **A suite that fails to parse is a named `FAIL` line and a normal exit, not a hang.** `_discover`
 loads every suite before running any, but `load()` on a broken suite returns a `GDScript`
 that `can_instantiate()` refuses, and `_ready()` checks that before calling `.new()`. A suite that
