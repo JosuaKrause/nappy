@@ -13,9 +13,20 @@ extends RefCounted
 ## then `EventManager.setup()`, as the escape's building is set up), so its own tick hands every
 ## instance where she is, steps them, starts the hold and releases it, and hers runs the input
 ## lock down and moves her camera; a finger is a touch pushed through the viewport. The
-## street-door rigs further down stand a real city's door and let its manager tick as well, with
-## her moved in each tick. Door bodies are stood as a scene recipe's walk stands its plans
-## (`EventManager.start_recipe()`), all of a case's at once.
+## street-door rigs further down stand a door laid by hand on drawn streets (`DrawnStreetMap`),
+## in a real `City`, and let its manager tick as well, with her moved in each tick; so do the
+## gate's cases, a real `City` on drawn streets handed a gate. Door bodies are stood as a scene
+## recipe's walk stands its plans (`EventManager.start_recipe()`), all of a case's at once.
+##
+## **Generated cities, each for a stated reason**: the planner's own rules (`RegionPlanner`: every
+## door's three bodies, each on its own segment, the boom across the carriageway, nothing the day
+## places inside a door's gap, where `--spawn door` and `--spawn event` stand her) are guarantees of
+## every city the generator makes, asserted over the four cities of `_maps`, since the planner
+## cuts the doors out of the whole street network and the regions the walls make of it, which no
+## drawn street holds; and the one case that asks the city's own dawn
+## (`_test_the_manager_actually_places_the_door_structure()`) stands the manager on the door plan the
+## dawn grew, because that the dawn hands its plans on is the wiring it holds. No case rests on a
+## city that happens to lay a door in a place: the gate's and the street door's cases lay theirs.
 
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HaloRig := preload("res://tests/halo_rig.gd")
@@ -1994,7 +2005,7 @@ func _test_the_chatting_mother_still_detains_once(t: TestRunner) -> void:
 ## machinery `_test_a_car_can_always_stop_for_a_zebra_it_can_see` trusts for the zebra. Reports the
 ## stop duration and the pass, per the milestone's own request.
 func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map: CityMap = DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -2062,11 +2073,12 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 ## comes to a stop at the gate's line, and the boom is up the whole way and never lowers. A gate
 ## that does hold cars is the case above, so the two cannot both pass unless the crowd asks the gate.
 ##
-## **Why a real city: this is the crowd's own gate handling** (`Crowd.set_gates()` and
+## **Why a real `City`: this is the crowd's own gate handling** (`Crowd.set_gates()` and
 ## `_stop_for_gates()`) with the real traffic of the spine, whose cars a hand-built crowd cannot
-## stand in for.
+## stand in for; on drawn streets, whose spine and lanes are the lattice's own, since the gate asks
+## nothing of the city but its traffic.
 func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map: CityMap = DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -2265,7 +2277,7 @@ func _bounds_of(outline: PackedVector2Array) -> Rect2:
 ## and lowers it the moment the road and she are both clear. Driven by the crowd's own rig tick,
 ## `Crowd.step()`, which runs it with the rest of the tick's first half.
 func _test_the_arm_never_comes_down_on_her(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map: CityMap = DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -2325,54 +2337,37 @@ func _test_a_raised_boom_does_not_open_the_checkpoint_for_her(t: TestRunner) -> 
 
 # ------------------------------------------------------------------ under the boom ---
 
-## A real street door — its gate and the two huts on its line, from `RegionPlanner.plan_day()`
-## on a door day, the first or, with `along`, the first on a street running that way — stood up
-## live in a real `City`'s manager, with a real stroller. A real city because what a walk under
-## the boom sets off is added to it like any unplanned event, and asks its map for walkable
-## ground.
+## A street door on drawn streets (`DrawnStreetMap`) — its gate and the two huts on its line, laid
+## the way `RegionPlanner._add_door_bodies` lays one (read off a generated city's door: the gate
+## on the middle of the carriageway, a hut a tile and a half either side of it across the street,
+## all three facing along the street) — stood up live in a real `City`'s manager, with a real
+## stroller. A real city because what a walk under the boom sets off is added to it like any
+## unplanned event, and asks its map for walkable ground. The door is on an east-west street, or on
+## a north-south one where `along` runs up or down.
 func _street_door_rig(t: TestRunner, along := Vector2.ZERO) -> Dictionary:
-	var day := Tuning.REGION_WALL_FIRST_DAY
-	var map := CityGenerator.generate(BASE_SEED)
+	var map: CityMap = DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, run, map)
-	_repaint_for(map, day)
-	var plan := RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day),
-			RouteTree.for_day(map, day, null))
-	t.check(not plan.gate_states().is_empty(),
-			"day %d on seed %d has a street door" % [day, BASE_SEED])
-	var gate: EventInstance = null
-	var state: GateState = null
+	var north_south := absf(along.y) > absf(along.x)
+	var axis := Vector2.DOWN if north_south else Vector2.RIGHT
+	var across := Vector2(-axis.y, axis.x)
+	var gate_at := STREET_DOOR_ON_A_NORTH_SOUTH_STREET if north_south else STREET_DOOR_ON_AN_EAST_WEST_STREET
+	t.check(map.is_walkable(map.world_to_tile(gate_at + across * STREET_DOOR_HUT_OFFSET)),
+			"the door's huts stand on the sidewalks either side of its carriageway")
+	var state := GateState.new(gate_at)
+	var gate_plan := _door_plan("checkpoint_gate", gate_at, axis, state)
+	var hut_plans: Array[EventPlan] = [
+		_door_plan("checkpoint_hut", gate_at - across * STREET_DOOR_HUT_OFFSET, axis),
+		_door_plan("checkpoint_hut", gate_at + across * STREET_DOOR_HUT_OFFSET, axis)]
+	var bodies: Array[EventPlan] = [gate_plan]
+	bodies.append_array(hut_plans)
+	_stand(RunCity.events(city), bodies)
+	var gate := RunCity.events(city).event_of(gate_plan)
 	var huts: Array[EventInstance] = []
-	# The first door, or with `along` the first on a street running that way.
-	for door_state in plan.gate_states():
-		for body in plan.door_plans():
-			if state == null and body.gate() == door_state \
-					and (along == Vector2.ZERO or absf(body.faces().dot(along)) >= 0.99):
-				state = door_state
-	if state != null:
-		# The planner's own plans, with their facing and the door's shared boom state, taken as a
-		# door day takes them: the gate's and the two huts on its line, in one walk.
-		var gate_plan: EventPlan = null
-		for body in plan.door_plans():
-			if body.gate() == state:
-				gate_plan = body
-		var hut_plans: Array[EventPlan] = []
-		if gate_plan:
-			for body in plan.door_plans():
-				# This door's own two: another door further along the same line is another street's.
-				if body.row_id() == "checkpoint_hut" and absf(
-						(body.placed_at() - gate_plan.placed_at()).dot(body.faces())) <= 1.0 \
-						and body.placed_at().distance_to(gate_plan.placed_at()) \
-								<= Tuning.STREET_WIDTH * Tuning.TILE_SIZE:
-					hut_plans.append(body)
-			var bodies: Array[EventPlan] = [gate_plan]
-			bodies.append_array(hut_plans)
-			_stand(RunCity.events(city), bodies)
-			gate = RunCity.events(city).event_of(gate_plan)
-			for body in hut_plans:
-				huts.append(RunCity.events(city).event_of(body))
+	for body in hut_plans:
+		huts.append(RunCity.events(city).event_of(body))
 	var stroller := _real_stroller(t)
 	# Only the tests move her.
 	stroller.set_physics_process(false)
@@ -2381,6 +2376,15 @@ func _street_door_rig(t: TestRunner, along := Vector2.ZERO) -> Dictionary:
 	t.check(gate != null and huts.size() == 2,
 			"the rig stood a gate and the two huts on its line (%d huts)" % huts.size())
 	return {"city": city, "gate": gate, "huts": huts, "stroller": stroller, "state": state}
+
+## The middle of the carriageway of the east-west street whose rows are 28 to 33, in the span of
+## tiles 34 to 41 between two junction boxes, and of the north-south street whose columns are the
+## same, in the same span of rows: where `_street_door_rig()` lays a door's gate.
+const STREET_DOOR_ON_AN_EAST_WEST_STREET := Vector2(1232.0, 992.0)
+const STREET_DOOR_ON_A_NORTH_SOUTH_STREET := Vector2(992.0, 1232.0)
+## How far either side of the gate, across its street, a hut of the door stands: a tile and a half
+## short of the street's kerbs.
+const STREET_DOOR_HUT_OFFSET := 64.0
 
 func _free_street_door_rig(rig: Dictionary) -> void:
 	(rig["stroller"] as Stroller).free()

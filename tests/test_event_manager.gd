@@ -12,9 +12,11 @@ extends RefCounted
 ## stand it on the seed's generated map, whose day the dawn plans; the one case that asks the
 ## city's own dawn (`City.start_day()`) stands it in a city, because it is the dawn there that
 ## grows the route tree and holds the closures the manager's walk must be. No other case builds a
-## city. Two cases run after the others on the generated map: the cyclist's warning, which
-## stands a manager of its own, and the parked fire engine's route guarantee, which builds no
-## manager and reads the map's street network. The last case asks the spawner
+## city. Two cases run after the others on drawn streets: the cyclist's warning, which stands a
+## manager of its own on `StreetMap.full()`, and the parked fire engine's route guarantee, which
+## builds no manager and reads the street network of a drawn map with her home and two parks
+## (`DrawnStreetMap`), so no city is searched for whose arterial and kerbs are as they need. The
+## last case asks the spawner
 ## (`EventSpawner.as_warned()`) of each catalogue row and builds nothing: no suite is the
 ## spawner's, and the spawner is one of the manager's parts, so its question is held here.
 ##
@@ -24,10 +26,6 @@ extends RefCounted
 
 const Rig := preload("res://tests/event_manager_rig.gd")
 const STEP := 1.0 / 60.0
-## The city of the two cases that walk her arterial's sidewalk and park an engine at its kerbs: each
-## holds only in a city whose arterial and kerbs are as it needs, so the seed is read again whenever
-## the generator changes what a city is.
-const ARTERIAL_CITY_SEED := 4244
 
 var _stage: Rig.Stage
 
@@ -1132,9 +1130,9 @@ func _live(plan: EventPlan) -> EventInstance:
 ## screen turning off the warning ... they jump around wildly"; busy-quail, inbox #569: "1s warning
 ## should be enough".)*
 ##
-## On the real map, with the warning held the way `EventManager` holds one (`warn_first()`,
-## `WarningBoard.run()`) and read by a real `DangerEdge`, while she walks up her sidewalk and steps
-## out onto the carriageway and back:
+## On drawn streets (`StreetMap.full()`), with the warning held the way `EventManager` holds one
+## (`warn_first()`, `WarningBoard.run()`) and read by a real `DangerEdge`, while she walks up her
+## sidewalk and steps out onto the carriageway and back:
 ##
 ## - **the badge is up with nothing in the world**, for no more than `Tuning.WARNING_ALONE_MAX`;
 ## - **the badge holds still**: its place keeps the same offset from her every frame, so it moves
@@ -1152,7 +1150,7 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	var def := Shipped.rows().by_id("cyclist")
 	t.check(def.warned_for() <= Tuning.WARNING_ALONE_MAX,
 			"his badge is up alone for %.2fs, at most %.2fs" % [def.warned_for(), Tuning.WARNING_ALONE_MAX])
-	var map := Rig.MapCache.of(ARTERIAL_CITY_SEED)
+	var map := StreetMap.full()
 	# Her own kerb-side sidewalk beside the arterial, walking north from a point where the place just
 	# out of sight ahead of her is on a sidewalk too rather than in the carriageway of a cross street.
 	var her := CrowdLanes.arterial_pavement(map)
@@ -1324,16 +1322,20 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 ## **The route-redundancy guarantee with it parked** (the **city** skill: a day leaves distinct
 ## routes from home to its calm areas, counted as a max flow, `StreetNetwork.route_count()`). The
 ## engine parks on the carriageway's near tile across from the fire
-## (`CityMap.kerb_across_from()`), its body a capsule along the street. On a real
-## city, at every such kerb tried, every tile the body overlaps at all is blocked; the street it
-## stands in counts as closed unless a way along it past the body is left inside its own corridor;
-## and every calm area must keep as many distinct routes from home, up to two, as it had without
+## (`CityMap.kerb_across_from()`), its body a capsule along the street. On a drawn map with her home
+## and two parks, at every such kerb tried, every tile the body overlaps at all is blocked; the
+## street it stands in counts as closed unless a way along it past the body is left inside its own
+## corridor; and every calm area must keep as many distinct routes from home, up to two, as it had without
 ## it. The same check run with a body the street's whole width finds the street closed, which is
 ## what shows it can fail; the lattice leaves every calm area its routes past most single closed
 ## streets, so the count of routes lost is reported for it rather than required.
 func _test_a_parked_body_closes_no_street(t: TestRunner) -> void:
-	var map := Rig.MapCache.of(ARTERIAL_CITY_SEED)
+	var parks: Array[Vector2i] = [Vector2i(1, 1), Vector2i(8, 8)]
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], Vector2i(3, 3), parks)
 	var kerbs := _kerbs(map)
+	t.check(ClosurePlanner.calm_areas(map).size() == parks.size(),
+			"the drawn parks are the city's calm areas to keep a route to (%d)"
+			% ClosurePlanner.calm_areas(map).size())
 	t.check(kerbs.size() >= 20, "enough kerbs were tried (%d)" % kerbs.size())
 	var truck := Shipped.rows().by_id("fire_truck").ground_shape()
 	var lost := _routes_lost(map, kerbs, truck)
