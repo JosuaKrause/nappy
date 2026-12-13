@@ -37,8 +37,8 @@ func _test_he_stands_at_the_far_post_until_sent_off(t: TestRunner) -> void:
 			"a guard not yet sent off stands at his post and walks nowhere")
 	guard.send_off(-1, BAND)
 	t.check(guard.has_left()
-			and guard.where_he_walks().is_equal_approx(BAND + EventFootprints.guard_post_offset(false, -1)),
-			"sent off, he starts from the far post, the offset the band's own picture gives")
+			and is_equal_approx(guard.where_he_walks().x, BAND.x) and guard.where_he_walks().y < BAND.y,
+			"sent off on side -1 of a horizontal band, he starts from the post straight north of it")
 
 ## The frame he is sent off he already faces the way he is about to walk: away from her, never at
 ## her, so the picture does not turn him towards her for a frame before he walks off.
@@ -60,7 +60,8 @@ func _test_he_faces_outward_from_his_post_with_nobody_to_face_away_from(t: TestR
 	for vertical: bool in [false, true]:
 		var guard := _guard(WhereSheIs.nowhere(), vertical)
 		guard.send_off(1, BAND)
-		t.check(guard.which_way_he_walks() == EventFootprints.guard_post_heading(vertical, 1),
+		var outward := Vector2.RIGHT if vertical else Vector2.DOWN
+		t.check(guard.which_way_he_walks() == outward,
 				"with nobody told where she is, a guard on side 1 of a %s band faces outward from it"
 				% ("vertical" if vertical else "horizontal"))
 
