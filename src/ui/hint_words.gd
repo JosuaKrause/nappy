@@ -10,10 +10,9 @@ extends RefCounted
 ## (`Texts.THING_NAMES`) and, where it is loud, the sound it makes (`Texts.THING_SOUNDS`), so that no two things
 ## say a line alike and no line says a case without a thing; a thing she has no name for says nothing.
 ##
-## **A line is true whenever it is said, as the arrow is**: the one hint whose line names a way, the
-## wrong way on day 1, names it only when handed one, and names the arrow's own way, which is the
-## way the player sees it on every presentation, since the HUD turns with the world. A hint with no
-## arrow says its line with no direction.
+## **A line is true whenever it is said**: no line names a way or a place she could not know, so the wrong way
+## on day 1 says only that this is not right (while its arrow is up) or what she is after (once the arrow is
+## off), whichever way the arrow points.
 ## An id no hint has says nothing.
 
 ## What each hint says, by id, for a hint that has one line whatever its arrow does.
@@ -49,8 +48,7 @@ func line_for(hint: StringName, direction: Vector2i, about := &"", called := &""
 	if hint == HintKind.id_of(HintKind.Kind.TURN_BACK):
 		return Texts.THOUGHT_BLOCKED if direction == Vector2i.ZERO else Texts.THOUGHT_BLOCKED_GO_BACK
 	if hint == HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE):
-		var way := _way(direction)
-		return Texts.THOUGHT_WRONG_WAY_NO_ARROW if way == "" else Texts.THOUGHT_WRONG_WAY % way
+		return Texts.THOUGHT_WRONG_WAY if _is_an_arrow(direction) else Texts.THOUGHT_WRONG_WAY_NO_ARROW
 	if hint == HintKind.id_of(HintKind.Kind.WALK_THROUGH_HUT):
 		return _doors.get(called, "")
 	return _plain.get(hint, "")
@@ -95,15 +93,6 @@ func _about_a_thing(about: StringName, called: StringName) -> String:
 		return ""
 	return line.substr(0, 1).to_upper() + line.substr(1)
 
-## How the wrong-way line says `direction`, "" for none or for a direction that is not one of the four.
-func _way(direction: Vector2i) -> String:
-	match direction:
-		Vector2i.LEFT:
-			return Texts.THOUGHT_LEFT
-		Vector2i.RIGHT:
-			return Texts.THOUGHT_RIGHT
-		Vector2i.UP:
-			return Texts.THOUGHT_UP
-		Vector2i.DOWN:
-			return Texts.THOUGHT_DOWN
-	return ""
+## Whether `direction` is one of the four ways an arrow points on the screen.
+func _is_an_arrow(direction: Vector2i) -> bool:
+	return direction in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
