@@ -13,20 +13,25 @@ extends RefCounted
 ## shouting on the street she walks (whose siting `tests/test_day6_yeller_met.gd` holds).
 ##
 ## **Why `_a_mark_puts_a_place_on_her_route` builds a real `City`, the event manager and the
-## resistance director, on a generated city:** the guarantee is the hand-off between the three, and it
-## exists nowhere else, and the mark's place, the route she walks and the ground it runs along are
-## the generator's (the fronts, the alleys and the block plans the director picks from; a map of
-## streets alone boots a day whose mark has nowhere to go). The city and the run's seed are not
-## picked for what they lay: the case holds on any of them. The director's reading of a mark rigs a bag (its run-log line), the events' walk sites what
-## the bag draws on the route she walks, and the city streams the place in once she walks to it;
-## a stand-in for any one of them would hand the others back the answer the case asks whether they
-## agree on. No other case builds a city. The cases that walk the director take drawn streets to
-## walk on (`DrawnStreetMap`) and the day's moments as recorded off a real day (`tests/fixtures/route_bag_moments.gd`,
-## which says how they were read): the scheduler's dawn is not this suite's subject.
+## resistance director:** the guarantee is the hand-off between the three, and it exists nowhere else.
+## The director's reading of a mark rigs a bag (its run-log line), the events' walk sites what the bag
+## draws on the route she walks, and the city streams the place in once she walks to it; a stand-in
+## for any one of them would hand the others back the answer the case asks whether they agree on.
+## The city is drawn (`DrawnStreetMap`: her home, an alley the mark runs along and a swing park), since
+## the case needs a mark's alley, a way home to it and ground to site a place on, and no generator's
+## city; the run's seed is not picked for what it lays. No other case builds a city. The cases that
+## walk the director take drawn streets to walk on and the day's moments as recorded off a real day
+## (`tests/fixtures/route_bag_moments.gd`, which says how they were read): the scheduler's dawn is not
+## this suite's subject.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
-## The seed of the generated city the mark case stands on.
+## The seed of the streams the mark case draws its day from.
 const SEED := 4245
+## Her home's block, the block a chalk mark's alley runs through and a park block, on the drawn city
+## the mark case stands on (`DrawnStreetMap`).
+const HOME_BLOCK := Vector2i(2, 8)
+const MARK_ALLEY_BLOCK := Vector2i(6, 6)
+const SWING_PARK_BLOCK := Vector2i(2, 3)
 ## The run's seed under the mark case.
 const RUN_SEED := 2
 const STEP := 0.1
@@ -35,7 +40,7 @@ const STEP := 0.1
 ## off the arterial (the director asks the map where the home is and where the sidewalks run, and
 ## no case here reads anything else of a city).
 func _streets() -> CityMap:
-	return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], Vector2i(2, 8))
+	return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK)
 
 func run(t: TestRunner) -> void:
 	_test_a_bag_in_front_leaves_the_one_it_interrupted_as_it_was(t)
@@ -535,7 +540,8 @@ func _a_mark_puts_a_place_on_her_route(t: TestRunner, day: int, row: String, siz
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SEED))
+	RunCity.build(city, run, DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK, SWING_PARK_BLOCK,
+			[MARK_ALLEY_BLOCK]))
 	# What the events tell the run log: a place is put on her route when a line says so.
 	var put_down: Array[String] = []
 	RunCity.events(city).world.surroundings().tracing_to(RecordingTrace.new(put_down))

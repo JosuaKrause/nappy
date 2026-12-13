@@ -48,6 +48,9 @@ const REACTION := 2.0
 ## How far from the swing the suite's people stand at the most: half the distance past which she
 ## could not be watching (`Tuning.OUT_OF_SIGHT`), so a person sent off is walking, not gone.
 const PERSON_REACH := Tuning.OUT_OF_SIGHT * 0.5
+## How far inside the park's edge the busker of the tape-through-a-person case stands: nearer than
+## the walker reach (his body radius, half the tape's depth and a margin) the tape would go up through him.
+const PERSON_EDGE_INSET := 10.0
 
 ## Whether `_at_the_swing()` draws the four-block zone as the swing's park, and not the one-block park.
 var _four_blocks := false
@@ -81,6 +84,7 @@ func run(t: TestRunner) -> void:
 	_test_walking_out_from_the_swing_gets_her_out_in_time(t)
 	_test_a_taped_stretch_is_solid_and_no_tape_goes_up_through_her(t)
 	_test_no_tape_goes_up_through_the_pram(t)
+	_test_no_tape_goes_up_through_one_of_the_parks_people(t)
 	_test_the_parks_people_are_walked_out_through_the_gap(t)
 	_test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t)
 	_test_on_a_four_block_park_the_last_gap_waits_for_the_parks_people(t)
@@ -779,6 +783,41 @@ func _test_no_tape_goes_up_through_the_pram(t: TestRunner) -> void:
 			% through)
 	t.check(held == cases, "the gap she stands at stays open while she is there (%d of %d)"
 			% [held, cases])
+	_end(fixture)
+
+## **No tape goes up through one of the park's people.** A busker stands just inside the park's top
+## edge when the cordon starts, so the stretch of tape along that edge is the one his body is on until
+## the escort reaches him and walks him out: no stretch is taped while his body would overlap its
+## tape, whether he stands or walks, so the edge waits for him. (Her own body and the pram are the case above.)
+func _test_no_tape_goes_up_through_one_of_the_parks_people(t: TestRunner) -> void:
+	var person: Array = [null]
+	var fixture := _at_the_swing(t, func() -> void:
+		var park := CityGenerator.swing_park(_city.map())
+		var area := _city.map().tile_rect_to_world(ClosurePlanner.calm_area_rect(_city.map(), park))
+		person[0] = RunCity.events(_city).spawn_extra(Shipped.rows().by_id("busker"),
+				Vector2(area.get_center().x, area.position.y + PERSON_EDGE_INSET)))
+	var happenings: ResistanceHappenings = fixture.happenings
+	var busker: EventInstance = person[0]
+	var her := [fixture.swing]
+	var shows := _camera_on(her)
+	var through := 0
+	var frames := 0
+	var waited := 0.0
+	while _is_closing(happenings) and waited < PATIENCE:
+		if is_instance_valid(busker) and not busker.is_gone():
+			RunCity.events(_city).world.where_she_is().tell(her[0])
+			busker.step(STEP)
+		_tick(happenings, her[0], shows.is_valid())
+		waited += STEP
+		if not is_instance_valid(busker) or busker.is_gone():
+			continue
+		frames += 1
+		for tape in CordonInTheWorld.tapes(_city):
+			if _circle_meets(CordonInTheWorld.body_rect(tape), busker.global_position,
+					Tuning.PLAYER_BODY_RADIUS):
+				through += 1
+	t.check(busker != null and frames > 0, "a busker stands at the park's edge as the cordon starts (%d frames)" % frames)
+	t.check(through == 0, "and no tape went up through his body (%d frames)" % through)
 	_end(fixture)
 
 ## Whether a tape body's rect overlaps her body's circle or the pram's, with her facing `facing`.
