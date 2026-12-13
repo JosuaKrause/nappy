@@ -557,17 +557,16 @@ func rows_in_sight() -> Array[EventInstance]:
 	for instance in world.instances():
 		if instance.is_gone() or instance.is_on_its_way_out():
 			continue
-		var box := instance.drawn_box()
-		if box.has_area() and view.sees_any(Rect2(instance.global_position + box.position, box.size)):
+		var box := instance.drawn_rect()
+		if box.has_area() and view.sees_any(box):
 			seen.append(instance)
 	return seen
 
 ## Whether the whole of `instance`'s drawn box is in her view this frame (`VisibleView.sees_all()`, the
 ## test a charger's warning is held to).
 func sees_the_whole_of(instance: EventInstance) -> bool:
-	var box := instance.drawn_box()
-	return box.has_area() and world.visible_view().sees_all(
-			Rect2(instance.global_position + box.position, box.size))
+	var box := instance.drawn_rect()
+	return box.has_area() and world.visible_view().sees_all(box)
 
 ## **Every solid body whose centre stands on `stretch`**: `bodies_on()` without the reach, so a body
 ## beside the stretch, in an alley or at the curb, is not on it. What the cross-the-street thought asks

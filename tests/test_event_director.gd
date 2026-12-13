@@ -23,7 +23,12 @@ extends RefCounted
 ## lesson (3)'s dog walker is sent on the route before the park, the second dog walker first after
 ## it, and an ordinary day 1 is not held; and the schoolchildren are a row of her route's bag on days
 ## 2 to 7 and on no other; and the street chase is rigged into her route's bag on day 3, behind day
-## 3's lesson, and on no other day, nor under `--force`.
+## 3's lesson, and on no other day, nor under `--force`; and lesson (3)'s send going to the park, which asks
+## what a further leg is asked (the doors and the fields a plan keeps clear, not the start's spacing from a
+## placed plan, so a plan standing beside the place he is created at does not send him late), where walking home
+## it asks what every sent row is asked, and whose row stops to look at the pram where the walk home's does not.
+## That he is never created inside a solid is `Navigator.trim()`'s (`tests/test_world_passability.gd`: a route
+## starting inside a building is refused), not this suite's.
 ##
 ## On a hand-drawn map, one street running the whole length of the map (`_street()`, north-south or
 ## the same map turned; `_crossroads()` adds a street crossing it at the box ahead of her), with
@@ -134,6 +139,10 @@ func run(t: TestRunner) -> void:
 	_test_a_route_with_no_corner_past_the_far_end_sends_him_from_the_far_end(t)
 	_test_ground_that_stops_the_run_does_not_skip_the_reach(t)
 	_test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(t)
+	_test_going_to_the_park_a_plan_beside_the_place_he_is_created_at_does_not_hold_him_back(t)
+	_test_walking_home_the_same_plan_still_holds_him_back(t)
+	_test_going_to_the_park_a_field_kept_clear_across_his_way_still_refuses_him(t)
+	_test_going_to_the_park_the_dog_walker_handed_out_stops_to_look_and_walking_home_he_does_not(t)
 	_test_going_to_the_park_the_dog_walker_waits_for_seven_tiles_short_of_the_stalls_street_end(t)
 	_test_an_ordinary_day_one_is_not_held(t)
 	_test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t)
@@ -1698,13 +1707,14 @@ const LESSON_ROWS := Vector2i(30, 40)
 
 ## A director on day 1 owing three moments from her route's bag, handed `route` (none for an
 ## ordinary day 1) before its day starts, as `EventsAhead.start_day()` hands it.
-static func _day_one(map: CityMap, route: TutorialRoute) -> EventDirector:
+static func _day_one(map: CityMap, route: TutorialRoute, placed: Array[EventPlan] = []) -> EventDirector:
 	var director := EventDirector.new(Shipped.rows(), map)
 	director.use_way_on(FakeWayOn.new())
 	director.use_tutorial_route(route)
 	var plans: Array[EventPlan] = []
 	for _i in 3:
 		plans.append(EventPlan.new(Shipped.rows().by_id("cat_dash"), Vector2.INF))
+	plans.append_array(placed)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	director.start_day(1, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
@@ -2030,12 +2040,13 @@ func _test_going_to_the_park_the_dog_walker_waits_for_seven_tiles_short_of_the_s
 ## The row she is on, walking north toward lesson (3)'s street on a route with a way along it, when
 ## its dog walker is first sent, with her view centred `lead` px ahead of her, and what was handed
 ## then: `[row, due]`, or `[-1, []]` where it is never sent short of the street.
-static func _first_sent_from_the_far_end(lead: float, stalls_street_end := -1) -> Array:
+static func _first_sent_from_the_far_end(lead: float, stalls_street_end := -1,
+		placed: Array[EventPlan] = [], map: CityMap = null) -> Array:
 	var route := FakeTutorialRoute.new()
 	route.stalls_street_end = stalls_street_end
 	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
 			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
-	var director := _day_one(_street(), route)
+	var director := _day_one(map if map != null else _street(), route, placed)
 	for row in range(LENGTH - 10, LESSON_ROWS.y - 1, -1):
 		var her := _turned(Vector2i(4, row), true)
 		var due := director.due(30.0, her, Vector2.UP * Tuning.WALK_SPEED,
@@ -2043,6 +2054,80 @@ static func _first_sent_from_the_far_end(lead: float, stalls_street_end := -1) -
 		if due.size() >= 2:
 			return [row, due]
 	return [-1, []]
+
+## **Going to the park, a plan beside the place he is created at does not hold lesson (3)'s dog walker back.** A
+## café that keeps no field clear stands closer than `EventScheduler.EVENT_SPACING_ANY` to where he is created
+## without it: he is sent on the same row, at the same first point, as with nothing standing, and not three seconds
+## late once she is on his street (`clear_to_go_on()` asks the doors and the kept fields, not the start's spacing).
+func _test_going_to_the_park_a_plan_beside_the_place_he_is_created_at_does_not_hold_him_back(
+		t: TestRunner) -> void:
+	var open := _first_sent_from_the_far_end(0.0)
+	var open_due := open[1] as Array
+	if open_due.size() < 2:
+		t.check(false, "he is sent with nothing standing")
+		return
+	var start := (open_due[1] as PackedVector2Array)[0]
+	var beside := EventPlan.new(Shipped.rows().by_id("cafe_tables"), start + Vector2(0.75 * TILE, 0.0))
+	t.check(beside.distance_from(start) < EventScheduler.EVENT_SPACING_ANY and not beside.keeps_its_field_clear(),
+			"the café stands within the start's spacing and keeps no field clear")
+	var placed: Array[EventPlan] = [beside]
+	var sent := _first_sent_from_the_far_end(0.0, -1, placed)
+	var due := sent[1] as Array
+	t.check(sent[0] == open[0] and due.size() >= 2
+			and ((due[1] as PackedVector2Array)[0]).is_equal_approx(start),
+			"he is sent on the same row at the same first point (row %s, %s)" % [sent[0], open[0]])
+
+## **Walking home, the same plan still holds him back**: the walk home keeps what every sent row keeps, since he is
+## created at the far end with the whole street between them and asked again every `LESSON_SEND_RETRY`.
+func _test_walking_home_the_same_plan_still_holds_him_back(t: TestRunner) -> void:
+	# Walking home he is created at the end of his street she comes to last, the south end.
+	var far_end := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var beside := EventPlan.new(Shipped.rows().by_id("cafe_tables"), far_end + Vector2(0.75 * TILE, 0.0))
+	var placed: Array[EventPlan] = [beside]
+	t.check(_sent_walking_home(placed).is_empty() and not _sent_walking_home([]).is_empty(),
+			"walking home he is sent with nothing standing, and not with a café beside the far end")
+
+## What the director hands out for lesson (3)'s dog walker on her walk home, with `placed` standing: the first
+## due that sends him, walking south from the park, or empty.
+static func _sent_walking_home(placed: Array[EventPlan]) -> Array:
+	var route := FakeTutorialRoute.new()
+	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
+			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
+	var director := _day_one(_street(), route, placed)
+	_handed_at(director, HER, 0.1)
+	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	for row in range(PARK_ROW + 2, LESSON_ROWS.x):
+		var her := _turned(Vector2i(4, row), true)
+		var due := director.due(30.0, her, Vector2.DOWN * Tuning.WALK_SPEED, VisibleView.around(her, null))
+		if due.size() >= 2:
+			return due
+	return []
+
+## **Going to the park, the send still asks the day's rule: a field kept clear across his way refuses him.** What
+## stays asked of the send once the start's spacing is not: a lethal row's field across his street.
+func _test_going_to_the_park_a_field_kept_clear_across_his_way_still_refuses_him(t: TestRunner) -> void:
+	var middle := _turned(Vector2i(4, (LESSON_ROWS.x + LESSON_ROWS.y) / 2), true)
+	var field := EventPlan.new(_lethal_by_hand(120.0), middle + Vector2(TILE, 0.0))
+	t.check(field.keeps_its_field_clear(), "a lethal row that is no wall keeps its field clear")
+	var placed: Array[EventPlan] = [field]
+	var sent := _first_sent_from_the_far_end(0.0, -1, placed)
+	t.check((sent[1] as Array).is_empty() and not (_first_sent_from_the_far_end(0.0)[1] as Array).is_empty(),
+			"he is sent with nothing standing and not with a field kept clear across his street")
+
+## **Going to the park the dog walker handed out stops to look at the pram, and walking home he does not.** The
+## scope of the stop: the row the director hands out for lesson (3) on the way out answers a stop and the one handed
+## out after the park answers none, so the catalogue's row and every other dog walker walk as they did.
+func _test_going_to_the_park_the_dog_walker_handed_out_stops_to_look_and_walking_home_he_does_not(
+		t: TestRunner) -> void:
+	var out := _first_sent_from_the_far_end(0.0)[1] as Array
+	var home := _sent_walking_home([])
+	t.check(out.size() >= 2 and home.size() >= 2, "he is sent both ways")
+	if out.size() < 2 or home.size() < 2:
+		return
+	t.check((out[0] as EventDef).route().looks_for() > 0.0 and (home[0] as EventDef).route().looks_for() == 0.0
+			and Shipped.rows().by_id("dog_walker").route().looks_for() == 0.0,
+			"going to the park his row stops to look; walking home it does not, nor does the catalogue's")
+
 
 ## **A route with nothing rigged hands out nothing while she is on it before the park, and runs its
 ## bag from the park on** (day 2's, which teaches no lesson (3)): handed a route whose lesson answers

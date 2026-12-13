@@ -1201,7 +1201,8 @@ func _holds_the_tutorial_route(tile: Vector2i) -> bool:
 ## (`_holds_the_tutorial_route()`): the rig's first dog walker (`_rig_day_one()`) sent toward her on
 ## lesson (3)'s street on her way to the park, and the second on that street again on her walk home,
 ## rather than on the clock's turn, each asked again every `LESSON_SEND_RETRY` of walking while it has no
-## room; answered as `due()` answers, and created on the path answered
+## room; going to the park the row handed out stops to look at the pram (`EventDef.as_stopping_to_look()`,
+## `LESSON_WALKER_STOP_SECONDS`), walking home it does not; answered as `due()` answers, and created on the path answered
 ## (`EventsAhead._send_down_her_line()`), so it is counted as sent only on a path it is created on.
 ## On the street it is sent down her line as any is (`_sited()`). Where that has no room, and from
 ## the route's start to the street, it comes down the line's sidewalk of lesson (3)'s street from its
@@ -1243,7 +1244,10 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 		_homeward_dog_walker_sent = true
 	else:
 		_lessons_dog_walker_sent = true
-	return [_hand_out(next, true), sited[0], sited[1], sited[2]]
+	var handed := _hand_out(next, true)
+	if not homeward:
+		handed = handed.as_stopping_to_look(LESSON_WALKER_STOP_SECONDS, LESSON_WALKER_STOP_SHARE)
+	return [handed, sited[0], sited[1], sited[2]]
 
 ## **Whether she is more than `LESSON_WALKER_SEND_TILES` short of the end of lesson (2)'s street**, the stall's: going
 ## to the park, lesson (3)'s dog walker is not sent until she is within that many tiles of the corner his street
@@ -1268,8 +1272,9 @@ func _is_far_from_the_end_of_the_stalls_street(tile: Vector2i) -> bool:
 ## **Where none of his way is in her view yet, and walking home always,** he is created at the far end. The place he is created at
 ## (a run the ground stopped included) is no further from the view's centre than
 ## `_lesson_walker_reach()`, so it is still on the street when she meets it. Empty where the far end is
-## in her sight, or where the path would come through a region door or a placed plan's room
-## (`clear_to_send()`). **The reach is the view's, not hers**: in play her camera leads her by its
+## in her sight, or where the path would come through a region door or, walking home, a placed plan's room
+## (`clear_to_send()`); going to the park the start's spacing from a placed plan is not asked, only the doors
+## and the fields a plan keeps clear (`clear_to_go_on()`). **The reach is the view's, not hers**: in play her camera leads her by its
 ## look-ahead less its smoothing's lag (`Stroller.CAMERA_LOOK_AHEAD`), toward the corner, so a reach
 ## measured from her closes the window between the far end leaving her reach and coming into sight.
 func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
@@ -1299,8 +1304,18 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 		return PackedVector2Array()
 	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
 			EventInstance.mover_for(def))
-	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE \
-			or not clear_to_send(path, def):
+	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+		return PackedVector2Array()
+	# **Going to the park his one place and one moment, the last point of his sidewalk out of her sight at
+	# the seven-tile mark, are not ones the siting can move**, so a placed plan standing within
+	# `EventScheduler.EVENT_SPACING_ANY` of the point (a scaffolding, which is silent) would send him
+	# three seconds late, into his noise on a player who reads his thought: he is asked what a further leg
+	# is asked (`clear_to_go_on()`), the doors and the kept fields. He is never created inside a thing
+	# (`Navigator.trim()` answered an empty route for a first point that is not ground he may stand on),
+	# and the dawn keeps what is loud off his street (`QuietGroundRule`). Walking home he is created at
+	# the far end with the whole street between them and asked again every `LESSON_SEND_RETRY`, so he
+	# keeps `clear_to_send()`.
+	if not (clear_to_go_on(path, def) if not homeward else clear_to_send(path, def)):
 		return PackedVector2Array()
 	return path
 
@@ -1326,6 +1341,18 @@ const LESSON_WALKER_HEAD_START := 2.5
 ## and his noise is on her first; sent later she has less of the street to reach the stripes in (the measurement is
 ## the decision record's, `docs/decisions/2026-12-08-feathery-sparrow.md`).
 const LESSON_WALKER_SEND_TILES := 7
+
+## **How long lesson (3)'s dog walker stands to look at the pram**, going to the park, in seconds: long
+## enough that a reader who stands two seconds where she first sees him is across his street before his noise
+## is on the crosswalk (the relationship `tests/test_event_route_walk.gd` holds), and half a second more than
+## the least that clears the standing reader of the gate, for a reader slower than it.
+const LESSON_WALKER_STOP_SECONDS := 2.5
+
+## **How much of lesson (3)'s dog walker is in her view when he stops**: a third of his drawn box. Enough of
+## him to be seen standing, and early enough that where the whole of him comes into view only after she has
+## turned the corner toward him he is already standing before she turns. A half passes the gate too, the whole
+## of him does not (it grazes his noise where his street runs down the screen).
+const LESSON_WALKER_STOP_SHARE := 1.0 / 3.0
 
 ## **How far apart the points of lesson (3)'s dog walker's way are looked at for the edge of her view**, going to the
 ## park: 4 px, so that where he is created follows the edge of her view to within 4 px wherever she walks
@@ -1765,7 +1792,8 @@ func clear_to_send(path: PackedVector2Array, def: EventDef) -> bool:
 ## clear (`EventPlan.keeps_its_field_clear()`), the two halves of `clear_to_send()` that are about
 ## where a row goes. Not the start's `EventScheduler.EVENT_SPACING_ANY` from a placed plan: that keeps
 ## one thing from being created on top of another, and would refuse a dog walker its next leg past a
-## cafe's tables.
+## cafe's tables. **It is also what lesson (3)'s dog walker is asked going to the park**
+## (`_down_the_lessons_street()`), whose one place and one moment a refusal would turn into a lesson sent late.
 func clear_to_go_on(path: PackedVector2Array, def: EventDef) -> bool:
 	if not DoorClearanceRule.clear_of_the_doors(path[0], path, _doors, def.field_reach()):
 		return false

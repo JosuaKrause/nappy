@@ -169,6 +169,14 @@ func drawn_box() -> Rect2:
 var _drawn_box := Rect2()
 var _drawn_box_known := false
 
+## **The box `drawn_box()` is, in the world**: where this instance stands plus the box, with no area where
+## the row draws nothing. The one reading of it that what is seen of a thing in her view is judged on
+## (`EventManager.rows_in_sight()`, `sees_the_whole_of()`, `_would_let_its_men_out_in()`,
+## `SeenThings`, and `_share_in_her_view()`).
+func drawn_rect() -> Rect2:
+	var box := drawn_box()
+	return Rect2(global_position + box.position, box.size)
+
 ## Whether this pursuer is coming for her right now: its chase has begun (`EventBus.pursuit_began`'s
 ## own moment) and it has neither given up nor left. Telemetry only — `EncounterWatch` counts a
 ## chase as an influence.
@@ -472,13 +480,33 @@ func _would_stand_in_her_view() -> bool:
 		return true
 	return view.sees_all(warning_rect())
 
+## **How much of its drawn box is in her view this tick**, 0 to 1 (`VisibleView.share_of()` on
+## `WhereSheIs.view()`, the day's one view, the corners the touch controls cover left out as that view
+## leaves them out): what a route that stops to look at her waits for (`RouteSpec.looks_from_share()`).
+## 0 where nobody has handed the instance a view, or the row draws nothing: a row nobody looks at is
+## not one she has seen.
+func _share_in_her_view() -> float:
+	var view := _where.view()
+	if view == null or not view.camera_view().has_area():
+		return 0.0
+	return view.share_of(drawn_rect())
+
+## **Whether it stands on carriageway or on a crossing** (`WorldMap.is_carriageway()`, `is_crossing()`),
+## where nobody stops to look at anything. False off the streets, where a map answers the carriageway
+## question for a car and has neither.
+func _stands_on_the_road() -> bool:
+	if _map == null:
+		return false
+	var tile := _map.world_to_tile(global_position)
+	return _map.is_street(tile) and (_map.is_carriageway(tile) or _map.is_crossing(tile))
+
 ## Whether this vehicle and every place each of its men may get out stand whole in sight in `view`
 ## (`_would_stand_in_her_view()`).
 func _would_let_its_men_out_in(view: VisibleView) -> bool:
 	if _its_officer == null:
 		return false
-	var box := drawn_box()
-	if box.has_area() and not view.sees_all(Rect2(global_position + box.position, box.size)):
+	var box := drawn_rect()
+	if box.has_area() and not view.sees_all(box):
 		return false
 	var count := _def.lets_out()
 	for i in count:
@@ -2176,6 +2204,14 @@ class Figure:
 	## view (`EventInstance._would_stand_in_her_view()`).
 	func would_stand_in_her_view() -> bool:
 		return _of._would_stand_in_her_view()
+
+	## How much of its drawn box is in her view this tick, 0 to 1 (`EventInstance._share_in_her_view()`).
+	func share_in_her_view() -> float:
+		return _of._share_in_her_view()
+
+	## Whether it stands on carriageway or a crossing (`EventInstance._stands_on_the_road()`).
+	func stands_on_the_road() -> bool:
+		return _of._stands_on_the_road()
 
 	## Whether every place the men a vehicle lets out may get out is at least his least gap from her
 	## (`EventInstance._would_let_its_men_out_clear_of_her()`).
