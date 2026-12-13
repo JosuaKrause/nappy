@@ -178,8 +178,9 @@ the real build nor the step that read it off survives into the pull request.
   reads a setting only to restate it goes, since it only doubles the work of a change
   (PLAYTEST-67): asserting `act_for_day(4) == 2` when `ACT_START_DAYS` is
   `[1, 4, 8, 12]` is the table restated, so moving an act boundary means editing the constant *and*
-  editing the test, and no arrangement of those two numbers was ever going to disagree. A setting
-  with a written reason is no exception, and a number the player approved is ("Five kinds that look
+  editing the test, and no arrangement of those two numbers was ever going to disagree. Neither a
+  setting with a written reason nor a number the player approved is an exception: the first is
+  tested through its reason, the second through the behavior they approved ("Five kinds that look
   like restatement").
 
   **The kept relationship tests stay, since they encode a guarantee between settings**
@@ -206,7 +207,7 @@ the real build nor the step that read it off survives into the pull request.
   shape is a state only the test can create, such as a field set through a method that only that
   test calls: the check passes on a situation that never happens in play, and the method is dead
   weight kept alive by the test. The exception is input the game does not control, such as a corrupted
-  save on disk, a browser's answer or a name an outside service holds, which can really happen and is worth testing. The fix is to
+  save on disk or a browser's answer, which can really happen and is worth testing. The fix is to
   reach the state the way the game does, or to delete the test and the member with it.
 - **A public function only tests read is deleted, and its test hands in a fake or reads what the
   game shows** (inbox #1095 in curly-rabbit). It stays only when both hold: the information cannot
@@ -264,59 +265,58 @@ audit's third question; the answer for each is the filer's, "Proposed, not asked
 the kind is, what it holds, what to write instead and one example in the tree.
 
 - **Output recorded from the code and re-recorded holds only that nothing changed.** A golden file, a
-  recorded walk, a list of positions, a generated city pinned by a seed for what the generator happens
-  to lay there: each is made by running the code and keeping what came out, so it passes on the code
-  that made it, fails on every change to that code or to anything the code reads, and is cured by
-  recording again, which no reader can tell from a defect hidden. It says nothing about what the
-  output is for. **Write the property the recording stood in for**: for a log, the lines the module
-  under test writes for each event it handles and their order, leaving every other module's lines to
-  its own suite; for a walk, run it twice and compare the two runs (the tolerance is already the
-  run-to-run noise) and assert what the walk is for; for a seed, a hand-drawn map built to the case
-  ("Which map a test uses"), or a search for the seed inside the test with a guard that it found one.
-  **A recording the code does not make stays**: an old save kept on disk is input the game does not
-  control, is never regenerated, and the loader must keep reading it. The test: if one command
-  regenerates the file from the code and the test passes again, it is a recording. *Example:* the
-  scripted run's whole log in `tests/fixtures/observed_run_log.txt`, read by `tests/test_observers.gd`,
-  is mostly the day planner's own lines, so every feature that changes the planner re-records it, while
-  the observers' own notes (a day begun, a loss, a nerve, an ending) are a small part of it.
+  list of positions, a generated city pinned by a seed for what the generator happens to lay there:
+  each is made by running the code and keeping what came out, so it passes on the code that made it,
+  fails on every change to that code or to anything the code reads, and is cured by recording again,
+  which no reader can tell from a defect hidden; a restatement doubles the work of a change
+  (PLAYTEST-67). It says nothing about what the output is for. **Write the property the recording
+  stood in for**: for a log, the lines the module under test writes for each event it handles and
+  their order, leaving every other module's lines to its own suite; for a seed, the hand-drawn map
+  built to the case, since a case that needs a seed to come out right is a case to mock ("Which map
+  a test uses"; inbox #2130 in calm-magpie). **A recording the code does not make stays**: an old
+  save kept on disk is input the game does not control, is never regenerated, and the loader must
+  keep reading it. The test: if one command regenerates the file from the code and the test passes
+  again, it is a recording. *Example:* the scripted run's whole log in
+  `tests/fixtures/observed_run_log.txt`, read by `tests/test_observers.gd`, is mostly the day
+  planner's own lines, so every feature that changes the planner re-records it, while the observers'
+  own notes (a day begun, a loss, a nerve, an ending) are a small part of it.
 - **A single setting kept for a written reason is no guarantee until the reason is tested.** The
   comment beside it says why the value matters, and the reason is true, but the check reads the
   setting back and compares it with the value: a deliberate change edits both, and a breach of the
-  reason that leaves the value alone passes. **Write the check of what the reason names**, through the
-  game: the world the camera shows is the same at two window sizes; or, where the reason is two things
-  kept in step, the relationship, in the suite of what depends on it, naming both sides (the engine's
-  physics rate against the `STEP` the rigs advance by). Where the effect cannot be seen from a
-  headless run, the setting is left untested and its reason stays in the comment next to it
-  (**verify**'s "What each one cannot see"). *Example:* `display/window/stretch/aspect == "keep"` in
+  reason that leaves the value alone passes. It is no exception to "A test never asserts what a
+  setting is" (PLAYTEST-67). **Write the check of what the reason names**, through the game: the
+  world the camera shows is the same at two window sizes; or, where the reason is two settings kept
+  in step, the relationship, naming both sides. *Example:* `display/window/stretch/aspect == "keep"` in
   `tests/test_danger.gd`, whose reason is that every screen shows the same slice of the city, so a
   screen-edge badge comes down at the same moment for everyone.
 - **A copy of the code written out again, to check an optimization of it, restates the code unless it
   is independent.** A copy that follows the code whenever the code's behavior changes is two places to
   edit and checks nothing. It holds something only when all three hold: it is the unoptimized meaning,
   written apart from the code and kept among the fixtures with a header that says so; the test
-  compares it with the optimized module over many inputs, bit for bit; and the module has no path
-  without the optimization to compare against. **Where the module has such a path** (a switch, an
-  uncached call), the test compares the two paths and the copy is deleted. *Example:*
-  `tests/fixtures/prediction_reference.gd`, the projection arithmetic before the cache, which
-  `tests/test_prediction_reuse.gd` compares with the cached projection since the module has no
-  cache-free path.
+  compares it with the optimized module over many inputs, exactly or within a stated tolerance where
+  the optimization reorders arithmetic; and the module has no path without the optimization to compare
+  against. **Where the module has such a path** (a switch, an uncached call), the test compares the
+  two paths and the copy is deleted, since the real logic is checked once, in the real object's own
+  suite (inbox #1156 in gray-dolphin). *Example:* `tests/fixtures/prediction_reference.gd`, the
+  projection arithmetic before the cache, which `tests/test_prediction_reuse.gd` compares with the
+  cached projection since the module has no cache-free path.
 - **A literal that an outside party reads holds the contract, not a setting.** A name a service
   receives, a file format on disk, a protocol: something outside the repository holds the literal, so
   changing it breaks that outside in a way no suite sees (a renamed GoatCounter event starts a new
-  series on the page). A search reads it as restatement and it is kept. **The literal is written in
-  the test as text and never read from the constant that sends it**, since a check that reads the
-  constant lowers its bar in step with it. This extends "A test whose setup the game cannot reach"'s
-  exception for input the game does not control. *Example:* the GoatCounter names in
-  `tests/test_visit_counter.gd` and `tests/test_observers.gd`.
-- **A number the player approved after measuring it is a feel they own, and a test may guard it.** The
-  player judged the number by playing it, so the builder cannot re-pick it, and a failing check says
-  that the approved feel moved and the change goes back to the player. It is kept only with the
-  player's statement cited in the test's header; a number the builder chose, or one the player merely
-  did not object to, is a setting. **Check the behavior as the player met it** (the seconds a walk
-  takes, per answer, through the game's own walk), written as literals, rather than the setting that
-  produces it, with any floor on the setting kept as the relationship test it is. A number still
+  series on the page, `docs/TELEMETRY.md`; "telemetry" primarily means GoatCounter, azure-tapir #527).
+  A search reads it as restatement and it is kept. **The literal is written in the test as text and
+  never read from the constant that sends it**, since a check that reads the constant lowers its bar
+  in step with it. *Example:* the GoatCounter names in `tests/test_visit_counter.gd` and
+  `tests/test_observers.gd`.
+- **A number the player approved after measuring it is guarded as the behavior they approved, never as
+  the setting.** The player judged the number by playing it, so the builder cannot re-pick it, and a
+  failing check says that the approved feel moved and the change goes back to the player. It is no
+  exception to "A test never asserts what a setting is" (PLAYTEST-67): the check measures what the
+  game does as the player met it (the seconds a walk takes, per answer, through the game's own walk),
+  written as literals, with the player's statement cited in the test's doc comment (PLAYTEST-145 12).
+  A number the builder chose, or one the player merely did not object to, is a setting, and one still
   being tuned is not approved yet. *Example:* the day-3 dog's chase in `tests/test_events_pursuit.gd`,
-  0.35s walking into it, 0.60s standing and 2.05s walking away, the lesson's own timing (PLAYTEST-145 12).
+  0.35s walking into it, 0.60s standing and 2.05s walking away, the lesson's own timing.
 
 ## Proposed, not asked for
 
@@ -366,10 +366,13 @@ words, and hold until the player corrects them. The citation is the player's wor
 - **The five kinds under "Five kinds that look like restatement"** are the filer's proposal, which the
   first test audit's findings gave: the player named no rule and said only that tests restating code or
   settings are looked for (inbox #2103 in curly-dolphin), and each kind is a judgement the player
-  decides. The filer's reading for each: a recording is replaced by the property it stood in for, a
-  single setting with a reason by the behavior or relationship the reason names, a reference copy
-  stays where the module has no path without the optimization, an outside literal stays as written
-  text, and an approved number stays with the player's words cited.
+  decides. The filer's reading for each: a recording is replaced by the property it stood in for (a
+  seed by a mocked city, inbox #2130 in calm-magpie), a single setting with a reason by the behavior or
+  relationship the reason names, a reference copy stays where the module has no path without the
+  optimization, an outside literal stays as written text, and an approved number stays as the
+  behavior the player approved. What the section leaves to the player, asked on the board with the
+  pull request: a setting whose reason a headless run cannot see, whether a test may assert an
+  approved setting itself, and what replaces the route rig's recorded walk.
 - **A hand-in stays public, in a kept group**, a clock with a wall-clock default only tests replace
   included, open to the player's overturn: read strictly, the seam rule would rule those setters
   out and replace them with real time and short waits (minty-lemur #794; inbox #1095 in
