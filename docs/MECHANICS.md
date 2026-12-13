@@ -929,7 +929,7 @@ pigeons move), she stands aside (hidden, out of the world, the camera on the spo
 nothing, and a window losing focus opens its pause when she steps out. There is no skip: the beat is half
 a second. **Days 1 and 2 then walk her down and turn her** (`DoorStepOut`, below); from day 3 on she
 stays facing south where she appeared. **A sealed door (day 11 on) opens too**, in its own picture
-(`City.SEALED_OPEN_DOOR_TEXTURE`: the open door with the seal strips cut) and shuts back to the sealed
+(`City.SEALED_OPEN_DOOR_TEXTURE`: the open door with the notice and its red stamp on the leaf and the seal strips torn) and shuts back to the sealed
 one. A save of a continued day is written as she steps out, when the day is engaged.
 
 ### The opening shot
