@@ -89,6 +89,12 @@ var _library: AtlasLibrary
 ## (`_director()`): the run starts fresh, with no step done, no alley used and no scar, and the test
 ## sets whatever else the day it asks about needs on it. Returns the run.
 func _build_city_in_a_new_run(t: TestRunner, seed_value := SEED) -> RunState:
+	return _build_city_on_a_map_in_a_new_run(t, MapCache.of(seed_value))
+
+## A city on `map` in a run of its own, as the generated one is built: what a case whose subject is
+## what the city does with the ground it is handed draws the ground for (`DrawnStreetMap`), so no seed
+## is searched for. Returns the run.
+func _build_city_on_a_map_in_a_new_run(t: TestRunner, map: CityMap) -> RunState:
 	_free_city()
 	var run := RunState.new()
 	run.start_run(RUN_SEED)
@@ -96,7 +102,7 @@ func _build_city_in_a_new_run(t: TestRunner, seed_value := SEED) -> RunState:
 	_library = AtlasLibrary.new()
 	_city = RunCity.new_city(CITY_SCENE)
 	t.add_child(_city)
-	RunCity.build(_city, run, MapCache.of(seed_value), null, false, _library)
+	RunCity.build(_city, run, map, null, false, _library)
 	return run
 
 ## Frees the test city when the suite built it one.
