@@ -24,6 +24,7 @@ func run(t: TestRunner) -> void:
 		return
 	var map: CityMap = built.map
 	_test_the_arrow_stays_on_the_stretch(t, map)
+	_test_a_target_is_reached_from_a_tile_beside_it(t)
 
 ## The ground every sweep of the red arrow starts from (`WalkField.ground_for()`, which the
 ## director's `_ground_for_the_arrow()` lays out once for each state of what blocks her and the
@@ -87,6 +88,32 @@ func _test_the_arrow_stays_on_the_stretch(t: TestRunner, map: CityMap) -> void:
 	t.check(_swept(map, targets,
 			WalkField.ground_for(map)).nearest_at(start) == "near_on_stretch",
 			"the task arrow chooses the target on the authored street she can walk to")
+
+## **A target is reached from the tiles within a tile of it**: the sweep's first tiles are those whose centre is
+## within the target's touch reach plus one tile, so a target with no reach standing on a sidewalk is
+## already reached (a distance of 0) from the sidewalk tiles either side of it, and one more tile
+## away is a step. Run on a map of nothing but streets, the case's own map, not the scene's.
+func _test_a_target_is_reached_from_a_tile_beside_it(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var at := Vector2i(-1, -1)
+	for y in map.size_in_tiles().y:
+		for x in range(2, map.size_in_tiles().x - 2):
+			var here := Vector2i(x, y)
+			if at.x < 0 and map.is_walkable(here) and map.is_walkable(here + Vector2i.LEFT) \
+					and map.is_walkable(here + Vector2i.RIGHT) \
+					and map.is_walkable(here + Vector2i(2, 0)):
+				at = here
+	t.check(at.x >= 0, "the street map has a straight stretch of walkable ground to stand a target on")
+	if at.x < 0:
+		return
+	var targets: Array[Dictionary] = [{"key": "target", "at": map.tile_to_world(at),
+			"reach": 0.0, "beat": PackedVector2Array()}]
+	var field := _swept(map, targets, WalkField.ground_for(map))
+	t.check(field.length_at(at) == 0, "the tile the target stands on is where the sweep begins")
+	t.check(field.length_at(at + Vector2i.LEFT) == 0 and field.length_at(at + Vector2i.RIGHT) == 0,
+			"and so are the tiles a tile either side of it, within her touch of it")
+	t.check(field.length_at(at + Vector2i(2, 0)) == 1,
+			"while the tile two away is a step from them")
 
 ## A finished sweep from `targets` over `ground`.
 func _swept(map: CityMap, targets: Array[Dictionary], ground: PackedInt32Array) -> WalkField:

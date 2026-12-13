@@ -69,6 +69,7 @@ func run(t: TestRunner) -> void:
 	_test_the_officers_come_from_out_of_her_sight_and_walk_into_it(t)
 	_test_the_officers_are_placed_by_the_siting_they_are_handed(t)
 	_test_the_cordons_figures_ask_the_library_it_is_handed(t)
+	_test_a_taper_with_only_the_edge_row_to_walk_is_walked_on_to_ground_off_the_park(t)
 	_test_the_open_edge_shrinks_to_one_gap_nearest_her(t)
 	_test_the_last_gap_is_on_ground_that_reaches_home_under_the_days_obstruction(t)
 	_test_standing_at_the_swing_shuts_her_in_and_ends_the_day(t)
@@ -280,6 +281,60 @@ func _test_the_officers_are_placed_by_the_siting_they_are_handed(t: TestRunner) 
 	t.check(distances[1] > distances[0] + Tuning.TILE_SIZE,
 			"and a wider camera puts them further out (%.0f, %.0f)" % [distances[0], distances[1]])
 	world.free()
+
+## **A taper whose edge row is all that is left to walk still ends his round off the park**: where bodies
+## stand on the ground beside the park, so no ground he may stand on lies within the search round a point
+## of his walk (`ParkCordon.STANDING_SEARCH`), he takes the park's own edge row, and his round ends on the
+## nearest ground off the park within `ParkCordon.OUTSIDE_SEARCH` tiles. A last gap does not close on a
+## taper inside the park, so the cordon closes only if he gets out. The siting the cordon is handed stands
+## for the bodies: ground within `BARRED_BESIDE_THE_PARK` tiles of the park is not open to an officer. The
+## park is the swing's, drawn on a cached map in a bare world.
+func _test_a_taper_with_only_the_edge_row_to_walk_is_walked_on_to_ground_off_the_park(t: TestRunner) -> void:
+	var map := MapCache.of(SEED)
+	var world := WorldContext.new()
+	t.add_child(world)
+	var park := CityGenerator.swing_park(map)
+	var swing := CordonInTheWorld.park_ground(map, park).get_center()
+	var navigator := Navigator.new(map)
+	var view := VisibleView.new()
+	var siting := SitingBarredBesideThePark.new(map, navigator, func() -> VisibleView: return view,
+			ClosurePlanner.calm_area_rect(map, park), BARRED_BESIDE_THE_PARK)
+	var cordon := ParkCordon.new(Shipped.rows(), map, navigator, null, world, null, park, siting)
+	var waited := 0.0
+	while waited < PATIENCE and not cordon.is_closed():
+		view.look(Rect2(swing - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+		cordon.tick(STEP, Vector2.INF)
+		waited += STEP
+	t.check(not CordonInTheWorld.officers(world).is_empty(),
+			"the cordon put its officers out, so the closing was asked of them")
+	t.check(cordon.is_closed(),
+			"with ground beside the park barred the cordon still closes: no taper is left in the park")
+	cordon.clear()
+	world.free()
+
+## How many tiles round the park the siting of the check above bars to an officer: more than the search
+## round a point of his walk reaches from the half tile out the walk is laid at, and fewer than the search
+## that ends his round.
+const BARRED_BESIDE_THE_PARK := 5
+
+## A siting that bars ground beside the park (within `band` tiles of `park`), as the day's bodies on
+## the sidewalk and street round it would, and answers as the real one does everywhere else.
+class SitingBarredBesideThePark extends SpawnSiting:
+	var _park: Rect2i
+	var _band := 0
+
+	func _init(map: CityMap, navigator: Navigator, view: Callable, park: Rect2i, band: int) -> void:
+		super(map, navigator, view)
+		_park = park
+		_band = band
+
+	## Overrides SpawnSiting.allows.
+	func allows(rule: Rule, asked: Ask, at: Vector2) -> bool:
+		if rule == Rule.OPEN_TO_IT:
+			var tile := map().world_to_tile(at)
+			if not _park.has_point(tile) and _park.grow(_band).has_point(tile):
+				return false
+		return super(rule, asked, at)
 
 ## **The cordon's officers, tape and posts ask the library the cordon is handed** for their pages, not
 ## a library of their own: a cordon handed a recording library (`tests/recording_atlas.gd`) and ticked

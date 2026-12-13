@@ -26,6 +26,11 @@ extends EventManager
 ## (`tests/test_event_manager.gd` and the rest). A helper, not a suite: the runner loads only
 ## `test_*.gd`.
 ##
+## **The walk it answers is set** (`use_the_walk()`), as the walk's events are the real manager's own: a
+## check of what a resistance director decides from the walk it is handed hands one whose answers it
+## sets (`FakeWalkEvents`), and says what drawing the ground round a point does (`use_the_drawing()`),
+## which the real manager answers from its units.
+##
 ## **Never put in a world.** The parts `EventManager._init()` builds stay idle, so a call this does
 ## not override reaches a real part over an empty world, which a check would see as a wrong answer
 ## rather than a crash. A node: the suite frees it, and with it every instance it made.
@@ -37,6 +42,32 @@ var _made: Array[EventInstance] = []
 ## own parts read as they are made (the checkpoint's door guard and its warning).
 func _init() -> void:
 	super(Shipped.rows(), EventSurroundings.new())
+
+## The walk `walk_events()` answers, or null for the manager's own empty one.
+var _fake_walk: WalkEvents = null
+## What `draw_the_ground_round()` does, or none: it then draws nothing.
+var _fake_drawing := Callable()
+
+## Sets the walk's events `walk_events()` answers.
+func use_the_walk(walk: WalkEvents) -> void:
+	_fake_walk = walk
+
+## Sets what `draw_the_ground_round()` does: `func(at: Vector2, reach: float) -> bool`, answering whether
+## it drew any unit.
+func use_the_drawing(drawing: Callable) -> void:
+	_fake_drawing = drawing
+
+## The walk set by `use_the_walk()`, else the manager's own.
+##
+## Overrides EventManager.walk_events.
+func walk_events() -> WalkEvents:
+	return _fake_walk if _fake_walk != null else super()
+
+## What `use_the_drawing()` set, else nothing drawn.
+##
+## Overrides EventManager.draw_the_ground_round.
+func draw_the_ground_round(at: Vector2, reach: float) -> bool:
+	return _fake_drawing.call(at, reach) if _fake_drawing.is_valid() else false
 
 ## How many masts `silence_all_masts()` answers it stopped, what the real manager counts off the day's
 ## plans (`tests/test_masts.gd` holds that count): the blackout's suite sets it to the masts a day

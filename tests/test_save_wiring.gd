@@ -69,6 +69,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_section_of_the_escape_writes_its_walk_as_the_walk_starts(t)
 	await _test_title_leads_to_the_ending_on_the_last_nerve(t)
 	await _test_the_hand_over_to_the_escape_carries_a_pending_save_over(t)
+	await _test_a_days_end_writes_the_run_between_days(t)
 	await _test_main_draws_nothing_for_a_refused_run(t)
 	await _test_a_desktop_save_is_shown_at_once_and_begun_once(t)
 
@@ -716,6 +717,27 @@ func _test_the_hand_over_to_the_escape_carries_a_pending_save_over(t: TestRunner
 
 	_shut(t, escape_boot)
 	parked.free_all()
+	home.free()
+	_save.clear()
+
+## **A day's end writes the save**: a won day, with the run still going, leaves the run on disk as it stands at
+## the next dawn (day 2, between days), so closing the game on the summary loses nothing. The file the day's
+## start wrote is taken away first, so only the end of the day can have written it. A run that ended with the day
+## writes none (`_test_title_leads_to_the_ending_on_the_last_nerve` and the run's end clearing the file).
+func _test_a_days_end_writes_the_run_between_days(t: TestRunner) -> void:
+	_begin()
+	var run := RunState.new()
+	var home := Boot.home_playing(t, run)
+	var main := await _boot(t, _windowed(), Calls.new(), home)
+	await Boot.press_title(t, main, "Tap")
+	_save.clear()
+	t.check(not FileAccess.file_exists(_SCRATCH_PATH), "no save stands before the day ends")
+	Boot.day(main).day_finished.emit(GameEnums.DayResult.WON)
+	t.check(Boot.summary(main).is_showing(), "the day's summary is up")
+	var on_disk := _on_disk()
+	t.check(not on_disk.is_empty() and not bool(on_disk.get("day_under_way", true)),
+			"and the run is on disk as a run between days, not one under way")
+	_shut(t, main)
 	home.free()
 	_save.clear()
 
