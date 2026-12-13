@@ -27,7 +27,8 @@ And the method of the audit is written as a project skill, so the audit can be r
 **Order of the items** (the player's words ask for the skill; the order is the orchestrator's, from the rule that work on how the project is worked on goes first, inbox #1305 in grassy-trout):
 1. `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
 2. `a-missing-rule-in-writing-tests.md`, the five kinds of restatement the first run found that the rule list does not name (the filer's proposal, not asked for; see below).
-3. `a-mutation-driver-tool.md`, `the-runner-names-the-suite-beside-each-fail.md` and `test-churn-leaves-a-programme-out.md`, the tools the first run showed the audit needs (the driver is owed under woolly-finch 23; the other two are the filer's proposals, not asked for).
+3. `hold-the-city-and-events-survivors.md`, the 14 survivors of the city and events overlap steps never run against the whole suite (the filer's reading, not asked for).
+4. `a-mutation-driver-tool.md`, `the-runner-names-the-suite-beside-each-fail.md` and `test-churn-leaves-a-programme-out.md`, the tools the first run showed the audit needs (the driver is owed under woolly-finch 23; the other two are the filer's proposals, not asked for).
 
 **Proposed, not asked for** (the filer's, open to the player's overturn):
 - **The report saves the hand pairings to a file, and a `--pairs` flag of `tools/test-churn.py` reads it**, so the next run pairs the unpaired suites as the first did: the reviewer's suggestion on the skill's pull request.
