@@ -13,7 +13,7 @@ layer in it, and reads `tools/lib_platform.sh`, its header's list of keys and th
 1. **The programs.** Checked with `command -v`, and a version where it matters. Required: **Godot 4.7.2** (the version
    `tools/web-template/pins.env` pins as `GODOT_VERSION` and `.github/workflows/ci.yml` carries as `GODOT_VERSION`; the tool reads
    the first; no test ties the two together today, so the builder adds one, `tools/test_godot_version_pins.sh` or a case in the
-   tool's own test, that fails when they differ, and lists it under The tests)), **uv**, **gh**, **git**, **ripgrep** (the tools and the skills name
+   tool's own test, that fails when they differ, and lists it under The tests), **uv**, **gh**, **git**, **ripgrep** (the tools and the skills name
    `rg`), **jq** (the hooks under `.claude/hooks/` and the status line read JSON with it, and a hook that finds no `jq`
    lets everything through, so a missing `jq` is a failure and not a warning), **python3** (two hooks run `python3 ...`),
    **curl** and **unzip** (the Linux Godot download), **ffmpeg** and **ffprobe** (`tools/clip.sh`, `tools/record.sh`,
@@ -45,8 +45,7 @@ layer in it, and reads `tools/lib_platform.sh`, its header's list of keys and th
    `tools/test_lib_machine_setup.py` that fails when a template holds a home folder's absolute path or a fixed scratch path
    in the system's temp folder (the player's current status line writes its input to such a fixed file, which is what it must
    catch), or extends the checker's scope to the
-   folder with its own tests; the pick is the test in `test_lib_machine_setup.py`:
-   - `statusline.sh`:
+   folder with its own tests; the pick is the test in `test_lib_machine_setup.py`. What is installed:
    - `statusline.sh` to `~/.claude/statusline.sh` (a copy of the current status line; it writes its scratch file under
      `${TMPDIR:-/tmp}`, not a fixed path, and needs `jq`);
    - `orchestrator-helpers.js` to `~/.claude/nappy-orchestrator-helpers.js` (the orchestrator's helper functions; the clone's
