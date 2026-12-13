@@ -1,5 +1,4 @@
 priority: later
-after: 2026-10-18-minty-quail
 
 # lilac-pelican — The parked probes that fail on main · filed 2026-11-12
 
@@ -11,11 +10,10 @@ it was and named in the pass's record: the records 2026-10-18-minty-quail-lilac-
 sprinkle), 2026-10-18-minty-quail-snowy-magpie (the park beats and the tick
 sweep) and 2026-10-18-minty-quail-breezy-ferret (the event strides sheet). Two stale comments in
 `tests/probes/m174_pass.gd`, a probe the second of those passes typed, are filed with them. They are
-filed here so they are not lost, as an entry of their own after minty-quail, whose list is frozen
-(its README, "The entry's list is frozen").
+filed here so they are not lost, as an entry of their own.
 
 *Not asked for:* none of these items is the player's request. Each is a defect the passes found,
-filed by the orchestrator. The band and the wait for the refactor (minty-quail) are the filer's
+filed by the orchestrator. The band is the filer's
 proposal. The facts in each item were checked by reading the probe against the tree, not by running
 it.
 

@@ -1,5 +1,4 @@
 priority: later
-after: 2026-10-18-minty-quail
 
 # brisk-beaver — Day 13's chalk mark frames cost 96 and 49 ms · filed 2026-11-25
 
@@ -9,7 +8,7 @@ after: 2026-10-18-minty-quail
 
 **Evidence.** `docs/evidence/minty-quail-end-timings-2026-11-25/raw/day13_marks_end_1.log` (RM_TIME lines, RM_TOTAL), `docs/evidence/minty-quail-end-timings-2026-11-25/README.md` (T6); the probe is `tools/test.sh probes/minty_quail_day13_real_marks.gd`; it ran alone at a load of 3.3, so a load difference does not explain a 12-fold rise on the found frame. The comparison is in minty-quail-downy-finch.
 
-**Proposed, not asked for:** the band `later` after minty-quail is the filer's proposal (the orchestrator's), open to the player's correction.
+**Proposed, not asked for:** the band `later` is the filer's proposal (the orchestrator's), open to the player's correction.
 
 **The probe changed after the comparison.** Since minty-quail-downy-finch the probe draws the units along a way from home to each mark before timing the placement (bouncy-elk), so its RM_TIME lines now measure different ground; they are not comparable with downy-finch's, and the frames are measured again before and after, on the same probe, before anything is concluded.
 

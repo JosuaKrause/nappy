@@ -1,5 +1,4 @@
 priority: later
-after: 2026-10-18-minty-quail
 
 # silver-finch — The frames that carry the physics tick take 17 ms, not 10 · filed 2026-11-25
 

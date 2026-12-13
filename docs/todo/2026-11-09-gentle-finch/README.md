@@ -1,5 +1,4 @@
 priority: later
-after: 2026-10-18-minty-quail
 fable-only: true
 
 # gentle-finch — The caret, the home arrow and the edge badge's pointer become picture files · filed 2026-11-09
@@ -12,8 +11,8 @@ would want to move to pictures only eventually. That will allow us to experiment
 So make todos for them but not part of the refactor" (inbox #1278 in olive-ferret).
 
 **Read as:** each of the three becomes an image file under `art/`, drawn as every other symbol is,
-so a variation is a new picture and not a change to drawing code. It waits for the refactor
-(minty-quail, one engine: the codebase refactored by layer) and
+so a variation is a new picture and not a change to drawing code. It starts from the codebase
+as the refactor by layer (minty-quail, one engine) left it, and
 is no part of it.
 
 *Proposed, not asked for* (the filer's): the band `later`, from "eventually"; one item per symbol,

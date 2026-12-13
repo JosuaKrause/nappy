@@ -1,5 +1,4 @@
 priority: later
-after: 2026-10-18-minty-quail
 
 # azure-yak — The pictures the end remeasure could not stage · filed 2026-11-24
 
@@ -9,7 +8,7 @@ remeasure at the end). Its picture group took what the existing flags and recipe
 listed the rest as not taken, with the reason each could not be staged: the record
 minty-quail-curly-magpie ("Not taken") and `docs/evidence/minty-quail-end-pictures-2026-11-24/README.md`.
 They are owed here, as GoatCounter's counts are owed in plaid-marmot. No playtest note is behind
-it; the band, `later`, and the `after:` line are the filer's proposal.
+it; the band, `later`, is the filer's proposal.
 
 **Read as:** most pictures need either a harness or a field on a scene recipe that does not exist yet;
 building it is new code, so the item says what each would add. Two kinds need none: the two
