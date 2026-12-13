@@ -1,0 +1,154 @@
+{
+	"context": "asked for an animation burst at (80,82) | exc 0, sleep 0 | playing",
+	"duration_seconds": 2.986877,
+	"frames": [
+		{
+			"elapsed_seconds": 0.079212,
+			"file": "frame-0001.png"
+		},
+		{
+			"elapsed_seconds": 0.160294,
+			"file": "frame-0002.png"
+		},
+		{
+			"elapsed_seconds": 0.238201,
+			"file": "frame-0003.png"
+		},
+		{
+			"elapsed_seconds": 0.32529,
+			"file": "frame-0004.png"
+		},
+		{
+			"elapsed_seconds": 0.398359,
+			"file": "frame-0005.png"
+		},
+		{
+			"elapsed_seconds": 0.485978,
+			"file": "frame-0006.png"
+		},
+		{
+			"elapsed_seconds": 0.561165,
+			"file": "frame-0007.png"
+		},
+		{
+			"elapsed_seconds": 0.633511,
+			"file": "frame-0008.png"
+		},
+		{
+			"elapsed_seconds": 0.716655,
+			"file": "frame-0009.png"
+		},
+		{
+			"elapsed_seconds": 0.790707,
+			"file": "frame-0010.png"
+		},
+		{
+			"elapsed_seconds": 0.866513,
+			"file": "frame-0011.png"
+		},
+		{
+			"elapsed_seconds": 0.951528,
+			"file": "frame-0012.png"
+		},
+		{
+			"elapsed_seconds": 1.027739,
+			"file": "frame-0013.png"
+		},
+		{
+			"elapsed_seconds": 1.099825,
+			"file": "frame-0014.png"
+		},
+		{
+			"elapsed_seconds": 1.185246,
+			"file": "frame-0015.png"
+		},
+		{
+			"elapsed_seconds": 1.257365,
+			"file": "frame-0016.png"
+		},
+		{
+			"elapsed_seconds": 1.33206,
+			"file": "frame-0017.png"
+		},
+		{
+			"elapsed_seconds": 1.434961,
+			"file": "frame-0018.png"
+		},
+		{
+			"elapsed_seconds": 1.515354,
+			"file": "frame-0019.png"
+		},
+		{
+			"elapsed_seconds": 1.604935,
+			"file": "frame-0020.png"
+		},
+		{
+			"elapsed_seconds": 1.700371,
+			"file": "frame-0021.png"
+		},
+		{
+			"elapsed_seconds": 1.779816,
+			"file": "frame-0022.png"
+		},
+		{
+			"elapsed_seconds": 1.871461,
+			"file": "frame-0023.png"
+		},
+		{
+			"elapsed_seconds": 1.965566,
+			"file": "frame-0024.png"
+		},
+		{
+			"elapsed_seconds": 2.050986,
+			"file": "frame-0025.png"
+		},
+		{
+			"elapsed_seconds": 2.148728,
+			"file": "frame-0026.png"
+		},
+		{
+			"elapsed_seconds": 2.222079,
+			"file": "frame-0027.png"
+		},
+		{
+			"elapsed_seconds": 2.296907,
+			"file": "frame-0028.png"
+		},
+		{
+			"elapsed_seconds": 2.370984,
+			"file": "frame-0029.png"
+		},
+		{
+			"elapsed_seconds": 2.459599,
+			"file": "frame-0030.png"
+		},
+		{
+			"elapsed_seconds": 2.5337,
+			"file": "frame-0031.png"
+		},
+		{
+			"elapsed_seconds": 2.625723,
+			"file": "frame-0032.png"
+		},
+		{
+			"elapsed_seconds": 2.700544,
+			"file": "frame-0033.png"
+		},
+		{
+			"elapsed_seconds": 2.783667,
+			"file": "frame-0034.png"
+		},
+		{
+			"elapsed_seconds": 2.858349,
+			"file": "frame-0035.png"
+		},
+		{
+			"elapsed_seconds": 2.935524,
+			"file": "frame-0036.png"
+		}
+	],
+	"reason": "duration",
+	"schema_version": 1,
+	"status": "complete",
+	"target_fps": 12
+}

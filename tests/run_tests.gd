@@ -38,7 +38,8 @@ extends Node
 ##
 ## Suites report with `check()` / `close_to()`. A probe under `tests/probes/`, and the
 ## negative fixtures under `tests/runner_fixtures/` (`engine_error.gd`, which proves the engine-error
-## scan; `quits_the_tree.gd`, which proves the missing-closing-line check; `leaks_at_exit.gd`, which
+## scan; `quits_the_tree.gd`, which proves the missing-closing-line check; `failing_check.gd`, which
+## proves a `FAIL` line names its suite; `leaks_at_exit.gd`, which
 ## proves the scan for the engine's leak report at exit; and `unparseable_suite.gd`
 ## once `tools/test.sh` has staged it from its committed `.gd.src` — see that file's own header),
 ## run only when named by path — see `_discover`.
@@ -284,7 +285,8 @@ func _exit_tree() -> void:
 ## `tests/runner_fixtures/` holds the same kind of exception the other way round: a script whose
 ## job is to fail a real check on the runner itself, named the same way:
 ## `tools/test.sh runner_fixtures/engine_error.gd` (a Godot engine diagnostic, not a bad assertion)
-## `runner_fixtures/quits_the_tree.gd` (the process ends before the closing line prints) or
+## `runner_fixtures/quits_the_tree.gd` (the process ends before the closing line prints),
+## `runner_fixtures/failing_check.gd` (one check fails, to show its `FAIL` line names the suite) or
 ## `runner_fixtures/leaks_at_exit.gd` (the engine reports a leaked RID as the process ends).
 func _discover(filters: PackedStringArray) -> Array[String]:
 	var paths: Array[String] = []
@@ -314,12 +316,18 @@ func _matches(file: String, filters: PackedStringArray) -> bool:
 
 # --------------------------------------------------------------- assertions ---
 
+## A failed check's message with the file name of the suite that is running before it, so a `FAIL`
+## line of a run of many suites says which suite failed (a sharded run prints them all together at
+## the end, with no suite's output beside them). Outside a suite there is no name to put before it.
+func _named(message: String) -> String:
+	return "%s: %s" % [_running, message] if not _running.is_empty() else message
+
 func check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:
-		failures.append(message)
+		failures.append(_named(message))
 
 func close_to(actual: float, expected: float, message: String, epsilon := 0.02) -> void:
 	checks += 1
 	if absf(actual - expected) > epsilon:
-		failures.append("%s (got %.4f, want %.4f)" % [message, actual, expected])
+		failures.append(_named("%s (got %.4f, want %.4f)" % [message, actual, expected]))
