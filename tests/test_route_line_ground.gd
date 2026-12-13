@@ -68,6 +68,7 @@ func run(t: TestRunner) -> void:
 	_test_a_beat_on_her_own_street_is_passed_on_its_far_sidewalk(t)
 	_test_a_box_split_in_two_is_refused(t)
 	_test_a_plan_read_once_is_read_again_once_it_moves(t)
+	_test_a_plan_moved_to_the_box_is_read_again_there(t)
 	_test_a_rule_that_read_the_walk_ahead_answers_as_one_asked_cold(t)
 	_test_an_announced_list_answers_as_one_not_announced(t)
 	_test_an_answer_kept_is_asked_again_once_what_it_was_asked_among_changes(t)
@@ -198,6 +199,21 @@ func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
 	top.stand_where(_standing("barricade", Vector2i(10, 10)))
 	t.check(_allows(rule, bottom, Vector2i(44, 46), with_top, with_top),
 			"once the top barricade stands far from the box the bottom one stands")
+
+## The other way round: a plan read where it stood far from the box, and so counted against no piece of
+## it, is read again once it is moved to the box. The top barricade stands far from the box and lets the
+## bottom one stand; moved to the box (`EventPlan.stand_where()`), it refuses the bottom one.
+func _test_a_plan_moved_to_the_box_is_read_again_there(t: TestRunner) -> void:
+	var rule := _rule([WEST, EAST] as Array[Vector3i],
+			[WEST_SOUTH_SIDE, EAST_SOUTH_SIDE] as Array[Rect2i])
+	var top := _standing("barricade", Vector2i(10, 10))
+	var bottom := _standing("barricade", Vector2i(44, 46))
+	var with_top: Array[EventPlan] = [top]
+	t.check(_allows(rule, bottom, Vector2i(44, 46), with_top, with_top),
+			"with the top barricade far from the box the bottom one stands")
+	top.stand_where(_standing("barricade", Vector2i(44, 43)))
+	t.check(not _allows(rule, bottom, Vector2i(44, 46), with_top, with_top),
+			"once the top barricade is moved to the box the bottom one is refused")
 
 ## **A rule told to read the plans ahead (`read_ahead()`) answers as one that read nothing**: the top
 ## barricade read ahead at the box refuses the bottom one beside it, read ahead far from the box it

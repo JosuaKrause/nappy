@@ -11,6 +11,7 @@ var _fake_depths := {}
 var _fake_junctions: Array[Vector2i] = []
 var _fake_cells_ahead := {}
 var _fake_carried := {}
+var _fake_node_depths := {}
 
 ## A tree on a grid over `map`, the ground the corridor answers about.
 func _init(map: CityMap) -> void:
@@ -36,6 +37,13 @@ func set_cells_ahead(cells: Dictionary) -> FakeRouteTree:
 func set_carried_tiles(tiles: Array[Vector2i]) -> FakeRouteTree:
 	for tile in tiles:
 		_fake_carried[tile] = true
+	return self
+
+## Sets how many grid steps off the tree the cell of each tile is (`RouteTree.node_depths()`), as
+## `tile -> steps`: zero is a cell a route runs along.
+func set_depths_of_cells(steps_by_tile: Dictionary) -> FakeRouteTree:
+	for tile: Vector2i in steps_by_tile:
+		_fake_node_depths[_grid.node_at(tile)] = steps_by_tile[tile]
 	return self
 
 ## One branch on every tile set, none elsewhere.
@@ -81,7 +89,7 @@ func junctions() -> Array[Vector2i]:
 
 ## Overrides RouteTree.node_depths.
 func node_depths() -> Dictionary:
-	return {}
+	return _fake_node_depths
 
 ## Overrides RouteTree.segment_depths.
 func segment_depths() -> Dictionary:

@@ -1,7 +1,8 @@
 extends RefCounted
 ## `Corridor`, the ground today's routes run through, here only for the view a whole street is in
-## (`view_of()`, inbox #1185 in gentle-owl): on the route, route-adjacent (beside the routes, where day 13's dawn
-## stands its roadblocks and the task's swap takes a section), or off the route. Checked on a
+## (`view_of()`, inbox #1185 in gentle-owl): on the route, route-adjacent (beside the routes, where day 13's
+## dawn stands its roadblocks and the task's swap takes a section), or off the route. `carries_a_route()`
+## says which cells a route runs along. Checked on a
 ## corridor made of a tree whose routes are set by hand (`tests/fake_route_tree.gd`): a route east
 ## along the street from junction (2, 2) to (4, 2), which crosses the junctions (2, 2), (3, 2) and
 ## (4, 2).
@@ -9,6 +10,7 @@ extends RefCounted
 func run(t: TestRunner) -> void:
 	_test_each_street_is_in_one_of_the_three_views(t)
 	_test_ground_beyond_the_streets_is_told_its_view(t)
+	_test_only_the_cells_a_route_runs_along_carry_it(t)
 
 func _corridor() -> Corridor:
 	var tree := FakeRouteTree.new(CityMap.new()).set_routes(
@@ -49,3 +51,19 @@ func _test_ground_beyond_the_streets_is_told_its_view(t: TestRunner) -> void:
 			== PlacementView.View.ROUTE_ADJACENT, "ground reaching only a street beside it is route-adjacent")
 	t.check(corridor.view_of_ground(block) == PlacementView.View.OFF_THE_ROUTE,
 			"and ground inside a block far off is off the route")
+
+## `carries_a_route()` is the cell grain: a cell the tree runs along (zero steps off it) carries one, and
+## a cell one step beside it, two steps off it or off the grid altogether does not. Cells are drawn on a
+## strip of sidewalk, with the steps off the tree set by hand.
+func _test_only_the_cells_a_route_runs_along_carry_it(t: TestRunner) -> void:
+	var map := CityMap.new()
+	map.fill_rect(Rect2i(0, 0, 12, Tuning.STREET_WIDTH), GameEnums.TileType.SIDEWALK)
+	var on := Vector2i(0, 0)
+	var beside := Vector2i(2, 0)
+	var further := Vector2i(4, 0)
+	var tree := FakeRouteTree.new(map).set_depths_of_cells({on: 0, beside: 1, further: 2})
+	var corridor := Corridor.of(tree)
+	t.check(corridor.carries_a_route(on), "a cell on the tree carries a route")
+	t.check(not corridor.carries_a_route(beside), "a cell one step beside the tree carries none")
+	t.check(not corridor.carries_a_route(further), "a cell two steps off the tree carries none")
+	t.check(not corridor.carries_a_route(Vector2i(40, 40)), "ground off the strip carries none")

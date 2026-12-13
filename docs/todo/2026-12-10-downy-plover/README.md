@@ -26,7 +26,7 @@ And the method of the audit is written as a project skill, so the audit can be r
 
 **Order of the items** (the player's words ask for the skill; the order is the orchestrator's, from the rule that work on how the project is worked on goes first, inbox #1305 in grassy-trout):
 1. `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
-2. `hold-the-city-and-events-survivors.md`, the 14 survivors of the city and events overlap steps never run against the whole suite (the filer's reading, not asked for).
+2. `hold-the-city-and-events-survivors.md`, the city and events survivors still open, two mutations (the filer's reading, not asked for).
 
 **Proposed, not asked for** (the filer's, open to the player's overturn):
 - **The report saves the hand pairings to a file, and a `--pairs` flag of `tools/test-churn.py` reads it**, so the next run pairs the unpaired suites as the first did: the reviewer's suggestion on the skill's pull request.

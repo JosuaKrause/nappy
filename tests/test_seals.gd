@@ -17,6 +17,11 @@ extends RefCounted
 ## way to tell the two apart. `_test_a_day_is_reachable_without_the_main_road` is the restatement;
 ## see its own doc for exactly what it proves and what it does not.
 ##
+## **One private method is called directly, `SealPlanner._thin_soft_pairs()`**, the pass that drops a body
+## from a few soft pairs. Its only public caller, `plan_day()`, plans a whole day on a tree; the one
+## case that calls it asks about the draw alone, with hand-made pairs and a seeded generator, so no day
+## has to be planned for it.
+##
 ## **Why it builds generated cities and combines modules.** Its subject is a guarantee about the
 ## day's composition, which no one module holds alone: a seal stands off the tree `RouteTree` grew,
 ## beside the closures `ClosurePlanner` chose, and the day-1 cases add the route
@@ -70,6 +75,7 @@ func run(t: TestRunner) -> void:
 	_test_candidate_shapes(t)
 	_test_day_one_has_a_working_soft_pair(t)
 	_test_thinning_leaves_a_walkable_line(t)
+	_test_thinning_takes_a_body_from_few_pairs_and_leaves_most_whole(t)
 	_test_the_doorstep_still_reaches_the_corridor_after_thinning(t)
 	_test_hard_seals_cover_the_street_edge_to_edge(t)
 	_test_whole_scene_hard_seals_place_a_single_body(t)
@@ -906,6 +912,37 @@ func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 					"%dpx pavement — it could reach the side thinning opens")
 					% [candidate.id, id, def.obstructs_within() * 2.0, own_pavement])
 	t.check(checked > 0, "at least one soft candidate's geometry was checked (%d)" % checked)
+
+## **The sense of the thinning roll**: a pair loses one body when the roll falls *under*
+## `SealPlanner.SEAL_THINNING_FRACTION`, so most pairs stand whole and a few lose a body. A
+## pass that thinned when the roll fell above it would take a body from almost every pair, the walls
+## the pass exists to stop reading as guardrails.
+##
+## The fraction is not restated: two hundred hand-made soft pairs go through one seeded draw, and
+## the case holds that some lost a body and that fewer than half did (the header says why the pass
+## is called directly).
+func _test_thinning_takes_a_body_from_few_pairs_and_leaves_most_whole(t: TestRunner) -> void:
+	var map := CityMap.new()
+	var segment := StreetNetwork.Segment.new(Vector2i(2, 2), true)
+	var candidate: SealPlanner.Candidate = null
+	for each in SealPlanner.candidates():
+		if each.strength == SealPlanner.Strength.SOFT:
+			candidate = each
+			break
+	var pairs: Array = []
+	var pair_count := 200
+	for i in pair_count:
+		var bodies: Array[EventPlan] = []
+		for id in candidate.def_ids:
+			bodies.append(EventPlan.new(Shipped.rows().by_id(id), Vector2.ZERO))
+		pairs.append(SealPlanner.SitedSeal.new(segment, candidate, -1, bodies))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var kept := SealPlanner._thin_soft_pairs(map, pairs, rng)
+	var thinned := pair_count * 2 - kept.size()
+	t.check(thinned > 0, "some of %d soft pairs lose a body (%d did)" % [pair_count, thinned])
+	t.check(thinned * 2 < pair_count,
+			"fewer than half of %d soft pairs lose a body (%d did)" % [pair_count, thinned])
 
 ## Item 1's guarantee — the doorstep reaches the corridor — restated after the thinning pass
 ## rather than before it, per `docs/TODO.md`: trivially true if the pass is what it claims to be,
