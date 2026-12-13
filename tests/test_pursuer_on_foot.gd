@@ -820,7 +820,7 @@ func _the_whole_encounter(t: TestRunner, city: City, her: Node2D, hot: EventDef,
 ## the zebra give-way rule (`EventCarDriving._room_to_its_line()`) holds it from the box's sight
 ## distance out whenever she waits at the zebra beyond, wherever it noticed her from, and the line is
 ## short of the box by a nose, beyond its notice distance, so it never reaches her; and a place with no
-## sidewalk beside the lane is no pair (`NO_SIDEWALK`). Wherever a car stops or is held, no part of
+## sidewalk beside the lane is no pair (`NO_SIDEWALK`), which is a place inside a junction box. Wherever a car stops or is held, no part of
 ## its body, spine and width, is on a junction's tiles, the crossing street's corridor with its
 ## zebras, and a held car's nose is short of the box ahead. Every lane starts outside a box: a car born
 ## inside one is committed to it and stands in it, which is another case.
@@ -836,7 +836,14 @@ func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> 
 		for place_index in _PLACES.size():
 			var her := _beside(map, route[0].lerp(route[1], _PLACES[place_index]), along)
 			var outcome := Outcome.NO_SIDEWALK
-			if her != Vector2.INF:
+			if her == Vector2.INF:
+				# Interior of a junction box: the lane's place is on the box's own tiles, where no
+				# sidewalk tile lies across the lane.
+				var place := route[0].lerp(route[1], _PLACES[place_index])
+				t.check(CityMap.junction_at(map.world_to_tile(place)) != Vector2i(-1, -1),
+						"lane %d, place %d: with no sidewalk beside it, the place is inside a junction box"
+						% [lane_index, place_index])
+			else:
 				var result := _drive_until_it_stops(t, hot, route, map, her)
 				outcome = Outcome.DROVE_PAST
 				if not result.is_empty():
