@@ -18,6 +18,7 @@ class StandInEvents extends EventManager:
 func run(t: TestRunner) -> void:
 	_test_a_live_event_with_a_route_is_drawn_start_to_end(t)
 	_test_an_event_that_stands_has_no_route_to_draw(t)
+	_test_a_route_of_one_point_is_no_line(t)
 	_test_a_gone_event_is_not_drawn(t)
 	_test_no_events_draws_nothing(t)
 	_test_the_layer_starts_on_only_when_named(t)
@@ -55,6 +56,21 @@ func _test_an_event_that_stands_has_no_route_to_draw(t: TestRunner) -> void:
 	layer.free()
 	for instance in events.live:
 		instance.free()
+	events.free()
+
+## A route of one point is the route of an event that stands (`EventInstance.walks()`: "empty, or one
+## point"): there is no line to draw from a point to itself.
+func _test_a_route_of_one_point_is_no_line(t: TestRunner) -> void:
+	var at := Vector2(400.0, 400.0)
+	var events := StandInEvents.new(Shipped.rows(), EventSurroundings.new())
+	events.live = [_event("alley_robbery", at, PackedVector2Array([at]))]
+	var layer := EventRouteLines.new()
+	layer.setup(events)
+	t.check(events.live[0].walks().size() == 1,
+			"the robbery was handed a route of the one point it stands on")
+	t.check(layer.routes().is_empty(), "an event whose route is one point draws no line")
+	layer.free()
+	events.live[0].free()
 	events.free()
 
 func _test_a_gone_event_is_not_drawn(t: TestRunner) -> void:
