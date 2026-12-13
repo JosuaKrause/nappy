@@ -103,7 +103,8 @@ def _resolve_godot(parser: argparse.ArgumentParser, requested: str | None) -> st
         if default is None:
             parser.error("no Godot executable found; use --godot, set GODOT, or put godot on PATH")
         candidate = default
-        source = "the platform's default"
+        on_mac = lib_platform.platform_name() == "darwin"
+        source = "the macOS application fallback" if on_mac else "the platform's default"
 
     resolved = shutil.which(candidate)
     if resolved is None:

@@ -130,7 +130,8 @@ def take_reading() -> Reading:
 
 def describe(reading: Reading, busy: list[str]) -> str:
     level = reading.memory_level
-    memory = "unknown" if level is None else MEMORY_LEVEL_NAMES.get(level, str(level))
+    unknown = "unknown (no sysctl)" if lib_platform.platform_name() == "darwin" else "unknown"
+    memory = unknown if level is None else MEMORY_LEVEL_NAMES.get(level, str(level))
     if reading.memory_free_percent is not None:
         memory += f", {reading.memory_free_percent}% free"
     lines = [
@@ -207,7 +208,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=(1, 2, 4),
         default=DEFAULT_MAX_MEMORY_LEVEL,
         metavar="LEVEL",
-        help="busy above this memory pressure level (macOS's own; Linux's is derived): 1 normal, 2 warning, 4 critical "
+        help="busy above this macOS memory pressure level: 1 normal, 2 warning, 4 critical "
         f"(default {DEFAULT_MAX_MEMORY_LEVEL})",
     )
     parser.add_argument("--strict", action="store_true", help="exit 1 when the machine is busy (default: exit 0)")
