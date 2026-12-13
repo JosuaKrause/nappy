@@ -17,8 +17,9 @@ extends RefCounted
 ## like yeller, dog walker, etc.")* A tree and an event never share ground, so every pit is a tile
 ## the day may not put a van, a café, a market stall, a yeller or a seal on. The four numbers that
 ## keep that bill small are `STREET_TREE_RUNS`, the two run-length bounds, and
-## `STREET_TREE_PIT_SPACING`; `tests/test_blocks.gd` holds the quarter of ordinary streets they
-## may line at most.
+## `STREET_TREE_PIT_SPACING`; `tests/test_blocks.gd` holds the rule that keeps a run to the streets
+## it may take and the runs to `STREET_TREE_RUNS`, and `tests/probes/m115_tree_rarity.gd` prints the
+## share of a generated city's ordinary streets they line.
 ##
 ## **The mouth margin is what keeps a pit off a crossing and off a checkpoint.** A boundary
 ## segment's wall or door structure always stands at one of its two one-tile-deep mouths
@@ -68,7 +69,7 @@ const STREET_TREE_RUN_MIN_BLOCKS := 3
 ## How many tree-lined runs the city plants. A run is one straight stretch of consecutive blocks
 ## along a single street line, so this is the whole of "how much of the city has trees": at
 ## `STREET_TREE_RUN_MIN_BLOCKS`–`STREET_TREE_RUN_MAX_BLOCKS` streets each, six runs is well under
-## the quarter of ordinary streets `tests/test_blocks.gd` caps it at.
+## a quarter of a city's ordinary streets, the share `tests/probes/m115_tree_rarity.gd` prints.
 ##
 ## **The count is per city, not per block**, unlike the events' density: a tree-lined street is
 ## meant to be a *place* you recognise, and a number of places does not grow with the lattice the

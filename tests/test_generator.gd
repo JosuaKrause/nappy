@@ -54,6 +54,7 @@ func run(t: TestRunner) -> void:
 	_test_a_calm_zone_is_a_route_rather_than_a_lap(t)
 	_test_a_dead_end_is_a_dead_end(t)
 	_test_a_big_building_joins_two_blocks(t)
+	_test_the_placements_make_what_they_roll(t)
 	_test_no_single_street_closure_isolates_the_parks(t)
 	_test_a_missing_arm_has_no_crossing_on_it(t)
 	_test_nothing_goes_into_a_precinct(t)
@@ -661,10 +662,11 @@ func _dead_ends_of(map: CityMap) -> Array[Vector3i]:
 ## still offers is a route into a wall. So every clause below is checked on the tiles, against a
 ## fact stated on the graph.
 ##
-## The counts are the other half: a city with no dead ends in it silently loses the whole
-## milestone, and every check here would still pass.
+## That every city has one is the other half: a city with no dead ends in it silently loses the whole
+## milestone, and every check here would still pass. How many a city gets, and how the placement
+## is asked for them, is `_test_the_placements_make_what_they_roll`; the average a generated city
+## comes to is a measurement, `tests/probes/gentle_otter_city_counts.gd`.
 func _test_a_dead_end_is_a_dead_end(t: TestRunner) -> void:
-	var total := 0
 	var seeds := 12
 	for i in seeds:
 		var map := _map(i)
@@ -681,7 +683,6 @@ func _test_a_dead_end_is_a_dead_end(t: TestRunner) -> void:
 		t.check(dead_ends.size() <= Tuning.MAX_CUL_DE_SACS,
 				"seed %d has at most %d of them (%d)"
 				% [_seed(i), Tuning.MAX_CUL_DE_SACS, dead_ends.size()])
-		total += dead_ends.size()
 
 		for key: Vector3i in dead_ends:
 			var segment := map.street_network().by_key(key)
@@ -726,12 +727,95 @@ func _test_a_dead_end_is_a_dead_end(t: TestRunner) -> void:
 			t.check(not calm.has(block) and not calm.has(opposite),
 					"seed %d: %s does not run alongside calm ground" % [_seed(i), key])
 
-	# Measured at 5.9 a city against a rolled 4-8. A floor rather than the number, because the
-	# gate may legitimately refuse one; a city averaging below the minimum means the placement has
-	# stopped working rather than that a seed was unlucky.
-	t.check(float(total) / seeds >= float(CityGenerator.MIN_CUL_DE_SACS),
-			"a city gets %.1f dead ends, wanting at least %d"
-			% [float(total) / seeds, CityGenerator.MIN_CUL_DE_SACS])
+## **The two placements make exactly as many as they rolled when the lattice has room for them**,
+## which a generated city cannot show: its reachability gate may lawfully refuse a candidate, so one
+## city's count is the roll less what was refused (how a generated city averages is the probe's,
+## `tests/probes/gentle_otter_city_counts.gd`). The placements run here on a drawn lattice, a
+## `CityMap` filled in through the writers the generator uses with every street in it and every block
+## housing, where nothing is refused. `CityGenerator._place_dead_ends()` and `_place_big_buildings()`
+## are handed what they take (a route tree with no street on it, no calm area to keep reachable, a
+## seeded roll): a private call is the one way to ask them alone, and the generator's own suite is the
+## one that makes it.
+##
+## The roll is the placement's first draw from its rng, so a second rng with the same seed gives it:
+## the count must equal that draw, `MIN_CUL_DE_SACS` to `Tuning.MAX_CUL_DE_SACS` for the dead ends and
+## `MIN_BIG_BUILDINGS` to `MAX_BIG_BUILDINGS` for the landmarks, **the power station one of them**
+## (`docs/CITY.md`, "The power station": the roll counts it, so the ordinary ones are one fewer). A
+## lattice with three streets left to take gets three dead ends, never a made-up fourth.
+func _test_the_placements_make_what_they_roll(t: TestRunner) -> void:
+	for roll in 40:
+		var wanted_dead_ends := _roll_of(roll, CityGenerator.MIN_CUL_DE_SACS, Tuning.MAX_CUL_DE_SACS)
+		var map := _drawn_lattice()
+		t.check(_place_dead_ends_on(map, roll) == wanted_dead_ends,
+				"roll %d: %d dead ends, as many as the %d it drew" % [roll,
+				_dead_ends_of(map).size(), wanted_dead_ends])
+
+		var wanted_landmarks := _roll_of(roll, CityGenerator.MIN_BIG_BUILDINGS,
+				CityGenerator.MAX_BIG_BUILDINGS)
+		var landmarks := _drawn_lattice()
+		_place_big_buildings_on(landmarks, roll)
+		var pairs := landmarks.big_building_pairs()
+		t.check(pairs.size() == wanted_landmarks,
+				"roll %d: %d landmarks, the power station among them, as many as the %d it drew"
+				% [roll, pairs.size(), wanted_landmarks])
+		t.check(landmarks.has_power_station() and pairs.has(landmarks.power_station_blocks()),
+				"roll %d: and the power station is one of them" % roll)
+
+	var scarce := _drawn_lattice()
+	var left: Array[Vector3i] = [Vector3i(1, 1, 0), Vector3i(2, 3, 1), Vector3i(8, 8, 0)]
+	for segment in scarce.street_network().segments():
+		if not left.has(segment.key()):
+			scarce.mark_street_absent(segment.key())
+	t.check(_place_dead_ends_on(scarce, 7) == left.size(),
+			"three streets left to take: three dead ends (%d)" % _dead_ends_of(scarce).size())
+
+## The first draw of a fresh rng seeded `roll`, from `low` to `high`: the number a placement seeded the
+## same way rolls first.
+func _roll_of(roll: int, low: int, high: int) -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = roll
+	return rng.randi_range(low, high)
+
+## The block in the middle of the lattice, which the generator's placements take the home to be on.
+func _middle_block() -> Vector2i:
+	return (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
+
+## A lattice with every street in it and every block housing, with its plans and carves written the
+## way the generator writes them.
+func _drawn_lattice() -> CityMap:
+	var map := CityMap.new()
+	for y in Tuning.CITY_BLOCKS.y:
+		for x in Tuning.CITY_BLOCKS.x:
+			var block := Vector2i(x, y)
+			map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.RESIDENTIAL))
+			map.carve_block(block, BlockLayout.new())
+	return map
+
+## Runs the dead-end placement on `map` with the roll `roll` seeds; how many dead ends it left.
+func _place_dead_ends_on(map: CityMap, roll: int) -> int:
+	var home := map.street_network().beside_block(_middle_block(), StreetNetwork.Side.SOUTH)
+	var areas: Array[ClosurePlanner.CalmArea] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = roll
+	CityGenerator._place_dead_ends(map, home, areas, FakeRouteTree.new(map), {}, rng)
+	return _dead_ends_of(map).size()
+
+## Runs the landmark placement, the power station with it, on `map` with the roll `roll` seeds.
+func _place_big_buildings_on(map: CityMap, roll: int) -> void:
+	var purposes := {}
+	var block_rects := {}
+	for y in Tuning.CITY_BLOCKS.y:
+		for x in Tuning.CITY_BLOCKS.x:
+			var block := Vector2i(x, y)
+			purposes[block] = GameEnums.BlockPurpose.RESIDENTIAL
+			var none: Array[Rect2i] = []
+			block_rects[block] = none
+	var home := map.street_network().beside_block(_middle_block(), StreetNetwork.Side.SOUTH)
+	var areas: Array[ClosurePlanner.CalmArea] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = roll
+	CityGenerator._place_big_buildings(map, purposes, block_rects, home, areas,
+			FakeRouteTree.new(map), {}, rng)
 
 ## The other hard blocker: two blocks joined into one mass, with the street between them built
 ## over. *(M50, corrected 2026-08-31: "a big building just connects two blocks… I want one that
@@ -750,7 +834,6 @@ func _test_a_dead_end_is_a_dead_end(t: TestRunner) -> void:
 ## `BlockLayout` is empty, so a repaint finds nothing to paint back.
 func _test_a_big_building_joins_two_blocks(t: TestRunner) -> void:
 	var seeds := 12
-	var total := 0
 	for i in seeds:
 		var map := _map(i)
 		var dead_ends := _dead_ends_of(map)
@@ -758,7 +841,6 @@ func _test_a_big_building_joins_two_blocks(t: TestRunner) -> void:
 		t.check(map.big_building_pairs().size() <= CityGenerator.MAX_BIG_BUILDINGS,
 				"seed %d has at most %d (%d)"
 				% [_seed(i), CityGenerator.MAX_BIG_BUILDINGS, map.big_building_pairs().size()])
-		total += map.big_building_pairs().size()
 
 		for pair: Rect2i in map.big_building_pairs():
 			t.check(pair.size == Vector2i(2, 1) or pair.size == Vector2i(1, 2),
@@ -806,9 +888,6 @@ func _test_a_big_building_joins_two_blocks(t: TestRunner) -> void:
 				var junction: Vector2i = corner * CityMap.period()
 				t.check(map.is_street(junction + Vector2i.ONE * (Tuning.STREET_WIDTH / 2)),
 						"seed %d: the junction at %s is still a junction" % [_seed(i), corner])
-	t.check(float(total) / seeds >= float(CityGenerator.MIN_BIG_BUILDINGS),
-			"a city gets %.1f big buildings, wanting at least %d"
-			% [float(total) / seeds, CityGenerator.MIN_BIG_BUILDINGS])
 
 ## M53: **the lattice draws a full crossroads wherever two corridors cross, whether or not the
 ## arms of it are streets.** Stated once over "ground that stopped being a street" — a zone's
