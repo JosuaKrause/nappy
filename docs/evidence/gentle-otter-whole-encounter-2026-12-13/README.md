@@ -19,8 +19,7 @@ whose head also holds these files).
 | The probe | `tools/test.sh probes/gentle_otter_whole_encounter.gd` | `encounters.txt`: the `GENTLE_OTTER_ENCOUNTER` lines, cities 4242, 90210, 314159, 7, 31337, 555, 77 and 1301 (the first six real patrol routes of each day-8 map, her at three places beside each), then pooled |
 | The mutations | `uv run python tools/mutation-run.py --worktree <a detached worktree at the source revision> --jobs <jobs> --results <results>` | `mutations.json`: the three jobs (a file, the text, its replacement), the suite named, the failing cases and checks, and the suite's clean baseline |
 
-**What the figures say.** 80 encounters played out and 38 did not finish (a car held beside her at a zebra it gives
-way at, or its man not done, in forty seconds), the least 56.1 and the worst 77.5 against a meter of
+**What the figures say.** 80 encounters played out and 38 did not finish (an encounter that did not end within the probe's forty seconds of play: the car never stopped for her (held at a box's entry line or a zebra it gives way at, or its route ended before it had her inside its notice), or its man was not done by then. The probe does not tell these apart), the least 56.1 and the worst 77.5 against a meter of
 `Tuning.METER_MAX`. Three groups of cities land the same least and worst, since the street lattice is the same in
 every city and a patrol route's cost depends on where it stands against the boxes and the zebras. The drawn lane of
 the suite's case lands about 58.7, and the geometry gives 58.2.
