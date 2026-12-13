@@ -30,6 +30,7 @@ test_blackout.gd 14270
 test_blocks.gd 15843
 test_bollards.gd 6995
 test_boot_handing.gd 3366
+test_building_plan.gd 1749
 test_building_shadows.gd 418
 test_building_way_out.gd 41
 test_burnt_door.gd 26832

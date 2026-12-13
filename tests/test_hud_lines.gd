@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_her_words_fade_with_the_cloud(t)
 	_test_a_thought_about_another_thing_of_the_same_kind_is_a_new_thought(t)
 	_test_no_two_texts_stand_in_any_frame_of_a_lesson_a_thought_and_the_run_lesson(t)
+	_test_a_teaching_line_fades_over_its_last_second(t)
 	_test_a_new_day_clears_both_lines(t)
 
 func _lines() -> HudLines:
@@ -33,6 +34,18 @@ func _test_one_line_of_text_at_a_time(t: TestRunner) -> void:
 			"her words cover it: one text, never two")
 	lines.the_thought_is_down()
 	t.check(lines.words_line() == "" and lines.teaching_line() == "Tap to walk", "and it shows again when they go")
+
+## A teaching line stands whole until its last second, then fades evenly to nothing as its time runs out.
+func _test_a_teaching_line_fades_over_its_last_second(t: TestRunner) -> void:
+	var lines := _lines()
+	lines.say("Tap to walk", 3.0)
+	t.check(lines.teaching_alpha() == 1.0, "a line just said is whole")
+	_stand(lines, 1.9)
+	t.check(lines.teaching_alpha() == 1.0, "and stays whole until its last second begins")
+	_stand(lines, 0.6)
+	t.close_to(lines.teaching_alpha(), 0.5, "half a second from its end it is half faded", 0.01)
+	_stand(lines, 0.5)
+	t.close_to(lines.teaching_alpha(), 0.0, "and gone as its time runs out", 0.01)
 
 func _test_a_covered_line_keeps_its_clock_and_shows_again(t: TestRunner) -> void:
 	var lines := _lines()

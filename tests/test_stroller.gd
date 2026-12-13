@@ -5,6 +5,10 @@ extends RefCounted
 const HeadIndicators := preload("res://tests/head_indicators.gd")
 const STEP := 1.0 / 60.0
 const KEYS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+## Ticks, at `LOOK_AHEAD_SCALE` times real time, a camera takes to settle on its look-ahead (it eases
+## there at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second).
+const LOOK_AHEAD_TICKS := 40
+const LOOK_AHEAD_SCALE := 8.0
 
 ## The library her pages are acquired on, handed to every rig through `Stroller.use_atlas()`.
 var _library := AtlasLibrary.new()
@@ -29,6 +33,7 @@ func run(t: TestRunner) -> void:
 	_test_polygon_shadows_leave_her_no_shadow_node(t)
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
+	await _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
 
@@ -384,6 +389,27 @@ func _test_the_view_centre_is_her_camera_or_a_bodys_position(t: TestRunner) -> v
 	camera.force_update_scroll()
 	t.check(Stroller.view_centre_of(rig).distance_to(rig.global_position) > 100.0,
 			"she is viewed from her current camera's centre, which the limits hold off her")
+	rig.free()
+
+## **Her camera leads her less up and down the screen than across it**, as the ground is squashed on that
+## axis (`Stroller.OBLIQUE_Y`): standing and facing south, the look-ahead the camera settles on
+## is the squash of the one it settles on facing east. The siting of what is placed out of her sight
+## reads her view's reach with the same squash (`WalkSiting`), so a camera that led her the full
+## distance both ways would show a thing the siting believed out of sight.
+func _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	var across := camera.offset.x
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.DOWN)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	var down := camera.offset.y
+	t.check(across > 0.0 and down > 0.0,
+			"her camera leads her along the way she faces (%.1f across, %.1f down)" % [across, down])
+	t.close_to(down, across * Stroller.OBLIQUE_Y,
+			"and down the screen by the squash the ground has, not the full distance", 0.01)
 	rig.free()
 
 ## `Tuning.PLAYER_BODY_RADIUS` is a copy of a number authored in the player's scene, and the rule

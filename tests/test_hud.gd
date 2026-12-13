@@ -59,6 +59,7 @@ func run(t: TestRunner) -> void:
 	await _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls(t)
 	_test_every_thought_fits_its_label_on_one_line(t)
 	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
+	await _test_the_clock_turns_red_in_the_last_minute(t)
 	await _test_no_line_clock_runs_while_the_tree_is_paused(t)
 	await _test_her_words_do_not_fade_while_the_tree_is_paused(t)
 	await _test_the_announcement_waits_out_a_pause(t)
@@ -1043,6 +1044,22 @@ func _stand_paused(t: TestRunner, hud: Hud, watch: Stopwatch, seconds: float) ->
 ## Lets `seconds` of play pass with the tree running.
 func _stand_playing(t: TestRunner, watch: Stopwatch, seconds: float) -> void:
 	await _stand(t, watch, seconds, func() -> bool: return false)
+
+## **The day's clock is white until its last minute, then red**: a time left of a minute and a half reads
+## white, a time left of under a minute red, and a day with no length (total 0) never red.
+func _test_the_clock_turns_red_in_the_last_minute(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var clock := _label(hud, "Clock")
+	EventBus.day_time_changed.emit(90.0, 300.0)
+	t.check(clock.modulate == Color(1, 1, 1), "a minute and a half left reads white")
+	EventBus.day_time_changed.emit(45.0, 300.0)
+	t.check(clock.modulate != Color(1, 1, 1), "forty-five seconds left reads red, not white")
+	EventBus.day_time_changed.emit(59.0, 300.0)
+	t.check(clock.modulate != Color(1, 1, 1), "and so does the last minute's first second")
+	EventBus.day_time_changed.emit(45.0, 0.0)
+	t.check(clock.modulate == Color(1, 1, 1), "a day with no length is never red")
+	hud.free()
+	await t.get_tree().process_frame
 
 ## **No line's clock runs while the tree is paused**: a line the pause covers keeps the seconds it had left, and
 ## shows whole when play goes on.

@@ -8,6 +8,8 @@ Each pull request takes one area of the report (the suites of one module family)
 
 **The crowd and traffic gaps are not this item's** either: the twelve breakages the overlap step let through in `src/crowd/`, the lights and the walker door hold are held by tests in the suites of their modules, and two survivors are argued to be no gap (record downy-plover-bouncy-moose). The two judgement removals of that report, the duplicated line of `_test_a_signal_gives_her_time_to_cross` and the horn relations stated in both `crowd_rig.gd` and `test_tuning_fairness.gd`, are made too (record downy-plover-quiet-raven).
 
+**The gaps of the rest of the tree are not this item's** either: eleven breakages in the player, ui, telemetry, world, finale, main and the resistance are held and four are argued (record downy-plover-crisp-osprey). Three stay open for gentle-otter's rewrite of the seed-pinned suites: the resistance director's marks sealed from home and its refused relocation, and the park cordon's search for ground outside the park. The four judgement removals of that report, spawn_siting's margin test, day_director's cause-name test, kept_walk_field's re-sweep test and summary_model's day-number test, stay here for the player.
+
 **The city's guarantee gaps are not this item's**: `test_street_network`, `test_closure_planner` and `test_city_map_blocked_segments` hold the closed-street count, the cap, the floor of two calm areas and `blocked_segments()` (record downy-plover-dappled-osprey), and the residual back edge of the max flow has no test because no input tells it from its absence.
 
 The entry's later items are filed fresh from the report when it exists: how many pull requests and which areas are known only then.

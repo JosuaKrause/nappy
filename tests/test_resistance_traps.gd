@@ -27,6 +27,7 @@ func run(t: TestRunner) -> void:
 	_test_a_perform_contact_is_never_relocated(t)
 	await _test_the_contact_rides_onto_the_first_look_alike_she_reaches(t)
 	await _test_the_step_completes_on_the_look_alike_she_hands_it_to(t)
+	_test_the_contact_rides_the_nearer_of_two_look_alikes_she_reaches(t)
 	_free_the_least()
 	_test_a_task_that_rides_on_a_row_stands_unguarded_until_it_is_handed_over(t)
 	_test_the_van_task_stands_unguarded_until_it_is_handed_over(t)
@@ -127,6 +128,26 @@ func _test_the_contact_rides_onto_the_first_look_alike_she_reaches(t: TestRunner
 	await _step_a_frame(t)
 	t.check(completed == [2], "touching the retargeted contact completes step 2 itself")
 
+	player.free()
+	director.free()
+
+## Two look-alikes both within her reach, the nearer one spawned first and the farther one after it: the
+## contact rides onto the nearer, whichever the day's list holds last.
+func _test_the_contact_rides_the_nearer_of_two_look_alikes_she_reaches(t: TestRunner) -> void:
+	_build_the_least_in_a_new_run(t)
+	var director := _director_on_the_least_on_the_yeller_perform(t)
+	var perform := director.current_step()
+	var apart := ContactPoint.REACH * 4.0
+	var seeded: Array[Vector2] = [director.contact_position()]
+	var near_at := _look_alike_ground(perform, _rng(6, "near"), seeded, apart)
+	var yeller := Shipped.rows().by_id("homeless_yeller")
+	var nearer := _least_events.spawn_extra(yeller, near_at)
+	var farther := _least_events.spawn_extra(yeller, near_at + Vector2(8.0, 0.0))
+	var player := _rig_player(t, near_at)
+	director.use_player(player)
+	director.tick(STEP)
+	t.check(director.rider() == nearer and director.rider() != farther,
+			"within reach of two, the contact rides the one she stands nearer, not the one listed last")
 	player.free()
 	director.free()
 
