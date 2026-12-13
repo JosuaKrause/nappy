@@ -2,8 +2,9 @@
 
 `tools/lib_platform.sh` is the shell half and holds the whole story (what is answered, the one
 optional per-machine file `machine.env`, the keys it reads, the variables that fake a platform);
-this module answers only what a Python tool asks: the Godot binary, and the memory pressure and
-the process listing of `tools/machine-quiet.py`. macOS keeps exactly the answers it had; a host
+this module answers only what a Python tool asks: the Godot binary, the environment of a process it
+starts (`machine_environment`), and the memory pressure and the process listing of
+`tools/machine-quiet.py`. macOS keeps exactly the answers it had; a host
 that is not macOS is answered as Linux. `tools/test_lib_platform.py` checks that both halves read
 `machine.env` alike.
 """
@@ -15,9 +16,18 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
-MACHINE_ENV_KEYS = ("GODOT",)
+# The environment keys machine.env may set for every process a tool starts (PLATFORM_ENV_KEYS in the shell half).
+ENV_KEYS = (
+    "GALLIUM_DRIVER",
+    "LD_LIBRARY_PATH",
+    "MESA_D3D12_DEFAULT_ADAPTER_NAME",
+    "MESA_LOADER_DRIVER_OVERRIDE",
+    "LIBGL_ALWAYS_SOFTWARE",
+)
+MACHINE_ENV_KEYS = ("GODOT", *ENV_KEYS)
 DARWIN_GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
 GODOT_NAMES = ("godot", "godot4", "Godot")
 # Linux's MemAvailable as a share of MemTotal, under which memory pressure reads as macOS's
@@ -68,6 +78,21 @@ def machine_setting(key: str) -> str | None:
     elif found.startswith("$HOME/"):
         found = home + "/" + found[len("$HOME/") :]
     return found
+
+
+def machine_environment(base: Mapping[str, str] | None = None) -> dict[str, str]:
+    """`base` (default: os.environ) plus each ENV_KEYS key machine.env sets and `base` does not (non-empty).
+
+    What sourcing lib_platform.sh exports in a shell tool; pass it as `env=` where a Python tool starts Godot.
+    """
+    environment = dict(os.environ if base is None else base)
+    for key in ENV_KEYS:
+        if environment.get(key):
+            continue
+        value = machine_setting(key)
+        if value:
+            environment[key] = value
+    return environment
 
 
 def godot_from_settings() -> tuple[str, str] | None:

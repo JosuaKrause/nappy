@@ -141,6 +141,7 @@ def crop_with_godot(godot: str, payload: SplitPayload, staging: Path) -> CropMet
             str(metadata_path),
         ],
         check=True,
+        env=lib_platform.machine_environment(),
     )
     return cast(CropMetadata, json.loads(metadata_path.read_text()))
 

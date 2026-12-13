@@ -162,7 +162,7 @@ def main(
         parser.error(f"cannot create output directory {output}: {error}")
 
     check_commands = {}
-    check_environment = dict(os.environ, GODOT=godot)
+    check_environment = lib_platform.machine_environment({**os.environ, "GODOT": godot})
     for name, root in roots.items():
         command = ["./tools/check.sh"]
         check_commands[name] = {"cwd": str(root), "argv": command, "environment": {"GODOT": godot}}
