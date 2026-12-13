@@ -1005,8 +1005,9 @@ that: the whole claim of a landmark is about how it reads from the street.
 **The gate is reachability: every calm area the run will ever use can still be walked to.**
 
 It is not the stronger two-routes gate, and the difference costs almost nothing either way: with
-candidates already off the reference tree, **99% of them pass either gate**, and a city gets 5.9
-dead ends against a rolled 4–8.
+candidates already off the reference tree, **99% of them pass either gate**, and a city gets about as many
+dead ends as the roll's 4–8 (`tests/probes/gentle_otter_city_counts.gd` measures it; the figures are in
+`docs/evidence/gentle-otter-city-measurements-2026-12-13/`).
 
 What makes reachability the *right* gate here rather than merely an allowed one is that
 cul-de-sacs are the point. Every dead end takes one of some area's ways in, so a two-routes rule
@@ -2906,8 +2907,9 @@ Top-down camera with a fake vertical extrusion:
   straight stretch of `StreetTrees.STREET_TREE_RUN_MIN_BLOCKS`–`STREET_TREE_RUN_MAX_BLOCKS` (three to
   five) consecutive blocks along one street line, horizontal or vertical, and there are
   `StreetTrees.STREET_TREE_RUNS` of them placed at random across the map, well under the
-  quarter-of-ordinary-streets ceiling `tests/test_blocks.gd` holds over a
-  seed sweep. Every street outside every run is bare. **Rare on purpose, and the reason is the
+  quarter-of-ordinary-streets ceiling `tests/probes/m115_tree_rarity.gd` measures over a
+  seed sweep (`tests/test_blocks.gd` holds the rule that keeps a run to the streets it may take).
+  Every street outside every run is bare. **Rare on purpose, and the reason is the
   events rather than the look**: a tree standing beside a van or a yeller is a second silhouette
   to read past, and a street full of them is a street where an obstacle is hard to spot.
 - **Inside a run, pits sit at `StreetTrees.STREET_TREE_PIT_SPACING` — two lot-lengths — on each kerb**,
