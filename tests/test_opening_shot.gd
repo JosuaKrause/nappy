@@ -1,17 +1,18 @@
 extends RefCounted
-## `OpeningShot`: day 1's camera on the park, then back along the tutorial route to her door, which
-## opens for her to step out and shuts behind her. The route's line is pure geometry over a
-## hand-laid `TutorialRoute` (no city: its questions the line asks need none); the timing, the
-## door, the skip and the hand-back are watched through real physics frames on a bare `Camera2D`
-## standing for hers (the viewport's current camera) and a door that records what it is told
-## (`tests/fake_home_door.gd`), so the camera the shot makes current, the view it hands back, what it
-## tells the door and what it says when are what the game sees.
+## `OpeningShot`: day 1's camera on the park, then back along the tutorial route to her door, whose
+## opening it ends in (`DoorOpening`). The route's line is pure geometry over a hand-laid
+## `TutorialRoute` (no city: its questions the line asks need none); the timing, the skip and the
+## hand-back are watched through real physics frames on a bare `Camera2D` standing for hers (the
+## viewport's current camera) and a door opening that records what it is told and steps her out when
+## the suite says (`tests/fake_door_opening.gd`; the door's own beats are `tests/test_door_opening.gd`'s),
+## so the camera the shot makes current, the view it hands back, what it asks of the door opening and
+## what it says when are what the game sees.
 
-const FakeHomeDoor := preload("res://tests/fake_home_door.gd")
+const FakeDoorOpening := preload("res://tests/fake_door_opening.gd")
 
 func run(t: TestRunner) -> void:
 	_test_the_line_runs_from_the_park_back_along_the_route(t)
-	await _test_the_shot_rests_moves_opens_the_door_and_hands_back_her_own_view(t)
+	await _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t)
 	await _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t)
 	await _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t)
 	await _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t)
@@ -63,16 +64,16 @@ func _shot(t: TestRunner) -> OpeningShot:
 	t.add_child(shot)
 	return shot
 
-func _door(t: TestRunner) -> FakeHomeDoor:
-	var door := FakeHomeDoor.new()
-	door.name = "HomeDoor"
+func _door(t: TestRunner) -> FakeDoorOpening:
+	var door := FakeDoorOpening.new()
+	door.name = "DoorOpening"
 	t.add_child(door)
 	return door
 
 func _ticks(seconds: float) -> int:
 	return int(ceil(seconds * float(Engine.physics_ticks_per_second)))
 
-func _test_the_shot_rests_moves_opens_the_door_and_hands_back_her_own_view(t: TestRunner) -> void:
+func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: TestRunner) -> void:
 	var hers := _her_camera(t, Vector2(900.0, 900.0))
 	var shot := _shot(t)
 	var door := _door(t)
@@ -83,7 +84,7 @@ func _test_the_shot_rests_moves_opens_the_door_and_hands_back_her_own_view(t: Te
 			% [her_view, hers.global_position])
 	var ended: Array[bool] = []
 	var closed: Array[bool] = []
-	shot.finished.connect(func() -> void: ended.append(door.stands_open()))
+	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
 	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
 	var view := t.get_viewport().get_camera_2d()
@@ -105,28 +106,27 @@ func _test_the_shot_rests_moves_opens_the_door_and_hands_back_her_own_view(t: Te
 			else line[1].move_toward(her_view, whole * 0.5 - line[0].distance_to(line[1]))
 	t.check(halfway.distance_to(expected) < 30.0,
 			"halfway through the way it is halfway along the line (%s, not %s)" % [halfway, expected])
-	t.check(ended.is_empty() and shot.is_running() and door.swings().is_empty(),
+	t.check(ended.is_empty() and shot.is_running() and door.times_begun() == 0,
 			"and the shot is still running, the door untouched")
 	for _tick in _ticks(OpeningShot.TRAVEL_SECONDS * 0.5 + 0.05):
 		await t.get_tree().physics_frame
-	t.check(door.stands_open() and ended.is_empty() and shot.is_running(),
-			"at the end of the way the door opens and the view holds on it, she not yet out")
+	t.check(door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
+			"at the end of the way the door's opening begins, once, and the view holds on it, she not yet out")
 	t.check(view.get_screen_center_position() == her_view,
 			"on her camera's own view (%s, hers %s)" % [view.get_screen_center_position(), her_view])
-	for _tick in _ticks(OpeningShot.DOOR_OPEN_SECONDS + 0.1):
-		await t.get_tree().physics_frame
+	t.check(shot.seconds_until_the_hand_over() == door.seconds_until_she_steps_out(),
+			"and the hand-over is as far off as the door opening says her stepping out is")
+	door.step_out_now()
 	t.check(ended == [true] and not shot.is_running(),
-			"after the door's beat it ends once, the door open as she steps out")
+			"when the door opening says she steps out the shot ends once, the door begun")
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her own camera has the view back, showing what the shot showed last")
 	t.check(shot.focus().where().distance_to(her_view) < 0.5,
 			"the focus keeps where the view ended (%s)" % shot.focus().where())
-	t.check(closed.is_empty() and door.stands_open(), "the door is still open as she steps out")
-	for _tick in _ticks(OpeningShot.DOOR_CLOSE_SECONDS + 0.1):
-		await t.get_tree().physics_frame
-	t.check(closed.size() == 1 and door.swings() == ["open", "shut"],
-			"and shuts behind her a moment later, once (%s)" % [door.swings()])
+	t.check(closed.is_empty(), "the shot is not over while her door is still shutting")
+	door.say_it_has_shut()
+	t.check(closed.size() == 1, "it says it is done once the door has shut, once")
 	shot.free()
 	door.free()
 	hers.free()
@@ -157,13 +157,20 @@ func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: Test
 	Engine.time_scale = 4.0
 	shot.begin(hers, line, door)
 	var last := Vector2.INF
+	var held_ticks := 0
 	var limit := _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS
-			+ OpeningShot.DOOR_OPEN_SECONDS + 1.0)
+			+ DoorOpening.OPEN_SECONDS + 1.0)
 	while ended.is_empty() and limit > 0:
 		limit -= 1
 		var view := shot.camera()
 		if view:
 			last = view.get_screen_center_position()
+		# The door's beat is a few ticks here: the view holds on its last point while it runs, and
+		# physics interpolation settles on it.
+		if door.is_holding():
+			held_ticks += 1
+			if held_ticks > 3:
+				door.step_out_now()
 		await t.get_tree().physics_frame
 	Engine.time_scale = clock
 	await t.get_tree().process_frame
@@ -190,23 +197,24 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	shot.begin(hers, line, door)
 	shot.keep_cars_off(picture)
 	var first_ticks := patches.size()
-	for _tick in _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS
-			+ OpeningShot.DOOR_OPEN_SECONDS) + 2:
+	for _tick in _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS) + 2:
 		await t.get_tree().physics_frame
+	door.say_seconds_left(0.0)
+	await t.get_tree().physics_frame
 	t.check(first_ticks == 1 and patches.size() > 100,
 			"the patch is said as the picture is given and on every tick of the way (%d patches)" % patches.size())
 	var shrinking := true
 	for i in range(1, patches.size()):
 		shrinking = shrinking and patches[i - 1].encloses(patches[i])
 	t.check(shrinking, "each patch encloses the next")
-	var span := OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS + OpeningShot.DOOR_OPEN_SECONDS
+	var span := OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS + DoorOpening.OPEN_SECONDS
 	t.check(is_equal_approx(patches[0].size.x, picture.size.x + 2.0 * (Tuning.CAR_SPEED.y * span
 			+ OpeningShot.CAR_PATCH_ROOM)),
 			"the first is the picture grown by the fastest car's whole way and the margin (%s)" % patches[0].size)
 	var last := patches[patches.size() - 1]
 	t.check(last.encloses(picture.grow(OpeningShot.CAR_PATCH_ROOM))
 			and last.size.x < picture.size.x + 2.0 * (OpeningShot.CAR_PATCH_ROOM + Tuning.CAR_SPEED.y * 0.1),
-			"and the last is the picture and its margin, with a tick's drive at most (%s)" % last.size)
+			"and the last, once the door opening says she steps out, is the picture and its margin (%s)" % last.size)
 	shot.queue_free()
 	door.queue_free()
 	hers.queue_free()
@@ -254,7 +262,7 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
 	var ended: Array[bool] = []
 	var closed: Array[bool] = []
-	shot.finished.connect(func() -> void: ended.append(door.stands_open()))
+	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
 	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
 	for _tick in _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS * 0.3):
@@ -262,17 +270,15 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	var held := _press_key()
 	held.echo = true
 	t.get_viewport().push_input(held)
-	t.check(ended.is_empty() and door.swings().is_empty(), "a held key's echo is not a skip")
+	t.check(ended.is_empty() and door.times_begun() == 0, "a held key's echo is not a skip")
 	t.get_viewport().push_input(_press_key())
 	t.check(ended == [true] and not shot.is_running(),
-			"a press mid-way ends it at once, her door open as she steps out")
+			"a press mid-way opens her door and ends it at once, her door begun as she steps out")
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her camera has the view back, as it stood")
-	for _tick in _ticks(OpeningShot.DOOR_CLOSE_SECONDS + 0.1):
-		await t.get_tree().physics_frame
-	t.check(closed.size() == 1 and door.swings() == ["open", "shut"] and not door.stands_open(),
-			"and the door shuts behind her, never left open (%s)" % [door.swings()])
+	door.say_it_has_shut()
+	t.check(closed.size() == 1, "and the shot is done once the door has shut behind her")
 	shot.free()
 	door.free()
 	hers.free()

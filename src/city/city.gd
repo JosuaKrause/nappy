@@ -264,10 +264,14 @@ const DOOR_TEXTURE := &"props/door"
 ## home_door_sealed.svg`, the same 26×34 canvas and feet anchor as `DOOR_TEXTURE` (`docs/
 ## GRAPHICS.md`), so swapping `_home_door`'s texture needs no change to its offset or position.
 const SEALED_DOOR_TEXTURE := &"buildings/home_door_sealed"
-## Region name of her street door standing open, for the moment she steps out of it at the end of
-## day 1's opening shot (`OpeningShot`) — `art/buildings/home_door_open.svg`, the same 26×34 canvas
-## and feet anchor as `DOOR_TEXTURE`, so the swing needs no change to the sprite's offset either.
+## Region name of her street door standing open, for the moment she steps out of it as a day begins
+## (`DoorOpening`) — `art/buildings/home_door_open.svg`, the same 26×34 canvas and feet anchor as
+## `DOOR_TEXTURE`, so the swing needs no change to the sprite's offset either.
 const OPEN_DOOR_TEXTURE := &"buildings/home_door_open"
+## Region name of the sealed door standing open (`SEALED_DOOR_TEXTURE`'s own swing), which she steps
+## out of on every day from day 11: `art/buildings/home_door_sealed_open.svg`, on the same canvas and
+## anchor, with the frame halves of the cut seal strips left on the jamb.
+const SEALED_OPEN_DOOR_TEXTURE := &"buildings/home_door_sealed_open"
 ## `run.attempt_spend().scars()` id for the sealed street door, recorded at the doorstep by
 ## `ResistanceHappenings._maybe_raid()` once the raid actually arrives. No `since_day` comparison
 ## is needed the way `DawnMasts.SILENCED_MAST` reads one: `_spawn_home()` and `start_day()`'s
@@ -310,16 +314,20 @@ class HomeDoor extends Sprite2D:
 	func _scenery_bounds() -> Rect2:
 		return Rect2(global_position + offset, Vector2(AtlasTable.baked().native_size(picture)))
 
-	## Shows the door standing open for her to step out of (`OPEN_DOOR_TEXTURE`), from the ordinary
-	## closed door only: a sealed door is left as it is.
+	## Shows the door standing open for her to step out of: the ordinary door as `OPEN_DOOR_TEXTURE`,
+	## the sealed one as `SEALED_OPEN_DOOR_TEXTURE`, so the raid's seal is never lost to a swing.
 	func swing_open() -> void:
 		if picture == DOOR_TEXTURE:
 			picture = OPEN_DOOR_TEXTURE
+		elif picture == SEALED_DOOR_TEXTURE:
+			picture = SEALED_OPEN_DOOR_TEXTURE
 
-	## Shuts the door she stepped out of, back to the ordinary door, from the open one only.
+	## Shuts the door she stepped out of, back to the picture it was opened from, from an open one only.
 	func swing_shut() -> void:
 		if picture == OPEN_DOOR_TEXTURE:
 			picture = DOOR_TEXTURE
+		elif picture == SEALED_OPEN_DOOR_TEXTURE:
+			picture = SEALED_DOOR_TEXTURE
 
 ## Hands the scene's `Buildings` and `Entities` over as the city's nodes for those draw layers
 ## (`add_entity()`), both y-sorted: everything on the ground sorts at its feet, and two lots sharing
@@ -586,8 +594,8 @@ func _spawn_home() -> void:
 	add_entity(_home_door)
 	scenery.register(_home_door.residence())
 
-## Her street door, which day 1's opening shot opens for her to step out of and shuts behind her
-## (`OpeningShot`, handed it by `main`).
+## Her street door, which opens for her to step out of at the start of every day and shuts behind her
+## (`DoorOpening`, handed it by `main`).
 func home_door() -> HomeDoor:
 	return _home_door
 

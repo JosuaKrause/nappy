@@ -910,6 +910,27 @@ the ordinary recycle at the box's edge, one after another over `Crowd.LET_IN_OVE
 back to the route holds nothing again. Every other day lets the cars in before its morning is
 populated. Day 2 lets its cars in from the first frame: it has no car-free start.
 
+### Her door opens at every day's start
+
+**Every day that starts at her door opens it first** (inbox #2153 in misty-llama): her street door shows
+its open picture (`City.HomeDoor.swing_open()`) and stands open for `DoorOpening.OPEN_SECONDS` (0.5 s)
+with the view on the spot just below it and her not yet shown, then she is shown there facing south, the
+day begins, and the door shuts behind her `DoorOpening.CLOSE_SECONDS` (0.6 s) later (`swing_shut()`).
+The sequence is one class (`DoorOpening`, `src/day/door_opening.gd`), held once: day 1's opening shot
+ends in it (below) and `Main._open_her_door_for_the_day()` runs it at every other start at her door: the
+title's press on a later day, a resumed day's brief continued, a checkpoint carried on, the summary's
+continue into the next day. **All fourteen days start at her door** (`DaySpec.Start.DOORSTEP`; day 14's
+station is its goal, not its start), so none is left out; the escape's two sections start inside the
+building and at its service exit (`Start.FLAT`, `Start.SERVICE_EXIT`) and have no door of hers to open.
+So do the rigs: a `--no-title` boot, an authored scene and the developer's `--spawn` away from her door
+start the day at once, as before. During the beat on a day with no shot the world is paused, she stands
+aside (hidden, out of the world, the camera on the spot) and the HUD waits; Esc is taken and does
+nothing, and a window losing focus opens its pause when she steps out. There is no skip: the beat is half
+a second. **Days 1 and 2 then walk her down and turn her** (`DoorStepOut`, below); from day 3 on she
+stays facing south where she appeared. **A sealed door (day 11 on) opens too**, in its own picture
+(`City.SEALED_OPEN_DOOR_TEXTURE`: the open door with the seal strips cut) and shuts back to the sealed
+one. A save of a continued day is written as she steps out, when the day is engaged.
+
 ### The opening shot
 
 A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
@@ -921,8 +942,8 @@ at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own ca
 near corner, so the shot crosses the park's own corner to that junction and follows the lesson
 streets home; it never travels the street along the park. A tap or a key skips to her stepping out. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
-class, `CameraFocus`, `Main._play_the_opening_shot()`, and the home door's swing with its open
-picture, with no flag).
+class, `CameraFocus`, `Main._play_the_opening_shot()`; the door's sequence stays, since every day
+opens it), with no flag).
 
 - **It plays on day 1 alone, from a title's start**: day 1's first attempt, and a
   resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
@@ -934,9 +955,9 @@ picture, with no flag).
   drawn with the scenery prepared round the park, and the same people stand when the shot hands
   her the view, none added and none taken away (`tests/test_main.gd`).
 - **The length** is `REST_SECONDS` (1 s on the park), `TRAVEL_SECONDS` (5 s along the whole route,
-  whatever its length), `DOOR_OPEN_SECONDS` (0.5 s on her open door before she steps out) and
-  `DOOR_CLOSE_SECONDS` (0.6 s from her stepping out to the door shutting, which play runs through),
-  constants on the class. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
+  whatever its length) on the shot itself; the door's own beats, `DoorOpening.OPEN_SECONDS` (0.5 s on her
+  open door before she steps out) and `DoorOpening.CLOSE_SECONDS` (0.6 s from her stepping out to the
+  door shutting, which play runs through), are held once, in the door sequence every day shares. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
   freed as she steps out, which hands the view back to hers.
 - **The shot ends on the frame her own camera starts from, to the pixel, centred on where she
   appears** (inbox #2078 in dappled-otter, inbox #2099 in tiny-swan). She is put down at her door
@@ -951,8 +972,7 @@ picture, with no flag).
   the day's clock begins, and the door shuts behind her in the first moments of her walk
   (`swing_shut()`), so the door delays no play beyond its open beat. A skip opens the door and
   hands the view back in the same frame, her ground and buildings already laid in it, and the door
-  still shuts behind her, with no fade. A day that opens on no
-  shot leaves the door as it is, and a sealed door is never opened. The swing is a picture swap on the
+  still shuts behind her, with no fade. The swing is a picture swap on the
   one sprite, as the raid's seal is; no sound is played.
 - **Cars drive the pan for most of its travel, and none is in the home block's picture from the
   moment it comes into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows

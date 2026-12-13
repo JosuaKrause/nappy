@@ -126,6 +126,10 @@ var _walk_in: EscapeWalkIn
 ## The game walking her out of her door on the days that walk a tutorial route
 ## (`_step_her_out_of_the_door()`). Built with the day.
 var _step_out: DoorStepOut
+## Her street door's opening and shutting (`DoorOpening`), which day 1's opening shot ends in and
+## `_open_her_door_for_the_day()` runs at every other start of a day at her door. Built when first
+## needed, once the city's door stands (`_the_door_opening()`); null before.
+var _door_opening: DoorOpening
 var _resistance: ResistanceDirector
 ## The run log's owner for this boot — see `RunSession`. Built first in `_ready()`; null for a
 ## script-only `main` a test drives with no boot behind it.
@@ -175,8 +179,8 @@ var _morning_fade: MorningFade
 ## The tutorial park's ground in world pixels while day 1's opening shot holds its squirrels in the
 ## world (`EventManager.keep_live_within()`); empty otherwise.
 var _opening_shot_park := Rect2()
-## Whether the window lost focus while the title went to black or the opening shot ran, so the pause
-## opens when the shot ends.
+## Whether the window lost focus while the title went to black, the opening shot ran or her door held
+## the start of the day, so the pause opens when play begins.
 var _focus_lost_in_the_shot := false
 var _title: TitleScreen
 ## The small corner symbol a change in the save state shows — see `SaveIndicator`'s own doc. Raised
@@ -629,7 +633,8 @@ func _ready() -> void:
 	# no title and no brief stand in front of it: she is playing it from this frame, and the save
 	# says so.
 	if _flow.opening() == RunFlow.Opening.CARRIED_FROM_CHECKPOINT:
-		_engage_the_day()
+		if not _open_her_door_for_the_day():
+			_engage_the_day()
 		return
 	if _show_an_ending_for_a_rig():
 		return
@@ -1498,16 +1503,17 @@ func _on_the_title_has_faded(fade: MorningFade) -> void:
 	_morning_fade = null
 
 ## Hands her the day the title or the resumed day's brief let through: day 1 opens on its opening
-## shot, whose end engages the day (`_on_opening_shot_finished()`), and any other day, or a city
-## with no tutorial route, engages at once. Asked after a gate: the title's press, or a brief's
-## continue (an escape section's, and its retry's, reach it too). Only day 1 opens on a shot
-## (`DaySpec.opens_on_a_shot()`), so the shot is never a section's, nor day 2's; a lost day 1 goes on through
-## `RunFlow.Step.NEXT_DAY`, which never asks, and a checkpoint's boot engages the day directly.
+## shot, whose end engages the day (`_on_opening_shot_finished()`), any other day that starts at her
+## door opens it first (`_open_her_door_for_the_day()`), and the rest (an escape section, a city with
+## no door) engages at once. Asked after a gate: the title's press, or a brief's continue (an escape
+## section's, and its retry's, reach it too). Only day 1 opens on a shot (`DaySpec.opens_on_a_shot()`),
+## so the shot is never a section's, nor day 2's; the next day after a day's end goes on through
+## `RunFlow.Step.NEXT_DAY`, which opens her door the same way, and a checkpoint's boot opens it itself.
 func _begin_the_day() -> void:
 	var shot_route := _the_opening_shot_route()
 	if shot_route != null:
 		_play_the_opening_shot(shot_route)
-	else:
+	elif not _open_her_door_for_the_day():
 		_engage_the_day()
 
 ## The tutorial route day 1's opening shot follows, or null when there is no shot: a day that does
@@ -1533,10 +1539,10 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## under the morning fade (`_fade_from_the_title_to_the_park()`). The walking
 ## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
 ## is paused.
-## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
-## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
-## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it. What only it uses
-## goes with it: `City.home_door()`, the home door's swing and its open picture.
+## **To take it out**, delete this function, the shot's branch of `_begin_the_day()`,
+## `_the_opening_shot_route()`, `_on_opening_shot_finished()`, and the focus-loss guard; nothing else
+## leans on it. The door's sequence stays (`DoorOpening`, `City.home_door()`, the swing and its pictures):
+## every day's door is opened through it, and the shot only ends in it.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
 func _play_the_opening_shot(route: TutorialRoute) -> void:
@@ -1554,7 +1560,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	shot.closed.connect(shot.queue_free)
 	# Her camera looks at her, no look-ahead yet (`Stroller.reset_at()`), so the shot ends on her
 	# door's foot, centred on where she appears, and her view does not slide once she is shown.
-	shot.begin(_player.camera(), line, _city.home_door())
+	shot.begin(_player.camera(), line, _the_door_opening())
 	# The park's ground and buildings are prepared before its first frame draws, over what the
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
 	_city.prepare_scenery_in(CameraView.shown_by(shot.camera(), get_viewport_rect().size))
@@ -1587,6 +1593,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 ## from here, as the walk it is now part of does.
 func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	_pauses_with_the_game(shot)
+	_pauses_with_the_game(_door_opening)
 	if _opening_shot == shot:
 		_opening_shot = null
 	var events := _event_source()
@@ -1614,8 +1621,11 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	# first would show black.
 	_city.prepare_scenery_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
 	_engage_the_day()
-	# The window lost focus while the shot ran: the pause it would have opened opens now that play
-	# has begun, as it does for a day whose window is left.
+	_pause_if_the_window_was_left_while_waiting()
+
+## The window lost focus while the shot ran or her door held the start of the day: the pause it would
+## have opened opens now that play has begun, as it does for a day whose window is left.
+func _pause_if_the_window_was_left_while_waiting() -> void:
 	if _focus_lost_in_the_shot:
 		_focus_lost_in_the_shot = false
 		_pause_on_focus_lost()
@@ -1699,6 +1709,60 @@ func _engage_the_day() -> void:
 	elif _flow.spec().section_kind() != DaySpec.Section.NONE:
 		_save_now(false, true)
 
+## **Her door opens as a day that starts at it begins, and she steps out of it** (`DoorOpening`;
+## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she stands aside
+## with the view on the spot just below the door, the game waits, the door opens and stands open for
+## `DoorOpening.OPEN_SECONDS`, and then she is shown, the day begins
+## (`_on_she_steps_out_of_her_door()`) and the door shuts behind her. Day 1's opening shot ends in the
+## same sequence (`OpeningShot`), so this is every other start at her door: the next day after a
+## day's end, a resumed day's brief continued, a checkpoint carried on. **True when it took the start**,
+## and the day is engaged when she steps out; false leaves it to the caller, for a start that is not
+## at her door (the escape's two sections, an authored scene, the developer's `--spawn`).
+func _open_her_door_for_the_day() -> bool:
+	if not is_inside_tree() or _flow.plays_an_authored_scene() \
+			or _flow.spec().start_point() != DaySpec.Start.DOORSTEP or not _stands_at_her_door():
+		return false
+	var opening := _the_door_opening()
+	# The day waits behind the door: the world stands still, she is out of the world and out of the
+	# picture (`Stroller.stand_aside()`, as behind the title), and what the day shows of itself waits
+	# with her.
+	_pauses_with_the_game(_city)
+	get_tree().paused = true
+	_player.stand_aside()
+	_hud.visible = false
+	_edge_layer.visible = false
+	if not opening.stepped_out.is_connected(_on_she_steps_out_of_her_door):
+		opening.stepped_out.connect(_on_she_steps_out_of_her_door, CONNECT_ONE_SHOT)
+	opening.begin()
+	return true
+
+## Her street door's sequence, made when first needed from the city's own door, and kept running
+## while the tree is paused (its open beat runs behind the day's pause;
+## `_on_she_steps_out_of_her_door()` and `_on_opening_shot_finished()` let it pause with the game once
+## she is out). Null when the city has no door to open.
+func _the_door_opening() -> DoorOpening:
+	if _door_opening == null:
+		_door_opening = DoorOpening.new()
+		_door_opening.name = "DoorOpening"
+		add_child(_door_opening)
+		_door_opening.use_the_door(_city.home_door())
+	_door_opening.process_mode = Node.PROCESS_MODE_ALWAYS
+	return _door_opening
+
+## The door's open beat is over: she is shown and the day begins, with the door still open and shutting
+## behind her as she walks on.
+func _on_she_steps_out_of_her_door() -> void:
+	_pauses_with_the_game(_door_opening)
+	_engage_the_day()
+	_pause_if_the_window_was_left_while_waiting()
+
+## Whether she stands where her door puts her at the start of a day (`CityMap.stepping_out_position()`),
+## and not elsewhere, where the developer's `--spawn` has started her. What the walk out of her door
+## and the door's opening are both asked for.
+func _stands_at_her_door() -> bool:
+	return _city != null and _city.home_door() != null \
+			and _player.global_position.distance_to(_city.map().stepping_out_position()) <= 1.0
+
 ## **The game walks her out of her door** on a day that walks a tutorial route (days 1 and 2,
 ## `DaySpec.walks_the_tutorial()`) when she stands where her door puts her
 ## (`CityMap.stepping_out_position()`; the developer's `--spawn` starts her elsewhere and she is
@@ -1713,9 +1777,9 @@ func _step_her_out_of_the_door() -> void:
 	var route: TutorialRoute = _city.streets().tutorial_route() if _city.streets() else null
 	if route == null:
 		return
-	var map := _city.map()
-	if _player.global_position.distance_to(map.stepping_out_position()) > 1.0:
+	if not _stands_at_her_door():
 		return
+	var map := _city.map()
 	var doorstep := map.doorstep_world_position()
 	_step_out.begin(_player, doorstep.y, route.facing_from(doorstep))
 
@@ -2481,8 +2545,10 @@ func _on_summary_continued(raised_in: int) -> void:
 			_summary.dismiss()
 			_start(_day_spec(config, _run.header().day()))
 			# No gate stands between one day's own end-of-day message and the next day's dawn, so
-			# this is already the moment she is playing the next day, and the write says so at once.
-			_save_now(true)
+			# this is already the moment she is playing the next day and the write says so at once,
+			# unless her door opens first: the day is then engaged, and written, as she steps out.
+			if not _open_her_door_for_the_day():
+				_save_now(true)
 		RunFlow.Step.SHOW_ENDING:
 			_summary.show_summary(SummaryModel.ending(_run, _run.header().ending()), _flow.mode())
 		RunFlow.Step.RESTART_RUN:
@@ -2797,6 +2863,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _loss_hold and _loss_hold.is_running():
 		get_viewport().set_input_as_handled()
 		return
+	# Nor over the beat her door holds the start of a day for, which is half a second: Esc is taken.
+	if _door_opening and _door_opening.is_holding():
+		get_viewport().set_input_as_handled()
+		return
 	get_viewport().set_input_as_handled()
 	_pause.open()
 
@@ -2852,6 +2922,10 @@ func _pause_on_focus_lost() -> void:
 	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **An
 	# experiment's choice, open to the player's overturn.**
 	if _opening_shot and _opening_shot.is_running():
+		_focus_lost_in_the_shot = true
+		return
+	# Nor over the beat her door holds the start of a day for: the pause opens when she steps out.
+	if _door_opening and _door_opening.is_holding():
 		_focus_lost_in_the_shot = true
 		return
 	_pause.open()
