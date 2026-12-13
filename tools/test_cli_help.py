@@ -86,6 +86,7 @@ ENTRY_POINTS = (
     "compare-placement-rows.py",
     "dead_code.py",
     "machine-quiet.py",
+    "lib_machine_setup.py",
     "music_theory.py",
 )
 

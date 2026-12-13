@@ -309,6 +309,8 @@ assert_exit "agent-status.sh --help" zero ./tools/agent-status.sh --help
 assert_exit "agent-status.sh -h"     zero ./tools/agent-status.sh -h
 assert_exit "machine-figures.sh --help" zero ./tools/machine-figures.sh --help
 assert_exit "machine-figures.sh -h"     zero ./tools/machine-figures.sh -h
+assert_exit "machine-setup.sh --help" zero ./tools/machine-setup.sh --help
+assert_exit "machine-setup.sh -h"     zero ./tools/machine-setup.sh -h
 assert_exit "update-pr.sh --help" zero ./tools/update-pr.sh --help
 assert_exit "update-pr.sh -h"     zero ./tools/update-pr.sh -h
 assert_exit "await-merge.sh --help" zero ./tools/await-merge.sh --help
@@ -335,6 +337,9 @@ assert_exit "check.sh --bogus"        nonzero ./tools/check.sh --bogus
 assert_exit "machine-figures.sh --bogus" nonzero ./tools/machine-figures.sh --bogus
 assert_exit "machine-figures.sh (stray argument)" nonzero ./tools/machine-figures.sh bogus
 assert_exit "machine-figures.sh --pid (no value)" nonzero ./tools/machine-figures.sh --pid
+assert_exit "machine-setup.sh --bogus" nonzero ./tools/machine-setup.sh --bogus
+assert_exit "machine-setup.sh (stray argument)" nonzero ./tools/machine-setup.sh bogus
+assert_exit "machine-setup.sh --force (no such flag)" nonzero ./tools/machine-setup.sh --force
 assert_exit "lint.sh --bogus-flag"    nonzero ./tools/lint.sh --bogus-flag
 assert_exit "pycheck.sh --bogus"      nonzero ./tools/pycheck.sh --bogus
 assert_exit "export-web.sh --bogus"   nonzero ./tools/export-web.sh --bogus
