@@ -139,12 +139,6 @@ func _test_a_uniform_population_and_the_ordinary_day(t: TestRunner) -> void:
 			"an ordinary day restores its own population after a uniform one")
 	_rig.free_crowd(crowd)
 
-## **A uniform day gives every corridor of an axis the same walkers, the main road's among them**, on
-## a hand-drawn map of nothing but streets where the corridors of an axis are alike: the day takes
-## every n-th place of an evenly spaced list of the sidewalk lanes the field holds (corridor after
-## corridor), so two corridors of one axis differ by at most one walker. The share of walkers on the
-## main road against the busiest other corridor, read over generated cities, is
-## `tests/probes/gentle_otter_crowd_corridor_share.gd`'s.
 ## **A uniform day gives each walker the heading the day's generator rolls for its place**, on a
 ## hand-drawn map: the day lists the sidewalk lanes the field holds one place after another (axis,
 ## corridor, lane, tile) and rolls for each a heading (south or east below one half, north or west
@@ -185,8 +179,8 @@ func _test_a_uniform_day_rolls_each_walkers_heading(t: TestRunner) -> void:
 			"each walker of a uniform day walks the heading its place rolls (%d of %d)" % [matched, walkers])
 	_rig.free_crowd(crowd)
 
-## **A walker of a uniform day walks**: with so few asked for that none is within reach of another, and no car on the street, each
-## covers, in a sixth of a second (short of the field's edge, where it would be recycled), the distance its
+## **A walker of a uniform day walks**: with so few asked for that none is within reach of another, and
+## no car on the street, each covers, in a sixth of a second (short of the field's edge, where it would be recycled), the distance its
 ## speed gives, between the slowest and the fastest walker's.
 func _test_a_walker_of_a_uniform_day_walks(t: TestRunner) -> void:
 	var map := StreetMap.full()
@@ -229,6 +223,12 @@ func _test_the_main_road_is_the_busiest_street_for_walkers(t: TestRunner) -> voi
 	t.check(others > 0 and above == others,
 			"the main road's walkers' weight is above every other corridor's (%d of %d)" % [above, others])
 
+## **A uniform day gives every corridor of an axis the same walkers, the main road's among them**, on
+## a hand-drawn map of nothing but streets where the corridors of an axis are alike: the day takes
+## every n-th place of an evenly spaced list of the sidewalk lanes the field holds (corridor after
+## corridor), so two corridors of one axis differ by at most one walker. The share of walkers on the
+## main road against the busiest other corridor, read over generated cities, is
+## `tests/probes/gentle_otter_crowd_corridor_share.gd`'s.
 func _test_a_uniform_day_spreads_its_walkers_evenly_over_the_corridors(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var crowd := _rig.a_crowd(t, map)
