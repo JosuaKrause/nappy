@@ -90,9 +90,12 @@ exit 0'
 stub uv "$recording"'
 case "$1 $2" in
     "sync --check")
-        # a real uv writes its cache under the home folder unless it is pointed elsewhere
+        # a real uv writes its cache under the home folder unless it is pointed elsewhere, and downloads
+        # a Python into it when it finds none unless it is told not to
         [[ -n "${UV_CACHE_DIR:-}" ]] || mkdir -p "$HOME/.cache/uv"
+        [[ "${UV_PYTHON_DOWNLOADS:-}" == never ]] || mkdir -p "$HOME/.local/share/uv/python"
         [[ -d .venv ]]; exit $? ;;
+    "python find") [[ "${UV_PYTHON_DOWNLOADS:-}" == never ]] || mkdir -p "$HOME/.local/share/uv/python"; exit 1 ;;
     "sync ") mkdir -p .venv; exit 0 ;;
 esac
 exit 0'
@@ -263,8 +266,14 @@ check_that "dry run with no terminal and no flag: the permission entries are lis
 # A dry run on a new home folder writes nothing there, not even what uv and gh keep for themselves.
 new_case
 add apt-get sudo apt-cache uv gh rg ffmpeg ffprobe curl unzip node
+# the host's python keeps a bytecode cache under the home folder unless it is told not to (macOS does)
+printf '#!/bin/sh\n[ -n "${PYTHONDONTWRITEBYTECODE:-}" ] || mkdir -p "$HOME/Library/Caches/pycache"\nexec "%s" "$@"\n' "$real_python" > "$stubs/python3"
+chmod +x "$stubs/python3"
 before="$(state)"
 run_setup --dry-run --permissions
+check_that "dry run: the entry that keeps Claude Code's built-in autoMode entries is listed too" \
+    'mine "$out" "+ autoMode.environment: \$defaults"'
+check_that "dry run: a missing Python is reported, not downloaded" 'mine "$out" "would download it"'
 check_that "dry run with uv and gh present: nothing is created under the home folder (no cache, no state)" \
     '[[ "$(state)" == "$before" ]] && [[ ! -e "$home/.cache" && ! -e "$home/.local" && ! -e "$home/.config" ]]'
 check_that "dry run: the entries it would ask about are listed, not counted" \

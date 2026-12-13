@@ -184,8 +184,13 @@ def merge(
 
     # A list made here keeps Claude Code's built-in entries (trusted repos, source control) by naming them:
     # without "$defaults" a custom list replaces them. A list the person has is left as it is.
+    lines = pieces.get("autoMode", {}).get("environment", [])
+    auto_mode = planned.get("autoMode")
+    if lines and not (isinstance(auto_mode, dict) and auto_mode.get("environment") is not None):
+        # The list is made here, so the entry that keeps the built-in ones is a change to show, too.
+        changes.append(Change(GROUP_PERMISSIONS, "add", "autoMode.environment", DEFAULTS_TOKEN))
     environment = _list_at(planned, "autoMode", "environment", create=True, seed=(DEFAULTS_TOKEN,))
-    for line in pieces.get("autoMode", {}).get("environment", []):
+    for line in lines:
         put = _put_line(environment, line)
         if put is None:
             continue

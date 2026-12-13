@@ -71,6 +71,9 @@ done
 # A scratch folder for what a check needs written (read-only checks are pointed here, never at the home folder).
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
+# The host python writes no bytecode cache into the home folder (macOS's /usr/bin/python3 keeps one under
+# ~/Library/Caches); anything it must keep goes to the scratch folder.
+py() { PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX="$scratch/pycache" python3 "$@"; }
 
 would_change=0   # a --dry-run run exits 3 when this is 1
 blocked=0        # a required thing that stays missing: exit 1
@@ -358,10 +361,16 @@ fi
 echo
 echo "3. repository"
 if have uv; then
-    if (cd "$root" && UV_CACHE_DIR="$scratch/uv-cache" uv sync --check >/dev/null 2>&1); then
+    # The check never downloads a Python (uv would put one under ~/.local/share/uv): a missing one is reported.
+    uv_quiet() { (cd "$root" && UV_PYTHON_DOWNLOADS=never UV_CACHE_DIR="$scratch/uv-cache" uv "$@" >/dev/null 2>&1); }
+    if uv_quiet sync --check; then
         say ok "uv sync" ".venv is in step with uv.lock"
     elif (( dry )); then
-        say "would run" "uv sync" "in $root"
+        if uv_quiet python find; then
+            say "would run" "uv sync" "in $root"
+        else
+            say "would run" "uv sync" "in $root; the Python it asks for is not installed, so uv would download it"
+        fi
         would_change=1
     elif (cd "$root" && shown uv sync); then
         say ran "uv sync" "in $root"
@@ -392,11 +401,11 @@ install_template() {
             would_change=1
         else
             mkdir -p "$(dirname "$destination")"
-            python3 "$helper" render "$template" --repo "$main_repo" > "$destination.tmp-$$" &&
+            py "$helper" render "$template" --repo "$main_repo" > "$destination.tmp-$$" &&
                 chmod "$mode" "$destination.tmp-$$" && mv "$destination.tmp-$$" "$destination"
             say installed "$label" "$(tilde "$destination")"
         fi
-    elif cmp -s <(python3 "$helper" render "$template" --repo "$main_repo") "$destination"; then
+    elif cmp -s <(py "$helper" render "$template" --repo "$main_repo") "$destination"; then
         say ok "$label" "$(tilde "$destination")"
     else
         say "kept, yours" "$label" "$(tilde "$destination") differs from tools/user-setup/$(basename "$template"); left as it is"
@@ -415,7 +424,7 @@ else
 
     settings="$claude_dir/settings.json"
     merge_args=(--settings "$settings" --pieces "$templates_dir/settings-pieces.json" --repo "$main_repo" --home "$HOME")
-    changes="$(python3 "$helper" merge "${merge_args[@]}" 2>"$scratch/merge.err")"
+    changes="$(py "$helper" merge "${merge_args[@]}" 2>"$scratch/merge.err")"
     status=$?
     if (( status == 0 )) && ! jq -e 'type == "array"' <<<"$changes" >/dev/null 2>&1; then status=1; fi
     if (( status != 0 )); then
@@ -475,7 +484,7 @@ else
             if (( plain_n == 0 && perm_n == 0 )); then say ok "settings.json" "every piece is already merged"; fi
         elif (( dry )); then
             would_change=1
-        elif python3 "$helper" merge "${merge_args[@]}" --groups "$groups" --write --stamp "$(date +%Y%m%d-%H%M%S)" >/dev/null; then
+        elif py "$helper" merge "${merge_args[@]}" --groups "$groups" --write --stamp "$(date +%Y%m%d-%H%M%S)" >/dev/null; then
             say installed "settings.json" "$(tilde "$settings"): $groups"
             if (( plain_n )); then show plain; fi
             if (( consent && ! permissions_shown )); then show permissions; fi

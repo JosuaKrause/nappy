@@ -112,6 +112,12 @@ class Merge(unittest.TestCase):
             1,
         )
 
+    def test_the_defaults_entry_is_a_listed_change_only_where_the_list_is_made(self) -> None:
+        made = [c.text for c in changes({}) if c.path == "autoMode.environment"]
+        self.assertEqual(made[0], "$defaults")
+        own = [c.text for c in changes({"autoMode": {"environment": [OWN_LINE]}}) if c.path == "autoMode.environment"]
+        self.assertNotIn("$defaults", own)
+
     def test_a_list_the_person_has_gets_no_defaults_token(self) -> None:
         for own in ([OWN_LINE], [], ["$defaults", OWN_LINE]):
             with self.subTest(own=own):
