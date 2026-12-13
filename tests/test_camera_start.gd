@@ -19,7 +19,11 @@ extends RefCounted
 ## its subject is `main`'s own boot, the order it builds the boot camera, the city, the title and her in
 ## (the frame between `City.build()` and `_player` existing), and the one thing no stand-in can hold is
 ## that order. The city comes from the cache of generated maps (`tests/city_map_cache.gd`) and is not
-## generated for the boot. It is `main`'s composition, which `tests/test_main.gd` also holds.
+## generated for the boot. It is a generated city, not a drawn one, because day 1's opening shot plays
+## the tutorial route and ground, which `DrawnStreetMap` does not lay; every generated city has them
+## (`tests/test_generator.gd` sweeps it), so the fixed seed is no pick for what it lays, and a failure on
+## it is investigated, never answered with another seed. It is `main`'s composition, which
+## `tests/test_main.gd` also holds.
 
 const Boot := preload("res://tests/booted_main.gd")
 const MapCache := preload("res://tests/city_map_cache.gd")
@@ -27,7 +31,9 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 const MainScript := preload("res://src/main.gd")
 ## The save every boot is handed, so nothing here reaches `user://save.json`.
 const _SCRATCH_SAVE := "user://test_camera_start_scratch.json"
-## The seed of the boot that plays day 1's opening shot: a city with a tutorial route.
+## The seed of the boot that plays day 1's opening shot. Any city has the tutorial route it needs
+## (the generator's guarantee, held by `tests/test_generator.gd`); the seed is fixed so a failure
+## reproduces, and a failure is investigated, never swapped for another seed.
 const _SEED := 4242
 
 func run(t: TestRunner) -> void:
@@ -61,8 +67,9 @@ func _end_the_boot(boot: Array) -> void:
 ## frames PLAYTEST-76's own entry named as candidates: the first with the run started, and the
 ## first after the title's disc is pressed.
 func _test_a_boot_camera_stands_where_she_appears_before_she_exists(t: TestRunner) -> void:
-	# Seeded: a run's random seed is a city with no tutorial route about one time in thirty, and
-	# a city with none has no opening shot to check below.
+	# A fixed seed: day 1's opening shot needs the tutorial route, which is the generator's guarantee
+	# for every city (`tests/test_generator.gd` sweeps it), so no city is picked for what it lays here.
+	# A failure on this city is investigated, never answered with another seed.
 	var boot := _start_a_boot(t, Boot.config(["--seed", str(_SEED)]))
 	var main: MainScript = boot[0]
 

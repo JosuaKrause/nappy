@@ -24,7 +24,7 @@ priority: now
 
 The churn report names twelve; each is in or out of the rewrite, with the reason:
 
-- **In, item `rewrite-the-seed-pinned-suites-on-a-mocked-city.md`:** `test_route_bag` (its `SEED` was re-picked once; the report proposed keeping it, written before the player's words, so the builder reads whether its case is one interaction). `test_park_cordon` and `test_camera_start` come from the restatement report and the churn table.
+- **In, one item:** `rewrite-the-remaining-seed-pinned-suites-on-a-mocked-city.md`, the suites a search of `tests/` found pinning a city seed or city number that a generator change last moved, each read case by case; it names the suites the earlier records already left on generated cities with a reason, and the ones still open.
 - **Out:** `test_route_rig`, whose recorded walks are goldens and not a city pick (downy-plover's `act-on-the-report.md`, where the player decides whether the golden comparison goes), and `test_observers`, which boots the whole game and compares a run-log baseline, a composition test beside the full runs ("Proposed, not asked for").
 
 ## Proposed, not asked for
