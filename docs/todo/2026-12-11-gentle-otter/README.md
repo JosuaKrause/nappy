@@ -18,7 +18,7 @@ priority: now
 
 - **writing-tests** says a specific interaction takes a mocked city, made as the realistic mock in two steps, so no seed is searched for; a realistic walk keeps a generated map; a measurement across generated cities is no test; and a failing seed is investigated, never swapped (inbox #1172 in gray-dolphin; inbox #2130 in calm-magpie). The real city is built only by a direct test of the city or by a suite whose header gives a reason. This entry applies the rule to the suites.
 - **downy-plover's `act-on-the-report.md`** keeps the removals, the merges, the restatements and every other rewrite (`test_route_rig`'s golden walk, the run-log baseline of `test_observers`, `test_acts`' act-count check); the seed-pinned rewrites and the measurements are this entry's.
-- **downy-plover's `a-missing-rule-in-writing-tests.md`** is for a rule the audit run finds missing; the seed re-pick rule and the map rule are in **writing-tests** (inbox #2130 in calm-magpie), written once, and that item keeps only what is left (a recording made from the code and re-recorded).
+- **writing-tests** holds the seed re-pick rule and the map rule (inbox #2130 in calm-magpie), written once, and its "Five kinds that look like restatement" names a pinned seed as a recording of the generator.
 
 ## The twelve suites, each in or out
 
