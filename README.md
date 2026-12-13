@@ -49,8 +49,11 @@ https://github.com/user-attachments/assets/778c4d35-5c7c-4d10-92aa-fccd4c434c10
 ```
 
 `godot` is not on `PATH` on macOS — the binary lives inside the app bundle, so
-`tools/run.sh` finds it for you. Override with `GODOT=/path/to/Godot tools/run.sh`.
-Or open the project folder in Godot 4.7 directly.
+`tools/run.sh` finds it for you. On Linux (WSL included) the tools look for `godot`, `godot4` or
+`Godot` on `PATH`, then in `~/.local/bin`. Override with `GODOT=/path/to/Godot tools/run.sh`, or
+keep the path of a machine's Godot in its own untracked `~/.config/nappy/machine.env` as a line
+`GODOT=/path/to/Godot` (`tools/lib_platform.sh` says what else is read there). Or open the project
+folder in Godot 4.7 directly.
 
 ## Controls
 

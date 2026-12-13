@@ -43,7 +43,7 @@ check() {
 
 repo="$work/repo"
 mkdir -p "$repo/tools" "$work/bin" "$work/home"
-cp "$root/tools/agent-status.sh" "$repo/tools/agent-status.sh"
+cp "$root/tools/agent-status.sh" "$root/tools/lib_platform.sh" "$repo/tools/"
 printf '#!/bin/sh\nexit 1\n' > "$work/bin/gh"
 chmod +x "$work/bin/gh"
 (

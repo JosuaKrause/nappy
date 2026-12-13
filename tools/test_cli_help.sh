@@ -307,6 +307,8 @@ assert_exit "prune-merged.sh --help" zero ./tools/prune-merged.sh --help
 assert_exit "prune-merged.sh -h"     zero ./tools/prune-merged.sh -h
 assert_exit "agent-status.sh --help" zero ./tools/agent-status.sh --help
 assert_exit "agent-status.sh -h"     zero ./tools/agent-status.sh -h
+assert_exit "machine-figures.sh --help" zero ./tools/machine-figures.sh --help
+assert_exit "machine-figures.sh -h"     zero ./tools/machine-figures.sh -h
 assert_exit "update-pr.sh --help" zero ./tools/update-pr.sh --help
 assert_exit "update-pr.sh -h"     zero ./tools/update-pr.sh -h
 assert_exit "await-merge.sh --help" zero ./tools/await-merge.sh --help
@@ -330,6 +332,9 @@ assert_exit "ci-costs-merge.sh (no flags)"       nonzero ./tools/ci-costs-merge.
 assert_exit "ci-costs-merge.sh --out (no value)" nonzero ./tools/ci-costs-merge.sh --frozen a --measured b --out
 assert_exit "ci-costs-merge.sh (stray argument)" nonzero ./tools/ci-costs-merge.sh bogus
 assert_exit "check.sh --bogus"        nonzero ./tools/check.sh --bogus
+assert_exit "machine-figures.sh --bogus" nonzero ./tools/machine-figures.sh --bogus
+assert_exit "machine-figures.sh (stray argument)" nonzero ./tools/machine-figures.sh bogus
+assert_exit "machine-figures.sh --pid (no value)" nonzero ./tools/machine-figures.sh --pid
 assert_exit "lint.sh --bogus-flag"    nonzero ./tools/lint.sh --bogus-flag
 assert_exit "pycheck.sh --bogus"      nonzero ./tools/pycheck.sh --bogus
 assert_exit "export-web.sh --bogus"   nonzero ./tools/export-web.sh --bogus
@@ -783,7 +788,7 @@ fi
 # unrelated prerequisite is stubbed; flag validation, process supervision and log checks stay real.
 recipe_project="$work_dir/recipe-project"
 mkdir -p "$recipe_project/tools" "$recipe_project/src/dev"
-cp tools/scene-recipes.sh tools/shot.sh tools/lib_dev_flags.sh tools/lib_disk_headroom.sh tools/lib_quiet_machine.sh "$recipe_project/tools/"
+cp tools/scene-recipes.sh tools/shot.sh tools/lib_dev_flags.sh tools/lib_disk_headroom.sh tools/lib_quiet_machine.sh tools/lib_platform.sh "$recipe_project/tools/"
 cp src/dev/dev_flags.gd "$recipe_project/src/dev/"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$recipe_project/tools/bake-atlases.sh"
 chmod +x "$recipe_project/tools/bake-atlases.sh"
@@ -958,7 +963,7 @@ check_that "test.sh --help lists --shuffle and --repeat" \
 # scene and the flag.
 pt_root="$work_dir/passthrough"
 mkdir -p "$pt_root/tools" "$pt_root/tests"
-cp tools/test.sh tools/lib_godot_import.sh tools/lib_suite_costs.sh "$pt_root/tools/"
+cp tools/test.sh tools/lib_godot_import.sh tools/lib_suite_costs.sh tools/lib_platform.sh "$pt_root/tools/"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$pt_root/tools/bake-atlases.sh"
 chmod +x "$pt_root/tools/bake-atlases.sh"
 pt_log="$work_dir/passthrough-launches"

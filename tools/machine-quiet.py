@@ -14,8 +14,9 @@ What it reads, and why that and not something else:
 * **Memory pressure**: macOS's own level from `sysctl -n kern.memorystatus_vm_pressure_level` (1 normal,
   2 warning, 4 critical), the figure the system's Memory Pressure graph is drawn from. The free
   percentage of `memory_pressure` is printed beside it and judged by nothing, since it falls
-  with the file cache on a healthy machine. A host with no such sysctl reads as unknown and is not
-  called busy for it.
+  with the file cache on a healthy machine. Linux has no such level, so `tools/lib_platform.py`
+  derives one from MemAvailable over MemTotal (under 15 percent warning, under 5 critical); a host
+  that gives neither reads as unknown and is not called busy for it.
 * **The top CPU processes** (`ps`), the Godot ones marked: a sibling agent's engine run is the
   commonest thing that makes a measurement unfair, and it is the one a person can wait out.
 
@@ -30,20 +31,22 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn
 
+import lib_platform
+
 # Load per logical core above which the machine is busy. A measured walk is one busy main thread
 # plus the renderer's, so about a quarter of an eight-core machine is the walk itself and nothing
 # else should be asking for more: 0.25 is a load of 2.0 on 8 cores, below the 2.5 to 3.6 at which
 # the 4 ms shift of the tick-frame mean was seen.
 DEFAULT_MAX_LOAD_PER_CORE = 0.25
-# macOS's levels: 1 normal, 2 warning, 4 critical. Anything above normal means the system is
-# already compressing or paging, which a frame time would show.
+# The levels (macOS's own, which Linux's derived one follows): 1 normal, 2 warning, 4 critical.
+# Anything above normal means the system is already compressing or paging, which a frame time
+# would show.
 DEFAULT_MAX_MEMORY_LEVEL = 1
 DEFAULT_TIMEOUT_SECONDS = 300.0
 DEFAULT_INTERVAL_SECONDS = 10.0
@@ -100,7 +103,7 @@ def reasons_busy(reading: Reading, limits: Thresholds) -> list[str]:
 
 
 def parse_processes(text: str, limit: int = TOP_PROCESSES) -> list[Process]:
-    """The first lines of `ps -Ao pcpu=,pid=,comm= -r` (busiest first)."""
+    """The first lines of `ps -Ao pcpu=,pid=,comm=` sorted busiest first (`lib_platform.busiest_processes_command`)."""
     found: list[Process] = []
     for line in text.splitlines():
         match = re.match(r"\s*([0-9.]+)\s+(\d+)\s+(.+?)\s*$", line)
@@ -113,29 +116,13 @@ def parse_processes(text: str, limit: int = TOP_PROCESSES) -> list[Process]:
     return found
 
 
-def parse_free_percent(text: str) -> int | None:
-    match = re.search(r"free percentage:\s*(\d+)%", text)
-    return int(match.group(1)) if match else None
-
-
-def _run(*command: str) -> str | None:
-    try:
-        done = subprocess.run(command, capture_output=True, text=True, timeout=20, check=False)
-    except OSError, subprocess.SubprocessError:
-        return None
-    return done.stdout if done.returncode == 0 else None
-
-
 def take_reading() -> Reading:
-    level_text = _run("sysctl", "-n", "kern.memorystatus_vm_pressure_level")
-    level = int(level_text.strip()) if level_text and level_text.strip().isdigit() else None
-    free_text = _run("memory_pressure")
-    ps_text = _run("ps", "-Ao", "pcpu=,pid=,comm=", "-r") or ""
+    ps_text = lib_platform.run_command(*lib_platform.busiest_processes_command()) or ""
     return Reading(
         load_1min=os.getloadavg()[0],
         cores=os.cpu_count() or 1,
-        memory_level=level,
-        memory_free_percent=parse_free_percent(free_text) if free_text else None,
+        memory_level=lib_platform.memory_pressure_level(),
+        memory_free_percent=lib_platform.memory_free_percent(),
         processes=parse_processes(ps_text),
         taken_at=time.time(),
     )
@@ -143,7 +130,8 @@ def take_reading() -> Reading:
 
 def describe(reading: Reading, busy: list[str]) -> str:
     level = reading.memory_level
-    memory = "unknown (no sysctl)" if level is None else MEMORY_LEVEL_NAMES.get(level, str(level))
+    unknown = "unknown (no sysctl)" if lib_platform.platform_name() == "darwin" else "unknown"
+    memory = unknown if level is None else MEMORY_LEVEL_NAMES.get(level, str(level))
     if reading.memory_free_percent is not None:
         memory += f", {reading.memory_free_percent}% free"
     lines = [
@@ -220,7 +208,8 @@ def build_parser() -> argparse.ArgumentParser:
         choices=(1, 2, 4),
         default=DEFAULT_MAX_MEMORY_LEVEL,
         metavar="LEVEL",
-        help="busy above this macOS memory pressure level: 1 normal, 2 warning, 4 critical "
+        help="busy above this memory pressure level (macOS: the system's own; Linux: derived from MemAvailable): "
+        "1 normal, 2 warning, 4 critical "
         f"(default {DEFAULT_MAX_MEMORY_LEVEL})",
     )
     parser.add_argument("--strict", action="store_true", help="exit 1 when the machine is busy (default: exit 0)")

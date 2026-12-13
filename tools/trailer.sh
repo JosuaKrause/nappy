@@ -40,7 +40,9 @@
 # (see rig_kill_after_movie_seconds in tools/lib_dev_flags.sh).
 set -euo pipefail
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SHOTS_FILE="${TRAILER_SHOTS:-$PROJECT_DIR/tools/trailer/shots.json}"
 SCORES_FILE="${TRAILER_SCORES:-$PROJECT_DIR/tools/trailer/scores.json}"

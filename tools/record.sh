@@ -29,7 +29,9 @@
 # 3,072 MiB default reserve, 10,047 MiB (9.8 GiB).
 set -euo pipefail
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT_DIR="$PROJECT_DIR/build/records"
 # shellcheck source=tools/lib_dev_flags.sh

@@ -14,15 +14,15 @@
 #
 # Bash 3.2-safe, like the rest of tools/.
 
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+
 # Every agent's folder name starts with this, and nothing else the tools delete does.
 AGENT_USER_DIR_PREFIX="Nappy-agent-"
 
 # The platform's user-data base, the folder a custom user:// folder is made in.
 godot_user_data_base() {
-    case "$(uname -s)" in
-        Darwin) printf '%s\n' "$HOME/Library/Application Support" ;;
-        *)      printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}" ;;
-    esac
+    platform_user_data_base
 }
 
 # The custom folder name checkout $1's override.cfg sets, or nothing when it sets none.
@@ -42,10 +42,7 @@ godot_user_dir() {
     if [[ -n "$name" ]]; then
         printf '%s/%s\n' "$(godot_user_data_base)" "$name"
     else
-        case "$(uname -s)" in
-            Darwin) printf '%s\n' "$HOME/Library/Application Support/Godot/app_userdata/Nappy" ;;
-            *)      printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Nappy" ;;
-        esac
+        printf '%s\n' "$(platform_godot_data_dir)/app_userdata/Nappy"
     fi
 }
 

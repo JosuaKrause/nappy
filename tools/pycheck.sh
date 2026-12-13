@@ -73,6 +73,7 @@ run uv run python tools/test_compare_placement_rows.py
 run uv run python tools/test_synthesize_sfx.py
 run uv run python tools/test_cli_help.py
 run uv run python tools/test_machine_quiet.py
+run uv run python tools/test_lib_platform.py
 run uv run python tools/test_experiment_preflight.py
 run uv run python tools/test_entity_frame_profile_analyze.py
 run uv run python tools/test_prune_merged.py

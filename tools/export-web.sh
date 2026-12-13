@@ -33,7 +33,9 @@
 # is `git describe`'s, with a `-dirty` mark.
 set -uo pipefail
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lib_platform.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
+GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT_DIR="$PROJECT_DIR/build/web"
 
@@ -187,7 +189,7 @@ if grep -q "No export template found" <<<"$output"; then
     echo "Install the 4.7.2 export templates that match the binary at \$GODOT --" >&2
     echo "  in the editor: Editor > Manage Export Templates" >&2
     echo "  or download the 4.7.2-stable set from https://godotengine.org/download/archive" >&2
-    echo "into ~/Library/Application Support/Godot/export_templates/4.7.2.stable/" >&2
+    echo "into $(platform_godot_data_dir)/export_templates/4.7.2.stable/" >&2
     exit 1
 fi
 
