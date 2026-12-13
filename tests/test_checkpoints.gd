@@ -2254,8 +2254,8 @@ func _test_going_back_through_the_park_beside_the_street_calls_the_warning_off(t
 	var axis := gate.facing_now()
 	var across := Vector2(-axis.y, axis.x)
 	(rig["state"] as GateState).set_boom_up(true)
-	var lane := gate.global_position + across * 16.0
-	var park_at := gate.global_position + across * 150.0
+	var lane := gate.global_position + across * 30.0
+	var park_at := gate.global_position + across * 148.0
 	var map: CityMap = rig["map"]
 	t.check(map.is_walkable(map.world_to_tile(park_at)),
 			"the ground beside the street, where the line runs on, is a walkable park")
@@ -2268,7 +2268,7 @@ func _test_going_back_through_the_park_beside_the_street_calls_the_warning_off(t
 	var walked := 0.0
 	var stride := Tuning.RUN_SPEED * STEP
 	var stroller: Stroller = rig["stroller"]
-	for goal: Vector2 in [lane + axis * 80.0, park_at + axis * 80.0, park_at - axis * 6.0]:
+	for goal: Vector2 in [lane + axis * 92.0, park_at + axis * 92.0, park_at - axis * 6.0]:
 		while stroller.global_position.distance_to(goal) > stride:
 			await _step_her_to(t, rig, stroller.global_position
 					+ (goal - stroller.global_position).normalized() * stride)
