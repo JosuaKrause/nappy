@@ -1,0 +1,46 @@
+GENTLE_OTTER_WALLS city 4242 day 9 full 123 game 56
+GENTLE_OTTER_WALLS city 4242 day 11 full 105 game 54
+GENTLE_OTTER_WALLS city 4242 day 13 full 107 game 64
+GENTLE_OTTER_COUNT city 4242 day 1 placed 91 per_block 0.75
+GENTLE_OTTER_COUNT city 4242 day 3 placed 107 per_block 0.88
+GENTLE_OTTER_COUNT city 4242 day 7 placed 114 per_block 0.94
+GENTLE_OTTER_COUNT city 4242 day 14 placed 113 per_block 0.93
+GENTLE_OTTER_COUNT city 4242 last_over_first 1.242
+GENTLE_OTTER_WALLS city 4242 share 0.519 (174 of 335)
+GENTLE_OTTER_WALLS city 77 day 9 full 134 game 75
+GENTLE_OTTER_WALLS city 77 day 11 full 118 game 50
+GENTLE_OTTER_WALLS city 77 day 13 full 122 game 57
+GENTLE_OTTER_COUNT city 77 day 1 placed 110 per_block 0.91
+GENTLE_OTTER_COUNT city 77 day 3 placed 108 per_block 0.89
+GENTLE_OTTER_COUNT city 77 day 7 placed 154 per_block 1.27
+GENTLE_OTTER_COUNT city 77 day 14 placed 139 per_block 1.15
+GENTLE_OTTER_COUNT city 77 last_over_first 1.264
+GENTLE_OTTER_WALLS city 77 share 0.487 (182 of 374)
+GENTLE_OTTER_WALLS city 1301 day 9 full 92 game 45
+GENTLE_OTTER_WALLS city 1301 day 11 full 101 game 49
+GENTLE_OTTER_WALLS city 1301 day 13 full 107 game 48
+GENTLE_OTTER_COUNT city 1301 day 1 placed 101 per_block 0.83
+GENTLE_OTTER_COUNT city 1301 day 3 placed 101 per_block 0.83
+GENTLE_OTTER_COUNT city 1301 day 7 placed 129 per_block 1.07
+GENTLE_OTTER_COUNT city 1301 day 14 placed 124 per_block 1.02
+GENTLE_OTTER_COUNT city 1301 last_over_first 1.228
+GENTLE_OTTER_WALLS city 1301 share 0.473 (142 of 300)
+GENTLE_OTTER_WALLS city 90210 day 9 full 103 game 57
+GENTLE_OTTER_WALLS city 90210 day 11 full 109 game 58
+GENTLE_OTTER_WALLS city 90210 day 13 full 101 game 54
+GENTLE_OTTER_COUNT city 90210 day 1 placed 113 per_block 0.93
+GENTLE_OTTER_COUNT city 90210 day 3 placed 110 per_block 0.91
+GENTLE_OTTER_COUNT city 90210 day 7 placed 136 per_block 1.12
+GENTLE_OTTER_COUNT city 90210 day 14 placed 126 per_block 1.04
+GENTLE_OTTER_COUNT city 90210 last_over_first 1.115
+GENTLE_OTTER_WALLS city 90210 share 0.540 (169 of 313)
+GENTLE_OTTER_WALLS city 90241 day 9 full 92 game 55
+GENTLE_OTTER_WALLS city 90241 day 11 full 120 game 64
+GENTLE_OTTER_WALLS city 90241 day 13 full 126 game 63
+GENTLE_OTTER_COUNT city 90241 day 1 placed 102 per_block 0.84
+GENTLE_OTTER_COUNT city 90241 day 3 placed 90 per_block 0.74
+GENTLE_OTTER_COUNT city 90241 day 7 placed 123 per_block 1.02
+GENTLE_OTTER_COUNT city 90241 day 14 placed 103 per_block 0.85
+GENTLE_OTTER_COUNT city 90241 last_over_first 1.010
+GENTLE_OTTER_WALLS city 90241 share 0.538 (182 of 338)
+GENTLE_OTTER_WALLS pooled share 0.511 (849 of 1660), the setting is 0.50

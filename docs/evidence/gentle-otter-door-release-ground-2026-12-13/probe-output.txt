@@ -1,0 +1,7 @@
+GENTLE_OTTER_RELEASE seed 771105 releases 2290 peak with the gap 32.8 without 97.4 over 100: 0
+GENTLE_OTTER_RELEASE seed 771356 releases 1670 peak with the gap 32.8 without 112.5 over 100: 11
+GENTLE_OTTER_RELEASE seed 771607 releases 2840 peak with the gap 32.6 without 103.2 over 100: 3
+GENTLE_OTTER_RELEASE seed 771858 releases 3230 peak with the gap 32.9 without 136.3 over 100: 12
+GENTLE_OTTER_RELEASE seed 772109 releases 2330 peak with the gap 37.9 without 115.2 over 100: 14
+GENTLE_OTTER_RELEASE seed 772360 releases 2970 peak with the gap 33.9 without 176.7 over 100: 36
+GENTLE_OTTER_ALL cities 6 releases 15330 highest peak with the gap 37.9 without 176.7 unguarded walks over 100: 76

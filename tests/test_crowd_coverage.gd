@@ -4,7 +4,10 @@ extends RefCounted
 ##
 ## A crowd on a real generated map with **no city around it**: `Crowd.setup()` is handed a bare world, the map
 ## and its lights, as a task scene's rig hands it (`tests/crowd_street_rig.gd`'s `a_crowd()`), so this suite
-## tests the crowd.
+## tests the crowd. The two cases of how the day's walkers divide between the corridors stand on a
+## hand-drawn map of nothing but streets (`tests/fixtures/street_map.gd`), where the corridors of an
+## axis are alike and no seed is searched for; the share of walkers on the main road over generated
+## cities is a measurement, `tests/probes/gentle_otter_crowd_corridor_share.gd`.
 
 const Rig := preload("res://tests/crowd_street_rig.gd")
 const LANE_KEYS := preload("res://tests/lane_key_search.gd")
@@ -83,6 +86,11 @@ func run(t: TestRunner) -> void:
 	t.check(crowd.agent_count() == 0, "city-view extent does not enable unrequested population")
 	_rig.free_crowd(crowd)
 	_test_a_uniform_population_and_the_ordinary_day(t)
+	_test_a_uniform_day_spreads_its_walkers_evenly_over_the_corridors(t)
+	_test_a_uniform_day_rolls_each_walkers_heading(t)
+	_test_a_walker_of_a_uniform_day_walks(t)
+	_test_the_main_road_is_the_busiest_street_for_walkers(t)
+	_test_an_ordinary_day_draws_each_walkers_corridor_by_how_busy_it_is(t)
 
 ## How many of the crowd's walkers stand on each corridor, keyed `v<n>` or `h<n>` by the axis and
 ## the corridor their own lane key names.
@@ -98,11 +106,10 @@ static func _walkers_by_corridor(crowd: Crowd) -> Dictionary:
 
 ## **A scene recipe's uniform walkers** (`start_day()`'s `uniform_walkers` and
 ## `walker_multiplier`) on the map its recipe builds: an authored walker overlapping the crowd
-## is refused without losing population; the walkers keep varied seeded headings within their
-## lanes, double only the walkers and leave the ordinary car population, and do not concentrate
-## on the main road, while still moving; and an ordinary day round the same point restores its
-## density and its street hierarchy, the main road holding clearly more walkers against the
-## busiest ordinary corridor than the uniform day's level.
+## is refused without losing population; the day doubles only the walkers and leaves the ordinary car
+## population; and an ordinary day round the same point restores its population. How the walkers
+## divide between the corridors, which way each heads and that each walks, on a uniform day and on an
+## ordinary one, are the cases after it, on a hand-drawn map.
 func _test_a_uniform_population_and_the_ordinary_day(t: TestRunner) -> void:
 	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
@@ -122,61 +129,178 @@ func _test_a_uniform_population_and_the_ordinary_day(t: TestRunner) -> void:
 	t.check(str(duplicate.error).contains("overlaps an existing walker")
 			and crowd.agent_count() == population,
 			"authored walker overlapping background crowd is rejected without losing population")
-	var counts := {}
-	var before := {}
 	var cars := 0
-	var lane_directions := {}
+	for agent in crowd.agents():
+		cars += int(agent.lane().kind() == CrowdAgent.Kind.CAR)
+	t.check(cars == Tuning.crowd_cars(1) and crowd.agent_count() - cars == Tuning.crowd_pedestrians(1) * 2,
+			"recipe increases only walkers while retaining ordinary car population")
+	crowd.start_day(1, rng, Vector2(1952, 1936))
+	t.check(crowd.agent_count() == Tuning.crowd_pedestrians(1) + Tuning.crowd_cars(1),
+			"an ordinary day restores its own population after a uniform one")
+	_rig.free_crowd(crowd)
+
+## **A uniform day gives each walker the heading the day's generator rolls for its place**, on a
+## hand-drawn map: the day lists the sidewalk lanes the field holds one place after another (axis,
+## corridor, lane, tile) and rolls for each a heading (south or east below one half, north or west
+## from it) and then the walker's seed. A second generator with the day's seed, listing the places
+## the same way, is the oracle: the walker standing on each place walks the heading it rolled.
+func _test_a_uniform_day_rolls_each_walkers_heading(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _rig.a_crowd(t, map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var focus := map.world_size() * 0.5
+	crowd.start_day(1, rng, focus, true, false, true, 2.0)
+	var oracle := RandomNumberGenerator.new()
+	oracle.seed = 11
+	var field := CrowdField.new(map, focus)
+	var rolled := {}
+	for vertical: bool in [false, true]:
+		var corridors := field.corridor_range(vertical)
+		var along := field.along_bounds(vertical)
+		for corridor in range(corridors.x, corridors.y + 1):
+			for lane: int in CrowdLanes.SIDEWALK_OFFSETS:
+				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
+					if CityMap.corridor_offset(tile) >= 0 \
+							or not lane in CrowdLanes.walkable_offsets(map, vertical, corridor, tile):
+						continue
+					rolled[[vertical, corridor, lane, tile]] = 1 if oracle.randf() < 0.5 else -1
+					oracle.randi()
+	var matched := 0
+	var walkers := 0
 	for agent in crowd.agents():
 		if agent.lane().kind() == CrowdAgent.Kind.CAR:
-			cars += 1
 			continue
-		# The agent's own lane key says its axis, corridor, lane and heading.
+		walkers += 1
 		var parts := LANE_KEYS.parts_of(agent.lane_key())
-		var key := "%s%d" % ["v" if parts[0] else "h", parts[1]]
-		counts[key] = int(counts.get(key, 0)) + 1
-		var lane := "%s:%s" % [key, parts[2]]
-		if not lane_directions.has(lane):
-			lane_directions[lane] = {}
-		lane_directions[lane][parts[3]] = true
-		before[agent] = agent.position
-	var mixed := 0
-	for directions: Dictionary in lane_directions.values():
-		mixed += int(directions.size() == 2)
-	t.check(mixed > lane_directions.size() / 2,
-			"even density retains varied seeded headings within sidewalk lanes")
-	t.check(cars == Tuning.crowd_cars(1) and before.size() == Tuning.crowd_pedestrians(1) * 2,
-			"recipe increases only walkers while retaining ordinary car population")
-	var main_key := "v%d" % map.main_road_corridor()
-	var main_count := int(counts.get(main_key, 0))
-	var ordinary_max := 0
-	for key: String in counts:
-		if key != main_key:
-			ordinary_max = maxi(ordinary_max, counts[key])
-	t.check(main_count > 0 and ordinary_max > 0 and main_count < ordinary_max * 1.25,
-			("uniform pedestrian selection does not concentrate the field on the main road (%d of "
-			+ "the busiest other corridor's %d)") % [main_count, ordinary_max])
-	for frame in 30:
+		var along_tile := floori((agent.position.y if parts[0] else agent.position.x) / Tuning.TILE_SIZE)
+		matched += int(rolled.get([parts[0], parts[1], parts[2], along_tile], 0) == parts[3])
+	t.check(walkers > 0 and matched == walkers,
+			"each walker of a uniform day walks the heading its place rolls (%d of %d)" % [matched, walkers])
+	_rig.free_crowd(crowd)
+
+## **A walker of a uniform day walks**: with so few asked for that none is within reach of another, and
+## no car on the street, each covers, in a sixth of a second (short of the field's edge, where it would be recycled), the distance its
+## speed gives, between the slowest and the fastest walker's.
+func _test_a_walker_of_a_uniform_day_walks(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _rig.a_crowd(t, map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var focus := map.world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(focus))
+	crowd.start_day(1, rng, focus, true, false, true, 4.0 / Tuning.crowd_pedestrians(1), 0.0)
+	var before := {}
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.WALKER:
+			before[agent] = agent.position
+	for frame in 5:
 		crowd.step(1.0 / 30.0)
-	var moving := 0
+	var seconds := 5.0 / 30.0
+	var walking := 0
 	for agent: CrowdAgent in before:
 		var distance := agent.position.distance_to(before[agent])
-		moving += int(distance > 1 and distance < Tuning.PEDESTRIAN_SPEED.y * 1.5)
-	t.check(moving > before.size() / 2,
-			"authored density retains physically moving production walkers")
-	crowd.start_day(1, rng, Vector2(1952, 1936))
-	var ordinary_counts := _walkers_by_corridor(crowd)
-	var ordinary_main := int(ordinary_counts.get(main_key, 0))
-	var ordinary_rest := 0
-	for key: String in ordinary_counts:
-		if key != main_key:
-			ordinary_rest = maxi(ordinary_rest, ordinary_counts[key])
-	var uniform_share := float(main_count) / float(maxi(ordinary_max, 1))
-	var ordinary_share := float(ordinary_main) / float(maxi(ordinary_rest, 1))
-	t.check(ordinary_share > uniform_share * 1.25
-			and crowd.agent_count() == Tuning.crowd_pedestrians(1) + Tuning.crowd_cars(1),
-			("ordinary day restores its density and street hierarchy (the main road holds %.2f of the "
-			+ "busiest other corridor's walkers, against %.2f on the uniform day)")
-			% [ordinary_share, uniform_share])
+		walking += int(distance >= Tuning.PEDESTRIAN_SPEED.x * seconds * 0.95
+				and distance <= Tuning.PEDESTRIAN_SPEED.y * seconds * 1.05)
+	t.check(before.size() == 4 and walking == 4,
+			"each of the uniform day's walkers covers a walker's distance in a sixth of a second (%d of %d)"
+			% [walking, before.size()])
+	_rig.free_crowd(crowd)
+
+## **The main road is the busiest street for walkers**: its corridor's weight is above every other
+## corridor's of either axis on the same map, which is what a day's draw weighs the corridors by.
+func _test_the_main_road_is_the_busiest_street_for_walkers(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var main := CrowdLanes.busyness_for(map, true, map.main_road_corridor(), false)
+	var others := 0
+	var above := 0
+	for vertical: bool in [true, false]:
+		for corridor in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x if vertical else Tuning.CITY_BLOCKS.y):
+			if vertical and corridor == map.main_road_corridor():
+				continue
+			others += 1
+			above += int(main > CrowdLanes.busyness_for(map, vertical, corridor, false))
+	t.check(others > 0 and above == others,
+			"the main road's walkers' weight is above every other corridor's (%d of %d)" % [above, others])
+
+## **A uniform day gives every corridor of an axis the same walkers, the main road's among them**, on
+## a hand-drawn map of nothing but streets where the corridors of an axis are alike: the day takes
+## every n-th place of an evenly spaced list of the sidewalk lanes the field holds (corridor after
+## corridor), so two corridors of one axis differ by at most one walker. The share of walkers on the
+## main road against the busiest other corridor, read over generated cities, is
+## `tests/probes/gentle_otter_crowd_corridor_share.gd`'s.
+func _test_a_uniform_day_spreads_its_walkers_evenly_over_the_corridors(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _rig.a_crowd(t, map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var focus := map.world_size() * 0.5
+	crowd.start_day(1, rng, focus, true, false, true, 2)
+	var counts := _walkers_by_corridor(crowd)
+	var field := CrowdField.new(map, focus)
+	var main_key := "v%d" % map.main_road_corridor()
+	t.check(counts.get(main_key, 0) > 0, "the main road holds walkers on a uniform day")
+	for vertical: bool in [true, false]:
+		var range_of := field.corridor_range(vertical)
+		var fewest := 1 << 30
+		var most := 0
+		for corridor in range(range_of.x, range_of.y + 1):
+			var held := int(counts.get("%s%d" % ["v" if vertical else "h", corridor], 0))
+			fewest = mini(fewest, held)
+			most = maxi(most, held)
+		t.check(most > 0 and most - fewest <= 1,
+				"%s corridors hold walkers to within one of each other on a uniform day (%d to %d)"
+				% ["north-south" if vertical else "east-west", fewest, most])
+	_rig.free_crowd(crowd)
+
+## **An ordinary day gives each walker the corridor its own random stream draws in proportion to how
+## busy the corridors in the field are** (`CrowdLanes.busyness_for()`), so the main road, the busiest
+## street, holds the most walkers of a day. A walker is set up from the seed the day's generator
+## gives it (`Crowd._populate()`), its first roll the door answer
+## (`WalkerStrategy.door_answer_for()`) and its second the corridor, and a walker alternates its axis
+## by its place in the day; a second generator with the day's seed gives each one's expected
+## corridor, on a hand-drawn map where nothing refuses a first placement. **That generator and the
+## weighted pick written out here are the oracle**, a second statement of
+## `CrowdLanes.pick_corridor_in_range()` that this case holds the method to; that the main road is the
+## busiest street is the case after the headings and the walking, on `busyness_for()`.
+func _test_an_ordinary_day_draws_each_walkers_corridor_by_how_busy_it_is(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _rig.a_crowd(t, map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var seeds := RandomNumberGenerator.new()
+	seeds.seed = 11
+	var focus := map.world_size() * 0.5
+	crowd.start_day(1, rng, focus)
+	var field := CrowdField.new(map, focus)
+	var agents := crowd.agents()
+	var walkers := Tuning.crowd_pedestrians(1)
+	var matched := 0
+	var on_the_main_road := 0
+	for i in walkers:
+		var agent: CrowdAgent = agents[i]
+		var own := RandomNumberGenerator.new()
+		own.seed = seeds.randi()
+		own.randf()
+		var vertical := i % 2 == 0
+		var range_of := field.corridor_range(vertical)
+		var total := 0.0
+		for corridor in range(range_of.x, range_of.y + 1):
+			total += CrowdLanes.busyness_for(map, vertical, corridor, false)
+		var target := own.randf() * total
+		var expected := range_of.y
+		for corridor in range(range_of.x, range_of.y + 1):
+			target -= CrowdLanes.busyness_for(map, vertical, corridor, false)
+			if target <= 0.0:
+				expected = corridor
+				break
+		var parts := LANE_KEYS.parts_of(agent.lane_key())
+		matched += int(parts[0] == vertical and parts[1] == expected)
+		on_the_main_road += int(vertical and parts[1] == map.main_road_corridor())
+	t.check(matched == walkers,
+			"each walker of an ordinary day stands on the corridor its own draw weighs out (%d of %d)"
+			% [matched, walkers])
+	t.check(on_the_main_road > 0, "the main road holds walkers of an ordinary day")
 	_rig.free_crowd(crowd)
 
 ## Whether the crowd stands over the whole map: its bodies reach within a block of every edge.

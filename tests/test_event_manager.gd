@@ -12,9 +12,11 @@ extends RefCounted
 ## stand it on the seed's generated map, whose day the dawn plans; the one case that asks the
 ## city's own dawn (`City.start_day()`) stands it in a city, because it is the dawn there that
 ## grows the route tree and holds the closures the manager's walk must be. No other case builds a
-## city. Two cases run after the others on the generated map: the cyclist's warning, which
-## stands a manager of its own, and the parked fire engine's route guarantee, which builds no
-## manager and reads the map's street network. The last case asks the spawner
+## city. Two cases run after the others on drawn streets: the cyclist's warning, which stands a
+## manager of its own on `StreetMap.full()`, and the parked fire engine's route guarantee, which
+## builds no manager and reads the street network of a drawn map with her home and two parks
+## (`DrawnStreetMap`), so no city is searched for whose arterial and kerbs are as they need. The
+## last case asks the spawner
 ## (`EventSpawner.as_warned()`) of each catalogue row and builds nothing: no suite is the
 ## spawner's, and the spawner is one of the manager's parts, so its question is held here.
 ##
@@ -24,10 +26,6 @@ extends RefCounted
 
 const Rig := preload("res://tests/event_manager_rig.gd")
 const STEP := 1.0 / 60.0
-## The city of the two cases that walk her arterial's sidewalk and park an engine at its kerbs: each
-## holds only in a city whose arterial and kerbs are as it needs, so the seed is read again whenever
-## the generator changes what a city is.
-const ARTERIAL_CITY_SEED := 4244
 
 var _stage: Rig.Stage
 
@@ -1132,9 +1130,9 @@ func _live(plan: EventPlan) -> EventInstance:
 ## screen turning off the warning ... they jump around wildly"; busy-quail, inbox #569: "1s warning
 ## should be enough".)*
 ##
-## On the real map, with the warning held the way `EventManager` holds one (`warn_first()`,
-## `WarningBoard.run()`) and read by a real `DangerEdge`, while she walks up her sidewalk and steps
-## out onto the carriageway and back:
+## On drawn streets (`StreetMap.full()`), with the warning held the way `EventManager` holds one
+## (`warn_first()`, `WarningBoard.run()`) and read by a real `DangerEdge`, while she walks up her
+## sidewalk and steps out onto the carriageway and back:
 ##
 ## - **the badge is up with nothing in the world**, for no more than `Tuning.WARNING_ALONE_MAX`;
 ## - **the badge holds still**: its place keeps the same offset from her every frame, so it moves
@@ -1152,7 +1150,7 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	var def := Shipped.rows().by_id("cyclist")
 	t.check(def.warned_for() <= Tuning.WARNING_ALONE_MAX,
 			"his badge is up alone for %.2fs, at most %.2fs" % [def.warned_for(), Tuning.WARNING_ALONE_MAX])
-	var map := Rig.MapCache.of(ARTERIAL_CITY_SEED)
+	var map := StreetMap.full()
 	# Her own kerb-side sidewalk beside the arterial, walking north from a point where the place just
 	# out of sight ahead of her is on a sidewalk too rather than in the carriageway of a cross street.
 	var her := CrowdLanes.arterial_pavement(map)
@@ -1321,30 +1319,25 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		probe_edge.free()
 	t.check(measured >= 2, "the cyclist was walked on both axes (%d)" % measured)
 
-## **The route-redundancy guarantee with it parked** (the **city** skill: a day leaves distinct
-## routes from home to its calm areas, counted as a max flow, `StreetNetwork.route_count()`). The
-## engine parks on the carriageway's near tile across from the fire
-## (`CityMap.kerb_across_from()`), its body a capsule along the street. On a real
-## city, at every such kerb tried, every tile the body overlaps at all is blocked; the street it
-## stands in counts as closed unless a way along it past the body is left inside its own corridor;
-## and every calm area must keep as many distinct routes from home, up to two, as it had without
-## it. The same check run with a body the street's whole width finds the street closed, which is
-## what shows it can fail; the lattice leaves every calm area its routes past most single closed
-## streets, so the count of routes lost is reported for it rather than required.
+## **A parked engine closes no street.** The engine parks on the carriageway's near tile across from
+## the fire (`CityMap.kerb_across_from()`), its body a capsule along the street. On drawn streets, at
+## every such kerb tried, every tile the body overlaps at all is blocked, and the street it stands in
+## counts as closed unless a way along it past the body is left inside its own corridor. The same check
+## run with a body the street's whole width finds the street closed, which is what shows it can fail.
+## Not closing a street is the part of the route-redundancy guarantee (the **city** skill: distinct routes
+## from home to a day's calm areas, a max flow) a parked body can break; the count of routes itself is the
+## closure planner's own, over the streets it closes.
 func _test_a_parked_body_closes_no_street(t: TestRunner) -> void:
-	var map := Rig.MapCache.of(ARTERIAL_CITY_SEED)
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
 	var kerbs := _kerbs(map)
 	t.check(kerbs.size() >= 20, "enough kerbs were tried (%d)" % kerbs.size())
 	var truck := Shipped.rows().by_id("fire_truck").ground_shape()
-	var lost := _routes_lost(map, kerbs, truck)
-	t.check(lost.x == 0 and lost.y == 0,
-			"with the parked engine's tiles blocked, no street is closed (%d) and no calm area "
-			% lost.x + "loses a route from home (%d)" % lost.y)
+	var closed := _streets_closed(map, kerbs, truck)
+	t.check(closed == 0, "with the parked engine's tiles blocked, no street is closed (%d)" % closed)
 	var street := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
-	var wide := _routes_lost(map, kerbs, GroundShape.segment(truck.spine_half_length(), street))
-	t.check(wide.x > 0,
-			"and a body the street's whole width closes the street it stands in (%d of %d kerbs; "
-			% [wide.x, kerbs.size()] + "%d calm areas then lose a route)" % wide.y)
+	var wide := _streets_closed(map, kerbs, GroundShape.segment(truck.spine_half_length(), street))
+	t.check(wide > 0, "and a body the street's whole width closes the street it stands in (%d of %d kerbs)"
+			% [wide, kerbs.size()])
 
 ## The kerbs a summoned engine can park at on `map`, as `[park, along]`: the carriageway tile
 ## against the kerb across from every sidewalk tile beside a carriageway
@@ -1365,16 +1358,9 @@ func _kerbs(map: CityMap) -> Array[Array]:
 		kerbs.append([park, Vector2(absf(float(inward.y)), absf(float(inward.x)))])
 	return kerbs
 
-## With `body` parked at each of `kerbs`: how many times the street it stands in is closed, as
-## `x`, and how many calm areas have fewer distinct routes from home than without it, as `y`.
-func _routes_lost(map: CityMap, kerbs: Array[Array], body: GroundShape) -> Vector2i:
-	var home := ClosurePlanner.home_street(map)
-	var areas := ClosurePlanner.calm_areas(map)
-	var open := map.blocked_segments()
-	var before: Array[int] = []
-	for area in areas:
-		before.append(map.street_network().route_count(home, area.access, open, 2))
-	var lost := Vector2i.ZERO
+## With `body` parked at each of `kerbs`: how many times the street it stands in is closed.
+func _streets_closed(map: CityMap, kerbs: Array[Array], body: GroundShape) -> int:
+	var closed := 0
 	for kerb: Array in kerbs:
 		var park: Vector2 = kerb[0]
 		var along: Vector2 = kerb[1]
@@ -1382,13 +1368,8 @@ func _routes_lost(map: CityMap, kerbs: Array[Array], body: GroundShape) -> Vecto
 		var segment := map.street_network().segment_containing(map.world_to_tile(park))
 		if segment == null or _passes(map, park, along, body, blocked):
 			continue
-		lost.x += 1
-		var closed := open.duplicate()
-		closed[segment.key()] = true
-		for i in areas.size():
-			if map.street_network().route_count(home, areas[i].access, closed, 2) < before[i]:
-				lost.y += 1
-	return lost
+		closed += 1
+	return closed
 
 ## Every tile `body`, parked at `at` along `along`, overlaps at all — not only the tiles whose
 ## centres it covers, which for a 26px body is one tile in six across the street.

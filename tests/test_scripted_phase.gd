@@ -11,7 +11,9 @@ extends RefCounted
 ## - **A location weighed nothing is never drawn**, over many streams, and not once every location
 ##   weighed something has refused either: the row then does not happen, rather than landing where
 ##   its ground gives it no copies (for a wall, on a route).
-## - **The draw follows the weights**: three to one comes out near three in four.
+## - **The draw follows the weights**: each roll lands on the location the weights give the same
+##   stream, the roll's fraction of the total weight taken in the order the day lists its locations.
+##   A share over many rolls is a measurement (`tests/probes/gentle_otter_small_draws.gd`).
 ## - **A location that takes nothing is passed over**, and the row goes to the next it draws; none
 ##   left that takes it, and the row does not happen.
 ## - **What it takes is assigned and stood**: the location is taken, and the plan is added to the
@@ -96,7 +98,8 @@ func _test_a_location_weighed_nothing_is_never_drawn(t: TestRunner) -> void:
 			% [drawn_nothing, SEEDS])
 
 func _test_the_draw_follows_the_weights(t: TestRunner) -> void:
-	var heavy_taken := 0
+	var wrong := 0
+	var heavy_rolls := 0
 	for i in SEEDS:
 		var locations := _Locations.new()
 		var heavy := _location(0)
@@ -106,11 +109,16 @@ func _test_the_draw_follows_the_weights(t: TestRunner) -> void:
 		var phase := ScriptedPhase.new(locations, _Events.new(), _Ground.new(),
 				func(_def: EventDef, location: Location) -> float: return weights[location])
 		phase.place(_row(), _rng(i))
-		if heavy.is_taken():
-			heavy_taken += 1
-	var share := float(heavy_taken) / float(SEEDS)
-	t.check(share > 0.68 and share < 0.82, "three to one draws the heavy location near three in four (%.2f)"
-			% share)
+		# The same stream, asked as the phase asks it: one roll, its fraction of the total weight.
+		var heavy_is_drawn := _rng(i).randf() * 4.0 < 3.0
+		if heavy.is_taken() != heavy_is_drawn:
+			wrong += 1
+		if heavy_is_drawn:
+			heavy_rolls += 1
+	t.check(heavy_rolls > 0 and heavy_rolls < SEEDS, "the rolls land on both locations (%d of %d on the heavy)"
+			% [heavy_rolls, SEEDS])
+	t.check(wrong == 0, "each roll lands where the weights put it, the heavy location first (%d of %d differ)"
+			% [wrong, SEEDS])
 
 func _test_a_location_that_takes_nothing_is_passed_over(t: TestRunner) -> void:
 	var elsewhere := 0

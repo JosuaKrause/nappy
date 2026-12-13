@@ -13,20 +13,34 @@ extends RefCounted
 ## shouting on the street she walks (whose siting `tests/test_day6_yeller_met.gd` holds).
 ##
 ## **Why `_a_mark_puts_a_place_on_her_route` builds a real `City`, the event manager and the
-## resistance director:** the guarantee is the hand-off between the three, and it exists nowhere
-## else. The director's reading of a mark rigs a bag (its run-log line), the events' walk sites what
-## the bag draws on the route she walks, and the city streams the place in once she walks to it;
-## a stand-in for any one of them would hand the others back the answer the case asks whether they
-## agree on. No other case builds a city. The four that walk the director take a generated map to
-## walk on and the day's moments as recorded off a real day (`tests/fixtures/route_bag_moments.gd`,
-## which says how they were read): the scheduler's dawn is not this suite's subject.
+## resistance director:** the guarantee is the hand-off between the three, and it exists nowhere else.
+## The director's reading of a mark rigs a bag (its run-log line), the events' walk sites what the bag
+## draws on the route she walks, and the city streams the place in once she walks to it; a stand-in
+## for any one of them would hand the others back the answer the case asks whether they agree on.
+## The city is drawn (`DrawnStreetMap`: her home, an alley the mark runs along and a swing park), since
+## the case needs a mark's alley, a way home to it and ground to site a place on, and no generator's
+## city; the run's seed is not picked for what it lays. No other case builds a city. The cases that
+## walk the director take drawn streets to walk on and the day's moments as recorded off a real day
+## (`tests/fixtures/route_bag_moments.gd`, which says how they were read): the scheduler's dawn is not
+## this suite's subject.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
+## The seed of the streams the mark case draws its day from.
 const SEED := 4245
-## The run's seed under the mark tests: which ground a route marble finds depends on it, and these
-## checks hold on seed 2.
+## Her home's block, the block a chalk mark's alley runs through and a park block, on the drawn city
+## the mark case stands on (`DrawnStreetMap`).
+const HOME_BLOCK := Vector2i(2, 8)
+const MARK_ALLEY_BLOCK := Vector2i(6, 6)
+const SWING_PARK_BLOCK := Vector2i(2, 3)
+## The run's seed under the mark case.
 const RUN_SEED := 2
 const STEP := 0.1
+
+## The streets the director's walks run on: a full-size map of nothing but streets, her home on a block
+## off the arterial (the director asks the map where the home is and where the sidewalks run, and
+## no case here reads anything else of a city).
+func _streets() -> CityMap:
+	return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK)
 
 func run(t: TestRunner) -> void:
 	_test_a_bag_in_front_leaves_the_one_it_interrupted_as_it_was(t)
@@ -261,7 +275,7 @@ func _test_a_rig_over_a_bag_marble_keeps_its_ensured_marble_within_x(t: TestRunn
 func _test_a_stretch_of_her_route_the_length_of_a_bag_has_its_mix(t: TestRunner) -> void:
 	var day := 2
 	for seed_value: int in [4242, 90210, 1234567]:
-		var map := CityGenerator.generate(seed_value)
+		var map := _streets()
 		var director := EventDirector.new(Shipped.rows(), map)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("route-bag:ahead:%d" % seed_value)
@@ -325,7 +339,7 @@ func _test_day_one_hands_out_two_dog_walkers_among_the_first_three(t: TestRunner
 	var short: Array[String] = []
 	var seeds: Array[int] = [4242, 90210, 1234567, 77, 1301, 31337]
 	for seed_value in seeds:
-		var map := CityGenerator.generate(seed_value)
+		var map := _streets()
 		var director := EventDirector.new(Shipped.rows(), map)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("route-bag:day-one:ahead:%d" % seed_value)
@@ -363,7 +377,7 @@ func _test_day_one_hands_out_two_dog_walkers_among_the_first_three(t: TestRunner
 func _test_day_3s_lesson_is_first_and_a_bag_of_its_own(t: TestRunner) -> void:
 	var day := Tuning.RUN_TAUGHT_DAY
 	for seed_value: int in [4242, 90210]:
-		var map := CityGenerator.generate(seed_value)
+		var map := _streets()
 		var director := EventDirector.new(Shipped.rows(), map)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("route-bag:lesson:ahead:%d" % seed_value)
@@ -419,7 +433,7 @@ func _test_day_3s_street_chase_comes_among_the_handouts_after_the_lesson(t: Test
 	var day := Tuning.RUN_TAUGHT_DAY
 	var wrong: Array[String] = []
 	for seed_value: int in [4242, 90210]:
-		var map := CityGenerator.generate(seed_value)
+		var map := _streets()
 		var director := EventDirector.new(Shipped.rows(), map)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("route-bag:lesson:ahead:%d" % seed_value)
@@ -477,7 +491,7 @@ func _test_after_the_mark_the_task_row_is_put_on_her_route(t: TestRunner) -> voi
 ## behind it.
 func _test_a_place_that_cannot_be_sited_holds_nothing_up(t: TestRunner) -> void:
 	var day := 11
-	var map := CityGenerator.generate(SEED)
+	var map := _streets()
 	# A siting that refuses every place, as the real one does when she is off the day's routes or
 	# walking home inside the streaming band of the branch's end.
 	var siting := FakeWalkSiting.new()
@@ -526,7 +540,8 @@ func _a_mark_puts_a_place_on_her_route(t: TestRunner, day: int, row: String, siz
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SEED))
+	RunCity.build(city, run, DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK, SWING_PARK_BLOCK,
+			[MARK_ALLEY_BLOCK]))
 	# What the events tell the run log: a place is put on her route when a line says so.
 	var put_down: Array[String] = []
 	RunCity.events(city).world.surroundings().tracing_to(RecordingTrace.new(put_down))
@@ -591,6 +606,7 @@ func _a_mark_puts_a_place_on_her_route(t: TestRunner, day: int, row: String, siz
 	var handed := 0
 	var placed: Array[EventPlan] = []
 	var her_at_siting := Vector2.INF
+	var in_the_world_when_put := true
 	var walked := 0.0
 	while (handed < size or placed.is_empty()) and walked < 600.0:
 		var next: Vector2 = path[index + direction] if index + direction >= 0 \
@@ -616,6 +632,7 @@ func _a_mark_puts_a_place_on_her_route(t: TestRunner, day: int, row: String, siz
 			if plan.row_id() == row and PutOnHerRoute.says(put_down, city.map(), plan):
 				placed.append(plan)
 				her_at_siting = player.global_position
+				in_the_world_when_put = plan.is_in_the_world()
 		player.global_position += player.velocity * STEP
 		walked += STEP
 	t.check(placed.size() == 1, "day %d: and one %s is put on her route by her route's marble (%d)"
@@ -641,7 +658,9 @@ func _a_mark_puts_a_place_on_her_route(t: TestRunner, day: int, row: String, siz
 					"a mast put on her route is a mast the day can silence, named by its foot")
 			t.check(MastSites.is_eligible(Shipped.rows(), plan.placed_at(), map),
 					"a mast put on her route stands where a mast site may (off the home street)")
-		t.check(not plan.is_in_the_world(), "day %d: it is not in the world while she is far from it" % day)
+		t.check(not in_the_world_when_put,
+				"day %d: it is not in the world at the moment it is put down, while she is far from it"
+				% day)
 		RunCity.events(city).stream_around(plan.placed_at())
 		t.check(plan.is_in_the_world() and is_instance_valid(RunCity.events(city).event_of(plan)),
 				"day %d: and it is in the world once she walks to it" % day)

@@ -32,7 +32,13 @@ extends RefCounted
 ## a calm area from where she read the mark.
 ##
 ## **A real city on purpose**: the guarantee is the guard following her through the resistance
-## director and the event manager together, so both are real here and neither is handed a stand-in.
+## director and the event manager together, so both are real here and neither is handed a stand-in,
+## and the day's roadblocks, the task's guard and the arrow are what the day's order plans on a
+## generated city: no drawn street holds a day 13. **No case rests on a city's luck**: the walk of a
+## guard who comes round the buildings is bounded by the streets' walk to her over his speed
+## (`_the_walk_between()`), so it holds on any city, and the placement and the far side are asserted over several cities
+## (`PLACEMENT_SEEDS`, and the two cities of the probes' days on which a guard once stood on her
+## only way), a guarantee of every city the generator makes; a seed that fails is investigated.
 ##
 ## **Each test builds its city in a run of its own** (`_build_city()`) and plays day 13 on it through
 ## the real day order, so none leans on the steps, alleys or scars another left. What the director
@@ -552,18 +558,25 @@ static func _follows_the_arrow(director: ResistanceDirector, guard: EventInstanc
 ## slices the walk to a roadblock is swept in on a test city.
 const ARROW_TURN_CHOICES := 24
 
-## The city of the case below: the guard parked at another roadblock walks round the buildings to her
-## inside the thirty seconds the case allows only where the two roadblocks are near enough by the
-## streets, so the seed is read again whenever the generator changes what a city is.
-const ROADBLOCK_CHASE_CITY_SEED := 4243
+## How many tiles she would walk from `from` to `to` on foot, round the buildings, as the sweep the guard's
+## way round is made from reads it (`WalkField` over `WalkField.ground_for()`, the four-way walk of the
+## city's streets): the length of the way the guard's walk follows, at most, since he cuts the corners it
+## takes. The case bounds his time by this length over his chase speed.
+func _the_walk_between(map: CityMap, from: Vector2, to: Vector2) -> int:
+	var target: Array[Dictionary] = [{"key": 0, "at": to, "reach": 0.0, "beat": PackedVector2Array()}]
+	var field := WalkField.start(map, target, Vector2i(map.day_record_version(), map.obstruction_version()))
+	var ground := WalkField.ground_for(map)
+	while not field.is_done():
+		field.advance(map, ground, 5000)
+	return field.length_at(map.world_to_tile(from))
 
 ## **The done task sets the guard on her, wherever he stands.** With `parked`, she touches another
 ## live roadblock while the guard is held at the task's own by her view on him; without, he has
 ## already noticed her at the task's own before she touches it, and is warning her by sight in her
 ## view: the task's own second of warning replaces his.
 func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner, parked: bool) -> void:
-	var city := _build_city(t, ROADBLOCK_CHASE_CITY_SEED)
-	var director := _start_the_day(t, city, ROADBLOCK_CHASE_CITY_SEED)
+	var city := _build_city(t, SEED)
+	var director := _start_the_day(t, city, SEED)
 	var player := _rig_player(t, director, director.contact_position())
 	_view = Rect2()
 	var mark := director.current_step()
@@ -638,7 +651,10 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 	var nearest := start
 	var walked := 0.0
 	var lethal := false
-	while walked < 30.0 and not lethal and not guard.is_gone():
+	# The walk of the streets between them, at his speed, and a second for the tenth-second steps.
+	var street_walk := float(_the_walk_between(map, guard.global_position, at)) * Tuning.TILE_SIZE
+	var walk_for := street_walk / guard.row().chase_speed() + 1.0
+	while walked < walk_for and not lethal and not guard.is_gone():
 		RunCity.events(city).world.where_she_is().tell(at)
 		guard.step(0.1)
 		walked += 0.1
