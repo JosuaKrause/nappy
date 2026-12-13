@@ -473,6 +473,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_run_on_another_seed_opens_on_the_shot(t)
 	await _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t)
 	await _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t)
+	await _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t)
 	await _test_a_session_on_one_booted_game(t)
 	_test_the_unclamped_view_at_every_corner_is_painted(t)
 	_test_the_overview_is_landscape_to_every_edge(t)
@@ -535,6 +536,68 @@ func _check_the_game_walks_her_down_and_turns_her(t: TestRunner, main: Node, cit
 			% [player.global_position, doorstep])
 	t.check(player.facing_direction().is_equal_approx(route.facing_from(doorstep)),
 			"facing the way the route goes (%s)" % player.facing_direction())
+
+## **Her door opens at the start of a day with no shot in front of it, and shuts behind her** (inbox
+## #2153 in misty-llama: "no, the door opening should happen every day."). Day 3 is started through the
+## title (a `--day 3` boot), day 4 through the day's end and the summary's continue, the two ways a day
+## starts at her door when no shot does, and the view each frame draws is read as day 1's is
+## (`_drawn_frames()`): her door stands open with her not yet shown and the view already centred on the
+## spot just below it, she is then shown there facing south with the door still open, and it is shut by
+## the time the beat is over. Days from the third on have no walk, so she stays where she appeared.
+func _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE,
+			["--seed", str(SEED), "--day", "3"], null, false, MapCache.source())
+	var main := booted.main
+	var city := Boot.city(main)
+	var spot := city.map().stepping_out_position()
+	await Boot.press_title_button(t, main)
+	await _check_her_door_opens_and_shuts(t, main, city, spot, "day 3, from the title")
+	# The day's end and the summary's continue start the next day the same way.
+	Boot.day(main).day_finished.emit(GameEnums.DayResult.WON)
+	await t.get_tree().physics_frame
+	await Boot.press_continue_button(t, main)
+	await _check_her_door_opens_and_shuts(t, main, city, spot, "day 4, from a summary's continue")
+	booted.free_all()
+	seat.end()
+
+## One start of a day at her door, read frame by frame from where it is under way: see
+## `_test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot()`.
+func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot: Vector2,
+		start: String) -> void:
+	var opened := [false]
+	var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
+	var clock: Array[float] = []
+	var street: Array[Vector2] = []
+	var frames := await _drawn_frames(t, main, func() -> bool:
+			var door := HomeDoorReads.door(city)
+			var picture: Variant = door.get("picture") if door else &""
+			if picture == City.OPEN_DOOR_TEXTURE and not Boot.player(main).visible:
+				clock.append(Boot.day(main).seconds_left())
+				var agents := crowd.agents()
+				street.append(agents[0].position if not agents.is_empty() else Vector2.ZERO)
+			opened[0] = opened[0] or picture == City.OPEN_DOOR_TEXTURE
+			return opened[0] and picture == City.DOOR_TEXTURE, 3)
+	var beat := frames.filter(func(frame: Array) -> bool:
+			return frame[3] == City.OPEN_DOOR_TEXTURE and not frame[2])
+	t.check(not beat.is_empty(), "%s: her door stands open with her not yet shown (%d frames)"
+			% [start, beat.size()])
+	t.check(beat.all(func(frame: Array) -> bool:
+				return (frame[1] as Vector2).distance_to(spot) < 3.0),
+			"%s: and the view is already centred on the spot just below it" % start)
+	t.check(clock.size() > 3 and clock.all(func(left: float) -> bool: return left == clock[0]),
+			"%s: the day's clock holds still while the door stands open" % start)
+	t.check(street.size() > 3 and street.any(func(at: Vector2) -> bool: return at != street[0]),
+			"%s: and the street moves on behind it (the first crowd agent is not frozen)" % start)
+	var out := frames.filter(func(frame: Array) -> bool:
+			return frame[3] == City.OPEN_DOOR_TEXTURE and frame[2])
+	t.check(not out.is_empty() and (out[0][4] as Vector2).distance_to(spot) < 3.0
+			and (out[0][5] as Vector2).is_equal_approx(Vector2.DOWN),
+			"%s: she is shown there facing south with the door still open" % start)
+	t.check(frames.back()[3] == City.DOOR_TEXTURE and frames.back()[2],
+			"%s: and the door has shut behind her once she is shown" % start)
+	t.check((frames.back()[4] as Vector2).distance_to(spot) < 3.0,
+			"%s: and she has not been walked anywhere (%s)" % [start, frames.back()[4]])
 
 ## The index of the first frame no shot camera drew, after one it did; -1 with none.
 func _hand_back_frame(frames: Array[Array]) -> int:
@@ -1310,7 +1373,7 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var in_her_picture := 0
 	var her_picture := Rect2(Boot.player(main).camera().get_screen_center_position()
 			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
-	for _frame in ceili((OpeningShot.DOOR_CLOSE_SECONDS + 3.0) * float(Engine.physics_ticks_per_second)):
+	for _frame in ceili((DoorOpening.CLOSE_SECONDS + 3.0) * float(Engine.physics_ticks_per_second)):
 		await t.get_tree().physics_frame
 		for agent in crowd.agents():
 			if agent.lane().kind() == CrowdAgent.Kind.CAR and her_picture.has_point(agent.position):
@@ -1584,6 +1647,8 @@ func _check_play_seconds_only_advance_while_the_world_moves(t: TestRunner, main:
 	# walk starts from the continue as it does from every other way a day begins.
 	t.check(Boot.player(main).is_led(),
 			"the summary's continue into a day that walks the tutorial has the game lead her out of her door")
+	# Her door opens first and the day waits behind it: play begins as she steps out.
+	await Boot.wait_out_her_door(t, main)
 	ticks_before = run.header().play_ticks()
 	for i in 3:
 		await tree.physics_frame
@@ -1660,11 +1725,12 @@ static func _running_beat(main: Node) -> LossHold:
 	return null
 
 ## The summary's continue pressed through the viewport, as a finger presses it, and the frames its
-## acknowledgement takes.
+## acknowledgement takes, and her door's beat when the day it leads to starts at it.
 func _continue_the_summary(t: TestRunner, main: Node) -> void:
 	var summary := _one(main, "DaySummary") as DaySummaryScript
 	UI.push(summary, UI.touch_at(UI.centre(UI.button(summary, "Continue")), true))
 	await UI.frames(t)
+	await Boot.wait_out_her_door(t, main)
 
 ## **A lost day raises its summary only once the beat on its cause has ended, and a win or a timeout
 ## raises it at once** (`main._show_the_day_over()`). A day lost to a car: the world stops, the beat

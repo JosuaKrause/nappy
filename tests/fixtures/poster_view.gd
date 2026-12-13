@@ -1,6 +1,6 @@
 extends RefCounted
-## What the posters look like from the routes she walks: shared by `tests/test_posters.gd` (the
-## density floors) and `tests/probes/merry_elk_poster_density.gd` (the measurement).
+## What the posters look like from the routes she walks: read by `tests/probes/merry_elk_poster_density.gd` (the
+## density measurement) and `tests/probes/cozy_raven_food_cart_density.gd`.
 ##
 ## Walks every route of every branch of the day's route tree cell by cell. The screen at a cell is
 ## the `Tuning.VIEW_HALF_EXTENT` box around it, and the sheets in view are the intact ones inside.
