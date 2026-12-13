@@ -4,6 +4,8 @@
 Built code: commit 14a323d7e46ccfbdcb3aa440d6d09cb0762453e9 (`refs/pull/2150/head`), branch `game-feathery-sparrow-tutorial-dog-stop`, from main `2eb15ad53`.
 The "main" column is the design's recorded outputs of main `2b9ce6ace`; `src/`, `tests/` and `tools/` are identical between that commit and `2eb15ad53` (`git diff` is empty), so they stand for main.
 
+The gate and the bursts ran on that commit. Later commits on the branch change only what a walk that has not stood saves (nothing, instead of a zero), a doc line and this README, none of which a walk reads.
+
 ## Why
 Day 1's lesson (3) dog walker walks toward her at 32 px/s with a noise reaching 105 px. A player who reads his thought (the "That dog is barking. I'll cross the street." bubble) and crosses has his noise on her above the walking decay (6.0 a second) on main: a line follower on 446 of 446 landed walks, a player who stands two seconds on 224 of 450. The built change makes him stand 2.5 s to look at the pram (a third of his drawn box in her view, on a sidewalk, once, ended the moment she is inside his noise) and sends him on time (six seeds were sent 3 s late because a silent scaffolding within the 64 px start spacing refused his one send). The two ship together: the stop alone fails the six late sends.
 
