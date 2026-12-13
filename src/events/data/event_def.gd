@@ -601,6 +601,18 @@ func as_sent_ahead() -> EventDef:
 	variant.validate()
 	return variant
 
+## **The copy of a row whose route stops to look at her** (`RouteSpec.stopping_to_look()`), made as
+## `as_sent_ahead()` makes its copy: the row's id, picture, field, body and thought kept, built and
+## validated again. The stop is a setting of a route and the catalogue's row has none, so what reads
+## the row (the day's placements and densities, `walk_through_cost()`, `docs/COSTS.md`) is never moved
+## by it; the one sender that asks for it is the director, for the dog walker of lesson (3).
+func as_stopping_to_look(seconds: float, share: float) -> EventDef:
+	var draft := redraft()
+	draft.route(route().stopping_to_look(seconds, share))
+	var variant := draft.build()
+	variant.validate()
+	return variant
+
 ## **How the row warns of its coming** (`WarningSpec`): the seconds of telegraph it gives, whether it
 ## holds still through them, whether its coming is announced at the screen edge, whether it is warned
 ## of before it exists, and the notice its badge gives from off screen. Written by the draft

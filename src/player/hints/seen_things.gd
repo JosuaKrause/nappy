@@ -277,8 +277,7 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 		# way is open to her: beyond a seal the barrier is why she cannot go, not the noise.
 		if not _is_on_the_street_of(at, straight):
 			return SeenCase.Kind.NONE
-		var drawn := event.drawn_box()
-		if _open_street.is_open_through(straight, at, Rect2(event.global_position + drawn.position, drawn.size)) \
+		if _open_street.is_open_through(straight, at, event.drawn_rect()) \
 				and _is_quiet_where_her_route_turns(event, way, straight):
 			return SeenCase.Kind.NOT_THAT_WAY
 		return SeenCase.Kind.NONE

@@ -479,7 +479,8 @@ rows and end their routes where they end.
 sidewalk for the dog walker; no carriageway for a car, on a precinct, in a park or a square, or no
 first leg a car may drive and go on from, above), where
 its first leg runs through a region door's clear ground, where it starts within
-`EventScheduler.EVENT_SPACING_ANY` of a placed plan, or where any point of its first leg is inside a
+`EventScheduler.EVENT_SPACING_ANY` of a placed plan (lesson (3)'s dog walker going to the park excepted, "The
+tutorial route"), or where any point of its first leg is inside a
 field a plan keeps clear (`EventPlan.keeps_its_field_clear()`): nothing else happens inside a lethal
 event's field, for a row sent ahead of her as for any placement. The same is asked again of the leg
 a row is created on (`EventDirector.clear_to_send()`), since she has walked on since it was sited.
@@ -1698,7 +1699,24 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   short of the end of lesson (2)'s street (`EventDirector.LESSON_WALKER_SEND_TILES`, counted along her route by
   `TutorialRoute.steps_short_of()`), so that his thought goes up as the market stall's comes down and the
   stall is behind her when he is in whole view; walking, that is before she is on his street. Each is created on the
-  path it was sent on. `tests/test_tutorial_dog_walkers.gd`
+  path it was sent on. **Going to the park the first is asked what a further leg is asked**
+  (`EventDirector.clear_to_go_on()`: the region doors and the fields a placed plan keeps clear, not the start's
+  64px from a placed plan): his one place is the last point of his sidewalk out of her sight and his one moment is
+  the seven-tile mark, so a silent scaffolding standing 51px from that point would otherwise send him three seconds
+  late, into his noise on a player who reads his thought. He is never created inside a thing (`Navigator.trim()`
+  answers no route for a first point that is not ground he may stand on), and the dawn keeps what is loud off his
+  street (`QuietGroundRule`). Walking home the send keeps `clear_to_send()`. **Going to the park he stops to look at
+  the pram**: from the tick a third of his drawn box is in her view and he is on a sidewalk, he stands for 2.5 s
+  (`EventDirector.LESSON_WALKER_STOP_SECONDS`, `LESSON_WALKER_STOP_SHARE`), the dog still barking, and then walks on,
+  once; he walks on the moment she is inside his noise (`EventRouteWalk._stands_to_look()`). It gives the player who
+  follows the drawn line while she reads his thought the time to act before his noise reaches her: where his street
+  runs up the screen from the corner he is in view no further than about 220px from it and his noise reaches about
+  105px, so only time taken from him helps. The stop is a setting of the route the director hands out
+  (`RouteSpec.stopping_to_look()`, `EventDef.as_stopping_to_look()`); the catalogue's row has none, so the dog walker
+  of the walk home and every dog walker of days 2 to 14 walk as before. *Proposed, not asked for:* the stop, its
+  scope (the tutorial's first dog walker only, a sidewalk only, once, ended early inside his noise) and the send's
+  rule are the orchestrator's pick on the planners' design, open to the player's overturn (the board's fork
+  `dog-stop-scope`). `tests/test_tutorial_dog_walkers.gd`
   walks the city suites' seeds and holds both met close enough to pass before her door. Off the
   route, and homeward of lesson (3)'s street, the bag runs at its ordinary pace. *Proposed, not
   asked for:* the hold and the second dog walker's street; the player's words name dawn placement
