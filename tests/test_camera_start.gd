@@ -27,8 +27,6 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 const MainScript := preload("res://src/main.gd")
 ## The save every boot is handed, so nothing here reaches `user://save.json`.
 const _SCRATCH_SAVE := "user://test_camera_start_scratch.json"
-## The seed of the boot that plays day 1's opening shot: a city with a tutorial route.
-const _SEED := 4242
 
 func run(t: TestRunner) -> void:
 	await _test_a_boot_camera_stands_where_she_appears_before_she_exists(t)
@@ -47,7 +45,7 @@ func _start_a_boot(t: TestRunner, config: RunConfig) -> Array:
 	main.use_city_maps(MapCache.source())
 	main.configure(config)
 	t.add_child(main)
-	return [main, save, home]
+	return [main, save, home, run]
 
 func _end_the_boot(boot: Array) -> void:
 	var main: MainScript = boot[0]
@@ -61,10 +59,13 @@ func _end_the_boot(boot: Array) -> void:
 ## frames PLAYTEST-76's own entry named as candidates: the first with the run started, and the
 ## first after the title's disc is pressed.
 func _test_a_boot_camera_stands_where_she_appears_before_she_exists(t: TestRunner) -> void:
-	# Seeded: a run's random seed is a city with no tutorial route about one time in thirty, and
-	# a city with none has no opening shot to check below.
-	var boot := _start_a_boot(t, Boot.config(["--seed", str(_SEED)]))
+	# The run's own random seed: every generated city lays day 1's tutorial route (`tests/test_generator.gd`
+	# holds it of the generator), so any city has the opening shot to check below, and a failure
+	# names the seed that reproduces it.
+	var boot := _start_a_boot(t, Boot.config([]))
 	var main: MainScript = boot[0]
+	var run: RunState = boot[3]
+	var seed_said := " (run seed %d)" % run.header().run_seed()
 
 	# The suspended point. She is only built after the canvas warm-up returns, so no camera of
 	# *hers* exists yet — confirming this is really the gap the doc above describes, not a
@@ -92,7 +93,7 @@ func _test_a_boot_camera_stands_where_she_appears_before_she_exists(t: TestRunne
 	await Boot.press_title(t, main, "Tap", true)
 	var view_during_the_shot := main.get_viewport().get_camera_2d().get_screen_center_position()
 	t.check(view_during_the_shot.distance_to(player.global_position) > Tuning.TILE_SIZE * 4.0,
-			"the first frame after the title's disc is pressed is the opening shot's, away from her")
+			"the first frame after the title's disc is pressed is the opening shot's, away from her" + seed_said)
 	await Boot.UI.frames(t)
 	await Boot.skip_the_opening_shot(main)
 	# The HUD and the pause button come back together, at the moment the skip is taken, before any

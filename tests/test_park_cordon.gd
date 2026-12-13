@@ -7,32 +7,37 @@ extends RefCounted
 ## "Cordon closes round the edge (Recommended)")*. A real `City` stands under every check, with the
 ## day planned and the swing's task reached through the director, as play reaches it.
 ##
-## **Its cities come from the cache of generated cities** (`tests/city_map_cache.gd`): each
-## seed's city is generated once in the test process and every case is handed a copy of its own,
-## the same city `CityGenerator.generate()` builds for the seed.
+## **Its cities are drawn** (`DrawnStreetMap`): the streets of a full-size map, her home on a block, a
+## chalk mark's alley, and the swing's park laid as the generator lays one, one block or a four-block
+## zone, so no seed is searched for and a change to the generator cannot move a case.
 ##
 ## **A real city, for a stated reason**: the cordon's guarantees (the police come from off screen,
 ## being shut in ends the day, the park's people are walked out) are a property of the cordon, the
-## day's events, the walk's ground and the swing task the director offers, on streets a generator
-## made. Two cases are not covered by it and stand on a cached map in a bare world, with no city, no
+## day's events, the walk's ground and the swing task the director offers, together, on the drawn
+## streets. Two cases are not covered by it and stand on a drawn map in a bare world, with no city, no
 ## day and no events handed in: that the officers are placed by the siting the cordon is handed and
 ## that its figures ask the library it is handed. Their park is the swing's, drawn on that map.
 
-const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const CordonInTheWorld := preload("res://tests/cordon_in_the_world.gd")
 const ResistanceReads := preload("res://tests/resistance_reads.gd")
 const RecordingAtlas := preload("res://tests/recording_atlas.gd")
-const SEED := 4243
-## A city whose day-12 swing park is a four-block calm zone, 22 tiles a side and some two dozen
-## people: the park whose people are still walking out when the rest of its edge is taped.
-const FOUR_BLOCK_PARK_SEED := 4242
+## The seed of the run every case stands in, which draws the day's streams and nothing of the city.
+const RUN_SEED := 4243
+## The block of the drawn swing park (`_a_swing_park()`) and the anchor of the drawn four-block zone,
+## the park whose people are still walking out when the rest of its edge is taped: 22 tiles a side
+## and some two dozen people.
+const SWING_PARK_BLOCK := Vector2i(2, 3)
+const FOUR_BLOCK_PARK_BLOCK := Vector2i(7, 3)
+## Her home's block and the block a chalk mark's alley runs through.
+const HOME_BLOCK := Vector2i(2, 8)
+const MARK_ALLEY_BLOCK := Vector2i(6, 6)
 ## How many times the game's view box the four-block case's camera takes in about her, so the whole
 ## park, 704px a side, is in it wherever its swing stands: everyone in it gets up and walks out in
 ## turn, and the last of them are still crossing it when the rest of its edge is taped. **A stand-in,
 ## not a view the game shows**: the game's view box is 640x360 in every presentation, and at it the
-## last walker leaves 1.7 s before the gap closes on seed 1717 (3.9 s on 4243, 5.8 s on 4242), so the
-## wait is not reached there; the wider view is what makes this case hold the wait to its job.
+## last walker is out before the gap closes, so the wait is not reached there; the wider view is what
+## makes this case hold the wait to its job.
 const WHOLE_PARK_VIEW := 4.0
 const STEP := 1.0 / 60.0
 ## How long a check waits for the cordon to close before calling it stuck.
@@ -44,8 +49,8 @@ const REACTION := 2.0
 ## could not be watching (`Tuning.OUT_OF_SIGHT`), so a person sent off is walking, not gone.
 const PERSON_REACH := Tuning.OUT_OF_SIGHT * 0.5
 
-## The seed of the city `_at_the_swing()` builds: `SEED`, or another a case sets and puts back.
-var _seed := SEED
+## Whether `_at_the_swing()` draws the four-block zone as the swing's park, and not the one-block park.
+var _four_blocks := false
 ## The city the running test stands in, made fresh by `_at_the_swing()` and freed by `_end()`.
 var _city: City
 ## The run that city stands in, made fresh with it and handed to the city (`RunCity.build()`).
@@ -110,11 +115,11 @@ func _at_the_swing(t: TestRunner, before_the_touch := Callable(), through_the_di
 		before_the_day := Callable(), ground_of := Callable(),
 		takes_the_park := true) -> Dictionary:
 	_run = RunState.new()
-	_run.start_run(_seed)
+	_run.start_run(RUN_SEED)
 	_city = RunCity.new_city(CITY_SCENE)
 	t.add_child(_city)
 	_library = AtlasLibrary.new()
-	RunCity.build(_city, _run, MapCache.of(_seed), null, false, _library)
+	RunCity.build(_city, _run, _drawn_city(), null, false, _library)
 	GivenRun.completed_steps(_run, [])
 	GivenRun.failed_steps(_run, [])
 	_run.resistance().set_progress(0)
@@ -166,13 +171,22 @@ func _at_the_swing(t: TestRunner, before_the_touch := Callable(), through_the_di
 	return {"director": director, "happenings": happenings, "state": state,
 			"park": CityGenerator.swing_park(_city.map()), "swing": swing, "day": day}
 
+## The streets `_at_the_swing()` stands the city on: her home, a through-alley for the chalk mark and the
+## swing's park, the four-block zone where `_four_blocks`.
+func _drawn_city() -> CityMap:
+	var alleys: Array[Vector2i] = [MARK_ALLEY_BLOCK]
+	if _four_blocks:
+		return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK, FOUR_BLOCK_PARK_BLOCK,
+				alleys, Vector2i(2, 2))
+	return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK, SWING_PARK_BLOCK, alleys)
+
 func _end(fixture: Dictionary) -> void:
 	(fixture.director as ResistanceDirector).free()
 	_city.free()
 
 func _rng(day: int, stream: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d:%s" % [_seed, day, stream])
+	rng.seed = hash("%d:%d:%s" % [RUN_SEED, day, stream])
 	return rng
 
 ## What the camera sees with her at `her[0]`: the game's own view box round her, against the whole
@@ -194,6 +208,11 @@ func _tick(happenings: ResistanceHappenings, at: Vector2, camera := true, scale 
 	_look(_city, at if camera else null, scale)
 	happenings.tick(STEP, at, Vector2.ZERO)
 	_clock += STEP
+
+## Streets with a swing park on one block and nothing else (`DrawnStreetMap`): the ground the cases
+## that stand a cordon in a bare world ask of a map, the park's ground and the streets round it.
+func _a_swing_park() -> CityMap:
+	return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], Vector2i(-1, -1), SWING_PARK_BLOCK)
 
 func _ground() -> Rect2:
 	return _ground_rect
@@ -246,7 +265,7 @@ func _stop_listening(listener: Array) -> void:
 ## further out, which a cordon keeping a view of its own could not. The park is the swing's, drawn on
 ## a cached map and standing in a bare world, with no city, no day and no events handed in.
 func _test_the_officers_are_placed_by_the_siting_they_are_handed(t: TestRunner) -> void:
-	var map := MapCache.of(SEED)
+	var map := _a_swing_park()
 	var world := WorldContext.new()
 	t.add_child(world)
 	var park := CityGenerator.swing_park(map)
@@ -288,9 +307,9 @@ func _test_the_officers_are_placed_by_the_siting_they_are_handed(t: TestRunner) 
 ## nearest ground off the park within `ParkCordon.OUTSIDE_SEARCH` tiles. A last gap does not close on a
 ## taper inside the park, so the cordon closes only if he gets out. The siting the cordon is handed stands
 ## for the bodies: ground within `BARRED_BESIDE_THE_PARK` tiles of the park is not open to an officer. The
-## park is the swing's, drawn on a cached map in a bare world.
+## park is drawn on streets (`DrawnStreetMap`) in a bare world.
 func _test_a_taper_with_only_the_edge_row_to_walk_is_walked_on_to_ground_off_the_park(t: TestRunner) -> void:
-	var map := MapCache.of(SEED)
+	var map := _a_swing_park()
 	var world := WorldContext.new()
 	t.add_child(world)
 	var park := CityGenerator.swing_park(map)
@@ -339,9 +358,9 @@ class SitingBarredBesideThePark extends SpawnSiting:
 ## **The cordon's officers, tape and posts ask the library the cordon is handed** for their pages, not
 ## a library of their own: a cordon handed a recording library (`tests/recording_atlas.gd`) and ticked
 ## until it has put out its officers, tape and posts has had each kind ask it, as many times as there
-## are of them standing. The park is the swing's, drawn on a cached map in a bare world.
+## are of them standing. The park is drawn on streets (`DrawnStreetMap`) in a bare world.
 func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> void:
-	var map := MapCache.of(SEED)
+	var map := _a_swing_park()
 	var world := WorldContext.new()
 	t.add_child(world)
 	var park := CityGenerator.swing_park(map)
@@ -454,7 +473,7 @@ func _test_the_officers_come_from_out_of_her_sight_and_walk_into_it(t: TestRunne
 
 ## The tape goes up a stretch at a time from where the officers arrived, both ways round, so what
 ## is open of the edge is always one gap, and the last of it is taped nearest where she stood (on
-## this seed's park every edge leads home, so the nearest of all).
+## the drawn park every edge leads home, so the nearest of all).
 func _test_the_open_edge_shrinks_to_one_gap_nearest_her(t: TestRunner) -> void:
 	var fixture := _at_the_swing(t)
 	var happenings: ResistanceHappenings = fixture.happenings
@@ -869,7 +888,7 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRunner) -> void:
 	_the_parks_own_people_walk_out(t, 0, 1.0)
 
-## **On a four-block park the last gap waits for the park's people** (`FOUR_BLOCK_PARK_SEED`): some
+## **On a four-block park the last gap waits for the park's people** (`FOUR_BLOCK_PARK_BLOCK`): some
 ## two dozen people, all of them in a view widened to take in the whole park (`WHOLE_PARK_VIEW`, a
 ## stand-in: no view the game shows takes in a four-block park), get up
 ## `ParkCordon.PARK_PEOPLE_STAGGER` apart and
@@ -878,9 +897,9 @@ func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRun
 ## none of them is inside, which the same checks as the small park's hold here, and nobody is shut
 ## in or crosses tape that is up.
 func _test_on_a_four_block_park_the_last_gap_waits_for_the_parks_people(t: TestRunner) -> void:
-	_seed = FOUR_BLOCK_PARK_SEED
+	_four_blocks = true
 	_the_parks_own_people_walk_out(t, 20, WHOLE_PARK_VIEW)
-	_seed = SEED
+	_four_blocks = false
 
 ## The park's own people stood on the city's parks, the swing touched, and the cordon ticked with her
 ## at the swing until it has closed and every walker is gone, checking each tick what the cases
@@ -895,8 +914,8 @@ func _the_parks_own_people_walk_out(t: TestRunner, at_least: int, view_scale: fl
 	var area := _city.map().tile_rect_to_world(ClosurePlanner.calm_area_rect(_city.map(), park))
 	var standing := _city.park_people_within(area)
 	t.check(not standing.is_empty() and standing.size() >= at_least,
-			"the swing's park on seed %d has people in it (%d, at least %d)"
-			% [_seed, standing.size(), at_least])
+			"the swing's park has people in it (%d, at least %d)"
+			% [standing.size(), at_least])
 	var her := [fixture.swing]
 	var shows := _camera_on(her, view_scale)
 	var officer := Shipped.rows().by_id(ParkCordon.OFFICER_ROW)

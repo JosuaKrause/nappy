@@ -3,23 +3,84 @@ extends RefCounted
 ## **A full-size map of nothing but its streets, with the ground a case names drawn on it** (`StreetMap.full()`
 ## and what a case adds): the street trees on the tiles it lists (the authored-scene tree list,
 ## `CityMap.set_recipe_trees()`, which `StreetTrees` reads in place of the generator's runs), the
-## precincts it lists (`CityMap.add_precinct()`, the records the generator writes) and the block she
-## lives on. A suite that asks what a seal, a closure or a placement does beside one pit, on one
-## precinct or round one home draws the ground it needs, and no seed has to be found for a city that
+## precincts it lists (`CityMap.add_precinct()`, the records the generator writes), the block she
+## lives on and a swing park (a one-block park with a playground, planned and carved as the generator
+## plans and carves one and painted by the map's own repaint). A suite that asks what a seal, a
+## closure, a placement or a cordon does beside one pit, on one precinct, round one home or round one
+## park draws the ground it needs, and no seed has to be found for a city that
 ## happens to lay it. The limits of `StreetMap` hold (writing-tests, "Which map a test uses"): no calm
 ## ground and no block plans.
+
+## The day the swing park is the one the day's task sends her to (`BlockPlan.force_open_on()`), the
+## swing's own.
+const SWING_DAY := 12
+## The side of the swing park's playground, in tiles.
+const PLAYGROUND_SIDE := 3
 
 ## The streets of a full-size map with its main road on vertical corridor `main_road`, a street tree on
 ## each of `trees`, a precinct on each of `precincts` (`StreetMap.full()` says how a span reads) and,
 ## where `home_block` is no negative coordinate, her home on that block with its door notch on the
-## block's south side.
+## block's south side, and, where `swing_park` is no negative coordinate, a park on that block that the
+## day `SWING_DAY` sends her to: its whole block open ground, a playground of `PLAYGROUND_SIDE` tiles
+## in its middle.
 static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[Vector4i] = [],
-		home_block := Vector2i(-1, -1)) -> CityMap:
+		home_block := Vector2i(-1, -1), swing_park := Vector2i(-1, -1),
+		alleys: Array[Vector2i] = [], swing_blocks := Vector2i.ONE) -> CityMap:
 	var map := StreetMap.full(main_road, precincts)
 	map.set_recipe_trees(trees)
-	map.keep_dawn_ground()
+	var notch := Rect2i()
 	if home_block.x >= 0:
 		var rect := CityMap.block_rect(home_block)
+		notch = Rect2i(rect.position.x + rect.size.x / 2 - 1, rect.end.y - 2, 2, 2)
 		map.record_home_block(home_block)
-		map.lay_home(Rect2i(rect.position.x + rect.size.x / 2 - 1, rect.end.y - 2, 2, 2))
+		map.lay_home(notch)
+	for block in alleys:
+		_lay_an_alley(map, block)
+	if swing_park.x >= 0:
+		_lay_the_swing_park(map, swing_park, swing_blocks)
+	if notch.has_area():
+		map.fill_rect(notch, GameEnums.TileType.HOME)
+	map.keep_dawn_ground()
 	return map
+
+## Plans `anchor` as a park that stays one until the swing's day, is forced open on it and is taken once she
+## reaches the swing (the arc `CityGenerator` ends the swing park's in), carves the lot of `blocks`
+## blocks it anchors as open ground with a playground in its middle, and paints it for that day. A
+## lot of more than one block is a zone: its blocks belong to the anchor and the streets between them
+## are absent from the lattice, as `CityGenerator` records a calm zone.
+static func _lay_the_swing_park(map: CityMap, anchor: Vector2i, blocks: Vector2i) -> void:
+	var footprint := Rect2i(anchor, blocks)
+	var lot := CityMap.blocks_tile_rect(footprint)
+	var plan := BlockPlan.of(GameEnums.BlockPurpose.PARK)
+	plan.force_open_on(SWING_DAY)
+	plan.then(GameEnums.BlockPurpose.REQUISITIONED, SWING_DAY, GameEnums.BlockCause.TAKEN)
+	map.plan_block(anchor, plan)
+	if blocks != Vector2i.ONE:
+		map.record_zone(anchor, footprint)
+		for y in range(footprint.position.y, footprint.end.y):
+			for x in range(footprint.position.x, footprint.end.x):
+				map.record_zone_member(Vector2i(x, y), anchor)
+		for y in range(footprint.position.y + 1, footprint.end.y):
+			for x in range(footprint.position.x, footprint.end.x):
+				map.mark_street_absent(Vector3i(x, y, 0))
+		for x in range(footprint.position.x + 1, footprint.end.x):
+			for y in range(footprint.position.y, footprint.end.y):
+				map.mark_street_absent(Vector3i(x, y, 1))
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(lot)
+	var middle := lot.position + (lot.size - Vector2i(PLAYGROUND_SIDE, PLAYGROUND_SIDE)) / 2
+	layout.carve_playground(Rect2i(middle, Vector2i(PLAYGROUND_SIDE, PLAYGROUND_SIDE)))
+	map.carve_block(anchor, layout)
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), SWING_DAY)
+	map.repaint(state)
+
+## Plans `block` as a residential block with a through-alley down the middle of it, two tiles wide, as
+## the generator carves one: a place for the resistance's chalk mark.
+static func _lay_an_alley(map: CityMap, block: Vector2i) -> void:
+	var rect := CityMap.block_rect(block)
+	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.RESIDENTIAL))
+	var layout := BlockLayout.new()
+	layout.carve_alley(Rect2i(rect.position + Vector2i(rect.size.x / 2 - 1, 0), Vector2i(2, rect.size.y)))
+	map.add_alley(layout.alley_rect())
+	map.carve_block(block, layout)
