@@ -61,8 +61,8 @@ const KIND_WEIGHTS := [
 ## too. Raised after a playtest ("on the first day with posters it's very hard to find one --
 ## increase the probability throughout"): measured along the routes she walks (`tests/probes/
 ## merry_elk_poster_density.gd`), a sheet is in view along at least 45% of the way, pooled over
-## the routes, on the first poster day (one route can pass as few as two sheets);
-## `tests/test_posters.gd` pins that floor. Taste, open to overturn.
+## the routes, on the first poster day (one route can pass as few as two sheets); the probe prints
+## that figure for every city it reads, and no test holds it. Taste, open to overturn.
 const DAWN_SHARE_ON_ROUTES := [0.0, 0.55, 0.65, 0.80]
 const DAWN_SHARE_OFF_ROUTES := [0.0, 0.30, 0.35, 0.40]
 ## Extra share of the walls the first morning of each act beyond the first works, on top of the

@@ -18,15 +18,23 @@ extends RefCounted
 ## (`Building.hand_over_posters()`) and the sheets they draw through the art they are handed, the
 ## signals the counter listens to and the pursuer the events hold.
 ##
-## **Its cities come from the cache of generated cities** (`tests/city_map_cache.gd`): each
+## **The walls' own rules are tested on drawn walls** (`_DrawnWalls`): a street map with nothing but
+## streets (`FakeStreetMap`), a wall of fake fronts on it (`_Front`, each answering the blank cells it
+## is told) and a real `PosterWalls` over them, so where a sheet may stand and how many cells one
+## working of a wall takes are exact, and no seed has to be found for them. How many sheets a
+## generated city gets is a measurement and not a test, so it is not here: `tests/probes/
+## merry_elk_poster_density.gd` reads it over the generated cities.
+##
+## **Its generated cities come from the cache of generated cities** (`tests/city_map_cache.gd`): each
 ## seed's city is generated once in the test process and every case is handed a copy of its own,
-## the same city `CityGenerator.generate()` builds for the seed.
+## the same city `CityGenerator.generate()` builds for the seed. They stand for the cases that
+## need the real buildings: the pushes (a real `Stroller` stopped by a real wall) and the blank
+## wall every front is in front of (`Building.blank_ground_floor_cells()`, the buildings' own).
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 const SEEDS := [4248, 90215]
-const POSTER_VIEW := preload("res://tests/fixtures/poster_view.gd")
 ## The day the pushes are made on: a day whose crews and tears run (`FIRST_DAY` on).
 const DAY := 5
 ## How much faster than real time the long stretches run (`Engine.time_scale`), so a wait takes fewer
@@ -52,7 +60,11 @@ func run(t: TestRunner) -> void:
 	_test_the_wanted_notice_crosses_out_a_taken_neighbor(t)
 	await _test_the_wall_draws_the_crossed_notice_from_the_run(t)
 	_test_the_state_survives_a_round_trip_and_a_lost_day(t)
-	_test_the_walls_fill_the_way_the_run_asks(t)
+	_test_a_front_is_only_where_a_lot_faces_a_street(t)
+	_test_a_working_takes_the_cells_its_kind_takes(t)
+	_test_the_walls_fill_day_by_day_and_a_retry_pastes_the_same_dawn(t)
+	_test_a_burnt_wall_takes_nothing_and_the_walls_before_it_are_unmoved(t)
+	_test_every_front_of_a_generated_city_is_blank_wall(t)
 	_test_the_marble_bag_is_exact_and_reproducible(t)
 	await _test_a_push_tears_and_walking_past_does_not(t)
 	await _test_a_push_held_off_the_wall_does_not_tear(t)
@@ -500,89 +512,279 @@ func _test_the_state_survives_a_round_trip_and_a_lost_day(t: TestRunner) -> void
 
 # ----------------------------------------------------------------- the walls ---
 
-func _test_the_walls_fill_the_way_the_run_asks(t: TestRunner) -> void:
+# ------------------------------------------------------------ the drawn walls ---
+
+## A front of a drawn street: the blank cells of one wall, in one row, and nothing else a building
+## is asked by `PosterWalls` (its blank cells, its width, whether it is burnt out) and nothing it
+## is told but the sheets it is handed to draw, which it keeps for the case to read.
+class _Front extends Building:
+	var _drawn_cells: Array[Rect2] = []
+	var _drawn_burnt := false
+	var handed: Dictionary = {}
+
+	## Stands the front's `count` cells with the wall's west edge at `west` and its row's top at
+	## `top`, so the cell `PosterWalls` finds in front of each is the tile it names.
+	func stand_as_a_wall(west: float, top: float, count: int, burnt_out: bool) -> void:
+		position = Vector2(west + count * Building.TILE * 0.5, top)
+		_drawn_burnt = burnt_out
+		for i in count:
+			_drawn_cells.append(Rect2(Vector2((i - count * 0.5) * Building.TILE, -Building.TILE),
+					Vector2(Building.TILE, Building.TILE)))
+
+	## Overrides Building.blank_ground_floor_cells.
+	func blank_ground_floor_cells() -> Array[Rect2]:
+		return _drawn_cells
+
+	## Overrides Building.columns.
+	func columns() -> int:
+		return _drawn_cells.size()
+
+	## Overrides Building.is_burnt.
+	func is_burnt() -> bool:
+		return _drawn_burnt
+
+	## Overrides Building.use_poster_art.
+	func use_poster_art(_art: PosterArt) -> void:
+		pass
+
+	## Overrides Building.hand_over_posters.
+	func hand_over_posters(cells: Dictionary, _taken: bool) -> void:
+		handed = cells
+
+## A poster art that composes nothing: the walls' rules decide what is pasted, not what it looks like.
+class _NoArt extends PosterArt:
+	## Overrides PosterArt.prepare.
+	func prepare(_atlas: AtlasLibrary) -> void:
+		pass
+
+## Drawn walls: a street map with nothing but streets (`FakeStreetMap`), `STREETS` east-west streets
+## of `BLOCKS` blocks each with one wall on every block's north-side frontage (the wall of block
+## `b` of street `s` is `1 + (s + 2 * b) % 8` cells wide, from the block's west end), and a real
+## `PosterWalls` over their fronts, on a run of its own. A last street holds four fronts that are
+## not a front, the `decoys`: a lot facing the south sidewalk, one facing the sidewalk's inner lane,
+## one facing a park and one in a junction.
+class _DrawnWalls extends RefCounted:
+	const STREETS := 8
+	const BLOCKS := 5
+
+	var map := FakeStreetMap.new()
+	var run: RunState
+	var walls := PosterWalls.new()
+	## Every front, the walls first (row-major by street then block), then the decoys.
+	var fronts: Array[_Front] = []
+	## Each wall's tiles, west to east, by the wall's index.
+	var tiles: Array[Array] = []
+	## The tiles a front is on: the walls' and nobody else's.
+	var wanted := {}
+	var decoys: Array[Vector2i] = []
+
+	## `burnt` is the index of a wall whose building is burnt out, or -1.
+	func _init(run_seed: int, burnt := -1) -> void:
+		run = RunCity.started_run(run_seed)
+		var period := CityMap.period()
+		for street in STREETS + 1:
+			map.lay_a_street(Vector2i(period, period * (street + 1)), period * (BLOCKS + 1), false)
+		for street in STREETS:
+			for block in BLOCKS:
+				var first := Vector2i(period * (block + 1) + Tuning.STREET_WIDTH, period * (street + 1))
+				var cells := 1 + (street + 2 * block) % 8
+				var wall: Array[Vector2i] = []
+				for i in cells:
+					wall.append(first + Vector2i(i, 0))
+					wanted[first + Vector2i(i, 0)] = true
+				_stand(first, cells, tiles.size() == burnt)
+				tiles.append(wall)
+		var last := period * (STREETS + 1)
+		var inner := Vector2i(period + Tuning.STREET_WIDTH, last)
+		_decoy(inner + Vector2i(0, Tuning.STREET_WIDTH - 1))
+		_decoy(inner + Vector2i(period, 1))
+		map.lay(inner + Vector2i(2 * period, -1), GameEnums.TileType.PARK)
+		_decoy(inner + Vector2i(2 * period, 0))
+		_decoy(Vector2i(period * 4 + 1, last))
+		var buildings: Array[Building] = []
+		buildings.assign(fronts)
+		walls.equip(RunTrace.new(), _NoArt.new(), AtlasLibrary.new())
+		walls.setup(buildings, map, run, DayStreets.new())
+
+	func _decoy(tile: Vector2i) -> void:
+		decoys.append(tile)
+		_stand(tile, 1, false)
+
+	func _stand(first: Vector2i, cells: int, burnt_out: bool) -> void:
+		var rect := map.tile_rect_to_world(Rect2i(first, Vector2i(cells, 1)))
+		var front := _Front.new()
+		front.stand_as_a_wall(rect.position.x, rect.position.y, cells, burnt_out)
+		fronts.append(front)
+
+	## The morning `day`, as the calendar and the city's dressing do it: the walls photographed
+	## for a retry, then dressed.
+	func dawn(day: int) -> void:
+		run.posters().photograph()
+		walls.dress_for(day, DaySpec.for_day(day))
+
+	## The indexes, west to east, of the cells of wall `wall` that hold a sheet.
+	func papered(wall: int) -> Array[int]:
+		var held: Array[int] = []
+		for i in tiles[wall].size():
+			if run.posters().has_sheet(tiles[wall][i]):
+				held.append(i)
+		return held
+
+	func release() -> void:
+		for front in fronts:
+			front.free()
+		walls.free()
+
+## Whether a working of a wall of `cells` cells that pasted `count` of them took what its kind
+## takes in `act`: the whole wall for the uniform sheet, two to four cells in acts II and III, at
+## least half the wall in act IV, never more than the wall has.
+func _took_what_its_kind_takes(kind: int, act: int, cells: int, count: int) -> bool:
+	if kind == PosterArt.Kind.UNIFORM:
+		return count == cells
+	if act >= 4:
+		return count >= ceili(cells * 0.5) and count <= cells
+	return count >= mini(2, cells) and count <= mini(4, cells)
+
+## **Where a sheet may stand**: on the sidewalk lane against a lot that faces an east-west street, and
+## nowhere else: not a lot facing the south sidewalk, the sidewalk's inner lane, a park or a junction.
+func _test_a_front_is_only_where_a_lot_faces_a_street(t: TestRunner) -> void:
+	var drawn := _DrawnWalls.new(1)
+	var fronts := drawn.walls.fronts()
+	t.check(fronts.size() == drawn.wanted.size() and drawn.wanted.keys().all(
+			func(tile: Vector2i) -> bool: return fronts.has(tile)),
+			"the fronts are the lots' lanes against the street and no others (%d of %d)"
+			% [fronts.size(), drawn.wanted.size()])
+	t.check(drawn.decoys.size() == 4 and not drawn.decoys.any(
+			func(tile: Vector2i) -> bool: return fronts.has(tile)),
+			"a lot facing the south sidewalk, the inner lane, a park or a junction is no front")
+	GivenRun.pasted_through(drawn.run, 11)
+	drawn.dawn(12)
+	var on_a_front := drawn.run.posters().cells().keys().all(
+			func(tile: Vector2i) -> bool: return drawn.wanted.has(tile))
+	t.check(not drawn.run.posters().cells().is_empty() and on_a_front,
+			"a dawn pastes sheets, and only where a front is (%d sheets)" % drawn.run.posters().cells().size())
+	drawn.release()
+
+## **How many cells a working takes**, by kind and act, on every wall of a drawn street, one dawn at a
+## time (a day before it is marked pasted, so nothing else is on the walls): one kind to a wall, in one
+## run of cells, no kind before its day.
+func _test_a_working_takes_the_cells_its_kind_takes(t: TestRunner) -> void:
+	var wrong: Array[String] = []
+	var worked := 0
+	var uniform := 0
+	for run_seed: int in [1, 2, 3]:
+		for day: int in [4, 8, 12]:
+			var drawn := _DrawnWalls.new(run_seed)
+			GivenRun.pasted_through(drawn.run, day - 1)
+			drawn.dawn(day)
+			for wall in drawn.tiles.size():
+				var held := drawn.papered(wall)
+				if held.is_empty():
+					continue
+				worked += 1
+				var cells: int = drawn.tiles[wall].size()
+				var kind := int(drawn.run.posters().sheet_at(drawn.tiles[wall][held[0]])["kind"])
+				var whole := held[-1] - held[0] + 1 == held.size()
+				var one_kind := held.all(func(i: int) -> bool:
+						return int(drawn.run.posters().sheet_at(drawn.tiles[wall][i])["kind"]) == kind)
+				var named := "seed %d day %d wall %d (%d cells, %s, %d pasted)" % [run_seed, day, wall,
+						cells, PosterArt.Kind.keys()[kind], held.size()]
+				if not whole or not one_kind or day < int(PosterWalls.KIND_FIRST_DAY[kind]) \
+						or not _took_what_its_kind_takes(kind, Tuning.act_for_day(day), cells, held.size()):
+					wrong.append(named)
+				if kind == PosterArt.Kind.UNIFORM:
+					uniform += 1
+			drawn.release()
+	t.check(wrong.is_empty(), "a working takes one kind in one run of cells, as many as its kind takes (%s)"
+			% ", ".join(wrong.slice(0, 4)))
+	t.check(worked > 0 and uniform > 0, "the sweep had workings to check, uniform ones among them (%d, %d)"
+			% [worked, uniform])
+
+## **The walls fill day by day**: nothing is up before the first poster day, each day's walls hold
+## yesterday's, no sheet shows an older one of its own kind, and a lost day's retry pastes the same
+## dawn again.
+func _test_the_walls_fill_day_by_day_and_a_retry_pastes_the_same_dawn(t: TestRunner) -> void:
+	var drawn := _DrawnWalls.new(1)
+	var before := 0
+	var retried := true
+	var first_day_up := 0
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		drawn.dawn(day)
+		var cells := drawn.run.posters().cells()
+		if day < PosterWalls.FIRST_DAY:
+			t.check(cells.is_empty(), "nothing is on a wall on day %d" % day)
+		for tile: Vector2i in cells:
+			var kind := int(drawn.run.posters().sheet_at(tile)["kind"])
+			t.check(day >= int(PosterWalls.KIND_FIRST_DAY[kind]), "day %d: no %s sheet before day %d"
+					% [day, PosterArt.Kind.keys()[kind], PosterWalls.KIND_FIRST_DAY[kind]])
+		t.check(cells.size() >= before, "day %d: the walls add to yesterday's (%d, %d)"
+				% [day, before, cells.size()])
+		before = cells.size()
+		if day == PosterWalls.FIRST_DAY:
+			first_day_up = before
+		if day == 6:
+			var first := drawn.run.posters().to_data()
+			drawn.run.posters().give_back()
+			GivenRun.pasted_through(drawn.run,
+					mini(drawn.run.posters().pasted_through(), day - 1))
+			drawn.walls.dress_for(day, DaySpec.for_day(day))
+			retried = drawn.run.posters().to_data()["cells"] == first["cells"]
+	t.check(first_day_up > 0, "some sheets are up on the first poster day's morning")
+	t.check(retried, "a retried day pastes the same dawn")
+	var beneath := 0
+	var same_kind := 0
+	for tile: Vector2i in drawn.run.posters().cells():
+		var sheet := drawn.run.posters().sheet_at(tile)
+		if int(sheet["under"]) != PosterState.NONE:
+			beneath += 1
+			same_kind += 1 if int(sheet["under"]) == int(sheet["kind"]) else 0
+	t.check(beneath > 0 and same_kind == 0,
+			"a sheet shows an older one beneath only where the older one is another kind (%d beneath, %d alike)"
+			% [beneath, same_kind])
+	drawn.release()
+
+## **A burnt wall takes nothing**, and the walls the dawn asks before it hold exactly the sheets they
+## held with none burnt. (The walls it asks after it are not held to that: a burnt wall that would
+## have been worked skips the draws its working consumes, so the stream moves for every wall after
+## it. `PosterWalls._paste_the_dawn()`'s comment says it never does; the pull request that adds this
+## test reports it.)
+func _test_a_burnt_wall_takes_nothing_and_the_walls_before_it_are_unmoved(t: TestRunner) -> void:
+	var whole := _DrawnWalls.new(1)
+	GivenRun.pasted_through(whole.run, 11)
+	whole.dawn(12)
+	var burnt := -1
+	for wall in whole.tiles.size():
+		if not whole.papered(wall).is_empty():
+			burnt = wall
+	t.check(burnt > 0, "a wall is worked on the dawn it is burnt on, after others")
+	var charred := _DrawnWalls.new(1, burnt)
+	GivenRun.pasted_through(charred.run, 11)
+	charred.dawn(12)
+	t.check(burnt >= 0 and charred.papered(burnt).is_empty(), "a burnt wall takes no sheet")
+	var moved: Array[int] = []
+	for wall in burnt:
+		for tile: Vector2i in whole.tiles[wall]:
+			if whole.run.posters().sheet_at(tile) != charred.run.posters().sheet_at(tile):
+				moved.append(wall)
+				break
+	t.check(moved.is_empty(), "no wall before the burnt one is pasted differently (%s)"
+			% str(moved.slice(0, 5)))
+	whole.release()
+	charred.release()
+
+## Every front of a generated city is in front of the blank wall of a building, off her block: a
+## generator guarantee over real buildings, which no drawn front holds.
+func _test_every_front_of_a_generated_city_is_blank_wall(t: TestRunner) -> void:
 	for seed_value: int in SEEDS:
 		var map := MapCache.of(seed_value)
 		var run := RunCity.started_run(seed_value)
 		var city := RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
 		RunCity.build(city, run, map)
-		var walls := RunCity.poster_walls(city)
-		t.check(walls.fronts().size() > 0, "seed %d: there are fronts to paste on (%d)"
-				% [seed_value, walls.fronts().size()])
+		t.check(RunCity.poster_walls(city).fronts().size() > 0, "seed %d: there are fronts to paste on (%d)"
+				% [seed_value, RunCity.poster_walls(city).fronts().size()])
 		_check_every_front_is_blank_wall(t, city, map, seed_value)
-		var state := CityState.new()
-		var before := 0
-		var covered_on: Dictionary = {}
-		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-			state.begin_day(map.plans_by_block(), day)
-			run.posters().photograph()
-			city.start_day(state, day, run.calendar().day_rng(day, "closures"))
-			var cells := run.posters().cells()
-			if day < PosterWalls.FIRST_DAY:
-				t.check(cells.is_empty(), "seed %d: nothing is on a wall on day %d" % [seed_value, day])
-			for tile: Vector2i in cells:
-				var kind := int(run.posters().sheet_at(tile)["kind"])
-				t.check(day >= int(PosterWalls.KIND_FIRST_DAY[kind]),
-						"seed %d day %d: no %s sheet before day %d" % [seed_value, day,
-						PosterArt.Kind.keys()[kind], PosterWalls.KIND_FIRST_DAY[kind]])
-			t.check(cells.size() >= before, "seed %d day %d: the walls add to yesterday's (%d, %d)"
-					% [seed_value, day, before, cells.size()])
-			before = cells.size()
-			covered_on[day] = before
-			if day == PosterWalls.FIRST_DAY:
-				_check_the_density_floor(t, city, run, map, seed_value, day,
-						FIRST_DAY_VIEW_FLOOR, FIRST_DAY_ROUTE_FLOOR)
-			if day == Tuning.RUN_LENGTH_DAYS:
-				_check_the_density_floor(t, city, run, map, seed_value, day,
-						LAST_DAY_VIEW_FLOOR, LAST_DAY_ROUTE_FLOOR)
-			if day == 6:
-				_check_a_retry_pastes_the_same_dawn(t, city, run, state, day, seed_value)
-		t.check(int(covered_on[PosterWalls.FIRST_DAY]) > 0,
-				"seed %d: some posters are already up on day 4's morning" % seed_value)
-		t.check(int(covered_on[Tuning.RUN_LENGTH_DAYS]) > 2 * int(covered_on[PosterWalls.FIRST_DAY]),
-				"seed %d: the walls never lose a sheet by dawn and hold at least twice day 4's by the end (%d on day 4, %d on day %d)"
-				% [seed_value, covered_on[PosterWalls.FIRST_DAY],
-				covered_on[Tuning.RUN_LENGTH_DAYS], Tuning.RUN_LENGTH_DAYS])
-		var offset := 0
-		for tile: Vector2i in run.posters().cells():
-			if int(run.posters().sheet_at(tile)["under"]) != PosterState.NONE:
-				offset += 1
-		t.check(offset > 0 and offset * 2 < run.posters().cells().size(),
-				"seed %d: some sheets show an older one beneath, and most do not (%d of %d)"
-				% [seed_value, offset, run.posters().cells().size()])
 		city.free()
-
-## The density floors ("on the first day with posters it's very hard to find one -- increase the
-## probability throughout -- even the end doesn't have many posters"). Walking any route the day
-## offers, a screen's worth of wall around her has a sheet on it at least `view_floor` of the
-## time, and a whole route passes at least `route_floor` distinct sheets in view. The view floors
-## and the last day's route floor sit below what `tests/probes/merry_elk_poster_density.gd`
-## measures over eight seeds; the first day's route floor is above that probe's fewest (one route
-## of its eight cities passes one sheet on day 4) and holds on the seeds here. The route
-## floor is per route, and the day-4 one is only two sheets, so the first day's promise is the
-## view share pooled over the routes, not every route. The floors are guards against the walls
-## thinning out: the route floors pass at the rates before merry-elk too, and whether the view
-## floors would fail at them is not checked.
-const FIRST_DAY_VIEW_FLOOR := 0.45
-const FIRST_DAY_ROUTE_FLOOR := 2
-const LAST_DAY_VIEW_FLOOR := 0.78
-const LAST_DAY_ROUTE_FLOOR := 10
-
-func _check_the_density_floor(t: TestRunner, city: City, run: RunState, map: CityMap,
-		seed_value: int, day: int, view_floor: float, route_floor: int) -> void:
-	var walked: Dictionary = POSTER_VIEW.walk(city, run, map)
-	var cells := int(walked["cells"])
-	var share := float(walked["with_sheet"]) / maxi(1, cells)
-	var fewest: int = (walked["routes"] as Array).min() if not (walked["routes"] as Array).is_empty() \
-			else 0
-	t.check(cells > 0 and share >= view_floor,
-			"seed %d day %d: a sheet is in view along the routes at least %d%% of the way (%.0f%%)"
-			% [seed_value, day, roundi(view_floor * 100.0), share * 100.0])
-	t.check(fewest >= route_floor,
-			"seed %d day %d: every route passes at least %d sheets in view (fewest %d)"
-			% [seed_value, day, route_floor, fewest])
-
 ## Every front tile is in front of a blank ground-floor cell of a building off her home block, and
 ## the cell is a real column of that building — so a sheet is never on a window, a door, a fire
 ## escape's column, a storefront or a portico.
@@ -601,16 +803,6 @@ func _check_every_front_is_blank_wall(t: TestRunner, city: City, map: CityMap, s
 			wrong.append(str(tile))
 	t.check(wrong.is_empty(), "seed %d: every poster cell is blank wall off her block (%s)"
 			% [seed_value, ", ".join(wrong.slice(0, 5))])
-
-## A lost day gives the walls back and the retry's dawn pastes them again, identically.
-func _check_a_retry_pastes_the_same_dawn(t: TestRunner, city: City, run: RunState,
-		state: CityState, day: int, seed_value: int) -> void:
-	var first := run.posters().to_data()
-	run.posters().give_back()
-	GivenRun.pasted_through(run, mini(run.posters().pasted_through(), day - 1))
-	city.start_day(state, day, run.calendar().day_rng(day, "closures"))
-	t.check(run.posters().to_data()["cells"] == first["cells"],
-			"seed %d: a retried day %d pastes the same dawn" % [seed_value, day])
 
 # ------------------------------------------------------------- the marble bag ---
 
