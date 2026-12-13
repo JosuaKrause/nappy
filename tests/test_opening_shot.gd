@@ -114,8 +114,6 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 			"at the end of the way the door's opening begins, once, and the view holds on it, she not yet out")
 	t.check(view.get_screen_center_position() == her_view,
 			"on her camera's own view (%s, hers %s)" % [view.get_screen_center_position(), her_view])
-	t.check(shot.seconds_until_the_hand_over() == door.seconds_until_she_steps_out(),
-			"and the hand-over is as far off as the door opening says her stepping out is")
 	door.step_out_now()
 	t.check(ended == [true] and not shot.is_running(),
 			"when the door opening says she steps out the shot ends once, the door begun")

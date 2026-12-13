@@ -160,7 +160,7 @@ func is_running() -> bool:
 
 ## Seconds left until the hand-back: the rest of the way and the door's open beat while the shot
 ## runs, 0 once her camera has the view. What the cars' patch shrinks on (`_car_patch()`).
-func seconds_until_the_hand_over() -> float:
+func _seconds_until_the_hand_over() -> float:
 	match _stage:
 		Stage.TRAVEL:
 			return maxf(REST_SECONDS + TRAVEL_SECONDS - _elapsed, 0.0) + DoorOpening.OPEN_SECONDS
@@ -171,7 +171,7 @@ func seconds_until_the_hand_over() -> float:
 
 func _physics_process(delta: float) -> void:
 	if _picture.has_area() and _stage in [Stage.TRAVEL, Stage.DOOR_OPEN]:
-		car_patch_changed.emit(_car_patch(_picture, seconds_until_the_hand_over()))
+		car_patch_changed.emit(_car_patch(_picture, _seconds_until_the_hand_over()))
 	match _stage:
 		Stage.TRAVEL:
 			_elapsed += delta
@@ -225,7 +225,7 @@ func _view_at(seconds: float) -> Rect2:
 ## tick of the way back says the patch to hold (`car_patch_changed`).
 func keep_cars_off(picture: Rect2) -> void:
 	_picture = picture
-	car_patch_changed.emit(_car_patch(picture, seconds_until_the_hand_over()))
+	car_patch_changed.emit(_car_patch(picture, _seconds_until_the_hand_over()))
 
 ## **The patch of the city the opening shot keeps its cars out of**: `picture`, the view the shot ends
 ## on, grown by the farthest the fastest car drives (`Tuning.CAR_SPEED`) in `seconds_to_go` and
