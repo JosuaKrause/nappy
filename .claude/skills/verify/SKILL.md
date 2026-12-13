@@ -241,6 +241,7 @@ How a test is written — what it builds, what it mocks, what it holds — is **
 - **A new suite takes the runner typed**, `func run(t: TestRunner) -> void:`, `TestRunner` being
   the `class_name` of `tests/run_tests.gd`; a bare `run(t)` is a `LOAD FAIL`
   (**writing-tests**, "A suite is typed, and opens with the typed runner header").
+- **A failed check's `FAIL` line names its suite** (`FAIL  test_run_flow.gd: message`), so a sharded run's list of failures needs no rerun to be attributed.
 - **A suite never quits the tree**, which ends the process and drops every later suite of the
   shard; code that quits is driven through a stand-in (`tests/route_rig_no_quit.gd`).
 - **An engine error is a failed run, whatever the checks say**: `tools/test.sh` exits non-zero on
