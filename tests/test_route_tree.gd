@@ -68,6 +68,8 @@ func run(t: TestRunner) -> void:
 	_test_a_route_ends_where_it_touches_its_area(t)
 	_test_no_route_crosses_or_runs_beside_another_open_park(t)
 	_test_an_area_with_no_other_way_is_grown_without_the_rule(t)
+	_test_a_probe_does_not_end_on_a_way_along_its_own_parks_streets(t)
+	_test_the_rim_leaves_out_an_absorbed_street(t)
 	_test_the_spur_with_no_other_way_is_grown_without_the_rule(t)
 	_test_a_street_holding_only_ends_is_not_on_the_tree(t)
 	_test_the_two_routes_of_one_area_share_no_cell(t)
@@ -230,6 +232,67 @@ func _test_an_area_with_no_other_way_is_grown_without_the_rule(t: TestRunner) ->
 			"its route runs on another open park's street, the way only the fallback opens")
 	for block in DIAGONAL_PARKS:
 		t.check(_branch_for(tree, block) != null, "the diagonal park %s has its branch" % block)
+
+## The hand-drawn map of the fallback with its rolled order varied: `_grown_on_the_fallback_map()` grows the tree
+## on the fenced park and its four diagonal parks and answers it with the park's blocks.
+const SEEDS_OF_THE_FALLBACK_MAP := 24
+
+func _grown_on_the_fallback_map(seed_value: int, closed := {}) -> RouteTree:
+	var map := StreetMap.full()
+	var areas: Array[ClosurePlanner.CalmArea] = []
+	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
+		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		var area := ClosurePlanner.CalmArea.new()
+		area.block = block
+		area.rect = CityMap.block_rect(block)
+		areas.append(area)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return RouteTree.grow(map, map.street_network().by_key(FENCED_HOME), areas, closed,
+			ReachabilityGrid.build(map, Mover.ground()), rng)
+
+## **No route but a park's first cell is on that park's own ground or streets, however the areas' order
+## rolls**: a probe ends by merging into a way home grown for another area, and a way that runs along
+## the probe's own park's streets is no place to end. The fenced park's route runs along the diagonal
+## parks' streets (the fallback above), so each diagonal park's probe, grown after it, meets a way that
+## does, and does not merge into it. Counted over `SEEDS_OF_THE_FALLBACK_MAP` rolls of the order.
+func _test_a_probe_does_not_end_on_a_way_along_its_own_parks_streets(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var on_own_streets := 0
+	var routes_asked := 0
+	for seed_value in SEEDS_OF_THE_FALLBACK_MAP:
+		var tree := _grown_on_the_fallback_map(seed_value)
+		for block: Vector2i in DIAGONAL_PARKS:
+			var own := {}
+			for key in CalmEdge.of(map, CityMap.block_rect(block)).streets():
+				for tile in map.rect_tiles(map.street_network().by_key(key).tile_rect()):
+					own[tile] = true
+			var branch := _branch_for(tree, block)
+			if branch == null:
+				continue
+			for route in branch.routes:
+				routes_asked += 1
+				for i in range(1, route.size()):
+					for tile in map.rect_tiles(CalmEdge.rect_of(route[i] as Vector2i)):
+						if own.has(tile):
+							on_own_streets += 1
+	t.check(routes_asked > 0, "there were routes to ask (%d)" % routes_asked)
+	t.check(on_own_streets == 0,
+			"no diagonal park's route but its first cell is on its own streets (%d tiles)" % on_own_streets)
+
+## **The rim leaves out the streets a calm zone absorbed**: the streets beside the tree's streets, offered
+## as places for a wall, are only streets the city has. The same tree grown with one of the rim's streets
+## handed over as absorbed (`closed`, `CityMap.blocked_segments()`) has the same rim without it.
+func _test_the_rim_leaves_out_an_absorbed_street(t: TestRunner) -> void:
+	var rim := _grown_on_the_fallback_map(1950).rim()
+	t.check(rim.size() > 1, "the tree has a rim to leave a street out of (%d)" % rim.size())
+	if rim.size() < 2:
+		return
+	var absorbed: Vector3i = rim[0]
+	var without := _grown_on_the_fallback_map(1950, {absorbed: true}).rim()
+	t.check(not without.has(absorbed), "the absorbed street %s is not in the rim" % [absorbed])
+	t.check(without.size() == rim.size() - 1,
+			"and every other street of the rim stays (%d of %d)" % [without.size(), rim.size() - 1])
 
 ## **R2 takes no door off the tree**: where the spur to the power station's door finds no way that
 ## keeps off every open park's ground and streets it is grown again without that rule. On the city and
