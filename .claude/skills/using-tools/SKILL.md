@@ -90,6 +90,7 @@ anything it does not understand, one place the flag list lives), not what each i
 | `tools/music_theory.py` | Prints a scale, a chord, a Roman-numeral progression or a pattern string as note names and hertz (`scale`, `chord`, `progression`, `pattern`); the module is the authoring helper for synthesized scores (scales and modes, chord symbols, diatonic chords, voice leading, patterns, arpeggios, loops, events in `synthesize_score.py`'s shape) and writes nothing. | Writing or checking a score in names instead of hand-listed frequencies; `docs/MUSIC.md` is the theory behind it. | sound-effects, python-tooling, cli-tools |
 | `tools/machine-quiet.py` | Reads the machine's 1-minute CPU load per core, memory pressure level (macOS's own; Linux's derived from MemAvailable) and busiest processes (Godot ones marked), warns when either is high, exits 0 unless `--strict`; `--wait` waits a bounded time for quiet; `--record FILE` keeps the reading. `tools/run.sh` and `tools/shot.sh` call it around a `--frame-record` or `--frame-trace` run (`tools/lib_quiet_machine.sh`), `tools/measure-ground-frames.sh` before each capture. | Before and after any frame-timing measurement not started by those, such as a probe whose time is the result. | verify |
 | `tools/machine-figures.sh` | Prints the memory and storage figures the orchestrator's periodic machine check reads, one line each, on macOS and on Linux: this session's process memory, memory free, swap in use, disk free. | The machine check of a long session, in place of `vm_stat`, `sysctl vm.swapusage`, `ps` and `df` typed by hand; `--pid` and `--path` to ask about another process or volume. | its `--help`; python-tooling |
+| `tools/machine-setup.sh` | Brings a fresh clone on a Mac or Linux (WSL) machine to a working state: the programs, `~/.config/nappy/machine.env`, `uv sync`, the common Claude Code user setup from `tools/user-setup/` (the permission entries only on a yes), and a list of what only the player can do. `--dry-run` writes nothing. | Moving to a new machine: clone, run it, sign in. | its `--help`; python-tooling |
 | `tools/measure-disk-peak.sh` | Runs one command while sampling the size of the paths it names and the volume's free space, and prints the job's peak. | Measuring a job before setting its estimate in `tools/lib_disk_headroom.sh`. | its `--help` |
 | `tools/prune-merged.sh` | Retires a merged branch: its worktree, its local and remote branch and its agent's released brief, only once GitHub confirms the merge. `--all` inventories branches and worktree sizes. | After a pull request merges, or when worktrees pile up. Always wrapped as the pull request's own identity, its read-only modes included. | committing |
 | `tools/sweep-agent-leftovers.py` | Lists the briefs and detached checkouts finished agents left in the main checkout, each marked sweep or keep with its reason; `--apply` removes what is marked sweep. | When old briefs or review checkouts pile up, and at a session's storage cleanup. Runs bare: it reads GitHub and writes nothing to it. | session-cleanup |
@@ -128,6 +129,13 @@ whose keys the library's header lists (today `GODOT=/path/to/Godot`). Each machi
 what the Mac needs stays on the Mac and the WSL box has a file of its own; macOS with no file answers
 exactly as it always did. `tools/test_lib_platform.sh` fails a tool that names the macOS Godot path,
 calls BSD's `stat` or `sed -i` or branches on `Darwin` outside the layer.
+
+**A move to another machine is: clone, run `tools/machine-setup.sh`, sign in.** The tool installs the programs
+the tools need, writes the per-machine file, runs `uv sync` and puts the common Claude Code user setup (the status
+line, the orchestrator's helper functions, the standing permissions) into `~/.claude` from the copies under
+`tools/user-setup/`, which hold no home or clone path; the permission entries only on the player's yes. What is left
+(the agents' GitHub App keys, the clone's `.env`, `gh` and Claude Code sign-ins) it lists and never creates; `--dry-run`
+shows everything first. Where a copy under `tools/user-setup/` and the player's own file differ, the player's stays.
 
 **A tool that allocates a batch checks free space first.** `tools/build-web-template.sh`,
 `tools/export-web.sh`, `tools/bake-atlases.sh`, `tools/scene-recipes.sh`, `tools/shot.sh`,

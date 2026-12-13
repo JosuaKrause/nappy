@@ -1,0 +1,18 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/statusline.sh"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(uv run python tools/agent-identity.py run claude-orchestrator -- tools/prune-merged.sh *)",
+      "Bash(uv run python tools/agent-identity.py run claude-reviewer -- gh api repos/JosuaKrause/nappy/pulls/*/reviews *)",
+      "Bash(uv run python tools/agent-identity.py run claude-reviewer -- gh pr review *)"
+    ]
+  },
+  "autoMode": {
+    "environment": [
+      "**PR review in nappy (@NAPPY_REPO@)**: the player has granted standing permission for the orchestrating session to spawn reviewer sub-agents on the pull requests its builder sub-agents open, and for those reviewers to post verdict reviews (APPROVE or REQUEST_CHANGES, via `gh pr review` or `gh api repos/JosuaKrause/nappy/pulls/{n}/reviews`, body from a file the reviewer wrote) as the `claude-reviewer` identity through `tools/agent-identity.py`. That adversarial review by a separate agent and identity is the review gate the player chose for this repo; it is not self-approval and is requested work, not an unrequested commit. The orchestrating session also has the player's standing permission to merge such a pull request (`gh pr merge <n> --squash --auto` run as the PR's identity) once the repo's merge gates hold: its review is ready against the head, or a delta review covers what came after, and CI is green. `main` is protected, so the merge waits on those server-side checks. Neither permission has to be restated in chat. A release still needs the player's own go-ahead in that session."
+    ]
+  }
+}
