@@ -87,6 +87,8 @@ func _test_the_recorder_in_a_real_main(t: TestRunner) -> void:
 		last = last and node.process_priority < FrameRecorder.PRIORITY_LAST
 	t.check(nodes > 100, "the real tree was walked (%d nodes)" % nodes)
 	t.check(first and last, "no node in the real tree is prioritised past the recorder's markers")
+	t.check(end.process_priority == FrameRecorder.PRIORITY_LAST,
+			"and the end-of-frame marker is the one that runs last in the process step")
 	t.check(recorder.process_mode == Node.PROCESS_MODE_ALWAYS
 			and end.process_mode == Node.PROCESS_MODE_ALWAYS, "both markers run through a pause")
 	# A frame is stored as the next one begins (its first physics tick or its process step, which

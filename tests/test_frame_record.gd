@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_the_summary_reads_the_frames_without_the_route_rig(t)
 	_test_the_record_charges_its_ledger(t)
 	_test_draws_are_counted_by_listening(t)
+	_test_a_scenery_update_charges_only_the_time_over_its_budget(t)
 	_test_the_flag_and_its_page_word(t)
 	_test_the_deferred_scenery_window(t)
 	_test_slow_frames_outside_callbacks_and_with_scenery(t)
@@ -338,6 +339,21 @@ func _test_the_record_charges_its_ledger(t: TestRunner) -> void:
 		kinds_line_up = kinds_line_up and _row_so_far(fresh)[FrameLedger.FIRST_COUNTER
 				+ FrameLedger.COUNTER_NAMES.find(counter)] == 1
 	t.check(kinds_line_up, "every draw and job kind lands on the counter of its own name")
+
+## **A scenery update counts once and charges only what it spent beyond its budget**: one that ran inside
+## it adds nothing to the over-budget time, one that ran over adds the excess alone.
+func _test_a_scenery_update_charges_only_the_time_over_its_budget(t: TestRunner) -> void:
+	var record := FrameRecord.new()
+	var ledger := FrameLedger.new(8, 16667)
+	record.start(ledger)
+	ledger.process_start(Time.get_ticks_usec())
+	record.scenery_update(5000, 3000)
+	record.scenery_update(1000, 3000)
+	var row := _row_so_far(ledger)
+	t.check(row[FrameLedger.FIRST_COUNTER + FrameLedger.SCENERY_UPDATES] == 2, "both updates are counted")
+	t.check(row[FrameLedger.FIRST_COUNTER + FrameLedger.SCENERY_OVER_BUDGET] == 2000,
+			"and only the 2000 us one spent beyond its 3000 us budget is charged (%d)"
+			% row[FrameLedger.FIRST_COUNTER + FrameLedger.SCENERY_OVER_BUDGET])
 
 ## The recorder counts the nodes' own `_draw()` calls by listening to their `draw` signal: a node of
 ## a counted class is connected as it enters the tree, whichever class it is, and only a running
