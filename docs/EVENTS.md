@@ -2398,8 +2398,9 @@ does. Its strike and its horn are a driving car's and come back the moment it dr
 quiet, its doubled caret, when it drives at her, stays at its smallest, since the mark swells with
 a source's strength. *Chosen while building, open to overturn.* **The whole encounter never ends a calm day by itself**: standing still from an empty
 meter through all of it, until the car has left her field, it lands under the whole meter with room
-to spare — `tests/test_pursuer_on_foot.gd` measures it on a hand-made lane and over real patrol
-routes on three seeds and requires 10 points under the cap — while on a meter already high it
+to spare — `tests/test_pursuer_on_foot.gd` holds it on a drawn lane to the cost that lane's geometry gives and
+requires 10 points under the cap, and `tests/probes/gentle_otter_whole_encounter.gd` measures it over the real patrol
+routes of eight generated cities — while on a meter already high it
 carries her to the cap and past the push that ends it, the way any source does.
 
 `abduction`, `night_raid` and `roadblock` all carry `HUNTS`. Below its own threshold,

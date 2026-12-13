@@ -12,13 +12,14 @@ extends RefCounted
 ##
 ## **Its cities come from the cache of generated cities** (`tests/city_map_cache.gd`): each
 ## seed's city is generated once in the test process and every case is handed a copy of its own,
-## the same city `CityGenerator.generate()` builds for the seed. **The car's stop in a junction box is
-## the one case that stands on drawn streets** (`StreetMap.full()`): it asks of the street only a
-## carriageway lane through junction boxes, so it names its lanes and finds no city that happens to
-## lay them. The other cases keep a generated city, each for the reason its comment gives: a real
-## `City` and the manager's own steps over the streets the generator made, and, for the whole
-## encounter's cost, the real routes of three cities, a worst over many walks that is a measurement and
-## is queued to leave the suite (`docs/todo/2026-12-11-gentle-otter/the-whole-encounter-measurement-leaves-test-pursuer-on-foot.md`).
+## the same city `CityGenerator.generate()` builds for the seed. **Two cases stand on drawn streets**
+## (`StreetMap.full()`): the car's stop in a junction box and the whole encounter's cost. Each asks of the
+## street only a carriageway lane and the junction boxes along it, so it names its lane and finds no city
+## that happens to lay one; the whole encounter stands the manager on them with no city round it
+## (`StreetEvents.over()`). The other cases keep a generated city, each for the reason its comment gives: a
+## real `City` and the manager's own steps over the streets the generator made. What the whole encounter
+## costs over the real patrol routes of generated cities is a measurement, read by
+## `tests/probes/gentle_otter_whole_encounter.gd`.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -41,7 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_his_stop_costs_her_and_never_ends_a_calm_day_by_itself(t)
 	_test_he_waits_outside_a_hold_to_stop_her(t)
 	_test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t)
-	await _test_the_whole_encounter_from_calm_never_ends_the_day(t)
+	await _test_the_whole_encounter_from_calm_costs_what_its_lane_gives(t)
 	_test_an_investigating_car_never_stops_in_a_junction_box(t)
 	_test_the_car_does_not_notice_her_through_a_building(t)
 	_test_the_hunting_vans_hunt_on_foot(t)
@@ -54,11 +55,11 @@ func run(t: TestRunner) -> void:
 
 ## A real city on `SEED`'s map in the tree, over a run of its own (`RunCity.started_run()`), its
 ## events told it is `day`, and a stand-in for her at a sidewalk beside a building, returned as
-## `[city, her]`, on `on_map` when one is given. She is a body the events can read a velocity off (`EventsAhead.place_what_is_owed_ahead()`
+## `[city, her]`. She is a body the events can read a velocity off (`EventsAhead.place_what_is_owed_ahead()`
 ## asks for a `CharacterBody2D`), standing still unless a check gives her one.
-func _city_with_her(t: TestRunner, day: int, seed_value := SEED, on_map: CityMap = null) -> Array:
-	var map := on_map if on_map else MapCache.of(seed_value)
-	var run := RunCity.started_run(seed_value)
+func _city_with_her(t: TestRunner, day: int) -> Array:
+	var map := MapCache.of(SEED)
+	var run := RunCity.started_run(SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, run, map)
@@ -84,56 +85,25 @@ func _a_sidewalk(map: CityMap) -> Vector2:
 				return map.tile_to_world(tile)
 	return map.tile_to_world(middle)
 
-## The generated map on `seed_value` as day 8's dawn leaves it: the repaint the day's closures and
-## decor give it, as the city does before it plans the day.
-func _the_map_of_day_8(seed_value: int) -> CityMap:
-	var map := MapCache.of(seed_value)
-	var state := CityState.new()
-	state.begin_day(map.plans_by_block(), 8)
-	map.repaint(state)
-	return map
-
-## Real `police_patrol` routes on `seed_value`'s day-8 map, those at least 400px long: the routes
-## the director sends a patrol ahead of her on (`EventDirector.due()`, the row forced, as the
-## `--force` flag forces it), down the carriageway lane that drives toward her and past her, for her
-## standing on sidewalk tiles spread over the map and walking along her street. Every patrol on an
-## ordinary day is one the director sends (`EventDef.is_sent_ahead()`). Worked out once per seed for
-## the suite, and only read by the checks that drive a patrol down them.
-func _patrol_routes(seed_value: int) -> Array[PackedVector2Array]:
-	if _routes.has(seed_value):
-		return _routes[seed_value]
-	var map := _the_map_of_day_8(seed_value)
-	var director := EventDirector.new(Shipped.rows(), map)
-	director.force("police_patrol", 0.0)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
+## The manager over `map` (`StreetEvents.over()`) in a run of its own (`RunCity.started_run()`), its events
+## told it is `day`, and a stand-in for her at `at`, returned as `[manager, her]`. She is a body the events can
+## read a velocity off (`EventsAhead.place_what_is_owed_ahead()` asks for a `CharacterBody2D`), standing still
+## unless a check gives her one. No city stands round them: a case on drawn streets asks of the map only what
+## the manager does.
+func _manager_with_her(t: TestRunner, map: CityMap, day: int, at: Vector2) -> Array:
+	var events := StreetEvents.over(t, map, RunCity.started_run(SEED), DayStreets.new(), INF)
 	var no_plans: Array[EventPlan] = []
-	director.start_day(8, FakeWalkEvents.new().set_plans(no_plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
-	var routes: Array[PackedVector2Array] = []
-	var size := map.size_in_tiles()
-	for y in range(3, size.y, PATROL_SPOT_STRIDE):
-		for x in range(1, size.x, PATROL_SPOT_STRIDE):
-			var tile := Vector2i(x, y)
-			var inward := map.pavement_inward(tile)
-			if inward == Vector2i.ZERO or routes.size() >= PATROL_ROUTES:
-				continue
-			var heading := Vector2(inward.y, inward.x) * (1.0 if (x + y) % 2 == 0 else -1.0)
-			var due := director.due(1.0, map.tile_to_world(tile), heading * Tuning.WALK_SPEED)
-			if due.size() < 2:
-				continue
-			var path := due[1] as PackedVector2Array
-			if path[0].distance_to(path[path.size() - 1]) >= 400.0:
-				routes.append(path)
-	_routes[seed_value] = routes
-	return routes
+	events.start_recipe(no_plans, DaySpec.for_day(day), day, Vector2.ZERO)
+	var her := CharacterBody2D.new()
+	her.add_to_group("player")
+	events.use_player(her)
+	t.add_child(her)
+	her.global_position = at
+	return [events, her]
 
-## How many routes `_patrol_routes()` works out for a seed, and the stride in tiles of the sidewalk
-## spots it stands her on.
-const PATROL_ROUTES := 12
-const PATROL_SPOT_STRIDE := 5
-
-## `_patrol_routes()`, by seed.
-var _routes := {}
+func _free_manager(events: EventManager, her: Node2D) -> void:
+	her.free()
+	events.free()
 
 func _done(city: City, her: Node2D) -> void:
 	her.free()
@@ -707,87 +677,145 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 		t.check(not turned_round, "day %d: the way it was going, never turned round" % day)
 		_done(city, her)
 
-## **The whole encounter, from a calm meter, standing still, never ends the day by itself** — and
-## costs her substantially. *(Inbox #669 in coral-lark, the player: "it needs to give a substantial cost but not
-## lethal directly" · "well if the excitement meter is already high it can be lethal".)* On a real
-## city through the manager's own steps, everything the day's events land on her where she stands,
-## from the heated patrol coming up her street until the car, done with its man, has left her field
-## or is gone: the car's approach, the man's notice and chase, his stop, his walk back, and the car
-## driving on past her. No lights, so no car is held beside her by one. Standing still nothing
-## decays (`Baby.EXCITEMENT_DECAY_IDLE` is 0), so the sum is the meter from 0. Over the hand-made
-## lane on days 8 and 9 and over real `PlanBuilder._along_street_path()` routes on three seeds, her
-## standing beside each at several places, the worst must stay under `Tuning.METER_MAX` by
-## `ENCOUNTER_MARGIN` — the cap never reached, let alone the push past it that ends the day — and
-## every encounter must cost more than his stop alone.
-func _test_the_whole_encounter_from_calm_never_ends_the_day(t: TestRunner) -> void:
+## **The whole encounter, from a calm meter, standing still, costs what its lane's geometry gives and
+## never ends the day by itself.** *(Inbox #669 in coral-lark, the player: "it needs to give a substantial cost but not
+## lethal directly" · "well if the excitement meter is already high it can be lethal".)* On drawn streets
+## (`StreetMap.full()`) and the manager over them (`StreetEvents.over()`), through the manager's own steps:
+## a heated patrol comes up a carriageway lane that crosses its junction boxes, stops where she stands beside
+## the lane clear of every box, lets the day's man out (a policeman on day 8, a guardsman on day 9), who
+## stands his notice, walks at her, stops her and walks back to get in, and the car drives on past her until it
+## has left her field. No lights, so no car is held beside her by one. Standing still nothing decays
+## (`Baby.EXCITEMENT_DECAY_IDLE` is 0), so everything the day's events land on her is the meter from 0.
+## What lands is held to `_what_the_lane_gives()`, the cost worked out from the lane's own distances and
+## speeds, within `LANE_TOLERANCE`, and under the whole meter by `ENCOUNTER_MARGIN` — the cap never
+## reached, let alone the push past it that ends the day — and over his stop alone. What it costs over the
+## real patrol routes of generated cities is a measurement, `tests/probes/gentle_otter_whole_encounter.gd`.
+func _test_the_whole_encounter_from_calm_costs_what_its_lane_gives(t: TestRunner) -> void:
 	t.check(is_zero_approx(Baby.EXCITEMENT_DECAY_IDLE), "standing still, nothing decays")
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("police_patrol"),
 			Tuning.RESISTANCE_GOAL)
-	var worst := 0.0
-	var least := INF
-	var encounters := 0
+	var map := StreetMap.full()
+	var from := map.tile_to_world(LANE_FROM)
+	var route := PackedVector2Array([from, from + Vector2(LANE_LENGTH, 0.0)])
 	for day: int in [8, 9]:
-		var rig := _city_with_her(t, day)
-		var city: City = rig[0]
+		var rig := _manager_with_her(t, map, day, HER_BESIDE_THE_LANE)
+		var events: EventManager = rig[0]
 		var her: Node2D = rig[1]
-		var spot := _a_lane_beside_a_sidewalk(city.map())
-		if spot.size() == 2:
-			var lane: Vector2 = spot[0]
-			her.global_position = spot[1]
-			var landed := await _the_whole_encounter(t, city, her, hot,
-					PackedVector2Array([lane - Vector2(280.0, 0.0), lane + Vector2(400.0, 0.0)]))
-			t.check(landed >= 0.0, "day %d: on the hand-made lane the man got out and was done" % day)
-			if landed >= 0.0:
-				encounters += 1
-				worst = maxf(worst, landed)
-				least = minf(least, landed)
-		_done(city, her)
-	for seed_value: int in [4242, 90210, 314159]:
-		var rig := _city_with_her(t, 8, seed_value, _the_map_of_day_8(seed_value))
-		var city: City = rig[0]
-		var her: Node2D = rig[1]
-		var map := city.map()
-		for route: PackedVector2Array in _patrol_routes(seed_value).slice(0, 6):
-			var along := (route[1] - route[0]).normalized()
-			for fraction: float in [0.4, 0.6, 0.8]:
-				var at := _beside(map, route[0].lerp(route[1], fraction), along)
-				if at == Vector2.INF:
-					continue
-				her.global_position = at
-				var landed := await _the_whole_encounter(t, city, her, hot, route)
-				if landed < 0.0:
-					continue
-				encounters += 1
-				worst = maxf(worst, landed)
-				least = minf(least, landed)
-		_done(city, her)
-	print("[test_pursuer_on_foot] the whole encounter, standing still from 0, over %d encounters: "
-			% encounters + "%.1f to %.1f" % [least, worst])
-	t.check(encounters >= 20, "%d whole encounters played out" % encounters)
-	t.check(worst < Tuning.METER_MAX - ENCOUNTER_MARGIN,
-			"the worst of them lands %.1f, under the whole meter by %.0f" % [worst, ENCOUNTER_MARGIN])
-	t.check(least > EventCatalogue.OFFICER_STOP_EXCITEMENT,
-			"and the least costs her more than his stop alone (%.1f)" % least)
+		var man := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(day))
+		var gives := _what_the_lane_gives(hot, man, route, HER_BESIDE_THE_LANE)
+		var played := await _the_whole_encounter(t, events, her, hot, route)
+		var landed: float = played["landed"]
+		t.check(landed >= 0.0, "day %d: the car stopped for her, the man got out and was done, and the car "
+				% day + "left her field")
+		if landed >= 0.0:
+			var cost: float = gives["cost"]
+			t.check(absf(landed - cost) <= LANE_TOLERANCE,
+					"day %d: the whole encounter lands %.2f, as the lane's geometry gives (%.2f)"
+					% [day, landed, cost])
+			var stopped: Vector2 = played["car_stopped_at"]
+			var should_stop: Vector2 = gives["car_stops_at"]
+			t.check(stopped.distance_to(should_stop) <= LANE_STOP_TOLERANCE,
+					"day %d: the car stopped where she first came inside its notice (%.1fpx off)"
+					% [day, stopped.distance_to(should_stop)])
+			var nose := Vector2(hot.ground_shape().reach(), 0.0)
+			t.check(CityMap.junction_at(map.world_to_tile(stopped - nose)) == Vector2i(-1, -1)
+					and CityMap.junction_at(map.world_to_tile(stopped + nose)) == Vector2i(-1, -1),
+					"day %d: and it stood clear of every junction box" % day)
+			t.check(landed < Tuning.METER_MAX - ENCOUNTER_MARGIN,
+					"day %d: it lands %.1f, under the whole meter by %.0f" % [day, landed, ENCOUNTER_MARGIN])
+			t.check(landed > EventCatalogue.OFFICER_STOP_EXCITEMENT,
+					"day %d: and costs her more than his stop alone (%.1f)" % [day, landed])
+		_free_manager(events, her)
 
-## How far under the whole meter the worst whole encounter has to stay: room for a source she
-## passes on the way, on top of the push at the cap (`Baby.EXCITEMENT_OVERFLOW_TO_CRY`) that
-## would end the day.
+## How far under the whole meter the whole encounter has to stay: room for a source she passes on the
+## way, on top of the push at the cap (`Baby.EXCITEMENT_OVERFLOW_TO_CRY`) that would end the day.
 const ENCOUNTER_MARGIN := 10.0
 
-## Drives one heated patrol down `route` at her where she stands in `city`, through the manager's own
-## steps with no lights, until it has let its man out, he is done, and the car has left her field
-## or is gone — or 40s have passed, which leaves a car still standing beside her for her at a zebra
-## she waits at, quiet, since it has not left her. Answers what landed on her, or -1 when the car
-## never stopped for her or its man was not done. Everything the encounter put in the world is
+## How far the encounter's landed cost may stand from `_what_the_lane_gives()`, which steps the expected cost
+## as the manager lands it: the rounding of the sums of floats, a hundredth of a point.
+const LANE_TOLERANCE := 0.01
+
+## How far the car's stop may stand from where the lane's geometry stops it: the rounding of floats.
+const LANE_STOP_TOLERANCE := 0.01
+
+## The lane, on the drawn streets of `StreetMap.full()` (a junction box every fourteen tiles, six
+## tiles across): it starts at the first tile past the box at the map's corner, on the carriageway row of
+## the street at tile row 16, and runs east 960px, over the boxes at tiles 14 to 19 and 28 to 33 and out
+## the other side, so a car that leaves her field has room to.
+const LANE_FROM := Vector2i(6, 16)
+const LANE_LENGTH := 960.0
+
+## Where she stands: on the far sidewalk of the lane's street (two tiles of road and a sidewalk tile
+## from the lane's row), in the clear stretch between the boxes at tiles 14 to 19 and 28 to 33. The patrol
+## first comes inside its notice distance of her 174px short of her, with its body (21px to each end) clear
+## of the first box, which ends at 640px; and 58px short of the second box's near zebra paint, which is
+## just outside the 56px she must be within to be waiting at it (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`), so the
+## car is never held at that box's entry line beside her.
+const HER_BESIDE_THE_LANE := Vector2(838.0, 592.0)
+
+## The cost of the whole encounter that the lane's geometry gives, worked out apart from the manager from
+## the lane's distances and speeds and the shape of a field, tick by tick as the manager lands it
+## (`STEP` seconds a tick, each tick's rate read after the tick's moves), in the four parts the encounter has, and
+## answered as `{"cost": the sum, "car_stops_at": where the car stands}`:
+##
+## - **The car's drive**: it moves its speed's share of a tick along `route` until she is within its notice
+##   distance after a move, its field stretched ahead of it as a moving field is (`GroundShape.field_distance()`);
+##   it stands the next tick, charging nothing at the edge of its field.
+## - **His notice**: the tick it stands he gets out at the car's flank on her side, a body's reach and a pixel from
+##   its edge, and stands his warning (`EventDef.telegraphs_for()`), quiet at
+##   `EventInstance.TELEGRAPH_INTENSITY_FRACTION` of his peak.
+## - **His walk at her**: straight at her, his chase speed's share of a tick a tick, his field stretched ahead of
+##   him, until a move brings him within his catch's reach (`EventDef.lethal_reach()`).
+## - **His stop**: from that tick, twice the stop's mean rate falling to nothing over `Tuning.OFFICER_STOP_SECONDS`,
+##   so the ticks land `EventCatalogue.OFFICER_STOP_EXCITEMENT` and a tick's share of the curve's first rate.
+##
+## Walking back he charges nothing, and the car standing and driving off beyond her field charges nothing
+## either, so they add nothing. The sum is the manager's to the rounding of floats, so `LANE_TOLERANCE` is
+## that and no more.
+func _what_the_lane_gives(hot: EventDef, man: EventDef, route: PackedVector2Array,
+		her: Vector2) -> Dictionary:
+	var along := (route[1] - route[0]).normalized()
+	var drive := along * hot.route().speed()
+	var cost := 0.0
+	var at := route[0]
+	while at.distance_to(her) > hot.notice_within():
+		at += drive * STEP
+		cost += hot.emission_at_distance(hot.ground_shape().field_distance(at, along, drive, her)) * STEP
+	var stops_at := at
+	var across := along.orthogonal() * (1.0 if (her - at).dot(along.orthogonal()) > 0.0 else -1.0)
+	var door := at + across * (hot.ground_shape().rounding_radius() + man.ground_shape().reach() + 1.0)
+	var at_him := (her - door).normalized()
+	var quiet := man.emission_at_distance(man.ground_shape().field_distance(door, at_him, Vector2.ZERO, her),
+			man.peak() * EventInstance.TELEGRAPH_INTENSITY_FRACTION)
+	cost += quiet * STEP * roundf(man.telegraphs_for() / STEP)
+	var walk := at_him * man.chase_speed()
+	var he := door
+	while true:
+		he += walk * STEP
+		if he.distance_to(her) <= man.lethal_reach():
+			break
+		cost += man.emission_at_distance(man.ground_shape().field_distance(he, at_him, walk, her)) * STEP
+	var stopped_for := 0.0
+	while stopped_for < Tuning.OFFICER_STOP_SECONDS:
+		cost += 2.0 * EventCatalogue.OFFICER_STOP_EXCITEMENT / Tuning.OFFICER_STOP_SECONDS \
+				* (1.0 - stopped_for / Tuning.OFFICER_STOP_SECONDS) * STEP
+		stopped_for += STEP
+	return {"cost": cost, "car_stops_at": stops_at}
+
+## Drives one heated patrol down `route` at her where she stands, through the manager's own steps with no
+## lights, until it has let its man out, he is done, and the car has left her field — or is gone — or 40s
+## have passed, which leaves a car still standing beside her. Answers `{"landed": what landed on her,
+## "car_stopped_at": where the car stood while its man was out}`, the cost -1 when the car never stopped for
+## her, its man was not done or the car had not left by then. Everything the encounter put in the world is
 ## retired.
-func _the_whole_encounter(t: TestRunner, city: City, her: Node2D, hot: EventDef,
-		route: PackedVector2Array) -> float:
-	var events := RunCity.events(city)
+func _the_whole_encounter(t: TestRunner, events: EventManager, her: Node2D, hot: EventDef,
+		route: PackedVector2Array) -> Dictionary:
 	events.world.surroundings().stopping_at(null)
 	var car := events.spawn_extra(hot, route[0], route)
-	events.use_player(her)
 	var landed := 0.0
 	var officer: EventInstance = null
+	var stopped_at := Vector2.INF
+	var left := false
 	var elapsed := 0.0
 	while elapsed < 40.0:
 		_tick(events)
@@ -795,17 +823,20 @@ func _the_whole_encounter(t: TestRunner, city: City, her: Node2D, hot: EventDef,
 		landed += events.excitement_sources().total_at(her.global_position) * STEP
 		if officer == null and MenLetOut.first_of(events, car) != null:
 			officer = MenLetOut.first_of(events, car)
+			stopped_at = car.global_position
 		var out_of_reach := car.global_position.distance_to(her.global_position) \
 				> hot.heard_within() + hot.ground_shape().reach()
 		var his_man_is_back := officer != null and (not is_instance_valid(officer) or officer.is_gone())
 		if car.is_gone() or car.is_on_its_way_out() or (his_man_is_back and out_of_reach):
+			left = true
 			break
 	var finished := officer != null and (not is_instance_valid(officer) or officer.is_gone())
 	for instance: EventInstance in events.instances().duplicate():
 		events.retire(instance)
 	# The tick after the retiring sweeps them out of the world.
 	await PhysicsTicks.pass_ticks(t, 1)
-	return landed if finished else -1.0
+	return {"landed": landed if finished and left else -1.0, "car_stopped_at": stopped_at}
+
 
 ## **It never stops in a junction box** *(sunny-finch: nothing enters a box it cannot leave)*, on
 ## drawn streets (`StreetMap.full()`, the lattice's junction boxes and nothing else) and not a
