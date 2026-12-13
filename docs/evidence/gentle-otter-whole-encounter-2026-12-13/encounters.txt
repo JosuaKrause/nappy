@@ -1,9 +1,9 @@
-GENTLE_OTTER_ENCOUNTER city 4242: 9 played out, 5 skipped; least 56.1, worst 62.8
-GENTLE_OTTER_ENCOUNTER city 90210: 11 played out, 4 skipped; least 59.1, worst 77.5
-GENTLE_OTTER_ENCOUNTER city 314159: 9 played out, 5 skipped; least 56.1, worst 62.8
-GENTLE_OTTER_ENCOUNTER city 7: 11 played out, 4 skipped; least 59.1, worst 77.5
-GENTLE_OTTER_ENCOUNTER city 31337: 10 played out, 5 skipped; least 56.1, worst 62.8
-GENTLE_OTTER_ENCOUNTER city 555: 10 played out, 6 skipped; least 56.1, worst 62.8
-GENTLE_OTTER_ENCOUNTER city 77: 9 played out, 5 skipped; least 56.1, worst 62.8
-GENTLE_OTTER_ENCOUNTER city 1301: 11 played out, 4 skipped; least 59.1, worst 77.5
-GENTLE_OTTER_ENCOUNTER pooled over 8 cities: 80 played out, 38 skipped; least 56.1, worst 77.5
+GENTLE_OTTER_ENCOUNTER city 4242: 9 finished, did not finish: 4 created inside its notice and drove on, 0 drove on from further off, 1 stood, 0 with a man out and not done; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 90210: 11 finished, did not finish: 4 created inside its notice and drove on, 0 drove on from further off, 0 stood, 0 with a man out and not done; least 59.1, worst 77.5
+GENTLE_OTTER_ENCOUNTER city 314159: 9 finished, did not finish: 4 created inside its notice and drove on, 0 drove on from further off, 1 stood, 0 with a man out and not done; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 7: 11 finished, did not finish: 4 created inside its notice and drove on, 0 drove on from further off, 0 stood, 0 with a man out and not done; least 59.1, worst 77.5
+GENTLE_OTTER_ENCOUNTER city 31337: 10 finished, did not finish: 3 created inside its notice and drove on, 0 drove on from further off, 2 stood, 0 with a man out and not done; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 555: 10 finished, did not finish: 2 created inside its notice and drove on, 1 drove on from further off, 3 stood, 0 with a man out and not done; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 77: 9 finished, did not finish: 4 created inside its notice and drove on, 0 drove on from further off, 1 stood, 0 with a man out and not done; least 56.1, worst 62.8
+GENTLE_OTTER_ENCOUNTER city 1301: 11 finished, did not finish: 4 created inside its notice and drove on, 0 drove on from further off, 0 stood, 0 with a man out and not done; least 59.1, worst 77.5
+GENTLE_OTTER_ENCOUNTER pooled over 8 cities: 80 finished, did not finish: 29 created inside its notice and drove on, 1 drove on from further off, 8 stood, 0 with a man out and not done; least 56.1, worst 77.5

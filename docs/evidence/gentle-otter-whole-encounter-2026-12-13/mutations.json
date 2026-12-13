@@ -1,5 +1,5 @@
 {
- "source": "7e56b5a6a0c0083516585593f0017f28d34c0e63",
+ "source": "9cb5cc05d08616f191d184856f4cb02621a07927",
  "command": "uv run python tools/mutation-run.py --worktree <detached worktree at the source revision> --jobs jobs.json --results results.json",
  "jobs": [
   {
@@ -28,6 +28,15 @@
    "suites": [
     "test_pursuer_on_foot.gd"
    ]
+  },
+  {
+   "id": "stop-trigger-widened-10px",
+   "file": "src/events/simulation/behaviours/event_officer.gd",
+   "old": "if _figure.place().distance_to(her) > _row.lethal_reach() or not _figure.clear_line_to(her):",
+   "new": "if _figure.place().distance_to(her) > _row.lethal_reach() + 10.0 or not _figure.clear_line_to(her):",
+   "suites": [
+    "test_pursuer_on_foot.gd"
+   ]
   }
  ],
  "verdicts": {
@@ -42,8 +51,8 @@
    "failed_checks": [
     "standing beside him she takes the whole stop (30.5 of 40)",
     "walking away as he reaches her, she still takes 30.0 of its 40",
-    "day 8: the whole encounter lands 48.51, as the lane's geometry gives (58.16)",
-    "day 9: the whole encounter lands 48.51, as the lane's geometry gives (58.16)"
+    "day 8: the whole encounter lands 48.51, as the lane's geometry gives (58.67)",
+    "day 9: the whole encounter lands 48.51, as the lane's geometry gives (58.67)"
    ]
   },
   "stop-cost-applied": {
@@ -60,8 +69,8 @@
     "day 9: and his catch is a stop of 30 points, never the end of the day",
     "standing beside him she takes the whole stop (30.5 of 40)",
     "walking away as he reaches her, she still takes 30.0 of its 40",
-    "day 8: the whole encounter lands 48.51, as the lane's geometry gives (58.16)",
-    "day 9: the whole encounter lands 48.51, as the lane's geometry gives (58.16)"
+    "day 8: the whole encounter lands 48.51, as the lane's geometry gives (58.67)",
+    "day 9: the whole encounter lands 48.51, as the lane's geometry gives (58.67)"
    ]
   },
   "chase-step": {
@@ -76,15 +85,27 @@
    "failed_checks": [
     "'policeman_giving_chase': walking away, he catches her at infs, before the 30s cap",
     "'guardsman_giving_chase': walking away, he catches her at infs, before the 30s cap",
-    "day 8: the whole encounter lands 75.20, as the lane's geometry gives (58.16)",
-    "day 9: the whole encounter lands 75.20, as the lane's geometry gives (58.16)",
+    "day 8: the whole encounter lands 75.20, as the lane's geometry gives (58.67)",
+    "day 9: the whole encounter lands 75.20, as the lane's geometry gives (58.67)",
     "wherever it stopped, answered by running away: never caught, outside his 38px lunge, he gave up, no nearer her than 120px, and doing nothing is caught -- north-"
+   ]
+  },
+  "stop-trigger-widened-10px": {
+   "outcome": "caught-named",
+   "failing_tests": {
+    "test_pursuer_on_foot.gd": [
+     "_test_the_whole_encounter_from_calm_costs_what_its_lane_gives"
+    ]
+   },
+   "failed_checks": [
+    "day 8: the whole encounter lands 57.61, as the lane's geometry gives (58.67)",
+    "day 9: the whole encounter lands 57.61, as the lane's geometry gives (58.67)"
    ]
   }
  },
  "baseline": {
   "test_pursuer_on_foot.gd": {
-   "wall": 86,
+   "wall": 77,
    "checks": 240,
    "fails": []
   }
