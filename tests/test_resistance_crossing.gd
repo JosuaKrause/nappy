@@ -8,9 +8,14 @@ extends "res://tests/resistance_rig.gd"
 ## the hand a gatehouse's guard raises (`_a_guard_warns_her()`) and `_a_guard_is_after_her()`. She is put down at the start of a walk the way the game puts her down
 ## (`Stroller.teleport_to()`: an outright move, which the next look at her compares nothing across).
 ##
-## **A real city, for a stated reason**: the door's guard and hut stand in the street of a planned day
-## and answer her walk across it, so the guarantee spans the director, the checkpoints and the
-## day's events.
+## **A real `City` on drawn streets, for a stated reason**: the door's guard and hut stand in the street
+## of a planned day and answer her walk across it, so the guarantee spans the director, the
+## checkpoints and the day's events. The streets are drawn (`DrawnStreetMap`: her home on a block and
+## two through-alleys for the chalk mark) and the day's two doors are authored on them
+## (`RegionPlanner.stand_door()`, handed to the city's streets as the dawn leaves them), so no seed is
+## searched for a city whose doors stand where the walk needs. What the drawn streets do not hold is
+## the dawn's own doors, grown from a route tree over calm ground, which `tests/test_regions.gd`
+## holds of every generated city, and the buildings and calm ground of a generated one.
 
 func run(t: TestRunner) -> void:
 	_test_day_nine_is_done_by_crossing_the_door_not_by_standing_at_it(t)
@@ -22,16 +27,37 @@ func run(t: TestRunner) -> void:
 	await _test_the_frames_see_a_crossing(t)
 	_free_city()
 
-## The city day 9 is played on, in place of the rig's `SEED`: one whose named door's gatehouse she
-## is inspected at and let through from either side, with the robber warned of before he comes.
-const CROSSING_CITY_SEED := 4243
+## The block her home stands on, and the two blocks of through-alleys the day's chalk mark may stand in
+## (the day plans a robbery in an alley, which closes its mouths, so one alley is not enough for the
+## mark): the streets of a full-size map and nothing else (`DrawnStreetMap`).
+const HOME_BLOCK := Vector2i(3, 3)
+const ALLEY_BLOCKS: Array[Vector2i] = [Vector2i(2, 7), Vector2i(8, 1)]
 
-## Day 9 on a city of its own, every door in the world: `[director with the task active, her rig]`,
-## her handed to the city's events as the game does. Frees what an earlier attempt left standing.
+## The two district doors of the day, each as `Vector3i(junction x, junction y, 0 for a street that
+## runs east-west)` (`StreetNetwork.Segment`): neither on the main road, neither beside her home's
+## block, and a block or more apart along their streets, so that she can stand across one's line at
+## the other (`_test_a_crossing_held_behind_another_door_counts_only_with_its_guard()`).
+const DOORS: Array[Vector3i] = [Vector3i(7, 8, 0), Vector3i(1, 6, 0)]
+
+## The day's wall and doors as the dawn would grow them on these streets, authored: each of `DOORS`
+## stood as the planner stands a street door (`RegionPlanner.stand_door()`: its gate and its two
+## huts, and the street joining the plan's doors), on `map`, the city's own.
+func _region_of_the_doors(map: CityMap) -> RegionPlan:
+	var plan := RegionPlan.new()
+	for door in DOORS:
+		RegionPlanner.stand_door(Shipped.rows(), map,
+				StreetNetwork.Segment.new(Vector2i(door.x, door.y), door.z == 0), plan)
+	return plan
+
+## Day 9 on a city of its own on drawn streets, every door in the world: `[director with the task
+## active, her rig]`, her handed to the city's events as the game does. Frees what an earlier attempt
+## left standing.
 func _day_nine(t: TestRunner) -> Array:
-	_build_city_in_a_new_run(t, CROSSING_CITY_SEED)
+	_build_city_on_a_map_in_a_new_run(t, DrawnStreetMap.drawn(StreetMap.MAIN_ROAD,
+			[] as Array[Vector2i], [] as Array[Vector4i], HOME_BLOCK, Vector2i(-1, -1), ALLEY_BLOCKS))
 	RunCity.events(_city).stream_within(INF)
-	var read := _read_the_mark_on(t, 9, CROSSING_CITY_SEED)
+	var read := _read_the_mark_on(t, 9, SEED, [] as Array[String], Vector2.ZERO,
+			_region_of_the_doors(_city.map()))
 	var player: Stroller = read[2]
 	RunCity.events(_city).use_player(player)
 	return [read[0], player]

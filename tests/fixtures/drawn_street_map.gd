@@ -38,6 +38,8 @@ static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[
 		_lay_an_alley(map, block)
 	if swing_park.x >= 0:
 		_lay_the_swing_park(map, swing_park, swing_blocks)
+	elif not alleys.is_empty():
+		_paint(map)
 	if notch.has_area():
 		map.fill_rect(notch, GameEnums.TileType.HOME)
 	map.keep_dawn_ground()
@@ -71,6 +73,11 @@ static func _lay_the_swing_park(map: CityMap, anchor: Vector2i, blocks: Vector2i
 	var middle := lot.position + (lot.size - Vector2i(PLAYGROUND_SIDE, PLAYGROUND_SIDE)) / 2
 	layout.carve_playground(Rect2i(middle, Vector2i(PLAYGROUND_SIDE, PLAYGROUND_SIDE)))
 	map.carve_block(anchor, layout)
+	_paint(map)
+
+## Paints the map's planned blocks as the day `SWING_DAY` has them (`CityMap.repaint()`): the alleys a case
+## draws are alley ground only once painted, which the swing park's own laying does for itself.
+static func _paint(map: CityMap) -> void:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), SWING_DAY)
 	map.repaint(state)
