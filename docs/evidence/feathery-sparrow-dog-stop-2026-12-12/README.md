@@ -31,8 +31,8 @@ The stall thought on main is at 4.0 s on 334 walks, 3.7 s on 102. On the built c
 ## Limits
 - The gate walks two idealized readers on day 1 with the camera leading her as in play; a real player is neither.
 - A still cannot show a man standing. The sheets show him at the edge of the view on the frames he is standing in and walking on later; the stand itself is held by the suites (`tests/test_event_route_walk.gd`, two replays of real walks in `tests/dog_walker_tracks.gd`). Whether it reads as a man pausing to look at the pram is for a person to judge.
-- The touch-controls variant of the probe (`WALK_TOUCH=1`) was not run over the three ranges.
+- The touch-controls variant of the probe (`WALK_TOUCH=1`, the joystick scheme's covered corners) was run over the three ranges on the built code (`gate/touch/`, `gate/touch-tally.txt`): both readers over the decay on 0 of 450, none sent late. The stall's thought differs on 224 walks from the run without the cover (the cover moves when it is judged in view); main under the cover was not run, so gate 3a is not compared with main there.
 - Day 1 only; the walk home, days 2 to 14 and the catalogue row are untouched and not measured here.
 
 ## Footprint
-Footprint: 21 files.
+Footprint: 28 files.

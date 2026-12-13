@@ -1,0 +1,26 @@
+ALLDONE
+head-his1.5-1-150.txt
+head-his1.5-1000-1149.txt
+head-his1.5-1150-1299.txt
+== his1.5 touch
+{"walks": 450, "landed": 446, "over": 0, "over_seeds": 0, "peak_hist": {}, "stall_thoughts": 435, "stall_38": 213, "stall_hist": {"1.1": 1, "1.2": 2, "1.6": 1, "2.1": 103, "2.5": 111, "2.8": 4, "4.0": 213}, "gap_03": 218, "gap_1": 213, "gap_more": 4, "cases": {"cross": 450}, "late": [], "thought_times": {"5.3": 224, "6.0": 4, "6.6": 222}}
+DOGSENTSUMMARY day 1 [bare] HIS, 150 walks: sent on 150; sent more than 0.3 s after the mark on 0: none; never sent: none
+DOGSENTSUMMARY day 1 [bare] HIS, 150 walks: sent on 150; sent more than 0.3 s after the mark on 0: none; never sent: none
+DOGSENTSUMMARY day 1 [bare] HIS, 150 walks: sent on 150; sent more than 0.3 s after the mark on 0: none; never sent: none
+his1.5 walks in both: 450
+  differs: the stall thought (up, down) on 224 walks; first five: [(2, (1.2, 5.2), (2.8, 5.3)), (4, (1.6, 5.3), (3.2, 5.3)), (6, (1.2, 5.2), (2.8, 5.3)), (8, (1.6, 5.3), (3.2, 5.3)), (11, (1.2, 5.2), (2.8, 5.3))]
+  layout H-down-east {'first not over, second not over': 121}
+  layout H-down-west {'first not over, second not over': 105}
+  layout H-up-east {'first not over, second not over': 106}
+  layout H-up-west {'first not over, second not over': 118}
+== stand2.0 touch
+{"walks": 450, "landed": 450, "over": 0, "over_seeds": 0, "peak_hist": {}, "stall_thoughts": 435, "stall_38": 213, "stall_hist": {"1.1": 1, "1.2": 2, "1.6": 1, "2.1": 103, "2.5": 111, "2.8": 4, "4.0": 213}, "gap_03": 218, "gap_1": 213, "gap_more": 4, "cases": {"cross": 450}, "late": [], "thought_times": {"5.3": 224, "6.0": 4, "6.6": 222}}
+DOGSENTSUMMARY day 1 [bare] HIS, 150 walks: sent on 150; sent more than 0.3 s after the mark on 0: none; never sent: none
+DOGSENTSUMMARY day 1 [bare] HIS, 150 walks: sent on 150; sent more than 0.3 s after the mark on 0: none; never sent: none
+DOGSENTSUMMARY day 1 [bare] HIS, 150 walks: sent on 150; sent more than 0.3 s after the mark on 0: none; never sent: none
+stand2.0 walks in both: 450
+  differs: the stall thought (up, down) on 224 walks; first five: [(2, (1.2, 5.2), (2.8, 5.3)), (4, (1.6, 5.3), (3.2, 5.3)), (6, (1.2, 5.2), (2.8, 5.3)), (8, (1.6, 5.3), (3.2, 5.3)), (11, (1.2, 5.2), (2.8, 5.3))]
+  layout H-down-east {'first not over, second not over': 121}
+  layout H-down-west {'first not over, second not over': 105}
+  layout H-up-east {'first not over, second not over': 106}
+  layout H-up-west {'first not over, second not over': 118}
