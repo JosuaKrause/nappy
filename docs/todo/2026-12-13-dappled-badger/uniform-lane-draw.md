@@ -25,9 +25,7 @@ loosened. `docs/SCENE_RECIPES.md` needs no change unless a recipe's pictured cro
 **The test.** One suite case of behaviour, in the crowd's own suite and written by **writing-tests**, on
 the draw order. On a uniform field, `choose_lane()` with a seeded generator leaves the corridor that the
 first `randi_range(corridors.x, corridors.y)` of a twin generator with the same seed gives. It fails on
-today's code, because the weighted `randf()` comes first and the `randi_range` is the second draw. A test
-that only compares two busyness weightings would pass today, since the weighted call draws exactly one
-`randf()` whatever the weights, and so is not the test. An ordinary field is checked too: its corridor is
+today's code, because the weighted `randf()` comes first and the `randi_range` is the second draw. An ordinary field is checked too: its corridor is
 the weighted pick of the twin's first `randf()`, so the case cannot pass by the branch being ignored. The
 walker's state is read through its lane accessors (`corridor_index()`, `lane_index()`), not the
 generator's internals.
