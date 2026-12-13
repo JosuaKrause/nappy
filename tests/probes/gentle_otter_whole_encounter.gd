@@ -9,6 +9,7 @@ extends RefCounted
 ## walk, stop and walk back, and the car driving on, until it has left her field. What the day's events land on
 ## her is the whole cost, since she stands still and decays nothing (`Baby.EXCITEMENT_DECAY_IDLE` is 0).
 ## Printed per city (`GENTLE_OTTER_ENCOUNTER`): the encounters played out, the least and the worst, then pooled.
+## "Skipped" means an encounter that did not finish: an encounter that did not end within the probe's forty seconds of play: the car never stopped for her (held at a box's entry line or a zebra it gives way at, or its route ended before it had her inside its notice), or its man was not done by then. The probe does not tell these apart. The least and the worst are over those that did.
 ##
 ## **It is a measurement, not a test**: the suite's check held the worst over three cities' routes under
 ## `Tuning.METER_MAX` by a margin of 10 and the least over his stop alone, and asked for twenty encounters
