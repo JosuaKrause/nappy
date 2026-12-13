@@ -18,7 +18,7 @@ extends RefCounted
 ## lay them. The other cases keep a generated city, each for the reason its comment gives: a real
 ## `City` and the manager's own steps over the streets the generator made, and, for the whole
 ## encounter's cost, the real routes of three cities, a worst over many walks that is a measurement and
-## is queued to leave the suite (`docs/todo/2026-12-11-gentle-otter/measurements-leave-the-suite.md`).
+## is queued to leave the suite (`docs/todo/2026-12-11-gentle-otter/the-whole-encounter-measurement-leaves-test-pursuer-on-foot.md`).
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")

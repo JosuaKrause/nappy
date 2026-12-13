@@ -10,7 +10,6 @@ Each suite below has a check whose expectation is a measured share, density or s
 - `tests/test_events_scheduler.gd`: the share of walls a gatehouse-day keeps is within a tolerance of `DaySpec.GATEHOUSE_DAY_WALL_ROW_SHARE` over four days of one map, and the share of placed events that are the top rung's hunters is at least a margin higher on days 12 to 14 than on days 1 to 3 over the difficulty cities.
 - `tests/test_scripted_phase.gd`: over `SEEDS` rolls of a three-to-one weighted draw the heavy share lies between 0.68 and 0.82.
 - `tests/test_nearby_plans.gd`: "most routes are asked of fewer plans than the day holds" (`fewer > kept / 2`), a majority threshold on a measured count.
-- `tests/test_pursuer_on_foot.gd`: `_test_the_whole_encounter_from_calm_never_ends_the_day` holds the worst of at least 20 whole encounters (a heated patrol, its man's notice, chase and stop, over the hand-made lane on days 8 and 9 and over six real patrol routes of each of the cities 4242, 90210 and 314159, her at three places beside each) under `Tuning.METER_MAX` by `ENCOUNTER_MARGIN`, and the least above the officer's stop alone: a worst and a least over generated cities' routes. The tool prints those over as many cities as it needs; the test keeps the hand-made lane's two days, an encounter on a drawn street whose cost is exact.
 
 The suites other pending items own (the seed-pinned ones in `rewrite-the-seed-pinned-suites-on-a-mocked-city.md`, the resistance suites) and the removal candidates of downy-plover's audit are not listed here.
 
