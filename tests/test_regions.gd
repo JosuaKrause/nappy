@@ -32,8 +32,20 @@ const SEEDS := 6
 const RULE_SEEDS := 3
 const BASE_SEED := 260917
 const MapCache := preload("res://tests/city_map_cache.gd")
+const DoorGround := preload("res://tests/door_ground.gd")
 
 var _maps: Array[CityMap] = []
+## `RegionPlanner.plan_day()`'s answer for each sampled (map, day) pair, once.
+var _day_plans := RegionDayPlans.new()
+## The run's mast sites on each map as it was built, worked out once and kept for the run as the game does
+## (`EventWorld.work_out_mast_sites()`), by the city's seed.
+var _mast_sites := {}
+
+func _masts_of(map: CityMap) -> Array[MastSites.Site]:
+	if not _mast_sites.has(map.city_seed()):
+		_mast_sites[map.city_seed()] = MastSites.compute(Shipped.rows(), map)
+	var sites: Array[MastSites.Site] = _mast_sites[map.city_seed()]
+	return sites
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
@@ -55,6 +67,10 @@ func run(t: TestRunner) -> void:
 	_test_an_alley_mouth_stands_clear_of_a_main_road_door(t)
 	_test_winnability_holds_with_the_wall_standing(t)
 	_test_closures_and_seals_never_land_on_a_boundary(t)
+	_test_every_door_has_its_three_bodies(t)
+	_test_door_bodies_stand_on_their_own_ground(t)
+	_test_nothing_the_day_places_reaches_into_a_doors_gap(t)
+	_test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -1023,3 +1039,205 @@ static func _is_one_of(at: Vector2, points: Array[Vector2]) -> bool:
 		if at.is_equal_approx(point):
 			return true
 	return false
+
+# ------------------------------------------------------------------- the doors ---
+
+## Every street door stands exactly three bodies — two `checkpoint_hut` and one `checkpoint_gate`
+## — at its own mouth; every alley door stands exactly two `checkpoint_post`, one at each mouth.
+## Also the measurement the report asked for: doors and bodies per sampled day.
+func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
+	var sampled := 0
+	for pair: Array in RegionDayPlans.sampled_days(_maps):
+		var map: CityMap = pair[0]
+		var day: int = pair[1]
+		var plan := _day_plans.plan_for(map, day)
+		sampled += 1
+
+		var counts: Dictionary[String, int] = {}
+		for body in plan.door_plans():
+			counts[body.row_id()] = counts.get(body.row_id(), 0) + 1
+		var huts: int = counts.get("checkpoint_hut", 0)
+		var gates: int = counts.get("checkpoint_gate", 0)
+		var posts: int = counts.get("checkpoint_post", 0)
+
+		t.check(huts == plan.door_segments().size() * 2,
+				"seed %d day %d: two huts per street door (%d doors, %d huts)"
+				% [map.city_seed(), day, plan.door_segments().size(), huts])
+		t.check(gates == plan.door_segments().size(),
+				"seed %d day %d: one gate per street door (%d doors, %d gates)"
+				% [map.city_seed(), day, plan.door_segments().size(), gates])
+		t.check(posts == plan.door_alleys().size() * 2,
+				"seed %d day %d: two posts per alley door (%d alley doors, %d posts)"
+				% [map.city_seed(), day, plan.door_alleys().size(), posts])
+		t.check(plan.gate_states().size() == plan.door_segments().size(),
+				"seed %d day %d: one GateState per street door (%d doors, %d gates)"
+				% [map.city_seed(), day, plan.door_segments().size(),
+				plan.gate_states().size()])
+	t.check(sampled > 0, "at least one (seed, day) pair was sampled (%d)" % sampled)
+
+## No door body stands on tree ground other than the door's own segment: a street door's three
+## bodies land on tiles belonging to that segment and no other, and an alley door's two posts land
+## in that alley's own rect. The check a segment-level assertion alone cannot make — see
+## `tests/test_regions.gd`, "The check a segment-level rule cannot do" — is that a body's own
+## `obstructs_within()` circle never reaches a *different* boundary crossing's ground either.
+func _test_door_bodies_stand_on_their_own_ground(t: TestRunner) -> void:
+	var checked := 0
+	for pair: Array in RegionDayPlans.sampled_days(_maps):
+		var map: CityMap = pair[0]
+		var day: int = pair[1]
+		var plan := _day_plans.plan_for(map, day)
+
+		# Every door body's own tile belongs to the segment or the alley it was built for.
+		for segment in plan.door_segments():
+			var mouth := DoorGround.rect(map, segment)
+			for body in plan.door_plans():
+				if body.row_id() != "checkpoint_hut" and body.row_id() != "checkpoint_gate":
+					continue
+				if not mouth.has_point(body.placed_at()):
+					continue
+				checked += 1
+				var tile := map.world_to_tile(body.placed_at())
+				var containing := map.street_network().segment_containing(tile)
+				t.check(containing != null and containing.key() == segment.key(),
+						"seed %d day %d: door body %s at %s stands on its own segment %s (got %s)"
+						% [map.city_seed(), day, body.row_id(), body.placed_at(), segment.key(),
+						containing.key() if containing else "none"])
+
+		# And every wall body never reaches inside a door's own mouth, the same direction
+		# `test_regions.gd`'s own alley-mouth check runs.
+		for wall_body in plan.wall_plans():
+			for segment in plan.door_segments():
+				var mouth_centre := DoorGround.rect(map, segment).get_center()
+				var distance := wall_body.placed_at().distance_to(mouth_centre)
+				t.check(distance > wall_body.obstructs_within(),
+						("seed %d day %d: a wall body at %s (radius %.0f) does not reach the door " +
+						"at %s (%.0fpx away)") % [map.city_seed(), day, wall_body.placed_at(),
+						wall_body.obstructs_within(), segment.key(), distance])
+	t.check(checked > 0, "at least one door body was checked against its own segment (%d)" % checked)
+
+## **Nothing the day places reaches into a door's own clear ground** — *(2026-09-20, the player:
+## "there should be a gap for events immediately surrounding the gates".)* Asked of the rule
+## itself, `DoorClearanceRule.clear_of_the_doors()`, over a whole planned day rather than over one
+## contrived placement: the ways a row gets onto the map are several (the dawn draw, a scripted
+## row's dawn phase, the roadblock phase) and a check on one of them would say nothing about the rest.
+## Each plan is read where its body stands (`EventPlan.body_at()`), as the rule reads a candidate:
+## a roadblock placed in a carriageway lane stands on its kerb or on the middle of its street.
+##
+## **And the same day planned with no doors is what says the sweep is not vacuous**, and what
+## measures the price of the rule at the same time. The second call is the identical call with the
+## argument empty, off the same seed and the same tree, so the only thing that differs between the
+## two plans is which candidates were refused. The assertion on the cost is a relationship rather
+## than a count. A location near a door draws among the rows its ground still accepts, so it draws
+## empty more often, while the rows it refused stay in the bag for the locations after it
+## (`ViewBag.draw()`): the day gives up a share of its events near the doors, never most of them.
+func _test_nothing_the_day_places_reaches_into_a_doors_gap(t: TestRunner) -> void:
+	var days: Array[int] = [Tuning.REGION_WALL_FIRST_DAY, Tuning.REGION_WALL_FIRST_DAY + 4]
+	var kept := 0
+	var loose := 0
+	var found_a_door := false
+	for map: CityMap in _maps.slice(0, 2):
+		for day in days:
+			RegionDayPlans.repaint_for(map, day)
+			var tree := RouteTree.for_day(map, day, null)
+			var doors := PackedVector2Array()
+			for body in RegionPlanner.plan_day(Shipped.rows(), map,
+					DaySpec.for_day(day), tree).door_plans():
+				doors.append(body.placed_at())
+			if doors.is_empty():
+				continue
+			found_a_door = true
+			var guarded := _planned_day(map, day, tree, doors)
+			var ungraded := _planned_day(map, day, tree, PackedVector2Array())
+			kept += _placed_count(guarded)
+			loose += _placed_count(ungraded)
+			var inside := 0
+			for plan in guarded:
+				if not plan.is_placed():
+					continue
+				if not DoorClearanceRule.clear_of_the_doors(plan.body_at(), plan.walks(), doors,
+						plan.field_reach()):
+					inside += 1
+			var inside_before := 0
+			for plan in ungraded:
+				if not plan.is_placed():
+					continue
+				if not DoorClearanceRule.clear_of_the_doors(plan.body_at(), plan.walks(), doors,
+						plan.field_reach()):
+					inside_before += 1
+			t.check(inside == 0,
+					"seed %d day %d: nothing the day placed reaches inside a door's %.0fpx gap "
+					% [map.city_seed(), day, Tuning.CHECKPOINT_EVENT_GAP] + "(%d of %d)"
+					% [inside, _placed_count(guarded)])
+			t.check(inside_before > 0,
+					("seed %d day %d: and the same day planned without the gap puts %d there — " +
+					"otherwise this sweep is checking nothing")
+					% [map.city_seed(), day, inside_before])
+	t.check(found_a_door, "the sampled days actually carry doors to keep clear of")
+	t.check(kept >= int(round(0.8 * float(loose))),
+			("the gap costs the day a little: %d placed with it against %d without, and a " +
+			"refusal that emptied a day would be a density change rather than a spacing rule")
+			% [kept, loose])
+
+## One day's catalogue placements against `doors`, with a rig's empty run history — the same call
+## `EventManager.start_day()` makes, minus the scars and settled calm a real run carries.
+func _planned_day(map: CityMap, day: int, tree: RouteTree,
+		doors: PackedVector2Array) -> Array[EventPlan]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("checkpoint-gap:%d:%d" % [map.city_seed(), day])
+	var consumed: Array[String] = []
+	var scars: Array[Dictionary] = []
+	var used_calm: Array[Vector2i] = []
+	return GameDawn.of(DaySpec.for_day(day), rng, map).masts(_masts_of(map)) \
+			.calm(CalmAreas.of(map, used_calm)).spent(consumed).scars(scars).on(tree) \
+			.doors(doors).plan().placements()
+
+func _placed_count(plans: Array[EventPlan]) -> int:
+	var total := 0
+	for plan in plans:
+		if plan.is_placed():
+			total += 1
+	return total
+
+## **A street door's gate stands level with its two huts along the street, on the carriageway's centre
+## line** (`RegionPlanner._add_door_bodies()`), over every sampled day: where the boom's picture lands
+## (`tests/test_checkpoints.gd`, `_test_the_boom_bars_the_carriageway`) is measured from this ground point,
+## so it has to be the middle of the carriageway and not a kerb.
+func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: TestRunner) -> void:
+	var checked := 0
+	for pair: Array in RegionDayPlans.sampled_days(_maps):
+		var map: CityMap = pair[0]
+		var day: int = pair[1]
+		var plan := _day_plans.plan_for(map, day)
+		for segment in plan.door_segments():
+			var mouth := DoorGround.rect(map, segment)
+			var gate: EventPlan = null
+			var huts: Array[EventPlan] = []
+			for body in plan.door_plans():
+				if not mouth.has_point(body.placed_at()):
+					continue
+				if body.row_id() == "checkpoint_gate":
+					gate = body
+				elif body.row_id() == "checkpoint_hut":
+					huts.append(body)
+			if not gate or huts.size() != 2:
+				continue
+			checked += 1
+			# The carriageway band on the cross-street axis: the middle of the street's own cross-section,
+			# with `Tuning.SIDEWALK_WIDTH` tiles of pavement on either side of it.
+			var across_low: float = (mouth.position.y if segment.horizontal else mouth.position.x) \
+					+ Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE
+			var road_width: float = (Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH) \
+					* Tuning.TILE_SIZE
+			var across_high := across_low + road_width
+			var gate_across: float = gate.placed_at().y if segment.horizontal else gate.placed_at().x
+			var gate_along: float = gate.placed_at().x if segment.horizontal else gate.placed_at().y
+			for hut in huts:
+				var hut_along: float = hut.placed_at().x if segment.horizontal else hut.placed_at().y
+				t.check(is_equal_approx(hut_along, gate_along),
+						"seed %d day %d: the gate stands level with its huts along the street "
+						% [map.city_seed(), day] + "(gate %.1f, hut %.1f)" % [gate_along, hut_along])
+			t.check(gate_across > across_low and gate_across < across_high,
+					"seed %d day %d: the gate's ground point is on the carriageway, not a kerb "
+					% [map.city_seed(), day] + "(%.1f in %.1f..%.1f)"
+					% [gate_across, across_low, across_high])
+	t.check(checked > 0, "at least one street door's gate was measured (%d)" % checked)
