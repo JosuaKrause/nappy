@@ -1,7 +1,8 @@
 extends RefCounted
 ## `Corridor`, the ground today's routes run through, here only for the view a whole street is in
-## (`view_of()`, inbox #1185 in gentle-owl), and which cells carry a route (`carries_a_route()`): on the route, route-adjacent (beside the routes, where day 13's dawn
-## stands its roadblocks and the task's swap takes a section), or off the route. Checked on a
+## (`view_of()`, inbox #1185 in gentle-owl): on the route, route-adjacent (beside the routes, where day 13's
+## dawn stands its roadblocks and the task's swap takes a section), or off the route. `carries_a_route()`
+## says which cells a route runs along. Checked on a
 ## corridor made of a tree whose routes are set by hand (`tests/fake_route_tree.gd`): a route east
 ## along the street from junction (2, 2) to (4, 2), which crosses the junctions (2, 2), (3, 2) and
 ## (4, 2).

@@ -17,6 +17,11 @@ extends RefCounted
 ## way to tell the two apart. `_test_a_day_is_reachable_without_the_main_road` is the restatement;
 ## see its own doc for exactly what it proves and what it does not.
 ##
+## **One private method is called directly, `SealPlanner._thin_soft_pairs()`**, the pass that drops a body
+## from a few soft pairs. Its only public caller, `plan_day()`, plans a whole day on a tree; the one
+## case that calls it asks about the draw alone, with hand-made pairs and a seeded generator, so no day
+## has to be planned for it.
+##
 ## **Why it builds generated cities and combines modules.** Its subject is a guarantee about the
 ## day's composition, which no one module holds alone: a seal stands off the tree `RouteTree` grew,
 ## beside the closures `ClosurePlanner` chose, and the day-1 cases add the route
@@ -914,9 +919,8 @@ func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 ## the pass exists to stop reading as guardrails.
 ##
 ## The fraction is not restated: two hundred hand-made soft pairs go through one seeded draw, and
-## the case holds that some lost a body and that fewer than half did. `SealPlanner._thin_soft_pairs()`
-## is private and its only public caller, `plan_day()`, plans a whole day on a tree; the case reads it
-## directly because the draw is the one input it asks about and no day has to be planned for it.
+## the case holds that some lost a body and that fewer than half did (the header says why the pass
+## is called directly).
 func _test_thinning_takes_a_body_from_few_pairs_and_leaves_most_whole(t: TestRunner) -> void:
 	var map := CityMap.new()
 	var segment := StreetNetwork.Segment.new(Vector2i(2, 2), true)

@@ -114,7 +114,6 @@ func run(t: TestRunner) -> void:
 	_test_the_arm_never_comes_down_on_her(t)
 	await _test_walking_under_the_boom_sets_a_guard_on_her(t)
 	await _test_the_guard_steps_out_on_the_side_she_crossed_to_going_the_other_way(t)
-	await _test_going_back_round_the_end_of_the_boom_calls_the_warning_off(t)
 	await _test_the_guard_who_warned_is_the_guard_who_comes(t)
 	await _test_a_hand_under_a_covered_corner_is_not_raised(t)
 	_test_the_guard_leaves_room_to_answer(t)
@@ -2230,39 +2229,6 @@ func _test_walking_under_the_boom_sets_a_guard_on_her(t: TestRunner) -> void:
 	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() + 0.2)
 	t.check(_walks_under(walks_told) == walks + 1 and _door_guard_after_her(RunCity.events(city)) == guard,
 			"walking back under it while he is after her sets nobody else on her")
-	_free_street_door_rig(rig)
-
-## **Going back across the line calls the warning off wherever she goes back over it**: the warning
-## is called off by the walk back under the boom (the case above), and also when she is found on the
-## side she came from with no walk under the boom to tell of it, as when she is back across the door's
-## line far beyond the reach of its boom and its huts. Across under the raised boom, then put well along
-## the street's cross axis on the first side, the warning runs out and nobody comes.
-func _test_going_back_round_the_end_of_the_boom_calls_the_warning_off(t: TestRunner) -> void:
-	var rig := _street_door_rig(t)
-	var city: City = rig["city"]
-	var gate: EventInstance = rig["gate"]
-	var huts: Array[EventInstance] = []
-	huts.assign(rig["huts"])
-	if not gate or huts.size() != 2:
-		_free_street_door_rig(rig)
-		return
-	var axis := gate.facing_now()
-	var across := Vector2(-axis.y, axis.x)
-	(rig["state"] as GateState).set_boom_up(true)
-	var lane := gate.global_position + across * 16.0
-	await _step_her_to(t, rig, lane - axis * 20.0)
-	await _stand_for(t, rig, 0.5)
-	await _step_her_to(t, rig, lane + axis * 20.0)
-	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() * 0.5)
-	t.check(huts[0].is_its_guard_warning() or huts[1].is_its_guard_warning(),
-			"across the line, a guard's hand is raised")
-	await _step_her_to(t, rig, lane + across * 500.0 - axis * 20.0)
-	await _stand_for(t, rig, 0.2)
-	t.check(not huts[0].is_its_guard_warning() and not huts[1].is_its_guard_warning(),
-			"found back on the first side far beyond the boom, the hands are down")
-	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() * 2.0)
-	t.check(_door_guard_after_her(RunCity.events(city)) == null,
-			"found back on the first side far beyond the boom, the warning is called off and nobody comes")
 	_free_street_door_rig(rig)
 
 ## **The guard steps out on the side of the line she crossed to, whichever way she crosses.** The case

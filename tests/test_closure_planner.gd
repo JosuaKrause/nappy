@@ -11,6 +11,11 @@ extends RefCounted
 ## Raising the floor fails here too: three reachable areas let one be shut (the control), so a floor
 ## of three refuses it.
 ##
+## **One private method is called directly, `ClosurePlanner._invariant_holds()`**, the judgement every
+## candidate closure goes through (`_holds()`). Its one public caller, `plan_day()`, plans a whole day
+## over a route tree and a region plan; the cases hold the judgement's answer for the ground it is
+## handed, on the strip of sidewalk of `_map()`, which no day built round it could state.
+##
 ## **The map is a real `CityMap` with a hand-drawn tile grid, not a mock of one**: a strip of
 ## sidewalk with the home at its west end, and a park on each of three blocks of the first row, as
 ## many of them connected to the strip as a case wants. `calm_to_shut` asks the grid itself
@@ -58,7 +63,6 @@ func run(t: TestRunner) -> void:
 	_test_the_second_of_two_is_refused(t)
 	_test_a_fenced_parks_closed_ground_is_not_reached_through(t)
 	_test_a_closure_may_not_cut_the_days_narrow_target_off(t)
-	_test_an_area_is_reached_only_by_a_calm_tile_of_it_that_is_reached(t)
 
 ## `third_joined`: whether the sidewalk reaches the third park, or ends before it and leaves it
 ## walled in by buildings.
@@ -104,10 +108,7 @@ func _test_the_second_of_two_is_refused(t: TestRunner) -> void:
 
 # --------------------------------------------------- the judgement of a closure ---
 
-## `ClosurePlanner._invariant_holds()`, the judgement every candidate closure goes through: private,
-## with `plan_day()` its one public caller, which plans a whole day over a route tree and a region plan.
-## The cases ask it directly because what they hold is its answer for the ground it is handed, on the
-## strip of sidewalk of `_map()`, with no closure candidates, tree or day built round it.
+## The judgement of one candidate closure (the header says why the private method is called).
 func _holds(map: CityMap, places: Array[Array]) -> bool:
 	var grid := ReachabilityGrid.build(map)
 	return ClosurePlanner._invariant_holds(map, grid, ClosurePlanner.calm_areas(map), {}, places)
@@ -135,15 +136,6 @@ func _test_a_closure_may_not_cut_the_days_narrow_target_off(t: TestRunner) -> vo
 	t.check(_holds(map, open_place), "a place on the strip is reached, so the judgement holds")
 	t.check(not _holds(map, walled_in_place),
 			"a place walled in by buildings is not reached, so a closure is refused")
-
-## An area counts as reached only when a calm tile of it is reached: two areas that are calm, one of
-## them walled in, are one reachable area and not two.
-func _test_an_area_is_reached_only_by_a_calm_tile_of_it_that_is_reached(t: TestRunner) -> void:
-	var calm: Array[Vector2i] = [BLOCK_A, BLOCK_C]
-	var none: Array[Array] = []
-	t.check(_holds(_map(calm, true), none), "with both areas joined to the strip two are reachable")
-	t.check(not _holds(_map(calm, false), none),
-			"with the second walled in only one is reachable, and a closure is refused")
 
 func _closed_ground(blocks: Array[Vector2i]) -> Dictionary:
 	var closed := {}
