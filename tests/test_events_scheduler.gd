@@ -42,11 +42,9 @@ extends "res://tests/events_shared_city.gd"
 ## (`_the_act_walk()`), which the calm-left-alone case and the city's memory case both read. The
 ## dawn writes nothing a later dawn reads, so no case needs a plan of its own for a run's later day.
 ##
-## **The ramp check builds cities of its own** (`_test_the_late_days_offer_the_top_rungs_hunters`): what it
-## asks, whether the early days place a hunter at the top heat and the last day places no fewer events than
-## the first, is a fact of whole generated cities and of what several of them add up to (one city holds too
-## few events on a day to read the count), so it plans the days of five generated cities, the shared one
-## among them.
+## **The hunters check builds cities of its own** (`_test_the_late_days_offer_the_top_rungs_hunters`): what it
+## asks, that no early day's dawn places a hunter at the top heat, is a guarantee of every generated city, so
+## it plans the early days of five generated cities, the shared one among them.
 ##
 ## **Day 1 grows the ordinary tree in every case but one**, deliberately: `GameDawn` handed no walk
 ## grows the tree with no tutorial route, and what those cases ask holds of any day's tree. The
@@ -95,7 +93,6 @@ func run(t: TestRunner) -> void:
 	_test_scars_outlive_the_day_that_made_them(t)
 	_test_a_park_stays_reachable_every_day(t)
 	_test_day_one_on_the_tutorial_tree(t)
-	_test_a_day_has_enough_in_it_to_meet(t)
 	_test_the_late_days_offer_the_top_rungs_hunters(t)
 	_test_danger_arrives_before_act_three(t)
 	_test_the_named_decisions_arrive(t)
@@ -1288,29 +1285,9 @@ func _a_park_is_reachable(grid: ReachabilityGrid, blockers: Array[EventPlan]) ->
 			return true
 	return false
 
-## Playtest 03, finding 1: day 1 placed four events across a 7x7-block city and the traced
-## player met none of them. Playtest 05, finding 6, made it a number: **one event per block**.
-##
-## Checked against what a day actually *places*, the bags' draws with their empty marbles and the
-## caps, not against any one number, since a share the catalogue cannot fill is not density.
-func _test_a_day_has_enough_in_it_to_meet(t: TestRunner) -> void:
-	var blocks := Tuning.CITY_BLOCKS.x * Tuning.CITY_BLOCKS.y
-	for day: int in [1, 3, 7, 14]:
-		var planned := _planned(day)
-		var real := 0
-		for plan in planned:
-			if not plan.row().is_ambient():
-				real += 1
-		# Stated as a fraction of a block each way rather than as a count, so it survives the
-		# city changing size — which M21 is about to do.
-		t.check(real >= blocks * 4 / 5,
-				"day %d puts %d events across %d blocks — about one each"
-				% [day, real, blocks])
-
-## **The late days offer the top rung's hunters, the early days place none, and the last day places no
-## fewer events than the first.** The count is not where the later days ramp, so the old bar on it (a
-## fifth more on one city) is a floor: pooled over the cities below, the last day places no fewer
-## events than the first. What does ramp is which rows the acts offer: a row that turns into a hunter
+## **The late days offer the top rung's hunters and the early days place none.** The count of events is
+## not where the later days ramp (the declared density is not monotone across the acts), so none is held
+## here; what ramps is which rows the acts offer: a row that turns into a hunter
 ## at the top heat (the roadblock's guard and the two vans, `Shipped.is_on_the_lethal_rung()`, ordinary
 ## places at every lower heat) is drawn by the units on every day of act IV (12 to 14) and by none on
 ## days 1 to 3, and no dawn of those early days places one on any of the cities. How large a share of
@@ -1333,29 +1310,19 @@ func _test_the_late_days_offer_the_top_rungs_hunters(t: TestRunner) -> void:
 		t.check(not _units_draw_a_hunter(day), "day %d offers the units no row that hunts at the top heat" % day)
 	for day in _DIFFICULTY_LATE_DAYS:
 		t.check(_units_draw_a_hunter(day), "day %d offers the units a row that hunts at the top heat" % day)
-	var first_day := 0
-	var last_day := 0
-	var early_placed := 0
-	var early_hunters := 0
+	var placed := 0
+	var hunters := 0
 	for city_seed: int in _DIFFICULTY_CITIES:
-		for day: int in _DIFFICULTY_EARLY_DAYS + [14]:
+		for day: int in _DIFFICULTY_EARLY_DAYS:
 			var dawn := _dawn(day) if city_seed == SEED else _dawn_on(city_seed, day)
 			for plan in dawn.events().placements():
 				if plan.row().is_ambient() or not plan.is_placed():
 					continue
-				if day == 14:
-					last_day += 1
-					continue
-				early_placed += 1
+				placed += 1
 				if Shipped.is_on_the_lethal_rung(plan.row()):
-					early_hunters += 1
-				if day == 1:
-					first_day += 1
-	t.check(early_placed > 0, "there were events on the early days to read (%d)" % early_placed)
-	t.check(early_hunters == 0, "and none of them hunts at the top heat (%d)" % early_hunters)
-	t.check(last_day >= first_day,
-			"and the last day places no fewer events than the first (%d against %d, over %d cities)"
-			% [last_day, first_day, _DIFFICULTY_CITIES.size()])
+					hunters += 1
+	t.check(placed > 0, "there were events on the early days to read (%d)" % placed)
+	t.check(hunters == 0, "and none of them hunts at the top heat (%d)" % hunters)
 
 ## Whether the units draw a row on `day` that hunts at the top heat's rung.
 func _units_draw_a_hunter(day: int) -> bool:

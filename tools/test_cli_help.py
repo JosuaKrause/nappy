@@ -56,6 +56,7 @@ ENTRY_POINTS = (
     "usage-report.py",
     "agents-to-reassess.py",
     "test-churn.py",
+    "mutation-run.py",
     "sweep-agent-leftovers.py",
     "reddit.py",
     "check_citations.py",

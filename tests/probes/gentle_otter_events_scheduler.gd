@@ -7,7 +7,11 @@ extends RefCounted
 ## the rng formula `hash("city:day")`, the city's own mast sites), and counts the placed recurring
 ## wall-role rows of each. `GENTLE_OTTER_WALLS city C day D full F game G` is one day; `... city C share`
 ## is the city's kept over full from the gatehouse day on, and `... pooled share` all cities'.
-## The hunters' share of the events on her route is `tests/probes/round_yak_route_difficulty.gd`'s.
+## `GENTLE_OTTER_COUNT city C day D placed P per_block B` is what the dawn places on days 1, 3, 7 and 14 (every
+## non-ambient placed event), which the scheduler's suite once held as a floor of four fifths of an event per
+## block on one city, and `GENTLE_OTTER_COUNT city C last_over_first R` the last day's count over the first's, which
+## it once held as "no fewer" over five cities (the declared density is not monotone across the acts). The
+## hunters' share of the events on her route is `tests/probes/round_yak_route_difficulty.gd`'s.
 ##
 ## **It is a measurement, not a test**: the share lands near the setting rather than on it (the bags'
 ## wall marbles are scaled by it, and a location that would have drawn a wall goes mostly to its empty
@@ -18,14 +22,15 @@ extends RefCounted
 ## city the generator can produce.
 ##
 ## **Its figures are stale when any of these changes**: `DaySpec.GATEHOUSE_DAY_WALL_ROW_SHARE` or
-## `Tuning.REGION_WALL_FIRST_DAY`, what makes a row a wall (`EventScheduler.role_for()`,
+## `Tuning.REGION_WALL_FIRST_DAY`, `Tuning.CITY_BLOCKS`, what makes a row a wall (`EventScheduler.role_for()`,
 ## `WALL_WORTH_OF_COST`), the declared density (`PlacementDensity`), a row's weight, the bags (`UnitFills`),
 ## the dawn's phases and rules, or the city generator. Run it again and put the figures in a new folder
 ## under `docs/evidence/` (the last one is `docs/evidence/gentle-otter-events-measurements-2026-12-13/`).
-## Run: tools/test.sh probes/gentle_otter_events_scheduler.gd   (prints GENTLE_OTTER_WALLS lines)
+## Run: tools/test.sh probes/gentle_otter_events_scheduler.gd   (prints GENTLE_OTTER_WALLS and GENTLE_OTTER_COUNT lines)
 
 const CITIES: Array[int] = [4242, 77, 1301, 90210, 90241]
 const DAYS: Array[int] = [9, 11, 13]
+const COUNT_DAYS: Array[int] = [1, 3, 7, 14]
 
 func run(t: TestRunner) -> void:
 	var all_full := 0
@@ -43,6 +48,17 @@ func run(t: TestRunner) -> void:
 			print("GENTLE_OTTER_WALLS city %d day %d full %d game %d" % [city_seed, day, full, game])
 			full_walls += full
 			game_walls += game
+		var counts := {}
+		for day in COUNT_DAYS:
+			var placed := 0
+			for plan in _plan(DaySpec.for_day(day), map, sites, city_seed, day):
+				if plan.is_placed() and not plan.row().is_ambient():
+					placed += 1
+			counts[day] = placed
+			print("GENTLE_OTTER_COUNT city %d day %d placed %d per_block %.2f" % [city_seed, day, placed,
+					float(placed) / float(Tuning.CITY_BLOCKS.x * Tuning.CITY_BLOCKS.y)])
+		print("GENTLE_OTTER_COUNT city %d last_over_first %.3f" % [city_seed,
+				float(counts[14]) / maxf(1.0, float(counts[1]))])
 		print("GENTLE_OTTER_WALLS city %d share %.3f (%d of %d)" % [city_seed,
 				float(game_walls) / maxf(1.0, float(full_walls)), game_walls, full_walls])
 		all_full += full_walls
