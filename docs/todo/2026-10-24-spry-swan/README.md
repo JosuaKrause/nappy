@@ -1,5 +1,4 @@
 priority: later
-after: 2026-10-24-grassy-beaver
 
 # spry-swan — Cross-post the game once day one teaches · filed 2026-10-24
 
@@ -11,7 +10,7 @@ only, not the AI), r/WebGames (a short pitch: free, no sign-up, a roguelite in t
 r/roguelites (the design: the marble bag, the fixed map with daily events, telegraphed fast
 hazards). The player posts by hand (minty-lemur #769).
 
-**Build, once grassy-beaver (day one) has shipped:** for each subreddit, read its rules and
+**Build, now that grassy-beaver (day one) has shipped:** for each subreddit, read its rules and
 self-promotion and AI-disclosure terms (`tools/reddit.py rules` and `about`), and draft a post in a
 file for the player; afterwards, a GoatCounter read per post as in `docs/stats/2026-10-24-goatcounter.md`.
 
