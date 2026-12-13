@@ -26,8 +26,9 @@ What it does, for each job not yet in the results file (so a run stopped by a ti
   1. reverts what an interrupted run left applied (its own marker beside the results file names
      the files), then refuses a worktree with any other tracked change;
   2. checks every old text occurs exactly once, applies the edits, and checks the file still
-     parses (a .py file compiles, a .sh file passes bash -n, a .json file loads; a .gd file that
-     does not parse shows as a script error of its first run);
+     parses (a .py file compiles, a .sh file passes bash -n, a .json file loads); a .gd file is not
+     parsed here: the runner reports a script that fails to load as a FAIL line, and the job is
+     recorded broken after that first suite, never as a kill;
   3. runs each suite alone through the worktree's tools/test.sh (one process per suite, so a
      failure names its suite), one Godot at a time, waiting only for test runs of its own worktree
      and for a second one elsewhere;
@@ -37,13 +38,16 @@ What it does, for each job not yet in the results file (so a run stopped by a ti
 The outcomes: caught-named (a named suite failed a check), caught-elsewhere (only an unnamed suite
 did), caught-by-none (the whole suite passed: a gap, or a survivor to argue), survived-named (the
 named suites passed and no whole run was asked for), script-error (the engine reported an error, a
-leak or no closing line, with no failed check anywhere), unparseable and apply-error (the text
-occurred n times, not once). A suite's failures are the FAIL lines its baseline run did not have;
-the baseline of each suite is run first, clean, and kept in the results.
+leak or no closing line, with no failed check anywhere), broken (a suite failed to load the mutated
+script: not a kill, no other suite is run), unparseable (a .py, .sh or .json file that no longer
+parses) and apply-error (the text occurred n times, not once). A suite's failures are the FAIL
+lines its baseline run did not have; the baseline of each suite is run first, clean, and kept in
+the results.
 
-A failure message is cut to 1500 characters before it is matched to the test function whose
-string it came from, by plain substring search and never a regular expression, so a message that
-is a whole recording (megabytes) costs nothing. A check in a shared helper names the helper.
+A FAIL line is read as "FAIL  message" and as "FAIL  <suite>.gd: message". A failure message is cut
+to 1500 characters before it is matched to the test function whose string it came from, by plain
+substring search and never a regular expression, so a message that is a whole recording
+(megabytes) costs nothing. A check in a shared helper names the helper.
 
 Run it on a detached worktree (tools/agent-setup.sh --detach <sha> <name>), never the checkout the
 tool lives in or the main checkout: the revert is a git checkout of the files it changed.
@@ -82,9 +86,13 @@ OUTCOMES = (
     "caught-by-none",
     "survived-named",
     "script-error",
+    "broken",
     "unparseable",
     "apply-error",
 )
+LOAD_FAILED = "failed to load (parse error or missing script)"
+JOB_KEYS = ("id", "file", "old", "new", "edits", "suites", "then_all")
+EDIT_KEYS = ("file", "old", "new")
 
 Record = dict[str, Any]
 
@@ -199,12 +207,31 @@ def load_jobs(worktree: Path, path: Path) -> list[Record]:
         if jid in seen:
             raise Refusal(f"job id {jid} occurs twice")
         seen.add(jid)
+        unknown = sorted(set(item) - set(JOB_KEYS))
+        if unknown:
+            raise Refusal(f"job {jid}: unknown key {', '.join(unknown)} (the keys are {', '.join(JOB_KEYS)})")
         edits = item.get("edits")
         if edits is None:
-            edits = [{k: item[k] for k in ("file", "old", "new")}] if "file" in item else []
+            single = [k for k in EDIT_KEYS if k in item]
+            if single and len(single) != len(EDIT_KEYS):
+                missing = [k for k in EDIT_KEYS if k not in item]
+                raise Refusal(f"job {jid}: a mutation needs file, old and new; missing {', '.join(missing)}")
+            edits = [{k: item[k] for k in EDIT_KEYS}] if single else []
+        elif any(k in item for k in EDIT_KEYS) or not isinstance(edits, list):
+            raise Refusal(f"job {jid}: edits is a list and stands in place of file, old and new")
+        if (
+            "suites" in item
+            and item["suites"] != "all"
+            and not (isinstance(item["suites"], list) and all(isinstance(n, str) for n in item["suites"]))
+        ):
+            raise Refusal(f'job {jid}: suites is a list of suite names or "all"')
+        if not isinstance(item.get("then_all", False), bool):
+            raise Refusal(f"job {jid}: then_all is true or false")
         for edit in edits:
+            if not isinstance(edit, dict) or set(edit) != set(EDIT_KEYS):
+                raise Refusal(f"job {jid}: an edit has exactly the keys file, old and new")
             if (
-                not all(isinstance(edit.get(k), str) for k in ("file", "old", "new"))
+                not all(isinstance(edit.get(k), str) for k in EDIT_KEYS)
                 or not edit["old"]
                 or edit["old"] == edit["new"]
             ):
@@ -330,6 +357,20 @@ def wait_for_runs(worktree: Path, max_other: int) -> None:
         time.sleep(10)
 
 
+def kill_group(proc: subprocess.Popen[bytes]) -> None:
+    """Ends the run's whole process group (test.sh and the engine under it), TERM first."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(proc.pid, sig)
+        except ProcessLookupError:
+            return
+        try:
+            proc.wait(timeout=5)
+            return
+        except subprocess.TimeoutExpired:
+            continue
+
+
 def run_suite(worktree: Path, suite: str, log: Path, timeout: int, max_other: int) -> Record:
     wait_for_runs(worktree, max_other)
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -348,20 +389,20 @@ def run_suite(worktree: Path, suite: str, log: Path, timeout: int, max_other: in
         except subprocess.TimeoutExpired:
             timed_out = True
             code = None
-            for sig in (signal.SIGTERM, signal.SIGKILL):
-                try:
-                    os.killpg(proc.pid, sig)
-                except ProcessLookupError:
-                    break
-                try:
-                    proc.wait(timeout=5)
-                    break
-                except subprocess.TimeoutExpired:
-                    continue
+            kill_group(proc)
+        except BaseException:
+            kill_group(proc)
+            raise
     record = read_log(log)
     record.update(exit=code, timed_out=timed_out, wall=round(time.time() - started))
     trim_log(log)
     return record
+
+
+def strip_suite(message: str) -> str:
+    """A FAIL line's message without a leading "<suite>.gd: ", which the runner may put there."""
+    head, sep, _ = message[:120].partition(".gd: ")
+    return message[len(head) + len(sep) :] if sep and re.fullmatch(r"[\w/]+", head) else message
 
 
 def read_log(log: Path) -> Record:
@@ -374,7 +415,7 @@ def read_log(log: Path) -> Record:
         for raw in source:
             line = raw[: MESSAGE_CAP + 8].decode(errors="replace").rstrip("\n")
             if line.startswith("FAIL  "):
-                fails.append(line[6 : 7 + MESSAGE_CAP])
+                fails.append(strip_suite(line[6 : 7 + MESSAGE_CAP]))
             elif any(mark in line for mark in ENGINE_ERRORS):
                 if len(errors) < 6:
                     errors.append(line[:STORED_CAP])
@@ -400,6 +441,8 @@ def trim_log(log: Path) -> None:
 def judge(run: Record, baseline_fails: set[str]) -> Record:
     new = [f for f in run["fails"] if f not in baseline_fails]
     errored = (run["exit"] != 0 or not run["finished"] or run["timed_out"]) and not new
+    if any(LOAD_FAILED in f for f in new):
+        return {"verdict": "broken", "new_fails": new}
     return {"verdict": "fail" if new else ("error" if errored else "pass"), "new_fails": new}
 
 
@@ -441,7 +484,7 @@ class Driver:
             judged = judge(run, set())
             # A baseline that fails checks is allowed (its FAIL lines are subtracted); one with no
             # check failure that still errored, hung or left no closing line says nothing.
-            if judged["verdict"] == "error":
+            if judged["verdict"] in ("error", "broken"):
                 raise Refusal(
                     "the baseline of {} is broken (exit {}, finished {}, errors {})".format(
                         suite, run["exit"], run["finished"], run["errors"][:2]
@@ -460,7 +503,11 @@ class Driver:
             self.worktree, suite, self.logs / (f"{job_id}--{suite}.log"), self.timeout_for(suite), self.max_other
         )
         judged = judge(run, set(base["fails"]))
-        funcs = sorted({self.attribution.function_of(suite, m) for m in judged["new_fails"]})
+        funcs = (
+            []
+            if judged["verdict"] == "broken"
+            else sorted({self.attribution.function_of(suite, m) for m in judged["new_fails"]})
+        )
         return {
             "verdict": judged["verdict"],
             "wall": run["wall"],
@@ -493,7 +540,9 @@ class Driver:
                 (self.worktree / name).write_text(text)
             for suite in named:
                 record["named"][suite] = self.one_suite(job["id"], suite)
-            failed = any(r["verdict"] == "fail" for r in record["named"].values())
+                if record["named"][suite]["verdict"] == "broken":
+                    break
+            failed = any(r["verdict"] in ("fail", "broken") for r in record["named"].values())
             if job["then_all"] and not failed:
                 for suite in [s for s in all_suites(self.worktree) if s not in named]:
                     record["elsewhere"][suite] = self.one_suite(job["id"], suite)
@@ -503,7 +552,9 @@ class Driver:
             revert(self.worktree, files)
             self.marker.unlink(missing_ok=True)
         verdicts = [r["verdict"] for r in [*record["named"].values(), *record["elsewhere"].values()]]
-        if any(r["verdict"] == "fail" for r in record["named"].values()):
+        if "broken" in verdicts:
+            record["outcome"] = "broken"
+        elif any(r["verdict"] == "fail" for r in record["named"].values()):
             record["outcome"] = "caught-named"
         elif any(r["verdict"] == "fail" for r in record["elsewhere"].values()):
             record["outcome"] = "caught-elsewhere"
@@ -566,6 +617,12 @@ def main(argv: list[str]) -> int:
     except Refusal as refusal:
         print(f"tools/mutation-run.py: {refusal}", file=sys.stderr)
         return 2
+    except KeyboardInterrupt:
+        print(
+            "tools/mutation-run.py: interrupted; the run's process group is ended and the worktree reverted",
+            file=sys.stderr,
+        )
+        return 130
     return 0
 
 

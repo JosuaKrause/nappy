@@ -2,6 +2,7 @@
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,17 @@ if [ "$1" = test_thing.gd ] && grep -q 'return 2' src/*.gd; then fail "thing ret
 if [ "$1" = test_thing.gd ] && grep -q 'return 5' src/*.gd; then
     printf 'FAIL  thing returns 5 (got %s)\\n' "$(head -c 3000000 /dev/zero | tr '\\0' 'x')"
     echo "3 checks, 1 failures"; exit 1
+fi
+if [ "$1" = test_thing.gd ] && grep -q 'return 7' src/*.gd; then
+    echo "-- test_thing.gd  LOAD FAIL"; echo "SCRIPT ERROR: Parse Error: nope"
+    echo "FAIL  res://tests/test_thing.gd failed to load (parse error or missing script)"
+    echo "0 checks, 1 failures"; exit 1
+fi
+if [ "$1" = test_thing.gd ] && grep -q 'return 8' src/*.gd; then
+    fail "test_thing.gd: thing returns 8 (got 8, want 1)"
+fi
+if [ "$1" = test_thing.gd ] && grep -q 'return 9' src/*.gd; then
+    sleep 300 & echo "$$ $!" >> "$MUTATION_STUB_PIDS"; wait
 fi
 if [ "$1" = test_other.gd ] && grep -q 'return 3' src/*.gd; then fail "other saw 3 (got 3)"; fi
 if [ "$1" = test_other.gd ] && grep -q 'return 6' src/*.gd; then
@@ -195,6 +207,87 @@ class MutationRunTests(unittest.TestCase):
         record = self.s.record("big")["named"]["test_thing.gd"]
         self.assertEqual(record["funcs"], ["test_returns"])
         self.assertLessEqual(len(record["fails"][0]), 300)
+
+    def test_a_script_that_fails_to_load_is_broken_not_a_kill_and_ends_the_job(self) -> None:
+        self.s.mutate([job("load", "return 7", ["test_thing", "test_other"], then_all=True)])
+        record = self.s.record("load")
+        self.assertEqual(record["outcome"], "broken")
+        self.assertEqual(record["caught_by"], {})
+        self.assertEqual(list(record["named"]), ["test_thing.gd"], "no later suite ran")
+        self.assertEqual(self.s.runs().count("test_other.gd"), 1, "only its baseline")
+        self.assertTrue(self.s.clean())
+
+    def test_a_fail_line_with_the_suite_before_the_message_is_attributed_the_same(self) -> None:
+        self.s.mutate([job("pre", "return 8", ["test_thing"])])
+        self.assertEqual(self.s.record("pre")["caught_by"], {"test_thing.gd": ["test_returns"]})
+
+    def interrupt(self, sig: signal.Signals) -> subprocess.Popen[str]:
+        pids = self.s.log.with_name("pids.txt")
+        self.s.jobs.write_text(json.dumps([job("slow", "return 9", ["test_thing"])]))
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                str(TOOL),
+                "--worktree",
+                str(self.s.worktree),
+                "--jobs",
+                str(self.s.jobs),
+                "--results",
+                str(self.s.results),
+                "--max-other",
+                "99",
+            ],
+            env={**os.environ, "MUTATION_STUB_LOG": str(self.s.log), "MUTATION_STUB_PIDS": str(pids)},
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        deadline = time.time() + 60
+        while not (pids.exists() and pids.read_text().strip()) and time.time() < deadline:
+            time.sleep(0.1)
+        self.assertTrue(pids.exists(), "the slow suite started")
+        proc.send_signal(sig)
+        _, err = proc.communicate(timeout=60)
+        self.assertNotIn("Traceback", err)
+        for pid in (int(p) for p in pids.read_text().split()):
+            with self.assertRaises(ProcessLookupError, msg=f"process {pid} still alive"):
+                for _ in range(50):
+                    os.kill(pid, 0)
+                    time.sleep(0.1)
+        self.assertTrue(self.s.clean())
+        self.assertIn("return 1", (self.s.worktree / "src/once.gd").read_text())
+        self.assertNotIn("slow", json.loads(self.s.results.read_text())["jobs"])
+        return proc
+
+    def test_sigint_ends_the_run_group_reverts_and_prints_no_traceback(self) -> None:
+        self.assertEqual(self.interrupt(signal.SIGINT).returncode, 130)
+
+    def test_sigterm_ends_the_run_group_and_reverts(self) -> None:
+        self.assertEqual(self.interrupt(signal.SIGTERM).returncode, 143)
+
+    def test_a_jobs_file_with_a_missing_field_or_unknown_key_is_refused_before_any_run(self) -> None:
+        cases: dict[str, dict[str, Any]] = {
+            "typo": {
+                "id": "typo",
+                "file": "src/once.gd",
+                "old": "return 1",
+                "new": "x",
+                "suites": ["test_thing"],
+                "then-all": True,
+            },
+            "half": {"id": "half", "file": "src/once.gd", "suites": ["test_thing"]},
+            "editkey": {
+                "id": "editkey",
+                "edits": [{"file": "src/once.gd", "old": "return 1", "nwe": "x"}],
+                "suites": ["test_thing"],
+            },
+        }
+        for name, bad in cases.items():
+            done = self.s.mutate([job("fine", "return 2", ["test_thing"]), bad])
+            self.assertEqual(done.returncode, 2, name)
+            self.assertIn(f"job {name}:", done.stderr)
+            self.assertNotIn("Traceback", done.stderr)
+            self.assertEqual(self.s.runs(), [], name)
+            self.assertTrue(self.s.clean())
 
     def test_check_validates_the_jobs_and_runs_nothing(self) -> None:
         done = self.s.mutate(
