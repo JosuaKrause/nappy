@@ -28,7 +28,7 @@ And the method of the audit is written as a project skill, so the audit can be r
 1. `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
 2. `a-missing-rule-in-writing-tests.md`, the five kinds of restatement the first run found that the rule list does not name (the filer's proposal, not asked for; see below).
 3. `hold-the-city-and-events-survivors.md`, the 14 survivors of the city and events overlap steps never run against the whole suite (the filer's reading, not asked for).
-4. `a-mutation-driver-tool.md` and `test-churn-leaves-a-programme-out.md`, the tools the first run showed the audit needs (the driver is owed under woolly-finch 23; the other is the filer's proposal, not asked for).
+4. `a-mutation-driver-tool.md`, the tool the first run showed the audit needs (it is owed under woolly-finch 23).
 
 **Proposed, not asked for** (the filer's, open to the player's overturn):
 - **The report saves the hand pairings to a file, and a `--pairs` flag of `tools/test-churn.py` reads it**, so the next run pairs the unpaired suites as the first did: the reviewer's suggestion on the skill's pull request.
