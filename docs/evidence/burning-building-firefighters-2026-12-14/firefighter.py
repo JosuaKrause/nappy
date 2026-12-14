@@ -46,7 +46,7 @@ COAT, SLEEVE, TROUSERS = "45444c", "3b3a42", "3a3942"
 BAND = "cdea2c"  # the bright yellow-green on the coat, the sleeves, the legs and the helmet
 HELMET, HOOD, GLOVE, BOOT = "2c2b31", "232228", "a5875c", "221f28"
 BOTTLE, VALVE, HARNESS, SHIELD = "c6c9c2", "55565a", "29282e", "9c3a2e"
-HOSE, EMPTY, COUPLING, NOZZLE, WOUND = "e6dcc0", "cdbf98", "8f9498", "c23a2c", "948760"
+HOSE, EMPTY, COUPLING, NOZZLE = "e6dcc0", "cdbf98", "8f9498", "c23a2c"
 POLE, HOOK, AX = "b98f52", "b9bec2", "c23a2c"
 LINE = man.LINE
 # The sleeves, the legs, the shoes and the hands are the policeman's shapes and read their colors from his script.
@@ -138,25 +138,30 @@ def leaning_on_it(stance):
 
 
 def hauling(frame):
-    """He walks out with the end of the hose in his right hand, and the flat hose trails from it over the ground."""
+    """He lays the hose: its end in his right hand, and the rest comes down to the ground close behind his heels."""
     stance = walking(frame)
     stance = grips(stance, {"R": in_his_frame(stance, 3.6, -7.6, 16.4)})
     hand = stance["R"]["hand"]
-    ground = [(-22.0, -5.6, FLAT[1]), (-16.0, -7.2, FLAT[1]), (-10.0, -8.0, 2.4)]
+    ground = [(-13.0, -1.5, FLAT[1]), (-9.5, -5.0, FLAT[1] + 0.6), (-6.4, -7.8, 4.6)]
     return stance | {
-        "hose": np.array([*ground, (-3.0, -8.2, up(11.0)), hand]),
+        "hose": np.array([*ground, (-2.2, -8.2, up(11.5)), hand]),
         "nozzle": (hand, hand + 6.4 * man.unit((1.0, 0.0, 0.3))),
     }
 
 
-ROLL = 6.2  # the radius of the hose rolled up
+BACK = 3  # the pictures of the second man stepping back from the first, who has the end now
+NEARER = 15.2  # how much nearer to him he stands when both have it, on the ground
 
 
-def with_the_roll(frame):
-    """He walks with the rolled hose against his right side, his arm round it."""
-    stance = walking(frame)
-    middle = in_his_frame(stance, 1.6, -8.6, 15.6)
-    return grips(stance, {"R": middle + (2.6, -1.4, -3.4)}) | {"roll": (middle, np.array((0.0, 1.0, 0.0)), ROLL)}
+def stepping_back(frame):
+    """Both hands on the empty hose as when he holds it in his place. What lies between him and the first man grows
+    with each step, and its end stays where the first man's piece begins."""
+    stance = walking(BACK - frame)
+    rear, front = in_his_frame(stance, 1.6, -6.8, 16.4), in_his_frame(stance, 8.2, -5.0, 16.6)
+    path = [(-20.0, -6.0, FLAT[1]), (-14.5, -7.0, FLAT[1]), (-7.0, -7.6, up(9.0)), rear, front]
+    end = 26.0 - NEARER * (1.0 - frame / BACK)
+    path += [(8.6 + 0.37 * (end - 8.6), -5.4, up(8.0)), (end - 0.28 * (end - 8.6), -5.7, 1.6), (end, -6.0, FLAT[1])]
+    return grips(stance, {"R": rear, "L": front}) | {"hose": np.array(path)}
 
 
 AX_LONG, AX_HELD = 23.0, 15.0
@@ -187,8 +192,8 @@ MADE = {
     "second": ("hose", PULL, second, ("side", "back_diagonal", "back")),
     "lead_flat": ("the empty nozzle", 1, lead, ("back_diagonal",)),
     "second_flat": ("the empty hose", 1, second, ("back_diagonal",)),
-    "hauling": ("the empty nozzle", FRAMES, hauling, ("back_diagonal",)),
-    "with_the_roll": ("the roll", FRAMES, with_the_roll, ("back_diagonal",)),
+    "hauling": ("the hose he lays", FRAMES, hauling, ("side", "back_diagonal", "back")),
+    "stepping_back": ("the empty hose", BACK, stepping_back, ("back_diagonal",)),
     "hook": ("hook", FRAMES, lambda frame: with_the_hook(walking(frame)), ("side", "back_diagonal")),
     "ax": ("ax", FRAMES, lambda frame: with_the_ax(walking(frame)), ("side", "back_diagonal")),
     "ax_standing": (
@@ -556,32 +561,14 @@ def hose(ends, flat=False):
 
     def laid(stance):
         if flat:
-            low, wide = np.where(metal, 1.2, FLAT[1]), np.where(metal, 1.5, FLAT[0])
+            # In his hands it bulges a little, where on the ground it lies flat.
+            low, wide = np.where(metal, 1.2, 0.85), np.where(metal, 1.5, FLAT[0])
             return tube(spline(stance["hose"], count), low, wide)
         return tube(spline(stance["hose"], count), thick, thick, (0.0, 0.0, 1.0))
 
     colors = painted((count - 1, AROUND), EMPTY if flat else HOSE)
     lay(colors, metal[1:, None] & metal[:-1, None], COUPLING)
     return Surface("hose", "hose", laid, colors, 0.8, 0.1)
-
-
-def roll(name="roll", group="roll", told=None):
-    """The hose rolled up, its windings seen on its two faces: its middle, the way through it, and its radius."""
-
-    def ends(stance):
-        middle, way, _far = told or stance["roll"]
-        return middle - 1.9 * way, middle + 1.9 * way
-
-    def laid(stance):
-        far = (told or stance["roll"])[2]
-        shape = filled([(0.0, 0.1), (0.0, 1.0), (1.0, 1.0), (1.0, 0.1)], 24)
-        return turned(ends, shape * (1.0, far))(stance)
-
-    out = np.abs(np.linspace(0.0, 3.0, 73)[:-1] + 1.0 / 48.0 - 1.5) - 0.5  # 0 at the edge of a face, 1 in its middle
-    colors = painted((72, AROUND), EMPTY)
-    lay(colors, ((out > 0.28) & (out < 0.42))[:, None], WOUND)
-    lay(colors, (out > 0.72)[:, None], WOUND)
-    return Surface(name, group, laid, colors, 0.85, 0.1)
 
 
 def nozzle():
@@ -689,7 +676,7 @@ HOLDS = {
     "hose": lambda: [hose((0, 1))],
     "the empty nozzle": lambda: [hose((0,), flat=True), *nozzle()],
     "the empty hose": lambda: [hose((0, 1), flat=True)],
-    "the roll": lambda: [roll()],
+    "the hose he lays": lambda: [hose((), flat=True), *nozzle()],
     "hook": lambda: pole(),
 }
 
@@ -707,43 +694,35 @@ def dressed(holds):
 # ------------------------------------------------------------- the hose on the ground ---
 
 
-PIECES = 8  # the hose on the ground comes into view, and fills, in so many steps
-
-
 def hose_on_the_ground(scene, out):
-    """The hose along the ground, as `layout.json` lays it, from the second man to the truck: flat as it is rolled
-    out, round when it is full, and the roll at each of its stops on the way, all on one canvas with one anchor, the
+    """The hose along the ground, as `layout.json` lays it, from the second man to the truck: round when it is full,
+    and flat as it is laid out, which goes on to behind the first man, both on one canvas with one anchor, the
     truck's middle. The game draws the ground from straight above and its figures from the side, so a way on the
     ground is as long north as it is east, and only the hose's roundness and the end that rises are seen as he is."""
-    points = np.array(json.loads((HERE / "layout.json").read_text())["hose"]["points"], dtype=float)
-    path = np.stack([points[:, 0], -points[:, 1] / man.DOWN, up(points[:, 2])], axis=1)
-    count = 700
-    # Even steps on the picture, so that its bends are as smooth going north as going east.
-    flat = path * (1.0, man.DOWN, man.UPRIGHT)
-    line = spline(flat, count, 0.7) / (1.0, man.DOWN, man.UPRIGHT)
-    metal = np.zeros(count, dtype=bool)
-    metal[:14] = metal[-18:] = True
-    colors = {name: painted((count - 1, AROUND), color) for name, color in (("hose_lying", HOSE), ("hose_flat", EMPTY))}
-    for paint in colors.values():
-        lay(paint, metal[1:, None], COUPLING)
-    full, above = HOSE_ROUND + 0.3 * metal, np.array((0.0, 0.0, 1.0))
-    low, wide = np.where(metal, 1.1, FLAT[1]), np.where(metal, 1.5, FLAT[0])
-    grids = {
-        "hose_lying": tube(line + HOSE_ROUND * above, full, full, above),
-        "hose_flat": tube(line + low[:, None] * above, wide, low, above),
+    told = json.loads((HERE / "layout.json").read_text())["hose"]
+    count, above = 700, np.array((0.0, 0.0, 1.0))
+
+    def laid(points):
+        points = np.array(points, dtype=float)
+        path = np.stack([points[:, 0], -points[:, 1] / man.DOWN, up(points[:, 2])], axis=1)
+        # Even steps on the picture, so that its bends are as smooth going north as going east.
+        return spline(path * (1.0, man.DOWN, man.UPRIGHT), count, 0.7) / (1.0, man.DOWN, man.UPRIGHT)
+
+    lines = {
+        "hose_lying": laid(told["points"]),
+        "hose_flat": laid([[*told["up to the first man"], 0], *told["points"]]),
     }
-    made = {
-        name: [Surface("hose", "hose", lambda _s, g=grid: g, colors[name], 0.8, 0.1)] for name, grid in grids.items()
-    }
-    gone = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(line * (1.0, man.DOWN, 1.0), axis=0), axis=1))])
-    for n in range(PIECES):
-        share = n / PIECES
-        at = int(np.searchsorted(gone, share * gone[-1]))
-        ahead = man.unit((line[min(at + 12, count - 1)] - line[max(at - 12, 0)]) * (1.0, man.DOWN, 0.0))
-        radius = 1.8 + (ROLL - 2.6) * math.sqrt(1.0 - share)
-        told = (line[at] * (1.0, 1.0, 0.0) + radius * above, np.cross(above, ahead), radius)
-        made[f"hose_roll_{n}"] = [roll("hose roll", "hose", told)]
-        grids[f"hose_roll_{n}"] = made[f"hose_roll_{n}"][0].laid(None)
+    made, grids = {}, {}
+    for name, line in lines.items():
+        full, metal = name == "hose_lying", np.zeros(count, dtype=bool)
+        metal[-18:] = True
+        metal[:14] = full  # the flat one ends in the piece that he has in his hands
+        colors = painted((count - 1, AROUND), HOSE if full else EMPTY)
+        lay(colors, metal[1:, None], COUPLING)
+        thick = HOSE_ROUND + 0.3 * metal
+        wide, high = (thick, thick) if full else (np.where(metal, 1.5, FLAT[0]), np.where(metal, 1.1, FLAT[1]))
+        grids[name] = tube(line + np.broadcast_to(high, count)[:, None] * above, wide, high, above)
+        made[name] = [Surface("hose", "hose", lambda _s, g=grids[name]: g, colors, 0.8, 0.1)]
     points = np.concatenate([grid.reshape(-1, 3) for grid in grids.values()])
     xs, ys = points[:, 0], -(points[:, 1] * man.DOWN + points[:, 2] * man.UPRIGHT)
     left, top, right, bottom = (math.floor(v) for v in (xs.min() - 1, ys.min() - 1, xs.max() + 2, ys.max() + 2))
@@ -757,9 +736,11 @@ def hose_on_the_ground(scene, out):
         man.save(out / f"{name}.png", man.reduced(pixels, man.SCALE))
         man.save(out / f"{name}@{man.LARGE}x.png", man.reduced(pixels, man.SCALE // man.LARGE))
         shown.show(False)
-    along = line[np.searchsorted(gone, np.linspace(0.0, gone[-1], 121)).clip(0, count - 1)]
+    line = lines["hose_flat"]
+    gone = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(line * (1.0, man.DOWN, 1.0), axis=0), axis=1))])
+    along = line[np.searchsorted(gone, np.linspace(0.0, gone[-1], 241)).clip(0, count - 1)]
     seen_at = np.stack([along[:, 0], -(along[:, 1] * man.DOWN + along[:, 2] * man.UPRIGHT)], axis=1)
-    return {"canvas": canvas, "anchor": anchor, "pieces": PIECES, "line": np.round(seen_at, 1).tolist()}
+    return {"canvas": canvas, "anchor": anchor, "line": np.round(seen_at, 1).tolist()}
 
 
 def unseen():

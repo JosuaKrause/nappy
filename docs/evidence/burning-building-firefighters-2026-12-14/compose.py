@@ -318,9 +318,7 @@ def frames_page(path, man, work):
     kit.lay(page, work.hose, (4, len(rows) * cell[1] + 40))
     for n, picture in enumerate([*work.water, *work.rising]):
         kit.lay(page, picture, (120 + n * (picture.width + 6), len(rows) * cell[1] + 2))
-    for n, picture in enumerate([*work.flat, *work.full, *work.rolls]):
-        x, y = 740 + n % 12 * (picture.width + 6), len(rows) * cell[1] + 2 + n // 12 * 50
-        kit.lay(page, picture, (x, y))
+    kit.lay(page, work.flat, (740, len(rows) * cell[1] + 40))
     sheets.keep(page, path)
 
 
@@ -430,6 +428,27 @@ class Work:
         way = ("east", west + gone) if half == 0 else ("west", east - gone)
         return (way[1], y), "ax", way[0], math.floor(gone / CYCLE * FRAMES + 0.5) % FRAMES
 
+    def lying(self, picture, boxes):
+        """The parts of a picture of the hose that lie in these boxes, each a west, top, east and foot from the truck's
+        middle. What lies at the second man's feet is under him, and the rest over the truck's shadow."""
+        made = []
+        for down, (first, last) in ((-40, (-99, AT_HIS_FEET)), (13.5, (AT_HIS_FEET, 99))):
+            for west, top, east, foot in boxes:
+                box = [round(v) for v in (west, max(top, first), east, min(foot, last))]
+                across, up = self.hose_at
+                cut = (
+                    max(0, box[0] + across),
+                    max(0, box[1] + up),
+                    min(picture.width, box[2] + across),
+                    min(picture.height, box[3] + up),
+                )
+                if cut[0] < cut[2] and cut[1] < cut[3]:
+                    spot = (TRUCK[0] + cut[0] - across, TRUCK[1] + cut[1] - up)
+                    made.append(
+                        (TRUCK[1] + down, lambda s, part=picture.crop(cut), spot=spot: kit.stand(s, part, spot, (0, 0)))
+                    )
+        return made
+
     def things(self, seconds, loop, water=True):
         """Each as how far down it stands and how it is drawn, from the truck's middle."""
         x, y = TRUCK
@@ -448,13 +467,18 @@ class Work:
             )
         (px, py), pose, way, frame = self.pacing(seconds, loop)
         made.append((y + py, lambda s: self.man.draw(s, (x + px, y + py), pose, way, frame)))
-        made.append((y + 17, lambda s: kit.stand(s, self.hose, (x, y), self.hose_at)))
+        made += self.lying(self.hose, [WHOLE])
         if water:
             start = (x + self.water_from[0], y + self.water_from[1])
             # In front of the first man's hat and of her under it, as its first half is nearer than the front.
             shown = self.water[math.floor(seconds / loop * round(loop / 0.6) * len(self.water)) % len(self.water)]
             made.append((y + men["lead"]["at"][1] + 1, lambda s: kit.stand(s, shown, start, self.water_at)))
         return made
+
+
+WHOLE = (-99, -99, 99, 99)
+AT_HIS_FEET = -8  # the hose north of this lies at the second man's feet
+NOSE = -31  # west of this it goes round the truck's nose, and east of it along the truck
 
 
 def street(_x, y):
@@ -470,44 +494,100 @@ class Arrival(Work):
     """What happens between the truck's stop and the scene at work, as `layout.json` times it. It is drawn with the same
     pictures, in the same order by how far down each thing stands, and ends in the scene at work."""
 
-    GAITS = {  # what he walks in and the way he looks, up to each corner of his way
-        "lead": ("hauling", "north-west"),
-        "second": ("with_the_roll", "north-west"),
+    HIDDEN = {  # what each is in behind the truck, and the way he looks there
+        "lead": ("walk", "north-west"),
+        "second": ("walk", "north-west"),
         "standing": ("walk", "north"),
         "pacing": ("ax", "north-east"),
     }
+    HURRY = 100.0  # px a second, the second man on his longer way
+    TAKES, BOTH, STEP = 0.35, 0.4, 0.15  # seconds he needs to take the hose's end, both have it, and one step back
 
     def __init__(self, man):
         super().__init__(man)
-        told = man.report["hose on the ground"]
-        line, count = told["line"], told["pieces"]
-        self.flat = in_pieces(opened(man.folder / "hose_flat.png"), self.hose_at, line, count)
-        self.full = in_pieces(self.hose, self.hose_at, line, count)
-        self.rolls = [opened(man.folder / f"hose_roll_{n}.png") for n in range(count)]
+        self.flat = opened(man.folder / "hose_flat.png")
         self.rising = [opened(path) for path in sorted(man.folder.glob("water_rising_[0-9].png"))]
+        self.line = man.report["hose on the ground"]["line"][::-1]  # from the truck on
+        told = LAYOUT["arrival"]
         self.there = {
-            name: told["after"] + long(told["way"]) / WALK
-            for name, told in LAYOUT["arrival"].items()
-            if name in self.GAITS
+            name: told[name]["after"] + long(told[name]["way"]) / (self.HURRY if name == "second" else WALK)
+            for name in self.HIDDEN
         }
-        self.rolled = self.there["second"] + 0.15  # the second man lets go of the roll, and it runs to the truck
-        self.fills = self.rolled + count * 0.07 + 0.15
-        self.held = self.fills + count * 0.06  # the water is at the men
+        self.takes = self.there["second"]
+        self.lays = self.takes + self.TAKES
+        self.hands = self.lays + long(told["lays"]["way"]) / self.HURRY
+        self.backs = self.hands + self.BOTH
+        steps = len(man.report["spots"]["stepping_back"]["back_diagonal"]["hose ahead"])
+        self.there["second"] = self.backs + (steps - 1) * self.STEP
+        self.fills = self.there["second"] + 0.3
+        self.held = self.fills + 0.5  # the water is at the men
         self.climbs = self.held + 0.2
         self.done = self.climbs + len(self.rising) * 0.1
+        self.steps = steps
+        # How far along the hose its laid part comes when he has walked so many half pixels of it.
+        self.laid, so_far = [], 0
+        for n in range(math.ceil(long(told["lays"]["way"]) * 2) + 1):
+            (px, py), direction = walked(told["lays"]["way"], n / 2)
+            view = DIRECTIONS[direction][0].removesuffix("_west")
+            ex, ey = self.man.report["spots"]["hauling"][view]["hose behind"]
+            end = (px - ex if direction != "north" else px + ex, py + ey)
+            near = range(so_far, min(len(self.line), so_far + 60))
+            so_far = min(near, key=lambda k: math.dist(self.line[k], end))
+            self.laid.append(so_far)
 
-    def walking(self, name, t):
-        """Where he is on his way and which picture he is in, or nothing before he starts and once he is there."""
-        gone = (t - LAYOUT["arrival"][name]["after"]) * WALK
-        if gone < 0.0 or t >= self.there[name]:
-            return None
-        pose, direction = self.GAITS[name]
-        return (
-            along(LAYOUT["arrival"][name]["way"], gone),
-            pose,
-            direction,
-            math.floor(gone / CYCLE * FRAMES + 0.5) % FRAMES,
-        )
+    def second(self, t):
+        """Where the second man is, his picture, and whether the truck is before him."""
+        told, (hx, hy) = LAYOUT["arrival"], LAYOUT["men"]["second"]["at"]
+        if t < self.takes:
+            gone = (t - told["second"]["after"]) * self.HURRY
+            at, direction = walked(told["second"]["way"], gone)
+            # Until he is past the truck's nose the truck is before him.
+            behind = gone < long(told["second"]["way"][:4])
+            return at, ("walk", direction, stepped(gone)), behind
+        if t < self.lays:
+            return told["second"]["way"][-1], ("standing", "north", 0), False
+        if t < self.hands:
+            gone = (t - self.lays) * self.HURRY
+            at, direction = walked(told["lays"]["way"], gone)
+            return at, ("hauling", direction, stepped(gone)), False
+        n = 0 if t < self.backs else 1 + math.floor((t - self.backs) / self.STEP + 1e-6)
+        if n < self.steps:
+            (fx, fy), left = told["lays"]["way"][-1], 1.0 - n / self.steps
+            return (hx + (fx - hx) * left, hy + (fy - hy) * left), ("stepping_back", "north-west", n), False
+        return (hx, hy), ("second_flat" if t < self.held else "second", "north-west", 0), False
+
+    def joint(self, t):
+        """Where the hose on the ground goes over into the piece in the second man's hands."""
+        (x, y), (pose, *_how), _behind = self.second(t)
+        ex, ey = self.man.report["spots"][pose]["back_diagonal"]["hose behind"]
+        return x - ex, y + ey
+
+    def man_at(self, name, t, loop):
+        """The same for any of them."""
+        if name == "second":
+            return self.second(t)
+        told, men = LAYOUT["arrival"][name], LAYOUT["men"][name]
+        if t < self.there[name]:
+            gone = (t - told["after"]) * WALK
+            at = along(told["way"], gone)
+            return at, (*self.HIDDEN[name], stepped(gone)), at[1] > OUT
+        if name == "pacing":
+            at, *how = self.pacing(t - self.there[name], loop)
+            return at, how, False
+        if name == "lead" and t < self.held:
+            # His hands are empty until the second man has brought him the end.
+            return men["at"], ("standing" if t < self.hands else "lead_flat", men["facing"], 0), False
+        return men["at"], (men["pose"], men["facing"], 0), False
+
+    def uncovered(self, share):
+        """The boxes that show the hose from the truck on, up to this place of its line: first down from the truck's
+        side, then along the truck, then round its nose and up to the men."""
+        x, y = self.line[share]
+        if y < 12 and x > -4:
+            return [(-4, -99, 99, y)]
+        if x >= NOSE:
+            return [(min(x, -4), -99, 99, 99)]
+        return [(NOSE, -99, 99, 99), (-99, y, NOSE, 99)]
 
     def behind_the_truck(self, scene, at, pose, direction, frame):
         """Him before he is past the truck's far side: nothing of him is drawn lower than the truck's body."""
@@ -521,33 +601,32 @@ class Arrival(Work):
         if t >= max(self.done, *self.there.values()):
             return None
         (x, y), made = TRUCK, []
-        for name in self.GAITS:
-            told, walking = LAYOUT["men"][name], self.walking(name, t)
+        for name in self.HIDDEN:
             if t < LAYOUT["arrival"][name]["after"]:
                 continue
-            if walking:
-                (ax, ay), *how = walking
-                if ay > OUT:
-                    # He is drawn before the truck, so that it covers him.
-                    made.append((y + OUT, lambda s, at=(x + ax, y + ay), how=how: self.behind_the_truck(s, at, *how)))
-                else:
-                    made.append((y + ay, lambda s, at=(x + ax, y + ay), how=how: self.man.draw(s, at, *how)))
-            elif name == "pacing":
-                (px, py), pose, way, frame = self.pacing(t - self.there[name], loop)
-                made.append((y + py, lambda s, at=(x + px, y + py), how=(pose, way, frame): self.man.draw(s, at, *how)))
+            (ax, ay), how, behind = self.man_at(name, t, loop)
+            if behind:
+                # He is drawn before the truck, so that it covers him.
+                draw = lambda s, at=(x + ax, y + ay), how=how: self.behind_the_truck(s, at, *how)  # noqa: E731
+                made.append((y + min(ay, OUT), draw))
             else:
-                empty = name != "standing" and t < self.held
-                how = (f"{told['pose']}_flat" if empty else told["pose"], told["facing"], 0)
-                at = (x + told["at"][0], y + told["at"][1])
-                made.append((at[1], lambda s, at=at, how=how: self.man.draw(s, at, *how)))
-        count = len(self.flat)
-        out, full = math.floor((t - self.rolled) / 0.07), math.floor((t - self.fills) / 0.06)
-        for n in range(min(count, max(0, out))):
-            # The water comes from the truck, where the last piece is.
-            shown = self.full[n] if count - n <= full else self.flat[n]
-            made.append((y + 17, lambda s, shown=shown: kit.stand(s, shown, (x, y), self.hose_at)))
-        if t >= self.there["second"] and out < count:
-            made.append((y + 17, lambda s, n=max(0, out): kit.stand(s, self.rolls[n], (x, y), self.hose_at)))
+                # Beside the nose he walks over the hose that he lays, and the truck's shadow falls on neither.
+                down = max(ay, 14.0) if ay > AT_HIS_FEET and ax < NOSE else ay
+                made.append((y + down, lambda s, at=(x + ax, y + ay), how=how: self.man.draw(s, at, *how)))
+        last = len(self.line) - 1
+        if t >= self.lays:
+            laid = self.laid[min(len(self.laid) - 1, math.floor((t - self.lays) * self.HURRY * 2))]
+            if t >= self.backs:
+                # He takes it up again as he steps back, as far as the end of the piece in his hands.
+                ends = self.joint(t)
+                laid = min(range(last + 1), key=lambda k: math.dist(self.line[k], ends))
+            if t < self.held:
+                made += self.lying(self.flat, self.uncovered(laid))
+        if t >= self.held:
+            made += self.lying(self.hose, [WHOLE])
+        elif t >= self.fills:
+            # The water comes from the truck.
+            made += self.lying(self.hose, self.uncovered(round((t - self.fills) / (self.held - self.fills) * last)))
         if t >= self.climbs:
             n = math.floor((t - self.climbs) / 0.1)
             loops = self.water[(n - len(self.rising)) % len(self.water)]
@@ -570,17 +649,19 @@ def along(way, gone):
     return tuple(way[-1])
 
 
-def in_pieces(picture, anchor, line, count):
-    """A picture of the hose cut along its length, each pixel in the piece whose part of the hose is nearest to it."""
-    made = [Image.new("RGBA", picture.size) for _ in range(count)]
-    for y in range(picture.height):
-        for x in range(picture.width):
-            dot = picture.getpixel((x, y))
-            if dot[3]:
-                spot = (x + 0.5 - anchor[0], y + 0.5 - anchor[1])
-                nearest = min(range(len(line)), key=lambda n: math.dist(line[n], spot))
-                made[min(count - 1, nearest * count // len(line))].putpixel((x, y), dot)
-    return made
+def walked(way, gone):
+    """Where somebody is on his way, and the direction of the eight that he goes in there."""
+    at, left = along(way, gone), gone
+    for a, b in itertools.pairwise(way):
+        if left <= math.dist(a, b) or b == way[-1]:
+            turn = round(math.atan2(b[1] - a[1], b[0] - a[0]) / (math.pi / 4)) % 8
+            return at, ("east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east")[turn]
+        left -= math.dist(a, b)
+    return at, "north"
+
+
+def stepped(gone):
+    return math.floor(gone / CYCLE * FRAMES + 0.5) % FRAMES
 
 
 class Scene:
@@ -693,7 +774,9 @@ def arrival_clip(path, scene, loop, ms):
         "the truck stops after": -STOPS,
         "and then, in seconds": {
             **{f"the {name} one is in his place": round(at, 1) for name, at in scene.work.there.items()},
-            "the roll runs": round(scene.work.rolled, 1),
+            "the second one takes the end of the hose": round(scene.work.takes, 1),
+            "both have it": round(scene.work.hands, 1),
+            "he steps back": round(scene.work.backs, 1),
             "the hose fills": round(scene.work.fills, 1),
             "the water climbs": round(scene.work.climbs, 1),
             "it is at the window": round(scene.work.done, 1),
@@ -708,16 +791,20 @@ def arrival_strip(path, scene, loop):
     steps = (
         (-0.35, "The truck comes"),
         (0.62, "It stands; the first man comes"),
-        (1.0, "He has the end of the hose"),
-        (1.5, "The second has the rest, rolled up"),
-        (work.rolled + 0.3, "The roll runs to the truck; the third"),
-        (work.fills + 0.3, "The hose fills; the fourth has the ax"),
-        (work.climbs + 0.15, "The water climbs"),
-        (work.done + 1.6, "All four are at work"),
+        (work.takes - 0.35, "The second goes round the nose"),
+        (work.takes + 0.2, "He takes the end of the hose"),
+        (work.lays + 0.3, "He lays it as he walks"),
+        (work.hands - 0.25, "Round the nose to the first man"),
+        (work.hands + 0.2, "Behind him: both have it"),
+        (work.there["second"] + 0.1, "He steps back; the first has it"),
+        (work.climbs + 0.15, "It is full, and the water climbs"),
+        (work.there["pacing"] + 3.3, "All four are at work"),
     )
     margin, gap, head = 16, 10, 26
     wide, high = size[0] * ZOOM, size[1] * ZOOM
-    page = Image.new("RGB", (2 * margin + 2 * wide + gap, 2 * margin + 4 * (high + head + gap) - gap), sheets.PAPER)
+    page = Image.new(
+        "RGB", (2 * margin + 2 * wide + gap, 2 * margin + len(steps) // 2 * (high + head + gap) - gap), sheets.PAPER
+    )
     pen = ImageDraw.Draw(page)
     for n, (t, words) in enumerate(steps):
         x, y = margin + n % 2 * (wide + gap), margin + n // 2 * (high + head + gap)
@@ -752,7 +839,7 @@ def hidden(man, truck):
                 left.paste(0, (0, (y + UNDERSIDE) * ZOOM, left.width, left.height))
             return sum(left.histogram()[9:]) // ZOOM**2
 
-        for name, (pose, direction) in Arrival.GAITS.items():
+        for name, (pose, direction) in Arrival.HIDDEN.items():
             dx, dy = LAYOUT["arrival"][name]["way"][0]
             if heading == "east":
                 dx, direction = -dx, MIRRORED[direction]
@@ -815,7 +902,7 @@ def cost(man, work):
         made[pose] = weight([picture for view in views for picture, _anchor in view])
     made |= {
         "the hose on the ground": weight([work.hose]),
-        "the hose coming": weight([*work.flat, *work.full, *work.rolls]),
+        "the flat hose on the ground": weight([work.flat]),
         "the water": weight([*work.water, *work.rising]),
     }
     scene = [man.still(pose, "back_diagonal", frame)[0] for pose in ("lead", "second") for frame in range(PULL)]
@@ -827,14 +914,13 @@ def cost(man, work):
         *work.water,
     ]
     made["what the scene alone needs"] = weight(scene)
-    more = [
-        man.still(pose, "back_diagonal", n)[0] for pose in ("hauling", "with_the_roll", "ax") for n in range(FRAMES)
-    ]
-    more += [man.still("walk", "back", frame)[0] for frame in range(FRAMES)]
-    more += [man.still(pose, "back_diagonal")[0] for pose in ("lead_flat", "second_flat")]
-    hose = [*work.flat, *work.full, *work.rolls]
-    parts = {"what the arrival adds": more + hose + work.rising}
-    parts |= {"of it the men": more, "of it the hose, flat and full in pieces, and its roll": hose}
+    walks = [("walk", view) for view in ("side", "front_diagonal", "back_diagonal", "back")]
+    walks += [("ax", "back_diagonal"), *(("hauling", view) for view in ("side", "back_diagonal", "back"))]
+    more = [man.still(pose, view, n)[0] for pose, view in walks for n in range(FRAMES)]
+    more += [man.still("stepping_back", "back_diagonal", n)[0] for n in range(work.steps)]
+    more += [man.still(pose, "back_diagonal")[0] for pose in ("standing", "lead_flat", "second_flat")]
+    parts = {"what the arrival adds": [*more, work.flat, *work.rising]}
+    parts |= {"of it the men": more, "of it the flat hose": [work.flat]}
     parts |= {"of it the water climbing": work.rising}
     made["everything"] = {
         name: round(sum(one[name] for one in made.values()) - weight(scene)[name], 1) for name in weight(scene)

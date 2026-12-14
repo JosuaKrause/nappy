@@ -3,19 +3,21 @@
 Evidence for the firefighters the player asked for. To the offer "A few of them, plus a hose from the truck to the building,
 would bring the scene to life. Would you like that as a next step?" the player answered in the inbox note #2272: "yes, we can
 add the fire fighters as well". Shown them, in the inbox note #2287: "I like the firefighters. how does the transition look like
-when the fire truck just arrives? is there one? do we avoid it by doing things off screen?", and of the tool one of them carries:
-"let's do the axe, it's more iconic". The game has no firefighter and no hose today. Nothing here is in the game, in `art/` or on an
-atlas page.
+when the fire truck just arrives? is there one? do we avoid it by doing things off screen?", and of the tool one of them
+carries: "let's do the axe, it's more iconic". Shown a first arrival, in which the hose rolled itself out: "the hose kind of
+magically appears. have one firefighter spawn in front of the car and move the path of the hose and then go behind the first one
+and only stepping back the first one has the hose end". The game has no firefighter and no hose today. Nothing here is in the
+game, in `art/` or on an atlas page.
 
 **Claim.** One model gives a firefighter who stands, walks, holds the hose and carries a tool, at the size the game draws a
 person, and who differs from the three men who chase her in every direction. Four of them, a hose and a stream of water fit
 between the parked fire truck and the burning front, and leave more of the sidewalk free along the front than she needs. They come
-out from behind the truck before her eyes, with the hose, and nobody appears in view.
+out from behind the truck before her eyes, one of them lays the hose by walking its way, and nobody appears in view.
 **Limits.** The scene is put together from the art as the game's code stands it, and not captured from a run. Daylight only,
 and the men have the oval shadow and no long one. The fire is the one the player said yes to, of
 `docs/evidence/burning-building-fire-2026-12-14/`, with the entrance alight; `scene-todays-fire.png` has today's. The truck is the
-model with the railed ladder. One run of `compose.py` puts another truck or fire in. That he reads as a firefighter at a glance
-is the builder's own judgment, and the player's to make.
+model with the railed ladder. One run of `compose.py` puts another truck or fire in. The player likes the firefighters;
+that the new arrival reads is the builder's own judgment, and the player's to make.
 
 ## What is in the folder
 
@@ -24,8 +26,8 @@ Every picture but the last row of `standing.png` is in the game's own pixels, at
 - `scene.png`, `scene.webp`: the fire, the truck at the curb, four men at work, and her passing along the front. To keep the clip
   small its fire changes every 400 ms, where its own pictures last 100, and the far side of the street is empty.
 - `scene-todays-fire.png`: the same with the fire the game draws today.
-- `arrival.webp`: the truck comes, stops, and they go to work. Its fire changes every 300 ms.
-  `arrival-steps.png`: eight moments of it.
+- `arrival.webp`: the truck comes, stops, and they go to work. Its fire changes every 400 ms.
+  `arrival-steps.png`: ten moments of it.
 - `ax-or-hook.png`: the question the player has answered, the ax over the long hook, walking and standing. No other
   picture has the hook.
 - `way.png`: the same ground with the way that is free for her and the ground each man takes.
@@ -33,7 +35,7 @@ Every picture but the last row of `standing.png` is in the game's own pixels, at
 - `walk.png`, `walk-straight.webp`, `walk-diagonal.webp`: the walk in the eight directions.
 - `poses.png`: the two men at the hose, and the man with the ax, walking and standing.
 - `apart.png`: beside the policeman, the guard and the robber, the modelled ones and today's drawings.
-- `frames.png`: all 140 pictures at the game's size.
+- `frames.png`: all 128 pictures at the game's size.
 - `firefighter.py`: the model, his poses, and the hose on the ground. `firefighters.blend`: four of him in a row, in coarser
   grids than the pictures are rendered from, to keep the file small. `water.py`: the stream. `layout.json`: where each man
   stands and how he gets there, how the hose lies and which window the water reaches. `compose.py`: the sheets, the scene and
@@ -72,43 +74,59 @@ and the hose, and are open:
   the first man to the end of the fourth man's walk, for as long as the truck stands.
 - **Cars** that meet the parked truck's nose stop 44 pixels short of it and turn round, and the turn takes 40 of those. The hose
   reaches 16 pixels beyond the nose, so a turning car can come over the outer 12 of them. The game would need the truck to count
-  as 16 pixels longer at its nose while the hose lies there. The hose stays out of the other lane.
+  as 16 pixels longer at its nose while the hose lies there. The hose lies clear of the other lane: its
+  edge is on the line between the two, 16 pixels from the truck's middle.
 
 ## How they arrive
 
 The truck is called when she sees the fire and drives in at 190 pixels a second, in view (`EventSpawner._summon_the_sighted_row()`),
-so the men's coming is seen too. Seconds after the stop, with everybody walking at 80 pixels a second:
+so the men's coming is seen too. The second man walks at 100 pixels a second, in a hurry, and the others at 80. Seconds after the
+stop:
 
 | | |
 |---|---|
-| 0.4 | the first man comes out from behind the truck, the nozzle and the end of the flat hose in his hand |
-| 1.0 | the second comes, the rest of the hose rolled up against his side |
-| 1.6, 1.8 | the two are in their places and take their stance |
-| 2.0 | the roll runs from the second man to the truck and lays the hose down behind it |
-| 1.7 to 2.4 | the third walks to the curb beside the truck |
-| 2.2 to 3.0 | the fourth walks to his place with the ax |
-| 2.7 | the hose fills, flat and then round, from the truck to the men |
-| 3.3 to 3.7 | the water climbs to the window |
+| 0.4 to 1.6 | the first man comes out from behind the truck and goes to his place, his hands empty |
+| 0.9 to 2.0 | the second comes out behind him and goes round the truck's nose to the side that faces the viewer |
+| 2.0 | he stands at the truck's side and takes the end of the hose there |
+| 2.4 to 3.1 | he walks back along the truck and round its nose, and the hose lies where he has walked |
+| 3.1 | he is up behind the first man, and both have it |
+| 3.5 to 3.8 | he steps back, the first man has the end, and the second is in his place behind him |
+| 3.2 to 3.9 | the third walks to the curb beside the truck |
+| 3.7 to 4.4 | the fourth walks to his place with the ax |
+| 4.1 | the hose fills, flat and then round, from the truck to the men |
+| 4.8 to 5.2 | the water climbs to the window |
 
-All of them keep to the curb's half of the sidewalk on the way too.
+On the sidewalk all of them keep to the curb's half. She can walk past the whole time.
 
-**The truck alone does not hide a man.** Its closed side is 30 rows of the picture high, with the street showing under it between
-the wheels, and he is 44 or 45. Wherever he is put behind it, at least 150 of his pixels show, for a truck heading west and one
-heading east. What hides him is one rule with it: **while he is behind the truck nothing of him is drawn lower than the truck's
-body.** He is put down 25 pixels south of the truck's middle, drawn before the truck and cut at the bottom of its body, and then
-no pixel of him shows, helmet, bottle, tool, hose and shadow, for either heading (`numbers.json`). He walks north from there, so
-his helmet comes up over the roof first, and the cut ends before his feet are past the truck. `compose.py` stops when a pixel of
-him shows where he is put down, with whatever truck it is given.
+**He comes round the nose, and not out of the cab.** The truck is 30 rows high and he is 44, so a door he fits through is taller
+than the truck, and one that he does not fit through would show him in pieces. Round the nose he is seen whole, in the walk he
+has, and the truck needs no new picture, whichever truck it is.
 
-**The hose comes into view in pieces.** The laid hose is cut along its length into eight, and one more is drawn every 0.07
-seconds behind the roll, which has a picture for each of the eight stops and gets smaller. The same eight pieces of the full
-hose take the flat ones' places from the truck on. Once it is full one picture stands for all of them. The hose does not trail
-behind the first man, as it starts at the truck's near side and he comes from the far one.
+**The truck alone does not hide a man.** Its closed side is 30 rows of the picture high, with the street showing under it
+between the wheels. Wherever he is put behind it, at least 150 of his pixels show, for a truck heading west and one heading
+east. What hides him is one rule with it: **while he is behind the truck nothing of him is drawn lower than the truck's body.**
+He is put down 25 pixels south of the truck's middle, drawn before the truck and cut at the bottom of its body, and then no
+pixel of him shows, helmet, bottle, tool and shadow, for either heading (`numbers.json`). He walks north from there, so his
+helmet comes up over the roof first, and the cut ends before his feet are past the truck. `compose.py` stops when a pixel of him
+shows where he is put down, with whatever truck it is given.
+
+**What that asks of the game**, as 25 pixels south of the truck's middle is the street on its other side, and the way north from
+there goes through the truck:
+
+- **He has no body until he is out**, whatever is decided about walking through a man. Cars and the crowd do not see him.
+- **He is drawn before the truck**, though by height he would come after it. Everything else keeps the order by height.
+- **The second man has none on the street either.** Along the truck he walks on the line between the lanes, and a car in the
+  other one passes 2 pixels from his middle. Or the cars of that lane wait for him, for about a second.
+
+**The hose is uncovered behind him.** It is one picture of the flat hose as it lies, and the game would show a growing part of it:
+first down from the truck's side, then along the truck, then round its nose. Three boxes do it, each growing one way, so the
+hose comes pixel by pixel and needs no pictures of its own on the way. What hangs from his hand to the ground belongs to his
+pictures and ends where the laid part begins. It fills the same way, with the round hose's picture over the flat one's.
 
 **When nobody sees it, it is skipped, and they are at work when she comes back.** Nothing of it is built. The code it would
 rest on: `EventInstance.has_parked()` says the truck stands, and `VisibleView.sees_any()` whether any of the ground from the first
 man to the fourth is in view at that moment. An event keeps its own age when its part of the city is put away and brought back
-(`EventInstance.save()` and `restore()`); the age at which it parked is kept nowhere today and would have to be. More than five
+(`EventInstance.save()` and `restore()`); the age at which it parked is kept nowhere today and would have to be. More than six
 seconds after that, or out of view at it, they are at work.
 
 ## Which fronts it fits
@@ -167,13 +185,13 @@ He carries no name, no letter and no number anywhere.
 - **The hose is cream**, a fire hose's usual color, and stands out on the dark street as well as on the sidewalk. It is three
   pieces that meet at couplings: one lies on the street in a bend from the truck's side round its nose, one goes through the
   second man's hands, and one through the first man's to the nozzle. The joints meet within 0.6 of a pixel (`numbers.json`).
-- **The piece on the ground is one picture that never changes.** The two others belong to the men's pictures, so the hose
-  moves with their hands.
-- **The water is a loop of six pictures**, in the blue and the dark blue line of the game's burst water main: narrow at the nozzle,
-  wider on its way, and breaking white at the window.
-- **On the screen the stream crosses her and the pram for about two thirds of a second as she passes.** In
-  the street it is over her head. It cannot miss her in the picture: it starts at his hands, lower than her head is drawn, and
-  ends at a window above her. What can be done is done: it is thinnest there, and no drop falls from it before it is past her.
+- **The piece on the ground is one picture that never changes** once it is full. The two others belong to the men's pictures, so
+  the hose moves with their hands.
+- **The water is a loop of six pictures**, in the blue and the dark blue line of the game's burst water main: narrow at the
+  nozzle, wider on its way, and breaking white at the window.
+- **On the screen the stream crosses her and the pram for about two thirds of a second as she passes.** In the street it is over
+  her head. It cannot miss her in the picture: it starts at his hands, lower than her head is drawn, and ends at a window above
+  her. What can be done is done: it is thinnest there, and no drop falls from it before it is past her.
 
 ## What it would cost in the game
 
@@ -181,25 +199,27 @@ With the ax, four bytes a pixel, each picture with the one clear pixel round it 
 
 | | Pictures | In memory |
 |---|---|---|
-| What the scene at work needs | 25 | 245 KiB |
+| What the scene at work needs | 25 | 244 KiB |
 | of these: the two men at the hose, each in one view | 8 | |
 | the man with the ax walking, and standing | 9 | |
 | the man who looks up | 1 | |
-| the hose on the ground, and the water | 7 | 139 KiB |
-| **What the arrival adds** | 62 | 237 KiB |
-| of these: the men walking out with the nozzle, with the roll, with the ax, and with nothing, 8 each | 32 | |
-| the two in their stance with the hose still flat | 2 | |
-| the hose in pieces, flat and full, and its roll | 24 | 12 KiB |
+| the hose on the ground, and the water | 7 | 138 KiB |
+| **What the arrival adds** | 75 | 404 KiB |
+| of these: the plain walk, in six of its eight directions | 32 | |
+| the walk with the end of the hose, in three | 24 | |
+| the walk with the ax on the diagonal | 8 | |
+| the second man stepping back | 3 | |
+| the two in their stance with the hose still flat, and the first with empty hands | 3 | |
+| the flat hose on the ground | 1 | 9 KiB |
 | the water climbing | 4 | 41 KiB |
-| Everything here: the walk in eight directions and the hose in five too | 140 | 752 KiB |
+| Everything here: the walk in eight directions and the hose in five too | 128 | 806 KiB |
 
-The men are nearly all of what the arrival adds. If all four walked out in the plain walk with
-empty hands, 16 pictures would do in place of the 32.
+The men are nearly all of what the arrival adds, and the plain walk is two fifths of that.
 
 **Drawn in a frame: ten pictures more**: four men, their four shadows, the hose and the water. Beside them today's fire draws 18
 flames and three plumes of smoke, and the new one 25 pictures. A picture is changed 4 times a second for each man at the
 hose, 10 times for the water and about 12 times for the one who walks; the man who looks up and the hose on the ground never
-change. While the hose comes it is up to eight pictures for one. Nothing of it exists before the truck has parked, and it is
+change. While the hose is laid and fills it is up to six pieces for one. Nothing of it exists before the truck has parked, and it is
 on one street of one day.
 
 Long shadows, as the modelled people are to have, would be about as many pictures again as the men's.
@@ -212,26 +232,25 @@ it is no threat. Chosen here, and not by the player:
 - **Four men.** The player likes them and has not spoken of their number.
 - **They come out over the truck's roof in the picture**, one after the other, and not past its end: the truck is too low to hide
   a man who walks along behind it.
-- **The second man rolls the hose out to the truck**, and it is not pulled from the truck.
-- **The arrival takes under four seconds**, and is not waited for: she walks on.
+- **The second man comes round the truck's nose** to its near side, and not out of a door.
+- **The arrival takes 5.2 seconds** from the stop to the water at the window, and is not waited for: she walks on.
 - **A cream hose**; yellow is the other usual color, and is the bands' color.
 - **The red shield on the helmet.** It is the one thing on him that is not dark, yellow-green or pale.
 - **Whether she can walk through a man.** The pictures say nothing about it. Solid, they leave her the 38 pixels.
-- **The walk in all eight directions is not needed by this scene**, where the men walk in four of them.
+- **The walk in all eight directions is not needed by this scene**, where the men walk in seven of them.
 
 ## What only the player can say
 
-1. Does he read as a firefighter, and never as a man who runs after her, at the size on screen?
-2. Does the arrival read: that they come from behind the truck, that the hose rolls out and fills?
-3. Is the stream wanted, though it is drawn across her as she passes?
+1. Does the arrival read now: that the second man takes the hose at the truck, lays it by walking, and hands its end over?
+2. Is the stream wanted as it is drawn? It goes over her in the street, but on the screen it lies across her and the pram for
+   about two thirds of a second as she passes.
 
 ## Making it again
 
-Source revision: the truck's model, the policeman's, the guard's and the robber's folders, the cars' and passers-by's tools and the
-game's art are the ones at `152e8cf8e6f6c5b94ce3dac9ce513337c93b6c74`. The fire's scripts are the ones at
-`df7f1d608ff8441af9f37cac180b5ad155c456ac`, reachable through `refs/pull/2280/head`. The scripts of the firefighters are the ones
+Source revision: the fire, the truck's model, the policeman's, the guard's and the robber's folders, the cars' and passers-by's
+tools and the game's art are the ones at `8e25f369e35a50b2fcadf3572491ec4ab245f663`. The scripts of the firefighters are the ones
 beside this file, and every revision of them is on `refs/pull/2286/head`. Blender 5.2.5 LTS, with no
-window. From the repository root, with `$SCRATCH` a fresh folder and the fire's folder in the tree:
+window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/burning-building-firefighters-2026-12-14
@@ -257,13 +276,13 @@ counted $HERE/compose.py --renders "$SCRATCH/renders" --truck "$SCRATCH/truck" -
     --fire "$SCRATCH/merged" --fire-script $FIRE/whole.py --out "$SCRATCH/pictures"
 ```
 
-**Another truck or another fire changes the last line alone**: `--truck` takes the folder any `fire_truck.py` wrote, and `--fire` the
-merged pictures of the fire with the script that places them. Without `--fire` the fire is today's. `--only-the-scene` leaves
-the sheets out.
+**Another truck or another fire changes the last line alone**: `--truck` takes the folder any `fire_truck.py` wrote, and
+`--fire` the merged pictures of the fire with the script that places them. Without `--fire` the fire is today's.
+`--only-the-scene` leaves the sheets out.
 
-Two runs of the last three commands into empty folders wrote the same pictures, clips and numbers byte for byte;
-the `.blend` is written with a date and may differ. `renders.json` is the `report.json` that `firefighter.py` writes. `compose.py` reads each clip back and stops when a pixel
-differs from what was drawn, and when a joint of the hose is more than 1.6 pixels open.
+Two runs of the last three commands into empty folders wrote the same pictures, clips and numbers byte for byte; the `.blend` is
+written with a date and may differ. `renders.json` is the `report.json` that `firefighter.py` writes. `compose.py` reads each
+clip back and stops when a pixel differs from what was drawn, and when a joint of the hose is more than 1.6 pixels open.
 
 ## Not tried
 

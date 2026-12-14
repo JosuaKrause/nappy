@@ -7,15 +7,17 @@
   "pacing": {"at": [[46, -25], [130, -25]], "pose": "ax", "facing": "east"}
  },
  "arrival": {
-  "what this is": "How each comes to his place: seconds after the truck has stopped, and his way, which begins where the truck's picture hides him.",
+  "what this is": "How each comes to his place: seconds after the truck has stopped, and his way, which begins where the truck's picture hides him. The second goes round the nose to the truck's side, takes the end of the hose there, and lays the hose by walking along it, up to behind the first. From there he steps back to his place.",
   "lead": {"after": 0.4, "way": [[-8, 25], [-20, -2], [-78, -33]]},
-  "second": {"after": 1.0, "way": [[-4, 25], [-16, -2], [-46, -19]]},
-  "standing": {"after": 1.7, "way": [[8, 25], [8, -27]]},
-  "pacing": {"after": 2.2, "way": [[6, 25], [18, -2], [46, -25]]}
+  "second": {"after": 0.9, "way": [[-4, 25], [-18, -3], [-40, -4], [-47, 5], [-38, 16], [-6, 16]]},
+  "lays": {"way": [[-9, 15.5], [-29, 15.5], [-38, 12], [-43, 5], [-42, -7], [-60, -25]]},
+  "standing": {"after": 3.2, "way": [[8, 25], [8, -27]]},
+  "pacing": {"after": 3.7, "way": [[14, 25], [30, -2], [46, -25]]}
  },
  "hose": {
   "what this is": "The hose on the ground from the second man's hands to the truck's side: east, south, and the height of its underside.",
-  "points": [[-36.1, -11.3, 0], [-38.5, -6, 0], [-43, 1, 0], [-43.5, 8, 0], [-38, 14, 0], [-28, 17, 0], [-16, 17.2, 0], [-6, 17.2, 0], [0, 15.5, 2], [2, 13.6, 10]]
+  "points": [[-36.1, -11.3, 0], [-39.5, -5.5, 0], [-42.5, 1, 0], [-41.5, 8, 0], [-35.5, 12.9, 0], [-27, 14.7, 0], [-16, 14.9, 0], [-6, 14.9, 0], [-0.5, 14.4, 2], [2, 13.6, 10]],
+  "up to the first man": [-50.1, -17.3]
  },
  "water": {"window": [-128, -158]}
 }
