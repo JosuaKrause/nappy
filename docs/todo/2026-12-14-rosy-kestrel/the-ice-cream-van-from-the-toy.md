@@ -2,7 +2,7 @@
 
 **What the player gets:** the ice cream van of the game (the row `ice_cream_van`) modelled in Blender after the toy ice cream truck in the reference photos (`docs/reference/toy-ice-cream-truck-*`): the awning over the serving window and the red nose, the two things that make that toy read as an ice cream truck. It is shown beside today's drawing, in the same eight directions and at the game's size.
 
-**Today's own colors are checked first**, before any color is chosen for the model, so that it stays the van the player knows: the colors and the writing the drawn ice cream van has now are written down, the model is made in them, and a toy's color (the photos are a little washed out, as the player said of the other toys, inbox #2242 in dappled-kestrel) never replaces one of them. The toy says what the van is made of and not what color it is.
+**Today's own colors are checked first**, before any color is chosen for the model, so that it stays the van the player knows: the colors and the marks the drawn ice cream van has now are written down, the model is made in them, and a toy's color (the photos are a little washed out, as the player said of the other toys, inbox #2242 in dappled-kestrel) never replaces one of them. The toy says what the van is made of and not what color it is.
 
 **What stays:** its size on the ground, its place at the kerb and its solidity (24px; the row's arguments are in `docs/EVENTS.md`), and every mark that tells the player what it is.
 
