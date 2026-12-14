@@ -125,7 +125,7 @@ anything it does not understand, one place the flag list lives), not what each i
 macOS path: the Godot binary, in-place `sed`, a file's size and modification time, the memory, swap
 and disk figures, and where Godot keeps its data. `$GODOT` still wins; below it comes one optional,
 untracked, per-machine file, `~/.config/nappy/machine.env` (`$NAPPY_MACHINE_ENV` names another),
-whose keys the library's header lists (today `GODOT=/path/to/Godot`). Each machine keeps its own, so
+whose keys the library's header lists (`GODOT=/path/to/Godot`, and the graphics environment keys a machine may need before Godot renders, such as `LIBGL_ALWAYS_SOFTWARE=1`, which sourcing the library exports to every process a tool starts). Each machine keeps its own, so
 what the Mac needs stays on the Mac and the WSL box has a file of its own; macOS with no file answers
 exactly as it always did. `tools/test_lib_platform.sh` fails a tool that names the macOS Godot path,
 calls BSD's `stat` or `sed -i` or branches on `Darwin` outside the layer.

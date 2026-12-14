@@ -238,7 +238,11 @@ def parse_run(output: str) -> Probe:
 
 def run_probe(godot: str, copy: Path) -> Probe:
     out = subprocess.run(
-        [godot, "--headless", "--path", str(copy), PROBE_SCENE], capture_output=True, text=True, check=False
+        [godot, "--headless", "--path", str(copy), PROBE_SCENE],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=lib_platform.machine_environment(),
     )
     probe = parse_run(out.stdout + out.stderr)
     if not probe.done:

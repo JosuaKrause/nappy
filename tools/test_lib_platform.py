@@ -104,6 +104,104 @@ class MachineEnvTests(Environment):
                 self.assertEqual(shell.stdout.strip() or None, expected, f"shell: {shell.stderr}")
 
 
+ENV_KEY_NAMES = (
+    "GALLIUM_DRIVER",
+    "LD_LIBRARY_PATH",
+    "MESA_D3D12_DEFAULT_ADAPTER_NAME",
+    "MESA_LOADER_DRIVER_OVERRIDE",
+    "LIBGL_ALWAYS_SOFTWARE",
+)
+
+
+class EnvironmentKeyTests(Environment):
+    """machine.env's environment keys: what a tool's processes get before Godot renders."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        for key in (*ENV_KEY_NAMES, "UNLISTED_KEY"):
+            os.environ.pop(key, None)
+
+    def exported_by_shell(self) -> dict[str, str]:
+        names = " ".join(ENV_KEY_NAMES)
+        done = subprocess.run(
+            [
+                "bash",
+                "-c",
+                f'source "{SHELL_LIB}"; bash -c \'for k in {names} UNLISTED_KEY; do echo "$k=${{!k}}"; done\'',
+            ],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PATH": BASE_PATH},
+            check=False,
+        )
+        return {k: v for k, v in (line.split("=", 1) for line in done.stdout.splitlines()) if v}
+
+    def test_sourcing_exports_every_listed_key_the_file_sets(self) -> None:
+        self.env_file.write_text(
+            "GALLIUM_DRIVER=d3d12\n"
+            "export LD_LIBRARY_PATH='/m/lib:/m/lib2'\n"
+            'MESA_D3D12_DEFAULT_ADAPTER_NAME="A B"\n'
+            "MESA_LOADER_DRIVER_OVERRIDE=zink\n"
+            "LIBGL_ALWAYS_SOFTWARE=1\n"
+        )
+        self.assertEqual(
+            self.exported_by_shell(),
+            {
+                "GALLIUM_DRIVER": "d3d12",
+                "LD_LIBRARY_PATH": "/m/lib:/m/lib2",
+                "MESA_D3D12_DEFAULT_ADAPTER_NAME": "A B",
+                "MESA_LOADER_DRIVER_OVERRIDE": "zink",
+                "LIBGL_ALWAYS_SOFTWARE": "1",
+            },
+        )
+
+    def test_the_environment_wins_over_the_file(self) -> None:
+        self.env_file.write_text("GALLIUM_DRIVER=d3d12\nLIBGL_ALWAYS_SOFTWARE=1\n")
+        os.environ["GALLIUM_DRIVER"] = "llvmpipe"
+        self.assertEqual(self.exported_by_shell(), {"GALLIUM_DRIVER": "llvmpipe", "LIBGL_ALWAYS_SOFTWARE": "1"})
+        self.assertEqual(
+            lib_platform.machine_environment()["GALLIUM_DRIVER"],
+            "llvmpipe",
+        )
+
+    def test_an_unknown_key_does_nothing(self) -> None:
+        self.env_file.write_text("UNLISTED_KEY=1\nGODOT=/m/godot\n")
+        self.assertEqual(self.exported_by_shell(), {})
+        self.assertNotIn("UNLISTED_KEY", lib_platform.machine_environment())
+
+    def test_a_missing_file_exports_nothing(self) -> None:
+        self.assertEqual(self.exported_by_shell(), {})
+        self.assertEqual(lib_platform.machine_environment(), dict(os.environ))
+
+    def test_the_two_halves_list_the_same_keys(self) -> None:
+        done = subprocess.run(
+            ["bash", "-c", f'source "{SHELL_LIB}"; echo $PLATFORM_ENV_KEYS'],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PATH": BASE_PATH},
+            check=False,
+        )
+        self.assertEqual(done.stdout.split(), list(lib_platform.ENV_KEYS))
+        self.assertEqual(tuple(done.stdout.split()), ENV_KEY_NAMES)
+
+    def test_the_two_halves_agree_on_every_form(self) -> None:
+        for text, env_value in (
+            ("LD_LIBRARY_PATH=~/lib\n", "LD_LIBRARY_PATH=/other"),
+            ("LD_LIBRARY_PATH=$HOME/lib\nGALLIUM_DRIVER='x y'\n", None),
+            ("LIBGL_ALWAYS_SOFTWARE=\n# GALLIUM_DRIVER=no\n", None),
+            ("GALLIUM_DRIVER=a\nGALLIUM_DRIVER=b\n", "LIBGL_ALWAYS_SOFTWARE=0"),
+        ):
+            with self.subTest(text=text, env_value=env_value):
+                for key in ENV_KEY_NAMES:
+                    os.environ.pop(key, None)
+                if env_value:
+                    key, value = env_value.split("=", 1)
+                    os.environ[key] = value
+                self.env_file.write_text(text)
+                python = {k: v for k, v in lib_platform.machine_environment().items() if k in ENV_KEY_NAMES and v}
+                self.assertEqual(python, self.exported_by_shell())
+
+
 class GodotTests(Environment):
     def shell_answer(self) -> str:
         done = subprocess.run(

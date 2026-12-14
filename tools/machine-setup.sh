@@ -26,7 +26,9 @@ each printed as lines of ok, would install, installed, missing, yours (and kept,
      /Applications when missing. Linux (WSL included): apt-get with sudo shown before it runs, uv from
      its official installer, Godot into ~/godot/ checked against the release's published checksum.
   2  ~/.config/nappy/machine.env: a key it lacks is added with the value found (the Godot binary's
-     path, when it is not where the platform layer looks); a key already there is never rewritten
+     path, when it is not where the platform layer looks); a key already there is never rewritten.
+     The file may also carry the graphics environment keys tools/lib_platform.sh lists
+     (PLATFORM_ENV_KEYS); this step never writes them, since what a machine needs there is yours to say
   3  uv sync in this clone (Godot is not run: tools/check.sh is your first command)
   4  the Claude Code user setup from tools/user-setup/: ~/.claude/statusline.sh,
      ~/.claude/nappy-orchestrator-helpers.js (this clone's path in place of the placeholder) and the

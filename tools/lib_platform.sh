@@ -9,8 +9,8 @@
 # **macOS keeps exactly the answers it always had.** Linux gets the equivalents. A host that is
 # neither (a BSD) is answered as Linux, which is what every `case` in tools/ did before this file.
 # tools/lib_platform.py is the Python half, for the few answers a Python tool needs (the Godot
-# binary, the memory pressure of tools/machine-quiet.py); tools/test_lib_platform.py checks that
-# the two read machine.env alike.
+# binary, the environment a process it starts gets, the memory pressure of tools/machine-quiet.py);
+# tools/test_lib_platform.py checks that the two read machine.env alike.
 #
 # What it answers:
 #
@@ -21,6 +21,8 @@
 #   platform_godot_data_dir          where Godot keeps its data (export templates, app_userdata)
 #   platform_user_data_base          the folder a custom user:// folder is made in
 #   platform_machine_setting KEY     one key of machine.env (below), failing when it is not set
+#   platform_export_machine_env      exports each environment key machine.env sets (below); sourcing
+#                                    this file calls it, so a tool needs no call of its own
 #   platform_sed_inplace ARGS... FILE   sed -i, whose argument differs (BSD wants a suffix)
 #   platform_file_mtime FILE         seconds since the epoch
 #   platform_file_size FILE          bytes
@@ -44,18 +46,30 @@
 #
 #   GODOT    the path of the Godot binary (what `GODOT=/path tools/check.sh` says per run)
 #
-# A variable a person sets in the environment wins over the file, and the file over the default.
-# Each machine keeps its own file, so the values the Mac needs stay on the Mac. A file for a
-# Linux/WSL box looks like:
+# and the environment keys (PLATFORM_ENV_KEYS), which a machine may need before Godot renders on
+# its graphics hardware: a driver choice, a library path. Sourcing this file exports each of them
+# that machine.env sets, so every process a tool starts has them:
+#
+#   GALLIUM_DRIVER, LD_LIBRARY_PATH, MESA_D3D12_DEFAULT_ADAPTER_NAME, MESA_LOADER_DRIVER_OVERRIDE,
+#   LIBGL_ALWAYS_SOFTWARE
+#
+# A variable a person sets in the environment wins over the file, and the file over the default;
+# for an environment key, "sets" means a non-empty value. Each machine keeps its own file, so the
+# values one machine needs stay on it. A file looks like:
 #
 #   GODOT=~/godot/Godot_v4.7.2-stable_linux.x86_64
+#   LIBGL_ALWAYS_SOFTWARE=1
+#
+# A tool that starts Godot sources this file (a shell tool) or takes `lib_platform.machine_environment()`
+# as the `env` of the process it starts (a Python tool).
 #
 # Environment for tests and for faking another platform: NAPPY_PLATFORM (darwin, or anything else
 # for Linux), NAPPY_MACHINE_ENV (the file), PLATFORM_MEMINFO (a /proc/meminfo stand-in).
 #
 # Bash 3.2-safe, like the rest of tools/.
 
-PLATFORM_MACHINE_KEYS="GODOT"
+PLATFORM_ENV_KEYS="GALLIUM_DRIVER LD_LIBRARY_PATH MESA_D3D12_DEFAULT_ADAPTER_NAME MESA_LOADER_DRIVER_OVERRIDE LIBGL_ALWAYS_SOFTWARE"
+PLATFORM_MACHINE_KEYS="GODOT $PLATFORM_ENV_KEYS"
 PLATFORM_DARWIN_GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 
 platform_name() {
@@ -66,7 +80,7 @@ platform_name() {
 }
 
 platform_machine_env_file() {
-    printf '%s\n' "${NAPPY_MACHINE_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/nappy/machine.env}"
+    printf '%s\n' "${NAPPY_MACHINE_ENV:-${XDG_CONFIG_HOME:-${HOME:-}/.config}/nappy/machine.env}"
 }
 
 # The value machine.env gives KEY, or exit 1 when the file or the key is not there.
@@ -98,6 +112,19 @@ platform_machine_setting() {
     esac
     printf '%s\n' "$found"
 }
+
+# Exports each PLATFORM_ENV_KEYS key machine.env sets and the environment does not.
+platform_export_machine_env() {
+    local key value
+    for key in $PLATFORM_ENV_KEYS; do
+        [[ -z "${!key:-}" ]] || continue
+        if value="$(platform_machine_setting "$key")"; then
+            export "$key=$value"
+        fi
+    done
+    return 0
+}
+platform_export_machine_env
 
 # macOS: the application bundle, whether or not it is installed. Linux: godot, godot4 or Godot on
 # PATH, else one in ~/.local/bin, else the bare word godot, which the tool's own "not found" names.

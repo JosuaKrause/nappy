@@ -55,6 +55,8 @@ other_engines() {
 }
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT_DIR="$root"
+# shellcheck source=tools/lib_platform.sh
+source "$root/tools/lib_platform.sh"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$root/tools/lib_dev_flags.sh"
 names=(mode1-all mode2-one mode3-stepped)
