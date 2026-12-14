@@ -9,9 +9,10 @@ extends RefCounted
 ## the tree and board up the block whose frontage those cells reach, not the nearer block they would
 ## fall back to.
 ##
-## The map is drawn (`DrawnStreetMap.drawn()`, made as the realistic mock in two steps: a generated
-## city read off for what the cases use, and only the drawn data kept), so no seed is pinned and a change
-## to the generator cannot move a case: the streets of a full-size map, her home on one block with its
+## The map is drawn by hand (`DrawnStreetMap.drawn()`; no generated city was read off for it), so no seed
+## is pinned and a change to the generator cannot move a case: `HOME_BLOCK`, `NEARER_MARKET` and
+## `FURTHER_MARKET` are fixed blocks, and what links them to what the cases need is the premise check of
+## the market case (both market blocks out of her sight, the first nearer). The drawn city holds the streets of a full-size map, her home on one block with its
 ## doorstep and the street in front of it (`HOME_BLOCK`), and, for day 11's market, two commercial blocks
 ## whose arcs wait to board up (`NEARER_MARKET`, `FURTHER_MARKET`), each planned the way the generator
 ## plans one (`BlockPlan`, a commercial start then `BOARDED_UP` on a later day). What the drawn map lacks
@@ -39,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
 	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
 	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t)
+	_test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t)
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
 
@@ -262,6 +264,40 @@ func _raid_since(events: FakeEventManager, before: Array[EventInstance]) -> Arra
 				and instance.row().paces_a_beat()):
 			found.append(instance)
 	return found
+
+## Day 11: **with the route tree naming nothing, the market is the nearest block out of her sight.**
+## Two blocks wait to board up, both out of her sight, and the tree's cells reach neither; once the
+## market's wait is over (`MARKET_GONE_BY`) the happenings take the block nearest her door, so the
+## nearer one is boarded up and the further one is not (`ResistanceHappenings._market_out_of_her_sight()`).
+func _test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t: TestRunner) -> void:
+	var map := _drawn_city()
+	var run_state := RunState.new()
+	run_state.start_run(RUN_SEED)
+	run_state.header().set_day(ResistanceHappenings.MARKET_DAY)
+	var state := run_state.attempt_spend().block_arcs()
+	state.reset()
+	state.begin_day(map.plans_by_block(), ResistanceHappenings.MARKET_DAY)
+	var door := map.doorstep_world_position()
+	t.check(_distance_to_rect(door, _frontage_of(map, NEARER_MARKET)) >= Tuning.OUT_OF_SIGHT
+			and _distance_to_rect(door, _frontage_of(map, NEARER_MARKET))
+			< _distance_to_rect(door, _frontage_of(map, FURTHER_MARKET)),
+			"both blocks are out of her sight and the first is nearer, or this test checks nothing")
+	var tree := FakeRouteTree.new(map).set_cells_ahead({})
+	var streets := DayStreets.new()
+	var no_closures: Array[RoadClosure] = []
+	streets.begin_day(tree, null, no_closures)
+	var events := FakeEventManager.new()
+	var happenings := ResistanceHappenings.new()
+	happenings.setup(Shipped.rows(), map, run_state, events, streets,
+			FakeCityFronts.new(), null, null)
+	happenings.start_day(ResistanceHappenings.MARKET_DAY)
+	happenings.tick(ResistanceHappenings.MARKET_GONE_BY, door, Vector2.RIGHT * Tuning.WALK_SPEED)
+	happenings.tick(ResistanceHappenings.MARKET_GONE_BY, door, Vector2.RIGHT * Tuning.WALK_SPEED)
+	t.check(state.purpose_of(map.plans_by_block(), NEARER_MARKET) == GameEnums.BlockPurpose.BOARDED_UP,
+			"the nearest block out of her sight is boarded up")
+	t.check(state.purpose_of(map.plans_by_block(), FURTHER_MARKET) == GameEnums.BlockPurpose.COMMERCIAL,
+			"and the further one is not")
+	events.free()
 
 ## Day 11: **a market in her sight is not boarded up.** She stands in the middle of a candidate
 ## block's frontage and walks as long as the market waits for a way to be chosen, and then past it;

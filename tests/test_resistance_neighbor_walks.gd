@@ -9,18 +9,22 @@ extends "res://tests/resistance_rig.gd"
 ## walk (`EventManager.draw_round_her_start()`), and the day-9 region plan with its checkpoint doors, so
 ## each case runs the director's own dawn on a generated city.
 ##
-## **No case here is a measurement**: each asks an exact rule of every city it walks and fails on any one
-## that breaks it (every list a case collects must be empty: a walk stopped by a body, a neighbor never
-## sent, a walk that ends short, a tile of carriageway where sidewalks reach the door), and none counts a
-## share, a density or a spread, so none leaves for a probe. The counts of cities (`CITIES`,
-## `MORNING_CITIES`, the cities of a case) are sample sizes and not floors: a city that draws no body across
-## the way has nothing to fail on, which is why `CITIES` is large enough to include some.
+## **Each case asks an exact rule, not a share**: it fails on any city that breaks it (every list a case
+## collects must be empty: a walk stopped by a body, a neighbor never sent, a walk that ends short, a tile
+## of carriageway where sidewalks reach the door), and none counts a share, a density or a spread, so none
+## leaves for a probe. **What is and is not shown about the cities.** The counts of cities (`CITIES`,
+## `MORNING_CITIES`, the cities of a case) are sample sizes: `CITIES` is 40 because about a fifth of
+## generated cities draw a body across a straight way (a figure read once, not checked here), but no check
+## shows that any of the 40 does, so a city that draws none passes its case vacuously. The one count floor
+## over generated cities is `held_at_a_corridor_hut > 0` of the hut case, which says the day-9 seeds
+## still lay a hut that holds him.
 ##
 ## **Lists of cities that stay pinned, and why**: `ROAD_CASES`, the seeds `[1, 2, 4]` of the hut case and
 ## `[15, 19, 25, 28, 30]` of the day-9 case are cities the generator lays a body on a door tile, a hut on the
-## way or an alley mouth's guard beside it, and the drawn map holds none of those, so no hand-drawn
-## replacement exists here. A seed of these that fails is investigated and never swapped; the hut case's
-## `held_at_a_corridor_hut > 0` is the one check that the day-9 seeds still lay what they were kept for.
+## way or an alley mouth's guard beside it. `DrawnStreetMap.drawn()` does draw through-alleys, so an alley
+## mouth is not what keeps these off it: what it lacks is the power station, the day the generator plans and
+## the units its start draws round the door, which every case needs. A seed of these that fails is
+## investigated and never swapped.
 ## Every case builds one city per seed in a run of its own
 ## (`_build_city_in_a_new_run()`) and starts the day the way `DayDirector` does: the day planned, the
 ## resistance's dawn (`ResistanceDirector.start_day()`, which sets the morning neighbor out), then the

@@ -12,4 +12,4 @@ Four suites of the open list of "rewrite the seed-pinned suites on a mocked city
 - `test_checkpoints`' wiring case (`BASE_SEED`): it holds that the city's dawn hands the manager the door plan it grew, and a drawn map has no such plan.
 - `test_resistance_neighbor_walks`, whole: every case asks an exact rule of each city it walks and fails on any one that breaks it, so none is a measurement and none leaves for a probe. They need the power station and its door, the day the generator plans, the units drawn round her door and day 9's region plan with its doors. `ROAD_CASES` and the cities of the hut and day-9 cases stay pinned as the cities that lay what those cases are about; one that fails is investigated and never swapped.
 
-**Left in the entry:** the events suites, and `test_route_tree`'s pins once the survivors' work on that suite is in.
+**Left in the entry:** `test_events_scheduler`, `test_route_rules`, `test_walk_siting_spec`, `test_repeatable_day` and `test_dawn_ambient`; `test_route_tree` is under "Not this item's", the survivors' builder's.
