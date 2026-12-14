@@ -15,16 +15,16 @@ collections of hate symbols (ADL, GPAHE) could not be read by a script, so they 
 
 - `boat.png`: the mark before and after she touches it, beside today's, in the game, in the thought bubble, beside the sprout, the birds
   and the eye that the resistance sprays, and beside other things on the ground.
-- `squiggles.png`: two tries of her squiggle beside the tidy wave.
+- `squiggles.png`: her line under the boat, the tidy wave that turns hasty on the right in two tries, between the tidy wave and the first squiggle.
 - `other_light.png`: later days, the last light of a day, an alley that runs up the screen.
 - `left.png`: the four that are not the mark.
-- `i_paper_boat.svg`, the mark; `i_paper_boat_squiggle_1.svg`, touched, the pick; `i_paper_boat_squiggle_2.svg`, the second try;
-  `i_paper_boat_wave.svg`, the tidy wave. All on the canvas of `art/props/chalk_mark.svg`, in its chalk and with its line.
+- `i_paper_boat.svg`, the mark; touched: `i_paper_boat_hasty_1.svg`, the pick, `i_paper_boat_hasty_2.svg`, the second try of it,
+  `i_paper_boat_wave.svg`, the tidy wave, `i_paper_boat_squiggle_1.svg`, the first squiggle, and `i_paper_boat_squiggle_2.svg`, a tight scribble. All on the canvas of `art/props/chalk_mark.svg`, in its chalk and with its line.
 - `f_hand`, `g_envelope`, `h_stroller` and `j_door`, each `.svg` and `_touched.svg`: the four others.
 - `game_*.png`: captures of the game. In `game_today.png` it draws today's mark, in the others the boat.
 - `sheets.py`: makes the four sheets.
 
-Footprint: 28 files, 2.5 MB.
+Footprint: 32 files, 3.0 MB.
 
 ## Making it again
 

@@ -24,16 +24,22 @@ INK, SOFT, PAPER = "#1c1a1e", "#4a464f", "#f2efe9"
 LIGHT = (0.96, 0.95, 0.93)  # `Palette._ACT_TINT`, the second act's, day 6
 PAINT = "#dd6f95"  # the pink of the sprayed signs
 MARK = (500, 300)  # the middle of the mark in a capture where she stands still
-TOUCHED = {"game_touched": (549, 306), "game_touched_try_2": (450, 303), "game_touched_wave": (459, 303)}
+TOUCHED = {
+    "game_touched": (478, 303),
+    "game_touched_hasty_2": (438, 302),
+    "game_touched_squiggle": (549, 306),
+    "game_touched_wave": (459, 303),
+}
 TILE = 32 * ZOOM
 BRICK = (468, 194, 532, 258)  # a bare piece of the wall in `game_today.png`
 LEAST, MIDDLE, CAPTURED = 0.5, 0.75, 0.96  # the mark's flicker: at its faintest, halfway, and in `game_today.png`
 BOAT, TODAY = "i_paper_boat", "chalk_mark"
-PICKED = "i_paper_boat_squiggle_1"
+PICKED = "i_paper_boat_hasty_1"
 SQUIGGLES = {
-    "i_paper_boat_wave": ("the tidy wave of before", "game_touched_wave"),
-    "i_paper_boat_squiggle_1": ("first try: two humps that run out (the pick)", "game_touched"),
-    "i_paper_boat_squiggle_2": ("second try: a tight scribble", "game_touched_try_2"),
+    "i_paper_boat_wave": ("the tidy wave", "game_touched_wave"),
+    "i_paper_boat_hasty_1": ("tidy, then hasty from the middle: the pick", "game_touched"),
+    "i_paper_boat_hasty_2": ("tidy, then hasty at the end", "game_touched_hasty_2"),
+    "i_paper_boat_squiggle_1": ("the first squiggle", "game_touched_squiggle"),
 }
 LEFT = {
     "g_envelope": ("G  the envelope", "not taken"),
@@ -194,14 +200,14 @@ def the_boat(path, marks, alley):
     for n, (name, middle, words) in enumerate(
         (
             ("game_day", (580, 300), "in the game, size on screen, before"),
-            ("game_touched", (629, 290), "after"),
+            ("game_touched", (558, 290), "after"),
             ("game_last_days", (580, 290), "when she first sees it, day 13"),
         )
     ):
         x = 12 + n * 356
         write(pen, (x, 374), words)
         page.paste(cut(name, middle, (344, 180)), (x, 380))
-    for n, (name, middle) in enumerate((("game_day", (548, 300)), ("game_touched", (597, 300)))):
+    for n, (name, middle) in enumerate((("game_day", (548, 300)), ("game_touched", (526, 300)))):
         x = 12 + n * 534
         write(pen, (x, 594), "the same, twice as large")
         page.paste(times(cut(name, middle, (261, 130)), 2), (x, 600))
@@ -217,17 +223,17 @@ def the_boat(path, marks, alley):
 
 
 def the_squiggles(path, marks):
-    """Her stroke under the boat in two tries, beside the tidy wave it stands in for."""
-    page, pen = new_page((1076, 788), "Her squiggle: two tries, beside the wave of before")
+    """Her line under the boat: the tidy wave, the tidy wave that turns hasty, and the first squiggle."""
+    page, pen = new_page((1148, 776), "Her line under the boat: the tidy wave, hasty on the right")
     for n, (name, (words, capture)) in enumerate(SQUIGGLES.items()):
-        x = 12 + n * 356
-        write(pen, (x, 74), words)
-        page.paste(marks.clean(name, 260), (x + 42, 80))
-        write(pen, (x, 364), "in the game, size on screen")
+        x = 12 + n * 284
+        write(pen, (x, 74), words, 14)
+        page.paste(marks.clean(name, 260), (x + 6, 80))
+        write(pen, (x, 364), "in the game, size on screen", 14)
         x_mark, y_mark = TOUCHED[capture]
-        page.paste(cut(capture, (x_mark + 80, y_mark), (344, 130)), (x, 370))
-        write(pen, (x, 524), "enlarged")
-        page.paste(times(cut(capture, TOUCHED[capture], (86, 63)), 4), (x, 530))
+        page.paste(cut(capture, (x_mark + 66, y_mark), (272, 116)), (x, 370))
+        write(pen, (x, 510), "enlarged", 14)
+        page.paste(times(cut(capture, TOUCHED[capture], (68, 62)), 4), (x, 516))
     keep(page, path)
 
 
