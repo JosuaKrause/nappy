@@ -1,15 +1,14 @@
-"""Draws the candidates for a sign of the resistance as the game would show them, and the sheets that compare them.
+"""Draws the resistance's three signs as the game would show them sprayed, and the sheets that show them.
 
     uv run python sheets.py --truck FILE --scratch DIR --out DIR
 
-Run from the repository root. Each candidate is one SVG beside this script (`DRAWINGS`): a group `sign` with its
-strokes and, for a sign that is sprayed, a group `drips`. The chalk mark of a task is there twice, as it is today and
-drawn safer. `--truck` is `sides.png` of the boxy delivery truck's evidence, whose first picture is the clean truck in
-hard pixels. The chalk and the paint are made from the same strokes at the size they are seen, and rendered with the
-game's own SVG parser (`tools/svg-preview.sh`) into `--scratch`.
+Run from the repository root. Each sign is one SVG beside this script (`SIGNS`): a group `sign` with its strokes and a
+group `drips`. `--truck` is `sides.png` of the boxy delivery truck's evidence, whose first picture is the clean truck in
+hard pixels. The paint is made from the strokes at the size it is seen, and rendered with the game's own SVG parser
+(`tools/svg-preview.sh`) into `--scratch`.
 
 A scene is put together at the size on screen, two pixels for each pixel of a picture, and enlarged from there in hard
-pixels. Only the dark signs on paper, large or at 60 and 12 pixels of the screen, are finer than that.
+pixels. Only the dark signs on paper are finer than that.
 """
 
 import argparse
@@ -27,32 +26,20 @@ DRAWN = {
     "wall": "art/buildings/wall.svg",
     "wall_base": "art/buildings/wall_base.svg",
     "window_dark": "art/buildings/window_dark.svg",
-    "window_lit": "art/buildings/window_lit.svg",
     "poster_uniform": "art/events/posters/poster_uniform.svg",
     "poster_leader": "art/events/posters/poster_leader.svg",
 }
 TILE, ZOOM, HARD = 32, 2, Image.Resampling.NEAREST
 INK, SOFT, PAPER = "#1c1a1e", "#4a464f", "#f2efe9"
-CHALK, CHALK_STRENGTH = "#eaeae0", 0.78  # `chalk_mark.svg`
 ROOF, SHADE = (0xC2, 0xA1, 0x79), 0.42  # `Palette._ROOFS[0]`, and how much darker its wall is
 SHADOW = (0, 0, 0, 56)  # `Palette.SHADOW`
 TRUCK = (10, 72, 562, 468)  # the clean truck's picture in `sides.png`, enlarged three times
-DRAWINGS = {
-    "b": "b_broken_ring",
-    "c": "c_sprout",
-    "d": "d_closed_eye_2",
-    "e": "e_two_birds",
-    "d first": "d_closed_eye",
-    "today": "chalk_mark_today",
-    "safer": "chalk_mark_safer",
+SIGNS = {
+    "sprout": ("The sprout", "Leaves through the emblem's foot."),
+    "closed_eye": ("The closed eye", "The emblem's ring, half gone and shut."),
+    "two_birds": ("The two birds", "A large one and a small one, off the ground."),
 }
-MARKS = ("today", "safer")  # the chalk mark of a task, which is never sprayed
-NAMES = {
-    "b": ("the broken ring", "The emblem, its ring forced open."),
-    "c": ("the sprout", "Two leaves through its broken foot."),
-    "d": ("the closed eye", "The emblem's ring, half gone and shut."),
-    "e": ("the two birds", "A large one and a small one, off the ground."),
-}
+FIRST_EYE = "closed_eye_first"  # the closed eye as it was first drawn
 PAINT = "#dd6f95"  # brighter than the pink of the sprayed truck; red, amber and blue each mean something in the game
 
 
@@ -77,16 +64,15 @@ def rendered(folder, sources, scale=1):
 
 
 class Signs:
-    """Every candidate in every size and material it is shown in, all rendered in one go."""
+    """Every sign in every size it is shown in, all rendered in one go."""
 
     def __init__(self, scratch):
         self.scratch = scratch
-        self.sources = {letter: HERE / f"{name}.svg" for letter, name in DRAWINGS.items()}
+        self.sources = {name: HERE / f"{name}.svg" for name in (*SIGNS, FIRST_EYE)}
         self.groups = {
             letter: {
-                name: found.group(0)
+                name: re.search(rf'<g id="{name}".*?</g>', path.read_text(encoding="utf-8"), re.DOTALL).group(0)
                 for name in ("sign", "drips")
-                if (found := re.search(rf'<g id="{name}".*?</g>', path.read_text(encoding="utf-8"), re.DOTALL))
             }
             for letter, path in self.sources.items()
         }
@@ -125,21 +111,12 @@ class Signs:
         """Keeps the sign large and without its drips, and the box round the middle lines of its strokes."""
         path = self.scratch / "bare" / f"{letter}.svg"
         path.parent.mkdir(parents=True, exist_ok=True)
-        whole = self.sources[letter].read_text(encoding="utf-8").replace(self.groups[letter].get("drips", "\0"), "")
+        whole = self.sources[letter].read_text(encoding="utf-8").replace(self.groups[letter]["drips"], "")
         path.write_text(whole, encoding="utf-8")
         made = rendered(path.parent, [path], 6)[letter]
         self.large[letter] = made
         left, top, right, bottom = (v / 6 for v in made.getchannel("A").getbbox())
         self.box[letter] = left + 2.5, top + 2.5, right - 2.5, bottom - 2.5
-
-    def edges(self, letter, side):
-        """The sign's own box in its large picture at a size."""
-        return self.large[letter].resize((side, side), Image.Resampling.LANCZOS).getchannel("A").getbbox()
-
-    def fitted(self, letter, size):
-        left, top, right, bottom = self.edges(letter, 384)
-        longer = max(right - left, bottom - top)
-        return round((right - left) * size / longer), round((bottom - top) * size / longer)
 
     def make(self):
         done = rendered(self.scratch / "made", list(self.asked.values()))
@@ -197,13 +174,6 @@ class Street:
             shown = picture.resize((picture.width * ZOOM, picture.height * ZOOM), HARD)
             lay(scene, shown, (round(corner[0] * ZOOM), round(corner[1] * ZOOM)))
 
-    def alley(self, signs, letter):
-        """Chalk on the brick beside the alley, and on the alley's floor, where the game draws its mark."""
-        scene = self.scene([("wall", "wall_base"), "alley", "alley"], 3)
-        signs.put(scene, letter, "chalk", (18, 13))
-        signs.put(scene, letter, "chalk", (49, 46))
-        return scene
-
     def wall(self, signs, letter):
         scene = self.scene([("wall", "window_dark"), ("wall", "wall_base"), "sidewalk"], 3)
         signs.put(scene, letter, "wall", (26, 45))
@@ -224,12 +194,11 @@ class Street:
         return scene
 
 
-TRUCK_SIDE = (21, 35)
+TRUCK_SIDE = (20.5, 34.5)  # the middle of the box's side, between its rear edge and the door
 # The eye is sprayed a little higher than the middle of a poster: across the leader's own eyes.
-RAISED = {"d": 3, "d first": 3}
+RAISED = {"closed_eye": 3, FIRST_EYE: 3}
 # Each place: its words, and the part of its scene that the one sheet shows, in the game's pixels.
 PLACES = {
-    "alley": ("chalk on the alley's wall and floor", (0, 0)),
     "wall": ("sprayed on a building", (2, 28)),
     "posters": ("sprayed over the regime's posters", (4, 28)),
     "truck": ("sprayed on the delivery truck", (0, 6)),
@@ -265,24 +234,23 @@ def one_sheet(path, signs, street):
     """All of them, one a row, sprayed in every place."""
     times, gap, head, side = 2, 10, 140, 300
     wide, high = (v * ZOOM * times for v in PART)
-    sprayed = {place: how for place, how in PLACES.items() if place != "alley"}
-    page = Image.new("RGB", (side + len(sprayed) * (wide + gap), head + len(NAMES) * (high + gap)), PAPER)
+    page = Image.new("RGB", (side + len(PLACES) * (wide + gap), head + len(SIGNS) * (high + gap)), PAPER)
     pen = ImageDraw.Draw(page)
-    writer(28)(pen, (gap, 10), "A sign for the resistance to spray: four candidates")
+    writer(28)(pen, (gap, 10), "What the resistance sprays: three signs")
     writer(17, SOFT)(
         pen, (gap, 48), "In the game's own pixels, twice the size on screen. Only the dark signs at the left are finer."
     )
     writer(17, SOFT)(pen, (page.width - 112, 16), "the regime's emblem,\nfor comparison", "ra")
     page.paste(emblem(street, 4), (page.width - 96, 10))
-    for column, (words, _corner) in enumerate(sprayed.values()):
+    for column, (words, _corner) in enumerate(PLACES.values()):
         writer(17)(pen, (side + column * (wide + gap), head - 8), words, "ls")
-    for row, letter in enumerate(NAMES):
+    for row, letter in enumerate(SIGNS):
         y = head + row * (high + gap)
-        name, meaning = NAMES[letter]
-        writer(22)(pen, (gap, y), f"{letter.upper()}  {name}")
+        name, meaning = SIGNS[letter]
+        writer(22)(pen, (gap, y), name)
         page.paste(large(signs, letter, 140), (gap + 60, y + 34))
         writer(15, SOFT)(pen, (gap, y + 186), meaning)
-        for column, (place, (_words, (left, top))) in enumerate(sprayed.items()):
+        for column, (place, (_words, (left, top))) in enumerate(PLACES.items()):
             scene = getattr(street, place)(signs, letter)
             part = scene.crop([v * ZOOM for v in (left, top, left + PART[0], top + PART[1])])
             page.paste(enlarged(part, times), (side + column * (wide + gap), y))
@@ -290,16 +258,16 @@ def one_sheet(path, signs, street):
 
 
 def by_itself(path, signs, street, letter):
-    """One candidate: large and clean, at two sizes, and in every place at the size on screen and enlarged."""
+    """One sign: large and clean, at three sizes, and in every place at the size on screen and enlarged."""
     gap, times, top = 12, 2, 46
-    name, meaning = NAMES[letter]
+    name, meaning = SIGNS[letter]
     scenes = [getattr(street, place)(signs, letter) for place in PLACES]
     small = max(scene.height for scene in scenes)
     second = top + 260 + gap
     third = second + 26 + small + gap
     page = Image.new("RGB", (gap + sum(s.width * times + gap for s in scenes), third + 26 + small * times + gap), PAPER)
     pen = ImageDraw.Draw(page)
-    writer(28)(pen, (gap, 8), f"{letter.upper()}  {name}")
+    writer(28)(pen, (gap, 8), name)
     writer(17, SOFT)(pen, (gap + 330, 17), meaning)
     page.paste(large(signs, letter, 250), (gap, top + 4))
     x = gap + 290
@@ -311,16 +279,6 @@ def by_itself(path, signs, street, letter):
     for size, middle in ((60, (33, 32)), (30, (84, 32)), (12, (114, 32))):
         signs.put(board, letter, f"size{size}", middle)
     page.paste(enlarged(board, 1).resize((board.width * 7 // 4, board.height * 7 // 4), HARD), (x, top + 28))
-    x += board.width * 7 // 4 + 24
-    writer(17)(pen, (x, top), "60 and 12 pixels of the screen, smooth")
-    for size in (60, 12):
-        page.paste(
-            large(signs, letter, 384)
-            .crop(signs.edges(letter, 384))
-            .resize(signs.fitted(letter, size), Image.Resampling.LANCZOS),
-            (x, top + 34),
-        )
-        x += 90
     for y, scale, words in ((second, 1, "at the size on screen"), (third, times, "enlarged")):
         x = gap
         for (said, _corner), scene in zip(PLACES.values(), scenes, strict=True):
@@ -330,26 +288,14 @@ def by_itself(path, signs, street, letter):
     keep(page, path)
 
 
-def choose(path, signs):
-    """The signs by themselves, for the choice."""
-    side, gap = 250, 24
-    page = Image.new("RGB", (gap + len(NAMES) * (side + gap), side + 96), PAPER)
-    pen = ImageDraw.Draw(page)
-    for n, letter in enumerate(NAMES):
-        x = gap + n * (side + gap)
-        page.paste(large(signs, letter, side), (x, 12))
-        writer(24)(pen, (x + side // 2, side + 30), f"{letter.upper()}  {NAMES[letter][0]}", "ma")
-    keep(page, path)
-
-
 def two_drawings(path, signs, street):
     """The closed eye's first drawing and its second, one under the other, where the first did not read."""
     gap, side = 12, 180
     page = Image.new("RGB", (1480, 84 + 2 * 270), PAPER)
     pen = ImageDraw.Draw(page)
-    writer(28)(pen, (gap, 8), "D  the closed eye, its first drawing and its second")
+    writer(28)(pen, (gap, 8), "The closed eye, its first drawing and its second")
     writer(17, SOFT)(pen, (gap, 48), "In the game's own pixels, enlarged; only the dark signs at the left are finer.")
-    for row, (letter, words) in enumerate((("d first", "the first"), ("d", "the second"))):
+    for row, (letter, words) in enumerate(((FIRST_EYE, "the first"), ("closed_eye", "the second"))):
         y = 84 + row * 270
         writer(20)(pen, (gap, y), words)
         page.paste(large(signs, letter, side), (gap, y + 34))
@@ -367,34 +313,6 @@ def two_drawings(path, signs, street):
     keep(page, path)
 
 
-def chalk_marks(path, signs, street):
-    """The chalk mark of a task as it is today and drawn safer, in chalk in the alley and nowhere else."""
-    gap, side, head, high = 14, 240, 96, 384
-    page = Image.new("RGB", (1364, head + 2 * (high + gap)), PAPER)
-    pen = ImageDraw.Draw(page)
-    writer(28)(pen, (gap, 8), "The chalk mark of a task: today's, and drawn safer")
-    places = (
-        (gap, ""),
-        (gap + 260, "60, 30 and 12 pixels of the game, enlarged"),
-        (gap + 734, "at the size on screen"),
-        (gap + 952, "on the alley's wall and floor, enlarged"),
-    )
-    for x, words in places:
-        writer(17, SOFT)(pen, (x, head - 10), words, "ls")
-    for row, (letter, words) in enumerate(zip(MARKS, ("today's", "drawn safer"), strict=True)):
-        y = head + row * (high + gap)
-        writer(22)(pen, (gap, y), words)
-        page.paste(large(signs, letter, side), (gap, y + 34))
-        board = street.scene(["wall", "wall"], 4)
-        for size, middle in ((60, (33, 32)), (30, (84, 32)), (12, (114, 32))):
-            signs.put(board, letter, f"size{size}", middle)
-        board = board.resize((board.width * 7 // 4, board.height * 7 // 4), HARD).convert("RGB")
-        scene = street.alley(signs, letter)
-        for (x, _words), picture in zip(places[1:], (board, enlarged(scene, 1), enlarged(scene, 2)), strict=True):
-            page.paste(picture, (x, y))
-    keep(page, path)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--truck", type=Path, required=True, help="sides.png of the boxy delivery truck's evidence")
@@ -405,20 +323,15 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
     signs, street = Signs(options.scratch.resolve()), Street(options.scratch.resolve(), options.truck)
     for letter in signs.sources:
-        signs.ask("chalk", letter, (24, 24), 2, CHALK, CHALK_STRENGTH)
         for size, stroke in ((12, 1.6), (30, 3), (60, 5)):
-            signs.ask(f"size{size}", letter, (size, size), stroke, CHALK)
-        if letter in MARKS:
-            continue
-        for place, room, stroke in (("wall", (32, 25), 2.9), ("poster", (27, 23), 2.6), ("truck", (24, 18), 2.2)):
+            signs.ask(f"size{size}", letter, (size, size), stroke, PAINT)
+        for place, room, stroke in (("wall", (32, 25), 2.9), ("poster", (27, 23), 2.6), ("truck", (19, 14.4), 1.8)):
             signs.ask(place, letter, room, stroke, PAINT, 0.96, drips=True, mist=0.18)
     signs.make()
-    one_sheet(options.out / "sheet_3.png", signs, street)
-    choose(options.out / "choose_3.png", signs)
-    chalk_marks(options.out / "chalk_mark_today_and_safer.png", signs, street)
-    two_drawings(options.out / "d_first_and_second.png", signs, street)
-    for letter in NAMES:
-        by_itself(options.out / f"{DRAWINGS[letter]}.png", signs, street, letter)
+    one_sheet(options.out / "sheet_4.png", signs, street)
+    two_drawings(options.out / "closed_eye_first_and_second.png", signs, street)
+    for letter in SIGNS:
+        by_itself(options.out / f"{letter}.png", signs, street, letter)
 
 
 if __name__ == "__main__":
