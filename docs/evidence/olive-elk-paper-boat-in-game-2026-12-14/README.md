@@ -20,7 +20,7 @@ Both are pieces of captures laid beside each other, nothing drawn over them.
 ## Making them again
 
 Source revisions: "before" is `6e22be0abbb1093115cc08f791633c6668b6704d`, "after" is
-`d9444c2c962ce3cd72bd31ce7724eed9a3bca88b` (`refs/pull/PRNUMBER/head`). Each capture is
+`d9444c2c962ce3cd72bd31ce7724eed9a3bca88b` (`refs/pull/2307/head`). Each capture is
 `tools/shot.sh <file> <seconds> --player-view` and:
 
 | picture | seconds | and |
