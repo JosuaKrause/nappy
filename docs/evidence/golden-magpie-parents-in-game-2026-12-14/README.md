@@ -16,10 +16,16 @@ carrying the baby are not modelled. The player has not judged the run.
   stop, then each direction at a run.
 - `sheet.png`: the game's pictures laid together as the game draws them, three times as large, a row each for standing,
   two pictures of the walk and two of the run, from east round by south. The mother's five rows, then the father's.
+- `wheels-under-the-shoes.png` and `bar-above-the-hood.png`: the two things only the player decides, each with three
+  columns: the drawing from before the models, the new pictures, and the new ones changed so that they keep what the
+  player asked for earlier. In the first the stroller stands 2 pixels higher, which puts the bar 2 pixels over the hands;
+  in the second the hood reaches 3 pixels higher over the bar, which hides the hands with it. The third columns are laid
+  out by `questions.py` and are in no build. Large ones are eight times the pictures' size, small ones the size on
+  screen. The old drawings are those of `1a42354d1931e942585a3f12267331239387a73b`.
 - `pictures.json`: the canvas of each picture and the pixel of it that stands on the ground, the stroller's place before
   the parent in each direction, and the ground after which the spokes look the same. `pictures.py` writes it.
 - `strollers.py`: renders the stroller in all eight directions. `pictures.py`: makes the game's pictures from the renders.
-  `sheet.py` and `clips.py`: the sheet and the clips.
+  `sheet.py`, `clips.py` and `questions.py`: the sheet, the clips and the two pictures above.
 
 The models, the poses, the camera and the light are those of `docs/evidence/golden-magpie-front-diagonals-2026-12-14/`
 (both heads) and of the folders it builds on, `docs/evidence/golden-magpie-blender-mother-2026-12-13/` and
