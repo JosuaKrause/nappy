@@ -1,8 +1,9 @@
 # brisk-toad: the riot van modelled in Blender
 
 Evidence for the vehicles of the events in the queue entry brisk-toad: the van of the regime's police that the night raid
-parks on the sidewalk on day 10, two of them across the street from her own door. Nothing here is in the game, in `art/`
-or on an atlas page.
+parks on the sidewalk on day 10. Two stand across the street from her own door and never let anybody out; one elsewhere in
+the city lets two men out when she comes near, if she has done all four tasks before that day. Nothing here is in the game,
+in `art/` or on an atlas page.
 
 **Claim.** One model gives every picture of the van in eight directions, its body and its wheels apart, on today's 50 by
 30 of ground, with bars over every window. Heading east its outline is none of the unmarked van's, the delivery van's, the
@@ -13,8 +14,8 @@ fast it is told apart while walking has not been tried. No danger mark, no man b
 ## What today's drawing is, and what became of each mark
 
 The game draws the van alone: what the code calls its scene is the circle it blocks, which reaches 44 pixels from its
-middle so that the men it lets out stand within it. It is always parked heading east, on streets that run north to south
-too, and it never moves.
+middle, and the men it lets out get out just beside that circle. It is always parked heading east, on streets that run north
+to south too, and it never moves.
 
 | Today | New |
 |---|---|
@@ -25,10 +26,13 @@ too, and it never moves.
 | a strip along the side, named a step in the drawing's comment | a rail along the side, and under the door a running board that stands out |
 | two pale headlamps and a gray grille | kept, each lamp behind a guard, the grille behind the ram |
 | two doors behind, with a seam, and two red lamps | kept; the lamps show from the side as well |
-| two big wheels standing clear under the body | 11 pixels for 12, but set into arches, so they stand out less: the one mark that is weaker |
+| two big wheels standing clear under the body | 11 pixels wide and 9 high for 12 by 12, since they are seen from above, and set into arches, so they stand out less |
 | no light on the roof, no open door, no plate, no writing | no light, the doors shut, one blank plate behind, no writing, emblem or sign |
 
-Added: the short hood, the ram with its uprights, the mirrors, the hatch and the vents on the roof, the step behind.
+Added, each a pick: the short hood with its slots, the ram with its uprights, the guards on the headlamps, an amber marker
+lamp low on each side behind the nose (one gold pixel heading east), the cab's doors, the mirrors, the running boards with a
+rail to hold on to beside each side door, the skirts and the flares over the wheels, the hatch, the vents, the seams and the
+visor on the roof, the step, the hinges and the bolts behind, and the blank plate.
 
 ## What is in the folder
 
@@ -126,17 +130,24 @@ truck's frame, on the measures and the paints of today's drawing.
 | New, long shadows | 8 | 85 |
 | **New, the view in play, body and wheels in one, and its shadow** | 2 | 19 |
 | If the door is to open: the bodies with it open | 8 | 74 |
+| and the wheels with it open, all but south and north | 6 | 60 |
 
 - **A mirrored picture would do for the west**: at most 14 of about 1,600 pixels differ by more than a tenth of the full range,
   where the plate behind changes sides. The shadow falls one way.
+- The open door slides back over the rear wheel, so the shut van's wheels would lie on top of it. Either the six wheels'
+  pictures above come with the open bodies, or body and wheels go into one picture each, which is 8 pictures and 74 KiB.
 - Of the wheels, south and north show a few pixels at the edge, so those two pictures can go into the body's.
 
 ## Where it is better than today's, and where it is worse
 
-- Better: the bars read as bars in every direction, and the ram and the shape say what it is; from today's side alone one
+- Better: the bars read as bars on the side windows heading east and west, on the windshield from the front and in the front
+  diagonals, and on the doors behind from straight behind. The ram and the shape say what it is; from today's side alone one
   cannot tell which end is the front.
+- Worse: heading east, the view in play, and west, the windshield is a strip two pixels wide of flat light gray, with no bar
+  and no glass to be seen, a pale plate between the roof and the hood.
 - Better: longer and higher than the unmarked van and the police car, and the darkest of the parked vehicles.
 - Worse: in the diagonals the bars of the small windows run together into a gray pane with a lighter stripe.
+- Worse: the side windows are 5 pixels high where today's are 8, and the wheels stand out less.
 - Worse: the side is busier, since it holds in 18 rows what today's holds in 35.
 - Its paint is today's, close to the asphalt. On the sidewalk, where it stands, it is the darkest thing by day and at dusk;
   its upper half stands before the road and is harder to see there at dusk.
