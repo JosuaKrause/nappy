@@ -24,8 +24,8 @@ var _colour := Color.WHITE
 func clothing_colour() -> Color:
 	return _colour
 
-## The world rect its picture fills: its canvas is anchored bottom-centre on its position, so it reaches half
-## its width either side and its whole height north of it (`WalkerLook.entry_clearance()`).
+## The world rect its picture fills: it stands on its position and rises north of it, reaching half
+## its width either side (`WalkerLook.entry_clearance()`).
 func picture_box() -> Rect2:
 	var half_width := _look.entry_clearance(false)
 	var height := _look.entry_clearance(true)
@@ -69,7 +69,7 @@ var touching := false
 var _excitement := CrowdExcitement.new(self)
 
 ## The sector, flip and third term currently drawn, so a redraw only happens when one of them
-## changes. The third is the gait frame for a walker and the body's bob for a car, quantised by
+## changes. The third is the frame of the walk for a walker and the body's bob for a car, quantised by
 ## `CarLook.BOB_STEPS_PER_PX` — the two things each kind draws that move without the sector moving.
 ##
 ## **This is the quantised half of what the drawing reads, and a car has a continuous half too** —
@@ -77,7 +77,7 @@ var _excitement := CrowdExcitement.new(self)
 var _picture := Vector3i(-1, -1, -1)
 ## The live heading a car's picture was last drawn at, quantised by `CarLook.HEADING_STEPS` — the other
 ## half of the redraw key. Always `Vector2i.ZERO` for a walker, whose drawing reads no heading at
-## all: its own picture is the sector, the mirror and the gait frame and nothing else.
+## all: its own picture is the sector, the mirror and the frame of the walk and nothing else.
 var _drawn_heading := Vector2i.ZERO
 ## Whether this car's own caret was up last frame, so it gets one redraw to come off with.
 var _was_marked := false
@@ -113,7 +113,7 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ## **A term missing from the key is a frozen picture rather than a crash**, the same rule
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key
 ## has to name every time-varying thing the look draws and not a plausible subset. A walker's
-## drawing is the sector, the mirror and the gait frame, all three quantised (`AgentLook.picture()`).
+## drawing is the sector, the mirror and the frame of the walk, all three quantised (`AgentLook.picture()`).
 ## A car's third term is its body's bob instead, which moves on every frame it is driving while
 ## nothing else about a car in a lane does. **A car's drawing also reads its live heading, twice**:
 ## `CarLook.body_anchor()` registers the picture `26·|heading.y| + 14·|heading.x|` south of the
@@ -263,6 +263,9 @@ func advance_the_picture(delta: float) -> void:
 func _dress() -> void:
 	var palette := _look.palette()
 	_colour = palette[_rng.randi_range(0, palette.size() - 1)]
+	# Read and not drawn from: what the look picks by it moves no later draw of this agent's, so a
+	# day's crowd stands and walks where it would without it.
+	_look.dress(_rng.state)
 
 ## Overrides LaneMover._entry_picture_clearance.
 func _entry_picture_clearance() -> float:

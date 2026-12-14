@@ -4,7 +4,7 @@
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
 registration as evidence. Rooftop equipment, fallen trees and burst water mains are the current
-bounded exceptions. Keep source SVGs editable for ordinary transfers and record every source pair;
+bounded exceptions, and the crowd's pedestrians, rendered from a model, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
@@ -17,8 +17,9 @@ under `art/tiles/` uses registered PNG materials and components. Shared ground b
 and grass features are composed in the engine through `GroundLayers`.
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a
-direct PNG family. The crowd's cars are rendered from a model in Blender, in the drawn street's line
-and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled car"). Other families use SVGs unless their catalogue row says otherwise.
+direct PNG family. The crowd's cars and pedestrians are rendered from models in Blender, in the drawn
+street's line and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled car" and "The modelled
+pedestrian"). Other families use SVGs unless their catalogue row says otherwise.
 The logo, social card and exported stroller icon sizes use the comic identity mark, documented
 with their SVG source mappings in the
 [identity generation record](evidence/comic-identity-2026-09-12/GENERATION.md).
@@ -256,7 +257,7 @@ the complete runtime paving family against the registered materials and this fin
 Review the detail at gameplay size, consistency across animation frames, transparent gaps,
 ground contact and unchanged placement. Pixel registration alone does not establish acceptance.
 A conversion to PNG waits until the player finds a use for one. Since that rule they have asked for
-the crowd's car, which is in the game. [PLAYTEST-51](playtests/PLAYTEST-51.md) records the
+the crowd's car and the crowd's pedestrian, which are in the game. [PLAYTEST-51](playtests/PLAYTEST-51.md) records the
 approval and source-first requirement. Workflow approval does not replace each asset's review.
 
 Use the [illustrated PNG skill](../.claude/skills/illustrated-png/SKILL.md) for integration.

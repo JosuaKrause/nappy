@@ -155,6 +155,4 @@ func _picture_clearance(kind: CrowdAgent.Kind, vertical: bool) -> float:
 		var side := AtlasTable.baked().native_size(
 				StringName(CarLook.BODY_BY_VIEW["side"]))
 		return float(side.x) * 0.5
-	var walker := AtlasTable.baked().native_size(
-			StringName(WalkerLook.BODY_BY_VIEW["front"]))
-	return float(walker.y) if vertical else float(walker.x) * 0.5
+	return WalkerLook.HEIGHT if vertical else WalkerLook.HALF_WIDTH
