@@ -1,0 +1,81 @@
+{
+ "size of the drawing, today": {
+  "east": [
+   46,
+   28
+  ],
+  "south-east": [
+   49,
+   42
+  ],
+  "south": [
+   30,
+   40
+  ],
+  "south-west": [
+   49,
+   42
+  ],
+  "west": [
+   46,
+   28
+  ],
+  "north-west": [
+   49,
+   42
+  ],
+  "north": [
+   30,
+   40
+  ],
+  "north-east": [
+   49,
+   42
+  ]
+ },
+ "size of the drawing, new": {
+  "east": [
+   46,
+   35
+  ],
+  "south-east": [
+   50,
+   46
+  ],
+  "south": [
+   30,
+   45
+  ],
+  "south-west": [
+   50,
+   46
+  ],
+  "west": [
+   46,
+   35
+  ],
+  "north-west": [
+   50,
+   43
+  ],
+  "north": [
+   30,
+   39
+  ],
+  "north-east": [
+   50,
+   43
+  ]
+ },
+ "pixels a mirrored picture would get wrong": {
+  "west": "83 of 1491",
+  "south-west": "56 of 1569",
+  "north-west": "50 of 1428"
+ },
+ "KiB of pixels": {
+  "today, five pictures": 41,
+  "new, eight pictures": 73,
+  "new, the one view in play": 7,
+  "the eight shadows": 76
+ }
+}
