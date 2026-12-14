@@ -9,7 +9,7 @@ priority: later
 **Read as:**
 - A little graffiti on the walls of buildings and on the posters, in the later days, as a sign that the resistance is there.
 - It grows with the resistance: none at the start, a few tags more for each task of the resistance the player completes, none for a player who never helps. "On buildings and posters" is read as sprayed on both the walls and the posters that hang on them.
-- Not said, and open: how many tags a task adds, where they go and from which day. What they look like is the entry pebbly-squirrel's: the sprout, the two birds and the closed eye, each in two color pairs.
+- Not said, and open: how many tags a task adds, where they go and from which day. What they look like is the entry pebbly-squirrel's: the sprout, the two birds and the closed eye, each in four color pairs.
 (The assistant's reading, not the player's words.)
 
 **Context.** What the records already hold, which this builds on and does not replace:

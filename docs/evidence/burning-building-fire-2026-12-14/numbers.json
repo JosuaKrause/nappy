@@ -1,0 +1,222 @@
+{
+ "A": {
+  "in the atlas, whole canvases": {
+   "three flames of eight pictures": {
+    "pictures": 24,
+    "KiB": 247.0
+   },
+   "the smoke, eight pictures": {
+    "pictures": 8,
+    "KiB": 637.5
+   },
+   "the burning window": {
+    "pictures": 1,
+    "KiB": 4.9
+   },
+   "left out or in: the fire on the roof and its patch": {
+    "pictures": 9,
+    "KiB": 123.7
+   },
+   "left out or in: the light on the wall": {
+    "pictures": 3,
+    "KiB": 16.1
+   },
+   "left out or in: the light on the sidewalk": {
+    "pictures": 3,
+    "KiB": 11.2
+   },
+   "left out or in: the sparks": {
+    "pictures": 8,
+    "KiB": 120.0
+   },
+   "today: the flame and the two of steam": {
+    "pictures": 3,
+    "KiB": 15.8
+   }
+  },
+  "for a front": {
+   "3 tiles wide, 2 high": {
+    "pictures drawn, today": 8,
+    "pictures drawn, new": 7,
+    "of them flames and smoke, which change": 4,
+    "their areas added up in screens, today": 0.06,
+    "their areas added up in screens, new": 0.14
+   },
+   "8 tiles wide, 2 high": {
+    "pictures drawn, today": 21,
+    "pictures drawn, new": 19,
+    "of them flames and smoke, which change": 11,
+    "their areas added up in screens, today": 0.16,
+    "their areas added up in screens, new": 0.39
+   },
+   "8 tiles wide, 3 high": {
+    "pictures drawn, today": 21,
+    "pictures drawn, new": 35,
+    "of them flames and smoke, which change": 19,
+    "their areas added up in screens, today": 0.16,
+    "their areas added up in screens, new": 0.51
+   },
+   "8 tiles wide, 4 high": {
+    "pictures drawn, today": 21,
+    "pictures drawn, new": 51,
+    "of them flames and smoke, which change": 27,
+    "their areas added up in screens, today": 0.16,
+    "their areas added up in screens, new": 0.64
+   },
+   "22 tiles wide, 4 high": {
+    "pictures drawn, today": 57,
+    "pictures drawn, new": 141,
+    "of them flames and smoke, which change": 75,
+    "their areas added up in screens, today": 0.42,
+    "their areas added up in screens, new": 1.85
+   }
+  },
+  "from picture to picture": {
+   "flame_a": {
+    "inside the loop": [
+     5.8,
+     8.0
+    ],
+    "from the last to the first": 5.9
+   },
+   "flame_b": {
+    "inside the loop": [
+     6.2,
+     7.4
+    ],
+    "from the last to the first": 8.0
+   },
+   "flame_c": {
+    "inside the loop": [
+     3.8,
+     4.7
+    ],
+    "from the last to the first": 4.9
+   },
+   "smoke": {
+    "inside the loop": [
+     10.1,
+     11.6
+    ],
+    "from the last to the first": 11.0
+   },
+   "roof_fire": {
+    "inside the loop": [
+     5.1,
+     6.7
+    ],
+    "from the last to the first": 6.0
+   }
+  }
+ },
+ "B": {
+  "in the atlas, whole canvases": {
+   "three flames of eight pictures": {
+    "pictures": 24,
+    "KiB": 247.0
+   },
+   "the smoke, eight pictures": {
+    "pictures": 8,
+    "KiB": 637.5
+   },
+   "the burning window": {
+    "pictures": 1,
+    "KiB": 4.9
+   },
+   "left out or in: the fire on the roof and its patch": {
+    "pictures": 9,
+    "KiB": 123.7
+   },
+   "left out or in: the light on the wall": {
+    "pictures": 3,
+    "KiB": 16.1
+   },
+   "left out or in: the light on the sidewalk": {
+    "pictures": 3,
+    "KiB": 11.2
+   },
+   "left out or in: the sparks": {
+    "pictures": 8,
+    "KiB": 120.0
+   },
+   "today: the flame and the two of steam": {
+    "pictures": 3,
+    "KiB": 15.8
+   }
+  },
+  "for a front": {
+   "3 tiles wide, 2 high": {
+    "pictures drawn, today": 8,
+    "pictures drawn, new": 7,
+    "of them flames and smoke, which change": 4,
+    "their areas added up in screens, today": 0.06,
+    "their areas added up in screens, new": 0.14
+   },
+   "8 tiles wide, 2 high": {
+    "pictures drawn, today": 21,
+    "pictures drawn, new": 19,
+    "of them flames and smoke, which change": 11,
+    "their areas added up in screens, today": 0.16,
+    "their areas added up in screens, new": 0.39
+   },
+   "8 tiles wide, 3 high": {
+    "pictures drawn, today": 21,
+    "pictures drawn, new": 35,
+    "of them flames and smoke, which change": 19,
+    "their areas added up in screens, today": 0.16,
+    "their areas added up in screens, new": 0.51
+   },
+   "8 tiles wide, 4 high": {
+    "pictures drawn, today": 21,
+    "pictures drawn, new": 51,
+    "of them flames and smoke, which change": 27,
+    "their areas added up in screens, today": 0.16,
+    "their areas added up in screens, new": 0.64
+   },
+   "22 tiles wide, 4 high": {
+    "pictures drawn, today": 57,
+    "pictures drawn, new": 141,
+    "of them flames and smoke, which change": 75,
+    "their areas added up in screens, today": 0.42,
+    "their areas added up in screens, new": 1.85
+   }
+  },
+  "from picture to picture": {
+   "flame_a": {
+    "inside the loop": [
+     5.6,
+     10.0
+    ],
+    "from the last to the first": 8.1
+   },
+   "flame_b": {
+    "inside the loop": [
+     6.7,
+     9.4
+    ],
+    "from the last to the first": 8.8
+   },
+   "flame_c": {
+    "inside the loop": [
+     6.0,
+     7.9
+    ],
+    "from the last to the first": 6.7
+   },
+   "smoke": {
+    "inside the loop": [
+     6.1,
+     7.1
+    ],
+    "from the last to the first": 7.2
+   },
+   "roof_fire": {
+    "inside the loop": [
+     4.4,
+     7.0
+    ],
+    "from the last to the first": 6.3
+   }
+  }
+ }
+}
