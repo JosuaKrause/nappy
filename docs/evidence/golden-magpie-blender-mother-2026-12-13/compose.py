@@ -1,9 +1,8 @@
 """Reduces the modelled mother and stroller to the game's size and shows them moving beside today's.
 
-    uv run python compose.py --renders DIR --svg DIR --out DIR
+    uv run python compose.py --renders DIR --out DIR
 
-Run from the repository root. `--renders` holds what `mother.py` wrote, `--svg` today's walkers as
-`tools/svg-preview.sh --scale 1` writes them. Every scene is put together at two pixels for each pixel of
+Run from the repository root. `--renders` holds what `mother.py` wrote. Every scene is put together at two pixels for each pixel of
 a picture, which is the size on screen (the camera's zoom).
 """
 
@@ -19,7 +18,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 ART = Path("art/illustrated/svg-transfer")
 TILE, ZOOM, SCALE = 32, 2, 16
 PAVING = ART / "tiles/sidewalk.png"
-CAR, WALKER = "rosy-dolphin-blender-car-2026-12-13", "speckled-magpie-blender-walker-2026-12-13"
+CAR, PEDESTRIANS = "rosy-dolphin-blender-car-2026-12-13", Path("art/illustrated/crowd-walkers")
 SHADOW = (0, 0, 0, 56)  # `Palette.SHADOW`
 WALK_SPEED, RUN_SPEED = 92.0, 168.0  # `Tuning`
 RATES = {"walk": 1.7, "run": 2.2}  # the new pair's cycles, of two steps each, a second
@@ -683,8 +682,8 @@ def tinted(picture, code):
     return Image.merge("RGBA", [*toned, alpha])
 
 
-def street_still(path, today, modelled, svg, evidence):
-    """Both pairs standing on one sidewalk among today's walkers, the modelled pedestrian and the modelled car."""
+def street_still(path, today, modelled, evidence):
+    """Both pairs standing on one sidewalk among the crowd's pedestrians, with the modelled car on the road."""
     size = (300, 7 * TILE)
     scene = paving(size).copy()
     rows = {4: "sidewalk_kerb_s", 5: "road", 6: "road"}
@@ -692,28 +691,21 @@ def street_still(path, today, modelled, svg, evidence):
         tile = Image.open(ART / f"tiles/{name}.png").convert("RGBA").resize((TILE * ZOOM, TILE * ZOOM), HARD)
         for x in range(0, size[0], TILE):
             lay(scene, tile, (x * ZOOM, row * TILE * ZOOM))
-    frames = Image.open(evidence / WALKER / "frames_by_hand.png").convert("RGBA")
 
-    def pedestrian(row, frame, coat):
-        """One picture of the modelled pedestrian's page: the coat's eight pictures, then the trim's."""
-        spots = [((part * 8 + frame) * 26, row * 42) for part in (0, 1)]
-        coat_layer, trim = (frames.crop((x, y, x + 26, y + 42)) for x, y in spots)
-        made = tinted(coat_layer, coat)
-        made.alpha_composite(trim)
+    def pedestrian(view, picture, coat):
+        """One of the crowd's pictures, the coat tinted under the rest, and the ground point in it."""
+        layers = [Image.open(PEDESTRIANS / f"walker_{view}_{part}_{picture}.png").convert("RGBA") for part in ("body", "trim")]
+        made = tinted(layers[0], coat)
+        made.alpha_composite(layers[1])
         return made, (13, 35)
 
-    def walker(view, frame, coat):
-        made = tinted(Image.open(svg / f"walker_{view}_body{frame}@1x.png").convert("RGBA"), coat)
-        made.alpha_composite(Image.open(svg / f"walker_{view}_trim{frame}@1x.png").convert("RGBA"))
-        return made, (9, 38)
-
     things = [
-        (walker("side", "_b", "7d6a5b"), (118, 58), False),
-        (walker("front", "", "59636e"), (146, 62), False),
-        (walker("back_diagonal", "", "94806a"), (24, 118), True),
-        (pedestrian(0, 0, "6b7a8c"), (180, 58), True),
-        (pedestrian(2, 2, "8a7d6b"), (262, 112), False),
-        (pedestrian(1, 4, "4f5b52"), (128, 122), False),
+        (pedestrian("side", "library_0", "7d6a5b"), (118, 58), False),
+        (pedestrian("front", "stand", "59636e"), (146, 62), False),
+        (pedestrian("back_diagonal", "library_4", "94806a"), (24, 118), True),
+        (pedestrian("side", "by_hand_0", "6b7a8c"), (180, 58), True),
+        (pedestrian("front", "by_hand_2", "8a7d6b"), (262, 112), False),
+        (pedestrian("front_diagonal", "by_hand_4", "4f5b52"), (128, 122), False),
     ]
     for (_picture, _anchor), foot, _mirrored in things:
         oval(scene, foot, (7.0, 2.8))
@@ -731,7 +723,7 @@ def street_still(path, today, modelled, svg, evidence):
     margin, head = 24, 64
     page = Image.new("RGB", (large.width + 2 * margin, head + large.height + 16 + scene.height + margin), PAPER)
     pen = ImageDraw.Draw(page)
-    writer(24)(pen, (margin, 8), "Standing among today's walkers, the modelled pedestrian and the modelled car")
+    writer(24)(pen, (margin, 8), "Standing among the crowd's pedestrians, with the modelled car")
     writer(16, SOFT)(pen, (margin, 38), "Enlarged twice, and below at the size on screen.")
     page.paste(large.convert("RGB"), (margin, head))
     page.paste(scene.convert("RGB"), (margin, head + large.height + 16))
@@ -787,8 +779,7 @@ def keep_frames(out, modelled):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--renders", type=Path, required=True, help="the folder mother.py wrote to")
-    parser.add_argument("--svg", type=Path, required=True, help="today's walkers as tools/svg-preview.sh --scale 1 writes them")
-    parser.add_argument("--evidence", type=Path, default=Path("docs/evidence"), help="where the folders of the modelled car and pedestrian are (docs/evidence)")
+    parser.add_argument("--evidence", type=Path, default=Path("docs/evidence"), help="where the folder of the modelled car is (docs/evidence)")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--stills", action="store_true", help="only the pictures that do not move")
     parser.add_argument("--before", type=Path, help="an earlier model's renders, for its proportions")
@@ -803,7 +794,7 @@ def main():
     for gait in ("walk", "run"):
         frames_sheet(options.out / f"sheet-{gait}.png", gait, today, modelled)
     stroller_sheet(options.out / "sheet-stroller.png", today, modelled)
-    street_still(options.out / "street.png", today, modelled, options.svg, options.evidence)
+    street_still(options.out / "street.png", today, modelled, options.evidence)
     for gait in ("walk", "run"):
         slides = {direction: round(modelled.slide(direction, gait), 1) for direction in DIRECTIONS}
         print(f"{gait}: a standing foot slides, in the game's pixels a step: {slides}")

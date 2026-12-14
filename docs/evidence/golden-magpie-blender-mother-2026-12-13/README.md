@@ -21,7 +21,7 @@ father and the pictures of her carrying the baby are not modelled, though the fa
   `walk-on-screen-*.webp` and `run-on-screen-*.webp` are the same at the size on screen.
 - `turning.gif`: both pairs turning once round on the spot through the eight directions.
 - `sheet-walk.png`, `sheet-run.png`, `sheet-stroller.png`: every picture, labelled, beside today's.
-- `street.png`: both pairs among today's walkers, the modelled pedestrian and the modelled car.
+- `street.png`: both pairs among the crowd's pedestrians, with the modelled car on the road.
 - `frames-mother.png`, `frames-stroller.png`: the pictures themselves at the game's size, a row a view.
   Hers has her standing, then eight of the walk and eight of the run.
 - `proportions.json`: the numbers behind the table of proportions below.
@@ -38,21 +38,20 @@ more than 14 of 255 off in a channel; the furthest is 12 in the WebP clips and 1
 
 ## Making it again
 
-Source revision: today's pictures and the paving are the ones at
-`f902ef52c2c7efd85da11acd293d0a7273896fd5`; the scripts are the ones beside this file, reachable through
+Source revision: today's pictures, the pedestrians and the paving are the ones at
+`0094068b7ecba344832edbb54f8a546fa33e4be5`; the scripts are the ones beside this file, reachable through
 `refs/pull/2208/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh
 folder:
 
 ```sh
 HERE=docs/evidence/golden-magpie-blender-mother-2026-12-13
-tools/svg-preview.sh --out "$SCRATCH/walkers" --scale 1 art/crowd/walker_*.svg
 blender --background --factory-startup --python-exit-code 1 --python $HERE/mother.py -- --out "$SCRATCH/renders"
-uv run python $HERE/compose.py --renders "$SCRATCH/renders" --svg "$SCRATCH/walkers" --out "$SCRATCH/pictures"
+uv run python $HERE/compose.py --renders "$SCRATCH/renders" --out "$SCRATCH/pictures"
 ```
 
 Two runs into empty folders write the same bytes. `mother.py --blend FILE` also saves the
 scene, which is over 4 MB and is not kept here; rendered from it a picture has no lines, which the script draws. `street.png` also reads the pictures of the modelled car
-and pedestrian from their own evidence folders (`--evidence` says where those are).
+from their evidence folder (`--evidence` says where that is).
 
 ## What the player has said of these pictures, and how the model answers
 
@@ -100,7 +99,7 @@ picture as her head moved by parts of a pixel. What works instead, all of it in 
   side stay.
 
 Tried and not kept: the painted features only made larger, which still fell between pixels from side to side;
-a straight lash, which frowns; a nose as a square of skin, which looked stuck on; a nose shade two pixels wide,
+a straight lash, which frowns; a nose as a ball of skin, which looked stuck on; a nose shade two pixels wide,
 which reads as a mouth; a redder or fuller mouth, which reads as painted lips.
 
 **What still does not read:** from the diagonals the nose is a tone beside the mouth and hardly more, the lash

@@ -368,11 +368,10 @@ func current_bob() -> float:
 	return 0.0
 
 ## Which of a family's two gait frames to draw right now: frame b (mid-stride) for half of every
-## stride while `EventInstance._advance_gait()` last saw ground covered, frame a (rest) otherwise —
-## the walker's own `WalkerLook.gait_frame_at()` test, `sin(phase * 2.0) > 0.0`, gated on "did anything
-## move this tick" instead of a speed floor, since an event's own stop states (`is_waiting()`,
-## `is_chatting()`, `is_telegraphing_still()`) already read as zero distance covered rather than a
-## small residual speed to floor against. A pure query on state the event's tick already settled, so
+## stride while `EventInstance._advance_gait()` last saw ground covered, frame a (rest) otherwise:
+## `sin(phase * 2.0) > 0.0`, gated on "did anything move this tick" rather than a speed
+## floor, since an event's own stop states (`is_waiting()`, `is_chatting()`,
+## `is_telegraphing_still()`) already read as zero distance covered. A pure query on state the event's tick already settled, so
 ## calling it more than once — the main draw, then once per halo ring — always agrees with itself.
 func gait_is_stepping() -> bool:
 	return event.gait_is_moving() and sin(event.gait_phase() * 2.0) > 0.0
