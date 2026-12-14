@@ -61,8 +61,8 @@ Areas are in screens, 1 being all the camera shows.
 
 ## Making it again
 
-The pictures of the new fire are from `10dd9e8382489d6477b6167605aa96c5177f155a` (a commit of the pull request that puts it in
-the game), those of the old one from `395a8934caab7ad8e96597db1a365c5a906f7f23`. In a copy of each tree with `rig.patch`
+The pictures of the new fire are from `10dd9e8382489d6477b6167605aa96c5177f155a` (on the pull request that puts it in
+the game, `refs/pull/2317/head`), those of the old one from `395a8934caab7ad8e96597db1a365c5a906f7f23`. In a copy of each tree with `rig.patch`
 applied:
 
 ```sh
