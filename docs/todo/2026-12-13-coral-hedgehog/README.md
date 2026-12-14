@@ -1,6 +1,7 @@
 priority: next
 after: 2026-12-13-speckled-magpie
 after: 2026-12-13-fluffy-elk
+after: 2026-12-13-tiny-badger
 
 # coral-hedgehog — The modelled people and cars cast the long shadow rendered from their models · filed 2026-12-13
 
