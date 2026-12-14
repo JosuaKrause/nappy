@@ -1,0 +1,14 @@
+{
+ "what": "One leg and one arm through a walk, in degrees, at equal parts of the cycle from that leg's heel touch on; the other side runs half a cycle behind. walker.py reads every number of the walk from here.",
+ "source": "Posed by hand for this trial.",
+ "does": ["heel down", "weight down", "passing", "push off", "toe last, other heel down", "lifted", "swings past", "reaches"],
+ "stands_until": 4,
+ "sole": [18, 0, 0, -9, -40, -58, -32, 6],
+ "knee": [5, 27, 11, 8, 24, 54, 58, 27],
+ "thigh": [22, 14, 0, -12, -18, 0, 22, 27],
+ "shoulder": [-20, -14, -2, 9, 14, 9, -2, -14],
+ "elbow": [10, 11, 15, 20, 22, 20, 15, 11],
+ "hip_turn": [7, 5, 0, -5, -7, -5, 0, 5],
+ "shoulder_turn": [-6, -4, 0, 4, 6, 4, 0, -4],
+ "lean": [3, 3, 3, 3, 3, 3, 3, 3]
+}
