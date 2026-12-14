@@ -10,18 +10,15 @@ Each suite is read first: a case that is one interaction is drawn in `DrawnStree
 
 - `tests/test_events_scheduler.gd` (`_CHOICE_CITY_SEED`).
 - `tests/test_route_rules.gd` (`SEED`).
-- `tests/test_resistance_happenings.gd` (`SEED`).
 - `tests/test_walk_siting_spec.gd` (`SEED`, a city from `MapCache`, read by each case it opens): the rule it holds is that a siting reads the walk's own home-street rule, which a drawn city with a home holds exactly.
 - `tests/test_repeatable_day.gd` (`SEED`, `RUN_SEED`, a city from `MapCache`): two walks of one day compared tick by tick, so a realistic walk; the header is read for whether it says why the city is real, and a mock is drawn only if the walk can be made on streets with a route.
 - `tests/test_dawn_ambient.gd` (`SEED`): its map is already drawn, so what is pinned is the dawn's stream seed and not a city; the builder reads whether any case's expected result moves with that seed, and if one does, draws the case's ground so that it does not.
-- `tests/test_day13_guard.gd` (`SEED`, `PLACEMENT_SEEDS`, `RUN_SEED`): gentle-otter-breezy-penguin converted the pieces that were one interaction and kept the day through the director and the event manager and the placement sweep on generated cities, naming the cities it stood on; what is open is the day-order case and the sweep, each read for whether the guard's walk can be drawn.
-- `tests/test_checkpoints.gd` (`BASE_SEED`): gentle-otter-breezy-penguin drew the gate's cases and the street door's, and kept the wiring case (the manager on the door plan the city's own dawn grew) and the case over every day of one city, each for a stated reason; what is open is a read of whether the case over every day is a sweep of an exact guarantee that stays a test.
-- `tests/test_resistance_neighbor_walks.gd` (a sweep over a count of cities, `CITIES`): its header says the units a generated city draws round the doorstep and along the walk are what it asks; open is whether that is a measurement (it moves to a probe, as in gentle-otter-breezy-penguin) or an exact rule over generated cities (it stays).
 
 ## Left on generated cities with a stated reason (not open)
 
 - `tests/test_burnt_door.gd` (`SEED`) and `tests/test_resistance_placement_kinds.gd` (`BURNT_DOOR_CITY_SEED`, `MAST_CITY_SEED`): gentle-otter-amber-finch kept them, the headers saying that where the burnt door can be stood on and where each task's site is picked rest on the fronts, blocks and sidewalks a generator made and the events the day plans there.
 - `tests/test_camera_start.gd`: gentle-otter-rosy-goose kept it on one fixed seed, since the opening shot plays the tutorial route and ground that `DrawnStreetMap` does not lay; the tutorial route is the generator's guarantee, held by `tests/test_generator.gd`.
+- `tests/test_day13_guard.gd` (`SEED`, `PLACEMENT_SEEDS`, `RUN_SEED`, every case but the guard's walk round a building, which is drawn), `tests/test_checkpoints.gd` (`BASE_SEED`, the wiring case alone) and `tests/test_resistance_neighbor_walks.gd` (its cities and `ROAD_CASES`): gentle-otter-cozy-elk kept them, the headers saying what of the planned day each asks for that a drawn map does not hold.
 - `tests/test_pursuer_on_foot.gd`'s whole encounter is the other item's (`the-whole-encounter-measurement-leaves-test-pursuer-on-foot.md`).
 
 ## Not this item's

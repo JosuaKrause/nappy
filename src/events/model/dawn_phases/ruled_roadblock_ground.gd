@@ -135,17 +135,30 @@ static func close_by(map: CityMap, shut: Dictionary, plan: EventPlan) -> Diction
 	return DayReach.paths_over(map, shut, _touched_from(map, shut, plan), plan.body_at(),
 			TASK_ROW_CLOSE_BY)
 
-## The walkable ground left open within a tile and a half of `plan`'s body: where she touches it
-## from.
-static func _touched_from(map: CityMap, shut: Dictionary, plan: EventPlan) -> Array[Vector2i]:
+## **The tiles within a tile and a half of `plan`'s disc** (`EventPlan.blocking_radius()`, where its
+## body stands, `EventPlan.body_at()`), on the map, by row and then by column: where she may touch
+## it from, before what is walkable, shut or reachable is asked of them. The one owner of the touch
+## reach and of the walk over the square of tiles round the body; the dawn's close by
+## (`_touched_from()`) and the resistance director's nearest ground to touch it from
+## (`ResistanceDirector._touched_from()`) both ask it.
+static func tiles_touching(map: CityMap, plan: EventPlan) -> Array[Vector2i]:
 	var reach := plan.blocking_radius() + Tuning.TILE_SIZE * 1.5
-	var centre := map.world_to_tile(plan.body_at())
+	var body := plan.body_at()
+	var centre := map.world_to_tile(body)
 	var span := ceili(reach / Tuning.TILE_SIZE)
 	var found: Array[Vector2i] = []
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := centre + Vector2i(dx, dy)
-			if map.in_bounds(tile) and map.is_walkable(tile) and not shut.has(tile) \
-					and map.tile_to_world(tile).distance_to(plan.body_at()) <= reach:
+			if map.in_bounds(tile) and map.tile_to_world(tile).distance_to(body) <= reach:
 				found.append(tile)
+	return found
+
+## The walkable ground `shut` leaves open within a tile and a half of `plan`'s disc: where she
+## touches it from.
+static func _touched_from(map: CityMap, shut: Dictionary, plan: EventPlan) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for tile in tiles_touching(map, plan):
+		if map.is_walkable(tile) and not shut.has(tile):
+			found.append(tile)
 	return found

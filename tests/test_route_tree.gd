@@ -68,6 +68,7 @@ func run(t: TestRunner) -> void:
 	_test_a_route_ends_where_it_touches_its_area(t)
 	_test_no_route_crosses_or_runs_beside_another_open_park(t)
 	_test_an_area_with_no_other_way_is_grown_without_the_rule(t)
+	_test_a_probe_does_not_merge_on_its_own_areas_street(t)
 	_test_the_rim_leaves_out_an_absorbed_street(t)
 	_test_the_spur_with_no_other_way_is_grown_without_the_rule(t)
 	_test_a_street_holding_only_ends_is_not_on_the_tree(t)
@@ -187,6 +188,11 @@ const FENCED_PARK := Vector2i(8, 5)
 const DIAGONAL_PARKS: Array[Vector2i] = [Vector2i(7, 4), Vector2i(9, 4), Vector2i(7, 6), Vector2i(9, 6)]
 ## The doorstep's street on that map, a horizontal street far from the parks and off the main road.
 const FENCED_HOME := Vector3i(2, 1, 0)
+## The roll (the rng seed) of the fallback map's order and walks under which a diagonal park's probe meets the fenced park's
+## fallback route laid along its own street (`_test_a_probe_does_not_merge_on_its_own_areas_street()`).
+## Found by sweeping the seeds `0` up to `400`, where 3 of them do (87, 191, 308), and pinned like the
+## suite's other maps' seeds.
+const OWN_STREET_ROLL := 87
 
 ## **R2 takes no area off the tree**: a branch with no way home that keeps off every other open park's
 ## ground and streets is grown again without that rule, and counted. A hand-drawn map
@@ -247,6 +253,48 @@ func _grown_on_the_fallback_map(seed_value: int, closed := {}) -> RouteTree:
 	rng.seed = seed_value
 	return RouteTree.grow(map, map.street_network().by_key(FENCED_HOME), areas, closed,
 			ReachabilityGrid.build(map, Mover.ground()), rng)
+
+## **A probe does not merge into a way home that runs along its own park's street**: the fenced park's
+## route (grown without R2) can run along a diagonal park's street, and a probe of that park that steps
+## off its start into a junction box of its own on the fenced park's route would adopt that route, which
+## runs back along the park's own street. `_end_is_clear()` refuses the merge whatever the way's
+## other cells do, so no route of any branch has a cell past its first on its own park's street. Hand-drawn map
+## (`_grown_on_the_fallback_map()`) under the one roll, `OWN_STREET_ROLL`, where a probe meets such a way
+## (a mutation that drops the streets half of that check adds three such cells there).
+func _test_a_probe_does_not_merge_on_its_own_areas_street(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var streets := {}
+	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
+		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
+		var own := {}
+		var edge := CalmEdge.of(map, CityMap.block_rect(block))
+		for cell in edge.cells():
+			for tile in map.rect_tiles(CalmEdge.rect_of(cell)):
+				own[tile] = true
+		for key in edge.streets():
+			for tile in map.rect_tiles(map.street_network().by_key(key).tile_rect()):
+				own[tile] = true
+		streets[block] = own
+	var tree := _grown_on_the_fallback_map(OWN_STREET_ROLL)
+	var fell_back: Dictionary = tree.get("_r2_fallback_areas")
+	t.check(fell_back.keys() == [FENCED_PARK],
+			"the fenced park's branch was grown without R2, the way the case needs (%s)" % [fell_back.keys()])
+	var routes := 0
+	var on_its_own_street := 0
+	for branch in tree.branches():
+		var own: Dictionary = streets[branch.area]
+		for route in branch.routes:
+			routes += 1
+			for i in range(1, route.size()):
+				for tile in map.rect_tiles(CalmEdge.rect_of(route[i])):
+					if own.has(tile):
+						on_its_own_street += 1
+						break
+	t.check(routes > 0, "there were routes to ask (%d)" % routes)
+	t.check(on_its_own_street == 0,
+			"no route of any branch has a cell past its first on its own park's street (%d)"
+			% on_its_own_street)
 
 ## **The rim leaves out the streets a calm zone absorbed**: the streets beside the tree's streets, offered
 ## as places for a wall, are only streets the city has. The same tree grown with one of the rim's streets

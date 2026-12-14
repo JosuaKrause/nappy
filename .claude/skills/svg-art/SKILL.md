@@ -7,8 +7,13 @@ description: Create, revise and visually review the repository's SVG game graphi
 
 **The rules not to miss:**
 
-- **An SVG is the finished asset: nothing is converted to PNG for now.** A conversion waits until
-  the player finds a use for one (inbox #927 in tiny-lark), so no PNG step follows an SVG.
+- **An SVG is the finished asset, and no PNG step follows it**: a conversion waits until the player
+  finds a use for one (inbox #927 in tiny-lark). Since then they have asked for the crowd's car, which
+  is in the game (inbox #2195 in sandy-yak).
+- **An SVG with a registered PNG is not what the game draws**: the default bake takes the PNG under
+  `art/illustrated/svg-transfer/` in its place, so an edit to `art/crowd/car_side_body.svg` shows in
+  no build but an `--svg` one until the PNG is made again (**illustrated-png**; for the crowd's car,
+  its "Rendered from a model").
 - **Look before designing**: the existing SVG, a rendered image of it, and its binding in
   `docs/GRAPHICS.md`.
 - **World position, visible bounds and collision are three things.** Art never repairs physics.

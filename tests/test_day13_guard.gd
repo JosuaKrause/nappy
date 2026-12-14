@@ -31,6 +31,14 @@ extends RefCounted
 ## (`ResistanceDirector.ROADBLOCK_WIDER_REACH`), and with it standing she can still walk home and to
 ## a calm area from where she read the mark.
 ##
+## **The guard's walk round a building is drawn** (`_test_the_guard_walks_round_a_building_to_her()`, on
+## `StreetMap.full()` with the manager over it and the guard's own row spawned): that case asks only the
+## streets and the guard's pursuit, which the streets of the lattice hold exactly. What a drawn map
+## lacks, and so what keeps every other case on a generated city, is the day the generator plans: the
+## roadblocks the day places and the swap's sections, the mark and the task's rider, the arrow's choices
+## over the live roadblocks and the walk to a calm area (`DrawnStreetMap` lays no calm ground and
+## plans no day).
+##
 ## **A real city on purpose**: the guarantee is the guard following her through the resistance
 ## director and the event manager together, so both are real here and neither is handed a stand-in,
 ## and the day's roadblocks, the task's guard and the arrow are what the day's order plans on a
@@ -63,6 +71,9 @@ const PLACEMENT_SEEDS: Array[int] = [4242, 90210, 555, 271828]
 ## were when these cities stood in that run. Nothing the director places reads it: each day's
 ## stream is handed in (`_rng()`).
 const RUN_SEED := 2
+## The block the guard walks round to her in `_test_the_guard_walks_round_a_building_to_her()`, on drawn
+## streets: he stands on the sidewalk north of it and she on the sidewalk south.
+const ACROSS_BLOCK := Vector2i(4, 5)
 
 ## What the test's camera shows: a `Rect2` of world ground, or an empty one for nothing at all.
 ## The camera's view as a test sets it: the city's one view (`_seen_through`) is looked at it, so the
@@ -841,58 +852,30 @@ func _test_a_guard_warning_her_when_the_task_is_done_still_charges(t: TestRunner
 	t.check(charged, "the task done, he charges her even as she walks away (after %.1fs)" % walked)
 	_tear_down(player, director, city)
 
-## **With a building between them, he walks round it to her.** On the suite's own seed's (`SEED`) day 13, the task's
-## own guard is set on her where she stands a few blocks off with a building across his straight
-## line — a spot from which a chase straight at her, sliding along walls (`Navigator.step()`, as a
-## man on foot), never comes within his stand-off of her, and which she
-## could walk to from him — and he reaches her stand-off within the time his walk to her takes
-## at his speed, his notice and a margin on top.
+## **With a building between them, he walks round it to her.** On drawn streets (`StreetMap.full()`,
+## the guard stood on by the event manager over them, `StreetEvents.over()`), the task's guard
+## (`spawn_extra()`) stands on the sidewalk north of `ACROSS_BLOCK` and she on the sidewalk south of it,
+## the block's building across his straight line, and he is set on her (`notice_her_at()`): a spot
+## from which a chase straight at her, sliding along walls (`Navigator.step()`, as a man on foot), never
+## comes within his stand-off of her, and which she could walk to from him (both premises are checked),
+## and he reaches her stand-off within the time his walk to her takes at his speed, his notice and a
+## margin on top. Nothing of the day is asked of the city, so no seed is pinned.
 func _test_the_guard_walks_round_a_building_to_her(t: TestRunner) -> void:
-	var city := _build_city(t, SEED)
-	var director := _start_the_day(t, city, SEED)
-	var player := _rig_player(t, director, director.contact_position())
-	_view = Rect2()
-	var mark := director.current_step()
-	if mark:
-		director.contact().complete_now()
-	var guard: EventInstance = _task_guard()
-	t.check(guard != null and guard.is_waiting(), "(round a building) the task's guard is waiting")
-	if guard == null:
-		_tear_down(player, director, city)
-		return
-	var map := city.map()
-	# Her view is on him while the arrow settles, so its choices leave him where he stands.
-	_view = Rect2(guard.global_position - Vector2(64.0, 64.0), Vector2(128.0, 128.0))
-	_settle_the_arrow(director)
-	_view = Rect2()
+	var map := StreetMap.full()
+	var run := RunCity.started_run(RUN_SEED)
+	var events := StreetEvents.over(t, map, run, DayStreets.new())
+	var block := CityMap.block_rect(ACROSS_BLOCK)
+	var from := map.tile_to_world(Vector2i(block.position.x + block.size.x / 2, block.position.y - 2))
+	var at := map.tile_to_world(Vector2i(block.position.x + block.size.x / 2, block.end.y + 1))
+	var guard := events.spawn_extra(Shipped.rows().task_guard(), from)
 	var standoff := PursuitSpec.standoff(guard.row().chase_speed(), guard.row().standoff_reach())
-	var from := guard.global_position
 	# His walk to her goes round what stops a figure on foot today, as his sweep does.
 	var walk := map.walk_field(map.world_to_tile(from), map.tiles_shut_to(Mover.TODAY))
-	var at := Vector2.INF
-	var tiles_to_her := -1
-	for radius in range(5, 16):
-		for dy in range(-radius, radius + 1):
-			for dx in range(-radius, radius + 1):
-				if at != Vector2.INF or maxi(absi(dx), absi(dy)) != radius:
-					continue
-				var tile := map.world_to_tile(from) + Vector2i(dx, dy)
-				if not map.is_walkable(tile) or map.is_closed(tile) or map.is_obstructed(tile) \
-						or map.soft_sealed_tiles().has(tile) or not map.reaches(walk, tile):
-					continue
-				var spot := map.tile_to_world(tile)
-				if map.clear_line(from, spot) \
-						or _a_straight_chase_reaches(map, from, spot, standoff,
-								guard.row().chase_speed()):
-					continue
-				at = spot
-				tiles_to_her = map.distance_at(walk, tile)
-	t.check(at != Vector2.INF,
-			"(round a building) there is a spot she can walk to with a building across his straight line, where a straight chase stalls")
-	if at == Vector2.INF:
-		_tear_down(player, director, city)
-		return
-	player.global_position = at
+	var tiles_to_her := map.distance_at(walk, map.world_to_tile(at))
+	t.check(map.is_walkable(map.world_to_tile(from)) and map.reaches(walk, map.world_to_tile(at))
+			and not map.clear_line(from, at)
+			and not _a_straight_chase_reaches(map, from, at, standoff, guard.row().chase_speed()),
+			"(round a building) she can walk to a spot with a building across his straight line, where a straight chase stalls")
 	guard.notice_her_at(at)
 	var allowed := guard.telegraphs_for() + tiles_to_her * Tuning.TILE_SIZE \
 			/ guard.row().chase_speed() * 1.5 + 2.0
@@ -901,7 +884,7 @@ func _test_the_guard_walks_round_a_building_to_her(t: TestRunner) -> void:
 	var walked := 0.0
 	var lethal := false
 	while walked < allowed and not lethal and not guard.is_gone():
-		RunCity.events(city).world.where_she_is().tell(at)
+		events.world.where_she_is().tell(at)
 		guard.step(0.1)
 		walked += 0.1
 		nearest = minf(nearest, guard.global_position.distance_to(at))
@@ -910,7 +893,7 @@ func _test_the_guard_walks_round_a_building_to_her(t: TestRunner) -> void:
 			("(round a building) he walks round it from %.0fpx away to her stand-off within %.1fs " +
 			"(a walk of %d tiles; nearest %.0fpx, stand-off %.0fpx, caught %s, %.1fs)")
 			% [start, allowed, tiles_to_her, nearest, standoff, lethal, walked])
-	_tear_down(player, director, city)
+	events.free()
 
 ## Whether a chase straight at `to` from `from`, sliding along walls as every pursuer's step does
 ## (`Navigator.step()`, a man on foot), ever comes within `standoff` of it in 30s at `speed`, in
