@@ -1,0 +1,197 @@
+{
+ "size of the drawing, today": {
+  "east": [
+   48,
+   29
+  ],
+  "south-east": [
+   49,
+   42
+  ],
+  "south": [
+   30,
+   40
+  ],
+  "south-west": [
+   49,
+   42
+  ],
+  "west": [
+   48,
+   29
+  ],
+  "north-west": [
+   49,
+   42
+  ],
+  "north": [
+   30,
+   40
+  ],
+  "north-east": [
+   49,
+   42
+  ]
+ },
+ "size of the drawing, new, shut": {
+  "east": [
+   46,
+   31
+  ],
+  "south-east": [
+   50,
+   43
+  ],
+  "south": [
+   30,
+   41
+  ],
+  "south-west": [
+   50,
+   43
+  ],
+  "west": [
+   46,
+   31
+  ],
+  "north-west": [
+   50,
+   38
+  ],
+  "north": [
+   30,
+   34
+  ],
+  "north-east": [
+   50,
+   38
+  ]
+ },
+ "size of the drawing, new, open": {
+  "east": [
+   46,
+   31
+  ],
+  "south-east": [
+   50,
+   43
+  ],
+  "south": [
+   30,
+   41
+  ],
+  "south-west": [
+   50,
+   43
+  ],
+  "west": [
+   46,
+   31
+  ],
+  "north-west": [
+   50,
+   38
+  ],
+  "north": [
+   30,
+   34
+  ],
+  "north-east": [
+   50,
+   38
+  ]
+ },
+ "size of the drawing, beside it": {
+  "the plain delivery van": [
+   46,
+   35
+  ],
+  "the boxy delivery truck": [
+   46,
+   43
+  ]
+ },
+ "canvas": {
+  "east": [
+   50,
+   34
+  ],
+  "south-east": [
+   56,
+   50
+  ],
+  "south": [
+   34,
+   50
+  ],
+  "south-west": [
+   56,
+   50
+  ],
+  "west": [
+   50,
+   34
+  ],
+  "north-west": [
+   56,
+   50
+  ],
+  "north": [
+   34,
+   50
+  ],
+  "north-east": [
+   56,
+   50
+  ]
+ },
+ "pixels a mirrored picture would get wrong": {
+  "west, shut": "1 of 1330",
+  "west, open": "0 of 1330",
+  "south-west, shut": "0 of 1401",
+  "south-west, open": "0 of 1401",
+  "north-west, shut": "11 of 1278",
+  "north-west, open": "11 of 1278"
+ },
+ "pixels of the shadow an open door changes": {
+  "east": "21 of 1227",
+  "south-east": "9 of 1187",
+  "south": "19 of 1045",
+  "south-west": "11 of 966",
+  "west": "0 of 1148",
+  "north-west": "0 of 1212",
+  "north": "0 of 1151",
+  "north-east": "22 of 1097"
+ },
+ "pictures and KiB": {
+  "today, bodies and wheels": [
+   10,
+   83
+  ],
+  "new, shut bodies": [
+   8,
+   70
+  ],
+  "new, wheels": [
+   20,
+   184
+  ],
+  "new, standing with a door open, body and wheels in one": [
+   10,
+   84
+  ],
+  "new, the door on its way, for each heading": [
+   4,
+   28
+  ],
+  "new, long shadows": [
+   8,
+   70
+  ]
+ },
+ "the clip": {
+  "seconds": 6.36,
+  "pixels a second": 130.0,
+  "seconds the door takes": 0.6
+ }
+}
