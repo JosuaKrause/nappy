@@ -17,4 +17,4 @@ priority: next
 2. [the-wheels-get-spokes.md](the-wheels-get-spokes.md).
 3. [a-taxi-among-the-cars.md](a-taxi-among-the-cars.md).
 
-**Proposed, not asked for:** the band `next`; one entry for the batch, as the notes were said about one page; that a taxi drives in the game at all (item 3), which is read from the photos and was not asked for in words; and that the wheels are shown turning as well as still (item 2), which is the open half of "Proper spokes would be worth it".
+**Proposed, not asked for:** the band `next`; one entry for the batch, as the notes were said about one page; that a taxi drives in the game at all (item 3), which is read from the photos and was not asked for in words; that the crowd's cars get the spokes as well as the police car, which the player was speaking of (item 2), since all of them share one wheel; and that the wheels are shown turning as well as still (item 2), which is the open half of "Proper spokes would be worth it".
