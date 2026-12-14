@@ -1,0 +1,144 @@
+{
+ "size of the drawing, today": {
+  "east": [
+   54.2,
+   36.1
+  ],
+  "south-east": [
+   49.0,
+   42.0
+  ],
+  "south": [
+   30.0,
+   40.0
+  ],
+  "south-west": [
+   49.0,
+   42.0
+  ],
+  "west": [
+   54.2,
+   36.1
+  ],
+  "north-west": [
+   51.0,
+   44.0
+  ],
+  "north": [
+   36.0,
+   53.0
+  ],
+  "north-east": [
+   51.0,
+   44.0
+  ]
+ },
+ "size of the drawing, new": {
+  "east": [
+   56.0,
+   41.0
+  ],
+  "south-east": [
+   55.0,
+   53.0
+  ],
+  "south": [
+   34.0,
+   49.0
+  ],
+  "south-west": [
+   55.0,
+   53.0
+  ],
+  "west": [
+   56.0,
+   41.0
+  ],
+  "north-west": [
+   55.0,
+   56.0
+  ],
+  "north": [
+   34.0,
+   53.0
+  ],
+  "north-east": [
+   55.0,
+   56.0
+  ]
+ },
+ "canvas, new": {
+  "east": [
+   56,
+   42
+  ],
+  "south-east": [
+   66,
+   66
+  ],
+  "south": [
+   38,
+   56
+  ],
+  "south-west": [
+   66,
+   66
+  ],
+  "west": [
+   56,
+   42
+  ],
+  "north-west": [
+   66,
+   66
+  ],
+  "north": [
+   38,
+   56
+  ],
+  "north-east": [
+   66,
+   66
+  ]
+ },
+ "the ground": {
+  "the model, long and broad": [
+   54.5,
+   33.9
+  ],
+  "what the game blocks, long and broad": [
+   56.0,
+   48.0
+  ],
+  "left between the two it blocks": 48.0,
+  "left to the wall beside one": 24.0,
+  "she needs": 28.0
+ },
+ "pixels a mirrored picture would get wrong": {
+  "west": "184 of 1927",
+  "south-west": "167 of 1886",
+  "north-west": "247 of 1953"
+ },
+ "pictures and KiB": {
+  "today, the two in play": [
+   2,
+   19
+  ],
+  "new, the two in play": [
+   2,
+   18
+  ],
+  "new, their long shadows": [
+   2,
+   26
+  ],
+  "new, all eight directions": [
+   8,
+   103
+  ],
+  "new, all eight long shadows": [
+   8,
+   104
+  ]
+ }
+}

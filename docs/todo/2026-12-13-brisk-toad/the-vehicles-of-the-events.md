@@ -18,6 +18,8 @@
 - **The guard**, who is the man from day 9 on, is the approved model in the clips and the drawing in the game; he goes in with the entry quiet-puffin's chasers.
 - **Two comments** name the open door as the van's mark and change with it: the one in `art/events/unmarked_van.svg` ("the side door standing open. It is the only vehicle in the game with a dark hole in it") and the one on `EventDef.Look.UNMARKED_VAN` ("a door standing open. The one with a hole in it").
 
+**The pair of moving vans is modelled** (the record brisk-toad-feathery-newt): a small box truck with a yellow cab, a load one can look at and a ramp to the ground. It waits for the player's yes (the review item brisk-toad-dotted-moose). What is left after that is to put it into the game, which shows it in two pictures only, heading west and from behind: those two, each with its long shadow in place of the two ovals. What it blocks stays as it is.
+
 **Why these.** The modelled car is seen from above in every view, so its side shows the roof, while the drawn vehicles' sides are seen from level. Whether the two may stand on one street until then is the player's to say (tiny-badger's review item); if they mind, this item goes before the people. The crashed cars are still the old crowd car; they need the modelled one damaged (the fronts crushed, the hood sprung), and not the whole one put in their place.
 
 **What stays:** each vehicle's size, colors, writing and lights, so that it is known at a glance as the one it is; wheels of their own where the game draws them apart from the body; and its danger marks.
