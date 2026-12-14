@@ -9,7 +9,7 @@ priority: next
 **What the player gets:** nobody's hair, bag or light jumps to the other side when they turn from east to west.
 
 **Where each model stands:**
-- **The mother** has the asymmetric hair and is rendered in all eight directions, in the open trial of golden-magpie (the parents and the stroller modelled in Blender); the stroller with her only if its mirrored picture differs.
+- **The mother** has the asymmetric hair and is rendered in all eight directions, in the trial of golden-magpie (the parents and the stroller modelled in Blender); the stroller is the same on both sides and stays mirrored.
 - **The crowd's cars** are built the same on both sides and lit from neither, for the mirror's sake, and are mirrored.
 - **The crowd's pedestrians** (teal-osprey) are lit the same way. Whether a model of theirs has anything on one side is looked at there.
 - **A long shadow** (coral-hedgehog) is a picture of its own in each direction, since it falls one way whatever the figure faces.

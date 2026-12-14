@@ -20,21 +20,20 @@ after: 2026-12-13-speckled-magpie
 - The handle "is shown in the south facing stroller when it should be hidden" (minty-hedgehog); its repair was approved, "stroller handle fix looks good!!!" (snowy-raven).
 - The mother carrying the baby is to be seen as the same woman who pushes the stroller (PLAYTEST-62).
 
-**What the player has said of the models shown to them** (inbox #2214 in woolly-lemur; built in the open pull request of the first item):
+**What the player has said of the models shown to them** (inbox #2214 in woolly-lemur; built in the trial):
 - The rate of her steps, of three shown: "1.7 (b) looks good", which is 1.7 walking cycles a second in every direction.
 - "the model is still a bit goofy. the png version has this grace to it that is lacking". Read as: today's illustrated mother is what her model is built from, in posture, proportions and the cut of her coat.
 - "she's wearing a jeans -- maybe give some texture, too?", and "if it doesn't get too noisy in the rendered form".
 - "another detail of the play is that she looks at the baby in the stroller -- use that for her head angle".
 
-And of the mother rebuilt from the illustrated one (inbox #2219 in sandy-ibis; built in the same pull request):
+And of the mother rebuilt from the illustrated one (inbox #2219 in sandy-ibis; built in the trial):
 - Of a stroller whose handle was placed anew for each view: "hmm, the turning of the stroller needs to change right now you're warping the handle that doesn't look good". Once it was one solid thing that only turns, seen by the same camera as she is: "turning looks good now".
 - "her arms are a little bit too long so they look like they sag. also she could use a nose and the asymetric haircut like the original". "The original" is today's illustrated mother.
+- Of her face with both, and of nothing else: "okay I like the new face -- gives here personality?" (inbox #2224 in mossy-badger).
 - Read as, with their word on mirrored pictures (inbox #2222 in sandy-ibis): with that haircut she is rendered in all eight directions and not mirrored (plush-owl).
 
 **What it replaces.** The pictures in the game today were approved by the player: the father's family (PLAYTEST-104), the pushing mother and the stroller with its repairs (PLAYTEST-65, snowy-raven), and the carrying mother, who has to be the same woman as the pushing one (PLAYTEST-62). The player's word to redo the player and the stroller opens all of them to a redraw; today's stay in the game until the player has approved the new ones in their place.
 
-**Items.**
-1. [the-mother-and-the-stroller-shown-beside-todays.md](the-mother-and-the-stroller-shown-beside-todays.md), a trial as the car and the pedestrian had.
-2. [both-parents-in-the-game.md](both-parents-in-the-game.md), once the player has seen the first.
+**Item.** [both-parents-in-the-game.md](both-parents-in-the-game.md). The mother and the stroller are modelled and shown beside today's (the record golden-magpie), and her run and the bar going south wait on the player (the review item golden-magpie).
 
-**Proposed, not asked for:** the band `next`; the trial first and the game second; the mother before the father; and that the carrying pictures of the escape are redrawn with the same models, since a run would otherwise show two different women.
+**Proposed, not asked for:** the band `next`; the trial first and the game second; and that the carrying pictures of the escape are redrawn with the same models, since a run would otherwise show two different women.
