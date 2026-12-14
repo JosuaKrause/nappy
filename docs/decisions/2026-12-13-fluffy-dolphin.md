@@ -11,4 +11,6 @@ The whole entry "The crossing warning's second call-off can never run", found by
 - Two doors at once: a door on another line is kept as a held crossing, which neither call-off touches.
 - She is put down somewhere else (an inspection's release, a day's start): no warning is pending there, since being held for an inspection calls it off first.
 
+**Unreachable in play, not by every call.** Put down with `teleport_to()` on the far side of the line while a crossing warns her, then walked back over it, she did reach the second call-off; without it that walk back is kept as a held crossing and the warning runs on. No path in the game does this. A new caller of `teleport_to()` or `reset_at()` calls a pending crossing off first.
+
 **Rejected:** keeping the second as a guard against two bodies of one door standing a fraction of a pixel apart. They stand on the centers of tiles, so two lines are the same or at least half a tile apart.
