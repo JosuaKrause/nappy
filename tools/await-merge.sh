@@ -41,6 +41,7 @@ MARGIN_SECONDS=60
 DEFAULT_MAX_POLL_MINUTES=30
 WORKFLOW_PATH=".github/workflows/ci.yml"
 REPO="JosuaKrause/nappy"
+VIEW_FIELDS="state,headRefName,url,mergeable,mergeStateStatus,autoMergeRequest,reviewDecision"
 
 # Per-poll and per-event progress lines: printed only with --verbose, so a run that is read costs
 # little (inbox #1072 in gentle-walrus). The result lines at the end are always printed.
@@ -121,6 +122,28 @@ fi
 command -v gh >/dev/null 2>&1 || { echo "gh not found" >&2; exit 1; }
 command -v jq >/dev/null 2>&1 || { echo "jq not found" >&2; exit 1; }
 
+# The GitHub CLI's own standard error (its error text, and the "hint:" block version 2.107 prints
+# after a successful `gh pr view`) goes to this file, never into the JSON it printed on standard
+# output.
+gh_err="$(mktemp)"
+trap 'rm -f "$gh_err"' EXIT
+
+# `gh pr view` of PR $1, its JSON on standard output alone. Fails, saying so, when the CLI fails
+# (its own error text shown) or when what it printed is not a JSON object with a state: a failed
+# read, never a pull request with an empty review decision.
+view_pr() {
+    local out
+    out="$(gh pr view "$1" --json "$VIEW_FIELDS" 2>"$gh_err")" || {
+        echo "gh pr view $1 failed: $(cat "$gh_err")" >&2
+        return 1
+    }
+    if ! jq -e '.state | strings' >/dev/null 2>&1 <<<"$out"; then
+        echo "gh pr view $1 failed: its output is not JSON with a state: $out" >&2
+        return 1
+    fi
+    printf '%s\n' "$out"
+}
+
 # The shortest duration in seconds of each job name over the last HISTORY_RUNS successful ci.yml
 # runs on main, as a JSON object {name: seconds}; {} when none can be read.
 history_durations() {
@@ -177,8 +200,6 @@ cannot_merge_reason() {
 
 est_line() { if [[ "$verbose" -eq 1 || "$estimate_only" -eq 1 ]]; then echo "$@"; fi; }
 
-VIEW_FIELDS="state,headRefName,url,mergeable,mergeStateStatus,autoMergeRequest,reviewDecision"
-
 now="$(date +%s)"
 pending=()
 branches=()
@@ -188,7 +209,7 @@ failures=()
 history="$(history_durations)"
 latest=""
 for n in "${prs[@]}"; do
-    info="$(gh pr view "$n" --json "$VIEW_FIELDS" 2>&1)" || { echo "gh pr view $n failed: $info" >&2; exit 1; }
+    info="$(view_pr "$n")" || exit 1
     state="$(jq -r .state <<<"$info")"
     branch="$(jq -r .headRefName <<<"$info")"
     if [[ "$state" == MERGED ]]; then
@@ -279,7 +300,7 @@ while true; do
     for n in "${pending[@]}"; do
         branch="${branches[$i]}"
         i=$((i + 1))
-        info="$(gh pr view "$n" --json "$VIEW_FIELDS" 2>/dev/null)" || {
+        info="$(view_pr "$n" 2>/dev/null)" || {
             still+=("$n"); still_branches+=("$branch"); continue
         }
         state="$(jq -r .state <<<"$info")"
