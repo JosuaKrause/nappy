@@ -1,6 +1,6 @@
 # The vehicles that stand or drive among the modelled cars are modelled too
 
-**What the player gets:** the delivery van, the police car, the fire engine, the unmarked van, the riot van, the army truck, the lorry, the ice cream van and the repair van, and the vehicles that shut a street (the two crashed cars nose to nose, the burnt-out cars, the pair of moving vans), drawn from models in the style of the crowd's new cars, so that one street holds one kind of vehicle.
+**What the player gets:** the delivery van, the fire engine, the unmarked van, the riot van, the army truck, the lorry, the ice cream van and the repair van, and the vehicles that shut a street (the two crashed cars nose to nose, the burnt-out cars, the pair of moving vans), drawn from models in the style of the crowd's new cars, so that one street holds one kind of vehicle. The police car is modelled the same way and waits on the player's word (the record brisk-toad-leafy-marmot, the review item brisk-toad); after a yes it is still to be put into the game, in eight directions.
 
 **Why these.** The modelled car is seen from above in every view, so its side shows the roof, while the drawn vehicles' sides are seen from level. Whether the two may stand on one street until then is the player's to say (tiny-badger's review item); if they mind, this item goes before the people. The crashed cars are still the old crowd car; they need the modelled one damaged (the fronts crushed, the hood sprung), and not the whole one put in their place.
 

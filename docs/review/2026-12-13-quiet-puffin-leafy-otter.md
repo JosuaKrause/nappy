@@ -1,7 +1,7 @@
 # quiet-puffin — Is he the guard? · 2026-12-14
 
 
-No run of the game is needed. The question: is he the guard you want in place of today's, the man at the checkpoints and roadblocks who comes after her, for the most part from day 9 on? The one pull request that gathers the new models (brisk-toad) shows him too, and an answer given there counts here.
+No run of the game is needed. The question: is he the guard you want in place of today's, the man at the checkpoints and roadblocks who comes after her, for the most part from day 9 on? The one pull request that gathers the new models (the entry brisk-toad) shows him too, and an answer given there counts here.
 
 Look at him standing, with today's above. His helmet comes down over his ears and neck now, and his hands show below his sleeves.
 

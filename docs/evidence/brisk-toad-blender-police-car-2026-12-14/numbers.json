@@ -1,0 +1,91 @@
+{
+ "size of the drawing, today": {
+  "east": [
+   44,
+   23
+  ],
+  "south-east": [
+   43,
+   36
+  ],
+  "south": [
+   28,
+   35
+  ],
+  "south-west": [
+   43,
+   36
+  ],
+  "west": [
+   44,
+   23
+  ],
+  "north-west": [
+   43,
+   36
+  ],
+  "north": [
+   28,
+   35
+  ],
+  "north-east": [
+   43,
+   36
+  ]
+ },
+ "size of the drawing, new": {
+  "east": [
+   44,
+   29
+  ],
+  "south-east": [
+   46,
+   34
+  ],
+  "south": [
+   26,
+   33
+  ],
+  "south-west": [
+   46,
+   34
+  ],
+  "west": [
+   44,
+   29
+  ],
+  "north-west": [
+   46,
+   33
+  ],
+  "north": [
+   26,
+   33
+  ],
+  "north-east": [
+   46,
+   33
+  ]
+ },
+ "pixels a mirrored picture would get wrong": {
+  "west": "71 of 1101",
+  "south-west": "85 of 1037",
+  "north-west": "79 of 1033"
+ },
+ "road showing inside the car": {
+  "at rest": 0.035,
+  "risen": 0.051
+ },
+ "the clip": {
+  "east": {
+   "pixels a second": 74.1,
+   "a bob": 64.0,
+   "half a turn of a wheel": 15.24
+  },
+  "south-west": {
+   "pixels a second": 73.3,
+   "a bob": 63.4,
+   "half a turn of a wheel": 15.08
+  }
+ }
+}
