@@ -8,4 +8,4 @@ No run of the game is needed. The question: is this the delivery van, known at a
 
 ![Today's van above and the new one below, in eight directions](../evidence/brisk-toad-blender-delivery-van-2026-12-14/sheet.png)
 
-The pick is yes. Its height, its doors, its glass, its lamps and its shadow are each a small change to the script. The other vans would be built on the same body, so a no to its shape is worth saying before they are.
+The pick is yes. Its height, its doors, its glass, its lamps and its shadow are each a small change to the script. The unmarked, riot, ice cream and repair vans would be built on the same body, so a no to its shape is worth saying before they are.

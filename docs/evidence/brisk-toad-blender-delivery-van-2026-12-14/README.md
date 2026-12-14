@@ -5,7 +5,7 @@ as one Blender model in the style of the crowd's modelled cars. Nothing here is 
 
 **Claim.** One model gives every picture the game holds of the delivery van, in all eight directions, as long and as wide
 as today's and in today's colors, seen by the camera and drawn with the line of the crowd's cars, so that the two stand on
-one street. Its body is one function other vans can be built on.
+one street. Its body is one function that other vans of its shape can be built on.
 **Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run.
 Daylight only; no dusk and no blackout. None of the other vans has been built on the body.
 
@@ -23,8 +23,8 @@ Everything but `render.png` is in the game's own pixels, at the size on screen o
 - `sheet.png`: the eight directions on the game's road, today's above and the new one below, each beside one of the
   crowd's cars.
 - `in-play.png`: today's and the new one heading east on the sidewalk, eight times enlarged, with a passer-by.
-- `street.png`: at the size on screen, a street from west to east with a van on either sidewalk, as the game shuts both to
-  her, and one from north to south; with the new van and with today's, among the same people and cars.
+- `street.png`: at the size on screen, a street from west to east with a van on either sidewalk, four tiles apart where the
+  game puts a pair that shuts both sidewalks straight across from each other, and one from north to south; with the new van and with today's, among the same people and cars.
 - `render.png`: the model's render, finer than anything the game draws.
 - `van.py`: the body of a van, and how it is rendered. `delivery_van.py`: this van's measures, paint and doors.
   `compose.py`: the sheets. `numbers.json`: what was measured.
@@ -54,7 +54,12 @@ Two runs into empty folders wrote the same pictures and numbers byte for byte. T
 
 `van.py` has `build(van)`, which takes a van's length, width, height, axles, hood, glass and paints and makes the hood, the
 windshield, the cab doors, the box, the ribbed roof, the two doors at the back, the mirrors, the lamps and the wheels.
-`on_side()` and `seam()` put a thing or a door's gap on one side, for what makes a van the one it is. `delivery_van.py`
+`on_side()` and `seam()` put a thing or a door's gap on one side, for what makes a van the one it is: the unmarked, the
+riot, the ice cream and the repair van each need such a thing, since no two looks share a silhouette (the rule in the skill
+cues). The moving vans cannot be built with it: today's is a truck with a cab apart from a higher box and three wheels a side,
+after the player's "it only has one wheel and no cabin?" (PLAYTEST-50 5), and needs a cab, a box and a third axle of its own.
+On a light paint the two folds of the hood come near to a checkerboard in the front diagonals, to be looked at first on the
+ice cream van. `delivery_van.py`
 puts on the sliding door with the light along its top and its handle, the rail behind it, and the plain panels on the left.
 The wheels are also written apart from the body, for the vans that drive.
 
@@ -62,8 +67,9 @@ The pieces are made with the crowd car's script (`car.py`, rosy-dolphin); the pa
 police car's (`police_car.py`), which runs `parts.py` and `shadows.py`. Nothing of them is copied.
 
 **The reference photo** is `docs/reference/storefront-row-awnings-01.jpg`: a blue-gray panel van parked at the curb, at the
-top right, seen from behind and above. From it are the short hood under a leaning windshield, the plain box, the roof
-lighter than the sides, the tall lamps on the rear corners with the amber in them, and the pale streak on the side. The
+top right, seen from behind and above. From it are the plain box, the roof
+lighter than the sides, the tall lamps on the rear corners, and the pale streak on the side. The amber in the lamps is today's
+drawing's; the photo's are red and white, and its hood and windshield are hardly seen. The
 ribs on the roof are those of the dark van at the left edge of `ice-cream-truck-at-kerb-01.jpg`.
 
 ## What differs from today's
@@ -96,8 +102,8 @@ it is known by.
 
 ## Where it is better than today's, and where it is worse
 
-- Better: it is one van from every side, and it is as tall beside a passer-by and a car as a van is. Today's side is
-  hardly higher than the crowd's car beside it.
+- Better: it is one van from every side, and it is as tall beside a car as a van is, 24 to the car's 18 in the model. Today's
+  side is hardly higher than the crowd's car beside it. Beside a passer-by, who is 42, it stays low, as every car in the game is.
 - Better: it stands among the crowd's cars as one of them, with their line and their shadow.
 - Worse: from the side the doors and the window of the cab have about half the height of the picture, so the
   cab's window is smaller than today's. The dark windshield beside it is what tells the front from the box.
