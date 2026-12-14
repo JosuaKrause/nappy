@@ -1,6 +1,6 @@
 # brisk-toad — Are the railings of the fire truck's ladder right? · 2026-12-14
 
-No run of the game is needed. The fire truck is the red truck that comes fast down the street on day 3 once she has seen the burning building, and then stands at the curb by the fire. You said yes to the modelled one, with its red bar of lights, except that its long ladder had no railings. Now it has them. The question: are these the railings you meant? The game shows the truck heading east or west and no other way.
+No run of the game is needed. The fire truck is the red truck that comes fast down the street on day 3 once she has seen the burning building, and then stands at the curb by the fire. You said yes to the modelled one, with its red bar of lights, except that its long ladder had no railings. Now it has them, and its rungs changed with them: they are a middle gray where they were light, and seven where there were eight, since light ones filled the gaps of the railings with specks. The question: are these the railings you meant, and are the rungs right with them? The game shows the truck heading east or west and no other way.
 
 ![The toy, and under it the truck heading east and west, before and now with the railings](../evidence/brisk-toad-fire-truck-ladder-2026-12-14/beside-the-toy.png)
 

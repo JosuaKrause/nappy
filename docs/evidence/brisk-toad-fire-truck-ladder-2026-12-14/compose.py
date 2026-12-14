@@ -178,6 +178,17 @@ def driving(path, rows, ms=40, times=2):
 # --------------------------------------------------------------- the numbers ---
 
 
+def wheels_differ(before, now, direction):
+    """How many pixels differ at all between the two pictures of the wheels, which stay still while the body rides its
+    bob: what is cut into them by mistake does not show while the truck stands."""
+    both = []
+    for truck in (before, now):
+        made, scene = truck.picture(direction, True), Image.new("RGBA", (66, 70))
+        scene.paste(made, ((66 - made.width) // 2, 70 - made.height))
+        both.append(scene.get_flattened_data())
+    return sum(old != new for old, new in zip(*both, strict=True))
+
+
 def whole(truck, direction):
     """The truck's body and wheels on one canvas, its lowest row the canvas's."""
     body, scene = truck.picture(direction), Image.new("RGBA", (66, 70))
@@ -205,6 +216,7 @@ def compared(before, now):
             "size now": [x1 - x0, low - top],
             "rows higher": was[1] - top,
             "lowest row the same": was[3] == low,
+            "pixels of the wheels' picture that differ": wheels_differ(before, now, direction),
             "lowest changed row, from the top": differs.getbbox(alpha_only=False)[3] - top,
             "bright red pixels of the bar, before and now": [red_of_the_bar(old), red_of_the_bar(new)],
         }

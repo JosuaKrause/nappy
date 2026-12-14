@@ -41,7 +41,7 @@ The photos of the toy are guidance and no blueprint (inbox #2242 in dappled-kest
   narrows, and the ladder ends 0.6 pixels sooner. So it hides nothing of the bar from behind.
 - **The rungs lie where the bars meet the rails**, seven where there were eight, and are a middle gray. Light ones, or ones
   between, filled the gaps of the near side with specks.
-- The ladder is half a pixel wider and lies half a pixel higher.
+- The ladder is half a pixel wider and lies half a pixel higher, with the turntable under it as much taller.
 
 ## What changes in the picture
 
@@ -50,11 +50,12 @@ The photos of the toy are guidance and no blueprint (inbox #2242 in dappled-kest
 - **Heading south, south-east and south-west, not in play, it is 4 pixels higher**, where the ladder's tail stands up over the box:
   61 pixels for 57 heading south, on a canvas of 64 rows where it was 62, and 59 for 55 in the other two. Heading north,
   north-east and north-west it is no larger.
-- **The lowest row is the same in all eight**, and so are the body, the wheels, the axles and what stands on the ground, so the
-  truck stands where it stood and touches what it touched.
+- **The lowest row is the same in all eight**, and the pictures of the wheels are the same in every pixel, so the truck stands
+  where it stood. Nothing of the ladder is cut into the wheels, which stay still while the body rides its bob.
 - **The bar of lights shows in full**: as many bright red pixels as before in six directions, and 53 for 54 heading south-east and
   south-west, where one is a shade darker.
-- **Below the ladder no pixel differs** by more than 3 of 255 from the side: only the top 14 rows change.
+- **From the side only the top 14 rows change**: 13 of the ladder, and the top edge of the turntable under it, which reaches up to the
+  raised ladder. Below those no pixel differs by more than 3 of 255.
 - The long shadow is pressed from the model, so it has the railings too. Its canvas is 74 by 54, where it was 71 by 51.
 
 ## The tries

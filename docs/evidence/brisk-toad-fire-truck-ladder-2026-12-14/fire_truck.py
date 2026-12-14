@@ -180,17 +180,14 @@ SLOPE = 5.0  # the last of a railing comes down to its foot, short of the bar on
 
 def slab(outline, near, far, root):
     """An upright plate along the ladder, its outline as (along, up): light, and darker on the face at `near`, toward
-    the rungs. That face is what shows of the railing behind, so the two sides do not run together."""
+    the rungs. That face is what shows of the railing behind, so the two sides do not run together. It is an object of
+    its own, since a vehicle is cut into body and wheels by each object's first material (`owners()` of `parts.py`)."""
     count = len(outline)
-    faces = [tuple(range(count)), tuple(range(count, 2 * count))]
-    faces += [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)]
-    made = car.add(
-        "rail", [(x, y, z) for y in (near, far) for x, z in outline], faces, flat("steel", STEEL), root, lined=False
-    )
-    made.data.materials.append(flat("steel_inside", STEEL_INSIDE))
-    for face in made.data.polygons:
-        if all(made.data.vertices[v].co.y == made.data.vertices[0].co.y for v in face.vertices):
-            face.material_index = 1
+    points = [(x, y, z) for y in (near, far) for x, z in outline]
+    inner, outer = tuple(range(count)), tuple(range(count, 2 * count))
+    edges = [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)]
+    car.add("rail", points, [outer, *edges], flat("steel", STEEL), root, lined=False)
+    car.add("rail_inside", points[:count], [inner], flat("steel_inside", STEEL_INSIDE), root, lined=False)
 
 
 def side_of_ladder(root, railing, side, half, rear, front, slope):
