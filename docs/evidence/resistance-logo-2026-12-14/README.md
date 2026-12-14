@@ -21,9 +21,10 @@ sprout, birds, and eye I like. for the van maybe scale it down a tad".
 **Read as** (the orchestrator's reading, open to the player's correction):
 
 - The three signs are the resistance's graffiti, side by side. There is no single logo.
-- The fourth, the regime's emblem with its ring broken open, is not taken.
+- The regime's emblem with its ring broken open is not among the ones they named, so it is not taken.
 - The ring with the X goes as graffiti and as the chalk mark. What marks a task stays a sign of its own, apart from the graffiti, and a
   new one is drawn in a pull request of its own.
+- What was turned down is under "Tried and left", with its verdict.
 - On the truck the signs are four fifths of the size they were first shown at.
 
 ## What is in the folder
@@ -31,11 +32,15 @@ sprout, birds, and eye I like. for the van maybe scale it down a tad".
 - `sheet_4.png`: the three in every place, in the game's own pixels at twice the size on screen.
 - `sprout.png`, `closed_eye.png`, `two_birds.png`: one page for each: large and clean beside the regime's emblem, at 60, 30 and 12
   pixels, and in every place at the size on screen and enlarged.
-- `closed_eye_first_and_second.png`: the closed eye as it was first drawn and as it is proposed.
-- The `.svg` files: the strokes of each, and the drips the paint adds. `closed_eye_first.svg` is the eye's first drawing.
-- `sheets.py`: makes the paint from those strokes, and the sheets.
+- `closed_eye_first_and_second.png`: the closed eye's first drawing and the one taken. Over the posters both stand at the same height,
+  three pixels above where the first one was first sprayed.
+- `sheet_2.png`: the candidates as they were put before the player, the ones turned down among them, at the first size on
+  the truck. A is the ring with the X, A2 its safer drawing, B the broken ring, C the sprout, D the closed eye, E the two birds.
+- The `.svg` files: the strokes of each, and the drips the paint adds. `closed_eye_first.svg` is the eye's first drawing;
+  `b_broken_ring.svg` and `a2_true_x.svg` are turned down.
+- `sheets.py`: makes the paint from the strokes of the three, and every sheet but `sheet_2.png`.
 
-Footprint: 11 files, 0.5 MB.
+Footprint: 14 files, 0.8 MB.
 
 ## Making it again
 
@@ -50,7 +55,8 @@ git show 83e0b2d18ca0ea98a89dd4b3e202fff7b5f2bb8f:docs/evidence/brisk-toad-boxy-
 uv run python $HERE/sheets.py --truck "$SCRATCH/sides.png" --scratch "$SCRATCH/renders" --out "$SCRATCH/pictures"
 ```
 
-Two runs into empty folders wrote the same pictures byte for byte.
+Two runs into empty folders wrote the same pictures byte for byte. `sheet_2.png` was made by the `sheets.py` of
+`36e637e5525ea796b32b61ad036796af0e28bf10`, reachable through `refs/pull/2276/head`.
 
 ## The three
 
@@ -109,6 +115,24 @@ None has an arrow, and none uses red, amber or blue, which each mean something i
 - **A new chalk mark** for the tasks, in a pull request of its own.
 
 ## Tried and left
+
+Shown to the player, in `sheet_2.png`:
+
+- **The ring with the X** (A), today's chalk mark, whose drawing is `art/props/chalk_mark.svg` at the source revision above. Turned
+  down by the player, as graffiti because it already marks a task, and then altogether because it comes near a hate symbol: the cross
+  in a ring that white supremacists use. Its strokes meet at nearly a right angle, and one of them touches the ring. It also comes
+  near Extinction Rebellion's sign, the traffic sign for no stopping and a close button, and over a face or the emblem it reads as
+  "forbidden".
+- **The ring with a true X** (A2, `a2_true_x.svg`), drawn to leave that symbol: two equal strokes that lean 45 degrees and end well
+  short of the ring. Turned down with the ring and the X, which the player gave up altogether. It comes nearer to no stopping and the
+  close button, and as near to Extinction Rebellion.
+- **The broken ring** (B, `b_broken_ring.svg`), the regime's emblem with its ring forced apart at the top and its bar broken off short.
+  Not among the ones the player named. It needs the emblem beside it to be understood, and over a poster it doubles the emblem and
+  muddles the face. It comes near the power button, the sign for female, the omega that draft resisters in the United States used from
+  1967, and the letters phi and psi. Its ring opened to one side only read as a trident, cut in two halves as a coffee bean, and with
+  its ends rolled outward as a vase.
+
+Left before the player saw them, or as a drawing of one of the three:
 
 - An arc over a dot, a head under a pram's hood, two strokes: turned over it is the Arabic letter nun, which was sprayed on the houses
   of Christians in Mosul in 2014.
