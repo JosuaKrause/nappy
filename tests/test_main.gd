@@ -326,7 +326,7 @@ func _test_main_binds_the_family_before_the_first_draw(t: TestRunner) -> void:
 		var booted: Boot.Booted = await _boot_catching_the_rig(t, seat, ["--parent", parent], on_a_day)
 		var rig := Boot.player(booted.main)
 		t.check(in_the_escape == [male] and on_a_day == [male] and rig != null
-				and rig.pose(1.0).mother_sources[0].begins_with("rig/father_") == male
+				and rig.pose(1.0).parent_source.contains("father") == male
 				and seat.run.header().parent_is_father() == male,
 				"ordinary and escape construction share a choice bound before the first draw")
 		booted.free_all()
@@ -337,7 +337,7 @@ func _test_main_binds_the_family_before_the_first_draw(t: TestRunner) -> void:
 func _boot_catching_the_rig(t: TestRunner, seat: Seat, words: Array, entered: Array[bool]) -> Boot.Booted:
 	var catch := func(node: Node) -> void:
 		if node is Stroller:
-			entered.append((node as Stroller).pose(1.0).mother_sources[0].begins_with("rig/father_"))
+			entered.append((node as Stroller).pose(1.0).parent_source.contains("father"))
 	t.get_tree().node_added.connect(catch)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, words, null, false, MapCache.source())
 	t.get_tree().node_added.disconnect(catch)

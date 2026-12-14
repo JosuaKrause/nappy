@@ -1,0 +1,97 @@
+class_name PushingFigure
+extends RefCounted
+## The run's parent pushing the stroller, as rendered from their models: which picture of the parent
+## and which of the stroller the ground they have covered comes to, where the stroller stands before
+## the parent, and which of the two is nearer the viewer.
+##
+## **Each of the eight ways they can face is a picture of its own and none is mirrored**: the mother's
+## hair is parted on one side and the father's is swept to one side.
+##
+## **A picture is the ground covered, never the time**, as it is for the crowd's walkers
+## (`WalkerFigure`): a parent who is slowed steps slower, and one who is stopped stands.
+##
+## The stroller in these pictures is one solid thing that turns with the parent, both hands on its bar
+## in every one of them. The bar is in the hands only where the two pictures show the same way and the
+## stroller stands at that way's own place, so the way they are drawn, and never the angle the parent
+## is turning through, is what every answer here is asked by.
+
+## The share of her walking speed up to which a parent is drawn standing.
+const STANDS_UP_TO := 0.05
+## The share of her walking speed from which a parent is drawn running: just over a walk, so that the
+## running pictures show wherever running costs (`Stroller.run_excess_ratio()`) and a walk never does.
+const RUNS_FROM := 1.1
+## The pictures of one gait, evenly spaced over its two steps.
+const FRAMES := 8
+## The ground one cycle of two steps covers, in px: walking 1.7 cycles a second, the player's pick of
+## three ("1.7 (b) looks good", inbox #2214 in woolly-lemur), and running the 2.2 the run is posed for.
+const WALK_CYCLE := Tuning.WALK_SPEED / 1.7
+const RUN_CYCLE := Tuning.RUN_SPEED / 2.2
+## The pictures of the stroller's wheels, evenly spaced over half a turn of them, after which their
+## four spokes look the same again; and the ground that half turn covers, in px, for a wheel 4.2px in
+## radius.
+const WHEEL_FRAMES := 4
+const WHEEL_HALF_TURN := PI * 4.2
+
+## How far below the ground point each figure's pictures end, in px. The ground is in the middle of
+## every picture across.
+const PARENT_BELOW_THE_GROUND := 6.0
+const STROLLER_BELOW_THE_GROUND := 7.0
+
+## Where the ground under the middle of the stroller is from the parent's, in px, for each of
+## `EightDirection`'s sectors: 28px ahead on the ground, as the camera of the pictures sees it.
+const STROLLER_PLACES: Array[Vector2] = [
+	Vector2(28.0, 0.0), Vector2(20.0, 8.0), Vector2(0.0, 12.0), Vector2(-20.0, 8.0),
+	Vector2(-28.0, 0.0), Vector2(-20.0, -8.0), Vector2(0.0, -12.0), Vector2(20.0, -8.0),
+]
+
+## The folder of the parent's pictures, "mother" or "father".
+var _parent := ""
+## How far into the cycle of two steps the parent is, 0 to 1. The walk and the run begin on the same
+## foot, so going from one to the other keeps the step.
+var _step := 0.0
+## How far into half a turn the wheels are, 0 to 1.
+var _wheels := 0.0
+
+func _init(father: bool) -> void:
+	_parent = "father" if father else "mother"
+
+## Puts the parent at the start of a step, and the wheels with them.
+func restart() -> void:
+	_step = 0.0
+	_wheels = 0.0
+
+## Moves the two on by `ground` px, at `speed` as a share of her walking speed.
+func cover(ground: float, speed: float) -> void:
+	_step = fposmod(_step + ground / (RUN_CYCLE if speed >= RUNS_FROM else WALK_CYCLE), 1.0)
+	_wheels = fposmod(_wheels + ground / WHEEL_HALF_TURN, 1.0)
+
+## The picture of the gait the ground covered has come to, 0 to `FRAMES - 1`, each shown from half a
+## picture before its own place in the cycle to half a picture after it.
+func frame() -> int:
+	return int(_step * FRAMES + 0.5) % FRAMES
+
+## The region of the parent facing `sector` at `speed`, a share of her walking speed.
+func parent_picture(sector: int, speed: float) -> String:
+	var way := GroundShadow.WAYS[sector]
+	if speed <= STANDS_UP_TO:
+		return "illustrated/%s/stand_%s" % [_parent, way]
+	return "illustrated/%s/%s_%s_%d" % [_parent, "run" if speed >= RUNS_FROM else "walk", way, frame()]
+
+## The region of the stroller facing `sector`, its wheels where the ground covered has turned them.
+func stroller_picture(sector: int) -> String:
+	return stroller_region(sector, int(_wheels * WHEEL_FRAMES + 0.5) % WHEEL_FRAMES)
+
+## The region of the stroller facing `sector` with its wheels at the first of their pictures unless
+## `wheels` names another.
+static func stroller_region(sector: int, wheels := 0) -> String:
+	return "illustrated/stroller/%s_%d" % [GroundShadow.WAYS[sector], wheels]
+
+## Where the stroller stands before a parent drawn facing `sector`.
+static func stroller_place(sector: int) -> Vector2:
+	return STROLLER_PLACES[sector]
+
+## Whether the stroller is the farther of the two from the viewer, and so drawn first: going up the
+## screen. Every other way it is drawn over the parent, and its pictures leave a gap in the bar where
+## each hand closes round it.
+static func is_stroller_farther(sector: int) -> bool:
+	return STROLLER_PLACES[sector].y < 0.0

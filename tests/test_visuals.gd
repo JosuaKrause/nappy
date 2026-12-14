@@ -17,8 +17,7 @@ extends RefCounted
 ## SVG bake carries the thing being transferred *from*, where the same three are deliberately not
 ## true: an authored `tiles/layers/*.svg` is a whole opaque tile, because an SVG bake composes
 ## nothing (`GroundLayers._layer_recipe()` returns `{}` for one); the authored `props/garbage_sack`
-## leaves a pixel under its own feet; and the authored `rig/pram_side` is drawn two pixels left of
-## its canvas centre. The authored vectors are judged by eye under the **svg-art** skill. Every
+## leaves a pixel under its own feet. The authored vectors are judged by eye under the **svg-art** skill. Every
 ## release and every CI run is a default bake, so the gated half is asked on every tree that
 ## matters and the suite says out loud when it is not.
 ##
@@ -69,6 +68,7 @@ func run(t: TestRunner) -> void:
 		print("test_visuals: %s bake — the transfer registration rules are not asked of the "
 				% AtlasTable.baked().bake_mode() + "authored vectors; see this file's own note")
 	_test_the_rig_stands_on_its_canvas_bottom(t)
+	_test_the_pushing_pictures_stand_on_their_ground(t)
 	_test_ground_tiles_cover_their_cell(t)
 	_test_ground_components_keep_their_canvas(t)
 	_test_props_keep_the_placement_their_callers_draw_on(t)
@@ -76,11 +76,11 @@ func run(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------- the rig ---
 
-## Every mother, father and pram view is an upright figure the game draws feet-down on a point
+## Every view of a parent carrying the baby is an upright figure the game draws feet-down on a point
 ## (`Sprites.draw_standing()`), so its artwork has to reach the bottom of its own canvas and sit
 ## centred across it — otherwise she floats or walks beside herself when she turns. Each also has
-## to carry real transparency *inside* its own bounds: the gaps between an arm and a body, and
-## between a pram's wheels, are what stop a figure reading as a filled block.
+## to carry real transparency *inside* its own bounds: the gaps between an arm and a body are
+## what stop a figure reading as a filled block.
 func _test_the_rig_stands_on_its_canvas_bottom(t: TestRunner) -> void:
 	var checked := 0
 	for name: StringName in BakedRegions.names():
@@ -103,7 +103,30 @@ func _test_the_rig_stands_on_its_canvas_bottom(t: TestRunner) -> void:
 			var visible_centre := float(bounds.position.x) + float(bounds.size.x) / 2.0
 			t.check(absf(visible_centre - float(image.get_width()) / 2.0) <= ANCHOR_TOLERANCE,
 					"%s stays centred on its ground anchor" % name)
-	t.check(checked >= 60, "there were rig views to ask about (%d)" % checked)
+	t.check(checked >= 30, "there were rig views to ask about (%d)" % checked)
+
+## A parent pushing the stroller, and the stroller, are drawn by the point of the ground they stand on,
+## which is the same few rows over the lower edge of every picture of a figure (`PushingFigure`): a
+## standing parent's shoes and the stroller's wheels reach down to it, and nothing is cut by an edge.
+func _test_the_pushing_pictures_stand_on_their_ground(t: TestRunner) -> void:
+	var checked := 0
+	for name: StringName in BakedRegions.names():
+		var text := String(name)
+		var parent := text.begins_with("illustrated/mother/") or text.begins_with("illustrated/father/")
+		if not parent and not text.begins_with("illustrated/stroller/"):
+			continue
+		var image := _region_image(name)
+		checked += 1
+		if image == null or image.is_invisible():
+			t.check(false, "%s reads back off its page with a picture on it" % name)
+			continue
+		if parent and not text.contains("/stand_"):
+			continue
+		var below := PushingFigure.PARENT_BELOW_THE_GROUND if parent \
+				else PushingFigure.STROLLER_BELOW_THE_GROUND
+		t.check(_visible_bounds(image).end.y > image.get_height() - int(below),
+				"%s reaches down to the ground it stands on" % name)
+	t.check(checked >= 300, "there were pushing pictures to ask about (%d)" % checked)
 
 # ---------------------------------------------------------------- the ground ---
 

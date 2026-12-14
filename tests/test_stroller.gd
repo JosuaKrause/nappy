@@ -14,20 +14,14 @@ const LOOK_AHEAD_SCALE := 8.0
 var _library := AtlasLibrary.new()
 
 
-## The picture of the mother's pose `frame` at the view she is drawn in now, off her pose, read
-## from the suite's library, handed to her through `use_atlas()`.
-func _mother_texture(rig: Stroller, frame: int) -> Texture2D:
-	return _library.region(StringName(rig.pose(1.0).mother_sources[frame]))
-
 func run(t: TestRunner) -> void:
 	await _test_all_eight_facings(t)
-	await _test_live_draw_selection(t)
-	await _test_pram_scale_preserves_integer_canvas_sizes(t)
+	_test_every_facing_draws_its_own_pictures(t)
+	await _test_she_stands_walks_and_runs_by_her_speed(t)
 	await _test_boundary_hysteresis(t)
 	await _test_reset_settles_direction(t)
 	await _test_wrap_boundary_holds(t)
-	await _test_pram_offset_stays_continuous_through_side_facings(t)
-	await _test_north_diagonal_contact_adjustment(t)
+	await _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t)
 	await _test_the_pram_has_its_own_trailing_body(t)
 	_test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t)
 	_test_polygon_shadows_leave_her_no_shadow_node(t)
@@ -73,7 +67,7 @@ func _through_the_atlas(path: String) -> Texture2D:
 	return _library.region(StringName(path))
 
 ## Every picture she draws comes from a baked region rather than a texture of its own, and every
-## one of her sixty body views comes from the *same* page — which is the whole of what the atlas
+## one of her body views comes from the *same* page — which is the whole of what the atlas
 ## buys for the thing that is on screen every frame of every day. Nothing has to be collected by
 ## hand here any more: entering the tree's `AtlasLibrary.acquire()` is a synchronous page load
 ## rather than a task to pump.
@@ -90,11 +84,11 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 			rig.use_carrying_rig()
 		for direction in range(8):
 			rig.reset_at(Vector2.ZERO, _look(direction))
-			for frame in range(3):
-				var texture := _mother_texture(rig, frame)
+			for gait: float in [0.0, 1.0, 1.8]:
+				var texture := rig.pose(gait).parent_texture()
 				t.check(texture is AtlasTexture,
-						"%s direction %d pose %d is drawn from the atlas"
-						% ["carrying" if carrying else "pushing", direction, frame])
+						"%s direction %d at %s of her walk is drawn from the atlas"
+						% ["carrying" if carrying else "pushing", direction, gait])
 				if not texture is AtlasTexture:
 					continue
 				if atlas == null:
@@ -102,7 +96,7 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 				t.check((texture as AtlasTexture).atlas == atlas,
 						"and from the same one every other view of her is on")
 				var native := AtlasTable.baked().native_size(
-						StringName(rig.pose(1.0).mother_sources[frame]))
+						StringName(rig.pose(gait).parent_source))
 				t.check(texture.get_size() == Vector2(native),
 						"and it is exactly the size of the picture it stands in for")
 		rig.free()
@@ -164,53 +158,51 @@ func _test_all_eight_facings(t: TestRunner) -> void:
 	_steer(Vector2.ZERO)
 	rig.free()
 
-func _test_live_draw_selection(t: TestRunner) -> void:
+## Every way she can face is drawn from a picture of its own and the stroller's with it, none
+## mirrored, and the two come from one answer of the view. Which picture a gait and a step come to is
+## `tests/test_pushing_figure.gd`'s.
+func _test_every_facing_draws_its_own_pictures(t: TestRunner) -> void:
 	var rig := _rig(t)
-	var mother_first_frames: Array[String] = [
-		Stroller.MOTHER_SIDE[0], Stroller.MOTHER_FRONT_DIAGONAL[0], Stroller.MOTHER_FRONT[0],
-		Stroller.MOTHER_FRONT_DIAGONAL[0], Stroller.MOTHER_SIDE[0],
-		Stroller.MOTHER_BACK_DIAGONAL[0], Stroller.MOTHER_BACK[0],
-		Stroller.MOTHER_BACK_DIAGONAL[0],
-	]
-	var mother_second_frames: Array[String] = [
-		Stroller.MOTHER_SIDE[1], Stroller.MOTHER_FRONT_DIAGONAL[1], Stroller.MOTHER_FRONT[1],
-		Stroller.MOTHER_FRONT_DIAGONAL[1], Stroller.MOTHER_SIDE[1],
-		Stroller.MOTHER_BACK_DIAGONAL[1], Stroller.MOTHER_BACK[1],
-		Stroller.MOTHER_BACK_DIAGONAL[1],
-	]
-	var pram_textures: Array[String] = [
-		Stroller.PRAM_SIDE, Stroller.PRAM_FRONT_DIAGONAL, Stroller.PRAM_FRONT,
-		Stroller.PRAM_FRONT_DIAGONAL, Stroller.PRAM_SIDE, Stroller.PRAM_BACK_DIAGONAL,
-		Stroller.PRAM_BACK, Stroller.PRAM_BACK_DIAGONAL,
-	]
-	var mirrored: Array[bool] = [false, false, false, true, true, true, false, false]
+	var hers: Dictionary = {}
+	var prams: Dictionary = {}
 	for direction in range(8):
 		rig.reset_at(Vector2.ZERO, _look(direction))
-		# Pinned through her family's atlas rather than against the authored constant directly:
-		# the pose's mother and pram pictures answer the region once the group is collected
-		# and the source before that, and what these assertions are about is *which* view the
-		# selector picks, which is the same question either way.
-		t.check(_mother_texture(rig, 0) == _through_the_atlas(mother_first_frames[direction]),
-				"mother draw selects the authored texture for direction %d" % direction)
-		t.check(_mother_texture(rig, 1) == _through_the_atlas(mother_second_frames[direction]),
-				"mother draw selects gait frame B for direction %d" % direction)
-		t.check(rig.pose(1.0).pram_texture() == _through_the_atlas(pram_textures[direction]),
-				"pram draw selects the authored texture for direction %d" % direction)
-		t.check(rig.pose(1.0).mirrored == mirrored[direction],
-				"mother and pram mirror together for direction %d" % direction)
+		var pose := rig.pose(1.0)
+		hers[pose.parent_texture()] = true
+		prams[pose.pram_texture()] = true
+		t.check(not pose.mirrored, "direction %d is no other direction mirrored" % direction)
+		t.check(pose.pram_source == PushingFigure.stroller_region(direction),
+				"direction %d draws the stroller of the same way (%s)" % [direction, pose.pram_source])
+	t.check(hers.size() == 8, "she has a picture for each of the eight ways (%d)" % hers.size())
+	t.check(prams.size() == 8, "and so has the stroller (%d)" % prams.size())
 	rig.free()
 
-func _test_pram_scale_preserves_integer_canvas_sizes(t: TestRunner) -> void:
+## Standing, walking and running are three sets of pictures, and her own speed says which: the walk
+## all the way up to her walking speed, the run only while she runs, and the standing picture again
+## once she has come to rest.
+func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 	var rig := _rig(t)
-	for direction in range(8):
-		rig.reset_at(Vector2.ZERO, _look(direction))
-		var native_size := rig.pose(1.0).pram_texture().get_size()
-		var draw_size := rig.pose(1.0).pram_size
-		t.check(is_equal_approx(draw_size.x * native_size.y, draw_size.y * native_size.x),
-				"direction %d preserves the authored pram aspect ratio" % direction)
-		t.check(draw_size.x == roundf(draw_size.x) and draw_size.y == roundf(draw_size.y),
-				"direction %d keeps the scaled pram on an integer-pixel canvas" % direction)
+	rig.reset_at(Vector2.ZERO, Vector2.RIGHT)
+	t.check(_drawn(rig).begins_with("illustrated/mother/stand_"), "put down, she stands (%s)" % _drawn(rig))
+	_steer(Vector2.RIGHT)
+	var never_ran := true
+	for _i in 40:
+		await _frames(t, 1)
+		never_ran = never_ran and not _drawn(rig).begins_with("illustrated/mother/run_")
+	t.check(_drawn(rig).begins_with("illustrated/mother/walk_") and never_ran,
+			"at her walking speed she walks, and no tick of it is drawn running (%s)" % _drawn(rig))
+	Input.action_press(&"run")
+	await _frames(t, 40)
+	t.check(_drawn(rig).begins_with("illustrated/mother/run_"), "running, she runs (%s)" % _drawn(rig))
+	Input.action_release(&"run")
+	_steer(Vector2.ZERO)
+	await _frames(t, 40)
+	t.check(_drawn(rig).begins_with("illustrated/mother/stand_"), "stopped, she stands (%s)" % _drawn(rig))
 	rig.free()
+
+## The picture of her that is drawn at the speed she has now.
+func _drawn(rig: Stroller) -> String:
+	return rig.pose(rig.velocity.length() / Tuning.WALK_SPEED).parent_source
 
 func _test_boundary_hysteresis(t: TestRunner) -> void:
 	var rig := _rig(t)
@@ -250,35 +242,26 @@ func _test_wrap_boundary_holds(t: TestRunner) -> void:
 	_steer(Vector2.ZERO)
 	rig.free()
 
-func _test_pram_offset_stays_continuous_through_side_facings(t: TestRunner) -> void:
+## **The bar stays in her hands through a turn**: at every tick of one the stroller stands at the place
+## of the view that is drawn, never at one between two of them, since her hands are on the bar in the
+## pictures of a view and nowhere else. Its art and its shadow ask the one `pram_draw_offset()`.
+func _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t: TestRunner) -> void:
 	var rig := _rig(t)
-	var epsilon := 0.001
-	var largest_axis_distance: float = maxf(
-			Stroller.PRAM_HORIZONTAL_DISTANCE,
-			maxf(Stroller.PRAM_NORTH_DISTANCE, Stroller.PRAM_SOUTH_DISTANCE))
-	for side: float in [0.0, PI]:
-		rig.reset_at(Vector2.ZERO, Vector2.from_angle(side - epsilon))
-		var before := rig.pram_draw_offset()
-		rig.reset_at(Vector2.ZERO, Vector2.from_angle(side))
-		var at_side := rig.pram_draw_offset()
-		rig.reset_at(Vector2.ZERO, Vector2.from_angle(side + epsilon))
-		var after := rig.pram_draw_offset()
-		# A one-sided distance choice is safe only because its directional term has reached zero
-		# here. Bound the movement by the turn itself, so this checks for a jump without pinning the
-		# presentation distances selected by visual review.
-		t.check(before.distance_to(at_side) <= largest_axis_distance * epsilon,
-				"the pram reaches side facing continuously from one turn direction")
-		t.check(after.distance_to(at_side) <= largest_axis_distance * epsilon,
-				"the pram leaves side facing continuously in the other turn direction")
-	rig.free()
-
-## The north diagonals' contact correction fades into east without a jump. The offsets the
-## presentation formula gives each facing are not pinned here: they are its constants read back.
-func _test_north_diagonal_contact_adjustment(t: TestRunner) -> void:
-	var rig := _rig(t)
-	rig.reset_at(Vector2.ZERO, Vector2.from_angle(-0.001))
-	t.check(absf(rig.pram_draw_offset().y - Stroller.PRAM_VERTICAL_LIFT) < 0.02,
-			"the north correction fades continuously into east")
+	rig.reset_at(Vector2.ZERO, Vector2.RIGHT)
+	var seen: Dictionary = {}
+	var together := true
+	for heading: float in [PI * 0.9, PI * 1.8, PI * 0.7]:
+		_steer(Vector2.from_angle(heading))
+		for _i in 20:
+			await _frames(t, 1)
+			var pose := rig.pose(1.0)
+			var place := PushingFigure.stroller_place(pose.view)
+			seen[pose.view] = true
+			together = together and rig.pram_draw_offset() == place \
+					and pose.pram_foot == place + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND)
+	t.check(together, "the stroller stands at the place of the view drawn on every tick of a turn")
+	t.check(seen.size() >= 6, "and the turns went through %d views" % seen.size())
+	_steer(Vector2.ZERO)
 	rig.free()
 
 ## Her shadow and the pram's are children drawn on the shadow layer, and the pram's goes when the

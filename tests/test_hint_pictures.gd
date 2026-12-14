@@ -80,13 +80,13 @@ func _test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t: TestRunner
 		_check_the_glyph(t, atlas, way, HintPictures.CROSSWALK_UPRIGHT,
 				"cross_street with the way %s shows the upright stripes alone" % [way])
 		_check_the_pram_on_its_band(t, atlas, way, HintPictures.CROSSWALK_BAND_UPRIGHT,
-				StringName(Stroller.PRAM_SIDE), HintPictures.PRAM_FOOT_UPRIGHT,
+				&"illustrated/stroller/east_0", HintPictures.PRAM_FOOT_UPRIGHT,
 				"use_zebra with the way %s stands the pram in profile on the upright band" % [way])
 	for way in stacked_ways:
 		_check_the_glyph(t, atlas, way, HintPictures.CROSSWALK_STACKED,
 				"cross_street with the way %s shows the stacked stripes alone" % [way])
 		_check_the_pram_on_its_band(t, atlas, way, HintPictures.CROSSWALK_BAND_STACKED,
-				StringName(Stroller.PRAM_FRONT), HintPictures.PRAM_FOOT_STACKED,
+				&"illustrated/stroller/south_0", HintPictures.PRAM_FOOT_STACKED,
 				"use_zebra with the way %s stands the pram from the front on the stacked band" % [way])
 	var glyphs: Array[StringName] = [HintPictures.CROSSWALK_UPRIGHT, HintPictures.CROSSWALK_STACKED,
 			HintPictures.CROSSWALK_BAND_UPRIGHT, HintPictures.CROSSWALK_BAND_STACKED]
@@ -105,8 +105,8 @@ func _check_the_glyph(t: TestRunner, atlas: AtlasLibrary, way: Vector2i, region:
 			and picture.rect(0) == Rect2(Vector2.ZERO, glyph.get_size()), what)
 
 ## Checks that using the crosswalk, asked with the way across `way`, is `band` laid whole and the
-## pram's region `pram` over it at its own size, centred across the band, its foot on `foot` and
-## inside the picture.
+## pram's region `pram` over it at its own size, centred across the band, its lower edge on `foot` and
+## no more of it above the picture than the two empty rows over its hood.
 func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector2i, band: StringName,
 		pram: StringName, foot: float, what: String) -> void:
 	var ground := atlas.region(band)
@@ -123,7 +123,7 @@ func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector
 			what + ": the pram is the stroller's own region at its own size")
 	t.check(is_equal_approx(stands.end.y, foot)
 			and is_equal_approx(stands.get_center().x, ground.get_size().x * 0.5)
-			and Rect2(Vector2.ZERO, ground.get_size()).encloses(stands),
+			and Rect2(0.0, -2.0, ground.get_size().x, ground.get_size().y + 2.0).encloses(stands),
 			what + ": centred, its foot on the band's line, inside the picture (%s)" % [stands])
 
 func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner, atlas: AtlasLibrary) -> void:
