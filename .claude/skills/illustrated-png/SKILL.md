@@ -121,6 +121,12 @@ somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
   model** (inbox #2209 in woolly-raven). Where the two pull apart, the reference says who or what it
   is, and the way a real body stands or a real thing is built decides a shape that the picture shows
   flat or that could not exist.
+- **What is there is modelled with its real shape and depth, never laid on as a flat** (inbox #2277 in
+  sandy-heron): insides, openings, ladders and gear included, as an open van's cargo space has a
+  floor, walls and its load. Only the rendered pictures ship, so the model's own complexity costs the
+  game nothing; what counts is how many pictures there are and their size. A model is built in full
+  first, and what a rendered picture then shows to be noisy at the game's size, still or moving, is
+  toned down in the model after it shows, never left out beforehand for fear that it might be.
 - **A view is mirrored only where the mirrored picture is the true one**, since mirroring might not
   work for a modelled picture (inbox #2222 in sandy-ibis). The true one means that nothing on the
   model is on one side only, no hair, bag, badge or light, and that the mirrored view, laid beside
@@ -138,7 +144,9 @@ somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
   stands there beside today's picture and reaches the game after the player's yes.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
   of color steps and their colors, with no soft light and no finer detail. The art style stays as it
-  is, and the model under it is what gets better (inbox #2201 in bouncy-hedgehog).
+  is, and the model under it is what gets better (inbox #2201 in bouncy-hedgehog). Detail that the
+  picture shows to be too much there is toned down in the model, and none is left out of the model
+  before a picture shows it.
 - **Parts the game draws over each other are cut from one whole picture**: each point belongs to one
   part, and where a pixel holds two, the lower part's alpha is what gives the whole picture's pixel
   back. A part that moves over another has something behind it at the far end of its move.
@@ -187,6 +195,10 @@ that every generated image is correct.
   reaches the game only after the yes given there** ("Rendered from a model") is the filer's reading,
   open to the player's correction (plush-owl). The player asked for the one pull request and to
   decide there one by one (inbox #2209 in woolly-raven).
+- **That noise is judged at the game's size, still and moving, and fixed in the model** ("Rendered
+  from a model") is the filer's reading, open to the player's correction. The player's word
+  is that too much detail might make things noisy and that this is fixed after it became too noisy
+  (inbox #2277 in sandy-heron).
 - **How a picture is rendered from a model** ("Rendered from a model": a script with no window, kept
   in the evidence folder, the parts cut from one whole picture) is the builder's, open to the
   player's correction. The player asked for the car itself (inbox #2195 in sandy-yak).
