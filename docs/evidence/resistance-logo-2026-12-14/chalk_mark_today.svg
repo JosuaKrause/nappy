@@ -1,8 +1,8 @@
-<!-- A, the ring with the X: the strokes of art/props/chalk_mark.svg at twice their size, unchanged. Three strokes. -->
+<!-- The chalk mark of a task as it is today: the strokes of art/props/chalk_mark.svg at twice their size, unchanged. The
+     long stroke touches the ring at its upper right end. Three strokes. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#2a282d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
   <g id="sign">
     <circle cx="32" cy="32" r="22"/>
     <path d="M18 40L46 22 M20 22L36 44"/>
   </g>
-  <g id="drips" stroke-width="3"><path d="M20 50V60 M36 45V52 M44 50V56"/></g>
 </svg>

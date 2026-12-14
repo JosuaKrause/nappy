@@ -1,25 +1,29 @@
-# Candidates for a sign of the resistance
+# Candidates for a sign the resistance sprays, and its chalk mark drawn safer
 
-Evidence for the player's idea that the resistance may need a logo (inbox #2273): five signs to choose from, each in chalk and
-sprayed, the first of them drawn two ways. Nothing here is in the game, in `art/` or on an atlas page.
+Evidence for the player's idea that the resistance may need a logo (inbox #2273): four signs to choose from, B to E, sprayed as
+graffiti. Beside them, as a question of its own, the chalk mark that gives her a task, drawn safer. Nothing here is in the game, in
+`art/` or on an atlas page.
 
-**Claim.** Each can be drawn by anybody in a few strokes, and at the size the game would show it is told from the regime's emblem
-and from the others. D, the closed eye, is the builder's pick. If the chalk mark stays, A2 is the safer drawing of it.
+**Claim.** Each of the four can be drawn by anybody in a few strokes, and at the size the game would show it is told from the
+regime's emblem, from the chalk mark and from the others. D, the closed eye, is the builder's pick. The safer chalk mark no longer
+holds a cross in a ring.
 **Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run. Daylight only.
 Whether a sign reads was judged on these pictures by the builder and one reviewer, and by nobody at play. The likenesses are what
 the two know, with a few short web searches, and no search of registered marks.
 
 ## What is in the folder
 
-- `sheet_2.png`: all of them in every place, in the game's own pixels at twice the size on screen.
-- `choose_2.png`: the signs alone, for the choice.
-- `a_ring_and_x.png`, `a2_true_x.png`, `b_broken_ring.png`, `c_sprout.png`, `d_closed_eye_2.png`, `e_two_birds.png`: one page for
-  each: large and clean beside the regime's emblem, at 60, 30 and 12 pixels, and in every place at the size on screen and enlarged.
+- `sheet_3.png`: the four sprayed in every place, in the game's own pixels at twice the size on screen.
+- `choose_3.png`: the four signs alone, for the choice.
+- `b_broken_ring.png`, `c_sprout.png`, `d_closed_eye_2.png`, `e_two_birds.png`: one page for each: large and clean beside the regime's
+  emblem, at 60, 30 and 12 pixels, and in every place at the size on screen and enlarged. They show the sign in chalk too, which
+  tells how it comes out of a quick hand; it is not proposed for the alleys, whose sign is the mark of a task.
+- `chalk_mark_today_and_safer.png`: the chalk mark as it is and drawn safer, in chalk on the alley's wall and floor.
 - `d_first_and_second.png`: the closed eye as it was first drawn and as it is proposed.
-- The `.svg` files: the strokes of each, and the drips the paint adds. `d_closed_eye.svg` is the eye's first drawing.
+- The `.svg` files: the strokes of each, and the drips the paint adds to a sprayed one. `d_closed_eye.svg` is the eye's first drawing.
 - `sheets.py`: makes the chalk and the paint from those strokes, and the sheets.
 
-Footprint: 18 files, 1.3 MB.
+Footprint: 17 files, 1.0 MB.
 
 ## Making it again
 
@@ -36,15 +40,17 @@ uv run python $HERE/sheets.py --truck "$SCRATCH/sides.png" --scratch "$SCRATCH/r
 
 Two runs into empty folders wrote the same pictures byte for byte.
 
-## The five
+## What the player has decided
 
-**A, the ring and the X.** The chalk mark as the game has it, stroke for stroke. Three strokes. It reads at every size and says
-nothing of this story: it is a mark on a place. Sprayed over a face or the emblem it reads as "forbidden", which is a message, though
-not the resistance's own.
+On the ring and the X, which was the first candidate, A: "the ring and the x might be confusing as graffiti since we already use it
+for the task marker. unless that graffiti is only used to guide the player to objectives I would say let's leave it out" (inbox
+#2273). So it is not sprayed, and there is no A among the candidates; B to E keep their letters.
 
-**A2, the ring and a true X.** A with its X set right: two equal strokes that lean 45 degrees, cross in the middle of the ring and end
-well short of it, in chalk and with the paint's faint edge. Three strokes. It is here because of what A comes near (below). It says no
-more than A does, and looks more like a button.
+**By the same reason the sprayed sign and the mark of a task stay two signs**, and the chalk mark does not become the new sign. That
+is the orchestrator's reading of those words, open to the player's correction: graffiti shows that the resistance exists and does not
+lead to a task, so one sign for both would confuse in the same way.
+
+## The four
 
 **B, the broken ring.** The regime's emblem with its ring forced apart at the top and its bar broken off short. Four strokes. The most
 direct answer, and it needs the emblem beside it to be understood.
@@ -61,8 +67,6 @@ fewest. It is a parent and a child, and the two names in the story are both bird
 
 | | strokes | 12 pixels of the game | over the emblem | over the leader | on a wall and the truck |
 |---|---|---|---|---|---|
-| A | 3 | reads | reads, as "forbidden" | reads, as "forbidden" | reads |
-| A2 | 3 | reads, its X a small blot | reads, as "forbidden" | reads, as "forbidden" | reads |
 | B | 4 | the gaps begin to close | doubles the emblem | muddled | reads |
 | C | 3 | reads | hides the emblem | hides the face | reads |
 | D | 5 | a thick bar with four stubs; an eye to somebody who knows it | reads, with the emblem's bar between two lashes | reads, and hides his own eyes | reads |
@@ -76,16 +80,6 @@ tried: two, however long, read as a stool.
 
 ## What each comes near
 
-- **A, and so the chalk mark in the game today, comes near a hate symbol**: the cross in a ring that white supremacists use. Its two
-  strokes meet at nearly a right angle and are turned about 35 degrees from upright, where a true X is turned 45. **The long stroke
-  touches the ring at its upper right end, and its other end stops less than a pixel short**; sprayed, that end closes too. Clear ends
-  would not be enough by themselves, since that symbol is also drawn as a cross only surrounded by a ring. What is left to tell the two
-  apart is the turn, the unequal strokes and the crossing beside the middle, and a hand that draws it a little straighter loses the
-  first. It also comes near Extinction Rebellion's sign, a ring with an X closed at top and bottom, the traffic sign for no stopping,
-  and a close button.
-- **A2 leaves the cross in a ring**: it is an X and nothing stands upright in it. It comes nearer to no stopping and to the close
-  button than A does, and as near to Extinction Rebellion. **If the chalk mark stays, this is the safer drawing of it, whichever sign is
-  picked for the walls.** `chalk_mark.svg` and `chalk_mark_touched.svg` would both need it.
 - **B comes near the power button**, a ring open at the top with a bar in the gap; here the bar is at the foot. The resistance cuts
   the city's power on the last night, so the likeness hints at something the game never says. It also comes near the sign for female,
   a ring on a stem with a bar, which the women's movement uses, often with something inside the ring; here the bar is at the end of the
@@ -97,7 +91,7 @@ tried: two, however long, read as a stool.
 - **D comes near no movement, party or religion that the builder or the reviewer knows**, and a search by each found none. It looks like
   the button that hides a password and like the signs of makeup shops. **Turned over it is a rising sun**, an arc with rays standing on it, which is
   the election symbol of the DMK in Tamil Nadu and a sign of parties elsewhere, and it is an open eye's upper lid, the opposite of what
-  it is to say. On a wall or a truck it is seen one way up. The chalk mark lies on the alley's floor, and the game never turns it.
+  it is to say. On a wall or a truck it is seen one way up.
 - **E comes near two parties' signs**, and that speaks against it as it does against C. The nearest is the Partido Popular's, one of the
   two largest in Spain: a gull in flight with spread wings, in a few sweeps. The Liberal Democrats' in Britain is a bird in flight
   too. Each has one bird, and here there are two, a large and a small, which is what this sign is known by; that is why it is still
@@ -116,28 +110,27 @@ and its meaning; it needs a bare wall, and it has the two parties' birds beside 
 **No new sign is an answer too.** The player said "maybe". The graffiti can be made of other things people would tag: the emblem crossed
 out, the leader with horns.
 
-## What it would mean for the chalk mark
+## The chalk mark, drawn safer
 
-**If A or A2 is picked, the question falls away**: the mark is the sign. The cost is that the ring and X that gives a task in an alley
-is then also on walls, posters and trucks, where it gives nothing, and the entry amber-plover (graffiti that grows with the
-resistance's tasks) says that graffiti must not be mistaken for the chalk mark.
+A question of its own, whichever sign is picked and if none is: does the mark of a task keep today's drawing?
 
-**If B, C, D or E is picked**, the player decides between two ways:
+**As it is drawn today it comes near a hate symbol**, the cross in a ring that white supremacists use. Its two strokes meet at nearly
+a right angle and are turned about 35 degrees from upright, where a true X is turned 45. **The long stroke ends less than half a pixel
+short of the ring at its upper right, and is drawn joined to it; its other end stops a pixel short.** Clear ends would not be
+enough by themselves, since that symbol is also drawn as a cross only surrounded by a ring. What is left to tell the two apart is the
+turn, the unequal strokes and the crossing beside the middle, and a hand that draws it a little straighter loses the first. It also
+comes near Extinction Rebellion's sign, a ring with an X closed at top and bottom, the traffic sign for no stopping, and a close
+button.
 
-- **The chalk mark stays, and the new sign is only sprayed.** The graffiti can then not be taken for a mark that gives a task. The
-  resistance has two signs, and what A comes near stays in the game unless the mark is drawn as A2.
-- **The chalk mark becomes the new sign.** Somebody who has touched one in an alley then knows who sprayed the wall, and what A comes
-  near is gone. `chalk_mark.svg` and `chalk_mark_touched.svg` are drawn anew, and with them the thought bubble that shows the mark. The
-  cost is the one above: one sign means "touch me" in an alley and nothing on a wall, so only the chalk, its white and its place tell
-  the two apart, and no spraying may go into an alley.
-
-The builder would change the mark, if D is chosen: one sign is what makes it a logo.
-
-**If there is no new sign**, the mark stays, and A2 is the drawing to take.
+**The safer drawing** has two equal strokes that lean 45 degrees, cross in the middle of the ring and end well short of it, in the
+same chalk and at the same size. Nothing stands upright in it, so there is no cross in the ring. It comes nearer to no stopping and to
+the close button than today's, as near to Extinction Rebellion, and looks less drawn by hand. The builder would take it. The mark's two
+pictures, `chalk_mark.svg` and `chalk_mark_touched.svg`, would both need it; where she has touched it, and in the thought bubble that
+shows it, it is not drawn here.
 
 ## How it is drawn
 
-- **The chalk** has the color, strength and line of today's mark and is as large. The game draws its mark on the alley's floor, though
+- **The chalk** of the mark has the color, strength and line of today's mark and is as large. The game draws its mark on the alley's floor, though
   the story speaks of a wall, so both are shown.
 - **The paint** is a pink, brighter than the sprayed truck's, with a faint edge and a few drips. The color is no part of the proposal. It stays clear
   of red, amber and blue.
