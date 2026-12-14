@@ -29,7 +29,7 @@ SET = {
     "NECK_DOWN": -2.0,  # how far his neck goes forward over the lean of his back: less than nothing, so it stands up
     "SKULL": 37.0,  # the height his head nods at, the top of his neck
     "AHEAD": 0.3,  # how far the middle of his head is ahead of his neck
-    "HIGH": 39.75,  # the height of his eyes when he stands straight
+    "HIGH": 39.25,  # the height of his eyes when he stands straight
     "FRONT": 0.5,  # how far his hair stands up over the forehead
     "JUTS": 0.5,  # and how far it comes forward there
 }
@@ -60,13 +60,16 @@ HAIR = [
 ]
 # His face and neck are free of hair as far round as this, the same on both sides. Between his face and his ear stays a
 # sideburn, one piece with the hair over it.
-SKIN = figure.curve([(-6.0, 200.0), (-3.0, 180.0), (-2.6, 128.0), (-1.8, 114.0), (-1.2, 104.0), (-0.7, 78.0), (0.4, 69.0), (1.6, 67.0), (2.4, 60.0), (2.9, 50.0), (3.2, 30.0), (3.5, -5.0), (6.0, -60.0)])
+SKIN = figure.curve(
+    [(-6.0, 200.0), (-3.0, 180.0), (-2.6, 128.0), (-1.8, 114.0), (-1.2, 104.0), (-0.7, 78.0), (0.4, 69.0), (1.6, 67.0), (2.4, 60.0), (2.9, 50.0), (3.2, 30.0), (3.5, -5.0), (6.0, -60.0)]
+)
 EAR = (84.0, 110.0, 0.5)  # from and to how far round, and its top
 LOCKS = (
     # The raised front: swept up out of the crown, forward and to his left.
     (((-0.6, -2.0, 3.5), (1.6, -2.3, 4.2), (3.4, -2.2, 4.1)), 0.75),
-    (((-0.8, -0.9, 3.8), (1.7, -0.9, 4.55), (4.0, -0.4, 4.35)), 0.85),
-    (((-0.8, 0.6, 3.8), (1.7, 1.0, 4.65), (4.1, 1.7, 4.45)), 0.85),
+    (((-0.8, -1.2, 3.8), (1.5, -1.3, 4.75), (4.0, -0.9, 4.3)), 0.85),
+    (((-0.8, -0.2, 3.8), (1.5, -0.1, 4.95), (4.2, 0.5, 4.5)), 0.95),
+    (((-0.8, 0.8, 3.8), (1.5, 1.2, 4.9), (4.0, 1.9, 4.4)), 0.9),
     (((-0.6, 1.8, 3.5), (1.3, 2.6, 4.2), (2.8, 3.5, 4.1)), 0.75),
     # Tufts that break the round of the back.
     (((-1.0, -1.2, 3.8), (-2.6, -1.5, 3.6), (-4.0, -1.9, 2.9)), 0.6),
