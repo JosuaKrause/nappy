@@ -13,4 +13,8 @@ Four things are picks of ours, and one word from you changes each:
 
 Three things come from drawing her and the stroller with one camera that looks down a little, and each is yours to accept or not. From the side the near wheels stand about 2 pixels under her shoes, where you wanted wheels and feet on the same height. Going south-east and south-west the near wheel covers the tip of her front shoe. Going south, the bar and her hands show above the hood, where you once asked for the handle to be hidden. Her arms are a fifth shorter than when you called them a little too long: are they right?
 
-![Walking, turning, stopping and running through one street, before and after](../evidence/golden-magpie-parents-in-game-2026-12-14/mother.webp)
+![Walking in all eight directions, before and after](../evidence/golden-magpie-parents-in-game-2026-12-14/mother-walk.webp)
+
+![Turning once round on the spot and stopping, before and after](../evidence/golden-magpie-parents-in-game-2026-12-14/mother-turn.webp)
+
+![Running in all eight directions, before and after](../evidence/golden-magpie-parents-in-game-2026-12-14/mother-run.webp)

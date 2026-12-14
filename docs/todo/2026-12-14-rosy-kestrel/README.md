@@ -14,4 +14,6 @@ priority: next
 1. [the-delivery-truck-beside-the-plain-van.md](the-delivery-truck-beside-the-plain-van.md).
 2. [the-ice-cream-van-from-the-toy.md](the-ice-cream-van-from-the-toy.md).
 
+**The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
+
 **Proposed, not asked for:** the band `next`; which toy stands for which van (the food truck for a tall boxy delivery truck, the ice cream truck for the ice cream van) is the orchestrator's reading of the photos and not the player's word, open to their overturn; and that the two items are the whole of the entry, the other vans being the entry brisk-toad's.

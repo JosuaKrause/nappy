@@ -41,7 +41,10 @@ def even(views):
     """The canvas of each view with the ground in the middle across and as far from its lower edge as in the others."""
     above = max(y for _size, (_x, y) in views.values())
     below = max(size[1] - y for size, (_x, y) in views.values())
-    return {view: ((2 * max(x, size[0] - x), above + below), (max(x, size[0] - x), above)) for view, (size, (x, _y)) in views.items()}
+    return {
+        view: ((2 * max(x, size[0] - x), above + below), (max(x, size[0] - x), above))
+        for view, (size, (x, _y)) in views.items()
+    }
 
 
 def place(picture, anchor, canvas):
@@ -60,14 +63,19 @@ def whole_canvas(view, table):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="pictures.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="pictures.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--her", type=Path, required=True, help="the renders of her.py")
     parser.add_argument("--him", type=Path, required=True, help="the renders of his.py")
     parser.add_argument("--strollers", type=Path, required=True, help="the renders of strollers.py")
     parser.add_argument("--out", type=Path, required=True, help="the folder the three folders go to")
     options = parser.parse_args()
     told = {}
-    report = {name: json.loads((folder / "report.json").read_text()) for name, folder in (("mother", options.her), ("father", options.him), ("stroller", options.strollers))}
+    report = {
+        name: json.loads((folder / "report.json").read_text())
+        for name, folder in (("mother", options.her), ("father", options.him), ("stroller", options.strollers))
+    }
     if not report["mother"]["offsets"] == report["father"]["offsets"] == report["stroller"]["offsets"]:
         raise SystemExit("the stroller does not stand at the same place before both parents")
     for name, folder in (("mother", options.her), ("father", options.him), ("stroller", options.strollers)):
@@ -79,7 +87,11 @@ def main():
             if name == "stroller":
                 shown = {f"{way}_{frame}": f"stroller_{view}_{frame}" for frame in range(WHEELS)}
             else:
-                shown = {f"{pose}_{way}" + (f"_{frame}" if frames > 1 else ""): f"mother_{pose}_{view}_{frame}" for pose, frames in POSES.items() for frame in range(frames)}
+                shown = {
+                    f"{pose}_{way}" + (f"_{frame}" if frames > 1 else ""): f"mother_{pose}_{view}_{frame}"
+                    for pose, frames in POSES.items()
+                    for frame in range(frames)
+                }
             for file, render in shown.items():
                 size, anchor = views[view]
                 picture = reduced(folder / f"{render}@{SCALE}x.png", size)

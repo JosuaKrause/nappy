@@ -1,0 +1,8 @@
+<!-- J, the door ajar: the frame, the leaf, a dab for the knob. Three strokes. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="geometricPrecision">
+  <g fill="none" stroke="#eaeae0" stroke-opacity="0.78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 26V5.5L25 5V26"/>
+    <path d="M10 5.5L19.5 9V27L10 26"/>
+    <path d="M16 17.5V18.5"/>
+  </g>
+</svg>

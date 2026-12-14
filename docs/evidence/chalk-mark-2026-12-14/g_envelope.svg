@@ -1,0 +1,7 @@
+<!-- G, the envelope: four sides and the flap. Two strokes. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="geometricPrecision">
+  <g fill="none" stroke="#eaeae0" stroke-opacity="0.78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12L27 11.5L26.5 26.5L5.5 27Z"/>
+    <path d="M5.5 12.5L16 20.5L26.5 12"/>
+  </g>
+</svg>

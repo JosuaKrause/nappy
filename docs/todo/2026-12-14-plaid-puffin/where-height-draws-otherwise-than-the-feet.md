@@ -1,5 +1,0 @@
-# A count, with pictures, of where the height rule draws something otherwise than the sorting by feet
-
-**What the player gets:** a count of the places where the player's rule (the higher of floor plus height at a pixel is drawn in front) puts something in front that today's sorting by feet puts behind, or the other way round, with a picture of each kind, taken in the game with the two orders side by side: the kinds the assessment of the entry names (a thing deep on the ground, such as a car or the stroller held out in front or a scene across a street; a thing off the ground, such as birds; what stands on a roof; the small arrows over a figure) and any it did not name. The count says how often each kind happens in play and how far from right today's order is when it does. Nothing in the game changes.
-
-**What is judged:** whether the kinds that differ are ones the player sees and minds. The count decides the next item: if few differ, or none that shows, the entry can be dropped with the count as its record.
