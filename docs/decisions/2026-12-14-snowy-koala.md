@@ -17,3 +17,9 @@
 **Who else raises a hand.** The men of the patrol car and of the raid, the roadblock's guard and day 13's guard look at her, whom they are after. The guards at the checkpoint huts and the alley posts raise it facing the viewer, wherever she is, and were left: their hand is a warning at a crossing, they go for nobody, and the one who comes is another man.
 
 **Rejected.** Looking at her when nobody is in reach: it would say he is after her. Choosing again at the moment he runs: he would look at one and run at another, what the player saw.
+
+**Shown.** The three scenes of brisk-toad-azure-hare again, old beside new, with the modelled van and its door: the door slides open, he is there with his hand up, and back, he is gone and the door shuts. The exchange lost its growing for it. Evidence: `docs/evidence/snowy-koala-men-pop-out-of-vehicles-2026-12-14/`.
+
+**Picks, open to the player's overturn.** He is there when the door is open and not while it slides, with his hand already up. The passer-by and he go on the same frame, and not one after the other. The glow round him comes up over its 0.3 seconds as every glow does, though he does not.
+
+**Left for its own change: the far side.** A man who gets out on the side away from the viewer is drawn under the vehicle already, but he is put down 23 pixels from its middle, on the screen the roof's far edge, so he stands on the roof. Coming out from behind it, as the firefighters do, needs a cut of his picture, his rim and his shadow at the vehicle's body for as long as he is near it, which no look of a man has.
