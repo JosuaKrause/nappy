@@ -451,6 +451,8 @@ assert_exit "stats.sh --bogus"        nonzero ./tools/stats.sh --bogus
 assert_exit "telemetry.sh --bogus"    nonzero ./tools/telemetry.sh --bogus
 assert_exit "clip.sh --bogus"         nonzero ./tools/clip.sh --bogus
 assert_exit "reference.sh --bogus"    nonzero ./tools/reference.sh --bogus
+assert_exit "reference.sh --cover without a value" nonzero ./tools/reference.sh --cover
+assert_exit "reference.sh --cover with two files" nonzero ./tools/reference.sh --cover 1,2,3,4 a b
 assert_exit "goatcounter.sh --bogus"  nonzero ./tools/goatcounter.sh --bogus
 assert_exit "bake-atlases.sh --bogus" nonzero ./tools/bake-atlases.sh --bogus
 # --check and --force mean opposite things about whether anything may be written, so asking for
