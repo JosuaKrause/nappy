@@ -1,143 +1,152 @@
-# golden-magpie: the modelled parents' chins in the front diagonals, her bob and her parting
+# golden-magpie: the modelled parents' heads, made after the large drawings, and her with a ponytail
 
-Evidence for the queue entry golden-magpie: the mother and the father modelled in Blender, each with a face that
-narrows to the chin, and her with a fuller bob and a clear parting. Nothing here is in the game, in `art/` or on an
-atlas page.
+Evidence for the queue entry golden-magpie: the mother and the father modelled in Blender, with new heads, hair and
+necks. Nothing here is in the game, in `art/` or on an atlas page.
 
-**Why.** Of the modelled mother, beside the one drawn in the game today (inbox #2248 in busy-magpie): "SE and SW both
-look odd in both cases she looks like her chin is huge", "in the original her bob was a bit more fluffy especially at
-the back of her head" and "the asymmetric hair split in the front was more pronounced". The player spoke of her only.
-The father is made the same way and had the same fault, so he has the same repair, in pictures of his own.
+**Why.** The player's words on the models, direct quotes:
 
-**Claim.** Going south-east and south-west both faces get narrower from the eyes to the chin, in all 17 pictures of
-each direction; her hair swells out behind and at the sides with a broken edge, and parts as high as in today's
-picture. Nothing changes outside their heads. **Limits.** The clips are put together from the pictures and not captured
-from a run, and the player has not judged these heads.
+- "use the high res reference for both the mother and dad to create the model. don't try to match the low res in game
+  reference pixel by pixel"
+- "the father's hair is flat on his head -- compare to the reference"; "it shouldn't be flat I mean"
+- "also let's go with the sideburn version"
+- "move the head back a bit for both the father and mother. they can look at the baby without craning their neck"
+- "the new eyes of the mother are now way too low"
+- of her hair: "actually can you add the pony tail from the walking reference model?", "to the player -- just to see how
+  it looks"
+
+And earlier (inbox #2248 in busy-magpie): "SE and SW both look odd in both cases she looks like her chin is huge", "in
+the original her bob was a bit more fluffy especially at the back of her head" and "the asymmetric hair split in the
+front was more pronounced".
+
+**Claim.** Each head is one shape in three dimensions, made after the large drawing of that person, so that it looks like that
+person from every side. The heads sit over the shoulders on an upright neck and nod to the baby by 12 degrees. The
+stroller is the same, and so are the bodies and the steps. **Limits.** The clips are put together from the pictures and not captured from
+a run, and the player has not judged these heads.
+
+## The drawings
+
+- Her: `docs/evidence/comic-rig-2026-09-12/mother-atlas-generated.png`, the first row.
+- Him: `docs/evidence/male-player-2026-09-19/raw/pushing.png`, and larger
+  `docs/evidence/male-player-2026-09-19/b-contact/normalized-crop-2026-09-19/inputs/father-high-resolution-reference.png`.
+- The ponytail: `docs/reference/person-walking-indoors-01.mp4` and `-02.mp4`, for the hair alone.
+
+The heads' heights, widths and depths are read off the drawings. The pictures in the game are not measured: what the
+render comes to at their size is looked at, and only what does not read there is made simpler, as the eyes, the brows
+and the mouth are.
 
 ## What is in the folder
 
-In each of them "Today" is the game's picture, "Before" the model before and "After" the model now. Before is for her
-the mother of `golden-magpie-blender-mother-2026-12-13/`, who looks at the baby, and for him the father of
-`golden-magpie-father-sideburn-2026-12-14/`.
+"Today" is the picture in the game. "Before" is the model with the head it had, from `bob.py` for her and `jaw.py` for
+him, and "Now" is the model made after the drawing.
 
-- `mother-front.png`, `father-front.png`: the head going south-east, south and south-west, in the game's own pixels ten
-  times as large.
-- `mother-heads.png`, `father-heads.png`: the same in all eight directions.
+- `mother-drawing.png`, `father-drawing.png`: the large drawing's head over the model's, in the drawing's five
+  directions, with the whole figures equally high.
+- `mother-heads.png`, `father-heads.png`: the head in the eight directions, ten times the game's size.
 - `mother-standing.png`, `father-standing.png`: the whole figure with the stroller in all eight, and below at the size
   on screen.
-- `mother-street.png`, `father-street.png`: a street at the size on screen, once with each.
-- `mother-walk-diagonals.webp`, `mother-run-diagonals.webp`, `father-walk-diagonals.webp`, `father-run-diagonals.webp`:
-  the front diagonals at the game's speed, enlarged twice in hard pixels.
-- `mother-choices.png`: three ways to narrow her face, with the one picked as B.
-- `mother-render.png`, `father-render.png`: before and after as the model renders them, finer than anything the game
-  draws.
-- `frames-mother.png`, `frames-father.png`: the 136 pictures of each at the game's size, a row a view: standing, then
-  eight of the walk and eight of the run.
-- `bob.py`, `jaw.py`: what differs in her model and in his. `show_heads.py`: the pictures, and the counts below.
+- `mother-street.png`, `father-street.png`: one street at the size on screen, once with each.
+- `mother-nod.png`, `father-nod.png`: two sizes of nod.
+- `mother-walk.webp`, `mother-run.webp`, `father-walk.webp`, `father-run.webp`: east and the three front
+  directions at the game's speed, enlarged twice in hard pixels.
+- `ponytail-heads.png`, `ponytail-standing.png`, `ponytail-street.png`, `ponytail-walk.webp`, `ponytail-run.webp`: the
+  bob beside the ponytail; the clips go east and north, where the tail shows most.
+- `frames-mother.png`, `frames-father.png`, `frames-ponytail.png`: the 136 pictures of each at the game's size, a row a
+  view: standing, then eight of the walk and eight of the run.
+- `heads.py`: what the heads are made of: a skull with a face, hair laid over it, locks, a neck. `her.py`, `his.py`: the
+  measures and the rest of each. `bob.py`, `jaw.py`: the heads before. `show_heads.py`: the pictures and the checks.
 
-The older folders' clips in the other directions, their turning clips and their pictures of both parents show the heads
-as they were and are not made again.
+The older folders' clips and their pictures of both parents show older heads and are not made again.
 
 ## Making it again
 
-Source revision: `fe91099957745924c2dd51c0deaad3a0abd9bb9f` for today's pictures, the paving and the scripts of the older
-folders; the three scripts here are reachable through `refs/pull/2261/head`. Blender 5.2.5 LTS, with no window. From
-the repository root, with `$SCRATCH` a fresh folder:
+Source revision: `fe91099957745924c2dd51c0deaad3a0abd9bb9f` for today's pictures, the paving, the drawings and the
+scripts of the older folders; the scripts here are reachable through `refs/pull/2261/head`. Blender 5.2.5 LTS, with no
+window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/golden-magpie-front-diagonals-2026-12-14
 BLENDER="blender --background --factory-startup --python-exit-code 1 --python"
-$BLENDER docs/evidence/golden-magpie-blender-mother-2026-12-13/mother.py -- --out "$SCRATCH/her-before"
-$BLENDER docs/evidence/golden-magpie-father-sideburn-2026-12-14/sideburn.py -- --out "$SCRATCH/him-before"
-$BLENDER $HERE/bob.py -- --out "$SCRATCH/her"
-$BLENDER $HERE/jaw.py -- --out "$SCRATCH/him"
-$BLENDER $HERE/bob.py -- --gait stand --set CHEEK=0 --out "$SCRATCH/free"
-$BLENDER $HERE/bob.py -- --gait stand --set MOUTH=2 --out "$SCRATCH/red"
-uv run python $HERE/show_heads.py --her "$SCRATCH/her" --her-before "$SCRATCH/her-before" --him "$SCRATCH/him" \
-  --him-before "$SCRATCH/him-before" --free "$SCRATCH/free" --red "$SCRATCH/red" --out "$SCRATCH/pictures"
+$BLENDER $HERE/bob.py -- --out "$SCRATCH/her-before"
+$BLENDER $HERE/jaw.py -- --out "$SCRATCH/him-before"
+$BLENDER $HERE/her.py -- --out "$SCRATCH/her"
+$BLENDER $HERE/his.py -- --out "$SCRATCH/him"
+$BLENDER $HERE/her.py -- --gait stand --head-down 17 --out "$SCRATCH/her-lower"
+$BLENDER $HERE/his.py -- --gait stand --head-down 17 --out "$SCRATCH/him-lower"
+$BLENDER $HERE/her.py -- --set TAIL=1 --out "$SCRATCH/her-tail"
+uv run python $HERE/show_heads.py --renders "$SCRATCH" --out "$SCRATCH/pictures"
 ```
 
-Two runs into empty folders write the same bytes, renders and pictures both.
+## The heads
 
-## What made the chin huge
+Hers, in `her.py`:
 
-Each part was changed alone and looked at in the game's own pixels, her standing. A row is counted in pixels of face,
-from the row of the eyes down:
+- **The bob** reaches the jaw, is fullest at the back and ends in pointed strands at the nape. It is one shape with
+  eight locks over it.
+- **The parting** is over her left eye. A big lock sweeps from it across the forehead and falls past her right cheek.
+  She is turned and never mirrored, so it stays on that side of her head. Today's drawing is mirrored, and there it
+  changes sides.
+- **The face** narrows from the cheekbones to a soft chin. The eyes are in its middle, with a brow over each.
 
-| Going | Before | Narrow jaw alone | Hair before the cheek alone | Darker neck alone | All of it |
-|---|---|---|---|---|---|
-| south-east | 6, 6, 5, 1 | 6, 4, 4, 1 | 6, 5, 5, 1 | 6, 6, 5, 0 | 6, 4, 3, 0 |
-| south-west | 7, 6, 6, 1 | 6, 5, 6, 1 | 7, 6, 6, 1 | 7, 6, 6, 0 | 6, 5, 4, 0 |
+His, in `his.py`:
 
-- **The jaw** was nearly as wide as the cheekbones, and is the largest part of it.
-- **The nose** does not change the count, but the shape. Her head is bowed and seen from above, so what stands out
-  forward lies lower in the picture: the tip of her nose was as low as her chin and beside it, and the two were the
-  corners of one broad block. A shorter nose a little higher, and a chin further forward, leave one point at the bottom.
-- **The neck** was nearly the color of the face and went on from it.
-- **The cheek** was bare up to the hair at the ear.
-- The collar lower down made no difference that showed, so the coat is as it was.
+- **The hair** is short and dark at the sides and the nape and thick on top. Five locks sweep up out of the crown into a
+  raised front that stands over the forehead and juts a little ahead of it; two tufts break the round of the back.
+- **The sideburn** is one piece with the hair and comes down before a free ear, as the player picked.
+- **The face** has a squarer jaw than hers and stronger brows.
 
-## What differs
+Both: the neck stands upright out of the collar and is in the shade of the jaw. The head nods at the top of it. The eyes
+are held on whole pixels, so they do not shimmer as the body moves.
 
-Her, in `bob.py`:
+## The ponytail
 
-- **A face that narrows** from the cheekbones to the chin, a shorter nose, a chin further forward, and a neck in the
-  shade of the jaw.
-- **Hair falls before both cheeks.**
-- **A fuller bob.** It swells out behind and at the sides and tucks in at the nape. Seven short dark tufts, shapes in
-  the hair and not painted marks, break its edge. From the side the hair is up to 12 pixels wide going east and 11 going
-  west, where it was 10.
-- **A parting over her left eye.** Going south a wedge of skin rises 4 pixels above the eye, where it was 2, and the hair
-  on the other side comes down across the brow to the other eye. The model is turned and never mirrored, so the parting is
-  on the same side of her head in every view: going south-east it is over her farther eye, at the edge of the face, and
-  going south-west over the nearer one. Going west it shows as a step in the hairline and going east it is on the side
-  turned away. Today's drawing is mirrored, and its parting changes sides between south-east and south-west.
-- **Her mouth is a little fuller**, still in a tone of her skin. It is the one change that is a mark on the picture's
-  pixels and not a shape.
+`--set TAIL=1` in `her.py` changes her hair and nothing else. It is drawn back loosely over the ears, with the sweep over
+the forehead kept, and gathered low at the nape. The tail is short, thick and curly, and lies on the hood. It hangs still
+from the head and does not swing.
 
-Him, in `jaw.py`: the same jaw at six tenths, so he keeps a stronger one than she has, a shorter nose, the chin a little
-further forward and a darker neck. His hair and sideburn are the same. From the side his nose stands out less as well.
+At the game's size the tail shows from the side and from behind: a dark shape that hangs from the head down over the
+hood. Going south nothing of it shows, and with her cheeks bare she could be taken for a woman with short hair. The bob
+is a frame round her face in every direction that shows the face, and looks like today's. **Picked, by the session and not by the player: the bob.**
 
-Both: the canvases, the offsets, the place of the eyes and the bow of the head are the same, and so are the stroller's
-pictures, to the last byte.
+## Two sizes of nod
 
-## Counted
+- **A: 12 degrees.** The eyes are in the middle of the face and the neck is upright. The camera looks down on her, which
+  by itself lowers the gaze. **Picked.**
+- **B: 17 degrees.** The gaze to the baby is plainer from the side. Going south the eyes sink to the collar, which is what
+  the player found wrong.
 
-`show_heads.py` prints these and stops where one fails:
+## Checked
 
-- Outside the head nothing of him differs in any of the 136 pictures. Of her 8 of 170,272 pixels do, by at most 2 of 255:
-  the light at an edge comes out a little different once a shape is added.
-- Over the 17 pictures of a view no pixel of the hair over the eyes, out to its edge, differs by more than 2 of 255, and
-  none of eyes and nose by more than 6. Beside and under the chin the collar moves in front of the face as they walk, as it
-  did before.
-- Both stand 45 pixels high in all eight directions.
-- Going south-east, over the 17 pictures, her face is 6, 4 and 2 to 4 pixels wide from the eyes down, where it was 6, 6
-  and 5; going south-west 6, 5 and 3 to 5, where it was 7, 6 and 5 to 6. His is 6, 5 and 3 to 5 in both, where it was 7, 6
-  and 6 to 7. Where a row has two numbers the collar covers a part of it in some pictures.
+`show_heads.py` stops where one of these fails:
 
-## Three ways for her face
+- **The stroller is the same**: its pictures, the canvases and the offsets are the same bytes as before.
+- **Both stand 45 pixels high** in all eight directions, and so does she with the ponytail.
+- **No flicker over the eyes.** Over the 17 pictures of a view no pixel of the hair over the eyes may differ by more than
+  4 of 255, and none of the brows and eyes by more than 12. They differ by 2, and by 3 for her, 5 with the ponytail and 11
+  for him, where the tip of his collar comes near.
+- **The eyes do not run into the hair.** Going south the pixel outside each eye has to be at least 120 of 255 bright in all
+  17 pictures. The darkest is 155 for her, 167 with the ponytail and 126 for him, where the collar shades it. Hair is about
+  40.
+- **The bodies are the same.** Under 27 pixels over the ground, which is under the collar, no pixel of a parent differs by
+  more than 4 of 255 from before.
 
-All three in `mother-choices.png` have the narrow jaw, the new nose, the bob and the parting.
+The lower edge of the hair, the chin and the neck are outside of these checks: there the collar moves before a head that
+is held still, as it did before.
 
-- **A: the hair leaves her cheeks free.** Going west and south-west the cheek is still broad and plain.
-- **B: the hair falls before them.** The face is narrowest, and the bob closes round it as today's does. **Picked.**
-- **C: B with a mouth as red as today's.** Going south it lies on the edge of the collar and runs into the red coat, and in
-  the diagonals it reads as painted lips.
+## What is least like the drawings
 
-## At the size on screen
-
-In the streets and at the bottom of the standing sheets she has a face with a narrow chin in a ragged bob, and the light
-wedge of her forehead shows going south and in both front diagonals. He has a face on a neck. Neither has a block
-under the eyes, and nothing reads as a mask, a beard or a muzzle. Two things are still not today's: her face is lower and
-shorter, because she looks down at the baby, and from the side more of it is behind her hair than before.
+- They smile in the drawings. At the game's size a mouth is two pixels, so the models have a plain line.
+- Her ear, half covered in the drawing, is not modelled: the hair lies over it.
+- From the side both profiles are softer than drawn: nose, lips and chin run into each other.
+- Going east the hair comes down to her nearer brow, where the drawing leaves the temple free.
+- His raised front goes to his left in the drawing. Seen from the front the model's stands up more than it sweeps aside.
+- The strands are few and broad, where the drawings have many fine ones.
 
 ## Tried and not kept
 
-- Hair further before her cheeks: going east and south-east it covered the nearer eye.
-- A parting cut by its height alone: a slot with even sides that did not open toward the crown.
-- Light locks at the nape: pale blobs on the dark hair.
-- A bob 13 pixels wide from the side: a helmet.
-- His jaw as narrow as hers: he lost the stronger jaw that tells him from her.
-
-Not tried: a head bowed less in the front diagonals only, which would make her nod as she turns, and other places for the
-eyes.
+- The heads before, made to agree with the game's pictures: her eyes sat low over the collar, her neck leaned forward,
+  and his hair was a smooth cap.
+- A face as narrow at the cheeks as the chin asks for: going south her eyes ran into the hair on both sides.
+- Longer raised locks on him: a pompadour, and a pixel too high from behind.
+- Two raised locks with a gap between them: two horns from the front.
+- Wider strands at her sides: pigtails from behind.
+- For the ponytail, hair that ends over the ears: going south a short cut like a man's.

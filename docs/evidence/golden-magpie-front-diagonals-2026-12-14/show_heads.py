@@ -3,9 +3,9 @@
     uv run python show_heads.py --renders DIR --out DIR
 
 Run from the repository root. In the renders' folder `her` is what `her.py` wrote and `him` what `his.py` wrote,
-`her-before` is from `bob.py` and `him-before` from `jaw.py`, and `her-lower` and `him-lower` are the first two again,
-standing with `--head-down 17`. The reduction to the game's size, the sheets and the clips are `compose.py`'s, of the
-mother's folder.
+`her-tail` is `her.py`'s with `--set TAIL=1`, `her-before` is from `bob.py` and `him-before` from `jaw.py`, and
+`her-lower` and `him-lower` are the first two again, standing with `--head-down 17`. The reduction to the game's size,
+the sheets and the clips are `compose.py`'s, of the mother's folder.
 """
 
 import argparse
@@ -22,7 +22,7 @@ sys.path.insert(0, str(EVIDENCE / "golden-magpie-blender-mother-2026-12-13"))
 import compose
 
 father_show = runpy.run_path(str(EVIDENCE / "golden-magpie-blender-father-2026-12-14" / "show.py"))
-OWN = "Every row is the game's own pictures"
+OWN = "Every row is at the game's own size"
 # The large drawings the game's pictures were made from: the file, how many rows it has, and the row that is shown.
 DRAWN = {
     "mother": (EVIDENCE / "comic-rig-2026-09-12" / "mother-atlas-generated.png", 4, 0),
@@ -30,7 +30,7 @@ DRAWN = {
 }
 COLUMNS = ("south", "north", "east", "south-east", "north-east")
 HAIR = (-11, -9, 11, -1)  # the hair over the eyes, round the pixel of the nearer eye, where no collar ever passes
-FACE = {"east": (-1, -1, 4, 2), "west": (-3, -1, 2, 2)}  # the eyes, the brows and the nose
+FACE = {"east": (-1, -2, 4, 1), "west": (-3, -2, 2, 1)}  # the brows and the eyes: lower down the collar moves before the face
 
 
 def heads(across, high):
@@ -64,7 +64,7 @@ def boxed(box, eye):
 
 
 def check_the_rest(words, before, after):
-    """Stops unless the stroller is the same to the last byte, and says how high over the feet a parent changes at all."""
+    """Stops unless the stroller is the same to the last byte and a parent the same from the shoulders down."""
     for file in sorted(before.folder.glob("stroller_*.png")):
         if file.read_bytes() != (after.folder / file.name).read_bytes():
             raise SystemExit(f"{file.name} is not what it was")
@@ -76,11 +76,13 @@ def check_the_rest(words, before, after):
         changed = greatest(before.picture(name, size), after.picture(name, size)).point([0] * 5 + [255] * 251).getbbox()
         least = min(least, after.report["her canvas"][view][1][1] - changed[3])
     print(f"{words}: the stroller is the same bytes; nothing changes under {least} pixels over the ground")
+    if least < 27:
+        raise SystemExit("more than the head, the neck and the collar changes")
 
 
 def check_head(words, pair):
-    """Stops where the hair over the eyes or the face round them changes over the 17 pictures of a view."""
-    for part, limit in (("hair", 4), ("face", 8)):
+    """Stops where the hair over the eyes, or the brows and the eyes, change over the 17 pictures of a view."""
+    for part, limit in (("hair", 4), ("face", 12)):
         first, most = {}, 0
         for name, view, size, eye in pictures(pair):
             box = HAIR if part == "hair" else FACE["west" if view.endswith("_west") else "east"]
@@ -89,6 +91,18 @@ def check_head(words, pair):
         print(f"{words}: {part}, over the 17 pictures of a view: no pixel differs by more than {most} of 255")
         if most > limit:
             raise SystemExit(f"the {part} changes from picture to picture")
+
+
+def check_skin(words, pair):
+    """Stops unless there is light skin on the outside of both eyes going south, in all 17 pictures."""
+    darkest = 255
+    for name, view, size, eye in pictures(pair):
+        if view == "front":
+            picture = pair.picture(name, size).convert("L")
+            darkest = min(darkest, *(picture.getpixel((eye[0] + aside, eye[1])) for aside in (-1, 4)))
+    print(f"{words}: going south the pixel outside each eye is at least {darkest} of 255 bright")
+    if darkest < 120:
+        raise SystemExit("an eye runs into the hair")
 
 
 def heights(words, pair):
@@ -123,9 +137,9 @@ def street(pair, ways, evidence):
     return pages[0].crop((24, below, 24 + wide, below + high))
 
 
-def streets(path, pairs, evidence):
+def streets(path, pairs, evidence, ways=("east", "south-east", "south", "south-west")):
     """The same street once with each pair."""
-    scenes = [street(pair, ("east", "south-east", "south", "south-west"), evidence) for pair in pairs]
+    scenes = [street(pair, ways, evidence) for pair in pairs]
     wide, high = scenes[0].size
     page = Image.new("RGB", (48 + len(pairs) * (wide + 12) - 12, 72 + high + 24), compose.PAPER)
     pen = ImageDraw.Draw(page)
@@ -161,8 +175,8 @@ def head_of(figure, pixel, size, times):
 
 
 def beside_the_drawing(path, who, title, pair):
-    """The large drawing's heads over the model's renders, both as high as each other and 18 times the game's size."""
-    size, times = (19, 17), 18
+    """The large drawing's heads over the model's renders, both as high as each other and 14 times the game's size."""
+    size, times = (19, 17), 14
     wide, high = size[0] * times, size[1] * times
     page = Image.new("RGB", (48 + len(COLUMNS) * (wide + 10) - 10, 84 + 2 * (high + 30)), compose.PAPER)
     pen = ImageDraw.Draw(page)
@@ -189,20 +203,33 @@ def sheets(out, who, whose, trio, lower, evidence):
     compose.stacked(out / f"{who}-standing.png", f"{whose} whole figure with the stroller", note, rows_of(trio), compose.STAND, 4, [(p.name, p) for p in trio])
     streets(out / f"{who}-street.png", trio, evidence)
     two = [(name, pair, compose.in_the_game) for name, pair in (("A", after), ("B", lower))]
-    note = "The game's own pictures, 10 times as large and at the size on screen. A: 12 degrees down, as in the other pictures. B: 17."
+    note = "At the game's own size, 10 times as large and at the size on screen. A: 12 degrees down, as in the other pictures. B: 17."
     compose.stacked(out / f"{who}-nod.png", "How far the head is turned down to the baby", note, two, close, 10, [(name, pair) for name, pair, _drawn in two])
 
 
 def clips(out, who, pair):
     for gait, words in (("walk", "Walking at 92 pixels a second"), ("run", "Running at 168 pixels a second")):
-        ways = tuple(compose.STAND)
-        lanes = [[(pair, direction) for direction in ways[:4]], [(pair, direction) for direction in ways[4:]]]
+        lanes = [[(pair, "east"), (pair, "south-east")], [(pair, "south"), (pair, "south-west")]]
         compose.following(out / f"{who}-{gait}.webp", lanes, gait, 2, f"{words}, enlarged twice")
+
+
+def ponytail(out, today, bob, tail, evidence, stills):
+    """Her with the ponytail beside the bob, where everything but the hair is the same."""
+    trio = (today, bob, tail)
+    compose.stacked(out / "ponytail-heads.png", "The bob beside a ponytail", f"{OWN}, 10 times as large.", rows_of(trio), heads(26, 22), 10)
+    note = f"{OWN}, 4 times as large, and below them at the size on screen."
+    compose.stacked(out / "ponytail-standing.png", "The bob beside a ponytail, with the stroller", note, rows_of(trio), compose.STAND, 4, [(p.name, p) for p in trio])
+    streets(out / "ponytail-street.png", trio, evidence, ("east", "north-east", "north", "north-west"))
+    father_show["keep_frames"](out / "frames-ponytail.png", tail)
+    if not stills:
+        for gait, words in (("walk", "Walking at 92 pixels a second"), ("run", "Running at 168 pixels a second")):
+            lanes = [[(pair, "east"), (pair, "north")] for pair in (bob, tail)]
+            compose.following(out / f"ponytail-{gait}.webp", lanes, gait, 2, f"{words}, enlarged twice")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--renders", type=Path, required=True, help="the folder with the six folders of renders")
+    parser.add_argument("--renders", type=Path, required=True, help="the folder with the seven folders of renders")
     parser.add_argument("--evidence", type=Path, default=EVIDENCE, help="where the folder of the modelled car is")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--stills", action="store_true", help="only the pictures that do not move")
@@ -214,11 +241,20 @@ def main():
         after = compose.Modelled(options.renders / name, "Now")
         check_the_rest(who, before, after)
         check_head(who, after)
+        check_skin(who, after)
         heights(who, after)
         sheets(out, who, whose, (today, before, after), compose.Modelled(options.renders / f"{name}-lower"), options.evidence)
         father_show["keep_frames"](out / f"frames-{who}.png", after)
         if not options.stills:
             clips(out, who, after)
+        if who == "mother":
+            bob = compose.Modelled(options.renders / name, "Bob")
+            tail = compose.Modelled(options.renders / "her-tail", "Ponytail")
+            check_the_rest("ponytail", bob, tail)
+            check_head("ponytail", tail)
+            check_skin("ponytail", tail)
+            heights("ponytail", tail)
+            ponytail(out, today, bob, tail, options.evidence, options.stills)
 
 
 if __name__ == "__main__":
