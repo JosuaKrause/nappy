@@ -1,0 +1,166 @@
+{
+ "on the ground, long, wide and high": [
+  58.2,
+  29.8,
+  34.7
+ ],
+ "size of the drawing, today": {
+  "east": [
+   60,
+   40
+  ],
+  "south-east": [
+   49,
+   42
+  ],
+  "south": [
+   30,
+   40
+  ],
+  "south-west": [
+   49,
+   42
+  ],
+  "west": [
+   60,
+   40
+  ],
+  "north-west": [
+   50,
+   42
+  ],
+  "north": [
+   30,
+   40
+  ],
+  "north-east": [
+   50,
+   42
+  ]
+ },
+ "size of the drawing, new": {
+  "east": [
+   59,
+   44
+  ],
+  "south-east": [
+   61,
+   62
+  ],
+  "south": [
+   30,
+   62
+  ],
+  "south-west": [
+   61,
+   62
+  ],
+  "west": [
+   59,
+   44
+  ],
+  "north-west": [
+   61,
+   56
+  ],
+  "north": [
+   30,
+   54
+  ],
+  "north-east": [
+   61,
+   56
+  ]
+ },
+ "size of the drawing, the others heading east": {
+  "moving van": [
+   60,
+   40
+  ],
+  "boxy delivery truck": [
+   46,
+   43
+  ],
+  "delivery van": [
+   46,
+   35
+  ],
+  "fire truck": [
+   60,
+   39
+  ],
+  "army truck": [
+   58,
+   33
+  ]
+ },
+ "canvas": {
+  "east": [
+   62,
+   46
+  ],
+  "south-east": [
+   66,
+   68
+  ],
+  "south": [
+   34,
+   68
+  ],
+  "south-west": [
+   66,
+   68
+  ],
+  "west": [
+   62,
+   46
+  ],
+  "north-west": [
+   66,
+   68
+  ],
+  "north": [
+   34,
+   68
+  ],
+  "north-east": [
+   66,
+   68
+  ]
+ },
+ "pixels a mirrored picture would get wrong": {
+  "west": "151 of 2442",
+  "south-west": "110 of 2477",
+  "north-west": "50 of 2345"
+ },
+ "pictures and KiB": {
+  "today, bodies and wheels": [
+   10,
+   93
+  ],
+  "today, the side in play": [
+   2,
+   22
+  ],
+  "new, bodies": [
+   8,
+   110
+  ],
+  "new, wheels": [
+   8,
+   110
+  ],
+  "new, long shadows": [
+   8,
+   129
+  ],
+  "new, east and west, body and wheels in one": [
+   2,
+   22
+  ],
+  "new, the shadows of east and west": [
+   2,
+   32
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+# brisk-toad — The truck that backs into a yard modelled in Blender · 2026-12-14
+
+One vehicle of the item `the-vehicles-of-the-events.md`: the heavy truck that stands across a sidewalk with its tail in a building and beeps, from day 3 (`reversing_lorry`). Who walks up close is run over. Nothing is in the game.
+
+**The player's words.** On the look, direct quote: "I want to retain our current general art style but based on better models" (inbox #2201 in bouncy-hedgehog). On the shape, direct quote: "When modeling do a mix of going by the reference (game or photo) and how a model would make sense" (inbox #2209 in woolly-raven). On how much to model, direct quote: "don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). On how this truck stands, row 15 of the table in PLAYTEST-07, direct quote: "the backing out lorry does not connect to the building making it hard to visually read", which is why its tail is in the wall. They have said nothing about this model.
+
+**Built.** A three-axle box truck on today's 60 by 30 of ground and in today's paints: a red cab over its engine, a gap with an air intake and an exhaust stack, a ribbed gray-blue box with two rear doors on lock bars, a tank, batteries and air tanks between the axles, double rear wheels, mirrors, two blank plates, no writing and no mark. Its reversing lights are lit, two at each rear corner, one above the other as in today's drawing, and one more low on each side. Eight directions, the wheels apart, a long shadow. No photo was used, since the repository has none. Evidence: `docs/evidence/brisk-toad-blender-backing-truck-2026-12-14/`.
+
+**What it showed.**
+- **The wall hides its rear in play.** The game puts this truck against side walls only and stands it in the middle of the tile beside the wall, so the last 15 of its 62 pixels, with both reversing lights, lie behind the building (fluffy-elk). Today's lights are never seen either, and no gap is left behind it to walk into: the circle that kills reaches out on the cab's side. That its rear should say "I am coming this way" is met by the model and not by where the game stands it. A gate in the wall, put together from the art and not built, shows the lights.
+- **In play it shows two wheels and not three.** The rearmost one fills columns 5 to 16 of 62, so the wall leaves one or two columns of it, and it reads as a truck with two axles. Today's rearmost wheel shows by nearly half.
+- The two new frames of the game that head west show the east picture mirrored, as the game does it, and so the tank and not the batteries.
+- It never moves, so there is no clip, and it is seen heading east or west only. Two pictures with their wheels and two shadows are 22 and 32 KiB, for today's 22 without shadows. The other six directions are made in case it ever turns.
+- Heading east it is 59 by 44 pixels where today's is 60 by 40, since the roofs show. From the ends and aslant it is 14 to 22 pixels higher than today's, whose views there are shorter than the truck its side shows.
+- The moving van and the army truck are compared as they are drawn today: their models were not on main.
+
+**Rejected.** Red and white bars on the rear: they read well, but today's drawing has none, they are the game's barriers' mark, and the wall would hide them. Three thick bars in the grille, which ran together into a plate. A paler disc in the wheels.
+
+**Picks, open to the player's overturn.** The kind of truck; rear doors with lock bars and not a tail lift; no red and white bars; the lit white lamp low on each side, which today's drawing does not have and which is the one reversing light the wall leaves in sight; no turning lamp on the roof; a truck's steel wheels with five round holes in place of the cars' five muted spokes, one axle in front and two under the tail where today's three are spread evenly; and the marks today's drawing does not have: the visor, the hatch and the amber lamps on the cab, the mirrors, the grab rails, the grille, the steps, the air intake, the exhaust stack, the tanks and the batteries, the mudguards, the red reflectors and the blank plates.
+
+**Not tried.** A gate in the wall, or the truck farther out of it, in the game; a light that blinks with the beeper; how fast it is told apart while walking.
