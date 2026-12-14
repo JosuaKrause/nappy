@@ -59,7 +59,7 @@ under the stroller's.
 
 ## The runs
 
-Before: `395a8934caab7ad8e96597db1a365c5a906f7f23`. After: `5ac63fc4fac19f062560bebe0e468b2ceb87fd75`, reachable through
+Before: `395a8934caab7ad8e96597db1a365c5a906f7f23`. After: `d5581e2b41ad00ee2cf901e15a0ea4e011797fcd`, reachable through
 `refs/pull/2311/head`. On each, for `mother` and for `father`:
 
 ```sh
@@ -71,10 +71,10 @@ uv run python clips.py --before before.mp4 --after after.mp4 --from 8.6 --to 11 
 uv run python clips.py --before before.mp4 --after after.mp4 --from 10.8 --to 17.4 --out mother-run.webp
 ```
 
-`wheels.webp` is from the same run of the mother at `409343a69b2640e6eb4a302aa2ddeff27cb0f759`:
+`wheels.webp` is from the same run of the mother after:
 
 ```sh
-ffmpeg -i street.mp4 -vf "select='between(t,4.7,5.4)+between(t,13.6,14.2)',setpts=N/60/TB,fps=30,crop=130:100:565:305,scale=520:400:flags=neighbor" \
+ffmpeg -i street.mp4 -vf "select='between(t,4.45,5.1)+between(t,13.55,13.98)',setpts=N/60/TB,fps=30,crop=130:100:565:305,scale=520:400:flags=neighbor" \
   -c:v libwebp -loop 0 -quality 60 wheels.webp
 ```
 
