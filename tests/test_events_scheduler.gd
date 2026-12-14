@@ -864,7 +864,7 @@ static func _the_choice_city() -> CityMap:
 	state.begin_day(map.plans_by_block(), DrawnStreetMap.SWING_DAY)
 	map.repaint(state)
 	return map
-const _CHOICE_DRAW_SEED := 2
+const _CHOICE_DRAW_SEED := 3855935566
 ## The body stood on the clean area's one way in: a burst water main, whose body reaches 96px each
 ## way from the middle of the street, across its 192px. Stood through the run's scars, the one way a
 ## day stands a catalogue body on a spot of the caller's choosing (`DawnContext.scars()`).
