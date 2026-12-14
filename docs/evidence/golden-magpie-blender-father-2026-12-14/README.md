@@ -71,7 +71,7 @@ Two runs into empty folders write the same bytes. `father.py` takes the options 
   59 to 69 running.
 - 1.7 walking cycles a second in every direction, and "she looks at the baby in the stroller -- use that for
   her head angle" (inbox #2214 in woolly-lemur): both said of her, and the same for him. His head is turned
-  down 26 degrees, of the 34 to 35 to the baby's face, and his eyes do the rest.
+  down 26 degrees, of the 34 to 35 to the baby's face; the rest is given up for his face.
 - No ears from behind (inbox #2221 in sandy-ibis, said of the pedestrian): from straight behind he has hair and
   neck alone.
 - A mirrored picture may not work for a model (inbox #2222 in sandy-ibis): his hair is swept to one side and
@@ -108,7 +108,7 @@ his jaw as he runs, so the jaw is left out. What is his own:
 
 **His head is turned down 26 degrees**, the steepest of the six angles in `head-angles.png` at which his face
 reads and he stays as high as today's father from every side. The baby's face is about 34 degrees under his
-eyes, which do the rest, and the mother's head is turned down 28. At 11 he plainly looks over the stroller. At
+eyes; an eye of one pixel points nowhere, so the rest is given up for the face. The mother's head is turned down 28. At 11 he plainly looks over the stroller. At
 18 and 22 everything reads, and he still looks ahead more than down. At 26 he looks into the stroller from the
 side, the front and the diagonals, and eyes, brows and nose read in the walk and in the run. At 28 the face
 still reads, but from the front he is a pixel lower than from behind, and hair that makes up for it gives him a
