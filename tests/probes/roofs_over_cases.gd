@@ -303,7 +303,7 @@ func _plan(building: Building) -> Array[Dictionary]:
 		"her": Vector2(east_edge + 22.0, south - 14.0), "facing": Vector2.LEFT,
 		"figures": [
 			{"name": "person", "key": WALKER, "feet": Vector2(east_edge + 16.0, south - 12.0), "shadow": 14.0},
-			{"name": "lorry", "key": LORRY, "feet": Vector2(east_edge + 16.0, south + 44.0), "shadow": 52.0,
+			{"name": "lorry", "key": LORRY, "feet": Vector2(east_edge + 16.0, south - 6.0), "shadow": 52.0,
 				"tint": Color(0.75, 0.8, 0.7)}]})
 	# Behind: her feet 6px inside the lot's north edge, a person beside her, the lorry north.
 	cases.append({"name": "behind", "centre": Vector2(origin.x, north),
