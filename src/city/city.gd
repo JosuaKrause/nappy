@@ -6,22 +6,20 @@ extends CityDressing
 ## The `Ground` child owns the freeable ground chunks; with the decals and the buildings' shadows it
 ## draws on `DrawLayer.Layer.GROUND`, under every other layer the city hosts (`add_entity()`).
 ##
-## **A building is two pictures at two depths.** Its walls stand in the building layer, under every
-## entity; its roof is a node of its own among the entities, `Building.RoofLayer`, sorting at the
-## lot's south edge (docs/CITY.md, "Rendering"). Whoever stands with their feet north of that edge,
-## beside the building or behind it, is under the roof as far as they reach over it; whoever stands
-## south of it, in front of the wall, is over the roof and the wall both. Nothing walkable lies in a
-## lot, so a figure's feet are never inside one, and the one sort that can come out wrong, a
-## building's mass reaching a block north of the origin y-sort compares, is what the roof's foot at
-## the south edge answers: it hides what stands beside and behind it, and never what stands in front.
-## What reaches over a lot's edge from the ground beside it is what is wide: a lorry's picture (60px,
-## against the 16px from a tile's centre to the edge), her pram drawn 24px out in front of her, a
-## shadow cast to the west. A person's picture (18px) from a tile's centre does not. The marks that
-## warn are drawn over the roofs.
+## **A building stands among the entities at the south edge of its lot, walls and roof as one
+## picture** (docs/CITY.md, "Rendering"). Whoever stands with their feet north of that edge, beside
+## the building or behind it, is hidden by it as far as their picture reaches over the lot, and so
+## is their shadow, since the shadows lie on a layer under every entity; whoever stands south of it,
+## in front of the wall, is drawn over the wall and the roof both. Nothing walkable lies in a lot
+## (`tests/test_generator.gd`), so nobody's feet are ever between the two, and one foot at the south
+## edge is right on every side of the building. What reaches over a lot's edge from the ground
+## beside it is what is wide: a lorry's picture (60px, against the 16px from a tile's centre to the
+## edge), her pram drawn 24px out in front of her, a shadow cast to the west. A person's picture
+## (18px) from a tile's centre does not.
 ##
-## **Roof equipment and the power station's two stacks stand on the roof's node**, so they are drawn
-## over the roof and sort with it: over whatever stands north of the lot, under whatever stands in
-## front of the wall.
+## **What warns is drawn over the buildings**: her own marks and the thought over her are on
+## `DrawLayer.Layer.WARNING`. Roof equipment and the power station's two stacks are children of
+## their building, so they sort with it.
 
 ## Wall height per district, in whole tiles. Heights are quantised because the facade is
 ## assembled from 32px tiles now; a float height would mean a stretched tile. Clamped
@@ -327,9 +325,9 @@ class HomeDoor extends Sprite2D:
 			picture = SEALED_DOOR_TEXTURE
 
 ## Hands the scene's `Buildings` and `Entities` over as the city's nodes for those draw layers
-## (`add_entity()`), both y-sorted: everything on the ground sorts at its feet, and two lots sharing
-## a block edge stack the way the eye expects. A building never sorts against an entity, being a
-## layer of its own beneath them — see the note at the top of this file.
+## (`add_entity()`), both y-sorted: everything on the ground sorts at its feet, the buildings
+## included, in `Entities`; `Buildings` holds the bridge, which is ground under all of them
+## (`_spawn_exit()`).
 func _ready() -> void:
 	layers().hold(DrawLayer.Layer.BUILDINGS, _buildings_layer, true)
 	layers().hold(DrawLayer.Layer.ENTITIES, _entities, true)
@@ -577,8 +575,8 @@ func _spawn_home() -> void:
 	# Feet-anchored like everything else: the NODE sits on the ground plane at the back of
 	# the notch and the art is offset upward from there. Putting the node at the sprite's
 	# top instead makes y-sort compare the wrong edge, and the player walks in front of a
-	# door she is standing north of. (Buildings cannot occlude it: they are a layer of their own,
-	# underneath the entities.)
+	# door she is standing north of. It shares its feet with the building behind it, whose wall it
+	# is in, and is drawn over it by being added second (`build()`).
 	_home_door.centered = false
 	# Both door pictures share one canvas (`SEALED_DOOR_TEXTURE`'s own doc), so this size and
 	# offset stay correct whichever one is showing, today or after a live swap.
@@ -900,15 +898,10 @@ func _spawn_buildings() -> void:
 		if not _recipe_shows_building(building.lot_rect()):
 			building.free()
 			continue
-		# The walls stand in their own layer, under the entities; they still y-sort against each
-		# other, which costs nothing and keeps two lots that share a block boundary stacking the way
-		# the eye expects. The roof stands among the entities — see the note at the top of this file.
-		building.put_roof_in(_entities)
-		add_entity(building, DrawLayer.Layer.BUILDINGS)
+		# Among the entities, at the south edge of its lot — see the note at the top of this file.
+		add_entity(building)
 		_buildings.append(building)
 		scenery.register(building.residence())
-		# The stacks stand on the roof's node, drawn among the entities — see the note at the top of
-		# this file.
 		var feet := building.stack_feet()
 		for i in feet.size():
 			var stack := Building.StationStack.new()

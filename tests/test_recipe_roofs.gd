@@ -39,8 +39,7 @@ func _roof(t: TestRunner, footprint: Vector2, height: float, district: int,
 ## The roof units standing on a standalone `building`, which parents them to itself.
 func _roof_objects_on(building: Building) -> Array[Building.RoofObject]:
 	var objects: Array[Building.RoofObject] = []
-	var roof := building.get_node_or_null("Roof")
-	for child in (roof.get_children() if roof != null else building.get_children()):
+	for child in building.get_children():
 		if child is Building.RoofObject:
 			objects.append(child)
 	return objects
@@ -92,7 +91,7 @@ func _displayed_reservations(t: TestRunner) -> void:
 				"current production fixtures pass the public recipe schema")
 		t.check(building.author_roof_furniture(valid).is_empty(),
 				"wide fixture fits the last two interior columns")
-		var authored := RoofReads.units_of(building, none, building)
+		var authored := RoofReads.units_of(building, none)
 		var cells: Array[Vector2i] = authored[0].cells if authored.size() == 1 else ([] as Array[Vector2i])
 		t.check(authored.size() == 1 and authored[0].span == 2 and cells.has(Vector2i(6, 1)),
 				"displayed fixture reserves its full base including the east cell")
@@ -105,12 +104,12 @@ func _displayed_reservations(t: TestRunner) -> void:
 			[valid[0], {"cell": [6, 1], "kind": fixture[1]}]]:
 			t.check(not building.author_roof_furniture(invalid).is_empty(),
 					"wide fixtures reject edge overflow and east-cell overlap")
-			t.check(RoofReads.units_of(building, none, building) == authored,
+			t.check(RoofReads.units_of(building, none) == authored,
 					"failed width validation leaves the complete authored roof unchanged")
 		building.residence().set_resident(false)
 		building.residence().set_resident(true)
 		var standing := _roof_objects_on(building)
-		t.check(RoofReads.units_of(building, none, building) == authored and standing.size() == 1
+		t.check(RoofReads.units_of(building, none) == authored and standing.size() == 1
 				and standing[0].texture_key == authored[0].texture,
 				"streaming preserves the enlarged or wide fixture reservation")
 		t.check(building.author_roof_furniture([]).is_empty()
@@ -123,8 +122,8 @@ func _joined_authored_ducts(t: TestRunner) -> void:
 		{"cell": [3, 1], "kind": "duct_corner"}]
 	t.check(building.author_roof_furniture(fixtures).is_empty(),
 			"trailer bird roof accepts its adjacent straight and elbow")
-	var straight: Building.RoofObject = building.get_node("Roof/RoofObject_2_1")
-	var elbow: Building.RoofObject = building.get_node("Roof/RoofObject_3_1")
+	var straight: Building.RoofObject = building.get_node("RoofObject_2_1")
+	var elbow: Building.RoofObject = building.get_node("RoofObject_3_1")
 	t.check((straight.duct_links & 2) != 0 and (elbow.duct_links & 1) != 0
 			and (elbow.duct_links & 8) != 0
 			and straight.position + Vector2(16, 0) == elbow.position - Vector2(16, 0),

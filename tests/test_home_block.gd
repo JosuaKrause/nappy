@@ -104,46 +104,26 @@ static func _home_buildings_by_lot(city: City) -> Dictionary:
 			result[building.lot_rect()] = building
 	return result
 
-## The roof units standing on `building`'s roof, as the city's entity layer holds them (the layer a
-## live city parents `Building.RoofObject` to): each a node at its feet, so a unit belongs to the
-## building whose lot its feet are on (a cell's feet are at its bottom edge, so they are below the
-## lot's north edge and at most on its south one, which keeps two lots that meet from sharing one).
-## Each is `[where, picture]`, `where` taken from the building's own origin so the same roof on two
-## cities compares directly, in the layer's own order.
-static func _roof_units_on(city: City, building: Building) -> Array:
-	var lot := city.map().tile_rect_to_world(building.lot_rect())
+## The roof units standing on `building`'s roof, each a child of the building at its feet:
+## `[where, picture]`, `where` from the building's own origin, so the same roof on two cities compares
+## directly, in the order they stand.
+static func _roof_units_on(building: Building) -> Array:
 	var units: Array = []
-	for node in city.get_node("Entities").get_children():
+	for node in building.get_children():
 		var unit := node as Building.RoofObject
-		if unit == null:
-			continue
-		var feet := unit.position
-		if feet.x >= lot.position.x and feet.x < lot.end.x \
-				and feet.y > lot.position.y and feet.y <= lot.end.y:
-			units.append([feet - building.position, unit.texture_key])
+		if unit != null:
+			units.append([unit.position, unit.texture_key])
 	return units
-
-## Every roof unit in the city's entity layer, which the lots between them account for.
-static func _roof_units_in(city: City) -> int:
-	var count := 0
-	for node in city.get_node("Entities").get_children():
-		if node is Building.RoofObject:
-			count += 1
-	return count
 
 ## Whether the helper above can see a roof unit at all: some building that is not the home block's
 ## carries one, and every unit in the city stands on exactly one lot.
 func _check_the_units_are_seen(t: TestRunner, city: City, label: String) -> void:
-	var seen := 0
 	var with_units := 0
 	for building: Building in city.buildings():
-		var units := _roof_units_on(city, building)
-		seen += units.size()
+		var units := _roof_units_on(building)
 		if not building.is_on_home_block() and not units.is_empty():
 			with_units += 1
 	t.check(with_units > 0, "%s: some building off the home block carries roof units (%d)" % [label, with_units])
-	t.check(seen == _roof_units_in(city),
-			"%s: every roof unit in the city stands on one lot (%d of %d)" % [label, seen, _roof_units_in(city)])
 
 # ------------------------------------------------------- the escape's own counts ---
 
@@ -293,7 +273,7 @@ func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner)
 				"lot %s: the scenery is built on both seeds, so the roof is drawn" % lot)
 		# Every home-block roof is empty (see the class doc), so comparing the two seeds' lists would
 		# compare empty with empty; each is asked to be empty instead.
-		t.check(_roof_units_on(short, a).is_empty() and _roof_units_on(other, b).is_empty(),
+		t.check(_roof_units_on(a).is_empty() and _roof_units_on(b).is_empty(),
 				"lot %s: no roof furniture on either seed" % lot)
 	_check_the_units_are_seen(t, short, "seed %d" % SHORT_SEED)
 	_check_the_units_are_seen(t, other, "seed %d" % OTHER_SEED)

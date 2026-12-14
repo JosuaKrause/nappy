@@ -14,8 +14,8 @@ extends Node
 ## holds it, so it survives a save and a lost day gives it back; this node is stood with every city
 ## (`SimulationBuilder`), handed the run, and hands each `Building`
 ## the cells it draws and whether the neighbor was taken (`Building.hand_over_posters()`). It
-## draws nothing itself — the sheets are part of the front, drawn in the building's own `_draw()` on
-## the Buildings layer, under every entity, so a crew and she stand in front of them.
+## draws nothing itself — the sheets are part of the front, drawn in the building's own `_draw()`,
+## so a crew and she, whose feet are south of the wall, stand in front of them.
 ##
 ## What puts a sheet up:
 ##

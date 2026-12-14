@@ -67,8 +67,7 @@ static func look(building: Building) -> Reads:
 func refresh() -> void:
 	_shown.clear()
 	for entry in drawer.shown():
-		# The roof is painted on the building's roof node, which shares the building's origin.
-		if entry.canvas == building or entry.canvas is Building.RoofLayer:
+		if entry.canvas == building:
 			_shown.append(entry)
 
 ## The window pictures a front can show.

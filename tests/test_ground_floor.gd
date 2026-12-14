@@ -868,8 +868,8 @@ func _test_setting_an_extension_late_rebuilds_the_roof_furniture(t: TestRunner) 
 	t.add_child(early)
 	var late := _new_building(t, GameEnums.BlockPurpose.INDUSTRIAL, footprint, 64.0, false, at)
 	late.extend_roof_over(extension)
-	var early_units := RoofReads.units_of(early, extension, early)
-	t.check(not early_units.is_empty() and RoofReads.units_of(late, extension, late) == early_units,
+	var early_units := RoofReads.units_of(early, extension)
+	t.check(not early_units.is_empty() and RoofReads.units_of(late, extension) == early_units,
 			"an extension set after entering the tree rolls the same furniture as one set before")
 	var on_extension := 0
 	for unit: Dictionary in early_units:
@@ -889,13 +889,13 @@ func _test_a_shallow_roof_carries_furniture_on_its_extension(t: TestRunner) -> v
 	t.check(bare.roof_tiles() < 3,
 			"the fixture's own roof is too shallow for an interior cell (%d rows)" % bare.roof_tiles())
 	var none: Array[int] = []
-	t.check(RoofReads.units_of(bare, none, bare).is_empty(),
+	t.check(RoofReads.units_of(bare, none).is_empty(),
 			"with nothing to cover, the shallow roof has no pool and carries nothing")
 	var covering := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, footprint, 64.0, false, at)
 	var extension: Array[int] = [0, 2, 4, 4, 2, 0]
 	covering.extend_roof_over(extension)
 	var front: FrontReads = await _see(t, covering)
-	var units := RoofReads.units_of(covering, extension, covering)
+	var units := RoofReads.units_of(covering, extension)
 	t.check(RoofReads.tallest_of(covering, extension) >= 3,
 			"the extended shallow roof is deep enough, at its tallest column, for interior cells")
 	t.check(not units.is_empty(),
@@ -938,16 +938,16 @@ func _test_the_furniture_pool_is_exactly_the_lip_free_interior(t: TestRunner) ->
 		var reached := {}
 		for variant in 120:
 			building.draw_as(building.district(), variant, building.height())
-			for unit: Dictionary in RoofReads.units_of(building, extension, building):
+			for unit: Dictionary in RoofReads.units_of(building, extension):
 				for cell: Vector2i in unit["cells"]:
 					reached[cell] = true
 		t.check(expected.all(func(cell: Vector2i) -> bool: return reached.has(cell))
 				and reached.keys().all(func(cell: Vector2i) -> bool: return expected.has(cell)),
 				"roof of %d rows: the pool is exactly the lip-free interior" % roof)
 		var drawn := 0
-		for child in building.get_node("Roof").get_children():
+		for child in building.get_children():
 			drawn += 1 if child is Building.RoofObject else 0
-		var standing := RoofReads.units_of(building, extension, building)
+		var standing := RoofReads.units_of(building, extension)
 		t.check(standing.size() == drawn,
 				"roof of %d rows: every roof object the building stands is read back as a unit" % roof)
 		found_units += drawn

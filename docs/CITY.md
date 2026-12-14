@@ -272,8 +272,8 @@ side filled, where only its north neighbour does. `BuildingShadows` works out th
 of every building's own footprint at once rather than one building at a time, so two buildings that
 share an edge shade as one and nothing is drawn on the seam between them — an alley beside a
 building therefore carries that building's own shadow band down its length, which is part of what
-makes an alley read as one. Drawn flat, under everything that walks, on the layer between `Ground`
-and `Buildings` in `city.tscn`.
+makes an alley read as one. Drawn flat, under everything that stands on the ground, by the node
+between `Ground` and `Buildings` in `city.tscn`.
 
 ### Guarantees
 
@@ -1730,8 +1730,8 @@ down, so in the later acts a crane is a building site the city has not cleared, 
 day's hand named roadworks or an accident. The marble the street drew stays drawn. So every closure keeps its street, and every closure
 no crane takes keeps its kind. A crane is one day's, like every closure, and has no last day. The tower
 is a piece of its own (`ClosureMarker.Piece.TOWER`), sorted at its base's feet among everything
-standing on the ground, which draws over the buildings, so it shows over the roofs with no layer
-of its own.
+standing on the ground. Those feet are in the street, south of the lot behind it, so it shows over
+that block's roofs with no layer of its own.
 
 **`fallen_tree_seal` is the same rule in the other pass.** `SealPlanner` offers that picture only
 on a tree-lined street too, stands its whole-street scene on a pit rather than beside one, and
@@ -2728,9 +2728,7 @@ Top-down camera with a fake vertical extrusion:
   relocation prepares the destination synchronously before it is revealed.
 - Buildings fill exactly their lot: the front wall takes the southern `height` px and the
   roof takes the rest. Fitting the mass inside the lot is what keeps extrusions off the
-  street. (It does *not* by itself keep an extrusion off the player: the mass is inside the lot and
-  still north of the origin a y-sort would compare, which is why buildings are their own layer —
-  see below.) A taller building therefore shows more wall and less roof, which is what an oblique
+  street. A taller building therefore shows more wall and less roof, which is what an oblique
   view of a taller building should look like. **The collision body follows the lot with one
   exception**: its own north edge — the top of the wall in this projection — sits
   `Building.NORTH_EDGE_INSET` (6px) south of the lot's own north edge, so she can step a little
@@ -2767,10 +2765,9 @@ Top-down camera with a fake vertical extrusion:
   row before the shuffle (`Building._roof_interior_cells()`), which is what keeps a roof with
   nothing to cover on the layout it has without any extension in the city: the shuffle permutes
   positions, so any other order moves its units. Every unit is a visual-only `Building.RoofObject`
-  on the building's roof node (`Building.RoofLayer`, in the city's y-sorted `Entities` layer),
-  anchored at its bottom-center roof foot. Full-height art can therefore rise beyond its footprint
-  and into the walkable row north of a lot, over whatever stands there, since the roof sorts at the
-  lot's south edge. The building lot remains the only
+  standing on its building, anchored at its bottom-center roof foot. Full-height art can therefore
+  rise beyond its footprint and into the walkable row north of a lot, over whatever stands there,
+  since the building sorts at the lot's south edge. The building lot remains the only
   collision body. A base wider than 32px is centered in two reserved horizontal roof cells so
   adjacent installed bases cannot interpenetrate; a compact condenser, pyramidal skylight or
   exhaust fan fits one cell. When a broad roll has no adjoining cell, its district's compact kind
@@ -2950,45 +2947,42 @@ Top-down camera with a fake vertical extrusion:
   fact about the run, which one is lying in the road is a fact about the day, so the day's answer
   lives beside `closed_tile_set()` rather than inside `StreetTrees`.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props
-  correctly. **A building is two pictures at two depths: its walls stand in a layer of their own
-  under the entities, and its roof is a node among them at the lot's south edge**
-  (`Building.RoofLayer`, in the city's y-sorted `Entities`). The walls sort against nothing but each
-  other. The roof sorts like any entity, at its foot: the south edge of the lot, the origin of
-  `Building`. A building's mass extends a whole block north of that origin, so the order that
-  matters is between what stands on the ground and the roof's rectangle on the screen:
-  - **Beside** the building, with the feet north of the south edge, whoever is drawn is under the
-    roof as far as their picture reaches over it, and so is their shadow (the shadows are a layer of
-    their own under every entity, so under every roof). A person from a tile's centre (18px wide,
-    16px from the lot's edge) does not reach it. A lorry (60px) reaches 14px over the edge, her pram
-    (drawn 24px out in front of her) when she faces the wall, and a long shadow to the west.
-  - **Behind** the building, at its north edge, the roof covers what stands inside the lot: her feet
-    reach `Building.NORTH_EDGE_INSET` (6px) in. The pictures of what stands north of the lot rise
-    away from it and are not covered.
+  correctly. **A building is one of them: it stands whole, walls and roof, in the city's y-sorted
+  `Entities` at the south edge of its lot**, the origin of `Building`. Its mass extends a whole block
+  north of that edge and no lot tile is walkable (`tests/test_generator.gd`), so whoever stands in the
+  street has their feet clearly on one side of it:
+  - **Beside** the building, with the feet north of the south edge, whoever is drawn is hidden by the
+    wall and the roof as far as their picture reaches over the lot, and so is their shadow (the
+    shadows are a layer of their own under every entity). A person (18px wide) at a tile's centre,
+    16px from the lot's edge, does not reach it. A lorry (60px) reaches 14px over it, and her pram,
+    drawn 24px out in front of her, does when she pushes it at the wall.
+  - **Behind** the building nothing of hers is covered: her feet stay outside the lot, and a picture
+    rises north from its feet, away from the roof.
   - **In front** of the wall, with the feet south of the south edge, whoever is drawn is over the
-    wall and over the roof, so a figure taller than the wall keeps its head, down to the lowest
-    building there is (one row of wall, 32px, under one of roof). The wall is never over an entity.
-  - **The marks that warn are over the roofs.** A mark is read wherever its thing stands, so the
-    ones that can reach a roof's edge from the ground beside it are drawn on
-    `DrawLayer.Layer.WARNING`, over every roof: her exclamation mark and the baby's cue (a child
-    node of hers, `Marks`, the cue standing 34px out from the pram), the thought bubble over her, a
-    figure standing for its warning, and the screen-edge badges and the HUD, which are not in the
-    world at all. The caret over a crowd member or an event is drawn with its thing among the
-    entities: from a tile's centre, 16px from the lot's edge, it is 30px wide and reaches the edge
-    and no further.
+    wall and the roof, so a figure taller than the wall keeps its head, down to the lowest
+    building there is (one row of wall, 32px).
+  - **On the edge itself** the order is the order of being added, so what is set in the wall is added
+    after the buildings: her street door (`City._spawn_home()`), and the man who steps in at the
+    station's door (`StationWay`).
 
-  Nothing walkable lies in a lot (`tests/test_generator.gd`) and a building's drawing stays inside
-  its own lot, so a figure's feet are never inside one but her 6px at the north edge; the foot at
-  the south edge is the one sort that gives the three cases above.
+  **The marks that warn are over the buildings.** A mark is read wherever its thing stands, so the
+  ones that can reach over a lot's edge from the ground beside it are drawn on
+  `DrawLayer.Layer.WARNING`: her exclamation mark and the baby's cue (a child node of hers, `Marks`,
+  the cue standing 34px out from the pram), the thought bubble over her, and a figure standing for
+  its warning. The screen-edge badges and the HUD are not in the world at all. The caret over a crowd
+  member or an event is drawn with its thing: it is 30px wide, so over a thing at a tile's centre it
+  ends at the lot's edge.
 
-  **Roof equipment and the power station's two stacks stand on the roof's node.** Each is a
-  `Building.RoofObject` or `Building.StationStack` child of the roof's node, at its foot in the
-  building's own coordinates, so it is drawn over the roof's cells and sorts with the roof among
-  the entities: over whatever stands north of the lot, under whatever stands in front of the wall.
-  A stack is 192px tall from a foot on the hall's roof and rises well past the lot's north edge into
-  the street beyond, where she can stand behind it. *(PLAYTEST-143: "the chimneys of the power plant
-  render behind the player. they should be in front.")* The rest of the station, hall and yard, is
-  in the building layer. `tests/test_power_station.gd` holds the stacks to the roof's node and
-  their pictures to walkable ground behind them, and `tests/test_roofs_over.gd` holds the order.
+  **What stands on a roof is a child of its building**, at its foot in the building's own coordinates
+  (`Building.RoofObject`, `Building.StationStack`), so it is drawn over the roof's cells and sorts with
+  the building. A stack of the power station is 192px tall from a foot on the hall's roof and rises
+  well past the lot's north edge into the street beyond, where she can stand behind it.
+  *(PLAYTEST-143: "the chimneys of the power plant render behind the player. they should be in
+  front.")* **The station's yard is no wall**: it is ground behind a fence, drawn on
+  `DrawLayer.Layer.BUILDINGS` under every entity, so a pram pushed over its edge stays in sight.
+
+  `tests/test_roofs_over.gd` holds the order on one building, `tests/test_city_buildings.gd` that the
+  city stands every building at its edge, and `tests/test_power_station.gd` the stacks and the yard.
 - Sprite anchor is the *feet*, not the centre, so y-sorting matches the ground plane. A
   `Sprite2D` with `centered = false` puts the node at the sprite's *top-left*, which makes
   y-sort compare the wrong edge; use `offset` to draw upward from the ground plane instead.

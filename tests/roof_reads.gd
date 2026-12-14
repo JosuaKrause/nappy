@@ -14,32 +14,23 @@ const TILE := Building.TILE
 ## Array[Vector2i], "span": int, "texture": StringName}` each, and `"links"` on a duct section
 ## (the neighbours it joins, as bits 0 to 3). A unit's span is the columns its picture covers at
 ## the scale it is drawn (`equipment_scale()`), a duct section always one, so the cell is read back
-## from the object's place. A live `City` parents the objects under its entity layer
-## (the one handed to `Building.put_roof_in()`) as one `Building.RoofLayer` per building, standing at
-## the building's origin, with the roof's units on it. `parent` is the layer the suite knows the roof
-## stands in (the city's entity layer, or the building itself when nothing was handed one) and
-## `extension` the rows the suite
-## handed the building (`Building.extend_roof_over()`) or read off its drawn roof. Empty while
-## the building's scenery is not resident and for a roof with no interior.
-static func units_of(building: Building, extension: Array[int], parent: Node) -> Array[Dictionary]:
+## from the object's place; an object standing on no whole cell inside its columns and its roof,
+## extension included, is left out. `extension` is the rows the suite handed the building
+## (`Building.extend_roof_over()`) or read off its drawn roof. Empty while the building's scenery is
+## not resident and for a roof with no interior.
+static func units_of(building: Building, extension: Array[int]) -> Array[Dictionary]:
 	var units: Array[Dictionary] = []
 	var deepest := building.roof_tiles()
 	for col in building.columns():
 		deepest = maxi(deepest, building.roof_tiles() + extension_of(extension, col))
-	for layer in parent.get_children():
-		# The roof's own node: the one standing at the building's origin is this building's.
-		if not layer is Building.RoofLayer or not (layer as Building.RoofLayer).global_position \
-				.is_equal_approx(building.global_position):
+	for child in building.get_children():
+		if not child is Building.RoofObject:
 			continue
-		for child in layer.get_children():
-			if not child is Building.RoofObject:
-				continue
-			var object: Building.RoofObject = child
-			var foot := object.global_position - building.global_position
-			var unit := unit_at(building, object.texture_key, object.duct_links, foot)
-			if unit.is_empty() or (unit.cell as Vector2i).y >= deepest:
-				continue
-			units.append(unit)
+		var object: Building.RoofObject = child
+		var unit := unit_at(building, object.texture_key, object.duct_links, object.position)
+		if unit.is_empty() or (unit.cell as Vector2i).y >= deepest:
+			continue
+		units.append(unit)
 	return units
 
 ## The unit of picture `texture` joined as `links` (-1 for none) whose foot stands at `foot`, in

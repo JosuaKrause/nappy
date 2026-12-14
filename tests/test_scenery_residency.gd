@@ -140,8 +140,7 @@ func _scene_for(t: TestRunner, seed_value: int) -> Scene:
 				absi(hash("%d:%d:%d" % [scene.map.city_seed(), rect.position.x, rect.position.y])),
 				scene.map.starting_purpose(City.block_of(rect)),
 				float(mini(3, maxi(1, rect.size.y - 1)) * Tuning.TILE_SIZE))
-		building.put_roof_in(scene.entities)
-		scene.world.add_child(building)
+		scene.entities.add_child(building)
 		scene.buildings.append(building)
 		scene.scenery.register(building.residence())
 		_drawers[building] = drawer
@@ -191,8 +190,8 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 	var roof := _drawer_of(building).drawn()
 	t.check(not roof.is_empty(), "a prepared building draws a roof")
 	var none: Array[int] = []
-	t.check(_drawer_of(building).layout().map(_cell_and_picture) == RoofReads.units_of(building, none, scene.entities).map(_cell_and_picture),
-			"the roof a prepared building tells its drawer to draw is the roof that stands in the layer")
+	t.check(_drawer_of(building).layout().map(_cell_and_picture) == RoofReads.units_of(building, none).map(_cell_and_picture),
+			"the roof a prepared building tells its drawer to draw is the roof that stands on it")
 	var layers: Array[Building.RoofObject] = []
 	for entry in _drawer_of(building).standing():
 		layers.append(entry.object)
@@ -333,25 +332,18 @@ func _test_roof_phase(t: TestRunner, seed_value: int) -> void:
 func _check_roof_ownership(t: TestRunner, scene: Scene) -> void:
 	var owned := {}
 	var count := 0
-	# The layer the scene hands every building to stand its roof art in.
-	var entities := scene.entities
 	for building in scene.buildings:
 		if not building.residence().is_resident():
 			t.check(_objects_of(building).is_empty() and _rotors_of(building).is_empty(),
-					"unloaded buildings retain no external roof objects or rotor textures")
+					"unloaded buildings retain no roof objects or rotor textures")
 		for object in _objects_of(building):
 			owned[object] = true
-			t.check(object.get_parent() is Building.RoofLayer
-					and object.get_parent().get_parent() == entities,
-					"resident roof art is rebuilt on its roof's node in the city's y-sorted entity layer")
-	for layer in entities.get_children():
-		if not layer is Building.RoofLayer:
-			continue
-		for child in layer.get_children():
+			t.check(object.get_parent() == building,
+					"resident roof art is rebuilt on its own building")
+		for child in building.get_children():
 			if child is Building.RoofObject:
 				count += 1
-				t.check(owned.has(child),
-						"every roof object has a live resident building owner")
+				t.check(owned.has(child), "every roof object on a building is one its drawer stood")
 	t.check(count > 0 and count == owned.size(), "the ownership check covers actual roof objects")
 
 ## The first prepared building whose roof draws units, so what it draws is something to compare.
@@ -372,8 +364,7 @@ func _drawer_of(building: Building) -> RecordingRoofDrawer:
 func _painted_of(building: Building, picture: StringName) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for entry in _fronts_of(building).shown():
-		if (entry.canvas == building or entry.canvas is Building.RoofLayer) and entry.picture == picture \
-				and not entry.standing:
+		if entry.canvas == building and entry.picture == picture and not entry.standing:
 			found.append(entry)
 	return found
 

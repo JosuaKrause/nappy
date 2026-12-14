@@ -1,136 +1,131 @@
 extends RefCounted
-## What a building's roof is drawn over and what is drawn over it (docs/CITY.md, "Rendering"), on one
-## drawn building in a world: its walls stand in the buildings' layer, under every entity, and its
-## roof stands among the y-sorted entities at the lot's south edge (`Building.RoofLayer`), so a figure
-## with its feet north of that edge, beside the building or behind it, is under the roof and one in
-## front of the wall is over the roof and the wall both; a shadow is under the roof, a mark that
-## warns over it. The world is the real `WorldContext` as the host `test_draw_layers.gd` uses; the
-## building draws through recording drawers (`tests/recording_roof_drawer.gd`,
-## `tests/recording_front_drawer.gd`), since where its pictures land is `test_roof_entities.gd`'s.
-## A figure is a bare node standing at its feet: the engine sorts a node by that point, and it
-## is the only fact about a figure the order reads.
+## What a building is drawn over and what is drawn over it (docs/CITY.md, "Rendering"), on one
+## building in a world: it stands whole, walls and roof, among the y-sorted entities at the lot's
+## south edge, so a figure with its feet north of that edge, beside the building or behind it, is
+## under it, one in front of the wall is over it, a shadow is under it and a mark that warns over it.
+## The world is the real `WorldContext`, the host `test_draw_layers.gd` uses; the building draws
+## through recording drawers (`tests/recording_roof_drawer.gd`, `tests/recording_front_drawer.gd`),
+## the roof's units stood by the real one too, since where its pictures land is
+## `test_roof_entities.gd`'s. A figure is a bare node standing at its feet: the engine sorts a
+## node by that point, and it is the only fact about a figure the order reads
+## (`tests/drawn_order.gd`). That the city stands its buildings so is `test_city_buildings.gd`'s.
 
+const DrawnOrder := preload("res://tests/drawn_order.gd")
 const RecordingRoofDrawer := preload("res://tests/recording_roof_drawer.gd")
 const RecordingFrontDrawer := preload("res://tests/recording_front_drawer.gd")
 
-## The lowest building there is: a lot two rows deep, one row of wall (32px) and one of roof.
-const LOT := Vector2(96.0, 64.0)
+## A lot with one row of wall (32px, the lowest there is) and a roof deep enough to carry units.
+const LOT := Vector2(256.0, 256.0)
+const FOOT := Vector2(320.0, 320.0)
 
 func run(t: TestRunner) -> void:
-	_test_the_walls_stay_under_the_entities_and_the_roof_stands_among_them(t)
-	_test_the_roof_sorts_at_the_lots_south_edge(t)
-	_test_a_shadow_is_under_the_roof(t)
-	_test_a_warning_is_over_the_roof(t)
-	_test_her_marks_and_the_thought_are_over_the_roof(t)
+	_test_a_figure_beside_or_behind_is_under_it_and_one_in_front_over_it(t)
+	_test_what_stands_on_the_roof_sorts_with_the_building(t)
+	_test_a_shadow_is_under_the_building(t)
+	_test_a_warning_is_over_the_building(t)
+	_test_her_marks_and_the_thought_are_over_the_building(t)
 
-## A world with one building drawn in it, the roof handed the world's entity layer as the city hands
-## it, and standing in view.
-func _world_with_a_building(t: TestRunner) -> Dictionary:
+## A world with one building standing in it and in view, added as the city adds it, after `first`:
+## a figure's place in the order must not rest on having been added later.
+func _world_with_a_building(t: TestRunner, first: Array[Node2D] = []) -> Dictionary:
 	var world := WorldContext.new()
 	t.add_child(world)
+	for node in first:
+		world.add_entity(node)
 	var atlas := AtlasLibrary.new()
 	var building := Building.new()
-	building.equip(atlas, RecordingRoofDrawer.new(), RecordingFrontDrawer.new())
-	building.position = Vector2(320.0, 320.0)
+	var roof := RecordingRoofDrawer.new()
+	roof.real = RoofDrawer.new(atlas)
+	building.equip(atlas, roof, RecordingFrontDrawer.new())
+	building.position = FOOT
 	building.stand_on(Rect2i(), LOT, 0, GameEnums.BlockPurpose.RESIDENTIAL, float(Building.TILE))
-	var entities := world.layers().node(DrawLayer.Layer.ENTITIES)
-	building.put_roof_in(entities)
-	world.add_entity(building, DrawLayer.Layer.BUILDINGS)
+	world.add_entity(building)
 	building.residence().set_resident(true)
-	return {"world": world, "building": building, "entities": entities}
+	return {"world": world, "building": building}
 
-## The roof node standing in `entities`.
-func _roof_in(entities: Node) -> Building.RoofLayer:
-	for child in entities.get_children():
-		if child is Building.RoofLayer:
-			return child
-	return null
+func _figure_at(feet: Vector2) -> Node2D:
+	var figure := Node2D.new()
+	figure.position = feet
+	return figure
 
-## The z a node is drawn at: its own, plus its parents' while it is relative to them.
-func _drawn_z(node: CanvasItem) -> int:
-	var z := 0
-	var at: Node = node
-	while at is CanvasItem:
-		var item: CanvasItem = at
-		z += item.z_index
-		if not item.z_as_relative:
-			break
-		at = at.get_parent()
-	return z
-
-func _test_the_walls_stay_under_the_entities_and_the_roof_stands_among_them(t: TestRunner) -> void:
-	var fixture := _world_with_a_building(t)
+func _test_a_figure_beside_or_behind_is_under_it_and_one_in_front_over_it(t: TestRunner) -> void:
+	var beside := FOOT + Vector2(LOT.x * 0.5 + 16.0, 0.0)
+	var under: Dictionary[String, Node2D] = {
+		"beside the wall": _figure_at(beside + Vector2(0.0, -10.0)),
+		"beside the roof": _figure_at(beside + Vector2(0.0, -LOT.y * 0.75)),
+		"behind the building": _figure_at(FOOT + Vector2(0.0, -LOT.y - 8.0)),
+	}
+	# Her head (46px) reaches past the lowest wall into the roof.
+	var in_front := _figure_at(FOOT + Vector2(0.0, 8.0))
+	var first: Array[Node2D] = [in_front]
+	var fixture := _world_with_a_building(t, first)
 	var world: WorldContext = fixture["world"]
 	var building: Building = fixture["building"]
-	var entities: Node2D = fixture["entities"]
-	t.check(building.get_parent() == world.layers().node(DrawLayer.Layer.BUILDINGS)
-			and _drawn_z(building) < _drawn_z(entities),
-			"the building's walls stand in the buildings' layer, drawn under every entity")
-	var roof := _roof_in(entities)
-	t.check(roof != null and entities.y_sort_enabled and roof.get_parent() == entities,
-			"the roof is a node of its own in the y-sorted entity layer")
-	t.check(roof != null and _drawn_z(roof) == _drawn_z(entities),
-			"and is drawn at the entities' depth, so it sorts among them")
+	for where in under:
+		world.add_entity(under[where])
+		t.check(DrawnOrder.is_over(building, under[where]),
+				"a figure %s is under its wall and its roof" % where)
+	t.check(DrawnOrder.is_over(in_front, building),
+			"a figure in front of the wall is over the wall and the roof, head and all")
+	# A man in a doorway, or a door, stands with his feet on the very edge and is added after the city.
+	var on_the_edge := _figure_at(FOOT)
+	world.add_entity(on_the_edge)
+	t.check(DrawnOrder.is_over(on_the_edge, building),
+			"and so is one whose feet are on the edge itself, in a doorway")
 	world.free()
 
-## The lot's south edge is the roof's foot: a figure with its feet north of it sorts before the roof,
-## under it, and one south of it after, over it.
-func _test_the_roof_sorts_at_the_lots_south_edge(t: TestRunner) -> void:
-	var fixture := _world_with_a_building(t)
+func _test_what_stands_on_the_roof_sorts_with_the_building(t: TestRunner) -> void:
+	var behind := _figure_at(FOOT + Vector2(0.0, -LOT.y - 8.0))
+	var in_front := _figure_at(FOOT + Vector2(0.0, 8.0))
+	var first: Array[Node2D] = [in_front]
+	var fixture := _world_with_a_building(t, first)
 	var world: WorldContext = fixture["world"]
 	var building: Building = fixture["building"]
-	var entities: Node2D = fixture["entities"]
-	var roof := _roof_in(entities)
-	t.check(roof != null and is_equal_approx(roof.global_position.y, building.position.y),
-			"the roof's foot is the lot's south edge")
-	if roof == null:
-		world.free()
-		return
-	var edge := roof.global_position.y
-	# Beside the wall, level with the roof, and at the north edge, 6px inside the lot she may step
-	# into (`Building.NORTH_EDGE_INSET`).
-	var beside_the_wall := edge - 10.0
-	var beside_the_roof := edge - LOT.y * 0.75
-	var inside_the_north_edge := edge - LOT.y + Building.NORTH_EDGE_INSET
-	var behind := edge - LOT.y - 20.0
-	for feet: float in [beside_the_wall, beside_the_roof, inside_the_north_edge, behind]:
-		t.check(feet < edge, "a figure with its feet %dpx north of the south edge sorts under the roof"
-				% roundi(edge - feet))
-	# In front of the wall, her head (46px) reaching past the lowest building's wall into its roof.
-	var in_front := edge + 4.0
-	t.check(in_front > edge, "a figure in front of the wall sorts over the roof and the wall, head and all")
+	world.add_entity(behind)
+	var stack := Node2D.new()
+	building.stand_on_roof(stack, Vector2(0.0, -LOT.y * 0.5))
+	var standing: Array[Node2D] = [stack]
+	for child in building.get_children():
+		if child is Building.RoofObject:
+			standing.append(child)
+	t.check(standing.size() > 1, "the roof carries units to ask (%d)" % (standing.size() - 1))
+	t.check(standing.all(func(unit: Node2D) -> bool: return DrawnOrder.is_over(unit, behind)),
+			"whatever stands on the roof is over a figure behind the building")
+	t.check(standing.all(func(unit: Node2D) -> bool: return DrawnOrder.is_over(in_front, unit)),
+			"and under one in front of it, wherever on the roof its own foot is")
 	world.free()
 
-func _test_a_shadow_is_under_the_roof(t: TestRunner) -> void:
+func _test_a_shadow_is_under_the_building(t: TestRunner) -> void:
 	var fixture := _world_with_a_building(t)
 	var world: WorldContext = fixture["world"]
-	var entities: Node2D = fixture["entities"]
-	var roof := _roof_in(entities)
+	# A shadow rides its figure, here one in front of the wall, and lies on a layer of its own.
+	var figure := _figure_at(FOOT + Vector2(0.0, 8.0))
+	world.add_entity(figure)
 	var shadow := GroundShadow.new(AtlasLibrary.new())
-	world.add_entity(shadow, DrawLayer.Layer.SHADOWS)
-	t.check(roof != null and _drawn_z(shadow) < _drawn_z(roof),
-			"a shadow is drawn under the roof, whatever the figure that casts it")
+	figure.add_child(shadow)
+	var building: Building = fixture["building"]
+	t.check(DrawnOrder.is_over(building, shadow),
+			"a shadow is drawn under the building, whatever figure casts it")
 	world.free()
 
-func _test_a_warning_is_over_the_roof(t: TestRunner) -> void:
+func _test_a_warning_is_over_the_building(t: TestRunner) -> void:
 	var fixture := _world_with_a_building(t)
 	var world: WorldContext = fixture["world"]
-	var entities: Node2D = fixture["entities"]
-	var roof := _roof_in(entities)
-	var warning := Node2D.new()
+	var building: Building = fixture["building"]
+	var warning := _figure_at(FOOT + Vector2(0.0, -LOT.y - 8.0))
 	world.add_entity(warning, DrawLayer.Layer.WARNING)
-	t.check(roof != null and _drawn_z(warning) > _drawn_z(roof),
-			"a figure standing for its warning is drawn over the roof")
+	t.check(DrawnOrder.is_over(warning, building),
+			"a figure standing for its warning behind the building is drawn over it")
 	world.free()
 
-## The marks that warn are nodes of her own on the warning layer, over her body and over every roof
-## she stands beside.
-func _test_her_marks_and_the_thought_are_over_the_roof(t: TestRunner) -> void:
+## The marks that warn are nodes of her own on the warning layer, over her body and over every
+## building she stands beside.
+func _test_her_marks_and_the_thought_are_over_the_building(t: TestRunner) -> void:
 	var fixture := _world_with_a_building(t)
 	var world: WorldContext = fixture["world"]
-	var entities: Node2D = fixture["entities"]
-	var roof := _roof_in(entities)
+	var building: Building = fixture["building"]
 	var rig := Stroller.new()
+	rig.position = FOOT + Vector2(LOT.x * 0.5 + 16.0, -10.0)
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -140,11 +135,11 @@ func _test_her_marks_and_the_thought_are_over_the_roof(t: TestRunner) -> void:
 	rig.add_child(bubble)
 	world.add_entity(rig)
 	rig.set_physics_process(false)
-	var marks := rig.get_node_or_null("Marks") as CanvasItem
-	t.check(roof != null and marks != null and _drawn_z(marks) > _drawn_z(roof),
-			"the exclamation mark and the baby's cue over her are drawn over the roof")
-	t.check(roof != null and _drawn_z(bubble) > _drawn_z(roof),
-			"the thought bubble over her is drawn over the roof")
-	t.check(marks != null and _drawn_z(marks) > _drawn_z(rig),
-			"and over her own body")
+	var marks := rig.get_node_or_null("Marks") as Node2D
+	t.check(DrawnOrder.is_over(building, rig), "she stands beside the building, under its edge")
+	t.check(marks != null and DrawnOrder.is_over(marks, building),
+			"the exclamation mark and the baby's cue over her are drawn over the building")
+	t.check(DrawnOrder.is_over(bubble, building),
+			"the thought bubble over her is drawn over the building")
+	t.check(marks != null and DrawnOrder.is_over(marks, rig), "and over her own body")
 	world.free()

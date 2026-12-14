@@ -335,9 +335,9 @@ var _shadow: GroundShadow = null
 var _pram_shadow: GroundShadow = null
 
 ## The node her marks are drawn on, the baby's cue and the exclamation mark: a child drawn on
-## `DrawLayer.Layer.WARNING`, over the roofs, which sort among the entities with her. A mark is
-## read wherever she stands, and a building's roof she stands beside or behind draws over everything
-## she is drawn with (docs/CITY.md, "Rendering"): the baby's cue stands `BABY_CUE_ASIDE` out from the pram.
+## `DrawLayer.Layer.WARNING`, over the buildings, which sort among the entities with her. A mark
+## is read wherever she stands, and a building she stands beside or behind draws over everything she
+## is drawn with (docs/CITY.md, "Rendering"): the baby's cue stands `BABY_CUE_ASIDE` out from the pram.
 var _marks: Node2D = null
 ## Where the pram was drawn on the frame `_marks` last drew, which the baby's cue stands beside.
 var _drawn_pram_offset := Vector2.ZERO
