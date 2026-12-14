@@ -74,8 +74,8 @@ build in a real one. The two photos of real repair vans lend it nothing.
 **What differs from A:**
 
 - **It is two fifths higher**: the box is 34 pixels high where A is 24, and the vent on it ends at 36. Heading east its picture
-  is 43 pixels high, A's 35 and today's 28, so it hides fifteen more rows of what stands behind it than today's does. It is
-  as high as a passer-by.
+  is 43 pixels high, A's 35 and today's 28, so it hides fifteen more rows of what stands behind it than today's does. The
+  passer-by beside it is 37 high, so it stands six rows over their head.
 - **The side of the box is plain**, with a light edge under the roof and a small lamp at either end of it.
 - **The rear stands open**, its door rolled up, two parcels in the dark inside and five small red lamps along the top. Today's
   van has its back doors open too; A's are shut, with windows. **The game never shows the rear**: it draws the van heading
@@ -90,17 +90,20 @@ build in a real one. The two photos of real repair vans lend it nothing.
 
 ## Clean and sprayed
 
-The player asks for a clean version and one with graffiti that shows up later (inbox #2258). Both are the same truck, and only
-its sides differ. On the side the game shows there are three leaning shapes in pink with a pale green edge, two drips, and a
-pink line that runs on across the cab's door; on the other side there are others. They are no letters and spell nothing, and
-nothing is taken from the photos' tags. At the size on screen it reads as a sprayed truck at once, and is the one pink thing on
-the street. **From which day the sprayed one shows is open**, and so is whether some stay clean after it.
+The player asks for a clean version and one with graffiti that shows up later (inbox #2258). Both are the same
+truck, and only its sides differ. On the side the game shows there is a pale green cloud with a pink scribble to and fro over
+it, which runs onto the cab's door, and two drips; on the other side a pink cloud and a green scribble. At the size on screen
+the builder reads it as sprayed and finds no letter in it, and it is the one pink thing on the street. Nothing is taken from
+the photos' tags.
+
+**The truck turns sprayed as the resistance's tasks are done, not by the day**, the player's decision (inbox #2268): clean at the start, and clean all through for a player who never helps. How many tasks turn a truck, and whether
+each turns on its own or all at once, is settled by the work that puts it into the game (the entry quiet-bunny).
 
 ## The harmless one and the dangerous one
 
 `told-apart.png`, as the builder sees it: today the two are alike in shape and told apart by their color, the dark open door
 and the missing windshield. With A on the unmarked van's own body, the shapes are the same and the color does all the work.
-With B they differ in height, and in the step of the nose, and the color comes on top; sprayed, nobody takes one for the other.
+With B they differ in height, and in the step of the nose, and the color comes on top; the graffiti sets it further apart.
 
 ## The ground it blocks
 
@@ -121,7 +124,8 @@ The player's idea is to cut a model just above her height and press what is left
 | the crowd's car | 46.6 by 24.6 | a box, 52 by 28 | 0% | 36% |
 
 The shares are of the model's own ground. The crowd's car blocks nobody: its box is the one that strikes her, and only its
-front half does. The police car's capsule is its body on the road, which she is not stopped by either.
+front half does. The other three are solid and stop her. The police car's capsule is its body: she walks round it
+whether it drives or stands, and it strikes her only in front, while it drives.
 
 **A plain box stands for each outline well**: one as long and as wide leaves nothing open and blocks 7 to 13% more than the
 model. A capsule as long and as wide leaves the corners open, 9 to 10%. The game has both shapes; only buildings are boxes today.
@@ -139,6 +143,7 @@ in the picture both reach half their width below the tires, over bare ground, wh
 - One parcel as the mark on a clean side (`sides.png`): it says delivery, and the real truck has nothing there. It went inside
   the rear. Light and without a dark edge it read as a lit window.
 - A first spraying, a pink cloud in a green edge and a round blot on a stem: it read as the truck's own sign, for candy.
+- A second, three leaning strokes of unequal height with an arc over the short one: heading east it read as the word "lil".
 - The rear door shut, in slats: dark lines between them became a checkerboard in the diagonals.
 - A small window between the door and the windshield, and the mirror behind it: from the east the three ran together.
 - A more upright windshield: heading east it was two pixels wide and did not read as glass.

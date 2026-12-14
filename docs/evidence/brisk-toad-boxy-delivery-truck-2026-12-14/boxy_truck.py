@@ -39,23 +39,25 @@ PINK, MINT = "c4708f", "9fcab0"
 
 # The sprayed shapes of each side, the last over the first: a color, how broad the stroke is, and the way the can went,
 # each point so far along the truck and so high over the ground. 1 is its left side, -1 its right, the one it shows
-# heading east. A way of one point is a dot.
-THROWN = ((-18.0, 13.6), (-15.6, 22.6)), ((-12.4, 14.2), (-11.6, 18.6)), ((-7.2, 13.6), (-4.6, 24.4))
+# heading east. Each side is a cloud of one color and a scribble of the other to and fro over it: strokes that stand
+# upright one beside the other read as letters at the game's size, and a scribble does not.
 SPRAYED = {
     -1.0: (
-        *((MINT, 6.6, way) for way in THROWN),
-        *((PINK, 4.0, way) for way in THROWN),
-        (PINK, 1.3, ((-12.4, 13.0), (-12.4, 9.4))),
-        (PINK, 1.3, ((-6.4, 13.0), (-6.4, 8.6))),
-        (MINT, 1.7, ((-12.4, 25.6), (-9.8, 28.0), (-8.6, 24.8))),
-        (PINK, 1.8, ((-1.6, 15.0), (1.6, 19.6), (3.0, 14.2), (6.4, 18.0), (9.4, 13.4))),
+        (MINT, 8.4, ((-16.6, 16.4), (-11.0, 20.0), (-4.6, 17.4))),
+        (MINT, 6.4, ((-13.4, 23.4), (-6.4, 24.0))),
+        (
+            PINK,
+            2.2,
+            ((-20.0, 22.0), (-5.0, 25.5), (-18.0, 18.2), (-1.4, 21.5), (-15.0, 14.2), (2.6, 17.2)),
+        ),
+        (PINK, 1.2, ((-12.0, 15.0), (-12.0, 9.8))),
+        (PINK, 1.2, ((-3.4, 16.4), (-3.4, 11.6))),
     ),
     1.0: (
-        (PINK, 9.6, ((-14.0, 19.6),)),
-        (PINK, 7.4, ((-9.4, 20.8),)),
-        (MINT, 4.6, ((-13.8, 19.6), (-10.0, 20.6))),
-        (PINK, 1.3, ((-9.0, 17.0), (-9.0, 11.4))),
-        (MINT, 1.9, ((-4.6, 14.6), (-2.6, 17.6), (-4.2, 20.6), (-2.0, 23.6), (-3.4, 26.4))),
+        (PINK, 7.6, ((-15.4, 20.6), (-9.4, 17.8))),
+        (PINK, 5.4, ((-5.0, 21.4), (-9.6, 22.8))),
+        (MINT, 2.0, ((-19.6, 17.4), (-6.0, 24.4), (-16.4, 15.2), (-1.6, 21.6), (-11.4, 13.6), (3.4, 17.8))),
+        (MINT, 1.2, ((-8.0, 15.0), (-8.0, 10.4))),
     ),
 }
 
