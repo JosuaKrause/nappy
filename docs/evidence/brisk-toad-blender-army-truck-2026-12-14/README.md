@@ -52,7 +52,9 @@ uv run python $HERE/compose.py --renders "$SCRATCH/renders" --today "$SCRATCH/to
     --boxy "$SCRATCH/boxy" --fire "$SCRATCH/fire" --footprints "$SCRATCH/ground/footprints.json" --out "$SCRATCH/pictures"
 ```
 
-`compose.py` reads the clips back and stops when a pixel differs from what was drawn.
+Two runs of all of it into empty folders wrote the same pictures, clips and numbers byte for byte; the `.blend` and the
+passes Blender leaves in `renders/*/passes/` differ. `compose.py` reads the clips back and stops when a pixel differs from what
+was drawn.
 
 ## The model
 
