@@ -1,0 +1,3 @@
+draw calls median 273.00, p90 277.00 | frame ms median 15.61, p90 24.30 | render cpu ms median 4.73, p90 6.90 | at (1008.0, 240.0)
+draw calls median 273.00, p90 277.00 | frame ms median 25.96, p90 47.78 | render cpu ms median 6.47, p90 11.10 | at (1008.0, 240.0)
+draw calls median 275.00, p90 279.00 | frame ms median 31.25, p90 42.08 | render cpu ms median 7.25, p90 11.39 | at (1008.0, 240.0)

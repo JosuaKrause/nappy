@@ -275,6 +275,36 @@ building therefore carries that building's own shadow band down its length, whic
 makes an alley read as one. Drawn flat, under everything that stands on the ground, by the node
 between `Ground` and `Buildings` in `city.tscn`.
 
+**What stands on a roof casts its shadow there too, and the part that passes the roof's edge is moved
+down the screen by the height of the building** *(inbox #2215 in woolly-lemur: "shadows *on* the roof need to be drawn
+and if they go over the side of the roof that part of the image needs to be moved vertically by the
+height of the building")*. `RoofShadows` works out where each shadow lies, for every roof and for the
+street:
+
+- **A thing's shadow is its own picture's outline, pressed flat along the same light**
+  (`RoofSilhouettes`): for every px a point stands up the picture it falls 0.65 px west and 0.65 px
+  south, as long as the modelled people's long shadow. A section of duct, a low box along the roof,
+  casts the ground it covers.
+- **Past the edge it falls straight down**, by the wall's drawn height onto the street and by the
+  difference of the two walls onto a lower roof, and no further along the light, as a building's own
+  shadow is one tile whatever its height. A taller building standing in its way stops it, and one
+  behind the thing, to its east or north, does not. Where the next roof south covers this building's
+  front no wall is drawn between the two, so the shadow runs on across that roof where it is.
+- **A taller building casts on a lower roof beside it the one tile it casts on the street**, by the same
+  rule of full tiles and corner triangles, the two low roofs beside the home's steps among them, which
+  stand at the foot of the home's front. The pieces of a courtyard are one roof and cast none on each
+  other.
+- **No spot is darker than one shadow makes it**: every patch of shade is made of polygons that never
+  overlap (`ShadeArea`), and the street's is drawn only where no building's own shadow lies already.
+  **So what falls from an ordinary roof is mostly not seen**: equipment stands a column in from the
+  roof's sides, and what passes the edge lands inside the tile the building itself shades. The power
+  station's two chimneys are tall enough for the far ends of their shadows to show on the street.
+
+Nothing on a roof moves, so each roof's shade is worked out once, when the roof is prepared or when a
+neighbor or the street beside it asks, and drawn by the building over its roof and under what stands on
+it. A roof furnished anew by a scene recipe has it all worked out again (`City.furnish_a_roof()`). No rule of the
+game asks about a shadow, and the chalk she reads, the halo, the people and the cars are all drawn over it.
+
 ### Guarantees
 
 Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd` across 200 seeds:
