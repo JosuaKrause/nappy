@@ -20,7 +20,7 @@ extends RefCounted
 ## open ground with a navigator over it, a `WhereSheIs` that says she is nowhere, no world, a
 ## silent trace, the null timing sink, an atlas and a drawer of its own, a view with no screen
 ## (everything is drawn), drawn, the pelican left to the run's bag, no lights, protests pointing at
-## nothing.
+## nothing, fronts with no building behind any sidewalk.
 
 var _map: WorldMap = null
 var _city_map: CityMap = null
@@ -36,6 +36,7 @@ var _timing := FrameTiming.new()
 var _trace := RunTrace.new()
 var _lights: TrafficSignals = null
 var _where_protests_point := Callable()
+var _fronts: CityFronts = null
 var _rows: EventCatalogue = null
 var _passers_by := PassersBy.new()
 
@@ -109,6 +110,11 @@ func tracing_to(trace: RunTrace) -> EventSurroundings:
 ## The lights a car that drives stops at (`TrafficSignals`): the crowd's own.
 func stopping_at(lights: TrafficSignals) -> EventSurroundings:
 	_lights = lights
+	return self
+
+## The building fronts of the city it stands in (`CityFronts`), whose building a street fire burns on.
+func before(fronts: CityFronts) -> EventSurroundings:
+	_fronts = fronts
 	return self
 
 ## What a protest points its placards at: a Callable answering a world point, or `Vector2.INF`
@@ -202,6 +208,13 @@ func trace() -> RunTrace:
 ## The lights a car stops at, or null where there are none (a rig with no city).
 func lights() -> TrafficSignals:
 	return _lights
+
+## The building fronts it stands before, or ones with no building behind any sidewalk where none were
+## handed.
+func fronts() -> CityFronts:
+	if _fronts == null:
+		_fronts = CityFronts.new()
+	return _fronts
 
 ## Where a protest points its placards now, or `Vector2.INF` where it was handed nothing to ask.
 func where_protests_point() -> Vector2:

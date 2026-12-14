@@ -1,0 +1,127 @@
+class_name BuildingFacade
+extends RefCounted
+## **What shows on the front of one building**, as plain numbers: how wide and how high its wall
+## is, which of its columns another building's roof covers, where each window stands, where its
+## entrance and its shops are, what stands out from the wall, and what stands on the roof. The
+## building answers it (`Building.facade()`) and the city's fronts find the one behind a sidewalk
+## (`CityFronts.facade_behind()`), for whatever is drawn over a front without being part of it: the
+## burning building of day 3 (`BuildingFire`). A value: it says how the front stood when it was asked
+## for, and holds no building.
+##
+## **Every place in it is measured from `foot()`**, the west end of the wall's ground line, x to the
+## east and y down the screen, so a point of the wall has a negative y. Rows are counted from the
+## ground, row 0 the ground floor, and columns from the west.
+
+const TILE := float(Tuning.TILE_SIZE)
+
+## A picture that stands out from the wall in front of its windows (`standing_out()`): a fire
+## escape's balcony, a civic front's portico.
+class Overlay extends RefCounted:
+	var _picture: StringName
+	var _foot: Vector2
+
+	func _init(picture: StringName, foot: Vector2) -> void:
+		_picture = picture
+		_foot = foot
+
+	## The picture it is, a region of the `buildings` atlas group.
+	func shows() -> StringName:
+		return _picture
+
+	## Where the middle of its bottom edge stands, from the front's `foot()`.
+	func foot() -> Vector2:
+		return _foot
+
+var _foot: Vector2
+var _wall_rows: int
+var _roof_rows: int
+var _open: Array[Vector2i] = []
+var _windows: Dictionary[Vector2i, Vector2] = {}
+var _tall_windows := false
+var _entrance := INF
+var _shops := PackedFloat32Array()
+var _standing_out: Array[Overlay] = []
+var _roof_units: Array[Vector2i] = []
+
+## A front whose wall's ground line begins at `foot` in the world, `wall_rows` tiles of wall under
+## `roof_rows` tiles of roof, drawn over `open` (`open_runs()`).
+func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i]) -> void:
+	_foot = foot
+	_wall_rows = wall_rows
+	_roof_rows = roof_rows
+	_open = open
+
+# ------------------------------------------------------------------- built with ---
+
+## The windows, each by its column and row with the top-left corner of its picture, and whether
+## they are the tall ones. The front as it stands: only the windows that are drawn.
+func with_windows(windows: Dictionary[Vector2i, Vector2], tall: bool) -> BuildingFacade:
+	_windows = windows
+	_tall_windows = tall
+	return self
+
+## An entrance door in the column that begins at `west`.
+func with_an_entrance(west: float) -> BuildingFacade:
+	_entrance = west
+	return self
+
+## Its shops, each two columns wide, by where each begins.
+func with_shops(wests: PackedFloat32Array) -> BuildingFacade:
+	_shops = wests
+	return self
+
+## What stands out from the wall, in the order it is drawn.
+func with_standing_out(overlays: Array[Overlay]) -> BuildingFacade:
+	_standing_out = overlays
+	return self
+
+## The roof cells its equipment stands on, by column and by row over the wall's head.
+func with_roof_units(cells: Array[Vector2i]) -> BuildingFacade:
+	_roof_units = cells
+	return self
+
+# --------------------------------------------------------------------- asked for ---
+
+## The west end of the wall's ground line, in the world.
+func foot() -> Vector2:
+	return _foot
+
+## The y of the wall's head, where the roof begins.
+func head() -> float:
+	return -_wall_rows * TILE
+
+## How many rows of roof are drawn over the wall.
+func roof_rows() -> int:
+	return _roof_rows
+
+## The stretches of the front that are drawn, each from its first column to the one after its last,
+## from the west: the whole width, or what another building's roof leaves of it.
+func open_runs() -> Array[Vector2i]:
+	return _open
+
+## Every window drawn on the wall: its column and row, and the top-left corner of its picture.
+func windows() -> Dictionary[Vector2i, Vector2]:
+	return _windows
+
+## Whether the windows are the tall ones, which reach lower than the others.
+func has_tall_windows() -> bool:
+	return _tall_windows
+
+## Where the column of the entrance door begins, or `INF` with none.
+func entrance() -> float:
+	return _entrance
+
+## Where each shop begins, two columns wide.
+func shops() -> PackedFloat32Array:
+	return _shops
+
+## What stands out from the wall in front of its windows, in the order it is drawn.
+func standing_out() -> Array[Overlay]:
+	return _standing_out
+
+## Whether no roof equipment stands on row `row` of the roof between `west` and `east`.
+func roof_is_free(row: int, west: float, east: float) -> bool:
+	for cell in _roof_units:
+		if cell.y == row and cell.x * TILE < east and (cell.x + 1) * TILE > west:
+			return false
+	return true
