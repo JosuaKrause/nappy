@@ -1,7 +1,7 @@
 # snowy-koala: men pop out of a vehicle, and look at the one they are after
 
 Evidence for the record snowy-koala. The player found the growing out of a car odd and asked to try popping in and out in
-front of it, and said that the man should look at his victim (inbox #2329).
+front of it, and said that the man should look at his victim (inbox #2329 in pebbly-otter).
 
 **Claim.** With the modelled van and its sliding door, a man is beside the open door whole from one frame to the next and
 gone the same way, a passer-by he brings back with him; and he looks at the one he is after from that first frame, and

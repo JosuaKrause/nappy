@@ -3,7 +3,7 @@ extends EventBehaviour
 ## **The man a van lets out who takes a passer-by instead of coming for her** (`PursuitSpec.after_a_passer_by()`,
 ## `TakeSpec`; inbox #2013 in downy-owl: "someone getting out grabbing the person and taking them in"). Through
 ## his raised-hand second he stands as the man who comes for her does (`EventPursuit`), but for one thing:
-## **he looks at the one he is after** (inbox #2329, the player: "the police officer should look at its victim"),
+## **he looks at the one he is after** (inbox #2329 in pebbly-otter, the player: "the police officer should look at its victim"),
 ## from the frame he is out, turning with them as they walk. They are the nearest passer-by in her view who is
 ## within `TakeSpec.grabs_within()` of him. Then he runs the way he looked, at `TakeSpec.runs_at()`, and:
 ##

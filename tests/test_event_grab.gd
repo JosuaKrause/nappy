@@ -84,7 +84,7 @@ static func _takes(lines: Array[String]) -> Array[String]:
 			takes.append(line)
 	return takes
 
-## **He looks at the one he is after from the frame he is out** (inbox #2329): a walker who walks past him
+## **He looks at the one he is after from the frame he is out** (inbox #2329 in pebbly-otter): a walker who walks past him
 ## on the far side from her is followed with his eyes on every tick of his raised hand, and he runs the way
 ## he looked. She stands where she would be looked at by the man who comes for her.
 func _test_he_looks_at_the_one_he_is_after_while_his_hand_is_up(t: TestRunner) -> void:

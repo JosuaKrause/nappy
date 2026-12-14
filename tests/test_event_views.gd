@@ -961,7 +961,7 @@ func _test_the_two_vans_stop_on_the_same_frame_and_are_drawn_alike(t: TestRunner
 ## (the one who comes for her and the one who takes a passer-by) are drawn through the same draw
 ## calls, frame for frame, from the moment they get out until their notice has run, while the passer-by
 ## the one is after stands where she does (each looks at the one he is after, so where the two stand
-## apart the way he looks is what tells them apart: inbox #2329), and neither
+## apart the way he looks is what tells them apart: inbox #2329 in pebbly-otter), and neither
 ## carries the doubled red caret, hollow or filled, while his hand is up, though she stands inside
 ## his reach: the hand is the warning both give alike (inbox #2016 in downy-owl). From his first charging frame the man who comes for her carries it; the other
 ## never does.
@@ -1028,7 +1028,7 @@ func _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t: TestRunner) 
 		man.free()
 
 ## **A man who gets out of a vehicle is there whole from one frame to the next, and gone the same way**
-## (inbox #2329: growing out of a car and shrinking into it looks odd): the policeman and the guardsman
+## (inbox #2329 in pebbly-otter: growing out of a car and shrinking into it looks odd): the policeman and the guardsman
 ## an unmarked van lets out, who come back with a passer-by. Read off the drawer on every frame drawn
 ## from the one he is put down on to the one he is in at the door: his picture at its own size, on his own
 ## feet, and the passer-by's beside it at theirs. Once he is in, nothing is left of either: no picture, no
