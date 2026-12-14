@@ -145,6 +145,10 @@ const FATHER_CARRYING_BACK_DIAGONAL: Array[String] = [
 	"rig/father_carrying_back_diagonal_c",
 	"rig/father_carrying_back_diagonal_b"]
 
+## Radians of `_walk_phase` per pixel she walks, so her cadence goes with her speed: one turn, two
+## steps, is about 70px.
+const GAIT_RATE := 0.09
+
 ## One distance-driven turn visits both open contacts with the shared passing pose between them.
 const MOTHER_GAIT_LOOP: Array[int] = [0, 1, 2, 1]
 
@@ -1245,7 +1249,7 @@ func _draw_mother(pose: Pose) -> void:
 
 ## Distance advances the gait so slowing down changes cadence without changing the depicted loop.
 func _advance_walk_phase(distance: float) -> void:
-	_walk_phase = wrapf(_walk_phase + distance * WalkerLook.GAIT_RATE, 0.0, TAU)
+	_walk_phase = wrapf(_walk_phase + distance * GAIT_RATE, 0.0, TAU)
 
 ## Both mother states use contact, passing, opposite contact, passing over one full turn. Keeping
 ## that loop on `TAU` preserves the contact/passing change frequency instead of doubling step rate.

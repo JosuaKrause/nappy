@@ -1879,8 +1879,8 @@ func _test_the_entry_roll_is_kept_inside_its_own_room(t: TestRunner) -> void:
 ## `LaneStrategy.entry_room()` (M120) grants an ordinary walker or off-spine car nothing past the true edge, but
 ## nothing past the line still let the roll land exactly *on* it — a legal centre by
 ## `LaneMover._entry_band_fits()`'s old words — with the picture straddling the boundary regardless, since a
-## walker's canvas rises `Sprites.draw_standing` bottom-anchored from its own position with nothing
-## drawn south of it. Pinned flush with the true edge itself (`CrowdField.along_bounds`'s own clamp,
+## walker's body and head rise `WalkerLook.HEIGHT` (38px) north of its own position, and a striding shoe
+## lands up to 7px south of it. Pinned flush with the true edge itself (`CrowdField.along_bounds`'s own clamp,
 ## not a field radius chosen to make it so), the same way `_test_nobody_enters_across_a_plain_edge`
 ## stands there — so there is no real room to spread rolls across at all, which is exactly the case
 ## `_entry_picture_clearance()` exists for. **Fails without the fix**: before it, every entry here

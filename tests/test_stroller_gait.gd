@@ -71,7 +71,7 @@ func _test_the_gait_follows_distance_and_changes_frame_on_quarter_boundaries(t: 
 		# Each step advances the phase by the distance it covered, whatever the speed.
 		var advanced := fposmod(phase - float(sample.phase_before), TAU)
 		by_distance = by_distance and is_equal_approx(advanced,
-				fposmod(float(sample.moved) * WalkerLook.GAIT_RATE, TAU))
+				fposmod(float(sample.moved) * Stroller.GAIT_RATE, TAU))
 		by_quarter = by_quarter and pose.gait_frame \
 				== Stroller.MOTHER_GAIT_LOOP[int(floor(phase / (TAU / 4.0))) % 4]
 	t.check(wrapped, "the %s gait phase wraps at one TAU" % _state_name(carrying))

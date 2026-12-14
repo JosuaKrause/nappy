@@ -216,7 +216,10 @@ src/
 	                      composed `CrowdExcitement`), its rim and caret and the redraw gate; drawn
 	                      by its look from the baked `crowd` page
 	agent_look.gd         how a crowd member is drawn and what its redraw key reads
-	walker_look.gd        a walker's picture: five views in two gait frames, its stride
+	walker_look.gd        a walker's picture: its sector, and the frame of its walk
+	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of eight
+	                      frames each keeps, the ground a cycle covers, standing (the crowd's
+	                      walkers and the people leaving a closed park)
 	car_look.gd           a car's picture: five views in three layers, its bob over its wheels
 	crowd_view.gd         what the crowd is handed of the screen: the drawn box and the camera's
 	                      square, and the out-of-view rule built on them (`ScreenCrowdView` answers)
@@ -855,10 +858,11 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   checkpoints/            the region door: hut, boom gate, guards
   interior/               the escape building's floor plan and stair parts
   closures/               barriers, the sign, what is lying in the road, and the crane
-  crowd/                  walkers and cars, and the park's people, body plus colour trim
+  crowd/                  cars and the park's people, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
+  illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them

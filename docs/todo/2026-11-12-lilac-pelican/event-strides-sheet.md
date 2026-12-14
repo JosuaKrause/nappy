@@ -7,8 +7,7 @@ native scale and at three times (`event-strides-native.png`, `event-strides-3x.p
 
 **Its first failure:** run today, it writes those two pictures with content that differs from the
 committed ones (the record 2026-10-18-minty-quail-breezy-ferret), so a run leaves the dated evidence
-of that review changed in the working tree. The walker's stride sheet (`m108_walker_stride_sheet.gd`)
-matches its committed pictures.
+of that review changed in the working tree.
 
 *Proposed, not asked for:* fixed, by writing to a scratch folder or to a new dated folder rather
 than over the review's evidence, so the committed pictures stay what that review looked at; or

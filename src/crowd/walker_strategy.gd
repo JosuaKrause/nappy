@@ -32,6 +32,11 @@ enum DoorAnswer { HELD, PASSES, TURNS_BACK }
 ##   that keeps the same hut from taking it a second time until it has left the hut's area.
 enum DoorState { WALKING, WAITING, INSPECTION, EMERGING }
 
+## One stride of a walker, in px (about 35): how far it commits to a new heading for when it turns
+## about, as the seconds this takes it at its own pace (`LaneMover._stride_seconds()`). The ground its
+## drawing covers in a walking cycle is `WalkerFigure.CYCLE`, which decides nothing.
+const STRIDE := PI / 0.09
+
 ## How near they have to come to her — at their **closest approach**, not right now — to bother
 ## getting out of the way. Wider than the lane-to-midline gap on an ordinary two-lane footway
 ## (24px, half the 48px `CrowdLanes.SIDEWALK_LANE_SPREAD` puts between the footway's own two lanes),
@@ -234,8 +239,8 @@ func paced(speed: float) -> float:
 
 ## **A walker held at a checkpoint is travelling at nothing**, which is what makes the stopped pose
 ## come out right for free: the stride and the facing both read `velocity()`, so a walker standing
-## in a door's line holds its last facing and frame a the way every stopped walker in the crowd
-## already does, and its own field stops being stretched forward by `Field.scale()`.
+## in a door's line holds its last facing with both feet down the way every stopped walker in the
+## crowd already does, and its own field stops being stretched forward by `Field.scale()`.
 ##
 ## Overrides LaneStrategy.paced_velocity.
 func paced_velocity(moving: Vector2) -> Vector2:
@@ -258,7 +263,7 @@ func on_new_scan(here: Vector2i) -> void:
 
 ## Overrides LaneStrategy.stride_length.
 func stride_length() -> float:
-	return PI / WalkerLook.GAIT_RATE
+	return STRIDE
 
 ## **A walker splits its axis evenly**, deliberately — a pavement has no hierarchy for it to follow
 ## (a precinct is a *place*, not an axis), and the alternating roll from `Crowd._populate` is what
