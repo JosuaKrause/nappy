@@ -15,6 +15,12 @@ He runs when he chases her, in the policeman's jog or sprint, and takes the one 
 
 ![Running east, west, south and north](../evidence/quiet-puffin-blender-guard-2026-12-14/run-straight.webp)
 
+Walking, he takes the library's walk, the one that looks a bit like a march, alone and with his hand on somebody. Is it right for the soldiers and guards who walk in the streets?
+
+![Walking east, west, south and north](../evidence/quiet-puffin-blender-guard-2026-12-14/walk-straight.webp)
+
+![Walking a passer-by away](../evidence/quiet-puffin-blender-guard-2026-12-14/holding-straight.webp)
+
 Once a chase is over he leaves his roadblock at the same 130 pixels a second, and today he slides off standing. A is the walk, which looks hurried at that speed; B is the jog. The pick is B.
 
 ![A, the walk, and B, the jog, as he leaves](../evidence/quiet-puffin-blender-guard-2026-12-14/leaving.webp)
