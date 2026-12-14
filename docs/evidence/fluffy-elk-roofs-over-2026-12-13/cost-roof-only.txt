@@ -1,0 +1,3 @@
+cost draw_calls median=321 p90=322 max=324 frame_ms median=10.25 p90=17.94 (601 frames)
+cost draw_calls median=321 p90=322 max=325 frame_ms median=10.99 p90=18.83 (601 frames)
+cost draw_calls median=321 p90=323 max=325 frame_ms median=11.50 p90=19.32 (601 frames)
