@@ -2,7 +2,7 @@
 
 Three corrections of the robber modelled in Blender (the record quiet-puffin-brisk-puffin). Nothing of him is in the game.
 
-**The player's words** (inbox #2241), direct quote: "Robber should have the bag under the same arm always. His head turning back looks good E to W but looks like it's rusted 180 degrees N to S. For walking off I'd say A it looks like he's stomping away angrily". Read as: the bag always under his left arm, which was B; "rusted" is "rotated", so east and west the look back stays and north and south it turns less; he walks off at A, the fast walk. The diagonals they did not speak of.
+**The player's words** (inbox #2241 in dappled-kestrel), direct quote: "Robber should have the bag under the same arm always. His head turning back looks good E to W but looks like it's rusted 180 degrees N to S. For walking off I'd say A it looks like he's stomping away angrily". Read as: the bag always under his left arm, which was B; "rusted" is "rotated", so east and west the look back stays and north and south it turns less; he walks off at A, the fast walk. The diagonals they did not speak of.
 
 **Built.** All of it is in his run with the bag, 56 of whose 64 pictures changed and nothing else of his 344.
 - **The bag** is under his left arm in all eight directions and shows in every picture. Seen from his right his body would hide it, so there it is moved along his ribs under the same arm: 4 pixels forward going east and south-east, where its edge shows ahead of his chest, and 2 back going north-east, where it shows beside his back.
