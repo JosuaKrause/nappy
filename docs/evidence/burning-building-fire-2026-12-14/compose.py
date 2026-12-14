@@ -61,6 +61,7 @@ class Front:
     wall: int
     roof: int
     paint: str = "sand"
+    style: str = "window"  # or "window_tall", as three buildings in ten have them
     lit: tuple = ()
     door: int | None = None
     shops: bool = False
@@ -99,7 +100,7 @@ def building(scene, town, front):
         for col in range(front.cols):
             put("wall", front.cell(col, row), shaded(roof))
             if (col, row) in front.windows():
-                put("window_lit" if (col, row) in front.lit else "window_dark", front.window(col, row))
+                put(f"{front.style}_{'lit' if (col, row) in front.lit else 'dark'}", front.window(col, row))
             elif row == 0:
                 put("wall_base", front.cell(col, row))
             if col == 0:
@@ -252,7 +253,6 @@ WIDE = Front(
     lit=((0, 2), (3, 2), (5, 1), (6, 2), (1, 1)), quiet=((2, 2), (5, 2), (0, 1), (6, 1)),
     roof_things=(("hvac_large", 176, 44),), spots=((-6, 34),),
 )  # fmt: skip
-NARROW = Front(west=0, foot=0, cols=3, wall=2, roof=6, paint="rust", door=1, lit=((0, 1),), spots=((-12, 36),))
 
 
 def streets(x, y):
@@ -406,21 +406,24 @@ def clip(path, place, fire, box, ms, **parts):
 # -------------------------------------------------------------- the numbers ---
 
 
-def trimmed(folder, name):
-    """The size of a picture as an atlas page holds it, without its empty rim."""
-    left, top, right, low = picture(folder, name).getbbox()
-    return (right - left, low - top)
+def in_the_atlas(sets):
+    """How many pictures each set has and what it takes as pixels. The bake lays a picture on its page with its whole
+    canvas, empty rim and all."""
+    held = {}
+    for words, names in sets.items():
+        sizes = [picture(*one).size for one in names]
+        held[words] = {"pictures": len(sizes), "KiB": round(sum(w * h for w, h in sizes) * 4 / 1024, 1)}
+    return held
 
 
 def covers(fire, front):
-    """How much of the screen one moment's trimmed pictures would fill side by side, with all of them in view."""
+    """The areas of one moment's pictures added up, in screens: overlaps count each time, and all of it is in view."""
     area, stand = 0.0, kit.stand
 
     def measure(_scene, made, _at, _anchor, size=None):
         nonlocal area
-        left, top, right, low = made.getbbox()
         size = size or made.size
-        area += (right - left) * size[0] / made.width * (low - top) * size[1] / made.height
+        area += size[0] * size[1]
 
     kit.stand = measure
     try:
@@ -456,12 +459,8 @@ def costs(town, fire, shared):
         "left out or in: the sparks": [(shared, f"sparks_{n}") for n in range(FRAMES)],
         "today: the flame and the two of steam": [(town, "flame"), (town, "steam"), (town, "steam_b")],
     }
-    held = {}
-    for words, names in sets.items():
-        sizes = [trimmed(*one) for one in names]
-        held[words] = {"pictures": len(sizes), "KiB": round(sum(w * h for w, h in sizes) * 4 / 1024, 1)}
     fronts = {}
-    for cols, wall in ((3, 2), (8, 2), (8, 3), (8, 4)):
+    for cols, wall in ((3, 2), (8, 2), (8, 3), (8, 4), (22, 4)):  # the last is a big building over two blocks
         front, bare = Front(0, 200, cols, wall, 4), Image.new("RGBA", (2, 2))
         new = fire.draw(bare, front, 0.0)
         windows = len(front.windows())
@@ -469,10 +468,10 @@ def costs(town, fire, shared):
             "pictures drawn, today": Today(town).draw(bare, front, 0.0),
             "pictures drawn, new": new,
             "of them flames and smoke, which change": new - windows,
-            "share of the screen they lie over, today": covers(Today(town), front),
-            "share of the screen they lie over, new": covers(fire, front),
+            "their areas added up in screens, today": covers(Today(town), front),
+            "their areas added up in screens, new": covers(fire, front),
         }
-    return {"in the atlas, trimmed": held, "for a front": fronts}
+    return {"in the atlas, whole canvases": in_the_atlas(sets), "for a front": fronts}
 
 
 def main():
@@ -552,7 +551,7 @@ def main():
         ],
     )
 
-    # A narrow front on a lot three tiles deep, and behind it the alley that the smoke reaches.
+    # A narrow front on a lot four tiles deep, and behind it the alley that the smoke reaches.
     narrow = Front(west=3 * TILE, foot=9 * TILE, cols=3, wall=2, roof=2, paint="rust", door=1, lit=((0, 1),), quiet=())
     rear = Front(west=2 * TILE, foot=3 * TILE, cols=5, wall=1, roof=2, paint="stone", lit=((1, 0), (4, 0)))
     beside = Front(west=6 * TILE, foot=9 * TILE, cols=1, wall=2, roof=2, paint="stone", lit=((0, 1),))

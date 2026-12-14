@@ -1,0 +1,322 @@
+{
+ "the largest step beside each other, in 255ths, in every picture of the clip": {
+  "the light of the first pass": {
+   "at a tile's edge": 36.0,
+   "inside a tile": 14.0,
+   "at a floor's edge": 18.0,
+   "inside a floor": 45.0
+  },
+  "the light, narrow, as it is in the windows' pictures": {
+   "at a tile's edge": 0.0,
+   "inside a tile": 12.0,
+   "at a floor's edge": 6.0,
+   "inside a floor": 12.0
+  },
+  "the light, wide": {
+   "at a tile's edge": 4.0,
+   "inside a tile": 8.0,
+   "at a floor's edge": 7.0,
+   "inside a floor": 7.0
+  },
+  "the smoke": {
+   "at a tile's edge": 18.0,
+   "inside a tile": 33.0,
+   "at a floor's edge": 0.0,
+   "inside a floor": 23.0
+  },
+  "the smoke, where its pieces meet": {
+   "where two pieces meet": 24.0,
+   "inside a piece": 34.0
+  }
+ },
+ "the strongest pixel on a picture's own rim, of 255": {
+  "the light": 0,
+  "the window's soot": 0,
+  "the smoke over an entrance": 0,
+  "a column of smoke": 0
+ },
+ "pixels that change from one picture of the clip to the next, the fewest over the clip": {
+  "a front with a door": {
+   "window 1 of floor 3": 79,
+   "window 2 of floor 3": 97,
+   "window 3 of floor 3": 76,
+   "window 4 of floor 3": 97,
+   "window 5 of floor 3": 84,
+   "window 6 of floor 3": 67,
+   "window 7 of floor 3": 79,
+   "window 8 of floor 3": 97,
+   "window 1 of floor 2": 59,
+   "window 2 of floor 2": 79,
+   "window 3 of floor 2": 30,
+   "window 4 of floor 2": 79,
+   "window 5 of floor 2": 35,
+   "window 6 of floor 2": 79,
+   "window 7 of floor 2": 59,
+   "window 8 of floor 2": 79,
+   "door 1 from 8": 41,
+   "the roof's fire 1": 285,
+   "smoke 1": 839,
+   "smoke 2": 774
+  },
+  "a front with a door, the rooms alone": {
+   "window 1 of floor 3": 56,
+   "window 2 of floor 3": 56,
+   "window 3 of floor 3": 56,
+   "window 4 of floor 3": 56,
+   "window 5 of floor 3": 56,
+   "window 6 of floor 3": 56,
+   "window 7 of floor 3": 56,
+   "window 8 of floor 3": 56,
+   "window 1 of floor 2": 59,
+   "window 2 of floor 2": 59,
+   "window 3 of floor 2": 59,
+   "window 4 of floor 2": 59,
+   "window 5 of floor 2": 59,
+   "window 6 of floor 2": 59,
+   "window 7 of floor 2": 59,
+   "window 8 of floor 2": 59,
+   "door 1 from 8": 41
+  },
+  "a front of shops": {
+   "window 1 of floor 3": 79,
+   "window 2 of floor 3": 97,
+   "window 3 of floor 3": 76,
+   "window 4 of floor 3": 97,
+   "window 5 of floor 3": 84,
+   "window 6 of floor 3": 67,
+   "window 7 of floor 3": 79,
+   "window 8 of floor 3": 97,
+   "window 1 of floor 2": 59,
+   "window 2 of floor 2": 79,
+   "window 3 of floor 2": 30,
+   "window 4 of floor 2": 79,
+   "window 5 of floor 2": 35,
+   "window 6 of floor 2": 79,
+   "window 7 of floor 2": 59,
+   "window 8 of floor 2": 79,
+   "shop 1 from 5": 160,
+   "shop 1 from 32": 189,
+   "shop 2 from 5": 160,
+   "shop 2 from 32": 189,
+   "shop 3 from 5": 160,
+   "shop 3 from 32": 189,
+   "shop 4 from 5": 160,
+   "shop 4 from 32": 189,
+   "the roof's fire 1": 285,
+   "smoke 1": 839,
+   "smoke 2": 774
+  },
+  "a front of shops, the rooms alone": {
+   "window 1 of floor 3": 56,
+   "window 2 of floor 3": 56,
+   "window 3 of floor 3": 56,
+   "window 4 of floor 3": 56,
+   "window 5 of floor 3": 56,
+   "window 6 of floor 3": 56,
+   "window 7 of floor 3": 56,
+   "window 8 of floor 3": 56,
+   "window 1 of floor 2": 59,
+   "window 2 of floor 2": 59,
+   "window 3 of floor 2": 59,
+   "window 4 of floor 2": 59,
+   "window 5 of floor 2": 59,
+   "window 6 of floor 2": 59,
+   "window 7 of floor 2": 59,
+   "window 8 of floor 2": 59,
+   "shop 1 from 5": 160,
+   "shop 1 from 32": 189,
+   "shop 2 from 5": 160,
+   "shop 2 from 32": 189,
+   "shop 3 from 5": 160,
+   "shop 3 from 32": 189,
+   "shop 4 from 5": 160,
+   "shop 4 from 32": 189
+  }
+ },
+ "on the atlas page, whole canvases": {
+  "apart": {
+   "three flames": {
+    "pictures": 24,
+    "KiB": 247.0
+   },
+   "the rooms, plain windows": {
+    "pictures": 8,
+    "KiB": 46.0
+   },
+   "the rooms, tall windows": {
+    "pictures": 8,
+    "KiB": 46.0
+   },
+   "the light": {
+    "pictures": 1,
+    "KiB": 4.0
+   },
+   "the smoke": {
+    "pictures": 8,
+    "KiB": 637.5
+   },
+   "the fire on the roof": {
+    "pictures": 9,
+    "KiB": 123.7
+   },
+   "if the ground floor burns: the entrance": {
+    "pictures": 8,
+    "KiB": 36.0
+   },
+   "if the ground floor burns: the shopfront": {
+    "pictures": 8,
+    "KiB": 72.0
+   },
+   "if the ground floor burns: the smoke of both": {
+    "pictures": 8,
+    "KiB": 105.0
+   },
+   "together, the ground floor as today": {
+    "pictures": 58,
+    "KiB": 1104.2
+   },
+   "together, all of it": {
+    "pictures": 82,
+    "KiB": 1317.2
+   }
+  },
+  "merged": {
+   "plain windows, four kinds": {
+    "pictures": 32,
+    "KiB": 260.9
+   },
+   "tall windows, four kinds": {
+    "pictures": 32,
+    "KiB": 242.9
+   },
+   "the smoke": {
+    "pictures": 8,
+    "KiB": 655.0
+   },
+   "the fire on the roof with its smoke": {
+    "pictures": 8,
+    "KiB": 236.7
+   },
+   "if the ground floor burns: the entrance with its smoke": {
+    "pictures": 8,
+    "KiB": 114.6
+   },
+   "if the ground floor burns: the shopfront with its smoke": {
+    "pictures": 8,
+    "KiB": 187.7
+   },
+   "together, the ground floor as today": {
+    "pictures": 80,
+    "KiB": 1395.5
+   },
+   "together, all of it": {
+    "pictures": 96,
+    "KiB": 1697.8
+   }
+  }
+ },
+ "one moment of a front with a flame from every window, the roof and the ground floor alight, in screens": {
+  "3 tiles wide, 2 high": {
+   "today": {
+    "pictures": 8,
+    "areas added up": 0.06,
+    "area covered": 0.04
+   },
+   "apart": {
+    "pictures": 14,
+    "areas added up": 0.19,
+    "area covered": 0.11
+   },
+   "merged": {
+    "pictures": 5,
+    "areas added up": 0.07,
+    "area covered": 0.06
+   }
+  },
+  "8 tiles wide, 2 high": {
+   "today": {
+    "pictures": 21,
+    "areas added up": 0.16,
+    "area covered": 0.12
+   },
+   "apart": {
+    "pictures": 31,
+    "areas added up": 0.48,
+    "area covered": 0.22
+   },
+   "merged": {
+    "pictures": 17,
+    "areas added up": 0.25,
+    "area covered": 0.17
+   }
+  },
+  "8 tiles wide, 3 high": {
+   "today": {
+    "pictures": 21,
+    "areas added up": 0.16,
+    "area covered": 0.12
+   },
+   "apart": {
+    "pictures": 55,
+    "areas added up": 0.64,
+    "area covered": 0.25
+   },
+   "merged": {
+    "pictures": 25,
+    "areas added up": 0.32,
+    "area covered": 0.21
+   }
+  },
+  "8 tiles wide, 3 high, shops": {
+   "today": {
+    "pictures": 21,
+    "areas added up": 0.16,
+    "area covered": 0.12
+   },
+   "apart": {
+    "pictures": 61,
+    "areas added up": 0.72,
+    "area covered": 0.29
+   },
+   "merged": {
+    "pictures": 28,
+    "areas added up": 0.41,
+    "area covered": 0.24
+   }
+  },
+  "8 tiles wide, 4 high": {
+   "today": {
+    "pictures": 21,
+    "areas added up": 0.16,
+    "area covered": 0.12
+   },
+   "apart": {
+    "pictures": 79,
+    "areas added up": 0.81,
+    "area covered": 0.29
+   },
+   "merged": {
+    "pictures": 33,
+    "areas added up": 0.4,
+    "area covered": 0.25
+   }
+  },
+  "22 tiles wide, 4 high": {
+   "today": {
+    "pictures": 57,
+    "areas added up": 0.42,
+    "area covered": 0.32
+   },
+   "apart": {
+    "pictures": 211,
+    "areas added up": 2.24,
+    "area covered": 0.71
+   },
+   "merged": {
+    "pictures": 78,
+    "areas added up": 1.07,
+    "area covered": 0.66
+   }
+  }
+ }
+}
