@@ -52,11 +52,11 @@ VIEWS |= {"side_west": 180.0, "front_diagonal_west": -135.0, "back_diagonal_west
 # Each view's canvas and the pixel of it the body stands over, the same for the walk and the run; the
 # same for the stroller, whose pixel is the ground under the middle between its wheels.
 HER_CANVAS = {
-    "side": ((34, 49), (17, 47)),
-    "front_diagonal": ((28, 53), (14, 48)),
-    "front": ((16, 54), (8, 48)),
-    "back_diagonal": ((28, 53), (14, 48)),
-    "back": ((16, 54), (8, 48)),
+    "side": ((34, 46), (17, 44)),
+    "front_diagonal": ((28, 49), (14, 44)),
+    "front": ((14, 50), (7, 44)),
+    "back_diagonal": ((28, 49), (14, 44)),
+    "back": ((14, 50), (7, 44)),
 }
 HER_CANVAS |= {f"{view}_west": HER_CANVAS[view] for view in ("side", "front_diagonal", "back_diagonal")}
 # The stroller is the same on both its sides, so it has five pictures and the game mirrors them to the west.
@@ -84,7 +84,15 @@ SHADE = {"canopy": 0.88, "hull": 0.9}
 
 # ---------------------------------------------------------------- the skeleton ---
 
-# The legs are in the scene's own lengths. Her hip joint is a little over half her height up, under the coat.
+# How large she stands in the scene beside the lengths below and in `figure.py`, so that her picture is as
+# high as today's, 45 pixels. It is one number for the whole of her: the stroller and its bar keep their size.
+HER_SIZE = 0.922
+# How far behind the middle of her ground she stands, in the scene's pixels: smaller beside the same bar, she
+# holds it with her arms no more bent, and her feet keep clear of the stroller's wheels.
+SET_BACK = 0.8
+
+# The legs are in the scene's own lengths, before `HER_SIZE`. Her hip joint is a little over half her height
+# up, under the coat.
 HIP_HIGH = 24.0
 HIP_WIDE, FEET_WIDE = 2.0, 1.55
 ANKLE = 2.0  # the ankle's height over a flat sole
@@ -94,14 +102,14 @@ THIGH, SHIN = 0.515 * (HIP_REST - ANKLE), 0.485 * (HIP_REST - ANKLE)
 STRAIGHT = 6.0  # the least a knee is bent, in degrees
 
 # From the hips up she is in pixels of the picture, as `figure.py` is: a height there is `UPRIGHT` of the
-# height in the scene, so that she stands 46 pixels high before the camera, as today's picture does.
+# height in the scene, so that the camera sees her as she is drawn there.
 WAIST, NAPE, SKULL = 23.0, 33.6, 36.6
 SHOULDER = Vector((-0.4, 4.3, 32.2))
 SLEEVE_ROOT = Vector((-0.4, 1.9, 33.4))
 UPPER_ARM, FORE_ARM = 6.7, 7.9  # to the elbow, and from it to the middle of the closed hand
 
-# The handle: the middle of the bar ahead of her, its height in the picture, the hands along it, half the
-# bar's length between the side tubes, and how round its corners are.
+# The handle, in the game's pixels: the middle of the bar ahead of her, its height in the picture, the hands
+# along it, half the bar's length between the side tubes, and how round its corners are.
 GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.4, 24.2, 4.0
 BAR_HALF, BAR_THICK, CORNER = 8.0, 0.7, 2.2
 # What her neck and her head each turn down toward the baby, in degrees, over her lean; the eyes do the rest.
@@ -113,7 +121,10 @@ def turn(axis, degrees):
 
 
 class Gait:
-    """One cycle of two steps, read from its table. Phases count eighths of the cycle from 0 to 8."""
+    """One cycle of two steps, read from its table, whose lengths are hers before `HER_SIZE`.
+
+    Phases count eighths of the cycle from 0 to 8.
+    """
 
     def __init__(self, path):
         self.table = json.loads(path.read_text())
@@ -134,13 +145,18 @@ class Gait:
         """A standing foot: where its ankle is ahead of her, how high, and the sole's tip.
 
         The sole lies on one spot of the ground, so it moves back under her by exactly the ground she
-        covers. Tipped up on the heel or on the ball, it keeps that end where it was.
+        covers. Tipped up on the heel or on the ball, it keeps that end where it was, and the toe's tip where
+        the toes are tipped too (the table's `toes`, which a table may leave out).
         """
         flat, tip = self.reach - self.cycle / 8.0 * phase, self.told("sole", phase)
         hinge = HEEL if tip > 0.0 else BALL
-        angle = math.radians(tip)
-        x = flat + hinge - hinge * math.cos(angle) - ANKLE * math.sin(angle)
-        return x, -hinge * math.sin(angle) + ANKLE * math.cos(angle), tip
+        angle, toes = math.radians(tip), math.radians(self.toes(phase))
+        x = flat + hinge - hinge * math.cos(angle) - ANKLE * math.sin(angle) + (TOE - BALL) * (1.0 - math.cos(toes))
+        return x, -hinge * math.sin(angle) + ANKLE * math.cos(angle) - (TOE - BALL) * math.sin(toes), tip
+
+    def toes(self, phase):
+        """How far the toes of a standing foot are tipped down, in degrees below nought, as it leaves over the toe's tip."""
+        return self.told("toes", phase) if "toes" in self.table else 0.0
 
     def hips_over(self, phase, hip_x, knee):
         """How high the hips are over a standing foot when its knee has that bend."""
@@ -215,7 +231,7 @@ def pose(gait, frame, frames):
         hip = Matrix.Translation((0.0, 0.0, hips)) @ turned_hips @ Vector((0.0, side * HIP_WIDE, 0.0))
         if gait.stands(phase):
             x, z, tip = gait.standing_foot(phase)
-            toe_tip = max(tip, 0.0)
+            toe_tip = max(tip, 0.0) + gait.toes(phase)
         else:
             thigh = math.radians(gait.told("thigh", phase))
             shin = thigh - math.radians(gait.told("knee", phase))
@@ -231,6 +247,7 @@ def pose(gait, frame, frames):
         toes = foot @ turning((BALL, 0.0, 0.0), turn("Y", tip - toe_tip))
         shoulder = chest @ Vector((SHOULDER.x, side * SHOULDER.y, SHOULDER.z))
         hand = Vector((GRIP_AHEAD, side * GRIP_APART, GRIP_HIGH))
+        hand = (hand + Vector((SET_BACK, 0.0, 0.0))) / HER_SIZE
         elbow, arm_bend = bend_to(shoulder, hand, UPPER_ARM, FORE_ARM, Vector((-0.5, side * 0.2, -1.0)))
         seen = np.array((1.0, 1.0, UPRIGHT))
         stance[name] = {
@@ -253,10 +270,14 @@ def pose(gait, frame, frames):
     return stance, {"hips": round(hips, 2), **told}
 
 
+def into_scene(points):
+    """Her points, as `figure.py` has them, in the scene when the pair walks east: at her size and place, and as high as the camera needs them."""
+    return np.asarray(points, dtype=float) * HER_SIZE / (1.0, 1.0, UPRIGHT) - (SET_BACK, 0.0, 0.0)
+
+
 def laid(points, view):
-    """Her points, as `figure.py` has them, in the scene: turned with the pair, and as high as the camera needs them."""
-    points = np.asarray(points, dtype=float) / (1.0, 1.0, UPRIGHT)
-    return points @ np.array(turned(view).to_3x3()).T
+    """Her points, as `figure.py` has them, in the scene, turned with the pair."""
+    return into_scene(points) @ np.array(turned(view).to_3x3()).T
 
 
 # ---------------------------------------------------------------- the materials ---
@@ -874,30 +895,39 @@ SEAMED = ("canopy", "hull")
 
 # ---------------------------------------------------------------- the checks ---
 
+AIR = 2.0  # the least ground that shows between a foot and a wheel from the side, in the game's pixels
+
 
 def sole_points(stance):
-    """The heel and the ball of each shoe, on the sole."""
-    made = {}
-    for name in "RL":
-        foot = stance[name]["foot"]
-        made[name] = {end: np.array(foot @ Vector((x, 0.0, 0.0))) * (1.0, 1.0, UPRIGHT) for end, x in (("heel", HEEL), ("ball", BALL))}
-    return made
+    """The heel and the toe's tip of each shoe, on the sole, in the game's pixels."""
+    ends = (("heel", "foot", HEEL), ("toe", "toes", TOE))
+    return {name: {end: np.array(stance[name][part] @ Vector((x, 0.0, 0.0))) * (1.0, 1.0, UPRIGHT) * HER_SIZE for end, part, x in ends} for name in "RL"}
 
 
-def room_to_wheels(parent):
-    """How far the nearest point of a shoe or a leg is from the stroller's rear wheels, in the scene."""
-    middle, nearest = AHEAD - WHEELS_APART, math.inf
-    for name in ("shoe.R", "shoe.L", "leg.R", "leg.L"):
-        ahead, aside, high = np.moveaxis(parent.grids[name], -1, 0)
-        rim = np.maximum(0.0, np.hypot(ahead - middle, high / UPRIGHT - WHEEL) - WHEEL)
-        nearest = min(nearest, np.hypot(rim, np.maximum(0.0, np.abs(np.abs(aside) - TRACK) - TIRE_WIDE)).min())
-    return float(nearest)
+def air_to_wheels(parent):
+    """How much ground shows between a shoe or a leg and the stroller's rear wheels in the picture from the side.
+
+    In the game's pixels, the two outlines taken off; below nought they cover each other. She and the
+    stroller are turned as one, so they are as far apart along the ground in every direction.
+    """
+    turns = np.linspace(0.0, math.tau, 180, endpoint=False)
+    middle, nearest = np.array((AHEAD - WHEELS_APART, WHEEL * UPRIGHT)), math.inf
+    round_ = WHEEL * np.stack([np.cos(turns), np.sin(turns) * UPRIGHT], axis=1)
+    for aside in (end * (TRACK + out) for end in (-1.0, 1.0) for out in (-TIRE_WIDE, TIRE_WIDE)):
+        hub = middle + np.array((0.0, aside * DOWN))
+        for name in ("shoe.R", "shoe.L", "leg.R", "leg.L"):
+            points = into_scene(parent.grids[name]).reshape(-1, 3)
+            seen = np.stack([points[:, 0], points[:, 1] * DOWN + points[:, 2] * UPRIGHT], axis=1) - hub
+            within = np.hypot(seen[:, 0], seen[:, 1] / UPRIGHT) < WHEEL
+            far = np.linalg.norm(seen[:, None] - round_[None], axis=2).min(axis=1)
+            nearest = min(nearest, float(np.where(within, -far, far).min()))
+    return nearest - 2.0 * OUTLINE
 
 
 def gaze(stance):
     """How far down the baby's face is from her eyes, and how far down her head is turned, in degrees."""
     eyes = stance["head"] @ Vector(figure.HEAD + np.array((3.4, 0.0, 0.2)))
-    eyes.z /= UPRIGHT
+    eyes = Vector(into_scene(eyes))
     baby = Vector((AHEAD + 2.0, 0.0, COVER_HIGH + 2.6))
     ahead = stance["head"].to_3x3() @ Vector((1.0, 0.0, 0.0))
     return tuple(math.degrees(math.atan2(-way.z, way.x)) for way in (baby - eyes, ahead))
@@ -906,18 +936,18 @@ def gaze(stance):
 def check(parent, gait, view, frames):
     """How far the standing feet slide and the hands are off the bar in a view, in the scene.
 
-    A foot is followed over the ground she covers, at its heel until the heel lifts and at its ball from
+    A foot is followed over the ground she covers, at its heel until the heel lifts and at its toe's tip from
     there. A hand is the middle of its mesh, and the bar is the stroller's own, where it stands in the view.
     """
-    stride = gait.cycle / frames
+    stride = gait.cycle * HER_SIZE / frames
     spots, off, room, ahead, down, elbows = [], 0.0, math.inf, math.inf, [], []
     bar = {name: place(VIEWS[view]) @ bar_at(side * GRIP_APART) for name, side in (("R", -1.0), ("L", 1.0))}
     for frame in range(2 * frames):
         stance, told = pose(gait, frame % frames, frames)
         parent.stand(stance, view)
         spots.append(sole_points(stance))
-        room = min(room, room_to_wheels(parent))
-        ahead = min(ahead, sum(stance[name]["shoulder"][0] - stance[name]["hip"][0] for name in "RL") / 2.0)
+        room = min(room, air_to_wheels(parent))
+        ahead = min(ahead, sum(stance[name]["shoulder"][0] - stance[name]["hip"][0] for name in "RL") / 2.0 * HER_SIZE)
         down.append(gaze(stance))
         for name in "RL":
             middle = np.array([v.co for v in parent.made[f"hand.{name}"].data.vertices]).mean(axis=0)
@@ -926,19 +956,19 @@ def check(parent, gait, view, frames):
     slid = 0.0
     for name, start in (("R", 0), ("L", frames // 2)):
         standing = [n for n in range(frames) if gait.stands(8.0 * n / frames)]
-        for end, sign in (("heel", 1.0), ("ball", -1.0)):
+        for end, sign in (("heel", 1.0), ("toe", -1.0)):
             counts = [n for n in standing if sign * gait.told("sole", 8.0 * n / frames) >= 0.0]
             stood = [spots[start + n][name][end] + np.array((stride * (start + n), 0.0, 0.0)) for n in counts]
             slid = max([slid, *(float(np.linalg.norm(spot - stood[0])) for spot in stood)])
-    if slid >= 0.5 or off >= 0.5 or room < 0.5 or ahead < 0.0:
+    if slid >= 0.5 or off >= 0.5 or room < AIR or ahead < 0.0:
         raise SystemExit(
-            f"{view}: a foot slides {slid:.2f} px, a hand is off by {off:.2f} px, a wheel is {room:.2f} px away, "
+            f"{view}: a foot slides {slid:.2f} px, a hand is off by {off:.2f} px, {room:.2f} px of air to a wheel, "
             f"the shoulders are {ahead:.2f} px ahead of the hips"
         )
-    found = {"slides": slid, "hand off": off, "shoulders ahead": ahead, "room to wheels": room}
+    found = {"slides": slid, "hand off": off, "shoulders ahead": ahead, "air to wheels": room}
     found |= {"elbow least": min(elbows), "elbow most": max(elbows)}
     found |= {"baby is down": sum(d[0] for d in down) / len(down), "head is down": sum(d[1] for d in down) / len(down)}
-    covered = on_canvas(turned(view) @ Vector((gait.cycle, 0.0, 0.0)))
+    covered = on_canvas(turned(view) @ Vector((gait.cycle * HER_SIZE, 0.0, 0.0)))
     return {name: round(float(value), 3) for name, value in found.items()} | {"cycle on screen": [round(v, 3) for v in covered]}
 
 

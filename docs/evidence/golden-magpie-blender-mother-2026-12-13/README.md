@@ -52,10 +52,11 @@ and pedestrian from their own evidence folders (`--evidence` says where those ar
 
 ## What the player has said of these pictures, and how the model answers
 
-- The arms of today's are too long, and the legs bend twice (PLAYTEST-42): shoulder to hand is 0.32 of her
-  height; each leg has one knee and each arm one elbow.
-- The arms of the model before were too long, so that they seemed to sag: they were 0.40 of her height. Now
-  they run to the bar with the elbow bent 58 degrees standing, 61 to 75 walking and 70 to 83 running.
+- The arms of today's are too long, and the legs bend twice (PLAYTEST-42): her arm is 0.30 of her
+  height long; each leg has one knee and each arm one elbow.
+- The arms of the model before were too long, so that they seemed to sag (inbox #2219 in
+  sandy-ibis): they were a quarter longer. Now they run to the bar with the elbow bent 52 degrees standing,
+  53 to 66 walking and 68 to 76 running.
 - The hands connect with the stroller (PLAYTEST-65): the middle of each hand is 0.0 pixels off the bar in
   every picture and direction, and `mother.py` stops at half a pixel.
 - Feet and wheels at one height (PLAYTEST-65): from the side the near wheels stand about 2 pixels under the
@@ -68,7 +69,7 @@ and pedestrian from their own evidence folders (`--evidence` says where those ar
 - The handle hidden from the south (minty-hedgehog): not so here. The bar and her hands on it show above the
   hood, because the bar is one solid piece and the hands hold it. The player has seen it so in the turning
   clip of the model before and said that the turning looks good.
-- She is the illustrated mother, with her grace (inbox #2214 in woolly-lemur): her outline shares 81 to 89 in
+- She is the illustrated mother, with her grace (inbox #2214 in woolly-lemur): her outline shares 77 to 90 in
   100 of today's. Her hair is parted over her left eye and longer over her right cheek, and she has a nose in
   profile. She wears jeans with worn thighs, a side seam and a turned-up cuff, and looks down at the baby.
 - 1.7 walking cycles a second in every direction (inbox #2214 in woolly-lemur).
@@ -81,11 +82,14 @@ and pedestrian from their own evidence folders (`--evidence` says where those ar
 - **She and the stroller stand in one scene before one camera** that looks down 25 degrees, and are written
   as two pictures, as the game draws them. Where a hand closes round the bar it is in front of it, so the
   stroller's picture has a gap there in the views where the game draws the stroller over her.
-- **She has eight views and nothing of her is mirrored**, because her haircut is one-sided and the light on
+- **She has eight views and nothing of her is mirrored** (inbox #2222 in sandy-ibis), because her haircut is one-sided and the light on
   her comes from one side. The arm and the leg away from the camera are the darker ones.
 - **The stroller has five views and is mirrored to the west.** It and the baby are the same on both sides and
   its light comes from the front. `mother.py` renders it to the west too: at the game's size it differs from
-  the mirrored picture by at most 1.2 of 255.
+  the mirrored picture by at most 1.6 of 255.
+- **She is as high as today's mother**: standing, the opaque box of her picture is 45 pixels high in all eight
+  views, as today's is in every view. `HER_SIZE` in `mother.py` scales her as a whole, and the stroller and its
+  bar keep their size. `SET_BACK` stands her 0.8 pixels further back, so that the smaller arms need not bend more.
 - **The tub hangs low on plain wheels**, as today's does. It rests on a dark block over each axle, and the
   wheels stand 12.8 pixels apart under a tub 20.8 wide.
 
@@ -93,12 +97,20 @@ and pedestrian from their own evidence folders (`--evidence` says where those ar
 
 | | Cycles a second | Ground a cycle | A standing foot slides, a step: east | diagonals | north, south |
 |---|---|---|---|---|---|
-| Walk, 92 pixels a second | 1.7 | 54 | 2.0 | 11.7 | 16.5 |
-| Run, 168 pixels a second | 2.2 | 76 | 0.0 | 9.7 | 13.8 |
+| Walk, 92 pixels a second | 1.7 | 54 | 3.5 | 12.4 | 17.1 |
+| Run, 168 pixels a second | 2.2 | 76 | 1.1 | 10.1 | 14.2 |
 
 A cycle is two steps. Today's pictures take 1.3 cycles a second walking and 2.4 running. The camera sees a
 step away from it at 0.42 of its length, while the game's ground is as long north as it is east, so no step
 she can take closes the rest of the slide.
+
+**Her feet stay clear of the wheels.** In the picture from the side at least 2.1 pixels of ground show
+between her shoe and the stroller's rear wheel in every picture of both gaits, the lines taken off, and
+`mother.py` stops under 2. So she reaches further behind than in front, and in the walk leaves over the
+toe's tip. A longer stride would slide less to the east and put her shoe on the wheel. She and the stroller
+are turned as one, so they are as far apart on the ground in every direction. In the pictures to the
+south-east and south-west the near wheel stands before her front foot and covers up to 4 pixels of it, and
+to the south and north she walks between the wheels, with 1.6 pixels beside each shoe.
 
 The run is posed by hand. She leans 11 degrees, against 6 in the walk, her hands stay on the bar, and for 3
 parts in 8 of every step neither foot is down; pictures 4 and 8 show that. The hem of her coat goes with her
@@ -125,16 +137,16 @@ the stroller's picture. The new ones place the ground under the middle between i
 | | Today | New |
 |---|---|---|
 | Her pictures, pushing | 15: three poses in five views | 136: standing, eight walking and eight running, in eight views |
-| Her canvas and the pixel her feet stand on: side | 26 by 46; 13, 46 | 34 by 49; 17, 47 |
-| Diagonals | 26 by 46; 13, 46 | 28 by 53; 14, 48 |
-| Front and back | 24 by 46; 12, 46 | 16 by 54; 8, 48 |
+| Her canvas and the pixel her feet stand on: side | 26 by 46; 13, 46 | 34 by 46; 17, 44 |
+| Diagonals | 26 by 46; 13, 46 | 28 by 49; 14, 44 |
+| Front and back | 24 by 46; 12, 46 | 14 by 50; 7, 44 |
 | Stroller's pictures | 5, drawn 7/6 as large | 5, or 20 with turning wheels, drawn as they are |
 | Stroller's canvas and ground pixel: side | 36 by 30; 18, 30 | 34 by 36; 19, 32 |
 | Front diagonal | 36 by 30; 18, 30 | 36 by 40; 20, 33 |
 | Front | 30 by 30; 15, 30 | 24 by 39; 12, 34 |
 | Back diagonal | 36 by 30; 18, 30 | 36 by 39; 20, 33 |
 | Back | 30 by 30; 15, 30 | 24 by 38; 12, 32 |
-| Her atlas page, with today's 15 carrying pictures | 168 by 242, 158 KiB in memory | 662 by 380, 982 KiB |
+| Her atlas page, with today's 15 carrying pictures | 168 by 242, 158 KiB in memory | 424 by 553, 915 KiB |
 | The stroller's page | 104 by 66, 26 KiB | 78 by 123, 37 KiB; 142 by 206, 114 KiB with turning wheels |
 
 The pages are what the game's own packer (`AtlasLibrary.plan()`) makes of these sizes, at four bytes a pixel.
@@ -151,15 +163,15 @@ Each as a share of her height, measured on the pictures: today's / this model.
 
 | | Side | Front diagonal | Front | Back diagonal | Back |
 |---|---|---|---|---|---|
-| Head | 0.20 / 0.24 | 0.22 / 0.25 | 0.22 / 0.23 | 0.20 / 0.24 | 0.20 / 0.24 |
-| Shoulders | 0.22 / 0.20 | 0.29 / 0.24 | 0.31 / 0.27 | 0.22 / 0.22 | 0.29 / 0.27 |
-| Waist | 0.16 / 0.19 | 0.22 / 0.18 | 0.24 / 0.24 | 0.20 / 0.18 | 0.20 / 0.19 |
+| Head | 0.20 / 0.24 | 0.22 / 0.24 | 0.22 / 0.23 | 0.20 / 0.24 | 0.20 / 0.24 |
+| Shoulders | 0.22 / 0.22 | 0.29 / 0.25 | 0.31 / 0.28 | 0.22 / 0.25 | 0.29 / 0.27 |
+| Waist | 0.16 / 0.18 | 0.22 / 0.22 | 0.24 / 0.24 | 0.20 / 0.16 | 0.20 / 0.19 |
 | Hem | 0.22 / 0.24 | 0.27 / 0.27 | 0.29 / 0.29 | 0.27 / 0.27 | 0.29 / 0.28 |
 | Coat length | 0.44 / 0.45 | 0.42 / 0.42 | 0.42 / 0.43 | 0.44 / 0.44 | 0.44 / 0.44 |
-| Both legs at the knee | 0.11 / 0.10 | 0.16 / 0.14 | 0.16 / 0.16 | 0.16 / 0.15 | 0.16 / 0.16 |
-| Both legs at the ankle | 0.11 / 0.10 | 0.13 / 0.13 | 0.16 / 0.15 | 0.16 / 0.13 | 0.16 / 0.16 |
-| Hands above the ground | 0.55 / 0.53 | 0.54 / 0.48 | 0.54 / 0.46 | 0.55 / 0.57 | hidden |
-| Of the two outlines, shared | 0.81 | 0.84 | 0.89 | 0.81 | 0.85 |
+| Both legs at the knee | 0.11 / 0.11 | 0.16 / 0.15 | 0.16 / 0.16 | 0.16 / 0.15 | 0.16 / 0.16 |
+| Both legs at the ankle | 0.11 / 0.10 | 0.13 / 0.14 | 0.16 / 0.15 | 0.16 / 0.13 | 0.16 / 0.16 |
+| Hands above the ground | 0.55 / 0.55 | 0.54 / 0.52 | 0.54 / 0.49 | 0.55 / 0.60 | hidden |
+| Of the two outlines, shared | 0.78 | 0.83 | 0.90 | 0.77 | 0.84 |
 
 ## Where the model leaves the drawing, and what was hard
 
