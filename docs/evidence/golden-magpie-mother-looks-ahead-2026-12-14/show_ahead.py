@@ -33,11 +33,10 @@ def same_stroller(one, other):
 
 def heights(pair):
     """How many pixels high she stands in each view, of the pixels that are at least half covered."""
-    found = {view: compose.alone(pair, view, 1).height for view in compose.EASTWARD}
-    for view in ("side_west", "front_diagonal_west", "back_diagonal_west"):
-        picture = pair.picture(f"mother_stand_{view}_0", tuple(pair.report["her canvas"][view][0]))
-        low, high = picture.getchannel("A").point([0] * 128 + [255] * 128).getbbox()[1::2]
-        found[view] = high - low
+    found = {}
+    for view, (size, _at) in pair.report["her canvas"].items():
+        box = pair.picture(f"mother_stand_{view}_0", tuple(size)).getchannel("A").point([0] * 128 + [255] * 128).getbbox()
+        found[view] = box[3] - box[1]
     print(f"{pair.name}: she stands so many pixels high: {found}")
 
 
@@ -56,7 +55,7 @@ def street(pair, evidence):
     pages, keep = [], compose.keep
     compose.keep = lambda page, _path: pages.append(page)
     try:
-        compose.street_still(None, OnTheStreet(pair, {}), OnTheStreet(pair, {"east": "west", "south-east": "south"}), evidence)
+        compose.street_still(None, OnTheStreet(pair, {}), OnTheStreet(pair, {"east": "north-east", "south-east": "south"}), evidence)
     finally:
         compose.keep = keep
     wide, high = 300 * compose.ZOOM, 7 * compose.TILE * compose.ZOOM

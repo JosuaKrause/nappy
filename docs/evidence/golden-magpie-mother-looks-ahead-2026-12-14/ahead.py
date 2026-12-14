@@ -24,7 +24,7 @@ import mother
 # What hangs on where she looks, and beside each what it is where she looks at the baby.
 LOOK = {
     "HEAD_DOWN": 7.0,  # 28: how far her head is turned down, in degrees
-    "NECK_DOWN": 5.0,  # 4: how far her neck goes forward over her lean, in degrees
+    "NECK_DOWN": 8.5,  # 4: how far her neck goes forward over her lean, in degrees
     "NAPE": 31.0,  # 33.6: the height her neck turns at
     "NOSE_OUT": 1.5,  # 1.7: how far the nose stands out of the face
     "NOSE_AT": -0.7,  # -0.4: its height over the middle of the head

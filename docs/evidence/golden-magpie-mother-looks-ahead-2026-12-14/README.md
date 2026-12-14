@@ -39,3 +39,43 @@ for DOWN in 0 4 10 13; do
 done
 uv run python $HERE/show_ahead.py --baby "$SCRATCH/baby" --ahead "$SCRATCH/ahead" --angles "$SCRATCH"/down-* --out "$SCRATCH/pictures"
 ```
+
+The modelled car that stands in `street.png` is read from its own evidence folder; `--evidence` says where that is if
+it is not beside this one. Two runs into empty folders write the same bytes, and A's renders are those of its own folder's
+script, run unchanged. `show_ahead.py` stops if the stroller differs by a pixel between A and B, or if a pixel of her
+hair, eyes and nose differs by more than 4 of 255 over the 17 pictures of a view. It prints her height, 45 pixels in every view.
+
+## What differs from A
+
+Eight settings at the top of `ahead.py`, each with A's value beside it. `--set NAME=VALUE` tries another.
+
+| | A | B | Why |
+|---|---|---|---|
+| `HEAD_DOWN`, her head turned down | 28 | 7 | The question itself |
+| `NECK_DOWN`, her neck forward over her lean | 4 | 8.5 | A lifted head on A's neck sits back over the hood, and she seems to lean backwards |
+| `NAPE`, the height her neck turns at | 33.6 | 31 | The same |
+| `HEAD_UP`, her head higher | 0 | 0.2 | She is as high from the front as from the side |
+| `NOSE_OUT`, the nose out of the face | 1.7 | 1.5 | Made for a bowed head, the nose and the chin were a beak that points up |
+| `NOSE_AT`, the nose's height | -0.4 | -0.7 | The same |
+| `CHIN_OUT`, the chin forward | 1.0 | 0.8 | The same |
+| `NAPE_HAIR`, the hair longer behind | 1.4 | 0.9 | A bowed head needed more to reach the collar |
+
+Her lean, her back, her arms and hands, both gaits, the marks of her eyes, lash, nose and mouth, the haircut and its
+parting are A's. Running she leans as A does, 11 degrees, with the same 7 degrees of her head.
+
+## The angles
+
+In `head-angles.png` every row has B's other settings. At 4, 7 and 10 degrees she looks almost the same in the game's
+pixels. At 0 her nose points up and, going south-west, the farther eye runs into the edge of her face. At 13 her forehead goes
+under the hair from the side, and she begins to look down at the hood. Of the five, 7 is the one at which she is as high in
+every view; the others are a pixel higher or lower in some.
+
+## What was tried and not kept, and what was not tried
+
+- Her neck 5 degrees forward: running in the diagonals her head stepped a pixel aside and back in every cycle. At 8.5 it
+  never steps sideways in either gait; up and down it moves by a pixel, as A's does.
+- Her neck 12 degrees forward: a pixel lower from the front than from the side. Fuller hair behind the crown to
+  make that up made her higher from the side too.
+- The chin forward by 0.45: from the side the face ran to a point at the collar.
+- Not tried: a head that looks up when she runs and down when she stands, the father looking ahead, and a glance at the baby
+  now and then while she looks ahead.
