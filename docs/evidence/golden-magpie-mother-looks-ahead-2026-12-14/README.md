@@ -2,7 +2,7 @@
 
 Evidence for a question of the queue entry golden-magpie: which way the modelled mother looks. The player:
 "So I changed my mind about her looking at the baby. Let's see how it looks when she looks straight ahead"
-(inbox #2237). Nothing here is in the game, in `art/` or on an atlas page.
+(inbox #2237 in velvet-ferret). Nothing here is in the game, in `art/` or on an atlas page.
 
 **Claim.** The same modelled mother stands, walks and runs looking straight ahead (**B**) as well as looking at the
 baby (**A**), in all eight directions, with the same face, haircut, coat, steps, arms and stroller. **Limits.** The

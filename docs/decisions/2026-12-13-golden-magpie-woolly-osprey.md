@@ -2,7 +2,7 @@
 
 A second way for the modelled mother to hold her head, shown beside the first. Nothing is decided and nothing is in the game: which way she looks is the player's answer to the review item golden-magpie-tall-chipmunk.
 
-**The player's words.** "So I changed my mind about her looking at the baby. Let's see how it looks when she looks straight ahead" (inbox #2237). It revises "she looks at the baby in the stroller -- use that for her head angle" (inbox #2214 in woolly-lemur). Read as: they want to see it before they choose, so both stand side by side. It was said of her, and the father is not touched.
+**The player's words.** "So I changed my mind about her looking at the baby. Let's see how it looks when she looks straight ahead" (inbox #2237 in velvet-ferret). It is the item "The mother looks straight ahead as well as at the baby" of the entry crisp-ibis, and it revises "she looks at the baby in the stroller -- use that for her head angle" (inbox #2214 in woolly-lemur). Read as: they want to see it before they choose, so both stand side by side. It was said of her, and the father is not touched.
 
 **Built.** A is the mother of the record golden-magpie, her head 28 degrees down. B is the same model with her head 7 degrees down. B's scripts run A's with eight settings changed, so the face, the colors, the haircut and its parting, the steps, the arms, the hands and the stroller are one code; the stroller's pictures are the same to the last pixel.
 
