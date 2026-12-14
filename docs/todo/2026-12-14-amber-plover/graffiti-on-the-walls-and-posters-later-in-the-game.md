@@ -6,6 +6,6 @@
 
 **Open, not said:** how many tags a task adds, where they go and from which day. What a tag looks like is the entry pebbly-squirrel's: the sprout, the two birds and the closed eye, in four color pairs.
 
-**Who draws it and how the walls know is not decided here.** Where it is made (on the building's own drawing as the posters are, or a layer of its own), which walls take a tag, how it is told from the shuttered shop's tag and from the chalk mark (the entry olive-elk) at a glance, and whether a sprayed poster is a poster the regime's policeman minds, are decided when the item is picked up, with the **cues** skill read first, since a mark that tells the player something is a cue.
+**Who draws it and how the walls know is not decided here.** Where it is made (on the building's own drawing as the posters are, or a layer of its own), which walls take a tag, how it is told from the shuttered shop's tag and from the chalk mark (the record olive-elk) at a glance, and whether a sprayed poster is a poster the regime's policeman minds, are decided when the item is picked up, with the **cues** skill read first, since a mark that tells the player something is a cue.
 
 **What is judged:** that a player with no task done sees clean walls, that each task done shows a little more, and that none of it reads as a danger, a hint or a task.

@@ -14,3 +14,5 @@
 **What it needs:** a model of the crowd's car cut at its middle line into two pictures that each carry their own ground row, and each half sorted as a thing of its own, as the stroller and the birds are in the first item. A van has no model yet; it is cut when its model is in.
 
 **After the entry's other item, and measured on a phone against it**, on a crowded street with a flock in view. If the cut bothers the player in play, the shader is tried; only if that cannot be paid for on a phone is the 3D scene.
+
+**Proposed, not asked for:** three things above are the filer's and not the player's words: that this item waits for the first item and is measured on a phone against it (the player asked the cost of each way and chose "the two halves", inbox #2305 in round-penguin, and named no phone gate); that the 3D scene is the way after the shader, if the shader cannot be paid for on a phone; and that the car is cut at its middle line (the player named two halves, not where the cut lies).

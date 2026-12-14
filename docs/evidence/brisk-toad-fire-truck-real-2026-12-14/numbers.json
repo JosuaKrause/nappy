@@ -1,0 +1,180 @@
+{
+ "each direction": {
+  "east": {
+   "size approved": [
+    60,
+    39
+   ],
+   "size now": [
+    60,
+    39
+   ],
+   "lowest row the same": true,
+   "pixels of the wheels' picture that are not the wheels'": 0,
+   "colored pixels of the wheels' picture": 1,
+   "share that is red, approved and now": [
+    0.192,
+    0.135
+   ],
+   "bright red pixels of the bar, approved and now": [
+    52,
+    52
+   ]
+  },
+  "south-east": {
+   "size approved": [
+    62,
+    59
+   ],
+   "size now": [
+    63,
+    59
+   ],
+   "lowest row the same": true,
+   "pixels of the wheels' picture that are not the wheels'": 0,
+   "colored pixels of the wheels' picture": 1,
+   "share that is red, approved and now": [
+    0.191,
+    0.141
+   ],
+   "bright red pixels of the bar, approved and now": [
+    53,
+    53
+   ]
+  },
+  "south": {
+   "size approved": [
+    30,
+    61
+   ],
+   "size now": [
+    32,
+    62
+   ],
+   "lowest row the same": true,
+   "pixels of the wheels' picture that are not the wheels'": 0,
+   "colored pixels of the wheels' picture": 0,
+   "share that is red, approved and now": [
+    0.198,
+    0.161
+   ],
+   "bright red pixels of the bar, approved and now": [
+    80,
+    80
+   ]
+  },
+  "south-west": {
+   "size approved": [
+    62,
+    59
+   ],
+   "size now": [
+    63,
+    59
+   ],
+   "lowest row the same": true,
+   "pixels of the wheels' picture that are not the wheels'": 0,
+   "colored pixels of the wheels' picture": 0,
+   "share that is red, approved and now": [
+    0.225,
+    0.164
+   ],
+   "bright red pixels of the bar, approved and now": [
+    53,
+    53
+   ]
+  },
+  "west": {
+   "size approved": [
+    60,
+    39
+   ],
+   "size now": [
+    60,
+    39
+   ],
+   "lowest row the same": true,
+   "pixels of the wheels' picture that are not the wheels'": 0,
+   "colored pixels of the wheels' picture": 0,
+   "share that is red, approved and now": [
+    0.238,
+    0.178
+   ],
+   "bright red pixels of the bar, approved and now": [
+    52,
+    52
+   ]
+  },
+  "north-west": {
+   "size approved": [
+    62,
+    56
+   ],
+   "size now": [
+    63,
+    56
+   ],
+   "lowest row the same": true,
+   "pixels of the wheels' picture that are not the wheels'": 0,
+   "colored pixels of the wheels' picture": 0,
+   "share that is red, approved and now": [
+    0.259,
+    0.199
+   ],
+   "bright red pixels of the bar, approved and now": [
+    51,
+    51
+   ]
+  },
+  "north": {
+   "size approved": [
+    30,
+    56
+   ],
+   "size now": [
+    32,
+    56
+   ],
+   "lowest row the same": true,
+   "pixels of the wheels' picture that are not the wheels'": 0,
+   "colored pixels of the wheels' picture": 0,
+   "share that is red, approved and now": [
+    0.249,
+    0.195
+   ],
+   "bright red pixels of the bar, approved and now": [
+    80,
+    74
+   ]
+  },
+  "north-east": {
+   "size approved": [
+    62,
+    56
+   ],
+   "size now": [
+    63,
+    56
+   ],
+   "lowest row the same": true,
+   "pixels of the wheels' picture that are not the wheels'": 0,
+   "colored pixels of the wheels' picture": 0,
+   "share that is red, approved and now": [
+    0.227,
+    0.171
+   ],
+   "bright red pixels of the bar, approved and now": [
+    51,
+    51
+   ]
+  }
+ },
+ "the clip": {
+  "pixels a second": 190.5,
+  "a bob": 64.0
+ },
+ "the clip of the plain boxes": {
+  "pixels a second": 190.5,
+  "a bob": 64.0
+ }
+}

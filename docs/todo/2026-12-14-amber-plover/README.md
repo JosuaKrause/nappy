@@ -15,7 +15,7 @@ priority: later
 **Context.** What the records already hold, which this builds on and does not replace:
 - The shuttered storefronts already carry a spray tag (the record M185, a ground floor is blank wall or shops): that is a drawing of a boarded shop and not a sign of the resistance, and it stays as it is.
 - Posters are pasted on the blank ground-floor walls of buildings every dawn from day 4, four kinds in a progression (the rules and the leader's portrait from day 4, the curfew sheet from day 6, the uniform sheet from day 8, the wanted notice from day 12), and a new sheet sometimes covers an old one with a part of it showing through (the record M180, posters she notices); they are the regime's and a torn one sends a policeman after her.
-- The resistance's own sign on a wall today is the chalk mark in an alley, the task's place; its drawing is being made anew (the entry olive-elk), and day 6's brief names the rumor of chalk; nothing lists the resistance's tasks and every task has a red arrow (`CLAUDE.md`, "Things deliberately not done"; PLAYTEST-02 14). Graffiti must not become a second way to find a task, a quest log on the walls, nor be mistaken for the chalk mark.
+- The resistance's own sign in the streets today is the chalk mark on an alley's ground, the task's place, a paper boat (the record olive-elk), and day 6's brief names the rumor of chalk; nothing lists the resistance's tasks and every task has a red arrow (`CLAUDE.md`, "Things deliberately not done"; PLAYTEST-02 14). Graffiti must not become a second way to find a task, a quest log on the walls, nor be mistaken for the chalk mark.
 
 **Items.**
 1. [graffiti-on-the-walls-and-posters-later-in-the-game.md](graffiti-on-the-walls-and-posters-later-in-the-game.md).
