@@ -195,9 +195,17 @@ func _plan(city: City) -> void:
 	_add("south-edge", south, Vector2(-10.0, 40.0), size)
 	for building in city.buildings():
 		if building.is_power_station():
-			var lot := _lot_of(building)
-			_cases.append(Case.new("chimneys", lot.get_center() + Vector2(0.0, 20.0),
-					Vector2(lot.size.x + 90.0, 350.0).min(Vector2(630.0, 350.0)), str(building.lot_rect())))
+			# Both chimneys' feet and the ends of both shadows, which lie to the south-west of them.
+			var feet := building.stack_feet()
+			var middle_of_both := building.position.x + (feet[0].x + feet[1].x) * 0.5
+			_cases.append(Case.new("chimneys", Vector2(middle_of_both - 60.0,
+					_lot_of(building).get_center().y + 60.0), Vector2(400.0, 350.0), str(building.lot_rect())))
+	var home := city.map().home_block_coordinate()
+	for building in city.buildings():
+		if City.block_of(building.lot_rect()) == home and building.wall_tiles() >= 4:
+			var front := _lot_of(building)
+			_cases.append(Case.new("home", Vector2(front.get_center().x, front.end.y),
+					Vector2(340.0, 240.0), "%s, %d rows of wall" % [building.lot_rect(), building.wall_tiles()]))
 	for picture: StringName in [Building.HVAC_A, Building.SERVICE_BULKHEAD, Building.VENT_STACK,
 			Building.SKYLIGHT_A, Building.DUCT_RUN, Building.PIPE_MANIFOLD]:
 		var seen := false

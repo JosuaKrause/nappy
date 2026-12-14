@@ -13,5 +13,7 @@ func _init(city: City) -> void:
 
 func _draw() -> void:
 	var corners := _fallen.triangles()
-	for i in range(0, corners.size(), 3):
-		draw_colored_polygon(corners.slice(i, i + 3), MARK)
+	if corners.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),
+			PackedInt32Array(range(corners.size())), corners, PackedColorArray([MARK]))
