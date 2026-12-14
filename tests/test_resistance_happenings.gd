@@ -9,15 +9,28 @@ extends RefCounted
 ## the tree and board up the block whose frontage those cells reach, not the nearer block they would
 ## fall back to.
 ##
-## The map is a generated one (`CityGenerator.generate()`), handed as data: the raid stands at her
-## building, which only a generated map has (a home, its doorstep and the street in front of it). The
+## The map is drawn by hand (`DrawnStreetMap.drawn()`; no generated city was read off for it), so no seed
+## is pinned and a change to the generator cannot move a case: `HOME_BLOCK`, `NEARER_MARKET` and
+## `FURTHER_MARKET` are fixed blocks, and what links them to what the cases need is the premise check of
+## the market case (both market blocks out of her sight, the first nearer). The drawn city holds the streets of a full-size map, her home on one block with its
+## doorstep and the street in front of it (`HOME_BLOCK`), and, for day 11's market, two commercial blocks
+## whose arcs wait to board up (`NEARER_MARKET`, `FURTHER_MARKET`), each planned the way the generator
+## plans one (`BlockPlan`, a commercial start then `BOARDED_UP` on a later day). What the drawn map lacks
+## is the day the generator plans, calm ground and the crowd's walk; no case here asks for them. The
 ## cases that check the raid's view are handed a siting built over the map (`SpawnSiting.new()`) with
 ## a view they aim; the others are handed none, which the happenings read as none (`setup()`), so
 ## what holds the raid back there is her distance from her door alone. The real door's picture once
 ## sealed is the city's (`tests/test_home_block.gd`).
 
-const SEED := 4248
-## The seed of the suite's own run.
+## The block she lives on, in the drawn city.
+const HOME_BLOCK := Vector2i(4, 3)
+## The two blocks day 11's market can be: both commercial today, both boarding up on a later day, both
+## out of sight of her door (`OUT_OF_SIGHT`), the second further from it than the first.
+const NEARER_MARKET := Vector2i(7, 3)
+const FURTHER_MARKET := Vector2i(9, 8)
+## The day the two market blocks' arcs board them up, after day 11 so that each is waiting.
+const BOARDING_DAY := 13
+## The seed of the suite's own run, which the cases here read nothing from.
 const RUN_SEED := 2
 const STEP := 1.0 / 60.0
 
@@ -27,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
 	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
 	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t)
+	_test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t)
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
 
@@ -34,7 +48,7 @@ func run(t: TestRunner) -> void:
 ## of her sight (PLAYTEST-131), and the scar it leaves is what every later day and a reloaded save
 ## read it from (`City._sync_home_door()`).
 func _test_the_raid_seals_her_street_door(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := _drawn_city()
 	var run_state := RunState.new()
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceSteps.NEIGHBOR_DAY)
@@ -60,7 +74,7 @@ func _test_the_raid_seals_her_street_door(t: TestRunner) -> void:
 ## one that goes, and the nearer one, which the happenings fall back to when the tree says nothing
 ## (`ResistanceHappenings._market_out_of_her_sight()`), stays as it is.
 func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := _drawn_city()
 	var run_state := RunState.new()
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceHappenings.MARKET_DAY)
@@ -68,24 +82,12 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 	state.reset()
 	state.begin_day(map.plans_by_block(), ResistanceHappenings.MARKET_DAY)
 	var door := map.doorstep_world_position()
-	var out_of_sight: Array[Vector2i] = []
-	for y in Tuning.CITY_BLOCKS.y:
-		for x in Tuning.CITY_BLOCKS.x:
-			var block := Vector2i(x, y)
-			if map.plans_by_block().has(block) \
-					and state.purpose_of(map.plans_by_block(), block) == GameEnums.BlockPurpose.COMMERCIAL \
-					and state.next_purpose(map.plans_by_block(), block) == GameEnums.BlockPurpose.BOARDED_UP \
-					and _distance_to_rect(door, _frontage_of(map, block)) >= Tuning.OUT_OF_SIGHT:
-				out_of_sight.append(block)
-	t.check(out_of_sight.size() >= 2,
-			"the test city has two blocks waiting to board up out of her sight, or this test checks nothing (%d)"
-			% out_of_sight.size())
-	if out_of_sight.size() < 2:
-		return
-	out_of_sight.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		return _distance_to_rect(door, _frontage_of(map, a)) < _distance_to_rect(door, _frontage_of(map, b)))
-	var nearer: Vector2i = out_of_sight[0]
-	var further: Vector2i = out_of_sight[out_of_sight.size() - 1]
+	var nearer := NEARER_MARKET
+	var further := FURTHER_MARKET
+	t.check(_distance_to_rect(door, _frontage_of(map, nearer)) >= Tuning.OUT_OF_SIGHT
+			and _distance_to_rect(door, _frontage_of(map, nearer))
+			< _distance_to_rect(door, _frontage_of(map, further)),
+			"both blocks are out of her sight and the first is nearer, or this test checks nothing")
 	var frontage := _frontage_of(map, further)
 	var cell := map.world_to_tile(frontage.get_center()) / ReachabilityGrid.CELL
 	var tree := FakeRouteTree.new(map).set_cells_ahead({cell: 100.0})
@@ -111,7 +113,7 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 ## raid is held to is built over the map with a view the case aims (`SpawnSiting.new()`), as the
 ## game builds it over the city's.
 func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := _drawn_city()
 	var view := VisibleView.new()
 	var siting := SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return view)
 	var events := FakeEventManager.new()
@@ -160,7 +162,7 @@ func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner) 
 ## looking at nothing the same tick brings it. The two premises are checked first, or the test
 ## would pass on the vans' check alone: neither van would be drawn in that view, and the car would.
 func _test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := _drawn_city()
 	var view := VisibleView.new()
 	var siting := SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return view)
 	var events := FakeEventManager.new()
@@ -201,7 +203,7 @@ func _test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t: Test
 ## first, or the test would pass on the patrol car's check alone: the van would be drawn in that
 ## view and neither end of the beat would.
 func _test_the_raid_waits_for_each_van_to_be_out_of_her_view(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := _drawn_city()
 	var door := map.doorstep_world_position()
 	var door_tile := map.world_to_tile(door)
 	var corridor := door_tile.y - CityMap.corridor_offset(door_tile.y)
@@ -263,14 +265,47 @@ func _raid_since(events: FakeEventManager, before: Array[EventInstance]) -> Arra
 			found.append(instance)
 	return found
 
+## Day 11: **with the route tree naming nothing, the market is the nearest block out of her sight.**
+## Two blocks wait to board up, both out of her sight, and the tree's cells reach neither; once the
+## market's wait is over (`MARKET_GONE_BY`) the happenings take the block nearest her door, so the
+## nearer one is boarded up and the further one is not (`ResistanceHappenings._market_out_of_her_sight()`).
+func _test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t: TestRunner) -> void:
+	var map := _drawn_city()
+	var run_state := RunState.new()
+	run_state.start_run(RUN_SEED)
+	run_state.header().set_day(ResistanceHappenings.MARKET_DAY)
+	var state := run_state.attempt_spend().block_arcs()
+	state.reset()
+	state.begin_day(map.plans_by_block(), ResistanceHappenings.MARKET_DAY)
+	var door := map.doorstep_world_position()
+	t.check(_distance_to_rect(door, _frontage_of(map, NEARER_MARKET)) >= Tuning.OUT_OF_SIGHT
+			and _distance_to_rect(door, _frontage_of(map, NEARER_MARKET))
+			< _distance_to_rect(door, _frontage_of(map, FURTHER_MARKET)),
+			"both blocks are out of her sight and the first is nearer, or this test checks nothing")
+	var tree := FakeRouteTree.new(map).set_cells_ahead({})
+	var streets := DayStreets.new()
+	var no_closures: Array[RoadClosure] = []
+	streets.begin_day(tree, null, no_closures)
+	var events := FakeEventManager.new()
+	var happenings := ResistanceHappenings.new()
+	happenings.setup(Shipped.rows(), map, run_state, events, streets,
+			FakeCityFronts.new(), null, null)
+	happenings.start_day(ResistanceHappenings.MARKET_DAY)
+	happenings.tick(ResistanceHappenings.MARKET_GONE_BY, door, Vector2.RIGHT * Tuning.WALK_SPEED)
+	happenings.tick(ResistanceHappenings.MARKET_GONE_BY, door, Vector2.RIGHT * Tuning.WALK_SPEED)
+	t.check(state.purpose_of(map.plans_by_block(), NEARER_MARKET) == GameEnums.BlockPurpose.BOARDED_UP,
+			"the nearest block out of her sight is boarded up")
+	t.check(state.purpose_of(map.plans_by_block(), FURTHER_MARKET) == GameEnums.BlockPurpose.COMMERCIAL,
+			"and the further one is not")
+	events.free()
+
 ## Day 11: **a market in her sight is not boarded up.** She stands in the middle of a candidate
 ## block's frontage and walks as long as the market waits for a way to be chosen, and then past it;
 ## the route tree names a cell of that very block, so the block is the one the happenings would
 ## choose were it out of her sight, and it stays commercial, whatever the day does with the others.
 ## Checked on each of the first two candidates, a block-arcs record of its own for each.
 func _test_the_market_waits_while_she_can_see_it(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
-	var seen := 0
+	var map := _drawn_city()
 	for which in 2:
 		var run_state := RunState.new()
 		run_state.start_run(RUN_SEED)
@@ -278,17 +313,7 @@ func _test_the_market_waits_while_she_can_see_it(t: TestRunner) -> void:
 		var state := run_state.attempt_spend().block_arcs()
 		state.reset()
 		state.begin_day(map.plans_by_block(), ResistanceHappenings.MARKET_DAY)
-		var candidates: Array[Vector2i] = []
-		for y in Tuning.CITY_BLOCKS.y:
-			for x in Tuning.CITY_BLOCKS.x:
-				var candidate := Vector2i(x, y)
-				if map.plans_by_block().has(candidate) \
-						and state.purpose_of(map.plans_by_block(), candidate) == GameEnums.BlockPurpose.COMMERCIAL \
-						and state.next_purpose(map.plans_by_block(), candidate) == GameEnums.BlockPurpose.BOARDED_UP:
-					candidates.append(candidate)
-		if candidates.size() <= which:
-			break
-		var block := candidates[which]
+		var block: Vector2i = [NEARER_MARKET, FURTHER_MARKET][which]
 		var her := _frontage_of(map, block).get_center()
 		var cell := map.world_to_tile(her) / ReachabilityGrid.CELL
 		var tree := FakeRouteTree.new(map).set_cells_ahead({cell: 100.0})
@@ -304,18 +329,16 @@ func _test_the_market_waits_while_she_can_see_it(t: TestRunner) -> void:
 		happenings.start_day(ResistanceHappenings.MARKET_DAY)
 		happenings.tick(ResistanceHappenings.MARKET_GONE_BY, her, Vector2.RIGHT * Tuning.WALK_SPEED)
 		happenings.tick(ResistanceHappenings.MARKET_GONE_BY, her, Vector2.RIGHT * Tuning.WALK_SPEED)
-		seen += 1
 		t.check(state.purpose_of(map.plans_by_block(), block) == GameEnums.BlockPurpose.COMMERCIAL,
 				"the market in block %s is not boarded up with her standing in front of it" % block)
 		events.free()
-	t.check(seen > 0, "the test city has a block to stand in front of, or this test checks nothing")
 
 ## Day 11: **the neighbor's window is boarded from this morning on, and not before.** The happenings
 ## ask the fronts to board it on the day's start from day 11 and not on the day before; the fronts'
 ## own boarding, its cell and its being the same on every later day and a fresh load, is
 ## `tests/test_home_block.gd`'s.
 func _test_the_neighbors_window_is_boarded_from_day_eleven(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := _drawn_city()
 	var run_state := RunState.new()
 	run_state.start_run(RUN_SEED)
 	var fronts := FakeCityFronts.new()
@@ -340,3 +363,11 @@ func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
 	var nearest := Vector2(clampf(point.x, rect.position.x, rect.end.x),
 			clampf(point.y, rect.position.y, rect.end.y))
 	return point.distance_to(nearest)
+
+## The drawn city: streets, her home on `HOME_BLOCK`, and the two market blocks with their arcs.
+static func _drawn_city() -> CityMap:
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK)
+	for block: Vector2i in [NEARER_MARKET, FURTHER_MARKET]:
+		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.COMMERCIAL).then(
+				GameEnums.BlockPurpose.BOARDED_UP, BOARDING_DAY, GameEnums.BlockCause.SCHEDULED))
+	return map
