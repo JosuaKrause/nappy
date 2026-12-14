@@ -49,7 +49,7 @@ ends after whole tiles and whole cycles, which makes each cycle in it up to 9 in
 
 Source revision: today's drawings, the paving, the speeds and the policeman's scripts are the ones at
 `774f1d845634da0bcbd65edd4a91727b8f29555d`; the robber's scripts are the ones beside this file, reachable through
-`refs/pull/PRNUMBER/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+`refs/pull/2233/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/quiet-puffin-blender-robber-2026-12-14
@@ -141,7 +141,7 @@ policeman is on the same page and not counted here.
   lunge.
 - Worse: from the side the dark in the hood is a sliver 2 pixels wide, where today's is 4, so going east and
   west he shows less at a glance which way he faces.
-- Worse: coming at her east or west, his far hand is behind him in half of the pictures. Today's first picture has
+- Worse: coming at her east or west, his far hand is behind him in five of the eight pictures. Today's first picture has
   one hand on either side of him.
 - Worse: the thief who comes at the viewer looks away, so going south the dark in his hood, by which he is
   known, is not seen. Going north the bag is a narrow strip behind his arm, 12 pixels, where today's is plainly red.
