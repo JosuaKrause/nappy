@@ -234,6 +234,12 @@ class Slice extends Node2D:
 		if _front != null:
 			_front.queue_redraw()
 
+## A slice stands in the world on its own node.
+##
+## Overrides EventLook._stands_on.
+func _stands_on(canvas: CanvasItem) -> bool:
+	return canvas is Slice or super(canvas)
+
 ## **What of one slice is drawn over what the slice holds**: a node at the slice's own origin, drawing
 ## through the look that made it (`draw_the_slice_front()`), redrawn with the slice
 ## (`Slice.redraw()`), and on its own where it moves while the slice does not
@@ -454,8 +460,9 @@ func _draw_wide_scene(picture: String, canvas: CanvasItem, only := -1,
 	var whole := Rect2(anchor - Vector2(extent.x * 0.5, extent.y), extent)
 	if only <= 0:
 		var shadow := EventPictures.wide_scene_shadow(picture)
-		if not shadow.is_empty() and canvas != event.rim():
-			_drawer.paint(canvas, shadow, whole, Palette.SHADOW)
+		if not shadow.is_empty():
+			if _stands_on(canvas):
+				_drawer.paint(canvas, shadow, whole, Palette.SHADOW)
 		else:
 			# No authored ground-contact art for this axis (only `car_accident` has one either
 			# way) — the shape's own capsule shadow follows the same span as the body, `-half` to

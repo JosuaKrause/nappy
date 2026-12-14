@@ -173,6 +173,12 @@ func draw_the_far_guard(canvas: CanvasItem) -> void:
 			Vector2(0.0, bob))
 	_view_sector = kept
 
+## The band and the far guard stand in the world on their own nodes, as the slices do.
+##
+## Overrides SpreadLook._stands_on.
+func _stands_on(canvas: CanvasItem) -> bool:
+	return canvas is RoadblockBand or canvas is FarGuard or super(canvas)
+
 func _build_the_band() -> void:
 	_band = RoadblockBand.new(self)
 	_band.name = "RoadblockBand"
