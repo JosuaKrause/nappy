@@ -12,5 +12,6 @@ The player said of the modelled police car that it looks good, and that the ligh
 - Entries in the drawn vehicles' tables (`WHEELS_BY_LOOK`, a view table, a mirror per family): they know five views and a mirror, and a mirrored west swaps the blue and the red lamp.
 - The canvas as the box of what is in her view: the car would count as in view earlier because its roof is drawn.
 - The two ovals beside the long shadow: one object casts one shadow. They stay under `--polygon-shadows`, as for the crowd's cars.
+- A shadow under the copy in color that a day lost to the car shows over the grey: the copy lies on the car, whose long shadow is on the ground there already, so the copy draws none.
 
 **Picks, open to the player's overturn.** The 46×26 box; no shadow picture for the moment the body rides its bob, the shadow stays on the ground; no change to the badge's layout, which shows the car heading east.

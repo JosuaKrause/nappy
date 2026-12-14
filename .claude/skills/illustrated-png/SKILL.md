@@ -12,12 +12,13 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   a model").
 - **A conversion waits until the player finds a use for one** (inbox #927 in tiny-lark). Since
   then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the
-  crowd's pedestrian (inbox #2197 in bouncy-hedgehog).
+  crowd's pedestrian (inbox #2197 in bouncy-hedgehog), and said yes to the modelled police car
+  (inbox #2242 in dappled-kestrel).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
-  the crowd's pedestrians and the long shadows its people and cars cast, rendered from models, have no
-  SVG either.
+  the crowd's pedestrians, the police car and the long shadows cast by whoever is rendered from a model
+  have no SVG either (inbox #2197 in bouncy-hedgehog; inbox #2242 in dappled-kestrel).
 - **The presentation is chosen by the bake, not by the running game.**
 - **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
   "Structure").
@@ -44,7 +45,8 @@ a PNG-only asset. Keep the SVG as the editable source of subject and functional 
 the source/derivative pair in the family's evidence manifest, including UI and identity assets.
 A conversion waits until the player finds a use for one (inbox #927 in tiny-lark). Since then they
 have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the crowd's
-pedestrian (inbox #2197 in bouncy-hedgehog).
+pedestrian (inbox #2197 in bouncy-hedgehog), and said yes to the modelled police car (inbox #2242 in
+dappled-kestrel).
 Raw generator outputs belong with generation evidence, not in the runtime asset catalogue.
 
 **The pelican cyclist is never converted.** `art/events/pelican_cyclist*.svg` stays SVG by the

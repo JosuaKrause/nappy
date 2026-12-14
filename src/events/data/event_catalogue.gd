@@ -2021,8 +2021,8 @@ func _police_patrol() -> EventDef:
 	row.look(LookSpec.of(EventDef.Look.POLICE_CAR))
 	row.body(BodySpec.footprint(GroundShape.segment(9.0, 12.0)).walked_round().going_on())
 	# **The body is its drawn ground contact**: 42px long, the modelled car from bumper to bumper
-	# (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and 24px wide, a pixel inside
-	# either flank of the end views, as a capsule laid along its heading, whose southern reach its
+	# (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and 24px wide, flank to
+	# flank with the tires a pixel outside it, as a capsule laid along its heading, whose southern reach its
 	# picture and its long shadow stand on. `vehicle` makes it the body as well.
 	row.vehicle(VehicleSpec.driving())
 	row.from_day(4)

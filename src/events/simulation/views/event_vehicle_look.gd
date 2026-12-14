@@ -16,7 +16,7 @@ func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDr
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	if _modelled != null:
-		_draw_modelled(canvas)
+		_draw_modelled_vehicle(canvas)
 		return
 	match _look.picture():
 		EventDef.Look.DELIVERY_VAN:
@@ -73,16 +73,18 @@ func _draw_figure(canvas: CanvasItem) -> void:
 ## A vehicle rendered from a model, on `canvas`: the body of the way it heads, lifted by the bob the
 ## canvas is lifted by, its wheels over it and drawn back down by as much, and its long shadow. **No
 ## picture is mirrored**: each of the eight ways has its own. What it draws stands on its ground line
-## (`_ground_line()`), a car that drives over its body and any other on its node.
-func _draw_modelled(canvas: CanvasItem) -> void:
+## (`_ground_line()`), a car that drives over its body and any other on its node. The shadow is cast
+## from the event's own canvas alone: its rim, and the copy in color that a day lost to it shows
+## (`LossCauseCopy`), draw the vehicle over the shadow that lies there already.
+func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
 	var at := Vector2(0.0, _ground_line()
 			+ float(_modelled.canvas_margins()[select_view(event.facing_now())]))
 	var back_down := Vector2(0.0, -current_bob())
-	if _casts_a_long_shadow() and canvas == event:
+	if not _casts_a_long_shadow():
+		_draw_body_shadow(canvas, back_down)
+	elif canvas == event:
 		_shadow.cast_picture(_modelled.shadow(_view_sector),
 				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
-	else:
-		_draw_body_shadow(canvas, back_down)
 	_drawer.stand(canvas, _modelled.body(_view_sector), at)
 	_drawer.stand(canvas, _modelled.wheels(_view_sector), at + back_down)
 
