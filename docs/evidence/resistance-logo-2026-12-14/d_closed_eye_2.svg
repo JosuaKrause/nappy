@@ -1,0 +1,9 @@
+<!-- D, the closed eye, its second drawing: a lid that is thick in the middle, drawn there and back in one stroke, and four
+     lashes, so that none of them lies on the bar of the regime's emblem. Five strokes, four of them dabs. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#2a282d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="sign">
+    <path d="M4 17C14 39 50 39 60 17C50 34 14 34 4 17"/>
+    <path d="M11 27L3 38 M25 35L21 51 M39 35L43 51 M53 27L61 38"/>
+  </g>
+  <g id="drips" stroke-width="3"><path d="M21 51V59"/></g>
+</svg>
