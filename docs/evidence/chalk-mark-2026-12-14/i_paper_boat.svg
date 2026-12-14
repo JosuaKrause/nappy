@@ -1,0 +1,7 @@
+<!-- I, the paper boat: the hull and the fold that stands in it. Two strokes. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="geometricPrecision">
+  <g fill="none" stroke="#eaeae0" stroke-opacity="0.78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 14L10 22H22L27 13.5L21.5 14.5H10.5Z"/>
+    <path d="M10.5 14.5L16.5 5L21.5 14.5"/>
+  </g>
+</svg>
