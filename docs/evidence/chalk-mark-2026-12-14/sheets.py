@@ -41,6 +41,7 @@ SQUIGGLES = {
     "i_paper_boat_hasty_2": ("tidy, then hasty at the end", "game_touched_hasty_2"),
     "i_paper_boat_squiggle_1": ("the first squiggle", "game_touched_squiggle"),
 }
+SCRIBBLE = "i_paper_boat_squiggle_2"
 LEFT = {
     "g_envelope": ("G  the envelope", "not taken"),
     "h_stroller": ("H  the stroller", "not taken"),
@@ -82,7 +83,7 @@ class Marks:
     """Every mark in the game's pixels and large in ink, and the things it is compared with."""
 
     def __init__(self, scratch):
-        sources = [HERE / f"{name}.svg" for name in (BOAT, *SQUIGGLES)]
+        sources = [HERE / f"{name}.svg" for name in (BOAT, SCRIBBLE, *SQUIGGLES)]
         sources += [HERE / f"{name}{state}.svg" for name in LEFT for state in ("", "_touched")]
         sources += [PROPS / f"{TODAY}.svg", PROPS / f"{TODAY}_touched.svg"]
         self.small = rendered(scratch / "small", sources)
@@ -189,7 +190,7 @@ def row(page, pen, at, tiles, by):
 
 def the_boat(path, marks, alley):
     """The chosen mark and its two states, beside today's, in the game and beside what else is drawn."""
-    page, pen = new_page((1076, 1188), "The new chalk mark: the paper boat, and her squiggle under it")
+    page, pen = new_page((1076, 1188), "The new chalk mark: the paper boat, and her line under it")
     for n, (name, words) in enumerate(
         ((BOAT, "before she touches it"), (PICKED, "after"), (TODAY, "today's, before"), (f"{TODAY}_touched", "after"))
     ):
@@ -239,25 +240,32 @@ def the_squiggles(path, marks):
 
 def the_light(path):
     """The boat in an alley that runs up the screen, in the light of later days and at dusk."""
-    page, pen = new_page((1076, 700), "The boat in other light, and in an alley that runs up the screen")
+    page, pen = new_page((1076, 706), "The boat in other light, and in an alley that runs up the screen")
     scenes = (
         ("game_alley_up", MARK, "day 6, morning"),
         ("game_cold", MARK, "day 10, morning: the colder light"),
         ("game_last_days", (560, 300), "day 13, morning: the last days' light"),
-        ("game_dusk", MARK, "day 10, the last light of the day"),
+        ("game_dusk", MARK, "day 10, the last light, near its strongest"),
+        ("game_dusk_faint", MARK, "the same light, near its faintest"),
         ("game_dusk_touched", (498, 420), "day 10, the last light, touched"),
     )
     for n, (name, middle, words) in enumerate(scenes):
         x, y = 12 + n % 3 * 356, 80 + n // 3 * 316
         write(pen, (x, y - 6), words)
         page.paste(cut(name, middle, (344, 280)), (x, y))
-    write(pen, (724, 420), "All at the size on screen, drawn by the game.", 14, SOFT)
+    write(
+        pen,
+        (12, 694),
+        "All at the size on screen, drawn by the game. Those in the morning show the mark near its strongest.",
+        14,
+        SOFT,
+    )
     keep(page, path)
 
 
 def what_was_left(path, marks):
-    """The four that are not the mark, small."""
-    page, pen = new_page((760, 232), "Tried and left")
+    """The four that are not the mark, and a line for the boat that was not taken, small."""
+    page, pen = new_page((946, 232), "Tried and left")
     for n, (name, (title, words)) in enumerate(LEFT.items()):
         x = 12 + n * 186
         write(pen, (x, 66), title, 16)
@@ -265,6 +273,10 @@ def what_was_left(path, marks):
             page.paste(marks.clean(name + state, 80), (x + m * 86, 80))
         for line, part in enumerate(words.split(": ")):
             write(pen, (x, 184 + 20 * line), part, 14, SOFT)
+    x = 12 + len(LEFT) * 186
+    write(pen, (x, 66), "a line for the boat", 16)
+    page.paste(marks.clean(SCRIBBLE, 80), (x, 80))
+    write(pen, (x, 184), "a tight scribble", 14, SOFT)
     keep(page, path)
 
 
