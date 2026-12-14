@@ -8,21 +8,17 @@
 
 Each suite is read first: a case that is one interaction is drawn in `DrawnStreetMap`; a case that needs the day the generator plans keeps its city, and the header says what the drawn map lacks.
 
-- `tests/test_events_scheduler.gd` (`_CHOICE_CITY_SEED`).
-- `tests/test_route_rules.gd` (`SEED`).
-- `tests/test_walk_siting_spec.gd` (`SEED`, a city from `MapCache`, read by each case it opens): the rule it holds is that a siting reads the walk's own home-street rule, which a drawn city with a home holds exactly.
-- `tests/test_repeatable_day.gd` (`SEED`, `RUN_SEED`, a city from `MapCache`): two walks of one day compared tick by tick, so a realistic walk; the header is read for whether it says why the city is real, and a mock is drawn only if the walk can be made on streets with a route.
-- `tests/test_dawn_ambient.gd` (`SEED`): its map is already drawn, so what is pinned is the dawn's stream seed and not a city; the builder reads whether any case's expected result moves with that seed, and if one does, draws the case's ground so that it does not.
+- `tests/test_route_tree.gd` (`BASE_SEED`, `SEEDS`): its cases loop over a handful of generated cities. Read each for whether it is an exact guarantee swept over cities, which stays a test, or one interaction of the tree's growth, which is drawn.
 
 ## Left on generated cities with a stated reason (not open)
 
 - `tests/test_burnt_door.gd` (`SEED`) and `tests/test_resistance_placement_kinds.gd` (`BURNT_DOOR_CITY_SEED`, `MAST_CITY_SEED`): gentle-otter-amber-finch kept them, the headers saying that where the burnt door can be stood on and where each task's site is picked rest on the fronts, blocks and sidewalks a generator made and the events the day plans there.
+- `tests/test_route_rules.gd` (`SEED`, the line rule alone) and `tests/test_repeatable_day.gd` (`SEED`, `RUN_SEED`): gentle-otter-golden-tapir kept them, the first for the corridor a generated day builds, the second as a realistic walk.
 - `tests/test_camera_start.gd`: gentle-otter-rosy-goose kept it on one fixed seed, since the opening shot plays the tutorial route and ground that `DrawnStreetMap` does not lay; the tutorial route is the generator's guarantee, held by `tests/test_generator.gd`.
 - `tests/test_day13_guard.gd` (`SEED`, `PLACEMENT_SEEDS`, `RUN_SEED`, every case but the guard's walk round a building, which is drawn), `tests/test_checkpoints.gd` (`BASE_SEED`, the wiring case alone) and `tests/test_resistance_neighbor_walks.gd` (its cities and `ROAD_CASES`): gentle-otter-cozy-elk kept them, the headers saying what of the planned day each asks for that a drawn map does not hold.
-- `tests/test_pursuer_on_foot.gd`'s whole encounter is the other item's (`the-whole-encounter-measurement-leaves-test-pursuer-on-foot.md`).
 
 ## Not this item's
 
-`tests/test_route_tree.gd` (`BASE_SEED`, `SEEDS`) is the survivors builder's, as are `tests/fake_route_tree.gd`, `test_closure_planner.gd`, `test_corridor.gd`, `test_route_line_ground.gd`, `test_seals.gd`, `test_city_map_ground.gd`, `test_city_state.gd` and `test_narrow_target_pool.gd`: a pin found in one of them is reported there and not edited here.
+`tests/fake_route_tree.gd`, `test_closure_planner.gd`, `test_corridor.gd`, `test_route_line_ground.gd`, `test_seals.gd`, `test_city_map_ground.gd`, `test_city_state.gd` and `test_narrow_target_pool.gd` are the test audit's (downy-plover): a pin found in one of them is reported there and not edited here.
 
 **Each case is made the way writing-tests makes a realistic mock**: what the case asks of the city is read off a generated one once, and the committed suite holds only the drawn data. A case rewritten shows a mutation of the code it holds failing it (`tools/mutation-run.py`).

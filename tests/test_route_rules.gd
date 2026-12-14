@@ -1,19 +1,27 @@
 extends RefCounted
 ## `RouteSidewalkRule`, `PacingOpeningRule` and `RouteGroundRule`, three of the rules that keep the
 ## day's routes open (the line rule, `RouteLineRule`, has its own suite, and is asked here once, of
-## the home street a real corridor carries). **Why the first two build a city:** each reads the
-## route tree's own geometry (which sidewalk a route is walked along, the beat a pacing man walks),
-## and a stand-in corridor would be the rule's own arithmetic read back to it; the line rule's case
-## here is about what the real corridor carries from the real tree, which no stand-in can say.
-## The one combined suite is for that shared setup: `SEED` on day 5, its route tree and corridor,
-## built once. **The ground rule reads only which tiles a route runs along and what kind of ground
-## each is**, so its cases are one interaction each on a hand-drawn map (`StreetMap.full()` with one
-## block painted alley) under a fake corridor that names the route's tiles.
+## the home street). **Every case is one interaction on a hand-drawn map** (`StreetMap.full()`, with
+## a home and one block painted alley) **under a stand-in corridor** (`FakeCorridor`, or `_Route`
+## for the ground rule) that names the streets and the tiles the routes run along, so no seed is
+## searched for. A walked sidewalk is the one band of a street a route cell stands on
+## (`Corridor.walked_sidewalks()`: `[street, the band's tile rect, its world rect]`); the stand-in
+## corridor names one such band, the south sidewalk of the street north of the alley block, and
+## the cases draw on it. (The corridor also answers the whole street where no route cell stands on
+## either sidewalk, which its own comment calls unreachable today; no case stands on that entry.)
+##
+## **One case keeps a generated city** (`SEED`, day 5, the route tree built once): the line rule's
+## case of the home street asks the corridor the way the game builds it, `Corridor.of(tree)`,
+## which hands the line rule the street the real tree starts in. That link between the corridor and
+## the rule is the guarantee, and the stand-in cannot hold it; it holds on any generated city.
 ##
 ## - **The sidewalk:** the same body on the middle of a sidewalk a route is walked along closes the
 ##   route's line and is refused; on a street no route runs along it is allowed.
+##   A row with no body but a reach over it (the curfew announcement) is refused by the cost of walking
+##   past it alone, and allowed out of its reach; a delivery van alone across the band is refused by
+##   her own body not passing beside it alone, its cost closing no run.
 ## - **The pacing opening:** with a man shouting pacing his beat on a route street, some tile of that
-##   street holds a delivery van that would close the opening his beat leaves, and the rule refuses
+##   street (its whole ground, on a stand-in corridor that only puts the street on the routes) holds a delivery van that would close the opening his beat leaves, and the rule refuses
 ##   it there; with no man there, the same van at the same tile is allowed.
 ## - **The route's ground:** a barricade (a body 62px each way) on the alley a route runs down is
 ##   refused, and the same barricade on the same alley four tiles beside the route stands; an
@@ -29,27 +37,18 @@ extends RefCounted
 ##   sidewalk stands, and on the street she starts on, which the tree does not carry, it is refused
 ##   too; with them not counted, the line rules' ground and the home street's hold, it stands on
 ##   both.
-## - **The home street, in the real corridor:** a burst water main in the middle of the street the
+## - **The home street:** a burst water main in the middle of the street the front
 ##   front door opens onto, whose field crosses both its sidewalks and stops short of the junction
 ##   boxes at its ends, cuts her line from the door and is refused by the line rule; the same burst
-##   in the middle of a street far from every route stands.
+##   in the middle of a street far from the home street stands. Asked once on the stand-in and once
+##   of the corridor a generated day builds.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const SEED := 4249
 const DAY := 5
 const NONE: Array[EventPlan] = []
 
-var _map: CityMap
-var _tree: RouteTree
-var _corridor: Corridor
-
 func run(t: TestRunner) -> void:
-	_map = MapCache.of(SEED)
-	var state := CityState.new()
-	state.begin_day(_map.plans_by_block(), DAY)
-	_map.repaint(state)
-	_tree = RouteTree.for_day(_map, DAY, null)
-	_corridor = Corridor.of(_tree)
 	_test_a_body_closing_a_route_sidewalk_is_refused(t)
 	_test_a_plan_read_once_is_read_again_once_it_moves(t)
 	_test_a_rule_that_read_the_walk_ahead_answers_as_one_asked_cold(t)
@@ -57,154 +56,195 @@ func run(t: TestRunner) -> void:
 	_test_a_body_on_a_routes_ground_off_the_streets_is_refused(t)
 	_test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t)
 	_test_a_lens_over_a_routes_ground_off_the_streets_is_refused(t)
+	_test_a_row_with_no_body_that_is_loud_over_a_route_sidewalk_is_refused(t)
+	_test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t)
+	_test_the_home_street_is_part_of_her_line(t)
 	_test_the_home_street_is_part_of_her_line_in_the_real_corridor(t)
 
-## `def` built at `tile`, given a counted role so it is asked about.
-func _at(id: String, tile: Vector2i) -> EventPlan:
-	var plan := GamePlanBuilder.over(_map).build(Shipped.rows().by_id(id), tile,
+## `id` built at `tile` of `map` as the day builds it, given a counted role so it is asked about.
+static func _at(map: CityMap, id: String, tile: Vector2i) -> EventPlan:
+	var plan := GamePlanBuilder.over(map).build(Shipped.rows().by_id(id), tile,
 			RandomNumberGenerator.new())
 	if plan:
 		plan.give_role(GameEnums.BlockerRole.WALL)
 	return plan
 
-## A tile on a street no route runs along and two blocks or more from every route tile.
-func _far_from_the_routes() -> Vector2i:
-	for segment in _map.street_segments():
-		var rect := segment.tile_rect()
-		var middle := rect.get_center()
-		if _corridor.depth(middle) >= 3 and _map.tile_at(middle) == GameEnums.TileType.ROAD:
-			return middle
-	return Vector2i(-1, -1)
+## A tile of the street north of `ALLEY_BLOCK`, one a route is walked along in the cases below:
+## the route's sidewalk is its south one, `ROUTE_SIDEWALK_ROWS`, one band of 8 tiles by 2.
+const WALKED_STREET_TILE := Vector2i(38, 30)
+## The two tiles of that band, one on each of its rows in one column, where a food cart (a body 14px
+## across, which closes one row of the band and not both) stands alone and two close the band. A
+## delivery van is not used: its body (22px, with her own radius) closes both rows of the band by
+## itself, so no pair of them could say anything about the second one.
+const CART_NORTH := Vector2i(38, 32)
+const CART_SOUTH := Vector2i(38, 33)
+## A tile of the street south of the alley block, the street the pacing case stands on.
+const PACING_STREET_TILE := Vector2i(38, 44)
+
+## The drawn corridor of the first case: the street of `WALKED_STREET_TILE` with a route on its south
+## sidewalk, so that sidewalk is the one walked entry.
+static func _walked_corridor(map: CityMap) -> FakeCorridor:
+	var street := map.street_network().segment_containing(WALKED_STREET_TILE)
+	var tiles: Array[Vector2i] = []
+	var band := Corridor.sidewalk_bands(street.tile_rect(), street.horizontal)[1]
+	for y in range(band.position.y, band.end.y):
+		for x in range(band.position.x, band.end.x):
+			tiles.append(Vector2i(x, y))
+	var streets: Array[Vector3i] = [street.key()]
+	var none: Array[Vector2i] = []
+	return FakeCorridor.new().set_routes(streets, none, tiles)
+
+## **A deliberate stand-in, not a generated day's corridor**: the street of `PACING_STREET_TILE` on
+## the routes with no route cell named at all. `PacingOpeningRule` asks only whether the street is on
+## the routes (`Corridor.depth()` of 0) and then whether a walk survives along the street's whole
+## ground, both sidewalks (`closes_the_street()`), so it reads no walked sidewalk of the corridor and
+## the pacing case needs none; a real band would leave the street's other sidewalk free for any
+## single van and the question would never be refused.
+static func _routed_street_corridor(map: CityMap) -> FakeCorridor:
+	var street := map.street_network().segment_containing(PACING_STREET_TILE)
+	var streets: Array[Vector3i] = [street.key()]
+	var none: Array[Vector2i] = []
+	return FakeCorridor.new().set_routes(streets, none, none)
 
 func _test_a_body_closing_a_route_sidewalk_is_refused(t: TestRunner) -> void:
-	var rule := RouteSidewalkRule.new(_map, _corridor)
-	var walked: Array = _corridor.walked_sidewalks(_map)
-	t.check(not walked.is_empty(), "the day's routes are walked along sidewalks")
-	if walked.is_empty():
-		return
+	var map := _alley_map()
+	var corridor := _walked_corridor(map)
+	var rule := RouteSidewalkRule.new(map, corridor)
+	var walked: Array = corridor.walked_sidewalks(map)
+	t.check(walked.size() == 1, "the day's route is walked along the one sidewalk it stands on (%d)"
+			% walked.size())
 	var band: Rect2i = walked[0][1]
-	var on_it := _at("burst_water_main", band.get_center())
-	var far := _at("burst_water_main", _far_from_the_routes())
-	t.check(on_it != null, "the body stands on a route's sidewalk")
-	if on_it == null or far == null:
-		return
-	t.check(not rule.allows(on_it, band.get_center(), NONE, NONE),
+	var middle := band.get_center()
+	var far := middle + Vector2i(0, CityMap.period() * 3)
+	var on_it := _at(map, "burst_water_main", middle)
+	var away := _at(map, "burst_water_main", far)
+	t.check(on_it != null and away != null, "the body stands on both")
+	t.check(not rule.allows(on_it, middle, NONE, NONE),
 			"a body across the sidewalk a route is walked along is refused")
-	t.check(rule.allows(far, _far_from_the_routes(), NONE, NONE),
+	t.check(rule.allows(away, far, NONE, NONE),
 			"the same body on a street no route runs along is allowed")
 
-## **A plan is read again once it moves**: a delivery van on a walked sidewalk stands alone, and
-## once another van has moved (`EventPlan.stand_where()`) onto the same sidewalk beside it, the two
-## close it and the first is refused. The rule is told the list again after each change, as a draw
-## does at each offer, so what answers the second ask rather than the first is the reading kept of
-## the moved van, which has to be made again at its new version. Each answer is held against a rule
-## built after the change, which has read nothing.
+## **A plan is read again once it moves**: a food cart on the walked sidewalk stands alone, and
+## once another cart has moved (`EventPlan.stand_where()`) onto the same column beside it, the two
+## close the band and the first is refused. The rule is told the list again after each change, as a
+## draw does at each offer, so what answers the second ask rather than the first is the reading kept
+## of the moved cart, which has to be made again at its new version. Each answer is held against a
+## rule built after the change, which has read nothing.
 func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
-	var found := _two_vans_that_close_a_walked_sidewalk()
-	t.check(found.size() == 2, "a pair of tiles on a walked sidewalk where two vans close it")
-	if found.size() != 2:
-		return
-	var candidate := _at("delivery_van", found[0])
-	var far := _at("delivery_van", _far_from_the_routes())
-	var beside := _at("delivery_van", found[1])
-	var kept := RouteSidewalkRule.new(_map, _corridor)
+	var map := _alley_map()
+	var corridor := _walked_corridor(map)
+	var candidate := _at(map, "food_cart", CART_NORTH)
+	var far := _at(map, "food_cart", _far_from_the_routes())
+	var beside := _at(map, "food_cart", CART_SOUTH)
+	var kept := RouteSidewalkRule.new(map, corridor)
 	var list: Array[EventPlan] = [far]
 	kept.reads_among(list)
-	var tile: Vector2i = found[0]
-	t.check(kept.allows(candidate, tile, list, list),
-			"a van stands on the walked sidewalk with the other van far from every route")
+	t.check(kept.allows(candidate, CART_NORTH, list, list),
+			"a cart stands on the walked sidewalk with the other cart far from every route")
 	far.stand_where(beside)
 	kept.reads_among(list)
-	var fresh := RouteSidewalkRule.new(_map, _corridor)
-	t.check(not fresh.allows(candidate, tile, list, list),
-			"a rule built after the move refuses it, the two vans closing the sidewalk")
-	t.check(not kept.allows(candidate, tile, list, list),
-			"and so does the rule that read the other van before it moved")
+	var fresh := RouteSidewalkRule.new(map, corridor)
+	t.check(not fresh.allows(candidate, CART_NORTH, list, list),
+			"a rule built after the move refuses it, the two carts closing the band")
+	t.check(not kept.allows(candidate, CART_NORTH, list, list),
+			"and so does the rule that read the other cart before it moved")
 
 ## **A rule told to read the plans ahead (`read_ahead()`) answers as one that read nothing**: with the
-## second van beside the first the sidewalk is closed and the first is refused, and with it far from
+## second cart beside the first the band is closed and the first is refused, and with it far from
 ## every route it stands; the plan read far away is read again once it moves beside, and read again
 ## once it moves back.
 func _test_a_rule_that_read_the_walk_ahead_answers_as_one_asked_cold(t: TestRunner) -> void:
-	var found := _two_vans_that_close_a_walked_sidewalk()
-	if found.size() != 2:
-		t.check(false, "a pair of tiles on a walked sidewalk where two vans close it")
-		return
-	var candidate := _at("delivery_van", found[0])
-	var other := _at("delivery_van", _far_from_the_routes())
-	var beside := _at("delivery_van", found[1])
-	var tile: Vector2i = found[0]
-	var rule := RouteSidewalkRule.new(_map, _corridor)
+	var map := _alley_map()
+	var corridor := _walked_corridor(map)
+	var candidate := _at(map, "food_cart", CART_NORTH)
+	var other := _at(map, "food_cart", _far_from_the_routes())
+	var beside := _at(map, "food_cart", CART_SOUTH)
+	var rule := RouteSidewalkRule.new(map, corridor)
 	rule.prepare()
 	var with_beside: Array[EventPlan] = [beside]
 	rule.read_ahead(with_beside)
 	rule.reads_among(with_beside)
-	t.check(not rule.allows(candidate, tile, with_beside, with_beside),
-			"the van beside the first, read ahead, still closes the sidewalk with it")
+	t.check(not rule.allows(candidate, CART_NORTH, with_beside, with_beside),
+			"the cart beside the first, read ahead, still closes the band with it")
 	var list: Array[EventPlan] = [other]
 	rule.read_ahead(list)
 	rule.reads_among(list)
-	t.check(rule.allows(candidate, tile, list, list),
-			"the van far from every route, read ahead, leaves it standing")
+	t.check(rule.allows(candidate, CART_NORTH, list, list),
+			"the cart far from every route, read ahead, leaves it standing")
 	other.stand_where(beside)
 	rule.reads_among(list)
-	t.check(not rule.allows(candidate, tile, list, list),
-			"it closes the sidewalk once it has moved beside it, read again at its new place")
-	other.stand_where(_at("delivery_van", _far_from_the_routes()))
+	t.check(not rule.allows(candidate, CART_NORTH, list, list),
+			"it closes the band once it has moved beside it, read again at its new place")
+	other.stand_where(_at(map, "food_cart", _far_from_the_routes()))
 	rule.reads_among(list)
-	t.check(rule.allows(candidate, tile, list, list),
+	t.check(rule.allows(candidate, CART_NORTH, list, list),
 			"and leaves it standing once it has moved back")
 
-## Two tiles of a walked sidewalk where a delivery van stands alone and is refused beside another.
-func _two_vans_that_close_a_walked_sidewalk() -> Array[Vector2i]:
-	var found: Array[Vector2i] = []
-	for entry: Array in _corridor.walked_sidewalks(_map):
-		var band: Rect2i = entry[1]
-		for y in range(band.position.y, band.end.y):
-			for x in range(band.position.x, band.end.x):
-				var at := Vector2i(x, y)
-				var van := _at("delivery_van", at)
-				if van == null or not RouteSidewalkRule.new(_map, _corridor).allows(van, at, NONE, NONE):
-					continue
-				for other_y in range(band.position.y, band.end.y):
-					for other_x in range(band.position.x, band.end.x):
-						var next := Vector2i(other_x, other_y)
-						var beside := _at("delivery_van", next)
-						if next == at or beside == null:
-							continue
-						var among: Array[EventPlan] = [beside]
-						if not RouteSidewalkRule.new(_map, _corridor).allows(van, at, among, among):
-							found.append(at)
-							found.append(next)
-							return found
-	return found
+## **The cost reading, alone**: the sidewalk rule refuses on two readings, what a row's reach costs
+## her walking past it (`closes_the_run`) and what its body physically closes
+## (`closes_a_walked_sidewalk_band`). The curfew announcement has no body (`obstructs_within()` is 0)
+## and a reach of about 190px, so only the cost reading can refuse it: stood on the walked
+## sidewalk it is refused, and stood three blocks away, out of reach of it, it is allowed.
+func _test_a_row_with_no_body_that_is_loud_over_a_route_sidewalk_is_refused(t: TestRunner) -> void:
+	var map := _alley_map()
+	var corridor := _walked_corridor(map)
+	var rule := RouteSidewalkRule.new(map, corridor)
+	var band: Rect2i = corridor.walked_sidewalks(map)[0][1]
+	var middle := band.get_center()
+	var far := middle + Vector2i(0, CityMap.period() * 3)
+	var on_it := _at(map, "curfew_announce", middle)
+	var away := _at(map, "curfew_announce", far)
+	t.check(on_it != null and away != null and on_it.obstructs_within() == 0.0
+			and on_it.counts_against_the_line(),
+			"the announcement stands on both, counts against her line and has no body")
+	t.check(not rule.allows(on_it, middle, NONE, NONE),
+			"a row with no body whose reach covers the walked sidewalk is refused")
+	t.check(rule.allows(away, far, NONE, NONE),
+			"the same row out of reach of it is allowed")
+
+## **The physical reading, alone**: a delivery van's body is 22px, and with her own body (14px) it
+## closes both rows of the 2-tile band in its column, though what its reach costs her
+## (`closes_the_run`, its `line_reach()` of 22px) covers only the tile it stands on. Alone on the
+## walked sidewalk it is refused by the body she cannot pass beside, and out of reach it is allowed.
+func _test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t: TestRunner) -> void:
+	var map := _alley_map()
+	var corridor := _walked_corridor(map)
+	var rule := RouteSidewalkRule.new(map, corridor)
+	var van := _at(map, "delivery_van", CART_NORTH)
+	var away := _at(map, "delivery_van", _far_from_the_routes())
+	var band: Rect2i = corridor.walked_sidewalks(map)[0][1]
+	t.check(van != null and away != null
+			and not RouteSidewalkRule.closes_the_run(map, band, true, [van] as Array[EventPlan]),
+			"the cost of walking past a lone van closes no run")
+	t.check(not rule.allows(van, CART_NORTH, NONE, NONE),
+			"a lone van across the band, her own body counted, is refused")
+	t.check(rule.allows(away, _far_from_the_routes(), NONE, NONE),
+			"the same van out of reach of the band is allowed")
+
+## A tile on a street no route runs along, a street away from the walked one in the cases above.
+static func _far_from_the_routes() -> Vector2i:
+	return WALKED_STREET_TILE + Vector2i(0, CityMap.period() * 3)
 
 func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
-	var rule := PacingOpeningRule.new(_map, _corridor)
+	var map := _alley_map()
+	var corridor := _routed_street_corridor(map)
+	var rule := PacingOpeningRule.new(map, corridor)
+	var street := map.street_network().segment_containing(PACING_STREET_TILE).tile_rect()
+	var man := _at(map, "homeless_yeller", street.get_center())
+	t.check(man != null and man.walks().size() >= 2, "a man shouting paces a beat on the route street")
+	man.give_role(GameEnums.BlockerRole.FRICTION)
+	var around: Array[EventPlan] = [man]
 	var refused_with := 0
 	var allowed_without := 0
-	for entry: Array in _corridor.walked_sidewalks(_map):
-		var band: Rect2i = entry[1]
-		var man := GamePlanBuilder.over(_map).build(Shipped.rows()
-				.by_id("homeless_yeller"),
-				band.get_center(), RandomNumberGenerator.new())
-		if man == null or man.walks().size() < 2:
-			continue
-		man.give_role(GameEnums.BlockerRole.FRICTION)
-		var around: Array[EventPlan] = [man]
-		var segment: StreetNetwork.Segment = entry[0]
-		var street := segment.tile_rect()
-		for y in range(street.position.y, street.end.y):
-			for x in range(street.position.x, street.end.x):
-				var tile := Vector2i(x, y)
-				var van := _at("delivery_van", tile)
-				if van == null or rule.allows(van, tile, around, around):
-					continue
-				refused_with += 1
-				if rule.allows(van, tile, NONE, NONE):
-					allowed_without += 1
-		if refused_with > 0:
-			break
+	for y in range(street.position.y, street.end.y):
+		for x in range(street.position.x, street.end.x):
+			var tile := Vector2i(x, y)
+			var van := _at(map, "delivery_van", tile)
+			if van == null or rule.allows(van, tile, around, around):
+				continue
+			refused_with += 1
+			if rule.allows(van, tile, NONE, NONE):
+				allowed_without += 1
 	t.check(refused_with > 0, "with a man pacing a route street, a van closing his beat's opening is refused (%d tiles)"
 			% refused_with)
 	t.check(allowed_without == refused_with,
@@ -355,22 +395,56 @@ static func _pacing(map: CityMap, from: Vector2i, to: Vector2i) -> EventPlan:
 			map.tile_to_world(from),
 			PackedVector2Array([map.tile_to_world(from), map.tile_to_world(to)]))
 
-func _test_the_home_street_is_part_of_her_line_in_the_real_corridor(t: TestRunner) -> void:
-	var rule := RouteLineRule.new(RouteLineGround.new(_map, _corridor))
+## **The home street is part of her line**: a burst water main in the middle of the street the front
+## door opens onto, whose field crosses both its sidewalks and stops short of the junction boxes at its
+## ends, cuts her line from the door and is refused by the line rule; the same burst in the middle of
+## a street far from the home street stands. The corridor names the home street and no route.
+func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
+	var map := _alley_map()
+	var home_street := ClosurePlanner.home_street(map)
+	var corridor := FakeCorridor.new().set_home_street(home_street.key())
+	var rule := RouteLineRule.new(RouteLineGround.new(map, corridor))
 	var burst := Shipped.rows().by_id("burst_water_main")
-	var home := _tree.street_it_starts_in().tile_rect().get_center()
-	var far := _far_from_the_routes()
-	t.check(far != Vector2i(-1, -1), "there is a street far from every route")
-	var on_the_home_street := EventPlan.new(burst, _map.tile_to_world(home))
-	var off_the_routes := EventPlan.new(burst, _map.tile_to_world(far))
-	var half_a_street := Tuning.STREET_WIDTH * Tuning.TILE_SIZE / 2.0
-	var half_a_block := Tuning.BLOCK_SIZE * Tuning.TILE_SIZE / 2.0
-	t.check(on_the_home_street.counts_against_the_line()
-			and burst.line_reach() > half_a_street - Tuning.TILE_SIZE / 2.0
-			and burst.line_reach() < half_a_block - Tuning.TILE_SIZE / 2.0,
+	var home := home_street.tile_rect().get_center()
+	var far := home + Vector2i(0, CityMap.period() * 3)
+	var on_the_home_street := EventPlan.new(burst, map.tile_to_world(home))
+	var off_the_routes := EventPlan.new(burst, map.tile_to_world(far))
+	t.check(_crosses_the_street_and_stops_short_of_its_boxes(burst, on_the_home_street),
 			"the burst counts against her line, and its field crosses the street but stops short "
 			+ "of the boxes at its ends")
 	t.check(not rule.allows(on_the_home_street, home, NONE, NONE),
 			"in the middle of the home street, cutting her line from the door, it is refused")
 	t.check(rule.allows(off_the_routes, far, NONE, NONE),
+			"in the middle of a street far from the home street it stands")
+
+static func _crosses_the_street_and_stops_short_of_its_boxes(burst: EventDef, plan: EventPlan) -> bool:
+	var half_a_street := Tuning.STREET_WIDTH * Tuning.TILE_SIZE / 2.0
+	var half_a_block := Tuning.BLOCK_SIZE * Tuning.TILE_SIZE / 2.0
+	return plan.counts_against_the_line() \
+			and burst.line_reach() > half_a_street - Tuning.TILE_SIZE / 2.0 \
+			and burst.line_reach() < half_a_block - Tuning.TILE_SIZE / 2.0
+
+## **The corridor the game builds hands the line rule the street she starts in**: on a generated
+## day, `Corridor.of(tree)` carries the tree's home street, and the burst in the middle of it is
+## refused where the same burst far from every route stands.
+func _test_the_home_street_is_part_of_her_line_in_the_real_corridor(t: TestRunner) -> void:
+	var map := MapCache.of(SEED)
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), DAY)
+	map.repaint(state)
+	var tree := RouteTree.for_day(map, DAY, null)
+	var corridor := Corridor.of(tree)
+	var rule := RouteLineRule.new(RouteLineGround.new(map, corridor))
+	var burst := Shipped.rows().by_id("burst_water_main")
+	var home := tree.street_it_starts_in().tile_rect().get_center()
+	var far := Vector2i(-1, -1)
+	for segment in map.street_network().segments():
+		var middle := segment.tile_rect().get_center()
+		if far == Vector2i(-1, -1) and corridor.depth(middle) >= 3 \
+				and map.tile_at(middle) == GameEnums.TileType.ROAD:
+			far = middle
+	t.check(far != Vector2i(-1, -1), "there is a street far from every route")
+	t.check(not rule.allows(EventPlan.new(burst, map.tile_to_world(home)), home, NONE, NONE),
+			"in the middle of the home street the real corridor carries, it is refused")
+	t.check(rule.allows(EventPlan.new(burst, map.tile_to_world(far)), far, NONE, NONE),
 			"in the middle of a street far from every route it stands")
