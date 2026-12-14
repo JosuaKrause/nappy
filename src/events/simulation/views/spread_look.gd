@@ -460,8 +460,9 @@ func _draw_wide_scene(picture: String, canvas: CanvasItem, only := -1,
 	var whole := Rect2(anchor - Vector2(extent.x * 0.5, extent.y), extent)
 	if only <= 0:
 		var shadow := EventPictures.wide_scene_shadow(picture)
-		if not shadow.is_empty() and canvas != event.rim():
-			_drawer.paint(canvas, shadow, whole, Palette.SHADOW)
+		if not shadow.is_empty():
+			if _stands_on(canvas):
+				_drawer.paint(canvas, shadow, whole, Palette.SHADOW)
 		else:
 			# No authored ground-contact art for this axis (only `car_accident` has one either
 			# way) — the shape's own capsule shadow follows the same span as the body, `-half` to

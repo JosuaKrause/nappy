@@ -33,6 +33,9 @@ var scenery_drawer: SceneryDrawer = null
 ## order.
 var filled: Array[PackedVector2Array] = []
 
+## The same outlines by the canvas each was filled on and the time it was then drawn (`filled_on()`).
+var _fills: Array[Dictionary] = []
+
 ## The shadow nodes this drawer has built, in the order built (`shadow_under()`).
 var _shadows: Array[GroundShadow] = []
 
@@ -80,8 +83,26 @@ class InertScenery extends EventScenery:
 		pass
 
 ## Overrides EventDrawer.fill_shadow.
-func fill_shadow(_canvas: CanvasItem, outline: PackedVector2Array) -> void:
+func fill_shadow(canvas: CanvasItem, outline: PackedVector2Array) -> void:
 	filled.append(outline)
+	_fills.append({"canvas": canvas.get_instance_id(), "outline": outline, "pass": _pass_of(canvas)})
+
+## Every canvas a shadow was ever filled on that is still there.
+func shaded() -> Array[CanvasItem]:
+	var canvases: Array[CanvasItem] = []
+	for fill in _fills:
+		var canvas := instance_from_id(int(fill["canvas"])) as CanvasItem
+		if canvas != null and canvas not in canvases:
+			canvases.append(canvas)
+	return canvases
+
+## The shadows `canvas` shows now: the outlines filled the time it was last drawn.
+func filled_on(canvas: CanvasItem) -> Array[PackedVector2Array]:
+	var shown_now: Array[PackedVector2Array] = []
+	for fill in _fills:
+		if fill["canvas"] == canvas.get_instance_id() and fill["pass"] == _pass_of(canvas):
+			shown_now.append(fill["outline"])
+	return shown_now
 
 ## Builds the owner's shadow as a recording node (`tests/recording_ground_shadow.gd`), on the same
 ## terms as the real drawer: none for a drawer with no atlas and none where the library draws

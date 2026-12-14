@@ -100,9 +100,11 @@ his shadow too:
 | How much later he is in view | | 0 to 0.13 s |
 | From in view until he has her, standing still, from the east | 2.40 s | 2.38 s, and from every direction within a tick (0.017 s) |
 
-The thief and the policeman behind him start 0 to 17 px further out as well, and are in view 0 to 0.12 s later. On
-the real streets of 6 seeds, for 330 torn posters, 54 of the men sent start in another place and none is no longer sent
-(`tests/probes/poster_pursuer_starts.gd` with `SEEDS` at 6).
+The thief and the policeman behind him start 0 to 17 px further out as well, and are in view 0 to 0.12 s later.
+
+On the real streets of 6 seeds, 150 torn posters send a policeman, on days 4 to 8. None of the 150 is lost; 54 start
+elsewhere, each from the same direction and 5 to 12 px further out. The other 180 torn posters, on later days, send a
+guard, who starts where he did (`tests/probes/poster_pursuer_starts.gd` with `SEEDS` at 6).
 
 ## What it costs
 

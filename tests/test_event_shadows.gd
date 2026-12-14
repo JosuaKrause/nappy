@@ -5,7 +5,9 @@ extends RefCounted
 ## rectangle) stays a polygon its look fills. Which pictures a look draws is
 ## `tests/test_event_views.gd`'s, and how the node draws its ovals is `tests/test_ground_shadow.gd`'s;
 ## this suite hands each event a recording drawer, which builds a node that remembers what it was
-## cast (`tests/recording_ground_shadow.gd`), lets real frames draw it and reads that.
+## cast (`tests/recording_ground_shadow.gd`), lets real frames draw it and reads that. The lost day's
+## copy of an event (`LossCauseCopy`) is built as it is, since what it must not show is decided by the event's look
+## and the canvas the copy hands it.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
@@ -24,6 +26,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_vehicles_oval_stays_on_the_ground(t)
 	await _test_a_modelled_man_casts_his_own_long_shadow(t)
 	await _test_a_copy_of_its_picture_puts_no_shadow_down(t)
+	await _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t)
+	await _test_the_far_guard_walks_off_over_his_shadow(t)
 
 ## An atlas with the pages an event is drawn from held, or null while one is not wanted.
 func _atlas() -> AtlasLibrary:
@@ -99,32 +103,93 @@ func _test_a_modelled_man_casts_his_own_long_shadow(t: TestRunner) -> void:
 	atlas.release(&"events")
 
 ## **An event's picture copied to another canvas brings no shadow with it**: the halo traces the body, and the
-## lost day's picture of what ended it (`LossCauseCopy`) stands over the shadow the event still casts.
-## Asked of a man drawn from a model, of one drawn by hand and of a barrier, whose shadow is a polygon, with a
-## shadow node and without one. Each look is made round a fake event.
+## lost day's picture of what ended it (`LossCauseCopy`) stands over the shadow the event still casts. Asked
+## of **every row the catalogue draws in the world**, so that a look which puts its shadow down a way of its own
+## is asked too, lying across the street and along it, with a shadow node and without one. A shadow is filled
+## (`EventDrawer.fill_shadow()`) or painted in the shadow's color (the crash's own picture of it). The copy is
+## made as `LossFocus` makes it, from the halo of the event's lit rim.
 func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
-	for id: String in ["policeman_giving_chase", "alley_robbery", "roadblock"]:
-		for as_polygons: bool in [false, true]:
-			var atlas := _atlas()
-			atlas.use_polygon_shadows(as_polygons)
-			var row := Shipped.rows().by_id(id)
-			var event := FakeEvent.new()
-			var drawer := RecordingEventDrawer.new(atlas)
-			var look := event.look_for(row, drawer)
-			look.stand_as(BodyStance.new(row, Vector2.ZERO, false, false, event.heading))
-			look.stand_its_shadow()
-			var named := "%s, %s" % [id, "as polygons" if as_polygons else "with a shadow node"]
-			t.check((drawer.shadow_of(event) == null) == as_polygons, "%s: the rig is as it says" % named)
-			var copy := Node2D.new()
-			copy.draw.connect(func() -> void: look.draw_body(copy))
-			t.add_child(copy)
-			await DrawnEvent.frames(t)
-			t.check(not drawer.shown_on(copy).is_empty(), "%s: the copy shows its picture" % named)
-			t.check(drawer.filled.is_empty(),
-					"%s: and fills no shadow (%d)" % [named, drawer.filled.size()])
-			copy.free()
-			event.free()
-			atlas.release(&"events")
+	for as_polygons: bool in [false, true]:
+		var named := "as polygons" if as_polygons else "with a shadow node"
+		var atlas := _atlas()
+		atlas.use_polygon_shadows(as_polygons)
+		var events: Array[EventInstance] = []
+		for row in Shipped.rows().all():
+			if row.look().is_drawn_in_the_world():
+				for vertical: bool in [false, true]:
+					events.append(DrawnEvent.build(t, row, vertical, atlas))
+		await DrawnEvent.frames(t)
+		var copies: Array[LossCauseCopy] = []
+		for event in events:
+			event.source().rim().set_strength(EntityHalo.MAX_ALPHA, Color.WHITE)
+			copies.append(LossCauseCopy.new(event.source().rim().held_halo(), DrawnEvent.AT))
+			t.add_child(copies.back())
+		await DrawnEvent.frames(t)
+		var shown: Array[String] = []
+		var shadowed: Array[String] = []
+		for i in events.size():
+			var id := events[i].row_id()
+			var drawer := DrawnEvent.drawer_of(events[i])
+			for canvas: CanvasItem in [copies[i].get_child(0), events[i].source().rim().held_halo()]:
+				var pictures := drawer.shown_on(canvas)
+				if not pictures.is_empty() and id not in shown:
+					shown.append(id)
+				var painted := pictures.any(func(drawn: Dictionary) -> bool:
+						return drawn["colour"] == Palette.SHADOW)
+				if (painted or not drawer.filled_on(canvas).is_empty()) and id not in shadowed:
+					shadowed.append(id)
+			copies[i].free()
+			events[i].free()
+		for id: String in ["policeman_giving_chase", "alley_robbery", "roadblock", "car_accident"]:
+			t.check(id in shown, "%s: the copy shows the picture of '%s'" % [named, id])
+		t.check(shadowed.is_empty(), "%s: no copy of any of %d rows puts a shadow down (%s)"
+				% [named, shown.size(), shadowed])
+		atlas.release(&"events")
+
+## **What a look draws on nodes of its own keeps its shadow in play** (`SpreadLook.Slice`,
+## `RoadblockLook.RoadblockBand`): the slices of a barrier, a café, a protest and a roadblock fill the ground
+## under them, and the band the shadow of each of the two guards posted at it.
+func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner) -> void:
+	var atlas := _atlas()
+	for id: String in ["barricade", "cafe_tables", "protest", "roadblock"]:
+		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
+		var under_slices := 0
+		var under_guards := 0
+		for canvas in DrawnEvent.drawer_of(instance).shaded():
+			var filled := DrawnEvent.drawer_of(instance).filled_on(canvas).size()
+			under_slices += filled if canvas is SpreadLook.Slice else 0
+			under_guards += filled if canvas is RoadblockLook.RoadblockBand else 0
+		t.check(under_slices > 0, "'%s' has its shadow under its slices" % id)
+		t.check(id != "roadblock" or under_guards == 2,
+				"and each guard posted at it has his (%d)" % under_guards)
+		instance.free()
+	atlas.release(&"events")
+
+## **The far guard walks off over his own shadow** (`RoadblockLook.FarGuard`), once the guard on her side has
+## chased her, been shaken off and walks away.
+func _test_the_far_guard_walks_off_over_his_shadow(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var where := WhereSheIs.nowhere()
+	var row := Shipped.rows().heated(Shipped.rows().by_id("roadblock"), EventDef.HEAT_HUNTS_LEVEL)
+	var roadblock := DrawnEvent.build(t, row, false, atlas, null, DrawnEvent.AT, Vector2.RIGHT, where)
+	await DrawnEvent.frames(t)
+	where.tell(DrawnEvent.AT + Vector2(0.0, row.notice_within() - 10.0))
+	for tick in int((row.pursuit().warns_for() + 1.0) / STEP):
+		roadblock.step(STEP)
+	for tick in int(10.0 / STEP):
+		if roadblock.is_on_its_way_out():
+			break
+		where.tell(roadblock.global_position + Vector2(0.0, 300.0), Vector2.INF, null, true)
+		roadblock.step(STEP)
+	where.tell(where.at())
+	await DrawnEvent.frames(t)
+	var walking := DrawnEvent.shown(roadblock).filter(func(drawn: Dictionary) -> bool:
+			return drawn["canvas"] is RoadblockLook.FarGuard)
+	t.check(walking.size() == 1, "the far guard walks off on a node of his own (%d)" % walking.size())
+	t.check(walking.size() == 1 and DrawnEvent.drawer_of(roadblock).filled_on(walking[0]["canvas"]).size() == 1,
+			"over his own shadow")
+	roadblock.free()
+	atlas.release(&"events")
 
 ## The picture `instance` stands in on its own canvas.
 func _stood(instance: EventInstance) -> String:
