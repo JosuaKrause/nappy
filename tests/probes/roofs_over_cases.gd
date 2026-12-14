@@ -23,12 +23,14 @@ extends Node
 ## - `census`: **everything the city and the day stand on the ground, asked what a building takes of
 ##   it**: she is moved over the whole map so that each part of it streams in, and for every kind
 ##   of thing met the widest reach of its picture into a lot it stands beside or behind is kept, as
-##   is whether its own feet were ever inside a lot (`census-*.txt`). Nothing is photographed, so it
+##   is whether its own feet were ever inside a lot (`census.txt`). What nobody can say is said: a kind
+##   that was met and drew nothing is `not measured`, and the rows and props no spot had any of are
+##   `never met`. Nothing is photographed, so it
 ##   runs headless, with the events and the crowd on. `ROOFS_CATCH=<part of a kind>` has it stop at
 ##   the first thing of that kind a building takes `CATCH_FROM` px or more of in her view, and save
 ##   the street round it as it stands (`caught-*.png`); that one needs a window.
-## - `rows`: for every row of the catalogue that can end the day or drive into her, how wide its picture is and the most
-##   of it a building can take (`rows.txt`): placed, its feet stand at a tile's centre, 16px from a lot;
+## - `rows`: for every row of the catalogue, how wide its picture is and the most of it a building can
+##   take, `danger` beside those that can end the day or drive into her (`rows.txt`): placed, its feet stand at a tile's centre, 16px from a lot;
 ##   moving, they come as near a wall as its body reaches, and no nearer.
 
 const CHASERS: Array[String] = ["door_guard", "robber_giving_chase", "van_guard_giving_chase",
@@ -346,36 +348,61 @@ func _plan(city: City) -> void:
 	# At the corner, her feet just south of the front and the pram north-west of them.
 	_cases.append(Case.new("corner", Vector2(east, low.end.y - 24.0)) \
 			.with_her(Vector2(east + 18.0, low.end.y + 8.0), Vector2(-1.0, -1.0)))
-	# A fire along the front: its flames are the event's own picture, drawn from the sidewalk.
-	_cases.append(Case.new("fire", Vector2(low.get_center().x, low.end.y - 20.0),
-			Vector2(150.0, 120.0)).with_the_event("burning_building",
-			Vector2(low.get_center().x, low.end.y + 16.0)))
-	_plan_the_alley(city)
+	_plan_a_fire(city)
+	_plan_a_passage(city, "alley-her", Tuning.ALLEY_WIDTH_TILES)
+	_plan_a_passage(city, "archway-her", 1)
 	_plan_her_home(city)
 	_plan_a_street_door(city)
 	_plan_the_station(city)
 
-## An alley, one tile between two lots: a lorry wider than it and a person, and her in it.
-func _plan_the_alley(city: City) -> void:
+## The fire the game sites along a front: on the frontage lane of a real sidewalk, where it burns the
+## whole facade, its flames on the wall line and its feet half a tile south of it. The narrowest front
+## that qualifies, so that all of it is in the picture.
+func _plan_a_fire(city: City) -> void:
+	var map := city.map()
+	var front := Rect2()
+	for building in city.buildings():
+		var lot := _lot_of(building)
+		if building.is_power_station() or building.columns() < 4 \
+				or lot.position.y < MAP_EDGE_CLEARANCE \
+				or front.has_area() and front.size.x <= lot.size.x:
+			continue
+		var open := true
+		for col in building.columns():
+			open = open and map.pavement_inward(map.world_to_tile(Vector2(
+					building.column_centre_x(col), lot.end.y + 16.0))) == Vector2i.UP
+		if open:
+			front = lot
+	if not front.has_area():
+		push_error("no front with a sidewalk along all of it")
+		return
+	var foot := map.tile_to_world(map.world_to_tile(
+			Vector2(front.get_center().x + 1.0, front.end.y + 16.0)))
+	_cases.append(Case.new("fire", Vector2(front.get_center().x, front.end.y - 50.0),
+			Vector2(front.size.x + 40.0, 180.0)).with_the_event("burning_building", foot))
+
+## Her in a passage `tiles` wide between two lots, the pram turned at its west wall: an alley is
+## `Tuning.ALLEY_WIDTH_TILES`, the archway out of a courtyard is one.
+func _plan_a_passage(city: City, name_of_it: String, tiles: int) -> void:
 	var map := city.map()
 	for a in city.buildings():
 		for b in city.buildings():
 			var west := _lot_of(a)
 			var east := _lot_of(b)
 			if not is_equal_approx(west.end.y, east.end.y) \
-					or not is_equal_approx(east.position.x - west.end.x, Building.TILE):
+					or not is_equal_approx(east.position.x - west.end.x, tiles * Building.TILE):
 				continue
 			var tall := minf(west.size.y, east.size.y)
 			var mouth := Vector2(west.end.x + Building.TILE * 0.5, west.end.y)
 			if tall < 64.0 or not map.is_walkable(map.world_to_tile(mouth + Vector2.UP * 16.0)) \
 					or not map.is_walkable(map.world_to_tile(mouth + Vector2.UP * 112.0)):
 				continue
-			_cases.append(Case.new("alley-lorry", mouth + Vector2.UP * 56.0, Vector2(120.0, 120.0)) \
-					.with_a(LORRY, mouth + Vector2.UP * 12.0, 52.0, _atlas, Color(0.75, 0.8, 0.7)) \
-					.with_a(PERSON, mouth + Vector2.UP * 68.0, 14.0, _atlas))
-			_cases.append(Case.new("alley-her", mouth + Vector2.UP * 56.0, Vector2(120.0, 120.0)) \
-					.with_her(mouth + Vector2.UP * 44.0, Vector2.LEFT))
+			var from_the_wall := minf(22.0, tiles * Building.TILE * 0.5)
+			_cases.append(Case.new(name_of_it, Vector2(west.end.x + tiles * Building.TILE * 0.5,
+					mouth.y - 56.0), Vector2(150.0, 120.0)) \
+					.with_her(Vector2(west.end.x + from_the_wall, mouth.y - 44.0), Vector2.LEFT))
 			return
+	push_error("no passage %d tiles wide" % tiles)
 
 ## Her in the notch her street door stands in: as she steps out, and turned at its side wall.
 func _plan_her_home(city: City) -> void:
@@ -505,30 +532,34 @@ func _count_what_stands(city: City) -> void:
 			kind = "crowd " + ("car" if (node as CrowdAgent).picture_box().size.x > 30.0 else "walker")
 			picture = (node as CrowdAgent).picture_box()
 		elif node is SpreadLook.Slice:
-			kind = "event, one slice of a long picture"
+			kind = "event %s, one slice of it" % _row_of_a_slice(node)
+			picture = _drawn_by(node)
 		elif node is Prop:
 			var prop := node as Prop
 			kind = "city prop " + (Prop.Kind.keys()[prop.kind()] as String).to_lower()
-			if prop.kind() in [Prop.Kind.TREE, Prop.Kind.STREET_TREE]:
-				var size := TreePictures.street_tree_size(prop.variant()) \
-						if prop.kind() == Prop.Kind.STREET_TREE \
-						else TreePictures.drawn_size(prop.variant(), prop.scale_factor())
-				picture = Rect2(node.global_position - Vector2(size.x * 0.5, size.y), size)
+			picture = _drawn_by(node)
 		else:
-			# The rest is asked only where its feet are: its picture is not its own to tell.
 			var script: Script = node.get_script()
-			kind = "city " + (script.get_global_name() if script != null \
-					and script.get_global_name() != &"" else StringName(node.get_class()))
+			kind = "city " + (String(script.get_global_name()) if script != null \
+					and script.get_global_name() != &"" else node.get_class())
+			if node == city.home_door():
+				kind = "city her street door"
+			picture = _drawn_by(node)
 			if node is ClosureMarker:
 				kind += " " + (ClosureMarker.Piece.keys()[int(node.get("_piece"))] as String).to_lower()
-		_met[kind] = int(_met.get(kind, 0)) + 1
+		if not _met.has(kind):
+			_met[kind] = false
+		# Nothing can be taken of what has not drawn yet, and such a thing was not measured.
+		if not picture.has_area():
+			continue
+		_met[kind] = true
 		var feet := node.global_position
 		var most := _taken_of(picture, feet.y)
 		if not _catch.is_empty() and kind.contains(_catch) and most.size.x >= CATCH_FROM \
 				and _is_in_view(picture.grow(40.0)):
 			_caught = [kind, picture]
 			return
-		if most.has_area():
+		if most.size.x >= 0.5:
 			var share := most.get_area() / picture.get_area()
 			var known: Array = _taken.get(kind, [0, 0, 0.0, Vector2.ZERO])
 			if share > float(known[2]):
@@ -551,13 +582,42 @@ func _report_the_census() -> void:
 			line += " at most %dx%d px of %s (%d%%) at %s" % [most[0], most[1], most[4],
 					roundi(float(most[2]) * 100.0), most[3]]
 		else:
-			line += " nothing"
+			line += " nothing" if _met[kind] else " not measured: it drew nothing while it was near"
 		if _inside.has(kind):
 			line += "; feet inside a lot, %.1fpx north of its south edge, at %s" % [
 					float(_inside[kind]), _inside_at[kind]]
 		_report.append(line)
 		print("ROOFS_CENSUS ", line)
+	for id in _never_met():
+		_report.append("%-34s never met" % id)
 	_write("census.txt", _report)
+
+## The rows of the catalogue, the men who step out of something, and the kinds of prop no spot of this
+## run had any of.
+func _never_met() -> PackedStringArray:
+	var missing := PackedStringArray()
+	var ids: Array[String] = CHASERS.duplicate()
+	for row in CatalogueRows.every():
+		if not ids.has(row.id()):
+			ids.append(row.id())
+	ids.sort()
+	for id in ids:
+		if not _met.has("event " + id) and not _met.has("event " + id + " waiting"):
+			missing.append("event " + id)
+	for kind: String in Prop.Kind.keys():
+		if not _met.has("city prop " + kind.to_lower()):
+			missing.append("city prop " + kind.to_lower())
+	return missing
+
+## What `node` drew itself, as the renderer has it, in the world: its picture, and its shadow where it
+## draws that with the picture. Empty for what has drawn nothing yet.
+func _drawn_by(node: Node2D) -> Rect2:
+	return node.global_transform * RenderingServer.debug_canvas_item_get_rect(node.get_canvas_item())
+
+func _row_of_a_slice(slice: Node2D) -> String:
+	var held: WeakRef = slice.get("_look")
+	var look := held.get_ref() as SpreadLook
+	return look.event.row_id() if look != null else "gone"
 
 # ------------------------------------------------------------------- rows ---
 
@@ -567,9 +627,7 @@ func _list_the_rows() -> void:
 	for id: String in CHASERS:
 		rows.append(Shipped.rows().by_id(id))
 	for row in rows:
-		if not (row.ends_the_day() or row.drives()):
-			continue
-		var line := "%-22s" % row.id()
+		var line := "%-22s %-6s" % [row.id(), "danger" if row.ends_the_day() or row.drives() else ""]
 		for vertical: bool in [false, true]:
 			var box := EventFootprints.drawn_box_of(row, vertical)
 			if not box.has_area():

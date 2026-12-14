@@ -1505,9 +1505,9 @@ one figure a slice, a wide scene one
 - `SceneryResidency` prepares the view plus an offscreen margin and frees distant ground,
   water, shadow and decal chunks beyond a wider boundary. Buildings keep their identity,
   collision and poster-frontage facts; window patterns, roof layers and retained drawing are
-  reconstructed from fixed seeds and current state on return. A building frees its separately
-  parented roof objects and their rotor children on eviction, then restores their roof-foot
-  placement in the shared entity layer on return. Props and closure markers retain
+  reconstructed from fixed seeds and current state on return. A building frees its roof
+  objects, which are its children, and their rotors on eviction and stands them at their feet on
+  its roof again on return. Props and closure markers retain
   placement facts and release renderer commands. The residency asks each of them through the
   `SceneryResidence` it is composed of, since a building, the home door and a scenery sprite
   share no class below `Node2D`. Shared atlas pages and ground composition stay

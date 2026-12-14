@@ -339,8 +339,6 @@ var _pram_shadow: GroundShadow = null
 ## is read wherever she stands, and a building she stands beside or behind draws over everything she
 ## is drawn with (docs/CITY.md, "Rendering"): the baby's cue stands `BABY_CUE_ASIDE` out from the pram.
 var _marks: Node2D = null
-## Where the pram was drawn on the frame `_marks` last drew, which the baby's cue stands beside.
-var _drawn_pram_offset := Vector2.ZERO
 
 ## Her own ground shape, which the debug overlay draws as her shadow's outline.
 func shape() -> GroundShape:
@@ -1234,12 +1232,11 @@ func _draw() -> void:
 		_draw_mother(drawn)
 		_draw_pram(drawn)
 
-	_drawn_pram_offset = pram_offset
 	_marks.queue_redraw()
 
 ## Her marks, on `_marks` over everything she is drawn with.
 func _draw_marks() -> void:
-	_draw_baby_cue(_marks, _drawn_pram_offset)
+	_draw_baby_cue(_marks, _pram_offset)
 	_draw_alert(_marks)
 
 ## The source texture supplies the complete body geometry, including the stride and its small bob.
