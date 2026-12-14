@@ -12,6 +12,9 @@ reduction to the game's size.
 For each of the five views it writes the coat (`body`), in greys for the game to tint, and everything
 else (`trim`), drawn over it: `walker_<view>_<layer>_<walk>_<0 to 7>.png` and
 `walker_<view>_<layer>_stand.png`. Every picture is one canvas with the body over one pixel of it.
+
+`--check-mirror` writes nothing that is kept: it renders the three views the game mirrors for the west as
+the model truly looks from there, and prints how far each is from the mirrored picture.
 """
 
 import argparse
@@ -45,6 +48,9 @@ STANDING = {
 }
 # The views from behind, whose hair covers the ears and reaches the collar.
 BEHIND = ("back", "back_diagonal")
+
+# The views the game mirrors for the west.
+MIRRORED = ("side", "front_diagonal", "back_diagonal")
 
 # How far the near foot stands ahead of the body, and the other one behind it, in the game's pixels.
 FEET_APART = 0.6
@@ -133,8 +139,29 @@ class Studio:
             part.hide_render = view not in BEHIND
 
     def picture(self, view, frame, out, name):
-        """One picture of the pose keyed at `frame`: the coat and the trim, at the game's size."""
-        self.rig.rotation_euler = Euler((0.0, 0.0, self.walker.heading(view)))
+        """Writes one picture of the pose keyed at `frame`: the coat and the trim, at the game's size."""
+        for layer, small in self.seen(view, self.walker.heading(view), frame, out).items():
+            self.walker.save(out / f"walker_{view}_{layer}_{name}.png", small)
+
+    def off_the_mirror(self, view, frame, out):
+        """How far the mirrored picture of `view` is from the model headed the other way, whose near leg is
+        the one that was far: the largest difference of a pixel, of 255, and how many pixels differ by over 8.
+        The other leg is in the same pose half a cycle on."""
+        east = self.seen(view, self.walker.heading(view), frame, out)
+        own = dict(self.own)
+        limbs = {part.name: part for part in own if part.name.endswith((".L", ".R"))}
+        for name, part in limbs.items():
+            self.own[part] = own[limbs[name[:-1] + ("R" if name.endswith("L") else "L")]]
+        # A heading turned about the line from the viewer: the model faces south at a quarter turn less.
+        west = self.seen(view, 2.0 * self.walker.heading("front") - self.walker.heading(view), frame + 4, out)
+        self.own = own
+        apart = np.concatenate([np.abs(east[layer][:, ::-1] - west[layer]).max(axis=2).ravel() for layer in east])
+        return float(apart.max() * 255.0), int((apart * 255.0 > 8.0).sum())
+
+    def seen(self, view, heading, frame, out):
+        """The coat and the trim of the pose keyed at `frame`, at the game's size, with the model at `heading`
+        and the head it has in `view`."""
+        self.rig.rotation_euler = Euler((0.0, 0.0, heading))
         self.show_head(view)
         self.scene.frame_set(frame)
         scratch = out / "pass.png"
@@ -143,12 +170,11 @@ class Studio:
         # One ray a pixel, so that no pixel holds a mixture of two marks.
         self.dress(self.marks, 1, 0.01)
         coat, trim = self.walker.layers(seen, self.walker.rendered(self.scene, scratch), SCALE)
-        for layer, pixels in (("body", coat), ("trim", trim)):
-            small = reduced(pixels, SCALE)
-            solid = np.argwhere(small[..., 3] > 0.0)
-            if not len(solid):
-                raise SystemExit(f"{view} {name}: the {layer} is empty")
-            self.walker.save(out / f"walker_{view}_{layer}_{name}.png", small)
+        made = {"body": reduced(coat, SCALE), "trim": reduced(trim, SCALE)}
+        for layer, small in made.items():
+            if not small[..., 3].any():
+                raise SystemExit(f"{view}, frame {frame}: the {layer} is empty")
+        return made
 
     def fits(self, frames):
         """Stops when a point of the figure falls outside the canvas in any view of the poses keyed."""
@@ -166,6 +192,7 @@ def main():
     )
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--view", action="append", help="one view alone (repeatable; every view)")
+    parser.add_argument("--check-mirror", action="store_true", help="compare the mirrored views instead")
     options = parser.parse_args(given)
     out = options.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -180,10 +207,18 @@ def main():
         walker.key_walk(studio.rig, FRAMES)
         walker.check_feet(studio.scene, studio.rig, list(walker.VIEWS), FRAMES)
         studio.fits(FRAMES)
+        if options.check_mirror:
+            for view in MIRRORED:
+                for frame in range(FRAMES // 2):
+                    most, many = studio.off_the_mirror(view, frame, out)
+                    print(f"mirror: {walk} {view} {frame}: at most {most:.0f} of 255, {many} pixels over 8")
+            continue
         for view in views:
             for frame in range(FRAMES):
                 studio.picture(view, frame, out, f"{walk}_{frame}")
 
+    if options.check_mirror:
+        return
     walker.TABLE.clear()
     walker.TABLE.update(STANDING)
     # The near leg is at the start of the cycle and the other half a cycle on.

@@ -37,6 +37,14 @@ canvas with the point in its middle column holds them. 170 pictures: five views,
 two walks of eight and one standing. Two runs into empty folders give the same files byte for byte
 (Blender 5.2.5).
 
+**The west is the east mirrored, and the mirrored picture is the true one.** Nothing on the model is on
+one side only, the light comes from neither side, and the leg and the sleeve that are darker are the far
+ones. `walkers.py --check-mirror` renders the model headed west, south-west and north-west, with the
+other leg forward, and compares. The walk posed by hand differs in at most 5 pixels a picture, along
+its edges. The library's differs in 66 to 127 of 1092, all shifts of less than a pixel: its body was
+measured swaying a degree or two further to one side than to the other, and no difference shows with the
+two side by side.
+
 The crowd's atlas page goes from 272 by 218 pixels to 522 by 490: from 39 KB to 197 KB as a file, and
 from 0.2 MB to 1.0 MB in memory.
 
