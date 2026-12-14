@@ -11,6 +11,13 @@ so that the two stand on one street.
 Daylight only; no dusk, and no caret over the truck. In the clip it drives straight ahead. That it reads as a fire truck is the
 builder's own judgment, and the player's to make.
 
+## The two views in play
+
+**The game shows this truck heading east or west and no other way.** Only the burning building calls it in, the fire stands
+only against a building north of its sidewalk, and the truck drives along that street, from the west or from the east, to the curb. So
+the first two columns of `sheet.png` are what the player meets. The other six directions are drawn because the game holds
+pictures for them.
+
 ## What is in the folder
 
 Everything but `render.png` is in the game's own pixels, at the size on screen or enlarged in hard pixels.
@@ -18,8 +25,10 @@ Everything but `render.png` is in the game's own pixels, at the size on screen o
 - `sheet.png`: the eight directions on the game's road, five times enlarged, today's above and the new one below, each
   beside one of the crowd's cars.
 - `street.png`: one crossing at the size on screen, with the new truck going four ways and with today's, among the same cars and
-  people. The game has one truck at a time.
+  people, for its size and style. The game has one truck at a time, and it drives only east or west, in the lane beside
+  the fire's sidewalk.
 - `parked.png`: at the curb on the fire's side, where it stands for the rest of the day, with the modelled police car.
+  That car is there only to compare the two models: the fire is on day 3 and the police car patrols from day 4, so they never meet.
 - `driving.webp`: driving east and south-west at its 190 pixels a second, the body riding its bob over still wheels.
 - `lamps.png`: the bar on the cab, **A** red and **B** blue.
 - `parts.png`: the body and the wheels as the game would hold them, and put together at rest and risen a pixel.
@@ -68,6 +77,9 @@ three short marks, and the gray ladder along the top.
 
 ## What differs from today's
 
+The white, the silver and the red bar depart from the queue's item, which has each vehicle's colors and lights under "What
+stays". They are from the player's photos of the toy, and are picks open to the player's overturn.
+
 - **The cab is white over red**, with a windshield in two halves across the whole front. Today's is red all over.
 - **The bar on the cab is red and lies across it.** Today's is one blue lamp at one side of the roof. `lamps.png` has both colors.
 - **The ladder is light gray with dark gaps between its rungs**, and reaches from the tail to the cab's bar. From the side
@@ -75,8 +87,8 @@ three short marks, and the gray ladder along the top.
 - **The end is a silver panel with two brake lamps.** Today's is red with gray lines and brake lamps in the body's own red.
 - **The two windows along the box are gone**: there are lockers in their place, and the wooden ladder on the right.
 - **The side is seen from above**, as the crowd's cars are: 39 pixels high where today's is 34, and 60 long in both.
-- **From the front and behind it is 57 and 56 pixels high where today's is 40**, since the one camera shows the whole of its 58
-  pixels of length. It hides that much more of what stands behind it. In the diagonals it is 60 by 54 to 56, where today's is 49 by 42.
+- **From the front and behind, not in play, it is 57 and 56 pixels high where today's is 40**, since the one camera shows the whole of its 58
+  pixels of length. In the diagonals it is 60 by 54 to 56, where today's is 49 by 42.
 - **The tires stand under the body.** Today's stick out beyond both flanks in the front and the rear view, so it is 28 wide there for today's 30.
 - **All eight directions are pictures of their own**, for the wooden ladder: a mirrored picture would be wrong in 75 to 107
   of about 2,100 pixels.
@@ -99,17 +111,25 @@ longer sink into the body.
 - **Pictures**: 16 of the truck and 8 shadows, where today has 10. Before the atlas trims them that is 203 KiB and 113 KiB
   in memory, where today's are 88 KiB. The game's packer was not run.
 - **Canvases**: 64 by 42 for the side (today 62 by 36), 66 by 62 for the diagonals (56 by 50), 34 by 62 for the ends (34 by 50).
+- **The two directions in play**: 4 pictures of 42 KiB and 2 shadows of 28 KiB, where today's side takes 17 KiB, mirrored for the other way.
 - **The road showing through a pixel inside the truck**: none at rest and at most 11 percent with the body risen, seen from the
   front. Going south-east and south-west one pixel of road shows under the end of the ladder that stands out over the tail, which is the road behind it.
 - **The clip** repeats without a jump, which makes it up to 1 percent off the truck's own speed.
 
 ## Where it is better than today's, and where it is worse
 
-- Better: from the front and from behind it is a fire truck and not a red block: the white cab, the bar and the ladder carry it.
-- Better: its front tells from its back at a glance. Today both are red with a gray ladder and the blue lamp in the same place.
+From the side, which is what the game shows:
+
+- Better: the white cab, the bar and the ladder say at a glance what it is and which end is its front. Today's reads as a red van
+  with a dark strip on its roof.
+- Better: it stands among the crowd's cars as one of them, with their line and their shadow.
 - Worse: less of it is red. The white, the silver and the wood take much of the side.
 - Worse: today's blue lamp, a mark the player knows it by, is gone in A.
-- Worse: on a street seen end on it is as tall as a car and a third, and covers more of the traffic behind it.
+- Worse: it is 5 pixels higher than today's, and hides that much more of what stands behind it.
+
+In the views that are not in play it is no red block from the front and from behind, and its two ends differ, where today's are much
+alike. Seen end on it is 57 pixels to a crowd car's 35, as tall as a car and nearly two thirds.
+
 - In the finest render a few short stray lines stand over the front wheel and at the turntable, a fault of Blender's line
   tool. At the game's size they cannot be made out.
 
