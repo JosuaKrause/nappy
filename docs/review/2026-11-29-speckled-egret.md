@@ -4,7 +4,9 @@
 bubble over her head against the thing it is about. Each is one command on seed 4242 (`tools/shot.sh`
 takes a screenshot burst out of the same run; `tools/run.sh` plays it with the same dev flags and no
 walk script, `--invincible` to wait as long as you like). The walks are the ones the evidence under
-`docs/evidence/speckled-egret-signs-2026-11-29/` was taken with (its README names each frame):
+`docs/evidence/speckled-egret-signs-2026-11-29/` was taken with (its README names each frame), all but the
+chalk mark's: its frames there show a mark the game no longer has, so that line's walk is the one of
+`docs/evidence/olive-elk-paper-boat-in-game-2026-12-14/`, whose `before-after.png` shows the bubble:
 
 - The chalk mark with its "?" (day 6, the mark in the alley south of her): `tools/shot.sh out.png 3.2 --seed 4242 --day 6 --invincible --walk 1.2s5p`
 - Walking wide of a noise, the sound lines beside the thing under the amber caret (day 3, west; the pigeons first): `tools/shot.sh out.png 14 --seed 4242 --day 3 --invincible --force construction 1 --walk 12@270@ --press snapshot_burst 0.3 --quit-when-still 2`
