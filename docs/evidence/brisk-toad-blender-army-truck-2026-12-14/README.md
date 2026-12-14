@@ -35,7 +35,7 @@ Footprint: 13 files, 2.9 MB.
 
 Source revision: today's drawings, the other vehicles, the cars, the people, the tiles and the scripts these run are the
 ones at `ea4ea88045150bc9871170d4de3c9ec846c08ae8`; the two scripts are the ones beside this file, reachable through
-`refs/pull/NUMBER/head`. Blender 5.2.5 LTS, with no window. The scripts run others from their own evidence folders, so a
+`refs/pull/2326/head`. Blender 5.2.5 LTS, with no window. The scripts run others from their own evidence folders, so a
 sparse checkout needs all of `docs/evidence/`. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
