@@ -1,0 +1,125 @@
+{
+ "he is so many pixels high": {
+  "Today": {
+   "east": 43,
+   "south-east": 43,
+   "south": 43,
+   "south-west": 43,
+   "west": 43,
+   "north-west": 43,
+   "north": 43,
+   "north-east": 43
+  },
+  "New": {
+   "east": 43,
+   "south-east": 43,
+   "south": 43,
+   "south-west": 43,
+   "west": 43,
+   "north-west": 43,
+   "north": 41,
+   "north-east": 43
+  }
+ },
+ "in pixels of the game": {
+  "walk": {
+   "a foot slides in a step": {
+    "east and west": 8.0,
+    "the diagonals": 14.6,
+    "north and south": 19.0
+   },
+   "ground one picture is held for": 6.8,
+   "steps a second": {
+    "at 100 px a second": 3.7,
+    "at 130 px a second": 4.81
+   }
+  },
+  "jog": {
+   "a foot slides in a step": {
+    "east and west": 0.0,
+    "the diagonals": 8.8,
+    "north and south": 12.4
+   },
+   "ground one picture is held for": 15.2,
+   "steps a second": {
+    "at 130 px a second": 2.14
+   }
+  },
+  "sprint": {
+   "a foot slides in a step": {
+    "east and west": 0.0,
+    "the diagonals": 7.4,
+    "north and south": 10.4
+   },
+   "ground one picture is held for": 10.8,
+   "steps a second": {
+    "at 130 px a second": 3.0
+   }
+  }
+ },
+ "clips": {
+  "run-straight.webp": {
+   "pixels a second": 130.6,
+   "ground a cycle": {
+    "1. Today": 32.0,
+    "2. New": 85.3
+   }
+  },
+  "run-diagonal.webp": {
+   "pixels a second": 129.3,
+   "ground a cycle": {
+    "1. Today": 32.9,
+    "2. New": 90.5
+   }
+  },
+  "jog-or-sprint.webp": {
+   "pixels a second": 129.4,
+   "ground a cycle": {
+    "1. A": 117.3,
+    "2. B": 88.0
+   }
+  },
+  "walk-straight.webp": {
+   "pixels a second": 100.0,
+   "ground a cycle": {
+    "1. Today": 32.0,
+    "2. New": 53.3
+   }
+  },
+  "walk-diagonal.webp": {
+   "pixels a second": 99.8,
+   "ground a cycle": {
+    "1. Today": 33.9,
+    "2. New": 54.3
+   }
+  },
+  "leaving.webp": {
+   "pixels a second": 130.6,
+   "ground a cycle": {
+    "1. Today": 32.0,
+    "2. A": 51.2,
+    "3. B": 128.0
+   }
+  },
+  "holding-straight.webp": {
+   "pixels a second": 100.0,
+   "ground a cycle": {
+    "1. Today": 32.0,
+    "2. New": 53.3
+   }
+  },
+  "holding-diagonal.webp": {
+   "pixels a second": 101.0,
+   "ground a cycle": {
+    "1. Today": 33.9,
+    "2. New": 54.3
+   }
+  },
+  "chase.webp": {
+   "he is behind her by, px": [
+    41.1,
+    130.0
+   ]
+  }
+ }
+}
