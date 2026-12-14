@@ -65,6 +65,5 @@ stands there.
   traffic's way for a whole chase. One that notices her with any of its body on a junction drives on
   until it is clear of the box (`EventInvestigation._stands_in_a_junction()`). A test on a hand-made
   straight route away from junctions cannot see this; the case is one interaction, so **writing-tests**
-  asks for a mocked city that holds a junction box. `tests/test_pursuer_on_foot.gd` still runs it on
-  generated maps (`_test_an_investigating_car_never_stops_in_a_junction_box`, seeds 4242, 90210 and
-  314159) until gentle-otter's rewrite of the seed-pinned suites converts it.
+  asks for a mocked city that holds a junction box. `tests/test_pursuer_on_foot.gd` runs it on
+  drawn lanes through junctions (`_test_an_investigating_car_never_stops_in_a_junction_box`).
