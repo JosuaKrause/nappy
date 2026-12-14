@@ -51,10 +51,10 @@ VIEWS = {
 # same for the stroller, whose pixel is the ground under the middle between its wheels.
 HER_CANVAS = {
     "side": ((33, 48), (17, 44)),
-    "front_diagonal": ((25, 53), (12, 44)),
+    "front_diagonal": ((26, 53), (13, 44)),
     "front": ((18, 53), (9, 44)),
-    "back_diagonal": ((25, 53), (12, 44)),
-    "back": ((18, 53), (9, 44)),
+    "back_diagonal": ((26, 53), (13, 44)),
+    "back": ((18, 54), (9, 45)),
 }
 STROLLER_CANVAS = {
     "side": ((37, 38), (22, 30)),
