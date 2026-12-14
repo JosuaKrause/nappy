@@ -14,6 +14,9 @@ carrying the baby are not modelled. The player has not judged the run.
 - `mother-walk.webp`, `mother-turn.webp`, `mother-run.webp`, and the same three of the father: one walk before and
   after, at the size on screen. First each of the eight directions for 0.9 seconds, then once round in a second and a
   stop, then each direction at a run.
+- `wheels.webp`: the stroller's wheels going west, at a walk and then at a run, four times the size on screen. It is the
+  one clip with the wheels as they roll now; in the six above they have four pictures and turn by the road they truly
+  cover, which hardly shows at that size.
 - `sheet.png`: the game's pictures laid together as the game draws them, three times as large, a row each for standing,
   two pictures of the walk and two of the run, from east round by south. The mother's five rows, then the father's.
 - `wheels-under-the-shoes.png` and `bar-above-the-hood.png`: the two things only the player decides, each with three
@@ -67,6 +70,13 @@ tools/record.sh --out street.mp4 -- --seed 4242 --day 1 --spawn arterial --paren
 uv run python clips.py --before before.mp4 --after after.mp4 --from 0.3 --to 8.6 --out mother-walk.webp
 uv run python clips.py --before before.mp4 --after after.mp4 --from 8.6 --to 11 --out mother-turn.webp
 uv run python clips.py --before before.mp4 --after after.mp4 --from 10.8 --to 17.4 --out mother-run.webp
+```
+
+`wheels.webp` is from the same run of the mother at `409343a69b2640e6eb4a302aa2ddeff27cb0f759`:
+
+```sh
+ffmpeg -i street.mp4 -vf "select='between(t,4.7,5.4)+between(t,13.6,14.2)',setpts=N/60/TB,fps=30,crop=130:100:565:305,scale=520:400:flags=neighbor" \
+  -c:v libwebp -loop 0 -quality 60 wheels.webp
 ```
 
 The run logs of the two versions are the same line for line, but for the version, the times and the size of the pages: the number of draws in view is the same at every entry.
