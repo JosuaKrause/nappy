@@ -158,7 +158,7 @@ static func _chargers_of(rows: EventCatalogue) -> Dictionary:
 	return found
 
 ## The rows whose picture is drawn on the building they stand against rather than on the sidewalk
-## they are sited on: the fire on its facade (`FireLook._draw_fire()`), and the burnt building
+## they are sited on: the fire on its facade (`BuildingFire`), and the burnt building
 ## it leaves (`CityFronts.mark_the_burnt_frontage()`).
 const _DRAWN_ON_A_BUILDING: Array[String] = ["burning_building", "burnt_shell"]
 
