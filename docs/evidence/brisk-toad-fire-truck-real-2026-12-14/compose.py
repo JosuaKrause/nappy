@@ -14,6 +14,7 @@ was drawn; `numbers.json` has what was measured.
 import argparse
 import importlib.util
 import json
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -39,18 +40,29 @@ SIDE, TURNED = ((70, 48), (35, 45)), ((74, 78), (37, 70))  # a cell, and where t
 ADDS = [
     ("axles", "east", "Two axles at the rear"),
     ("stripes", "east", "A white stripe between two amber ones"),
-    ("basket", "east", "The basket over the tail, the ladder turned round"),
+    ("turned", "east", "The ladder turned round, its tip at the tail"),
     ("nested", "east", "Three ladders, one in the other"),
     ("white", "east", "The ladder's rails white"),
-    ("roof", "east", "The gray mats and the white box on the cab"),
+    ("roof", "east", "The cab's raised roof, its mats, box and fans"),
     ("gear", "east", "Two floodlights and a yellow roll on the box"),
     ("hubs", "east", "Bright hubs"),
+    ("windows", "east", "Three windows a side, where there were two"),
+    ("doors", "east", "Seams, handles and grab rails of the doors"),
+    ("jacks", "east", "The legs that fold out"),
+    ("hoses", "west", "Folded hoses beside the ladder"),
+    ("mirrors", "south-west", "Mirrors"),
+    ("bumpers", "south-west", "A hose and two lamps on the bumper"),
     ("tail", "north-west", "The amber band across the end"),
+    ("masts", "north-west", "White lamps on the cab's rear corners"),
 ]
 LEFT_OUT = [
+    ("basket", "east", "A cage at the ladder's tip"),
+    ("ten", "east", "Ten slanted bars a side, C"),
     ("shutters", "west", "Silver shutters on the left side"),
     ("lamps", "east", "Red lamps on the corners of the cab's roof"),
     ("fenders", "east", "A silver edge round the wheels' arches"),
+    ("bars", "east", "The inner ladders' bars too"),
+    ("open", "east", "The ladders open between their rungs"),
 ]
 
 
@@ -107,7 +119,7 @@ def adds(path, now, without):
     times, gap, head, label = 6, 10, 48, 40
     wide = TURNED[0][0] * times
     blocks = [ADDS[n : n + 2] for n in range(0, len(ADDS), 2)]
-    tall = [max((SIDE if d != "north-west" else TURNED)[0][1] for _n, d, _w in block) * times for block in blocks]
+    tall = [max((SIDE if d in ("east", "west") else TURNED)[0][1] for _n, d, _w in block) * times for block in blocks]
     size = (4 * (wide + gap) + 3 * gap, head + sum(h + label for h in tall) + gap)
     page, pen = ladder.titled(size, "What each thing adds: with it at the left, and the truck without it at the right")
     top = head
@@ -122,15 +134,14 @@ def adds(path, now, without):
     kit.keep(page, path)
 
 
-def bars(path, rows):
-    """The ladder's railings, for the player to choose from."""
+def one_above_the_other(path, rows):
+    """Trucks one above the other, each with what it is, heading east and west."""
     gap, side, large = 10, 150, (SIDE[0][0] * 10, SIDE[0][1] * 10)
     size = (side + 2 * (large[0] + gap) + SIDE[0][0] * ZOOM + gap, gap + len(rows) * (large[1] + gap))
     page, pen = ladder.titled(size, "")
-    for row, (letter, words, truck) in enumerate(rows):
+    for row, (words, truck) in enumerate(rows):
         top = gap + row * (large[1] + gap)
-        kit.writer(44)(pen, (14, top + large[1] // 2 - 26), letter, "lm")
-        kit.writer(22)(pen, (14, top + large[1] // 2 + 16), words, "lm")
+        kit.writer(22)(pen, (14, top + large[1] // 2), words, "lm")
         for column, direction in enumerate(("east", "west")):
             picture, scene = enlarged(truck, direction, 10)
             page.paste(picture, (side + column * (large[0] + gap), top))
@@ -141,14 +152,15 @@ def bars(path, rows):
 def left_out(path, now, also):
     """What was tried and is not on the truck: the truck as it is, above, and with it, below."""
     gap, label, large = 10, 40, (SIDE[0][0] * 8, SIDE[0][1] * 8)
-    head = 48 + label
-    size = (3 * (large[0] + gap) + gap, head + 2 * (large[1] + gap))
+    head, high = 48, label + 2 * (large[1] + gap)
+    size = (3 * (large[0] + gap) + gap, head + high * math.ceil(len(LEFT_OUT) / 3))
     page, pen = ladder.titled(size, "Tried and left out: the truck as it is, above, and with it, below")
-    for column, (name, direction, words) in enumerate(LEFT_OUT):
-        kit.writer(22)(pen, (gap + column * (large[0] + gap), 58), words)
+    for n, (name, direction, words) in enumerate(LEFT_OUT):
+        left, top = gap + n % 3 * (large[0] + gap), head + n // 3 * high
+        kit.writer(22)(pen, (left, top + 10), words)
         for row, truck in enumerate((now, also[name])):
             made = enlarged(truck, direction, 8)[0]
-            page.paste(made, (gap + column * (large[0] + gap), head + row * (large[1] + gap)))
+            page.paste(made, (left, top + label + row * (large[1] + gap)))
     kit.keep(page, path)
 
 
@@ -185,10 +197,10 @@ def colored(picture):
 
 
 def compared(approved, now, only_wheels):
-    """Each direction before and now. `only_wheels` is the truck with nothing new but its wheels and the stripes, the
-    lowest of which covers the top of the arches. So a pixel of the ladder, the basket or the roof that is cut into the
-    wheels' picture, which stays still while the body rides its bob, shows as a difference, and one of the stripes as a
-    colored pixel."""
+    """Each direction before and now. `only_wheels` is the truck with nothing new but its wheels and what stands before
+    them: the stripes, the lowest of which covers the top of the arches, the legs, the doors, the windows and the
+    mirrors. So a pixel of the ladder, the gear or the roof that is cut into the wheels' picture, which stays still
+    while the body rides its bob, shows as a difference, and one of the stripes as a colored pixel."""
     found = {}
     for direction in police.WAYS:
         old, new = ladder.whole(approved, direction), ladder.whole(now, direction)
@@ -218,20 +230,20 @@ def main():
         Truck(runs / "approved", "Approved"),
         Truck(runs / "now", "Improved"),
     )
-    eight, ten = Truck(runs / "bars-8", "Eight bars"), Truck(runs / "bars-10", "C, ten bars")
     sheet(out / "sheet-straight.png", [today, approved, now], police.STRAIGHT)
     sheet(out / "sheet-aslant.png", [today, approved, now], police.ASLANT)
     beside_the_photos(out / "beside-the-photos.png", [approved, now])
     adds(out / "what-each-adds.png", now, {name: Truck(runs / f"without-{name}", name) for name, *_rest in ADDS})
     left_out(out / "left-out.png", now, {name: Truck(runs / f"also-{name}", name) for name, *_rest in LEFT_OUT})
-    bars(out / "bars.png", [("A", "six bars", now), ("", "eight bars", eight), ("C", "ten bars", ten)])
+    flat = Truck(runs / "flat", "Flat")
+    one_above_the_other(out / "flat-and-full.png", [("Plain boxes", flat), ("Modelled", now)])
     slid_out(out / "slid-out.png", runs / "slid")
-    six = Truck(runs / "now", "A, six bars")
-    ladder.parked(out / "parked.png", [six, ten, approved], options.today)
-    clip = [today, Truck(runs / "approved", "Before"), Truck(runs / "now", "A"), Truck(runs / "bars-10", "C")]
+    ladder.parked(out / "parked.png", [now, approved], options.today)
+    clip = [today, Truck(runs / "approved", "Before"), Truck(runs / "now", "Now")]
     numbers = {
         "each direction": compared(approved, now, Truck(runs / "wheels", "wheels")),
         "the clip": ladder.driving(out / "driving.webp", clip, times=1),
+        "the clip of the plain boxes": ladder.driving(out / "flat-and-full.webp", [flat, now], times=1),
     }
     (out / "numbers.json").write_text(json.dumps(numbers, indent=1) + "\n", encoding="utf-8")
 
