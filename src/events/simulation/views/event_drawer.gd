@@ -1,7 +1,8 @@
 class_name EventDrawer
 extends RefCounted
-## What an event's look paints its pictures through: one call per picture of the `events` atlas
-## group, told which canvas, which picture and where. `stand()` stands a picture on its foot (a
+## What an event's look paints its pictures through: one call per picture, told which canvas, which
+## picture and where. The pictures are the `events` atlas group's, and the `buildings` group's where a
+## fire burns behind what stands out from a wall (a fire escape, a portico). `stand()` stands a picture on its foot (a
 ## figure, a vehicle, a segment or an end post of a spread, a café table, a flame);
 ## `paint()` lays one into a rectangle (a wide scene's contact shadow, a checkpoint's gate and hut);
 ## `paint_band()` lays the part of a wide scene that falls in one slice's band; `paint_faded()` lays a

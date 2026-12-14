@@ -651,6 +651,7 @@ static func _under_door(building: Building, col: int, map: CityMap) -> bool:
 ## drawer to paint (`tests/recording_event_drawer.gd`) on real frames, burns in every window of that
 ## building and in no other place: one burning window over each that the building draws, none on a
 ## column another building's roof covers, and none farther past the wall's end than its smoke leans.
+## What stands out from the wall, a fire escape or a portico, is drawn last, so it stands over the fire.
 ##
 ## **Then the dawn after it shows that building burnt** — *"the building is what needs to be burnt,
 ## not an object next to the building"* — through `City.start_day()`, the way a real morning
@@ -680,6 +681,8 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 	var nothing_behind: Array[Vector2i] = []
 	var wrong_windows: Array[Vector2i] = []
 	var spilled: Array[Vector2i] = []
+	var burnt_over: Array[Vector2i] = []
+	var stood_over := {}
 	var at_a_lot_end := 0
 	for tile: Vector2i in sites:
 		var behind := _building_at(city, tile + Vector2i.UP)
@@ -711,6 +714,17 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 			wrong_windows.append(tile)
 		if past_the_end:
 			spilled.append(tile)
+		# The last pictures it draws, against what stands out from that wall, each on its foot.
+		var shown := DrawnEvent.shown(fire)
+		var overlays := facade.standing_out()
+		for i in overlays.size():
+			var entry := shown[shown.size() - overlays.size() + i]
+			stood_over[overlays[i].shows()] = true
+			if entry.kind != &"stand" or entry.picture != String(overlays[i].shows()) \
+					or not (RecordingEventDrawer.foot_about(entry, fire) + fire.global_position) \
+							.is_equal_approx(facade.foot() + overlays[i].foot()):
+				burnt_over.append(tile)
+				break
 	for fire: EventInstance in fires.values():
 		fire.free()
 	t.check(nothing_behind.is_empty(),
@@ -721,6 +735,11 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 	t.check(wrong_windows.is_empty(),
 			"every window the building draws burns and nothing else does (%d are wrong, first %s)"
 			% [wrong_windows.size(), wrong_windows.slice(0, 3)])
+	t.check(burnt_over.is_empty(),
+			"a fire escape and a portico are drawn last, over the fire (%d are not, first %s)"
+			% [burnt_over.size(), burnt_over.slice(0, 3)])
+	t.check(stood_over.has(Building.CIVIC_PORTICO) and stood_over.size() > 1,
+			"and fronts with each of them burned (%s)" % [stood_over.keys()])
 	t.check(spilled.is_empty(),
 			"the flames stay on the burning building's own facade (%d spill over, first %s)"
 			% [spilled.size(), spilled.slice(0, 3)])

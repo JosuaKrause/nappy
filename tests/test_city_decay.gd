@@ -24,6 +24,7 @@ func run(t: TestRunner) -> void:
 	_test_sacks_wait_for_the_curve_then_alleys_before_fronts(t)
 	await _test_boarded_storefronts_and_windows_shutter(t)
 	await _test_a_burnt_building_shows_nothing_intact(t)
+	await _test_a_tall_window_burns_out_tall(t)
 	await _test_ambient_shuttering_waits_for_the_curve(t)
 	await _test_storefront_variants_use_seeded_bags(t)
 
@@ -267,6 +268,44 @@ func _test_a_burnt_building_shows_nothing_intact(t: TestRunner) -> void:
 	t.check(windows > 0 and shops > 0 and doors > 0,
 			"burnt windows, shops and doors were drawn to ask about (%d, %d, %d)"
 			% [windows, shops, doors])
+
+## **A burnt window has the size of the one that burned**: a front is drawn lived in and then burnt, and
+## where its windows were tall each is drawn burnt tall, and where they were not none is. Counted over
+## both, a tall front burnt short would pass.
+func _test_a_tall_window_burns_out_tall(t: TestRunner) -> void:
+	var fronts: Array[RecordingFrontDrawer] = []
+	var buildings: Array[Building] = []
+	for i in 12:
+		var building := Building.new()
+		var front := RecordingFrontDrawer.new()
+		var atlas := AtlasLibrary.new()
+		building.equip(atlas, RoofDrawer.new(atlas), front)
+		building.stand_on(Rect2i(), Vector2(128.0, 128.0), 0, GameEnums.BlockPurpose.RESIDENTIAL, 96.0)
+		building.position = Vector2(9000.0 + i * 173.0, 9100.0 + i * 61.0)
+		t.add_child(building)
+		building.residence().set_resident(true)
+		building.show_condition(Building.Condition.LIVED_IN)
+		buildings.append(building)
+		fronts.append(front)
+	await UI.frames(t, 2)
+	var were_tall: Array[int] = []
+	for i in buildings.size():
+		were_tall.append(fronts[i].pictures().count(Building.WINDOW_TALL_DARK)
+				+ fronts[i].pictures().count(Building.WINDOW_TALL_LIT))
+		buildings[i].show_condition(Building.Condition.BURNT)
+	await UI.frames(t, 2)
+	var tall_fronts := 0
+	for i in buildings.size():
+		var drawn := fronts[i].pictures()
+		var windows := (buildings[i].wall_tiles() - 1) * buildings[i].columns()
+		tall_fronts += int(were_tall[i] > 0)
+		t.check(drawn.count(Building.WINDOW_TALL_BURNT) == were_tall[i]
+				and drawn.count(Building.WINDOW_BURNT) == windows - were_tall[i],
+				"%d tall windows of %d burn out tall (%d) and the others do not (%d)" % [were_tall[i],
+				windows, drawn.count(Building.WINDOW_TALL_BURNT), drawn.count(Building.WINDOW_BURNT)])
+		buildings[i].free()
+	t.check(tall_fronts > 0 and tall_fronts < buildings.size(),
+			"tall fronts and others were burnt (%d of %d tall)" % [tall_fronts, buildings.size()])
 
 func _test_ambient_shuttering_waits_for_the_curve(t: TestRunner) -> void:
 	var any_shuttered_late := false

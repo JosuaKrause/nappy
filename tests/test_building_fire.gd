@@ -17,6 +17,10 @@ const HIGHEST := 8
 ## between its two faded ends on a front of two tiles.
 const LEAST_SMOKE := 22.0
 
+## What is left of the smoke at an end of it at the most: nothing at the height of the wall's head, and a little at
+## the picture's own foot, which is under it.
+const FADED := 0.2
+
 ## How far the burning hole's foot reaches to each side of where it stands, off its pictures.
 const HOLE_WEST := 23.0
 const HOLE_EAST := 21.0
@@ -26,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_the_front_of_the_clip_burns_as_in_the_clip(t)
 	_test_every_front_burns_in_every_window(t)
 	_test_every_wall_has_smoke_over_it(t)
+	_test_every_part_of_the_smoke_fades_at_both_its_ends(t)
 	_test_the_roof_burns_where_nothing_stands(t)
 	_test_a_covered_column_parts_the_fire(t)
 	_test_the_loops_run_round_and_out_of_step(t)
@@ -183,6 +188,47 @@ static func _dark_over_the_wall(fire: BuildingFire, head: float, cols: int) -> f
 				dark += 1.0
 				break
 	return dark
+
+## **Every part of the smoke is drawn from one end of it to the other**: along its foot and along its top,
+## its first corner and its last are where it has faded away. A part that begins or ends in full strength has
+## lost its end, and shows as an upright cut where it meets the next; along the foot, since the smoke leans
+## away from the cut as it rises. On every width, with the roof burning in its middle, beside equipment, or
+## nowhere, so that a part is met at each place in the strip it can begin at.
+func _test_every_part_of_the_smoke_fades_at_both_its_ends(t: TestRunner) -> void:
+	var cut: Array[String] = []
+	var most_parts := 0
+	for cols in range(2, WIDEST + 1):
+		var aside: Array[Vector2i] = []
+		for col in range(floori(cols * 0.25), ceili(cols * 0.75)):
+			aside.append(Vector2i(col, 1))
+		for front: Array in [["no hole", _front(cols, 3, 1)], ["a hole", _front(cols, 3)],
+				["a hole aside", _front(cols, 3, 4, -1, false, false, [], aside)]]:
+			# The first and the last corner of each part along its foot and along its top, with what is left of
+			# the smoke there. The parts of one front start at pictures of their own.
+			var parts := {}
+			var ends := {}
+			for smoke in BuildingFire.new(front[1] as BuildingFacade).smoke():
+				parts[smoke.picture_at(0)] = true
+				for i in smoke.outline().size():
+					var corner := smoke.outline()[i]
+					if not is_equal_approx(corner.y, smoke.rect().position.y) \
+							and not is_equal_approx(corner.y, smoke.rect().end.y):
+						continue
+					var edge: Array = ends.get_or_add([smoke.picture_at(0), roundi(corner.y)],
+							[INF, 1.0, -INF, 1.0])
+					if corner.x < edge[0]:
+						edge[0] = corner.x
+						edge[1] = smoke.shares()[i]
+					if corner.x > edge[2]:
+						edge[2] = corner.x
+						edge[3] = smoke.shares()[i]
+			most_parts = maxi(most_parts, parts.size())
+			for edge: Array in ends.values():
+				if edge[1] > FADED or edge[3] > FADED:
+					cut.append("%d tiles with %s, from %d to %d (%.2f, %.2f)" % [cols, front[0], edge[0], edge[2], edge[1], edge[3]])
+	t.check(cut.is_empty(), "no part of the smoke has lost an end (%d have, first %s)"
+			% [cut.size(), cut.slice(0, 3)])
+	t.check(most_parts == 5, "up to five parts stand over one wall (%d)" % most_parts)
 
 ## The hole in the roof never stands on equipment: it moves aside, and with no room left nothing burns
 ## on the roof. A roof of one row and a front of two tiles have none.

@@ -5,7 +5,7 @@ Evidence for the entry crisp-toad: the fire the player said yes to as `clip-2.we
 met in a run of day 3, beside the fire it takes the place of.
 
 **Claim.** The fire of the game looks as that clip does at the size on screen, on a narrow front, the widest, one of shops
-and a civic one, and at dusk. It is drawn anew ten times a second where the old one was on every frame. It blends 1.8 to 3.8
+and a civic one, and at dusk. It is drawn anew ten times a second where the old one was on every frame. It blends 1.5 to 2.7
 times the area.
 **Limits.** Nothing here was run on a phone. The frame times are from a busy desktop and say only that no large cost
 appeared there. The run's walker is a development rig with a target added to it, not a player.
@@ -26,17 +26,18 @@ Footprint: 10 files, 3.1 MB.
 ## What it costs
 
 Counted off what the event tells its drawer to paint, on fronts of the shipped city, with as much of the fire in view as fits.
-Areas are in screens, 1 being all the camera shows.
+Areas are in screens, 1 being all the camera shows. A picture counts its rectangle, and a part of the smoke the leaning outline it
+is cut to, which is what is blended. `tools/test.sh probes/crisp_toad_fire_cost.gd` counts the new fire again.
 
 | Front | Pictures, before | after | Area, before | after | of that, smoke |
 |---|---|---|---|---|---|
-| 2 tiles wide, 3 high, a fire escape | 5 | 10 | 0.04 | 0.15 | 0.08 |
-| 3 wide, 1 high | 8 | 7 | 0.06 | 0.16 | |
-| 8 wide, 3 high | 21 | 26 | 0.16 | 0.34 | 0.18 |
-| 8 wide, 3 high, two fire escapes (the run above) | 21 | 30 | 0.16 | 0.40 | 0.18 |
-| 8 wide, 2 high, shops | 21 | 21 | 0.16 | 0.38 | 0.18 |
-| 8 wide, 5 high | 21 | 42 | 0.16 | 0.48 | |
-| 22 wide, 2 high | 57 | 42 | 0.39 | 0.72 | 0.50 |
+| 2 tiles wide, 3 high, a fire escape | 5 | 10 | 0.04 | 0.10 | 0.03 |
+| 3 wide, 1 high | 8 | 7 | 0.06 | 0.11 | 0.05 |
+| 8 wide, 3 high | 21 | 26 | 0.16 | 0.25 | 0.09 |
+| 8 wide, 3 high, two fire escapes (the run above) | 21 | 30 | 0.16 | 0.31 | 0.09 |
+| 8 wide, 2 high, shops | 21 | 21 | 0.16 | 0.29 | 0.09 |
+| 8 wide, 5 high | 21 | 42 | 0.16 | 0.39 | 0.09 |
+| 22 wide, 2 high | 57 | 42 | 0.39 | 0.58 | 0.36 |
 
 - **The atlas page** of the events is 1357 by 1449 pixels where it is 1190 by 1254 without the 96 pictures of the fire: 7,681
   KiB of memory for 5,829, 32 percent more. Both are baked with the modelled policeman on the page. The pictures are 1,396 KiB of
@@ -55,9 +56,16 @@ Areas are in screens, 1 being all the camera shows.
 
   The renderer's time differs more between runs than between the two fires. The 18 further draw calls are the pieces of the smoke, whose ends fade
   and which are therefore polygons and not plain pictures.
-- **The area is the number to watch on a phone**, since it is blended on every frame. Smoke is the largest part, 0.50 of
-  0.72 screens on the widest front, so if it is too dear, thinner smoke is the first thing to take away: every second strip over
-  the wall, then the rest of it. Nothing is cut.
+- **The area is the number to watch on a phone**, since it is blended on every frame. What could go first depends on the
+  building. On the widest, smoke is the largest part, 0.36 of 0.58 screens, and thinner smoke is the first thing to take away. On
+  eight tiles, which are seven fronts in ten, the windows are about half, 0.12 of 0.25 on three floors, and the smoke a third, so
+  thinner smoke gives back less; there a cut that counts takes flames from the windows. Nothing is cut.
+
+## How far it is seen past its wall
+
+On the 1,884 fronts of 16 cities the fire can be put on, by the same probe, no flame passes the wall's east end and smoke does: that
+of a door in the last column by up to 15 pixels, of the roof's fire where equipment has moved it aside by 14, of the last shop by
+13, of the strip over the wall by 12, and of the last window by 5.
 
 ## Making it again
 

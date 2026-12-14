@@ -294,7 +294,8 @@ func _lay_a_part(west: float, east: float, turn: float, foot: float, starts_at: 
 				Vector2(band.x + _LEAN * (foot - top), top), Vector2(band.y + _LEAN * (foot - top), top),
 				Vector2(band.y + _LEAN * (foot - bottom), bottom),
 				Vector2(band.x + _LEAN * (foot - bottom), bottom)])
-		var strip := west - turn
+		# The strip that holds the part's west edge, also where `turn` is before the strip's own beginning.
+		var strip := west - fposmod(turn, _STRIP)
 		while strip < leaning[1].x:
 			var from := maxf(strip, west)
 			var shown := PackedVector2Array([Vector2(from, top), Vector2(strip + _STRIP, top),
