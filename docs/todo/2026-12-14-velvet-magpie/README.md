@@ -8,6 +8,8 @@ priority: next
 
 **Context.** Today a thing's ground shape is written by hand in its row: `GroundShape` (`src/ground_shape.gd`) is a point, a band (a spine with a rounding, which a car or a fence is) or a rectangle (a building's lot), and the body of a row (`BodySpec`, `docs/EVENTS.md`, "Solid things are solid") is that shape, both for its shadow and for the ground it closes. A shape that changes opens or closes a path, so the guarantees of the **balance** and **city** skills (every day winnable, the routes redundant) hold for any change; that is why nothing changes before the comparison is shown.
 
+**Compared already** (the record brisk-toad-calm-puffin, the pictures in `docs/evidence/brisk-toad-boxy-delivery-truck-2026-12-14/`, `blocks.png`): the two modelled delivery vans, the police car and the crowd's car. Each is lower than the mother's model, so the cut takes nothing off them, and a plain box as long and as wide stands for each outline to within 13%. **The outline in place of the delivery van's circle would open the sidewalk the van shuts on day 1:** on a street from west to east today's circle leaves her 26 pixels where she needs 28, so she has to cross; the outline would leave her 34, and she would walk past. So taking the outline there is a change to what the van does, and the player chooses a shape knowing it.
+
 **Items.**
 1. [the-outline-beside-todays-shape.md](the-outline-beside-todays-shape.md).
 
