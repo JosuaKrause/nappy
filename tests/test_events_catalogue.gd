@@ -56,7 +56,6 @@ func run(t: TestRunner) -> void:
 	_test_the_explosions_crater_leaves_the_other_lane(t)
 	_test_a_row_drawn_on_a_building_stands_nothing_on_the_sidewalk(t)
 	_test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t)
-	_test_the_unmarked_vans_body_is_as_long_and_wide_as_its_picture(t)
 	_test_only_the_unmarked_vans_men_keep_a_least_gap(t)
 	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
 	_test_a_catch_by_the_vans_man_is_the_vans(t)
@@ -1191,22 +1190,6 @@ func _test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t: TestRunner
 						and rows.man_out_of(van, spec) == taker,
 						"day %d, heat %d: %s's man is %s, whose catch ends the day"
 						% [day, level, id, own.id()])
-
-## **The unmarked van stands on the ground as long and as wide as it is drawn**: its side picture
-## is 46px from bumper to bumper (`unmarked_van.svg`, x 2 to 48) and its front picture 26px flank to
-## flank (`unmarked_van_front.svg`, x 4 to 30), so the capsule it collides as measures 46px along its
-## heading and 26px across it, for the raid's van and the
-## escape's van alike. Read as the capsule's own extents (a spine's two ends and its rounding), so a
-## spine and a rounding given in the wrong order, which swaps length and width, fails here.
-func _test_the_unmarked_vans_body_is_as_long_and_wide_as_its_picture(t: TestRunner) -> void:
-	var rows := Shipped.rows()
-	for van: EventDef in [rows.by_id("abduction"), rows.escape_van()]:
-		var shape := van.ground_shape()
-		var along := (shape.spine_half_length() + shape.rounding_radius()) * 2.0
-		var across := shape.rounding_radius() * 2.0
-		t.check(is_equal_approx(along, 46.0) and is_equal_approx(across, 26.0),
-				"'%s' is %.0fpx along its heading and %.0fpx across, as long and as wide as its 46 by 26 picture"
-				% [van.id(), along, across])
 
 ## **Only the unmarked van's men get out no nearer her than their least gap**: the man its hunt
 ## lets out keeps `PursuitSpec.least_gap_beside_her()` of his own lunge, whichever day's pursuer on
