@@ -5,9 +5,11 @@ Run by Blender, with no window and nothing installed beside it:
     blender --background --factory-startup --python parts.py -- --out DIR
 
 The model, the camera, the light and the lines are the trial's `car.py`, which this script runs from
-its own folder and does not copy. `--style street`, the default, draws it as today's car is drawn;
-`--style trial` as the trial drew it, to check the parts against the trial's pictures. For each view it writes `car_<view>_body.png`, `_trim.png` and
-`_wheels.png` at the game's size, and the same at `--scale` times it into `large/`.
+its own folder and does not copy. `--style street`, the default, draws it as the drawn car is drawn;
+`--style trial` as the trial drew it, to check the parts against the trial's pictures.
+
+For each view it writes `car_<view>_body.png`, `_trim.png` and `_wheels.png` at the game's size, and
+the same at `--scale` times it into `large/`.
 
 The game draws the body times one of its paints, the trim over it, and the wheels over both, with
 the body and trim lifted up to a pixel as the car drives. So every point of the whole car's picture
@@ -36,7 +38,7 @@ IDENTITY = {BODY: (1, 0, 0, 1), TRIM: (0, 1, 0, 1), WHEELS: (0, 0, 1, 1)}
 # tire-black, which the paint must not tint, so the recess is trim and rides with the body.
 PART_OF = {"body": BODY, "cabin": BODY, "wheel": WHEELS, "hub": WHEELS}
 
-# The line of today's car (`stroke="#3b2d32"` in `art/crowd/car_*.svg`), which the game's paint
+# The line of the drawn car (`stroke="#3b2d32"` in `art/crowd/car_*.svg`), which the game's paint
 # darkens on the body.
 LINE = "3b2d32"
 
@@ -79,7 +81,7 @@ def trial_model(path):
     ]
     module = types.ModuleType("car")
     module.__file__ = str(path)
-    exec(compile(tree, str(path), "exec"), module.__dict__)  # noqa: S102
+    exec(compile(tree, str(path), "exec"), module.__dict__)
     return module
 
 

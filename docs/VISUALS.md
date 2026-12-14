@@ -17,7 +17,8 @@ under `art/tiles/` uses registered PNG materials and components. Shared ground b
 and grass features are composed in the engine through `GroundLayers`.
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a
-direct PNG family. Other families use SVGs unless their catalogue row says otherwise.
+direct PNG family. The crowd's cars are rendered from a model in Blender, in the drawn street's line
+and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled car"). Other families use SVGs unless their catalogue row says otherwise.
 The logo, social card and exported stroller icon sizes use the comic identity mark, documented
 with their SVG source mappings in the
 [identity generation record](evidence/comic-identity-2026-09-12/GENERATION.md).
@@ -254,8 +255,8 @@ the complete runtime paving family against the registered materials and this fin
 
 Review the detail at gameplay size, consistency across animation frames, transparent gaps,
 ground contact and unchanged placement. Pixel registration alone does not establish acceptance.
-Nothing is converted to PNG for now; a conversion waits until the player finds a
-use for one. [PLAYTEST-51](playtests/PLAYTEST-51.md) records the
+The crowd's car is converted to PNG by the player's word and nothing else is for now; any other
+conversion waits until the player finds a use for one. [PLAYTEST-51](playtests/PLAYTEST-51.md) records the
 approval and source-first requirement. Workflow approval does not replace each asset's review.
 
 Use the [illustrated PNG skill](../.claude/skills/illustrated-png/SKILL.md) for integration.
