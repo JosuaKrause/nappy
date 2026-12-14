@@ -1,0 +1,24 @@
+# crisp-toad — The burning building burns out of its windows in the game · 2026-12-14
+
+**What the player asked.** "I'm thinking for a building fire it only makes sense for the fire to come out of the windows and potentially have some stuff on the roof, too" (inbox #2272 in sandy-heron); of the first drawing "the fire looks good. only thing is the glow on the wall has a hard edge at the tile boundary", "maybe let it fade out faster", "also one flame type is not moving at all?", and of its cost "as long as it still looks that good I'm fine with it" and "can we premerge some things?" (inbox #2283 in teal-magpie); of the second, its clip, "fir looks good. (the animation one)" (inbox #2293 in teal-magpie). The drawing is the pull request #2280, its scripts, clips and rejected ways in `docs/evidence/burning-building-fire-2026-12-14/`.
+
+**What was built.** Day 3's burning building burns as that clip shows it, in place of a row of flames along the foot of its wall and steam clouds over them. The twelve loops of the merged way, eight pictures each, are `art/illustrated/burning-building/`, byte for byte what `merged.py` writes. `BuildingFire` says where each stands by the rule of `whole.py`, for every front a city has. The building answers for its own front (`Building.facade()`): its windows as it draws them, their style, its entrance, its shops, the columns another building's roof covers, and where equipment stands on its roof, so the fire asks and works out nothing a second time. The fire is drawn anew when its pictures change, ten times a second, and not while it is out of view; before, it was drawn on every frame. No rule of the row changed: the field, the noise, what is lethal, the engine's call and the hints are as they were.
+
+**What it costs** (`docs/evidence/crisp-toad-fire-in-game-2026-12-14/`). The events' atlas page is 5,870 KiB for 3,991. On the widest front 42 pictures for 57 and 0.72 screens of blended area for 0.39; on eight tiles of three floors 26 for 21 and 0.34 for 0.16. On a desktop no frame cost more than the runs differ among themselves. A phone was not measured. If it is too dear, smoke goes first: it is half the area or more. Nothing was cut.
+
+**The builder's picks, where neither the words nor the clip say**, each open to the player's overturn:
+- Which windows burn only inside is a rule that gives the clip's four windows on the clip's front, never two beside or over each other, and none on a front with fewer than six windows.
+- The last window before the wall ends, or before another building's roof covers the front, has the small flame, so that no flame leans past it.
+- The roof burns on fronts of three tiles and more with two rows of roof, 6 pixels west of the middle as in the clip, and moves aside where equipment stands. On two tiles the smoke of that fire would lie 20 pixels over the neighbor, so there is none.
+- A fire escape and the portico of a civic building stand before the fire, and the portico does not burn. A steel door burns with the same picture as a plain one, a shuttered window as a plain window.
+- Smoke may lean past the wall's east end, 11 pixels at most; the rule that nothing of the fire leaves its building (sandy-egret's "the fire should be on the whole building not only the door", and the flames kept off the neighbor) now says flames.
+- A fire with no building behind it, and the stairwell's on the last night, burn as the five flames they were.
+
+**A tall window burns out tall.** Three buildings in ten have tall windows, and the next day one burnt window stood in for every style, so a tall window that had burned was found shorter. `window_tall_burnt.svg` is the same burnt window on the tall one's opening, lintel and sill.
+
+**What was looked at and left.**
+- Asking the map for the front, as the old row of flames did: the map knows a lot's ground and not its windows, shops or roof, and every answer would have been a second copy of the building's own.
+- Fading the smoke's ends into the pictures: it would need pictures of their own for each end and each width a column is cut to. They are polygons of the same page, 18 draw calls more on the widest front.
+- A glow on the sidewalk and at dusk: it was shown with the first drawing and not taken. The fire darkens with the day as everything does, and as the old one did.
+
+**Held by** `tests/test_building_fire.gd` (the clip's front window for window, every width from 1 to 22 tiles and height to 8, smoke over every wall, the roof's fire beside equipment, covered columns), `tests/test_city_buildings.gd` (what a building says of its front is what it draws, and a fire on every front a shipped city offers burns in each window it draws and nowhere else), `tests/test_event_redraw.gd` (ten drawings a second) and `tests/test_drawn_view.gd` (no front stands frozen while any of it shows).
