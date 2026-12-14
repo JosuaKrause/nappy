@@ -1,0 +1,186 @@
+atlases: baking (png mode) -- no bake manifest: nothing has been baked yet
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bake_atlases: buildings          75 members  390x578  extrude padding  88% fill
+bake_atlases: crowd             192 members  522x490  transparent padding  95% fill
+bake_atlases: decoration         17 members  190x220  transparent padding  73% fill
+bake_atlases: events            743 members  1190x1254  transparent padding  94% fill
+bake_atlases: father             30 members  168x242  transparent padding  96% fill
+bake_atlases: ground             42 members  206x240  extrude padding  98% fill
+bake_atlases: interior           33 members  428x326  extrude padding  96% fill
+bake_atlases: mother             30 members  168x242  transparent padding  96% fill
+bake_atlases: shadows           361 members  722x841  transparent padding  95% fill
+bake_atlases: street_kit         26 members  534x392  transparent padding  85% fill
+bake_atlases: stroller            5 members  104x66  transparent padding  83% fill
+bake_atlases: ui                 22 members  522x310  transparent padding  96% fill
+bake_atlases: 1576 regions over 12 pages in png mode, 21108 ms
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=4242
+CMP_CITY seed 4242: 72 places
+[RunState] run started, seed=90210
+CMP_CITY seed 90210: 73 places
+[RunState] run started, seed=7
+CMP_CITY seed 7: 69 places
+[RunState] run started, seed=31337
+CMP_CITY seed 31337: 65 places
+[RunState] run started, seed=555
+CMP_CITY seed 555: 73 places
+[RunState] run started, seed=1234
+CMP_CITY seed 1234: 66 places
+[RunState] run started, seed=98765
+CMP_CITY seed 98765: 67 places
+[RunState] run started, seed=2024
+CMP_CITY seed 2024: 62 places
+[RunState] run started, seed=4248
+CMP_CITY seed 4248: 73 places
+[RunState] run started, seed=90215
+CMP_CITY seed 90215: 71 places
+CMP first3 x3 first task's tags stand 17 tiles from her door, all of them 73; within 30 tiles of it 4.0 a city; pairs under 12 tiles apart 0.0 a city
+CMP first3 x4 first task's tags stand 34 tiles from her door, all of them 75; within 30 tiles of it 4.4 a city; pairs under 12 tiles apart 0.0 a city
+CMP first3 x5 first task's tags stand 44 tiles from her door, all of them 75; within 30 tiles of it 5.1 a city; pairs under 12 tiles apart 0.0 a city
+CMP lead x3   first task's tags stand 17 tiles from her door, all of them 61; within 30 tiles of it 6.0 a city; pairs under 12 tiles apart 0.0 a city
+CMP lead x4   first task's tags stand 34 tiles from her door, all of them 68; within 30 tiles of it 6.0 a city; pairs under 12 tiles apart 0.0 a city
+CMP lead x5   first task's tags stand 44 tiles from her door, all of them 72; within 30 tiles of it 6.0 a city; pairs under 12 tiles apart 0.0 a city
+CMP near9 x3  first task's tags stand 17 tiles from her door, all of them 64; within 30 tiles of it 6.0 a city; pairs under 12 tiles apart 0.0 a city
+CMP near9 x4  first task's tags stand 19 tiles from her door, all of them 70; within 30 tiles of it 6.0 a city; pairs under 12 tiles apart 0.0 a city
+CMP first3 x6 first task's tags stand 53 tiles from her door, all of them 77; within 30 tiles of it 5.2 a city; pairs under 12 tiles apart 0.0 a city
+CMP first3 x3 day 07 1 tasks: passes 0.85, none 30%; of the newest task's tags 0.85, none of them 30%; in view 7% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.35 a route; most on a route 2
+CMP first3 x3 day 08 1 tasks: passes 0.97, none 24%; of the newest task's tags 0.97, none of them 24%; in view 9% of the way, 25% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.32 a route; most on a route 3
+CMP first3 x3 day 08 2 tasks: passes 1.19, none 19%; of the newest task's tags 0.22, none of them 80%; in view 11% of the way, 26% of the half near her door, 3% of the far half; two at once 0.1%; on paper 0.43 a route; most on a route 4
+CMP first3 x3 day 09 1 tasks: passes 0.92, none 29%; of the newest task's tags 0.92, none of them 29%; in view 8% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP first3 x3 day 09 3 tasks: passes 1.45, none 16%; of the newest task's tags 0.27, none of them 76%; in view 13% of the way, 23% of the half near her door, 7% of the far half; two at once 0.2%; on paper 0.60 a route; most on a route 5
+CMP first3 x3 day 10 1 tasks: passes 0.86, none 31%; of the newest task's tags 0.86, none of them 31%; in view 7% of the way, 19% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.30 a route; most on a route 2
+CMP first3 x3 day 10 4 tasks: passes 1.55, none 16%; of the newest task's tags 0.15, none of them 86%; in view 14% of the way, 22% of the half near her door, 9% of the far half; two at once 0.2%; on paper 0.62 a route; most on a route 5
+CMP first3 x3 day 11 1 tasks: passes 0.90, none 27%; of the newest task's tags 0.90, none of them 27%; in view 8% of the way, 19% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP first3 x3 day 11 5 tasks: passes 1.87, none 13%; of the newest task's tags 0.23, none of them 77%; in view 17% of the way, 26% of the half near her door, 11% of the far half; two at once 0.4%; on paper 0.77 a route; most on a route 5
+CMP first3 x3 day 12 1 tasks: passes 0.91, none 24%; of the newest task's tags 0.91, none of them 24%; in view 8% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.27 a route; most on a route 2
+CMP first3 x3 day 12 6 tasks: passes 2.43, none 10%; of the newest task's tags 0.41, none of them 63%; in view 21% of the way, 31% of the half near her door, 15% of the far half; two at once 0.3%; on paper 1.07 a route; most on a route 9
+CMP first3 x3 day 13 1 tasks: passes 0.82, none 31%; of the newest task's tags 0.82, none of them 31%; in view 8% of the way, 18% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.41 a route; most on a route 3
+CMP first3 x3 day 13 7 tasks: passes 2.54, none 11%; of the newest task's tags 0.21, none of them 79%; in view 22% of the way, 31% of the half near her door, 16% of the far half; two at once 0.9%; on paper 1.26 a route; most on a route 10
+CMP first3 x3 day 14 1 tasks: passes 0.76, none 33%; of the newest task's tags 0.76, none of them 33%; in view 7% of the way, 18% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP first3 x3 day 14 8 tasks: passes 2.74, none 8%; of the newest task's tags 0.34, none of them 70%; in view 23% of the way, 31% of the half near her door, 19% of the far half; two at once 1.5%; on paper 1.43 a route; most on a route 9
+CMP first3 x4 day 07 1 tasks: passes 0.97, none 27%; of the newest task's tags 0.97, none of them 27%; in view 7% of the way, 21% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.38 a route; most on a route 3
+CMP first3 x4 day 08 1 tasks: passes 1.07, none 22%; of the newest task's tags 1.07, none of them 22%; in view 10% of the way, 26% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.41 a route; most on a route 4
+CMP first3 x4 day 08 2 tasks: passes 1.32, none 16%; of the newest task's tags 0.25, none of them 77%; in view 13% of the way, 26% of the half near her door, 5% of the far half; two at once 0.1%; on paper 0.51 a route; most on a route 5
+CMP first3 x4 day 09 1 tasks: passes 0.99, none 26%; of the newest task's tags 0.99, none of them 26%; in view 8% of the way, 21% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.40 a route; most on a route 3
+CMP first3 x4 day 09 3 tasks: passes 1.65, none 12%; of the newest task's tags 0.24, none of them 76%; in view 14% of the way, 23% of the half near her door, 9% of the far half; two at once 0.2%; on paper 0.72 a route; most on a route 6
+CMP first3 x4 day 10 1 tasks: passes 0.94, none 29%; of the newest task's tags 0.94, none of them 29%; in view 8% of the way, 20% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.37 a route; most on a route 3
+CMP first3 x4 day 10 4 tasks: passes 1.96, none 14%; of the newest task's tags 0.41, none of them 66%; in view 17% of the way, 26% of the half near her door, 12% of the far half; two at once 0.4%; on paper 0.81 a route; most on a route 6
+CMP first3 x4 day 11 1 tasks: passes 0.95, none 27%; of the newest task's tags 0.95, none of them 27%; in view 8% of the way, 20% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.39 a route; most on a route 2
+CMP first3 x4 day 11 5 tasks: passes 2.31, none 9%; of the newest task's tags 0.39, none of them 68%; in view 20% of the way, 28% of the half near her door, 16% of the far half; two at once 0.4%; on paper 0.98 a route; most on a route 6
+CMP first3 x4 day 12 1 tasks: passes 1.02, none 24%; of the newest task's tags 1.02, none of them 24%; in view 9% of the way, 22% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.37 a route; most on a route 3
+CMP first3 x4 day 12 6 tasks: passes 2.98, none 7%; of the newest task's tags 0.34, none of them 68%; in view 25% of the way, 34% of the half near her door, 21% of the far half; two at once 0.9%; on paper 1.38 a route; most on a route 10
+CMP first3 x4 day 13 1 tasks: passes 0.93, none 28%; of the newest task's tags 0.93, none of them 28%; in view 8% of the way, 19% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.52 a route; most on a route 3
+CMP first3 x4 day 13 7 tasks: passes 3.30, none 6%; of the newest task's tags 0.40, none of them 69%; in view 28% of the way, 37% of the half near her door, 22% of the far half; two at once 2.1%; on paper 1.76 a route; most on a route 10
+CMP first3 x4 day 14 1 tasks: passes 0.87, none 29%; of the newest task's tags 0.87, none of them 29%; in view 7% of the way, 18% of the half near her door, 1% of the far half; two at once 0.3%; on paper 0.45 a route; most on a route 2
+CMP first3 x4 day 14 8 tasks: passes 3.38, none 3%; of the newest task's tags 0.26, none of them 78%; in view 28% of the way, 34% of the half near her door, 25% of the far half; two at once 2.1%; on paper 1.68 a route; most on a route 11
+CMP first3 x5 day 07 1 tasks: passes 1.05, none 24%; of the newest task's tags 1.05, none of them 24%; in view 8% of the way, 22% of the half near her door, 2% of the far half; two at once 0.1%; on paper 0.38 a route; most on a route 3
+CMP first3 x5 day 08 1 tasks: passes 1.16, none 20%; of the newest task's tags 1.16, none of them 20%; in view 11% of the way, 26% of the half near her door, 3% of the far half; two at once 0.1%; on paper 0.41 a route; most on a route 4
+CMP first3 x5 day 08 2 tasks: passes 1.53, none 13%; of the newest task's tags 0.37, none of them 73%; in view 14% of the way, 26% of the half near her door, 7% of the far half; two at once 0.3%; on paper 0.61 a route; most on a route 6
+CMP first3 x5 day 09 1 tasks: passes 1.10, none 22%; of the newest task's tags 1.10, none of them 22%; in view 9% of the way, 21% of the half near her door, 3% of the far half; two at once 0.0%; on paper 0.40 a route; most on a route 3
+CMP first3 x5 day 09 3 tasks: passes 1.99, none 12%; of the newest task's tags 0.49, none of them 61%; in view 17% of the way, 27% of the half near her door, 12% of the far half; two at once 0.4%; on paper 0.76 a route; most on a route 8
+CMP first3 x5 day 10 1 tasks: passes 0.99, none 28%; of the newest task's tags 0.99, none of them 28%; in view 9% of the way, 20% of the half near her door, 2% of the far half; two at once 0.1%; on paper 0.37 a route; most on a route 3
+CMP first3 x5 day 10 4 tasks: passes 2.29, none 13%; of the newest task's tags 0.48, none of them 60%; in view 20% of the way, 28% of the half near her door, 16% of the far half; two at once 0.8%; on paper 0.92 a route; most on a route 7
+CMP first3 x5 day 11 1 tasks: passes 1.01, none 26%; of the newest task's tags 1.01, none of them 26%; in view 9% of the way, 20% of the half near her door, 2% of the far half; two at once 0.0%; on paper 0.39 a route; most on a route 3
+CMP first3 x5 day 11 5 tasks: passes 2.74, none 6%; of the newest task's tags 0.43, none of them 64%; in view 25% of the way, 33% of the half near her door, 21% of the far half; two at once 1.0%; on paper 1.17 a route; most on a route 8
+CMP first3 x5 day 12 1 tasks: passes 1.06, none 22%; of the newest task's tags 1.06, none of them 22%; in view 9% of the way, 22% of the half near her door, 2% of the far half; two at once 0.1%; on paper 0.37 a route; most on a route 3
+CMP first3 x5 day 12 6 tasks: passes 3.43, none 7%; of the newest task's tags 0.37, none of them 66%; in view 29% of the way, 38% of the half near her door, 24% of the far half; two at once 1.6%; on paper 1.60 a route; most on a route 11
+CMP first3 x5 day 13 1 tasks: passes 1.03, none 24%; of the newest task's tags 1.03, none of them 24%; in view 9% of the way, 20% of the half near her door, 2% of the far half; two at once 0.0%; on paper 0.52 a route; most on a route 3
+CMP first3 x5 day 13 7 tasks: passes 4.01, none 6%; of the newest task's tags 0.46, none of them 61%; in view 32% of the way, 40% of the half near her door, 27% of the far half; two at once 3.9%; on paper 2.03 a route; most on a route 12
+CMP first3 x5 day 14 1 tasks: passes 0.92, none 25%; of the newest task's tags 0.92, none of them 25%; in view 8% of the way, 19% of the half near her door, 2% of the far half; two at once 0.3%; on paper 0.45 a route; most on a route 3
+CMP first3 x5 day 14 8 tasks: passes 4.31, none 2%; of the newest task's tags 0.62, none of them 53%; in view 35% of the way, 40% of the half near her door, 33% of the far half; two at once 4.3%; on paper 2.05 a route; most on a route 12
+CMP first3 x6 day 07 1 tasks: passes 1.13, none 23%; of the newest task's tags 1.13, none of them 23%; in view 9% of the way, 22% of the half near her door, 3% of the far half; two at once 0.1%; on paper 0.42 a route; most on a route 4
+CMP first3 x6 day 08 1 tasks: passes 1.19, none 19%; of the newest task's tags 1.19, none of them 19%; in view 11% of the way, 26% of the half near her door, 3% of the far half; two at once 0.1%; on paper 0.43 a route; most on a route 4
+CMP first3 x6 day 08 2 tasks: passes 1.70, none 11%; of the newest task's tags 0.51, none of them 64%; in view 16% of the way, 27% of the half near her door, 9% of the far half; two at once 0.4%; on paper 0.67 a route; most on a route 7
+CMP first3 x6 day 09 1 tasks: passes 1.18, none 21%; of the newest task's tags 1.18, none of them 21%; in view 10% of the way, 21% of the half near her door, 4% of the far half; two at once 0.0%; on paper 0.49 a route; most on a route 3
+CMP first3 x6 day 09 3 tasks: passes 2.46, none 12%; of the newest task's tags 0.81, none of them 47%; in view 22% of the way, 31% of the half near her door, 17% of the far half; two at once 0.4%; on paper 1.03 a route; most on a route 10
+CMP first3 x6 day 10 1 tasks: passes 1.06, none 27%; of the newest task's tags 1.06, none of them 27%; in view 10% of the way, 20% of the half near her door, 3% of the far half; two at once 0.1%; on paper 0.43 a route; most on a route 4
+CMP first3 x6 day 10 4 tasks: passes 2.70, none 7%; of the newest task's tags 0.58, none of them 57%; in view 23% of the way, 31% of the half near her door, 19% of the far half; two at once 1.2%; on paper 1.11 a route; most on a route 8
+CMP first3 x6 day 11 1 tasks: passes 1.15, none 21%; of the newest task's tags 1.15, none of them 21%; in view 10% of the way, 21% of the half near her door, 3% of the far half; two at once 0.0%; on paper 0.52 a route; most on a route 3
+CMP first3 x6 day 11 5 tasks: passes 3.18, none 6%; of the newest task's tags 0.50, none of them 57%; in view 29% of the way, 35% of the half near her door, 26% of the far half; two at once 1.2%; on paper 1.45 a route; most on a route 10
+CMP first3 x6 day 12 1 tasks: passes 1.15, none 22%; of the newest task's tags 1.15, none of them 22%; in view 10% of the way, 22% of the half near her door, 3% of the far half; two at once 0.1%; on paper 0.47 a route; most on a route 3
+CMP first3 x6 day 12 6 tasks: passes 3.92, none 7%; of the newest task's tags 0.50, none of them 63%; in view 32% of the way, 40% of the half near her door, 27% of the far half; two at once 2.9%; on paper 1.86 a route; most on a route 12
+CMP first3 x6 day 13 1 tasks: passes 1.08, none 24%; of the newest task's tags 1.08, none of them 24%; in view 10% of the way, 20% of the half near her door, 3% of the far half; two at once 0.0%; on paper 0.57 a route; most on a route 3
+CMP first3 x6 day 13 7 tasks: passes 4.68, none 3%; of the newest task's tags 0.57, none of them 61%; in view 36% of the way, 43% of the half near her door, 32% of the far half; two at once 5.3%; on paper 2.46 a route; most on a route 15
+CMP first3 x6 day 14 1 tasks: passes 1.00, none 24%; of the newest task's tags 1.00, none of them 24%; in view 9% of the way, 20% of the half near her door, 2% of the far half; two at once 0.3%; on paper 0.53 a route; most on a route 3
+CMP first3 x6 day 14 8 tasks: passes 5.07, none 1%; of the newest task's tags 0.69, none of them 55%; in view 40% of the way, 43% of the half near her door, 38% of the far half; two at once 6.5%; on paper 2.41 a route; most on a route 15
+CMP lead x3   day 07 1 tasks: passes 0.85, none 30%; of the newest task's tags 0.85, none of them 30%; in view 7% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.35 a route; most on a route 2
+CMP lead x3   day 08 1 tasks: passes 0.97, none 24%; of the newest task's tags 0.97, none of them 24%; in view 9% of the way, 25% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.32 a route; most on a route 3
+CMP lead x3   day 08 2 tasks: passes 1.45, none 12%; of the newest task's tags 0.49, none of them 56%; in view 14% of the way, 31% of the half near her door, 3% of the far half; two at once 0.4%; on paper 0.53 a route; most on a route 4
+CMP lead x3   day 09 1 tasks: passes 0.92, none 29%; of the newest task's tags 0.92, none of them 29%; in view 8% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP lead x3   day 09 3 tasks: passes 1.90, none 12%; of the newest task's tags 0.41, none of them 64%; in view 16% of the way, 32% of the half near her door, 6% of the far half; two at once 0.9%; on paper 0.77 a route; most on a route 5
+CMP lead x3   day 10 1 tasks: passes 0.86, none 31%; of the newest task's tags 0.86, none of them 31%; in view 7% of the way, 19% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.30 a route; most on a route 2
+CMP lead x3   day 10 4 tasks: passes 2.15, none 8%; of the newest task's tags 0.44, none of them 58%; in view 18% of the way, 33% of the half near her door, 9% of the far half; two at once 2.0%; on paper 1.06 a route; most on a route 6
+CMP lead x3   day 11 1 tasks: passes 0.90, none 27%; of the newest task's tags 0.90, none of them 27%; in view 8% of the way, 19% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP lead x3   day 11 5 tasks: passes 2.25, none 9%; of the newest task's tags 0.34, none of them 70%; in view 20% of the way, 35% of the half near her door, 11% of the far half; two at once 1.4%; on paper 0.98 a route; most on a route 5
+CMP lead x3   day 12 1 tasks: passes 0.91, none 24%; of the newest task's tags 0.91, none of them 24%; in view 8% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.27 a route; most on a route 2
+CMP lead x3   day 12 6 tasks: passes 2.63, none 6%; of the newest task's tags 0.33, none of them 69%; in view 21% of the way, 38% of the half near her door, 11% of the far half; two at once 2.1%; on paper 1.17 a route; most on a route 8
+CMP lead x3   day 13 1 tasks: passes 0.82, none 31%; of the newest task's tags 0.82, none of them 31%; in view 8% of the way, 18% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.41 a route; most on a route 3
+CMP lead x3   day 13 7 tasks: passes 3.07, none 7%; of the newest task's tags 0.34, none of them 68%; in view 26% of the way, 41% of the half near her door, 16% of the far half; two at once 2.6%; on paper 1.49 a route; most on a route 8
+CMP lead x3   day 14 1 tasks: passes 0.76, none 33%; of the newest task's tags 0.76, none of them 33%; in view 7% of the way, 18% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP lead x3   day 14 8 tasks: passes 3.29, none 2%; of the newest task's tags 0.42, none of them 60%; in view 26% of the way, 43% of the half near her door, 17% of the far half; two at once 3.7%; on paper 1.78 a route; most on a route 8
+CMP lead x4   day 07 1 tasks: passes 0.97, none 27%; of the newest task's tags 0.97, none of them 27%; in view 7% of the way, 21% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.38 a route; most on a route 3
+CMP lead x4   day 08 1 tasks: passes 1.07, none 22%; of the newest task's tags 1.07, none of them 22%; in view 10% of the way, 26% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.41 a route; most on a route 4
+CMP lead x4   day 08 2 tasks: passes 1.54, none 10%; of the newest task's tags 0.47, none of them 59%; in view 14% of the way, 31% of the half near her door, 4% of the far half; two at once 0.4%; on paper 0.55 a route; most on a route 5
+CMP lead x4   day 09 1 tasks: passes 0.99, none 26%; of the newest task's tags 0.99, none of them 26%; in view 8% of the way, 21% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.40 a route; most on a route 3
+CMP lead x4   day 09 3 tasks: passes 2.10, none 10%; of the newest task's tags 0.42, none of them 62%; in view 18% of the way, 33% of the half near her door, 9% of the far half; two at once 1.0%; on paper 0.77 a route; most on a route 6
+CMP lead x4   day 10 1 tasks: passes 0.94, none 29%; of the newest task's tags 0.94, none of them 29%; in view 8% of the way, 20% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.37 a route; most on a route 3
+CMP lead x4   day 10 4 tasks: passes 2.36, none 7%; of the newest task's tags 0.36, none of them 69%; in view 20% of the way, 34% of the half near her door, 11% of the far half; two at once 2.0%; on paper 0.78 a route; most on a route 6
+CMP lead x4   day 11 1 tasks: passes 0.95, none 27%; of the newest task's tags 0.95, none of them 27%; in view 8% of the way, 20% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.39 a route; most on a route 2
+CMP lead x4   day 11 5 tasks: passes 2.57, none 7%; of the newest task's tags 0.39, none of them 68%; in view 23% of the way, 36% of the half near her door, 14% of the far half; two at once 1.7%; on paper 0.92 a route; most on a route 6
+CMP lead x4   day 12 1 tasks: passes 1.02, none 24%; of the newest task's tags 1.02, none of them 24%; in view 9% of the way, 22% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.37 a route; most on a route 3
+CMP lead x4   day 12 6 tasks: passes 3.35, none 2%; of the newest task's tags 0.55, none of them 60%; in view 27% of the way, 42% of the half near her door, 19% of the far half; two at once 2.6%; on paper 1.31 a route; most on a route 12
+CMP lead x4   day 13 1 tasks: passes 0.93, none 28%; of the newest task's tags 0.93, none of them 28%; in view 8% of the way, 19% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.52 a route; most on a route 3
+CMP lead x4   day 13 7 tasks: passes 3.62, none 6%; of the newest task's tags 0.44, none of them 59%; in view 30% of the way, 43% of the half near her door, 22% of the far half; two at once 3.2%; on paper 1.58 a route; most on a route 10
+CMP lead x4   day 14 1 tasks: passes 0.87, none 29%; of the newest task's tags 0.87, none of them 29%; in view 7% of the way, 18% of the half near her door, 1% of the far half; two at once 0.3%; on paper 0.45 a route; most on a route 2
+CMP lead x4   day 14 8 tasks: passes 3.99, none 1%; of the newest task's tags 0.44, none of them 64%; in view 32% of the way, 45% of the half near her door, 25% of the far half; two at once 4.1%; on paper 1.63 a route; most on a route 9
+CMP lead x5   day 07 1 tasks: passes 1.05, none 24%; of the newest task's tags 1.05, none of them 24%; in view 8% of the way, 22% of the half near her door, 2% of the far half; two at once 0.1%; on paper 0.38 a route; most on a route 3
+CMP lead x5   day 08 1 tasks: passes 1.16, none 20%; of the newest task's tags 1.16, none of them 20%; in view 11% of the way, 26% of the half near her door, 3% of the far half; two at once 0.1%; on paper 0.41 a route; most on a route 4
+CMP lead x5   day 08 2 tasks: passes 1.72, none 8%; of the newest task's tags 0.56, none of them 55%; in view 16% of the way, 32% of the half near her door, 7% of the far half; two at once 0.4%; on paper 0.66 a route; most on a route 6
+CMP lead x5   day 09 1 tasks: passes 1.10, none 22%; of the newest task's tags 1.10, none of them 22%; in view 9% of the way, 21% of the half near her door, 3% of the far half; two at once 0.0%; on paper 0.40 a route; most on a route 3
+CMP lead x5   day 09 3 tasks: passes 2.42, none 8%; of the newest task's tags 0.58, none of them 55%; in view 20% of the way, 36% of the half near her door, 11% of the far half; two at once 1.3%; on paper 0.91 a route; most on a route 7
+CMP lead x5   day 10 1 tasks: passes 0.99, none 28%; of the newest task's tags 0.99, none of them 28%; in view 9% of the way, 20% of the half near her door, 2% of the far half; two at once 0.1%; on paper 0.37 a route; most on a route 3
+CMP lead x5   day 10 4 tasks: passes 2.77, none 7%; of the newest task's tags 0.59, none of them 53%; in view 23% of the way, 36% of the half near her door, 15% of the far half; two at once 2.5%; on paper 1.37 a route; most on a route 7
+CMP lead x5   day 11 1 tasks: passes 1.01, none 26%; of the newest task's tags 1.01, none of them 26%; in view 9% of the way, 20% of the half near her door, 2% of the far half; two at once 0.0%; on paper 0.39 a route; most on a route 3
+CMP lead x5   day 11 5 tasks: passes 3.06, none 5%; of the newest task's tags 0.48, none of them 63%; in view 27% of the way, 39% of the half near her door, 19% of the far half; two at once 2.2%; on paper 1.45 a route; most on a route 8
+CMP lead x5   day 12 1 tasks: passes 1.06, none 22%; of the newest task's tags 1.06, none of them 22%; in view 9% of the way, 22% of the half near her door, 2% of the far half; two at once 0.1%; on paper 0.37 a route; most on a route 3
+CMP lead x5   day 12 6 tasks: passes 3.82, none 2%; of the newest task's tags 0.40, none of them 66%; in view 31% of the way, 43% of the half near her door, 23% of the far half; two at once 3.4%; on paper 1.72 a route; most on a route 13
+CMP lead x5   day 13 1 tasks: passes 1.03, none 24%; of the newest task's tags 1.03, none of them 24%; in view 9% of the way, 20% of the half near her door, 2% of the far half; two at once 0.0%; on paper 0.52 a route; most on a route 3
+CMP lead x5   day 13 7 tasks: passes 4.24, none 4%; of the newest task's tags 0.60, none of them 51%; in view 35% of the way, 45% of the half near her door, 28% of the far half; two at once 4.1%; on paper 2.24 a route; most on a route 11
+CMP lead x5   day 14 1 tasks: passes 0.92, none 25%; of the newest task's tags 0.92, none of them 25%; in view 8% of the way, 19% of the half near her door, 2% of the far half; two at once 0.3%; on paper 0.45 a route; most on a route 3
+CMP lead x5   day 14 8 tasks: passes 4.55, none 1%; of the newest task's tags 0.47, none of them 63%; in view 37% of the way, 49% of the half near her door, 30% of the far half; two at once 5.0%; on paper 2.47 a route; most on a route 12
+CMP near9 x3  day 07 1 tasks: passes 0.85, none 30%; of the newest task's tags 0.85, none of them 30%; in view 7% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.35 a route; most on a route 2
+CMP near9 x3  day 08 1 tasks: passes 0.97, none 24%; of the newest task's tags 0.97, none of them 24%; in view 9% of the way, 25% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.32 a route; most on a route 3
+CMP near9 x3  day 08 2 tasks: passes 1.57, none 6%; of the newest task's tags 0.61, none of them 43%; in view 14% of the way, 35% of the half near her door, 1% of the far half; two at once 1.0%; on paper 0.59 a route; most on a route 4
+CMP near9 x3  day 09 1 tasks: passes 0.92, none 29%; of the newest task's tags 0.92, none of them 29%; in view 8% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP near9 x3  day 09 3 tasks: passes 2.22, none 9%; of the newest task's tags 0.53, none of them 53%; in view 17% of the way, 41% of the half near her door, 4% of the far half; two at once 2.4%; on paper 0.93 a route; most on a route 5
+CMP near9 x3  day 10 1 tasks: passes 0.86, none 31%; of the newest task's tags 0.86, none of them 31%; in view 7% of the way, 19% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.30 a route; most on a route 2
+CMP near9 x3  day 10 4 tasks: passes 2.27, none 6%; of the newest task's tags 0.19, none of them 82%; in view 18% of the way, 37% of the half near her door, 7% of the far half; two at once 2.5%; on paper 1.05 a route; most on a route 6
+CMP near9 x3  day 11 1 tasks: passes 0.90, none 27%; of the newest task's tags 0.90, none of them 27%; in view 8% of the way, 19% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP near9 x3  day 11 5 tasks: passes 2.33, none 9%; of the newest task's tags 0.23, none of them 78%; in view 20% of the way, 37% of the half near her door, 10% of the far half; two at once 1.8%; on paper 0.99 a route; most on a route 6
+CMP near9 x3  day 12 1 tasks: passes 0.91, none 24%; of the newest task's tags 0.91, none of them 24%; in view 8% of the way, 21% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.27 a route; most on a route 2
+CMP near9 x3  day 12 6 tasks: passes 2.68, none 6%; of the newest task's tags 0.21, none of them 79%; in view 21% of the way, 39% of the half near her door, 11% of the far half; two at once 2.2%; on paper 1.23 a route; most on a route 8
+CMP near9 x3  day 13 1 tasks: passes 0.82, none 31%; of the newest task's tags 0.82, none of them 31%; in view 8% of the way, 18% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.41 a route; most on a route 3
+CMP near9 x3  day 13 7 tasks: passes 3.07, none 7%; of the newest task's tags 0.26, none of them 81%; in view 26% of the way, 40% of the half near her door, 17% of the far half; two at once 2.5%; on paper 1.60 a route; most on a route 9
+CMP near9 x3  day 14 1 tasks: passes 0.76, none 33%; of the newest task's tags 0.76, none of them 33%; in view 7% of the way, 18% of the half near her door, 0% of the far half; two at once 0.0%; on paper 0.34 a route; most on a route 2
+CMP near9 x3  day 14 8 tasks: passes 3.22, none 4%; of the newest task's tags 0.32, none of them 73%; in view 27% of the way, 42% of the half near her door, 18% of the far half; two at once 2.7%; on paper 1.67 a route; most on a route 8
+CMP near9 x4  day 07 1 tasks: passes 1.10, none 14%; of the newest task's tags 1.10, none of them 14%; in view 9% of the way, 27% of the half near her door, 0% of the far half; two at once 0.2%; on paper 0.51 a route; most on a route 2
+CMP near9 x4  day 08 1 tasks: passes 1.26, none 14%; of the newest task's tags 1.26, none of them 14%; in view 12% of the way, 31% of the half near her door, 0% of the far half; two at once 0.3%; on paper 0.45 a route; most on a route 3
+CMP near9 x4  day 08 2 tasks: passes 1.88, none 6%; of the newest task's tags 0.62, none of them 48%; in view 16% of the way, 38% of the half near her door, 2% of the far half; two at once 2.0%; on paper 0.71 a route; most on a route 5
+CMP near9 x4  day 09 1 tasks: passes 1.31, none 18%; of the newest task's tags 1.31, none of them 18%; in view 10% of the way, 28% of the half near her door, 1% of the far half; two at once 0.4%; on paper 0.58 a route; most on a route 3
+CMP near9 x4  day 09 3 tasks: passes 2.47, none 8%; of the newest task's tags 0.43, none of them 62%; in view 19% of the way, 41% of the half near her door, 7% of the far half; two at once 2.5%; on paper 1.09 a route; most on a route 7
+CMP near9 x4  day 10 1 tasks: passes 1.20, none 15%; of the newest task's tags 1.20, none of them 15%; in view 10% of the way, 26% of the half near her door, 1% of the far half; two at once 0.5%; on paper 0.60 a route; most on a route 3
+CMP near9 x4  day 10 4 tasks: passes 2.66, none 6%; of the newest task's tags 0.39, none of them 68%; in view 22% of the way, 39% of the half near her door, 11% of the far half; two at once 2.6%; on paper 1.20 a route; most on a route 6
+CMP near9 x4  day 11 1 tasks: passes 1.09, none 20%; of the newest task's tags 1.09, none of them 20%; in view 10% of the way, 25% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.53 a route; most on a route 3
+CMP near9 x4  day 11 5 tasks: passes 2.68, none 7%; of the newest task's tags 0.27, none of them 76%; in view 23% of the way, 37% of the half near her door, 14% of the far half; two at once 2.1%; on paper 1.19 a route; most on a route 6
+CMP near9 x4  day 12 1 tasks: passes 1.07, none 18%; of the newest task's tags 1.07, none of them 18%; in view 9% of the way, 25% of the half near her door, 1% of the far half; two at once 0.1%; on paper 0.43 a route; most on a route 3
+CMP near9 x4  day 12 6 tasks: passes 3.37, none 4%; of the newest task's tags 0.52, none of them 61%; in view 27% of the way, 42% of the half near her door, 18% of the far half; two at once 2.7%; on paper 1.58 a route; most on a route 12
+CMP near9 x4  day 13 1 tasks: passes 1.07, none 18%; of the newest task's tags 1.07, none of them 18%; in view 10% of the way, 23% of the half near her door, 1% of the far half; two at once 0.2%; on paper 0.66 a route; most on a route 4
+CMP near9 x4  day 13 7 tasks: passes 3.52, none 6%; of the newest task's tags 0.33, none of them 71%; in view 30% of the way, 43% of the half near her door, 21% of the far half; two at once 3.0%; on paper 1.84 a route; most on a route 10
+CMP near9 x4  day 14 1 tasks: passes 1.03, none 22%; of the newest task's tags 1.03, none of them 22%; in view 9% of the way, 24% of the half near her door, 1% of the far half; two at once 0.0%; on paper 0.62 a route; most on a route 2
+CMP near9 x4  day 14 8 tasks: passes 3.84, none 1%; of the newest task's tags 0.30, none of them 75%; in view 32% of the way, 45% of the half near her door, 24% of the far half; two at once 3.2%; on paper 1.98 a route; most on a route 9
+-- graffiti_mix_7.gd                     192670 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/graffiti_mix_7.gd. Not a green build.

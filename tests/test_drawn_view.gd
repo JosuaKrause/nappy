@@ -317,30 +317,13 @@ class _CountingExcitement extends FakeExcitement:
 		asked += 1
 		return super()
 
-## The ground of a street fire's long building, answering per tile as a city's long block does: the
-## sidewalk row in front of the building (`FRONT_ROW`) points north, at the building's lot (`LOT`,
-## the tiles above that row), and no other tile has an inward step or a lot, so a fire that asks
-## about the wrong tile finds no front.
-class LongFrontage extends WorldMap:
-	const FRONT_ROW := 5
-	const LOT := Rect2i(-1, -5, 20, FRONT_ROW + 5)
-
-	## Overrides WorldMap.pavement_inward.
-	func pavement_inward(tile: Vector2i) -> Vector2i:
-		return Vector2i(0, -1) if tile.y == FRONT_ROW else Vector2i.ZERO
-
-	## Overrides WorldMap.lot_at.
-	func lot_at(tile: Vector2i) -> Rect2i:
-		return LOT if LOT.has_point(tile) else Rect2i()
-
-## **A street fire burns along the whole front of its building, far past its own picture, and it is
-## redrawn on every tick any of that front can be on the screen** — its flames flicker and its
-## smoke billows, so a front whose far end showed while the fire's own point was still out of the
-## box would stand frozen there. The fire is sited on a map whose building is 20 tiles (640px) wide,
-## running east from just west of the fire's point, and finds the front itself, as it does in a city;
-## the screen pans along it from the east, so the far end shows long before the point does. What can
-## be seen is what a fire of the same siting tells its drawer to stand (flames and smoke), on real
-## frames, not the box the gate asks with.
+## **A street fire burns along the whole front of its building, far past its own picture, and every new
+## picture of it is drawn while any of that front can be on the screen** — its pictures follow each
+## other ten times a second, so a front whose far end showed while the fire's own point was still out
+## of the box would stand frozen there. The building is 20 tiles (640px) wide, running east from just
+## west of the fire's point; the screen pans along it from the east, so the far end shows long before
+## the point does. What can be seen is what a fire before the same front tells its drawer to paint, on
+## real frames, not the box the gate asks with. Each frame of the pan is another picture of the loops.
 func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("burning_building")
 	t.check(def != null and def.obstructs_within() <= 0.0, "burning_building is the street fire")
@@ -348,32 +331,38 @@ func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> 
 		return
 	var view := MovedViewOfAFake.new()
 	view.look_at(_world_shown(Vector2(2000.0, 0.0)))
-	var map := LongFrontage.new()
-	# What the front draws, from a fire of the same siting drawn on real frames in the window's own
-	# tree: every picture it tells its drawer to stand, flames and smoke, merged, in its own space.
-	var reference := await DrawnEvent.stand(t, def, false, null, map, Vector2(0.0, 180.0))
+	var at := Vector2(0.0, 180.0)
+	var open: Array[Vector2i] = [Vector2i(0, 20)]
+	var windows: Dictionary[Vector2i, Vector2] = {}
+	for col in 20:
+		for row: int in [1, 2]:
+			windows[Vector2i(col, row)] = Vector2(col, -row - 1) * BuildingFacade.TILE
+	var fronts := FakeCityFronts.new()
+	fronts.behind = BuildingFacade.new(at + Vector2(-16.0, -16.0), 3, 5, open) \
+			.with_windows(windows, false).with_an_entrance(BuildingFacade.TILE)
+	# What the front draws, from a fire before the same front drawn on real frames in the window's own
+	# tree: every picture it tells its drawer to paint, fire and smoke, merged, in its own space.
+	var reference := await DrawnEvent.stand(t, def, false, null, null, at, Vector2.RIGHT, null, fronts)
 	var drawn := Rect2()
 	var any := false
 	for entry in DrawnEvent.shown(reference):
 		var rect := RecordingEventDrawer.rect_about(entry, reference)
+		if entry.kind == &"faded":
+			rect = entry.band
 		drawn = rect if not any else drawn.merge(rect)
 		any = true
 	# The fire the gate is asked about is a fake standing where the reference does, answering what
-	# the reference answers of its footprint and its box, on the same ground.
+	# the reference answers of its footprint, its box and the front it stands before.
 	var fire := FakeEvent.new()
-	fire.position = Vector2(0.0, 180.0)
-	fire.map = map
+	fire.position = at
+	fire.facade = fronts.behind
 	fire.footprint_box = reference.footprint()
 	fire.box = reference.drawn_box()
 	fire.shape = reference.ground_shape()
 	var look := fire.look_for(def, null, view)
 	reference.free()
-	var lot := map.tile_rect_to_world(LongFrontage.LOT)
-	t.check(any and drawn.position.x <= lot.position.x - fire.global_position.x + 0.01
-			and drawn.end.x >= lot.end.x - fire.global_position.x - 0.01,
+	t.check(any and drawn.position.x <= -14.0 and drawn.end.x >= 20.0 * BuildingFacade.TILE - 16.0,
 			"the fire draws along the building's whole width (%s)" % drawn)
-	t.check(drawn.size.x > Tuning.TILE_SIZE * 10.0,
-			"the building is a long one, as this check is about (%s)" % drawn)
 	t.check(look.drawn_rect_now().encloses(drawn),
 			"the drawn rect holds the whole front and its smoke (%s)" % drawn)
 	var shown_unasked := 0
@@ -381,6 +370,7 @@ func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> 
 	var left := 1200.0
 	while left > -700.0:
 		view.look_at(_world_shown(Vector2(left, 0.0)))
+		fire.lived += 1.0 / BuildingFire.PICTURES_A_SECOND
 		var asked := look.redraw_if_the_picture_changed()
 		var on_screen := _world_shown(Vector2(left, 0.0)).intersects(
 				Rect2(fire.global_position + drawn.position, drawn.size))

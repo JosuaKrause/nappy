@@ -54,9 +54,11 @@ from (190, 60).
 
 ## What it costs
 
-Measured before the modelled policeman was in the game. With him there, the events' page goes from 1190×1254 (5.69 MiB) to
-1195×1258 (5.73 MiB) and the shadows' from 722×841 (2.32 MiB) to 767×809 (2.37 MiB); the sizes before are those his evidence
-gives (`docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/`), and the times were not measured again.
+The table was measured before the modelled policeman, the graffiti and the new fire were in the game. With all three there, the
+events' page goes from 1357×1449 (7.50 MiB) to 1357×1468 (7.60 MiB) and the shadows' from 722×841 (2.32 MiB) to 767×809
+(2.37 MiB); the crowd's page, 508×534, holds nothing of the car and does not change. Before is
+`bae0203fbe14a987215ddcc37ad18f7c4ebe2b04`, after is that commit with the car merged, both baked with `tools/bake-atlases.sh`.
+The times were not measured again.
 
 | | Before | After |
 |---|---|---|

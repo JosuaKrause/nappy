@@ -1,0 +1,17 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=4242
+GRAF4 seed 4242: 572 cells, the same list in the same order in 28 of 28 cities
+[RunState] run started, seed=555
+GRAF4 seed 555: 579 cells, the same list in the same order in 28 of 28 cities
+[RunState] run started, seed=2024
+GRAF4 seed 2024: 547 cells, the same list in the same order in 28 of 28 cities
+-- graffiti_plan_opus_4.gd               207950 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/graffiti_plan_opus_4.gd. Not a green build.
+
+real	3m42.530s
+user	3m29.949s
+sys	0m3.284s

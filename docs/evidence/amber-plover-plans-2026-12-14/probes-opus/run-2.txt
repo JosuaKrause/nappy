@@ -1,0 +1,107 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=4242
+GRAF2_CITY seed 4242 fronts with a cell 86, sites 50, within 28 tiles of home 10
+[RunState] run started, seed=90210
+GRAF2_CITY seed 90210 fronts with a cell 87, sites 56, within 28 tiles of home 9
+[RunState] run started, seed=7
+GRAF2_CITY seed 7 fronts with a cell 84, sites 49, within 28 tiles of home 6
+[RunState] run started, seed=31337
+GRAF2_CITY seed 31337 fronts with a cell 83, sites 51, within 28 tiles of home 6
+[RunState] run started, seed=555
+GRAF2_CITY seed 555 fronts with a cell 88, sites 52, within 28 tiles of home 7
+[RunState] run started, seed=1234
+GRAF2_CITY seed 1234 fronts with a cell 85, sites 53, within 28 tiles of home 7
+[RunState] run started, seed=98765
+GRAF2_CITY seed 98765 fronts with a cell 87, sites 52, within 28 tiles of home 7
+[RunState] run started, seed=2024
+GRAF2_CITY seed 2024 fronts with a cell 89, sites 52, within 28 tiles of home 6
+GRAF2 cover/07: 55% of cells papered, 83% of sites have a bare cell
+GRAF2 near00 per4 day07: a route passes 0.37 (0.16 on paper), none on 68%, most 3, in view 2.7% of the way, two at once 0.00%
+GRAF2 near00 per5 day07: a route passes 0.43 (0.16 on paper), none on 64%, most 3, in view 3.1% of the way, two at once 0.00%
+GRAF2 near00 per6 day07: a route passes 0.59 (0.32 on paper), none on 53%, most 3, in view 4.5% of the way, two at once 0.00%
+GRAF2 near00 per8 day07: a route passes 0.83 (0.47 on paper), none on 43%, most 4, in view 5.9% of the way, two at once 0.02%
+GRAF2 near28 per4 day07: a route passes 0.41 (0.15 on paper), none on 64%, most 2, in view 3.0% of the way, two at once 0.00%
+GRAF2 near28 per5 day07: a route passes 0.43 (0.15 on paper), none on 62%, most 2, in view 3.2% of the way, two at once 0.00%
+GRAF2 near28 per6 day07: a route passes 0.57 (0.28 on paper), none on 55%, most 2, in view 4.4% of the way, two at once 0.00%
+GRAF2 near28 per8 day07: a route passes 0.78 (0.39 on paper), none on 45%, most 3, in view 5.8% of the way, two at once 0.00%
+GRAF2 cover/08: 75% of cells papered, 53% of sites have a bare cell
+GRAF2 near00 per4 day08: a route passes 0.83 (0.61 on paper), none on 41%, most 4, in view 6.6% of the way, two at once 0.00%
+GRAF2 near00 per5 day08: a route passes 0.98 (0.72 on paper), none on 37%, most 4, in view 7.4% of the way, two at once 0.00%
+GRAF2 near00 per6 day08: a route passes 1.25 (0.87 on paper), none on 31%, most 6, in view 9.3% of the way, two at once 0.00%
+GRAF2 near00 per8 day08: a route passes 1.71 (1.17 on paper), none on 26%, most 9, in view 12.6% of the way, two at once 0.00%
+GRAF2 near28 per4 day08: a route passes 1.04 (0.70 on paper), none on 31%, most 4, in view 8.0% of the way, two at once 0.00%
+GRAF2 near28 per5 day08: a route passes 1.18 (0.84 on paper), none on 31%, most 4, in view 9.0% of the way, two at once 0.00%
+GRAF2 near28 per6 day08: a route passes 1.43 (1.02 on paper), none on 26%, most 6, in view 10.6% of the way, two at once 0.00%
+GRAF2 near28 per8 day08: a route passes 1.83 (1.28 on paper), none on 21%, most 7, in view 13.7% of the way, two at once 0.00%
+GRAF2 cover/09: 83% of cells papered, 39% of sites have a bare cell
+GRAF2 near00 per4 day09: a route passes 1.06 (0.85 on paper), none on 40%, most 4, in view 8.4% of the way, two at once 0.00%
+GRAF2 near00 per5 day09: a route passes 1.49 (1.22 on paper), none on 27%, most 6, in view 12.2% of the way, two at once 0.00%
+GRAF2 near00 per6 day09: a route passes 1.73 (1.44 on paper), none on 24%, most 7, in view 14.3% of the way, two at once 0.00%
+GRAF2 near00 per8 day09: a route passes 2.27 (1.80 on paper), none on 14%, most 7, in view 19.1% of the way, two at once 0.00%
+GRAF2 near28 per4 day09: a route passes 1.29 (0.91 on paper), none on 30%, most 6, in view 10.2% of the way, two at once 0.00%
+GRAF2 near28 per5 day09: a route passes 1.61 (1.19 on paper), none on 27%, most 6, in view 12.8% of the way, two at once 0.00%
+GRAF2 near28 per6 day09: a route passes 1.80 (1.36 on paper), none on 23%, most 7, in view 14.5% of the way, two at once 0.00%
+GRAF2 near28 per8 day09: a route passes 2.42 (1.98 on paper), none on 13%, most 8, in view 20.5% of the way, two at once 0.00%
+GRAF2 cover/10: 88% of cells papered, 30% of sites have a bare cell
+GRAF2 near00 per4 day10: a route passes 1.45 (1.19 on paper), none on 23%, most 6, in view 13.6% of the way, two at once 0.00%
+GRAF2 near00 per5 day10: a route passes 1.81 (1.45 on paper), none on 16%, most 6, in view 16.0% of the way, two at once 0.00%
+GRAF2 near00 per6 day10: a route passes 2.08 (1.66 on paper), none on 12%, most 6, in view 18.5% of the way, two at once 0.00%
+GRAF2 near00 per8 day10: a route passes 2.82 (2.28 on paper), none on 6%, most 9, in view 24.7% of the way, two at once 0.24%
+GRAF2 near28 per4 day10: a route passes 1.72 (1.43 on paper), none on 12%, most 6, in view 15.3% of the way, two at once 0.00%
+GRAF2 near28 per5 day10: a route passes 1.93 (1.54 on paper), none on 11%, most 7, in view 17.0% of the way, two at once 0.00%
+GRAF2 near28 per6 day10: a route passes 2.17 (1.73 on paper), none on 11%, most 7, in view 18.8% of the way, two at once 0.00%
+GRAF2 near28 per8 day10: a route passes 2.80 (2.30 on paper), none on 9%, most 9, in view 24.6% of the way, two at once 0.11%
+GRAF2 cover/11: 91% of cells papered, 24% of sites have a bare cell
+GRAF2 near00 per4 day11: a route passes 1.81 (1.69 on paper), none on 12%, most 7, in view 16.1% of the way, two at once 0.00%
+GRAF2 near00 per5 day11: a route passes 2.32 (2.10 on paper), none on 10%, most 9, in view 20.9% of the way, two at once 0.00%
+GRAF2 near00 per6 day11: a route passes 2.85 (2.62 on paper), none on 8%, most 10, in view 24.9% of the way, two at once 0.02%
+GRAF2 near00 per8 day11: a route passes 3.84 (3.33 on paper), none on 8%, most 13, in view 31.7% of the way, two at once 0.68%
+GRAF2 near28 per4 day11: a route passes 2.08 (1.74 on paper), none on 9%, most 6, in view 17.5% of the way, two at once 0.00%
+GRAF2 near28 per5 day11: a route passes 2.46 (2.14 on paper), none on 7%, most 8, in view 21.0% of the way, two at once 0.00%
+GRAF2 near28 per6 day11: a route passes 2.91 (2.38 on paper), none on 8%, most 10, in view 25.2% of the way, two at once 0.02%
+GRAF2 near28 per8 day11: a route passes 3.82 (3.33 on paper), none on 6%, most 13, in view 32.5% of the way, two at once 0.11%
+GRAF2 cover/12: 97% of cells papered, 12% of sites have a bare cell
+GRAF2 near00 per4 day12: a route passes 2.40 (2.25 on paper), none on 10%, most 9, in view 18.8% of the way, two at once 0.00%
+GRAF2 near00 per5 day12: a route passes 3.06 (2.89 on paper), none on 6%, most 10, in view 23.9% of the way, two at once 0.00%
+GRAF2 near00 per6 day12: a route passes 3.60 (3.43 on paper), none on 3%, most 10, in view 28.1% of the way, two at once 0.14%
+GRAF2 near00 per8 day12: a route passes 4.99 (4.81 on paper), none on 2%, most 13, in view 37.8% of the way, two at once 1.09%
+GRAF2 near28 per4 day12: a route passes 2.79 (2.65 on paper), none on 10%, most 9, in view 21.5% of the way, two at once 0.04%
+GRAF2 near28 per5 day12: a route passes 3.23 (3.19 on paper), none on 6%, most 11, in view 24.4% of the way, two at once 0.04%
+GRAF2 near28 per6 day12: a route passes 3.81 (3.67 on paper), none on 3%, most 11, in view 29.3% of the way, two at once 0.04%
+GRAF2 near28 per8 day12: a route passes 4.89 (4.78 on paper), none on 3%, most 13, in view 37.1% of the way, two at once 0.73%
+GRAF2 cover/13: 98% of cells papered, 9% of sites have a bare cell
+GRAF2 near00 per4 day13: a route passes 2.79 (2.68 on paper), none on 14%, most 8, in view 23.5% of the way, two at once 0.00%
+GRAF2 near00 per5 day13: a route passes 3.38 (3.22 on paper), none on 8%, most 10, in view 27.6% of the way, two at once 0.23%
+GRAF2 near00 per6 day13: a route passes 3.99 (3.83 on paper), none on 5%, most 13, in view 31.9% of the way, two at once 0.45%
+GRAF2 near00 per8 day13: a route passes 5.03 (4.84 on paper), none on 3%, most 15, in view 39.9% of the way, two at once 1.34%
+GRAF2 near28 per4 day13: a route passes 3.00 (2.82 on paper), none on 3%, most 8, in view 25.3% of the way, two at once 0.11%
+GRAF2 near28 per5 day13: a route passes 3.64 (3.50 on paper), none on 3%, most 10, in view 30.3% of the way, two at once 0.11%
+GRAF2 near28 per6 day13: a route passes 4.08 (3.80 on paper), none on 3%, most 11, in view 33.4% of the way, two at once 0.11%
+GRAF2 near28 per8 day13: a route passes 5.05 (4.83 on paper), none on 3%, most 16, in view 40.0% of the way, two at once 1.34%
+GRAF2 cover/14: 99% of cells papered, 5% of sites have a bare cell
+GRAF2 near00 per4 day14: a route passes 2.91 (2.88 on paper), none on 4%, most 8, in view 24.0% of the way, two at once 0.39%
+GRAF2 near00 per5 day14: a route passes 3.64 (3.57 on paper), none on 3%, most 11, in view 30.2% of the way, two at once 0.39%
+GRAF2 near00 per6 day14: a route passes 4.42 (4.35 on paper), none on 1%, most 12, in view 36.4% of the way, two at once 0.62%
+GRAF2 near00 per8 day14: a route passes 4.73 (4.66 on paper), none on 1%, most 13, in view 39.3% of the way, two at once 0.74%
+GRAF2 near28 per4 day14: a route passes 3.25 (3.12 on paper), none on 1%, most 8, in view 26.8% of the way, two at once 0.62%
+GRAF2 near28 per5 day14: a route passes 3.73 (3.60 on paper), none on 1%, most 11, in view 30.5% of the way, two at once 0.62%
+GRAF2 near28 per6 day14: a route passes 4.36 (4.23 on paper), none on 1%, most 12, in view 36.2% of the way, two at once 0.62%
+GRAF2 near28 per8 day14: a route passes 4.73 (4.61 on paper), none on 1%, most 13, in view 39.3% of the way, two at once 0.74%
+GRAF2_VANS day 7: city 5.8, before shops 0.3; a route has in view 0.60, before shops 0.04, none before shops on 96%
+GRAF2_VANS day 8: city 6.5, before shops 0.2; a route has in view 0.56, before shops 0.01, none before shops on 99%
+GRAF2_VANS day 9: city 3.2, before shops 0.5; a route has in view 0.32, before shops 0.06, none before shops on 97%
+GRAF2_VANS day 10: city 3.0, before shops 0.2; a route has in view 0.27, before shops 0.01, none before shops on 99%
+GRAF2_VANS day 11: city 4.3, before shops 0.5; a route has in view 0.46, before shops 0.03, none before shops on 97%
+GRAF2_VANS day 12: city 5.5, before shops 0.3; a route has in view 0.54, before shops 0.01, none before shops on 99%
+GRAF2_VANS day 13: city 4.3, before shops 0.3; a route has in view 0.58, before shops 0.00, none before shops on 100%
+GRAF2_VANS day 14: city 5.5, before shops 0.7; a route has in view 0.72, before shops 0.17, none before shops on 83%
+-- graffiti_plan_opus_2.gd               237872 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/graffiti_plan_opus_2.gd. Not a green build.
+
+real	4m9.936s
+user	4m6.062s
+sys	0m2.451s
