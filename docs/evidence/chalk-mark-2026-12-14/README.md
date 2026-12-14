@@ -153,7 +153,7 @@ trapezoid is wider at the top, theirs at the foot. Nothing else was found.
 ([its page](https://www.oikoumene.org/node/6265)); ours has no mast. A party of boatmen in Bihar, India, has a boat with a man and a sail
 ([Vikassheel Insaan Party](https://en.wikipedia.org/wiki/Vikassheel_Insaan_Party)). A sailing ship is an old prison tattoo in Russia.
 
-**Searched and not found:** a boat or a ship as the sign of a violent group, a militia, a regime or a gang; a boat painted on doors or walls
+**Searched and not found:** a boat or a ship as the sign of a militia, a terror group or a gang, or of any government but the one above; a boat painted on doors or walls
 to mark or threaten people; a paper boat in lists of hate symbols; a sign against children's safety with a boat; the far right's "Defend Europe" ship of 2017 with a boat for a sign.
 
 **The builder's reading:** no sign of hate or of violence was found that looks like the folded boat. The two to know about are the Awami League's, by its idea, and the drinks brand's, by its drawing.
