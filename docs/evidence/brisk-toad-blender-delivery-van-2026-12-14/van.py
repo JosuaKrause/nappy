@@ -10,7 +10,6 @@ which runs them from the crowd car's scripts. Nothing of them is copied here.
 """
 
 import json
-import math
 import sys
 import types
 from dataclasses import dataclass
@@ -159,7 +158,8 @@ def build(van):
         reach = half - van.corner * 1.6 - 0.5 * up
         return foot + (top - foot) * up, across * reach, van.hood + (high - 1.2 - van.hood) * up
 
-    unlined(car.pane("windshield", [windshield(*at) for at in ((-1, 0.06), (1, 0.06), (1, 0.94), (-1, 0.94))], glass, root))
+    corners = [windshield(*at) for at in ((-1, 0.06), (1, 0.06), (1, 0.94), (-1, 0.94))]
+    unlined(car.pane("windshield", corners, glass, root))
     back, floor, sash = nose - van.cab, sill + 3.0, high - 2.6
     for side in (-1.0, 1.0):
         # The skirt between the wheels and behind them, and the cab's door with its window cut to the windshield.
@@ -190,8 +190,8 @@ def build(van):
 
 
 def render(name, made, canvases, options):
-    """Writes a van's pictures: `<name>_<direction>_body.png` and `_wheels.png`, the same put together, `large/` finer ones
-    and `shadow/` its long shadow. `made()` builds it, and `canvases` gives each direction's heading and canvas."""
+    """Writes a van's pictures: `<name>_<direction>_body.png` and `_wheels.png`, the same put together, finer ones into
+    `large/` and its long shadow into `shadow/`. `made()` builds it, and `canvases` gives each direction's heading and canvas."""
     out, scale, scratch = options.out.resolve(), options.scale, options.out.resolve() / "passes"
     for folder in (out / "large", out / "shadow", scratch):
         folder.mkdir(parents=True, exist_ok=True)

@@ -114,7 +114,7 @@ def sheet(path, rows):
     kit.writer(26)(pen, (14, 8), "The delivery van, today's drawing above and the model below")
     for y, words in (
         (40, "In the game's own pixels, enlarged. At the right of each, one of the crowd's cars as the game draws it."),
-        (60, "It stands parked, and the game shows it heading east and no other way; the rest are drawn in case it ever turns."),
+        (60, "The game shows it parked heading east and no other way; the rest are drawn in case it ever turns."),
     ):
         kit.writer(16, kit.SOFT)(pen, (14, y), words)
     y = 86
@@ -163,7 +163,8 @@ def street(path, rows):
         return ("sidewalk", "sidewalk_kerb_e", "road_line_e", "road_line_w", "sidewalk_kerb_w", "sidewalk")[x]
 
     high = along[1] * ZOOM
-    page = Image.new("RGB", ((along[0] + across[0]) * ZOOM + 2 * margin + gap, len(rows) * (high + head) + margin), kit.PAPER)
+    wide = (along[0] + across[0]) * ZOOM + 2 * margin + gap
+    page = Image.new("RGB", (wide, len(rows) * (high + head) + margin), kit.PAPER)
     pen = ImageDraw.Draw(page)
     walk = passer_by
     for row, van in enumerate(rows):
@@ -210,7 +211,8 @@ def render(path, van):
         made = Image.open(van.folder / "large" / f"delivery_van_{direction}.png").convert("RGBa")
         made = made.resize((made.width * fine // 16, made.height * fine // 16), kit.MEAN).convert("RGBA")
         scene = Image.new("RGBA", (cell[0] * fine, cell[1] * fine), ROAD)
-        kit.lay(scene, made, ((scene.width - made.width) // 2, (cell[1] - 2 + van.empty(direction)) * fine - made.height))
+        foot = (cell[1] - 2 + van.empty(direction)) * fine
+        kit.lay(scene, made, ((scene.width - made.width) // 2, foot - made.height))
         x, y = 12 + n % 4 * scene.width, 50 + n // 4 * (scene.height + 30)
         kit.writer(18)(pen, (x + scene.width // 2, y + 4), direction, "ma")
         page.paste(scene.convert("RGB"), (x, y + 28))
