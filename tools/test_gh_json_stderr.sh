@@ -58,8 +58,8 @@ if [[ "$1 $2" == "pr view" ]]; then
                 echo "hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:"
                 echo "    gh event listen --resource https://example.test/pull/7"
             } >&2
-            cat <<'JSON'
-{"state":"OPEN","headRefName":"stub-branch","url":"https://example.test/pull/7","mergeable":"MERGEABLE","mergeStateStatus":"BLOCKED","autoMergeRequest":{"enabledAt":"2026-12-13T00:00:00Z"},"reviewDecision":"APPROVED","title":"A stub title"}
+            cat <<JSON
+{"state":"${GH_STUB_STATE:-OPEN}","headRefName":"stub-branch","url":"https://example.test/pull/7","mergeable":"MERGEABLE","mergeStateStatus":"BLOCKED","autoMergeRequest":{"enabledAt":"2026-12-13T00:00:00Z"},"reviewDecision":"APPROVED","title":"A stub title"}
 JSON
             exit 0 ;;
         fail)
@@ -135,8 +135,8 @@ lacks "await-merge's poll never calls it not approved" "$out" "not approved"
 out="$(run_tool good "$work/bin" tools/land-prs.sh --dry-run 7)"
 has "land-prs reads JSON beside a hint on stderr: title" "$out" "title:      A stub title"
 has "land-prs reads JSON beside a hint on stderr: branch" "$out" "branch:     stub-branch"
-has "land-prs reads auto-merge on" "$out" "auto-merge: on"
-has "land-prs --dry-run exits 0" "$out" "exit=0"
+has "land-prs reads JSON beside a hint on stderr: state" "$out" "state:      OPEN"
+has "land-prs reads JSON beside a hint on stderr: mergeable" "$out" "mergeable:  MERGEABLE (BLOCKED)"
 
 out="$(run_tool fail "$work/bin" tools/land-prs.sh --dry-run 7)"
 has "land-prs shows a failing gh's own message" "$out" "gh pr view 7 failed: stub-gh: could not resolve to a PullRequest"
@@ -147,10 +147,9 @@ lacks "land-prs does not print a pull request from it" "$out" "title:"
 
 out="$(run_tool fail "$work/bin" tools/land-prs.sh 7)"
 has "land-prs's real run shows a failing gh's own message" "$out" "refusing: gh pr view 7 failed: stub-gh: could not resolve to a PullRequest"
-out="$(run_tool good "$work/bin" tools/land-prs.sh 7)"
-# The scratch repository has no remote, so the run stops at its old-queue check, after the read.
-lacks "land-prs's real run does not refuse the read beside a hint on stderr" "$out" "refusing"
-has "land-prs's real run gets past the read" "$out" "could not fetch its head"
+# A merged pull request read right is "already merged"; a mangled read has no state and walks on.
+out="$(GH_STUB_STATE=MERGED run_tool good "$work/bin" tools/land-prs.sh 7)"
+has "land-prs's real run acts on the state it read beside a hint" "$out" "already merged"
 
 if [[ "$failures" -gt 0 ]]; then
     echo "$failures check(s) failed" >&2
