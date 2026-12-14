@@ -23,4 +23,6 @@ priority: next
 3. [the-new-fire-in-the-game.md](the-new-fire-in-the-game.md), after the first is drawn as the clip shows it.
 4. [the-firefighters-in-the-game.md](the-firefighters-in-the-game.md), after the second has the ax.
 
+**The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
+
 **Proposed, not asked for:** the band `next`; that the fire goes into the game as the clip shows it with the player's changes made, without a further look unless they ask; that the clip's picks (the narrow light, the merged layers, the burning entrance and shops) count as accepted, read from the player's answer to the clip with the agent's picks under it; that the arrival of the truck is a question the build answers and shows; that the pictures are of the fire on the street and not of the stairwell fire of the finale, which the player did not speak of; and that the firefighters and the hose are the same row as the fire truck's standing by the fire, with no new event.
