@@ -80,6 +80,14 @@
 
    > should not be the same hue with different lighting
 
+7. **The player's words.**
+
+   > purple in green is a bit hard on the eyes
+
+8. **Context** (the assistant's):
+
+   Said of the second of the four color pairs of the resistance's graffiti on the page #2231 and in #2281: a lilac fill (a985d0) in a green outline (2f8460), the agent's pick after lilac in plum was turned down for looking like shading. The other three pairs shown with it (pink in pale green, dark green in rose, lime in purple) and the question whether the truck carries the eye are not answered yet.
+
 ## #2285
 
 1. **Context** (the assistant's):
