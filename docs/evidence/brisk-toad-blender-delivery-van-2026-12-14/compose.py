@@ -107,7 +107,7 @@ def passer_by(scene, at, direction, frame, coat):
 
 def sheet(path, rows):
     """Each direction: the delivery van and, beside it, one of the crowd's cars, on the road; today's above the new."""
-    cell, middle, beside, line, times, side, gap = (122, 64), 34, 92, 57, 2, 90, 8
+    cell, middle, beside, line, times, side, gap = (122, 70), 34, 92, 56, 2, 90, 8
     wide, high = (v * ZOOM * times for v in cell)
     page = Image.new("RGB", (side + 4 * (wide + gap) + 6, 86 + 2 * (30 + len(rows) * (high + gap)) + 4), kit.PAPER)
     pen = ImageDraw.Draw(page)
@@ -135,7 +135,7 @@ def sheet(path, rows):
 
 def in_play(path, rows):
     """The one view the game shows, on the sidewalk, large, with somebody passing at the size on the street."""
-    cell, times, gap = (104, 56), 4, 10
+    cell, times, gap = (104, 62), 4, 10
     wide, high = (v * ZOOM * times for v in cell)
     page = Image.new("RGB", (2 * (wide + gap) + gap, 40 + high + gap), kit.PAPER)
     pen = ImageDraw.Draw(page)
@@ -153,10 +153,11 @@ def street(path, rows):
     """Two streets at the size on screen: one from west to east with a van on either sidewalk, as the game closes both
     to her, and one from north to south, where the van still heads east. A van's spot is the middle of the sidewalk's
     tile at the curb."""
-    along, across, margin, head, gap = (14 * TILE, 6 * TILE), (6 * TILE, 6 * TILE), 12, 34, 12
+    along, across, margin, head, gap = (14 * TILE, 7 * TILE), (6 * TILE, 7 * TILE), 12, 34, 12
 
     def flat(_x, y):
-        return ("sidewalk", "sidewalk_kerb_s", "road_line_s", "road_line_n", "sidewalk_kerb_n", "sidewalk")[y]
+        north = ("grass", "sidewalk", "sidewalk_kerb_s", "road_line_s")
+        return (*north, "road_line_n", "sidewalk_kerb_n", "sidewalk")[y]
 
     def upright(x, _y):
         return ("sidewalk", "sidewalk_kerb_e", "road_line_e", "road_line_w", "sidewalk_kerb_w", "sidewalk")[x]
@@ -170,24 +171,24 @@ def street(path, rows):
         kit.writer(20)(pen, (margin, top + 7), f"{van.name}, parked where the game parks it, at the size on screen")
         # Each thing by how far down its feet or its tires stand, the furthest first.
         here = [
-            (16, lambda s: walk(s, (96, 9), "east", 1, police.COAT)),
-            (14, lambda s: walk(s, (238, 7), "west", 5, "7a6a52")),
-            (48, lambda s, v=van: v.draw(s, (176, 48), "east")),
-            (90, lambda s: police.crowd_car(s, (112, 80), "west", police.GREEN)),
-            (91, lambda s: police.crowd_car(s, (300, 80), "west", police.GREY)),
-            (126, lambda s: police.crowd_car(s, (226, 112), "east", police.BROWN)),
-            (144, lambda s, v=van: v.draw(s, (304, 144), "east")),
-            (139, lambda s: walk(s, (384, 132), "west", 3, "7a6a52")),
-            (190, lambda s: walk(s, (300, 183), "east", 6, police.COAT)),
-            (184, lambda s: kit.Mother().draw(s, (150, 176), 20.0)),
+            (48, lambda s: walk(s, (96, 41), "east", 1, police.COAT)),
+            (46, lambda s: walk(s, (238, 39), "west", 5, "7a6a52")),
+            (80, lambda s, v=van: v.draw(s, (176, 80), "east")),
+            (122, lambda s: police.crowd_car(s, (112, 112), "west", police.GREEN)),
+            (123, lambda s: police.crowd_car(s, (300, 112), "west", police.GREY)),
+            (158, lambda s: police.crowd_car(s, (226, 144), "east", police.BROWN)),
+            (176, lambda s, v=van: v.draw(s, (304, 176), "east")),
+            (171, lambda s: walk(s, (384, 164), "west", 3, "7a6a52")),
+            (218, lambda s: walk(s, (300, 211), "east", 6, police.COAT)),
+            (212, lambda s: kit.Mother().draw(s, (150, 206), 20.0)),
         ]
         there = [
-            (40, lambda s: police.crowd_car(s, (112, 34), "north", police.BROWN)),
-            (80, lambda s, v=van: v.draw(s, (48, 80), "east")),
-            (110, lambda s: walk(s, (8, 103), "south", 2, police.COAT)),
-            (150, lambda s: police.crowd_car(s, (80, 124), "south", police.GREY)),
-            (144, lambda s, v=van: v.draw(s, (144, 144), "east")),
-            (70, lambda s: walk(s, (184, 63), "north", 4, "7a6a52")),
+            (60, lambda s: police.crowd_car(s, (112, 34), "north", police.BROWN)),
+            (112, lambda s, v=van: v.draw(s, (48, 112), "east")),
+            (142, lambda s: walk(s, (8, 135), "south", 2, police.COAT)),
+            (184, lambda s: police.crowd_car(s, (80, 158), "south", police.GREY)),
+            (176, lambda s, v=van: v.draw(s, (144, 176), "east")),
+            (102, lambda s: walk(s, (184, 95), "north", 4, "7a6a52")),
         ]
         x = margin
         for size, names, things in ((along, flat, here), (across, upright, there)):

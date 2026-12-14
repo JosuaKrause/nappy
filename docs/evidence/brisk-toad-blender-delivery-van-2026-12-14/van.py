@@ -65,6 +65,11 @@ class Van:
         return self.width / 2.0
 
     @property
+    def cab_seam(self):
+        """Where the cab doors end, as the two sides of the gap behind them."""
+        return self.nose - self.cab - 0.35, self.nose - self.cab + 0.35
+
+    @property
     def windshield(self):
         """Where the windshield starts and ends along the van: it leans back over the cab doors."""
         return self.nose - 3.4, self.nose - 8.6
@@ -91,7 +96,7 @@ def seam(van, root, side, along, up, line, wide=0.7):
 
 def corner_lamp(van, root, out, side, up, deep, broad, stuff):
     """A lamp round one corner of the van, so that it shows from the end and from the side: `out` is 1 at the nose."""
-    x, y = out * (van.nose + 0.2), side * (van.half + 0.2)
+    x, y = out * (van.nose + 0.05), side * (van.half + 0.15)
     low, high = zip(*(sorted(pair) for pair in ((x - out * deep, x), (y - side * broad, y), up)), strict=True)
     car.box("lamp", low, high, stuff, root, lined=False)
 
@@ -161,7 +166,7 @@ def build(van):
         clear = van.axle - van.wheel - 0.8
         on_side(van, root, "skirt", side, (-clear, clear), (sill, sill + 2.6), skirt)
         on_side(van, root, "skirt", side, (van.corner - nose, -van.axle - van.wheel - 0.8), (sill, sill + 2.6), skirt)
-        on_side(van, root, "seam", side, (back - 0.35, back + 0.35), (floor, high - 1.6), line, proud=0.1)
+        on_side(van, root, "seam", side, van.cab_seam, (floor, high - 1.6), line, proud=0.1)
         y = side * (half + 0.02)
         lean = (foot - top) / (high - 1.2 - van.hood)
         front = [(foot - 0.6 - lean * (z - van.hood), y, z) for z in (van.hood - 0.9, sash)]
@@ -170,14 +175,14 @@ def build(van):
         low, far = sorted((side * (half + 0.2), side * (half + 2.0)))
         car.box("mirror", (foot - 1.9, low, van.hood - 0.4), (foot - 0.4, far, van.hood + 2.4), tire, root, lined=False)
         corner_lamp(van, root, 1.0, side, (6.4, 8.8), 1.3, 4.2, headlamp)
-        corner_lamp(van, root, 1.0, side, (8.8, 10.8), 2.4, 2.6, blinker)
+        corner_lamp(van, root, 1.0, side, (8.8, 10.4), 2.4, 2.6, blinker)
         corner_lamp(van, root, -1.0, side, (7.2, 11.0), 1.5, 2.2, tail_lamp)
         corner_lamp(van, root, -1.0, side, (11.0, 13.8), 1.5, 2.2, blinker)
         # One of the two doors at the back, with a window.
         low, far = sorted((side * 0.7, side * (half - 3.4)))
         car.box("rear_window", (-nose - 0.1, low, 11.6), (0.3 - nose, far, high - 3.0), rear, root, lined=False)
     car.box("rear_seam", (-nose - 0.1, -0.35, sill + 2.0), (0.3 - nose, 0.35, high - 2.0), line, root, lined=False)
-    car.box("grille", (nose - 1.0, 4.6 - half, 6.6), (nose + 0.15, half - 4.6, 8.6), dark, root, lined=False)
+    car.box("grille", (nose - 1.0, 4.6 - half, 6.6), (nose + 0.05, half - 4.6, 8.6), dark, root, lined=False)
     for x, out in ((nose, 1.0), (-nose, -1.0)):
         low, far = sorted((x - out * 2.6, x + out * 0.6))
         car.box("bumper", (low, -half - 0.15, sill + 0.2), (far, half + 0.15, sill + 2.9), skirt, root, lined=False)

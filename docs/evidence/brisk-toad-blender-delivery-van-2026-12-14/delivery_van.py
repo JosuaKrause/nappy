@@ -46,11 +46,11 @@ def build():
     line = car.material("door", car.LINE_INSIDE, flat=True)
     pale, crease = car.material("pale", REFLECTION, flat=True), car.material("crease", CREASE, flat=True)
     top, floor = DELIVERY.height - 1.8, car.SILL + 2.8
-    # The sliding door behind the cab, its handle, the light along its top, and the rail it slides back on.
-    door = (-4.8, 8.8)
+    # The sliding door, which shares the gap behind the cab's, its handle, the light along its top, and the rail it slides back on.
+    door = (-4.8, DELIVERY.cab_seam[1])
     van.seam(DELIVERY, root, RIGHT, door, (floor, top), line)
-    van.on_side(DELIVERY, root, "reflection", RIGHT, (door[0] + 1.6, door[1] - 1.6), (top - 2.6, top - 1.4), pale)
-    van.on_side(DELIVERY, root, "handle", RIGHT, (door[1] - 3.2, door[1] - 1.4), (12.0, 13.1), line)
+    van.on_side(DELIVERY, root, "reflection", RIGHT, (door[0] + 1.6, door[1] - 1.8), (top - 2.6, top - 1.4), pale)
+    van.on_side(DELIVERY, root, "handle", RIGHT, (door[1] - 3.6, door[1] - 1.8), (12.0, 13.1), line)
     van.on_side(DELIVERY, root, "rail", RIGHT, (-19.0, door[0] - 0.8), (12.2, 13.2), crease)
     # The left has no door behind the cab: two pressed panels.
     for along in ((-19.0, -5.8), (-4.6, 8.0)):
