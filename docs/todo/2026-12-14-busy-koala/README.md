@@ -10,7 +10,7 @@ priority: next
 - A wheel with real spokes is worth making, for the modelled cars' shared wheel, and whether it then turns is open and is shown both ways.
 - The photos of the toy cars are guidance for how each is known at a glance and how its wheels are built; their colors are paler than the cars'.
 
-**Context.** The answers to the robber's page, the review item quiet-puffin-quiet-gecko, and to the police car's, the review item brisk-toad, are in the playtest dappled-kestrel; the police car's review item is deleted with its yes. The toy photos are `docs/reference/toy-*` and the wheels with real spokes are modelled and shown, still and turning (the record busy-koala); they go into the game after the player's yes (the review item busy-koala). The pictures of each item are shown on the pull request that gathers the new models (the entry brisk-toad), and nothing is in the game before the player's yes.
+**Context.** The answers to the robber's page, the review item quiet-puffin-quiet-gecko, and to the police car's, the review item brisk-toad, are in the playtest dappled-kestrel; the police car's review item is deleted with its yes, and the robber's with his, which is in the playtest busy-magpie. The toy photos are `docs/reference/toy-*` and the wheels with real spokes are modelled and shown, still and turning (the record busy-koala); they go into the game after the player's yes (the review item busy-koala). The pictures of each item are shown on the pull request that gathers the new models (the entry brisk-toad), and nothing is in the game before the player's yes.
 
 **Items.**
 1. [a-taxi-among-the-cars.md](a-taxi-among-the-cars.md).
