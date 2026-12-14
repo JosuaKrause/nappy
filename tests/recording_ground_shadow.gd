@@ -45,22 +45,28 @@ func picture() -> StringName:
 func picture_box() -> Rect2:
 	return Rect2(_cast_at, AtlasTable.baked().native_size(_cast_picture))
 
-## Where the middle of the picture's dark ground lies, in the object's own frame, read off the pixels
-## the bake put on the shadow page: west and south of the object for a shadow falling that way.
-func picture_middle() -> Vector2:
+## The middle of every pixel of the picture that is at least half in the shadow, in the object's own
+## frame, read off the pixels the bake put on the shadow page.
+func dark_ground() -> Array[Vector2]:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(GroundShape.SHADOW_GROUP)
 	var region := atlas.region(_cast_picture)
 	var pixels := region.atlas.get_image().get_region(Rect2i(region.region))
 	atlas.release(GroundShape.SHADOW_GROUP)
-	var sum := Vector2.ZERO
-	var dark := 0.0
+	var dark: Array[Vector2] = []
 	for y in pixels.get_height():
 		for x in pixels.get_width():
-			var covered := pixels.get_pixel(x, y).a
-			sum += (Vector2(x, y) + Vector2(0.5, 0.5)) * covered
-			dark += covered
-	return _cast_at + sum / dark
+			if pixels.get_pixel(x, y).a >= 0.5:
+				dark.append(_cast_at + Vector2(x, y) + Vector2(0.5, 0.5))
+	return dark
+
+## The middle of `dark_ground()`: west and south of the object for a shadow falling that way.
+func picture_middle() -> Vector2:
+	var dark := dark_ground()
+	var sum := Vector2.ZERO
+	for at in dark:
+		sum += at
+	return sum / dark.size()
 
 ## The ovals this shadow was last cast.
 func shown() -> Array[Rect2]:

@@ -6,9 +6,13 @@ extends RefCounted
 
 const WalkerPictures := preload("res://tests/walker_pictures.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
+const LongShadowPoints := preload("res://tests/long_shadow_points.gd")
 
 ## Enough people that both walks turn up and neither is rare.
 const PEOPLE := 200
+## Further than a standing person's foot reaches from the point between their feet, in px: a shadow laid
+## down a few px too far north or east passes it.
+const FOOT_REACH := 6.0
 
 func run(t: TestRunner) -> void:
 	_test_the_walk_goes_by_the_ground_covered(t)
@@ -17,6 +21,7 @@ func run(t: TestRunner) -> void:
 	await _test_every_picture_is_baked_and_drawn_whole(t)
 	await _test_the_shadow_is_of_the_pose_drawn(t)
 	_test_every_shadow_falls_to_the_south_west(t)
+	_test_the_shadow_begins_at_the_feet(t)
 
 func _test_the_walk_goes_by_the_ground_covered(t: TestRunner) -> void:
 	var one := WalkerFigure.new()
@@ -144,6 +149,30 @@ func _test_every_shadow_falls_to_the_south_west(t: TestRunner) -> void:
 				if middle.x >= 0.0 or middle.y <= 0.0:
 					astray.append(shadow.picture())
 	t.check(astray.is_empty(), "every shadow lies west and south of the feet (%s)" % [astray])
+	shadow.free()
+
+## The shadow lies where the render says the feet are on it, and what is dark is under them: somebody
+## standing shades the ground between their feet, and no ground further toward the light, north or
+## east, than a foot reaches.
+func _test_the_shadow_begins_at_the_feet(t: TestRunner) -> void:
+	var figure := WalkerFigure.new()
+	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
+	for sector in 8:
+		figure.cast_on(shadow, sector, WalkerFigure.STANDING)
+		var box := shadow.picture_box()
+		t.check(-box.position == LongShadowPoints.ground_point("walker")
+				and box.size == LongShadowPoints.canvas("walker"),
+				"sector %d's shadow is laid down by the point the render wrote, %s (%s)"
+				% [sector, LongShadowPoints.ground_point("walker"), -box.position])
+		var nearest := INF
+		var reach := Vector2(-INF, INF)
+		for at in shadow.dark_ground():
+			nearest = minf(nearest, at.length())
+			reach = Vector2(maxf(reach.x, at.x), minf(reach.y, at.y))
+		t.check(nearest < 1.0, "sector %d's shadow covers the ground between the feet (%.1f)"
+				% [sector, nearest])
+		t.check(reach.x < FOOT_REACH and reach.y > -FOOT_REACH,
+				"and reaches no further east or north than a foot (%s)" % reach)
 	shadow.free()
 
 func _one_of_each_walk() -> Array[WalkerFigure]:

@@ -1481,7 +1481,7 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
   bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
-  doors, marks on the ground, the halo, the contact shadows drawn from the shadow page, the entities, a figure warning and her
+  doors, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
   marks over the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
   (`tests/test_draw_layers.gd` reads `src/` and `scenes/` for any other). A world holds a node per
   layer it draws on (`WorldLayers`) and adds what it is handed through `add_entity(node, layer)`

@@ -51,8 +51,8 @@ const IDLE_SPEED := 5.0
 ## How finely the redraw key reads a car's live heading: each component of the unit vector to the
 ## nearest hundred-and-twenty-eighth. That is at most 1/256 of error per component, so the anchor it
 ## decides — `26·|heading.y| + 14·|heading.x|`, whose steepest term is the 26 — is held back by at
-## most `(26 + 14) / 256`, about a sixth of a world pixel, and the shadow capsule's axis by about a
-## quarter of a degree. Nothing a screen can show at any zoom the game uses is frozen waiting for a
+## most `(26 + 14) / 256`, about a sixth of a world pixel, and the long shadow, which lies on the same
+## line (`cast_on()`), by as much. Nothing a screen can show at any zoom the game uses is frozen waiting for a
 ## step.
 ##
 ## **A car in a lane costs nothing for it.** `heading()` there is exactly `(±1, 0)` or `(0, ±1)`,
@@ -82,7 +82,9 @@ const CANVAS_BOTTOM_MARGIN := {
 	"back_diagonal": 2.0,
 }
 
-## Where on the canvas of a rendered shadow (49x34) the middle of the car's ground line is, in px.
+## Where on the canvas of a rendered shadow (49x34) the middle of the car's ground line is, in px. The
+## render writes it beside the pictures (`art/illustrated/long-shadows/shadows.json`, its car's
+## `anchor`), and a new length moves it.
 const GROUND_LINE_ON_THE_SHADOW := Vector2(27.0, 27.0)
 
 ## How much ground this car has covered, wrapped to one `WheelBob.WAVELENGTH`, which is the phase of

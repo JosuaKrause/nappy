@@ -34,7 +34,9 @@ extends SceneTree
 ## **One picture of the shadow page is drawn rather than read.** A group that says
 ## `"drawn": "shadow_oval"` (`shadows`) holds, before its members, the one picture every level oval
 ## shadow is drawn from, a disc drawn by the shadow's own shape class
-## (`GroundShape.shadow_oval_image()`) and named by it (`GroundShape.SHADOW_OVAL_PICTURE`). The
+## (`GroundShape.shadow_oval_image()`) and named by it (`GroundShape.SHADOW_OVAL_PICTURE`). Such a
+## group's members are the same in both modes, and one that lists `members_png` or `members_svg` is
+## refused. The
 ## shape's own script is hashed as an input, so changing how a shadow is drawn rebakes the page.
 ##
 ## This script may not use an autoload: `--script` starts no scene tree of the project's own, so
@@ -307,6 +309,10 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 	var names: Array[StringName] = []
 	var members: Array[String] = []
 	if record.has("drawn"):
+		if record.has("members_png") or record.has("members_svg"):
+			_failures.append("group %s is drawn and lists members of one mode: list them as members"
+					% group)
+			return Vector2i.ZERO
 		members = _drawn_pictures(group, record, images, names)
 		if members.is_empty():
 			return Vector2i.ZERO

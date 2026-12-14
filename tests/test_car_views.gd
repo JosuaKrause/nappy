@@ -13,6 +13,7 @@ const EXPECTED_MIRRORED: Array[bool] = [false, false, false, true, true, true, f
 
 const ViewRig := preload("res://tests/view_rig.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
+const LongShadowPoints := preload("res://tests/long_shadow_points.gd")
 
 var _rig: ViewRig
 
@@ -363,8 +364,9 @@ func _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t: TestRunner) -> 
 	agent.free()
 
 ## Every sector casts a rendered shadow of its own, never a mirrored one: each lies west of the car's
-## middle and south of the middle of the ground it stands on, and reaches from under the car, on the
-## line its wheels stand on.
+## middle and south of it, and begins under the wheels: the point the render says the car stands on lies
+## in the middle of the line its wheels stand on and is dark, the shadow reaches on south of that line,
+## and no further east than the car itself.
 func _test_the_shadow_falls_to_the_south_west_from_under_the_car(t: TestRunner) -> void:
 	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
 	var ways := {}
@@ -382,8 +384,23 @@ func _test_the_shadow_falls_to_the_south_west_from_under_the_car(t: TestRunner) 
 				% [sector, middle])
 		# The side view's canvas ends on the line the car stands on, so its anchor is that line.
 		var line := CarLook.body_anchor("side", agent.heading()).y
-		t.check(shadow.picture_box().has_point(Vector2(0.0, line - 1.0)),
-				"and begins under the wheels of sector %d" % sector)
+		var box := shadow.picture_box()
+		t.check(Vector2(0.0, line) - box.position == LongShadowPoints.ground_point("car")
+				and box.size == LongShadowPoints.canvas("car"),
+				"sector %d's shadow is laid down by the point the render wrote, %s (%s)"
+				% [sector, LongShadowPoints.ground_point("car"), Vector2(0.0, line) - box.position])
+		var nearest := INF
+		var furthest := Vector2(-INF, -INF)
+		for at in shadow.dark_ground():
+			nearest = minf(nearest, at.distance_to(Vector2(0.0, line)))
+			furthest = furthest.max(at)
+		var view: String = CarLook.VIEW_BY_SECTOR[sector]
+		var half := AtlasTable.baked().native_size(
+				AgentLook.region_of(CarLook.BODY_BY_VIEW[view])).x * 0.5
+		t.check(nearest < 1.0 and furthest.y > line,
+				"it begins under the wheels and falls on south of them (%.1f, %.1f over %.1f)"
+				% [nearest, furthest.y, line])
+		t.check(furthest.x < half, "and no further east than the car (%.1f of %.1f)" % [furthest.x, half])
 		agent.free()
 	t.check(ways.size() == 8, "every sector has a shadow of its own (%d)" % ways.size())
 	shadow.free()

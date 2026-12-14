@@ -103,8 +103,8 @@ func _init(mover: LaneMover) -> void:
 
 # -------------------------------------------------- the mover's questions ---
 
-## The car's along-track length and across-track width for the shadow capsule — fixed constants
-## rather than read off a texture, so a picture cannot resize the shadow.
+## The along-track length and across-track width of the car's ground shape — fixed constants rather
+## than read off a texture, so a picture cannot resize the ground a car takes up.
 const SHADOW_ALONG := 52.0
 const SHADOW_ACROSS := 30.0
 
@@ -120,9 +120,10 @@ static func braking_distance(speed: float) -> float:
 ## **No body for a car.** A car's lethality is `TrafficIndex`'s, not a field's, and a `StaticBody2D`
 ## here would change the crowd's own collision rules rather than only how it looks — see
 ## docs/EVENTS.md and the **crowd-traffic** skill on why separation between bodies is positional,
-## never a shape a car could get pinned against. This shape is the shadow's and the debug view's;
-## the lethal rectangle is `will_be_lethal()`'s strike box (`Tuning.CAR_STRIKE_HALF_LENGTH` and
-## `CAR_STRIKE_HALF_WIDTH`).
+## never a shape a car could get pinned against. This shape is the room the car keeps from a figure,
+## the tiles it stands on and its ovals under `--polygon-shadows`; its long shadow is a picture
+## (`CarLook.cast_on()`), and the lethal rectangle is `will_be_lethal()`'s strike box
+## (`Tuning.CAR_STRIKE_HALF_LENGTH` and `CAR_STRIKE_HALF_WIDTH`).
 static func _shadow_shape() -> GroundShape:
 	var radius := SHADOW_ACROSS * 0.5
 	return GroundShape.segment(SHADOW_ALONG * 0.5 - radius, radius)

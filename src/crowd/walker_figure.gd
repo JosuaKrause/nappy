@@ -36,7 +36,8 @@ const VIEW_BY_SECTOR: Array[String] = [
 const BELOW_THE_GROUND_POINT := 7.0
 
 ## Where on the canvas of a rendered shadow (38x31) the person's ground point is, in px: most of the
-## canvas is west and south of it.
+## canvas is west and south of it. The render writes it beside the pictures
+## (`art/illustrated/long-shadows/shadows.json`, its walker's `anchor`), and a new length moves it.
 const GROUND_POINT_ON_THE_SHADOW := Vector2(26.0, 7.0)
 
 var _walk := 0

@@ -18,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_a_shadow_is_built_under_its_owner_unless_the_library_draws_polygons(t)
 	await _test_a_cast_of_several_parts_is_one_shadow(t)
 	await _test_a_rendered_shadow_takes_the_ovals_place(t)
+	_test_each_sector_is_named_the_way_it_faces(t)
 
 func _test_it_is_drawn_on_the_shadow_layer(t: TestRunner) -> void:
 	var standing := Node2D.new()
@@ -150,3 +151,15 @@ func _test_a_rendered_shadow_takes_the_ovals_place(t: TestRunner) -> void:
 	t.check(atlas.pictures_asked() == [GroundShape.SHADOW_OVAL_PICTURE],
 			"ovals cast over a picture are all that is drawn")
 	shadow.free()
+
+## The word a sector's shadow is named by says the way `EightDirection` has it face, north being up the
+## screen: two words swapped would give somebody walking east the shadow of one walking west.
+func _test_each_sector_is_named_the_way_it_faces(t: TestRunner) -> void:
+	for sector in GroundShadow.WAYS.size():
+		var faces := Vector2.from_angle(deg_to_rad(sector * 45.0)).snapped(Vector2(0.1, 0.1))
+		var word := GroundShadow.WAYS[sector]
+		t.check(EightDirection.nearest(faces) == sector and word.contains("east") == (faces.x > 0.0)
+				and word.contains("west") == (faces.x < 0.0)
+				and word.contains("south") == (faces.y > 0.0)
+				and word.contains("north") == (faces.y < 0.0),
+				"sector %d faces %s and is named %s" % [sector, faces, word])

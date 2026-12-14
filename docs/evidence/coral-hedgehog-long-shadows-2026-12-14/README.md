@@ -34,6 +34,13 @@ camera, white with its coverage as alpha. It stops if a shadow falls anywhere bu
 | Person | 38×31 | (26, 7), the feet | 8 ways × (2 walks × 8 frames + standing) = 136 |
 | Car | 49×34 | (27, 27), the middle of its ground line | 8 |
 
+**Another length** takes four steps: `shadows.py --length`, its files in the place of those in
+`art/illustrated/long-shadows/`, the two points in the table typed into `WalkerFigure` and `CarLook` as
+the script wrote them to `shadows.json`, and the length of the shadows on the roofs
+(`RoofSilhouettes.FALL`), which is this one seen in the picture. A length of 0.35 moves the feet to
+(20, 8) and the car's point to (26, 27); with the new pictures and the old points the suites fail, and
+with the new points they pass. Nothing fails when the roofs are forgotten.
+
 Two runs into empty folders give the same files byte for byte (Blender 5.2.5). The 144 files are 109 KB.
 
 **What makes them cheap.** They are on the page of the oval, so every shadow in the game is still drawn

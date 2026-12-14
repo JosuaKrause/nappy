@@ -63,14 +63,16 @@ func is_car() -> bool:
 var _strategy: LaneStrategy
 
 ## This agent's own ground shape, set once in `setup()`: a point for a walker, a capsule along the
-## travel axis for a car (`CarStrategy._shadow_shape()`). Read for the shadow and the debug view;
-## there is no body for either. It is the noise (and the shadow) a car makes, not what it hits:
+## travel axis for a car (`CarStrategy._shadow_shape()`). Read for the room the agent takes beside
+## others and the tiles it stands on, and for the ovals that are its shadow under `--polygon-shadows`;
+## the long shadow it casts otherwise is rendered from its model (`AgentLook.cast_on()`) and reads no
+## shape. There is no body for either. It is the ground a car takes up, not what it hits:
 ## `will_be_lethal()`'s strike box (the front half of the body, `Tuning.CAR_STRIKE_HALF_LENGTH` and
 ## `CAR_STRIKE_HALF_WIDTH`) is the lethal rectangle, since lethal is not noise (M61).
 var _shape: GroundShape
 
 ## This agent's own ground shape (`GroundShape`): the live one it took at its setup, not a copy,
-## for the shadow under it and the debug view's outline. Null before a setup.
+## for the room it takes and its ovals under `--polygon-shadows`. Null before a setup.
 func shape() -> GroundShape:
 	return _shape
 
