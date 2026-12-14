@@ -4,7 +4,7 @@
   "lead": {"at": [-78, -33], "pose": "lead", "facing": "north-west"},
   "second": {"at": [-46, -19], "pose": "second", "facing": "north-west"},
   "standing": {"at": [8, -27], "pose": "standing", "facing": "north"},
-  "pacing": {"at": [[46, -25], [130, -25]], "pose": "hook", "facing": "east"}
+  "pacing": {"at": [[46, -25], [130, -25]], "pose": "ax", "facing": "east"}
  },
  "hose": {
   "what this is": "The hose on the ground from the second man's hands to the truck's side: east, south, and the height of its underside.",

@@ -169,7 +169,7 @@ MADE = {
         "ax",
         1,
         lambda _frame: with_the_ax(guard.stand(STANDING)),
-        ("side", "back_diagonal", "back"),
+        ("side", "back_diagonal"),
     ),
     "hook_standing": (
         "hook",
@@ -829,7 +829,7 @@ def in_a_row(path, pictures):
     """
     for thing in [thing for thing in bpy.data.objects if thing.type == "MESH"]:
         bpy.data.meshes.remove(thing.data)
-    for n, name in enumerate(("lead", "second", "standing", "hook")):
+    for n, name in enumerate(("lead", "second", "standing", "ax")):
         holds, _count, stood, _views = MADE[name]
         stance = stood(0)
         for part in dressed(holds)("-"):

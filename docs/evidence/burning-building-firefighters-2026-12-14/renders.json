@@ -77,20 +77,44 @@
    "side": [
     52,
     45
+   ],
+   "back_diagonal": [
+    50,
+    47
    ]
   },
   "hook_standing": {
    "side": [
-    22,
+    24,
     47
    ],
    "back_diagonal": [
-    28,
+    34,
     45
    ],
    "back": [
     26,
     44
+   ]
+  },
+  "ax": {
+   "side": [
+    30,
+    45
+   ],
+   "back_diagonal": [
+    32,
+    47
+   ]
+  },
+  "ax_standing": {
+   "side": [
+    28,
+    46
+   ],
+   "back_diagonal": [
+    32,
+    45
    ]
   }
  },
@@ -171,19 +195,43 @@
    "side": [
     26,
     42
+   ],
+   "back_diagonal": [
+    25,
+    42
    ]
   },
   "hook_standing": {
    "side": [
-    11,
+    12,
     42
    ],
    "back_diagonal": [
-    14,
+    17,
     42
    ],
    "back": [
     13,
+    42
+   ]
+  },
+  "ax": {
+   "side": [
+    15,
+    42
+   ],
+   "back_diagonal": [
+    16,
+    42
+   ]
+  },
+  "ax_standing": {
+   "side": [
+    14,
+    42
+   ],
+   "back_diagonal": [
+    16,
     42
    ]
   }
@@ -351,7 +399,11 @@
   },
   "hook": {
    "side": 4.0,
-   "side_west": 4.0
+   "back_diagonal": 5.0
+  },
+  "ax": {
+   "side": 3.0,
+   "back_diagonal": 4.0
   }
  },
  "pixels a mirrored picture gets wrong": {

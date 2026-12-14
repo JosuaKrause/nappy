@@ -21,19 +21,21 @@ Every picture but the last row of `standing.png` is in the game's own pixels, at
 - `scene.png`, `scene.webp`: the fire, the truck at the curb, four men at work, and her passing along the front. To keep the clip
   small its fire changes every 300 ms, where its own pictures last 100, and the far side of the street is empty.
 - `scene-todays-fire.png`: the same with the fire the game draws today.
+- `ax-or-hook.png`: the man with the ax over the man with the long hook, walking and standing, large and at the size on screen.
+  `scene-hook.png`: the scene with the hook, where every other picture of it has the ax.
 - `way.png`: the same ground with the way that is free for her and the ground each man takes.
 - `standing.png`: the eight directions. The last row is the model's render, finer than anything the game draws, and says so.
 - `walk.png`, `walk-straight.webp`, `walk-diagonal.webp`: the walk in the eight directions.
-- `poses.png`: the two men at the hose, and the man with the long hook, walking and standing.
+- `poses.png`: the two men at the hose, and the man with the ax and with the long hook, walking and standing.
 - `apart.png`: beside the policeman, the guard and the robber, the modelled ones and today's drawings.
-- `frames.png`: all 87 pictures at the game's size.
+- `frames.png`: all 113 pictures at the game's size.
 - `firefighter.py`: the model, his poses, and the hose on the ground. `firefighters.blend`: four of him in a row, in coarser
   grids than the pictures are rendered from, to keep the file small. `water.py`: the stream. `layout.json`: where each man
   stands, how the hose lies and which window the water reaches. `compose.py`: the sheets, the scene and the clips.
 - `renders.json`: each picture's canvas, the pixel he stands on and what the model's checks measured. `numbers.json`: the other
   numbers quoted below.
 
-Footprint: 19 files, 3.6 MB.
+Footprint: 21 files, 3.9 MB.
 
 ## Where they stand, and her way
 
@@ -45,7 +47,7 @@ from the truck's middle:
   four tiles along the front.
 - **The second man** stands behind him at the curb's edge and carries the hose's weight.
 - **The third** stands at the curb beside the truck and looks up at the fire.
-- **The fourth** walks up and down the curb behind the truck with the long hook.
+- **The fourth** walks up and down the curb behind the truck with an ax.
 
 **Her way is free: 38 pixels of sidewalk along the front, from end to end, and she needs 28**, twice the radius of her body
 (`Tuning.PLAYER_BODY_RADIUS`, 14). Nobody stands nearer to the front than that, and the fourth man's whole walk keeps off it too.
@@ -80,8 +82,9 @@ He carries no name, no letter and no number anywhere.
 - **Two things were toned down after the pictures showed them noisy.** The clasps were bare metal, and were gray specks that came
   and went as he walked; they are dark. The patches on the helmet widened toward the brim, and their slanted edges broke into teeth;
   they have straight sides.
+- **His walk is the policeman's, and slides as his does**: a standing foot slides 8 pixels in a step going east or west.
 - **His face, his helmet and its patches hold still while he walks**: they are the same pixels in all eight pictures of a walk and
-  move by whole ones. The script stops when one changes by more than 6 of 255; the most is 4.
+  move by whole ones. The script stops when one changes by more than 6 of 255; the most is 5.
 - **No leg comes through the coat** in any picture; the script looks at twelve times the game's size, and stops.
 - **The west is the east mirrored, and the mirrored picture is the true one.** With `--check-mirror` the script renders the
   western ones too: none differs from its eastern one mirrored in a single pixel. What he holds changes hands with it.
@@ -98,18 +101,18 @@ He carries no name, no letter and no number anywhere.
 
 ## What it would cost in the game
 
-Four bytes a pixel, each picture with the one clear pixel round it that an atlas page has (`numbers.json`):
+With the ax, four bytes a pixel, each picture with the one clear pixel round it that an atlas page has (`numbers.json`):
 
 | | Pictures | In memory |
 |---|---|---|
-| What the scene alone needs | 25 | 269 KiB |
+| What the scene alone needs | 25 | 254 KiB |
 | of these: the two men at the hose, each in one view | 8 | |
-| the man with the hook walking, and standing | 9 | |
+| the man with the ax walking, and standing | 9 | |
 | the man who looks up | 1 | |
 | the hose on the ground, and the water | 7 | 148 KiB |
-| Everything here: the walk in eight directions, the hose and the hook in five | 87 | 582 KiB |
+| Everything here: the walk in eight directions, the hose in five, the ax and the hook | 113 | 734 KiB |
 
-**Drawn in a frame: ten pictures more**: four men, their four shadows, the hose and the water. Beside them today's fire draws 17
+**Drawn in a frame: ten pictures more**: four men, their four shadows, the hose and the water. Beside them today's fire draws 18
 flames and three plumes of smoke, and the new one about fifty pictures. A picture is changed 4 times a second for each man at the
 hose, 10 times for the water and about 12 times for the one who walks; the man who looks up and the hose on the ground never
 change. Nothing of it exists before the truck has parked, and it is on one street of one day.
@@ -122,7 +125,9 @@ Chosen here, and not by the player:
 
 - **Four men.** Three would do without the one who looks up.
 - **A cream hose**; yellow is the other usual color, and is the bands' color.
-- **A long hook and not an ax.** An ax in a hand would sooner be taken for a weapon.
+- **An ax and not a long hook** (`ax-or-hook.png`). The ax is known at the size on screen by its red head. He carries it low at
+  his side, his hand close under the head and the blade to the ground, so that it is no threat. The hook reads as a tool while he
+  walks; upright beside him it can be taken for a spear, though its claw is turned away from him to show.
 - **The red shield on the helmet.** It is the one thing on him that is not dark, yellow-green or pale.
 - **Whether she can walk through a man.** The pictures say nothing about it. Solid, they leave her the 38 pixels.
 - **The group is mirrored when the truck heads the other way**, or where the window beyond its nose is missing on a narrow front.

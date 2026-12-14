@@ -135,6 +135,8 @@ def walk_sheet(path, man, times=4):
 POSES = (
     ("lead", "First at the hose: both hands on it, leaning back against it"),
     ("second", "Second at the hose: he carries its weight"),
+    ("ax", "Walking with the ax, its blade to the ground"),
+    ("ax_standing", "Standing with the ax"),
     ("hook", "Walking with the long hook"),
     ("hook_standing", "Standing with the hook upright"),
 )
@@ -162,6 +164,30 @@ def poses_sheet(path, man, times=5):
             page.paste(sheets.hard(man.still(pose, view), times, cell, foot), (x, y + 30))
             page.paste(sheets.on_screen(man.still(pose, view), cell, foot), (x, y + 34 + high))
             sheets.writer(15)(pen, (x + 6, y + 34), direction)
+    sheets.keep(page, path)
+
+
+def tools_sheet(path, man, times=4):
+    """The ax over the hook, the same man walking and standing with each, large and at the size on screen."""
+    ways = ("east", "west", "north-east", "north-west")
+    margin, gap, cell, foot = 20, 6, (58, 56), (29, 47)
+    wide, high = cell[0] * times, cell[1] * times
+    part = 4 * (wide + gap) + 14
+    page = Image.new("RGB", (2 * margin + 2 * part - gap - 14, 96 + 2 * (high + cell[1] * ZOOM + 40)), sheets.PAPER)
+    pen = ImageDraw.Draw(page)
+    sheets.writer(26)(
+        pen, (margin, 12), f"The ax or the long hook: {times} times the game's picture, and the size on screen"
+    )
+    for column, words in enumerate(("Walking", "Standing")):
+        sheets.writer(18)(pen, (margin + column * part, 56), words)
+    for row, (tool, words) in enumerate((("ax", "The ax"), ("hook", "The long hook"))):
+        y = 84 + row * (high + cell[1] * ZOOM + 40)
+        for column, pose in enumerate((tool, f"{tool}_standing")):
+            for i, direction in enumerate(ways):
+                x, shown = margin + column * part + i * (wide + gap), man.still(pose, DIRECTIONS[direction][0])
+                page.paste(sheets.hard(shown, times, cell, foot), (x, y))
+                page.paste(sheets.on_screen(shown, cell, foot), (x, y + high + 4))
+                sheets.writer(15)(pen, (x + 6, y + 4), f"{words}, {direction}")
     sheets.keep(page, path)
 
 
@@ -363,8 +389,8 @@ HERS = 66.0  # how far north of the truck's middle she passes, under the front
 class Work:
     """The men, their hose and their water round the parked truck, as `layout.json` stands them."""
 
-    def __init__(self, man):
-        self.man = man
+    def __init__(self, man, tool="ax"):
+        self.man, self.tool = man, tool
         self.hose, self.hose_at = opened(man.folder / "hose_lying.png"), man.report["hose on the ground"]["anchor"]
         told = json.loads((man.folder / "water.json").read_text())
         self.water_from, self.water_at = told["from"], told["anchor"]
@@ -382,15 +408,20 @@ class Work:
             raise SystemExit(f"the pieces of the hose do not meet: {self.joints}")
 
     def pacing(self, seconds, loop):
-        """The man with the hook walks along the curb and back, and stands at each end with his eyes on the fire."""
+        """The man with the tool walks along the curb and back, and stands at each end with his eyes on the fire."""
         (west, y), (east, _y) = LAYOUT["men"]["pacing"]["at"]
         far = east - west
         half, at = divmod(seconds % loop, loop / 2.0)
         gone = WALK * at
         if gone >= far:
-            return (east if half == 0 else west, y), "hook_standing", "north", 0
+            return (
+                (east if half == 0 else west, y),
+                f"{self.tool}_standing",
+                "north-west" if half == 0 else "north-east",
+                0,
+            )
         way = ("east", west + gone) if half == 0 else ("west", east - gone)
-        return (way[1], y), "hook", way[0], math.floor(gone / CYCLE * FRAMES + 0.5) % FRAMES
+        return (way[1], y), self.tool, way[0], math.floor(gone / CYCLE * FRAMES + 0.5) % FRAMES
 
     def things(self, seconds, loop, water=True):
         """Each as how far down it stands and how it is drawn, from the truck's middle."""
@@ -518,7 +549,7 @@ def way_sheet(path, scene, loop):
     pen = ImageDraw.Draw(page)
     sheets.writer(19)(pen, (12, 8), f"Green: {free:.0f} pixels of sidewalk stay free along the front. She needs 28.")
     sheets.writer(19)(
-        pen, (12, 38), "Blue: the ground each man takes. The long one is where the man with the hook walks."
+        pen, (12, 38), "Blue: the ground each man takes. The long one is where the man with the ax walks."
     )
     page.paste(shown, (0, 74))
     sheets.keep(page, path)
@@ -539,8 +570,13 @@ def cost(man, work):
         made[pose] = weight([picture for view in views for picture, _anchor in view])
     made |= {"the hose on the ground": weight([work.hose]), "the water": weight(work.water)}
     scene = [man.still(pose, "back_diagonal", frame)[0] for pose in ("lead", "second") for frame in range(PULL)]
-    scene += [man.still("hook", "side", frame)[0] for frame in range(FRAMES)]
-    scene += [man.still("standing", "back")[0], man.still("hook_standing", "back")[0], work.hose, *work.water]
+    scene += [man.still(work.tool, "side", frame)[0] for frame in range(FRAMES)]
+    scene += [
+        man.still("standing", "back")[0],
+        man.still(f"{work.tool}_standing", "back_diagonal")[0],
+        work.hose,
+        *work.water,
+    ]
     made["what the scene alone needs"] = weight(scene)
     made["everything"] = {
         name: round(sum(one[name] for one in made.values()) - weight(scene)[name], 1) for name in weight(scene)
@@ -576,6 +612,7 @@ def main():
     )
     parser.add_argument("--fire-script", type=Path, help="the compose.py that places the newer fire")
     parser.add_argument("--only-the-scene", action="store_true", help="the scene's still, clip and way alone")
+    parser.add_argument("--only-the-tools", action="store_true", help="the ax beside the hook, and the scene with each")
     options = parser.parse_args()
     if bool(options.fire) != bool(options.fire_script):
         parser.error("--fire and --fire-script go together")
@@ -593,6 +630,10 @@ def main():
     if options.fire:
         scene_still(out / "scene-todays-fire.png", Scene(work, truck, TodaysFire(options.town)), loop)
     scene_still(out / "scene.png", Scene(work, truck, fire), loop)
+    scene_still(out / "scene-hook.png", Scene(Work(man, "hook"), truck, fire), loop)
+    tools_sheet(out / "ax-or-hook.png", man)
+    if options.only_the_tools:
+        return
     numbers = {"her way": way_sheet(out / "way.png", Scene(work, truck, fire), loop)}
     numbers["the scene's clip"] = scene_clip(out / "scene.webp", Scene(work, truck, fire, plain=True), loop, 100)
     if not options.only_the_scene:

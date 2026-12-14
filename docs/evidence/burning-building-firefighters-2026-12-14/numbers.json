@@ -51,12 +51,20 @@
    "KiB in memory": 88.1
   },
   "hook": {
-   "pictures": 8,
-   "KiB in memory": 57.5
+   "pictures": 16,
+   "KiB in memory": 112.5
   },
   "hook_standing": {
    "pictures": 3,
-   "KiB in memory": 14.2
+   "KiB in memory": 15.0
+  },
+  "ax": {
+   "pictures": 16,
+   "KiB in memory": 85.1
+  },
+  "ax_standing": {
+   "pictures": 2,
+   "KiB in memory": 10.8
   },
   "the hose on the ground": {
    "pictures": 1,
@@ -68,11 +76,11 @@
   },
   "what the scene alone needs": {
    "pictures": 25,
-   "KiB in memory": 268.7
+   "KiB in memory": 254.4
   },
   "everything": {
-   "pictures": 87,
-   "KiB in memory": 582.0
+   "pictures": 113,
+   "KiB in memory": 733.7
   }
  },
  "gaps between the pieces of the hose, px": [
