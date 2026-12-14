@@ -657,8 +657,8 @@ src/
 	                      a set that holds her alone is the whole answer
 	draw_layer.gd         the one list of draw layers both worlds share, the only place a
 	                      z_index is written, and a long footprint's feet-anchored slices
-	ground_shadow.gd      one object's contact shadow, drawn from the one picture on the shadow page on
-	                      the shadow layer, a child of the object it is the shadow of
+	ground_shadow.gd      one object's shadow, its ovals or the long shadow rendered from its model,
+	                      drawn from the shadow page on the shadow layer, a child of the object
 	world_layers.gd       the node one world draws each of its layers in
 	mover.gd              who is asking whether ground can be walked: the layers that stop it
 	                      (the ground, the posts, the day's closures, soft seals and bodies) and
@@ -857,6 +857,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
+  illustrated/long-shadows/  the shadows its pedestrians and cars cast, rendered from the same models
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them
@@ -1539,8 +1540,8 @@ one figure a slice, a wide scene one
   of assets therefore covers every building colour.
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
-  rule is written down; everything that stands on the ground goes through it, and its contact shadow is a `GroundShadow` child drawn from the shadow page wherever it is a level oval (her,
-  the pram, the crowd, the props, the park's people, the signal heads, the cordon officers, the closure cause lying across the street, the events) or the polygon
+  rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
+  rendered from a model (the crowd and the grown-ups leaving a park) or a level oval (her, the pram, the props, the park's people, the signal heads, the cordon officers, the closure cause lying across the street, the events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small

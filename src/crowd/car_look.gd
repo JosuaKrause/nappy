@@ -170,7 +170,7 @@ func palette() -> Array:
 ## **Read off the live heading rather than off the quantised view, because a turn is continuous and
 ## the eight views are not.** `EightDirection` swaps the texture at a sector boundary; if the anchor
 ## swapped with it the body would jump the whole difference between two views' ground lines in one
-## frame. The same arithmetic keeps the shadow capsule, the debug view's bounding box and the
+## frame. The same arithmetic keeps the long shadow, the debug view's bounding box and the
 ## picture travelling together for the whole manoeuvre. A standing car's heading is exactly
 ## cardinal, so this is an exact value there. Because it is read off the heading, the redraw gate
 ## reads the heading too (`heading_key()`).

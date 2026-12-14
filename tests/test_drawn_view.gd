@@ -19,6 +19,7 @@ const STEP := 1.0 / 60.0
 const WalkerPictures := preload("res://tests/walker_pictures.gd")
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
+const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 ## The design box, and the camera's zoom on it: the world a screen shows is half of it each way.
 const SCREEN := Vector2(1280.0, 720.0)
 const ZOOM := 2.0
@@ -122,8 +123,8 @@ func _test_a_hand_built_agent_with_no_screen_is_always_drawn(t: TestRunner) -> v
 ## The reach the crowd asks with holds everything an agent's own drawing can cover: every view of a
 ## car at the anchor it is drawn at, its shadow, and its doubled caret at full swell, measured from
 ## `_draw_mark()`'s and `Sprites.draw_caret()`'s own arithmetic; and every view of a walker in every
-## frame of its walk and standing. A reach that left any of it out would let that part onto the screen
-## before the gate redraws it.
+## frame of its walk and standing, with the long shadow of each. A reach that left any of it out would
+## let that part onto the screen before the gate redraws it.
 func _test_a_car_reach_holds_everything_it_draws(t: TestRunner) -> void:
 	var reach := CrowdAgent.DRAWN_REACH
 	var car := CrowdAgent.new(CrowdAgent.Kind.CAR)
@@ -138,9 +139,9 @@ func _test_a_car_reach_holds_everything_it_draws(t: TestRunner) -> void:
 						.grow(1.0 + EntityHalo.HALO_MARGIN)
 				t.check(reach.encloses(drawn),
 						"the reach holds a car's %s drawn at %s (%s)" % [path, heading, drawn])
-	var shadow := CarStrategy.SHADOW_ALONG * 0.5 + 1.0
-	t.check(reach.encloses(Rect2(-shadow, -shadow, shadow * 2.0, shadow * 2.0)),
-			"and its shadow capsule turned any way")
+		var extent := Vector2(AtlasTable.baked().native_size(&"illustrated/long-shadows/car_east"))
+		t.check(reach.encloses(Rect2(CarLook.body_anchor("side", heading)
+				- CarLook.GROUND_LINE_ON_THE_SHADOW, extent)), "and its long shadow at %s" % heading)
 	var width := CrowdAgent.MARK_WIDTH
 	var at := Vector2(0.0, -(CrowdAgent.MARK_HEIGHT + 10.0))
 	var upper := at - Vector2(0.0, width * 0.85)
@@ -157,6 +158,10 @@ func _test_a_car_reach_holds_everything_it_draws(t: TestRunner) -> void:
 			var picture := Sprites.standing_rect(
 					Vector2(0.0, WalkerFigure.BELOW_THE_GROUND_POINT), extent).grow(EntityHalo.HALO_MARGIN)
 			t.check(reach.encloses(picture), "the reach holds a walker's %s" % name)
+	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
+	people[0].cast_on(shadow, EightDirection.nearest(Vector2.DOWN), WalkerFigure.STANDING)
+	t.check(reach.encloses(shadow.picture_box()), "and a walker's long shadow")
+	shadow.free()
 
 ## **A car off screen is neither redrawn nor projected for its caret, and it is redrawn — red caret
 ## and all — no later than the first frame any of it can be seen.** A car driving in from the

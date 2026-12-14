@@ -1,11 +1,15 @@
 extends RefCounted
 ## `GroundShadow`, one object's contact shadow drawn from its picture: it is drawn on the shadow
 ## layer whatever its parent's, it holds the shadow page while it is in the tree and gives it back
-## when it leaves, and it redraws when it is cast ovals that differ and not otherwise.
+## when it leaves, and it redraws when what it is cast, ovals or a rendered picture, differs and not
+## otherwise. Which picture somebody casts and which way it falls are their own suites'
+## (`tests/test_walker_figure.gd`, `tests/test_car_views.gd`).
 ## Built with a library of its own (`AtlasLibrary`) watched through the run log (`PageLog`); its
 ## ovals are plain values, built as they are.
 
 const PageLog := preload("res://tests/atlas_page_log.gd")
+const BakedRegions := preload("res://tests/baked_regions.gd")
+const RecordingAtlas := preload("res://tests/recording_atlas.gd")
 
 func run(t: TestRunner) -> void:
 	_test_it_is_drawn_on_the_shadow_layer(t)
@@ -13,6 +17,7 @@ func run(t: TestRunner) -> void:
 	await _test_it_redraws_only_when_its_cast_changes(t)
 	_test_a_shadow_is_built_under_its_owner_unless_the_library_draws_polygons(t)
 	await _test_a_cast_of_several_parts_is_one_shadow(t)
+	await _test_a_rendered_shadow_takes_the_ovals_place(t)
 
 func _test_it_is_drawn_on_the_shadow_layer(t: TestRunner) -> void:
 	var standing := Node2D.new()
@@ -109,4 +114,39 @@ func _test_a_cast_of_several_parts_is_one_shadow(t: TestRunner) -> void:
 	shadow.end_cast()
 	await t.get_tree().process_frame
 	t.check(drawn[0] == first + 1, "a drawing that leaves a part out draws it again")
+	shadow.free()
+
+## A rendered shadow is the one picture it was cast, redrawn when the picture or its place differs, and
+## a shadow is never ovals and a picture together, whichever was cast last.
+func _test_a_rendered_shadow_takes_the_ovals_place(t: TestRunner) -> void:
+	var pictures: Array[StringName] = []
+	pictures.assign(BakedRegions.on(GroundShape.SHADOW_GROUP).filter(
+			func(name: StringName) -> bool: return name != GroundShape.SHADOW_OVAL_PICTURE))
+	t.check(pictures.size() > 1, "there are rendered shadows to cast")
+	var atlas := RecordingAtlas.new()
+	var shadow := GroundShadow.new(atlas)
+	var drawn: Array[int] = [0]
+	shadow.draw.connect(func() -> void: drawn[0] += 1)
+	t.add_child(shadow)
+	var feet: Array[Rect2] = [Rect2(-7.0, -3.0, 14.0, 6.0)]
+	shadow.cast(feet)
+	shadow.cast_picture(pictures[0], Vector2(-26.0, -7.0))
+	await t.get_tree().process_frame
+	t.check(atlas.pictures_asked() == [pictures[0]], "a picture cast over ovals is all that is drawn")
+	t.check(shadow.outlines(Vector2.ZERO).size() == 1, "and all the debug view traces")
+	var first := drawn[0]
+	shadow.cast_picture(pictures[0], Vector2(-26.0, -7.0))
+	await t.get_tree().process_frame
+	t.check(drawn[0] == first, "the same picture again draws nothing")
+	shadow.cast_picture(pictures[1], Vector2(-26.0, -7.0))
+	await t.get_tree().process_frame
+	t.check(drawn[0] == first + 1, "another picture draws it again")
+	shadow.cast_picture(pictures[1], Vector2(-26.0, -6.0))
+	await t.get_tree().process_frame
+	t.check(drawn[0] == first + 2, "and so does another place")
+	atlas.pictures_asked()
+	shadow.cast(feet)
+	await t.get_tree().process_frame
+	t.check(atlas.pictures_asked() == [GroundShape.SHADOW_OVAL_PICTURE],
+			"ovals cast over a picture are all that is drawn")
 	shadow.free()

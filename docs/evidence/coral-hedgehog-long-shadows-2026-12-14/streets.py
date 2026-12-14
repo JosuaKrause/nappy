@@ -1,11 +1,12 @@
 """One street with the ovals and with the long shadows, from two recordings of the same run.
 
     uv run python streets.py --before DIR --after DIR --name NAME --out DIR
-        [--still N] [--enlarged X Y] [--part X Y W H] [--frames FIRST LAST] [--labels TEXT TEXT]
+        [--still N] [--enlarged X Y W H] [--times N] [--part X Y W H] [--frames FIRST LAST]
+        [--labels TEXT TEXT]
 
 `--before` and `--after` hold the frames of a recording (`tools/record.sh`, 60 a second), numbered from
 `0001.png`. Writes `NAME.png`, one frame of each at the size on screen, one over the other;
-`NAME-enlarged.png`, 320 by 240 screen pixels of each from `--enlarged`, two times, in hard pixels;
+`NAME-enlarged.png`, `--enlarged` of each in screen pixels, `--times` as big, in hard pixels;
 and with `--frames` `NAME.gif`, `--part` of each side by side at the size on screen, every sixth frame.
 """
 
@@ -15,7 +16,6 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 INK, PAPER, GAP, HEAD = "#2b2320", "#f2eee8", 8, 24
-PIECE, TIMES = (320, 240), 2
 # Every sixth frame of 60 a second.
 STEP, FRAME_MS = 6, 100
 
@@ -49,7 +49,8 @@ def main():
     parser.add_argument("--name", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--still", type=int, default=300)
-    parser.add_argument("--enlarged", type=int, nargs=2, metavar=("X", "Y"), default=(480, 240))
+    parser.add_argument("--enlarged", type=int, nargs=4, metavar=("X", "Y", "W", "H"), required=True)
+    parser.add_argument("--times", type=int, default=2)
     parser.add_argument("--part", type=int, nargs=4, metavar=("X", "Y", "W", "H"), default=(440, 160, 400, 420))
     parser.add_argument("--frames", type=int, nargs=2, metavar=("FIRST", "LAST"))
     parser.add_argument("--labels", nargs=2, default=("Ovals", "Long shadows"))
@@ -59,9 +60,10 @@ def main():
 
     whole = [part(folder, options.still, (0, 0, 1280, 720)) for folder in folders]
     small(sheet(whole, options.labels, stacked=True)).save(options.out / f"{options.name}.png", optimize=True)
-    x, y = options.enlarged
-    pieces = [picture.crop((x, y, x + PIECE[0], y + PIECE[1])) for picture in whole]
-    grown = [piece.resize((PIECE[0] * TIMES, PIECE[1] * TIMES), Image.Resampling.NEAREST) for piece in pieces]
+    x, y, wide, high = options.enlarged
+    size = (wide * options.times, high * options.times)
+    pieces = [picture.crop((x, y, x + wide, y + high)) for picture in whole]
+    grown = [piece.resize(size, Image.Resampling.NEAREST) for piece in pieces]
     small(sheet(grown, options.labels, stacked=False)).save(options.out / f"{options.name}-enlarged.png", optimize=True)
     if not options.frames:
         return

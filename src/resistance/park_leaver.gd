@@ -26,7 +26,7 @@ var _travelled := 0.0
 ## A grown-up as drawn, and how far into their walk they are.
 var _figure := WalkerFigure.new()
 var _moving := false
-## The contact shadow (`GroundShadow`), or null while the library draws shadows as polygons.
+## The shadow (`GroundShadow`), or null while the library draws shadows as polygons.
 var _shadow: GroundShadow = null
 
 ## Dresses the walker before it is added: drawn from `library` as one of the park's people of

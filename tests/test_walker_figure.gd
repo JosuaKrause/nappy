@@ -1,9 +1,11 @@
 extends RefCounted
 ## One of the city's ordinary people as drawn (`WalkerFigure`): which frame of the walk the ground
 ## covered has come to, which of the two walks they keep, and that the two layers drawn are always of
-## one view, one walk and one instant. Who hands it the ground is each owner's own suite.
+## one view, one walk and one instant, and so is the long shadow cast with them, which falls to the
+## south-west whichever way they face. Who hands it the ground is each owner's own suite.
 
 const WalkerPictures := preload("res://tests/walker_pictures.gd")
+const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 
 ## Enough people that both walks turn up and neither is rare.
 const PEOPLE := 200
@@ -13,6 +15,8 @@ func run(t: TestRunner) -> void:
 	_test_a_cycle_shows_every_frame_once_in_order(t)
 	await _test_a_person_keeps_the_walk_of_their_roll(t)
 	await _test_every_picture_is_baked_and_drawn_whole(t)
+	await _test_the_shadow_is_of_the_pose_drawn(t)
+	_test_every_shadow_falls_to_the_south_west(t)
 
 func _test_the_walk_goes_by_the_ground_covered(t: TestRunner) -> void:
 	var one := WalkerFigure.new()
@@ -105,6 +109,50 @@ func _test_every_picture_is_baked_and_drawn_whole(t: TestRunner) -> void:
 	t.check(canvases.size() == 1, "every picture has the same canvas (%s)" % [canvases.keys()])
 	# Five views of two layers: eight frames of each walk and one standing.
 	t.check(all.size() == 5 * 2 * (8 * 2 + 1), "every picture of the family is drawn (%d)" % all.size())
+
+## The shadow names the walk and the frame the body is drawn in, and a way of its own for every sector,
+## where the body shares a view between east and west: a shared one would be a mirrored shadow.
+func _test_the_shadow_is_of_the_pose_drawn(t: TestRunner) -> void:
+	var people := _one_of_each_walk()
+	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
+	var drawn: Array[Dictionary] = await WalkerPictures.of(t, people)
+	for person in people.size():
+		var out_of_step: Array[StringName] = []
+		for frame in WalkerFigure.FRAMES + 1:
+			var ways := {}
+			for sector in 8:
+				people[person].cast_on(shadow, sector, frame)
+				ways[shadow.picture()] = true
+				var names: Array[StringName] = []
+				names.assign(drawn[person][Vector2i(sector, frame)])
+				var pose := String(names[0]).get_slice("_body_", 1)
+				if not String(shadow.picture()).ends_with("_" + pose):
+					out_of_step.append(shadow.picture())
+			t.check(ways.size() == 8, "frame %d has a shadow of its own for every way (%d)"
+					% [frame, ways.size()])
+		t.check(out_of_step.is_empty(), "every shadow is of the pose drawn (%s)" % [out_of_step])
+	shadow.free()
+
+func _test_every_shadow_falls_to_the_south_west(t: TestRunner) -> void:
+	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
+	var astray: Array[StringName] = []
+	for person in _one_of_each_walk():
+		for sector in 8:
+			for frame in WalkerFigure.FRAMES + 1:
+				person.cast_on(shadow, sector, frame)
+				var middle := shadow.picture_middle()
+				if middle.x >= 0.0 or middle.y <= 0.0:
+					astray.append(shadow.picture())
+	t.check(astray.is_empty(), "every shadow lies west and south of the feet (%s)" % [astray])
+	shadow.free()
+
+func _one_of_each_walk() -> Array[WalkerFigure]:
+	var people: Array[WalkerFigure] = []
+	for roll in WalkerFigure.WALKS.size():
+		var figure := WalkerFigure.new()
+		figure.take_walk(roll)
+		people.append(figure)
+	return people
 
 ## The word of the walk somebody is drawn in, off their first walking picture.
 func _walk_of(drawn: Dictionary) -> String:

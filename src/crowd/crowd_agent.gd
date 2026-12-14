@@ -91,7 +91,8 @@ var _picture_is_stale := false
 var _rim := SourceRim.new(_build_rim)
 
 ## Everything this agent's own drawing can cover, relative to its position — what
-## `end_the_frame()` asks `CrowdView.drawn_box()` about. `ENTRY_PICTURE_ROOM` either side, and
+## `end_the_frame()` asks `CrowdView.drawn_box()` about, its long shadow to the west and the south
+## included, which is therefore there as the agent comes into view. `ENTRY_PICTURE_ROOM` either side, and
 ## above that a car's doubled caret at its tallest (`_draw_mark()`): the upper chevron's top stands
 ## `MARK_HEIGHT + 10 + 1.65 × MARK_WIDTH` above the node, about 65px, with its outline's width on top.
 const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDTH * 1.65 + 4.0),
@@ -117,9 +118,9 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ## A car's third term is its body's bob instead, which moves on every frame it is driving while
 ## nothing else about a car in a lane does. **A car's drawing also reads its live heading, twice**:
 ## `CarLook.body_anchor()` registers the picture `26·|heading.y| + 14·|heading.x|` south of the
-## node, and the shadow capsule sweeps along the same heading. Both are continuous through an arc
+## node, and `CarLook.cast_on()` lays the long shadow on that same line. Both are continuous through an arc
 ## while the sector is not, so `CarLook.heading_key()` carries the live heading too. A key made only
-## of the quantised half leaves a car that has turned wearing the anchor and the shadow axis it last
+## of the quantised half leaves a car that has turned wearing the anchor it last
 ## had at a sector boundary — up to 22.5 degrees back, which lands an east- or west-bound car's
 ## picture about nine pixels south of its own body for the rest of its run in that lane — while
 ## `EntityHalo`, which re-traces the body every frame it is drawn, stands where the car belongs.
@@ -271,7 +272,7 @@ func _dress() -> void:
 func _entry_picture_clearance() -> float:
 	return _look.entry_clearance(_vertical)
 
-## The drop shadow under this agent, a child drawn on the shadow layer from its picture
+## The shadow of this agent, a child drawn on the shadow layer from its picture
 ## (`GroundShadow`) rather than by `_draw()`, so the halo's ring, which traces
 ## `AgentLook.draw_body()`, never draws it: the shadow is the ground under the thing, not the thing,
 ## and a cue for what is charging her right now has nothing to say about it. Built in `_ready()`
@@ -280,8 +281,8 @@ var _shadow: GroundShadow = null
 
 ## Casts the shadow of the picture the look draws now (`AgentLook.cast_on()`), rendered from the same
 ## model. Called with every redraw of the body, so the two are of the same instant: a walker's shadow
-## steps with the walk. A no-op when neither the picture nor its place changed, and while the agent has no shape yet
-## (it is placed, and so shaped, before it enters the tree).
+## steps with the walk. A no-op when neither the picture nor its place changed, and while the agent has
+## no shape yet (it is placed, and so shaped, before it enters the tree).
 func _cast_shadow() -> void:
 	if _shadow != null and _shape != null:
 		_look.cast_on(_shadow)
