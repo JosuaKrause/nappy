@@ -49,7 +49,7 @@ func flipped() -> bool:
 	return EightDirection.is_mirrored(view)
 
 ## The quantised half of the redraw key — the sector, the mirror (0 or 1) and a third term, the
-## frame of the walk for a walker and the body's bob for a car — advancing the sector from `moving`, the
+## frame of the walk for a walker, the step of the wheels and the bob for a car — advancing the sector from `moving`, the
 ## agent's `velocity()` that the caller already holds.
 func picture(_moving: Vector2) -> Vector3i:
 	return Vector3i(view, 1 if flipped() else 0, 0)

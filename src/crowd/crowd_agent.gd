@@ -69,8 +69,8 @@ var touching := false
 var _excitement := CrowdExcitement.new(self)
 
 ## The sector, flip and third term currently drawn, so a redraw only happens when one of them
-## changes. The third is the frame of the walk for a walker and the body's bob for a car, quantised by
-## `CarLook.BOB_STEPS_PER_PX` — the two things each kind draws that move without the sector moving.
+## changes. The third is the frame of the walk for a walker, and for a car the step of its wheels with
+## its body's bob (`RollingWheels.drawing()`) — what each kind draws that moves without the sector moving.
 ##
 ## **This is the quantised half of what the drawing reads, and a car has a continuous half too** —
 ## `_drawn_heading` below. See `end_the_frame()`.
@@ -115,8 +115,8 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key
 ## has to name every time-varying thing the look draws and not a plausible subset. A walker's
 ## drawing is the sector, the mirror and the frame of the walk, all three quantised (`AgentLook.picture()`).
-## A car's third term is its body's bob instead, which moves on every frame it is driving while
-## nothing else about a car in a lane does. **A car's drawing also reads its live heading, twice**:
+## A car's third term is the step of its wheels with its body's bob instead, which moves once in eight
+## pixels of road while nothing else about a car in a lane does. **A car's drawing also reads its live heading, twice**:
 ## `CarLook.body_anchor()` registers the picture `26·|heading.y| + 14·|heading.x|` south of the
 ## node, and `CarLook.cast_on()` lays the long shadow on that same line. Both are continuous through an arc
 ## while the sector is not, so `CarLook.heading_key()` carries the live heading too. A key made only
