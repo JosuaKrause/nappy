@@ -13,6 +13,6 @@ The first part of the item "The people who chase her run": the policeman alone, 
 - **The camera looks down 25 degrees, as at the mother**, and not 40 as at the pedestrians: from 40 the cap's peak hides his eyes.
 - **The cost:** 160 pictures with one run against 32, and about 0.75 MiB more on the events' page.
 
-**Tried and dropped:** one fixed hand for every pose, which hid the palm, the reach and the grip behind his cap or body in two or three directions each; he now uses the hand that is seen, as today's drawings do. Dots for eyes, which made him look like a toy; they are two dark slits in the shade of the peak. A hip joint above the belt, which pushed the thigh through the jacket.
+**Tried and dropped:** one fixed hand for every pose, which hid the palm, the reach and the grip behind his cap or body in two or three directions each; he now uses the hand that is seen. Today's drawings do that for the raised palm alone; in the lunge they keep the baton on his left. Dots for eyes, which made him look like a toy; they are two dark slits in the shade of the peak. A hip joint above the belt, which pushed the thigh through the jacket.
 
 **Open to the player's overturn:** that he changes hands by direction, so the baton changes sides between the run and the lunge in three directions; eight pictures a cycle, where sixteen would halve the jump from one to the next; no ears from behind (the player's word on the pedestrian, inbox #2221 in sandy-ibis).
