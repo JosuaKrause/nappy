@@ -31,7 +31,7 @@ Footprint: 11 files, 2.9 MB.
 - **Nobody moves.** The probe `tests/probes/teal_osprey_crowd_and_redraws.gd` chains a digest of every agent's position, speed,
   heading, coat and view over 1050 ticks. On nine city days it is the same before and after.
 - **How often a car is drawn again.** Over the same nine days, the cars in view are drawn again 3.5 in a hundred more often. A car
-  at a lane's speed waits one tick at most between two drawings, where it waited up to three. At a steady speed it is drawn
+  at a lane's speed waits one tick at most between two drawings, where it waited up to three. Worked out for a steady speed, it is drawn
   again 7.5 times a second at 60 pixels a second and 16.2 at 130, both as before, and 23.1 at 185, where it was 21.9.
 - **The redraw key** costs 1.6 to 2.0 microseconds a car a tick, where it cost 1.4 to 1.5.
 - **Frame time**, five pairs of the same 15 seconds on the main road, before and after in turn: the crowd was drawn again 464
@@ -45,7 +45,7 @@ Footprint: 11 files, 2.9 MB.
 ## Making it again
 
 Source revision: before is `7a138469c2ba248afd19bf6e7b47c6fbb7e2dc8e`, after is `fe666c115f5ac868795a0cbc88aff7f1332c2f04`,
-reachable through `refs/pull/PULLNUMBER/head`. Blender 5.2.5 LTS, Godot 4.7.2.
+reachable through `refs/pull/2308/head`. Blender 5.2.5 LTS, Godot 4.7.2.
 
 The pictures of the car, from the repository root, with `$SCRATCH` a fresh folder; the wheels' first step goes into the game under the plain
 name (`car_side_wheels.png`) and the other two under `_1` and `_2`:

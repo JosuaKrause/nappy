@@ -1,8 +1,8 @@
 class_name CarLook
 extends AgentLook
 ## A car's picture: five authored views of three layers, a body tinted per car, and its bob over
-## wheels that roll. Its caret is the agent's (`CrowdAgent._draw_mark()`), and the redraw key carries the live
-## heading as well as the sector, because the anchor and the shadow read it.
+## wheels that roll. Its caret is the agent's (`CrowdAgent._draw_mark()`), and the redraw key carries
+## the live heading as well as the sector, because the anchor and the shadow read it.
 
 ## Which authored view each of `EightDirection`'s eight sectors draws — identical to the walker's
 ## table, since the crowd car shares the same five projections and the same west-mirror convention
@@ -98,8 +98,8 @@ func advance(moving: Vector2, delta: float) -> void:
 ## The lift this car's body rides right now, the `bob()` `EntityHalo` asks every owner for:
 ## `RollingWheels.lift()` over the ground it has covered, which moves where the wheels take a step, at
 ## full height from `BOB_FULL_SPEED` up and fading to nothing as it slows, so a car braking to a light
-## settles onto its wheels rather than freezing mid-rise, and a stopped car sits still. `CrowdAgent._draw()` lifts the whole drawing by
-## it and `draw_body()` draws the wheels back down by it, which is what lets the halo's ring ride
+## settles onto its wheels rather than freezing mid-rise, and a stopped car sits still.
+## `CrowdAgent._draw()` lifts the whole drawing by it and `draw_body()` draws the wheels back down by it, which is what lets the halo's ring ride
 ## the same lift and trace the body where it is drawn. The shadow is the agent's own
 ## `GroundShadow`, which the lift never reaches.
 ##
@@ -114,7 +114,9 @@ func carets() -> bool:
 ## What the car draws at `moving`, its `velocity()`: the sector `draw_body()` draws, the mirror, and
 ## the drawing its wheels and its bob owe (`RollingWheels.drawing()`): a new one once in
 ## `RollingWheels.STEP` px of road, and between two of them only as it settles below `BOB_FULL_SPEED`.
-## One `velocity()` serves the bob and the sector. The sector is advanced from the car's velocity alone. There is no cross term
+## One `velocity()` serves the bob and the sector.
+##
+## The sector is advanced from the car's velocity alone. There is no cross term
 ## the way a walker has one: `velocity()` is already the instantaneous line of travel, cardinal in a
 ## lane and the tangent of the arc mid-turn, so the sector runs through the diagonal for exactly the
 ## length of a turn and holds at whichever cardinal or diagonal it last pointed while the car is at
