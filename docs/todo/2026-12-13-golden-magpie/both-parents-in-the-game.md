@@ -1,6 +1,6 @@
 # Both parents and the stroller in the game
 
-**What the player gets:** the run's own parent, pushing the stroller and, in the escape, carrying the baby, drawn from the models in all eight directions, with the walk the trial showed them.
+**What the player gets:** the run's own parent, pushing the stroller and, in the escape, carrying the baby, drawn from the models in all eight directions, with the walk the trial showed them. The mother looks at the baby: the player saw her looking straight ahead as well and turned it down (the record golden-magpie-woolly-osprey).
 
 **What the game has to take.** Each parent has three pictures a view today, played open, together, open on the other leg, together (`Stroller`), and the same again for carrying; the stroller has one picture a view. The new walk's frames are picked by the ground covered, as today, and the run has pictures of its own. Each parent has eight views, since her haircut is one-sided and his hair is swept to one side. The stroller is placed by the offset of the view that is drawn and not by one that turns smoothly, or its bar leaves her hands between two directions; the record golden-magpie has the offsets. Each parent has an atlas page of its own and a run loads only the one it draws (`docs/VISUALS.md`), so more frames cost the page of one parent.
 
