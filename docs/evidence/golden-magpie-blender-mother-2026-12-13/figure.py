@@ -267,7 +267,7 @@ def coat_laid(rest):
         against = np.where(push * ahead > 0.0, np.clip(np.abs(ahead), 0.0, 1.0), 0.0)
         made[..., 0] += push * loose * (0.22 + 0.5 * against)
         made[..., 2] += 0.12 * np.abs(push) * loose * against
-        
+
         # No thigh comes through: the cloth lies outside each of them, before and behind.
         for name in "LR":
             hip, knee = stance[name]["hip"], stance[name]["knee"]
@@ -338,7 +338,7 @@ def hand_laid(name):
 
     def laid(stance):
         arm = stance[name]
-        way = unit(arm["hand"] - arm["elbow"])
+        way = arm["grip"]  # the fist lies on the bar the same way however the elbow moves
         middles = arm["hand"] + np.outer(-np.cos(rows) * 1.95, way)
         return tube(middles, 1.15 * np.sin(rows) ** 0.8 + 0.01, 1.2 * np.sin(rows) ** 0.8 + 0.01)
 
@@ -397,10 +397,12 @@ LEG = curve(
     ]
 )
 CUFF = 1.7
+LEG_TOP = 0.3
 
 
 def leg_laid(name):
-    places = np.linspace(0.0, 1.86, 80)
+    # From well under the hem: the hip itself is wider than the coat's waist is.
+    places = np.linspace(LEG_TOP, 1.86, 80)
     ahead, aside, back = LEG(places).T
     turned = np.where(places > CUFF, 0.28, 0.0)
 
@@ -421,14 +423,14 @@ def leg_look(dress, name):
     look = Cloth(base, 12.0, 19.0)
 
     def along(place):
-        return place / 1.86
+        return (place - LEG_TOP) / (1.86 - LEG_TOP)
 
     # Worn pale down the front of the thigh and over the knee, and a little on the shin and behind.
     look.stroke(worn, 1.9, (turned * -12, along(0.5)), (turned * -14, along(0.8)), (turned * -8, along(1.1)))
     look.stroke(worn, 1.0, (turned * -20, along(1.2)), (turned * -14, along(1.55)))
     look.stroke(worn, 1.5, (180 + turned * 14, along(0.55)), (180 + turned * 8, along(0.9)))
     # The coat's shadow under the hem.
-    look.band(dark, -1.0, along(0.62))
+    look.band(dark, -1.0, along(0.78))
     # The side seam, and the creases behind the knee and over the ankle.
     look.stroke(seam, 0.42, (outer, along(0.4)), (outer, along(CUFF)), pointed=False)
     for at, place, long in ((180, 0.97, 50), (184, 1.07, 38), (20, 1.56, 44), (340, 1.5, 32)):
@@ -535,8 +537,8 @@ def face_look(dress):
     for side in (-1.0, 1.0):
         # Her eyes look down at the baby: the pupil sits low under the lid.
         look.oval(EYE, (side * 28.0, share(-0.1)), (0.48, 0.58))
-        look.stroke(lash, 0.34, (side * 17.0, share(0.2)), (side * 28.0, share(0.52)), (side * 42.0, share(0.1)))
-        look.stroke(toned(dress.hair, 1.2), 0.32, (side * 15.0, share(1.95)), (side * 28.0, share(2.1)), (side * 42.0, share(1.65)))
+        look.stroke(lash, 0.34, (side * 16.0, share(0.3)), (side * 28.0, share(0.55)), (side * 41.0, share(-0.15)))
+        look.stroke(toned(dress.hair, 1.2), 0.32, (side * 14.0, share(2.15)), (side * 28.0, share(2.15)), (side * 42.0, share(1.65)))
         look.oval(toned(dress.skin, 0.93), (side * 42.0, share(-1.6)), (0.95, 0.6))
     look.stroke(shadow, 0.42, (-8.0, share(-1.2)), (0.0, share(-1.45)), (8.0, share(-1.2)), pointed=False)
     look.stroke(dress.lips, 0.55, (-16.0, share(-2.2)), (0.0, share(-2.65)), (16.0, share(-2.2)))
@@ -559,7 +561,7 @@ HAIR = curve(
 )
 # Where the face looks out of the hair, in degrees from straight ahead, by the height over the head's
 # middle: parted over her left eye, swept over the right side of the forehead, the cheeks free.
-PART = curve([(-6.0, -74.0, 70.0), (-2.5, -72.0, 68.0), (-0.8, -70.0, 66.0), (0.5, -64.0, 62.0), (1.4, -46.0, 52.0), (2.2, -18.0, 38.0), (2.8, 8.0, 27.0), (3.3, 17.0, 18.0), (6.0, 17.0, 17.4)])
+PART = curve([(-6.0, -74.0, 74.0), (-2.5, -72.0, 74.0), (-0.8, -70.0, 74.0), (0.7, -64.0, 72.0), (1.8, -48.0, 60.0), (2.6, -20.0, 39.0), (3.1, 2.0, 25.0), (3.4, 13.0, 14.5), (6.0, 14.0, 14.4)])
 
 
 def hair_laid():
@@ -570,7 +572,7 @@ def hair_laid():
     # Locks: they swell down the length of the hair and end in uneven tips, longest behind.
     swell = 0.5 * np.sin(5.0 * turns[None, :] + 3.5 * rows[:, None] + 0.4) + 0.5 * np.sin(9.0 * turns[None, :] - 2.5 * rows[:, None])
     curls = np.sin(15.0 * rows[:, None] + 2.0 * np.sin(3.0 * turns[None, :])) * np.cos(2.0 * turns[None, :] + 0.5)
-    waves = 1.0 + (0.05 * swell + 0.03 * curls) * ramp(rows, 0.02, 0.5)[:, None]
+    waves = 1.0 + (0.075 * swell + 0.06 * curls) * ramp(rows, 0.02, 0.5)[:, None]
     tips = 0.75 * np.abs(np.sin(4.5 * turns + 0.5)) + 0.35 * np.sin(3.0 * turns + 1.0) - 0.1 - 0.6 * cos
     rest = np.empty((len(rows), len(turns), 3))
     rest[..., 0] = (((ahead + behind) / 2.0)[:, None] + ((ahead - behind) / 2.0)[:, None] * cos) * waves
@@ -582,6 +584,24 @@ def hair_laid():
     within = np.minimum(degrees - right.reshape(rest.shape[:2]), left.reshape(rest.shape[:2]) - degrees) * 4.0 * math.pi / 180.0
     sunk = 1.0 - 0.45 * ramp(within, -0.22, 0.22)
     rest[..., :2] *= sunk[..., None]
+    return lambda stance: moved(rest + HEAD, stance["head"])
+
+
+# Loose locks that stand off the bob: degrees round, share of the way down the hair, then how far the tip is
+# out from the root, how far down, and how far on round.
+LOCKS = ((196, 0.34, 0.6, 1.0, 0.9), (222, 0.36, 0.5, 1.2, -0.6), (140, 0.5, 0.6, 1.3, 0.6), (262, 0.6, 0.6, 1.3, -0.6), (98, 0.56, 0.6, 1.3, 0.7), (312, 0.32, 0.4, 1.0, -0.5))
+
+
+def lock_laid(turn, down, out, low, round_):
+    """One lock: thick where it leaves the hair, pointed at its tip, curling down."""
+    height, ahead, behind, wide = HAIR(down)[0]
+    angle = math.radians(turn)
+    root = np.array(((ahead + behind) / 2.0 + (ahead - behind) / 2.0 * math.cos(angle), wide * math.sin(angle), height))
+    away, on = np.array((math.cos(angle), math.sin(angle), 0.0)), np.array((-math.sin(angle), math.cos(angle), 0.0))
+    t = np.linspace(0.0, 1.0, 12)[:, None]
+    line = root - away * 0.9 + np.array((0.0, 0.0, 1.0)) * (0.9 - t * (0.9 + low)) + away * (0.9 + out) * np.sin(t * 1.7) + on * round_ * t
+    thick = 0.8 * np.sqrt(1.0 - t[:, 0] * 0.985)
+    rest = tube(line, thick, thick * 1.2, left=on)
     return lambda stance: moved(rest + HEAD, stance["head"])
 
 
@@ -613,6 +633,8 @@ def surfaces(dress):
         Surface("face", "face", dress.skin_line, SHADE["skin"], face_look(dress), face_laid(), turns_at=-0.25),
         Surface("hair", "hair", dress.hair_line, SHADE["hair"], hair_look(dress), hair_laid(), turns_at=0.05),
     ]
+    for n, lock in enumerate(LOCKS):
+        made.append(Surface(f"lock.{n}", "hair", dress.hair_line, SHADE["hair"], Cloth(dress.hair, 4.0, 4.0), lock_laid(*lock), turns_at=0.05))
     if dress.hood:
         made.append(Surface("hood", "hood", dress.coat_line, SHADE["coat"], hood_look(dress), hood_laid(), turns_at=0.0))
     for name in "RL":

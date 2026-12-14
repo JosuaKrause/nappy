@@ -11,13 +11,15 @@ before that (rosy-dolphin). The legs, the hips and the lean come from `walk.json
 this file. The arms come from no table: each is bent so that its hand stays on the stroller's handle, and
 her head is turned to the baby's face.
 
-Her shapes are in `figure.py`. The camera looks down 40 degrees on the ground and on the stroller; she is
-seen from lower, as today's picture draws her, while her steps run over the ground as the camera sees it
-(`laid()`).
+Her shapes are in `figure.py`. She and the stroller are one scene before one camera. The stroller stands
+ahead of her with its bar in her hands, and a view is the two of them turned together by a multiple of 45
+degrees: nothing is placed, stretched or hidden by view.
 
-She and the stroller are separate pictures, as in the game, which draws the nearer of the two over the
-other. `compose.py` reduces them to the game's size. Every run prints how far a standing foot moved
-over the game's ground and how far a hand was from its grip, and stops at half a pixel.
+She and the stroller are written as separate pictures, as in the game, which draws the nearer of the two
+over the other. Where her hand closes round the bar the hand is in front of it, so a stroller that is drawn
+over her has a gap there. `compose.py` reduces them to the game's size. Every run prints how far a standing
+foot moved over the ground, how far a hand was from the bar and how long the bar and the tubes are in each
+of the eight directions, and stops when one is off.
 """
 
 import argparse
@@ -37,45 +39,31 @@ import figure
 
 # ---------------------------------------------------------------- the pictures ---
 
-# How far the camera looks down from level, as for the car and the pedestrian.
-PITCH = 40.0
+# How far the camera looks down from level, on both of them.
+PITCH = 25.0
 DOWN, UPRIGHT = math.sin(math.radians(PITCH)), math.cos(math.radians(PITCH))
 
-# View name: the way the game moves her on the map, x to the right and y down the screen. The game's
-# ground is drawn flat, a pixel south as long as a pixel east, while the camera sees ground that runs
-# away from it at `DOWN` (0.64) of its length. `heading()` turns the model so that its steps run along
-# the game's ground and not across it.
-HALF = math.sqrt(0.5)
-VIEWS = {
-    "side": (1.0, 0.0),
-    "front_diagonal": (HALF, HALF),
-    "front": (0.0, 1.0),
-    "back_diagonal": (HALF, -HALF),
-    "back": (0.0, -1.0),
-}
+# View name: how far the pair is turned from walking east, in degrees against the clock. The game draws
+# walking west with the east pictures mirrored.
+VIEWS = {"side": 0.0, "front_diagonal": -45.0, "front": -90.0, "back_diagonal": 45.0, "back": 90.0}
 # Each view's canvas and the pixel of it the body stands over, the same for the walk and the run; the
 # same for the stroller, whose pixel is the ground under the middle between its wheels.
 HER_CANVAS = {
-    "side": ((34, 51), (17, 47)),
-    "front_diagonal": ((26, 56), (13, 47)),
-    "front": ((18, 56), (9, 47)),
-    "back_diagonal": ((26, 56), (13, 47)),
-    "back": ((18, 57), (9, 48)),
+    "side": ((40, 56), (20, 49)),
+    "front_diagonal": ((36, 60), (18, 50)),
+    "front": ((22, 60), (11, 50)),
+    "back_diagonal": ((36, 60), (18, 50)),
+    "back": ((22, 60), (11, 50)),
 }
 STROLLER_CANVAS = {
-    "side": ((37, 38), (22, 30)),
-    "front_diagonal": ((36, 52), (19, 42)),
-    "front": ((24, 48), (12, 40)),
-    "back_diagonal": ((36, 41), (19, 31)),
-    "back": ((24, 39), (12, 31)),
+    "side": ((42, 46), (23, 36)),
+    "front_diagonal": ((46, 52), (23, 40)),
+    "front": ((30, 52), (15, 40)),
+    "back_diagonal": ((46, 52), (23, 40)),
+    "back": ((30, 52), (15, 40)),
 }
-# How far ahead of her the stroller's middle is. Walking south it is drawn nearer, so that the hood comes
-# up to her hands.
-AHEAD = dict.fromkeys(VIEWS, 30.0) | {"front": 15.0}
-# Where the stroller's pixel lies from hers in each view, in whole pixels. In the side view the stroller
-# is drawn five rows higher than the camera has it, so that the near wheels stand on the row her near
-# foot stands on.
-OFFSETS = {"side": (30, -5), "front_diagonal": (16, 16), "front": (0, 10), "back_diagonal": (16, -16), "back": (0, -19)}
+# How far ahead of her the stroller's middle is on the ground, in every direction.
+AHEAD = 28.0
 
 LIGHT = Vector((0.0, -0.45, 0.89)).normalized()  # the stroller's; hers is in `figure.py`
 OUTLINE, FOLD, SEAM = 0.55, 0.75, 0.5
@@ -91,33 +79,28 @@ SHADE = {"canopy": 0.88, "hull": 0.9}
 
 # ---------------------------------------------------------------- the skeleton ---
 
-# The legs are in the scene's own lengths, the same as the pedestrian's.
-HIP_WIDE, FEET_WIDE, THIGH, SHIN = 2.0, 1.55, 13.4, 12.6
+# The legs are in the scene's own lengths. Her hip joint is a little over half her height up, under the coat.
+HIP_HIGH = 24.0
+HIP_WIDE, FEET_WIDE = 2.0, 1.55
 ANKLE = 2.0  # the ankle's height over a flat sole
 HEEL, BALL, TOE = -2.3, 2.8, 5.0  # along the sole, from the ankle
-HIP_REST = ANKLE + THIGH + SHIN
+HIP_REST = HIP_HIGH / UPRIGHT
+THIGH, SHIN = 0.515 * (HIP_REST - ANKLE), 0.485 * (HIP_REST - ANKLE)
 STRAIGHT = 6.0  # the least a knee is bent, in degrees
 
-# From the hips up she is in pixels of the picture, as `figure.py` is.
-WAIST, NAPE, SKULL = HIP_REST * UPRIGHT + 1.5, 33.6, 36.6
+# From the hips up she is in pixels of the picture, as `figure.py` is: a height there is `UPRIGHT` of the
+# height in the scene, so that she stands 46 pixels high before the camera, as today's picture does.
+WAIST, NAPE, SKULL = 23.0, 33.6, 36.6
 SHOULDER = Vector((-0.4, 4.3, 32.2))
 SLEEVE_ROOT = Vector((-0.4, 1.9, 33.4))
 UPPER_ARM, FORE_ARM = 8.3, 10.0  # to the elbow, and from it to the middle of the closed hand
-# How steep the ground under her steps is seen from; the rest of the ground is at `DOWN`. At `DOWN` the leg
-# ahead of her is drawn half as long again as the one behind, under a body that is seen from lower.
-STEPS = 0.45
-# How steep she is seen from, as the rise on the picture of a thing that lies further back: today's
-# picture is drawn nearly level.
-SEEN = 0.2
-FACING = 46.0  # how far she is turned from the side view in the diagonals, in degrees
 
-# The handle: the middle of the bar ahead of her, its height in the picture, and the hands along it.
+# The handle: the middle of the bar ahead of her, its height in the picture, the hands along it, half the
+# bar's length between the side tubes, and how round its corners are.
 GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.4, 24.2, 4.0
-# Beyond each hand the bar bends forward to the side tube: where it comes out of the hand, and the top of
-# the tube, each ahead of the hand, out from it and up.
-BEND = (Vector((1.3, 0.9, -0.2)), Vector((2.8, 2.3, -1.1)))
+BAR_HALF, BAR_THICK, CORNER = 8.0, 0.7, 2.2
 # What her neck and her head each turn down toward the baby, in degrees, over her lean; the eyes do the rest.
-NECK_DOWN, HEAD_DOWN = 4.0, 9.0
+NECK_DOWN, HEAD_DOWN = 4.0, 6.0
 
 
 def turn(axis, degrees):
@@ -253,6 +236,7 @@ def pose(gait, frame, frames):
             "shoulder": np.array(shoulder),
             "elbow": np.array(elbow),
             "hand": np.array(hand),
+            "grip": figure.unit(np.array((0.82, 0.0, -0.57))),
         }
         told[name] = {
             "does": gait.table["does"][round(phase) % len(gait.table["does"])],
@@ -265,23 +249,9 @@ def pose(gait, frame, frames):
 
 
 def laid(points, view):
-    """Her points, as `figure.py` has them, in the scene of a view.
-
-    In the picture a point further back lies higher: under the camera by `DOWN`, for her steps by `STEPS`,
-    and for what is left and right of her, and all of her from the hem up, by `SEEN`, as if the camera
-    stood lower.
-    """
-    ahead, aside, high = np.moveaxis(np.asarray(points, dtype=float), -1, 0)
-    angle = heading(view)
-    if view.endswith("diagonal"):
-        # Above her steps she is turned halfway between the side and the end view, as today's picture has her.
-        angle = angle + (math.copysign(math.radians(FACING), angle) - angle) * figure.ramp(high, 13.0, 19.0)
-    across = ahead * np.cos(angle) - aside * np.sin(angle)
-    back_ahead, back_aside = ahead * np.sin(angle), aside * np.cos(angle)
-    steep = STEPS + (SEEN - STEPS) * figure.ramp(high, 3.0, 17.0)
-    up = high + back_ahead * steep + back_aside * SEEN
-    back = back_ahead + back_aside
-    return np.stack([across, back, (up - back * DOWN) / UPRIGHT], axis=-1)
+    """Her points, as `figure.py` has them, in the scene: turned with the pair, and as high as the camera needs them."""
+    points = np.asarray(points, dtype=float) / (1.0, 1.0, UPRIGHT)
+    return points @ np.array(turned(view).to_3x3()).T
 
 
 # ---------------------------------------------------------------- the materials ---
@@ -404,6 +374,25 @@ class Parts:
         faces += [tuple(range(sides)), tuple(range(sides, 2 * sides))]
         return self.skin(name, vertices, faces, *rest, **more)
 
+    def pipe(self, name, points, radius, *rest, sides=16, **more):
+        """One bent tube through the points."""
+        points = [Vector(p) for p in points]
+        vertices, aside = [], None
+        for n, point in enumerate(points):
+            way = (points[min(n + 1, len(points) - 1)] - points[max(n - 1, 0)]).normalized()
+            # Each ring goes on from the one before, so that the skin does not twist.
+            aside = (aside or way.orthogonal()) - way * way.dot(aside or way.orthogonal())
+            aside.normalize()
+            over = way.cross(aside)
+            vertices += [point + (aside * math.cos(math.tau * i / sides) + over * math.sin(math.tau * i / sides)) * radius for i in range(sides)]
+        faces = [
+            (r * sides + i, r * sides + (i + 1) % sides, (r + 1) * sides + (i + 1) % sides, (r + 1) * sides + i)
+            for r in range(len(points) - 1)
+            for i in range(sides)
+        ]
+        faces += [tuple(range(sides)), tuple((len(points) - 1) * sides + i for i in range(sides))]
+        return self.skin(name, vertices, faces, *rest, **more)
+
 
 # ---------------------------------------------------------------- the parent ---
 
@@ -471,7 +460,7 @@ class Parent:
 
     def stand(self, stance, view):
         """Lays every surface for a stance in a view, with how far each point is turned to the light."""
-        light = np.array(turn("Z", -math.degrees(heading(view))).to_3x3() @ Vector(figure.LIGHT))
+        light = np.array(turn("Z", -VIEWS[view]).to_3x3() @ Vector(figure.LIGHT))
         for surface in self.surfaces:
             grid = surface.laid(stance)
             self.grids[surface.name] = grid
@@ -558,60 +547,66 @@ def build_bed(parts):
     parts.egg("mouth", (1.55, 0.0, COVER_HIGH + 1.5), (0.25, 0.45, 0.2), material("b5584a"), "baby", line)
 
 
-def stroller_place(view):
-    """Where the stroller stands in the scene of its own picture.
-
-    The two pictures lie on whole pixels from each other, and what is left over is in the stroller's.
-    """
-    rest = [true - whole for true, whole in zip(true_offset(view), OFFSETS[view], strict=True)]
-    return Matrix.Translation((rest[0], -rest[1] / DOWN, 0.0)) @ turned(view)
+def place(direction):
+    """Where the stroller stands in the scene: ahead of her, the two turned about her together."""
+    return turn("Z", direction) @ Matrix.Translation((AHEAD, 0.0, 0.0))
 
 
-def held_at(view, aside, beyond=(0.0, 0.0, 0.0)):
-    """The place along the bar on the stroller that is drawn where she has it in her own picture."""
-    hers = Vector(laid(Vector((GRIP_AHEAD, aside, GRIP_HIGH)) + Vector(beyond), view))
-    seen = on_canvas(hers) - Vector(OFFSETS[view])
-    back = hers.y - (turned(view) @ Vector((AHEAD[view], 0.0, 0.0))).y
-    return stroller_place(view).inverted() @ Vector((seen.x, back, (-seen.y - back * DOWN) / UPRIGHT))
+def bar_at(aside):
+    """A place on the bar's middle line, on the stroller."""
+    return Vector((GRIP_AHEAD - AHEAD, aside, GRIP_HIGH / UPRIGHT))
 
 
-def beside(view, point, side):
-    """A point of a side tube moved along the line of sight, which changes nothing but what hides what.
-
-    The tube runs outside the tub, behind it and on its own side: the near one before it, the far one behind.
-    """
-    outward = turned(view).to_3x3() @ Vector((-0.3, side, 0.0))
-    sight = Vector((0.0, math.cos(math.radians(PITCH)), -math.sin(math.radians(PITCH))))
-    return point + turned(view).inverted().to_3x3() @ (sight * math.copysign(12.0, outward.y))
+def rounded(before, corner, after):
+    """A quarter bend round a corner, from `CORNER` before it to `CORNER` after it."""
+    start, end = corner + (before - corner).normalized() * CORNER, corner + (after - corner).normalized() * CORNER
+    return [start.lerp(corner, t).lerp(corner.lerp(end, t), t) for t in (i / 8 for i in range(9))]
 
 
 def build_frame(parts):
     """The frame the tub hangs in: on each side a tube from the rear wheel to the handle and one to the front wheel.
 
-    The handle is one crossbar between the two sides.
+    The handle is one bar across, bent down at each end into the side tube.
     """
     tube, bar, axle = material(TRIM), material(HANDLE), WHEEL
     for end in (-1.0, 1.0):
         at = end * WHEELS_APART
         parts.rod("axle", (at, -TRACK, axle), (at, TRACK, axle), 0.45, tube, "chassis", LINE)
-    # The handle is drawn for each view, since it goes where her hands are in her picture of that view. The
-    # bar stops where a hand closes round it, since her picture, with the hand, lies under this one.
-    for view in VIEWS:
-        # From the side one hand hides the bar and the other.
-        if view != "side":
-            inner = GRIP_APART - 1.3
-            parts.rod(f"handle.{view}.grip", held_at(view, -inner), held_at(view, inner), 0.8, bar, "handle", LINE)
-        for side in (-1.0, 1.0):
-            foot = Vector((-WHEELS_APART, side * (TRACK - 1.3), axle))
-            end, top = (held_at(view, side * GRIP_APART, (way.x, side * way.y, way.z)) for way in BEND)
-            parts.rod(f"handle.{view}.corner", end, top, 0.75, bar, "handle", LINE)
-            low = foot.lerp(top, 0.22)
-            parts.rod(f"handle.{view}.foot", foot, low, 0.6, tube, "chassis", LINE)
-            parts.rod(f"handle.{view}.tube", beside(view, low, side), beside(view, top, side), 0.6, tube, "chassis", LINE)
-    for side in (-1.0, 1.0):
-        front, joint = Vector((WHEELS_APART, side * (TRACK - 1.3), axle)), Vector((-WHEELS_APART - 1.2, side * 7.4, FLOOR - 1.6))
+    corners = {side: bar_at(side * BAR_HALF) for side in (-1.0, 1.0)}
+    feet = {side: Vector((-WHEELS_APART, side * (TRACK - 1.3), axle)) for side in corners}
+    grips = {side: feet[side].lerp(corners[side], 0.74) for side in corners}
+    right, left = (rounded(grips[side], corners[side], corners[-side]) for side in (-1.0, 1.0))
+    parts.pipe("handle", [grips[-1.0], *right, *reversed(left), grips[1.0]], BAR_THICK, bar, "handle", LINE)
+    for side in corners:
+        parts.rod(f"tube.{side:.0f}", feet[side], grips[side].lerp(corners[side], 0.1), 0.6, tube, "chassis", LINE)
+        front, joint = Vector((WHEELS_APART, side * (TRACK - 1.3), axle)), feet[side].lerp(corners[side], 0.24)
         parts.rod("tube.front", front, joint, 0.6, tube, "chassis", LINE)
-        parts.rod("tube.post", front, (WHEELS_APART - 2.6, side * 7.0, FLOOR + 0.6), 0.6, tube, "chassis", LINE)
+        # The tub rests on a post over each wheel.
+        for low, end in ((front, 1.0), (feet[side], -1.0)):
+            parts.rod("tube.post", low, (end * (WHEELS_APART - 2.6), side * 7.0, FLOOR + 0.6), 0.6, tube, "chassis", LINE)
+
+
+def lengths(rig):
+    """How long the bar and the two side tubes are as they stand in the scene, end to end."""
+    found = {}
+    for part in (part for part in meshes_of(rig) if part.name.startswith(("handle", "tube.-1", "tube.1"))):
+        points = np.array([part.matrix_world @ v.co for v in part.data.vertices])
+        far = np.linalg.norm(points[:, None] - points[None], axis=2)
+        found[{"handle": "handle", "tube.-1": "right tube", "tube.1": "left tube"}[part.name]] = round(float(far.max()), 3)
+    return found
+
+
+def check_turning(rig):
+    """The handle and the tubes are as long in each of the eight directions, and the bar is where her hands are."""
+    table = {}
+    for n in range(8):
+        rig.matrix_world = place(45.0 * n)
+        bpy.context.view_layer.update()
+        table[45 * n] = lengths(rig)
+    print(f"the handle and the tubes in the eight directions: {table}")
+    if any(each != table[0] for each in table.values()):
+        raise SystemExit("the stroller changes its shape as it turns")
+    return table
 
 
 def build_hood(parts):
@@ -680,18 +675,18 @@ def build_wheel(parts, at, side, name):
             for r in range(4)
             for i in range(around)
         ]
-        made.skin(title, points, faces, stuff, "wheel", line, smooth=False)
+        made.skin(title, points, faces, stuff, name, line, smooth=False)
 
     hoop("tire", WHEEL, WHEEL * 0.74, TIRE_WIDE, material(TIRE))
     hoop("rim", WHEEL * 0.76, WHEEL * 0.6, TIRE_WIDE * 0.9, material(RIM))
     disc = TIRE_WIDE * 0.3
-    made.rod("disc", (0, -disc, 0), (0, disc, 0), WHEEL * 0.66, material(toned(RIM, 0.55)), "wheel", line, sides=32, smooth=False)
+    made.rod("disc", (0, -disc, 0), (0, disc, 0), WHEEL * 0.66, material(toned(RIM, 0.55)), name, line, sides=32, smooth=False)
     for n in range(SPOKES):
         angle = math.tau * n / SPOKES
         for out in (-disc, disc):
             tip = (WHEEL * 0.68 * math.cos(angle), out, WHEEL * 0.68 * math.sin(angle))
-            made.rod("spoke", (0, out, 0), tip, 0.42, material(RIM if n % 2 == 0 else toned(RIM, 0.78)), "wheel", line, sides=8)
-    made.rod("hub", (0, -TIRE_WIDE, 0), (0, TIRE_WIDE, 0), 0.8, material(HUB), "wheel", line, sides=16, smooth=False)
+            made.rod("spoke", (0, out, 0), tip, 0.42, material(RIM if n % 2 == 0 else toned(RIM, 0.78)), name, line, sides=8)
+    made.rod("hub", (0, -TIRE_WIDE, 0), (0, TIRE_WIDE, 0), 0.8, material(HUB), name, line, sides=16, smooth=False)
 
 
 def roll(rig, ground):
@@ -704,15 +699,8 @@ def roll(rig, ground):
 # ---------------------------------------------------------------- the camera ---
 
 
-def ground_seen(view):
-    """The model's ground under one pixel of the game's, along the way the view walks."""
-    across, down = VIEWS[view]
-    return Vector((across, -down / DOWN))
-
-
-def heading(view):
-    way = ground_seen(view)
-    return math.atan2(way.y, way.x)
+def turned(view):
+    return turn("Z", VIEWS[view])
 
 
 def on_canvas(point):
@@ -817,11 +805,12 @@ class Pen:
 
         def table(which):
             rows = [[int(colors[g][which][i : i + 2], 16) / 255.0 for i in (0, 2, 4)] + [1.0] for g in self.groups]
-            return np.array([[0.0] * 4, *rows], dtype=np.float32)
+            return np.array([[0.0] * 4, *rows, [0.0] * 4], dtype=np.float32)
 
         self.line, self.seam = table(0), table(1)
         families = [g.split(".")[0] for g in self.groups if g.split(".")[0] in SEAMED]
-        self.family = np.array([0] + [1 + families.index(g.split(".")[0]) if g.split(".")[0] in SEAMED else -n for n, g in enumerate(self.groups, 2)])
+        self.family = np.array([0] + [1 + families.index(g.split(".")[0]) if g.split(".")[0] in SEAMED else -n for n, g in enumerate(self.groups, 2)] + [-999])
+        self.gap = material("ff0000")
 
     def dress(self, stuff, samples, filtered):
         for part, made in stuff.items():
@@ -835,21 +824,28 @@ class Pen:
         steps = sorted((dy * dy + dx * dx, dy, dx) for dy in span for dx in span)
         return [(dy, dx) for far, dy, dx in steps if 0 < far <= reach * reach]
 
-    def picture(self, folder, handle=None):
-        """The thing as it is posed, the stroller with the handle of one view or without."""
+    def picture(self, folder, before=()):
+        """The thing as it is posed. Where one of the parts `before` it is nearer, its picture has a gap."""
         others = [thing for thing in self.scene.objects if thing.type == "MESH" and thing not in self.own]
         for thing in others:
             thing.hide_render = True
-        for thing in self.meshes:
-            thing.hide_render = thing.name.startswith("handle.") and thing.name.split(".")[1] != handle
         self.dress(self.own, 4, 1.5)
         drawn = rendered(self.scene, folder / "pass.png")
         # One ray a pixel, so that no pixel holds a mixture of two marks.
+        kept = {part: part.data.materials[0] for part in before}
+        for part in before:
+            part.hide_render, part.data.materials[0] = False, self.gap
         self.dress(self.marks, 1, 0.01)
         marks = rendered(self.scene, folder / "pass.png")
         self.dress(self.own, 4, 1.5)
+        for part, made in kept.items():
+            part.data.materials[0] = made
+        for thing in others:
+            thing.hide_render = False
         group = np.where(marks[..., 3] > 0.5, np.rint(marks[..., 0] * 255.0), 0).astype(int)
-        solid = group > 0
+        gap = group == 255
+        group[gap] = len(self.groups) + 1
+        solid = (group > 0) & ~gap
         folded, sewn = np.zeros_like(solid), np.zeros_like(solid)
         for width, found, same in ((FOLD, folded, False), (SEAM, sewn, True)):
             for dy, dx in self.round_about(width / 2.0):
@@ -858,7 +854,8 @@ class Pen:
                 found |= solid & (beside != 0) & (beside != group) & (family == same)
         grown = group.copy()
         for dy, dx in self.round_about(OUTLINE):
-            grown = np.where(grown == 0, moved(group, dy, dx), grown)
+            grown = np.where(grown == 0, np.where(moved(gap, dy, dx), 0, moved(group, dy, dx)), grown)
+        grown[gap] = 0
         whole = np.where(solid[..., None], drawn, self.line[grown])
         whole = np.where(sewn[..., None], self.seam[group], whole)
         whole = np.where(folded[..., None], self.line[group], whole)
@@ -882,9 +879,9 @@ def sole_points(stance):
     return made
 
 
-def room_to_wheels(parent, view):
+def room_to_wheels(parent):
     """How far the nearest point of a shoe or a leg is from the stroller's rear wheels, in the scene."""
-    middle, nearest = AHEAD[view] - WHEELS_APART, math.inf
+    middle, nearest = AHEAD - WHEELS_APART, math.inf
     for name in ("shoe.R", "shoe.L", "leg.R", "leg.L"):
         ahead, aside, high = np.moveaxis(parent.grids[name], -1, 0)
         rim = np.maximum(0.0, np.hypot(ahead - middle, high / UPRIGHT - WHEEL) - WHEEL)
@@ -895,34 +892,32 @@ def room_to_wheels(parent, view):
 def gaze(stance):
     """How far down the baby's face is from her eyes, and how far down her head is turned, in degrees."""
     eyes = stance["head"] @ Vector(figure.HEAD + np.array((3.4, 0.0, 0.2)))
-    baby = Vector((AHEAD["side"] + 2.0, 0.0, (COVER_HIGH + 2.6) * UPRIGHT))
+    eyes.z /= UPRIGHT
+    baby = Vector((AHEAD + 2.0, 0.0, COVER_HIGH + 2.6))
     ahead = stance["head"].to_3x3() @ Vector((1.0, 0.0, 0.0))
     return tuple(math.degrees(math.atan2(-way.z, way.x)) for way in (baby - eyes, ahead))
 
 
 def check(parent, gait, view, frames):
-    """How far the standing feet slide and the hands are off the handle in a view, in the game's pixels.
+    """How far the standing feet slide and the hands are off the bar in a view, in the scene.
 
     A foot is followed over the ground she covers, at its heel until the heel lifts and at its ball from
-    there. A hand is the middle of its mesh; its grip is the bar's middle line on the stroller, seen at the
-    stroller's place in the view.
+    there. A hand is the middle of its mesh, and the bar is the stroller's own, where it stands in the view.
     """
     stride = gait.cycle / frames
-    spots, off, room, ahead, down = [], 0.0, math.inf, math.inf, []
-    bar = {
-        name: on_canvas(stroller_place(view) @ held_at(view, side * GRIP_APART)) + Vector(OFFSETS[view])
-        for name, side in (("R", -1.0), ("L", 1.0))
-    }
+    spots, off, room, ahead, down, elbows = [], 0.0, math.inf, math.inf, [], []
+    bar = {name: place(VIEWS[view]) @ bar_at(side * GRIP_APART) for name, side in (("R", -1.0), ("L", 1.0))}
     for frame in range(2 * frames):
-        stance, _told = pose(gait, frame % frames, frames)
+        stance, told = pose(gait, frame % frames, frames)
         parent.stand(stance, view)
         spots.append(sole_points(stance))
-        room = min(room, room_to_wheels(parent, view))
+        room = min(room, room_to_wheels(parent))
         ahead = min(ahead, sum(stance[name]["shoulder"][0] - stance[name]["hip"][0] for name in "RL") / 2.0)
         down.append(gaze(stance))
         for name in "RL":
-            middle = Vector(laid(parent.grids[f"hand.{name}"], view).reshape(-1, 3).mean(axis=0))
-            off = max(off, (on_canvas(middle) - bar[name]).length)
+            middle = np.array([v.co for v in parent.made[f"hand.{name}"].data.vertices]).mean(axis=0)
+            off = max(off, (Vector(middle) - bar[name]).length)
+            elbows.append(told[name]["elbow"])
     slid = 0.0
     for name, start in (("R", 0), ("L", frames // 2)):
         standing = [n for n in range(frames) if gait.stands(8.0 * n / frames)]
@@ -935,32 +930,33 @@ def check(parent, gait, view, frames):
             f"{view}: a foot slides {slid:.2f} px, a hand is off by {off:.2f} px, a wheel is {room:.2f} px away, "
             f"the shoulders are {ahead:.2f} px ahead of the hips"
         )
-    found = {"slides": slid, "hand off": off, "shoulders ahead": ahead, "room to wheels": room, }
+    found = {"slides": slid, "hand off": off, "shoulders ahead": ahead, "room to wheels": room}
+    found |= {"elbow least": min(elbows), "elbow most": max(elbows)}
     found |= {"baby is down": sum(d[0] for d in down) / len(down), "head is down": sum(d[1] for d in down) / len(down)}
-    covered = (math.cos(heading(view)) * gait.cycle, -math.sin(heading(view)) * STEPS * gait.cycle)
+    covered = on_canvas(turned(view) @ Vector((gait.cycle, 0.0, 0.0)))
     return {name: round(float(value), 3) for name, value in found.items()} | {"cycle on screen": [round(v, 3) for v in covered]}
 
 
-def turned(view):
-    return Matrix.Rotation(heading(view), 4, "Z")
-
-
 def true_offset(view):
-    """Where the stroller's ground lies from hers in the picture, before the pictures are put on whole pixels."""
-    across, down = VIEWS[view]
-    far = AHEAD[view] / ground_seen(view).length
-    return across * far, down * far + (OFFSETS[view][1] if view == "side" else 0.0)
+    """Where the stroller's ground lies from hers in the picture, before it is put on whole pixels."""
+    return on_canvas(place(VIEWS[view]).translation)
+
+
+def whole_offset(view):
+    return tuple(math.floor(v + 0.5) for v in true_offset(view))
+
+
+def crop_of_stroller(view):
+    """The stroller's canvas, and where on it the stroller's ground falls: what is over from whole pixels is in it."""
+    size, anchor = STROLLER_CANVAS[view]
+    return size, tuple(a + t - w for a, t, w in zip(anchor, true_offset(view), whole_offset(view), strict=True))
 
 
 def reach_of(rig):
-    """The box the thing's picture fits in as it was last drawn, in pixels from its origin, the outline included."""
-    graph = bpy.context.evaluated_depsgraph_get()
-    points = []
-    for part in (part for part in meshes_of(rig) if not part.hide_render):
-        shape = part.evaluated_get(graph)
-        points += [on_canvas(shape.matrix_world @ v.co) for v in shape.data.vertices]
-    xs, ys = [p.x for p in points], [p.y for p in points]
-    return min(xs) - OUTLINE, min(ys) - OUTLINE, max(xs) + OUTLINE, max(ys) + OUTLINE
+    """The box the thing's picture fits in, in pixels from the spot her body stands over, the outline included."""
+    points = np.concatenate([[part.matrix_world @ v.co for v in part.data.vertices] for part in meshes_of(rig)])
+    xs, ys = points[:, 0], -(points[:, 1] * DOWN + points[:, 2] * UPRIGHT)
+    return tuple(float(v) for v in (xs.min() - OUTLINE, ys.min() - OUTLINE, xs.max() + OUTLINE, ys.max() + OUTLINE))
 
 
 def held(name, box, canvas):
@@ -998,7 +994,15 @@ def main():
     parent.stand(pose(Gait(here / "stand.json"), 0, 1)[0], "side")
     scene = set_up()
     her, its = Pen(scene, parent.rig, options.scale), Pen(scene, stroller, options.scale)
-    report = {"offsets": OFFSETS, "her canvas": HER_CANVAS, "stroller canvas": STROLLER_CANVAS, "wheel repeats after": math.pi * WHEEL}
+    report = {
+        "pitch": PITCH,
+        "offsets": {view: whole_offset(view) for view in VIEWS},
+        "true offsets": {view: [round(v, 2) for v in true_offset(view)] for view in VIEWS},
+        "her canvas": HER_CANVAS,
+        "stroller canvas": STROLLER_CANVAS,
+        "wheel repeats after": math.pi * WHEEL,
+        "lengths": check_turning(stroller),
+    }
     gaits = {name: Gait(here / f"{name}.json") for name in options.gait or ("stand", "walk", "run")}
     for view in options.view or VIEWS:
         boxes = []
@@ -1013,17 +1017,23 @@ def main():
                 frame_up(scene, *HER_CANVAS[view], options.scale)
                 save(out / f"mother_{name}_{view}_{frame}@{options.scale}x.png", her.picture(out))
                 boxes.append(reach_of(parent.rig))
-        stroller.matrix_world = stroller_place(view)
+        # The stroller is drawn over her unless she walks away from the camera, and there her hands are before it.
+        parent.stand(pose(gaits.get("stand") or next(iter(gaits.values())), 0, options.frames)[0], view)
+        stroller.matrix_world = place(VIEWS[view])
         bpy.context.view_layer.update()
-        frame_up(scene, *STROLLER_CANVAS[view], options.scale)
+        hands = [] if view.startswith("back") else [parent.made[f"hand.{name}"] for name in "RL"]
+        canvas = crop_of_stroller(view)
+        frame_up(scene, canvas[0], [a - o for a, o in zip(STROLLER_CANVAS[view][1], whole_offset(view), strict=True)], options.scale)
         for frame in range(options.wheel_frames):
             roll(stroller, math.pi * WHEEL * frame / options.wheel_frames)
             bpy.context.view_layer.update()
-            save(out / f"stroller_{view}_{frame}@{options.scale}x.png", its.picture(out, handle=view))
-        report.setdefault("reach", {})[view] = {"her": joined(boxes), "stroller": joined([reach_of(stroller)])}
-        held(f"{view}: she", report["reach"][view]["her"], HER_CANVAS[view])
-        held(f"{view}: the stroller", report["reach"][view]["stroller"], STROLLER_CANVAS[view])
+            save(out / f"stroller_{view}_{frame}@{options.scale}x.png", its.picture(out, hands))
+        box, off = reach_of(stroller), true_offset(view)
+        box = tuple(v - off[i % 2] for i, v in enumerate(box))
+        report.setdefault("reach", {})[view] = {"her": joined(boxes), "stroller": joined([box])}
         print(f"{view}: {report['reach'][view]}")
+        held(f"{view}: she", report["reach"][view]["her"], HER_CANVAS[view])
+        held(f"{view}: the stroller", report["reach"][view]["stroller"], canvas)
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
     if options.blend:
         keep(scene, parent, stroller, gaits, options)
@@ -1032,9 +1042,7 @@ def main():
 def keep(scene, parent, stroller, gaits, options):
     """Saves the scene on the side view, the first frame of the walk, the stroller ahead of her."""
     parent.stand(pose(gaits.get("walk") or next(iter(gaits.values())), 0, options.frames)[0], "side")
-    stroller.matrix_world = Matrix.Translation((AHEAD["side"], -OFFSETS["side"][1] / DOWN, 0.0))
-    for part in scene.objects:
-        part.hide_render = part.name.startswith("handle.") and not part.name.startswith("handle.side")
+    stroller.matrix_world = place(0.0)
     for made in [made for made in bpy.data.materials if made.users == 0]:
         bpy.data.materials.remove(made)
     frame_up(scene, (84, 60), (24, 48), options.scale)

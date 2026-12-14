@@ -21,7 +21,6 @@ TILE, ZOOM, SCALE = 32, 2, 16
 PAVING = ART / "tiles/sidewalk.png"
 SHADOW = (0, 0, 0, 56)  # `Palette.SHADOW`
 WALK_SPEED, RUN_SPEED = 92.0, 168.0  # `Tuning`
-DOWN = math.sin(math.radians(40.0))
 INK, SOFT, PAPER = "#1c1a1e", "#4a464f", "#f2efe9"
 HARD, MEAN = Image.Resampling.NEAREST, Image.Resampling.BOX
 
@@ -74,10 +73,14 @@ def oval(scene, centre, half):
 class Pair:
     """Her and her stroller as one of the two sets of pictures draws them."""
 
-    def draw(self, scene, at, direction, gait, gone, shadows=True):
-        """She with the stroller on a point of the ground, after so much ground; `gone` of None stands still."""
+    def draw(self, scene, at, direction, gait, gone, shadows=True, facing=None):
+        """She with the stroller on a point of the ground, after so much ground; `gone` of None stands still.
+
+        `facing` is where she faces while she turns, where that is not yet the middle of the view drawn.
+        """
         _view, mirrored, way = DIRECTIONS[direction]
-        ahead = self.offset(direction)
+        way = facing or way
+        ahead = self.offset(direction, way)
         there = (at[0] + ahead[0], at[1] + ahead[1])
         if shadows:
             oval(scene, at, HER_SHADOW)
@@ -119,17 +122,18 @@ class Today(Pair):
     def slide(self, _direction, _gait):
         return None
 
-    def offset(self, direction):
-        """`Stroller.pram_draw_offset()`."""
-        x, y = DIRECTIONS[direction][2]
+    def offset(self, _direction, facing):
+        """`Stroller.pram_draw_offset()`: it goes with where she faces and not with the view drawn."""
+        x, y = facing
         return x * 24.0, y * (9.0 if y > 0.0 else 17.0) * 0.7 + (8.0 * x * x * y * y if y < 0.0 else 0.0)
 
 
 class Modelled(Pair):
     """The Blender pair. A frame follows the ground covered, at `rate` cycles a second in every direction.
 
-    In the side view the standing foot almost keeps its spot at that rate; in the others it slides by what
-    is left over. The nearest frame is drawn.
+    Walking east the standing foot almost keeps its spot at that rate; in the others it slides by what is
+    left over. The nearest frame is drawn. The stroller's offset goes with the view that is drawn, so that
+    the bar is in her hands while `Stroller` still turns from one view to the next.
     """
 
     def __init__(self, folder, name="New", rate=1.7):
@@ -163,13 +167,13 @@ class Modelled(Pair):
         return self.picture(f"mother_{gait}_{view}_{frame}", size), anchor, size
 
     def stroller(self, direction, gone):
-        view, _mirrored, (across, down) = DIRECTIONS[direction]
+        view = DIRECTIONS[direction][0]
         size, anchor = (tuple(pair) for pair in self.report["stroller canvas"][view])
-        turned = (gone or 0.0) * math.hypot(across, down / DOWN) / self.report["wheel repeats after"]
+        turned = (gone or 0.0) / self.report["wheel repeats after"]
         frame = math.floor(turned * self.wheel_frames + 0.5) % self.wheel_frames
         return self.picture(f"stroller_{view}_{frame}", size), anchor, size
 
-    def offset(self, direction):
+    def offset(self, direction, _facing):
         view, mirrored, _way = DIRECTIONS[direction]
         x, y = self.report["offsets"][view]
         return (-x if mirrored else x), y
@@ -196,14 +200,14 @@ def bare(picture):
     return Image.frombytes("L", picture.size, picture.tobytes())
 
 
-def clip_colors(pairs, gait):
+def clip_colors(pairs, gait, ground=None, figures_in=200):
     """The colors a clip is written in: most for her and the stroller, few for the paving."""
 
     def most(picture, count):
         made = picture.convert("RGB").quantize(count, kmeans=2, dither=Image.Dither.NONE)
         return made.getpalette()[: 3 * len(made.getcolors())]
 
-    ground = plain_paving((96, 96)).copy()
+    ground = (ground or plain_paving((96, 96))).copy()
     for at in ((20, 20), (60, 60)):
         oval(ground, at, STROLLER_SHADOW)
     figures = Image.new("RGBA", (8 * 60, 120 * len(pairs)), "#9f8d78")
@@ -212,11 +216,11 @@ def clip_colors(pairs, gait):
             gone = pair.cycle(direction, gait) * n / 8.0
             for down, picture in ((0, pair.her(direction, gait, gone)[0]), (60, pair.stroller(direction, gone)[0])):
                 lay(figures, picture, (n * 60, row * 120 + down))
-    return most(ground, 32) + most(figures, 200)
+    return most(ground, 32) + most(figures, figures_in)
 
 
 def save_gif(path, frames, ms, colors):
-    """Writes a clip in one palette, each frame holding only the pixels that changed."""
+    """Writes a clip in one palette, each frame holding only the pixels that changed. `ms` is one time or one a frame."""
     colors = list(colors)
     for code in (INK, PAPER):
         colors += [int(code[i : i + 2], 16) for i in (1, 3, 5)]
@@ -285,6 +289,69 @@ def clip(path, rows, gait, times, title, ms, words=None):
             page.paste(scene.resize((scene.width * times, scene.height * times), HARD).convert("RGB"), spot)
         frames.append(page)
     save_gif(path, frames, ms, clip_colors([(pair, d) for row in rows for pair, d in row], gait))
+
+
+# The eight views in the order she turns through them, clockwise on the screen, as `EightDirection` counts them.
+ROUND = ("east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east")
+TURN_SPEED = 12.0  # `Stroller.FACING_TURN_SPEED`, radians a second
+SWITCH = 27.5  # `EightDirection`: how far past a view's middle, in degrees, the next is drawn
+
+
+@functools.cache
+def slabs(size):
+    """A plain ground in the paving's color with the corners of its slabs, as everything else on it is in a clip's weight."""
+    ground = Image.new("RGBA", size, "#a28f7a")
+    pen = ImageDraw.Draw(ground)
+    for x in range(0, size[0], TILE):
+        for y in range(0, size[1], TILE):
+            for across, down in ((15, 14), (8, 30)):
+                pen.line((x + across - 3, y + down, x + across + 3, y + down), fill="#7a6b5c")
+                pen.line((x + across, y + down - 3, x + across, y + down), fill="#7a6b5c")
+    return ground.resize((size[0] * ZOOM, size[1] * ZOOM), HARD)
+
+
+def passing(size, gone, way):
+    """The slabs as they pass under somebody the view follows."""
+    x, y = (round(w * gone * ZOOM) % (TILE * ZOOM) for w in way)
+    return slabs(tuple(v + TILE for v in size)).crop((x, y, x + size[0] * ZOOM, y + size[1] * ZOOM))
+
+
+def turning(path, pairs, times=2):
+    """Both pairs turning once round on the spot, at the game's own speed from view to view, then walking in five directions."""
+    piece, at = (94, 80), (47, 56)
+    margin, gap, head = 12, 8, 60
+    wide, high = (v * ZOOM * times for v in piece)
+    ground = Image.new("RGB", (2 * wide + gap + 2 * margin, head + high + margin), PAPER)
+    for n, pair in enumerate(pairs):
+        ImageDraw.Draw(ground).text((margin + n * (wide + gap), 34), pair.name, font=ImageFont.load_default(18), fill=INK)
+    frames, shown = [], []
+
+    def show(words, direction, gone, facing, ms):
+        page = ground.copy()
+        ImageDraw.Draw(page).text((margin, 8), words, font=ImageFont.load_default(18), fill=INK)
+        for n, pair in enumerate(pairs):
+            scene = passing(piece, gone or 0.0, DIRECTIONS[direction][2])
+            pair.draw(scene, at, direction, "walk", gone, facing=facing)
+            page.paste(scene.resize((wide, high), HARD).convert("RGB"), (margin + n * (wide + gap), head))
+        frames.append(page)
+        shown.append(ms)
+
+    ms = 20
+    step = math.degrees(TURN_SPEED * ms / 1000.0)
+    for n in range(len(ROUND)):
+        show(f"Turning on the spot: {ROUND[n]}", ROUND[n], None, None, 800)
+        for k in range(1, math.ceil(45.0 / step)):
+            facing = math.radians(45.0 * n + k * step)
+            drawn = ROUND[(n + (k * step > SWITCH)) % len(ROUND)]
+            show(f"Turning on the spot: {drawn}", drawn, None, (math.cos(facing), math.sin(facing)), ms)
+    # One picture of the clip for each of hers; the clip's times are whole hundredths of a second.
+    rate = pairs[1].rate * pairs[1].frames
+    for direction in ("east", "south-east", "south", "north-east", "north"):
+        for k in range(2 * pairs[1].frames):
+            ms = 10 * (round(100.0 * (k + 1) / rate) - round(100.0 * k / rate))
+            show(f"Walking {direction}; the new pair at {pairs[1].rate} cycles a second", direction, WALK_SPEED * k / rate, None, ms)
+    figures = clip_colors([(pair, d) for pair in pairs for d in ("east", "south-east", "south", "north-east", "north")], "walk", slabs((96, 96)), 120)
+    save_gif(path, frames, shown, figures)
 
 
 def clips(out, today, modelled):
@@ -414,7 +481,7 @@ def figure_sheet(path, today, modelled):
     """Today's pair and the modelled one standing in the five views: large, at the size on screen, and their outlines."""
     times, margin, gap = 8, 24, 12
     at = {"side": (12, 50), "front_diagonal": (13, 50), "front": (13, 50), "back_diagonal": (13, 62), "back": (13, 62)}
-    wide, high = {"side": 62, "front_diagonal": 49, "front": 27, "back_diagonal": 49, "back": 27}, 78
+    wide, high = {"side": 60, "front_diagonal": 53, "front": 27, "back_diagonal": 53, "back": 27}, 72
     width = 2 * margin + sum(wide.values()) * times + 4 * gap
     rows = [96, 96 + high * times + 34]
     small = rows[1] + high * times + 40
@@ -530,8 +597,7 @@ def stroller_sheet(path, today, modelled):
         old, new = today.stroller(direction, 0.0)[0].size, modelled.stroller(direction, 0.0)[2]
         canvas = f"{new[0]} by {new[1]} pixels; today's {old[0]} by {old[1]}, drawn 7/6 as large"
         small(pen, (margin, y), f"{words}: {canvas}")
-        stretch = math.hypot(DIRECTIONS[direction][2][0], DIRECTIONS[direction][2][1] / DOWN)
-        turn = modelled.report["wheel repeats after"] / stretch
+        turn = modelled.report["wheel repeats after"]
         for i in range(5):
             scene = paving((52, 52)).copy()
             pair, gone = (today, 0.0) if i == 0 else (modelled, (i - 1) * turn / modelled.wheel_frames)
@@ -638,7 +704,7 @@ def main():
     parser.add_argument("--others", type=Path, help="the modelled car and pedestrian at the game's size")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--stills", action="store_true", help="only the pictures that do not move")
-    parser.add_argument("--look", action="store_true", help="only her standing beside today's, her proportions and one clip of the walk")
+    parser.add_argument("--look", action="store_true", help="only her standing beside today's, her proportions and the clip of the pair turning and walking")
     parser.add_argument("--before", type=Path, help="an earlier model's renders, for its proportions")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
@@ -646,9 +712,7 @@ def main():
     if options.look:
         figure_sheet(options.out / "figure.png", today, modelled)
         proportions(options.out, [today, modelled, *([Modelled(options.before, "Before")] if options.before else [])])
-        words = {(pair, d): f"{'Today' if pair is today else 'New, 1.7 cycles a second'}, {d}" for pair in (today, modelled) for d in ("east", "south-east")}
-        rows = [[(today, "east")], [(modelled, "east")], [(today, "south-east"), (modelled, "south-east")]]
-        clip(options.out / "figure-walking.gif", rows, "walk", 2, "Walking, enlarged twice", 60, words)
+        turning(options.out / "turning.gif", (today, modelled))
         return
     keep_frames(options.out, modelled)
     for gait in ("walk", "run"):
