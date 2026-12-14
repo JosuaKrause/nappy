@@ -203,8 +203,8 @@ def at_the_door(models, houses, street, size):
 
 
 def drawn(place, models, houses, street, size):
-    """A place at one choice. In N, K and L a vehicle drives in the middle of its lane by the ground between its near and
-    its far tires, whatever its roof covers behind it; in the others it is where the game draws it."""
+    """A place at one choice. In N, K and L a vehicle drives in the middle of its lane by the ground between its near
+    and its far tires, whatever its roof covers behind it; in the others it is where the game draws it."""
     base.UNDER_THE_LANE = 0.0 if street in FOOTPRINT else 6.4
     return place(models, houses, street, size)
 

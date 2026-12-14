@@ -25,6 +25,8 @@ sidewalk is 64 in N as today, 80 in K and 96 in L. A vehicle is placed by the gr
 
 - `sidewalks-across.png` and `sidewalks-up.png`: the delivery truck and two cars on a street running across, and two cars at a crosswalk
   on one running up, at A, N, K and L.
+- `whole-screen.png`: the game's whole screen while she walks along a street running across, at A and at N, K and L with the camera on
+  her as today and moved to the middle of the street; made by `screens.py`.
 - `footprint.py` measures that ground, for the car, the delivery truck and the fire truck.
 
 - `one-place-every-size.png`: the delivery truck at the curb with the parent coming along, at all nine choices.
@@ -49,6 +51,38 @@ uv run python docs/evidence/sizes-at-example-places-2026-12-14/places.py --house
 Two runs give the same bytes.
 
 The ice cream truck and the repair van are modelled on other branches, and the README of the vehicles' folder says how to fetch them.
+
+## The whole screen, in pixels of the game (the view is 640 by 360)
+
+| | A | N | K | L |
+|---|---|---|---|---|
+| A street running across, house to house | 192 | 224 | 256 | 288 |
+| Of the other sidewalk off the screen, she in the middle of hers, the camera on her | 0 | 12 of 64 | 36 of 80 | 60 of 96 |
+| The same, she as close to the house as she can walk (14) | 0 | 30 | 62 | 94 |
+| From the middle of her sidewalk to the middle of the street: how far the camera moves | 64 | 80 | 88 | 96 |
+| Left above and below the street with the camera on its middle | 84 | 68 | 52 | 36 |
+
+It is the same from the lower sidewalk. With the camera on the middle of the street she is seen that much closer to the top or the bottom
+of the screen, and so sees that much less on her own side of the street. The day's bars cover a corner of the lower sidewalk at K and L
+and not at N, and the two rings of a phone lie over the lower sidewalk. The bars cover it today as well.
+
+## The ground a vehicle stands on, at real size
+
+| | Wide, on a street running up | The strip it covers on a street running across |
+|---|---|---|
+| Car | 46.7 | 30 |
+| Delivery truck | 50.2 (54 with the mirrors) | 32 |
+| Fire truck | 53.2 (58 with the mirrors) | 34 |
+
+The camera looks down at 40 degrees, so ground that runs away from it is seen at 0.643 of its length. The tires alone reach within half
+a pixel as far.
+
+- **The road** for two cars and the yellow line is 97.4 on a street running up and 64 on one running across, which is today's road. The
+  city has one width for all streets, and is drawn here with 96 for both.
+- **The fire truck** reaches over its lane of 48 by 2.6 on each side, with the mirrors by 5.
+- **The game's own body** for a car is 52 long and 28 wide whichever way it drives, and its picture stands with the near tires on the
+  near edge of that box. So on a street running across today's car covers the near 16 of the 28 with its tires, and the rest of the box
+  is the road behind it that its body is drawn over. The real-size car's strip of 30 is about as deep as that box.
 
 ## Left out, and why
 
