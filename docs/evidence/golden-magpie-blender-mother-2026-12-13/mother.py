@@ -1,4 +1,4 @@
-"""Models the mother and her stroller in Blender and renders the game's five views of them, walking and running.
+"""Models the mother and her stroller in Blender and renders them walking and running, as the game draws them.
 
 Run by Blender, with no window and nothing installed beside it:
 
@@ -13,7 +13,9 @@ her head is turned to the baby's face.
 
 Her shapes are in `figure.py`. She and the stroller are one scene before one camera. The stroller stands
 ahead of her with its bar in her hands, and a view is the two of them turned together by a multiple of 45
-degrees: nothing is placed, stretched or hidden by view.
+degrees: nothing is placed, stretched or hidden by view. She has eight views, since her hair is cut to one
+side. The stroller has five, since it is the same on both sides; every run renders it to the west too and
+prints how far that is from the mirrored picture.
 
 She and the stroller are written as separate pictures, as in the game, which draws the nearer of the two
 over the other. Where her hand closes round the bar the hand is in front of it, so a stroller that is drawn
@@ -50,20 +52,20 @@ VIEWS |= {"side_west": 180.0, "front_diagonal_west": -135.0, "back_diagonal_west
 # Each view's canvas and the pixel of it the body stands over, the same for the walk and the run; the
 # same for the stroller, whose pixel is the ground under the middle between its wheels.
 HER_CANVAS = {
-    "side": ((40, 56), (20, 49)),
-    "front_diagonal": ((36, 60), (18, 50)),
-    "front": ((22, 60), (11, 50)),
-    "back_diagonal": ((36, 60), (18, 50)),
-    "back": ((22, 60), (11, 50)),
+    "side": ((34, 49), (17, 47)),
+    "front_diagonal": ((28, 53), (14, 48)),
+    "front": ((16, 54), (8, 48)),
+    "back_diagonal": ((28, 53), (14, 48)),
+    "back": ((16, 54), (8, 48)),
 }
 HER_CANVAS |= {f"{view}_west": HER_CANVAS[view] for view in ("side", "front_diagonal", "back_diagonal")}
 # The stroller is the same on both its sides, so it has five pictures and the game mirrors them to the west.
 STROLLER_CANVAS = {
-    "side": ((42, 46), (23, 36)),
-    "front_diagonal": ((46, 52), (23, 40)),
-    "front": ((30, 52), (15, 40)),
-    "back_diagonal": ((46, 52), (23, 40)),
-    "back": ((30, 52), (15, 40)),
+    "side": ((34, 36), (19, 32)),
+    "front_diagonal": ((36, 40), (20, 33)),
+    "front": ((24, 39), (12, 34)),
+    "back_diagonal": ((36, 39), (20, 33)),
+    "back": ((24, 38), (12, 32)),
 }
 # How far ahead of her the stroller's middle is on the ground, in every direction.
 AHEAD = 28.0
