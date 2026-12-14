@@ -1,0 +1,9 @@
+<!-- The sprout: the emblem's foot bar broken in two, and two unequal leaves coming up through the break. Three strokes:
+     the bar's two halves, and the stem that runs on into the leaves. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#2a282d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="sign">
+    <path d="M6 57L24 53 M41 54L58 57"/>
+    <path d="M33 59C31 50 33 44 32 36C21 37 11 30 8 17C21 15 31 24 32 36C32 20 42 8 57 7C58 23 47 35 32 36"/>
+  </g>
+  <g id="drips" stroke-width="3"><path d="M19 33V40 M58 57V63"/></g>
+</svg>
