@@ -2334,7 +2334,7 @@ func _roadblock_draft(id: String, reach: float, picture: EventDef.Look) -> Event
 ## other to imply the same risk even if one of them is not a danger to player"). It stops for her once
 ## she is within its notice along a clear line, whole in her view with the place its man gets out, no
 ## nearer her than his least gap (`PursuitSpec.least_gap_beside_her()`), and lets one man out at its
-## door on her side who raises his hand for a second. Cold, that man's errand is a passer-by
+## door on her side who raises his hand for a second, looking at the one he is after. Cold, that man's errand is a passer-by
 ## (`HuntSpec.taking_a_passer_by()`), never her: he looks for one through `PassersBy`, which the crowd answers, and walks back with nobody only when none is reached; from the resistance's `HUNTS` rung
 ## (`EventDef.HEAT_HUNTS_LEVEL`) the live hunt is the rung's, and he comes for her
 ## (`EventDef.at_heat()`), his catch the end of the day, on one van in two (`HuntSpec.one_in()`): the

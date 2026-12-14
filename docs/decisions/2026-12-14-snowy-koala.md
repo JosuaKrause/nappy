@@ -5,3 +5,15 @@
 **Where the growing was.** In no version of the game. It was drawn by the exchange of brisk-toad-azure-hare alone, the script that puts the modelled van and its door into a checkout for the recording: a man at the door pressed shorter and darkened for 0.35 seconds, and a passer-by likewise. In the game every man a vehicle lets out, and the passer-by one brings back, is there whole from one frame to the next and gone the same way: the unmarked van's one, the patrol car's one, and the raid's two.
 
 **Changed.** The rim round a man who is in at the door was still traced for the frame before he is freed, an outline of nobody; it goes on his frame (`EventLook.draw_body()`).
+
+**The player's further words**, on the same clips, direct quote: "also the police officer should look at its victim. right they raise their hand and then go the other way to drag the bystander" (inbox #2329).
+
+**How it was.** Every man was turned to her on each tick of his raised hand by the pursuit (`EventPursuit`), the one who takes a passer-by too, and that one chose whom he takes only when the hand came down (`EventGrab`). On the single frame between being put down and his first tick every man faced east.
+
+**Now.** The man who takes a passer-by chooses as he gets out, the nearest in her view and in his reach as before, keeps to that one, and looks at them until he runs; the man who comes for her looks at her; both from the frame they are put down. With nobody in reach he looks out from the van's door.
+
+**What it replaces.** "they should be indistinguishable from each to other to imply the same risk even if one of them is not a danger to player" (inbox #2016 in downy-owl) held until the man ran; it now holds until he is out. From the way he looks she can tell whom he is after a second before he runs. The mark over her head and the doubled caret stay withheld while the hand is up, for both men.
+
+**Who else raises a hand.** The men of the patrol car and of the raid, the roadblock's guard and day 13's guard look at her, whom they are after. The guards at the checkpoint huts and the alley posts raise it facing the viewer, wherever she is, and were left: their hand is a warning at a crossing, they go for nobody, and the one who comes is another man.
+
+**Rejected.** Looking at her when nobody is in reach: it would say he is after her. Choosing again at the moment he runs: he would look at one and run at another, what the player saw.
