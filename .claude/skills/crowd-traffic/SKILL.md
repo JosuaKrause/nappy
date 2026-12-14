@@ -138,6 +138,7 @@ traffic and the doors first and the agents' steps last.
 
 ## The crowd is one picture on purpose
 
-The whole crowd shares one walker drawing (`art/crowd/walker_*`), because **a crowd is what an
-authored event has to stand out from**. This is the deliberate opposite of the one-picture-per-row
+The whole crowd shares one figure (`WalkerFigure`, the modelled pedestrian in the coats of
+`Palette.COATS`, walking one of two walks), because **a crowd is what an authored event has to stand
+out from**. This is the deliberate opposite of the one-picture-per-row
 rule for the catalogue.

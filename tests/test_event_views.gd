@@ -34,9 +34,8 @@ const EastWestStreet := preload("res://tests/east_west_street.gd")
 const NorthSouthStreet := preload("res://tests/north_south_street.gd")
 
 ## `EightDirection`'s own sector order (0 E .. 7 NE), and the view/mirror `docs/GRAPHICS.md`'s
-## mirror convention says each one draws — identical to `WalkerLook.VIEW_BY_SECTOR` and
-## `tests/test_walker_views.gd`'s own `EXPECTED_VIEW`/`EXPECTED_MIRRORED`, since every family below
-## shares the one table.
+## mirror convention says each one draws — the views `WalkerFigure` draws too. Every
+## family below shares the one table.
 const EXPECTED_VIEW: Array[String] = [
 	"side", "front_diagonal", "front", "front_diagonal", "side",
 	"back_diagonal", "back", "back_diagonal",

@@ -2,8 +2,7 @@ extends RefCounted
 ## Evidence rig for M108's "every living thing that moves has a stride" item, event-family half:
 ## renders every family's five authored views with frame a beside frame b, straight from the SVG
 ## source files under `art/events/` rather than through `EventInstance`'s own texture
-## dictionaries -- run once *before* those dictionaries exist, the way the walker's own precedent
-## (`tests/probes/m108_walker_stride_sheet.gd`) was reviewed before its runtime binding landed.
+## dictionaries -- run once *before* those dictionaries exist.
 ## Not a suite: it saves PNGs and prints a manifest rather than asserting, so it lives under
 ## `tests/probes/`, where the runner never discovers it, and runs only by name:
 ##

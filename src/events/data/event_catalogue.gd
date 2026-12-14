@@ -2446,7 +2446,7 @@ func _alley_robbery() -> EventDef:
 			# a man already running: his chase is 130px/s, and closing at that from his trigger would
 			# be over in a tenth of a second. At 40px/s, a little over the dog walker's 32px/s
 			# stroll, a stride beat (`EventLook.gait_is_stepping()`, 17.5px of ground) lasts about
-			# 0.44s, near the 450ms the walkers' two-frame pictures were reviewed at.
+			# 0.44s, near the 450ms the two-frame walks were reviewed at.
 			.walking_at(40.0)
 			# **He charges once his warning has run with her still inside his radius**, on the
 			# clock every charger that waits for her keeps (inbox #788 in minty-lemur), walking at
