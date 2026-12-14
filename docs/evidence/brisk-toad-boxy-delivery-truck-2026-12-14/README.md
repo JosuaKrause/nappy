@@ -112,7 +112,7 @@ shelves and their posts, which crossed the parcels every two or three pixels; an
 are apart. The outside is as it was, but for two columns of pixels at the rear edge heading east and three heading west,
 where the flats stood out a fifth of a pixel.
 
-**How dark it is.** The player on the room as it was first: "make the van interior a bit darker" (inbox #2288).
+**How dark it is.** The player on the room as it was first: "make the van interior a bit darker" (inbox #2288 in teal-magpie).
 `rear.png` shows that one and two steps darker, `INSIDES` in `boxy_truck.py`. In both the light is lost sooner on the
 way in and fades up to the ceiling, the grays of the floor, the walls and the shelves keep less than the parcels do, and
 what lies side by side is closer in tone. Measured in the game's pixels where the first, painted rear had its dark
@@ -131,7 +131,7 @@ darkest one only the front row does, which is more than a bit.
 ## The sides
 
 **Nothing is drawn on either body.** The player: "unmarked van and delivery truck should use different models. delivery
-truck shouldn't rely on a drawn package on its side -- let's remove that package drawing" (inbox #2292). So the unmarked
+truck shouldn't rely on a drawn package on its side -- let's remove that package drawing" (inbox #2292 in teal-magpie). So the unmarked
 van, which takes people, gets a model of its own instead of A's body (the entry brisk-toad), and neither delivery body
 needs a sign to be told from it. In play their places tell them apart too: a delivery van stands on the sidewalk at the
 curb and never moves, and the unmarked van comes driving on the road, with its warning first, and stops there.
@@ -188,7 +188,7 @@ So in the picture both reach half their width below the tires, over bare ground,
   - **A name in bubbles**: it reads as graffiti and says nothing about this city.
   - **A parcel on the truck**: the real truck has nothing there.
   - **A parcel on the plain van**, to tell it from an unmarked van on the same body: "let's remove that package drawing"
-    (inbox #2292).
+    (inbox #2292 in teal-magpie).
 - The rear as flats on the outside of the box (`--rear painted`, `rear-painted.png`): the player's no.
 - Graffiti before those three: a pink cloud in a green edge, which read as a candy truck's own sign; three leaning
   strokes, which read as the word "lil"; a cloud with a scribble over it, which nobody would spray.
