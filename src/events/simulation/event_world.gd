@@ -10,9 +10,9 @@ extends RefCounted
 ## (its map, navigator, trace, drawing and where she is) is the one `EventSurroundings` it was made
 ## over, and every live event is set up in that same object (`surroundings()`).
 
-## The live instances, in the order they came into the world (`instances()`). Shared by reference —
-## the danger edge and the halo hold it across frames — so it is changed in place, never
-## reassigned.
+## The live instances, in the order they came into the world (`instances()`). Handed out by
+## reference and changed in place, so there is one list. Every reader asks for it afresh each time
+## it needs it; none keeps it between frames.
 var _instances: Array[EventInstance] = []
 ## The instances of `_instances` that are part of a door (`door_parts()`).
 var _doors: Array[EventInstance] = []
@@ -105,10 +105,10 @@ func use_poster_walls(walls: PosterWalls) -> void:
 func plan_builder() -> PlanBuilder:
 	return _plan_builder
 
-## **The live instances**, in the order they came into the world: the one array, shared by
-## reference (the danger edge and the halo hold it across frames), changed only by `take_in()`,
-## `let_go()`, `keep_only()` and `let_go_of_every_event()`. A caller that changes the world while
-## it walks the array walks a `duplicate()`.
+## **The live instances**, in the order they came into the world: the one array, handed out by
+## reference (every reader asks for it afresh each time, none keeps it between frames), changed
+## only by `take_in()`, `let_go()`, `keep_only()` and `let_go_of_every_event()`. A caller that
+## changes the world while it walks the array walks a `duplicate()`.
 func instances() -> Array[EventInstance]:
 	return _instances
 

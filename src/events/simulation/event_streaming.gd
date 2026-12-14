@@ -439,8 +439,8 @@ func retire_finished() -> void:
 	if successors.is_empty() and survivors.size() == world.instances().size():
 		return
 	survivors.append_array(successors)
-	# Assigned in place rather than reassigned: `EventManager.instances()` hands this array out by reference,
-	# and the danger-edge indicator holds it across frames.
+	# Assigned in place: `EventManager.instances()` hands the one array out by reference, and every
+	# reader asks for it afresh each time it needs it.
 	world.keep_only(survivors)
 
 ## An event that has finished has finished for the day: its plan is spent, so walking back past

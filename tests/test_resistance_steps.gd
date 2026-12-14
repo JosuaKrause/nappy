@@ -333,7 +333,10 @@ func _test_a_perform_contact_sees_its_rider_finish(t: TestRunner) -> void:
 ## up to the body from sixteen bearings until she is pressed against it, her edge a pixel off its
 ## outline, found from the row's own `GroundShape` along the instance's own axis: every bearing
 ## completes the task. A touch counted only within `ContactPoint.REACH` of one point beside the body
-## would leave pressing against its far side completing nothing. And standing two
+## would leave pressing against its far side completing nothing. Standing halfway between the touch
+## circle without her body radius (its furthest reach plus `ContactPoint.REACH`) and the one with it
+## completes the task too, so a touch circle that leaves her body radius out fails here; the ring
+## lies outside the body on every bearing, so she can stand on it. And standing two
 ## pixels past `ContactPoint.REACH` beyond the farthest she can be stopped from its centre (its
 ## furthest reach and her own body), on any side, completes nothing. The rider is a `FakeEvent`
 ## standing at the origin, its outline and reach those of the row's.
@@ -350,8 +353,15 @@ func _test_touching_a_tasks_body_from_any_side_completes_it(t: TestRunner) -> vo
 		var offset := Vector2.RIGHT * (instance.solid_reach() + Tuning.PLAYER_BODY_RADIUS
 				+ ContactPoint.REACH * 0.5)
 		var pressed_done := 0
+		var between_done := 0
 		var far_done := 0
 		var bearings := 16
+		var without_radius := instance.solid_reach() + ContactPoint.REACH
+		var with_radius := without_radius + Tuning.PLAYER_BODY_RADIUS
+		var between := (without_radius + with_radius) * 0.5
+		t.check(without_radius < between and between < with_radius,
+				"%s: the between ring lies strictly between the touch circles without and with her body radius"
+				% id)
 		for i in bearings:
 			var bearing := Vector2.RIGHT.rotated(TAU * float(i) / float(bearings))
 			# Out along the bearing until her centre is a pixel past being stopped by the body.
@@ -361,7 +371,9 @@ func _test_touching_a_tasks_body_from_any_side_completes_it(t: TestRunner) -> vo
 				pressed += 0.5
 			var far := instance.solid_reach() + Tuning.PLAYER_BODY_RADIUS \
 					+ ContactPoint.REACH + 2.0
-			for r: float in [pressed, far]:
+			t.check(pressed < between,
+					"%s: bearing %d: the between ring lies out past where the body stops her" % [id, i])
+			for r: float in [pressed, between, far]:
 				var contact := ContactPoint.new()
 				contact.ride(step, instance, offset)
 				contact.use_player(player)
@@ -370,12 +382,17 @@ func _test_touching_a_tasks_body_from_any_side_completes_it(t: TestRunner) -> vo
 				await _step_a_frame(t)
 				if contact.is_finished() and r == pressed:
 					pressed_done += 1
+				elif contact.is_finished() and r == between:
+					between_done += 1
 				elif contact.is_finished():
 					far_done += 1
 				contact.free()
 		t.check(pressed_done == bearings,
 				"%s: pressed against its body from any side completes the task (%d of %d bearings)"
 				% [id, pressed_done, bearings])
+		t.check(between_done == bearings,
+				"%s: between the touch circles with and without her body radius completes the task (%d of %d bearings)"
+				% [id, between_done, bearings])
 		t.check(far_done == 0,
 				"%s: and a step more than a reach off its body completes nothing (%d of %d bearings)"
 				% [id, far_done, bearings])
