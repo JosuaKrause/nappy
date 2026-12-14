@@ -4,10 +4,11 @@ Run by Blender, with no window and nothing installed beside it:
 
     blender --background --factory-startup --python-exit-code 1 --python bob.py -- --out DIR
 
-It runs `mother.py` of the mother's folder with three things of its `figure.py` replaced: her face, her hair with
-its loose locks, and the marks of her eyes, nose and mouth. Everything else is that folder's: the turn of her
+It runs `mother.py` of the mother's folder with four things of its `figure.py` replaced: her face, her hair with
+its loose locks, the marks of her eyes, nose and mouth, and the shade of her neck. Everything else is that folder's: the turn of her
 head down to the baby, the body, the coat, the steps, the stroller, the camera, the light and every check. Her
-options work here too, and `--set NAME=VALUE` tries another value of a setting in `SET`.
+options work here too, and `--set NAME=VALUE` tries another value of a setting in `SET`. The skull under the
+parting is higher than the old hair, so JAW with PART, BACK and SIDE at 0 shows skin through it.
 """
 
 import math

@@ -2,18 +2,30 @@
 
 No run of the game is needed. The question: is this the mother, moving as she should, and may she take the place of today's pictures?
 
-Look first at her face. You said you like the new face, but that was said of a close-up much finer than the game's picture, and at the game's size most of that face was gone. It is made anew for the few pixels the game has: two eyes, a nose, a hint of a mouth, the same haircut. You asked that she looks at the baby, so her head is bowed toward the stroller, as far as her eyes and the parting of her hair can still be seen. In the picture below, the middle row is what the game would draw, right under today's, and the last row is only the model's render. Do you still like her, and does she look at the baby?
+Look first at her head going south-east and south-west, where you said her chin looks huge. All of the picture below is what the game draws, ten times as large: the upper row is today's, the middle row is her as you saw her, and the last row is her now. Her face narrows to the chin and some hair falls before her cheeks. Is the chin right now?
 
-![Her head and arms: today's, the new one at the game's size, and the model's render](../evidence/golden-magpie-blender-mother-2026-12-13/head-and-arms.png)
+You also said that in the original her bob was fluffier, especially at the back, and the split in front more pronounced. Both are in the same picture: her hair swells out behind with a ragged edge, and a wedge of skin rises into it over her left eye. Are they as you meant them?
 
-Her arms are in the same picture. You found them a little too long, and they are a fifth shorter now. Are they right?
+![Her head in the eight directions: today's, before and after](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-heads.png)
 
-Then the clips, with today's mother above and the new one below. Her run has not been judged yet: it is posed from scratch, at 2.2 cycles a second. The rate of the walk and the turning of the stroller you have said yes to.
+The split stays on the same side of her head whichever way she walks. Today's drawing is mirrored, so there it changes sides.
+
+Which of three faces she has is yours to choose. B is in the other pictures: A leaves her cheeks free of hair, and C has a mouth as red as today's.
+
+![Three ways for her face: A, B and C](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-choices.png)
+
+Here she is whole, with the stroller, and at the size on screen. You found her arms a little too long, and they are a fifth shorter now. Are they right? And does she look at the baby, as you asked?
+
+![Her standing in the eight directions: today's, before and after, and the size on screen](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-standing.png)
+
+Then the clips. Her run has not been judged yet: it is posed from scratch, at 2.2 cycles a second. The rate of the walk and the turning of the stroller you have said yes to. In the first clip today's mother is above and the new one below, still with the hair and chin she had; her steps are the same.
 
 ![Running east, west, south and north](../evidence/golden-magpie-blender-mother-2026-12-13/run-straight.webp)
 
-![Walking in the diagonals](../evidence/golden-magpie-blender-mother-2026-12-13/walk-diagonal.webp)
+![Running in the front diagonals: today's, before and after](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-run-diagonals.webp)
+
+![Walking in the front diagonals: today's, before and after](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-walk-diagonals.webp)
 
 Three things in them go against what you asked for before, or may look wrong, and each is yours to accept or not. From the side the stroller's near wheels stand about 2 pixels under her shoes, where you wanted wheels and feet on the same height. Going south-east and south-west, the near wheel covers the tip of her front shoe. Going south, the bar and her hands show above the hood, where you once asked for the handle to be hidden. All three come from drawing her and one solid stroller with the same camera, which looks down a little.
 
-The other clips and every single picture are in [the evidence folder](../evidence/golden-magpie-blender-mother-2026-12-13/README.md).
+Every single picture of her as she is now is in [the folder of this change](../evidence/golden-magpie-front-diagonals-2026-12-14/README.md). How she was modelled, and the other clips, are in [the first folder](../evidence/golden-magpie-blender-mother-2026-12-13/README.md).
