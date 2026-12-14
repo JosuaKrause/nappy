@@ -41,7 +41,7 @@ The new runs are 0.35 seconds shorter before he runs, and shorter again at the e
 
 ## Making it again
 
-Source revisions: old `ca531d3d2a9bd24cb2c6321ab5d27688b9044460`, new `1c51a9c390a9b06c3a0b974c72480ace694b1da6`, held by `refs/pull/PRNUM/head`. Blender 5.2.5 LTS with
+Source revisions: old `ca531d3d2a9bd24cb2c6321ab5d27688b9044460`, new `1c51a9c390a9b06c3a0b974c72480ace694b1da6`, held by `refs/pull/2341/head`. Blender 5.2.5 LTS with
 no window, Godot 4.7.2 with a window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
