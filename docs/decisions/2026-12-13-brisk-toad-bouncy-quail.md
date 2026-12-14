@@ -1,6 +1,6 @@
 # brisk-toad — The modelled fire truck's long ladder has its railings · 2026-12-14
 
-The player's answer to the modelled fire truck (the record brisk-toad-crisp-elk, pull request #2255), direct quote from the inbox note #2266: "the firetruck ladder has no railings. otherwise lgtm". Read as a yes to the truck as shown, its red bar of lights (A) included, once the long ladder has the tall lattice sides of the toy in their photos. Nothing is in the game.
+The player's answer to the modelled fire truck (the record brisk-toad-crisp-elk, pull request #2255; this is pull request #2270), direct quote from the inbox note #2266: "the firetruck ladder has no railings. otherwise lgtm". Read as a yes to the truck as shown, its red bar of lights (A) included, once the long ladder has the tall lattice sides of the toy in their photos. Nothing is in the game.
 
 **Built.** Each side of the ladder is a rail along the foot, a rail along the top, a post at the tail and six slanted bars, 6.2 pixels tall, with air between. The far side shows above the near one, in a darker gray. The top rail comes down to the foot just before the bar of lights. The rungs lie where the bars meet the rails. The rest of the model is as it was. Evidence: `docs/evidence/brisk-toad-fire-truck-ladder-2026-12-14/`, which also holds the one `fire_truck.py`, moved there from the folder of the first pictures.
 

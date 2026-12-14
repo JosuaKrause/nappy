@@ -72,7 +72,7 @@ In the diagonals, not in play, the near side is busier than from the side: its b
 
 Source revision: the first model, its `compose.py`, the scripts these run and the game's art are the ones at
 `f409bfc356131a3821353d6b4da42ecbad74fcf3`; the two scripts are the ones beside this file, reachable through
-`refs/pull/PRNUMBER/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+`refs/pull/2270/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-fire-truck-ladder-2026-12-14
