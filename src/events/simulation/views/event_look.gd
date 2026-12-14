@@ -405,7 +405,9 @@ func idle_is_stepping(period: float) -> bool:
 ## **The shadow is not part of the thing** (PLAYTEST-35 5): it is the ground under it, and a cue
 ## that means *this is charging you* has nothing to say about the ground. `EntityHalo` re-runs
 ## `draw_body()` on its own canvas to trace the silhouette, and the shadow is the first thing
-## `draw_body()` puts down, so the halo's canvas is refused here.
+## `draw_body()` puts down, so the halo's canvas is refused here, and so is the lost day's picture of
+## what ended it (`LossCauseCopy`), which stands over the shadow the event itself still casts
+## (`_stands_on()`).
 ##
 ## Routed through here rather than guarded at each of the fifteen call sites, so a `_draw_*` helper
 ## added later gets the rule by using the same function every other one uses.
@@ -413,14 +415,21 @@ func _draw_shadow(canvas: CanvasItem, at: Vector2, radius: float) -> void:
 	var none: Array[PackedVector2Array] = []
 	_put_down_shadow(canvas, GroundShape.point(radius).shadow_ovals(at), none)
 
+## Whether the event stands in the world on `canvas`, so that its shadow belongs there: its own canvas,
+## and the nodes a look draws parts of it on (`SpreadLook`, `RoadblockLook`). False for every canvas its
+## picture is only copied to, the halo's and the lost day's.
+func _stands_on(canvas: CanvasItem) -> bool:
+	return canvas == event
+
 ## Puts a shadow down on `canvas`: the level `ovals` and the `polygons` of whatever shape is no
 ## oval (a capsule or a rectangle, which no picture on the shadow page is). **On the event's own
 ## canvas the ovals are cast to its shadow node**, lifted by the bob the draw's own transform lifts
-## everything else by, so they land where the polygon was filled; on any other canvas, and while the
-## event has no shadow node, they are filled with the polygons. Never on the halo's canvas.
+## everything else by, so they land where the polygon was filled; on a node of the look's own, and while the
+## event has no shadow node, they are filled with the polygons. Nothing on a canvas the event does not
+## stand on (`_stands_on()`).
 func _put_down_shadow(canvas: CanvasItem, ovals: Array[Rect2],
 		polygons: Array[PackedVector2Array]) -> void:
-	if canvas == event.rim():
+	if not _stands_on(canvas):
 		return
 	if _shadow != null and canvas == event:
 		var lift := Vector2(0.0, current_bob())
@@ -443,14 +452,15 @@ func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFi
 			at - Vector2(0.0, current_bob()) + figure.foot())
 
 ## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,
-## cast to the event's shadow node. Where the event has none (`--polygon-shadows`) or the canvas is not its
-## own, its body shadow, since a rendered shadow is on the shadow page alone; nothing on the halo's canvas.
+## cast to the event's shadow node from the event's own canvas. Where the event has no node
+## (`--polygon-shadows`), its body shadow, since a rendered shadow is on the shadow page alone. Nothing on
+## any other canvas, as for every shadow (`_stands_on()`).
 func _cast_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
 		sector: int, ground: float, at := Vector2.ZERO) -> void:
-	if _shadow == null or canvas != event:
+	if _shadow == null:
 		_draw_body_shadow(canvas, at - Vector2(0.0, current_bob()))
-		return
-	figure.cast_on(_shadow, pose, sector, ground, at)
+	elif canvas == event:
+		figure.cast_on(_shadow, pose, sector, ground, at)
 
 ## This row's own body shadow: one `GroundShape` shadow per solid piece, at the piece's own offset
 ## along the spread axis (the pieces of its stance, laid out once, and
@@ -629,10 +639,9 @@ func mark_rect() -> Rect2:
 
 ## The rectangle, in the event's own space, of what it draws this frame: its picture (the box of
 ## every picture its look can draw, since which view is drawn turns with its heading), its shadow at
-## its feet, its danger caret as `_draw_mark()` would draw it now (`mark_rect()`, which asks the
+## its feet and the long one of somebody drawn from a model, its danger caret as `_draw_mark()` would draw it now (`mark_rect()`, which asks the
 ## event's own projection of her), and a picture that reaches past its footprint (`_front_box()`, a
-## street fire's whole burning front and smoke). **A long shadow is left out**: it reaches past whoever
-## casts it and siting leaves it out too (`EventFootprints.footprint_of()`). What `tests/test_no_pop_in.gd` checks against the
+## street fire's whole burning front and smoke). What `tests/test_no_pop_in.gd` checks against the
 ## view on a thing's first frame: the caret is measured from the drawing's own numbers, not from
 ## `EventFootprints.footprint_of()`'s worst case, so a footprint that leaves it out fails there.
 ##
@@ -667,8 +676,7 @@ func drawn_rect_now() -> Rect2:
 	var figure := EventPictures.modelled(_look.picture())
 	if figure != null:
 		# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
-		var box := figure.box()
-		rect = rect.merge(box.grow(trail) if trail > 0.0 else box)
+		rect = rect.merge(figure.box().grow(trail))
 	if event.rim() != null:
 		rect = rect.grow(EntityHalo.HALO_MARGIN)
 	var mark := mark_rect()
@@ -677,6 +685,8 @@ func drawn_rect_now() -> Rect2:
 	var front := _front_box()
 	if front.has_area():
 		rect = rect.merge(front)
+	if figure != null:
+		rect = rect.merge(figure.shadow_box().grow(trail))
 	return rect
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per

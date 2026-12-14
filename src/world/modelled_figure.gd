@@ -6,8 +6,9 @@ extends RefCounted
 ## stands.
 ##
 ## **One figure is one set of data** (`policeman()`): the word his files carry, where the ground is on his
-## pictures and on his shadows, and the ground one cycle of each gait covers. Nothing here asks who he is, so
-## the next man in modelled pictures is another set of data and no other code.
+## pictures and on his shadows, and the ground one cycle of each gait covers. Nothing here asks who he is.
+## The poses are the policeman's: a man who has others, or another way to leave, adds them here and where
+## the pose is chosen (`PursuerLook`).
 ##
 ## **Each of the eight ways he can face is a picture of its own and none is mirrored**: he carries things on
 ## one side of him, and a mirrored shadow would fall toward the light (`GroundShadow`).
@@ -83,6 +84,12 @@ func box() -> Rect2:
 	var size := Vector2(AtlasTable.baked().native_size(StringName(picture(Pose.STANDING, 0, 0.0))))
 	return Rect2(Vector2(-size.x * 0.5, _below_the_ground - size.y), size)
 
+## The box the canvas of any shadow of him fills about the ground he stands on: what his long shadows reach
+## at most, west and south of him.
+func shadow_box() -> Rect2:
+	return Rect2(-_ground_on_the_shadow, Vector2(AtlasTable.baked().native_size(
+			_shadow_picture(Pose.STANDING, 0, 0.0))))
+
 ## Where the middle of his picture's bottom edge lies from the ground he stands on.
 func foot() -> Vector2:
 	return Vector2(0.0, _below_the_ground)
@@ -91,8 +98,7 @@ func foot() -> Vector2:
 ## the ground he stands on at `at` in the frame of whoever owns the shadow.
 func cast_on(shadow: GroundShadow, pose: Pose, sector: int, ground: float,
 		at := Vector2.ZERO) -> void:
-	shadow.cast_picture_more(StringName("illustrated/long-shadows/%s_%s"
-			% [_name, _file(pose, sector, _frame(pose, ground))]), at - _ground_on_the_shadow)
+	shadow.cast_picture_more(_shadow_picture(pose, sector, ground), at - _ground_on_the_shadow)
 
 ## A number that is another one for every other picture of the same way he faces, for whoever redraws him
 ## only when his picture changes.
@@ -110,6 +116,10 @@ func _frame(pose: Pose, ground: float) -> int:
 	if not _cycles.has(pose):
 		return 0
 	return int(fposmod(ground, _cycles[pose]) / _cycles[pose] * FRAMES + 0.5) % FRAMES
+
+## The long shadow of what `picture()` answers for the same three.
+func _shadow_picture(pose: Pose, sector: int, ground: float) -> StringName:
+	return StringName("illustrated/long-shadows/%s_%s" % [_name, _file(pose, sector, _frame(pose, ground))])
 
 ## The name of one picture of him, and of its shadow, without its folder.
 func _file(pose: Pose, sector: int, frame: int) -> String:

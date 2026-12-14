@@ -35,6 +35,8 @@ var _ovals: Array[Rect2] = []
 ## The rendered shadows in it, by their region names, and where the top left corner of each lies.
 var _pictures: Array[StringName] = []
 var _pictures_at: Array[Vector2] = []
+## Whether a cast is begun and not ended yet.
+var _casting := false
 ## What has been cast since `begin_cast()`, which `end_cast()` makes the shadow.
 var _pending: Array[Rect2] = []
 var _pending_pictures: Array[StringName] = []
@@ -64,8 +66,12 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	_atlas.release(GroundShape.SHADOW_GROUP)
 
-## The shadow made of `ovals`, in the object's own frame. Redraws only on a change.
+## The shadow made of `ovals`, in the object's own frame: the whole of it, or between `begin_cast()` and
+## `end_cast()` one more part of what they collect. Redraws only on a change.
 func cast(ovals: Array[Rect2]) -> void:
+	if _casting:
+		cast_more(ovals)
+		return
 	begin_cast()
 	cast_more(ovals)
 	end_cast()
@@ -75,6 +81,7 @@ func cast(ovals: Array[Rect2]) -> void:
 ## event's body and the second body beside it) casts them in its drawing's order and ends the cast when it
 ## is done.
 func begin_cast() -> void:
+	_casting = true
 	_pending = []
 	_pending_pictures = []
 	_pending_pictures_at = []
@@ -91,6 +98,7 @@ func cast_picture_more(picture: StringName, at: Vector2) -> void:
 
 ## Makes everything cast since `begin_cast()` the shadow. Redraws only on a change.
 func end_cast() -> void:
+	_casting = false
 	if _pending == _ovals and _pending_pictures == _pictures \
 			and _pending_pictures_at == _pictures_at:
 		return
@@ -104,8 +112,13 @@ func end_cast() -> void:
 
 ## The shadow as one picture of the shadow page, rendered from the object's own model: `picture` at
 ## the size it is baked, its top left corner at `at` in the object's own frame. It has no way to be
-## mirrored, so the caller names the picture of the way the object faces. Redraws only on a change.
+## mirrored, so the caller names the picture of the way the object faces. **Between `begin_cast()` and
+## `end_cast()` it is one more part of what they collect** (`cast_picture_more()`), so it is never lost to
+## the end of the cast. Redraws only on a change.
 func cast_picture(picture: StringName, at: Vector2) -> void:
+	if _casting:
+		cast_picture_more(picture, at)
+		return
 	if _ovals.is_empty() and _pictures.size() == 1 and _pictures[0] == picture \
 			and _pictures_at[0] == at:
 		return

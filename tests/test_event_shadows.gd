@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_figures_oval_is_lifted_with_it(t)
 	await _test_a_vehicles_oval_stays_on_the_ground(t)
 	await _test_a_modelled_man_casts_his_own_long_shadow(t)
+	await _test_a_copy_of_its_picture_puts_no_shadow_down(t)
 
 ## An atlas with the pages an event is drawn from held, or null while one is not wanted.
 func _atlas() -> AtlasLibrary:
@@ -96,6 +97,34 @@ func _test_a_modelled_man_casts_his_own_long_shadow(t: TestRunner) -> void:
 	t.check(not polygons.filled.is_empty(), "drawn as polygons his shadow is filled")
 	filled.free()
 	atlas.release(&"events")
+
+## **An event's picture copied to another canvas brings no shadow with it**: the halo traces the body, and the
+## lost day's picture of what ended it (`LossCauseCopy`) stands over the shadow the event still casts.
+## Asked of a man drawn from a model, of one drawn by hand and of a barrier, whose shadow is a polygon, with a
+## shadow node and without one. Each look is made round a fake event.
+func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
+	for id: String in ["policeman_giving_chase", "alley_robbery", "roadblock"]:
+		for as_polygons: bool in [false, true]:
+			var atlas := _atlas()
+			atlas.use_polygon_shadows(as_polygons)
+			var row := Shipped.rows().by_id(id)
+			var event := FakeEvent.new()
+			var drawer := RecordingEventDrawer.new(atlas)
+			var look := event.look_for(row, drawer)
+			look.stand_as(BodyStance.new(row, Vector2.ZERO, false, false, event.heading))
+			look.stand_its_shadow()
+			var named := "%s, %s" % [id, "as polygons" if as_polygons else "with a shadow node"]
+			t.check((drawer.shadow_of(event) == null) == as_polygons, "%s: the rig is as it says" % named)
+			var copy := Node2D.new()
+			copy.draw.connect(func() -> void: look.draw_body(copy))
+			t.add_child(copy)
+			await DrawnEvent.frames(t)
+			t.check(not drawer.shown_on(copy).is_empty(), "%s: the copy shows its picture" % named)
+			t.check(drawer.filled.is_empty(),
+					"%s: and fills no shadow (%d)" % [named, drawer.filled.size()])
+			copy.free()
+			event.free()
+			atlas.release(&"events")
 
 ## The picture `instance` stands in on its own canvas.
 func _stood(instance: EventInstance) -> String:

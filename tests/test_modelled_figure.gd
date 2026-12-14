@@ -114,6 +114,7 @@ func _test_his_shadow_is_of_the_pose_drawn_and_falls_south_west(t: TestRunner) -
 	var other_pose: Array[StringName] = []
 	var astray: Array[StringName] = []
 	var off_his_feet: Array[StringName] = []
+	var out_of_the_box: Array[StringName] = []
 	for pose: ModelledFigure.Pose in ModelledFigure.WORDS:
 		for sector in 8:
 			for eighth in 8 if pose in GAITS else 1:
@@ -124,6 +125,8 @@ func _test_his_shadow_is_of_the_pose_drawn_and_falls_south_west(t: TestRunner) -
 				var cast := shadow.picture()
 				if String(cast).get_file() != "policeman_" + figure.picture(pose, sector, ground).get_file():
 					other_pose.append(cast)
+				if not figure.shadow_box().encloses(shadow.picture_box()):
+					out_of_the_box.append(cast)
 				var middle := shadow.picture_middle()
 				if middle.x >= 0.0 or middle.y <= 0.0:
 					astray.append(cast)
@@ -134,6 +137,7 @@ func _test_his_shadow_is_of_the_pose_drawn_and_falls_south_west(t: TestRunner) -
 					if nearest > FOOT_REACH:
 						off_his_feet.append(cast)
 	t.check(other_pose.is_empty(), "every shadow is of the picture drawn (%s)" % [other_pose])
+	t.check(out_of_the_box.is_empty(), "and within the box he is put down out of sight by (%s)" % [out_of_the_box])
 	t.check(astray.is_empty(), "every one falls to the south-west (%s)" % [astray])
 	t.check(off_his_feet.is_empty(), "and standing, it begins at his feet (%s)" % [off_his_feet])
 	shadow.free()

@@ -19,6 +19,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_cast_of_several_parts_is_one_shadow(t)
 	await _test_a_rendered_shadow_takes_the_ovals_place(t)
 	await _test_one_cast_holds_pictures_beside_ovals(t)
+	_test_a_whole_shadow_cast_inside_a_begun_cast_is_part_of_it(t)
 	_test_each_sector_is_named_the_way_it_faces(t)
 
 func _test_it_is_drawn_on_the_shadow_layer(t: TestRunner) -> void:
@@ -196,3 +197,22 @@ func _test_each_sector_is_named_the_way_it_faces(t: TestRunner) -> void:
 				and word.contains("south") == (faces.y > 0.0)
 				and word.contains("north") == (faces.y < 0.0),
 				"sector %d faces %s and is named %s" % [sector, faces, word])
+
+## A shadow cast whole (`cast_picture()`, `cast()`) by somebody drawing between `begin_cast()` and
+## `end_cast()` is a part of that cast: the end of it neither drops it nor what was cast before it.
+func _test_a_whole_shadow_cast_inside_a_begun_cast_is_part_of_it(t: TestRunner) -> void:
+	var picture := StringName(BakedRegions.on(GroundShape.SHADOW_GROUP).filter(
+			func(name: StringName) -> bool: return name != GroundShape.SHADOW_OVAL_PICTURE)[0])
+	var shadow := GroundShadow.new(AtlasLibrary.new())
+	var first: Array[Rect2] = [Rect2(-7.0, -3.0, 14.0, 6.0)]
+	var second: Array[Rect2] = [Rect2(20.0, -3.0, 18.0, 7.0)]
+	shadow.begin_cast()
+	shadow.cast_more(first)
+	shadow.cast_picture(picture, Vector2(-5.0, -6.0))
+	shadow.cast(second)
+	shadow.end_cast()
+	t.check(shadow.outlines(Vector2.ZERO).size() == 3,
+			"both ovals and the picture are the shadow (%d of 3)" % shadow.outlines(Vector2.ZERO).size())
+	shadow.cast_picture(picture, Vector2(-5.0, -6.0))
+	t.check(shadow.outlines(Vector2.ZERO).size() == 1, "and once it is ended a picture is the whole of it")
+	shadow.free()

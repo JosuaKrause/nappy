@@ -2175,6 +2175,10 @@ class Figure:
 	func is_gone() -> bool:
 		return _of.is_gone()
 
+	## Whether its warning has run and it is still in the world (`EventInstance.is_past_its_warning()`).
+	func is_past_its_warning() -> bool:
+		return _of.is_past_its_warning()
+
 	## Whether its field reaches `point` (`EventInstance.field_reaches()`).
 	func field_reaches(point: Vector2) -> bool:
 		return _of.field_reaches(point)

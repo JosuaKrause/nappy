@@ -391,11 +391,12 @@ static func modelled(look: EventDef.Look) -> ModelledFigure:
 		_:
 			return null
 
-## **The size a modelled figure is sited by**, in px, on his feet: how far out of sight he is put down
-## (`EventFootprints.footprint_of()`) and how much of him has to be in view to count as met
-## (`EventFootprints.box_of()`). It is the canvas every man on foot drawn by hand stands on, and a number of
-## its own so that the canvas of his pictures, which is as wide as his widest pose, moves nobody.
-const MODELLED_FIGURE_SITED_AS := Vector2(34.0, 44.0)
+## **The size a modelled figure is taken to be where how much of him is in view is asked**, in px, on his
+## feet (`EventFootprints.box_of()`): whether she has met him. It is the canvas every man on foot drawn by
+## hand stands on, and a number of its own so that the canvas of his pictures, which is as wide as his widest
+## pose, changes nobody's answer. How far out of sight he is put down is everything he draws, his long shadow
+## included (`EventFootprints.footprint_of()`).
+const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
 
 ## The policeman's badge (`icon_for()`): reaching for her, the one pose of his nobody else has.
 const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"

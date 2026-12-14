@@ -234,6 +234,12 @@ class Slice extends Node2D:
 		if _front != null:
 			_front.queue_redraw()
 
+## A slice stands in the world on its own node.
+##
+## Overrides EventLook._stands_on.
+func _stands_on(canvas: CanvasItem) -> bool:
+	return canvas is Slice or super(canvas)
+
 ## **What of one slice is drawn over what the slice holds**: a node at the slice's own origin, drawing
 ## through the look that made it (`draw_the_slice_front()`), redrawn with the slice
 ## (`Slice.redraw()`), and on its own where it moves while the slice does not

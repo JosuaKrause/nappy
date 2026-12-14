@@ -208,9 +208,8 @@ func pause_a_held_notice(delta: float) -> void:
 ## passer-by.
 func is_at_her() -> bool:
 	var her: Vector2 = _where.at()
-	return _grab == null and her != Vector2.INF \
-			and not (_figure.is_waiting() or _figure.is_telegraphing() or _figure.is_gone()
-					or _figure.is_on_its_way_out() or _on_foot.has_stopped_her()) \
+	return _grab == null and her != Vector2.INF and _figure.is_past_its_warning() \
+			and not _on_foot.has_stopped_her() \
 			and _figure.place().distance_to(her) <= _row.standoff_reach()
 
 ## Forgets how long she has been running from it (`_outrun_for`), so it does not give up yet: a
