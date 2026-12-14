@@ -1,123 +1,130 @@
 {
- "turning, five spokes": {
-  "share of a repeat from one drawing to the next": {
-   "60 pixels a second": {
-    "on the tick, 30 a second": 0.33,
-    "60 a second": 0.17,
-    "120 a second": 0.08
-   },
-   "74 pixels a second": {
-    "on the tick, 30 a second": 0.41,
-    "60 a second": 0.2,
-    "120 a second": 0.1
-   },
-   "130 pixels a second": {
-    "on the tick, 30 a second": 0.72,
-    "60 a second": 0.36,
-    "120 a second": 0.18
-   },
-   "185 pixels a second": {
-    "on the tick, 30 a second": 1.02,
-    "60 a second": 0.51,
-    "120 a second": 0.26
-   }
+ "rates": {
+  "60 pixels a second": {
+   "drawn again today, times a second": 7.5,
+   "the longest wait between two, ms": 233,
+   "drawn again and the wheels a step on, times a second": 7.5,
+   "the longest wait between two steps, ms": 133,
+   "turns of the wheel a second, drawn": 0.5,
+   "and of a real one": 1.99,
+   "most steps on one tick": 1
   },
-  "steps, tick by tick": {
-   "60 pixels a second": "0 2 4 0 2 4 0 2 4 0",
-   "74 pixels a second": "0 2 5 1 4 0 3 5 2 4",
-   "130 pixels a second": "0 4 3 1 5 4 2 0 4 3",
-   "185 pixels a second": "0 0 0 0 1 1 1 1 1 1"
+  "74 pixels a second": {
+   "drawn again today, times a second": 9.2,
+   "the longest wait between two, ms": 200,
+   "drawn again and the wheels a step on, times a second": 9.2,
+   "the longest wait between two steps, ms": 133,
+   "turns of the wheel a second, drawn": 0.62,
+   "and of a real one": 2.45,
+   "most steps on one tick": 1
   },
-  "backward from, pixels a second": {
-   "on the tick, 30 a second": 90,
-   "60 a second": 181,
-   "120 a second": 362
-  }
- },
- "turning, ten spokes": {
-  "share of a repeat from one drawing to the next": {
-   "60 pixels a second": {
-    "on the tick, 30 a second": 0.66,
-    "60 a second": 0.33,
-    "120 a second": 0.17
-   },
-   "74 pixels a second": {
-    "on the tick, 30 a second": 0.82,
-    "60 a second": 0.41,
-    "120 a second": 0.2
-   },
-   "130 pixels a second": {
-    "on the tick, 30 a second": 1.44,
-    "60 a second": 0.72,
-    "120 a second": 0.36
-   },
-   "185 pixels a second": {
-    "on the tick, 30 a second": 2.04,
-    "60 a second": 1.02,
-    "120 a second": 0.51
-   }
+  "130 pixels a second": {
+   "drawn again today, times a second": 16.2,
+   "the longest wait between two, ms": 133,
+   "drawn again and the wheels a step on, times a second": 16.2,
+   "the longest wait between two steps, ms": 67,
+   "turns of the wheel a second, drawn": 1.08,
+   "and of a real one": 4.31,
+   "most steps on one tick": 1
   },
-  "steps, tick by tick": {
-   "60 pixels a second": "0 2 1 0 2 1 0 2 1 0",
-   "74 pixels a second": "0 2 2 1 1 0 0 2 2 1",
-   "130 pixels a second": "0 1 0 1 2 1 2 0 1 0",
-   "185 pixels a second": "0 0 0 0 1 1 1 1 1 1"
-  },
-  "backward from, pixels a second": {
-   "on the tick, 30 a second": 45,
-   "60 a second": 90,
-   "120 a second": 181
+  "185 pixels a second": {
+   "drawn again today, times a second": 21.9,
+   "the longest wait between two, ms": 100,
+   "drawn again and the wheels a step on, times a second": 23.1,
+   "the longest wait between two steps, ms": 67,
+   "turns of the wheel a second, drawn": 1.54,
+   "and of a real one": 6.13,
+   "most steps on one tick": 1
   }
  },
  "cost": {
   "the crowd's cars": {
-   "still": {
+   "today": {
     "pictures": 5,
-    "KiB, untrimmed": 33.9,
     "KiB, trimmed": 11.7
    },
    "turning": {
-    "pictures": 20,
-    "KiB, untrimmed": 149.7,
-    "KiB, trimmed": 43.0
+    "pictures": 11,
+    "KiB, trimmed": 22.1
    }
   },
   "the police car": {
-   "still": {
+   "today": {
     "pictures": 8,
-    "KiB, untrimmed": 55.7,
     "KiB, trimmed": 15.9
    },
    "turning": {
-    "pictures": 38,
-    "KiB, untrimmed": 280.2,
-    "KiB, trimmed": 70.2
+    "pictures": 20,
+    "KiB, trimmed": 35.3
+   }
+  },
+  "the police car, its west mirrored": {
+   "today": {
+    "pictures": 5,
+    "KiB, trimmed": 10.5
+   },
+   "turning": {
+    "pictures": 11,
+    "KiB, trimmed": 20.0
    }
   }
  },
- "pixels a mirrored wheel picture of the police car gets wrong": {
-  "west": 8,
-  "south-west": 0,
-  "north-west": 0
+ "the road through a solid pixel over a tire once the body rises, in percent at most": {
+  "before": 7.4,
+  "now": 7.9
+ },
+ "the cars": {
+  "car": {
+   "furthest from the installed, of 255": {
+    "side body": 6.6,
+    "side trim": 0.6,
+    "front_diagonal body": 0.5,
+    "front_diagonal trim": 0.6,
+    "front body": 0.5,
+    "front trim": 0.7,
+    "back_diagonal body": 22.2,
+    "back_diagonal trim": 0.6,
+    "back body": 0.5,
+    "back trim": 0.6
+   },
+   "the tires go in by": 1.05,
+   "and down by": 0.88
+  },
+  "police_car": {
+   "the tires go in by": 1.05,
+   "and down by": 0.88
+  },
+  "delivery_van": {
+   "the tires go in by": 0.75,
+   "and down by": 0.63
+  },
+  "fire_truck": {
+   "the tires go in by": 0.75,
+   "and down by": 0.63
+  }
  },
  "driving.webp": {
-  "the crowd's car, east": 147.7,
-  "the crowd's car, south-west": 59.7,
-  "the police car, east": 73.8,
-  "the police car, south-west": 74.6
+  "the crowd's car in a turn": 59.7,
+  "the police car": 73.8,
+  "the slowest of the crowd": 126.6,
+  "the fastest of the crowd": 189.9
  },
- "traffic-still.webp": {
+ "street-new.webp": {
   "pixels a second, lane by lane": [
    185.0,
    74.0,
    130.0
   ]
  },
- "traffic-turning.webp": {
+ "street-today.webp": {
   "pixels a second, lane by lane": [
    185.0,
    74.0,
    130.0
   ]
+ },
+ "corner.webp": {
+  "pixels a second": 59.8,
+  "the turn's radius": 48.0
  }
 }

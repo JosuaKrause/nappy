@@ -1,26 +1,32 @@
-# busy-koala — The modelled cars' wheels with five spokes, shown still and turning · 2026-12-14
+# busy-koala — The modelled cars' wheels: muted spokes that turn, and no gap over them · 2026-12-14
 
 The item "The modelled cars' wheels get real spokes" of the entry busy-koala. Nothing is in the game.
 
-**The player's words**, direct quote: "Proper spokes would be worth it. Let me take some pictures", after "The white line in the wheel is only to show the turning? If that's the only reason then no need to do it."; and of the photos of toys, "use those as guidance not as blueprint." (inbox #2242 in dappled-kestrel). Read as: the wheel that the crowd's cars and the police car share gets real spokes, and whether it then turns is open.
+**The player's words**, direct quote: "Proper spokes would be worth it. Let me take some pictures", after "The white line in the wheel is only to show the turning? If that's the only reason then no need to do it."; and of the photos of toys, "use those as guidance not as blueprint." (inbox #2242 in dappled-kestrel). Of the bright spokes shown to them, still and turning, direct quote: "if you draw the spokes they need to be turning. also make them a bit muted so they don't pop out as much"; and of the same pictures: "what is that extra gap above the wheels?" (the inbox note #2264). Read as: spokes that stand still on a driving car are out, the turning has to look like rolling forward, and the gap is to go.
 
-**Built.** One wheel for both cars: five thick light spokes over dark gaps and a dim rim, in a tire of today's size whose inside is three quarters of it where today's hub is half. Shown beside today's hub in eight directions, on a street, and in clips with the spokes still (A) and with the wheels turning by the ground covered (B). Evidence: `docs/evidence/busy-koala-wheels-with-spokes-2026-12-14/`.
+**Built.** One wheel for both cars: five muted spokes over dark gaps and a dim rim, in a tire of today's size. It has three pictures, each rolled on by a third of the way from spoke to spoke, and takes a step once in 8 pixels of road, which is when the car is drawn again. The wheel arch comes down to the tire. Evidence: `docs/evidence/busy-koala-wheels-with-spokes-2026-12-14/`.
 
 **What it showed.**
-- Five spokes are what the size carries. The inside of the tire is 7 pixels across, so a spoke has to be a pixel wide.
-- Whole pixels decide it. From the side the upright spoke is moved onto one column of pixels, by a tenth of a pixel on the crowd's cars and by half of one on the police car; in the diagonals each wheel is held at the angle, of twelve tried on the crowd's car, where its spokes stand out most.
-- Turning, the wheel looks the same again every 6 pixels of road, and the game draws a car's picture again on its tick, 30 times a second on every screen, with only the car's place moved in between. So at the police car's 74 pixels a second the spokes jump four tenths of that way each time and flicker; on every crowd car on a straight street (130 to 185) they run backward or all but stand still, since they seem to go backward from 90 and to stand at 181; at the 60 of a car in a turn every second picture is skipped. The clips of B show this: the cars move 60 times a second and the wheels step 30 times.
-- For wheels that read as turning on the police car and in a turn, every moving car would have to be drawn again at every picture on the screen, which the crowd gave up for its cost (`src/crowd/crowd_agent.gd`, the comment above `_ready()`). At 60 pictures a second the crowd's cars on a straight street would flicker even then.
-- Still, it costs what today's wheels do. Turning, the crowd's cars' wheels are 20 pictures for 5 and 43 KiB for 12, the police car's 38 for 8 and 70 KiB for 16, or 20 and 38 KiB with the western ones mirrored, before the atlas packs them; and a crowd car on a straight street would be drawn again up to 30 times a second, where its bob asks for 16 to 23.
+- **Wheels turned by the true road cannot work in this game.** Five spokes look the same every 6 pixels of road, and a car's picture is drawn again at most 30 times a second on every screen. So the police car's flickered, and the crowd's, at 130 to 185 pixels a second, ran backward or stood still.
+- **A step of a third always reads as forward**, whatever the speed, since the next spoke is nearer ahead than behind. The steps a second are 7.5 at 60 pixels a second (a car in a turn), 9.2 at 74 (the police car), 16.2 at 130 and 23.1 at 185; the wheel turns at a quarter of a real one's speed.
+- **It costs next to no more drawing.** The game already draws a moving car again 8 times in the 64 pixels of one bob: 7.5, 9.2, 16.2 and 21.9 times a second. Those drawings come three close together and then a wait, on which the wheels would limp, so they are spread evenly and the bob is drawn on them as well. In a turn a car is drawn again on every tick already, for its heading, and the wheels step by the road there too.
+- **The gap was the tire's own top**, 1.2 pixels out of the body's side and seen from above, and the arch's clearance over it. The tire goes in to the side of the body, the arch comes down, and the body stands 0.88 of a pixel higher. The lifted body still uncovers black and not the road.
+- The delivery van and the fire truck have the same gap and take the same step and the same wheels.
+- The crowd's cars' wheels are 11 pictures for 5 and 22 KiB for 12, the police car's 20 for 8 and 35 KiB for 16, or 11 and 20 KiB with the western ones mirrored, before the atlas packs them.
+
+**What has to be rendered again when it goes into the game.** The crowd car's five bodies and five trims, since the arch is cut out of them, its wheels, and its long shadows; the police car's bodies, wheels and shadows from the closed model. In the code, the wheels' picture by the step, and a car drawn again once in 8 pixels of road in place of every quarter pixel of its bob (`CarLook.BOB_STEPS_PER_PX`, and the same key in `EventLook`); below 60 pixels a second, where a braking car settles its bob, today's key has to stay beside it.
 
 **Rejected.**
-- Ten spokes, the toy taxi's: a gray disc with a cross in it, and turning it would seem to run backward from 45 pixels a second, so on the police car too.
-- Five double spokes, the toy police car's: a paler five from the side and a smudge in the diagonals.
-- A steel wheel with a hubcap, which the real police car in `docs/reference/street-corner-crosswalk-01.jpg` has: crisp from the side, specks in the diagonals, and no spokes.
-- A rim as light as the spokes, which closes up with them in the diagonals, and no rim, which leaves a white star on the tire.
+- Spokes that stand still, by the player.
+- The light gray the spokes had, which they found to pop out.
+- A spoke gray near the tire's own: it hardly shows at the size on screen, and with it the turning.
+- A blur for the fast cars: a speckled disc that looks no more like rolling, for three more pictures a view.
+- Steps on today's uneven drawings: free, but at 60 pixels a second a wait of 233 ms after every fourth step.
+- A lip of paint over the tire to hide the gap: it lit up as a bump on the hood in the diagonals.
+- Ten spokes, the toy taxi's: a gray disc with a cross in it. Five double spokes, the toy police car's: a smudge in the diagonals. A steel wheel with a hubcap, as on the real police car in `docs/reference/street-corner-crosswalk-01.jpg`: specks in the diagonals, and no spokes.
 
-**Picks, open to the player's overturn.** Five spokes; the same wheel on both cars; a light gray that is dimmer than the brightest tried, which looked like snowflakes on the street; the wheels still, since turning ones would flicker on the police car and run backward or stand on the crowd's.
+**Picks, open to the player's overturn.** The strength of the gray, of the two shown; the same wheel on both cars; three pictures, and a step in 8 pixels of road; the arch closed by moving the tire in and not by a thicker tire.
 
-**What would still have plain wheels** until each gets its own: the modelled delivery van and every vehicle that is drawn, the crashed and burnt-out cars among them.
+**What would still have plain wheels** until each gets its own: every vehicle that is drawn, the crashed and burnt-out cars among them, and the modelled delivery van and fire truck until they are rendered with these.
 
-**Not tried.** A run of the game, dusk and the blackout, a blurred wheel for a car at speed, a larger wheel.
+**Not tried.** A run of the game, dusk and the blackout, four pictures of a finer step, a larger wheel.

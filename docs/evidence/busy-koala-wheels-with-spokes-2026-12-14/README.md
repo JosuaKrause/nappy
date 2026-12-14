@@ -1,39 +1,51 @@
-# busy-koala: the modelled cars' wheels with real spokes, beside today's plain hubs
+# busy-koala: muted spokes that turn, and no gap over the wheels
 
 Evidence for the wheels in the queue entry busy-koala: the one wheel that the crowd's cars and the modelled police car
-share, with spokes in place of its plain dark hub. Nothing here is in the game, in `art/` or on an atlas page.
+share, with five muted spokes that roll forward as the car drives, in a wheel arch that comes down to the tire. Nothing
+here is in the game, in `art/` or on an atlas page.
 
-**Claim.** A wheel with five thick spokes reads as a wheel with spokes at the game's size, on both cars, from the side and
-in the diagonals. Ten spokes, and five double ones, do not. Held still it costs nothing more than today's wheel. Turning,
-as the game would draw it, it flickers on the police car, and on the crowd's cars it seems to run backward or to stand.
+**What the player asked for**, of the bright spokes shown before, direct quotes: "if you draw the spokes they need to be
+turning. also make them a bit muted so they don't pop out as much", and "what is that extra gap above the wheels?"
+(the inbox note #2264).
+
+**Claim.** A wheel that rolls on by a third of the way from one spoke to the next, once in 8 pixels of road, reads
+as rolling forward at every speed the game's cars drive at, and asks for next to no more drawing than the game does
+today. The quieter spokes read as a wheel and not as a star. With the arch closed the rim sits in the middle of the black.
 **Limits.** The scenes are put together from the art as the game's code stands it, and not captured from a run. Daylight
-only. Whoever made this looked at the clips picture by picture and did not see them play, so what is said of the flicker
-rests on that and on the arithmetic below.
+only. Whoever made this went through the clips picture by picture and did not see them play: that the wheels read as
+rolling forward rests on the step, which is always a third forward and never near half of the way, and on the pictures.
 
 ## What is in the folder
 
 Everything is in the game's own pixels, at the size on screen or enlarged in hard pixels.
 
-- `today-and-the-pick.png`: today's wheel and the five spokes on both cars, going east and south-west.
-- `wheels.png`: the wheels alone, twelve times enlarged: today's, five spokes, five double ones, ten, and a steel wheel.
-- `kinds.png`: the same five kinds on the cars.
-- `eight-directions-crowd.png`, `eight-directions-police.png`: each car in the eight directions, today's above the pick.
-- `street.png`: one junction at the size on screen, with the five spokes and with today's hubs.
-- `driving.webp`: both cars going east and south-west, enlarged: today's; **A**, the spokes still; **B**, the wheels turning.
-- `traffic-still.webp` (A) and `traffic-turning.webp` (B): a street at the size on screen, the cars in the far lane at 185
-  pixels a second, the police car at 74, the cars in the near lane at 130. The two differ in the wheels alone.
-  In every clip the cars move 60 times a second, and their wheels and the bob of their bodies step 30 times a second, as
-  in the game.
-- `steps.png`: the six pictures a turning wheel goes through.
-- `wheels.py`: the wheels and their pictures. `compose.py`: the sheets and the clips. `numbers.json`: what was measured.
+- `spokes.png`: the spokes as bright as the player saw them, muted (the pick), and more muted, on both cars, large and at
+  the size on screen. `spokes-near.png`: the wheels far enlarged.
+- `gap.png`: the gap over the wheels before and now, far enlarged, at rest and with the body risen a pixel.
+- `eight-directions-crowd.png`, `eight-directions-police.png`: each car before and now in the eight directions, large and at
+  the size on screen.
+- `street.png`: one junction at the size on screen, with the new wheels and with today's.
+- `street-new.webp`, `street-today.webp`: the same piece of street twice, at the size on screen and at the game's speeds,
+  with the new wheels and with today's plain hubs: the far lane at 185 pixels a second, the police car at 74, the near
+  lane at 130.
+- `corner.webp`: a car of the crowd and the police car turning left at 60 pixels a second, enlarged.
+- `driving.webp`: four speeds side by side, enlarged, today's above and the new below. Its speeds are up to 3 in a
+  hundred off the game's, so that it starts over without a jump.
+- `steps.png`: the three pictures a turning wheel goes through.
+- `van-and-fire-truck.png`: the modelled delivery van and fire truck with the wheels they have and with these.
+- `wheels.py`: the wheels, the arches and their pictures. `compose.py`: the sheets and the clips. `numbers.json`: what was
+  measured.
 
-Footprint: 14 files, 2.8 MB.
+Footprint: 16 files, 3.7 MB.
+
+The first round, with the bright spokes still and turning at the car's true speed, and with ten spokes, double spokes and
+a steel wheel, is this folder at `5999b25a72f86415e5cf726b1fdb4094c72ee0fd`.
 
 ## Making it again
 
-Source revision: the art, the cars' scripts and the photos are the ones at `9d8a100c7ec859c7065b8265484771f1a71a73d1`; the
-two scripts are the ones beside this file, reachable through `refs/pull/2253/head`. Blender 5.2.5 LTS, with no window. From
-the repository root, with `$SCRATCH` a fresh folder:
+Source revision: the art and the cars' scripts are the ones at `290acb2c31476386b4b80780707b513ce51444b7`; the two scripts are the ones beside this
+file. Both are reachable through `refs/pull/2253/head`. Blender 5.2.5 LTS, with no window. From the repository root, with
+`$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/busy-koala-wheels-with-spokes-2026-12-14
@@ -44,97 +56,89 @@ blender --background --factory-startup --python-exit-code 1 --python $POLICE/pol
 uv run python $HERE/compose.py --renders "$SCRATCH/renders" --police "$SCRATCH/police" --out "$SCRATCH/pictures"
 ```
 
-Two runs into empty folders wrote the same pictures and the same `numbers.json`, byte for byte. `compose.py` reads each
-clip back and stops when a pixel differs from what was drawn. `wheels.py` runs the scripts of the crowd's car (rosy-dolphin, tiny-badger) and of the police car
-(brisk-toad) from their own folders; its `plain` wheel is the crowd car's installed one to within 0.5 of 255, and the
-body and the trim it cuts beside every wheel are the installed ones to within 0.7.
+Two runs into empty folders wrote the same pictures, byte for byte. `compose.py` reads each clip back and stops when a
+pixel differs from what was drawn. `wheels.py` runs the scripts of the crowd's car (rosy-dolphin, tiny-badger), the police
+car, the van and the fire truck (brisk-toad) from their own folders. With the arches left alone its car is the installed
+one to within 0.7 of 255, but for one pixel at the end of a drawn line in each of two views.
 
-## The wheel
+## How the wheel turns
 
-The tire is today's: 9.6 pixels across, and its outline does not change by a pixel. What is inside it is new.
+**A wheel has three pictures, each rolled on by 24 degrees, a third of the 72 from one spoke to the next.** The eye joins a
+spoke to the nearest one in the next picture, which is a third ahead, and never the one two thirds behind. Turned by the
+road the car truly covers, the same wheel would flicker on the police car and seem to run backward on the crowd's cars,
+since the game draws a car's picture again at most 30 times a second, on every screen.
 
-- **The inside of the tire is 7.2 pixels across where today's hub is 4.8**, three quarters of the wheel, as on the real
-  cars in the photos.
-- **Five spokes** 1 pixel wide at the hub and 1.3 at the rim, in a light gray, over a gap darker than the tire, with a
-  dimmer rim of half a pixel round them. A lighter rim closed up with the spokes into one gray disc in the diagonals; no
-  rim left a white star lying on the tire.
-- **From the side the upright spoke stands on one column of pixels.** The crowd car's wheels move a tenth of a pixel
-  for it inside their tires, and the police car's, whose axles stand between two columns, half a pixel toward the
-  middle of the car. Unmoved, its upright spoke was two faint columns.
-- **In the diagonals each wheel is held at the angle at which its spokes stand out most**, of twelve tried on the crowd's car, so the front
-  and the rear wheel of a car are turned differently, as on a real one.
+**It takes a step once in 8 pixels of road, and that is when the car is drawn again.** A faster car's wheels turn
+faster, a standing car's stand, and no speed in the game comes to more than one step a tick (that would be 240 pixels a
+second). The drawn wheel turns at a quarter of the speed of a real one.
 
-**What the photos gave.** `docs/reference/toy-wheel-five-double-spokes-01.jpg` (the toy police car) and
-`toy-wheel-ten-spokes-01.jpg` (the toy taxi): the bright rim, the gray spokes and the dark gaps, and the two counts. In the
-repository's street photos the silver and the blue car of `street-corner-crosswalk-01.jpg`, the gray SUV of
-`street-corner-crosswalk-03.jpg` and the silver car of `storefront-row-souvenirs-01.jpg` have light spokes, and the insides
-of their wheels reach far out. The real police car in `street-corner-crosswalk-01.jpg` has none: a black steel wheel with a small bright hubcap, which is the fifth kind here.
+| Speed, pixels a second | Drawn again today, a second | Drawn again with these wheels, and steps of the wheel | Turns a second | Longest wait between two steps |
+|---|---|---|---|---|
+| 60 | 7.5 | 7.5 | 0.5 | 133 ms |
+| 74, the police car | 9.2 | 9.2 | 0.6 | 133 ms |
+| 130, the slowest of the crowd | 16.2 | 16.2 | 1.1 | 67 ms |
+| 185, the fastest | 21.9 | 23.1 | 1.5 | 67 ms |
 
-## The kinds, judged at the game's size
+The game drives its cars at 60 in a turn. There it draws a car again on every tick already, 30 times a second, for its
+heading; that stays as it is, and the wheels step 7.5 times.
 
-| Kind | What it looks like |
-|---|---|
-| Today's hub | A dark disc on a dark tire: no inside at all at the size on screen |
-| **Five spokes** | Five arms from the side, four or five in the diagonals: a wheel with spokes |
-| Five double spokes | From the side a paler five; in the diagonals a gray smudge |
-| Ten spokes | A gray disc with a cross in it, a hubcap rather than spokes |
-| Steel, a hubcap | Crisp from the side, a ring round a bright dot; in the diagonals broken specks |
+**The drawing it costs.** Today a car is drawn again when the bob of its body has moved by a quarter of a pixel
+(`CarLook.BOB_STEPS_PER_PX`), which is 8 times in the 64 pixels of road of one bob, but unevenly: three close together and
+then a wait of 15 pixels. Wheels that stepped on just those drawings would cost nothing, and limp: at 60 pixels a second
+they would wait 233 ms after every fourth step. So the 8 drawings are spread evenly here, and the bob is drawn on them
+too. It is as many, and at 185 one more a second, because there today's close ones now and then fall on one tick. A car
+that brakes below 60 settles its bob, and needs today's rule for that as well; how many drawings that adds was not counted.
 
-**The pick is the five spokes for both cars.** The steel wheel is the one the real police car has, and the player asked for spokes of
-the police car first; one wheel on every car also keeps either from standing out.
+**A blur for the fast cars was tried and is not shown.** Spokes smeared over a third to half of the way between two
+came out as a speckled gray disc that looked no more like rolling than the sharp muted ones, for three more pictures a view.
 
-## Still or turning
+## The spokes' strength
 
-A turning wheel looks the same again after a fifth of a turn, which is 6 pixels of road. **The game draws a car's picture
-again on its tick, 30 times a second on every screen** (`common/physics_ticks_per_second` in `project.godot`), and in
-between it only moves the car (`src/crowd/crowd_agent.gd`, the comment above `_ready()`; an event's car, in `EventInstance`, the same).
-So a wheel turned by the ground covered would step 30 times a second, and that is how B shows it. From one tick to the
-next it goes this share of the way to looking the same, and at a half it is as near to having gone back as on:
+The spokes and the hub were `9da1a9`, a light gray. Muted, the pick, they are `73767e`, the rim round them darker in
+proportion; more muted, `53555d`. The tire is `26232a` and the gaps between the spokes `131117`. At the size on screen the muted
+wheel is still seen to have spokes, and to roll; with the more muted one that is hard to see from any distance.
 
-| Speed, pixels a second | Share, on the tick | The six pictures, tick by tick | What one gets to see |
-|---|---|---|---|
-| 60, a crowd car in a turn | 0.33 | 0 2 4 0 2 4 0 2 4 | Every second picture is skipped; the order is still forward |
-| 74, the police car | 0.41 | 0 2 5 1 4 0 3 5 2 | A flicker: each jump is nearly half of the way, so the star keeps tipping over and back |
-| 130, the slowest of the crowd's cars on a street | 0.72 | 0 4 3 1 5 4 2 0 4 | It runs backward |
-| 185, the fastest | 1.02 | 0 0 0 0 1 1 1 1 1 | It all but stands still while the car races |
+The tire is today's, 9.6 pixels across, and its inside 7.2. Its five spokes are a pixel wide at the hub. From the side
+the rear wheel starts with a spoke upright on one column of pixels, and the front wheel half a step behind, so that the
+crispest of the three pictures comes to the two in turn.
 
-- **It seems to run backward from 90 pixels a second** up to 181, where it stands, and past that it creeps forward. That is
-  every crowd car on a straight street: they drive at 130 to 185, and the nearer to 181, the slower
-  the wheels seem to go.
-- **With ten spokes it comes at half the speed**, backward from 45, so the police car's would run backward too.
-- So B reads as turning on no car but, at best, one rounding a corner. **The builder's pick is A, still.**
-- **A B that turns would need more than the pictures**: every moving car drawn again at every picture on the screen, which
-  the comment in `crowd_agent.gd` says the crowd gave up for its cost. At 60 a second the police car's share would be 0.20 and a
-  turning car's 0.17, which are small enough to follow. The crowd's cars would be at 0.36 to 0.51 even then, a flicker.
-  `numbers.json` has these shares.
+## The gap over the wheels
+
+Seen from above at a slant, what showed over the rim was the tire's face, the tire's own top, which stood 1.2 pixels out of
+the body's side, and the clearance of the arch: three rows of black over the rim and one under it. Now the tire is all but
+flush with the side (0.15 out), the arch comes down to 0.1 over it, and the body stands 0.88 of a pixel higher on its wheels.
+From the side the wheels stay where they were in the picture, and the edge of the arch comes down to them.
+
+**The body still lifts over black and not over the road.** Risen by its whole pixel, in all eight directions of both cars, no
+pixel that was solid lets more than 8 percent of the road through, and before the change it was 7.
+
+**The van and the fire truck have the same gap**, from the same arch and a tire 0.9 out of the side. The same step closes it on
+both, and both take these wheels as they are, the fire truck's a sixth larger with its tire. Two directions were tried.
 
 ## What each costs
 
-Pictures of the wheels alone, the bodies being the same either way; memory is before the atlas packs them, with the empty
-edges cut off. The game's packer was not run.
+Pictures of the wheels alone; memory is before the atlas packs them, with the empty edges cut off. The bodies are as many
+and as large as today's.
 
-| | Today's hubs | Five spokes, still | Five spokes, turning |
-|---|---|---|---|
-| The crowd's cars | 5 pictures, 12 KiB | 5 pictures, 12 KiB | 20 pictures, 43 KiB |
-| The police car | 8 pictures, 16 KiB | 8 pictures, 16 KiB | 38 pictures, 70 KiB |
+| | Today's hubs | Turning |
+|---|---|---|
+| The crowd's cars | 5 pictures, 12 KiB | 11 pictures, 22 KiB |
+| The police car | 8 pictures, 16 KiB | 20 pictures, 35 KiB |
+| The police car, its western wheels the eastern ones mirrored | 5 pictures, 11 KiB | 11 pictures, 20 KiB |
 
-From the front and from behind no wheel shows its inside, so those pictures need no steps. The police car's western wheels
-could be its eastern ones mirrored, since nothing on a wheel is on one side only: no pixel of a spoke differs, and from the side eight on the tires'
-rims do, as with today's hub. Its turning wheels would then be 20 pictures and 38 KiB.
+From the front and from behind no wheel shows its inside, so those pictures need no steps.
 
-Turning also asks for work. A crowd car is drawn again when its picture changes, which on a straight street is about once
-in 8 pixels of road, for its bob (`CarLook.BOB_STEPS_PER_PX`): 16 to 23 times a second at 130 to 185 pixels a second. With
-turning wheels it would be on every tick, 30 times a second, but for the cars near 181, whose wheels hardly change.
+## What the game would need
 
-## What would still have plain wheels
-
-The delivery van modelled in Blender, and everything drawn: the ice cream van, the moving van, the repair vans, the truck
-called `lorry` in the code, the riot van, the unmarked van, the army truck, the fire engine, and the crashed and burnt-out
-cars. A crowd car beside any of them would have the lighter wheel of the two.
+- **The crowd's car**: its five bodies and five trims rendered again, since the arch is cut out of them, and its wheels in
+  11 pictures for 5.
+- **The police car**: its eight bodies and its wheels, rendered from the closed model when it goes into the game.
+- **Both long shadows** pressed again from the closed model. The clips lay the ones there are, which are under a pixel off.
+- **The code**: the wheels' picture by the step, and a car drawn again once in 8 pixels of road, in `CarLook` and in
+  `EventLook` for the police car.
 
 ## Not tried
 
-- The wheels in a run of the game, at dusk or in the blackout, where the light gray may stand out more.
-- The same wheel on any other vehicle, or different wheels on different cars of the crowd.
-- A blurred wheel for a car at speed, in place of the turning one: one more picture a view, and no flicker.
-- A larger wheel. The tire is as large as today's.
+- The wheels in a run of the game, at dusk or in the blackout.
+- Four pictures of 18 degrees for three of 24: a finer step, a slower wheel, and a picture more a view.
+- The closed arch on anything that is drawn and not modelled.

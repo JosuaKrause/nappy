@@ -1,19 +1,25 @@
-# busy-koala — Are these the wheels, and do they turn? · 2026-12-14
+# busy-koala — Do these wheels roll, and are the spokes quiet enough? · 2026-12-14
 
-No run of the game is needed. Two questions about the wheels of the crowd's cars and of the new police car. Is this the wheel, five light spokes in place of today's dark hub? And do the spokes stay still (A) or do the wheels turn as the car drives (B)? The one pull request that gathers the new models (the entry brisk-toad) shows them too, and an answer there counts.
+No run of the game is needed. You asked for spokes that turn and are a bit muted, and what the gap over the wheels was. Three questions. Do the wheels look as if they roll forward? Are the spokes quiet enough, or should they be the more muted ones? And is the gap gone? The one pull request that gathers the new models (the entry brisk-toad) shows them too, and an answer there counts.
 
-![Today's wheel above and the one with five spokes below, on a car of the crowd and on the police car](../evidence/busy-koala-wheels-with-spokes-2026-12-14/today-and-the-pick.png)
+A street at the size on screen, with everything at the game's speeds: fast cars in the far lane, the police car in the middle, slower cars in the near lane.
 
-![One street with the five spokes, and the same with today's hubs](../evidence/busy-koala-wheels-with-spokes-2026-12-14/street.png)
+![The street with the new wheels](../evidence/busy-koala-wheels-with-spokes-2026-12-14/street-new.webp)
 
-Then the same street twice, at the size on screen and at the cars' real speeds, with the wheels stepping as often as the game draws a car's picture, 30 times a second. Look at the police car's wheels in the middle, then at the slower cars' in the near lane and the fast ones' in the far lane.
+The same street with today's plain wheels, for comparison:
 
-A, the spokes stay still:
+![The street with today's wheels](../evidence/busy-koala-wheels-with-spokes-2026-12-14/street-today.webp)
 
-![The street with still spokes](../evidence/busy-koala-wheels-with-spokes-2026-12-14/traffic-still.webp)
+A car of the crowd and the police car turning a corner, enlarged:
 
-B, the wheels turn:
+![Two cars turning left](../evidence/busy-koala-wheels-with-spokes-2026-12-14/corner.webp)
 
-![The street with turning wheels](../evidence/busy-koala-wheels-with-spokes-2026-12-14/traffic-turning.webp)
+The spokes as bright as you saw them, muted, and more muted:
 
-The pick is yes, with A. In B the police car's spokes flicker, the slower cars' seem to run backward, and the fastest cars' all but stand still while the car races: the game draws a car's picture again only 30 times a second, and the spokes look the same again after every 6 pixels of road. Wheels that can be seen to turn, on the police car and in a turn, would need every moving car drawn again at every picture on the screen, which the game gave up for its cost; the crowd's cars on a straight street would flicker even then. The other kinds that were tried, ten spokes, double spokes and a steel wheel with a hubcap, are in `docs/evidence/busy-koala-wheels-with-spokes-2026-12-14/kinds.png`.
+![Three strengths of the spokes on both cars](../evidence/busy-koala-wheels-with-spokes-2026-12-14/spokes.png)
+
+The gap before and now. It was the top of the tire, which stood out of the car's side and is seen from above. Now the tire is in line with the side, and the body comes down to it.
+
+![The gap over the wheels before and now](../evidence/busy-koala-wheels-with-spokes-2026-12-14/gap.png)
+
+The pick is yes, with the muted spokes in the middle row: the more muted ones hardly show at the size on screen, and then the turning does not either. The drawn wheels turn at a quarter of the speed real ones would, because the game does not draw a car often enough to show the real speed: at that they would flicker or seem to run backward.
