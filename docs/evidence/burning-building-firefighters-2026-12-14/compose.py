@@ -1,14 +1,16 @@
 """Shows the modelled firefighters in eight directions, beside the men who chase her, and at work at a burning house.
 
-    uv run python compose.py --renders DIR --truck DIR --town DIR --out DIR [--fire NAME=DIR --fire-script FILE]
+    uv run python compose.py --renders DIR --truck DIR --town DIR --out DIR \\
+        [--fire NAME=DIR --fire-shared DIR --fire-script FILE]
 
 Run from the repository root. `--renders` holds what `firefighter.py` and `water.py` wrote, `--truck` what the fire
 truck's model wrote, and `--town` the drawings named in the README as `tools/svg-preview.sh --scale 1` writes them.
 
 **The scene is made again with another truck or another fire in one run**: `--truck` takes any folder that a
 `fire_truck.py` wrote, and `--fire` the pictures of a newer fire with the script that places them, which offers
-`building(scene, town, front)`, `Front` and `New(name, folder, shared).draw(scene, front, seconds)`. Without it the fire
-is today's.
+`building(scene, town, front)`, `Front` and `New(name, folder, shared).draw(scene, front, seconds)`; `--fire-shared` is
+the folder of the pictures that all its ways use. The scene with today's fire is then `scene-todays-fire.png`. Without
+`--fire` the fire is today's everywhere.
 
 The sheets' and the clips' own tools are the modelled policeman's, and the ground, the cars and the passers-by the
 vehicles', each the `compose.py` of its folder, read and not changed. A scene is put together at two pixels for each
@@ -331,23 +333,29 @@ class TodaysFire:
 
 
 class NewFire:
-    """A newer fire, placed by its own script on a front of that script."""
+    """A newer fire, placed by its own script on a front as wide as a block, with the fire on the roof and the light on
+    the wall that its maker picks, and the neighboring house dark beside it."""
 
     def __init__(self, module, name, folder, shared, town):
         self.module, self.town, self.fire = module, town, module.New(name, folder, shared)
-        self.front = module.Front(west=0, foot=TodaysFire.FOOT, cols=12, wall=3, roof=1, lit=((2, 1), (5, 2), (7, 1)))
+        lit = ((2, 1), (5, 2))
+        self.front = module.Front(west=0, foot=TodaysFire.FOOT, cols=8, wall=3, roof=1, lit=lit, spots=((40, 14),))
+        self.beside = module.Front(
+            west=8 * TILE, foot=TodaysFire.FOOT, cols=4, wall=3, roof=1, paint="rust", lit=((1, 1), (2, 2))
+        )
 
     def house(self, scene):
-        self.module.building(scene, self.town, self.front)
+        for front in (self.beside, self.front):
+            self.module.building(scene, self.town, front)
 
     def draw(self, scene, seconds, _loop):
-        self.fire.draw(scene, self.front, seconds)
+        self.fire.draw(scene, self.front, seconds, light=("wall",), roof=True)
 
 
 # ---------------------------------------------------------------- the scene ---
 
 SIZE, TRUCK = (12 * TILE, 10 * TILE), (176, 208)
-CLIP_LOW = 272  # the row a clip of the scene ends on
+CLIP_LOW = 262  # the row a clip of the scene ends on
 BEYOND = 30  # how far outside the view somebody has gone out of sight
 HERS = 66.0  # how far north of the truck's middle she passes, under the front
 
@@ -457,8 +465,8 @@ def scene_still(path, scene, loop):
 def scene_clip(path, scene, loop, ms):
     """She walks by along the front, from beyond one edge of the view to beyond the other, at her own pace.
 
-    To keep the file small the still ground is in twelve of its colors, nobody walks on the far sidewalk, and the fire
-    changes only every second picture, or every third or fourth where the file is still too large.
+    To keep the file small the still ground is in twelve of its colors, nothing is on the far side of the street, and
+    the fire changes only every second picture, or every third or fourth where the file is still too large.
     """
     scene.ground = scene.ground.convert("RGB").quantize(12, dither=Image.Dither.NONE).convert("RGBA")
     count = round(loop * 1000 / ms)
@@ -466,7 +474,7 @@ def scene_clip(path, scene, loop, ms):
 
     def frame(n, held):
         her = first + (last - first) * n / count
-        made = scene.at(loop * n / count, loop, her=her, people=False, held=held * ms / 1000.0)
+        made = scene.at(loop * n / count, loop, her=her, people=False, car=False, held=held * ms / 1000.0)
         return made.crop((0, 0, SIZE[0] * ZOOM, CLIP_LOW * ZOOM))
 
     for held in (2, 3, 4):
@@ -563,6 +571,9 @@ def main():
     parser.add_argument("--town", type=Path, required=True, help="the game's own drawings at 1x")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--fire", metavar="NAME=DIR", help="a newer fire's pictures; today's without it")
+    parser.add_argument(
+        "--fire-shared", type=Path, help="the newer fire's pictures that all its ways use; DIR without it"
+    )
     parser.add_argument("--fire-script", type=Path, help="the compose.py that places the newer fire")
     parser.add_argument("--only-the-scene", action="store_true", help="the scene's still, clip and way alone")
     options = parser.parse_args()
@@ -574,12 +585,13 @@ def main():
     work, truck = Work(man), trucks.Modelled(options.truck)
     if options.fire:
         name, folder = options.fire.split("=", 1)
-        fire = NewFire(
-            script(options.fire_script.resolve(), "fire_compose"), name, Path(folder), Path(folder), options.town
-        )
+        placing = script(options.fire_script.resolve(), "fire_compose")
+        fire = NewFire(placing, name, Path(folder), options.fire_shared or Path(folder), options.town)
     else:
         fire = TodaysFire(options.town)
     loop = 4.8
+    if options.fire:
+        scene_still(out / "scene-todays-fire.png", Scene(work, truck, TodaysFire(options.town)), loop)
     scene_still(out / "scene.png", Scene(work, truck, fire), loop)
     numbers = {"her way": way_sheet(out / "way.png", Scene(work, truck, fire), loop)}
     numbers["the scene's clip"] = scene_clip(out / "scene.webp", Scene(work, truck, fire, plain=True), loop, 100)

@@ -9,15 +9,18 @@ atlas page.
 person, and who differs from the three men who chase her in every direction. Four of them, a hose and a stream of water fit
 between the parked fire truck and the burning front, and leave more of the sidewalk free along the front than she needs.
 **Limits.** The scene is put together from the art as the game's code stands it, and not captured from a run. Daylight only,
-and the men have the oval shadow and no long one. The fire is today's and the truck is the model with the railed ladder; both
-are being drawn anew, and one run of `compose.py` puts new ones in. That he reads as a firefighter at a glance is the builder's
-own judgment, and the player's to make.
+and the men have the oval shadow and no long one. The fire is way B of `docs/evidence/burning-building-fire-2026-12-14/`, with the
+roof alight and the light on the wall, which the player has not chosen yet; `scene-todays-fire.png` has today's. The truck is the
+model with the railed ladder. One run of `compose.py` puts another truck or fire in. That he reads as a firefighter at a glance
+is the builder's own judgment, and the player's to make.
 
 ## What is in the folder
 
 Every picture but the last row of `standing.png` is in the game's own pixels, at the size on screen or enlarged in hard pixels.
 
-- `scene.png`, `scene.webp`: the fire, the truck at the curb, four men at work, and her passing along the front.
+- `scene.png`, `scene.webp`: the fire, the truck at the curb, four men at work, and her passing along the front. To keep the clip
+  small its fire changes every 300 ms, where its own pictures last 100, and the far side of the street is empty.
+- `scene-todays-fire.png`: the same with the fire the game draws today.
 - `way.png`: the same ground with the way that is free for her and the ground each man takes.
 - `standing.png`: the eight directions. The last row is the model's render, finer than anything the game draws, and says so.
 - `walk.png`, `walk-straight.webp`, `walk-diagonal.webp`: the walk in the eight directions.
@@ -30,12 +33,12 @@ Every picture but the last row of `standing.png` is in the game's own pixels, at
 - `renders.json`: each picture's canvas, the pixel he stands on and what the model's checks measured. `numbers.json`: the other
   numbers quoted below.
 
-Footprint: 18 files, 3.4 MB.
+Footprint: 19 files, 3.6 MB.
 
 ## Where they stand, and her way
 
-Today's fire is on the front of a house on day 3, with no body and no field; the fire truck comes to it and parks on the street
-straight across the sidewalk. The sidewalk between the front and the curb is 64 pixels deep. In `layout.json` each man is placed
+The fire is on the front of a house on day 3, with no body and no field; the fire truck comes to it and parks on the street straight
+across the sidewalk. The sidewalk between the front and the curb is 64 pixels deep. In `layout.json` each man is placed
 from the truck's middle:
 
 - **The first man at the hose** stands on the curb's half of the sidewalk ahead of the truck's nose and aims up at a window
@@ -46,7 +49,7 @@ from the truck's middle:
 
 **Her way is free: 38 pixels of sidewalk along the front, from end to end, and she needs 28**, twice the radius of her body
 (`Tuning.PLAYER_BODY_RADIUS`, 14). Nobody stands nearer to the front than that, and the fourth man's whole walk keeps off it too.
-The hose crosses the curb and the street only. The water goes over her.
+The hose lies on the street, over the curb and between the two men on the curb's half. The water goes over her.
 
 **The truck is the danger there and the men are none.** Once parked it has a body and the field it has today, 26 points a second
 at its peak and felt out to 340 pixels, so the sidewalk beside it stays what the catalogue's row for it says, a street she is
@@ -106,10 +109,10 @@ Four bytes a pixel, each picture with the one clear pixel round it that an atlas
 | the hose on the ground, and the water | 7 | 148 KiB |
 | Everything here: the walk in eight directions, the hose and the hook in five | 87 | 582 KiB |
 
-**Drawn in a frame: ten pictures more**: four men, their four shadows, the hose and the water. Today's fire beside them draws
-17 flames and three plumes of smoke. A picture is changed 4 times a second for each man at the hose, 10 times for the water and
-about 12 times for the one who walks; the man who looks up and the hose on the ground never change. Nothing of it exists before
-the truck has parked, and it is on one street of one day.
+**Drawn in a frame: ten pictures more**: four men, their four shadows, the hose and the water. Beside them today's fire draws 17
+flames and three plumes of smoke, and the new one about fifty pictures. A picture is changed 4 times a second for each man at the
+hose, 10 times for the water and about 12 times for the one who walks; the man who looks up and the hose on the ground never
+change. Nothing of it exists before the truck has parked, and it is on one street of one day.
 
 Long shadows, as the modelled people are to have, would be about as many pictures again as the men's.
 
@@ -135,27 +138,31 @@ Chosen here, and not by the player:
 ## Making it again
 
 Source revision: the truck's model, the policeman's, the guard's and the robber's folders, the cars' and passers-by's tools and the
-game's art are the ones at `152e8cf8e6f6c5b94ce3dac9ce513337c93b6c74`; the scripts are the ones beside this file, and every
-revision of them is on the branch `art-burning-building-firefighters`. Blender 5.2.5 LTS, with no window. From the repository
-root, with `$SCRATCH` a fresh folder:
+game's art are the ones at `152e8cf8e6f6c5b94ce3dac9ce513337c93b6c74`. The fire's scripts are the ones at
+`8e56450741699eea651b13242a1ff4457466dd2a`, reachable through `refs/pull/2280/head`. The scripts of the firefighters are the ones
+beside this file, and every revision of them is on the branch `art-burning-building-firefighters`. Blender 5.2.5 LTS, with no
+window. From the repository root, with `$SCRATCH` a fresh folder and the fire's folder in the tree:
 
 ```sh
 HERE=docs/evidence/burning-building-firefighters-2026-12-14
+FIRE=docs/evidence/burning-building-fire-2026-12-14
 TRUCK=docs/evidence/brisk-toad-fire-truck-ladder-2026-12-14
-tools/svg-preview.sh --scale 1 --out "$SCRATCH/town" art/events/flame.svg art/events/steam.svg \
-    art/buildings/wall.svg art/buildings/wall_base.svg art/buildings/window_dark.svg art/buildings/window_lit.svg \
+tools/svg-preview.sh --scale 1 --out "$SCRATCH/town" art/events/flame.svg art/events/steam*.svg art/buildings/*.svg \
     art/events/policeman_waiting_*.svg art/checkpoints/guard_standing_*.svg art/events/robber_waiting_*.svg
 model() { blender --background --factory-startup --python-exit-code 1 --python "$@"; }
 model $TRUCK/fire_truck.py -- --out "$SCRATCH/truck"
+for scene in big small roof smoke; do model $FIRE/simulate.py -- --scene $scene --out "$SCRATCH/seen"; done
+uv run --with numpy==2.3.5 python $FIRE/pixels.py --seen "$SCRATCH/seen" --out "$SCRATCH/simulated"
+uv run python $FIRE/drawn.py --out "$SCRATCH/svg"
+tools/svg-preview.sh --scale 1 --out "$SCRATCH/drawn" "$SCRATCH"/svg/*.svg
 model $HERE/firefighter.py -- --out "$SCRATCH/renders" --check-mirror --blend "$SCRATCH/firefighters.blend"
 uv run python $HERE/water.py --renders "$SCRATCH/renders"
 uv run python $HERE/compose.py --renders "$SCRATCH/renders" --truck "$SCRATCH/truck" --town "$SCRATCH/town" \
-    --out "$SCRATCH/pictures"
+    --fire B="$SCRATCH/simulated" --fire-shared "$SCRATCH/drawn" --fire-script $FIRE/compose.py --out "$SCRATCH/pictures"
 ```
 
-**With a newer truck or a newer fire** only the last line differs: `--truck` takes the folder another `fire_truck.py` wrote, and
-`--fire NAME=FOLDER --fire-script FILE` a newer fire's pictures with the script that places them. `--only-the-scene` leaves the
-sheets out.
+**Another truck or another fire changes the last line alone**: `--truck` takes the folder any `fire_truck.py` wrote, and `--fire` a
+fire's pictures with the script that places them. Without `--fire` the fire is today's. `--only-the-scene` leaves the sheets out.
 
 Two runs into empty folders wrote the same pictures, clips and numbers byte for byte; the `.blend` is written with a date and may
 differ. `renders.json` is the `report.json` that `firefighter.py` writes. `compose.py` reads each clip back and stops when a pixel
