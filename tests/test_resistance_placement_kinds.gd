@@ -512,7 +512,7 @@ func _test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t: Tes
 			"touching it activates the door perform the same day")
 
 	t.check(not mark_contact.is_queued_for_deletion() and is_instance_valid(mark_contact),
-			"the mark's own touched ContactPoint stays standing, crossed through")
+			"the mark's own touched ContactPoint stays standing, her line under it")
 	t.check(mark_contact.is_finished(), "showing chalk_mark_touched.svg")
 	t.check(director.read_mark() == mark_contact, "tracked as the day's own read mark")
 	t.check(director.contact() != mark_contact, "the perform's own contact is a fresh one")
@@ -555,7 +555,7 @@ func _test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t: Tes
 				% [attempt + 1, _live_chalk_marks()])
 		_read_the_mark(director)
 		t.check(_live_chalk_marks() == 1,
-				"attempt %d: and exactly one once it is read, crossed through (%d)"
+				"attempt %d: and exactly one once it is read, her line under it (%d)"
 				% [attempt + 1, _live_chalk_marks()])
 		t.check(_live("alley_robbery").size() == 1,
 				"attempt %d: and one robber stands, no leftover from an earlier attempt (%d)"
@@ -565,8 +565,8 @@ func _test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t: Tes
 	_end_the_day(the_day)
 
 ## velvet-plover, "a mark she has read is gone from every alley" — *"the mark now shows in all
-## alleys -- once it is checked it shouldn't appear anywhere else."* A read mark stays, crossed
-## through, until the day ends (*"Stays crossed, until the day ends"*), so this asks what answers
+## alleys -- once it is checked it shouldn't appear anywhere else."* A read mark stays, her
+## line under it, until the day ends (*"Stays crossed, until the day ends"*), so this asks what answers
 ## the report: exactly one mark's touched picture is standing once she has read it, across several
 ## ordinary days in a row, none of them failed or retried.
 func _test_a_read_mark_does_not_pile_up_across_several_ordinary_days(t: TestRunner) -> void:
@@ -582,7 +582,7 @@ func _test_a_read_mark_does_not_pile_up_across_several_ordinary_days(t: TestRunn
 		_read_the_mark(director)
 		var after := _live_chalk_marks()
 		t.check(after == 1,
-				"day %d: reading it leaves it standing, crossed through, alone (%d)"
+				"day %d: reading it leaves it standing, her line under it, alone (%d)"
 				% [day, after])
 	director.free()
 

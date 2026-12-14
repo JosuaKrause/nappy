@@ -515,7 +515,7 @@ func _on_resistance_step_completed(step_index: int) -> void:
 	_contact_step = 0
 	_refresh_resistance()
 
-## Deliberately terse. There is no quest log — the subquest is chalk on a wall.
+## Deliberately terse. There is no quest log — the subquest is chalk on an alley's ground.
 ##
 ## The release line is the current optional goal and no count: the progress dots are how far in you
 ## are, the same category as the header's `nerves ***` and read between days rather than during one.
