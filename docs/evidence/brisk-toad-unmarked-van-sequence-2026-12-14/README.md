@@ -1,0 +1,99 @@
+# brisk-toad: the unmarked van's whole scene, with a passer-by and with her
+
+Evidence for the vehicles of the events in the queue entry brisk-toad. The player said yes to the modelled unmarked van and
+asked for "a full sequence with random person and with the player" (inbox #2313). Nothing here is in the game, in `art/` or
+on an atlas page.
+
+**Claim.** The modelled van carries its whole scene, its door shut while it drives and sliding while it stands, its wheels
+turning, with the modelled policeman or guard as the man it lets out. Each clip is one real run of the game at a fixed seed
+and day, recorded frame by frame: where everybody stands and when, the crowd, the traffic light, the glow round a danger, the
+arrow and the lost day's screen are the game's. The pictures of the van and the guard, the door's moments and the man's way
+through the door are exchanged for the recording and are not.
+**Limits.** One street, the van heading east with its door toward the viewer; no other heading's open door was recorded. The
+camera stands still, where in play it follows her, and both meters are cut off. She walks by a script, not by a player. The
+sound and the blackout were not tried.
+
+## The clips
+
+At the size on screen and at the game's speed, 20 pictures a second (the gray picture at the end of `her.webp` 5 a second),
+the colors cut to the 256 nearest.
+
+- `passer-by.webp`, `passer-by-moments.png`: **day 8, with a passer-by.** The van drives up, stops and slides its door open; the
+  policeman gets out, raises his hand for a second, runs at a man coming over the crosswalk, takes hold of him and walks him
+  to the van; he goes in first and the policeman after him; the door slides shut and the van drives off, waiting for a red
+  light on its way.
+- `her.webp`, `her-moments.png`: **day 11, with her.** The same until the hand is up, with the guard, who is the man from day 9
+  on. He comes for her, she walks away from him, he has her, and the game ends the day: the gray picture and "The van door
+  opened. Nobody saw where I went."
+- `shaken-off.webp`, `shaken-off-moments.png`: **day 11, she runs.** He gives up, walks back and gets in, the door slides shut
+  and the van drives on.
+- `far-side-moments.png`: day 11 with her on the other sidewalk, for what the far side looks like: the van hides its
+  open door, and not the man.
+
+## What is the game's and what is added
+
+| The game's | Added for the clips, a proposal for the build |
+|---|---|
+| The van stops dead where it sees her (and, below the hunting rung, a passer-by near its door) | **The door slides open once the van stands**, 0.6 seconds in four pictures and the open one |
+| The man stands beside the door on her side, his hand up for a second, then he runs | **He is put down once the door is open**, not as the van stops, and takes 0.35 seconds from the sill to the ground. His second with the hand up starts after that |
+| He walks back with the passer-by, or alone once she has shaken him off, and is gone at the door | **They go in through it**: the passer-by first, 0.35 seconds each |
+| The van drives on once he is back | **The door slides shut first**, 0.6 seconds |
+| The policeman on day 8, the guard from day 9 | The guard is the modelled one the player said yes to (quiet-puffin), in the form the modelled policeman has in the game |
+| The held passer-by is today's drawing | Nothing |
+
+From the van's stop to the man's first running step it is 1 second in the game and 1.95 in the clips, so she has 0.95 seconds
+more to get away. **On his way through the door the man is his standing picture**, pressed shorter and darkened, since no
+picture of him bent in a doorway exists: the doorway is 11 by 10 pixels and he is 43 high.
+
+`exchange.patch` also lets the recording go on for 4 seconds over the lost day's screen, where a scene recipe otherwise ends
+as the game pauses.
+
+## Every frame looked at
+
+- **Nothing pops, floats or jumps in the two scenes**, and nobody stands inside the van. The wheels turn while it drives and
+  stand while it stands, and the body rises and falls over them by a pixel.
+- **The shadow is the shut van's** with the door open too. It falls to the west and the open door slides along the body, so
+  no difference is seen.
+- **The man covers the door and most of the van** from the moment he is out. The door is seen open before he comes and after
+  he has gone.
+- **On the far side the man is not hidden and looks wrong.** He stands 23 pixels from the van's middle, which is the roof's far
+  edge on the screen, so he seems to stand on the roof, and he grows there out of nothing. He has to come out from behind the van.
+- **The glow round a danger is off for about 3 frames** between the van's, which fades while the door slides, and the man's.
+- **The van stops and starts without slowing**, from 130 pixels a second to none in one frame. That is the game's.
+- **At the door the passer-by's face turns to the viewer** as the man turns to the van, and he slides behind him. Today's
+  drawing of a held passer-by has no picture of being put in.
+- **The policeman and the guard are lit and lined like the crowd's walkers, the held passer-by is not**: he is still hand-drawn.
+
+## Making it again
+
+Source revision: the game is the one at `b4aaa8aa8a8357c52dcc8e099d8907c35a8657cb`. The van's model is `unmarked_van.py` in
+`brisk-toad-blender-unmarked-van-2026-12-14`, at `a5b1385c25bec098f52ea70b25a17ac6f78543b1`, reachable through
+`refs/pull/2309/head`. Blender 5.2.5 LTS, with no window; Godot 4.7.2. From the repository root, with `$SCRATCH` a fresh folder:
+
+```sh
+HERE=docs/evidence/brisk-toad-unmarked-van-sequence-2026-12-14
+blender --background --factory-startup --python-exit-code 1 --python $HERE/render_van.py -- \
+    --out "$SCRATCH/van" --door right --way east
+blender --background --factory-startup --python-exit-code 1 --python $HERE/render_guard.py -- --out "$SCRATCH/guard"
+git worktree add --detach "$SCRATCH/game" b4aaa8aa8a8357c52dcc8e099d8907c35a8657cb
+uv run python $HERE/exchange.py --van "$SCRATCH/van" --guard "$SCRATCH/guard" --game "$SCRATCH/game"
+(cd "$SCRATCH/game" && tools/bake-atlases.sh && tools/check.sh)
+for scene in passer-by her shaken-off far-side; do
+    mkdir -p "$SCRATCH/frames/$scene"
+    godot --path "$SCRATCH/game" --resolution 1280x720 --write-movie "$SCRATCH/frames/$scene/f.png" --fixed-fps 60 -- \
+        --recipe "$PWD/$HERE/recipes/$scene.json" --recipe-mode scripted --player-view --no-focus-pause --no-save
+done
+uv run python $HERE/clips.py --frames "$SCRATCH/frames"
+```
+
+The game needs a window, a virtual one included. `her` and `far-side` end with exit code 1, since the lost day stops the script
+before its last step. Without `--door` and `--way` the first command renders both doors sliding in every direction that shows
+them, which the patch draws too and no clip here needs.
+
+- `render_van.py`: the van's pictures from its model, the door sliding and the wheels in three steps.
+- `render_guard.py`: the guard's and his long shadows, from his model.
+- `exchange.py`, `exchange.patch`: the pictures and the code put into a checkout that is thrown away.
+- `recipes/`: the four scenes, each with its day, seed, street and her steps.
+- `clips.py`: the clips and the strips from the frames.
+
+Footprint: 17 files, 3.8 MB.
