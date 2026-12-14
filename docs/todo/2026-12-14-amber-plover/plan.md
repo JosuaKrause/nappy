@@ -21,7 +21,7 @@ never helps sees clean walls and clean trucks (inbox #2268 in fluffy-finch).
 | Tasks done at dawn | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
 | Tags standing | 0 | 4 | 8 | 12 | 16 | 20 | 24 | 28 | 32 |
-| Share of the boxy delivery trucks sprayed | 0 | 0 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 |
+| Share of the boxy delivery trucks sprayed (proposed, not asked for: see "For the player") | 0 | 0 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 |
 
 Eight tasks earn progress, on days 6 to 13, so the first tags stand on day 7. The last night's step counts as a ninth;
 the count is held at eight. The day the truck holds the task, day 7, has at most one task counted and so no sprayed
@@ -304,8 +304,12 @@ Both planners sign this text: the Fable planner drafted it, the Opus planner sig
 
 ## For the player
 
-Nothing to answer before building. Two things are proposed and not asked for, and are shown in their own pull
-requests: the 16 wall places, and the boxy truck at every second place.
+Nothing to answer before building. Three things are proposed and not asked for, and the player may overturn each: the
+16 wall places and the boxy truck at every second place, shown in their own pull requests; and the trucks starting one
+task after the walls (none sprayed at one task while four tags stand) with the ramp of a tenth a task, the planners'
+numbers, against the player's "yes the truck should follow the same rule" (inbox #2268 in fluffy-finch). The reason is
+that on day 7 a truck holds the task, so a sprayed truck would read as a pointer to it. It is built as planned meanwhile
+and judged by playing.
 
 ## Seen on the way
 
