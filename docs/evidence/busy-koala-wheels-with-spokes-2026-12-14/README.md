@@ -30,7 +30,7 @@ Footprint: 14 files, 3.2 MB.
 ## Making it again
 
 Source revision: the art, the cars' scripts and the photos are the ones at `9d8a100c7ec859c7065b8265484771f1a71a73d1`; the
-two scripts are the ones beside this file. Blender 5.2.5 LTS, with no window. From
+two scripts are the ones beside this file, reachable through `refs/pull/2253/head`. Blender 5.2.5 LTS, with no window. From
 the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
