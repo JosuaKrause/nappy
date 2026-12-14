@@ -184,6 +184,12 @@ var _piles := {}
 ## ask moves no other draw.
 var _nowhere := {}
 
+## What `offer_on()` was last asked among (`_kept_context_among()`): each plan's instance id and
+## `line_version()` in order, and the list the rules were read among.
+var _kept_signature := PackedInt64Array()
+var _kept_context: Array[EventPlan] = []
+var _has_kept_context := false
+
 ## `ground` is the walk's ground (`RowGround`), the one `fit` is made over. The settings:
 ## `roomiest`, where no tile has room all round, take the roomiest a rule leaves valid (else the
 ## first tile no rule refuses); `keeps_routes_on_the_run`, a route is built inside its location's
@@ -223,7 +229,8 @@ func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> 
 		fits[j] = kept
 	if def.is_drawn_to_sack_piles():
 		fits = _beside_a_pile_first(fits)
-	return _offer_over(def, location, fits, among, rng, _tell_nowhere.bind(def, location))
+	return _offer_over(def, location, fits, among, rng, _tell_nowhere.bind(def, location),
+			_context_of(among))
 
 ## Overrides LocationGround.prepare.
 func prepare() -> void:
@@ -238,9 +245,50 @@ func offer_on(def: EventDef, location: Location, tiles: Array[Vector2i],
 		among: Array[EventPlan]) -> EventPlan:
 	if tiles.is_empty():
 		return null
-	var offer := _offer_over(def, location, tiles, among, _stream_of(def, location), Callable())
+	var offer := _offer_over(def, location, tiles, among, _stream_of(def, location), Callable(),
+			_kept_context_among(among))
 	offer.finish()
 	return offer.plan()
+
+## **What the offers of one ask are read among** (`_Offer`'s `reach_context`): `among` and what the
+## day stands besides, the one array handed again for as long as `among` is the list it was and every
+## plan of it is the version it was (`EventPlan.line_version()`). The rules keep what they read of the
+## list announced last (`StreetRule.reads_among()`) and take an array they were not told for another
+## list, so a location offered after another among the same plans finds its readings made and the
+## standing read is made once an ask rather than once a location. A plan that moved or was made again
+## between two offers has a version of its own, so the list is another and is announced again. The
+## order of the plans is part of the list: a rule reads it in order.
+func _kept_context_among(among: Array[EventPlan]) -> Array[EventPlan]:
+	if _is_kept_for(among):
+		return _kept_context
+	_kept_signature.resize(among.size() * 2)
+	var at := 0
+	for plan in among:
+		_kept_signature[at] = plan.get_instance_id()
+		_kept_signature[at + 1] = plan.line_version()
+		at += 2
+	_kept_context = among.duplicate()
+	_kept_context.append_array(_standing)
+	_has_kept_context = true
+	return _kept_context
+
+## Whether `among` holds the plans, in the order and at the versions, `_kept_context` was made of.
+func _is_kept_for(among: Array[EventPlan]) -> bool:
+	if not _has_kept_context or among.size() * 2 != _kept_signature.size():
+		return false
+	var at := 0
+	for plan in among:
+		if plan.get_instance_id() != _kept_signature[at] \
+				or plan.line_version() != _kept_signature[at + 1]:
+			return false
+		at += 2
+	return true
+
+## `among` and what the day stands besides, as a list of its own: what a draw's offer is read among.
+func _context_of(among: Array[EventPlan]) -> Array[EventPlan]:
+	var context := among.duplicate()
+	context.append_array(_standing)
+	return context
 
 ## The stream a location's candidates for `def` are built on: seeded by the day, the location and the
 ## row alone, so the same row at the same location has the same route and facing whenever it is
@@ -256,9 +304,8 @@ func _stream_of(def: EventDef, location: Location) -> RandomNumberGenerator:
 ## else the roomiest a rule leaves valid, else none. `when_nowhere` (invalid for none) is called
 ## where it ends with none and the ground alone refused every candidate.
 func _offer_over(def: EventDef, location: Location, tiles: Array[Vector2i],
-		among: Array[EventPlan], rng: RandomNumberGenerator, when_nowhere: Callable) -> _Offer:
-	var reach_context := among.duplicate()
-	reach_context.append_array(_standing)
+		among: Array[EventPlan], rng: RandomNumberGenerator, when_nowhere: Callable,
+		reach_context: Array[EventPlan]) -> _Offer:
 	var run := location.run() if _keeps_routes_on_the_run else Rect2i()
 	return _Offer.new(def, EventScheduler.role_for(def, _day), _fit, _rules, tiles, rng, among,
 			reach_context, run, _roomiest, when_nowhere)
