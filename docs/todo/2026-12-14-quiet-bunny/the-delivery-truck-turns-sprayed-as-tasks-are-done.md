@@ -1,8 +1,8 @@
-# The delivery truck with its rear open, clean and sprayed as the resistance's tasks are done
+# The delivery truck turns from clean to sprayed as the resistance's tasks are done
 
-This follows the delivery truck of the entry rosy-kestrel (`the-delivery-truck-beside-the-plain-van.md`), a tall boxy truck modelled beside the plain van. Whatever of the three things below that item's build has by then made is dropped from this item by whoever builds it.
+The truck is modelled with its rear open, clean and sprayed (the record brisk-toad-calm-puffin). Whether it takes the place of today's van, and with which graffiti, is the player's pick in the review item brisk-toad-tall-trout, and this item waits on it.
 
-**What the player gets:** the delivery truck (the row `delivery_van`) after the photos of a delivery truck with its rear open (`docs/reference/delivery-truck-open-rear-01.jpg` and `-02.jpg`): its rear open, as in the photos; a clean version, and a version sprayed with graffiti on its side that shows up later. The player said "one delivery truck with open rear" and "a version that is clean and one with grafiti that shows up later" (inbox #2258 in fluffy-finch).
+**What the player gets:** the delivery truck (the row `delivery_van`) is clean at the start and shows the sprayed version later. The player said "we could create a version that is clean and one with grafiti that shows up later" (inbox #2258 in fluffy-finch).
 
 **It follows the walls' rule, the player's decision.** Asked whether the sprayed truck follows the rule decided for the graffiti on the walls (none at the start, more for each task of the resistance completed), the player answered "yes the truck should follow the same rule" (inbox #2268 in fluffy-finch): clean delivery trucks turn into sprayed ones as the resistance's tasks are done, not by the day. No day is set. How many tasks turn a truck, and whether each truck turns on its own or all at once, are not said and open; the walls' side is the entry amber-plover (graffiti on buildings and posters).
 
