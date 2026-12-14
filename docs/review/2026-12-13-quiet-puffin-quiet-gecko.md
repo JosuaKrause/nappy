@@ -11,7 +11,7 @@ Then at him coming at her slowly before the chase, bent and with both hands out 
 
 ![Coming at her, east, west, south and north](../evidence/quiet-puffin-blender-robber-2026-12-14/creep-straight.webp)
 
-He runs in the policeman's jog or sprint, and takes the one you pick for the policeman; here it is the sprint, the pick. His arm is stretched out only as he lunges, where today's is out through the whole chase. Is he threat enough while he runs?
+He runs in the sprint, the run picked for the policeman. His arm is stretched out only as he lunges, where today's is out through the whole chase. Is he threat enough while he runs?
 
 ![Running east, west, south and north](../evidence/quiet-puffin-blender-robber-2026-12-14/run-straight.webp)
 
