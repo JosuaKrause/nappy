@@ -1,0 +1,224 @@
+diff --git a/src/events/model/unit_draw.gd b/src/events/model/unit_draw.gd
+index 81e45f8f7..766f2e1ef 100644
+--- a/src/events/model/unit_draw.gd
++++ b/src/events/model/unit_draw.gd
+@@ -132,9 +132,16 @@ func draw_one_towards(unit: PlacementUnit) -> Array[EventPlan]:
+ func draw(unit: PlacementUnit) -> Array[EventPlan]:
+ 	var placed: Array[EventPlan] = []
+ 	while not unit.is_drawn():
++		var _t0 := Time.get_ticks_usec()
+ 		placed.append_array(draw_one_towards(unit))
++		lap_drawn += 1
++		lap_drawn_usec += Time.get_ticks_usec() - _t0
+ 	return placed
+ 
++static var lap_drawn := 0
++static var lap_drawn_usec := 0
++static var lap_asked := 0
++
+ ## The lowest-ranked undrawn unit touching `unit` that draws before it, or null where none does.
+ func _lowest_waited_for(unit: PlacementUnit) -> PlacementUnit:
+ 	for other in _units.touching(unit):
+diff --git a/src/events/simulation/events_ahead.gd b/src/events/simulation/events_ahead.gd
+index 6e38ed8c0..a7622a455 100644
+--- a/src/events/simulation/events_ahead.gd
++++ b/src/events/simulation/events_ahead.gd
+@@ -622,6 +622,7 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
+ 	if not draw:
+ 		return false
+ 	var near := draw.units().undrawn_within(at, reach)
++	UnitDraw.lap_asked += near.size()
+ 	for unit in near:
+ 		_take_what_was_drawn(draw.draw(unit))
+ 	return not near.is_empty()
+diff --git a/src/resistance/resistance_director.gd b/src/resistance/resistance_director.gd
+index 4c60c754c..de758ceb9 100644
+--- a/src/resistance/resistance_director.gd
++++ b/src/resistance/resistance_director.gd
+@@ -625,6 +625,7 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+ 					_step.task_event_id])
+ 
+ 	var neighbor: EventInstance = null
++	var _bs_t0 := Time.get_ticks_usec()
+ 	if _step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR:
+ 		neighbor = _send_the_neighbor_home()
+ 	# The mark she has just read, when this is the task it unlocks: the task is placed near it
+@@ -662,7 +663,15 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+ 	# whose search asked already has its answer kept; one that named no ground is refused.
+ 	# **A refusal is a step with nowhere to go today**, as an empty pool is: no contact, no
+ 	# arrow, the step neither done nor failed.
+-	if at != Vector2.INF and not _she_can_be_sent_to(_ground, her, _nothing_stands_on):
++	var _bs_t1 := Time.get_ticks_usec()
++	var _bs_sent := at != Vector2.INF and _step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR
++	var _bs_ok := true
++	if at != Vector2.INF:
++		_bs_ok = _she_can_be_sent_to(_ground, her, _nothing_stands_on)
++	if _bs_sent:
++		_print_lap("begin_step", {"before_way": _bs_t1 - _bs_t0, "way": Time.get_ticks_usec() - _bs_t1})
++		_probe_the_start()
++	if at != Vector2.INF and not _bs_ok:
+ 		_trace.note("contact", "step %d: no way stands to %s over ground that has drawn; it has no place"
+ 				% [_step.index, "the place it was given" if _ground == NO_TILE
+ 				else RunTrace.tile(_ground)])
+@@ -2644,6 +2653,10 @@ const NEIGHBOR_WALK_BAND_TILES := 8
+ func _send_the_neighbor_home() -> EventInstance:
+ 	if not _events:
+ 		return null
++	var _lap_t0 := Time.get_ticks_usec()
++	var _lap := {}
++	_pr_calls = []
++	_pr_mark = _contact.global_position if _contact and is_instance_valid(_contact) else Vector2.INF
+ 	var def := _rows.neighbor_heading_home()
+ 	var door := _map.world_to_tile(_map.doorstep_world_position())
+ 	var wanted := _neighbor_walk_asked_for()
+@@ -2654,17 +2667,33 @@ func _send_the_neighbor_home() -> EventInstance:
+ 	# over for the ground the draws since have shut, and a pass that drew nothing which shuts or stands
+ 	# on more ground gets the field the pass before had.
+ 	var walks := _the_neighbors_walks()
++	_lap["setup"] = Time.get_ticks_usec() - _lap_t0
+ 	for pass_index in WayConfirmation.PASSES:
++		var _t := Time.get_ticks_usec()
+ 		var shut := _neighbor_walk_shut()
++		_lap["p%d_shut" % pass_index] = Time.get_ticks_usec() - _t
+ 		var laid_again := false
+ 		for which in 2:
++			_t = Time.get_ticks_usec()
+ 			var field := walks[which].lay(door, shut)
++			_lap["p%d_w%d_lay" % [pass_index, which]] = Time.get_ticks_usec() - _t
++			var _pr_state := _rng.state
++			var _pr_kept := kept
++			_t = Time.get_ticks_usec()
+ 			var start := kept if _is_a_neighbor_start(field, wanted, kept, ground) \
+ 					else _a_neighbor_start(field, wanted, ground)
++			_lap["p%d_w%d_start" % [pass_index, which]] = Time.get_ticks_usec() - _t
++			_pr_calls.append({"pass": pass_index, "which": which, "kept": _pr_kept, "field": field.duplicate(),
++					"wanted": wanted, "ground": ground, "state": _pr_state, "start": start, "her": _player_position(),
++					"band": _neighbor_starts.offered(field, wanted, ground, Vector2.INF)})
+ 			if start == NO_TILE:
+ 				continue
++			_t = Time.get_ticks_usec()
+ 			var path := _walk_home(field, start)
++			_lap["p%d_w%d_home" % [pass_index, which]] = Time.get_ticks_usec() - _t
++			_t = Time.get_ticks_usec()
+ 			var drew := _draw_the_ground_along(path)
++			_lap["p%d_w%d_units" % [pass_index, which]] = Time.get_ticks_usec() - _t
+ 			if drew and pass_index + 1 < WayConfirmation.PASSES:
+ 				kept = start
+ 				laid_again = true
+@@ -2674,7 +2703,12 @@ func _send_the_neighbor_home() -> EventInstance:
+ 			_trace.note("contact", "the neighbor is %d tiles of walk from home at %s"
+ 					% [_map.distance_at(field, start), RunTrace.tile(start)])
+ 			_ground = start
+-			return _events.spawn_extra(def, path[0], path)
++			_t = Time.get_ticks_usec()
++			var _spawned := _events.spawn_extra(def, path[0], path)
++			_lap["spawn"] = Time.get_ticks_usec() - _t
++			_lap["total"] = Time.get_ticks_usec() - _lap_t0
++			_print_lap("send", _lap)
++			return _spawned
+ 		if not laid_again:
+ 			break
+ 	if _pinned_neighbor != Vector2.INF:
+@@ -2752,15 +2786,39 @@ func _walk_is_open(walk: PackedVector2Array) -> bool:
+ func _draw_the_ground_along(walk: PackedVector2Array) -> bool:
+ 	var drew := false
+ 	var stride := float(WayConfirmation.STEP * Tuning.TILE_SIZE)
++	UnitDraw.lap_drawn = 0
++	UnitDraw.lap_drawn_usec = 0
++	UnitDraw.lap_asked = 0
++	var _n := 0
++	var _drawn := 0
++	var _max := 0
++	var _sum := 0
+ 	for k in walk.size():
+-		drew = _events.draw_the_ground_round(walk[k], Tuning.EVENT_DRAW_AHEAD) or drew
++		var _t := Time.get_ticks_usec()
++		var _d := _events.draw_the_ground_round(walk[k], Tuning.EVENT_DRAW_AHEAD)
++		drew = _d or drew
++		var _e := Time.get_ticks_usec() - _t
++		_n += 1
++		if _d:
++			_drawn += 1
++			_max = maxi(_max, _e)
++			_sum += _e
+ 		if k + 1 == walk.size():
+ 			break
+ 		var along := stride
+ 		while along < walk[k].distance_to(walk[k + 1]):
+-			drew = _events.draw_the_ground_round(walk[k].move_toward(walk[k + 1], along),
+-					Tuning.EVENT_DRAW_AHEAD) or drew
++			_t = Time.get_ticks_usec()
++			_d = _events.draw_the_ground_round(walk[k].move_toward(walk[k + 1], along),
++					Tuning.EVENT_DRAW_AHEAD)
++			drew = _d or drew
++			_e = Time.get_ticks_usec() - _t
++			_n += 1
++			if _d:
++				_drawn += 1
++				_max = maxi(_max, _e)
++				_sum += _e
+ 			along += stride
++	_print_lap("along", {"points": _n * 1000, "points_that_drew": _drawn * 1000, "max_point": _max, "sum_points_that_drew": _sum, "units_asked": UnitDraw.lap_asked * 1000, "units_drawn": UnitDraw.lap_drawn * 1000, "units_ms": UnitDraw.lap_drawn_usec})
+ 	return drew
+ 
+ ## A sidewalk tile whose walk home is within `NEIGHBOR_WALK_BAND_TILES` of `wanted`, off screen
+@@ -3757,6 +3815,59 @@ func _rigged_row_of(task: ResistanceSteps.Step) -> String:
+ 	return _rows.mast().id() if task.target_kind == ResistanceSteps.TargetKind.MAST \
+ 			else task.task_event_id
+ 
++var _pr_calls: Array = []
++var _pr_mark := Vector2.INF
++
++func _probe_the_start() -> void:
++	if _pr_calls.is_empty():
++		print("PROBE nocalls")
++		return
++	var positions: Array[Vector2] = [_pr_mark]
++	for k in 8:
++		positions.append(_pr_mark + Vector2.from_angle(TAU * k / 8.0) * 36.0)
++	positions.append(_pr_calls[-1]["her"])
++	var same := 0
++	var control := false
++	var offered_n := -1
++	var detail: Array[String] = []
++	for pi in positions.size():
++		var p := positions[pi]
++		var ok := true
++		for c: Dictionary in _pr_calls:
++			var kept: Vector2i = c["kept"]
++			var got := NO_TILE
++			var band: Array = c["band"]
++			var near_ok := func(t: Vector2i) -> bool:
++				return _map.tile_to_world(t).distance_to(p) >= NEIGHBOR_CLEAR_OF_HER
++			if kept != NO_TILE and kept in band and near_ok.call(kept):
++				got = kept
++			else:
++				var offered: Array = band.filter(near_ok)
++				if pi == 0 and offered_n < 0:
++					offered_n = offered.size()
++				if not offered.is_empty():
++					var r := RandomNumberGenerator.new()
++					r.seed = _rng.seed
++					r.state = c["state"]
++					got = offered[r.randi_range(0, offered.size() - 1)]
++			if got != c["start"]:
++				ok = false
++		if pi == 9:
++			control = ok
++		elif ok:
++			same += 1
++		else:
++			detail.append(str(pi))
++	var last: Dictionary = _pr_calls[-1]
++	var _her: Vector2 = last["her"]
++	print("PROBE day=%d calls=%d control=%s offered0=%d same=%d of 9 differ=[%s] mark=%s her=%s her_to_mark=%.1f final_start=%s" % [_day, _pr_calls.size(), control, offered_n, same, ",".join(detail), _pr_mark, last["her"], _her.distance_to(_pr_mark) if _pr_mark != Vector2.INF else -1.0, last["start"]])
++
++func _print_lap(what: String, fields: Dictionary) -> void:
++	var parts: Array[String] = []
++	for key: String in fields:
++		parts.append("%s=%.2f" % [key, float(fields[key]) / 1000.0])
++	print("LAP %s day=%d %s" % [what, _day, " ".join(parts)])
++
+ func _clear() -> void:
+ 	if _contact and is_instance_valid(_contact):
+ 		_contact.queue_free()
