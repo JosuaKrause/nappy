@@ -2386,7 +2386,8 @@ rather than smuggled in.
 - **Garbage sacks.** Alleys carry sacks from the curve's own first day; building fronts a couple
   of days after that — the city's services failing in the back streets before they fail on the
   ones she actually shops on. A single sack is a `Prop` with a `GroundShape` for its shadow and no
-  body, drawn exactly like a bollard; a heaped pile is the same, also with no body — whether a pile
+  body, drawn exactly like a bollard; a heaped pile is the same, also with no body, and one leaning on a side wall has its far part
+  behind the building's corner — whether a pile
   that narrows an alley should obstruct her is a decision for when one is actually seen standing in
   an alley she has to use, not before. The mouse in the alley (`alley_mouse`) prefers a tile beside
   a standing pile once both exist, as extra copies in the scheduler's own candidate roll rather

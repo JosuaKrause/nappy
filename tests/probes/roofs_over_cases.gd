@@ -33,8 +33,6 @@ extends Node
 ##   take, `danger` beside those that can end the day or drive into her (`rows.txt`): placed, its feet stand at a tile's centre, 16px from a lot;
 ##   moving, they come as near a wall as its body reaches, and no nearer.
 
-const CHASERS: Array[String] = ["door_guard", "robber_giving_chase", "van_guard_giving_chase",
-	"policeman_giving_chase", "guardsman_giving_chase", "masked_pursuer"]
 const GROUPS: Array[StringName] = [&"crowd", &"events"]
 const PERSON := &"events/neighbor_side"
 const LORRY := &"events/army_truck"
@@ -592,14 +590,12 @@ func _report_the_census() -> void:
 		_report.append("%-34s never met" % id)
 	_write("census.txt", _report)
 
-## The rows of the catalogue, the men who step out of something, and the kinds of prop no spot of this
-## run had any of.
+## The rows of the catalogue and the kinds of prop no spot of this run had any of.
 func _never_met() -> PackedStringArray:
 	var missing := PackedStringArray()
-	var ids: Array[String] = CHASERS.duplicate()
+	var ids: Array[String] = []
 	for row in CatalogueRows.every():
-		if not ids.has(row.id()):
-			ids.append(row.id())
+		ids.append(row.id())
 	ids.sort()
 	for id in ids:
 		if not _met.has("event " + id) and not _met.has("event " + id + " waiting"):
@@ -622,11 +618,7 @@ func _row_of_a_slice(slice: Node2D) -> String:
 # ------------------------------------------------------------------- rows ---
 
 func _list_the_rows() -> void:
-	var rows := CatalogueRows.every()
-	# The men who step out of something and come for her are no day's own rows.
-	for id: String in CHASERS:
-		rows.append(Shipped.rows().by_id(id))
-	for row in rows:
+	for row in CatalogueRows.every():
 		var line := "%-22s %-6s" % [row.id(), "danger" if row.ends_the_day() or row.drives() else ""]
 		for vertical: bool in [false, true]:
 			var box := EventFootprints.drawn_box_of(row, vertical)
