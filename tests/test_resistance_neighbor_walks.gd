@@ -3,7 +3,24 @@ extends "res://tests/resistance_rig.gd"
 ##
 ## **A real city, for a stated reason**: whether a walk is clear of a body is a question about what
 ## the units of a generated city drew round the doorstep and along the walk, which a drawn map and a
-## fake manager do not hold. Every case builds one city per seed in a run of its own
+## fake manager do not hold. **What a drawn map (`DrawnStreetMap`) lacks** is what every case here needs:
+## the power station and its door (`CityMap.power_station_door_tiles()`, which the morning neighbor walks
+## to), the day the generator plans and the units the day's start draws round her door and along the
+## walk (`EventManager.draw_round_her_start()`), and the day-9 region plan with its checkpoint doors, so
+## each case runs the director's own dawn on a generated city.
+##
+## **No case here is a measurement**: each asks an exact rule of every city it walks and fails on any one
+## that breaks it (every list a case collects must be empty: a walk stopped by a body, a neighbor never
+## sent, a walk that ends short, a tile of carriageway where sidewalks reach the door), and none counts a
+## share, a density or a spread, so none leaves for a probe. The counts of cities (`CITIES`,
+## `MORNING_CITIES`, the cities of a case) are sample sizes and not floors: a city that draws no body across
+## the way has nothing to fail on, which is why `CITIES` is large enough to include some.
+## **Lists of cities that stay pinned, and why**: `ROAD_CASES`, the seeds `[1, 2, 4]` of the hut case and
+## `[15, 19, 25, 28, 30]` of the day-9 case are cities the generator lays a body on a door tile, a hut on the
+## way or an alley mouth's guard beside it, and the drawn map holds none of those, so no hand-drawn
+## replacement exists here. A seed of these that fails is investigated and never swapped; the hut case's
+## `held_at_a_corridor_hut > 0` is the one check that the day-9 seeds still lay what they were kept for.
+## Every case builds one city per seed in a run of its own
 ## (`_build_city_in_a_new_run()`) and starts the day the way `DayDirector` does: the day planned, the
 ## resistance's dawn (`ResistanceDirector.start_day()`, which sets the morning neighbor out), then the
 ## units round her door drawn before the clock runs (`EventManager.draw_round_her_start()`) and the
