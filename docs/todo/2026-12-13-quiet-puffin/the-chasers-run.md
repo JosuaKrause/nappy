@@ -10,4 +10,4 @@
 
 **Before it lands:** what the added pictures cost in graphics memory, and a run of the game.
 
-*Proposed, not asked for:* one figure a pull request, the policeman first, his model shared with his walk (teal-osprey, soldiers and police walk the library's walk).
+*Proposed, not asked for:* one figure a pull request, the policeman first. This entry and teal-osprey's item on his walk (soldiers and police walk the library's walk) need the same model and neither waits for the other: whichever is built first makes it, and the second uses it.

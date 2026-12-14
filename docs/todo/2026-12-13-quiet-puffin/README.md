@@ -9,8 +9,8 @@ after: 2026-12-13-speckled-magpie
 - Every person who chases her on foot is drawn from a model and runs the library's run while the chase lasts: the policeman and the guardsman who give chase, the thief a handed-over task sets on her, the guard of the van's task, the guard who leaves a roadblock and the masked man on the escape's stairs.
 - The player's own run is golden-magpie's (the parents and the stroller are modelled in Blender and redrawn).
 - The look is the one the player set for all of it, direct quote: "I want to retain our current general art style but based on better models" (inbox #2201 in bouncy-hedgehog).
-- The library's legs lift no higher than the coat or jacket over them allows: of its walk the player said "the legs clip through the shirt in the quaternius version maybe don't lift the legs as high" (inbox #2197 in bouncy-hedgehog).
+- "Chasing people" may mean the people who chase her or anybody who runs in a chase. Both are covered: the thief the police are after and the policeman behind him, who run past her and do not chase her, take the same run.
 
 **Items.** [the-chasers-run.md](the-chasers-run.md).
 
-**Proposed, not asked for:** the band; and that the thief who flees and the policeman after him, the pair who run past her and do not chase her, take the same run.
+**Proposed, not asked for:** the band; and that the run's legs lift no higher than the coat or jacket over them allows, as the player asked of the same library's walk: "the legs clip through the shirt in the quaternius version maybe don't lift the legs as high" (inbox #2197 in bouncy-hedgehog).
