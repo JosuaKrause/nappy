@@ -8,8 +8,10 @@ anything faster is the phone's to say, and the phone was not measured.
 **What the phone is asked for.** The closed entry asked for the frame record on the phone's web page
 as well as the desktop's; the player dropped only the USB browser trace ("the frame record is enough",
 tiny-lark #931), so the phone's frame record stays asked for. The comparison is made on one build, so
-that nothing but the shadow page differs: `/rc/` (`main`) carries a switch, `polygonshadows`, that draws
-every shadow the page draws (hers, the pram's, the crowd's, the props', the signal heads', the closure causes', the cordon officers' and the events') the old way, as polygons inside each one's own drawing. On the
+that nothing but the shadows differs: `/rc/` (`main`) carries a switch, `polygonshadows`, that draws
+every shadow the page draws (hers, the pram's, the crowd's, the props', the signal heads', the closure causes', the cordon officers' and the events') the old way, as polygons inside each one's own drawing. The
+crowd's people and cars then also have the old ovals in place of their long shadows, so the two records compare
+the shadows as they are now with the old way as a whole. On the
 phone open `/rc/?debug=1&framerecord=1&seed=4242&day=2`, walk a stretch (the arterial, north, a little
 over a minute) and press `save frames`; then open `/rc/?debug=1&framerecord=1&polygonshadows=1&seed=4242&day=2`,
 walk the same stretch and press `save frames` again. Two records, one per reading, the same build,

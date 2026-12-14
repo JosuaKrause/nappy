@@ -8,6 +8,6 @@
 
 **The questions a run answers.** Is the length right, half a person's height to the west and half to the south, and is the darkness? Can the mix be lived with for now: the mother, the stroller, the police and the stalls keep their ovals until they are modelled?
 
-And where two people's shadows lie over each other, is the darker patch fine, as it is built (a)? It can be kept as dark as one shadow (b), at the price of hard edges and of a copy of the whole screen in every frame, which was not measured on a phone.
+And where two people's shadows lie over each other, is the darker patch fine, as it is built (a)? It can be kept as dark as one shadow (b), at the price of hard edges and of a copy of the whole screen in every frame, which was not measured on a phone. With (b) a shadow that lies inside a building's is still as dark as it is now, so that darker patch stays.
 
 ![Two people one behind the other: the darker patch, and without it](../evidence/coral-hedgehog-long-shadows-2026-12-14/overlap.png)

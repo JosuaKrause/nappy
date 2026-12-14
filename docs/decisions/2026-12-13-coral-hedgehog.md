@@ -16,6 +16,8 @@ The whole entry, pull request #2229. The player, asked which shadow the modelled
 - One walk's shadows for both walks: 7 to 63 of about 300 pixels are wrong, and the legs do not match their shadow.
 - No darker patch where two shadows overlap, by a shader over a copy of the screen: it works between people and cars, copies the whole screen once a frame, makes the edges hard, and does not help inside a building's shadow. It is shown beside the built one for the player to choose.
 
+**This settles a question of the review item silver-egret**, whether the player wants a picture of its own for each object's shadow where the ovals read wrong, the second of the two ways they named (minty-hedgehog #423): the words above ask for such pictures, beginning with what is modelled. The question is gone from that item; its others stay for the vehicles that keep the ovals.
+
 **Open to the player's overturn:** the length above all, the darkness, the darker patch under two people, the mix with the ovals until the rest are modelled, shadows of their own for each walk, and the park's grown-ups.
 
 **Evidence:** `docs/evidence/coral-hedgehog-long-shadows-2026-12-14/`.
