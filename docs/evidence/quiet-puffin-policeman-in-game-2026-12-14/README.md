@@ -14,7 +14,7 @@ measured. Two officers are the most the game shows at once, so more than two wer
 drawn under a virtual display by the computer's own graphics card.
 
 **What it was made from.** Before: commit `272b8ea58767db70a09a6f8cb0fcf28eaf87cfce` of `main`. After: commit
-`31fb36075d0805a0b2dee70de4056a7486fb04b7`, which stays reachable as part of `refs/pull/PULL/head`.
+`31fb36075d0805a0b2dee70de4056a7486fb04b7`, which stays reachable as part of `refs/pull/2263/head`.
 
 ## What is in the folder
 
