@@ -161,7 +161,7 @@ class Merged(Settled):
     """The same fire from the pictures `merged.py` put together: one for a window, strips for the smoke, and one each for
     the fire on the roof and what burns on the ground floor."""
 
-    STRIP, COLUMN = 160, 80
+    STRIP, COLUMN, NARROWEST = 160, 80, 48
     # How far up a strip's foot is in its picture, how far it leans for each pixel up, and how far its end fades.
     LEAN, FADE, END = 0.22, 14, 40
 
@@ -170,21 +170,39 @@ class Merged(Settled):
         self.layout = json.loads((folder / "layout.json").read_text(encoding="utf-8"))
 
     def stretches(self, front, burns):
-        """Where the smoke stands along the wall's head, from where to where: always whole columns of the strip, so that its
-        ends fall between two. What burns on the roof has its own smoke, and the strip leaves it room."""
+        """Where the smoke stands along the wall's head, from where to where, and at which column of the strip it begins.
+
+        Beside what burns on the roof, which has its own smoke, stand as many columns as come nearest to the room there
+        is, the outer ones cut where they do not fit. Where neither side has room for a narrow one, a column stands at
+        the wall's end that is farther from the fire and runs on behind it, so no front burns without smoke over its
+        wall."""
         first, last = front.west, front.west + front.cols * TILE - 14
         ends = [first, *(end for x, _y in burns for end in (x - 34, x + 26)), last]
+        sides = [(a, b) for a, b in zip(ends[::2], ends[1::2], strict=True) if b - a >= self.NARROWEST]
+        if not sides:
+            wide = min(self.COLUMN, last - first)
+            sides = [(first, first + wide) if 2 * burns[0][0] >= first + last else (last - wide, last)]
         found = []
-        for a, b in zip(ends[::2], ends[1::2], strict=True):
-            long = math.floor((b - a) / self.COLUMN + 0.25) * self.COLUMN
-            if long:
-                found.append(((a + b - long) / 2, (a + b + long) / 2))
+        for a, b in sides:
+            columns = max(1, round((b - a) / self.COLUMN))
+            long = min(b - a, columns * self.COLUMN)
+            west, cut = (a + b - long) / 2, (columns * self.COLUMN - long) / 2
+            # Two columns to a piece, each piece at another picture of the loop, so that no two columns roll in step.
+            for k in range(0, columns, 2):
+                start = west + (k * self.COLUMN - cut if k else 0)
+                end = west + (min(long, (k + 2) * self.COLUMN - cut) if k + 2 < columns else long)
+                turn = self.COLUMN * (len(found) % 2) + (0 if k else cut)
+                # Where two pieces meet, each runs on until the other is there in full.
+                before, after = self.FADE if k else 0, self.FADE if k + 2 < columns else 0
+                found.append((start - before, end + after, turn - before))
         return found
 
     def columns(self, front, burns):
         """Places in the smoke, for the check that it moves."""
         along = [
-            (x, front.head() + 4) for a, b in self.stretches(front, burns) for x in range(int(a) + 40, int(b) - 20, 80)
+            (x, front.head() + 4)
+            for a, b, _turn in self.stretches(front, burns)
+            for x in range(int(a) + 25, int(b) - 20, 80)
         ]
         return along + [(x + 10, y - 24) for x, y in burns]
 
@@ -193,9 +211,9 @@ class Merged(Settled):
         end fades along the smoke's lean, which a polygon does with a color at each corner."""
         (_wide, high), (_x, foot) = self.layout["smoke"]
         made, over = picture(self.merged, f"smoke_{frame}"), math.ceil(self.LEAN * foot)
-        west, east = round(west), round(east)
+        west, east, turn = round(west), round(east), round(turn)
         cuts = {west, min(west + self.END, east), max(west, east - self.END + over), east + over}
-        cuts |= {x for x in range(west - turn, east + over, self.STRIP) if west < x}
+        cuts |= {x for x in range(west - turn - self.STRIP, east + over, self.STRIP) if west < x}
         cuts = sorted(cuts)
         for a, b in zip(cuts[:-1], cuts[1:], strict=True):
             start = (a - west + turn) % self.STRIP
@@ -215,8 +233,8 @@ class Merged(Settled):
 
         burns = self.burns(front)
         if "smoke" in only:
-            for n, (west, east) in enumerate(self.stretches(front, burns)):
-                for made, (x, _y), foot in self.smoke(west, east, self.COLUMN * n, (step // 2 + 3 * n) % FRAMES):
+            for n, (west, east, turn) in enumerate(self.stretches(front, burns)):
+                for made, (x, _y), foot in self.smoke(west, east, turn, (step // 2 + 3 * n) % FRAMES):
                     kit.stand(scene, made, (x, front.head() + 4), foot)
                     drawn_now += 1
         for n, at_roof in enumerate(burns if "roof" in only else ()):
@@ -283,19 +301,50 @@ def whole(found):
     return all(found[f"at a {name}'s edge"] <= found[f"inside a {name}"] for name in ("tile", "floor"))
 
 
-def joined(fire, tiles=22):
-    """The largest step between two columns of smoke beside each other, where two pieces of it meet and elsewhere."""
-    at, inside = 0.0, 0.0
+def joined(fire, cols=22):
+    """The largest step between two columns of pixels of the smoke beside each other, at the edges of its pieces and
+    elsewhere, along the widest front."""
+    at, inside, high = 0.0, 0.0, fire.layout["smoke"][0][1]
     for n in range(FRAMES):
-        page, edges = Image.new("RGBA", (tiles * TILE, fire.layout["smoke"][0][1]), FLAT), set()
-        for made, (x, _y), _foot in fire.smoke(0, tiles * TILE - 40, 0, n):
-            page.alpha_composite(made, (x, 0))
-            edges.add(x - 1)
+        page, edges = Image.new("RGBA", (cols * TILE + 40, high), FLAT), set()
+        for k, (west, east, turn) in enumerate(fire.stretches(Front(0, 200, cols, 4, 4), [])):
+            for made, (x, _y), _foot in fire.smoke(west, east, turn, (n + 3 * k) % FRAMES):
+                page.alpha_composite(made, (x, 0))
+                edges |= {x - 1, x + made.width - 1}
         seen = np.asarray(page.convert("RGB"), float)
         step = np.abs(np.diff(seen, axis=1)).max(axis=2).max(axis=0)
-        at = max(at, *(float(step[k]) for k in edges if k >= 0))
+        at = max(at, *(float(step[k]) for k in edges if 0 <= k < len(step)))
         inside = max(inside, *(float(step[k]) for k in range(len(step)) if k not in edges))
-    return {"where two pieces meet": at, "inside a piece": inside}
+    return {"at a piece's edge": at, "inside a piece": inside}
+
+
+def smoking(fire):
+    """For a front of every width, without a fire on the roof and with one at three places: how many pixels of the wall's
+    head lie under dark smoke, the roof fire's own not counted, the fewest in any picture of the loop, and how far the
+    smoke passes the wall's east end at any strength."""
+    fewest, past = {}, {"the smoke over the wall": {}, "the roof fire's own, in the middle": {}}
+    for cols in range(2, 23):
+        for words, spots in (
+            ("no fire on the roof", ()),
+            ("west of the middle", ((-cols * 6, 34),)),
+            ("in the middle", ((0, 34),)),
+            ("east of the middle", ((cols * 6, 34),)),
+        ):
+            front, east = Front(100, 300, cols, 3, 4, spots=spots), 100 + cols * TILE
+            for n in range(0, 2 * FRAMES, 2):
+                seen = {}
+                for part in ("smoke", "roof"):
+                    page = Image.new("RGBA", ((200 + cols * TILE) * ZOOM, 320 * ZOOM))
+                    fire.draw(page, front, n * TICK / 1000, only=(part,))
+                    seen[part] = np.asarray(page.getchannel("A"))[::ZOOM, ::ZOOM]
+                under = int((seen["smoke"][front.head() - 20 : front.head()].max(axis=0) > 180).sum())
+                fewest.setdefault(words, {}).setdefault(cols, under)
+                fewest[words][cols] = min(fewest[words][cols], under)
+                for part, name in zip(seen, past, strict=True):
+                    side = np.flatnonzero(seen[part].any(axis=0))
+                    if len(side) and (part == "smoke" or words == "in the middle"):
+                        past[name][cols] = max(past[name].get(cols, 0), int(side.max()) + 1 - east)
+    return {"of the wall's head under smoke, by the front's width in tiles": fewest, "past the east end": past}
 
 
 def rims(folder, names):
@@ -488,8 +537,12 @@ def main():
         if whole(table[words]) == (one is first):
             raise SystemExit(f"{words}: {table[words]}")
     table["the smoke, where its pieces meet"] = found = joined(burning)
-    if found["where two pieces meet"] > found["inside a piece"]:
+    if found["at a piece's edge"] > found["inside a piece"]:
         raise SystemExit(f"the smoke has a seam: {found}")
+    numbers["the smoke on a front of every width, in the game's pixels"] = found = smoking(burning)
+    for words, by in found["of the wall's head under smoke, by the front's width in tiles"].items():
+        if min(by.values()) < 24:
+            raise SystemExit(f"a front burns without smoke over its wall, {words}: {by}")
     numbers["the strongest pixel on a picture's own rim, of 255"] = {
         "the light": rims(options.parts, ["light_narrow", "light_wide"]),
         "the window's soot": rims(options.parts, ["window_back"]),
@@ -574,7 +627,7 @@ def main():
         (222, lambda s: kit.Mother().draw(s, (300, 216), 20.0)),
     ])  # fmt: skip
     compose.in_a_row(
-        out / "widest-front.png",
+        out / "widest-front-2.png",
         [
             ("1: every layer drawn apart", long.at(apart(), 0.4, (0, 0, 640, 250))),
             ("2: merged beforehand", long.at(burning, 0.4, (0, 0, 640, 250))),
@@ -628,6 +681,17 @@ def main():
         across=2,
     )
 
+    # Short fronts with the roof burning, where no column has room beside its fire.
+    panels = []
+    for cols in (4, 5, 2):
+        one = Front(west=TILE // 2, foot=8 * TILE, cols=cols, wall=3, roof=4, paint="rust", door=1, spots=((-6, 34),))
+        place = compose.Place(town, truck, one, (6 * TILE, 9 * TILE), lambda _x, _y: "sidewalk", lambda _truck: [])
+        for words, said in ((apart(), "every layer apart"), (burning, "merged")):
+            panels.append((f"{len(panels) + 1}: {cols} tiles, {said}", place.at(words, 0.4, (0, 30, 192, 280))))
+    compose.in_a_row(out / "short-fronts.png", panels, across=2)
+
+    compose.clip(out / "clip-widest-apart.webp", long, apart(), (200, 0, 640, 124), TICK)
+    compose.clip(out / "clip-widest.webp", long, burning, (200, 0, 640, 124), TICK)
     box = (184, 0, 456, 264)
     compose.clip(out / "clip-2.webp", street, burning, box, TICK)
     beside(out / "clip-merged.webp", street, (apart(), burning), (184, 0, 456, 170))
