@@ -18,11 +18,12 @@ extends "res://tests/events_shared_city.gd"
 ## dawn the city's mast sites (the record minty-quail-amber-elk). Four cases ask the rows alone and
 ## build no city (`_test_successors_resolve`, `_test_sighted_successors_resolve`,
 ## `_test_fire_truck_is_never_scheduled` and the fire engine's warning), and the spoiler case
-## (`_test_a_spoiler_on_a_route_stands_beside_it`) plans on a drawn street map. Three checks build
-## cities for a reason of their own: the closed-streets day
-## (`_test_a_scar_cutting_the_clean_calm_area_off_is_not_stood`) is the integration check of day
-## 12's route to a clean calm area other than the swing's, on a real day planned through
-## `build_day()`, with the day's calm areas made the way `DayPlanner` makes them
+## (`_test_a_spoiler_on_a_route_stands_beside_it`) plans on a drawn street map, as does the
+## closed-streets day. Two checks build cities for a reason of their own: the closed-streets day
+## (`_test_a_scar_cutting_the_clean_calm_area_off_is_not_stood`) is the check of day
+## 12's route to a clean calm area other than the swing's, on a drawn city of her home, the
+## swing's park and two parks besides (`_the_choice_city()`), planned through
+## `GameDawn`, with the day's calm areas made the way `DayPlanner` makes them
 ## (`CalmAreas.of()` from the day and its target, which is where the swing's park is set aside);
 ## and the retried day and the taught run (`_test_a_retried_day_is_the_same_day`,
 ## `_test_the_run_is_always_taught`, moved in from the pursuit suite for the dawn's group to
@@ -32,7 +33,7 @@ extends "res://tests/events_shared_city.gd"
 ## the dawn leaves for her walk to site, day 3's fire and the poster crews, is asked on the shared
 ## city's days and on a city of the crews' own, made once for the case.
 ##
-## **Why these cases keep generated cities.** Each asks what a planned day or run holds (its mix,
+## **Why these cases keep generated cities**. Each asks what a planned day or run holds (its mix,
 ## its spacing, what a run spends, what a calm area is left, which alleys a robbery avoids, whether
 ## a row past its teaching day is placed on a tile), and the answer depends on the whole street
 ## network the generator makes; a hand-drawn few streets would hold a smaller claim, so none was
@@ -837,15 +838,8 @@ func _test_a_roadblock_leaves_no_section_within_its_spacing_offered(t: TestRunne
 	t.check(near_after == 0, "once it stands, none within %.0fpx of it is (%d)"
 			% [EventScheduler.EVENT_SPACING_SAME, near_after])
 
-## The city, and the seed of the day's draw, for the test below. The case is live by construction:
-## the body that cuts the clean area off is stood there by hand (`_CUTTING_BODY`), so the city and the
-## draw only have to give the area she used a row that spoils it, which the test's guard checks. If it
-## trips because the catalogue, the planner or the tuning moved, pin another draw seed that passes.
-## The city holds the case when its two other calm areas and the swing's have streets of their own
-## and the cutting body's street is the clean area's alone: a minority of cities do (11 of 40 seeds sampled).
-const _CHOICE_CITY_SEED := 4
-## The drawn city of that case: her home on one block, the swing's park three blocks north of it, a
-## park she has used to its west and a park she has not to its east.
+## The drawn city of the scar case: her home on one block, the swing's park three blocks north of
+## it, a park she has used to its west and a park she has not to its east.
 const _CHOICE_HOME := Vector2i(5, 5)
 const _CHOICE_SWING := Vector2i(5, 2)
 const _CHOICE_USED := Vector2i(2, 5)
@@ -864,7 +858,12 @@ static func _the_choice_city() -> CityMap:
 	state.begin_day(map.plans_by_block(), DrawnStreetMap.SWING_DAY)
 	map.repaint(state)
 	return map
-const _CHOICE_DRAW_SEED := 3855935566
+
+## The seed of the day's draw for the cases below: the dawn's stream seed, which no case's result
+## depends on (the guards of the first say the day's roll spoils the area she used, and a seed under
+## which they trip is the game's to investigate, never one to swap). The first case's city is drawn
+## (`_the_choice_city()`), so no city is searched for.
+const _DRAW_SEED := 3855935566
 ## The body stood on the clean area's one way in: a burst water main, whose body reaches 96px each
 ## way from the middle of the street, across its 192px. Stood through the run's scars, the one way a
 ## day stands a catalogue body on a spot of the caller's choosing (`DawnContext.scars()`).
@@ -945,7 +944,7 @@ func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) ->
 	var scars: Array[Dictionary] = [{"id": _CUTTING_BODY, "position": cutting.placed_at(),
 			"since_day": day - 1}]
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _CHOICE_DRAW_SEED
+	rng.seed = _DRAW_SEED
 	var consumed: Array[String] = []
 	var events := GameDawn.of(DaySpec.for_day(day), rng, map) \
 			.masts(sites).calm(calm).spent(consumed) \
@@ -1022,7 +1021,7 @@ func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 	var calm := CalmAreas.of(map, [_USED_PARK] as Array[Vector2i])
 	var lines: Array[String] = []
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _CHOICE_DRAW_SEED
+	rng.seed = _DRAW_SEED
 	var consumed: Array[String] = []
 	var events := GameDawn.of(DaySpec.for_day(_SPOILER_DAY), rng, map).calm(calm) \
 			.masts([] as Array[MastSites.Site]).spent(consumed).on(_Walk.new(route)) \
