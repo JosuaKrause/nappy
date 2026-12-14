@@ -15,6 +15,7 @@ extends "res://tests/resistance_rig.gd"
 ## share, a density or a spread, so none leaves for a probe. The counts of cities (`CITIES`,
 ## `MORNING_CITIES`, the cities of a case) are sample sizes and not floors: a city that draws no body across
 ## the way has nothing to fail on, which is why `CITIES` is large enough to include some.
+##
 ## **Lists of cities that stay pinned, and why**: `ROAD_CASES`, the seeds `[1, 2, 4]` of the hut case and
 ## `[15, 19, 25, 28, 30]` of the day-9 case are cities the generator lays a body on a door tile, a hut on the
 ## way or an alley mouth's guard beside it, and the drawn map holds none of those, so no hand-drawn
