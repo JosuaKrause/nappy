@@ -279,7 +279,7 @@ func _picture_key() -> Vector4i:
 	return Vector4i(
 			flags,
 			sector + 8 * caret + 32 * _protest_pose() + 320 * turn + BESIDE_STEP * beside,
-			roundi(current_bob() * BOB_STEPS_PER_PX),
+			_step_in_key(),
 			roundi(swell * SWELL_STEPS))
 
 ## What a look that draws something beside its figure, somewhere that moves by the ground it covers, adds
@@ -288,6 +288,11 @@ func _picture_key() -> Vector4i:
 ## the key's `y`, above everything `y` already carries (`BESIDE_STEP`).
 func _beside_the_figure(_view: String, _mirrored: bool) -> int:
 	return 0
+
+## What the ground the event has covered has brought its figure to, for the key: the lift of its bob, in
+## `BOB_STEPS_PER_PX`. A look whose figure walks in pictures answers which of them it is in.
+func _step_in_key() -> int:
+	return roundi(current_bob() * BOB_STEPS_PER_PX)
 
 ## What one step of `_beside_the_figure()` is worth in the key's `y`: above the largest `turn`
 ## (359 * 320) plus the sector, the caret and the protest pose below it.
@@ -428,6 +433,24 @@ func _put_down_shadow(canvas: CanvasItem, ovals: Array[Rect2],
 			_drawer.fill_shadow(canvas, GroundShape.oval_outline(oval))
 	for outline in polygons:
 		_drawer.fill_shadow(canvas, outline)
+
+## Draws `figure` on `canvas` in `pose`, facing `sector` after `ground` px, with the ground he stands on at
+## `at`. **Never lifted by the event's bob**, which the canvas carries and this takes off again: his feet
+## are in his pictures.
+func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
+		sector: int, ground: float, at := Vector2.ZERO) -> void:
+	_drawer.stand(canvas, figure.picture(pose, sector, ground),
+			at - Vector2(0.0, current_bob()) + figure.foot())
+
+## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,
+## cast to the event's shadow node. Where the event has none (`--polygon-shadows`) or the canvas is not its
+## own, its body shadow, since a rendered shadow is on the shadow page alone; nothing on the halo's canvas.
+func _cast_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
+		sector: int, ground: float, at := Vector2.ZERO) -> void:
+	if _shadow == null or canvas != event:
+		_draw_body_shadow(canvas, at - Vector2(0.0, current_bob()))
+		return
+	figure.cast_on(_shadow, pose, sector, ground, at)
 
 ## This row's own body shadow: one `GroundShape` shadow per solid piece, at the piece's own offset
 ## along the spread axis (the pieces of its stance, laid out once, and
@@ -608,7 +631,8 @@ func mark_rect() -> Rect2:
 ## every picture its look can draw, since which view is drawn turns with its heading), its shadow at
 ## its feet, its danger caret as `_draw_mark()` would draw it now (`mark_rect()`, which asks the
 ## event's own projection of her), and a picture that reaches past its footprint (`_front_box()`, a
-## street fire's whole burning front and smoke). What `tests/test_no_pop_in.gd` checks against the
+## street fire's whole burning front and smoke). **A long shadow is left out**: it reaches past whoever
+## casts it and siting leaves it out too (`EventFootprints.footprint_of()`). What `tests/test_no_pop_in.gd` checks against the
 ## view on a thing's first frame: the caret is measured from the drawing's own numbers, not from
 ## `EventFootprints.footprint_of()`'s worst case, so a footprint that leaves it out fails there.
 ##
@@ -623,7 +647,10 @@ func mark_rect() -> Rect2:
 ## pieces (`_drawn_reach()`, `mark_rect()`).
 func drawn_rect_now() -> Rect2:
 	var rect := event.drawn_box()
-	for picture in EventPictures.family_sources(_look.picture()):
+	var figure := EventPictures.modelled(_look.picture())
+	if figure != null:
+		rect = rect.merge(figure.box())
+	for picture in EventPictures.hand_drawn_sources(_look.picture()):
 		var size := EventPictures.native_size(picture)
 		if size.x > 0.0 and size.y > 0.0:
 			rect = rect.merge(Rect2(-size.x * 0.5, -size.y, size.x, size.y))

@@ -23,7 +23,10 @@ static func box_of(row: EventDef) -> Rect2:
 	var icon := EventPictures.icon_for(row.picture())
 	if icon.is_empty():
 		return Rect2()
-	return _standing_box(row.picture(), EventPictures.native_size(icon))
+	var size := EventPictures.native_size(icon)
+	if EventPictures.modelled(row.picture()) != null:
+		size = EventPictures.MODELLED_FIGURE_SITED_AS
+	return _standing_box(row.picture(), size)
 
 ## The box a picture of `look` of `size` fills at the origin: on its feet, bottom-centre, or
 ## round its middle for a look whose picture is registered there (the crater, a hole rather than a
@@ -89,8 +92,7 @@ static func footprint_of(row: EventDef) -> Rect2:
 static func _own_footprint_of(row: EventDef) -> Rect2:
 	var box := Rect2()
 	var any := false
-	for picture in EventPictures.family_sources(row.picture()):
-		var size := EventPictures.native_size(picture)
+	for size in EventPictures.siting_sizes(row.picture()):
 		if size.x <= 0.0 or size.y <= 0.0:
 			continue
 		var one := _standing_box(row.picture(), size)

@@ -1375,7 +1375,7 @@ func _schoolchildren() -> EventDef:
 ## first act; probably later in the act; is used to establish law enforcement as helpers which is
 ## then overturned in the next act)")*. The one time in the run the police are seen doing what
 ## police are for: from day 4 the same man, in the same pictures and at the same run, comes after
-## her when she tears a poster (`EventPictures.POLICEMAN_LUNGING_BY_VIEW`).
+## her when she tears a poster.
 ##
 ## **Day 3 alone, the act's last day**, the day before the patrols appear: "probably later in the
 ## act" read as its end. One marble of her route's bag at most once a day, and **ensured** by a rig
@@ -2605,7 +2605,7 @@ func _van_guard_giving_chase() -> EventDef:
 ## half-second badge, arriving already chasing with no closing in, a chase that does not give up on
 ## a walker within `Tuning.PURSUIT_TIME` and that running shakes off). **His catch ends the day**
 ## (merry-stork). What differs is the picture, `EventDef.Look.POLICEMAN_GIVING_CHASE`
-## (`art/events/policeman_*`, the robber's set one for one), and his line when he catches her.
+## (`art/illustrated/policeman/`), and his line when he catches her.
 ##
 ## **Through day 8 only**: from day 9 the same pursuit is a guardsman (`_guardsman_giving_chase()`,
 ## `on_foot_on()`).

@@ -2484,6 +2484,10 @@ func pursues() -> bool:
 func is_after_a_passer_by() -> bool:
 	return _def.is_after_a_passer_by()
 
+## Whether this man is reaching her: charging and within his lunge of her (`EventPursuit.is_at_her()`).
+func is_at_her() -> bool:
+	return _composed.pursuit() != null and _composed.pursuit().is_at_her()
+
 ## Whether this man holds a passer-by he took (`EventGrab`): from the frame the crowd gives the walker up
 ## until he goes in at the van's door. He is drawn gripping them and they beside him
 ## (`HeldPasserByLook`).

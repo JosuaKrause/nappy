@@ -202,6 +202,17 @@ func pause_a_held_notice(delta: float) -> void:
 	if _figure.place().distance_to(her) < _figure.charge_radius():
 		_figure.hold_the_notice(delta)
 
+## **Whether he is at her**: coming for her, his notice over, and within his lunge of her
+## (`EventDef.standoff_reach()`, 38px from a man on foot, 12 outside his catch). It decides nothing: it is
+## what a man drawn running is drawn reaching for her by (`PursuerLook`). Never of a man who comes for a
+## passer-by.
+func is_at_her() -> bool:
+	var her: Vector2 = _where.at()
+	return _grab == null and her != Vector2.INF \
+			and not (_figure.is_waiting() or _figure.is_telegraphing() or _figure.is_gone()
+					or _figure.is_on_its_way_out() or _on_foot.has_stopped_her()) \
+			and _figure.place().distance_to(her) <= _row.standoff_reach()
+
 ## Forgets how long she has been running from it (`_outrun_for`), so it does not give up yet: a
 ## scene recipe's relentless pursuer, through its event (`EventInstance.forget_her_run()`).
 func forget_her_run() -> void:
