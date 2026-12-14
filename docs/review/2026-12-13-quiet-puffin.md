@@ -16,9 +16,9 @@ Then look at him standing, and with his palm raised to stop her, lunging at her 
 
 ![His other poses in the eight directions, today's above](../evidence/quiet-puffin-blender-policeman-2026-12-14/poses.png)
 
-His baton is in his left hand while he runs. When he lunges south-east, west or north-west he holds it in the right, so that the hand that reaches for her is seen, and the baton jumps from one hand to the other as the lunge begins. Today it stays in his left. Is that fine, or should it stay in one hand, with the reaching arm half hidden in those three directions?
+His baton is in his left hand while he runs. When he lunges south-east, west or north-west he holds it in the right, so that the hand that reaches for her is seen, and the baton jumps from one hand to the other as the lunge begins. Today it does not jump, since he runs in the lunge's own picture; it changes sides only as he turns from east to west. Is that fine, or should it stay in one hand, with the reaching arm half hidden in those three directions?
 
-Then his walk, the library's, the one that looks a bit like a march. It is shown at the pace of the officers who close the park on day 12, who today slide along standing.
+Then his walk, the library's, the one that looks a bit like a march. It is shown at the pace of the officers who close the park on day 12, who today slide along in their standing picture, bobbing a little. Its weakest point: going north and south a foot that should stand still slides 19 pixels a step, nearly twice as far as in the run, and going east and west 8. Does it bother you?
 
 ![Walking east, west, south and north](../evidence/quiet-puffin-blender-policeman-2026-12-14/walk-straight.webp)
 

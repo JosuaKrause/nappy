@@ -2,7 +2,7 @@
 
 **What the player gets:** a person who comes after her runs like one, in all eight directions, in today's uniforms, clothes and style, his legs keeping time with the ground he covers.
 
-**Who they are.** Three figures, the policeman, the guard and the robber, stand behind everybody who pursues her on foot; `docs/evidence/quiet-puffin-blender-policeman-2026-12-14/README.md` lists each pursuer with the pictures he has today. The thief the police are after and the policeman behind him, who run past her and do not chase her, take the same run; that thief has pictures of his own, with what he stole in his hand. The dogs and the vehicles are not people and stay.
+**Who they are.** Three figures, the policeman, the guard and the robber, stand behind everybody who pursues her on foot; `docs/evidence/quiet-puffin-blender-policeman-2026-12-14/README.md` lists each pursuer with the pictures he has today. The thief the police are after and the policeman behind him, who run past her and do not chase her, take the same run; that thief has pictures of his own, with the red handbag he stole clamped under one arm. The dogs and the vehicles are not people and stay.
 
 **Which run.** The library has a jog and a sprint. The pursuers are faster than her walk and slower than her run; the policeman is modelled with both (the record quiet-puffin), and the player picks (the review item quiet-puffin). The guard and the robber take the one picked.
 
