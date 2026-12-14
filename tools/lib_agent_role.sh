@@ -30,9 +30,10 @@ _agent_identity_py="$_agent_role_root/tools/agent-identity.py"
 # NAPPY_AGENT_ROLE is set; runs "$@" directly, unwrapped, when it is not. `--quiet` and `--project`
 # keep `uv`'s own stdout/stderr out of the wrapped command's: without them, a warning such as
 # `VIRTUAL_ENV=... does not match the project environment path` or a first-run "Creating virtual
-# environment..." notice lands on the same stderr a caller may be parsing as JSON (land-prs.sh's
-# own `gh pr view ... 2>&1`), and `--project` also keeps the result independent of the caller's
-# current directory.
+# environment..." notice lands on the same stderr a caller shows as the wrapped command's own error
+# text (land-prs.sh's "gh pr view ... failed: ..." line), and `--project` also keeps the result
+# independent of the caller's current directory. A caller reads the wrapped command's JSON from
+# standard output alone, so that noise never reaches it.
 agent_run() {
     if [ -n "${NAPPY_AGENT_ROLE:-}" ]; then
         uv run --quiet --project "$_agent_role_root" python "$_agent_identity_py" run "$NAPPY_AGENT_ROLE" -- "$@"
