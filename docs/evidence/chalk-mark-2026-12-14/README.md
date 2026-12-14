@@ -125,15 +125,10 @@ until August 2024, when an uprising led by students overthrew it.
 - *Could ours be taken for it?* By its drawing, hardly: ours is a folded sheet of paper, straight lines, a triangle standing in a hull, no
   cabin, no oar and no pole. Both have water under them. By the idea of a boat alone, somebody who lived through it may think of it. The player has weighed this and keeps the boat.
 
-**A drinks brand's logo, the nearest drawing.** *Paper Boat* is a brand of drinks and snacks from India, by Hector Beverages. **Its logo is built as the touched mark is: a triangle over a
-hull that narrows to its foot, and a wavy line under it** ([the bottles](https://www.printweek.in/media/PWI/elephant-paperboat-range.jpg),
-[PrintWeek](https://www.printweek.in/features/paperboatsaga-24511)). The differences: theirs is three filled shapes in bright colors that do not touch, with the name under it, the rim of its hull is straight, and the foot is cut
-along the wave; ours is an open chalk outline in one color, its triangle stands in the hull, and the rim dips. **The lines are alike too**: theirs also turns up at its right end, where ours only runs further, past
-the hull. Of the four lines in `squiggles.png` the first squiggle, with its two steep humps, is the furthest from the logo, and the three calm ones, the chosen one among them, are near it. Before she touches it
-the mark has no line, and is further from the logo. A search engine lists the name as registered for drinks in the United States, and the name with
-a design in Canada; the registers' pages could not be opened, so neither is confirmed. How the likeness stands legally is a question for somebody who knows trademarks, and not answered here.
-The player was told of it, that question included, and keeps the mark as it is: "also, a paper boat is a common drawing. if someone chooses that as their logo it's a coincidence. they shouldn't choose such a common picture, then", and
-"also it's not used in the same context here" (both inbox #2296).
+**A drinks brand's logo.** *Paper Boat*, a brand of drinks and snacks from India by Hector Beverages, has a boat with waves for its logo
+([the bottles](https://www.printweek.in/media/PWI/elephant-paperboat-range.jpg), [PrintWeek](https://www.printweek.in/features/paperboatsaga-24511)). Its calm waves overlap the hull, where the mark's line stands
+under the boat and turns hasty. The player compared the two: "no that doesn't look the same at all", "their waves are more like the tidy waves and they overlap with the boat". And of a logo with such a boat:
+"also, a paper boat is a common drawing. if someone chooses that as their logo it's a coincidence. they shouldn't choose such a common picture, then", "also it's not used in the same context here" (all inbox #2296).
 
 **The far right draws a boat too, with people in it.** "Das Boot ist voll" ("the boat is full") is a slogan against refugees. It goes back to a
 Swiss minister's speech of 1942, when Switzerland turned refugees away, and the German far-right party Die Republikaner put it on election posters in the early 1990s,
@@ -162,7 +157,7 @@ trapezoid is wider at the top, theirs at the foot. Nothing else was found.
 **Searched and not found:** a boat or a ship as the sign of a militia, a terror group or a gang, or of any government but the one above; a boat painted on doors or walls
 to mark or threaten people; a paper boat in lists of hate symbols; a sign against children's safety with a boat; the far right's "Defend Europe" ship of 2017 with a boat for a sign.
 
-**The builder's reading:** no sign of hate or of violence was found that looks like the folded boat. The two to know about are the Awami League's, by its idea, and the drinks brand's, by its drawing.
+**The builder's reading:** no sign of hate or of violence was found that looks like the folded boat. The one to know about is the Awami League's, by its idea.
 
 ## What the mark touches in the game
 
