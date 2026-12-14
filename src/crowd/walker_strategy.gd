@@ -268,11 +268,12 @@ func stride_length() -> float:
 ## Overrides LaneStrategy.choose_lane.
 func choose_lane(roll: float) -> void:
 	var vertical := roll < 0.5
-	var corridor := CrowdLanes.pick_corridor_in_range(_rng, _map, vertical,
-			_field.corridor_range(vertical), false)
+	var corridors := _field.corridor_range(vertical)
+	var corridor: int
 	if _field.weighs_walkers_uniformly():
-		var corridors := _field.corridor_range(vertical)
 		corridor = _rng.randi_range(corridors.x, corridors.y)
+	else:
+		corridor = CrowdLanes.pick_corridor_in_range(_rng, _map, vertical, corridors, false)
 	var along: float = _mover.position.y if vertical else _mover.position.x
 	var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor,
 			floori(along / float(Tuning.TILE_SIZE)))
