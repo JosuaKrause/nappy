@@ -6,8 +6,8 @@ police walk the library's walk"), the policeman's part of both.
 **Claim.** Wherever the game drew a policeman on foot it draws the man modelled in Blender: standing, with
 his palm raised, running, reaching for her, walking, and holding a passer-by, with his own long shadow. In the
 same scene at the same seed the run logs before and after hold the same lines at the same times, so he is sent,
-notices, runs, gives up, catches and walks off when he did. Two of him on the screen do not show in the time
-of a frame.
+notices, runs, gives up, catches and walks off when he did. With two of him on the street no change in
+the time of a frame could be measured.
 
 **Limits.** The times are one desktop computer that was running other work; no phone and no browser was
 measured. Two officers are the most the game shows at once, so more than two were not timed. The frames are
@@ -68,7 +68,7 @@ at the swing on that day. Each was recorded on both commits. The run logs of the
 |---|---|---|
 | `chase` | 2, 5 | her second torn poster sends him; he comes into view, runs at her, gives up, walks off |
 | `caught` | 2, 5 | the same, and she only walks: he has her |
-| `van` | 1, 8 | the van's man takes a passer-by 47 px from her and walks them back |
+| `van` | 1, 8 | the van's man takes a passer-by 57 px from her and walks them back |
 | `park` | 11, 12 | she touches the swing and two officers close the park |
 | `thief` | 1, 3 | the thief and the policeman behind him run past her |
 
@@ -97,16 +97,18 @@ The bake keeps the whole canvas of every picture, its empty part too. A page of 
 pictures and be loaded at the same moment, since every page is held from startup and none is loaded while she
 plays; it would add a texture to change to in the middle of the events' drawing. So he has none.
 
-Frame time, `--frame-record` in a window of 1280×720, the two versions in turn, three runs each. `work` is the
-time of a frame without its idle part:
+Frame time, `--frame-record` in a window of 1280×720, the two versions in turn. The figure is the median, in
+ms, of a frame's time without its idle part. For the park it is taken over the frames from 14 s to 21 s of the
+scene, with both officers on the street; for the chase over the whole scene after its first 120 frames:
 
-| Scene | work, median, ms, before | after |
-|---|---|---|
-| `park`, both officers in view half the time | 12.6, 11.8, 12.0 | 16.5, 12.3, 11.9 |
-| `chase` | 24.7, 17.8, 16.7 | 18.9, 14.2, 17.2 |
+| Scene | Before | Median | After | Median |
+|---|---|---|---|---|
+| `park`, nine runs | 13.8, 11.3, 12.3, 7.4, 10.1, 10.3, 16.4, 20.6, 12.8 | 12.3 | 17.5, 12.6, 12.8, 8.6, 8.4, 8.4, 11.4, 15.4, 16.9 | 12.6 |
+| `chase`, three runs | 24.7, 17.8, 16.7 | 17.8 | 18.9, 14.2, 17.2 | 17.2 |
 
-The runs of one version differ by more than the two versions do, and the draw calls are the same (326 and 326 in
-the park, 291 and 292 in the chase).
+The computer was busy and its load moved a run by far more than the versions differ: of the nine pairs in the
+park the new version is slower in five and faster in four. A difference of a millisecond or less would not show
+here.
 
 ## Judged by eye
 

@@ -4,7 +4,7 @@ The policeman's part of two items, "The people who chase her run" (quiet-puffin)
 
 **Built.** Everybody the game drew with the policeman's pictures is the modelled man: the one a torn poster sends (days 4 to 8), the one behind the thief (day 3), the unmarked van's man (day 8), the officers who close the park (day 12) and the badge. 216 pictures, six poses in eight directions, none mirrored, each with its own long shadow; the 32 drawings are deleted. One class, `ModelledFigure`, holds which picture a pose, a direction and the ground covered come to, and asks nothing about who he is, so the guard and the robber are each another set of its data. Evidence: `docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/`.
 
-**What it showed.** The run logs of five scenes, before and after at one seed, hold the same lines at the same times. The events' page grows from 3.9 to 5.7 MiB and the shadows' from 0.8 to 2.3, about 11 ms more at startup; frame time does not differ by more than two runs of one version do.
+**What it showed.** The run logs of five scenes, before and after at one seed, hold the same lines at the same times. The events' page grows from 3.9 to 5.7 MiB and the shadows' from 0.8 to 2.3, about 11 ms more at startup; frame time with two officers on the street shows no difference that nine noisy pairs of runs could tell (medians 12.3 and 12.6 ms).
 
 **Found on the way.** Reading in the guard's script put the guard's green on the policeman's sleeves and trousers, since it sets the colors of the policeman's script; his render gives him his own back. It showed in the first film of a chase and in no check.
 
