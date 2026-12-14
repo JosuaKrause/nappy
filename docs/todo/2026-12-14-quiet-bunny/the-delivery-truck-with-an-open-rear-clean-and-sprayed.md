@@ -1,6 +1,6 @@
 # The delivery truck with its rear open, clean and sprayed as the resistance's tasks are done
 
-This follows the delivery truck of the entry rosy-kestrel (`the-delivery-truck-beside-the-plain-van.md`), a tall boxy truck modelled beside the plain van. Whatever of the three things below that item's build has by then made is dropped from this item by whoever builds it.
+This follows the delivery truck of the entry rosy-kestrel (`the-delivery-truck-beside-the-plain-van.md`), a tall boxy truck modelled beside the plain van; which of the two bodies stands where is the entry busy-marten's. Whatever of the three things below that item's build has by then made is dropped from this item by whoever builds it.
 
 **What the player gets:** the delivery truck (the row `delivery_van`) after the photos of a delivery truck with its rear open (`docs/reference/delivery-truck-open-rear-01.jpg` and `-02.jpg`): its rear open, as in the photos; a clean version, and a version sprayed with graffiti on its side that shows up later. The player said "one delivery truck with open rear" and "a version that is clean and one with grafiti that shows up later" (inbox #2258 in fluffy-finch).
 
