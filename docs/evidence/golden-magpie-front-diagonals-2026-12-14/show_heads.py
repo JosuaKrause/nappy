@@ -27,6 +27,11 @@ DIAGONALS = {"south-east": "front_diagonal", "south-west": "front_diagonal_west"
 OWN = "Every row is the game's own pictures"
 # Round the pixel of the nearer eye: columns and rows of the hair over the eyes, which no collar ever passes before.
 HAIR = (-11, -9, 11, -1)
+# The boxes of the eyes and the nose, going east and going west, as the older checks of the two have them.
+FACES = {
+    "mother": (((-1, -1, 4, 2),), ((-3, -1, 2, 2),)),
+    "father": (((-1, -1, 5, 1), (0, 1, 3, 2)), ((-4, -1, 2, 1), (-2, 1, 1, 2))),
+}
 HEAD = (-13, -9, 13, 8)  # and of the whole head, with the hair over the collar
 
 
@@ -71,28 +76,39 @@ def check_stroller(before, after):
 
 
 def check_changes(words, before, after):
-    """Counts the pixels that changed and stops at one outside the head."""
-    count = whole = outside = 0
+    """Counts the pixels that changed, and stops where one outside the head differs by more than 4 of 255.
+
+    A few far from it do by 1 or 2: the renderer's rays fall a little otherwise at an edge when a shape is added.
+    """
+    count = whole = outside = most = 0
     for name, _view, size, eye in pictures(after):
-        mask = greatest(before.picture(name, size), after.picture(name, size)).point([0] + [255] * 255)
-        count += mask.histogram()[255]
+        found = greatest(before.picture(name, size), after.picture(name, size))
+        count += sum(found.histogram()[5:])
         whole += size[0] * size[1]
-        mask.paste(0, boxed(HEAD, eye))
-        outside += mask.histogram()[255]
-    print(f"{words}: {count} of {whole} pixels changed, {outside} of them outside the head")
-    if outside:
+        found.paste(0, boxed(HEAD, eye))
+        outside += size[0] * size[1] - found.histogram()[0]
+        most = max(most, found.getextrema()[1])
+    print(f"{words}: {count} of {whole} pixels changed; outside the head {outside} differ, by at most {most} of 255")
+    if most > 4:
         raise SystemExit("something changed outside the head")
 
 
-def check_hair(words, pair):
-    """Stops where the hair over the eyes, out to its edge, is not the same pixels in all 17 pictures of a view."""
-    first, most = {}, 0
-    for name, view, size, eye in pictures(pair):
-        piece = pair.picture(name, size).convert("RGBa").crop(boxed(HAIR, eye))
-        most = max(most, greatest(piece, first.setdefault(view, piece)).getextrema()[1])
-    print(f"{words}: over the 17 pictures of a view no pixel of the hair over the eyes differs by more than {most} of 255")
-    if most > 4:
-        raise SystemExit("the hair changes from picture to picture")
+def check_head(words, pair, face):
+    """Stops where the hair over the eyes, out to its edge, or the eyes and the nose change over the 17 pictures of a view.
+
+    `face` has the boxes of eyes and nose from the nearer eye, going east and going west: beside them the collar
+    passes before the face. Where one of them touches the moving coat a pixel may differ by up to 8 of 255.
+    """
+    for part, limit in (("hair", 4), ("eyes and nose", 8)):
+        first, most = {}, 0
+        for name, view, size, eye in pictures(pair):
+            picture = pair.picture(name, size).convert("RGBa")
+            for n, box in enumerate([HAIR] if part == "hair" else face[view.endswith("_west")]):
+                piece = picture.crop(boxed(box, eye))
+                most = max(most, greatest(piece, first.setdefault((view, n), piece)).getextrema()[1])
+        print(f"{words}: {part}, over the 17 pictures of a view: no pixel differs by more than {most} of 255")
+        if most > limit:
+            raise SystemExit(f"the {part} change from picture to picture")
 
 
 def heights(words, pair):
@@ -162,7 +178,7 @@ def streets(path, pairs, evidence):
 
 def sheets(out, who, whose, trio, evidence):
     """The stills of one parent."""
-    today, before, after = trio
+    _today, before, after = trio
     on_screen = [(pair.name, pair) for pair in trio]
     close = heads(22, 20)
     compose.stacked(out / f"{who}-front.png", f"{whose} head in the front diagonals and going south", f"{OWN}, 10 times as large.", rows_of(*trio), {d: close[d] for d in FRONT}, 10)
@@ -178,9 +194,17 @@ def sheets(out, who, whose, trio, evidence):
 def choices(path, free, picked, red):
     """The two heads of hers that were not picked beside the one that was."""
     rows = [(name, pair, compose.in_the_game) for name, pair in (("A", free), ("B", picked), ("C", red))]
-    note = f"{OWN}, 10 times as large, and below them at the size on screen. A: the hair leaves the cheeks free. B: it falls before them. C: B with a red mouth."
+    note = "The game's own pictures, 10 times as large and at the size on screen. A: hair off the cheeks. B: hair before them. C: B with a red mouth."
     close = heads(22, 20)
-    compose.stacked(path, "Three ways to make her face narrow to the chin; B is the one in the other pictures", note, rows, {d: close[d] for d in (*FRONT, "east", "west")}, 10, [(name, pair) for name, pair, _drawn in rows])
+    compose.stacked(
+        path,
+        "Three ways to make her face narrow to the chin; B is the one in the other pictures",
+        note,
+        rows,
+        {d: close[d] for d in (*FRONT, "east", "west")},
+        10,
+        [(name, pair) for name, pair, _drawn in rows],
+    )
 
 
 def clips(out, who, trio):
@@ -200,16 +224,15 @@ def main():
     out = options.out
     out.mkdir(parents=True, exist_ok=True)
     parents = {
-        "mother": ("Her", compose.Today(), options.her_before, options.her, compose.check_faces),
-        "father": ("His", father_show["Today"](), options.him_before, options.him, father_show["check_faces"]),
+        "mother": ("Her", compose.Today(), options.her_before, options.her),
+        "father": ("His", father_show["Today"](), options.him_before, options.him),
     }
-    for who, (whose, today, *folders, check_faces) in parents.items():
+    for who, (whose, today, *folders) in parents.items():
         before, after = (compose.Modelled(folder, name) for folder, name in zip(folders, ("Before", "After"), strict=True))
         trio = (today, before, after)
         check_stroller(before, after)
         check_changes(who, before, after)
-        check_faces(after)
-        check_hair(who, after)
+        check_head(who, after, FACES[who])
         heights(who, after)
         widths(f"{who}, before", before)
         widths(f"{who}, after", after)

@@ -48,7 +48,18 @@ def between(before, after, share):
 
 # Height over the middle of her head: how far her face reaches ahead, behind and aside. From the cheekbones it
 # narrows to the chin, and over the forehead it is a whole skull, since the parting shows it up to the crown.
-FACE = [(-4.45, 1.5, 0.9, 0.35), (-4.1, 2.4, 0.4, 0.7), (-3.0, 3.3, -0.6, 1.4), (-1.6, 3.65, -2.0, 2.25), (-0.4, 3.85, -2.9, 3.0), (0.6, 3.9, -3.4, 3.7), (2.4, 3.6, -3.3, 3.5), (3.5, 2.9, -2.6, 2.8), (4.2, 1.8, -1.8, 1.8), (4.6, 0.4, -0.4, 0.4)]
+FACE = [
+    (-4.45, 1.5, 0.9, 0.35),
+    (-4.1, 2.4, 0.4, 0.7),
+    (-3.0, 3.3, -0.6, 1.4),
+    (-1.6, 3.65, -2.0, 2.25),
+    (-0.4, 3.85, -2.9, 3.0),
+    (0.6, 3.9, -3.4, 3.7),
+    (2.4, 3.6, -3.3, 3.5),
+    (3.5, 2.9, -2.6, 2.8),
+    (4.2, 1.8, -1.8, 1.8),
+    (4.6, 0.4, -0.4, 0.4),
+]
 FACE_HIGH = 4.6
 
 
@@ -84,7 +95,19 @@ BOB = [
 ]
 # Where her face is free of hair, in degrees from straight ahead, by the height over the head's middle: on
 # both sides the hair falls before the cheek.
-CHEEKS = [(-6.0, -38.0, 44.0), (-2.5, -40.0, 46.0), (-0.8, -49.0, 53.0), (0.5, -63.0, 64.0), (1.5, -60.0, 66.0), (2.1, -46.0, 60.0), (2.7, -26.0, 54.0), (3.3, -2.0, 46.0), (3.8, 16.0, 38.0), (4.2, 26.0, 28.0), (6.0, 27.0, 27.4)]
+CHEEKS = [
+    (-6.0, -38.0, 44.0),
+    (-2.5, -40.0, 46.0),
+    (-0.8, -49.0, 53.0),
+    (0.5, -63.0, 64.0),
+    (1.5, -60.0, 66.0),
+    (2.1, -46.0, 60.0),
+    (2.7, -26.0, 54.0),
+    (3.3, -2.0, 46.0),
+    (3.8, 16.0, 38.0),
+    (4.2, 26.0, 28.0),
+    (6.0, 27.0, 27.4),
+]
 # The parting over her left eye, by how far ahead of the head's middle: its right and its left edge.
 PARTING = [(0.3, 0.9, 1.3), (0.7, 0.1, 2.1), (1.5, -0.6, 2.7), (2.6, -0.9, 3.0), (3.4, -1.3, 3.2), (4.2, -2.0, 3.4), (5.0, -2.2, 3.4)]
 # Loose locks, as `figure.LOCKS` has them: degrees round, share of the way down the hair, then how far the tip is
@@ -92,7 +115,15 @@ PARTING = [(0.3, 0.9, 1.3), (0.7, 0.1, 2.1), (1.5, -0.6, 2.7), (2.6, -0.9, 3.0),
 LOCKS = ((196, 0.34, 0.6, 1.0, 0.9), (140, 0.5, 0.6, 1.3, 0.6), (262, 0.6, 0.6, 1.3, -0.6))
 # The tufts that break the outline of the bob's dark edge: degrees round, share of the way down the hair where
 # each leaves it, how far out of the hair its tip is, how far under its root, and half its thickness.
-TUFTS = ((160, 0.7, 1.0, 1.9, 1.1), (186, 0.84, 1.3, 1.6, 1.1), (208, 0.72, 1.0, 1.9, 1.1), (234, 0.84, 1.2, 1.5, 1.1), (262, 0.72, 0.9, 1.6, 1.0), (134, 0.84, 1.2, 1.5, 1.1), (106, 0.72, 0.9, 1.6, 1.0))
+TUFTS = (
+    (160, 0.7, 1.0, 1.9, 1.1),
+    (186, 0.84, 1.3, 1.6, 1.1),
+    (208, 0.72, 1.0, 1.9, 1.1),
+    (234, 0.84, 1.2, 1.5, 1.1),
+    (262, 0.72, 0.9, 1.6, 1.0),
+    (134, 0.84, 1.2, 1.5, 1.1),
+    (106, 0.72, 0.9, 1.6, 1.0),
+)
 
 
 def tuft_laid(turn, down, out, low, thick):
@@ -124,6 +155,8 @@ def hair_laid():
     full = 1.0 + (0.1 * np.clip(-sin, 0.0, 1.0) - 0.06 * np.clip(sin, 0.0, 1.0))[None, :] * ramp(rows, 0.2, 0.6)[:, None]
     rest[..., 1] = wide[:, None] * sin * waves * full
     rest[..., 2] = height[:, None] - tips[None, :] * ramp(rows, 0.55, 1.0)[:, None]
+    # A little fuller behind on the left, so that she is as high going south-east as in the other seven.
+    rest[..., 2] += 0.9 * (np.clip(-cos, 0.0, 1.0) * np.clip(sin, 0.0, 1.0))[None, :] * (ramp(rows, 0.14, 0.24) - ramp(rows, 0.3, 0.5))[:, None]
     shape = rest.shape[:2]
     right, left = between(figure.PART, CHEEKS, SET["CHEEK"])(rest[..., 2].ravel()).T
     degrees = np.degrees(turns)[None, :]

@@ -19,11 +19,9 @@ FATHER = EVIDENCE / "golden-magpie-blender-father-2026-12-14"
 sys.path[:0] = [str(EVIDENCE / "golden-magpie-father-sideburn-2026-12-14"), str(Path(__file__).resolve().parent)]
 import sideburn  # isort: skip  (it puts the folders of the figure on the path)
 import father_figure
-import figure
 import numpy as np
-from figure import ROUND, Cloth, moved, ramp, toned
-
 from bob import between, settings
+from figure import ROUND, Cloth, moved, ramp, toned
 
 SET = {
     "JAW": 0.6,  # how far his jaw is the narrow one of `FACE`: 0 is the jaw before
@@ -33,7 +31,18 @@ SET = {
     "NECK": 0.7,  # 0.76: the share of his skin's color his neck has, in the shade of his jaw
 }
 # Height over the middle of his head: how far his face reaches ahead, behind and aside.
-FACE = [(-4.4, 1.9, 0.7, 0.7), (-4.1, 2.9, 0.4, 1.15), (-3.0, 3.4, -0.5, 1.85), (-1.6, 3.6, -2.0, 2.55), (-0.4, 3.65, -2.8, 3.15), (0.7, 3.65, -3.2, 3.35), (2.3, 3.2, -3.2, 3.15), (3.2, 2.5, -2.4, 2.5), (3.75, 1.5, -1.4, 1.6), (4.0, 0.4, -0.4, 0.4)]
+FACE = [
+    (-4.4, 1.9, 0.7, 0.7),
+    (-4.1, 2.9, 0.4, 1.15),
+    (-3.0, 3.4, -0.5, 1.85),
+    (-1.6, 3.6, -2.0, 2.55),
+    (-0.4, 3.65, -2.8, 3.15),
+    (0.7, 3.65, -3.2, 3.35),
+    (2.3, 3.2, -3.2, 3.15),
+    (3.2, 2.5, -2.4, 2.5),
+    (3.75, 1.5, -1.4, 1.6),
+    (4.0, 0.4, -0.4, 0.4),
+]
 
 
 def face_laid():
