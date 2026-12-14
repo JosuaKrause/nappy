@@ -1,4 +1,4 @@
-<!-- Guardsman walking back with someone held, back diagonal, the passing stride frame (his lunge has none, so it is drawn the way policeman_lunging_back_diagonal_b.svg's is): the legs pass under the hip and the body rides a pixel higher; the arms as in guard_gripping_back_diagonal.svg. Ground anchor (17,44). -->
+<!-- Guardsman walking back with someone held, back diagonal, the passing stride frame (his lunge has none): the legs pass under the hip and the body rides a pixel higher; the arms as in guard_gripping_back_diagonal.svg. Ground anchor (17,44). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
   <path d="M17 29 L21.5 29 L23 35.5 L19.5 37.5Z" fill="#394237"/>
   <path d="M18.5 36 L24 35.5 L24.5 38 L19 38.5Z" fill="#221f28"/>

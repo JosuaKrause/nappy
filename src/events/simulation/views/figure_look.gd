@@ -35,15 +35,16 @@ const PACK_SHADOW := 4.0
 ## way he runs is read**, in px: he faces along that chord, so he takes a corner over this much
 ## ground either side of it, as a child of the pack does (`PACK_BEND`).
 const CHASE_BEND := 24.0
-## How much ground each of the pair covers on one of his two running frames, in px, and how far out
-## of step the policeman runs from the robber, as a share of one, so the two never stride together.
+## How much ground the robber covers on one of his two running frames, in px.
 const CHASE_STEP := 18.0
-const CHASE_STEP_APART := 0.5
 
 ## The ground the event covered (`EventTrail`), which the schoolchildren and the policeman chasing
 ## the robber stand along; null for every other figure, and for a look made round a fake event,
 ## whose followers then stand straight back behind its heading.
 var _trail: EventTrail
+
+## The policeman who runs after the robber in the street chase, as he is drawn.
+var _policeman := ModelledFigure.policeman()
 
 ## Handed, as its event is set up, what every look is handed and the ground the event covered, none
 ## for a row whose look trails nothing along its heading (`EventBehaviours.compose()` makes it first).
@@ -250,14 +251,15 @@ func _pack_picture(index: int, view: String, covered: float) -> String:
 ## line through a building and never swings round the robber in one frame (olive-hedgehog #598); before
 ## the robber has run that far, back along the line he started on, which is further out of her
 ## sight. The policeman faces the way he runs there, read along the trail `CHASE_BEND` either side
-## of him. **Each strides by the ground covered** (`EventTrail.ground_covered()`), the policeman
-## half a stride out of step, each over his own shadow, painted back to front. **The halo traces
+## of him. **Each runs by the ground he has covered** (`EventTrail.ground_covered()`), the robber in
+## two pictures and the policeman in his modelled run (`ModelledFigure`), each over his own shadow,
+## painted back to front. **The halo traces
 ## the robber alone**: the field it is charging for is his, and the policeman costs nothing.
 func _draw_street_chase(canvas: CanvasItem) -> void:
 	var covered := _trail.ground_covered() if _trail != null else event.path_travelled()
 	var view := select_view(event.facing_now())
 	var mirror := is_mirrored()
-	var robber: String = (EventPictures.ROBBER_FLEEING_BY_VIEW_B if _on_the_second_frame(covered, 0.0)
+	var robber: String = (EventPictures.ROBBER_FLEEING_BY_VIEW_B if _on_the_second_frame(covered)
 			else EventPictures.ROBBER_FLEEING_BY_VIEW)[view]
 	if canvas == event.rim():
 		_drawer.stand(canvas, robber, Vector2.ZERO, Vector2.ZERO, mirror)
@@ -265,29 +267,22 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 	var back := _look.trails_behind()
 	var policeman_at := _ground_back(back)
 	var way := _way_back(back, CHASE_BEND)
-	var policeman_view := view
-	var policeman_mirror := mirror
-	if way.length() >= 1.0:
-		var sector := EightDirection.nearest(way)
-		policeman_view = EventPictures.EIGHT_VIEW_BY_SECTOR[sector]
-		policeman_mirror = EightDirection.is_mirrored(sector)
-	var policeman: String = (EventPictures.POLICEMAN_LUNGING_BY_VIEW_B
-			if _on_the_second_frame(covered, CHASE_STEP_APART)
-			else EventPictures.POLICEMAN_LUNGING_BY_VIEW)[policeman_view]
+	var sector := EightDirection.nearest(way) if way.length() >= 1.0 else _view_sector
+	var running := ModelledFigure.Pose.RUNNING
+	var ground := covered - back
 	_draw_body_shadow(canvas)
-	_draw_body_shadow(canvas, policeman_at)
+	_cast_modelled(canvas, _policeman, running, sector, ground, policeman_at)
 	# Back to front: the one further up the screen is painted first.
 	if policeman_at.y <= 0.0:
-		_drawer.stand(canvas, policeman, policeman_at, Vector2.ZERO, policeman_mirror)
+		_draw_modelled(canvas, _policeman, running, sector, ground, policeman_at)
 		_drawer.stand(canvas, robber, Vector2.ZERO, Vector2.ZERO, mirror)
 	else:
 		_drawer.stand(canvas, robber, Vector2.ZERO, Vector2.ZERO, mirror)
-		_drawer.stand(canvas, policeman, policeman_at, Vector2.ZERO, policeman_mirror)
+		_draw_modelled(canvas, _policeman, running, sector, ground, policeman_at)
 
-## Whether one of the street chase's pair is on his second running frame once `covered` px of ground
-## are covered, `apart` of a stride out of step with the robber.
-static func _on_the_second_frame(covered: float, apart: float) -> bool:
-	return posmod(floori(covered / CHASE_STEP + apart), 2) == 1
+## Whether the street chase's robber is on his second running frame once `covered` px of ground are covered.
+static func _on_the_second_frame(covered: float) -> bool:
+	return posmod(floori(covered / CHASE_STEP), 2) == 1
 
 ## **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
 ## (`EventPictures.trails_along_its_heading()`, the pack and the chase): each child's weave and frame,

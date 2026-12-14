@@ -33,6 +33,9 @@ var scenery_drawer: SceneryDrawer = null
 ## order.
 var filled: Array[PackedVector2Array] = []
 
+## The same outlines by the canvas each was filled on and the time it was then drawn (`filled_on()`).
+var _fills: Array[Dictionary] = []
+
 ## The shadow nodes this drawer has built, in the order built (`shadow_under()`).
 var _shadows: Array[GroundShadow] = []
 
@@ -80,8 +83,26 @@ class InertScenery extends EventScenery:
 		pass
 
 ## Overrides EventDrawer.fill_shadow.
-func fill_shadow(_canvas: CanvasItem, outline: PackedVector2Array) -> void:
+func fill_shadow(canvas: CanvasItem, outline: PackedVector2Array) -> void:
 	filled.append(outline)
+	_fills.append({"canvas": canvas.get_instance_id(), "outline": outline, "pass": _pass_of(canvas)})
+
+## Every canvas a shadow was ever filled on that is still there.
+func shaded() -> Array[CanvasItem]:
+	var canvases: Array[CanvasItem] = []
+	for fill in _fills:
+		var canvas := instance_from_id(int(fill["canvas"])) as CanvasItem
+		if canvas != null and canvas not in canvases:
+			canvases.append(canvas)
+	return canvases
+
+## The shadows `canvas` shows now: the outlines filled the time it was last drawn, on `shown_on()`'s terms.
+func filled_on(canvas: CanvasItem) -> Array[PackedVector2Array]:
+	var shown_now: Array[PackedVector2Array] = []
+	for fill in _fills:
+		if fill["canvas"] == canvas.get_instance_id() and fill["pass"] == _pass_of(canvas):
+			shown_now.append(fill["outline"])
+	return shown_now
 
 ## Builds the owner's shadow as a recording node (`tests/recording_ground_shadow.gd`), on the same
 ## terms as the real drawer: none for a drawer with no atlas and none where the library draws
@@ -127,7 +148,9 @@ func _pass_of(canvas: CanvasItem) -> int:
 ## What `canvas` shows now: the draws of the time it was last drawn, in order, since a retained
 ## `_draw()` paints the whole of its part again each time it runs. Keyed on the canvas's own count
 ## of draws (`_pass_of()`), so a canvas drawn again with nothing on it shows nothing, rather than
-## what an earlier draw left. Empty before its first draw.
+## what an earlier draw left. Empty before its first draw, and empty for a canvas that draws inside its own
+## `draw` signal (`EntityHalo`), whose count moves on once it has drawn: a check of one reads `draws` and
+## `shaded()`.
 func shown_on(canvas: CanvasItem) -> Array[Dictionary]:
 	var last: Array[Dictionary] = []
 	var id := canvas.get_instance_id()
