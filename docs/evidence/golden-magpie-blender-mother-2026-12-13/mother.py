@@ -43,9 +43,10 @@ import figure
 PITCH = 25.0
 DOWN, UPRIGHT = math.sin(math.radians(PITCH)), math.cos(math.radians(PITCH))
 
-# View name: how far the pair is turned from walking east, in degrees against the clock. The game draws
-# walking west with the east pictures mirrored.
+# View name: how far the pair is turned from walking east, in degrees against the clock. Her hair is cut to
+# one side and the light on her comes from one side, so the three views to the west are pictures of their own.
 VIEWS = {"side": 0.0, "front_diagonal": -45.0, "front": -90.0, "back_diagonal": 45.0, "back": 90.0}
+VIEWS |= {"side_west": 180.0, "front_diagonal_west": -135.0, "back_diagonal_west": 135.0}
 # Each view's canvas and the pixel of it the body stands over, the same for the walk and the run; the
 # same for the stroller, whose pixel is the ground under the middle between its wheels.
 HER_CANVAS = {
@@ -55,6 +56,8 @@ HER_CANVAS = {
     "back_diagonal": ((36, 60), (18, 50)),
     "back": ((22, 60), (11, 50)),
 }
+HER_CANVAS |= {f"{view}_west": HER_CANVAS[view] for view in ("side", "front_diagonal", "back_diagonal")}
+# The stroller is the same on both its sides, so it has five pictures and the game mirrors them to the west.
 STROLLER_CANVAS = {
     "side": ((42, 46), (23, 36)),
     "front_diagonal": ((46, 52), (23, 40)),
@@ -93,7 +96,7 @@ STRAIGHT = 6.0  # the least a knee is bent, in degrees
 WAIST, NAPE, SKULL = 23.0, 33.6, 36.6
 SHOULDER = Vector((-0.4, 4.3, 32.2))
 SLEEVE_ROOT = Vector((-0.4, 1.9, 33.4))
-UPPER_ARM, FORE_ARM = 8.3, 10.0  # to the elbow, and from it to the middle of the closed hand
+UPPER_ARM, FORE_ARM = 6.7, 7.9  # to the elbow, and from it to the middle of the closed hand
 
 # The handle: the middle of the bar ahead of her, its height in the picture, the hands along it, half the
 # bar's length between the side tubes, and how round its corners are.
@@ -429,10 +432,10 @@ def painted(surface):
 class Parent:
     """One parent in the scene: a mesh for every surface of the figure, laid again for every frame."""
 
-    def __init__(self, dress):
+    def __init__(self, dress, far="L"):
         self.rig = bpy.data.objects.new("parent", None)
         bpy.context.collection.objects.link(self.rig)
-        self.surfaces = figure.surfaces(dress)
+        self.surfaces = figure.surfaces(dress, far)
         self.grids = {}
         self.made = {}
 
@@ -479,10 +482,10 @@ class Parent:
 
 # ---------------------------------------------------------------- the stroller ---
 
-WHEEL, WHEELS_APART, TRACK, TIRE_WIDE = 4.2, 9.2, 9.2, 0.8
+WHEEL, WHEELS_APART, TRACK, TIRE_WIDE = 4.2, 9.6, 6.4, 0.85
 # The tub: its underside, its level rim, half its length and half its width at the rim.
-FLOOR, RIM_HIGH, TUB_LONG, TUB_WIDE = 12.6, 21.6, 14.2, 10.4
-COVER_HIGH = 21.1  # the highest the cover lies: under the rim
+FLOOR, RIM_HIGH, TUB_LONG, TUB_WIDE = 8.1, 20.4, 14.2, 10.4
+COVER_HIGH = 19.9  # the highest the cover lies: under the rim
 PIVOT, HOOD_LONG, HOOD_HIGH = 0.6, 13.6, 12.0  # where the hood turns on the rim, and how far it reaches from there
 SPOKES = 4  # two light and two dark, so that a wheel looks the same after half a turn
 
@@ -509,8 +512,9 @@ def build_stroller():
 def build_tub(parts):
     """An open basin with a level rim all round, its sides narrower below."""
     line, top = toned(HULL, 0.6), RIM_HIGH
-    outside = [(FLOOR, 0.80, 0.76), (FLOOR + 0.8, 0.87, 0.84), (FLOOR + 4.0, 0.94, 0.93), (top - 1.7, 0.985, 0.98)]
-    skin = [(0.0, 0.0, z, TUB_LONG * a, TUB_WIDE * b) for z, a, b in outside]
+    outside = [(FLOOR, 1.0, 0.66, 0.54), (FLOOR + 0.5, 1.0, 0.76, 0.66), (FLOOR + 1.9, 0.8, 0.84, 0.82), (FLOOR + 5.5, 0.4, 0.92, 0.93), (top - 1.7, 0.0, 0.985, 0.98)]
+    # It leans back a little less than it leans forward: the side tubes pass behind it.
+    skin = [(ahead, 0.0, z, TUB_LONG * a, TUB_WIDE * b) for z, ahead, a, b in outside]
     parts.loft("hull", skin, material(HULL, SHADE["hull"]), "hull", line, square=4.0)
     # The rim: a band that stands a little out from the sides and turns over into the tub.
     turns = [(top - 1.6, 0.15), (top, 0.15), (top, -0.7), (top - 1.4, -0.75)]
@@ -579,11 +583,10 @@ def build_frame(parts):
     parts.pipe("handle", [grips[-1.0], *right, *reversed(left), grips[1.0]], BAR_THICK, bar, "handle", LINE)
     for side in corners:
         parts.rod(f"tube.{side:.0f}", feet[side], grips[side].lerp(corners[side], 0.1), 0.6, tube, "chassis", LINE)
-        front, joint = Vector((WHEELS_APART, side * (TRACK - 1.3), axle)), feet[side].lerp(corners[side], 0.24)
-        parts.rod("tube.front", front, joint, 0.6, tube, "chassis", LINE)
-        # The tub rests on a post over each wheel.
-        for low, end in ((front, 1.0), (feet[side], -1.0)):
-            parts.rod("tube.post", low, (end * (WHEELS_APART - 2.6), side * 7.0, FLOOR + 0.6), 0.6, tube, "chassis", LINE)
+    # The tub rests on a block over each axle.
+    for end in (-1.0, 1.0):
+        block = [(end * (WHEELS_APART - lean), 0.0, z, 1.1, TRACK - 1.2) for z, lean in ((axle - 0.5, 0.0), (FLOOR + 1.0, 1.4))]
+        parts.loft("block", block, material(toned(TRIM, 0.7)), "chassis", LINE, square=8.0)
 
 
 def lengths(rig):
@@ -946,9 +949,15 @@ def whole_offset(view):
     return tuple(math.floor(v + 0.5) for v in true_offset(view))
 
 
+def stroller_canvas(view):
+    """The stroller's canvas in a view; to the west the mirrored one."""
+    (width, height), (x, y) = STROLLER_CANVAS[view.removesuffix("_west")]
+    return (width, height), (width - x if view.endswith("_west") else x, y)
+
+
 def crop_of_stroller(view):
     """The stroller's canvas, and where on it the stroller's ground falls: what is over from whole pixels is in it."""
-    size, anchor = STROLLER_CANVAS[view]
+    size, anchor = stroller_canvas(view)
     return size, tuple(a + t - w for a, t, w in zip(anchor, true_offset(view), whole_offset(view), strict=True))
 
 
@@ -979,7 +988,7 @@ def main():
     given = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="mother.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--view", action="append", choices=list(VIEWS), help="one view (repeatable; all five)")
+    parser.add_argument("--view", action="append", choices=list(VIEWS), help="one view (repeatable; all eight)")
     parser.add_argument("--gait", action="append", choices=["stand", "walk", "run"], help="one gait (repeatable; all three)")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--frames", type=int, default=8, help="how many frames the cycle is drawn in, an even number (8)")
@@ -990,10 +999,12 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    parent, stroller = Parent(figure.MOTHER), build_stroller()
-    parent.stand(pose(Gait(here / "stand.json"), 0, 1)[0], "side")
+    # The same figure twice: the far arm and leg are darker, and to the west those are the right ones.
+    parents, stroller = {far: Parent(figure.MOTHER, far) for far in "LR"}, build_stroller()
+    for parent in parents.values():
+        parent.stand(pose(Gait(here / "stand.json"), 0, 1)[0], "side")
     scene = set_up()
-    her, its = Pen(scene, parent.rig, options.scale), Pen(scene, stroller, options.scale)
+    pens, its = {far: Pen(scene, parent.rig, options.scale) for far, parent in parents.items()}, Pen(scene, stroller, options.scale)
     report = {
         "pitch": PITCH,
         "offsets": {view: whole_offset(view) for view in VIEWS},
@@ -1005,7 +1016,8 @@ def main():
     }
     gaits = {name: Gait(here / f"{name}.json") for name in options.gait or ("stand", "walk", "run")}
     for view in options.view or VIEWS:
-        boxes = []
+        far = "R" if view.endswith("_west") else "L"
+        parent, her, boxes = parents[far], pens[far], []
         for name, gait in gaits.items():
             frames = options.frames if gait.cycle else 1
             rows = [pose(gait, frame, frames) for frame in range(frames)]
@@ -1019,15 +1031,23 @@ def main():
                 boxes.append(reach_of(parent.rig))
         # The stroller is drawn over her unless she walks away from the camera, and there her hands are before it.
         parent.stand(pose(gaits.get("stand") or next(iter(gaits.values())), 0, options.frames)[0], view)
-        stroller.matrix_world = place(VIEWS[view])
-        bpy.context.view_layer.update()
         hands = [] if view.startswith("back") else [parent.made[f"hand.{name}"] for name in "RL"]
-        canvas = crop_of_stroller(view)
-        frame_up(scene, canvas[0], [a - o for a, o in zip(STROLLER_CANVAS[view][1], whole_offset(view), strict=True)], options.scale)
-        for frame in range(options.wheel_frames):
+
+        def stroller_in(view, frame, hands=hands):
+            stroller.matrix_world = place(VIEWS[view])
             roll(stroller, math.pi * WHEEL * frame / options.wheel_frames)
             bpy.context.view_layer.update()
-            save(out / f"stroller_{view}_{frame}@{options.scale}x.png", its.picture(out, hands))
+            frame_up(scene, stroller_canvas(view)[0], [a - o for a, o in zip(stroller_canvas(view)[1], whole_offset(view), strict=True)], options.scale)
+            return its.picture(out, hands)
+
+        if view.endswith("_west"):
+            report.setdefault("mirrored stroller", {})[view] = mirrored(stroller_in, view, parent, options.scale)
+            print(f"{view}: the stroller beside the mirrored one: {report['mirrored stroller'][view]}")
+        else:
+            for frame in range(options.wheel_frames):
+                save(out / f"stroller_{view}_{frame}@{options.scale}x.png", stroller_in(view, frame))
+        canvas = crop_of_stroller(view)
+        stroller_in(view, 0)
         box, off = reach_of(stroller), true_offset(view)
         box = tuple(v - off[i % 2] for i, v in enumerate(box))
         report.setdefault("reach", {})[view] = {"her": joined(boxes), "stroller": joined([box])}
@@ -1036,7 +1056,22 @@ def main():
         held(f"{view}: the stroller", report["reach"][view]["stroller"], canvas)
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
     if options.blend:
-        keep(scene, parent, stroller, gaits, options)
+        keep(scene, parents["L"], stroller, gaits, options)
+
+
+def mirrored(stroller_in, view, parent, scale):
+    """How the stroller rendered to the west differs from the east picture mirrored.
+
+    The share of the large picture's pixels that differ by more than a step of 8 of 255, and the greatest
+    difference of a channel in the picture at the game's size.
+    """
+    west = stroller_in(view, 1)
+    east_view = view.removesuffix("_west")
+    parent.stand(pose(Gait(Path(__file__).resolve().parent / "stand.json"), 0, 1)[0], east_view)
+    pair = [made[..., :3] * made[..., 3:] for made in (west, stroller_in(east_view, 1)[:, ::-1])]
+    apart = np.abs(pair[0] - pair[1]).max(axis=2)
+    small = [made.reshape(made.shape[0] // scale, scale, -1, scale, 3).mean(axis=(1, 3)) for made in pair]
+    return {"large, share": round(float((apart > 8 / 255).mean()), 5), "small, most of 255": round(float(np.abs(small[0] - small[1]).max() * 255), 1)}
 
 
 def keep(scene, parent, stroller, gaits, options):

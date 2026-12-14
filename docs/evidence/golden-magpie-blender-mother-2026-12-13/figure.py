@@ -41,7 +41,7 @@ MOTHER = Dress(
     shoe="3a363d",
     sole="6a6469",
     skin="f0ae7c",
-    skin_line="a3613f",
+    skin_line="b87048",
     hair="5e392e",
     hair_line="2a1d1f",
     lips="b5584a",
@@ -49,8 +49,8 @@ MOTHER = Dress(
 )
 EYE = "2a2125"
 # The share of its color a surface keeps where it turns from the light.
-SHADE = {"coat": 0.8, "hair": 0.66, "skin": 0.88, "trousers": 0.8, "shoe": 0.8}
-# The left leg and the left sleeve, the far ones in every view that has a far side.
+SHADE = {"coat": 0.8, "hair": 0.66, "skin": 0.94, "trousers": 0.8, "shoe": 0.8}
+# The far leg and the far sleeve: the left ones, but the right ones where she walks to the west.
 FAR_LEG, FAR_SLEEVE = 0.78, 0.86
 LIGHT = np.array((-0.25, -0.55, 0.8)) / np.linalg.norm((-0.25, -0.55, 0.8))
 
@@ -320,8 +320,8 @@ def sleeve_laid(name):
     return laid
 
 
-def sleeve_look(dress, name):
-    base = dress.coat if name == "R" else toned(dress.coat, FAR_SLEEVE)
+def sleeve_look(dress, name, far):
+    base = toned(dress.coat, FAR_SLEEVE if far else 1.0)
     dark, outer = toned(base, 0.76), 270 if name == "R" else 90
     look = Cloth(base, 11.0, 22.0)
     look.band(dark, 2.74 / 2.86, 2.0)
@@ -415,8 +415,8 @@ def leg_laid(name):
     return laid
 
 
-def leg_look(dress, name):
-    base = dress.trousers if name == "R" else toned(dress.trousers, FAR_LEG)
+def leg_look(dress, name, far):
+    base = toned(dress.trousers, FAR_LEG if far else 1.0)
     worn, pale = toned(base, 1.2), toned(base, 1.42)
     dark, seam = toned(base, 0.76), toned(base, 0.58)
     outer, turned = (270, 1) if name == "R" else (90, -1)
@@ -481,8 +481,8 @@ def shoe_laid(name):
     return laid
 
 
-def shoe_look(dress, name):
-    share = 1.0 if name == "R" else FAR_LEG
+def shoe_look(dress, far):
+    share = FAR_LEG if far else 1.0
     look = Cloth(toned(dress.shoe, share), 8.0, 9.0)
     sole = toned(dress.sole, share)
     for low, high in ((180.0, 360.0), (0.0, 13.0), (167.0, 180.0)):
@@ -508,7 +508,7 @@ def neck_laid():
 
 FACE = curve(
     # Height over the middle: how far ahead, behind, aside.
-    [(-4.45, 1.2, 0.6, 0.5), (-4.1, 2.5, -0.6, 1.4), (-3.0, 3.3, -2.0, 2.6), (-1.4, 3.6, -3.0, 3.35), (0.6, 3.6, -3.4, 3.6), (2.4, 3.3, -3.3, 3.3), (3.8, 2.2, -2.2, 2.2), (4.4, 0.4, -0.4, 0.4)]
+    [(-4.45, 1.2, 0.6, 0.5), (-4.1, 2.5, -0.6, 1.4), (-3.0, 3.5, -2.0, 2.7), (-1.4, 3.9, -3.0, 3.5), (0.6, 3.9, -3.4, 3.7), (2.4, 3.4, -3.3, 3.3), (3.8, 2.2, -2.2, 2.2), (4.4, 0.4, -0.4, 0.4)]
 )
 FACE_LOW, FACE_HIGH = -4.45, 4.4
 
@@ -522,7 +522,7 @@ def face_laid():
     rest[..., 2] = heights[:, None]
     # The nose and the lips stand a little out of the face's outline, seen from the side.
     middle = np.exp(-((rest[..., 1] / 0.65) ** 2)) * (np.cos(ROUND) > 0.0)
-    rest[..., 0] += middle * (0.75 * np.exp(-(((heights + 0.95) / 0.62) ** 2)) + 0.2 * np.exp(-(((heights + 2.5) / 0.4) ** 2)))[:, None]
+    rest[..., 0] += middle * (1.0 * np.exp(-(((heights + 1.0) / 0.6) ** 2)) + 0.2 * np.exp(-(((heights + 2.5) / 0.4) ** 2)))[:, None]
     return lambda stance: moved(rest + HEAD, stance["head"])
 
 
@@ -532,15 +532,15 @@ def face_look(dress):
     def share(height):
         return (height - FACE_LOW) / (FACE_HIGH - FACE_LOW)
 
-    shadow = toned(dress.skin, 0.84)
+    shadow = "d08a58"
     lash = toned(dress.hair, 0.6)
     for side in (-1.0, 1.0):
         # Her eyes look down at the baby: the pupil sits low under the lid.
         look.oval(EYE, (side * 28.0, share(-0.1)), (0.48, 0.58))
         look.stroke(lash, 0.34, (side * 16.0, share(0.3)), (side * 28.0, share(0.55)), (side * 41.0, share(-0.15)))
         look.stroke(toned(dress.hair, 1.2), 0.32, (side * 14.0, share(2.15)), (side * 28.0, share(2.15)), (side * 42.0, share(1.65)))
-        look.oval(toned(dress.skin, 0.93), (side * 42.0, share(-1.6)), (0.95, 0.6))
-    look.stroke(shadow, 0.42, (-8.0, share(-1.2)), (0.0, share(-1.45)), (8.0, share(-1.2)), pointed=False)
+    look.stroke(shadow, 0.75, (-6.0, share(-0.5)), (-8.0, share(-1.35)), pointed=False)
+    look.stroke(shadow, 0.5, (-9.0, share(-1.4)), (6.0, share(-1.5)), pointed=False)
     look.stroke(dress.lips, 0.55, (-16.0, share(-2.2)), (0.0, share(-2.65)), (16.0, share(-2.2)))
     return look
 
@@ -551,9 +551,9 @@ HAIR = curve(
         (0.0, 4.85, 0.05, -0.05, 0.05),
         (0.06, 4.75, 1.5, -1.7, 1.6),
         (0.16, 4.15, 3.0, -3.3, 3.0),
-        (0.3, 2.8, 4.1, -4.5, 4.1),
-        (0.46, 1.0, 4.4, -5.0, 4.6),
-        (0.62, -0.7, 4.2, -5.0, 4.7),
+        (0.3, 2.8, 3.8, -4.5, 4.1),
+        (0.46, 1.0, 4.0, -5.0, 4.6),
+        (0.62, -0.7, 3.9, -5.0, 4.7),
         (0.78, -2.1, 3.7, -4.4, 4.4),
         (0.9, -3.0, 3.1, -3.6, 3.8),
         (1.0, -3.6, 2.5, -2.7, 3.0),
@@ -561,7 +561,7 @@ HAIR = curve(
 )
 # Where the face looks out of the hair, in degrees from straight ahead, by the height over the head's
 # middle: parted over her left eye, swept over the right side of the forehead, the cheeks free.
-PART = curve([(-6.0, -74.0, 74.0), (-2.5, -72.0, 74.0), (-0.8, -70.0, 74.0), (0.7, -64.0, 72.0), (1.8, -48.0, 60.0), (2.6, -20.0, 39.0), (3.1, 2.0, 25.0), (3.4, 13.0, 14.5), (6.0, 14.0, 14.4)])
+PART = curve([(-6.0, -74.0, 90.0), (-2.5, -72.0, 90.0), (-0.8, -66.0, 89.0), (0.5, -50.0, 84.0), (1.5, -27.0, 75.0), (2.5, -6.0, 62.0), (3.2, 9.0, 47.0), (3.8, 20.0, 34.0), (4.1, 26.0, 28.0), (6.0, 27.0, 27.4)])
 
 
 def hair_laid():
@@ -573,10 +573,12 @@ def hair_laid():
     swell = 0.5 * np.sin(5.0 * turns[None, :] + 3.5 * rows[:, None] + 0.4) + 0.5 * np.sin(9.0 * turns[None, :] - 2.5 * rows[:, None])
     curls = np.sin(15.0 * rows[:, None] + 2.0 * np.sin(3.0 * turns[None, :])) * np.cos(2.0 * turns[None, :] + 0.5)
     waves = 1.0 + (0.075 * swell + 0.06 * curls) * ramp(rows, 0.02, 0.5)[:, None]
-    tips = 0.75 * np.abs(np.sin(4.5 * turns + 0.5)) + 0.35 * np.sin(3.0 * turns + 1.0) - 0.1 - 0.6 * cos
+    tips = 0.95 * np.abs(np.sin(4.5 * turns + 0.5)) + 0.35 * np.sin(3.0 * turns + 1.0) - 0.1 - 0.6 * cos - 0.9 * sin * ramp(cos, -0.5, 0.5)
     rest = np.empty((len(rows), len(turns), 3))
     rest[..., 0] = (((ahead + behind) / 2.0)[:, None] + ((ahead - behind) / 2.0)[:, None] * cos) * waves
-    rest[..., 1] = wide[:, None] * sin * waves
+    # Fuller over her right cheek than at her left, where it is tucked back.
+    full = 1.0 + (0.1 * np.clip(-sin, 0.0, 1.0) - 0.06 * np.clip(sin, 0.0, 1.0))[None, :] * ramp(rows, 0.2, 0.6)[:, None]
+    rest[..., 1] = wide[:, None] * sin * waves * full
     rest[..., 2] = height[:, None] - tips[None, :] * ramp(rows, 0.55, 1.0)[:, None]
     right, left = PART(rest[..., 2].ravel()).T
     degrees = np.degrees(turns)[None, :]
@@ -589,7 +591,7 @@ def hair_laid():
 
 # Loose locks that stand off the bob: degrees round, share of the way down the hair, then how far the tip is
 # out from the root, how far down, and how far on round.
-LOCKS = ((196, 0.34, 0.6, 1.0, 0.9), (222, 0.36, 0.5, 1.2, -0.6), (140, 0.5, 0.6, 1.3, 0.6), (262, 0.6, 0.6, 1.3, -0.6), (98, 0.56, 0.6, 1.3, 0.7), (312, 0.32, 0.4, 1.0, -0.5))
+LOCKS = ((196, 0.34, 0.6, 1.0, 0.9), (222, 0.36, 0.5, 1.2, -0.6), (140, 0.5, 0.6, 1.3, 0.6), (262, 0.6, 0.6, 1.3, -0.6), (312, 0.32, 0.4, 1.0, -0.5))
 
 
 def lock_laid(turn, down, out, low, round_):
@@ -624,8 +626,8 @@ def hair_look(dress):
 # ---------------------------------------------------------------- all of her ---
 
 
-def surfaces(dress):
-    """Every part of one parent."""
+def surfaces(dress, far="L"):
+    """Every part of one parent. `far` is the side whose arm and leg are away from the camera."""
     plain = Cloth(dress.skin, 6.0, 6.0)
     made = [
         Surface("coat", "coat", dress.coat_line, SHADE["coat"], coat_look(dress), coat_laid(coat_grid())),
@@ -639,9 +641,9 @@ def surfaces(dress):
         made.append(Surface("hood", "hood", dress.coat_line, SHADE["coat"], hood_look(dress), hood_laid(), turns_at=0.0))
     for name in "RL":
         made += [
-            Surface(f"sleeve.{name}", f"arm.{name}", dress.coat_line, SHADE["coat"], sleeve_look(dress, name), sleeve_laid(name)),
+            Surface(f"sleeve.{name}", f"arm.{name}", dress.coat_line, SHADE["coat"], sleeve_look(dress, name, name == far), sleeve_laid(name)),
             Surface(f"hand.{name}", f"hand.{name}", dress.skin_line, SHADE["skin"], plain, hand_laid(name), turns_at=-0.2),
-            Surface(f"leg.{name}", f"leg.{name}", dress.trousers_line, SHADE["trousers"], leg_look(dress, name), leg_laid(name), turns_at=0.0),
-            Surface(f"shoe.{name}", f"shoe.{name}", dress.trousers_line, SHADE["shoe"], shoe_look(dress, name), shoe_laid(name), turns_at=-0.1),
+            Surface(f"leg.{name}", f"leg.{name}", dress.trousers_line, SHADE["trousers"], leg_look(dress, name, name == far), leg_laid(name), turns_at=0.0),
+            Surface(f"shoe.{name}", f"shoe.{name}", dress.trousers_line, SHADE["shoe"], shoe_look(dress, name == far), shoe_laid(name), turns_at=-0.1),
         ]
     return made
