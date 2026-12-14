@@ -880,9 +880,10 @@ const _CUTTING_BODY := "burst_water_main"
 ## the swing and the two other calm areas need is closed (`CityMap.close_streets()`, the game's own
 ## writer), the area the day spoils is the one she used, the clean one is reached by those streets
 ## alone, and a scar stands across the middle of a street only the clean area's walk uses
-## (`_CUTTING_BODY`; the one of them furthest from the park, since a body across the street
-## beside the park leaves the park's own edge to walk in by). The guards say the case is live: that body alone cuts the clean area off and
-## leaves the spoiled one reached, so the check fails when the scar is stood regardless.
+## (`_CUTTING_BODY`; the last of them the walk records, since
+## a body across a street beside the park leaves the park's own edge to walk in by). The guards say
+## the case is live: that body alone cuts the clean area off and leaves the spoiled one reached, so
+## the check fails when the scar is stood regardless.
 func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) -> void:
 	var map := _the_choice_city()
 	var sites: Array[MastSites.Site] = []
