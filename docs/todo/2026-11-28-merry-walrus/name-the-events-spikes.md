@@ -22,8 +22,10 @@ over 4.6 ms after the day's first second, so what is left is the poster crew's s
   there too (`WalkSiting.read_the_walk_ahead()`, 8 to 13 ms of the dawn, a plan's reach asked of the few junction boxes and sidewalks its box can
   meet, `RectBuckets`); what is left is the search itself, as last lapped on day 8 seed 4242: `WalkSiting._on_her_branch()` 3.7 ms
   (`RouteTree.cells_ahead()` 1.0 to 1.5 of it), `RouteLineRule` about 3.5 (its standing read of the list 0.8 ms a piece it touches and its flood 0.6),
-  `OneSidewalkOpenRule` 1.5, `RouteSidewalkRule` 1.2 and `StreetInvalidation.room_around()` 0.4. Each location offered announces its list to the rules
-  again (`StreetRule.reads_among()` per offer), so the standing read is made again for each; a list kept across offers has to answer for a plan that moved between two.
+  `OneSidewalkOpenRule` 1.5, `RouteSidewalkRule` 1.2 and `StreetInvalidation.room_around()` 0.4.
+  An ask that lays a crew makes one offer on the walks lapped, so a list kept across offers gains nothing, and a cheaper lookup in the judge's four scans
+  over the plans gives less than the fifth asked of it (the record merry-walrus-mossy-tapir). What could cut the scans is an index of the plans by place kept
+  across asks and cleared as a plan moves, which is state to keep right for one ask a crew.
   A cut leaves where each plan stands and which plans were moved as they were (the run log's "ahead" entries and
   `tests/probes/director_placement_fingerprint.gd`); a cheaper search that places a crew somewhere else is a gameplay change and goes back as a fork.
 - **The mast's siting on day 11, `lay_ahead()` of the loudspeaker row: 4 to 8 ms** (seed 4242 ticks 924 and 1113, headless; no windowed frame over 16.7 ms).
