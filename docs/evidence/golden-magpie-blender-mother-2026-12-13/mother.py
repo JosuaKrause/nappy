@@ -79,6 +79,7 @@ HULL, APRON, COVER, TRIM = "3b4a5f", "46566c", "55677f", "4b5058"
 CANOPY, CANOPY_LINE, CANOPY_SEAM, INSIDE = "efd4b0", "6d5647", "cb9f7d", "2b282d"
 BLANKET, BABY_CAP = "e6c8a0", "b0604c"
 TIRE, RIM, HUB, HANDLE = "2d2b31", "5a5c66", "a8604f", "3a3034"
+RIM_LIT = "7c7f8a"
 # The share of their color a part keeps where it turns from the light.
 SHADE = {"canopy": 0.88, "hull": 0.9}
 
@@ -112,8 +113,9 @@ UPPER_ARM, FORE_ARM = 6.7, 7.9  # to the elbow, and from it to the middle of the
 # along it, half the bar's length between the side tubes, and how round its corners are.
 GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.4, 24.2, 4.0
 BAR_HALF, BAR_THICK, CORNER = 8.0, 0.7, 2.2
-# What her neck and her head each turn down toward the baby, in degrees, over her lean; the eyes do the rest.
-NECK_DOWN, HEAD_DOWN = 4.0, 6.0
+# How far her neck turns down toward the baby over her lean, and how far her head is turned down in all, in
+# degrees; the eyes do the rest. The head's turn is the same in every picture, so that her face is.
+NECK_DOWN, HEAD_DOWN = 4.0, 11.0
 
 
 def turn(axis, degrees):
@@ -222,8 +224,9 @@ def pose(gait, frame, frames):
     twist = gait.told("shoulder_turn", first)
     pelvis = Matrix.Translation((0.0, 0.0, (hips - HIP_REST) * UPRIGHT)) @ turned_hips
     chest = pelvis @ turning((0.0, 0.0, WAIST), turned_hips.inverted(), turn("Z", twist), turn("Y", lean))
-    head = chest @ turning((-0.5, 0.0, NAPE), turn("Z", -twist), turn("Y", NECK_DOWN))
-    head = head @ turning((-0.2, 0.0, SKULL), turn("Y", HEAD_DOWN))
+    skull = Vector((-0.2, 0.0, SKULL))
+    head = Matrix.Translation(chest @ turning((-0.5, 0.0, NAPE), turn("Y", NECK_DOWN)) @ skull)
+    head = head @ turn("Y", HEAD_DOWN) @ Matrix.Translation(-skull)
     stance = {"pelvis": pelvis, "chest": chest, "head": head, "upright": UPRIGHT}
     told = {}
     for name, side in (("R", -1.0), ("L", 1.0)):
@@ -278,6 +281,40 @@ def into_scene(points):
 def laid(points, view):
     """Her points, as `figure.py` has them, in the scene, turned with the pair."""
     return into_scene(points) @ np.array(turned(view).to_3x3()).T
+
+
+class Sight:
+    """How the camera sees her in a view: where a point of hers falls in the picture, and her own lengths for one pixel of it."""
+
+    def __init__(self, view):
+        back = np.array(turned(view).inverted().to_3x3())
+        self.turned = np.array(turned(view).to_3x3())
+        self.across = back @ (1.0, 0.0, 0.0) / HER_SIZE  # one pixel to the right
+        self.up = np.array((0.0, 0.0, 1.0 / HER_SIZE))
+        self.nearer = back @ (0.0, -UPRIGHT, DOWN) * (1.0, 1.0, UPRIGHT) / HER_SIZE  # one toward the camera
+        self.near_side = 1.0 if view.endswith("_west") else -1.0  # her left or her right is nearer
+
+    def seen(self, point):
+        """In the game's pixels from the spot her body stands over, y down."""
+        return tuple(on_canvas(Vector(self.turned @ into_scene(point))))
+
+    def facing(self, way):
+        """How far a way of hers points to the camera: 1 at it, below nought away from it."""
+        return float(self.turned @ way @ (0.0, -UPRIGHT, DOWN))
+
+
+def steadied(stance, view):
+    """The stance with her head moved by up to half a pixel each way, so that it stands on the game's pixels.
+
+    The eye nearer the camera comes to the middle of a pixel. The head is turned the same in every picture, so
+    her face and hair are the same pixels in each and only move by whole ones; left where the body carries it,
+    each feature would fall on one pixel in one picture and on two or four in the next.
+    """
+    sight = Sight(view)
+    x, y = sight.seen(np.array(stance["head"] @ Vector(figure.HEAD + figure.EYE_AT * (1.0, sight.near_side, 1.0))))
+    eye = (math.floor(x) + 0.5, math.floor(y) + 0.5)
+    move = sight.across * (eye[0] - x) - sight.up * (eye[1] - y)
+    return stance | {"head": Matrix.Translation(Vector(move)) @ stance["head"], "sight": sight, "eye": eye}
 
 
 # ---------------------------------------------------------------- the materials ---
@@ -485,7 +522,11 @@ class Parent:
         return made
 
     def stand(self, stance, view):
-        """Lays every surface for a stance in a view, with how far each point is turned to the light."""
+        """Lays every surface for a stance in a view, with how far each point is turned to the light.
+
+        Returns the middle of the pixel the eye nearer the camera is on, from the spot her body stands over.
+        """
+        stance = steadied(stance, view)
         light = np.array(turn("Z", -VIEWS[view]).to_3x3() @ Vector(figure.LIGHT))
         for surface in self.surfaces:
             grid = surface.laid(stance)
@@ -501,6 +542,7 @@ class Parent:
             mesh.vertices.foreach_set("co", laid(grid, view).astype(np.float32).ravel())
             mesh.attributes["lit"].data.foreach_set("value", ((outward @ light + 1.0) / 2.0).astype(np.float32).ravel())
             mesh.update()
+        return stance["eye"]
 
 
 # ---------------------------------------------------------------- the stroller ---
@@ -510,6 +552,8 @@ WHEEL, WHEELS_APART, TRACK, TIRE_WIDE = 4.2, 9.6, 6.4, 0.85
 FLOOR, RIM_HIGH, TUB_LONG, TUB_WIDE = 8.1, 20.4, 14.2, 10.4
 COVER_HIGH = 19.9  # the highest the cover lies: under the rim
 PIVOT, HOOD_LONG, HOOD_HIGH = 0.6, 13.6, 12.0  # where the hood turns on the rim, and how far it reaches from there
+BLOCK_WIDE = 3.0  # half the width of the block between an axle and the tub
+RIM_OUT = 1.0  # how far a wheel's rim stands out of its tire on the outer side
 SPOKES = 4  # two light and two dark, so that a wheel looks the same after half a turn
 
 
@@ -606,9 +650,9 @@ def build_frame(parts):
     parts.pipe("handle", [grips[-1.0], *right, *reversed(left), grips[1.0]], BAR_THICK, bar, "handle", LINE)
     for side in corners:
         parts.rod(f"tube.{side:.0f}", feet[side], grips[side].lerp(corners[side], 0.1), 0.6, tube, "chassis", LINE)
-    # The tub rests on a block over each axle.
+    # The tub rests on a block over each axle, with air between it and the wheels.
     for end in (-1.0, 1.0):
-        block = [(end * (WHEELS_APART - lean), 0.0, z, 1.1, TRACK - 1.2) for z, lean in ((axle - 0.5, 0.0), (FLOOR + 1.0, 1.4))]
+        block = [(end * (WHEELS_APART - lean), 0.0, z, 1.1, BLOCK_WIDE) for z, lean in ((axle - 0.5, 0.0), (FLOOR + 1.0, 1.4))]
         parts.loft("block", block, material(toned(TRIM, 0.7)), "chassis", LINE, square=8.0)
 
 
@@ -713,6 +757,15 @@ def build_wheel(parts, at, side, name):
             tip = (WHEEL * 0.68 * math.cos(angle), out, WHEEL * 0.68 * math.sin(angle))
             made.rod("spoke", (0, out, 0), tip, 0.42, material(RIM if n % 2 == 0 else toned(RIM, 0.78)), name, line, sides=8)
     made.rod("hub", (0, -TIRE_WIDE, 0), (0, TIRE_WIDE, 0), 0.8, material(HUB), name, line, sides=16, smooth=False)
+    # The rim and the hub stand out of the tire on the outer side. That is what tells a wheel from a post from
+    # the front, where a tire is a dark upright bar: a lighter edge beside it.
+    out = side * (TIRE_WIDE + RIM_OUT)
+    turns = [math.tau * i / around for i in range(around)]
+    for title, code, rings in (("edge", RIM_LIT, ((0.64, side * TIRE_WIDE * 0.5), (0.64, out))), ("rim.out", RIM, ((0.64, out), (0.5, out)))):
+        points = [(WHEEL * r * math.cos(t), y, WHEEL * r * math.sin(t)) for r, y in rings for t in turns]
+        faces = [(i, (i + 1) % around, around + (i + 1) % around, around + i) for i in range(around)]
+        made.skin(title, points, faces, material(code), name, line, smooth=False)
+    made.rod("cap", (0, 0, 0), (0, out + side * 0.2, 0), 0.8, material(HUB), name, line, sides=16, smooth=False)
 
 
 def roll(rig, ground):
@@ -1057,7 +1110,8 @@ def main():
             report.setdefault(name, {"frames": [told for _stance, told in rows], "stands": gait.table["stands_until"], "checks": {}})["checks"][view] = found
             print(f"{name}, {view}: {found}")
             for frame in range(frames):
-                parent.stand(rows[frame][0], view)
+                eye = parent.stand(rows[frame][0], view)
+                report.setdefault("eye", {}).setdefault(name, {}).setdefault(view, []).append(eye)
                 frame_up(scene, *HER_CANVAS[view], options.scale)
                 save(out / f"mother_{name}_{view}_{frame}@{options.scale}x.png", her.picture(out))
                 boxes.append(reach_of(parent.rig))

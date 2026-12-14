@@ -11,6 +11,7 @@ import argparse
 import functools
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -204,49 +205,63 @@ def bare(picture):
     return Image.frombytes("L", picture.size, picture.tobytes())
 
 
-def palette_of(colors):
-    colors = [*colors, *(int(code[i : i + 2], 16) for code in (INK, PAPER) for i in (1, 3, 5))]
+CLOSE = 14  # how far any pixel of a clip may be from the picture it was made from, in its worst channel, of 255
+
+
+def apart(one, other):
+    return max(abs(a - b) for a, b in zip(one, other, strict=True))
+
+
+def palette_for(frames):
+    """So few colors that every color of the frames has one near it, as a palette picture.
+
+    The colors are the frames' own, the most frequent first, and a color is taken in when none taken before is
+    near it. A palette that shares its colors out by how many pixels want them, as Pillow's own does, spends
+    them on the large things: the gray of a shoe, six pixels of it, then comes out in the brown of the paving.
+    """
+    seen = Counter()
+    for frame in frames:
+        for times, color in frame.getcolors(frame.width * frame.height):
+            seen[color] += times
+    taken = []
+    for color, _times in sorted(seen.items(), key=lambda each: (-each[1], each[0])):
+        if all(apart(color, other) > CLOSE - 6 for other in taken):
+            taken.append(color)
+    if len(taken) > 255:
+        raise SystemExit(f"a clip needs {len(taken)} colors and may have 255")
     made = Image.new("P", (1, 1))
-    made.putpalette(colors + colors[:3] * (256 - len(colors) // 3))
+    made.putpalette([v for color in taken for v in color] + list(taken[0]) * (256 - len(taken)))
+    made.info["colors"] = len(taken)
     return made
 
 
-def save_clip(path, frames, ms, colors):
+def in_few_colors(frames, palette, name):
+    """The frames in the palette's colors, every pixel of them held against the frame it came from."""
+    flat = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
+    far, most = 0, 0
+    for frame, made in zip(frames, flat, strict=True):
+        red, green, blue = ImageChops.difference(frame, made.convert("RGB")).split()
+        counts = ImageChops.lighter(ImageChops.lighter(red, green), blue).histogram()
+        far += sum(counts[CLOSE + 1 :])
+        most = max(most, max(n for n, count in enumerate(counts) if count))
+    print(f"{name}: {palette.info['colors']} colors; the pixel furthest from its picture is {most} of 255 away")
+    if far:
+        raise SystemExit(f"{name}: {far} pixels are more than {CLOSE} of 255 from the pictures")
+    return flat
+
+
+def save_clip(path, frames, ms):
     """Writes a clip in one palette as an animated WebP: with the whole ground moving a GIF is four times as large."""
-    palette = palette_of(colors)
-    flat = [frame.quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB") for frame in frames]
+    flat = [frame.convert("RGB") for frame in in_few_colors(frames, palette_for(frames), path.name)]
     flat[0].save(path, save_all=True, append_images=flat[1:], duration=ms, loop=0, lossless=True, quality=100, method=4)
     print(f"{path.name}: {flat[0].width}x{flat[0].height}, {len(flat)} frames, {sum(ms) / 1000} s, {path.stat().st_size / 1024:.0f} KB")
 
 
-def clip_colors(pairs, gait, ground, figures_in):
-    """The colors a clip is written in: most for her and the stroller, few for the paving."""
-
-    def most(picture, count):
-        made = picture.convert("RGB").quantize(count, kmeans=2, dither=Image.Dither.NONE)
-        return made.getpalette()[: 3 * len(made.getcolors())]
-
-    ground = ground.copy()
-    for at in ((20, 20), (60, 60)):
-        oval(ground, at, STROLLER_SHADOW)
-    figures = Image.new("RGBA", (8 * 60, 120 * len(pairs)), "#9f8d78")
-    for row, (pair, direction) in enumerate(pairs):
-        for n in range(8):
-            gone = pair.cycle(direction, gait) * n / 8.0
-            for down, picture in ((0, pair.her(direction, gait, gone)[0]), (60, pair.stroller(direction, gone)[0])):
-                lay(figures, picture, (n * 60, row * 120 + down))
-    return most(ground, 8) + most(figures, figures_in)
-
-
-def save_gif(path, frames, ms, colors):
+def save_gif(path, frames, ms):
     """Writes a clip in one palette, each frame holding only the pixels that changed. `ms` is one time or one a frame."""
-    colors = list(colors)
-    for code in (INK, PAPER):
-        colors += [int(code[i : i + 2], 16) for i in (1, 3, 5)]
-    table = colors + [0] * (768 - len(colors))
-    palette = Image.new("P", (1, 1))
-    palette.putpalette(colors + colors[:3] * (256 - len(colors) // 3))
-    flat = [bare(frame.quantize(palette=palette, dither=Image.Dither.NONE)) for frame in frames]
+    palette = palette_for(frames)
+    table = palette.getpalette()
+    flat = [bare(frame) for frame in in_few_colors(frames, palette, path.name)]
     clear = Image.new("L", flat[0].size, 255)
     made = []
     for i, frame in enumerate(flat):
@@ -294,7 +309,7 @@ def passing(size, gone):
     return three_tones(tuple(v + TILE for v in size)).crop((x, y, x + size[0] * ZOOM, y + size[1] * ZOOM))
 
 
-def following(path, rows, gait, times, title, figures_in):
+def following(path, rows, gait, times, title):
     """Both pairs held in the middle while the paving passes under them at the game's speed.
 
     `rows` are rows of lanes, each a pair and a direction. There is a frame for each of the new pair's
@@ -332,7 +347,7 @@ def following(path, rows, gait, times, title, figures_in):
             page.paste(scene.resize((scene.width * times, scene.height * times), HARD).convert("RGB"), spot)
         frames.append(page)
         shown.append(10 * (round(100.0 * seconds * (n + 1) / count) - round(100.0 * seconds * n / count)))
-    save_clip(path, frames, shown, clip_colors([(pair, d) for row in rows for pair, d in row], gait, three_tones((96, 96)), figures_in))
+    save_clip(path, frames, shown)
 
 
 SHORT = {"east": "E", "west": "W", "south": "S", "north": "N", "south-east": "SE", "south-west": "SW", "north-east": "NE", "north-west": "NW"}
@@ -376,8 +391,7 @@ def turning(path, pairs, times=2):
             facing = math.radians(45.0 * n + k * step)
             drawn = ROUND[(n + (k * step > SWITCH)) % len(ROUND)]
             show(f"Turning on the spot: {drawn}", drawn, None, (math.cos(facing), math.sin(facing)), ms)
-    figures = clip_colors([(pair, d) for pair in pairs for d in ("east", "south-east", "south", "north-east", "north")], "walk", three_tones((96, 96)), 120)
-    save_gif(path, frames, shown, figures)
+    save_gif(path, frames, shown)
 
 
 def clips(out, today, modelled):
@@ -387,8 +401,8 @@ def clips(out, today, modelled):
     for gait, word in words.items():
         for name, half in halves.items():
             rows = [[(pair, d) for d in half] for pair in (today, modelled)]
-            following(out / f"{gait}-{name}.webp", rows, gait, 2, f"{word}, enlarged twice", 90)
-            following(out / f"{gait}-on-screen-{name}.webp", rows, gait, 1, f"{word}, on screen", 90)
+            following(out / f"{gait}-{name}.webp", rows, gait, 2, f"{word}, enlarged twice")
+            following(out / f"{gait}-on-screen-{name}.webp", rows, gait, 1, f"{word}, on screen")
 
 
 # ---------------------------------------------------------------- the stills ---
@@ -494,13 +508,16 @@ def proportions(out, pairs):
 GROUND = "#9f8d78"
 
 
+def in_the_game(pair, direction, size, at, times):
+    """The pair standing on a plain ground as the game draws it, so many times its size in hard pixels."""
+    scene = Image.new("RGBA", tuple(v * ZOOM for v in size), GROUND)
+    pair.draw(scene, at, direction, "walk", None, shadows=False)
+    return scene.resize(tuple(v * times for v in size), HARD)
+
+
 def enlarged(pair, direction, size, at, times, gait="walk", gone=None):
-    """The pair on a plain ground, so many times the game's picture: today's in hard pixels, the model rendered as large."""
+    """The model's render of the pair, so many times the game's size: finer than any picture the game draws."""
     _view, mirrored, way = DIRECTIONS[direction]
-    if isinstance(pair, Today):
-        scene = Image.new("RGBA", tuple(v * ZOOM for v in size), GROUND)
-        pair.draw(scene, at, direction, gait, gone, shadows=False)
-        return scene.resize(tuple(v * times for v in size), HARD)
     large = Image.new("RGBA", tuple(v * times for v in size), GROUND)
     ahead = pair.offset(direction, way)
     her = (pair.her(direction, gait, gone, times), at, False)
@@ -525,48 +542,54 @@ STAND = {
 }
 
 
-def standing_sheet(path, today, modelled):
-    """Both pairs standing in the eight directions: large, and at the size on screen on the game's paving."""
-    times, margin, gap = 5, 24, 10
-    high = 66
-    width = 2 * margin + sum(size[0] for size, _at in STAND.values()) * times + 7 * gap
-    rows = (84, 84 + high * times + 28)
-    small = (rows[1] + high * times + 40, rows[1] + high * times + 40 + high * ZOOM + 26)
-    page = Image.new("RGB", (width, small[1] + high * ZOOM + margin), PAPER)
+# What a large row shows. The render is not a picture of the game, and its row says so.
+RENDER, FINER = "Model's render", "The last row of large ones is the model's render, finer than anything the game draws."
+
+
+def stacked(path, title, note, rows, pieces, times, on_screen=()):
+    """Rows of large pictures, a column a direction, and under them pairs on the paving at the size on screen.
+
+    A row is what its pictures are called, the pair, and how it is drawn. `pieces` has the ground each direction
+    shows and where she stands on it.
+    """
+    margin, gap, high = 24, 10, next(iter(pieces.values()))[0][1]
+    below = 84 + len(rows) * (high * times + 28)
+    width = 2 * margin + sum(size[0] for size, _at in pieces.values()) * times + (len(pieces) - 1) * gap
+    page = Image.new("RGB", (width, below + len(on_screen) * (high * ZOOM + 26) + (12 if on_screen else 0)), PAPER)
     pen = ImageDraw.Draw(page)
-    writer(26)(pen, (margin, 10), "Her and the stroller, standing, in the eight directions")
-    note = f"{times} times the game's picture, and below at the size on screen. Today's to the west are the east ones mirrored; hers in the new model are not."
-    writer(16, SOFT)(pen, (margin, 42), note)
+    writer(26)(pen, (margin, 8), title)
+    writer(16, SOFT)(pen, (margin, 40), note)
     x = margin
-    for direction, (size, at) in STAND.items():
-        for pair, row, low in zip((today, modelled), rows, small, strict=True):
-            writer(16)(pen, (x, row - 20), f"{pair.name}, {direction}")
-            page.paste(enlarged(pair, direction, size, at, times).convert("RGB"), (x, row))
+    for direction, (size, at) in pieces.items():
+        for n, (words, pair, drawn) in enumerate(rows):
+            y = 84 + n * (high * times + 28)
+            writer(16)(pen, (x, y - 20), f"{words}, {SHORT[direction]}")
+            page.paste(drawn(pair, direction, size, at, times).convert("RGB"), (x, y))
+        for n, (words, pair) in enumerate(on_screen):
+            y = below + 12 + n * (high * ZOOM + 26)
             scene = paving(size).copy()
             pair.draw(scene, at, direction, "walk", None)
-            writer(14, SOFT)(pen, (x, low - 18), f"{pair.name}, on screen")
-            page.paste(scene.convert("RGB"), (x, low))
+            writer(14, SOFT)(pen, (x, y - 18), f"{words}, {SHORT[direction]}")
+            page.paste(scene.convert("RGB"), (x, y))
         x += size[0] * times + gap
     keep(page, path)
 
 
+def standing_sheet(path, today, modelled):
+    """Both pairs standing in the eight directions: the game's pictures, the model's render, and the size on screen."""
+    rows = (("Today", today, in_the_game), ("New", modelled, in_the_game), (RENDER, modelled, enlarged))
+    title = "Her and the stroller, standing, in the eight directions"
+    note = f"Today and New are the game's pictures, 5 times as large. {FINER} Below, the size on screen."
+    stacked(path, title, note, rows, STAND, 5, (("Today, on screen", today), ("New, on screen", modelled)))
+
+
 def closer_sheet(path, today, modelled):
-    """Her head and arms, today's above and the new model's below, with the stroller's bar in her hands."""
-    times, margin, gap = 10, 24, 10
-    pieces = {"east": (30, 10), "south-east": (34, 12), "south": (28, 14), "south-west": (34, 22), "west": (30, 20)}
-    high = 34
-    width = 2 * margin + sum(wide for wide, _x in pieces.values()) * times + 4 * gap
-    page = Image.new("RGB", (width, 76 + 2 * (high * times + 30)), PAPER)
-    pen = ImageDraw.Draw(page)
-    writer(26)(pen, (margin, 10), "Her head and her arms, ten times the game's picture")
-    x = margin
-    for direction, (wide, across) in pieces.items():
-        for row, pair in enumerate((today, modelled)):
-            y = 74 + row * (high * times + 30)
-            writer(16)(pen, (x, y - 20), f"{pair.name}, {direction}")
-            page.paste(enlarged(pair, direction, (wide, high), (across, 48), times).convert("RGB"), (x, y))
-        x += wide * times + gap
-    keep(page, path)
+    """Her head and arms: today's, the new model's below it in the same pixels, and the model's render under that."""
+    wide = {"east": (30, 10), "south-east": (34, 12), "south": (28, 14), "south-west": (34, 22), "west": (30, 20)}
+    pieces = {direction: ((width, 34), (across, 48)) for direction, (width, across) in wide.items()}
+    rows = (("Today", today, in_the_game), ("New", modelled, in_the_game), (RENDER, modelled, enlarged))
+    note = f"Today and New are the game's pictures, 10 times as large. {FINER.replace(' of large ones', '')}"
+    stacked(path, "Her head and her arms", note, rows, pieces, 10)
 
 
 def writer(size, fill=INK):
@@ -718,6 +741,28 @@ def street_still(path, today, modelled, svg, evidence):
     keep(page, path)
 
 
+def check_faces(modelled):
+    """Her head is the same pixels in every picture of a view, and this stops where one is not.
+
+    Each picture is laid on the standing one by the eye nearer the camera. Her hair and face are compared down
+    to the row of the eyes, and under it the face alone, down to the mouth: the hood passes beside it as she moves.
+    """
+    most = 0
+    for view, ((width, height), anchor) in modelled.report["her canvas"].items():
+        heads = []
+        for gait, views in modelled.report["eye"].items():
+            for n, eye in enumerate(views[view]):
+                x, y = (math.floor(a + e) for a, e in zip(anchor, eye, strict=True))
+                picture = modelled.picture(f"mother_{gait}_{view}_{n}", (width, height)).convert("RGBa")
+                heads.append([picture.crop(box) for box in ((x - 6, y - 8, x + 7, y + 1), (x - 4, y + 1, x + 5, y + 3))])
+        for parts in heads:
+            for part, first in zip(parts, heads[0], strict=True):
+                most = max(most, *(high for _low, high in ImageChops.difference(part, first).getextrema()))
+    print(f"her head, over all pictures of a view: no pixel differs by more than {most} of 255")
+    if most > 4:
+        raise SystemExit("her face changes from picture to picture")
+
+
 def keep_frames(out, modelled):
     """Every modelled picture at the game's size on two pages, a row a view.
 
@@ -754,6 +799,7 @@ def main():
     standing_sheet(options.out / "standing.png", today, modelled)
     proportions(options.out, [today, modelled, *([Modelled(options.before, "Before")] if options.before else [])])
     keep_frames(options.out, modelled)
+    check_faces(modelled)
     for gait in ("walk", "run"):
         frames_sheet(options.out / f"sheet-{gait}.png", gait, today, modelled)
     stroller_sheet(options.out / "sheet-stroller.png", today, modelled)

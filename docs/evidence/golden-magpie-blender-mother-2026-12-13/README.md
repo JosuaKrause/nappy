@@ -12,8 +12,10 @@ father and the pictures of her carrying the baby are not modelled, though the fa
 
 ## What is in the folder
 
-- `head-and-arms.png`: her face, hair and arms close up, today's above and the new model's below.
-- `standing.png`: both pairs standing in the eight directions, large and at the size on screen.
+- `head-and-arms.png`: her face, hair and arms. Today's and, under it, the new one are the game's pictures ten
+  times as large, in hard pixels. The last row is the model's render, finer than anything the game draws.
+- `standing.png`: both pairs standing in the eight directions, in the same three rows five times as large, and
+  at the size on screen.
 - `walk-straight.webp`, `walk-diagonal.webp`, `run-straight.webp`, `run-diagonal.webp`: both pairs moving
   at the game's speed in all eight directions, enlarged twice with hard pixels. The view follows them.
   `walk-on-screen-*.webp` and `run-on-screen-*.webp` are the same at the size on screen.
@@ -30,7 +32,9 @@ father and the pictures of her carrying the baby are not modelled, though the fa
 The clips are animated WebP, since a GIF of them, with the whole ground moving, is four times as large.
 The paving in them is the game's in three of its colors, to keep them small. Each repeats without a jump
 after whole tiles and whole cycles, for which today's pair is paced within 3 in 100 of the game's and the
-new one within 1 in 100 of its own rate.
+new one within 1 in 100 of its own rate. Each clip has a palette of 156 to 165 colors taken from its own
+frames. `compose.py` holds every pixel of every frame against the picture it came from and stops when one is
+more than 14 of 255 off in a channel; the furthest is 12 in the WebP clips and 14 in `turning.gif`.
 
 ## Making it again
 
@@ -70,10 +74,37 @@ and pedestrian from their own evidence folders (`--evidence` says where those ar
   hood, because the bar is one solid piece and the hands hold it. The player has seen it so in the turning
   clip of the model before and said that the turning looks good.
 - She is the illustrated mother, with her grace (inbox #2214 in woolly-lemur): her outline shares 77 to 90 in
-  100 of today's. Her hair is parted over her left eye and longer over her right cheek, and she has a nose in
-  profile. She wears jeans with worn thighs, a side seam and a turned-up cuff, and looks down at the baby.
+  100 of today's. Her hair is parted over her left eye and longer over her right cheek, and she has a nose. She wears jeans with worn thighs, a side seam and a turned-up cuff, and looks down at the baby.
+- "okay I like the new face" (inbox #2224 in mossy-badger) was said of a close-up of the model's render, ten
+  times as fine as the game's picture, in which most of that face was lost. The face here is made for the
+  game's picture, as the next section says, and the player has not judged it.
 - 1.7 walking cycles a second in every direction (inbox #2214 in woolly-lemur).
 - A run of her own with the hands on the stroller (inbox #2204 in bouncy-hedgehog): below.
+
+## A face at the game's size
+
+In the game's picture her face is six pixels wide and five high. Reduced from a finely painted one, an eye
+fell across two or four pixels, the brows and the nose were gone, and the pixels changed from picture to
+picture as her head moved by parts of a pixel. What works instead, all of it in the model and the render:
+
+- **Her head is held on the game's pixels.** Its turn is the same in every picture, 11 degrees down, and
+  `steadied()` moves it by up to half a pixel each way, so that the eye nearer the camera is on the middle of
+  a pixel. Her head then only moves by whole pixels. `compose.py` lays the heads of all 17 pictures of a view
+  on each other: no pixel of them differs by more than 3 of 255, and it stops over 4.
+- **Each feature is a `Mark` that fills whole pixels** and is laid flat to the camera at its place on the face,
+  moved from there by under half a pixel: an eye is one dark pixel, with a lash over it as a soft tone for a
+  lid that looks down; the shade beside the nose is one pixel under the eyes; the mouth is a faint two in the
+  row below. Seen from the side or behind, a mark that is turned away is not drawn.
+- **The nose stands out by a pixel in profile**, and the line round the face is a light brown that lets it show.
+- **The hair is drawn back a little** over her right eye, which it hid going east. The parting and the long
+  side stay.
+
+Tried and not kept: the painted features only made larger, which still fell between pixels from side to side;
+a straight lash, which frowns; a nose as a square of skin, which looked stuck on; a nose shade two pixels wide,
+which reads as a mouth; a redder or fuller mouth, which reads as painted lips.
+
+**What still does not read:** from the diagonals the nose is a tone beside the mouth and hardly more, the lash
+and the mouth are tones and no shapes, and from the north-east only hair shows.
 
 ## One scene, one camera
 
@@ -91,7 +122,9 @@ and pedestrian from their own evidence folders (`--evidence` says where those ar
   views, as today's is in every view. `HER_SIZE` in `mother.py` scales her as a whole, and the stroller and its
   bar keep their size. `SET_BACK` stands her 0.8 pixels further back, so that the smaller arms need not bend more.
 - **The tub hangs low on plain wheels**, as today's does. It rests on a dark block over each axle, and the
-  wheels stand 12.8 pixels apart under a tub 20.8 wide.
+  wheels stand 12.8 pixels apart under a tub 20.8 wide. Seen from the front a tire is a dark upright bar and reads
+  as a post, so each wheel's rim stands a pixel out of its tire on the outer side, lighter, as today's has it, and
+  the block is narrow enough that ground shows between it and the wheels.
 
 ## The walk and the run
 
@@ -159,24 +192,24 @@ offsets: the stroller's body stands 14 pixels ahead of her and stays there.
 
 ## Her proportions, standing
 
-Each as a share of her height, measured on the pictures: today's / this model.
+Each as a share of her height, measured on today's pictures and on the model's render: today's / this model.
 
 | | Side | Front diagonal | Front | Back diagonal | Back |
 |---|---|---|---|---|---|
-| Head | 0.20 / 0.24 | 0.22 / 0.24 | 0.22 / 0.23 | 0.20 / 0.24 | 0.20 / 0.24 |
-| Shoulders | 0.22 / 0.22 | 0.29 / 0.25 | 0.31 / 0.28 | 0.22 / 0.25 | 0.29 / 0.27 |
+| Head | 0.20 / 0.24 | 0.22 / 0.25 | 0.22 / 0.25 | 0.20 / 0.25 | 0.20 / 0.24 |
+| Shoulders | 0.22 / 0.23 | 0.29 / 0.26 | 0.31 / 0.29 | 0.22 / 0.25 | 0.29 / 0.27 |
 | Waist | 0.16 / 0.18 | 0.22 / 0.22 | 0.24 / 0.24 | 0.20 / 0.16 | 0.20 / 0.19 |
 | Hem | 0.22 / 0.24 | 0.27 / 0.27 | 0.29 / 0.29 | 0.27 / 0.27 | 0.29 / 0.28 |
-| Coat length | 0.44 / 0.45 | 0.42 / 0.42 | 0.42 / 0.43 | 0.44 / 0.44 | 0.44 / 0.44 |
+| Coat length | 0.44 / 0.44 | 0.42 / 0.42 | 0.42 / 0.41 | 0.44 / 0.43 | 0.44 / 0.44 |
 | Both legs at the knee | 0.11 / 0.11 | 0.16 / 0.15 | 0.16 / 0.16 | 0.16 / 0.15 | 0.16 / 0.16 |
 | Both legs at the ankle | 0.11 / 0.10 | 0.13 / 0.14 | 0.16 / 0.15 | 0.16 / 0.13 | 0.16 / 0.16 |
-| Hands above the ground | 0.55 / 0.55 | 0.54 / 0.52 | 0.54 / 0.49 | 0.55 / 0.60 | hidden |
-| Of the two outlines, shared | 0.78 | 0.83 | 0.90 | 0.77 | 0.84 |
+| Hands above the ground | 0.55 / 0.56 | 0.54 / 0.52 | 0.54 / 0.49 | 0.55 / 0.60 | hidden |
+| Of the two outlines, shared | 0.78 | 0.82 | 0.90 | 0.77 | 0.84 |
 
 ## Where the model leaves the drawing, and what was hard
 
-- Her head is turned to the baby, 15 degrees down standing, 16 walking and 21 running, shared between her
-  lean, her neck and her head; the eyes do the rest. Today's looks ahead.
+- Her head is turned to the baby, 11 degrees down in every picture, and the eyes do the rest. Today's looks
+  ahead.
 - She holds a bar across, where today's stroller has a bent arm. The tub has a level rim, and the baby lies
   under the hood with its face to her.
 - A one-sided haircut is what a mirrored picture cannot carry, and it is why she has eight views.
