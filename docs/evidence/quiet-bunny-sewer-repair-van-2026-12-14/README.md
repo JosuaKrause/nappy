@@ -28,7 +28,7 @@ Footprint: 11 files, 2.3 MB.
 
 Source revision: today's drawings, the crowd's cars and people, the delivery van, the shadows, the tiles and the scripts
 these run are the ones at `7ec245edac82d37b44fca1ffd0c072d99a518b64`; the three scripts are the ones beside this file,
-reachable through `refs/pull/PRNUMBER/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a
+reachable through `refs/pull/2316/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a
 fresh folder:
 
 ```sh
