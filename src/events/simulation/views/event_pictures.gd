@@ -58,11 +58,6 @@ const FIRE_ENGINE_FRONT := "events/fire_engine_front"
 const FIRE_ENGINE_BACK := "events/fire_engine_back"
 const FIRE_ENGINE_FRONT_DIAGONAL := "events/fire_engine_front_diagonal"
 const FIRE_ENGINE_BACK_DIAGONAL := "events/fire_engine_back_diagonal"
-const POLICE_CAR := "events/police_car"
-const POLICE_CAR_FRONT := "events/police_car_front"
-const POLICE_CAR_BACK := "events/police_car_back"
-const POLICE_CAR_FRONT_DIAGONAL := "events/police_car_front_diagonal"
-const POLICE_CAR_BACK_DIAGONAL := "events/police_car_back_diagonal"
 const UNMARKED_VAN := "events/unmarked_van"
 const UNMARKED_VAN_FRONT := "events/unmarked_van_front"
 const UNMARKED_VAN_BACK := "events/unmarked_van_back"
@@ -780,14 +775,6 @@ const ARMY_TRUCK_BY_VIEW := {
 	"front_diagonal": ARMY_TRUCK_FRONT_DIAGONAL,
 	"back_diagonal": ARMY_TRUCK_BACK_DIAGONAL,
 }
-## East-authored — see `ICE_CREAM_VAN_BY_VIEW` above.
-const POLICE_CAR_BY_VIEW := {
-	"front": POLICE_CAR_FRONT,
-	"back": POLICE_CAR_BACK,
-	"side": POLICE_CAR,
-	"front_diagonal": POLICE_CAR_FRONT_DIAGONAL,
-	"back_diagonal": POLICE_CAR_BACK_DIAGONAL,
-}
 ## Drawn with `side_faces_west` set (`EventVehicleLook`) — west-authored like
 ## `UNMARKED_VAN_BY_VIEW` and `ARMY_TRUCK_BY_VIEW` above, see that pair's own doc comment — so the
 ## side view mirrors on **east** to match `facings.csv`'s recorded `mirror_x`.
@@ -805,13 +792,6 @@ const RIOT_VAN_BY_VIEW := {
 ## `EventLook.current_bob()` so the lift `EventLook.draw()` gives the whole drawing reaches the
 ## body alone. The parked delivery and ice-cream vans never move, so their pictures keep their
 ## wheels and sit still.
-const POLICE_CAR_WHEELS_BY_VIEW := {
-	"front": "events/police_car_front_wheels",
-	"back": "events/police_car_back_wheels",
-	"side": "events/police_car_wheels",
-	"front_diagonal": "events/police_car_front_diagonal_wheels",
-	"back_diagonal": "events/police_car_back_diagonal_wheels",
-}
 const FIRE_ENGINE_WHEELS_BY_VIEW := {
 	"front": "events/fire_engine_front_wheels",
 	"back": "events/fire_engine_back_wheels",
@@ -848,7 +828,6 @@ const LORRY_WHEELS_BY_VIEW := {
 	"back_diagonal": "events/lorry_back_diagonal_wheels",
 }
 const WHEELS_BY_LOOK := {
-	EventDef.Look.POLICE_CAR: POLICE_CAR_WHEELS_BY_VIEW,
 	EventDef.Look.FIRE_ENGINE: FIRE_ENGINE_WHEELS_BY_VIEW,
 	EventDef.Look.UNMARKED_VAN: UNMARKED_VAN_WHEELS_BY_VIEW,
 	EventDef.Look.RIOT_VAN: RIOT_VAN_WHEELS_BY_VIEW,
@@ -866,6 +845,34 @@ const WHEELS_BEHIND_THE_BODY: Array[String] = [
 	"events/army_truck_front_wheels", "events/army_truck_back_wheels",
 	"events/lorry_front_wheels", "events/lorry_back_wheels",
 ]
+
+## **The vehicles rendered from a model** (`ModelledVehicle`), by look: each has pictures of its own
+## for all eight ways, a long shadow, and numbers of its own, and everything below that asks a table
+## about a vehicle asks this one first. A vehicle that gets a model hands over its family here and
+## leaves the tables of drawings above.
+##
+## - **The police car** (inbox #2242 in dappled-kestrel): the side's wheels touch the bottom row of
+##   its canvas, and every other view ends two rows above its own, the margins the crowd's car leaves
+##   (`CarLook.CANVAS_BOTTOM_MARGIN`). It stands as 46 by 26, its body seen from the side without the
+##   roof the picture shows over it.
+static var _modelled_vehicles := {
+	EventDef.Look.POLICE_CAR: ModelledVehicle.new("police_car", {
+		"front": 2.0,
+		"back": 2.0,
+		"side": 0.0,
+		"front_diagonal": 2.0,
+		"back_diagonal": 2.0,
+	}, Vector2(26.0, 25.0), Vector2(46.0, 26.0)),
+}
+
+## The pictures of the model `look` is drawn from, or null for a look that is drawn another way.
+static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
+	return _modelled_vehicles.get(look)
+
+## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
+## that stay on the ground (`EventLook.current_bob()`).
+static func rolls_on_its_wheels(look: EventDef.Look) -> bool:
+	return _modelled_vehicles.has(look) or WHEELS_BY_LOOK.has(look)
 
 ## The region door's own kit — see `RegionPlanner` and `docs/CITY.md`, "Regions and the wall".
 const HUT_NORTH := "checkpoints/hut_north"
@@ -1073,6 +1080,9 @@ const BOOM_EW_ANCHOR := (BOOM_EW_NEAR_POST + BOOM_EW_FAR_POST) * 0.5
 ## return the same picture, which is the half of the one-picture-per-row rule that a `look`
 ## field cannot enforce by itself.
 static func icon_for(look: EventDef.Look) -> String:
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		return modelled.icon()
 	match look:
 		EventDef.Look.CAT: return CAT_RUNNING
 		EventDef.Look.MOUSE: return MOUSE
@@ -1098,7 +1108,6 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.LORRY: return LORRY
 		EventDef.Look.CHARGING_DOG: return CHARGING_DOG
 		EventDef.Look.CHATTING_MOTHER: return CHATTING_MOTHER_WALKING
-		EventDef.Look.POLICE_CAR: return POLICE_CAR
 		EventDef.Look.POSTER_CREW: return POSTER_CREW
 		EventDef.Look.POSTER_CREW_SQUARE: return POSTER_CREW_SQUARE
 		EventDef.Look.ROADBLOCK: return CHECKPOINT_BLOCK
@@ -1153,11 +1162,24 @@ static func icon_for(look: EventDef.Look) -> String:
 static func is_registered_on_its_middle(look: EventDef.Look) -> bool:
 	return look == EventDef.Look.IMPACT_CRATER or look == EventDef.Look.LANE_CRATER
 
+## The size `look`'s thing stands at on its feet, where the game asks how much of it is in her view:
+## the size of its silhouette (`icon_for()`), or the size a vehicle rendered from a model says
+## (`ModelledVehicle.standing_size()`). No size for a look with no silhouette.
+static func standing_size(look: EventDef.Look) -> Vector2:
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		return modelled.standing_size()
+	var icon := icon_for(look)
+	return native_size(icon) if not icon.is_empty() else Vector2.ZERO
+
 ## The wheels drawn under `icon_for()`'s own silhouette, `""` for a look whose silhouette is one
 ## picture. A vehicle that rolls on wheels of its own (`WHEELS_BY_LOOK`) has its side view split
 ## in two, and a badge showing the body alone would be a van with no wheels — so the badge draws
 ## this over the same rectangle, the same order the street draws it in.
 static func _icon_wheels_for(look: EventDef.Look) -> String:
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		return modelled.icon_wheels()
 	var wheels_by_view: Dictionary = WHEELS_BY_LOOK.get(look, {})
 	return str(wheels_by_view.get("side", ""))
 
@@ -1402,6 +1424,9 @@ static func steam_grate(atlas: AtlasLibrary) -> AtlasTexture:
 ## `assets/atlases/membership.json` wants (`tests/test_atlas_events.gd`).
 static func family_sources(look: EventDef.Look) -> Array[String]:
 	var sources: Dictionary = {}
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		_collect(sources, modelled.pictures())
 	match look:
 		EventDef.Look.CAT:
 			_collect_views(sources, [CAT_CROUCHED_BY_VIEW, CAT_RUNNING_BY_VIEW,
@@ -1463,8 +1488,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CHATTING_MOTHER:
 			_collect_views(sources, [CHATTING_MOTHER_WALKING_BY_VIEW,
 					CHATTING_MOTHER_WALKING_BY_VIEW_B, CHATTING_MOTHER_TALKING_BY_VIEW])
-		EventDef.Look.POLICE_CAR:
-			_collect_views(sources, [POLICE_CAR_BY_VIEW, POLICE_CAR_WHEELS_BY_VIEW])
 		EventDef.Look.POSTER_CREW:
 			_collect_views(sources, [POSTER_CREW_BY_VIEW, POSTER_CREW_BY_VIEW_B])
 		EventDef.Look.POSTER_CREW_SQUARE:
@@ -1590,7 +1613,7 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## **`side_faces_west` is the one bit `EightDirection` cannot answer, because it is a property of
 ## the art rather than of the geometry.** `is_mirrored()` mirrors exactly the three west sectors on
 ## the assumption every family's `"side"` picture is authored facing east, which holds for most —
-## `police_car`, `ice_cream_van`, `lorry` and every person/animal/rider family bound before this one
+## `ice_cream_van`, `lorry` and every person/animal/rider family bound before this one
 ## — but not for `delivery_van`, `fire_engine`, `unmarked_van` and `army_truck`, whose side pictures
 ## place the cab at the left (`docs/evidence/svg-vehicles-2026-09-10/README.md`). Passing `true`
 ## flips the mirror flag for the `"side"` view alone; every diagonal and front/back view already
@@ -1625,19 +1648,8 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ##
 ## `at` is where the feet stand in local space: the node's own origin for every caller but
 ## `RoadblockLook._draw_roadblock()`, whose guard stands beside his band rather than on its centre.
-## How much empty canvas each police car view leaves below its own drawn content, in px, read off
-## the SVGs (`art/events/police_car*.svg`): the side view's tyres touch its bottom row, the front
-## and back views' bodies end two rows above theirs and the diagonals' tyres two rows above theirs —
-## the same margins the crowd car's views leave (`CarLook.CANVAS_BOTTOM_MARGIN`).
-const POLICE_CAR_CANVAS_BOTTOM_MARGIN := {
-	"front": 2.0,
-	"back": 2.0,
-	"side": 0.0,
-	"front_diagonal": 2.0,
-	"back_diagonal": 2.0,
-}
-
-## The same for the fire engine's views (`art/events/fire_engine*.svg`): the side view's tyres end
+## How much empty canvas each of the fire engine's views leaves below its own drawn content, in px
+## (`art/events/fire_engine*.svg`): the side view's tyres end
 ## a row above its canvas's bottom, the front and back views' wheels five rows above theirs and the
 ## diagonals' four.
 const FIRE_ENGINE_CANVAS_BOTTOM_MARGIN := {
@@ -1659,17 +1671,20 @@ const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN := {
 	"back_diagonal": 4.0,
 }
 
-## The canvas margins of the car family `look` belongs to — a patrol car's, the fire engine's or the
-## unmarked van's — each a body `EventDef.drives()` lays along the heading and a picture anchored
-## over it.
+## How many empty rows each view of the car family `look` belongs to leaves below what it draws, by
+## view: a vehicle's rendered from a model (`ModelledVehicle.canvas_margins()`), the fire engine's or
+## the unmarked van's. None for any other look, whose pictures stand on their canvas's bottom row.
 static func canvas_margins(look: EventDef.Look) -> Dictionary:
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		return modelled.canvas_margins()
 	match look:
 		EventDef.Look.FIRE_ENGINE:
 			return FIRE_ENGINE_CANVAS_BOTTOM_MARGIN
 		EventDef.Look.UNMARKED_VAN:
 			return UNMARKED_VAN_CANVAS_BOTTOM_MARGIN
 		_:
-			return POLICE_CAR_CANVAS_BOTTOM_MARGIN
+			return {}
 
 ## Whether `look` is a body whose picture is anchored over it by `EventLook.body_anchor()`: the
 ## patrol car's, the fire engine's and the unmarked van's, the looks of a car that drives

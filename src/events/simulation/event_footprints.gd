@@ -20,10 +20,10 @@ const _GUARD_POST_CLEARANCE := 2.0
 static func box_of(row: EventDef) -> Rect2:
 	if not row.look().is_drawn_in_the_world():
 		return Rect2()
-	var icon := EventPictures.icon_for(row.picture())
-	if icon.is_empty():
+	var size := EventPictures.standing_size(row.picture())
+	if size == Vector2.ZERO:
 		return Rect2()
-	return _standing_box(row.picture(), EventPictures.native_size(icon))
+	return _standing_box(row.picture(), size)
 
 ## The box a picture of `look` of `size` fills at the origin: on its feet, bottom-centre, or
 ## round its middle for a look whose picture is registered there (the crater, a hole rather than a
@@ -34,7 +34,7 @@ static func _standing_box(look: EventDef.Look, size: Vector2) -> Rect2:
 	return Rect2(-size.x * 0.5, -size.y, size.x, size.y)
 
 ## The box, in an instance's own space, that what a row draws roughly fills: its own picture
-## (`EventPictures.icon_for()`) standing on its feet at the origin, stretched along the run a
+## (`EventPictures.standing_size()`) standing on its feet at the origin, stretched along the run a
 ## spread or a rank standing along its street (`BodySpec.along_its_street()`) covers on a
 ## street laid down the screen (`spread_vertical`) or
 ## across it, and grown by the wheel of a flock, and for the man a van lets out for a passer-by by where the

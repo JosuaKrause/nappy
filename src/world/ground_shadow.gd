@@ -6,7 +6,7 @@ extends Node2D
 ## while it is drawn with every other shadow rather than between the sprites around it.
 ##
 ## **A shadow is either a set of level ovals or one rendered picture.** Somebody drawn from a model
-## (`WalkerFigure`, `CarLook`) casts the long shadow rendered from that model (`cast_picture()`), which
+## (`WalkerFigure`, `CarLook`, an event's `ModelledVehicle`) casts the long shadow rendered from that model (`cast_picture()`), which
 ## falls to the west and to the south whichever way they face, as a building's does; it is a picture
 ## of its own for each of the eight ways (`WAYS`) and is never mirrored, since a mirrored one would
 ## fall toward the light. Everything else casts ovals (`cast()`).
@@ -37,6 +37,8 @@ var _pending: Array[Rect2] = []
 ## shadow of ovals.
 var _picture: StringName = &""
 var _picture_at := Vector2.ZERO
+## Whether a picture was cast since `begin_cast()`, so `end_cast()` leaves it as the shadow.
+var _pictured := false
 
 ## **The shadow of `owner`, a child of it**, drawn from `atlas`'s shadow page, or null when the
 ## library draws shadows as polygons (`--polygon-shadows`, `AtlasLibrary.draws_shadows_as_polygons()`)
@@ -70,16 +72,21 @@ func cast(ovals: Array[Rect2]) -> void:
 
 ## Starts a shadow made of several casts: what `cast_more()` adds until `end_cast()` is the whole
 ## of it. An object that puts down a shadow in several places in one drawing (an event's body and
-## the second body beside it) casts them in its drawing's order and ends the cast when it is done.
+## the second body beside it) casts them in its drawing's order and ends the cast when it is done. One
+## drawn from a model casts its picture between the two instead (`cast_picture()`).
 func begin_cast() -> void:
 	_pending = []
+	_pictured = false
 
 ## Adds `ovals`, in the object's own frame, to the cast begun by `begin_cast()`.
 func cast_more(ovals: Array[Rect2]) -> void:
 	_pending.append_array(ovals)
 
-## Makes everything cast since `begin_cast()` the shadow. Redraws only on a change.
+## Makes everything cast since `begin_cast()` the shadow, a picture if one was cast. Redraws only on
+## a change.
 func end_cast() -> void:
+	if _pictured:
+		return
 	if _pending == _ovals and _picture.is_empty():
 		return
 	_ovals = _pending
@@ -91,6 +98,7 @@ func end_cast() -> void:
 ## the size it is baked, its top left corner at `at` in the object's own frame. It has no way to be
 ## mirrored, so the caller names the picture of the way the object faces. Redraws only on a change.
 func cast_picture(picture: StringName, at: Vector2) -> void:
+	_pictured = true
 	if picture == _picture and at == _picture_at:
 		return
 	_ovals = []

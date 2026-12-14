@@ -12,10 +12,13 @@ var _casts := 0
 ## The rendered picture last cast and where, no name once ovals are cast.
 var _cast_picture: StringName = &""
 var _cast_at := Vector2.ZERO
+## Whether a picture was cast since the cast began, which is then the shadow when it ends.
+var _pictures_now := false
 
 ## Overrides GroundShadow.begin_cast.
 func begin_cast() -> void:
 	_collected = []
+	_pictures_now = false
 	super()
 
 ## Overrides GroundShadow.cast_more.
@@ -25,14 +28,16 @@ func cast_more(ovals: Array[Rect2]) -> void:
 
 ## Overrides GroundShadow.end_cast.
 func end_cast() -> void:
-	_shown = _collected
-	_cast_picture = &""
+	if not _pictures_now:
+		_shown = _collected
+		_cast_picture = &""
 	_casts += 1
 	super()
 
 ## Overrides GroundShadow.cast_picture.
 func cast_picture(picture: StringName, at: Vector2) -> void:
 	_shown = []
+	_pictures_now = true
 	_cast_picture = picture
 	_cast_at = at
 	super(picture, at)
