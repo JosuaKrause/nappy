@@ -73,6 +73,8 @@ func run(t: TestRunner) -> void:
 	_test_ground_components_keep_their_canvas(t)
 	_test_props_keep_the_placement_their_callers_draw_on(t)
 	_test_baby_cues_keep_a_transparent_border(t)
+	_test_the_strollers_wheels_end_level_with_the_shoes(t)
+	_test_no_dark_bar_stands_over_the_hood_going_south(t)
 
 # ------------------------------------------------------------------- the rig ---
 
@@ -263,7 +265,47 @@ func _test_baby_cues_keep_a_transparent_border(t: TestRunner) -> void:
 					break
 		t.check(clear, "%s keeps its outermost row and column transparent" % name)
 
+## From the side the stroller's near wheels end on the row the parent's shoes end on, put down as
+## `Stroller.pose()` puts the two down (PLAYTEST-65).
+func _test_the_strollers_wheels_end_level_with_the_shoes(t: TestRunner) -> void:
+	for sector: int in [0, 4]:
+		var stroller := _solid_bottom(StringName(PushingFigure.stroller_region(sector))) \
+				+ PushingFigure.STROLLER_BELOW_THE_GROUND + PushingFigure.stroller_place(sector).y
+		for father: bool in [false, true]:
+			var standing := PushingFigure.new(father).parent_picture(sector, 0.0)
+			var shoes := _solid_bottom(StringName(standing)) + PushingFigure.PARENT_BELOW_THE_GROUND
+			t.check(stroller == shoes, "the wheels end on the row %s ends on (%.0f and %.0f px under the ground)"
+					% [standing, stroller, shoes])
+
+## Going south the stroller is drawn without its bar, which stood as a black edge over the hood
+## (minty-hedgehog #442): nothing in the hood's upper half is as dark as the bar is.
+func _test_no_dark_bar_stands_over_the_hood_going_south(t: TestRunner) -> void:
+	var image := _region_image(StringName(PushingFigure.stroller_region(2)))
+	t.check(image != null, "the stroller going south is a baked region")
+	if image == null:
+		return
+	var bounds := _visible_bounds(image)
+	var darkest := 1.0
+	for y in range(bounds.position.y, bounds.position.y + 8):
+		for x in image.get_width():
+			var color := image.get_pixel(x, y)
+			if color.a >= 0.5:
+				darkest = minf(darkest, color.v)
+	t.check(darkest > 0.3, "nothing over the hood is as dark as the bar (%.2f)" % darkest)
+
 # ----------------------------------------------------------------- the pixels ---
+
+## How far the lowest row of the region `name` that is at least half covered ends from the picture's
+## lower edge, in px, up being negative.
+func _solid_bottom(name: StringName) -> float:
+	var image := _region_image(name)
+	if image == null:
+		return NAN
+	for y in range(image.get_height() - 1, -1, -1):
+		for x in image.get_width():
+			if image.get_pixel(x, y).a >= 0.5:
+				return float(y + 1 - image.get_height())
+	return NAN
 
 ## One region's own pixels, read out of its group's page. The page is loaded for the read and
 ## dropped again, so this suite leaves nothing acquired behind it — and it is read per region

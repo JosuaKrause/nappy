@@ -39,7 +39,7 @@ def main():
                     CELL[1] * (block * len(ROWS) + row) + 52 - place[1] // 2,
                 )
                 parts = [(figure, ground, 6), (stroller, (ground[0] + place[0], ground[1] + place[1]), 7)]
-                for picture, at, below in reversed(parts) if place[1] < 0 else parts:
+                for picture, at, below in reversed(parts) if "north" in way else parts:
                     sheet.alpha_composite(picture, (at[0] - picture.width // 2, at[1] + below - picture.height))
     sheet.resize((sheet.width * TIMES, sheet.height * TIMES), Image.Resampling.NEAREST).save(options.out, optimize=True)
 

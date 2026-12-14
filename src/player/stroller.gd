@@ -151,8 +151,8 @@ const CLOSE_FLASHES_PER_SECOND := 7.0
 ## cues in one column collide**: the mark means *this will end your day*, and a cue about the meter
 ## that can be read as part of it takes that meaning away from it.
 ##
-## The lift clears the pram's own art: the top of the hood is 32 to 34px over its ground point, by the
-## view, so the cue floats 2 to 4px over it. Over her head it keeps `BABY_CUE_LIFT - PRAM_ART_HEIGHT`,
+## The lift clears the pram's own art: the top of the hood is 29 or 30px over its ground point, by the
+## view, so the cue floats 6 or 7px over it. Over her head it keeps `BABY_CUE_LIFT - PRAM_ART_HEIGHT`,
 ## 6px, from `FIGURE_HEIGHT` (`baby_cue_lift()`). The lift and
 ## the step aside are set by looking: any less and the cue is inside the hood and reads as clutter
 ## on the pram, and with no lateral step it is over her chest walking south and over her head
@@ -960,8 +960,8 @@ func baby_cue_lift() -> float:
 		return FIGURE_HEIGHT + (BABY_CUE_LIFT - PRAM_ART_HEIGHT) + pram_draw_offset().y
 	return BABY_CUE_LIFT
 
-## What is taken off `BABY_CUE_LIFT` for the clearance the cue keeps over her head, in px: about the
-## pram's height from its ground point. The hood itself reaches 2 to 4px higher, by the view.
+## What is taken off `BABY_CUE_LIFT` for the clearance the cue keeps over her head, in px: the
+## pram's height from its ground point, the top of its hood.
 const PRAM_ART_HEIGHT := 30.0
 
 ## How tall she is, in px, from the ground point her sprite is anchored at. Only the cue above the

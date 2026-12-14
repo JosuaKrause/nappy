@@ -83,8 +83,6 @@ def main():
         name: json.loads((folder / "report.json").read_text())
         for name, folder in (("mother", options.her), ("father", options.him), ("stroller", options.strollers))
     }
-    if not report["mother"]["offsets"] == report["father"]["offsets"] == report["stroller"]["offsets"]:
-        raise SystemExit("the stroller does not stand at the same place before both parents")
     for name, folder in (("mother", options.her), ("father", options.him), ("stroller", options.strollers)):
         table = report[name]["stroller canvas" if name == "stroller" else "her canvas"]
         views = {view: whole_canvas(view, table) for view in WAYS.values()}
@@ -104,7 +102,7 @@ def main():
                 picture = reduced(folder / f"{render}@{SCALE}x.png", size)
                 place(picture, anchor, canvases[view]).save(options.out / name / f"{file}.png", optimize=True)
         told[name] = {way: {"canvas": canvases[view][0], "ground": canvases[view][1]} for way, view in WAYS.items()}
-    told["stroller's place"] = {way: report["mother"]["offsets"][view] for way, view in WAYS.items()}
+    told["stroller's place"] = {way: report["stroller"]["offsets"][view] for way, view in WAYS.items()}
     (options.out / "pictures.json").write_text(json.dumps(told, indent=1) + "\n")
     print(json.dumps(told))
 

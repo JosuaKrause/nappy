@@ -102,8 +102,8 @@ const STEERING_REACH := 2.0 / 3.0
 ##
 ## **Deliberately excludes the visible pram's side-view centre.** *(Playtest 34 finding 6: "if I
 ## click on the stroller it shouldn't stop only when I click on the body of the player.")* The
-## stop circle is lifted 23px above her feet while the side-view pram shares her ground line;
-## together with its 28px horizontal offset, its centre is about 36px from this circle's centre,
+## stop circle is lifted 23px above her feet while the side-view pram stands 2px over her ground line;
+## together with its 27px horizontal offset, its centre is about 34px from this circle's centre,
 ## outside this radius. Still a little wider than `Tuning.PLAYER_BODY_RADIUS` (14px), for a pointer
 ## that does not land on the same world pixel twice.
 const TAP_STOP_RADIUS := DEAD_ZONE_RADIUS / 2.0

@@ -95,15 +95,17 @@ func _test_a_restart_begins_the_step_and_the_wheels_again(t: TestRunner) -> void
 	t.check(figure.frame() == 0 and figure.stroller_picture(0) == PushingFigure.stroller_region(0),
 			"restarted, both are at their first picture")
 
-## The stroller stands the way they face, across from its opposite, and is the farther of the two
-## only when they go up the screen.
+## The stroller stands the way they face, the same to the left as to the right, and is the farther of
+## the two only when they go up the screen: from the side too its place is a little up the screen.
 func _test_the_stroller_stands_ahead_the_way_they_face(t: TestRunner) -> void:
 	for sector in range(8):
 		var place := PushingFigure.stroller_place(sector)
-		# The camera foreshortens the depth, so a diagonal's place is ahead on both axes, not at 45 degrees.
-		t.check(place.sign() == Vector2.from_angle(sector * PI / 4.0).round().sign(),
+		# From the parent's place going level, which takes out how far up every way it stands; the camera
+		# foreshortens the depth, so a diagonal's place is ahead on both axes, not at 45 degrees.
+		var ahead := place - Vector2(0.0, PushingFigure.stroller_place(0).y)
+		t.check(ahead.sign() == Vector2.from_angle(sector * PI / 4.0).round().sign(),
 				"facing %d the stroller is ahead (%s)" % [sector * 45, place])
-		t.check(place == -PushingFigure.stroller_place((sector + 4) % 8),
-				"and as far ahead as the opposite way")
+		t.check(place == PushingFigure.stroller_place(posmod(4 - sector, 8)) * Vector2(-1.0, 1.0),
+				"and as far ahead as facing the other side")
 		t.check(PushingFigure.is_stroller_farther(sector) == (sector in [5, 6, 7]),
 				"facing %d it is drawn %s" % [sector * 45, "first" if sector in [5, 6, 7] else "last"])

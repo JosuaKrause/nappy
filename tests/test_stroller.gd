@@ -184,7 +184,7 @@ func _test_every_facing_draws_its_own_pictures(t: TestRunner) -> void:
 ## Standing, walking and running are three sets of pictures, and her own speed says which: the walk
 ## all the way up to her walking speed, the run only while she runs, and the standing picture again
 ## once she has come to rest. **The step goes on with her**: walking and running, the ground she covers
-## takes her through every picture of the gait.
+## takes her through every picture of the gait, and the stroller's wheels through theirs.
 func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 	var rig := _rig(t)
 	rig.reset_at(Vector2.ZERO, Vector2.RIGHT)
@@ -192,8 +192,10 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 	_steer(Vector2.RIGHT)
 	var never_ran := true
 	var steps: Dictionary = {}
+	var wheels: Dictionary = {}
 	for _i in 40:
 		await _frames(t, 1)
+		wheels[rig.pose(1.0).pram_source] = true
 		if _drawn(rig).begins_with("illustrated/mother/walk_"):
 			steps[_drawn(rig)] = true
 		never_ran = never_ran and not _drawn(rig).begins_with("illustrated/mother/run_")
@@ -201,6 +203,8 @@ func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 			"at her walking speed she walks, and no tick of it is drawn running (%s)" % _drawn(rig))
 	t.check(steps.size() == PushingFigure.FRAMES,
 			"and the ground takes her through every picture of the walk (%d)" % steps.size())
+	t.check(wheels.size() == RollingWheels.PICTURES,
+			"and rolls the stroller's wheels through all of theirs (%d)" % wheels.size())
 	Input.action_press(&"run")
 	steps.clear()
 	for _i in 40:

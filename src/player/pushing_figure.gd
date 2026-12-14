@@ -33,10 +33,13 @@ const PARENT_BELOW_THE_GROUND := 6.0
 const STROLLER_BELOW_THE_GROUND := 7.0
 
 ## Where the ground under the middle of the stroller is from the parent's, in px, for each of
-## `EightDirection`'s sectors: 28px ahead on the ground, as the camera of the pictures sees it.
+## `EightDirection`'s sectors, as rendered: 27px ahead as the camera of the pictures sees it, and 2px
+## up the screen. The camera looks down a little, so wheels on the parent's own line would end under
+## the shoes; 2px up, the near ones and the shoes end on one height from the side, as the player asked
+## (PLAYTEST-65).
 const STROLLER_PLACES: Array[Vector2] = [
-	Vector2(28.0, 0.0), Vector2(20.0, 8.0), Vector2(0.0, 12.0), Vector2(-20.0, 8.0),
-	Vector2(-28.0, 0.0), Vector2(-20.0, -8.0), Vector2(0.0, -12.0), Vector2(20.0, -8.0),
+	Vector2(27.0, -2.0), Vector2(19.0, 6.0), Vector2(0.0, 10.0), Vector2(-19.0, 6.0),
+	Vector2(-27.0, -2.0), Vector2(-19.0, -10.0), Vector2(0.0, -13.0), Vector2(19.0, -10.0),
 ]
 
 ## The folder of the parent's pictures, "mother" or "father".
@@ -90,7 +93,7 @@ static func stroller_place(sector: int) -> Vector2:
 	return STROLLER_PLACES[sector]
 
 ## Whether the stroller is the farther of the two from the viewer, and so drawn first: going up the
-## screen. Every other way it is drawn over the parent, and its pictures leave a gap in the bar where
-## each hand closes round it.
+## screen, where it stands higher on it than from the side. Every other way it is drawn over the
+## parent, and its pictures leave a gap where each hand is before it.
 static func is_stroller_farther(sector: int) -> bool:
-	return STROLLER_PLACES[sector].y < 0.0
+	return STROLLER_PLACES[sector].y < STROLLER_PLACES[0].y
