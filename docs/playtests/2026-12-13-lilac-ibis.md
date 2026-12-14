@@ -38,4 +38,4 @@
 
 9. **Read as:** (the assistant's interpretation, not the player's words)
 
-   The shadow under a thing can be rendered from its model, in place of the ovals the game draws today, which the player has said do not read as shadows (minty-hedgehog) and wanted replaced soon (velvet-marten). As a picture of its own, since the game draws every shadow on the ground under all figures and a car's body moves over it.
+   The shadow under a thing can be rendered from its model, in place of the ovals the game draws today, which the player has said do not read as shadows (minty-hedgehog) and wants better ones for soon (velvet-marten). As a picture of its own, since the game draws every shadow on the ground under all figures and a car's body moves over it.
