@@ -17,6 +17,8 @@ He runs in the policeman's jog or sprint, and takes the one you pick for the pol
 
 ![Lunging, and his other poses, today's above](../evidence/quiet-puffin-blender-robber-2026-12-14/poses.png)
 
+Where he warns her without moving, he stands with a hand out on either side, the first pair of rows in that picture. Is that warning enough?
+
 After a chase he lost he walks off. A is a fast walk with quick small steps; B is an easy jog. The pick is B.
 
 ![A, the fast walk, and B, the easy jog](../evidence/quiet-puffin-blender-robber-2026-12-14/walk-or-jog-off.webp)
