@@ -96,7 +96,7 @@ func shaded() -> Array[CanvasItem]:
 			canvases.append(canvas)
 	return canvases
 
-## The shadows `canvas` shows now: the outlines filled the time it was last drawn.
+## The shadows `canvas` shows now: the outlines filled the time it was last drawn, on `shown_on()`'s terms.
 func filled_on(canvas: CanvasItem) -> Array[PackedVector2Array]:
 	var shown_now: Array[PackedVector2Array] = []
 	for fill in _fills:
@@ -148,7 +148,9 @@ func _pass_of(canvas: CanvasItem) -> int:
 ## What `canvas` shows now: the draws of the time it was last drawn, in order, since a retained
 ## `_draw()` paints the whole of its part again each time it runs. Keyed on the canvas's own count
 ## of draws (`_pass_of()`), so a canvas drawn again with nothing on it shows nothing, rather than
-## what an earlier draw left. Empty before its first draw.
+## what an earlier draw left. Empty before its first draw, and empty for a canvas that draws inside its own
+## `draw` signal (`EntityHalo`), whose count moves on once it has drawn: a check of one reads `draws` and
+## `shaded()`.
 func shown_on(canvas: CanvasItem) -> Array[Dictionary]:
 	var last: Array[Dictionary] = []
 	var id := canvas.get_instance_id()

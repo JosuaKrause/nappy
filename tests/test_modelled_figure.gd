@@ -41,9 +41,12 @@ func _test_every_picture_of_him_is_baked(t: TestRunner) -> void:
 		canvases[table.native_size(StringName(picture))] = true
 	t.check(missing.is_empty(), "every picture of him is baked (%s are not)" % [missing])
 	t.check(canvases.size() == 1, "all on one canvas, so one offset stands them all (%s)" % [canvases.keys()])
-	var unused := BakedRegions.on(EventPictures.ATLAS_GROUP).filter(func(name: StringName) -> bool:
-			return String(name).begins_with("illustrated/policeman/") and not shown.has(String(name)))
-	t.check(unused.is_empty(), "and none of his on the page is never shown (%s)" % [unused])
+	var his := BakedRegions.on(EventPictures.ATLAS_GROUP).filter(func(name: StringName) -> bool:
+			return String(name).begins_with("illustrated/policeman/"))
+	var unused := his.filter(func(name: StringName) -> bool: return not shown.has(String(name)))
+	t.check(his.size() == shown.size() and unused.is_empty(),
+			"and the page holds those and none of his that is never shown (%d of %d, %s)"
+			% [his.size(), shown.size(), unused])
 
 func _test_every_way_he_faces_is_a_picture_of_its_own(t: TestRunner) -> void:
 	var figure := ModelledFigure.policeman()

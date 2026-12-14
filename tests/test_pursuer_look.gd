@@ -92,14 +92,18 @@ func _test_he_is_drawn_again_when_his_picture_changes_and_only_then(t: TestRunne
 	t.check(look.redraw_if_the_picture_changed(), "and so is his lunge, with no ground covered")
 	event.free()
 
+## The guardsman, who is drawn by hand, is asked the same over the same ground, and is lifted.
 func _test_he_never_bobs(t: TestRunner) -> void:
-	var event := FakeEvent.new()
-	event.striding = true
-	var look := event.look_for(_row())
-	var level := true
-	for ground in 100:
-		event.travelled = ground
-		event.stride = ground * 0.09
-		level = level and is_zero_approx(look.current_bob())
-	t.check(level, "his legs carry him, so nothing lifts him over his stride")
-	event.free()
+	var highest := {}
+	for row: EventDef in [_row(), Shipped.rows().by_id("guardsman_giving_chase")]:
+		var event := FakeEvent.new()
+		event.striding = true
+		event.pursuing = true
+		var look := event.look_for(row)
+		highest[row.id()] = 0.0
+		for ground in 100:
+			event.travelled = ground
+			highest[row.id()] = minf(highest[row.id()], look.current_bob())
+		event.free()
+	t.check(highest["guardsman_giving_chase"] < 0.0 and is_zero_approx(highest["policeman_giving_chase"]),
+			"his legs carry him, so nothing lifts him over his stride, as it does the guardsman (%s)" % highest)

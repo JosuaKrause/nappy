@@ -890,8 +890,8 @@ func _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t: TestRunner) 
 			t.check(alert, "%s holds his hand raised for the whole heads-up" % name)
 			t.check(still, "and stands where he got out while she walks away")
 			_hold(man, man_where, her, 0.1)
-			t.check(not man.is_telegraphing() and not await _drawn_from(t, man, [alert_pictures]),
-					"then he charges")
+			t.check(not man.is_telegraphing() and not await _drawn_from(t, man, [alert_pictures])
+					and await _drawn_from(t, man, _charging(def)), "then he charges")
 			man.free()
 
 ## **The same-warning test, the vans' half**: a van of each kind (the one whose man comes for her and the one
@@ -1195,6 +1195,7 @@ func _round_the_turns(t: TestRunner, def: EventDef, kinds: Array[Array], noun: S
 		var furthest_move := 0.0
 		var furthest_back := 0.0
 		var frames := 0
+		var without_a_kind := 0
 		var leaving_from := Vector2.INF
 		for i in int(round(2.6 / STEP)):
 			_hold(instance, where, her, STEP)
@@ -1213,6 +1214,7 @@ func _round_the_turns(t: TestRunner, def: EventDef, kinds: Array[Array], noun: S
 					if kinds[k].any(func(family: Dictionary) -> bool:
 							return figure["picture"] in family.values()):
 						now[k].append(instance.position + foot)
+			without_a_kind += 1 if now.any(func(of_kind: Array) -> bool: return of_kind.is_empty()) else 0
 			if not last.is_empty():
 				for k in kinds.size():
 					furthest_move = maxf(furthest_move, _least_furthest_move(last[k], now[k]))
@@ -1224,6 +1226,8 @@ func _round_the_turns(t: TestRunner, def: EventDef, kinds: Array[Array], noun: S
 			t.check(turned_off != Vector2.INF and turned_off.y > def.look().trails_behind(),
 					"'%s' leaves, and its departure walks the turn, %s from where it began to leave"
 					% [def.id(), str(turned_off)])
+		t.check(without_a_kind == 0, "'%s' round %s, each kind of %s is drawn on every tick (%d without)"
+				% [def.id(), turn, noun, without_a_kind])
 		t.check(frames > 100 and furthest_move <= 3.0 * run,
 				"'%s' round %s, no %s moves more than three frames' run between two ticks (%.1fpx at most, against %.1fpx, over %d frames)"
 				% [def.id(), turn, noun, furthest_move, 3.0 * run, frames])
@@ -1353,7 +1357,8 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 			alert = alert or await _drawn_from(t, instance,
 					[EventPictures.GUARD_ALERT_BY_VIEW,
 							_policeman_in(ModelledFigure.Pose.ALERT)])
-		t.check(not alert, "'%s' never draws an alert" % id)
+		t.check(not alert and await _drawn_from(t, instance, _charging(def)),
+				"'%s' is drawn charging and never in an alert" % id)
 		instance.free()
 
 # --------------------------------------------------------------- M108's vehicle item ---
@@ -2217,6 +2222,12 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 					"%s: the one nearer the viewer is drawn over the other (%s, passer-by %s him)"
 							% [name, view, "over" if over else "under"])
 			man.free()
+
+## The families a man of `row` who comes after her is drawn from while he charges.
+static func _charging(row: EventDef) -> Array[Dictionary]:
+	if EventPictures.modelled(row.picture()) != null:
+		return [_policeman_in(ModelledFigure.Pose.RUNNING), _policeman_in(ModelledFigure.Pose.LUNGING)]
+	return [EventPictures.GUARD_LUNGING_BY_VIEW]
 
 ## The modelled policeman's pictures in `pose`, facing `sector` alone when one is named.
 static func _policeman_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:

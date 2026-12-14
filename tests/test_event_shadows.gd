@@ -104,10 +104,12 @@ func _test_a_modelled_man_casts_his_own_long_shadow(t: TestRunner) -> void:
 
 ## **An event's picture copied to another canvas brings no shadow with it**: the halo traces the body, and the
 ## lost day's picture of what ended it (`LossCauseCopy`) stands over the shadow the event still casts. Asked
-## of **every row the catalogue draws in the world**, so that a look which puts its shadow down a way of its own
-## is asked too, lying across the street and along it, with a shadow node and without one. A shadow is filled
-## (`EventDrawer.fill_shadow()`) or painted in the shadow's color (the crash's own picture of it). The copy is
-## made as `LossFocus` makes it, from the halo of the event's lit rim.
+## of **every row the catalogue draws in the street** (the burnt shell is drawn on its building), so that a
+## look which puts its shadow down a way of its own is asked too, lying across the street and along it, with a
+## shadow node and without one. A shadow is filled (`EventDrawer.fill_shadow()`) or painted in the shadow's
+## color (the crash's own picture of it). The copy is made as `LossFocus` makes it, from the halo of the
+## event's lit rim. Everything either canvas was ever drawn is read, not what it shows now: a halo draws
+## inside its own `draw` signal, before the drawer counts it (`RecordingEventDrawer.shown_on()`).
 func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 	for as_polygons: bool in [false, true]:
 		var named := "as polygons" if as_polygons else "with a shadow node"
@@ -115,7 +117,7 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 		atlas.use_polygon_shadows(as_polygons)
 		var events: Array[EventInstance] = []
 		for row in CatalogueRows.every():
-			if row.look().is_drawn_in_the_world():
+			if row.look().is_drawn_in_the_world() and row.id() != EventCatalogue.BURNT_SHELL_ID:
 				for vertical: bool in [false, true]:
 					events.append(DrawnEvent.build(t, row, vertical, atlas))
 		await DrawnEvent.frames(t)
@@ -125,25 +127,30 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 			copies.append(LossCauseCopy.new(event.source().rim().held_halo(), DrawnEvent.AT))
 			t.add_child(copies.back())
 		await DrawnEvent.frames(t)
-		var shown: Array[String] = []
-		var shadowed: Array[String] = []
+		var blank := {"the lost day's copy": [], "the halo": []}
+		var shadowed := {"the lost day's copy": [], "the halo": []}
 		for i in events.size():
-			var id := events[i].row_id()
 			var drawer := DrawnEvent.drawer_of(events[i])
-			for canvas: CanvasItem in [copies[i].get_child(0), events[i].source().rim().held_halo()]:
-				var pictures := drawer.shown_on(canvas)
-				if not pictures.is_empty() and id not in shown:
-					shown.append(id)
+			var canvases := {"the lost day's copy": copies[i].get_child(0),
+					"the halo": events[i].source().rim().held_halo()}
+			for which: String in canvases:
+				var canvas: CanvasItem = canvases[which]
+				var pictures := drawer.draws.filter(func(drawn: Dictionary) -> bool:
+						return drawn["canvas"] == canvas)
 				var painted := pictures.any(func(drawn: Dictionary) -> bool:
 						return drawn["colour"] == Palette.SHADOW)
-				if (painted or not drawer.filled_on(canvas).is_empty()) and id not in shadowed:
-					shadowed.append(id)
+				if pictures.is_empty():
+					(blank[which] as Array).append(events[i].row_id())
+				if painted or canvas in drawer.shaded():
+					(shadowed[which] as Array).append(events[i].row_id())
 			copies[i].free()
 			events[i].free()
-		for id: String in ["policeman_giving_chase", "alley_robbery", "roadblock", "car_accident"]:
-			t.check(id in shown, "%s: the copy shows the picture of '%s'" % [named, id])
-		t.check(shadowed.is_empty(), "%s: no copy of any of %d rows puts a shadow down (%s)"
-				% [named, shown.size(), shadowed])
+		for which: String in blank:
+			t.check(not events.is_empty() and (blank[which] as Array).is_empty(),
+					"%s: %s shows a picture of each of %d events (not of %s)"
+					% [named, which, events.size(), blank[which]])
+			t.check((shadowed[which] as Array).is_empty(), "%s: %s has no shadow on it (%s)"
+					% [named, which, shadowed[which]])
 		atlas.release(&"events")
 
 ## **What a look draws on nodes of its own keeps its shadow in play** (`SpreadLook.Slice`,
