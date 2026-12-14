@@ -1,4 +1,4 @@
-# Playtest sandy-heron — The parents' heads, the wheels, the fire truck, the burning building and the resistance's graffiti
+# Playtest sandy-heron — The parents' heads, the wheels, the fire truck, the burning building, the resistance's graffiti and the delivery truck's open back
 
 2026-12-14.
 
@@ -293,3 +293,49 @@
 17. **The player's words.**
 
     > the color droops can come from each color in multiple places just make the inner color droop draw over the outer one
+
+## #2277
+
+1. **Context** (the assistant's):
+
+   Said of the boxy delivery truck of #2269, whose rear stands open in the views from behind: a black area with two parcels on it. The notes open until now are being filed, so this is a note of its own.
+
+2. **The note.**
+
+   > the open back of the van looks like a flat painting. model the inside properly
+
+3. **Context** (the assistant's):
+
+   Answer to "The delivery truck: A the plain van, B the boxy truck, or neither?" (#2269, shown on the page #2231), where the agent had picked B because the unmarked van that takes people will be built like A.
+
+4. **The player's words.**
+
+   > both A and B look good. can be used for different places / variety
+
+5. **Read as:** (the assistant's interpretation, not the player's words)
+
+   A yes to both: the plain van and the boxy truck are both delivery vehicles of the game, for variety and in different places. Which stands where is not said. That the plain van must be told apart from the unmarked van at a glance is the agent's point, not the player's.
+
+6. **Context** (the assistant's):
+
+   Said after asking for the inside of the boxy delivery truck to be modelled properly, of the models made in Blender in general.
+
+7. **The player's words.**
+
+   > but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway
+
+8. **Read as:** (the assistant's interpretation, not the player's words)
+
+   A standing rule for every model: what is there is modelled with its real shape and depth (interiors, openings, ladders, gear), never laid on as a flat; the model's own complexity costs the game nothing, since only the rendered pictures ship. What still counts is how many pictures there are, their size, and whether the detail reads at the game's size.
+
+9. **The player's words.**
+
+   > the only thing to worry about is that too much detail might make things noisy
+
+10. **The player's words.**
+
+    > but that is something to fix after it became too noisy
+
+11. **The player's words.**
+
+    > not cheaping out beforehand

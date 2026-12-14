@@ -4,4 +4,4 @@
 
 **What stays:** everything the player said yes to: the white cab, the red light bar, the silver panel, the ladder's railings as the kind of thing they are (inbox #2266 in sandy-heron); the truck's size, its speed and the way the game draws it, east and west.
 
-**What is judged:** which of A and C reads better on the improved truck at the size on screen, and whether each change reads at that size or is only a speck. Nothing is in the game before the player's yes.
+**What is judged:** which of A and C reads better on the improved truck at the size on screen, whether the rungs are right with the railings (a middle gray, seven where there were eight, since light ones filled the gaps of the railings with specks; a question nobody has answered yet), and whether each change reads at that size or is only a speck. Nothing is in the game before the player's yes.

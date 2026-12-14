@@ -1,6 +1,6 @@
 # The muted wheels with spokes are in the game on the crowd's cars and the police car
 
-**What the player gets:** the wheels with five muted spokes that turn, and no gap over them, on the crowd's cars and then on the police car, in place of their plain dark wheels. The player's yes to the wheels as shown (inbox #2264 in sandy-heron) is the go-ahead, with the spokes muted as shown (`73767e`) and not the more muted gray.
+**What the player gets:** the wheels with five muted spokes that turn, and no gap over them, on the crowd's cars and then on the police car, in place of their plain dark wheels. Read as: the player's "the new wheels look good" (inbox #2264 in sandy-heron) is a yes to the wheels as shown, with the spokes muted as shown (`73767e`) and not the more muted gray, which was the other choice; the two boxes for them were not ticked, so this is the filer's reading, open to the player's overturn.
 
 **What has to be rendered again:** the crowd car's five bodies and five trims, since the arch is cut out of them, its wheels and its long shadows; then the police car's bodies, wheels and shadows from the closed model. The record busy-koala lists them and the sizes.
 

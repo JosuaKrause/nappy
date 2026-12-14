@@ -7,9 +7,9 @@ priority: next
 **Read as:**
 - The ring with the X is given up as the chalk mark of a task, which is what the player's "let's not use that then" answers: the mark of a task has a new drawing, and the game has no ring with an X anywhere.
 - The new mark is drawn for the player to choose, as the graffiti's signs were (the entry pebbly-squirrel), and it is not one of them: the mark of a task and the resistance's sprayed signs stay two different things, which is what the player's first sentence says.
-- A chalk mark is still chalk on an alley wall, drawn under everything that stands on it, with a touched look beside it, found by a player who may or may not notice it (`docs/NARRATIVE.md`). Only its drawing changes.
+- A chalk mark is still chalk on the ground of an alley (`ContactPoint._draw_chalk()` draws it on the ground, under everything that stands on it; `docs/NARRATIVE.md` says "wall" where the code draws the ground), with a touched look beside it, found by a player who may or may not notice it (`docs/NARRATIVE.md`). Only its drawing changes.
 
-**Context.** Today's mark is `art/props/chalk_mark.svg` and `chalk_mark_touched.svg` (`docs/GRAPHICS.md`), drawn by `ContactPoint._draw_chalk()` on the alley's floor, and the same drawing inked on the thought bubble's paper when she is shown the mark (`HintPictures`, the hint kind `CHALK_MARK`). The new mark is being drawn on the branch `art-chalk-mark`. Nothing is in the game before the player's yes.
+**Context.** Today's mark is `art/props/chalk_mark.svg` and `chalk_mark_touched.svg` (`docs/GRAPHICS.md`), drawn by `ContactPoint._draw_chalk()` on the alley's ground, and the same drawing inked on the thought bubble's paper when she is shown the mark (`HintPictures`, the hint kind `CHALK_MARK`). The new mark is being drawn on the branch `art-chalk-mark`. Nothing is in the game before the player's yes.
 
 **Items.**
 1. [the-new-chalk-mark-everywhere-the-old-one-is-shown.md](the-new-chalk-mark-everywhere-the-old-one-is-shown.md).
