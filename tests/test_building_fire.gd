@@ -1,0 +1,237 @@
+extends RefCounted
+## `BuildingFire`, where every picture of a burning building stands: the fire of the clip the player said
+## yes to on the same front, and on every front a city can have, wide or narrow, high or low, with room
+## on its roof or without, partly covered by another building or whole.
+##
+## The fronts are `BuildingFacade`s made here, as a building answers them (`Building.facade()`, held to
+## what a real building draws by `tests/test_city_buildings.gd`). What is drawn of it, and how often, are
+## `tests/test_event_redraw.gd`'s and `tests/test_drawn_view.gd`'s.
+
+const TILE := BuildingFacade.TILE
+
+## The widths a front has in the city, in tiles, and the heights of its wall.
+const WIDEST := 22
+const HIGHEST := 8
+
+## The least of a wall's head that lies under smoke at its full strength, in pixels: what is left
+## between its two faded ends on a front of two tiles.
+const LEAST_SMOKE := 22.0
+
+## How far the burning hole's foot reaches to each side of where it stands, off its pictures.
+const HOLE_WEST := 23.0
+const HOLE_EAST := 21.0
+
+func run(t: TestRunner) -> void:
+	_test_every_picture_is_on_the_page_and_a_loop_keeps_one_size(t)
+	_test_the_front_of_the_clip_burns_as_in_the_clip(t)
+	_test_every_front_burns_in_every_window(t)
+	_test_every_wall_has_smoke_over_it(t)
+	_test_the_roof_burns_where_nothing_stands(t)
+	_test_a_covered_column_parts_the_fire(t)
+	_test_the_loops_run_round_and_out_of_step(t)
+
+## A front `cols` wide and `wall` high under `roof` rows of roof, with a door in column `door` (none
+## under 0) and as many shops as fit when `shops`, over every column or only over `open`.
+static func _front(cols: int, wall: int, roof := 4, door := -1, shops := false, tall := false,
+		open: Array[Vector2i] = [], units: Array[Vector2i] = []) -> BuildingFacade:
+	var runs: Array[Vector2i] = open
+	if runs.is_empty():
+		runs = [Vector2i(0, cols)]
+	var lifted := 2.0 if door >= 0 or shops else 0.0
+	var windows: Dictionary[Vector2i, Vector2] = {}
+	for run in runs:
+		for col in range(run.x, run.y):
+			for row in range(1 if wall > 1 else 0, wall):
+				windows[Vector2i(col, row)] = Vector2(col * TILE,
+						-(row + 1) * TILE - (lifted if row == 1 else 0.0))
+	var front := BuildingFacade.new(Vector2.ZERO, wall, roof, runs).with_windows(windows, tall) \
+			.with_roof_units(units)
+	if door >= 0:
+		front.with_an_entrance(door * TILE)
+	if shops:
+		var wests := PackedFloat32Array()
+		for col in range(0, cols - 1, 2):
+			wests.append(col * TILE)
+		front.with_shops(wests)
+	return front
+
+static func _pieces(fire: BuildingFire, named: String) -> Array[BuildingFire.Piece]:
+	return fire.pieces().filter(func(piece: BuildingFire.Piece) -> bool:
+			return String(piece.loop()).begins_with(named))
+
+## Where `piece` is put: the corner of its window, the hole in the roof, the corner of a door.
+static func _place(piece: BuildingFire.Piece) -> Vector2:
+	return piece.rect().position + BuildingFire.LOOPS[piece.loop()]
+
+func _test_every_picture_is_on_the_page_and_a_loop_keeps_one_size(t: TestRunner) -> void:
+	for loop: StringName in BuildingFire.LOOPS:
+		var size := EventPictures.native_size(BuildingFire.picture(loop, 0))
+		t.check(size.x > 0.0 and size.y > 0.0, "the loop %s has a size" % loop)
+		for frame in BuildingFire.FRAMES:
+			var name := StringName(BuildingFire.picture(loop, frame))
+			t.check(AtlasTable.baked().group_of(name) == EventPictures.ATLAS_GROUP,
+					"%s is on the page the events are drawn from" % name)
+			t.check(EventPictures.native_size(String(name)) == size, "%s is as large as its loop" % name)
+
+## The clip the player said yes to (`clip-2.webp`): eight columns, three floors, a door in the fifth. What
+## burns in each of its windows is written out here from that clip's own script.
+func _test_the_front_of_the_clip_burns_as_in_the_clip(t: TestRunner) -> void:
+	var fire := BuildingFire.new(_front(8, 3, 5, 4))
+	var shown := {}
+	for piece in _pieces(fire, "window"):
+		var corner := _place(piece)
+		shown[Vector2i(roundi(corner.x / TILE), roundi(-corner.y / TILE) - 1)] = String(piece.loop())
+	var floors := {
+		2: ["c", "c", "alight", "c", "a", "alight", "c", "c"],
+		1: ["alight", "c", "a", "c", "b", "c", "alight", "c"],
+	}
+	for row: int in floors:
+		for col in 8:
+			var wanted: String = "window_" + floors[row][col]
+			var cell := Vector2i(col, row)
+			t.check(shown.get(cell, "") == wanted, "the window %s burns as in the clip, %s (%s)"
+					% [cell, wanted, shown.get(cell, "")])
+	var roof := _pieces(fire, "roof")
+	t.check(roof.size() == 1 and _place(roof[0]) == Vector2(122.0, -130.0),
+			"the roof burns just west of its middle")
+	var door := _pieces(fire, "door")
+	t.check(door.size() == 1 and _place(door[0]) == Vector2(4 * TILE, -36.0), "the door burns")
+
+## On every front there is, every window burns, in its own place and in the windows' own style; the
+## upper floors are drawn first and each floor from the east; no big flame burns in the last column,
+## where the wind would carry it past the wall; and no window that burns only inside has another
+## beside it or over it.
+func _test_every_front_burns_in_every_window(t: TestRunner) -> void:
+	var wrong: Array[String] = []
+	var quiet := 0
+	for cols in range(1, WIDEST + 1):
+		for wall in range(1, HIGHEST + 1):
+			for tall: bool in [false, true]:
+				var front := _front(cols, wall, 4, 0 if wall > 1 else -1, false, tall)
+				var fire := BuildingFire.new(front)
+				var style := "window_tall_" if tall else "window_"
+				var places := {}
+				var last := Vector2(INF, -INF)
+				for piece in _pieces(fire, "window"):
+					var corner := _place(piece)
+					var cell := Vector2i(roundi(corner.x / TILE), roundi(-corner.y / TILE) - 1)
+					var kind := String(piece.loop()).trim_prefix(style)
+					places[cell] = corner
+					if not kind in ["a", "b", "c", "alight"]:
+						wrong.append("%s of %dx%d is %s" % [cell, cols, wall, piece.loop()])
+					if cell.x == cols - 1 and kind in ["a", "b"]:
+						wrong.append("%s of %dx%d leans past the wall" % [cell, cols, wall])
+					if corner.y < last.y or corner.y == last.y and corner.x >= last.x:
+						wrong.append("%s of %dx%d is drawn out of order" % [cell, cols, wall])
+					last = corner
+					if kind == "alight":
+						quiet += 1
+						if _burns_inside(fire, corner + Vector2(TILE, 0.0)) \
+								or _burns_inside(fire, corner - Vector2(0.0, TILE)):
+							wrong.append("%s of %dx%d has a quiet neighbor" % [cell, cols, wall])
+				if places != front.windows():
+					wrong.append("%dx%d does not burn in every window" % [cols, wall])
+				if not _pieces(fire, "window").any(func(piece: BuildingFire.Piece) -> bool:
+						return not String(piece.loop()).ends_with("alight")):
+					wrong.append("%dx%d has no flame" % [cols, wall])
+	t.check(wrong.is_empty(), "every front burns as it should (%s)" % [wrong.slice(0, 4)])
+	t.check(quiet > 100, "and some windows burn only inside (%d)" % quiet)
+
+static func _burns_inside(fire: BuildingFire, corner: Vector2) -> bool:
+	return fire.pieces().any(func(piece: BuildingFire.Piece) -> bool:
+			return String(piece.loop()).ends_with("alight") and _place(piece).is_equal_approx(corner))
+
+## **No wall burns under a clean sky**: on every front two tiles wide or more, with its roof burning or
+## without, dark smoke stands over the wall's head, and where there is no fire on the roof it stands
+## over all of it but the ends.
+func _test_every_wall_has_smoke_over_it(t: TestRunner) -> void:
+	for cols in range(1, WIDEST + 1):
+		for roof: int in [1, 4]:
+			var fire := BuildingFire.new(_front(cols, 3, roof))
+			t.check(not fire.smoke().is_empty(), "%d tiles under %d rows of roof smoke" % [cols, roof])
+			var dark := _dark_over_the_wall(fire, -3 * TILE, cols)
+			if cols > 1:
+				t.check(dark >= LEAST_SMOKE, "%d tiles under %d rows of roof have dark smoke over %d px"
+						% [cols, roof, roundi(dark)])
+			var widest := cols * TILE + 16.0
+			for part in fire.smoke():
+				for corner in part.outline():
+					t.check(corner.x >= 0.0 and corner.x <= widest,
+							"the smoke of %d tiles stays over its wall (%s)" % [cols, corner])
+
+## How many pixels of the wall's head lie under smoke that is not faded.
+static func _dark_over_the_wall(fire: BuildingFire, head: float, cols: int) -> float:
+	var dark := 0.0
+	for x in range(0, roundi(cols * TILE)):
+		for part in fire.smoke():
+			var whole := true
+			for share in part.shares():
+				whole = whole and share >= 0.999
+			if whole and Geometry2D.is_point_in_polygon(Vector2(x + 0.5, head), part.outline()):
+				dark += 1.0
+				break
+	return dark
+
+## The hole in the roof never stands on equipment: it moves aside, and with no room left nothing burns
+## on the roof. A roof of one row and a front of two tiles have none.
+func _test_the_roof_burns_where_nothing_stands(t: TestRunner) -> void:
+	var middle: Array[Vector2i] = [Vector2i(3, 1), Vector2i(4, 1)]
+	var moved := _pieces(BuildingFire.new(_front(8, 3, 4, -1, false, false, [], middle)), "roof")
+	t.check(moved.size() == 1, "a roof with a unit in its middle burns")
+	if moved.size() == 1:
+		var at := _place(moved[0]).x
+		t.check(at + HOLE_EAST <= 3 * TILE or at - HOLE_WEST >= 5 * TILE,
+				"beside the unit (%d)" % at)
+	var full: Array[Vector2i] = []
+	for col in range(0, 8):
+		full.append(Vector2i(col, 1))
+	for roof_case: Array in [["full", _front(8, 3, 4, -1, false, false, [], full)], ["shallow", _front(8, 3, 1)],
+			["narrow", _front(2, 3)]]:
+		t.check(_pieces(BuildingFire.new(roof_case[1] as BuildingFacade), "roof").is_empty(),
+				"a roof that is %s does not burn" % roof_case[0])
+	var behind: Array[Vector2i] = [Vector2i(3, 2)]
+	t.check(_place(_pieces(BuildingFire.new(_front(8, 3, 4, -1, false, false, [], behind)), "roof")[0]).x
+			== 122.0, "a unit farther back leaves the hole where it was")
+
+## Where another building's roof covers part of a front, the fire is in what is left of it: no window, no
+## hole and no foot of the smoke on a covered column.
+func _test_a_covered_column_parts_the_fire(t: TestRunner) -> void:
+	var open: Array[Vector2i] = [Vector2i(0, 3), Vector2i(6, 14)]
+	var fire := BuildingFire.new(_front(14, 3, 4, 1, false, false, open))
+	for piece in fire.pieces():
+		var at := _place(piece).x
+		t.check(at < 3 * TILE or at >= 6 * TILE, "%s burns where the front is drawn" % piece.loop())
+	var roof := _pieces(fire, "roof")
+	t.check(roof.size() == 1 and _place(roof[0]).x > 6 * TILE, "the roof burns over the wider part")
+	var over := [false, false]
+	for part in fire.smoke():
+		var foot := INF
+		for corner in part.outline():
+			if corner.y > -3 * TILE:
+				foot = minf(foot, corner.x)
+		t.check(not is_finite(foot) or foot < 3 * TILE or foot >= 6 * TILE - 4.0,
+				"the smoke has its foot where the front is drawn (%d)" % foot)
+		if is_finite(foot):
+			over[0 if foot < 3 * TILE else 1] = true
+	t.check(over[0] and over[1], "and both parts of the front smoke")
+	for piece in _pieces(fire, "window"):
+		if _place(piece).x == 2 * TILE:
+			t.check(String(piece.loop()) in ["window_c", "window_alight"],
+					"the last window before the covered columns has no big flame")
+
+## A loop goes on from its last picture into its first, the fire shows a new one ten times a second, no
+## two windows beside each other show the same one, and the smoke rolls at half the pace.
+func _test_the_loops_run_round_and_out_of_step(t: TestRunner) -> void:
+	t.check(BuildingFire.step_at(0.0) == 0 and BuildingFire.step_at(0.95) == 9, "ten pictures a second")
+	t.check(BuildingFire.picture(&"door", 8) == BuildingFire.picture(&"door", 0)
+			and BuildingFire.picture(&"door", 15) == BuildingFire.picture(&"door", 7), "round the loop")
+	var fire := BuildingFire.new(_front(WIDEST, 3))
+	var windows := _pieces(fire, "window")
+	for i in windows.size() - 1:
+		if windows[i].rect().position.y != windows[i + 1].rect().position.y:
+			continue
+		t.check(windows[i].picture_at(0).right(1) != windows[i + 1].picture_at(0).right(1),
+				"two windows beside each other burn out of step")
+	var part := fire.smoke()[0]
+	t.check(part.picture_at(0) == part.picture_at(1) and part.picture_at(1) != part.picture_at(2),
+			"a picture of the smoke lasts two of the flames'")

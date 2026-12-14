@@ -70,6 +70,7 @@ func run(t: TestRunner) -> void:
 	_test_a_leaving_event_moves_its_key(t)
 	_test_a_man_taking_hold_of_a_passer_by_moves_his_key_and_his_reach(t)
 	_test_the_flock_and_the_drawn_flames_are_never_gated(t)
+	_test_a_burning_front_is_drawn_anew_ten_times_a_second(t)
 	await _test_a_firefights_flashes_move_without_its_gunmen(t)
 	_test_the_key_is_stable_within_a_tick(t)
 
@@ -455,8 +456,9 @@ func _test_a_leaving_event_moves_its_key(t: TestRunner) -> void:
 
 # --------------------------------------------------- what is never gated at all ---
 
-## Three pictures are continuous functions of the clock rather than a frame chosen from a set, and
-## the gate steps aside for all three rather than pretending a key could name them. A firefight's
+## A flock and a fire that burns where it stands are continuous functions of the clock rather than a
+## frame chosen from a set, and the gate steps aside for both rather than pretending a key could name
+## them. A firefight's
 ## muzzle flashes are one too, and are drawn on canvases of their own, so its picture is gated.
 func _test_the_flock_and_the_drawn_flames_are_never_gated(t: TestRunner) -> void:
 	var flock := FakeEvent.new()
@@ -469,7 +471,7 @@ func _test_the_flock_and_the_drawn_flames_are_never_gated(t: TestRunner) -> void
 	var fire := FakeEvent.new()
 	fire.map = WorldMap.open_ground()
 	t.check(_never_settles(fire.look_for(Shipped.rows().by_id("burning_building"))),
-			"a burning building's flames are never gated")
+			"a fire that burns where it stands is never gated: its flames are sized off the clock")
 	fire.free()
 
 	var firefight := FakeEvent.new()
@@ -482,6 +484,27 @@ func _test_the_flock_and_the_drawn_flames_are_never_gated(t: TestRunner) -> void
 	t.check(not _never_settles(stall.look_for(Shipped.rows().by_id("market_stall"))),
 			"and a market stall is gated like any other scenery")
 	stall.free()
+
+## **A building that burns is drawn anew only when its pictures change, ten times a second**, however
+## many frames the screen draws in between: its loops are frames chosen from a set, so the key names
+## them. Asked at sixty frames a second and at thirty, which is the game's own step.
+func _test_a_burning_front_is_drawn_anew_ten_times_a_second(t: TestRunner) -> void:
+	var open: Array[Vector2i] = [Vector2i(0, 4)]
+	for rate: int in [60, 30]:
+		var fire := FakeEvent.new()
+		fire.facade = BuildingFacade.new(Vector2.ZERO, 3, 3, open)
+		var look := fire.look_for(Shipped.rows().by_id("burning_building"))
+		t.check(not _never_settles(look), "a burning front is gated")
+		_asks(look)
+		var changes := 0
+		for i in rate * 5:
+			# Asked in the middle of each frame, so that no change falls on the edge of one.
+			fire.lived = (i + 0.5) / rate
+			if _asks(look):
+				changes += 1
+		t.check(changes == 49, "at %d frames a second five seconds of it are %d new drawings"
+				% [rate, changes])
+		fire.free()
 
 ## A firefight's gunmen and their shadow stand still behind their cover, and only the muzzle
 ## flashes move, sized off its clock (`RankLook._draw_muzzle_flash()`). So each gunman's slice is

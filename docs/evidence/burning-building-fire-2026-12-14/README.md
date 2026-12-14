@@ -111,7 +111,9 @@ widest front `widest-front-2.png`, `clip-widest-apart.webp` and `clip-widest.web
 
 - the smoke is made of the same two columns every five tiles, though no two pairs beside each other roll in step;
 - the columns keep their width, so on some fronts up to 20 pixels at the wall's west end have none, and up to 34 at its
-  east end, where 14 are kept free for the smoke to lean into;
+  east end, where 14 are kept free for the smoke to lean into, as long as the roof burns in its middle; on fronts of 6
+  to 8 tiles with that fire off the middle, what is left beside it can be too narrow for a column, and 103 to 114
+  pixels at that end have none, the 60 that are left free for the fire among them;
 - a front of four or five tiles with the roof burning has one column over its wall, as it has with the layers apart;
 - on a front of two tiles the column is cut to 50 pixels, and a fire on the roof hides much of it;
 - the soot over a window ends at the sill of the one above, since a window's picture lies over the window above it;

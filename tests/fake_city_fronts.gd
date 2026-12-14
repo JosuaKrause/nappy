@@ -6,9 +6,12 @@ extends CityFronts
 ## street door sealed (`seal_home_door()`), as the raid asks the city's fronts once, the moment it
 ## arrives, and the neighbor's window boarded (`board_neighbor_window()`), as the happenings ask it
 ## on each day from day 11. The real fronts' own logic, the door's picture swapped, is checked with the city's.
+## Asked what shows behind a sidewalk (`facade_behind()`), it answers `behind`, whatever the sidewalk.
 ## A helper, not a suite: the runner loads only `test_*.gd`.
 
 var _seals := 0
+## The one front behind every sidewalk, or none.
+var behind: BuildingFacade = null
 var _boardings := 0
 
 ## Counts the seal and changes nothing.
@@ -30,3 +33,7 @@ func board_neighbor_window() -> void:
 ## How many times the neighbor's window has been asked to be boarded.
 func boardings() -> int:
 	return _boardings
+
+## Overrides CityFronts.facade_behind.
+func facade_behind(_sidewalk: Vector2) -> BuildingFacade:
+	return behind
