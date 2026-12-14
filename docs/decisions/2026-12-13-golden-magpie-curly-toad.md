@@ -6,7 +6,7 @@ A repair of the modelled father (the record golden-magpie-speckled-dolphin), ask
 
 **What was wrong.** The sideburn was a stroke painted on the skin of his cheek, and his hairline ran behind it, so skin showed between the two. Going east and west it also ran into the end of his brow, and the two made one streak.
 
-**Built.** The stroke is gone. His hair itself comes down before the ear, the same surface and the same dark tone as the side of his head, and narrows to a tip a little under the middle of the ear. His ear lies 0.8 of a pixel further back to make room. In the render no hair lies apart from the rest in any of the 136 pictures, where it did in 68. Of the pictures' pixels 12 a picture changed, none outside his head.
+**Built.** The stroke is gone. His hair itself comes down before the ear, the same surface and the same dark tone as the side of his head, and narrows to a tip a little under the middle of the ear. His ear lies 0.8 of a pixel further back to make room. In the render no hair lies apart from the rest in any of the 136 pictures, where it did in 102. Of the pictures' pixels 12 a picture changed, none outside his head.
 
 **Tried and not kept:**
 - No sideburn at all: clean too, but the line round his ear leaves two brown pixels under the hair, and today's father has dark sides that come down before the ear. It is shown beside the pick.

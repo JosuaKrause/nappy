@@ -6,7 +6,7 @@ Look first at his head. All of the picture below is what the game draws, ten tim
 
 ![His head in the eight directions: today's, before and after](../evidence/golden-magpie-father-sideburn-2026-12-14/heads.png)
 
-Without a sideburn his hair is clean too, and that is yours to choose: A is without, B is with one and is in the other pictures.
+Without a sideburn his hair is clean too, and that is yours to choose: A is without, B is with one and is in the other pictures. Its length, to a little under the middle of the ear, and the ear a little further back to make room are yours to overturn too.
 
 ![A, without a sideburn, and B, with one](../evidence/golden-magpie-father-sideburn-2026-12-14/choice.png)
 

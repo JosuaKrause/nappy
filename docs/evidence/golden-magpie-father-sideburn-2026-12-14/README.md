@@ -73,8 +73,8 @@ Everything else is the same: the canvases, the offsets, the stroller's pictures 
   between his temple and his jaw. 340 of them are in his outline, from the front and from behind, where the sideburn and the
   ear change it by at most 0.3 of a pixel. In the render, at 16 times the size, 134,166 of 47,489,024 differ and none outside his
   head.
-- In the render, before, hair lay apart from the rest of his hair in 68 of the 136 pictures, every one going east,
-  west, south-east and south-west. After, in none.
+- In the render, before, at its full size, hair lay apart from the rest of his hair in 102 of the 136 pictures, every one
+  but those going south and north. After, in none.
 - His head is the same pixels in all 17 pictures of a view: no pixel of hair, eyes and nose differs by more than 4
   of 255.
 

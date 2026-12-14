@@ -116,18 +116,18 @@ def is_hair(pixel):
 
 
 def check_hair(pair, words):
-    """Counts the pictures in which hair lies apart from the rest of it, in the render, where a smudge is a shape."""
+    """Counts the pictures in which hair lies apart from the rest of it, in the render at its full size."""
     apart, worst = 0, 0
     for name, size, (x, y) in pictures(pair):
-        times = 8
+        times = 16
         whole = pair.picture(name, size, times)
         (left, right), (top, _low) = HEAD
         head = whole.crop(tuple(v * times for v in (x + left, y + top, x + right, y + 2)))
-        loose = [size for size in pieces([is_hair(p) for p in head.get_flattened_data()], head.width)[1:] if size > 8]
+        loose = [size for size in pieces([is_hair(p) for p in head.get_flattened_data()], head.width)[1:] if size > 32]
         apart += bool(loose)
         worst = max(worst, sum(loose))
     print(
-        f"{words}: hair apart from the rest of it in {apart} of 136 pictures, at most {worst / 64:.1f} of the game's pixels of it"
+        f"{words}: hair apart from the rest of it in {apart} of 136 pictures, at most {worst / 256:.1f} of the game's pixels of it"
     )
     return apart
 
