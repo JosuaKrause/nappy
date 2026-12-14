@@ -17,6 +17,6 @@ priority: next
 **Items.**
 1. [the-sewer-repair-van-and-its-work-site.md](the-sewer-repair-van-and-its-work-site.md).
 2. [the-cable-repair-van.md](the-cable-repair-van.md).
-3. [the-delivery-truck-turns-sprayed-as-tasks-are-done.md](the-delivery-truck-turns-sprayed-as-tasks-are-done.md), after the player's yes to the signs of the entry pebbly-squirrel.
+3. [the-delivery-truck-turns-sprayed-as-tasks-are-done.md](the-delivery-truck-turns-sprayed-as-tasks-are-done.md), after the entry busy-marten has put the truck into the game and the player has said yes to the signs of the entry pebbly-squirrel.
 
 **Proposed, not asked for:** the band `next` (none was named; the models of the entry brisk-toad are `next`); that the sewer repair van is the one the photo with the manhole stands for and the cable repair van the cable crew of the same row; and that the work site is part of the repair van's one badge silhouette and picture, the guard frame and cones the row has today, and not a second event.

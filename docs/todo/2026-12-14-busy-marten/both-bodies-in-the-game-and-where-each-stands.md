@@ -1,8 +1,10 @@
 # Both delivery bodies are in the game, and each has its place
 
-**What the player gets:** both delivery bodies, the plain van and the boxy truck (the records brisk-toad-velvet-swan and brisk-toad-calm-puffin), in the game, each in its own places. The unmarked van that takes people stays told apart from the plain van at a glance.
+**What the player gets:** both delivery bodies, the plain van and the boxy truck (the records brisk-toad-velvet-swan and brisk-toad-calm-puffin), in the game, each in its own places. The unmarked van that takes people has a model of its own (inbox #2292; the entry brisk-toad) and stays told apart from both at a glance.
 
-**Open:** which body stands where (by street, by day or by the tile it stands on, as `LookSpec.in_variants()` picks today); the proposal is the boxy truck before shops and the plain van on the streets people live in. And what tells the plain van from the unmarked van once that is built on its body: a parcel on the plain van's side is drawn and waits on the player's word (the review item brisk-toad-tall-trout). The truck's open back is drawn and is seen only if a truck stands another way than heading east, which is the one way the game parks it.
+**Where each stands:** the boxy truck before shops, the plain van on the streets people live in. This is the orchestrator's pick, open to the player's overturn, and is built without asking first. `LookSpec.in_variants()` picks a row's picture by the tile it stands on today; how the kind of street reaches that pick is decided when the item is picked up.
+
+**What is on the bodies:** neither body has a parcel drawn on its side, the player's word (inbox #2292). The truck's open back is drawn and is seen only if a truck stands another way than heading east, which is the one way the game parks it.
 
 **What stays:** the row `delivery_van` (it stands at the kerb and is solid), each body's size on the ground, and the clean and the sprayed version of the entry quiet-bunny.
 

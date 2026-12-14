@@ -1,10 +1,10 @@
 """Shows the boxy delivery truck beside the plain van and today's, and the ground each would block.
 
-    uv run python compose.py --truck DIR --van DIR --unmarked DIR --footprints FILE --today DIR \\
+    uv run python compose.py --truck DIR --van DIR --footprints FILE --today DIR \\
         --photo FILE FILE --out DIR
 
-Run from the repository root. `--truck` holds what `boxy_truck.py` wrote, in `clean`, `parcel` and `painted`; `--van` what
-`plain_van.py` wrote, in `glass` and `parcel`, and `delivery_van.py`, in `black`; `--unmarked` what `unmarked_van.py` wrote.
+Run from the repository root. `--truck` holds what `boxy_truck.py` wrote, in `clean`, `painted`, `first` and `darkest`;
+`--van` what `plain_van.py` wrote, in `glass`, and `delivery_van.py`, in `black`.
 `--footprints` is what `footprint.py` wrote, `--photo` the two photos of an open rear, and `--today` holds today's
 drawings as `tools/svg-preview.sh --scale 1` writes them. A scene is put together at two pixels for each pixel of a
 picture, the size on screen, and enlarged from there in hard pixels. Only `render.png` is finer than the game draws,
@@ -59,20 +59,6 @@ class Modelled(plain.Modelled):
         police.shade(scene, made, (at[0] - anchor[0], at[1] - self.empty(direction) - anchor[1]))
 
 
-class TodaysUnmarked(plain.Today):
-    """Today's unmarked van from the side: its body, and its tires over it."""
-
-    @functools.cache
-    def picture(self, direction, wheels=False):
-        made = Image.open(self.folder / "unmarked_van@1x.png").convert("RGBA")
-        made.alpha_composite(Image.open(self.folder / "unmarked_van_wheels@1x.png").convert("RGBA"))
-        return made.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direction == "east" else made
-
-    def shadow(self, scene, at, direction):
-        for end in (-11.0, 11.0):
-            kit.oval(scene, (at[0] + end, at[1]), (11.0 * 0.6, 14.0 * 0.4))
-
-
 def titled(size, title, lines=()):
     """A page with its title and the lines under it, and the pen it is drawn with."""
     page = Image.new("RGB", size, kit.PAPER)
@@ -123,8 +109,9 @@ def rear(path, states, photos):
             truck.draw(scene, (cell[0] // 2, cell[1] - 6 + truck.empty(direction)), direction)
             page.paste(police.enlarged(scene, times), (gap + column * (wide + gap), y + head))
             page.paste(police.enlarged(scene, 1), (gap + 3 * (wide + gap), y + head + column * cell[1] * ZOOM))
-        kit.writer(20)(pen, (left, y), "the player's photo")
-        page.paste(shown[row], (left, y + head))
+        if row < len(shown):
+            kit.writer(20)(pen, (left, y), "the player's photo")
+            page.paste(shown[row], (left, y + head))
     kit.keep(page, path)
 
 
@@ -153,43 +140,6 @@ def sheet(path, rows):
                 van.draw(scene, (middle, line + van.empty(direction)), direction)
                 page.paste(police.enlarged(scene, times), (side + column * (wide + gap), y))
             y += high + gap
-    kit.keep(page, path)
-
-
-def told_apart(path, pairs):
-    """The harmless one parked at the curb and the one that takes people passing it, at the size on screen; beside them
-    the same two as bare shapes."""
-    size, shapes, gap, head, top = (11 * TILE, 4 * TILE), (5 * TILE, 4 * TILE), 12, 30, 74
-    high = size[1] * ZOOM
-    page, pen = titled(
-        ((size[0] + shapes[0]) * ZOOM + 3 * gap, top + len(pairs) * (high + head) + gap),
-        "Is the harmless one told from the one that takes people?",
-        (
-            "At the size on screen. On the sidewalk the delivery van, on the road the unmarked van. At the right their shapes alone.",
-        ),
-    )
-
-    def names(_x, y):
-        return ("sidewalk", "sidewalk_kerb_s", "road_line_s", "road_line_n")[y]
-
-    for row, (words, harmless, dangerous) in enumerate(pairs):
-        y = top + row * (high + head)
-        kit.writer(18)(pen, (gap, y + 5), words)
-        scene = police.ground(size, names)
-        plain.passer_by(scene, (34, 38), "east", 1, police.COAT)
-        harmless.draw(scene, (110, 48), "east")
-        plain.passer_by(scene, (178, 40), "west", 3, "7a6a52")
-        police.crowd_car(scene, (60, 78), "west", police.GREEN)
-        dangerous.draw(scene, (150, 92), "west")
-        dangerous.draw(scene, (250, 124), "east")
-        police.crowd_car(scene, (316, 110), "east", police.BROWN)
-        page.paste(scene.convert("RGB"), (gap, y + head))
-        bare = Image.new("RGBA", (shapes[0] * ZOOM, high), "#b9ada0")
-        for van, foot in ((harmless, (48, 92)), (dangerous, (112, 92))):
-            made = Image.new("RGBA", van.picture("east").size, kit.INK)
-            made.putalpha(van.picture("east").getchannel("A"))
-            kit.stand(bare, made, foot, (made.width / 2, made.height))
-        page.paste(bare.convert("RGB"), (2 * gap + size[0] * ZOOM, y + head))
     kit.keep(page, path)
 
 
@@ -393,7 +343,6 @@ def main():
     parser.add_argument("--truck", type=Path, required=True, help="a folder for each kind of boxy_truck.py")
     parser.add_argument("--van", type=Path, required=True, help="what delivery_van.py and plain_van.py wrote")
     parser.add_argument("--photo", type=Path, required=True, nargs=2, help="the two photos of an open rear")
-    parser.add_argument("--unmarked", type=Path, required=True, help="what unmarked_van.py wrote")
     parser.add_argument("--footprints", type=Path, required=True, help="the footprints.json of footprint.py")
     parser.add_argument("--today", type=Path, required=True, help="today's drawings at 1x")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
@@ -403,30 +352,23 @@ def main():
     today = plain.Today(options.today)
     van = Modelled(options.van / "glass", "delivery_van", "A, the plain van")
     black = Modelled(options.van / "black", "delivery_van", "A as it was: its rear windows black")
-    marked = Modelled(options.van / "parcel", "delivery_van", "A, with a parcel")
-    painted = Modelled(options.truck / "painted", "boxy_truck", "Before: the rear painted on the box")
     truck = Modelled(options.truck / "clean", "boxy_truck", "B, the boxy truck")
-    parcel = Modelled(options.truck / "parcel", "boxy_truck", "B, with a parcel")
-    unmarked = Modelled(options.unmarked, "unmarked_van", "the plain van in charcoal")
     rows = [today, van, truck]
     large(out / "in-play.png", "Parked on the sidewalk, heading east, as the game shows it, in its own pixels", rows)
-    large(out / "sides.png", "The clean side of the boxy truck: nothing, or one parcel", [truck, parcel])
-    after = Modelled(options.truck / "clean", "boxy_truck", "Now: the box is cut open, with a room behind it")
-    rear(out / "rear.png", (painted, after), options.photo)
+    steps = (
+        ("first", "The room as it was shown first"),
+        ("clean", "A bit darker: the pick"),
+        ("darkest", "A step darker still"),
+    )
+    steps = [Modelled(options.truck / folder, "boxy_truck", words) for folder, words in steps]
+    rear(out / "rear.png", steps, options.photo)
+    painted = Modelled(options.truck / "painted", "boxy_truck", "Left: the rear painted flat on the box")
+    rear(out / "rear-painted.png", [painted], options.photo[:1])
     glass = Modelled(options.van / "glass", "delivery_van", "A now: glass, as the crowd's cars have it")
     title = "The plain van from behind, in the game's own pixels"
     large(out / "van-rear.png", title, [black, glass], ("north", "north-east"), "road")
     sheet(out / "sheet.png", rows)
     plain.street(out / "street.png", [truck, van, today])
-    told_apart(
-        out / "told-apart.png",
-        [
-            ("A and the unmarked van as the game draws it today", van, TodaysUnmarked(options.today)),
-            ("A and the unmarked van once it has A's build: only the paint and the dark door differ", van, unmarked),
-            ("The proposal: A with a parcel on its side, and the same unmarked van", marked, unmarked),
-            ("B and the same unmarked van", truck, unmarked),
-        ],
-    )
     render(out / "render.png", truck)
     report = json.loads(options.footprints.read_text(encoding="utf-8"))
     named = {

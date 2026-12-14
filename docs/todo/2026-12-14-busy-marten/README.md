@@ -7,10 +7,12 @@ priority: next
 **Read as:**
 - The plain van and the boxy truck are both delivery vehicles of the game, a yes to both, for variety and for different places.
 - The open back is modelled with its inside, not a flat painted area (the rule for every model is the entry rosy-moose's). It is drawn (the record brisk-toad-calm-puffin): what is in it, the floor, the walls, the shelves and the parcels, is a reading and not the player's word.
-- Not said, and open: which body stands where, and how the plain van is told from the unmarked van that takes people at a glance, since the unmarked van is built on the plain van's body (the entry brisk-toad). That the two must be told apart is the filer's point and not the player's.
+- The inside is a bit darker than its first picture: "make the van interior a bit darker" (inbox #2288). It is drawn so, most where it was pale and busy, in the two rear diagonals.
+- Not said: which body stands where. **The pick, open to the player's overturn, is the boxy truck before shops and the plain van on the streets people live in.**
+- The unmarked van that takes people is a model of its own and not the plain van's body, and neither delivery body has a parcel drawn on its side: "unmarked van and delivery truck should use different models. delivery truck shouldn't rely on a drawn package on its side -- let's remove that package drawing" (inbox #2292).
 
-**Context.** The two bodies are drawn (the records brisk-toad-velvet-swan and brisk-toad-calm-puffin), the truck clean and with its open back. The sprayed version and when a truck shows it are the entries pebbly-squirrel and quiet-bunny. What the player still looks at, how dark the inside is and a parcel on the plain van's side, is the review item brisk-toad-tall-trout.
+**Context.** The two bodies are drawn (the records brisk-toad-velvet-swan and brisk-toad-calm-puffin), the truck clean and with its open back. The sprayed version and when a truck shows it are the entries pebbly-squirrel and quiet-bunny. What the player still looks at, how dark the inside is, is the review item brisk-toad-tall-trout.
 
 **Item.** [both-bodies-in-the-game-and-where-each-stands.md](both-bodies-in-the-game-and-where-each-stands.md).
 
-**Proposed, not asked for:** the band `next`; and that the boxy truck stands before shops and the plain van on the streets people live in, as nobody has said which stands where.
+**Proposed, not asked for:** the band `next`; and the pick of which body stands where, which is the orchestrator's.
