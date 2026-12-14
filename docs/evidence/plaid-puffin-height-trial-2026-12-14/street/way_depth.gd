@@ -9,9 +9,11 @@ extends Way
 ## Solid pixels are drawn first and write their depth; with `soft_edges` the see-through ones are drawn
 ## after them, farthest first, tested against it. Without, a pixel is drawn whole or not at all.
 
-const FAR := 4000.0
-## How much nearer each next picture of one thing is, in rows, so that a coat's trim lies on the coat.
-const NEXT := 0.01
+const FAR := 2000.0
+## How much nearer each next picture of one thing is, in rows, so that a coat's trim lies on the coat, and
+## each next thing, so that two on the very same row keep the order the game has them in.
+const NEXT := 0.0005
+const NEXT_THING := 0.002
 
 var soft_edges := true
 
@@ -74,10 +76,11 @@ func build(street: SceneData) -> void:
 			_shadow(world, thing.shadow, thing)
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = street.view.size.y
+	var shown := get_viewport().get_visible_rect().size * 0.5
+	camera.size = shown.y
 	camera.near = 1.0
 	camera.far = FAR
-	camera.position = Vector3(street.view.size.x * 0.5, -street.view.size.y * 0.5, FAR * 0.5)
+	camera.position = Vector3(shown.x * 0.5, -shown.y * 0.5, FAR * 0.5)
 	var surroundings := Environment.new()
 	surroundings.background_mode = Environment.BG_CANVAS
 	surroundings.background_canvas_max_layer = 0
@@ -112,7 +115,8 @@ func _cut(sorted: Dictionary, thing: SceneData.Thing, index: int) -> void:
 		"roof":
 			_card(sorted, thing, piece, index, rect, rect.get_center().y + piece.wall, 1.0)
 		"map":
-			_card(sorted, thing, piece, index, rect, rect.get_center().y, 1.0)
+			# The body bobs a fraction of a row over the wheels, so the pictures of a car lie that far apart.
+			_card(sorted, thing, piece, index, rect, rect.get_center().y + index * 0.7, 1.0)
 		"box":
 			var level := clampf(roundf(rect.end.y - piece.foot + rect.size.y - piece.wall), 0.0, rect.size.y)
 			var top := Rect2(rect.position, Vector2(rect.size.x, level))
@@ -129,7 +133,7 @@ func _card(sorted: Dictionary, thing: SceneData.Thing, piece: SceneData.Piece, i
 	var card := Card.new()
 	card.thing = thing
 	card.piece = piece
-	card.near = NEXT * index
+	card.near = NEXT * index + NEXT_THING * _street.things.find(thing)
 	card.rect = rect
 	card.row = row
 	card.slope = slope

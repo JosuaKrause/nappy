@@ -15,7 +15,7 @@ func extra_viewports() -> Array[RID]:
 
 func build(street: SceneData) -> void:
 	_target = SubViewport.new()
-	_target.size = Vector2i(1280, 720)
+	_target.size = Vector2i(get_viewport().get_visible_rect().size)
 	_target.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_target.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_target.transparent_bg = true
@@ -88,8 +88,8 @@ func _write_heights(under: Node2D, street: SceneData, thing: SceneData.Thing, at
 
 var _high_stands: Array[HeightStand] = []
 
-## What a deep thing puts into the picture of heights: a wall and a roof for a building, each a plain
-## rectangle, with the units on the roof over them; the car's height picture once; a van's own picture.
+## What a deep thing puts into the picture of heights: a plain rectangle for each piece of a building's
+## wall and roof, with the units on the roof over them; the car's height picture once; a van's own picture.
 class HeightStand extends Node2D:
 	var street: SceneData
 	var thing: SceneData.Thing
@@ -117,22 +117,15 @@ class HeightStand extends Node2D:
 		return told
 
 	func _draw_building() -> void:
-		var front := Rect2()
-		var roof := Rect2()
-		var wall := 0.0
 		for piece in thing.pieces:
+			var at := Rect2(piece.rect.position - origin, piece.rect.size)
 			if piece.rises == "roof":
-				roof = piece.rect if not roof.has_area() else roof.merge(piece.rect)
-				wall = piece.wall
+				draw_rect(at, Color(1.0, piece.wall / 255.0, 0.0))
 			elif absf(piece.foot - thing.row) < 0.5:
-				front = piece.rect if not front.has_area() else front.merge(piece.rect)
-		if front.has_area():
-			draw_rect(Rect2(front.position - origin, front.size), Color(0.0, 0.0, 0.0))
-		if roof.has_area():
-			draw_rect(Rect2(roof.position - origin, roof.size), Color(1.0, wall / 255.0, 0.0))
+				draw_rect(at, Color(0.0, 0.0, 0.0))
 		for piece in thing.pieces:
 			if piece.rises == "up" and absf(piece.foot - thing.row) >= 0.5:
-				# A unit on the roof stands at its own foot, north of the wall's: its ground row less the wall.
+				# A unit on the roof counts as standing at the wall's foot: no person is ever between the two.
 				var told := _copy(piece)
 				told.tint = Color(0.0, 0.0, 0.0)
 				Way.lay(self, street.pages, told, origin)

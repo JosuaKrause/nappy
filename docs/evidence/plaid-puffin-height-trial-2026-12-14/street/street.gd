@@ -78,15 +78,20 @@ func _picture_of(name: String, scene: String) -> Image:
 
 func _take_shots() -> void:
 	var folder := str(_options["shots"])
+	var lines: Array[String] = []
 	for scene in str(_options["scenes"]).split(","):
 		var first: Image = null
 		for name in WAYS:
 			var image: Image = await _picture_of(name, scene)
-			image.save_png(folder.path_join("%s.%s.png" % [scene, name]))
+			if not OS.has_feature("web"):
+				image.save_png(folder.path_join("%s.%s.png" % [scene, name]))
 			if first == null:
 				first = image
 				continue
-			print("DIFFERS %s %s: %s" % [scene, name, _difference(first, image)])
+			lines.append("DIFFERS %s %s: %s" % [scene, name, _difference(first, image)])
+			print(lines[-1])
+	if OS.has_feature("web"):
+		_post("\n".join(lines))
 
 ## How many pixels of the screen differ from the game's way: at all by more than one step, and by so
 ## much that another thing is shown there.
@@ -105,6 +110,9 @@ func _difference(one: Image, other: Image) -> String:
 	return "%d of %d pixels by more than a step, %d by more than 24" % [little,
 			one.get_width() * one.get_height(), much]
 
+func _post(text: String) -> void:
+	JavaScriptBridge.eval("fetch('/result',{method:'POST',body:%s})" % JSON.stringify(text))
+
 func _middle(values: Array[float]) -> float:
 	var ordered := values.duplicate()
 	ordered.sort()
@@ -122,6 +130,7 @@ func _measure() -> void:
 	for round_of in rounds:
 		for name in names:
 			var before := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
+			var video_before := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
 			var street := SceneData.new(scene, name.ends_with("-one"))
 			var way := way_called(name)
 			add_child(way)
@@ -153,6 +162,8 @@ func _measure() -> void:
 				"follow_ms": _middle(following), "render_cpu_ms": _middle(rendering), "frame_ms": _middle(frame),
 				"texture_mb": (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
 						- before) / 1048576.0,
+				"video_mb": (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
+						- video_before) / 1048576.0,
 				"things": street.things.size()})
 			print("MEASURED ", JSON.stringify(rows[-1]))
 			way.free()
@@ -160,7 +171,7 @@ func _measure() -> void:
 			await _frames(5)
 	var out := JSON.stringify({"device": RenderingServer.get_video_adapter_name(), "scene": scene, "rows": rows})
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("fetch('/result',{method:'POST',body:%s})" % JSON.stringify(out))
+		_post(out)
 		return
 	var file := FileAccess.open(str(_options["measure"]), FileAccess.WRITE)
 	file.store_string(out)

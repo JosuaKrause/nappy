@@ -51,6 +51,7 @@ static func picture(file: String) -> Image:
 func _init(name: String, one_page: bool) -> void:
 	var read: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.street.json" % name))
 	view = _rect(read["view"])
+	view.position = Vector2(_off_the_edge(view.position.x), _off_the_edge(view.position.y))
 	var regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/regions.json"))
 	var name_at := {}
 	var at_name: Dictionary = regions["regions"]
@@ -78,6 +79,11 @@ func _init(name: String, one_page: bool) -> void:
 		pages[page] = ImageTexture.create_from_image(page_images[page] as Image)
 	if FileAccess.file_exists("res://data/%s.ground.bin" % name):
 		ground = ImageTexture.create_from_image(picture("res://data/%s.ground.bin" % name))
+
+## A camera whose pixels lie on the very edge between two of a picture's, to less than the graphics card
+## tells apart, shows either of the two as the card rounds; no way is at fault, so it moves off the edge.
+func _off_the_edge(at: float) -> float:
+	return at + 0.01 if absf(fposmod(at + 0.125, 0.25) - 0.125) < 0.005 else at
 
 func _rect(four: Array) -> Rect2:
 	return Rect2(float(four[0]), float(four[1]), float(four[2]), float(four[3]))
