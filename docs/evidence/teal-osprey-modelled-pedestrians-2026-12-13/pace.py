@@ -1,11 +1,11 @@
 """Shows the modelled pedestrian walking beside today's at three speeds, one cycle every 54 pixels of ground.
 
-    uv run python pace.py --svg DIR --renders DIR --out DIR
+    uv run python pace.py --svg DIR --pictures DIR --out DIR
 
 Run from the repository root. `--svg` holds today's walker as `tools/svg-preview.sh --scale 1` writes
-it. `--renders` holds the large pictures of the trial's `walker.py` (speckled-magpie), one folder a
-walk: `by_hand` and `library`. The ground, the tint, the ovals and the GIF writer are the trial's
-`compose.py`, which this script runs from its own folder and does not copy.
+it, `--pictures` the modelled ones as `walkers.py` writes them. The ground, the tint, the ovals and the
+GIF writer are `compose.py`'s of the trial (speckled-magpie), which this script runs from its own folder
+and does not copy.
 """
 
 import argparse
@@ -40,6 +40,13 @@ compose = trial()
 
 class Modelled(compose.Modelled):
     """The modelled walker, its picture picked by the ground covered, however it is headed."""
+
+    def __init__(self, folder, walk):
+        super().__init__(folder)
+        self.walk = walk
+
+    def layer(self, view, name, frame):
+        return Image.open(self.folder / f"walker_{view}_{name}_{self.walk}_{frame}.png").convert("RGBA")
 
     def frame(self, _direction, gone):
         return math.floor(gone / CYCLE * self.frames + 0.5) % self.frames
@@ -113,18 +120,18 @@ def clip(path, figures, speed, words):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--svg", type=Path, required=True, help="today's walker at 1x")
-    parser.add_argument("--renders", type=Path, required=True, help="the folder of the large pictures")
+    parser.add_argument("--pictures", type=Path, required=True, help="the modelled walker at 1x")
     parser.add_argument("--out", type=Path, required=True, help="the folder the clips go to")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     figures = {
         "Today": compose.Today(options.svg),
-        "Posed walk": Modelled(options.renders / "by_hand"),
-        "Library walk": Modelled(options.renders / "library"),
+        "Posed walk": Modelled(options.pictures, "by_hand"),
+        "Library walk": Modelled(options.pictures, "library"),
     }
     for name, speed in SPEEDS:
         words = f"The {name} speed, {speed:.0f} pixels a second: {speed / CYCLE:.1f} walking cycles a second"
-        clip(options.out / f"pace-{name}.gif", figures, speed, words)
+        clip(options.out / f"pace-2-{name}.gif", figures, speed, words)
 
 
 if __name__ == "__main__":
