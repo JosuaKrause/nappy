@@ -2700,7 +2700,12 @@ Two rows the ordinary roll never reaches (`SCRIPTED`, `scripted_day` 0), sent by
 `EventManager.send_a_pursuer()` the moment a torn poster draws its pursuit marble ("A torn poster
 can send a pursuer on foot, at once" above), and the same man gets out of an investigating police
 vehicle that has stopped near her — one from a patrol car (`police_patrol` below), one from the unmarked van (`abduction` below), two from a
-hunting raid van (`night_raid` below). **Out of a vehicle he is met in her view**, so he has no
+hunting raid van (`night_raid` below). **On the side toward the viewer he is there whole from one frame to the next, and gone the same way** (the record
+snowy-koala): he is drawn at his full size from the frame he is put down at the door, he never grows out of it or shrinks
+into it, and a passer-by he brings back goes in on the same frame he does; his shadow, his caret and his rim are gone
+on that frame too (`EventLook.draw_body()`), while a rim he wears on his first frames eases in as every rim does. The
+order at a door that opens is: the vehicle stands, the door opens, he is there; and back, he is gone, the door shuts, the vehicle
+drives on. No vehicle that lets men out has a door that opens in its pictures, so its man is there as it stops. **Out of a vehicle he is met in her view**, so he has no
 badge and does not arrive chasing: `EventCatalogue.man_out_of()` is a derived copy of the day's
 row that gets out beside her (`PursuitSpec.Start.SETS_OFF_BESIDE_HER`). **He gets out to
 charge her, so he first shows that he is about to** (inbox #764 in minty-lemur): he stands where he got out with

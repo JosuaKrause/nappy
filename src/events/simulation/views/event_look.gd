@@ -690,9 +690,10 @@ func drawn_rect_now() -> Rect2:
 	return rect
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per
-## ring offset to trace the silhouette. Nothing while its own hold hides it.
+## ring offset to trace the silhouette. Nothing while its own hold hides it, and nothing once it is gone,
+## so that a man who is in at his vehicle's door leaves no rim standing for the frame before he is freed.
 func draw_body(canvas: CanvasItem) -> void:
-	if EventFootprints.hidden_by_its_hold(event):
+	if event.is_gone() or EventFootprints.hidden_by_its_hold(event):
 		return
 	_draw_figure(canvas)
 
