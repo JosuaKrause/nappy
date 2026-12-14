@@ -28,10 +28,11 @@ wheels that stay on the ground.
 
 ## Making the pictures again
 
-Source revision: `c88c09ae224cc53879ca70f1da477530ef5a402a`, on the branch of the pull request that
-adds this folder; today's car, the walker, the tree and the street tiles are the ones in `art/` at
-that commit. Blender 5.2.5 LTS, run as a script with no window; no server, add-on or downloaded
-asset is used. From the repository root, with `$SCRATCH` a fresh folder:
+Source revision: `2ce0c6a741e90e5dec1ea0e6406974b2581c4250`, reachable through
+`refs/pull/2188/head`, the pull request that adds this folder; the scripts, today's car, the walker,
+the tree and the street tiles are the ones at that commit. Blender 5.2.5 LTS, run as a script with
+no window; no server, add-on or downloaded asset is used. From the repository root, with `$SCRATCH`
+a fresh folder:
 
 ```sh
 HERE=docs/evidence/rosy-dolphin-blender-car-2026-12-13
@@ -54,8 +55,14 @@ Run twice into two fresh folders on one machine, every PNG came out byte for byt
   five views (`CarLook.body_anchor()`).
 - **Light**: from above and from the viewer's side, with nothing from the left or the right, since
   the game mirrors the east views for the west. A surface shows its paint at 100, 84, 74 or 62
-  percent, by how squarely it faces the light. Surfaces give off their color instead of reflecting a
-  lamp, so every color is one of the palette's and no render setting shifts it.
+  percent, by how squarely it faces the light.
+- **Colors**: surfaces give off their color instead of reflecting a lamp, and Blender's dithering is
+  off, so nothing shifts a flat color. Every flat area of the large renders is one of the colors
+  named at the top of `car.py`, or, on the paint and the bumpers alone, that color at 84, 74 or 62
+  percent, which are not palette colors. The named ones are one of the game's six car paints, the
+  colors of today's car's trim and wheels, and for the line round the whole car a near-black brown
+  close to today's outline as the paint tints it. Between two flat areas, and all over the small
+  pictures, colors are blended.
 - **Lines**: folds and the edges of parts by Blender's Freestyle, 0.55 pixels at the game's size; the
   line round the whole car, 0.8 pixels, is the picture's own outline grown outward.
 - **Renderer**: Cycles on the CPU, 4 samples, no bounces, transparent background, no shadow.
@@ -84,9 +91,12 @@ The car's height is what is then left for it.
 ## What was hard to match
 
 - **The side view.** One camera for all views has to look down on the side too, so the roof takes
-  the upper half of the picture and the doors, the windows and the lamps get less room. A
-  level side view, as today's is, means a second camera pitch, and then the car's height changes as
-  it turns.
+  the upper half of the picture and the doors and windows get less room. A level side view, as
+  today's is, means a second camera pitch, and then the car's height changes as it turns.
+- **The two ends of the side view.** The lamps wrap round the body's corners, so that the side view
+  shows red at the tail and yellow at the nose, as today's does. They sit lower than today's, and the
+  yellow one runs into the light strip beside it, which is nearly its color, so the red end is the
+  clearer of the two.
 - **Thin details at the game's size.** A line drawn by hand sits on whole pixels; a rendered one
   falls between them, so the light strip along the door breaks into dots on the diagonals.
 - **Lines round small parts.** At this size the bumper, the lamps, the strip and the wheels read
