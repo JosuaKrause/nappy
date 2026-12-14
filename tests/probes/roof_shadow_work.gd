@@ -112,8 +112,9 @@ func _say_what_shows(city: City, shadows: RoofShadows) -> void:
 
 static func _px(area: ShadeArea) -> float:
 	var all := 0.0
-	for piece in area.pieces():
-		all += ShadeArea.size_of(piece)
+	var corners := area.triangles()
+	for i in range(0, corners.size(), 3):
+		all += ShadeArea.size_of(corners.slice(i, i + 3))
 	return all
 
 ## The roof each roof's things throw the most shadow onto, for the largest such.

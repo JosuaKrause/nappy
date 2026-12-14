@@ -20,12 +20,6 @@ var _pieces: Array[PackedVector2Array] = []
 ## What `triangles()` answers, cut once: a patch is drawn again each time its canvas is.
 var _triangles := PackedVector2Array()
 
-## A patch of one rectangle.
-static func of_rect(rect: Rect2) -> ShadeArea:
-	var area := ShadeArea.new()
-	area.lay(corners(rect))
-	return area
-
 ## The four corners of `rect` as a polygon.
 static func corners(rect: Rect2) -> PackedVector2Array:
 	return PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
@@ -33,10 +27,6 @@ static func corners(rect: Rect2) -> PackedVector2Array:
 
 func is_empty() -> bool:
 	return _pieces.is_empty()
-
-## The pieces, a copy: none overlaps another.
-func pieces() -> Array[PackedVector2Array]:
-	return _pieces.duplicate()
 
 ## The rectangle round every piece, or an empty one.
 func bounds() -> Rect2:

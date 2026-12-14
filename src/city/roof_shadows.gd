@@ -1,8 +1,8 @@
 class_name RoofShadows
 extends RefCounted
 ## What lies in shadow on every roof of the city, and what falls from one onto the street
-## (`docs/CITY.md`, "Shadows on the roofs"). Asked by each `Building` for its own roof and by
-## `BuildingShadows` for the ground, each of which draws what it is answered.
+## (`docs/CITY.md`, "What stands on a roof casts its shadow there too"). Asked by each `Building` for
+## its own roof and by `BuildingShadows` for the ground, each of which draws what it is answered.
 ##
 ## **Each thing on a roof casts its own shape** (`RoofSilhouettes`) to the south and west, and a
 ## building casts on a lower roof beside it the one tile it casts on the street.
@@ -19,8 +19,9 @@ extends RefCounted
 ## furnished anew. Nothing of the game's rules asks this.
 
 const TILE := float(Tuning.TILE_SIZE)
-## How far from a lot, in tiles, its things' shadows can reach: a stack of the power station, the
-## tallest, falls under four tiles to the west, and as far to the south as that and its wall together.
+## How far from a lot, in tiles, another's is looked for. The longest shadow, a stack of the power
+## station's, reaches under five tiles past its roof's edge and lands as far past its lot's; the rest
+## is for a roof drawn north of its own lot, over the front of the building there.
 const REACH := 10
 
 ## One thing standing on a roof: what it shows, at which scale, and where its foot stands in the

@@ -134,7 +134,13 @@ src/
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
 	scenery_drawer.gd     what a scenery layer and the decals lay their pictures through; the city
 	                      hands it in, and an event's drawer its own to the event's scenery
-	shadow_drawer.gd      what the buildings' shadows draw their shaded tiles through; the city hands it in
+	shadow_drawer.gd      what the buildings' shadows and the shade on each roof are filled through; the
+	                      city hands it in
+	shade_area.gd         a patch of shade on one surface: polygons that never overlap
+	roof_silhouettes.gd   the shadow each kind of roof equipment casts on flat ground, traced once from
+	                      its picture
+	roof_shadows.gd       where the shadows of what stands on the roofs lie: on the roof, on a lower one,
+	                      on the street
 	scenery_ground.gd     freeable ground chunks, prepared whole or across frames by mode
 	scenery_residency.gd  camera view, preparation budget, and wider visual eviction boundary
 	scenery_residence.gd  one placement's standing with the residency: resident or not, the

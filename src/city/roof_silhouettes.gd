@@ -27,8 +27,8 @@ const OUTLINE_SLACK := 0.75
 ## How opaque a pixel is to belong to the thing rather than to a soft shade drawn round its foot.
 const SOLID_ALPHA := 0.5
 
-## A duct's height on the roof, half its width, and how far north of its foot line a run from east
-## to west reaches, in px: the sections `Building.RoofObject` draws are 10px across.
+## A duct's height on the roof and half its width, in px: the sections `Building.RoofObject` draws are
+## 10px across, and a run from west to east covers the 10px north of its foot line.
 const DUCT_HEIGHT := 14.0
 const DUCT_HALF_WIDTH := 5.0
 
@@ -46,7 +46,7 @@ func _init(atlas: AtlasLibrary, pictures: Array[StringName]) -> void:
 ## The shadow of the thing showing `picture` at `scale`, about its foot. `duct_links` is a duct
 ## section's neighbors as bits 0 to 3 (west, east, south, north), or -1 for anything else.
 func shadow_of(picture: StringName, scale: float, duct_links := -1) -> ShadeArea:
-	var key := "%s:%d" % [picture, duct_links]
+	var key := "%s:%.3f:%d" % [picture, scale, duct_links]
 	if not _cast.has(key):
 		_cast[key] = _duct_shadow(duct_links) if duct_links >= 0 else _pressed(picture, scale)
 	var area: ShadeArea = _cast[key]

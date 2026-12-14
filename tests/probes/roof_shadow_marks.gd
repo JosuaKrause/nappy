@@ -12,5 +12,6 @@ func _init(city: City) -> void:
 	z_index = RenderingServer.CANVAS_ITEM_Z_MAX
 
 func _draw() -> void:
-	for piece in _fallen.pieces():
-		draw_colored_polygon(piece, MARK)
+	var corners := _fallen.triangles()
+	for i in range(0, corners.size(), 3):
+		draw_colored_polygon(corners.slice(i, i + 3), MARK)

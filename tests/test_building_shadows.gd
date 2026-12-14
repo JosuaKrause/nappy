@@ -8,6 +8,8 @@ extends RefCounted
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const RecordingShadowDrawer := preload("res://tests/recording_shadow_drawer.gd")
+const FakeRoofShadows := preload("res://tests/fake_roof_shadows.gd")
+const ShadeReads := preload("res://tests/shade_reads.gd")
 
 func run(t: TestRunner) -> void:
 	await _test_a_single_rectangle_casts_the_read_shape(t)
@@ -16,6 +18,9 @@ func run(t: TestRunner) -> void:
 	await _test_the_chunks_are_a_partition_of_the_tile_sets(t)
 	await _test_a_chunk_holds_only_its_own_tiles(t)
 	await _test_resident_geometry_matches_the_complete_union(t)
+	await _test_what_falls_from_a_roof_darkens_no_shaded_ground_twice(t)
+	await _test_what_falls_is_drawn_by_the_chunk_it_lies_in(t)
+	await _test_a_roof_furnished_anew_is_asked_again(t)
 
 ## What a non-streamed `BuildingShadows` over `rects` has every chunk draw once a frame has passed:
 ## `{"full": [...], "triangles": [...]}`, every chunk's tiles together, and `"chunks"`, each chunk's
@@ -105,6 +110,108 @@ func _test_resident_geometry_matches_the_complete_union(t: TestRunner) -> void:
 				"streamed full shadows match the complete footprint union across chunk seams")
 		t.check(_to_set(actual.triangles) == _to_set(whole_tiles.triangles),
 				"streamed corner shadows match the complete footprint union across chunk seams")
+	shadows.free()
+
+## Streamed shadows over one building on tiles 10 to 13 each way, what falls from the roofs being `fell`,
+## with every chunk round it prepared.
+func _under_a_roof(t: TestRunner, roofs: RoofShadows, drawer: RecordingShadowDrawer) -> BuildingShadows:
+	var shadows := BuildingShadows.new()
+	shadows.draw_through(drawer)
+	shadows.stream_in_chunks()
+	shadows.catch_from(roofs)
+	shadows.set_buildings([Rect2i(10, 10, 4, 4)] as Array[Rect2i])
+	t.add_child(shadows)
+	shadows.update_view(AROUND, AROUND)
+	return shadows
+
+## Two chunks each way, in the world's coordinates.
+const AROUND := Rect2(0, 0, 2 * BuildingShadows.CHUNK_TILES * BuildingShadows.TILE,
+		2 * BuildingShadows.CHUNK_TILES * BuildingShadows.TILE)
+
+func _test_what_falls_from_a_roof_darkens_no_shaded_ground_twice(t: TestRunner) -> void:
+	var tile := BuildingShadows.TILE
+	var roofs := FakeRoofShadows.new()
+	# From the building's south wall two tiles down, over the row its own shadow fills, and beside its
+	# north-west corner, over the tile its shadow cuts on the diagonal.
+	roofs.street_shade.lay(ShadeArea.corners(Rect2(11 * tile, 14 * tile, 20, 2 * tile)))
+	roofs.street_shade.lay(ShadeArea.corners(Rect2(13 * tile, 14 * tile, tile, tile)))
+	var drawer := RecordingShadowDrawer.new()
+	var shadows := _under_a_roof(t, roofs, drawer)
+	await t.get_tree().process_frame
+	var fallen := ShadeArea.new()
+	var full: Array[Vector2i] = []
+	var corners: Array[Vector2i] = []
+	for entry in drawer.shown():
+		fallen.lay_area(entry.fallen as ShadeArea)
+		full.append_array(entry.full)
+		corners.append_array(entry.triangles)
+	t.check(full.has(Vector2i(11, 14)) and corners.has(Vector2i(13, 14)),
+			"the building shades the row below it, its last tile on the diagonal")
+	t.check(ShadeReads.times_shaded(fallen, Vector2(11 * tile + 7.3, 14 * tile + 11.1)) == 0
+			and ShadeReads.times_shaded(fallen, Vector2(11 * tile + 7.3, 15 * tile + 11.1)) == 1,
+			"what falls on ground the building shades already is not drawn again; past it, it is")
+	t.check(ShadeReads.times_shaded(fallen, Vector2(13 * tile + 5.3, 14 * tile + 5.1)) == 0
+			and ShadeReads.times_shaded(fallen, Vector2(14 * tile - 5.3, 15 * tile - 5.1)) == 1,
+			"nor on the shaded half of a corner tile; on its other half it is")
+	shadows.free()
+	# A stretch of a city refuses the ground past its edge.
+	drawer = RecordingShadowDrawer.new()
+	shadows = BuildingShadows.new()
+	shadows.draw_through(drawer)
+	shadows.stream_in_chunks()
+	shadows.use_falls_on(func(at: Vector2i) -> bool: return at.y < 15)
+	shadows.catch_from(roofs)
+	shadows.set_buildings([] as Array[Rect2i])
+	t.add_child(shadows)
+	shadows.update_view(AROUND, AROUND)
+	await t.get_tree().process_frame
+	var kept := ShadeArea.new()
+	for entry in drawer.shown():
+		kept.lay_area(entry.fallen as ShadeArea)
+	t.check(not kept.is_empty() and kept.bounds().end.y <= 15 * tile + 0.1,
+			"what falls lies only where a shadow may fall (%s)" % kept.bounds())
+	shadows.free()
+
+func _test_what_falls_is_drawn_by_the_chunk_it_lies_in(t: TestRunner) -> void:
+	var edge := BuildingShadows.CHUNK_TILES * BuildingShadows.TILE
+	var roofs := FakeRoofShadows.new()
+	roofs.street_shade.lay(ShadeArea.corners(Rect2(edge - 30, edge + 40, 60, 20)))
+	var drawer := RecordingShadowDrawer.new()
+	var shadows := _under_a_roof(t, roofs, drawer)
+	await t.get_tree().process_frame
+	var parts: Array[Rect2] = []
+	for entry in drawer.shown():
+		var fallen: ShadeArea = entry.fallen
+		if not fallen.is_empty():
+			parts.append(fallen.bounds())
+	parts.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
+	t.check(parts.size() == 2 and parts[0].is_equal_approx(Rect2(edge - 30, edge + 40, 30, 20))
+			and parts[1].is_equal_approx(Rect2(edge, edge + 40, 30, 20)),
+			"a shadow across two chunks is drawn half by each, so neither outlives its own (%s)" % [parts])
+	shadows.free()
+
+## Nothing on a roof moves, so a chunk is worked out once; a recipe that furnishes a roof anew has every
+## chunk worked out again.
+func _test_a_roof_furnished_anew_is_asked_again(t: TestRunner) -> void:
+	var roofs := FakeRoofShadows.new()
+	roofs.street_shade.lay(ShadeArea.corners(Rect2(100, 100, 20, 20)))
+	var drawer := RecordingShadowDrawer.new()
+	var shadows := _under_a_roof(t, roofs, drawer)
+	await t.get_tree().process_frame
+	var asked := roofs.streets_asked
+	for chunk in shadows.get_children():
+		(chunk as CanvasItem).queue_redraw()
+	shadows.update_view(AROUND, AROUND)
+	await t.get_tree().process_frame
+	t.check(asked > 0 and roofs.streets_asked == asked, "a chunk drawn again asks for nothing again")
+	roofs.street_shade = ShadeArea.new()
+	shadows.prepare_again()
+	shadows.update_view(AROUND, AROUND)
+	await t.get_tree().process_frame
+	var left := drawer.shown().filter(func(entry: Dictionary) -> bool:
+			return not (entry.fallen as ShadeArea).is_empty())
+	t.check(roofs.streets_asked > asked and not drawer.shown().is_empty() and left.is_empty(),
+			"what was taken off a roof leaves no shadow on the street")
 	shadows.free()
 
 ## The exact reading of the shape the entry gives: a band along the bottom edge one tile past the

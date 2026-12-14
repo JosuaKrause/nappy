@@ -247,6 +247,8 @@ var _atlas: AtlasLibrary = null
 ## (`SceneryDrawer`): the one drawer, handed to the decals, to every closure piece and, inside the
 ## roof drawer, to every building.
 var _scenery_drawer := SceneryDrawer.new()
+## What every shadow of the buildings and the roofs is filled through. See `draw_shadows_through()`.
+var _shadow_drawer := ShadowDrawer.new()
 ## Fixed for the run, from `StreetTrees.planted()` — unlike `_props`, never rebuilt daily: a
 ## street tree is frontage, not a block's own purpose, so it stands whatever the block behind it
 ## becomes.
@@ -381,6 +383,11 @@ func leave_out(shadows: bool) -> void:
 func draw_scenery_through(drawer: SceneryDrawer) -> void:
 	_scenery_drawer = drawer
 
+## What the shadows on the street and on the roofs are filled through, in place of the one the city
+## makes; before `build()`. The game uses the default, a suite hands a recording drawer.
+func draw_shadows_through(drawer: ShadowDrawer) -> void:
+	_shadow_drawer = drawer
+
 ## Everything that is fixed for the whole run. What a block *is* changes day to day, and
 ## that lives in `start_day()`. `rows` is the run's catalogue, which every dawn plans the region
 ## wall and the closures with.
@@ -402,8 +409,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	_decals.draw_through(_scenery_drawer)
 	_decals.stream_in_chunks()
 	_building_shadows.stream_in_chunks()
-	var shadow_drawer := ShadowDrawer.new()
-	_building_shadows.draw_through(shadow_drawer)
+	_building_shadows.draw_through(_shadow_drawer)
 	_building_shadows.skip_drawing(_skip_shadows)
 	# The street's decoration, acquired before the first day is drawn. The baked "decoration" page
 	# loads synchronously on `acquire()`, so every draw below already has a region to ask for —
@@ -413,7 +419,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# Buildings first: the door sits in the wall of the building above the notch, at exactly
 	# the same y. A y-sort tie is broken by tree order, so the door has to be added second
 	# or the wall draws over it.
-	_spawn_buildings(shadow_drawer)
+	_spawn_buildings()
 	if _roof_shadows != null:
 		_building_shadows.catch_from(_roof_shadows)
 	# Footprints are fixed for the run (`docs/DECISIONS.md`, M61); streamed shadow chunks derive
@@ -855,7 +861,7 @@ func _spawn_signal_heads() -> void:
 				add_entity(light)
 				scenery.register(light.residence())
 
-func _spawn_buildings(shadow_drawer: ShadowDrawer) -> void:
+func _spawn_buildings() -> void:
 	# A stretch's buildings are measured against the city they were cut from — which of their
 	# columns a neighbouring roof covers, how far a roof reaches over an alley — rather than
 	# against the void round the stretch, which would read every edge of it as more building.
@@ -915,7 +921,7 @@ func _spawn_buildings(shadow_drawer: ShadowDrawer) -> void:
 			continue
 		if _roof_shadows != null:
 			_roof_shadows.add(building.as_a_roof(courtyard_of[i]))
-			building.stand_in_the_light(_roof_shadows, shadow_drawer)
+			building.stand_in_the_light(_roof_shadows, _shadow_drawer)
 		# Among the entities, at the south edge of its lot — see the note at the top of this file.
 		add_entity(building)
 		_buildings.append(building)

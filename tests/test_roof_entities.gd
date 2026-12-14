@@ -13,6 +13,8 @@ extends RefCounted
 const RecordingRoofDrawer := preload("res://tests/recording_roof_drawer.gd")
 const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
 const RoofReads := preload("res://tests/roof_reads.gd")
+const RecordingShadowDrawer := preload("res://tests/recording_shadow_drawer.gd")
+const FakeRoofShadows := preload("res://tests/fake_roof_shadows.gd")
 
 ## The city's clock stood still at `at` seconds: all a building asks of it (`Building.use_scenery_clock()`)
 ## is the time its rotors turn by.
@@ -32,6 +34,8 @@ func run(t: TestRunner) -> void:
 	_test_industrial_networks_fit_and_connect(t)
 	_test_networks_on_narrow_and_shallow_roofs(t)
 	_test_rebuild_releases_roof_objects(t)
+	_test_every_unit_casts_from_where_it_is_drawn(t)
+	await _test_the_shade_on_a_roof_is_drawn_once_worked_out(t)
 
 ## A building standing at the same place on the same lot as the city builds one, its roof drawn
 ## through `drawer` (a recording one, or the real one over its own atlas when null) on `clock` when
@@ -358,3 +362,72 @@ func _test_rebuild_releases_roof_objects(t: TestRunner) -> void:
 	t.check(not replacements.is_empty() and replacements.size() == drawer.standing().size(),
 			"rebuild stands the replacement roof art on the building, once")
 	_free(fixture)
+
+## What a building says stands on its roof, for the shadows, is what it draws there: each unit's shadow
+## starts at the unit's own foot.
+func _test_every_unit_casts_from_where_it_is_drawn(t: TestRunner) -> void:
+	for district: GameEnums.BlockPurpose in [GameEnums.BlockPurpose.INDUSTRIAL,
+			GameEnums.BlockPurpose.RESIDENTIAL]:
+		var drawer := RecordingRoofDrawer.new()
+		var fixture := _new_fixture(t, district, drawer)
+		var building: Building = fixture["building"]
+		var feet: Array[Vector2] = []
+		for draw in drawer.standing():
+			feet.append(building.global_position + draw.at)
+		var light := FeetAlone.new()
+		for thing in building.as_a_roof(-1).things():
+			var foot := thing.shadow(light).bounds().get_center()
+			t.check(feet.any(func(at: Vector2) -> bool: return at.distance_to(foot) < 0.1),
+					"a shadow starts at %s, where a unit stands" % foot)
+		t.check(not feet.is_empty() and building.as_a_roof(-1).things().size() == feet.size(),
+				"and every unit drawn casts one (%d)" % feet.size())
+		building.author_roof_furniture([])
+		t.check(building.as_a_roof(-1).things().is_empty(), "a roof cleared of its units casts none")
+		_free(fixture)
+
+## A light under which a thing's shadow is a dot at its foot.
+class FeetAlone extends RoofSilhouettes:
+	func _init() -> void:
+		var none: Array[StringName] = []
+		super(null, none)
+
+	## Overrides RoofSilhouettes.shadow_of.
+	func shadow_of(_picture: StringName, _scale: float, _duct_links := -1) -> ShadeArea:
+		var dot := ShadeArea.new()
+		dot.lay(ShadeArea.corners(Rect2(-1, -1, 2, 2)))
+		return dot
+
+func _test_the_shade_on_a_roof_is_drawn_once_worked_out(t: TestRunner) -> void:
+	var shadows := FakeRoofShadows.new()
+	shadows.roof_shade.lay(ShadeArea.corners(Rect2(300, 200, 20, 10)))
+	var pen := RecordingShadowDrawer.new()
+	var building := Building.new()
+	var atlas := AtlasLibrary.new()
+	building.equip(atlas, RecordingRoofDrawer.new(), FrontDrawer.new(atlas))
+	building.stand_in_the_light(shadows, pen)
+	building.position = Vector2(320.0, 320.0)
+	building.stand_on(Rect2i(), Vector2(256.0, 256.0), 0, GameEnums.BlockPurpose.RESIDENTIAL, 64.0)
+	t.add_child(building)
+	await t.get_tree().process_frame
+	t.check(shadows.roofs_asked == 0 and pen.shades.is_empty(),
+			"a building nobody is near works out no shade and draws none")
+	building.residence().set_resident(true)
+	await t.get_tree().process_frame
+	var drawn := pen.shades.filter(func(entry: Dictionary) -> bool: return entry.canvas == building)
+	t.check(drawn.size() == 1 and (drawn[0].area as ShadeArea).bounds() == Rect2(-20, -120, 20, 10),
+			"the shade on its roof is drawn by the building itself, where it lies in the world")
+	building.queue_redraw()
+	await t.get_tree().process_frame
+	t.check(pen.shades.size() == 2 and shadows.roofs_asked == 1,
+			"a building drawn again works its shade out no second time")
+	shadows.roof_shade = ShadeArea.new()
+	building.relight()
+	await t.get_tree().process_frame
+	t.check(shadows.roofs_asked == 2 and pen.shades.size() == 2,
+			"a roof lit anew draws what lies there now, here nothing")
+	building.residence().set_resident(false)
+	building.relight()
+	await t.get_tree().process_frame
+	t.check(shadows.roofs_asked == 2 and pen.shades.size() == 2,
+			"and an evicted one asks for nothing until it stands again")
+	building.free()
