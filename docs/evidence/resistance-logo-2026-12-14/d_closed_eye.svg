@@ -1,0 +1,10 @@
+<!-- D, the closed eye: the lower half of the regime's ring, its bar left only as the middle lash. Four strokes. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#2a282d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="sign">
+    <path d="M4 20C15 39 48 40 60 19"/>
+    <path d="M32 36L33 52"/>
+    <path d="M15.5 31.5L9 43"/>
+    <path d="M48.5 31L56 42"/>
+  </g>
+  <g id="drips" stroke-width="3"><path d="M33 52V60 M9 43V49"/></g>
+</svg>

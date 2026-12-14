@@ -1,0 +1,8 @@
+<!-- E, the two birds: a large one and a small one behind it, off the ground. Two strokes, one for each. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#2a282d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="sign">
+    <path d="M3 24C11 9 23 13 29 31C32 12 44 4 60 9"/>
+    <path d="M21 53C26 41 36 43 40 57C43 41 51 36 61 39"/>
+  </g>
+  <g id="drips" stroke-width="3"><path d="M40 57V64 M59 10V18"/></g>
+</svg>
