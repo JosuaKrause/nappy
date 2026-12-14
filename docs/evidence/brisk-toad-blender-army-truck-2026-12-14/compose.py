@@ -36,16 +36,28 @@ REACH = 26.0 * 0.6  # its body's 26 pixels (`EventCatalogue._military_convoy()`)
 LORRY_REACH = 28.0 * 0.6  # and the reversing truck's
 SPEED, TRUCKS, SPACING = 120.0, 3, 128.0  # the row's route, `Tuning.COLUMN_TRUCKS` and `COLUMN_SPACING`
 WHEEL_STEPS, STRIDE = unmarked.WHEEL_STEPS, unmarked.STRIDE
-# The last of the daylight (`Palette.LIGHT_DUSK`) under the cast of act IV (`Palette._ACT_TINT`), when the trucks come.
-unmarked.DUSK = tuple(light * cast for light, cast in zip((0.52, 0.54, 0.74), (0.88, 0.79, 0.75), strict=True))
+# The cast of act IV (`Palette._ACT_TINT`), when the trucks come, which lies over the whole day (`City.set_daylight()`),
+# and the last of the daylight (`Palette.LIGHT_DUSK`) under it.
+CAST = (0.88, 0.79, 0.75)
+DUSK = tuple(light * cast for light, cast in zip((0.52, 0.54, 0.74), CAST, strict=True))
 CELL = (74, 68)  # the piece of road round a truck
 
 
+def lit(scene, light):
+    """A scene in a light: every color times it, as `CanvasModulate` does it."""
+    bands = zip(scene.convert("RGB").split(), light, strict=True)
+    return Image.merge("RGB", [band.point([round(v * share) for v in range(256)]) for band, share in bands])
+
+
 def by_day(scene):
-    return scene.convert("RGB")
+    return lit(scene, CAST)
 
 
-LIGHTS = (("by day", by_day), ("at dusk", unmarked.dark))
+def at_dusk(scene):
+    return lit(scene, DUSK)
+
+
+LIGHTS = (("by day", by_day), ("at dusk", at_dusk))
 
 
 class Today(police.Today):
@@ -169,7 +181,8 @@ def column_stills(path, trucks):
     page, pen = titled(
         (4 * (size[0] * ZOOM + gap) + gap, head + 2 * (size[1] * ZOOM + 38)),
         "The column of three on the main road, as on day 13, at the size on screen",
-        "The trucks drive 128 pixels apart. A picture is 352 pixels high, and the view of the game 360.",
+        "In the light of act IV, when the trucks come. They drive 128 pixels apart. "
+        "A picture is 352 pixels high, and the view of the game 360.",
     )
     n = 0
     for words, light in LIGHTS:
@@ -226,9 +239,9 @@ def street(path, truck, today, others):
 
     for row, (words, army, light) in enumerate(
         (
-            ("New, by day", truck, by_day),
-            ("New, at dusk", truck, unmarked.dark),
-            ("Today's, by day", today, by_day),
+            ("New, by day in the light of act IV", truck, by_day),
+            ("New, at dusk", truck, at_dusk),
+            ("Today's, by day in the light of act IV", today, by_day),
         )
     ):
         y = head + row * (over + high)

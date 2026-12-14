@@ -60,7 +60,7 @@
   ],
   "north": [
    28,
-   43
+   42
   ],
   "north-east": [
    57,
@@ -127,20 +127,20 @@
  ],
  "the model's height": 27.65,
  "pixels a mirrored picture would get wrong": {
-  "west": "75 of 1824",
-  "south-west": "53 of 1871",
-  "north-west": "17 of 1691"
+  "west": "58 of 1807",
+  "south-west": "46 of 1866",
+  "north-west": "17 of 1666"
  },
  "road showing inside the truck": 0.078,
  "contrast to the road, today": {
-  "canvas, by day": 1.25,
-  "cab, by day": 1.15,
+  "canvas, by day": 1.19,
+  "cab, by day": 1.11,
   "canvas, at dusk": 1.08,
   "cab, at dusk": 1.04
  },
  "contrast to the road, new": {
-  "canvas, by day": 1.8,
-  "cab, by day": 1.27,
+  "canvas, by day": 1.62,
+  "cab, by day": 1.21,
   "canvas, at dusk": 1.24,
   "cab, at dusk": 1.08
  },
@@ -159,7 +159,7 @@
   ],
   "new, long shadows": [
    8,
-   104
+   105
   ]
  },
  "the clips": {

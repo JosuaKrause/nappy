@@ -227,8 +227,8 @@ def frame(made):
             # A pack of springs, thickest in the middle.
             for n, long in enumerate((5.4, 4.0, 2.6)):
                 made.across("spring", side, (x - long, 5.2, 7.6 - 0.6 * n), (x + long, 6.2, 8.1 - 0.6 * n), under)
-        # The flap behind the rear wheels.
-        made.across("mud_flap", side, (TAIL + 2.4, HALF - 6.6, 3.6), (TAIL + 2.8, HALF - 0.4, DECK - 2.0), made.dark)
+        # The flap behind the rear wheels, short, so that the tires are seen standing on the road from behind.
+        made.across("mud_flap", side, (TAIL + 2.4, HALF - 6.6, 8.8), (TAIL + 2.8, HALF - 0.4, DECK - 2.0), made.dark)
     for x in (-27.0, -11.0, 1.0, 12.0):
         made.box("cross_beam", (x - 0.6, -5.0, 8.8), (x + 0.6, 5.0, 10.8), made.dark)
     for x in AXLES:
@@ -374,7 +374,8 @@ def cab(made):
 
 
 def behind_the_cab(made):
-    """In the gap between the cab and the bed: the spare wheel upright on the left, the exhaust on the right."""
+    """In the gap between the cab and the bed: the spare wheel upright on the left, the exhaust on the right,
+    no higher than the cab, so that it does not stick out over it from the front."""
     x, y, z = (BED + CAB) / 2.0, 5.4, 14.6
     tire = [(0.0, -1.3), (5.2, -1.3), (5.8, -0.8), (5.8, 0.8), (5.2, 1.3), (3.8, 1.3), (3.6, 0.8), (0.0, 0.8)]
     made.solid("spare", *turned((y, z), lambda out, a, b: (x + out, a, b), tire, 36), flat(car.TYRE))
@@ -383,9 +384,9 @@ def behind_the_cab(made):
         "spare_rim", *turned((y, z), lambda out, a, b: (x + out, a, b), [(3.6, 0.9), (2.4, 0.4), (0.0, 0.4)], 24), rim
     )
     made.box("spare_rack", (x - 1.5, -0.8, 8.8), (x + 1.5, 11.4, 9.4), made.dark)
-    pipe = [(x, -8.6, 9.0), (x, -8.6, 22.6), (x - 0.8, -8.6, 23.8)]
+    pipe = [(x, -8.6, 9.0), (x, -8.6, 16.6), (x - 0.8, -8.6, 17.4)]
     made.tube("exhaust", pipe, 0.55, flat("3a3236"), 10)
-    made.tube("heat_shield", [(x, -8.6, 13.4), (x, -8.6, 20.6)], 0.95, made.steel, 12)
+    made.tube("heat_shield", [(x, -8.6, 10.4), (x, -8.6, 15.6)], 0.95, made.steel, 12)
 
 
 # -------------------------------------------------------------------- the bed ---
@@ -472,11 +473,10 @@ def top(made):
                 x = HOOPS[n] + (HOOPS[n + 1] - HOOPS[n]) * share
                 rope = [(x, side * (CANVAS - 0.2), HEM + 0.6), (x, side * (HALF + 0.1), HEM - 1.0)]
                 made.tube("lashing", rope, 0.16, flat(ROPE), 5)
-    # The end toward the cab is closed, with a small window that is buttoned up.
+    # The end toward the cab is closed.
     edge = [arch(k / 44, 0.3) for k in range(45)]
     points = [(HOOPS[-1] + 0.2, y, z) for y, z in edge] + [(HOOPS[-1] + 0.2, 0.0, HEM)]
     made.solid("canvas_end", points, [(k, k + 1, 45) for k in range(44)], made.cloth)
-    made.box("end_flap", (HOOPS[-1] + 0.2, -3.6, 22.4), (HOOPS[-1] + 0.5, 3.6, 25.4), strap)
     # The edge of the opening, bound and doubled, and the curtain over the top of it, held by two straps.
     for x in along:
         ring = [(x, y, z) for k in range(45) for y, z in (arch(k / 44, 0.05),)]
@@ -490,11 +490,11 @@ def top(made):
 def rear(made):
     """Under the bed's end: the lamps in their guards, the hook for a trailer, the shackles and the step."""
     for side in (RIGHT, LEFT):
-        made.across("lamp_box", side, (TAIL + 0.5, 8.4, 7.9), (TAIL + 1.8, 12.4, 10.6), made.dark)
-        made.across("tail_lamp", side, (TAIL + 0.2, 8.9, 8.3), (TAIL + 0.6, 11.9, 10.2), flat(TAIL_LAMP))
-        hook(made, TAIL + 1.1, side * 5.0, 8.6, -1.0)
-    made.box("end_beam", (TAIL + 0.9, -8.4, 8.2), (TAIL + 2.0, 8.4, 10.6), made.dark)
-    made.tube("trailer_hook", [(TAIL + 1.0, 0.0, 9.2), (TAIL + 0.1, 0.0, 9.4), (TAIL, 0.0, 8.2)], 0.5, made.steel, 8)
+        made.across("lamp_box", side, (TAIL + 0.3, 8.4, 9.5), (TAIL + 1.8, 12.4, 12.0), made.dark)
+        made.across("tail_lamp", side, (TAIL + 0.1, 8.9, 9.9), (TAIL + 0.5, 11.9, 11.8), flat(TAIL_LAMP))
+        hook(made, TAIL + 1.1, side * 5.0, 9.8, -1.0)
+    made.box("end_beam", (TAIL + 0.9, -8.4, 9.2), (TAIL + 2.0, 8.4, 11.0), made.dark)
+    made.tube("trailer_hook", [(TAIL + 1.0, 0.0, 10.0), (TAIL + 0.1, 0.0, 10.2), (TAIL, 0.0, 9.0)], 0.5, made.steel, 8)
 
 
 def build(rolled=0):
