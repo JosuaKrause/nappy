@@ -63,8 +63,8 @@ DESIGNS = {
 }
 
 # Where the first spoke points while a wheel is held still, in degrees from straight on along the car, for the (rear,
-# front) wheel: upright from the side. In the diagonals they are the angles, of twelve tried, at which the five spokes
-# stand out most from the gaps between them; the two wheels of a car differ, as a real car's do.
+# front) wheel: upright from the side. In the diagonals they are the angles, of twelve tried on the crowd's car, at
+# which the five spokes stand out most from the gaps between them; the two wheels of a car differ, as a real car's do.
 HELD = {"side": (90.0, 90.0), "toward": (54.0, 36.0), "away": (72.0, 54.0)}
 
 

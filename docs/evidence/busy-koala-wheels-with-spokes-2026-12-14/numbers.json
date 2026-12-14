@@ -1,0 +1,111 @@
+{
+ "turning, five spokes": {
+  "share of a repeat from one picture to the next": {
+   "60 pixels a second": {
+    "30 a second": 0.33,
+    "60 a second": 0.17,
+    "120 a second": 0.08
+   },
+   "74 pixels a second": {
+    "30 a second": 0.41,
+    "60 a second": 0.2,
+    "120 a second": 0.1
+   },
+   "130 pixels a second": {
+    "30 a second": 0.72,
+    "60 a second": 0.36,
+    "120 a second": 0.18
+   },
+   "185 pixels a second": {
+    "30 a second": 1.02,
+    "60 a second": 0.51,
+    "120 a second": 0.26
+   }
+  },
+  "backward from, pixels a second": {
+   "30 a second": 90,
+   "60 a second": 181,
+   "120 a second": 362
+  }
+ },
+ "turning, ten spokes": {
+  "share of a repeat from one picture to the next": {
+   "60 pixels a second": {
+    "30 a second": 0.66,
+    "60 a second": 0.33,
+    "120 a second": 0.17
+   },
+   "74 pixels a second": {
+    "30 a second": 0.82,
+    "60 a second": 0.41,
+    "120 a second": 0.2
+   },
+   "130 pixels a second": {
+    "30 a second": 1.44,
+    "60 a second": 0.72,
+    "120 a second": 0.36
+   },
+   "185 pixels a second": {
+    "30 a second": 2.04,
+    "60 a second": 1.02,
+    "120 a second": 0.51
+   }
+  },
+  "backward from, pixels a second": {
+   "30 a second": 45,
+   "60 a second": 90,
+   "120 a second": 181
+  }
+ },
+ "cost": {
+  "the crowd's cars": {
+   "still": {
+    "pictures": 5,
+    "KiB, untrimmed": 33.9,
+    "KiB, trimmed": 11.7
+   },
+   "turning": {
+    "pictures": 20,
+    "KiB, untrimmed": 149.7,
+    "KiB, trimmed": 43.0
+   }
+  },
+  "the police car": {
+   "still": {
+    "pictures": 8,
+    "KiB, untrimmed": 55.7,
+    "KiB, trimmed": 15.9
+   },
+   "turning": {
+    "pictures": 38,
+    "KiB, untrimmed": 280.2,
+    "KiB, trimmed": 70.2
+   }
+  }
+ },
+ "pixels a mirrored wheel picture of the police car gets wrong": {
+  "west": 8,
+  "south-west": 0,
+  "north-west": 0
+ },
+ "driving.webp": {
+  "the crowd's car, east": 147.7,
+  "the crowd's car, south-west": 59.7,
+  "the police car, east": 73.8,
+  "the police car, south-west": 74.6
+ },
+ "traffic-still.webp": {
+  "pixels a second, lane by lane": [
+   185.0,
+   74.0,
+   130.0
+  ]
+ },
+ "traffic-turning.webp": {
+  "pixels a second, lane by lane": [
+   185.0,
+   74.0,
+   130.0
+  ]
+ }
+}
