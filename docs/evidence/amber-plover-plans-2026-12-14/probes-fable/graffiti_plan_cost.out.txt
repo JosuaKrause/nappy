@@ -1,0 +1,17 @@
+COST seed   4242 pass 0  buildings  161  accepted cells  239  walls  72   17876 usec
+COST seed   4242 pass 1  buildings  161  accepted cells  239  walls  72   13871 usec
+COST seed   4242 pass 2  buildings  161  accepted cells  239  walls  72   13574 usec
+COST seed   4242 pass 3  buildings  161  accepted cells  239  walls  72   11651 usec
+COST seed   4242 pass 4  buildings  161  accepted cells  239  walls  72   15834 usec
+COST seed  90210 pass 0  buildings  169  accepted cells  233  walls  74   10282 usec
+COST seed  90210 pass 1  buildings  169  accepted cells  233  walls  74   10390 usec
+COST seed  90210 pass 2  buildings  169  accepted cells  233  walls  74   11494 usec
+COST seed  90210 pass 3  buildings  169  accepted cells  233  walls  74   13769 usec
+COST seed  90210 pass 4  buildings  169  accepted cells  233  walls  74   12692 usec
+COST seed      7 pass 0  buildings  169  accepted cells  231  walls  73    9848 usec
+COST seed      7 pass 1  buildings  169  accepted cells  231  walls  73    9374 usec
+COST seed      7 pass 2  buildings  169  accepted cells  231  walls  73    9730 usec
+COST seed      7 pass 3  buildings  169  accepted cells  231  walls  73    9251 usec
+COST seed      7 pass 4  buildings  169  accepted cells  231  walls  73    9310 usec
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/graffiti_plan_cost.gd. Not a green build.

@@ -4,8 +4,8 @@
 
 **What stays:** the shuttered shop's spray tag as it is; the poster progression and the tearing of a poster; the chalk mark and the red arrow of each task; what the player's route can pass (a tag is drawn on a wall and on a poster and closes nothing).
 
-**Open, not said:** how many tags a task adds, where they go and from which day. What a tag looks like is the entry pebbly-squirrel's: the sprout, the two birds and the closed eye, in four color pairs.
+**What a tag looks like** is the entry pebbly-squirrel's: the sprout, the two birds and the closed eye, in four color pairs.
 
-**Who draws it and how the walls know is not decided here.** Where it is made (on the building's own drawing as the posters are, or a layer of its own), which walls take a tag, how it is told from the shuttered shop's tag and from the chalk mark (the record olive-elk) at a glance, and whether a sprayed poster is a poster the regime's policeman minds, are decided when the item is picked up, with the **cues** skill read first, since a mark that tells the player something is a cue.
+**How many, where, and how it is built** is the signed plan, `docs/todo/2026-12-14-amber-plover/plan.md`: four tags for each task, the places a rule picks, paint over a whole sheet and beneath a torn one, how a tag is told from the shuttered shop's tag and from the chalk mark (the record olive-elk), and that a sprayed poster tears like any other and the policeman minds the tearing, not the paint. Steps 1 to 4 of the plan build this item, with the **cues** skill read first, since a mark that tells the player something is a cue.
 
 **What is judged:** that a player with no task done sees clean walls, that each task done shows a little more, and that none of it reads as a danger, a hint or a task.
