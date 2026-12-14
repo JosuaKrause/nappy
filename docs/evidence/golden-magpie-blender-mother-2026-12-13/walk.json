@@ -1,0 +1,15 @@
+{
+ "what": "One leg through her walk, in degrees, at equal parts of the cycle from that leg's heel touch on; the other leg runs half a cycle behind. mother.py reads every number of the walk from here.",
+ "source": "Started from the walk posed by hand for the pedestrian of speckled-magpie (walk_by_hand.json) and changed by hand: no arm columns, since her hands stay on the handle, a straighter knee as the weight comes down, and a lower foot behind her.",
+ "does": ["heel down", "weight down", "passing", "push off", "toe last, other heel down", "lifted", "swings past", "reaches"],
+ "cycle": 50.2,
+ "reach": 11.2,
+ "stands_until": 4,
+ "flight_rise": 0.0,
+ "sole": [18, 0, 0, -16, -58, -56, -24, 6],
+ "knee": [5, 15, 9, 8, 30, 46, 50, 20],
+ "thigh": [20, 13, 0, -11, -14, -4, 17, 25],
+ "hip_turn": [7, 5, 0, -5, -7, -5, 0, 5],
+ "shoulder_turn": [-3, -2, 0, 2, 3, 2, 0, -2],
+ "lean": [6, 6, 6, 6, 6, 6, 6, 6]
+}
