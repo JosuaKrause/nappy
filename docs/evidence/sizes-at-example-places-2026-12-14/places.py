@@ -53,6 +53,8 @@ def parent(scene, at, way):
 
 
 base.parent = parent
+# How far from the curb the side of a parked vehicle is on every page here, whatever the composer's own pages have.
+base.OFF_THE_CURB = 4.0
 
 
 class Widths(base.Widths):

@@ -31,7 +31,7 @@ side and one of 96 five. True size is the size at which somebody fits in by the 
 ## Make them again
 
 From the root of the repository. The vehicles at their sizes are in `how-big-the-vehicles-are-2026-12-14/models/`, made by the scripts
-there (the composer at 6ee88d59eef23278384ab9473ced203c65853f6b), J's with `SIZES=1.50 render.sh`. `DIR` is a folder outside the repository.
+there at d9c883c7bc3cf34c782a50af68561f2fd5e5299b (pull request #2339), J's with `SIZES=1.50`. `DIR` is a folder outside the repository.
 
 ```bash
 tools/svg-preview.sh --scale 1 --out DIR/houses art/buildings/{wall,wall_base,roof,roof_edge_n,roof_edge_e,roof_edge_w,entrance_door}.svg
@@ -58,13 +58,21 @@ The ice cream truck and the repair van are modelled on other branches, and the R
 | A car, long by wide | 47 x 25 | 58 x 31 | 70 x 37 | 89 x 47 | 89 x 47 |
 | The lane | 32 | 32 | 48 | 64 | 64 |
 | Left on each side of a car in its lane | 4 | 1 | 6 | 9 | 9 |
+| The fire truck, the widest that drives, with its mirrors | 31 | 38 | 46 | 58 | 58 |
+| Left on each side of the fire truck in its lane | 1 | 3 too wide | 1 | 3 | 3 |
 | The delivery truck, wide | 26 | 33 | 40 | 50 | 50 |
 | Left between the truck and the house (she needs 28) | 34 | 27 | 20 | 10 | 42 |
 | The repair van with its site, on a sidewalk of 64 (I: 96) | 43 | 54 | 64 | 81 | 81 |
 
-The game shuts the sidewalk beside the truck at every size: its body is 44 wide whatever is drawn (`VEHICLE_BODY`, 22 to either
-side). In A the picture leaves room that the body does not; from B on, the picture shows what the body does. At F the repair van's
-site reaches over the road by the 17 it is wider than the sidewalk.
+The truck stands with its side 4 from the curb on every page here.
+
+- **The truck**: the game shuts the sidewalk beside it at every size, since its body is 44 wide whatever is drawn (`VEHICLE_BODY`, 22 to
+  either side). In A the picture leaves room that the body does not. In B it leaves about what she needs, one side of it or the other
+  by how far from the curb the truck stands. In J and F the picture shows what the body does.
+- **The fire truck** fits its lane in J and in F, and in B it does not. Without the mirrors it has 3 to either side in J and 5 in F.
+- **The repair van's hole** fits beside the van in J: the hole at the curb, the van at the house, and nothing left between or beside
+  them. In F it does not: the picture shows the hole's rail 17 out over the road, so there the hole goes behind the van along the curb,
+  or the site takes a piece of the lane. That F is not drawn.
 
 ## What a wider street means for the game
 
