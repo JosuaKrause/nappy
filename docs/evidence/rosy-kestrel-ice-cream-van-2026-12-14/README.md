@@ -25,8 +25,8 @@ is parked.
 
 ## Part by part
 
-The player: "use the toy for additional perspectives if needed" (inbox #2314). It was not needed: the one photo shows the
-front, a side and the roof, and today's drawing says what the rear is. So no part is the toy's.
+The player: "use the toy for additional perspectives if needed" (inbox #2314 in bouncy-beaver). It was not needed: the
+one photo shows the front, a side and the roof, and today's drawing says what the rear is. So no part is the toy's.
 
 | Part | From | Why |
 |---|---|---|
@@ -65,8 +65,8 @@ Footprint: 12 files, 1.7 MB.
 ## Making it again
 
 Source revision: today's drawings, the two delivery vehicles, the cars, the people, the tiles and the scripts these run are
-the ones at `7ec245edac82d37b44fca1ffd0c072d99a518b64`; the two scripts are the ones beside this file, reachable through
-`the pull request that adds this folder`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+the ones at `7ec245edac82d37b44fca1ffd0c072d99a518b64`; the two scripts are the ones beside this file. Blender 5.2.5 LTS,
+with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/rosy-kestrel-ice-cream-van-2026-12-14
@@ -80,7 +80,9 @@ uv run python $HERE/compose.py --renders "$SCRATCH/renders" --today "$SCRATCH/to
     --boxy "$SCRATCH/boxy" --out "$SCRATCH/pictures"
 ```
 
-The `.blend` and the passes Blender leaves in `renders/*/passes/` carry a date and differ from run to run.
+Two runs into empty folders wrote the same sheets, the same numbers and the same pictures at the game's size, byte for
+byte. Of the finer ones, one differed in one pixel by 5 of 255 (the seller heading south-west, which no sheet shows). The
+`.blend` and the passes Blender leaves in `renders/*/passes/` carry a date and differ.
 
 ## Where it departs from today's outline
 
@@ -135,7 +137,7 @@ The ground stays 46 by 26. What stands over it is taller:
 
 ## Tried and left
 
-- A first model after the toy, with an awning and a red nose: the toy has no sales window (the player's words, inbox #2314).
+- A first model after the toy, with an awning and a red nose: the toy has no sales window (inbox #2314 in bouncy-beaver).
 - Four treats on the panels, and louvers on the air unit: a checkerboard at the game's size.
 - A waffle pattern on the cone, which broke its outline and darkened it.
 - The line tool's lines on every fold of the body, which ran into a brown mesh. The folds that count are thin bars.

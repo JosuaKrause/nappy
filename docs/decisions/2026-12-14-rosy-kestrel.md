@@ -1,8 +1,8 @@
 # rosy-kestrel — The ice cream truck modelled in Blender after a real one, with a sales window · 2026-12-14
 
-The item `the-ice-cream-van-from-the-toy.md`: the ice cream truck that stands parked at the curb from day 2. Nothing is in the game.
+The item `the-ice-cream-van-from-the-real-truck.md`: the ice cream truck that stands parked at the curb from day 2. Nothing is in the game.
 
-**The player's words** (inbox #2314), direct quotes, in their order. On the line that it is modelled after the toy: "there is better, real, reference for the ice cream truck as well". Then "maybe pick the best of each". Then "the ice cream toy doesn't really make sense since it doesn't have a sales window and it has just ice creams on display". Then "use the toy for additional perspectives if needed".
+**The player's words** (inbox #2314 in bouncy-beaver), direct quotes, in their order. On the page's line that it is modelled after the toy: "there is better, real, reference for the ice cream truck as well". Then "maybe pick the best of each". Then "the ice cream toy doesn't really make sense since it doesn't have a sales window and it has just ice creams on display". Then "use the toy for additional perspectives if needed".
 
 **Read as:** the truck is the real one on the photo, with an open window one buys at; the toy's photos serve only the sides the real photo does not show. The last two say more exactly what "the best of each" is.
 
