@@ -5,7 +5,7 @@ share, with spokes in place of its plain dark hub. Nothing here is in the game, 
 
 **Claim.** A wheel with five thick spokes reads as a wheel with spokes at the game's size, on both cars, from the side and
 in the diagonals. Ten spokes, and five double ones, do not. Held still it costs nothing more than today's wheel. Turning,
-it shows its turning at the police car's 74 pixels a second and flickers at the speeds the crowd's cars drive at.
+as the game would draw it, it flickers on the police car, and on the crowd's cars it seems to run backward or to stand.
 **Limits.** The scenes are put together from the art as the game's code stands it, and not captured from a run. Daylight
 only. Whoever made this looked at the clips picture by picture and did not see them play, so what is said of the flicker
 rests on that and on the arithmetic below.
@@ -21,11 +21,13 @@ Everything is in the game's own pixels, at the size on screen or enlarged in har
 - `street.png`: one junction at the size on screen, with the five spokes and with today's hubs.
 - `driving.webp`: both cars going east and south-west, enlarged: today's; **A**, the spokes still; **B**, the wheels turning.
 - `traffic-still.webp` (A) and `traffic-turning.webp` (B): a street at the size on screen, the cars in the far lane at 185
-  pixels a second, the police car at 74, the cars in the near lane at 130.
+  pixels a second, the police car at 74, the cars in the near lane at 130. The two differ in the wheels alone.
+  In every clip the cars move 60 times a second, and their wheels and the bob of their bodies step 30 times a second, as
+  in the game.
 - `steps.png`: the six pictures a turning wheel goes through.
 - `wheels.py`: the wheels and their pictures. `compose.py`: the sheets and the clips. `numbers.json`: what was measured.
 
-Footprint: 14 files, 3.2 MB.
+Footprint: 14 files, 2.8 MB.
 
 ## Making it again
 
@@ -42,10 +44,10 @@ blender --background --factory-startup --python-exit-code 1 --python $POLICE/pol
 uv run python $HERE/compose.py --renders "$SCRATCH/renders" --police "$SCRATCH/police" --out "$SCRATCH/pictures"
 ```
 
-Two runs into empty folders wrote the same bytes. `compose.py` reads each clip back and stops when a pixel differs from
-what was drawn. `wheels.py` runs the scripts of the crowd's car (rosy-dolphin, tiny-badger) and of the police car
-(brisk-toad) from their own folders; its `plain` wheel is the crowd car's installed one to within half a level of 255, and
-so are the body and the trim it cuts beside every wheel.
+Two runs into empty folders wrote the same pictures and the same `numbers.json`, byte for byte. `compose.py` reads each
+clip back and stops when a pixel differs from what was drawn. `wheels.py` runs the scripts of the crowd's car (rosy-dolphin, tiny-badger) and of the police car
+(brisk-toad) from their own folders; its `plain` wheel is the crowd car's installed one to within 0.5 of 255, and the
+body and the trim it cuts beside every wheel are the installed ones to within 0.7.
 
 ## The wheel
 
@@ -83,23 +85,28 @@ the police car first; one wheel on every car also keeps either from standing out
 
 ## Still or turning
 
-A turning wheel looks the same again after a fifth of a turn, which is 6 pixels of road. From one picture on the screen to
-the next it has gone this share of that, and at a half it is as near to having gone back as on:
+A turning wheel looks the same again after a fifth of a turn, which is 6 pixels of road. **The game draws a car's picture
+again on its tick, 30 times a second on every screen** (`common/physics_ticks_per_second` in `project.godot`), and in
+between it only moves the car (`src/crowd/crowd_agent.gd`, the comment above `_ready()`; an event's car, in `EventInstance`, the same).
+So a wheel turned by the ground covered would step 30 times a second, and that is how B shows it. From one tick to the
+next it goes this share of the way to looking the same, and at a half it is as near to having gone back as on:
 
-| Speed, pixels a second | 60 pictures a second | 30 pictures a second, a slow phone |
-|---|---|---|
-| 60, a crowd car in a turn | 0.17 | 0.33 |
-| 74, the police car | 0.20 | 0.41 |
-| 130, the slowest of the crowd's cars on a street | 0.36 | 0.72 |
-| 185, the fastest | 0.51 | 1.02 |
+| Speed, pixels a second | Share, on the tick | The six pictures, tick by tick | What one gets to see |
+|---|---|---|---|
+| 60, a crowd car in a turn | 0.33 | 0 2 4 0 2 4 0 2 4 | Every second picture is skipped; the order is still forward |
+| 74, the police car | 0.41 | 0 2 5 1 4 0 3 5 2 | A flicker: each jump is nearly half of the way, so the star keeps tipping over and back |
+| 130, the slowest of the crowd's cars on a street | 0.72 | 0 4 3 1 5 4 2 0 4 | It runs backward |
+| 185, the fastest | 1.02 | 0 0 0 0 1 1 1 1 1 | It all but stands still while the car races |
 
-- **It seems to run backward from 181 pixels a second** at 60 pictures a second, and from 90 at 30. At 185 it jumps
-  between two pictures, a star standing up and one upside down.
-- **It flickers earlier.** By about 130, the slowest a crowd car drives on a street, more than a third of the way is
-  skipped each time, and the six pictures no longer follow each other in an order one can see.
-- **With ten spokes both come at half the speed**: backward from 90, so even the police car is close to it.
-- So B reads as turning on the police car and on a car rounding a corner, and as a shimmer on every crowd car between the corners,
-  which is most of the cars one sees. **The builder's pick is A, still.**
+- **It seems to run backward from 90 pixels a second** up to 181, where it stands, and past that it creeps forward. That is
+  every crowd car on a straight street: they drive at 130 to 185, and the nearer to 181, the slower
+  the wheels seem to go.
+- **With ten spokes it comes at half the speed**, backward from 45, so the police car's would run backward too.
+- So B reads as turning on no car but, at best, one rounding a corner. **The builder's pick is A, still.**
+- **A B that turns would need more than the pictures**: every moving car drawn again at every picture on the screen, which
+  the comment in `crowd_agent.gd` says the crowd gave up for its cost. At 60 a second the police car's share would be 0.20 and a
+  turning car's 0.17, which are small enough to follow. The crowd's cars would be at 0.36 to 0.51 even then, a flicker.
+  `numbers.json` has these shares.
 
 ## What each costs
 
@@ -115,8 +122,9 @@ From the front and from behind no wheel shows its inside, so those pictures need
 could be its eastern ones mirrored, since nothing on a wheel is on one side only: no pixel of a spoke differs, and from the side eight on the tires'
 rims do, as with today's hub. Its turning wheels would then be 20 pictures and 38 KiB.
 
-Turning also asks for work: a crowd car is drawn again when its picture changes, which on a straight street is about
-once in 8 pixels of road, for its bob (`CarLook.BOB_STEPS_PER_PX`), and with six steps to 6 pixels it would be at every picture on the screen.
+Turning also asks for work. A crowd car is drawn again when its picture changes, which on a straight street is about once
+in 8 pixels of road, for its bob (`CarLook.BOB_STEPS_PER_PX`): 16 to 23 times a second at 130 to 185 pixels a second. With
+turning wheels it would be on every tick, 30 times a second, but for the cars near 181, whose wheels hardly change.
 
 ## What would still have plain wheels
 

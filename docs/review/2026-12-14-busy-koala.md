@@ -6,7 +6,7 @@ No run of the game is needed. Two questions about the wheels of the crowd's cars
 
 ![One street with the five spokes, and the same with today's hubs](../evidence/busy-koala-wheels-with-spokes-2026-12-14/street.png)
 
-Then the same street twice, at the size on screen and at the cars' real speeds. Look at the wheels of the fast cars in the far lane, and then at the police car's.
+Then the same street twice, at the size on screen and at the cars' real speeds, with the wheels stepping as often as the game draws a car's picture, 30 times a second. Look at the police car's wheels in the middle, then at the slower cars' in the near lane and the fast ones' in the far lane.
 
 A, the spokes stay still:
 
@@ -16,4 +16,4 @@ B, the wheels turn:
 
 ![The street with turning wheels](../evidence/busy-koala-wheels-with-spokes-2026-12-14/traffic-turning.webp)
 
-The pick is yes, with A: turning can be seen on the police car and on a car rounding a corner, and on the faster cars, which are most of them, it is only a flicker. The other kinds that were tried, ten spokes, double spokes and a steel wheel with a hubcap, are in `docs/evidence/busy-koala-wheels-with-spokes-2026-12-14/kinds.png`.
+The pick is yes, with A. In B the police car's spokes flicker, the slower cars' seem to run backward, and the fastest cars' all but stand still while the car races: the game draws a car's picture again only 30 times a second, and the spokes look the same again after every 6 pixels of road. Wheels that can be seen to turn, on the police car and in a turn, would need every moving car drawn again at every picture on the screen, which the game gave up for its cost; the crowd's cars on a straight street would flicker even then. The other kinds that were tried, ten spokes, double spokes and a steel wheel with a hubcap, are in `docs/evidence/busy-koala-wheels-with-spokes-2026-12-14/kinds.png`.

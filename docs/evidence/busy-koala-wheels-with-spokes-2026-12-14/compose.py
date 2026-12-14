@@ -8,8 +8,9 @@ scene is put together at two pixels for each pixel of a picture, the size on scr
 pixels, so nothing here is finer than the game draws.
 
 The cars are stood, shaded and bobbed as the police car's `compose.py` (brisk-toad) does it, which this script runs
-from its own folder. The clips are made for a screen of 60 pictures a second; each is read back and compared with what
-was drawn. `numbers.json` has what was measured on the way.
+from its own folder. The clips are made for a screen of 60 pictures a second. As in the game, a car moves at every one of
+them, and its picture, the wheels' step and the bob of the body, changes only on the tick, 30 times a second. Each clip is
+read back and compared with what was drawn. `numbers.json` has what was measured on the way.
 """
 
 import argparse
@@ -49,6 +50,7 @@ WORDS = {
 # Speeds in px a second: `Tuning.CAR_SPEED`, `CAR_TURN_SPEED`, and the police car's on its route.
 SLOWEST, FASTEST, IN_A_TURN, PATROL = 130.0, 185.0, 60.0, 74.0
 SCREEN = 60  # pictures a second
+TICK = 30  # `common/physics_ticks_per_second`: how often a car's own picture is drawn again, on every screen
 
 
 class Wheels:
@@ -245,6 +247,11 @@ def sixty(count):
     return [b - a for a, b in zip(ends, ends[1:], strict=False)]
 
 
+def last_tick(n):
+    """The picture on the screen that the last tick fell on: a car looks as it did then, wherever it has moved to."""
+    return n - n % (SCREEN // TICK)
+
+
 def whole_turns(far, wheels):
     """The ground to roll a wheel over so that a clip of `far` pixels ends on the spokes it began with."""
     return round(far / wheels.repeat) * wheels.repeat
@@ -294,14 +301,15 @@ def following(path, rows, columns, count, times=2):
             way = WAYS[direction]
             far = tiles * TILE * math.hypot(*(1.0 if v else 0.0 for v in way))
             x, y = (round(math.copysign(tiles * TILE * n / count, v) * ZOOM) % (TILE * ZOOM) if v else 0 for v in way)
-            gone = max(1, round(far / show.BOB)) * show.BOB * n / count
+            gone = max(1, round(far / show.BOB)) * show.BOB * last_tick(n) / count
+            rolled = {wheels: whole_turns(far, wheels) * last_tick(n) / count for _words, wheels in rows}
             for row, (_words2, wheels) in enumerate(rows):
                 scene = road.crop((x, y, x + cell[0] * ZOOM, y + cell[1] * ZOOM))
                 lower = 0.0 if not way[1] else 9.0
                 car = cars[row][column]
                 if isinstance(car, CrowdCar):
                     lower += 5.0 if way[1] else 0.0
-                car.draw(scene, (middle[0], middle[1] - lower), direction, gone, whole_turns(far, wheels) * n / count)
+                car.draw(scene, (middle[0], middle[1] - lower), direction, gone, rolled[wheels])
                 made.paste(enlarged(scene, times), (side + column * (wide + gap), head + row * (high + gap)))
         frames.append(made)
     kit.save_clip(path, frames, sixty(count))
@@ -310,7 +318,8 @@ def following(path, rows, columns, count, times=2):
 
 def traffic(path, folder, police, count, turning):
     """A piece of a street at the size on screen, seen from one place, with every car's wheels still or turning."""
-    size = (200, 4 * TILE)
+    # Narrow enough for the police car, whose round is the shortest, to be off it at both ends when the clip starts over.
+    size = (5 * TILE, 4 * TILE)
     rows = {0: "sidewalk_kerb_s", 1: "road_line_s", 2: "road_line_n"}
     road = bare_road(size, lambda y: rows.get(y, "road"))
     # A lane's middle, its direction and speed, and who drives in it, evenly apart.
@@ -327,8 +336,8 @@ def traffic(path, folder, police, count, turning):
         scene = road.copy()
         for y, direction, speed, who in lanes:
             far = speed * count / SCREEN
-            rolled = whole_turns(far, wheels) * n / count
-            gone = round(far / show.BOB) * show.BOB * n / count
+            rolled = whole_turns(far, wheels) * last_tick(n) / count
+            gone = round(far / show.BOB) * show.BOB * last_tick(n) / count
             for place, name in enumerate(who):
                 x = (far * (place / len(who) + n / count)) % far - 32.0
                 x = x if direction == "east" else size[0] - x
@@ -343,18 +352,28 @@ def traffic(path, folder, police, count, turning):
 
 
 def turning_numbers(wheels):
-    """How far on the spokes are from one picture on the screen to the next, as a share of the way to looking the same.
+    """How far on the spokes are each time a car's picture is drawn again, as a share of the way to looking the same.
 
-    At half of it they are as near to having gone back as on, so above it they seem to run backward.
+    At half of it they are as near to having gone back as on, so above it they seem to run backward, and at the whole of
+    it they seem to stand. The game draws on its tick; the other rates are what drawing at every picture on a screen
+    would give. The steps are the pictures of a turning wheel, 0 to 5, as ten ticks in a row show them.
     """
-    shares = {
-        f"{speed:.0f} pixels a second": {
-            f"{rate} a second": round(speed / rate / wheels.repeat, 2) for rate in (30, 60, 120)
-        }
-        for speed in (IN_A_TURN, PATROL, SLOWEST, FASTEST)
+    words = {TICK: "on the tick, 30 a second", 60: "60 a second", 120: "120 a second"}
+    speeds = (IN_A_TURN, PATROL, SLOWEST, FASTEST)
+    turning = Wheels(wheels.folder, wheels.design, turning=True)
+    return {
+        "share of a repeat from one drawing to the next": {
+            f"{speed:.0f} pixels a second": {
+                said: round(speed / rate / wheels.repeat, 2) for rate, said in words.items()
+            }
+            for speed in speeds
+        },
+        "steps, tick by tick": {
+            f"{speed:.0f} pixels a second": " ".join(str(turning.step(speed / TICK * n)) for n in range(10))
+            for speed in speeds
+        },
+        "backward from, pixels a second": {said: round(wheels.repeat / 2.0 * rate) for rate, said in words.items()},
     }
-    back = {f"{rate} a second": round(wheels.repeat / 2.0 * rate) for rate in (30, 60, 120)}
-    return {"share of a repeat from one picture to the next": shares, "backward from, pixels a second": back}
 
 
 def trimmed(picture):

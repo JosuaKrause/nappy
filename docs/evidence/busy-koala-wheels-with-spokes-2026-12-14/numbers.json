@@ -1,58 +1,70 @@
 {
  "turning, five spokes": {
-  "share of a repeat from one picture to the next": {
+  "share of a repeat from one drawing to the next": {
    "60 pixels a second": {
-    "30 a second": 0.33,
+    "on the tick, 30 a second": 0.33,
     "60 a second": 0.17,
     "120 a second": 0.08
    },
    "74 pixels a second": {
-    "30 a second": 0.41,
+    "on the tick, 30 a second": 0.41,
     "60 a second": 0.2,
     "120 a second": 0.1
    },
    "130 pixels a second": {
-    "30 a second": 0.72,
+    "on the tick, 30 a second": 0.72,
     "60 a second": 0.36,
     "120 a second": 0.18
    },
    "185 pixels a second": {
-    "30 a second": 1.02,
+    "on the tick, 30 a second": 1.02,
     "60 a second": 0.51,
     "120 a second": 0.26
    }
   },
+  "steps, tick by tick": {
+   "60 pixels a second": "0 2 4 0 2 4 0 2 4 0",
+   "74 pixels a second": "0 2 5 1 4 0 3 5 2 4",
+   "130 pixels a second": "0 4 3 1 5 4 2 0 4 3",
+   "185 pixels a second": "0 0 0 0 1 1 1 1 1 1"
+  },
   "backward from, pixels a second": {
-   "30 a second": 90,
+   "on the tick, 30 a second": 90,
    "60 a second": 181,
    "120 a second": 362
   }
  },
  "turning, ten spokes": {
-  "share of a repeat from one picture to the next": {
+  "share of a repeat from one drawing to the next": {
    "60 pixels a second": {
-    "30 a second": 0.66,
+    "on the tick, 30 a second": 0.66,
     "60 a second": 0.33,
     "120 a second": 0.17
    },
    "74 pixels a second": {
-    "30 a second": 0.82,
+    "on the tick, 30 a second": 0.82,
     "60 a second": 0.41,
     "120 a second": 0.2
    },
    "130 pixels a second": {
-    "30 a second": 1.44,
+    "on the tick, 30 a second": 1.44,
     "60 a second": 0.72,
     "120 a second": 0.36
    },
    "185 pixels a second": {
-    "30 a second": 2.04,
+    "on the tick, 30 a second": 2.04,
     "60 a second": 1.02,
     "120 a second": 0.51
    }
   },
+  "steps, tick by tick": {
+   "60 pixels a second": "0 2 1 0 2 1 0 2 1 0",
+   "74 pixels a second": "0 2 2 1 1 0 0 2 2 1",
+   "130 pixels a second": "0 1 0 1 2 1 2 0 1 0",
+   "185 pixels a second": "0 0 0 0 1 1 1 1 1 1"
+  },
   "backward from, pixels a second": {
-   "30 a second": 45,
+   "on the tick, 30 a second": 45,
    "60 a second": 90,
    "120 a second": 181
   }
