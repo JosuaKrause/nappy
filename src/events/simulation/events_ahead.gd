@@ -300,8 +300,9 @@ func send_a_pursuer() -> void:
 ## emerge and pursue her"; inbox #669 in coral-lark: "Van stops, men get out (Recommended)" · "Same
 ## as the police".)* Every vehicle that has just stopped for her (`EventInstance.officers_owed()`) —
 ## a patrol car's one, a hunting van's two — gets the day's pursuer on foot as he gets out of a
-## vehicle (`EventCatalogue.man_out_of()`: a policeman through day 8, a guardsman from day 9;
-## out of a vehicle whose live hunt presses, the patrol car's, his catch is a stop, out of a hunting
+## vehicle (`EventCatalogue.man_out_of()`: the day's pursuer on foot, who in play is a guardsman
+## but for the unmarked van's man on day 8, since the patrol car lets its man out from day 9 at the
+## earliest and the hunting vans theirs from day 10; out of a vehicle whose live hunt presses, the patrol car's, his catch is a stop, out of a hunting
 ## van it ends the day) put down at its door on her side, spread along its flank `EventInstance.OFFICER_SPACING`
 ## apart when there are two, or on the other side where hers is not ground he may stand on
 ## (`SpawnSiting.Rule.OPEN_TO_IT`), or at the vehicle itself where neither is

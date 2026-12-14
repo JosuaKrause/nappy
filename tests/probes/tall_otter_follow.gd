@@ -24,9 +24,9 @@ extends RefCounted
 ##
 ## **Its limits:** open ground with no walls and no crowd, one thing at a time, a calm bar at the start,
 ## walking pace only, and the bar stepped by a copy of `Baby`'s rule (walking decay, awake) because one source
-## needs no world. The policeman is set up without his patrol car.
+## needs no world. The man is set up without his patrol car.
 ##
-## **The policeman a patrol car lets out** is walked too (`_officer()`): the one pursuer whose catch does not
+## **The man a patrol car lets out** is walked too (`_officer()`): the one pursuer whose catch does not
 ## end the day, so he never carries the doubled red caret. When he reaches her he stops her and his field lands
 ## `EventCatalogue.OFFICER_STOP_EXCITEMENT` points over `Tuning.OFFICER_STOP_SECONDS`. Nothing in the game
 ## holds her in place through a stop (`EventOfficer.stand_with_her()` holds him; the stop is a cost on the
@@ -120,13 +120,13 @@ func _patrol(t: TestRunner, def: EventDef) -> void:
 		_walk(t, "patrol|off%.0f|beside" % offset, def, path[0], path, Vector2.RIGHT, 2.0, -1.0,
 				Vector2(-3000.0 - 150.0, offset), Vector2(Tuning.WALK_SPEED, 0.0), 45.0)
 
-## The policeman a patrol car lets out, set up directly (no car) on open ground with no warm-up, so that he
+## The man a patrol car lets out, set up directly (no car) on open ground with no warm-up, so that he
 ## exists from the walk's first tick, stands with his hand raised for `Tuning.WARNING_ALONE_MAX` and then
 ## chases her. She walks straight on from the origin along +x for 16 s; he starts `ahead` of her along her
 ## line and `side` of it. A patrol car lets him out once she is within `EventDef.HEAT_INVESTIGATE_WITHIN`.
 func _officer(t: TestRunner, def: EventDef) -> void:
 	if def.ends_the_day():
-		push_error("the policeman out of the patrol car is expected to stop her, not to end the day")
+		push_error("the man out of the patrol car is expected to stop her, not to end the day")
 		return
 	for ahead: float in [0.0, 80.0, 160.0]:
 		for side: float in [48.0, 96.0, 144.0]:

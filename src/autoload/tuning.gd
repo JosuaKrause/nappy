@@ -177,7 +177,7 @@ const COLUMN_SPACING := 128.0
 const OFFICER_STOP_SECONDS := 1.0
 
 ## How fast it hunts once it starts — the same 130px/s every other pursuer in the game moves at
-## (`charging_dog`, `alley_robbery`, the policeman an investigating patrol lets out).
+## (`charging_dog`, `alley_robbery`, the man an investigating patrol lets out).
 ## `validate_pursuit` allows the band
 ## `WALK_SPEED + PURSUIT_MIN_MARGIN` to `RUN_SPEED - PURSUIT_MIN_MARGIN` — 112 to 148 — and a
 ## second speed inside it would be a second answer to "can I outrun this", which is the one
