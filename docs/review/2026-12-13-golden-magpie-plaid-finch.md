@@ -1,6 +1,6 @@
 # golden-magpie — Is this the father, and may he take the place of today's pictures? · 2026-12-14
 
-No run of the game is needed. The question: is this the father, moving as he should, and may he take the place of today's pictures, which you have approved? Once it is open, the one pull request that gathers the new models (brisk-toad) shows him too, and an answer given there counts here.
+No run of the game is needed. The question: is this the father, moving as he should, and may he take the place of today's pictures, which you have approved? Once it is open, the one pull request that gathers the new models (the entry brisk-toad) shows him too, and an answer given there counts here.
 
 Look first at his head. In the picture below the upper row is today's, the middle row is what the game would draw, and the last row is only the model's render, finer than the game ever shows. At the game's size he has two eyes with a brow over each, a longer nose and a stronger jaw than the mother, and short hair swept back. You asked that the mother looks at the baby, and he does the same. Is he still the same man, and does he look at the baby?
 

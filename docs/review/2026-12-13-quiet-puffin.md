@@ -1,6 +1,6 @@
 # quiet-puffin — The jog or the sprint, and is he the policeman? · 2026-12-14
 
-No run of the game is needed. The question: is he the policeman you want in place of today's, walking, running and standing? Once it is open, the one pull request that gathers the new models (brisk-toad) shows him too, and an answer given there counts here.
+No run of the game is needed. The question: is he the policeman you want in place of today's, walking, running and standing? Once it is open, the one pull request that gathers the new models (the entry brisk-toad) shows him too, and an answer given there counts here.
 
 First his run when he chases her.
 
