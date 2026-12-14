@@ -59,7 +59,8 @@ after whole tiles and whole cycles, which makes each cycle in it up to 6 in 100 
 ## Making it again
 
 Source revision: today's drawings, the paving, the speeds and the policeman's folder are the ones at
-`774f1d845634da0bcbd65edd4a91727b8f29555d`; the scripts are the ones beside this file. Blender 5.2.5 LTS, with no window.
+`774f1d845634da0bcbd65edd4a91727b8f29555d`; the scripts are the ones beside this file, and every
+revision of them is on `refs/pull/2232/head`. Blender 5.2.5 LTS, with no window.
 From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
