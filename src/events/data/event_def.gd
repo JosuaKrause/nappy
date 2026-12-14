@@ -734,7 +734,8 @@ var _hunting: HuntSpec
 ##
 ## **It is not a pursuer**, so `validate()` refuses the two together: the vehicle stands, as a car
 ## stands for her, while its men (`EventCatalogue.man_out_of()`, put down at its door on her side by
-## `EventManager`; in play guardsmen, since a vehicle that investigates is met from day 9 at the earliest)
+## `EventManager`; in play guardsmen but for the unmarked van's man on day 8, since the patrol car lets its
+## man out from day 9 at the earliest and the hunting vans theirs from day 10)
 ## pursue her under the
 ## pursuit contract and walk back to it when they are done. While a car stands for them it is not
 ## driving, so it neither warns nor strikes.

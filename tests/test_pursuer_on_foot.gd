@@ -682,7 +682,7 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 ## lethal directly" · "well if the excitement meter is already high it can be lethal".)* On drawn streets
 ## (`StreetMap.full()`) and the manager over them (`StreetEvents.over()`), through the manager's own steps:
 ## a heated patrol comes up a carriageway lane that crosses its junction boxes, stops where she stands beside
-## the lane clear of every box, lets the day's man out (a policeman on day 8, a guardsman on day 9), who
+## the lane clear of every box, lets the day's man out (the row the day names: a policeman on day 8, a guardsman on day 9), who
 ## stands his notice, walks at her, stops her and walks back to get in, and the car drives on past her until it
 ## has left her field. No lights, so no car is held beside her by one. Standing still nothing decays
 ## (`Baby.EXCITEMENT_DECAY_IDLE` is 0), so everything the day's events land on her is the meter from 0.

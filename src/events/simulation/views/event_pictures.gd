@@ -402,8 +402,8 @@ const POLICEMAN_LUNGING_BY_VIEW := {
 ## guard's alert is drawn (`GUARD_ALERT_BY_VIEW`), for the second he stands beside her before he
 ## charges (`PursuerLook._policeman_pictures()`). In play the one man who stands in it is the unmarked
 ## van's on day 8, a policeman who takes a passer-by and never her: the patrol car and the hunting
-## vans let their men out only from day 9 and day 10, when the day's pursuer on foot is a guardsman. On the policeman's own canvases and bottom-centre
-## anchor, sharing his waiting picture's body. A guardsman about to charge holds up his hands, and
+## vans let their men out only from day 9 and day 10, when the day's pursuer on foot is a guardsman.
+## On the policeman's own canvases and bottom-centre anchor, sharing his waiting picture's body. A guardsman about to charge holds up his hands, and
 ## an event that does not spawn already charging always has a warning (inbox #764 in minty-lemur).
 const POLICEMAN_ALERT_BY_VIEW := {
 	"front": "events/policeman_alert_front",

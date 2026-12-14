@@ -1393,9 +1393,9 @@ A corridor is sidewalk | road | sidewalk, so a pavement tile has a kerb on one s
 on the other, and `CityMap.pavement_inward()` says which. `pavement_side` is how a row that only
 makes sense against one of them asks for it.
 
-- **`AT_THE_KERB`** — `delivery_van`, `ice_cream_van`, `food_cart` and `repair_van`. On a `ROAD` tile a parked van stands in a
-  traffic lane, a blockage for the crowd's cars (they brake short of an event figure and turn round at one that has
-  parked) on a carriageway nobody walks, so it would close a lane to traffic and test no route. At the kerb it is on the pavement she is actually using and it takes it: a
+- **`AT_THE_KERB`** — `delivery_van`, `ice_cream_van`, `food_cart` and `repair_van`. On a `ROAD` tile a parked van would stand in a
+  traffic lane on a carriageway nobody walks: a blockage for the crowd's cars (they brake short of an event figure and
+  turn round at one that has parked), so it would close a lane to traffic and test no route. At the kerb it is on the pavement she is actually using and it takes it: a
   `VEHICLE_BODY` is 22px of radius, so 44px of van across a 64px footway means the answer is the
   other side of the street. The food cart is the kerb row that leaves a lane: its 14px body there
   leaves 34px to the frontage, so the answer at a cart is the lane beside it.
@@ -2389,7 +2389,7 @@ a moment, not a place. The amber caret is over him from the moment he is about t
 her, through his notice, chase, stop and walk back, and on as it drives on — past her, or standing
 at a line beside her — until it is outside its own field's reach of her, its field is off
 (`EventInstance.is_quiet_for_its_man()`), so the encounter's cost is his: his notice, his chase and
-his stop. While she stays within its resting reach, a car that stood for a policeman does not then
+his stop. While she stays within its resting reach, a car that stood for its man does not then
 also cost her as a passing car. Once it has left her — measured at rest, while a moving car's field
 reaches further ahead — it is an ordinary car, and one that then drives at her costs her as any car
 does. Its strike and its horn are a driving car's and come back the moment it drives. While it is
