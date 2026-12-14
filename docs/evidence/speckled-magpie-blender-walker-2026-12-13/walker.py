@@ -6,10 +6,12 @@ Run by Blender, with no window and nothing installed beside it:
 
 One unit in the scene is one pixel of the game's picture. The body stands over the origin on z = 0
 and faces +x; it walks on the spot, so a foot that stands moves back under it by exactly the ground
-the body covers. The skeleton is posed by this script, frame by frame, from the table `LEG` and the
-functions beside it, and each leg is solved from its hip to where its foot is (two bones, one knee,
-which only bends forward of the line between them). The camera, the light, the steps of tone and the
-line widths are the ones the Blender car was rendered with (rosy-dolphin).
+the body covers. The skeleton is posed by this script, frame by frame, from the table of joint angles
+that `--walk` names, and each leg is solved from its hip to where its foot is (two bones, one knee,
+which only bends forward of the line between them). The camera is the Blender car's (rosy-dolphin);
+the tones, the line widths and the colors are those of today's drawn pedestrian.
+
+The skeleton, the walk and the skin are functions another figure's script can import.
 
 It writes two pictures a frame, `--scale` times the game's size: the coat, in greys for the game to
 tint, and the trim, which is everything else. `compose.py` beside this file reduces them. With every
@@ -30,8 +32,8 @@ from mathutils import Euler, Matrix, Vector
 # ---------------------------------------------------------------- the pictures ---
 
 # One canvas for every view and frame, and the pixel of it the body stands over.
-CANVAS = (28, 48)
-ANCHOR = (14, 38)
+CANVAS = (26, 42)
+ANCHOR = (13, 35)
 
 # How far the camera looks down from level, as for the car.
 PITCH = 40.0
@@ -50,25 +52,24 @@ VIEWS = {
 }
 
 LIGHT = Vector((0.0, -0.45, 0.89)).normalized()
-TONES = [(-1.0, 0.62), (0.10, 0.74), (0.40, 0.84), (0.72, 1.0)]
-OUTLINE = 0.65
-FOLD = 0.55
+# Two steps, as today's pedestrian is drawn: its own color, and the shade its coat's hem has.
+TONES = [(-1.0, 0.88), (0.22, 1.0)]
+OUTLINE = 0.55
+FOLD = 0.7
 
 # ---------------------------------------------------------------- the palette ---
 
 # The fills of today's walker (`art/crowd/walker_*_trim.svg`). The coat is white, for the game's tint.
 COAT = "ffffff"
-TROUSERS = "465070"
-SHOE = "4a3a36"
+TROUSERS = "3c4560"
+SHOE = "2f2a2c"
 SKIN = "d9a878"
 HAIR = "3a2b26"
 EYE = "221f28"
 LINE = "3b2d32"
-# The share of its color the left leg and the left arm keep, which is the far one in every view that
-# has a near and a far side.
-FAR = 0.72
-
-UNLINED = "unlined"
+# The share of their color the left leg and the left sleeve keep, the far ones in every view that has
+# a near and a far side, and the share the coat's lower edge has.
+FAR, FAR_SLEEVE, HEM = 0.72, 0.86, 0.88
 
 # ---------------------------------------------------------------- the walk ---
 
@@ -76,70 +77,62 @@ UNLINED = "unlined"
 # pictures repeat every half turn of it: that ground is one cycle here, two steps.
 GAIT_RATE = 0.09
 CYCLE = math.pi / GAIT_RATE
-FRAMES = 8
-STEP = CYCLE / FRAMES
+# The walk's angles, read from the file `--walk` names. Phases count eighths of the cycle from 0 to 8,
+# whatever the number of rows in the file or of frames drawn.
+TABLE = {}
+EIGHTH = CYCLE / 8.0
 
 # The skeleton's measures, in the game's pixels.
-HIP_WIDE, THIGH, SHIN = 2.5, 9.4, 8.8
+HIP_WIDE, THIGH, SHIN = 2.5, 10.0, 9.4
 ANKLE = 1.9  # the ankle's height over a flat sole
 HEEL, BALL, TOE = -2.3, 2.9, 5.0  # along the sole, from the ankle
-SHOULDER = Vector((-0.2, 6.2, 29.6))
+SHOULDER = Vector((-0.2, 6.2, 29.2))
 UPPER_ARM, FORE_ARM = 6.4, 5.4
-NECK, HEAD = 31.0, 37.2
+NECK, HEAD = 30.5, 36.3
+COAT_HEM = 15.2
 HIP_REST = ANKLE + THIGH + SHIN
+STRAIGHT = 6.0  # the least a knee is bent, in degrees
 
 # Where a foot is set down, ahead of the middle of the body, measured at its ankle.
 REACH = CYCLE / 4.0 - 1.2
-
-# A leg's eight frames from its own heel strike on; the other leg is four frames behind.
-# While it stands: (how far the sole is tipped, heel down positive; the point it tips about).
-# While it swings: (the ankle ahead of the body, its height, the sole's tip).
-STANCE = [(20.0, "heel"), (0.0, "flat"), (0.0, "flat"), (-10.0, "ball"), (-42.0, "ball")]
-SWING = [(-5.6, 5.4, -50.0), (1.2, 4.2, -18.0), (7.0, 2.9, 14.0)]
-PHASES = [
-    "heel down",
-    "weight down",
-    "passing",
-    "push off",
-    "toe last, other heel down",
-    "lifted",
-    "swings past",
-    "reaches",
-]
-# The hips' height over the ground through a step: lowest as the weight comes down, highest as the
-# legs pass.
-HIPS = [19.3, 18.9, 20.0, 19.6]
 
 
 def turn(axis, degrees):
     return Matrix.Rotation(math.radians(degrees), 4, axis)
 
 
-def swing(frame):
-    """1 when the right leg is furthest ahead, -1 when the left one is."""
-    return math.cos(math.tau * frame / FRAMES)
+def told(column, phase):
+    """A column of the table at a phase, on the straight line between the two rows round it."""
+    rows = TABLE[column]
+    at = (phase % 8.0) * len(rows) / 8.0
+    before = math.floor(at)
+    part = at - before
+    return rows[before % len(rows)] * (1.0 - part) + rows[(before + 1) % len(rows)] * part
 
 
-def foot_pose(phase):
-    """A foot at a leg's phase: where its ankle is ahead of the body, how high, the sole's tip, the toes'.
+def stands(phase):
+    return phase <= TABLE["stands_until"]
 
-    While the foot stands, the sole lies on one spot of the ground, so it moves back by `STEP` a
-    frame; tipping it up on the heel or the ball leaves that end of the sole where it was.
+
+def standing_foot(phase):
+    """A standing foot: where its ankle is ahead of the body, how high, the sole's tip and the toes'.
+
+    The sole lies on one spot of the ground, so it moves back under the body by exactly the ground
+    the body covers. Tipped up on the heel or on the ball, it keeps that end where it was, and up on
+    the ball the toes stay flat.
     """
-    if phase >= len(STANCE):
-        x, z, tip = SWING[phase - len(STANCE)]
-        return x, z, tip, tip
-    tip, about = STANCE[phase]
-    flat = REACH - STEP * phase
-    if about == "flat":
-        return flat, ANKLE, 0.0, 0.0
-    hinge = HEEL if about == "heel" else BALL
+    flat, tip = REACH - EIGHTH * phase, told("sole", phase)
+    hinge = HEEL if tip > 0.0 else BALL
     angle = math.radians(tip)
-    along, up = -hinge, ANKLE
-    x = flat + hinge + along * math.cos(angle) - up * math.sin(angle)
-    z = along * math.sin(angle) + up * math.cos(angle)
-    # Up on the ball, the toes stay flat on the ground.
-    return x, z, tip, tip if about == "heel" else 0.0
+    x = flat + hinge - hinge * math.cos(angle) - ANKLE * math.sin(angle)
+    z = -hinge * math.sin(angle) + ANKLE * math.cos(angle)
+    return x, z, tip, max(tip, 0.0)
+
+
+def hips_over(ankle_x, ankle_z, hip_x, knee):
+    """How high the hips are when the standing knee has the bend the table gives it."""
+    reach = math.sqrt(THIGH**2 + SHIN**2 + 2.0 * THIGH * SHIN * math.cos(math.radians(knee)))
+    return ankle_z + math.sqrt(reach**2 - (ankle_x - hip_x) ** 2)
 
 
 def solve_leg(hip, ankle):
@@ -163,43 +156,63 @@ def bone_turn(start, end):
     return Matrix.Rotation(math.atan2(-way.x, -way.z), 4, "Y")
 
 
-def pose(frame):
-    """Every bone's move from the rest pose at a frame, and each knee's bend in degrees."""
-    ahead = swing(frame)
-    moves, knees = {}, {}
+def pose(frame, frames):
+    """Every bone's move from the rest pose at a frame, what each leg does, and the hips' height."""
+    moves, legs = {}, {}
 
     def move(name, start, to, turned):
         moves[name] = Matrix.Translation(to) @ turned @ Matrix.Translation(-start)
 
-    hips_rest = Vector((0.0, 0.0, HIP_REST))
-    hips = Vector((0.0, 0.0, HIPS[frame % 4]))
-    move("pelvis", hips_rest, hips, turn("Z", 7.0 * ahead))
-    waist = moves["pelvis"] @ Vector((0.0, 0.0, HIP_REST + 2.0))
-    move("chest", Vector((0.0, 0.0, HIP_REST + 2.0)), waist, turn("Z", -8.0 * ahead) @ turn("Y", 4.0))
+    first = 8.0 * frame / frames
+    phases = {"R": first, "L": (first + 4.0) % 8.0}
+    sides = {"R": -1.0, "L": 1.0}
+    hip_turn = turn("Z", told("hip_turn", first))
+    # The leg whose heel came down last bears the body, and the hips stand over it as its knee's bend
+    # says. With both feet down they come low enough for the one behind to reach the ground too.
+    bearer = "R" if first < 4.0 else "L"
+    heights = []
+    for name, side in sides.items():
+        if stands(phases[name]):
+            x, z, _tip, _toes = standing_foot(phases[name])
+            hip_x = (hip_turn @ Vector((0.0, side * HIP_WIDE, 0.0))).x
+            heights.append(hips_over(x, z, hip_x, told("knee", phases[name]) if name == bearer else STRAIGHT))
+    hips = Vector((0.0, 0.0, min(heights)))
+    move("pelvis", Vector((0.0, 0.0, HIP_REST)), hips, hip_turn)
+    waist_rest = Vector((0.0, 0.0, HIP_REST + 2.0))
+    chest_turn = turn("Z", told("shoulder_turn", first)) @ turn("Y", told("lean", first))
+    move("chest", waist_rest, moves["pelvis"] @ waist_rest, chest_turn)
     neck = Vector((0.0, 0.0, NECK))
     move("head", neck, moves["chest"] @ neck, Matrix.Identity(4))
-    for side, name in ((-1.0, "R"), (1.0, "L")):
-        phase = (frame + (0 if name == "R" else FRAMES // 2)) % FRAMES
+    for name, side in sides.items():
+        phase = phases[name]
         hip_rest = Vector((0.0, side * HIP_WIDE, HIP_REST))
         hip = moves["pelvis"] @ hip_rest
-        x, z, tip, toe_tip = foot_pose(phase)
+        if stands(phase):
+            x, z, tip, toe_tip = standing_foot(phase)
+        else:
+            thigh = math.radians(told("thigh", phase))
+            shin = thigh - math.radians(told("knee", phase))
+            x = hip.x + THIGH * math.sin(thigh) + SHIN * math.sin(shin)
+            z = hip.z - THIGH * math.cos(thigh) - SHIN * math.cos(shin)
+            tip = toe_tip = told("sole", phase)
+            # A swinging shoe clears the ground.
+            slope = math.radians(tip)
+            z += max(0.0, *(-(z + end * math.sin(slope) - ANKLE * math.cos(slope)) for end in (HEEL, TOE)))
         ankle = Vector((x, hip.y, z))
-        knee, knees[name] = solve_leg(hip, ankle)
+        knee, bend = solve_leg(hip, ankle)
+        legs[name] = {"phase": phase, "ankle": (x, z), "knee": bend}
         move(f"thigh.{name}", hip_rest, hip, bone_turn(hip, knee))
         move(f"shin.{name}", hip_rest - Vector((0.0, 0.0, THIGH)), knee, bone_turn(knee, ankle))
         ankle_rest = Vector((0.0, side * HIP_WIDE, ANKLE))
         move(f"foot.{name}", ankle_rest, ankle, turn("Y", -tip))
         ball = Vector((BALL, side * HIP_WIDE, 0.0))
         move(f"toes.{name}", ball, moves[f"foot.{name}"] @ ball, turn("Y", -toe_tip))
-        # An arm swings with the other side's leg, and its elbow bends more in front than behind.
-        lead = -ahead if name == "R" else ahead
         shoulder_rest = Vector((SHOULDER.x, side * SHOULDER.y, SHOULDER.z))
-        upper = turn("X", side * 9.0) @ turn("Y", -(1.0 + 21.0 * lead))
+        upper = turn("X", side * 7.0) @ turn("Y", -told("shoulder", phase))
         move(f"arm.{name}", shoulder_rest, moves["chest"] @ shoulder_rest, upper)
         elbow = shoulder_rest - Vector((0.0, 0.0, UPPER_ARM))
-        bend = turn("Y", -(20.0 + 10.0 * lead))
-        move(f"forearm.{name}", elbow, moves[f"arm.{name}"] @ elbow, upper @ bend)
-    return moves, knees
+        move(f"forearm.{name}", elbow, moves[f"arm.{name}"] @ elbow, upper @ turn("Y", -told("elbow", phase)))
+    return moves, legs, hips.z
 
 
 # ---------------------------------------------------------------- the materials ---
@@ -280,10 +293,10 @@ def skeleton():
     return made
 
 
-def key_walk(rig):
+def key_walk(rig, frames):
     """Writes the walk into the skeleton as one key a frame."""
-    for frame in range(FRAMES + 1):
-        moves, _knees = pose(frame % FRAMES)
+    for frame in range(frames + 1):
+        moves, _legs, _hips = pose(frame % frames, frames)
         for bone in rig.pose.bones:
             rest = bone.bone.matrix_local
             posed = moves[bone.name] @ rest
@@ -298,8 +311,11 @@ def key_walk(rig):
             bone.keyframe_insert("rotation_quaternion", frame=frame)
 
 
-def skin(name, vertices, faces, stuff, rig, weigh, lined=True, coat=False):
-    """One mesh that follows the skeleton. `weigh` says which bones a point of it follows, and how much."""
+def skin(name, vertices, faces, stuff, rig, weigh, group, coat=False):
+    """One mesh that follows the skeleton. `weigh` says which bones a point of it follows, and how much.
+
+    A line is drawn where one `group` passes in front of another, and none inside a group.
+    """
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([tuple(v) for v in vertices], [], faces)
     work = bmesh.new()
@@ -311,7 +327,7 @@ def skin(name, vertices, faces, stuff, rig, weigh, lined=True, coat=False):
     mesh.shade_smooth()
     made = bpy.data.objects.new(name, mesh)
     made.parent = rig
-    made["coat"] = coat
+    made["coat"], made["group"] = coat, group
     bpy.context.collection.objects.link(made)
     for vertex in mesh.vertices:
         for bone, share in weigh(vertex.co).items():
@@ -320,12 +336,10 @@ def skin(name, vertices, faces, stuff, rig, weigh, lined=True, coat=False):
                 group.add([vertex.index], share, "REPLACE")
     follow = made.modifiers.new("skeleton", "ARMATURE")
     follow.object = rig
-    if not lined:
-        bpy.data.collections[UNLINED].objects.link(made)
     return made
 
 
-def loft(name, rings, stuff, rig, weigh, sides=24, **more):
+def loft(name, rings, stuff, rig, weigh, group, sides=24, **more):
     """A closed skin over level ellipses: (middle x, middle y, height, half depth, half width)."""
     vertices = [
         (x + a * math.cos(math.tau * i / sides), y + b * math.sin(math.tau * i / sides), z)
@@ -338,20 +352,21 @@ def loft(name, rings, stuff, rig, weigh, sides=24, **more):
         for i in range(sides)
     ]
     faces += [tuple(range(sides)), tuple((len(rings) - 1) * sides + i for i in range(sides))]
-    return skin(name, vertices, faces, stuff, rig, weigh, **more)
+    return skin(name, vertices, faces, stuff, rig, weigh, group, **more)
 
 
-def ball(name, middle, radii, stuff, rig, bone, keep=None, **more):
-    """An egg of the three radii. `keep` takes a direction from its middle and says whether it is covered."""
+def ball(name, middle, radii, stuff, rig, bone, group, reach=None, fine=False):
+    """An egg of the three radii. `reach` takes a direction from its middle and says how much of them it has."""
     work = bmesh.new()
-    bmesh.ops.create_uvsphere(work, u_segments=32, v_segments=20, radius=1.0)
-    if keep:
-        bmesh.ops.delete(work, geom=[v for v in work.verts if not keep(v.co)], context="VERTS")
+    bmesh.ops.create_uvsphere(work, u_segments=128 if fine else 48, v_segments=80 if fine else 30, radius=1.0)
+    if reach:
+        for vertex in work.verts:
+            vertex.co *= reach(vertex.co.copy())
     work.verts.index_update()
     vertices = [[m + r * c for m, r, c in zip(middle, radii, v.co, strict=True)] for v in work.verts]
     faces = [tuple(v.index for v in face.verts) for face in work.faces]
     work.free()
-    return skin(name, vertices, faces, stuff, rig, lambda _at: {bone: 1.0}, **more)
+    return skin(name, vertices, faces, stuff, rig, lambda _at: {bone: 1.0}, group)
 
 
 def ramp(value, low, high):
@@ -359,9 +374,8 @@ def ramp(value, low, high):
 
 
 def build():
-    bpy.data.collections.new(UNLINED)
     rig = skeleton()
-    coat, coat_far = material("coat", COAT), material("coat_far", toned(COAT, FAR))
+    coat, coat_far = material("coat", COAT), material("coat_far", toned(COAT, FAR_SLEEVE))
     cloth, cloth_far = material("trousers", TROUSERS), material("trousers_far", toned(TROUSERS, FAR))
     shoe, shoe_far = material("shoe", SHOE, flat=True), material("shoe_far", toned(SHOE, FAR), flat=True)
     skin_tone, hair, eye = material("skin", SKIN), material("hair", HAIR), material("eye", EYE, flat=True)
@@ -378,22 +392,12 @@ def build():
             "thigh.R": (1.0 - up) * hem * (1.0 - left),
         }
 
-    loft(
-        "coat",
-        [
-            (0.0, 0.0, 14.6, 5.4, 6.3),
-            (0.0, 0.0, 17.5, 5.3, 6.2),
-            (0.0, 0.0, 21.5, 4.9, 5.8),
-            (0.0, 0.0, 25.5, 5.0, 6.0),
-            (0.0, 0.0, 28.5, 4.7, 6.2),
-            (0.0, 0.0, 30.3, 3.9, 5.4),
-            (0.0, 0.0, 31.6, 2.7, 3.6),
-        ],
-        coat,
-        rig,
-        torso,
-        coat=True,
-    )
+    # The coat's lower edge is a band of its own in the coat's shade, as today's is.
+    body = [(18.0, 5.3, 6.2), (21.8, 4.9, 5.8), (25.2, 5.0, 6.0), (28.0, 4.7, 6.2), (29.8, 3.9, 5.4), (31.1, 2.7, 3.6)]
+    band = [(COAT_HEM, 5.5, 6.4), (18.0, 5.4, 6.3)]
+    hem = material("hem", toned(COAT, HEM), flat=True)
+    loft("coat", [(0.0, 0.0, z, a, b) for z, a, b in body], coat, rig, torso, "coat", coat=True)
+    loft("hem", [(0.0, 0.0, z, a, b) for z, a, b in band], hem, rig, torso, "hem", coat=True)
     for side, name in ((-1.0, "R"), (1.0, "L")):
         near = name == "R"
         y = side * HIP_WIDE
@@ -403,15 +407,20 @@ def build():
             down = ramp(-at.z, -(knee + 1.6), -(knee - 1.6))
             return {f"thigh.{name}": 1.0 - down, f"shin.{name}": down}
 
-        heights = [HIP_REST + 1.0, HIP_REST - 3.0, knee + 3.0]
+        # What the coat covers of the leg is coat too, so a lifted thigh raises the hem and does not
+        # come through it.
+        tops = [(0.0, y, z, r, r) for z, r in ((HIP_REST + 1.0, 2.7), (HIP_REST - 3.0, 3.0), (COAT_HEM, 2.9))]
+        loft(f"skirt.{name}", tops, hem, rig, leg, "hem", coat=True)
+        heights = [COAT_HEM + 1.0, knee + 3.0]
         heights += [knee + 1.6, knee + 0.8, knee, knee - 0.8, knee - 1.6, 5.0, ANKLE - 0.2]
-        widths = [2.6, 2.8, 2.5, 2.4, 2.35, 2.3, 2.25, 2.2, 2.0, 1.9]
+        widths = [2.6, 2.5, 2.4, 2.35, 2.3, 2.25, 2.2, 2.0, 1.9]
         loft(
             f"leg.{name}",
             [(0.0, y, z, r, r) for z, r in zip(heights, widths, strict=True)],
             cloth if near else cloth_far,
             rig,
             leg,
+            f"leg.{name}",
         )
 
         def sole(at, name=name):
@@ -441,19 +450,29 @@ def build():
             coat if near else coat_far,
             rig,
             arm,
+            f"arm.{name}",
             coat=True,
         )
-        ball(f"hand.{name}", (sx, sy, elbow - FORE_ARM), (1.6, 1.4, 1.8), skin_tone, rig, f"forearm.{name}")
+        ball(
+            f"hand.{name}",
+            (sx, sy, elbow - FORE_ARM),
+            (1.6, 1.4, 1.8),
+            skin_tone,
+            rig,
+            f"forearm.{name}",
+            f"arm.{name}",
+        )
 
-    ball("face", (0.2, 0.0, HEAD), (5.0, 5.0, 5.3), skin_tone, rig, "head")
+    ball("face", (0.2, 0.0, HEAD), (5.0, 5.0, 5.3), skin_tone, rig, "head", "head", fine=True)
 
-    def covered(way):
-        """The hair: all of the head but the face, which reaches from ear to ear and up to the brow."""
-        return not (way.x > -0.05 and way.z < 0.72 - 0.2 * abs(way.y))
+    def hair_reach(way):
+        """The hair sinks under the skin over the face, which reaches from ear to ear and up to the brow."""
+        inside = min((way.x + 0.12) / 0.2, (0.72 - 0.2 * abs(way.y) - way.z) / 0.2)
+        return 1.0 - 0.2 * ramp(inside, -0.2, 0.6)
 
-    ball("hair", (0.0, 0.0, HEAD + 0.1), (5.5, 5.5, 5.8), hair, rig, "head", keep=covered)
+    ball("hair", (0.0, 0.0, HEAD + 0.1), (5.4, 5.4, 5.7), hair, rig, "head", "head", reach=hair_reach, fine=True)
     for side in (-1.0, 1.0):
-        ball("eye", (4.85, side * 2.1, HEAD - 0.2), (0.5, 0.85, 1.1), eye, rig, "head", lined=False)
+        ball("eye", (4.05, side * 2.45, HEAD + 0.9), (0.75, 0.9, 1.2), eye, rig, "head", "head")
     return rig
 
 
@@ -467,7 +486,7 @@ def shoe_of(name, y, stuff, rig, weigh):
     for r in range(len(along) - 1):
         faces += [(4 * r + i, 4 * r + (i + 1) % 4, 4 * r + 4 + (i + 1) % 4, 4 * r + 4 + i) for i in range(4)]
     faces += [(0, 1, 2, 3), tuple(4 * len(along) - 4 + i for i in range(4))]
-    return skin(name, vertices, faces, stuff, rig, weigh)
+    return skin(name, vertices, faces, stuff, rig, weigh, f"leg.{name[-1]}")
 
 
 # ---------------------------------------------------------------- the camera ---
@@ -494,8 +513,8 @@ def on_canvas(point):
     return Vector((point.x, -(point.y * DOWN + point.z * math.cos(math.radians(PITCH)))))
 
 
-def set_up(scale):
-    """The renderer, the lines and the camera, the same for every view, as the car's were."""
+def set_up(scale, frames):
+    """The renderer and the camera, the same for every view, as the car's were."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -510,23 +529,7 @@ def set_up(scale):
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
-    scene.render.line_thickness_mode = "ABSOLUTE"
-    scene.frame_start, scene.frame_end = 0, FRAMES - 1
-    lines = bpy.context.view_layer.freestyle_settings
-    lines.crease_angle = math.radians(110.0)
-    for old in list(lines.linesets):
-        lines.linesets.remove(old)
-    folds = lines.linesets.new("folds")
-    folds.select_silhouette = False
-    folds.select_border = folds.select_crease = folds.select_contour = True
-    folds.select_external_contour = folds.exclude_external_contour = True
-    folds.select_by_collection = True
-    folds.collection = bpy.data.collections[UNLINED]
-    folds.collection_negation = "EXCLUSIVE"
-    folds.linestyle = bpy.data.linestyles.new("folds")
-    folds.linestyle.color = linear(LINE)[:3]
-    folds.linestyle.thickness = FOLD * scale
-    folds.linestyle.caps = "ROUND"
+    scene.frame_start, scene.frame_end = 0, frames - 1
     camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     camera.data.type = "ORTHO"
     camera.data.clip_end = 1000.0
@@ -580,27 +583,33 @@ def moved(grid, dy, dx):
     return made
 
 
-def layers(picture, coat_picture, scale):
-    """Splits the finished figure into the coat and the trim, each with its share of the outline.
+def layers(picture, marks, scale):
+    """Draws the lines, and splits the figure into the coat and the trim, each with its share of them.
 
-    The trim is drawn over the coat, so the coat runs on for two pixels under it and no ground shows
-    through the seam between them.
+    `marks` says of every pixel which group of parts it belongs to, in red, and whether it is coat, in
+    green. The outline runs round the whole figure, outside it. A fold's line runs along the edge
+    between two groups, half of it on each side. The trim is drawn over the coat, so the coat runs on
+    for two pixels under it and no ground shows through the seam between them.
     """
-    solid = picture[..., 3] > 0.5
-    coat = solid & (coat_picture[..., 0] > 0.5)
-    which = np.where(coat, 1, np.where(solid, 2, 0))
-    reach = round(OUTLINE * scale)
-    near = sorted(
-        (dy * dy + dx * dx, dy, dx)
-        for dy in range(-reach, reach + 1)
-        for dx in range(-reach, reach + 1)
-        if 0 < dy * dy + dx * dx <= reach * reach
-    )
+    solid = marks[..., 3] > 0.5
+    group = np.where(solid, np.rint(marks[..., 0] * 255.0), 0)
+    which = np.where(solid, np.where(marks[..., 1] > 0.5, 1, 2), 0)
+
+    def round_about(width):
+        reach = round(width * scale)
+        span = range(-reach, reach + 1)
+        steps = sorted((dy * dy + dx * dx, dy, dx) for dy in span for dx in span)
+        return [(dy, dx) for far, dy, dx in steps if 0 < far <= reach * reach]
+
+    folded = np.zeros_like(solid)
+    for dy, dx in round_about(FOLD / 2.0):
+        beside = moved(group, dy, dx)
+        folded |= solid & (beside != 0) & (beside != group)
     grown = which.copy()
-    for _far, dy, dx in near:
+    for dy, dx in round_about(OUTLINE):
         grown = np.where(grown == 0, moved(which, dy, dx), grown)
     line = np.array([int(LINE[i : i + 2], 16) / 255.0 for i in (0, 2, 4)] + [1.0], dtype=np.float32)
-    whole = np.where(solid[..., None], picture, line)
+    whole = np.where((solid & ~folded)[..., None], picture, line)
     whole[..., 3] = 1.0
     trim = np.where((grown == 2)[..., None], whole, 0.0)
     under = np.where((grown == 1)[..., None], whole, 0.0)
@@ -626,7 +635,15 @@ def sole_points(rig):
     return made
 
 
-def check_feet(scene, rig, views):
+def told_at_least(tip):
+    return lambda phase: told("sole", phase) >= tip
+
+
+def told_at_most(tip):
+    return lambda phase: told("sole", phase) <= tip
+
+
+def check_feet(scene, rig, views, frames):
     """How far each standing foot moves over the game's ground from frame to frame, in each view.
 
     The body is moved over the map as the game moves it, `cycle_of()` pixels a cycle, and the foot's
@@ -636,21 +653,23 @@ def check_feet(scene, rig, views):
     report = {}
     for view in views:
         rig.rotation_euler = Euler((0.0, 0.0, heading(view)))
-        way, stride = Vector(VIEWS[view]), cycle_of(view) / FRAMES
+        way, stride = Vector(VIEWS[view]), cycle_of(view) / frames
         worst, rows = 0.0, []
         spots = []
-        for frame in range(2 * FRAMES):
-            scene.frame_set(frame % FRAMES)
+        for frame in range(2 * frames):
+            scene.frame_set(frame % frames)
             bpy.context.view_layer.update()
             spots.append(sole_points(rig))
-        for name, start in (("R", 0), ("L", FRAMES // 2)):
-            for end, phases in (("heel", (0, 1, 2)), ("ball", (2, 3, 4))):
-                stood = [on_canvas(spots[start + p][name][end]) + way * stride * (start + p) for p in phases]
-                lifts = [abs(spots[start + p][name][end].z) for p in phases]
+        for name, start in (("R", 0), ("L", frames // 2)):
+            eighths = [8.0 * count / frames for count in range(frames) if stands(8.0 * count / frames)]
+            for end, held in (("heel", told_at_least(0.0)), ("ball", told_at_most(0.0))):
+                counts = [count for count, phase in enumerate(eighths) if held(phase)]
+                stood = [on_canvas(spots[start + c][name][end]) + way * stride * (start + c) for c in counts]
                 moved_by = [(spot - stood[0]).length for spot in stood]
-                rows.append({"foot": name, "at": end, "frames": [(start + p) % FRAMES for p in phases]})
-                rows[-1]["moved"] = [round(m, 3) for m in moved_by]
-                rows[-1]["off the ground"] = round(max(lifts), 3)
+                row = {"foot": name, "at": end, "frames": [(start + c) % frames for c in counts]}
+                row["moved"] = [round(m, 3) for m in moved_by]
+                row["off the ground"] = round(max(abs(spots[start + c][name][end].z) for c in counts), 3)
+                rows.append(row)
                 worst = max(worst, *moved_by)
         report[view] = {"cycle": round(cycle_of(view), 2), "worst": round(worst, 3), "rows": rows}
         print(f"foot check, {view}: a cycle covers {cycle_of(view):.1f} px, standing foot moves {worst:.3f} px at most")
@@ -659,12 +678,12 @@ def check_feet(scene, rig, views):
     return report
 
 
-def reach_of(scene, rig, views):
+def reach_of(scene, rig, views, frames):
     """The box every view and frame fits in, in pixels from the anchor, the outline included."""
     low, high = Vector((math.inf, math.inf)), Vector((-math.inf, -math.inf))
     for view in views:
         rig.rotation_euler = Euler((0.0, 0.0, heading(view)))
-        for frame in range(FRAMES):
+        for frame in range(frames):
             scene.frame_set(frame)
             graph = bpy.context.evaluated_depsgraph_get()
             for part in rig.children:
@@ -678,6 +697,7 @@ def reach_of(scene, rig, views):
 
 
 def main():
+    here = Path(__file__).resolve().parent
     given = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(
         prog="walker.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -685,57 +705,74 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--view", action="append", choices=list(VIEWS), help="one view (repeatable)")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
+    parser.add_argument(
+        "--walk", type=Path, default=here / "walk_library.json", help="the walk's table (walk_library.json)"
+    )
+    parser.add_argument(
+        "--frames", type=int, default=8, help="how many frames the cycle is drawn in, an even number (8)"
+    )
     parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
     options = parser.parse_args(given)
+    TABLE.update(json.loads(options.walk.read_text()))
     options.out.mkdir(parents=True, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    rig = build()
-    key_walk(rig)
-    scene = set_up(options.scale)
+    rig, frames = build(), options.frames
+    key_walk(rig, frames)
+    scene = set_up(options.scale, frames)
     views = options.view or list(VIEWS)
-    report = {"cycle": CYCLE, "canvas": CANVAS, "anchor": ANCHOR, "views": check_feet(scene, rig, list(VIEWS))}
-    low, high = reach_of(scene, rig, list(VIEWS))
+    feet = check_feet(scene, rig, list(VIEWS), frames)
+    low, high = reach_of(scene, rig, list(VIEWS), frames)
     print(f"the figure reaches from {low.x:.1f}, {low.y:.1f} to {high.x:.1f}, {high.y:.1f} round its anchor")
     table = []
-    for frame in range(FRAMES):
-        _moves, knees = pose(frame)
-        table.append({"frame": frame, "hips": HIPS[frame % 4]})
-        for name, lag in (("R", 0), ("L", FRAMES // 2)):
-            phase = (frame + lag) % FRAMES
-            table[-1][name] = {
-                "does": PHASES[phase],
-                "ankle": [round(v, 2) for v in foot_pose(phase)[:2]],
-                "knee": round(knees[name], 1),
-            }
-        print(json.dumps(table[-1]))
-    report["frames"] = table
+    for frame in range(frames):
+        _moves, legs, hips = pose(frame, frames)
+        row = {"frame": frame, "hips": round(hips, 2)}
+        for name, leg in legs.items():
+            row[name] = {"phase": round(leg["phase"], 2), "does": TABLE["does"][round(leg["phase"]) % 8]}
+            row[name]["stands"] = stands(leg["phase"])
+            row[name]["ankle"] = [round(v, 2) for v in leg["ankle"]]
+            row[name]["knee"] = round(leg["knee"], 1)
+        table.append(row)
+        print(json.dumps(row))
+    report = {"cycle": round(CYCLE, 3), "canvas": CANVAS, "anchor": ANCHOR, "frames": table, "feet": feet}
     (options.out / "walk.json").write_text(json.dumps(report, indent=1) + "\n")
 
-    white, black = material("mask_coat", "ffffff", flat=True), material("mask_trim", "000000", flat=True)
-    parts = {part: part.data.materials[0] for part in rig.children}
+    groups = sorted({part["group"] for part in rig.children})
+    own, marks = {}, {}
+    for part in rig.children:
+        own[part] = part.data.materials[0]
+        code = f"{20 * (groups.index(part['group']) + 1):02x}{'ff' if part['coat'] else '00'}00"
+        marks[part] = bpy.data.materials.get(f"mark_{code}") or material(f"mark_{code}", code, flat=True)
+
+    def dress(stuff, samples, filtered):
+        for part, made in stuff.items():
+            part.data.materials[0] = made
+        scene.cycles.samples = samples
+        scene.cycles.filter_width = filtered
+
     for view in views:
         rig.rotation_euler = Euler((0.0, 0.0, heading(view)))
-        for frame in range(FRAMES):
+        for frame in range(frames):
             scene.frame_set(frame)
             scratch = options.out.resolve() / "pass.png"
-            scene.render.use_freestyle = True
+            dress(own, 4, 1.5)
             picture = rendered(scene, scratch)
-            scene.render.use_freestyle = False
-            for part in parts:
-                part.data.materials[0] = white if part["coat"] else black
-            coat_picture = rendered(scene, scratch)
-            for part, own in parts.items():
-                part.data.materials[0] = own
-            coat, trim = layers(picture, coat_picture, options.scale)
+            # One ray a pixel, so that no pixel holds a mixture of two marks.
+            dress(marks, 1, 0.01)
+            coat, trim = layers(picture, rendered(scene, scratch), options.scale)
             for name, pixels in (("body", coat), ("trim", trim)):
                 save(options.out.resolve() / f"walker_{view}_{name}_{frame}@{options.scale}x.png", pixels)
     if options.blend:
         rig.rotation_euler = Euler((0.0, 0.0, 0.0))
         scene.frame_set(0)
+        # A path is kept in a buffer of fixed length, so it is filled before it is cleared: the folder of
+        # the last picture would stay readable in the file behind the new one's end.
+        scene.render.filepath = "/" * 1000
         scene.render.filepath = "//"
-        bpy.data.materials.remove(white)
-        bpy.data.materials.remove(black)
+        dress(own, 4, 1.5)
+        for made in set(marks.values()):
+            bpy.data.materials.remove(made)
         for screen in bpy.data.screens:
             for space in (space for area in screen.areas for space in area.spaces):
                 if space.type == "FILE_BROWSER" and space.params:
@@ -744,4 +781,5 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=str(options.blend.resolve()), compress=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
