@@ -15,4 +15,4 @@ after: 2026-12-13-speckled-magpie
 
 **Items.** [two-walks-of-eight-frames-in-the-crowd.md](two-walks-of-eight-frames-in-the-crowd.md), then [soldiers-and-police-march.md](soldiers-and-police-march.md).
 
-**Proposed, not asked for:** the band `next`; that the two walks are shared out evenly, which is where a wish for fewer marching people would be set; and that the other figures who walk with the crowd's pictures (the people who leave a park, the other event people with their own drawings) are named by the builder and shown to the player beside the new ones, and not redrawn here.
+**Proposed, not asked for:** the band `next`; that the player sees the pedestrian from every side before it goes into the game; that the two walks are shared out evenly, which is where a wish for fewer marching people would be set; and that the other figures who walk with the crowd's pictures (the people who leave a park, the other event people with their own drawings) are named by the builder and shown to the player beside the new ones, and not redrawn here.

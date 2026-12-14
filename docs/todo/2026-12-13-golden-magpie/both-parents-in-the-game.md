@@ -7,3 +7,5 @@
 **What reads these pictures:** the baby's marks over the stroller and over a parent who carries, the alert over her, the thought bubble, the shadows under her and the stroller, the touch she has with the world (her body is the collision shape and not the picture), her stopping pose, and the application icon and the identity mark, which stay as they are.
 
 **What it is judged on:** a walk through a street, recorded before and after in every direction, a stop, a turn on the spot, and the escape's stairs and rooftop.
+
+**How the frames get in.** Today's pictures are SVGs and PNG conversions of them (`docs/GRAPHICS.md`, **illustrated-png**). A modelled frame has no SVG it is converted from, and that skill takes a PNG with no SVG only for a family the player has authorized; the builder asks for that with the trial's pictures, saying what is drawn by a script and can be made again, and registers the family as the skill says.

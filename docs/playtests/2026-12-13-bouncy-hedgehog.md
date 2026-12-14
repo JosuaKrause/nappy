@@ -1,6 +1,6 @@
 # Playtest bouncy-hedgehog — Both walks stay, today's art style on better models, and the player and the stroller are redone
 
-2026-12-13. Said in the orchestrating session while a pedestrian was being modelled in Blender, after the words of lilac-ibis and sandy-yak. The notes are the player's (captured as inbox #2197, #2201 and #2204); the quote blocks are their words, in the order they were said.
+2026-12-13. Said in the orchestrating session while a pedestrian was being modelled in Blender, after the words of lilac-ibis. The notes are the player's (captured as inbox #2197, #2201 and #2204); the quote blocks are their words, in the order they were said.
 
 ## #2197
 
