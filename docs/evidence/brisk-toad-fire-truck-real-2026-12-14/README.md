@@ -113,7 +113,7 @@ left out. The name in brackets is the one `--without` and `--also` of `fire_truc
 
 Source revision: the scripts these run, today's drawings, the photos and the game's art are the ones at
 `49e27ad76215aef1fb032a8ac79eca763b081c7f`; the three scripts are the ones beside this file. They and the truck of plain boxes, which
-`render.sh` reads without its basket from commit `dd65cbe2a352452f5b0d93fde4bf37b32b950f61`, are reachable through `refs/pull/PULL/head`.
+`render.sh` reads without its basket from commit `dd65cbe2a352452f5b0d93fde4bf37b32b950f61`, are reachable through `refs/pull/2302/head`.
 Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
