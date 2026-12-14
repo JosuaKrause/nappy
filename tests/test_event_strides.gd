@@ -125,7 +125,7 @@ func _heading_for_sector(sector: int) -> Vector2:
 
 ## A moving event alternates: starts on frame a before it has covered any ground, crosses into
 ## the mid-stride frame as it walks, and returns to the rest frame later in the same stride — the
-## walker's own `sin(phase * 2.0) > 0.0` shape, read here through `gait_is_stepping()` rather than
+## events' own two-frame stride, `sin(phase * 2.0) > 0.0`, read here through `gait_is_stepping()` rather than
 ## re-derived, exactly as `_draw_dog_walker()` reads it. The look is asked round a fake event
 ## walked through `WALK`.
 func _test_moving_instance_alternates_gait_frames(t: TestRunner) -> void:

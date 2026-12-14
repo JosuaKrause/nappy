@@ -16,6 +16,7 @@ extends RefCounted
 ## headless run emits like any other.
 
 const STEP := 1.0 / 60.0
+const WalkerPictures := preload("res://tests/walker_pictures.gd")
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 ## The design box, and the camera's zoom on it: the world a screen shows is half of it each way.
@@ -50,7 +51,7 @@ class MovedViewOfAFake extends MovedView:
 func run(t: TestRunner) -> void:
 	await _test_the_box_is_the_screen_grown_by_the_margin(t)
 	_test_a_hand_built_agent_with_no_screen_is_always_drawn(t)
-	_test_a_car_reach_holds_everything_it_draws(t)
+	await _test_a_car_reach_holds_everything_it_draws(t)
 	_test_an_off_screen_car_is_not_redrawn_and_is_back_before_it_shows(t)
 	await _test_a_walker_is_redrawn_on_entry_even_with_an_unchanged_picture(t)
 	_test_an_off_screen_event_skips_its_key_and_its_caret_is_back_before_it_shows(t)
@@ -120,8 +121,8 @@ func _test_a_hand_built_agent_with_no_screen_is_always_drawn(t: TestRunner) -> v
 
 ## The reach the crowd asks with holds everything an agent's own drawing can cover: every view of a
 ## car at the anchor it is drawn at, its shadow, and its doubled caret at full swell, measured from
-## `_draw_mark()`'s and `Sprites.draw_caret()`'s own arithmetic; and every view of a walker in both
-## halves of its stride. A reach that left any of it out would let that part onto the screen
+## `_draw_mark()`'s and `Sprites.draw_caret()`'s own arithmetic; and every view of a walker in every
+## frame of its walk and standing. A reach that left any of it out would let that part onto the screen
 ## before the gate redraws it.
 func _test_a_car_reach_holds_everything_it_draws(t: TestRunner) -> void:
 	var reach := CrowdAgent.DRAWN_REACH
@@ -148,13 +149,14 @@ func _test_a_car_reach_holds_everything_it_draws(t: TestRunner) -> void:
 			.grow(1.0)
 	t.check(reach.encloses(caret), "and its doubled caret at full swell (%s)" % caret)
 	car.free()
-	for view: String in WalkerLook.BODY_BY_VIEW:
-		for paths: Dictionary in [WalkerLook.BODY_BY_VIEW, WalkerLook.BODY_BY_VIEW_B,
-				WalkerLook.TRIM_BY_VIEW, WalkerLook.TRIM_BY_VIEW_B]:
-			var extent := Vector2(AtlasTable.baked().native_size(StringName(paths[view])))
-			var drawn := Rect2(-extent.x * 0.5, -extent.y, extent.x, extent.y) \
-					.grow(EntityHalo.HALO_MARGIN)
-			t.check(reach.encloses(drawn), "the reach holds a walker's %s" % paths[view])
+	var people: Array[WalkerFigure] = [WalkerFigure.new()]
+	var drawn: Array[Dictionary] = await WalkerPictures.of(t, people)
+	for names: Array in drawn[0].values():
+		for name: StringName in names:
+			var extent := Vector2(AtlasTable.baked().native_size(name))
+			var picture := Sprites.standing_rect(
+					Vector2(0.0, WalkerFigure.BELOW_THE_GROUND_POINT), extent).grow(EntityHalo.HALO_MARGIN)
+			t.check(reach.encloses(picture), "the reach holds a walker's %s" % name)
 
 ## **A car off screen is neither redrawn nor projected for its caret, and it is redrawn — red caret
 ## and all — no later than the first frame any of it can be seen.** A car driving in from the

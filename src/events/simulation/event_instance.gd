@@ -244,10 +244,8 @@ var _path_travelled := 0.0
 var _telegraph_announced := false
 var _activation_announced := false
 
-## One gait phase per instance, advanced by the distance actually covered this frame — the
-## mother's and the walker's own 0.09-per-px rate (`GAIT_RATE`), pinned again here rather than
-## shared because neither exposes it as a constant reachable from this file. Reset in `setup()`
-## and `restore()` so a stride never starts mid-cycle — see `_advance_gait()`.
+## One gait phase per instance, advanced by the distance actually covered this frame at `GAIT_RATE`.
+## Reset in `setup()` and `restore()` so a stride never starts mid-cycle — see `_advance_gait()`.
 var _gait_phase := 0.0
 ## Whether this instance actually covered ground on its most recent step (`step()`) — the gate that
 ## makes a stopped figure (a queue, a give-way, a waiting robber, a chatting mother, a stationary
@@ -1867,13 +1865,12 @@ func is_telegraphing_still() -> bool:
 	return _def.holds_still() and is_telegraphing()
 
 # ------------------------------------------------------------------- the gait ---
-# The event half of "every living thing that moves has a stride" — the walker's own two-frame
-# alternation (`WalkerLook.advance()`/`gait_frame_at()`): the stride is kept here, by the ground the
-# event covers, and read by whichever look draws a second frame (`EventLook.gait_is_stepping()`).
+# The event half of "every living thing that moves has a stride" — a two-frame alternation: the
+# stride is kept here, by the ground the event covers, and read by whichever look draws a second frame (`EventLook.gait_is_stepping()`).
 
-## The mother's and the walker's own rate, in radians of gait phase per pixel walked. Pinned again
-## here rather than shared: neither `Stroller` nor `CrowdAgent` exposes it as a constant reachable
-## from this file, and a cross-file literal agreement is worth restating rather than importing.
+## Radians of gait phase per pixel walked: the mother's own rate (`Stroller.GAIT_RATE`), so a figure
+## drawn in her idiom steps as she does. Stated here rather than read from her, since how fast an
+## event's figure steps is the event's own.
 const GAIT_RATE := 0.09
 
 ## Advances `_gait_phase` by `moved` (px covered this tick, positive or exactly zero — `_tick()`
