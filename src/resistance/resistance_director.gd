@@ -126,6 +126,8 @@ var _world: WorldContext
 ## The art's pages the marks and the cordon draw from (`AtlasLibrary`), handed in by `use_atlas()`
 ## before `setup()` passes it on; null, a mark makes its own (`ContactPoint`).
 var _atlas: AtlasLibrary
+## What every mark is laid through (`SceneryDrawer`): it holds nothing, so one serves them all.
+var _mark_drawer := SceneryDrawer.new()
 ## Where a pursuer the director sends at her may start (`SpawnSiting`), handed in by `setup()`: the
 ## rules a start is held to and the searches that answer one (`_draw_arrival_position()`).
 var _spawn_siting: SpawnSiting
@@ -691,6 +693,7 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 			_contact.queue_free()
 	_contact = ContactPoint.new()
 	_contact.use_atlas(_atlas)
+	_contact.draw_through(_mark_drawer)
 	_contact.use_player(_player)
 	if neighbor:
 		_rider = neighbor

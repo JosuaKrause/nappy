@@ -59,8 +59,8 @@ var _rider_offset := Vector2.ZERO
 ## The baked atlas pages this contact draws from (`AtlasLibrary`), handed by its director before
 ## it is added; a contact nobody handed one makes its own when it first enters the tree.
 var _atlas: AtlasLibrary = null
-## What the mark is laid through (`SceneryDrawer`); a contact nobody handed one makes its own when
-## it first enters the tree.
+## What the mark is laid through (`SceneryDrawer`), handed by its director before it is added; a
+## contact nobody handed one makes its own when it first enters the tree.
 var _drawer: SceneryDrawer = null
 
 ## Hands this the atlas library its pictures are read from, once, before it enters the tree.
