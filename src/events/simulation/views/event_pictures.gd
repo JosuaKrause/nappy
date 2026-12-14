@@ -379,73 +379,35 @@ const ROBBER_ALERT_BY_VIEW_B := {
 	"front_diagonal": "events/robber_alert_front_diagonal_b",
 	"back_diagonal": "events/robber_alert_back_diagonal_b",
 }
-## The policeman on foot (`art/events/policeman_*`): the robber's set one for one — the same
-## canvases, anchors and postures, east-authored like the robber's — so he is drawn the way the
-## robber is (`PursuerLook._draw_policeman()`). The unsuffixed lunge is his badge silhouette
-## (`icon_for()`).
-const POLICEMAN_LUNGING := "events/policeman_lunging"
-const POLICEMAN_WAITING_BY_VIEW := {
-	"front": "events/policeman_waiting_front",
-	"back": "events/policeman_waiting_back",
-	"side": "events/policeman_waiting_side",
-	"front_diagonal": "events/policeman_waiting_front_diagonal",
-	"back_diagonal": "events/policeman_waiting_back_diagonal",
-}
-const POLICEMAN_LUNGING_BY_VIEW := {
-	"front": "events/policeman_lunging_front",
-	"back": "events/policeman_lunging_back",
-	"side": "events/policeman_lunging_side",
-	"front_diagonal": "events/policeman_lunging_front_diagonal",
-	"back_diagonal": "events/policeman_lunging_back_diagonal",
-}
-## **A policeman who is about to charge stands square-on with one hand raised, palm out**, as the
-## guard's alert is drawn (`GUARD_ALERT_BY_VIEW`), for the second he stands beside her before he
-## charges (`PursuerLook._policeman_pictures()`). In play the one man who stands in it is the unmarked
-## van's on day 8, a policeman who takes a passer-by and never her: the patrol car and the hunting
-## vans let their men out only from day 9 and day 10, when the day's pursuer on foot is a guardsman.
-## On the policeman's own canvases and bottom-centre anchor, sharing his waiting picture's body. A guardsman about to charge holds up his hands, and
-## an event that does not spawn already charging always has a warning (inbox #764 in minty-lemur).
-const POLICEMAN_ALERT_BY_VIEW := {
-	"front": "events/policeman_alert_front",
-	"back": "events/policeman_alert_back",
-	"side": "events/policeman_alert_side",
-	"front_diagonal": "events/policeman_alert_front_diagonal",
-	"back_diagonal": "events/policeman_alert_back_diagonal",
-}
-## The lunge's own stride, as `ROBBER_LUNGING_BY_VIEW_B` is the robber's.
-const POLICEMAN_LUNGING_BY_VIEW_B := {
-	"front": "events/policeman_lunging_front_b",
-	"back": "events/policeman_lunging_back_b",
-	"side": "events/policeman_lunging_side_b",
-	"front_diagonal": "events/policeman_lunging_front_diagonal_b",
-	"back_diagonal": "events/policeman_lunging_back_diagonal_b",
-}
-## **The policeman with a passer-by in his grip** (`art/events/policeman_gripping_*`): his lunging
-## picture's canvas, legs and head, with the near hand closed on the held passer-by's collar, drawn
-## while he holds one (`PursuerLook._draw_gripping()`) in place of the lunge, so nothing steps at the
-## swap. The `_B` table is his passing stride, alternated with the first by the ground he covers.
-const POLICEMAN_GRIPPING_BY_VIEW := {
-	"front": "events/policeman_gripping_front",
-	"back": "events/policeman_gripping_back",
-	"side": "events/policeman_gripping_side",
-	"front_diagonal": "events/policeman_gripping_front_diagonal",
-	"back_diagonal": "events/policeman_gripping_back_diagonal",
-}
-const POLICEMAN_GRIPPING_BY_VIEW_B := {
-	"front": "events/policeman_gripping_front_b",
-	"back": "events/policeman_gripping_back_b",
-	"side": "events/policeman_gripping_side_b",
-	"front_diagonal": "events/policeman_gripping_front_diagonal_b",
-	"back_diagonal": "events/policeman_gripping_back_diagonal_b",
-}
+
+## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), or null for a look drawn by hand in
+## the tables of this file: the policeman, who comes after her (`PursuerLook`) and runs after the street
+## chase's robber (`FigureLook._draw_street_chase()`). He is drawn in every pose, all eight ways and with no
+## bob, since his legs carry him.
+static func modelled(look: EventDef.Look) -> ModelledFigure:
+	match look:
+		EventDef.Look.POLICEMAN_GIVING_CHASE, EventDef.Look.STREET_CHASE:
+			return ModelledFigure.policeman()
+		_:
+			return null
+
+## **The size a modelled figure is taken to be where how much of him is in view is asked**, in px, on his
+## feet (`EventFootprints.box_of()`): whether she has met him. It is the canvas every man on foot drawn by
+## hand stands on, and a number of its own so that the canvas of his pictures, which is as wide as his widest
+## pose, changes nobody's answer. How far out of sight he is put down is everything he draws, his long shadow
+## included (`EventFootprints.footprint_of()`).
+const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
+
+## The policeman's badge (`icon_for()`): reaching for her, the one pose of his nobody else has.
+const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"
 ## **The robber the street chase sends down her sidewalk** (`art/events/robber_fleeing*`): the alley
 ## robber's own figure and clothes, so he is the man she meets in the alleys later, running upright
 ## with a snatched red handbag clamped under one arm and glancing back over his shoulder in the side
 ## and diagonal views. Not his lunge, which reaches for her. On the lunge's 34x44 canvas and
 ## bottom-centre anchor, east-authored. The unsuffixed side view is the row's badge silhouette
 ## (`icon_for()`); the `_B` table is the passing stride, alternated with the long one by the ground
-## he covers (`FigureLook._draw_street_chase()`). The policeman after him is drawn in
-## `POLICEMAN_LUNGING_BY_VIEW`, the man a torn poster sends.
+## he covers (`FigureLook._draw_street_chase()`). The policeman after him is the man a torn poster sends
+## (`modelled()`).
 const ROBBER_FLEEING := "events/robber_fleeing"
 const ROBBER_FLEEING_BY_VIEW := {
 	"front": "events/robber_fleeing_front",
@@ -914,10 +876,9 @@ const GUARD_ALERT_BY_VIEW := {
 	"front_diagonal": "checkpoints/guard_alert_front_diagonal",
 	"back_diagonal": "checkpoints/guard_alert_back_diagonal",
 }
-## **The guardsman with a passer-by in his grip** (`art/checkpoints/guard_gripping_*`), the policeman's
-## gripping pictures (`POLICEMAN_GRIPPING_BY_VIEW`) on the guard's lunging canvas: the man a van lets out
-## from day 9 on and in the escape, walking back with the passer-by he took. His `_B` table is the
-## policeman's passing stride in the guardsman's colours, since his lunge has none.
+## **The guardsman with a passer-by in his grip** (`art/checkpoints/guard_gripping_*`), on his lunging
+## canvas: the man a van lets out from day 9 on and in the escape, walking back with the passer-by he took.
+## His `_B` table is a passing stride, since his lunge has none.
 const GUARD_GRIPPING_BY_VIEW := {
 	"front": "checkpoints/guard_gripping_front",
 	"back": "checkpoints/guard_gripping_back",
@@ -1140,8 +1101,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		# The same man again: `MASKED_PURSUER` already stands for the front (`GUARD_LUNGING`) and
 		# `DOOR_GUARD` for the side, so the guard the van's task sets on her is badged by the back.
 		EventDef.Look.VAN_GUARD_GIVING_CHASE: return str(GUARD_LUNGING_BY_VIEW["back"])
-		# The policeman's own lunge silhouette, the unsuffixed picture drawn for his badge.
-		EventDef.Look.POLICEMAN_GIVING_CHASE: return POLICEMAN_LUNGING
+		EventDef.Look.POLICEMAN_GIVING_CHASE: return POLICEMAN_AT_HER
 		# The guard once more: the front, side and back of his lunge are taken, so the guardsman
 		# a torn poster sends from day 9 is badged by its front diagonal.
 		EventDef.Look.GUARDSMAN_GIVING_CHASE: return str(GUARD_LUNGING_BY_VIEW["front_diagonal"])
@@ -1393,7 +1353,8 @@ static func held_passer_by_box(reach: float) -> Rect2:
 static func steam_grate(atlas: AtlasLibrary) -> AtlasTexture:
 	return drawn(atlas, STEAM_GRATE)
 
-## Every picture a row with this look can draw, as repository paths.
+## Every picture drawn by hand that a row with this look can draw, as repository paths. A figure in it that
+## is drawn from a model has its own (`modelled()`).
 ##
 ## Read straight off `EventLook.draw_body()`'s own arms: if a branch there can reach a picture, it
 ## is here. A look whose arm draws nothing in the street (`BURNT_SHELL`) lists its badge silhouette
@@ -1447,9 +1408,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [SCHOOLCHILD_A_BY_VIEW, SCHOOLCHILD_A_BY_VIEW_B,
 					SCHOOLCHILD_B_BY_VIEW, SCHOOLCHILD_B_BY_VIEW_B])
 		EventDef.Look.STREET_CHASE:
-			# The robber, and the policeman after him in the torn poster's man's own run.
-			_collect_views(sources, [ROBBER_FLEEING_BY_VIEW, ROBBER_FLEEING_BY_VIEW_B,
-					POLICEMAN_LUNGING_BY_VIEW, POLICEMAN_LUNGING_BY_VIEW_B])
+			# The robber. The policeman after him is drawn from a model (`modelled()`).
+			_collect_views(sources, [ROBBER_FLEEING_BY_VIEW, ROBBER_FLEEING_BY_VIEW_B])
 		EventDef.Look.CYCLIST:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
@@ -1553,13 +1513,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 					HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
 					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
 		EventDef.Look.POLICEMAN_GIVING_CHASE:
-			# His alert is the man out of a vehicle's; the one a torn poster sends never shows it.
-			_collect_views(sources, [POLICEMAN_WAITING_BY_VIEW, POLICEMAN_ALERT_BY_VIEW,
-					POLICEMAN_LUNGING_BY_VIEW, POLICEMAN_LUNGING_BY_VIEW_B])
-			_collect(sources, [POLICEMAN_LUNGING])
-			# The man a van lets out walks back gripping the passer-by he took.
-			_collect_views(sources, [POLICEMAN_GRIPPING_BY_VIEW, POLICEMAN_GRIPPING_BY_VIEW_B,
-					HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
+			# Drawn from a model (`modelled()`), beside the passer-by the man a van lets out takes.
+			_collect_views(sources, [HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
 					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
 		EventDef.Look.STEAM:
 			_collect(sources, [STEAM, STEAM_B])

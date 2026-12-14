@@ -34,8 +34,8 @@ overhead bollard cap and rooftop equipment use the source mappings and extractio
 SVG-first authoring followed by style transfer is the approved workflow. Every PNG asset here needs
 a corresponding SVG authored and reviewed first. A conversion waits until the player finds a use
 for one. Since that rule they have asked for the crowd's car, which is in the game, in `crowd/`, and for the crowd's
-pedestrian and the parents pushing the stroller, which have no SVG and are beside this tree in
-`crowd-walkers/`, `mother/`, `father/` and `stroller/`. The car's
+pedestrian, the policeman on foot and the parents pushing the stroller, which have no SVG and are beside
+this tree in `crowd-walkers/`, `policeman/`, `mother/`, `father/` and `stroller/`. The car's
 parts are rendered from a Blender model by a script and not made by an image generator:
 `docs/evidence/tiny-badger-blender-car-parts-2026-12-13/` holds the script, the settings and the
 commands.

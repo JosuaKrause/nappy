@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "name": "Day 5: a torn poster sends the policeman, and she walks on until he has her",
+ "seed": 2,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    1668,
+    2262
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 5,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "north"
+  },
+  "background": {
+   "crowd": true
+  },
+  "posters": [
+   {
+    "at": [
+     1680,
+     2256
+    ],
+    "kind": "leader"
+   },
+   {
+    "at": [
+     1712,
+     2256
+    ],
+    "kind": "leader"
+   },
+   {
+    "at": [
+     1744,
+     2256
+    ],
+    "kind": "leader"
+   },
+   {
+    "at": [
+     1776,
+     2256
+    ],
+    "kind": "leader"
+   }
+  ]
+ },
+ "playback": {
+  "walk": "1.3@45@0.1s5w",
+  "duration": 5.8,
+  "capture_at": 1,
+  "observations": []
+ }
+}

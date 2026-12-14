@@ -12,13 +12,13 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   a model").
 - **A conversion waits until the player finds a use for one** (inbox #927 in tiny-lark). Since
   then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), for the
-  crowd's pedestrian (inbox #2197 in bouncy-hedgehog), and for the player and the stroller
-  (inbox #2201 in bouncy-hedgehog).
+  crowd's pedestrian (inbox #2197 in bouncy-hedgehog), for the policeman on foot (inbox #2239 in
+  velvet-ferret), and for the player and the stroller (inbox #2201 in bouncy-hedgehog).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
-  the crowd's pedestrians, the parents pushing the stroller and the long shadows the crowd's people and
-  cars cast, rendered from models, have no SVG either.
+  the crowd's pedestrians, the policeman on foot, the parents pushing the stroller and the long shadows
+  cast by the crowd's people, its cars and the policeman, rendered from models, have no SVG either.
 - **The presentation is chosen by the bake, not by the running game.**
 - **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
   "Structure").
