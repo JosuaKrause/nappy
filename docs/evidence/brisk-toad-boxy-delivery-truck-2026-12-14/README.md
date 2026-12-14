@@ -6,8 +6,8 @@ Nothing here is in the game, in `art/` or on an atlas page.
 
 **Claim.** B stands on the same ground as A, 45 pixels long and 28 wide over its tires and mirrors, in the same blue-gray
 and by the same camera, light and line, and has a shape of its own, so that it is told from the unmarked van that takes
-people even where the two are bare shapes. It comes clean and sprayed with graffiti. And the ground a model covers below the mother's height can be read off any of the
-modelled vehicles by one script.
+people even where the two are bare shapes. It comes clean and sprayed with graffiti. And the ground a model covers below the
+mother's height can be read off any of the modelled vehicles by one script.
 **Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run. Daylight
 only. Whether B is told apart was judged on these pictures by the builder and by nobody at play. No blocking shape was
 changed or tried in the game.
@@ -37,7 +37,7 @@ Footprint: 15 files, 1.6 MB.
 
 Source revision: today's drawings, the plain van, the mother, the police car, the crowd's cars and people, the shadows, the
 tiles and the scripts these run are the ones at `fe91099957745924c2dd51c0deaad3a0abd9bb9f`; the four scripts are the ones
-beside this file, reachable through `refs/pull/PULLNUMBER/head`. Blender 5.2.5 LTS, with no window. From the repository
+beside this file, reachable through `refs/pull/2269/head`. Blender 5.2.5 LTS, with no window. From the repository
 root, with `$SCRATCH` a fresh folder:
 
 ```sh

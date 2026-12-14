@@ -1,6 +1,6 @@
 # brisk-toad — The delivery van modelled a second way, as a tall boxy truck, and the ground each model blocks · 2026-12-14
 
-A second model of the delivery van (the first is the record brisk-toad-velvet-swan), pull request #PULLNUMBER. Nothing is in the game.
+A second model of the delivery van (the first is the record brisk-toad-velvet-swan), pull request #2269. Nothing is in the game.
 
 **The player's words.** Of the photos they took, direct quote: "some toy vans. I couldn't find a literal delivery truck so you need to adjust. the vans are suggestions / references but not something we need to take in literally. depends on what we want to show up in the game and how, really" (inbox #2250 in freckled-pelican). Of two photos of a real one, direct quotes: "one delivery truck with open rear", and "and grafiti on the side -- we could create a version that is clean and one with grafiti that shows up later" (inbox #2258). Of blocking shapes, direct quote: "bounding boxes we can also derive from the models by cutting the model just above the players height (to not block on things that would be above her) and then projecting on the floor. this gives a detailed bounding box but we can approximate that through simpler shapes to keep computation efficient" (inbox #2254 in freckled-pelican).
 
