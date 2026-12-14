@@ -6,8 +6,8 @@ Run from the repository root. `--renders` holds a folder for each run of `fire_t
 `--today` today's drawings and the burning house's as `tools/svg-preview.sh --scale 1` writes them.
 
 The trucks are stood, shaded, parked and driven by the `compose.py` of the first pictures and that of the ladder's
-railings, run from their own folders, and nothing of them is copied. Every picture but `slid-out.png` is in the game's
-own pixels, at the size on screen (two for one) or enlarged in hard ones. The clip is read back and compared with what
+railings, run from their own folders, and nothing of them is copied. Every picture is in the game's own pixels, at the
+size on screen (two for one) or enlarged in hard ones. The clip is read back and compared with what
 was drawn; `numbers.json` has what was measured.
 """
 
@@ -17,7 +17,7 @@ import json
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 EVIDENCE = Path(__file__).resolve().parent.parent
 PHOTOS = EVIDENCE.parent / "reference"
@@ -40,7 +40,6 @@ SIDE, TURNED = ((70, 48), (35, 45)), ((74, 78), (37, 70))  # a cell, and where t
 ADDS = [
     ("axles", "east", "Two axles at the rear"),
     ("stripes", "east", "A white stripe between two amber ones"),
-    ("turned", "east", "The ladder turned round, its sloping tip at the tail"),
     ("nested", "east", "Three ladders, one in the other"),
     ("white", "east", "The ladder's rails white"),
     ("roof", "east", "The cab's raised roof, its mats, box and fans"),
@@ -56,8 +55,10 @@ ADDS = [
     ("masts", "north-west", "White lamps on the cab's rear corners"),
 ]
 LEFT_OUT = [
-    ("closed", "east", "The ladder's tip upright and closed"),
-    ("basket", "east", "A cage at the ladder's tip"),
+    ("turned", "east", "The ladder turned round, with a ram"),
+    ("closed", "east", "Turned round, its tip upright and closed"),
+    ("basket", "east", "Turned round, a cage at its tip"),
+    ("previous", "east", "The ladder before the photos"),
     ("ten", "east", "Ten slanted bars a side, C"),
     ("shutters", "west", "Silver shutters on the left side"),
     ("lamps", "east", "Red lamps on the corners of the cab's roof"),
@@ -93,6 +94,12 @@ def sheet(path, trucks, directions):
             page.paste(scene, (side + count * (wide + gap), top + column * (scene.height + gap)))
         top += tall + gap
     kit.keep(page, path)
+
+
+def the_ladder(path, runs):
+    """The truck beside the one with the ladder turned round, in the directions the game shows and in the diagonals."""
+    both = [Truck(runs / "now", "This truck"), Truck(runs / "also-turned", "The last one")]
+    sheet(path, both, ["east", "west", *police.ASLANT])
 
 
 def beside_the_photos(path, trucks):
@@ -165,24 +172,6 @@ def left_out(path, now, also):
     kit.keep(page, path)
 
 
-def slid_out(path, folder):
-    """The model's own render with each ladder slid out of the one round it, finer than anything the game draws."""
-    made = [Image.open(folder / "large" / f"fire_truck_{way}.png").convert("RGBA") for way in ("east", "north-west")]
-    made = [one.crop(one.getbbox()) for one in made]
-    made = [one.resize((one.width * 3 // 4, one.height * 3 // 4), Image.Resampling.LANCZOS) for one in made]
-    size = (max(one.width for one in made) + 40, 60 + sum(one.height + 20 for one in made))
-    page = Image.new("RGBA", size, first.ROAD)
-    page.paste(kit.PAPER, (0, 0, size[0], 44))
-    top = 64
-    for one in made:
-        page.alpha_composite(one, (20, top))
-        top += one.height + 20
-    page = page.convert("RGB")
-    words = "The model with its three ladders slid out, which the game never shows"
-    kit.writer(24)(ImageDraw.Draw(page), (14, 8), words)
-    kit.keep(page, path)
-
-
 # --------------------------------------------------------------- the numbers ---
 
 
@@ -233,14 +222,12 @@ def main():
     )
     sheet(out / "sheet-straight.png", [today, approved, now], police.STRAIGHT)
     sheet(out / "sheet-aslant.png", [today, approved, now], police.ASLANT)
-    both = [Truck(runs / "now", "Improved"), Truck(runs / "previous", "With the previous ladder")]
-    sheet(out / "ladder-or-the-previous.png", both, ["west", "east", *police.ASLANT])
+    the_ladder(out / "the-ladder.png", runs)
     beside_the_photos(out / "beside-the-photos.png", [approved, now])
     adds(out / "what-each-adds.png", now, {name: Truck(runs / f"without-{name}", name) for name, *_rest in ADDS})
     left_out(out / "left-out.png", now, {name: Truck(runs / f"also-{name}", name) for name, *_rest in LEFT_OUT})
     flat, modelled = Truck(runs / "flat", "Plain boxes"), Truck(runs / "modelled", "Modelled")
     one_above_the_other(out / "flat-and-full.png", [(truck.name, truck) for truck in (flat, modelled)])
-    slid_out(out / "slid-out.png", runs / "slid")
     ladder.parked(out / "parked.png", [now, approved], options.today)
     clip = [today, Truck(runs / "approved", "Before"), Truck(runs / "now", "Now")]
     numbers = {
