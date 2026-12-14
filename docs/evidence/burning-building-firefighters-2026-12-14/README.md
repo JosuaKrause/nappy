@@ -140,7 +140,7 @@ Chosen here, and not by the player:
 Source revision: the truck's model, the policeman's, the guard's and the robber's folders, the cars' and passers-by's tools and the
 game's art are the ones at `152e8cf8e6f6c5b94ce3dac9ce513337c93b6c74`. The fire's scripts are the ones at
 `8e56450741699eea651b13242a1ff4457466dd2a`, reachable through `refs/pull/2280/head`. The scripts of the firefighters are the ones
-beside this file, and every revision of them is on the branch `art-burning-building-firefighters`. Blender 5.2.5 LTS, with no
+beside this file, and every revision of them is on `refs/pull/2286/head`. Blender 5.2.5 LTS, with no
 window. From the repository root, with `$SCRATCH` a fresh folder and the fire's folder in the tree:
 
 ```sh
