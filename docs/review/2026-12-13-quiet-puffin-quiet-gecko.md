@@ -23,7 +23,7 @@ After a chase he lost he walks off, at the fast walk you picked.
 
 ![Walking off east, west, south and north](../evidence/quiet-puffin-robber-changes-2026-12-14/walk-off-straight.webp)
 
-The thief of day 3 is this man too, with the red handbag and a policeman behind him. The bag is now always under his left arm. Running east and west he looks back as he did; in the other six directions he turns his head less, so that it is a glance over his shoulder. In these two clips he is above as he was and below as he is. Is he the robber now?
+The thief of day 3 is this man too, with the red handbag and a policeman behind him. The bag is now always under his left arm. Running east and west he looks back as he did; in the other six directions he turns his head less, so that it is a glance over his shoulder. Going south and north that is his left shoulder, so his head changes sides as he turns between south-east and south and between north and north-east; the clips do not show a turn. In these two clips he is above as he was and below as he is. Is he the robber now?
 
 ![Running with the bag east, west, south and north, before above and now below](../evidence/quiet-puffin-robber-changes-2026-12-14/flee-straight.webp)
 
