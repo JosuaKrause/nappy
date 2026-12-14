@@ -1,0 +1,383 @@
+diff --git a/src/events/simulation/event_manager.gd b/src/events/simulation/event_manager.gd
+index 37a1dc2c2..5d0746966 100644
+--- a/src/events/simulation/event_manager.gd
++++ b/src/events/simulation/event_manager.gd
+@@ -690,16 +690,17 @@ func step_what_is_ahead(delta: float) -> void:
+ 	if not world.has_player():
+ 		return
+ 	_look_through_the_camera()
+-	var timing := world.surroundings().timing()
+-	if timing.is_on():
+-		var outer := timing.enter(FrameTiming.UNIT_DRAW)
+-		_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
+-		timing.leave(outer)
+-	else:
+-		_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
+-	if not _recipe_plan and _ahead.has_director():
+-		_ahead.site_what_is_on_her_way(delta)
+-	_streaming.stream_around(world.player().global_position)
++	if not _held:
++		var timing := world.surroundings().timing()
++		if timing.is_on():
++			var outer := timing.enter(FrameTiming.UNIT_DRAW)
++			_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
++			timing.leave(outer)
++		else:
++			_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
++		if not _recipe_plan and _ahead.has_director():
++			_ahead.site_what_is_on_her_way(delta)
++		_streaming.stream_around(world.player().global_position)
+ 	if not _recipe_plan and _ahead.has_director():
+ 		_ahead.place_what_is_owed_ahead(delta)
+ 
+@@ -870,6 +871,15 @@ func take_away_the_unseen_within(rect: Rect2) -> int:
+ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
+ 	return _ahead.draw_the_ground_round(at, reach)
+ 
++## Trial.
++func draw_the_ground_round_stepped(at: Vector2, reach: float, spent: Callable) -> int:
++	return _ahead.draw_the_ground_round_stepped(at, reach, spent)
++
++var _held := false
++## Trial: whether the walk's ahead step is held.
++func hold_what_is_ahead(held: bool) -> void:
++	_held = held and not OS.has_environment("NJ_NOHOLD")
++
+ ## The units over `rect` drawn before an area is cleared of its rows (a frontage boarded up, a park
+ ## cordoned off), so no unit draws a row there after it was cleared: round its centre, as far as
+ ## half its diagonal.
+diff --git a/src/events/simulation/events_ahead.gd b/src/events/simulation/events_ahead.gd
+index 6e38ed8c0..bbc21e2af 100644
+--- a/src/events/simulation/events_ahead.gd
++++ b/src/events/simulation/events_ahead.gd
+@@ -626,6 +626,19 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
+ 		_take_what_was_drawn(draw.draw(unit))
+ 	return not near.is_empty()
+ 
++## Trial: `draw_the_ground_round()` taken in steps. 0 nothing to draw, 1 drew all, 2 not finished.
++func draw_the_ground_round_stepped(at: Vector2, reach: float, spent: Callable) -> int:
++	var draw := _walk.unit_draw()
++	if not draw:
++		return 0
++	var near := draw.units().undrawn_within(at, reach)
++	for unit in near:
++		while not unit.is_drawn() and not draw.is_worked_out(unit):
++			if draw.work_ahead_towards(unit, spent):
++				return 2
++		_take_what_was_drawn(draw.draw(unit))
++	return 0 if near.is_empty() else 1
++
+ ## **How far beyond the stream radius the units round where a walk starts draw before its clock
+ ## runs** (`draw_round_her_start()`), so no unit within the stream radius plus this of her door
+ ## draws on a frame of the clock. A unit drawn on a tick of the walk costs that tick its whole draw
+diff --git a/src/resistance/resistance_director.gd b/src/resistance/resistance_director.gd
+index 4c60c754c..65912541b 100644
+--- a/src/resistance/resistance_director.gd
++++ b/src/resistance/resistance_director.gd
+@@ -625,8 +625,6 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+ 					_step.task_event_id])
+ 
+ 	var neighbor: EventInstance = null
+-	if _step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR:
+-		neighbor = _send_the_neighbor_home()
+ 	# The mark she has just read, when this is the task it unlocks: the task is placed near it
+ 	# (`NEAR_THE_MARK`). `Vector2.INF` at dawn, for a mark or the last night, which have none.
+ 	var mark := Vector2.INF
+@@ -634,6 +632,17 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+ 			and _contact.task_step().is_pickup:
+ 		mark = _contact.global_position
+ 	var her := _she_stands_at(mark)
++	if _step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR:
++		if SPREAD_THE_NEIGHBOR and not at_dawn and _events and _player_position() != Vector2.INF \
++				and not OS.has_environment("NJ_WHOLE"):
++			_begin_the_neighbor_job(at_dawn, mark, her)
++			return
++		neighbor = _send_the_neighbor_home()
++	_stand_the_contact(neighbor, scar_instance, no_recorded_scar, at_dawn, mark, her)
++
++## The rest of `_begin_step()`: the contact stood where the search fixed its place.
++func _stand_the_contact(neighbor: EventInstance, scar_instance: EventInstance,
++		no_recorded_scar: bool, at_dawn: bool, mark: Vector2, her: Vector2) -> void:
+ 	var at: Vector2
+ 	# Day 13's roadblock is one the day placed, or one put across a section in place of what it held;
+ 	# nothing is added in the walk (`_place_the_roadblock_near()`).
+@@ -2644,44 +2653,180 @@ const NEIGHBOR_WALK_BAND_TILES := 8
+ func _send_the_neighbor_home() -> EventInstance:
+ 	if not _events:
+ 		return null
+-	var def := _rows.neighbor_heading_home()
+-	var door := _map.world_to_tile(_map.doorstep_world_position())
+-	var wanted := _neighbor_walk_asked_for()
+-	var ground := _spawn_siting.ask_of_ground()
+-	var kept := NO_TILE
+-	# The walk is laid over the sidewalks and crossings alone (`which` 0), then over every walkable
+-	# tile (1). A field is kept (`_neighbor_walks`): the dawn's is the one a pass starts from, made
+-	# over for the ground the draws since have shut, and a pass that drew nothing which shuts or stands
+-	# on more ground gets the field the pass before had.
+-	var walks := _the_neighbors_walks()
+-	for pass_index in WayConfirmation.PASSES:
+-		var shut := _neighbor_walk_shut()
+-		var laid_again := false
+-		for which in 2:
+-			var field := walks[which].lay(door, shut)
+-			var start := kept if _is_a_neighbor_start(field, wanted, kept, ground) \
+-					else _a_neighbor_start(field, wanted, ground)
+-			if start == NO_TILE:
+-				continue
++	_begin_the_neighbor_job_state(Vector2.INF, true)
++	_nj["her_at"] = _player_position()
++	if OS.has_environment("NJ_STEP"):
++		# Trial: every piece and every step of a unit's draw is a call of its own.
++		_nj["whole"] = false
++		var calls := 0
++		var every := func() -> bool: return true
++		while not _advance_the_neighbor_job(every):
++			calls += 1
++		print("NJSTEPS %d" % (calls + 1))
++	else:
++		_nj["whole"] = true
++		while not _advance_the_neighbor_job(Callable()):
++			pass
++	var sent: EventInstance = _nj["result"]
++	_nj = {}
++	return sent
++
++const SPREAD_THE_NEIGHBOR := true
++## Microseconds a tick of the neighbor job may spend, checked between pieces.
++const NEIGHBOR_JOB_BUDGET_USEC := 2000
++var _nj := {}
++
++func _begin_the_neighbor_job_state(_her: Vector2, _whole: bool) -> void:
++	_nj = {"stage": "pass", "pass": 0, "which": 0, "kept": NO_TILE, "laid_again": false,
++			"def": _rows.neighbor_heading_home(),
++			"door": _map.world_to_tile(_map.doorstep_world_position()),
++			"wanted": _neighbor_walk_asked_for(), "ground": _spawn_siting.ask_of_ground(),
++			"walks": _the_neighbors_walks(), "result": null, "whole": false, "ticks": 0,
++			"ever_shut": {}, "ever_bodies": {}}
++
++func _begin_the_neighbor_job(at_dawn: bool, mark: Vector2, her: Vector2) -> void:
++	_begin_the_neighbor_job_state(her, false)
++	_nj["her_at"] = _player_position()
++	_nj["at_dawn"] = at_dawn
++	_nj["mark"] = mark
++	_nj["her"] = her
++	_events.hold_what_is_ahead(true)
++	_advance_the_neighbor_job_tick()
++
++func _advance_the_neighbor_job_tick() -> void:
++	var began := Time.get_ticks_usec()
++	var spent := func() -> bool: return Time.get_ticks_usec() - began >= NEIGHBOR_JOB_BUDGET_USEC
++	var stage_before: String = _nj["stage"]
++	var done := _advance_the_neighbor_job(spent)
++	_nj["ticks"] = int(_nj["ticks"]) + 1
++	print("LAP tick job_tick=%d stage_in=%s stage_out=%s spent=%.2f" % [_nj["ticks"], stage_before, _nj["stage"],
++			(Time.get_ticks_usec() - began) / 1000.0])
++	if done:
++		var neighbor: EventInstance = _nj["result"]
++		var at_dawn: bool = _nj["at_dawn"]
++		var mark: Vector2 = _nj["mark"]
++		var her: Vector2 = _nj["her"]
++		_nj = {}
++		_events.hold_what_is_ahead(false)
++		var began2 := Time.get_ticks_usec()
++		_stand_the_contact(neighbor, null, false, at_dawn, mark, her)
++		print("LAP tick stand_the_contact=%.2f" % ((Time.get_ticks_usec() - began2) / 1000.0))
++
++func _cancel_the_neighbor_job() -> void:
++	if _nj.is_empty():
++		return
++	_nj = {}
++	if _events:
++		_events.hold_what_is_ahead(false)
++
++## Runs the job's pieces in `_send_the_neighbor_home()`'s own order until `spent` (a callable, or
++## none) says so between two pieces; answers whether it is over, its result in `_nj["result"]`.
++func _advance_the_neighbor_job(spent: Callable) -> bool:
++	var whole: bool = _nj["whole"]
++	var walks: Array = _nj["walks"]
++	var door: Vector2i = _nj["door"]
++	var wanted: int = _nj["wanted"]
++	var ground: SpawnSiting.Ask = _nj["ground"]
++	var her_at: Vector2 = _nj["her_at"]
++	while true:
++		var stage: String = _nj["stage"]
++		if stage == "pass":
++			if int(_nj["pass"]) >= WayConfirmation.PASSES:
++				return _end_the_neighbor_job(null)
++			# What the touch's tick shut stays shut for the job, whatever a body that left since
++			# no longer shuts: the walk is the one the touch's tick would have laid.
++			var ever: Dictionary = _nj["ever_shut"]
++			ever.merge(_neighbor_walk_shut())
++			var ever_bodies: Dictionary = _nj["ever_bodies"]
++			ever_bodies.merge(_bodies_standing_but_the_door())
++			_nj["shut"] = ever.duplicate()
++			_nj["laid_again"] = false
++			_nj["which"] = 0
++			_nj["stage"] = "lay"
++		elif stage == "lay":
++			var kf: KeptWalkField = walks[int(_nj["which"])]
++			_nj["field"] = kf.lay(door, _nj["shut"])
++			_nj["stage"] = "start"
++		elif stage == "start":
++			var field: PackedInt32Array = _nj["field"]
++			var kept: Vector2i = _nj["kept"]
++			var start := kept if _is_a_neighbor_start(field, wanted, kept, ground, her_at) \
++					else _a_neighbor_start(field, wanted, ground, her_at)
++			_nj["start"] = start
++			_nj["stage"] = "next_which" if start == NO_TILE else "home"
++		elif stage == "home":
++			var field: PackedInt32Array = _nj["field"]
++			var start: Vector2i = _nj["start"]
+ 			var path := _walk_home(field, start)
+-			var drew := _draw_the_ground_along(path)
++			_nj["path"] = path
++			_nj["points"] = _points_along(path)
++			_nj["i"] = 0
++			_nj["drew"] = false
++			_nj["stage"] = "units"
++		elif stage == "units":
++			var points: PackedVector2Array = _nj["points"]
++			var no_spend := Callable() if whole else spent
++			var never := func() -> bool: return false
++			while int(_nj["i"]) < points.size():
++				var r := _events.draw_the_ground_round_stepped(points[int(_nj["i"])],
++						Tuning.EVENT_DRAW_AHEAD, never if whole else no_spend)
++				if r != 0:
++					_nj["drew"] = true
++				if r == 2:
++					return false
++				_nj["i"] = int(_nj["i"]) + 1
++				if not whole and spent.call():
++					return false
++			_nj["stage"] = "after"
++		elif stage == "after":
++			var field: PackedInt32Array = _nj["field"]
++			var start: Vector2i = _nj["start"]
++			var path: PackedVector2Array = _nj["path"]
++			var drew: bool = _nj["drew"]
++			var pass_index: int = _nj["pass"]
+ 			if drew and pass_index + 1 < WayConfirmation.PASSES:
+-				kept = start
+-				laid_again = true
+-				break
+-			if drew and not _walk_is_open(path):
+-				continue
+-			_trace.note("contact", "the neighbor is %d tiles of walk from home at %s"
+-					% [_map.distance_at(field, start), RunTrace.tile(start)])
+-			_ground = start
+-			return _events.spawn_extra(def, path[0], path)
+-		if not laid_again:
+-			break
+-	if _pinned_neighbor != Vector2.INF:
++				_nj["kept"] = start
++				_nj["laid_again"] = true
++				_nj["pass"] = pass_index + 1
++				_nj["stage"] = "pass"
++			elif drew and not _walk_is_open(path, _nj["ever_bodies"]):
++				_nj["stage"] = "next_which"
++			else:
++				_trace.note("contact", "the neighbor is %d tiles of walk from home at %s"
++						% [_map.distance_at(field, start), RunTrace.tile(start)])
++				_ground = start
++				return _end_the_neighbor_job(_events.spawn_extra(_nj["def"], path[0], path))
++		elif stage == "next_which":
++			_nj["which"] = int(_nj["which"]) + 1
++			if int(_nj["which"]) < 2:
++				_nj["stage"] = "lay"
++			else:
++				return _end_the_neighbor_job(null)
++		if not whole and spent.is_valid() and spent.call():
++			return false
++	return false
++
++func _end_the_neighbor_job(sent: EventInstance) -> bool:
++	if sent == null and _pinned_neighbor != Vector2.INF:
+ 		_scene_task_errors.append(("setup.task.neighbor %s is not a start the day could draw: a " +
+ 				"sidewalk tile centre %d±%d tiles of walk from home, %.0fpx or more from her")
+-				% [_pinned_neighbor, wanted, NEIGHBOR_WALK_BAND_TILES, NEIGHBOR_CLEAR_OF_HER])
+-	return null
++				% [_pinned_neighbor, _nj["wanted"], NEIGHBOR_WALK_BAND_TILES, NEIGHBOR_CLEAR_OF_HER])
++	_nj["result"] = sent
++	return true
++
++## The points `_draw_the_ground_along()` draws round for `walk`, in its order.
++func _points_along(walk: PackedVector2Array) -> PackedVector2Array:
++	var points := PackedVector2Array()
++	var stride := float(WayConfirmation.STEP * Tuning.TILE_SIZE)
++	for k in walk.size():
++		points.append(walk[k])
++		if k + 1 == walk.size():
++			break
++		var along := stride
++		while along < walk[k].distance_to(walk[k + 1]):
++			points.append(walk[k].move_toward(walk[k + 1], along))
++			along += stride
++	return points
+ 
+ ## How many tiles of walk from her door the neighbor's start is asked for: `NEIGHBOR_WALK_HOME_SECONDS`
+ ## of their own walk.
+@@ -2730,8 +2875,9 @@ func _bodies_standing_but_the_door() -> Dictionary:
+ ## Whether no tile of `walk` (its corners and the tile-aligned runs between them) has a body
+ ## standing on it, the doorstep's own left out as in `_bodies_standing_but_the_door()`: a walk the
+ ## figure can follow to its end.
+-func _walk_is_open(walk: PackedVector2Array) -> bool:
++func _walk_is_open(walk: PackedVector2Array, earlier := {}) -> bool:
+ 	var standing := _bodies_standing_but_the_door()
++	standing.merge(earlier)
+ 	for k in walk.size() - 1:
+ 		var from := _map.world_to_tile(walk[k])
+ 		var to := _map.world_to_tile(walk[k + 1])
+@@ -2767,8 +2913,8 @@ func _draw_the_ground_along(walk: PackedVector2Array) -> bool:
+ ## from her and on ground a contact may stand on (`ground`, `SpawnSiting.ask_of_ground()`), drawn by
+ ## the day's RNG — or `NO_TILE`.
+ func _a_neighbor_start(field: PackedInt32Array, wanted: int,
+-		ground: SpawnSiting.Ask) -> Vector2i:
+-	var offered := _neighbor_starts.offered(field, wanted, ground, _player_position())
++		ground: SpawnSiting.Ask, her: Vector2) -> Vector2i:
++	var offered := _neighbor_starts.offered(field, wanted, ground, her)
+ 	if _pinned_neighbor != Vector2.INF:
+ 		# A scene's pin (`start_recipe_task()`): one of the starts the draw below chooses among, or
+ 		# none — never the nearest one standing in for it.
+@@ -2783,10 +2929,10 @@ func _a_neighbor_start(field: PackedInt32Array, wanted: int,
+ ## `NEIGHBOR_WALK_BAND_TILES` of `wanted`, off screen from her, on ground a contact may stand on
+ ## (`ground`). False for `NO_TILE`.
+ func _is_a_neighbor_start(field: PackedInt32Array, wanted: int, tile: Vector2i,
+-		ground: SpawnSiting.Ask) -> bool:
++		ground: SpawnSiting.Ask, her: Vector2) -> bool:
+ 	if tile == NO_TILE:
+ 		return false
+-	return _neighbor_starts.is_offered(field, wanted, tile, ground, _player_position())
++	return _neighbor_starts.is_offered(field, wanted, tile, ground, her)
+ 
+ ## The walk from `start` down `field` to the doorstep, as the corners of it: each step goes to a
+ ## neighbor one tile nearer home, keeping the heading it already has where that is one of them, so
+@@ -3129,6 +3275,8 @@ func tick(delta: float) -> void:
+ 
+ ## The tick, timed under `FrameTiming.RESISTANCE`.
+ func _tick_the_day(delta: float) -> void:
++	if not _nj.is_empty() and not bool(_nj["whole"]):
++		_advance_the_neighbor_job_tick()
+ 	_happenings.tick(delta, _player_position(), _player_velocity())
+ 	if _taken_neighbor:
+ 		_take_the_neighbor_away()
+@@ -3758,6 +3906,7 @@ func _rigged_row_of(task: ResistanceSteps.Step) -> String:
+ 			else task.task_event_id
+ 
+ func _clear() -> void:
++	_cancel_the_neighbor_job()
+ 	if _contact and is_instance_valid(_contact):
+ 		_contact.queue_free()
+ 	_contact = null
+@@ -3780,10 +3929,10 @@ func _player_position() -> Vector2:
+ 
+ ## The step on offer today, or null.
+ func current_step() -> ResistanceSteps.Step:
+-	return _step if _contact and not _expired else null
++	return _step if _contact and not _expired and _nj.is_empty() else null
+ 
+ func contact_position() -> Vector2:
+-	return _contact.global_position if _contact else Vector2.INF
++	return _contact.global_position if _contact and _nj.is_empty() else Vector2.INF
+ 
+ ## **What the director has in the world for the step on offer**, read by whoever names it: a scene
+ ## recipe's `mark`, `task` and `rider` (`SceneRecipeRuntime`), and a test that hands her touch to
