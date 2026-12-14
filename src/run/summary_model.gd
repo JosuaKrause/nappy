@@ -118,8 +118,8 @@ static func day_over(run: RunState, end: DayEnd, section_title := "") -> Summary
 		lines.append(Texts.SUMMARY_BACK_TO_CHECKPOINT % day)
 	elif retrying:
 		lines.append(Texts.SUMMARY_TRY_AGAIN % day)
-	# The tally is the only place the subquest is ever spelled out. In the world it is chalk on a
-	# wall.
+	# The tally is the only place the subquest is ever spelled out. In the world it is chalk on an
+	# alley's ground.
 	if run.has_joined_resistance() and section_title == "":
 		lines.append("")
 		lines.append(_resistance_tally(run))

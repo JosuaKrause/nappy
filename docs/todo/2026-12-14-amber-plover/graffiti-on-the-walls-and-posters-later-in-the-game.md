@@ -6,6 +6,6 @@
 
 **What a tag looks like** is the entry pebbly-squirrel's: the sprout, the two birds and the closed eye, in four color pairs.
 
-**How many, where, and how it is built** is the signed plan, `docs/todo/2026-12-14-amber-plover/plan.md`: four tags for each task, the places a rule picks, paint over a whole sheet and beneath a torn one, how a tag is told from the shuttered shop's tag and from the chalk mark (the entry olive-elk), and that a sprayed poster tears like any other and the policeman minds the tearing, not the paint. Steps 1 to 4 of the plan build this item, with the **cues** skill read first, since a mark that tells the player something is a cue.
+**How many, where, and how it is built** is the signed plan, `docs/todo/2026-12-14-amber-plover/plan.md`: four tags for each task, the places a rule picks, paint over a whole sheet and beneath a torn one, how a tag is told from the shuttered shop's tag and from the chalk mark (the record olive-elk), and that a sprayed poster tears like any other and the policeman minds the tearing, not the paint. Steps 1 to 4 of the plan build this item, with the **cues** skill read first, since a mark that tells the player something is a cue.
 
 **What is judged:** that a player with no task done sees clean walls, that each task done shows a little more, and that none of it reads as a danger, a hint or a task.
