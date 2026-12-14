@@ -1,0 +1,36 @@
+seed 4242
+tracing every picture, once a city: 1.9 ms
+roofs 161 | ms each, the near ones' included: median 0.17, p90 0.69, worst 3.07 | all 48 ms | most triangles on one 184
+street chunks 100 | ms each with nothing worked out before: median 0.26, p90 0.70, worst 2.87
+the other roofs: 160 roofs, 24 with a part on the street, 836 px2 fallen, 0 px2 seen, on 0 ([P: (0, 0), S: (0, 0)])
+chimneys: 1 roofs, 1 with a part on the street, 2593 px2 fallen, 1289 px2 seen, on 1 ([P: (20, 20), S: (22, 8)])
+shadows that fall onto another building's roof: 0 []
+shadows that run onto another piece of the same roof: 0 []
+shadows a taller building stops a part of: 0 []
+seed 77
+tracing every picture, once a city: 2.0 ms
+roofs 167 | ms each, the near ones' included: median 0.28, p90 0.75, worst 2.30 | all 58 ms | most triangles on one 257
+street chunks 100 | ms each with nothing worked out before: median 0.49, p90 1.04, worst 2.02
+the other roofs: 166 roofs, 28 with a part on the street, 930 px2 fallen, 0 px2 seen, on 0 ([P: (0, 0), S: (0, 0)])
+chimneys: 1 roofs, 1 with a part on the street, 2594 px2 fallen, 1290 px2 seen, on 1 ([P: (118, 104), S: (22, 8)])
+shadows that fall onto another building's roof: 0 []
+shadows that run onto another piece of the same roof: 0 []
+shadows a taller building stops a part of: 0 []
+seed 901
+tracing every picture, once a city: 1.9 ms
+roofs 159 | ms each, the near ones' included: median 0.17, p90 0.68, worst 1.43 | all 48 ms | most triangles on one 194
+street chunks 100 | ms each with nothing worked out before: median 0.33, p90 0.85, worst 2.06
+the other roofs: 158 roofs, 31 with a part on the street, 1052 px2 fallen, 0 px2 seen, on 0 ([P: (0, 0), S: (0, 0)])
+chimneys: 1 roofs, 1 with a part on the street, 2593 px2 fallen, 1289 px2 seen, on 1 ([P: (90, 34), S: (22, 8)])
+shadows that fall onto another building's roof: 0 []
+shadows that run onto another piece of the same roof: 0 []
+shadows a taller building stops a part of: 0 []
+seed 12
+tracing every picture, once a city: 3.1 ms
+roofs 159 | ms each, the near ones' included: median 0.27, p90 0.99, worst 3.08 | all 76 ms | most triangles on one 230
+street chunks 100 | ms each with nothing worked out before: median 0.38, p90 0.84, worst 1.93
+the other roofs: 158 roofs, 25 with a part on the street, 851 px2 fallen, 0 px2 seen, on 0 ([P: (0, 0), S: (0, 0)])
+chimneys: 1 roofs, 1 with a part on the street, 2593 px2 fallen, 1289 px2 seen, on 1 ([P: (20, 48), S: (22, 8)])
+shadows that fall onto another building's roof: 0 []
+shadows that run onto another piece of the same roof: 0 []
+shadows a taller building stops a part of: 1 ["22 px2 from [P: (90, 48), S: (8, 8)]"]
