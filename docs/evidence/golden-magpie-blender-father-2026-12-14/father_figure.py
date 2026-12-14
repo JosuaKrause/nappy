@@ -23,7 +23,7 @@ FATHER = Dress(
     trousers_line="2b313d",
     shoe="453f42",
     sole="94877f",
-    skin="efb080",
+    skin="f3b688",
     skin_line="a9663f",
     hair="6d4331",
     hair_line="2d1d1b",
@@ -35,7 +35,7 @@ SHIRT, SHIRT_LINE = "f0e4d2", "75695c"
 # ---------------------------------------------------------------- what replaces her measures ---
 
 HEM = 18.0
-HEAD = np.array((0.2, 0.0, 39.2))
+HEAD = np.array((0.0, 0.0, 39.2))
 # From the hip by the knee to the ankle: half widths ahead and aside, and the calf's set back. Straight-cut.
 LEG = curve(
     [
@@ -73,10 +73,10 @@ BODY = curve(
         (HEM, 4.3, -4.5, 5.3),
         (21.0, 4.1, -4.2, 5.0),
         (24.0, 3.9, -4.0, 4.9),
-        (27.0, 4.0, -4.1, 5.1),
-        (29.4, 3.9, -4.2, 5.4),
-        (31.2, 3.3, -3.9, 4.9),
-        (32.5, 2.4, -3.1, 3.7),
+        (27.0, 4.1, -4.0, 5.1),
+        (29.4, 4.0, -3.95, 5.4),
+        (31.2, 3.4, -3.5, 4.9),
+        (32.5, 2.5, -2.8, 3.7),
         (33.4, 1.4, -2.4, 2.4),
     ]
 )
@@ -98,13 +98,30 @@ def body_grid():
 
 
 def hanging(rest):
-    """`figure.coat_laid()` for a garment narrower than her coat: it goes with thighs a little closer together."""
-    hangs = figure.coat_laid(rest)
-    closer = np.array((1.0, 0.65, 1.0))
+    """The overshirt on him: its upper half goes with the chest and its hem with the thighs, as her coat's does.
+
+    Her coat is wide enough to clear her thighs at the sides. This hangs close, so a thigh moves only the
+    cloth that lies before or behind it, and less the nearer that is to the side seam.
+    """
+    up = ramp(rest[..., 2], 20.5, 28.0)[..., None]
+    loose = ramp(-rest[..., 2], -23.0, -HEM)
+    ahead, left = rest[..., 0] / 4.4, ramp(rest[..., 1], -3.0, 3.0)
+    faces = {1.0: ramp(ahead, 0.0, 0.6), -1.0: ramp(-ahead, 0.0, 0.6)}
 
     def laid(stance):
-        legs = {name: {joint: stance[name][joint] * closer for joint in ("hip", "knee")} for name in "LR"}
-        return hangs({**stance, **legs})
+        made = moved(rest, stance["chest"]) * up + moved(rest, stance["pelvis"]) * (1.0 - up)
+        thighs = {name: (stance[name]["hip"], stance[name]["knee"]) for name in "LR"}
+        pushes = [(knee[0] - hip[0]) / max(hip[2] - knee[2], 3.0) * (hip[2] - HEM) for hip, knee in thighs.values()]
+        push = left * pushes[0] + (1.0 - left) * pushes[1]
+        made[..., 0] += push * loose * (0.22 + 0.45 * np.where(push > 0.0, faces[1.0], faces[-1.0]))
+        for hip, knee in thighs.values():
+            down = np.clip((hip[2] - made[..., 2]) / max(hip[2] - knee[2], 3.0), 0.0, 1.0)
+            middle = hip + (knee - hip) * down[..., None]
+            wide = 1.0 - np.clip((made[..., 1] - middle[..., 1]) / 3.2, -1.0, 1.0) ** 2
+            for way, face in faces.items():
+                out = way * (middle[..., 0] - made[..., 0]) + 3.2 * np.sqrt(wide)
+                made[..., 0] += way * np.maximum(out, 0.0) * face * ramp(wide, 0.0, 0.5) * ramp(down, 0.0, 0.15)
+        return made
 
     return laid
 
@@ -131,7 +148,9 @@ def shirt_laid():
     within = np.where(rest[..., 0] > 0.0, -0.45, 0.9)
 
     def laid(stance):
-        made = hangs(stance)
+        # It is tucked in and goes with no thigh: one that comes forward shows before it.
+        straight = {name: {"hip": stance[name]["hip"], "knee": stance[name]["hip"] - (0.0, 0.0, 10.0)} for name in "LR"}
+        made = hangs({**stance, **straight})
         made[..., 0] += within
         made[..., 1] *= 0.86
         return made
@@ -179,7 +198,7 @@ def collar_laid():
     turns = np.linspace(-152.0, 152.0, 90)  # 0 is behind him
     shape = curve(
         # Degrees from behind: how far out, height of the middle, half its thickness, half its height.
-        [(0, 2.8, 34.3, 0.55, 1.5), (50, 2.9, 34.0, 0.55, 1.5), (95, 2.95, 32.9, 0.55, 1.25), (125, 3.35, 31.7, 0.5, 1.35), (143, 3.75, 30.9, 0.42, 1.35), (152, 3.85, 30.8, 0.3, 0.9)]
+        [(0, 2.8, 34.6, 0.55, 1.5), (50, 2.9, 34.0, 0.55, 1.5), (95, 2.95, 32.9, 0.55, 1.25), (125, 3.35, 31.7, 0.5, 1.35), (143, 3.75, 30.9, 0.42, 1.35), (152, 3.85, 30.8, 0.3, 0.9)]
     )
     out, height, thick, high = shape(np.abs(turns)).T
     angle = np.radians(turns)
@@ -292,10 +311,10 @@ def face_look(dress):
     for side in (-1.0, 1.0):
         # The sideburn, down before the ear.
         look.stroke(toned(dress.hair, 0.8), 1.2, (side * 78.0, 1.0), (side * 79.0, up(0.2)), (side * 77.0, up(-0.75)))
-        # His eyes look down at the baby, as hers do, under straight heavy brows.
+        # His eyes look down at the baby, as hers do, under level brows a little lifted in the middle.
         look.oval(figure.EYE, (side * 28.0, up(-0.1)), (0.48, 0.58))
         look.stroke(brow, 0.3, (side * 17.0, up(0.3)), (side * 28.0, up(0.46)), (side * 40.0, up(0.1)))
-        look.stroke(brow, 0.62, (side * 14.0, up(1.65)), (side * 28.0, up(1.75)), (side * 45.0, up(1.15)))
+        look.stroke(brow, 0.55, (side * 14.0, up(1.98)), (side * 28.0, up(1.98)), (side * 46.0, up(1.6)))
     look.stroke(shadow, 0.55, (-7.0, up(0.2)), (-9.5, up(-1.3)))
     look.stroke(shadow, 0.5, (-11.0, up(-1.45)), (8.0, up(-1.5)), pointed=False)
     look.stroke(dress.lips, 0.45, (-22.0, up(-2.45)), (0.0, up(-2.75)), (24.0, up(-2.3)))
@@ -324,11 +343,11 @@ HAIR = curve(
         (0.0, 4.4, 0.05, -0.05, 0.05),
         (0.08, 4.32, 1.8, -1.9, 1.7),
         (0.18, 3.9, 3.0, -3.2, 2.85),
-        (0.31, 2.9, 3.75, -3.95, 3.7),
-        (0.48, 1.1, 3.9, -4.3, 4.05),
-        (0.66, -0.6, 3.85, -4.3, 4.15),
-        (0.82, -1.9, 3.4, -3.95, 3.85),
-        (1.0, -4.2, 2.4, -3.0, 3.1),
+        (0.31, 2.9, 3.65, -3.8, 3.7),
+        (0.48, 1.1, 3.8, -4.05, 4.05),
+        (0.66, -0.6, 3.8, -3.9, 4.1),
+        (0.82, -1.9, 3.4, -3.35, 3.75),
+        (1.0, -4.2, 2.4, -2.2, 2.8),
     ]
 )
 # Where his skin is free of hair, in degrees to the right and to the left of straight ahead, by the height
@@ -336,18 +355,18 @@ HAIR = curve(
 FREE = curve(
     [
         (-6.0, 200.0, 200.0),
-        (-4.15, 196.0, 196.0),
-        (-3.8, 128.0, 128.0),
+        (-3.85, 196.0, 196.0),
+        (-3.45, 130.0, 130.0),
         (-2.4, 116.0, 116.0),
         (-1.5, 106.0, 106.0),
         (0.7, 102.0, 102.0),
         (1.1, 76.0, 75.0),
-        (1.8, 68.0, 64.0),
-        (2.3, 60.0, 52.0),
-        (2.8, 54.0, 32.0),
-        (3.15, 46.0, 8.0),
-        (3.45, 34.0, -6.0),
-        (3.8, 12.0, -12.0),
+        (1.8, 70.0, 67.0),
+        (2.5, 62.0, 55.0),
+        (3.05, 55.0, 36.0),
+        (3.45, 46.0, 12.0),
+        (3.75, 32.0, -6.0),
+        (4.0, 10.0, -12.0),
         (6.0, -20.0, -20.0),
     ]
 )
@@ -373,24 +392,24 @@ def hair_laid():
     # In front it stands up from the forehead and leans forward and to his left.
     top = ramp(rest[..., 2], 2.3, 3.7)
     front = np.exp(-(((rest[..., 0] - 2.7) / 1.9) ** 2)) * np.exp(-(((rest[..., 1] - 0.5) / 2.4) ** 2)) * top
-    rest[..., 2] += 0.9 * front
-    rest[..., 0] += 0.4 * front
+    rest[..., 2] += 0.45 * front
+    rest[..., 0] += 0.1 * front
     return lambda stance: moved(rest + HEAD, stance["head"])
 
 
 # Locks that stand off the rest: where each leaves the hair, where its tip is, and half its thickness.
 LOCKS = (
-    ((1.1, -1.7, 3.9), (4.0, -0.5, 4.95), 1.0),
-    ((1.2, -0.5, 4.0), (4.4, 1.3, 5.1), 1.1),
-    ((1.2, 0.8, 3.9), (3.9, 3.0, 4.6), 1.1),
-    ((0.0, 1.0, 4.0), (2.2, 3.7, 4.0), 0.95),
+    ((0.6, -1.8, 3.7), (3.1, -0.9, 4.2), 0.9),
+    ((0.7, -0.6, 3.9), (3.45, 0.9, 4.3), 0.95),
+    ((0.6, 0.7, 3.9), (3.1, 2.5, 3.95), 0.95),
+    ((-0.2, 1.0, 3.9), (2.0, 3.5, 3.5), 0.9),
 )
 
 
 def lock_laid(root, tip, thick):
     t = np.linspace(0.0, 1.0, 14)[:, None]
     root, tip = np.array(root), np.array(tip)
-    line = root + (tip - root) * t + np.array((0.0, 0.0, 0.75)) * np.sin(math.pi * t) * (1.0 - 0.3 * t)
+    line = root + (tip - root) * t + np.array((0.0, 0.0, 0.5)) * np.sin(math.pi * t) * (1.0 - 0.3 * t)
     half = thick * np.sqrt(1.0 - t[:, 0] ** 2 * 0.985)
     rest = tube(line, half * 0.75, half)
     return lambda stance: moved(rest + HEAD, stance["head"])
@@ -427,7 +446,7 @@ def surfaces(dress, far="L"):
     """Every part of him. `far` is the side whose arm and leg are away from the camera."""
     shade, skin = figure.SHADE, dress.skin_line
     made = [
-        Surface("coat", "coat", dress.coat_line, shade["coat"], overshirt_look(dress), overshirt_laid()),
+        Surface("coat", "coat", dress.coat_line, shade["coat"], overshirt_look(dress), overshirt_laid(), turns_at=-0.05),
         Surface("shirt", "shirt", SHIRT_LINE, 0.88, shirt_look(dress), shirt_laid(), turns_at=-0.1),
         Surface("collar", "collar", dress.coat_line, shade["coat"], Cloth(toned(dress.coat, 1.08), 5.0, 14.0), collar_laid(), turns_at=-0.1),
         Surface("neck", "neck", skin, 1.0, Cloth(toned(dress.skin, 0.88), 6.0, 6.0), neck_laid()),

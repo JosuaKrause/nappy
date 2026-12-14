@@ -29,28 +29,38 @@ import father_figure
 # middle of his ground.
 MEASURES = {
     "HER_SIZE": 0.95,
-    "SET_BACK": 0.8,
+    "SET_BACK": 1.1,
     "HIP_WIDE": 2.15,
     "FEET_WIDE": 2.0,
     "NAPE": 33.0,
     "SKULL": 35.6,
-    "SHOULDER": Vector((-0.4, 4.9, 31.2)),
-    "SLEEVE_ROOT": Vector((-0.4, 2.2, 32.4)),
+    "SHOULDER": Vector((-0.1, 4.9, 31.2)),
+    "SLEEVE_ROOT": Vector((-0.2, 2.2, 32.4)),
     "UPPER_ARM": 6.9,
     "FORE_ARM": 7.4,
     "GRIP_APART": 4.3,
 }
-WIDER = {"front": ((20, 54), (10, 48)), "back": ((20, 54), (10, 48))}
-# What of her steps is changed for him, by gait and column.
-STEPS = {"walk": {}, "run": {}}
+CANVAS = {
+    "side": ((36, 46), (18, 44)),
+    "front_diagonal": ((30, 50), (15, 44)),
+    "front": ((16, 50), (8, 44)),
+    "back_diagonal": ((30, 50), (15, 44)),
+    "back": ((16, 50), (8, 44)),
+}
+CANVAS |= {f"{view}_west": CANVAS[view] for view in ("side", "front_diagonal", "back_diagonal")}
+# What his steps add to hers, in degrees, by gait and column: he stands straighter, and his knee gives a little
+# more as his weight comes down on it.
+WEIGHT = [0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+STEPS = {"stand": {"lean": [-2.5]}, "walk": {"lean": [-2.5] * 8, "knee": WEIGHT}, "run": {"lean": [-3.0] * 8, "knee": WEIGHT}}
 
 
 class Gait(mother.Gait):
-    """Her cycle with his changes."""
+    """Her cycle with what his adds to it."""
 
     def __init__(self, path):
         super().__init__(path)
-        self.table |= STEPS.get(path.stem, {})
+        for column, added in STEPS.get(path.stem, {}).items():
+            self.table[column] = [hers + his for hers, his in zip(self.table[column], added, strict=True)]
 
 
 def replace(module, values):
@@ -63,5 +73,5 @@ def replace(module, values):
 
 if __name__ == "__main__":
     replace(figure, father_figure.SHAPES | {"MOTHER": father_figure.FATHER, "surfaces": father_figure.surfaces})
-    replace(mother, MEASURES | {"HER_CANVAS": mother.HER_CANVAS | WIDER, "Gait": Gait, "__doc__": __doc__})
+    replace(mother, MEASURES | {"HER_CANVAS": CANVAS, "Gait": Gait, "__doc__": __doc__})
     mother.main()
