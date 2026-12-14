@@ -1,10 +1,12 @@
 class_name EventDrawer
 extends RefCounted
-## What an event's look paints its pictures through: one call per picture of the `events` atlas
-## group, told which canvas, which picture and where. `stand()` stands a picture on its foot (a
+## What an event's look paints its pictures through: one call per picture, told which canvas, which
+## picture and where. The pictures are the `events` atlas group's, and the `buildings` group's where a
+## fire burns behind what stands out from a wall (a fire escape, a portico). `stand()` stands a picture on its foot (a
 ## figure, a vehicle, a segment or an end post of a spread, a café table, a flame);
 ## `paint()` lays one into a rectangle (a wide scene's contact shadow, a checkpoint's gate and hut);
-## `paint_band()` lays the part of a wide scene that falls in one slice's band; and `scenery()`
+## `paint_band()` lays the part of a wide scene that falls in one slice's band; `paint_faded()` lays a
+## part of one that fades toward an edge (the smoke of a burning building); and `scenery()`
 ## builds the retained layers of a partly animated picture: the scenery that stands behind one slice
 ## of a crash or a burst main, or a figure whose idle frame moves part of it. The events'
 ## surroundings make one over their atlas (`EventSurroundings.drawer()`) and every instance the
@@ -47,6 +49,21 @@ func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) 
 	var texels := texture.get_size() / whole.size
 	canvas.draw_texture_rect_region(texture, band,
 			Rect2((band.position - whole.position) * texels, band.size * texels))
+
+## Lays on `canvas` the part of `picture` inside `outline` when the whole picture fills `whole`, all in
+## `canvas`'s own space, at `shares` of its own strength at each corner of `outline` and evenly in
+## between: a picture that fades toward an edge that is not upright.
+func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: PackedVector2Array,
+		shares: PackedFloat32Array) -> void:
+	var texture := EventPictures.drawn(_atlas, picture)
+	var texels := texture.region.size / whole.size
+	var page := texture.atlas.get_size()
+	var on_the_page := PackedVector2Array()
+	var colours := PackedColorArray()
+	for i in outline.size():
+		on_the_page.append((texture.region.position + (outline[i] - whole.position) * texels) / page)
+		colours.append(Color(1.0, 1.0, 1.0, shares[i]))
+	canvas.draw_polygon(outline, colours, on_the_page, texture.atlas)
 
 ## The retained layers of a partly animated `picture` (`EventScenery`): the part of every span of
 ## it inside `band` (no area for all of it) when the whole picture is `extent` standing on

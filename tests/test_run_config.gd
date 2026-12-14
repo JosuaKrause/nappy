@@ -34,6 +34,7 @@ const FORCED_WITHIN := 6.0
 func run(t: TestRunner) -> void:
 	_test_a_release_build_reads_no_command_line_flag(t)
 	_test_a_debug_build_reads_them(t)
+	_test_tasks_starts_the_run_with_that_many_tasks(t)
 	_test_a_release_page_opens_the_bundle_only_with_debug(t)
 	_test_the_polygon_shadows_switch_reads_like_the_frame_record(t)
 	_test_a_resolved_config_cannot_change(t)
@@ -100,6 +101,23 @@ func _test_a_debug_build_reads_them(t: TestRunner) -> void:
 			and debug.escape_bag() == "B",
 			"and every other flag given is read")
 	t.check(debug.dev_flag_words().size() == 13, "the words themselves are kept, all of them")
+
+## `--tasks N` reaches the run's configuration on a debug build and not on a release one, `0` is a
+## count of its own, and a value that is not a whole number from 0 to 8 is refused with the flag's
+## own warning and read as "not given", never clamped into range.
+func _test_tasks_starts_the_run_with_that_many_tasks(t: TestRunner) -> void:
+	for count: int in [0, 3, DevFlags.MOST_TASKS]:
+		t.check(_tasks(["--tasks", str(count)], true) == count,
+				"a debug build starts the run with --tasks %d counted" % count)
+	t.check(_tasks([], true) == -1, "no flag is the run's own count")
+	t.check(_tasks(["--tasks", "3"], false) == -1, "a release build reads no --tasks")
+	for refused: String in ["9", "-1", "x", "", "3.5", "100"]:
+		t.check(_tasks(["--tasks", refused], true) == -1,
+				"--tasks '%s' is refused and read as not given, not clamped" % refused)
+
+## The count of tasks a config parsed from `words` starts the run with, `-1` for none.
+func _tasks(words: Array, debug_build: bool) -> int:
+	return RunConfig.parse(_words(words), "", debug_build).tasks_override()
 
 ## The release-safe bundle answers to a release page only once it asked `?debug=1`; using one of its
 ## parameters is what keeps that page off the save.

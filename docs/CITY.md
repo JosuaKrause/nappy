@@ -3024,7 +3024,7 @@ Top-down camera with a fake vertical extrusion:
   is nothing left to swing. Three directions plus a mirror covers all eight: side, front,
   back.
 - Anything whose *size* carries meaning is drawn at that size rather than at the art's own.
-  A fire's flames scale with what it is currently emitting, and a blocking object is drawn
+  The stairwell fire's flames scale with what it is currently emitting, and a blocking object is drawn
   by repeating a segment across exactly the width it obstructs — so what is on screen is
   what is in the way. **The catalogue states the same rule from the other end**: an event that
   stands still is *solid at the width it is drawn*. See `docs/EVENTS.md`, "Solid things are solid".
