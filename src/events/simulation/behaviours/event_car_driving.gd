@@ -262,6 +262,10 @@ func will_strike(her: Vector2) -> bool:
 ##   and that is decided from `Tuning.CAR_JUNCTION_SIGHT` short of the box, wherever she waits along
 ##   that zebra, rather than from the zebra's own sight circle.
 ##
+## **A car whose nose is already in the box when she waits at the far zebra has no line**: it clears
+## the box (`INF`) instead of standing in it, and asks again once it is out. Her standing in its
+## own lane ahead still holds it, as the body check does (`check()`).
+##
 ## Only on its route and along a street's own axis, which is every route a patrol drives, and only
 ## on a map laid out on the street lattice (`WorldMap.has_street_lattice()`).
 func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
@@ -303,12 +307,16 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 		var edge := GiveWay.zebra_edge_ahead(_map, at, vertical, direction, _where.at())
 		if edge < INF:
 			var to_the_paint := (edge - along) * direction
-			# A zebra on the far side of the box ahead would stand the car inside the box, where the
-			# crossing traffic — which cannot see a patrol car's body — drives through it; so it holds
-			# at the box's entry line instead. A car whose nose is already in the box has committed,
-			# and stands short of the paint.
-			if to_the_box >= 0.0 and GiveWay.lies_past_the_box(edge, near, direction):
-				room = minf(room, box_line)
+			# A zebra on the far side of the box would stand the car inside the box, where the
+			# crossing traffic — which cannot see a patrol car's body — drives through it. Short of
+			# the box it holds at the box's entry line instead. **With its nose already in the box
+			# it has no line for that zebra**: it drives on until it is out, since a car standing
+			# inside the box is what the box rule forbids, and the next line is asked afresh from
+			# the far side. It never drives into her to do it: a car she stands in the lane of
+			# stays standing for her (`check()`), whatever line it has.
+			if GiveWay.lies_past_the_box(edge, near, direction):
+				if to_the_box >= 0.0:
+					room = minf(room, box_line)
 			elif to_the_paint - nose >= 0.0:
 				room = minf(room, GiveWay.stop_line(to_the_paint))
 	return room

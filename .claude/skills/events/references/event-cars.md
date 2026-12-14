@@ -22,8 +22,10 @@ stays the safe way over, and **never inside a junction box**: for a zebra beyond
 the box's entry line, since the crossing traffic cannot see its body. **Decide that before the nose
 reaches the box**, from the box's own sight and wherever she waits along that zebra: a car that
 looks for the far zebra through the zebra's own sight circle (`Tuning.CAR_ZEBRA_SIGHT`) sees her
-standing out on its second tile only once its nose is in the box, counts itself committed, and
-stands there.
+standing out on its second tile only once its nose is in the box, and would stand there. **A car
+already in the box when she comes to the far zebra, with her off its lane, clears it**: it has no
+line for that zebra and drives out, as the crowd's committed cars do. Her standing in its lane
+ahead still holds it, in the box, until she leaves it.
 
 ## Seven traps
 

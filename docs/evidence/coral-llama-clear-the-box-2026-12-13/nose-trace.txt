@@ -1,0 +1,13 @@
+tests/one_box_street.gd, a patrol car driving east, nose 40px into the box at 0s; her at the far zebra's second tile (the one further along its way).
+
+BEFORE the change (main):
+her  96px out of the lane at the far zebra; nose, px past the box's near edge at 0s..6s: 40 114 114 114 114 114 114
+her  64px out of the lane at the far zebra; nose, px past the box's near edge at 0s..6s: 40 114 114 114 114 114 114
+her   0px out of the lane at the far zebra; nose, px past the box's near edge at 0s..6s: 40 40 40 40 40 40 40
+
+AFTER the change:
+her  96px out of the lane at the far zebra; nose, px past the box's near edge at 0s..6s: 40 114 188 262 336 410 484
+her  64px out of the lane at the far zebra; nose, px past the box's near edge at 0s..6s: 40 114 188 262 336 410 484
+her   0px out of the lane at the far zebra; nose, px past the box's near edge at 0s..6s: 40 40 40 40 40 40 40
+
+The box is 192px deep: a nose past 192 is out of it, and a nose of 114 is 78px short of the far edge.
