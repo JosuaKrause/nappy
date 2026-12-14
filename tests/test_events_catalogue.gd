@@ -66,7 +66,7 @@ func run(t: TestRunner) -> void:
 ## way, and each charger that waits for her warns for its warning, notices her within its factor
 ## of the radius it is written with, and keeps as much field past its notice as it had, so she
 ## still feels it before it notices her. A hunting van's notice for the men it lets out, and the
-## investigating patrol car's for its policeman, are drawn at the same factor and never past
+## investigating patrol car's for its man, are drawn at the same factor and never past
 ## their own field. Made at the shipped timing, a catalogue builds the rows as the shipped one
 ## does.
 func _test_every_charger_is_built_from_the_runs_charger_timing(t: TestRunner) -> void:
@@ -136,7 +136,7 @@ func _test_every_timing_the_flag_accepts_keeps_every_row_fair(t: TestRunner) -> 
 
 ## Each charger's `[waits for her, written notice, notice_within, heard_within, warns_for]` as the
 ## catalogue `rows` builds it: the three that wait for her, a hunting van that lets its men out
-## once it notices her, and an investigating patrol car that lets its policeman out.
+## once it notices her, and an investigating patrol car that lets its man out.
 static func _chargers_of(rows: EventCatalogue) -> Dictionary:
 	var dog := rows.by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY + 1)
 	var robber := rows.by_id("alley_robbery")
