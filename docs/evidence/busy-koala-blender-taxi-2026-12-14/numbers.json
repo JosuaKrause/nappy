@@ -1,0 +1,166 @@
+{
+ "size of the drawing": {
+  "east": {
+   "today": [
+    48,
+    28
+   ],
+   "the taxi": [
+    48,
+    29
+   ]
+  },
+  "south-east": {
+   "today": [
+    48,
+    35
+   ],
+   "the taxi": [
+    48,
+    35
+   ]
+  },
+  "south": {
+   "today": [
+    26,
+    35
+   ],
+   "the taxi": [
+    26,
+    35
+   ]
+  },
+  "south-west": {
+   "today": [
+    48,
+    35
+   ],
+   "the taxi": [
+    48,
+    35
+   ]
+  },
+  "west": {
+   "today": [
+    48,
+    28
+   ],
+   "the taxi": [
+    48,
+    29
+   ]
+  },
+  "north-west": {
+   "today": [
+    48,
+    35
+   ],
+   "the taxi": [
+    48,
+    35
+   ]
+  },
+  "north": {
+   "today": [
+    26,
+    35
+   ],
+   "the taxi": [
+    26,
+    35
+   ]
+  },
+  "north-east": {
+   "today": [
+    48,
+    35
+   ],
+   "the taxi": [
+    48,
+    35
+   ]
+  }
+ },
+ "pixels a mirrored picture gets wrong": {
+  "west": "9 of 1147, by 65 at most",
+  "south-west": "0 of 1100, by 19 at most",
+  "north-west": "1 of 1086, by 25 at most"
+ },
+ "what would change": {
+  "on the crowd's wheels": {
+   "east": "0 of 1147, by 11 at most",
+   "south-east": "0 of 1100, by 12 at most",
+   "south": "17 of 856, by 102 at most",
+   "south-west": "0 of 1100, by 12 at most",
+   "west": "0 of 1147, by 11 at most",
+   "north-west": "0 of 1084, by 12 at most",
+   "north": "19 of 852, by 102 at most",
+   "north-east": "0 of 1084, by 12 at most"
+  },
+  "over the crowd's shadow": {
+   "east": "17 pixels",
+   "south-east": "10 pixels",
+   "south": "11 pixels",
+   "south-west": "19 pixels",
+   "west": "16 pixels",
+   "north-west": "10 pixels",
+   "north": "13 pixels",
+   "north-east": "19 pixels"
+  }
+ },
+ "road showing inside the car": {
+  "at rest": 0.843,
+  "risen": 0.843
+ },
+ "pictures": {
+  "bodies": {
+   "pictures": 5,
+   "KiB in memory": 34,
+   "KiB as files": 11.4
+  },
+  "trims": {
+   "pictures": 5,
+   "KiB in memory": 34,
+   "KiB as files": 9.5
+  },
+  "wheels, in three steps": {
+   "pictures": 11,
+   "KiB in memory": 81,
+   "KiB as files": 9.3
+  },
+  "long shadows": {
+   "pictures": 8,
+   "KiB in memory": 52,
+   "KiB as files": 6.3
+  },
+  "the sign alone, if it is lit at dusk": {
+   "pictures": 5,
+   "KiB in memory": 34,
+   "KiB as files": 2.1
+  }
+ },
+ "contrast of the sign to the paint under it": {
+  "by day": 2.02,
+  "at dusk, a picture like the rest": 1.77,
+  "at dusk, lit": 6.02
+ },
+ "contrast of the paint to the road": {
+  "by day": 4.11,
+  "at dusk": 2.24
+ },
+ "contrast of the amber mark to the paint": 1.19,
+ "contrast of the orange rim, at its purest, to the paint": 1.32,
+ "brightness at dusk, of 1": {
+  "the amber mark": 0.13,
+  "the sign, a picture like the rest": 0.23,
+  "the sign, lit": 0.9
+ },
+ "driving.webp": {
+  "pixels a second": {
+   "east": 129.4,
+   "south-west": 61.0,
+   "north-east": 61.0
+  },
+  "seconds": 2.97
+ }
+}
