@@ -1,9 +1,10 @@
 """Shows the modelled cars that shut a street beside today's, and shutting one.
 
-    uv run python compose.py --crash DIR --burnt DIR --today DIR --out DIR
+    uv run python compose.py --crash DIR --burnt DIR --first DIR --today DIR --out DIR
 
 Run from the repository root. `--crash` and `--burnt` hold what `crashed_cars.py` and `burnt_out_cars.py` wrote,
-`--today` today's drawings as `tools/svg-preview.sh --scale 1` writes them (the README names them). A scene is put
+`--first` what `burnt_out_cars.py` wrote in the first pass, whose roofs are compared, and `--today` today's drawings as
+`tools/svg-preview.sh --scale 1` writes them (the README has both commands). A scene is put
 together at two pixels for each pixel of a picture, the size on screen, and enlarged from there in hard pixels. Only
 the two `render-*.png` are finer than the game draws, and say so.
 
@@ -37,7 +38,7 @@ WORDS = {
     "shut": "roof sagging, all shut",
     "hood": "burned from the engine",
     "trunk": "a door gone, the trunk open",
-    "rusted": "rusted through, roof down",
+    "rusted": "rusted through, roof fallen in",
 }
 STREET, BLOCK, LIE, APART = 6 * TILE, 8 * TILE, 80, 48
 PANELS, STEAM = 9, 1200  # a closed mouth's panels, and how long one picture of steam stands, in ms
@@ -85,9 +86,8 @@ class Today:
 class Modelled(Today):
     """The Blender cars. A wreck is one of four kinds; the crash has one of two pictures of steam over it."""
 
-    name = "New"
-
-    def __init__(self, crash, burnt):
+    def __init__(self, crash, burnt, name="New"):
+        self.name = name
         self.crash, self.burnt = crash, burnt
         self.reports = {folder: json.loads((folder / "report.json").read_text()) for folder in (crash, burnt)}
 
@@ -139,7 +139,7 @@ def beside(path, title, rows, times=5):
     page, pen = titled(
         (wide, head + sum(tall)),
         title,
-        "Ten times the game's size, in its own pixels, and under each the size on screen.",
+        f"{times * ZOOM} times the game's size, in its own pixels, and under each the size on screen.",
     )
     y = head
     for (cell, cells), high in zip(rows, tall, strict=True):
@@ -415,16 +415,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--crash", type=Path, required=True, help="what crashed_cars.py wrote")
     parser.add_argument("--burnt", type=Path, required=True, help="what burnt_out_cars.py wrote")
+    parser.add_argument("--first", type=Path, required=True, help="what burnt_out_cars.py wrote in the first pass")
     parser.add_argument("--today", type=Path, required=True, help="today's drawings at 1x")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     options = parser.parse_args()
     out = options.out
     out.mkdir(parents=True, exist_ok=True)
     today, new = Today(options.today), Modelled(options.crash, options.burnt)
+    first = Modelled(options.crash, options.first, "First pass")
 
     for file, name, cell, title in (
-        ("crash-across", CRASH, (84, 54), "The two crashed cars across the picture, today | new"),
-        ("crash-down", DOWN, (48, 94), "The same down the picture, today | new"),
+        ("crash-across-2", CRASH, (84, 54), "The two crashed cars across the picture, today | new"),
+        ("crash-down-2", DOWN, (48, 94), "The same down the picture, today | new"),
     ):
         beside(out / f"{file}.png", title, [(cell, [(whose.name, whose, name, None) for whose in (today, new)])])
     side = [
@@ -432,27 +434,41 @@ def main():
         for pair in (KINDS[:2], KINDS[2:])
     ]
     beside(
-        out / "burnt-side.png", "The burnt-out cars from the side, today | four new", [((54, 44), row) for row in side]
+        out / "burnt-side-2.png",
+        "The burnt-out cars from the side, today | four new",
+        [((54, 44), row) for row in side],
     )
     ends = [("Today", today, END, None)] + [(f"New, {WORDS[kind]}", new, END, kind) for kind in KINDS]
-    beside(out / "burnt-end.png", "The same four from an end, today | new", [((36, 56), ends)])
+    beside(out / "burnt-end-2.png", "The same four from an end, today | new", [((36, 56), ends)])
+    roofs = [
+        (
+            cell,
+            [
+                (f"{whose.name}, {WORDS[kind]}", whose, name, kind)
+                for kind in ("shut", "rusted")
+                for whose in (first, new)
+            ],
+        )
+        for cell, name in (((54, 44), SIDE), ((54, 56), END))
+    ]
+    beside(out / "burnt-roofs.png", "The two roofs, the first pass | new", roofs, 4)
 
     words = "shutting a street a block long, at the size on screen"
     made = closed_north_south(options.today, new)
-    by_day_and_dusk(out / "crash-street-north-south.png", f"The crash {words}", made, False)
+    by_day_and_dusk(out / "crash-street-north-south-2.png", f"The crash {words}", made, False)
     made = closed_east_west(options.today, new)
-    by_day_and_dusk(out / "crash-street-east-west.png", f"The crash {words}", made, True)
+    by_day_and_dusk(out / "crash-street-east-west-2.png", f"The crash {words}", made, True)
     words = "Four burnt-out cars sealing a street, at the size on screen"
-    by_day_and_dusk(out / "burnt-street-north-south.png", words, sealed_north_south(options.today, new), False)
-    by_day_and_dusk(out / "burnt-street-east-west.png", words, sealed_east_west(options.today, new), False)
+    by_day_and_dusk(out / "burnt-street-north-south-2.png", words, sealed_north_south(options.today, new), False)
+    by_day_and_dusk(out / "burnt-street-east-west-2.png", words, sealed_east_west(options.today, new), False)
 
     title = "The model's render: {} times finer than the game, which never draws this"
     views = ((CRASH, "across"), (DOWN, "down the picture"))
     cells = [(word, new.picture(name, None, 0, "large"), 1) for name, word in views]
-    render(out / "render-crash.png", title.format("ten"), cells, 2, (82, 86))
+    render(out / "render-crash-2.png", title.format("ten"), cells, 2, (82, 86))
     cells = [(WORDS[kind], new.picture(name, kind, 0, "large"), 0) for name in (SIDE, END) for kind in KINDS]
-    render(out / "render-burnt.png", title.format("ten"), cells, 4, (50, 48))
-    steaming(out / "steam.webp", today, new)
+    render(out / "render-burnt-2.png", title.format("ten"), cells, 4, (50, 48))
+    steaming(out / "steam-2.webp", today, new)
     (out / "numbers.json").write_text(json.dumps(measured(today, new), indent=1) + "\n", encoding="utf-8")
 
 

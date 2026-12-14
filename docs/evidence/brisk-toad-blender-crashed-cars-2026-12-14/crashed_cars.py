@@ -27,6 +27,9 @@ from wrecks import BAY, LEFT, RIGHT, Pieces, Studio, Wreck, car, eased, flat, ro
 RED, BLUE = "a8503f", "5d6f8a"
 DARK, GLINT, SPLINTER, CAP = "3a3436", "cfe3ea", "bfe0ea", "9aa4ac"
 STEAM, STEAM_LINE = "e6e3dd", "8f8a84"
+HOOD, UNDER = "c26552", "63383a"
+# Where the red hood's corner is folded over: from where to where, across it and up it, and how far.
+FOLD_FROM, FOLD_TO, FOLDED_BY = (7.4, 10.0), (15.2, 4.2), 158.0
 BAY_BLACK, ROOM = "221f26", "2b2932"
 
 # Name: (heading, canvas width, canvas height, rows up to the ground under the middle of the scene). The widths are
@@ -128,16 +131,35 @@ def red_car():
     def hood(u, v):
         """Hinged at the windshield, sprung open, and bent where it buckled: `u` across it, `v` from the hinge."""
         steep, knee = math.radians(74.0), 0.6
-        first, then = min(v, knee) * 10.0, max(0.0, v - knee) * 10.0
-        rise = math.radians(34.0 + 12.0 * u)
+        first, then = min(v, knee) * 11.0, max(0.0, v - knee) * 11.0
+        rise = math.radians(58.0 + 6.0 * u)
         along = first * math.cos(steep) + then * math.cos(rise)
         up = first * math.sin(steep) + then * math.sin(rise)
         across = -7.6 + 15.2 * u
         twist = (u - 0.5) * 2.2 * v
         ripple = rough((across, v * 10.0, 0.0), 4.5, 3)
-        return 12.7 + along - twist * 0.6, across * (1.0 - 0.06 * v), 10.6 + up - twist + ripple.z * 0.7 * v
+        torn = 3.0 * (1.0 - u)
+        return 12.7 + along - twist * 0.6, across * (1.0 - 0.06 * v), 10.6 + torn + up - twist + ripple.z * 0.7 * v
 
-    made.sheet("body.hood", 6, 6, hood, made.the("body").data.materials[0], 0.45)
+    def peeled(u, v):
+        """The same, its corner over the right wheel torn loose and folded back, so that its black underside shows."""
+        # Across the hood and up it, in pixels; the fold runs from one edge to the other.
+        spot, start, way = Vector((15.2 * u, 10.0 * v)), Vector(FOLD_FROM), Vector(FOLD_TO) - Vector(FOLD_FROM)
+        out = Vector((-way.y, way.x)).normalized()
+        past = (spot - start).dot(out)
+        if past <= 0.0:
+            return Vector(hood(u, v))
+        crease = spot - out * past
+        at = Vector(hood(crease.x / 15.2, crease.y / 10.0))
+        on = Vector(hood(crease.x / 15.2 + 0.02 * out.x / 1.52, crease.y / 10.0 + 0.02 * out.y))
+        on = (on - at).normalized()
+        along = Vector(hood(crease.x / 15.2 + 0.02 * way.x / 15.2, crease.y / 10.0 + 0.02 * way.y / 10.0)) - at
+        off = along.cross(on).normalized()
+        off = off if off.x < 0.0 else -off
+        turn = math.radians(FOLDED_BY)
+        return at + (on * math.cos(turn) + off * math.sin(turn)) * past
+
+    made.sheet("body.hood", 48, 48, peeled, car.material("hood", HOOD), 0.45, back=car.material("under", UNDER))
     return made
 
 

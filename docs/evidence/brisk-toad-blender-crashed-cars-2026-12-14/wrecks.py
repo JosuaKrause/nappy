@@ -70,9 +70,10 @@ def flat(code):
     return car.material(code, code, flat=True)
 
 
-def blended(name, base, other, way, seed, size=9.0):
-    """A material of flat steps of two colors: `other` takes over from `base` toward one end of the car, along a ragged
-    edge. `way` is how fast it does along each axis, and from where: (x, y, z, start)."""
+def blended(name, base, other, way, seed, size=9.0, heart=None):
+    """A material of flat steps of two colors with one ragged edge between them. `other` takes over from `base` toward
+    one end of the car, and `way` is how fast it does along each axis, and from where: (x, y, z, start). With a `heart`,
+    a spot in the car, `other` lies round that spot, and `way` is how fast it ends along each axis, and how far out."""
     made = car.material(name, base)
     nodes, links = made.node_tree.nodes, made.node_tree.links
     glow = next(node for node in nodes if node.type == "EMISSION")
@@ -83,9 +84,21 @@ def blended(name, base, other, way, seed, size=9.0):
     links.new(place.outputs["Object"], shift.inputs[0])
     links.new(shift.outputs["Vector"], cloud.inputs["Vector"])
     along, both, over = (nodes.new(f"ShaderNode{kind}") for kind in ("VectorMath", "Math", "Math"))
-    along.operation, along.inputs[1].default_value = "DOT_PRODUCT", way[:3]
-    links.new(place.outputs["Object"], along.inputs[0])
-    links.new(along.outputs["Value"], both.inputs[0])
+    if heart:
+        off, wide, less = (nodes.new(f"ShaderNode{kind}") for kind in ("VectorMath", "VectorMath", "Math"))
+        off.operation, off.inputs[1].default_value = "SUBTRACT", heart
+        wide.operation, wide.inputs[1].default_value = "MULTIPLY", way[:3]
+        along.operation = "LENGTH"
+        links.new(place.outputs["Object"], off.inputs[0])
+        links.new(off.outputs["Vector"], wide.inputs[0])
+        links.new(wide.outputs["Vector"], along.inputs[0])
+        less.operation, less.inputs[0].default_value = "SUBTRACT", 0.0
+        links.new(along.outputs["Value"], less.inputs[1])
+        links.new(less.outputs[0], both.inputs[0])
+    else:
+        along.operation, along.inputs[1].default_value = "DOT_PRODUCT", way[:3]
+        links.new(place.outputs["Object"], along.inputs[0])
+        links.new(along.outputs["Value"], both.inputs[0])
     links.new(cloud.outputs[0], both.inputs[1])
     over.operation, over.inputs[1].default_value = "GREATER_THAN", way[3]
     links.new(both.outputs[0], over.inputs[0])
@@ -172,19 +185,36 @@ class Pieces:
             faces += [tuple(range(sides)), tuple(range((count - 1) * sides, count * sides))]
         return self.add(name, points, faces, stuff)
 
-    def sheet(self, name, across, along, place, stuff, thick=0.5, lined=True):
-        """A piece of bent sheet of `across` by `along` fields; `place(u, v)` gives its points, u and v from 0 to 1."""
+    def sheet(self, name, across, along, place, stuff, thick=0.5, lined=True, back=None):
+        """A piece of bent sheet of `across` by `along` fields; `place(u, v)` gives its points, u and v from 0 to 1.
+        `back` is what its underside wears, where that differs."""
         row = along + 1
         top = [Vector(place(u / across, v / along)) for u in range(across + 1) for v in range(row)]
         under, faces = len(top), []
-        for u in range(across):
-            for v in range(along):
-                for a in (u * row + v, u * row + v + under):
+        for below in (0, under):
+            for u in range(across):
+                for v in range(along):
+                    a = u * row + v + below
                     faces += [(a, a + row, a + row + 1), (a, a + row + 1, a + 1)]
+        under_first = len(faces) // 2
         rim = [*range(row), *(u * row + along for u in range(1, across + 1))]
         rim += [*(across * row + v for v in range(along - 1, -1, -1)), *(u * row for u in range(across - 1, 0, -1))]
         faces += [(a, b, b + under, a + under) for a, b in zip(rim, rim[1:] + rim[:1], strict=True)]
-        return self.add(name, top + [p - Vector((0.0, 0.0, thick)) for p in top], faces, stuff, lined)
+
+        def out(u, v):
+            """The way out of the sheet's upper side at one of its points."""
+            over = top[min(u + 1, across) * row + v] - top[max(u - 1, 0) * row + v]
+            on = top[u * row + min(v + 1, along)] - top[u * row + max(v - 1, 0)]
+            return on.cross(over).normalized()
+
+        side = math.copysign(thick, out(across // 2, 0).z)
+        beneath = [top[u * row + v] - out(u, v) * side for u in range(across + 1) for v in range(row)]
+        made = self.add(name, top + beneath, faces, stuff, lined)
+        if back:
+            made.data.materials.append(back)
+            for face in made.data.polygons[under_first : 2 * under_first]:
+                face.material_index = 1
+        return made
 
     def lean(self, name, y, half, foot, top, deep, stuff):
         """An upholstered back, from its foot to its top, each along the car and up."""
