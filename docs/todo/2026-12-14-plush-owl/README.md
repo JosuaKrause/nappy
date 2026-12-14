@@ -16,4 +16,4 @@ priority: next
 
 **What is left here:** the rule in **illustrated-png**, the skill for a picture rendered from a model ("Rendered from a model"): the script compares the mirrored view with the true one, and the family is mirrored only where they are the same.
 
-**Proposed, not asked for:** the band `next`; that a model that is the same on both sides stays mirrored, since eight views cost more room on an atlas page than five; and the comparison in the script.
+**Proposed, not asked for:** the band `next`; that a model that is the same on both sides stays mirrored, the stroller included, since eight views cost more room on an atlas page than five; and the comparison in the script.

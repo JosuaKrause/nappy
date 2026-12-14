@@ -54,4 +54,4 @@
 
 2. **Read as:** (the assistant's interpretation, not the player's words)
 
-   A modelled picture is mirrored only where the mirrored one is the same picture as a true render. The mother, with her asymmetric hair, is rendered in all eight directions, and so is every shadow, since shadows fall south-west whatever the figure faces. The modelled cars and pedestrians are the same on both sides and lit from the front, so their mirrored views hold until one carries something one-sided.
+   A modelled picture is mirrored only where the mirrored one is the same picture as a true render. The mother, with her asymmetric hair, is rendered in all eight directions, and so is every shadow, since shadows fall south-west whatever the figure faces. The modelled cars are the same on both sides and lit from neither, so their mirrored views hold. The modelled pedestrians are lit the same way; whether anything on them is one-sided is still to be looked at.
