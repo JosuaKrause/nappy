@@ -40,7 +40,7 @@ const CAMERA_LOOK_AHEAD_EASE := 3.0
 ## The authoring SVG behind each name lives under `art/`, which the engine ignores, so there is
 ## nothing to load here even by accident. Each direction has contact A, feet together C, then the
 ## opposite contact B.
-## The escape scene's rig — the baby in her arms, no pram. Selected in place of the sets above
+## The escape scene's rig — the baby in her arms, no pram. Drawn in place of `PushingFigure`'s
 ## whenever the baby is in her arms; see `_carrying_source()`.
 const MOTHER_CARRYING_FRONT: Array[String] = [
 	"rig/mother_carrying_front_a",
@@ -63,7 +63,7 @@ const MOTHER_CARRYING_BACK_DIAGONAL: Array[String] = [
 	"rig/mother_carrying_back_diagonal_c",
 	"rig/mother_carrying_back_diagonal_b"]
 
-## The escape scene's rig — the baby in his arms, no pram. Selected in place of the sets above
+## The escape scene's rig — the baby in his arms, no pram. Drawn in place of `PushingFigure`'s
 ## whenever the baby is in his arms.
 const FATHER_CARRYING_FRONT: Array[String] = [
 	"rig/father_carrying_front_a",
@@ -961,7 +961,8 @@ func baby_cue_lift() -> float:
 		return FIGURE_HEIGHT + (BABY_CUE_LIFT - PRAM_ART_HEIGHT) + pram_draw_offset().y
 	return BABY_CUE_LIFT
 
-## How tall the pram's own art is, in px, from its ground point; what `BABY_CUE_LIFT` clears.
+## How tall the cue takes the pram's own art to be, in px, from its ground point; what `BABY_CUE_LIFT`
+## clears. The top of the hood is 32 to 34px up, by the view, so the cue floats just over it.
 const PRAM_ART_HEIGHT := 30.0
 
 ## How tall she is, in px, from the ground point her sprite is anchored at. Only the cue above the
