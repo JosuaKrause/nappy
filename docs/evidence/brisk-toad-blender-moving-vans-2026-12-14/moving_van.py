@@ -46,7 +46,7 @@ NOSE, CAB_REAR = 26.2, 14.7
 WAIST, HOOD, COWL, CAB_TOP, CAB_ROOF = 8.0, (25.6, 12.6), (22.5, 14.0), (20.3, 20.4), 21.2
 WHEEL, AXLES = 4.6, (20.4, 0.6, -9.6)
 FACE = 12.9  # how far from the middle the face of a tire is
-AJAR = math.radians(13.0)  # how far a rear door stands off the side it is folded back to
+AJAR = math.radians(9.5)  # how far a rear door stands off the side it is folded back to
 RAMP_HALF, PLANK = 10.4, 0.9
 
 # From `art/events/moving_van*.svg`.
@@ -225,7 +225,7 @@ def doors(made):
     """The two rear doors, folded back along the sides, and the side door, folded forward flat."""
     for side in (RIGHT, LEFT):
         way, out = (math.cos(AJAR), side * math.sin(AJAR)), (-math.sin(AJAR), side * math.cos(AJAR))
-        leaf(made, "rear_door", (REAR + 0.2, side * (HALF + 0.3)), way, out, 11.8, (DECK, CEILING + 0.4), (8.6,))
+        leaf(made, "rear_door", (REAR + 0.2, side * (HALF + 0.3)), way, out, 11.8, (DECK, CEILING), (8.6,))
     hinge = (SIDE_DOOR[1] + 0.2, HALF + 0.15)
     leaf(made, "side_door", hinge, (1.0, 0.0), (0.0, 1.0), 7.9, (DECK + 0.2, CEILING - 0.8), (5.6,))
 
