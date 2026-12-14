@@ -36,7 +36,7 @@ edge is 6px inside the lot. A still is one frame; the numbers below are the rig'
 ## Commands
 
 Source revisions: before `d387bb8c68eee2aa07912a93872febcd4f809c8a` (main), after
-`12b08c41d6b2181db491c6415d73e88ced36c140` and the rig as its branch's head holds it.
+`12b08c41d6b2181db491c6415d73e88ced36c140` (the pull request's head is `refs/pull/2212/head`), with the rig as the branch's head holds it.
 
 ```sh
 # the same rig on both checkouts: tests/probes/roofs_over_cases.{gd,tscn}
