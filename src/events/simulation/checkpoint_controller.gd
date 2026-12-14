@@ -428,9 +428,6 @@ func watch_the_door_lines(delta := 0.0) -> void:
 	# walk back starts no warning of its own.
 	if called_off:
 		return
-	if _crossing != null and _crossing_is_on(crossed):
-		_call_off_the_crossing("she went back")
-		return
 	# **A walked crossing counts once it stands** (`door_crossed`, day 9's task): when its
 	# warning has run with her still across (`_run_the_crossing_warning()`), so a crossing she
 	# takes back counts for nothing. **One made while another door's crossing is warning her is
@@ -476,8 +473,8 @@ func _start_the_crossing_warning(crossed: EventInstance, here: Vector2) -> bool:
 		_crossing_warns_for])
 	return true
 
-## The index in `_held_crossings` of the held crossing on `door`'s line (the same test as
-## `_crossing_is_on()`), or -1.
+## The index in `_held_crossings` of the held crossing on `door`'s line (the same cross-street line,
+## within a street's width of the body she crossed), or -1.
 func _held_crossing_on(door: EventInstance) -> int:
 	var axis := door.facing_now()
 	for i in _held_crossings.size():
@@ -487,17 +484,6 @@ func _held_crossing_on(door: EventInstance) -> int:
 				and door.global_position.distance_to(at) <= Tuning.STREET_WIDTH * Tuning.TILE_SIZE:
 			return i
 	return -1
-
-## Whether `door` stands on the line of the crossing still warning her: the same cross-street line,
-## within a street's width of the body she crossed.
-func _crossing_is_on(door: EventInstance) -> bool:
-	if not is_instance_valid(_crossing):
-		return false
-	var axis := _crossing.facing_now()
-	return absf(door.facing_now().dot(axis)) >= 0.99 \
-			and absf((door.global_position - _crossing.global_position).dot(axis)) <= 1.0 \
-			and door.global_position.distance_to(_crossing.global_position) \
-					<= Tuning.STREET_WIDTH * Tuning.TILE_SIZE
 
 ## One frame of the crossing still warning her: called off once she is back on the side she came
 ## from or held at a hut (gone through the door the lawful way), and its guard set on her once
