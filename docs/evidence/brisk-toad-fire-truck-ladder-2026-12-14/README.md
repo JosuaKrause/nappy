@@ -8,8 +8,10 @@ as a lattice at the size on screen, and nothing else about the truck differs to 
 **Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run.
 Daylight only. That the lattice reads is the builder's own judgment, and the player's to make.
 
-**This folder holds the one model of the fire truck**, `fire_truck.py` and the scene it builds. The folder of the first
-pictures, `docs/evidence/brisk-toad-blender-fire-truck-2026-12-14/`, holds what was shown of the truck before its railings.
+**The model is in another folder**, `docs/evidence/brisk-toad-fire-truck-real-2026-12-14/`, improved after photos of real trucks. The
+pictures here show the truck before that. What made them is `fire_truck.py` as it stands in this folder at
+`49e27ad76215aef1fb032a8ac79eca763b081c7f`. The folder of the first pictures,
+`docs/evidence/brisk-toad-blender-fire-truck-2026-12-14/`, holds what was shown of the truck before its railings.
 
 ## What is in the folder
 
@@ -22,10 +24,9 @@ Every picture is in the game's own pixels, at the size on screen or enlarged in 
 - `tries.png`: the four ways the railings were built, A to D. A is the truck's.
 - `parked.png`: at the curb by the fire, now and before, at the size on screen.
 - `driving.webp`: heading east at its 190 pixels a second, before and now.
-- `fire_truck.py`: the model and its pictures. `fire_truck.blend`: the scene it builds. `compose.py`: the sheets and the
-  clip. `numbers.json`: what was measured.
+- `compose.py`: the sheets and the clip. `numbers.json`: what was measured.
 
-Footprint: 10 files, 1.2 MB.
+Footprint: 8 files, 1.0 MB.
 
 ## How the railings are built
 
@@ -72,8 +73,9 @@ In the diagonals, not in play, the near side is busier than from the side: its b
 ## Making it again
 
 Source revision: the first model, its `compose.py`, the scripts these run and the game's art are the ones at
-`f409bfc356131a3821353d6b4da42ecbad74fcf3`; the two scripts are the ones beside this file, reachable through
-`refs/pull/2270/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+`f409bfc356131a3821353d6b4da42ecbad74fcf3`; the two scripts, the model's among them, are in this folder at
+`49e27ad76215aef1fb032a8ac79eca763b081c7f`. Blender 5.2.5 LTS, with no window. From the root of a checkout of that commit, with
+`$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-fire-truck-ladder-2026-12-14

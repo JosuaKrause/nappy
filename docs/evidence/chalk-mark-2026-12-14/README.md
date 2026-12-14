@@ -4,8 +4,12 @@ Evidence for the mark on an alley's floor that she touches to get a task of the 
 funny but I think I'd go with the paperboat. the wiggly line is realistic for her to quickly squiggle to show message received"
 (inbox #2282), and keeps it after the full account of the Awami League's boat below: "the party in bangladesh uses a completely different
 boath as symbol. it is still a boat but looks nothing like a paper boat" (inbox #2296). Her line under it is chosen too: "tidy middle hasty looks best"
-(inbox #2296). Nothing here is in the game, in `art/` or on an
-atlas page.
+(inbox #2296).
+
+**The boat and the chosen line are the game's mark**, `art/props/chalk_mark.svg` and `chalk_mark_touched.svg` (the record olive-elk). "Today's
+mark" below and on the sheets is the one they replaced, a ring with an X, the game's mark at the revisions named here; its two pictures are in
+`docs/evidence/archive/rejected-graphics/chalk-mark-ring-2026-12-14/`. Nothing else here is in the game, and "What the
+mark touches in the game" reads the tree as it was before the boat was put in.
 
 **Claim.** The boat, two strokes of chalk, reads on the alley's dark floor at the size on screen: in an alley that runs across the
 screen and in one that runs up it, in the light of the second, third and last act, and in the last light of a day while its fade is strong. Her line

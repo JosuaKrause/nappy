@@ -14,6 +14,7 @@ const EXPECTED_MIRRORED: Array[bool] = [false, false, false, true, true, true, f
 const ViewRig := preload("res://tests/view_rig.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 const LongShadowPoints := preload("res://tests/long_shadow_points.gd")
+const RecordingAtlas := preload("res://tests/recording_atlas.gd")
 
 var _rig: ViewRig
 
@@ -31,10 +32,12 @@ func run(t: TestRunner) -> void:
 	_test_the_rim_and_the_picture_share_one_footprint(t)
 	_test_the_redraw_gate_carries_the_live_anchor(t)
 	_test_wheels_share_the_body_canvas(t)
+	await _test_a_driving_car_draws_its_wheels_rolling(t)
 	_test_a_moving_car_bobs_and_a_stopped_car_sits_still(t)
 	_test_the_bob_is_driven_by_ground_covered(t)
 	await _test_the_halo_rides_the_bob(t)
 	_test_the_redraw_gate_follows_the_bob(t)
+	_test_a_car_that_stops_at_the_top_of_its_bob_is_drawn_settled(t)
 	_test_the_shadow_never_reaches_above_the_roof(t)
 	_test_a_cars_shadow_is_its_own_node_on_the_shadow_layer(t)
 	await _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t)
@@ -667,21 +670,79 @@ func _test_the_redraw_gate_carries_the_live_anchor(t: TestRunner) -> void:
 ## **The wheels are the third layer of the same picture**, so they can only register where the body
 ## does: every view has one, baked as a region of its own, on exactly the body's canvas — the one
 ## size `Sprites.draw_standing()` bottom-centres all three layers by. A wheels picture of another
-## size would stand its tyres somewhere under the car other than where they were drawn.
+## size would stand its tyres somewhere under the car other than where they were drawn. Every picture
+## the wheels roll through is held to it, in every sector.
 func _test_wheels_share_the_body_canvas(t: TestRunner) -> void:
 	t.check(CarLook.WHEELS_BY_VIEW.keys().size() == CarLook.BODY_BY_VIEW.keys().size(),
 			"every body view has a wheels view and nothing else does")
-	for view: String in CarLook.BODY_BY_VIEW.keys():
+	for sector in range(8):
+		var view: String = CarLook.VIEW_BY_SECTOR[sector]
 		t.check(CarLook.WHEELS_BY_VIEW.has(view), "the %s view has wheels" % view)
-		var wheels := StringName(CarLook.WHEELS_BY_VIEW[view])
 		var body := StringName(CarLook.BODY_BY_VIEW[view])
 		var trim := StringName(CarLook.TRIM_BY_VIEW[view])
-		t.check(AtlasTable.baked().has_region(wheels), "the %s wheels are baked" % view)
-		t.check(wheels != body and wheels != trim,
-				"the %s wheels are a region of their own, so the tint never reaches them" % view)
-		t.check(AtlasTable.baked().native_size(wheels) == AtlasTable.baked().native_size(body),
-				"the %s wheels share the body's canvas (%s against %s)"
-				% [view, AtlasTable.baked().native_size(wheels), AtlasTable.baked().native_size(body)])
+		for step in RollingWheels.PICTURES:
+			var wheels := StringName(RollingWheels.picture(CarLook.WHEELS_BY_VIEW[view], sector,
+					float(step) * RollingWheels.STEP))
+			t.check(AtlasTable.baked().has_region(wheels), "%s is baked" % wheels)
+			t.check(wheels != body and wheels != trim,
+					"%s is a region of its own, so the tint never reaches it" % wheels)
+			t.check(AtlasTable.baked().native_size(wheels) == AtlasTable.baked().native_size(body),
+					"%s shares the body's canvas (%s against %s)" % [wheels,
+					AtlasTable.baked().native_size(wheels), AtlasTable.baked().native_size(body)])
+
+## The wheels' pictures a car in the tree asks its atlas for over the next drawn frame.
+static func _wheels_drawn(t: TestRunner, atlas: RecordingAtlas) -> Array[StringName]:
+	atlas.pictures_asked()
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	var wheels: Array[StringName] = []
+	for name in atlas.pictures_asked():
+		if "_wheels" in name:
+			wheels.append(name)
+	return wheels
+
+## **The car's own drawing puts the next picture of its wheels up with every step of road**, in order
+## and back to the first, on past the road after which the car starts counting over
+## (`RollingWheels.CYCLE`), and draws nothing while it covers none: driven the way the crowd's tick
+## drives it (`CrowdAgent.advance_the_picture()`, then `CrowdAgent.end_the_frame()`), and read off the
+## pictures its `_draw()` asks the atlas for.
+func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
+	var agent := _cruising_car(t, Tuning.CAR_SPEED.x)
+	if agent == null:
+		return
+	var atlas := RecordingAtlas.new()
+	atlas.acquire(Crowd.ATLAS_GROUP)
+	agent.use_atlas(atlas)
+	t.add_child(agent)
+	agent.end_the_frame(0.0)
+	var one_step := RollingWheels.STEP / Tuning.CAR_SPEED.x
+	# Half a step in, so that no check stands on the line between two steps.
+	agent.advance_the_picture(one_step * 0.5)
+	agent.end_the_frame(0.0)
+	var shown: Array[StringName] = await _wheels_drawn(t, atlas)
+	t.check(shown == ([&"crowd/car_side_wheels"] as Array[StringName]),
+			"a car that has just set off shows its wheels as they start (%s)" % [shown])
+	var in_order: Array[StringName] = [&"crowd/car_side_wheels", &"crowd/car_side_wheels_1",
+			&"crowd/car_side_wheels_2"]
+	for step in range(1, roundi(RollingWheels.CYCLE / RollingWheels.STEP) + 2):
+		agent.advance_the_picture(one_step)
+		agent.end_the_frame(0.0)
+		shown = await _wheels_drawn(t, atlas)
+		var wheels := in_order[step % in_order.size()]
+		t.check(shown == ([wheels] as Array[StringName]),
+				"%d steps on it shows %s (%s)" % [step, wheels, shown])
+	agent.crashed_into()
+	agent.end_the_frame(0.0)
+	await _wheels_drawn(t, atlas)
+	agent.mood().advance(60.0)
+	agent.end_the_frame(0.0)
+	await _wheels_drawn(t, atlas)
+	agent.advance_the_picture(one_step * 3.0)
+	agent.end_the_frame(0.0)
+	shown = await _wheels_drawn(t, atlas)
+	t.check(shown.is_empty(), "and one that stands draws nothing more (%s)" % [shown])
+	agent.free()
+	atlas.release(Crowd.ATLAS_GROUP)
 
 ## A car in a lane, driven one tick at a time at a cruising speed. Its lane is east-west, which
 ## `LaneMover.heading()` answers exactly, so nothing but the bob can change about its picture. Pinned
@@ -802,11 +863,11 @@ func _check_the_copies_ride(t: TestRunner, copies: Array, bob: float, when: Stri
 			+ "%.3fpx (%d of %d offsets, %d copies off it)")
 			% [when, bob, offsets.size(), ring.size(), off_the_ring])
 
-## **A redraw gate is a promise about everything the drawing reads**, and a moving car's drawing now
+## **A redraw gate is a promise about everything the drawing reads**, and a moving car's drawing
 ## reads its bob. Driven down a lane, where nothing else about its picture changes, the key's third
-## term is the quantised bob on every tick and it moves as the body does; stopped, it never moves.
+## term moves with every step of the wheels, and the body nowhere else; stopped, it never moves.
 ## The key is what `AgentLook.picture()` answers and the gate stores, so each tick checks both that
-## the key a look over the car answers carries the bob it would draw and that the car's own gate asks
+## the bob moved only with the key a look over the car answers and that the car's own gate asks
 ## for a redraw exactly when that key moved. The car's own picture is advanced by
 ## `CrowdAgent.advance_the_picture()`, the call the crowd's tick makes, and the look beside it by the
 ## same velocity and the same tick.
@@ -818,6 +879,7 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 	var step := 1.0 / 60.0
 	agent.end_the_frame(0.0)
 	var previous := look.picture(agent.velocity())
+	var risen := look.bob()
 	var keys := {}
 	var ticks := int(ceil(WheelBob.WAVELENGTH / (Tuning.CAR_SPEED.x * step)))
 	for i in ticks:
@@ -825,14 +887,16 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 		look.advance(agent.velocity(), step)
 		var key := look.picture(agent.velocity())
 		var asked := agent.end_the_frame(0.0)
-		t.check(key.z == roundi(look.bob() * CarLook.BOB_STEPS_PER_PX),
-				"tick %d's key carries the bob it would draw" % i)
+		t.check(look.bob() == risen or key != previous,
+				"tick %d's bob moved only with the key" % i)
+		risen = look.bob()
 		t.check(asked == (key != previous),
 				"tick %d's gate asks for a redraw exactly when the key moved" % i)
 		previous = key
 		keys[key] = true
-	t.check(keys.size() > 2,
-			"a car driving one wavelength asks for a redraw at several heights (%d keys)"
+	var steps := roundi(WheelBob.WAVELENGTH / RollingWheels.STEP)
+	t.check(absi(keys.size() - steps) <= 1,
+			"a car driving one wavelength asks for a redraw once a step of its wheels (%d keys)"
 			% keys.size())
 	agent.crashed_into()
 	agent.end_the_frame(0.0)
@@ -842,8 +906,25 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 		agent.advance_the_picture(step)
 		look.advance(agent.velocity(), step)
 		asked_while_parked = agent.end_the_frame(0.0) or asked_while_parked
-	t.check(look.picture(agent.velocity()) == parked and parked.z == 0 and not asked_while_parked,
-			"a stopped car's key rests at zero and stays there")
+	t.check(look.picture(agent.velocity()) == parked and look.bob() == 0.0 and not asked_while_parked,
+			"a stopped car's key stays where it is, its body on its wheels")
+	agent.free()
+
+## **A car that stops is drawn once more, its body back on its wheels**: stopped where the body stands
+## highest, it has covered no more road and turned nowhere, so only the bob asks the gate for that
+## drawing. Without it the body would hang over the wheels for as long as the car stands.
+func _test_a_car_that_stops_at_the_top_of_its_bob_is_drawn_settled(t: TestRunner) -> void:
+	var agent := _cruising_car(t, Tuning.CAR_SPEED.x)
+	if agent == null:
+		return
+	# Half a step past the top, so that the check does not stand on the line between two steps.
+	var to_the_top := (WheelBob.WAVELENGTH + RollingWheels.STEP) * 0.5 / Tuning.CAR_SPEED.x
+	agent.advance_the_picture(to_the_top)
+	agent.end_the_frame(0.0)
+	t.check(not agent.end_the_frame(0.0), "a car at the top of its bob is drawn as it stands there")
+	agent.crashed_into()
+	t.check(agent.end_the_frame(0.0), "stopped there, it asks for the drawing that settles it")
+	t.check(not agent.end_the_frame(0.0), "and for no other")
 	agent.free()
 
 ## **The ovals under a car lie where its wheels meet the ground, never above its roof** (minty-hedgehog 1).

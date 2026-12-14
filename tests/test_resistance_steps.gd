@@ -20,6 +20,11 @@ extends "res://tests/resistance_rig.gd"
 ## in `tests/test_walk_siting_spec.gd` (the manager's answer, `[]` for a rig that started no day,
 ## and the rigging itself) and `tests/test_route_bag.gd` (the director's `rig_her_route()`).
 
+const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
+## How many physics frames an untouched mark is given to reach its faintest: five seconds, longer
+## than one whole rise and fall of its strength (PI seconds).
+const FAINTEST_WITHIN_FRAMES := 300
+
 func run(t: TestRunner) -> void:
 	_test_step_table(t)
 	_test_day_eights_mark_is_about_as_long_as_the_shortest_other_mark(t)
@@ -28,6 +33,7 @@ func run(t: TestRunner) -> void:
 	_test_the_finale_needs_the_legwork(t)
 	await _test_touching_completes_a_pickup(t)
 	await _test_walking_away_leaves_it_untouched(t)
+	await _test_a_mark_touched_at_its_faintest_stands_at_full_strength(t)
 	_test_the_chalk_mark_pictures_are_baked_on_decoration(t)
 	_test_plain_pose_on_a_mark_step(t)
 	_test_pointing_pose_on_a_perform_step(t)
@@ -183,9 +189,44 @@ func _test_walking_away_leaves_it_untouched(t: TestRunner) -> void:
 	t.check(not _contact.is_finished(), "out of reach, nothing happens")
 	_teardown_contact()
 
+## **A touched mark stands at full strength, whenever she touches it**: an untouched one rises and
+## falls between half and full, and "how do I know I stepped on the chalk" (PLAYTEST-50) is answered
+## by the touched picture, so it may not keep the faint strength of that moment. She waits beside the
+## mark until it is drawn near its faintest, real frames passing, and steps onto it then.
+func _test_a_mark_touched_at_its_faintest_stands_at_full_strength(t: TestRunner) -> void:
+	var recorder := RecordingSceneryDrawer.new()
+	_build_pickup(t, 1, recorder)
+	_player.global_position = Vector2(500.0, 0.0)
+	var strength := 1.0
+	for frame in FAINTEST_WITHIN_FRAMES:
+		await _step_a_frame(t)
+		strength = _strength_drawn(recorder)
+		if strength < 0.55:
+			break
+	t.check(strength < 0.55 and not _contact.is_finished(),
+			"the untouched mark is drawn near its faintest (%.2f)" % strength)
+	_player.global_position = Vector2.ZERO
+	for frame in 3:
+		await _step_a_frame(t)
+	var shown := recorder.shown_on(_contact)
+	var picture: AtlasTexture = shown[0].texture if shown.size() == 1 else null
+	t.check(_contact.is_finished() and picture != null
+			and picture.region == Rect2(AtlasTable.baked().region_rect(ContactPoint.MARK_TOUCHED)),
+			"touched then, it shows the touched picture alone")
+	t.check(is_equal_approx(_strength_drawn(recorder), 1.0),
+			"at full strength (%.2f)" % _strength_drawn(recorder))
+	_teardown_contact()
+
+## The strength `_contact`'s mark was last drawn at; full before its first draw.
+func _strength_drawn(recorder: RecordingSceneryDrawer) -> float:
+	var shown := recorder.shown_on(_contact)
+	if shown.is_empty():
+		return 1.0
+	var tint: Color = shown[0].tint
+	return tint.a
+
 ## `ContactPoint._draw_chalk()` reads `MARK` untouched and `MARK_TOUCHED` once done
-## (`is_finished()`) from the baked `decoration` group instead of stroking a circle and two
-## lines — a headless draw pass makes no pixels (the **verify** skill), so this is the same
+## (`is_finished()`) from the baked `decoration` group — a headless draw pass makes no pixels (the **verify** skill), so this is the same
 ## region-table check `tests/test_atlas_leaf_consumers.gd` runs for every other consumer that
 ## switched from code or a loaded texture to an `AtlasLibrary` region: a name the bake never wrote
 ## would otherwise sit silent until somebody looked at a screenshot.
