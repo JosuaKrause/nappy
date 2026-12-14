@@ -13,4 +13,6 @@ priority: next
 **Items.**
 1. [the-ice-cream-van-from-the-toy.md](the-ice-cream-van-from-the-toy.md).
 
+**The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
+
 **Proposed, not asked for:** the band `next`; and that the toy ice cream truck stands for the ice cream van, which is the orchestrator's reading of the photos and not the player's word, open to their overturn.

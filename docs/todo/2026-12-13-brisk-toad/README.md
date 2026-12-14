@@ -16,4 +16,6 @@ after: 2026-12-13-tiny-badger
 1. [the-master-pull-request.md](the-master-pull-request.md).
 2. [the-vehicles-of-the-events.md](the-vehicles-of-the-events.md).
 
+**The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
+
 **Proposed, not asked for:** the band `next`; how the master pull request is kept, in its item; and the vehicles of the events as the next thing nobody has asked for by name, since the modelled cars drive among them.
