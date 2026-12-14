@@ -308,7 +308,7 @@ func _test_an_ordinary_day_draws_each_walkers_corridor_by_how_busy_it_is(t: Test
 ## door answer's `randf()`, the first draw of its generator is `randi_range()` over the field's corridors
 ## for its axis, with no weighted draw made first and thrown away. A twin generator with the walker's
 ## seed is the oracle, on a hand-drawn map where nothing refuses a first placement. An ordinary field
-## is held to the weighted pick of the twin's first draw after the door answer, so the case cannot
+## is held to `CrowdLanes.pick_corridor_in_range()` on the twin after the door answer, so the case cannot
 ## pass by the branch being ignored.
 func _test_a_uniform_walker_draws_its_corridor_once_and_evenly(t: TestRunner) -> void:
 	var map := StreetMap.full()
@@ -330,15 +330,7 @@ func _test_a_uniform_walker_draws_its_corridor_once_and_evenly(t: TestRunner) ->
 			if uniform:
 				expected = twin.randi_range(range_of.x, range_of.y)
 			else:
-				var total := 0.0
-				for corridor in range(range_of.x, range_of.y + 1):
-					total += CrowdLanes.busyness_for(map, vertical, corridor, false)
-				var target := twin.randf() * total
-				for corridor in range(range_of.x, range_of.y + 1):
-					target -= CrowdLanes.busyness_for(map, vertical, corridor, false)
-					if target <= 0.0:
-						expected = corridor
-						break
+				expected = CrowdLanes.pick_corridor_in_range(twin, map, vertical, range_of, false)
 			var walker := CrowdAgent.new()
 			walker.setup(CrowdAgent.Kind.WALKER, map, field, 100 + i, roll)
 			var held := int(walker.lane().corridor_index() == expected)
