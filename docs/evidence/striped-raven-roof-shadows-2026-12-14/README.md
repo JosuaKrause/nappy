@@ -6,7 +6,8 @@ past the edge moved down the screen by the height of the building.
 **Claim.** Each thing's shadow lies on its roof; the part past the edge lies on the street, moved down by
 the wall's drawn height, or on a lower roof, moved by the difference of the two walls. Where it meets a
 building's own shadow the ground is no darker than under one. A taller building shades a lower roof
-beside it by the tile it shades on the street. It costs a few draw calls and no measurable frame time.
+beside it by the tile it shades on the street. At the spot with the most things on roofs in view it
+costs about four draw calls on 270, and working it out takes well under a millisecond for most roofs.
 
 **What the pictures show about the fall.** A building's own shadow covers the first 32px of the street
 to its south and west. In the three cities of `work.txt` everything that falls from an ordinary roof
@@ -16,9 +17,9 @@ chimneys.
 **Limits.** The streets are emptied by the rig. The game stands nothing in a roof's outermost column, so
 no tank is ever near enough to a west edge for its shadow to pass it: in `west-edge` and `neighbor` the
 rig stood the tank there, on both checkouts. Every other still is the city as the seed makes it. The
-frame times were taken while another program rendered on the same machine (a 1-minute load of 11 on 24
-cores), the two checkouts alternating, and are read as a comparison only; the draw calls do not move
-with the load.
+frame times say nothing for or against: other programs rendered on the same machine (a 1-minute load of
+8 to 22 on 24 cores), and one view's median moved between 15 and 33 ms with the load alone. The draw
+calls do not move with the load, only with the few people and cars in view.
 
 ## What is in this folder
 
@@ -36,8 +37,8 @@ with the load.
 
 ## Commands
 
-Source revisions: before `91b416cf287f1c373db5a65406d626fc3e43c1a5`, after
-`b6280e03682f2b4ac3b16ef9b89c1ebb3544a74a` (the pull request's head is `refs/pull/PR_NUMBER/head`). The rig is
+Source revisions: before `9510f8f0f66dc7af67f65567c217ba33d57efdf5`, after
+`e80bfc4e4704bc17a42276bce3eb803c49e01991` (the pull request's head is `refs/pull/2226/head`). The rig is
 `tests/probes/roof_shadow_cases.{gd,tscn}` as the branch holds it, copied into the older checkout.
 
 ```sh

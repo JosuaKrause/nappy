@@ -45,6 +45,10 @@ static func _spread(samples: Array[float]) -> String:
 	return "median %.2f, p90 %.2f" % [samples[samples.size() / 2], samples[samples.size() * 9 / 10]]
 
 func _time_the_work(city: City, shadows: RoofShadows) -> void:
+	var fresh := RoofSilhouettes.new(AtlasLibrary.new(), Building.CASTS_ITS_OUTLINE)
+	var begun := Time.get_ticks_usec()
+	fresh.shadow_of(Building.WATER_TANK, 1.0)
+	_report.append("tracing every picture, once a city: %.1f ms" % ((Time.get_ticks_usec() - begun) / 1000.0))
 	shadows.forget()
 	var each: Array[float] = []
 	var triangles := 0

@@ -1,18 +1,21 @@
 seed 4242
-roofs 161 | ms each, the near ones' included: median 0.11, p90 0.50, worst 2.55 | all 35 ms | most triangles on one 184
-street chunks 100 | ms each with nothing worked out before: median 0.20, p90 0.46, worst 2.00
+tracing every picture, once a city: 2.0 ms
+roofs 161 | ms each, the near ones' included: median 0.14, p90 0.67, worst 3.42 | all 46 ms | most triangles on one 184
+street chunks 100 | ms each with nothing worked out before: median 0.26, p90 0.69, worst 2.73
 the other roofs: 160 roofs, 24 with a part on the street, 836 px2 fallen, 0 px2 seen, on 0 ([P: (0, 0), S: (0, 0)])
 chimneys: 1 roofs, 1 with a part on the street, 2593 px2 fallen, 1289 px2 seen, on 1 ([P: (20, 20), S: (22, 8)])
 roofs that catch another's: 0; the most: none
 seed 77
-roofs 167 | ms each, the near ones' included: median 0.15, p90 0.49, worst 1.50 | all 38 ms | most triangles on one 257
-street chunks 100 | ms each with nothing worked out before: median 0.21, p90 0.53, worst 1.21
+tracing every picture, once a city: 2.6 ms
+roofs 167 | ms each, the near ones' included: median 0.23, p90 0.78, worst 2.20 | all 59 ms | most triangles on one 257
+street chunks 100 | ms each with nothing worked out before: median 0.31, p90 0.87, worst 2.02
 the other roofs: 166 roofs, 28 with a part on the street, 930 px2 fallen, 0 px2 seen, on 0 ([P: (0, 0), S: (0, 0)])
 chimneys: 1 roofs, 1 with a part on the street, 2594 px2 fallen, 1290 px2 seen, on 1 ([P: (118, 104), S: (22, 8)])
 roofs that catch another's: 0; the most: none
 seed 901
-roofs 159 | ms each, the near ones' included: median 0.14, p90 0.55, worst 1.36 | all 37 ms | most triangles on one 194
-street chunks 100 | ms each with nothing worked out before: median 0.20, p90 0.67, worst 1.21
+tracing every picture, once a city: 1.9 ms
+roofs 159 | ms each, the near ones' included: median 0.15, p90 0.70, worst 1.53 | all 45 ms | most triangles on one 194
+street chunks 100 | ms each with nothing worked out before: median 0.24, p90 0.81, worst 2.13
 the other roofs: 158 roofs, 30 with a part on the street, 1012 px2 fallen, 0 px2 seen, on 0 ([P: (0, 0), S: (0, 0)])
 chimneys: 1 roofs, 1 with a part on the street, 2593 px2 fallen, 1289 px2 seen, on 1 ([P: (90, 34), S: (22, 8)])
 roofs that catch another's: 0; the most: none
