@@ -84,10 +84,15 @@ def surfaces(dress, far="L", his=father_figure.surfaces):
     return made
 
 
-if __name__ == "__main__":
-    sys.argv = settings(sys.argv, SET)
+def dressed():
+    """Puts his sideburn and everything here in the place of what `father_figure.py` has."""
     father_figure.face_look = sideburn.without_strokes(father_figure.face_look)
     father_figure.FREE = sideburn.free_of_hair
     father_figure.ear_laid = sideburn.further_back(father_figure.ear_laid)
     father_figure.face_laid, father_figure.hair_laid, father_figure.surfaces = face_laid, hair_laid, surfaces
+
+
+if __name__ == "__main__":
+    sys.argv = settings(sys.argv, SET)
+    dressed()
     runpy.run_path(str(FATHER / "father.py"), run_name="__main__")
