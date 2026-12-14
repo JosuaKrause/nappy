@@ -179,6 +179,25 @@ pr_old_queue_edits() {
 # ---- PR info as one gh call, decoded with jq ------------------------------------------------
 pr_field() { jq -r ".$2" <<<"$1"; }
 
+# The GitHub CLI's own standard error (its error text, and the "hint:" block version 2.107 prints
+# after a successful `gh pr view` on the player's own login) goes to this file, so the JSON read
+# from standard output alone is never mixed with it and a failing call still shows its message.
+gh_err="$(mktemp)"
+trap 'rm -f "$gh_err"' EXIT
+
+# `gh pr view` of PR $1 with the JSON fields $2, through agent_run: the JSON on standard output
+# alone. When the call fails, or its output is not a JSON object, prints the reason (the CLI's own
+# error text, or the output that did not parse) and fails, for the caller to word.
+read_pr() {
+    local out
+    out="$(agent_run gh pr view "$1" --json "$2" 2>"$gh_err")" || { cat "$gh_err"; return 1; }
+    if ! jq -e 'type == "object"' >/dev/null 2>&1 <<<"$out"; then
+        echo "output is not JSON: $out"
+        return 1
+    fi
+    printf '%s\n' "$out"
+}
+
 # Failing or cancelled checks, one "name  link" line per check -- empty when none are red. See
 # the header comment for why this is every check rather than gh pr checks --required.
 red_checks() {
@@ -194,7 +213,7 @@ if [[ "$dry_run" -eq 1 ]]; then
     for n in "${prs[@]}"; do
         echo
         echo "== PR #$n =="
-        if ! pr_json="$(agent_run gh pr view "$n" --json state,mergeable,mergeStateStatus,url,headRefName,title,autoMergeRequest 2>&1)"; then
+        if ! pr_json="$(read_pr "$n" state,mergeable,mergeStateStatus,url,headRefName,title,autoMergeRequest)"; then
             echo "  gh pr view $n failed: $pr_json" >&2
             continue
         fi
@@ -239,7 +258,7 @@ report=()
 for n in "${prs[@]}"; do
     echo
     echo "== PR #$n =="
-    pr_json="$(agent_run gh pr view "$n" --json state,mergeable,mergeStateStatus,url,headRefName 2>&1)" \
+    pr_json="$(read_pr "$n" state,mergeable,mergeStateStatus,url,headRefName)" \
         || refuse "gh pr view $n failed: $pr_json"
     state="$(pr_field "$pr_json" state)"
     url="$(pr_field "$pr_json" url)"
