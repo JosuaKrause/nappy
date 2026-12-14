@@ -81,14 +81,18 @@ func palette() -> Array:
 func draw_body(_canvas: CanvasItem) -> void:
 	pass
 
-## The level ovals this agent's shadow is, with the agent at `at` in its own frame: the one oval of
-## its own ground shape (`GroundShape.shadow_ovals()`) for anything not on wheels. What its
-## `GroundShadow` draws from the shadow page.
+## Casts the shadow the agent has as it is drawn now onto `shadow`: the long one rendered from its
+## model. Called with every redraw of the body, so the two are of one view and one instant.
+func cast_on(_shadow: GroundShadow) -> void:
+	pass
+
+## The level ovals under this agent with it at `at` in its own frame: the one oval of
+## its own ground shape (`GroundShape.shadow_ovals()`) for anything not on wheels. Its shadow under
+## `--polygon-shadows`.
 func shadow_ovals(at: Vector2) -> Array[Rect2]:
 	return _agent.shape().shadow_ovals(at)
 
-## The ground this agent's shadow covers with the agent at `at`: `shadow_ovals()` as polygons, what
-## the debug view's shadow layer traces, so what is traced and what is drawn cannot disagree.
+## `shadow_ovals()` as polygons, what an agent that draws nothing from the shadow page fills.
 func shadow_outlines(at: Vector2) -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
 	for oval in shadow_ovals(at):

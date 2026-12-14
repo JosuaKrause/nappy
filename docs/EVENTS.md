@@ -1026,7 +1026,8 @@ run log notes.
 built from `shape.collision_shape()` on `GroundShape.rect(footprint * 0.5)` — `src/city/building.gd`
 — the one caller of `GroundShape`'s rectangle kind, since nothing else has a footprint that is not
 already a point or a band; and the crowd's walkers and cars each carry a ground shape of their own
-(`CrowdAgent.shape()`) read for their shadow, though neither has a body — a car's lethality stays the
+(`CrowdAgent.shape()`) read for the room they take beside others, and not for the long shadow rendered from
+their models (docs/GRAPHICS.md, "The long shadows"), though neither has a body — a car's lethality stays the
 separate `CAR_STRIKE_HALF_LENGTH`/`CAR_STRIKE_HALF_WIDTH` rectangle `will_be_lethal()` reads, on the
 player's own *"lethal != noise"*.
 

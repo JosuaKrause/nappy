@@ -65,8 +65,8 @@ func _test_the_bake_is_not_stale(t: TestRunner) -> void:
 ## mode's two lists, and a member of the other mode's list appearing here would fail the exact
 ## count below.
 ##
-## **A group that is `drawn` is not read** (the shadow page): its one region, the shadow oval
-## (`GroundShape.SHADOW_OVAL_PICTURE`), is the size the shape class draws it, in both modes.
+## **A group that is `drawn` carries one region more than its members** (the shadow page): the shadow
+## oval (`GroundShape.SHADOW_OVAL_PICTURE`), the size the shape class draws it, in both modes.
 func _test_every_member_has_a_region(t: TestRunner, membership: Dictionary) -> void:
 	var groups: Dictionary = membership.get("groups", {})
 	t.check(not groups.is_empty(), "the membership file lists groups")
@@ -76,7 +76,6 @@ func _test_every_member_has_a_region(t: TestRunner, membership: Dictionary) -> v
 		var record: Dictionary = groups[group]
 		if record.has("drawn"):
 			expected += _check_the_drawn_pictures(t, group)
-			continue
 		var members: Array = (record.get("members", []) as Array).duplicate()
 		members.append_array(record.get(mode_key, []))
 		expected += members.size()

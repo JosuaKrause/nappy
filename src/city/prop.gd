@@ -190,7 +190,7 @@ func _shadow_ovals(at: Vector2) -> Array[Rect2]:
 
 ## The ground this prop's shadow covers standing at `at`, what `_draw()` fills and the debug view's
 ## shadow layer (`DebugLayers`, `--layers 2`) traces: one oval under each A-frame of the swing
-## frame (`GroundShape.paired_shadow_outlines()`, the cars' one oval per wheel pair, on the bottom
+## frame (`GroundShape.paired_shadow_outlines()`, the event vehicles' one oval per wheel pair, on the bottom
 ## row of its picture), since a shadow lies where a thing meets the ground and not across its whole
 ## picture (minty-hedgehog 1); the ground shape's own outline for every other prop, a tree's oval
 ## already lying at its trunk's foot. Empty for a shape too small to cast one

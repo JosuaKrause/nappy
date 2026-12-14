@@ -51,8 +51,8 @@ const IDLE_SPEED := 5.0
 ## How finely the redraw key reads a car's live heading: each component of the unit vector to the
 ## nearest hundred-and-twenty-eighth. That is at most 1/256 of error per component, so the anchor it
 ## decides — `26·|heading.y| + 14·|heading.x|`, whose steepest term is the 26 — is held back by at
-## most `(26 + 14) / 256`, about a sixth of a world pixel, and the shadow capsule's axis by about a
-## quarter of a degree. Nothing a screen can show at any zoom the game uses is frozen waiting for a
+## most `(26 + 14) / 256`, about a sixth of a world pixel, and the long shadow, which lies on the same
+## line (`cast_on()`), by as much. Nothing a screen can show at any zoom the game uses is frozen waiting for a
 ## step.
 ##
 ## **A car in a lane costs nothing for it.** `heading()` there is exactly `(±1, 0)` or `(0, ±1)`,
@@ -81,6 +81,11 @@ const CANVAS_BOTTOM_MARGIN := {
 	"front_diagonal": 2.0,
 	"back_diagonal": 2.0,
 }
+
+## Where on the canvas of a rendered shadow (49x34) the middle of the car's ground line is, in px. The
+## render writes it beside the pictures (`art/illustrated/long-shadows/shadows.json`, its car's
+## `anchor`), and a new length moves it.
+const GROUND_LINE_ON_THE_SHADOW := Vector2(27.0, 27.0)
 
 ## How much ground this car has covered, wrapped to one `WheelBob.WAVELENGTH`, which is the phase of
 ## the rise and fall its body rides over its wheels. Advanced by distance actually covered, once per
@@ -167,7 +172,7 @@ func palette() -> Array:
 ## **Read off the live heading rather than off the quantised view, because a turn is continuous and
 ## the eight views are not.** `EightDirection` swaps the texture at a sector boundary; if the anchor
 ## swapped with it the body would jump the whole difference between two views' ground lines in one
-## frame. The same arithmetic keeps the shadow capsule, the debug view's bounding box and the
+## frame. The same arithmetic keeps the long shadow, the debug view's bounding box and the
 ## picture travelling together for the whole manoeuvre. A standing car's heading is exactly
 ## cardinal, so this is an exact value there. Because it is read off the heading, the redraw gate
 ## reads the heading too (`heading_key()`).
@@ -177,20 +182,29 @@ static func body_anchor(view_name: String, forward: Vector2) -> Vector2:
 ## How far below the car's centre its picture meets the ground, heading along `forward`: the
 ## southern reach of its body, `26·|heading.y| + 14·|heading.x|` (`body_anchor()` says why that is
 ## the line every view stands on). Where its wheels touch the road, so where its shadow lies
-## (`shadow_ovals()`).
+## (`cast_on()`).
 static func ground_line(forward: Vector2) -> float:
 	return Tuning.CAR_STRIKE_HALF_LENGTH * absf(forward.y) \
 			+ Tuning.CAR_STRIKE_HALF_WIDTH * absf(forward.x)
 
-## A car's shadow: one oval per wheel pair (`GroundShape.paired_shadow_ovals()`), the pairs at the
-## two ends of its capsule along the live heading, the nearer one on its picture's ground line
-## (`ground_line()`), so the shadow lies under its tyres and never above its roof. Cast on the
-## agent's own shadow node, which the bob's lift never reaches, so it needs no drawing back down.
+## One oval per wheel pair (`GroundShape.paired_shadow_ovals()`), the pairs at the two ends of its
+## capsule along the live heading, the nearer one on its picture's ground line (`ground_line()`), so
+## they lie under its tyres and never above its roof.
 ##
 ## Overrides AgentLook.shadow_ovals.
 func shadow_ovals(at: Vector2) -> Array[Rect2]:
 	var forward := _agent.heading()
 	return _agent.shape().paired_shadow_ovals(at, forward, ground_line(forward))
+
+## The long shadow rendered from the car's model, of the sector `draw_body()` draws and registered as
+## its picture is: the point of the shadow's canvas the car's picture stands on lies on
+## `ground_line()`, so the shadow starts under the wheels and moves with the picture through a turn.
+##
+## Overrides AgentLook.cast_on.
+func cast_on(shadow: GroundShadow) -> void:
+	var drawn := picture(_agent.velocity())
+	shadow.cast_picture(StringName("illustrated/long-shadows/car_%s" % GroundShadow.WAYS[drawn.x]),
+			Vector2(0.0, ground_line(_agent.heading())) - GROUND_LINE_ON_THE_SHADOW)
 
 ## Draws the body, trim and wheels onto `canvas`. **Both callers have already lifted the canvas by
 ## `bob()`**, so what stays on the ground, a car's wheels, is drawn back down by the same amount

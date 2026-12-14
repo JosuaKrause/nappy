@@ -26,7 +26,7 @@ extends RefCounted
 ##   everything that stands there, her included.
 ## - `HALO`: the glow of what is charging the meter, a picture of the ground under everything
 ##   standing on it (`ExcitementHalo`).
-## - `SHADOWS`: the contact shadows of the things standing on the ground, each drawn by its own
+## - `SHADOWS`: the shadows of the things standing on the ground, each drawn by its own
 ##   object from its picture on the shadow page (`GroundShadow`). **A layer of their own so that
 ##   they are drawn one after another from one texture**, which the renderer batches, rather than
 ##   each between the sprites around it in the y-sorted entities, where every shadow is a texture

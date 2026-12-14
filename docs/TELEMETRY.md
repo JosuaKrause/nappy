@@ -1294,7 +1294,8 @@ build has nothing in `project.godot` to reach:
   agents, props, her and the pram. Buildings draw no shadow, so none is drawn for one here either.
   Traced from `GroundShape.shadow_outline()`, the same polygon an object fills where its shadow is
   no oval, and for a shadow drawn from the shadow page the same ovals (`GroundShape.oval_outline()`),
-  so the layer and the shadow cannot disagree.
+  so the layer and the shadow cannot disagree. A long shadow of the crowd's is traced as the box of its
+  picture (`GroundShadow.outlines()`).
 - **`3` bounding boxes** — every enabled collision shape a body could touch, traced straight from
   the `CollisionShape2D`/`CollisionPolygon2D` nodes physics itself reads (`DebugLayers.
   collision_nodes_under()`), so the layer cannot omit one: an event's obstruction, a building's
