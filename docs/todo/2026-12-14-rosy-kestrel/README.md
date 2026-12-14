@@ -6,7 +6,7 @@ priority: next
 
 **Read as:**
 - The toys are guidance for the vans of the game: what kinds of van there are and what makes one look like itself. None of them is a delivery truck. What a van looks like follows from what it is in the game and how it is shown there, and not from the toy.
-- The delivery van is modelled twice, as a plain van and, after the toy food truck and the photos of a real truck, as a tall boxy truck (the records brisk-toad-velvet-swan and brisk-toad-calm-puffin); both have the player's yes (inbox #2277).
+- The delivery van is modelled twice, as a plain van and, after the toy food truck and the photos of a real truck, as a tall boxy truck (the records brisk-toad-velvet-swan and brisk-toad-calm-puffin); both have the player's yes, for different places and variety (inbox #2277 in sandy-heron; the entry busy-marten).
 
 **Context.** The entry brisk-toad's item "the vehicles of the events" lists every vehicle to be modelled, the ice cream van among them. **The ice cream van is held here**, since a toy now says what it is built from, and brisk-toad's item drops it from its list when it is modelled; the unmarked and riot vans, on the plain van's body, stay with brisk-toad, and the repair vans are the entry quiet-bunny's.
 
