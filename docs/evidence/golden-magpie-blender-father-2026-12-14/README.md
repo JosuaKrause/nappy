@@ -7,13 +7,17 @@ here is in the game, in `art/` or on an atlas page.
 **Claim.** The mother's scene takes a second parent: his own body, face, hair and clothes before the same
 stroller and the same camera, both hands on the same bar in every picture, with her steps. **Limits.** The
 clips are put together from the pictures and not captured from a run. The pictures of him carrying the baby
-are not modelled.
+are not modelled. His face does not read at the game's size: the nose and the brows of the render are lost
+there and the eyes are smudges.
 
 ## What is in the folder
 
-- `head-and-arms.png`: his face, hair and arms close up, today's above and the new model's below.
-- `standing.png`: him and the stroller standing in the eight directions, large and at the size on screen.
-- `both-parents.png`: the modelled mother and the modelled father with the one stroller.
+- `head-and-arms.png`: his face, hair and arms close up: the game's picture of today's, under it the game's
+  picture of the new one, and last the model's render, which is finer than the game ever shows.
+- `standing.png`: him and the stroller standing in the eight directions, in the same three rows, and at the
+  size on screen.
+- `both-parents.png`: the modelled mother and the modelled father with the one stroller, as the game would
+  draw them, as the model renders them, and at the size on screen.
 - `walk-straight.webp`, `walk-diagonal.webp`, `run-straight.webp`, `run-diagonal.webp`: today's and the
   new one moving at the game's speed in all eight directions, enlarged twice with hard pixels. The view
   follows them. `walk-on-screen-*.webp` and `run-on-screen-*.webp` are the same at the size on screen.
@@ -81,6 +85,12 @@ Two runs into empty folders write the same bytes. `father.py` takes the options 
 - **His step has a little more weight**: the knee gives 3 degrees more as a foot takes it. Everything else in
   the two cycles is hers.
 
+## The colors of the clips
+
+A clip is written in one palette. `show.py` gives the paving, the strollers, the baby, today's father, the
+modelled one, his shirt and his shoes colors of their own, because colors picked from all of them together leave the lit
+gray of a shoe the brown of the paving and the white of the shirt the cream of the hood.
+
 ## The walk and the run
 
 | | Cycles a second | Ground a cycle | A standing foot slides, a step: east | diagonals | north, south |
@@ -113,7 +123,7 @@ to take the pictures are in the mother's README and are the same for him.
 
 ## His proportions, standing
 
-Each as a share of his height, measured on the pictures: today's / this model.
+Each as a share of his height, measured on today's picture / on this model's render.
 
 | | Side | Front diagonal | Front | Back diagonal | Back |
 |---|---|---|---|---|---|

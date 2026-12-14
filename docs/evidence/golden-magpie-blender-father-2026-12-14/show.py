@@ -12,6 +12,7 @@ import argparse
 import json
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -47,28 +48,116 @@ class Today(compose.Today):
         return picture, (picture.width / 2, picture.height), picture.size
 
 
-def both_parents(path, mother, father):
-    """The modelled mother and the modelled father with the one stroller: large, and at the size on screen."""
-    times, margin, gap, high = 5, 24, 10, 66
-    shown = {d: compose.STAND[d] for d in ("east", "south-east", "south", "north-east", "north")}
-    width = 2 * margin + sum(size[0] for size, _at in shown.values()) * times + 4 * gap
-    rows = (84, 84 + high * times + 28)
-    small = (rows[1] + high * times + 40, rows[1] + high * times + 40 + high * compose.ZOOM + 26)
-    page = Image.new("RGB", (width, small[1] + high * compose.ZOOM + margin), compose.PAPER)
+def clip_colors(pairs, gait, ground, _figures_in):
+    """The colors a clip is written in, in the place of `compose.clip_colors()`.
+
+    Hers are picked from all the figures together, where the large blue things leave none for the gray of a
+    shoe or the white of a shirt, and those take the color of the paving and the hood. Here the paving, the
+    strollers, today's father, the modelled one, his shirt, his shoes and the baby each have colors of their own.
+    """
+    share = {"strollers": 40, "reds": 8, "today": 26, "new": 36, "shirt": 5, "shoes": 14}
+    seen = {name: [] for name in share}
+    for pair, direction in pairs:
+        for n in range(8):
+            gone = pair.cycle(direction, gait) * n / 8.0
+            him = pair.her(direction, gait, gone)[0].convert("RGBA")
+            pushed = solid(pair.stroller(direction, gone)[0])
+            seen["strollers"] += pushed
+            seen["reds"] += [color for color in pushed if color[0] > 1.5 * color[1] and color[0] > 90]  # the baby
+            if isinstance(pair, Today):
+                seen["today"] += solid(him)
+                continue
+            low = round(0.82 * him.height)
+            dressed = solid(him.crop((0, 0, him.width, low)))
+            seen["new"] += dressed
+            seen["shirt"] += [color for color in dressed if min(color) > 150 and max(color) - min(color) < 50]
+            seen["shoes"] += [color for color in solid(him.crop((0, low, him.width, him.height))) if max(color) - min(color) < 30]
+    ground = ground.copy()
+    for at in ((20, 20), (60, 60)):
+        compose.oval(ground, at, compose.STROLLER_SHADOW)
+    found = most(solid(ground), 8)
+    for name, count in share.items():
+        found += most(seen[name], count)
+    # The lit gray of a shoe is so near the paving that only the color itself keeps it.
+    for color, _times in Counter(seen["shoes"]).most_common(16):
+        found += color
+    return found
+
+
+def solid(picture):
+    """The colors of a picture where it is not see-through, one for each pixel."""
+    return [pixel[:3] for pixel in picture.convert("RGBA").get_flattened_data() if pixel[3] > 200]
+
+
+def most(colors, count):
+    """So many colors that stand for these, as one flat list."""
+    if not colors:
+        return []
+    row = Image.new("RGB", (len(colors), 1))
+    row.putdata(colors)
+    made = row.quantize(count, kmeans=2, dither=Image.Dither.NONE)
+    return made.getpalette()[: 3 * len(made.getcolors())]
+
+
+def in_the_game(pair, direction, size, at, times):
+    """The pair as the game draws it, on a plain ground, so many times its size in hard pixels."""
+    scene = Image.new("RGBA", tuple(v * compose.ZOOM for v in size), compose.GROUND)
+    pair.draw(scene, at, direction, "walk", None, shadows=False)
+    return scene.resize(tuple(v * times for v in size), compose.HARD)
+
+
+def stacked(path, title, note, rows, pieces, times, on_screen=()):
+    """Rows of large pictures, a column a direction, and under them the pairs of `on_screen` on the paving at the size on screen.
+
+    A row is what its pictures are called, the pair, and whether they are the game's pictures enlarged or the
+    model's render, which is finer than anything the game draws. `pieces` has the ground each direction shows
+    and where he stands on it.
+    """
+    margin, gap, high = 24, 10, next(iter(pieces.values()))[0][1]
+    width = 2 * margin + sum(size[0] for size, _at in pieces.values()) * times + (len(pieces) - 1) * gap
+    below = 84 + len(rows) * (high * times + 28)
+    page = Image.new("RGB", (width, below + len(on_screen) * (high * compose.ZOOM + 26) + (12 if on_screen else 0)), compose.PAPER)
     pen = ImageDraw.Draw(page)
-    plain_writer(26)(pen, (margin, 10), "The two parents modelled, with the same stroller")
-    plain_writer(16, compose.SOFT)(pen, (margin, 42), f"{times} times the game's picture, and below at the size on screen.")
+    plain_writer(26)(pen, (margin, 10), title)
+    plain_writer(16, compose.SOFT)(pen, (margin, 42), note)
     x = margin
-    for direction, (size, at) in shown.items():
-        for pair, row, low in zip((mother, father), rows, small, strict=True):
-            plain_writer(16)(pen, (x, row - 20), f"{pair.name}, {direction}")
-            page.paste(compose.enlarged(pair, direction, size, at, times).convert("RGB"), (x, row))
+    for direction, (size, at) in pieces.items():
+        for n, (words, pair, game) in enumerate(rows):
+            y = 84 + n * (high * times + 28)
+            plain_writer(16)(pen, (x, y - 20), f"{words}, {compose.SHORT[direction]}")
+            drawn = in_the_game if game else compose.enlarged
+            page.paste(drawn(pair, direction, size, at, times).convert("RGB"), (x, y))
+        for n, (words, pair) in enumerate(on_screen):
+            y = below + 12 + n * (high * compose.ZOOM + 26)
             scene = compose.paving(size).copy()
             pair.draw(scene, at, direction, "walk", None)
-            plain_writer(14, compose.SOFT)(pen, (x, low - 18), f"{pair.name}, on screen")
-            page.paste(scene.convert("RGB"), (x, low))
+            plain_writer(14, compose.SOFT)(pen, (x, y - 18), f"{words}, {compose.SHORT[direction]}")
+            page.paste(scene.convert("RGB"), (x, y))
         x += size[0] * times + gap
     compose.keep(page, path)
+
+
+# What a large row is called. The render is finer than the game's picture, and says so.
+RENDER = "Model's render"
+FINE = "The model's render is finer than the game ever shows."
+
+
+def standing_sheets(out, today, modelled, mother):
+    """Him standing beside today's, his head and arms, and the two parents: the game's pictures first, the render after."""
+    rows = (("Today", today, True), ("New", modelled, True), (RENDER, modelled, False))
+    heads = {"east": (30, 10), "south-east": (34, 12), "south": (28, 14), "south-west": (34, 22), "west": (30, 20)}
+    closer = {direction: ((wide, 34), (across, 48)) for direction, (wide, across) in heads.items()}
+    note = "Today and New are the game's pictures, {} times as large. " + FINE
+    stacked(out / "head-and-arms.png", "His head and his arms", note.format(10), rows, closer, 10)
+    title = "Him and the stroller, standing, in the eight directions"
+    small = (("Today, on screen", today), ("New, on screen", modelled))
+    stacked(out / "standing.png", title, note.format(5) + " Below, the size on screen.", rows, compose.STAND, 5, small)
+    shown = {d: compose.STAND[d] for d in ("east", "south-east", "south", "north-east", "north")}
+    rows = (("Mother", mother, True), ("Father", modelled, True), ("Her render", mother, False), ("His render", modelled, False))
+    title = "The two parents modelled, with the same stroller"
+    note = "First the game's pictures, 5 times as large, then the model's renders, finer than the game ever shows. Last, on screen."
+    small = (("Mother", mother), ("Father", modelled))
+    stacked(out / "both-parents.png", title, note, rows, shown, 5, small)
 
 
 def measured(pair, view, times=8):
@@ -132,11 +221,9 @@ def main():
     options = parser.parse_args()
     out = options.out
     out.mkdir(parents=True, exist_ok=True)
-    compose.writer = writer
+    compose.writer, compose.clip_colors = writer, clip_colors
     today, modelled = Today(), compose.Modelled(options.renders)
-    compose.closer_sheet(out / "head-and-arms.png", today, modelled)
-    compose.standing_sheet(out / "standing.png", today, modelled)
-    both_parents(out / "both-parents.png", compose.Modelled(options.her, "Mother"), compose.Modelled(options.renders, "Father"))
+    standing_sheets(out, today, modelled, compose.Modelled(options.her, "Mother"))
     proportions(out, (today, modelled))
     if options.only == "standing":
         return
