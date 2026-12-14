@@ -27,7 +27,10 @@ static func box_of(row: EventDef) -> Rect2:
 	var icon := EventPictures.icon_for(row.picture())
 	if icon.is_empty():
 		return Rect2()
-	return _standing_box(row.picture(), EventPictures.native_size(icon))
+	var size := EventPictures.native_size(icon)
+	if EventPictures.modelled(row.picture()) != null:
+		size = EventPictures.MODELLED_FIGURE_STANDS_AS
+	return _standing_box(row.picture(), size)
 
 ## The box a picture of `look` of `size` fills at the origin: on its feet, bottom-centre, or
 ## round its middle for a look whose picture is registered there (the crater, a hole rather than a
@@ -68,7 +71,9 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 ## faces: the union of every picture its look can draw (`EventPictures.family_sources()` — a cyclist
 ## coming down the screen draws its front view, not the side view its badge shows) wherever it can
 ## stand (the picture of a car that drives is lowered over its body, `_picture_drop_of()`), its body
-## shadow (a disc of its shape's radius at its feet), what it trails (`LookSpec.trails_behind()`: the
+## shadow (a disc of its shape's radius at its feet) and the long one of a man drawn from a model
+## (`ModelledFigure.shadow_box()`; a modelled vehicle's lies inside what its pictures take,
+## `tests/test_modelled_vehicle.gd`), what it trails (`LookSpec.trails_behind()`: the
 ## loose dog's lead, a strip east and west of its feet; a pack strung out behind its leader or the
 ## policeman behind the robber, any way round it, `EventPictures.trails_along_its_heading()`), the bob and the excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
 ## wholly outside the camera's view by (`SpawnSiting.just_out_of_sight()`), so nothing of it
@@ -93,6 +98,10 @@ static func footprint_of(row: EventDef) -> Rect2:
 static func _own_footprint_of(row: EventDef) -> Rect2:
 	var box := Rect2()
 	var any := false
+	var figure := EventPictures.modelled(row.picture())
+	if figure != null:
+		box = figure.box()
+		any = true
 	for picture in EventPictures.family_sources(row.picture()):
 		var size := EventPictures.native_size(picture)
 		if size.x <= 0.0 or size.y <= 0.0:
@@ -112,6 +121,8 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	elif trail > 0.0:
 		box = box.merge(Rect2(-trail, -8.0, trail * 2.0, 8.0))
 	box = box.grow(EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN)
+	if figure != null:
+		box = box.merge(figure.shadow_box().grow(trail))
 	if row.has_a_field() or row.ends_the_day():
 		box = box.merge(_with_the_drop(row,
 				EventPictures.largest_mark_rect().grow_individual(0.0, EventPictures.BOB_HEIGHT,

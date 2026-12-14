@@ -11,14 +11,14 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   improvise. **A picture rendered from a Blender model needs none and is made here** ("Rendered from
   a model").
 - **A conversion waits until the player finds a use for one** (inbox #927 in tiny-lark). Since
-  then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the
-  crowd's pedestrian (inbox #2197 in bouncy-hedgehog), and said yes to the modelled police car
-  (inbox #2242 in dappled-kestrel).
+  then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), for the
+  crowd's pedestrian (inbox #2197 in bouncy-hedgehog) and for the policeman on foot (inbox #2239 in
+  velvet-ferret), and said yes to the modelled police car (inbox #2242 in dappled-kestrel).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
-  the crowd's pedestrians, the police car and the long shadows cast by whoever is rendered from a model
-  have no SVG either (inbox #2197 in bouncy-hedgehog; inbox #2242 in dappled-kestrel).
+  the crowd's pedestrians, the policeman on foot, the police car and the long shadows cast by whoever or
+  whatever is rendered from a model have no SVG either.
 - **The presentation is chosen by the bake, not by the running game.**
 - **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
   "Structure").
@@ -43,10 +43,8 @@ and a task that reads what is already there asks for a worktree made with
 and review the SVG before generating its PNG; do not create an SVG after the fact to legitimize
 a PNG-only asset. Keep the SVG as the editable source of subject and functional placement. Record
 the source/derivative pair in the family's evidence manifest, including UI and identity assets.
-A conversion waits until the player finds a use for one (inbox #927 in tiny-lark). Since then they
-have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the crowd's
-pedestrian (inbox #2197 in bouncy-hedgehog), and said yes to the modelled police car (inbox #2242 in
-dappled-kestrel).
+A conversion waits until the player finds a use for one; the ones they have asked for stand in "The rules
+not to miss" above.
 Raw generator outputs belong with generation evidence, not in the runtime asset catalogue.
 
 **The pelican cyclist is never converted.** `art/events/pelican_cyclist*.svg` stays SVG by the
@@ -123,6 +121,14 @@ somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
   model** (inbox #2209 in woolly-raven). Where the two pull apart, the reference says who or what it
   is, and the way a real body stands or a real thing is built decides a shape that the picture shows
   flat or that could not exist.
+- **What is there is modelled with its real shape and depth, never laid on as a flat** (inbox #2277 in
+  sandy-heron). The player asked for the inside of an open van's back to be modelled properly, said not
+  to skimp on models, and said that the model's complexity is no worry since it is rendered anyway.
+  That this holds for every model, with insides, openings, ladders and gear included, and that what
+  counts instead is how many pictures there are and their size, is the filer's reading, open to the
+  player's correction. A model is built in full first, and what a rendered picture then shows to be
+  noisy at the game's size, still or moving, is toned down in the model after it shows, never left out
+  beforehand for fear that it might be.
 - **A view is mirrored only where the mirrored picture is the true one**, since mirroring might not
   work for a modelled picture (inbox #2222 in sandy-ibis). The true one means that nothing on the
   model is on one side only, no hair, bag, badge or light, and that the mirrored view, laid beside
@@ -139,8 +145,10 @@ somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
   one** (inbox #2209 in woolly-raven); the pull requests that build them can be several. Each graphic
   stands there beside today's picture and reaches the game after the player's yes.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
-  of color steps and their colors, with no soft light and no finer detail. The art style stays as it
-  is, and the model under it is what gets better (inbox #2201 in bouncy-hedgehog).
+  of color steps and their colors, with no soft light. The art style stays as it is, and the model under
+  it is what gets better (inbox #2201 in bouncy-hedgehog). Detail that the picture shows to be noisy
+  there is toned down in the model, and none is left out of the model before a picture shows it
+  (inbox #2277 in sandy-heron).
 - **Parts the game draws over each other are cut from one whole picture**: each point belongs to one
   part, and where a pixel holds two, the lower part's alpha is what gives the whole picture's pixel
   back. A part that moves over another has something behind it at the far end of its move.
@@ -189,6 +197,10 @@ that every generated image is correct.
   reaches the game only after the yes given there** ("Rendered from a model") is the filer's reading,
   open to the player's correction (plush-owl). The player asked for the one pull request and to
   decide there one by one (inbox #2209 in woolly-raven).
+- **That noise is judged at the game's size, still and moving, and fixed in the model** ("Rendered
+  from a model") is the filer's reading, open to the player's correction. The player's word
+  is that too much detail might make things noisy and that this is fixed after it became too noisy
+  (inbox #2277 in sandy-heron).
 - **How a picture is rendered from a model** ("Rendered from a model": a script with no window, kept
   in the evidence folder, the parts cut from one whole picture) is the builder's, open to the
   player's correction. The player asked for the car itself (inbox #2195 in sandy-yak).

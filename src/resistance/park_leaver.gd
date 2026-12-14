@@ -4,14 +4,13 @@ extends Node2D
 ## (`ParkCordon`): the still figure (`ParkFigure`) got up and on its way. A grown-up is drawn as the
 ## crowd's walkers are (`WalkerFigure`: five views, a walk of eight frames) in their own coat, so
 ## whoever sat on the bench walks away as one of the city's ordinary people; a child, for whom the
-## crowd has no picture, is their own still picture walking with a bob, the way the cordon's
-## officers walk in their standing posture (`CordonOfficer`).
+## crowd has no picture, is their own still picture walking with a bob.
 ##
 ## **A figure, not an event and not a crowd agent**: no body, no field, no noise, moved by the
 ## cordon rather than by anything of its own.
 
-## A child's bob: half a turn of a sine every this many pixels walked (the officers' own), this high.
-const BOB_PER_PX := CordonOfficer.BOB_PER_PX
+## A child's bob: half a turn of a sine every this many pixels walked, this high.
+const BOB_PER_PX := PI / 34.0
 const BOB_HEIGHT := 1.5
 ## The radius of the oval under a grown-up (their shadow under `--polygon-shadows`) and under a child.
 const SHADOW := 6.5

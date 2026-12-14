@@ -2,7 +2,8 @@ extends RefCounted
 ## An event vehicle drawn from a model (`ModelledVehicle`, `EventVehicleLook._draw_modelled_vehicle()`): which of
 ## its pictures is stood for each of the eight ways it can head, that none is mirrored, that it stands
 ## on its body's southern edge, and that it casts the long shadow of its own shape from there. Asked of
-## every row whose look has a model, so the next vehicle is held to the same the day it gets one.
+## every row whose look has a model, so the next vehicle is held to the same the day it gets one. That no copy
+## of it, the halo's or the lost day's, puts a shadow down is `tests/test_event_shadows.gd`'s, asked of every row.
 ##
 ## Each row's event drives along the heading asked about, a real instance stepped by hand over real
 ## frames and drawn through a recording drawer; the pictures' pixels are read off the baked pages.
@@ -25,7 +26,6 @@ func run(t: TestRunner) -> void:
 		await _test_each_heading_stands_its_own_pictures(t, def, atlas, page)
 		await _test_each_heading_casts_its_own_long_shadow(t, def, atlas)
 		await _test_the_shadow_stays_on_the_ground_under_a_risen_body(t, def, atlas)
-		await _test_the_copy_a_lost_day_shows_has_no_shadow(t, def, atlas)
 		await _test_polygon_shadows_fill_its_wheel_pairs(t, def)
 	atlas.release(EventPictures.ATLAS_GROUP)
 
@@ -184,30 +184,6 @@ func _test_the_shadow_stays_on_the_ground_under_a_risen_body(t: TestRunner, def:
 	t.check(moved < 0.01, "'%s's shadow stayed where it was (%.2f)" % [def.id(), moved])
 	t.check(wheels_moved < 0.2, "and so did its wheels (%.2f)" % wheels_moved)
 	instance.free()
-
-## The picture in color that a day lost to the vehicle stands over the grey (`LossCauseCopy`) is the
-## vehicle on another canvas: it draws the same two pictures and puts no shadow down, since the one
-## the vehicle casts lies under it already.
-func _test_the_copy_a_lost_day_shows_has_no_shadow(t: TestRunner, def: EventDef,
-		atlas: AtlasLibrary) -> void:
-	for sector: int in [0, 2]:
-		var instance := await _driving(t, def, _heading(sector), atlas)
-		instance.source().rim().set_strength(EntityHalo.MAX_ALPHA, Palette.HALO_STRONG)
-		await DrawnEvent.frames(t)
-		var drawer := DrawnEvent.drawer_of(instance)
-		var stood_before := drawer.draws.size()
-		drawer.filled.clear()
-		var copy := LossCauseCopy.new(instance.rim(), instance.global_position)
-		t.add_child(copy)
-		await DrawnEvent.frames(t)
-		var way := "'%s' heading %s" % [def.id(), GroundShadow.WAYS[sector]]
-		t.check(drawer.draws.size() >= stood_before + 2, "%s is drawn again in color (%d pictures)"
-				% [way, drawer.draws.size() - stood_before])
-		t.check(drawer.filled.is_empty(), "%s: the copy fills no shadow over the long one (%d)"
-				% [way, drawer.filled.size()])
-		t.check(not _shadow_of(instance).picture().is_empty(), "%s still casts the long one" % way)
-		copy.free()
-		instance.free()
 
 ## Where shadows are drawn as polygons there is no page to draw the long one from, and a vehicle fills
 ## the two ovals of its wheel pairs, as the crowd's cars do.

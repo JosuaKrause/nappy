@@ -1375,7 +1375,7 @@ func _schoolchildren() -> EventDef:
 ## first act; probably later in the act; is used to establish law enforcement as helpers which is
 ## then overturned in the next act)")*. The one time in the run the police are seen doing what
 ## police are for: from day 4 the same man, in the same pictures and at the same run, comes after
-## her when she tears a poster (`EventPictures.POLICEMAN_LUNGING_BY_VIEW`).
+## her when she tears a poster.
 ##
 ## **Day 3 alone, the act's last day**, the day before the patrols appear: "probably later in the
 ## act" read as its end. One marble of her route's bag at most once a day, and **ensured** by a rig
@@ -2349,9 +2349,10 @@ func _abduction() -> EventDef:
 	var row := EventDraft.new("abduction")
 	row.vehicle(VehicleSpec.driving())
 	row.look(LookSpec.of(EventDef.Look.UNMARKED_VAN))
-	# **The body is its drawn ground contact**: the picture's own 50px by 22px, an 11px capsule round
-	# a 28px spine laid along its heading.
-	row.body(BodySpec.footprint(GroundShape.segment(VAN_BODY_RADIUS, VAN_BODY_HALF_LENGTH))
+	# **The body is its drawn ground contact**: 46px long (`unmarked_van.svg`, x 2 to 48, bumper to
+	# bumper) and 26px wide (`unmarked_van_front.svg`, x 4 to 30, flank to flank), a 13px capsule round a
+	# 20px spine laid along its heading, the fire engine's and the patrol car's own construction.
+	row.body(BodySpec.footprint(GroundShape.segment(VAN_BODY_HALF_LENGTH, VAN_BODY_RADIUS))
 			.walked_round().going_on())
 	row.from_day(8)
 	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])
@@ -2376,9 +2377,9 @@ func _abduction() -> EventDef:
 	return row.build()
 
 ## The van's body: a capsule of this radius round a spine of this half length, the picture's own
-## 50px by 22px, laid along its heading.
-const VAN_BODY_RADIUS := 11.0
-const VAN_BODY_HALF_LENGTH := 14.0
+## 46px by 26px, laid along its heading.
+const VAN_BODY_RADIUS := 13.0
+const VAN_BODY_HALF_LENGTH := 10.0
 ## The peak of the van's field, in points a second: lower than a wall's, since it is a car that
 ## passes her in a lane and not a place she is kept away from, and low enough that a drive-by costs her
 ## no more than twice a patrol car's pass where that pass nets above zero (`docs/COSTS.md` prices the
@@ -2605,7 +2606,7 @@ func _van_guard_giving_chase() -> EventDef:
 ## half-second badge, arriving already chasing with no closing in, a chase that does not give up on
 ## a walker within `Tuning.PURSUIT_TIME` and that running shakes off). **His catch ends the day**
 ## (merry-stork). What differs is the picture, `EventDef.Look.POLICEMAN_GIVING_CHASE`
-## (`art/events/policeman_*`, the robber's set one for one), and his line when he catches her.
+## (`art/illustrated/policeman/`), and his line when he catches her.
 ##
 ## **Through day 8 only**: from day 9 the same pursuit is a guardsman (`_guardsman_giving_chase()`,
 ## `on_foot_on()`).

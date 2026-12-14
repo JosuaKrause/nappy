@@ -1,0 +1,9 @@
+<!-- J, touched: the same door with light in the gap. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="geometricPrecision">
+  <g fill="none" stroke="#d8efc3" stroke-opacity="0.94" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 26V5.5L25 5V26"/>
+    <path d="M10 5.5L19.5 9V27L10 26"/>
+    <path d="M16 17.5V18.5"/>
+    <path d="M22.5 8V25" stroke-width="4"/>
+  </g>
+</svg>
