@@ -8,5 +8,3 @@
 - The pictures stay in the building pull requests' evidence and the master shows them by commit, so nothing is kept twice.
 - The master's own change is one document that lists each graphic with the player's word on it, so it merges when the last one is decided.
 - It is opened with the first of these conversions.
-
-**What the rules say afterwards.** **illustrated-png**, the skill for a picture rendered from a model, gains both of the player's rules: how far to follow the reference, and that new models are shown on the master.
