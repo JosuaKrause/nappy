@@ -7,7 +7,7 @@ as one Blender model in the style of the crowd's modelled cars. Nothing here is 
 as today's and in today's colors, seen by the camera and drawn with the line of the crowd's cars, so that the two stand on
 one street. Its body is one function other vans can be built on.
 **Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run.
-Daylight only; no dusk, no blackout and no rim round the van. None of the other vans has been built on the body.
+Daylight only; no dusk and no blackout. None of the other vans has been built on the body.
 
 ## The one view in play
 
@@ -37,7 +37,7 @@ Footprint: 10 files, 0.8 MB.
 
 Source revision: today's drawings, the crowd's cars and people, the police car, the shadows, the tiles and the scripts these
 run are the ones at `272b8ea58767db70a09a6f8cb0fcf28eaf87cfce`; the three scripts are the ones beside this file, reachable
-through `refs/pull/PULL/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+through `refs/pull/2236/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-blender-delivery-van-2026-12-14
@@ -115,5 +115,5 @@ it is known by.
   degrees.
 - Blinkers that blink, an open door, a driver, or parcels beside it.
 - The van along a street from north to south, which is how the game places it and not how it is drawn.
-- The van in a run of the game, at dusk, or with a rim round it.
+- The van in a run of the game, or at dusk.
 - The other vans.
