@@ -34,7 +34,7 @@ Footprint: 12 files, 1.9 MB.
 
 Source revision: today's drawings, the crowd's cars and people, the shadows, the tiles and the scripts these run are the
 ones at `9d8a100c7ec859c7065b8265484771f1a71a73d1`; the two scripts are the ones beside this file, reachable through
-`refs/pull/PULL/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+`refs/pull/2255/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-blender-fire-truck-2026-12-14

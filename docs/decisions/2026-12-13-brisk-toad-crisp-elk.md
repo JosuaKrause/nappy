@@ -1,7 +1,7 @@
 # brisk-toad — The fire truck modelled in Blender and shown beside today's · 2026-12-14
 
 
-One vehicle of the item `the-vehicles-of-the-events.md`. That the vehicles of the events are modelled next is the orchestrator's proposal and not the player's ask by name; that further models are shown together and decided one by one is theirs (inbox #2209 in woolly-raven), and so are the photos of a toy fire truck, given "as guidance not as blueprint" (inbox #2242 in dappled-kestrel). Nothing is in the game.
+One vehicle of the item `the-vehicles-of-the-events.md`, pull request #2255. That the vehicles of the events are modelled next is the orchestrator's proposal and not the player's ask by name; that further models are shown together and decided one by one is theirs (inbox #2209 in woolly-raven), and so are the photos of a toy fire truck, given "as guidance not as blueprint" (inbox #2242 in dappled-kestrel). Nothing is in the game.
 
 **Built.** The fire truck that drives to the burning building on day 3 and parks there, 58 by 26 pixels on the ground with axles 16 from its middle, as today's, so nothing about where it fits or what it touches would change. Body and wheels are apart, in eight directions, with a long shadow pressed from the model. Evidence: `docs/evidence/brisk-toad-blender-fire-truck-2026-12-14/`, whose script runs those of the delivery van, the police car and the crowd's car and copies nothing.
 
