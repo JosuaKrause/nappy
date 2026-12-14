@@ -17,7 +17,7 @@ enlarged in hard pixels.
 
 - `in-play.png`: today's, A and B heading east on the sidewalk, the one view the game shows, with a passer-by.
 - `rear.png`: B's open rear in the three views that show it, in three steps of dark, large and at the size on screen,
-  beside the player's two photos. The middle one is the truck's.
+  beside the player's two photos. The bottom one is the player's pick and the truck's.
 - `rear-painted.png`: the rear that was left, painted flat on the box.
 - `van-rear.png`: A from behind, with the black rear windows it had and with glass in them.
 - `street.png`: each parked where the game parks it, among the same people and cars, at the size on screen.
@@ -46,7 +46,7 @@ run() { blender --background --factory-startup --python-exit-code 1 --python "$@
 tools/svg-preview.sh --scale 1 --out "$SCRATCH/today" art/events/delivery_van*.svg
 run $HERE/boxy_truck.py -- --out "$SCRATCH/truck/clean" --blend "$SCRATCH/truck/clean.blend"
 run $HERE/boxy_truck.py -- --out "$SCRATCH/truck/painted" --rear painted
-for dark in first darkest; do
+for dark in first darker; do
     run $HERE/boxy_truck.py -- --out "$SCRATCH/truck/$dark" --inside $dark
 done
 run $VAN/delivery_van.py -- --out "$SCRATCH/van/black"
@@ -101,8 +101,8 @@ everything in it is modelled:
   window.
 - **Shelves along both walls**, two high, on posts, with light front edges; parcels on them and under them at different
   depths, two more out in the aisle, two straps on one wall, and the door rolled up in two slats under the ceiling.
-- **The light comes in at the opening**: on the floor, what stands at the opening keeps nine tenths of its color, what
-  stands halfway in a third, and what stands at the far end a seventh; up to the ceiling a third of that is lost. Each
+- **The light comes in at the opening**: on the floor, what stands at the opening keeps four fifths of its color, what
+  stands halfway in a fifth, and what stands at the far end a tenth; up to the ceiling nearly half of that is lost. Each
   parcel has a light top, a face and darker sides.
 
 Going north one looks over the floor to the parcel in the aisle between two filled shelves; in each diagonal one sees
@@ -121,12 +121,12 @@ field:
 | | middle brightness, of 255: N, NE, NW | darker than 60: N, NE, NW |
 |---|---|---|
 | the first | 94, 95, 96 | 14%, 6%, 2% |
-| a bit darker, the pick | 70, 71, 71 | 32%, 21%, 24% |
-| a step darker still | 51, 54, 54 | 67%, 58%, 60% |
+| a bit darker | 70, 71, 71 | 32%, 21%, 24% |
+| a step darker still, the truck's | 51, 54, 54 | 67%, 58%, 60% |
 
-**The pick is the middle one.** The light lies on the floor by the sill and on the lowest parcels, the far end and the
-room under the ceiling are dark in all three views, and the parcels still read as parcels at the size on screen. In the
-darkest one only the front row does, which is more than a bit.
+**The truck's is the darkest of the three**, the player's pick: "the bottom row delivery van is my pick the other ones are
+too bright" (inbox #2298). At the size on screen the parcels along both walls still read as parcels, the shelves as dark
+lines between them, and the far end and the room under the ceiling are nearly black in all three views.
 
 ## The sides
 

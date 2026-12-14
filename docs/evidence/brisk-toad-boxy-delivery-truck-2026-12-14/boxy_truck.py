@@ -60,7 +60,7 @@ INSIDES = {
     "darker": Daylight(0.15, 0.75, 2.0, 0.35, 0.86, 0.66, (1.04, 0.84, 0.68), (1.12, 0.90)),
     "darkest": Daylight(0.09, 0.71, 2.6, 0.45, 0.74, 0.52, (1.02, 0.82, 0.66), (1.10, 0.88)),
 }
-INSIDE_LIGHT = "darker"
+INSIDE_LIGHT = "darkest"
 # The shelves along both walls: how deep they are and how high over the floor the boards lie.
 SHELF_DEEP, SHELVES = 5.6, (6.4, 12.6)
 # What is stowed: the side it stands on, 1 the left; on the floor, 0, or on a shelf, 1 and 2; how far in it starts; its

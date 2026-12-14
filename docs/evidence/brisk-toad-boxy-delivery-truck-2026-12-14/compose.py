@@ -3,7 +3,7 @@
     uv run python compose.py --truck DIR --van DIR --footprints FILE --today DIR \\
         --photo FILE FILE --out DIR
 
-Run from the repository root. `--truck` holds what `boxy_truck.py` wrote, in `clean`, `painted`, `first` and `darkest`;
+Run from the repository root. `--truck` holds what `boxy_truck.py` wrote, in `clean`, `painted`, `first` and `darker`;
 `--van` what `plain_van.py` wrote, in `glass`, and `delivery_van.py`, in `black`.
 `--footprints` is what `footprint.py` wrote, `--photo` the two photos of an open rear, and `--today` holds today's
 drawings as `tools/svg-preview.sh --scale 1` writes them. A scene is put together at two pixels for each pixel of a
@@ -357,8 +357,8 @@ def main():
     large(out / "in-play.png", "Parked on the sidewalk, heading east, as the game shows it, in its own pixels", rows)
     steps = (
         ("first", "The room as it was shown first"),
-        ("clean", "A bit darker: the pick"),
-        ("darkest", "A step darker still"),
+        ("darker", "A bit darker"),
+        ("clean", "A step darker still: the player's pick"),
     )
     steps = [Modelled(options.truck / folder, "boxy_truck", words) for folder, words in steps]
     rear(out / "rear.png", steps, options.photo)
