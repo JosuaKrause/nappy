@@ -125,7 +125,7 @@ field:
 | a step darker still, the truck's | 51, 54, 54 | 67%, 58%, 60% |
 
 **The truck's is the darkest of the three**, the player's pick: "the bottom row delivery van is my pick the other ones are
-too bright" (inbox #2298). At the size on screen the parcels along both walls still read as parcels, the shelves as dark
+too bright" (inbox #2298 in jolly-newt). At the size on screen the parcels along both walls still read as parcels, the shelves as dark
 lines between them, and the far end and the room under the ceiling are nearly black in all three views.
 
 ## The sides

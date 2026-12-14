@@ -95,7 +95,7 @@ const PARK_CLOSING_STRETCH_MIN := 0.3
 ## arrival is a warning she can act on at a walk on every park (`ParkCordon._time_the_close()`).
 const PARK_CLOSING_WARNING := 2.0
 
-## The row whose drawing an officer is — the policeman on foot's (`art/events/policeman_*`) — held
+## The row whose drawing an officer is — the policeman on foot's (`ModelledFigure.policeman()`) — held
 ## to `SpawnSiting.Rule.DRAWING_OFF_THE_VIEW` for where an officer may be placed, so nothing of him
 ## is seen to appear.
 const OFFICER_ROW := "policeman_giving_chase"
