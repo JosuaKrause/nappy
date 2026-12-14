@@ -1,11 +1,13 @@
 # The sewer repair van modelled with the work site around its manhole
 
-**What the player gets:** the sewer crew of the repair van (the row `repair_van`) modelled in Blender in the style of the crowd's new cars, after the photo of a repair van with a crew at a manhole (`docs/reference/repair-van-at-manhole-01.jpg`), together with the site it works at: the barrier of posts and striped bars around the hole, the cone, the round rail over the open hole, the coil of cable and the worker at the opening. It is shown beside today's drawing of the crew, in the same directions and at the game's size.
+**What the player gets:** the sewer crew of the repair van (the row `repair_van`) in the game as it is modelled in Blender: a gray-green van with a hose reel in its side and its rear open on a room, at a manhole with a barrier, a round rail, the cover, a coil of hose, cones and a worker down to the waist, after the photo `docs/reference/repair-van-at-manhole-01.jpg` (the record quiet-bunny; the pictures are in `docs/evidence/quiet-bunny-sewer-repair-van-2026-12-14/`).
 
-**The site is read from the photo whole.** The player asked that the photo not be cropped, since "the area around the manhole shows how it looks like" (inbox #2258 in fluffy-finch): the barrier that stretches to one side of the worker is part of what is to be drawn, not only the van.
+**It waits on the player's yes** (the review item quiet-bunny, or the master pull request of the entry brisk-toad). Nothing of it is in the game before that.
 
-**What stays:** the row's size on the ground (a 24px body, one disc, half of the 48px the site meets the ground across), its place at the kerb, its solidity and its silence, and every mark that tells the player what it is; the sewer crew's grey-green van is checked against the colors today's drawing has before any is chosen, as the item the ice cream van from the toy of the entry rosy-kestrel does.
+**What is then left is to put it into the game:** its two pictures, side on and end on, in the place of `repair_van_sewer.svg` and `repair_van_sewer_end.svg`, and its long shadow. The row casts no shadow today, since its contact shadows are in the pictures. The new ones have none in them.
 
-**What is judged:** whether the modelled van and site read as the same repair crew at the game's size, with the guard around the hole, and whether it stands in one street with the modelled cars. Nothing of it is in the game before the player's yes; it is shown on the master pull request of the entry brisk-toad.
+**What stays:** the row's size on the ground (a 24px body, one disc, half of the 48px the site meets the ground across), its place at the curb, its solidity and its silence, and every mark that tells the player what it is.
+
+**What is judged in the game:** whether the van and the site read as the same repair crew while the other two crews are still drawn flat, and whether it is right that the van's far corner stands up to 12 pixels beyond the circle that blocks.
 
 **Proposed, not asked for.** That the photo's van stands for the sewer crew, and that the site's parts are taken as the photo shows them while the crew's colors stay today's, are the orchestrator's reading and not the player's word.
