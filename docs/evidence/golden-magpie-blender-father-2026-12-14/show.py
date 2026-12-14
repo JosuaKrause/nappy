@@ -93,6 +93,8 @@ def measured(pair, view, times=8):
         "both legs at the knee": across(0.79),
         "both legs at the ankle": across(0.89),
     }
+    if view == "side":  # there an arm before him is as wide as he is
+        del found["shoulders"]
     return {"height in pixels": round(high / times, 1)} | {name: round(value / high, 2) for name, value in found.items()}
 
 

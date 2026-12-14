@@ -24,7 +24,7 @@ from mathutils import Vector
 import father_figure
 
 # His skeleton where it is not hers: broader shoulders, the feet further apart, the neck and the head lower,
-# since under shorter hair his face begins lower. From the shoulder to the middle of the hand he is 14.3 long.
+# since under shorter hair his face begins lower. From the shoulder to the middle of the hand he is 14.15 long.
 # `HER_SIZE` is how large he stands in the scene beside these lengths, and `SET_BACK` how far behind the
 # middle of his ground.
 MEASURES = {
@@ -36,8 +36,8 @@ MEASURES = {
     "SKULL": 35.6,
     "SHOULDER": Vector((-0.1, 4.9, 31.2)),
     "SLEEVE_ROOT": Vector((-0.2, 2.2, 32.4)),
-    "UPPER_ARM": 6.9,
-    "FORE_ARM": 7.4,
+    "UPPER_ARM": 6.8,
+    "FORE_ARM": 7.35,
     "GRIP_APART": 4.3,
 }
 CANVAS = {

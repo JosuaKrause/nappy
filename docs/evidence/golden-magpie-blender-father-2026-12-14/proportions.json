@@ -1,0 +1,105 @@
+{
+ "side": {
+  "Today": {
+   "height in pixels": 45.0,
+   "head": 0.2,
+   "overshirt length": 0.38,
+   "hem": 0.22,
+   "both legs at the knee": 0.11,
+   "both legs at the ankle": 0.11
+  },
+  "New": {
+   "height in pixels": 44.8,
+   "head": 0.24,
+   "overshirt length": 0.37,
+   "hem": 0.21,
+   "both legs at the knee": 0.11,
+   "both legs at the ankle": 0.15,
+   "shared with today's": 0.76
+  }
+ },
+ "front_diagonal": {
+  "Today": {
+   "height in pixels": 45.0,
+   "head": 0.22,
+   "shoulders": 0.29,
+   "overshirt length": 0.38,
+   "hem": 0.24,
+   "both legs at the knee": 0.16,
+   "both legs at the ankle": 0.16
+  },
+  "New": {
+   "height in pixels": 44.9,
+   "head": 0.24,
+   "shoulders": 0.3,
+   "overshirt length": 0.36,
+   "hem": 0.24,
+   "both legs at the knee": 0.17,
+   "both legs at the ankle": 0.17,
+   "shared with today's": 0.81
+  }
+ },
+ "front": {
+  "Today": {
+   "height in pixels": 45.0,
+   "head": 0.24,
+   "shoulders": 0.33,
+   "overshirt length": 0.33,
+   "hem": 0.24,
+   "both legs at the knee": 0.16,
+   "both legs at the ankle": 0.16
+  },
+  "New": {
+   "height in pixels": 44.5,
+   "head": 0.24,
+   "shoulders": 0.33,
+   "overshirt length": 0.34,
+   "hem": 0.25,
+   "both legs at the knee": 0.19,
+   "both legs at the ankle": 0.16,
+   "shared with today's": 0.89
+  }
+ },
+ "back_diagonal": {
+  "Today": {
+   "height in pixels": 45.0,
+   "head": 0.2,
+   "shoulders": 0.27,
+   "overshirt length": 0.4,
+   "hem": 0.22,
+   "both legs at the knee": 0.13,
+   "both legs at the ankle": 0.13
+  },
+  "New": {
+   "height in pixels": 45.8,
+   "head": 0.23,
+   "shoulders": 0.27,
+   "overshirt length": 0.38,
+   "hem": 0.23,
+   "both legs at the knee": 0.17,
+   "both legs at the ankle": 0.16,
+   "shared with today's": 0.81
+  }
+ },
+ "back": {
+  "Today": {
+   "height in pixels": 45.0,
+   "head": 0.2,
+   "shoulders": 0.29,
+   "overshirt length": 0.4,
+   "hem": 0.24,
+   "both legs at the knee": 0.18,
+   "both legs at the ankle": 0.16
+  },
+  "New": {
+   "height in pixels": 45.6,
+   "head": 0.24,
+   "shoulders": 0.32,
+   "overshirt length": 0.38,
+   "hem": 0.25,
+   "both legs at the knee": 0.19,
+   "both legs at the ankle": 0.18,
+   "shared with today's": 0.87
+  }
+ }
+}
