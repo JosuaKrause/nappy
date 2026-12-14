@@ -5,17 +5,17 @@ by how it looks. Pictures and a script; nothing in the game changes. The words a
 
 ## What a letter is
 
-| | Vehicles as today | A quarter larger | True size beside people (1.9 times) |
+| | Vehicles as today | 25% larger | Real size beside people (1.9 times) |
 |---|---|---|---|
 | Street as today: sidewalk 64 px, lane 32 | A | B | C |
 | Road twice as wide, sidewalk as today: 64, lane 64 | D | E | F |
 | Road twice as wide, sidewalk for five people: 96, lane 64 | G | H | I |
 
-**J** is between B and F: vehicles half again as large as today (1.5 times) on a road half again as wide, the sidewalk as today: 64,
-lane 48.
+**J** is between B and F: vehicles one and a half times as large as today on a road one and a half times as wide, the
+sidewalk as today: 64, lane 48.
 
 A letter is the same choice on every page. Somebody of the crowd is 18 to 20 pixels wide, so a sidewalk of 64 takes three side by
-side and one of 96 five. True size is the size at which somebody fits in by the door and the seat.
+side and one of 96 five. Real size is the size at which somebody fits in by the door and the seat.
 
 ## What is here
 
@@ -48,7 +48,7 @@ The ice cream truck and the repair van are modelled on other branches, and the R
 - D, E, G and H: the road is empty round vehicles that today's road holds.
 - I, and any wider sidewalk: the truck leaves 42 between itself and the house. The parent needs 28, so a sidewalk that is shut would
   look open.
-- The true size on J's road: a car has less than a pixel to either side of it.
+- The real size on J's road: a car has less than a pixel to either side of it.
 - 15 % larger: it lies between A and B, two choices that already differ little, and was not drawn here.
 
 ## Measured, in pixels of the ground

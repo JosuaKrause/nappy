@@ -23,14 +23,14 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 police, kit, TILE, ZOOM, OTHER_COAT = base.police, base.kit, base.TILE, base.ZOOM, base.OTHER_COAT
 
-SIZES = {"1.00": "Vehicles as today", "1.25": "A quarter larger", "1.90": "True size beside people"}
-BETWEEN = {"1.50": "Half again as large"}
+SIZES = {"1.00": "Vehicles as today", "1.25": "25% larger", "1.90": "Real size beside people"}
+BETWEEN = {"1.50": "One and a half times as large"}
 # The sidewalk and the lane, in pixels, and what that is in words.
 STREETS = {
     "today": (64, 32, "Street as today: a sidewalk for three people side by side"),
     "road": (64, 64, "Road twice as wide, sidewalk as today"),
     "both": (96, 64, "Road twice as wide, and a sidewalk for five people side by side"),
-    "half": (64, 48, "Road half again as wide, sidewalk as today"),
+    "half": (64, 48, "Road one and a half times as wide, sidewalk as today"),
 }
 WIDE = ("today", "road", "both")
 LETTERS = dict(zip(((street, size) for street in WIDE for size in SIZES), "ABCDEFGHI", strict=True))
@@ -204,7 +204,7 @@ PLACES = {
     "crosswalk": crosswalk,
     "police-car-at-a-door": at_the_door,
 }
-# What the other places show, from today's to the true size.
+# What the other places show, from today's to the real size.
 FOUR = (("today", "1.00"), ("today", "1.25"), ("half", "1.50"), ("road", "1.90"))
 
 
@@ -246,7 +246,7 @@ def four(models, houses, place, choices=FOUR):
         x, y = gap + (n % 2) * (columns[0] + gap), (n // 2) * (lows[0] + head)
         kit.writer(52)(pen, (x, y + 10), LETTERS[street, size])
         kit.writer(27)(pen, (x + 46, y + 8), (SIZES | BETWEEN)[size])
-        kit.writer(22, kit.SOFT)(pen, (x + 46, y + 44), STREETS[street][2].split(":")[0])
+        kit.writer(19, kit.SOFT)(pen, (x + 46, y + 46), STREETS[street][2].split(":")[0])
         page.paste(made.convert("RGB"), (x, y + head))
     return page
 
