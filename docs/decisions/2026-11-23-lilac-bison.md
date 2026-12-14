@@ -2,7 +2,7 @@
 
 The whole entry "Nothing asserts that the array the event manager's instances() handed out is the one a retirement changes", found by a review of minty-quail's work. Not the player's request.
 
-**What the entry rested on is not so.** It asked for a test that a retirement changes the very array `EventManager.instances()` handed out before it, because the screen-edge badge (the small picture at the screen's edge that points at a thing off screen) was said to hold that array across frames. It does not: `DangerEdge._measure()` asks for the list every frame. No class under `src/` keeps it in a member, the excitement halo does not read it, and every other reader walks it within one call; the two that change the world while they walk it (`EventsAhead`, `EventManager._step_events()`) walk a copy.
+**What the entry rested on is not so.** It asked for a test that a retirement changes the very array `EventManager.instances()` handed out before it, because the screen-edge badge (the small picture at the screen's edge that points at a thing off screen) was said to hold that array across frames. It does not: `DangerEdge._measure()` asks for the list every frame. No class under `src/` keeps it in a member, the excitement halo does not read it, and every other reader walks it within one call; the two that change the world while they walk it (`EventsAhead`, `EventManager._step_them()`) walk a copy.
 
 **Built.** The three comments that named the badge and the halo as holders, on the list in `EventWorld` and at the retirement in `EventStreaming`, say what is true: one list, handed out by reference, changed in place, asked for afresh by every reader.
 
