@@ -11,8 +11,8 @@ so that the two stand on one street.
 Daylight only; no dusk, and no caret over the truck. In the clip it drives straight ahead. That it reads as a fire truck is the
 builder's own judgment, and the player's to make.
 
-**The model is in another folder**, `docs/evidence/brisk-toad-fire-truck-ladder-2026-12-14/`, where its long ladder has railings. The
-pictures here show the truck without them. What made them is `fire_truck.py` as it stands in this folder at
+**The model is in another folder**, `docs/evidence/brisk-toad-fire-truck-real-2026-12-14/`, where its long ladder has railings and it
+is improved after photos of real trucks. The pictures here show the truck before both. What made them is `fire_truck.py` as it stands in this folder at
 `f409bfc356131a3821353d6b4da42ecbad74fcf3`.
 
 ## The two views in play
