@@ -5,11 +5,15 @@ Run by Blender, with no window and nothing installed beside it:
     blender --background --factory-startup --python mother.py -- --out DIR
 
 One unit in the scene is one pixel of the game's picture. She stands over the origin on z = 0 and
-faces +x; she walks on the spot, so a foot that stands moves back under her by exactly the ground she
-covers. The skeleton, the standing foot, the camera, the light and the way lines are drawn are the
-modelled pedestrian's (speckled-magpie), and the camera and light are the modelled car's before that
-(rosy-dolphin). The legs, the hips and the lean come from `walk.json` and `run.json` beside this file.
-The arms come from no table: each is bent so that its hand stays on the stroller's handle.
+faces +x; she walks on the spot. The skeleton's legs, the standing foot, the camera and the way lines are
+drawn are the modelled pedestrian's (speckled-magpie), and the camera and light are the modelled car's
+before that (rosy-dolphin). The legs, the hips and the lean come from `walk.json` and `run.json` beside
+this file. The arms come from no table: each is bent so that its hand stays on the stroller's handle, and
+her head is turned to the baby's face.
+
+Her shapes are in `figure.py`. The camera looks down 40 degrees on the ground and on the stroller; she is
+seen from lower, as today's picture draws her, while her steps run over the ground as the camera sees it
+(`laid()`).
 
 She and the stroller are separate pictures, as in the game, which draws the nearer of the two over the
 other. `compose.py` reduces them to the game's size. Every run prints how far a standing foot moved
@@ -21,13 +25,15 @@ import itertools
 import json
 import math
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import figure
 
 # ---------------------------------------------------------------- the pictures ---
 
@@ -50,93 +56,68 @@ VIEWS = {
 # Each view's canvas and the pixel of it the body stands over, the same for the walk and the run; the
 # same for the stroller, whose pixel is the ground under the middle between its wheels.
 HER_CANVAS = {
-    "side": ((33, 48), (17, 44)),
-    "front_diagonal": ((26, 53), (13, 44)),
-    "front": ((18, 53), (9, 44)),
-    "back_diagonal": ((26, 53), (13, 44)),
-    "back": ((18, 54), (9, 45)),
+    "side": ((34, 51), (17, 47)),
+    "front_diagonal": ((26, 56), (13, 47)),
+    "front": ((18, 56), (9, 47)),
+    "back_diagonal": ((26, 56), (13, 47)),
+    "back": ((18, 57), (9, 48)),
 }
 STROLLER_CANVAS = {
     "side": ((37, 38), (22, 30)),
-    "front_diagonal": ((36, 46), (19, 36)),
-    "front": ((24, 36), (12, 28)),
+    "front_diagonal": ((36, 52), (19, 42)),
+    "front": ((24, 48), (12, 40)),
     "back_diagonal": ((36, 41), (19, 31)),
     "back": ((24, 39), (12, 31)),
 }
-# How far ahead of her the stroller's middle is. Walking south it is drawn nearer, so that the hood hides
-# the handle.
+# How far ahead of her the stroller's middle is. Walking south it is drawn nearer, so that the hood comes
+# up to her hands.
 AHEAD = dict.fromkeys(VIEWS, 30.0) | {"front": 15.0}
 # Where the stroller's pixel lies from hers in each view, in whole pixels. In the side view the stroller
-# is drawn four rows higher than the camera has it, so that the near wheels stand on the row her near
-# foot stands on; her hands are four rows higher there.
-OFFSETS = {"side": (30, -4), "front_diagonal": (16, 16), "front": (0, 10), "back_diagonal": (16, -16), "back": (0, -19)}
+# is drawn five rows higher than the camera has it, so that the near wheels stand on the row her near
+# foot stands on.
+OFFSETS = {"side": (30, -5), "front_diagonal": (16, 16), "front": (0, 10), "back_diagonal": (16, -16), "back": (0, -19)}
 
-LIGHT = Vector((0.0, -0.45, 0.89)).normalized()
+LIGHT = Vector((0.0, -0.45, 0.89)).normalized()  # the stroller's; hers is in `figure.py`
 OUTLINE, FOLD, SEAM = 0.55, 0.75, 0.5
 
-# ---------------------------------------------------------------- the dress ---
-
-
-@dataclass(frozen=True)
-class Dress:
-    """What one parent wears and how the hair falls: the colors are the ones of today's pictures."""
-
-    coat: str
-    coat_line: str
-    trousers: str
-    shoe: str
-    skin: str
-    hair: str
-    hair_style: str
-    hood: bool
-    hem: float
-
-
-MOTHER = Dress(
-    coat="b34d3e",
-    coat_line="5f2d2a",
-    trousers="415471",
-    shoe="36333a",
-    skin="e3a172",
-    hair="5e392e",
-    hair_style="bob",
-    hood=True,
-    hem=23.6,
-)
 LINE = "2a2125"
-SKIN_LINE = "7d4a36"
-EYE = "2a2125"
+EYE = figure.EYE
 HULL, APRON, COVER, TRIM = "3b4a5f", "46566c", "55677f", "4b5058"
 CANOPY, CANOPY_LINE, CANOPY_SEAM, INSIDE = "efd4b0", "6d5647", "cb9f7d", "2b282d"
 BLANKET, BABY_CAP = "e6c8a0", "b0604c"
 TIRE, RIM, HUB, HANDLE = "2d2b31", "5a5c66", "a8604f", "3a3034"
-# The share of their color a part keeps where it turns from the light, and the left leg and sleeve,
-# the far ones in every view that has a near and a far side.
-SHADE = {"coat": 0.8, "hair": 0.5, "skin": 0.93, "canopy": 0.88, "hull": 0.9, "trousers": 0.84}
-FAR, FAR_SLEEVE = 0.7, 0.84
+# The share of their color a part keeps where it turns from the light.
+SHADE = {"canopy": 0.88, "hull": 0.9}
 
 # ---------------------------------------------------------------- the skeleton ---
 
-HIP_WIDE, THIGH, SHIN = 2.2, 13.4, 12.6
+# The legs are in the scene's own lengths, the same as the pedestrian's.
+HIP_WIDE, FEET_WIDE, THIGH, SHIN = 2.0, 1.55, 13.4, 12.6
 ANKLE = 2.0  # the ankle's height over a flat sole
-HEEL, BALL, TOE = -2.4, 2.8, 5.0  # along the sole, from the ankle
-SHOULDER = Vector((0.0, 5.3, 40.2))
-UPPER_ARM, FORE_ARM = 9.6, 9.2  # to the elbow, and from it to the middle of the closed hand
-NECK, HEAD = 42.0, 48.8
-CHIN_UP = 3.0  # she holds her head level, or a little up, so the face shows under the hair from above
-HEAD_AHEAD = 0.9  # the head is carried a little ahead of the shoulders
+HEEL, BALL, TOE = -2.3, 2.8, 5.0  # along the sole, from the ankle
 HIP_REST = ANKLE + THIGH + SHIN
 STRAIGHT = 6.0  # the least a knee is bent, in degrees
 
-# The handle: the middle of the bar ahead of her, its height on the stroller, and the hands along it.
-GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.2, 27.5, 5.5
-BAR_WIDE = 8.4  # half the length of the crossbar
+# From the hips up she is in pixels of the picture, as `figure.py` is.
+WAIST, NAPE, SKULL = HIP_REST * UPRIGHT + 1.5, 33.6, 36.6
+SHOULDER = Vector((-0.4, 4.3, 32.2))
+SLEEVE_ROOT = Vector((-0.4, 1.9, 33.4))
+UPPER_ARM, FORE_ARM = 8.3, 10.0  # to the elbow, and from it to the middle of the closed hand
+# How steep the ground under her steps is seen from; the rest of the ground is at `DOWN`. At `DOWN` the leg
+# ahead of her is drawn half as long again as the one behind, under a body that is seen from lower.
+STEPS = 0.45
+# How steep she is seen from, as the rise on the picture of a thing that lies further back: today's
+# picture is drawn nearly level.
+SEEN = 0.2
+FACING = 46.0  # how far she is turned from the side view in the diagonals, in degrees
 
-
-def grip(view, side):
-    """The middle of the bar where a hand closes round it, over her own ground in a view."""
-    raised = -OFFSETS[view][1] / UPRIGHT if view == "side" else 0.0
-    return Vector((GRIP_AHEAD, side * GRIP_APART, GRIP_HIGH + raised))
+# The handle: the middle of the bar ahead of her, its height in the picture, and the hands along it.
+GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.4, 24.2, 4.0
+# Beyond each hand the bar bends forward to the side tube: where it comes out of the hand, and the top of
+# the tube, each ahead of the hand, out from it and up.
+BEND = (Vector((1.3, 0.9, -0.2)), Vector((2.8, 2.3, -1.1)))
+# What her neck and her head each turn down toward the baby, in degrees, over her lean; the eyes do the rest.
+NECK_DOWN, HEAD_DOWN = 4.0, 9.0
 
 
 def turn(axis, degrees):
@@ -221,25 +202,29 @@ def hung(start, end):
     return Vector((0.0, 0.0, -1.0)).rotation_difference(end - start).to_matrix().to_4x4()
 
 
-def pose(gait, view, frame, frames):
-    """Every bone's move from the rest pose at a frame, and what there is to say of each limb."""
-    moves, told = {}, {}
+def turning(point, *turns):
+    """A move that turns about a point that stays."""
+    made = Matrix.Translation(point)
+    for each in turns:
+        made = made @ each
+    return made @ Matrix.Translation(-Vector(point))
 
-    def move(name, start, to, turned):
-        moves[name] = Matrix.Translation(to) @ turned @ Matrix.Translation(-start)
 
+def pose(gait, frame, frames):
+    """Where every joint is at a frame, as `figure.py` reads it, and what there is to say of each limb."""
     first = 8.0 * frame / frames
     hips = gait.hips(first)
-    move("pelvis", Vector((0.0, 0.0, HIP_REST)), Vector((0.0, 0.0, hips)), turn("Z", gait.told("hip_turn", first)))
-    waist = Vector((0.0, 0.0, HIP_REST + 2.0))
-    lean = gait.told("lean", first)
-    move("chest", waist, moves["pelvis"] @ waist, turn("Z", gait.told("shoulder_turn", first)) @ turn("Y", lean))
-    neck = Vector((0.0, 0.0, NECK))
-    move("head", neck, moves["chest"] @ neck, turn("Y", -CHIN_UP))
+    turned_hips, lean = turn("Z", gait.told("hip_turn", first)), gait.told("lean", first)
+    twist = gait.told("shoulder_turn", first)
+    pelvis = Matrix.Translation((0.0, 0.0, (hips - HIP_REST) * UPRIGHT)) @ turned_hips
+    chest = pelvis @ turning((0.0, 0.0, WAIST), turned_hips.inverted(), turn("Z", twist), turn("Y", lean))
+    head = chest @ turning((-0.5, 0.0, NAPE), turn("Z", -twist), turn("Y", NECK_DOWN))
+    head = head @ turning((-0.2, 0.0, SKULL), turn("Y", HEAD_DOWN))
+    stance = {"pelvis": pelvis, "chest": chest, "head": head, "upright": UPRIGHT}
+    told = {}
     for name, side in (("R", -1.0), ("L", 1.0)):
         phase = first if name == "R" else (first + 4.0) % 8.0
-        hip_rest = Vector((0.0, side * HIP_WIDE, HIP_REST))
-        hip = moves["pelvis"] @ hip_rest
+        hip = Matrix.Translation((0.0, 0.0, hips)) @ turned_hips @ Vector((0.0, side * HIP_WIDE, 0.0))
         if gait.stands(phase):
             x, z, tip = gait.standing_foot(phase)
             toe_tip = max(tip, 0.0)
@@ -252,19 +237,23 @@ def pose(gait, view, frame, frames):
             # A swinging shoe clears the ground.
             slope = math.radians(tip)
             z += max(0.0, *(-(z + end * math.sin(slope) - ANKLE * math.cos(slope)) for end in (HEEL, TOE)))
-        ankle = Vector((x, hip.y, z))
+        ankle = Vector((x, side * FEET_WIDE, z))
         knee, bend = bend_to(hip, ankle, THIGH, SHIN, Vector((1.0, 0.0, 0.0)))
-        move(f"thigh.{name}", hip_rest, hip, hung(hip, knee))
-        move(f"shin.{name}", hip_rest - Vector((0.0, 0.0, THIGH)), knee, hung(knee, ankle))
-        move(f"foot.{name}", Vector((0.0, side * HIP_WIDE, ANKLE)), ankle, turn("Y", -tip))
-        ball = Vector((BALL, side * HIP_WIDE, 0.0))
-        move(f"toes.{name}", ball, moves[f"foot.{name}"] @ ball, turn("Y", -toe_tip))
-
-        shoulder_rest = Vector((SHOULDER.x, side * SHOULDER.y, SHOULDER.z))
-        shoulder, hand = moves["chest"] @ shoulder_rest, grip(view, side)
-        elbow, arm_bend = bend_to(shoulder, hand, UPPER_ARM, FORE_ARM, Vector((-0.35, side * 0.12, -1.0)))
-        move(f"arm.{name}", shoulder_rest, shoulder, hung(shoulder, elbow))
-        move(f"forearm.{name}", shoulder_rest - Vector((0.0, 0.0, UPPER_ARM)), elbow, hung(elbow, hand))
+        foot = Matrix.Translation(ankle) @ turn("Y", -tip) @ Matrix.Translation((0.0, 0.0, -ANKLE))
+        toes = foot @ turning((BALL, 0.0, 0.0), turn("Y", tip - toe_tip))
+        shoulder = chest @ Vector((SHOULDER.x, side * SHOULDER.y, SHOULDER.z))
+        hand = Vector((GRIP_AHEAD, side * GRIP_APART, GRIP_HIGH))
+        elbow, arm_bend = bend_to(shoulder, hand, UPPER_ARM, FORE_ARM, Vector((-0.5, side * 0.2, -1.0)))
+        seen = np.array((1.0, 1.0, UPRIGHT))
+        stance[name] = {
+            **{joint: np.array(at) * seen for joint, at in (("hip", hip), ("knee", knee), ("ankle", ankle))},
+            "foot": foot,
+            "toes": toes,
+            "root": np.array(chest @ Vector((SLEEVE_ROOT.x, side * SLEEVE_ROOT.y, SLEEVE_ROOT.z))),
+            "shoulder": np.array(shoulder),
+            "elbow": np.array(elbow),
+            "hand": np.array(hand),
+        }
         told[name] = {
             "does": gait.table["does"][round(phase) % len(gait.table["does"])],
             "stands": gait.stands(phase),
@@ -272,7 +261,27 @@ def pose(gait, view, frame, frames):
             "knee": round(bend, 1),
             "elbow": round(arm_bend, 1),
         }
-    return moves, {"hips": round(hips, 2), **told}
+    return stance, {"hips": round(hips, 2), **told}
+
+
+def laid(points, view):
+    """Her points, as `figure.py` has them, in the scene of a view.
+
+    In the picture a point further back lies higher: under the camera by `DOWN`, for her steps by `STEPS`,
+    and for what is left and right of her, and all of her from the hem up, by `SEEN`, as if the camera
+    stood lower.
+    """
+    ahead, aside, high = np.moveaxis(np.asarray(points, dtype=float), -1, 0)
+    angle = heading(view)
+    if view.endswith("diagonal"):
+        # Above her steps she is turned halfway between the side and the end view, as today's picture has her.
+        angle = angle + (math.copysign(math.radians(FACING), angle) - angle) * figure.ramp(high, 13.0, 19.0)
+    across = ahead * np.cos(angle) - aside * np.sin(angle)
+    back_ahead, back_aside = ahead * np.sin(angle), aside * np.cos(angle)
+    steep = STEPS + (SEEN - STEPS) * figure.ramp(high, 3.0, 17.0)
+    up = high + back_ahead * steep + back_aside * SEEN
+    back = back_ahead + back_aside
+    return np.stack([across, back, (up - back * DOWN) / UPRIGHT], axis=-1)
 
 
 # ---------------------------------------------------------------- the materials ---
@@ -396,188 +405,87 @@ class Parts:
         return self.skin(name, vertices, faces, *rest, **more)
 
 
-def ramp(value, low, high):
-    return min(1.0, max(0.0, (value - low) / (high - low)))
-
-
 # ---------------------------------------------------------------- the parent ---
 
 
-def skeleton():
-    """The armature at rest: standing straight, arms down."""
-    made = bpy.data.objects.new("parent", bpy.data.armatures.new("skeleton"))
-    bpy.context.collection.objects.link(made)
-    bpy.context.view_layer.objects.active = made
-    bpy.ops.object.mode_set(mode="EDIT")
-    bones = made.data.edit_bones
-
-    def bone(name, start, end, parent=None):
-        new = bones.new(name)
-        new.head, new.tail = start, end
-        new.parent = bones[parent] if parent else None
-
-    bone("pelvis", (0, 0, HIP_REST), (0, 0, HIP_REST + 2.0))
-    bone("chest", (0, 0, HIP_REST + 2.0), (0, 0, NECK), "pelvis")
-    bone("head", (0, 0, NECK), (0, 0, HEAD + 5.0), "chest")
-    for side, name in ((-1.0, "R"), (1.0, "L")):
-        y = side * HIP_WIDE
-        bone(f"thigh.{name}", (0, y, HIP_REST), (0, y, HIP_REST - THIGH), "pelvis")
-        bone(f"shin.{name}", (0, y, HIP_REST - THIGH), (0, y, ANKLE), f"thigh.{name}")
-        bone(f"foot.{name}", (0, y, ANKLE), (BALL, y, 0), f"shin.{name}")
-        bone(f"toes.{name}", (BALL, y, 0), (TOE, y, 0), f"foot.{name}")
-        x, y, z = SHOULDER.x, side * SHOULDER.y, SHOULDER.z
-        bone(f"arm.{name}", (x, y, z), (x, y, z - UPPER_ARM), "chest")
-        bone(f"forearm.{name}", (x, y, z - UPPER_ARM), (x, y, z - UPPER_ARM - FORE_ARM), f"arm.{name}")
-    bpy.ops.object.mode_set(mode="OBJECT")
+def painted(surface):
+    """A material of a surface's marks in two flat steps: their own colors, and a share of them away from the light."""
+    made = bpy.data.materials.new(surface.name)
+    if made.node_tree is None:
+        made.use_nodes = True
+    high, wide = surface.look.size
+    picture = bpy.data.images.new(surface.name, wide, high, alpha=False)
+    picture.pixels.foreach_set(np.dstack([surface.look.pixels / 255.0, np.ones((high, wide))]).astype(np.float32).ravel())
+    picture.pack()
+    nodes, links = made.node_tree.nodes, made.node_tree.links
+    nodes.clear()
+    out, glow = nodes.new("ShaderNodeOutputMaterial"), nodes.new("ShaderNodeEmission")
+    marks, lit = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeAttribute")
+    marks.image, marks.extension = picture, "EXTEND"
+    lit.attribute_name = "lit"
+    steps = nodes.new("ShaderNodeValToRGB")
+    steps.color_ramp.interpolation = "CONSTANT"
+    for element, at, share in zip(steps.color_ramp.elements, (0.0, (surface.turns_at + 1.0) / 2.0), (surface.shade, 1.0), strict=True):
+        element.position, element.color = at, (*[share**2.2] * 3, 1.0)
+    mixed = nodes.new("ShaderNodeVectorMath")
+    mixed.operation = "MULTIPLY"
+    links.new(lit.outputs["Fac"], steps.inputs["Fac"])
+    links.new(marks.outputs["Color"], mixed.inputs[0])
+    links.new(steps.outputs["Color"], mixed.inputs[1])
+    links.new(mixed.outputs["Vector"], glow.inputs["Color"])
+    links.new(glow.outputs[0], out.inputs["Surface"])
     return made
 
 
-def key(rig, gait, view, frames):
-    """Writes the gait into the skeleton as one key a frame, the hands where the view has the handle."""
-    rows = []
-    for frame in range(frames + 1):
-        moves, row = pose(gait, view, frame % frames, frames)
-        rows.append({"frame": frame + 1, **row})
-        for bone in rig.pose.bones:
-            rest = bone.bone.matrix_local
-            posed = moves[bone.name] @ rest
-            held = rest
-            if bone.parent:
-                parent_rest = bone.parent.bone.matrix_local
-                held = moves[bone.parent.name] @ parent_rest @ (parent_rest.inverted() @ rest)
-            bone.rotation_mode = "QUATERNION"
-            bone.matrix_basis = held.inverted() @ posed
-            bone.keyframe_insert("location", frame=frame)
-            bone.keyframe_insert("rotation_quaternion", frame=frame)
-    return rows[:-1]
+class Parent:
+    """One parent in the scene: a mesh for every surface of the figure, laid again for every frame."""
 
+    def __init__(self, dress):
+        self.rig = bpy.data.objects.new("parent", None)
+        bpy.context.collection.objects.link(self.rig)
+        self.surfaces = figure.surfaces(dress)
+        self.grids = {}
+        self.made = {}
 
-def build_parent(dress):
-    rig = skeleton()
-    parts = Parts(rig)
-    coat = material(dress.coat, SHADE["coat"])
-    coat_far = material(toned(dress.coat, FAR_SLEEVE), SHADE["coat"])
-    cloth = material(dress.trousers, SHADE["trousers"])
-    cloth_far = material(toned(dress.trousers, FAR), SHADE["trousers"])
-    skin = material(dress.skin, SHADE["skin"], -0.1)
-    coat_line = dress.coat_line
+    def mesh(self, surface, rows, columns):
+        faces, places = [], []
+        for r in range(rows - 1):
+            for c in range(columns):
+                n = (c + 1) % columns
+                faces.append((r * columns + c, r * columns + n, (r + 1) * columns + n, (r + 1) * columns + c))
+                places += [(c, r), (c + 1, r), (c + 1, r + 1), (c, r + 1)]
+        for r in (0, rows - 1):
+            faces.append(tuple(r * columns + c for c in range(columns)))
+            places += [(c, r) for c in range(columns)]
+        mesh = bpy.data.meshes.new(surface.name)
+        mesh.from_pydata([(0.0, 0.0, 0.0)] * (rows * columns), [], faces)
+        marks = np.array(places, dtype=np.float32) / (columns, rows - 1)
+        mesh.uv_layers.new(name="marks").data.foreach_set("uv", marks.astype(np.float32).ravel())
+        mesh.attributes.new("lit", "FLOAT", "POINT")
+        mesh.materials.append(painted(surface))
+        made = bpy.data.objects.new(surface.name, mesh)
+        made.parent = self.rig
+        made["group"], made["line"], made["seam"] = surface.group, surface.line, surface.line
+        bpy.context.collection.objects.link(made)
+        return made
 
-    def torso(at):
-        """The coat follows the chest above the waist, the hips below it, and the thighs at its hem."""
-        up = ramp(at.z, HIP_REST - 1.0, HIP_REST + 8.0)
-        hem = 0.6 * ramp(-at.z, -(HIP_REST - 1.0), -(HIP_REST - 6.0))
-        left = ramp(at.y, -3.0, 3.0)
-        low = 1.0 - up
-        return {
-            "chest": up,
-            "pelvis": low * (1.0 - hem),
-            "thigh.L": low * hem * left,
-            "thigh.R": low * hem * (1.0 - left),
-        }
-
-    # Middle, height, half depth, half width: the front hangs straight from the chest to the hem.
-    rings = [(-0.1, dress.hem, 3.7, 5.6), (-0.1, 27.5, 3.7, 5.2), (0.1, 32.0, 3.5, 4.6), (0.1, 37.0, 3.7, 5.1)]
-    rings += [(0.0, 39.8, 3.5, 5.3), (0.1, 41.6, 3.0, 4.4), (0.3, 42.9, 2.3, 3.0)]
-    parts.loft("coat", [(x, 0.0, z, a, b) for x, z, a, b in rings], coat, "coat", coat_line, weigh=torso)
-    # The front's closing, a strip of the line's color from the collar to the hem.
-    strip = [(x + a + 0.12, y, z) for x, z, a, _b in rings for y in (-0.32, 0.32)]
-    faces = [(2 * r, 2 * r + 1, 2 * r + 3, 2 * r + 2) for r in range(len(rings) - 1)]
-    parts.skin("closing", strip, faces, material(toned(dress.coat, 0.58)), "coat", coat_line, weigh=torso)
-
-    def chest(_at):
-        return {"chest": 1.0}
-
-    if dress.hood:
-        parts.egg("hood", (-1.9, 0.0, 41.5), (2.5, 4.4, 2.7), coat, "hood", coat_line, weigh=chest)
-    parts.loft("neck", [(0.3 + x, 0.0, z, 1.8, 1.8) for x, z in ((0.0, 41.5), (HEAD_AHEAD * 0.8, 46.0))], skin, "face", SKIN_LINE, weigh=chest)
-    for side, name in ((-1.0, "R"), (1.0, "L")):
-        build_limbs(parts, dress, side, name, *((coat, cloth) if name == "R" else (coat_far, cloth_far)), skin, coat)
-    build_head(parts, dress, skin)
-    return rig
-
-
-def build_limbs(parts, dress, side, name, sleeve, cloth, skin, coat):
-    y, knee = side * HIP_WIDE, HIP_REST - THIGH
-
-    def leg(at):
-        down = ramp(-at.z, -(knee + 1.8), -(knee - 1.8))
-        return {f"thigh.{name}": 1.0 - down, f"shin.{name}": down}
-
-    # What the coat covers of the leg is coat too, so a lifted thigh raises the hem and does not come
-    # through it.
-    tops = [(0.0, y, z, r, r) for z, r in ((HIP_REST + 0.5, 2.6), (HIP_REST - 2.5, 2.9), (dress.hem, 2.9))]
-    parts.loft(f"skirt.{name}", tops, coat, "coat", dress.coat_line, weigh=leg)
-    heights = [dress.hem + 1.0, knee + 4.0, knee + 1.8, knee + 0.9, knee, knee - 0.9, knee - 1.8, 6.5, ANKLE]
-    widths = [2.4, 2.35, 2.25, 2.2, 2.2, 2.15, 2.1, 1.9, 1.8]
-    rings = [(0.0, y, z, r, r) for z, r in zip(heights, widths, strict=True)]
-    parts.loft(f"leg.{name}", rings, cloth, f"leg.{name}", LINE, weigh=leg)
-
-    def sole(at):
-        toes = ramp(at.x, BALL - 0.6, BALL + 0.6)
-        return {f"foot.{name}": 1.0 - toes, f"toes.{name}": toes}
-
-    along = [(HEEL, 1.2, 2.7), (HEEL + 0.6, 1.6, 3.0), (0.8, 1.7, 3.1), (BALL - 0.6, 1.8, 2.6), (BALL, 1.8, 2.4)]
-    along += [(BALL + 0.6, 1.7, 2.2), (TOE - 0.5, 1.4, 1.8), (TOE, 0.8, 1.2)]
-    points = []
-    for x, half, high in along:
-        points += [(x, y - half, 0), (x, y + half, 0), (x, y + half * 0.8, high), (x, y - half * 0.8, high)]
-    faces = [
-        (4 * r + i, 4 * r + (i + 1) % 4, 4 * r + 4 + (i + 1) % 4, 4 * r + 4 + i)
-        for r in range(len(along) - 1)
-        for i in range(4)
-    ]
-    faces += [(0, 1, 2, 3), tuple(4 * len(along) - 4 + i for i in range(4))]
-    stuff = material(dress.shoe if name == "R" else toned(dress.shoe, FAR))
-    parts.skin(f"shoe.{name}", points, faces, stuff, f"leg.{name}", LINE, weigh=sole)
-
-    sx, sy, sz = SHOULDER.x, side * SHOULDER.y, SHOULDER.z
-    elbow = sz - UPPER_ARM
-
-    def arm(at):
-        down = ramp(-at.z, -(elbow + 1.4), -(elbow - 1.4))
-        return {f"arm.{name}": 1.0 - down, f"forearm.{name}": down}
-
-    rings = [(sx, sy - side * 0.7, sz + 1.3, 0.9, 0.9), (sx, sy - side * 0.3, sz + 0.7, 1.7, 1.6)]
-    rings += [(sx, sy, sz - 1.0, 2.0, 1.9), (sx, sy, elbow + 1.4, 1.85, 1.75), (sx, sy, elbow, 1.85, 1.75)]
-    rings += [(sx, sy, elbow - 1.4, 1.8, 1.7), (sx, sy, elbow - FORE_ARM + 2.0, 1.7, 1.6)]
-    parts.loft(f"sleeve.{name}", rings, sleeve, f"arm.{name}", dress.coat_line, weigh=arm)
-    hand = (sx, sy, elbow - FORE_ARM)
-    parts.egg(f"hand.{name}", hand, (1.7, 1.6, 2.1), skin, f"hand.{name}", SKIN_LINE, weigh=lambda _at: {f"forearm.{name}": 1.0})
-
-
-def build_head(parts, dress, skin):
-    def head(_at):
-        return {"head": 1.0}
-
-    crown = material(dress.hair, SHADE["hair"], 0.1)
-    back = material(toned(dress.hair, SHADE["hair"]))
-    parts.egg("face", (HEAD_AHEAD + 0.4, 0.0, HEAD - 0.2), (3.9, 3.7, 4.4), skin, "face", SKIN_LINE, weigh=head)
-
-    def open_to(low, brow, lumps):
-        """The hair sinks under the skin over the face, ahead of the ears and under the brow.
-
-        `lumps` is how uneven it is, so that its edge is one of locks and not of a cap.
-        """
-
-        def reach(way):
-            brow_here = brow + 0.12 * way.y  # it falls from a parting on one side
-            inside = min((way.x - low) / 0.15, (brow_here - way.z) / 0.12)
-            around = math.atan2(way.y, way.x)
-            uneven = math.sin(7.0 * around + 5.0 * way.z) + 0.7 * math.sin(11.0 * around - 8.0 * way.z)
-            return (1.0 + lumps * uneven) * (1.0 - 0.25 * ramp(inside, -0.5, 0.5))
-
-        return reach
-
-    low = -0.02
-    top = (HEAD_AHEAD + 0.1, 0.0, HEAD + 0.7), (4.1, 4.2, 4.0)
-    parts.egg("crown", *top, crown, "hair", LINE, reach=open_to(low, 0.3, 0.035), weigh=head)
-    if dress.hair_style == "bob":
-        nape = (HEAD_AHEAD - 0.7, 0.0, HEAD - 1.2), (3.6, 4.4, 4.3)
-        parts.egg("nape", *nape, back, "hair", LINE, reach=open_to(low + 0.16, 2.0, 0.07), weigh=head)
-    parts.egg("nose", (HEAD_AHEAD + 4.1, 0.0, HEAD - 0.7), (0.6, 0.5, 0.65), skin, "face", SKIN_LINE, weigh=head)
-    eye = material(EYE)
-    for side in (-1.0, 1.0):
-        parts.egg("eye", (HEAD_AHEAD + 3.75, side * 1.6, HEAD + 0.2), (0.45, 0.45, 0.65), eye, "face", SKIN_LINE, weigh=head)
+    def stand(self, stance, view):
+        """Lays every surface for a stance in a view, with how far each point is turned to the light."""
+        light = np.array(turn("Z", -math.degrees(heading(view))).to_3x3() @ Vector(figure.LIGHT))
+        for surface in self.surfaces:
+            grid = surface.laid(stance)
+            self.grids[surface.name] = grid
+            rows, columns = grid.shape[:2]
+            if surface.name not in self.made:
+                self.made[surface.name] = self.mesh(surface, rows, columns)
+            round_ = np.roll(grid, -1, axis=1) - np.roll(grid, 1, axis=1)
+            outward = figure.unit(np.cross(round_, np.gradient(grid, axis=0)))
+            if np.sum(outward * (grid - grid.mean(axis=1, keepdims=True))) < 0.0:
+                outward = -outward
+            mesh = self.made[surface.name].data
+            mesh.vertices.foreach_set("co", laid(grid, view).astype(np.float32).ravel())
+            mesh.attributes["lit"].data.foreach_set("value", ((outward @ light + 1.0) / 2.0).astype(np.float32).ravel())
+            mesh.update()
 
 
 # ---------------------------------------------------------------- the stroller ---
@@ -641,32 +549,67 @@ def build_bed(parts):
     sheet("mattress", -long, long, COVER_HIGH - 0.5, material(toned(BLANKET, 0.94)), "baby.bed", line)
     sheet("cover", -long, 0.0, COVER_HIGH - 0.2, material(COVER), "cover", toned(HULL, 0.6))
     sheet("cover.fold", -1.8, 1.2, COVER_HIGH, fold, "baby.fold", line)
-    parts.egg("pillow", (8.6, 0.0, COVER_HIGH - 0.6), (3.6, 5.6, 1.5), material("f3e6cf"), "baby.pillow", line)
-    skin = material(MOTHER.skin)
-    parts.egg("baby", (6.4, 0.0, COVER_HIGH + 1.4), (2.8, 2.9, 2.8), skin, "baby", line)
-    parts.egg("cap", (7.6, 0.0, COVER_HIGH + 1.7), (2.8, 3.5, 3.3), material(BABY_CAP), "cap", toned(BABY_CAP, 0.5))
+    parts.egg("pillow", (9.4, 0.0, COVER_HIGH - 0.6), (3.4, 6.0, 1.3), material("f3e6cf"), "baby.pillow", line)
+    cap, skin = material(BABY_CAP, 0.8, 0.0), material("e8a878")
+    parts.egg("cap", (6.4, 0.0, COVER_HIGH + 2.2), (3.8, 4.3, 4.1), cap, "cap", toned(BABY_CAP, 0.5))
+    parts.egg("baby", (4.0, 0.0, COVER_HIGH + 2.0), (2.5, 3.2, 3.1), skin, "baby", toned(BABY_CAP, 0.5))
     for side in (-1.0, 1.0):
-        parts.egg("eye", (4.2, side * 1.05, COVER_HIGH + 2.9), (0.4, 0.42, 0.45), material(EYE), "baby", line)
+        parts.egg("eye", (1.9, side * 1.25, COVER_HIGH + 3.2), (0.28, 0.36, 0.42), material(EYE), "baby", line)
+    parts.egg("mouth", (1.55, 0.0, COVER_HIGH + 1.5), (0.25, 0.45, 0.2), material("b5584a"), "baby", line)
+
+
+def stroller_place(view):
+    """Where the stroller stands in the scene of its own picture.
+
+    The two pictures lie on whole pixels from each other, and what is left over is in the stroller's.
+    """
+    rest = [true - whole for true, whole in zip(true_offset(view), OFFSETS[view], strict=True)]
+    return Matrix.Translation((rest[0], -rest[1] / DOWN, 0.0)) @ turned(view)
+
+
+def held_at(view, aside, beyond=(0.0, 0.0, 0.0)):
+    """The place along the bar on the stroller that is drawn where she has it in her own picture."""
+    hers = Vector(laid(Vector((GRIP_AHEAD, aside, GRIP_HIGH)) + Vector(beyond), view))
+    seen = on_canvas(hers) - Vector(OFFSETS[view])
+    back = hers.y - (turned(view) @ Vector((AHEAD[view], 0.0, 0.0))).y
+    return stroller_place(view).inverted() @ Vector((seen.x, back, (-seen.y - back * DOWN) / UPRIGHT))
+
+
+def beside(view, point, side):
+    """A point of a side tube moved along the line of sight, which changes nothing but what hides what.
+
+    The tube runs outside the tub, behind it and on its own side: the near one before it, the far one behind.
+    """
+    outward = turned(view).to_3x3() @ Vector((-0.3, side, 0.0))
+    sight = Vector((0.0, math.cos(math.radians(PITCH)), -math.sin(math.radians(PITCH))))
+    return point + turned(view).inverted().to_3x3() @ (sight * math.copysign(12.0, outward.y))
 
 
 def build_frame(parts):
     """The frame the tub hangs in: on each side a tube from the rear wheel to the handle and one to the front wheel.
 
-    The handle is one crossbar between the two sides. It is not drawn walking south, where the hood hides it.
+    The handle is one crossbar between the two sides.
     """
     tube, bar, axle = material(TRIM), material(HANDLE), WHEEL
     for end in (-1.0, 1.0):
         at = end * WHEELS_APART
         parts.rod("axle", (at, -TRACK, axle), (at, TRACK, axle), 0.45, tube, "chassis", LINE)
-    # The bar stops where a hand closes round it, since her picture, with the hand, lies under this one.
-    x, shut = GRIP_AHEAD - AHEAD["side"], 1.2
-    for low, high in ((-BAR_WIDE, -GRIP_APART - shut), (shut - GRIP_APART, GRIP_APART - shut), (GRIP_APART + shut, BAR_WIDE)):
-        parts.rod("handle.grip", (x, low, GRIP_HIGH), (x, high, GRIP_HIGH), 0.75, bar, "handle", LINE)
+    # The handle is drawn for each view, since it goes where her hands are in her picture of that view. The
+    # bar stops where a hand closes round it, since her picture, with the hand, lies under this one.
+    for view in VIEWS:
+        # From the side one hand hides the bar and the other.
+        if view != "side":
+            inner = GRIP_APART - 1.3
+            parts.rod(f"handle.{view}.grip", held_at(view, -inner), held_at(view, inner), 0.8, bar, "handle", LINE)
+        for side in (-1.0, 1.0):
+            foot = Vector((-WHEELS_APART, side * (TRACK - 1.3), axle))
+            end, top = (held_at(view, side * GRIP_APART, (way.x, side * way.y, way.z)) for way in BEND)
+            parts.rod(f"handle.{view}.corner", end, top, 0.75, bar, "handle", LINE)
+            low = foot.lerp(top, 0.22)
+            parts.rod(f"handle.{view}.foot", foot, low, 0.6, tube, "chassis", LINE)
+            parts.rod(f"handle.{view}.tube", beside(view, low, side), beside(view, top, side), 0.6, tube, "chassis", LINE)
     for side in (-1.0, 1.0):
-        low, top = Vector((-WHEELS_APART, side * (TRACK - 1.3), axle)), Vector((x, side * BAR_WIDE, GRIP_HIGH))
-        parts.rod("handle.tube", low, top, 0.6, tube, "chassis", LINE)
-    for side in (-1.0, 1.0):
-        front, joint = Vector((WHEELS_APART, side * (TRACK - 1.3), axle)), Vector((-WHEELS_APART - 2.4, side * 7.4, FLOOR - 1.0))
+        front, joint = Vector((WHEELS_APART, side * (TRACK - 1.3), axle)), Vector((-WHEELS_APART - 1.2, side * 7.4, FLOOR - 1.6))
         parts.rod("tube.front", front, joint, 0.6, tube, "chassis", LINE)
         parts.rod("tube.post", front, (WHEELS_APART - 2.6, side * 7.0, FLOOR + 0.6), 0.6, tube, "chassis", LINE)
 
@@ -892,13 +835,13 @@ class Pen:
         steps = sorted((dy * dy + dx * dx, dy, dx) for dy in span for dx in span)
         return [(dy, dx) for far, dy, dx in steps if 0 < far <= reach * reach]
 
-    def picture(self, folder, handle=True):
-        """The thing as it is posed, the stroller with its handle or without."""
+    def picture(self, folder, handle=None):
+        """The thing as it is posed, the stroller with the handle of one view or without."""
         others = [thing for thing in self.scene.objects if thing.type == "MESH" and thing not in self.own]
         for thing in others:
             thing.hide_render = True
         for thing in self.meshes:
-            thing.hide_render = thing.name.startswith("handle.") and not handle
+            thing.hide_render = thing.name.startswith("handle.") and thing.name.split(".")[1] != handle
         self.dress(self.own, 4, 1.5)
         drawn = rendered(self.scene, folder / "pass.png")
         # One ray a pixel, so that no pixel holds a mixture of two marks.
@@ -930,86 +873,72 @@ SEAMED = ("canopy", "hull")
 # ---------------------------------------------------------------- the checks ---
 
 
-def middle_of(name):
-    graph = bpy.context.evaluated_depsgraph_get()
-    shape = bpy.data.objects[name].evaluated_get(graph)
-    points = [shape.matrix_world @ v.co for v in shape.data.vertices]
-    return sum(points, Vector()) / len(points)
-
-
-def sole_points():
-    """The middle of each shoe's heel and of its ball, on the sole, as the posed mesh has them."""
-    graph = bpy.context.evaluated_depsgraph_get()
+def sole_points(stance):
+    """The heel and the ball of each shoe, on the sole."""
     made = {}
     for name in "RL":
-        shape = bpy.data.objects[f"shoe.{name}"].evaluated_get(graph)
-        at = [shape.matrix_world @ v.co for v in shape.data.vertices]
-        made[name] = {"heel": (at[0] + at[1]) / 2.0, "ball": (at[16] + at[17]) / 2.0}
+        foot = stance[name]["foot"]
+        made[name] = {end: np.array(foot @ Vector((x, 0.0, 0.0))) * (1.0, 1.0, UPRIGHT) for end, x in (("heel", HEEL), ("ball", BALL))}
     return made
 
 
-def room_to_wheels(view):
+def room_to_wheels(parent, view):
     """How far the nearest point of a shoe or a leg is from the stroller's rear wheels, in the scene."""
-    graph = bpy.context.evaluated_depsgraph_get()
-    back = turned(view).inverted()
-    middle = AHEAD[view] - WHEELS_APART
-    nearest = math.inf
+    middle, nearest = AHEAD[view] - WHEELS_APART, math.inf
     for name in ("shoe.R", "shoe.L", "leg.R", "leg.L"):
-        shape = bpy.data.objects[name].evaluated_get(graph)
-        for vertex in shape.data.vertices:
-            at = back @ shape.matrix_world @ vertex.co
-            rim = max(0.0, math.hypot(at.x - middle, at.z - WHEEL) - WHEEL)
-            nearest = min(nearest, math.hypot(rim, max(0.0, abs(abs(at.y) - TRACK) - TIRE_WIDE)))
-    return nearest
+        ahead, aside, high = np.moveaxis(parent.grids[name], -1, 0)
+        rim = np.maximum(0.0, np.hypot(ahead - middle, high / UPRIGHT - WHEEL) - WHEEL)
+        nearest = min(nearest, np.hypot(rim, np.maximum(0.0, np.abs(np.abs(aside) - TRACK) - TIRE_WIDE)).min())
+    return float(nearest)
 
 
-def shoulders_ahead(rig, view):
-    """How far the middle between her shoulders is ahead of the middle between her hips, along her way."""
-    level = turned(view).inverted() @ rig.matrix_world
-    middles = []
-    for bone in ("arm", "thigh"):
-        ends = [level @ rig.pose.bones[f"{bone}.{name}"].head for name in "RL"]
-        middles.append((ends[0].x + ends[1].x) / 2.0)
-    return middles[0] - middles[1]
+def gaze(stance):
+    """How far down the baby's face is from her eyes, and how far down her head is turned, in degrees."""
+    eyes = stance["head"] @ Vector(figure.HEAD + np.array((3.4, 0.0, 0.2)))
+    baby = Vector((AHEAD["side"] + 2.0, 0.0, (COVER_HIGH + 2.6) * UPRIGHT))
+    ahead = stance["head"].to_3x3() @ Vector((1.0, 0.0, 0.0))
+    return tuple(math.degrees(math.atan2(-way.z, way.x)) for way in (baby - eyes, ahead))
 
 
-def check(scene, rig, gait, view, frames):
+def check(parent, gait, view, frames):
     """How far the standing feet slide and the hands are off the handle in a view, in the game's pixels.
 
-    She is moved over the map as the game moves her, and a foot's place on the map is hers plus the
-    foot's place in the picture. A foot is followed at its heel until the heel lifts, and at its ball
-    from there. A hand is the middle of its posed mesh; its grip is the bar's middle line on the
-    stroller, seen at the stroller's place in the view.
+    A foot is followed over the ground she covers, at its heel until the heel lifts and at its ball from
+    there. A hand is the middle of its mesh; its grip is the bar's middle line on the stroller, seen at the
+    stroller's place in the view.
     """
-    way, stride = Vector(VIEWS[view]), gait.cycle / ground_seen(view).length / frames
-    spots, off, room, ahead = [], 0.0, math.inf, math.inf
+    stride = gait.cycle / frames
+    spots, off, room, ahead, down = [], 0.0, math.inf, math.inf, []
     bar = {
-        name: on_canvas(turned(view) @ Vector((GRIP_AHEAD - AHEAD[view], side * GRIP_APART, GRIP_HIGH)))
-        + Vector(true_offset(view))
+        name: on_canvas(stroller_place(view) @ held_at(view, side * GRIP_APART)) + Vector(OFFSETS[view])
         for name, side in (("R", -1.0), ("L", 1.0))
     }
     for frame in range(2 * frames):
-        scene.frame_set(frame % frames)
-        bpy.context.view_layer.update()
-        spots.append(sole_points())
-        room = min(room, room_to_wheels(view))
-        ahead = min(ahead, shoulders_ahead(rig, view))
+        stance, _told = pose(gait, frame % frames, frames)
+        parent.stand(stance, view)
+        spots.append(sole_points(stance))
+        room = min(room, room_to_wheels(parent, view))
+        ahead = min(ahead, sum(stance[name]["shoulder"][0] - stance[name]["hip"][0] for name in "RL") / 2.0)
+        down.append(gaze(stance))
         for name in "RL":
-            off = max(off, (on_canvas(middle_of(f"hand.{name}")) - bar[name]).length)
+            middle = Vector(laid(parent.grids[f"hand.{name}"], view).reshape(-1, 3).mean(axis=0))
+            off = max(off, (on_canvas(middle) - bar[name]).length)
     slid = 0.0
     for name, start in (("R", 0), ("L", frames // 2)):
         standing = [n for n in range(frames) if gait.stands(8.0 * n / frames)]
         for end, sign in (("heel", 1.0), ("ball", -1.0)):
             counts = [n for n in standing if sign * gait.told("sole", 8.0 * n / frames) >= 0.0]
-            stood = [on_canvas(spots[start + n][name][end]) + way * stride * (start + n) for n in counts]
-            slid = max([slid, *((spot - stood[0]).length for spot in stood)])
+            stood = [spots[start + n][name][end] + np.array((stride * (start + n), 0.0, 0.0)) for n in counts]
+            slid = max([slid, *(float(np.linalg.norm(spot - stood[0])) for spot in stood)])
     if slid >= 0.5 or off >= 0.5 or room < 0.5 or ahead < 0.0:
         raise SystemExit(
             f"{view}: a foot slides {slid:.2f} px, a hand is off by {off:.2f} px, a wheel is {room:.2f} px away, "
             f"the shoulders are {ahead:.2f} px ahead of the hips"
         )
-    found = {"slides": slid, "hand off": off, "shoulders ahead": ahead, "room to wheels": room, "cycle on screen": gait.cycle / ground_seen(view).length}
-    return {name: round(value, 3) for name, value in found.items()}
+    found = {"slides": slid, "hand off": off, "shoulders ahead": ahead, "room to wheels": room, }
+    found |= {"baby is down": sum(d[0] for d in down) / len(down), "head is down": sum(d[1] for d in down) / len(down)}
+    covered = (math.cos(heading(view)) * gait.cycle, -math.sin(heading(view)) * STEPS * gait.cycle)
+    return {name: round(float(value), 3) for name, value in found.items()} | {"cycle on screen": [round(v, 3) for v in covered]}
 
 
 def turned(view):
@@ -1065,35 +994,32 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    parent, stroller = build_parent(MOTHER), build_stroller()
+    parent, stroller = Parent(figure.MOTHER), build_stroller()
+    parent.stand(pose(Gait(here / "stand.json"), 0, 1)[0], "side")
     scene = set_up()
-    scene.frame_start, scene.frame_end = 0, options.frames - 1
-    her, its = Pen(scene, parent, options.scale), Pen(scene, stroller, options.scale)
+    her, its = Pen(scene, parent.rig, options.scale), Pen(scene, stroller, options.scale)
     report = {"offsets": OFFSETS, "her canvas": HER_CANVAS, "stroller canvas": STROLLER_CANVAS, "wheel repeats after": math.pi * WHEEL}
     gaits = {name: Gait(here / f"{name}.json") for name in options.gait or ("stand", "walk", "run")}
     for view in options.view or VIEWS:
-        parent.matrix_world = turned(view)
         boxes = []
         for name, gait in gaits.items():
             frames = options.frames if gait.cycle else 1
-            rows = key(parent, gait, view, frames)
-            found = check(scene, parent, gait, view, frames)
-            report.setdefault(name, {"frames": rows, "stands": gait.table["stands_until"], "checks": {}})["checks"][view] = found
+            rows = [pose(gait, frame, frames) for frame in range(frames)]
+            found = check(parent, gait, view, frames)
+            report.setdefault(name, {"frames": [told for _stance, told in rows], "stands": gait.table["stands_until"], "checks": {}})["checks"][view] = found
             print(f"{name}, {view}: {found}")
             for frame in range(frames):
-                scene.frame_set(frame)
+                parent.stand(rows[frame][0], view)
                 frame_up(scene, *HER_CANVAS[view], options.scale)
                 save(out / f"mother_{name}_{view}_{frame}@{options.scale}x.png", her.picture(out))
-                boxes.append(reach_of(parent))
-        # The pictures lie on whole pixels from each other; what is left over is in the stroller's own.
-        rest = [true - whole for true, whole in zip(true_offset(view), OFFSETS[view], strict=True)]
-        stroller.matrix_world = Matrix.Translation((rest[0], -rest[1] / DOWN, 0.0)) @ turned(view)
+                boxes.append(reach_of(parent.rig))
+        stroller.matrix_world = stroller_place(view)
         bpy.context.view_layer.update()
         frame_up(scene, *STROLLER_CANVAS[view], options.scale)
         for frame in range(options.wheel_frames):
             roll(stroller, math.pi * WHEEL * frame / options.wheel_frames)
             bpy.context.view_layer.update()
-            save(out / f"stroller_{view}_{frame}@{options.scale}x.png", its.picture(out, handle=view != "front"))
+            save(out / f"stroller_{view}_{frame}@{options.scale}x.png", its.picture(out, handle=view))
         report.setdefault("reach", {})[view] = {"her": joined(boxes), "stroller": joined([reach_of(stroller)])}
         held(f"{view}: she", report["reach"][view]["her"], HER_CANVAS[view])
         held(f"{view}: the stroller", report["reach"][view]["stroller"], STROLLER_CANVAS[view])
@@ -1104,16 +1030,14 @@ def main():
 
 
 def keep(scene, parent, stroller, gaits, options):
-    """Saves the scene on the side view, walking, the stroller ahead of her."""
-    key(parent, gaits.get("walk") or next(iter(gaits.values())), "side", options.frames)
-    parent.matrix_world = Matrix.Identity(4)
+    """Saves the scene on the side view, the first frame of the walk, the stroller ahead of her."""
+    parent.stand(pose(gaits.get("walk") or next(iter(gaits.values())), 0, options.frames)[0], "side")
     stroller.matrix_world = Matrix.Translation((AHEAD["side"], -OFFSETS["side"][1] / DOWN, 0.0))
     for part in scene.objects:
-        part.hide_render = False
+        part.hide_render = part.name.startswith("handle.") and not part.name.startswith("handle.side")
     for made in [made for made in bpy.data.materials if made.users == 0]:
         bpy.data.materials.remove(made)
     frame_up(scene, (84, 60), (24, 48), options.scale)
-    scene.frame_set(0)
     # Blender keeps what stood in a path behind a shorter one; the long one overwrites this machine's folders.
     scene.render.filepath = "/" * 1000
     scene.render.filepath = "//"
