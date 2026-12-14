@@ -26,7 +26,7 @@ anything it does not understand, one place the flag list lives), not what each i
 
 | Tool | What it is for | Reach for it when | Detail |
 |---|---|---|---|
-| `tools/await-merge.sh` | Waits, reading GitHub only, until auto-merged pull requests have merged, then names each branch to prune and `main`'s CI run to watch. | Right after auto-merge is turned on, with the Bash tool's `run_in_background`, where a timer is not chosen instead; never an agent. Runs bare. | committing |
+| `tools/await-merge.sh` | Waits, reading GitHub only, until auto-merged pull requests have merged, then names each branch to prune and `main`'s CI run to watch. `tools/test_gh_json_stderr.sh` checks, with a stub of the GitHub CLI, that it and `tools/land-prs.sh` read its JSON from standard output alone. | Right after auto-merge is turned on, with the Bash tool's `run_in_background`, where a timer is not chosen instead; never an agent. Runs bare. | committing |
 | `tools/scene-recipes.sh` | Runs the saved scenes through their headless action assertions; `--screenshots` also photographs each one. | Checking exact authored setups and sharing scene screenshots. | verify, session-captures; `docs/SCENE_RECIPES.md` |
 | `tools/scene-draft.sh` | Walks a recipe's scripted route once and writes the first draft of a task scene's stretch, for the author to edit. | Making a new task scene, or drafting one again after the city it was cut from changed. | `docs/SCENE_RECIPES.md`, "The task scenes" |
 | `tools/measure-ground-frames.sh` | Compares the three ground preparation modes (`--ground-mode`) on the committed HEAD under matched camera routes, in a clean detached checkout it removes itself. | Comparing the ground modes' frame cost. | verify |
