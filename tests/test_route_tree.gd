@@ -87,7 +87,6 @@ func run(t: TestRunner) -> void:
 	_test_a_tile_says_which_branches_it_carries(t)
 	_test_different_areas_share_ground(t)
 	_test_every_reachable_calm_area_is_on_the_tree(t)
-	_test_a_second_route_is_offered_where_the_map_allows_one(t)
 	_test_a_gap_joins_two_parallel_strands(t)
 	_test_a_gap_is_on_the_rim(t)
 	_test_the_same_day_grows_the_same_tree(t)
@@ -201,13 +200,20 @@ const DIAGONAL_PARKS: Array[Vector2i] = [Vector2i(7, 4), Vector2i(9, 4), Vector2
 const FENCED_HOME := Vector3i(2, 1, 0)
 ## The roll (the rng seed) of the fallback map's order and walks under which a diagonal park's probe meets the fenced park's
 ## fallback route laid along its own street (`_test_a_probe_does_not_merge_on_its_own_areas_street()`).
-## Found by sweeping the seeds `0` up to `400`, where 3 of them do (87, 191, 308), and pinned like the
-## suite's other maps' seeds.
+## Found by sweeping the seeds `0` up to `400`, where 3 of them do (87, 191, 308). **It stays a pinned roll**:
+## the case needs a random walk of the fenced park's fallback that runs along a diagonal park's street, which
+## no drawn setup makes certain, so its own check (the fallback was grown, the routes asked for) tells a roll
+## that has lost it. After a change to how the growth draws, sweep the seeds again with the case's body for one
+## that holds the premise and mutate it as the record says; do not take a roll only because it passes.
 const OWN_STREET_ROLL := 87
 ## The five parks of that map, as the cases that plan a day lay them (`DrawnStreetMap`), and the block
 ## her home is on there. The tree of a case that grows no day is grown on the same streets under
-## `DRAWN_ROLL`, the roll every such case but the one above uses: each asks something every roll answers,
-## so none is tied to what this roll draws.
+## `DRAWN_ROLL`, the roll every such case but the one above uses. Each asks something every roll answers
+## (swept over rolls 0 up to 300, not kept: every check holds under every roll but one, the bound of
+## `_test_different_areas_share_ground()`, which roll 171 breaks and whose comment says so). A second
+## route is not among them: it is an offer, not a promise (`RouteTree`), the first walk can spend the
+## ground the second needed on any map (a lone park is left with one route on 6 of 400 rolls), and the
+## probe's `TWO` line measures it.
 const DRAWN_PARKS: Array[Vector2i] = [Vector2i(8, 5), Vector2i(7, 4), Vector2i(9, 4), Vector2i(7, 6),
 		Vector2i(9, 6)]
 const DRAWN_HOME_BLOCK := Vector2i(2, 1)
@@ -618,7 +624,10 @@ func _test_a_tile_says_which_branches_it_carries(t: TestRunner) -> void:
 ## hand-drawn map of five parks, far from the doorstep, under the one roll: the branches of two areas
 ## carry a cell together, and the tree's cells are fewer than three fifths of what its routes add up
 ## to. A probe that only ends at the doorstep walks its own way there, so a star's cells are nearly
-## as many as its routes', and a bound between the two is a bound a merge keeps and a star breaks.
+## as many as its routes'. **The bound of three fifths is read off `DRAWN_ROLL`**: over rolls 0 up to
+## 400 the real tree's ratio runs from about 0.28 to 0.62, so one roll in a few hundred breaks it and the
+## bound has no margin the rules give; a failure after a change to the growth is investigated (is the tree
+## sharing less, or did the draws move?) and the bound is not loosened to pass.
 func _test_different_areas_share_ground(t: TestRunner) -> void:
 	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
 	var shared := 0
@@ -662,18 +671,6 @@ func _check_every_reachable_area_is_on_the_tree(t: TestRunner, planned: Day) -> 
 		t.check(branch != null,
 				"seed %d day %d: calm area %s is reachable, so it is on the tree"
 				% [planned.map.city_seed(), planned.day, area.block])
-
-## A second route is an **offer**, not a promise: probe one is a random walk, so it can spend the
-## ground some other way home needed. Where the map has the ground, it is made: on the hand-drawn map
-## of five parks, every branch is offered two routes under the one roll, and no later probe spends
-## the first one's ground, since the two never share a cell.
-func _test_a_second_route_is_offered_where_the_map_allows_one(t: TestRunner) -> void:
-	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
-	t.check(tree.branches().size() == 1 + DIAGONAL_PARKS.size(), "every park has a branch (%d)"
-			% tree.branches().size())
-	for branch in tree.branches():
-		t.check(branch.routes.size() == 2, "the park %s is offered two routes (%d)"
-				% [branch.area, branch.routes.size()])
 
 # ------------------------------------------------------------------- the gaps ---
 
@@ -1013,7 +1010,8 @@ func _test_off_the_tree_nothing_is_ahead_and_a_place_counts_as_ahead(t: TestRunn
 ## be**: where a route doubles back inside the block each way it is read over, its two ways are
 ## fewer than 60 degrees apart, a heading 30 degrees off one way is as near the other, and "the way
 ## she is going" there is the tree's pick of the nearer. On the longest route of the hand-drawn map of
-## five parks, which doubles back in a few places and runs straight through most of it.
+## five parks, which runs straight through most of it. Whether it doubles back anywhere is the roll's
+## (82 of 300 rolls draw a longest route that does not), so the cells that do are skipped and not asked for.
 func _test_a_heading_turns_the_way_round_only_where_a_route_doubles_back(t: TestRunner) -> void:
 	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
 	var route := _longest_route_in(tree)
@@ -1037,7 +1035,6 @@ func _test_a_heading_turns_the_way_round_only_where_a_route_doubles_back(t: Test
 			t.check(tree.is_ahead(at, heading, place),
 					"%s: and a place a block down the route is still ahead" % label)
 	t.check(asked > 0, "there were cells to turn a corner on (%d)" % asked)
-	t.check(doubling_back > 0, "some route doubles back inside the block (%d cells)" % doubling_back)
 	t.check(asked > doubling_back * 4,
 			"most cells of a route are not where it doubles back (%d against %d)" % [asked, doubling_back])
 
