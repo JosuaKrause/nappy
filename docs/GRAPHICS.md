@@ -352,8 +352,10 @@ The three parts are cut so that laid over each other at rest they are one whole 
   rolled on by a third of the way from one spoke to the next (`_wheels`, `_wheels_1`, `_wheels_2`).
   From the front and from behind nothing inside a wheel shows, and there is one.
 
-**A step of a third reads as rolling forward at every speed**, since the next spoke is nearer ahead
-than behind. Wheels turned by the true road look the same every 6 pixels of it, and a car is drawn
+**A step of a third reads as rolling forward at every speed the cars drive at**, since the next spoke is
+nearer ahead than behind. That holds while the game draws at least 30 frames a second, one for each
+tick. Below that a fast car can take two steps in one frame, which look like one step back, so its
+wheels flicker or seem to roll backward for a moment. Wheels turned by the true road look the same every 6 pixels of it, and a car is drawn
 again at most thirty times a second, so they would flicker, or run backward on a fast car.
 `RollingWheels` is not the crowd's alone: a vehicle of another kind rendered with these wheels takes
 its picture, its bob and its redraw key from there.

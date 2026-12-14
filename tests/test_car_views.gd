@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_the_bob_is_driven_by_ground_covered(t)
 	await _test_the_halo_rides_the_bob(t)
 	_test_the_redraw_gate_follows_the_bob(t)
+	_test_a_car_that_stops_at_the_top_of_its_bob_is_drawn_settled(t)
 	_test_the_shadow_never_reaches_above_the_roof(t)
 	_test_a_cars_shadow_is_its_own_node_on_the_shadow_layer(t)
 	await _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t)
@@ -701,7 +702,8 @@ static func _wheels_drawn(t: TestRunner, atlas: RecordingAtlas) -> Array[StringN
 	return wheels
 
 ## **The car's own drawing puts the next picture of its wheels up with every step of road**, in order
-## and back to the first, and draws nothing while it covers none: driven the way the crowd's tick
+## and back to the first, on past the road after which the car starts counting over
+## (`RollingWheels.CYCLE`), and draws nothing while it covers none: driven the way the crowd's tick
 ## drives it (`CrowdAgent.advance_the_picture()`, then `CrowdAgent.end_the_frame()`), and read off the
 ## pictures its `_draw()` asks the atlas for.
 func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
@@ -720,12 +722,15 @@ func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
 	var shown: Array[StringName] = await _wheels_drawn(t, atlas)
 	t.check(shown == ([&"crowd/car_side_wheels"] as Array[StringName]),
 			"a car that has just set off shows its wheels as they start (%s)" % [shown])
-	for wheels: StringName in [&"crowd/car_side_wheels_1", &"crowd/car_side_wheels_2",
-			&"crowd/car_side_wheels"]:
+	var in_order: Array[StringName] = [&"crowd/car_side_wheels", &"crowd/car_side_wheels_1",
+			&"crowd/car_side_wheels_2"]
+	for step in range(1, roundi(RollingWheels.CYCLE / RollingWheels.STEP) + 2):
 		agent.advance_the_picture(one_step)
 		agent.end_the_frame(0.0)
 		shown = await _wheels_drawn(t, atlas)
-		t.check(shown == ([wheels] as Array[StringName]), "a step on it shows %s (%s)" % [wheels, shown])
+		var wheels := in_order[step % in_order.size()]
+		t.check(shown == ([wheels] as Array[StringName]),
+				"%d steps on it shows %s (%s)" % [step, wheels, shown])
 	agent.crashed_into()
 	agent.end_the_frame(0.0)
 	await _wheels_drawn(t, atlas)
@@ -903,6 +908,23 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 		asked_while_parked = agent.end_the_frame(0.0) or asked_while_parked
 	t.check(look.picture(agent.velocity()) == parked and look.bob() == 0.0 and not asked_while_parked,
 			"a stopped car's key stays where it is, its body on its wheels")
+	agent.free()
+
+## **A car that stops is drawn once more, its body back on its wheels**: stopped where the body stands
+## highest, it has covered no more road and turned nowhere, so only the bob asks the gate for that
+## drawing. Without it the body would hang over the wheels for as long as the car stands.
+func _test_a_car_that_stops_at_the_top_of_its_bob_is_drawn_settled(t: TestRunner) -> void:
+	var agent := _cruising_car(t, Tuning.CAR_SPEED.x)
+	if agent == null:
+		return
+	# Half a step past the top, so that the check does not stand on the line between two steps.
+	var to_the_top := (WheelBob.WAVELENGTH + RollingWheels.STEP) * 0.5 / Tuning.CAR_SPEED.x
+	agent.advance_the_picture(to_the_top)
+	agent.end_the_frame(0.0)
+	t.check(not agent.end_the_frame(0.0), "a car at the top of its bob is drawn as it stands there")
+	agent.crashed_into()
+	t.check(agent.end_the_frame(0.0), "stopped there, it asks for the drawing that settles it")
+	t.check(not agent.end_the_frame(0.0), "and for no other")
 	agent.free()
 
 ## **The ovals under a car lie where its wheels meet the ground, never above its roof** (minty-hedgehog 1).

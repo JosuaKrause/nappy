@@ -8,7 +8,9 @@ was shown in [the trial of the wheels](../busy-koala-wheels-with-spokes-2026-12-
 **Claim.** In a run of the game the wheels roll forward on a car that drives, stand on one that stands, and go on evenly
 through braking, pulling off and a turn. Nobody in the crowd stands or drives anywhere else for it. The cars are drawn
 again 3 to 4 in a hundred more often, and a frame costs the same as far as a busy machine can tell.
-**Limits.** One machine, with other work on it through every measurement. Daylight only. Whoever made this went through the
+**Limits.** The wheels roll forward while the game draws at least 30 frames a second, one for each tick; below that a fast
+car can take two steps in one frame, which look like one step back. The recordings draw 60 frames for every second of the
+game, so they do not show that. One machine, with other work on it through every measurement. Daylight only. Whoever made this went through the
 clips picture by picture and did not see them play.
 
 ## What is in the folder

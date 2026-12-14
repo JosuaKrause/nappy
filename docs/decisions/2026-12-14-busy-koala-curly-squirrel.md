@@ -14,7 +14,9 @@ The crowd's half of the item "The muted wheels with spokes are in the game" of t
 - *In a turn* a car is drawn again on every tick for its heading, and its wheels step by the road it covers, 7.5 times a second.
 - *Coming into view* a car is drawn on the first frame inside the box the screen shows, at the step it is on, since the road is counted off screen too.
 
-**Which cars.** Only `CarLook` draws the crowd car's pictures, so every car of the crowd has the wheels: driving, waiting at a light, a gate or a crossing, and stopped in a junction after hitting her. The crowd parks no car. Drawn on their own and unchanged, with plain wheels: the two crashed cars of a closed street, the burnt-out car that seals one, the car accident, the police car, the vans, the trucks and the lorry.
+**Which cars.** Only `CarLook` draws the crowd car's pictures, so every car of the crowd has the wheels: driving, waiting at a light, a gate or a crossing, and stopped in a junction after hitting another car. The crowd parks no car. Drawn on their own and unchanged, with plain wheels: the two crashed cars of a closed street, the burnt-out car that seals one, the car accident, the police car, the vans, the trucks and the lorry.
+
+**The limit.** The wheels roll forward while the game draws at least 30 frames a second, one for each tick. Below that a car at more than about 120 pixels a second, or a slower one at fewer than 15 frames, can take two steps in one frame, which look like one step back: its wheels flicker or seem to roll backward for a moment. Nothing is done about it.
 
 **Cost.** Nobody moves: position, speed, heading and coat of every agent, tick by tick over nine city days, are the same before and after. The numbers are in the evidence's README.
 

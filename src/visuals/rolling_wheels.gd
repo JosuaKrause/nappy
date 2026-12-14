@@ -7,10 +7,15 @@ extends RefCounted
 ## `PICTURES` pictures, each rolled on by a third of the way from one of its five spokes to the next,
 ## and takes the next one once in `STEP` pixels of road. **The eye joins a spoke to the nearest one in
 ## the next picture, which is a third ahead and never two thirds behind, so the wheel rolls forward
-## at every speed.** Turned by the road it truly covers, the same wheel would flicker or run
+## at every speed the cars drive at.** Turned by the road it truly covers, the same wheel would flicker or run
 ## backward, since a picture is drawn again at most once a tick. The faster car steps more often, and
 ## one that stands covers no road and takes no step. `STEP` is more than any car covers in a tick, so
-## no step is ever skipped.
+## no tick skips a step.
+##
+## **That holds on the screen while the game draws at least as many frames a second as it has ticks**
+## (`Engine.physics_ticks_per_second`). A slower game draws two ticks or more in one frame, and a car
+## that covers more than `STEP` in that time can take two steps at once. Two steps on look like one
+## back, so a fast car's wheels then flicker or seem to roll backward for a moment.
 ##
 ## **The body's bob is read on the same steps** (`lift()`), so one drawing serves both and a vehicle
 ## is drawn again at even stretches of road. Read by its own height instead, the bob asks for three
