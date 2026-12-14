@@ -11,6 +11,10 @@ so that the two stand on one street.
 Daylight only; no dusk, and no caret over the truck. In the clip it drives straight ahead. That it reads as a fire truck is the
 builder's own judgment, and the player's to make.
 
+**The model is in another folder**, `docs/evidence/brisk-toad-fire-truck-ladder-2026-12-14/`, where its long ladder has railings. The
+pictures here show the truck without them. What made them is `fire_truck.py` as it stands in this folder at
+`f409bfc356131a3821353d6b4da42ecbad74fcf3`.
+
 ## The two views in play
 
 **The game shows this truck heading east or west and no other way.** Only the burning building calls it in, the fire stands
@@ -33,17 +37,16 @@ Everything but `render.png` is in the game's own pixels, at the size on screen o
 - `lamps.png`: the bar on the cab, **A** red and **B** blue.
 - `parts.png`: the body and the wheels as the game would hold them, and put together at rest and risen a pixel.
 - `render.png`: the model's render, finer than anything the game draws.
-- `fire_truck.py`: the model and its pictures. `fire_truck.blend`: the scene it builds; rendered from that file a picture
-  lacks the line round the whole truck, which the script draws afterwards. `compose.py`: the sheets and the clip.
-  `numbers.json`: what was measured.
+- `compose.py`: the sheets and the clip. `numbers.json`: what was measured.
 
-Footprint: 12 files, 1.9 MB.
+Footprint: 10 files, 1.7 MB.
 
 ## Making it again
 
 Source revision: today's drawings, the crowd's cars and people, the shadows, the tiles and the scripts these run are the
-ones at `9d8a100c7ec859c7065b8265484771f1a71a73d1`; the two scripts are the ones beside this file, reachable through
-`refs/pull/2255/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+ones at `9d8a100c7ec859c7065b8265484771f1a71a73d1`; the two scripts, the model's among them, are in this folder at
+`f409bfc356131a3821353d6b4da42ecbad74fcf3`. Blender 5.2.5 LTS, with no window. From the root of a checkout of that commit, with
+`$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-blender-fire-truck-2026-12-14

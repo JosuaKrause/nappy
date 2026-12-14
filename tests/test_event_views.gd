@@ -171,6 +171,7 @@ func run(t: TestRunner) -> void:
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
 	_test_vehicle_views_are_grounded_at_the_canvas_bottom(t)
 	await _test_the_food_cart_lies_along_its_kerb(t)
+	_test_the_unmarked_vans_body_is_as_long_and_wide_as_its_picture(t)
 	await _test_a_repair_van_is_the_crew_its_tile_picks(t)
 	_test_burst_water_main_draws_no_body_shadow(t)
 	_test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t)
@@ -1534,6 +1535,42 @@ func _ground_ink_width(page: Image, picture: String) -> float:
 	if right < left:
 		return 0.0
 	return float(right - left + 1) / scale
+
+## **The unmarked van's body is as long and as wide as its pictures meet the ground**: the capsule it
+## collides as (`EventDef.ground_shape()`) is as long as its side picture's ink is across, bumper to
+## bumper, and as wide as its front and back pictures' ink, flank to flank (the tyres are pictures
+## of their own), within a pixel once the outline's one pixel on either side is taken off, read off
+## the baked events page. The raid's van and the escape's van are the same body. A spine and a rounding given
+## in the wrong order leave the length and make the width wrong, as the original did (28 across a
+## picture 26 across).
+func _test_the_unmarked_vans_body_is_as_long_and_wide_as_its_picture(t: TestRunner) -> void:
+	var page := AtlasLibrary.new().page_image(EventPictures.ATLAS_GROUP)
+	t.check(page != null, "the baked events page reads back as an image")
+	if page == null:
+		return
+	var rows := Shipped.rows()
+	var outline := 2.0
+	var length := _whole_ink_width(page, EventPictures.UNMARKED_VAN_BY_VIEW["side"]) - outline
+	var widths: Array[float] = [
+			_whole_ink_width(page, EventPictures.UNMARKED_VAN_BY_VIEW["front"]) - outline,
+			_whole_ink_width(page, EventPictures.UNMARKED_VAN_BY_VIEW["back"]) - outline]
+	for van: EventDef in [rows.by_id("abduction"), rows.escape_van()]:
+		var shape := van.ground_shape()
+		var along := (shape.spine_half_length() + shape.rounding_radius()) * 2.0
+		var across := shape.rounding_radius() * 2.0
+		t.check(absf(along - length) <= 1.0,
+				"'%s' is %.0fpx along its heading, its side picture is %.0fpx long"
+				% [van.id(), along, length])
+		for width in widths:
+			t.check(absf(across - width) <= 1.0,
+					"'%s' is %.0fpx across, its end picture is %.0fpx wide"
+					% [van.id(), across, width])
+
+## How wide `picture`'s whole ink is, in the picture's own units, read off the baked events `page`.
+func _whole_ink_width(page: Image, picture: String) -> float:
+	var image := page.get_region(AtlasTable.baked().region_rect(StringName(picture)))
+	return float(image.get_used_rect().size.x) / (float(image.get_width())
+			/ EventPictures.native_size(picture).x)
 
 ## How many tiles along a street the repair van is stood on to see its crews.
 const REPAIR_VAN_TILES := 12
