@@ -20,13 +20,17 @@ import van  # noqa: E402
 plain = van.police.script(PLAIN / "delivery_van.py", "delivery_van")
 # From `art/events/unmarked_van*.svg`.
 PAINT, ROOF, GLASS, INSIDE = "4a4e56", "5a5f68", "191b21", "141419"
-UNMARKED = replace(plain.DELIVERY, paint=PAINT, roof=ROOF, ribs="50555e", glass=GLASS, rear_window=INSIDE, blinker=PAINT)
+UNMARKED = replace(
+    plain.DELIVERY, paint=PAINT, roof=ROOF, ribs="50555e", glass=GLASS, rear_window=INSIDE, blinker=PAINT
+)
 
 
 def build():
     root = van.build(UNMARKED)
     inside = van.car.material("inside", INSIDE, flat=True)
-    van.on_side(UNMARKED, root, "open_door", plain.RIGHT, (-9.0, 5.6), (van.car.SILL + 2.8, UNMARKED.height - 2.4), inside)
+    van.on_side(
+        UNMARKED, root, "open_door", plain.RIGHT, (-9.0, 5.6), (van.car.SILL + 2.8, UNMARKED.height - 2.4), inside
+    )
     return root
 
 

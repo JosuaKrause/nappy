@@ -1,0 +1,237 @@
+{
+ "size of the drawing": {
+  "Today": {
+   "east": [
+    46,
+    28
+   ],
+   "south-east": [
+    49,
+    42
+   ],
+   "south": [
+    30,
+    40
+   ],
+   "south-west": [
+    49,
+    42
+   ],
+   "west": [
+    46,
+    28
+   ],
+   "north-west": [
+    49,
+    42
+   ],
+   "north": [
+    30,
+    40
+   ],
+   "north-east": [
+    49,
+    42
+   ]
+  },
+  "A, the plain van": {
+   "east": [
+    46,
+    35
+   ],
+   "south-east": [
+    50,
+    46
+   ],
+   "south": [
+    30,
+    45
+   ],
+   "south-west": [
+    50,
+    46
+   ],
+   "west": [
+    46,
+    35
+   ],
+   "north-west": [
+    50,
+    43
+   ],
+   "north": [
+    30,
+    39
+   ],
+   "north-east": [
+    50,
+    43
+   ]
+  },
+  "B, the boxy truck": {
+   "east": [
+    46,
+    43
+   ],
+   "south-east": [
+    49,
+    55
+   ],
+   "south": [
+    30,
+    53
+   ],
+   "south-west": [
+    49,
+    55
+   ],
+   "west": [
+    46,
+    43
+   ],
+   "north-west": [
+    49,
+    51
+   ],
+   "north": [
+    30,
+    46
+   ],
+   "north-east": [
+    49,
+    51
+   ]
+  }
+ },
+ "pixels a mirrored picture would get wrong": {
+  "B, the boxy truck": {
+   "west": "42 of 1810",
+   "south-west": "93 of 1935",
+   "north-west": "84 of 1763"
+  },
+  "B, sprayed": {
+   "west": "251 of 1810",
+   "south-west": "251 of 1935",
+   "north-west": "252 of 1764"
+  }
+ },
+ "KiB of pixels": {
+  "B, eight pictures of one side": 85,
+  "B, the one view in play": 8,
+  "B, the eight shadows": 95
+ },
+ "the ground it blocks": {
+  "the mother's height": 46.07,
+  "cut at": 47.07,
+  "boxy_truck": {
+   "height": 36.0,
+   "taken off by the cut": 0.0,
+   "lowest cut with the same length and width": 14.0,
+   "the model, length and width": [
+    45.2,
+    28.4
+   ],
+   "the game today, a circle, length and width": [
+    44.0,
+    44.0
+   ],
+   "the game today": {
+    "of the model's ground left open": "7%",
+    "blocked beside the model": "40%"
+   },
+   "a box as long and as wide": {
+    "of the model's ground left open": "0%",
+    "blocked beside the model": "13%"
+   },
+   "a capsule as long and as wide": {
+    "of the model's ground left open": "9%",
+    "blocked beside the model": "7%"
+   },
+   "left on the sidewalk beside it, where she needs 28": {
+    "the game today, every street": 26.0,
+    "the model, street from west to east": 33.8,
+    "the model, street from north to south": 25.4
+   }
+  },
+  "delivery_van": {
+   "height": 24.1,
+   "taken off by the cut": 0.0,
+   "lowest cut with the same length and width": 12.5,
+   "the model, length and width": [
+    45.2,
+    28.4
+   ],
+   "the game today, a circle, length and width": [
+    44.0,
+    44.0
+   ],
+   "the game today": {
+    "of the model's ground left open": "8%",
+    "blocked beside the model": "40%"
+   },
+   "a box as long and as wide": {
+    "of the model's ground left open": "0%",
+    "blocked beside the model": "12%"
+   },
+   "a capsule as long and as wide": {
+    "of the model's ground left open": "10%",
+    "blocked beside the model": "7%"
+   },
+   "left on the sidewalk beside it, where she needs 28": {
+    "the game today, every street": 26.0,
+    "the model, street from west to east": 33.8,
+    "the model, street from north to south": 25.4
+   }
+  },
+  "police_car": {
+   "height": 21.0,
+   "taken off by the cut": 0.0,
+   "lowest cut with the same length and width": 3.5,
+   "the model, length and width": [
+    43.6,
+    24.6
+   ],
+   "the game today, a capsule, length and width": [
+    42.0,
+    24.0
+   ],
+   "the game today": {
+    "of the model's ground left open": "14%",
+    "blocked beside the model": "2%"
+   },
+   "a box as long and as wide": {
+    "of the model's ground left open": "0%",
+    "blocked beside the model": "7%"
+   },
+   "a capsule as long and as wide": {
+    "of the model's ground left open": "9%",
+    "blocked beside the model": "3%"
+   }
+  },
+  "car": {
+   "height": 18.2,
+   "taken off by the cut": 0.0,
+   "lowest cut with the same length and width": 3.5,
+   "the model, length and width": [
+    46.6,
+    24.6
+   ],
+   "the game today, a box, length and width": [
+    52.0,
+    28.0
+   ],
+   "the game today": {
+    "of the model's ground left open": "0%",
+    "blocked beside the model": "36%"
+   },
+   "a box as long and as wide": {
+    "of the model's ground left open": "0%",
+    "blocked beside the model": "7%"
+   },
+   "a capsule as long and as wide": {
+    "of the model's ground left open": "9%",
+    "blocked beside the model": "3%"
+   }
+  }
+ }
+}

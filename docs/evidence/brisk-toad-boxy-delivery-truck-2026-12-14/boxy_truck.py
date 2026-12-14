@@ -6,11 +6,16 @@ Run by Blender, with no window and nothing installed beside it:
 
 It stands on the ground the plain delivery van stands on: as long, as wide, on the same axles. The parts it is put
 together from, the camera, the light, the lines and the shadow are those of the plain van (`van.py`, brisk-toad), run
-from its own folder; nothing of them is copied. Both its sides are the same, as a delivery truck's are: a door to slide
-open on either side of the cab.
+from its own folder; nothing of them is copied. A door slides open on either side of the cab, and the rear stands open
+on the dark inside.
+
+`--side` says what is on the sides of the box: nothing, `clean`; sprayed shapes in two colors, others on the right than
+on the left and none of them a letter, `sprayed`; or a parcel as its one mark, `parcel`.
 """
 
 import argparse
+import itertools
+import math
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -25,11 +30,34 @@ import van  # noqa: E402
 
 car = van.car
 
-# The plain van's length, width, axles and paint, and a box a third higher.
-TRUCK = replace(van.police.script(PLAIN / "delivery_van.py", "delivery_van").DELIVERY, height=32.0, hood=14.6)
-ROOF_EDGE, VENT, SLATS = "8e9aa8", "525d6b", ("4f5b6b", "64707f")
+# The plain van's length, width, axles and paint, and a box two fifths higher.
+TRUCK = replace(van.police.script(PLAIN / "delivery_van.py", "delivery_van").DELIVERY, height=34.0, hood=14.6)
+ROOF_EDGE, VENT, INSIDE, FLOOR = "8e9aa8", "525d6b", "141419", "3a3a42"
 GLINT = "6f8496"
 PARCEL, TAPE, PARCEL_LINE = "b98d5a", "e3c795", "4f3a2c"
+PINK, MINT = "c4708f", "9fcab0"
+
+# The sprayed shapes of each side, the last over the first: a color, how broad the stroke is, and the way the can went,
+# each point so far along the truck and so high over the ground. 1 is its left side, -1 its right, the one it shows
+# heading east. A way of one point is a dot.
+THROWN = ((-18.0, 13.6), (-15.6, 22.6)), ((-12.4, 14.2), (-11.6, 18.6)), ((-7.2, 13.6), (-4.6, 24.4))
+SPRAYED = {
+    -1.0: (
+        *((MINT, 6.6, way) for way in THROWN),
+        *((PINK, 4.0, way) for way in THROWN),
+        (PINK, 1.3, ((-12.4, 13.0), (-12.4, 9.4))),
+        (PINK, 1.3, ((-6.4, 13.0), (-6.4, 8.6))),
+        (MINT, 1.7, ((-12.4, 25.6), (-9.8, 28.0), (-8.6, 24.8))),
+        (PINK, 1.8, ((-1.6, 15.0), (1.6, 19.6), (3.0, 14.2), (6.4, 18.0), (9.4, 13.4))),
+    ),
+    1.0: (
+        (PINK, 9.6, ((-14.0, 19.6),)),
+        (PINK, 7.4, ((-9.4, 20.8),)),
+        (MINT, 4.6, ((-13.8, 19.6), (-10.0, 20.6))),
+        (PINK, 1.3, ((-9.0, 17.0), (-9.0, 11.4))),
+        (MINT, 1.9, ((-4.6, 14.6), (-2.6, 17.6), (-4.2, 20.6), (-2.0, 23.6), (-3.4, 26.4))),
+    ),
+}
 
 # Along the truck from its middle, the nose toward +x: where the windshield starts at the hood and ends under the roof,
 # and the sliding door. Over `BROW` the box goes on upright to the roof.
@@ -39,7 +67,7 @@ DOOR = (1.6, 10.4)
 NOSE = replace(TRUCK, width=TRUCK.width - 2.0)
 
 # (canvas width, canvas height, empty rows under the drawing).
-CANVASES = van.headings(side=(48, 43, 0), aslant=(56, 58, 2), end=(34, 56, 2))
+CANVASES = van.headings(side=(48, 45, 0), aslant=(56, 60, 2), end=(34, 58, 2))
 
 
 def flat(code):
@@ -122,7 +150,7 @@ def glass(root):
 
 
 def sides(root):
-    """What is on both sides alike: the sliding door and the rail it hangs on, the skirt, the parcel and the mirror."""
+    """What is on both sides alike: the sliding door, the light edge of the roof, the skirt and the mirror."""
     line, skirt, edge = flat(car.LINE_INSIDE), flat(TRUCK.skirt), flat(ROOF_EDGE)
     rear, sill, high = -TRUCK.nose, car.SILL, TRUCK.height
     for side in (-1.0, 1.0):
@@ -132,19 +160,41 @@ def sides(root):
         van.seam(TRUCK, root, side, DOOR, (sill + 2.4, BROW + 0.9), line)
         van.on_side(TRUCK, root, "handle", side, (DOOR[0] + 1.2, DOOR[0] + 2.8), (11.6, 12.8), line)
         van.on_side(TRUCK, root, "rail", side, (rear + 0.9, TOP - 0.4), (high - 2.4, high - 1.2), edge)
-        # The one mark on it: a parcel with a strip of tape.
-        middle, low, big = -10.0, 12.6, 11.0
-        out = (middle - big / 2.0, middle + big / 2.0), (low, low + big)
-        van.on_side(TRUCK, root, "parcel_edge", side, *out, flat(PARCEL_LINE), 0.1)
-        van.on_side(TRUCK, root, "parcel", side, *((a + 1.0, b - 1.0) for a, b in out), flat(PARCEL), 0.15)
-        van.on_side(TRUCK, root, "tape", side, (middle - 1.1, middle + 1.1), (low + 0.5 * big, low + big - 1.0), flat(TAPE), 0.2)
         near, far = sorted((side * (TRUCK.half + 0.2), side * (TRUCK.half + 2.0)))
         up = (TRUCK.hood - 1.0, TRUCK.hood + 3.0)
         car.box("mirror", (FOOT - 0.8, near, up[0]), (FOOT + 0.8, far, up[1]), flat(car.TYRE), root, lined=False)
 
 
+def stroke(way, reach):
+    """What a spray can leaves on its way: a round dot at every point, and a band from each to the next."""
+    for x, z in way:
+        turns = [math.tau * n / 16 for n in range(16)]
+        yield [(x + reach * math.cos(turn), z + reach * math.sin(turn)) for turn in turns]
+    for (x0, z0), (x1, z1) in itertools.pairwise(way):
+        share = reach / math.hypot(x1 - x0, z1 - z0)
+        dx, dz = (z0 - z1) * share, (x1 - x0) * share
+        yield [(x0 + dx, z0 + dz), (x1 + dx, z1 + dz), (x1 - dx, z1 - dz), (x0 - dx, z0 - dz)]
+
+
+def marks(root, worn):
+    """What is on the sides of the box."""
+    for side in (-1.0, 1.0):
+        if worn == "parcel":
+            middle, low, big = -10.0, 12.6, 11.0
+            out = (middle - big / 2.0, middle + big / 2.0), (low, low + big)
+            van.on_side(TRUCK, root, "parcel_edge", side, *out, flat(PARCEL_LINE), 0.1)
+            van.on_side(TRUCK, root, "parcel", side, *((a + 1.0, b - 1.0) for a, b in out), flat(PARCEL), 0.15)
+            tape = (middle - 1.1, middle + 1.1), (low + 0.5 * big, low + big - 1.0)
+            van.on_side(TRUCK, root, "tape", side, *tape, flat(TAPE), 0.2)
+        elif worn == "sprayed":
+            for layer, (color, broad, way) in enumerate(SPRAYED[side]):
+                for corners in stroke(way, broad / 2.0):
+                    points = [(x, side * (TRUCK.half + 0.02), z) for x, z in corners]
+                    quad(points, flat(color), root, lift=0.06 + 0.02 * layer)
+
+
 def ends(root):
-    """The lamps, the grille and the bumpers, and at the back the door that rolls up."""
+    """The lamps, the grille and the bumpers, and the open rear, its door rolled up under the roof."""
     head, tail, blink = flat(TRUCK.headlamp), flat(TRUCK.tail_lamp), flat(TRUCK.blinker)
     line, skirt, sill, half, nose = flat(car.LINE_INSIDE), flat(TRUCK.skirt), car.SILL, TRUCK.half, TRUCK.nose
     for side in (-1.0, 1.0):
@@ -152,26 +202,49 @@ def ends(root):
         van.corner_lamp(NOSE, root, 1.0, side, (8.6, 10.2), 2.4, 2.6, blink)
         van.corner_lamp(TRUCK, root, -1.0, side, (7.0, 10.6), 1.5, 2.0, tail)
         van.corner_lamp(TRUCK, root, -1.0, side, (10.6, 13.4), 1.5, 2.0, blink)
-    car.box("grille", (nose - 1.0, 4.8 - NOSE.half, 6.4), (nose + 0.05, NOSE.half - 4.8, 9.2), flat(car.GLASS_DARK), root, lined=False)
-    wide, low, top = half - 3.2, sill + 3.2, TRUCK.height - 3.4
-    car.box("frame", (-nose - 0.1, -wide, low), (0.3 - nose, wide, top), line, root, lined=False)
-    count = 5
-    step = (top - low - 0.8) / count
-    for n in range(count):
-        z = low + 0.8 + step * n
-        car.box("slat", (-nose - 0.2, 0.8 - wide, z), (0.3 - nose, wide - 0.8, z + step), flat(SLATS[n % 2]), root, lined=False)
+    car.box(
+        "grille",
+        (nose - 1.0, 4.8 - NOSE.half, 6.4),
+        (nose + 0.05, NOSE.half - 4.8, 9.2),
+        flat(car.GLASS_DARK),
+        root,
+        lined=False,
+    )
+    wide, low, top = half - 2.4, sill + 3.6, TRUCK.height - 4.6
+
+    def rear(name, across, up, stuff, proud):
+        car.box(name, (-nose - proud, across[0], up[0]), (0.3 - nose, across[1], up[1]), stuff, root, lined=False)
+
+    rear("frame", (-wide - 0.9, wide + 0.9), (low - 0.4, top + 0.9), line, 0.06)
+    rear("inside", (-wide, wide), (low, top), flat(INSIDE), 0.1)
+    rear("floor", (-wide, wide), (low, low + 2.4), flat(FLOOR), 0.14)
+    rear("rolled_door", (-wide, wide), (top - 2.2, top), flat(VENT), 0.14)
+    # Two parcels left standing in it.
+    for across, high, color in (((-7.6, -1.4), 7.4, PARCEL), ((-0.4, 4.4), 4.8, TAPE)):
+        rear("load", across, (low + 1.2, low + 1.2 + high), flat(color), 0.2)
+    # The small lamps along the top edge: red behind, three in the middle and one round each corner, and amber in front.
+    for y in (-3.4, 0.0, 3.4):
+        rear("top_lamp", (y - 0.9, y + 0.9), (TRUCK.height - 2.8, TRUCK.height - 1.2), tail, 0.14)
+    for side in (-1.0, 1.0):
+        van.corner_lamp(TRUCK, root, -1.0, side, (TRUCK.height - 2.8, TRUCK.height - 1.2), 1.6, 1.8, tail)
+        van.on_side(
+            TRUCK, root, "top_lamp", side, (TOP - 2.4, TOP - 0.8), (TRUCK.height - 2.8, TRUCK.height - 1.2), blink, 0.2
+        )
     for x, out, across in ((nose, 1.0, NOSE.half), (-nose, -1.0, half)):
         near, far = sorted((x - out * 2.6, x + out * 0.6))
-        car.box("bumper", (near, -across - 0.15, sill + 0.2), (far, across + 0.15, sill + 2.9), skirt, root, lined=False)
+        car.box(
+            "bumper", (near, -across - 0.15, sill + 0.2), (far, across + 0.15, sill + 2.9), skirt, root, lined=False
+        )
 
 
-def build():
-    """Builds the truck and hands back its root, which carries its heading. Its right side is at negative y."""
+def build(worn="clean"):
+    """Builds the truck with that on its sides and hands back its root, which carries its heading. Right is -y."""
     bpy.data.collections.new(car.UNLINED)
     root = bpy.data.objects.new("truck", None)
     bpy.context.collection.objects.link(root)
     for part in (bodies, roof, glass, sides, ends):
         part(root)
+    marks(root, worn)
     return root
 
 
@@ -183,7 +256,11 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
-    van.render("boxy_truck", build, CANVASES, parser.parse_args(given))
+    parser.add_argument(
+        "--side", choices=("clean", "sprayed", "parcel"), default="clean", help="the box's sides (clean)"
+    )
+    options = parser.parse_args(given)
+    van.render("boxy_truck", lambda: build(options.side), CANVASES, options)
 
 
 main()

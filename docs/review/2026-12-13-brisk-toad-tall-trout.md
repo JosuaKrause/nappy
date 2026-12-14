@@ -1,11 +1,19 @@
-# brisk-toad — Is this the delivery van, and may it take the place of today's? · 2026-12-14
+# brisk-toad — Which is the delivery van: A, the plain van, B, the boxy truck, or neither? · 2026-12-14
 
-No run of the game is needed. The question: is this the delivery van, known at a glance, and may it take the place of today's drawing in the game? The one pull request that gathers the new models (the entry brisk-toad) shows it too, and an answer there counts. It is the blue-gray van parked on the sidewalk from day 1, which sends her to the other side of the street. The game shows it heading east only, so that view is the one to look at hardest: the roof takes the upper half of the picture, and the doors and the cab's window have less room than today's.
+No run of the game is needed. It is the blue-gray van parked on the sidewalk from day 1, which sends her to the other side of the street. Two models of it are made, and the question is which may take the place of today's drawing in the game: A, a low plain van; B, a tall boxy delivery truck with a short nose, which comes clean and sprayed with graffiti; or neither, with what is wrong. The one pull request that gathers the new models (the entry brisk-toad) shows it too, and an answer there counts. The game shows it heading east only, so that view is the one to look at hardest.
 
-![Today's van and the new one heading east on the sidewalk](../evidence/brisk-toad-blender-delivery-van-2026-12-14/in-play.png)
+![Today's, A, B and B sprayed, heading east on the sidewalk](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/in-play.png)
 
-![Parked on the street, the new van above and today's below](../evidence/brisk-toad-blender-delivery-van-2026-12-14/street.png)
+![Parked on the street at the size on screen, B clean, B sprayed, A and today's](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/street.png)
 
-![Today's van above and the new one below, in eight directions](../evidence/brisk-toad-blender-delivery-van-2026-12-14/sheet.png)
+What sets B apart is the unmarked van that takes people from day 8: modelled, it would share A's body, and only its color and its open door would tell the two apart. Here each stands on the sidewalk with the unmarked van on the road, and as bare shapes:
 
-The pick is yes. Its height, its doors, its glass, its lamps and its shadow are each a small change to the script. The unmarked, riot, ice cream and repair vans would be built on the same body, so a no to its shape is worth saying before they are.
+![The delivery van and the unmarked van together: today's, A, B, and B sprayed](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/told-apart.png)
+
+**If B, two more:** does the graffiti look sprayed and not like the truck's own sign, and from which day does the sprayed one show? No day is picked. B's rear stands open, as on the photo, which the game does not show while the truck only ever heads east:
+
+![The three from behind](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/rear.png)
+
+![Today's, A and B in eight directions](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/sheet.png)
+
+The pick is B. What speaks for A: it is lower, and hides eight rows of pixels less of what is behind it. The height, the graffiti, the doors, the glass, the roof and the shadow of either are each a small change to its script. With B, A's body is still the one the unmarked, the riot, the ice cream and the repair vans would be built on, so a no to its shape is worth saying as well.
