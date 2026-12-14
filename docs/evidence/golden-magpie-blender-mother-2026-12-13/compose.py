@@ -1,9 +1,11 @@
 """Reduces the modelled mother and stroller to the game's size and shows them moving beside today's.
 
-    uv run python compose.py --renders DIR --out DIR
+    uv run python compose.py --renders DIR --svg DIR --others DIR --out DIR
 
-Run from the repository root. `--renders` holds what `mother.py` wrote. Every scene is put together
-at two pixels for each pixel of a picture, which is the size on screen (the camera's zoom).
+Run from the repository root. `--renders` holds what `mother.py` wrote, `--svg` today's walkers as
+`tools/svg-preview.sh --scale 1` writes them, and `--others` the modelled car and pedestrian at the
+game's size. Every scene is put together at two pixels for each pixel of a picture, which is the size
+on screen (the camera's zoom).
 """
 
 import argparse
@@ -149,7 +151,7 @@ class Modelled(Pair):
     def stroller(self, direction, gone):
         view, _mirrored, (across, down) = DIRECTIONS[direction]
         size, anchor = (tuple(pair) for pair in self.report["stroller canvas"][view])
-        turned = (gone or 0.0) * math.hypot(across, down / DOWN) / self.report["spoke to spoke"]
+        turned = (gone or 0.0) * math.hypot(across, down / DOWN) / self.report["wheel repeats after"]
         frame = math.floor(turned * self.wheel_frames + 0.5) % self.wheel_frames
         return self.picture(f"stroller_{view}_{frame}", size), anchor, size
 
@@ -203,44 +205,49 @@ def save_gif(path, frames, ms, samples):
     print(f"{path.name}: {made[0].width}x{made[0].height}, {len(made)} frames, {path.stat().st_size / 1024:.0f} KB")
 
 
-# The piece of sidewalk each direction is crossed on, and where she sets out. She sets out and arrives
-# out of sight, so a clip repeats without a jump.
+# The piece of sidewalk each direction is crossed on, where she sets out, and how far she goes. She sets
+# out and arrives out of sight, so a clip repeats without a jump.
 PIECES = {
-    "east": ((150, 64), (-50, 54), 250),
-    "west": ((150, 64), (200, 54), 250),
-    "south": ((52, 130), (26, -36), 226),
-    "north": ((52, 130), (26, 200), 226),
-    "south-east": ((120, 112), (-40, -8), 240),
-    "south-west": ((120, 112), (160, -8), 240),
-    "north-east": ((120, 112), (-40, 148), 240),
-    "north-west": ((120, 112), (160, 148), 240),
+    "east": ((116, 60), (-48, 51), 214),
+    "west": ((116, 60), (164, 51), 214),
+    "south": ((44, 104), (22, -34), 196),
+    "north": ((44, 104), (22, 164), 196),
+    "south-east": ((88, 88), (-36, -14), 206),
+    "south-west": ((88, 88), (124, -14), 206),
+    "north-east": ((88, 88), (-36, 132), 206),
+    "north-west": ((88, 88), (124, 132), 206),
 }
+SPEED = {"walk": WALK_SPEED, "run": RUN_SPEED}
 
 
-def clip(path, pairs, directions, gait, columns, times, title, ms=40, slowed=1.0):
-    """A clip of each pair crossing a sidewalk in each direction, `columns` lanes to a row."""
-    lanes = [(pair, direction) for direction in directions for pair in pairs]
+def clip(path, rows, gait, times, title, ms):
+    """A clip of sidewalks crossed at the game's speed. `rows` are rows of lanes, each a pair and a direction."""
     margin, gap, head = 12, 8, 22
-    wide = max(PIECES[d][0][0] for d in directions) * ZOOM * times
-    high = max(PIECES[d][0][1] for d in directions) * ZOOM * times
-    rows = math.ceil(len(lanes) / columns)
-    ground = Image.new("RGB", (2 * margin + columns * (wide + gap) - gap, 34 + rows * (head + high + gap) + 4), PAPER)
+    size = {d: tuple(v * ZOOM * times for v in PIECES[d][0]) for d in PIECES}
+    # A lane is at least as wide as its words.
+    lane = {d: max(size[d][0], 112) for d in PIECES}
+    wide = max(sum(lane[d] + gap for _pair, d in row) for row in rows) - gap
+    heights = [max(size[d][1] for _pair, d in row) for row in rows]
+    ground = Image.new("RGB", (wide + 2 * margin, 34 + sum(head + h + gap for h in heights) + 4), PAPER)
     pen = ImageDraw.Draw(ground)
     pen.text((margin, 8), title, font=ImageFont.load_default(17), fill=INK)
-    spots = []
-    for i, (pair, direction) in enumerate(lanes):
-        x, y = margin + i % columns * (wide + gap), 34 + i // columns * (head + high + gap)
-        pen.text((x, y), f"{pair.name}, {direction}", font=ImageFont.load_default(15), fill=INK)
-        spots.append((x, y + head))
-    step = {"walk": WALK_SPEED, "run": RUN_SPEED}[gait] * ms / 1000.0 / slowed
+    spots, y = [], 34
+    for row, high in zip(rows, heights, strict=True):
+        x = margin
+        for pair, direction in row:
+            pen.text((x, y), f"{pair.name}, {direction}", font=ImageFont.load_default(14), fill=INK)
+            spots.append((pair, direction, (x, y + head)))
+            x += lane[direction] + gap
+        y += head + high + gap
+    step = SPEED[gait] * ms / 1000.0
     frames = []
-    for n in range(math.ceil(max(PIECES[d][2] for d in directions) / step)):
+    for n in range(math.ceil(max(PIECES[d][2] for _pair, d, _spot in spots) / step)):
         page = ground.copy()
-        for spot, (pair, direction) in zip(spots, lanes, strict=True):
-            size, start, _far = PIECES[direction]
-            way = DIRECTIONS[direction][2]
-            scene = paving(size).copy()
+        for pair, direction, spot in spots:
+            piece, start, _far = PIECES[direction]
+            scene = paving(piece).copy()
             # The whole figure is put on one pixel of the screen, so that no part of it trembles against another.
+            way = DIRECTIONS[direction][2]
             at = [round((s + w * step * n) * ZOOM) / ZOOM for s, w in zip(start, way, strict=True)]
             pair.draw(scene, at, direction, gait, step * n)
             page.paste(scene.resize((scene.width * times, scene.height * times), HARD).convert("RGB"), spot)
@@ -248,16 +255,233 @@ def clip(path, pairs, directions, gait, columns, times, title, ms=40, slowed=1.0
     save_gif(path, frames, ms, [frames[len(frames) * k // 8] for k in (2, 3, 4, 5)])
 
 
+def clips(out, today, modelled):
+    """Both pairs walking and running: all eight directions at the size on screen, and each enlarged."""
+    words = {"walk": "Walking", "run": "Running"}
+    for gait, word in words.items():
+        for name, lines in (
+            ("straight", (("east", "west"), ("south", "north"))),
+            ("diagonal", (("south-east", "south-west"), ("north-east", "north-west"))),
+        ):
+            rows = [[(pair, d) for d in line for pair in (today, modelled)] for line in lines]
+            clip(out / f"{gait}-on-screen-{name}.gif", rows, gait, 1, f"{word}, at the size on screen", 40)
+        for direction in DIRECTIONS:
+            rows = [[(today, direction)], [(modelled, direction)]]
+            if direction not in ("east", "west"):
+                rows = [[(today, direction), (modelled, direction)]]
+            # North and south the pictures follow each other faster than 25 a second.
+            ms = 30 if direction in ("south", "north") else 40
+            clip(out / f"{gait}-{direction}.gif", rows, gait, 2, f"{word}, enlarged twice", ms)
+
+
+# ---------------------------------------------------------------- the stills ---
+
+VIEW_WORDS = {
+    "side": "Side (east; mirrored for west)",
+    "front_diagonal": "Front diagonal (south-east; mirrored for south-west)",
+    "front": "Front (south)",
+    "back_diagonal": "Back diagonal (north-east; mirrored for north-west)",
+    "back": "Back (north)",
+}
+EASTWARD = {"side": "east", "front_diagonal": "south-east", "front": "south", "back_diagonal": "north-east", "back": "north"}
+# How much of the sidewalk a picture of the pair takes in a sheet, and where she stands on it.
+CELLS = {
+    "side": ((72, 54), (22, 47)),
+    "front_diagonal": ((56, 76), (19, 48)),
+    "front": ((30, 76), (15, 48)),
+    "back_diagonal": ((56, 76), (19, 64)),
+    "back": ((30, 76), (15, 64)),
+}
+LEGS = {
+    "walk": ["heel down", "weight down", "legs pass", "push off"],
+    "run": ["foot down", "weight down", "push off", "in the air"],
+}
+
+
+def writer(size, fill=INK):
+    font = ImageFont.load_default(size)
+    return lambda pen, at, words, anchor="la": pen.text(at, words, font=font, fill=fill, anchor=anchor)
+
+
+def cell(pair, view, gait, gone):
+    size, at = CELLS[view]
+    scene = paving(size).copy()
+    pair.draw(scene, at, EASTWARD[view], gait, gone)
+    return scene
+
+
+def keep(page, path):
+    page.quantize(256, kmeans=3, dither=Image.Dither.NONE).save(path, optimize=True)
+    print(f"{path.name}: {page.width}x{page.height}, {path.stat().st_size / 1024:.0f} KB")
+
+
+def frames_sheet(path, gait, today, modelled):
+    """Every picture of one gait in every view: today's three and the eight modelled ones, twice enlarged and not."""
+    title, plain, small = writer(28), writer(18), writer(14, SOFT)
+    margin, times, gap = 24, 2, 6
+    modelled_at = margin + 3 * (72 * ZOOM * times // 2 + gap) + 24
+    width = modelled_at + 8 * (72 * ZOOM * times + gap) + margin
+    page = Image.new("RGB", (width, 4000), PAPER)
+    pen = ImageDraw.Draw(page)
+    word = {"walk": "walking", "run": "running"}[gait]
+    title(pen, (margin, 14), f"Every picture of her {word}: today's three at the left, the eight modelled ones at the right")
+    note = "Today's at the size on screen, the modelled ones enlarged twice and at the size on screen. Today she runs on the walk's pictures."
+    plain(pen, (margin, 52), note)
+    y = 92
+    for view, words in VIEW_WORDS.items():
+        (wide, high), _at = CELLS[view]
+        plain(pen, (margin, y), words)
+        y += 26
+        for i, (name, gone) in enumerate((("leg A ahead", 1.0), ("together", None), ("leg B ahead", 36.0))):
+            x = margin + i * (72 * ZOOM * times // 2 + gap)
+            small(pen, (x, y), name)
+            page.paste(cell(today, view, gait, gone).convert("RGB"), (x, y + 18))
+        stride = modelled.cycle(EASTWARD[view], gait) / 8.0
+        for i in range(8):
+            x = modelled_at + i * (72 * ZOOM * times + gap)
+            small(pen, (x, y), f"{i + 1}: {'lighter' if i < 4 else 'darker'} leg, {LEGS[gait][i % 4]}")
+            made = cell(modelled, view, gait, i * stride).convert("RGB")
+            page.paste(made.resize((made.width * times, made.height * times), HARD), (x, y + 18))
+        y += 18 + high * ZOOM * times + 14
+        small(pen, (modelled_at, y - 8), "The same eight at the size on screen")
+        for i in range(8):
+            made = cell(modelled, view, gait, i * stride).convert("RGB")
+            page.paste(made, (modelled_at + i * (made.width + gap), y + 12))
+        y += 12 + high * ZOOM + 22
+    keep(page.crop((0, 0, width, y)), path)
+
+
+def stroller_sheet(path, today, modelled):
+    """The stroller apart from her, in every view: today's, and the modelled one through half a turn of its wheels."""
+    title, plain, small = writer(26), writer(17), writer(14, SOFT)
+    margin, times, gap = 24, 2, 8
+    wide, high = 52 * ZOOM * times, 52 * ZOOM * times
+    page = Image.new("RGB", (2 * margin + 5 * (wide + gap), 88 + 5 * (high + 34)), PAPER)
+    pen = ImageDraw.Draw(page)
+    title(pen, (margin, 14), "The stroller, a picture of its own")
+    plain(pen, (margin, 50), "Today's one picture a view at the left; the modelled one as its wheels turn half round.")
+    y = 84
+    for view, words in VIEW_WORDS.items():
+        small(pen, (margin, y), words)
+        direction = EASTWARD[view]
+        stretch = math.hypot(DIRECTIONS[direction][2][0], DIRECTIONS[direction][2][1] / DOWN)
+        turn = modelled.report["wheel repeats after"] / stretch
+        for i in range(5):
+            scene = paving((52, 52)).copy()
+            pair, gone = (today, 0.0) if i == 0 else (modelled, (i - 1) * turn / modelled.wheel_frames)
+            picture, anchor, size = pair.stroller(direction, gone)
+            low = 46 if i == 0 else 46 - (9 if view != "side" else 6)
+            oval(scene, (26, low if i else 44), STROLLER_SHADOW)
+            stand(scene, picture, (26, low), anchor, False, size)
+            made = scene.convert("RGB").resize((wide, high), HARD)
+            page.paste(made, (margin + i * (wide + gap), y + 20))
+        y += high + 34
+    keep(page, path)
+
+
+def tinted(picture, code):
+    """The picture multiplied by a coat color, as the game's `modulate` does."""
+    *channels, alpha = picture.split()
+    shares = [int(code[i : i + 2], 16) for i in (0, 2, 4)]
+    toned = [c.point([v * s // 255 for v in range(256)]) for c, s in zip(channels, shares, strict=True)]
+    return Image.merge("RGBA", [*toned, alpha])
+
+
+def street_still(path, today, modelled, svg, others):
+    """Both pairs standing on one sidewalk among today's walkers, the modelled pedestrian and the modelled car."""
+    size = (300, 7 * TILE)
+    scene = paving(size).copy()
+    rows = {4: "sidewalk_kerb_s", 5: "road", 6: "road"}
+    for row, name in rows.items():
+        tile = Image.open(ART / f"tiles/{name}.png").convert("RGBA").resize((TILE * ZOOM, TILE * ZOOM), HARD)
+        for x in range(0, size[0], TILE):
+            lay(scene, tile, (x * ZOOM, row * TILE * ZOOM))
+    frames = Image.open(others / "frames_by_hand.png").convert("RGBA")
+
+    def pedestrian(row, frame, coat):
+        """One picture of the modelled pedestrian's page: the coat's eight pictures, then the trim's."""
+        spots = [((part * 8 + frame) * 26, row * 42) for part in (0, 1)]
+        coat_layer, trim = (frames.crop((x, y, x + 26, y + 42)) for x, y in spots)
+        made = tinted(coat_layer, coat)
+        made.alpha_composite(trim)
+        return made, (13, 35)
+
+    def walker(view, frame, coat):
+        made = tinted(Image.open(svg / f"walker_{view}_body{frame}@1x.png").convert("RGBA"), coat)
+        made.alpha_composite(Image.open(svg / f"walker_{view}_trim{frame}@1x.png").convert("RGBA"))
+        return made, (9, 38)
+
+    things = [
+        (walker("side", "_b", "7d6a5b"), (118, 58), False),
+        (walker("front", "", "59636e"), (146, 62), False),
+        (walker("back_diagonal", "", "94806a"), (24, 118), True),
+        (pedestrian(0, 0, "6b7a8c"), (180, 58), True),
+        (pedestrian(2, 2, "8a7d6b"), (262, 112), False),
+        (pedestrian(1, 4, "4f5b52"), (128, 122), False),
+    ]
+    for (_picture, _anchor), foot, _mirrored in things:
+        oval(scene, foot, (7.0, 2.8))
+    pairs = [(today, "east", (34, 60)), (modelled, "east", (212, 58)), (today, "south-east", (58, 100)), (modelled, "south-east", (176, 98))]
+    drawn = [(foot[1], lambda a=a: stand(scene, a[0][0], a[1], a[0][1], a[2])) for a in things for foot in (a[1],)]
+    drawn += [(at[1], lambda p=p, d=d, at=at: p.draw(scene, at, d, "walk", None)) for p, d, at in pairs]
+    for _y, draw in sorted(drawn, key=lambda each: each[0]):
+        draw()
+    for view, x in (("side", 70), ("front_diagonal", 214)):
+        car = Image.open(others / f"car_{view}.png").convert("RGBA")
+        for end in (-1.0, 1.0):
+            oval(scene, (x + 11.0 * end, 208 if view == "side" else 206 + 5 * end), (8.0, 6.0))
+        stand(scene, car, (x, 210), (car.width / 2, car.height - (0 if view == "side" else 2)), False)
+    large = scene.resize((scene.width * 2, scene.height * 2), HARD)
+    margin, head = 24, 64
+    page = Image.new("RGB", (large.width + 2 * margin, head + large.height + 16 + scene.height + margin), PAPER)
+    pen = ImageDraw.Draw(page)
+    writer(24)(pen, (margin, 8), "Standing among today's walkers, the modelled pedestrian and the modelled car")
+    writer(16, SOFT)(pen, (margin, 38), "Enlarged twice, and below at the size on screen. The modelled pair has no standing picture: it is the one where the legs pass.")
+    page.paste(large.convert("RGB"), (margin, head))
+    page.paste(scene.convert("RGB"), (margin, head + large.height + 16))
+    for words, x, y in (("today's", 34, 64), ("today's", 58, 106), ("modelled", 216, 64), ("modelled", 180, 112)):
+        at = (margin + x * ZOOM * 2, head + y * ZOOM * 2)
+        pen.text(at, words, font=ImageFont.load_default(16), fill="#ffffff", stroke_width=2, stroke_fill=INK, anchor="mt")
+    keep(page, path)
+
+
+def keep_frames(out, modelled):
+    """Every modelled picture on three pages, a row a view: her walk, her run and the stroller's wheels.
+
+    Each stands in a cell as wide and as high as the widest and highest view, at its top left.
+    `frames_` holds them at the game's size and `large_` at six times it.
+    """
+    for name, canvases, count in (("walk", "her canvas", 8), ("run", "her canvas", 8), ("stroller", "stroller canvas", 4)):
+        sizes = {view: tuple(modelled.report[canvases][view][0]) for view in VIEW_WORDS}
+        wide, high = (max(size[i] for size in sizes.values()) for i in (0, 1))
+        for word, times in (("frames", 1), ("large", 6)):
+            page = Image.new("RGBA", (count * wide * times, len(sizes) * high * times))
+            for row, (view, size) in enumerate(sizes.items()):
+                for i in range(count):
+                    stem = f"stroller_{view}_{i}" if name == "stroller" else f"mother_{name}_{view}_{i}"
+                    page.paste(modelled.picture(stem, size, times), (i * wide * times, row * high * times))
+            file = out / f"{word}_{name}.png"
+            page.save(file, optimize=True)
+            print(f"{file.name}: {page.width}x{page.height}, {file.stat().st_size / 1024:.0f} KB")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--renders", type=Path, required=True, help="the folder mother.py wrote to")
+    parser.add_argument("--svg", type=Path, required=True, help="today's walkers rendered at 1x")
+    parser.add_argument("--others", type=Path, required=True, help="the modelled car and pedestrian at the game's size")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--first-look", action="store_true", help="only the side view, walking")
+    parser.add_argument("--stills", action="store_true", help="only the pictures that do not move")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
-    pairs = (Today(), Modelled(options.renders))
-    if options.first_look:
-        clip(options.out / "first-look-side.gif", pairs, ("east",), "walk", 1, 2, "Walking east, enlarged twice", ms=40)
+    today, modelled = Today(), Modelled(options.renders)
+    keep_frames(options.out, modelled)
+    for gait in ("walk", "run"):
+        frames_sheet(options.out / f"sheet-{gait}.png", gait, today, modelled)
+    stroller_sheet(options.out / "sheet-stroller.png", today, modelled)
+    street_still(options.out / "street.png", today, modelled, options.svg, options.others)
+    if not options.stills:
+        clips(options.out, today, modelled)
 
 
 if __name__ == "__main__":

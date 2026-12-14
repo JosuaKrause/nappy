@@ -49,18 +49,18 @@ VIEWS = {
 # Each view's canvas and the pixel of it the body stands over, the same for the walk and the run; the
 # same for the stroller, whose pixel is the ground under the middle between its wheels.
 HER_CANVAS = {
-    "side": ((48, 60), (24, 48)),
-    "front_diagonal": ((48, 68), (24, 48)),
-    "front": ((32, 68), (16, 48)),
-    "back_diagonal": ((48, 68), (24, 48)),
-    "back": ((32, 68), (16, 48)),
+    "side": ((34, 48), (19, 44)),
+    "front_diagonal": ((25, 53), (14, 44)),
+    "front": ((18, 53), (9, 44)),
+    "back_diagonal": ((25, 53), (14, 44)),
+    "back": ((18, 53), (9, 44)),
 }
 STROLLER_CANVAS = {
-    "side": ((56, 56), (28, 42)),
-    "front_diagonal": ((56, 64), (28, 42)),
-    "front": ((36, 64), (18, 42)),
-    "back_diagonal": ((56, 64), (28, 42)),
-    "back": ((36, 64), (18, 42)),
+    "side": ((37, 39), (21, 32)),
+    "front_diagonal": ((31, 42), (16, 32)),
+    "front": ((20, 40), (10, 32)),
+    "back_diagonal": ((31, 42), (16, 32)),
+    "back": ((20, 40), (10, 32)),
 }
 # How far ahead of her the stroller's middle is. Walking south it is nearer, as today's is, and its
 # handle is shorter by as much: that hides the handle behind the canopy.
@@ -97,7 +97,7 @@ MOTHER = Dress(
     trousers="415471",
     shoe="36333a",
     skin="e3a172",
-    hair="573229",
+    hair="5e392e",
     hair_style="bob",
     hood=True,
     hem=23.6,
@@ -108,10 +108,10 @@ EYE = "2a2125"
 HULL, APRON, TRIM = "3b4a5f", "46566c", "2c3441"
 CANOPY, CANOPY_LINE, CANOPY_SEAM, INSIDE = "efd4b0", "6d5647", "cb9f7d", "2b282d"
 BLANKET, BABY_CAP = "e6c8a0", "b0604c"
-TIRE, RIM, HUB, HANDLE = "2d2b31", "5a5c66", "a8938a", "3a3034"
+TIRE, RIM, HUB, HANDLE = "2d2b31", "5a5c66", "a8604f", "3a3034"
 # The share of their color a part keeps where it turns from the light, and the left leg and sleeve,
 # the far ones in every view that has a near and a far side.
-SHADE = {"coat": 0.8, "hair": 0.56, "skin": 0.86, "canopy": 0.88, "hull": 0.9, "trousers": 0.84}
+SHADE = {"coat": 0.8, "hair": 0.5, "skin": 0.93, "canopy": 0.88, "hull": 0.9, "trousers": 0.84}
 FAR, FAR_SLEEVE = 0.7, 0.84
 
 # ---------------------------------------------------------------- the skeleton ---
@@ -127,7 +127,7 @@ HIP_REST = ANKLE + THIGH + SHIN
 STRAIGHT = 6.0  # the least a knee is bent, in degrees
 
 # The handle: the middle of the bar ahead of her, its height on the stroller, and the hands along it.
-GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.0, 25.2, 3.2
+GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.0, 25.2, 1.75
 
 
 def grip(view, side):
@@ -349,19 +349,19 @@ class Parts:
             made.modifiers.new("skeleton", "ARMATURE").object = self.rig
         return made
 
-    def loft(self, name, rings, *rest, sides=32, square=2.0, narrows=None, **more):
+    def loft(self, name, rings, *rest, sides=32, square=2.0, narrows=None, sinks=None, **more):
         """A closed skin over level rings: (middle x, middle y, height, half depth, half width).
 
         `square` is 2 for ellipses; more makes them boxier. `narrows` says what share of the width is
-        kept at a place along the length.
+        kept at a place along the length, and `sinks` where a point of it goes from its height there.
         """
 
         def out(value):
             return math.copysign(abs(value) ** (2.0 / square), value)
 
         around = [(out(math.cos(math.tau * i / sides)), out(math.sin(math.tau * i / sides))) for i in range(sides)]
-        kept = narrows or (lambda _x: 1.0)
-        vertices = [(x + a * c, y + b * s * kept(x + a * c), z) for x, y, z, a, b in rings for c, s in around]
+        kept, sunk = narrows or (lambda _x: 1.0), sinks or (lambda _x, z: z)
+        vertices = [(x + a * c, y + b * s * kept(x + a * c), sunk(x + a * c, z)) for x, y, z, a, b in rings for c, s in around]
         faces = [
             (r * sides + i, r * sides + (i + 1) % sides, (r + 1) * sides + (i + 1) % sides, (r + 1) * sides + i)
             for r in range(len(rings) - 1)
@@ -457,7 +457,7 @@ def build_parent(dress):
     cloth = material(dress.trousers, SHADE["trousers"])
     cloth_far = material(toned(dress.trousers, FAR), SHADE["trousers"])
     skin = material(dress.skin, SHADE["skin"], -0.1)
-    coat_line, dark = dress.coat_line, LINE
+    coat_line = dress.coat_line
 
     def torso(at):
         """The coat follows the chest above the waist, the hips below it, and the thighs at its hem."""
@@ -485,7 +485,7 @@ def build_parent(dress):
 
     if dress.hood:
         parts.egg("hood", (-2.7, 0.0, 41.4), (2.7, 4.5, 3.0), coat, "hood", coat_line, weigh=chest)
-    parts.loft("neck", [(0.2, 0.0, z, 1.8, 1.8) for z in (41.5, 46.0)], skin, "face", dark, weigh=chest)
+    parts.loft("neck", [(0.2, 0.0, z, 1.8, 1.8) for z in (41.5, 46.0)], skin, "face", SKIN_LINE, weigh=chest)
     for side, name in ((-1.0, "R"), (1.0, "L")):
         build_limbs(parts, dress, side, name, *((coat, cloth) if name == "R" else (coat_far, cloth_far)), skin, coat)
     build_head(parts, dress, skin)
@@ -545,35 +545,44 @@ def build_head(parts, dress, skin):
     def head(_at):
         return {"head": 1.0}
 
-    hair = material(dress.hair, SHADE["hair"], 0.42)
-    parts.egg("face", (0.4, 0.0, HEAD - 0.2), (3.9, 3.7, 4.4), skin, "face", LINE, weigh=head)
+    crown = material(dress.hair, SHADE["hair"], 0.1)
+    back = material(toned(dress.hair, SHADE["hair"]))
+    parts.egg("face", (0.4, 0.0, HEAD - 0.2), (3.9, 3.7, 4.4), skin, "face", SKIN_LINE, weigh=head)
 
-    def open_to(low, brow, wide):
-        """The hair sinks under the skin over the face: ahead of the ears, under the brow, between the locks."""
+    def open_to(low, brow, lumps):
+        """The hair sinks under the skin over the face, ahead of the ears and under the brow.
+
+        `lumps` is how uneven it is, so that its edge is one of locks and not of a cap.
+        """
 
         def reach(way):
-            part = 0.12 * way.y  # it falls from a parting on one side
-            inside = min((way.x - low) / 0.15, (brow + part - way.z) / 0.12, (wide - abs(way.y)) / 0.12)
-            return 1.0 - 0.25 * ramp(inside, -0.5, 0.5)
+            brow_here = brow + 0.12 * way.y  # it falls from a parting on one side
+            inside = min((way.x - low) / 0.15, (brow_here - way.z) / 0.12)
+            around = math.atan2(way.y, way.x)
+            uneven = math.sin(7.0 * around + 5.0 * way.z) + 0.7 * math.sin(11.0 * around - 8.0 * way.z)
+            return (1.0 + lumps * uneven) * (1.0 - 0.25 * ramp(inside, -0.5, 0.5))
 
         return reach
 
-    parts.egg("hair", (-0.1, 0.0, HEAD + 0.1), (4.3, 4.3, 4.7), hair, "hair", LINE, reach=open_to(0.2, 0.34, 1.2), weigh=head)
+    low = -0.02
+    top = (0.1, 0.0, HEAD + 0.7), (4.1, 4.2, 4.0)
+    parts.egg("crown", *top, crown, "hair", LINE, reach=open_to(low, 0.3, 0.035), weigh=head)
     if dress.hair_style == "bob":
-        low = open_to(0.2, 2.0, 2.0)
-        parts.egg("bob", (-1.2, 0.0, HEAD - 1.7), (3.4, 4.2, 3.6), hair, "hair", LINE, reach=low, weigh=head)
-    parts.egg("nose", (4.1, 0.0, HEAD - 0.7), (0.6, 0.5, 0.65), skin, "face", LINE, weigh=head)
+        nape = (-1.1, 0.0, HEAD - 0.9), (3.6, 4.2, 4.0)
+        parts.egg("nape", *nape, back, "hair", LINE, reach=open_to(low + 0.16, 2.0, 0.07), weigh=head)
+    parts.egg("nose", (4.1, 0.0, HEAD - 0.7), (0.6, 0.5, 0.65), skin, "face", SKIN_LINE, weigh=head)
     eye = material(EYE)
     for side in (-1.0, 1.0):
-        parts.egg("eye", (3.75, side * 1.6, HEAD + 0.2), (0.5, 0.5, 0.75), eye, "face", LINE, weigh=head)
+        parts.egg("eye", (3.75, side * 1.6, HEAD + 0.2), (0.45, 0.45, 0.65), eye, "face", SKIN_LINE, weigh=head)
 
 
 # ---------------------------------------------------------------- the stroller ---
 
-WHEEL, WHEELS_APART, TRACK, TIRE_WIDE = 4.2, 8.8, 8.0, 0.8
-RIM_HIGH, HULL_LONG, HULL_WIDE = 22.8, 13.6, 9.6
-HOOD_MIDDLE, HOOD_LONG, HOOD_HIGH = -1.6, 15.0, 11.0
-SPOKES = 4
+WHEEL, WHEELS_APART, TRACK, TIRE_WIDE = 4.2, 9.2, 8.0, 0.8
+RIM_HIGH, HULL_LONG, HULL_WIDE = 22.8, 15.0, 9.4
+SUNK = 4.6  # how much lower the rim is at the handle than under the canopy
+HOOD_MIDDLE, HOOD_LONG, HOOD_HIGH = -1.6, 16.2, 11.0
+SPOKES = 4  # two light and two dark, so that a wheel looks the same after half a turn
 
 
 def build_stroller():
@@ -585,16 +594,20 @@ def build_stroller():
     hull_line = toned(HULL, 0.6)
 
     def boat(x):
-        """The share of its width the body keeps: it narrows toward the handle."""
-        return 1.0 - 0.36 * ramp(-x, 2.0, HULL_LONG)
+        """The share of its width the body keeps: it narrows toward the handle, and a little at its front."""
+        return 1.0 - 0.36 * ramp(-x, 1.0, HULL_LONG) - 0.5 * ramp(x, 5.0, HULL_LONG)
 
-    rings = [(0.4, 0.0, 9.0, 9.8, 6.0), (0.4, 0.0, 10.2, 11.4, 8.0), (0.2, 0.0, 13.6, 12.6, 9.0)]
-    rings += [(0.0, 0.0, 18.0, 13.3, 9.4), (0.0, 0.0, RIM_HIGH, HULL_LONG, HULL_WIDE)]
-    parts.loft("hull", rings, hull, "hull", hull_line, seam=toned(HULL, 0.82), square=3.0, narrows=boat)
+    def sunk(x, z):
+        """The rim and the cover sink toward the handle, so that the tub is no higher there than its side."""
+        return z - SUNK * ramp(-x, 1.0, 9.0) * ramp(z, 11.0, RIM_HIGH)
+
+    rings = [(0.2, 0.0, 8.8, 13.6, 7.8), (0.2, 0.0, 9.6, 14.2, 8.5), (0.1, 0.0, 14.0, 14.6, 9.0)]
+    rings += [(0.0, 0.0, 18.0, 14.8, 9.2), (0.0, 0.0, RIM_HIGH, HULL_LONG, HULL_WIDE)]
+    parts.loft("hull", rings, hull, "hull", hull_line, seam=toned(HULL, 0.82), square=5.0, narrows=boat, sinks=sunk)
     # The cover over the foot end, between the handle and the baby.
-    at, high = -7.8, RIM_HIGH
-    cover = [(at, 0.0, high - 0.6, 5.0, 8.9), (at, 0.0, high + 0.3, 4.9, 8.8), (at, 0.0, high + 0.6, 4.4, 8.0)]
-    parts.loft("cover", cover, material(APRON), "hull.cover", hull_line, seam=toned(HULL, 0.82), square=3.0, narrows=boat)
+    at, high = -8.6, RIM_HIGH
+    cover = [(at, 0.0, high - 0.6, 5.8, 8.7), (at, 0.0, high + 0.3, 5.7, 8.6), (at, 0.0, high + 0.5, 5.2, 7.9)]
+    parts.loft("cover", cover, material(APRON), "hull.cover", hull_line, seam=toned(HULL, 0.82), square=5.0, narrows=boat, sinks=sunk)
     at, baby_line = 0.2, toned(BLANKET, 0.5)
     folds = [(at, 0.0, high - 0.4, 3.8, 8.4), (at, 0.0, high + 1.2, 3.4, 7.6), (at, 0.0, high + 1.8, 2.6, 6.2)]
     parts.loft("blanket", folds, material(BLANKET), "baby", baby_line, square=3.0)
@@ -603,18 +616,18 @@ def build_stroller():
     for side in (-1.0, 1.0):
         parts.egg("eye", (-0.6, side * 1.1, high + 4.0), (0.35, 0.45, 0.6), material(EYE), "baby", baby_line)
     build_hood(parts)
-    bar, tube, wide = material(HANDLE), 0.35, GRIP_APART + 1.5
+    # One bar slants up from the tub to a short grip across it, which both hands close round.
+    bar, wide = material(HANDLE), GRIP_APART + 0.4
     for view in ("side", "front"):
         x = GRIP_AHEAD - AHEAD[view]
-        ends = [((x, -wide, GRIP_HIGH), (x, wide, GRIP_HIGH))]
-        ends += [((x, side * wide, GRIP_HIGH), (-12.0, side * 6.6, RIM_HIGH - 2.6)) for side in (-1.0, 1.0)]
-        for n, (start, end) in enumerate(ends):
-            parts.rod(f"handle.{view}.{n}", start, end, tube, bar, "handle", HANDLE)
+        parts.rod(f"handle.{view}.grip", (x, -wide, GRIP_HIGH), (x, wide, GRIP_HIGH), 0.35, bar, "handle", HANDLE)
+        foot = (-HULL_LONG + 1.0, 0.0, RIM_HIGH - SUNK - 0.6)
+        parts.rod(f"handle.{view}.stem", (x, 0.0, GRIP_HIGH), foot, 0.6, bar, "handle", HANDLE)
     for end in (-1.0, 1.0):
         at = end * WHEELS_APART
         parts.rod("axle", (at, -TRACK, WHEEL), (at, TRACK, WHEEL), 0.45, dark, "chassis", TRIM)
         for side in (-1.0, 1.0):
-            parts.rod("strut", (at, side * 6.4, WHEEL), (at * 0.85, side * 6.4, 12.0), 0.55, dark, "chassis", TRIM)
+            parts.rod("strut", (at, side * 5.0, WHEEL), (at * 0.85, side * 5.0, 12.0), 0.55, dark, "chassis", TRIM)
             build_wheel(parts, at, side, f"wheel.{end:.0f}{side:.0f}")
     return rig
 
@@ -632,7 +645,7 @@ def build_hood(parts):
         rows = []
         for i in range(across + 1):
             at = math.pi * i / across
-            wide = math.copysign(abs(math.cos(at)) ** 0.62, math.cos(at)) * HULL_WIDE * size
+            wide = math.copysign(abs(math.cos(at)) ** 0.62, math.cos(at)) * (HULL_WIDE - 0.3) * size
             high = abs(math.sin(at)) ** 0.62 * size
             lean = math.radians(angle)
             rows.append((HOOD_MIDDLE + high * HOOD_LONG * math.cos(lean), wide, RIM_HIGH + 0.4 + high * HOOD_HIGH * math.sin(lean)))
@@ -674,7 +687,7 @@ def build_wheel(parts, at, side, name):
     for n in range(SPOKES):
         angle = math.tau * n / SPOKES
         tip = (WHEEL * 0.68 * math.cos(angle), out, WHEEL * 0.68 * math.sin(angle))
-        made.rod("spoke", (0, out, 0), tip, 0.5, material(RIM), "wheel", line, sides=8)
+        made.rod("spoke", (0, out, 0), tip, 0.5, material(RIM if n % 2 == 0 else toned(RIM, 0.78)), "wheel", line, sides=8)
     made.rod("hub", (0, 0, 0), (0, out * 1.5, 0), 1.0, material(HUB), "wheel", line, sides=16, smooth=False)
 
 
@@ -937,10 +950,10 @@ def true_offset(view):
 
 
 def reach_of(rig):
-    """The box the thing's picture fits in as it is posed, in pixels from its origin, the outline included."""
+    """The box the thing's picture fits in as it was last drawn, in pixels from its origin, the outline included."""
     graph = bpy.context.evaluated_depsgraph_get()
     points = []
-    for part in meshes_of(rig):
+    for part in (part for part in meshes_of(rig) if not part.hide_render):
         shape = part.evaluated_get(graph)
         points += [on_canvas(shape.matrix_world @ v.co) for v in shape.data.vertices]
     xs, ys = [p.x for p in points], [p.y for p in points]
@@ -964,7 +977,7 @@ def main():
     parser.add_argument("--gait", action="append", choices=["walk", "run"], help="one gait (repeatable; both)")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--frames", type=int, default=8, help="how many frames the cycle is drawn in, an even number (8)")
-    parser.add_argument("--wheel-frames", type=int, default=4, help="pictures of the stroller for the turn from spoke to spoke (4)")
+    parser.add_argument("--wheel-frames", type=int, default=4, help="pictures of the stroller for half a turn of its wheels (4)")
     parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
     options = parser.parse_args(given)
     out = options.out.resolve()
@@ -975,7 +988,7 @@ def main():
     scene = set_up()
     scene.frame_start, scene.frame_end = 0, options.frames - 1
     her, its = Pen(scene, parent, options.scale), Pen(scene, stroller, options.scale)
-    report = {"offsets": OFFSETS, "her canvas": HER_CANVAS, "stroller canvas": STROLLER_CANVAS, "spoke to spoke": math.tau * WHEEL / SPOKES}
+    report = {"offsets": OFFSETS, "her canvas": HER_CANVAS, "stroller canvas": STROLLER_CANVAS, "wheel repeats after": math.pi * WHEEL}
     gaits = {name: Gait(here / f"{name}.json") for name in options.gait or ("walk", "run")}
     for view in options.view or VIEWS:
         parent.matrix_world = turned(view)
@@ -996,7 +1009,7 @@ def main():
         bpy.context.view_layer.update()
         frame_up(scene, *STROLLER_CANVAS[view], options.scale)
         for frame in range(options.wheel_frames):
-            roll(stroller, math.tau * WHEEL / SPOKES * frame / options.wheel_frames)
+            roll(stroller, math.pi * WHEEL * frame / options.wheel_frames)
             bpy.context.view_layer.update()
             save(out / f"stroller_{view}_{frame}@{options.scale}x.png", its.picture(out, "front" if view == "front" else "side"))
         report.setdefault("reach", {})[view] = {"her": joined(boxes), "stroller": joined([reach_of(stroller)])}
