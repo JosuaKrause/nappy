@@ -2,7 +2,7 @@
 
 New heads for the modelled mother (the records golden-magpie and golden-magpie-woolly-osprey) and father (golden-magpie-speckled-dolphin and golden-magpie-curly-toad), asked for in the entry frosty-yak and in the player's words on its pictures, pull request #2261. Nothing is in the game; today's pictures stay there until the new ones are approved in their place.
 
-**The player's words**, direct quotes. First, all inbox #2248 in busy-magpie: "but SE and SW both look odd in both cases she looks like her chin is huge"; "also in the original her bob was a bit more fluffy especially at the back of her head"; "and the asymmetric hair split in the front was more pronounced". Then, all inbox #2262, of heads that answered these by matching the game's pictures:
+**The player's words**, direct quotes. First, all inbox #2248 in busy-magpie: "but SE and SW both look odd in both cases she looks like her chin is huge"; "also in the original her bob was a bit more fluffy especially at the back of her head"; "and the asymmetric hair split in the front was more pronounced". Then, all inbox #2262 in sandy-heron, of heads that answered these by matching the game's pictures:
 - "use the high res reference for both the mother and dad to create the model. don't try to match the low res in game reference pixel by pixel"
 - "the father's hair is flat on his head -- compare to the reference"; "it shouldn't be flat I mean"
 - "also let's go with the sideburn version"

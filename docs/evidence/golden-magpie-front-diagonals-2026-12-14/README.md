@@ -3,7 +3,7 @@
 Evidence for the queue entry golden-magpie: the mother and the father modelled in Blender, with new heads, hair and
 necks. Nothing here is in the game, in `art/` or on an atlas page.
 
-**Why.** The player's words on the models, direct quotes (inbox #2262):
+**Why.** The player's words on the models, direct quotes (inbox #2262 in sandy-heron):
 
 - "use the high res reference for both the mother and dad to create the model. don't try to match the low res in game
   reference pixel by pixel"
