@@ -140,7 +140,7 @@ func _scene_for(t: TestRunner, seed_value: int) -> Scene:
 				absi(hash("%d:%d:%d" % [scene.map.city_seed(), rect.position.x, rect.position.y])),
 				scene.map.starting_purpose(City.block_of(rect)),
 				float(mini(3, maxi(1, rect.size.y - 1)) * Tuning.TILE_SIZE))
-		building.put_roof_objects_in(scene.entities)
+		building.put_roof_in(scene.entities)
 		scene.world.add_child(building)
 		scene.buildings.append(building)
 		scene.scenery.register(building.residence())
@@ -341,12 +341,17 @@ func _check_roof_ownership(t: TestRunner, scene: Scene) -> void:
 					"unloaded buildings retain no external roof objects or rotor textures")
 		for object in _objects_of(building):
 			owned[object] = true
-			t.check(object.get_parent() == entities,
-					"resident roof art is rebuilt in the city's y-sorted entity layer")
-	for child in entities.get_children():
-		if child is Building.RoofObject:
-			count += 1
-			t.check(owned.has(child), "every entity roof object has a live resident building owner")
+			t.check(object.get_parent() is Building.RoofLayer
+					and object.get_parent().get_parent() == entities,
+					"resident roof art is rebuilt on its roof's node in the city's y-sorted entity layer")
+	for layer in entities.get_children():
+		if not layer is Building.RoofLayer:
+			continue
+		for child in layer.get_children():
+			if child is Building.RoofObject:
+				count += 1
+				t.check(owned.has(child),
+						"every roof object has a live resident building owner")
 	t.check(count > 0 and count == owned.size(), "the ownership check covers actual roof objects")
 
 ## The first prepared building whose roof draws units, so what it draws is something to compare.
@@ -367,7 +372,8 @@ func _drawer_of(building: Building) -> RecordingRoofDrawer:
 func _painted_of(building: Building, picture: StringName) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for entry in _fronts_of(building).shown():
-		if entry.canvas == building and entry.picture == picture and not entry.standing:
+		if (entry.canvas == building or entry.canvas is Building.RoofLayer) and entry.picture == picture \
+				and not entry.standing:
 			found.append(entry)
 	return found
 

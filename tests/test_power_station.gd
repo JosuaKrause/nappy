@@ -324,13 +324,17 @@ func _test_the_stacks_stand_in_the_entities_depth_order(t: TestRunner) -> void:
 	if station == null:
 		city.free()
 		return
+	# The stacks stand on the station's roof node, which stands in Entities at the station's origin.
 	var stacks: Array[Node2D] = []
-	for child in entities.get_children():
-		if child is Building.StationStack:
-			stacks.append(child)
+	for layer in entities.get_children():
+		if layer is Building.RoofLayer and (layer as Building.RoofLayer).position.is_equal_approx(
+				station.position):
+			for child in layer.get_children():
+				if child is Building.StationStack:
+					stacks.append(child)
 	var feet := station.stack_feet()
 	t.check(feet.size() == 2 and stacks.size() == feet.size(),
-			"one stack in Entities per foot on the hall's roof (%d stacks, %d feet)"
+			"one stack on the station's roof node in Entities per foot on the hall's roof (%d stacks, %d feet)"
 			% [stacks.size(), feet.size()])
 	var in_buildings := 0
 	for node in buildings.find_children("*", "Node2D", true, false):
@@ -343,8 +347,8 @@ func _test_the_stacks_stand_in_the_entities_depth_order(t: TestRunner) -> void:
 	for i in mini(stacks.size(), feet.size()):
 		var stack := stacks[i]
 		var foot := station.position + feet[i]
-		t.check(stack.position.is_equal_approx(foot),
-				"stack %d stands at its foot %s (%s)" % [i, foot, stack.position])
+		t.check(stack.global_position.is_equal_approx(foot),
+				"stack %d stands at its foot %s (%s)" % [i, foot, stack.global_position])
 		t.check(lot.has_point(foot) and foot.y - height < lot.position.y,
 				"stack %d's foot is on the lot and its picture rises past the lot's north edge" % i)
 		# The case the player saw: walkable ground under the picture, past the lot's north edge and
@@ -418,11 +422,11 @@ func _test_the_yard_layer_is_tagged_scenery_as_it_enters_the_tree(t: TestRunner)
 	station.dress_as_power_station(0, Vector2i.ZERO)
 	station.equip(null, null, null)
 	t.add_child(station)
-	# The roof objects that enter beside it are counted as scenery by their class, so the layers
-	# with a tag to read are the others: the yard layer alone.
+	# The roof objects and the roof's node that enter beside it are tagged or counted as scenery by
+	# their class, so the layer with a tag to read here is the yard layer alone.
 	var tags_on_entry: Array = []
 	station.child_entered_tree.connect(func(child: Node) -> void:
-			if child is Building.RoofObject:
+			if child is Building.RoofObject or child is Building.RoofLayer:
 				return
 			tags_on_entry.append(child.get_meta(FrameTiming.DRAW_KIND_META)
 					if child.has_meta(FrameTiming.DRAW_KIND_META) else null))

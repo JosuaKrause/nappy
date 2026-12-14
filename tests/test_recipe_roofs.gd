@@ -39,7 +39,8 @@ func _roof(t: TestRunner, footprint: Vector2, height: float, district: int,
 ## The roof units standing on a standalone `building`, which parents them to itself.
 func _roof_objects_on(building: Building) -> Array[Building.RoofObject]:
 	var objects: Array[Building.RoofObject] = []
-	for child in building.get_children():
+	var roof := building.get_node_or_null("Roof")
+	for child in (roof.get_children() if roof != null else building.get_children()):
 		if child is Building.RoofObject:
 			objects.append(child)
 	return objects
@@ -122,8 +123,8 @@ func _joined_authored_ducts(t: TestRunner) -> void:
 		{"cell": [3, 1], "kind": "duct_corner"}]
 	t.check(building.author_roof_furniture(fixtures).is_empty(),
 			"trailer bird roof accepts its adjacent straight and elbow")
-	var straight: Building.RoofObject = building.get_node("RoofObject_2_1")
-	var elbow: Building.RoofObject = building.get_node("RoofObject_3_1")
+	var straight: Building.RoofObject = building.get_node("Roof/RoofObject_2_1")
+	var elbow: Building.RoofObject = building.get_node("Roof/RoofObject_3_1")
 	t.check((straight.duct_links & 2) != 0 and (elbow.duct_links & 1) != 0
 			and (elbow.duct_links & 8) != 0
 			and straight.position + Vector2(16, 0) == elbow.position - Vector2(16, 0),

@@ -1,5 +1,6 @@
 extends RefCounted
-## Roof art that can reach a street lives in the city's y-sorted entity layer at its feet.
+## Roof art that can reach a street stands on its building's roof node in the city's y-sorted entity
+## layer, which sorts at the lot's south edge.
 ##
 ## Three things are tested apart. Where a roof's units stand is decided by its random draws, so the
 ## roof drawn is checked on its own as a function of the seed and the lot. The roof that holds the
@@ -23,7 +24,7 @@ class FixedClock extends SceneryGround:
 		return at
 
 func run(t: TestRunner) -> void:
-	_test_every_placed_unit_is_drawn_at_its_foot_in_entities(t)
+	_test_every_placed_unit_is_drawn_at_its_foot_on_the_roof_in_entities(t)
 	await _test_the_real_drawer_draws_each_unit_as_told(t)
 	_test_the_layout_is_a_function_of_the_seed_and_the_lot(t)
 	_test_reserved_cells_hold_native_base_widths(t)
@@ -53,7 +54,7 @@ func _new_fixture(t: TestRunner, district: GameEnums.BlockPurpose, drawer: RoofD
 		(drawer as RecordingRoofDrawer).real = RoofDrawer.new(atlas)
 	building.position = Vector2(320.0, 320.0)
 	building.stand_on(Rect2i(), Vector2(256.0, 256.0), 0, district, 64.0)
-	building.put_roof_objects_in(entities)
+	building.put_roof_in(entities)
 	building.use_scenery_clock(clock)
 	root.add_child(building)
 	# Equipped as the city equips it, the building waits for the residency, which stands a building
@@ -65,10 +66,20 @@ func _free(fixture: Dictionary) -> void:
 	(fixture["building"] as Building).free()
 	(fixture["root"] as Node).free()
 
-## The roof units standing in `entities`, in the order they were added.
+## The node a building's roof stands on in `entities`, or null while none does.
+func _roof_layer_in(entities: Node) -> Building.RoofLayer:
+	for child in entities.get_children():
+		if child is Building.RoofLayer:
+			return child
+	return null
+
+## The roof units standing on the roof's node in `entities`, in the order they were added.
 func _roof_objects_in(entities: Node) -> Array[Building.RoofObject]:
 	var objects: Array[Building.RoofObject] = []
-	for child in entities.get_children():
+	var layer := _roof_layer_in(entities)
+	if layer == null:
+		return objects
+	for child in layer.get_children():
 		if child is Building.RoofObject:
 			objects.append(child)
 	return objects
@@ -90,7 +101,7 @@ func _interior_cells(building: Building) -> int:
 ## half way through the second interval a rotor shows its second frame and half way through the
 ## third its first again: the phase the building hands the drawer, so a rebuilt roof's rotors turn
 ## in step with the ones that were never rebuilt.
-func _test_every_placed_unit_is_drawn_at_its_foot_in_entities(t: TestRunner) -> void:
+func _test_every_placed_unit_is_drawn_at_its_foot_on_the_roof_in_entities(t: TestRunner) -> void:
 	var drawer := RecordingRoofDrawer.new()
 	var clock := FixedClock.new()
 	clock.at = Building.VENT_FRAME_INTERVAL * 1.5
@@ -109,10 +120,14 @@ func _test_every_placed_unit_is_drawn_at_its_foot_in_entities(t: TestRunner) -> 
 	for i in mini(layout.size(), standing.size()):
 		var unit := layout[i]
 		var drawn := standing[i]
-		t.check(drawn.layer == entities, "roof art is drawn into Entities")
+		var layer: Node = drawn.layer
+		t.check(layer is Building.RoofLayer and layer.get_parent() == entities,
+				"roof art is drawn on the roof's node, which stands in Entities")
+		t.check((layer as Building.RoofLayer).position.is_equal_approx(building.position),
+				"the roof's node stands at the building's origin, the lot's south edge")
 		var at: Vector2 = drawn.at
-		t.check(at.is_equal_approx(building.position + RecordingRoofDrawer.foot_of(building, unit)),
-				"roof art uses the furniture foot anchor")
+		t.check(at.is_equal_approx(RecordingRoofDrawer.foot_of(building, unit)),
+				"roof art uses the furniture foot anchor, in the building's own space")
 	for drawn in standing:
 		t.check(drawn.rotor_frame_b, "a roof drawn in the clock's second interval turns its rotors"
 				+ " on their second frame")
@@ -266,7 +281,7 @@ func _test_reserved_cells_hold_native_base_widths(t: TestRunner) -> void:
 		var width := 32.0 if entry.has("links") else AtlasTable.baked().native_size(key).x \
 				* RoofReads.equipment_scale(key)
 		# The columns the foot is centred across, read off where it was put.
-		var foot: Vector2 = _draw_of(drawer, entry).at - building.position
+		var foot: Vector2 = _draw_of(drawer, entry).at
 		var horizontal_cells := roundi(2.0 * ((foot.x + building.columns() * Building.TILE * 0.5)
 				/ Building.TILE - (entry["cell"] as Vector2i).x))
 		t.check(cells.size() >= horizontal_cells,
@@ -364,7 +379,8 @@ func _test_rebuild_releases_external_roof_objects(t: TestRunner) -> void:
 	for object: WeakRef in old_objects:
 		t.check(object.get_ref() == null, "rebuild frees superseded entity roof art")
 	var replacements := _roof_objects_in(entities)
-	t.check(not replacements.is_empty() and replacements.size() == entities.get_child_count()
+	t.check(not replacements.is_empty()
+			and replacements.size() == _roof_layer_in(entities).get_child_count()
 			and replacements.size() == drawer.standing().size(),
-			"rebuild keeps replacement roof art in Entities")
+			"rebuild keeps replacement roof art on the roof's node in Entities")
 	_free(fixture)

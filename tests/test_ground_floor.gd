@@ -945,7 +945,7 @@ func _test_the_furniture_pool_is_exactly_the_lip_free_interior(t: TestRunner) ->
 				and reached.keys().all(func(cell: Vector2i) -> bool: return expected.has(cell)),
 				"roof of %d rows: the pool is exactly the lip-free interior" % roof)
 		var drawn := 0
-		for child in building.get_children():
+		for child in building.get_node("Roof").get_children():
 			drawn += 1 if child is Building.RoofObject else 0
 		var standing := RoofReads.units_of(building, extension, building)
 		t.check(standing.size() == drawn,

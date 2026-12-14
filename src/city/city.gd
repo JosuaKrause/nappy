@@ -6,25 +6,22 @@ extends CityDressing
 ## The `Ground` child owns the freeable ground chunks; with the decals and the buildings' shadows it
 ## draws on `DrawLayer.Layer.GROUND`, under every other layer the city hosts (`add_entity()`).
 ##
-## **Buildings are a layer of their own, underneath the entities**, or the warning indicators
-## render below roofs. A `Building`'s origin is the south edge of its
-## lot and its drawn mass extends a whole block north of there, so y-sorting against it draws it
-## in front of everything on the pavement running up the side of that block — which shows
-## wherever the two also overlap in x, and that is anything wider than the 16px from a tile
-## centre to the lot edge: a lorry always, a person never, and the player and every cue over her
-## head whenever she hugs a frontage.
+## **A building is two pictures at two depths.** Its walls stand in the building layer, under every
+## entity; its roof is a node of its own among the entities, `Building.RoofLayer`, sorting at the
+## lot's south edge (docs/CITY.md, "Rendering"). Whoever stands with their feet north of that edge,
+## beside the building or behind it, is under the roof as far as they reach over it; whoever stands
+## south of it, in front of the wall, is over the roof and the wall both. Nothing walkable lies in a
+## lot, so a figure's feet are never inside one, and the one sort that can come out wrong, a
+## building's mass reaching a block north of the origin y-sort compares, is what the roof's foot at
+## the south edge answers: it hides what stands beside and behind it, and never what stands in front.
+## What reaches over a lot's edge from the ground beside it is what is wide: a lorry's picture (60px,
+## against the 16px from a tile's centre to the edge), her pram drawn 24px out in front of her, a
+## shadow cast to the west. A person's picture (18px) from a tile's centre does not. The marks that
+## warn are drawn over the roofs.
 ##
-## The fix is not a better comparison, it is that **the comparison is meaningless**: buildings
-## tile their lots exactly and no lot tile is walkable (`tests/test_generator.gd` asserts both),
-## and a building's drawing stays inside its own lot, so nothing can ever legitimately stand
-## behind one. Two things that can never be on opposite sides of each other have no business
-## being sorted against each other.
-##
-## **Roof equipment and the power station's two stacks are the exceptions.** Their pictures may
-## rise north of their roof footprints and into a street where she can stand behind them. Each is
-## therefore a feet-anchored `Building.RoofObject` or `Building.StationStack` in `Entities`, sorting
-## against her like any other entity: drawn over whatever stands north of its foot and under
-## whatever stands south of it.
+## **Roof equipment and the power station's two stacks stand on the roof's node**, so they are drawn
+## over the roof and sort with it: over whatever stands north of the lot, under whatever stands in
+## front of the wall.
 
 ## Wall height per district, in whole tiles. Heights are quantised because the facade is
 ## assembled from 32px tiles now; a float height would mean a stretched tile. Clamped
@@ -903,24 +900,21 @@ func _spawn_buildings() -> void:
 		if not _recipe_shows_building(building.lot_rect()):
 			building.free()
 			continue
-		# Their own layer, under the entities — see the note at the top of this file. They still
-		# y-sort against each other, which costs nothing and keeps two lots that share a block
-		# boundary stacking the way the eye expects.
-		# Roof pictures stand in the y-sorted entity layer at their feet. Tall roof equipment can
-		# reach into the walkable row north of the lot, so it must sort against street actors just
-		# like the power station stacks do.
-		building.put_roof_objects_in(_entities)
+		# The walls stand in their own layer, under the entities; they still y-sort against each
+		# other, which costs nothing and keeps two lots that share a block boundary stacking the way
+		# the eye expects. The roof stands among the entities — see the note at the top of this file.
+		building.put_roof_in(_entities)
 		add_entity(building, DrawLayer.Layer.BUILDINGS)
 		_buildings.append(building)
 		scenery.register(building.residence())
-		# The one part of a building drawn among the entities — see the note at the top of this file.
+		# The stacks stand on the roof's node, drawn among the entities — see the note at the top of
+		# this file.
 		var feet := building.stack_feet()
 		for i in feet.size():
 			var stack := Building.StationStack.new()
 			stack.atlas = _atlas
 			stack.name = "StationStack%d" % i
-			stack.position = building.position + feet[i]
-			add_entity(stack)
+			building.stand_on_roof(stack, feet[i])
 			scenery.register(stack.residence())
 
 ## `Building.covered_ground_cols()` for `rect`: true at column `col` where the tile directly south of

@@ -604,10 +604,13 @@ func stand_on_home_block(on_it: bool) -> void:
 	_is_home_building = on_it
 	_rebuild()
 
-## Has the building put its roof objects in `parent`, the y-sorted layer at their feet (see
-## `_roof_object_parent`).
-func put_roof_objects_in(parent: Node2D) -> void:
-	_roof_object_parent = parent
+## Has the building put its roof in `parent`, the world's y-sorted layer of entities: one node at the
+## lot's south edge (`RoofLayer`), which sorts there among everything that stands on the ground. A
+## figure with its feet north of that edge, beside or behind the building, is drawn under the roof;
+## one south of it, in front of the wall, over it. The roof's units stand on the same node, so they
+## sort with the roof they stand on. `parent` shares the building's own layer's space.
+func put_roof_in(parent: Node2D) -> void:
+	_roof_parent = parent
 
 ## Hands this front the cells it draws and whether the neighbor was taken (see `_posters` and
 ## `_neighbor_taken`): `PosterWalls.refresh()`'s one hand-over, which redraws the front.
@@ -729,9 +732,12 @@ var _vent_timer := 0.0
 var _rotor_layers: Array[SceneryLayer] = []
 var _roof_objects: Array[RoofObject] = []
 var _station_layer: Node2D
-## Parent for roof art that must participate in world y-sorting. City sets this before the building
-## enters the tree; a null parent retains the standalone Building path used by focused fixtures.
-var _roof_object_parent: Node2D
+## The node the roof is drawn on and its units stand on (`RoofLayer`), in the layer the city hands over
+## (`put_roof_in()`), sorting among the entities at the lot's south edge. Null until then.
+var _roof_layer: RoofLayer
+## Where `_roof_layer` stands, the y-sorted layer of the world's entities: a null parent keeps the roof
+## layer under the building itself, the standalone path of focused fixtures.
+var _roof_parent: Node2D
 ## What the roof units are drawn through (`RoofDrawer`), one `draw()` per unit of the roof layout:
 ## handed by the city before the building enters the tree, the same one to every building it
 ## builds; a building nobody handed one makes its own over its `_atlas` when it first enters the
@@ -763,6 +769,9 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	_clear_roof_layers()
 	_clear_roof_objects()
+	if _roof_layer != null:
+		_roof_layer.free()
+		_roof_layer = null
 	_atlas.release(&"buildings")
 	request_ready()
 
@@ -826,6 +835,8 @@ func _apply_residence(resident: bool) -> void:
 		set_process(false)
 		RenderingServer.canvas_item_clear(get_canvas_item())
 		queue_redraw()
+		if _roof_layer != null:
+			_roof_layer.queue_redraw()
 
 func _scenery_bounds() -> Rect2:
 	var extension := 0
@@ -1153,15 +1164,12 @@ func _draw() -> void:
 		return
 	var cols := columns()
 	var wall_rows := wall_tiles()
-	var roof_rows := roof_tiles()
 	var tint := _variant if _tint_variant < 0 else _tint_variant
 	var wall_colour := Palette.building_wall(tint)
-	var roof_colour := Palette.building_roof(tint)
 	if _condition == Condition.BURNT:
 		wall_colour = Palette.burnt_wall(wall_colour)
-		roof_colour = Palette.burnt(roof_colour)
 
-	# The columns the wall and roof are drawn over: all of them, except a power station's yard.
+	# The columns the wall is drawn over: all of them, except a power station's yard.
 	var hall := hall_cols()
 	if _power_station:
 		_draw_station_facade(wall_rows, hall)
@@ -1202,6 +1210,24 @@ func _draw() -> void:
 	_draw_posters()
 	_draw_front_overlay()
 
+	if _station_layer != null:
+		_station_layer.queue_redraw()
+	if _roof_layer != null:
+		_roof_layer.queue_redraw()
+
+## Draws the roof, one cell at a time, on `canvas`, the building's roof layer (`RoofLayer`), which
+## shares the building's origin: the cells are the same ones `_cell()` places and the wall is drawn
+## beneath them by `_draw()`, so the two meet at the wall's top line.
+func _draw_roof(canvas: CanvasItem) -> void:
+	if not _residence.is_resident():
+		return
+	var roof_rows := roof_tiles()
+	var wall_rows := wall_tiles()
+	var tint := _variant if _tint_variant < 0 else _tint_variant
+	var roof_colour := Palette.building_roof(tint)
+	if _condition == Condition.BURNT:
+		roof_colour = Palette.burnt(roof_colour)
+	var hall := hall_cols()
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
 	# `roof_rows` there, continuing this same fill and colour north to meet the covered front's own
 	# roof, so the row bound is read per column rather than once for the whole building. Which lips
@@ -1214,19 +1240,16 @@ func _draw() -> void:
 			if row >= roof_rows + _extension_rows(col):
 				continue
 			var at := _cell(col, wall_rows + row)
-			_front_drawer.paint(self, ROOF, at, roof_colour)
+			_front_drawer.paint(canvas, ROOF, at, roof_colour)
 			var edges := _roof_cell_edges(col, row)
 			if edges & ROOF_EDGE_BIT_S:
-				_front_drawer.paint(self, _front_parapet_texture(col), at)
+				_front_drawer.paint(canvas, _front_parapet_texture(col), at)
 			if edges & ROOF_EDGE_BIT_N:
-				_front_drawer.paint(self, ROOF_EDGE_N, at)
+				_front_drawer.paint(canvas, ROOF_EDGE_N, at)
 			if edges & ROOF_EDGE_BIT_W:
-				_front_drawer.paint(self, ROOF_EDGE_W, at)
+				_front_drawer.paint(canvas, ROOF_EDGE_W, at)
 			if edges & ROOF_EDGE_BIT_E:
-				_front_drawer.paint(self, ROOF_EDGE_E, at)
-
-	if _station_layer != null:
-		_station_layer.queue_redraw()
+				_front_drawer.paint(canvas, ROOF_EDGE_E, at)
 
 ## Which parapet overlays roof cell (`col`, `row`) draws, as `ROOF_EDGE_BIT_*` flags, or 0 for a
 ## cell that is not roof at all. Row 0 is the roof's front lip, directly above the wall, and a
@@ -1771,15 +1794,14 @@ static func _shuffle(cells: Array[Vector2i], rng: RandomNumberGenerator) -> void
 		cells[i] = cells[j]
 		cells[j] = tmp
 
-## Hands each unit of the cached roof layout to the `_roof_drawer`, foot first: a unit stands
-## centred across its span of columns with its foot on the floor line of its cell's row. A live
-## City supplies `_roof_object_parent`, so each roof unit becomes a feet-anchored entity and
-## y-sorts against street actors. A standalone fixture parents the same visual-only objects to the
-## building at their local feet; it does not retain a second rendering path for the direct PNGs.
+## Stands the roof's node and hands each unit of the cached roof layout to the `_roof_drawer`, foot
+## first: a unit stands centred across its span of columns with its foot on the floor line of its
+## cell's row, on the roof's own node, so it is drawn over the roof's cells and sorts with the roof
+## among the entities (`RoofLayer`). A fixture handed no layer puts the node under the building.
 func _build_roof_layers() -> void:
 	_clear_roof_layers()
 	_clear_roof_objects()
-	var parent: Node2D = _roof_object_parent if _roof_object_parent != null else self
+	_stand_roof_layer()
 	for entry in _roof_furniture:
 		var cell: Vector2i = entry["cell"]
 		var span: int = entry["span"]
@@ -1787,9 +1809,8 @@ func _build_roof_layers() -> void:
 		var anchor := at + Vector2(TILE * span * 0.5, TILE)
 		# The picture comes from `kind`, which every entry carries, rather than the entry's
 		# `texture`.
-		var object := _roof_drawer.draw(parent, cell, _furniture_texture(entry["kind"]),
-				parent.to_local(to_global(anchor)) if parent != self else anchor,
-				entry.get("links", -1), _vent_frame_b)
+		var object := _roof_drawer.draw(_roof_layer, cell, _furniture_texture(entry["kind"]),
+				anchor, entry.get("links", -1), _vent_frame_b)
 		_roof_objects.append(object)
 		if object.rotor != null:
 			_rotor_layers.append(object.rotor)
@@ -1800,10 +1821,35 @@ func _build_roof_layers() -> void:
 		add_child(_station_layer)
 		_station_layer.draw.connect(_draw_station_layer)
 
+## Stands `unit`, a picture that stands on this building's roof and rises past it, on the roof's node,
+## at `foot` in the building's own coordinates, so it is drawn over the roof and with it among the
+## entities (a power station's stack, `StationStack`). The node is stood now if it is not yet, so a
+## unit stands before the building is resident.
+func stand_on_roof(unit: Node2D, foot: Vector2) -> void:
+	_stand_roof_layer()
+	unit.position = foot
+	_roof_layer.add_child(unit)
+
 func _clear_roof_layers() -> void:
 	if _station_layer != null:
 		_station_layer.free()
 		_station_layer = null
+
+## Stands the roof's node, once: it outlives a rebuild and an eviction, since a power station's stacks
+## stand on it (`stand_on_roof()`), and goes with the building (`_exit_tree()`).
+func _stand_roof_layer() -> void:
+	if _roof_layer != null:
+		return
+	_roof_layer = RoofLayer.new()
+	_roof_layer.name = "Roof"
+	# Tagged before it enters the tree: the recorder classifies a node as it is added.
+	_roof_layer.set_meta(FrameTiming.DRAW_KIND_META, FrameTiming.Draw.SCENERY)
+	if _roof_parent != null:
+		_roof_layer.position = position
+		_roof_parent.add_child(_roof_layer)
+	else:
+		add_child(_roof_layer)
+	_roof_layer.draw.connect(_draw_roof.bind(_roof_layer))
 
 func _clear_roof_objects() -> void:
 	_rotor_layers.clear()
@@ -1840,9 +1886,19 @@ func _furniture_texture(kind: int) -> StringName:
 		_:
 			return WATER_TANK
 
-## A roof picture standing in the city's y-sorted entity layer. It has no body: the Building's
-## lot collision remains the sole gameplay geometry, while this node gives tall art the correct
-## depth origin at its roof foot.
+## The node a building's roof is drawn on, one per building, standing in the world's y-sorted layer of
+## entities at the building's origin, the lot's south edge: **the roof's own depth is that edge**.
+## Whatever stands with its feet north of it, beside the building or behind it, sorts before the
+## roof and is drawn under it, as far as it reaches over the roof's pictures; whatever stands south of
+## it, in front of the wall, sorts after and is drawn over the roof and the wall both (the wall is on
+## the building layer, under every entity). The roof's units stand on this node, so they stay over the
+## roof's cells and under whatever stands in front of the wall. It draws nothing itself: the building
+## draws its roof through this node's `draw` signal (`Building._draw_roof()`).
+class RoofLayer extends Node2D:
+	pass
+
+## A roof picture standing on its building's roof node (`RoofLayer`). It has no body: the Building's
+## lot collision remains the sole gameplay geometry.
 class RoofObject extends Node2D:
 	## The building's library, handed before the object enters the tree.
 	var atlas: AtlasLibrary
