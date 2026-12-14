@@ -42,7 +42,7 @@ ADDS = [
     ("stripes", "east", "A white stripe between two amber ones"),
     ("nested", "east", "Three ladders, one in the other"),
     ("white", "east", "The ladder's rails white"),
-    ("roof", "east", "The cab's raised roof, its mats, box and fans"),
+    ("roof", "east", "The cab's raised roof, its mats and its fans"),
     ("gear", "east", "Two floodlights and a yellow roll on the box"),
     ("hubs", "east", "Bright hubs"),
     ("windows", "east", "Three windows a side, where there were two"),
@@ -55,7 +55,7 @@ ADDS = [
     ("masts", "north-west", "White lamps on the cab's rear corners"),
 ]
 LEFT_OUT = [
-    ("upright", "east", "A post at the ladder's foot"),
+    ("sloped", "east", "The ladder's foot sloped off"),
     ("short", "east", "The ladder ending behind the cab"),
     ("turned", "east", "The ladder turned round, with a ram"),
     ("closed", "east", "Turned round, its tip upright and closed"),
@@ -99,12 +99,12 @@ def sheet(path, trucks, directions):
 
 
 def the_ladder(path, runs):
-    """The truck, the same with a post at the ladder's foot, and the one whose ladder ends behind the cab, in the
+    """The truck, the same with its ladder's foot sloped off, and the one whose ladder ends behind the cab, in the
     directions the game shows and in the diagonals."""
     shown = (
-        ("now", "New, its foot sloped (the pick)"),
-        ("also-upright", "New, its foot upright"),
-        ("also-short", "The last one"),
+        ("now", "This truck"),
+        ("also-sloped", "The ladder's foot sloped"),
+        ("also-short", "The ladder ending behind the cab"),
     )
     sheet(path, [Truck(runs / run, words) for run, words in shown], ["east", "west", *police.ASLANT])
 

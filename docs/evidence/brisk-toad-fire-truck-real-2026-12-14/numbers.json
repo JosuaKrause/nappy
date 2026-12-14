@@ -14,7 +14,7 @@
    "colored pixels of the wheels' picture": 1,
    "share that is red, approved and now": [
     0.192,
-    0.156
+    0.135
    ],
    "bright red pixels of the bar, approved and now": [
     52,
@@ -28,14 +28,14 @@
    ],
    "size now": [
     63,
-    57
+    59
    ],
    "lowest row the same": true,
    "pixels of the wheels' picture that are not the wheels'": 0,
    "colored pixels of the wheels' picture": 1,
    "share that is red, approved and now": [
     0.191,
-    0.157
+    0.141
    ],
    "bright red pixels of the bar, approved and now": [
     53,
@@ -49,14 +49,14 @@
    ],
    "size now": [
     32,
-    59
+    62
    ],
    "lowest row the same": true,
    "pixels of the wheels' picture that are not the wheels'": 0,
    "colored pixels of the wheels' picture": 0,
    "share that is red, approved and now": [
     0.198,
-    0.166
+    0.161
    ],
    "bright red pixels of the bar, approved and now": [
     80,
@@ -70,14 +70,14 @@
    ],
    "size now": [
     63,
-    57
+    59
    ],
    "lowest row the same": true,
    "pixels of the wheels' picture that are not the wheels'": 0,
    "colored pixels of the wheels' picture": 0,
    "share that is red, approved and now": [
     0.225,
-    0.183
+    0.164
    ],
    "bright red pixels of the bar, approved and now": [
     53,
@@ -98,7 +98,7 @@
    "colored pixels of the wheels' picture": 0,
    "share that is red, approved and now": [
     0.238,
-    0.197
+    0.178
    ],
    "bright red pixels of the bar, approved and now": [
     52,
@@ -119,7 +119,7 @@
    "colored pixels of the wheels' picture": 0,
    "share that is red, approved and now": [
     0.259,
-    0.222
+    0.199
    ],
    "bright red pixels of the bar, approved and now": [
     51,
@@ -140,11 +140,11 @@
    "colored pixels of the wheels' picture": 0,
    "share that is red, approved and now": [
     0.249,
-    0.209
+    0.195
    ],
    "bright red pixels of the bar, approved and now": [
     80,
-    70
+    74
    ]
   },
   "north-east": {
@@ -161,7 +161,7 @@
    "colored pixels of the wheels' picture": 0,
    "share that is red, approved and now": [
     0.227,
-    0.193
+    0.171
    ],
    "bright red pixels of the bar, approved and now": [
     51,

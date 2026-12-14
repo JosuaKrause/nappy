@@ -71,7 +71,7 @@ ADDED = {
     "hoses": "folded hoses on the left of the box, where the lamps and the roll are without them",
 }
 TRIED = {
-    "upright": "a post at the ladder's foot, at the tail, where its railings slope down as they do at the tip",
+    "sloped": "the ladder's foot at the tail sloped off as its tip is, where it has posts",
     "short": "the ladder ending behind the cab, for which a white box with both fans stands on the cab's roof",
     "turned": "the ladder turned round: its tip at the tail, on a turntable behind the cab with a ram and a seat",
     "previous": "the ladder before the photos: one gray section with six bars",
@@ -471,8 +471,8 @@ class Section:
 
 PAIR = (-9.8, -21.4)  # the rear axles, when there are two
 LYING, WIDE, TALL = ROOF + 1.1, 5.25, 6.2  # the ladder's underside, half its width and the height of its railings
-FORWARD = Lies(-27.8, 18.5, 7, rise=5.0)  # from the tail over the cab to just behind the bar of lights
-UPRIGHT = Lies(-27.8, 18.5, 8)  # the same, with a post at its foot
+FORWARD = Lies(-27.8, 18.5, 8)  # from the tail over the cab to just behind the bar of lights
+SLOPED = Lies(-27.8, 18.5, 7, rise=5.0)  # the same, its foot sloped off as its tip is
 SHORT = Lies(-27.8, 8.5)  # its tip just behind the cab
 BACKWARD = Lies(8.5, -27.8)  # the same, turned round
 PREVIOUS = Lies(-27.6, 17.6)  # the ladder before the photos
@@ -548,7 +548,7 @@ def ladder(root, added, bars):
     has square rungs."""
     previous, back = "previous" in added, "turned" in added
     behind = CAGED if "basket" in added else CLOSED if "closed" in added else BACKWARD
-    ahead_of = SHORT if "short" in added else UPRIGHT if "upright" in added else FORWARD
+    ahead_of = SHORT if "short" in added else SLOPED if "sloped" in added else FORWARD
     lies = PREVIOUS if previous else behind if back else ahead_of
     if back:
         turntable(root)
