@@ -839,8 +839,11 @@ func _apply_the_parent_flag() -> void:
 	if parent != "":
 		_run.header().set_parent_is_father(parent == "father")
 
-## `--hard` and `--nerves N` over the fresh run `RunState.start_run()` just made, so a rig can
-## reach what running out of nerves does in either mode without spending four nerves first.
+## `--hard`, `--nerves N` and `--tasks N` over the fresh run `RunState.start_run()` just made, so a
+## rig can reach what running out of nerves does in either mode without spending four nerves first,
+## and look at a late day with any count of the resistance's tasks. The tasks are set before the
+## first dawn, which photographs them (`RunCalendar.begin_day()`), so a retried day gives back the
+## same count.
 ## `--hard` is also what the title's checkbox opens on (`TitleScreen.open()` reads the
 ## `hard_mode` of the run it is handed), so `--title --hard` photographs it checked. Called
 ## straight after each of this file's two `start_run()` calls, beside
@@ -851,6 +854,9 @@ func _apply_the_mode_flags() -> void:
 	var nerves := config.nerves_override()
 	if nerves > 0:
 		_run.header().set_nerves(nerves)
+	var tasks := config.tasks_override()
+	if tasks >= 0:
+		_run.resistance().set_progress(tasks)
 
 ## What the HUD draws of the developer's furniture: its debug header on a debug build, the release
 ## shape under `--player-view`, and the invincible mark under `--invincible`; whether it teaches the
