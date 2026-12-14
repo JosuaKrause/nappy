@@ -16,6 +16,4 @@ priority: next
 
 **Item.** [the-parents-front-diagonals.md](the-parents-front-diagonals.md).
 
-**The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
-
 **Proposed, not asked for:** the band `next`; that the father's face in the same two diagonals is repaired the same way (the player spoke of her, and the father is made with the same means, so he is looked at for the same fault); and that the picture is shown again before the mother goes into the game.
