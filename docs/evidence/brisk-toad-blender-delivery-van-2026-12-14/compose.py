@@ -151,8 +151,8 @@ def in_play(path, rows):
 
 def street(path, rows):
     """Two streets at the size on screen: one from west to east with a van on either sidewalk, four tiles apart where
-    the game puts a pair straight across, and one from north to south, where the van still heads east. A van's spot is the middle of the sidewalk's
-    tile at the curb."""
+    the game puts a pair straight across, and one from north to south, where the van still heads east. A van's spot is
+    the middle of the sidewalk's tile at the curb."""
     along, across, margin, head, gap = (14 * TILE, 7 * TILE), (6 * TILE, 7 * TILE), 12, 34, 12
 
     def flat(_x, y):
