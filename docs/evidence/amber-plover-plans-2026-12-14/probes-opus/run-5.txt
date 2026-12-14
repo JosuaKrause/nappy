@@ -1,0 +1,85 @@
+atlases: baking (png mode) -- no bake manifest: nothing has been baked yet
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bake_atlases: buildings          75 members  390x578  extrude padding  88% fill
+bake_atlases: crowd             192 members  522x490  transparent padding  95% fill
+bake_atlases: decoration         17 members  190x220  transparent padding  73% fill
+bake_atlases: events            743 members  1190x1254  transparent padding  94% fill
+bake_atlases: father             30 members  168x242  transparent padding  96% fill
+bake_atlases: ground             42 members  206x240  extrude padding  98% fill
+bake_atlases: interior           33 members  428x326  extrude padding  96% fill
+bake_atlases: mother             30 members  168x242  transparent padding  96% fill
+bake_atlases: shadows           361 members  722x841  transparent padding  95% fill
+bake_atlases: street_kit         26 members  534x392  transparent padding  85% fill
+bake_atlases: stroller            5 members  104x66  transparent padding  83% fill
+bake_atlases: ui                 22 members  522x310  transparent padding  96% fill
+bake_atlases: 1576 regions over 12 pages in png mode, 21428 ms
+The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=4242
+[RunState] run started, seed=90210
+[RunState] run started, seed=7
+[RunState] run started, seed=31337
+[RunState] run started, seed=555
+[RunState] run started, seed=1234
+[RunState] run started, seed=98765
+[RunState] run started, seed=2024
+[RunState] run started, seed=4248
+[RunState] run started, seed=90215
+CMP fable first task's tags stand 18 tiles from her door, all of them 42; within 30 tiles of it 6.1 a city; pairs under 12 tiles apart 2.2 a city
+CMP opus  first task's tags stand 72 tiles from her door, all of them 78; within 30 tiles of it 4.0 a city; pairs under 12 tiles apart 0.0 a city
+CMP mixed first task's tags stand 45 tiles from her door, all of them 77; within 30 tiles of it 5.1 a city; pairs under 12 tiles apart 0.0 a city
+CMP fable day 07 1 tasks: passes 0.90, none 26%; of the newest task's tags 0.90, none of them 26%; in view 7% of the way, 22% of the half near her door, 0% of the far half; two at once 0.0%
+CMP fable day 08 1 tasks: passes 0.94, none 28%; of the newest task's tags 0.94, none of them 28%; in view 9% of the way, 23% of the half near her door, 0% of the far half; two at once 0.0%
+CMP fable day 08 2 tasks: passes 1.59, none 11%; of the newest task's tags 0.65, none of them 43%; in view 14% of the way, 34% of the half near her door, 1% of the far half; two at once 1.0%
+CMP fable day 09 1 tasks: passes 1.07, none 27%; of the newest task's tags 1.07, none of them 27%; in view 9% of the way, 24% of the half near her door, 0% of the far half; two at once 0.1%
+CMP fable day 09 3 tasks: passes 2.40, none 7%; of the newest task's tags 0.57, none of them 48%; in view 18% of the way, 43% of the half near her door, 4% of the far half; two at once 2.5%
+CMP fable day 10 1 tasks: passes 0.88, none 27%; of the newest task's tags 0.88, none of them 27%; in view 8% of the way, 20% of the half near her door, 0% of the far half; two at once 0.3%
+CMP fable day 10 4 tasks: passes 2.64, none 9%; of the newest task's tags 0.49, none of them 61%; in view 19% of the way, 39% of the half near her door, 7% of the far half; two at once 4.1%
+CMP fable day 11 1 tasks: passes 0.84, none 35%; of the newest task's tags 0.84, none of them 35%; in view 7% of the way, 18% of the half near her door, 1% of the far half; two at once 0.2%
+CMP fable day 11 5 tasks: passes 3.02, none 11%; of the newest task's tags 0.55, none of them 62%; in view 22% of the way, 44% of the half near her door, 8% of the far half; two at once 5.4%
+CMP fable day 12 1 tasks: passes 0.82, none 34%; of the newest task's tags 0.82, none of them 34%; in view 7% of the way, 19% of the half near her door, 0% of the far half; two at once 0.1%
+CMP fable day 12 6 tasks: passes 3.41, none 5%; of the newest task's tags 0.38, none of them 69%; in view 25% of the way, 47% of the half near her door, 12% of the far half; two at once 5.7%
+CMP fable day 13 1 tasks: passes 0.84, none 34%; of the newest task's tags 0.84, none of them 34%; in view 8% of the way, 18% of the half near her door, 1% of the far half; two at once 0.1%
+CMP fable day 13 7 tasks: passes 3.68, none 4%; of the newest task's tags 0.41, none of them 63%; in view 27% of the way, 46% of the half near her door, 14% of the far half; two at once 7.2%
+CMP fable day 14 1 tasks: passes 0.91, none 29%; of the newest task's tags 0.91, none of them 29%; in view 8% of the way, 20% of the half near her door, 1% of the far half; two at once 0.0%
+CMP fable day 14 8 tasks: passes 4.19, none 3%; of the newest task's tags 0.30, none of them 73%; in view 30% of the way, 51% of the half near her door, 18% of the far half; two at once 6.7%
+CMP mixed day 07 1 tasks: passes 1.31, none 17%; of the newest task's tags 1.31, none of them 17%; in view 11% of the way, 25% of the half near her door, 4% of the far half; two at once 0.0%
+CMP mixed day 08 1 tasks: passes 1.26, none 17%; of the newest task's tags 1.26, none of them 17%; in view 12% of the way, 26% of the half near her door, 4% of the far half; two at once 0.0%
+CMP mixed day 08 2 tasks: passes 1.72, none 13%; of the newest task's tags 0.46, none of them 66%; in view 16% of the way, 29% of the half near her door, 8% of the far half; two at once 0.2%
+CMP mixed day 09 1 tasks: passes 1.11, none 25%; of the newest task's tags 1.11, none of them 25%; in view 9% of the way, 20% of the half near her door, 2% of the far half; two at once 0.0%
+CMP mixed day 09 3 tasks: passes 2.41, none 11%; of the newest task's tags 0.77, none of them 47%; in view 20% of the way, 33% of the half near her door, 13% of the far half; two at once 0.5%
+CMP mixed day 10 1 tasks: passes 1.14, none 20%; of the newest task's tags 1.14, none of them 20%; in view 11% of the way, 23% of the half near her door, 4% of the far half; two at once 0.0%
+CMP mixed day 10 4 tasks: passes 2.66, none 6%; of the newest task's tags 0.47, none of them 63%; in view 24% of the way, 36% of the half near her door, 17% of the far half; two at once 1.5%
+CMP mixed day 11 1 tasks: passes 1.12, none 27%; of the newest task's tags 1.12, none of them 27%; in view 10% of the way, 21% of the half near her door, 3% of the far half; two at once 0.1%
+CMP mixed day 11 5 tasks: passes 3.57, none 5%; of the newest task's tags 0.74, none of them 53%; in view 31% of the way, 39% of the half near her door, 26% of the far half; two at once 1.7%
+CMP mixed day 12 1 tasks: passes 1.09, none 24%; of the newest task's tags 1.09, none of them 24%; in view 10% of the way, 22% of the half near her door, 3% of the far half; two at once 0.0%
+CMP mixed day 12 6 tasks: passes 3.94, none 5%; of the newest task's tags 0.45, none of them 65%; in view 33% of the way, 43% of the half near her door, 27% of the far half; two at once 2.4%
+CMP mixed day 13 1 tasks: passes 1.08, none 26%; of the newest task's tags 1.08, none of them 26%; in view 9% of the way, 21% of the half near her door, 2% of the far half; two at once 0.0%
+CMP mixed day 13 7 tasks: passes 4.44, none 1%; of the newest task's tags 0.62, none of them 64%; in view 37% of the way, 45% of the half near her door, 31% of the far half; two at once 3.3%
+CMP mixed day 14 1 tasks: passes 1.26, none 20%; of the newest task's tags 1.26, none of them 20%; in view 12% of the way, 26% of the half near her door, 4% of the far half; two at once 0.0%
+CMP mixed day 14 8 tasks: passes 5.19, none 3%; of the newest task's tags 0.66, none of them 55%; in view 42% of the way, 47% of the half near her door, 40% of the far half; two at once 5.5%
+CMP opus  day 07 1 tasks: passes 0.79, none 46%; of the newest task's tags 0.79, none of them 46%; in view 6% of the way, 5% of the half near her door, 6% of the far half; two at once 0.0%
+CMP opus  day 08 1 tasks: passes 0.59, none 57%; of the newest task's tags 0.59, none of them 57%; in view 6% of the way, 5% of the half near her door, 7% of the far half; two at once 0.1%
+CMP opus  day 08 2 tasks: passes 1.01, none 41%; of the newest task's tags 0.41, none of them 68%; in view 9% of the way, 8% of the half near her door, 10% of the far half; two at once 0.1%
+CMP opus  day 09 1 tasks: passes 0.60, none 54%; of the newest task's tags 0.60, none of them 54%; in view 6% of the way, 8% of the half near her door, 5% of the far half; two at once 0.1%
+CMP opus  day 09 3 tasks: passes 2.00, none 19%; of the newest task's tags 0.84, none of them 42%; in view 18% of the way, 21% of the half near her door, 16% of the far half; two at once 0.4%
+CMP opus  day 10 1 tasks: passes 0.58, none 53%; of the newest task's tags 0.58, none of them 53%; in view 6% of the way, 6% of the half near her door, 6% of the far half; two at once 0.0%
+CMP opus  day 10 4 tasks: passes 2.28, none 14%; of the newest task's tags 0.58, none of them 54%; in view 21% of the way, 24% of the half near her door, 19% of the far half; two at once 1.5%
+CMP opus  day 11 1 tasks: passes 0.69, none 50%; of the newest task's tags 0.69, none of them 50%; in view 7% of the way, 7% of the half near her door, 7% of the far half; two at once 0.2%
+CMP opus  day 11 5 tasks: passes 3.20, none 10%; of the newest task's tags 0.62, none of them 50%; in view 29% of the way, 30% of the half near her door, 28% of the far half; two at once 1.2%
+CMP opus  day 12 1 tasks: passes 0.63, none 54%; of the newest task's tags 0.63, none of them 54%; in view 6% of the way, 5% of the half near her door, 6% of the far half; two at once 0.1%
+CMP opus  day 12 6 tasks: passes 3.69, none 5%; of the newest task's tags 0.58, none of them 59%; in view 31% of the way, 34% of the half near her door, 29% of the far half; two at once 2.2%
+CMP opus  day 13 1 tasks: passes 0.58, none 58%; of the newest task's tags 0.58, none of them 58%; in view 5% of the way, 6% of the half near her door, 5% of the far half; two at once 0.0%
+CMP opus  day 13 7 tasks: passes 4.24, none 7%; of the newest task's tags 0.66, none of them 58%; in view 35% of the way, 39% of the half near her door, 32% of the far half; two at once 3.6%
+CMP opus  day 14 1 tasks: passes 0.55, none 58%; of the newest task's tags 0.55, none of them 58%; in view 6% of the way, 5% of the half near her door, 7% of the far half; two at once 0.0%
+CMP opus  day 14 8 tasks: passes 4.91, none 4%; of the newest task's tags 0.76, none of them 44%; in view 39% of the way, 37% of the half near her door, 41% of the far half; two at once 5.8%
+-- graffiti_compare_5.gd                 192011 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/graffiti_compare_5.gd. Not a green build.
+
+real	3m57.303s
+user	3m52.627s
+sys	0m3.920s

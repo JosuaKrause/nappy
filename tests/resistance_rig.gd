@@ -48,7 +48,7 @@ var _player: Stroller
 
 var _contact: ContactPoint
 
-func _build_pickup(t: TestRunner, step_index: int) -> void:
+func _build_pickup(t: TestRunner, step_index: int, drawer: SceneryDrawer = null) -> void:
 	_player = Stroller.new()
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
@@ -61,6 +61,8 @@ func _build_pickup(t: TestRunner, step_index: int) -> void:
 	_contact = ContactPoint.new()
 	_contact.setup(ResistanceSteps.by_index(step_index), Vector2.ZERO)
 	_contact.use_player(_player)
+	if drawer != null:
+		_contact.draw_through(drawer)
 	t.add_child(_contact)
 
 ## One real physics frame, and the process frame after it: every node in the tree takes its
