@@ -7,12 +7,14 @@ Run by Blender, with no window and nothing installed beside it:
 How a vehicle is rendered, cut into its body and its wheels, lined and shaded, and how its long shadow is pressed, is
 `van.py` of the delivery van (brisk-toad), which runs the police car's and the crowd car's scripts from their folders.
 Here are the fire truck's measures, its paint and its parts. Nothing of those scripts is copied. `--lamp blue` gives the
-bar on the cab the blue of today's lamp.
+bar on the cab the blue of today's lamp, and `--railing` the long ladder the sides of one of the tries.
 """
 
 import argparse
+import itertools
 import sys
 import types
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -36,11 +38,12 @@ RED, DARK_RED, WHITE = "cd543f", "a03c2c", "ece8e0"
 AMBER, SILVER, SEAM, STEEL, SKIRT = "e8b64a", "b4bcc6", "7c8694", "c3cad2", "221f28"
 BED, GLASS, WOOD, HOSE = "454a55", "2f3742", "a0683c", "2b2830"
 HEADLAMP, TAIL_LAMP, HOUSING = "f6ead0", "ff6a48", "3a2226"
+STEEL_INSIDE, RUNG = "8f98a4", "7c8694"  # the ladder's railings toward the rungs, and the rungs
 LAMPS = {"red": "e0301e", "blue": "4a7fc4"}
 
 RIGHT, LEFT = -1.0, 1.0
 # (canvas width, canvas height, empty rows under the drawing).
-CANVASES = van.headings(side=(64, 42, 0), aslant=(66, 62, 2), end=(34, 62, 2))
+CANVASES = van.headings(side=(64, 42, 0), aslant=(66, 62, 2), end=(34, 64, 2))
 
 
 def flat(name, code):
@@ -153,19 +156,86 @@ def box(root):
     return made
 
 
-def ladder(root):
-    """The long ladder lying on its turntable from the tail to the bar on the cab: two rails and the rungs between."""
-    steel, turn = flat("steel", STEEL), flat("turntable", SEAM)
-    car.loft("turntable", [car.plan(-13.0, -24.0, 5.4, 2.2, z) for z in (BOX, ROOF + 0.4)], turn, root)
-    rear, front, z, half, rail = -27.6, 18.2, ROOF + 0.6, 5.0, 1.5
-    car.box("ladder_bed", (rear, -half, z), (front, half, z + 0.2), flat("ladder_bed", BED), root)
-    for side in (LEFT, RIGHT):
-        near, far = sorted((side * (half - rail), side * half))
-        car.box("rail", (rear, near, z), (front, far, z + 1.8), steel, root, lined=False)
-    step, count = 6.2, 8
-    for n in range(count):
-        x = rear + 0.4 + n * step
-        car.box("rung", (x, -half, z), (x + 1.7, half, z + 1.2), steel, root, lined=False)
+@dataclass(frozen=True)
+class Railing:
+    """The two sides of the long ladder: how high they stand, and the slanted bars of each."""
+
+    height: float
+    bars: int
+    bar: float  # how wide a bar is, along the ladder
+    two: bool = False  # a lower, narrower ladder comes out of the first one halfway, as on the toy
+
+
+# `open` is the truck's; the others are the tries it was picked from.
+RAILINGS = {
+    "open": Railing(6.2, 6, 1.5),
+    "low": Railing(4.2, 6, 1.5),
+    "close": Railing(6.2, 10, 1.2),
+    "two": Railing(6.2, 6, 1.5, two=True),
+}
+REAR, FRONT, LYING, WIDE = -27.6, 17.6, ROOF + 1.1, 5.25  # the ladder's ends, its underside and half its width
+FOOT, TOP, THICK = 1.0, 0.7, 1.0  # a railing's rail at the foot and at the top, and how thick it is across
+SLOPE = 5.0  # the last of a railing comes down to its foot, short of the bar on the cab
+
+
+def slab(outline, near, far, root):
+    """An upright plate along the ladder, its outline as (along, up): light, and darker on the face at `near`, toward
+    the rungs. That face is what shows of the railing behind, so the two sides do not run together."""
+    count = len(outline)
+    faces = [tuple(range(count)), tuple(range(count, 2 * count))]
+    faces += [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)]
+    made = car.add(
+        "rail", [(x, y, z) for y in (near, far) for x, z in outline], faces, flat("steel", STEEL), root, lined=False
+    )
+    made.data.materials.append(flat("steel_inside", STEEL_INSIDE))
+    for face in made.data.polygons:
+        if all(made.data.vertices[v].co.y == made.data.vertices[0].co.y for v in face.vertices):
+            face.material_index = 1
+
+
+def side_of_ladder(root, railing, side, half, rear, front, slope):
+    """A rail along the foot, one along the top that comes down over the last `slope`, a post at the rear, and the bars
+    between them, down and up in turn. Hands back where the bars meet the rails."""
+    near, far, width = side * (half - THICK), side * half, railing.bar
+    foot, top, bend = LYING, LYING + railing.height, front - slope
+    slab([(rear, foot), (front, foot), (front, foot + FOOT), (rear, foot + FOOT)], near, far, root)
+    over = [(rear, top - TOP), (bend, top - TOP), (bend, top), (rear, top)]
+    if slope:
+        over[2:2] = [(front, foot), (front, foot + FOOT)]
+    slab(over, near, far, root)
+    slab([(rear, foot), (rear + width, foot), (rear + width, top), (rear, top)], near, far, root)
+    bay = (bend - rear - width) / railing.bars
+    meet = [rear + width / 2 + n * bay for n in range(railing.bars + 1)]
+    for n, (x0, x1) in enumerate(itertools.pairwise(meet)):
+        z0, z1 = (foot, top) if n % 2 else (top, foot)
+        slab([(x0, z0), (x0 + width, z0), (x1 + width, z1), (x1, z1)], near, far, root)
+    return meet
+
+
+def ladder(root, railing):
+    """The long ladder lying on its turntable from the tail to the bar on the cab: the bed, a railing along each side,
+    and a rung wherever the bars of the railings meet, so that the rungs do not cross the gaps between them."""
+    car.loft(
+        "turntable",
+        [car.plan(-13.0, -24.0, 5.4, 2.2, z) for z in (BOX, LYING - 0.2)],
+        flat("turntable", SEAM),
+        root,
+    )
+    lengths = [(railing, WIDE, REAR, FRONT, SLOPE)]
+    if railing.two:
+        half, middle = railing.bars // 2, (REAR + FRONT - SLOPE) / 2
+        inner = replace(railing, height=railing.height - 1.5, bars=half)
+        lengths = [
+            (replace(railing, bars=half), WIDE, REAR, middle, 0.0),
+            (inner, WIDE - THICK, middle, FRONT, SLOPE),
+        ]
+    for one, half, rear, front, slope in lengths:
+        car.box("ladder_bed", (rear, -half, LYING), (front, half, LYING + 0.2), flat("ladder_bed", BED), root)
+        for side in (LEFT, RIGHT):
+            meet = side_of_ladder(root, one, side, half, rear, front, slope)
+        for x in meet:
+            low, high = (x, THICK - half, LYING), (x + 1.7, half - THICK, LYING + 1.2)
+            car.box("rung", low, high, flat("rung", RUNG), root, lined=False)
 
 
 def stripe(root):
@@ -176,7 +246,7 @@ def stripe(root):
             van.on_side(SIDES, root, "stripe", side, along, (12.0, 13.9), amber)
 
 
-def build(lamp="red"):
+def build(lamp="red", railing="open"):
     car.bpy.data.collections.new(car.UNLINED)
     root = car.bpy.data.objects.new("fire_truck", None)
     car.bpy.context.collection.objects.link(root)
@@ -187,7 +257,7 @@ def build(lamp="red"):
     panel(root)
     wheels(root, tire, hub)
     stripe(root)
-    ladder(root)
+    ladder(root, RAILINGS[railing])
     return root
 
 
@@ -200,8 +270,11 @@ def main():
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
     parser.add_argument("--lamp", choices=LAMPS, default="red", help="the color of the bar on the cab (red)")
+    parser.add_argument("--railing", choices=RAILINGS, default="open", help="the long ladder's sides (open)")
+    parser.add_argument("--only", choices=CANVASES, action="append", help="one direction (repeatable; all eight)")
     options = parser.parse_args(given)
-    van.render("fire_truck", lambda: build(options.lamp), CANVASES, options)
+    views = {name: view for name, view in CANVASES.items() if name in (options.only or CANVASES)}
+    van.render("fire_truck", lambda: build(options.lamp, options.railing), views, options)
 
 
 main()
