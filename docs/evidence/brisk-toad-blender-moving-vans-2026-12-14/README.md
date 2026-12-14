@@ -1,11 +1,13 @@
 # brisk-toad: the pair of moving vans modelled in Blender
 
 Evidence for the vehicles of the events in the queue entry brisk-toad: the two moving vans that stand at the curb from
-day 1, one on each sidewalk, with their doors open and their ramps down, and leave her the road between them. Nothing here is
-in the game, in `art/` or on an atlas page.
+day 1, one on each sidewalk, with their doors open and their ramps down. They shut the two sidewalks and leave her the road
+between them. About one pair in twelve stands as a single van, the other sidewalk open (`SealPlanner.SEAL_THINNING_FRACTION`,
+0.08). Nothing here is in the game, in `art/` or on an atlas page.
 
 **Claim.** One model gives every picture of the van, in eight directions, with a room one can look into and a ramp that
-reaches the ground, inside the 56 by 48 of ground the game blocks for it. The passage between the two is today's.
+reaches the ground. It is no bigger than the 56 by 48 of ground the game blocks for it, but for 2 pixels at its corners, and
+that ground stays, so the passage between the two is today's.
 **Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run. How
 the pair reads while walking toward it has not been tried.
 
@@ -28,7 +30,7 @@ Everything but `render.png` is in the game's own pixels, at the size on screen o
 - `today-and-new.png`: the two pictures the game shows, today's beside the new one, ten times enlarged and at the size on
   screen.
 - `street-day.png`, `street-dusk.png`: the pair in both kinds of street, today's and the new one, with the mother walking
-  between them and two people passing. Dusk is the game's `LIGHT_DUSK` times act I's tint.
+  between them and two people passing. "Shuts a street" in their titles means the two sidewalks. Dusk is the game's `LIGHT_DUSK` times act I's tint.
 - `passage.png`: the same streets empty, with the ground the game blocks, the ground the model takes, and her width.
 - `told-apart.png`: the van beside the reversing lorry, the two delivery vehicles and the army truck, and their bare shapes.
 - `wheels.png`: its wheels beside the five muted spokes of the cars.
@@ -70,8 +72,11 @@ paths of the machine it was made on; it has none.
 cut into body and wheels and the long shadow, and puts the van together with the pieces of the unmarked van's script.
 Nothing of them is copied, and the body is none of theirs.
 
-No photo was used: `docs/reference/` has no moving van. It is a small box truck of the kind movers rent or drive in a city,
-on the measures and the paints of today's drawing.
+It is a small box truck of the kind movers rent or drive in a city, on the measures and the paints of today's drawing. The
+player's photos were not followed. Of their toy vans they said that they "are suggestions / references but not something we
+need to take in literally" (inbox #2250 in freckled-pelican), which is read as guidance for this pair too, and none of the toys
+is a moving truck. The two photos of a real delivery truck with an open rear (`docs/reference/delivery-truck-open-rear-01.jpg`
+and `-02.jpg`) are of the boxy delivery truck, which this van has to be told apart from.
 
 - The cab has a short hood, a raked windshield in two halves with wipers, a door with a window and a handle a side,
   mirrors on arms, lamps, a grille and a steel bumper with a blank plate.
@@ -118,14 +123,21 @@ in today's drawing and none here.
 | north-east, north-west | 51 by 44 | 55 by 56 |
 
 - **On the ground the model is 54.5 long, from the bumper to the foot of the ramp, and 33.9 broad**, from one open door to
-  the other. The box alone is 27 broad. The game blocks 56 by 48 with round ends, so the model is inside it
-  everywhere but at the corners of the bumper and of the ramp's foot, which stand out by up to 2 pixels.
+  the other. The box alone is 27 broad. The game blocks 56 by 48 with round ends. Laid middle on middle, as the white boxes
+  in `passage.png` are, the model is inside it everywhere but at the corners of the bumper and of the ramp's foot, which
+  stand out by up to 2 pixels.
+- **The game does not draw it middle on middle.** It stands a picture with its lowest row on the middle of the blocked ground,
+  today's and the new one alike. On a street running up the picture the foot of the ramp is on that middle, so the nose stands
+  about 7 pixels past the blocked ground, 10 at the corners of the bumper, and the 28 pixels below the ramp are
+  blocked with nothing drawn on them. On a street running across, the drawn ground is inside, and 24 pixels below the picture are
+  blocked.
 - **The ramp covers the last 11.5 pixels behind the van**, as today's does, 21 broad. She cannot step onto it: it is blocked
   with the rest.
 - **The passage is today's**, since nothing the game blocks changes: 48 pixels between the two, where she needs 28; and 24
   on the sidewalk between a van and the wall, where she does not fit.
-- The game stands a picture with its lowest row on the middle of the ground it blocks. So the near edge of
-  it is 24 pixels below the picture heading west and 28 heading north, today's and the new one alike (`passage.png`).
+- **The near van covers a little more of her in it.** On a street running across, the picture is 41 high where today's is 36. When
+  she keeps as far down the road as she can, the near van's roof hides the lowest 3 rows of her feet and of the stroller's
+  wheels. Today's hides none.
 - The long shadow falls to the lower left, where today's has two ovals. On a street running up the picture that of the
   right van reaches 15 pixels into the road she walks on.
 
@@ -147,14 +159,17 @@ in today's drawing and none here.
 
 A truck's steel wheel with six round holes, bulging in front and sunk deep at the rear, where two tires stand side by side.
 The five muted spokes of the crowd's cars are beside it in `wheels.png`. They are there to show a wheel rolling, and this van never
-rolls; on a truck they look like a car's and are lighter than anything else down there.
+rolls; on a truck they look like a car's and are lighter than anything else down there. This departs from wheels the player said yes
+to for the cars: "the new wheels look good" (inbox #2264 in sandy-heron).
 
 ## Where it is better than today's, and where it is worse
 
 - Better: from behind it is one van seen from above, with a load one can make out, and the ramp comes out of its floor.
 - Better: nothing else in the game has a yellow lip over the cab or a ramp. Heading west its outline differs from the
   other four by the ramp, heading north by the doors and the ramp.
-- Worse: heading west the opening is little more than half the size of today's, and the roof takes the upper two fifths of the picture.
+- Worse: heading west the opening is little more than half the size of today's, and the roof takes the upper two fifths of the
+  picture.
+- Worse: on a street running across, the near van hides 3 rows of her feet when she walks close above it.
 - Worse: the cab is smaller from the side and cannot be seen from behind.
 - Its sage side is close to the sidewalk in lightness, as today's is, since the paint is the same: a contrast of 1.17 by day
   and 1.11 at dusk. The dark line round it, the yellow and the roof carry it.
