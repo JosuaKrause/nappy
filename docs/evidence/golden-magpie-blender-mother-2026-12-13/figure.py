@@ -6,7 +6,7 @@ knee or an elbow is one bent tube and no skin is stretched, and a mark painted o
 on the cloth from frame to frame.
 
 Lengths here are the game's pixels as they are seen: x ahead of her, y to her left, h up the picture.
-Her picture is 46 of them high, as today's is. `mother.py` lays these points into the scene.
+`mother.py` lays these points into the scene at the size that makes her picture as high as today's.
 """
 
 import math
