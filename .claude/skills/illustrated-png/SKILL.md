@@ -122,11 +122,13 @@ somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
   is, and the way a real body stands or a real thing is built decides a shape that the picture shows
   flat or that could not exist.
 - **What is there is modelled with its real shape and depth, never laid on as a flat** (inbox #2277 in
-  sandy-heron): insides, openings, ladders and gear included, as an open van's cargo space has a
-  floor, walls and its load. Only the rendered pictures ship, so the model's own complexity costs the
-  game nothing; what counts is how many pictures there are and their size. A model is built in full
-  first, and what a rendered picture then shows to be noisy at the game's size, still or moving, is
-  toned down in the model after it shows, never left out beforehand for fear that it might be.
+  sandy-heron). The player asked for the inside of an open van's back to be modelled properly, said not
+  to skimp on models, and said that the model's complexity is no worry since it is rendered anyway.
+  That this holds for every model, with insides, openings, ladders and gear included, and that what
+  counts instead is how many pictures there are and their size, is the filer's reading, open to the
+  player's correction. A model is built in full first, and what a rendered picture then shows to be
+  noisy at the game's size, still or moving, is toned down in the model after it shows, never left out
+  beforehand for fear that it might be.
 - **A view is mirrored only where the mirrored picture is the true one**, since mirroring might not
   work for a modelled picture (inbox #2222 in sandy-ibis). The true one means that nothing on the
   model is on one side only, no hair, bag, badge or light, and that the mirrored view, laid beside
@@ -143,10 +145,10 @@ somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
   one** (inbox #2209 in woolly-raven); the pull requests that build them can be several. Each graphic
   stands there beside today's picture and reaches the game after the player's yes.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
-  of color steps and their colors, with no soft light and no finer detail. The art style stays as it
-  is, and the model under it is what gets better (inbox #2201 in bouncy-hedgehog). Detail that the
-  picture shows to be too much there is toned down in the model, and none is left out of the model
-  before a picture shows it.
+  of color steps and their colors, with no soft light. The art style stays as it is, and the model under
+  it is what gets better (inbox #2201 in bouncy-hedgehog). Detail that the picture shows to be noisy
+  there is toned down in the model, and none is left out of the model before a picture shows it
+  (inbox #2277 in sandy-heron).
 - **Parts the game draws over each other are cut from one whole picture**: each point belongs to one
   part, and where a pixel holds two, the lower part's alpha is what gives the whole picture's pixel
   back. A part that moves over another has something behind it at the far end of its move.
