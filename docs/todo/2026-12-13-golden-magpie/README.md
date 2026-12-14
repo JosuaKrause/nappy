@@ -8,14 +8,14 @@ after: 2026-12-13-speckled-magpie
 **Read as:**
 - "The player" is whoever the run draws, so the mother and the father both, one model each or one body in two dresses.
 - She walks the walk posed from scratch, with both hands on the handle, and has a run of her own, posed from scratch too, with her hands on the handle.
-- The style is today's, and the person is today's: the mother with her brown hair in a high bun and her red coat, the father with his short brown hair and blue overshirt, and the same stroller (`docs/GRAPHICS.md`, `docs/VISUALS.md`). The model gives them right proportions, the same shape from every side, and a walk.
+- The style is today's, and the person is today's: the mother with the short brown hair and the red coat of the pictures in the game (not the bun of the older style reference), the father with his short brown hair and blue overshirt, and the same stroller (`docs/GRAPHICS.md`, `docs/VISUALS.md`). The model gives them right proportions, the same shape from every side, and a walk.
 
 **What the player has said of these pictures before**, which the new ones answer to:
 - "the arms of the player are too long. the legs have two knees/bends each" (PLAYTEST-42).
 - The hands are on the handle: "the stroller needs to be closer now -- just draw it much closer so the hands actually connect" (PLAYTEST-65).
 - "the wheels of the stroller and the feet of the woman need to be on the same height" (PLAYTEST-65).
 - The pushing walk puts each leg in front in turn, and not "always the same leg forward" (PLAYTEST-65).
-- The canopy is "closed on the side of the handle" (PLAYTEST-65).
+- The canopy is open toward the handle, as the game has it: the player first asked for it "closed on the side of the handle" and then took that back, "the canopy was correct" (PLAYTEST-65).
 - The wheels point the way she walks in the diagonals: "the wheels of the SE/W direction are rotated 90 wrt to the movement direction" (PLAYTEST-65).
 - The handle "is shown in the south facing stroller when it should be hidden" (minty-hedgehog); its repair was approved, "stroller handle fix looks good!!!" (snowy-raven).
 - The mother carrying the baby is to be seen as the same woman who pushes the stroller (PLAYTEST-62).
