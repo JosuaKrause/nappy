@@ -76,6 +76,8 @@ $BLENDER $HERE/her.py -- --set TAIL=1 --out "$SCRATCH/her-tail"
 uv run python $HERE/show_heads.py --renders "$SCRATCH" --out "$SCRATCH/pictures"
 ```
 
+Two runs into empty folders write the same bytes, renders and pictures both.
+
 ## The heads
 
 Hers, in `her.py`:
