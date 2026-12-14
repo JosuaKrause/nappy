@@ -3,13 +3,13 @@
     uv run python compose.py --renders DIR --police DIR --out DIR
 
 Run from the repository root. `--renders` holds what `wheels.py` wrote and `--police` what the police car's own
-`police_car.py` wrote, for its body and its shadow; the crowd car's body, trim and shadow are the installed ones. A scene is put
-together at two pixels for each pixel of a picture, the size on screen, and enlarged from there in hard pixels, so
-nothing here is finer than the game draws.
+`police_car.py` wrote, for its body and its shadow; the crowd car's body, trim and shadow are the installed ones. A
+scene is put together at two pixels for each pixel of a picture, the size on screen, and enlarged from there in hard
+pixels, so nothing here is finer than the game draws.
 
-The cars are stood, shaded and bobbed as the police car's `compose.py` (brisk-toad) does it, which this script runs from its own folder.
-The clips are made for a screen of 60 pictures a second; each is read back and compared with what was drawn.
-`numbers.json` has what was measured on the way.
+The cars are stood, shaded and bobbed as the police car's `compose.py` (brisk-toad) does it, which this script runs
+from its own folder. The clips are made for a screen of 60 pictures a second; each is read back and compared with what
+was drawn. `numbers.json` has what was measured on the way.
 """
 
 import argparse
@@ -166,7 +166,10 @@ def close(path, rows, columns, times=12):
         kit.writer(19)(pen, (14, y + high // 2), words, "lm")
         for column, (_words, make, direction) in enumerate(columns):
             car = make(wheels)
-            tires, whole = car.picture(direction, True), Image.new("RGBA", car.picture(direction, False).size, crowd.ROAD)
+            tires, whole = (
+                car.picture(direction, True),
+                Image.new("RGBA", car.picture(direction, False).size, crowd.ROAD),
+            )
             whole.alpha_composite(car.picture(direction, False))
             whole.alpha_composite(tires)
             # The two wheels stand apart, so an empty column lies between them.
@@ -209,7 +212,9 @@ def steps(path, folder, police):
     page = Image.new("RGB", (side + count * (wide + 6), 76 + len(rows) * (high * 2 + 8)), kit.PAPER)
     pen = ImageDraw.Draw(page)
     kit.writer(22)(pen, (14, 8), "B, turning: the pictures one wheel goes through in a fifth of a turn, then again")
-    kit.writer(16, kit.SOFT)(pen, (14, 42), "The game's own pixels, 4 times enlarged. Twelve degrees from one to the next.")
+    kit.writer(16, kit.SOFT)(
+        pen, (14, 42), "The game's own pixels, 4 times enlarged. Twelve degrees from one to the next."
+    )
     for row, (words, car, direction) in enumerate(rows):
         y = 76 + row * (high * 2 + 8)
         kit.writer(17)(pen, (14, y + high), words, "lm")
@@ -245,9 +250,31 @@ def whole_turns(far, wheels):
     return round(far / wheels.repeat) * wheels.repeat
 
 
+@functools.cache
+def bare(name):
+    """One of the game's road tiles with its marks and light specks and without its faint grain, which would be most
+    of what a clip weighs."""
+    tile = Image.open(show.ART / f"tiles/{name}.png").convert("RGB")
+    plain = Image.open(show.ART / "tiles/road.png").convert("RGB").resize((1, 1), kit.MEAN).getpixel((0, 0))
+    flat = Image.new("RGB", tile.size, plain)
+    flat.paste(tile, mask=tile.convert("L").point([255 * (v > 80) for v in range(256)]))
+    return flat.convert("RGBA")
+
+
+def bare_road(size, names=lambda _y: "road"):
+    """Rows of tiles at the size on screen."""
+    made = Image.new("RGBA", size)
+    for x in range(0, size[0], TILE):
+        for y in range(0, size[1], TILE):
+            name = names(y // TILE)
+            kit.lay(made, show.tile(name, True) if "sidewalk" in name else bare(name), (x, y))
+    return made.resize((size[0] * ZOOM, size[1] * ZOOM), kit.HARD)
+
+
 def following(path, rows, columns, count, times=2):
-    """Each car held in the middle while the road passes under it. `columns` is (words, car, direction, tiles along each axis)."""
-    cell, middle, side, gap, head = (58, 48), (29, 27), 130, 8, 50
+    """Each car held in the middle while the road passes under it. A column is (words, car, direction, how many tiles
+    it goes along each axis it moves on)."""
+    cell, middle, side, gap, head = (56, 46), (28, 26), 130, 8, 50
     wide, high = (v * ZOOM * times for v in cell)
     page = Image.new("RGB", (side + len(columns) * (wide + gap), head + len(rows) * (high + gap)), kit.PAPER)
     pen = ImageDraw.Draw(page)
@@ -258,7 +285,7 @@ def following(path, rows, columns, count, times=2):
         kit.writer(16)(pen, (side + column * (wide + gap), 6), f"{words}\n{speeds[words]:.0f} pixels a second")
     for row, (words, _wheels) in enumerate(rows):
         kit.writer(17)(pen, (10, head + row * (high + gap) + high // 2), words, "lm")
-    road = show.ground(tuple(v + 2 * TILE for v in cell), lambda _x, _y: "road", plain=True)
+    road = bare_road(tuple(v + 2 * TILE for v in cell))
     cars = [[make(wheels) for _w, make, _d, _t in columns] for _words, wheels in rows]
     frames = []
     for n in range(count):
@@ -281,45 +308,35 @@ def following(path, rows, columns, count, times=2):
     return speeds
 
 
-def traffic(path, folder, police, count):
-    """A piece of a main road at the size on screen, seen from one place: the same cars on still and on turning wheels."""
-    size, head, gap = (7 * TILE, 5 * TILE), 30, 12
-    rows = {0: "sidewalk_kerb_s", 2: "road_line_s", 3: "road_line_n"}
-    road = show.ground(size, lambda _x, y: rows.get(y, "road"), plain=True)
-    # Lane's middle, direction, speed, and who drives in it: (car, how far behind the first).
-    seconds = count / SCREEN
+def traffic(path, folder, police, count, turning):
+    """A piece of a street at the size on screen, seen from one place, with every car's wheels still or turning."""
+    size = (200, 4 * TILE)
+    rows = {0: "sidewalk_kerb_s", 1: "road_line_s", 2: "road_line_n"}
+    road = bare_road(size, lambda y: rows.get(y, "road"))
+    # A lane's middle, its direction and speed, and who drives in it, evenly apart.
     lanes = [
-        (1.5 * TILE, "west", FASTEST, [GREEN, BLUE, GREY]),
-        (2.5 * TILE, "west", SLOWEST, [BROWN, GREY, GREEN]),
-        (3.5 * TILE, "east", PATROL, ["police"]),
-        (4.5 * TILE, "east", 148.0, [BLUE, BROWN, GREEN]),
+        (1.5 * TILE, "west", FASTEST, [GREEN, GREY]),
+        (2.5 * TILE, "east", PATROL, ["police"]),
+        (3.5 * TILE, "east", SLOWEST, [BLUE, BROWN]),
     ]
-    page = Image.new("RGB", (2 * size[0] * ZOOM + gap, size[1] * ZOOM + head), kit.PAPER)
-    pen = ImageDraw.Draw(page)
-    panels = [("A: the spokes stay still", False), ("B: the wheels turn", True)]
-    for n, (words, _turning) in enumerate(panels):
-        kit.writer(18)(pen, (4 + n * (size[0] * ZOOM + gap), 5), words)
-    drivers = []
-    for _words, turning in panels:
-        wheels = Wheels(folder, PICK, turning)
-        drivers.append({p: CrowdCar(wheels, p) for p in (BROWN, BLUE, GREY, GREEN)} | {"police": PoliceCar(police, wheels)})
+    wheels = Wheels(folder, PICK, turning)
+    cars = {paint: CrowdCar(wheels, paint) for paint in (BROWN, BLUE, GREY, GREEN)}
+    cars["police"] = PoliceCar(police, wheels)
     frames = []
     for n in range(count):
-        made = page.copy()
-        for panel, cars in enumerate(drivers):
-            scene = road.copy()
-            for y, direction, speed, who in lanes:
-                far = speed * seconds
-                rolled = whole_turns(far, cars[BROWN].wheels) * n / count
-                for place, name in enumerate(who):
-                    x = (far * (place / len(who) + n / count)) % far - 32.0
-                    x = x if direction == "east" else size[0] - x
-                    lower = 14.0 if name != "police" else show.ROUND
-                    cars[name].draw(scene, (x, y + 12.0 - lower), direction, round(far / show.BOB) * show.BOB * n / count, rolled)
-            made.paste(scene.convert("RGB"), (panel * (size[0] * ZOOM + gap), head))
-        frames.append(made)
+        scene = road.copy()
+        for y, direction, speed, who in lanes:
+            far = speed * count / SCREEN
+            rolled = whole_turns(far, wheels) * n / count
+            gone = round(far / show.BOB) * show.BOB * n / count
+            for place, name in enumerate(who):
+                x = (far * (place / len(who) + n / count)) % far - 32.0
+                x = x if direction == "east" else size[0] - x
+                lower = show.ROUND if name == "police" else 14.0
+                cars[name].draw(scene, (x, y + 12.0 - lower), direction, gone, rolled)
+        frames.append(scene.convert("RGB"))
     kit.save_clip(path, frames, sixty(count))
-    return {"speeds": [speed for _y, _d, speed, _w in lanes], "seconds": round(seconds, 2)}
+    return {"pixels a second, lane by lane": [speed for _y, _d, speed, _w in lanes]}
 
 
 # ---------------------------------------------------------------- the numbers ---
@@ -331,7 +348,9 @@ def turning_numbers(wheels):
     At half of it they are as near to having gone back as on, so above it they seem to run backward.
     """
     shares = {
-        f"{speed:.0f} pixels a second": {f"{rate} a second": round(speed / rate / wheels.repeat, 2) for rate in (30, 60, 120)}
+        f"{speed:.0f} pixels a second": {
+            f"{rate} a second": round(speed / rate / wheels.repeat, 2) for rate in (30, 60, 120)
+        }
         for speed in (IN_A_TURN, PATROL, SLOWEST, FASTEST)
     }
     back = {f"{rate} a second": round(wheels.repeat / 2.0 * rate) for rate in (30, 60, 120)}
@@ -349,7 +368,11 @@ def cost(folder):
     still, turning = Wheels(folder, PICK), Wheels(folder, PICK, turning=True)
     made = {}
     for name, views, seen in (
-        ("the crowd's cars", [f"car_{v}" for v in ("side", "front_diagonal", "back_diagonal")], ["car_front", "car_back"]),
+        (
+            "the crowd's cars",
+            [f"car_{v}" for v in ("side", "front_diagonal", "back_diagonal")],
+            ["car_front", "car_back"],
+        ),
         (
             "the police car",
             [f"police_car_{d}" for d in WAYS if d not in ("south", "north")],
@@ -368,7 +391,7 @@ def cost(folder):
 
 
 def mirrored(folder):
-    """How many pixels of a western wheel picture of the police car differ from its eastern one mirrored, by over 8 of 255."""
+    """How many pixels of a western wheel picture of the police car are over 8 of 255 off its eastern one mirrored."""
     wheels, wrong = Wheels(folder, PICK), {}
     for west, east in (("west", "east"), ("south-west", "south-east"), ("north-west", "north-east")):
         true = wheels.picture(f"police_car_{west}").convert("RGBa")
@@ -405,11 +428,11 @@ def main():
         kinds,
         columns,
     )
-    for name, make in (("crowd", lambda wheels: CrowdCar(wheels, BROWN)), ("police", lambda wheels: PoliceCar(police, wheels))):
+    for name, owner, (_words, make, _direction) in (("crowd", "crowd's", columns[0]), ("police", "police", columns[2])):
         table(
             out / f"eight-directions-{name}.png",
-            f"The {'crowd' if name == 'crowd' else 'police'}'s car in the eight directions".replace("police's", "police"),
-            "The game's own pixels, enlarged. From the front and from behind only the tires show, so nothing changes there.",
+            f"The {owner} car in the eight directions",
+            "The game's own pixels, enlarged. From the front and from behind only the tires show: nothing changes.",
             [("Today", plain), ("With five\nspokes", pick)],
             [(direction, make, direction) for direction in WAYS],
             small=False,
@@ -424,12 +447,17 @@ def main():
     }
     if not options.stills:
         count = 182
-        rows = [("Today", plain), ("A: the\nspokes\nstay still", pick), ("B: the\nwheels\nturn", Wheels(renders, PICK, True))]
+        rows = [
+            ("Today", plain),
+            ("A: the\nspokes\nstay still", pick),
+            ("B: the\nwheels\nturn", Wheels(renders, PICK, True)),
+        ]
         tiles = (14, 4, 7, 5)
         numbers["driving.webp"] = following(
             out / "driving.webp", rows, [(*column, far) for column, far in zip(columns, tiles, strict=True)], count
         )
-        numbers["traffic.webp"] = traffic(out / "traffic.webp", renders, police, count)
+        for name, turning in (("still", False), ("turning", True)):
+            numbers[f"traffic-{name}.webp"] = traffic(out / f"traffic-{name}.webp", renders, police, count, turning)
     (out / "numbers.json").write_text(json.dumps(numbers, indent=1) + "\n", encoding="utf-8")
 
 

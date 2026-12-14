@@ -118,13 +118,16 @@ def fit(car, scene, root, wheel, turned, scale):
             middle = x + on_a_pixel(car, scene, root, x, face, scale)
 
             def flat(name, points, faces, stuff, out, middle=middle, face=face, side=side):
-                """A flat piece in the plane of the wheel, `out` proud of the tire: no more than today's hub, so that a wheel
-                seen from the front is as broad as it is."""
+                """A flat piece in the plane of the wheel, `out` proud of the tire: no more than today's hub, so that
+                a wheel seen from the front stays as broad as it is."""
                 points = [(middle + along, face + side * out, car.WHEEL + up) for along, up in points]
                 car.add(f"hub.{name}", points, faces, stuff, root, lined=False)
 
             def circle(radius, count=48):
-                return [(radius * math.cos(math.tau * n / count), radius * math.sin(math.tau * n / count)) for n in range(count)]
+                return [
+                    (radius * math.cos(math.tau * n / count), radius * math.sin(math.tau * n / count))
+                    for n in range(count)
+                ]
 
             flat("gap", circle(wheel.inside), [tuple(range(48))], gap, 0.03)
             if wheel.ring:
