@@ -1,6 +1,6 @@
-# brisk-toad: the modelled fire truck, improved after photos of real ones
+# teal-yak: the modelled fire truck, improved after photos of real ones
 
-Evidence for the fire truck in the queue entry brisk-toad. The player, in the inbox note #2266, after handing over photos of
+Evidence for the record teal-yak, the fire truck among the vehicles of the entry brisk-toad. The player, in the inbox note #2266, after handing over photos of
 fire trucks at work: "use the real firetrucks to improve the model if you find something that is missing or different than how
 you modeled it (in general it looked good already but there is always room to improve I guess)", and "those are nested ladders
 btw you can extend them multiple times. there are up to three ladders with railings that slide inside each other". In the note
@@ -53,7 +53,7 @@ left out. The name in brackets is the one `--without` and `--also` of `fire_truc
 | Two axles at the rear (the ladder trucks) | In (`axles`) | The plainest sign of a heavy truck. They stand about where the one did |
 | Amber, white and amber stripes along the side | In (`stripes`) | Three rows of pixels where there was one stripe of amber. The toy has them too |
 | A raised middle of the cab's roof, with gray mats and a box with fans | In (`roof`) | The ladder ends behind the cab, so the roof is in view, and bare it is one white patch. The two fans are pale gray: dark, they ran together into a cross |
-| Bright hubs, dished, with a ring of nuts | In (`hubs`) | A bright ring round a dark middle. The nuts are lost. No spokes: those have a question of their own (the entry busy-koala) |
+| Bright hubs, dished, with a ring of nuts | In (`hubs`) | A bright ring round a dark middle. The nuts are lost. No spokes yet: the wheel with muted spokes (the record busy-koala) comes with the truck's own step into the game |
 | White floodlights and rolled hose on the box | In (`gear`) | Two pale lamps and a yellow roll |
 | Hose folded in an open bed, with walls between the rows (the pumpers) | In (`hoses`), on the left, where the lamps and the roll are not | One long pale line beside the black hose: calmer than lamps on both sides |
 | A pump panel with gauges, levers and an intake | In, in the silver panel | Two gray dots over three dark ones over one: it reads as a panel with things on it |

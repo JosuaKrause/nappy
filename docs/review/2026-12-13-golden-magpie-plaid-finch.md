@@ -2,28 +2,34 @@
 
 No run of the game is needed. The question: is this the father, moving as he should, and may he take the place of today's pictures, which you have approved? Once it is open, the one pull request that gathers the new models (the entry brisk-toad) shows him too, and an answer given there counts here.
 
-Look first at his head. All of the picture below is what the game draws, ten times as large: the upper row is today's, the middle row is him with the sideburn you called weird and disconnected from the hair, and the last row is him now. His sideburn is part of his hair and comes down before the ear. At the game's size he has two eyes with a brow over each, a longer nose and a stronger jaw than the mother, and short hair swept back. Does the sideburn belong to his hair now, and is he still the same man?
+You said that his hair and the place of his head look good, and that only his chin "looks like a recessed chin in the diagonals". His chin stands straight below his nose now and is squarer, and his jaw runs nearly level, as in the large drawing on the left. "First" is the chin before that, and "Before" is what you saw. Is it right?
 
-![His head in the eight directions: today's, before and after](../evidence/golden-magpie-father-sideburn-2026-12-14/heads.png)
+![His chin in the front diagonals: the drawing, first, before and now](../evidence/golden-magpie-front-diagonals-2026-12-14/father-chin.png)
 
-Without a sideburn his hair is clean too, and that is yours to choose: A is without, B is with one and is in the other pictures. Its length, to a little under the middle of the ear, and the ear a little further back to make room are yours to overturn too.
+His head is made after the large drawing that his pictures in the game come from, as you asked. Below, the drawing is above and the model is under it, equally large.
 
-![A, without a sideburn, and B, with one](../evidence/golden-magpie-father-sideburn-2026-12-14/choice.png)
+![The large drawing of his head, and the model from the same five sides](../evidence/golden-magpie-front-diagonals-2026-12-14/father-drawing.png)
 
-You asked that the mother looks at the baby, and he does the same, standing here with the stroller.
+![His head in the eight directions: today's, and now](../evidence/golden-magpie-front-diagonals-2026-12-14/father-heads.png)
 
-![Him standing in the eight directions: today's, the new one at the game's size, the model's render, and the size on screen](../evidence/golden-magpie-father-sideburn-2026-12-14/standing.png)
+**Does he look at the baby?** His head was 26 degrees down before, on a neck that leaned forward, and there he looked ahead at 11 to 22. With the neck upright he nods by 12, which is A and is in every other picture. B is 17 degrees and C is 22. Going south his eyes come down to the tips of his collar with B and C, so his collar would have to go lower for either. Is A right, or should it be B or C?
 
-Then the clips, with today's father above and the new one below. His steps and his run are the mother's, with a little more weight.
+![Three sizes of nod, large and at the size on screen](../evidence/golden-magpie-front-diagonals-2026-12-14/father-nod.png)
 
-![Running east, west, south and north](../evidence/golden-magpie-father-sideburn-2026-12-14/run-straight.webp)
+Here he is whole, with the stroller, and at the size on screen.
 
-![Walking in the diagonals](../evidence/golden-magpie-father-sideburn-2026-12-14/walk-diagonal.webp)
+![Him standing in the eight directions: today's and now, and the size on screen](../evidence/golden-magpie-front-diagonals-2026-12-14/father-standing.png)
 
-Two things differ from today's, and each is yours to accept or not. His hair is rounder, because the camera looks down on a bowed head, where today's stands up in front. And he stands close to the bar with bent arms, where today's reaches for it. The bar that shows above the hood going south, the wheels a little under the shoes and the near wheel over the front shoe are as with the mother, so your answer on her counts for him.
+Then the clips. His steps and his run are the mother's, with a little more weight. Does he move as he should?
 
-In the picture of both parents below he still has the old sideburn.
+![Running east, south-east, south and south-west](../evidence/golden-magpie-front-diagonals-2026-12-14/father-run.webp)
+
+![Walking east, south-east, south and south-west](../evidence/golden-magpie-front-diagonals-2026-12-14/father-walk.webp)
+
+One thing differs from today's and is yours to accept or not: he stands close to the bar with bent arms, where today's reaches for it. The bar that shows above the hood going south, the wheels a little under the shoes and the near wheel over the front shoe are as with the mother, so your answer on her counts for him.
+
+In the picture of both parents below, both have an older head.
 
 ![Both parents with the one stroller](../evidence/golden-magpie-blender-father-2026-12-14/both-parents.png)
 
-The other two clips, and him standing with his head looking straight ahead, which you asked to see for the mother and not for him, are in [the folder of this change](../evidence/golden-magpie-father-sideburn-2026-12-14/README.md). How he was modelled is in [the first folder](../evidence/golden-magpie-blender-father-2026-12-14/README.md).
+Every single picture of him is in [the folder of these heads](../evidence/golden-magpie-front-diagonals-2026-12-14/README.md). How he was modelled, and his clips beside today's, are in [the first folder](../evidence/golden-magpie-blender-father-2026-12-14/README.md), with an older head.
