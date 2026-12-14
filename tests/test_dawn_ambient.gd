@@ -10,6 +10,11 @@ extends RefCounted
 ## A playground is not drawn as the generator records one (`CityMap.playground_rects()` stays
 ## empty), so the playground source stands nothing here and every plan read back is a group.
 ##
+## **`SEED` is the dawn's stream seed, not a city**: the map is drawn, and no case's result depends on
+## which seed is handed in. Each case asks where a group may stand and where it may not (the park's
+## grass, the inset, a door's clear ground), or compares two runs of one seed; the one case that
+## wants seeds to differ draws its own (`range(1, 9)`). Any other seed passes the whole suite.
+##
 ## **One real collaborator besides the phase, the unused-calm rule** (`UnusedCalmRule`, built over
 ## the stand-in's unused ground): the guarantee a group's inset exists for spans the two, since the
 ## inset is only right if the ground round a group is ground the calm rule already refuses, and a

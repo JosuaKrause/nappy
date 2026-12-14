@@ -26,6 +26,11 @@ after: 2026-12-13-speckled-magpie
 - "she's wearing a jeans -- maybe give some texture, too?", and "if it doesn't get too noisy in the rendered form".
 - "another detail of the play is that she looks at the baby in the stroller -- use that for her head angle".
 
+And of the mother rebuilt from the illustrated one (inbox #2219 in sandy-ibis; built in the same pull request):
+- Of a stroller whose handle was placed anew for each view: "hmm, the turning of the stroller needs to change right now you're warping the handle that doesn't look good". Once it was one solid thing that only turns, seen by the same camera as she is: "turning looks good now".
+- "her arms are a little bit too long so they look like they sag. also she could use a nose and the asymetric haircut like the original". "The original" is today's illustrated mother.
+- Read as, with their word on mirrored pictures (inbox #2222 in sandy-ibis): with that haircut she is rendered in all eight directions and not mirrored (plush-owl).
+
 **What it replaces.** The pictures in the game today were approved by the player: the father's family (PLAYTEST-104), the pushing mother and the stroller with its repairs (PLAYTEST-65, snowy-raven), and the carrying mother, who has to be the same woman as the pushing one (PLAYTEST-62). The player's word to redo the player and the stroller opens all of them to a redraw; today's stay in the game until the player has approved the new ones in their place.
 
 **Items.**
