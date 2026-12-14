@@ -133,3 +133,13 @@
 2. **The note.**
 
    > make the van interior a bit darker
+
+## #2291
+
+1. **Context** (the assistant's):
+
+   Answer to the resistance's graffiti on the delivery truck (#2281, on the page #2231), after being told: "On trucks I'd now put only the sprout. The birds are too small to read there, just like the eye." The birds on the truck are not named in the answer.
+
+2. **The note.**
+
+   > let's not use the eye on the truck
