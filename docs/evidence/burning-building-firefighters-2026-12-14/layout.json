@@ -6,9 +6,16 @@
   "standing": {"at": [8, -27], "pose": "standing", "facing": "north"},
   "pacing": {"at": [[46, -25], [130, -25]], "pose": "ax", "facing": "east"}
  },
+ "arrival": {
+  "what this is": "How each comes to his place: seconds after the truck has stopped, and his way, which begins where the truck's picture hides him.",
+  "lead": {"after": 0.4, "way": [[-8, 25], [-20, -2], [-78, -33]]},
+  "second": {"after": 1.0, "way": [[-4, 25], [-16, -2], [-46, -19]]},
+  "standing": {"after": 1.7, "way": [[8, 25], [8, -27]]},
+  "pacing": {"after": 2.2, "way": [[6, 25], [18, -2], [46, -25]]}
+ },
  "hose": {
   "what this is": "The hose on the ground from the second man's hands to the truck's side: east, south, and the height of its underside.",
-  "points": [[-36.1, -11.3, 0], [-35.5, -3, 0], [-44, 6, 0], [-61, 10.5, 0], [-76, 5, 0], [-76, -4, 0], [-62, -6.5, 0.6], [-48, -1, 1.8], [-38, 8.5, 2], [-25, 16, 0.4], [-9, 17.2, 0], [0, 15.5, 2], [2, 13.6, 10]]
+  "points": [[-36.1, -11.3, 0], [-38.5, -6, 0], [-43, 1, 0], [-43.5, 8, 0], [-38, 14, 0], [-28, 17, 0], [-16, 17.2, 0], [-6, 17.2, 0], [0, 15.5, 2], [2, 13.6, 10]]
  },
  "water": {"window": [-128, -158]}
 }

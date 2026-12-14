@@ -1,15 +1,14 @@
 """Shows the modelled firefighters in eight directions, beside the men who chase her, and at work at a burning house.
 
     uv run python compose.py --renders DIR --truck DIR --town DIR --out DIR \\
-        [--fire NAME=DIR --fire-shared DIR --fire-script FILE]
+        [--fire DIR --fire-script FILE]
 
 Run from the repository root. `--renders` holds what `firefighter.py` and `water.py` wrote, `--truck` what the fire
 truck's model wrote, and `--town` the drawings named in the README as `tools/svg-preview.sh --scale 1` writes them.
 
 **The scene is made again with another truck or another fire in one run**: `--truck` takes any folder that a
-`fire_truck.py` wrote, and `--fire` the pictures of a newer fire with the script that places them, which offers
-`building(scene, town, front)`, `Front` and `New(name, folder, shared).draw(scene, front, seconds)`; `--fire-shared` is
-the folder of the pictures that all its ways use. The scene with today's fire is then `scene-todays-fire.png`. Without
+`fire_truck.py` wrote, and `--fire` the pictures of the newer fire that its `merged.py` put together, with
+`--fire-script` the `whole.py` that places them. The scene with today's fire is then `scene-todays-fire.png`. Without
 `--fire` the fire is today's everywhere.
 
 The sheets' and the clips' own tools are the modelled policeman's, and the ground, the cars and the passers-by the
@@ -21,11 +20,12 @@ loss; each is read back and compared with what was drawn. `numbers.json` has wha
 import argparse
 import functools
 import importlib.util
+import itertools
 import json
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE.parent
@@ -137,8 +137,6 @@ POSES = (
     ("second", "Second at the hose: he carries its weight"),
     ("ax", "Walking with the ax, its blade to the ground"),
     ("ax_standing", "Standing with the ax"),
-    ("hook", "Walking with the long hook"),
-    ("hook_standing", "Standing with the hook upright"),
 )
 
 
@@ -251,7 +249,7 @@ def apart_sheet(path, man, others, times=2):
         moving += [
             man.still("lead", view),
             others.model("policeman", view, "walk", 0),
-            man.still("hook", "side", 4) if view == "side" else man.still("hook_standing", view),
+            man.still("ax", "side", 4) if view == "side" else man.still("ax_standing", view),
         ]
     rows.append(
         ("The policeman and the guard running after her and walking, and the firefighters at work between them", moving)
@@ -290,9 +288,11 @@ def sheets_enlarged(scene, times):
 
 
 def every_picture(man):
-    """Each picture the game would hold, by what it is of."""
+    """Each picture the game would hold, by what it is of. The hook is none of them: it lost to the ax."""
     made = {}
     for pose, views in man.report["anchor"].items():
+        if pose.startswith("hook"):
+            continue
         count = len(list(man.folder.glob(f"{pose}_{next(iter(views))}_[0-9].png")))
         made[pose] = [[man.still(pose, view, frame) for frame in range(count)] for view in views]
     return made
@@ -307,7 +307,7 @@ def frames_page(path, man, work):
             [
                 man.still(pose, view, frame)
                 for pose, views in man.report["anchor"].items()
-                if view in views
+                if view in views and not pose.startswith("hook")
                 for frame in range(len(list(man.folder.glob(f"{pose}_{view}_[0-9].png"))))
             ]
         )
@@ -316,8 +316,11 @@ def frames_page(path, man, work):
         for x, (picture, anchor) in enumerate(row):
             kit.lay(page, picture, (x * cell[0] + foot[0] - anchor[0], y * cell[1] + foot[1] - anchor[1]))
     kit.lay(page, work.hose, (4, len(rows) * cell[1] + 40))
-    for n, picture in enumerate(work.water):
+    for n, picture in enumerate([*work.water, *work.rising]):
         kit.lay(page, picture, (120 + n * (picture.width + 6), len(rows) * cell[1] + 2))
+    for n, picture in enumerate([*work.flat, *work.full, *work.rolls]):
+        x, y = 740 + n % 12 * (picture.width + 6), len(rows) * cell[1] + 2 + n // 12 * 50
+        kit.lay(page, picture, (x, y))
     sheets.keep(page, path)
 
 
@@ -359,28 +362,32 @@ class TodaysFire:
 
 
 class NewFire:
-    """A newer fire, placed by its own script on a front as wide as a block, with the fire on the roof and the light on
-    the wall that its maker picks, and the neighboring house dark beside it."""
+    """The fire the player said yes to, placed by its own script on a front as wide as a block, with the fire on the
+    roof and the burning entrance, and the neighboring house dark beside it."""
 
-    def __init__(self, module, name, folder, shared, town):
-        self.module, self.town, self.fire = module, town, module.New(name, folder, shared)
-        lit = ((2, 1), (5, 2))
-        self.front = module.Front(west=0, foot=TodaysFire.FOOT, cols=8, wall=3, roof=1, lit=lit, spots=((40, 14),))
+    def __init__(self, module, folder, town):
+        self.module, self.town, self.fire = module, town, module.Merged(folder)
+        self.front = module.Front(
+            west=0, foot=TodaysFire.FOOT, cols=8, wall=3, roof=1, door=4, quiet=((2, 2), (6, 1)), spots=((40, 14),)
+        )
         self.beside = module.Front(
             west=8 * TILE, foot=TodaysFire.FOOT, cols=4, wall=3, roof=1, paint="rust", lit=((1, 1), (2, 2))
         )
 
     def house(self, scene):
         for front in (self.beside, self.front):
-            self.module.building(scene, self.town, front)
+            self.module.compose.building(scene, self.town, front)
 
     def draw(self, scene, seconds, _loop):
-        self.fire.draw(scene, self.front, seconds, light=("wall",), roof=True)
+        self.fire.draw(scene, self.front, seconds)
 
 
 # ---------------------------------------------------------------- the scene ---
 
 SIZE, TRUCK = (12 * TILE, 10 * TILE), (176, 208)
+CLIP_TOP, CLIP_WIDE = 28, 320  # the first row of the clip of the arrival, and how wide it is
+HER_PACE = 92.0  # px a second, as the game walks her
+MIRRORED = {"north": "north", "north-west": "north-east", "north-east": "north-west"}
 CLIP_LOW = 262  # the row a clip of the scene ends on
 BEYOND = 30  # how far outside the view somebody has gone out of sight
 HERS = 66.0  # how far north of the truck's middle she passes, under the front
@@ -389,8 +396,8 @@ HERS = 66.0  # how far north of the truck's middle she passes, under the front
 class Work:
     """The men, their hose and their water round the parked truck, as `layout.json` stands them."""
 
-    def __init__(self, man, tool="ax"):
-        self.man, self.tool = man, tool
+    def __init__(self, man):
+        self.man = man
         self.hose, self.hose_at = opened(man.folder / "hose_lying.png"), man.report["hose on the ground"]["anchor"]
         told = json.loads((man.folder / "water.json").read_text())
         self.water_from, self.water_at = told["from"], told["anchor"]
@@ -416,12 +423,12 @@ class Work:
         if gone >= far:
             return (
                 (east if half == 0 else west, y),
-                f"{self.tool}_standing",
+                "ax_standing",
                 "north-west" if half == 0 else "north-east",
                 0,
             )
         way = ("east", west + gone) if half == 0 else ("west", east - gone)
-        return (way[1], y), self.tool, way[0], math.floor(gone / CYCLE * FRAMES + 0.5) % FRAMES
+        return (way[1], y), "ax", way[0], math.floor(gone / CYCLE * FRAMES + 0.5) % FRAMES
 
     def things(self, seconds, loop, water=True):
         """Each as how far down it stands and how it is drawn, from the truck's middle."""
@@ -454,17 +461,141 @@ def street(_x, y):
     return (*("sidewalk",) * 5, "sidewalk_kerb_s", "road_line_s", "road_line_n", "sidewalk_kerb_n", "sidewalk")[y]
 
 
+UNDERSIDE = 8  # the last row of the truck's body under its middle; below it the street shows between the wheels
+OUT = -13  # his feet are past the truck's far side from here on
+STOPS = -1.3  # when the clip of the arrival begins, in seconds before the truck stands
+
+
+class Arrival(Work):
+    """What happens between the truck's stop and the scene at work, as `layout.json` times it. It is drawn with the same
+    pictures, in the same order by how far down each thing stands, and ends in the scene at work."""
+
+    GAITS = {  # what he walks in and the way he looks, up to each corner of his way
+        "lead": ("hauling", "north-west"),
+        "second": ("with_the_roll", "north-west"),
+        "standing": ("walk", "north"),
+        "pacing": ("ax", "north-east"),
+    }
+
+    def __init__(self, man):
+        super().__init__(man)
+        told = man.report["hose on the ground"]
+        line, count = told["line"], told["pieces"]
+        self.flat = in_pieces(opened(man.folder / "hose_flat.png"), self.hose_at, line, count)
+        self.full = in_pieces(self.hose, self.hose_at, line, count)
+        self.rolls = [opened(man.folder / f"hose_roll_{n}.png") for n in range(count)]
+        self.rising = [opened(path) for path in sorted(man.folder.glob("water_rising_[0-9].png"))]
+        self.there = {
+            name: told["after"] + long(told["way"]) / WALK
+            for name, told in LAYOUT["arrival"].items()
+            if name in self.GAITS
+        }
+        self.rolled = self.there["second"] + 0.15  # the second man lets go of the roll, and it runs to the truck
+        self.fills = self.rolled + count * 0.07 + 0.15
+        self.held = self.fills + count * 0.06  # the water is at the men
+        self.climbs = self.held + 0.2
+        self.done = self.climbs + len(self.rising) * 0.1
+
+    def walking(self, name, t):
+        """Where he is on his way and which picture he is in, or nothing before he starts and once he is there."""
+        gone = (t - LAYOUT["arrival"][name]["after"]) * WALK
+        if gone < 0.0 or t >= self.there[name]:
+            return None
+        pose, direction = self.GAITS[name]
+        return (
+            along(LAYOUT["arrival"][name]["way"], gone),
+            pose,
+            direction,
+            math.floor(gone / CYCLE * FRAMES + 0.5) % FRAMES,
+        )
+
+    def behind_the_truck(self, scene, at, pose, direction, frame):
+        """Him before he is past the truck's far side: nothing of him is drawn lower than the truck's body."""
+        low = (TRUCK[1] + UNDERSIDE) * ZOOM
+        kept = scene.crop((0, low, scene.width, scene.height))
+        self.man.draw(scene, at, pose, direction, frame)
+        scene.paste(kept, (0, low))
+
+    def coming(self, t, loop):
+        """Each as how far down it stands and how it is drawn, `t` seconds after the truck has stopped."""
+        if t >= max(self.done, *self.there.values()):
+            return None
+        (x, y), made = TRUCK, []
+        for name in self.GAITS:
+            told, walking = LAYOUT["men"][name], self.walking(name, t)
+            if t < LAYOUT["arrival"][name]["after"]:
+                continue
+            if walking:
+                (ax, ay), *how = walking
+                if ay > OUT:
+                    # He is drawn before the truck, so that it covers him.
+                    made.append((y + OUT, lambda s, at=(x + ax, y + ay), how=how: self.behind_the_truck(s, at, *how)))
+                else:
+                    made.append((y + ay, lambda s, at=(x + ax, y + ay), how=how: self.man.draw(s, at, *how)))
+            elif name == "pacing":
+                (px, py), pose, way, frame = self.pacing(t - self.there[name], loop)
+                made.append((y + py, lambda s, at=(x + px, y + py), how=(pose, way, frame): self.man.draw(s, at, *how)))
+            else:
+                empty = name != "standing" and t < self.held
+                how = (f"{told['pose']}_flat" if empty else told["pose"], told["facing"], 0)
+                at = (x + told["at"][0], y + told["at"][1])
+                made.append((at[1], lambda s, at=at, how=how: self.man.draw(s, at, *how)))
+        count = len(self.flat)
+        out, full = math.floor((t - self.rolled) / 0.07), math.floor((t - self.fills) / 0.06)
+        for n in range(min(count, max(0, out))):
+            # The water comes from the truck, where the last piece is.
+            shown = self.full[n] if count - n <= full else self.flat[n]
+            made.append((y + 17, lambda s, shown=shown: kit.stand(s, shown, (x, y), self.hose_at)))
+        if t >= self.there["second"] and out < count:
+            made.append((y + 17, lambda s, n=max(0, out): kit.stand(s, self.rolls[n], (x, y), self.hose_at)))
+        if t >= self.climbs:
+            n = math.floor((t - self.climbs) / 0.1)
+            loops = self.water[(n - len(self.rising)) % len(self.water)]
+            shown = self.rising[n] if n < len(self.rising) else loops
+            start = (x + self.water_from[0], y + self.water_from[1])
+            made.append((y + LAYOUT["men"]["lead"]["at"][1] + 1, lambda s: kit.stand(s, shown, start, self.water_at)))
+        return made
+
+
+def long(way):
+    return sum(math.dist(a, b) for a, b in itertools.pairwise(way))
+
+
+def along(way, gone):
+    for a, b in itertools.pairwise(way):
+        part = math.dist(a, b)
+        if gone <= part:
+            return tuple(p + (q - p) * gone / part for p, q in zip(a, b, strict=True))
+        gone -= part
+    return tuple(way[-1])
+
+
+def in_pieces(picture, anchor, line, count):
+    """A picture of the hose cut along its length, each pixel in the piece whose part of the hose is nearest to it."""
+    made = [Image.new("RGBA", picture.size) for _ in range(count)]
+    for y in range(picture.height):
+        for x in range(picture.width):
+            dot = picture.getpixel((x, y))
+            if dot[3]:
+                spot = (x + 0.5 - anchor[0], y + 0.5 - anchor[1])
+                nearest = min(range(len(line)), key=lambda n: math.dist(line[n], spot))
+                made[min(count - 1, nearest * count // len(line))].putpixel((x, y), dot)
+    return made
+
+
 class Scene:
     def __init__(self, work, truck, fire, plain=False):
         self.work, self.truck, self.fire = work, truck, fire
         self.ground = police.ground(SIZE, street, plain)
         fire.house(self.ground)
 
-    def at(self, seconds, loop, her=None, water=True, people=True, car=True, held=0.001):
+    def at(self, seconds, loop, her=None, water=True, people=True, car=True, held=0.001, coming=None, truck=TRUCK):
+        """`coming` are the things of the arrival in place of the men at work, and `truck` where the truck is."""
         scene = self.ground.copy()
         self.fire.draw(scene, math.floor(seconds / held + 0.01) * held, loop)
         walk, share = van.passer_by, seconds / loop
-        things = [(TRUCK[1] + 13, lambda s: self.truck.draw(s, TRUCK, "west")), *self.work.things(seconds, loop, water)]
+        things = [(TRUCK[1] + 13, lambda s: self.truck.draw(s, truck, "west", abs(truck[0] - TRUCK[0])))]
+        things += self.work.things(seconds, loop, water) if coming is None else coming
         if her is not None:
             things.append((TRUCK[1] - HERS, lambda s: kit.Mother().draw(s, (her, TRUCK[1] - HERS), her)))
         if people:
@@ -523,6 +654,120 @@ def scene_clip(path, scene, loop, ms):
     }
 
 
+def arrival(scene, t, loop, held, hers=True):
+    """The street `t` seconds after the truck has stopped, or before it with `t` under 0."""
+    things = scene.work.coming(t, loop)
+    truck = (TRUCK[0] + max(0.0, -t) * trucks.SPEED, TRUCK[1])
+    her = -44.0 + (t - STOPS) * HER_PACE if hers else None
+    work = t - scene.work.there["pacing"]  # the one who walks goes on from where he is
+    return scene.at(
+        work if things is None else t - STOPS,
+        loop,
+        her=her,
+        people=False,
+        car=False,
+        held=held,
+        coming=things,
+        truck=truck,
+    )
+
+
+def arrival_clip(path, scene, loop, ms):
+    scene.ground = scene.ground.convert("RGB").quantize(12, dither=Image.Dither.NONE).convert("RGBA")
+    until = max(scene.work.done, *scene.work.there.values()) + 1.2
+    count = math.ceil((until - STOPS) * 1000 / ms)
+
+    def frame(n, held):
+        made = arrival(scene, STOPS + n * ms / 1000.0, loop, held * ms / 1000.0)
+        return made.crop((0, CLIP_TOP * ZOOM, CLIP_WIDE * ZOOM, CLIP_LOW * ZOOM))
+
+    for held in (2, 3, 4, 6):
+        try:
+            kit.save_clip(path, [frame(n, held) for n in range(count)], [ms] * (count - 1) + [1500])
+        except SystemExit:
+            if held == 6:
+                raise
+        else:
+            break
+    return {
+        "the truck stops after": -STOPS,
+        "and then, in seconds": {
+            **{f"the {name} one is in his place": round(at, 1) for name, at in scene.work.there.items()},
+            "the roll runs": round(scene.work.rolled, 1),
+            "the hose fills": round(scene.work.fills, 1),
+            "the water climbs": round(scene.work.climbs, 1),
+            "it is at the window": round(scene.work.done, 1),
+        },
+        "the fire changes every so many ms": held * ms,
+    }
+
+
+def arrival_strip(path, scene, loop):
+    """Its steps, at the size on screen."""
+    work, size = scene.work, (256, 186)
+    steps = (
+        (-0.35, "The truck comes"),
+        (0.62, "It stands; the first man comes"),
+        (1.0, "He has the end of the hose"),
+        (1.5, "The second has the rest, rolled up"),
+        (work.rolled + 0.3, "The roll runs to the truck; the third"),
+        (work.fills + 0.3, "The hose fills; the fourth has the ax"),
+        (work.climbs + 0.15, "The water climbs"),
+        (work.done + 1.6, "All four are at work"),
+    )
+    margin, gap, head = 16, 10, 26
+    wide, high = size[0] * ZOOM, size[1] * ZOOM
+    page = Image.new("RGB", (2 * margin + 2 * wide + gap, 2 * margin + 4 * (high + head + gap) - gap), sheets.PAPER)
+    pen = ImageDraw.Draw(page)
+    for n, (t, words) in enumerate(steps):
+        x, y = margin + n % 2 * (wide + gap), margin + n // 2 * (high + head + gap)
+        when = f"{abs(t):.1f} s {'before' if t < 0 else 'after'} the stop"
+        sheets.writer(17)(pen, (x, y), f"{n + 1}. {words} ({when})")
+        made = arrival(scene, t, loop, 0.1)
+        page.paste(
+            made.crop((20 * ZOOM, 72 * ZOOM, (20 + size[0]) * ZOOM, (72 + size[1]) * ZOOM)).convert("RGB"),
+            (x, y + head),
+        )
+    sheets.keep(page, path)
+
+
+def hidden(man, truck):
+    """How many pixels of each man, his tool and his shadow the truck leaves to be seen, for a truck heading either way:
+    where he is put down, with nothing of him drawn below its body; and with the truck alone to cover him, wherever
+    behind it that is fewest."""
+    size, (x, y) = (192, 160), (96, 96)
+    told = {}
+    for heading in ("west", "east"):
+        cover = Image.new("RGBA", (size[0] * ZOOM, size[1] * ZOOM))
+        for wheels in truck.layers(heading):
+            made = truck.picture(heading, wheels)
+            kit.stand(cover, made, (x, y + truck.line(heading) + truck.empty(heading)), (made.width / 2, made.height))
+        open_to_see = cover.getchannel("A").point([255 if a < 250 else 0 for a in range(256)])
+
+        def seen(pose, direction, at, cut, open_to_see=open_to_see):
+            alone = Image.new("RGBA", open_to_see.size)
+            man.draw(alone, at, pose, direction, 0)
+            left = ImageChops.darker(alone.getchannel("A"), open_to_see)
+            if cut:
+                left.paste(0, (0, (y + UNDERSIDE) * ZOOM, left.width, left.height))
+            return sum(left.histogram()[9:]) // ZOOM**2
+
+        for name, (pose, direction) in Arrival.GAITS.items():
+            dx, dy = LAYOUT["arrival"][name]["way"][0]
+            if heading == "east":
+                dx, direction = -dx, MIRRORED[direction]
+            counts = {
+                "cut at its body": seen(pose, direction, (x + dx, y + dy), True),
+                "covered by the truck alone": min(
+                    seen(pose, direction, (x + dx, y + down), False) for down in range(OUT, 31)
+                ),
+            }
+            told.setdefault(heading, {})[name] = counts
+            if counts["cut at its body"]:
+                raise SystemExit(f"{name} is seen behind the truck heading {heading} before he comes out: {counts}")
+    return told
+
+
 def way_sheet(path, scene, loop):
     """The ground they take and the way that is left, measured."""
     x, y = TRUCK
@@ -568,20 +813,33 @@ def cost(man, work):
     made = {}
     for pose, views in every_picture(man).items():
         made[pose] = weight([picture for view in views for picture, _anchor in view])
-    made |= {"the hose on the ground": weight([work.hose]), "the water": weight(work.water)}
+    made |= {
+        "the hose on the ground": weight([work.hose]),
+        "the hose coming": weight([*work.flat, *work.full, *work.rolls]),
+        "the water": weight([*work.water, *work.rising]),
+    }
     scene = [man.still(pose, "back_diagonal", frame)[0] for pose in ("lead", "second") for frame in range(PULL)]
-    scene += [man.still(work.tool, "side", frame)[0] for frame in range(FRAMES)]
+    scene += [man.still("ax", "side", frame)[0] for frame in range(FRAMES)]
     scene += [
         man.still("standing", "back")[0],
-        man.still(f"{work.tool}_standing", "back_diagonal")[0],
+        man.still("ax_standing", "back_diagonal")[0],
         work.hose,
         *work.water,
     ]
     made["what the scene alone needs"] = weight(scene)
+    more = [
+        man.still(pose, "back_diagonal", n)[0] for pose in ("hauling", "with_the_roll", "ax") for n in range(FRAMES)
+    ]
+    more += [man.still("walk", "back", frame)[0] for frame in range(FRAMES)]
+    more += [man.still(pose, "back_diagonal")[0] for pose in ("lead_flat", "second_flat")]
+    hose = [*work.flat, *work.full, *work.rolls]
+    parts = {"what the arrival adds": more + hose + work.rising}
+    parts |= {"of it the men": more, "of it the hose, flat and full in pieces, and its roll": hose}
+    parts |= {"of it the water climbing": work.rising}
     made["everything"] = {
         name: round(sum(one[name] for one in made.values()) - weight(scene)[name], 1) for name in weight(scene)
     }
-    return made
+    return made | {name: weight(pictures) for name, pictures in parts.items()}
 
 
 def weight(pictures):
@@ -606,13 +864,12 @@ def main():
     parser.add_argument("--truck", type=Path, required=True, help="the folder a fire_truck.py wrote to")
     parser.add_argument("--town", type=Path, required=True, help="the game's own drawings at 1x")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--fire", metavar="NAME=DIR", help="a newer fire's pictures; today's without it")
-    parser.add_argument(
-        "--fire-shared", type=Path, help="the newer fire's pictures that all its ways use; DIR without it"
-    )
-    parser.add_argument("--fire-script", type=Path, help="the compose.py that places the newer fire")
+    parser.add_argument("--fire", type=Path, metavar="DIR", help="the newer fire's merged pictures; today's without it")
+    parser.add_argument("--fire-script", type=Path, help="the whole.py that places the newer fire")
     parser.add_argument("--only-the-scene", action="store_true", help="the scene's still, clip and way alone")
-    parser.add_argument("--only-the-tools", action="store_true", help="the ax beside the hook, and the scene with each")
+    parser.add_argument(
+        "--only-the-tools", action="store_true", help="the scene, the arrival, and the ax beside the hook"
+    )
     options = parser.parse_args()
     if bool(options.fire) != bool(options.fire_script):
         parser.error("--fire and --fire-script go together")
@@ -621,27 +878,29 @@ def main():
     man = Firefighter(options.renders)
     work, truck = Work(man), trucks.Modelled(options.truck)
     if options.fire:
-        name, folder = options.fire.split("=", 1)
-        placing = script(options.fire_script.resolve(), "fire_compose")
-        fire = NewFire(placing, name, Path(folder), options.fire_shared or Path(folder), options.town)
+        fire = NewFire(script(options.fire_script.resolve(), "fire_whole"), options.fire, options.town)
     else:
         fire = TodaysFire(options.town)
     loop = 4.8
     if options.fire:
         scene_still(out / "scene-todays-fire.png", Scene(work, truck, TodaysFire(options.town)), loop)
     scene_still(out / "scene.png", Scene(work, truck, fire), loop)
-    scene_still(out / "scene-hook.png", Scene(Work(man, "hook"), truck, fire), loop)
     tools_sheet(out / "ax-or-hook.png", man)
+    coming = Arrival(man)
+    seen = hidden(man, truck)
+    arrival_strip(out / "arrival-steps.png", Scene(coming, truck, fire), loop)
+    arrived = arrival_clip(out / "arrival.webp", Scene(coming, truck, fire, plain=True), loop, 100)
+    arrived |= {"pixels seen of each before he comes out, the truck heading so": seen}
     if options.only_the_tools:
         return
-    numbers = {"her way": way_sheet(out / "way.png", Scene(work, truck, fire), loop)}
+    numbers = {"her way": way_sheet(out / "way.png", Scene(work, truck, fire), loop), "the arrival": arrived}
     numbers["the scene's clip"] = scene_clip(out / "scene.webp", Scene(work, truck, fire, plain=True), loop, 100)
     if not options.only_the_scene:
         standing_sheet(out / "standing.png", man)
         walk_sheet(out / "walk.png", man)
         poses_sheet(out / "poses.png", man)
         apart_sheet(out / "apart.png", man, Others(options.town))
-        frames_page(out / "frames.png", man, work)
+        frames_page(out / "frames.png", man, coming)
         words = "Walking at 80 pixels a second, at the size on screen enlarged twice"
         numbers["the walk's clips"] = {
             "walk-straight.webp": sheets.following(
@@ -651,7 +910,7 @@ def main():
         }
         numbers |= {
             "he is so many pixels high": heights(man),
-            "the pictures in the game": cost(man, work),
+            "the pictures in the game": cost(man, coming),
             "gaps between the pieces of the hose, px": [round(v, 1) for v in work.joints],
         }
         (out / "numbers.json").write_text(json.dumps(numbers, indent=1) + "\n")

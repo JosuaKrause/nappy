@@ -4,7 +4,8 @@
 
 Run after `firefighter.py`, whose folder it reads where the water leaves the hose from and writes `water_<n>.png` to,
 with `water.json` beside them: the canvas and where on it the end of the hose is. Where the first man stands and
-which window he aims at is in `layout.json`.
+which window he aims at is in `layout.json`. `water_rising_<n>.png` are the pictures before the loop, in which the
+stream climbs to the window.
 
 The water has the colors and the dark blue line of the game's burst water main. It leaves the hose narrow, opens on its
 way and breaks at the window. Everything that moves in it moves on by one of its own places in a loop, so the loop ends
@@ -21,6 +22,8 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 FRAMES, FINE = 6, 12
+RISING = (0.22, 0.46, 0.72, 0.93)  # how far it has come in each picture of its climb
+OVER_HER = 0.62  # no drop falls from the nearer part, under which she passes
 LINE, SHADE, WATER, LIGHT = "#1f4460", "#6fb0d4", "#9fd3ea", "#e6f6fb"
 ARC = 9.0  # how far the stream rises over the straight way
 EDGE = 0.55
@@ -37,7 +40,7 @@ class Stream:
         self.way = way
         self.chance = random.Random(7)
         self.drops = [
-            (self.chance.uniform(0.25, 0.95), self.chance.random(), self.chance.uniform(0.7, 1.2)) for _ in range(10)
+            (self.chance.uniform(OVER_HER, 0.96), self.chance.random(), self.chance.uniform(0.7, 1.2)) for _ in range(7)
         ]
         self.burst = [
             (
@@ -74,7 +77,8 @@ class Stream:
                 edge.append((x + ax * off, y + ay * off))
         return edges[0] + edges[1][::-1]
 
-    def picture(self, frame, size, anchor):
+    def picture(self, frame, size, anchor, reach=1.0):
+        """One picture of the loop, or with a smaller `reach` one of the climb, its end still short of the window."""
         phase = frame / FRAMES
         made = Image.new("RGBA", (size[0] * FINE, size[1] * FINE))
         pen = ImageDraw.Draw(made)
@@ -88,37 +92,37 @@ class Stream:
 
         # What falls from the stream on its way, and what flies off where it breaks.
         loose = []
-        for t, start, radius in self.drops:
+        for t, start, radius in (drop for drop in self.drops if drop[0] < reach):
             fallen = (start + phase) % 1.0
             x, y = self.at(t)
             loose.append((x + self.way[0] * 0.07 * fallen, y + 3.0 + 15.0 * fallen**2, radius * (1.0 - 0.5 * fallen)))
-        end = self.at(1.0)
+        end, burst = self.at(reach), 1.0 if reach == 1.0 else 0.45 + 0.3 * reach
         for angle, far, start in self.burst:
             gone = (start + phase) % 1.0
             x, y = (
-                end[0] + math.cos(angle) * far * (0.5 + gone),
-                end[1] + 0.8 * math.sin(angle) * far * (0.5 + gone) + 6.0 * gone**2,
+                end[0] + math.cos(angle) * far * burst * (0.5 + gone),
+                end[1] + 0.8 * math.sin(angle) * far * burst * (0.5 + gone) + 6.0 * gone**2,
             )
             loose.append((x, y, 1.5 * (1.0 - 0.55 * gone)))
         for x, y, radius in loose:
             blob(x, y, radius + EDGE, LINE)
         for x, y, radius in loose:
             blob(x, y, radius, WATER)
-        lumps = [(*end, 3.4)]
+        lumps = [(*end, 3.4 * burst)]
         for angle, far, start in self.burst:
             swell = math.sin(math.tau * (phase + start))
             lumps.append(
                 (
-                    end[0] + math.cos(angle) * (0.55 * far + swell),
-                    end[1] + math.sin(angle) * (0.42 * far + swell),
-                    2.2 + 0.8 * swell,
+                    end[0] + math.cos(angle) * (0.55 * far + swell) * burst,
+                    end[1] + math.sin(angle) * (0.42 * far + swell) * burst,
+                    (2.2 + 0.8 * swell) * burst,
                 )
             )
-        pen.polygon(shown(self.band(phase, 0.0, 1.0, -1.0, 1.0, EDGE)), fill=LINE)
+        pen.polygon(shown(self.band(phase, 0.0, reach, -1.0, 1.0, EDGE)), fill=LINE)
         for x, y, radius in lumps:
             blob(x, y, radius + EDGE, LINE)
-        pen.polygon(shown(self.band(phase, 0.0, 1.0, -1.0, 1.0)), fill=WATER)
-        pen.polygon(shown(self.band(phase, 0.1, 1.0, 0.35, 1.0)), fill=SHADE)
+        pen.polygon(shown(self.band(phase, 0.0, reach, -1.0, 1.0)), fill=WATER)
+        pen.polygon(shown(self.band(phase, 0.1 * reach, reach, 0.35, 1.0)), fill=SHADE)
         for x, y, radius in lumps:
             blob(x, y, radius, WATER)
         for x, y, radius in lumps:
@@ -126,7 +130,7 @@ class Stream:
         # Light streaks that run up it.
         for n in range(5):
             first = (n + phase) / 5.0 - 0.06
-            if 0.0 < first < 0.9:
+            if 0.0 < first < reach - 0.1:
                 pen.polygon(shown(self.band(phase, first, first + 0.11, -0.6, 0.1)), fill=LIGHT)
         return reduced(made)
 
@@ -148,6 +152,8 @@ def main():
     box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
     for frame, picture in enumerate(pictures):
         picture.crop(box).save(out / f"water_{frame}.png")
+    for n, reach in enumerate(RISING):
+        Stream(way).picture(n, size, anchor, reach).crop(box).save(out / f"water_rising_{n}.png")
     report = {
         "canvas": [box[2] - box[0], box[3] - box[1]],
         "anchor": [anchor[0] - box[0], anchor[1] - box[1]],

@@ -4,10 +4,62 @@
   "free along the front": 38.0,
   "she needs (twice `Tuning.PLAYER_BODY_RADIUS`)": 28.0
  },
+ "the arrival": {
+  "the truck stops after": 1.3,
+  "and then, in seconds": {
+   "the lead one is in his place": 1.6,
+   "the second one is in his place": 1.8,
+   "the standing one is in his place": 2.4,
+   "the pacing one is in his place": 3.0,
+   "the roll runs": 2.0,
+   "the hose fills": 2.7,
+   "the water climbs": 3.3,
+   "it is at the window": 3.7
+  },
+  "the fire changes every so many ms": 300,
+  "pixels seen of each before he comes out, the truck heading so": {
+   "west": {
+    "lead": {
+     "cut at its body": 0,
+     "covered by the truck alone": 203
+    },
+    "second": {
+     "cut at its body": 0,
+     "covered by the truck alone": 170
+    },
+    "standing": {
+     "cut at its body": 0,
+     "covered by the truck alone": 152
+    },
+    "pacing": {
+     "cut at its body": 0,
+     "covered by the truck alone": 167
+    }
+   },
+   "east": {
+    "lead": {
+     "cut at its body": 0,
+     "covered by the truck alone": 203
+    },
+    "second": {
+     "cut at its body": 0,
+     "covered by the truck alone": 169
+    },
+    "standing": {
+     "cut at its body": 0,
+     "covered by the truck alone": 152
+    },
+    "pacing": {
+     "cut at its body": 0,
+     "covered by the truck alone": 167
+    }
+   }
+  }
+ },
  "the scene's clip": {
   "seconds": 4.8,
   "she walks, pixels a second": 92.1,
-  "the fire changes every so many ms": 300
+  "the fire changes every so many ms": 400
  },
  "the walk's clips": {
   "walk-straight.webp": {
@@ -50,14 +102,6 @@
    "pictures": 12,
    "KiB in memory": 88.1
   },
-  "hook": {
-   "pictures": 16,
-   "KiB in memory": 112.5
-  },
-  "hook_standing": {
-   "pictures": 3,
-   "KiB in memory": 15.0
-  },
   "ax": {
    "pictures": 16,
    "KiB in memory": 85.1
@@ -66,21 +110,57 @@
    "pictures": 2,
    "KiB in memory": 10.8
   },
+  "lead_flat": {
+   "pictures": 1,
+   "KiB in memory": 5.5
+  },
+  "second_flat": {
+   "pictures": 1,
+   "KiB in memory": 7.9
+  },
+  "hauling": {
+   "pictures": 8,
+   "KiB in memory": 50.0
+  },
+  "with_the_roll": {
+   "pictures": 8,
+   "KiB in memory": 38.8
+  },
   "the hose on the ground": {
    "pictures": 1,
+   "KiB in memory": 7.5
+  },
+  "the hose coming": {
+   "pictures": 24,
    "KiB in memory": 12.1
   },
   "the water": {
-   "pictures": 6,
-   "KiB in memory": 136.1
+   "pictures": 10,
+   "KiB in memory": 172.5
   },
   "what the scene alone needs": {
    "pictures": 25,
-   "KiB in memory": 254.4
+   "KiB in memory": 245.1
   },
   "everything": {
-   "pictures": 113,
-   "KiB in memory": 733.7
+   "pictures": 140,
+   "KiB in memory": 752.3
+  },
+  "what the arrival adds": {
+   "pictures": 62,
+   "KiB in memory": 236.6
+  },
+  "of it the men": {
+   "pictures": 34,
+   "KiB in memory": 183.3
+  },
+  "of it the hose, flat and full in pieces, and its roll": {
+   "pictures": 24,
+   "KiB in memory": 12.1
+  },
+  "of it the water climbing": {
+   "pictures": 4,
+   "KiB in memory": 41.1
   }
  },
  "gaps between the pieces of the hose, px": [
