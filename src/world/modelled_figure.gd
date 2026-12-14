@@ -99,14 +99,10 @@ func cast_on(shadow: GroundShadow, pose: Pose, sector: int, ground: float,
 func step(pose: Pose, ground: float) -> int:
 	return pose * FRAMES + _frame(pose, ground)
 
-## Every picture of him there is.
-func pictures() -> Array[String]:
-	var every: Array[String] = []
-	for pose: Pose in WORDS:
-		for sector in GroundShadow.WAYS.size():
-			for frame in FRAMES if _cycles.has(pose) else 1:
-				every.append("illustrated/%s/%s" % [_name, _file(pose, sector, frame)])
-	return every
+## Whether he is in the passing half of a step, one leg by the other, rather than the half with his feet
+## apart: true twice a cycle, for whoever is drawn beside him and has two pictures to step with.
+func is_passing(pose: Pose, ground: float) -> bool:
+	return _frame(pose, ground) % 4 >= 2
 
 ## The picture of a gait that `ground` px have come to, each shown from half a picture before its own place in
 ## the cycle to half a picture after it; 0 for a pose that is none.

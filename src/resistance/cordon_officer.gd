@@ -59,10 +59,6 @@ func walk(heading: Vector2, moved: float) -> void:
 		_cast_shadow()
 		queue_redraw()
 
-## The picture he is drawn with now. Kept for the tests.
-func picture() -> String:
-	return _figure.picture(_pose(), _sector, _travelled)
-
 func _pose() -> ModelledFigure.Pose:
 	return ModelledFigure.Pose.WALKING if _moving else ModelledFigure.Pose.STANDING
 
@@ -76,4 +72,4 @@ func _cast_shadow() -> void:
 func _draw() -> void:
 	if _shadow == null:
 		draw_colored_polygon(GroundShape.point(SHADOW).shadow_outline(Vector2.ZERO), Palette.SHADOW)
-	Sprites.draw_standing(self, _atlas.region(StringName(picture())), _figure.foot(), Vector2.ZERO)
+	Sprites.draw_standing(self, _atlas.region(StringName(_figure.picture(_pose(), _sector, _travelled))), _figure.foot(), Vector2.ZERO)

@@ -81,7 +81,7 @@ func _draw_modelled_man(canvas: CanvasItem) -> void:
 	_cast_modelled(canvas, _modelled, pose, _view_sector, ground)
 	var draw_him := func() -> void: _draw_modelled(canvas, _modelled, pose, _view_sector, ground)
 	if event.is_holding_someone():
-		_draw_beside_the_held(canvas, view, draw_him)
+		_draw_beside_the_held(canvas, view, _modelled.is_passing(pose, ground), draw_him)
 	else:
 		draw_him.call()
 
@@ -169,18 +169,19 @@ func _masked_pursuer_pictures() -> Dictionary:
 func _draw_gripping(canvas: CanvasItem, by_view: Dictionary, by_view_b: Dictionary) -> void:
 	var view := select_view(event.facing_now())
 	_draw_body_shadow(canvas)
-	var man: Dictionary = by_view_b if gait_is_stepping() else by_view
-	_draw_beside_the_held(canvas, view, func() -> void:
+	var stepping := gait_is_stepping()
+	var man: Dictionary = by_view_b if stepping else by_view
+	_draw_beside_the_held(canvas, view, stepping, func() -> void:
 		_drawer.stand(canvas, str(man[view]), Vector2.ZERO, Vector2.ZERO, is_mirrored()))
 
 ## **The passer-by a man holds and the man**, whom `draw_him` draws, facing `view`: the passer-by
-## (`HeldPasserByLook`) in the frame of the stride the man's ground says, over a shadow of their own, where
+## (`HeldPasserByLook`) in their second frame while the man is `stepping`, over a shadow of their own, where
 ## the look has walked them to (`HeldPasserByLook.follow()`). They are drawn first where they are the farther
 ## of the two (`HeldPasserByLook.is_under_the_man()`, read off where they are drawn now) and after him where
 ## they are the nearer, so the figure nearer the viewer is the one in front.
-func _draw_beside_the_held(canvas: CanvasItem, view: String, draw_him: Callable) -> void:
+func _draw_beside_the_held(canvas: CanvasItem, view: String, stepping: bool,
+		draw_him: Callable) -> void:
 	var mirrored := is_mirrored()
-	var stepping := gait_is_stepping()
 	var at := _held.follow(view, mirrored)
 	_draw_shadow(canvas, at, EventPictures.HELD_SHADOW_RADIUS)
 	var under := _held.is_under_the_man(at)

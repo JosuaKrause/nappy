@@ -10,6 +10,7 @@ extends RefCounted
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
+const HoldingMan := preload("res://tests/holding_man.gd")
 const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
@@ -21,6 +22,7 @@ func run(t: TestRunner) -> void:
 	await _test_polygon_shadows_are_still_filled(t)
 	await _test_a_figures_oval_is_lifted_with_it(t)
 	await _test_a_vehicles_oval_stays_on_the_ground(t)
+	await _test_a_modelled_man_casts_his_own_long_shadow(t)
 
 ## An atlas with the pages an event is drawn from held, or null while one is not wanted.
 func _atlas() -> AtlasLibrary:
@@ -59,6 +61,48 @@ func _test_a_figure_casts_the_oval_its_outline_traces(t: TestRunner) -> void:
 		t.check(shadow.casts() >= 1, "cast in the draw (%d)" % shadow.casts())
 	instance.free()
 	atlas.release(&"events")
+
+## **A man drawn from a model casts the one long shadow rendered from it**, of the picture he is drawn in,
+## and no oval; drawn as polygons he keeps the oval's outline (`--polygon-shadows`). A man who holds a
+## passer-by, who is drawn by hand, casts their oval beside it.
+func _test_a_modelled_man_casts_his_own_long_shadow(t: TestRunner) -> void:
+	var row := Shipped.rows().by_id("policeman_giving_chase")
+	var atlas := _atlas()
+	var instance := await DrawnEvent.stand(t, row, false, atlas)
+	var shadow := _shadow_of(instance)
+	t.check(shadow != null and shadow.pictures() == 1 and shadow.shown().is_empty(),
+			"the policeman casts one rendered shadow and no oval")
+	t.check(shadow != null and String(shadow.picture()).get_file() == "policeman_"
+			+ _stood(instance).get_file(), "of the picture he is drawn in")
+	t.check(shadow != null and instance.shadow_outlines(Vector2.ZERO) == shadow.outlines(Vector2.ZERO),
+			"which the debug view traces")
+	instance.free()
+	var drawer := RecordingEventDrawer.new(atlas)
+	var man := HoldingMan.holding(HoldingMan.row_on(Tuning.REGION_WALL_FIRST_DAY - 1), Color.WHITE, drawer)
+	t.add_child(man)
+	await DrawnEvent.frames(t)
+	var pair := drawer.shadow_of(man) as RecordingGroundShadow
+	t.check(man.is_holding_someone() and pair != null and pair.pictures() == 1 and pair.shown().size() == 1,
+			"holding a passer-by he casts his own, and they cast their oval")
+	man.free()
+	atlas.use_polygon_shadows(true)
+	var polygons := RecordingEventDrawer.new(atlas)
+	var filled := EventInstance.new()
+	filled.setup(row, DrawnEvent.AT, PackedVector2Array(), Vector2.RIGHT,
+			EventSurroundings.new().reading(Shipped.rows()).on(WorldMap.open_ground()).drawn_from(atlas) \
+			.drawing_through(DrawnEvent.recording(filled, polygons)))
+	t.add_child(filled)
+	await DrawnEvent.frames(t)
+	t.check(not polygons.filled.is_empty(), "drawn as polygons his shadow is filled")
+	filled.free()
+	atlas.release(&"events")
+
+## The picture `instance` stands in on its own canvas.
+func _stood(instance: EventInstance) -> String:
+	for entry in DrawnEvent.shown(instance):
+		if entry.canvas == instance and entry.kind == &"stand":
+			return entry.picture
+	return ""
 
 ## The dog walker draws two bodies, himself and the dog he leads, and so two shadows: the row's body
 ## shadow and a point shadow the look puts down for the dog. One draw casts both.

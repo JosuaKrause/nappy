@@ -647,10 +647,7 @@ func mark_rect() -> Rect2:
 ## pieces (`_drawn_reach()`, `mark_rect()`).
 func drawn_rect_now() -> Rect2:
 	var rect := event.drawn_box()
-	var figure := EventPictures.modelled(_look.picture())
-	if figure != null:
-		rect = rect.merge(figure.box())
-	for picture in EventPictures.hand_drawn_sources(_look.picture()):
+	for picture in EventPictures.family_sources(_look.picture()):
 		var size := EventPictures.native_size(picture)
 		if size.x > 0.0 and size.y > 0.0:
 			rect = rect.merge(Rect2(-size.x * 0.5, -size.y, size.x, size.y))
@@ -667,6 +664,11 @@ func drawn_rect_now() -> Rect2:
 		rect = rect.merge(Rect2(Vector2(minf(behind, 0.0), -8.0),
 				Vector2(absf(behind), 6.0)).grow(1.0))
 	rect.position.y += current_bob()
+	var figure := EventPictures.modelled(_look.picture())
+	if figure != null:
+		# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
+		var box := figure.box()
+		rect = rect.merge(box.grow(trail) if trail > 0.0 else box)
 	if event.rim() != null:
 		rect = rect.grow(EntityHalo.HALO_MARGIN)
 	var mark := mark_rect()

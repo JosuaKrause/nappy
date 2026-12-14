@@ -92,7 +92,12 @@ static func footprint_of(row: EventDef) -> Rect2:
 static func _own_footprint_of(row: EventDef) -> Rect2:
 	var box := Rect2()
 	var any := false
-	for size in EventPictures.siting_sizes(row.picture()):
+	var sizes: Array[Vector2] = []
+	if EventPictures.modelled(row.picture()) != null:
+		sizes.append(EventPictures.MODELLED_FIGURE_SITED_AS)
+	for picture in EventPictures.family_sources(row.picture()):
+		sizes.append(EventPictures.native_size(picture))
+	for size in sizes:
 		if size.x <= 0.0 or size.y <= 0.0:
 			continue
 		var one := _standing_box(row.picture(), size)

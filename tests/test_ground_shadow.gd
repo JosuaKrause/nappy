@@ -18,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_a_shadow_is_built_under_its_owner_unless_the_library_draws_polygons(t)
 	await _test_a_cast_of_several_parts_is_one_shadow(t)
 	await _test_a_rendered_shadow_takes_the_ovals_place(t)
+	await _test_one_cast_holds_pictures_beside_ovals(t)
 	_test_each_sector_is_named_the_way_it_faces(t)
 
 func _test_it_is_drawn_on_the_shadow_layer(t: TestRunner) -> void:
@@ -118,7 +119,7 @@ func _test_a_cast_of_several_parts_is_one_shadow(t: TestRunner) -> void:
 	shadow.free()
 
 ## A rendered shadow is the one picture it was cast, redrawn when the picture or its place differs, and
-## a shadow is never ovals and a picture together, whichever was cast last.
+## each cast replaces the one before it whole, ovals and picture alike.
 func _test_a_rendered_shadow_takes_the_ovals_place(t: TestRunner) -> void:
 	var pictures: Array[StringName] = []
 	pictures.assign(BakedRegions.on(GroundShape.SHADOW_GROUP).filter(
@@ -150,6 +151,38 @@ func _test_a_rendered_shadow_takes_the_ovals_place(t: TestRunner) -> void:
 	await t.get_tree().process_frame
 	t.check(atlas.pictures_asked() == [GroundShape.SHADOW_OVAL_PICTURE],
 			"ovals cast over a picture are all that is drawn")
+	shadow.free()
+
+## A man drawn from a model beside somebody drawn by hand cast a picture and an oval in one drawing: both
+## are drawn, the same two again draw nothing, and a new picture draws them again.
+func _test_one_cast_holds_pictures_beside_ovals(t: TestRunner) -> void:
+	var pictures: Array[StringName] = []
+	pictures.assign(BakedRegions.on(GroundShape.SHADOW_GROUP).filter(
+			func(name: StringName) -> bool: return name != GroundShape.SHADOW_OVAL_PICTURE))
+	var atlas := RecordingAtlas.new()
+	var shadow := GroundShadow.new(atlas)
+	var drawn: Array[int] = [0]
+	shadow.draw.connect(func() -> void: drawn[0] += 1)
+	t.add_child(shadow)
+	var feet: Array[Rect2] = [Rect2(20.0, -3.0, 14.0, 6.0)]
+	var cast_both := func(picture: StringName) -> void:
+		shadow.begin_cast()
+		shadow.cast_picture_more(picture, Vector2(-35.0, -6.0))
+		shadow.cast_more(feet)
+		shadow.end_cast()
+	cast_both.call(pictures[0])
+	await t.get_tree().process_frame
+	var asked := atlas.pictures_asked()
+	t.check(asked.has(pictures[0]) and asked.has(GroundShape.SHADOW_OVAL_PICTURE),
+			"the picture and the oval are both drawn (%s)" % [asked])
+	t.check(shadow.outlines(Vector2.ZERO).size() == 2, "and the debug view traces both")
+	var first := drawn[0]
+	cast_both.call(pictures[0])
+	await t.get_tree().process_frame
+	t.check(drawn[0] == first, "the same two again draw nothing")
+	cast_both.call(pictures[1])
+	await t.get_tree().process_frame
+	t.check(drawn[0] == first + 1, "another picture beside the same oval draws them again")
 	shadow.free()
 
 ## The word a sector's shadow is named by says the way `EightDirection` has it face, north being up the

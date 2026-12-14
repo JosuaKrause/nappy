@@ -379,6 +379,7 @@ const ROBBER_ALERT_BY_VIEW_B := {
 	"front_diagonal": "events/robber_alert_front_diagonal_b",
 	"back_diagonal": "events/robber_alert_back_diagonal_b",
 }
+
 ## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), or null for a look drawn by hand in
 ## the tables of this file: the policeman, who comes after her (`PursuerLook`) and runs after the street
 ## chase's robber (`FigureLook._draw_street_chase()`). He is drawn in every pose, all eight ways and with no
@@ -1351,7 +1352,8 @@ static func held_passer_by_box(reach: float) -> Rect2:
 static func steam_grate(atlas: AtlasLibrary) -> AtlasTexture:
 	return drawn(atlas, STEAM_GRATE)
 
-## Every picture a row with this look can draw, as repository paths.
+## Every picture drawn by hand that a row with this look can draw, as repository paths. A figure in it that
+## is drawn from a model has its own (`modelled()`).
 ##
 ## Read straight off `EventLook.draw_body()`'s own arms: if a branch there can reach a picture, it
 ## is here. A look whose arm draws nothing in the street (`BURNT_SHELL`) lists its badge silhouette
@@ -1359,24 +1361,6 @@ static func steam_grate(atlas: AtlasLibrary) -> AtlasTexture:
 ## place "everything a look can draw" is enumerable, which is what a completeness check against
 ## `assets/atlases/membership.json` wants (`tests/test_atlas_events.gd`).
 static func family_sources(look: EventDef.Look) -> Array[String]:
-	var paths := hand_drawn_sources(look)
-	var figure := modelled(look)
-	if figure != null:
-		paths.append_array(figure.pictures())
-	return paths
-
-## The size of everything a row with this look can draw, as siting counts it: a picture drawn by hand at its
-## own, and whoever is drawn from a model at `MODELLED_FIGURE_SITED_AS`.
-static func siting_sizes(look: EventDef.Look) -> Array[Vector2]:
-	var sizes: Array[Vector2] = []
-	for picture in hand_drawn_sources(look):
-		sizes.append(native_size(picture))
-	if modelled(look) != null:
-		sizes.append(MODELLED_FIGURE_SITED_AS)
-	return sizes
-
-## The pictures of `family_sources()` that are drawn by hand: all of them but a modelled figure's.
-static func hand_drawn_sources(look: EventDef.Look) -> Array[String]:
 	var sources: Dictionary = {}
 	match look:
 		EventDef.Look.CAT:
