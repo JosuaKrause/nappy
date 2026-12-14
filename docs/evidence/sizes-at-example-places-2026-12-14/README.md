@@ -17,7 +17,15 @@ sidewalk as today: 64, lane 48.
 A letter is the same choice on every page. Somebody of the crowd is 18 to 20 pixels wide, so a sidewalk of 64 takes three side by
 side and one of 96 five. Real size is the size at which somebody fits in by the door and the seat.
 
+**N, K and L** are the three left to choose from, after the player took real-size vehicles on a road that holds the ground of two cars
+and the yellow line and no more (inbox #2336): a car's 46.7 twice and the line's 4 are 97.4, and the road is 96, three whole tiles. The
+sidewalk is 64 in N as today, 80 in K and 96 in L. A vehicle is placed by the ground it stands on, between its near and its far tires.
+
 ## What is here
+
+- `sidewalks-across.png` and `sidewalks-up.png`: the delivery truck and two cars on a street running across, and two cars at a crosswalk
+  on one running up, at A, N, K and L.
+- `footprint.py` measures that ground, for the car, the delivery truck and the fire truck.
 
 - `one-place-every-size.png`: the delivery truck at the curb with the parent coming along, at all nine choices.
 - `one-place-four-sizes.png`: the same place at A, B, J and F.

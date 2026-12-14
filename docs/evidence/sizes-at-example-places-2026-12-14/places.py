@@ -31,10 +31,16 @@ STREETS = {
     "road": (64, 64, "Road twice as wide, sidewalk as today"),
     "both": (96, 64, "Road twice as wide, and a sidewalk for five people side by side"),
     "half": (64, 48, "Road one and a half times as wide, sidewalk as today"),
+    # The road of these three is the ground of two cars side by side and the yellow line: 46.7 + 4 + 46.7, three tiles.
+    "N": (64, 48, "Sidewalk as today", "Real-size vehicles; road for two cars and the yellow line"),
+    "K": (80, 48, "Sidewalk 25% wider", "Real-size vehicles; road for two cars and the yellow line"),
+    "L": (96, 48, "Sidewalk one and a half times as wide", "Real-size vehicles; road for two cars and the yellow line"),
 }
 WIDE = ("today", "road", "both")
 LETTERS = dict(zip(((street, size) for street in WIDE for size in SIZES), "ABCDEFGHI", strict=True))
 LETTERS["half", "1.50"] = "J"
+FOOTPRINT = ("N", "K", "L")
+LETTERS |= {(letter, "1.90"): letter for letter in FOOTPRINT}
 # Where the stroller stands before the parent, and how far under their ground point the pictures of both end, as
 # `PushingFigure` has them on the branch that brings the modelled parents into the game.
 AHEAD = {"east": (28.0, 0.0), "south": (0.0, 12.0), "west": (-28.0, 0.0), "north": (0.0, -12.0)}
@@ -158,7 +164,7 @@ def crosswalk(models, houses, street, size):
                 name = "sidewalk" if beside or y < low - TILE else "sidewalk_kerb_s"
             # The stripes and the stones are laid from the edge of their own part of the street.
             from_x = widths.curb if on_the_road else widths.house if x < widths.curb else widths.far_curb
-            from_y = low if y >= low else top
+            from_y = low if y >= low else low - TILE if name == "sidewalk_kerb_s" else top
             corner = ((x - from_x) % TILE, (y - from_y) % TILE)
             kit.lay(scene, tiles[name].crop((*corner, corner[0] + 16, corner[1] + 16)), (x, y))
     whole = scene.resize((scene.width * ZOOM, scene.height * ZOOM), kit.HARD)
@@ -196,7 +202,32 @@ def at_the_door(models, houses, street, size):
     return made.drawn()
 
 
+def drawn(place, models, houses, street, size):
+    """A place at one choice. In N, K and L a vehicle drives in the middle of its lane by the ground between its near and
+    its far tires, whatever its roof covers behind it; in the others it is where the game draws it."""
+    base.UNDER_THE_LANE = 0.0 if street in FOOTPRINT else 6.4
+    return place(models, houses, street, size)
+
+
+def truck_and_cars(models, houses, street, size):
+    """The delivery truck at the curb and two cars that pass each other, somebody behind one of them at the curb."""
+    widths = Widths(*STREETS[street][:2])
+    truck, car = (base.Vehicle(models, size, name) for name in ("delivery_truck", "car"))
+    made = across(houses, widths, 9, doors=(6,))
+    spot = base.parked_there(made, truck, "north", 150, "west")
+    made.parent((26, widths.house + 24), "east")
+    made.stands((spot[0] + base.MEASURES["delivery_truck"]["rear"] * truck.size + 13, spot[1] + 3), "west")
+    base.drives(made, car, 0, 222, "west", police.GREEN)
+    base.drives(made, car, 1, 150, "east", police.BROWN)
+    made.stands((252, widths.curb - 9), "south")
+    made.walks((60, widths.far_curb + 30), "east", 1, OTHER_COAT)
+    made.walks((226, widths.far_curb + 40), "west", 5)
+    return made.drawn()
+
+
 PLACES = {
+    "sidewalks-across": truck_and_cars,
+    "sidewalks-up": crosswalk,
     "one-place-every-size": delivery,
     "one-place-four-sizes": delivery,
     "ice-cream-truck": ice_cream,
@@ -205,6 +236,7 @@ PLACES = {
     "police-car-at-a-door": at_the_door,
 }
 # What the other places show, from today's to the real size.
+WIDER = (("today", "1.00"), ("N", "1.90"), ("K", "1.90"), ("L", "1.90"))
 FOUR = (("today", "1.00"), ("today", "1.25"), ("half", "1.50"), ("road", "1.90"))
 
 
@@ -213,7 +245,7 @@ FOUR = (("today", "1.00"), ("today", "1.25"), ("half", "1.50"), ("road", "1.90")
 
 def grid(models, houses, place, streets=WIDE, sizes=tuple(SIZES)):
     """One place at each size of the vehicles, side by side, and at each width of the street, one under the other."""
-    rows = [[place(models, houses, street, size) for size in sizes] for street in streets]
+    rows = [[drawn(place, models, houses, street, size) for size in sizes] for street in streets]
     gap, top, head = 14, 48, 42
     wide = rows[0][0].width
     page = Image.new(
@@ -236,7 +268,7 @@ def grid(models, houses, place, streets=WIDE, sizes=tuple(SIZES)):
 
 def four(models, houses, place, choices=FOUR):
     """One place at four choices, two above two."""
-    cells = [place(models, houses, *choice) for choice in choices]
+    cells = [drawn(place, models, houses, *choice) for choice in choices]
     gap, head = 16, 80
     columns = [max(cells[n].width, cells[n + 2].width) for n in (0, 1)]
     lows = [max(cells[n].height, cells[n + 1].height) for n in (0, 2)]
@@ -245,8 +277,11 @@ def four(models, houses, place, choices=FOUR):
     for n, (made, (street, size)) in enumerate(zip(cells, choices, strict=True)):
         x, y = gap + (n % 2) * (columns[0] + gap), (n // 2) * (lows[0] + head)
         kit.writer(52)(pen, (x, y + 10), LETTERS[street, size])
-        kit.writer(27)(pen, (x + 46, y + 8), (SIZES | BETWEEN)[size])
-        kit.writer(19, kit.SOFT)(pen, (x + 46, y + 46), STREETS[street][2].split(":")[0])
+        words = (
+            STREETS[street][2:] if street in FOOTPRINT else ((SIZES | BETWEEN)[size], STREETS[street][2].split(":")[0])
+        )
+        kit.writer(27)(pen, (x + 46, y + 8), words[0])
+        kit.writer(19, kit.SOFT)(pen, (x + 46, y + 46), words[1])
         page.paste(made.convert("RGB"), (x, y + head))
     return page
 
@@ -264,7 +299,7 @@ def main():
         if place == "one-place-every-size":
             page = grid(options.models, options.houses, made)
         else:
-            page = four(options.models, options.houses, made)
+            page = four(options.models, options.houses, made, WIDER if place.startswith("sidewalks") else FOUR)
         kit.keep(page, options.out / f"{place}.png")
 
 
