@@ -33,13 +33,16 @@ STREETS = {
     "half": (64, 48, "Road one and a half times as wide, sidewalk as today"),
     # The road of these three is the ground of two cars side by side and the yellow line: 46.7 + 4 + 46.7, three tiles.
     "N": (64, 48, "Sidewalk as today", "Real-size vehicles; road for two cars and the yellow line"),
+    # A street that runs across as it is today, since the ground of two cars and the line is 64 deep there; one that
+    # runs up has N's road (`widths_up()`).
+    "Q": (64, 32, "Street running across as today", "Real-size vehicles; wider road only on streets running up"),
     "K": (80, 48, "Sidewalk 25% wider", "Real-size vehicles; road for two cars and the yellow line"),
     "L": (96, 48, "Sidewalk one and a half times as wide", "Real-size vehicles; road for two cars and the yellow line"),
 }
 WIDE = ("today", "road", "both")
 LETTERS = dict(zip(((street, size) for street in WIDE for size in SIZES), "ABCDEFGHI", strict=True))
 LETTERS["half", "1.50"] = "J"
-FOOTPRINT = ("N", "K", "L")
+FOOTPRINT = ("N", "Q", "K", "L")
 LETTERS |= {(letter, "1.90"): letter for letter in FOOTPRINT}
 # Where the stroller stands before the parent, and how far under their ground point the pictures of both end, as
 # `PushingFigure` has them on the branch that brings the modelled parents into the game.
@@ -72,6 +75,11 @@ class Widths(base.Widths):
         for name in ("house", "curb", "middle", "far_curb", "far_house", "whole"):
             setattr(self, name, getattr(self, name) + more)
         self.lanes = tuple(v + more for v in self.lanes)
+
+
+def widths_up(street):
+    """The sidewalk and the lane of a street that runs up."""
+    return STREETS["N" if street == "Q" else street][:2]
 
 
 def house_row(made, houses, columns, doors=()):
@@ -132,7 +140,7 @@ def ice_cream(models, houses, street, size):
 
 def repair(models, houses, street, size):
     """The repair van with its worker in the manhole at the curb of a street that runs up, the parent coming along."""
-    widths = base.Widths(*STREETS[street][:2])
+    widths = base.Widths(*widths_up(street))
     van, car = (base.Vehicle(models, size, name) for name in ("repair_van_fits", "car"))
     made = base.upward(houses, widths, 9)
     base.parked_there(made, van, "east", 160, "north")
@@ -146,7 +154,7 @@ def repair(models, houses, street, size):
 
 def crosswalk(models, houses, street, size):
     """A crosswalk over a street that runs up, beside a junction: cars in both lanes and people who wait."""
-    widths, rows = base.Widths(*STREETS[street][:2]), 6
+    widths, rows = base.Widths(*widths_up(street)), 6
     car = base.Vehicle(models, size, "car")
     made = base.upward(houses, widths, rows)
     top, low = rows * TILE, rows * TILE + widths.sidewalk

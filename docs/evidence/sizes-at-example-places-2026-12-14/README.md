@@ -21,7 +21,14 @@ side and one of 96 five. Real size is the size at which somebody fits in by the 
 and the yellow line and no more (inbox #2336): a car's 46.7 twice and the line's 4 are 97.4, and the road is 96, three whole tiles. The
 sidewalk is 64 in N as today, 80 in K and 96 in L. A vehicle is placed by the ground it stands on, between its near and its far tires.
 
+**Q** is the candidate that follows from the player's rule, that a sidewalk is as wide as a van's footprint and a margin too small to walk
+past (inbox #2336): real-size vehicles and sidewalks of 64 everywhere; a road of 64 on a street running across, so that street is today's
+192, and of 96 on one running up. K and L, the wider sidewalks, are out by that rule, and N, 96 both ways, stays beside Q.
+
 ## What is here
+
+- `footprints-across.png`: the delivery truck, the parent and two passing cars at A, N and Q, and under each the ground they stand on as
+  outlines, with the width left beside the truck; made by `outlines.py`.
 
 - `sidewalks-across.png` and `sidewalks-up.png`: the delivery truck and two cars on a street running across, and two cars at a crosswalk
   on one running up, at A, N, K and L.
@@ -83,6 +90,17 @@ a pixel as far.
 - **The game's own body** for a car is 52 long and 28 wide whichever way it drives, and its picture stands with the near tires on the
   near edge of that box. So on a street running across today's car covers the near 16 of the 28 with its tires, and the rest of the box
   is the road behind it that its body is drawn over. The real-size car's strip of 30 is about as deep as that box.
+
+## What the truck leaves of a sidewalk of 64, at real size (she needs 28)
+
+| | It stands on | Left to the house | Shut |
+|---|---|---|---|
+| A street running across, the truck 4 from the curb | 32 | 28 | barely, by 0.3 |
+| A street running across, 8 from the curb (N and Q in `footprints-across.png`) | 32 | 24 | yes |
+| A street running up, 4 from the curb | 50 | 10 | yes |
+
+Today's truck stands on 17 on a street running across and leaves 43 by its picture. The game shuts that sidewalk all the same, since its
+body there is 44 deep.
 
 ## Left out, and why
 
