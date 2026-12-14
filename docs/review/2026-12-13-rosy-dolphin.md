@@ -6,6 +6,6 @@
 
 **Where to look.** The diagonals, where the modelled car reads most differently from today's; the side view (east and west), where one camera looking down shows the roof and leaves the doors less room; and whether the modelled car belongs beside the neighbors, which are drawn by hand.
 
-**The question it answers.** Is this a look worth taking further? If it is: for the cars alone, for other things that are drawn in several directions, or for everything? If it is not: is it the look itself, or something the model could change, such as the side view's camera?
+**The question it answers.** Is this a look worth taking further? If it is: for the cars alone, for other things that are drawn in several directions, or for everything? (More than this one picture costs more per thing than the trial did: a car that goes into the game is rendered in three parts, its body, its trim and its wheels, since the game paints the body in one of six colors and bobs it over the wheels.) If it is not: is it the look itself, or something the model could change, such as the side view's camera?
 
 **The picks an answer can overturn** (the record rosy-dolphin): one camera for all views, looking 40 degrees down; Blender driven by a script with no server; a car as the thing tried.
