@@ -338,6 +338,12 @@ var _polygon_shadows := false
 var _shadow: GroundShadow = null
 var _pram_shadow: GroundShadow = null
 
+## The node her marks are drawn on, the baby's cue and the exclamation mark: a child drawn on
+## `DrawLayer.Layer.WARNING`, over the buildings, which sort among the entities with her. A mark
+## is read wherever she stands, and a building she stands beside or behind draws over everything she
+## is drawn with (docs/CITY.md, "Rendering"): the baby's cue stands `BABY_CUE_ASIDE` out from the pram.
+var _marks: Node2D = null
+
 ## Her own ground shape, which the debug overlay draws as her shadow's outline.
 func shape() -> GroundShape:
 	return _shape
@@ -445,6 +451,11 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_to_group("player")
+	_marks = Node2D.new()
+	_marks.name = "Marks"
+	DrawLayer.draw_on(_marks, DrawLayer.Layer.WARNING)
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
 	_polygon_shadows = _atlas.draws_shadows_as_polygons()
 	if not _polygon_shadows:
 		_shadow = GroundShadow.new(_atlas)
@@ -1225,8 +1236,12 @@ func _draw() -> void:
 		_draw_mother(drawn)
 		_draw_pram(drawn)
 
-	_draw_baby_cue(pram_offset)
-	_draw_alert()
+	_marks.queue_redraw()
+
+## Her marks, on `_marks` over everything she is drawn with.
+func _draw_marks() -> void:
+	_draw_baby_cue(_marks, _pram_offset)
+	_draw_alert(_marks)
 
 ## The source texture supplies the complete body geometry, including the stride and its small bob.
 func _draw_mother(pose: Pose) -> void:
@@ -1351,7 +1366,7 @@ func _nearest_view_direction() -> int:
 ## only where it goes: over the pram, and stepped aside when the pram is behind her, so that the
 ## one cue in the game that means "this will end your day" never has to share a column with a
 ## cue about a meter.
-func _draw_baby_cue(pram_offset: Vector2) -> void:
+func _draw_baby_cue(canvas: CanvasItem, pram_offset: Vector2) -> void:
 	if not _baby:
 		return
 	var cue := _baby.cue()
@@ -1374,7 +1389,7 @@ func _draw_baby_cue(pram_offset: Vector2) -> void:
 	# The steady ones breathe rather than sit still, or a mark that is up for the whole walk
 	# home stops being read. The urgent two flash instead.
 	var breath := 0.0 if flashing else sin(_alert_phase * TAU) * BABY_CUE_BREATH
-	Sprites.draw_standing(self, _atlas.region(StringName(path)),
+	Sprites.draw_standing(canvas, _atlas.region(StringName(path)),
 			_indicator_anchor(path, pram_offset + Vector2(aside, -baby_cue_lift() + breath)))
 
 ## The draw anchor that puts a cue's registration line (`INDICATOR_BOTTOM_PADDING` above its
@@ -1394,14 +1409,14 @@ func _indicator_anchor(path: String, at: Vector2) -> Vector2:
 ## Flashing rather than steady: a mark that is always there stops being read, and the flash is
 ## also what distinguishes it from the props she walks past. See docs/EVENTS.md, "The visual
 ## vocabulary".
-func _draw_alert() -> void:
+func _draw_alert(canvas: CanvasItem) -> void:
 	if alert_level() == Alert.NONE:
 		return
 	var rate := CLOSE_FLASHES_PER_SECOND if _alert == Alert.NOW else ALERT_FLASHES_PER_SECOND
 	if fmod(_alert_phase * rate, 1.0) > 0.55:
 		return
 	var mark := ALERT_CLOSE if _alert == Alert.NOW else ALERT
-	Sprites.draw_standing(self, _atlas.region(StringName(mark)),
+	Sprites.draw_standing(canvas, _atlas.region(StringName(mark)),
 			Vector2(0.0, -ALERT_HEIGHT))
 
 ## Takes the exclamation mark over her down or puts it back, and redraws: the beat on a lost day

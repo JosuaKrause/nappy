@@ -11,7 +11,7 @@ after: 2026-12-13-fluffy-elk
 
 **What the player has said about shadows before:** of the modelled people's and cars' (coral-hedgehog), direct quote: "For shadows use a consistent angle. We already have an angle from the buildings roughly. They don't need to match 100% (otherwise building shadows would need to be much longer anyway) but should be same general direction", and "Let's try the long ones first" (inbox #2205 in sandy-gecko). Read as: the shadows on the roofs fall in that same general direction, south and west.
 
-**What it follows.** fluffy-elk makes the roof a thing of its own in the drawing order; a shadow on it lies over the roof and under the equipment, and its fallen part lies with the shadows on the ground, under people and under the roofs that cover them.
+**What it follows.** fluffy-elk puts the whole building, walls and roof, among the things on the street; a shadow on the roof is drawn by the building itself, over the roof and under the equipment, since the page the ground's shadows share lies under every building. Its fallen part lies with the shadows on the ground, under people and under the roofs that cover them.
 
 **Item.** [shadows-on-the-roof-and-over-its-edge.md](shadows-on-the-roof-and-over-its-edge.md).
 

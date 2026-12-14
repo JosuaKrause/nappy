@@ -19,6 +19,8 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const RoofReads := preload("res://tests/roof_reads.gd")
 const UI := preload("res://tests/ui_screens.gd")
+const DrawnOrder := preload("res://tests/drawn_order.gd")
+const HomeDoorReads := preload("res://tests/home_door_reads.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
@@ -38,6 +40,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t)
 	await _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t)
 	_test_a_dawn_replaces_no_building_and_no_collision(t)
+	_test_every_building_stands_among_the_entities_at_its_south_edge(t)
 	await _test_the_scarred_building_shows_burnt(t)
 
 ## A dawn re-dresses the city's ground and closures and rebuilds no building: every building the
@@ -65,6 +68,34 @@ func _test_a_dawn_replaces_no_building_and_no_collision(t: TestRunner) -> void:
 		if not is_instance_valid(building) or _collision_shape_of(building) != shapes.get(building):
 			replaced += 1
 	t.check(replaced == 0, "a dawn replaces no building's collision shape (%d replaced)" % replaced)
+	city.free()
+
+## Every building of the city stands in the entity layer at the south edge of its lot, the foot that
+## puts whatever stands beside or behind it under its wall and its roof and whatever stands in front
+## over them (`tests/test_roofs_over.gd` holds that order on one building). Her street door, whose feet
+## are on that very edge, is drawn over the wall it is set in.
+func _test_every_building_stands_among_the_entities_at_its_south_edge(t: TestRunner) -> void:
+	var map := MapCache.of(4242)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, RunCity.started_run(RUN_SEED), map)
+	var entities: Node2D = city.layers().node(DrawLayer.Layer.ENTITIES)
+	var elsewhere := 0
+	var off_the_edge := 0
+	for building: Building in city.buildings():
+		var lot := map.tile_rect_to_world(building.lot_rect())
+		if building.get_parent() != entities:
+			elsewhere += 1
+		if not building.position.is_equal_approx(Vector2(lot.get_center().x, lot.end.y)):
+			off_the_edge += 1
+	t.check(not city.buildings().is_empty() and entities.y_sort_enabled and elsewhere == 0,
+			"every building stands in the y-sorted entity layer (%d elsewhere)" % elsewhere)
+	t.check(off_the_edge == 0, "at the south edge of its lot (%d off it)" % off_the_edge)
+	var door := HomeDoorReads.door(city)
+	var behind := HomeDoorReads.building(city)
+	t.check(door != null and behind != null and is_equal_approx(door.position.y, behind.position.y)
+			and DrawnOrder.is_over(door, behind),
+			"her street door stands on the edge of the building behind it and is drawn over its wall")
 	city.free()
 
 ## The physics shape the building keeps for its complete collision, found among its children.
@@ -99,7 +130,6 @@ func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: T
 		var library := AtlasLibrary.new()
 		RunCity.build(city, run, map, null, false, library)
 		var fronts := await _watch_the_fronts(t, city, library)
-		var entities := city.layers().node(DrawLayer.Layer.ENTITIES)
 		for building: Building in city.buildings():
 			var extension := _front_of(fronts, building).roof_extension()
 			if extension.any(func(e: int) -> bool: return e > 0):
@@ -112,7 +142,7 @@ func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: T
 						expected.append(Vector2i(col, row))
 			building.residence().set_resident(true)
 			var inside := true
-			for unit: Dictionary in RoofReads.units_of(building, extension, entities):
+			for unit: Dictionary in RoofReads.units_of(building, extension):
 				for cell: Vector2i in unit["cells"]:
 					inside = inside and expected.has(cell)
 			t.check(inside, "seed %d: the unextended roof at %s stands its units on its interior"
@@ -120,7 +150,7 @@ func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: T
 			ordered += 1
 			if map.city_seed() == BASE_SEED and main_layouts.has(building.lot_rect().position):
 				var layout: Array = []
-				for unit: Dictionary in RoofReads.units_of(building, extension, entities):
+				for unit: Dictionary in RoofReads.units_of(building, extension):
 					layout.append([unit["cell"], unit["texture"]])
 				t.check(layout == main_layouts[building.lot_rect().position],
 						"seed %d: the roof at %s carries main's layout %s (got %s)"
@@ -369,8 +399,8 @@ func _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t: TestRunner) -> v
 		for building: Building in city.buildings():
 			if building.is_power_station():
 				continue
-			for unit: Dictionary in RoofReads.units_of(building, _front_of(fronts, building).roof_extension(),
-					city.layers().node(DrawLayer.Layer.ENTITIES)):
+			for unit: Dictionary in RoofReads.units_of(building,
+					_front_of(fronts, building).roof_extension()):
 				var cell: Vector2i = unit["cell"]
 				for step in int(unit["span"]):
 					var at := cell + Vector2i(step, 0)
