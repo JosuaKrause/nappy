@@ -14,6 +14,8 @@ father and the pictures of her carrying the baby are not modelled, though the fa
 
 - `head-and-arms.png`: her face, hair and arms. Today's and, under it, the new one are the game's pictures ten
   times as large, in hard pixels. The last row is the model's render, finer than anything the game draws.
+- `head-angles.png`: her head at the game's size, turned down by 11, 18, 22, 26, 28 and 30 degrees, under
+  today's. 28 is the one in every other picture here.
 - `standing.png`: both pairs standing in the eight directions, in the same three rows five times as large, and
   at the size on screen.
 - `walk-straight.webp`, `walk-diagonal.webp`, `run-straight.webp`, `run-diagonal.webp`: both pairs moving
@@ -32,9 +34,9 @@ father and the pictures of her carrying the baby are not modelled, though the fa
 The clips are animated WebP, since a GIF of them, with the whole ground moving, is four times as large.
 The paving in them is the game's in three of its colors, to keep them small. Each repeats without a jump
 after whole tiles and whole cycles, for which today's pair is paced within 3 in 100 of the game's and the
-new one within 1 in 100 of its own rate. Each clip has a palette of 156 to 165 colors taken from its own
+new one within 1 in 100 of its own rate. Each clip has a palette of 151 to 162 colors taken from its own
 frames. `compose.py` holds every pixel of every frame against the picture it came from and stops when one is
-more than 14 of 255 off in a channel; the furthest is 12 in the WebP clips and 14 in `turning.gif`.
+more than 14 of 255 off in a channel; the furthest is 13 in the WebP clips and 14 in `turning.gif`.
 
 ## Making it again
 
@@ -46,7 +48,10 @@ folder:
 ```sh
 HERE=docs/evidence/golden-magpie-blender-mother-2026-12-13
 blender --background --factory-startup --python-exit-code 1 --python $HERE/mother.py -- --out "$SCRATCH/renders"
-uv run python $HERE/compose.py --renders "$SCRATCH/renders" --out "$SCRATCH/pictures"
+for DOWN in 11 18 22 26 30; do
+    blender --background --factory-startup --python-exit-code 1 --python $HERE/mother.py -- --out "$SCRATCH/down-$DOWN" --gait stand --head-down $DOWN
+done
+uv run python $HERE/compose.py --renders "$SCRATCH/renders" --angles "$SCRATCH"/down-* --out "$SCRATCH/pictures"
 ```
 
 Two runs into empty folders write the same bytes. `mother.py --blend FILE` also saves the
@@ -72,8 +77,11 @@ from their evidence folder (`--evidence` says where that is).
 - The handle hidden from the south (minty-hedgehog): not so here. The bar and her hands on it show above the
   hood, because the bar is one solid piece and the hands hold it. The player has seen it so in the turning
   clip of the model before and said that the turning looks good.
-- She is the illustrated mother, with her grace (inbox #2214 in woolly-lemur): her outline shares 77 to 90 in
-  100 of today's. Her hair is parted over her left eye and longer over her right cheek, and she has a nose. She wears jeans with worn thighs, a side seam and a turned-up cuff, and looks down at the baby.
+- She is the illustrated mother, with her grace (inbox #2214 in woolly-lemur): her outline shares 74 to 90 in
+  100 of today's. Her hair is parted over her left eye and longer over her right cheek, and she has a nose. She wears jeans with worn thighs, a side seam and a turned-up cuff.
+- She looks at the baby in the stroller, which sets the angle of her head (inbox #2214 in woolly-lemur): her
+  head is turned down 28 degrees in every picture, and the baby's face is 33 or 34 under her eyes. The last
+  5 or 6 are what the face costs, as the next section says.
 - "okay I like the new face" (inbox #2224 in mossy-badger) was said of a close-up of the model's render, ten
   times as fine as the game's picture, in which most of that face was lost. The face here is made for the
   game's picture, as the next section says, and the player has not judged it.
@@ -86,21 +94,30 @@ In the game's picture her face is six pixels wide and five high. Reduced from a 
 fell across two or four pixels, the brows and the nose were gone, and the pixels changed from picture to
 picture as her head moved by parts of a pixel. What works instead, all of it in the model and the render:
 
-- **Her head is held on the game's pixels.** Its turn is the same in every picture, 11 degrees down, and
+- **Her head is held on the game's pixels.** Its turn is the same in every picture, 28 degrees down, and
   `steadied()` moves it by up to half a pixel each way, so that the eye nearer the camera is on the middle of
   a pixel. Her head then only moves by whole pixels. `compose.py` lays the heads of all 17 pictures of a view
-  on each other: no pixel of them differs by more than 3 of 255, and it stops over 4.
+  on each other: no pixel of her hair, her eyes and her nose differs by more than 3 of 255, and it stops over 4. Under
+  them her face is bowed into the collar, which passes before the edge of her jaw as she moves.
 - **Each feature is a `Mark` that fills whole pixels** and is laid flat to the camera at its place on the face,
-  moved from there by under half a pixel: an eye is one dark pixel, with a lash over it as a soft tone for a
-  lid that looks down; the shade beside the nose is one pixel under the eyes; the mouth is a faint two in the
+  moved from there by under half a pixel: an eye is one dark pixel, with a tone over it for the
+  lid of an eye that looks down; the shade beside the nose is one pixel under the eyes; the mouth is a faint two in the
   row below. Seen from the side or behind, a mark that is turned away is not drawn.
-- **The nose stands out by a pixel in profile**, and the line round the face is a light brown that lets it show.
+- **Her look is the turn of her head.** An eye of one pixel points nowhere. Bowed, she shows more of her crown,
+  her face sits lower in her hair, and from the side the line of brow and nose points into the stroller. At 11
+  and 18 degrees she looks ahead, over the hood. 28 is the steepest angle at which both eyes, the nose and the
+  parting still read (`head-angles.png`): at 30 the parting over her left eye is down to one pixel and the hair
+  comes to her eyes. How far a mark is turned from the camera is counted without the bow of her head, or the
+  farther eye would be gone in the diagonals.
+- **The nose stands out by a pixel in profile**, blunt, over a chin that comes forward: without one a bowed face
+  is a wedge with the nose at its point. The line round the face is a light brown that lets the nose show.
 - **The hair is drawn back a little** over her right eye, which it hid going east. The parting and the long
-  side stay.
+  side stay. It is longer at the nape, which would show over the collar as she looks down.
 
 Tried and not kept: the painted features only made larger, which still fell between pixels from side to side;
-a straight lash, which frowns; a nose as a ball of skin, which looked stuck on; a nose shade two pixels wide,
-which reads as a mouth; a redder or fuller mouth, which reads as painted lips.
+a straight lash, or a thicker one over the lowered eyes, which frowns; a nose as a ball of skin, which looked stuck on; a nose shade two pixels wide,
+which reads as a mouth; a redder or fuller mouth, which reads as painted lips; the eyes a pixel lower on the
+face, which leaves a high bare forehead from the side.
 
 **What still does not read:** from the diagonals the nose is a tone beside the mouth and hardly more, the lash
 and the mouth are tones and no shapes, and from the north-east only hair shows.
@@ -195,20 +212,19 @@ Each as a share of her height, measured on today's pictures and on the model's r
 
 | | Side | Front diagonal | Front | Back diagonal | Back |
 |---|---|---|---|---|---|
-| Head | 0.20 / 0.24 | 0.22 / 0.25 | 0.22 / 0.25 | 0.20 / 0.25 | 0.20 / 0.24 |
-| Shoulders | 0.22 / 0.23 | 0.29 / 0.26 | 0.31 / 0.29 | 0.22 / 0.25 | 0.29 / 0.27 |
-| Waist | 0.16 / 0.18 | 0.22 / 0.22 | 0.24 / 0.24 | 0.20 / 0.16 | 0.20 / 0.19 |
+| Head | 0.20 / 0.25 | 0.22 / 0.25 | 0.22 / 0.23 | 0.20 / 0.25 | 0.20 / 0.25 |
+| Shoulders | 0.22 / 0.24 | 0.29 / 0.26 | 0.31 / 0.27 | 0.22 / 0.25 | 0.29 / 0.27 |
+| Waist | 0.16 / 0.18 | 0.22 / 0.22 | 0.24 / 0.24 | 0.20 / 0.16 | 0.20 / 0.20 |
 | Hem | 0.22 / 0.24 | 0.27 / 0.27 | 0.29 / 0.29 | 0.27 / 0.27 | 0.29 / 0.28 |
-| Coat length | 0.44 / 0.44 | 0.42 / 0.42 | 0.42 / 0.41 | 0.44 / 0.43 | 0.44 / 0.44 |
+| Coat length | 0.44 / 0.44 | 0.42 / 0.42 | 0.42 / 0.43 | 0.44 / 0.43 | 0.44 / 0.43 |
 | Both legs at the knee | 0.11 / 0.11 | 0.16 / 0.15 | 0.16 / 0.16 | 0.16 / 0.15 | 0.16 / 0.16 |
 | Both legs at the ankle | 0.11 / 0.10 | 0.13 / 0.14 | 0.16 / 0.15 | 0.16 / 0.13 | 0.16 / 0.16 |
-| Hands above the ground | 0.55 / 0.56 | 0.54 / 0.52 | 0.54 / 0.49 | 0.55 / 0.60 | hidden |
-| Of the two outlines, shared | 0.78 | 0.82 | 0.90 | 0.77 | 0.84 |
+| Hands above the ground | 0.55 / 0.55 | 0.54 / 0.52 | 0.54 / 0.49 | 0.55 / 0.59 | hidden |
+| Of the two outlines, shared | 0.74 | 0.82 | 0.90 | 0.77 | 0.84 |
 
 ## Where the model leaves the drawing, and what was hard
 
-- Her head is turned to the baby, 11 degrees down in every picture, and the eyes do the rest. Today's looks
-  ahead.
+- Her head is turned down to the baby, 28 degrees in every picture. Today's looks ahead.
 - She holds a bar across, where today's stroller has a bent arm. The tub has a level rim, and the baby lies
   under the hood with its face to her.
 - A one-sided haircut is what a mirrored picture cannot carry, and it is why she has eight views.

@@ -8,6 +8,7 @@ extends RefCounted
 
 ## Seeds for the generation sweep. Generation is a quarter of a second a city and the guarantee is a
 ## per-seed refusal whose failures would be one-seed-in-many arrangements, so the sweep is wide.
+const DrawnOrder := preload("res://tests/drawn_order.gd")
 const SEEDS := 24
 const BASE_SEED := 7_140
 ## How many of those cities the day-14 sweep plans a whole day for — a tree, the region plan, the
@@ -303,52 +304,48 @@ func _test_an_older_save_with_the_station_block_advanced_still_loads(t: TestRunn
 # --------------------------------------------------------------------- drawing ---
 
 ## PLAYTEST-143: "the chimneys of the power plant render behind the player. they should be in
-## front." A stack rises past the station's lot into the street north of it, so it stands in the
-## city's y-sorted `Entities` layer at its own foot, where the engine draws it over anything whose
-## origin is north of that foot and under anything south of it — never in the `Buildings` layer,
-## which is drawn beneath every entity. Asked of a real city, since the wiring is `City`'s: the one case here that builds one.
+## front." A stack rises past the station's lot into the street north of it, so it stands on the
+## station, which stands in the city's y-sorted `Entities` layer at its lot's south edge: the engine
+## draws it over anything whose feet are north of that edge and under anything south of it. Asked of
+## a real city, since the wiring is `City`'s: the one case here that builds one.
 func _test_the_stacks_stand_in_the_entities_depth_order(t: TestRunner) -> void:
 	var run := RunCity.started_run(BASE_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, run, MapCache.of(BASE_SEED))
 	var entities: Node2D = city.get_node("Entities")
-	var buildings: Node2D = city.get_node("Buildings")
-	t.check(entities.y_sort_enabled and entities.z_index > buildings.z_index,
-			"Entities is the y-sorted layer above the buildings")
+	t.check(entities.y_sort_enabled, "Entities is y-sorted")
 	var station: Building = null
-	for child in buildings.get_children():
+	for child in entities.get_children():
 		if child is Building and (child as Building).is_power_station():
 			station = child
-	t.check(station != null, "the city has a power station building")
+	t.check(station != null, "the city's power station stands in Entities")
 	if station == null:
 		city.free()
 		return
 	var stacks: Array[Node2D] = []
-	for child in entities.get_children():
+	for child in station.get_children():
 		if child is Building.StationStack:
 			stacks.append(child)
 	var feet := station.stack_feet()
 	t.check(feet.size() == 2 and stacks.size() == feet.size(),
-			"one stack in Entities per foot on the hall's roof (%d stacks, %d feet)"
+			"one stack on the station per foot on the hall's roof (%d stacks, %d feet)"
 			% [stacks.size(), feet.size()])
-	var in_buildings := 0
-	for node in buildings.find_children("*", "Node2D", true, false):
-		if node is Building.StationStack:
-			in_buildings += 1
-	t.check(in_buildings == 0, "no stack is left in the building layer (%d)" % in_buildings)
+	t.check(not station.y_sort_enabled and stacks.all(func(stack: Node2D) -> bool:
+			return stack.z_index == 0 and stack.z_as_relative),
+			"and the stacks sort with the station, at the lot's south edge, and not each at its own foot")
 	var lot := city.map().tile_rect_to_world(CityMap.blocks_tile_rect(
 			city.map().power_station_blocks()))
 	var height := float(AtlasTable.baked().native_size(Building.POWER_STATION_STACK).y)
 	for i in mini(stacks.size(), feet.size()):
 		var stack := stacks[i]
 		var foot := station.position + feet[i]
-		t.check(stack.position.is_equal_approx(foot),
-				"stack %d stands at its foot %s (%s)" % [i, foot, stack.position])
+		t.check(stack.global_position.is_equal_approx(foot),
+				"stack %d stands at its foot %s (%s)" % [i, foot, stack.global_position])
 		t.check(lot.has_point(foot) and foot.y - height < lot.position.y,
 				"stack %d's foot is on the lot and its picture rises past the lot's north edge" % i)
 		# The case the player saw: walkable ground under the picture, past the lot's north edge and
-		# so north of the foot, where she stands behind the stack and the y-sort draws it over her.
+		# so north of its south one, where she stands behind the stack and the y-sort draws it over her.
 		var behind := 0
 		var y := lot.position.y - Tuning.TILE_SIZE * 0.5
 		while y > foot.y - height:
@@ -417,7 +414,9 @@ func _test_the_yard_layer_is_tagged_scenery_as_it_enters_the_tree(t: TestRunner)
 	station.stand_on(Rect2i(), Vector2(96.0, 256.0), 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
 	station.dress_as_power_station(0, Vector2i.ZERO)
 	station.equip(null, null, null)
-	t.add_child(station)
+	var world := WorldContext.new()
+	t.add_child(world)
+	world.add_entity(station)
 	# The roof objects that enter beside it are counted as scenery by their class, so the layers
 	# with a tag to read are the others: the yard layer alone.
 	var tags_on_entry: Array = []
@@ -430,4 +429,9 @@ func _test_the_yard_layer_is_tagged_scenery_as_it_enters_the_tree(t: TestRunner)
 	t.check(tags_on_entry == [FrameTiming.Draw.SCENERY],
 			"the station's yard layer, the one child that is no roof object, enters the tree already tagged as scenery (tags on entry: %s)"
 			% [tags_on_entry])
-	station.free()
+	# The yard is ground behind a fence: whatever reaches over its edge from the street stays in sight.
+	var yards := station.get_children().filter(func(child: Node) -> bool:
+			return child.has_meta(FrameTiming.DRAW_KIND_META))
+	t.check(yards.size() == 1 and DrawnOrder.z_of(yards[0]) < DrawnOrder.z_of(station),
+			"and the yard lies under every entity, where the station stands among them")
+	world.free()

@@ -1,0 +1,103 @@
+city CityEdge                              nothing taken
+city ClosureMarker cause                   nothing taken
+city ClosureMarker fence                   nothing taken
+city ClosureMarker sign                    nothing taken
+city ClosureMarker tower                   nothing taken
+city Node2D                                nothing taken
+city ParkFigure                            nothing taken
+city QuayLantern                           nothing taken
+city QuayRail                              nothing taken
+city TrafficLight                          nothing taken
+city her street door                       nothing taken
+city prop bollard                          nothing taken
+city prop fountain                         nothing taken
+city prop playground_frame                 nothing taken
+city prop sack                             6x34 px of 28x34 (21%), at (632.0, 304.0) s4242d13
+city prop sack_pile                        13x34 px of 42x34 (31%), at (456.0, 240.0) s4242d13
+city prop statue                           never met
+city prop street_tree                      nothing taken
+city prop tree                             2x45 px of 39x45 (5%), at (4305.398, 2157.246) s901d10
+crowd car                                  26x28 px of 52x28 (50%), at (1344.0, 3216.0) s4242d13
+crowd walker                               1x38 px of 18x38 (6%), at (1352.0, 2918.135) s4242d1
+event abduction                            never met
+event alley_mouse                          nothing taken
+event alley_mouse waiting                  3x14 px of 24x14 (12%), at (375.9999, 4880.0) s77d11
+event alley_robbery                        1x44 px of 34x44 (3%), at (4816.0, 336.0) s4242d9
+event alley_robbery waiting                1x44 px of 34x44 (3%), at (2544.0, 3082.667) s4242d13
+event barricade                            nothing taken
+event barricade, one slice of it           nothing taken
+event basement_steam                       never met
+event burning_building                     never met
+event burnt_out_car                        nothing taken
+event burnt_shell                          never met
+event burst_water_main                     4x50 px of 200x50 (2%), at (96.0, 336.0) s4242d1
+event burst_water_main, one slice of it    not measured: it drew nothing while it was near
+event busker                               nothing taken
+event cafe_tables                          nothing taken
+event cafe_tables, one slice of it         nothing taken
+event car_accident                         4x50 px of 200x50 (2%), at (3232.0, 336.0) s4242d13
+event car_accident, one slice of it        not measured: it drew nothing while it was near
+event cat_dash                             never met
+event charging_dog                         nothing taken
+event charging_dog waiting                 4x22 px of 40x22 (10%), at (3600.0, 2544.0) s77d8
+event chatting_mother                      11x46 px of 54x46 (20%), at (4048.0, 752.8666) s4242d1
+event checkpoint_gate                      nothing taken
+event checkpoint_hut                       nothing taken
+event checkpoint_post                      nothing taken
+event closing_roadblock                    nothing taken
+event closing_roadblock, one slice of it   nothing taken
+event collapsed_frontage                   nothing taken
+event collapsed_frontage, one slice of it  nothing taken
+event construction                         nothing taken
+event construction, one slice of it        nothing taken
+event curfew_announce                      not measured: it drew nothing while it was near
+event cyclist                              never met
+event delivery_van                         nothing taken
+event dog_walker                           never met
+event door_guard                           never met
+event fallen_tree                          4x50 px of 200x50 (2%), at (96.0, 4784.0) s4242d1
+event fallen_tree, one slice of it         nothing taken
+event finale_explosion                     never met
+event fire_truck                           never met
+event firefight                            nothing taken
+event firefight, one slice of it           nothing taken
+event food_cart                            nothing taken
+event guardsman_giving_chase               never met
+event homeless_yeller                      nothing taken
+event ice_cream_van                        nothing taken
+event impact_crater                        never met
+event lane_crater                          never met
+event leaf_blower                          nothing taken
+event loose_dog                            never met
+event loudspeaker                          nothing taken
+event market_stall                         12x36 px of 56x36 (21%), at (2992.0, 4912.0) s4242d13
+event market_stall, one slice of it        12x36 px of 19x36 (64%), at (3010.667, 4912.0) s4242d13; feet inside a lot, 16px north of its south edge, at (3010.667, 4912.0) s4242d13
+event masked_pursuer                       never met
+event military_convoy                      never met
+event moving_van                           nothing taken
+event neighbor                             nothing taken
+event night_raid                           nothing taken
+event pigeon_flock                         55x138 px of 142x138 (39%), at (176.0, 3024.0) s4242d1
+event pigeon_flock waiting                 55x138 px of 142x138 (39%), at (176.0, 3024.0) s4242d1
+event playground                           not measured: it drew nothing while it was near
+event police_patrol                        nothing taken
+event policeman_giving_chase               never met
+event poster_crew                          never met
+event poster_crew_square                   nothing taken
+event protest                              nothing taken
+event protest, one slice of it             nothing taken
+event repair_van                           nothing taken
+event reversing_lorry                      15x46 px of 62x46 (24%), at (3760.0, 4784.0) s4242d13
+event roadblock                            nothing taken
+event roadblock, one slice of it           nothing taken
+event robber_giving_chase                  never met
+event scaffolding                          nothing taken
+event scaffolding, one slice of it         nothing taken
+event schoolchildren                       never met
+event skip                                 nothing taken
+event squirrels                            nothing taken
+event squirrels waiting                    nothing taken
+event street_chase                         never met
+event van_guard_giving_chase               never met
+event works_fence                          4x50 px of 200x50 (2%), at (544.0, 3920.0) s4242d1
+event works_fence, one slice of it         nothing taken

@@ -1,0 +1,15 @@
+beside-wall-her | she stands at (1814.076, 246.0)
+beside-wall-lorry | army_truck 14x38 of 60x38 px
+beside-roof-her | she stands at (2262.076, 254.0)
+beside-roof-lorry | army_truck 14x38 of 60x38 px
+behind | she stands at (1644.0, 183.924) | neighbor_side 0x0 of 18x42 px
+in-front | she stands at (1678.0, 278.076) | neighbor_side 0x0 of 18x42 px
+corner | she stands at (1810.0, 264.0)
+fire
+alley-her | she stands at (2518.076, 404.0)
+archway-her | she stands at (756.519, 2004.0)
+home-notch-out | she stands at (2560.0, 2638.076)
+home-notch-side | she stands at (2550.076, 2650.0)
+street-door | she stands at (336.0, 458.3781)
+station-yard | she stands at (617.924, 848.0)
+station-door | neighbor_side 0x0 of 18x42 px

@@ -10,13 +10,13 @@ extends StaticBody2D
 ## building actually looks like — more wall, less roof — and it keeps every extrusion off
 ## the *ground* the player walks on.
 ##
-## **It does not follow that she is never hidden by one**, and that is the trap in the paragraph
-## above. The mass extends a whole block north of the origin y-sort compares, so on its own a
-## building draws in front of everything on the pavement beside it wherever the two also overlap in
-## x. What is true is the stronger thing, and it is why the answer lives in `city.gd` rather than
-## here: nothing can ever legitimately be *behind* a building's lot, so nothing sorts against one.
-## Roof equipment and power station stacks can rise past the lot. They are not drawn here: each is
-## a `RoofObject` or `StationStack` in the entities' own depth order.
+## **A building stands among the world's y-sorted entities at its origin, walls and roof as one
+## picture** (docs/CITY.md, "Rendering"). The mass extends a whole block north of that origin, so
+## whatever stands with its feet north of the lot's south edge, beside the building or behind it, is
+## hidden by the wall and the roof as far as its picture reaches over the lot, and whatever stands
+## south of it, in front of the wall, is drawn over both. Roof equipment (`RoofObject`) and the
+## power station's stacks (`StationStack`) are children of the building, so they sort with it and
+## rise past the lot over whatever stands behind it.
 ##
 ##      lot top ─▶ ┌──────────┐  roof   y = -depth .. -height
 ##                 ├──────────┤
@@ -160,8 +160,8 @@ const ROOF_EDGE_S_BURNT: Array[StringName] = [
 # street it was built across, with the front door on its facade and two stacks on its roof, and a
 # fenced transformer yard over its other block, drawn as ground with the yard's upright things
 # standing on it rather than as wall and roof. The collision is the whole lot either way — the
-# yard is fenced, not walkable. The stacks alone are not drawn by the building: they rise past the
-# lot's north edge and stand in the entities' own depth order (`StationStack`).
+# yard is fenced, not walkable. The stacks are pictures of their own standing on the building
+# (`StationStack`, `stand_on_roof()`), and rise past the lot's north edge.
 
 const POWER_STATION_DOOR := &"buildings/power_station_door"
 const POWER_STATION_STACK := &"buildings/power_station_stack"
@@ -175,8 +175,8 @@ const POWER_STATION_CLERESTORY := &"buildings/power_station_clerestory"
 ## out with everything else.
 const POWER_STATION_CLERESTORY_LIT := &"buildings/power_station_clerestory_lit"
 ## Where the two stacks stand on the hall's roof, as a column counted from the hall's own west end
-## and a roof row counted from the south. Taste, open to overturn. Which one is drawn over the
-## other's foot is the `Entities` layer's y-sort, like everything else in it — see `StationStack`.
+## and a roof row counted from the south. Taste, open to overturn. Farthest first, since the stacks
+## are drawn in this order (`stack_feet()`).
 const _STACK_CELLS: Array[Vector2i] = [Vector2i(9, 2), Vector2i(4, 1)]
 
 ## Share of a storefront cell that gets the sloped-awning variant instead of the plain one.
@@ -604,11 +604,6 @@ func stand_on_home_block(on_it: bool) -> void:
 	_is_home_building = on_it
 	_rebuild()
 
-## Has the building put its roof objects in `parent`, the y-sorted layer at their feet (see
-## `_roof_object_parent`).
-func put_roof_objects_in(parent: Node2D) -> void:
-	_roof_object_parent = parent
-
 ## Hands this front the cells it draws and whether the neighbor was taken (see `_posters` and
 ## `_neighbor_taken`): `PosterWalls.refresh()`'s one hand-over, which redraws the front.
 func hand_over_posters(cells: Dictionary, taken: bool) -> void:
@@ -729,9 +724,6 @@ var _vent_timer := 0.0
 var _rotor_layers: Array[SceneryLayer] = []
 var _roof_objects: Array[RoofObject] = []
 var _station_layer: Node2D
-## Parent for roof art that must participate in world y-sorting. City sets this before the building
-## enters the tree; a null parent retains the standalone Building path used by focused fixtures.
-var _roof_object_parent: Node2D
 ## What the roof units are drawn through (`RoofDrawer`), one `draw()` per unit of the roof layout:
 ## handed by the city before the building enters the tree, the same one to every building it
 ## builds; a building nobody handed one makes its own over its `_atlas` when it first enters the
@@ -1306,11 +1298,11 @@ func hall_cols() -> Vector2i:
 		return Vector2i(_station_yard_cols.y, cols)
 	return Vector2i(0, _station_yard_cols.x)
 
-## The power station's yard over its block, after the hall's wall and roof. The yard picture's
+## The power station's yard over its block, on the buildings' own layer under every entity
+## (`_build_roof_layers()`): it is ground, so it hides nobody. The yard picture's
 ## lines run off its west edge towards the hall, so a yard west of the hall is drawn mirrored —
 ## through `Sprites.draw_standing`, the one place that mirrors, anchored at the yard's own bottom
-## centre on the lot's south edge. The stacks are not drawn here: they rise past the lot's north
-## edge, so they stand in `City`'s y-sorted layer instead (`stack_feet()`, `StationStack`).
+## centre on the lot's south edge. The stacks are pictures of their own (`stand_on_roof()`).
 func _draw_station_yard(hall: Vector2i, canvas: CanvasItem = self) -> void:
 	if _station_yard_cols.y <= 0:
 		return
@@ -1322,7 +1314,7 @@ func _draw_station_yard(hall: Vector2i, canvas: CanvasItem = self) -> void:
 ## Where the power station's stacks stand, in this building's own coordinates: the foot of each, at
 ## its roof cell's bottom centre (`_STACK_CELLS`, clamped to the hall and its roof). Empty for every
 ## other building. Read once by `City._spawn_buildings()`, which stands a `StationStack` on each
-## foot in its `Entities` layer; it reads nothing but what `City` hands over before that (`stand_on()`,
+## foot (`stand_on_roof()`); it reads nothing but what `City` hands over before that (`stand_on()`,
 ## `dress_as_power_station()`).
 func stack_feet() -> Array[Vector2]:
 	var feet: Array[Vector2] = []
@@ -1771,15 +1763,12 @@ static func _shuffle(cells: Array[Vector2i], rng: RandomNumberGenerator) -> void
 		cells[i] = cells[j]
 		cells[j] = tmp
 
-## Hands each unit of the cached roof layout to the `_roof_drawer`, foot first: a unit stands
-## centred across its span of columns with its foot on the floor line of its cell's row. A live
-## City supplies `_roof_object_parent`, so each roof unit becomes a feet-anchored entity and
-## y-sorts against street actors. A standalone fixture parents the same visual-only objects to the
-## building at their local feet; it does not retain a second rendering path for the direct PNGs.
+## Hands each unit of the cached roof layout to the `_roof_drawer`, farthest first: a unit stands
+## on the building itself, centred across its span of columns with its foot on the floor line of its
+## cell's row, so it is drawn over the roof's cells and sorts with the building among the entities.
 func _build_roof_layers() -> void:
 	_clear_roof_layers()
 	_clear_roof_objects()
-	var parent: Node2D = _roof_object_parent if _roof_object_parent != null else self
 	for entry in _roof_furniture:
 		var cell: Vector2i = entry["cell"]
 		var span: int = entry["span"]
@@ -1787,8 +1776,7 @@ func _build_roof_layers() -> void:
 		var anchor := at + Vector2(TILE * span * 0.5, TILE)
 		# The picture comes from `kind`, which every entry carries, rather than the entry's
 		# `texture`.
-		var object := _roof_drawer.draw(parent, cell, _furniture_texture(entry["kind"]),
-				parent.to_local(to_global(anchor)) if parent != self else anchor,
+		var object := _roof_drawer.draw(self, cell, _furniture_texture(entry["kind"]), anchor,
 				entry.get("links", -1), _vent_frame_b)
 		_roof_objects.append(object)
 		if object.rotor != null:
@@ -1797,8 +1785,18 @@ func _build_roof_layers() -> void:
 		_station_layer = Node2D.new()
 		# Tagged before it enters the tree: the recorder classifies a node as it is added.
 		_station_layer.set_meta(FrameTiming.DRAW_KIND_META, FrameTiming.Draw.SCENERY)
+		# The yard is ground behind a fence and no wall, so it lies under everything standing in the
+		# street, where the hall beside it hides what stands beside and behind the hall.
+		DrawLayer.draw_on(_station_layer, DrawLayer.Layer.BUILDINGS)
 		add_child(_station_layer)
 		_station_layer.draw.connect(_draw_station_layer)
+
+## Stands `unit`, a picture that rises from this building's roof and outlives an eviction of its
+## scenery (a power station's stack, `StationStack`), at `foot` in the building's own coordinates:
+## a child, so it is drawn over the roof and sorts with the building among the entities.
+func stand_on_roof(unit: Node2D, foot: Vector2) -> void:
+	unit.position = foot
+	add_child(unit)
 
 func _clear_roof_layers() -> void:
 	if _station_layer != null:
@@ -1840,7 +1838,7 @@ func _furniture_texture(kind: int) -> StringName:
 		_:
 			return WATER_TANK
 
-## A roof picture standing in the city's y-sorted entity layer. It has no body: the Building's
+## A roof picture standing on its building, a child of it. It has no body: the Building's
 ## lot collision remains the sole gameplay geometry, while this node gives tall art the correct
 ## depth origin at its roof foot.
 class RoofObject extends Node2D:
@@ -1908,16 +1906,14 @@ class RoofObject extends Node2D:
 		rotor = layer
 		return layer
 
-## One of the power station's stacks, standing in `City`'s y-sorted `Entities` layer at its foot
-## (`Building.stack_feet()`) rather than drawn with the building beneath every entity. A stack is
-## the one part of a building that rises past its lot's north edge — 192px tall from a foot a few
-## tiles south of that edge, so it reaches well into the street north of it — so she walks where it
-## should hide her, and the building layer would draw her over it. *(PLAYTEST-143: "the chimneys of the
-## power plant render behind the player. they should be in front.")* In the entities' own depth
-## order it hides whatever stands north of its foot and is drawn under whatever stands south of it.
-## No walkable ground lies south of a foot within a stack's own width, since the foot is on the
-## hall's roof, so in practice it is in front of everything its picture reaches. It acquires the
-## `buildings` atlas group itself, since it lives outside the building that otherwise holds it.
+## One of the power station's stacks, standing on the station at its foot (`Building.stack_feet()`,
+## `Building.stand_on_roof()`). A stack rises past its lot's north edge — 192px tall from a foot a
+## few tiles south of that edge, so it reaches well into the street north of it, where she walks
+## behind it. *(PLAYTEST-143: "the chimneys of the power plant render behind the player. they should
+## be in front.")* A child of the station, it sorts with it at the lot's south edge, so it hides
+## whatever stands behind the station as far as the stack reaches. It is a node of its own because
+## its residency is: it stands taller than the station's own bounds (`Building._scenery_bounds()`).
+## It acquires the `buildings` atlas group itself, since the picture is drawn on its own residency.
 class StationStack extends ScenerySprite:
 	## The city's library, handed before the stack enters the tree.
 	var atlas: AtlasLibrary
