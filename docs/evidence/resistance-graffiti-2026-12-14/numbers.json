@@ -1,125 +1,343 @@
 {
- "sprout_wall_outline": {
-  "canvas": [
-   38,
-   34
-  ],
-  "trimmed": [
-   35,
-   34
-  ]
+ "pictures": {
+  "sprout_wall_outline": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    28,
+    30
+   ]
+  },
+  "sprout_wall_fill": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    24,
+    28
+   ]
+  },
+  "closed_eye_wall_outline": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    31,
+    24
+   ]
+  },
+  "closed_eye_wall_fill": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    27,
+    24
+   ]
+  },
+  "two_birds_wall_outline": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    30,
+    28
+   ]
+  },
+  "two_birds_wall_fill": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    26,
+    26
+   ]
+  },
+  "sprout_truck_outline": {
+   "canvas": [
+    23,
+    18
+   ],
+   "trimmed": [
+    18,
+    16
+   ]
+  },
+  "sprout_truck_fill": {
+   "canvas": [
+    23,
+    18
+   ],
+   "trimmed": [
+    14,
+    15
+   ]
+  },
+  "closed_eye_truck_outline": {
+   "canvas": [
+    23,
+    18
+   ],
+   "trimmed": [
+    20,
+    16
+   ]
+  },
+  "closed_eye_truck_fill": {
+   "canvas": [
+    23,
+    18
+   ],
+   "trimmed": [
+    17,
+    14
+   ]
+  },
+  "two_birds_truck_outline": {
+   "canvas": [
+    23,
+    18
+   ],
+   "trimmed": [
+    21,
+    17
+   ]
+  },
+  "two_birds_truck_fill": {
+   "canvas": [
+    23,
+    18
+   ],
+   "trimmed": [
+    17,
+    15
+   ]
+  }
  },
- "sprout_wall_fill": {
-  "canvas": [
-   38,
-   34
-  ],
-  "trimmed": [
-   32,
-   33
-  ]
+ "pieces": {
+  "sprout_wall": {
+   "without drips and mist": [
+    26,
+    26
+   ],
+   "pixels of each outline drip that show": [
+    2,
+    3,
+    4,
+    3
+   ],
+   "pixels of each fill drip over or past the outline": [
+    4,
+    5,
+    3
+   ],
+   "pieces, outline and drips": 1,
+   "pieces of the fill, and of what is 2 broad in it": [
+    1,
+    1
+   ]
+  },
+  "closed_eye_wall": {
+   "without drips and mist": [
+    30,
+    20
+   ],
+   "pixels of each outline drip that show": [
+    3,
+    3,
+    4,
+    2
+   ],
+   "pixels of each fill drip over or past the outline": [
+    4,
+    5,
+    7
+   ],
+   "pieces, outline and drips": 1,
+   "pieces of the fill, and of what is 2 broad in it": [
+    1,
+    1
+   ]
+  },
+  "two_birds_wall": {
+   "without drips and mist": [
+    30,
+    25
+   ],
+   "pixels of each outline drip that show": [
+    4,
+    5,
+    4,
+    4
+   ],
+   "pixels of each fill drip over or past the outline": [
+    5,
+    6,
+    4
+   ],
+   "pieces, outline and drips": 2,
+   "pieces of the fill, and of what is 2 broad in it": [
+    2,
+    2
+   ]
+  },
+  "sprout_truck": {
+   "without drips and mist": [
+    16,
+    15
+   ],
+   "pixels of each outline drip that show": [
+    3,
+    3
+   ],
+   "pixels of each fill drip over or past the outline": [
+    2,
+    4
+   ],
+   "pieces, outline and drips": 1,
+   "pieces of the fill, and of what is 2 broad in it": [
+    1,
+    1
+   ],
+   "pixels off the blue-gray side": 0
+  },
+  "closed_eye_truck": {
+   "without drips and mist": [
+    19,
+    13
+   ],
+   "pixels of each outline drip that show": [
+    3,
+    4
+   ],
+   "pixels of each fill drip over or past the outline": [
+    3,
+    4
+   ],
+   "pieces, outline and drips": 1,
+   "pieces of the fill, and of what is 2 broad in it": [
+    1,
+    1
+   ],
+   "pixels off the blue-gray side": 0
+  },
+  "two_birds_truck": {
+   "without drips and mist": [
+    19,
+    16
+   ],
+   "pixels of each outline drip that show": [
+    5,
+    4
+   ],
+   "pixels of each fill drip over or past the outline": [
+    4,
+    3
+   ],
+   "pieces, outline and drips": 2,
+   "pieces of the fill, and of what is 2 broad in it": [
+    2,
+    2
+   ],
+   "pixels off the blue-gray side": 0
+  }
  },
- "closed_eye_wall_outline": {
-  "canvas": [
-   38,
-   34
-  ],
-  "trimmed": [
-   38,
-   29
-  ]
+ "pairs": {
+  "pink": {
+   "hues": [
+    338,
+    144
+   ],
+   "degrees between them": 166,
+   "fill from outline": 61,
+   "nearest meant color": {
+    "c4708f": [
+     30,
+     "the red caret"
+    ],
+    "9fcab0": [
+     13,
+     "the touched chalk"
+    ]
+   },
+   "fill and outline from the truck's paint": [
+    40,
+    38
+   ]
+  },
+  "lilac": {
+   "hues": [
+    269,
+    155
+   ],
+   "degrees between them": 114,
+   "fill from outline": 79,
+   "nearest meant color": {
+    "a985d0": [
+     35,
+     "the blue arrow"
+    ],
+    "2f8460": [
+     36,
+     "a green light"
+    ]
+   },
+   "fill and outline from the truck's paint": [
+    38,
+    41
+   ]
+  },
+  "green": {
+   "hues": [
+    153,
+    338
+   ],
+   "degrees between them": 175,
+   "fill from outline": 65,
+   "nearest meant color": {
+    "2f6b50": [
+     39,
+     "the poster's black"
+    ],
+    "e8a9c0": [
+     32,
+     "the poster's cream"
+    ]
+   },
+   "fill and outline from the truck's paint": [
+    34,
+    39
+   ]
+  },
+  "lime": {
+   "hues": [
+    77,
+    295
+   ],
+   "degrees between them": 142,
+   "fill from outline": 112,
+   "nearest meant color": {
+    "9fbe50": [
+     26,
+     "a green light"
+    ],
+    "74307a": [
+     46,
+     "the red caret"
+    ]
+   },
+   "fill and outline from the truck's paint": [
+    71,
+    49
+   ]
+  }
  },
- "closed_eye_wall_fill": {
-  "canvas": [
-   38,
-   34
-  ],
-  "trimmed": [
-   36,
-   30
-  ]
- },
- "two_birds_wall_outline": {
-  "canvas": [
-   38,
-   34
-  ],
-  "trimmed": [
-   37,
-   32
-  ]
- },
- "two_birds_wall_fill": {
-  "canvas": [
-   38,
-   34
-  ],
-  "trimmed": [
-   34,
-   32
-  ]
- },
- "sprout_truck_outline": {
-  "canvas": [
-   23,
-   18
-  ],
-  "trimmed": [
-   21,
-   18
-  ]
- },
- "sprout_truck_fill": {
-  "canvas": [
-   23,
-   18
-  ],
-  "trimmed": [
-   19,
-   17
-  ]
- },
- "closed_eye_truck_outline": {
-  "canvas": [
-   23,
-   18
-  ],
-  "trimmed": [
-   21,
-   16
-  ]
- },
- "closed_eye_truck_fill": {
-  "canvas": [
-   23,
-   18
-  ],
-  "trimmed": [
-   19,
-   16
-  ]
- },
- "two_birds_truck_outline": {
-  "canvas": [
-   23,
-   18
-  ],
-  "trimmed": [
-   21,
-   17
-  ]
- },
- "two_birds_truck_fill": {
-  "canvas": [
-   23,
-   18
-  ],
-  "trimmed": [
-   19,
-   17
-  ]
- },
- "pixels, trimmed": 8721,
- "KiB of pixels, trimmed": 34.1,
- "KiB of pixels, whole canvases": 40.0
+ "KiB of pixels, trimmed": 23.8
 }

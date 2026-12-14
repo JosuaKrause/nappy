@@ -1,4 +1,4 @@
-"""Draws the resistance's three signs as two-color spray pieces: an outline and a fill, each in white and gray.
+"""Draws the resistance's three signs as two-color spray pieces: an outline and a fill, each in flat white.
 
     uv run python spray.py --out DIR
 
@@ -8,21 +8,22 @@ one way both layers are made, so they lie on each other: `NAME_SIZE_outline.svg`
 drips, and `NAME_SIZE_fill.svg` the same way sprayed narrow, with its own. The game draws the outline first, in its
 tint, and the fill over it, so a drip of the fill runs down over the outline.
 
-The edge is uneven because the line is laid in short pieces, each a little broader or narrower than the last, by a
-fixed row of numbers for each piece; a run writes the same files every time.
+The paint is flat: one white, no shade on either layer, and a pixel of the line is painted or it is not. The edge is
+uneven because the line is laid in short pieces, each a little broader or narrower than the last, by a fixed row of
+numbers for each piece; a run writes the same files every time.
 """
 
 import argparse
 import itertools
+import math
 import random
 import re
 from pathlib import Path
 
-WHITE, SHADE = "#ffffff", "#d6d6d6"
 # For each size: its canvas (where it starts, and how wide and high it is), how broad the fill is, and how far the
 # outline reaches past it on either side.
 SIZES = {
-    "wall": ((-1, -1, 38, 34), 3.0, 1.5),
+    "wall": ((-1, -1, 32, 30), 2.5, 1.4),
     "truck": ((-1, 0, 23, 18), 2.0, 1.1),
 }
 
@@ -32,65 +33,56 @@ PIECES = {
     "wall": {
         "sprout": (
             (
-                "M4.5 26.5L11.5 25",
-                "M23.5 25L31 26.5",
-                "M18 27C17.2 23 18 20 17.5 16",
-                "M17.5 16C11.5 16 6 13 4.5 6.5C11.5 5.5 17 10 17.5 16",
-                "M17.5 16C17.5 8.5 23 3.5 31 3C31.5 11 25.5 16 17.5 16",
+                (0.85, "M10 23.6L17.6 23.6"),
+                "M13.8 23C13 19 14.4 16 14 12.5",
+                "M14 12.8C12.5 6.6 17 3 25.5 2.6C25.2 9.4 20.8 13.6 14 12.8",
+                "M14 14C10 14.6 6 12.4 4.4 8C9 7.6 13 9.8 14 14",
             ),
-            ((7.5, 27, 4), (16.5, 28, 3), (29.5, 28, 4), (25.5, 16, 5)),
-            ((10.5, 14, 6), (18.5, 27, 5), (27.5, 25, 5)),
+            ((10.5, 25, 3), (17.5, 25, 4), (20.5, 14, 5), (6.5, 14, 4)),
+            ((13.5, 24, 5), (10.5, 14, 6), (22.5, 8, 7)),
         ),
         "closed_eye": (
             (
-                "M3 6C9 18.5 27 18.5 33 6",
-                (0.75, "M8 13L4.5 19.5"),
-                (0.75, "M14.5 16L12.5 24"),
-                (0.75, "M21.5 16L23.5 24"),
-                (0.75, "M28 13L31.5 19.5"),
+                "M3 4.5C8 15.5 22.5 15.5 27.5 4.5",
+                (0.8, "M7 11L4 16.5"),
+                (0.8, "M12.2 13L10.6 19.5"),
+                (0.8, "M18.3 13L19.9 19.5"),
+                (0.8, "M23.5 11L26.5 16.5"),
             ),
-            ((4.5, 20, 5), (14.5, 25, 5), (18.5, 17, 5), (31.5, 20, 6)),
-            ((12.5, 24, 6), (19.5, 15, 6), (23.5, 24, 8), (29.5, 14, 4)),
+            ((3.5, 18, 4), (11.5, 21, 4), (26.5, 18, 5), (18.5, 21, 3)),
+            ((10.5, 19, 6), (15.5, 14, 5), (20.5, 19, 8)),
         ),
         "two_birds": (
             (
-                "M3.5 11C7 4 13.5 5.5 16 13.5C18 6 24.5 2.5 32 4",
-                "M11.5 25.5C14 20 19.5 20.5 21.5 27C23 21 27 18.5 32.5 19.5",
+                "M3 9C6 3.5 11.5 4.5 13.5 11.2C15.2 5 20.5 2.4 26.5 3.5",
+                "M9.5 21.5C11.6 17 16.2 17.2 18 22.5C19.4 17.8 22.6 15.8 27 16.6",
             ),
-            ((4.5, 12, 5), (29.5, 5, 6), (20.5, 28, 3), (12.5, 26, 4)),
-            ((9.5, 7, 6), (26.5, 4, 6), (22.5, 27, 5)),
+            ((3.5, 11, 5), (24.5, 5, 6), (10.5, 23, 5), (25.5, 18, 5)),
+            ((8.5, 6, 6), (21.5, 4, 7), (18.5, 23, 5)),
         ),
     },
     "truck": {
         "sprout": (
             (
-                "M3 12.5L6.5 12",
-                "M13.5 12L17.5 12.5",
-                "M10 12.5L10 8",
-                "M10 8.4C6.5 8.4 3.8 7.2 3 4.2C6.5 3.7 9.5 5.4 10 8.4",
-                "M10 8.4C10 5.4 13 3.5 17.3 3.5C17.3 6.6 14 8.4 10 8.4",
+                "M9 13.2L9 7.4",
+                "M9 7.4C8.6 4.2 11.2 2.4 16 2.2C16 5.4 13.2 7.6 9 7.4",
+                "M9 8.8C8 7.6 6.4 6.4 4 5.8",
             ),
-            ((5.5, 13, 2), (17.5, 13, 4)),
-            ((10.5, 12, 3), (14.5, 12, 5)),
+            ((3.5, 7, 4), (15.5, 6, 5)),
+            ((9.5, 13, 3), (13.5, 6, 6)),
         ),
         "closed_eye": (
-            (
-                "M3 3.5C6 9.5 14.5 9.5 17.5 3.5",
-                "M5.2 7L3 10.5",
-                "M8.4 8L7.5 12.5",
-                "M12.1 8L13 12.5",
-                "M15.3 7L17.5 10.5",
-            ),
-            ((2.5, 11, 3), (15.5, 10, 5), (18.5, 11, 4)),
-            ((7.5, 12, 3), (13.5, 12, 4)),
+            ("M3 4C6.5 10.5 14 10.5 17.5 4", "M6 8.6L4.6 10.6", "M10.3 9.6L10.3 12.4", "M14.5 8.6L16 10.6"),
+            ((4.5, 12, 4), (16.5, 12, 5)),
+            ((10.5, 12, 5), (13.5, 8, 5)),
         ),
         "two_birds": (
             (
-                "M3 5.4C5.6 3.6 7.8 4.6 8.8 8.2C10 5 13 3.2 17.5 3.4",
-                "M8.6 12.2C10.6 10.8 12.2 11.3 13 13.6C14 11.4 15.6 10.6 17.7 10.6",
+                "M3 4C5 2.4 7 3.4 7.8 6C9 3.2 12 2 16.6 2",
+                "M7.6 12.4C9.2 10.8 11.2 11.6 12 14C13.2 11 15.4 9.8 18 9.8",
             ),
-            ((3.5, 6, 4), (16.5, 12, 4)),
-            ((13.5, 13, 4), (15.5, 4, 4)),
+            ((3.5, 6, 5), (17.5, 11, 5)),
+            ((11.5, 3, 5), (9.5, 12, 4)),
         ),
     },
 }
@@ -113,38 +105,77 @@ def walked(way, step):
     return found
 
 
-def line(points, broad, chance, uneven):
-    """A way laid in short pieces, each with a breadth of its own."""
-    made = []
-    for a, b in itertools.pairwise(points):
-        wide = broad + chance.uniform(0.0, 1.0) * uneven
-        made.append(f'<path d="M{a[0]:.2f} {a[1]:.2f}L{b[0]:.2f} {b[1]:.2f}" stroke-width="{wide:.2f}"/>')
-    return "".join(made)
+def sprayed(walks, uneven, chance):
+    """The short pieces the ways are laid in: where each starts and ends, and half of how broad it is."""
+    return [
+        (a, b, (broad + chance.uniform(0.0, uneven)) / 2)
+        for broad, points in walks
+        for a, b in itertools.pairwise(points)
+    ]
 
 
-def layer(name, size, part):
-    """One layer of one piece, as an SVG."""
-    (left, top, wide, high), fill, beside = SIZES[size]
+def covers(pieces, x, y):
+    """Whether paint lies on a point."""
+    for (ax, ay), (bx, by), reach in pieces:
+        dx, dy = bx - ax, by - ay
+        along = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+        if math.hypot(x - ax - along * dx, y - ay - along * dy) <= reach:
+            return True
+    return False
+
+
+def pixels(pieces, canvas):
+    """The pixels that are at least half covered, each looked at in sixteen points."""
+    left, top, wide, high = canvas
+    points = [(n + 0.5) / 4 for n in range(4)]
+    return {
+        (x, y)
+        for y in range(top, top + high)
+        for x in range(left, left + wide)
+        if sum(covers(pieces, x + u, y + v) for u in points for v in points) >= 8
+    }
+
+
+def rows(painted):
+    """Pixels as one path, a bar for each run in a row."""
+    path = ""
+    for x, y in sorted(painted, key=lambda at: (at[1], at[0])):
+        if (x - 1, y) in painted:
+            continue
+        run = 1
+        while (x + run, y) in painted:
+            run += 1
+        path += f"M{x} {y}h{run}v1h-{run}z"
+    return path
+
+
+def painted(name, size, part):
+    """What one layer of one piece is made of, as sets of pixels: the line, each of its drips, and the mist."""
+    canvas, fill, beside = SIZES[size]
     ways, outline_drips, fill_drips = PIECES[size][name]
     outline = part == "outline"
     broad = fill + 2 * beside if outline else fill
     chance = random.Random(f"{name} {size} {part}")
     walks = [(1.0, way) if isinstance(way, str) else way for way in ways]
-    walks = [(fill * (times - 1.0), walked(way, 1.6)) for times, way in walks]
-    # What the can leaves: a thin mist at the edge, the line itself in gray and, up and to the left on it, in white.
-    mist = "".join(line(points, broad + more + 0.9, chance, 0.6) for more, points in walks)
-    body = "".join(line(points, broad + more, chance, 0.35) for more, points in walks)
-    light = [(more, [(x - 0.3, y - 0.45) for x, y in points]) for more, points in walks]
-    lit = "".join(line(points, broad + more - 0.9, chance, 0.3) for more, points in light)
-    drips = ""
-    for x, y, run in outline_drips if outline else fill_drips:
-        drips += f'<path d="M{x} {y}V{y + run - 0.5}" stroke-width="1"/>'
-        drips += f'<circle cx="{x}" cy="{y + run - 0.7:.1f}" r="0.75" fill="{WHITE}" stroke="none"/>'
+    walks = [(broad + fill * (times - 1.0), walked(way, 1.6)) for times, way in walks]
+    line = pixels(sprayed(walks, 0.35, chance), canvas)
+    drips = [{(int(x), y + n) for n in range(run)} for x, y, run in (outline_drips if outline else fill_drips)]
+    mist = (
+        pixels(sprayed([(broad + 1.1, points) for broad, points in walks], 0.8, chance), canvas) if outline else set()
+    )
+    return line, drips, mist - line.union(*drips)
+
+
+def layer(name, size, part):
+    """One layer of one piece, as an SVG: flat white, every pixel painted or not. The outline alone has a faint mist of
+    paint outside its edge; the fill has none, since what is soft between two colors looks like a rounded edge."""
+    canvas = SIZES[size][0]
+    line, drips, mist = painted(name, size, part)
+    faint = f'  <path id="mist" fill-opacity="0.3" d="{rows(mist)}"/>\n' if mist else ""
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="{high}" viewBox="{left} {top} {wide} {high}" '
-        f'fill="none" stroke="{WHITE}" stroke-linecap="round" stroke-linejoin="round">\n'
-        f'  <g id="mist" opacity="0.28">{mist}</g>\n  <g id="drips" stroke-linecap="butt">{drips}</g>\n'
-        f'  <g id="shade" stroke="{SHADE}">{body}</g>\n  <g id="line">{lit}</g>\n</svg>\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{canvas[2]}" height="{canvas[3]}" '
+        f'viewBox="{" ".join(map(str, canvas))}" fill="#ffffff" shape-rendering="crispEdges">\n'
+        f'{faint}  <path id="paint" d="{rows(line.union(*drips))}"/>\n</svg>\n'
     )
 
 
