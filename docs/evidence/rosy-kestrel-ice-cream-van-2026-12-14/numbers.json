@@ -1,0 +1,127 @@
+{
+ "size of the drawing, today": {
+  "east": [
+   46,
+   39
+  ],
+  "south-east": [
+   49,
+   45
+  ],
+  "south": [
+   30,
+   41
+  ],
+  "south-west": [
+   49,
+   45
+  ],
+  "west": [
+   46,
+   39
+  ],
+  "north-west": [
+   49,
+   45
+  ],
+  "north": [
+   30,
+   41
+  ],
+  "north-east": [
+   49,
+   45
+  ]
+ },
+ "size of the drawing, new": {
+  "east": [
+   46,
+   46
+  ],
+  "south-east": [
+   50,
+   53
+  ],
+  "south": [
+   30,
+   53
+  ],
+  "south-west": [
+   50,
+   53
+  ],
+  "west": [
+   46,
+   46
+  ],
+  "north-west": [
+   50,
+   49
+  ],
+  "north": [
+   30,
+   47
+  ],
+  "north-east": [
+   50,
+   49
+  ]
+ },
+ "size of the drawing, beside it": {
+  "the delivery van": [
+   46,
+   35
+  ],
+  "the boxy delivery truck": [
+   46,
+   43
+  ]
+ },
+ "canvas": {
+  "east": [
+   48,
+   47
+  ],
+  "south-east": [
+   56,
+   62
+  ],
+  "south": [
+   34,
+   60
+  ],
+  "south-west": [
+   56,
+   62
+  ],
+  "west": [
+   48,
+   47
+  ],
+  "north-west": [
+   56,
+   62
+  ],
+  "north": [
+   34,
+   60
+  ],
+  "north-east": [
+   56,
+   62
+  ]
+ },
+ "pixels a mirrored picture would get wrong": {
+  "west": "14 of 1738",
+  "south-west": "15 of 1817",
+  "north-west": "11 of 1693"
+ },
+ "KiB of pixels": {
+  "today, five pictures": 43,
+  "new, eight pictures": 88,
+  "new, five pictures": 52,
+  "new, the one view in play": 9,
+  "the eight shadows": 91,
+  "one shadow": 11
+ }
+}
