@@ -114,7 +114,7 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 		var atlas := _atlas()
 		atlas.use_polygon_shadows(as_polygons)
 		var events: Array[EventInstance] = []
-		for row in Shipped.rows().all():
+		for row in CatalogueRows.every():
 			if row.look().is_drawn_in_the_world():
 				for vertical: bool in [false, true]:
 					events.append(DrawnEvent.build(t, row, vertical, atlas))
