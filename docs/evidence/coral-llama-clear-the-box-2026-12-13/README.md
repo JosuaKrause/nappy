@@ -16,9 +16,10 @@ east to the far zebra's kerb of the second junction, the walk "19.5p3.5e", camer
 same recipe with an earlier arrival ("13p3.5e") showed her at the far kerb before the car's nose was in the box,
 so the car rightly held short of the box on both versions and the two recordings were pixel-identical for every
 frame. With the later arrival ("19.5p3.5e") the car had already driven through the box before she came, again
-identical on both versions. The window between those two is under two seconds wide; an arrival of about 18
-seconds was not recorded, so no frame shows the car standing in the box on `main` and clear of it on the
-branch. What is kept is the recipe and the trace below, taken through the same suite helpers the new cases use.
+identical on both versions. An arrival between the two
+("14.5p3.5e") was recorded as well: the car stood short of the box on both versions and was never in it while she
+waited, and the two were identical again for all 24 seconds. So no frame shows the car standing in the box on
+`main` and clear of it on the branch, and the moment needs a closer staging than the walk's start time gives. What is kept is the recipe and the trace below, taken through the same suite helpers the new cases use.
 
 **How.** A throwaway suite (not committed) built the cases of `tests/test_police_car.gd`'s two new tests
 (`OneBoxStreet`, `_car()`, `_her()`, `_drive()` at 60 steps a second, six seconds) and printed the car's
