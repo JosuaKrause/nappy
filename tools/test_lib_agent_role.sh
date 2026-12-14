@@ -88,8 +88,7 @@ set -uo pipefail
 # A real uv without --quiet/--project can write its own diagnostic noise to stderr (a
 # VIRTUAL_ENV-does-not-match warning, a first-run "Creating virtual environment..." notice) --
 # this stub reproduces exactly that failure mode when either flag is missing, so a test capturing
-# combined stdout+stderr the way tools/land-prs.sh's own `agent_run gh pr view ... 2>&1` does would
-# see it and fail if agent_run ever stopped passing them.
+# combined stdout+stderr sees it and fails if agent_run ever stops passing them.
 has_quiet=0
 has_project=0
 for arg in "$@"; do
@@ -197,9 +196,9 @@ else
     fail "agent-identity.py run claude-orchestrator: rc=$real_rc: $real_out"
 fi
 
-# A caller that captures agent_run's combined stdout+stderr (tools/land-prs.sh's own
-# `agent_run gh pr view ... 2>&1`, parsed as JSON) must not see uv's own diagnostic noise mixed in
-# -- the stub uv reproduces that noise whenever --quiet/--project are missing from its own argv.
+# A caller that captures agent_run's combined stdout+stderr (tools/land-prs.sh, which matches a
+# merge's own output for words) must not see uv's own diagnostic noise mixed in -- the stub uv
+# reproduces that noise whenever --quiet/--project are missing from its own argv.
 checks=$((checks + 1))
 combined="$(bash -c '
     source "'"$root"'/tools/lib_agent_role.sh"
