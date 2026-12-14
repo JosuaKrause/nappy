@@ -30,7 +30,7 @@ Footprint: 10 files, 1.7 MB.
 
 Source revision: today's drawings, the crowd's cars, the shadows, the tiles and the scripts this one runs are the ones at
 `4b213fa46edcfafe26a3691418b489bbde3b44b6`; the two scripts are the ones beside this file, reachable through
-`refs/pull/PULL/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+`refs/pull/2235/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-blender-police-car-2026-12-14
