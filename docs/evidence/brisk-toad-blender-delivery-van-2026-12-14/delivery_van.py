@@ -28,6 +28,7 @@ DELIVERY = van.Van(
     roof="7d8a9a",
     ribs="6f7c8c",
     skirt="221f28",
+    glass="2f3742",
     rear_window="141419",
     headlamp="e8ddc8",
     tail_lamp="c4503c",

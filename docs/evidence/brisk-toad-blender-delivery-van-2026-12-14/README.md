@@ -52,7 +52,7 @@ Two runs into empty folders wrote the same pictures and numbers byte for byte. T
 
 ## The body, and what is the delivery van's own
 
-`van.py` has `build(van)`, which takes a van's length, width, height, axles, hood and paints and makes the hood, the
+`van.py` has `build(van)`, which takes a van's length, width, height, axles, hood, glass and paints and makes the hood, the
 windshield, the cab doors, the box, the ribbed roof, the two doors at the back, the mirrors, the lamps and the wheels.
 `on_side()` and `seam()` put a thing or a door's gap on one side, for what makes a van the one it is. `delivery_van.py`
 puts on the sliding door with the light along its top and its handle, the rail behind it, and the plain panels on the left.
@@ -71,6 +71,8 @@ ribs on the roof are those of the dark van at the left edge of `ice-cream-truck-
 - **The side is seen from above**, as the crowd's cars are: 35 pixels high where today's is 28, and the roof is the upper
   half of it. It is 46 long, as today's. It hides seven more rows of what stands behind it.
 - **It has a hood and a leaning windshield.** Today's side has them; today's front and diagonals are a box with a flat face.
+- **All the glass of the cab is dark**, in today's darkest glass color. Today's has a lighter glint in the door window; this
+  one has none.
 - **The sliding door is on its right side alone**, the side that shows as it heads east. The left has the cab door and two
   plain panels. Today's has the sliding door on both, and in the diagonals from the front and not from behind.
 - **All eight directions are pictures of their own**, for that door: a mirrored picture would be wrong in 50 to 83 of about
@@ -97,8 +99,8 @@ it is known by.
 - Better: it is one van from every side, and it is as tall beside a passer-by and a car as a van is. Today's side is
   hardly higher than the crowd's car beside it.
 - Better: it stands among the crowd's cars as one of them, with their line and their shadow.
-- Worse: from the side the doors and the window of the cab have about half the height of the picture, so the cab is a
-  smaller sign than today's.
+- Worse: from the side the doors and the window of the cab have about half the height of the picture, so the
+  cab's window is smaller than today's. The dark windshield beside it is what tells the front from the box.
 - Worse: the pale hubs of today's wheels are gone, since the crowd's cars have plain dark ones.
 - In the finest render a few short stray lines stand at the foot of the windshield and beside the lamps, a fault of
   Blender's line tool. At the game's size they cannot be made out.
@@ -108,6 +110,9 @@ it is known by.
 - A line round the roof and a second one under its edge: in the diagonals the two became a checkerboard.
 - Lamps that stand out from the nose: going east the far one showed over the hood as a yellow speck.
 - A plain roof with no ribs: from the side it read as a second wall.
+- The light blue-gray glass of the crowd's cars in the windshield: it is nearly this van's paint, so the cab did not read.
+- A lighter glint on the dark glass, in the windshield or in the door window: going east the windshield is a few pixels
+  wide, and the glint broke it up.
 
 ## Not tried
 

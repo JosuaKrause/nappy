@@ -46,6 +46,7 @@ class Van:
     roof: str
     ribs: str  # the three pressed lines along the roof
     skirt: str  # the sill along both sides, and the bumpers
+    glass: str  # the windshield and the windows of the cab doors
     rear_window: str
     headlamp: str
     tail_lamp: str
@@ -106,7 +107,7 @@ def build(van):
     root = bpy.data.objects.new("van", None)
     bpy.context.collection.objects.link(root)
     paint, roof = car.material("paint", van.paint), car.material("roof", van.roof)
-    glass, dark = car.material("glass", car.GLASS, flat=True), car.material("glass_dark", car.GLASS_DARK, flat=True)
+    glass, dark = car.material("glass", van.glass, flat=True), car.material("grille", car.GLASS_DARK, flat=True)
     tire, hub = car.material("tire", car.TYRE, flat=True), car.material("hub", car.HUB, flat=True)
     skirt, line = car.material("skirt", van.skirt, flat=True), car.material("line", car.LINE_INSIDE, flat=True)
     rear = car.material("rear_window", van.rear_window, flat=True)
@@ -170,7 +171,7 @@ def build(van):
         y = side * (half + 0.02)
         lean = (foot - top) / (high - 1.2 - van.hood)
         front = [(foot - 0.6 - lean * (z - van.hood), y, z) for z in (van.hood - 0.9, sash)]
-        car.pane("door_window", [(back + 1.0, y, van.hood - 0.9), *front, (back + 1.0, y, sash)], dark, root)
+        car.pane("door_window", [(back + 1.0, y, van.hood - 0.9), *front, (back + 1.0, y, sash)], glass, root)
         # The mirror stands off the door in front of its window.
         low, far = sorted((side * (half + 0.2), side * (half + 2.0)))
         car.box("mirror", (foot - 1.9, low, van.hood - 0.4), (foot - 0.4, far, van.hood + 2.4), tire, root, lined=False)
