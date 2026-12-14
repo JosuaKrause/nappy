@@ -1,6 +1,6 @@
 # golden-magpie — Does the mother walk, stop and run as she should, with both hands on the stroller? · 2026-12-14
 
-Run `tools/run.sh --seed 4242 --spawn arterial --parent mother --invincible`, which puts her on a busy street and lets nothing end the day. Walk her round in all eight directions, stop, turn back and forth, and run. She and the stroller are drawn from the models you said yes to; the escape still shows her as she was drawn before, with the bob, until she is modelled carrying the baby.
+Run `tools/run.sh --seed 4242 --spawn arterial --parent mother --invincible`, which puts her on a busy street and lets nothing end the day. Walk her round in all eight directions, stop, turn back and forth, and run. She and the stroller are drawn from the models, with the face you said yes to; the escape still shows her as she was drawn before, with the bob, until she is modelled carrying the baby.
 
 The question a run answers: does she move as she should, and do her hands stay on the bar, in a turn as well?
 
