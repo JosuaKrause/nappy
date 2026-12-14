@@ -89,8 +89,10 @@ func _test_what_stands_on_the_roof_sorts_with_the_building(t: TestRunner) -> voi
 		if child is Building.RoofObject:
 			standing.append(child)
 	t.check(standing.size() > 1, "the roof carries units to ask (%d)" % (standing.size() - 1))
+	t.check(standing.all(func(unit: Node2D) -> bool: return DrawnOrder.is_over(unit, building)),
+			"whatever stands on the roof is drawn over the roof")
 	t.check(standing.all(func(unit: Node2D) -> bool: return DrawnOrder.is_over(unit, behind)),
-			"whatever stands on the roof is over a figure behind the building")
+			"and over a figure behind the building")
 	t.check(standing.all(func(unit: Node2D) -> bool: return DrawnOrder.is_over(in_front, unit)),
 			"and under one in front of it, wherever on the roof its own foot is")
 	world.free()

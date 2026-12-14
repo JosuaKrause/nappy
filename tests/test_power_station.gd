@@ -414,7 +414,9 @@ func _test_the_yard_layer_is_tagged_scenery_as_it_enters_the_tree(t: TestRunner)
 	station.stand_on(Rect2i(), Vector2(96.0, 256.0), 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
 	station.dress_as_power_station(0, Vector2i.ZERO)
 	station.equip(null, null, null)
-	t.add_child(station)
+	var world := WorldContext.new()
+	t.add_child(world)
+	world.add_entity(station)
 	# The roof objects that enter beside it are counted as scenery by their class, so the layers
 	# with a tag to read are the others: the yard layer alone.
 	var tags_on_entry: Array = []
@@ -430,9 +432,6 @@ func _test_the_yard_layer_is_tagged_scenery_as_it_enters_the_tree(t: TestRunner)
 	# The yard is ground behind a fence: whatever reaches over its edge from the street stays in sight.
 	var yards := station.get_children().filter(func(child: Node) -> bool:
 			return child.has_meta(FrameTiming.DRAW_KIND_META))
-	var entity := Node2D.new()
-	DrawLayer.draw_on(entity, DrawLayer.Layer.ENTITIES)
-	t.check(yards.size() == 1 and DrawnOrder.z_of(yards[0]) < DrawnOrder.z_of(entity),
-			"and the yard lies under every entity, wherever the station stands")
-	entity.free()
-	station.free()
+	t.check(yards.size() == 1 and DrawnOrder.z_of(yards[0]) < DrawnOrder.z_of(station),
+			"and the yard lies under every entity, where the station stands among them")
+	world.free()

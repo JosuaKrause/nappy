@@ -16,12 +16,15 @@ static func z_of(node: CanvasItem) -> int:
 	return z
 
 ## Whether `upper` is drawn over `lower`. At the same z the two are asked as what they sort as: the
-## child of the y-sorted layer each is or stands on.
+## child of the y-sorted layer each is or stands on. Two that sort as one are drawn as the tree lists
+## them, a child after its parent.
 static func is_over(upper: Node2D, lower: Node2D) -> bool:
 	if z_of(upper) != z_of(lower):
 		return z_of(upper) > z_of(lower)
 	var above := _sorted_as(upper)
 	var below := _sorted_as(lower)
+	if above == below:
+		return upper.is_greater_than(lower)
 	if not is_equal_approx(above.global_position.y, below.global_position.y):
 		return above.global_position.y > below.global_position.y
 	return above.is_greater_than(below)
