@@ -138,17 +138,16 @@ sidewalk. The first pass's sheet `across-the-street.png` shows only the walk alo
 ## Tall windows
 
 Three buildings in ten have windows that reach lower than the burnt one, so the first pass left a clean pale sill under each
-fire. They have a burning window of their own now, with the same fire in it (`tall-windows.png`). The building found burnt on the next
-day has the one burnt window for all styles, so a tall window that burned is found shorter. Shuttered windows are covered by the
-plain one.
+fire. They have a burning window of their own now, with the same fire in it (`tall-windows.png`), and in the game a burnt one of
+their own for the next day (`art/buildings/window_tall_burnt.svg`). Shuttered windows are covered by the plain one.
 
 ## Past the end of the front
 
 `docs/EVENTS.md` says of this fire that its flames stay inside the burning building, never on a neighbor's tile. They do; the
 smoke on them does not quite. The last window's puff reaches 5 pixels past the wall, where a big flame there reached 12, and the
 smoke over the wall up to 11 near its top, where it is faint. On a front of two tiles the roof fire's own smoke passes the
-end by 20, and by 4 on three. Cutting it off would give it a straight edge. So the rule would
-say flames and not smoke.
+end by 20, and by 4 on three. Cutting it off would give it a straight edge. So the rule
+says flames and not smoke.
 
 ## What has to move with it
 
@@ -272,6 +271,7 @@ is no larger than the steps inside the loop for the flames, and within 2 percent
 
 ## Not tried
 
-- The fire on a phone. In a run of the game it is in `docs/evidence/@@SLUG@@/`.
-- A fire escape before the flames, a front partly covered by another building, the industrial door.
+- The fire on a phone. In a run of the game it is in `docs/evidence/crisp-toad-fire-in-game-2026-12-14/`.
+- A fire escape before the flames, a front partly covered by another building, the industrial door: these are in the game
+  and not in the pictures here.
 - The stairwell fire of the last night, which draws the same flame picture as today's street fire and would stay as it is.
