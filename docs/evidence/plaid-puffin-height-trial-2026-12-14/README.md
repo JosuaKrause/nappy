@@ -91,7 +91,41 @@ the places where the order differs included (`street.gd`, `--shots`):
 
 ## The cost
 
-The numbers are being taken.
+The crowded avenue (80 people, 8 cars, 2 buildings, 102 things), everybody walking. Every way in turn, 4 rounds of 240
+frames, twice; the software browser 3 rounds of 40 frames, twice. Each figure is the middle of the rounds' middles,
+with the lowest and highest round for a frame. Other programs kept the machine busy, so a frame's time spreads by
+half; read a difference within the spread as none.
+
+| Way | draws | moving, ms | drawing (CPU), ms | a frame on the desktop, ms | a frame in Chrome on the same card, ms | a frame in Chrome drawn in software, ms | textures, MB |
+|---|---|---|---|---|---|---|---|
+| `sorted` (today) | 22 | 0.20 | 1.22 | 7.2 (4.5 to 10.0) | 6.4 (5.9 to 10.1) | 73 (64 to 77) | 16.0 |
+| `slices` | 23 | 0.18 | 1.14 | 6.4 (5.3 to 8.4) | 8.2 (5.7 to 11.9) | 74 (70 to 78) | 16.0 |
+| `shader` | 31 | 0.25 | 1.93 | 6.8 (6.0 to 12.0) | 6.7 (6.1 to 11.9) | 80 (65 to 86) | 23.1 |
+| `depth` | 16 | 1.06 | 1.19 | 8.3 (7.0 to 11.2) | 7.8 (7.4 to 13.0) | 116 (103 to 129) | 16.0 |
+| `depth-hard` | 9 | 0.50 | 1.07 | 7.2 (4.8 to 10.6) | 8.4 (6.4 to 13.0) | 88 (85 to 98) | 16.0 |
+| `sorted-one` | 2 | 0.21 | 1.13 | 7.1 (5.3 to 10.5) | 6.2 (5.6 to 11.0) | 71 (66 to 75) | 47.4 |
+| `shader-one` | 9 | 0.27 | 1.95 | 7.3 (5.9 to 11.5) | 6.6 (5.5 to 10.6) | 81 (73 to 88) | 54.4 |
+| `depth-one` | 8 | 0.91 | 1.11 | 7.5 (6.0 to 12.6) | 7.7 (7.1 to 14.3) | 114 (82 to 130) | 47.4 |
+
+"Moving" is the script's time to bring everything to its new place: 1.3 ms for `depth` in the browser against 0.2 for today,
+since the far things are sorted first for their soft edges and every card is written out again. "Drawing" is the
+engine's own CPU time; in the browser it is 0.2 to 0.4 ms for every way. `numbers/` has every round, and the avenue as
+the game had it (12 people, 17 draws today).
+
+What the numbers do not say:
+- **Nothing here is a phone.** The browser drawn in software is the nearest to a weak graphics card, and it is not
+  one: it says only that 3D's second pass and the shader's second picture are more pixels to fill.
+- **The rig is cheaper than the game.** Its avenue takes 22 draws where the game's own count on that street is over 300,
+  as the ground is one photograph and no events, marks or meters are drawn. So the rig tells the ways apart, and not
+  what share of a real frame they are. The 3D way saves 6 draws here; what it would save in the game is not measured.
+- The textures include the car's height picture (1 MB) for every way, today's too. The depth and color buffers of
+  the 3D view are not in the engine's count; by size they are about 7 MB at 1280 by 720.
+
+**The download.** The web engine is built without 3D. All its left-out parts together save 2,901,797 bytes of the
+compressed engine, from 10,054,758 to 7,159,098 (the record breezy-tapir). The `depth` ways need one of them back
+(`disable_3d` in `tools/web-template/profile.args`; 3D physics, navigation and headsets can stay out), so they cost
+the player at most 2.9 MB more. That is a bound from the record: no engine was built. The other ways need nothing.
+The trial's own web export used the engine's stock template.
 
 ## Run it again
 
