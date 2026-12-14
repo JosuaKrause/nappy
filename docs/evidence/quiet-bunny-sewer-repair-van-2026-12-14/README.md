@@ -22,7 +22,7 @@ the game's dusk light multiplied over the finished scene. The cable and the powe
   `numbers.json`: what was measured.
 - `sewer_van.blend`: the scene.
 
-Footprint: 10 files, 1.4 MB.
+Footprint: 11 files, 2.3 MB.
 
 ## Making it again
 
@@ -43,7 +43,8 @@ uv run python $HERE/compose.py --renders "$SCRATCH/renders" --today "$SCRATCH/to
 ```
 
 Two runs of the last two commands into empty folders wrote the same pictures and numbers byte for byte. The `.blend` and the
-passes Blender leaves in the folders `passes/` carry a date and differ. Blender prints that the line tool's strokes are
+passes Blender leaves in the folders `passes/` carry a date and differ. The `.blend` here is packed
+again with `zstd -19` for its size, and Blender opens it as it is. Blender prints that the line tool's strokes are
 empty; no line of it is used.
 
 ## The model
