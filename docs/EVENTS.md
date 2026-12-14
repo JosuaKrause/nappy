@@ -1096,13 +1096,11 @@ zebra she is waiting at on a street whose traffic gives way, and at a red light,
 `Crowd._give_way_at_junctions()` stops the crowd's cars (`EventCarDriving._room_to_its_line()`,
 asking the same `GiveWay` rules the crowd's cars do).
 For a zebra on the far side of a junction it holds at the junction's entry line, where a red light
-stops it: nothing enters a box it cannot leave, and the crossing traffic cannot see a patrol car's
-body to wait for it. That is decided before its nose reaches the box, from `Tuning.CAR_JUNCTION_SIGHT`
+stops it: nothing enters a box it cannot leave, and a patrol car standing in it holds up the crossing street (the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). That is decided before its nose reaches the box, from `Tuning.CAR_JUNCTION_SIGHT`
 (200px) short of it, with her waiting at either tile of that zebra — within
 `GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of it and half a street across from the car's lane — however
-far that is in a straight line. A car whose nose is already in the box when she waits there, off its
-lane, drives on until it is out of the box rather than standing in it; one she stands in the lane of
-stays standing for her. **And the investigating car never stops in a box**: one that
+far that is in a straight line; only a car whose nose is already in the box, committed, stands
+short of the zebra's paint instead. **And the investigating car never stops in a box**: one that
 notices her with any part of its body on a junction's tiles drives on until it is clear of the box,
 and stops there (`EventInvestigation._stands_in_a_junction()`).
 **A car leaving does not vanish beside her**: an investigating car that stopped for her, once its

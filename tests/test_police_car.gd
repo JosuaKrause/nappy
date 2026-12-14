@@ -32,8 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_it_gives_way_at_a_zebra_she_waits_at(t)
 	_test_it_stops_at_a_red_light(t)
 	_test_a_far_zebra_holds_it_out_of_the_box(t)
-	_test_a_car_already_in_the_box_clears_it_when_she_waits_at_the_far_zebra(t)
-	_test_a_car_in_the_box_stands_while_she_stands_in_its_lane_at_the_far_zebra(t)
+	_test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t)
 
 # ------------------------------------------------------------------ the rig ---
 
@@ -872,61 +871,42 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 	t.check(cases == 24, "every case ran (%d of 24; the furthest nose %.1fpx from the box)"
 			% [cases, worst])
 
-## **A car whose nose is already in the box clears it** while she waits at the zebra on the box's far
-## side, beside its lane on the sidewalk (96px out), rather than standing inside the box short of
-## that paint where the crossing traffic drives through it. Driving east and west, on the mocked
-## junction (`OneBoxStreet`): its tail ends past the box's far edge and it never moved back.
-func _test_a_car_already_in_the_box_clears_it_when_she_waits_at_the_far_zebra(t: TestRunner) -> void:
+## **A driving car with its nose in the box strikes her on the far zebra only after its whole horn**:
+## the patrol drives east or west with its nose 60px into the box, and she walks at her own pace over
+## the far zebra from the sidewalk 97px off its lane, stopping in the lane. Driving on out of the box over that zebra
+## (a car with no line for it) strikes her well inside the horn's warning; the car as it is stops short
+## of the paint, and nobody is struck at all. Each direction drives
+## its own lane of the mocked junction (`OneBoxStreet.lane_y()`).
+func _test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t: TestRunner) -> void:
 	var map := OneBoxStreet.new()
 	var tile := float(Tuning.TILE_SIZE)
 	for direction: float in [1.0, -1.0]:
 		var near := _box_near_edge(direction)
-		var start := Vector2(near + direction * 40.0, OneBoxStreet.lane_y()) \
+		var lane_y := OneBoxStreet.lane_y(direction)
+		var start := Vector2(near + direction * 60.0, lane_y) \
 				- Vector2(direction * _patrol().ground_shape().reach(), 0.0)
 		var route := PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)])
 		var car_where := WhereSheIs.nowhere()
 		var car := _car(t, _patrol(), route, map, car_where)
-		var player := _her(t, Vector2((_far_zebra_tile(direction) + 0.5) * tile,
-				OneBoxStreet.lane_y() - 96.0), Vector2.UP)
-		var went_back := false
-		var last := start.x * direction
+		_already_driving(car)
+		var player := _her(t, Vector2((_far_zebra_tile(direction) + 0.5) * tile, lane_y - 97.0),
+				Vector2.DOWN)
+		var warned_at := -1.0
+		var struck_at := -1.0
 		for i in int(6.0 / STEP):
 			_drive(car, car_where, player)
-			went_back = went_back or car.global_position.x * direction < last - 0.001
-			last = car.global_position.x * direction
-		var tail := (car.global_position.x - near) * direction - car.ground_shape().reach()
+			if player.global_position.y < lane_y:
+				player.move_and_collide(Vector2.DOWN * Tuning.WALK_SPEED * STEP)
+			var now := float(i) * STEP
+			if warned_at < 0.0 and car.closes_on(player.global_position):
+				warned_at = now
+			if struck_at < 0.0 and car.is_lethal_at(player.global_position):
+				struck_at = now
 		var what := "east" if direction > 0.0 else "west"
-		t.check(tail >= float(Tuning.STREET_WIDTH) * tile,
-				"driving %s with her at the far kerb it drives out of the box (tail %.0fpx in, box %.0fpx)"
-				% [what, tail, float(Tuning.STREET_WIDTH) * tile])
-		t.check(not went_back, "driving %s it never moved back" % what)
-		player.free()
-		car.free()
-
-## **It never drives out through her**: with her standing in its lane on the far zebra the same car
-## holds where it is, in the box, and strikes nobody, since a car that stands drives at nobody; the
-## car's body check and its standing for her are not the line the case above removed.
-func _test_a_car_in_the_box_stands_while_she_stands_in_its_lane_at_the_far_zebra(t: TestRunner) -> void:
-	var map := OneBoxStreet.new()
-	var tile := float(Tuning.TILE_SIZE)
-	for direction: float in [1.0, -1.0]:
-		var near := _box_near_edge(direction)
-		var start := Vector2(near + direction * 40.0, OneBoxStreet.lane_y()) \
-				- Vector2(direction * _patrol().ground_shape().reach(), 0.0)
-		var route := PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)])
-		var car_where := WhereSheIs.nowhere()
-		var car := _car(t, _patrol(), route, map, car_where)
-		var player := _her(t, Vector2((_far_zebra_tile(direction) + 0.5) * tile,
-				OneBoxStreet.lane_y()), Vector2.UP)
-		var struck := false
-		for i in int(6.0 / STEP):
-			_drive(car, car_where, player)
-			struck = struck or car.is_lethal_at(player.global_position)
-		var what := "east" if direction > 0.0 else "west"
-		t.check(car.global_position.is_equal_approx(start),
-				"driving %s with her in its lane at the far zebra it holds in the box (moved %.1fpx)"
-				% [what, (car.global_position - start).length()])
-		t.check(not struck, "driving %s it never strikes her standing in its lane" % what)
+		t.check(struck_at < 0.0 or (warned_at >= 0.0
+				and struck_at - warned_at >= Tuning.required_horn_time()),
+				"driving %s with its nose in the box and her walking over the far zebra, struck %.2fs after the horn began (needs %.2fs, or no strike)"
+				% [what, struck_at - warned_at, Tuning.required_horn_time()])
 		player.free()
 		car.free()
 

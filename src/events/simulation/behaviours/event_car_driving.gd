@@ -262,10 +262,6 @@ func will_strike(her: Vector2) -> bool:
 ##   and that is decided from `Tuning.CAR_JUNCTION_SIGHT` short of the box, wherever she waits along
 ##   that zebra, rather than from the zebra's own sight circle.
 ##
-## **A car whose nose is already in the box when she waits at the far zebra has no line**: it clears
-## the box (`INF`) instead of standing in it, and asks again once it is out. Her standing in its
-## own lane ahead still holds it, as the body check does (`check()`).
-##
 ## Only on its route and along a street's own axis, which is every route a patrol drives, and only
 ## on a map laid out on the street lattice (`WorldMap.has_street_lattice()`).
 func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
@@ -295,7 +291,8 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	# **The zebra on the far side of the box ahead is decided at the box's entry line**, wherever
 	# she is along it rather than within a sight circle: decided any later, the nose is already in
 	# the box and the car would stand there, short of that zebra — and nothing enters a box it
-	# cannot leave (the **crowd-traffic** skill), least of all a car the crossing traffic cannot see.
+	# cannot leave (the **crowd-traffic** skill): the crowd's cars on the crossing street stop short of a
+	# standing event car in their lane, so a car standing in the box holds that street up.
 	# So from `CAR_JUNCTION_SIGHT` out, with her waiting at either tile of that zebra, it holds at the
 	# box's entry line, where a red light stops it.
 	if gives_way and within_sight_of_the_box \
@@ -307,16 +304,14 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 		var edge := GiveWay.zebra_edge_ahead(_map, at, vertical, direction, _where.at())
 		if edge < INF:
 			var to_the_paint := (edge - along) * direction
-			# A zebra on the far side of the box would stand the car inside the box, where the
-			# crossing traffic — which cannot see a patrol car's body — drives through it. Short of
-			# the box it holds at the box's entry line instead. **With its nose already in the box
-			# it has no line for that zebra**: it drives on until it is out, since a car standing
-			# inside the box is what the box rule forbids, and the next line is asked afresh from
-			# the far side. It never drives into her to do it: a car she stands in the lane of
-			# stays standing for her (`check()`), whatever line it has.
-			if GiveWay.lies_past_the_box(edge, near, direction):
-				if to_the_box >= 0.0:
-					room = minf(room, box_line)
+			# A zebra on the far side of the box ahead would stand the car inside the box, where the
+			# crossing traffic stops short of it and waits (`CarStrategy.road_before_a_figure()`), so
+			# the crossing street is held up for as long as she waits; it holds at the box's entry
+			# line instead. A car whose nose is already in the box has committed, and stands short
+			# of the paint: driving on out of the box would take a driving car over the zebra she
+			# waits at, which is a strike if she walks out in front of it (`will_strike()`).
+			if to_the_box >= 0.0 and GiveWay.lies_past_the_box(edge, near, direction):
+				room = minf(room, box_line)
 			elif to_the_paint - nose >= 0.0:
 				room = minf(room, GiveWay.stop_line(to_the_paint))
 	return room

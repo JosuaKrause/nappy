@@ -1,7 +1,8 @@
 extends WorldMap
-## One east-west lane across one junction box, ordinary traffic, a zebra on each side of the box:
+## One east-west street across one junction box, ordinary traffic, a zebra on each side of the box:
 ## the street lattice a car that drives asks about as it gives way (`EventCarDriving`,
-## `GiveWay`), answered for that one lane and nothing else. Open ground everywhere else, so no
+## `GiveWay`), answered for that one street and nothing else; each direction has its own lane, the
+## row `CrowdLanes.road_lane()` gives it. Open ground everywhere else, so no
 ## generated map and no seed stands behind a case that hands it to `EventInstance.setup()`.
 ##
 ## The answers are the ones `StreetMap.full()` gives for such a lane, read off it: the lattice is
@@ -11,17 +12,17 @@ extends WorldMap
 ## The index of the one junction box (the crossing corridor `GiveWay.box_index()` counts).
 const BOX := 1
 
-## The tile row of the lane: the first road row of the east-west street's corridor.
-static func lane_row() -> int:
-	return CityMap.period() + Tuning.SIDEWALK_WIDTH
+## The tile row of the lane a car travelling `direction` along the street drives in.
+static func lane_row(direction: float) -> int:
+	return CityMap.period() + CrowdLanes.road_lane(false, direction)
 
 ## The world coordinate of the box's low edge along the lane.
 static func box_low() -> float:
 	return float(BOX * CityMap.period() * Tuning.TILE_SIZE)
 
-## The world y of the lane's centre.
-static func lane_y() -> float:
-	return (float(lane_row()) + 0.5) * Tuning.TILE_SIZE
+## The world y of the centre of the lane a car travelling `direction` drives in.
+static func lane_y(direction: float) -> float:
+	return (float(lane_row(direction)) + 0.5) * Tuning.TILE_SIZE
 
 ## Overrides WorldMap.has_street_lattice.
 func has_street_lattice() -> bool:
