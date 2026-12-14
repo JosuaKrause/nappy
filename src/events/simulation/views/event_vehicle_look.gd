@@ -7,7 +7,7 @@ extends EventLook
 ## The pictures of the model this vehicle is drawn from, null for one drawn another way.
 var _modelled: ModelledVehicle
 
-## Overrides EventLook._init.
+## Handed, as its event is set up, what every look is handed.
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
 		skip_draw: bool, drawn_view: DrawnView) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
