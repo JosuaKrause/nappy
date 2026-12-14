@@ -880,13 +880,15 @@ const _CUTTING_BODY := "burst_water_main"
 ## the swing and the two other calm areas need is closed (`CityMap.close_streets()`, the game's own
 ## writer), the area the day spoils is the one she used, the clean one is reached by those streets
 ## alone, and a scar stands across the middle of a street only the clean area's walk uses
-## (`_CUTTING_BODY`; the last of them the walk records, since
-## a body across a street beside the park leaves the park's own edge to walk in by). The guards say
-## the case is live: that body alone cuts the clean area off and leaves the spoiled one reached, so
-## the check fails when the scar is stood regardless.
+## (`_CUTTING_BODY`; the last of them the walk records: on this drawn city the first of them lies
+## beside the park, where a body across the street leaves the park's own edge to walk in by, so it
+## cuts nothing and the guards below fail). The day is planned with the mast sites of the drawn
+## city (`_sites_of()`, six of them), as the game plans it, so the masts stand among the bodies the
+## final reach check reads. The guards say the case is live: that body alone cuts the clean area off
+## and leaves the spoiled one reached, so the check fails when the scar is stood regardless.
 func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) -> void:
 	var map := _the_choice_city()
-	var sites: Array[MastSites.Site] = []
+	var sites := _sites_of(map)
 	var day := ResistanceSteps.swing_day()
 	var target := NarrowTargetPool.tiles(ResistanceSteps.narrow_target_on(day), map, null)
 	var park := CityGenerator.swing_park(map)
