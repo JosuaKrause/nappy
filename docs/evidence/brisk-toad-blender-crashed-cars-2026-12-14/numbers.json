@@ -1,0 +1,152 @@
+{
+ "canvas, today": {
+  "crashed_car": [
+   80,
+   38
+  ],
+  "crashed_car_vertical": [
+   40,
+   84
+  ],
+  "burnt_out_car": [
+   48,
+   28
+  ],
+  "burnt_out_car_vertical": [
+   30,
+   46
+  ]
+ },
+ "canvas, new": {
+  "crashed_car": [
+   80,
+   44
+  ],
+  "crashed_car_vertical": [
+   40,
+   84
+  ],
+  "burnt_out_car, shut": [
+   48,
+   32
+  ],
+  "burnt_out_car, hood": [
+   48,
+   32
+  ],
+  "burnt_out_car, rusted": [
+   48,
+   32
+  ],
+  "burnt_out_car, trunk": [
+   48,
+   32
+  ],
+  "burnt_out_car_vertical, shut": [
+   30,
+   46
+  ],
+  "burnt_out_car_vertical, hood": [
+   30,
+   46
+  ],
+  "burnt_out_car_vertical, rusted": [
+   30,
+   46
+  ],
+  "burnt_out_car_vertical, trunk": [
+   30,
+   46
+  ]
+ },
+ "size of the drawing, today": {
+  "crashed_car": [
+   76,
+   36
+  ],
+  "crashed_car_vertical": [
+   38,
+   71
+  ],
+  "burnt_out_car": [
+   45,
+   24
+  ],
+  "burnt_out_car_vertical": [
+   30,
+   38
+  ]
+ },
+ "size of the drawing, new": {
+  "crashed_car": [
+   80,
+   36
+  ],
+  "crashed_car_vertical": [
+   38,
+   55
+  ],
+  "burnt_out_car, shut": [
+   46,
+   26
+  ],
+  "burnt_out_car, hood": [
+   48,
+   28
+  ],
+  "burnt_out_car, rusted": [
+   46,
+   26
+  ],
+  "burnt_out_car, trunk": [
+   46,
+   28
+  ],
+  "burnt_out_car_vertical, shut": [
+   26,
+   35
+  ],
+  "burnt_out_car_vertical, hood": [
+   27,
+   36
+  ],
+  "burnt_out_car_vertical, rusted": [
+   25,
+   36
+  ],
+  "burnt_out_car_vertical, trunk": [
+   28,
+   35
+  ]
+ },
+ "pictures and KiB": {
+  "the crash, today": [
+   2,
+   25
+  ],
+  "the crash, new, without steam": [
+   2,
+   27
+  ],
+  "its steam": [
+   4,
+   54
+  ],
+  "its long shadows": [
+   2,
+   40
+  ],
+  "a wreck, today": [
+   2,
+   11
+  ],
+  "four wrecks, new": [
+   8,
+   46
+  ],
+  "their long shadows": [
+   8,
+   34
+  ]
+ }
+}
