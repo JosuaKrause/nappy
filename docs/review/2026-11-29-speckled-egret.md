@@ -6,7 +6,7 @@ takes a screenshot burst out of the same run; `tools/run.sh` plays it with the s
 walk script, `--invincible` to wait as long as you like). The walks are the ones the evidence under
 `docs/evidence/speckled-egret-signs-2026-11-29/` was taken with (its README names each frame):
 
-- The chalk mark with its "?" (day 6, the mark in the alley south of her): `tools/shot.sh out.png 13 --seed 4242 --day 6 --invincible --walk 0.4@180@8p --press snapshot_burst 0.2 --quit-when-still 2`
+- The chalk mark with its "?" (day 6, the mark in the alley south of her): `tools/shot.sh out.png 3.2 --seed 4242 --day 6 --invincible --walk 1.2s5p`
 - Walking wide of a noise, the sound lines beside the thing under the amber caret (day 3, west; the pigeons first): `tools/shot.sh out.png 14 --seed 4242 --day 3 --invincible --force construction 1 --walk 12@270@ --press snapshot_burst 0.3 --quit-when-still 2`
 - The turn-back bubble against a road closure, pressed from the junction box after a walk out of a side street the day has sealed, the U-turn arrow back along the street she walked before the side street (seed 16, day 1, west along the doorstep street, north into the side street to the skip, back out and south into the roadworks' fence): `tools/shot.sh out.png 16 --seed 16 --invincible --walk 1.2@160@8.25@270@3.0@0@3.6@180@ --press snapshot_burst 13.4 --quit-when-still 2`
 - The turn-back bubble against seed 4242's day-1 roadworks, pressed from the junction box with no street walked that the day has not shut, the barrier's picture and no arrow: `tools/shot.sh out.png 22 --seed 4242 --invincible --walk 1.2@160@14@90@5@270@ --press snapshot_burst 14.4 --quit-when-still 2`
@@ -23,8 +23,8 @@ walk script, `--invincible` to wait as long as you like). The walks are the ones
   The first two were captured; the last two are the walks a headless sweep found, and their burst's start is a guess to be moved by a few seconds until the bubble is in the frames. The bubble stays up on the junction box's corner square and the stripes, and comes down on the far sidewalk.
 - A bubble with no sign in the wider frame (day 1, the park tree as play starts): `tools/shot.sh out.png 8 --seed 4242 --invincible --walk 4@90@ --press snapshot_burst 1 --quit-when-still 2`
 
-**Where to look.** The "?" beside the crossed circle in the ink of the cloud's outline: does it read as
-an invitation to go and see the mark on the alley's floor, and does the crossed circle in ink match the
+**Where to look.** The "?" beside the paper boat in the ink of the cloud's outline: does it read as
+an invitation to go and see the mark on the alley's floor, and does the boat in ink match the
 chalk one on the ground? The three amber arcs beside the pigeon: do they read as a noise, in the
 amber of the caret over the thing in the street? And the other bubbles, whose pictures keep their
 size in a cloud ten pixels wider: do they sit well in it, or does the wider cloud cover too much of the
