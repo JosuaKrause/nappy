@@ -2971,7 +2971,8 @@ Top-down camera with a fake vertical extrusion:
   the cue standing 34px out from the pram), the thought bubble over her, and a figure standing for
   its warning. The screen-edge badges and the HUD are not in the world at all. The caret over a crowd
   member or an event is drawn with its thing: it is 30px wide, so over a thing at a tile's centre it
-  ends at the lot's edge.
+  ends at the lot's edge, and over somebody right beside a wall its outer few pixels go behind the
+  corner with their shoulder.
 
   **What stands on a roof is a child of its building**, at its foot in the building's own coordinates
   (`Building.RoofObject`, `Building.StationStack`), so it is drawn over the roof's cells and sorts with
