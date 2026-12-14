@@ -54,8 +54,9 @@ and pedestrian from their own evidence folders (`--evidence` says where those ar
 
 - The arms of today's are too long, and the legs bend twice (PLAYTEST-42): her arm is 0.30 of her
   height long; each leg has one knee and each arm one elbow.
-- The arms of the model before were too long, so that they seemed to sag: they were a quarter longer. Now
-  they run to the bar with the elbow bent 52 degrees standing, 53 to 66 walking and 68 to 76 running.
+- The arms of the model before were too long, so that they seemed to sag (inbox #2219 in
+  sandy-ibis): they were a quarter longer. Now they run to the bar with the elbow bent 52 degrees standing,
+  53 to 66 walking and 68 to 76 running.
 - The hands connect with the stroller (PLAYTEST-65): the middle of each hand is 0.0 pixels off the bar in
   every picture and direction, and `mother.py` stops at half a pixel.
 - Feet and wheels at one height (PLAYTEST-65): from the side the near wheels stand about 2 pixels under the
@@ -81,7 +82,7 @@ and pedestrian from their own evidence folders (`--evidence` says where those ar
 - **She and the stroller stand in one scene before one camera** that looks down 25 degrees, and are written
   as two pictures, as the game draws them. Where a hand closes round the bar it is in front of it, so the
   stroller's picture has a gap there in the views where the game draws the stroller over her.
-- **She has eight views and nothing of her is mirrored**, because her haircut is one-sided and the light on
+- **She has eight views and nothing of her is mirrored** (inbox #2222 in sandy-ibis), because her haircut is one-sided and the light on
   her comes from one side. The arm and the leg away from the camera are the darker ones.
 - **The stroller has five views and is mirrored to the west.** It and the baby are the same on both sides and
   its light comes from the front. `mother.py` renders it to the west too: at the game's size it differs from
