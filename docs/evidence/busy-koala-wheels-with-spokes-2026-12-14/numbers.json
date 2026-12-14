@@ -1,0 +1,130 @@
+{
+ "rates": {
+  "60 pixels a second": {
+   "drawn again today, times a second": 7.5,
+   "the longest wait between two, ms": 233,
+   "drawn again and the wheels a step on, times a second": 7.5,
+   "the longest wait between two steps, ms": 133,
+   "turns of the wheel a second, drawn": 0.5,
+   "and of a real one": 1.99,
+   "most steps on one tick": 1
+  },
+  "74 pixels a second": {
+   "drawn again today, times a second": 18.5,
+   "the longest wait between two, ms": 167,
+   "drawn again and the wheels a step on, times a second": 9.2,
+   "the longest wait between two steps, ms": 133,
+   "turns of the wheel a second, drawn": 0.62,
+   "and of a real one": 2.45,
+   "most steps on one tick": 1
+  },
+  "130 pixels a second": {
+   "drawn again today, times a second": 16.2,
+   "the longest wait between two, ms": 133,
+   "drawn again and the wheels a step on, times a second": 16.2,
+   "the longest wait between two steps, ms": 67,
+   "turns of the wheel a second, drawn": 1.08,
+   "and of a real one": 4.31,
+   "most steps on one tick": 1
+  },
+  "185 pixels a second": {
+   "drawn again today, times a second": 21.9,
+   "the longest wait between two, ms": 100,
+   "drawn again and the wheels a step on, times a second": 23.1,
+   "the longest wait between two steps, ms": 67,
+   "turns of the wheel a second, drawn": 1.54,
+   "and of a real one": 6.13,
+   "most steps on one tick": 1
+  }
+ },
+ "cost": {
+  "the crowd's cars": {
+   "today": {
+    "pictures": 5,
+    "KiB, trimmed": 11.7
+   },
+   "turning": {
+    "pictures": 11,
+    "KiB, trimmed": 22.1
+   }
+  },
+  "the police car": {
+   "today": {
+    "pictures": 8,
+    "KiB, trimmed": 15.9
+   },
+   "turning": {
+    "pictures": 20,
+    "KiB, trimmed": 35.3
+   }
+  },
+  "the police car, its west mirrored": {
+   "today": {
+    "pictures": 5,
+    "KiB, trimmed": 10.5
+   },
+   "turning": {
+    "pictures": 11,
+    "KiB, trimmed": 20.0
+   }
+  }
+ },
+ "the road through a solid pixel over a tire once the body rises, in percent at most": {
+  "before": 7.4,
+  "now": 7.9
+ },
+ "the cars": {
+  "car": {
+   "furthest from the installed, of 255": {
+    "side body": 6.6,
+    "side trim": 0.6,
+    "front_diagonal body": 0.5,
+    "front_diagonal trim": 0.6,
+    "front body": 0.5,
+    "front trim": 0.7,
+    "back_diagonal body": 22.2,
+    "back_diagonal trim": 0.6,
+    "back body": 0.5,
+    "back trim": 0.6
+   },
+   "the tires go in by": 1.05,
+   "and down by": 0.88
+  },
+  "police_car": {
+   "the tires go in by": 1.05,
+   "and down by": 0.88
+  },
+  "delivery_van": {
+   "the tires go in by": 0.75,
+   "and down by": 0.63
+  },
+  "fire_truck": {
+   "the tires go in by": 0.75,
+   "and down by": 0.63
+  }
+ },
+ "driving.webp": {
+  "the crowd's car in a turn": 59.7,
+  "the police car": 73.8,
+  "the slowest of the crowd": 126.6,
+  "the fastest of the crowd": 189.9
+ },
+ "street-new.webp": {
+  "pixels a second, lane by lane": [
+   185.0,
+   74.0,
+   130.0
+  ]
+ },
+ "street-today.webp": {
+  "pixels a second, lane by lane": [
+   185.0,
+   74.0,
+   130.0
+  ]
+ },
+ "corner.webp": {
+  "pixels a second": 59.8,
+  "the turn's radius": 48.0
+ }
+}
