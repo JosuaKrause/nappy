@@ -4,9 +4,10 @@ Evidence for the queue entries quiet-puffin ("The people who chase her run") and
 police walk the library's walk"), the policeman's part of both.
 
 **Claim.** Wherever the game drew a policeman on foot it draws the man modelled in Blender: standing, with
-his palm raised, running, reaching for her, walking, and holding a passer-by, with his own long shadow. In the
-same scene at the same seed the run logs before and after hold the same lines at the same times, so he is sent,
-notices, runs, gives up, catches and walks off when he did. With two of him on the street no change in
+his palm raised, running, reaching for her, walking, and holding a passer-by, with his own long shadow. In four
+scenes at the same seed the run logs before and after hold the same lines at the same times, so he is sent,
+notices, runs, gives up, catches and walks off when he did; in the fifth he and the thief start 11 px further
+out. Nothing of him, his shadow included, is in view on the frame he is made. With two of him on the street no change in
 the time of a frame could be measured.
 
 **Limits.** The times are one desktop computer that was running other work; no phone and no browser was
@@ -14,12 +15,17 @@ measured. Two officers are the most the game shows at once, so more than two wer
 drawn under a virtual display by the computer's own graphics card.
 
 **What it was made from.** Before: commit `272b8ea58767db70a09a6f8cb0fcf28eaf87cfce` of `main`. After: commit
-`31fb36075d0805a0b2dee70de4056a7486fb04b7`, which stays reachable as part of `refs/pull/2263/head`.
+`31fb36075d0805a0b2dee70de4056a7486fb04b7` for `chase.webp`, `caught.webp`, `van.webp`, `park.webp`, `poses.png`
+and the costs, and `8b70edbbd64fe4ef5087d079a26df18ee4b07bae` for `thief.webp`, `lost.png` and "Where he starts"; the
+run logs of the first four scenes are the same on both. Each stays reachable as part of `refs/pull/2263/head`.
 
 ## What is in the folder
 
 - `chase.webp`, `caught.webp`, `van.webp`, `park.webp`, `thief.webp`: before on the left, after on the right,
   the same moment of the same run, at the size on screen and at the game's speed.
+- `lost.png`: the lost day after `caught`, its policeman in color: on the left at
+  `63a2cc40f5897f7f7c76715332df72dc4ba06e7f`, with his old oval between his feet, on the right without it. Four
+  times the size on screen.
 - `poses.png`: every picture of him, twice the size. A row a way (east, south-east, south, south-west, west,
   north-west, north, north-east); standing, palm raised and lunge, then eight of the walk, of the run, and of
   the walk with a hand on somebody.
@@ -62,7 +68,8 @@ tools/record.sh --out chase.mp4 -- --recipe docs/evidence/quiet-puffin-policeman
 
 and the same for `caught`, `van` and `thief`; `park` with `--invincible` after it, since a robber comes for her
 at the swing on that day. Each was recorded on both commits. The run logs of the two differ in their first line
-(the time of day) and in how long the ground took to compose, and in nothing else:
+(the time of day) and in how long the ground took to compose, and in nothing else but for `thief`, where the two
+men start 463 px from her instead of 452 and everything of theirs comes a tenth of a second later:
 
 | Scene | Seed, day | What happens |
 |---|---|---|
@@ -79,6 +86,23 @@ ffmpeg -ss 1.5 -t 4.2 -i before/chase.mp4 -ss 1.5 -t 4.2 -i after/chase.mp4 -fil
   "[0:v]crop=460:420:600:270[a];[1:v]crop=460:420:600:270[b];[a]pad=iw+6:ih:0:0:white[c];[c][b]hstack,fps=12" \
   -c:v libwebp_anim -quality 38 -compression_level 6 -loop 0 chase.webp
 ```
+
+## Where he starts
+
+His long shadow reaches 35 px west and 26 px south of his feet. On open ground, with the camera at rest on her,
+for 48 directions he can come from, placed by his picture alone (`63a2cc40f5897f7f7c76715332df72dc4ba06e7f`) and by
+his shadow too:
+
+| | By his picture | By his shadow too |
+|---|---|---|
+| The policeman's shadow in view on his first frame | 23 of 48 | 0 |
+| How much further out he starts | | 0 to 17 px, the same from 13 of the 48 |
+| How much later he is in view | | 0 to 0.13 s |
+| From in view until he has her, standing still, from the east | 2.40 s | 2.38 s, and from every direction within a tick (0.017 s) |
+
+The thief and the policeman behind him start 0 to 17 px further out as well, and are in view 0 to 0.12 s later. On
+the real streets of 6 seeds, for 330 torn posters, 54 of the men sent start in another place and none is no longer sent
+(`tests/probes/poster_pursuer_starts.gd` with `SEEDS` at 6).
 
 ## What it costs
 
@@ -119,6 +143,3 @@ here.
 - The officers' feet step where today's glided.
 - The passer-by he holds, the thief in front of him, the mother and the stroller keep the old oval beside
   his long shadow.
-- For his first frames on the street from the east or the north, his long shadow can reach up to 13 px into
-  view before he does, since where he is put down is measured by him and not by his shadow, as for the
-  crowd's people.

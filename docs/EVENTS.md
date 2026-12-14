@@ -807,8 +807,8 @@ at the edge of the screen. *(Amendment 6 of M226, the player: "objects don't spa
 the screen\" they spawn *offscreen*" · "I don't want any pop in".)* `SpawnSiting.just_out_of_sight()`
 places it, along the way it comes, at the nearest point where its footprint
 (`EventFootprints.footprint_of()`: every view of its picture — a cyclist coming down the screen draws
-his front, not the side view on his badge — its shadow, its bob, the loose dog's lead and the halo's
-rim) is wholly outside the camera's view, 640x360 of world about where the camera is drawing from,
+his front, not the side view on his badge — its shadow, the long one of a man drawn from a model included,
+its bob, the loose dog's lead and the halo's rim) is wholly outside the camera's view, 640x360 of world about where the camera is drawing from,
 her look-ahead in it. **The whole view, whatever the input scheme**: a corner the joystick's controls
 cover is out of sight for the badge and every "has she seen it" (`VisibleView`), but a thing placed
 under it would still be drawn there, so placement never counts it. And **never nearer her than the

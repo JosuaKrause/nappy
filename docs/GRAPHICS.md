@@ -389,9 +389,14 @@ with, wherever the game shows him: `art/illustrated/policeman/`, a direct PNG fa
 - **His arm is out only as he lunges**, the last 38px before her (`EventDef.standoff_reach()`), and he
   reaches with the hand that is seen, so the baton changes hands as he lunges south-east, west or
   north-west.
-- **How he is sited is not read off his canvas** (`EventPictures.MODELLED_FIGURE_SITED_AS`, 34×44).
-- **`ModelledFigure` asks nothing about who he is.** The next man drawn from a model is another set of the
-  same data, his name in `EventPictures.modelled()` and his pictures.
+- **He is put down out of sight by everything he draws, his long shadow included**
+  (`ModelledFigure.shadow_box()`, read by `EventFootprints.footprint_of()`). Whether enough of him is in view
+  for her to have met him is asked of a size of its own (`EventPictures.MODELLED_FIGURE_STANDS_AS`, 34×44), not
+  of his canvas.
+- **`ModelledFigure` asks nothing about who he is, and has the policeman's poses alone.** The guard and the robber share
+  the picture, the shadow and the ground covered, and each needs more than another set of data: both were modelled in
+  five views with the west mirrored, where this class draws eight; the guard leaves at a jog, which is
+  no pose here; the robber waits with his hands in his coat, warns with both hands out and flees with the bag.
 
 `render.py` in the [record of putting him in the game](evidence/quiet-puffin-policeman-in-game-2026-12-14/README.md)
 renders every picture and every shadow; the model itself is in
