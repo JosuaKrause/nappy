@@ -52,7 +52,7 @@ under the stroller's.
 ## The runs
 
 Before: `395a8934caab7ad8e96597db1a365c5a906f7f23`. After: `5ac63fc4fac19f062560bebe0e468b2ceb87fd75`, reachable through
-`refs/pull/PULL/head`. On each, for `mother` and for `father`:
+`refs/pull/2311/head`. On each, for `mother` and for `father`:
 
 ```sh
 tools/record.sh --out street.mp4 -- --seed 4242 --day 1 --spawn arterial --parent mother --invincible \
