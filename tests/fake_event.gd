@@ -119,6 +119,8 @@ var pursuing := false
 var raised := false
 var silenced := false
 var pelican := false
+## Whether it is within its lunge of her (`is_at_her()`).
+var at_her := false
 ## Whether it holds a passer-by (`is_holding_someone()`), the coat they wear (`held_coat()`) and where the
 ## walker stood from its feet when it took hold (`where_the_held_stood()`).
 var holding := false
@@ -201,6 +203,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.raised = instance.is_raised()
 	fake.silenced = instance.is_silenced()
 	fake.pelican = instance.is_drawn_as_a_pelican()
+	fake.at_her = instance.is_at_her()
 	fake.holding = instance.is_holding_someone()
 	fake.held_in = instance.held_coat()
 	fake.held_stood = instance.where_the_held_stood()
@@ -485,6 +488,10 @@ func is_silenced() -> bool:
 ## Overrides EventInstance.is_drawn_as_a_pelican.
 func is_drawn_as_a_pelican() -> bool:
 	return pelican
+
+## Overrides EventInstance.is_at_her.
+func is_at_her() -> bool:
+	return at_her
 
 ## Overrides EventInstance.is_holding_someone.
 func is_holding_someone() -> bool:
