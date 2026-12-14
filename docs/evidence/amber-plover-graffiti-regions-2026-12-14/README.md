@@ -3,7 +3,7 @@
 `regions.png` is the eight pictures of the resistance's graffiti (`art/graffiti/*.svg`) as the baked
 `buildings` and `events` pages hold them, cut out by their rectangles in `regions.json` and enlarged
 six times in hard pixels on a gray ground. The top row is each sign's outline and fill layer alone,
-white and gray as the pages hold them; the bottom row lays the two over each other, tinted with one
+pure white as the pages hold them (the fill opaque, the outline with its mist at 30% alpha); the bottom row lays the two over each other, tinted with one
 of the four color pairs (peach in dark teal) as the game tints a layer when it draws it.
 
 Regenerate it from the checkout root after `tools/bake-atlases.sh`:

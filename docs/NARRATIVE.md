@@ -73,7 +73,7 @@ The building that burned on day 3 is still there, burnt, never repaired. Same bu
 every day, for the rest of the run.
 
 **Day 6, the day of the curfew:** the first `resistance_contact` appears in an alley. No prompt,
-no quest marker beyond a chalk mark on the wall that the player may or may not notice, and it is
+no quest marker beyond a chalk mark on the ground that the player may or may not notice, and it is
 guarded from this first appearance on — see "Risk" below.
 
 ### Act III — "Vans" (days 8–11)
@@ -344,8 +344,8 @@ ending is the one ending nobody is simply told about.
 ### Feedback
 
 There is no quest log and no marker beyond the red arrow above. In the
-world a mark is a chalk mark on an alley wall, drawn *under* everything that stands on it, found
-by walking past it. **The task is announced at the mark and nowhere else**: the instant she
+world a mark is a paper boat in chalk on an alley's ground, drawn *under* everything that stands on it,
+found by walking past it. **The task is announced at the mark and nowhere else**: the instant she
 touches it, its own words flash where the walking and running lessons do, and then the HUD
 carries one terse line, *out there:* and what she is looking for, for as long as the
 task stands. How far in she is belongs between days rather than during one, on the day summary's
@@ -356,11 +356,17 @@ pointer to one — and every other day's line is one or two sentences about what
 city that morning, the same words whichever way the day before it went.
 
 **A finished task is shown by the world and never by text.** A touched mark changes to its own
-touched picture, which is all a mark needs, and stays where she read it, crossed through, until the
-day ends or is tried again — and nowhere else. *(2026-09-27, asked whether a read mark should
-vanish at once or stay: "Stays crossed, until the day ends".)* Nothing is written on the HUD, and
-there is no
-counter, no objective marker and no log. The note for a stranger answers almost the same way: once
+touched picture, which is all a mark needs: a wavy line under the boat, her own quick squiggle.
+**The line means two things**: to an onlooker it is the water under a child's boat and nothing to
+mind, and to those in the know it is the confirmation that the message was received. It begins as a
+tidy wave and turns hasty from the middle on, since she is in a rush. *(inbox #2282 in
+[teal-magpie](playtests/2026-12-14-teal-magpie.md): "the wiggly line is realistic for her to quickly
+squiggle to show message received"; inbox #2296 in
+[tiny-lemur](playtests/2026-12-14-tiny-lemur.md): "I read that squiggly line as water *and* as
+confirmation", and "tidy middle hasty looks best".)* The mark stays where she read it, her line under
+it, until the day ends or is tried again — and nowhere else. *(2026-09-27, asked whether a read mark
+should vanish at once or stay: "Stays crossed, until the day ends".)* Nothing is written on the HUD,
+and there is no counter, no objective marker and no log. The note for a stranger answers almost the same way: once
 she has handed it over, the man she reached keeps shouting for a couple of seconds, still charging
 her the whole time, then stops and walks away, on foot, until he is out of sight — the same
 departure any finished event takes, not a word on screen. The
