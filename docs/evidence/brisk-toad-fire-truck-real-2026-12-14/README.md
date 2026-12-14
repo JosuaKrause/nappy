@@ -54,12 +54,12 @@ was toned down or left out. The last five rows, "Out", were decided without a tr
 
 | The real trucks have | On the model | What the picture shows |
 |---|---|---|
-| A ladder with its turntable behind the cab and its tip at the tail (the ladder trucks) | Tried, left out (`turned`) | To the player "the new ladder is backwards" (the inbox note #2312). The tip is at the cab |
+| A ladder with its turntable behind the cab and its tip at the tail (the ladder trucks) | Tried, left out (`turned`) | To the player "the new ladder is backwards" (inbox #2312 in bouncy-beaver). The tip is at the cab |
 | An upright tip, closed by posts and bars | Tried, left out (`closed`, with `turned`) | It reads as a basket over the tail: "the improved one is good except for the basket" (the inbox note #2303) |
 | A cage at the ladder's end, over the tail | Tried, left out (`basket`, with `turned`) | Two dark openings between light posts. It reaches past the truck's end, and the player keeps the truck's length over it: "if you want to add the basket the truck needs to be longer. otherwise let's not add that" (the inbox note #2294) |
 | Up to three ladders that slide into each other | In (`nested`) | Slid together, the rails of the inner two show, as two more lines beside the near rail |
 | White ladder rails over a darker bed | In (`white`) | The bars stand out against the dark between them |
-| A ram that lifts the ladder, a round turntable, a stand with a seat for who steers it | Tried, left out (with `turned`) | The player: "remove the supports from the truck" (the inbox note #2312). The ladder lies on a plain gray box, as before the photos |
+| A ram that lifts the ladder, a round turntable, a stand with a seat for who steers it | Tried, left out (with `turned`) | The player: "remove the supports from the truck" (inbox #2312 in bouncy-beaver). The ladder lies on a plain gray box, as before the photos |
 | Two axles at the rear (the ladder trucks) | In (`axles`) | The plainest sign of a heavy truck. They stand about where the one did |
 | Amber, white and amber stripes along the side | In (`stripes`) | Three rows of pixels where there was one stripe of amber. The toy has them too |
 | A raised middle of the cab's roof, with gray mats and a box with fans | In (`roof`) | The ladder lies over the middle of the roof, so there is a fan in a low box on each side of it, behind a mat. One box in the middle with both fans stood in the ladder's way (`--also short` has it) |
