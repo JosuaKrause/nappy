@@ -13,11 +13,11 @@ after: 2026-12-14-rosy-kestrel
 
 **Context.** In the game the repair van is the row `repair_van` (`docs/EVENTS.md`): a utility crew's van at the kerb with an open manhole in a yellow guard frame, a worker in it and orange cones, from day 2, drawn as one of three crews picked from the tile it stands on, a sewer crew, a cable crew and a power crew (the record cozy-raven-crisp-trout). So the sewer repair van with its work site and the cable repair van are two of the three drawings of one row, and no separate event is needed for a cable van; nothing in the catalogue is a telephone van. The delivery truck is the row `delivery_van`, a van parked at the kerb with its hazard lamps going, from day 1, silent and solid.
 
-**What is not queued twice.** The delivery truck as a model beside the plain van, with its open rear and its two versions, clean and sprayed, is the item `the-delivery-truck-beside-the-plain-van.md` of the entry rosy-kestrel, whose builder was told of the open rear and the two versions and makes them. This entry holds what that item leaves: the repair vans, and the day from which the sprayed truck shows in the game. The repair van is in the list of the entry brisk-toad's item "the vehicles of the events"; it is held here, as the entry rosy-kestrel holds the ice cream van, since the photos now say what it is built from, and brisk-toad's item drops it from its list when it is modelled.
+**What is held here.** The repair van is in the list of the entry brisk-toad's item "the vehicles of the events"; it is held here, as the entry rosy-kestrel holds the ice cream van, since the photos now say what it is built from, and brisk-toad's item drops it from its list when it is modelled. The delivery truck with its open rear and its two versions are the player's words of the same note, and are held in the third item, which follows the delivery truck of rosy-kestrel.
 
 **Items.**
 1. [the-sewer-repair-van-and-its-work-site.md](the-sewer-repair-van-and-its-work-site.md).
 2. [the-cable-repair-van.md](the-cable-repair-van.md).
-3. [the-day-the-sprayed-truck-shows.md](the-day-the-sprayed-truck-shows.md), after the delivery truck of the entry rosy-kestrel.
+3. [the-delivery-truck-with-an-open-rear-clean-and-sprayed.md](the-delivery-truck-with-an-open-rear-clean-and-sprayed.md), after the delivery truck of the entry rosy-kestrel.
 
 **Proposed, not asked for:** the band `next` (none was named; the models of the entry brisk-toad are `next`); that the sewer repair van is the one the photo with the manhole stands for and the cable repair van the cable crew of the same row; and that the work site is part of the repair van's one badge silhouette and picture, the guard frame and cones the row has today, and not a second event.

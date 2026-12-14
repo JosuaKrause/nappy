@@ -1,6 +1,6 @@
 priority: later
 
-# amber-plover — Graffiti on buildings and posters later in the game, a sign of the resistance · filed 2026-12-14
+# amber-plover — Maybe graffiti on buildings and posters later in the game, a sign of the resistance · filed 2026-12-14
 
 **The player's words** (the playtest file is `docs/playtests/2026-12-14-fluffy-finch.md`), said right after the idea of a clean and a sprayed delivery truck (the entry quiet-bunny, the repair vans and the clean and sprayed delivery truck), direct quote: "that gives me another idea we could also sparingly put grafiti on buildings and posters later in the game (as another indication of resistance -- maybe only if the player progresses since otherwise the resistance movement is not as strong / organized)" (inbox #2259 in fluffy-finch).
 
