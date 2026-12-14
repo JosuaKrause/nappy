@@ -2178,27 +2178,19 @@ class SectionToSwap extends RefCounted:
 		return _ground
 
 ## **The nearest ground along her paths she can touch `plan` from** (`paths`, `tile -> its distance
-## from her`): a tile within a tile and a half of its body where it stands (`EventPlan.body_at()`),
+## from her`): a tile within its touch reach (`RuledRoadblockGround.tiles_touching()`),
 ## reachable from home and closer along her paths than `reach`, or `NO_TILE` when none is.
 func _touched_from(plan: EventPlan, paths: Dictionary, reach: float) -> Vector2i:
-	var touch := plan.blocking_radius() + Tuning.TILE_SIZE * 1.5
-	var body := plan.body_at()
-	var centre := _map.world_to_tile(body)
-	var span := ceili(touch / Tuning.TILE_SIZE)
 	var from := NO_TILE
 	var nearest := INF
-	for dy in range(-span, span + 1):
-		for dx in range(-span, span + 1):
-			var tile := centre + Vector2i(dx, dy)
-			if not paths.has(tile):
-				continue
-			var distance: float = paths[tile]
-			if distance >= reach or distance >= nearest \
-					or _map.tile_to_world(tile).distance_to(body) > touch \
-					or not _reachable_from_home(tile):
-				continue
-			nearest = distance
-			from = tile
+	for tile in RuledRoadblockGround.tiles_touching(_map, plan):
+		if not paths.has(tile):
+			continue
+		var distance: float = paths[tile]
+		if distance >= reach or distance >= nearest or not _reachable_from_home(tile):
+			continue
+		nearest = distance
+		from = tile
 	return from
 
 ## The tiles her paths from `her` reach at least `near` and less than `far` from her own tile's

@@ -12,8 +12,16 @@ extends RefCounted
 ## drawn frame overwrites its place with one between two ticks by the frame's wall-clock timing; the
 ## second walk's frames are put out of step with the first's on purpose (a delay on every third frame)
 ## and the suite holds that the drawn cameras part while the events do not, since the decisions read
-## the place her camera held on the tick (`StrollerViewFocus`). A real city (`MapCache`'s, built from the seed) is the day's ground, as in
-## `tests/test_route_rig.gd`, whose fixture shape this follows.
+## the place her camera held on the tick (`StrollerViewFocus`).
+##
+## **The city is a generated one on purpose** (`MapCache`'s, built from `SEED`, as in
+## `tests/test_route_rig.gd`, whose fixture shape this follows): the walk is a realistic one, the
+## rig walking her from the door to the day's mark, task and calm ground and home through a whole
+## booted day (the closures, the events, the resistance and the crowd's lanes), and a drawn map
+## (`DrawnStreetMap`) lays no calm ground, no block plans and no day the generator plans, so the day
+## has nowhere to send her. The comparison and the guard that something was sent in do not depend on
+## which city it is, so a seed that stopped sending something in is the day's to investigate, not
+## a seed to swap.
 ##
 ## **What is compared**: her position and the sum of the positions of every live event instance
 ## at each tick, over the ticks up to and past the first thing sent in while she walks. The

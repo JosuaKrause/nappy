@@ -10,6 +10,7 @@ extends RefCounted
 ## at a time, told where she and her pram are the way `EventManager` tells it.
 
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
+const OneBoxStreet := preload("res://tests/one_box_street.gd")
 
 const STEP := 1.0 / 60.0
 const WALK := 2.0
@@ -31,6 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_it_gives_way_at_a_zebra_she_waits_at(t)
 	_test_it_stops_at_a_red_light(t)
 	_test_a_far_zebra_holds_it_out_of_the_box(t)
+	_test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t)
 
 # ------------------------------------------------------------------ the rig ---
 
@@ -39,7 +41,7 @@ func _patrol() -> EventDef:
 
 ## A live car of `def` on `route`, in the tree so its body exists, stepped by hand, drawn through
 ## `drawer` when one is handed in.
-func _car(t: TestRunner, def: EventDef, route: PackedVector2Array, map: CityMap,
+func _car(t: TestRunner, def: EventDef, route: PackedVector2Array, map: WorldMap,
 		where: WhereSheIs, lights: TrafficSignals = null,
 		drawer: EventDrawer = null) -> EventInstance:
 	var car := EventInstance.new()
@@ -795,7 +797,7 @@ func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
 ## **Nothing enters a box it cannot leave.** With her at the zebra on the far side of a junction,
 ## the car holds at the box's entry line rather than standing inside the box short of that zebra —
 ## at an ordinary junction, and at the main road on the side street's green, where the main road's
-## traffic would otherwise drive through it; driving east and driving west; with her on either tile
+## traffic would otherwise be held up behind it; driving east and driving west; with her on either tile
 ## of that zebra, in its lane or out beside it on the sidewalk (0, 64 and 96px out), which is
 ## further than the zebra's own 200px sight circle reaches from the box's entry line.
 func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
@@ -868,3 +870,52 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 					car.free()
 	t.check(cases == 24, "every case ran (%d of 24; the furthest nose %.1fpx from the box)"
 			% [cases, worst])
+
+## **A driving car with its nose in the box strikes her on the far zebra only after the shortest fair horn**:
+## the patrol drives east or west with its nose 60px into the box, and she walks at her own pace over
+## the far zebra from the sidewalk 97px off its lane, stopping in the lane. Driving on out of the box over that zebra
+## (a car with no line for it) strikes her well inside the horn's warning; the car as it is stops short
+## of the paint, and nobody is struck at all. Each direction drives
+## its own lane of the mocked junction (`OneBoxStreet.lane_y()`).
+func _test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t: TestRunner) -> void:
+	var map := OneBoxStreet.new()
+	var tile := float(Tuning.TILE_SIZE)
+	for direction: float in [1.0, -1.0]:
+		var near := _box_near_edge(direction)
+		var lane_y := OneBoxStreet.lane_y(direction)
+		var start := Vector2(near + direction * 60.0, lane_y) \
+				- Vector2(direction * _patrol().ground_shape().reach(), 0.0)
+		var route := PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)])
+		var car_where := WhereSheIs.nowhere()
+		var car := _car(t, _patrol(), route, map, car_where)
+		_already_driving(car)
+		var player := _her(t, Vector2((_far_zebra_tile(direction) + 0.5) * tile, lane_y - 97.0),
+				Vector2.DOWN)
+		var warned_at := -1.0
+		var struck_at := -1.0
+		for i in int(6.0 / STEP):
+			_drive(car, car_where, player)
+			if player.global_position.y < lane_y:
+				player.move_and_collide(Vector2.DOWN * Tuning.WALK_SPEED * STEP)
+			var now := float(i) * STEP
+			if warned_at < 0.0 and car.closes_on(player.global_position):
+				warned_at = now
+			if struck_at < 0.0 and car.is_lethal_at(player.global_position):
+				struck_at = now
+		var what := "east" if direction > 0.0 else "west"
+		t.check(struck_at < 0.0 or (warned_at >= 0.0
+				and struck_at - warned_at >= Tuning.required_horn_time()),
+				"driving %s with its nose in the box and her walking over the far zebra, struck %.2fs after the horn began (needs %.2fs, or no strike)"
+				% [what, struck_at - warned_at, Tuning.required_horn_time()])
+		player.free()
+		car.free()
+
+## The near edge of the mocked box for a body travelling `direction` (`GiveWay.box_near_edge()`).
+func _box_near_edge(direction: float) -> float:
+	return GiveWay.box_near_edge(OneBoxStreet.BOX, direction)
+
+## The tile along the lane of the zebra on the box's far side for `direction`, the one further along
+## the way it travels.
+func _far_zebra_tile(direction: float) -> int:
+	var low := OneBoxStreet.BOX * CityMap.period()
+	return low + Tuning.STREET_WIDTH - 1 if direction > 0.0 else low

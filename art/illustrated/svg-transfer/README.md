@@ -3,8 +3,8 @@
 The default atlas bake takes these PNGs wherever one sits beside its SVG; a
 `tools/bake-atlases.sh --svg` bake takes the SVGs alone and is a custom local build, never the
 release. Nothing at runtime chooses between them — the pixels on a baked page are the ones the
-build chose. The `rig/`, `props/` and `tiles/` subdirectories mirror the source family paths
-under `art/`. The mother animation frames and authored pram views preserve each source SVG's
+build chose. The `crowd/`, `events/`, `props/`, `rig/` and `tiles/` subdirectories mirror the source
+family paths under `art/`. The mother animation frames and authored pram views preserve each source SVG's
 native canvas and functional anchors. Comic redraws keep their own expressive silhouettes and
 true transparency. A PNG whose size disagrees with its SVG fails the bake by name: the game
 carries no second copy of the picture to fall back to.
@@ -33,5 +33,8 @@ overhead bollard cap and rooftop equipment use the source mappings and extractio
 `docs/evidence/comic-city-props-2026-09-12/`.
 
 SVG-first authoring followed by style transfer is the approved workflow. Every PNG asset needs
-a corresponding SVG authored and reviewed first. Nothing is
-converted to PNG for now; a conversion waits until the player finds a use for one.
+a corresponding SVG authored and reviewed first. A conversion waits until the player finds a use
+for one. Since that rule they have asked for the crowd's car, which is in the game, in `crowd/`. Its
+parts are rendered from a Blender model by a script and not made by an image generator:
+`docs/evidence/tiny-badger-blender-car-parts-2026-12-13/` holds the script, the settings and the
+commands.
