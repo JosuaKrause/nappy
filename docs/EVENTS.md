@@ -1109,8 +1109,7 @@ way, never turning round on the spot — and leaves where its route ends, as any
 leaving is gone only once she is out of sight of it. **It closes no ground**: `obstructs_within()` stays zero, so the
 planners' disc, the crowd's per-tile record (which the crowd's walkers and cars read, and which is
 built from the plan's stationary bodies) and the director's refusal of a director-sited body know
-nothing of it — it drives down a carriageway she walks round it on, and the crowd passes through it
-as it did.
+nothing of it — it drives down a carriageway she walks round it on, and the crowd's cars stop for it and its walkers go round it, as they did.
 
 **It is lethal only in front of it while it drives.** A strike area ahead of its nose — across no
 wider than the body and her together, the ground the body sweeps, and reaching

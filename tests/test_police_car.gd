@@ -797,7 +797,7 @@ func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
 ## **Nothing enters a box it cannot leave.** With her at the zebra on the far side of a junction,
 ## the car holds at the box's entry line rather than standing inside the box short of that zebra —
 ## at an ordinary junction, and at the main road on the side street's green, where the main road's
-## traffic would otherwise drive through it; driving east and driving west; with her on either tile
+## traffic would otherwise be held up behind it; driving east and driving west; with her on either tile
 ## of that zebra, in its lane or out beside it on the sidewalk (0, 64 and 96px out), which is
 ## further than the zebra's own 200px sight circle reaches from the box's entry line.
 func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
@@ -871,7 +871,7 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 	t.check(cases == 24, "every case ran (%d of 24; the furthest nose %.1fpx from the box)"
 			% [cases, worst])
 
-## **A driving car with its nose in the box strikes her on the far zebra only after its whole horn**:
+## **A driving car with its nose in the box strikes her on the far zebra only after the shortest fair horn**:
 ## the patrol drives east or west with its nose 60px into the box, and she walks at her own pace over
 ## the far zebra from the sidewalk 97px off its lane, stopping in the lane. Driving on out of the box over that zebra
 ## (a car with no line for it) strikes her well inside the horn's warning; the car as it is stops short

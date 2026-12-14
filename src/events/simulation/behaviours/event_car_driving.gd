@@ -309,7 +309,7 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 			# the crossing street is held up for as long as she waits; it holds at the box's entry
 			# line instead. A car whose nose is already in the box has committed, and stands short
 			# of the paint: driving on out of the box would take a driving car over the zebra she
-			# waits at, which is a strike if she walks out in front of it (`will_strike()`).
+			# waits at, which is a strike if she walks out in front of it (`strikes()`).
 			if to_the_box >= 0.0 and GiveWay.lies_past_the_box(edge, near, direction):
 				room = minf(room, box_line)
 			elif to_the_paint - nose >= 0.0:
