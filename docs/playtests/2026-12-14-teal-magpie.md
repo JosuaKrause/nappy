@@ -143,3 +143,51 @@
 2. **The note.**
 
    > let's not use the eye on the truck
+
+## #2292
+
+1. **Context** (the assistant's):
+
+   Answer to the question on the page #2231 whether the plain delivery van (the first of the two delivery bodies, #2269) gets a parcel drawn on its side: "The unmarked van that takes people will have the same shape, so without it only the dark paint and its open door tell them apart." The agent's pick was the parcel.
+
+2. **The note.**
+
+   > unmarked van and delivery truck should use different models. delivery truck shouldn't rely on a drawn package on its side -- let's remove that package drawing
+
+## #2293
+
+1. **Context** (the assistant's):
+
+   Answer to the burning building's second round on the page #2231 and in #2280, which opens with the clip of the building as proposed, moving. Asked under it, each with the agent's pick: narrow light (pick), wide or none; layers merged beforehand (pick) or apart; the entrance and the shops burning too (pick) or not.
+
+2. **The note.**
+
+   > fir looks good. (the animation one)
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The fire as the clip shows it is a yes, and with it the picks the clip is made with.
+
+## #2294
+
+1. **Context** (the assistant's):
+
+   Said on the preview of the improved fire truck on the page #2231 (the model itself, large, with a rescue basket at the ladder's end hanging over the truck's rear), after the player had asked "maybe a cage at the end of the ladder?" and "or would that look bad?" (inbox #2285).
+
+2. **The note.**
+
+   > fire truck if you want to add the basket the truck needs to be longer. otherwise let's not add that. we are also not using the ladder right now anyway
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   No basket: the truck keeps its length, since its size on the ground is the game's, and the ladder is only carried.
+
+## #2295
+
+1. **Context** (the assistant's):
+
+   Answer to "The firefighter's ax or the long hook" on the page #2231 (both shown walking and standing, and the scene with the ax; #2286), asked as: the ax (the agent's pick), the hook, or both on different men.
+
+2. **The note.**
+
+   > let's do the axe, it's more iconic
