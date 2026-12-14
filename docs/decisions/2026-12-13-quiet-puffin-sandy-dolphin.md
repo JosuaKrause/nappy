@@ -1,6 +1,6 @@
 # quiet-puffin — The robber keeps the bag under one arm, looks back less, and walks off fast · 2026-12-14
 
-Three corrections of the robber modelled in Blender (the record quiet-puffin-brisk-puffin). The player has seen him with them: "robber looks good now" (inbox #2249). Nothing of him is in the game yet.
+Three corrections of the robber modelled in Blender (the record quiet-puffin-brisk-puffin). The player has seen him with them: "robber looks good now" (inbox #2249 in busy-magpie). Nothing of him is in the game yet.
 
 **The player's words** (inbox #2241 in dappled-kestrel), direct quote: "Robber should have the bag under the same arm always. His head turning back looks good E to W but looks like it's rusted 180 degrees N to S. For walking off I'd say A it looks like he's stomping away angrily". Read as: the bag always under his left arm, which was B; "rusted" is "rotated", so east and west the look back stays and north and south it turns less; he walks off at A, the fast walk. The diagonals they did not speak of.
 
