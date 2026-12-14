@@ -2,21 +2,23 @@
 
 No run of the game is needed. The question: is this the father, moving as he should, and may he take the place of today's pictures, which you have approved? Once it is open, the one pull request that gathers the new models (the entry brisk-toad) shows him too, and an answer given there counts here.
 
-His head is new: it is made after the large drawing that his pictures in the game come from, as you asked. Below, the drawing is above and the model is under it, equally large. You said his hair was flat on his head. It is short at the sides now, thick on top, and raised over his forehead. Is this the man of the drawing, and is his hair right?
+You said that his hair and the place of his head look good, and that only his chin "looks like a recessed chin in the diagonals". His chin stands straight below his nose now and is squarer, and his jaw runs nearly level, as in the large drawing on the left. "First" is the chin before that, and "Before" is what you saw. Is it right?
+
+![His chin in the front diagonals: the drawing, first, before and now](../evidence/golden-magpie-front-diagonals-2026-12-14/father-chin.png)
+
+His head is made after the large drawing that his pictures in the game come from, as you asked. Below, the drawing is above and the model is under it, equally large.
 
 ![The large drawing of his head, and the model from the same five sides](../evidence/golden-magpie-front-diagonals-2026-12-14/father-drawing.png)
 
-Next is what the game would draw, ten times as large: the first row is today's, the second is him as you last saw him, and the third is him now. He has the sideburn, as you picked, and it is one piece with his hair. His neck stands upright, his head is back over his shoulders, and he looks down at the baby with a small nod. Is his head in the right place?
+![His head in the eight directions: today's, and now](../evidence/golden-magpie-front-diagonals-2026-12-14/father-heads.png)
 
-![His head in the eight directions: today's, before and now](../evidence/golden-magpie-front-diagonals-2026-12-14/father-heads.png)
+**Does he look at the baby?** His head was 26 degrees down before, on a neck that leaned forward, and there he looked ahead at 11 to 22. With the neck upright he nods by 12, which is A and is in every other picture. B is 17 degrees and C is 22. Going south his eyes come down to the tips of his collar with B and C, so his collar would have to go lower for either. Is A right, or should it be B or C?
 
-How far he nods is yours to choose. A is in the other pictures. B looks down more plainly from the side, but his eyes sink lower in his face.
-
-![Two sizes of nod: A and B](../evidence/golden-magpie-front-diagonals-2026-12-14/father-nod.png)
+![Three sizes of nod, large and at the size on screen](../evidence/golden-magpie-front-diagonals-2026-12-14/father-nod.png)
 
 Here he is whole, with the stroller, and at the size on screen.
 
-![Him standing in the eight directions: today's, before and now, and the size on screen](../evidence/golden-magpie-front-diagonals-2026-12-14/father-standing.png)
+![Him standing in the eight directions: today's and now, and the size on screen](../evidence/golden-magpie-front-diagonals-2026-12-14/father-standing.png)
 
 Then the clips. His steps and his run are the mother's, with a little more weight. Does he move as he should?
 
