@@ -1,17 +1,19 @@
-# brisk-toad — Are the railings of the fire truck's ladder right? · 2026-12-14
+# brisk-toad — The fire truck after photos of real ones: yes or no, and with ladder A or C? · 2026-12-14
 
-No run of the game is needed. The fire truck is the red truck that comes fast down the street on day 3 once she has seen the burning building, and then stands at the curb by the fire. You said yes to the modelled one, with its red bar of lights, except that its long ladder had no railings. Now it has them, and its rungs changed with them: they are a middle gray where they were light, and seven where there were eight, since light ones filled the gaps of the railings with specks. The question: are these the railings you meant, and are the rungs right with them? The game shows the truck heading east or west and no other way.
+No run of the game is needed. The fire truck is the red truck that comes fast down the street on day 3 once she has seen the burning building, and then stands at the curb by the fire. You said yes to the modelled one but for its ladder's railings, liked A and C of those, and asked for it to be improved after your photos of real trucks. The question: is this the fire truck, yes or no, and with which railings, A (six slanted bars a side) or C (ten)? The game shows it heading east or west and no other way. Eight bars are in the picture too, as the step between.
 
-![The toy, and under it the truck heading east and west, before and now with the railings](../evidence/brisk-toad-fire-truck-ladder-2026-12-14/beside-the-toy.png)
+![The improved truck with six bars a side, A, with eight, and with ten, C, ten times enlarged and at the size on screen](../evidence/brisk-toad-fire-truck-real-2026-12-14/bars.png)
 
-Four ways they were built: A, tall with six slanted bars a side; B, two thirds as tall; C, tall with ten bars a side, nearer the toy's count; D, two ladders, one slid into the other, as on the toy.
+The pick is yes, with A. The ladder is shorter than in the pictures you chose from, because a basket now hangs at its end. So the bars of A are nearly as close as those of C were, and those of C leave gaps of a single pixel. Driving east at its real speed, from the top: today's truck, the one you approved, A and C. Look for whether the fine pattern of C flickers.
 
-![The four ways, A to D, enlarged and at the size on screen](../evidence/brisk-toad-fire-truck-ladder-2026-12-14/tries.png)
+![Driving east at the size on screen: today's, the approved one, A and C](../evidence/brisk-toad-fire-truck-real-2026-12-14/driving.webp)
 
-The pick is A: its slanted bars are the ones that still show at the size on screen. Parked by the fire, and driving east:
+Under your photos, as approved and as improved:
 
-![Parked at the curb by the fire at the size on screen, now above and before below](../evidence/brisk-toad-fire-truck-ladder-2026-12-14/parked.png)
+![Two real trucks, and under them the truck as approved and as improved](../evidence/brisk-toad-fire-truck-real-2026-12-14/beside-the-photos.png)
 
-![Heading east at its real speed, before above and now below](../evidence/brisk-toad-fire-truck-ladder-2026-12-14/driving.webp)
+A no to one thing is enough: there are nine, numbered, each with the truck beside it as it looks without it. The least sure is 7, the two floodlights and the yellow roll.
 
-With a yes the truck can go into the game. The one pull request that gathers the new models (the entry brisk-toad) shows it too, and an answer there counts. How tall the railings are, how many bars they have and their grays are each a small change to the script.
+![Each of the nine things, with it and without it](../evidence/brisk-toad-fire-truck-real-2026-12-14/what-each-adds.png)
+
+With a yes the truck can go into the game. The one pull request that gathers the new models (the entry brisk-toad) shows it too, and an answer there counts.
