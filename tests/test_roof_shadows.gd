@@ -156,6 +156,14 @@ func _test_a_taller_building_stops_a_shadow(t: TestRunner) -> void:
 			and ShadeReads.times_shaded(shadows.on_street(EVERYWHERE), Vector2(312.3, 437.2 + TILE)) == 0,
 			"and one that meets one of two shadows stops that one alone")
 
+	# One a tile wide, narrower than the shadow is long: what lies past it along the light goes too.
+	low.feet = [Vector2(330, 400)]
+	var narrow := StandIn.new(Rect2i(9, 10, 1, 10), 3)
+	var open := ShadeReads.drawn(_over([low]).on_street(EVERYWHERE))
+	var fell := ShadeReads.drawn(_over([low, narrow]).on_street(EVERYWHERE))
+	t.check(open > 2.0 * TILE * 10.0 and fell < 0.5,
+			"a narrow one stops the part past it as well as the part it meets (%.0f of %.0f)" % [fell, open])
+
 ## The light stands to the north-east, so a building to the east, to the north, or to both stands behind
 ## the thing as the light sees it, near as it may be to where the shadow lands.
 func _test_a_taller_building_behind_the_thing_stops_nothing(t: TestRunner) -> void:
@@ -245,6 +253,11 @@ func _test_a_roof_at_the_foot_of_a_taller_front_is_shaded(t: TestRunner) -> void
 	t.check(_over([tall, beside]).on_roof(beside.lot).bounds() == Rect2(9 * TILE, 6 * TILE, TILE, 4 * TILE),
 			"a roof beside the front is shaded down to where the wall comes through it (%s)"
 			% _over([tall, beside]).on_roof(beside.lot).bounds())
+	# One that starts in the row at the front's foot, but west of the front's columns.
+	var past_the_end := StandIn.new(Rect2i(7, 10, 3, 2), 1)
+	t.check(_over([tall, past_the_end]).on_roof(past_the_end.lot).is_empty(),
+			"a roof in the row at the front's foot but beside its columns is not shaded by it (%s)"
+			% _over([tall, past_the_end]).on_roof(past_the_end.lot).bounds())
 
 func _test_pieces_of_one_roof_have_no_step_between_them(t: TestRunner) -> void:
 	var west := StandIn.new(Rect2i(4, 10, 6, 10), 1)
