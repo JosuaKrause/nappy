@@ -4,7 +4,7 @@
 
 **Where each stands:** the boxy truck before shops, the plain van on the streets people live in. This is the orchestrator's pick, open to the player's overturn, and is built without asking first. `LookSpec.in_variants()` picks a row's picture by the tile it stands on today; how the kind of street reaches that pick is decided when the item is picked up.
 
-**What is on the bodies:** neither body has a parcel drawn on its side, the player's word (inbox #2292 in teal-magpie). The truck's open back is drawn, its inside the darkest of three the player was shown (inbox #2288 in teal-magpie, inbox #2298), and is seen only if a truck stands another way than heading east, which is the one way the game parks it.
+**What is on the bodies:** neither body has a parcel drawn on its side, the player's word (inbox #2292 in teal-magpie). The truck's open back is drawn, its inside the darkest of three the player was shown (inbox #2288 in teal-magpie, inbox #2298 in jolly-newt), and is seen only if a truck stands another way than heading east, which is the one way the game parks it.
 
 **What stays:** the row `delivery_van` (it stands at the kerb and is solid), each body's size on the ground, and the clean and the sprayed version of the entry quiet-bunny.
 
