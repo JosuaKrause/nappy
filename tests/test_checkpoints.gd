@@ -18,19 +18,21 @@ extends RefCounted
 ## gate's cases, a real `City` on drawn streets handed a gate. Door bodies are stood as a scene
 ## recipe's walk stands its plans (`EventManager.start_recipe()`), all of a case's at once.
 ##
-## **Doors laid by hand on drawn streets, and two generated cities for stated reasons.** The cases about a
+## **Doors laid by hand on drawn streets, and one generated city for a stated reason.** The cases about a
 ## door (what `--spawn door` and `--spawn event` stand her beside, the boom's picture across the carriageway,
 ## her walk into the arm, the guard's warning) lay it as `RegionPlanner._add_door_bodies()` does, in a
 ## `RegionPlan` or a real `City`'s manager on `DrawnStreetMap`, so no seed has to lay a door where the case
 ## needs one. The planner's own rules of every city the generator makes (every door's three bodies, each on
 ## its own segment, the gate on the carriageway level with its huts, nothing the day places inside a door's
-## gap) are `tests/test_regions.gd`'s, and so is that no door stands before the region wall. Two cases build
+## gap) are `tests/test_regions.gd`'s, and so is that no door stands before the region wall. One case builds
 ## a generated city: `_test_the_manager_actually_places_the_door_structure()` stands the manager on the door
 ## plan the city's own dawn grew (`City.start_day()`, on `CityGenerator.generate(BASE_SEED)`), because that
 ## the dawn hands its plan to the manager is the wiring it holds, so it rests on that seed laying a door on
-## day `Tuning.REGION_WALL_FIRST_DAY` (a check says so before the rest); and
-## `_test_the_three_rows_validate_and_are_never_rolled()` asks the scheduler's roll over every day of one
-## generated city, the catalogue's flag being a rule of the scheduler, not of a map's shape.
+## day `Tuning.REGION_WALL_FIRST_DAY` (a check says so before the rest); the drawn map has no region
+## plan the dawn grew. `_test_the_three_rows_validate_and_are_never_rolled()` asks the scheduler's roll over
+## every day on drawn streets (`StreetMap.full()`): the catalogue's flag that no checkpoint row is rolled
+## is a rule of the scheduler and not of a map's shape, so the exact result (none rolled) is the same on
+## any city and no seed is pinned for it; it is not a sweep of generated cities.
 
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HaloRig := preload("res://tests/halo_rig.gd")
@@ -53,17 +55,6 @@ const WAIT_SCALE := 3.0
 ## running: a leak smaller than this is one the assertion could not tell from a pass.
 const TOLL_TOLERANCE := 1.5
 
-## The generated city of the one case that rolls the scheduler over its days.
-var _map: CityMap
-
-## The run's mast sites on each city as it was built, worked out once and kept for the run as
-## the game does (`EventWorld.work_out_mast_sites()`), by the city's seed.
-var _mast_sites := {}
-
-func _masts_of(map: CityMap) -> Array[MastSites.Site]:
-	var sites: Array[MastSites.Site] = _mast_sites[map.city_seed()]
-	return sites
-
 ## A stroller that records where the door puts her down: the manager carries
 ## `CheckpointController.lets_her_out` out as `Stroller.teleport_to()`.
 class RecordingStroller extends Stroller:
@@ -80,8 +71,6 @@ class RecordingStroller extends Stroller:
 
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
-	_map = CityGenerator.generate(BASE_SEED)
-	_mast_sites[_map.city_seed()] = MastSites.compute(Shipped.rows(), _map)
 	await _test_the_boom_bars_the_carriageway(t)
 	_test_the_three_rows_validate_and_are_never_rolled(t)
 	_test_the_manager_actually_places_the_door_structure(t)
@@ -378,14 +367,15 @@ func _test_the_three_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
 	for id: String in ["checkpoint_hut", "checkpoint_gate", "checkpoint_post"]:
 		t.check(Shipped.rows().by_id(id) != null, "'%s' is in the catalogue" % id)
 
-	var map := _map
+	var map := StreetMap.full()
+	var masts := MastSites.compute(Shipped.rows(), map)
 	var rolled := 0
 	var scheduled := 0
 	for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
 		var rng := RandomNumberGenerator.new()
-		rng.seed = hash("checkpoints:%d:%d" % [map.city_seed(), day])
+		rng.seed = hash("checkpoints:%d" % day)
 		var consumed: Array[String] = []
-		for plan in GameDawn.of(DaySpec.for_day(day), rng, map).masts(_masts_of(map)) \
+		for plan in GameDawn.of(DaySpec.for_day(day), rng, map).masts(masts) \
 				.spent(consumed).plan().placements():
 			scheduled += 1
 			if plan.row_id().begins_with("checkpoint_"):
