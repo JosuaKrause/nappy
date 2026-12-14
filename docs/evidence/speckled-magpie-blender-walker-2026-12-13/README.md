@@ -81,7 +81,8 @@ uv run python $HERE/compose.py --svg "$SCRATCH/svg" --renders "$SCRATCH/r" --car
     --out "$SCRATCH/o"
 ```
 
-Two runs into empty folders gave the same pictures, clips and sheets, byte for byte.
+Two runs into empty folders gave the same clips, sheets and pictures at the game's size, byte for
+byte. One picture at 16 times the size differed by one pixel, which `large_library.png` shows.
 
 ## The settings
 
@@ -94,6 +95,8 @@ Two runs into empty folders gave the same pictures, clips and sheets, byte for b
   fills of today's trim (trousers, shoes, skin, hair, eye, line); a hem band on the coat; the line
   round the figure 0.55 pixels and inside it 0.7, where today's stroke is 0.8, half of it inside the
   shape.
+- **Head**: short hair that leaves the ears, the jaw and the nape free, and round dark glasses, as
+  today's pedestrian has them.
 - **Lines**: drawn by the script from a second picture that says which part each pixel belongs to,
   not by Blender's line tool, which drew stray strokes where two parts of a bending figure meet.
 - **Near and far**: the left leg has 72 percent of its color and the left sleeve 86, in every view. It
@@ -108,7 +111,7 @@ Two runs into empty folders gave the same pictures, clips and sheets, byte for b
   0.22 of its height (short) or 0.5 (long); a building's is one tile whatever its height. **The long
   one is the one the game tries**, by the player's choice; the short one is kept on the sheet for
   comparison. Measured on the rendered pictures of the pedestrian and the car, from short to long
-  each shadow grows along that diagonal only: its two edges beside the diagonal stay within 0.1
+  each shadow grows along that diagonal only: its two edges beside the diagonal stay within 0.2
   pixel in all eight directions. Color and strength are `Palette.SHADOW`'s, the edge smoothed over
   one pixel. West views use the mirrored model and the unmirrored light.
 
@@ -165,8 +168,8 @@ nearest picture drawn a foot is up to 2.2 pixels off its spot. With six pictures
 | Today: five views, two frames, coat and trim, 18 by 38 | 20 | 13,680 | 55 KB |
 | One modelled walk: five views, eight frames, coat and trim, 26 by 42 | 80 | 87,360 | 349 KB |
 | Both walks | 160 | 174,720 | 699 KB |
-| The long shadow, one walk: eight directions, eight frames, 38 by 32 | 64 | 77,824 | 311 KB |
-| The long shadow, both walks | 128 | 155,648 | 623 KB |
+| The long shadow, one walk: eight directions, eight frames, 39 by 32 | 64 | 79,872 | 319 KB |
+| The long shadow, both walks | 128 | 159,744 | 639 KB |
 | The long shadow of the car: eight directions, 51 by 36 | 8 | 14,688 | 59 KB |
 
 A shadow is one shape in one black, so its pictures need no color. They cannot be mirrored for the
@@ -179,10 +182,15 @@ theirs, and a picture for standing still, for which "legs pass" is the nearest t
 ## What was hard
 
 - **The camera against the drawn style.** Today's figure is seen from level and the camera looks down,
-  so the hair covers more of the head and the face sits lower than in today's drawings.
-- **Quick steps.** A pedestrian covers about one and a half times its own height in a second, so a foot that does not
-  slide has to step quickly: 1.3 to 2.1 cycles a second to the east and west and 2.1 to 3.3 to the
-  north and south at the game's walking speeds, where a person takes about one.
+  so whatever sits on the side of the head toward the viewer lands lower in the picture than it is. An
+  eye at a face's usual height falls where a mouth would be on the front diagonals, so the glasses sit
+  higher on the model's face than they would on a person's.
+- **Glasses of two pixels.** Clear lenses blur into the skin at the game's size, so they are dark, as
+  today's drawing has them. The ears show from the front and the back; from the side they are a shade
+  in the skin and hardly a pixel.
+- **Quick steps.** A pedestrian covers about one and a half times its own height in a second, so a
+  foot that does not slide has to step quickly: 1.3 to 2.1 cycles a second to the east and west and
+  2.1 to 3.3 to the north and south at the game's walking speeds, where a person takes about one.
 - **The raised thigh and the coat.** What the coat covers of the thigh is coat too, so the hem rises
   with the knee.
 - **Softer lines.** A drawn line sits on whole pixels and a rendered one falls between them, so the

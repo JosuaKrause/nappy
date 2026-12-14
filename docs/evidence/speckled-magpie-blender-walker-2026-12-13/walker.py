@@ -64,6 +64,8 @@ COAT = "ffffff"
 TROUSERS = "3c4560"
 SHOE = "2f2a2c"
 SKIN = "d9a878"
+# The skin in the shade of the second tone, so that an ear shows against the cheek.
+EAR = "bf946a"
 HAIR = "3a2b26"
 EYE = "221f28"
 LINE = "3b2d32"
@@ -369,6 +371,25 @@ def ball(name, middle, radii, stuff, rig, bone, group, reach=None, fine=False):
     return skin(name, vertices, faces, stuff, rig, lambda _at: {bone: 1.0}, group)
 
 
+def tube(name, path, radius, stuff, rig, bone, group, sides=8):
+    """A round wire along the points of the path."""
+    vertices = []
+    for i, at in enumerate(path):
+        along = (Vector(path[min(i + 1, len(path) - 1)]) - Vector(path[max(i - 1, 0)])).normalized()
+        across = along.cross(Vector((0, 0, 1)) if abs(along.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        up = along.cross(across)
+        for k in range(sides):
+            turn = math.tau * k / sides
+            vertices.append(Vector(at) + radius * (math.cos(turn) * across + math.sin(turn) * up))
+    faces = [
+        (r * sides + i, r * sides + (i + 1) % sides, (r + 1) * sides + (i + 1) % sides, (r + 1) * sides + i)
+        for r in range(len(path) - 1)
+        for i in range(sides)
+    ]
+    faces += [tuple(range(sides)), tuple((len(path) - 1) * sides + i for i in range(sides))]
+    return skin(name, vertices, faces, stuff, rig, lambda _at: {bone: 1.0}, group)
+
+
 def ramp(value, low, high):
     return min(1.0, max(0.0, (value - low) / (high - low)))
 
@@ -466,13 +487,35 @@ def build():
     ball("face", (0.2, 0.0, HEAD), (5.0, 5.0, 5.3), skin_tone, rig, "head", "head", fine=True)
 
     def hair_reach(way):
-        """The hair sinks under the skin over the face, which reaches from ear to ear and up to the brow."""
-        inside = min((way.x + 0.12) / 0.2, (0.72 - 0.2 * abs(way.y) - way.z) / 0.2)
-        return 1.0 - 0.2 * ramp(inside, -0.2, 0.6)
+        """Short hair: it sinks under the skin below a line that runs along the brow, over the ear and down to
+        the nape, which is free."""
+        brow = 0.72 - 0.2 * abs(way.y)
+        line = -0.15 + 0.68 * ramp(way.x, -0.6, -0.3) + (brow - 0.53) * ramp(way.x, 0.15, 0.3)
+        return 1.0 - 0.2 * ramp((line - way.z) / 0.2, -0.2, 0.6)
 
     ball("hair", (0.0, 0.0, HEAD + 0.1), (5.4, 5.4, 5.7), hair, rig, "head", "head", reach=hair_reach, fine=True)
+    frame, ear = material("glasses", LINE, flat=True), material("ear", EAR, flat=True)
+
+    def on_face(turn, height, out=0.15):
+        """The point of the face this far round from the nose, in degrees, and this far over its middle."""
+        round_it = 5.0 * math.sqrt(1.0 - (height / 5.3) ** 2) + out
+        return (0.2 + round_it * math.cos(math.radians(turn)), round_it * math.sin(math.radians(turn)), HEAD + height)
+
+    # High on the face, since the camera looks down on it: a near eye set lower lands where a mouth would be.
+    sight, apart = 2.7, 25.0
     for side in (-1.0, 1.0):
-        ball("eye", (4.05, side * 2.45, HEAD + 0.9), (0.75, 0.9, 1.2), eye, rig, "head", "head")
+        ball("ear", (-0.5, side * 4.9, HEAD + 1.4), (1.0, 0.6, 1.4), ear, rig, "head", "head")
+        # The glasses, dark and round as today's pedestrian wears: a rim, half the bridge, the arm to the ear.
+        rim = [(math.cos(math.tau * i / 24), math.sin(math.tau * i / 24)) for i in range(25)]
+        rim = [on_face(side * (apart + 13.0 * across), sight + 0.95 * up) for across, up in rim]
+        tube("rim", rim, 0.3, frame, rig, "head", "head")
+        lens = [on_face(side * apart, sight), *rim[:-1]]
+        panes = [(0, i, i % 24 + 1) for i in range(1, 25)]
+        skin("lens", lens, panes, eye, rig, lambda _at: {"head": 1.0}, "head")
+        bridge = [on_face(side * turn, sight + 0.3) for turn in (apart - 13.0, 0.0)]
+        tube("bridge", bridge, 0.2, frame, rig, "head", "head")
+        arm = [on_face(side * (apart + 13.0 + 7.0 * i), sight) for i in range(8)]
+        tube("arm of the glasses", arm, 0.2, frame, rig, "head", "head")
     return rig
 
 
