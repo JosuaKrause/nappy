@@ -16,4 +16,4 @@ priority: later
 1. [where-height-draws-otherwise-than-the-feet.md](where-height-draws-otherwise-than-the-feet.md).
 2. [the-way-the-rule-is-made-to-work.md](the-way-the-rule-is-made-to-work.md), after item 1.
 
-**Proposed, not asked for:** the band `later`; that the count comes first and decides the way; and that this entry is filed apart from the entry velvet-magpie (what a thing blocks), since either can be done without the other.
+**Proposed, not asked for:** the band `later`; that the count comes first and decides whether the rule is built; which of the shader and the 3D scene is tried first is decided by what the trial measures, since the player joined them with "or"; and that this entry is filed apart from the entry velvet-magpie (what a thing blocks), since either can be done without the other.

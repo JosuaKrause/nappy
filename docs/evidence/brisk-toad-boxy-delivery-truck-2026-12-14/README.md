@@ -90,13 +90,13 @@ build in a real one. The two photos of real repair vans lend it nothing.
 
 ## Clean and sprayed
 
-The player asks for a clean version and one with graffiti that shows up later (inbox #2258). Both are the same
+The player asks for a clean version and one with graffiti that shows up later (inbox #2258 in fluffy-finch). Both are the same
 truck, and only its sides differ. On the side the game shows there is a pale green cloud with a pink scribble to and fro over
 it, which runs onto the cab's door, and two drips; on the other side a pink cloud and a green scribble. At the size on screen
 the builder reads it as sprayed and finds no letter in it, and it is the one pink thing on the street. Nothing is taken from
 the photos' tags.
 
-**The truck turns sprayed as the resistance's tasks are done, not by the day**, the player's decision (inbox #2268): clean at the start, and clean all through for a player who never helps. How many tasks turn a truck, and whether
+**The truck turns sprayed as the resistance's tasks are done, not by the day**, the player's decision (inbox #2268 in fluffy-finch): clean at the start, and clean all through for a player who never helps. How many tasks turn a truck, and whether
 each turns on its own or all at once, is settled by the work that puts it into the game (the entry quiet-bunny).
 
 ## The harmless one and the dangerous one
