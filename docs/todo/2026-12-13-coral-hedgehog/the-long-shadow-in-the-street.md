@@ -9,7 +9,7 @@
 - The touch she has with a thing is its ground and not its shadow, and nothing in the game reads the new picture.
 - A shadow that reaches into the view from a figure outside it is there as the figure comes in, and does not pop.
 
-**What it costs, measured before it lands:** the pictures (eight directions by eight frames by two walks for a pedestrian, eight for a car), their page in graphics memory on a phone, and the redraws, since a walker's shadow is drawn once today and would change with every frame of the walk.
+**What it costs, measured before it lands:** the pictures (for a pedestrian, eight directions by the walk's frames, eight in the trial, by the two walks the player kept, one posed from scratch and one from a free library; for a car, eight), their page in graphics memory on a phone, and the redraws, since a walker's shadow is drawn once today and would change with every frame of the walk.
 
 **Who is not modelled yet** keeps today's oval, so a street mixes the two for a while. The recording has some of both, and the player says whether the mix can be lived with until the rest are modelled.
 

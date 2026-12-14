@@ -12,7 +12,7 @@ after: 2026-12-13-fluffy-elk
 
 **What it follows.** speckled-magpie shows the shadow beside today's. The modelled car (tiny-badger) and the modelled pedestrians (teal-osprey) have to be in the game before they can cast one there. fluffy-elk puts the roofs over the shadows first.
 
-**What it replaces:** the ovals under a person and under each of a car's two wheel pairs (the records silver-egret and plaid-chipmunk, the shadow page's one circle), for the modelled things alone.
+**What it replaces:** the ovals under a person and under each of a car's two wheel pairs (the records silver-egret and plaid-chipmunk, the shadow page's one circle), for the modelled things alone. tiny-badger puts the modelled car in the game with today's ovals "until the player has seen a rendered one in the pedestrian's trial"; the player has seen it and chosen, and this entry is where the car's shadow changes.
 
 **Item.** [the-long-shadow-in-the-street.md](the-long-shadow-in-the-street.md).
 
