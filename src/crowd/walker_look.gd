@@ -82,3 +82,8 @@ func palette() -> Array:
 func draw_body(canvas: CanvasItem) -> void:
 	var drawn := picture(_agent.velocity())
 	_figure.draw_on(canvas, _agent.picture_region, drawn.x, drawn.z, _agent.clothing_colour())
+
+## Overrides AgentLook.cast_on.
+func cast_on(shadow: GroundShadow) -> void:
+	var drawn := picture(_agent.velocity())
+	_figure.cast_on(shadow, drawn.x, drawn.z)

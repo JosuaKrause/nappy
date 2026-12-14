@@ -1,11 +1,17 @@
 class_name GroundShadow
 extends Node2D
-## **One object's contact shadow, drawn from its picture on the shadow page** and on the shadow
+## **One object's shadow, drawn from its picture on the shadow page** and on the shadow
 ## draw layer (`DrawLayer.Layer.SHADOWS`): a child of the object it is the shadow of, so it goes
 ## where the object goes, is culled with its own small rectangle and hides when the object does,
 ## while it is drawn with every other shadow rather than between the sprites around it.
 ##
-## The shadow is a set of level ovals (`GroundShape.shadow_ovals()`, `paired_shadow_ovals()`): the
+## **A shadow is either a set of level ovals or one rendered picture.** Somebody drawn from a model
+## (`WalkerFigure`, `CarLook`) casts the long shadow rendered from that model (`cast_picture()`), which
+## falls to the west and to the south whichever way they face, as a building's does; it is a picture
+## of its own for each of the eight ways (`WAYS`) and is never mirrored, since a mirrored one would
+## fall toward the light. Everything else casts ovals (`cast()`).
+##
+## The ovals are `GroundShape.shadow_ovals()` or `paired_shadow_ovals()`: the
 ## shape stays the source, and each oval is the one baked circle (`GroundShape.shadow_oval_image()`)
 ## drawn into the oval's rectangle, tinted `Palette.SHADOW`. So the picture, the polygon the debug
 ## view traces (`GroundShape.oval_outline()`) and the ground the object stands on are one datum.
@@ -15,12 +21,22 @@ extends Node2D
 ##
 ## It takes its own reference on the shadow page while it is in the tree, the proof every drawing
 ## node keeps that the page it draws from is there (`AtlasLibrary.acquire()`), and redraws only when
-## the ovals it is handed change: a walker's shadow is drawn once.
+## what it is cast changes: an oval under somebody who walks on is drawn once, and a rendered shadow
+## with every frame of the walk.
+
+## The word each of `EightDirection`'s sectors carries in the name of a rendered shadow: the way the
+## one who casts it faces.
+const WAYS: Array[String] = ["east", "south-east", "south", "south-west", "west", "north-west", "north",
+		"north-east"]
 
 var _atlas: AtlasLibrary
 var _ovals: Array[Rect2] = []
 ## The ovals `cast_more()` has collected since `begin_cast()`, which `end_cast()` makes the shadow.
 var _pending: Array[Rect2] = []
+## The rendered shadow this is, by its region name, and where its top left corner lies; no name for a
+## shadow of ovals.
+var _picture: StringName = &""
+var _picture_at := Vector2.ZERO
 
 ## **The shadow of `owner`, a child of it**, drawn from `atlas`'s shadow page, or null when the
 ## library draws shadows as polygons (`--polygon-shadows`, `AtlasLibrary.draws_shadows_as_polygons()`)
@@ -33,7 +49,7 @@ static func under(owner: Node2D, atlas: AtlasLibrary) -> GroundShadow:
 	owner.add_child(shadow)
 	return shadow
 
-## A shadow drawn from `atlas`'s shadow page, of nothing until `cast()` hands it ovals. Named for
+## A shadow drawn from `atlas`'s shadow page, of nothing until it is cast. Named for
 ## what it is, so it can be told apart from the object's other children in the tree.
 func _init(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
@@ -64,13 +80,40 @@ func cast_more(ovals: Array[Rect2]) -> void:
 
 ## Makes everything cast since `begin_cast()` the shadow. Redraws only on a change.
 func end_cast() -> void:
-	if _pending == _ovals:
+	if _pending == _ovals and _picture.is_empty():
 		return
 	_ovals = _pending
 	_pending = []
+	_picture = &""
 	queue_redraw()
 
+## The shadow as one picture of the shadow page, rendered from the object's own model: `picture` at
+## the size it is baked, its top left corner at `at` in the object's own frame. It has no way to be
+## mirrored, so the caller names the picture of the way the object faces. Redraws only on a change.
+func cast_picture(picture: StringName, at: Vector2) -> void:
+	if picture == _picture and at == _picture_at:
+		return
+	_ovals = []
+	_picture = picture
+	_picture_at = at
+	queue_redraw()
+
+## The ground the shadow covers with the object at `at`, as polygons, what the debug view traces: its
+## ovals, or the box of its picture.
+func outlines(at: Vector2) -> Array[PackedVector2Array]:
+	var traced: Array[PackedVector2Array] = []
+	if not _picture.is_empty():
+		var box := Rect2(at + _picture_at, AtlasTable.baked().native_size(_picture))
+		traced.append(PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end,
+				Vector2(box.position.x, box.end.y)]))
+	for oval in _ovals:
+		traced.append(GroundShape.oval_outline(Rect2(at + oval.position, oval.size)))
+	return traced
+
 func _draw() -> void:
+	if not _picture.is_empty():
+		draw_texture(_atlas.region(_picture), _picture_at, Palette.SHADOW)
+		return
 	if _ovals.is_empty():
 		return
 	var picture := _atlas.region(GroundShape.SHADOW_OVAL_PICTURE)

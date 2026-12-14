@@ -13,7 +13,7 @@ extends Node2D
 ## A child's bob: half a turn of a sine every this many pixels walked (the officers' own), this high.
 const BOB_PER_PX := CordonOfficer.BOB_PER_PX
 const BOB_HEIGHT := 1.5
-## The radius of a grown-up's contact shadow and of a child's.
+## The radius of the oval under a grown-up (their shadow under `--polygon-shadows`) and under a child.
 const SHADOW := 6.5
 const CHILD_SHADOW := 4.5
 
@@ -50,8 +50,7 @@ func _ready() -> void:
 	reset_physics_interpolation()
 	_figure.take_walk(hash(position))
 	_shadow = GroundShadow.under(self, _atlas)
-	if _shadow != null:
-		_shadow.cast(_shape().shadow_ovals(Vector2.ZERO))
+	_cast_shadow()
 
 ## This frame's walk: the way it faces and how far it moved.
 func walk(heading: Vector2, moved: float) -> void:
@@ -65,6 +64,21 @@ func walk(heading: Vector2, moved: float) -> void:
 	if _moving or was_moving or sector != _sector:
 		_sector = sector
 		queue_redraw()
+		_cast_shadow()
+
+## A grown-up's shadow is the long one of the person drawn (`WalkerFigure.cast_on()`), a child's the
+## oval under them.
+func _cast_shadow() -> void:
+	if _shadow == null:
+		return
+	if _pose == ParkPeople.Pose.CHILD:
+		_shadow.cast(_shape().shadow_ovals(Vector2.ZERO))
+	else:
+		_figure.cast_on(_shadow, _sector, _frame())
+
+## The frame a grown-up is drawn at: the walk's own while they move.
+func _frame() -> int:
+	return _figure.walking_frame() if _moving else WalkerFigure.STANDING
 
 func _shape() -> GroundShape:
 	return GroundShape.point(CHILD_SHADOW if _pose == ParkPeople.Pose.CHILD else SHADOW)
@@ -80,5 +94,4 @@ func _draw() -> void:
 		Sprites.draw_standing(self, _atlas.region(ParkPeople.trim_of(_pose)), Vector2(0.0, -lift),
 				Vector2.ZERO, flip)
 		return
-	var frame := _figure.walking_frame() if _moving else WalkerFigure.STANDING
-	_figure.draw_on(self, _atlas.region, _sector, frame, _coat)
+	_figure.draw_on(self, _atlas.region, _sector, _frame(), _coat)

@@ -31,11 +31,11 @@ extends SceneTree
 ## would be a build that half-draws, and the failure would land in a screenshot rather than in a
 ## log.
 ##
-## **The shadow page is drawn rather than read.** A group that says `"drawn": "shadow_oval"` instead
-## of listing members (`shadows`) holds the one picture every level oval shadow is drawn from, a
-## disc drawn by the shadow's own shape class (`GroundShape.shadow_oval_image()`) and named by it
-## (`GroundShape.SHADOW_OVAL_PICTURE`). The shape's own script is hashed as an input, so changing
-## how a shadow is drawn rebakes the page.
+## **One picture of the shadow page is drawn rather than read.** A group that says
+## `"drawn": "shadow_oval"` (`shadows`) holds, before its members, the one picture every level oval
+## shadow is drawn from, a disc drawn by the shadow's own shape class
+## (`GroundShape.shadow_oval_image()`) and named by it (`GroundShape.SHADOW_OVAL_PICTURE`). The
+## shape's own script is hashed as an input, so changing how a shadow is drawn rebakes the page.
 ##
 ## This script may not use an autoload: `--script` starts no scene tree of the project's own, so
 ## `Tuning` does not exist here. It shares `AtlasLibrary`'s naming, illustrated-path and packing
@@ -308,10 +308,13 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 	var members: Array[String] = []
 	if record.has("drawn"):
 		members = _drawn_pictures(group, record, images, names)
-	else:
-		members = _member_pictures(group, record, images, names)
-	if members.is_empty():
-		return Vector2i.ZERO
+		if members.is_empty():
+			return Vector2i.ZERO
+	if not record.has("drawn") or record.has("members"):
+		var read := _member_pictures(group, record, images, names)
+		if read.is_empty():
+			return Vector2i.ZERO
+		members.append_array(read)
 	var sizes: Array[Vector2i] = []
 	for index in images.size():
 		if regions.has(String(names[index])):
@@ -380,14 +383,11 @@ func _member_pictures(group: String, record: Dictionary, images: Array[Image],
 		images.append(image)
 	return members
 
-## A drawn group's pictures into `images` and `names`: today the one shadow picture. Answers what each
-## picture was drawn from, for a failure to name, or nothing when the group is malformed. The same in
-## both modes: a shadow has no SVG.
+## The pictures of a group the bake draws itself, into `images` and `names`: the one shadow oval.
+## Answers what each picture was drawn from, for a failure to name, or nothing when the group is
+## malformed. The same in both modes: a shadow has no SVG.
 func _drawn_pictures(group: String, record: Dictionary, images: Array[Image],
 		names: Array[StringName]) -> Array[String]:
-	if record.has("members") or record.has("members_png") or record.has("members_svg"):
-		_failures.append("group %s lists both members and a drawn picture" % group)
-		return []
 	if record.get("drawn") != "shadow_oval":
 		_failures.append("group %s asks for the unknown drawn picture '%s'"
 				% [group, record.get("drawn")])

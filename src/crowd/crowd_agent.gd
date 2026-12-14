@@ -278,25 +278,26 @@ func _entry_picture_clearance() -> float:
 ## from the library the crowd hands; an agent handed none draws nothing and casts nothing.
 var _shadow: GroundShadow = null
 
-## Casts the ovals the look puts under this agent now (`AgentLook.shadow_ovals()`: one under a
-## walker's feet, one per wheel pair under a car). Called with every redraw of the body, so the two
-## are of the same instant; a no-op when they did not move, and while the agent has no shape yet
+## Casts the shadow of the picture the look draws now (`AgentLook.cast_on()`), rendered from the same
+## model. Called with every redraw of the body, so the two are of the same instant: a walker's shadow
+## steps with the walk. A no-op when neither the picture nor its place changed, and while the agent has no shape yet
 ## (it is placed, and so shaped, before it enters the tree).
 func _cast_shadow() -> void:
 	if _shadow != null and _shape != null:
-		_shadow.cast(_look.shadow_ovals(Vector2.ZERO))
+		_look.cast_on(_shadow)
 
 ## The polygons of this agent's shadow, on the ground under it and never lifted by the bob: the
-## ovals its look casts (`AgentLook.shadow_ovals()`) as filled polygons, which is how an object that is
+## ovals of its look (`AgentLook.shadow_ovals()`) as filled polygons, which is how an object that is
 ## not drawn from the shadow page draws its own (`--polygon-shadows`).
 func _draw_shadow_polygons() -> void:
 	for outline in _look.shadow_outlines(Vector2.ZERO):
 		draw_colored_polygon(outline, Palette.SHADOW)
 
-## The ground this agent's shadow covers with it standing at `at`, what its `GroundShadow` draws:
-## read by the debug view's shadow layer (`DebugLayers`) at the agent's own position.
+## The ground this agent's shadow covers with it standing at `at`, asked of what draws it: its
+## `GroundShadow`, or the look's ovals when it fills its own. Read by the debug view's shadow layer
+## (`DebugLayers`) at the agent's own position.
 func shadow_outlines(at: Vector2) -> Array[PackedVector2Array]:
-	return _look.shadow_outlines(at)
+	return _shadow.outlines(at) if _shadow != null else _look.shadow_outlines(at)
 
 func _draw() -> void:
 	if frame_timing != null and frame_timing.running():
