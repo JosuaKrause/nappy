@@ -10,8 +10,8 @@
    "most steps on one tick": 1
   },
   "74 pixels a second": {
-   "drawn again today, times a second": 9.2,
-   "the longest wait between two, ms": 200,
+   "drawn again today, times a second": 18.5,
+   "the longest wait between two, ms": 167,
    "drawn again and the wheels a step on, times a second": 9.2,
    "the longest wait between two steps, ms": 133,
    "turns of the wheel a second, drawn": 0.62,

@@ -399,12 +399,14 @@ def unit(way):
 
 
 def rates(radius):
-    """How often a car is drawn again at each speed: today, when its bob has moved a quarter of a pixel
-    (`CarLook.BOB_STEPS_PER_PX`), and once in `STRIDE` pixels. Counted tick by tick over a minute."""
+    """How often a car is drawn again at each speed: today, when its bob has moved a quarter of a pixel on the crowd's
+    cars (`CarLook.BOB_STEPS_PER_PX`) and an eighth on the police car (`EventLook.BOB_STEPS_PER_PX`), and once in
+    `STRIDE` pixels. Counted tick by tick over a minute."""
     made = {}
     for speed in (IN_A_TURN, PATROL, SLOWEST, FASTEST):
         road = [speed * n / TICK for n in range(TICK * 60 + 1)]
-        bob = [round(show.lift(gone) * 4.0) for gone in road]
+        fine = 8.0 if speed == PATROL else 4.0
+        bob = [round(show.lift(gone) * fine) for gone in road]
         stride = [math.floor(gone / STRIDE + 1e-9) for gone in road]
         waits = [n for n, (a, b) in enumerate(pairwise(bob)) if a != b]
         longest = max(b - a for a, b in pairwise(waits))

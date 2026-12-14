@@ -6,11 +6,12 @@ here is in the game, in `art/` or on an atlas page.
 
 **What the player asked for**, of the bright spokes shown before, direct quotes: "if you draw the spokes they need to be
 turning. also make them a bit muted so they don't pop out as much", and "what is that extra gap above the wheels?"
-(the inbox note #2264).
+(the inbox note #2264). Shown these clips, they ticked "Yes" to "Do they roll forward to your eye?" on the page of the new
+models (pull request #2231, 2026-12-14).
 
 **Claim.** A wheel that rolls on by a third of the way from one spoke to the next, once in 8 pixels of road, reads
 as rolling forward at every speed the game's cars drive at, and asks for next to no more drawing than the game does
-today. The quieter spokes read as a wheel and not as a star. With the arch closed the rim sits in the middle of the black.
+today, and for half of it on the police car. The quieter spokes read as a wheel and not as a star. With the arch closed the rim sits in the middle of the black.
 **Limits.** The scenes are put together from the art as the game's code stands it, and not captured from a run. Daylight
 only. Whoever made this went through the clips picture by picture and did not see them play: that the wheels read as
 rolling forward rests on the step, which is always a third forward and never near half of the way, and on the pictures.
@@ -27,7 +28,8 @@ Everything is in the game's own pixels, at the size on screen or enlarged in har
 - `street.png`: one junction at the size on screen, with the new wheels and with today's.
 - `street-new.webp`, `street-today.webp`: the same piece of street twice, at the size on screen and at the game's speeds,
   with the new wheels and with today's plain hubs: the far lane at 185 pixels a second, the police car at 74, the near
-  lane at 130.
+  lane at 130. The clips of today's cars compare the wheels and the arches: the bob of the bodies is drawn in them in the
+  new, even rhythm too, and not in today's.
 - `corner.webp`: a car of the crowd and the police car turning left at 60 pixels a second, enlarged.
 - `driving.webp`: four speeds side by side, enlarged, today's above and the new below. Its speeds are up to 3 in a
   hundred off the game's, so that it starts over without a jump.
@@ -75,18 +77,21 @@ second). The drawn wheel turns at a quarter of the speed of a real one.
 | Speed, pixels a second | Drawn again today, a second | Drawn again with these wheels, and steps of the wheel | Turns a second | Longest wait between two steps |
 |---|---|---|---|---|
 | 60 | 7.5 | 7.5 | 0.5 | 133 ms |
-| 74, the police car | 9.2 | 9.2 | 0.6 | 133 ms |
+| 74, the police car | 18.5 | 9.2 | 0.6 | 133 ms |
 | 130, the slowest of the crowd | 16.2 | 16.2 | 1.1 | 67 ms |
 | 185, the fastest | 21.9 | 23.1 | 1.5 | 67 ms |
 
 The game drives its cars at 60 in a turn. There it draws a car again on every tick already, 30 times a second, for its
 heading; that stays as it is, and the wheels step 7.5 times.
 
-**The drawing it costs.** Today a car is drawn again when the bob of its body has moved by a quarter of a pixel
+**The drawing it costs.** Today a car of the crowd is drawn again when the bob of its body has moved by a quarter of a pixel
 (`CarLook.BOB_STEPS_PER_PX`), which is 8 times in the 64 pixels of road of one bob, but unevenly: three close together and
 then a wait of 15 pixels. Wheels that stepped on just those drawings would cost nothing, and limp: at 60 pixels a second
 they would wait 233 ms after every fourth step. So the 8 drawings are spread evenly here, and the bob is drawn on them
-too. It is as many, and at 185 one more a second, because there today's close ones now and then fall on one tick. A car
+too. It is as many, and at 185 one more a second, because there today's close ones now and then fall on one tick. The police car
+is an event, and an event is drawn again when its bob has moved by an eighth of a pixel (`EventLook.BOB_STEPS_PER_PX`), so
+it would be drawn half as often as today. The price is a coarser bob: between two drawings a body moves by up to 0.35 of
+a pixel, where today it is about a quarter on the crowd's cars and an eighth on the police car. A car
 that brakes below 60 settles its bob, and needs today's rule for that as well; how many drawings that adds was not counted.
 
 **A blur for the fast cars was tried and is not shown.** Spokes smeared over a third to half of the way between two
@@ -107,7 +112,9 @@ crispest of the three pictures comes to the two in turn.
 Seen from above at a slant, what showed over the rim was the tire's face, the tire's own top, which stood 1.2 pixels out of
 the body's side, and the clearance of the arch: three rows of black over the rim and one under it. Now the tire is all but
 flush with the side (0.15 out), the arch comes down to 0.1 over it, and the body stands 0.88 of a pixel higher on its wheels.
-From the side the wheels stay where they were in the picture, and the edge of the arch comes down to them.
+From the side the wheels stay where they were in the picture, and the edge of the arch comes down to them. A small dark
+bump on the far edge of the hood and the trunk goes with it, from the side and in the diagonals: it was the far side's arch,
+which stuck out over the edge.
 
 **The body still lifts over black and not over the road.** Risen by its whole pixel, in all eight directions of both cars, no
 pixel that was solid lets more than 8 percent of the road through, and before the change it was 7.
@@ -134,8 +141,8 @@ From the front and from behind no wheel shows its inside, so those pictures need
   11 pictures for 5.
 - **The police car**: its eight bodies and its wheels, rendered from the closed model when it goes into the game.
 - **Both long shadows** pressed again from the closed model. The clips lay the ones there are, which are under a pixel off.
-- **The code**: the wheels' picture by the step, and a car drawn again once in 8 pixels of road, in `CarLook` and in
-  `EventLook` for the police car.
+- **The code**: the wheels' picture by the step, and a car drawn again once in 8 pixels of road, in `CarLook` and, for
+  the police car alone, in `EventLook`, whose one constant serves every event that bobs, the people on foot among them.
 
 ## Not tried
 
