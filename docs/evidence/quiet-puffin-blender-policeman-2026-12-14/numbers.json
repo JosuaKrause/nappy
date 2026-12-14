@@ -1,0 +1,84 @@
+{
+ "share of his pixels a mirrored picture gets wrong": {
+  "waiting, side": 0.09,
+  "waiting, front_diagonal": 0.07,
+  "waiting, back_diagonal": 0.07,
+  "jog, side": 0.04,
+  "jog, front_diagonal": 0.04,
+  "jog, back_diagonal": 0.05
+ },
+ "in pixels of the game": {
+  "walk": {
+   "a foot slides in a step": {
+    "east and west": 6.0,
+    "the diagonals": 13.5,
+    "north and south": 18.1
+   },
+   "ground one picture is held for": 6.8,
+   "steps a second": 2.96
+  },
+  "jog": {
+   "a foot slides in a step": {
+    "east and west": 0.0,
+    "the diagonals": 8.8,
+    "north and south": 12.4
+   },
+   "ground one picture is held for": 15.2,
+   "steps a second": 2.14
+  },
+  "sprint": {
+   "a foot slides in a step": {
+    "east and west": 0.0,
+    "the diagonals": 7.4,
+    "north and south": 10.4
+   },
+   "ground one picture is held for": 10.8,
+   "steps a second": 3.0
+  }
+ },
+ "clips": {
+  "run-straight.webp": {
+   "pixels a second": 129.4,
+   "ground a cycle": {
+    "1. Today": 35.2,
+    "2. New, jog": 117.3,
+    "3. New, sprint": 88.0
+   }
+  },
+  "run-diagonal.webp": {
+   "pixels a second": 129.3,
+   "ground a cycle": {
+    "1. Today": 36.2,
+    "2. New, jog": 120.7,
+    "3. New, sprint": 90.5
+   }
+  },
+  "jog-or-sprint.webp": {
+   "pixels a second": 129.4,
+   "ground a cycle": {
+    "1. New, jog": 117.3,
+    "2. New, sprint": 88.0
+   }
+  },
+  "walk-straight.webp": {
+   "pixels a second": 80.0,
+   "ground a cycle": {
+    "1. Today": 32.0,
+    "2. New": 53.3
+   }
+  },
+  "walk-diagonal.webp": {
+   "pixels a second": 79.9,
+   "ground a cycle": {
+    "1. Today": 33.9,
+    "2. New": 54.3
+   }
+  },
+  "chase.webp": {
+   "he is behind her by, px": [
+    41.1,
+    130.0
+   ]
+  }
+ }
+}
