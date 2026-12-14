@@ -5,7 +5,8 @@
 Run from the repository root. The scenes are cut out of the captures `game_*.png` beside this script, in which the game
 itself draws the boat. The single tiles are laid on the alley's floor by this script, one pixel of a picture on two of
 the screen: `Alley` takes today's mark off the floor of `game_today.png` with the floor beside it, and `check()` lays it
-back and fails when the result is not the capture. The three signs the resistance sprays are read from their own folder
+back and fails when the result is not the capture. Today's mark is the ring with the X, the game's when the captures
+were made, read from where it is kept (`RING`). The three signs the resistance sprays are read from their own folder
 (`SIGNS`). The SVGs are rendered with the game's own SVG parser (`tools/svg-preview.sh`) into `--scratch`.
 """
 
@@ -18,6 +19,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 SIGNS = HERE.parent / "resistance-logo-2026-12-14"
+RING = HERE.parent / "archive" / "rejected-graphics" / "chalk-mark-ring-2026-12-14"
 PROPS, UI, EVENTS = Path("art/props"), Path("art/ui"), Path("art/events")
 ZOOM, HARD = 2, Image.Resampling.NEAREST
 INK, SOFT, PAPER = "#1c1a1e", "#4a464f", "#f2efe9"
@@ -85,7 +87,7 @@ class Marks:
     def __init__(self, scratch):
         sources = [HERE / f"{name}.svg" for name in (BOAT, SCRIBBLE, *SQUIGGLES)]
         sources += [HERE / f"{name}{state}.svg" for name in LEFT for state in ("", "_touched")]
-        sources += [PROPS / f"{TODAY}.svg", PROPS / f"{TODAY}_touched.svg"]
+        sources += [RING / f"{TODAY}.svg", RING / f"{TODAY}_touched.svg"]
         self.small = rendered(scratch / "small", sources)
         inked = []
         for folder in ("ink", "sprayed"):
