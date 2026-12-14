@@ -27,6 +27,7 @@ what was shown of the truck before. "Approved" in the pictures is the truck of t
 
 Every picture but `slid-out.png` is in the game's own pixels, at the size on screen or enlarged in hard pixels.
 
+- `the-ladder.png`: the ladder as the model has it now, from the tail to the bar of lights, beside two others.
 - `ladder-or-the-previous.png`: the question, the improved truck and, as the fallback, the same truck with the ladder it had before,
   heading west, east and in the four diagonals.
 - `beside-the-photos.png`: west and east, approved and improved, under the two photos.
@@ -42,7 +43,7 @@ Every picture but `slid-out.png` is in the game's own pixels, at the size on scr
 - `fire_truck.py`: the model and its pictures. `fire_truck.blend`: the scene it builds. `render.sh`: every run of the model the
   pictures need. `compose.py`: the sheets and the clips. `numbers.json`: what was measured.
 
-Footprint: 17 files, 3.4 MB.
+Footprint: 18 files, 3.8 MB.
 
 ## What the real trucks have, and what went in
 

@@ -34,7 +34,7 @@ parts=()
 for name in mirrors windows doors jacks masts bumpers hoses; do parts+=(--without "$name"); done
 run modelled "${parts[@]}"
 run now --blend "$runs/fire_truck.blend"
-run also-turned --also turned
+for name in upright short; do run "also-$name" --also "$name"; done
 # The truck with nothing new but its wheels and what stands before them, which compose.py holds the wheels' picture against.
 others=()
 for name in nested white roof gear tail masts bumpers hoses; do
@@ -48,6 +48,7 @@ done
 for name in tail masts; do run "without-$name" --without "$name" --only north-west; done
 for name in mirrors bumpers; do run "without-$name" --without "$name" --only south-west; done
 run without-hoses --without hoses --only west
+run also-turned --also turned --only east
 for name in closed basket; do run "also-$name" --also turned --also "$name" --only east; done
 for name in previous lamps fenders bars open; do run "also-$name" --also "$name" --only east; done
 run also-shutters --also shutters --only west

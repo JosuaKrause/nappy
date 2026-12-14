@@ -55,6 +55,8 @@ ADDS = [
     ("masts", "north-west", "White lamps on the cab's rear corners"),
 ]
 LEFT_OUT = [
+    ("upright", "east", "A post at the ladder's foot"),
+    ("short", "east", "The ladder ending behind the cab"),
     ("turned", "east", "The ladder turned round, with a ram"),
     ("closed", "east", "Turned round, its tip upright and closed"),
     ("basket", "east", "Turned round, a cage at its tip"),
@@ -97,9 +99,14 @@ def sheet(path, trucks, directions):
 
 
 def the_ladder(path, runs):
-    """The truck beside the one with the ladder turned round, in the directions the game shows and in the diagonals."""
-    both = [Truck(runs / "now", "This truck"), Truck(runs / "also-turned", "The last one")]
-    sheet(path, both, ["east", "west", *police.ASLANT])
+    """The truck, the same with a post at the ladder's foot, and the one whose ladder ends behind the cab, in the
+    directions the game shows and in the diagonals."""
+    shown = (
+        ("now", "New, its foot sloped (the pick)"),
+        ("also-upright", "New, its foot upright"),
+        ("also-short", "The last one"),
+    )
+    sheet(path, [Truck(runs / run, words) for run, words in shown], ["east", "west", *police.ASLANT])
 
 
 def beside_the_photos(path, trucks):

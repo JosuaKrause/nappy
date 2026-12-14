@@ -58,7 +58,7 @@ ADDED = {
     "stripes": "a white stripe between two amber ones",
     "nested": "the ladder in three sections, each lying inside the next",
     "white": "the ladder's rails white",
-    "roof": "the raised middle of the cab's roof, its gray mats, the white box and the two fans",
+    "roof": "the raised middle of the cab's roof, with a gray mat and a fan on each side of the ladder",
     "gear": "two floodlights and a yellow roll of hose on each side of the box",
     "hubs": "bright hubs",
     "tail": "an amber band across the silver end",
@@ -71,8 +71,10 @@ ADDED = {
     "hoses": "folded hoses on the left of the box, where the lamps and the roll are without them",
 }
 TRIED = {
+    "upright": "a post at the ladder's foot, at the tail, where its railings slope down as they do at the tip",
+    "short": "the ladder ending behind the cab, for which a white box with both fans stands on the cab's roof",
     "turned": "the ladder turned round: its tip at the tail, on a turntable behind the cab with a ram and a seat",
-    "previous": "the ladder before the photos: one gray section as far as the red bar, for which the roof is cleared",
+    "previous": "the ladder before the photos: one gray section with six bars",
     "closed": "the turned ladder's tip upright, and closed by two posts and two bars",
     "basket": "a cage on the turned ladder's tip, which makes the ladder shorter",
     "shutters": "silver roller shutters on the left side, above the stripes",
@@ -262,14 +264,14 @@ def cab(root, lamp, added):
             near, far = sorted((side * 8.4, side * 11.6))
             car.box("corner_lamp", (26.0, near, ROOF), (27.9, far, ROOF + 1.6), lamp, root, lined=False)
     if "roof" in added:
-        roof(root, white, "previous" not in added)
+        roof(root, white, bool({"short", "turned"} & added))
     return lower
 
 
 def roof(root, white, clear):
-    """The middle of the cab's roof, raised over the rear seats with sloping shoulders, a gray mat on each side. Where
-    the ladder does not lie on it, `clear`, a white box stands there with two round fans in their tubs. Under the
-    previous ladder the raised part is lower, and there is a fan on each side, behind a shorter mat."""
+    """The middle of the cab's roof, raised over the rear seats with sloping shoulders. The ladder lies over it, between
+    a gray mat and a round fan in a low white box on each side. Where a shorter ladder leaves the roof `clear`, one
+    larger box stands in the middle with both fans."""
     mat, dark = flat("mat", MAT), flat("fan", SEAM)
     top = ROOF + (1.3 if clear else 1.0)
     raised = [car.plan(19.4, 9.6, half, 1.0, z) for half, z in ((12.2, ROOF), (11.0, top))]
@@ -439,19 +441,23 @@ def folded_hoses(root, side):
 
 @dataclass(frozen=True)
 class Lies:
-    """How the long ladder lies: its heel and its tip, how long the slope is in which each top rail comes down at its
-    tip, and how much further out each section ends than the one round it."""
+    """How the long ladder lies: its heel and its tip, the slanted bars of a side, how long the slope is in which each
+    top rail comes down at its tip, how much further out each section ends than the one round it, and how long the slope
+    is at the heel, where a post stands when there is none."""
 
     heel: float
     tip: float
-    slope: float
+    bars: int = 6
+    slope: float = 5.0
     out: float = 0.0
+    rise: float = 0.0
 
 
 @dataclass(frozen=True)
 class Section:
     """One ladder of those that lie in one another: half its width, how thick its railings are, its foot and its top,
-    its ends along the truck, from the heel to the tip, and whether its bars and its foot are drawn."""
+    its ends along the truck, from the heel to the tip, how wide a bar is, and whether its bars and its foot are
+    drawn."""
 
     half: float
     thick: float
@@ -459,16 +465,19 @@ class Section:
     top: float
     heel: float
     tip: float
+    bar: float
     barred: bool
 
 
 PAIR = (-9.8, -21.4)  # the rear axles, when there are two
 LYING, WIDE, TALL = ROOF + 1.1, 5.25, 6.2  # the ladder's underside, half its width and the height of its railings
-FORWARD = Lies(-27.8, 8.5, 5.0)  # its tip at the cab, just short of it
-BACKWARD = Lies(8.5, -27.8, 5.0)  # the same, turned round
-PREVIOUS = Lies(-27.6, 17.6, 5.0)  # over the cab, short of the bar
-CLOSED = Lies(8.5, -27.8, 0.0, 1.0)  # the same, with its railings at full height to the tip
-CAGED = Lies(8.5, -21.8, 0.0, 1.0)  # the same, with room for a cage at its tip
+FORWARD = Lies(-27.8, 18.5, 7, rise=5.0)  # from the tail over the cab to just behind the bar of lights
+UPRIGHT = Lies(-27.8, 18.5, 8)  # the same, with a post at its foot
+SHORT = Lies(-27.8, 8.5)  # its tip just behind the cab
+BACKWARD = Lies(8.5, -27.8)  # the same, turned round
+PREVIOUS = Lies(-27.6, 17.6)  # the ladder before the photos
+CLOSED = Lies(8.5, -27.8, slope=0.0, out=1.0)  # turned round, with its railings at full height to the tip
+CAGED = Lies(8.5, -21.8, slope=0.0, out=1.0)  # the same, with room for a cage at its tip
 FOOT, TOP, BAR = 1.0, 0.7, 1.5  # how high a railing's rail is at its foot and at its top, and a bar's width
 STEP = types.SimpleNamespace(inward=0.8, up=0.6)  # from one section to the one inside it
 
@@ -485,35 +494,36 @@ def slab(outline, near, far, root, outside, inside):
     car.add("rail_inside", points[:count], [inner], inside, root, lined=False)
 
 
-def side_of_ladder(root, section, side, bars, slope, paint):
-    """A rail along the foot, one along the top that comes down over the last `slope`, a post at the heel, and the bars
-    between them, down and up in turn. Hands back where the bars meet the rails."""
+def side_of_ladder(root, section, side, lies, bars, paint):
+    """A rail along the foot, one along the top that comes down over the slope at the tip, a post at the heel or a slope
+    there too, and the bars between them, down and up in turn. Hands back where the bars meet the rails."""
     near, far, foot, top = side * (section.half - section.thick), side * section.half, section.foot, section.top
-    ahead = math.copysign(1.0, section.tip - section.heel)
-    long = abs(section.tip - section.heel)
-    width = BAR if long > 40.0 and bars <= 6 else 1.3
-    bend = long - slope
+    ahead, long = math.copysign(1.0, section.tip - section.heel), abs(section.tip - section.heel)
+    width, bend, rise = section.bar, long - lies.slope, lies.rise
 
     def plate(outline):
         slab([(section.heel + ahead * along, up) for along, up in outline], near, far, root, *paint)
 
     if section.barred:
         plate([(0.0, foot), (long, foot), (long, foot + FOOT), (0.0, foot + FOOT)])
-    over = [(0.0, top - TOP), (bend, top - TOP), (bend, top), (0.0, top)]
-    if slope:
+    over = [(rise, top - TOP), (bend, top - TOP), (bend, top), (rise, top)]
+    if rise:
+        over += [(0.0, foot + FOOT), (0.0, foot)]
+    if lies.slope:
         over[2:2] = [(long, foot), (long, foot + FOOT)]
     plate(over)
-    plate([(0.0, foot), (width, foot), (width, top), (0.0, top)])
-    bay = (bend - width) / bars
-    meet = [width / 2 + n * bay for n in range(bars + 1)]
+    if not rise:
+        plate([(0.0, foot), (width, foot), (width, top), (0.0, top)])
+    bay = (bend - rise - width) / bars
+    meet = [rise + width / 2 + n * bay for n in range(bars + 1)]
     for n, (x0, x1) in enumerate(itertools.pairwise(meet)):
-        z0, z1 = (foot, top) if n % 2 else (top, foot)
+        z0, z1 = (foot, top) if (bars - n) % 2 else (top, foot)  # the last one always goes up to the slope at the tip
         if section.barred:
             plate([(x0, z0), (x0 + width, z0), (x1 + width, z1), (x1, z1)])
     return [section.heel + ahead * at for at in meet]
 
 
-def sections(lies, count, barred):
+def sections(lies, bar, count, barred):
     """The ladders from the outer one inward. Each is narrower than the one round it and has its top rail a little
     higher. Only the outer one's bars and foot are drawn, unless all are to be `barred`."""
     ahead = math.copysign(1.0, lies.tip - lies.heel)
@@ -525,6 +535,7 @@ def sections(lies, count, barred):
             LYING + TALL + n * STEP.up,
             lies.heel,
             lies.tip - ahead * (count - 1 - n) * lies.out,
+            bar,
             n == 0 or barred,
         )
         for n in range(count)
@@ -537,7 +548,8 @@ def ladder(root, added, bars):
     has square rungs."""
     previous, back = "previous" in added, "turned" in added
     behind = CAGED if "basket" in added else CLOSED if "closed" in added else BACKWARD
-    lies = PREVIOUS if previous else behind if back else FORWARD
+    ahead_of = SHORT if "short" in added else UPRIGHT if "upright" in added else FORWARD
+    lies = PREVIOUS if previous else behind if back else ahead_of
     if back:
         turntable(root)
     else:
@@ -545,7 +557,7 @@ def ladder(root, added, bars):
         car.loft("turntable", rings, flat("turntable", SEAM), root)
     white = "white" in added and not previous
     steel, inside = (WHITE_STEEL, WHITE_STEEL_INSIDE) if white else (STEEL, STEEL_INSIDE)
-    made = sections(lies, 3 if "nested" in added and not previous else 1, "bars" in added)
+    made = sections(lies, BAR if previous else 1.3, 3 if "nested" in added and not previous else 1, "bars" in added)
     for n, section in enumerate(made):
         paint = [flat("steel", (steel, WHITE_STEEL_INSIDE, STEEL)[n]), flat("steel_inside", inside)]
         (low, high), half, foot = sorted((section.heel, section.tip)), section.half, section.foot + 0.1 * n
@@ -553,7 +565,7 @@ def ladder(root, added, bars):
             ends = (low, -half, foot), (high, half, foot + 0.2)
             car.box("ladder_bed", *ends, flat("ladder_bed", BED), root, lined=previous)
         for side in (LEFT, RIGHT):
-            meet = side_of_ladder(root, section, side, bars, lies.slope, paint)
+            meet = side_of_ladder(root, section, side, lies, bars or lies.bars, paint)
         ahead, reach = math.copysign(1.0, section.tip - section.heel), half - section.thick
         for x in meet:
             if previous:
@@ -664,7 +676,7 @@ def stripe(root, added):
                 van.on_side(SIDES, root, "stripe", side, along, up, paint or amber)
 
 
-def build(added, lamp="red", bars=6):
+def build(added, lamp="red", bars=None):
     car.bpy.data.collections.new(car.UNLINED)
     root = car.bpy.data.objects.new("fire_truck", None)
     car.bpy.context.collection.objects.link(root)
@@ -694,7 +706,7 @@ def main():
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
     parser.add_argument("--lamp", choices=LAMPS, default="red", help="the color of the bar on the cab (red)")
-    parser.add_argument("--bars", type=int, default=6, help="slanted bars on each side of the long ladder (6)")
+    parser.add_argument("--bars", type=int, help="slanted bars on each side of the long ladder (its own number)")
     words = "; ".join(f"{name}, {what}" for name, what in ADDED.items())
     parser.add_argument(
         "--without", choices=ADDED, action="append", default=[], help=f"leave out (repeatable): {words}"
