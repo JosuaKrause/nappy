@@ -12,6 +12,6 @@ In the eight directions, today's car on the left of each pair and the taxi on th
 
 ![Today's car and the taxi, aslant](../evidence/busy-koala-blender-taxi-2026-12-14/today-and-new-aslant.png)
 
-If nothing is said about the sign, it gets dark at dusk with everything else, as in the middle row of the first picture. In the last row it is lit. That looks more like a taxi, but it would be the brightest thing on the street at dusk, brighter than the danger mark over a car, so it is not the pick.
+If nothing is said about the sign, it gets dark at dusk with everything else, as in the middle row of the first picture. In the last row it is lit. That looks more like a taxi, but it would be by far the brightest thing on the street at dusk: about seven times as bright as the amber danger mark over a car. The dark sign is also brighter than that mark, but less than twice as bright. So the dark one is the pick.
 
 A yes is to the picture. You have not asked for taxis in the game, so a yes puts none there unless you say that you want them.

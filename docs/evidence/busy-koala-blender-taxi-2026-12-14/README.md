@@ -19,17 +19,18 @@ Everything but `render.png` is in the game's own pixels, at the size on screen o
   enlarged and at the size on screen.
 - `line.png`: two taxis in a line of the crowd's cars with walkers, by day, at dusk with a sign that dims like the rest, and at
   dusk with a lit one.
-- `street.png`: a junction with the taxi in every direction, by day, and at dusk with its sign lit.
+- `street.png`: a junction with the taxi in all eight directions, by day, and at dusk with its sign lit.
 - `sign-at-dusk.png`: the two signs at dusk, enlarged.
 - `tries.png`: no band, checks in two rows, checks in one row, and a sign that is not lit.
-- `marks.png`: the two danger marks over the taxi and over a gray car, by day and at dusk.
+- `marks.png`: the two danger marks over the taxi and over a gray car, and the rim the game draws round a car that honks at her,
+  by day and at dusk.
 - `driving.webp`: the crowd's car and the taxi driving east, south-west and north-east.
 - `parts.png`: the pictures as the game would hold them, and put together.
 - `render.png`: the model's render, finer than anything the game draws.
 - `taxi.py`: the model and its pictures. `taxi.blend`: its scene. `compose.py`: the sheets and the clip. `numbers.json`: what
   was measured.
 
-Footprint: 15 files, 1.7 MB.
+Footprint: 15 files, 1.8 MB.
 
 ## Making it again
 
@@ -98,6 +99,9 @@ read, and the black plastic over its arches, which would bring back the dark gap
   pixel changes by more than a tenth of the full range from the side and in the diagonals, and 17 and 19 do from the two ends;
   over the crowd's shadow it is the 10 to 19 above.
 
+- **Road showing inside the car, 0.843 of a pixel, is no hole.** It is one pixel heading south-east and its mirror heading
+  south-west: the true gap between the far mirror and the post of the windshield. The other six directions have none.
+
 ## The sign at dusk
 
 The light of the day is one `CanvasModulate` (`City._daylight`), which multiplies everything drawn in the city: windows, lamps
@@ -113,14 +117,19 @@ A sign that is lit at dusk would ask this of the game:
 - **an exception to what is bright at night.** The danger mark over a car dims with the city. At dusk the amber mark has a brightness of 0.13
   (of 1), the dimmed sign 0.23 and a lit sign 0.90, so the taxi, which means nothing, would be far brighter than the warning over a car.
 
-It is drawn bright inside its own outline only, with no light round it, since nothing in the game has a halo.
+It is drawn bright inside its own outline only, with no light round it. The one halo in the game is the rim round a thing that is
+costing her right now (`EntityHalo`), and nothing else may have one.
 
-**The pick is the sign that dims like the rest**, for the last of these reasons. The taxi is still known at dusk by its yellow.
+**The pick is the sign that dims like the rest**, for the last of these reasons: it too is brighter than the amber mark at dusk, but
+by far less, and is about as bright as the stripes of a crosswalk. The taxi is still known at dusk by its yellow.
 
 ## Where it is weaker
 
 - **The yellow is near the amber of the mark that says standing here costs you**: their contrast is 1.19. In `marks.png` the mark's
-  dark outline and its place above the car keep them apart. The amber rim round an event was not tried beside it.
+  dark outline and its place above the car keep them apart.
+- **A taxi that honks at her wears the game's rim round its own yellow**, as every honking car does: pale straw while it has cost her
+  little, orange at 20 points of the meter. By day both are told from the yellow, though less clearly than from a gray car. At dusk
+  the orange and the dimmed yellow are close, and the car's dark outline between them does most of the work.
 - It is the brightest car on the street by day, where the crowd's six paints are muted so that the cars stay in the background.
 - From the side the sign is seen on its narrow end and is 3 pixels wide. There the yellow says taxi more than the sign does.
 - The handles and the door seams can be made out in the large render and hardly in the game.
@@ -136,4 +145,5 @@ It is drawn bright inside its own outline only, with no light round it, since no
 ## Not tried
 
 - The taxi in a run of the game, in the blackout, or at dusk in acts II and III.
+- The rim at its reddest, or the mark and the rim on a taxi at once.
 - How many taxis a street would have.

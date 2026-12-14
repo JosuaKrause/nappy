@@ -35,6 +35,9 @@ YELLOW = "e3a21c"
 # The last of the daylight (`Palette.LIGHT_DUSK`) under the cast of act I (`Palette._ACT_TINT`).
 DUSK = tuple(light * cast for light, cast in zip((0.52, 0.54, 0.74), (1.02, 0.99, 0.93), strict=True))
 COSTLY, LETHAL, EDGE = "#e8b64a", "#8f2f38", "#221f28"  # `Palette.MARK_COSTLY`, `MARK_LETHAL` and `OUTLINE`
+# The rim round a body that is costing her (`EntityHalo`, `ExcitementHalo`): its colors at 0 and at 20 points, the
+# points at which it is solid, its strength there, and how many copies of the body it is drawn from and how far out.
+PALE, ORANGE, SOLID, STRENGTH, COPIES, OUT = "f3e0a0", "e8791a", 15.0, 0.75, 12, 4.0
 MARK, MARK_HEIGHT = 15.0 * 0.55, 30.0  # `CrowdAgent.MARK_WIDTH` with no horn sounding, and `MARK_HEIGHT`
 SLATE, SAND = "57606b", "9a9384"
 
@@ -199,12 +202,28 @@ def line(path, look, taxi):
     kit.keep(page, path)
 
 
+class Turning:
+    """The taxi for the police car's junction, which has six directions: the other two drive with them."""
+
+    def __init__(self, taxi):
+        self.taxi, self.name = taxi, taxi.name
+
+    def draw(self, scene, at, direction):
+        cars = [(at, direction)]
+        if direction == "south-west":
+            cars.insert(0, ((362, 118), "north-west"))
+        if direction == "north-east":
+            cars.append(((278, 204), "south-east"))
+        for place, way in cars:
+            self.taxi.draw(scene, place, way)
+
+
 def street(path, look, taxi):
-    """The junction of the police car's own sheet with the taxi in the police car's places, by day and at dusk."""
+    """The junction of the police car's own sheet with the taxi in its eight directions, by day and at dusk."""
     kept = show.crowd_car
     show.crowd_car = lambda s, at, way, paint: koala.CrowdCar(look, paint).draw(s, at, way)
     taxi.signs.clear()
-    show.street(path, [taxi])
+    show.street(path, [Turning(taxi)])
     show.crowd_car = kept
     day = Image.open(path).convert("RGB")
     left, top = 12, 34  # where that sheet has its scene
@@ -222,33 +241,71 @@ def street(path, look, taxi):
     kit.keep(page, path)
 
 
+def rim(scene, car, at, direction, points):
+    """The rim the game draws round a body that has cost her `points`, under the car and over its shadow: the body in
+    one color, again and again in a ring, as `EntityHalo._on_draw()` has it."""
+    share = min(points / 20.0, 1.0)
+    colour = tuple(round(a + (b - a) * share) for a, b in zip(*map(bytes.fromhex, (PALE, ORANGE)), strict=True))
+    strength = STRENGTH * min(math.sqrt(points / SOLID), 1.0)
+    shape = whole(car, direction)
+    shape = shape.resize((shape.width * ZOOM, shape.height * ZOOM), Image.Resampling.NEAREST)
+    flat = Image.new("RGBA", shape.size, (*colour, 0))
+    flat.putalpha(shape.getchannel("A").point([round(v * strength) for v in range(256)]))
+    foot = at[1] + car.down(WAYS[direction]) + EMPTY[VIEWS[direction][0]]
+    for n in range(COPIES):
+        turn = math.tau * n / COPIES
+        x = at[0] * ZOOM - flat.width / 2 + math.cos(turn) * OUT * ZOOM
+        y = foot * ZOOM - flat.height + math.sin(turn) * OUT * ZOOM
+        kit.lay(scene, flat, (round(x), round(y)))
+
+
 def marks(path, look, taxi):
-    """The two carets of the danger marks over the taxi and over a gray car, as `Sprites.draw_caret()` draws them, by
-    day and at dusk, when the light dims them as it does the cars, and a lit sign not."""
-    cell, times, gap, over = (62, 66), 2, 8, 30
+    """What the game puts on a car that costs her, on the taxi and on a gray car, by day and at dusk, when the light dims all
+    of it: the carets, as `Sprites.draw_caret()` draws them, and the rim, as `EntityHalo` does."""
+    cell, times, gap, over, head = (62, 66), 2, 8, 30, 74
     cars = (("the taxi", taxi), ("a gray car", koala.CrowdCar(look, show.GREY)))
     wide, high = cell[0] * ZOOM * times, cell[1] * ZOOM * times
+    second = head + 2 * (over + high + gap) + 20
     page, pen = titled(
-        (4 * (wide + gap) + gap, 74 + 2 * (over + high + gap)),
+        (4 * (wide + gap) + gap, second + head - 20 + 2 * (over + high + gap)),
         "The danger marks over the taxi's yellow",
         "Amber: standing here costs you. Red: it ends your day. Twice the size on screen.",
     )
+    kit.writer(28)(pen, (12, second), "The rim round a car that honks at her")
+    note = "Pale while it has cost her little (5 points of the meter), orange when it has cost her more (20)."
+    kit.writer(18, kit.SOFT)(pen, (12, second + 36), note)
+    middle = cell[1] - 5 - taxi.down(WAYS["east"])
+    at = (cell[0] / 2, middle)
+
+    def shown(top, column, row, words, made):
+        x, y = gap + column * (wide + gap), top + row * (over + high + gap)
+        kit.writer(18)(pen, (x, y + 4), words)
+        page.paste(show.enlarged(made, times), (x, y + over))
+
     for column, (words, car, colours) in enumerate((w, c, m) for w, c in cars for m in ((COSTLY,), (LETHAL, LETHAL))):
         scene = show.ground(cell, lambda _x, _y: "road")
         taxi.signs.clear()
-        middle = cell[1] - 5 - car.down(WAYS["east"])
-        car.draw(scene, (cell[0] / 2, middle), "east")
+        car.draw(scene, at, "east")
         for n, colour in enumerate(colours):
             w = MARK * ZOOM
             x, y = cell[0] / 2 * ZOOM, (middle - MARK_HEIGHT) * ZOOM - n * 0.85 * w
             shape = [(x - w, y - 0.8 * w), (x + w, y - 0.8 * w), (x, y + 0.5 * w)]
             ImageDraw.Draw(scene).polygon(shape, fill=colour)
             ImageDraw.Draw(scene).line([*shape, shape[0], shape[1]], fill=EDGE, width=4, joint="curve")
-        x = gap + column * (wide + gap)
-        for row, (light, made) in enumerate((("by day", scene), ("at dusk", dark(scene, taxi.signs)))):
-            y = 74 + row * (over + high + gap)
-            kit.writer(18)(pen, (x, y + 4), f"{words}, {light}" + (", its sign lit" if row and car is taxi else ""))
-            page.paste(show.enlarged(made, times), (x, y + over))
+        shown(head, column, 0, f"{words}, by day", scene)
+        shown(head, column, 1, f"{words}, at dusk" + (", its sign lit" if car is taxi else ""), dark(scene, taxi.signs))
+    down = car.down(WAYS["east"])
+    at = (at[0], middle - OUT)
+    foot = at[1] + down + EMPTY[VIEWS["east"][0]]
+    for column, (words, car, points) in enumerate((w, c, p) for w, c in cars for p in (5, 20)):
+        scene = show.ground(cell, lambda _x, _y: "road")
+        car.shadow(scene, (at[0], at[1] + down), "east")
+        rim(scene, car, at, "east", points)
+        for wheels in (False, True):
+            made = car.picture("east", wheels)
+            kit.stand(scene, made, (at[0], foot), (made.width / 2, made.height))
+        shown(second + head - 8, column, 0, f"{words}, {points} points, by day", scene)
+        shown(second + head - 8, column, 1, f"{words}, {points} points, at dusk", dark(scene))
     kit.keep(page, path)
 
 
@@ -449,6 +506,7 @@ def measured(today, taxi, look):
             "at dusk": contrast(in_light(YELLOW, DUSK), in_light(road, DUSK)),
         },
         "contrast of the amber mark to the paint": contrast(COSTLY[1:], YELLOW),
+        "contrast of the orange rim, at its purest, to the paint": contrast(ORANGE, YELLOW),
         "brightness at dusk, of 1": {
             "the amber mark": round(brightness(in_light(COSTLY[1:], DUSK)), 2),
             "the sign, a picture like the rest": round(brightness(in_light(lit, DUSK)), 2),
