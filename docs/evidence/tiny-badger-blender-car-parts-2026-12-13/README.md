@@ -19,6 +19,8 @@ the gap.
   shown.
 - The event vehicle shown beside crowd cars is the delivery van. No capture has a police car close
   to one.
+- The two crashed cars that close a street (`art/closures/crashed_car*.svg`) are drawn as the SVG
+  crowd car and are not converted here.
 - The shadows are today's ovals.
 
 ## What is in the folder
@@ -73,7 +75,8 @@ The last four are cut from the 1280 by 720 frame.
 
 ## The settings
 
-The model, the camera (40 degrees down), the light's direction and the renderer are the trial's:
+The art style stays and the model under it is what changes (inbox #2201 in bouncy-hedgehog), so the
+street's drawing wins where the trial's departs from it. The model, the camera (40 degrees down), the light's direction and the renderer are the trial's:
 `parts.py` runs the trial's `car.py` and holds no copy of it. What differs is how it is drawn.
 
 | | The trial | The street, as installed |
@@ -102,7 +105,8 @@ The recess goes on 2 pixels behind each wheel, more than the body's 1 pixel lift
 
 ## What was hard to match
 
-- **The side view shows the roof**, since one camera sees every view from 40 degrees up. The SVG car
+- **The side view shows the roof**, as about two fifths of the car's height, since one camera sees
+  every view from 40 degrees up. The SVG car
   and the drawn event vehicles are seen from level in theirs.
 - **The front and back views stand narrower on the road**: the modelled wheels sit inside the body's
   width, where the SVG car's stand out past it.

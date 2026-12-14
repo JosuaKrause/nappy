@@ -10,9 +10,8 @@ description: Generate, register and install illustrated PNGs under art/illustrat
 - **Claude Code has no image generator, and stops where a PNG needs one**: it says so rather than
   improvise. **A picture rendered from a Blender model needs none and is made here** ("Rendered from
   a model").
-- **The crowd's car is converted, by the player's word (inbox #2195 in sandy-yak), and nothing else
-  is for now**: any other conversion waits until the player finds a use for one (inbox #927 in
-  tiny-lark).
+- **A conversion waits until the player finds a use for one** (inbox #927 in tiny-lark). Since
+  then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it.
@@ -40,8 +39,8 @@ and a task that reads what is already there asks for a worktree made with
 and review the SVG before generating its PNG; do not create an SVG after the fact to legitimize
 a PNG-only asset. Keep the SVG as the editable source of subject and functional placement. Record
 the source/derivative pair in the family's evidence manifest, including UI and identity assets.
-The crowd's car is the one conversion the player has asked for (inbox #2195 in sandy-yak); any
-other waits until the player finds a use for one (inbox #927 in tiny-lark).
+A conversion waits until the player finds a use for one (inbox #927 in tiny-lark). Since then they
+have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak).
 Raw generator outputs belong with generation evidence, not in the runtime asset catalogue.
 
 **The pelican cyclist is never converted.** `art/events/pelican_cyclist*.svg` stays SVG by the
@@ -108,7 +107,8 @@ crowd car's is the example: `docs/evidence/tiny-badger-blender-car-parts-2026-12
 - **The SVG still says the canvas, the ground row and the split into parts**; the render fits them,
   and no offset in the code moves for it.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
-  of color steps and their colors, with no soft light and no finer detail.
+  of color steps and their colors, with no soft light and no finer detail. The art style stays as it
+  is, and the model under it is what gets better (inbox #2201 in bouncy-hedgehog).
 - **Parts the game draws over each other are cut from one whole picture**: each point belongs to one
   part, and where a pixel holds two, the lower part's alpha is what gives the whole picture's pixel
   back. A part that moves over another has something behind it at the far end of its move.

@@ -255,8 +255,8 @@ the complete runtime paving family against the registered materials and this fin
 
 Review the detail at gameplay size, consistency across animation frames, transparent gaps,
 ground contact and unchanged placement. Pixel registration alone does not establish acceptance.
-The crowd's car is converted to PNG by the player's word and nothing else is for now; any other
-conversion waits until the player finds a use for one. [PLAYTEST-51](playtests/PLAYTEST-51.md) records the
+A conversion to PNG waits until the player finds a use for one. Since that rule they have asked for
+the crowd's car, which is in the game. [PLAYTEST-51](playtests/PLAYTEST-51.md) records the
 approval and source-first requirement. Workflow approval does not replace each asset's review.
 
 Use the [illustrated PNG skill](../.claude/skills/illustrated-png/SKILL.md) for integration.
