@@ -1,0 +1,124 @@
+{
+ "size of the drawing, today": {
+  "east": [
+   60,
+   34
+  ],
+  "south-east": [
+   49,
+   42
+  ],
+  "south": [
+   30,
+   40
+  ],
+  "south-west": [
+   49,
+   42
+  ],
+  "west": [
+   60,
+   34
+  ],
+  "north-west": [
+   49,
+   42
+  ],
+  "north": [
+   30,
+   40
+  ],
+  "north-east": [
+   49,
+   42
+  ]
+ },
+ "size of the drawing, new": {
+  "east": [
+   60,
+   39
+  ],
+  "south-east": [
+   60,
+   54
+  ],
+  "south": [
+   28,
+   57
+  ],
+  "south-west": [
+   60,
+   54
+  ],
+  "west": [
+   60,
+   39
+  ],
+  "north-west": [
+   60,
+   56
+  ],
+  "north": [
+   28,
+   56
+  ],
+  "north-east": [
+   60,
+   56
+  ]
+ },
+ "pixels a mirrored picture would get wrong": {
+  "west": "107 of 2067",
+  "south-west": "75 of 2099",
+  "north-west": "89 of 2103"
+ },
+ "road showing through a pixel inside the truck, at rest and risen": {
+  "east": [
+   0.0,
+   0.0
+  ],
+  "south-east": [
+   0.973,
+   0.973
+  ],
+  "south": [
+   0.0,
+   0.11
+  ],
+  "south-west": [
+   0.969,
+   0.969
+  ],
+  "west": [
+   0.0,
+   0.0
+  ],
+  "north-west": [
+   0.0,
+   0.0
+  ],
+  "north": [
+   0.0,
+   0.094
+  ],
+  "north-east": [
+   0.0,
+   0.0
+  ]
+ },
+ "KiB of pixels": {
+  "today, ten pictures": 88,
+  "new, sixteen pictures": 203,
+  "the eight shadows": 113
+ },
+ "the clip": {
+  "east": {
+   "pixels a second": 190.5,
+   "a bob": 64.0
+  },
+  "south-west": {
+   "pixels a second": 188.6,
+   "a bob": 63.4
+  }
+ }
+}
