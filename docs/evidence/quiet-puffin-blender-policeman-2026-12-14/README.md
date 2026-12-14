@@ -39,7 +39,7 @@ makes each cycle in it up to 6 in 100 longer or shorter than the model's own (`n
 
 Source revision: today's drawings, the paving and the speeds are the ones at
 `6a76be505b7d8d196dfe19a7f46113b9c0de38b7`; the scripts are the ones beside this file, reachable through
-`refs/pull/PRNUMBER/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh
+`refs/pull/2227/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh
 folder:
 
 ```sh
@@ -88,16 +88,20 @@ second table: today the policeman lunges on his way back to the car.
 
 - **Uniform, height and style are today's:** the same colors, the same line color, about 43 pixels from sole to
   cap, shoulders as wide. The badge is on his left breast, the buckle in the middle, the baton at his left hip,
-  and in his left hand when he runs, lunges or holds somebody, as today.
-- **The face reads at the game's size:** two eyes under the visor from the front, where today's has none, and the
-  nose and an eye from the side. From behind there is hair under the cap and no ears.
+  and in his hand when he runs, lunges or holds somebody, as today.
+- **The face reads at the game's size:** the cap's peak shades his brow as it does today, and his eyes are two dark
+  slits at the edge of that shade; from the side there is his nose. From behind there is hair under the cap and no
+  ears.
+- **He raises, reaches and holds with the hand that can be seen.** That is his left in some directions
+  and his right in others, as today's drawings change hands, so that the hand stands clear of his cap and his body in
+  all eight. The baton goes to the other hand with it. `OTHER_HAND` in `policeman.py` says which.
 - **Eight views are rendered, none mirrored.** The badge and the baton are on one side of him. A mirrored picture
   gets 4 to 9 in 100 of his pixels wrong (`numbers.json`). Mirrored, he would need five views, and the badge and
   the baton would change sides as he turns, as they do today.
 - **The camera looks down 25 degrees**, as it does on the modelled mother he runs after. The modelled pedestrian is
   seen from 40. From 40 his visor would cover his eyes; his steps to the north and south would slide less.
-- **The tunic's hem is at the thigh, as today, and no thigh comes through it.** `policeman.py` measures that in
-  every picture and stops above one pixel. A thigh that the library lifts past 30 degrees in a run, or 15 in the
+- **The tunic's hem is at the thigh, as today, and lies over a raised thigh.** `policeman.py` measures in every
+  picture how much of a leg comes through it, and stops above one pixel. A thigh that the library lifts past 30 degrees in a run, or 15 in the
   walk, keeps 0.4 of what is above that, so the thigh rises to 49 degrees in the jog where the clip has 78, and to
   45 in the sprint where it has 68.
 
@@ -129,9 +133,9 @@ the furthest. Today's two pictures change every 17.5 pixels and no foot in them 
 | | Today | New, one of the two runs |
 |---|---|---|
 | His pictures | 32 drawings | 160: 4 still poses, 8 of the walk and 8 of the run, in 8 views |
-| A page of his alone | 254 by 186, 185 KiB in memory | 710 by 397, 1101 KiB with the jog; 702 by 440, 1207 KiB with the sprint |
-| Without the walk | | 96 pictures; 667 KiB with the jog, 783 KiB with the sprint |
-| The events page he is on | 1286 by 800, 4019 KiB | 1357 by 913, 4840 KiB with the jog; 1416 by 866, 4790 KiB with the sprint |
+| A page of his alone | 254 by 186, 185 KiB in memory | 536 by 540, 1131 KiB with the jog; 408 by 732, 1167 KiB with the sprint |
+| Without the walk | | 96 pictures; 725 KiB with the jog, 880 KiB with the sprint |
+| The events page he is on | 1286 by 800, 4019 KiB | 1241 by 990, 4799 KiB with the jog; 1241 by 986, 4780 KiB with the sprint |
 
 The pages are what the game's own packer (`AtlasLibrary.plan()`) makes of these sizes, at four bytes a pixel. A page
 may be 2048 on a side. The game would need eight views of him in place of five and a mirror, and his picture
@@ -141,9 +145,10 @@ chosen by the ground he has covered.
 
 - Better: he runs. Today he holds one lunge with his arm out and swaps the legs under it. He is the same man from
   every side, he has a face from the front, and the raised arm joins his shoulder in every view.
-- Worse: the raised palm is hard to see going east and is hidden behind his cap to the north-east, since it is his
-  left hand in every view; today's changes hands. Today's outstretched arm says "after you" from further
-  away than either run does, and the runs keep that for the lunge at the end.
-- Worse: holding somebody to the south-west and north-east, the arm is behind or in front of him and reads poorly.
+- Worse: today's outstretched arm says "after you" from further away than either run does, and the runs keep that
+  for the lunge at the end.
+- Worse: in a run the baton stays in his left hand, so going south-east, west and north-west it changes hands
+  when he lunges.
+- Worse: lunging south, his reaching arm is short, since it comes at the viewer. Today's hangs down there.
 - Worse: in the two pictures of a run in which his legs pass, he is narrow and low, and for that moment his
   outline is small.

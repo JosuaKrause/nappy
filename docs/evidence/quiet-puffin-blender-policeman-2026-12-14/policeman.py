@@ -43,6 +43,7 @@ SCALE, LARGE = 12, 6  # times the game's size: rendered, and kept large
 TUNIC, SLEEVE, TROUSERS, BLACK = "31497a", "263a63", "1f2740", "17171c"
 CAP, BAND, SILVER = "22304f", "121218", "d8dde4"
 SKIN, HAIR, EYE, LINE = "d9a878", "3a2b26", "221f28", "3b2d32"
+SHADED, NOSE = "9c6f52", "c98f62"
 SHADE = 0.8  # what a surface keeps of its color where it turns from the light
 FAR = 0.8  # what the far leg keeps of it
 LIGHT = np.array((-0.3, -0.5, 0.8)) / np.linalg.norm((-0.3, -0.5, 0.8))
@@ -190,7 +191,7 @@ POSES = {
         "hips": 0.975,
         "feet": 3.7,
         "lean": 1.0,
-        "L": {"leg": planted(4.6), "upper": (0.8, 0.9, 0.4), "fore": (0.45, 0.3, 1.0), "palm": True},
+        "L": {"leg": planted(4.6), "upper": (0.9, 0.5, 0.65), "fore": (0.8, 0.2, 1.0), "palm": True},
         "R": {"leg": planted(1.6), "upper": (-0.12, 0.3, -1.0), "fore": (0.25, 0.0, -1.0)},
     },
     "lunging": {
@@ -213,6 +214,31 @@ POSES = {
         "baton": (0.5, 0.25, -1.0),
     },
 }
+# The views in which he does it with the other hand, as today's drawings do: the near hand seen from the side, and
+# in a diagonal the one that stands clear of his cap and his body. The badge and the baton at his hip keep their side.
+OTHER_HAND = {
+    "alert": ("side", "back_diagonal", "front_diagonal_west"),
+    "lunging": ("side_west", "front_diagonal", "back_diagonal_west"),
+    "gripping": ("side_west", "back_diagonal", "front_diagonal_west"),
+}
+# Seen from the side the raised arm goes straight at her, so that the palm stands clear of his face.
+ARM_FROM_THE_SIDE = {"upper": (0.95, -0.25, 0.75), "fore": (1.0, -0.3, 0.8), "palm": True}
+
+
+def posed(name, view):
+    """One of his still poses as it is drawn in a view."""
+    pose = POSES[name]
+    if name == "alert" and view.startswith("side"):
+        pose = pose | {"L": pose["L"] | ARM_FROM_THE_SIDE}
+    return changed(pose) if view in OTHER_HAND.get(name, ()) else pose
+
+
+def changed(pose):
+    """The same pose with his two sides exchanged."""
+    made = pose | {"L": pose["R"], "R": pose["L"], "baton in": "R"}
+    return made | {name: -pose[name] for name in ("hip_turn", "shoulder_turn") if name in pose}
+
+
 # In a run and a chase he holds the baton up in his left hand: across the forearm, its tip ahead of the fist.
 BATON_RUNNING = (0.25, 0.35, 1.0)
 
@@ -294,8 +320,9 @@ def stand(pose):
             "stands": "ball" in leg,
         }
     if "baton" in pose:
-        hand = made["L"]["hand"]
-        way = unit(pose["baton"])
+        holds = pose.get("baton in", "L")
+        hand = made[holds]["hand"]
+        way = unit(np.array(pose["baton"]) * (1.0, 1.0 if holds == "L" else -1.0, 1.0))
         made["baton"] = (hand - way * 1.9, hand + way * (BATON - 1.9))
     else:
         top = pelvis @ np.array((-2.6, 5.9, up(19.0)))
@@ -445,9 +472,9 @@ def hand(name):
 
     def laid(stance):
         arm = stance[name]
-        if arm["palm"]:  # open, its flat to what is ahead of him
-            middles = arm["hand"] + np.outer(-np.cos(rows) * 2.6 + 0.9, arm["fore"])
-            return tube(middles, 0.9 * np.sin(rows) ** 0.7 + 0.01, 1.85 * np.sin(rows) ** 0.6 + 0.01)
+        if arm["palm"]:  # open, bent up at the wrist, its flat to what is ahead of him
+            middles = arm["hand"] + np.outer(-np.cos(rows) * 2.6 + 0.9, unit(arm["fore"] + (0.0, 0.0, 1.4)))
+            return tube(middles, 1.35 * np.sin(rows) ** 0.7 + 0.01, 1.9 * np.sin(rows) ** 0.6 + 0.01)
         middles = arm["hand"] + np.outer(-np.cos(rows) * 1.75, arm["fore"])
         return tube(middles, 1.6 * np.sin(rows) ** 0.8 + 0.01, 1.5 * np.sin(rows) ** 0.8 + 0.01)
 
@@ -513,9 +540,12 @@ def head():
     edge = 106.0 + 14.0 * ramp(-high, 1.0, 4.2)
     lay(colors, np.abs(round_) > edge - 6.0, LINE)
     lay(colors, np.abs(round_) > edge, HAIR)
-    for side in (-1.0, 1.0):
-        far = np.hypot((round_ - side * 30.0) * math.pi / 180.0 * 4.9 / 0.8, (high + 1.2) / 1.0)
-        lay(colors, far < 1.0, EYE)
+    # The peak shades his brow, and his eyes are slits at the lower edge of the shade.
+    front = np.abs(round_) < 80.0
+    across = np.sin(np.radians(round_)) * 4.9
+    lay(colors, front & (high > -0.55), SHADED)
+    lay(colors, front & (np.abs(np.abs(across) - 2.0) < 1.0) & (np.abs(high + 0.85) < 0.6), EYE)
+    lay(colors, (np.abs(across) < 0.5) & front & (np.abs(high + 2.9) < 0.45), NOSE)
     return Surface("head", "head", lambda stance: stance["head"] @ (rest + SKULL), colors, 0.9, -0.15)
 
 
@@ -824,7 +854,7 @@ def main():
     poses = {}
     for name in wanted:
         if name in POSES:
-            poses[name] = [stand(POSES[name])]
+            poses[name] = {view: [stand(posed(name, view))] for view in VIEWS}
             continue
         gait = Gait(here / f"{name}.json", CYCLES[name])
         rows = []
@@ -833,7 +863,7 @@ def main():
             if name != "walk":
                 pose |= {"baton": BATON_RUNNING, "feet": 1.3}
             rows.append(stand(pose))
-        poses[name] = rows
+        poses[name] = dict.fromkeys(VIEWS, rows)
         report["gaits"][name] = {"cycle": gait.cycle, "stands until": gait.until, "clip seconds": gait.table["seconds"], "feet": feet_of(gait, FRAMES)}
         if report["gaits"][name]["feet"]["off the ground"] > 0.01:
             raise SystemExit(f"{name}: a standing foot is off the ground")
@@ -844,12 +874,12 @@ def main():
             other.show(other is man)
         for name in wanted:
             boxes, worst = [], 0.0
-            for stance in poses[name]:
+            for stance in poses[name][view]:
                 man.stand(stance, view)
                 boxes.append(man.box())
             canvas, anchor = whole(boxes)
             report["canvas"].setdefault(name, {})[view], report["anchor"].setdefault(name, {})[view] = canvas, anchor
-            for frame, stance in enumerate(poses[name]):
+            for frame, stance in enumerate(poses[name][view]):
                 man.stand(stance, view)
                 frame_up(scene, canvas, anchor)
                 pixels, out_of_it = picture(scene, man, out)

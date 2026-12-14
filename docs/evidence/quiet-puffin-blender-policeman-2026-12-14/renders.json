@@ -37,36 +37,36 @@
   },
   "alert": {
    "side": [
-    20,
-    47
+    26,
+    46
    ],
    "front_diagonal": [
-    36,
+    34,
     45
    ],
    "front": [
-    34,
+    28,
     45
    ],
    "front_diagonal_west": [
-    20,
-    46
-   ],
-   "side_west": [
-    20,
-    46
-   ],
-   "back_diagonal_west": [
-    36,
-    45
-   ],
-   "back": [
     34,
     45
    ],
+   "side_west": [
+    26,
+    46
+   ],
+   "back_diagonal_west": [
+    34,
+    45
+   ],
+   "back": [
+    28,
+    45
+   ],
    "back_diagonal": [
-    20,
-    47
+    34,
+    45
    ]
   },
   "lunging": {
@@ -75,8 +75,8 @@
     42
    ],
    "front_diagonal": [
-    22,
-    45
+    44,
+    43
    ],
    "front": [
     40,
@@ -88,11 +88,11 @@
    ],
    "side_west": [
     42,
-    43
+    42
    ],
    "back_diagonal_west": [
-    22,
-    46
+    44,
+    45
    ],
    "back": [
     40,
@@ -117,8 +117,8 @@
     44
    ],
    "front_diagonal_west": [
-    18,
-    45
+    42,
+    44
    ],
    "side_west": [
     30,
@@ -133,8 +133,8 @@
     46
    ],
    "back_diagonal": [
-    18,
-    46
+    42,
+    45
    ]
   },
   "walk": {
@@ -277,36 +277,36 @@
   },
   "alert": {
    "side": [
-    10,
-    44
+    13,
+    43
    ],
    "front_diagonal": [
-    18,
+    17,
     42
    ],
    "front": [
-    17,
+    14,
     41
    ],
    "front_diagonal_west": [
-    10,
+    17,
     42
    ],
    "side_west": [
-    10,
+    13,
     43
    ],
    "back_diagonal_west": [
-    18,
-    43
-   ],
-   "back": [
     17,
     43
    ],
+   "back": [
+    14,
+    43
+   ],
    "back_diagonal": [
-    10,
-    44
+    17,
+    43
    ]
   },
   "lunging": {
@@ -315,7 +315,7 @@
     40
    ],
    "front_diagonal": [
-    11,
+    22,
     39
    ],
    "front": [
@@ -328,10 +328,10 @@
    ],
    "side_west": [
     21,
-    41
+    40
    ],
    "back_diagonal_west": [
-    11,
+    22,
     42
    ],
    "back": [
@@ -357,7 +357,7 @@
     40
    ],
    "front_diagonal_west": [
-    9,
+    21,
     41
    ],
    "side_west": [
@@ -373,7 +373,7 @@
     43
    ],
    "back_diagonal": [
-    9,
+    21,
     43
    ]
   },
