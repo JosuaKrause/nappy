@@ -91,6 +91,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walker_of_a_uniform_day_walks(t)
 	_test_the_main_road_is_the_busiest_street_for_walkers(t)
 	_test_an_ordinary_day_draws_each_walkers_corridor_by_how_busy_it_is(t)
+	_test_a_uniform_walker_draws_its_corridor_once_and_evenly(t)
 
 ## How many of the crowd's walkers stand on each corridor, keyed `v<n>` or `h<n>` by the axis and
 ## the corridor their own lane key names.
@@ -302,6 +303,56 @@ func _test_an_ordinary_day_draws_each_walkers_corridor_by_how_busy_it_is(t: Test
 			% [matched, walkers])
 	t.check(on_the_main_road > 0, "the main road holds walkers of an ordinary day")
 	_rig.free_crowd(crowd)
+
+## **A walker on a field that weighs its walkers uniformly draws its corridor once, evenly**: after the
+## door answer's `randf()`, the first draw of its generator is `randi_range()` over the field's corridors
+## for its axis, with no weighted draw made first and thrown away. A twin generator with the walker's
+## seed is the oracle, on a hand-drawn map where nothing refuses a first placement. An ordinary field
+## is held to the weighted pick of the twin's first draw after the door answer, so the case cannot
+## pass by the branch being ignored.
+func _test_a_uniform_walker_draws_its_corridor_once_and_evenly(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var focus := map.world_size() * 0.5
+	var uniform_matched := 0
+	var ordinary_matched := 0
+	var walkers := 24
+	for i in walkers:
+		var vertical := i % 2 == 0
+		var roll := 0.0 if vertical else 1.0
+		for uniform: bool in [true, false]:
+			var field := CrowdField.new(map, focus)
+			field.use_uniform_walkers(uniform)
+			var twin := RandomNumberGenerator.new()
+			twin.seed = 100 + i
+			twin.randf()
+			var range_of := field.corridor_range(vertical)
+			var expected := range_of.y
+			if uniform:
+				expected = twin.randi_range(range_of.x, range_of.y)
+			else:
+				var total := 0.0
+				for corridor in range(range_of.x, range_of.y + 1):
+					total += CrowdLanes.busyness_for(map, vertical, corridor, false)
+				var target := twin.randf() * total
+				for corridor in range(range_of.x, range_of.y + 1):
+					target -= CrowdLanes.busyness_for(map, vertical, corridor, false)
+					if target <= 0.0:
+						expected = corridor
+						break
+			var walker := CrowdAgent.new()
+			walker.setup(CrowdAgent.Kind.WALKER, map, field, 100 + i, roll)
+			var held := int(walker.lane().corridor_index() == expected)
+			if uniform:
+				uniform_matched += held
+			else:
+				ordinary_matched += held
+			walker.free()
+	t.check(uniform_matched == walkers,
+			"a uniform walker's corridor is its generator's first even draw (%d of %d)"
+			% [uniform_matched, walkers])
+	t.check(ordinary_matched == walkers,
+			"an ordinary walker's corridor is its generator's first weighted draw (%d of %d)"
+			% [ordinary_matched, walkers])
 
 ## Whether the crowd stands over the whole map: its bodies reach within a block of every edge.
 static func _spans_the_map(crowd: Crowd, map: CityMap) -> bool:
