@@ -1,8 +1,8 @@
-# golden-magpie — The mother looking straight ahead, beside the one that looks at the baby · 2026-12-14
+# golden-magpie — The mother looks at the baby; looking straight ahead was shown and turned down · 2026-12-14
 
-A second way for the modelled mother to hold her head, shown beside the first. Nothing is decided and nothing is in the game: which way she looks is the player's answer to the review item golden-magpie-tall-chipmunk.
+A second way for the modelled mother to hold her head, shown beside the first. She looks at the baby, which is A: the player saw both and turned B, looking straight ahead, down. Nothing is in the game.
 
-**The player's words.** "So I changed my mind about her looking at the baby. Let's see how it looks when she looks straight ahead" (inbox #2237 in velvet-ferret). It is the item "The mother looks straight ahead as well as at the baby" of the entry crisp-ibis, and it revises "she looks at the baby in the stroller -- use that for her head angle" (inbox #2214 in woolly-lemur). Read as: they want to see it before they choose, so both stand side by side. It was said of her, and the father is not touched.
+**The player's words.** Their pick, after both were shown: "I prefer the one looking at the baby after all. the other one looks like she's staring into the distance being disconnected from the world" (inbox #2248). What asked for the pictures: "So I changed my mind about her looking at the baby. Let's see how it looks when she looks straight ahead" (inbox #2237 in velvet-ferret). It is the item "The mother looks straight ahead as well as at the baby" of the entry crisp-ibis, and it revises "she looks at the baby in the stroller -- use that for her head angle" (inbox #2214 in woolly-lemur). Read as: they want to see it before they choose, so both stand side by side. It was said of her, and the father is not touched.
 
 **Built.** A is the mother of the record golden-magpie, her head 28 degrees down. B is the same model with her head 7 degrees down. B's scripts run A's with eight settings changed, so the face, the colors, the haircut and its parting, the steps, the arms, the hands and the stroller are one code; the stroller's pictures are the same to the last pixel.
 
@@ -20,6 +20,6 @@ A second way for the modelled mother to hold her head, shown beside the first. N
 - Fuller hair behind the crown to make that pixel up: it made her higher from the side as well.
 - A chin forward by 0.45: from the side the face ran to a point at the collar.
 
-**The pick is B, open to the player's overturn.** More of her face is seen, with a forehead and the space between the eyes, so both eyes and the parting read at the size on screen; and she looks where she is walking, which is what the game asks of the player. What B gives up is the tie between her and the baby, which A shows in every view but those from behind.
+**The builder's pick was B, and the player's is A.** For B: more of her face is seen, with a forehead and the space between the eyes, so both eyes and the parting read at the size on screen; and she looks where she is walking. Against it, and what decided: without the look at the baby she seems disconnected from the world, in the player's words. What B gave up is the tie between her and the baby, which A shows in every view but those from behind.
 
 The scripts, the pictures, the clips and the commands are in `docs/evidence/golden-magpie-mother-looks-ahead-2026-12-14/`.

@@ -73,7 +73,8 @@ every view; the others are a pixel higher or lower in some.
 ## What was tried and not kept, and what was not tried
 
 - Her neck 5 degrees forward: running in the diagonals her head stepped a pixel aside and back in every cycle. At 8.5 it
-  never steps sideways in either gait; up and down it moves by a pixel, as A's does.
+  never steps sideways in either gait; up and down it moves over two pixels
+  walking east and west, where A's moves over one, and over one running east and west, where A's stays level.
 - Her neck 12 degrees forward: a pixel lower from the front than from the side. Fuller hair behind the crown to
   make that up made her higher from the side too.
 - The chin forward by 0.45: from the side the face ran to a point at the collar.
