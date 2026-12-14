@@ -13,10 +13,10 @@ extends EventDrawer
 
 ## Every picture the look asked for, in order: `{"canvas", "kind", "picture", "foot", "size",
 ## "rect", "mirrored", "colour", "band", "pass", "frame", "hollow"}`. `kind` is `&"stand"`, `&"paint"`, `&"caret"` (a danger caret: `foot` is its tip, `size` its width twice over, `colour` its colour, `hollow` whether it was drawn hollow, false for every other kind),
-## `&"band"` or `&"scenery"`; `rect` is where the picture lands in `canvas`'s own space: a standing
+## `&"band"`, `&"faded"` or `&"scenery"`; `rect` is where the picture lands in `canvas`'s own space: a standing
 ## picture's box, its bottom edge centred on `foot` at `size` (its own size when it was asked for at
 ## zero), a painted one's rectangle, and a band's or a scenery's whole picture; `band` is the part a
-## band or a scenery is cut to (no area for the whole); `pass` counts the times `canvas` was drawn
+## band, a faded picture or a scenery is cut to (no area for the whole); `pass` counts the times `canvas` was drawn
 ## before this one, and `frame` is the process frame it was drawn in. A scenery's `canvas` is the
 ## scenery node itself, which the look stands behind its slice.
 var draws: Array[Dictionary] = []
@@ -55,6 +55,16 @@ func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHI
 ## Overrides EventDrawer.paint_band.
 func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) -> void:
 	_record(canvas, &"band", picture, whole, whole.position, whole.size, false, Color.WHITE, band)
+
+## The faded part is kept as its outline's box, in `band`.
+##
+## Overrides EventDrawer.paint_faded.
+func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: PackedVector2Array,
+		_shares: PackedFloat32Array) -> void:
+	var part := Rect2(outline[0], Vector2.ZERO)
+	for corner in outline:
+		part = part.expand(corner)
+	_record(canvas, &"faded", picture, whole, whole.position, whole.size, false, Color.WHITE, part)
 
 ## Overrides EventDrawer.caret.
 func caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color, hollow: bool) -> void:

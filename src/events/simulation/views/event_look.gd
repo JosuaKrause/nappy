@@ -170,19 +170,15 @@ const SWELL_STEPS := 128.0
 ## Whether this row's picture keeps moving between one tick and the next whatever the key says, so
 ## that gating it on the key at all would freeze an animation.
 ##
-## Two, and each is a continuous function of the clock rather than a frame chosen from a set: a
-## **flock**, whose eleven birds each hold their own position, lift and wingbeat phase; and a **burning
-## building**, whose every flame is sized off `sin(age × k)` and is drawn rather than authored, so
-## no part of a street fire's picture holds still but its smoke. Every one of them is a handful of
+## One here: a **flock**, whose eleven birds each hold their own position, lift and wingbeat phase, a
+## continuous function of the clock rather than a frame chosen from a set. It is a handful of
 ## instances on a day at most. A **firefight** is not one: its
 ## gunmen and their shadow stand still, and only the muzzle flashes, drawn on its slices' fronts,
 ## are redrawn on every drawn frame (`RankLook._update_scenery()`). A look whose own picture moves
-## with the ground it covers in a way no key can name adds itself in its override (`FigureLook`'s
-## schoolchildren and street chase while they run).
+## in a way no key can name adds itself in its override (`FigureLook`'s
+## schoolchildren and street chase while they run, `FireLook`'s fire that burns where it stands).
 func _picture_never_settles() -> bool:
-	if not event.birds().is_empty():
-		return true
-	return _look.picture() == EventDef.Look.BURNING_BUILDING
+	return not event.birds().is_empty()
 
 ## Which of its two idle frames the event's own picture shows right now, for the key: false for a
 ## look whose own canvas draws no idle frame. **Only the looks that actually read an idle timer

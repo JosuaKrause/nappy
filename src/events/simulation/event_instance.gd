@@ -2694,6 +2694,11 @@ func is_drawn_as_a_pelican() -> bool:
 func where_its_placards_point() -> Vector2:
 	return _surroundings.where_protests_point()
 
+## What shows on the front of the building directly north of where it stands
+## (`CityFronts.facade_behind()`), or null with none there: what a street fire burns on.
+func facade_behind() -> BuildingFacade:
+	return _surroundings.fronts().facade_behind(global_position)
+
 ## The route it walks, in world space; empty, or one point, for one that stands (`_path`), as a
 ## plan's `walks()` answers.
 func walks() -> PackedVector2Array:

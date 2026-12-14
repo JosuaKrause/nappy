@@ -920,18 +920,36 @@ func _lit(index: int) -> bool:
 
 ## Window lighting is fixed at build time, not rolled per frame, or the city would flicker.
 func _build_windows() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
+	var rng := _window_rolls()
 	_windows.clear()
 	for i in columns() * wall_tiles():
 		_windows.append(rng.randf() < LIT_WINDOW_CHANCE)
-	var style_roll := rng.randf()
-	if style_roll < SHUTTERED_WINDOW_CHANCE:
-		_window_style = _WindowStyle.SHUTTERED
-	elif style_roll < SHUTTERED_WINDOW_CHANCE + TALL_WINDOW_CHANCE:
-		_window_style = _WindowStyle.TALL
-	else:
-		_window_style = _WindowStyle.PLAIN
+	_window_style = _style_rolled(rng.randf())
+
+## The windows' own stream, at its start: one roll for each window's light, then one for the style
+## of them all.
+func _window_rolls() -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
+	return rng
+
+static func _style_rolled(roll: float) -> _WindowStyle:
+	if roll < SHUTTERED_WINDOW_CHANCE:
+		return _WindowStyle.SHUTTERED
+	if roll < SHUTTERED_WINDOW_CHANCE + TALL_WINDOW_CHANCE:
+		return _WindowStyle.TALL
+	return _WindowStyle.PLAIN
+
+## The style its windows are drawn in, whether or not its scenery is resident, which is when they are
+## rolled (`_build_windows()`): the same roll, read past the lights'. A boarded building is
+## shuttered whatever it rolled.
+func _shown_window_style() -> _WindowStyle:
+	if _condition == Condition.BOARDED:
+		return _WindowStyle.SHUTTERED
+	var rng := _window_rolls()
+	for i in columns() * wall_tiles():
+		rng.randf()
+	return _style_rolled(rng.randf())
 
 ## The ground floor's own shops, and the fire escape(s) a `RESIDENTIAL` facade may carry. A
 ## district's own seed, distinct from `_build_windows()`'s, so an awning roll or a fire-escape
@@ -1185,6 +1203,49 @@ func _column_under_door(col: int) -> bool:
 func column_centre_x(col: int) -> float:
 	return global_position.x + _cell(col, 0).x + TILE * 0.5
 
+## What shows on this front, as numbers (`BuildingFacade`), for what is drawn over it without being
+## part of it: the fire that burns on it. Null for the power station, which draws a front of its own.
+## Read off the same rolls the drawing is, resident or not, so the two agree; it stands in the world,
+## so it is asked of a building in the tree.
+func facade() -> BuildingFacade:
+	if _power_station:
+		return null
+	var west := _cell(0, 0).x
+	var open: Array[Vector2i] = []
+	var windows: Dictionary[Vector2i, Vector2] = {}
+	var shops := PackedFloat32Array()
+	for col in columns():
+		if _is_covered(col):
+			continue
+		if not open.is_empty() and open[-1].y == col:
+			open[-1].y = col + 1
+		else:
+			open.append(Vector2i(col, col + 1))
+		for row in wall_tiles():
+			if _draws_window_at(row, col):
+				windows[Vector2i(col, row)] = _window_corner(col, row) - Vector2(west, 0.0)
+		if col % 2 == 0 and _pair_is_storefront(col):
+			shops.append(_cell(col, 0).x - west)
+	var units: Array[Vector2i] = []
+	for unit in _roof_layout():
+		units.append_array(unit["cells"] as Array[Vector2i])
+	var shown := BuildingFacade.new(global_position + Vector2(west, 0.0), wall_tiles(), roof_tiles(),
+			open).with_windows(windows, _shown_window_style() == _WindowStyle.TALL) \
+			.with_shops(shops).with_standing_out(_standing_out_from(west)).with_roof_units(units)
+	var door := _entrance_door_col()
+	return shown if door < 0 else shown.with_an_entrance(_cell(door, 0).x - west)
+
+## What stands out from this wall in front of its windows, in the order `_draw_front_overlay()` draws
+## it, each foot measured from `west` on the ground line: the fire escapes' balconies, and the portico.
+func _standing_out_from(west: float) -> Array[BuildingFacade.Overlay]:
+	var found: Array[BuildingFacade.Overlay] = []
+	for balcony in _fire_escape_balconies():
+		found.append(BuildingFacade.Overlay.new(balcony.picture(),
+				balcony.foot() - Vector2(west, 0.0)))
+	if _portico_is_drawn():
+		found.append(BuildingFacade.Overlay.new(CIVIC_PORTICO, Vector2(-west, 0.0)))
+	return found
+
 ## The wall row `_neighbor_window_col` draws the boarded overlay on — row index 3, the third floor,
 ## since the ground floor is row 0. The one building this is ever set on always has at least four
 ## wall rows (`City.HOME_BUILDING_WALL_ROWS`, fixed rather than rolled), so row 3 is always there —
@@ -1220,11 +1281,7 @@ func _draw() -> void:
 			_front_drawer.paint(self, WALL, at, wall_colour)
 			if _draws_window_at(row, col):
 				var index := row * cols + col
-				var window_at := at
-				if row == 1 and (not _storefront_variant.is_empty() or _entrance_door_col() >= 0):
-					# A 36px storefront or door rises four pixels into this row; lift every upper
-					# window two pixels so its sill remains visible, the whole row alike.
-					window_at.y -= 2.0
+				var window_at := _window_corner(col, row)
 				_front_drawer.paint(self, window_texture(index), window_at)
 				if col == _neighbor_window_col and row == neighbor_window_row():
 					_front_drawer.paint(self, NEIGHBOR_WINDOW_SEALED, window_at)
@@ -1389,6 +1446,15 @@ func stack_feet() -> Array[Vector2]:
 ## Top-left corner of a cell, counting rows northward from the ground line.
 func _cell(col: int, row: int) -> Vector2:
 	return Vector2(-columns() * TILE * 0.5 + col * TILE, -(row + 1) * TILE)
+
+## Top-left corner of the window in a cell. A 36px storefront or door rises four pixels into row 1,
+## so on a front with either, that whole row of windows is lifted two pixels, which keeps its sills
+## visible.
+func _window_corner(col: int, row: int) -> Vector2:
+	var at := _cell(col, row)
+	if row == 1 and (not _storefront_variant.is_empty() or _entrance_door_col() >= 0):
+		at.y -= 2.0
+	return at
 
 ## `WALL_BASE`, unless `col` is the first column of a complete two-column `COMMERCIAL` shopfront —
 ## its own fill is opaque, which is what lets this stay a plain substitution rather than a second
@@ -1592,13 +1658,20 @@ func _fire_escape_texture(col: int, row: int) -> StringName:
 ## of the foot of the flight that comes down onto it. Every picture is drawn the same way round: the
 ## flights all face one direction, never alternating, on either escape.
 func _draw_fire_escape() -> void:
+	for balcony in _fire_escape_balconies():
+		_front_drawer.stand(self, balcony.picture(), balcony.foot())
+
+## Every balcony `_draw_fire_escape()` draws, in its order, each foot in local space.
+func _fire_escape_balconies() -> Array[BuildingFacade.Overlay]:
+	var found: Array[BuildingFacade.Overlay] = []
 	var landings := _fire_escape_landings()
 	for col in _fire_escape_cols:
 		var x := _cell(col, 0).x + TILE * 0.5
 		for i in range(landings.size() - 1, -1, -1):
 			var row := landings[i]
-			var foot := Vector2(x, _cell(col, row - 1).y + TILE)
-			_front_drawer.stand(self, _fire_escape_texture(col, row), foot)
+			found.append(BuildingFacade.Overlay.new(_fire_escape_texture(col, row),
+					Vector2(x, _cell(col, row - 1).y + TILE)))
+	return found
 
 # ------------------------------------------------------------- roof furniture ---
 
