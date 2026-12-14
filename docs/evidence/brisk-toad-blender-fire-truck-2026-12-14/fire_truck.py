@@ -5,7 +5,7 @@ Run by Blender, with no window and nothing installed beside it:
     blender --background --factory-startup --python fire_truck.py -- --out DIR
 
 How a vehicle is rendered, cut into its body and its wheels, lined and shaded, and how its long shadow is pressed, is
-`van.py` of the delivery van (brisk-toad), which runs the police car's and the crowd car's scripts from their own folders.
+`van.py` of the delivery van (brisk-toad), which runs the police car's and the crowd car's scripts from their folders.
 Here are the fire truck's measures, its paint and its parts. Nothing of those scripts is copied. `--lamp blue` gives the
 bar on the cab the blue of today's lamp.
 """
@@ -28,6 +28,7 @@ NOSE, HALF, AXLE, WHEEL, SILL = 29.0, 13.0, 16.0, 5.6, 2.8
 CAB, PANEL = 9.0, 0.0  # where the cab ends, and where the silver panel behind it does
 BELT, ROOF, DECK, BOX = 14.6, 26.0, 19.6, 21.0  # the heights of the cab's white, the cab, the panel and the box
 SIDES = types.SimpleNamespace(nose=NOSE, half=HALF)
+PROUD = types.SimpleNamespace(nose=NOSE + 0.15, half=HALF + 0.15)  # for a lamp that stands out of its housing
 
 # Today's red on an upright side and on the roof, its amber, its blue, its gray and its black, and white for the cab.
 # An upright side comes out at 0.957 of its paint in the side view.
@@ -88,7 +89,11 @@ def cab(root, lamp):
     low, high = BELT + 1.2, ROOF - 2.4
     for side in (LEFT, RIGHT):
         near, far = side * 0.9, side * (HALF - 2.2)
-        van.unlined(car.pane("windshield", [front(near, low), front(far, low), front(far, high), front(near, high)], glass, root))
+        van.unlined(
+            car.pane(
+                "windshield", [front(near, low), front(far, low), front(far, high), front(near, high)], glass, root
+            )
+        )
         for x0, x1 in ((19.6, 26.4), (11.2, 17.4)):
             y = side * (HALF + 0.02)
             car.pane("door_window", [(x0, y, low), (x1, y, low), (x1, y, high), (x0, y, high)], glass, root)
@@ -116,7 +121,9 @@ def box(root):
     """The red box behind: the doors of its lockers, the hoses along its edges, the wooden ladder on its right."""
     red, dark, hose = car.material("box_red", RED), flat("door", DARK_RED), flat("hose", HOSE)
     made = skin("body", PANEL, -NOSE, HALF, SILL, BOX, red, root)
-    car.box("bed", (2.4 - NOSE, 3.4 - HALF, BOX - 0.2), (PANEL - 1.0, HALF - 3.4, BOX + 0.1), flat("bed", "b64436"), root)
+    car.box(
+        "bed", (2.4 - NOSE, 3.4 - HALF, BOX - 0.2), (PANEL - 1.0, HALF - 3.4, BOX + 0.1), flat("bed", "b64436"), root
+    )
     for side in (LEFT, RIGHT):
         near, far = sorted((side * (HALF - 2.6), side * (HALF - 0.4)))
         car.box("hose", (1.6 - NOSE, near, BOX), (PANEL - 1.2, far, BOX + 1.4), hose, root, lined=False)
@@ -139,8 +146,10 @@ def box(root):
         car.box("end_seam", (-NOSE - 0.2, 5.0 - HALF, z), (-NOSE, HALF - 5.0, z + 0.9), seam, root, lined=False)
     for side in (LEFT, RIGHT):
         van.corner_lamp(SIDES, root, -1.0, side, (5.8, 11.4), 1.4, 4.0, flat("housing", HOUSING))
-        van.corner_lamp(SIDES, root, -1.005, side, (6.8, 10.4), 1.2, 3.4, flat("tail_lamp", TAIL_LAMP))
-    car.box("bumper", (-NOSE - 0.2, -HALF, SILL), (2.0 - NOSE, HALF, SILL + 2.4), flat("skirt", SKIRT), root, lined=False)
+        van.corner_lamp(PROUD, root, -1.0, side, (6.8, 10.4), 1.4, 3.6, flat("tail_lamp", TAIL_LAMP))
+    car.box(
+        "bumper", (-NOSE - 0.2, -HALF, SILL), (2.0 - NOSE, HALF, SILL + 2.4), flat("skirt", SKIRT), root, lined=False
+    )
     return made
 
 
