@@ -1,12 +1,12 @@
 # The resistance's graffiti in two colors, four pairs of them
 
-Evidence for the resistance's graffiti (inbox #2273, answered in inbox #2284): the sprout, the closed eye and the two birds as spray
+Evidence for the resistance's graffiti (inbox #2273, answered in inbox #2284, #2291 and #2301): the sprout, the closed eye and the two birds as spray
 pieces with a fill and an outline, in four pairs of colors. Nothing here is in the game, in `art/` or on an atlas page.
 
 **Claim.** Each sign holds a fill at least 2 pixels broad inside an outline of another hue, with two drips or more of each color, at the
 size the game would draw it on a wall and over a poster, and the sprout also on the side of the delivery truck. Both layers are flat
 white and take any tint, so a pair of colors is two numbers and no new picture.
-**Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run. How well a look reads
+**Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run. How well a sign reads
 was judged on these pictures by the builder alone, and by nobody at play.
 
 ## What the player has said
@@ -19,7 +19,10 @@ make the inner color droop draw over the outer one".
 Inbox #2284, on the first round: "the two color combinations so far work. on the wall make the graffiti a bit smaller. also add another
 two combinations". Then: "actually the purple one looks like the darker purpler is shaded purple making it look like a modeled
 sculpture let's avoid that", and "should not be the same hue with different lighting". On the second round, of lilac in green: "purple
-in green is a bit hard on the eyes". Of the truck: "let's not use the eye on the truck".
+in green is a bit hard on the eyes".
+
+Inbox #2291, of the truck: "let's not use the eye on the truck". Inbox #2301, of the four pairs as they are here: "new graffiti colors are
+good".
 
 ## What is in the folder
 
@@ -30,7 +33,7 @@ the second at `f4cd4128db667bd6606a7fec73999b80d84c9c47`.
   west, twice the size on screen. `four-pairs-on-screen.png`: the same at the size on screen, each sign over both posters.
 - `street-and-truck.png`: one street at the size on screen, before any task and with three tags and a sprayed truck.
 - `purples.png`: three calm pairs with purple, of which violet in sand is taken.
-- `other-hues.png`: pairs that bring another hue, beside the two of the second round that the player has not answered.
+- `other-hues.png`: pairs that bring another hue, beside two of the second round.
 - `left-out.png`: what is turned down, the player's two first.
 - `truck-signs.png`: the sprout, the eye, two birds and one bird on the truck.
 - `sprout-then-and-now.png`: the first round's sprout beside the one of now, in every pair, on the wall and the truck.
@@ -78,14 +81,14 @@ Hues are degrees on the color circle, where 180 is the opposite side. Lightness 
 | dark green in rose | `2f6b50` | `e8a9c0` | 175 | 41, 76 | 35 |
 
 The pink pair is the one of the first sprayed truck, from its script (`boxy_truck.py` at `cfc32e6bdaffb5c17d5aa5ed3616647dd8243a88`),
-and the player said yes to it. **The other three are the builder's picks, open to the player's overturn.**
+and the player said yes to it first. The other three are the builder's, and **the player said yes to all four**.
 
 **What makes a pair calm.** The player found lilac in green hard on the eyes. Its two colors are both strong and 12 apart in lightness, so
 the edge between them shimmers. In the three picks fill and outline are 35 or more apart, and at most one of them is strong. The pink
 pair is the closest of the four, at 20; its green is pale, and the player has seen it and said yes.
 
 **Variety.** The fills are a pink, a violet, a peach and a green, three in a light outline and one in a dark one. The dark green in rose is
-the pink pair's two hues changed round, and the one to give up if a pair should go.
+the pink pair's two hues changed round.
 
 **No outline reads as the fill's shadow**, looked at in hard pixels enlarged and at the size on screen. Each layer is one white, and
 between fill and outline there is no pixel of a color in between. The only soft pixels are a faint mist outside the outline.
@@ -106,8 +109,8 @@ black, and the sand, 22 from the posters' cream.
 
 - **Lilac in plum** (`a985d0`, `4a2a6e`), turned down by the player: one purple that looked shaded. The two hues are 1 degree apart.
 - **Lilac in green** (`a985d0`, `2f8460`), turned down by the player: hard on the eyes.
-- **Turquoise in wine red** (`48a99a`, `5b2340`): nothing speaks against it, and it is the next in line if one of the picks goes.
-- Lime in purple (`9fbe50`, `74307a`), of the second round, which the player has not answered: the strongest two colors together, and the lime
+- **Turquoise in wine red** (`48a99a`, `5b2340`): nothing speaks against it; four pairs were asked for.
+- Lime in purple (`9fbe50`, `74307a`), of the second round: the strongest two colors together, and the lime
   is the nearest of all fills to a traffic light's green (26).
 - Turquoise in peach (`48a99a`, `ecb9a8`): lively, but 16 apart in lightness, toward lilac in green.
 - Rust in pale blue (`9c4a2c`, `a9c6d6`): 20 from the red caret and 13 from the blue arrow.
@@ -140,7 +143,8 @@ black, and the sand, 22 from the posters' cream.
 **How they read, as the builder sees it.** On a wall all three read at the size on screen. Over a poster the sprout leaves a side of the
 sheet in sight, the eye lies best, and the birds tangle with the leader's face. On the truck the sprout is a small plant.
 
-**Why no other sign is on the truck** (`truck-signs.png`): the eye is out by the player's word. The birds were tried again. Two small ones
+**Why no other sign is on the truck** (`truck-signs.png`): the eye is out by the player's word. That the birds are not there either is the
+builder's pick, open to the player's overturn. They were tried again. Two small ones
 are two mustaches or a scribble. One bird as large as the side allows is a bird to who knows it, and a letter M to who does not; it
 is also no longer this sign, which is known by there being two, and comes nearer to the one gull of a real party.
 
