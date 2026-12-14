@@ -1,0 +1,10 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+HASH 2 quarters of 26880 tiles: fable pairs { 1: 6696, 2: 6712 }, opus pairs { 0: 3080, 3: 3171, 1: 3486, 2: 3486 }
+HASH 3 quarters of 26880 tiles: fable pairs { 1: 6696, 2: 6712, 3: 6744 }, opus pairs { 0: 4760, 3: 5047, 1: 5019, 2: 5173 }
+HASH the roll along one sidewalk, tiles 40 to 63: 123012301223012301233012
+-- graffiti_hash_6.gd                      2526 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/graffiti_hash_6.gd. Not a green build.
