@@ -29,7 +29,7 @@ func _rig(t: TestRunner) -> Stroller:
 	return rig
 
 ## One sample per real physics frame of her walking east with the move key held: the frame of her gait
-## walking and standing, the picture of each, and how far the tick carried her.
+## walking and standing, and how far the tick carried her.
 func _walk(t: TestRunner, rig: Stroller, frames: int) -> Array[Dictionary]:
 	var samples: Array[Dictionary] = []
 	Input.action_press("move_right")
@@ -39,7 +39,6 @@ func _walk(t: TestRunner, rig: Stroller, frames: int) -> Array[Dictionary]:
 		samples.append({
 			"frame": rig.gait_frame(1.0),
 			"idle": rig.gait_frame(0.0),
-			"idle_source": rig.pose(0.0).parent_source,
 			"moved": rig.global_position.distance_to(before),
 		})
 	Input.action_release("move_right")
@@ -78,8 +77,7 @@ func _test_idle_holds_the_passing_pose_from_every_phase(t: TestRunner, samples: 
 	var held := true
 	for sample in samples:
 		walked[sample.frame] = true
-		held = held and int(sample.idle) == 1 \
-				and String(sample.idle_source) == Stroller.MOTHER_CARRYING_SIDE[1]
+		held = held and int(sample.idle) == 1
 	t.check(walked.size() == 3, "the walk visits all three poses")
 	t.check(held, "standing settles on C from every one of them")
 

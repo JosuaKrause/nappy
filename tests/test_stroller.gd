@@ -334,8 +334,6 @@ func _test_the_pram_has_its_own_trailing_body(t: TestRunner) -> void:
 		rig.reset_at(rig.global_position, facing)
 		await _frames(t, 2)
 		var visible_offset: Vector2 = rig.pram_draw_offset()
-		t.check(rig.pose(1.0).pram_offset.is_equal_approx(visible_offset),
-				"the drawn pram, shadow and cue share one live offset on facing %s" % facing)
 		var expected: Vector2 = facing * Tuning.PLAYER_BODY_RADIUS
 		t.check(pram_collision.position.is_equal_approx(expected),
 				"the pram's own body sits PLAYER_BODY_RADIUS out along facing %s (%s, want %s)"

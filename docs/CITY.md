@@ -3019,10 +3019,9 @@ Top-down camera with a fake vertical extrusion:
   `Sprite2D` with `centered = false` puts the node at the sprite's *top-left*, which makes
   y-sort compare the wrong edge; use `offset` to draw upward from the ground plane instead.
 
-- The rig, the props and the event bodies are sprites too. The mother has two frames per
-  direction — the stride is a frame swap, because with the legs drawn into the sprite there
-  is nothing left to swing. Three directions plus a mirror covers all eight: side, front,
-  back.
+- The rig, the props and the event bodies are sprites too. The parents have a picture for each
+  of the eight directions — the stride is a frame swap, because with the legs drawn into the
+  sprite there is nothing left to swing (`docs/GRAPHICS.md`, "The modelled parents and the stroller").
 - Anything whose *size* carries meaning is drawn at that size rather than at the art's own.
   A fire's flames scale with what it is currently emitting, and a blocking object is drawn
   by repeating a segment across exactly the width it obstructs — so what is on screen is
@@ -3031,7 +3030,7 @@ Top-down camera with a fake vertical extrusion:
 
 Editable SVG art lives in `art/`, which the engine ignores and the atlas bake reads —
 ground tiles under `art/tiles/`, building
-tiles under `art/buildings/`, the player under `art/rig/`, scenery under
+tiles under `art/buildings/`, the player carrying the baby under `art/rig/`, scenery under
 `art/props/`, event bodies under `art/events/` — with a per-act palette multiplied
 over the whole canvas. `Palette` holds only the colours the code still chooses at runtime;
 a tree's green lives in the file that draws the tree.

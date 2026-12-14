@@ -65,6 +65,8 @@ src/
 	summary_model.gd      what a summary screen says, pure; the run's standing and the tally, once
   player/
 	stroller.gd           movement, input, speed state
+	pushing_figure.gd     the run's parent pushing the stroller as drawn: which picture of each the ground
+	                      covered comes to, and where the stroller stands before the parent
 	camera_tick_place.gd  where her camera looked from right after its own step on the tick, held
 	                      once a tick by a child of hers that runs after the camera
 	stroller_view_focus.gd the game's `ViewFocus`: the place her camera held on the tick
@@ -852,7 +854,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
                           from here. Only tools/bake_atlases.gd reads them, with FileAccess
   tiles/                  ground tiles, 32x32 SVG
   buildings/              facade and roof tiles, 32x32 SVG
-  rig/                    the mother and the pram, per direction
+  rig/                    each parent carrying the baby, per direction
   props/                  trees, the swing frame, the bollard, the door
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate, guards
@@ -863,6 +865,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
+  illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
   illustrated/long-shadows/  the shadows its pedestrians and cars cast, rendered from the same models
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media

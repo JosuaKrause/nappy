@@ -11,13 +11,14 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   improvise. **A picture rendered from a Blender model needs none and is made here** ("Rendered from
   a model").
 - **A conversion waits until the player finds a use for one** (inbox #927 in tiny-lark). Since
-  then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the
-  crowd's pedestrian (inbox #2197 in bouncy-hedgehog).
+  then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), for the
+  crowd's pedestrian (inbox #2197 in bouncy-hedgehog), and for the player and the stroller
+  (inbox #2201 in bouncy-hedgehog).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
-  the crowd's pedestrians and the long shadows its people and cars cast, rendered from models, have no
-  SVG either.
+  the crowd's pedestrians, the parents pushing the stroller and the long shadows the crowd's people and
+  cars cast, rendered from models, have no SVG either.
 - **The presentation is chosen by the bake, not by the running game.**
 - **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
   "Structure").
@@ -43,8 +44,9 @@ and review the SVG before generating its PNG; do not create an SVG after the fac
 a PNG-only asset. Keep the SVG as the editable source of subject and functional placement. Record
 the source/derivative pair in the family's evidence manifest, including UI and identity assets.
 A conversion waits until the player finds a use for one (inbox #927 in tiny-lark). Since then they
-have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the crowd's
-pedestrian (inbox #2197 in bouncy-hedgehog).
+have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), for the crowd's
+pedestrian (inbox #2197 in bouncy-hedgehog), and for the player and the stroller (inbox #2201 in
+bouncy-hedgehog).
 Raw generator outputs belong with generation evidence, not in the runtime asset catalogue.
 
 **The pelican cyclist is never converted.** `art/events/pelican_cyclist*.svg` stays SVG by the
@@ -107,7 +109,10 @@ A script, run by Blender with no window
 (`blender --background --factory-startup --python <script> -- <args>`), builds the model and renders
 it. The script, the settings and the commands are kept in the family's evidence folder, and the
 crowd car's is the example: `docs/evidence/tiny-badger-blender-car-parts-2026-12-13/`, and for
-somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
+somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`. For two pictures that
+meet, the parents' hands on the stroller's bar, it is
+`docs/evidence/golden-magpie-parents-in-game-2026-12-14/`: one camera renders both, and the game places one
+by the offset of the view it draws.
 
 - **The SVG still says the canvas, the ground row and the split into parts**; the render fits them,
   and no offset in the code moves for it. **Where the model does not fit that canvas**, as a striding

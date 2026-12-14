@@ -88,8 +88,8 @@ func _test_a_restart_begins_the_step_and_the_wheels_again(t: TestRunner) -> void
 func _test_the_stroller_stands_ahead_the_way_they_face(t: TestRunner) -> void:
 	for sector in range(8):
 		var place := PushingFigure.stroller_place(sector)
-		t.check(EightDirection.nearest(place) == sector or absf(place.angle_to(
-				Vector2.from_angle(sector * PI / 4.0))) < PI / 8.0 + 0.01,
+		# The camera foreshortens the depth, so a diagonal's place is ahead on both axes, not at 45 degrees.
+		t.check(place.sign() == Vector2.from_angle(sector * PI / 4.0).round().sign(),
 				"facing %d the stroller is ahead (%s)" % [sector * 45, place])
 		t.check(place == -PushingFigure.stroller_place((sector + 4) % 8),
 				"and as far ahead as the opposite way")

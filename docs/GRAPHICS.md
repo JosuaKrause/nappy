@@ -153,9 +153,9 @@ shows the water beside the earlier one, and
 
 | Assets | Runtime binding and behaviour |
 |---|---|
-| `art/rig/{mother,father}_{front,back,side,front_diagonal,back_diagonal}_{a,b,c}.svg` | `src/player/stroller.gd` chooses among eight upright views in the run's selected family and plays A/C/B/C: opposite open contacts separated by the feet-together pose. Movement distance advances the loop; stopping selects C. East-authored side and diagonal views mirror explicitly for west. Both parents' canvases are 24×46 cardinal front/back, 26×46 side/diagonal, all bottom-center grounded. The father has short brown hair and a blue overshirt; the mother retains her red coat. |
-| `art/rig/{mother,father}_carrying_{front,back,side,front_diagonal,back_diagonal}_{a,b,c}.svg` | `src/player/stroller.gd` selects the same parent's carrying family when she carries the baby (`Stroller.is_carrying()`), which `Main` sets for the whole of the escape — see "Interior (the escape scene)" below for how a run reaches it. Three distinct poses play A, C, B, C: open contact, feet together, opposite contact, feet together. Movement distance advances the loop; stopping selects C. Five authored views supply eight directions through the same west mirrors as the pushing set. The baby's cue (`baby_{zzz,fuss,cry}.svg`) draws just above the parent's head on every facing (`Stroller.baby_cue_lift()`: her `FIGURE_HEIGHT` plus the 6px clearance it keeps over a pram's art), with no pram sprite. |
-| `art/rig/pram_{front,back,side}.svg`, `pram_{front,back}_diagonal.svg` | `src/player/stroller.gd` chooses the matching eight-direction pram view; east-authored side and diagonal views mirror explicitly for west. Native canvases are 30×30 cardinal and 36×30 side/diagonal. A uniform 7/6 drawing scale about the bottom-center anchor gives 35×35 and 42×35 rectangles, connecting the handle without lifting the wheels. The side views share the mother's ground baseline; other directions retain projected ground depth. |
+| `art/illustrated/{mother,father}/{walk,run}_{east,south-east,south,south-west,west,north-west,north,north-east}_{0..7}.png`, `stand_{…}.png` | `PushingFigure` (`src/player/pushing_figure.gd`), held by `src/player/stroller.gd`: the run's parent pushing the stroller, in the folder of the one the run draws. A picture for each of `EightDirection`'s sectors (`GroundShadow.WAYS`), none mirrored. They stand up to a twentieth of the walking speed, run from a tenth over it, and walk between. The frame follows the ground covered: eight frames to a cycle of two steps, 54px long walking and 76px running, which is 1.7 and 2.2 cycles a second at full speed, and going from one gait to the other keeps the step. Every canvas is 50 high with the ground six rows over its lower edge and in the middle across: 34 wide from the side, 28 in the diagonals, 14 from the front and behind. See "The modelled parents and the stroller" below. |
+| `art/rig/{mother,father}_carrying_{front,back,side,front_diagonal,back_diagonal}_{a,b,c}.svg` | `src/player/stroller.gd` selects the same parent's carrying family when she carries the baby (`Stroller.is_carrying()`), which `Main` sets for the whole of the escape — see "Interior (the escape scene)" below for how a run reaches it. Three distinct poses play A, C, B, C: open contact, feet together, opposite contact, feet together. Movement distance advances the loop; stopping selects C. Five authored views supply eight directions, the west ones mirrored. The baby's cue (`baby_{zzz,fuss,cry}.svg`) draws just above the parent's head on every facing (`Stroller.baby_cue_lift()`: her `FIGURE_HEIGHT` plus the 6px clearance it keeps over a pram's art), with no pram sprite. |
+| `art/illustrated/stroller/{east,…,north-east}_{0..3}.png` | The stroller, the same for both parents: a picture for each sector, none mirrored, with four places of the wheels over half a turn, picked by the ground covered. `PushingFigure.stroller_place()` puts its ground ahead of the parent's by the offset of the view drawn: 28px east or west, 20 across and 8 up or down in the diagonals, 12 south or north. It is drawn over the parent, and under them going up the screen. Every canvas is 41 high with the ground seven rows over its lower edge: 38 wide from the side, 40 in the diagonals, 24 from the front and behind. The thought bubble's pram on the crosswalk is `east_0` or `south_0`. |
 | `art/props/baby_{zzz,fuss,cry}.svg` | `src/player/stroller.gd` chooses sleeping, awake/fussing or crying state above the pram. Their transparent canvases keep each outlined glyph inside its own source bounds: zzz is 32×28, fuss 26×25 and cry 28×35, each with its artwork 2px inside the left, top and right edges and a registration line 2, 3 or 7px above the canvas bottom, below which only the bottom of the lowest stroke falls. `Stroller._indicator_anchor()` puts that line, not the canvas bottom, on the cue's bottom-center anchor (`Stroller.INDICATOR_BOTTOM_PADDING`). |
 | `art/props/alert.svg`, `art/props/alert_close.svg` | `src/player/stroller.gd` draws the exclamation over the player when an event is about her, using the close variant at the nearer threshold. |
 | `art/illustrated/crowd-walkers/walker_{front,back,side,front_diagonal,back_diagonal}_{body,trim}_{by_hand,library}_{0..7}.png`, `walker_{front,back,side,front_diagonal,back_diagonal}_{body,trim}_stand.png` | `WalkerFigure` (`src/crowd/walker_figure.gd`), one held by each crowd walker's look and by each grown-up walking out of a closed park. `WalkerLook` (`src/crowd/walker_look.gd`, installed with a walker's kind) chooses one of `EightDirection`'s eight sectors from applied travel, including steering across the lane; west sectors mirror their east-authored partners, and a stopped walker keeps its last view. Each walker keeps one of the two walks, posed by hand or from a motion library, picked from its own seed as its coat is rolled. The frame follows the ground covered: one cycle of eight frames is 54px in every direction (`WalkerFigure.CYCLE`), so a slower walker steps less often. At or below `WalkerLook.IDLE_SPEED` it shows the standing picture, both feet down, the same for both walks. One view, walk and frame name both layers, the body tinted from `Palette.COATS` and the trim (head, hands, legs, shoes) above it in its own colors. Every picture shares a 26×42 canvas with the ground point at (13, 35), so it is drawn seven rows lower than one anchored on its bottom edge (`WalkerFigure.BELOW_THE_GROUND_POINT`). See "The modelled pedestrian" below. |
@@ -372,6 +372,27 @@ The park's people at rest, the passer-by a van's man holds and the people of the
 drawings. The script that renders the pictures, the settings, the measurements and the captures are in the
 [modelled pedestrians' record](evidence/teal-osprey-modelled-pedestrians-2026-12-13/README.md).
 
+### The modelled parents and the stroller
+
+The run's parent pushing the stroller is drawn from models in Blender, by the crowd's camera and in its
+line: `art/illustrated/{mother,father,stroller}/`, a direct PNG family with no SVG. The people are the
+ones of the pictures that carry the baby: her red coat, jeans and brown hair, which the model wears in a
+ponytail, his blue overshirt and short brown hair.
+
+- **The stroller is one solid thing that only turns**, seen by the same camera as the parent, and both
+  hands are on its bar in every picture. So it stands at the place of the view that is drawn and never
+  between two of them, and its shadow, the baby's cue and the debug overlay stand there with it.
+- **Eight directions, none mirrored**: her hair and his are combed to one side, and the light comes from
+  one side.
+- **Standing, a walk of eight frames and a run of eight.** The head nods 12 degrees, over a neck that stays
+  upright, and the ponytail hangs still.
+- **The wheels have spokes and turn**, four places to the half turn after which the spokes look the same.
+- **Seen by a camera that looks down a little**, the near wheels stand about two pixels under the shoes from the side,
+  and going south the bar and the hands show over the hood.
+
+The scripts, the settings and the captures are in the
+[record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md).
+
 ### The long shadows
 
 What the crowd's modelled people and cars cast: `art/illustrated/long-shadows/`, 144 pictures rendered
@@ -527,20 +548,15 @@ dimensions, poses, states and registration. `RunState.start_run()` makes an equa
 choice through its independent seeded `player-presentation` stream, and `Main._make_player()`
 binds that choice before every ordinary or escape player enters the tree. Days, retries, pauses,
 carrying changes and texture resolution never reroll it. **Each complete family has a baked page
-of its own — `mother` and `father` — and a run loads only the one it draws**, since the choice
-is fixed for the run; the pram they share is the `stroller` page, and the wife/event NPC artwork
+of its own — `mother` and `father`, pushing and carrying — and a run loads only the one it draws**, since the choice
+is fixed for the run; the stroller they share is the `stroller` page, and the wife/event NPC artwork
 is independent.
 
-`mother_{front,back}_{a,b,c}.png` (24×46), `mother_side_{a,b,c}.png` (26×46),
-`pram_front.png` and `pram_back.png` (30×30), and `pram_side.png`
-(36×30). `mother_{front,back}_diagonal_{a,b,c}.png` (26×46) and
-`pram_{front,back}_diagonal.png` (36×30) supply the diagonal views; west views mirror their
-east-authored partners. The carrying set adds
+The pushing pictures are the rendered ones ("The modelled parents and the stroller"). The carrying set is
 `mother_carrying_{front,back}_{a,b,c}.png` (24×46) and
 `mother_carrying_{side,front_diagonal,back_diagonal}_{a,b,c}.png` (26×46), drawn the same way
 during the escape scene. All use bottom-center anchors and retain their redrawn
-silhouettes and true transparency. **P2 — Three-pose push** and its grounded contact sheets are
-documented in the [pushing stride record](evidence/comic-pushing-strides-2026-09-12/GENERATION.md).
+silhouettes and true transparency, and west views mirror their east-authored partners.
 The female carrying family is **F — Hip motion**; its SVG sources, three whole-figure poses,
 closed idle frame, registration and eight-direction GIF recipe are in the
 [carrying hip-motion record](evidence/comic-carrying-hip-motion-2026-09-12/GENERATION.md).
@@ -549,28 +565,9 @@ The named comparison versions and their preserved rollout are in the carrying re
 [rollout](evidence/comic-carrying-redraw-2026-09-12/rollout/README.md) records.
 The [player authoring directory](graphics-creation/player/README.md) holds the high-fidelity SVG
 generation targets and their runtime/PNG pairings. The runtime SVG catalogue supplies vector
-artwork for contact and together poses. The female PNG presentation uses the accepted F and P2
-textures. The [male player recipe](evidence/male-player-2026-09-19/GENERATION.md) preserves its
+artwork for contact and together poses. The female PNG presentation uses the accepted F textures. The
+[male player recipe](evidence/male-player-2026-09-19/GENERATION.md) preserves its
 SVG-first sources, two generated sheets, native extraction and complete eight-facing comparisons.
-The [stroller view recipe](evidence/stroller-view-assignment-2026-09-12/GENERATION.md) defines the
-final illustrated facing contract: N/NE/NW show the baby and canopy opening; S/SE/SW show the
-outside of the hood; E/W retain the original side image. These names mean travel direction.
-Rebuild from frozen originals; do not swap the runtime textures again based on source filenames.
-The [south-facing handle repair](evidence/stroller-hidden-handle-2026-10-07/GENERATION.md) removes
-the cross-hood handle from the illustrated cardinal south view at its retained high-resolution
-source, then registers the result to the existing 30×30 canvas and bottom ground anchor. The
-runtime `pram_front.svg` remains the baby-visible opposite source concept; the travel-direction
-mapping determines which illustrated source supplies south.
-The [north-diagonal contact recipe](evidence/stroller-diagonal-contact-2026-09-12/GENERATION.md)
-records the downward NE/NW correction across all pushing poses. The continuous adjustment vanishes
-at cardinal directions and throughout the southern half; SE/SW grounding takes priority over
-closing the remaining hand gap.
-The [southern wheel arrangement](evidence/stroller-southern-wheel-swap-2026-09-12/GENERATION.md)
-owns the final SE/SW wheel pixels. Final SE uses the frozen input's displayed SW wheels; final
-SW uses its displayed SE wheels. Each body, canopy, handle and grounded height stays fixed.
-Rebuild from the hash-checked frozen source only, never exchange the installed wheels again.
-In SW, the leftmost wheel is shadowed and the other two show red axles on their right sides.
-In SE, the rightmost wheel is shadowed and the other two show red axles on their left sides.
 
 Ground components live under `art/illustrated/svg-transfer/tiles/layers/`, paired with SVGs
 under `art/tiles/layers/`. The component manifest, `assets/ground_layers.json`, maps each ground source to a shared sidewalk,
