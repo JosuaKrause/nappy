@@ -855,24 +855,36 @@ const WHEELS_BEHIND_THE_BODY: Array[String] = [
 ##   its canvas, and every other view ends two rows above its own, the margins the crowd's car leaves
 ##   (`CarLook.CANVAS_BOTTOM_MARGIN`). It stands as 46 by 26, its body seen from the side without the
 ##   roof the picture shows over it.
-static var _modelled_vehicles := {
-	EventDef.Look.POLICE_CAR: ModelledVehicle.new("police_car", {
-		"front": 2.0,
-		"back": 2.0,
-		"side": 0.0,
-		"front_diagonal": 2.0,
-		"back_diagonal": 2.0,
-	}, Vector2(26.0, 25.0), Vector2(46.0, 26.0)),
+const MODELLED_VEHICLES := {
+	EventDef.Look.POLICE_CAR: {
+		"name": "police_car",
+		"canvas_margins": {
+			"front": 2.0,
+			"back": 2.0,
+			"side": 0.0,
+			"front_diagonal": 2.0,
+			"back_diagonal": 2.0,
+		},
+		"ground_point_on_the_shadow": Vector2(26.0, 25.0),
+		"stands_as": Vector2(46.0, 26.0),
+	},
 }
 
 ## The pictures of the model `look` is drawn from, or null for a look that is drawn another way.
 static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
-	return _modelled_vehicles.get(look)
+	if not MODELLED_VEHICLES.has(look):
+		return null
+	var family: Dictionary = MODELLED_VEHICLES[look]
+	var name: String = family["name"]
+	var canvas_margins: Dictionary = family["canvas_margins"]
+	var ground_point_on_the_shadow: Vector2 = family["ground_point_on_the_shadow"]
+	var stands_as: Vector2 = family["stands_as"]
+	return ModelledVehicle.new(name, canvas_margins, ground_point_on_the_shadow, stands_as)
 
 ## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
 ## that stay on the ground (`EventLook.current_bob()`).
 static func rolls_on_its_wheels(look: EventDef.Look) -> bool:
-	return _modelled_vehicles.has(look) or WHEELS_BY_LOOK.has(look)
+	return MODELLED_VEHICLES.has(look) or WHEELS_BY_LOOK.has(look)
 
 ## The region door's own kit — see `RegionPlanner` and `docs/CITY.md`, "Regions and the wall".
 const HUT_NORTH := "checkpoints/hut_north"
@@ -1162,18 +1174,8 @@ static func icon_for(look: EventDef.Look) -> String:
 static func is_registered_on_its_middle(look: EventDef.Look) -> bool:
 	return look == EventDef.Look.IMPACT_CRATER or look == EventDef.Look.LANE_CRATER
 
-## The size `look`'s thing stands at on its feet, where the game asks how much of it is in her view:
-## the size of its silhouette (`icon_for()`), or the size a vehicle rendered from a model says
-## (`ModelledVehicle.standing_size()`). No size for a look with no silhouette.
-static func standing_size(look: EventDef.Look) -> Vector2:
-	var modelled := modelled_vehicle(look)
-	if modelled != null:
-		return modelled.standing_size()
-	var icon := icon_for(look)
-	return native_size(icon) if not icon.is_empty() else Vector2.ZERO
-
 ## The wheels drawn under `icon_for()`'s own silhouette, `""` for a look whose silhouette is one
-## picture. A vehicle that rolls on wheels of its own (`WHEELS_BY_LOOK`) has its side view split
+## picture. A vehicle that rolls on wheels of its own (`rolls_on_its_wheels()`) has its side view split
 ## in two, and a badge showing the body alone would be a van with no wheels — so the badge draws
 ## this over the same rectangle, the same order the street draws it in.
 static func _icon_wheels_for(look: EventDef.Look) -> String:

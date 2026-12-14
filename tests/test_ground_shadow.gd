@@ -150,6 +150,16 @@ func _test_a_rendered_shadow_takes_the_ovals_place(t: TestRunner) -> void:
 	await t.get_tree().process_frame
 	t.check(atlas.pictures_asked() == [GroundShape.SHADOW_OVAL_PICTURE],
 			"ovals cast over a picture are all that is drawn")
+	# One drawing of an object that casts in parts: its picture is the whole of it, and stays.
+	shadow.begin_cast()
+	shadow.cast_picture(pictures[0], Vector2.ZERO)
+	shadow.end_cast()
+	await t.get_tree().process_frame
+	t.check(atlas.pictures_asked() == [pictures[0]], "a picture cast in a drawing's own cast is what is drawn")
+	shadow.begin_cast()
+	shadow.end_cast()
+	await t.get_tree().process_frame
+	t.check(shadow.outlines(Vector2.ZERO).is_empty(), "and a drawing that casts nothing after it takes it away")
 	shadow.free()
 
 ## The word a sector's shadow is named by says the way `EightDirection` has it face, north being up the

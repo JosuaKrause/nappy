@@ -2,12 +2,12 @@
 
 ### cars-stand-on-their-wheels
 
-- **Question:** silver-egret, do the police car, the vans and the army truck now read as standing on their wheels? (built on my pick)
+- **Question:** silver-egret, do the vans, the fire engine and the army truck now read as standing on their wheels? (built on my pick)
 - **Context:**
   - **What was asked:** a shadow sits where the object meets the ground, a car's only where its wheels would be, never above its roof (minty-hedgehog #423).
-  - **What was built:** each of these vehicles casts one small oval under each pair of wheels, sitting on the line its tyres stand on, where before one oval or capsule lay behind its whole picture and showed above the roof of one coming at you or driving away. The ordinary cars of the street cast a long shadow of their own shape instead, which the review item coral-hedgehog asks about.
-  - **What to do:** play a day with traffic on the desktop build (`tools/run.sh --seed 4242 --day 4`, so the police car patrols), stand at a junction and watch the police car pass side on, come at you, drive away end on and turn the corner. Walk past a parked delivery van on the sidewalk, and on day 13 or later (`--day 13`) watch an army truck go by.
-  - **What to look for:** each oval under a pair of tyres, none showing above a roof or behind a body with nothing under it. The sheets in `docs/evidence/silver-egret-shadows-2026-11-25/` show every car and van in all eight directions, before and after.
+  - **What was built:** each of these vehicles casts one small oval under each pair of wheels, sitting on the line its tyres stand on, where before one oval or capsule lay behind its whole picture and showed above the roof of one coming at you or driving away. The ordinary cars of the street and the police car cast a long shadow of their own shape instead, which the last question below asks about for the police car.
+  - **What to do:** walk past a parked delivery van on the sidewalk on any day of the desktop build (`tools/run.sh --seed 4242 --day 4`), and on day 13 or later (`--day 13`) watch an army truck go by.
+  - **What to look for:** each oval under a pair of tyres, none showing above a roof or behind a body with nothing under it. The sheets in `docs/evidence/silver-egret-shadows-2026-11-25/` show every van and truck in all eight directions, before and after.
   - **Cost of a no:** the ovals' three numbers (`POINT_WHEEL_SHARE`, `WHEEL_OVAL_SHARE`, `WHEEL_DEPTH`) were chosen by eye and each is one constant; a change to them is cheap.
   - **My pick:** yes if the ovals read as ground under the wheels on the street; say which car or view reads wrong if not.
   - **You:** 
@@ -45,7 +45,7 @@
 - **Context:**
   - **What was asked:** the police car's shadow made it look floating (azure-koala #601).
   - **What to do:** play day 4 (`tools/run.sh --seed 4242 --day 4`, so the police car patrols) and follow the police car, side on, on its diagonals as it turns a corner, and end on.
-  - **What was built:** its shadow is the same two ovals under its wheels, set on the line its tyres stand on; while it rides, its body bobs up one pixel and the shadow stays on the ground (the second ride frame, shown on `cars-sheet.png`).
-  - **My pick:** no, it reads as standing on the road in all eight directions on the sheet; confirm in play.
+  - **What was built:** the police car is now the one modelled in Blender, and it casts a long shadow of its own shape to the west and south, as the street's other cars do, which starts on the line its tires stand on; while it rides, its body bobs up one pixel and the shadow stays on the ground.
+  - **My pick:** no, it reads as standing on the road in the captures (`docs/evidence/brisk-toad-police-car-in-game-2026-12-14/`); confirm in play.
   - **You:** 
   - **Me:**

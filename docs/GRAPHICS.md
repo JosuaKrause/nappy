@@ -35,9 +35,11 @@ about that point. `GroundShape` (`src/ground_shape.gd`) shapes point shadows as 
 segment shadows as capsules with circular ends along the ground axis, and building rectangles
 with vertical squash after rotation. **The crowd's pedestrians
 and cars, and the grown-ups walking out of a closed park, cast the long shadow of their own shape**,
-rendered from the model they are drawn from (see "The long shadows" below). Any other vehicle casts one
+rendered from the model they are drawn from (see "The long shadows" below), and so does an event's vehicle that is drawn from a model, the
+police car. Any other vehicle casts one
 squashed oval per wheel pair (`GroundShape.paired_shadow_ovals()` and the same ovals as polygons,
-`paired_shadow_outlines()`, read by `EventVehicleLook`, and by `CarLook` for `--polygon-shadows`),
+`paired_shadow_outlines()`, read by `EventVehicleLook`, and for `--polygon-shadows` by `CarLook` and
+the police car),
 the nearer pair on the bottom of its picture, so its shadow lies under its tyres and never above
 its roof; the riot van and the moving van, whose ground shapes are the scene round them, lay theirs
 under a body read off the length their side picture is drawn. The playground swing frame casts one
@@ -54,7 +56,7 @@ same node, so all the shadows are drawn one after another from one texture. A sh
 (a cause of a closure lying down the screen, a barrier) or a rectangle, is the filled polygon
 `GroundShape.shadow_outline()` gives, inside its object's own drawing, since both are turned to any
 axis and no picture on the page is; so is every shadow under `--polygon-shadows`, which gives the crowd
-its ovals, the switch that reads the same build both ways (`AtlasLibrary.draws_shadows_as_polygons()`, which `GroundShadow.under()`
+and the police car their ovals, the switch that reads the same build both ways (`AtlasLibrary.draws_shadows_as_polygons()`, which `GroundShadow.under()`
 asks). A shadow node is cast between `begin_cast()` and `end_cast()`, so an event that puts down
 several shadows in one drawing (a walker and his dog) casts them as one, redrawn only when they change. The generic
 shadow SVG is absent; the car-accident scenes
@@ -238,10 +240,11 @@ rows with only one or two pictures still mirror a plain side view east/west (`mo
 the whole-street seal scenes and the moving-van pair still pick an east-west/vertical pair from the
 street axis without rotating the pixels.
 
-**The vehicles that move roll on wheels of their own.** The police car, fire engine, unmarked van,
+**The vehicles that move roll on wheels of their own.** The police car's are rendered from its model
+("The modelled police car" below). The fire engine, unmarked van,
 riot van, army truck and lorry (`EventPictures.WHEELS_BY_LOOK`) each have a
-`<picture>_wheels.svg` beside every one of their five views — `police_car_wheels.svg` beside
-`police_car.svg`, `police_car_front_wheels.svg` beside `police_car_front.svg`, and so on — on the
+`<picture>_wheels.svg` beside every one of their five views — `fire_engine_wheels.svg` beside
+`fire_engine.svg`, `fire_engine_front_wheels.svg` beside `fire_engine_front.svg`, and so on — on the
 same canvas and bottom-centre anchor, holding the tyres alone; the view's own picture is the body.
 While the vehicle covers ground, `EventLook.current_bob()` is `WheelBob.lift()` of it, the same
 1px rise and fall a crowd car rides, in place of the taller stride bob a walking event takes;
@@ -276,7 +279,7 @@ and keep their tyres in their one picture.
 | Cyclist; charging dog | `cyclist_{view}.svg` and `charging_dog_{view}.svg` (each `side` is the existing `cyclist.svg`/`charging_dog.svg`): one moving picture per look, the view read from the rider's or the dog's own travel. Each also has a `_b.svg` stride frame — the cyclist's own two pedal positions swap (rider and bike are one picture, so one phase swaps both), the charging dog's legs move under the same body — alternated by `gait_is_stepping()`. The charging dog is drawn in the walked dog's idiom as a different animal: a heavier, dark coat with tan points, ears pinned back, hackles raised along the shoulders, the head carried low and level with the back, the tail straight out behind, and an open red jaw with white teeth — the only red on it, still showing past the cheek in the back diagonal. `charging_dog.svg` (40×22) faces east and gallops at full stretch, legs thrown front and back, with `charging_dog_b.svg` the same body gathered; the four other views (30×28 cardinal, 38×28 diagonal) stand their nearest paw on the canvas bottom too. The charging dog's gallop is drawn from its comic transfers (see "The comic dogs" below). The dog that waits for her, on every day past `Tuning.RUN_TAUGHT_DAY`, has a still picture on each side of the gallop, on the gallop's own canvases and bottom-centre anchor and drawn from the SVGs: `charging_dog_resting_{view}.svg` (`side` is `charging_dog_resting.svg`), sitting with its ears soft and its tail on the ground, while it waits; and `charging_dog_alert_{view}.svg` (`side` is `charging_dog_alert.svg`), up on four stiff legs with its hackles raised and its teeth showing behind a shut jaw, turned to her, while it stands for its notice; the gallop is the charge (`FigureLook._charging_dog_pictures()`). The day-3 dog sent down her heading has no wait and gallops throughout. One cyclist in 400 of a run's one shared bag (at most one a run) is drawn instead from `pelican_cyclist_{view}.svg` and its `_b.svg` pedal frame (`side` is `pelican_cyclist.svg`), chosen per rider as its warning goes up (`EventSpawner.rolls_a_pelican()`, one marble from the bag) and kept for its whole ride: a great white pelican on the cyclist's own bike, path for path, on the cyclist's canvases, so wheels, ground contact and registration are shared and only the rider differs — white with black wing tips gripping the bars, a long yellow bill over an orange pouch, which carry the read at game scale, and orange webbed feet on the pedals. The front view tucks the bill down its chest and the back view turns the head to show it in profile. Both diagonal views use a 40×44 canvas with a (20,44) ground anchor: both northeast wing roots are hidden behind the torso, with their reaches emerging toward the bars, the southeast face shows both eyes, and each orange leg bends forward from its hip to a webbed foot through both pedal phases. In the diagonals and east-facing side view (`pelican_cyclist.svg` and `_b.svg`, 40×42, anchor (20,42)), the whole far leg is painted behind both wheels and every frame part, and the near leg in front of all of them. Each northeast leg keeps its hip and depth across A/B as its pedal position changes; the east-facing near shin or raised foot overlaps the vertical pedal bar. Western views mirror these sources. These pictures are SVG only by the player's word *(minty-hedgehog: "converted to PNG during atlas creation but otherwise it will always stay SVG never become a converted PNG")*: both bakes rasterize them, and no illustrated PNG is made of them. The badge keeps the cyclist's silhouette: the roll changes the rider's picture and what the logs call it, never the warning. |
 | Ice-cream van; lorry | `ice_cream_van_{front,back,side,front_diagonal,back_diagonal}.svg` and `lorry_{front,back,side,front_diagonal,back_diagonal}.svg` (each `side` is the existing unsuffixed source), the lorry's with each view's `_wheels.svg`, the tyres the body rides over — see the paragraph above the table: the ice-cream van parked and the lorry backing along its own short route at 26px/s, both drawn through `EventLook._draw_eight_view()` from their own heading with no `side_faces_west` — both `side` pictures are already east-authored. `ice_cream_van` (`AT_THE_KERB`) is always due east like `delivery_van` above, so it always draws its `side` view unmirrored, exactly as `_draw_simple` drew it before. `lorry` (`reversing_lorry`, `AGAINST_THE_BUILDING`) faces due east or west only — `RowGround._wants_this_side()` refuses any facing that is not purely horizontal — so its `front_diagonal`/`back_diagonal`/`front`/`back` views are never actually reached; the row keeps drawing exactly the `side` view, mirrored by which way it backs in, that it always did. |
 | Chatting mother | `chatting_mother_{walking,talking}_{view}.svg`: switches when conversation begins, the view read from her own pacing travel. The old unsuffixed `chatting_mother_walking.svg` stays live only as the badge silhouette; `chatting_mother_talking.svg` is unused once the named views cover it. The walking posture also has `chatting_mother_walking_{view}_b.svg`, a stride frame alternated by `gait_is_stepping()`; the talking posture stays single, since `is_chatting()` freezes her `_process()` for the whole of a conversation and the gait freezes with it. |
-| Police car | `police_car_{front,back,side,front_diagonal,back_diagonal}.svg` (`side` is the existing `police_car.svg`) and each view's `_wheels.svg`, the tyres the body rides over — see the paragraph above the table: `police_patrol` is mobile and turns along its own patrol route, so `EventLook._draw_eight_view()` reads its actual travel heading with no `side_faces_west` — its `side` picture is already east-authored — and this is the first vehicle row whose diagonal views are ordinarily reachable rather than a dead branch, since a patrol car actually turns corners. The old `police_car_end.svg`, drawn for both north and south headings alike, is superseded by the two-way `front`/`back` split and stays on disk unbound. |
+| Police car | `art/illustrated/event-vehicles/police_car_{east,south-east,south,south-west,west,north-west,north,north-east}.png` and each one's `_wheels.png`, with its long shadow `art/illustrated/long-shadows/police_car_{…}.png`: rendered from a model and drawn by `EventVehicleLook._draw_modelled()` in the way `police_patrol` actually heads as it turns along its route, with no picture mirrored. See "The modelled police car" below. |
 | Roadblock (the impassable barrier row) | `roadblock_segment.svg` (22×30) broadside on and `roadblock_segment_vertical.svg` (20×30) end-on, picked by the spread's axis the way the roadworks barrier's two segments are (`EventPictures.roadblock_segment_texture()`), and `roadblock_end.svg` at the ends, repeated and capped by `_draw_spread()` — the same rail-with-caps construction the roadworks barrier uses — so the band reads as one continuous barrier rather than a row of blocks. The broadside segment is a poured-concrete barrier with a cream panel of red diagonal stripes; the end-on one is the same concrete and panel turned on its side for a band stacked down a north-south column: the dark plinth line down both outer edges, the lit cap down the left, the striped panel between bands of body grey. Every plane runs the full height and its stripes repeat every 15px, twice per segment, so the stacked copies meet on the same phase and read as one barrier running away from the camera. `checkpoint_block.svg` (kept from before the row was renamed) is now only the screen-edge badge's own icon. A guard is drawn beside the band from the moment it is placed for every side its look's `guard_sides()` names, never over it: the eight-view `guard_standing_{front,back,side,front_diagonal,back_diagonal}.svg` family, each one's whole picture clear of the barrier's, facing out from it (`EventFootprints.guard_post_offset()`). `[-1, 1]` (both sides) is the row's own default and what the catalogue roadblock draws; the region wall overrides it on both of its own shapes — `SealPlanner.place_hard_on()` builds its road body, between its two sidewalk ones, with no sides at all, and `RegionPlanner._alley_mouth_wall_body()` builds each of a crossing alley's two mouth bodies with the one side that faces out of the alley rather than the one that would stand inside it: see `docs/CITY.md`, "Regions and the wall". Once heated past `EventDef.HEAT_HUNTS_LEVEL` the one on her side leaves his post and `RoadblockLook._draw_roadblock()` keeps the barrier and the other guard drawn where they stand while he takes `guard_alert_{view}.svg` (square-on, one hand raised palm out, standing at his post for his notice) then `guard_lunging_{view}.svg` (giving chase), and `guard_standing_*` as he walks away once the chase is over (`RoadblockLook._chaser_pictures()`), each read from the guard's own heading through `_draw_eight_view()` — the same helper every other moving family above uses, no `side_faces_west` override since the guard's `side` picture is east-authored (`guard_lunging_side.svg`'s own comment). The unsuffixed `guard_standing.svg`/`guard_lunging.svg` stay live only beside the stationary checkpoint kit below, which never turns. This is the impassable event row, not the traversable checkpoint kit below. |
 | Closing roadblock (the barrier that shuts its whole street) | `closing_roadblock_segment.svg` (22×30) broadside on and `closing_roadblock_segment_vertical.svg` (20×30) end-on, picked by the spread's axis (`EventPictures.closing_roadblock_segment_texture()`), and `closing_roadblock_end.svg` at the ends, repeated and capped by `_draw_spread()` as the open roadblock's are, at the band's whole 192px, wall to wall. The same canvases as the open roadblock's, so its guards' posts (`EventFootprints.guard_post_offset()`, measured off the open roadblock's pictures) stand clear of it the same way. Told apart from the open one at a glance: the concrete is lower, a coil of razor wire runs along its top (loops every 5.5px broadside, every 7.5px end-on, so stretched copies meet on the same phase), and its face carries square red and cream blocks where the open one has diagonal stripes; the end post holds a steel picket for the wire's end. `closing_roadblock_block.svg` is the screen-edge badge's own icon: one block under the wire, a silhouette with a row of loops over a low block where the open roadblock's badge (`checkpoint_block.svg`) is flat-topped. Drawn by `RoadblockLook`, so its guards, its chaser and its far guard are the open roadblock's; a sheet of both kinds is in `docs/evidence/m199-closing-roadblock-2026-11-25/`. |
 | Checkpoint hut, gate, post (the region door structure) | Paths under `art/checkpoints/`, not `art/events/`. `checkpoint_hut` draws one of `hut_{north,south,east,west}.svg` chosen from `CityMap.pavement_inward()` at the tile it stands on, doorway facing the carriageway, plus `guard_standing.svg` beside it. `checkpoint_gate` draws `boom_gate_ns_{lowered,raised}.svg` or `boom_gate_ew_{lowered,raised}.svg` — `ns` for a north-south road, `ew` for an east-west one, read off the instance's own facing — raised or lowered from the shared `GateState`. `checkpoint_post` draws `guard_standing.svg` alone. All three use `EventLook._draw_at_anchor()`, not `Sprites.draw_standing()`'s bottom-centre assumption, since the kit's own anchors are off-centre. |
@@ -349,10 +352,37 @@ The three parts are cut so that laid over each other at rest they are one whole 
   and that sliver is trim too, since the wheels are drawn over the body.
 - **The wheels** are what is to be seen of the near ones, their outline included.
 
-The event vehicles keep their drawings, and so do the two crashed cars of a crash closure, which are
-still the SVG crowd car's. The scripts, the settings, the parts at sixteen times the
+The event vehicles but the police car keep their drawings, and so do the two crashed cars of a crash
+closure, which are still the SVG crowd car's. The scripts, the settings, the parts at sixteen times the
 size and the captures are in the
 [modelled car's record](evidence/tiny-badger-blender-car-parts-2026-12-13/README.md).
+
+### The modelled police car
+
+The car that patrols, paces at her door in the raid and stops to let a man out is the crowd's modelled
+car with measures, paint and a light bar of its own: `art/illustrated/event-vehicles/`, a direct PNG
+family with no SVG, rendered by the same camera in the same line and colors.
+
+- **All eight ways have a picture of their own, and none is mirrored**: the bar across its roof is blue
+  on the car's right and red on its left, and a mirrored west would swap them.
+- **The body and the wheels are two pictures on one canvas**, the wheels over the body: they stay on
+  the ground while the body rides its bob, and they do not turn. The canvases are 46×30 heading east
+  or west, 30×46 north or south and 52×42 on the diagonals, with two empty rows below what is drawn
+  in all but the first.
+- **How big the game takes it to be is not read off the picture**: 46×26, the car seen from the side
+  with no roof over it, decides when it counts as in her view (`ModelledVehicle.standing_size()`).
+- **It casts a long shadow of its own shape** in place of the ovals (below).
+
+**The next vehicle of the events comes in through the same door.** `EventPictures.modelled_vehicle()`
+answers a look's `ModelledVehicle`: the name of its pictures, its empty rows, its shadow's ground point
+and its size. The drawing, the badge, the bob, the measurements and the shadow all ask that one object,
+and `tests/test_modelled_vehicle.gd` holds every row that has one to the same rules, so a vehicle adds
+its pictures, its lines in `assets/atlases/membership.json` and in `shadows.json`, one entry there, and
+takes its drawings out of the tables.
+
+The model's script, its settings and its measurements are in the
+[modelled police car's record](evidence/brisk-toad-blender-police-car-2026-12-14/README.md), and the
+captures of it in the game in [its own folder](evidence/brisk-toad-police-car-in-game-2026-12-14/README.md).
 
 ### The modelled pedestrian
 
@@ -374,8 +404,8 @@ drawings. The script that renders the pictures, the settings, the measurements a
 
 ### The long shadows
 
-What the crowd's modelled people and cars cast: `art/illustrated/long-shadows/`, 144 pictures rendered
-from the same two models, a direct PNG family with no SVG. A shadow is the model pressed flat onto the
+What the crowd's modelled people and cars and the modelled police car cast:
+`art/illustrated/long-shadows/`, 152 pictures rendered from the same models, a direct PNG family with no SVG. A shadow is the model pressed flat onto the
 ground along the light, half its height to the west and half to the south, and drawn in `Palette.SHADOW`,
 so it falls the way a building's does and starts at the feet or the wheels.
 
@@ -383,11 +413,13 @@ so it falls the way a building's does and starts at the feet or the wheels.
   fall toward the light. `GroundShadow.cast_picture()` has no mirror to ask for.
 - **A picture for every frame of both walks**, and one a way for standing, so the shadow steps with the
   walk. `WalkerFigure.cast_on()` names it from the same walk and frame as the body.
-- **One canvas for all the walkers' and one for all the cars'**: 38×31 with the feet at (26, 7), and
-  49×34 with the middle of the car's ground line at (27, 27), which `CarLook.cast_on()` lays on
+- **One canvas for all the walkers', one for all the crowd's cars' and one for the police car's**:
+  38×31 with the feet at (26, 7), 47×33 with the middle of the police car's ground line at (26, 25),
+  and 49×34 with the middle of the car's ground line at (27, 27), which `CarLook.cast_on()` lays on
   `CarLook.ground_line()`, the line the car's own picture stands on, through a turn too. The render writes
-  canvas and point to `shadows.json` beside the pictures, and the suites hold the two constants in the
-  code (`WalkerFigure.GROUND_POINT_ON_THE_SHADOW`, `CarLook.GROUND_LINE_ON_THE_SHADOW`) to it.
+  canvas and point to `shadows.json` beside the pictures, and the suites hold the three points in the
+  code (`WalkerFigure.GROUND_POINT_ON_THE_SHADOW`, `CarLook.GROUND_LINE_ON_THE_SHADOW`,
+  `ModelledVehicle.ground_point_on_the_shadow()`) to it.
 - **Another length** is a run of `shadows.py --length`, its folder's files in the place of these, the two
   constants, and `RoofSilhouettes.FALL`, the length of the shadows on the roofs, which is this one seen
   in the picture.
@@ -458,7 +490,7 @@ named by an `EventPictures` constant that nothing draws.
 | `art/interior/hallway_floor.svg`, `hallway_floor_edge_{e,w}.svg`, `basement_floor_edge_{e,w}.svg` | Ground for a hallway wider than two tiles and east and west edges for a floor that does not end in doors; every hallway and the lobby is two tiles deep with a door at each end, and the basement's stretches paint only the north and south edges, so no map has a cell for them. |
 | `art/interior/stair_flight_{e,w}.svg`, `stair_landing.svg` | The diagonal treads and the flat landing of the first stair kit; the corrected stair grammar draws the shaft from `stair_side_*` roles and the basement's entry stair is `stair_down.svg`, so no tile kind binds them. |
 | `art/crowd/car_end_{body,trim}.svg` (30×46) | The crowd car's foreshortened top-down end view, superseded by the standing `car_{front,back}_*` views the eight sectors draw. |
-| `art/events/{police_car,fire_engine,unmarked_van,army_truck}_end.svg` | Each family's single end view, drawn for north and south headings alike, superseded by its `_front`/`_back` pair. |
+| `art/events/{fire_engine,unmarked_van,army_truck}_end.svg` | Each family's single end view, drawn for north and south headings alike, superseded by its `_front`/`_back` pair. |
 | `art/events/riot_van_end.svg` (34×50, anchor (17, 50)) | The same picture `riot_van_front.svg` draws, which the night raid selects for that heading. |
 | `art/events/gunman_{front,back,side,front_diagonal,back_diagonal}.svg` (30×26) | A firefight's two shooters face along the fixed axis between them, which `gunman.svg` already draws; `gunman_side.svg` is the same picture as `gunman.svg`. |
 | `art/events/moving_van_{front,back,front_diagonal,back_diagonal}.svg` (34×50 ends, 56×50 diagonals) | The moving-van seal chooses between parallel to its street and across it, and `moving_van_vertical.svg` is its own authored across-the-street scene, ramp down and doors open. |

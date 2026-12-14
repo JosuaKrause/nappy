@@ -974,7 +974,7 @@ func _test_the_silhouette_is_the_badges_body_and_wheels(t: TestRunner) -> void:
 		if def.picture() == EventDef.Look.NONE:
 			continue
 		var names := EventPictures.silhouette_of(def.picture())
-		var rolls := EventPictures.WHEELS_BY_LOOK.has(def.picture())
+		var rolls := EventPictures.rolls_on_its_wheels(def.picture())
 		t.check(not names.is_empty() and names[0] == StringName(EventPictures.icon_for(def.picture())),
 				"'%s' is shown small as its badge's body" % def.id())
 		t.check(names.size() == (2 if rolls else 1),

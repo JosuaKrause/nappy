@@ -4,11 +4,19 @@ extends EventLook
 ## fire engine and the unmarked van, drawn over their own bodies on wheels that stay on the ground),
 ## and the stationary wrecks, the moving van and the repair van at its manhole.
 
+## The pictures of the model this vehicle is drawn from, null for one drawn another way.
+var _modelled: ModelledVehicle
+
+## Overrides EventLook._init.
+func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
+		skip_draw: bool, drawn_view: DrawnView) -> void:
+	super(owner, look, body, drawer, skip_draw, drawn_view)
+	_modelled = EventPictures.modelled_vehicle(look.picture())
+
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
-	var modelled := EventPictures.modelled_vehicle(_look.picture())
-	if modelled != null:
-		_draw_modelled(modelled, canvas)
+	if _modelled != null:
+		_draw_modelled(canvas)
 		return
 	match _look.picture():
 		EventDef.Look.DELIVERY_VAN:
@@ -66,24 +74,23 @@ func _draw_figure(canvas: CanvasItem) -> void:
 ## canvas is lifted by, its wheels over it and drawn back down by as much, and its long shadow. **No
 ## picture is mirrored**: each of the eight ways has its own. What it draws stands on its ground line
 ## (`_ground_line()`), a car that drives over its body and any other on its node.
-func _draw_modelled(modelled: ModelledVehicle, canvas: CanvasItem) -> void:
+func _draw_modelled(canvas: CanvasItem) -> void:
 	var at := Vector2(0.0, _ground_line()
-			+ float(modelled.canvas_margins()[select_view(event.facing_now())]))
+			+ float(_modelled.canvas_margins()[select_view(event.facing_now())]))
 	var back_down := Vector2(0.0, -current_bob())
 	if _casts_a_long_shadow() and canvas == event:
-		_shadow.cast_picture(modelled.shadow(_view_sector),
-				Vector2(0.0, _ground_line()) - modelled.ground_point_on_the_shadow())
+		_shadow.cast_picture(_modelled.shadow(_view_sector),
+				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
 	else:
 		_draw_body_shadow(canvas, back_down)
-	_drawer.stand(canvas, modelled.body(_view_sector), at)
-	_drawer.stand(canvas, modelled.wheels(_view_sector), at + back_down)
+	_drawer.stand(canvas, _modelled.body(_view_sector), at)
+	_drawer.stand(canvas, _modelled.wheels(_view_sector), at + back_down)
 
 ## Whether the shadow it casts is the long one of its model: a vehicle that has a model, casts a
 ## shadow and draws it from the shadow page. Under `--polygon-shadows` there is no shadow node and it
 ## fills its wheel pairs' ovals, as a car of the crowd's does.
 func _casts_a_long_shadow() -> bool:
-	return _shadow != null and _look.casts_a_shadow() \
-			and EventPictures.modelled_vehicle(_look.picture()) != null
+	return _modelled != null and _shadow != null and _look.casts_a_shadow()
 
 ## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
 ## oval per wheel pair of the body its wheels stand under (`_wheel_shape()`,
