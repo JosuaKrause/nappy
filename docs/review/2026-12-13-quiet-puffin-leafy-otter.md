@@ -15,7 +15,7 @@ He runs when he chases her, in the policeman's jog or sprint, and takes the one 
 
 ![Running east, west, south and north](../evidence/quiet-puffin-blender-guard-2026-12-14/run-straight.webp)
 
-Walking, he takes the library's walk, the one that looks a bit like a march, alone and with his hand on somebody. Is it right for the soldiers and guards who walk in the streets?
+Walking, alone and with his hand on somebody, he takes the walk chosen for the soldiers and the police, the one that looks a bit like a march. Does it look right on him?
 
 ![Walking east, west, south and north](../evidence/quiet-puffin-blender-guard-2026-12-14/walk-straight.webp)
 
