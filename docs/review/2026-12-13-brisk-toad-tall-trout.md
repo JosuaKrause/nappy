@@ -4,13 +4,17 @@ No run of the game is needed. It is the blue-gray van parked on the sidewalk fro
 
 ![Today's, A, B and B sprayed, heading east on the sidewalk](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/in-play.png)
 
-![Parked on the street at the size on screen, B clean, B sprayed, A and today's](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/street.png)
+![Parked on the street at the size on screen, B clean, B sprayed with 1, A and today's](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/street.png)
 
 What sets B apart is the unmarked van that takes people from day 8: modelled, it would share A's body, and only its color and its open door would tell the two apart. Here each stands on the sidewalk with the unmarked van on the road, and as bare shapes:
 
 ![The delivery van and the unmarked van together: today's, A, B, and B sprayed](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/told-apart.png)
 
-**If B, one more:** does the graffiti look sprayed, and not like the truck's own sign or a word? B's rear stands open, as on the photo, which the game does not show while the truck only ever heads east:
+**If B, one more: what is sprayed on it?** 1, the resistance's sign, the ring with the cross of its chalk marks, in paint; 2, the regime's emblem from the dark poster, crossed out; 3, a name in bubbles that spells nothing. The pick is 1: the graffiti comes with the resistance's tasks, and the sign says who was there. If the resistance gets a logo, it takes the place of the sign.
+
+![The three pieces, large and on the street at the size on screen](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/graffiti.png)
+
+B's rear stands open, as on the photo, which the game does not show while the truck only ever heads east:
 
 ![The three from behind](../evidence/brisk-toad-boxy-delivery-truck-2026-12-14/rear.png)
 

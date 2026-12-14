@@ -9,8 +9,8 @@ together from, the camera, the light, the lines and the shadow are those of the 
 from its own folder; nothing of them is copied. A door slides open on either side of the cab, and the rear stands open
 on the dark inside.
 
-`--side` says what is on the sides of the box: nothing, `clean`; sprayed shapes in two colors, others on the right than
-on the left and none of them a letter, `sprayed`; or a parcel as its one mark, `parcel`.
+`--side` says what is on both sides of the box: nothing, `clean`; one of the three sprayed pieces of `graffiti.py`,
+`sign`, `crossed` or `bubbles`; or a parcel as its one mark, `parcel`.
 """
 
 import argparse
@@ -24,8 +24,9 @@ import bpy
 
 sys.dont_write_bytecode = True
 PLAIN = Path(__file__).resolve().parent.parent / "brisk-toad-blender-delivery-van-2026-12-14"
-sys.path.insert(0, str(PLAIN))
+sys.path[:0] = [str(PLAIN), str(Path(__file__).resolve().parent)]
 
+import graffiti  # noqa: E402
 import van  # noqa: E402
 
 car = van.car
@@ -35,31 +36,6 @@ TRUCK = replace(van.police.script(PLAIN / "delivery_van.py", "delivery_van").DEL
 ROOF_EDGE, VENT, INSIDE, FLOOR = "8e9aa8", "525d6b", "141419", "3a3a42"
 GLINT = "6f8496"
 PARCEL, TAPE, PARCEL_LINE = "b98d5a", "e3c795", "4f3a2c"
-PINK, MINT = "c4708f", "9fcab0"
-
-# The sprayed shapes of each side, the last over the first: a color, how broad the stroke is, and the way the can went,
-# each point so far along the truck and so high over the ground. 1 is its left side, -1 its right, the one it shows
-# heading east. Each side is a cloud of one color and a scribble of the other to and fro over it: strokes that stand
-# upright one beside the other read as letters at the game's size, and a scribble does not.
-SPRAYED = {
-    -1.0: (
-        (MINT, 8.4, ((-16.6, 16.4), (-11.0, 20.0), (-4.6, 17.4))),
-        (MINT, 6.4, ((-13.4, 23.4), (-6.4, 24.0))),
-        (
-            PINK,
-            2.2,
-            ((-20.0, 22.0), (-5.0, 25.5), (-18.0, 18.2), (-1.4, 21.5), (-15.0, 14.2), (2.6, 17.2)),
-        ),
-        (PINK, 1.2, ((-12.0, 15.0), (-12.0, 9.8))),
-        (PINK, 1.2, ((-3.4, 16.4), (-3.4, 11.6))),
-    ),
-    1.0: (
-        (PINK, 7.6, ((-15.4, 20.6), (-9.4, 17.8))),
-        (PINK, 5.4, ((-5.0, 21.4), (-9.6, 22.8))),
-        (MINT, 2.0, ((-19.6, 17.4), (-6.0, 24.4), (-16.4, 15.2), (-1.6, 21.6), (-11.4, 13.6), (3.4, 17.8))),
-        (MINT, 1.2, ((-8.0, 15.0), (-8.0, 10.4))),
-    ),
-}
 
 # Along the truck from its middle, the nose toward +x: where the windshield starts at the hood and ends under the roof,
 # and the sliding door. Over `BROW` the box goes on upright to the roof.
@@ -188,11 +164,11 @@ def marks(root, worn):
             van.on_side(TRUCK, root, "parcel", side, *((a + 1.0, b - 1.0) for a, b in out), flat(PARCEL), 0.15)
             tape = (middle - 1.1, middle + 1.1), (low + 0.5 * big, low + big - 1.0)
             van.on_side(TRUCK, root, "tape", side, *tape, flat(TAPE), 0.2)
-        elif worn == "sprayed":
-            for layer, (color, broad, way) in enumerate(SPRAYED[side]):
+        elif worn in graffiti.PIECES:
+            for layer, (color, broad, way) in enumerate(graffiti.PIECES[worn]):
                 for corners in stroke(way, broad / 2.0):
                     points = [(x, side * (TRUCK.half + 0.02), z) for x, z in corners]
-                    quad(points, flat(color), root, lift=0.06 + 0.02 * layer)
+                    quad(points, flat(color), root, lift=0.24 + 0.01 * layer)
 
 
 def ends(root):
@@ -259,7 +235,7 @@ def main():
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
     parser.add_argument(
-        "--side", choices=("clean", "sprayed", "parcel"), default="clean", help="the box's sides (clean)"
+        "--side", choices=("clean", *graffiti.PIECES, "parcel"), default="clean", help="the box's sides (clean)"
     )
     options = parser.parse_args(given)
     van.render("boxy_truck", lambda: build(options.side), CANVASES, options)
