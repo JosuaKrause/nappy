@@ -56,6 +56,22 @@
 
     Both walks are kept, the one posed from scratch and the Quaternius one as it is, and each pedestrian is given one of the two at random when it appears and keeps it. The toned-down third version is not needed.
 
+13. **Context** (the assistant's):
+
+    Two messages, said after seeing both walks on the modelled pedestrian in pull request #2198 and after the session's answer that keeping both is cheap.
+
+14. **The player's words.**
+
+    > Is there a running one, too? Actually for the walkers do the random one. For the player use yours (except for running, there use whatever we come up with for running) for soldiers or police use the quaternius one
+
+15. **The player's words.**
+
+    > Hmm the legs clip through the shirt in the quaternius version maybe don't lift the legs as high
+
+16. **Read as:** (the assistant's interpretation, not the player's words)
+
+    Who walks how: the crowd's pedestrians one of the two walks at random; the player, either parent, the walk posed from scratch; soldiers and police the Quaternius walk; and a running cycle of its own for the player when she runs, still to be made. The Quaternius walk lifts its legs less, so that the knee stays under the coat; the rest of it stays.
+
 ## #2201
 
 1. **Context** (the assistant's):
