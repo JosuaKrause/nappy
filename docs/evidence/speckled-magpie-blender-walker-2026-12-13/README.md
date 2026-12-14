@@ -56,11 +56,13 @@ diagonals and hardly at all from the front and the back.
 
 ## Making the pictures again
 
-Source revision: today's pedestrian, the paving and the building's tiles are the ones at
-`52a9c72d953581a55507d12af4855331ef5840b2`. The modelled car is `car.py` and its five pictures in
-`docs/evidence/rosy-dolphin-blender-car-2026-12-13/`. Blender 5.2.5 LTS, run as a script with no
-window; no server, add-on or downloaded file is used. From the repository root, with `$SCRATCH` a
-fresh folder:
+Source revision: `2a2d6c543f2dff0df33400dcc9453337922abc75`, reachable through
+`refs/pull/2198/head`, the pull request that adds this folder; the scripts, the walk tables and the
+pictures are the ones at that commit, and so is the modelled car, `car.py` and its five pictures in
+`docs/evidence/rosy-dolphin-blender-car-2026-12-13/`. Today's art (the drawn pedestrian, the paving
+and the building's tiles) is the art of `52a9c72d953581a55507d12af4855331ef5840b2`, which that
+commit still holds unchanged. Blender 5.2.5 LTS, run as a script with no window; no server, add-on
+or downloaded file is used. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/speckled-magpie-blender-walker-2026-12-13
@@ -81,8 +83,9 @@ uv run python $HERE/compose.py --svg "$SCRATCH/svg" --renders "$SCRATCH/r" --car
     --out "$SCRATCH/o"
 ```
 
-Two runs into empty folders gave the same clips, sheets and pictures at the game's size, byte for
-byte. One picture at 16 times the size differed by one pixel, which `large_library.png` shows.
+Two runs into empty folders give the same clips, sheets and pictures, byte for byte, but for one
+pixel of one picture at 16 times the size, which some runs draw otherwise and `large_library.png`
+can show. The two `.blend` files do not come out byte for byte the same on a second run.
 
 ## The settings
 
@@ -96,7 +99,14 @@ byte. One picture at 16 times the size differed by one pixel, which `large_libra
   round the figure 0.55 pixels and inside it 0.7, where today's stroke is 0.8, half of it inside the
   shape.
 - **Head**: short hair that leaves the ears, the jaw and the nape free, and round dark glasses, as
-  today's pedestrian has them.
+  today's pedestrian has them. At the game's size the side view shows the near lens with skin round
+  it, the front view both lenses, and the front diagonals the near lens whole and the far one at the
+  edge of the face. The back diagonals show a strip of cheek and no glasses, and the back the hair
+  between two ears.
+- **The side view has hair and glasses of its own** (`HEADS` in `walker.py`): the hairline is higher
+  over the temple and the lenses sit further round the head. With one pair for every view either the
+  hair covers the near lens from the side, or the lens lands where a mouth would be on the front
+  diagonals. The shadows are made with the other pair.
 - **Lines**: drawn by the script from a second picture that says which part each pixel belongs to,
   not by Blender's line tool, which drew stray strokes where two parts of a bending figure meet.
 - **Near and far**: the left leg has 72 percent of its color and the left sleeve 86, in every view. It
@@ -122,12 +132,15 @@ sine of twice the stride phase, and the phase turns 0.09 radians a pixel (`GAIT_
 repeats every pi / 0.09 pixels. The eight pictures are laid over that: 4.36 pixels each, and a step of
 17.5, which this figure's legs (19.4 long) reach at an ordinary walk's angles.
 
-**Walking north or south a cycle covers 22.4 pixels, and on a diagonal 26.7.** The game's ground is
-drawn flat, a pixel south as long as a pixel east, while the camera sees the model's ground at 0.64 of
-its length. For the foot to keep its spot, the stride phase has to advance by the ground as the camera
-sees it, `Vector2(x, y / 0.643).length()`, and the diagonal views are turned 57 degrees instead of 45
-so that the feet step along the game's diagonal. With the phase as it is today, the standing foot
-would slide 6 pixels a step in the front and back views.
+**In these clips a foot never slides, and so a cycle covers 22.4 pixels walking north or south and
+26.7 on a diagonal.** The game's ground is drawn flat, a pixel south as long as a pixel east, while
+the camera sees the model's ground at 0.64 of its length. The clips therefore turn the stride phase
+by the ground as the camera sees it, `Vector2(x, y / 0.643).length()`, and the diagonal views are
+turned 57 degrees instead of 45 so that the feet step along the game's diagonal. With the phase as
+it is today, the standing foot would slide 6 pixels a step in the front and back views.
+
+**That is how the trial is built and not how often the game's pedestrians step.** Their rate follows
+the one the player picks for the mother, whose clips show three (pull request #2208).
 
 Where the standing foot's ankle is, in pixels ahead of the body (the lighter leg stands in frames 1 to
 4, the darker one in 5 to 8, at the same places), and the hips' height:
@@ -175,9 +188,10 @@ nearest picture drawn a foot is up to 2.2 pixels off its spot. With six pictures
 A shadow is one shape in one black, so its pictures need no color. They cannot be mirrored for the
 west, since the light stays where it is. Today's shadows are one circle for everything.
 
-In the game it also takes: a frame picked from eight by the phase, the phase advanced as said above,
-an anchor seven rows above the bottom of the canvas, as the car's pictures already have one above
-theirs, and a picture for standing still, for which "legs pass" is the nearest there is.
+In the game it also takes: a frame picked from eight by the phase, the phase advanced at the rate
+the player picks, an anchor seven rows above the bottom of the canvas, as the car's pictures already
+have one above theirs, and a picture for standing still, for which "legs pass" is the nearest there
+is.
 
 ## What was hard
 
