@@ -18,7 +18,8 @@ extends RefCounted
 ## - **The sidewalk:** the same body on the middle of a sidewalk a route is walked along closes the
 ##   route's line and is refused; on a street no route runs along it is allowed.
 ##   A row with no body but a reach over it (the curfew announcement) is refused by the cost of walking
-##   past it alone, and allowed out of its reach.
+##   past it alone, and allowed out of its reach; a delivery van alone across the band is refused by
+##   her own body not passing beside it alone, its cost closing no run.
 ## - **The pacing opening:** with a man shouting pacing his beat on a route street, some tile of that
 ##   street (its whole ground, on a stand-in corridor that only puts the street on the routes) holds a delivery van that would close the opening his beat leaves, and the rule refuses
 ##   it there; with no man there, the same van at the same tile is allowed.
@@ -56,6 +57,7 @@ func run(t: TestRunner) -> void:
 	_test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t)
 	_test_a_lens_over_a_routes_ground_off_the_streets_is_refused(t)
 	_test_a_row_with_no_body_that_is_loud_over_a_route_sidewalk_is_refused(t)
+	_test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t)
 	_test_the_home_street_is_part_of_her_line(t)
 	_test_the_home_street_is_part_of_her_line_in_the_real_corridor(t)
 
@@ -199,6 +201,25 @@ func _test_a_row_with_no_body_that_is_loud_over_a_route_sidewalk_is_refused(t: T
 			"a row with no body whose reach covers the walked sidewalk is refused")
 	t.check(rule.allows(away, far, NONE, NONE),
 			"the same row out of reach of it is allowed")
+
+## **The physical reading, alone**: a delivery van's body is 22px, and with her own body (14px) it
+## closes both rows of the 2-tile band in its column, though what its reach costs her
+## (`closes_the_run`, its `line_reach()` of 22px) covers only the tile it stands on. Alone on the
+## walked sidewalk it is refused by the body she cannot pass beside, and out of reach it is allowed.
+func _test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t: TestRunner) -> void:
+	var map := _alley_map()
+	var corridor := _walked_corridor(map)
+	var rule := RouteSidewalkRule.new(map, corridor)
+	var van := _at(map, "delivery_van", CART_NORTH)
+	var away := _at(map, "delivery_van", _far_from_the_routes())
+	var band: Rect2i = corridor.walked_sidewalks(map)[0][1]
+	t.check(van != null and away != null
+			and not RouteSidewalkRule.closes_the_run(map, band, true, [van] as Array[EventPlan]),
+			"the cost of walking past a lone van closes no run")
+	t.check(not rule.allows(van, CART_NORTH, NONE, NONE),
+			"a lone van across the band, her own body counted, is refused")
+	t.check(rule.allows(away, _far_from_the_routes(), NONE, NONE),
+			"the same van out of reach of the band is allowed")
 
 ## A tile on a street no route runs along, a street away from the walked one in the cases above.
 static func _far_from_the_routes() -> Vector2i:
