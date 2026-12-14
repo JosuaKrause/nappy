@@ -47,7 +47,7 @@ BAND = "cdea2c"  # the bright yellow-green on the coat, the sleeves, the legs an
 HELMET, HOOD, GLOVE, BOOT = "2c2b31", "232228", "a5875c", "221f28"
 BOTTLE, VALVE, HARNESS, SHIELD = "c6c9c2", "55565a", "29282e", "9c3a2e"
 HOSE, COUPLING, NOZZLE = "e6dcc0", "8f9498", "c23a2c"
-POLE, HOOK = "b98f52", "b9bec2"
+POLE, HOOK, AX = "b98f52", "b9bec2", "c23a2c"
 LINE = man.LINE
 # The sleeves, the legs, the shoes and the hands are the policeman's shapes and read their colors from his script.
 man.SLEEVE, man.TROUSERS, man.BLACK, man.SKIN = SLEEVE, toned(TROUSERS, 1.0 / 1.15), BOOT, GLOVE
@@ -137,6 +137,18 @@ def leaning_on_it(stance):
     }
 
 
+AX_LONG, AX_HELD = 23.0, 15.0
+
+
+def with_the_ax(stance, high=15.4):
+    """The ax low at his right side, his hand near its head, the blade turned to the ground and the handle behind."""
+    spot = in_his_frame(stance, 2.4, -7.9, high)
+    stance = grips(stance, {"R": spot})
+    way = man.unit((1.0, -0.05, 0.16))
+    low = stance["R"]["hand"] - way * AX_HELD
+    return stance | {"ax": (low, low + way * AX_LONG, man.unit((0.16, 0.0, -1.0)))}
+
+
 def walking(frame):
     gait = guard.gait_of("walk")
     pose = gait.pose(frame, FRAMES) | {"mean lean": float(np.mean(gait.table["lean"]))}
@@ -151,7 +163,14 @@ MADE = {
     "walk": ("nothing", FRAMES, walking, EAST),
     "lead": ("nozzle", PULL, lead, ("side", "back_diagonal", "back")),
     "second": ("hose", PULL, second, ("side", "back_diagonal", "back")),
-    "hook": ("hook", FRAMES, lambda frame: with_the_hook(walking(frame)), ("side",)),
+    "hook": ("hook", FRAMES, lambda frame: with_the_hook(walking(frame)), ("side", "back_diagonal")),
+    "ax": ("ax", FRAMES, lambda frame: with_the_ax(walking(frame)), ("side", "back_diagonal")),
+    "ax_standing": (
+        "ax",
+        1,
+        lambda _frame: with_the_ax(guard.stand(STANDING)),
+        ("side", "back_diagonal", "back"),
+    ),
     "hook_standing": (
         "hook",
         1,
@@ -567,9 +586,9 @@ def pole():
     def claw(stance):
         start, end = stance["pole"]
         way = man.unit(end - start)
-        # Down where the pole slants, ahead of him where it stands upright.
+        # Down where the pole slants; where it stands upright, away from him, so that it shows from behind him too.
         across = man.unit(np.cross(way, (0.0, 1.0, 0.0)))
-        across = across if way[2] > 0.95 or across[2] < 0.0 else -across
+        across = man.unit((0.7, -1.0, 0.0)) if way[2] > 0.95 else across if across[2] < 0.0 else -across
         line = end - 3.4 * way + np.outer(np.sin(turns) * 3.2, across) + np.outer((np.cos(turns) - 1.0) * 1.5, way)
         thick = 0.85 - 0.5 * turns / turns[-1]
         return tube(line, thick, thick, (0.0, 1.0, 0.0))
@@ -580,7 +599,42 @@ def pole():
     ]
 
 
+def ax():
+    """The ax: a wooden handle that swells at its foot, and a red head on it, the blade to one side and its edge bare
+    steel, a pick to the other."""
+    rows = [(0.0, 0.1), (0.0, 0.95), (0.06, 1.05), (0.16, 0.72), (0.9, 0.72), (1.0, 0.8), (1.0, 0.1)]
+    shape = filled(rows, 10)
+    handle = turned(lambda stance: stance["ax"][:2], shape)
+    # Along the head from the pick's point to the blade's edge: how far from the handle, half as high, half as thick.
+    head = curve(
+        [
+            (0.0, -5.6, 0.15, 0.15),
+            (0.3, -2.2, 0.85, 0.7),
+            (0.4, -1.3, 1.5, 1.25),
+            (0.54, 1.3, 1.5, 1.25),
+            (0.68, 2.6, 1.75, 0.8),
+            (0.9, 5.0, 3.1, 0.4),
+            (0.98, 5.7, 3.3, 0.2),
+            (1.0, 5.75, 0.1, 0.05),
+        ]
+    )(np.linspace(0.0, 1.0, 60))
+
+    def laid(stance):
+        start, end, blade = stance["ax"]
+        way = man.unit(end - start)
+        return tube(end - 1.4 * way + head[:, :1] * blade, head[:, 1], head[:, 2], np.cross(way, blade))
+
+    colors = painted((59, AROUND), AX)
+    out = ((head[:-1, 0] + head[1:, 0]) / 2.0)[:, None]
+    lay(colors, (out > 4.3) | (out < -4.0), HOOK)
+    return [
+        Surface("handle", "ax", handle, painted((len(shape) - 1, AROUND), POLE), 0.85, 0.0),
+        Surface("ax", "ax", laid, colors, 0.8, 0.1),
+    ]
+
+
 HOLDS = {
+    "ax": lambda: ax(),
     "nothing": lambda: [],
     "nozzle": lambda: [hose((0,)), *nozzle()],
     "hose": lambda: [hose((0, 1))],
@@ -765,10 +819,10 @@ def main():
             print(f"{name}, {view}: canvas {canvas}, anchor {anchor}")
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
     if options.blend:
-        in_a_row(options.blend.resolve())
+        in_a_row(options.blend.resolve(), out)
 
 
-def in_a_row(path):
+def in_a_row(path, pictures):
     """The four men who stand round the truck, side by side in one scene that can be opened and looked at.
 
     Their surfaces are in far larger steps here than in the pictures, so that the file stays small.
@@ -798,6 +852,8 @@ def in_a_row(path):
             bpy.context.collection.objects.link(bpy.data.objects.new(mesh.name, mesh))
     bpy.ops.outliner.orphans_purge(do_recursive=True)
     # No folder of the machine stays in the file.
+    # A shorter path leaves the rest of a longer one behind it, so each is first written over.
+    bpy.context.scene.render.filepath = "/" * 1000
     bpy.context.scene.render.filepath = "//"
     for screen in bpy.data.screens:
         for space in (space for area in screen.areas for space in area.spaces):
@@ -805,6 +861,17 @@ def in_a_row(path):
                 space.params.directory = b"/" * 400
                 space.params.directory = b"//"
     bpy.context.preferences.filepaths.save_version = 0
+    # Read back with nothing packed: every folder on the way to where it is written, or to where the pictures went.
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=False)
+    written = path.read_bytes()
+    folders = {
+        part for place in (path, pictures, Path.home(), EVIDENCE) for part in place.parent.parts if len(part) > 2
+    }
+    told = [name for part in folders for name in (f"/{part}", f"{part}/") if name.encode() in written]
+    told += ["pass.png"] if b"pass.png" in written else []
+    if told:
+        path.unlink()
+        raise SystemExit(f"the scene's file names folders of this machine: {told}")
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
 
 
