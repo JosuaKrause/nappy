@@ -1,0 +1,22 @@
+{
+ "what": "One leg and one arm through the walk, at 24 equal parts of the cycle from that foot's touch on; the other side runs half a cycle behind. Angles in degrees. A thigh is measured from straight down, forward positive; a knee is its bend; sole and toes are against the ground, toes up positive; turns are about the vertical, positive to his left; the arm's two bones are directions (ahead, away from the body, up); the hips' height is a share of standing. policeman.py reads every number of it from here.",
+ "source": "Joint angles measured from the clip Walk_Loop of the Universal Animation Library [Standard] by Quaternius (https://opengameart.org/content/universal-animation-library), CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Each number is the mean of the clip's two sides, half a cycle apart. No file of the library is in this repository.",
+ "archive_sha256": "18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2",
+ "changed": "The swinging leg is lifted less than in the clip, as for the pedestrian's walk, so that the knee stays under the jacket: what its thigh rises past 15 degrees is cut to 0.4 of it, and its knee bends less by 1.4 times what the thigh lost. The columns thigh_as_measured and knee_as_measured hold the clip's own. The rows start at the foot's touch.",
+ "seconds": 1.3333,
+ "clip_speed_in_leg_lengths_a_second": 1.21,
+ "stands_until": 4.0,
+ "ball_at_mid_stance": 0.06,
+ "sole": [26.6, 19.4, 7.2, 0.0, 0.0, -0.2, -2.7, -8.1, -15.1, -22.5, -29.2, -34.0, -36.0, -34.0, -34.2, -44.8, -62.3, -74.5, -79.3, -67.9, -43.3, -15.0, 7.2, 21.3],
+ "toes": [26.6, 19.4, 7.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -7.6, -24.5, -44.8, -62.3, -74.5, -79.3, -67.9, -43.3, -15.0, 7.2, 21.3],
+ "knee": [4.0, 12.2, 19.0, 22.9, 24.2, 18.9, 11.1, 11.0, 17.3, 24.3, 28.3, 28.2, 20.9, 16.1, 19.2, 38.7, 59.9, 71.5, 68.9, 59.8, 47.6, 34.1, 20.7, 7.2],
+ "thigh": [19.3, 21.2, 20.7, 18.9, 16.3, 9.7, 1.7, -2.0, -2.2, -2.1, -3.5, -7.3, -15.1, -18.8, -18.2, -8.3, 5.5, 16.5, 21.5, 25.4, 27.6, 27.5, 25.1, 21.5],
+ "upper_arm": [[-0.38, 0.14, -0.91], [-0.39, 0.14, -0.91], [-0.4, 0.14, -0.9], [-0.4, 0.16, -0.9], [-0.37, 0.19, -0.91], [-0.33, 0.23, -0.91], [-0.28, 0.26, -0.92], [-0.21, 0.3, -0.93], [-0.13, 0.33, -0.94], [-0.05, 0.35, -0.93], [0.03, 0.37, -0.93], [0.09, 0.38, -0.92], [0.14, 0.38, -0.91], [0.15, 0.39, -0.91], [0.13, 0.38, -0.92], [0.05, 0.37, -0.93], [-0.05, 0.35, -0.93], [-0.14, 0.33, -0.93], [-0.22, 0.3, -0.93], [-0.27, 0.26, -0.93], [-0.31, 0.23, -0.92], [-0.33, 0.2, -0.92], [-0.35, 0.18, -0.92], [-0.36, 0.16, -0.92]],
+ "fore_arm": [[0.17, 0.13, -0.98], [0.15, 0.14, -0.98], [0.14, 0.14, -0.98], [0.15, 0.15, -0.98], [0.18, 0.16, -0.97], [0.23, 0.17, -0.96], [0.3, 0.17, -0.94], [0.38, 0.17, -0.91], [0.46, 0.16, -0.87], [0.54, 0.14, -0.83], [0.61, 0.11, -0.78], [0.67, 0.09, -0.74], [0.71, 0.07, -0.7], [0.72, 0.05, -0.69], [0.7, 0.05, -0.71], [0.65, 0.05, -0.76], [0.57, 0.06, -0.82], [0.49, 0.08, -0.87], [0.41, 0.09, -0.91], [0.35, 0.1, -0.93], [0.3, 0.11, -0.95], [0.26, 0.12, -0.96], [0.22, 0.12, -0.97], [0.2, 0.13, -0.97]],
+ "hips": [0.951, 0.945, 0.948, 0.957, 0.97, 0.984, 0.995, 1.001, 0.998, 0.989, 0.976, 0.962, 0.951, 0.945, 0.948, 0.957, 0.97, 0.984, 0.995, 1.001, 0.998, 0.989, 0.976, 0.962],
+ "hip_turn": [1.9, 1.9, 1.9, 1.7, 1.4, 0.9, 0.5, -0.1, -0.6, -1.0, -1.4, -1.7, -1.9, -1.9, -1.9, -1.7, -1.4, -0.9, -0.5, 0.1, 0.6, 1.0, 1.4, 1.7],
+ "shoulder_turn": [9.5, 10.2, 9.9, 8.8, 7.1, 5.0, 2.7, 0.3, -2.0, -4.3, -6.4, -8.1, -9.5, -10.2, -9.9, -8.8, -7.1, -5.0, -2.7, -0.3, 2.0, 4.3, 6.4, 8.1],
+ "lean": [5.9, 6.1, 6.4, 6.8, 7.1, 7.2, 7.1, 6.9, 6.6, 6.2, 6.0, 5.9, 5.9, 6.1, 6.4, 6.8, 7.1, 7.2, 7.1, 6.9, 6.6, 6.2, 6.0, 5.9],
+ "knee_as_measured": [8.1, 25.2, 30.9, 31.1, 26.8, 18.9, 11.1, 11.0, 17.3, 24.3, 28.3, 28.2, 20.9, 16.1, 19.2, 38.7, 59.9, 74.5, 82.5, 81.7, 73.9, 60.3, 41.8, 20.9],
+ "thigh_as_measured": [25.6, 30.5, 29.2, 24.8, 18.1, 9.7, 1.7, -2.0, -2.2, -2.1, -3.5, -7.3, -15.1, -18.8, -18.2, -8.3, 5.5, 18.6, 31.2, 41.1, 46.4, 46.1, 40.2, 31.3]
+}

@@ -117,6 +117,25 @@ somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
   of deleted with its membership lines (`art/illustrated/crowd-walkers/`). Whatever read the old
   picture's size to decide something gets that number as a constant of its own first, so the canvas
   decides nothing.
+- **A model is a mix of its reference, the game's picture or a photo, and what makes sense as a
+  model** (inbox #2209 in woolly-raven). Where the two pull apart, the reference says who or what it
+  is, and the way a real body stands or a real thing is built decides a shape that the picture shows
+  flat or that could not exist.
+- **A view is mirrored only where the mirrored picture is the true one**, since mirroring might not
+  work for a modelled picture (inbox #2222 in sandy-ibis). The true one means that nothing on the
+  model is on one side only, no hair, bag, badge or light, and that the mirrored view, laid beside
+  the view rendered for real at the game's size, shows no difference to the eye; the count of pixels
+  that differ goes into the evidence. A family's script renders that comparison, as `walkers.py
+  --check-mirror` does in the pedestrians' folder. Every other model is rendered in all eight
+  directions, and so is every shadow that falls one way.
+- **A family rendered in all eight directions is a direct PNG one**: a transfer needs an SVG for each
+  picture and keeps the SVG's mirror, so it has no place for a western picture of its own.
+- **A sheet or a clip shown to the player is in the game's own pixels, enlarged in hard ones.** A
+  finer render may stand under it only with a label saying that the game never draws it: at the
+  game's size most of a fine face is gone, so a yes to the render is no yes to the picture.
+- **Further conversions are shown together on one pull request, where the player decides one by
+  one** (inbox #2209 in woolly-raven); the pull requests that build them can be several. Each graphic
+  stands there beside today's picture and reaches the game after the player's yes.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
   of color steps and their colors, with no soft light and no finer detail. The art style stays as it
   is, and the model under it is what gets better (inbox #2201 in bouncy-hedgehog).
@@ -155,6 +174,19 @@ that every generated image is correct.
 
 ## Proposed, not asked for
 
+- **Which of the two decides where a reference and good sense pull apart** ("Rendered from a model")
+  is the filer's reading, open to the player's correction (plush-owl). The player's word is a mix of
+  both (inbox #2209 in woolly-raven).
+- **What counts as the true picture, how a mirrored view is checked, that a model the same on both
+  sides stays mirrored, and that a family in eight directions is a direct PNG one** ("Rendered from a
+  model") are the filer's, open to the player's correction (plush-owl). The player's word is that
+  mirroring might not work for a modelled picture (inbox #2222 in sandy-ibis).
+- **That a sheet shows the game's own pixels and labels a finer render** ("Rendered from a model") is
+  the orchestrator's, open to the player's correction (plush-owl).
+- **That the gathering pull request shows today's picture beside each new one, and that a model
+  reaches the game only after the yes given there** ("Rendered from a model") is the filer's reading,
+  open to the player's correction (plush-owl). The player asked for the one pull request and to
+  decide there one by one (inbox #2209 in woolly-raven).
 - **How a picture is rendered from a model** ("Rendered from a model": a script with no window, kept
   in the evidence folder, the parts cut from one whole picture) is the builder's, open to the
   player's correction. The player asked for the car itself (inbox #2195 in sandy-yak).

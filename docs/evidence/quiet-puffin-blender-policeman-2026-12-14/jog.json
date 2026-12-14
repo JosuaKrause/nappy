@@ -1,0 +1,22 @@
+{
+ "what": "One leg and one arm through the jog, at 24 equal parts of the cycle from that foot's touch on; the other side runs half a cycle behind. Angles in degrees. A thigh is measured from straight down, forward positive; a knee is its bend; sole and toes are against the ground, toes up positive; turns are about the vertical, positive to his left; the arm's two bones are directions (ahead, away from the body, up); the hips' height is a share of standing. policeman.py reads every number of it from here.",
+ "source": "Joint angles measured from the clip Jog_Fwd_Loop of the Universal Animation Library [Standard] by Quaternius (https://opengameart.org/content/universal-animation-library), CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Each number is the mean of the clip's two sides, half a cycle apart. No file of the library is in this repository.",
+ "archive_sha256": "18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2",
+ "changed": "The swinging leg is lifted less than in the clip, as for the pedestrian's walk, so that the knee stays under the jacket: what its thigh rises past 30 degrees is cut to 0.4 of it, and its knee bends less by 1.4 times what the thigh lost. The columns thigh_as_measured and knee_as_measured hold the clip's own. The rows start at the foot's touch.",
+ "seconds": 0.9333,
+ "clip_speed_in_leg_lengths_a_second": 6.34,
+ "stands_until": 1.42,
+ "ball_at_mid_stance": -0.066,
+ "sole": [-5.8, -17.9, -30.6, -38.3, -63.9, -86.5, -84.0, -82.4, -87.0, -92.6, -97.3, -99.5, -99.5, -98.1, -85.3, -54.3, -24.2, -2.5, 12.4, 22.1, 28.3, 31.9, 33.7, 34.1],
+ "toes": [0.0, 0.0, 0.0, 0.0, -29.4, -66.7, -78.8, -82.4, -87.0, -92.6, -97.3, -99.5, -99.5, -98.1, -85.3, -55.2, -25.3, -2.7, 12.4, 22.1, 28.3, 32.0, 33.8, 34.3],
+ "knee": [39.3, 66.7, 83.5, 59.8, 47.0, 32.7, 20.4, 18.4, 25.3, 31.7, 38.0, 45.2, 72.4, 103.7, 106.0, 80.9, 58.1, 41.9, 31.5, 25.1, 19.2, 11.3, 4.0, 4.0],
+ "thigh": [40.1, 38.6, 31.3, 3.4, -16.1, -28.1, -36.6, -38.8, -37.6, -38.2, -39.6, -40.5, -21.5, 12.0, 36.8, 46.5, 49.1, 48.3, 47.0, 46.1, 44.0, 40.3, 35.0, 32.0],
+ "upper_arm": [[-0.92, 0.26, -0.3], [-0.8, 0.42, -0.43], [-0.63, 0.54, -0.56], [-0.49, 0.59, -0.64], [-0.38, 0.61, -0.69], [-0.28, 0.61, -0.73], [-0.2, 0.6, -0.77], [-0.13, 0.57, -0.81], [-0.06, 0.54, -0.84], [-0.01, 0.51, -0.86], [0.03, 0.49, -0.87], [0.06, 0.48, -0.87], [0.02, 0.53, -0.85], [-0.11, 0.64, -0.76], [-0.35, 0.69, -0.63], [-0.6, 0.64, -0.49], [-0.78, 0.52, -0.36], [-0.88, 0.39, -0.26], [-0.93, 0.3, -0.2], [-0.95, 0.23, -0.18], [-0.97, 0.19, -0.17], [-0.97, 0.17, -0.18], [-0.97, 0.16, -0.2], [-0.96, 0.17, -0.22]],
+ "fore_arm": [[0.22, 0.66, -0.72], [0.45, 0.5, -0.74], [0.63, 0.26, -0.73], [0.71, 0.03, -0.7], [0.74, -0.14, -0.66], [0.75, -0.26, -0.6], [0.78, -0.35, -0.51], [0.81, -0.4, -0.41], [0.84, -0.43, -0.31], [0.87, -0.45, -0.22], [0.88, -0.44, -0.15], [0.89, -0.44, -0.11], [0.93, -0.35, -0.11], [0.97, -0.14, -0.17], [0.95, 0.12, -0.29], [0.83, 0.35, -0.43], [0.67, 0.5, -0.55], [0.51, 0.57, -0.64], [0.37, 0.62, -0.69], [0.26, 0.65, -0.71], [0.17, 0.67, -0.72], [0.11, 0.68, -0.72], [0.08, 0.69, -0.72], [0.09, 0.7, -0.71]],
+ "hips": [0.83, 0.778, 0.777, 0.832, 0.906, 0.972, 1.013, 1.024, 1.015, 0.993, 0.955, 0.9, 0.83, 0.778, 0.777, 0.832, 0.906, 0.972, 1.013, 1.024, 1.015, 0.993, 0.955, 0.9],
+ "hip_turn": [-0.5, -0.3, -0.2, 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.3, 0.2, 0.0, -0.1, -0.2, -0.3, -0.4, -0.5, -0.5, -0.5, -0.5],
+ "shoulder_turn": [34.0, 20.9, 5.7, -7.7, -18.1, -26.0, -31.5, -35.4, -37.8, -39.2, -39.8, -39.9, -34.0, -20.9, -5.7, 7.7, 18.1, 26.0, 31.5, 35.4, 37.8, 39.2, 39.8, 39.9],
+ "lean": [18.3, 17.4, 17.3, 18.1, 19.2, 20.1, 20.4, 20.4, 20.1, 19.8, 19.4, 19.0, 18.3, 17.4, 17.3, 18.1, 19.2, 20.1, 20.4, 20.4, 20.1, 19.8, 19.4, 19.0],
+ "knee_as_measured": [60.5, 84.7, 86.3, 59.8, 47.0, 32.7, 20.4, 18.4, 25.3, 31.7, 38.0, 45.2, 72.4, 103.7, 120.2, 115.5, 98.1, 80.3, 67.3, 58.9, 48.7, 33.0, 9.4, -3.9],
+ "thigh_as_measured": [55.2, 51.5, 33.3, 3.4, -16.1, -28.1, -36.6, -38.8, -37.6, -38.2, -39.6, -40.5, -21.5, 12.0, 46.9, 71.2, 77.7, 75.7, 72.6, 70.2, 65.1, 55.8, 42.5, 35.1]
+}
