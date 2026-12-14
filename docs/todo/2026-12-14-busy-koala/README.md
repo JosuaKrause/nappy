@@ -16,4 +16,6 @@ priority: next
 1. [a-taxi-among-the-cars.md](a-taxi-among-the-cars.md).
 2. [the-muted-wheels-in-the-game.md](the-muted-wheels-in-the-game.md).
 
+**The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
+
 **Proposed, not asked for:** the band `next`; one entry for the batch, as the notes were said about one page; that a taxi drives in the game at all, which is read from the photos and was not asked for in words; and the order of the crowd's cars before the police car, since the crowd's cars are most of what is seen. That the crowd's cars get the spokes as well as the police car is read from the player's yes to the wheels as shown, since all of them share one wheel.

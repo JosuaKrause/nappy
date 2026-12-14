@@ -20,4 +20,6 @@ after: 2026-12-14-rosy-kestrel
 2. [the-cable-repair-van.md](the-cable-repair-van.md).
 3. [the-delivery-truck-with-an-open-rear-clean-and-sprayed.md](the-delivery-truck-with-an-open-rear-clean-and-sprayed.md), after the delivery truck of the entry rosy-kestrel.
 
+**The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
+
 **Proposed, not asked for:** the band `next` (none was named; the models of the entry brisk-toad are `next`); that the sewer repair van is the one the photo with the manhole stands for and the cable repair van the cable crew of the same row; and that the work site is part of the repair van's one badge silhouette and picture, the guard frame and cones the row has today, and not a second event.
