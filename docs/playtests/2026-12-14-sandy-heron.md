@@ -138,7 +138,7 @@
 
 8. **Context** (the assistant's):
 
-   Said of the wheels with spokes on the page #2231 (#2253, merged): the spokes turn, the gap above the wheels is closed, and the pictures and clips show the spokes "muted" (`73767e`), with "more muted" beside it as the other choice. The boxes for the two were not ticked.
+   Said of the wheels with spokes on the page #2231 (#2253, merged): the spokes turn, the gap above the wheels is closed, and the pictures and clips show the spokes "muted" (`73767e`), with "more muted" beside it as the other choice. The boxes for the two were not ticked. These words answer the review item `2026-12-14-busy-koala`, which asked the same.
 
 9. **The player's words.**
 
@@ -176,7 +176,7 @@
 
 7. **Context** (the assistant's):
 
-   Said of the four tries of the fire truck's ladder railings in the picture tries.png of #2270: A tall with six slanted bars a side (the one built), B two thirds as tall, C tall with ten bars a side, nearer the toy's count, D two ladders, one slid into the other.
+   Said of the four tries of the fire truck's ladder railings in the picture tries.png of #2270: A tall with six slanted bars a side (the one built), B two thirds as tall, C tall with ten bars a side, nearer the toy's count, D two ladders, one slid into the other. These words answer the review item `2026-12-13-brisk-toad-snowy-bison` in part; its other question, whether the rungs are right, is not answered.
 
 8. **The player's words.**
 
@@ -306,7 +306,7 @@
 
 3. **Context** (the assistant's):
 
-   Answer to "The delivery truck: A the plain van, B the boxy truck, or neither?" (#2269, shown on the page #2231), where the agent had picked B because the unmarked van that takes people will be built like A.
+   Answer to "The delivery truck: A the plain van, B the boxy truck, or neither?" (#2269, shown on the page #2231), where the agent had picked B because the unmarked van that takes people will be built like A. These words answer the review item `2026-12-13-brisk-toad-tall-trout`, whether the van drawn after the toy may take the place of today's.
 
 4. **The player's words.**
 
