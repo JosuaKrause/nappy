@@ -175,7 +175,7 @@ def sheet(today, rendered):
     margin, small, large = 24, 2, 4
     gap = 12
     width = STREET[0] * large + gap + 2 * margin
-    head = 84
+    head = 128
     small_high, large_high = STREET[1] * small, STREET[1] * large
     page = Image.new("RGB", (width, head + 40 + small_high + 2 * (56 + large_high) + 2 * margin), "#f2efe9")
     pen = ImageDraw.Draw(page)
@@ -185,6 +185,20 @@ def sheet(today, rendered):
         (margin, 54),
         "Every half has the same street, the same paint on the compared car, "
         "and the same neighbors from today's art (two cars, a walker, a tree).",
+        font=note,
+        fill="#4a464f",
+    )
+    pen.text(
+        (margin, 76),
+        "The modelled car is one whole picture in one paint. The game paints the body alone, in one of six colors, and "
+        "lifts it over the wheels as a car drives,",
+        font=note,
+        fill="#4a464f",
+    )
+    pen.text(
+        (margin, 98),
+        "so using this more widely would mean rendering the body, the trim (glass and lamps) and the wheels "
+        "as separate pictures.",
         font=note,
         fill="#4a464f",
     )

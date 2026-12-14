@@ -62,7 +62,7 @@ HEADLAMP = "f0d99a"
 TAIL_LAMP = "c4503c"
 CHROME = "59616c"
 STRIP = "f6dba1"
-# The SVG outline (3b2d32) as the game shows it round the paint, which tints it with the body.
+# Close to the SVG outline (3b2d32) as the game shows it round the paint, which tints it too.
 LINE = "20140f"
 LINE_INSIDE = "3b2d32"
 
@@ -84,8 +84,8 @@ def toned(code, share):
 def material(name, code, flat=False):
     """A material of flat steps of one colour, or of the colour alone when `flat`.
 
-    It gives off its colour instead of reflecting a lamp's light, so a pixel in the picture is one
-    of the palette's colours and no render setting moves it.
+    It gives off its colour instead of reflecting a lamp's light, so a flat area of the picture is
+    the colour itself, or one of its three darker steps in `TONES`.
     """
     made = bpy.data.materials.new(name)
     if made.node_tree is None:
@@ -194,6 +194,23 @@ def pane(name, corners, stuff, root, lift=0.12):
     return add(name, [p + normal * lift for p in points], [tuple(range(len(points)))], stuff, root)
 
 
+def lamp(x, out, side, stuff, root):
+    """A lamp wrapped round one corner of the body, so that it shows from the end and from the side.
+
+    It follows the body's cut corner (`plan()`), 0.25 proud of it and reaching 0.3 inside. `out` is 1
+    at the nose and -1 at the tail, `side` 1 or -1 across the car.
+    """
+    inner, outer = ([(lift, 4.6), (lift, 7.5), (-0.8 + lift, 9.9 + lift), (-2.9, 11.0 + lift)] for lift in (-0.3, 0.25))
+    ring = [(x + out * along, side * across) for along, across in inner + outer[::-1]]
+    count = len(ring)
+    vertices = [(*at, z) for z in (5.3, 8.3) for at in ring]
+    faces = [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)]
+    # The level faces as strips between the inner and the outer line, since the ring is not convex.
+    for base in (0, count):
+        faces += [(base + i, base + i + 1, base + count - 2 - i, base + count - 1 - i) for i in range(3)]
+    add("lamp", vertices, faces, stuff, root, lined=False)
+
+
 # The car's measures, in the game's pixels. The length, the cabin's place along it and the wheels'
 # are the SVG side view's; the width is the front view's. The heights are what is left once the
 # camera looks down on the car (see the README).
@@ -279,9 +296,9 @@ def build():
             glass_dark,
         )
         y = side * HALF_WIDTH
-        box("strip", (TAIL + 3.0, y - 0.1, 6.7), (NOSE - 3.0, y + side * 0.12, 8.1), strip, root, lined=False)
+        box("strip", (TAIL + 3.0, y - side * 0.1, 6.7), (NOSE - 3.0, y + side * 0.12, 8.1), strip, root, lined=False)
         for x, stuff, out in ((NOSE, headlamp, 1.0), (TAIL, tail_lamp, -1.0)):
-            box("lamp", (x - 0.3, side * 4.6, 5.3), (x + out * 0.25, side * 9.0, 8.3), stuff, root, lined=False)
+            lamp(x, out, side, stuff, root)
     box("grille", (NOSE - 0.3, -4.6, 5.3), (NOSE + 0.2, 4.6, 8.3), glass_dark, root, lined=False)
     for x, out in ((NOSE, 1.0), (TAIL, -1.0)):
         box(
@@ -338,6 +355,8 @@ def set_up(scale):
     scene.cycles.use_denoising = False
     scene.cycles.max_bounces = 0
     scene.render.film_transparent = True
+    # Blender's default dithering would shift a flat colour by a step or two.
+    scene.render.dither_intensity = 0.0
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
