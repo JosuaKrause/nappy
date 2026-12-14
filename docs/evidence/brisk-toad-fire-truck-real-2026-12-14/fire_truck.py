@@ -9,10 +9,10 @@ How a vehicle is rendered, cut into its body and its wheels, lined and shaded, a
 Here are the fire truck's measures, its paint and its parts. Nothing of those scripts is copied. `--lamp blue` gives the
 bar on the cab the blue of today's lamp.
 
-What the photos of real fire trucks added is in `ADDED`, and each can be left out by itself (`--without`) or be the only
-one there (`--just`). With `--just nothing` it is the truck as it stood before them. What was tried and is not on the
-truck is in `TRIED` (`--also`). `--bars` is how many slanted bars a
-side of the ladder has, and `--slide` how far each of its sections is slid out of the one round it.
+What the photos of real fire trucks added is in `ADDED`, and each can be left out by itself (`--without`). What was
+tried and is not on the truck is in `TRIED` (`--also`). `--without turned --without nested --without white` gives the
+truck the ladder it had before them. `--bars` is how many slanted bars a side of the ladder has, and `--slide` how far
+each of its sections is slid out of the one round it.
 """
 
 import argparse
@@ -74,6 +74,7 @@ ADDED = {
     "hoses": "folded hoses on the left of the box, where the lamps and the roll are without them",
 }
 TRIED = {
+    "closed": "the ladder with its railings at full height to the tip, and two posts and two bars that close it there",
     "basket": "a cage on the ladder's tip, which makes the ladder shorter",
     "shutters": "silver roller shutters on the left side, above the stripes",
     "lamps": "a red lamp on each front corner of the cab's roof",
@@ -268,22 +269,22 @@ def cab(root, lamp, added):
 
 def roof(root, white, clear):
     """The middle of the cab's roof, raised over the rear seats with sloping shoulders, a gray mat on each side. Where
-    the ladder does not lie on it, `clear`, the white box stands there with two round fans in their tubs."""
+    the ladder does not lie on it, `clear`, a white box stands there with two round fans in their tubs. Where it does,
+    the raised part is lower, and there is a fan beside the ladder on each side, behind a shorter mat."""
     mat, dark = flat("mat", MAT), flat("fan", SEAM)
-    top = ROOF + 1.3 if clear else ROOF
+    top = ROOF + (1.3 if clear else 1.0)
+    raised = [car.plan(19.4, 9.6, half, 1.0, z) for half, z in ((12.2, ROOF), (11.0, top))]
+    van.unlined(car.loft("raised", raised, white, root))
     if clear:
-        raised = [car.plan(19.4, 9.6, half, 1.0, z) for half, z in ((12.2, ROOF), (11.0, top))]
-        van.unlined(car.loft("raised", raised, white, root))
+        car.box("roof_box", (11.2, -5.0, top), (18.0, 5.0, top + 1.8), white, root)
     for side in (LEFT, RIGHT):
         near, far = sorted((side * 6.4, side * 10.6))
-        car.box("mat", (10.6, near, top), (18.4, far, top + 0.15), mat, root, lined=False)
-    if not clear:
-        return
-    car.box("roof_box", (11.2, -5.0, top), (18.0, 5.0, top + 1.8), white, root)
-    for side in (LEFT, RIGHT):
-        y = side * 2.7
+        car.box("mat", (10.6 if clear else 14.8, near, top), (18.4, far, top + 0.15), mat, root, lined=False)
+        if not clear:
+            car.box("fan_box", (10.4, near, top), (14.4, far, top + 0.8), white, root, lined=False)
+        middle = (14.6, side * 2.7, top + 1.8) if clear else (12.4, side * 8.5, top + 0.8)
         rim = [(1.6, 0.0), (1.6, 0.5), (1.2, 0.5), (1.2, 0.1), (0.1, 0.1)]
-        turned("fan", (14.6, y, top + 1.8), "z", rim, dark, root)
+        turned("fan", middle, "z", rim, dark, root)
 
 
 def panel(root):
@@ -393,13 +394,14 @@ def box(root, added):
     return made
 
 
-def gear(root, sides):
-    """What lies on the box beside the ladder: two floodlights on their feet, and a roll of yellow hose."""
+def gear(root, sides, clear):
+    """What lies on the box beside the ladder: two floodlights on their feet, and a roll of yellow hose. Where the
+    ladder's turntable stands on the box, not `clear`, they lie closer together in front of it."""
     white, yellow, dark = car.material("flood", WHITE), car.material("roll", YELLOW), flat("gear_dark", HOUSING)
-    floor = FLOOR
+    floor, lamps, coil = FLOOR, (-8.6, -13.0) if clear else (-2.8, -6.6), -18.6 if clear else -10.6
     for side in sides:
         y = side * 7.6
-        for x in (-8.6, -13.0):
+        for x in lamps:
             rod("flood_foot", (x, y, floor), (x, y, floor + 2.0), 0.5, dark, root)
             rod("flood", (x, y - side * 0.9, floor + 2.6), (x, y + side * 1.1, floor + 3.2), 1.5, white, root)
             rod(
@@ -410,42 +412,39 @@ def gear(root, sides):
                 flat("lit", HEADLAMP),
                 root,
             )
-        turned("roll", (-18.6, y, floor), "z", [(2.3, 0.0), (2.3, 1.9), (0.9, 1.9), (0.9, 0.2)], yellow, root)
-        turned("roll_middle", (-18.6, y, floor), "z", [(0.9, 0.3), (0.1, 0.3)], dark, root)
+        turned("roll", (coil, y, floor), "z", [(2.3, 0.0), (2.3, 1.9), (0.9, 1.9), (0.9, 0.2)], yellow, root)
+        turned("roll_middle", (coil, y, floor), "z", [(0.9, 0.3), (0.1, 0.3)], dark, root)
 
 
 def folded_hoses(root, side):
-    """Pale hose folded to and fro in the open bed, with thin walls between the rows."""
+    """One pale hose folded to and fro in the open bed, in three rows with a bend from each to the next, and thin walls
+    between the rows that stop short of the bends."""
     canvas, wall = car.material("canvas", "cfc6b2"), flat("wall", SEAM)
-    floor = FLOOR
-    for n, y in enumerate((6.4, 7.9, 9.4)):
-        rod(
-            "canvas",
-            (-26.0 + n * 0.6, side * y, floor + 0.6),
-            (-5.0 - n * 0.9, side * y, floor + 0.6),
-            0.6,
-            canvas,
-            root,
-        )
-        car.box(
-            "wall",
-            (-26.6, side * (y + 0.75) - 0.1, floor),
-            (-4.0, side * (y + 0.75) + 0.1, floor + 1.4),
-            wall,
-            root,
-            lined=False,
-        )
+    rear, front, first, apart, up = -25.4, -5.8, 6.4, 1.5, FLOOR + 0.6
+    path = [(rear, first)]
+    for row, (end, ahead) in enumerate(((front, 1.0), (rear, -1.0))):
+        turn = [math.pi * n / 10 for n in range(11)]
+        middle = first + (row + 0.5) * apart
+        path += [(end + ahead * apart / 2 * math.sin(a), middle - apart / 2 * math.cos(a)) for a in turn]
+    path.append((front, first + 2 * apart))
+    for (x0, y0), (x1, y1) in itertools.pairwise(path):
+        long = math.hypot(x1 - x0, y1 - y0)
+        on = [0.12 * (b - a) / long for a, b in ((x0, x1), (y0, y1))]  # each length reaches a little into the next
+        rod("canvas", (x0 - on[0], side * (y0 - on[1]), up), (x1 + on[0], side * (y1 + on[1]), up), 0.6, canvas, root)
+    for row, (low, high) in enumerate(((rear - 1.2, front), (rear, front + 1.2), (rear - 1.2, front + 1.2))):
+        y = side * (first + (row + 0.5) * apart)
+        car.box("wall", (low, y - 0.1, FLOOR), (high, y + 0.1, FLOOR + 1.4), wall, root, lined=False)
 
 
 @dataclass(frozen=True)
 class Lies:
-    """How the long ladder lies: its heel on the turntable, its tip and the turntable's two ends, and how long the
-    slope is in which its top rail comes down at the tip."""
+    """How the long ladder lies: its heel and its tip, how long the slope is in which each top rail comes down at its
+    tip, and how much further out each section ends than the one round it."""
 
     heel: float
     tip: float
-    turntable: tuple
     slope: float
+    out: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -464,11 +463,12 @@ class Section:
 
 PAIR = (-9.8, -21.4)  # the rear axles, when there are two
 LYING, WIDE, TALL = ROOF + 1.1, 5.25, 6.2  # the ladder's underside, half its width and the height of its railings
-FORWARD = Lies(-27.6, 17.6, (-13.0, -24.0), 5.0)  # its tip at the cab, short of the bar: the toy's way
-BACKWARD = Lies(8.5, -27.8, (8.0, 0.6), 0.0)  # its tip at the tail, inside the truck's length: the real trucks' way
-CAGED = Lies(8.5, -21.8, (8.0, 0.6), 0.0)  # the same, with room for a cage at its tip
+FORWARD = Lies(-27.6, 17.6, 5.0)  # its tip at the cab, short of the bar: the toy's way
+BACKWARD = Lies(8.5, -27.8, 5.0)  # its tip at the tail, inside the truck's length: the real trucks' way
+CLOSED = Lies(8.5, -27.8, 0.0, 1.0)  # the same, with its railings at full height to the tip
+CAGED = Lies(8.5, -21.8, 0.0, 1.0)  # the same, with room for a cage at its tip
 FOOT, TOP, BAR = 1.0, 0.7, 1.5  # how high a railing's rail is at its foot and at its top, and a bar's width
-STEP = types.SimpleNamespace(inward=0.8, up=0.6, out=1.0)  # from one section to the one inside it
+STEP = types.SimpleNamespace(inward=0.8, up=0.6)  # from one section to the one inside it
 
 
 def slab(outline, near, far, root, outside, inside):
@@ -522,7 +522,7 @@ def sections(lies, added, slide):
             LYING,
             LYING + TALL + n * STEP.up,
             lies.heel + ahead * n * slide,
-            lies.tip + ahead * (n * slide - (count - 1 - n) * STEP.out),
+            lies.tip + ahead * (n * slide - (count - 1 - n) * lies.out),
             n == 0 or slide > 0.0 or "bars" in added,
         )
         for n in range(count)
@@ -531,28 +531,38 @@ def sections(lies, added, slide):
 
 def ladder(root, added, bars, slide):
     """The long ladder lying on its turntable: the bed, a railing along each side of each section, and a rung wherever
-    the bars of the railings meet, so that the rungs do not cross the gaps between them."""
-    back = "turned" in added
-    lies = (CAGED if "basket" in added else BACKWARD) if back else FORWARD
-    turntable(root, lies.turntable, DECK if back else FLOOR, back)
-    steel, inside = (WHITE_STEEL, WHITE_STEEL_INSIDE) if "white" in added else (STEEL, STEEL_INSIDE)
-    rung = car.material("rung", WHITE_STEEL_RUNG if "white" in added else RUNG)
+    the bars of the railings meet, so that the rungs do not cross the gaps between them. With its tip at the cab it lies
+    on the stand it had before the photos, and its rungs are square unless it is white."""
+    back, white = "turned" in added, "white" in added
+    behind = CAGED if "basket" in added else CLOSED if "closed" in added else BACKWARD
+    lies = behind if back else FORWARD
+    if back:
+        turntable(root)
+    else:
+        rings = [car.plan(-13.0, -24.0, 5.4, 2.2, z) for z in (FLOOR, LYING - 0.2)]
+        car.loft("turntable", rings, flat("turntable", SEAM), root)
+    steel, inside = (WHITE_STEEL, WHITE_STEEL_INSIDE) if white else (STEEL, STEEL_INSIDE)
     made = sections(lies, added, slide)
     for n, section in enumerate(made):
         paint = [flat("steel", (steel, WHITE_STEEL_INSIDE, STEEL)[n]), flat("steel_inside", inside)]
         (low, high), half, foot = sorted((section.heel, section.tip)), section.half, section.foot + 0.1 * n
         if "open" not in added:
-            car.box(
-                "ladder_bed", (low, -half, foot), (high, half, foot + 0.2), flat("ladder_bed", BED), root, lined=False
-            )
+            ends = (low, -half, foot), (high, half, foot + 0.2)
+            car.box("ladder_bed", *ends, flat("ladder_bed", BED), root, lined=not back)
         for side in (LEFT, RIGHT):
             meet = side_of_ladder(root, section, side, bars, lies.slope, paint)
+        ahead, reach = math.copysign(1.0, section.tip - section.heel), half - section.thick
         for x in meet:
-            at, reach = x + math.copysign(0.6, section.tip - section.heel), half - section.thick
-            rod("rung", (at, -reach, foot + 0.7), (at, reach, foot + 0.7), 0.55, rung, root)
+            if white:
+                ends = (x + ahead * 0.6, -reach, foot + 0.7), (x + ahead * 0.6, reach, foot + 0.7)
+                rod("rung", *ends, 0.55, car.material("rung", WHITE_STEEL_RUNG), root)
+            else:
+                near, far = sorted((x, x + ahead * 1.7))
+                ends = (near, -reach, foot), (far, reach, foot + 1.2)
+                car.box("rung", *ends, flat("rung", RUNG), root, lined=False)
     if back and "basket" in added:
         basket(root, made[-1].tip)
-    elif back:
+    elif back and "closed" in added:
         tip(root, made[-1], flat("steel", steel))
 
 
@@ -567,31 +577,28 @@ def tip(root, section, steel):
         car.box("tip_bar", (ends[0], -section.half, z), (ends[1], section.half, z + TOP), steel, root, lined=False)
 
 
-def turntable(root, ends, floor, back):
-    """What the ladder turns and rises on: a round base, two cheeks up to the ladder's heel, the two rams that lift it
-    and, beside them, the stand for who steers it."""
-    front, rear = ends
-    middle, reach, top = (front + rear) / 2, (front - rear) / 2, LYING - 0.2
-    gray, chrome, dark = car.material("turntable", SEAM), car.material("ram", CHROME), flat("console_dark", MAT)
+def turntable(root):
+    """What the ladder turns and rises on behind the cab: a round base, two cheeks up to the ladder's heel, the two rams
+    that lift it and, beside them, the stand for who steers it."""
+    middle, reach, floor, top = 4.3, 3.7, DECK, LYING - 0.2
+    gray, chrome, pale = car.material("turntable", SEAM), car.material("ram", CHROME), flat("console_dark", MAT)
     ring = [(0.1, 1.1), (reach - 0.2, 1.1), (reach + 0.4, 0.8), (reach + 0.4, 0.0)]
     turned("turntable", (middle, 0.0, floor), "z", ring, gray, root)
-    ahead = 1.0 if back else -1.0
-    heel, toe = middle + ahead * reach, middle - ahead * reach
+    heel, toe = middle + reach, middle - reach
     for side in (LEFT, RIGHT):
-        outline = [(toe, floor + 1.0), (heel, floor + 1.0), (heel, top), (heel - ahead * 3.2, top)]
+        outline = [(toe, floor + 1.0), (heel, floor + 1.0), (heel, top), (heel - 3.2, top)]
         near, far = sorted((side * 3.6, side * 4.6))
         points = [(x, y, z) for y in (near, far) for x, z in outline]
         faces = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
         car.add("cheek", points, faces, gray, root, lined=False)
-        low, high = (toe + ahead * 1.0, side * 4.4, floor + 1.8), (toe - ahead * 9.0, side * 4.4, top)
+        low, high = (toe + 1.0, side * 4.4, floor + 1.8), (toe - 9.0, side * 4.4, top)
         bend = tuple(a + (b - a) * 0.55 for a, b in zip(low, high, strict=True))
         rod("ram", low, bend, 0.9, chrome, root)
         rod("ram_bar", bend, high, 0.5, chrome, root)
-    if back:
-        car.box("console", (1.6, 6.4, floor), (4.4, 9.0, floor + 3.4), gray, root, lined=False)
-        car.box("seat", (4.8, 6.6, floor), (6.6, 8.8, floor + 1.6), gray, root, lined=False)
-        car.box("seat_back", (6.2, 6.6, floor + 1.6), (6.6, 8.8, floor + 3.4), gray, root, lined=False)
-        car.box("console_top", (1.8, 6.6, floor + 3.4), (4.2, 8.8, floor + 3.6), dark, root, lined=False)
+    car.box("console", (1.6, 6.4, floor), (4.4, 9.0, floor + 3.4), gray, root, lined=False)
+    car.box("seat", (4.8, 6.6, floor), (6.6, 8.8, floor + 1.6), gray, root, lined=False)
+    car.box("seat_back", (6.2, 6.6, floor + 1.6), (6.6, 8.8, floor + 3.4), gray, root, lined=False)
+    car.box("console_top", (1.8, 6.6, floor + 3.4), (4.2, 8.8, floor + 3.6), pale, root, lined=False)
 
 
 def basket(root, front):
@@ -669,7 +676,7 @@ def build(added, lamp="red", bars=6, slide=0.0):
     if "fenders" in added:
         fenders(root, added)
     if "gear" in added:
-        gear(root, (RIGHT,) if "hoses" in added else (LEFT, RIGHT))
+        gear(root, (RIGHT,) if "hoses" in added else (LEFT, RIGHT), "turned" in added)
     if "hoses" in added:
         folded_hoses(root, LEFT)
     ladder(root, added, bars, slide)

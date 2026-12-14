@@ -4,7 +4,7 @@
 #
 # Two runs are of earlier scripts, taken from the repository's history: `approved`, the truck with its railings, and
 # `flat`, this truck with its panels, lockers and gear laid on as plain boxes. That one's basket is taken off and its ladder
-# made as long as this one's, so that the two differ in their depth alone.
+# made as long as this one's, with the same ends. `modelled` is this truck without the parts that one lacks.
 set -euo pipefail
 case "${1:-}" in '' | -h | --help) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 0 ;; esac
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -27,8 +27,12 @@ earlier() {
 }
 earlier approved 49e27ad76215aef1fb032a8ac79eca763b081c7f brisk-toad-fire-truck-ladder-2026-12-14
 earlier flat dd65cbe2a352452f5b0d93fde4bf37b32b950f61 brisk-toad-fire-truck-real-2026-12-14 \
-    's/^BACKWARD = Lies(8.5, -21.8/BACKWARD = Lies(8.5, -27.8/; s/^        basket(root, .*/        pass/'
+    's/^BACKWARD = .*/BACKWARD = Lies(8.5, -27.8, (8.0, 0.6), 5.0)/; s/up=0.6, out=1.0/up=0.6, out=0.0/; s/^        basket(root, .*/        pass/'
+parts=()
+for name in mirrors windows doors jacks masts bumpers hoses; do parts+=(--without "$name"); done
+run modelled "${parts[@]}"
 run now --blend "$runs/fire_truck.blend"
+run previous --without turned --without nested --without white
 # The truck with nothing new but its wheels and what stands before them, which compose.py holds the wheels' picture against.
 others=()
 for name in turned nested white roof gear tail masts bumpers hoses; do
@@ -42,6 +46,6 @@ done
 for name in tail masts; do run "without-$name" --without "$name" --only north-west; done
 for name in mirrors bumpers; do run "without-$name" --without "$name" --only south-west; done
 run without-hoses --without hoses --only west
-for name in basket lamps fenders bars open; do run "also-$name" --also "$name" --only east; done
+for name in closed basket lamps fenders bars open; do run "also-$name" --also "$name" --only east; done
 run also-shutters --also shutters --only west
 run slid --slide 20 --only east --only north-west

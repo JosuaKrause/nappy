@@ -6,14 +6,18 @@ you modeled it (in general it looked good already but there is always room to im
 btw you can extend them multiple times. there are up to three ladders with railings that slide inside each other". In the note
 #2285: "firetruck A looks less noisy", of the ladder with six slanted bars a side. In the note #2294, of a basket at the ladder's
 end: "if you want to add the basket the truck needs to be longer. otherwise let's not add that".
+In the note #2303, of the improved truck while the ladder's tip stood upright and was closed: "the improved one is good except for
+the basket. let's just use the previous ladder but keep the other updates", and then "we can still nest the ladder. just the end
+should be diagonal and there shouldn't be a basket".
 In the note #2277, of every model: "don't skimp on models we don't need to worry about complexity of the model since it's
 rendered anyway", with "too much detail might make things noisy", "but that is something to fix after it became too noisy".
 Nothing here is in the game, in `art/` or on an atlas page.
 
-**Claim.** The truck the player said yes to has sixteen things the real ones have, modelled with depth, each of which can be left
+**Claim.** The long ladder's three sections end in a slope, nothing closes its tip and nothing stands up there, in all eight
+directions. The truck has sixteen things the real ones have, modelled with depth, each of which can be left
 out by itself. It stands on the same ground and is the same size in the picture heading east and west, the two ways in play.
 **Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run. Daylight only.
-That it reads as a fire truck at a glance, and better than before, is the builder's own judgment, and the player's to make.
+The player has said that the improved truck is good; the ladder's new end they have not seen.
 
 **This folder holds the one model of the fire truck**, `fire_truck.py` and the scene it builds. The two folders before it,
 `docs/evidence/brisk-toad-blender-fire-truck-2026-12-14/` and `docs/evidence/brisk-toad-fire-truck-ladder-2026-12-14/`, hold
@@ -23,11 +27,14 @@ what was shown of the truck before. "Approved" in the pictures is the truck of t
 
 Every picture but `slid-out.png` is in the game's own pixels, at the size on screen or enlarged in hard pixels.
 
-- `beside-the-photos.png`: the question, west and east, approved and improved, under the two photos.
+- `ladder-or-the-previous.png`: the question, the improved truck and, as the fallback, the same truck with the ladder it had before,
+  heading west, east and in the four diagonals.
+- `beside-the-photos.png`: west and east, approved and improved, under the two photos.
 - `driving.webp`: heading east at its 190 pixels a second, at the size on screen: today's, the approved and the improved truck.
 - `what-each-adds.png`: the truck with and without each of the sixteen.
-- `left-out.png`: seven more that were tried and are not on it, a cage at the ladder's tip and ten slanted bars a side among them.
-- `flat-and-full.png` and `flat-and-full.webp`: the truck with its gear, panels and lockers as plain boxes, and as modelled.
+- `left-out.png`: eight more that were tried and are not on it, the upright, closed tip and a cage among them.
+- `flat-and-full.png` and `flat-and-full.webp`: the truck with its gear, panels and lockers as plain boxes, and as modelled, both
+  without the seven things the plain one lacks.
 - `sheet-straight.png` and `sheet-aslant.png`: the eight directions, today's drawing, the approved and the improved truck, ten
   times enlarged and at the size on screen. The game shows this truck heading east or west and no other way.
 - `parked.png`: at the curb by the fire, improved and approved.
@@ -35,17 +42,18 @@ Every picture but `slid-out.png` is in the game's own pixels, at the size on scr
 - `fire_truck.py`: the model and its pictures. `fire_truck.blend`: the scene it builds. `render.sh`: every run of the model the
   pictures need. `compose.py`: the sheets and the clips. `numbers.json`: what was measured.
 
-Footprint: 16 files, 3.0 MB.
+Footprint: 17 files, 3.4 MB.
 
 ## What the real trucks have, and what went in
 
-The photos are `docs/reference/fire-trucks-from-above-01.jpg`, two ladder trucks, and `-02.jpg`, two pumpers. Each thing was
-modelled in full and judged on the picture at the size on screen: what runs together or turns to specks there was toned down or
-left out. The name in brackets is the one `--without` and `--also` of `fire_truck.py` take.
+The photos are `docs/reference/fire-trucks-from-above-01.jpg`, two ladder trucks, and `-02.jpg`, two pumpers. Each thing that is
+"In" or "Tried" was modelled in full and judged on the picture at the size on screen: what runs together or turns to specks there
+was toned down or left out. The last five rows, "Out", were decided without a try, for the reason each gives. The name in brackets is the one `--without` and `--also` of `fire_truck.py` take.
 
 | The real trucks have | On the model | What the picture shows |
 |---|---|---|
-| A ladder with its turntable behind the cab and its tip at the tail (the ladder trucks) | In (`turned`) | The cab's roof is free, and the ladder ends inside the truck's length, its tip closed by posts and bars |
+| A ladder with its turntable behind the cab and its tip at the tail (the ladder trucks) | In (`turned`) | The cab's roof is free, and the ladder ends inside the truck's length in a slope |
+| An upright tip, closed by posts and bars | Tried, left out (`closed`) | It reads as a basket over the tail: "the improved one is good except for the basket" (the inbox note #2303) |
 | A cage at the ladder's end, over the tail | Tried, left out (`basket`) | Two dark openings between light posts. It reaches past the truck's end, and the player keeps the truck's length over it: "if you want to add the basket the truck needs to be longer. otherwise let's not add that" (the inbox note #2294) |
 | Up to three ladders that slide into each other | In (`nested`) | Slid together, the rails of the inner two show, as two more lines beside the near rail |
 | White ladder rails over a darker bed | In (`white`) | The bars stand out against the dark between them |
@@ -55,7 +63,7 @@ left out. The name in brackets is the one `--without` and `--also` of `fire_truc
 | A raised middle of the cab's roof, with gray mats and a box with fans | In (`roof`) | The ladder ends behind the cab, so the roof is in view, and bare it is one white patch. The two fans are pale gray: dark, they ran together into a cross |
 | Bright hubs, dished, with a ring of nuts | In (`hubs`) | A bright ring round a dark middle. The nuts are lost. No spokes yet: the wheel with muted spokes (the record busy-koala) comes with the truck's own step into the game |
 | White floodlights and rolled hose on the box | In (`gear`) | Two pale lamps and a yellow roll |
-| Hose folded in an open bed, with walls between the rows (the pumpers) | In (`hoses`), on the left, where the lamps and the roll are not | One long pale line beside the black hose: calmer than lamps on both sides |
+| Hose folded in an open bed, with walls between the rows (the pumpers) | In (`hoses`), on the left, where the lamps and the roll are not | One hose in three rows with a bend from each to the next. One long pale line beside the black hose: calmer than lamps on both sides |
 | A pump panel with gauges, levers and an intake | In, in the silver panel | Two gray dots over three dark ones over one: it reads as a panel with things on it |
 | Lockers with handles, set into the side | In, on the left | Two darker doors with a pale dot each |
 | Three windows on each side of the cab | In (`windows`) | The slim one in the middle takes away none of the look of the two |
@@ -69,7 +77,7 @@ left out. The name in brackets is the one `--without` and `--also` of `fire_truc
 | A red lamp on each front corner of the cab's roof | Tried, left out (`lamps`) | Two red specks that run together with the red bar, which stays. Most of the real trucks here have the corner lamps in place of a bar |
 | Silver edges round the wheels' arches | Tried, left out (`fenders`) | Gray specks between the tires, less than a pixel each |
 | About four times as long as wide | Out | The size on the ground is today's, 58 by 26, and the player walks round it |
-| A gray deck on the box | Out | The red roof of the box is the largest red there is |
+| A gray deck on the box | Out | The red roof of the box is the largest red there is, and no picture was made of it in gray |
 | Metal ladders on the side | Out | The wooden ladder is the toy's and has the player's yes |
 | Letters, numbers, emblems, a flag | Out | The game's city has none |
 | A darker red | Out | The red is today's |
@@ -81,11 +89,16 @@ left out. The name in brackets is the one `--without` and `--also` of `fire_truc
 - **What is drawn when they are slid together**: all of the outer one, and of the inner two the top rail, the post at the heel and the
   rungs. Their slanted bars, as far apart as the outer one's, run together with those (`left-out.png`, `--also bars`). `--slide`
   slides each out of the next by a number, and then they have their bars.
-- **Six bars a side, as the player chose.** The ladder is 34 pixels long where it was 45, since it ends behind the cab. So the bars stand
-  5.5 pixels apart where they stood 6.4. Its length is set so that they fall on whole pixels two by two, and the gaps between them are
+- **Six bars a side, as the player chose.** The ladder is 36 pixels long where it was 45, since it ends behind the cab. So the bars stand
+  5 pixels apart where they stood 6.4. Its length is set so that they fall on whole pixels two by two, and the gaps between them are
   open triangles.
-- **The tip is closed**, as a real one's is: a post on each side of the innermost ladder, and a bar from one to the other at the top and at
-  the foot.
+- **The end is a slope**: over the last 5 pixels the top rail of each section comes down to its rail at the foot, as on the ladder before.
+  Nothing joins the two sides there. All three sections end at one place. Stepped back by 1 to 3 pixels each, their slopes run together
+  into a dark patch at the tip in the two diagonals that show the truck's front; over 8 pixels the slope closes to a loop there.
+- **The previous ladder is the fallback** (`--without turned --without nested --without white`): one section from the tail to the bar of
+  lights, gray, on its plain stand. It lies over the cab. So the cab's roof loses the white box in its middle, the raised part is
+  0.3 pixels lower, and the fans stand beside the ladder on smaller boxes, behind shorter mats. The ram, the round turntable and
+  the stand with the seat go, and the lamps and the yellow roll lie closer to the cab, clear of the ladder's stand.
 - **A dark bed lies under the rungs.** Open, the red of the box shows through in specks (`--also open`).
 
 ## How the depth is modelled
@@ -94,14 +107,17 @@ left out. The name in brackets is the one `--without` and `--also` of `fire_truc
   Lamps, hoses, rungs, rails and the ram are round.
 - **The inner lines are those of the body uncut.** Blender's line tool draws stubs along every edge a cut leaves in a wall, and a line
   round each hollow is as wide as the post between two windows. So each cut body has a twin that only the line tool sees.
-- **Plain boxes or modelled** (`flat-and-full.png`): modelled is the pick. It shows the ram, the panel, the open bed and the third
-  window, and nothing on it runs together heading east or west. What did was toned down: the fans, which were dark and close, and the
-  black top of the stand.
+- **Plain boxes or modelled** (`flat-and-full.png`): modelled is the pick. It shows the ram, the panel and the open bed, and nothing on
+  it runs together heading east or west. What did was toned down: the fans, which were dark and close, and the black top of the
+  stand. The plain truck is an earlier state of the script, which has no third window, door seams,
+  mirrors, legs, folded hoses, lamps on the cab's rear corners or things on the bumpers, so the modelled one is shown without them
+  too. The raised part of the cab's roof and its fans, and the ram with the stand, are in the modelled one alone.
 
 ## What changes in the picture
 
 - **East and west: 60 by 39 pixels, as before**, with the lowest row where it was, in all eight directions. Heading north and south the
-  mirrors make it 2 pixels wider, in the diagonals 1.
+  mirrors make it 2 pixels wider, in the diagonals 1. In the three directions that show its front it is 2 pixels less tall, since the
+  ladder's end comes down.
 - **Less of it is red**: heading east 16 of 100 pixels where it was 19, heading west 20 where it was 24. The second axle takes most of it.
 - **The red bar of lights shows as it did**, pixel for pixel, but heading north, where the box on the cab's roof stands before 10 of its 80.
 - **The wheels' picture holds only wheels.** It is compared with a truck that has nothing new but its wheels and what stands before
@@ -113,7 +129,7 @@ left out. The name in brackets is the one `--without` and `--also` of `fire_truc
 
 Source revision: the scripts these run, today's drawings, the photos and the game's art are the ones at
 `49e27ad76215aef1fb032a8ac79eca763b081c7f`; the three scripts are the ones beside this file. They and the truck of plain boxes, which
-`render.sh` reads without its basket from commit `dd65cbe2a352452f5b0d93fde4bf37b32b950f61`, are reachable through `refs/pull/2302/head`.
+`render.sh` reads without its basket and with this ladder's ends from commit `dd65cbe2a352452f5b0d93fde4bf37b32b950f61`, are reachable through `refs/pull/2302/head`.
 Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh

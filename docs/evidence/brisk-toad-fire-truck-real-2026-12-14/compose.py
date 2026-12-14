@@ -40,7 +40,7 @@ SIDE, TURNED = ((70, 48), (35, 45)), ((74, 78), (37, 70))  # a cell, and where t
 ADDS = [
     ("axles", "east", "Two axles at the rear"),
     ("stripes", "east", "A white stripe between two amber ones"),
-    ("turned", "east", "The ladder turned round, its tip at the tail"),
+    ("turned", "east", "The ladder turned round, its sloping tip at the tail"),
     ("nested", "east", "Three ladders, one in the other"),
     ("white", "east", "The ladder's rails white"),
     ("roof", "east", "The cab's raised roof, its mats, box and fans"),
@@ -56,6 +56,7 @@ ADDS = [
     ("masts", "north-west", "White lamps on the cab's rear corners"),
 ]
 LEFT_OUT = [
+    ("closed", "east", "The ladder's tip upright and closed"),
     ("basket", "east", "A cage at the ladder's tip"),
     ("ten", "east", "Ten slanted bars a side, C"),
     ("shutters", "west", "Silver shutters on the left side"),
@@ -75,21 +76,21 @@ def enlarged(truck, direction, times):
 
 
 def sheet(path, trucks, directions):
-    """Each direction in a row: today's, the approved and the improved, ten times enlarged and at the size on screen."""
-    side, gap, head, wide = 130, 10, 48, TURNED[0][0] * 10
+    """Each direction in a row: every truck ten times enlarged, and all of them at the size on screen."""
+    side, gap, head, wide, count = 130, 10, 48, TURNED[0][0] * 10, len(trucks)
     rows = [[enlarged(truck, direction, 10) for truck in trucks] for direction in directions]
-    high = [max(row[0][0].height, 3 * (row[0][1].height + gap) - gap) for row in rows]
+    high = [max(row[0][0].height, count * (row[0][1].height + gap) - gap) for row in rows]
     small = max(one[1].width for row in rows for one in row)
-    page, pen = ladder.titled((side + 3 * (wide + gap) + small + gap, head + sum(h + gap for h in high)), "")
+    page, pen = ladder.titled((side + count * (wide + gap) + small + gap, head + sum(h + gap for h in high)), "")
     for column, truck in enumerate(trucks):
         kit.writer(26)(pen, (side + column * (wide + gap), 8), truck.name)
-    kit.writer(26)(pen, (side + 3 * (wide + gap), 8), "On screen")
+    kit.writer(26)(pen, (side + count * (wide + gap), 8), "On screen")
     top = head
     for direction, row, tall in zip(directions, rows, high, strict=True):
         kit.writer(22)(pen, (10, top + tall // 2), direction, "lm")
         for column, (large, scene) in enumerate(row):
             page.paste(large, (side + column * (wide + gap), top))
-            page.paste(scene, (side + 3 * (wide + gap), top + column * (scene.height + gap)))
+            page.paste(scene, (side + count * (wide + gap), top + column * (scene.height + gap)))
         top += tall + gap
     kit.keep(page, path)
 
@@ -232,18 +233,20 @@ def main():
     )
     sheet(out / "sheet-straight.png", [today, approved, now], police.STRAIGHT)
     sheet(out / "sheet-aslant.png", [today, approved, now], police.ASLANT)
+    both = [Truck(runs / "now", "Improved"), Truck(runs / "previous", "With the previous ladder")]
+    sheet(out / "ladder-or-the-previous.png", both, ["west", "east", *police.ASLANT])
     beside_the_photos(out / "beside-the-photos.png", [approved, now])
     adds(out / "what-each-adds.png", now, {name: Truck(runs / f"without-{name}", name) for name, *_rest in ADDS})
     left_out(out / "left-out.png", now, {name: Truck(runs / f"also-{name}", name) for name, *_rest in LEFT_OUT})
-    flat = Truck(runs / "flat", "Flat")
-    one_above_the_other(out / "flat-and-full.png", [("Plain boxes", flat), ("Modelled", now)])
+    flat, modelled = Truck(runs / "flat", "Plain boxes"), Truck(runs / "modelled", "Modelled")
+    one_above_the_other(out / "flat-and-full.png", [(truck.name, truck) for truck in (flat, modelled)])
     slid_out(out / "slid-out.png", runs / "slid")
     ladder.parked(out / "parked.png", [now, approved], options.today)
     clip = [today, Truck(runs / "approved", "Before"), Truck(runs / "now", "Now")]
     numbers = {
         "each direction": compared(approved, now, Truck(runs / "wheels", "wheels")),
         "the clip": ladder.driving(out / "driving.webp", clip, times=1),
-        "the clip of the plain boxes": ladder.driving(out / "flat-and-full.webp", [flat, now], times=1),
+        "the clip of the plain boxes": ladder.driving(out / "flat-and-full.webp", [flat, modelled], times=1),
     }
     (out / "numbers.json").write_text(json.dumps(numbers, indent=1) + "\n", encoding="utf-8")
 
