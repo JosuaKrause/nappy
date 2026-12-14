@@ -357,10 +357,10 @@ def loft(name, rings, stuff, rig, weigh, group, sides=24, **more):
     return skin(name, vertices, faces, stuff, rig, weigh, group, **more)
 
 
-def ball(name, middle, radii, stuff, rig, bone, group, reach=None, fine=False):
+def ball(name, middle, radii, stuff, rig, bone, group, reach=None, around=48):
     """An egg of the three radii. `reach` takes a direction from its middle and says how much of them it has."""
     work = bmesh.new()
-    bmesh.ops.create_uvsphere(work, u_segments=128 if fine else 48, v_segments=80 if fine else 30, radius=1.0)
+    bmesh.ops.create_uvsphere(work, u_segments=around, v_segments=around * 5 // 8, radius=1.0)
     if reach:
         for vertex in work.verts:
             vertex.co *= reach(vertex.co.copy())
@@ -484,27 +484,54 @@ def build():
             f"arm.{name}",
         )
 
-    ball("face", (0.2, 0.0, HEAD), (5.0, 5.0, 5.3), skin_tone, rig, "head", "head", fine=True)
+    ball("face", (0.2, 0.0, HEAD), (5.0, 5.0, 5.3), skin_tone, rig, "head", "head", around=128)
+
+    frame, ear = material("glasses", LINE, flat=True), material("ear", EAR, flat=True)
+    for side in (-1.0, 1.0):
+        ball("ear", (-0.5, side * 4.9, HEAD + 1.4), (1.0, 0.6, 1.4), ear, rig, "head", "head")
+    for kind, *shape in HEADS:
+        before = set(rig.children)
+        hair_and_glasses(rig, (hair, frame, eye), *shape)
+        for part in set(rig.children) - before:
+            part["seen"] = kind
+    show_head(rig, "front")
+    return rig
+
+
+# The hair and the glasses are there twice. The camera looks down, so what lies toward the viewer lands low in
+# the picture: from the side the hair at the near temple would cover the lens, and a lens that is clear of it
+# lands where a mouth would be on the front diagonals. Each row: the views it is for, how the line of the brow
+# runs from its middle to the temple, where on the head it turns down to the ear, how far round from the nose
+# a lens sits, in degrees, how far above the middle of the head, and how finely the hair is cut, round the head.
+HEADS = [("the other views", -0.2, (0.15, 0.3), 25.0, 2.7, 128), ("side", 0.15, (0.0, 0.2), 45.0, 3.0, 80)]
+
+
+def show_head(rig, view):
+    """Shows the hair and the glasses made for this view and hides the others."""
+    for part in rig.children:
+        if "seen" in part:
+            part.hide_render = part.hide_viewport = (part["seen"] == "side") != (view == "side")
+
+
+def hair_and_glasses(rig, stuffs, brow_slope, temple, apart, sight, around):
+    """The short hair and the dark glasses, by one row of `HEADS`."""
+    hair, frame, eye = stuffs
 
     def hair_reach(way):
         """Short hair: it sinks under the skin below a line that runs along the brow, over the ear and down to
         the nape, which is free."""
-        brow = 0.72 - 0.2 * abs(way.y)
-        line = -0.15 + 0.68 * ramp(way.x, -0.6, -0.3) + (brow - 0.53) * ramp(way.x, 0.15, 0.3)
+        brow = 0.72 + brow_slope * abs(way.y)
+        line = -0.15 + 0.68 * ramp(way.x, -0.6, -0.3) + (brow - 0.53) * ramp(way.x, *temple)
         return 1.0 - 0.2 * ramp((line - way.z) / 0.2, -0.2, 0.6)
 
-    ball("hair", (0.0, 0.0, HEAD + 0.1), (5.4, 5.4, 5.7), hair, rig, "head", "head", reach=hair_reach, fine=True)
-    frame, ear = material("glasses", LINE, flat=True), material("ear", EAR, flat=True)
+    ball("hair", (0.0, 0.0, HEAD + 0.1), (5.4, 5.4, 5.7), hair, rig, "head", "head", reach=hair_reach, around=around)
 
     def on_face(turn, height, out=0.15):
         """The point of the face this far round from the nose, in degrees, and this far over its middle."""
         round_it = 5.0 * math.sqrt(1.0 - (height / 5.3) ** 2) + out
         return (0.2 + round_it * math.cos(math.radians(turn)), round_it * math.sin(math.radians(turn)), HEAD + height)
 
-    # High on the face, since the camera looks down on it: a near eye set lower lands where a mouth would be.
-    sight, apart = 2.7, 25.0
     for side in (-1.0, 1.0):
-        ball("ear", (-0.5, side * 4.9, HEAD + 1.4), (1.0, 0.6, 1.4), ear, rig, "head", "head")
         # The glasses, dark and round as today's pedestrian wears: a rim, half the bridge, the arm to the ear.
         rim = [(math.cos(math.tau * i / 24), math.sin(math.tau * i / 24)) for i in range(25)]
         rim = [on_face(side * (apart + 13.0 * across), sight + 0.95 * up) for across, up in rim]
@@ -516,7 +543,6 @@ def build():
         tube("bridge", bridge, 0.2, frame, rig, "head", "head")
         arm = [on_face(side * (apart + 13.0 + 7.0 * i), sight) for i in range(8)]
         tube("arm of the glasses", arm, 0.2, frame, rig, "head", "head")
-    return rig
 
 
 def shoe_of(name, y, stuff, rig, weigh):
@@ -796,6 +822,7 @@ def main():
 
     for view in views:
         rig.rotation_euler = Euler((0.0, 0.0, heading(view)))
+        show_head(rig, view)
         for frame in range(frames):
             scene.frame_set(frame)
             scratch = options.out.resolve() / "pass.png"
@@ -807,6 +834,7 @@ def main():
             for name, pixels in (("body", coat), ("trim", trim)):
                 save(options.out.resolve() / f"walker_{view}_{name}_{frame}@{options.scale}x.png", pixels)
     if options.blend:
+        show_head(rig, "front")
         rig.rotation_euler = Euler((0.0, 0.0, 0.0))
         scene.frame_set(0)
         # A path is kept in a buffer of fixed length, so it is filled before it is cleared: the folder of
