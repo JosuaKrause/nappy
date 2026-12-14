@@ -17,7 +17,8 @@ is rendered and none is mirrored.
 For every picture it writes `<name>_<view>_<frame>.png`, the game's picture, each pixel the mean of its
 block, and `<name>_<view>_<frame>@6x.png`, the same render at six times the size, which the game never shows.
 `report.json` has the canvases, the anchors and what the checks measured. It stops when
-a standing foot leaves the ground or when more than a pixel of a leg comes through the jacket.
+a standing foot leaves the ground, when more than a pixel of a leg comes through the jacket, or when a pixel of
+his face or his cap changes from one picture of a gait to the next in a view.
 """
 
 import argparse
@@ -59,15 +60,15 @@ def up(height):
     return height / UPRIGHT
 
 
-HIP_HIGH = up(18.6)
+HIP_HIGH = up(16.6)
 ANKLE, HEEL, BALL, TOE = 2.0, -2.2, 2.9, 5.0
 HIP_WIDE, FEET_WIDE = 2.7, 3.0
 THIGH = SHIN = 0.5 * (HIP_HIGH - ANKLE) + 0.02
-WAIST, NAPE = up(19.5), up(28.6)
-SHOULDER = np.array((-0.3, 6.7, up(26.6)))
-SLEEVE_ROOT = np.array((-0.2, 4.4, up(27.6)))
+WAIST, NAPE = up(17.5), up(26.6)
+SHOULDER = np.array((-0.3, 6.7, up(24.6)))
+SLEEVE_ROOT = np.array((-0.2, 4.4, up(25.6)))
 UPPER_ARM, FORE_ARM = 6.8, 6.9  # to the elbow, and from it to the middle of the hand
-HEM, COAT_TOP = 15.2, 29.4
+HEM, COAT_TOP = 13.2, 27.4
 BATON = 9.6
 
 # ---------------------------------------------------------------- small tools ---
@@ -279,8 +280,8 @@ def stand(pose):
             hips = min(hips, ankle[2] + math.sqrt(max(0.0, (THIGH + SHIN - 0.06) ** 2 - flat**2)))
     pelvis = Move(to=(0.0, 0.0, hips - HIP_HIGH)) @ Move(turn("Z", hip_turn))
     chest = pelvis @ Move.about((0.0, 0.0, WAIST), turn("Z", -hip_turn) @ turn("Y", lean) @ turn("Z", twist))
-    # His face stays up and on the way he goes.
-    head = chest @ Move.about((-0.4, 0.0, NAPE), turn("Z", -twist) @ turn("Y", -0.75 * lean))
+    # His face stays up and on the way he goes, and nods in no picture of a gait.
+    head = chest @ Move.about((-0.4, 0.0, NAPE), turn("Z", -twist) @ turn("Y", 0.25 * pose.get("mean lean", lean) - lean))
     made = {"pelvis": pelvis, "chest": chest, "head": head, "hips": hips}
     for name, side in (("L", 1.0), ("R", -1.0)):
         leg, root = legs[name]
@@ -325,9 +326,30 @@ def stand(pose):
         way = unit(np.array(pose["baton"]) * (1.0, 1.0 if holds == "L" else -1.0, 1.0))
         made["baton"] = (hand - way * 1.9, hand + way * (BATON - 1.9))
     else:
-        top = pelvis @ np.array((-2.6, 5.9, up(19.0)))
+        top = pelvis @ np.array((-2.6, 5.9, up(17.0)))
         made["baton"] = (top, top + BATON * unit((-0.16, 0.16, -1.0)))
     return made
+
+
+# The edges of an eye, as turns from ahead round his head, and its height over the head's middle.
+EYES, EYE_HIGH, EYE_ROUND = (11.8, 37.8), -0.85, 4.9
+
+
+def steadied(stance, view):
+    """The stance with his head moved by up to half a pixel each way, so that it stands on the game's pixels.
+
+    The eye nearer the camera fills a row of them, and across two whole ones or, from the side, one. The head
+    is turned the same in every picture of a gait, so his face and his cap are the same pixels in each and only
+    move by whole ones; left where the body carries it, an eye would be dark in one picture and gone in the next.
+    """
+    facing = turn("Z", VIEWS[view])
+    near = math.radians(1.0) * np.array(EYES) * (1.0 if view.endswith("_west") else -1.0)
+    edges = SKULL + np.stack([EYE_ROUND * np.cos(near), EYE_ROUND * np.sin(near), np.full(2, up(EYE_HIGH))], axis=1)
+    x, deep, high = np.mean((stance["head"] @ edges) @ facing.T, axis=0)
+    y = deep * DOWN + high * UPRIGHT
+    right = (math.floor(x) + 0.5 if view.startswith("side") else round(x)) - x
+    move = np.array((right, 0.0, 0.0)) + (math.floor(y) + 0.5 - y) * np.array((0.0, DOWN, UPRIGHT))
+    return stance | {"head": Move(to=facing.T @ move) @ stance["head"], "eye": (math.floor(x + right), math.floor(-y - (math.floor(y) + 0.5 - y)))}
 
 
 # ---------------------------------------------------------------- his shapes ---
@@ -383,8 +405,8 @@ class Surface:
 
 
 # Height, how far the tunic reaches ahead and behind, and to each side.
-COAT = curve([(HEM, 4.7, -4.5, 6.3), (17.4, 4.3, -4.1, 5.8), (19.2, 4.1, -3.9, 5.5), (21.4, 4.3, -3.9, 5.8), (24.4, 4.7, -4.2, 6.6), (26.6, 4.4, -4.1, 6.7), (28.0, 3.4, -3.5, 5.3), (28.9, 2.5, -2.9, 3.3), (COAT_TOP, 2.1, -2.5, 2.4)])
-BELT = (17.5, 19.9)
+COAT = curve([(HEM, 4.7, -4.5, 6.3), (15.4, 4.3, -4.1, 5.8), (17.2, 4.1, -3.9, 5.5), (19.4, 4.3, -3.9, 5.8), (22.4, 4.7, -4.2, 6.6), (24.6, 4.4, -4.1, 6.7), (26.0, 3.4, -3.5, 5.3), (26.9, 2.5, -2.9, 3.3), (COAT_TOP, 2.1, -2.5, 2.4)])
+BELT = (15.5, 17.9)
 
 
 def tunic():
@@ -398,7 +420,7 @@ def tunic():
     # The belt stands a little out of the cloth.
     proud = 1.0 + 0.045 * ((heights > BELT[0]) & (heights < BELT[1]))
     rest[..., :2] *= proud[:, None, None]
-    share_up = ramp(heights, 19.5, 24.0)[:, None, None]
+    share_up = ramp(heights, 17.5, 22.0)[:, None, None]
     loose = ramp(-heights, -BELT[0], -HEM)[:, None]
     left = ramp(rest[..., 1], -2.4, 2.4)
 
@@ -420,7 +442,7 @@ def tunic():
             middle = hip + (knee - hip) * down[..., None]
             slope = THIGH / max(hip[2] - knee[2], 4.0)
             wide_ = 1.0 - np.clip((made[..., 1] - middle[..., 1]) / 3.5, -1.0, 1.0) ** 2
-            reach = 3.0 * slope * np.sqrt(wide_) * ramp(down, 0.0, 0.2) * ramp(-heights, -17.6, -17.0)[:, None]
+            reach = 3.0 * slope * np.sqrt(wide_) * ramp(down, 0.0, 0.2) * ramp(-heights, -15.6, -15.0)[:, None]
             cos_ = np.cos(ROUND)[None, :]
             made[..., 0] = np.where(cos_ > 0.1, np.maximum(made[..., 0], middle[..., 0] + reach - 8.0 * (reach < 0.05)), made[..., 0])
             made[..., 0] = np.where(cos_ < -0.1, np.minimum(made[..., 0], middle[..., 0] - reach + 8.0 * (reach < 0.05)), made[..., 0])
@@ -436,14 +458,14 @@ def tunic():
     # The seam behind, the front's closing.
     lay(colors, (np.abs(across) < 0.22) & ~front & (high > BELT[1]), toned(TUNIC, 0.72))
     # The white of the collar, open in a V, with the tie in it.
-    open_ = np.clip((high - 23.6) * 0.52, 0.0, 2.4)
-    lay(colors, front & (np.abs(across) < open_ + 0.45) & (high > 23.4), LINE)
+    open_ = np.clip((high - 21.6) * 0.52, 0.0, 2.4)
+    lay(colors, front & (np.abs(across) < open_ + 0.45) & (high > 21.4), LINE)
     lay(colors, front & (np.abs(across) < open_), SILVER)
-    lay(colors, front & (np.abs(across) < 0.55) & (high > 22.6), BLACK)
+    lay(colors, front & (np.abs(across) < 0.55) & (high > 20.6), BLACK)
     lay(colors, (high > BELT[0]) & (high < BELT[1]), BLACK)
     lay(colors, front & (np.abs(across) < 1.25) & (high > BELT[0] + 0.25) & (high < BELT[1] - 0.25), SILVER)
     # The badge, a shield on his left breast.
-    at, middle = across - 3.5, 23.9
+    at, middle = across - 3.5, 21.9
     half = np.where(high > middle - 0.3, 1.25, 1.25 * np.clip((high - middle + 1.75) / 1.45, 0.0, 1.0))
     lay(colors, front & (np.abs(at) < half + 0.4) & (high > middle - 2.1) & (high < middle + 1.75), LINE)
     lay(colors, front & (np.abs(at) < half) & (high < middle + 1.35), SILVER)
@@ -481,7 +503,7 @@ def hand(name):
     return Surface(f"hand.{name}", f"hand.{name}", laid, painted((len(rows) - 1, AROUND), SKIN), 0.9)
 
 
-LEG_ROUND = curve([(0.2, 2.2, 2.4), (0.65, 2.5, 2.3), (1.0, 2.2, 1.95), (1.4, 2.05, 1.8), (1.9, 1.85, 1.7)])
+LEG_ROUND = curve([(0.2, 1.7, 2.2), (0.65, 2.5, 2.3), (1.0, 2.2, 1.95), (1.4, 2.05, 1.8), (1.9, 1.85, 1.7)])
 
 
 def leg(name, far):
@@ -520,7 +542,7 @@ def shoe(name):
 
 
 # The head over its middle, heights as the picture has them: ahead, behind, aside.
-SKULL = np.array((0.3, 0.0, up(33.6)))
+SKULL = np.array((0.3, 0.0, up(31.6)))
 FACE = curve([(-5.5, 1.8, -0.4, 0.9), (-5.1, 3.2, -1.6, 2.4), (-3.8, 4.5, -3.4, 4.0), (-1.6, 4.9, -4.4, 4.9), (0.6, 4.9, -4.7, 5.0), (2.6, 4.6, -4.7, 4.9), (3.6, 3.6, -4.0, 4.2), (4.2, 1.0, -1.0, 1.2)])
 
 
@@ -542,9 +564,9 @@ def head():
     lay(colors, np.abs(round_) > edge, HAIR)
     # The peak shades his brow, and his eyes are slits at the lower edge of the shade.
     front = np.abs(round_) < 80.0
-    across = np.sin(np.radians(round_)) * 4.9
+    across = np.sin(np.radians(round_)) * EYE_ROUND
     lay(colors, front & (high > -0.55), SHADED)
-    lay(colors, front & (np.abs(np.abs(across) - 2.0) < 1.0) & (np.abs(high + 0.85) < 0.6), EYE)
+    lay(colors, front & (np.abs(np.abs(across) - 2.0) < 1.0) & (np.abs(high - EYE_HIGH) < 0.6), EYE)
     lay(colors, (np.abs(across) < 0.5) & front & (np.abs(high + 2.9) < 0.45), NOSE)
     return Surface("head", "head", lambda stance: stance["head"] @ (rest + SKULL), colors, 0.9, -0.15)
 
@@ -780,7 +802,7 @@ def picture(scene, man, folder):
     line = np.array([int(LINE[i : i + 2], 16) / 255.0 for i in (0, 2, 4)] + [1.0], dtype=np.float32)
     whole = np.where((solid & ~folded)[..., None], drawn, line)
     whole[..., 3] = grown
-    return whole, through_the_jacket(man, group)
+    return whole, through_the_jacket(man, group), head_of(man, group)
 
 
 def reduced(pixels, by):
@@ -804,6 +826,36 @@ def through_the_jacket(man, group):
     legs = np.isin(group, [man.groups.index(f"leg.{name}") + 1 for name in "LR"])
     over, under = np.logical_or.accumulate(coat[::-1])[::-1], np.logical_or.accumulate(coat)
     return float((legs & over & under).sum()) / SCALE**2
+
+
+def head_of(man, group):
+    """The pixels of the game's picture that are his face and his cap alone, with no other part beside them."""
+    his = np.isin(group, [man.groups.index(name) + 1 for name in ("head", "cap")])
+    high, wide = (v // SCALE for v in group.shape)
+
+    def blocks(grid):
+        return grid.reshape(high, SCALE, wide, SCALE)
+
+    other = blocks((group > 0) & ~his).any(axis=(1, 3))
+    beside = np.logical_or.reduce([moved(other, dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)])
+    return blocks(his).all(axis=(1, 3)) & ~beside
+
+
+def changes_of(pictures, heads, anchor, spots):
+    """How much any pixel of his face and his cap changes over a gait's pictures, of 255, laid on his eyes.
+
+    `spots` is where the near eye is in each picture, in whole pixels from the anchor. A pixel counts in the
+    pictures in which no arm, coat or baton is at it.
+    """
+    size = 24
+    laid = np.full((len(pictures), 2 * size, 2 * size, 3), np.nan)
+    for n, (pixels, his, (x, y)) in enumerate(zip(pictures, heads, spots, strict=True)):
+        rows, columns = np.nonzero(his)
+        # A picture's rows run from its lowest to its highest.
+        down = pixels.shape[0] - 1 - rows - anchor[1] - y
+        laid[n, down + size, columns - anchor[0] - x + size] = pixels[rows, columns, :3]
+    seen = np.isfinite(laid[..., 0]).sum(axis=0) > 1
+    return float((np.nanmax(laid[:, seen], axis=0) - np.nanmin(laid[:, seen], axis=0)).max() * 255.0), int(seen.sum())
 
 
 def feet_of(gait, frames):
@@ -831,8 +883,10 @@ def whole(boxes):
 # ---------------------------------------------------------------- all of it ---
 
 # The ground one cycle covers in the scene, over which a standing foot keeps its spot going east or west.
-CYCLES = {"walk": 42.0, "jog": 121.3, "sprint": 86.7}
+CYCLES = {"walk": 38.0, "jog": 121.3, "sprint": 86.7}
 FRAMES = 8
+# How much a pixel of his face and cap may change over the pictures of a gait, of 255: the rays' own scatter.
+HEAD_KEEPS = 6.0
 
 
 def main():
@@ -849,21 +903,21 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     men = {far: Man(far) for far in "LR-"}
     scene = set_up()
-    report = {"pitch": PITCH, "canvas": {}, "anchor": {}, "through the jacket": {}, "gaits": {}}
+    report = {"pitch": PITCH, "canvas": {}, "anchor": {}, "through the jacket": {}, "the head changes": {}, "gaits": {}}
     wanted = options.only or names
     poses = {}
     for name in wanted:
         if name in POSES:
-            poses[name] = {view: [stand(posed(name, view))] for view in VIEWS}
+            poses[name] = {view: [steadied(stand(posed(name, view)), view)] for view in VIEWS}
             continue
         gait = Gait(here / f"{name}.json", CYCLES[name])
-        rows = []
+        rows, lean = [], float(np.mean(gait.table["lean"]))
         for frame in range(FRAMES):
-            pose = gait.pose(frame, FRAMES)
+            pose = gait.pose(frame, FRAMES) | {"mean lean": lean}
             if name != "walk":
                 pose |= {"baton": BATON_RUNNING, "feet": 1.3}
             rows.append(stand(pose))
-        poses[name] = dict.fromkeys(VIEWS, rows)
+        poses[name] = {view: [steadied(stance, view) for stance in rows] for view in VIEWS}
         report["gaits"][name] = {"cycle": gait.cycle, "stands until": gait.until, "clip seconds": gait.table["seconds"], "feet": feet_of(gait, FRAMES)}
         if report["gaits"][name]["feet"]["off the ground"] > 0.01:
             raise SystemExit(f"{name}: a standing foot is off the ground")
@@ -879,16 +933,25 @@ def main():
                 boxes.append(man.box())
             canvas, anchor = whole(boxes)
             report["canvas"].setdefault(name, {})[view], report["anchor"].setdefault(name, {})[view] = canvas, anchor
+            pictures, heads = [], []
             for frame, stance in enumerate(poses[name][view]):
                 man.stand(stance, view)
                 frame_up(scene, canvas, anchor)
-                pixels, out_of_it = picture(scene, man, out)
+                pixels, out_of_it, his_head = picture(scene, man, out)
                 worst = max(worst, out_of_it)
-                save(out / f"{name}_{view}_{frame}.png", reduced(pixels, SCALE))
+                pictures.append(reduced(pixels, SCALE))
+                heads.append(his_head)
+                save(out / f"{name}_{view}_{frame}.png", pictures[-1])
                 save(out / f"{name}_{view}_{frame}@{LARGE}x.png", reduced(pixels, SCALE // LARGE))
             if worst > 1.0:
                 raise SystemExit(f"{name}, {view}: {worst:.2f} px of a leg through the jacket")
             report["through the jacket"].setdefault(name, {})[view] = round(worst, 2)
+            if name in CYCLES:
+                off, counted = changes_of(pictures, heads, anchor, [stance["eye"] for stance in poses[name][view]])
+                if off > HEAD_KEEPS or counted < 60:
+                    raise SystemExit(f"{name}, {view}: his face or cap changes by {off:.1f} of 255 over {counted} pixels")
+                report["the head changes"].setdefault(name, {})[view] = round(off, 1)
+                print(f"{name}, {view}: his face and cap change by at most {off:.1f} of 255 over {counted} pixels")
             print(f"{name}, {view}: canvas {canvas}, anchor {anchor}, at most {worst:.2f} px of a leg through the jacket")
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
 

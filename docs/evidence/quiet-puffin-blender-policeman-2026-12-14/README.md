@@ -33,7 +33,8 @@ Every comparison shows both at the game's own size, enlarged in hard pixels. Onl
 The clips are animated WebP without loss and without a palette. `compose.py` reads each one back and stops when
 any pixel differs from what was drawn, so no color of his changes. The paving is the game's in two of its own
 colors, to keep the files small. To repeat without a jump a clip ends after whole tiles and whole cycles, which
-makes each cycle in it up to 6 in 100 longer or shorter than the model's own (`numbers.json`).
+makes each cycle in it up to 6 in 100 longer or shorter than its own (`numbers.json`). Today's policeman has the bob
+the game gives him while he runs or walks, up to 2.5 pixels off his shadow (`EventLook.current_bob()`).
 
 ## Making it again
 
@@ -53,48 +54,80 @@ Two runs into empty folders write the same bytes. `renders.json` is the `report.
 
 ## Everybody who chases her on foot, and everybody in uniform who walks
 
-Read from the event catalogue, `Tuning` and the classes that draw them. Acts begin on days 1, 4, 8 and 12. Every
-man who runs after her does so at 130 pixels a second (`Tuning.HEAT_HUNTS_SPEED`); she walks at 92 and runs at 168.
+Read from the event catalogue, `Tuning`, `ResistanceDirector`, `EventDirector` and the classes that draw them. Acts
+begin on days 1, 4, 8 and 12. A man who runs after her does so at 130 pixels a second (`Tuning.HEAT_HUNTS_SPEED`);
+she walks at 92 and runs at 168. "Two pictures" are a stride, drawn in turns; without it a pose is one picture.
 
-| Who chases her | When | Pictures today |
+Some come only to a player who does the resistance's tasks, one a day from day 6. What a day sends is fixed at its
+dawn by the tasks done before it: three done (`EventDef.HEAT_INVESTIGATES_LEVEL`) can be so at the dawn of day 9 at the
+earliest, four (`HEAT_HUNTS_LEVEL`) at the dawn of day 10. Whoever is sent on foot or gets out of a vehicle is the
+policeman through day 8 and the guard from day 9 (`EventCatalogue.on_foot_on()`).
+
+| Who chases her, drawn as the **policeman** | First possible day | Pictures today |
 |---|---|---|
-| Policeman a torn poster sends (`policeman_giving_chase`) | through day 8 | lunging, two pictures |
-| Policeman out of a patrol car that stops for her | from day 4, at raised resistance | palm raised, lunging, standing while he holds her up |
-| Man out of the unmarked van: comes for her, or takes a passer-by at 148 | from day 8 | policeman on day 8, guard from day 9; holding somebody on the way back |
-| Two men out of the night raid's van | day 10, when the resistance is hunted | guard |
-| Guard a torn poster sends (`guardsman_giving_chase`) | from day 9 | guard alert and lunging, one picture each |
-| Guard who leaves his roadblock | from day 7, when the resistance is hunted; at the escape | guard alert, lunging |
-| Guard behind a checkpoint hut's door (`door_guard`) | from day 9, where the checkpoints stand | guard lunging |
-| Guard sent for the van's package (`van_guard_giving_chase`) | the day 7 task | guard lunging |
-| Guard set on her at the roadblock of the day 13 task | day 13 | guard alert, lunging |
-| Guard on the escape's stairs (`masked_pursuer`) | the escape | guard lunging |
-| Robber in an alley (`alley_robbery`): walks at her at 40, then charges | from day 8 | robber waiting, alert and lunging, the last two with a stride |
-| Robber sent after a finished task (`robber_giving_chase`) | task days but the van's, the roadblock's and the neighbor's | robber lunging, two pictures |
+| Sent by a torn poster (`policeman_giving_chase`) | day 4, the first with posters, through day 8 | lunging, two pictures |
 
-A policeman also runs after a fleeing robber past her from day 3 (`street_chase`), both at 150. He does not chase
-her and is drawn with the lunging pictures.
-
-| In uniform, walking | Speed | Pictures today |
+| Drawn as the **guard** | First possible day | Pictures today |
 |---|---|---|
-| Officers who close the park on day 12 (`CordonOfficer`) | 80 | policeman standing, with a bob |
-| Policeman going back to his car or van, with somebody or without | 100 | policeman lunging or holding somebody, two pictures each |
-| Guard going back to his van | 100 | guard lunging, one picture, or holding somebody, two |
-| Guard leaving his roadblock after the chase, and the far one after him | 130 | guard standing |
+| Sent for the van's package (`van_guard_giving_chase`) | day 7, that day's task alone | lunging |
+| Sent by a torn poster (`guardsman_giving_chase`) | day 9 | lunging |
+| Out of a patrol car that stops for her; his catch holds her up for a second | day 9, with three tasks done. The cars drive from day 4 and let nobody out before | alert, his hand raised; lunging; standing while he holds her up |
+| From a checkpoint, when she goes under its boom (`door_guard`) | day 9 | lunging; the guard at the hut raises his hand before, alert |
+| Out of the unmarked van for her, one van in two | day 10, with four tasks done; every van in the escape | alert, lunging |
+| Two out of the night raid's van | day 10 alone, with four tasks done | alert, lunging |
+| Leaves his roadblock | day 10, with four tasks done, the roadblocks being there from day 7; every one in the escape | standing at his post, alert, lunging |
+| On the stairs of the burning building (`masked_pursuer`) | the escape | lunging |
 
-So three figures are behind every row: the policeman, the guard and the robber. The modelled walk is for the
-second table: today the policeman lunges on his way back to the car.
+| Drawn as the **robber** | First possible day | Pictures today |
+|---|---|---|
+| In the alley of a chalk mark (`mark_guard()`, the row `alley_robbery`) | day 6, at every mark | waiting, one picture; alert, two, as he walks at her at 40; lunging, two |
+| In any other alley (`alley_robbery`) | day 8 | the same |
+| Sent after a finished task (`robber_giving_chase`) | day 6; also days 8, 11, 12 and 14, and day 9 where her crossing is inspected | lunging, two pictures |
+| Keeps the roadblock of the day's task (`task_guard`; `task_guard_sent` when he is out of her view) | day 13 alone | waiting, alert and lunging, as in the alley; sent, lunging |
+
+Two men run past her and do not chase her, both at 150, **on day 3 alone** (`street_chase`): the robber fleeing and the
+policeman 64 pixels behind him, lunging with his stride. The fleeing robber has ten pictures of his own
+(`robber_fleeing_*`, five views of two): a red handbag under one arm, and his hood turned to look back.
+
+A man out of the unmarked van does not always come for her. Below four tasks every van's man, and from there on one
+in two, takes a passer-by: he raises his hand, runs at them at 148 and walks them back. That is the **policeman on day 8
+and the guard from day 9**, alert, lunging and holding somebody, the last with two pictures.
+
+| In uniform, walking | Speed | First possible day | Pictures today |
+|---|---|---|---|
+| Policeman walking off after a chase he lost, or after his time is up | 100 | day 4 | lunging, two pictures |
+| Policeman going back to the unmarked van, with somebody or without | 100 | day 8 alone | holding somebody, or lunging, two pictures each |
+| Officers who close the park (`CordonOfficer`) | 80 | day 12 alone | policeman standing, with a bob |
+| Guard walking off after a chase he lost: the one sent for the package, and the poster's | 100 | day 7, and from day 9 | lunging, one picture |
+| Guard going back to his car or van, with somebody or without | 100 | day 9 | holding somebody, two pictures, or lunging, one |
+| Guard leaving his roadblock after the chase, and the far one after him | 130 | day 10, and the escape | standing, with a bob |
+
+The robber walks off at 100 too, lunging. Every other guard stands: at the roadblocks from day 7, at the
+checkpoints from day 9. The gunmen of a firefight do not walk and have pictures of their own.
+
+So three figures are behind every row, and the pictures they need besides a walk and a run are: the policeman
+standing, alert, lunging and holding somebody; the guard the same four; the robber waiting, alert and creeping
+at her, lunging, and fleeing with the bag.
 
 ## The model
 
-- **Uniform, height and style are today's:** the same colors, the same line color, about 43 pixels from sole to
-  cap, shoulders as wide. The badge is on his left breast, the buckle in the middle, the baton at his left hip,
+- **Uniform, height and style are today's:** the same colors, the same line color, shoulders as wide. He stands 42 to 43
+  pixels from the lowest sole to the top of the cap, as today's does, counted the same way in all eight directions
+  (`numbers.json`). The badge is on his left breast, the buckle in the middle, the baton at his left hip,
   and in his hand when he runs, lunges or holds somebody, as today.
 - **The face reads at the game's size:** the cap's peak shades his brow as it does today, and his eyes are two dark
   slits at the edge of that shade; from the side there is his nose. From behind there is hair under the cap and no
   ears.
+- **His eyes hold still while he moves.** In each picture his head is laid on whole pixels by the eye nearer the
+  viewer, and it nods in none, so through a gait his face and his cap are the same pixels and only move by
+  whole ones. `policeman.py` compares them over the eight pictures of the walk, the jog and the sprint in every view
+  and stops when one changes by more than 6 of 255; the most is 4, the renderer's own scatter. Without this step
+  the walk going south changes by 110.
 - **He raises, reaches and holds with the hand that can be seen.** That is his left in some directions
-  and his right in others, as today's drawings change hands, so that the hand stands clear of his cap and his body in
-  all eight. The baton goes to the other hand with it. `OTHER_HAND` in `policeman.py` says which.
+  and his right in others, so that the hand stands clear of his cap and his body in all eight. The baton goes to the
+  other hand with it. `OTHER_HAND` in `policeman.py` says which. Today's raised palm changes hands by direction too.
+  Today's lunge does not: it reaches with his right and keeps the baton in his left, and only the mirrored west
+  swaps them. That the new lunge and the new grip change hands is this model's own choice.
 - **Eight views are rendered, none mirrored.** The badge and the baton are on one side of him. A mirrored picture
   gets 4 to 9 in 100 of his pixels wrong (`numbers.json`). Mirrored, he would need five views, and the badge and
   the baton would change sides as he turns, as they do today.
@@ -117,9 +150,9 @@ Quaternius, CC0 1.0, at 96 steps a cycle, each number the mean of his two sides.
 | Steps a second | 2.96 | 2.14 | 3.00 |
 | Share of the cycle a foot is on the ground | 0.50 | 0.18 | 0.21 |
 | He leans forward, degrees | 7 | 19 | 33 |
-| Slide of a standing foot in one step, east and west | 6.0 | 0 | 0 |
-| In the diagonals | 13.5 | 8.8 | 7.4 |
-| North and south | 18.1 | 12.4 | 10.4 |
+| Slide of a standing foot in one step, east and west | 8.0 | 0 | 0 |
+| In the diagonals | 14.6 | 8.8 | 7.4 |
+| North and south | 19.0 | 12.4 | 10.4 |
 | Ground he covers while one picture is held | 6.8 | 15.2 | 10.8 |
 
 The two runs keep the library's own rate at his speed. Going east or west the foot keeps its spot. Going north or
@@ -133,9 +166,9 @@ the furthest. Today's two pictures change every 17.5 pixels and no foot in them 
 | | Today | New, one of the two runs |
 |---|---|---|
 | His pictures | 32 drawings | 160: 4 still poses, 8 of the walk and 8 of the run, in 8 views |
-| A page of his alone | 254 by 186, 185 KiB in memory | 536 by 540, 1131 KiB with the jog; 408 by 732, 1167 KiB with the sprint |
-| Without the walk | | 96 pictures; 725 KiB with the jog, 880 KiB with the sprint |
-| The events page he is on | 1286 by 800, 4019 KiB | 1241 by 990, 4799 KiB with the jog; 1241 by 986, 4780 KiB with the sprint |
+| A page of his alone | 254 by 186, 185 KiB in memory | 498 by 569, 1107 KiB with the jog; 458 by 656, 1174 KiB with the sprint |
+| Without the walk | | 96 pictures; 716 KiB with the jog, 666 KiB with the sprint |
+| The events page he is on | 1286 by 800, 4019 KiB | 1214 by 1012, 4799 KiB with the jog; 1126 by 1088, 4786 KiB with the sprint |
 
 The pages are what the game's own packer (`AtlasLibrary.plan()`) makes of these sizes, at four bytes a pixel. A page
 may be 2048 on a side. The game would need eight views of him in place of five and a mirror, and his picture

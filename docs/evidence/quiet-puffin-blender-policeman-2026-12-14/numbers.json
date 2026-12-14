@@ -1,18 +1,40 @@
 {
+ "he is so many pixels high": {
+  "Today": {
+   "east": 43,
+   "south-east": 42,
+   "south": 42,
+   "south-west": 42,
+   "west": 43,
+   "north-west": 42,
+   "north": 42,
+   "north-east": 42
+  },
+  "New": {
+   "east": 42,
+   "south-east": 43,
+   "south": 42,
+   "south-west": 43,
+   "west": 42,
+   "north-west": 43,
+   "north": 43,
+   "north-east": 43
+  }
+ },
  "share of his pixels a mirrored picture gets wrong": {
   "waiting, side": 0.09,
   "waiting, front_diagonal": 0.07,
   "waiting, back_diagonal": 0.07,
-  "jog, side": 0.04,
+  "jog, side": 0.05,
   "jog, front_diagonal": 0.04,
   "jog, back_diagonal": 0.05
  },
  "in pixels of the game": {
   "walk": {
    "a foot slides in a step": {
-    "east and west": 6.0,
-    "the diagonals": 13.5,
-    "north and south": 18.1
+    "east and west": 8.0,
+    "the diagonals": 14.6,
+    "north and south": 19.0
    },
    "ground one picture is held for": 6.8,
    "steps a second": 2.96
@@ -38,11 +60,11 @@
  },
  "clips": {
   "run-straight.webp": {
-   "pixels a second": 129.4,
+   "pixels a second": 130.6,
    "ground a cycle": {
-    "1. Today": 35.2,
-    "2. New, jog": 117.3,
-    "3. New, sprint": 88.0
+    "1. Today": 36.6,
+    "2. New, jog": 128.0,
+    "3. New, sprint": 85.3
    }
   },
   "run-diagonal.webp": {

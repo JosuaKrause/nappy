@@ -95,10 +95,13 @@ class Today:
         return self.picture(f"{pose}_#", view)
 
     def moving(self, gait, view, gone):
-        if gait == "walk":  # the cordon's officer is the standing picture with a bob
-            made, (x, y) = self.picture("waiting_#", view)
-            return made, (x, y + abs(math.sin(gone * math.pi / 34.0)) * 2.5)
-        return self.picture("lunging_#_b" if math.sin(2.0 * gone * RATE) > 0.0 else "lunging_#", view)
+        """His picture after so much ground, lifted off his shadow as `EventLook.current_bob()` lifts him."""
+        if gait == "walk":  # the cordon's officer is the standing picture
+            pose, lift = "waiting_#", gone * math.pi / 34.0
+        else:  # lifted over 34.9 pixels and not the game's 34, so that a clip ends where it began
+            pose, lift = "lunging_#_b" if math.sin(2.0 * gone * RATE) > 0.0 else "lunging_#", gone * RATE
+        made, (x, y) = self.picture(pose, view)
+        return made, (x, y + abs(math.sin(lift)) * 2.5)
 
     def cycle(self, gait):
         return 34.0 if gait == "walk" else math.pi / RATE
@@ -411,6 +414,17 @@ def mirrored(new):
     return made
 
 
+def heights(today, new):
+    """How many rows of a picture he covers standing, sole to cap, counting pixels more than half solid: by view."""
+    made = {}
+    for man in (today, new):
+        rows = made[man.name] = {}
+        for direction, (view, _way) in DIRECTIONS.items():
+            box = man.still("waiting", view)[0].getchannel("A").point([0] * 128 + [255] * 128).getbbox()
+            rows[direction] = box[3] - box[1]
+    return made
+
+
 def slides(report):
     """How far a standing foot slides on the ground in one step, and how long one picture is held, in pixels.
 
@@ -447,13 +461,14 @@ def main():
     for gait in CYCLES:
         gait_sheet(out / f"sheet-{gait}.png", gait, today, new)
     frames_page(out / "frames.png", new)
-    numbers = {"share of his pixels a mirrored picture gets wrong": mirrored(new), "in pixels of the game": slides(new.report)}
+    numbers = {"he is so many pixels high": heights(today, new)}
+    numbers |= {"share of his pixels a mirrored picture gets wrong": mirrored(new), "in pixels of the game": slides(new.report)}
     if not options.stills:
         jog, sprint, walk = (Modelled(options.renders, gait) for gait in ("jog", "sprint", "walk"))
         running, walking = "Running at 130 pixels a second, at the size on screen enlarged twice", "Walking at 80 pixels a second, at the size on screen enlarged twice"
         numbers["clips"] = {
-            "run-straight.webp": following(out / "run-straight.webp", [today, jog, sprint], STRAIGHT, "run", 11, running),
-            "run-diagonal.webp": following(out / "run-diagonal.webp", [today, jog, sprint], ASLANT, "run", 8, running, ms=50),
+            "run-straight.webp": following(out / "run-straight.webp", [today, jog, sprint], STRAIGHT, "run", 8, running),
+            "run-diagonal.webp": following(out / "run-diagonal.webp", [today, jog, sprint], ASLANT, "run", 8, running, ms=56),
             "jog-or-sprint.webp": following(out / "jog-or-sprint.webp", [jog, sprint], ("east", "south", "north"), "run", 11, "Which run? " + running, ["A", "B"]),
             "walk-straight.webp": following(out / "walk-straight.webp", [today, walk], STRAIGHT, "walk", 5, walking),
             "walk-diagonal.webp": following(out / "walk-diagonal.webp", [today, walk], ASLANT, "walk", 6, walking),
