@@ -306,7 +306,7 @@
 
 3. **Context** (the assistant's):
 
-   Answer to "The delivery truck: A the plain van, B the boxy truck, or neither?" (#2269, shown on the page #2231), where the agent had picked B because the unmarked van that takes people will be built like A. These words answer the review item `2026-12-13-brisk-toad-tall-trout`, whether the van drawn after the toy may take the place of today's.
+   Answer to "The delivery truck: A the plain van, B the boxy truck, or neither?" (#2269, shown on the page #2231), where the agent had picked B because the unmarked van that takes people will be built like A. These words answer the review item `2026-12-13-brisk-toad-tall-trout` in part: the look is a yes; whether it takes the place of today's van is not answered.
 
 4. **The player's words.**
 
