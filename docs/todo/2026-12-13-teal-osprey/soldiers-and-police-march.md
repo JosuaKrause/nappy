@@ -4,6 +4,6 @@
 
 **Who they are.** The builder lists every figure in uniform who walks, from the catalogue and the code and not from this text: among them the policeman and the guardsman who give chase, the guard at a checkpoint and the officers of a cordon. What each does besides walking (standing, gripping, lunging, the alert pose) is drawn today as a picture of its own; a pose beside a modelled walk has to be the same man, so the poses of a figure are redrawn with its walk.
 
-**A chase is no march.** Someone who gives chase covers ground faster than a walk; the builder shows the walk at that speed beside the library's run on the same figure, and the player sees both.
+**A chase is a run, and another entry.** Whoever chases her runs (quiet-puffin, everyone who chases on foot runs the library's run); this item is the same people while they walk.
 
-*Proposed, not asked for:* that the poses are redrawn with the walk, one figure a pull request, and that a chase may take the run.
+*Proposed, not asked for:* that the poses are redrawn with the walk, and one figure a pull request.

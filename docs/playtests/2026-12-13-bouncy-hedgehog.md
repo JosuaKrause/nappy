@@ -1,6 +1,6 @@
 # Playtest bouncy-hedgehog — Both walks stay, today's art style on better models, and the player and the stroller are redone
 
-2026-12-13. Said in the orchestrating session while a pedestrian was being modelled in Blender, after the words of lilac-ibis and sandy-yak. The notes are the player's (captured as inbox #2197 and #2201); the quote blocks are their words, in the order they were said.
+2026-12-13. Said in the orchestrating session while a pedestrian was being modelled in Blender, after the words of lilac-ibis and sandy-yak. The notes are the player's (captured as inbox #2197, #2201 and #2204); the quote blocks are their words, in the order they were said.
 
 ## #2197
 
@@ -72,6 +72,10 @@
 
     Who walks how: the crowd's pedestrians one of the two walks at random; the player, either parent, the walk posed from scratch; soldiers and police the Quaternius walk; and a running cycle of its own for the player when she runs, still to be made. The Quaternius walk lifts its legs less, so that the knee stays under the coat; the rest of it stays.
 
+17. **The assistant's comment:**
+
+    Filed in #2203. From here on the playtest file is the record; a later thought is a new note.
+
 ## #2201
 
 1. **Context** (the assistant's):
@@ -97,3 +101,21 @@
 6. **Read as:** (the assistant's interpretation, not the player's words)
 
    The mother pushing the stroller is modelled in Blender and redrawn from the model too, in today's art style and with a proper walk, after the car and the pedestrian.
+
+7. **The assistant's comment:**
+
+   Filed in #2203. From here on the playtest file is the record; a later thought is a new note.
+
+## #2204
+
+1. **Context** (the assistant's):
+
+   The player had asked whether there is "a running one, too", after seeing the free library's walk (Quaternius's Universal Animation Library) on the modelled pedestrian. The library has two runs, a jog and a sprint.
+
+2. **The note.**
+
+   > Use that running for chasing people ( police soldiers thiefes etc) for the player try your own since you also need to keep the hands at the stroller, too
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Everyone who chases her on foot runs the library's run while they chase: policemen, soldiers, thieves and any other pursuer who is a person. The player's own run is made from scratch, with both hands on the stroller's handle.

@@ -2,11 +2,11 @@ priority: next
 
 # golden-magpie — The parents and the stroller are modelled in Blender and redrawn · filed 2026-12-13
 
-**The player's words** (inbox #2201 in bouncy-hedgehog; the playtest file is `docs/playtests/2026-12-13-bouncy-hedgehog.md`). The session had said it would suggest "the mother with the stroller next", after the car and the pedestrian; direct quote: "Also agree to redo the player and stroller". On how she walks, after seeing a walk posed from scratch and the free library's on one modelled pedestrian (inbox #2197 in bouncy-hedgehog), direct quote: "For the player use yours (except for running, there use whatever we come up with for running)", where "yours" is the walk posed from scratch. And on the look of all of it, direct quote: "I want to retain our current general art style but based on better models".
+**The player's words** (inbox #2201 in bouncy-hedgehog; the playtest file is `docs/playtests/2026-12-13-bouncy-hedgehog.md`). The session had said it would suggest "the mother with the stroller next", after the car and the pedestrian; direct quote: "Also agree to redo the player and stroller". On how she walks, after seeing a walk posed from scratch and the free library's on one modelled pedestrian (inbox #2197 in bouncy-hedgehog), direct quote: "For the player use yours (except for running, there use whatever we come up with for running)", where "yours" is the walk posed from scratch. On her run (inbox #2204 in bouncy-hedgehog), direct quote: "for the player try your own since you also need to keep the hands at the stroller, too". And on the look of all of it, direct quote: "I want to retain our current general art style but based on better models".
 
 **Read as:**
 - "The player" is whoever the run draws, so the mother and the father both, one model each or one body in two dresses.
-- She walks the walk posed from scratch, with both hands on the handle, and has a run of her own while she runs.
+- She walks the walk posed from scratch, with both hands on the handle, and has a run of her own, posed from scratch too, with her hands on the handle.
 - The style is today's, and the person is today's: the mother with her brown hair in a high bun and her red coat, the father with his short brown hair and blue overshirt, and the same stroller (`docs/GRAPHICS.md`, `docs/VISUALS.md`). The model gives them right proportions, the same shape from every side, and a walk.
 
 **What the player has said of these pictures before**, which the new ones answer to:
