@@ -38,10 +38,10 @@
    ],
    "back": [
     30,
-    43
+    44
    ],
    "back_diagonal": [
-    34,
+    30,
     43
    ]
   },
@@ -194,10 +194,10 @@
    ],
    "back": [
     15,
-    41
+    42
    ],
    "back_diagonal": [
-    17,
+    15,
     41
    ]
   },
@@ -318,49 +318,70 @@
    "front_diagonal": 0.0,
    "front": 0.0,
    "back": 0.0,
-   "back_diagonal": 0.0
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
   },
   "alert": {
    "side": 0.0,
    "front_diagonal": 0.0,
    "front": 0.0,
    "back": 0.0,
-   "back_diagonal": 0.0
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
   },
   "lunging": {
    "side": 0.0,
    "front_diagonal": 0.0,
    "front": 0.0,
    "back": 0.0,
-   "back_diagonal": 0.0
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
   },
   "walk": {
    "side": 0.0,
    "front_diagonal": 0.0,
    "front": 0.0,
    "back": 0.0,
-   "back_diagonal": 0.0
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
   },
   "leading": {
    "side": 0.0,
    "front_diagonal": 0.0,
    "front": 0.0,
    "back": 0.0,
-   "back_diagonal": 0.0
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
   },
   "jog": {
-   "side": 0.01,
+   "side": 0.0,
    "front_diagonal": 0.0,
    "front": 0.0,
-   "back": 0.03,
-   "back_diagonal": 0.01
+   "back": 0.0,
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
   },
   "sprint": {
    "side": 0.0,
-   "front_diagonal": 0.06,
+   "front_diagonal": 0.0,
    "front": 0.0,
    "back": 0.0,
-   "back_diagonal": 0.0
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
   }
  },
  "the head changes": {

@@ -18,7 +18,9 @@ Today's man, and what is kept of him: a soldier in green. A round, dark green he
 eyes, so that only the lower half of his face shows; a straight green coat to the thigh, its skirt and its sleeves a
 darker green, with a dark closing down the front and one light stripe across the breast; dark trousers and black boots.
 His hands are bare and **he carries nothing**, no weapon and no baton, in any of today's pictures. So nothing changes
-hands between his run and his lunge, as the policeman's baton does. Every color is taken from `art/checkpoints/guard_*.svg`.
+hands between his run and his lunge, as the policeman's baton does. His colors are taken
+from `art/checkpoints/guard_*.svg`, but for two that today's guard has nothing of: the shade under his visor (`9c6f52`)
+and his nose (`c98f62`) are the modelled policeman's.
 
 What differs from today's drawing, where a real body or a real helmet decides: the helmet comes down over his ears and
 to his neck; the strip of forehead above today's visor is gone, since the visor hangs from the helmet's band; the
@@ -100,9 +102,11 @@ and here. The badge that warns of him at the edge of the screen is a picture of 
 
 - **He stands 43 pixels high** from the lowest sole to the top of the helmet, as today's does, counted the same way in every
   direction; 41 going north, where the camera sees the heels and not the toes (`numbers.json`).
-- **The hand that says what he is about to do stands clear of him** in all eight directions. From the side the raised hand is
-  ahead of his face, below the visor; from the front it goes up beside the helmet, and the lunge reaches out to the side as
-  well as ahead, because an arm that comes straight at the viewer is seen short. He does each with the hand that can be seen,
+- **The hand that says what he is about to do stands clear of him** in all eight directions. The raised hand is up beside the
+  helmet, its fingers within 2 pixels of the helmet's top, as high as today's in every direction to a pixel. The helmet's visor
+  stands further out than today's, so from the side his shoulders turn with the arm to bring the palm past it, and the shoulder
+  rises with the arm. The lunge reaches out to the side as well as ahead, because an arm that comes straight at the viewer is
+  seen short. He does each with the hand that can be seen,
   his left in some directions and his right in others, which shows nowhere, since both his sides are the same.
 - **The hand that holds somebody is on them.** It is put on the collar or the shoulder of the passer-by where the game draws
   them, 12 pixels off, and stays there while he walks. The modelled policeman's arm for it, tried on him, reaches past the passer-by into the air in the
@@ -113,7 +117,11 @@ and here. The badge that warns of him at the edge of the screen is a picture of 
 - **His head holds still while he moves.** It is laid on whole pixels and nods in no picture of a gait, as the policeman's is, so
   his face, his visor and his helmet are the same pixels in all eight pictures of a gait and only move by whole ones. The script
   stops when one changes by more than 6 of 255; the most is 1. He has no eyes to see: the visor covers them, as today.
-- **The coat lies over a raised thigh.** At most 0.06 of a pixel of a leg comes through it.
+- **No leg comes through the coat**, in any of the eight directions of any picture. `guard.py` looks, at twelve times the game's
+  size, for a place where a leg shows with the coat both above and below it, and counts that place together with the dark line
+  that is drawn round it, which is most of what is seen of a small one. It stops at anything above none at all. A coat 0.3
+  shallower behind does not pass: in the jog going north a thigh pokes through it, and the line round it makes a dark dot
+  (0.58 of a pixel by this count, of which the leg itself is 0.03).
 
 ## In numbers
 
@@ -133,12 +141,13 @@ What it would cost in the game, as the game's own packer (`AtlasLibrary.plan()`)
 | | Today | New, with the sprint | With the jog |
 |---|---|---|---|
 | His pictures | 27 drawings | 135: 3 still poses, 8 of the walk, 8 walking somebody away and 8 of the run, in 5 views | 135 |
-| A page of his alone | 230 by 186, 167 KiB in memory | 444 by 517, 896 KiB | 448 by 477, 834 KiB |
-| The events page he is on | 1286 by 800, 4018 KiB | 810 by 1442, 4562 KiB | 1241 by 948, 4595 KiB |
-| The same, were all eight views kept | | 216 pictures, 5041 KiB | 216 pictures, 5056 KiB |
-| The same, with two pictures of him walking somebody away, as today, and five views | | 105 pictures, 4420 KiB | 105 pictures, 4420 KiB |
+| A page of his alone | 230 by 186, 167 KiB in memory | 444 by 516, 894 KiB | 416 by 523, 849 KiB |
+| The events page he is on | 1286 by 800, 4018 KiB | 1047 by 1124, 4596 KiB | 896 by 1313, 4595 KiB |
+| The same, were all eight views kept | | 216 pictures, 5107 KiB | 216 pictures, 5056 KiB |
+| The same, with two pictures of him walking somebody away, as today, and five views | | 105 pictures, 4424 KiB | 105 pictures, 4434 KiB |
 
-Mirroring the west saves 81 pictures and 479 KiB of the events page with the sprint, 461 KiB with the jog.
+Mirroring the west saves 81 pictures and 511 KiB of the events page with the sprint, 461 KiB with the jog. The packer
+tries shapes of page and keeps the best it finds, so a canvas one row higher or lower can move a page by 1 in 100.
 
 A page may be 2048 on a side. The game would need his picture chosen by the ground he has covered.
 

@@ -11,10 +11,10 @@ The second of the three figures behind everybody who chases her on foot (the rec
 
 **The masked man on the stairs of the burning building** is drawn as the guard today and needs nothing of his own but the guard's run.
 
-**Measured.** 135 pictures of him with one run in place of 27. The events' page is 4562 KiB with the sprint and 4595 with the jog, in place of 4018; with eight views not mirrored it would be 5041. A standing foot slides 19px a step walking north and south and 10 sprinting.
+**Measured.** 135 pictures of him with one run in place of 27. The events' page is 4596 KiB with the sprint and 4595 with the jog, in place of 4018; with eight views not mirrored it would be 5107. A standing foot slides 19px a step walking north and south and 10 sprinting.
 
 **Tried and dropped:** a deeper visor, which left no face; the rear arm thrown back in the lunge, which looked like a wing.
 
-**Open to the player's overturn:** the helmet over his ears and neck, and no strip of forehead above the visor; hands that show below his sleeves as he stands; that he raises, reaches and holds with whichever hand can be seen; eight pictures for holding somebody, where two would save 142 KiB; and that the man on the burning building's stairs stays the guard as he is, with the visor and no mask.
+**Open to the player's overturn:** the helmet over his ears and neck, and no strip of forehead above the visor; hands that show below his sleeves as he stands; that he raises, reaches and holds with whichever hand can be seen; eight pictures for holding somebody, where two would save 172 KiB; and that the man on the burning building's stairs stays the guard as he is, with the visor and no mask.
 
 **Evidence:** `docs/evidence/quiet-puffin-blender-guard-2026-12-14/`.

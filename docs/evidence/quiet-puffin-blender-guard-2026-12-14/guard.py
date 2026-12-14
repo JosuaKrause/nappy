@@ -16,8 +16,8 @@ renders the western views as well, and the report then says how many pixels diff
 For every picture it writes `<name>_<view>_<frame>.png`, the game's picture, and
 `<name>_<view>_<frame>@6x.png`, the same render at six times the size, which the game never shows.
 `report.json` has the canvases, the anchors and what the checks measured. It stops when a standing foot leaves
-the ground, when more than a pixel of a leg comes through the coat, or when a pixel of his face or his helmet
-changes from one picture of a gait to the next in a view.
+the ground, when a leg comes through the coat at all, or when a pixel of his face or his helmet changes from
+one picture of a gait to the next in a view.
 """
 
 import argparse
@@ -39,7 +39,8 @@ from policeman import AROUND, ROUND, SIGNED, Gait, Surface, curve, lay, painted,
 
 # ---------------------------------------------------------------- his colors ---
 
-# The game's colors of him (`art/checkpoints/guard_*.svg`).
+# The game's colors of him (`art/checkpoints/guard_*.svg`), but for the shade under his visor and his nose, which
+# are the modelled policeman's: today's guard has neither.
 COAT, SKIRT, STRIPE = "5f6b47", "4a5438", "858a70"
 HELMET, VISOR, CLOSING, SEAM = "46513d", "394237", "394237", "46513d"
 SKIN, LINE, BOOT = "d9a878", "3b2d32", "221f28"
@@ -65,7 +66,7 @@ POSES = {
         "hips": 0.975,
         "feet": 3.7,
         "lean": 1.0,
-        "L": {"leg": planted(4.6), "upper": (0.9, 0.5, 0.65), "fore": (0.8, 0.2, 1.0), "palm": True},
+        "L": {"leg": planted(4.6), "upper": (0.9, 0.5, 0.65), "fore": (0.8, 0.2, 1.0), "lift": 2.5, "palm": True},
         "R": {"leg": planted(1.6), "upper": (-0.12, 0.3, -1.0), "fore": (0.25, 0.0, -1.0)},
     },
     "lunging": {
@@ -98,12 +99,13 @@ OTHER_HAND = {
     "leading": ("side_west", "front_diagonal_west", "back_diagonal_west"),
 }
 # Where the arm that says what he is about to do goes otherwise in a view, so that the hand stands clear of him:
-# seen from the side the palm goes straight at her, off his face; seen from the front the arm goes up beside his
+# seen from the side his shoulders turn with it, so that the palm is up beside his helmet and ahead of the visor; seen from the front the arm goes up beside his
 # helmet and not at the viewer, who would see it short; and from the front and from behind he reaches out wider.
 ARMS = {
-    ("alert", "side"): {"upper": (1.0, -0.1, 0.5), "fore": (1.0, -0.1, 0.75)},
+    ("alert", "side"): {"turn": -40.0, "upper": (0.9, 0.0, 0.65), "fore": (0.3, 0.0, 1.0)},
+    ("alert", "back_diagonal"): {"upper": (0.6, 0.6, 0.9), "fore": (0.5, 0.15, 1.1)},
     ("alert", "front"): {"upper": (0.3, 0.75, 0.75), "fore": (0.15, 0.3, 1.2)},
-    ("alert", "back"): {"upper": (0.5, 0.6, 0.7), "fore": (0.3, 0.2, 1.1)},
+    ("alert", "back"): {"lift": 1.0, "upper": (0.5, 0.6, 0.7), "fore": (0.3, 0.2, 1.1)},
     ("lunging", "front"): {"upper": (0.75, 0.85, 0.0), "fore": (0.9, 0.75, -0.1)},
     ("lunging", "back"): {"upper": (0.75, 0.75, -0.1), "fore": (1.0, 0.7, 0.0)},
 }
@@ -117,7 +119,8 @@ def in_hand(name, pose, view):
 def posed(name, view):
     pose = POSES[name]
     arm = "R" if name == "lunging" else "L"
-    pose = pose | {arm: pose[arm] | ARMS.get((name, view.removesuffix("_west")), {})}
+    other = ARMS.get((name, view.removesuffix("_west")), {})
+    pose = pose | {arm: pose[arm] | other, "shoulder_turn": other.get("turn", pose.get("shoulder_turn", 0.0))}
     return in_hand(name, pose, view)
 
 
@@ -143,7 +146,7 @@ def taking_hold(stance, view):
 
 # Height, how far the coat reaches ahead and behind, and to each side: straighter than the policeman's tunic.
 HEM, COAT_TOP, SKIRT_TOP = man.HEM, man.COAT_TOP, 18.6
-BODY = curve([(HEM, 4.9, -4.7, 6.6), (15.6, 4.6, -4.4, 6.2), (18.4, 4.5, -4.2, 6.0), (20.4, 4.6, -4.1, 6.1), (22.6, 4.8, -4.3, 6.6), (24.6, 4.4, -4.2, 6.7), (26.0, 3.5, -3.6, 5.3), (26.9, 2.7, -3.0, 3.5), (COAT_TOP, 2.3, -2.6, 2.6)])
+BODY = curve([(HEM, 4.9, -4.7, 6.6), (15.6, 4.6, -4.7, 6.2), (18.4, 4.5, -4.5, 6.0), (20.4, 4.6, -4.1, 6.1), (22.6, 4.8, -4.3, 6.6), (24.6, 4.4, -4.2, 6.7), (26.0, 3.5, -3.6, 5.3), (26.9, 2.7, -3.0, 3.5), (COAT_TOP, 2.3, -2.6, 2.6)])
 
 
 def coat():
@@ -270,6 +273,22 @@ def his_head(figure, group):
 HEAD_OF = man.head_of
 
 
+def on_his_coat(figure, group):
+    """How much of his coat a leg that comes through it spoils, in pixels of the game's picture.
+
+    That is every place where a leg shows with the coat both over and under it, and the dark line that
+    `policeman.picture()` draws round such a place, which is most of what is seen of a small one.
+    """
+    coated = group == figure.groups.index("coat") + 1
+    legs = np.isin(group, [figure.groups.index(f"leg.{name}") + 1 for name in "LR"])
+    hole = legs & np.logical_or.accumulate(coated[::-1])[::-1] & np.logical_or.accumulate(coated)
+    spoiled = hole.copy()
+    if hole.any():
+        for dy, dx in man.round_about(man.FOLD / 2.0):
+            spoiled |= man.moved(hole, dy, dx) & (group > 0)
+    return float(spoiled.sum()) / man.SCALE**2
+
+
 def surfaces(far):
     made = [coat(), head(), helmet(), visor()]
     for name in "LR":
@@ -278,9 +297,12 @@ def surfaces(far):
 
 
 def stand(pose):
-    """The policeman's joints without his baton."""
+    """The policeman's joints without his baton, a shoulder carried up with the arm it lifts."""
     stance = man.stand(pose)
     del stance["baton"]
+    for name in "LR":
+        arm, lift = stance[name], np.array((0.0, 0.0, up(pose[name].get("lift", 0.0))))
+        stance[name] = arm | {"root": arm["root"] + 0.5 * lift} | {joint: arm[joint] + lift for joint in ("shoulder", "elbow", "hand")}
     return stance
 
 
@@ -338,7 +360,7 @@ def main():
     out = options.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    man.surfaces, man.head_of = surfaces, his_head
+    man.surfaces, man.head_of, man.through_the_jacket = surfaces, his_head, on_his_coat
     men = {far: man.Man(far) for far in "LR-"}
     scene = man.set_up()
     report = {"pitch": man.PITCH, "canvas": {}, "anchor": {}, "through the coat": {}, "the head changes": {}, "gaits": {}, "pixels a mirrored picture gets wrong": {}}
@@ -374,8 +396,9 @@ def main():
                 if view in EAST:
                     man.save(out / f"{name}_{view}_{frame}.png", pictures[-1])
                     man.save(out / f"{name}_{view}_{frame}@{man.LARGE}x.png", man.reduced(pixels, man.SCALE // man.LARGE))
-            if worst > 1.0:
-                raise SystemExit(f"{name}, {view}: {worst:.2f} px of a leg through the coat")
+            if worst > 0.0:
+                raise SystemExit(f"{name}, {view}: a leg comes through the coat and spoils {worst:.2f} px of it")
+            report["through the coat"].setdefault(name, {})[view] = round(worst, 2)
             if name in GAITS:
                 off, counted = man.changes_of(pictures, heads, anchor, [stance["eye"] for stance in each])
                 print(f"{name}, {view}: his face and helmet change by at most {off:.1f} of 255 over {counted} pixels")
@@ -389,8 +412,7 @@ def main():
                 continue
             kept[name, view] = pictures
             report["canvas"].setdefault(name, {})[view], report["anchor"].setdefault(name, {})[view] = canvas, anchor
-            report["through the coat"].setdefault(name, {})[view] = round(worst, 2)
-            print(f"{name}, {view}: canvas {canvas}, anchor {anchor}, at most {worst:.2f} px of a leg through the coat")
+            print(f"{name}, {view}: canvas {canvas}, anchor {anchor}, no leg through the coat")
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
 
 
