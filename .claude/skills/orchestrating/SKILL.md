@@ -110,13 +110,15 @@ need no strong model.
 **In Claude Code, drawing is Opus's** (PLAYTEST-123 8), since the result is judged by eye and a
 weaker first pass costs the player a review round; Codex has its own model hierarchy and keeps its
 own tiering for art (woolly-finch 27). In Codex, pick the subagent tier by the task's remaining
-difficulty: see `references/codex-models.md`. **Generating a raster is Codex's alone**: Claude Code
-has no image generator (**illustrated-png**, its opening rules), so a brief whose work includes
-generating an illustrated PNG, a comic transfer included, goes to a Codex agent (which writes as
-`codex-coder`); the drawing rule above covers SVG and the review sheets. While Codex support is
-frozen (inbox #901 in freckled-moose), such a brief waits for Codex to come back, and the player is
-told. Installing, registering, rebaking and checking PNGs that already exist stays open to either
-host.
+difficulty: see `references/codex-models.md`. **A raster made by an image generator is
+Codex's alone**: Claude Code has no image generator (**illustrated-png**, its opening rules), so a
+brief whose work includes generating an illustrated PNG, a comic transfer included, goes to a Codex
+agent (which writes as `codex-coder`). While Codex support is frozen (inbox #901 in freckled-moose),
+such a brief waits for Codex to come back, and the player is told. **A raster rendered from a Blender
+model by a committed script is Claude Code's to make** and waits for nothing (**illustrated-png**,
+"Rendered from a model"): it is drawing, so the rule above gives it to Opus, as it does SVG and the
+review sheets. Installing, registering, rebaking and checking PNGs that already exist stays open to
+either host.
 
 **The two measuring rows differ by whether the task ends in a conclusion** (inbox #900 in
 freckled-moose): Haiku fills a fixed table with the numbers Sonnet gets, and Sonnet reads more out
