@@ -1,125 +1,172 @@
 # golden-magpie: the mother and her stroller modelled in Blender, beside today's
 
 Evidence for the first item of the queue entry golden-magpie, a trial: the mother and her stroller
-modelled in Blender beside today's drawings. Nothing here is in the game, in `art/` or on an atlas page.
-**The trial is not finished**: the folder holds the pair standing in the five views and one clip of them
-turning and walking. The run is not shown on this model, and `run.json` is not fitted to it.
+modelled in Blender, standing, walking and running in all eight directions beside today's drawings.
+Nothing here is in the game, in `art/` or on an atlas page.
 
-- `figure.png`: today's pair and the modelled one standing in the five views, large and at the size on
-  screen, and her outline laid over today's.
-- `turning.gif`: both pairs turning once round through the eight directions, then walking east,
-  south-east, south, north-east and north at the game's 92 pixels a second, enlarged twice, the modelled one
-  at 1.7 cycles (two steps each) a second. The ground is plain with the corners of the paving's slabs on it,
-  which keeps the file small.
-- `proportions.json`: the numbers behind the table below.
+**Claim.** One model gives every picture the game draws of the pair: the same woman and the same
+stroller from every side, both hands on the bar in every picture, in today's colors, lines and few flat
+steps of color. **Limits.** The clips are put together from the pictures and not captured from a run. The
+father and the pictures of her carrying the baby are not modelled, though the father can be a second
+`Dress` on the same figure.
+
+## What is in the folder
+
+- `head-and-arms.png`: her face, hair and arms close up, today's above and the new model's below.
+- `standing.png`: both pairs standing in the eight directions, large and at the size on screen.
+- `walk-straight.webp`, `walk-diagonal.webp`, `run-straight.webp`, `run-diagonal.webp`: both pairs moving
+  at the game's speed in all eight directions, enlarged twice with hard pixels. The view follows them.
+  `walk-on-screen-*.webp` and `run-on-screen-*.webp` are the same at the size on screen.
+- `turning.gif`: both pairs turning once round on the spot through the eight directions.
+- `sheet-walk.png`, `sheet-run.png`, `sheet-stroller.png`: every picture, labelled, beside today's.
+- `street.png`: both pairs among today's walkers, the modelled pedestrian and the modelled car.
+- `frames-mother.png`, `frames-stroller.png`: the pictures themselves at the game's size, a row a view.
+  Hers has her standing, then eight of the walk and eight of the run.
+- `proportions.json`: the numbers behind the table of proportions below.
 - `figure.py`: her shapes and the marks on them. `mother.py`: how she stands, the stroller, the camera and
   the lines. `stand.json`, `walk.json`, `run.json`: the poses. `compose.py`: the reduction to the game's
-  size, the sheet and the clip.
-- `superseded/`: earlier looks as they were shown, unchanged.
+  size, the sheets and the clips.
+
+The clips are animated WebP, since a GIF of them, with the whole ground moving, is four times as large.
+The paving in them is the game's in three of its colors, to keep them small. Each repeats without a jump
+after whole tiles and whole cycles, for which today's pair is paced within 3 in 100 of the game's and the
+new one within 1 in 100 of its own rate.
+
+## Making it again
 
 Source revision: today's pictures and the paving are the ones at
 `f902ef52c2c7efd85da11acd293d0a7273896fd5`; the scripts are the ones beside this file, reachable through
-`refs/pull/2208/head`. "Before" in the table is the model at
-`944856a9be23bf33e0ea8ef482c7794a0ef9b8f6`. Blender 5.2.5 LTS, with no window. From the repository root,
-with `$SCRATCH` a fresh folder:
+`refs/pull/2208/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh
+folder:
 
 ```sh
 HERE=docs/evidence/golden-magpie-blender-mother-2026-12-13
-blender --background --factory-startup --python-exit-code 1 --python $HERE/mother.py -- \
-    --gait stand --gait walk --out "$SCRATCH/renders"
-uv run python $HERE/compose.py --look --renders "$SCRATCH/renders" --out "$SCRATCH/pictures"
+tools/svg-preview.sh --out "$SCRATCH/walkers" --scale 1 art/crowd/walker_*.svg
+blender --background --factory-startup --python-exit-code 1 --python $HERE/mother.py -- --out "$SCRATCH/renders"
+uv run python $HERE/compose.py --renders "$SCRATCH/renders" --svg "$SCRATCH/walkers" --out "$SCRATCH/pictures"
 ```
 
-`--before DIR` adds an earlier model's renders to `proportions.json`. Two runs write the same bytes.
+Two runs into empty folders write the same bytes. `mother.py --blend FILE` also saves the
+scene, which is over 4 MB and is not kept here; rendered from it a picture has no lines, which the script draws. `street.png` also reads the pictures of the modelled car
+and pedestrian from their own evidence folders (`--evidence` says where those are).
+
+## What the player has said of these pictures, and how the model answers
+
+- The arms of today's are too long, and the legs bend twice (PLAYTEST-42): shoulder to hand is 0.32 of her
+  height; each leg has one knee and each arm one elbow.
+- The arms of the model before were too long, so that they seemed to sag: they were 0.40 of her height. Now
+  they run to the bar with the elbow bent 58 degrees standing, 61 to 75 walking and 70 to 83 running.
+- The hands connect with the stroller (PLAYTEST-65): the middle of each hand is 0.0 pixels off the bar in
+  every picture and direction, and `mother.py` stops at half a pixel.
+- Feet and wheels at one height (PLAYTEST-65): from the side the near wheels stand about 2 pixels under the
+  row of her shoes. They are nearer to a camera that looks down; only wheels as close together as her feet
+  would stand in her row.
+- Each leg in front in turn (PLAYTEST-65): the second half of either cycle is the first with the legs
+  exchanged.
+- The canopy is open toward the handle, and the wheels point the way she walks (PLAYTEST-65): the stroller is
+  one solid thing that is turned as a whole.
+- The handle hidden from the south (minty-hedgehog): not so here. The bar and her hands on it show above the
+  hood, because the bar is one solid piece and the hands hold it. The player has seen it so in the turning
+  clip of the model before and said that the turning looks good.
+- She is the illustrated mother, with her grace (inbox #2214 in woolly-lemur): her outline shares 81 to 89 in
+  100 of today's. Her hair is parted over her left eye and longer over her right cheek, and she has a nose in
+  profile. She wears jeans with worn thighs, a side seam and a turned-up cuff, and looks down at the baby.
+- 1.7 walking cycles a second in every direction (inbox #2214 in woolly-lemur).
+- A run of her own with the hands on the stroller (inbox #2204 in bouncy-hedgehog): below.
 
 ## One scene, one camera
 
-- **The stroller is one solid thing.** It has one handle, one frame and one tub, and a direction is the
-  whole of it turned by a multiple of 45 degrees. `mother.py` measures the handle and both side tubes in the
-  scene in all eight directions and stops when a length differs from the first: the handle is 18.0 long
-  across its two bends and each tube 18.4, in every one.
-- **She and the stroller stand in one scene before one camera**, and are written as two pictures, as the
-  game draws them. Nothing of either is placed, stretched or hidden by view.
-- **The camera looks down 25 degrees.** At 20 the hood hides the bar and her hands when she walks south. At
-  30 her face is bowed under her hair, and from the side her far arm stands clear of the near one like a
-  rung. At 25 the bar, both hands and her face are seen from the front, and the baby from the back
-  diagonals. The modelled car and pedestrian of the two trials before are seen from 40.
-- **Her hands lie on the bar by her arms alone**: 4 pixels either side of its middle, the same fist in
-  every direction and frame. The elbows are bent 92 degrees standing and 93 to 102 walking. Where a hand
-  closes round the bar it is in front of it, so the stroller's picture has a gap there in the views where
-  the game draws the stroller over her.
-- **Her height in the scene makes up for the camera**: a height is drawn at 0.91 of itself, and she is as
-  much taller, so that she stands 46 pixels high on the picture like today's. It is the same in every view.
+- **The stroller is one solid thing.** A direction is the whole of it turned by a multiple of 45 degrees.
+  `mother.py` measures the handle and both side tubes in all eight directions and stops when a length differs.
+- **She and the stroller stand in one scene before one camera** that looks down 25 degrees, and are written
+  as two pictures, as the game draws them. Where a hand closes round the bar it is in front of it, so the
+  stroller's picture has a gap there in the views where the game draws the stroller over her.
+- **She has eight views and nothing of her is mirrored**, because her haircut is one-sided and the light on
+  her comes from one side. The arm and the leg away from the camera are the darker ones.
+- **The stroller has five views and is mirrored to the west.** It and the baby are the same on both sides and
+  its light comes from the front. `mother.py` renders it to the west too: at the game's size it differs from
+  the mirrored picture by at most 1.2 of 255.
+- **The tub hangs low on plain wheels**, as today's does. It rests on a dark block over each axle, and the
+  wheels stand 12.8 pixels apart under a tub 20.8 wide.
 
-`mother.py` also stops when a hand is half a pixel off the bar, a standing foot leaves its spot on the
-ground she covers, her shoulders are behind her hips, the cover stands above the tub's rim, or a picture
-runs over its canvas. Over the walk the hands are 0.0 off and the feet slide 0.0 over that ground.
+## The walk and the run
+
+| | Cycles a second | Ground a cycle | A standing foot slides, a step: east | diagonals | north, south |
+|---|---|---|---|---|---|
+| Walk, 92 pixels a second | 1.7 | 54 | 2.0 | 11.7 | 16.5 |
+| Run, 168 pixels a second | 2.2 | 76 | 0.0 | 9.7 | 13.8 |
+
+A cycle is two steps. Today's pictures take 1.3 cycles a second walking and 2.4 running. The camera sees a
+step away from it at 0.42 of its length, while the game's ground is as long north as it is east, so no step
+she can take closes the rest of the slide.
+
+The run is posed by hand. She leans 11 degrees, against 6 in the walk, her hands stay on the bar, and for 3
+parts in 8 of every step neither foot is down; pictures 4 and 8 show that. The hem of her coat goes with her
+thighs, and no leg comes through it. Her hair keeps its shape.
+
+**The wheels** turn in four pictures for half a turn. At the size on screen this hardly reads from the side
+and the diagonals and not at all from the front and the back. In the clips, which show fewer
+pictures a second than the game, the spokes can seem to turn backwards.
 
 ## Where the stroller stands before her
 
-It goes round her on a circle of 28 pixels on the ground, which the camera sees as an ellipse. The table
-has the offset of the drawn stroller from her feet, x to the right and y down, west mirrored. Today's are
-what `Stroller.pram_draw_offset()` gives in the middle of each direction. Today's offset places the bottom
-middle of the stroller's picture, and this one the ground under the middle between its wheels.
+It goes round her on a circle of 28 pixels on the ground, which the camera sees as an ellipse. The table has
+the offset of the drawn stroller from her feet, x to the right and y down; west has the x reversed. Today's
+are what `Stroller.pram_draw_offset()` gives in the middle of each direction, and place the bottom middle of
+the stroller's picture. The new ones place the ground under the middle between its wheels.
 
 | | East | South-east | South | North-east | North |
 |---|---|---|---|---|---|
 | Today | 24, 0 | 17, 4.5 | 0, 6.3 | 17, -6.4 | 0, -11.9 |
 | This model | 28, 0 | 20, 8 | 0, 12 | 20, -8 | 0, -12 |
 
-What is left over from whole pixels is in the stroller's picture, so that the bar meets her hands. Only the
-drawing needs these numbers: the stroller's body stands 14 pixels ahead of her, apart from the drawn offset,
-and stays there. Its shadow and the baby's cue go with the drawn offset.
+## What it would cost in the game
 
-**From one direction to the next.** Today the way she faces turns at 12 radians a second, an eighth of a
-turn in 0.07 seconds. The picture changes at once, 27.5 degrees past the middle of the direction shown, and
-the stroller's offset follows the facing without a step, so between two directions the handle leaves her
-hands for a few frames. It also does when she walks on a heading between two of the eight. The clip shows
-the modelled stroller's offset changing with the picture, so that the bar stays in her hands. That is a
-change to how the game places it, and not part of this trial.
+| | Today | New |
+|---|---|---|
+| Her pictures, pushing | 15: three poses in five views | 136: standing, eight walking and eight running, in eight views |
+| Her canvas and the pixel her feet stand on: side | 26 by 46; 13, 46 | 34 by 49; 17, 47 |
+| Diagonals | 26 by 46; 13, 46 | 28 by 53; 14, 48 |
+| Front and back | 24 by 46; 12, 46 | 16 by 54; 8, 48 |
+| Stroller's pictures | 5, drawn 7/6 as large | 5, or 20 with turning wheels, drawn as they are |
+| Stroller's canvas and ground pixel: side | 36 by 30; 18, 30 | 34 by 36; 19, 32 |
+| Front diagonal | 36 by 30; 18, 30 | 36 by 40; 20, 33 |
+| Front | 30 by 30; 15, 30 | 24 by 39; 12, 34 |
+| Back diagonal | 36 by 30; 18, 30 | 36 by 39; 20, 33 |
+| Back | 30 by 30; 15, 30 | 24 by 38; 12, 32 |
+| Her atlas page, with today's 15 carrying pictures | 168 by 242, 158 KiB in memory | 662 by 380, 982 KiB |
+| The stroller's page | 104 by 66, 26 KiB | 78 by 123, 37 KiB; 142 by 206, 114 KiB with turning wheels |
 
-In the side view the near wheels stand 4 pixels lower on the screen than the middle of the stroller's
-ground, since they are nearer to the camera, and the far ones show under the tub. Today all stand on the
-row of her feet.
+The pages are what the game's own packer (`AtlasLibrary.plan()`) makes of these sizes, at four bytes a pixel.
+A run loads the page of one parent.
 
-## Where the model follows the drawing and where it does not
-
-- **Her coat, sleeves, jeans, shoes and hair are each one surface** laid over her joints anew for every
-  frame. The coat lies outside both thighs, so no leg comes through it.
-- **Her head is turned to the baby**, 15 degrees down standing and 16 walking, shared between her lean, her
-  neck and her head. The baby's face is 39 to 40 degrees down from her eyes, which are low under their lids.
-- **Her hair is a little tousled**: it swells in waves, and a few loose locks stand off the bob. The fringe
-  sits higher than on the model before, since the camera is steeper on her than it was.
-- **Her hip joint is at 24 pixels of her 46**, under the coat, where a person's is. The longer leg takes the
-  longer step without a wider angle.
-- **The jeans' marks are painted on the cloth**: a worn thigh and knee, a side seam, creases behind the
-  knee and over the ankle, and a turned-up cuff. They are flat and keep their place on the leg. There is no
-  back pocket, since the coat covers it.
-- **The stroller is built as a real one**, where the drawing has no frame: the tub rests on four posts in a
-  frame of tubes, its rim is level, and air shows between the tub and the wheels.
+**What the game needs to take them:** eight views of her in place of five and a mirror, the run's pictures
+when she runs, and the stroller placed by the offset of the view that is drawn, in place of the formula that
+follows her facing smoothly, or the bar leaves her hands between two directions. Only the drawing needs these
+offsets: the stroller's body stands 14 pixels ahead of her and stays there.
 
 ## Her proportions, standing
 
-Each as a share of her height, measured on the pictures: today's / the model before / this one.
+Each as a share of her height, measured on the pictures: today's / this model.
 
 | | Side | Front diagonal | Front | Back diagonal | Back |
 |---|---|---|---|---|---|
-| Head | 0.20 / 0.22 / 0.23 | 0.22 / 0.22 / 0.24 | 0.22 / 0.21 / 0.22 | 0.20 / 0.22 / 0.23 | 0.20 / 0.22 / 0.24 |
-| Shoulders | 0.22 / 0.21 / 0.20 | 0.29 / 0.23 / 0.23 | 0.31 / 0.27 / 0.27 | 0.22 / 0.22 / 0.22 | 0.29 / 0.27 / 0.27 |
-| Waist | 0.16 / 0.18 / 0.19 | 0.22 / 0.21 / 0.19 | 0.24 / 0.23 / 0.24 | 0.20 / 0.18 / 0.17 | 0.20 / 0.18 / 0.19 |
-| Hem | 0.22 / 0.24 / 0.24 | 0.27 / 0.28 / 0.27 | 0.29 / 0.29 / 0.29 | 0.27 / 0.27 / 0.27 | 0.29 / 0.29 / 0.28 |
-| Coat length | 0.44 / 0.44 / 0.46 | 0.42 / 0.42 / 0.43 | 0.42 / 0.43 / 0.44 | 0.44 / 0.43 / 0.45 | 0.44 / 0.43 / 0.44 |
-| Both legs at the knee | 0.11 / 0.11 / 0.10 | 0.16 / 0.16 / 0.14 | 0.16 / 0.17 / 0.16 | 0.16 / 0.16 / 0.15 | 0.16 / 0.16 / 0.16 |
-| Both legs at the ankle | 0.11 / 0.10 / 0.10 | 0.13 / 0.15 / 0.13 | 0.16 / 0.16 / 0.15 | 0.16 / 0.15 / 0.13 | 0.16 / 0.16 / 0.16 |
-| Hands above the ground | 0.55 / 0.54 / 0.54 | 0.54 / 0.52 / 0.49 | 0.54 / 0.51 / 0.46 | 0.55 / 0.57 / 0.58 | hidden / hidden / hidden |
-| Of the two outlines, shared with today's | 0.82 / 0.81 | 0.85 / 0.84 | 0.92 / 0.90 | 0.85 / 0.83 | 0.89 / 0.86 |
+| Head | 0.20 / 0.24 | 0.22 / 0.25 | 0.22 / 0.23 | 0.20 / 0.24 | 0.20 / 0.24 |
+| Shoulders | 0.22 / 0.20 | 0.29 / 0.24 | 0.31 / 0.27 | 0.22 / 0.22 | 0.29 / 0.27 |
+| Waist | 0.16 / 0.19 | 0.22 / 0.18 | 0.24 / 0.24 | 0.20 / 0.18 | 0.20 / 0.19 |
+| Hem | 0.22 / 0.24 | 0.27 / 0.27 | 0.29 / 0.29 | 0.27 / 0.27 | 0.29 / 0.28 |
+| Coat length | 0.44 / 0.45 | 0.42 / 0.42 | 0.42 / 0.43 | 0.44 / 0.44 | 0.44 / 0.44 |
+| Both legs at the knee | 0.11 / 0.10 | 0.16 / 0.14 | 0.16 / 0.16 | 0.16 / 0.15 | 0.16 / 0.16 |
+| Both legs at the ankle | 0.11 / 0.10 | 0.13 / 0.13 | 0.16 / 0.15 | 0.16 / 0.13 | 0.16 / 0.16 |
+| Hands above the ground | 0.55 / 0.53 | 0.54 / 0.48 | 0.54 / 0.46 | 0.55 / 0.57 | hidden |
+| Of the two outlines, shared | 0.81 | 0.84 | 0.89 | 0.81 | 0.85 |
 
-The shoulders are measured across both arms, the waist is the coat's narrowest place between the hands and
-the hem, and the legs are measured across the two.
+## Where the model leaves the drawing, and what was hard
 
-## The walk
-
-A cycle is 50.2 of the model's pixels, a step a little over half her height. At 1.7 cycles a second a
-standing foot slides 2 pixels a step walking east, 12 in the diagonals and 16 to 17 north and south. The
-camera sees a step away from it at 0.42 of its length, while the game's ground is as long north as it is
-east, so no step she can take closes the rest.
+- Her head is turned to the baby, 15 degrees down standing, 16 walking and 21 running, shared between her
+  lean, her neck and her head; the eyes do the rest. Today's looks ahead.
+- She holds a bar across, where today's stroller has a bent arm. The tub has a level rim, and the baby lies
+  under the hood with its face to her.
+- A one-sided haircut is what a mirrored picture cannot carry, and it is why she has eight views.
+- The camera that shows the bar and her face from the front also draws the near wheels lower than her feet,
+  and shortens every step to the north and south. Both are measured above and neither can be modelled away.

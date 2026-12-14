@@ -3,8 +3,8 @@
     uv run python compose.py --renders DIR --svg DIR --out DIR
 
 Run from the repository root. `--renders` holds what `mother.py` wrote, `--svg` today's walkers as
-`tools/svg-preview.sh --scale 1` writes them. Every scene is put together at two pixels for each pixel of a picture, which is the size
-on screen (the camera's zoom).
+`tools/svg-preview.sh --scale 1` writes them. Every scene is put together at two pixels for each pixel of
+a picture, which is the size on screen (the camera's zoom).
 """
 
 import argparse
@@ -263,14 +263,14 @@ def save_gif(path, frames, ms, colors):
 SPEED = {"walk": WALK_SPEED, "run": RUN_SPEED}
 # How much of the sidewalk a clip shows round the pair, and where on it she stands.
 PIECES = {
-    "east": ((72, 58), (22, 51)),
-    "west": ((72, 58), (50, 51)),
-    "south": ((32, 70), (16, 50)),
-    "north": ((32, 70), (16, 62)),
-    "south-east": ((58, 70), (19, 51)),
-    "south-west": ((58, 70), (39, 51)),
-    "north-east": ((58, 70), (19, 62)),
-    "north-west": ((58, 70), (39, 62)),
+    "east": ((72, 56), (22, 50)),
+    "west": ((72, 56), (50, 50)),
+    "south": ((32, 66), (16, 48)),
+    "north": ((32, 66), (16, 60)),
+    "south-east": ((56, 66), (19, 48)),
+    "south-west": ((56, 66), (37, 48)),
+    "north-east": ((56, 66), (19, 60)),
+    "north-west": ((56, 66), (37, 60)),
 }
 # A clip that follows the pair repeats after whole tiles of the paving and whole cycles of both pairs: the
 # tiles passed along the streets and, in a diagonal, along each axis, then today's cycles and the new ones.
@@ -383,13 +383,12 @@ def turning(path, pairs, times=2):
 def clips(out, today, modelled):
     """Both pairs walking and running in all eight directions, at the size on screen and enlarged."""
     words = {"walk": "Walking at 92 pixels a second", "run": "Running at 168 pixels a second"}
-    halves = (("east", "south-east", "south", "north"), ("west", "south-west", "north-west", "north-east"))
+    halves = {"straight": ("east", "west", "south", "north"), "diagonal": ("south-east", "south-west", "north-east", "north-west")}
     for gait, word in words.items():
-        for half in halves:
+        for name, half in halves.items():
             rows = [[(pair, d) for d in half] for pair in (today, modelled)]
-            following(out / f"{gait}-{'-'.join(half[::3])}.gif", rows, gait, 2, f"{word}, enlarged twice", 90)
-        rows = [[(pair, d) for d in halves[0] + halves[1]] for pair in (today, modelled)]
-        following(out / f"{gait}-on-screen.gif", rows, gait, 1, f"{word}, at the size on screen", 100)
+            following(out / f"{gait}-{name}.webp", rows, gait, 2, f"{word}, enlarged twice", 90)
+            following(out / f"{gait}-on-screen-{name}.webp", rows, gait, 1, f"{word}, on screen", 90)
 
 
 # ---------------------------------------------------------------- the stills ---
@@ -613,7 +612,7 @@ def frames_sheet(path, gait, today, modelled):
         stride = modelled.cycle(direction, gait) / 8.0
         for i in range(8):
             x = modelled_at + i * (72 * ZOOM * times + gap)
-            small(pen, (x, y), f"{i + 1}: {'lighter' if i < 4 else 'darker'} leg, {LEGS[gait][i % 4]}")
+            small(pen, (x, y), f"{i + 1}: {'right' if i < 4 else 'left'} leg, {LEGS[gait][i % 4]}")
             made = cell(modelled, direction, gait, i * stride).convert("RGB")
             page.paste(made.resize((made.width * times, made.height * times), HARD), (x, y + 18))
         y += 18 + high * ZOOM * times + 14
@@ -695,7 +694,7 @@ def street_still(path, today, modelled, svg, evidence):
     ]
     for (_picture, _anchor), foot, _mirrored in things:
         oval(scene, foot, (7.0, 2.8))
-    pairs = [(today, "east", (34, 60)), (modelled, "east", (212, 58)), (today, "south-east", (58, 100)), (modelled, "south-east", (176, 98))]
+    pairs = [(today, "east", (34, 60)), (modelled, "east", (212, 58)), (today, "south-east", (58, 112)), (modelled, "south-east", (184, 110))]
     drawn = [(foot[1], lambda a=a: stand(scene, a[0][0], a[1], a[0][1], a[2])) for a in things for foot in (a[1],)]
     drawn += [(at[1], lambda p=p, d=d, at=at: p.draw(scene, at, d, "walk", None)) for p, d, at in pairs]
     for _y, draw in sorted(drawn, key=lambda each: each[0]):
@@ -713,7 +712,7 @@ def street_still(path, today, modelled, svg, evidence):
     writer(16, SOFT)(pen, (margin, 38), "Enlarged twice, and below at the size on screen.")
     page.paste(large.convert("RGB"), (margin, head))
     page.paste(scene.convert("RGB"), (margin, head + large.height + 16))
-    for words, x, y in (("today's", 34, 64), ("today's", 58, 106), ("modelled", 216, 64), ("modelled", 180, 112)):
+    for words, x, y in (("today's", 34, 64), ("today's", 58, 117), ("modelled", 216, 64), ("modelled", 184, 117)):
         at = (margin + x * ZOOM * 2, head + y * ZOOM * 2)
         pen.text(at, words, font=ImageFont.load_default(16), fill="#ffffff", stroke_width=2, stroke_fill=INK, anchor="mt")
     keep(page, path)
