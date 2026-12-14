@@ -43,7 +43,7 @@ Footprint: 13 files, 2.0 MB.
 
 Source revision: today's drawings, the two delivery vehicles, the people, the tiles and the scripts these run are the ones
 at `b3e3e2b5cdadc30facb33504627fc81348741a53`; the two scripts are the ones beside this file, reachable through
-`refs/pull/PULL/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+`refs/pull/2327/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-blender-moving-vans-2026-12-14
@@ -119,7 +119,7 @@ in today's drawing and none here.
 
 - **On the ground the model is 54.5 long, from the bumper to the foot of the ramp, and 33.9 broad**, from one open door to
   the other. The box alone is 27 broad. The game blocks 56 by 48 with round ends, so the model is inside it
-  everywhere but at the corners of the bumper and of the ramp's foot, which stand out by 2 and 1 pixels.
+  everywhere but at the corners of the bumper and of the ramp's foot, which stand out by up to 2 pixels.
 - **The ramp covers the last 11.5 pixels behind the van**, as today's does, 21 broad. She cannot step onto it: it is blocked
   with the rest.
 - **The passage is today's**, since nothing the game blocks changes: 48 pixels between the two, where she needs 28; and 24
@@ -154,7 +154,7 @@ rolls; on a truck they look like a car's and are lighter than anything else down
 - Better: from behind it is one van seen from above, with a load one can make out, and the ramp comes out of its floor.
 - Better: nothing else in the game has a yellow lip over the cab or a ramp. Heading west its outline differs from the
   other four by the ramp, heading north by the doors and the ramp.
-- Worse: heading west the opening is half the size of today's, and the roof takes the upper two fifths of the picture.
+- Worse: heading west the opening is little more than half the size of today's, and the roof takes the upper two fifths of the picture.
 - Worse: the cab is smaller from the side and cannot be seen from behind.
 - Its sage side is close to the sidewalk in lightness, as today's is, since the paint is the same: a contrast of 1.17 by day
   and 1.11 at dusk. The dark line round it, the yellow and the roof carry it.
