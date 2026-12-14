@@ -116,13 +116,18 @@ The ground stays 46 by 26. What stands over it is not the same:
 
 ## Where it is better than today's, and where it is worse
 
-- Better: its shape says what it is. The step from the hood up to the roof is in every heading but straight behind,
-  and neither delivery vehicle has it.
+- Better: its shape says what it is, from the side and in the four diagonals, where the step from the hood up to the roof or
+  the low end shows in the outline. Neither delivery vehicle has it.
 - Better: the open door shows a room, and the door itself standing back along the side.
 - Worse: today's door is a bigger and blacker hole, and reads from further away. The new one is 11 pixels wide and 10 high
   from the side, since the roof takes the upper half of the picture.
-- Worse: by day on the road its paint is close to the asphalt, as today's is; the line round it and the lamps carry it.
-- Straight from behind its shape is nearly the delivery van's, only lower. There the dark paint has to do it.
+- Worse: while it drives, the dark hole of the open door is gone, which is what tells today's from a delivery van. Its
+  shape and its dark paint have to do that until it stands.
+- Its paint is close to the asphalt, as today's is. By day the line round it and the lamps carry it. At dusk they darken
+  too: in `told-apart.png`, going west, the contrast of the side to the road falls from 1.11 to 1.04 and that of the roof
+  from 1.4 to 1.15, so it is harder to see there than by day.
+- Heading south and heading north its outline is a plain box, nearly the delivery van's and 4 and 5 pixels lower. There the
+  dark paint and the height have to do it. The game draws a delivery vehicle heading east only.
 - The dents can be made out in the large render and hardly in the game.
 
 ## Tried and left
