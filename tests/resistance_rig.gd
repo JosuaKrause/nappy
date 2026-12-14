@@ -673,8 +673,11 @@ func _the_way_has_drawn(tile: Vector2i) -> bool:
 ## `seed_value`, on a run whose earlier steps are done and whose alleys are unused, and answers the
 ## director as the day starts: its mark placed and unread, nobody in the world yet. With
 ## `trace_into`, the director is handed a trace that records its lines there, from the day's start.
+## With `region`, the day's wall and doors are the plan a case authored on drawn streets
+## (`RegionPlanner.stand_door()`), handed to the city's streets as the dawn leaves them
+## (`DayStreets.replace_region_plan()`) and before the events plan the day against them.
 func _start_the_day_on(t: TestRunner, day: int, seed_value: int,
-		trace_into: Array[String] = []) -> ResistanceDirector:
+		trace_into: Array[String] = [], region: RegionPlan = null) -> ResistanceDirector:
 	var run: RunState = _run
 	GivenRun.completed_steps(run, _completed_through(2 * (day - 6)))
 	GivenRun.alley_tiles(run, [])
@@ -682,6 +685,8 @@ func _start_the_day_on(t: TestRunner, day: int, seed_value: int,
 	state.reset()
 	state.begin_day(_city.map().plans_by_block(), day)
 	_city.start_day(state, day, _rng(day, "closures", seed_value))
+	if region != null:
+		_city.streets().replace_region_plan(region)
 	RunCity.events(_city).start_day(DaySpec.for_day(day), _rng(day, "events", seed_value), [],
 			_city.map().doorstep_world_position())
 	var director := _director(t)
@@ -692,10 +697,10 @@ func _start_the_day_on(t: TestRunner, day: int, seed_value: int,
 ## Plans `day` on the test city as `_start_the_day_on()` does, and reads the day's mark standing on
 ## it with her screen the view around her: `[director with the task active, the mark's position,
 ## her rig]`. With `view_half`, the view around her is that far either way and not her screen's,
-## for a case that wants everything near her in her view.
+## for a case that wants everything near her in her view. `region` is `_start_the_day_on()`'s.
 func _read_the_mark_on(t: TestRunner, day: int, seed_value: int, trace_into: Array[String] = [],
-		view_half := Vector2.ZERO) -> Array:
-	var director := _start_the_day_on(t, day, seed_value, trace_into)
+		view_half := Vector2.ZERO, region: RegionPlan = null) -> Array:
+	var director := _start_the_day_on(t, day, seed_value, trace_into, region)
 	var mark := director.contact_position()
 	var player := _rig_player(t, mark)
 	director.use_player(player)

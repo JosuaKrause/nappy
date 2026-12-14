@@ -8,9 +8,6 @@
 
 Each suite is read first: a case that is one interaction is drawn in `DrawnStreetMap`; a case that needs the day the generator plans keeps its city, and the header says what the drawn map lacks.
 
-- `tests/test_event_manager_units.gd` (`FAR_ROW_CITY_SEED`, the units along a kept way).
-- `tests/test_resistance_crossing.gd` (`CROSSING_CITY_SEED`, day 9's door planned by the dawn).
-- `tests/test_resistance_reach_narrow.gd` (`CITY_WHERE_THE_NEAREST_MAST_IS_FAR`).
 - `tests/test_events_scheduler.gd` (`_CHOICE_CITY_SEED`).
 - `tests/test_route_rules.gd` (`SEED`).
 - `tests/test_resistance_happenings.gd` (`SEED`).
