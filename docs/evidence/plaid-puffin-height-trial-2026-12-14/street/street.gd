@@ -1,0 +1,167 @@
+extends Node
+## Draws one street of the game several ways and takes pictures of them or measures them.
+##
+##   godot --path . -- --shots DIR --scenes a,b,c        # every way's picture of every scene, and how they differ
+##   godot --path . -- --measure FILE --scene avenue --rounds 5 --frames 300
+##
+## In a browser the page's query gives the same: `?measure=1&scene=avenue&rounds=5&frames=300`; the result
+## is posted to `/result` on the server the page came from.
+##
+## The ways: `sorted` the game's own; `sorted-one` the same with every atlas page on one picture; `shader`
+## and `shader-one`; `depth` in 3D with soft edges, `depth-one`, and `depth-hard` with none; `slices`, the
+## game's with the parts that are drawn wrong cut apart, and `slices-one`.
+
+const WAYS: Array[String] = ["sorted", "sorted-one", "shader", "shader-one", "depth", "depth-one",
+	"depth-hard", "slices", "slices-one"]
+const WARM := 60
+
+var _options := {}
+
+func _ready() -> void:
+	_options = _asked()
+	if _options.has("shots"):
+		await _take_shots()
+	elif _options.has("measure"):
+		await _measure()
+	else:
+		print("nothing asked for: see street.gd")
+	if not OS.has_feature("web"):
+		get_tree().quit()
+
+func _asked() -> Dictionary:
+	var asked := {}
+	if OS.has_feature("web"):
+		var query: String = JavaScriptBridge.eval("location.search.slice(1)")
+		for pair in query.split("&", false):
+			asked[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
+		return asked
+	var words := OS.get_cmdline_user_args()
+	for i in range(0, words.size() - 1, 2):
+		asked[words[i].trim_prefix("--")] = words[i + 1]
+	return asked
+
+static func way_called(name: String) -> Way:
+	match name.trim_suffix("-one"):
+		"sorted":
+			return WaySorted.new()
+		"shader":
+			return WayShader.new()
+		"depth":
+			return WayDepth.new()
+		"depth-hard":
+			var hard := WayDepth.new()
+			hard.soft_edges = false
+			return hard
+	var cut := WaySorted.new()
+	cut.slices = true
+	return cut
+
+func _frames(count: int) -> void:
+	for _i in count:
+		await get_tree().process_frame
+
+func _picture_of(name: String, scene: String) -> Image:
+	var street := SceneData.new(scene, name.ends_with("-one"))
+	var way := way_called(name)
+	add_child(way)
+	way.build(street)
+	street.go_to(float(str(_options.get("at", "0"))))
+	way.follow()
+	await _frames(4)
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	image.convert(Image.FORMAT_RGB8)
+	var shown := Vector2i(street.view.size * 2.0).min(image.get_size())
+	way.free()
+	await _frames(2)
+	return image.get_region(Rect2i(Vector2i.ZERO, shown))
+
+func _take_shots() -> void:
+	var folder := str(_options["shots"])
+	for scene in str(_options["scenes"]).split(","):
+		var first: Image = null
+		for name in WAYS:
+			var image: Image = await _picture_of(name, scene)
+			image.save_png(folder.path_join("%s.%s.png" % [scene, name]))
+			if first == null:
+				first = image
+				continue
+			print("DIFFERS %s %s: %s" % [scene, name, _difference(first, image)])
+
+## How many pixels of the screen differ from the game's way: at all by more than one step, and by so
+## much that another thing is shown there.
+func _difference(one: Image, other: Image) -> String:
+	var little := 0
+	var much := 0
+	for y in one.get_height():
+		for x in one.get_width():
+			var a := one.get_pixel(x, y)
+			var b := other.get_pixel(x, y)
+			var most := maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))) * 255.0
+			if most > 1.5:
+				little += 1
+			if most > 24.0:
+				much += 1
+	return "%d of %d pixels by more than a step, %d by more than 24" % [little,
+			one.get_width() * one.get_height(), much]
+
+func _middle(values: Array[float]) -> float:
+	var ordered := values.duplicate()
+	ordered.sort()
+	return ordered[ordered.size() / 2]
+
+func _measure() -> void:
+	var scene := str(_options.get("scene", "avenue"))
+	var count := int(str(_options.get("frames", "300")))
+	var rounds := int(str(_options.get("rounds", "5")))
+	var names: Array[String] = []
+	names.assign(Array(str(_options.get("ways", ",".join(WAYS))).split(",")))
+	var root := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(root, true)
+	var rows: Array[Dictionary] = []
+	for round_of in rounds:
+		for name in names:
+			var before := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
+			var street := SceneData.new(scene, name.ends_with("-one"))
+			var way := way_called(name)
+			add_child(way)
+			way.build(street)
+			for extra in way.extra_viewports():
+				RenderingServer.viewport_set_measure_render_time(extra, true)
+			await _frames(WARM)
+			var following: Array[float] = []
+			var rendering: Array[float] = []
+			var frame: Array[float] = []
+			var last := Time.get_ticks_usec()
+			for i in count:
+				var started := Time.get_ticks_usec()
+				street.go_to(i / 60.0)
+				var moved := Time.get_ticks_usec()
+				way.follow()
+				following.append((Time.get_ticks_usec() - moved) / 1000.0)
+				await get_tree().process_frame
+				var cpu := RenderingServer.get_frame_setup_time_cpu() \
+						+ RenderingServer.viewport_get_measured_render_time_cpu(root)
+				for extra in way.extra_viewports():
+					cpu += RenderingServer.viewport_get_measured_render_time_cpu(extra)
+				rendering.append(cpu)
+				frame.append((Time.get_ticks_usec() - last) / 1000.0 - (moved - started) / 1000.0)
+				last = Time.get_ticks_usec()
+			rows.append({"way": name, "round": round_of,
+				"draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				"primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+				"follow_ms": _middle(following), "render_cpu_ms": _middle(rendering), "frame_ms": _middle(frame),
+				"texture_mb": (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
+						- before) / 1048576.0,
+				"things": street.things.size()})
+			print("MEASURED ", JSON.stringify(rows[-1]))
+			way.free()
+			street = null
+			await _frames(5)
+	var out := JSON.stringify({"device": RenderingServer.get_video_adapter_name(), "scene": scene, "rows": rows})
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("fetch('/result',{method:'POST',body:%s})" % JSON.stringify(out))
+		return
+	var file := FileAccess.open(str(_options["measure"]), FileAccess.WRITE)
+	file.store_string(out)
+	file.close()
