@@ -43,15 +43,18 @@ class Card extends RefCounted:
 	var row := 0.0
 	var slope := 0.0
 
+	func ground_row() -> float:
+		return row + thing.at.y + piece.at.y + near
+
 	func write(buffer: PackedFloat32Array, at: int, view: Rect2) -> void:
-		var middle := rect.get_center() + thing.at - view.position
+		var middle := rect.get_center() + thing.at + piece.at - view.position
 		buffer[at] = -rect.size.x if piece.mirrored else rect.size.x
 		buffer[at + 3] = middle.x
 		buffer[at + 5] = rect.size.y
 		buffer[at + 7] = -middle.y
 		buffer[at + 9] = -slope * rect.size.y
 		buffer[at + 10] = 1.0
-		buffer[at + 11] = row + thing.at.y - view.position.y + near
+		buffer[at + 11] = row + thing.at.y + piece.at.y - view.position.y + near
 		buffer[at + 12] = piece.tint.r
 		buffer[at + 13] = piece.tint.g
 		buffer[at + 14] = piece.tint.b
@@ -140,7 +143,7 @@ func _card(sorted: Dictionary, thing: SceneData.Thing, piece: SceneData.Piece, i
 	card.source = Rect2(piece.source.position + (rect.position - piece.rect.position) / piece.rect.size * piece.source.size,
 			rect.size / piece.rect.size * piece.source.size)
 	var key := "%s %s %s" % ["car" if piece.rises == "map" else "card", piece.page,
-			"moves" if thing.pace != Vector2.ZERO else "stays"]
+			"moves" if thing.moves() else "stays"]
 	var list: Array[Card] = []
 	(sorted.get_or_add(key, list) as Array[Card]).append(card)
 
@@ -186,7 +189,7 @@ func _hand(material: ShaderMaterial, page: Texture2D) -> void:
 
 func _far_first(batch: Batch) -> void:
 	batch.cards.sort_custom(func(a: Card, b: Card) -> bool:
-		return a.row + a.thing.at.y + a.near < b.row + b.thing.at.y + b.near)
+		return a.ground_row() < b.ground_row())
 
 func follow() -> void:
 	for batch in _batches:
@@ -195,7 +198,5 @@ func follow() -> void:
 				_far_first(batch)
 			batch.write(_street.view)
 	for stand in _shadows:
-		if stand.thing.pace != Vector2.ZERO:
-			stand.position = stand.origin + stand.thing.at
-			if stand.thing.turned_a_picture:
-				stand.queue_redraw()
+		if stand.thing.moves():
+			stand.follow()

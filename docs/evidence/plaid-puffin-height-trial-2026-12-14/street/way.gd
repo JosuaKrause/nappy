@@ -15,7 +15,7 @@ func extra_viewports() -> Array[RID]:
 ## Draws `piece` on `canvas` as the game does, with `origin` the canvas's own place in the world.
 static func lay(canvas: CanvasItem, pages: Dictionary, piece: SceneData.Piece, origin: Vector2) -> void:
 	var page: Texture2D = pages[piece.page]
-	var rect := Rect2(piece.rect.position - origin, piece.rect.size)
+	var rect := Rect2(piece.rect.position + piece.at - origin, piece.rect.size)
 	if not piece.mirrored:
 		canvas.draw_texture_rect_region(page, rect, piece.source, piece.tint)
 		return

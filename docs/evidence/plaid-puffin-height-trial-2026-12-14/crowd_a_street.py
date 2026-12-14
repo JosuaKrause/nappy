@@ -1,9 +1,10 @@
 """Makes a street that `height_census.gd` wrote down a crowded one: 80 people and a car each way.
 
-python3 crowd_a_street.py STREET.json REGIONS.json OUT.json
+python3 crowd_a_street.py STREET.json REGIONS.json OUT.json [FLOCK.json]
 
 The people are copies of the street's own, put at random (the same each time) where there is no building,
-each with its shadow; the cars stand down the avenue, one for each of the eight directions.
+each with its shadow; the cars stand down the avenue, one for each of the eight directions. With
+FLOCK.json, another street, its flock of pigeons is over the avenue as well.
 """
 
 import copy
@@ -35,6 +36,7 @@ def moved(card: dict, dx: float, dy: float) -> dict:
 
 def main() -> None:
     street_file, regions_file, out = sys.argv[1:4]
+    flock_file = sys.argv[4] if len(sys.argv) > 4 else ""
     with open(street_file) as file:
         street = json.load(file)
     with open(regions_file) as file:
@@ -79,6 +81,14 @@ def main() -> None:
             card = {"page": "crowd", "source": source, "rect": rect, "foot": y + south, "rises": "map"}
             cards.append(card | {"mirrored": mirrored} | ({"tint": tint} if layer == "body" else {}))
         copies.append({"kind": "car", "row": y, "cards": cards})
+    if flock_file:
+        with open(flock_file) as file:
+            flocks = [t for t in json.load(file)["things"] if "pigeon" in t["kind"]]
+        rects = [card["rect"] for card in flocks[0]["cards"]]
+        dx = left + wide / 2 - sum(r[0] for r in rects) / len(rects)
+        dy = top + tall / 2 - sum(r[1] for r in rects) / len(rects)
+        birds = [moved(card, dx, dy) for card in flocks[0]["cards"]]
+        copies.append({"kind": flocks[0]["kind"], "row": flocks[0]["row"] + dy, "cards": birds})
     street["things"] += copies
     street["things"].sort(key=lambda thing: thing["row"])
     with open(out, "w") as file:

@@ -51,7 +51,19 @@ class Card extends RefCounted:
 				return minf(foot, at.y + wall)
 			"roof":
 				return at.y + wall
+			"round":
+				return _on_the_round_base(at)
 		return foot
+
+	## The row of a statue or a fountain: what stands in the middle stands at the middle, and the rest
+	## is its round base, as high as `wall`, whose near side stands on the circle's near edge.
+	func _on_the_round_base(at: Vector2) -> float:
+		var across := at.x - rect.get_center().x
+		var over := at.y + wall
+		if absf(across) <= PILLAR and over < foot:
+			return foot
+		var radius := Prop.MONUMENT_FOOTING_RADIUS
+		return minf(over, foot + sqrt(maxf(radius * radius - across * across, 0.0)))
 
 ## One thing the game sorts as a whole: what it is, the row it is sorted at and its place in the tree,
 ## and its cards in the order it draws them.
@@ -146,12 +158,22 @@ class FrontScribe extends FrontDrawer:
 		var list: Array = cards.get_or_add(canvas.get_instance_id(), [])
 		list.append(card)
 
+## How high the statue's lower step and the fountain's rim are, and half the width of what stands in the
+## middle of either, read off their pictures.
+const STATUE_STEP := 6.0
+const FOUNTAIN_RIM := 9.0
+const PILLAR := 10.0
+
 const CAR_WALL := 16.0
 const VAN_WALL := 24.0
 
 var atlas := AtlasLibrary.new()
 var scribe: Scribe
 var fronts: FrontScribe
+## The kinds among what stands on the street that have no card here, so that no count has them, by how
+## many times one was near the view.
+var unread := {}
+var _heard := {}
 var _pages := {}
 var _page_names := {}
 var _car_heights := {}
@@ -202,6 +224,10 @@ func listen_to(entities: Node) -> void:
 				(child as EventInstance).queue_redraw()
 				for slice: Node2D in look.get("_slices") if look is SpreadLook else []:
 					slice.queue_redraw()
+		elif _is_an_events_part(child) and not _heard.has(child.get_instance_id()):
+			# Drawn before its event was made to draw through the scribe, or about to be.
+			_heard[child.get_instance_id()] = true
+			(child as Node2D).queue_redraw()
 
 ## Everything that stands on the street within `view`, in the order the game draws it.
 func things_in(city: City, player: Stroller, view: Rect2) -> Array[Thing]:
@@ -220,7 +246,10 @@ func things_in(city: City, player: Stroller, view: Rect2) -> Array[Thing]:
 		thing.row = node.global_position.y
 		thing.place = place
 		_write_down(thing, node, player)
-		if not thing.cards.is_empty() and thing.box.intersects(view):
+		if thing.cards.is_empty():
+			if not (node is EventInstance or _is_an_events_part(node)):
+				unread[thing.kind] = int(unread.get(thing.kind, 0)) + 1
+		elif thing.box.intersects(view):
 			found.append(thing)
 	if player.get_parent() != entities and found.all(func(t: Thing) -> bool: return t.kind != "her"):
 		push_error("she is not among the entities")
@@ -228,18 +257,34 @@ func things_in(city: City, player: Stroller, view: Rect2) -> Array[Thing]:
 		return a.row < b.row if a.row != b.row else a.place < b.place)
 	return found
 
+## A node of an event's own beside the event's: a slice of what is long, a guarded
+## roadblock's band with the guards posted at it, the guard who walks off.
+func _is_an_events_part(node: Node) -> bool:
+	return node is SpreadLook.Slice or node is RoadblockLook.RoadblockBand \
+			or node is RoadblockLook.FarGuard
+
 func _write_down(thing: Thing, node: Node2D, player: Stroller) -> void:
 	var at := node.global_position
+	thing.kind = _kind_of(node)
 	if node == player:
 		_write_her(thing, player, at)
 	elif node is CrowdAgent:
 		_write_the_crowd(thing, node as CrowdAgent, at)
 	elif node is Building:
 		_write_a_building(thing, node as Building)
-	elif node is EventInstance or node is SpreadLook.Slice:
+	elif node is EventInstance or _is_an_events_part(node):
 		_write_an_event(thing, node, at)
 	elif node is Prop:
 		_write_a_prop(thing, node as Prop, at)
+	elif node is ParkFigure:
+		_write_a_park_figure(thing, node as ParkFigure, at)
+	elif node is ClosureMarker:
+		_write_a_closure(thing, node as ClosureMarker, at)
+	elif node is QuayLantern:
+		thing.kind = "quay lantern"
+		thing.add(_stood(QuayLantern.LANTERN, at))
+	elif node is QuayRail:
+		_write_the_rail(thing, node as QuayRail, at, player.global_position)
 	elif node is TrafficLight:
 		thing.kind = "signal"
 		var up: bool = node.get("arm_is_vertical")
@@ -247,6 +292,69 @@ func _write_down(thing: Thing, node: Node2D, player: Stroller) -> void:
 		var head := TrafficLight.HEAD_BACK if up and away else (TrafficLight.HEAD if up
 				else TrafficLight.HEAD_SIDE)
 		thing.add(_stood(head, at, bool(node.get("_mirrored")) and not (up and away)))
+
+## What a node is, by its script's class, for one this does not know how to read.
+func _kind_of(node: Node2D) -> String:
+	var script: Script = node.get_script()
+	if script == null:
+		return "%s called %s" % [node.get_class(), str(node.name).rstrip("0123456789").get_slice("@", 1) \
+				if "@" in str(node.name) else str(node.name).rstrip("0123456789")]
+	return str(script.get_global_name()) if script.get_global_name() != &"" \
+			else "%s called %s" % [node.get_class(), node.name]
+
+func _write_a_park_figure(thing: Thing, figure: ParkFigure, at: Vector2) -> void:
+	thing.kind = "person in a park"
+	var flip: bool = figure.get("_flip")
+	if figure.pose() == ParkPeople.Pose.SITTING:
+		thing.add(_stood(ParkPeople.BENCH, at, flip))
+	if not figure.is_gone():
+		thing.add(_stood(ParkPeople.body_of(figure.pose()), at, flip, figure.coat()))
+
+## A panel of a closed street's barrier, or what lies in the street behind it: a wreck is as deep as a car,
+## its height a guess, and the rest is read as standing.
+func _write_a_closure(thing: Thing, marker: ClosureMarker, at: Vector2) -> void:
+	var piece: int = marker.get("_piece")
+	var across: bool = marker.get("_across")
+	var kind: int = marker.get("_kind")
+	thing.kind = "closed street's barrier"
+	if piece == ClosureMarker.Piece.TOWER:
+		thing.kind = "closed street's crane tower"
+		var tower := _stood(ClosureMarker.tower_picture(kind, across), at)
+		tower.rect = ClosureMarker.tower_rect(kind)
+		tower.rect.position += at
+		thing.add(tower)
+	elif piece == ClosureMarker.Piece.CAUSE:
+		var picture := ClosureMarker.cause_picture(kind, across)
+		if picture == &"":
+			thing.kind = "closed street with nothing in it"
+			return
+		thing.kind = "closed street's " + (RoadClosure.Kind.keys()[kind] as String).to_lower()
+		var card := _stood(picture, at + ClosureMarker.cause_feet(kind, across))
+		if kind == RoadClosure.Kind.CRASH:
+			card.rises = "box"
+			card.wall = CAR_WALL
+		thing.add(card)
+	else:
+		var span: float = marker.get("_span")
+		var rise: float = marker.get("_rise")
+		var name := ClosureMarker.FENCE_ACROSS if across else ClosureMarker.FENCE_ALONG
+		var size := atlas.region(name).get_size()
+		var card := _stood(name, at + Vector2(0.0, 0.0 if across else -rise), false, Color.WHITE,
+				Vector2(span, size.y) if across else Vector2(size.x, span))
+		card.foot = at.y
+		thing.add(card)
+
+## The segments of the rail near her, each standing on the posts' foot line.
+func _write_the_rail(thing: Thing, rail: QuayRail, at: Vector2, near: Vector2) -> void:
+	thing.kind = "quay rail"
+	var size := atlas.region(QuayRail.RAIL).get_size()
+	for segment in ceili(float(rail.get("_length")) / size.x):
+		var west := at.x + size.x * segment
+		if absf(west - near.x) > 400.0:
+			continue
+		var card := _stood(QuayRail.RAIL, at)
+		card.rect = Rect2(Vector2(west, at.y - QuayRail.FOOT_IN_PICTURE), size)
+		thing.add(card)
 
 func _write_her(thing: Thing, player: Stroller, at: Vector2) -> void:
 	thing.kind = "her and the stroller"
@@ -332,6 +440,13 @@ func _write_a_prop(thing: Thing, prop: Prop, at: Vector2) -> void:
 			thing.add(_stood(Prop.SACK, at))
 		Prop.Kind.SACK_PILE:
 			thing.add(_stood(Prop.SACK_PILE, at))
+		Prop.Kind.STATUE, Prop.Kind.FOUNTAIN:
+			var statue := prop.kind() == Prop.Kind.STATUE
+			var card := _stood(Prop.STATUE if statue else Prop.FOUNTAIN, at + Prop._MONUMENT_FOOT)
+			card.foot = at.y
+			card.rises = "round"
+			card.wall = STATUE_STEP if statue else FOUNTAIN_RIM
+			thing.add(card)
 
 const CARS: Array[EventDef.Look] = [EventDef.Look.POLICE_CAR, EventDef.Look.BURNT_OUT_CAR]
 const VANS: Array[EventDef.Look] = [EventDef.Look.DELIVERY_VAN, EventDef.Look.FIRE_ENGINE,
@@ -340,20 +455,24 @@ const VANS: Array[EventDef.Look] = [EventDef.Look.DELIVERY_VAN, EventDef.Look.FI
 
 func _write_an_event(thing: Thing, node: Node2D, at: Vector2) -> void:
 	var event := node as EventInstance
-	var slice := node as SpreadLook.Slice
-	if slice != null:
-		var look: WeakRef = slice.get("_look")
-		var owner: SpreadLook = look.get_ref()
+	var part := ""
+	if event == null:
+		var look: WeakRef = node.get("_look")
+		var owner: EventLook = look.get_ref()
 		if owner == null:
 			return
 		event = owner.get("event")
+		part = ", a slice" if node is SpreadLook.Slice else ", a part"
 	if event == null or event.is_gone():
 		return
-	thing.kind = "event " + event.row_id() + (", a slice" if slice != null else "")
+	thing.kind = "event " + event.row_id() + part
 	var spec: LookSpec = (event.get("_look") as EventLook).get("_look")
 	var picture := spec.picture()
 	var birds := event.birds() if picture == EventDef.Look.BIRDS else ([] as Array[EventFlock.Bird])
-	for note: Card in scribe.cards.get(node.get_instance_id(), []):
+	var notes := (scribe.cards.get(node.get_instance_id(), []) as Array).duplicate()
+	if node is SpreadLook.Slice and node.get("_front") != null:
+		notes.append_array(scribe.cards.get((node.get("_front") as Node).get_instance_id(), []) as Array)
+	for note: Card in notes:
 		var card := Card.new()
 		card.page = note.page
 		card.source = note.source

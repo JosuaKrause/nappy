@@ -7,12 +7,13 @@ extends Node
 ## In a browser the page's query gives the same: `?measure=1&scene=avenue&rounds=5&frames=300`; the result
 ## is posted to `/result` on the server the page came from.
 ##
-## The ways: `sorted` the game's own; `sorted-one` the same with every atlas page on one picture; `shader`
-## and `shader-one`; `depth` in 3D with soft edges, `depth-one`, and `depth-hard` with none; `slices`, the
-## game's with the parts that are drawn wrong cut apart, and `slices-one`.
+## The ways: `sorted` the game's own; `feet` the same with the stroller, each bird and a barrier's post at
+## their own feet, and `feet-bands` with birds of nearly one row kept together; `slices` that and a car in two
+## halves; `shader`; `depth` in 3D with soft edges and `depth-hard` with none. With `-one` every atlas page is on
+## one picture, with `-kin` the birds, her and the stroller are on the crowd's.
 
-const WAYS: Array[String] = ["sorted", "sorted-one", "shader", "shader-one", "depth", "depth-one",
-	"depth-hard", "slices", "slices-one"]
+const WAYS: Array[String] = ["sorted", "feet", "feet-bands", "feet-kin", "slices", "shader", "shader-kin",
+	"depth", "depth-hard", "sorted-kin", "sorted-one", "feet-one", "shader-one", "depth-one"]
 const WARM := 60
 
 var _options := {}
@@ -41,9 +42,8 @@ func _asked() -> Dictionary:
 	return asked
 
 static func way_called(name: String) -> Way:
-	match name.trim_suffix("-one"):
-		"sorted":
-			return WaySorted.new()
+	var way := name.trim_suffix("-one").trim_suffix("-kin")
+	match way:
 		"shader":
 			return WayShader.new()
 		"depth":
@@ -52,16 +52,25 @@ static func way_called(name: String) -> Way:
 			var hard := WayDepth.new()
 			hard.soft_edges = false
 			return hard
-	var cut := WaySorted.new()
-	cut.slices = true
-	return cut
+	var sorted := WaySorted.new()
+	sorted.own_feet = way != "sorted"
+	sorted.halves = way == "slices"
+	if way == "feet-bands":
+		sorted.band = BAND
+	return sorted
+
+## How many rows apart the feet of two birds are that `feet-bands` keeps together.
+const BAND := 12.0
+
+static func _layout(name: String) -> String:
+	return "one" if name.ends_with("-one") else ("kin" if name.ends_with("-kin") else "")
 
 func _frames(count: int) -> void:
 	for _i in count:
 		await get_tree().process_frame
 
 func _picture_of(name: String, scene: String) -> Image:
-	var street := SceneData.new(scene, name.ends_with("-one"))
+	var street := SceneData.new(scene, _layout(name))
 	var way := way_called(name)
 	add_child(way)
 	way.build(street)
@@ -128,10 +137,12 @@ func _measure() -> void:
 	RenderingServer.viewport_set_measure_render_time(root, true)
 	var rows: Array[Dictionary] = []
 	for round_of in rounds:
-		for name in names:
+		for turn in names.size():
+			# Each round begins with the next way, so that none always follows the same one.
+			var name := names[(turn + round_of) % names.size()]
 			var before := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
 			var video_before := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
-			var street := SceneData.new(scene, name.ends_with("-one"))
+			var street := SceneData.new(scene, _layout(name))
 			var way := way_called(name)
 			add_child(way)
 			way.build(street)
@@ -141,6 +152,7 @@ func _measure() -> void:
 			var following: Array[float] = []
 			var rendering: Array[float] = []
 			var frame: Array[float] = []
+			var draws: Array[float] = []
 			var last := Time.get_ticks_usec()
 			for i in count:
 				var started := Time.get_ticks_usec()
@@ -154,10 +166,11 @@ func _measure() -> void:
 				for extra in way.extra_viewports():
 					cpu += RenderingServer.viewport_get_measured_render_time_cpu(extra)
 				rendering.append(cpu)
+				draws.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 				frame.append((Time.get_ticks_usec() - last) / 1000.0 - (moved - started) / 1000.0)
 				last = Time.get_ticks_usec()
 			rows.append({"way": name, "round": round_of,
-				"draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				"draws": _middle(draws), "draws_least": draws.min(), "draws_most": draws.max(),
 				"primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 				"follow_ms": _middle(following), "render_cpu_ms": _middle(rendering), "frame_ms": _middle(frame),
 				"texture_mb": (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)

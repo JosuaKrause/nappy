@@ -132,10 +132,8 @@ class HeightStand extends Node2D:
 
 func follow() -> void:
 	for stand in _sorted:
-		if stand.thing != null and stand.thing.pace != Vector2.ZERO:
-			stand.position = stand.origin + stand.thing.at
-			if stand.thing.turned_a_picture:
-				stand.queue_redraw()
+		if stand.thing != null and stand.thing.moves():
+			stand.follow()
 	for high in _high_stands:
 		if high.thing.pace != Vector2.ZERO:
 			high.position = high.origin + high.thing.at

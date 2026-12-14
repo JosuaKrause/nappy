@@ -1,8 +1,9 @@
 class_name WaySorted
 extends Way
 ## The game's way: every thing is one canvas item sorted by its feet, with the shadows on a layer under
-## them. With `slices`, what the count found to be drawn wrong is cut into parts that each stand at
-## their own feet: the stroller apart from her, a car into its near and its far half, each bird alone.
+## them. With `own_feet`, what is a picture of its own stands at its own feet: the stroller apart from her,
+## each bird, a barrier's post. With `halves` a car is cut in two, its near and its far half. With `band`
+## the birds of a flock whose feet are within so many rows of each other stay one item.
 
 class Stand extends Node2D:
 	var thing: SceneData.Thing
@@ -12,9 +13,20 @@ class Stand extends Node2D:
 
 	func _draw() -> void:
 		for piece in pieces:
-			Way.lay(self, pages, piece, origin)
+			Way.lay(self, pages, piece, origin + _flown())
 
-var slices := false
+	## A bird that is an item of its own is moved with it; several birds in one are drawn again.
+	func _flown() -> Vector2:
+		return pieces[0].at if thing != null and thing.flies and pieces.size() == 1 else Vector2.ZERO
+
+	func follow() -> void:
+		position = origin + thing.at + _flown()
+		if thing.turned_a_picture or thing.flies and pieces.size() > 1:
+			queue_redraw()
+
+var own_feet := false
+var halves := false
+var band := 0.5
 var _moving: Array[Stand] = []
 
 func build(street: SceneData) -> void:
@@ -42,16 +54,14 @@ class Part extends RefCounted:
 		pieces = with
 
 func _parts(thing: SceneData.Thing) -> Array[Part]:
-	if not slices:
-		return [Part.new(thing.row, thing.pieces)]
-	if thing.kind == "car":
+	if thing.kind == "car" and halves:
 		return _halves(thing)
-	if thing.kind.begins_with("building"):
+	if not own_feet or thing.kind in ["car", "building"]:
 		return [Part.new(thing.row, thing.pieces)]
 	# Every foot a thing has is a part of its own; parts of one foot stay together, in their order.
 	var parts: Array[Part] = []
 	for piece in thing.pieces:
-		if parts.is_empty() or absf(parts[-1].row - piece.foot) > 0.5:
+		if parts.is_empty() or absf(parts[-1].row - piece.foot) > (band if thing.flies else 0.5):
 			parts.append(Part.new(piece.foot, []))
 		parts[-1].pieces.append(piece)
 	return parts
@@ -86,11 +96,9 @@ func _stand(under: Node2D, street: SceneData, thing: SceneData.Thing, pieces: Ar
 	stand.origin = at
 	stand.position = at
 	under.add_child(stand)
-	if thing != null and thing.pace != Vector2.ZERO:
+	if thing != null and thing.moves():
 		_moving.append(stand)
 
 func follow() -> void:
 	for stand in _moving:
-		stand.position = stand.origin + stand.thing.at
-		if stand.thing.turned_a_picture:
-			stand.queue_redraw()
+		stand.follow()

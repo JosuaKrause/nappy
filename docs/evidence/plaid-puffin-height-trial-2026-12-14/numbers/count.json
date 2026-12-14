@@ -1,122 +1,1371 @@
-{"looks": 8169, "seconds": 2796.3, "pairs": {
-"event robber_giving_chase | her and the stroller": {"overlap_looks": 431, "looks": 176, "meetings": 52, "pixels": 53154, "most": 415},
-"event van_guard_giving_chase | her and the stroller": {"overlap_looks": 239, "looks": 116, "meetings": 29, "pixels": 34211, "most": 383},
-"event alley_robbery | her and the stroller": {"overlap_looks": 166, "looks": 84, "meetings": 25, "pixels": 25296, "most": 403},
-"event charging_dog | her and the stroller": {"overlap_looks": 219, "looks": 92, "meetings": 17, "pixels": 18408, "most": 212},
-"car | walker": {"overlap_looks": 904, "looks": 175, "meetings": 162, "pixels": 13580, "most": 192},
-"event charging_dog_tutorial | her and the stroller": {"overlap_looks": 194, "looks": 65, "meetings": 21, "pixels": 11550, "most": 242},
-"event task_guard_sent | her and the stroller": {"overlap_looks": 98, "looks": 30, "meetings": 10, "pixels": 9013, "most": 401},
-"event pigeon_flock | walker": {"overlap_looks": 144, "looks": 51, "meetings": 34, "pixels": 3600, "most": 164},
-"building | event loudspeaker": {"overlap_looks": 17, "looks": 11, "meetings": 1, "pixels": 3330, "most": 324},
-"building | event burnt_out_car": {"overlap_looks": 131, "looks": 116, "meetings": 13, "pixels": 2670, "most": 24},
-"her and the stroller | prop sack": {"overlap_looks": 153, "looks": 21, "meetings": 21, "pixels": 2606, "most": 271},
-"her and the stroller | walker": {"overlap_looks": 467, "looks": 30, "meetings": 29, "pixels": 2473, "most": 170},
-"event roadblock, a slice | signal": {"overlap_looks": 410, "looks": 18, "meetings": 2, "pixels": 2450, "most": 144},
-"her and the stroller | prop tree": {"overlap_looks": 172, "looks": 16, "meetings": 14, "pixels": 2238, "most": 381},
-"building | event pigeon_flock": {"overlap_looks": 156, "looks": 18, "meetings": 7, "pixels": 1811, "most": 240},
-"event task_guard | her and the stroller": {"overlap_looks": 34, "looks": 4, "meetings": 3, "pixels": 1097, "most": 357},
-"her and the stroller | prop sack_pile": {"overlap_looks": 39, "looks": 6, "meetings": 6, "pixels": 836, "most": 332},
-"event loudspeaker | walker": {"overlap_looks": 35, "looks": 25, "meetings": 15, "pixels": 824, "most": 85},
-"car | event pigeon_flock": {"overlap_looks": 24, "looks": 8, "meetings": 4, "pixels": 684, "most": 155},
-"her and the stroller | signal": {"overlap_looks": 71, "looks": 7, "meetings": 7, "pixels": 468, "most": 153},
-"car | her and the stroller": {"overlap_looks": 67, "looks": 6, "meetings": 6, "pixels": 463, "most": 143},
-"her and the stroller | prop street_tree": {"overlap_looks": 15, "looks": 1, "meetings": 1, "pixels": 450, "most": 450},
-"building | event alley_robbery": {"overlap_looks": 414, "looks": 23, "meetings": 4, "pixels": 418, "most": 65},
-"event street_chase | her and the stroller": {"overlap_looks": 4, "looks": 2, "meetings": 2, "pixels": 398, "most": 331},
-"car | event dog_walker": {"overlap_looks": 22, "looks": 4, "meetings": 1, "pixels": 391, "most": 154},
-"building | her and the stroller": {"overlap_looks": 1167, "looks": 1, "meetings": 1, "pixels": 387, "most": 387},
-"event squirrels | prop tree": {"overlap_looks": 273, "looks": 8, "meetings": 3, "pixels": 370, "most": 88},
-"car | event checkpoint_gate": {"overlap_looks": 78, "looks": 7, "meetings": 2, "pixels": 302, "most": 76},
-"event loose_dog | her and the stroller": {"overlap_looks": 3, "looks": 1, "meetings": 1, "pixels": 180, "most": 180},
-"car | car": {"overlap_looks": 4, "looks": 3, "meetings": 2, "pixels": 160, "most": 120},
-"event schoolchildren | her and the stroller": {"overlap_looks": 2, "looks": 1, "meetings": 1, "pixels": 130, "most": 130},
-"event cyclist | her and the stroller": {"overlap_looks": 2, "looks": 1, "meetings": 1, "pixels": 101, "most": 101},
-"event alley_robbery | event pigeon_flock": {"overlap_looks": 3, "looks": 1, "meetings": 1, "pixels": 77, "most": 77},
-"event dog_walker | her and the stroller": {"overlap_looks": 10, "looks": 1, "meetings": 1, "pixels": 65, "most": 65},
-"event pigeon_flock | her and the stroller": {"overlap_looks": 12, "looks": 1, "meetings": 1, "pixels": 63, "most": 63},
-"event pigeon_flock | prop sack": {"overlap_looks": 19, "looks": 2, "meetings": 2, "pixels": 61, "most": 47},
-"event neighbor | her and the stroller": {"overlap_looks": 13, "looks": 1, "meetings": 1, "pixels": 57, "most": 57},
-"car | event cat_dash": {"overlap_looks": 1, "looks": 1, "meetings": 1, "pixels": 30, "most": 30},
-"car | event homeless_yeller": {"overlap_looks": 9, "looks": 1, "meetings": 1, "pixels": 16, "most": 16},
-"event construction, a slice | walker": {"overlap_looks": 1, "looks": 1, "meetings": 1, "pixels": 12, "most": 12},
-"building | walker": {"overlap_looks": 20255, "looks": 1, "meetings": 1, "pixels": 8, "most": 8},
-"event burnt_out_car | event dog_walker": {"overlap_looks": 2, "looks": 1, "meetings": 1, "pixels": 8, "most": 8},
-"car | event delivery_van": {"overlap_looks": 93, "looks": 1, "meetings": 1, "pixels": 6, "most": 6},
-"event neighbor | event pigeon_flock": {"overlap_looks": 6, "looks": 1, "meetings": 1, "pixels": 6, "most": 6},
-"building | event construction, a slice": {"overlap_looks": 428, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | prop street_tree": {"overlap_looks": 221, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event ice_cream_van": {"overlap_looks": 6, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event moving_van": {"overlap_looks": 27, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | signal": {"overlap_looks": 70, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event construction, a slice | event construction, a slice": {"overlap_looks": 1077, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event construction, a slice | her and the stroller": {"overlap_looks": 4, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event moving_van | walker": {"overlap_looks": 28, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event cat_dash": {"overlap_looks": 21, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | prop tree": {"overlap_looks": 298, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | prop street_tree": {"overlap_looks": 58, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event construction, a slice | event market_stall, a slice": {"overlap_looks": 17, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event delivery_van | event pigeon_flock": {"overlap_looks": 10, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event delivery_van | prop street_tree": {"overlap_looks": 40, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event delivery_van | walker": {"overlap_looks": 106, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event ice_cream_van | event scaffolding, a slice": {"overlap_looks": 7, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event dog_walker": {"overlap_looks": 21, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event loose_dog": {"overlap_looks": 24, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event construction, a slice": {"overlap_looks": 11, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event repair_van": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event market_stall, a slice | event moving_van": {"overlap_looks": 81, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event repair_van | walker": {"overlap_looks": 4, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event leaf_blower": {"overlap_looks": 2, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event cat_dash | event moving_van": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event chatting_mother | her and the stroller": {"overlap_looks": 35, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event pigeon_flock | signal": {"overlap_looks": 18, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event leaf_blower": {"overlap_looks": 59, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event closing_roadblock, a slice": {"overlap_looks": 28, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | prop sack": {"overlap_looks": 10297, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | prop sack_pile": {"overlap_looks": 4339, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event closing_roadblock, a slice | event closing_roadblock, a slice": {"overlap_looks": 34, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event pigeon_flock | event robber_giving_chase": {"overlap_looks": 2, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event charging_dog": {"overlap_looks": 66, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event checkpoint_hut": {"overlap_looks": 696, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event checkpoint_hut": {"overlap_looks": 70, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event charging_dog_tutorial": {"overlap_looks": 43, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event neighbor": {"overlap_looks": 5, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event delivery_van": {"overlap_looks": 28, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event van_guard_giving_chase": {"overlap_looks": 3, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event burnt_out_car | her and the stroller": {"overlap_looks": 2, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event delivery_van | event homeless_yeller": {"overlap_looks": 22, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event homeless_yeller | her and the stroller": {"overlap_looks": 3, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event roadblock, a slice | event roadblock, a slice": {"overlap_looks": 1825, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event roadblock, a slice | her and the stroller": {"overlap_looks": 2, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event robber_giving_chase": {"overlap_looks": 74, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event chatting_mother": {"overlap_looks": 6, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event task_guard_sent": {"overlap_looks": 29, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event neighbor": {"overlap_looks": 42, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event charging_dog_tutorial": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event skip": {"overlap_looks": 6, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event reversing_lorry": {"overlap_looks": 18, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event roadblock, a slice": {"overlap_looks": 301, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event alley_mouse": {"overlap_looks": 2, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event alley_robbery": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event charging_dog_tutorial | event street_chase": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event van_guard_giving_chase": {"overlap_looks": 31, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event homeless_yeller": {"overlap_looks": 36, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event loudspeaker": {"overlap_looks": 3, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event robber_giving_chase": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event checkpoint_gate | her and the stroller": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event checkpoint_hut | her and the stroller": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event loudspeaker | her and the stroller": {"overlap_looks": 3, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event military_convoy": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event protest, a slice": {"overlap_looks": 63, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event roadblock, a slice | walker": {"overlap_looks": 2, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event street_chase": {"overlap_looks": 8, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event delivery_van | event market_stall, a slice": {"overlap_looks": 26, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event cat_dash | her and the stroller": {"overlap_looks": 1, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event chatting_mother | event delivery_van": {"overlap_looks": 2, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event roadblock, a slice | prop sack": {"overlap_looks": 24, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event pigeon_flock | prop sack_pile": {"overlap_looks": 8, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event task_guard": {"overlap_looks": 20, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"car | event task_guard": {"overlap_looks": 2, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event checkpoint_gate | event military_convoy": {"overlap_looks": 5, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"event leaf_blower | event moving_van": {"overlap_looks": 26, "looks": 0, "meetings": 0, "pixels": 0, "most": 0},
-"building | event chatting_mother": {"overlap_looks": 12, "looks": 0, "meetings": 0, "pixels": 0, "most": 0}
-}}
+{
+ "looks": 8169,
+ "looks_with_any": 1156,
+ "seconds": 2796.3,
+ "pairs": {
+  "car | walker": {
+   "overlap_looks": 904,
+   "looks": 175,
+   "meetings": 162,
+   "pixels": 13580,
+   "most": 192
+  },
+  "event robber_giving_chase | her and the stroller": {
+   "overlap_looks": 431,
+   "looks": 176,
+   "meetings": 52,
+   "pixels": 53154,
+   "most": 415
+  },
+  "event pigeon_flock | walker": {
+   "overlap_looks": 144,
+   "looks": 51,
+   "meetings": 34,
+   "pixels": 3600,
+   "most": 164
+  },
+  "event roadblock, a part | walker": {
+   "overlap_looks": 66,
+   "looks": 50,
+   "meetings": 32,
+   "pixels": 6044,
+   "most": 268
+  },
+  "her and the stroller | walker": {
+   "overlap_looks": 467,
+   "looks": 30,
+   "meetings": 29,
+   "pixels": 2473,
+   "most": 170
+  },
+  "event van_guard_giving_chase | her and the stroller": {
+   "overlap_looks": 239,
+   "looks": 116,
+   "meetings": 29,
+   "pixels": 34211,
+   "most": 383
+  },
+  "event alley_robbery | her and the stroller": {
+   "overlap_looks": 166,
+   "looks": 84,
+   "meetings": 25,
+   "pixels": 25296,
+   "most": 403
+  },
+  "her and the stroller | prop sack": {
+   "overlap_looks": 153,
+   "looks": 21,
+   "meetings": 21,
+   "pixels": 2606,
+   "most": 271
+  },
+  "event charging_dog_tutorial | her and the stroller": {
+   "overlap_looks": 194,
+   "looks": 65,
+   "meetings": 21,
+   "pixels": 11550,
+   "most": 242
+  },
+  "event charging_dog | her and the stroller": {
+   "overlap_looks": 219,
+   "looks": 92,
+   "meetings": 17,
+   "pixels": 18408,
+   "most": 212
+  },
+  "event loudspeaker | walker": {
+   "overlap_looks": 35,
+   "looks": 25,
+   "meetings": 15,
+   "pixels": 824,
+   "most": 85
+  },
+  "her and the stroller | prop tree": {
+   "overlap_looks": 172,
+   "looks": 16,
+   "meetings": 14,
+   "pixels": 2238,
+   "most": 381
+  },
+  "event task_guard_sent | her and the stroller": {
+   "overlap_looks": 98,
+   "looks": 30,
+   "meetings": 10,
+   "pixels": 9013,
+   "most": 401
+  },
+  "building of 2 rows | event burnt_out_car": {
+   "overlap_looks": 98,
+   "looks": 90,
+   "meetings": 10,
+   "pixels": 2130,
+   "most": 24
+  },
+  "her and the stroller | signal": {
+   "overlap_looks": 71,
+   "looks": 7,
+   "meetings": 7,
+   "pixels": 468,
+   "most": 153
+  },
+  "car | her and the stroller": {
+   "overlap_looks": 67,
+   "looks": 6,
+   "meetings": 6,
+   "pixels": 463,
+   "most": 143
+  },
+  "her and the stroller | prop sack_pile": {
+   "overlap_looks": 39,
+   "looks": 6,
+   "meetings": 6,
+   "pixels": 836,
+   "most": 332
+  },
+  "building of 1 row | event pigeon_flock": {
+   "overlap_looks": 32,
+   "looks": 14,
+   "meetings": 5,
+   "pixels": 1535,
+   "most": 240
+  },
+  "event cafe_tables, a slice | event construction, a slice": {
+   "overlap_looks": 205,
+   "looks": 57,
+   "meetings": 5,
+   "pixels": 4276,
+   "most": 81
+  },
+  "event roadblock, a part | prop street_tree": {
+   "overlap_looks": 40,
+   "looks": 40,
+   "meetings": 5,
+   "pixels": 3650,
+   "most": 94
+  },
+  "car | event pigeon_flock": {
+   "overlap_looks": 24,
+   "looks": 8,
+   "meetings": 4,
+   "pixels": 684,
+   "most": 155
+  },
+  "building of 1 row | event alley_robbery": {
+   "overlap_looks": 281,
+   "looks": 23,
+   "meetings": 4,
+   "pixels": 418,
+   "most": 65
+  },
+  "event squirrels | prop tree": {
+   "overlap_looks": 273,
+   "looks": 8,
+   "meetings": 3,
+   "pixels": 370,
+   "most": 88
+  },
+  "event chatting_mother | event roadblock, a part": {
+   "overlap_looks": 22,
+   "looks": 6,
+   "meetings": 3,
+   "pixels": 532,
+   "most": 107
+  },
+  "event cafe_tables, a slice | event delivery_van": {
+   "overlap_looks": 29,
+   "looks": 24,
+   "meetings": 3,
+   "pixels": 692,
+   "most": 29
+  },
+  "event cafe_tables, a slice | prop sack_pile": {
+   "overlap_looks": 18,
+   "looks": 18,
+   "meetings": 3,
+   "pixels": 803,
+   "most": 48
+  },
+  "event task_guard | her and the stroller": {
+   "overlap_looks": 34,
+   "looks": 4,
+   "meetings": 3,
+   "pixels": 1097,
+   "most": 357
+  },
+  "building of 3 rows | event pigeon_flock": {
+   "overlap_looks": 26,
+   "looks": 4,
+   "meetings": 2,
+   "pixels": 276,
+   "most": 72
+  },
+  "car | event checkpoint_gate": {
+   "overlap_looks": 78,
+   "looks": 7,
+   "meetings": 2,
+   "pixels": 302,
+   "most": 76
+  },
+  "event pigeon_flock | prop sack": {
+   "overlap_looks": 19,
+   "looks": 2,
+   "meetings": 2,
+   "pixels": 61,
+   "most": 47
+  },
+  "event roadblock, a slice | signal": {
+   "overlap_looks": 410,
+   "looks": 18,
+   "meetings": 2,
+   "pixels": 2450,
+   "most": 144
+  },
+  "event street_chase | her and the stroller": {
+   "overlap_looks": 4,
+   "looks": 2,
+   "meetings": 2,
+   "pixels": 398,
+   "most": 331
+  },
+  "car | car": {
+   "overlap_looks": 4,
+   "looks": 3,
+   "meetings": 2,
+   "pixels": 160,
+   "most": 120
+  },
+  "event cafe_tables, a slice | event moving_van": {
+   "overlap_looks": 91,
+   "looks": 25,
+   "meetings": 2,
+   "pixels": 4086,
+   "most": 174
+  },
+  "building of 5 rows | event burnt_out_car": {
+   "overlap_looks": 19,
+   "looks": 15,
+   "meetings": 2,
+   "pixels": 360,
+   "most": 24
+  },
+  "building of 1 row | walker": {
+   "overlap_looks": 3211,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 8,
+   "most": 8
+  },
+  "car | event delivery_van": {
+   "overlap_looks": 93,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 6,
+   "most": 6
+  },
+  "event dog_walker | her and the stroller": {
+   "overlap_looks": 10,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 65,
+   "most": 65
+  },
+  "building of 3 rows | her and the stroller": {
+   "overlap_looks": 241,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 387,
+   "most": 387
+  },
+  "car | event dog_walker": {
+   "overlap_looks": 22,
+   "looks": 4,
+   "meetings": 1,
+   "pixels": 391,
+   "most": 154
+  },
+  "her and the stroller | prop street_tree": {
+   "overlap_looks": 15,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 450,
+   "most": 450
+  },
+  "car | event homeless_yeller": {
+   "overlap_looks": 9,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 16,
+   "most": 16
+  },
+  "event cyclist | her and the stroller": {
+   "overlap_looks": 2,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 101,
+   "most": 101
+  },
+  "event loose_dog | her and the stroller": {
+   "overlap_looks": 3,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 180,
+   "most": 180
+  },
+  "event pigeon_flock | her and the stroller": {
+   "overlap_looks": 12,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 63,
+   "most": 63
+  },
+  "event cafe_tables, a slice | event cat_dash": {
+   "overlap_looks": 4,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 10,
+   "most": 10
+  },
+  "event construction, a slice | walker": {
+   "overlap_looks": 1,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 12,
+   "most": 12
+  },
+  "building of 2 rows | event loudspeaker": {
+   "overlap_looks": 17,
+   "looks": 11,
+   "meetings": 1,
+   "pixels": 3330,
+   "most": 324
+  },
+  "event alley_robbery | event pigeon_flock": {
+   "overlap_looks": 3,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 77,
+   "most": 77
+  },
+  "event neighbor | her and the stroller": {
+   "overlap_looks": 13,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 57,
+   "most": 57
+  },
+  "event cafe_tables, a slice | event dog_walker": {
+   "overlap_looks": 2,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 44,
+   "most": 44
+  },
+  "event neighbor | event pigeon_flock": {
+   "overlap_looks": 6,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 6,
+   "most": 6
+  },
+  "event schoolchildren | her and the stroller": {
+   "overlap_looks": 2,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 130,
+   "most": 130
+  },
+  "car | event cat_dash": {
+   "overlap_looks": 1,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 30,
+   "most": 30
+  },
+  "building of 3 rows | event burnt_out_car": {
+   "overlap_looks": 14,
+   "looks": 11,
+   "meetings": 1,
+   "pixels": 180,
+   "most": 22
+  },
+  "event burnt_out_car | event dog_walker": {
+   "overlap_looks": 2,
+   "looks": 1,
+   "meetings": 1,
+   "pixels": 8,
+   "most": 8
+  },
+  "building of 1 row | her and the stroller": {
+   "overlap_looks": 505,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | her and the stroller": {
+   "overlap_looks": 336,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | prop street_tree": {
+   "overlap_looks": 149,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | walker": {
+   "overlap_looks": 9469,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event construction, a slice": {
+   "overlap_looks": 189,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | walker": {
+   "overlap_looks": 6216,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 4 rows | walker": {
+   "overlap_looks": 1045,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 6 rows | walker": {
+   "overlap_looks": 257,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event ice_cream_van": {
+   "overlap_looks": 6,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event moving_van": {
+   "overlap_looks": 27,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | signal": {
+   "overlap_looks": 70,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event construction, a slice | event construction, a slice": {
+   "overlap_looks": 1077,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event construction, a slice | her and the stroller": {
+   "overlap_looks": 4,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event moving_van | walker": {
+   "overlap_looks": 28,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event construction, a slice": {
+   "overlap_looks": 79,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | prop tree": {
+   "overlap_looks": 298,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event cat_dash": {
+   "overlap_looks": 11,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event construction, a slice": {
+   "overlap_looks": 160,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event pigeon_flock": {
+   "overlap_looks": 87,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | prop street_tree": {
+   "overlap_looks": 72,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | prop street_tree": {
+   "overlap_looks": 58,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event construction, a slice | event market_stall, a slice": {
+   "overlap_looks": 17,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event delivery_van | event pigeon_flock": {
+   "overlap_looks": 10,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event delivery_van | prop street_tree": {
+   "overlap_looks": 40,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event delivery_van | walker": {
+   "overlap_looks": 106,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event ice_cream_van | event scaffolding, a slice": {
+   "overlap_looks": 7,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event loose_dog": {
+   "overlap_looks": 15,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event dog_walker": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 4 rows | event dog_walker": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 4 rows | event pigeon_flock": {
+   "overlap_looks": 11,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event construction, a slice": {
+   "overlap_looks": 11,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event repair_van": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cafe_tables, a slice | event skip": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cafe_tables, a slice | her and the stroller": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event market_stall, a slice | event moving_van": {
+   "overlap_looks": 81,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event repair_van | walker": {
+   "overlap_looks": 4,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event cat_dash": {
+   "overlap_looks": 10,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event leaf_blower": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cafe_tables, a slice | event leaf_blower": {
+   "overlap_looks": 39,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cat_dash | event moving_van": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event chatting_mother | her and the stroller": {
+   "overlap_looks": 35,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event pigeon_flock | signal": {
+   "overlap_looks": 18,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event leaf_blower": {
+   "overlap_looks": 47,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 5 rows | walker": {
+   "overlap_looks": 57,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event loose_dog": {
+   "overlap_looks": 9,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | prop sack": {
+   "overlap_looks": 1618,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | prop sack_pile": {
+   "overlap_looks": 1335,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event alley_robbery": {
+   "overlap_looks": 70,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event closing_roadblock, a slice": {
+   "overlap_looks": 28,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | prop sack": {
+   "overlap_looks": 4612,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | prop sack_pile": {
+   "overlap_looks": 1691,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | prop sack": {
+   "overlap_looks": 3569,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | prop sack_pile": {
+   "overlap_looks": 1137,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 4 rows | prop sack": {
+   "overlap_looks": 498,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event closing_roadblock, a slice | event closing_roadblock, a slice": {
+   "overlap_looks": 34,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event pigeon_flock | event robber_giving_chase": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event charging_dog": {
+   "overlap_looks": 46,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event charging_dog": {
+   "overlap_looks": 14,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event checkpoint_hut": {
+   "overlap_looks": 427,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event alley_robbery": {
+   "overlap_looks": 63,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event checkpoint_hut": {
+   "overlap_looks": 254,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 4 rows | prop sack_pile": {
+   "overlap_looks": 176,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event checkpoint_hut": {
+   "overlap_looks": 70,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event roadblock, a part | her and the stroller": {
+   "overlap_looks": 35,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event charging_dog_tutorial": {
+   "overlap_looks": 19,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 4 rows | her and the stroller": {
+   "overlap_looks": 85,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event neighbor": {
+   "overlap_looks": 5,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event delivery_van": {
+   "overlap_looks": 28,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event van_guard_giving_chase": {
+   "overlap_looks": 3,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event burnt_out_car | her and the stroller": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event delivery_van | event homeless_yeller": {
+   "overlap_looks": 22,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event homeless_yeller | her and the stroller": {
+   "overlap_looks": 3,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event roadblock, a slice | event roadblock, a slice": {
+   "overlap_looks": 1825,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event roadblock, a slice | her and the stroller": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event robber_giving_chase": {
+   "overlap_looks": 24,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cafe_tables, a slice | prop sack": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event robber_giving_chase": {
+   "overlap_looks": 35,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event chatting_mother": {
+   "overlap_looks": 6,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event task_guard_sent": {
+   "overlap_looks": 3,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event task_guard_sent": {
+   "overlap_looks": 26,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event charging_dog_tutorial": {
+   "overlap_looks": 20,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event neighbor": {
+   "overlap_looks": 24,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event charging_dog_tutorial": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event neighbor": {
+   "overlap_looks": 18,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event skip": {
+   "overlap_looks": 6,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event reversing_lorry": {
+   "overlap_looks": 18,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event leaf_blower": {
+   "overlap_looks": 12,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event roadblock, a part": {
+   "overlap_looks": 99,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event roadblock, a slice": {
+   "overlap_looks": 102,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event roadblock, a part": {
+   "overlap_looks": 5,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event dog_walker": {
+   "overlap_looks": 18,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event alley_mouse": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cafe_tables, a slice | signal": {
+   "overlap_looks": 41,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cafe_tables, a slice | walker": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event checkpoint_hut": {
+   "overlap_looks": 15,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event roadblock, a part": {
+   "overlap_looks": 175,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event roadblock, a slice": {
+   "overlap_looks": 180,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event alley_robbery | event roadblock, a part": {
+   "overlap_looks": 3,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event charging_dog": {
+   "overlap_looks": 6,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event alley_robbery": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event construction, a slice | event roadblock, a part": {
+   "overlap_looks": 7,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event charging_dog_tutorial": {
+   "overlap_looks": 4,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event charging_dog_tutorial | event street_chase": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event van_guard_giving_chase": {
+   "overlap_looks": 4,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event van_guard_giving_chase": {
+   "overlap_looks": 19,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cafe_tables, a slice | event cafe_tables, a slice": {
+   "overlap_looks": 77,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event alley_mouse": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event homeless_yeller": {
+   "overlap_looks": 36,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event loudspeaker": {
+   "overlap_looks": 3,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event robber_giving_chase": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event checkpoint_gate | her and the stroller": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event checkpoint_hut | her and the stroller": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event loudspeaker | her and the stroller": {
+   "overlap_looks": 3,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event military_convoy": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event protest, a slice": {
+   "overlap_looks": 63,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event roadblock, a part | event task_guard_sent": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event roadblock, a slice | walker": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event street_chase": {
+   "overlap_looks": 8,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event van_guard_giving_chase": {
+   "overlap_looks": 8,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cafe_tables, a slice | event loudspeaker": {
+   "overlap_looks": 45,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event delivery_van | event market_stall, a slice": {
+   "overlap_looks": 26,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event roadblock, a part": {
+   "overlap_looks": 19,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 1 row | event roadblock, a slice": {
+   "overlap_looks": 19,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event cat_dash | her and the stroller": {
+   "overlap_looks": 1,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event chatting_mother | event delivery_van": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event roadblock, a slice | prop sack": {
+   "overlap_looks": 24,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "her and the stroller | person in a park": {
+   "overlap_looks": 3,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 3 rows | event robber_giving_chase": {
+   "overlap_looks": 15,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event pigeon_flock | prop sack_pile": {
+   "overlap_looks": 8,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event task_guard": {
+   "overlap_looks": 20,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "car | event task_guard": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event charging_dog | event roadblock, a part": {
+   "overlap_looks": 2,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event checkpoint_gate | event military_convoy": {
+   "overlap_looks": 5,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "event leaf_blower | event moving_van": {
+   "overlap_looks": 26,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  },
+  "building of 2 rows | event chatting_mother": {
+   "overlap_looks": 12,
+   "looks": 0,
+   "meetings": 0,
+   "pixels": 0,
+   "most": 0
+  }
+ },
+ "birds_at_walls": {
+  "building of 2 rows": [
+   14417,
+   1534,
+   1534
+  ],
+  "building of 4 rows": [
+   2107,
+   44,
+   44
+  ],
+  "building of 1 row": [
+   9210,
+   7406,
+   9210
+  ],
+  "building of 3 rows": [
+   3311,
+   40,
+   374
+  ]
+ },
+ "unread": {
+  "CityEdge": 16,
+  "Sprite2D that is her home's door": 1689,
+  "quay rail": 3
+ }
+}

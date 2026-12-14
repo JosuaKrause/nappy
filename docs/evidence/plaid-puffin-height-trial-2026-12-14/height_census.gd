@@ -32,7 +32,9 @@ var _looks_with_any := 0
 var _overlaps := {}
 var _pairs := {}
 var _meeting := {}
-var _unknown := {}
+## By a building's rows of wall: the pixels where a bird and the building overlap, those where the bird is in
+## front by height, and those where it is in front today.
+var _birds_at_walls := {}
 var _saving := false
 
 func _ready() -> void:
@@ -77,7 +79,8 @@ func _look(city: City, player: Stroller) -> void:
 			if below.kind == "building" and above.kind == "building":
 				continue
 			var counts := _count(below, above, view)
-			var names := [below.kind, above.kind]
+			var names := [_called(below), _called(above)]
+			_note_birds(below, above, view)
 			names.sort()
 			var pair := "%s | %s" % names
 			if counts.x > 0:
@@ -93,6 +96,33 @@ func _look(city: City, player: Stroller) -> void:
 		_looks_with_any += 1
 	if _looks % 30 == 0:
 		_report()
+
+## A thing by its kind, and a building by the rows of its wall, 32 px each, since its roof is as high.
+func _called(thing: Recorder.Thing) -> String:
+	if thing.kind != "building":
+		return thing.kind
+	var rows := roundi(thing.cards[0].wall / Building.TILE)
+	return "building of %d %s" % [rows, "row" if rows == 1 else "rows"]
+
+func _note_birds(below: Recorder.Thing, above: Recorder.Thing, view: Rect2) -> void:
+	var birds := above if above.kind == "event pigeon_flock" else below
+	var building := below if birds == above else above
+	if birds.kind != "event pigeon_flock" or building.kind != "building":
+		return
+	var shared := birds.box.intersection(building.box).intersection(view)
+	var sums: Array = _birds_at_walls.get_or_add(_called(building), [0, 0, 0])
+	for y in range(floori(shared.position.y), ceili(shared.end.y)):
+		for x in range(floori(shared.position.x), ceili(shared.end.x)):
+			var at := Vector2(x + 0.5, y + 0.5)
+			var bird := _top(birds, at)
+			var wall := _top(building, at)
+			if bird == null or wall == null:
+				continue
+			sums[0] = int(sums[0]) + 1
+			if bird.ground_row(at) > wall.ground_row(at):
+				sums[1] = int(sums[1]) + 1
+			if birds == above:
+				sums[2] = int(sums[2]) + 1
 
 ## (the pixels at which both are drawn, those of them where the height rule picks the one below).
 func _count(below: Recorder.Thing, above: Recorder.Thing, view: Rect2) -> Vector2i:
@@ -148,7 +178,8 @@ func _exit_tree() -> void:
 func _report() -> void:
 	var file := FileAccess.open(_out.path_join(_name + ".json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify({"looks": _looks, "seconds": _ticks / 30.0,
-		"looks_with_any": _looks_with_any, "overlaps": _overlaps, "pairs": _pairs}, "\t", true))
+		"looks_with_any": _looks_with_any, "overlaps": _overlaps, "pairs": _pairs,
+		"birds_at_walls": _birds_at_walls, "unread": _recorder.unread}, "\t", true))
 	file.close()
 	print("HEIGHT_CENSUS %s: %d looks, %d with any" % [_name, _looks, _looks_with_any])
 

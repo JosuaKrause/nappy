@@ -25,47 +25,84 @@ by two on the screen; a person's picture is 24 by 42.
 |---|---|---|---|---|
 | a person (now and then a dog, a cat or another car) and a car | 170 | 3.6 | 75 (192) | stands on the hood or the roof from behind the car |
 | her stroller and who chases or robs her | 160 | 3.4 | 269 (415) | the stroller is sorted at her feet, not its own |
-| her stroller and a person, a tree, a sack, a signal or a car | 90 | 1.9 | 111 (450) | the same |
+| her stroller and a person, a tree, a sack, a signal or a car | 89 | 1.9 | 108 (450) | the same |
 | pigeons and squirrels, and a person, a car, a wall or a tree | 52 | 1.1 | 74 (240) | a flock is sorted as one thing |
-| the rest (a robbery at a building's corner, a post of a roadblock behind a signal) | 9 | 0.2 | 66 (144) | |
+| a guard posted at a roadblock, and a person or a tree | 40 | 0.9 | 107 (268) | he is sorted at the middle of the barrier, up to 46 rows from his feet |
+| **her stroller and a building's corner** | 1 | 0.02 | 387 (387) | the stroller is sorted at her feet: she is 4 rows south of the building's front, the stroller 3 rows north of it |
+| the rest (a robbery at a building's corner, the end post of a roadblock and a signal) | 9 | 0.2 | 66 (144) | |
 
 - **The chasers' row is too high for real play**: the runs are kept alive after she is caught (`--invincible`), so a
   chaser goes on standing on her.
-- **Left out, because I guessed the height**: a burnt-out car beside a building (a box 16 rows high) and the
-  loudspeaker, whose horn is on its pole and not on the ground.
+- **The building's corner happened once** (seed 4242, day 11, 43 s in) and it is a look of its own: today both are in front
+  of the wall, by height the corner cuts the stroller while she is in front (`pictures/buildings.png`).
 - **No difference at all**: two people shoulder to shoulder, or a person and a tree, a signal or a sack, since each
   stands on one line of the ground (the count passes such pairs over); a person and a building, 20255 overlaps and
-  one of 8 pixels, its furniture on the roof included; a person and a van, 138 overlaps and none (the vans' heights are
-  a box, guessed).
+  one of 8 pixels, its furniture on the roof included; a person and a van, 138 overlaps and none.
+- **Counted and left out of the table**: a burnt-out car beside a building and the loudspeaker (29 meetings), since the
+  height of the one is a guess and the horn of the other is on its pole; a café's tables with a van or a works fence standing
+  on the same ground (15 meetings), which no order can make right.
+- **Read, and never met over anything that differs**: the people who sit and stand in a park. **Read, and not met at all**: the
+  statue, the fountain, the quay's lanterns, the quay's rail within reach of her, a closed street's barrier and what lies
+  behind it. A fountain's rim is 52 pixels across and sorted at its middle, so it is expected to differ as a car does.
+- **Guessed heights**: the vans and a closed street's wreck (a box), the statue's step and the fountain's rim (6 and 9
+  pixels). Only the crowd's car has a model to read.
+- **Not read**: her home's door, which lies in the wall, and the city's edge (the bridge and the tunnel's mouth); `unread` in
+  `numbers/count.json` says how often each was near her. The small arrows over people and events are not read either.
 - **Not in the count, seen in the pictures**: the end post of a barrier that runs up the street, which the game draws
   over the last trestle. By height the trestle's plank, read here as standing, is in front of it.
-- **Not asked of the game**: the sea wall and the water are ground, under everything standing, and nothing in the
-  walks overlapped them; a shadow stays where it is, on the ground, in every way here.
+- **Not asked of the game**: the sea wall and the water are ground, under everything standing; a shadow stays where it
+  is, on the ground, in every way here.
+
+### Birds at a building: it is the roof's height that says
+
+A roof is as high as its wall, 32 pixels for each row; a pigeon circles at 20 to 54 and climbs on as it leaves. Pixels where a
+bird and a building overlap in the 40 runs, and in how many of them the bird is in front:
+
+| Wall | overlap | by height | today |
+|---|---|---|---|
+| 1 row (32 pixels) | 9210 | 7406 | 9210 |
+| 2 rows | 14417 | 1534 | 1534 |
+| 3 rows | 3311 | 40 | 374 |
+| 4 rows | 2107 | 44 | 44 |
+
+No flock rose from behind a one-row building in these runs, so the case where today's order hides a bird that the rule puts
+over the roof is reasoned from the same heights and not counted. The low buildings are the two beside the notch in front of her
+home (seeds 4242, 77 and 901).
 
 A count is of the pixels of the two things alone; a third thing over them is not taken off.
 
 ## The pictures
 
-In each sheet the columns are today | slices | a shader in 2D | 3D with soft edges | 3D with hard edges, each crop twice its
-size on the screen. The moments are the game's own, written down while it ran, and drawn by `street/`.
+Every column and every row has its name in the picture. The columns: today | own feet (step 1: the stroller, each bird, the
+barrier's post and the posted guard sorted at their own feet) | step 1 and the car in two halves | step 1 and the shader |
+3D with soft edges | 3D with hard edges. Each crop is twice its size on the screen. The moments are the game's own,
+written down while it ran, and drawn by `street/`.
 
 - `pictures/cars.png`: people behind a car; people as a car comes; a person inside a car's own ground, which no order
   can make right.
-- `pictures/pram.png`: the stroller beside a person, behind a street tree, under a guard who chases her, and held into
-  the far side of a car.
-- `pictures/birds-and-barrier.png`: pigeons behind a person, pigeons behind a car, a barrier's end post.
-- `pictures/crowded-today.png` and `pictures/crowded-3d.png`: the crowded avenue the cost is measured on, 80 people
-  and eight cars, at the screen's size. `pictures/avenue-today.png` is the same avenue as the game had it.
+- `pictures/pram.png`: the stroller beside a person, behind a street tree (the dark figure is a robber, over her), under
+  a guard who chases her, and held into the far side of a car.
+- `pictures/buildings.png`: the stroller at a building's corner, and pigeons at the low building beside her home, still
+  below its roof's height.
+- `pictures/birds-barrier-guard.png`: pigeons behind a person, pigeons behind a car, a barrier's end post, a posted
+  guard. The small dark bar on the car's hood in the last three columns of the second row is the top row of a pigeon's
+  picture: its spot on the ground is inside the car's own ground.
+- `pictures/crowded-today.png`, `pictures/crowded-3d.png` and `pictures/flocked-own-feet.png`: the crowded avenue the
+  cost is measured on, 80 people and nine cars, at the screen's size, without and with the flock.
+  `pictures/avenue-today.png` is the same avenue as the game had it.
 
 ## The ways
 
 | Way | What it does |
 |---|---|
 | `sorted` | the game's: each thing one canvas item, sorted by its feet, shadows on a layer under them |
-| `slices` | the same, with the stroller and each bird sorted at its own feet, and a car cut in two halves |
-| `shader` | what is deep (buildings, cars, vans) is drawn twice, once into a picture of heights; then everybody else, sorted by feet, leaves out the pixels where that picture is higher |
+| `feet` | step 1: the same, with the stroller, each bird, the barrier's post and the posted guard sorted at their own feet; the car whole |
+| `feet-bands` | step 1, with the birds whose feet are within the same 12 rows kept in one canvas item |
+| `slices` | step 1, and a car cut in two halves |
+| `shader` | step 1, and what is deep (buildings, cars, vans) is drawn twice, once into a picture of heights; then everybody else, sorted by feet, leaves out the pixels where that picture is higher |
 | `depth` | a 3D scene seen straight on: a card per picture whose depth is its ground row, the car's from its height picture, one MultiMesh per atlas page; solid pixels write depth, see-through ones are blended after |
 | `depth-hard` | the same with every pixel either whole or absent |
+| `…-kin` | any of them with her, the stroller and the birds on the crowd's atlas page; the picture is the same, pixel for pixel |
 | `…-one` | any of them with every atlas page on one 2048 by 2048 picture |
 
 The shader way compares upright against deep only. Deep against deep is by feet: 2D has no depth to write, so
@@ -74,14 +111,15 @@ everything against everything needs a copy of the screen for each thing drawn.
 **Are the pictures the same where nothing overlaps?** Pixels of the 1280 by 720 screen that differ from today's, with
 the places where the order differs included (`street.gd`, `--shots`):
 
-| Scene | `slices` | `shader` | `depth` | `depth-hard` |
-|---|---|---|---|---|
-| crowded: more than one step of 255 | 4138 | 2888 | 45654 | 103187 |
-| crowded: more than 24 steps | 3279 | 2224 | 2406 | 33893 |
-| as the game had it: more than one step | 644 | 640 | 18661 | 55997 |
-| as the game had it: more than 24 steps | 624 | 624 | 624 | 24329 |
+| Scene | `feet` | `slices` | `shader` | `depth` | `depth-hard` |
+|---|---|---|---|---|---|
+| crowded: more than one step of 255 | 640 | 4138 | 2888 | 45654 | 103187 |
+| crowded: more than 24 steps | 624 | 3279 | 2224 | 2406 | 33893 |
+| crowded, with the flock: more than 24 steps | 1431 | 3841 | 2726 | 2878 | 34579 |
+| as the game had it: more than one step | 640 | 644 | 640 | 18661 | 55997 |
+| as the game had it: more than 24 steps | 624 | 624 | 624 | 624 | 24329 |
 
-- `shader` and `slices` are the same pixel for pixel outside those places, in the browser too.
+- `feet`, `slices` and `shader` are the same pixel for pixel outside those places, the last two in the browser too.
 - `depth` is in the same place, with no blur and no shift. Its small differences are on soft edges: a pixel at least
   nine tenths solid is drawn solid, since an inside pixel that is nearly solid (the hood of the stroller has them)
   would otherwise let what is behind it through. A camera within a 250th of a pixel of a picture's own edge rounds
@@ -91,33 +129,54 @@ the places where the order differs included (`street.gd`, `--shots`):
 
 ## The cost
 
-The crowded avenue (80 people, 8 cars, 2 buildings, 102 things), everybody walking. Every way in turn, 4 rounds of 240
-frames, twice; the software browser 3 rounds of 40 frames, twice. Each figure is the middle of the rounds' middles,
-with the lowest and highest round for a frame. Other programs kept the machine busy, so a frame's time spreads by
-half; read a difference within the spread as none.
+The crowded avenue (80 people, 9 cars, 2 buildings, 102 things), everybody walking; the same with a flock of 11 pigeons
+over it, each on a small round of its own; and a third street with few people and a flock over a car (`car-birds`).
+Every way in turn, 5 rounds of 150 frames, twice; the software browser 3 rounds of 40, twice. **Draws are read on every
+frame**: the middle, with the least and the most over the walk. The other figures are the middle of the rounds' middles,
+with the lowest and highest round for a frame, all with the flock in view. Other programs kept the machine busy, so a
+frame's time spreads by more than half; read a difference within the spread as none.
 
-| Way | draws | moving, ms | drawing (CPU), ms | a frame on the desktop, ms | a frame in Chrome on the same card, ms | a frame in Chrome drawn in software, ms | textures, MB |
-|---|---|---|---|---|---|---|---|
-| `sorted` (today) | 22 | 0.20 | 1.22 | 7.2 (4.5 to 10.0) | 6.4 (5.9 to 10.1) | 73 (64 to 77) | 16.0 |
-| `slices` | 23 | 0.18 | 1.14 | 6.4 (5.3 to 8.4) | 8.2 (5.7 to 11.9) | 74 (70 to 78) | 16.0 |
-| `shader` | 31 | 0.25 | 1.93 | 6.8 (6.0 to 12.0) | 6.7 (6.1 to 11.9) | 80 (65 to 86) | 23.1 |
-| `depth` | 16 | 1.06 | 1.19 | 8.3 (7.0 to 11.2) | 7.8 (7.4 to 13.0) | 116 (103 to 129) | 16.0 |
-| `depth-hard` | 9 | 0.50 | 1.07 | 7.2 (4.8 to 10.6) | 8.4 (6.4 to 13.0) | 88 (85 to 98) | 16.0 |
-| `sorted-one` | 2 | 0.21 | 1.13 | 7.1 (5.3 to 10.5) | 6.2 (5.6 to 11.0) | 71 (66 to 75) | 47.4 |
-| `shader-one` | 9 | 0.27 | 1.95 | 7.3 (5.9 to 11.5) | 6.6 (5.5 to 10.6) | 81 (73 to 88) | 54.4 |
-| `depth-one` | 8 | 0.91 | 1.11 | 7.5 (6.0 to 12.6) | 7.7 (7.1 to 14.3) | 114 (82 to 130) | 47.4 |
+| Way | draws, crowded | draws, crowded and a flock | draws, a flock over a car | moving, ms | drawing (CPU), ms | a frame on the desktop, ms | a frame in Chrome on the same card, ms | a frame in Chrome drawn in software, ms | textures, MB |
+|---|---|---|---|---|---|---|---|---|---|
+| `sorted` (today) | 21 (21 to 22) | 23 (21 to 24) | 22 (21 to 24) | 0.25 | 1.20 | 6.9 (4.9 to 13.0) | 7.2 (6.3 to 8.1) | 76 (68 to 78) | 16.0 |
+| `feet` (step 1) | 24 (22 to 27) | 34 (29 to 41) | 28 (25 to 34) | 0.27 | 1.29 | 7.6 (4.7 to 13.4) | 7.3 (6.7 to 8.5) | 76 (74 to 78) | 16.0 |
+| `feet-bands` | 24 (22 to 27) | 30 (26 to 34) | 26 (24 to 30) | 0.27 | 1.35 | 8.3 (4.6 to 14.9) | 7.3 (6.2 to 8.2) | 76 (66 to 78) | 16.0 |
+| `feet-kin` | 21 (20 to 23) | 21 (20 to 23) | 18 (16 to 19) | 0.27 | 1.21 | 7.3 (5.0 to 14.6) | 7.0 (6.4 to 7.9) | 75 (73 to 78) | 18.6 |
+| `slices` | 24 (22 to 27) | 35 (27 to 42) | 30 (26 to 38) | 0.29 | 1.28 | 7.8 (6.6 to 16.3) | 7.2 (6.5 to 8.5) | 74 (74 to 78) | 16.0 |
+| `slices-kin` | 21 (20 to 23) | 21 (20 to 23) | 18 (16 to 19) | 0.31 | 1.37 | 7.7 (6.5 to 14.2) | 7.2 (6.5 to 8.1) | 76 (74 to 77) | 18.6 |
+| `shader` | 31 (29 to 34) | 41 (34 to 48) | 38 (33 to 45) | 0.42 | 2.29 | 8.6 (6.4 to 19.4) | 7.5 (6.8 to 9.2) | 85 (78 to 88) | 23.1 |
+| `shader-kin` | 28 (26 to 30) | 28 (26 to 30) | 28 (26 to 29) | 0.39 | 2.19 | 7.9 (5.6 to 15.6) | 7.2 (6.6 to 8.7) | 84 (83 to 88) | 25.7 |
+| `depth` | 16 (16 to 16) | 18 (18 to 18) | 18 (18 to 18) | 1.47 | 1.33 | 11.0 (7.9 to 17.5) | 9.1 (8.1 to 10.2) | 126 (124 to 130) | 16.0 |
+| `depth-hard` | 9 (9 to 9) | 10 (10 to 10) | 10 (10 to 10) | 0.60 | 1.17 | 8.0 (5.2 to 15.9) | 7.5 (7.0 to 8.8) | 97 (95 to 100) | 16.0 |
 
-"Moving" is the script's time to bring everything to its new place: 1.3 ms for `depth` in the browser against 0.2 for today,
+**What step 1 costs by itself.** Without birds 3 draws more than today, with a flock 11 more in the middle, and up to 41
+where today's most is 24, and no difference in time that shows here. A draw ends where two neighbors in the order come from
+different atlas pages: the birds are on the events' page, the people and the cars on the crowd's, she and the stroller on pages of
+their own. So each bird that stands between two people by its feet costs up to two draws, whatever it is made of:
+- one item a bird and one item for each band of 12 rows differ by 4 draws, since the birds of a flock are spread over
+  more rows than a band has and people stand between them;
+- on the crowd's page they cost nothing: 21 draws with the flock, where today's order has 23. Today's own order on
+  that page takes 19, so step 1's own share is 2 (`numbers/native-…-crowd-page.json`). The page here is laid out wastefully, which is the 2.6 MB more.
+
+**With every page on one picture** (`numbers/native-…-one-page.json`): `sorted-one` and `feet-one` 2 draws, `depth-one`
+8, `shader-one` 9, with or without the flock, for 47.4 MB of textures (54.4 for the shader) against 16.0. Such a picture
+is 2048 by 2048 and mostly empty here.
+
+"Moving" is the script's time to bring everything to its new place: 2.0 ms for `depth` in the browser against 0.3 for today,
 since the far things are sorted first for their soft edges and every card is written out again. "Drawing" is the
 engine's own CPU time; in the browser it is 0.2 to 0.4 ms for every way. `numbers/` has every round, and the avenue as
-the game had it (12 people, 17 draws today).
+the game had it (12 people; today 17 draws, 14 to 18, and step 1 18, 16 to 20).
 
 What the numbers do not say:
-- **Nothing here is a phone.** The browser drawn in software is the nearest to a weak graphics card, and it is not
-  one: it says only that 3D's second pass and the shader's second picture are more pixels to fill.
-- **The rig is cheaper than the game.** Its avenue takes 22 draws where the game's own count on that street is over 300,
+- **Nothing here is a phone**, and that holds for step 1 as for the shader. The browser drawn in software is the nearest to
+  a weak graphics card, and it is not one. There the 3D way is clearly longer (126 against 76 ms, the ranges far
+  apart). The shader's 85 (78 to 88) against 76 (68 to 78) has ranges that touch, so it may be longer and by how much
+  is not known. Step 1 shows no difference.
+- **The rig is cheaper than the game.** Its avenue takes 21 draws where the game's own count on that street is over 300,
   as the ground is one photograph and no events, marks or meters are drawn. So the rig tells the ways apart, and not
-  what share of a real frame they are. The 3D way saves 6 draws here; what it would save in the game is not measured.
+  what share of a real frame they are. The 3D way saves 5 draws here; what it would save in the game is not measured.
+- No roadblock with its guards stands in the streets that were measured. A posted guard sorted at his own feet is one
+  more thing from the events' page for each guard.
 - The textures include the car's height picture (1 MB) for every way, today's too. The depth and color buffers of
   the 3D view are not in the engine's count; by size they are about 7 MB at 1280 by 720.
 
@@ -145,15 +204,22 @@ HC_HEIGHTS=$S/heights HC_OUT=$S/streets HC_NAME=avenue HC_STREET=6 godot --fixed
     --no-telemetry --invincible --steady-camera --seed 4242 --day 4 --spawn arterial --walk east
 python3 crowd_a_street.py $S/streets/avenue.street.json $R/assets/atlases/baked/regions.json \
     $S/streets/crowded.street.json && cp $S/streets/avenue.ground.png $S/streets/crowded.ground.png
+# the same with the flock of another moment over it
+python3 crowd_a_street.py $S/streets/avenue.street.json $R/assets/atlases/baked/regions.json \
+    $S/streets/flocked.street.json $S/streets/birds-walker.street.json && \
+    cp $S/streets/avenue.ground.png $S/streets/flocked.ground.png
 street/prepare.sh $R $S/heights $S/streets $S/street && cd $S/street && godot --headless --import --path .
-godot --path . -- --shots $S/shots --scenes avenue,crowded
-godot --path . -- --measure $S/native.json --scene crowded --rounds 4 --frames 240
+godot --path . -- --shots $S/shots --scenes avenue,crowded,flocked
+kinds.sh $S/shots cars.png "car-b:780:540:People behind a car"   # a sheet with its labels
+godot --path . -- --measure $S/native.json --scene crowded --rounds 5 --frames 150 \
+    --ways sorted,feet,feet-bands,feet-kin,slices,slices-kin,shader,shader-kin,depth,depth-hard
 godot --headless --path . --export-release Web $S/web/index.html
-python3 street/web_run.py $S/web "measure=1&scene=crowded&rounds=4&frames=240" $S/web.json CHROME PROFILE 600 \
+python3 street/web_run.py $S/web "measure=1&scene=crowded&rounds=5&frames=150" $S/web.json CHROME PROFILE 600 \
     --disable-frame-rate-limit --disable-gpu-vsync
 ```
 
 The other moments: `car-b` seed 555 day 7 at 7.33 s, `car-a` seed 77 day 3 at 5 s, `car-c` seed 555 day 5 at 3.33 s,
 `pram-walker` seed 901 day 3 at 15 s, `pram-tree` seed 4242 day 9 at 57 s, `pram-robber` seed 4242 day 7 at 26 s,
-`pram-car` seed 901 day 7 at 16.67 s, all on `--route mark,task,calm,home`; `birds-walker` seed 77 at 16 s and
+`pram-car` seed 901 day 7 at 16.67 s, `corner` seed 4242 day 11 at 43 s, `low-roof-birds` seed 4242 day 3 at
+6.67 s, `guard` seed 901 day 13 at 16.33 s, all on `--route mark,task,calm,home`; `birds-walker` seed 77 at 16 s and
 `car-birds` seed 4242 at 11 s, day 2 on `--spawn arterial --route spawn:signal,spawn:square,spawn:landmark,home`.

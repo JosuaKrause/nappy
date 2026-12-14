@@ -11,9 +11,12 @@ class Piece extends RefCounted:
 	var tint := Color.WHITE
 	## The row of the ground it stands on.
 	var foot := 0.0
-	## How its height goes: `up`, `map` (the car's height picture), `box` or `roof` (`wall` rows).
+	## How its height goes: `up`, `map` (the car's height picture), `box`, `roof` or
+	## `round`, a statue's or a fountain's base (`wall` rows).
 	var rises := "up"
 	var wall := 0.0
+	## Where a bird has flown to from where it was written down.
+	var at := Vector2.ZERO
 	## Its pictures over one walk, for what walks; empty for the rest.
 	var walk: Array[Rect2] = []
 
@@ -27,6 +30,11 @@ class Thing extends RefCounted:
 	var at := Vector2.ZERO
 	var frame := 0
 	var turned_a_picture := false
+	## Whether its pieces are birds, each flying on its own.
+	var flies := false
+
+	func moves() -> bool:
+		return flies or pace != Vector2.ZERO
 
 const FRAMES := 8
 ## Seconds a walker takes for one picture, and how long it goes one way before it comes back.
@@ -47,8 +55,9 @@ static func picture(file: String) -> Image:
 		image.convert(Image.FORMAT_RGBA8)
 	return image
 
-## Reads `name`; with `one_page` every page is laid on one picture, so that nothing switches textures.
-func _init(name: String, one_page: bool) -> void:
+## Reads `name`. `layout` is how the pictures lie on pages: as in the game (""), every page on one picture
+## ("one"), or the birds, her and the stroller beside the crowd ("kin").
+func _init(name: String, layout := "") -> void:
 	var read: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.street.json" % name))
 	view = _rect(read["view"])
 	view.position = Vector2(_off_the_edge(view.position.x), _off_the_edge(view.position.y))
@@ -73,8 +82,10 @@ func _init(name: String, one_page: bool) -> void:
 	for page: String in used:
 		page_images[page] = picture("res://data/%s.bin" % page)
 	page_images["heights"] = _heights(at_name)
-	if one_page:
+	if layout == "one":
 		_lay_on_one_page()
+	elif layout == "kin":
+		_lay_beside_the_crowd()
 	for page: String in page_images:
 		pages[page] = ImageTexture.create_from_image(page_images[page] as Image)
 	if FileAccess.file_exists("res://data/%s.ground.bin" % name):
@@ -103,6 +114,7 @@ func _piece(written: Dictionary) -> Piece:
 func _thing(written: Dictionary, name_at: Dictionary, at_name: Dictionary) -> Thing:
 	var thing := Thing.new()
 	thing.kind = written["kind"]
+	thing.flies = thing.kind == "event pigeon_flock"
 	thing.row = written["row"]
 	for line: Dictionary in written["cards"]:
 		var piece := _piece(line)
@@ -195,12 +207,48 @@ func _lay_on_one_page() -> void:
 		piece.page = "one"
 	page_images = {"one": sheet, "heights": high}
 
+## The crowd's page with her, the stroller and the flock's birds under it.
+func _lay_beside_the_crowd() -> void:
+	if not page_images.has("crowd"):
+		return
+	var crowd: Image = page_images["crowd"]
+	var sheet := Image.create_empty(crowd.get_width(), 1024, false, Image.FORMAT_RGBA8)
+	sheet.blit_rect(crowd, Rect2i(Vector2i.ZERO, crowd.get_size()), Vector2i.ZERO)
+	var high := Image.create_empty(sheet.get_width(), sheet.get_height(), false, Image.FORMAT_RGBA8)
+	high.blit_rect(page_images["heights"] as Image, Rect2i(Vector2i.ZERO, crowd.get_size()), Vector2i.ZERO)
+	var moved := {}
+	var at := Vector2i(0, crowd.get_height())
+	var shelf := 0
+	for thing in things:
+		for piece in thing.pieces:
+			if piece.page not in ["mother", "father", "stroller"] and not thing.flies:
+				continue
+			var key := "%s %s" % [piece.page, piece.source]
+			if not moved.has(key):
+				var size := Vector2i(piece.source.size)
+				if at.x + size.x > sheet.get_width():
+					at = Vector2i(0, at.y + shelf)
+					shelf = 0
+				sheet.blit_rect(page_images[piece.page] as Image, Rect2i(piece.source), at)
+				moved[key] = Vector2(at)
+				at.x += size.x + 2
+				shelf = maxi(shelf, size.y + 2)
+			piece.source.position = moved[key]
+			piece.page = "crowd"
+	page_images["crowd"] = sheet
+	page_images["heights"] = high
+	for page: String in ["mother", "father", "stroller"]:
+		page_images.erase(page)
+
 ## Moves the street to `seconds` after it was written down.
 func go_to(seconds: float) -> void:
 	var leg := fposmod(seconds, LEG_SECONDS * 2.0)
 	var gone := leg if leg < LEG_SECONDS else LEG_SECONDS * 2.0 - leg
 	var frame := int(seconds / PICTURE_SECONDS) % FRAMES
 	for thing in things:
+		if thing.flies:
+			_fly(thing, seconds, frame)
+			continue
 		if thing.pace == Vector2.ZERO:
 			continue
 		thing.at = thing.pace * gone
@@ -210,3 +258,10 @@ func go_to(seconds: float) -> void:
 			thing.turned_a_picture = true
 			for piece in thing.pieces:
 				piece.source = piece.walk[frame]
+
+## Every bird on a small round of its own.
+func _fly(thing: Thing, seconds: float, frame: int) -> void:
+	thing.turned_a_picture = thing.frame != frame and seconds > 0.0
+	thing.frame = frame
+	for i in thing.pieces.size():
+		thing.pieces[i].at = Vector2(12.0, 8.0) * (Vector2.from_angle(seconds * 2.0 + i) - Vector2.from_angle(i))
