@@ -47,7 +47,7 @@ func run(t: TestRunner) -> void:
 	_test_a_moving_walker_steps_by_the_ground_it_covers(t)
 	_test_a_stopped_walker_stands_with_both_feet_down(t)
 	await _test_each_walker_keeps_one_of_two_walks(t)
-	await _test_a_placed_walkers_shadow_is_drawn_once(t)
+	await _test_a_placed_walkers_shadow_steps_with_the_walk(t)
 	_rig.release_atlas()
 
 # ------------------------------------------------------------------- selector ---
@@ -256,11 +256,11 @@ func _test_each_walker_keeps_one_of_two_walks(t: TestRunner) -> void:
 	t.check(kept, "a walker walks one walk from frame to frame")
 	t.check(walks.size() == WalkerFigure.WALKS.size(), "and both are in the crowd (%s)" % [walks.keys()])
 
-## **A placed walker casts its shadow, once.** Placed the way the game places it
+## **A placed walker casts its shadow, and it steps with the walk.** Placed the way the game places it
 ## (`CrowdAgent.setup()`, so it has a shape) and put in the tree over a library that records what it
-## is asked for, its shadow node draws the baked oval picture once; a walker walking on (the gait and
-## the facing move, the one oval under her feet does not) draws it no more.
-func _test_a_placed_walkers_shadow_is_drawn_once(t: TestRunner) -> void:
+## is asked for, its shadow node draws the rendered shadow of the pose the body is drawn in, again with
+## every frame of the walk and not in between.
+func _test_a_placed_walkers_shadow_steps_with_the_walk(t: TestRunner) -> void:
 	var agent := _rig.place(CrowdAgent.Kind.WALKER, Vector2.RIGHT)
 	t.check(agent != null, "a walker is placed heading east")
 	if agent == null:
@@ -275,13 +275,34 @@ func _test_a_placed_walkers_shadow_is_drawn_once(t: TestRunner) -> void:
 		if shadow != null:
 			shadow.draw.connect(func() -> void: drawn[0] += 1)
 	await t.get_tree().process_frame
-	t.check(recording.pictures_asked().has(GroundShape.SHADOW_OVAL_PICTURE),
-			"a placed walker's shadow draws the baked oval")
-	t.check(drawn[0] == 1, "once (%d)" % drawn[0])
-	for step in 12:
+	var asked := recording.pictures_asked()
+	t.check(not asked.has(GroundShape.SHADOW_OVAL_PICTURE), "a placed walker has no oval under them")
+	t.check(drawn[0] == 1, "the shadow is drawn once (%d)" % drawn[0])
+	var poses := {}
+	var in_step := true
+	var shadow := _shadow_pose_in(asked, "")
+	for step in 30:
 		agent.advance_the_picture(1.0 / 30.0)
 		agent.end_the_frame(0.0)
 		await t.get_tree().process_frame
-	t.check(drawn[0] == 1, "and not again as she walks on (%d)" % drawn[0])
+		# A redraw of the body that shows the same pose again leaves its shadow as it is.
+		var pictures := recording.pictures_asked()
+		shadow = _shadow_pose_in(pictures, shadow)
+		poses[shadow] = true
+		for name in pictures:
+			if String(name).contains("_body_"):
+				in_step = in_step and String(name).get_slice("_body_", 1) == shadow
+	t.check(in_step, "every redraw shows the shadow of the pose drawn")
+	t.check(poses.size() > 2, "through the frames of the walk (%s)" % [poses.keys()])
+	t.check(drawn[0] < 30, "and not at every tick (%d)" % drawn[0])
 	agent.free()
 	recording.release(Crowd.ATLAS_GROUP)
+
+## The pose of the walker's long shadow among `pictures`, or `otherwise` when none is there: what
+## follows the way in its name.
+static func _shadow_pose_in(pictures: Array[StringName], otherwise: String) -> String:
+	for name in pictures:
+		if String(name).contains("long-shadows/walker_"):
+			var way_and_pose := String(name).get_slice("walker_", 1)
+			return way_and_pose.substr(way_and_pose.find("_") + 1)
+	return otherwise

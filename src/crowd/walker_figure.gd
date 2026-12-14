@@ -35,6 +35,11 @@ const VIEW_BY_SECTOR: Array[String] = [
 ## point the body stands on, so every picture is 26x42 with that point at (13, 35), seven rows up.
 const BELOW_THE_GROUND_POINT := 7.0
 
+## Where on the canvas of a rendered shadow (38x31) the person's ground point is, in px: most of the
+## canvas is west and south of it. The render writes it beside the pictures
+## (`art/illustrated/long-shadows/shadows.json`, its walker's `anchor`), and a new length moves it.
+const GROUND_POINT_ON_THE_SHADOW := Vector2(26.0, 7.0)
+
 var _walk := 0
 ## The ground covered since the walk began, wrapped to one `CYCLE`.
 var _ground := 0.0
@@ -71,8 +76,19 @@ func draw_on(canvas: CanvasItem, picture_of: Callable, sector: int, frame: int,
 	Sprites.draw_standing(canvas, body, at, Vector2.ZERO, flip, coat)
 	Sprites.draw_standing(canvas, trim, at, Vector2.ZERO, flip)
 
+## Casts onto `shadow` the long shadow of the person `draw_on()` draws at the same `sector` and `frame`,
+## rendered from the same model in the same pose, starting at their feet. Unlike the person, a west
+## view's is no mirrored east view (`GroundShadow`).
+func cast_on(shadow: GroundShadow, sector: int, frame: int) -> void:
+	shadow.cast_picture(StringName("illustrated/long-shadows/walker_%s_%s"
+			% [GroundShadow.WAYS[sector], _pose(frame)]), -GROUND_POINT_ON_THE_SHADOW)
+
 ## The region name of this person's `layer`, "body" or "trim".
 func _region(layer: String, sector: int, frame: int) -> StringName:
-	var pose := "stand" if frame == STANDING else "%s_%d" % [WALKS[_walk], frame]
 	return StringName("illustrated/crowd-walkers/walker_%s_%s_%s"
-			% [VIEW_BY_SECTOR[sector], layer, pose])
+			% [VIEW_BY_SECTOR[sector], layer, _pose(frame)])
+
+## The word of the pose at `frame` in the name of every picture of it: this person's walk and the
+## frame, or the standing one, which both walks share.
+func _pose(frame: int) -> String:
+	return "stand" if frame == STANDING else "%s_%d" % [WALKS[_walk], frame]

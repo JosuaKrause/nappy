@@ -1,6 +1,6 @@
 # quiet-puffin — The policeman on foot modelled in Blender, with the library's walk and two runs · 2026-12-14
 
-The first part of the item "The people who chase her run": the policeman alone, shown beside today's. Nothing of it is in the game; which run he has is the player's to pick (the review item quiet-puffin), and the item stays open for that, for the game and for the guard and the robber.
+The first part of the item "The people who chase her run": the policeman alone, shown beside today's. Nothing of it is in the game; the player picked the sprint for him (the playtest velvet-ferret; the review item quiet-puffin is answered there), and the item stays open for the game and for the guard and the robber.
 
 **Built.** One model gives every picture of him in eight directions at the game's size, in today's uniform: standing, the library's walk, its jog and its sprint, the raised palm, the lunge, and holding somebody. The scripts, the clips, the table of everybody who chases her on foot and of everybody in uniform who walks, and all measured numbers are in `docs/evidence/quiet-puffin-blender-policeman-2026-12-14/`.
 

@@ -26,7 +26,7 @@ const HEAT_HUNTS_WITHIN := 180.0
 ## being interested.
 const HEAT_INVESTIGATES_LEVEL := 3
 ## How close she has to come, along a clear line, before an investigating car stops and its
-## policeman gets out, in px, as written. Drawn at the run's `ChargerTiming.notice()` of this, as
+## man gets out, in px, as written. Drawn at the run's `ChargerTiming.notice()` of this, as
 ## every charger's notice is (curly-moose #803), and **never past the patrol's own 185px outer
 ## radius** (`at_heat()`), so it decides about her only once she can feel it: 185px as shipped.
 ## Wider than the man's stand-off (116px), so he usually gets out with room to hold his ground and
@@ -733,8 +733,10 @@ var _hunting: HuntSpec
 ##   has cold.
 ##
 ## **It is not a pursuer**, so `validate()` refuses the two together: the vehicle stands, as a car
-## stands for her, while its men (`EventCatalogue.man_out_of()`, a policeman through day 8 and
-## a guardsman from day 9, put down at its door on her side by `EventManager`) pursue her under the
+## stands for her, while its men (`EventCatalogue.man_out_of()`, put down at its door on her side by
+## `EventManager`; in play guardsmen but for the unmarked van's man on day 8, since the patrol car lets its
+## man out from day 9 at the earliest and the hunting vans theirs from day 10)
+## pursue her under the
 ## pursuit contract and walk back to it when they are done. While a car stands for them it is not
 ## driving, so it neither warns nor strikes.
 func investigates() -> bool:

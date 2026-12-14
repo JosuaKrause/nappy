@@ -1,0 +1,283 @@
+{
+ "he is so many pixels high": {
+  "Today": {
+   "east": 42,
+   "south-east": 42,
+   "south": 42,
+   "south-west": 42,
+   "west": 42,
+   "north-west": 42,
+   "north": 42,
+   "north-east": 42
+  },
+  "New": {
+   "east": 42,
+   "south-east": 43,
+   "south": 43,
+   "south-west": 43,
+   "west": 42,
+   "north-west": 42,
+   "north": 42,
+   "north-east": 42
+  }
+ },
+ "the hood changes by, of 255": {
+  "creep": {
+   "side": 0.0,
+   "front_diagonal": 1.0,
+   "front": 1.0,
+   "front_diagonal_west": 0.0,
+   "side_west": 0.0,
+   "back_diagonal_west": 0.0,
+   "back": 0.0,
+   "back_diagonal": 1.0
+  },
+  "walk": {
+   "side": 0.0,
+   "front_diagonal": 1.0,
+   "front": 1.0,
+   "front_diagonal_west": 1.0,
+   "side_west": 1.0,
+   "back_diagonal_west": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0
+  },
+  "jog": {
+   "side": 0.0,
+   "front_diagonal": 1.0,
+   "front": 1.0,
+   "front_diagonal_west": 0.0,
+   "side_west": 1.0,
+   "back_diagonal_west": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0
+  },
+  "sprint": {
+   "side": 0.0,
+   "front_diagonal": 1.0,
+   "front": 1.0,
+   "front_diagonal_west": 1.0,
+   "side_west": 0.0,
+   "back_diagonal_west": 0.0,
+   "back": 0.0,
+   "back_diagonal": 1.0
+  },
+  "fleeing": {
+   "side": 1.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "front_diagonal_west": 0.0,
+   "side_west": 1.0,
+   "back_diagonal_west": 1.0,
+   "back": 1.0,
+   "back_diagonal": 1.0
+  },
+  "fleeing_left": {
+   "side": 1.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "front_diagonal_west": 0.0,
+   "side_west": 1.0,
+   "back_diagonal_west": 1.0,
+   "back": 1.0,
+   "back_diagonal": 0.0
+  }
+ },
+ "a western picture against the eastern one mirrored": {
+  "waiting": {
+   "pixels that differ": 0,
+   "share of him": 0.0,
+   "largest difference of 255": 10
+  },
+  "alert": {
+   "pixels that differ": 0,
+   "share of him": 0.0,
+   "largest difference of 255": 9
+  },
+  "lunging": {
+   "pixels that differ": 0,
+   "share of him": 0.0,
+   "largest difference of 255": 6
+  },
+  "creep": {
+   "pixels that differ": 0,
+   "share of him": 0.0,
+   "largest difference of 255": 12
+  },
+  "walk": {
+   "pixels that differ": 0,
+   "share of him": 0.0,
+   "largest difference of 255": 10
+  },
+  "jog": {
+   "pixels that differ": 0,
+   "share of him": 0.0,
+   "largest difference of 255": 12
+  },
+  "sprint": {
+   "pixels that differ": 0,
+   "share of him": 0.0,
+   "largest difference of 255": 12
+  },
+  "fleeing": {
+   "pixels that differ": 0,
+   "share of him": 0.0,
+   "largest difference of 255": 15
+  }
+ },
+ "in pixels of the game": {
+  "creep": {
+   "pixels a second": 40.0,
+   "a foot slides in a step": {
+    "east and west": 0.0,
+    "the diagonals": 7.8,
+    "north and south": 11.0
+   },
+   "ground one picture is held for": 4.8,
+   "steps a second": 2.11
+  },
+  "walk": {
+   "pixels a second": 100.0,
+   "a foot slides in a step": {
+    "east and west": 8.0,
+    "the diagonals": 14.6,
+    "north and south": 19.0
+   },
+   "ground one picture is held for": 6.8,
+   "steps a second": 3.7
+  },
+  "jog": {
+   "pixels a second": 130.0,
+   "a foot slides in a step": {
+    "east and west": 0.0,
+    "the diagonals": 8.8,
+    "north and south": 12.4
+   },
+   "ground one picture is held for": 15.2,
+   "steps a second": 2.14
+  },
+  "sprint": {
+   "pixels a second": 130.0,
+   "a foot slides in a step": {
+    "east and west": 0.0,
+    "the diagonals": 7.4,
+    "north and south": 10.4
+   },
+   "ground one picture is held for": 10.8,
+   "steps a second": 3.0
+  },
+  "fleeing": {
+   "pixels a second": 150.0,
+   "a foot slides in a step": {
+    "east and west": 0.0,
+    "the diagonals": 7.4,
+    "north and south": 10.4
+   },
+   "ground one picture is held for": 10.8,
+   "steps a second": 3.46
+  }
+ },
+ "pixels of the bag that show": {
+  "fleeing": {
+   "east": 37,
+   "south-east": 42,
+   "south": 36,
+   "south-west": 42,
+   "west": 37,
+   "north-west": 19,
+   "north": 12,
+   "north-east": 19
+  },
+  "fleeing_left": {
+   "east": 0,
+   "south-east": 12,
+   "south": 36,
+   "south-west": 42,
+   "west": 37,
+   "north-west": 19,
+   "north": 12,
+   "north-east": 4
+  }
+ },
+ "clips": {
+  "run-straight.webp": {
+   "pixels a second": 130.6,
+   "ground a cycle": {
+    "1. Today": 36.6,
+    "2. New, sprint": 85.3
+   }
+  },
+  "run-diagonal.webp": {
+   "pixels a second": 129.3,
+   "ground a cycle": {
+    "1. Today": 36.2,
+    "2. New, sprint": 90.5
+   }
+  },
+  "jog-or-sprint.webp": {
+   "pixels a second": 129.4,
+   "ground a cycle": {
+    "1. New, jog": 117.3,
+    "2. New, sprint": 88.0
+   }
+  },
+  "creep-straight.webp": {
+   "pixels a second": 40.0,
+   "ground a cycle": {
+    "1. Today": 32.0,
+    "2. New": 38.4
+   }
+  },
+  "creep-diagonal.webp": {
+   "pixels a second": 40.1,
+   "ground a cycle": {
+    "1. Today": 37.7,
+    "2. New": 37.7
+   }
+  },
+  "walk-off-straight.webp": {
+   "pixels a second": 100.0,
+   "ground a cycle": {
+    "1. Today": 32.0,
+    "2. New, walk": 53.3
+   }
+  },
+  "walk-off-diagonal.webp": {
+   "pixels a second": 99.2,
+   "ground a cycle": {
+    "1. Today": 37.7,
+    "2. New, walk": 56.6
+   }
+  },
+  "walk-or-jog-off.webp": {
+   "pixels a second": 100.6,
+   "ground a cycle": {
+    "1. A": 50.3,
+    "2. B": 117.3
+   }
+  },
+  "flee-straight.webp": {
+   "pixels a second": 148.8,
+   "ground a cycle": {
+    "1. Today": 36.6,
+    "2. New": 85.3
+   }
+  },
+  "flee-diagonal.webp": {
+   "pixels a second": 150.8,
+   "ground a cycle": {
+    "1. Today": 36.2,
+    "2. New": 90.5
+   }
+  },
+  "thief-and-policeman.webp": {
+   "pixels a second": 148.8
+  },
+  "chase.webp": {
+   "he is behind her by, px": [
+    41.1,
+    130.0
+   ]
+  }
+ }
+}

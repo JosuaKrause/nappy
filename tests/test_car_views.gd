@@ -12,6 +12,8 @@ extends RefCounted
 const EXPECTED_MIRRORED: Array[bool] = [false, false, false, true, true, true, false, false]
 
 const ViewRig := preload("res://tests/view_rig.gd")
+const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
+const LongShadowPoints := preload("res://tests/long_shadow_points.gd")
 
 var _rig: ViewRig
 
@@ -36,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_the_shadow_never_reaches_above_the_roof(t)
 	_test_a_cars_shadow_is_its_own_node_on_the_shadow_layer(t)
 	await _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t)
+	_test_the_shadow_falls_to_the_south_west_from_under_the_car(t)
 	_rig.release_atlas()
 
 ## A car the game placed on a lane running along `heading` (`CrowdAgent.setup()`), at the pace that
@@ -359,6 +362,48 @@ func _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t: TestRunner) -> 
 		t.check(drawn[0] > previous, "the shadow is drawn again at %.0f degrees into a turn" % degrees)
 		previous = drawn[0]
 	agent.free()
+
+## Every sector casts a rendered shadow of its own, never a mirrored one: each lies west of the car's
+## middle and south of it, and begins under the wheels: the point the render says the car stands on lies
+## in the middle of the line its wheels stand on and is dark, the shadow reaches on south of that line,
+## and no further east than the car itself.
+func _test_the_shadow_falls_to_the_south_west_from_under_the_car(t: TestRunner) -> void:
+	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
+	var ways := {}
+	for sector in range(8):
+		var agent := _car(t, Vector2.from_angle(deg_to_rad(sector * 45.0)).round()) \
+				if sector % 2 == 0 else _car(t)
+		if agent == null:
+			continue
+		if sector % 2 == 1:
+			agent.take_the_turn(_turn_facing(sector), 0.0)
+		ViewRig.car_look(agent).cast_on(shadow)
+		ways[shadow.picture()] = true
+		var middle := shadow.picture_middle()
+		t.check(middle.x < 0.0 and middle.y > 0.0, "sector %d's shadow falls west and south (%s)"
+				% [sector, middle])
+		# The side view's canvas ends on the line the car stands on, so its anchor is that line.
+		var line := CarLook.body_anchor("side", agent.heading()).y
+		var box := shadow.picture_box()
+		t.check(Vector2(0.0, line) - box.position == LongShadowPoints.ground_point("car")
+				and box.size == LongShadowPoints.canvas("car"),
+				"sector %d's shadow is laid down by the point the render wrote, %s (%s)"
+				% [sector, LongShadowPoints.ground_point("car"), Vector2(0.0, line) - box.position])
+		var nearest := INF
+		var furthest := Vector2(-INF, -INF)
+		for at in shadow.dark_ground():
+			nearest = minf(nearest, at.distance_to(Vector2(0.0, line)))
+			furthest = furthest.max(at)
+		var view: String = CarLook.VIEW_BY_SECTOR[sector]
+		var half := AtlasTable.baked().native_size(
+				AgentLook.region_of(CarLook.BODY_BY_VIEW[view])).x * 0.5
+		t.check(nearest < 1.0 and furthest.y > line,
+				"it begins under the wheels and falls on south of them (%.1f, %.1f over %.1f)"
+				% [nearest, furthest.y, line])
+		t.check(furthest.x < half, "and no further east than the car (%.1f of %.1f)" % [furthest.x, half])
+		agent.free()
+	t.check(ways.size() == 8, "every sector has a shadow of its own (%d)" % ways.size())
+	shadow.free()
 
 ## A counter of the times `agent`'s shadow node has been drawn.
 func _shadow_draws(agent: CrowdAgent) -> Array[int]:
@@ -801,9 +846,9 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 			"a stopped car's key rests at zero and stays there")
 	agent.free()
 
-## **A car's shadow lies where its wheels meet the ground, never above its roof** (minty-hedgehog 1).
-## At every sector, cardinal and diagonal, every point of the shadow the car's look casts
-## (`CarLook.shadow_outlines()`, what the car's shadow node draws as ovals) lies below the top of the
+## **The ovals under a car lie where its wheels meet the ground, never above its roof** (minty-hedgehog 1).
+## At every sector, cardinal and diagonal, every point of them
+## (`CarLook.shadow_outlines()`, what `--polygon-shadows` draws) lies below the top of the
 ## picture it is drawn under, stood where `CarLook.body_anchor()` stands it; the capsule the shadow
 ## used to be reached past the roof of the end-on views.
 func _test_the_shadow_never_reaches_above_the_roof(t: TestRunner) -> void:

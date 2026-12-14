@@ -1,0 +1,25 @@
+{
+ "length": 0.5,
+ "walker": {
+  "canvas": [
+   38,
+   31
+  ],
+  "anchor": [
+   26,
+   7
+  ],
+  "pictures": 136
+ },
+ "car": {
+  "canvas": [
+   49,
+   34
+  ],
+  "anchor": [
+   27,
+   27
+  ],
+  "pictures": 8
+ }
+}

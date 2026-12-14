@@ -691,7 +691,7 @@ sets what the warning is:
 | `alley_robbery`, and the chalk-mark guard drawn from it | 1 | Hood up, hands in his coat (`robber_waiting_*`) | Walking at her at 40px/s in his two-frame alert (`robber_alert_*`), holding at his 116px stand-off, for 1.75s while she is inside his 225px radius | Lunge |
 | `roadblock`'s hunting guard | 1 | Posted at the band (`guard_standing_*`) | Standing at his post with his hand raised (`guard_alert_*`), for 1.75s while she is inside 225px of the band | Lunge |
 | Day 13's task guard once the task sets him on her (`EventInstance.notice_her_at()`) | 2 in her sight, 3 off the view | Hood up | With all of his warning picture in her sight, standing in his alert for 1.0s; wholly off the camera's view, taken out unseen and sent as a task's robber is, the badge alone for 1.0s (`EventCatalogue.task_guard_sent()`); between the two, still waiting until he is one or the other | Lunge, or arriving charging |
-| The man out of an investigating patrol car or a hunting van | 2 | None: he gets out | Standing where he got out, hand raised (`policeman_alert_*` through day 8, `guard_alert_*` from day 9), for 1.0s | Lunge |
+| The man out of an investigating patrol car, a hunting van or the unmarked van | 2 | None: he gets out | Standing where he got out, hand raised (`guard_alert_*`; `policeman_alert_*` only for the unmarked van's man on day 8, who takes a passer-by and never her), for 1.0s | Lunge |
 | `door_guard` | Warned at the door | The huts' guards standing at their posts | From her crossing, for 1.75s while she stays across: the guard at the hut across the road, hand raised (`guard_alert_front`), or the nearer hut's where that hand would not be all in her sight; at an alley's door, the post's guard | Steps out of that hut, or the post, and charges at once |
 | `masked_pursuer`, set off by a place on the escape's stairs | 3, on his line | None: not in the world until she comes within 426px of the foot of his shaft (`EventDef.sets_off_within()`) | His badge alone, pointing at the foot of the shaft: for no time when she walks into the place, for 1.0s when she is inside it already as he may come | Runs his line up the shaft from the tick he exists |
 | The day-3 dog and the dogs sprinkled after it, sent down her heading | 3 | None | Its half-second badge, then its approach | Gallop |
@@ -1026,7 +1026,8 @@ run log notes.
 built from `shape.collision_shape()` on `GroundShape.rect(footprint * 0.5)` — `src/city/building.gd`
 — the one caller of `GroundShape`'s rectangle kind, since nothing else has a footprint that is not
 already a point or a band; and the crowd's walkers and cars each carry a ground shape of their own
-(`CrowdAgent.shape()`) read for their shadow, though neither has a body — a car's lethality stays the
+(`CrowdAgent.shape()`) read for the room they take beside others, and not for the long shadow rendered from
+their models (docs/GRAPHICS.md, "The long shadows"), though neither has a body — a car's lethality stays the
 separate `CAR_STRIKE_HALF_LENGTH`/`CAR_STRIKE_HALF_WIDTH` rectangle `will_be_lethal()` reads, on the
 player's own *"lethal != noise"*.
 
@@ -1393,9 +1394,9 @@ A corridor is sidewalk | road | sidewalk, so a pavement tile has a kerb on one s
 on the other, and `CityMap.pavement_inward()` says which. `pavement_side` is how a row that only
 makes sense against one of them asks for it.
 
-- **`AT_THE_KERB`** — `delivery_van`, `ice_cream_van`, `food_cart` and `repair_van`. On a `ROAD` tile a parked van stands in a
-  traffic lane that the crowd knows nothing about and drives straight through, blocking a route
-  nobody walks. At the kerb it is on the pavement she is actually using and it takes it: a
+- **`AT_THE_KERB`** — `delivery_van`, `ice_cream_van`, `food_cart` and `repair_van`. On a `ROAD` tile a parked van would stand in a
+  traffic lane on a carriageway nobody walks: a blockage for the crowd's cars (they brake short of an event figure and
+  turn round at one that has parked), so it would close a lane to traffic and test no route. At the kerb it is on the pavement she is actually using and it takes it: a
   `VEHICLE_BODY` is 22px of radius, so 44px of van across a 64px footway means the answer is the
   other side of the street. The food cart is the kerb row that leaves a lane: its 14px body there
   leaves 34px to the frontage, so the answer at a cart is the lane beside it.
@@ -2389,7 +2390,7 @@ a moment, not a place. The amber caret is over him from the moment he is about t
 her, through his notice, chase, stop and walk back, and on as it drives on — past her, or standing
 at a line beside her — until it is outside its own field's reach of her, its field is off
 (`EventInstance.is_quiet_for_its_man()`), so the encounter's cost is his: his notice, his chase and
-his stop. While she stays within its resting reach, a car that stood for a policeman does not then
+his stop. While she stays within its resting reach, a car that stood for its man does not then
 also cost her as a passing car. Once it has left her — measured at rest, while a moving car's field
 reaches further ahead — it is an ordinary car, and one that then drives at her costs her as any car
 does. Its strike and its horn are a driving car's and come back the moment it drives. While it is
@@ -2417,8 +2418,10 @@ on the raid: "Van stops, men get out (Recommended)", and on the unmarked van: "S
 police")*. At and above its threshold the night raid's derived copy `investigates()`: the van stands where
 it always stands, never lethal itself, and once she is within `EventDef.HEAT_HUNTS_WITHIN`
 (225px) of it along a clear line it lets two men out at its door on her side, the day's
-pursuer on foot (a policeman on day 8, a guardsman from day 9), who pursue her under the pursuit
-contract. **Their catch ends the day** *(inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md), on the raid's men: "Ends the day (M56)")*.
+pursuer on foot, who pursue her under the pursuit
+contract. They are guardsmen on every day they can come: the van hunts only at `HEAT_HUNTS_LEVEL`, four tasks
+done, and one task counts a day from day 6, so the first day a raid van's men get out is day 10, a day after guards
+walk the city. **Their catch ends the day** *(inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md), on the raid's men: "Ends the day (M56)")*.
 A man who gives up or runs out his chase walks back the way he came and gets in, and the van stands
 where it stood — never leaving while a man of its own is still out, whatever its `duration` says.
 
@@ -2701,8 +2704,8 @@ hunting raid van (`night_raid` below). **Out of a vehicle he is met in her view*
 badge and does not arrive chasing: `EventCatalogue.man_out_of()` is a derived copy of the day's
 row that gets out beside her (`PursuitSpec.Start.SETS_OFF_BESIDE_HER`). **He gets out to
 charge her, so he first shows that he is about to** (inbox #764 in minty-lemur): he stands where he got out with
-his hand raised (`PursuitSpec.stands_for_its_notice()`; `policeman_alert_*` through day 8, `guard_alert_*` from
-day 9) for `Tuning.WARNING_ALONE_MAX` (1.0s), the off-screen badge's own heads-up, never lunging
+his hand raised (`PursuitSpec.stands_for_its_notice()`; `guard_alert_*`, or `policeman_alert_*` for the one man who
+is a policeman out of a vehicle) for `Tuning.WARNING_ALONE_MAX` (1.0s), the off-screen badge's own heads-up, never lunging
 early, and then chases under the pursuit contract, which `EventCatalogue.all()` validates the copy
 against on load. **Out of a patrol car his catch is a
 stop, not the end of the day** (`PursuitSpec.stop_excitement()`, "The heat" above): 40 points on her, and
@@ -2713,7 +2716,14 @@ way. *Read as, open to correction:*
 he is back in the car drives on along its route rather than standing for the rest of the day. Which of the two is the day's is
 `EventCatalogue.on_foot_on()`: the policeman through day 8, the guardsman from day 9, the day the
 region's doors and their guards first stand *(inbox #591: "policemen get switched to guardman on
-day 9")*.
+day 9")*. **What a vehicle lets out in play is a guardsman, but for one man.** What a day sends is fixed at its
+dawn from the tasks done before it, and one task counts a day from day 6, so at most two are done at day 8's dawn,
+three at day 9's and four at day 10's. The patrol car investigates from `EventDef.HEAT_INVESTIGATES_LEVEL` (three
+tasks), so the man it lets out is a guardsman from day 9, the first day it can; the hunting vans' men come from
+`EventDef.HEAT_HUNTS_LEVEL` (four), day 10 at the earliest, and the roadblock's guard likewise. The one policeman a
+vehicle lets out is the cold unmarked van's man on day 8, its first day (it takes a passer-by and is never
+dangerous to her). The torn poster's pursuer is the policeman through day 8 and the guardsman from day 9, as the day
+says.
 
 | id | kind | from | Behaviour |
 | --- | --- | --- | --- |

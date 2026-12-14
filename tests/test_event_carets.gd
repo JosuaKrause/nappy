@@ -7,7 +7,7 @@ extends RefCounted
 ## past its horizon, two sources share the decay the way the halo does, a cat dashing at her is
 ## unmarked, a pack of schoolchildren is marked as its projection says on her line and not across the
 ## street, the street chase running straight through a standing player is never red, a cyclist or a thing telegraphing on course is the doubled red and one passing wide is
-## not, a caret is hollow while its thing is in its warning and filled once it starts, the policeman a
+## not, a caret is hollow while its thing is in its warning and filled once it starts, the man a
 ## patrol car lets out carries the amber caret from the moment he is about to stop her until he has (and
 ## none while she runs away from him, while the baby sleeps or while a door holds her), the mark
 ## still breathes, and a figure drawn as layers of its own carries it over them. The danger vocabulary's other half (the crowd's marks, the cue
@@ -592,7 +592,7 @@ func _test_a_caret_is_hollow_while_its_thing_warns_and_filled_once_it_starts(t: 
 					+ "same two chevrons")
 	cyclist.free()
 
-## **The policeman a patrol car lets out carries the amber caret from the moment he is about to stop her
+## **The man a patrol car lets out carries the amber caret from the moment he is about to stop her
 ## until he has**: his catch is a stop, a cost of `EventCatalogue.OFFICER_STOP_EXCITEMENT` points that
 ## lands in a second and that no projection of his field holds, so his net never reaches the amber
 ## line and his caret counts the stop whole (`EventExcitement._expected_catch_at()`). He is the shipped
