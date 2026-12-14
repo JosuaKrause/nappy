@@ -42,25 +42,25 @@ Footprint: 12 files, 1.9 MB.
 
 ## Making it again
 
-Source revision: today's drawings, the cars, the people, the tiles and the scripts these run are the ones at
-`7a138469c2ba248afd19bf6e7b47c6fbb7e2dc8e`; the two scripts are the ones beside this file, reachable through
-`the pull request of this folder`. The two delivery vehicles are made by `plain_van.py` and `boxy_truck.py` at
-`50843d487f168b521431783e5288aaa779cd4e3c` (`refs/pull/2269/head`). Blender 5.2.5 LTS, with no window. From the repository
-root, with `$SCRATCH` a fresh folder and `$BOXY` a checkout of that second commit:
+Source revision: today's drawings, the two delivery vehicles, the cars, the people, the tiles and the scripts these run are
+the ones at `8cf3e7a7cefc1dd53d514a9a1533a260ff35ce5b`; the two scripts are the ones beside this file, reachable through
+`refs/pull/2309/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-blender-unmarked-van-2026-12-14
-THERE=$BOXY/docs/evidence/brisk-toad-boxy-delivery-truck-2026-12-14
+BOXY=docs/evidence/brisk-toad-boxy-delivery-truck-2026-12-14
 tools/svg-preview.sh --scale 1 --out "$SCRATCH/today" art/events/unmarked_van*.svg
 run() { blender --background --factory-startup --python-exit-code 1 --python "$@"; }
-run $THERE/plain_van.py -- --out "$SCRATCH/plain"
-run $THERE/boxy_truck.py -- --out "$SCRATCH/boxy"
+run $BOXY/plain_van.py -- --out "$SCRATCH/plain"
+run $BOXY/boxy_truck.py -- --out "$SCRATCH/boxy"
 run $HERE/unmarked_van.py -- --out "$SCRATCH/renders" --blend "$SCRATCH/unmarked_van.blend"
 uv run python $HERE/compose.py --renders "$SCRATCH/renders" --today "$SCRATCH/today" --plain "$SCRATCH/plain" \
     --boxy "$SCRATCH/boxy" --out "$SCRATCH/pictures"
 ```
 
-A second run has not been compared yet. `compose.py` reads the clip back and stops when a pixel differs from what was drawn.
+Two runs into empty folders wrote the same pictures and numbers byte for byte; the `.blend` and the passes Blender leaves in
+`renders/passes/` carry a date and differ. `compose.py` reads the clip back and stops when a pixel differs from
+what was drawn.
 
 ## The model
 
@@ -108,9 +108,9 @@ The ground stays 46 by 26. What stands over it is not the same:
 | New, long shadows | 8 | 70 |
 | If the door is to slide in the game: four steps for each picture with an open door | 40 | about 340 |
 
-- **A mirrored picture would do for the west**: at the game's size the dents and the rust are so faint that at most 11 of about
-  1,280 pixels differ by more than a tenth of the full range. That would leave 5 bodies, 11 wheels and 6 open doors.
-  The shadow falls one way and needs its eight.
+- **A mirrored picture would do for the west**: at the game's size the dents and the rust are too faint to count, and at most
+  11 of about 1,280 pixels differ by more than a tenth of the full range, where the plate at the back changes sides. That
+  would leave 5 bodies, 11 wheels and 6 open doors. The shadow falls one way and needs its eight.
 - **One set of shadows serves both states**: an open door changes at most 22 of about 1,100 pixels.
 - Heading east the van is 31 pixels high, the delivery van 35 and the boxy truck 43.
 
