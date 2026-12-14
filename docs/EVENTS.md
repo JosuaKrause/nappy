@@ -1096,8 +1096,7 @@ zebra she is waiting at on a street whose traffic gives way, and at a red light,
 `Crowd._give_way_at_junctions()` stops the crowd's cars (`EventCarDriving._room_to_its_line()`,
 asking the same `GiveWay` rules the crowd's cars do).
 For a zebra on the far side of a junction it holds at the junction's entry line, where a red light
-stops it: nothing enters a box it cannot leave, and the crossing traffic cannot see a patrol car's
-body to wait for it. That is decided before its nose reaches the box, from `Tuning.CAR_JUNCTION_SIGHT`
+stops it: nothing enters a box it cannot leave, and a patrol car standing in it holds up the crossing street (the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). That is decided before its nose reaches the box, from `Tuning.CAR_JUNCTION_SIGHT`
 (200px) short of it, with her waiting at either tile of that zebra — within
 `GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of it and half a street across from the car's lane — however
 far that is in a straight line; only a car whose nose is already in the box, committed, stands
@@ -1110,8 +1109,7 @@ way, never turning round on the spot — and leaves where its route ends, as any
 leaving is gone only once she is out of sight of it. **It closes no ground**: `obstructs_within()` stays zero, so the
 planners' disc, the crowd's per-tile record (which the crowd's walkers and cars read, and which is
 built from the plan's stationary bodies) and the director's refusal of a director-sited body know
-nothing of it — it drives down a carriageway she walks round it on, and the crowd passes through it
-as it did.
+nothing of it — it drives down a carriageway she walks round it on, and the crowd's cars stop for it and its walkers go round it, as they did.
 
 **It is lethal only in front of it while it drives.** A strike area ahead of its nose — across no
 wider than the body and her together, the ground the body sweeps, and reaching
