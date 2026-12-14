@@ -3,13 +3,14 @@
 Evidence for the mark on an alley's floor that she touches to get a task of the resistance. The player has chosen it: "the envelope is
 funny but I think I'd go with the paperboat. the wiggly line is realistic for her to quickly squiggle to show message received"
 (inbox #2282), and keeps it after the full account of the Awami League's boat below: "the party in bangladesh uses a completely different
-boath as symbol. it is still a boat but looks nothing like a paper boat" (inbox #2296). Nothing here is in the game, in `art/` or on an
+boath as symbol. it is still a boat but looks nothing like a paper boat" (inbox #2296). Her line under it is chosen too: "tidy middle hasty looks best"
+(inbox #2296). Nothing here is in the game, in `art/` or on an
 atlas page.
 
 **Claim.** The boat, two strokes of chalk, reads on the alley's dark floor at the size on screen: in an alley that runs across the
 screen and in one that runs up it, in the light of the second, third and last act, and in the last light of a day while its fade is strong. Her line
 under it looks like water and like a hurried hand, and tells the touched mark by shape as well as by color.
-**Limits.** Whether a mark reads was judged on these pictures by the builder alone, and by nobody at play. The search for what the boat comes
+**Limits.** Whether a mark reads was judged on these pictures, the line by the player too, and by nobody at play. The search for what the boat comes
 near is web searches, nearly all in English; registered marks were not searched, and the two large
 collections of hate symbols (ADL, GPAHE) could not be read by a script, so they were reached through a search engine only.
 
@@ -21,7 +22,7 @@ collections of hate symbols (ADL, GPAHE) could not be read by a script, so they 
   squiggle.
 - `other_light.png`: later days, the last light of a day near the mark's strongest and near its faintest, an alley that runs up the screen.
 - `left.png`: the four that are not the mark, and a line for the boat that was not taken.
-- `i_paper_boat.svg`, the mark; touched: `i_paper_boat_hasty_1.svg`, the pick, `i_paper_boat_hasty_2.svg`, the second try of it,
+- `i_paper_boat.svg`, the mark; touched: `i_paper_boat_hasty_1.svg`, the player's choice, `i_paper_boat_hasty_2.svg`, the second try of it,
   `i_paper_boat_wave.svg`, the tidy wave, `i_paper_boat_squiggle_1.svg`, the first squiggle, and `i_paper_boat_squiggle_2.svg`, a tight scribble. All on the canvas of `art/props/chalk_mark.svg`, in its chalk and with its line.
 - `f_hand`, `g_envelope`, `h_stroller` and `j_door`, each `.svg` and `_touched.svg`: the four others.
 - `game_*.png`: captures of the game. In `game_today.png` it draws today's mark, in the others the boat.
@@ -36,7 +37,7 @@ Source revision: the captures are of the game at `ecfcb8577e310485ad18c1e08ca792
 `docs/evidence/resistance-logo-2026-12-14/` at `f85e44754812409ccd720861c625bb84465f45d4`.
 
 For the captures of the boat, `i_paper_boat.svg` stood in for `art/props/chalk_mark.svg` and a touched one for
-`art/props/chalk_mark_touched.svg`, in the working tree alone: the pick in `game_touched.png` and `game_dusk_touched.png`, and the line of the
+`art/props/chalk_mark_touched.svg`, in the working tree alone: the chosen one in `game_touched.png` and `game_dusk_touched.png`, and the line of the
 file's name in the others. Every capture is `tools/shot.sh <file> <seconds> --player-view --spawn
 contact` and:
 
@@ -70,12 +71,13 @@ so an onlooker wouldn't mind but somebody in the know would know that this is a 
 child's boat on the water; to those in the know it says that the message was received. A line has to do both.
 
 **How it goes**, after the player had seen the tidy wave beside two squiggles: "I do like the tidy wave but I also agree with your point that
-she's in a rush", and then "so maybe use the tidy one and have it become hasty on the right side" (both inbox #2296). Which of the two tries of
-it is the builder's pick, and the player has not seen them.
+she's in a rush", and then "so maybe use the tidy one and have it become hasty on the right side" (both inbox #2296). It was drawn
+in two tries. **The player chose the one that is hasty from the middle**: "tidy middle hasty looks best" (inbox #2296). It was the builder's pick as well, and
+`squiggles.png` marks it so.
 
 | the line | water to an onlooker | a hurried hand to those in the know |
 |---|---|---|
-| **tidy, then hasty from the middle: the pick** | yes: the tidy wave's first swell as it is, and a second one after it | yes: the second swell is small and quick, and the line flicks out past the boat |
+| **tidy, then hasty from the middle: chosen** | yes: the tidy wave's first swell as it is, and a second one after it | yes: the second swell is small and quick, and the line flicks out past the boat |
 | tidy, then hasty at the end | yes, the most of the two | little: at the size on screen it is nearly the tidy wave |
 | the tidy wave | yes | no: it belongs to the drawing |
 | the first squiggle | less: two steep humps | yes, the most |
@@ -125,9 +127,13 @@ until August 2024, when an uprising led by students overthrew it.
 
 **A drinks brand's logo, the nearest drawing.** *Paper Boat* is a brand of drinks and snacks from India, by Hector Beverages. **Its logo is built as the touched mark is: a triangle over a
 hull that narrows to its foot, and a wavy line under it** ([the bottles](https://www.printweek.in/media/PWI/elephant-paperboat-range.jpg),
-[PrintWeek](https://www.printweek.in/features/paperboatsaga-24511)). The differences: theirs is three filled shapes in bright colors that do not touch, with the name under it; ours is a chalk outline in
-one color, the triangle stands in the hull, the rim of the hull dips, and the line runs out to one side. A search engine lists the name as registered for drinks in the United States, and the name with
-a design in Canada; the registers' pages could not be opened, so neither is confirmed. A folded boat on water is a common picture and the game sells no drinks, but whether the likeness matters is a question for somebody who knows trademarks, and not answered here.
+[PrintWeek](https://www.printweek.in/features/paperboatsaga-24511)). The differences: theirs is three filled shapes in bright colors that do not touch, with the name under it, the rim of its hull is straight, and the foot is cut
+along the wave; ours is an open chalk outline in one color, its triangle stands in the hull, and the rim dips. **The lines are alike too**: theirs also turns up at its right end, where ours only runs further, past
+the hull. Of the four lines in `squiggles.png` the first squiggle, with its two steep humps, is the furthest from the logo, and the three calm ones, the chosen one among them, are near it. Before she touches it
+the mark has no line, and is further from the logo. A search engine lists the name as registered for drinks in the United States, and the name with
+a design in Canada; the registers' pages could not be opened, so neither is confirmed. How the likeness stands legally is a question for somebody who knows trademarks, and not answered here.
+The player was told of it, that question included, and keeps the mark as it is: "also, a paper boat is a common drawing. if someone chooses that as their logo it's a coincidence. they shouldn't choose such a common picture, then", and
+"also it's not used in the same context here" (both inbox #2296).
 
 **The far right draws a boat too, with people in it.** "Das Boot ist voll" ("the boat is full") is a slogan against refugees. It goes back to a
 Swiss minister's speech of 1942, when Switzerland turned refugees away, and the German far-right party Die Republikaner put it on election posters in the early 1990s,
