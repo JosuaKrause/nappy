@@ -1,7 +1,6 @@
 extends RefCounted
-## Where a shadow on a roof lies: on the roof, on a lower one, in the station's yard or on the street,
-## moved down by the height it falls. The roofs are the suite's, and so is what stands on them: a
-## stand-in for the silhouettes answers every thing the same slanted shadow, 60px to the west and 60
+## Where a shadow on a roof lies: on the roof, on a lower one or on the street, moved down by the
+## height it falls. The roofs are the suite's, and so is what stands on them: a stand-in for the silhouettes answers every thing the same slanted shadow, 60px to the west and 60
 ## to the south of its foot and 20 wide. Coordinates are the world's, 32px to a tile.
 
 const ShadeReads := preload("res://tests/shade_reads.gd")
@@ -56,10 +55,11 @@ func run(t: TestRunner) -> void:
 	_test_two_things_darken_a_roof_once(t)
 	_test_a_lower_roof_catches_the_fall_at_its_own_height(t)
 	_test_a_taller_building_stops_a_shadow(t)
+	_test_a_taller_building_behind_the_thing_stops_nothing(t)
 	_test_a_shadow_runs_on_over_a_covered_front(t)
 	_test_a_taller_building_shades_one_tile_of_a_lower_roof(t)
+	_test_a_roof_at_the_foot_of_a_taller_front_is_shaded(t)
 	_test_pieces_of_one_roof_have_no_step_between_them(t)
-	_test_the_station_yard_catches_the_fall_inside_its_lot(t)
 	_test_a_roof_is_worked_out_once_until_it_is_forgotten(t)
 
 func _over(roofs: Array[StandIn]) -> RoofShadows:
@@ -148,6 +148,43 @@ func _test_a_taller_building_stops_a_shadow(t: TestRunner) -> void:
 			and shadows.on_street(EVERYWHERE).is_empty(),
 			"a taller building beside the edge stops the shadow: none on its roof and none on the street")
 
+	# One beside the edge's north half alone stops the part that meets it, and not the part south of it.
+	var partial := StandIn.new(Rect2i(8, 10, 2, 5), 3)
+	low.feet = [Vector2(350, 400), Vector2(350, 480)]
+	shadows = _over([low, partial])
+	t.check(ShadeReads.times_shaded(shadows.on_street(EVERYWHERE), Vector2(300.3, 530.2 + TILE)) == 1
+			and ShadeReads.times_shaded(shadows.on_street(EVERYWHERE), Vector2(312.3, 437.2 + TILE)) == 0,
+			"and one that meets one of two shadows stops that one alone")
+
+## The light stands to the north-east, so a building to the east, to the north, or to both stands behind
+## the thing as the light sees it, near as it may be to where the shadow lands.
+func _test_a_taller_building_behind_the_thing_stops_nothing(t: TestRunner) -> void:
+	var low := StandIn.new(Rect2i(10, 10, 8, 5), 1, [Vector2(500, 14 * TILE - 20.0)])
+	var open := ShadeReads.drawn(_over([low]).on_street(EVERYWHERE))
+	t.check(is_equal_approx(open, 20.0 * 40.0), "with nothing round it the part past the edge falls (%.0f)" % open)
+	for behind: Array in [["to the east", Rect2i(18, 10, 6, 10)], ["two tiles east", Rect2i(20, 10, 6, 10)],
+			["to the north", Rect2i(10, 4, 8, 6)], ["to the north-east", Rect2i(18, 4, 6, 6)]]:
+		var tall := StandIn.new(behind[1], 4)
+		var fell := ShadeReads.drawn(_over([low, tall]).on_street(EVERYWHERE))
+		t.check(absf(fell - open) < 0.5, "a taller building %s takes none of it (%.0f of %.0f)"
+				% [behind[0], fell, open])
+	# A shadow past the west edge, with the taller building against the lot's north side.
+	var west := StandIn.new(Rect2i(10, 10, 8, 10), 1, [Vector2(350, 340)])
+	var north := StandIn.new(Rect2i(6, 2, 12, 8), 4)
+	var alone := ShadeReads.drawn(_over([west]).on_street(EVERYWHERE))
+	var beside := ShadeReads.drawn(_over([west, north]).on_street(EVERYWHERE))
+	t.check(alone > 0.0 and absf(alone - beside) < 0.5,
+			"nor does one to the north take what passes the west edge (%.0f of %.0f)" % [beside, alone])
+	var catcher := StandIn.new(Rect2i(4, 12, 6, 8), 1)
+	west = StandIn.new(Rect2i(10, 10, 8, 10), 2, [Vector2(350, 400)])
+	var east := StandIn.new(Rect2i(18, 2, 6, 18), 5)
+	t.check(is_equal_approx(_caught(_over([west, catcher, east]), catcher),
+			_caught(_over([west, catcher]), catcher)) and _caught(_over([west, catcher]), catcher) > 0.0,
+			"and a lower roof to the west catches as much with one to the east as without")
+
+func _caught(shadows: RoofShadows, roof: StandIn) -> float:
+	return ShadeReads.drawn(shadows.on_roof(roof.lot))
+
 ## The next building south is drawn up over this one's front (its roof's extension), so no wall
 ## shows between the two roofs.
 func _test_a_shadow_runs_on_over_a_covered_front(t: TestRunner) -> void:
@@ -190,6 +227,25 @@ func _test_a_taller_building_shades_one_tile_of_a_lower_roof(t: TestRunner) -> v
 	t.check(_over([low, level]).on_roof(low.lot).is_empty(),
 			"and a building no taller shades nothing")
 
+## A roof that starts at the foot of a taller building's front, the front in view above it, is shaded by
+## the whole of that front: the two low roofs beside the home's steps stand so.
+func _test_a_roof_at_the_foot_of_a_taller_front_is_shaded(t: TestRunner) -> void:
+	var tall := StandIn.new(Rect2i(10, 4, 8, 6), 4)
+	var west := StandIn.new(Rect2i(10, 10, 3, 2), 1)
+	var east := StandIn.new(Rect2i(15, 10, 3, 2), 1)
+	var shadows := _over([tall, west, east])
+	t.check(shadows.on_roof(west.lot).bounds() == Rect2(10 * TILE, 10 * TILE, 3 * TILE, TILE)
+			and is_equal_approx(_caught(shadows, west), 3.0 * TILE * TILE),
+			"the row at the foot of the front is shaded, whole where the front goes on to the east")
+	t.check(is_equal_approx(_caught(shadows, east), 2.5 * TILE * TILE)
+			and ShadeReads.times_shaded(shadows.on_roof(east.lot), Vector2(18 * TILE - 5.3, 11 * TILE - 5.1)) == 0,
+			"and cut on the diagonal where the front ends")
+	# One beside the front's foot, not under it, is shaded by the rule of a building to the east.
+	var beside := StandIn.new(Rect2i(6, 6, 4, 6), 1)
+	t.check(_over([tall, beside]).on_roof(beside.lot).bounds() == Rect2(9 * TILE, 6 * TILE, TILE, 4 * TILE),
+			"a roof beside the front is shaded down to where the wall comes through it (%s)"
+			% _over([tall, beside]).on_roof(beside.lot).bounds())
+
 func _test_pieces_of_one_roof_have_no_step_between_them(t: TestRunner) -> void:
 	var west := StandIn.new(Rect2i(4, 10, 6, 10), 1)
 	var east := StandIn.new(Rect2i(10, 10, 8, 10), 3, [Vector2(350, 400)])
@@ -201,17 +257,6 @@ func _test_pieces_of_one_roof_have_no_step_between_them(t: TestRunner) -> void:
 			and ShadeReads.times_shaded(on, Vector2(305.3, 415.2)) == 0,
 			"a shadow crosses from one piece of a roof to the next where it is, and no step shades it (%s)"
 			% on.bounds())
-
-func _test_the_station_yard_catches_the_fall_inside_its_lot(t: TestRunner) -> void:
-	# The hall is the lot's east half; its yard lies to the west, in the lot.
-	var station := StandIn.new(Rect2i(10, 10, 12, 10), 3, [Vector2(16 * TILE + 30.0, 400)])
-	station.hall = Vector2i(6, 12)
-	var shadows := _over([station])
-	var yard := shadows.on_yard(station.lot)
-	t.check(ShadeReads.times_shaded(yard, Vector2(16 * TILE - 20.3, 450.2 + 3 * TILE)) == 1
-			and Rect2(10 * TILE, 10 * TILE, 6 * TILE, 10 * TILE).encloses(yard.bounds()),
-			"what passes the hall's edge lies in the yard, lower by the hall's wall (%s)" % yard.bounds())
-	t.check(shadows.on_street(EVERYWHERE).is_empty(), "and the street has none of it")
 
 func _test_a_roof_is_worked_out_once_until_it_is_forgotten(t: TestRunner) -> void:
 	var roof := StandIn.new(Rect2i(10, 10, 8, 10), 2, [Vector2(350, 400)])

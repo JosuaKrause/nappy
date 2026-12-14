@@ -287,12 +287,12 @@ street:
   casts the ground it covers.
 - **Past the edge it falls straight down**, by the wall's drawn height onto the street and by the
   difference of the two walls onto a lower roof, and no further along the light, as a building's own
-  shadow is one tile whatever its height. A taller building beside the edge stops it. Where the next
-  roof south covers this building's front no wall is drawn between the two, so the shadow runs on
-  across that roof where it is. In the power station's yard, ground inside its lot, it lies on the
-  ground.
+  shadow is one tile whatever its height. A taller building standing in its way stops it, and one
+  behind the thing, to its east or north, does not. Where the next roof south covers this building's
+  front no wall is drawn between the two, so the shadow runs on across that roof where it is.
 - **A taller building casts on a lower roof beside it the one tile it casts on the street**, by the same
-  rule of full tiles and corner triangles. The pieces of a courtyard are one roof and cast none on each
+  rule of full tiles and corner triangles, the two low roofs beside the home's steps among them, which
+  stand at the foot of the home's front. The pieces of a courtyard are one roof and cast none on each
   other.
 - **No spot is darker than one shadow makes it**: every patch of shade is made of polygons that never
   overlap (`ShadeArea`), and the street's is drawn only where no building's own shadow lies already.

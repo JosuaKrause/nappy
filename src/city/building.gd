@@ -570,8 +570,6 @@ func relight() -> void:
 		return
 	_take_the_shade()
 	queue_redraw()
-	if _station_layer != null:
-		_station_layer.queue_redraw()
 
 ## This building as the light meets it (`RoofShadows.add()`), one of the pieces of the roof numbered
 ## `piece_of`, or -1 for a roof of its own. Read once its lot, its wall and its roof's reach over a
@@ -592,12 +590,11 @@ func _things_on_the_roof() -> Array[RoofShadows.Thing]:
 		things.append(RoofShadows.Thing.new(POWER_STATION_STACK, 1.0, -1, global_position + foot))
 	return things
 
-## Takes the shade on this roof, and on its yard, from the city's.
+## Takes the shade on this roof from the city's.
 func _take_the_shade() -> void:
 	if _roof_shadows == null:
 		return
 	_roof_shade = _roof_shadows.on_roof(_lot).moved(-global_position)
-	_yard_shade = _roof_shadows.on_yard(_lot).moved(-global_position)
 
 ## Sizes the building to its lot before the city adds it: `size` px wide and deep, `with_variant`
 ## picking the roof colour and windows, in a block that starts as `purpose`, `wall_height` px tall,
@@ -784,10 +781,9 @@ var _front_drawer: FrontDrawer = null
 var _roof_shadows: RoofShadows = null
 ## What the shadow on this roof is drawn through (`ShadowDrawer`).
 var _shadow_drawer: ShadowDrawer = null
-## The shadow on this roof and on the station's yard, in the building's own space, worked out with the
-## roof (`_prepare_scenery()`): nothing up there moves, so no redraw works them out again.
+## The shadow on this roof, in the building's own space, worked out with the roof
+## (`_prepare_scenery()`): nothing up there moves, so no redraw works it out again.
 var _roof_shade := ShadeArea.new()
-var _yard_shade := ShadeArea.new()
 ## The baked atlas pages this front draws from (`AtlasLibrary`), handed by the city before the
 ## building enters the tree and handed on to its roof objects; a building nobody handed one (a
 ## suite's) makes its own when it first enters the tree.
@@ -870,7 +866,6 @@ func _apply_residence(resident: bool) -> void:
 		_windows.clear()
 		_roof_furniture.clear()
 		_roof_shade = ShadeArea.new()
-		_yard_shade = ShadeArea.new()
 		set_process(false)
 		RenderingServer.canvas_item_clear(get_canvas_item())
 		queue_redraw()
@@ -1879,8 +1874,6 @@ func _clear_roof_objects() -> void:
 
 func _draw_station_layer() -> void:
 	_draw_station_yard(hall_cols(), _station_layer)
-	if not _yard_shade.is_empty():
-		_shadow_drawer.shade(_station_layer, _yard_shade)
 
 func _furniture_texture(kind: int) -> StringName:
 	match kind:

@@ -156,9 +156,9 @@ func _not_shaded_yet(fallen: ShadeArea, tiles: Tiles) -> ShadeArea:
 		return fallen
 	var taken: Array[PackedVector2Array] = []
 	for tile in tiles.full:
-		taken.append(ShadowDrawer.full_tile(tile))
+		taken.append(ShadeArea.full_tile(tile))
 	for tile in tiles.triangles:
-		taken.append(ShadowDrawer.corner_of_tile(tile))
+		taken.append(ShadeArea.corner_of_tile(tile))
 	if _falls_on.is_valid():
 		var over := fallen.bounds()
 		var lo := Vector2i((over.position / TILE).floor())
@@ -166,7 +166,7 @@ func _not_shaded_yet(fallen: ShadeArea, tiles: Tiles) -> ShadeArea:
 		for y in range(lo.y, hi.y):
 			for x in range(lo.x, hi.x):
 				if not _falls_on.call(Vector2i(x, y)):
-					taken.append(ShadowDrawer.full_tile(Vector2i(x, y)))
+					taken.append(ShadeArea.full_tile(Vector2i(x, y)))
 	return fallen.without(taken)
 
 ## `tiles` less those `_falls_on` refuses.

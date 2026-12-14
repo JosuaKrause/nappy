@@ -1,7 +1,7 @@
 extends Node
 ## Measures the shadows on the roofs (`RoofShadows`) over every roof of a real city, and writes
-## `work.txt`: how long they take to work out, how much is drawn, and how much of what falls onto the
-## street shows there. A scene, not a suite; headless.
+## `work.txt`: how long they take to work out, how much is drawn, how much of what falls onto the
+## street shows there, and how often another roof catches a shadow or a taller building stops one. A scene, not a suite; headless.
 ##
 ##   SHADOWS_OUT=<dir> godot --headless --path . res://tests/probes/roof_shadow_work.tscn -- \
 ##       --no-save --no-title --no-telemetry --invincible --seed 4242 --day 1
@@ -101,9 +101,9 @@ func _say_what_shows(city: City, shadows: RoofShadows) -> void:
 				var key := Vector2i((Vector2(tile) / BuildingShadows.CHUNK_TILES).floor())
 				var tiles: BuildingShadows.Tiles = ground.call("_tiles_for_chunk", key)
 				if tiles.full.has(tile):
-					cut.append(ShadowDrawer.full_tile(tile))
+					cut.append(ShadeArea.full_tile(tile))
 				if tiles.triangles.has(tile):
-					cut.append(ShadowDrawer.corner_of_tile(tile))
+					cut.append(ShadeArea.corner_of_tile(tile))
 		var seen := _px(fall.street.without(cut))
 		row[3] += seen
 		if seen > 8.0:
@@ -121,18 +121,31 @@ static func _px(area: ShadeArea) -> float:
 		all += ShadeArea.size_of(corners.slice(i, i + 3))
 	return all
 
-## The roof each roof's things throw the most shadow onto, for the largest such.
+## How often a shadow falls onto another roof, lower or another piece of the same one, and how often a
+## taller building stops a part of one: what a roof's things cast less everything that landed.
 func _say_what_a_roof_catches(city: City, shadows: RoofShadows) -> void:
-	var count := 0
-	var most := 0.0
-	var where := "none"
+	var silhouettes := RoofSilhouettes.new(AtlasLibrary.new(), Building.CASTS_ITS_OUTLINE)
+	var roofs: Dictionary = shadows.get("_roofs")
+	var lower: PackedStringArray = []
+	var pieces: PackedStringArray = []
+	var stopped: PackedStringArray = []
 	for building in city.buildings():
-		var fall: RoofShadows.Fall = shadows.call("_fall_of",
-				(shadows.get("_roofs") as Dictionary)[building.lot_rect()])
+		var roof: RoofShadows.Roof = roofs[building.lot_rect()]
+		var fall: RoofShadows.Fall = shadows.call("_fall_of", roof)
+		var cast := ShadeArea.new()
+		for thing in roof.things():
+			cast.lay_area(thing.shadow(silhouettes))
+		var landed := _px(fall.own) + _px(fall.street)
 		for lot: Rect2i in fall.onto:
-			var caught: ShadeArea = fall.onto[lot]
-			count += int(not caught.is_empty())
-			if _px(caught) > most:
-				most = _px(caught)
-				where = "%s throws %.0f px2 onto %s" % [building.lot_rect(), most, lot]
-	_report.append("roofs that catch another's: %d; the most: %s" % [count, where])
+			var caught := _px(fall.onto[lot] as ShadeArea)
+			landed += caught
+			var line := "%.0f px2 from %s onto %s" % [caught, building.lot_rect(), lot]
+			if roof.is_one_with(roofs[lot] as RoofShadows.Roof):
+				pieces.append(line)
+			else:
+				lower.append(line)
+		if _px(cast) - landed > 2.0:
+			stopped.append("%.0f px2 from %s" % [_px(cast) - landed, building.lot_rect()])
+	_report.append("shadows that fall onto another building's roof: %d %s" % [lower.size(), lower])
+	_report.append("shadows that run onto another piece of the same roof: %d %s" % [pieces.size(), pieces])
+	_report.append("shadows a taller building stops a part of: %d %s" % [stopped.size(), stopped])

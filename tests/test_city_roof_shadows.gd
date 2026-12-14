@@ -15,6 +15,8 @@ func run(t: TestRunner) -> void:
 	await _test_the_chimneys_fall_on_the_street(t)
 	await _test_every_roof_with_something_on_it_draws_a_shadow(t)
 	await _test_a_roof_furnished_anew_is_lit_anew(t)
+	await _test_the_low_roofs_beside_the_homes_steps_are_shaded(t)
+	await _test_the_pieces_round_a_courtyard_shade_each_other_nowhere(t)
 
 func _city(t: TestRunner, skip: bool, pen: ShadowDrawer) -> City:
 	var city: City = RunCity.new_city(CITY_SCENE)
@@ -120,4 +122,68 @@ func _test_a_roof_furnished_anew_is_lit_anew(t: TestRunner) -> void:
 	ground.update_view(city.scenery.view(), city.scenery.view())
 	await t.get_tree().process_frame
 	t.check(pen.draws.size() > worked_out, "and the street under it is worked out again")
+	city.free()
+
+## Every day starts at the steps between two low buildings at the foot of the home's front: each has
+## the strip of shade the steps between them have.
+func _test_the_low_roofs_beside_the_homes_steps_are_shaded(t: TestRunner) -> void:
+	var pen := RecordingShadowDrawer.new()
+	var city := _city(t, false, pen)
+	var home := city.map().home_block_coordinate()
+	var tall: Building = null
+	var low: Array[Building] = []
+	for building in city.buildings():
+		if City.block_of(building.lot_rect()) != home:
+			continue
+		building.residence().set_resident(true)
+		if tall == null or building.wall_tiles() > tall.wall_tiles():
+			tall = building
+	for building in city.buildings():
+		if City.block_of(building.lot_rect()) == home \
+				and building.lot_rect().position.y == tall.lot_rect().end.y:
+			low.append(building)
+	await t.get_tree().process_frame
+	t.check(low.size() == 2, "two low buildings stand at the foot of the home's front (%d)" % low.size())
+	for building in low:
+		var width := building.columns() * Building.TILE
+		var top := -building.lot_rect().size.y * Building.TILE
+		var shade := _shade_of(pen, building)
+		t.check(ShadeReads.drawn(shade) >= (building.columns() - 0.5) * Building.TILE * Building.TILE - 1.0
+				and shade.bounds().is_equal_approx(Rect2(-width * 0.5, top, width, Building.TILE)),
+				"the roof on %s is shaded along the front's foot (%s)" % [building.lot_rect(), shade.bounds()])
+	city.free()
+
+## The pieces a courtyard's ring is cut into are one roof, of different wall heights as they are: with
+## nothing left standing on any of them, none has shade but from a building outside the ring.
+func _test_the_pieces_round_a_courtyard_shade_each_other_nowhere(t: TestRunner) -> void:
+	var pen := RecordingShadowDrawer.new()
+	var city := _city(t, false, pen)
+	var map := city.map()
+	var rings := 0
+	for block: Vector2i in map.blocks_with_layouts():
+		if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD:
+			continue
+		var ring: Array[Building] = []
+		var outside := false
+		var heights := {}
+		for building in city.buildings():
+			if map.lot_rect(block).encloses(building.lot_rect()):
+				ring.append(building)
+				heights[building.wall_tiles()] = true
+			elif building.lot_rect().grow(1).intersects(map.lot_rect(block)):
+				outside = true
+		if outside or heights.size() < 2:
+			continue
+		rings += 1
+		for piece in ring:
+			piece.residence().set_resident(true)
+			city.furnish_a_roof(piece.lot_rect(), [])
+		pen.shades.clear()
+		for piece in ring:
+			piece.queue_redraw()
+		await t.get_tree().process_frame
+		var shaded := ring.filter(func(piece: Building) -> bool: return not _shade_of(pen, piece).is_empty())
+		t.check(shaded.is_empty(), "no piece of the ring on block %s shades another (%d of %d shaded)"
+				% [block, shaded.size(), ring.size()])
+	t.check(rings > 0, "the city has rings of pieces of different heights, nothing beside them (%d)" % rings)
 	city.free()

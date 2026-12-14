@@ -14,6 +14,7 @@ const RecordingRoofDrawer := preload("res://tests/recording_roof_drawer.gd")
 const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
 const RoofReads := preload("res://tests/roof_reads.gd")
 const RecordingShadowDrawer := preload("res://tests/recording_shadow_drawer.gd")
+const DrawnOrder := preload("res://tests/drawn_order.gd")
 const FakeRoofShadows := preload("res://tests/fake_roof_shadows.gd")
 
 ## The city's clock stood still at `at` seconds: all a building asks of it (`Building.use_scenery_clock()`)
@@ -36,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_rebuild_releases_roof_objects(t)
 	_test_every_unit_casts_from_where_it_is_drawn(t)
 	await _test_the_shade_on_a_roof_is_drawn_once_worked_out(t)
+	await _test_the_shade_lies_over_the_roof_and_under_what_stands_on_it(t)
 
 ## A building standing at the same place on the same lot as the city builds one, its roof drawn
 ## through `drawer` (a recording one, or the real one over its own atlas when null) on `clock` when
@@ -421,13 +423,65 @@ func _test_the_shade_on_a_roof_is_drawn_once_worked_out(t: TestRunner) -> void:
 	t.check(pen.shades.size() == 2 and shadows.roofs_asked == 1,
 			"a building drawn again works its shade out no second time")
 	shadows.roof_shade = ShadeArea.new()
+	shadows.roof_shade.lay(ShadeArea.corners(Rect2(340, 210, 30, 10)))
 	building.relight()
 	await t.get_tree().process_frame
-	t.check(shadows.roofs_asked == 2 and pen.shades.size() == 2,
-			"a roof lit anew draws what lies there now, here nothing")
+	t.check(shadows.roofs_asked == 2 and pen.shades.size() == 3
+			and (pen.shades[-1].area as ShadeArea).bounds() == Rect2(20, -110, 30, 10),
+			"a roof lit anew is drawn anew, with what lies there now")
 	building.residence().set_resident(false)
 	building.relight()
 	await t.get_tree().process_frame
-	t.check(shadows.roofs_asked == 2 and pen.shades.size() == 2,
+	t.check(shadows.roofs_asked == 2 and pen.shades.size() == 3,
 			"and an evicted one asks for nothing until it stands again")
+	building.free()
+
+## A front drawer and a shadow drawer that write what they are asked to one list, so the order a building
+## draws its roof and its shade in is read off it.
+class OrderedFront extends FrontDrawer:
+	var order: Array[StringName]
+
+	func _init(shared: Array[StringName]) -> void:
+		super(null)
+		order = shared
+
+	## Overrides FrontDrawer.paint.
+	func paint(_canvas: CanvasItem, picture: StringName, _at: Vector2, _colour := Color.WHITE) -> void:
+		order.append(picture)
+
+	## Overrides FrontDrawer.stand.
+	func stand(_canvas: CanvasItem, picture: StringName, _foot: Vector2, _mirrored := false) -> void:
+		order.append(picture)
+
+class OrderedShade extends ShadowDrawer:
+	const SHADE := &"the shade"
+	var order: Array[StringName]
+
+	func _init(shared: Array[StringName]) -> void:
+		order = shared
+
+	## Overrides ShadowDrawer.shade.
+	func shade(_canvas: CanvasItem, _area: ShadeArea) -> void:
+		order.append(SHADE)
+
+func _test_the_shade_lies_over_the_roof_and_under_what_stands_on_it(t: TestRunner) -> void:
+	var order: Array[StringName] = []
+	var shadows := FakeRoofShadows.new()
+	shadows.roof_shade.lay(ShadeArea.corners(Rect2(300, 200, 20, 10)))
+	var building := Building.new()
+	var atlas := AtlasLibrary.new()
+	building.equip(atlas, RoofDrawer.new(atlas), OrderedFront.new(order))
+	building.stand_in_the_light(shadows, OrderedShade.new(order))
+	building.position = Vector2(320.0, 320.0)
+	building.stand_on(Rect2i(), Vector2(256.0, 256.0), 0, GameEnums.BlockPurpose.RESIDENTIAL, 64.0)
+	t.add_child(building)
+	building.residence().set_resident(true)
+	await t.get_tree().process_frame
+	t.check(order.count(OrderedShade.SHADE) == 1 and order.has(Building.ROOF)
+			and order.find(OrderedShade.SHADE) > order.rfind(Building.ROOF),
+			"the shade is drawn after the last of the roof, so no roof is painted over it")
+	var units := _roof_objects_on(building)
+	t.check(not units.is_empty() and units.all(func(unit: Building.RoofObject) -> bool:
+			return DrawnOrder.is_over(unit, building) and not unit.show_behind_parent),
+			"and every unit on the roof is drawn over it (%d)" % units.size())
 	building.free()
