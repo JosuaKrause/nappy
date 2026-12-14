@@ -14,7 +14,7 @@ import math
 
 import figure
 import numpy as np
-from figure import ROUND, Cloth, Dress, Surface, curve, limb, moved, ramp, toned, tube
+from figure import ROUND, Cloth, Dress, Mark, Surface, curve, limb, moved, ramp, toned, tube
 
 FATHER = Dress(
     coat="3f5e80",
@@ -31,11 +31,13 @@ FATHER = Dress(
     hood=False,
 )
 SHIRT, SHIRT_LINE = "f0e4d2", "75695c"
+COAT_LIGHT = "50698a"  # grayer than the cloth, as today's is
+COAT_SHADE = 0.66  # the share of its color the overshirt keeps where it turns from the light: less than her coat
 
 # ---------------------------------------------------------------- what replaces her measures ---
 
 HEM = 18.0
-HEAD = np.array((0.0, 0.0, 39.2))
+HEAD = np.array((0.0, 0.0, 40.6))
 # From the hip by the knee to the ankle: half widths ahead and aside, and the calf's set back. Straight-cut.
 LEG = curve(
     [
@@ -61,8 +63,10 @@ SHOE = curve(
         (5.0, 0.5, 0.7),
     ]
 )
+# His left eye over the head's middle: ahead, to the side, up. `mother.py` holds his head by it on whole pixels.
+EYE_AT = np.array((3.2, 1.6, 0.4))
 # What `father.py` writes over the names of `figure.py` that her functions read. He has no turned-up cuff.
-SHAPES = {"HEM": HEM, "HEAD": HEAD, "LEG": LEG, "SHOE": SHOE, "CUFF": 2.0}
+SHAPES = {"HEM": HEM, "HEAD": HEAD, "LEG": LEG, "SHOE": SHOE, "CUFF": 2.0, "EYE_AT": EYE_AT}
 
 # ---------------------------------------------------------------- the overshirt and the shirt under it ---
 
@@ -163,7 +167,7 @@ def share(height):
 
 
 def overshirt_look(dress):
-    dark, deep, pale = toned(dress.coat, 0.78), toned(dress.coat, 0.56), toned(dress.coat, 1.14)
+    dark, deep, pale = [toned(dress.coat, share) for share in (0.74, 0.5, 1.14)]
     look = Cloth(dress.coat, 32.0, BODY_TOP - HEM)
     look.band(dark, -1.0, share(HEM + 0.7))
     # Behind: the yoke's seam across the shoulders and the pleat that falls from its middle.
@@ -171,14 +175,17 @@ def overshirt_look(dress):
     look.stroke(deep, 0.5, (128, share(30.0)), (180, share(30.3)), (232, share(30.0)), pointed=False)
     look.stroke(deep, 0.42, (180, share(HEM)), (180, share(30.2)), pointed=False)
     for at, aslant in ((150, 6), (210, -6)):
-        look.stroke(dark, 0.6, (at + aslant, share(19.4)), (at, share(26.0)))
+        look.stroke(COAT_LIGHT, 1.5, (at, share(28.4)), (at + aslant, share(24.5)))
+        look.stroke(dark, 1.2, (at + aslant, share(19.0)), (at, share(24.0)))
     # In front: the edges' stitching and a flap pocket on each side of the chest.
     for side in (-1.0, 1.0):
         front = 0.0 if side > 0.0 else 360.0
         look.stroke(deep, 0.5, (front + side * 33, share(28.2)), (front + side * 42, share(27.3)), (front + side * 51, share(28.0)), pointed=False)
         look.stroke(dark, 0.4, (front + side * 33, share(28.8)), (front + side * 51, share(28.6)), pointed=False)
-        for at, low, high in ((74, 19.0, 23.6), (98, 18.8, 22.6), (84, 24.6, 27.0)):
-            look.stroke(dark, 0.6, (front + side * at, share(low)), (front + side * (at - 5), share(high)))
+        # At the side a broad fold and the light beside it, wide enough to be there at the game's size.
+        look.stroke(dark, 1.5, (front + side * 70, share(19.0)), (front + side * 62, share(25.0)))
+        look.stroke(COAT_LIGHT, 1.6, (front + side * 96, share(18.8)), (front + side * 92, share(23.5)))
+        look.stroke(dark, 1.4, (front + side * 122, share(18.6)), (front + side * 116, share(24.0)))
     return look
 
 
@@ -233,14 +240,16 @@ def arm_laid(name, low, high, shape):
 
 def sleeve_look(dress, name, far):
     base = toned(dress.coat, figure.FAR_SLEEVE if far else 1.0)
-    dark, deep, pale = toned(base, 0.78), toned(base, 0.56), toned(base, 1.14)
+    dark, deep, pale = [toned(base, share) for share in (0.74, 0.5, 1.14)]
+    light = toned(COAT_LIGHT, figure.FAR_SLEEVE if far else 1.0)
     outer, turned = (270, 1) if name == "R" else (90, -1)
     look = Cloth(base, 12.0, 18.0)
     look.band(pale, ROLL / ROLLED, 2.0)
     look.band(deep, (ROLL - 0.035) / ROLLED, (ROLL + 0.01) / ROLLED)
     for place, slant in ((1.74, 34), (1.9, 44)):
-        look.stroke(dark, 0.6, (outer + turned * 62, place / ROLLED), (outer + turned * (62 - slant * 1.6), (place - 0.08) / ROLLED))
-    look.stroke(dark, 0.5, (outer - turned * 40, 1.3 / ROLLED), (outer + turned * 8, 1.17 / ROLLED))
+        look.stroke(dark, 1.0, (outer + turned * 62, place / ROLLED), (outer + turned * (62 - slant * 1.6), (place - 0.08) / ROLLED))
+    look.stroke(dark, 1.1, (outer - turned * 50, 1.34 / ROLLED), (outer + turned * 4, 1.2 / ROLLED))
+    look.stroke(light, 1.7, (outer - turned * 6, 1.02 / ROLLED), (outer + turned * 10, 1.5 / ROLLED))
     return look
 
 
@@ -272,9 +281,9 @@ def leg_look(dress, name, far):
 
 FACE = curve(
     # Height over the middle: how far ahead, behind, aside. A broad chin and a square jaw.
-    [(-4.3, 1.7, 0.4, 0.9), (-4.05, 2.8, 0.0, 1.75), (-3.1, 3.4, -0.9, 2.65), (-1.6, 3.6, -2.3, 3.15), (0.5, 3.65, -3.2, 3.45), (2.2, 3.4, -3.2, 3.25), (3.5, 2.2, -2.2, 2.2), (4.0, 0.4, -0.4, 0.4)]
+    [(-4.4, 1.9, 0.4, 1.1), (-4.1, 3.0, 0.0, 2.0), (-3.0, 3.5, -0.9, 2.8), (-1.3, 3.6, -2.3, 3.15), (0.7, 3.65, -3.2, 3.35), (2.3, 3.2, -3.2, 3.15), (3.2, 2.5, -2.4, 2.5), (3.75, 1.5, -1.4, 1.6), (4.0, 0.4, -0.4, 0.4)]
 )
-FACE_LOW, FACE_HIGH = -4.3, 4.0
+FACE_LOW, FACE_HIGH = -4.4, 4.0
 
 
 def neck_laid():
@@ -294,10 +303,10 @@ def face_laid():
     rest[..., 2] = heights[:, None]
     # A straight nose longer than hers, the brow over it, the lips and the chin.
     middle = np.exp(-((rest[..., 1] / 0.75) ** 2)) * (np.cos(ROUND) > 0.0)
-    nose = 1.3 * np.exp(-(((heights + 0.9) / 0.62) ** 2)) + 0.65 * np.exp(-(((heights - 0.1) / 0.75) ** 2))
-    rest[..., 0] += middle * (nose + 0.22 * np.exp(-(((heights + 2.5) / 0.4) ** 2)))[:, None]
+    nose = 2.35 * np.exp(-(((heights + 0.6) / 0.75) ** 2)) + 0.95 * np.exp(-(((heights - 0.45) / 0.75) ** 2))
+    rest[..., 0] += middle * (nose + 0.22 * np.exp(-(((heights + 2.2) / 0.4) ** 2)))[:, None]
     broad = np.exp(-((rest[..., 1] / 2.0) ** 2)) * (np.cos(ROUND) > 0.0)
-    rest[..., 0] += broad * (0.2 * np.exp(-(((heights - 1.5) / 0.5) ** 2)) + 0.3 * np.exp(-(((heights + 3.6) / 0.5) ** 2)))[:, None]
+    rest[..., 0] += broad * (0.1 * np.exp(-(((heights - 1.5) / 0.5) ** 2)) + 0.3 * np.exp(-(((heights + 3.7) / 0.5) ** 2)))[:, None]
     return lambda stance: moved(rest + HEAD, stance["head"])
 
 
@@ -307,24 +316,32 @@ def face_look(dress):
     def up(height):
         return (height - FACE_LOW) / (FACE_HIGH - FACE_LOW)
 
-    shadow, brow = "cc8656", toned(dress.hair, 0.62)
     for side in (-1.0, 1.0):
         # The sideburn, down before the ear.
         look.stroke(toned(dress.hair, 0.8), 1.2, (side * 78.0, 1.0), (side * 79.0, up(0.2)), (side * 77.0, up(-0.75)))
-        # His eyes look down at the baby, as hers do, under level brows a little lifted in the middle.
-        look.oval(figure.EYE, (side * 28.0, up(-0.1)), (0.48, 0.58))
-        look.stroke(brow, 0.3, (side * 17.0, up(0.3)), (side * 28.0, up(0.46)), (side * 40.0, up(0.1)))
-        look.stroke(brow, 0.55, (side * 14.0, up(1.98)), (side * 28.0, up(1.98)), (side * 46.0, up(1.6)))
-    look.stroke(shadow, 0.55, (-7.0, up(0.2)), (-9.5, up(-1.3)))
-    look.stroke(shadow, 0.5, (-11.0, up(-1.45)), (8.0, up(-1.5)), pointed=False)
-    look.stroke(dress.lips, 0.45, (-22.0, up(-2.45)), (0.0, up(-2.75)), (24.0, up(-2.3)))
+        # Light on the cheekbone and the forehead, and the jaw's shade from under the ear to the chin.
+        look.oval("fbcb9c", (side * 38.0, up(-0.7)), (1.1, 0.7))
+        look.stroke("d99a6a", 1.4, (side * 84.0, up(-1.3)), (side * 62.0, up(-2.8)), (side * 34.0, up(-3.8)), pointed=False)
+    look.oval("fbcb9c", (0.0, up(2.0)), (2.2, 0.7))
     return look
+
+
+def marks(dress):
+    """The features of his face, each on whole pixels of the game's picture: see `figure.Mark`."""
+    made = []
+    for name, side in (("R", -1.0), ("L", 1.0)):
+        eye = {"at": tuple(EYE_AT * (1.0, side, 1.0)), "way": (0.8, 0.6 * side, 0.4), "least": 0.0}
+        made.append(Mark(f"eye.{name}", figure.EYE, below=0.0, **eye))
+        made.append(Mark(f"brow.{name}", "8a5a42", below=-0.95, fills=(1.6, 0.75), hangs=0.15, **eye))
+    nose = Mark("nose", "d89565", (3.6, -0.4, -0.6), below=1.0)
+    mouth = Mark("mouth", "96553f", (3.4, 0.0, -2.2), below=1.9, wide=2, way=(0.8, 0.0, 0.6), least=0.8, fills=(0.9, 0.55))
+    return [*made, nose, mouth]
 
 
 def ear_laid(side):
     """An ear that lies flat against the head, so that from behind only hair shows."""
     rows = np.linspace(0.0, math.pi, 22)
-    line = np.stack([-0.1 - 0.3 * np.cos(rows), np.full(22, side * 3.35), -0.25 - 1.35 * np.cos(rows)], axis=1)
+    line = np.stack([-0.1 - 0.3 * np.cos(rows), np.full(22, side * 3.0), 0.0 - 1.3 * np.cos(rows)], axis=1)
     size = np.sin(rows) ** 0.7
     rest = tube(line, 0.85 * size + 0.01, 0.42 * size + 0.01)
     return lambda stance: moved(rest + HEAD, stance["head"])
@@ -340,13 +357,13 @@ def ear_look(dress):
 HAIR = curve(
     # Share of the way down from the crown: height over the head's middle, how far ahead, behind, aside.
     [
-        (0.0, 4.4, 0.05, -0.05, 0.05),
-        (0.08, 4.32, 1.8, -1.9, 1.7),
-        (0.18, 3.9, 3.0, -3.2, 2.85),
-        (0.31, 2.9, 3.65, -3.8, 3.7),
-        (0.48, 1.1, 3.8, -4.05, 4.05),
-        (0.66, -0.6, 3.8, -3.9, 4.1),
-        (0.82, -1.9, 3.4, -3.35, 3.75),
+        (0.0, 4.0, 0.05, -0.05, 0.05),
+        (0.08, 3.95, 1.8, -1.7, 1.6),
+        (0.18, 3.5, 3.0, -2.9, 2.7),
+        (0.31, 2.7, 3.55, -4.0, 3.45),
+        (0.48, 1.1, 3.65, -4.25, 3.8),
+        (0.66, -0.6, 3.75, -3.8, 3.85),
+        (0.82, -1.9, 3.4, -3.3, 3.6),
         (1.0, -4.2, 2.4, -2.2, 2.8),
     ]
 )
@@ -361,12 +378,12 @@ FREE = curve(
         (-1.5, 106.0, 106.0),
         (0.7, 102.0, 102.0),
         (1.1, 76.0, 75.0),
-        (1.8, 70.0, 67.0),
-        (2.5, 62.0, 55.0),
-        (3.05, 55.0, 36.0),
-        (3.45, 46.0, 12.0),
-        (3.75, 32.0, -6.0),
-        (4.0, 10.0, -12.0),
+        (2.2, 72.0, 67.0),
+        (2.8, 66.0, 58.0),
+        (3.3, 62.0, 46.0),
+        (3.65, 58.0, 30.0),
+        (3.9, 50.0, 8.0),
+        (4.1, 30.0, -20.0),
         (6.0, -20.0, -20.0),
     ]
 )
@@ -392,48 +409,49 @@ def hair_laid():
     # In front it stands up from the forehead and leans forward and to his left.
     top = ramp(rest[..., 2], 2.3, 3.7)
     front = np.exp(-(((rest[..., 0] - 2.7) / 1.9) ** 2)) * np.exp(-(((rest[..., 1] - 0.5) / 2.4) ** 2)) * top
-    rest[..., 2] += 0.45 * front
+    rest[..., 2] += 0.2 * front
+    rest[..., 2] -= 0.05 * np.clip(-rest[..., 0], 0.0, 3.0) * ramp(rest[..., 2], 1.5, 3.0)  # and lies flat behind the crown
     rest[..., 0] += 0.1 * front
     return lambda stance: moved(rest + HEAD, stance["head"])
 
 
 # Locks that stand off the rest: where each leaves the hair, where its tip is, and half its thickness.
 LOCKS = (
-    ((0.6, -1.8, 3.7), (3.1, -0.9, 4.2), 0.9),
-    ((0.7, -0.6, 3.9), (3.45, 0.9, 4.3), 0.95),
-    ((0.6, 0.7, 3.9), (3.1, 2.5, 3.95), 0.95),
-    ((-0.2, 1.0, 3.9), (2.0, 3.5, 3.5), 0.9),
+    ((-1.1, -1.8, 3.4), (1.9, -1.5, 3.85), 0.75),
+    ((-1.0, -0.6, 3.5), (2.3, -0.1, 3.95), 0.8),
+    ((-1.0, 0.6, 3.5), (2.6, 1.4, 3.75), 0.8),
+    ((-0.8, 1.2, 3.4), (2.3, 2.6, 3.3), 0.75),
 )
 
 
 def lock_laid(root, tip, thick):
     t = np.linspace(0.0, 1.0, 14)[:, None]
     root, tip = np.array(root), np.array(tip)
-    line = root + (tip - root) * t + np.array((0.0, 0.0, 0.5)) * np.sin(math.pi * t) * (1.0 - 0.3 * t)
+    line = root + (tip - root) * t + np.array((0.0, 0.0, 0.5)) * np.sin(math.pi * t) * (1.0 - 0.3 * t) * 0.4
     half = thick * np.sqrt(1.0 - t[:, 0] ** 2 * 0.985)
     rest = tube(line, half * 0.75, half)
     return lambda stance: moved(rest + HEAD, stance["head"])
 
 
 def hair_look(dress):
-    dark, light = toned(dress.hair, 0.64), toned(dress.hair, 1.25)
+    dark, light = toned(dress.hair, 0.6), toned(dress.hair, 1.3)
     look = Cloth(dress.hair, 25.0, 11.0)
 
     # Shorter and so darker at the sides and the nape.
     def low(degrees):
-        return 0.6 + 0.02 * np.sin(np.radians(degrees) * 7.0)
+        return 0.38 + 0.02 * np.sin(np.radians(degrees) * 7.0)
 
     look.band(dark, low, 2.0)
     for start, middle, end in ((70, 88, 98), (105, 120, 128), (140, 152, 158), (176, 184, 186), (212, 214, 212), (246, 244, 240), (284, 276, 270)):
         look.stroke(dark, 0.5, (start, 0.14), (middle, 0.36), (end, 0.6))
-    for start, middle in ((88, 102), (124, 134), (160, 168), (230, 232), (264, 260)):
-        look.stroke(light, 0.65, (start, 0.12), (middle, 0.36))
+    for start, middle in ((8, 12), (35, 48), (330, 320), (88, 102), (124, 134), (160, 168), (230, 232), (264, 260)):
+        look.stroke(light, 1.0, (start, 0.1), (middle, 0.34))
     return look
 
 
 def lock_look(dress):
     look = Cloth(dress.hair, 4.0, 4.0)
-    look.stroke(toned(dress.hair, 1.25), 0.7, (70, 0.25), (60, 0.8))
+    look.stroke(toned(dress.hair, 1.3), 0.9, (70, 0.2), (60, 0.85))
     for at in (180, 0):
         look.stroke(toned(dress.hair, 0.64), 0.55, (at, 0.1), (at, 0.95))
     return look
@@ -446,13 +464,14 @@ def surfaces(dress, far="L"):
     """Every part of him. `far` is the side whose arm and leg are away from the camera."""
     shade, skin = figure.SHADE, dress.skin_line
     made = [
-        Surface("coat", "coat", dress.coat_line, shade["coat"], overshirt_look(dress), overshirt_laid(), turns_at=-0.05),
+        Surface("coat", "coat", dress.coat_line, COAT_SHADE, overshirt_look(dress), overshirt_laid(), turns_at=-0.05),
         Surface("shirt", "shirt", SHIRT_LINE, 0.88, shirt_look(dress), shirt_laid(), turns_at=-0.1),
-        Surface("collar", "collar", dress.coat_line, shade["coat"], Cloth(toned(dress.coat, 1.08), 5.0, 14.0), collar_laid(), turns_at=-0.1),
-        Surface("neck", "neck", skin, 1.0, Cloth(toned(dress.skin, 0.88), 6.0, 6.0), neck_laid()),
-        Surface("face", "face", skin, shade["skin"], face_look(dress), face_laid(), turns_at=-0.25),
+        Surface("collar", "collar", dress.coat_line, COAT_SHADE, Cloth(toned(dress.coat, 1.08), 5.0, 14.0), collar_laid(), turns_at=-0.1),
+        Surface("neck", "neck", skin, 1.0, Cloth(toned(dress.skin, 0.76), 6.0, 6.0), neck_laid()),
+        Surface("face", "face", figure.FACE_LINE, shade["skin"], face_look(dress), face_laid(), turns_at=-0.25),
         Surface("hair", "hair", dress.hair_line, shade["hair"], hair_look(dress), hair_laid(), turns_at=0.05),
     ]
+    made += figure.marked(marks(dress), figure.FACE_LINE)
     for n, lock in enumerate(LOCKS):
         made.append(Surface(f"lock.{n}", "hair", dress.hair_line, shade["hair"], lock_look(dress), lock_laid(*lock), turns_at=0.0))
     for name, side in (("R", -1.0), ("L", 1.0)):
@@ -460,7 +479,7 @@ def surfaces(dress, far="L"):
         bare = Cloth(toned(dress.skin, 0.95 if away else 1.0), 6.0, 6.0)
         made += [
             Surface(f"ear.{name}", f"ear.{name}", skin, shade["skin"], ear_look(dress), ear_laid(side), turns_at=-0.3),
-            Surface(f"sleeve.{name}", f"arm.{name}", dress.coat_line, shade["coat"], sleeve_look(dress, name, away), arm_laid(name, 0.0, ROLLED, SLEEVE)),
+            Surface(f"sleeve.{name}", f"arm.{name}", dress.coat_line, COAT_SHADE, sleeve_look(dress, name, away), arm_laid(name, 0.0, ROLLED, SLEEVE)),
             Surface(f"forearm.{name}", f"hand.{name}", skin, 0.9, bare, arm_laid(name, 2.1, 2.9, FOREARM), turns_at=-0.1),
             Surface(f"hand.{name}", f"hand.{name}", skin, 0.9, bare, figure.hand_laid(name), turns_at=-0.2),
             Surface(f"leg.{name}", f"leg.{name}", dress.trousers_line, shade["trousers"], leg_look(dress, name, away), figure.leg_laid(name), turns_at=0.0),

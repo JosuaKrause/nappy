@@ -1,9 +1,9 @@
 """Reduces the modelled father to the game's size and shows him moving beside today's, and standing beside the mother.
 
-    uv run python show.py --renders DIR --her DIR --svg DIR --out DIR
+    uv run python show.py --renders DIR --her DIR --angles DIR --out DIR
 
 Run from the repository root. `--renders` holds what `father.py` wrote, `--her` what `mother.py` wrote
-(standing is enough), `--svg` today's walkers as `tools/svg-preview.sh --scale 1` writes them. The
+(standing is enough), `--angles` a folder for each angle of his head that was tried, named by its degrees. The
 reduction, the sheets and the clips are `compose.py`'s, of the mother's folder beside this one; here are
 today's pictures of him, the words about him, the sheet of the two parents and his proportions.
 """
@@ -12,10 +12,9 @@ import argparse
 import json
 import math
 import sys
-from collections import Counter
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -48,116 +47,56 @@ class Today(compose.Today):
         return picture, (picture.width / 2, picture.height), picture.size
 
 
-def clip_colors(pairs, gait, ground, _figures_in):
-    """The colors a clip is written in, in the place of `compose.clip_colors()`.
-
-    Hers are picked from all the figures together, where the large blue things leave none for the gray of a
-    shoe or the white of a shirt, and those take the color of the paving and the hood. Here the paving, the
-    strollers, today's father, the modelled one, his shirt, his shoes and the baby each have colors of their own.
-    """
-    share = {"strollers": 40, "reds": 8, "today": 26, "new": 36, "shirt": 5, "shoes": 14}
-    seen = {name: [] for name in share}
-    for pair, direction in pairs:
-        for n in range(8):
-            gone = pair.cycle(direction, gait) * n / 8.0
-            him = pair.her(direction, gait, gone)[0].convert("RGBA")
-            pushed = solid(pair.stroller(direction, gone)[0])
-            seen["strollers"] += pushed
-            seen["reds"] += [color for color in pushed if color[0] > 1.5 * color[1] and color[0] > 90]  # the baby
-            if isinstance(pair, Today):
-                seen["today"] += solid(him)
-                continue
-            low = round(0.82 * him.height)
-            dressed = solid(him.crop((0, 0, him.width, low)))
-            seen["new"] += dressed
-            seen["shirt"] += [color for color in dressed if min(color) > 150 and max(color) - min(color) < 50]
-            seen["shoes"] += [color for color in solid(him.crop((0, low, him.width, him.height))) if max(color) - min(color) < 30]
-    ground = ground.copy()
-    for at in ((20, 20), (60, 60)):
-        compose.oval(ground, at, compose.STROLLER_SHADOW)
-    found = most(solid(ground), 8)
-    for name, count in share.items():
-        found += most(seen[name], count)
-    # The lit gray of a shoe is so near the paving that only the color itself keeps it.
-    for color, _times in Counter(seen["shoes"]).most_common(16):
-        found += color
-    return found
-
-
-def solid(picture):
-    """The colors of a picture where it is not see-through, one for each pixel."""
-    return [pixel[:3] for pixel in picture.convert("RGBA").get_flattened_data() if pixel[3] > 200]
-
-
-def most(colors, count):
-    """So many colors that stand for these, as one flat list."""
-    if not colors:
-        return []
-    row = Image.new("RGB", (len(colors), 1))
-    row.putdata(colors)
-    made = row.quantize(count, kmeans=2, dither=Image.Dither.NONE)
-    return made.getpalette()[: 3 * len(made.getcolors())]
-
-
-def in_the_game(pair, direction, size, at, times):
-    """The pair as the game draws it, on a plain ground, so many times its size in hard pixels."""
-    scene = Image.new("RGBA", tuple(v * compose.ZOOM for v in size), compose.GROUND)
-    pair.draw(scene, at, direction, "walk", None, shadows=False)
-    return scene.resize(tuple(v * times for v in size), compose.HARD)
-
-
-def stacked(path, title, note, rows, pieces, times, on_screen=()):
-    """Rows of large pictures, a column a direction, and under them the pairs of `on_screen` on the paving at the size on screen.
-
-    A row is what its pictures are called, the pair, and whether they are the game's pictures enlarged or the
-    model's render, which is finer than anything the game draws. `pieces` has the ground each direction shows
-    and where he stands on it.
-    """
-    margin, gap, high = 24, 10, next(iter(pieces.values()))[0][1]
-    width = 2 * margin + sum(size[0] for size, _at in pieces.values()) * times + (len(pieces) - 1) * gap
-    below = 84 + len(rows) * (high * times + 28)
-    page = Image.new("RGB", (width, below + len(on_screen) * (high * compose.ZOOM + 26) + (12 if on_screen else 0)), compose.PAPER)
-    pen = ImageDraw.Draw(page)
-    plain_writer(26)(pen, (margin, 10), title)
-    plain_writer(16, compose.SOFT)(pen, (margin, 42), note)
-    x = margin
-    for direction, (size, at) in pieces.items():
-        for n, (words, pair, game) in enumerate(rows):
-            y = 84 + n * (high * times + 28)
-            plain_writer(16)(pen, (x, y - 20), f"{words}, {compose.SHORT[direction]}")
-            drawn = in_the_game if game else compose.enlarged
-            page.paste(drawn(pair, direction, size, at, times).convert("RGB"), (x, y))
-        for n, (words, pair) in enumerate(on_screen):
-            y = below + 12 + n * (high * compose.ZOOM + 26)
-            scene = compose.paving(size).copy()
-            pair.draw(scene, at, direction, "walk", None)
-            plain_writer(14, compose.SOFT)(pen, (x, y - 18), f"{words}, {compose.SHORT[direction]}")
-            page.paste(scene.convert("RGB"), (x, y))
-        x += size[0] * times + gap
-    compose.keep(page, path)
-
-
-# What a large row is called. The render is finer than the game's picture, and says so.
-RENDER = "Model's render"
-FINE = "The model's render is finer than the game ever shows."
-
-
 def standing_sheets(out, today, modelled, mother):
     """Him standing beside today's, his head and arms, and the two parents: the game's pictures first, the render after."""
-    rows = (("Today", today, True), ("New", modelled, True), (RENDER, modelled, False))
-    heads = {"east": (30, 10), "south-east": (34, 12), "south": (28, 14), "south-west": (34, 22), "west": (30, 20)}
-    closer = {direction: ((wide, 34), (across, 48)) for direction, (wide, across) in heads.items()}
-    note = "Today and New are the game's pictures, {} times as large. " + FINE
-    stacked(out / "head-and-arms.png", "His head and his arms", note.format(10), rows, closer, 10)
-    title = "Him and the stroller, standing, in the eight directions"
-    small = (("Today, on screen", today), ("New, on screen", modelled))
-    stacked(out / "standing.png", title, note.format(5) + " Below, the size on screen.", rows, compose.STAND, 5, small)
+    game, render = compose.in_the_game, compose.enlarged
+    compose.closer_sheet(out / "head-and-arms.png", today, modelled)
+    compose.standing_sheet(out / "standing.png", today, modelled)
     shown = {d: compose.STAND[d] for d in ("east", "south-east", "south", "north-east", "north")}
-    rows = (("Mother", mother, True), ("Father", modelled, True), ("Her render", mother, False), ("His render", modelled, False))
-    title = "The two parents modelled, with the same stroller"
+    rows = (("Mother", mother, game), ("Father", modelled, game), ("Mother's render", mother, render), ("Father's render", modelled, render))
     note = "First the game's pictures, 5 times as large, then the model's renders, finer than the game ever shows. Last, on screen."
-    small = (("Mother", mother), ("Father", modelled))
-    stacked(out / "both-parents.png", title, note, rows, shown, 5, small)
+    compose.stacked(out / "both-parents.png", "The two parents modelled, with the same stroller", note, rows, shown, 5, (("Mother", mother), ("Father", modelled)))
+
+
+def angles_sheet(path, today, folder):
+    """His head turned down by each angle that was tried, a row an angle, under today's: the game's pictures only."""
+    tried = sorted(int(each.name) for each in folder.iterdir())
+    rows = [("Today", today, compose.in_the_game)]
+    rows += [(f"{angle} degrees", compose.Modelled(folder / str(angle), f"{angle}"), compose.in_the_game) for angle in tried]
+    pieces = {"east": ((58, 30), (12, 48)), "south-east": ((34, 30), (12, 48)), "south": ((28, 30), (14, 48)), "south-west": ((34, 30), (22, 48)), "west": ((58, 30), (46, 48))}
+    note = f"The game's pictures, 8 times as large. Taken: {father_angle()} degrees."
+    compose.stacked(path, "How far his head is turned down to the baby", note, rows, pieces, 8)
+
+
+def father_angle():
+    """The angle `father.py` turns his head by: it runs in Blender alone, so it is read and not imported."""
+    return next(round(float(line.split(":")[1].split(",")[0])) for line in (HERE / "father.py").read_text().splitlines() if '"HEAD_DOWN":' in line)
+
+
+def check_faces(modelled):
+    """His head is the same pixels in every picture of a view, and this stops where one is not.
+
+    `compose.check_faces()` with the boxes of his face, which hangs lower over his collar than hers: the hair and
+    the face down to the row of the eyes, and under it, down past the nose, the half that the collar never
+    reaches.
+    """
+    most = 0
+    for view, ((width, height), anchor) in modelled.report["her canvas"].items():
+        # From the nearer eye to the farther one's side of the face, and from it to the nose.
+        wide, ahead = ((-4, 3), (-2, 1)) if view.endswith("_west") else ((-2, 5), (0, 3))
+        heads = []
+        for gait, views in modelled.report["eye"].items():
+            for n, eye in enumerate(views[view]):
+                x, y = (math.floor(a + e) for a, e in zip(anchor, eye, strict=True))
+                picture = modelled.picture(f"mother_{gait}_{view}_{n}", (width, height)).convert("RGBa")
+                boxes = (x - 8, y - 9, x + 9, y - 1), (x + wide[0], y - 1, x + wide[1], y + 1), (x + ahead[0], y + 1, x + ahead[1], y + 2)
+                heads.append([picture.crop(box) for box in boxes])
+        for parts in heads:
+            for part, first in zip(parts, heads[0], strict=True):
+                most = max(most, *(high for _low, high in ImageChops.difference(part, first).getextrema()))
+    print(f"his head, over all pictures of a view: no pixel differs by more than {most} of 255")
+    if most > 4:
+        raise SystemExit("his face changes from picture to picture")
 
 
 def measured(pair, view, times=8):
@@ -214,17 +153,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--renders", type=Path, required=True, help="the folder father.py wrote to")
     parser.add_argument("--her", type=Path, required=True, help="the folder mother.py wrote to")
-    parser.add_argument("--svg", type=Path, required=True, help="today's walkers as tools/svg-preview.sh --scale 1 writes them")
-    parser.add_argument("--evidence", type=Path, default=HERE.parent, help="where the folders of the modelled car and pedestrian are")
+    parser.add_argument("--angles", type=Path, required=True, help="the folder with one of father.py's folders an angle of his head")
+    parser.add_argument("--evidence", type=Path, default=HERE.parent, help="where the folder of the modelled car is")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--only", choices=["standing", "stills"], help="only him standing, or only the pictures that do not move")
     options = parser.parse_args()
     out = options.out
     out.mkdir(parents=True, exist_ok=True)
-    compose.writer, compose.clip_colors = writer, clip_colors
+    compose.writer = writer
     today, modelled = Today(), compose.Modelled(options.renders)
     standing_sheets(out, today, modelled, compose.Modelled(options.her, "Mother"))
+    angles_sheet(out / "head-angles.png", today, options.angles)
     proportions(out, (today, modelled))
+    check_faces(modelled)
     if options.only == "standing":
         return
     keep_frames(out / "frames-father.png", modelled)
@@ -232,7 +173,7 @@ def main():
         compose.frames_sheet(out / f"sheet-{gait}.png", gait, today, modelled)
         slides = {direction: round(modelled.slide(direction, gait), 1) for direction in compose.DIRECTIONS}
         print(f"{gait}: a standing foot slides, in the game's pixels a step: {slides}")
-    compose.street_still(out / "street.png", today, modelled, options.svg, options.evidence)
+    compose.street_still(out / "street.png", today, modelled, options.evidence)
     if options.only is None:
         compose.turning(out / "turning.gif", (today, modelled))
         compose.clips(out, today, modelled)

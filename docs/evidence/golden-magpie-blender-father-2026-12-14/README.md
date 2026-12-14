@@ -5,15 +5,15 @@ the mother's trial, standing, walking and running in all eight directions beside
 here is in the game, in `art/` or on an atlas page.
 
 **Claim.** The mother's scene takes a second parent: his own body, face, hair and clothes before the same
-stroller and the same camera, both hands on the same bar in every picture, with her steps. **Limits.** The
-clips are put together from the pictures and not captured from a run. The pictures of him carrying the baby
-are not modelled. His face does not read at the game's size: the nose and the brows of the render are lost
-there and the eyes are smudges.
+stroller and the same camera, both hands on the same bar in every picture, with her steps and a face that is
+made for the game's size. **Limits.** The clips are put together from the pictures and not captured from a
+run. The pictures of him carrying the baby are not modelled, and the player has not judged his face.
 
 ## What is in the folder
 
-- `head-and-arms.png`: his face, hair and arms close up: the game's picture of today's, under it the game's
-  picture of the new one, and last the model's render, which is finer than the game ever shows.
+- `head-and-arms.png`: his face, hair and arms. Today's and, under it, the new one are the game's pictures ten
+  times as large, in hard pixels. The last row is the model's render, finer than anything the game draws.
+- `head-angles.png`: his head turned down by 11, 18, 22, 26 and 30 degrees, in the game's pictures only.
 - `standing.png`: him and the stroller standing in the eight directions, in the same three rows, and at the
   size on screen.
 - `both-parents.png`: the modelled mother and the modelled father with the one stroller, as the game would
@@ -23,7 +23,7 @@ there and the eyes are smudges.
   follows them. `walk-on-screen-*.webp` and `run-on-screen-*.webp` are the same at the size on screen.
 - `turning.gif`: both turning once round on the spot through the eight directions.
 - `sheet-walk.png`, `sheet-run.png`: every picture, labelled, beside today's.
-- `street.png`: both among today's walkers, the modelled pedestrian and the modelled car.
+- `street.png`: both among the crowd's pedestrians, with the modelled car on the road.
 - `frames-father.png`: the pictures themselves at the game's size, a row a view: standing, then eight of the
   walk and eight of the run.
 - `proportions.json`: the numbers behind the table of proportions below.
@@ -37,27 +37,30 @@ script's file names.
 
 ## Making it again
 
-Source revision: today's pictures and the paving are the ones at
-`f902ef52c2c7efd85da11acd293d0a7273896fd5`; the scripts are the ones beside this file and in the mother's
+Source revision: today's pictures, the pedestrians and the paving are the ones at
+`0094068b7ecba344832edbb54f8a546fa33e4be5`; the scripts are the ones beside this file and in the mother's
 folder, reachable through `refs/pull/2225/head`. Blender 5.2.5 LTS, with no window. From the repository root,
 with `$SCRATCH` a fresh folder:
 
 ```sh
 HERS=docs/evidence/golden-magpie-blender-mother-2026-12-13
 HERE=docs/evidence/golden-magpie-blender-father-2026-12-14
-tools/svg-preview.sh --out "$SCRATCH/walkers" --scale 1 art/crowd/walker_*.svg
 blender --background --factory-startup --python-exit-code 1 --python $HERS/mother.py -- --out "$SCRATCH/her" --gait stand
 blender --background --factory-startup --python-exit-code 1 --python $HERE/father.py -- --out "$SCRATCH/renders"
-uv run python $HERE/show.py --renders "$SCRATCH/renders" --her "$SCRATCH/her" --svg "$SCRATCH/walkers" --out "$SCRATCH/pictures"
+for ANGLE in 11 18 22 26 30; do
+  blender --background --factory-startup --python-exit-code 1 --python $HERE/father.py -- --out "$SCRATCH/angles/$ANGLE" --gait stand --head-down $ANGLE
+done
+uv run python $HERE/show.py --renders "$SCRATCH/renders" --her "$SCRATCH/her" --angles "$SCRATCH/angles" --out "$SCRATCH/pictures"
 ```
 
-Two runs into empty folders write the same bytes. `father.py` takes the options of `mother.py`.
+Two runs into empty folders write the same bytes. `father.py` takes the options of `mother.py` and `--head-down`.
+`street.png` also reads the pictures of the modelled car from their evidence folder (`--evidence` says where that is).
 
 ## What the player has said of these pictures, and how the model answers
 
 - The male graphics look good, and the final family of them was approved (PLAYTEST-79, PLAYTEST-104): he is
   that man. The open blue overshirt with its collar and turned-up sleeves, the pale shirt, the light jeans and
-  the short brown hair swept to one side are from his pictures, and his outline shares 76 to 89 in 100 of
+  the short brown hair swept to one side are from his pictures, and his outline shares 73 to 90 in 100 of
   today's.
 - Each leg is in front in turn (PLAYTEST-79, PLAYTEST-88): the second half of either cycle is the first with
   the legs exchanged.
@@ -66,8 +69,11 @@ Two runs into empty folders write the same bytes. `father.py` takes the options 
 - The mother's arms are not to be so long that they sag (inbox #2219 in sandy-ibis): his are 0.30 of his
   height long, as hers are, and run to the bar with the elbow bent 44 degrees standing, 46 to 59 walking and
   59 to 69 running.
-- 1.7 walking cycles a second in every direction, and a look at the baby in the stroller (inbox #2214 in
-  woolly-lemur): both said of her, and the same for him.
+- 1.7 walking cycles a second in every direction, and "she looks at the baby in the stroller -- use that for
+  her head angle" (inbox #2214 in woolly-lemur): both said of her, and the same for him. His head is turned
+  down 26 degrees, of the 34 to 36 to the baby's face, and his eyes do the rest.
+- No ears from behind (inbox #2221 in sandy-ibis, said of the pedestrian): from straight behind he has hair and
+  neck alone.
 - A mirrored picture may not work for a model (inbox #2222 in sandy-ibis): his hair is swept to one side and
   the light on him comes from one side, so he has eight views and nothing of him is mirrored.
 
@@ -80,16 +86,42 @@ Two runs into empty folders write the same bytes. `father.py` takes the options 
 - **He stands 1.1 pixels behind the middle of his ground**, where she stands 0.8 behind it. Nearer, his
   larger shoes come closer to the wheel than 2 pixels.
 - **His body is his own**: broader shoulders, straight from the shoulder to the hem, hips and feet further
-  apart, a longer nose, a stronger jaw and neck, larger hands and shoes.
+  apart, a higher forehead, brows, a longer nose, a stronger jaw and neck, larger hands and shoes.
 - **He leans less**: 3.5 degrees walking and 8 running, where she leans 6 and 11. Today's stands straight.
 - **His step has a little more weight**: the knee gives 3 degrees more as a foot takes it. Everything else in
   the two cycles is hers.
 
-## The colors of the clips
+## A face at the game's size
 
-A clip is written in one palette. `show.py` gives the paving, the strollers, the baby, today's father, the
-modelled one, his shirt and his shoes colors of their own, because colors picked from all of them together leave the lit
-gray of a shoe the brown of the paving and the white of the shirt the cream of the hood.
+It is made with the mother's means, which her README explains (her section "A face at the game's size"): his
+head has the same turn in every picture and is held on whole pixels, and each feature is a mark that fills
+pixels of the game's picture. `show.py` lays the heads of all 17 pictures of a view on each other: no pixel of
+the hair, the eyes and the nose differs by more than 4 of 255, and it stops over that. His collar passes before
+his jaw as he runs, so the jaw is left out. What is his own:
+
+- **The hair is short and in two tones**, light where it is swept back over the crown and dark at the sides and
+  the nape, and begins high, so that a row of forehead shows over the brows.
+- **A brow lies over each eye**, a brown clearly lighter than the eye. Darker it grows together with the eye to
+  one tall dark mark.
+- **The nose stands out further in profile**, and from the front and the diagonals it has a pixel of shade. The
+  mouth shows from the front alone, and the neck is darker than the jaw, which sets the chin off.
+
+**His head is turned down 26 degrees**, the steepest of the five angles in `head-angles.png` at which his face
+reads. The baby's face is about 35 degrees under his eyes. At 11 he plainly looks over the stroller. At 18 and
+22 everything reads, and he still looks ahead more than down. At 26 he looks into the stroller from the side,
+the front and the diagonals, and eyes, brows and nose read in the walk and in the run. At 30 the collar comes
+up to his nose in the diagonals, and he stands a pixel lower from the front than from behind. His hair and the
+height of his head are fitted to 26, so in the sheet he is a pixel higher at some of the other angles.
+
+Tried and not kept: more hair standing up over the forehead, as today's has, which makes him a pixel higher
+from behind than from the front; a nose shade two pixels high, which reads as a beard with the mouth under it; a
+mouth in the diagonals, which the collar cuts; and ears that stand out, which show from behind.
+
+**What still does not read:** from the front nose and mouth are two tones and no shapes, and his hair has a
+rounder and higher crown than today's, whose front stands up, because the camera looks down on a bowed head.
+
+**His overshirt** has broad folds and worn patches two tones apart and a darker shaded side, after today's. Fine folds
+are gone at the game's size.
 
 ## The walk and the run
 
@@ -127,17 +159,17 @@ Each as a share of his height, measured on today's picture / on this model's ren
 
 | | Side | Front diagonal | Front | Back diagonal | Back |
 |---|---|---|---|---|---|
-| Head, down to the collar | 0.20 / 0.24 | 0.22 / 0.24 | 0.24 / 0.24 | 0.20 / 0.23 | 0.20 / 0.24 |
-| Shoulders | behind the arm | 0.29 / 0.30 | 0.33 / 0.33 | 0.27 / 0.27 | 0.29 / 0.32 |
+| Head, down to the collar | 0.20 / 0.24 | 0.22 / 0.25 | 0.24 / 0.25 | 0.20 / 0.23 | 0.20 / 0.24 |
+| Shoulders | behind the arm | 0.29 / 0.29 | 0.33 / 0.32 | 0.27 / 0.27 | 0.29 / 0.32 |
 | Overshirt, collar to hem | 0.38 / 0.37 | 0.38 / 0.36 | 0.33 / 0.34 | 0.40 / 0.38 | 0.40 / 0.38 |
-| Hem | 0.22 / 0.21 | 0.24 / 0.24 | 0.24 / 0.25 | 0.22 / 0.23 | 0.24 / 0.25 |
+| Hem | 0.22 / 0.21 | 0.24 / 0.24 | 0.24 / 0.25 | 0.22 / 0.24 | 0.24 / 0.25 |
 | Both legs at the knee | 0.11 / 0.11 | 0.16 / 0.17 | 0.16 / 0.19 | 0.13 / 0.17 | 0.18 / 0.19 |
-| Both legs at the ankle | 0.11 / 0.15 | 0.16 / 0.17 | 0.16 / 0.16 | 0.13 / 0.16 | 0.16 / 0.18 |
-| Of the two outlines, shared | 0.76 | 0.81 | 0.89 | 0.81 | 0.87 |
+| Both legs at the ankle | 0.11 / 0.15 | 0.16 / 0.17 | 0.16 / 0.17 | 0.13 / 0.16 | 0.16 / 0.18 |
+| Of the two outlines, shared | 0.73 | 0.80 | 0.90 | 0.79 | 0.88 |
 
 ## Where the model leaves the drawing, and what was hard
 
-- His head is turned to the baby, 12 degrees down standing, 13 walking and 18 running. Today's looks ahead.
+- His head is turned down to the baby, 26 degrees in every picture. Today's looks ahead.
 - He is close to the bar with bent arms, where today's stands back and reaches for it. The stroller and its
   distance are the mother's.
 - His sleeves end below the elbow, so his bare forearms and hands are what shows on the bar.
