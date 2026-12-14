@@ -690,16 +690,17 @@ func step_what_is_ahead(delta: float) -> void:
 	if not world.has_player():
 		return
 	_look_through_the_camera()
-	var timing := world.surroundings().timing()
-	if timing.is_on():
-		var outer := timing.enter(FrameTiming.UNIT_DRAW)
-		_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
-		timing.leave(outer)
-	else:
-		_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
-	if not _recipe_plan and _ahead.has_director():
-		_ahead.site_what_is_on_her_way(delta)
-	_streaming.stream_around(world.player().global_position)
+	if not _held:
+		var timing := world.surroundings().timing()
+		if timing.is_on():
+			var outer := timing.enter(FrameTiming.UNIT_DRAW)
+			_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
+			timing.leave(outer)
+		else:
+			_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
+		if not _recipe_plan and _ahead.has_director():
+			_ahead.site_what_is_on_her_way(delta)
+		_streaming.stream_around(world.player().global_position)
 	if not _recipe_plan and _ahead.has_director():
 		_ahead.place_what_is_owed_ahead(delta)
 
@@ -869,6 +870,15 @@ func take_away_the_unseen_within(rect: Rect2) -> int:
 ## sends her to asks before it looks at ground. Answers whether it drew any unit.
 func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 	return _ahead.draw_the_ground_round(at, reach)
+
+## Trial.
+func draw_the_ground_round_stepped(at: Vector2, reach: float, spent: Callable) -> int:
+	return _ahead.draw_the_ground_round_stepped(at, reach, spent)
+
+var _held := false
+## Trial: whether the walk's ahead step is held.
+func hold_what_is_ahead(held: bool) -> void:
+	_held = held and not OS.has_environment("NJ_NOHOLD")
 
 ## The units over `rect` drawn before an area is cleared of its rows (a frontage boarded up, a park
 ## cordoned off), so no unit draws a row there after it was cleared: round its centre, as far as

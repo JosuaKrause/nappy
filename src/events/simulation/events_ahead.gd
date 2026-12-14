@@ -626,6 +626,19 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 		_take_what_was_drawn(draw.draw(unit))
 	return not near.is_empty()
 
+## Trial: `draw_the_ground_round()` taken in steps. 0 nothing to draw, 1 drew all, 2 not finished.
+func draw_the_ground_round_stepped(at: Vector2, reach: float, spent: Callable) -> int:
+	var draw := _walk.unit_draw()
+	if not draw:
+		return 0
+	var near := draw.units().undrawn_within(at, reach)
+	for unit in near:
+		while not unit.is_drawn() and not draw.is_worked_out(unit):
+			if draw.work_ahead_towards(unit, spent):
+				return 2
+		_take_what_was_drawn(draw.draw(unit))
+	return 0 if near.is_empty() else 1
+
 ## **How far beyond the stream radius the units round where a walk starts draw before its clock
 ## runs** (`draw_round_her_start()`), so no unit within the stream radius plus this of her door
 ## draws on a frame of the clock. A unit drawn on a tick of the walk costs that tick its whole draw
