@@ -1,0 +1,707 @@
+{
+ "pictures": {
+  "sprout_wall_outline": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    28,
+    30
+   ]
+  },
+  "sprout_wall_fill": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    24,
+    28
+   ]
+  },
+  "closed_eye_wall_outline": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    31,
+    24
+   ]
+  },
+  "closed_eye_wall_fill": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    27,
+    24
+   ]
+  },
+  "two_birds_wall_outline": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    30,
+    28
+   ]
+  },
+  "two_birds_wall_fill": {
+   "canvas": [
+    32,
+    30
+   ],
+   "trimmed": [
+    26,
+    26
+   ]
+  },
+  "sprout_truck_outline": {
+   "canvas": [
+    23,
+    18
+   ],
+   "trimmed": [
+    18,
+    16
+   ]
+  },
+  "sprout_truck_fill": {
+   "canvas": [
+    23,
+    18
+   ],
+   "trimmed": [
+    14,
+    14
+   ]
+  }
+ },
+ "pieces": {
+  "sprout_wall": {
+   "without drips and mist": [
+    26,
+    26
+   ],
+   "pixels of each outline drip that show": [
+    2,
+    3,
+    4,
+    3
+   ],
+   "pixels of each fill drip over or past the outline": [
+    4,
+    5,
+    3
+   ],
+   "pieces, outline and drips": 1,
+   "pieces of the fill, and of what is 2 broad in it": [
+    1,
+    1
+   ]
+  },
+  "closed_eye_wall": {
+   "without drips and mist": [
+    30,
+    20
+   ],
+   "pixels of each outline drip that show": [
+    3,
+    3,
+    4,
+    2
+   ],
+   "pixels of each fill drip over or past the outline": [
+    4,
+    5,
+    7
+   ],
+   "pieces, outline and drips": 1,
+   "pieces of the fill, and of what is 2 broad in it": [
+    1,
+    1
+   ]
+  },
+  "two_birds_wall": {
+   "without drips and mist": [
+    30,
+    25
+   ],
+   "pixels of each outline drip that show": [
+    4,
+    5,
+    4,
+    4
+   ],
+   "pixels of each fill drip over or past the outline": [
+    5,
+    6,
+    4
+   ],
+   "pieces, outline and drips": 2,
+   "pieces of the fill, and of what is 2 broad in it": [
+    2,
+    2
+   ]
+  },
+  "sprout_truck": {
+   "without drips and mist": [
+    16,
+    14
+   ],
+   "pixels of each outline drip that show": [
+    3,
+    3
+   ],
+   "pixels of each fill drip over or past the outline": [
+    2,
+    4
+   ],
+   "pieces, outline and drips": 1,
+   "pieces of the fill, and of what is 2 broad in it": [
+    1,
+    1
+   ],
+   "pixels off the blue-gray side": 0
+  }
+ },
+ "pairs": {
+  "pink in pale green": {
+   "colors": [
+    "c4708f",
+    "9fcab0"
+   ],
+   "hues": [
+    338,
+    144
+   ],
+   "degrees between them": 166,
+   "lightness": [
+    57,
+    78
+   ],
+   "lightness between them": 20,
+   "strength of color": [
+    37,
+    21
+   ],
+   "nearest meant color": {
+    "c4708f": [
+     30,
+     "the red caret"
+    ],
+    "9fcab0": [
+     13,
+     "the touched chalk"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.3,
+    2.4
+   ],
+   "contrast with the first wall": [
+    1.8,
+    3.4
+   ]
+  },
+  "violet in sand": {
+   "colors": [
+    "5a4580",
+    "d2a684"
+   ],
+   "hues": [
+    261,
+    26
+   ],
+   "degrees between them": 125,
+   "lightness": [
+    34,
+    71
+   ],
+   "lightness between them": 37,
+   "strength of color": [
+    38,
+    26
+   ],
+   "nearest meant color": {
+    "5a4580": [
+     38,
+     "the poster's black"
+    ],
+    "d2a684": [
+     22,
+     "the poster's cream"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.8,
+    2.0
+   ],
+   "contrast with the first wall": [
+    1.3,
+    2.8
+   ]
+  },
+  "peach in dark teal": {
+   "colors": [
+    "e89f80",
+    "1f474a"
+   ],
+   "hues": [
+    18,
+    184
+   ],
+   "degrees between them": 166,
+   "lightness": [
+    72,
+    28
+   ],
+   "lightness between them": 44,
+   "strength of color": [
+    36,
+    14
+   ],
+   "nearest meant color": {
+    "e89f80": [
+     31,
+     "the poster's cream"
+    ],
+    "1f474a": [
+     19,
+     "the poster's black"
+    ]
+   },
+   "contrast with the truck's paint": [
+    2.0,
+    2.3
+   ],
+   "contrast with the first wall": [
+    2.9,
+    1.6
+   ]
+  },
+  "dark green in rose": {
+   "colors": [
+    "2f6b50",
+    "e8a9c0"
+   ],
+   "hues": [
+    153,
+    338
+   ],
+   "degrees between them": 175,
+   "lightness": [
+    41,
+    76
+   ],
+   "lightness between them": 35,
+   "strength of color": [
+    28,
+    27
+   ],
+   "nearest meant color": {
+    "2f6b50": [
+     39,
+     "the poster's black"
+    ],
+    "e8a9c0": [
+     32,
+     "the poster's cream"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.4,
+    2.3
+   ],
+   "contrast with the first wall": [
+    1.0,
+    3.2
+   ]
+  },
+  "gray lilac in near black": {
+   "colors": [
+    "a99ac0",
+    "1d3538"
+   ],
+   "hues": [
+    264,
+    187
+   ],
+   "degrees between them": 77,
+   "lightness": [
+    66,
+    20
+   ],
+   "lightness between them": 46,
+   "strength of color": [
+    22,
+    10
+   ],
+   "nearest meant color": {
+    "a99ac0": [
+     18,
+     "the blue arrow"
+    ],
+    "1d3538": [
+     11,
+     "the poster's black"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.7,
+    3.0
+   ],
+   "contrast with the first wall": [
+    2.4,
+    2.1
+   ]
+  },
+  "gray lilac in off-white": {
+   "colors": [
+    "a99ac0",
+    "ece6ea"
+   ],
+   "hues": [
+    264,
+    320
+   ],
+   "degrees between them": 56,
+   "lightness": [
+    66,
+    92
+   ],
+   "lightness between them": 26,
+   "strength of color": [
+    22,
+    3
+   ],
+   "nearest meant color": {
+    "a99ac0": [
+     18,
+     "the blue arrow"
+    ],
+    "ece6ea": [
+     8,
+     "the chalk"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.7,
+    3.6
+   ],
+   "contrast with the first wall": [
+    2.4,
+    5.1
+   ]
+  },
+  "turquoise in wine red": {
+   "colors": [
+    "48a99a",
+    "5b2340"
+   ],
+   "hues": [
+    171,
+    329
+   ],
+   "degrees between them": 158,
+   "lightness": [
+    63,
+    23
+   ],
+   "lightness between them": 40,
+   "strength of color": [
+    32,
+    30
+   ],
+   "nearest meant color": {
+    "48a99a": [
+     33,
+     "the touched chalk"
+    ],
+    "5b2340": [
+     28,
+     "the poster's black"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.5,
+    2.7
+   ],
+   "contrast with the first wall": [
+    2.2,
+    1.9
+   ]
+  },
+  "turquoise in peach": {
+   "colors": [
+    "48a99a",
+    "ecb9a8"
+   ],
+   "hues": [
+    171,
+    15
+   ],
+   "degrees between them": 156,
+   "lightness": [
+    63,
+    79
+   ],
+   "lightness between them": 16,
+   "strength of color": [
+    32,
+    22
+   ],
+   "nearest meant color": {
+    "48a99a": [
+     33,
+     "the touched chalk"
+    ],
+    "ecb9a8": [
+     18,
+     "the poster's cream"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.5,
+    2.5
+   ],
+   "contrast with the first wall": [
+    2.2,
+    3.6
+   ]
+  },
+  "rust in pale blue": {
+   "colors": [
+    "9c4a2c",
+    "a9c6d6"
+   ],
+   "hues": [
+    16,
+    201
+   ],
+   "degrees between them": 175,
+   "lightness": [
+    41,
+    78
+   ],
+   "lightness between them": 37,
+   "strength of color": [
+    46,
+    13
+   ],
+   "nearest meant color": {
+    "9c4a2c": [
+     20,
+     "the red caret"
+    ],
+    "a9c6d6": [
+     13,
+     "the blue arrow"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.4,
+    2.5
+   ],
+   "contrast with the first wall": [
+    1.0,
+    3.5
+   ]
+  },
+  "lime in purple": {
+   "colors": [
+    "9fbe50",
+    "74307a"
+   ],
+   "hues": [
+    77,
+    295
+   ],
+   "degrees between them": 142,
+   "lightness": [
+    73,
+    32
+   ],
+   "lightness between them": 40,
+   "strength of color": [
+    58,
+    50
+   ],
+   "nearest meant color": {
+    "9fbe50": [
+     26,
+     "a green light"
+    ],
+    "74307a": [
+     46,
+     "the red caret"
+    ]
+   },
+   "contrast with the truck's paint": [
+    2.1,
+    2.0
+   ],
+   "contrast with the first wall": [
+    3.0,
+    1.4
+   ]
+  },
+  "lilac in plum": {
+   "colors": [
+    "a985d0",
+    "4a2a6e"
+   ],
+   "hues": [
+    269,
+    268
+   ],
+   "degrees between them": 1,
+   "lightness": [
+    61,
+    24
+   ],
+   "lightness between them": 37,
+   "strength of color": [
+    44,
+    45
+   ],
+   "nearest meant color": {
+    "a985d0": [
+     35,
+     "the blue arrow"
+    ],
+    "4a2a6e": [
+     42,
+     "the poster's black"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.5,
+    2.6
+   ],
+   "contrast with the first wall": [
+    2.1,
+    1.8
+   ]
+  },
+  "lilac in green": {
+   "colors": [
+    "a985d0",
+    "2f8460"
+   ],
+   "hues": [
+    269,
+    155
+   ],
+   "degrees between them": 114,
+   "lightness": [
+    61,
+    49
+   ],
+   "lightness between them": 12,
+   "strength of color": [
+    44,
+    37
+   ],
+   "nearest meant color": {
+    "a985d0": [
+     35,
+     "the blue arrow"
+    ],
+    "2f8460": [
+     36,
+     "a green light"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.5,
+    1.0
+   ],
+   "contrast with the first wall": [
+    2.1,
+    1.4
+   ]
+  },
+  "violet in pale yellow": {
+   "colors": [
+    "7b4bb5",
+    "d6dc9a"
+   ],
+   "hues": [
+    267,
+    65
+   ],
+   "degrees between them": 158,
+   "lightness": [
+    42,
+    86
+   ],
+   "lightness between them": 44,
+   "strength of color": [
+    64,
+    34
+   ],
+   "nearest meant color": {
+    "7b4bb5": [
+     60,
+     "the blue arrow"
+    ],
+    "d6dc9a": [
+     11,
+     "the rim, pale"
+    ]
+   },
+   "contrast with the truck's paint": [
+    1.4,
+    3.0
+   ],
+   "contrast with the first wall": [
+    1.0,
+    4.3
+   ]
+  },
+  "brighter lime in plum": {
+   "colors": [
+    "a6d04a",
+    "3d2a52"
+   ],
+   "hues": [
+    79,
+    268
+   ],
+   "degrees between them": 170,
+   "lightness": [
+    78,
+    21
+   ],
+   "lightness between them": 57,
+   "strength of color": [
+    68,
+    28
+   ],
+   "nearest meant color": {
+    "a6d04a": [
+     29,
+     "a green light"
+    ],
+    "3d2a52": [
+     25,
+     "the poster's black"
+    ]
+   },
+   "contrast with the truck's paint": [
+    2.5,
+    2.9
+   ],
+   "contrast with the first wall": [
+    3.5,
+    2.0
+   ]
+  }
+ },
+ "KiB of pixels, trimmed": 19.2
+}
