@@ -5,11 +5,11 @@ The player's word (inbox #2209 in woolly-raven): "For more conversions assemble 
 | Graphic | Modelled in | In the game today | The player's word |
 |---|---|---|---|
 | The mother and her stroller, pushing | #2208 | the illustrated pictures | to come |
-| The father, pushing the same stroller | #2225 | the illustrated pictures | to come |
+| The father, pushing the same stroller | #2225, his sideburn in #2246 | the illustrated pictures | to come |
 | The policeman on foot | #2227 | the drawn pictures | yes, with the sprint (inbox #2239 in velvet-ferret) |
 | The guard of the checkpoints and roadblocks | #2232 | the drawn pictures | yes, leaving after a chase at the jog (inbox #2239 in velvet-ferret) |
-| The robber | #2233 | the drawn pictures | to come |
-| The police car | #2235 | the drawn pictures | to come |
+| The robber | #2233, corrected in #2247 | the drawn pictures | three corrections asked for (inbox #2241 in dappled-kestrel), his yes to come |
+| The police car | #2235 | the drawn pictures | yes, with still wheels (inbox #2242 in dappled-kestrel) |
 | The delivery van | #2236 | the drawn pictures | to come |
 
 Modelled before the page was asked for, and in the game on the player's word in pull requests of their own: the crowd's cars (the record tiny-badger) and its pedestrians (the record teal-osprey).
