@@ -48,8 +48,9 @@ by two on the screen; a person's picture is 24 by 42.
   pixels). Only the crowd's car has a model to read.
 - **Not read**: her home's door, which lies in the wall, and the city's edge (the bridge and the tunnel's mouth); `unread` in
   `numbers/count.json` says how often each was near her. The small arrows over people and events are not read either.
-- **Not in the count, seen in the pictures**: the end post of a barrier that runs up the street, which the game draws
-  over the last trestle. By height the trestle's plank, read here as standing, is in front of it.
+- **Drawn otherwise by the rig, and no fault of the game**: the end post of a barrier that runs up the street. The rig sorts it by its
+  feet and so puts it behind the last stretch of the board; the game draws it in front, as the player has it (PLAYTEST-124, statement
+  21: "only the near post stands in front"). What height says there hangs on how high the board is, which the rig guesses.
 - **Not asked of the game**: the sea wall and the water are ground, under everything standing; a shadow stays where it
   is, on the ground, in every way here.
 
@@ -74,7 +75,7 @@ A count is of the pixels of the two things alone; a third thing over them is not
 ## The pictures
 
 Every column and every row has its name in the picture. The columns: today | own feet (step 1: the stroller, each bird, the
-barrier's post and the posted guard sorted at their own feet) | step 1 and the car in two halves | step 1 and the shader |
+posted guard sorted at their own feet) | step 1 and the car in two halves | step 1 and the shader |
 3D with soft edges | 3D with hard edges. Each crop is twice its size on the screen. The moments are the game's own,
 written down while it ran, and drawn by `street/`.
 
@@ -84,8 +85,8 @@ written down while it ran, and drawn by `street/`.
   a guard who chases her, and held into the far side of a car.
 - `pictures/buildings.png`: the stroller at a building's corner, and pigeons at the low building beside her home, still
   below its roof's height.
-- `pictures/birds-barrier-guard.png`: pigeons behind a person, pigeons behind a car, a barrier's end post, a posted
-  guard. The small dark bar on the car's hood in the last three columns of the second row is the top row of a pigeon's
+- `pictures/birds-and-guard.png`: pigeons behind a person, pigeons behind a car, a person behind a guard posted at a
+  roadblock. The small dark bar on the car's hood in the last three columns of the second row is the top row of a pigeon's
   picture: its spot on the ground is inside the car's own ground.
 - `pictures/crowded-today.png`, `pictures/crowded-3d.png` and `pictures/flocked-own-feet.png`: the crowded avenue the
   cost is measured on, 80 people and nine cars, at the screen's size, without and with the flock.
@@ -96,13 +97,13 @@ written down while it ran, and drawn by `street/`.
 | Way | What it does |
 |---|---|
 | `sorted` | the game's: each thing one canvas item, sorted by its feet, shadows on a layer under them |
-| `feet` | step 1: the same, with the stroller, each bird, the barrier's post and the posted guard sorted at their own feet; the car whole |
+| `feet` | step 1: the same, with the stroller, each bird and the posted guard sorted at their own feet (and the barrier's post, see above); the car whole |
 | `feet-bands` | step 1, with the birds whose feet are within the same 12 rows kept in one canvas item |
 | `slices` | step 1, and a car cut in two halves |
 | `shader` | step 1, and what is deep (buildings, cars, vans) is drawn twice, once into a picture of heights; then everybody else, sorted by feet, leaves out the pixels where that picture is higher |
 | `depth` | a 3D scene seen straight on: a card per picture whose depth is its ground row, the car's from its height picture, one MultiMesh per atlas page; solid pixels write depth, see-through ones are blended after |
 | `depth-hard` | the same with every pixel either whole or absent |
-| `…-kin` | any of them with her, the stroller and the birds on the crowd's atlas page; the picture is the same, pixel for pixel |
+| `…-birds`, `…-two`, `…-kin` | any of them with the birds on the crowd's atlas page; with the birds and the stroller; with those and her. The picture is the same, pixel for pixel |
 | `…-one` | any of them with every atlas page on one 2048 by 2048 picture |
 
 The shader way compares upright against deep only. Deep against deep is by feet: 2D has no depth to write, so
@@ -155,8 +156,27 @@ different atlas pages: the birds are on the events' page, the people and the car
 their own. So each bird that stands between two people by its feet costs up to two draws, whatever it is made of:
 - one item a bird and one item for each band of 12 rows differ by 4 draws, since the birds of a flock are spread over
   more rows than a band has and people stand between them;
-- on the crowd's page they cost nothing: 21 draws with the flock, where today's order has 23. Today's own order on
-  that page takes 19, so step 1's own share is 2 (`numbers/native-…-crowd-page.json`). The page here is laid out wastefully, which is the 2.6 MB more.
+- on the crowd's page they cost nothing more.
+
+**Which pictures have to move.** The same streets again, 5 rounds of 150 frames, twice (`numbers/…-pages-….json`), every
+way in turn in one session, so its times compare with each other and not with the table above:
+
+| Way | draws, crowded | draws, crowded and a flock | draws, a flock over a car | moving, ms | drawing (CPU), ms | a frame on the desktop, ms | a frame in Chrome drawn in software, ms | textures, MB |
+|---|---|---|---|---|---|---|---|---|
+| `sorted` (today) | 21 (21 to 22) | 23 (21 to 24) | 22 (21 to 24) | 0.27 | 1.33 | 8.0 (4.8 to 15.1) | 73 (58 to 77) | 16.0 |
+| `feet` (step 1) | 24 (22 to 27) | 34 (29 to 41) | 28 (25 to 34) | 0.34 | 1.61 | 9.1 (5.6 to 16.6) | 74 (64 to 75) | 16.0 |
+| `feet-birds` | 24 (22 to 27) | 24 (22 to 27) | 21 (19 to 22) | 0.29 | 1.35 | 8.3 (4.6 to 16.0) | 73 (68 to 76) | 18.9 |
+| **`feet-two` (recommended)** | 22 (21 to 25) | 23 (21 to 25) | 20 (18 to 21) | 0.33 | 1.56 | 9.5 (5.0 to 15.5) | 72 (66 to 76) | 18.8 |
+| `feet-kin` | 21 (20 to 23) | 21 (20 to 23) | 18 (16 to 19) | 0.33 | 1.43 | 8.6 (4.5 to 15.8) | 74 (62 to 75) | 18.6 |
+| `slices-two` | 22 (21 to 25) | 23 (21 to 25) | 20 (18 to 21) | 0.37 | 1.67 | 10.1 (4.3 to 15.5) | 74 (59 to 78) | 18.8 |
+| `shader` | 31 (29 to 34) | 41 (34 to 48) | 38 (33 to 45) | 0.48 | 2.73 | 10.9 (4.9 to 17.2) | 82 (76 to 86) | 23.1 |
+| `shader-two` | 29 (27 to 32) | 30 (27 to 32) | 30 (28 to 31) | 0.45 | 2.53 | 9.7 (5.8 to 18.5) | 82 (77 to 83) | 25.9 |
+| `depth` | 16 (16 to 16) | 18 (18 to 18) | 18 (18 to 18) | 1.61 | 1.49 | 11.2 (7.2 to 20.1) | 122 (117 to 130) | 16.0 |
+
+The birds and the stroller are enough: with a flock in view step 1 then takes today's draws. Her own page could go too and would save 2
+more, but the parents are on pages of their own because the player asked for it, "since it's guaranteed to not use half of
+it" (PLAYTEST-109): a run loads only the parent it draws. Today's order with all three on the crowd's page takes 19
+(`numbers/native-…-crowd-page.json`). The page here is laid out wastefully, which is most of the 3 MB more.
 
 **With every page on one picture** (`numbers/native-…-one-page.json`): `sorted-one` and `feet-one` 2 draws, `depth-one`
 8, `shader-one` 9, with or without the flock, for 47.4 MB of textures (54.4 for the shader) against 16.0. Such a picture
@@ -170,13 +190,15 @@ the game had it (12 people; today 17 draws, 14 to 18, and step 1 18, 16 to 20).
 What the numbers do not say:
 - **Nothing here is a phone**, and that holds for step 1 as for the shader. The browser drawn in software is the nearest to
   a weak graphics card, and it is not one. There the 3D way is clearly longer (126 against 76 ms, the ranges far
-  apart). The shader's 85 (78 to 88) against 76 (68 to 78) has ranges that touch, so it may be longer and by how much
-  is not known. Step 1 shows no difference.
+  apart). The shader's 85 (78 to 88) against 76 (68 to 78), and 82 (76 to 86) against 73 (58 to 77) the second time, has ranges that
+  touch, so it may be longer and by how much is not known. Step 1 shows no difference.
 - **The rig is cheaper than the game.** Its avenue takes 21 draws where the game's own count on that street is over 300,
   as the ground is one photograph and no events, marks or meters are drawn. So the rig tells the ways apart, and not
   what share of a real frame they are. The 3D way saves 5 draws here; what it would save in the game is not measured.
 - No roadblock with its guards stands in the streets that were measured. A posted guard sorted at his own feet is one
   more thing from the events' page for each guard.
+- **The rig draws every shadow on a layer of its own.** In the game a bird that is a node of its own would fill its shadow in
+  place, among the people (`EventLook._put_down_shadow()`), which the figures here do not show.
 - The textures include the car's height picture (1 MB) for every way, today's too. The depth and color buffers of
   the 3D view are not in the engine's count; by size they are about 7 MB at 1280 by 720.
 
@@ -212,7 +234,7 @@ street/prepare.sh $R $S/heights $S/streets $S/street && cd $S/street && godot --
 godot --path . -- --shots $S/shots --scenes avenue,crowded,flocked
 kinds.sh $S/shots cars.png "car-b:780:540:People behind a car"   # a sheet with its labels
 godot --path . -- --measure $S/native.json --scene crowded --rounds 5 --frames 150 \
-    --ways sorted,feet,feet-bands,feet-kin,slices,slices-kin,shader,shader-kin,depth,depth-hard
+    --ways sorted,feet,feet-birds,feet-two,feet-kin,slices-two,shader,shader-two,depth
 godot --headless --path . --export-release Web $S/web/index.html
 python3 street/web_run.py $S/web "measure=1&scene=crowded&rounds=5&frames=150" $S/web.json CHROME PROFILE 600 \
     --disable-frame-rate-limit --disable-gpu-vsync

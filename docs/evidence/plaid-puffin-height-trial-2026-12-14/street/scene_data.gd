@@ -56,7 +56,7 @@ static func picture(file: String) -> Image:
 	return image
 
 ## Reads `name`. `layout` is how the pictures lie on pages: as in the game (""), every page on one picture
-## ("one"), or the birds, her and the stroller beside the crowd ("kin").
+## ("one"), or beside the crowd the birds ("birds"), the birds and the stroller ("two") or those and her ("kin").
 func _init(name: String, layout := "") -> void:
 	var read: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.street.json" % name))
 	view = _rect(read["view"])
@@ -84,8 +84,8 @@ func _init(name: String, layout := "") -> void:
 	page_images["heights"] = _heights(at_name)
 	if layout == "one":
 		_lay_on_one_page()
-	elif layout == "kin":
-		_lay_beside_the_crowd()
+	elif layout != "":
+		_lay_beside_the_crowd(JOINS[layout])
 	for page: String in page_images:
 		pages[page] = ImageTexture.create_from_image(page_images[page] as Image)
 	if FileAccess.file_exists("res://data/%s.ground.bin" % name):
@@ -207,8 +207,11 @@ func _lay_on_one_page() -> void:
 		piece.page = "one"
 	page_images = {"one": sheet, "heights": high}
 
-## The crowd's page with her, the stroller and the flock's birds under it.
-func _lay_beside_the_crowd() -> void:
+## Who joins the crowd's page in each layout, beside the flock's birds.
+const JOINS := {"birds": [], "two": ["stroller"], "kin": ["mother", "father", "stroller"]}
+
+## The crowd's page with the flock's birds under it, and who else the layout names.
+func _lay_beside_the_crowd(joins: Array) -> void:
 	if not page_images.has("crowd"):
 		return
 	var crowd: Image = page_images["crowd"]
@@ -221,7 +224,7 @@ func _lay_beside_the_crowd() -> void:
 	var shelf := 0
 	for thing in things:
 		for piece in thing.pieces:
-			if piece.page not in ["mother", "father", "stroller"] and not thing.flies:
+			if piece.page not in joins and not thing.flies:
 				continue
 			var key := "%s %s" % [piece.page, piece.source]
 			if not moved.has(key):
@@ -237,7 +240,7 @@ func _lay_beside_the_crowd() -> void:
 			piece.page = "crowd"
 	page_images["crowd"] = sheet
 	page_images["heights"] = high
-	for page: String in ["mother", "father", "stroller"]:
+	for page: String in joins:
 		page_images.erase(page)
 
 ## Moves the street to `seconds` after it was written down.

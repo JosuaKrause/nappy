@@ -10,10 +10,11 @@ extends Node
 ## The ways: `sorted` the game's own; `feet` the same with the stroller, each bird and a barrier's post at
 ## their own feet, and `feet-bands` with birds of nearly one row kept together; `slices` that and a car in two
 ## halves; `shader`; `depth` in 3D with soft edges and `depth-hard` with none. With `-one` every atlas page is on
-## one picture, with `-kin` the birds, her and the stroller are on the crowd's.
+## one picture, with `-birds` the birds are on the crowd's page, with `-two` the stroller too, with `-kin` she
+## as well.
 
-const WAYS: Array[String] = ["sorted", "feet", "feet-bands", "feet-kin", "slices", "shader", "shader-kin",
-	"depth", "depth-hard", "sorted-kin", "sorted-one", "feet-one", "shader-one", "depth-one"]
+const WAYS: Array[String] = ["sorted", "feet", "feet-bands", "feet-birds", "feet-two", "feet-kin",
+	"slices", "slices-two", "shader", "shader-two", "shader-kin", "depth", "depth-hard", "sorted-kin", "sorted-one", "feet-one", "shader-one", "depth-one"]
 const WARM := 60
 
 var _options := {}
@@ -42,7 +43,7 @@ func _asked() -> Dictionary:
 	return asked
 
 static func way_called(name: String) -> Way:
-	var way := name.trim_suffix("-one").trim_suffix("-kin")
+	var way := name if _layout(name) == "" else name.trim_suffix("-" + _layout(name))
 	match way:
 		"shader":
 			return WayShader.new()
@@ -63,7 +64,10 @@ static func way_called(name: String) -> Way:
 const BAND := 12.0
 
 static func _layout(name: String) -> String:
-	return "one" if name.ends_with("-one") else ("kin" if name.ends_with("-kin") else "")
+	for layout: String in ["one", "birds", "two", "kin"]:
+		if name.ends_with("-" + layout):
+			return layout
+	return ""
 
 func _frames(count: int) -> void:
 	for _i in count:
