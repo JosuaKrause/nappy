@@ -66,10 +66,10 @@ Two runs into empty folders wrote the same pictures and numbers byte for byte. T
 which renders it. Its wheels are also written apart from the body, for a truck that drives. `--side` says what is on its sides.
 
 **The references.** The player's two photos of a real delivery truck (`docs/reference/delivery-truck-open-rear-01.jpg` and
-`-02.jpg`, from pull request #2260): the tall plain box, the open rear with the dark inside, the small lamps along the top
+`-02.jpg`): the tall plain box, the open rear with the dark inside, the small lamps along the top
 edge, the graffiti. The toy food truck (`docs/reference/toy-food-truck-*.jpg`): the short nose narrower than the box, the flat
 windshield between them, the vent on the roof. The ice cream truck at the curb (`ice-cream-truck-at-kerb-01.jpg`): the same
-build in a real one. The two repair vans of #2260 were looked at and lend it nothing.
+build in a real one. The two photos of real repair vans lend it nothing.
 
 **What differs from A:**
 
@@ -77,8 +77,9 @@ build in a real one. The two repair vans of #2260 were looked at and lend it not
   is 43 pixels high, A's 35 and today's 28, so it hides fifteen more rows of what stands behind it than today's does. It is
   as high as a passer-by.
 - **The side of the box is plain**, with a light edge under the roof and a small lamp at either end of it.
-- **The rear stands open**, its door rolled up, two parcels in the dark inside and five small red lamps along the top. Today's van has its back
-  doors open too; A's are shut, with windows. **The game never shows the rear**: it draws the van heading east and no other way.
+- **The rear stands open**, its door rolled up, two parcels in the dark inside and five small red lamps along the top. Today's
+  van has its back doors open too; A's are shut, with windows. **The game never shows the rear**: it draws the van heading
+  east and no other way.
 - **The roof has a lighter raised edge, three ribs across it and a vent** at the back. It is a third of the picture.
 - **The windshield is a flat pane the width of the box**, dark, with two light streaks across it. Heading east it is four
   pixels wide, and the streak in it still shows.
@@ -103,7 +104,7 @@ With B they differ in height, and in the step of the nose, and the color comes o
 
 ## The ground it blocks
 
-The player's idea is to cut a model just above her height and press what is left onto the ground (inbox #2254).
+The player's idea is to cut a model just above her height and press what is left onto the ground (inbox #2254 in freckled-pelican).
 
 - **Her height**: the mother's model stands 46 pixels high (`mother.py`, golden-magpie, standing with the stroller), so the
   cut is at 47.
