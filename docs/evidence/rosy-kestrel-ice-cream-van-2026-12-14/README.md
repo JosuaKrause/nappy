@@ -65,8 +65,8 @@ Footprint: 12 files, 1.7 MB.
 ## Making it again
 
 Source revision: today's drawings, the two delivery vehicles, the cars, the people, the tiles and the scripts these run are
-the ones at `7ec245edac82d37b44fca1ffd0c072d99a518b64`; the two scripts are the ones beside this file. Blender 5.2.5 LTS,
-with no window. From the repository root, with `$SCRATCH` a fresh folder:
+the ones at `7ec245edac82d37b44fca1ffd0c072d99a518b64`; the two scripts are the ones beside this file, reachable
+through `refs/pull/2318/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/rosy-kestrel-ice-cream-van-2026-12-14
