@@ -1,7 +1,9 @@
-<!-- Prepared ground counterpart of ContactPoint._draw_chalk; centre anchor is (16,16). -->
+<!-- The chalk mark of a resistance task: a folded paper boat, the hull and the fold that stands in
+     it, in two strokes. Lies flat on an alley's ground (ContactPoint), its middle at (16,16); the
+     room under the hull is where her line goes once she has touched it (chalk_mark_touched.svg). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="geometricPrecision">
-  <g fill="none" stroke="#eaeae0" stroke-opacity="0.78" stroke-width="2" stroke-linecap="round">
-    <circle cx="16" cy="16" r="11"/>
-    <path d="M9 20L23 11 M10 11L18 22"/>
+  <g fill="none" stroke="#eaeae0" stroke-opacity="0.78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 14L10 22H22L27 13.5L21.5 14.5H10.5Z"/>
+    <path d="M10.5 14.5L16.5 5L21.5 14.5"/>
   </g>
 </svg>

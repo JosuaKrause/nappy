@@ -145,21 +145,25 @@ func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner
 			"its foot two pixels below the panels', as the street stands it, inside the picture")
 
 ## **The chalk mark is the mark's own picture alone**, no ground tile under it, laid in the outline's
-## near-black through the layer tint, twice over, and the picture is the mark's drawing with a pixel of
-## margin, so the bubble fits the drawing and not its empty border.
+## near-black through the layer tint, twice over, and the picture is the mark's drawing and little more,
+## so the bubble fits the drawing and not its empty border: the part it shows holds every pixel the
+## baked mark has, with no more than two to spare on any side.
 func _test_the_chalk_mark_stands_alone_in_the_outlines_ink(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var picture := _pictures(atlas).of(HintKind.Kind.CHALK_MARK, _no_subject)
 	var mark := atlas.region(ContactPoint.MARK)
 	t.check(picture != null and picture.layer_count() == HintPictures.CHALK_PASSES
 			and picture.layer_count() > 1, "the chalk mark with no street under it, laid more than once")
-	var margin := HintPictures.CHALK_MARGIN
+	var shown := HintPictures.CHALK_DRAWING
 	for i in picture.layer_count():
 		t.check(picture.texture(i) == mark and picture.tint(i) == Palette.OUTLINE,
 				"layer %d is the mark the game draws, in the outline's colour" % i)
-		t.check(picture.rect(i) == Rect2(Vector2(-margin, -margin), mark.get_size()),
+		t.check(picture.rect(i) == Rect2(-shown.position, mark.get_size()),
 				"and lies over the whole region, so the picture cuts its empty border (%s)" % [picture.rect(i)])
-	t.check(picture.size() == mark.get_size() - Vector2(margin, margin) * 2.0,
-			"the picture is the mark's drawing and a margin (%s)" % [picture.size()])
+	t.check(picture.size() == shown.size, "the picture is the part shown (%s)" % [picture.size()])
+	var page := atlas.page_image(ContactPoint.ATLAS_GROUP)
+	var drawn := Rect2(page.get_region(AtlasTable.baked().region_rect(ContactPoint.MARK)).get_used_rect())
+	t.check(drawn.has_area() and shown.encloses(drawn) and drawn.grow(2.0).encloses(shown),
+			"which holds the whole drawing and little more (shown %s, drawn %s)" % [shown, drawn])
 
 func _test_a_hint_with_neither_answers_null(t: TestRunner, atlas: AtlasLibrary) -> void:
 	for kind: HintKind.Kind in [HintKind.Kind.WALK_WIDE, HintKind.Kind.WALK_THROUGH_HUT]:

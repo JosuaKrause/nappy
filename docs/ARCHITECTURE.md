@@ -222,7 +222,7 @@ src/
 	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of eight
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
-	car_look.gd           a car's picture: five views in three layers, its bob over its wheels
+	car_look.gd           a car's picture: five views in three layers, its bob over wheels that roll
 	crowd_view.gd         what the crowd is handed of the screen: the drawn box and the camera's
 	                      square, and the out-of-view rule built on them (`ScreenCrowdView` answers)
 	crowd_focus.gd        where the crowd's simulated patch stands, asked once a tick (`StrollerFocus`
@@ -823,6 +823,8 @@ src/
 	eight_direction.gd    the eight-sector heading selector the stroller and the crowd both draw by
 	wheel_bob.gd          the rise and fall a vehicle's body rides over wheels that stay on the
 	                       ground, shared by the crowd's cars and the moving event vehicles
+	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
+	                       covered, the bob on the same steps, and the redraw key of both
   dev/
 	auto_screenshot.gd    render N frames, save a PNG, quit
 	still_watch.gd        --quit-when-still: once she has moved, quits and saves a picture the

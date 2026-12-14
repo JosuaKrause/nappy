@@ -1708,8 +1708,8 @@ where the street plays on, and so does the crowd: every walker and car moves, gi
 horn and is bumped once a tick, on every machine, and is drawn interpolated between two ticks, as
 she is. Inside the tick the traffic is spaced out, the doors held and she is met first, and then
 every agent steps, so a strike, a horn or a bump reads where the last tick left the cars. What an agent's picture does besides move is redrawn on the tick, thirty times a second: a
-car's bob over its wheels and a walker's gait step at that rate even on a faster screen, while a
-marked car's caret, a danger cue, breathes with its horn on every drawn frame. The escape's clock,
+car's rolling wheels, the bob over them and a walker's gait step at that rate even on a faster
+screen, while a marked car's caret, a danger cue, breathes with its horn on every drawn frame. The escape's clock,
 which reads to the hundredth, is drawn between two ticks as the tick's countdown advanced by how far
 the frame is into the next one (`Engine.get_physics_interpolation_fraction()`), so its label moves
 on every drawn frame without the countdown itself moving off the tick.
