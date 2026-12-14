@@ -1,5 +1,4 @@
 priority: next
-after: 2026-12-13-brisk-toad
 
 # olive-raven — The man comes out from behind the vehicle on the far side · filed 2026-12-14
 
@@ -12,7 +11,7 @@ after: 2026-12-13-brisk-toad
 - The new unmarked van and its scene are a yes but for the two changes, and go into the game with them.
 (The assistant's reading, not the player's words.)
 
-**Context.** The side toward the viewer, the pop in and out and the man's look for the unmarked van and the police car are built apart from this entry. What this entry holds is the work left after them: the far side. On the far side the van hides its open door and not him, so he stands on its roof line for a moment; the firefighters at the burning building (the entry crisp-toad) walk out from behind the fire truck, and the player names that as the way that works. The unmarked van's own going into the game, its door and its places for the man are the entry brisk-toad's item "the vehicles of the events", which this entry waits on, since the far side has no van to come out of before then.
+**Context.** The side toward the viewer, the pop in and out and the man's look for the unmarked van and the police car are built apart from this entry. What this entry holds is the work left after them: the far side. On the far side the van hides its open door and not him, so he stands on its roof line for a moment; the firefighters at the burning building (the entry crisp-toad) walk out from behind the fire truck, and the player names that as the way that works. The van and its man are in the game today as the old drawings, so the far side waits for no new model. It follows the branch feature-men-pop-out-of-vehicles, which changes the same files.
 
 **Items.**
 1. [the-man-on-the-far-side-comes-out-from-behind.md](the-man-on-the-far-side-comes-out-from-behind.md).
