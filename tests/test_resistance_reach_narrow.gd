@@ -4,12 +4,13 @@ extends "res://tests/resistance_rig.gd"
 ## way from home to it is confirmed.
 ##
 ## **A real city, for a stated reason**: reachability is the director's over the ground of a day's
-## real plan, the closures and the bodies the events stand, which a stand-in would restate. The case
-## of day 11's stand-in mast stands on drawn streets (`DrawnStreetMap`) instead, since what it asks
-## of a city is a mark's alley, the run's mast sites, which are geometry over the streets, and a
-## nearest mast beyond the ground drawn round the mark: the day is still the one the dawn plans on
-## them. The sweeps over generated cities (the three of the placement case and the four of the narrow
-## targets) keep them: each asks a guarantee of the days a generator makes.
+## real plan, the closures and the bodies the events stand, which a stand-in would restate. The two
+## cases of a place that stands in (day 6's place, day 11's mast) stand on drawn streets
+## (`DrawnStreetMap`) instead, since each is one interaction: what it asks of a city is a mark's alley
+## and, for the mast, the run's mast sites, which are geometry over the streets, with a nearest mast
+## beyond the ground drawn round the mark; the day is still the one the dawn plans on them. The sweeps
+## over generated cities (the three of the placement case and the four of the narrow targets) keep
+## them: each asks a guarantee of the days a generator makes.
 
 
 func run(t: TestRunner) -> void:
@@ -128,7 +129,9 @@ const WIDE_VIEW_HALF := Vector2(1600.0, 1600.0)
 ## stands past that ground, and the units along a way from home to it and round it have drawn
 ## (`_the_way_has_drawn()`), so no unit drawn later can shut the way or stand a body on it.
 func _test_the_nearest_place_that_stands_in_is_confirmed(t: TestRunner) -> void:
-	_build_city_in_a_new_run(t, SEED)
+	_build_city_on_a_map_in_a_new_run(t, DrawnStreetMap.drawn(StreetMap.MAIN_ROAD,
+			[] as Array[Vector2i], [] as Array[Vector4i], HOME_BLOCK, Vector2i(-1, -1),
+			FAR_FROM_THE_MASTS_ALLEY_BLOCKS))
 	var lines: Array[String] = []
 	var read := _read_the_mark_on(t, 6, SEED, lines, WIDE_VIEW_HALF)
 	var director: ResistanceDirector = read[0]
@@ -153,11 +156,11 @@ func _test_the_nearest_place_that_stands_in_is_confirmed(t: TestRunner) -> void:
 	director.free()
 	_free_city()
 
-## The streets the case of day 11's stand-in mast is played on (`DrawnStreetMap`): her home on a block
+## The streets the two stand-in cases are played on (`DrawnStreetMap`): her home on a block
 ## and a through-alley on each of two blocks, one midway along the map's north edge and one along its
 ## south edge, a long way from every mast site (`MastSites` spreads the run's six by farthest-point
-## sampling, to the map's corners and its middle), so the nearest live mast to the mark stands past the
-## ground drawn round it. Two alleys, since the day plans a robbery in an alley and its body shuts
+## sampling, to the map's corners and its middle), so day 11's nearest live mast to the mark stands past
+## the ground drawn round it (day 6's place needs only the alley). Two alleys, since the day plans a robbery in an alley and its body shuts
 ## both of that alley's mouths, which leaves a one-alley map with nowhere for the mark.
 const HOME_BLOCK := Vector2i(3, 3)
 const FAR_FROM_THE_MASTS_ALLEY_BLOCKS: Array[Vector2i] = [Vector2i(5, 0), Vector2i(5, 10)]
