@@ -525,7 +525,7 @@ class Arrival(Work):
         self.done = self.climbs + len(self.rising) * 0.1
         self.steps = steps
         # How far along the hose its laid part comes when he has walked so many half pixels of it.
-        self.laid, so_far = [], 0
+        self.laid, so_far, open_by = [], 0, []
         for n in range(math.ceil(long(told["lays"]["way"]) * 2) + 1):
             (px, py), direction = walked(told["lays"]["way"], n / 2)
             view = DIRECTIONS[direction][0].removesuffix("_west")
@@ -534,6 +534,14 @@ class Arrival(Work):
             near = range(so_far, min(len(self.line), so_far + 60))
             so_far = min(near, key=lambda k: math.dist(self.line[k], end))
             self.laid.append(so_far)
+            open_by.append(math.dist(self.line[so_far], end))
+        # Both have it, and then he steps back: where the part that lies there ends at the piece in his hands.
+        for n in range(steps + 1):
+            end = self.joint(self.hands + (n and self.BOTH + (n - 1) * self.STEP) + 0.01)
+            open_by.append(min(math.dist(spot, end) for spot in self.line))
+        self.open = max(open_by)
+        if self.open > 1.6:
+            raise SystemExit(f"the hose is open by {self.open:.1f} px behind the man who lays it")
 
     def second(self, t):
         """Where the second man is, his picture, and whether the truck is before him."""
@@ -616,8 +624,8 @@ class Arrival(Work):
         last = len(self.line) - 1
         if t >= self.lays:
             laid = self.laid[min(len(self.laid) - 1, math.floor((t - self.lays) * self.HURRY * 2))]
-            if t >= self.backs:
-                # He takes it up again as he steps back, as far as the end of the piece in his hands.
+            if t >= self.hands:
+                # The end of it is in his hands now, and he takes more up as he steps back.
                 ends = self.joint(t)
                 laid = min(range(last + 1), key=lambda k: math.dist(self.line[k], ends))
             if t < self.held:
@@ -998,6 +1006,7 @@ def main():
             "he is so many pixels high": heights(man),
             "the pictures in the game": cost(man, coming),
             "gaps between the pieces of the hose, px": [round(v, 1) for v in work.joints],
+            "the widest gap while it is laid and handed over, px": round(coming.open, 1),
         }
         (out / "numbers.json").write_text(json.dumps(numbers, indent=1) + "\n")
     print(json.dumps(numbers, indent=1))

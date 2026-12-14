@@ -106,7 +106,7 @@
   },
   "hauling": {
    "pictures": 24,
-   "KiB in memory": 127.6
+   "KiB in memory": 121.1
   },
   "ax": {
    "pictures": 16,
@@ -134,7 +134,7 @@
   },
   "the flat hose on the ground": {
    "pictures": 1,
-   "KiB in memory": 8.6
+   "KiB in memory": 11.0
   },
   "the water": {
    "pictures": 10,
@@ -146,19 +146,19 @@
   },
   "everything": {
    "pictures": 128,
-   "KiB in memory": 806.3
+   "KiB in memory": 802.2
   },
   "what the arrival adds": {
    "pictures": 75,
-   "KiB in memory": 403.7
+   "KiB in memory": 399.6
   },
   "of it the men": {
    "pictures": 70,
-   "KiB in memory": 353.9
+   "KiB in memory": 347.4
   },
   "of it the flat hose": {
    "pictures": 1,
-   "KiB in memory": 8.6
+   "KiB in memory": 11.0
   },
   "of it the water climbing": {
    "pictures": 4,
@@ -168,5 +168,6 @@
  "gaps between the pieces of the hose, px": [
   0.6,
   0.0
- ]
+ ],
+ "the widest gap while it is laid and handed over, px": 1.3
 }

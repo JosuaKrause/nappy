@@ -6,8 +6,9 @@ add the fire fighters as well". Shown them, in the inbox note #2287: "I like the
 when the fire truck just arrives? is there one? do we avoid it by doing things off screen?", and of the tool one of them
 carries: "let's do the axe, it's more iconic". Shown a first arrival, in which the hose rolled itself out: "the hose kind of
 magically appears. have one firefighter spawn in front of the car and move the path of the hose and then go behind the first one
-and only stepping back the first one has the hose end". The game has no firefighter and no hose today. Nothing here is in the
-game, in `art/` or on an atlas page.
+and only stepping back the first one has the hose end". Shown this arrival, in the inbox note #2306: "I like the firefighter
+animation!" and "handing over the hose head looks good to me". The game has no firefighter and no hose today. Nothing here is in
+the game, in `art/` or on an atlas page.
 
 **Claim.** One model gives a firefighter who stands, walks, holds the hose and carries a tool, at the size the game draws a
 person, and who differs from the three men who chase her in every direction. Four of them, a hose and a stream of water fit
@@ -16,8 +17,7 @@ out from behind the truck before her eyes, one of them lays the hose by walking 
 **Limits.** The scene is put together from the art as the game's code stands it, and not captured from a run. Daylight only,
 and the men have the oval shadow and no long one. The fire is the one the player said yes to, of
 `docs/evidence/burning-building-fire-2026-12-14/`, with the entrance alight; `scene-todays-fire.png` has today's. The truck is the
-model with the railed ladder. One run of `compose.py` puts another truck or fire in. The player likes the firefighters;
-that the new arrival reads is the builder's own judgment, and the player's to make.
+model with the railed ladder. One run of `compose.py` puts another truck or fire in.
 
 ## What is in the folder
 
@@ -89,8 +89,8 @@ stop:
 | 0.9 to 2.0 | the second comes out behind him and goes round the truck's nose to the side that faces the viewer |
 | 2.0 | he stands at the truck's side and takes the end of the hose there |
 | 2.4 to 3.1 | he walks back along the truck and round its nose, and the hose lies where he has walked |
-| 3.1 | he is up behind the first man, and both have it |
-| 3.5 to 3.8 | he steps back, the first man has the end, and the second is in his place behind him |
+| 3.1 | he is up behind the first man, who takes the end in his hands; the second still holds the hose right behind him |
+| 3.5 to 3.8 | he steps back to his place, and the hose between the two gets longer |
 | 3.2 to 3.9 | the third walks to the curb beside the truck |
 | 3.7 to 4.4 | the fourth walks to his place with the ax |
 | 4.1 | the hose fills, flat and then round, from the truck to the men |
@@ -106,8 +106,9 @@ has, and the truck needs no new picture, whichever truck it is.
 between the wheels. Wherever he is put behind it, at least 150 of his pixels show, for a truck heading west and one heading
 east. What hides him is one rule with it: **while he is behind the truck nothing of him is drawn lower than the truck's body.**
 He is put down 25 pixels south of the truck's middle, drawn before the truck and cut at the bottom of its body, and then no
-pixel of him shows, helmet, bottle, tool and shadow, for either heading (`numbers.json`). He walks north from there, so his
-helmet comes up over the roof first, and the cut ends before his feet are past the truck. `compose.py` stops when a pixel of him
+pixel of him shows, helmet, bottle, tool and shadow, for either heading (`numbers.json`). He walks north from there. Of the
+first three the helmet comes up over the roof first. The fourth goes aslant and comes out past the truck's tail, his ax first.
+The cut ends before his feet are past the truck. `compose.py` stops when a pixel of him
 shows where he is put down, with whatever truck it is given.
 
 **What that asks of the game**, as 25 pixels south of the truck's middle is the street on its other side, and the way north from
@@ -121,7 +122,8 @@ there goes through the truck:
 **The hose is uncovered behind him.** It is one picture of the flat hose as it lies, and the game would show a growing part of it:
 first down from the truck's side, then along the truck, then round its nose. Three boxes do it, each growing one way, so the
 hose comes pixel by pixel and needs no pictures of its own on the way. What hangs from his hand to the ground belongs to his
-pictures and ends where the laid part begins. It fills the same way, with the round hose's picture over the flat one's.
+pictures and ends where the laid part begins: the two are at most 1.3 pixels apart, on the whole way and while the end is handed
+over, and `compose.py` stops at more than 1.6. It fills the same way, with the round hose's picture over the flat one's.
 
 **When nobody sees it, it is skipped, and they are at work when she comes back.** Nothing of it is built. The code it would
 rest on: `EventInstance.has_parked()` says the truck stands, and `VisibleView.sees_any()` whether any of the ground from the first
@@ -204,15 +206,15 @@ With the ax, four bytes a pixel, each picture with the one clear pixel round it 
 | the man with the ax walking, and standing | 9 | |
 | the man who looks up | 1 | |
 | the hose on the ground, and the water | 7 | 138 KiB |
-| **What the arrival adds** | 75 | 404 KiB |
+| **What the arrival adds** | 75 | 400 KiB |
 | of these: the plain walk, in six of its eight directions | 32 | |
 | the walk with the end of the hose, in three | 24 | |
 | the walk with the ax on the diagonal | 8 | |
 | the second man stepping back | 3 | |
 | the two in their stance with the hose still flat, and the first with empty hands | 3 | |
-| the flat hose on the ground | 1 | 9 KiB |
+| the flat hose on the ground | 1 | 11 KiB |
 | the water climbing | 4 | 41 KiB |
-| Everything here: the walk in eight directions and the hose in five too | 128 | 806 KiB |
+| Everything here: the walk in eight directions and the hose in five too | 128 | 802 KiB |
 
 The men are nearly all of what the arrival adds, and the plain walk is two fifths of that.
 
@@ -230,20 +232,15 @@ Decided by the player: the ax. He carries it low at his side, his hand close und
 it is no threat. Chosen here, and not by the player:
 
 - **Four men.** The player likes them and has not spoken of their number.
-- **They come out over the truck's roof in the picture**, one after the other, and not past its end: the truck is too low to hide
-  a man who walks along behind it.
+- **The first three come out over the truck's roof in the picture**, one after the other: the truck is too low to hide a man who
+  walks along behind it. The fourth comes out past its tail.
 - **The second man comes round the truck's nose** to its near side, and not out of a door.
 - **The arrival takes 5.2 seconds** from the stop to the water at the window, and is not waited for: she walks on.
+- **The stream is drawn across her and the pram as she passes**, though it goes over her in the street.
 - **A cream hose**; yellow is the other usual color, and is the bands' color.
 - **The red shield on the helmet.** It is the one thing on him that is not dark, yellow-green or pale.
 - **Whether she can walk through a man.** The pictures say nothing about it. Solid, they leave her the 38 pixels.
 - **The walk in all eight directions is not needed by this scene**, where the men walk in seven of them.
-
-## What only the player can say
-
-1. Does the arrival read now: that the second man takes the hose at the truck, lays it by walking, and hands its end over?
-2. Is the stream wanted as it is drawn? It goes over her in the street, but on the screen it lies across her and the pram for
-   about two thirds of a second as she passes.
 
 ## Making it again
 

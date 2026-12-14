@@ -142,7 +142,8 @@ def hauling(frame):
     stance = walking(frame)
     stance = grips(stance, {"R": in_his_frame(stance, 3.6, -7.6, 16.4)})
     hand = stance["R"]["hand"]
-    ground = [(-13.0, -1.5, FLAT[1]), (-9.5, -5.0, FLAT[1] + 0.6), (-6.4, -7.8, 4.6)]
+    # Short, so that wherever he turns its end stays on the line of the part that lies there already.
+    ground = [(-8.0, -1.5, FLAT[1]), (-6.8, -5.0, FLAT[1] + 0.8), (-5.0, -7.6, 5.0)]
     return stance | {
         "hose": np.array([*ground, (-2.2, -8.2, up(11.5)), hand]),
         "nozzle": (hand, hand + 6.4 * man.unit((1.0, 0.0, 0.3))),
@@ -710,7 +711,7 @@ def hose_on_the_ground(scene, out):
 
     lines = {
         "hose_lying": laid(told["points"]),
-        "hose_flat": laid([[*told["up to the first man"], 0], *told["points"]]),
+        "hose_flat": laid([*([*spot, 0] for spot in told["up to the first man"]), *told["points"]]),
     }
     made, grids = {}, {}
     for name, line in lines.items():
