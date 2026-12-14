@@ -9,8 +9,9 @@ together from, the camera, the light, the lines and the shadow are those of the 
 from its own folder; nothing of them is copied. A door slides open on either side of the cab, and the rear stands open
 on the dark inside.
 
-`--side` says what is on both sides of the box: nothing, `clean`; one of the three sprayed pieces of `graffiti.py`,
-`sign`, `crossed` or `bubbles`; or a parcel as its one mark, `parcel`.
+`--side parcel` puts a parcel on either side as its one mark; without it the side is plain. `--spray FILE.svg`
+lays a drawing on both sides as paint, over the door and the window; `graffiti.py` says what it reads. `--rear painted`
+is the rear as it was first, flat on the outside of the box, kept for the comparison.
 """
 
 import argparse
@@ -37,6 +38,31 @@ ROOF_EDGE, VENT, INSIDE, FLOOR = "8e9aa8", "525d6b", "141419", "3a3a42"
 GLINT = "6f8496"
 PARCEL, TAPE, PARCEL_LINE = "b98d5a", "e3c795", "4f3a2c"
 
+# The room in the box: where its floor and its ceiling are over the ground, how far its walls stand from the middle, and
+# the far end, the bulkhead behind the cab's doors. The floor lies over the wheels, as a truck's does.
+DECK, CEILING, WALL, BULKHEAD = 10.8, 29.4, TRUCK.half - 2.4, -0.4
+# Its paint near the opening; everything in it is darker the deeper it stands.
+BOARDS, LINING, SHELF, SHELF_EDGE, FAR_END = "857d73", "56606d", "4b535e", "8c96a2", "1b1c22"
+STRAP = "a8683a"
+# The shelves along both walls: how deep they are and how high over the floor the boards lie.
+SHELF_DEEP, SHELVES = 5.6, (6.4, 12.6)
+# What is stowed: the side it stands on, 1 the left; on the floor, 0, or on a shelf, 1 and 2; how far in it starts; its
+# length, its width and its height; and its color. Parcels stand against the wall, or out in the aisle where it says so.
+STOWED = (
+    (1, 0, 0.8, 5.0, 5.0, 4.6, "ab7f4f"),
+    (1, 0, 7.4, 5.4, 5.2, 5.0, "966b41"),
+    (1, 1, 0.8, 3.6, 4.6, 3.4, "c29c69"),
+    (1, 1, 5.6, 5.4, 5.0, 4.4, "966b41"),
+    (1, 2, 1.0, 5.2, 4.8, 3.2, "ab7f4f"),
+    (-1, 0, 1.6, 4.0, 4.8, 3.4, "c29c69"),
+    (-1, 0, 6.6, 6.0, 5.2, 5.2, "ab7f4f"),
+    (-1, 1, 0.8, 5.6, 5.0, 4.6, "966b41"),
+    (-1, 1, 7.6, 4.0, 4.6, 3.6, "c29c69"),
+    (-1, 2, 3.2, 4.4, 4.6, 3.0, "c29c69"),
+)
+# Out in the aisle: how far in, how far from the middle to the left, length, width, height and color.
+AISLE = ((11.0, 0.4, 4.6, 5.0, 5.4, "ab7f4f"), (5.6, -2.2, 3.4, 3.4, 2.8, "c29c69"))
+
 # Along the truck from its middle, the nose toward +x: where the windshield starts at the hood and ends under the roof,
 # and the sliding door. Over `BROW` the box goes on upright to the roof.
 FOOT, TOP, BROW = 16.4, 11.4, TRUCK.height - 4.0
@@ -57,7 +83,7 @@ def quad(points, stuff, root, lift=0.12):
     return van.unlined(car.pane("quad", points, stuff, root, lift))
 
 
-def bodies(root):
+def bodies(root, room):
     """The box and the nose, each one skin, with the wheels under them."""
     paint, tire, hub = car.material("paint", TRUCK.paint), flat(car.TYRE), flat(car.HUB)
     rear, half, high, sill = -TRUCK.nose, TRUCK.half, TRUCK.height, car.SILL
@@ -73,6 +99,15 @@ def bodies(root):
     tip = TRUCK.nose
     rings = [nose(tip - 0.6, sill, 0.4), nose(tip, sill + 1.4), nose(tip - 0.4, 10.6), nose(FOOT, TRUCK.hood, 0.5)]
     skins.append(car.loft("snout", rings, paint, root))
+    if room:
+        # The box is cut open behind, and what the cut leaves is the room's far end, its walls and its ceiling.
+        low, far = (rear - 2.0, -WALL, DECK), (BULKHEAD, WALL, CEILING)
+        # The parts' press shows every part again but those called an arch.
+        space = car.box("arch_room", low, far, flat(FAR_END), root, lined=False)
+        space.hide_render = True
+        hollow = skins[0].modifiers.new("room", "BOOLEAN")
+        hollow.operation, hollow.solver, hollow.object = "DIFFERENCE", "EXACT", space
+        hollow.material_mode = "TRANSFER"
     for x in (TRUCK.axle, -TRUCK.axle):
         # As in the plain van: the arches go through from side to side, and the dark behind the wheels has no lines.
         arch = car.disc("arch", x, -half - 2.0, half + 2.0, TRUCK.wheel, TRUCK.wheel + 0.6, tire, root)
@@ -154,8 +189,8 @@ def stroke(way, reach):
         yield [(x0 + dx, z0 + dz), (x1 + dx, z1 + dz), (x1 - dx, z1 - dz), (x0 - dx, z0 - dz)]
 
 
-def marks(root, worn):
-    """What is on the sides of the box."""
+def marks(root, worn, paint):
+    """What is on the sides of the box: a parcel, or what is sprayed there, or nothing."""
     for side in (-1.0, 1.0):
         if worn == "parcel":
             middle, low, big = -10.0, 12.6, 11.0
@@ -164,17 +199,114 @@ def marks(root, worn):
             van.on_side(TRUCK, root, "parcel", side, *((a + 1.0, b - 1.0) for a, b in out), flat(PARCEL), 0.15)
             tape = (middle - 1.1, middle + 1.1), (low + 0.5 * big, low + big - 1.0)
             van.on_side(TRUCK, root, "tape", side, *tape, flat(TAPE), 0.2)
-        elif worn in graffiti.PIECES:
-            for layer, (color, broad, way) in enumerate(graffiti.PIECES[worn]):
-                for corners in stroke(way, broad / 2.0):
-                    points = [(x, side * (TRUCK.half + 0.02), z) for x, z in corners]
-                    quad(points, flat(color), root, lift=0.24 + 0.01 * layer)
+        for layer, (color, broad, way) in enumerate(paint):
+            for corners in stroke(way, broad / 2.0):
+                points = [(x, side * (TRUCK.half + 0.02), z) for x, z in corners]
+                quad(points, flat(color), root, lift=0.24 + 0.01 * layer)
 
 
-def ends(root):
+def shade(code, share):
+    """A color, darker by that share."""
+    return "".join(f"{min(255, round(part * share)):02x}" for part in bytes.fromhex(code))
+
+
+def room_inside(root, rear):
+    """The room in the box: its floor and its walls, the shelves along them, what is stowed, and the door rolled up."""
+    start, deep = -TRUCK.nose, BULKHEAD + TRUCK.nose
+
+    def lit(code, far, share=1.0):
+        """A color as it looks so far in: the daylight from the opening reaches the floor and fades."""
+        return flat(shade(code, share * (0.22 + 0.7 * (1.0 - min(1.0, far / deep)) ** 1.6)))
+
+    def block(far, across, up, code, long):
+        """A box so far in, with a top in the light, a face to the opening, and darker sides."""
+        (y0, y1), (z0, z1), x0 = across, up, start + far
+        x1 = min(x0 + long, BULKHEAD - 0.05)
+        quad([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], lit(code, far, 1.12), root, 0.0)
+        quad([(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], lit(code, far, 0.84), root, 0.0)
+        for y in across:
+            quad([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], lit(code, far, 0.62), root, 0.0)
+
+    step = deep / 6.0
+    for n in range(6):
+        x0, x1 = start + n * step, start + (n + 1) * step
+        boards = [(x0, -WALL, DECK + 0.05), (x1, -WALL, DECK + 0.05), (x1, WALL, DECK + 0.05), (x0, WALL, DECK + 0.05)]
+        quad(boards, lit(BOARDS, n * step), root, 0.0)
+        for side in (-1.0, 1.0):
+            y = side * (WALL - 0.05)
+            lining = [(x0, y, DECK), (x1, y, DECK), (x1, y, CEILING), (x0, y, CEILING)]
+            quad(lining, lit(LINING, n * step), root, 0.0)
+    for side in (-1.0, 1.0):
+        wall, edge = side * (WALL - 0.1), side * (WALL - SHELF_DEEP)
+        across = tuple(sorted((wall, edge)))
+        for high in SHELVES:
+            z = DECK + high
+            for n in range(6):
+                block(0.4 + n * step, across, (z - 0.8, z), SHELF, step)
+                x0, x1 = start + 0.4 + n * step, min(start + 0.4 + (n + 1) * step, BULKHEAD - 0.05)
+                lip = [(x0, edge, z - 0.9), (x1, edge, z - 0.9), (x1, edge, z), (x0, edge, z)]
+                quad([(x, y - side * 0.05, h) for x, y, h in lip], lit(SHELF_EDGE, n * step), root, 0.0)
+            front = [(start + 0.35, across[0], z - 0.9), (start + 0.35, across[1], z - 0.9)]
+            quad([*front, (start + 0.35, across[1], z), (start + 0.35, across[0], z)], lit(SHELF_EDGE, 0.0), root, 0.0)
+        # The posts that carry the shelves, at the opening, halfway and at the far end, and the ribs of the wall.
+        for far in (0.4, deep / 2.0, deep - 0.8):
+            block(far, tuple(sorted((edge, edge + side * 0.6))), (DECK, DECK + SHELVES[-1]), SHELF_EDGE, 0.6)
+        for far in (3.4, 7.2, 11.0, 14.8, 18.6):
+            block(far, tuple(sorted((wall, wall - side * 0.4))), (DECK, CEILING), LINING, 0.7)
+
+    def parcel(far, across, z, long, high, code):
+        """A parcel, taped along its top and down its face. Labels and paler tape are pale dots at the game's size."""
+        block(far, across, (z, z + high), code, long)
+        middle, x = (across[0] + across[1]) / 2.0, start + far
+        tape = ((x, z + high), (min(x + long, BULKHEAD - 0.05), z + high))
+        over = [
+            (tape[0][0], middle - 0.5),
+            (tape[1][0], middle - 0.5),
+            (tape[1][0], middle + 0.5),
+            (tape[0][0], middle + 0.5),
+        ]
+        quad([(a, b, z + high + 0.04) for a, b in over], lit(code, far, 1.26), root, 0.0)
+        down = (
+            (middle - 0.5, z + high),
+            (middle + 0.5, z + high),
+            (middle + 0.5, z + high - 1.2),
+            (middle - 0.5, z + high - 1.2),
+        )
+        quad([(x - 0.04, b, c) for b, c in down], lit(code, far, 0.98), root, 0.0)
+
+    for side, level, far, long, wide, high, code in STOWED:
+        across = tuple(sorted((side * (WALL - 0.2), side * (WALL - 0.2 - wide))))
+        parcel(far, across, DECK + (0.0, *SHELVES)[level] + 0.05, long, high, code)
+    for far, middle, long, wide, high, code in AISLE:
+        parcel(far, (middle - wide / 2.0, middle + wide / 2.0), DECK + 0.05, long, high, code)
+    # The door to the cab in the bulkhead, with its window, and two straps that hang on the wall by the opening.
+    for across, up, code in (((-3.0, 3.0), (0.0, 15.0), LINING), ((-1.8, 1.8), (9.4, 13.2), SHELF_EDGE)):
+        (y0, y1), (z0, z1), x = across, (DECK + up[0], DECK + up[1]), BULKHEAD - (0.1 if code == LINING else 0.2)
+        quad([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], lit(code, deep), root, 0.0)
+    for far, low in ((0.9, 14.4), (2.3, 15.4)):
+        block(far, (WALL - 0.6, WALL - 0.2), (DECK + low, CEILING - 2.0), STRAP, 0.5)
+    rear("sill", (-WALL - 0.5, WALL + 0.5), (DECK - 1.3, DECK), flat(SHELF_EDGE), 0.14)
+    # The door, rolled up: its lower edge hangs in the opening, and its slats run on under the ceiling.
+    for n, code in enumerate((ROOF_EDGE, VENT)):
+        rear("rolled_door", (-WALL, WALL), (CEILING - 2.0 + 1.0 * n, CEILING - 1.0 + 1.0 * n), flat(code), 0.0)
+
+
+def painted_inside(root, rear):
+    """The rear as it was first: a dark field, a strip of floor and two parcels, all flat on the outside of the box."""
+    wide, low, top = WALL, car.SILL + 3.6, CEILING
+    rear("frame", (-wide - 0.9, wide + 0.9), (low - 0.4, top + 0.9), flat(car.LINE_INSIDE), 0.06)
+    rear("inside", (-wide, wide), (low, top), flat(INSIDE), 0.1)
+    rear("floor", (-wide, wide), (low, low + 2.4), flat(FLOOR), 0.14)
+    rear("rolled_door", (-wide, wide), (top - 2.2, top), flat(VENT), 0.14)
+    # Two parcels left standing in it.
+    for across, high, color in (((-7.6, -1.4), 7.4, PARCEL), ((-0.4, 4.4), 4.8, TAPE)):
+        rear("load", across, (low + 1.2, low + 1.2 + high), flat(color), 0.2)
+
+
+def ends(root, room):
     """The lamps, the grille and the bumpers, and the open rear, its door rolled up under the roof."""
     head, tail, blink = flat(TRUCK.headlamp), flat(TRUCK.tail_lamp), flat(TRUCK.blinker)
-    line, skirt, sill, half, nose = flat(car.LINE_INSIDE), flat(TRUCK.skirt), car.SILL, TRUCK.half, TRUCK.nose
+    skirt, sill, half, nose = flat(TRUCK.skirt), car.SILL, TRUCK.half, TRUCK.nose
     for side in (-1.0, 1.0):
         van.corner_lamp(NOSE, root, 1.0, side, (6.4, 8.6), 1.3, 3.8, head)
         van.corner_lamp(NOSE, root, 1.0, side, (8.6, 10.2), 2.4, 2.6, blink)
@@ -188,18 +320,11 @@ def ends(root):
         root,
         lined=False,
     )
-    wide, low, top = half - 2.4, sill + 3.6, TRUCK.height - 4.6
 
     def rear(name, across, up, stuff, proud):
         car.box(name, (-nose - proud, across[0], up[0]), (0.3 - nose, across[1], up[1]), stuff, root, lined=False)
 
-    rear("frame", (-wide - 0.9, wide + 0.9), (low - 0.4, top + 0.9), line, 0.06)
-    rear("inside", (-wide, wide), (low, top), flat(INSIDE), 0.1)
-    rear("floor", (-wide, wide), (low, low + 2.4), flat(FLOOR), 0.14)
-    rear("rolled_door", (-wide, wide), (top - 2.2, top), flat(VENT), 0.14)
-    # Two parcels left standing in it.
-    for across, high, color in (((-7.6, -1.4), 7.4, PARCEL), ((-0.4, 4.4), 4.8, TAPE)):
-        rear("load", across, (low + 1.2, low + 1.2 + high), flat(color), 0.2)
+    (room_inside if room else painted_inside)(root, rear)
     # The small lamps along the top edge: red behind, three in the middle and one round each corner, and amber in front.
     for y in (-3.4, 0.0, 3.4):
         rear("top_lamp", (y - 0.9, y + 0.9), (TRUCK.height - 2.8, TRUCK.height - 1.2), tail, 0.14)
@@ -215,14 +340,17 @@ def ends(root):
         )
 
 
-def build(worn="clean"):
-    """Builds the truck with that on its sides and hands back its root, which carries its heading. Right is -y."""
+def build(worn="clean", paint=(), room=True):
+    """Builds the truck with that on its sides, and behind a room or the first, painted rear, and hands back its root,
+    which carries its heading. Its right side is at negative y."""
     bpy.data.collections.new(car.UNLINED)
     root = bpy.data.objects.new("truck", None)
     bpy.context.collection.objects.link(root)
-    for part in (bodies, roof, glass, sides, ends):
+    bodies(root, room)
+    for part in (roof, glass, sides):
         part(root)
-    marks(root, worn)
+    ends(root, room)
+    marks(root, worn, paint)
     return root
 
 
@@ -234,11 +362,12 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
-    parser.add_argument(
-        "--side", choices=("clean", *graffiti.PIECES, "parcel"), default="clean", help="the box's sides (clean)"
-    )
+    parser.add_argument("--side", choices=("clean", "parcel"), default="clean", help="the box's sides (clean)")
+    parser.add_argument("--rear", choices=("room", "painted"), default="room", help="the open rear (room)")
+    parser.add_argument("--spray", type=Path, help="a drawing to lay on both sides as paint, an .svg of strokes")
     options = parser.parse_args(given)
-    van.render("boxy_truck", lambda: build(options.side), CANVASES, options)
+    paint = graffiti.strokes(options.spray) if options.spray else ()
+    van.render("boxy_truck", lambda: build(options.side, paint, options.rear == "room"), CANVASES, options)
 
 
 main()

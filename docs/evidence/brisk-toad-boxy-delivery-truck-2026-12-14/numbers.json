@@ -103,30 +103,13 @@
    ]
   }
  },
- "pixels a mirrored picture would get wrong": {
-  "B, the boxy truck": {
-   "west": "42 of 1810",
-   "south-west": "93 of 1935",
-   "north-west": "84 of 1763"
-  },
-  "1, the resistance's sign": {
-   "west": "42 of 1810",
-   "south-west": "93 of 1935",
-   "north-west": "84 of 1763"
-  },
-  "2, the regime's emblem crossed out": {
-   "west": "42 of 1810",
-   "south-west": "93 of 1935",
-   "north-west": "84 of 1763"
-  },
-  "3, a name in bubbles": {
-   "west": "38 of 1810",
-   "south-west": "93 of 1936",
-   "north-west": "84 of 1764"
-  }
+ "pixels a mirrored picture would get wrong, B": {
+  "west": "37 of 1810",
+  "south-west": "93 of 1935",
+  "north-west": "83 of 1763"
  },
  "KiB of pixels": {
-  "B, eight pictures of one side": 85,
+  "B, eight pictures": 85,
   "B, the one view in play": 8,
   "B, the eight shadows": 95
  },

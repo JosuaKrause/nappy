@@ -1,10 +1,11 @@
 """Shows the boxy delivery truck beside the plain van and today's, and the ground each would block.
 
-    uv run python compose.py --truck DIR --van DIR --unmarked DIR \\
-        --footprints FILE --today DIR --out DIR
+    uv run python compose.py --truck DIR --van DIR --unmarked DIR --footprints FILE --today DIR \\
+        --photo FILE FILE --out DIR
 
-Run from the repository root. `--truck` holds a folder for each `--side` of `boxy_truck.py`, named after it,
-`--van` and `--unmarked` what the plain van's `delivery_van.py` and `unmarked_van.py` wrote, `--footprints` is what `footprint.py` wrote, and `--today` holds today's
+Run from the repository root. `--truck` holds what `boxy_truck.py` wrote, in `clean`, `parcel` and `painted`; `--van` what
+`plain_van.py` wrote, in `glass` and `parcel`, and `delivery_van.py`, in `black`; `--unmarked` what `unmarked_van.py` wrote.
+`--footprints` is what `footprint.py` wrote, `--photo` the two photos of an open rear, and `--today` holds today's
 drawings as `tools/svg-preview.sh --scale 1` writes them. A scene is put together at two pixels for each pixel of a
 picture, the size on screen, and enlarged from there in hard pixels. Only `render.png` is finer than the game draws,
 and says so.
@@ -103,32 +104,27 @@ def large(path, title, rows, directions=("east",), ground="sidewalk"):
     kit.keep(page, path)
 
 
-def graffiti(path, pieces):
-    """The sprayed pieces side by side, large and, under each, on the street at the size on screen."""
-    cell, street, gap, top = (92, 66), (8 * TILE, 4 * TILE), 10, 78
-    wide, high = (v * ZOOM * 3 for v in cell)
+def rear(path, states, photos):
+    """The truck's open rear in the three views that show it, each state large and at the size on screen, and the photos."""
+    ways, cell, times, gap, head = ("north", "north-east", "north-west"), (62, 66), 3, 10, 30
+    wide, high = (v * ZOOM * times for v in cell)
+    shown = [Image.open(photo).convert("RGB") for photo in photos]
+    shown = [photo.resize((round(photo.width * (high - 10) / photo.height), high - 10)) for photo in shown]
+    left = gap + 3 * (wide + gap) + cell[0] * ZOOM + gap
     page, pen = titled(
-        (len(pieces) * (wide + gap) + gap, top + high + street[1] * ZOOM + 2 * gap),
-        "What people would spray on it: in the game's own pixels, and under each at the size on screen",
+        (left + max(photo.width for photo in shown) + gap, 46 + len(states) * (high + head + gap)),
+        "The open rear, in the game's own pixels, and at the right of each at the size on screen",
     )
-
-    def names(_x, y):
-        return ("sidewalk", "sidewalk_kerb_s", "road_line_s", "road_line_n")[y]
-
-    for column, van in enumerate(pieces):
-        x = gap + column * (wide + gap)
-        kit.writer(20)(pen, (x, 46), van.name)
-        scene = police.ground(cell, lambda _x, _y: "sidewalk")
-        van.draw(scene, (30, 52), "east")
-        plain.passer_by(scene, (73, 51), "west", 2, police.COAT)
-        page.paste(police.enlarged(scene, 3), (x, top))
-        scene = police.ground(street, names)
-        plain.passer_by(scene, (34, 38), "east", 1, police.COAT)
-        van.draw(scene, (110, 48), "east")
-        plain.passer_by(scene, (178, 40), "west", 3, "7a6a52")
-        police.crowd_car(scene, (60, 78), "west", police.GREEN)
-        police.crowd_car(scene, (196, 110), "east", police.BROWN)
-        page.paste(scene.convert("RGB"), (x + (wide - street[0] * ZOOM) // 2, top + high + gap))
+    for row, truck in enumerate(states):
+        y = 46 + row * (high + head + gap)
+        kit.writer(20)(pen, (gap, y), truck.name)
+        for column, direction in enumerate(ways):
+            scene = police.ground(cell, lambda _x, _y: "road")
+            truck.draw(scene, (cell[0] // 2, cell[1] - 6 + truck.empty(direction)), direction)
+            page.paste(police.enlarged(scene, times), (gap + column * (wide + gap), y + head))
+            page.paste(police.enlarged(scene, 1), (gap + 3 * (wide + gap), y + head + column * cell[1] * ZOOM))
+        kit.writer(20)(pen, (left, y), "the player's photo")
+        page.paste(shown[row], (left, y + head))
     kit.keep(page, path)
 
 
@@ -138,7 +134,7 @@ def sheet(path, rows):
     wide, high = (v * ZOOM * times for v in cell)
     page, pen = titled(
         (side + 4 * (wide + gap) + 6, 92 + 2 * (30 + len(rows) * (high + gap)) + 4),
-        "The eight directions: today's, the plain van and the boxy truck, clean and sprayed",
+        "The eight directions: today's, the plain van and the boxy truck",
         (
             "In the game's own pixels, enlarged. At the right of each, one of the crowd's cars as the game draws it.",
             "The game shows it parked heading east and no other way; the rest are drawn in case it ever turns.",
@@ -394,8 +390,9 @@ def measured_ground(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--truck", type=Path, required=True, help="a folder for each --side of boxy_truck.py")
-    parser.add_argument("--van", type=Path, required=True, help="what delivery_van.py wrote")
+    parser.add_argument("--truck", type=Path, required=True, help="a folder for each kind of boxy_truck.py")
+    parser.add_argument("--van", type=Path, required=True, help="what delivery_van.py and plain_van.py wrote")
+    parser.add_argument("--photo", type=Path, required=True, nargs=2, help="the two photos of an open rear")
     parser.add_argument("--unmarked", type=Path, required=True, help="what unmarked_van.py wrote")
     parser.add_argument("--footprints", type=Path, required=True, help="the footprints.json of footprint.py")
     parser.add_argument("--today", type=Path, required=True, help="today's drawings at 1x")
@@ -404,32 +401,30 @@ def main():
     out = options.out
     out.mkdir(parents=True, exist_ok=True)
     today = plain.Today(options.today)
-    van = Modelled(options.van, "delivery_van", "A, the plain van")
+    van = Modelled(options.van / "glass", "delivery_van", "A, the plain van")
+    black = Modelled(options.van / "black", "delivery_van", "A as it was: its rear windows black")
+    marked = Modelled(options.van / "parcel", "delivery_van", "A, with a parcel")
+    painted = Modelled(options.truck / "painted", "boxy_truck", "Before: the rear painted on the box")
     truck = Modelled(options.truck / "clean", "boxy_truck", "B, the boxy truck")
     parcel = Modelled(options.truck / "parcel", "boxy_truck", "B, with a parcel")
-    sprayed = Modelled(options.truck / "sign", "boxy_truck", "B, sprayed")
-    pieces = [
-        Modelled(options.truck / "sign", "boxy_truck", "1, the resistance's sign"),
-        Modelled(options.truck / "crossed", "boxy_truck", "2, the regime's emblem crossed out"),
-        Modelled(options.truck / "bubbles", "boxy_truck", "3, a name in bubbles"),
-    ]
     unmarked = Modelled(options.unmarked, "unmarked_van", "the plain van in charcoal")
-    rows = [today, van, truck, sprayed]
+    rows = [today, van, truck]
     large(out / "in-play.png", "Parked on the sidewalk, heading east, as the game shows it, in its own pixels", rows)
     large(out / "sides.png", "The clean side of the boxy truck: nothing, or one parcel", [truck, parcel])
-    graffiti(out / "graffiti.png", pieces)
-    title = "From behind, where the game never shows it today: the truck's rear stands open"
-    large(out / "rear.png", title, [today, van, truck], ("north", "north-east"), "road")
+    after = Modelled(options.truck / "clean", "boxy_truck", "Now: the box is cut open, with a room behind it")
+    rear(out / "rear.png", (painted, after), options.photo)
+    glass = Modelled(options.van / "glass", "delivery_van", "A now: glass, as the crowd's cars have it")
+    title = "The plain van from behind, in the game's own pixels"
+    large(out / "van-rear.png", title, [black, glass], ("north", "north-east"), "road")
     sheet(out / "sheet.png", rows)
-    plain.street(out / "street.png", [truck, sprayed, van, today])
+    plain.street(out / "street.png", [truck, van, today])
     told_apart(
         out / "told-apart.png",
         [
-            ("Today: both as they are drawn now", today, TodaysUnmarked(options.today)),
-            ("A: the plain van, and the same body painted as the unmarked van", van, unmarked),
-            ("B: the boxy truck, and the plain van's body painted as the unmarked van", truck, unmarked),
-            ("B, sprayed, and the plain van's body painted as the unmarked van", sprayed, unmarked),
-            ("B: the boxy truck, and today's unmarked van", truck, TodaysUnmarked(options.today)),
+            ("A and the unmarked van as the game draws it today", van, TodaysUnmarked(options.today)),
+            ("A and the unmarked van once it has A's build: only the paint and the dark door differ", van, unmarked),
+            ("The proposal: A with a parcel on its side, and the same unmarked van", marked, unmarked),
+            ("B and the same unmarked van", truck, unmarked),
         ],
     )
     render(out / "render.png", truck)
@@ -443,10 +438,10 @@ def main():
     blocks(out / "blocks.png", report, named, [("boxy_truck", truck), ("delivery_van", van)])
     canvas = truck.report["shadow"]["canvas"]
     numbers = {
-        "size of the drawing": {made.name: police.measured(made) for made in rows[:3]},
-        "pixels a mirrored picture would get wrong": {made.name: police.mirrored(made) for made in (truck, *pieces)},
+        "size of the drawing": {made.name: police.measured(made) for made in rows},
+        "pixels a mirrored picture would get wrong, B": police.mirrored(truck),
         "KiB of pixels": {
-            "B, eight pictures of one side": plain.memory(truck, WAYS),
+            "B, eight pictures": plain.memory(truck, WAYS),
             "B, the one view in play": plain.memory(truck, ("east",)),
             "B, the eight shadows": round(8 * canvas[0] * canvas[1] * 4 / 1024),
         },

@@ -1,6 +1,6 @@
 # The delivery truck turns from clean to sprayed as the resistance's tasks are done
 
-The truck is modelled with its rear open, clean and sprayed (the record brisk-toad-calm-puffin). Whether it takes the place of today's van, and with which graffiti, is the player's pick in the review item brisk-toad-tall-trout, and this item waits on it.
+The truck is modelled clean, with its rear open, and has the player's yes beside the plain van (the record brisk-toad-calm-puffin, inbox #2277). Its graffiti is drawn with the signs of the resistance on the branch `art-resistance-graffiti`, and this item waits on the player's yes to it.
 
 **What the player gets:** the delivery truck (the row `delivery_van`) is clean at the start and shows the sprayed version later. The player said "we could create a version that is clean and one with grafiti that shows up later" (inbox #2258 in fluffy-finch).
 
