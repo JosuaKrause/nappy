@@ -152,7 +152,10 @@ He carries no name, no letter and no number anywhere.
 - **Two things were toned down after the pictures showed them noisy.** The clasps were bare metal, and were gray specks that came
   and went as he walked; they are dark. The patches on the helmet widened toward the brim, and their slanted edges broke into teeth;
   they have straight sides.
-- **His walk is the policeman's, and slides as his does**: a standing foot slides 8 pixels in a step going east or west.
+- **His walk is the policeman's, and slides as his does**: a standing foot slides 8 pixels in a step going east or west, 14.6
+  on the diagonals and 19 going north or south. The men come out from behind the truck going north and north-west or
+  north-east, and the fourth then walks east and west. "Off its spot" in `renders.json` is something else, the model's own
+  foot against ground that moves as fast as it does.
 - **His face, his helmet and its patches hold still while he walks**: they are the same pixels in all eight pictures of a walk and
   move by whole ones. The script stops when one changes by more than 6 of 255; the most is 5.
 - **No leg comes through the coat** in any picture; the script looks at twelve times the game's size, and stops.
