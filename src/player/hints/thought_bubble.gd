@@ -63,6 +63,9 @@ var _up := false
 
 func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	# Over the roofs she may stand beside or behind, as her own marks are (`Stroller`): the cloud is
+	# read wherever she stands.
+	DrawLayer.draw_on(self, DrawLayer.Layer.WARNING)
 
 ## Hands the bubble the baked pages it draws from, before it enters the tree.
 func use_atlas(atlas: AtlasLibrary) -> void:
