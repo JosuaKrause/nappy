@@ -1,6 +1,6 @@
 # golden-magpie — The father's sideburn grows out of his hair · 2026-12-14
 
-A repair of the modelled father (the record golden-magpie-speckled-dolphin), asked for in the entry crisp-ibis, pull request #PULL. Nothing is in the game; today's pictures of him stay there until the new ones are approved in their place.
+A repair of the modelled father (the record golden-magpie-speckled-dolphin), asked for in the entry crisp-ibis, pull request #2246. Nothing is in the game; today's pictures of him stay there until the new ones are approved in their place.
 
 **The player's words**, direct quote: "The sideburn on the dad looks weird and disconnected from the hair" (inbox #2238 in velvet-ferret).
 

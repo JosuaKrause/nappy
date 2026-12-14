@@ -36,7 +36,7 @@ sideburn and the place of his ear aside.
 ## Making it again
 
 Source revision: `272b8ea58767db70a09a6f8cb0fcf28eaf87cfce` for today's pictures, the paving and the scripts of the two older folders;
-the two scripts here are reachable through `refs/pull/PULL/head`. Blender 5.2.5 LTS, with no window. From the
+the two scripts here are reachable through `refs/pull/2246/head`. Blender 5.2.5 LTS, with no window. From the
 repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
