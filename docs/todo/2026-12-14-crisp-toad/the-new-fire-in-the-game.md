@@ -1,6 +1,6 @@
 # The new fire and smoke replace today's on the burning building
 
-**Waits on:** the player's yes to the fire drawn after the footage (the item "the fire and the smoke drawn after the footage").
+**Waits on:** the fire drawn as the clip shows it (the item "the fire and the smoke drawn after the footage"); the player's yes to the clip is read from "fir looks good. (the animation one)" (inbox #2293 in teal-magpie), and no further yes is waited on, which is the filer's proposal.
 
 **What the player gets:** the burning building drawn with the new fire and smoke in the game, in place of today's flames along the whole front wall and the steam's plumes above them, and the burnt shell after it as it is.
 
