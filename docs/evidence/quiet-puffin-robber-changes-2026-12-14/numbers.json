@@ -1,0 +1,260 @@
+{
+ "what changed": {
+  "pictures": {
+   "waiting": {
+    "of": 8,
+    "changed": 0
+   },
+   "alert": {
+    "of": 8,
+    "changed": 0
+   },
+   "lunging": {
+    "of": 8,
+    "changed": 0
+   },
+   "creep": {
+    "of": 64,
+    "changed": 0
+   },
+   "walk": {
+    "of": 64,
+    "changed": 0
+   },
+   "jog": {
+    "of": 64,
+    "changed": 0
+   },
+   "sprint": {
+    "of": 64,
+    "changed": 0
+   },
+   "fleeing": {
+    "of": 64,
+    "changed": 56
+   }
+  },
+  "fleeing": {
+   "east": {
+    "pictures that changed": 8,
+    "most pixels of one that did": 217,
+    "from the top of him, rows": [
+     11,
+     31
+    ]
+   },
+   "south-east": {
+    "pictures that changed": 8,
+    "most pixels of one that did": 380,
+    "from the top of him, rows": [
+     1,
+     30
+    ]
+   },
+   "south": {
+    "pictures that changed": 8,
+    "most pixels of one that did": 103,
+    "from the top of him, rows": [
+     1,
+     15
+    ]
+   },
+   "south-west": {
+    "pictures that changed": 8,
+    "most pixels of one that did": 137,
+    "from the top of him, rows": [
+     1,
+     16
+    ]
+   },
+   "west": {
+    "pictures that changed": 0,
+    "most pixels of one that did": 0,
+    "from the top of him, rows": null
+   },
+   "north-west": {
+    "pictures that changed": 8,
+    "most pixels of one that did": 140,
+    "from the top of him, rows": [
+     1,
+     14
+    ]
+   },
+   "north": {
+    "pictures that changed": 8,
+    "most pixels of one that did": 108,
+    "from the top of him, rows": [
+     1,
+     15
+    ]
+   },
+   "north-east": {
+    "pictures that changed": 8,
+    "most pixels of one that did": 330,
+    "from the top of him, rows": [
+     1,
+     31
+    ]
+   }
+  }
+ },
+ "pixels of the bag that show: fewest, mean, most": {
+  "before": {
+   "east": [
+    31,
+    37,
+    42
+   ],
+   "south-east": [
+    40,
+    42,
+    47
+   ],
+   "south": [
+    31,
+    36,
+    41
+   ],
+   "south-west": [
+    40,
+    42,
+    45
+   ],
+   "west": [
+    31,
+    37,
+    43
+   ],
+   "north-west": [
+    11,
+    19,
+    29
+   ],
+   "north": [
+    11,
+    12,
+    13
+   ],
+   "north-east": [
+    12,
+    19,
+    27
+   ]
+  },
+  "before, under his left arm (B)": {
+   "east": [
+    0,
+    0,
+    2
+   ],
+   "south-east": [
+    9,
+    12,
+    16
+   ],
+   "south": [
+    31,
+    36,
+    41
+   ],
+   "south-west": [
+    40,
+    42,
+    45
+   ],
+   "west": [
+    31,
+    37,
+    43
+   ],
+   "north-west": [
+    11,
+    19,
+    29
+   ],
+   "north": [
+    11,
+    12,
+    13
+   ],
+   "north-east": [
+    1,
+    4,
+    8
+   ]
+  },
+  "now": {
+   "east": [
+    8,
+    19,
+    29
+   ],
+   "south-east": [
+    20,
+    27,
+    31
+   ],
+   "south": [
+    31,
+    36,
+    41
+   ],
+   "south-west": [
+    40,
+    42,
+    45
+   ],
+   "west": [
+    31,
+    37,
+    43
+   ],
+   "north-west": [
+    11,
+    19,
+    29
+   ],
+   "north": [
+    11,
+    12,
+    13
+   ],
+   "north-east": [
+    18,
+    23,
+    26
+   ]
+  }
+ },
+ "clips": {
+  "flee-straight.webp": {
+   "pixels a second": 148.8,
+   "ground a cycle": {
+    "1. Before": 85.3,
+    "2. Now": 85.3
+   }
+  },
+  "flee-diagonal.webp": {
+   "pixels a second": 150.8,
+   "ground a cycle": {
+    "1. Before": 90.5,
+    "2. Now": 90.5
+   }
+  },
+  "walk-off-straight.webp": {
+   "pixels a second": 100.0,
+   "ground a cycle": {
+    "1. Now": 53.3
+   }
+  },
+  "walk-off-diagonal.webp": {
+   "pixels a second": 99.2,
+   "ground a cycle": {
+    "1. Now": 56.6
+   }
+  },
+  "thief-and-policeman.webp": {
+   "pixels a second": 148.8
+  }
+ }
+}
