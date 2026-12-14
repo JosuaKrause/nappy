@@ -6,7 +6,7 @@ Evidence for a question of the queue entry golden-magpie: which way the modelled
 
 **Claim.** The same modelled mother stands, walks and runs looking straight ahead (**B**) as well as looking at the
 baby (**A**), in all eight directions, with the same face, haircut, coat, steps, arms and stroller. **Limits.** The
-clips are put together from the pictures and not captured from a run. Which of the two she is, the player decides.
+clips are put together from the pictures and not captured from a run. The player picked A (inbox #2248).
 
 ## What is in the folder
 
