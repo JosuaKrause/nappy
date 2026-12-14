@@ -24,9 +24,7 @@ And the method of the audit is written as a project skill, so the audit can be r
 - **The suite's per-suite run times** are in `tests/suite_costs.txt` (`tools/test.sh --record-costs`); they say what a removal saves.
 - **The skill and its churn tool**: `.claude/skills/test-audit/SKILL.md` holds the audit's method and `tools/test-churn.py` counts how often each test file changes, against how often the modules it tests do, along main's first-parent history. No other measurement of that exists.
 
-**Order of the items** (the player's words ask for the skill; the order is the orchestrator's, from the rule that work on how the project is worked on goes first, inbox #1305 in grassy-trout):
-1. `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
-2. `hold-the-city-and-events-survivors.md`, the city and events survivors still open, two mutations (the filer's reading, not asked for).
+**Items.** `act-on-the-report.md`, the removals, merges and rewrites, in pull requests split by area (the filer's reading, not asked for; see below).
 
 **Proposed, not asked for** (the filer's, open to the player's overturn):
 - **The report saves the hand pairings to a file, and a `--pairs` flag of `tools/test-churn.py` reads it**, so the next run pairs the unpaired suites as the first did: the reviewer's suggestion on the skill's pull request.
