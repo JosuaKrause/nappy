@@ -1821,10 +1821,9 @@ func _add_danger_edge() -> void:
 ##
 ## It draws on the halo layer (`DrawLayer.Layer.HALO`): over the ground and under the entities, the
 ## y-sorted layer the player, the crowd and every event live on — under everything the cue is
-## required to be under, none of which can ever read as lit from beneath. It is over the buildings
-## rather than under them as well, which a glow can afford: a wall the field happens to reach warms
-## slightly, the way it would under any coloured light near it, and nothing the cue exists to
-## protect is a wall.
+## required to be under, none of which can ever read as lit from beneath. It is under the
+## buildings as well, which stand among the entities: a wall hides the part of a glow behind it, as
+## it hides the part of the thing that casts it.
 ## `_pauses_with_the_game()` is the same reasoning `_city` gets: while the tree is paused nothing
 ## it reads is moving either, so freezing alongside the world it draws needs no case of its own.
 ##
