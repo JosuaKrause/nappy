@@ -823,7 +823,7 @@ func frame_record_requested() -> bool:
 ## `--polygon-shadows` (or `?polygonshadows=1` in the open bundle): every shadow that is drawn from the
 ## shadow page (hers, the pram's, the crowd's, the props', the signal heads', the closure causes', the
 ## cordon officers' and the events') is drawn the old way instead, as a filled polygon inside the
-## object's own drawing (`GroundShape.shadow_outline()`), the crowd's long shadows as the ovals under them.
+## object's own drawing (`GroundShape.shadow_outline()`), the long shadows rendered from models as the ovals under them.
 ## One build can then be read both ways on the
 ## same seed and stretch, a frame record each, which is how a phone says what the shadow page buys.
 func polygon_shadows_requested() -> bool:

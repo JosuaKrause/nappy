@@ -8,16 +8,23 @@ extends EventLook
 ## nearer.
 const HELD_RANGE := 30
 
-## The passer-by he holds, drawn beside him in his gripping pictures (`_draw_gripping()`).
+## The passer-by he holds, drawn beside him (`_draw_beside_the_held()`).
 var _held: HeldPasserByLook
+
+## Him, where he is drawn from a model (`EventPictures.modelled()`), or null where he is drawn by hand.
+var _modelled: ModelledFigure
 
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
 		skip_draw: bool, drawn_view: DrawnView) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_held = HeldPasserByLook.new(owner, drawer)
+	_modelled = EventPictures.modelled(look.picture())
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
+	if _modelled != null:
+		_draw_modelled_man(canvas)
+		return
 	match _look.picture():
 		EventDef.Look.ROBBER, EventDef.Look.ROBBER_GIVING_CHASE:
 			_draw_robber(canvas)
@@ -25,8 +32,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 				EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE:
 			_draw_masked_pursuer(canvas)
-		EventDef.Look.POLICEMAN_GIVING_CHASE:
-			_draw_policeman(canvas)
 
 ## Hood up and hands in the coat while he is only somewhere; both hands out of the coat, walking at
 ## her, through his notice; leaning out over a forward leg once he lunges.
@@ -65,33 +70,60 @@ func _robber_pictures() -> Dictionary:
 	return EventPictures.ROBBER_LUNGING_BY_VIEW_B if gait_is_stepping() \
 			else EventPictures.ROBBER_LUNGING_BY_VIEW
 
-## **The policeman on foot, drawn as the robber is.** He faces her while he is after her
-## (`EventPursuit` keeps `EventInstance.facing_now()` on her) and his vehicle's door as he walks
-## back (`EventOfficer.walk_back()`); which picture is `_policeman_pictures()`.
-func _draw_policeman(canvas: CanvasItem) -> void:
-	if event.is_holding_someone():
-		_draw_gripping(canvas, EventPictures.POLICEMAN_GRIPPING_BY_VIEW,
-				EventPictures.POLICEMAN_GRIPPING_BY_VIEW_B)
-		return
-	_draw_body_shadow(canvas)
-	var by_view := _policeman_pictures()
+## **A man drawn from a model** (`ModelledFigure`): the policeman on foot. He faces her while he is after her
+## (`EventPursuit` keeps `EventInstance.facing_now()` on her) and his vehicle's door as he walks back
+## (`EventOfficer.walk_back()`); what he is doing is `_pose_now()`, and each picture of a gait is the ground he
+## has covered. His long shadow is the same pose's.
+func _draw_modelled_man(canvas: CanvasItem) -> void:
 	var view := select_view(event.facing_now())
-	_drawer.stand(canvas, by_view[view], Vector2.ZERO, Vector2.ZERO,
-			is_mirrored())
+	var pose := _pose_now()
+	var ground := event.path_travelled()
+	_cast_modelled(canvas, _modelled, pose, _view_sector, ground)
+	var draw_him := func() -> void: _draw_modelled(canvas, _modelled, pose, _view_sector, ground)
+	if event.is_holding_someone():
+		_draw_beside_the_held(canvas, view, _modelled.is_passing(pose, ground), draw_him)
+	else:
+		draw_him.call()
 
-## The policeman's picture for this frame: his alert, hand raised, for the second the man out of an
-## investigating vehicle stands beside her before he charges (`is_standing_for_its_notice()`); his
-## waiting posture while he stands with her through a stop (`has_stopped_her()`, through
-## `_stands_still_now()`); his lunge, with its stride, once he gives chase and as he walks back to
-## his vehicle. The one a torn poster sends arrives charging and is only ever drawn coming. The one
-## place the choice is made.
-func _policeman_pictures() -> Dictionary:
+## What a man drawn from a model is doing, the one place it is chosen:
+## - holding the passer-by he took, as he walks them back;
+## - his hand raised, for the second the man out of a vehicle stands beside her before he charges
+##   (`is_standing_for_its_notice()`);
+## - standing while he does not move: through any other notice, and with her through a stop
+##   (`has_stopped_her()`, `_stands_still_now()`);
+## - walking once his chase is over, off or back to his vehicle;
+## - reaching for her, once he is within his lunge of her (`EventInstance.is_at_her()`);
+## - running all the rest of the time.
+func _pose_now() -> ModelledFigure.Pose:
+	if event.is_holding_someone():
+		return ModelledFigure.Pose.HOLDING
 	if event.is_standing_for_its_notice():
-		return EventPictures.POLICEMAN_ALERT_BY_VIEW
-	if _stands_still_now():
-		return EventPictures.POLICEMAN_WAITING_BY_VIEW
-	return EventPictures.POLICEMAN_LUNGING_BY_VIEW_B if gait_is_stepping() \
-			else EventPictures.POLICEMAN_LUNGING_BY_VIEW
+		return ModelledFigure.Pose.ALERT
+	if event.is_at_her():
+		return ModelledFigure.Pose.LUNGING
+	if event.is_waiting() or _stands_still_now() or not event.gait_is_moving():
+		return ModelledFigure.Pose.STANDING
+	if event.is_on_its_way_out():
+		return ModelledFigure.Pose.WALKING
+	return ModelledFigure.Pose.RUNNING
+
+## None for a man drawn from a model, whose legs carry him.
+##
+## Overrides EventLook.current_bob.
+func current_bob() -> float:
+	return 0.0 if _modelled != null else super()
+
+## Overrides EventLook._step_in_key.
+func _step_in_key() -> int:
+	return _modelled.step(_pose_now(), event.path_travelled()) if _modelled != null else super()
+
+## For a man drawn from a model, the ground his long shadow covers.
+##
+## Overrides EventLook.shadow_outlines.
+func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	if _modelled != null and _shadow != null:
+		return _shadow.outlines(origin)
+	return super(origin)
 
 ## Whether a man on foot is drawn standing rather than lunging: through his notice, and through a
 ## stop he has made of his catch (`has_stopped_her()`) until he turns to walk back.
@@ -130,26 +162,32 @@ func _masked_pursuer_pictures() -> Dictionary:
 	return EventPictures.GUARD_STANDING_BY_VIEW if _stands_still_now() \
 			else EventPictures.GUARD_LUNGING_BY_VIEW
 
-## **A man walking back to his van's door with the passer-by he took by the collar**: his gripping picture
-## for the view he walks in, in its stride frame (`by_view_b` while `gait_is_stepping()`), the passer-by
-## beside him (`HeldPasserByLook`) in the frame he is in, and both shadows under both figures, where the
-## look has walked the passer-by to (`HeldPasserByLook.follow()`). The passer-by is drawn first where he is
-## the farther of the two (`HeldPasserByLook.is_under_the_man()`, read off where they are drawn now) and after him where they are the nearer,
-## so the figure nearer the viewer is the one in front. Read off his
-## own travel heading through `select_view()`, as every moving family is, so the pair turns on every step
-## of the way to the door.
+## **The guard walking back to his van's door with the passer-by he took by the collar**: his gripping picture
+## for the view he walks in, in its stride frame (`by_view_b` while `gait_is_stepping()`), with the passer-by
+## beside him (`_draw_beside_the_held()`). Read off his own travel heading through `select_view()`, as every
+## moving family is, so the pair turns on every step of the way to the door.
 func _draw_gripping(canvas: CanvasItem, by_view: Dictionary, by_view_b: Dictionary) -> void:
 	var view := select_view(event.facing_now())
-	var mirrored := is_mirrored()
-	var stepping := gait_is_stepping()
 	_draw_body_shadow(canvas)
+	var stepping := gait_is_stepping()
+	var man: Dictionary = by_view_b if stepping else by_view
+	_draw_beside_the_held(canvas, view, stepping, func() -> void:
+		_drawer.stand(canvas, str(man[view]), Vector2.ZERO, Vector2.ZERO, is_mirrored()))
+
+## **The passer-by a man holds and the man**, whom `draw_him` draws, facing `view`: the passer-by
+## (`HeldPasserByLook`) in their second frame while the man is `stepping`, over a shadow of their own, where
+## the look has walked them to (`HeldPasserByLook.follow()`). They are drawn first where they are the farther
+## of the two (`HeldPasserByLook.is_under_the_man()`, read off where they are drawn now) and after him where
+## they are the nearer, so the figure nearer the viewer is the one in front.
+func _draw_beside_the_held(canvas: CanvasItem, view: String, stepping: bool,
+		draw_him: Callable) -> void:
+	var mirrored := is_mirrored()
 	var at := _held.follow(view, mirrored)
 	_draw_shadow(canvas, at, EventPictures.HELD_SHADOW_RADIUS)
 	var under := _held.is_under_the_man(at)
 	if under:
 		_held.draw(canvas, at, view, mirrored, stepping)
-	var man: Dictionary = by_view_b if stepping else by_view
-	_drawer.stand(canvas, str(man[view]), Vector2.ZERO, Vector2.ZERO, mirrored)
+	draw_him.call()
 	if not under:
 		_held.draw(canvas, at, view, mirrored, stepping)
 

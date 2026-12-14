@@ -1,0 +1,26 @@
+{
+ "pitch": 25.0,
+ "length": 0.5,
+ "pictures": 216,
+ "policeman": {
+  "canvas": [
+   44,
+   50
+  ],
+  "anchor": [
+   22,
+   43
+  ]
+ },
+ "long-shadows": {
+  "canvas": [
+   49,
+   32
+  ],
+  "anchor": [
+   35,
+   6
+  ]
+ },
+ "of a leg through the jacket, at most": 0.07
+}

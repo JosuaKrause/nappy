@@ -6,16 +6,22 @@ extends GroundShadow
 
 ## The ovals collected since the cast began.
 var _collected: Array[Rect2] = []
+## The rendered pictures collected since the cast began, and where the last of them was put.
+var _collected_pictures: Array[StringName] = []
+var _collected_at := Vector2.ZERO
 ## The ovals of the last cast that was ended, and how many casts have ended.
 var _shown: Array[Rect2] = []
 var _casts := 0
-## The rendered picture last cast and where, no name once ovals are cast.
+## The rendered picture last cast and where, no name once ovals alone are cast, and how many pictures
+## the last cast held.
 var _cast_picture: StringName = &""
+var _cast_pictures := 0
 var _cast_at := Vector2.ZERO
 
 ## Overrides GroundShadow.begin_cast.
 func begin_cast() -> void:
 	_collected = []
+	_collected_pictures = []
 	super()
 
 ## Overrides GroundShadow.cast_more.
@@ -23,16 +29,25 @@ func cast_more(ovals: Array[Rect2]) -> void:
 	_collected.append_array(ovals)
 	super(ovals)
 
+## Overrides GroundShadow.cast_picture_more.
+func cast_picture_more(picture: StringName, at: Vector2) -> void:
+	_collected_pictures.append(picture)
+	_collected_at = at
+	super(picture, at)
+
 ## Overrides GroundShadow.end_cast.
 func end_cast() -> void:
 	_shown = _collected
-	_cast_picture = &""
+	_cast_picture = &"" if _collected_pictures.is_empty() else _collected_pictures[-1]
+	_cast_at = _collected_at
+	_cast_pictures = _collected_pictures.size()
 	_casts += 1
 	super()
 
 ## Overrides GroundShadow.cast_picture.
 func cast_picture(picture: StringName, at: Vector2) -> void:
 	_shown = []
+	_cast_pictures = 1
 	_cast_picture = picture
 	_cast_at = at
 	super(picture, at)
@@ -40,6 +55,10 @@ func cast_picture(picture: StringName, at: Vector2) -> void:
 ## The rendered picture this shadow was last cast, or no name if it was cast ovals.
 func picture() -> StringName:
 	return _cast_picture
+
+## How many rendered pictures this shadow was last cast.
+func pictures() -> int:
+	return _cast_pictures
 
 ## The ground the picture's canvas covers, in the object's own frame.
 func picture_box() -> Rect2:

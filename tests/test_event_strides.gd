@@ -23,6 +23,7 @@ const STEP := 1.0 / 60.0
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HoldingMan := preload("res://tests/holding_man.gd")
+const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 
 ## What a real dog walker answers walking its route, read off one set up on open ground and walked
 ## eight and three-quarter pixels at a time (half a beat of its stride, `PI / 2 / GAIT_RATE` being
@@ -55,7 +56,6 @@ const GAIT_FAMILY_DICTS := {
 	"cyclist": [EventPictures.CYCLIST_BY_VIEW, EventPictures.CYCLIST_BY_VIEW_B],
 	"pelican_cyclist": [EventPictures.PELICAN_BY_VIEW, EventPictures.PELICAN_BY_VIEW_B],
 	"mouse": [EventPictures.MOUSE_BY_VIEW, EventPictures.MOUSE_BY_VIEW_B],
-	"policeman_gripping": [EventPictures.POLICEMAN_GRIPPING_BY_VIEW, EventPictures.POLICEMAN_GRIPPING_BY_VIEW_B],
 	"guard_gripping": [EventPictures.GUARD_GRIPPING_BY_VIEW, EventPictures.GUARD_GRIPPING_BY_VIEW_B],
 	"held_passer_by_body": [EventPictures.HELD_PASSER_BY_BODY_BY_VIEW, EventPictures.HELD_PASSER_BY_BODY_BY_VIEW_B],
 	"held_passer_by_trim": [EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW, EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW_B],
@@ -471,8 +471,12 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 		var row := HoldingMan.row_on(day)
 		var drawer := RecordingEventDrawer.new()
 		var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
-		var gripping_b: Array = EventPictures.POLICEMAN_GRIPPING_BY_VIEW_B.values() \
-				if day < Tuning.REGION_WALL_FIRST_DAY else EventPictures.GUARD_GRIPPING_BY_VIEW_B.values()
+		var modelled := EventPictures.modelled(row.picture())
+		var gripping := EventPictures.GUARD_GRIPPING_BY_VIEW.values()
+		var gripping_b := EventPictures.GUARD_GRIPPING_BY_VIEW_B.values()
+		if modelled != null:
+			gripping = ModelledPictures.of(modelled, ModelledFigure.Pose.HOLDING).values()
+			gripping_b = []
 		t.add_child(man)
 		var together := true
 		var man_steps := 0
@@ -489,13 +493,16 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 			var held_frame := ""
 			for drawn in drawer.shown():
 				var picture: String = drawn["picture"]
-				if picture in gripping_b:
+				if modelled != null and picture in gripping:
+					man_frame = "b" if modelled.is_passing(ModelledFigure.Pose.HOLDING,
+							man.path_travelled()) else "a"
+				elif picture in gripping_b:
 					man_frame = "b"
 				elif picture.begins_with("events/held_passer_by_") and picture.ends_with("_body_b"):
 					held_frame = "b"
 				elif picture.begins_with("events/held_passer_by_") and picture.ends_with("_body"):
 					held_frame = "a"
-				elif picture.contains("gripping"):
+				elif picture in gripping:
 					man_frame = "a"
 			sampled += 1
 			together = together and man_frame != "" and man_frame == held_frame
