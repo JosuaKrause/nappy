@@ -1,0 +1,9 @@
+# Both parents and the stroller in the game
+
+**What the player gets:** the run's own parent, pushing the stroller and, in the escape, carrying the baby, drawn from the models in all eight directions, with the walk the trial showed them.
+
+**What the game has to take.** Each parent has three pictures a view today, played open, together, open on the other leg, together (`Stroller`), and the same again for carrying; the stroller has one picture a view. The new walk's frames are picked by the ground covered, as today. Each parent has an atlas page of its own and a run loads only the one it draws (`docs/VISUALS.md`), so more frames cost the page of one parent.
+
+**What reads these pictures:** the baby's marks over the stroller and over a parent who carries, the alert over her, the thought bubble, the shadows under her and the stroller, the touch she has with the world (her body is the collision shape and not the picture), her stopping pose, and the application icon and the identity mark, which stay as they are.
+
+**What it is judged on:** a walk through a street, recorded before and after in every direction, a stop, a turn on the spot, and the escape's stairs and rooftop.

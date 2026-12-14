@@ -1,0 +1,24 @@
+priority: next
+
+# golden-magpie — The parents and the stroller are modelled in Blender and redrawn · filed 2026-12-13
+
+**The player's words** (inbox #2201 in bouncy-hedgehog; the playtest file is `docs/playtests/2026-12-13-bouncy-hedgehog.md`). The session had said it would suggest "the mother with the stroller next", after the car and the pedestrian; direct quote: "Also agree to redo the player and stroller". And on the look of all of it, direct quote: "I want to retain our current general art style but based on better models".
+
+**Read as:**
+- "The player" is whoever the run draws, so the mother and the father both, one model each or one body in two dresses.
+- The style is today's, and the person is today's: the mother with her brown hair in a high bun and her red coat, the father with his short brown hair and blue overshirt, and the same stroller (`docs/GRAPHICS.md`, `docs/VISUALS.md`). The model gives them right proportions, the same shape from every side, and a walk.
+
+**What the player has said of these pictures before**, which the new ones answer to:
+- "the arms of the player are too long. the legs have two knees/bends each" (PLAYTEST-42).
+- The hands hold the handle in every direction: "the stroller needs to be closer now -- just draw it much closer so the hands actually connect" (PLAYTEST-65).
+- "the wheels of the stroller and the feet of the woman need to be on the same height" (PLAYTEST-65).
+- The pushing walk puts each leg in front in turn, and not "always the same leg forward" (PLAYTEST-65).
+- The canopy is "closed on the side of the handle", and the wheels turn with the direction she walks (PLAYTEST-65).
+- The handle "is shown in the south facing stroller when it should be hidden" (minty-hedgehog); its repair was approved, "stroller handle fix looks good!!!" (snowy-raven).
+- The mother carrying the baby is to be seen as the same woman who pushes the stroller (PLAYTEST-62).
+
+**Items.**
+1. [the-mother-and-the-stroller-shown-beside-todays.md](the-mother-and-the-stroller-shown-beside-todays.md), a trial as the car and the pedestrian had.
+2. [both-parents-in-the-game.md](both-parents-in-the-game.md), once the player has seen the first.
+
+**Proposed, not asked for:** the band `next`; the trial first and the game second; the mother before the father; and that the carrying pictures of the escape are redrawn with the same models, since a run would otherwise show two different women.
