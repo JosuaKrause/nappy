@@ -22,10 +22,11 @@ const PLAYGROUND_SIDE := 3
 ## where `home_block` is no negative coordinate, her home on that block with its door notch on the
 ## block's south side, and, where `swing_park` is no negative coordinate, a park on that block that the
 ## day `SWING_DAY` sends her to: its whole block open ground, a playground of `PLAYGROUND_SIDE` tiles
-## in its middle.
+## in its middle, and a park on each of `parks`: its whole block open ground, calm every day.
 static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[Vector4i] = [],
 		home_block := Vector2i(-1, -1), swing_park := Vector2i(-1, -1),
-		alleys: Array[Vector2i] = [], swing_blocks := Vector2i.ONE) -> CityMap:
+		alleys: Array[Vector2i] = [], swing_blocks := Vector2i.ONE,
+		parks: Array[Vector2i] = []) -> CityMap:
 	var map := StreetMap.full(main_road, precincts)
 	map.set_recipe_trees(trees)
 	var notch := Rect2i()
@@ -36,9 +37,11 @@ static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[
 		map.lay_home(notch)
 	for block in alleys:
 		_lay_an_alley(map, block)
+	for block in parks:
+		_lay_a_park(map, block)
 	if swing_park.x >= 0:
 		_lay_the_swing_park(map, swing_park, swing_blocks)
-	elif not alleys.is_empty():
+	elif not alleys.is_empty() or not parks.is_empty():
 		_paint(map)
 	if notch.has_area():
 		map.fill_rect(notch, GameEnums.TileType.HOME)
@@ -74,6 +77,13 @@ static func _lay_the_swing_park(map: CityMap, anchor: Vector2i, blocks: Vector2i
 	layout.carve_playground(Rect2i(middle, Vector2i(PLAYGROUND_SIDE, PLAYGROUND_SIDE)))
 	map.carve_block(anchor, layout)
 	_paint(map)
+
+## Plans `block` as a park that stays one, and carves its whole block as open ground.
+static func _lay_a_park(map: CityMap, block: Vector2i) -> void:
+	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(CityMap.block_rect(block))
+	map.carve_block(block, layout)
 
 ## Paints the map's planned blocks as the day `SWING_DAY` has them (`CityMap.repaint()`): the alleys a case
 ## draws are alley ground only once painted, which the swing park's own laying does for itself.

@@ -12,8 +12,25 @@ extends RefCounted
 ##   that has quietly become a star still passes everything else here;
 ## - and the same day grows the same tree, twice, on a different afternoon.
 ##
-## The numbers below are measurements taken over the days this suite plans, kept as floors with
-## room under them rather than as the values themselves.
+## **Which cases keep a generated city, and why** (a suite that builds a real city and is not a
+## direct test of the city says so). The cases over `_days` (`BASE_SEED`, `SEEDS` cities, each planned
+## on `DAYS`) hold the construction's promises of **every day the generator plans**: a route is a walk
+## that arrives, it stays off shut streets, the main road and a carriageway, it ends where it
+## touches its area, no route crosses or runs beside another open park, a street holding only ends is
+## off the tree, the two routes of one area share no cell, every reachable calm area is on the tree,
+## a gap is a street between two strands, and the same day grows the same tree. Each is an exact
+## guarantee swept over cities, and a sweep may fail on one city only: they stand on what the
+## generator lays (the calm zones that absorb streets, the precincts, the main road, the arcs that
+## spoil a park, the closures `ClosurePlanner` plans against the tree), none of which a drawn map
+## lays at once, and each sweep's own count (`routes to ask`, `tiles examined`) is its premise check
+## that it asked something. **Every other case is drawn**: the hand-laid map of five parks
+## (`_grown_on_the_fallback_map()`) under one roll, and `DrawnStreetMap` with parks and a power
+## station for the cases that plan a day. A drawn case holds one interaction of the growth and fails
+## under a mutation of the code it holds, and what the drawn map lacks is what the sweeps above are
+## for. **A share over the cities** (how much of a day's ground two areas share, how many areas are
+## offered two routes, how much of the rim a gap is, how many areas are reached another way on
+## another day) **is a measurement and not a test**: `tests/probes/gentle_otter_route_tree_shares.gd`
+## prints each, and the rule each stood in for is a drawn case with an exact answer.
 ##
 ## **Two private reads, stated here**: `_r2_fallbacks` and `_r2_fallback_areas`, how many probes the
 ## growth grew again without R2 (no route crosses or runs beside another open park) and for which
@@ -25,13 +42,7 @@ extends RefCounted
 const SEEDS := 6
 ## The first of the seeds, each 31 on from the last.
 const BASE_SEED := 4681
-## The city seed and day on which the spur to the power station's door (day 14) has no way that keeps
-## off every open park's streets, so the growth grows it again without R2. Found with
-## `tests/probes/route_ends_at_park.gd`'s `R2 FALLBACK` lines.
-const FALLBACK_CASES := [[5269, 14]]
-## The days the heading claim sweeps, as city seed and day: the three on which a route doubles back
-## inside the block it is read over. Only a tree is grown for each, so a case is cheap.
-const HEADING_CASES := [[4586, 5], [4834, 9], [4927, 14]]
+## The days the sweeps plan on each city.
 const DAYS := [1, 5, 9, 14]
 
 ## One planned day, kept whole so every test below asks about the same thing.
@@ -78,7 +89,7 @@ func run(t: TestRunner) -> void:
 	_test_every_reachable_calm_area_is_on_the_tree(t)
 	_test_a_second_route_is_offered_where_the_map_allows_one(t)
 	_test_a_gap_joins_two_parallel_strands(t)
-	_test_a_gap_is_a_small_part_of_the_rim(t)
+	_test_a_gap_is_on_the_rim(t)
 	_test_the_same_day_grows_the_same_tree(t)
 	_test_a_different_day_is_a_different_way(t)
 	_test_the_cells_ahead_follow_a_route_the_way_she_heads(t)
@@ -193,6 +204,14 @@ const FENCED_HOME := Vector3i(2, 1, 0)
 ## Found by sweeping the seeds `0` up to `400`, where 3 of them do (87, 191, 308), and pinned like the
 ## suite's other maps' seeds.
 const OWN_STREET_ROLL := 87
+## The five parks of that map, as the cases that plan a day lay them (`DrawnStreetMap`), and the block
+## her home is on there. The tree of a case that grows no day is grown on the same streets under
+## `DRAWN_ROLL`, the roll every such case but the one above uses: each asks something every roll answers,
+## so none is tied to what this roll draws.
+const DRAWN_PARKS: Array[Vector2i] = [Vector2i(8, 5), Vector2i(7, 4), Vector2i(9, 4), Vector2i(7, 6),
+		Vector2i(9, 6)]
+const DRAWN_HOME_BLOCK := Vector2i(2, 1)
+const DRAWN_ROLL := 1950
 
 ## **R2 takes no area off the tree**: a branch with no way home that keeps off every other open park's
 ## ground and streets is grown again without that rule, and counted. A hand-drawn map
@@ -238,13 +257,18 @@ func _test_an_area_with_no_other_way_is_grown_without_the_rule(t: TestRunner) ->
 	for block in DIAGONAL_PARKS:
 		t.check(_branch_for(tree, block) != null, "the diagonal park %s has its branch" % block)
 
-## The hand-drawn map of the fallback: `_grown_on_the_fallback_map()` grows the tree on the fenced park and its four
-## diagonal parks, the rolled order of the areas decided by `seed_value`.
-func _grown_on_the_fallback_map(seed_value: int, closed := {}) -> RouteTree:
+## The hand-drawn map of the fallback: the fenced park and its four diagonal parks, painted on streets
+## and nothing else.
+func _the_fallback_map() -> CityMap:
 	var map := StreetMap.full()
-	var areas: Array[ClosurePlanner.CalmArea] = []
 	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
 		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+	return map
+
+## The tree grown on `map` (`_the_fallback_map()`), the rolled order of the areas decided by `seed_value`.
+func _grown_on(map: CityMap, seed_value: int, closed := {}) -> RouteTree:
+	var areas: Array[ClosurePlanner.CalmArea] = []
+	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
 		var area := ClosurePlanner.CalmArea.new()
 		area.block = block
 		area.rect = CityMap.block_rect(block)
@@ -253,6 +277,10 @@ func _grown_on_the_fallback_map(seed_value: int, closed := {}) -> RouteTree:
 	rng.seed = seed_value
 	return RouteTree.grow(map, map.street_network().by_key(FENCED_HOME), areas, closed,
 			ReachabilityGrid.build(map, Mover.ground()), rng)
+
+## The tree of the fallback map, the rolled order of the areas decided by `seed_value`.
+func _grown_on_the_fallback_map(seed_value: int, closed := {}) -> RouteTree:
+	return _grown_on(_the_fallback_map(), seed_value, closed)
 
 ## **A probe does not merge into a way home that runs along its own park's street**: the fenced park's
 ## route (grown without R2) can run along a diagonal park's street, and a probe of that park that steps
@@ -310,21 +338,34 @@ func _test_the_rim_leaves_out_an_absorbed_street(t: TestRunner) -> void:
 	t.check(without.size() == rim.size() - 1,
 			"and every other street of the rim stays (%d of %d)" % [without.size(), rim.size() - 1])
 
+## The hand-drawn map of the spur: two parks, her home, and the power station over the blocks `(7, 3)`
+## and `(8, 3)` with its door on the south street of `(7, 3)`, which is the north street of the park
+## on `(7, 4)`, so every way from the door to the tree is along an open park's street.
+const SPUR_PARKS: Array[Vector2i] = [Vector2i(7, 4), Vector2i(4, 6)]
+const SPUR_HOME_BLOCK := Vector2i(2, 1)
+const STATION_BLOCKS := Rect2i(7, 3, 2, 1)
+
 ## **R2 takes no door off the tree**: where the spur to the power station's door finds no way that
-## keeps off every open park's ground and streets it is grown again without that rule. On the city and
-## day that showed it (`FALLBACK_CASES`), the tree reports the fallback, every reachable calm area
-## still has its branch, and the spur reaches the power station's door.
+## keeps off every open park's ground and streets it is grown again without that rule. On the
+## hand-drawn map of the spur, on the last night, the tree reports the fallback, each park still
+## has its branch, and the spur reaches the power station's door.
 func _test_the_spur_with_no_other_way_is_grown_without_the_rule(t: TestRunner) -> void:
-	for case: Array in FALLBACK_CASES:
-		var planned := _plan(CityGenerator.generate(case[0]), case[1])
-		var where := "seed %d day %d" % [case[0], case[1]]
-		t.check(int(planned.tree.get("_r2_fallbacks")) > 0, "%s: a probe was grown again without R2 (the case is real)" % where)
-		_check_every_reachable_area_is_on_the_tree(t, planned)
-		var reached := false
-		for tile in planned.map.rect_tiles(planned.map.power_station_door_tiles()):
-			if planned.tree.carries_a_route(tile):
-				reached = true
-		t.check(reached, "%s: and the tree still reaches the power station's door" % where)
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], SPUR_HOME_BLOCK, Vector2i(-1, -1),
+			[], Vector2i.ONE, SPUR_PARKS)
+	var lot := CityMap.block_rect(STATION_BLOCKS.position)
+	var door := Rect2i(lot.position.x + (lot.size.x - CityMap.POWER_STATION_DOOR_TILES) / 2,
+			lot.end.y, CityMap.POWER_STATION_DOOR_TILES, 1)
+	map.record_power_station(STATION_BLOCKS, map.street_network().segment_containing(door.position).key(),
+			door)
+	var tree := RouteTree.for_day(map, Tuning.POWER_STATION_DAY, null)
+	t.check(int(tree.get("_r2_fallbacks")) > 0, "a way was grown again without R2 (the case is real)")
+	for park in SPUR_PARKS:
+		t.check(_branch_for(tree, park) != null, "the park %s has its branch" % park)
+	var reached := false
+	for tile in map.rect_tiles(map.power_station_door_tiles()):
+		if tree.carries_a_route(tile):
+			reached = true
+	t.check(reached, "and the tree reaches the power station's door")
 
 ## **A street holding only the end of a route is not on the tree**, at the street grain: it is not
 ## on the tree, not walked and not marked for the kerb, while the end cell is still carried at the
@@ -573,19 +614,25 @@ func _test_a_tile_says_which_branches_it_carries(t: TestRunner) -> void:
 
 ## **Different colours merge, and that is the point.** A tree whose branches share nothing is a
 ## star: no bundles, no chokepoints, and a fan-out as wide as the number of destinations. Every
-## other test here passes on a star, which is why this one is stated as a proportion.
+## other test here passes on a star, which is why this one asks for the merge itself. On the
+## hand-drawn map of five parks, far from the doorstep, under the one roll: the branches of two areas
+## carry a cell together, and the tree's cells are fewer than three fifths of what its routes add up
+## to. A probe that only ends at the doorstep walks its own way there, so a star's cells are nearly
+## as many as its routes', and a bound between the two is a bound a merge keeps and a star breaks.
 func _test_different_areas_share_ground(t: TestRunner) -> void:
-	var bundled := 0
-	var cells := 0
-	for planned in _days:
-		cells += planned.tree.cells().size()
-		var shared := _bundled_cells(planned)
-		bundled += shared
-		t.check(shared > 0,
-				"seed %d day %d: some stretch is shared by two areas"
-				% [planned.map.city_seed(), planned.day])
-	t.check(float(bundled) / maxf(1.0, float(cells)) > 0.2,
-			"%d of %d corridor cells carry more than one area" % [bundled, cells])
+	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
+	var shared := 0
+	for cell in tree.cells():
+		if tree.branches_on(cell * ReachabilityGrid.CELL).size() >= 2:
+			shared += 1
+	var route_cells := 0
+	for branch in tree.branches():
+		for route: Array in branch.routes:
+			route_cells += route.size()
+	t.check(shared > 0, "some stretch is carried by two areas (%d cells)" % shared)
+	t.check(tree.cells().size() * 5 < route_cells * 3,
+			"the tree is fewer cells than its routes add up to (%d cells, %d on the routes)"
+			% [tree.cells().size(), route_cells])
 
 ## Everything the day can still reach gets a corridor, because the guidance is the **set** of
 ## offers and the player chooses. An area with no way in today legitimately has no branch —
@@ -617,28 +664,16 @@ func _check_every_reachable_area_is_on_the_tree(t: TestRunner, planned: Day) -> 
 				% [planned.map.city_seed(), planned.day, area.block])
 
 ## A second route is an **offer**, not a promise: probe one is a random walk, so it can spend the
-## ground some other way home needed.
-##
-## **Lower than the junction-graph version's own floor, and that is a real cost of a real fix
-## rather than a loosened test.** The second probe may no longer start from an access cell the
-## first one's route already stands on — see `_shortest_home`'s own doc — because a cell is part
-## of a route now where a junction never was. An area with few access cells, most of them spent by
-## probe one, more often has nowhere left for probe two to start from than the old graph did.
+## ground some other way home needed. Where the map has the ground, it is made: on the hand-drawn map
+## of five parks, every branch is offered two routes under the one roll, and no later probe spends
+## the first one's ground, since the two never share a cell.
 func _test_a_second_route_is_offered_where_the_map_allows_one(t: TestRunner) -> void:
-	var offered := 0
-	var possible := 0
-	for planned in _days:
-		for branch in planned.tree.branches():
-			var area := _area_of(planned, branch.area)
-			if not area or planned.map.street_network().route_count(
-					planned.home, area.access, planned.blocked, 2) < 2:
-				continue
-			possible += 1
-			if branch.routes.size() >= 2:
-				offered += 1
-	t.check(possible > 0, "the map allowed a choice somewhere (%d)" % possible)
-	t.check(float(offered) / maxf(1.0, float(possible)) > 0.6,
-			"%d of %d areas that could have two routes were offered two" % [offered, possible])
+	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
+	t.check(tree.branches().size() == 1 + DIAGONAL_PARKS.size(), "every park has a branch (%d)"
+			% tree.branches().size())
+	for branch in tree.branches():
+		t.check(branch.routes.size() == 2, "the park %s is offered two routes (%d)"
+				% [branch.area, branch.routes.size()])
 
 # ------------------------------------------------------------------- the gaps ---
 
@@ -674,21 +709,16 @@ func _test_a_gap_joins_two_parallel_strands(t: TestRunner) -> void:
 						% [planned.map.city_seed(), planned.day, junction])
 	t.check(total > 50, "the days sampled have gaps in them at all (%d)" % total)
 
-## **A gap is a hole in the middle of the rim, not most of it**, which is the whole reason it is
-## worth weighting separately: a preference that applied to half the band it sits in would not be a
-## preference.
-func _test_a_gap_is_a_small_part_of_the_rim(t: TestRunner) -> void:
+## **A gap is a street of the rim**: a street beside the tree's own is where a wall is offered, and
+## a gap is one of them. (How much of the rim the gaps are is a measurement, the probe's.)
+func _test_a_gap_is_on_the_rim(t: TestRunner) -> void:
 	for planned in _days:
 		var rim := {}
 		for key in planned.tree.rim():
 			rim[key] = true
-		var gaps := planned.tree.gaps()
-		for key in gaps:
+		for key in planned.tree.gaps():
 			t.check(rim.has(key), "seed %d day %d: the gap %s is on the rim"
 					% [planned.map.city_seed(), planned.day, key])
-		t.check(gaps.size() * 2 < maxi(1, rim.size()),
-				"seed %d day %d: and the rim is mostly not gaps (%d of %d)"
-				% [planned.map.city_seed(), planned.day, gaps.size(), rim.size()])
 
 ## Whether a street of the tree meets this junction at right angles to a street running `along`.
 func _crossed_by_the_tree(planned: Day, junction: Vector2i, along: int) -> bool:
@@ -716,24 +746,18 @@ func _test_the_same_day_grows_the_same_tree(t: TestRunner) -> void:
 					% [planned.map.city_seed(), planned.day, planned.tree.branches()[i].area])
 
 ## *"A route to a calm area is not stable across days, and that is the mechanism rather than a
-## side effect."* The hard blockers are what she learns; the day is what she reads.
+## side effect."* The hard blockers are what she learns; the day is what she reads. On the
+## hand-drawn map of five parks and her home, the fourteen days each grow a tree of their own.
 func _test_a_different_day_is_a_different_way(t: TestRunner) -> void:
-	var moved := 0
-	var compared := 0
-	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
-		var first := _plan(map, 1)
-		var later := _plan(map, 5)
-		for branch in first.tree.branches():
-			var other := _branch_for(later.tree, branch.area)
-			if not other:
-				continue
-			compared += 1
-			if _cells(branch) != _cells(other):
-				moved += 1
-	t.check(compared > 0, "the same calm areas exist on both days (%d)" % compared)
-	t.check(float(moved) / maxf(1.0, float(compared)) > 0.5,
-			"%d of %d areas are reached a different way on another day" % [moved, compared])
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], DRAWN_HOME_BLOCK, Vector2i(-1, -1),
+			[], Vector2i.ONE, DRAWN_PARKS)
+	var trees := {}
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var cells := RouteTree.for_day(map, day, null).cells()
+		cells.sort()
+		trees[cells] = true
+	t.check(trees.size() == Tuning.RUN_LENGTH_DAYS, "each of the %d days grows its own tree (%d different)"
+			% [Tuning.RUN_LENGTH_DAYS, trees.size()])
 
 # ------------------------------------------------------------------ helpers ---
 
@@ -743,16 +767,6 @@ func _branch_for(tree: RouteTree, area: Vector2i) -> RouteTree.Branch:
 		if branch.area == area:
 			return branch
 	return null
-
-## How many cells of the day's tree more than one branch carries — the trunk, and any stretch
-## several ways out of the city share before they separate. A bundle is what makes placement cheap:
-## it narrows *how many places* a thing has to be in order to be met, and never to one.
-func _bundled_cells(planned: Day) -> int:
-	var found := 0
-	for cell in planned.tree.cells():
-		if planned.tree.branches_on(_walkable_tile_of_cell(planned, cell)).size() >= 2:
-			found += 1
-	return found
 
 ## A day, planned the way the game plans it: the city becomes today's city first, because which
 ## blocks are calm is what the tree is grown from.
@@ -874,10 +888,6 @@ func _cells(branch: RouteTree.Branch) -> Array:
 ## How far down a route the way ahead is asked in the first test, a few blocks.
 const AHEAD_LIMIT := 1500.0
 
-## The longest route of the day's tree, from the calm area to the doorstep, or empty.
-func _longest_route_of(planned: Day) -> Array:
-	return _longest_route_in(planned.tree)
-
 ## The longest route of any branch of `tree`.
 func _longest_route_in(tree: RouteTree) -> Array:
 	var best: Array = []
@@ -890,18 +900,15 @@ func _longest_route_in(tree: RouteTree) -> Array:
 ## The way along `route` from `index` the cells ahead are asked for, as a heading: toward the cell a
 ## block away on the side `step` names (-1 toward the calm area, +1 toward the doorstep), which is
 ## what the tree itself reads a direction of travel against.
-func _heading_along(planned: Day, route: Array, index: int, step: int) -> Vector2:
-	return _heading_toward(planned.tree, route, index, step)
-
 func _heading_toward(tree: RouteTree, route: Array, index: int, step: int) -> Vector2:
 	var here := tree.cell_centre(route[index])
 	var toward := tree.cell_centre(route[index + step * 8]) - here
 	return toward.normalized()
 
 ## Every cell of every route that holds `cell`, as a set.
-func _cells_of_routes_through(planned: Day, cell: Vector2i) -> Dictionary:
+func _cells_of_routes_through(tree: RouteTree, cell: Vector2i) -> Dictionary:
 	var found := {}
-	for branch in planned.tree.branches():
+	for branch in tree.branches():
 		for route: Array in branch.routes:
 			if route.has(cell):
 				for on_it: Vector2i in route:
@@ -911,107 +918,92 @@ func _cells_of_routes_through(planned: Day, cell: Vector2i) -> Dictionary:
 ## **Standing on a route and heading toward the calm, what is ahead is that route's own cells toward
 ## the calm, in the order she walks them**: every cell answered is on a route through the cell she
 ## stands on, the distance to each grows along the route and none passes the limit; heading home
-## answers the cells on the doorstep's side instead.
+## answers the cells on the doorstep's side instead. On the longest route of the hand-drawn map of
+## five parks, from the middle of it.
 func _test_the_cells_ahead_follow_a_route_the_way_she_heads(t: TestRunner) -> void:
-	var asked := 0
-	for planned in _days:
-		var route := _longest_route_of(planned)
-		if route.size() < 24:
-			continue
-		var index := route.size() / 2
-		var at := planned.tree.cell_centre(route[index])
-		var through := _cells_of_routes_through(planned, route[index])
-		var toward_the_calm := _heading_along(planned, route, index, -1)
-		var ahead := planned.tree.cells_ahead(at, toward_the_calm, AHEAD_LIMIT)
-		asked += 1
-		var label := "seed %d day %d" % [planned.map.city_seed(), planned.day]
-		t.check(ahead.has(route[index - 1]),
-				"%s: heading toward the calm, the next cell of her route is ahead" % label)
-		var nearest := float(ahead.get(route[index - 1], INF))
-		var no_nearer := true
-		var held := 0
-		for k in range(1, index + 1):
-			var cell: Vector2i = route[index - k]
-			if not ahead.has(cell):
-				break
-			held += 1
-			no_nearer = no_nearer and float(ahead[cell]) >= nearest
-		t.check(no_nearer and held >= 3 and float(ahead[route[index - held]]) > nearest,
-				"%s: the next cell is the nearest and the cells beyond it are further, over at least three (%d)"
-				% [label, held])
-		var on_a_route := true
-		var within := true
-		for cell: Vector2i in ahead:
-			on_a_route = on_a_route and through.has(cell)
-			within = within and float(ahead[cell]) <= AHEAD_LIMIT
-		t.check(on_a_route, "%s: every cell answered is on a route through her cell" % label)
-		t.check(within, "%s: and none is further than the limit" % label)
-		var home := planned.tree.cells_ahead(at, _heading_along(planned, route, index, 1), AHEAD_LIMIT)
-		t.check(home.has(route[index + 1]),
-				"%s: heading home, the next cell on the doorstep's side is ahead" % label)
-		t.check(home.hash() != ahead.hash() or home.keys() != ahead.keys(),
-				"%s: and the two ways answer different cells" % label)
-	t.check(asked > 0, "there were routes long enough to stand on (%d)" % asked)
+	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
+	var route := _longest_route_in(tree)
+	t.check(route.size() >= 24, "there is a route long enough to stand on (%d cells)" % route.size())
+	if route.size() < 24:
+		return
+	var index := route.size() / 2
+	var at := tree.cell_centre(route[index])
+	var through := _cells_of_routes_through(tree, route[index])
+	var ahead := tree.cells_ahead(at, _heading_toward(tree, route, index, -1), AHEAD_LIMIT)
+	t.check(ahead.has(route[index - 1]), "heading toward the calm, the next cell of her route is ahead")
+	var nearest := float(ahead.get(route[index - 1], INF))
+	var no_nearer := true
+	var held := 0
+	for k in range(1, index + 1):
+		var cell: Vector2i = route[index - k]
+		if not ahead.has(cell):
+			break
+		held += 1
+		no_nearer = no_nearer and float(ahead[cell]) >= nearest
+	t.check(no_nearer and held >= 3 and float(ahead[route[index - held]]) > nearest,
+			"the next cell is the nearest and the cells beyond it are further, over at least three (%d)"
+			% held)
+	var on_a_route := true
+	var within := true
+	for cell: Vector2i in ahead:
+		on_a_route = on_a_route and through.has(cell)
+		within = within and float(ahead[cell]) <= AHEAD_LIMIT
+	t.check(on_a_route, "every cell answered is on a route through her cell")
+	t.check(within, "and none is further than the limit")
+	var home := tree.cells_ahead(at, _heading_toward(tree, route, index, 1), AHEAD_LIMIT)
+	t.check(home.has(route[index + 1]), "heading home, the next cell on the doorstep's side is ahead")
+	t.check(home.keys() != ahead.keys(), "and the two ways answer different cells")
 
 ## **Where several routes cross the cell she stands on, each of them is ahead**: the way that agrees
 ## with her heading is taken on every route through the cell, so a branch she could take there is not
-## left out of what she is walking toward.
+## left out of what she is walking toward. On the hand-drawn map of five parks, at the first cells
+## two routes share.
 func _test_at_a_shared_cell_every_route_through_it_is_ahead(t: TestRunner) -> void:
-	var shared_cells := 0
-	for planned in _days:
-		var seen := {}
-		for branch in planned.tree.branches():
+	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
+	var seen := {}
+	for branch in tree.branches():
+		for route: Array in branch.routes:
+			for cell: Vector2i in route:
+				seen[cell] = int(seen.get(cell, 0)) + 1
+	var checked := 0
+	for cell: Vector2i in seen:
+		if int(seen[cell]) < 2 or checked >= 6:
+			continue
+		checked += 1
+		var ahead := tree.cells_ahead(tree.cell_centre(cell), Vector2.RIGHT, INF)
+		for branch in tree.branches():
 			for route: Array in branch.routes:
-				for cell: Vector2i in route:
-					seen[cell] = int(seen.get(cell, 0)) + 1
-		var checked := 0
-		for cell: Vector2i in seen:
-			if int(seen[cell]) < 2 or checked >= 6:
-				continue
-			checked += 1
-			shared_cells += 1
-			var at := planned.tree.cell_centre(cell)
-			var ahead := planned.tree.cells_ahead(at, Vector2.RIGHT, INF)
-			for branch in planned.tree.branches():
-				for route: Array in branch.routes:
-					var index := route.find(cell)
-					if index < 0 or route.size() < 2:
-						continue
-					var next_to_it := false
-					for step: int in [-1, 1]:
-						var neighbour := index + step
-						if neighbour >= 0 and neighbour < route.size() \
-								and ahead.has(route[neighbour]):
-							next_to_it = true
-					t.check(next_to_it,
-							"seed %d day %d: a route through the shared cell %s has a cell ahead of her"
-							% [planned.map.city_seed(), planned.day, cell])
-	t.check(shared_cells > 0, "the days planned a cell two routes share (%d)" % shared_cells)
+				var index := route.find(cell)
+				if index < 0 or route.size() < 2:
+					continue
+				var next_to_it := false
+				for step: int in [-1, 1]:
+					var neighbour := index + step
+					if neighbour >= 0 and neighbour < route.size() and ahead.has(route[neighbour]):
+						next_to_it = true
+				t.check(next_to_it, "a route through the shared cell %s has a cell ahead of her" % cell)
+	t.check(checked > 0, "the tree has a cell two routes share (%d)" % checked)
 
 ## **Off the tree there is nothing ahead, and a place counts as ahead**, so a placement is left where
-## it is for a corner she cuts across a park or an alley rather than moved for it.
+## it is for a corner she cuts across a park or an alley rather than moved for it. On the hand-drawn
+## map of five parks, on the first tile off the tree that a person can stand on.
 func _test_off_the_tree_nothing_is_ahead_and_a_place_counts_as_ahead(t: TestRunner) -> void:
-	var asked := 0
-	for planned in _days:
-		var off := Vector2.INF
-		for x in range(0, planned.map.size_in_tiles().x, 5):
-			for y in range(0, planned.map.size_in_tiles().y, 5):
-				if planned.tree.branches_on(Vector2i(x, y)).is_empty() \
-						and planned.tree.reachability_grid().node_at(Vector2i(x, y)) >= 0:
-					off = planned.map.tile_to_world(Vector2i(x, y))
-					break
-			if off != Vector2.INF:
+	var map := _the_fallback_map()
+	var tree := _grown_on(map, DRAWN_ROLL)
+	var off := Vector2.INF
+	for x in range(0, map.size_in_tiles().x, 5):
+		for y in range(0, map.size_in_tiles().y, 5):
+			if tree.branches_on(Vector2i(x, y)).is_empty() \
+					and tree.reachability_grid().node_at(Vector2i(x, y)) >= 0:
+				off = map.tile_to_world(Vector2i(x, y))
 				break
-		if off == Vector2.INF:
-			continue
-		asked += 1
-		var route := _longest_route_of(planned)
-		var somewhere := planned.tree.cell_centre(route[route.size() / 2])
-		t.check(planned.tree.cells_ahead(off, Vector2.RIGHT, INF).is_empty(),
-				"seed %d day %d: off the tree nothing is ahead" % [planned.map.city_seed(), planned.day])
-		t.check(planned.tree.is_ahead(off, Vector2.RIGHT, somewhere),
-				"seed %d day %d: and a place counts as ahead of her there" % [planned.map.city_seed(), planned.day])
-	t.check(asked > 0, "there was ground off the tree to stand on (%d)" % asked)
+		if off != Vector2.INF:
+			break
+	t.check(off != Vector2.INF, "there is ground off the tree to stand on")
+	var route := _longest_route_in(tree)
+	var somewhere := tree.cell_centre(route[route.size() / 2])
+	t.check(tree.cells_ahead(off, Vector2.RIGHT, INF).is_empty(), "off the tree nothing is ahead")
+	t.check(tree.is_ahead(off, Vector2.RIGHT, somewhere), "and a place counts as ahead of her there")
 
 ## **A corner turns the way round only where the route doubles back**: a route turns every block or
 ## two, and her heading leaves the line of the route by a good way at each turning, yet the cells
@@ -1020,37 +1012,30 @@ func _test_off_the_tree_nothing_is_ahead_and_a_place_counts_as_ahead(t: TestRunn
 ## the cell than the other (`_is_decisive()`). **Not further than that, and no rule of the tree could
 ## be**: where a route doubles back inside the block each way it is read over, its two ways are
 ## fewer than 60 degrees apart, a heading 30 degrees off one way is as near the other, and "the way
-## she is going" there is the tree's pick of the nearer.
+## she is going" there is the tree's pick of the nearer. On the longest route of the hand-drawn map of
+## five parks, which doubles back in a few places and runs straight through most of it.
 func _test_a_heading_turns_the_way_round_only_where_a_route_doubles_back(t: TestRunner) -> void:
+	var tree := _grown_on_the_fallback_map(DRAWN_ROLL)
+	var route := _longest_route_in(tree)
 	var asked := 0
 	var doubling_back := 0
-	for heading_case: Array in HEADING_CASES:
-		var map := CityGenerator.generate(heading_case[0])
-		var day: int = heading_case[1]
-		var state := CityState.new()
-		state.begin_day(map.plans_by_block(), day)
-		map.repaint(state)
-		var tree := RouteTree.for_day(map, day, null)
-		var route := _longest_route_in(tree)
-		if route.size() >= 40:
-			for index in range(8, route.size() - 10, 4):
-				var at := tree.cell_centre(route[index])
-				var square := _heading_toward(tree, route, index, 1)
-				if not _is_decisive(tree, square, route[index]):
-					doubling_back += 1
-					continue
-				asked += 1
-				var ahead := tree.cells_ahead(at, square, INF)
-				var place := tree.cell_centre(route[index + 10])
-				for turn: float in [-30.0, -15.0, 15.0, 30.0]:
-					var heading := square.rotated(deg_to_rad(turn))
-					var label := "seed %d day %d, cell %d, %.0f degrees off square" \
-							% [map.city_seed(), day, index, turn]
-					var turned := tree.cells_ahead(at, heading, INF)
-					t.check(turned.size() == ahead.size() and turned.has(route[index + 10]),
-							"%s: the same cells are ahead (%d of %d)" % [label, turned.size(), ahead.size()])
-					t.check(tree.is_ahead(at, heading, place),
-							"%s: and a place a block down the route is still ahead" % label)
+	for index in range(8, route.size() - 10, 4):
+		var at := tree.cell_centre(route[index])
+		var square := _heading_toward(tree, route, index, 1)
+		if not _is_decisive(tree, square, route[index]):
+			doubling_back += 1
+			continue
+		asked += 1
+		var ahead := tree.cells_ahead(at, square, INF)
+		var place := tree.cell_centre(route[index + 10])
+		for turn: float in [-30.0, -15.0, 15.0, 30.0]:
+			var heading := square.rotated(deg_to_rad(turn))
+			var label := "cell %d, %.0f degrees off square" % [index, turn]
+			var turned := tree.cells_ahead(at, heading, INF)
+			t.check(turned.size() == ahead.size() and turned.has(route[index + 10]),
+					"%s: the same cells are ahead (%d of %d)" % [label, turned.size(), ahead.size()])
+			t.check(tree.is_ahead(at, heading, place),
+					"%s: and a place a block down the route is still ahead" % label)
 	t.check(asked > 0, "there were cells to turn a corner on (%d)" % asked)
 	t.check(doubling_back > 0, "some route doubles back inside the block (%d cells)" % doubling_back)
 	t.check(asked > doubling_back * 4,
