@@ -12,21 +12,27 @@ extends RefCounted
 ## city; `tests/test_event_manager.gd` holds that a day's walk carries the dawn's ground and that the
 ## siting made at the day's start asks it, and this suite holds the rule is read off the walk's spec,
 ## and that every siting `EventsAhead` needs (the day's, a rigged route's and a mast's) is asked of
-## the maker it is handed, with the walk's ground. It builds a real `EventManager` over a generated
-## city for the first case, which asks the manager through its face (`use_the_spec()`,
-## `queue_a_mast()`), and builds the parts it hands `EventsAhead` (the world, streaming, spawner
+## the maker it is handed, with the walk's ground. **Every case stands on one drawn city**
+## (`DrawnStreetMap`: the streets and her home on a block, so a home street exists and the rule has
+## ground to keep or offer), since what is asked is whether the rule is read off the walk's spec,
+## and the two rules differ on that city's ground (the cases that compare them check it, so they are
+## never vacuous); no seed is pinned. It builds a real `EventManager` over that city for the first
+## case, which asks the manager through its face (`use_the_spec()`, `queue_a_mast()`), and builds the parts it hands `EventsAhead` (the world, streaming, spawner
 ## and board) the way `EventManager._init()` does for the second: `EventsAhead` is the module
 ## under test, the maker is a fake.
 ## The director is real in the siting cases (a rigged route needs its route bag), over that map; in
 ## the hand-off case it is a fake that records what it is handed (`_RecordingDirector`). The siting
 ## the fake maker answers is a stand-in (`FakeWalkSiting`), so no siting is built over a city.
 
-const MapCache := preload("res://tests/city_map_cache.gd")
-
 const DAY := 1
-const SEED := 4242
+## The block her home stands on, in the drawn city.
+const HOME_BLOCK := Vector2i(5, 5)
 ## The first day a poster crew is on the catalogue (`EventCatalogue._poster_crew()`).
 const CREW_DAY := 4
+
+## The drawn city every case stands on: the streets, with her home on `HOME_BLOCK`.
+static func _city() -> CityMap:
+	return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK)
 
 func run(t: TestRunner) -> void:
 	_test_the_director_reads_the_rule_off_the_walks_spec(t)
@@ -35,10 +41,10 @@ func run(t: TestRunner) -> void:
 	_test_the_scans_of_a_row_a_unit_may_hand_her_walk_are_done_at_the_start(t)
 	_test_a_walk_hands_the_director_what_its_spec_lets_it_send(t)
 	_test_a_given_walk_sites_over_the_tree_it_is_handed(t)
-	_test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(t, MapCache.of(SEED))
+	_test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(t, _city())
 
 func _test_the_director_reads_the_rule_off_the_walks_spec(t: TestRunner) -> void:
-	var map: CityMap = MapCache.of(SEED)
+	var map: CityMap = _city()
 	var def := Shipped.rows().by_id("burning_building")
 	var holds_it := EventScheduler.row_ground(map, null, true).tiles_for(def)
 	var leaves_it := EventScheduler.row_ground(map, null, false).tiles_for(def)
@@ -110,7 +116,7 @@ func _test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(
 ## them** (`WalkSiting.read_the_walk_ahead()`), once for the call, since the siting that lays the row
 ## judges it among them.
 func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t: TestRunner) -> void:
-	var map: CityMap = MapCache.of(SEED)
+	var map: CityMap = _city()
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
 			.in_the_city(map))
 	world.use_run(RunState.new())
@@ -166,7 +172,7 @@ func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t:
 ## siting the start made** (`EventsAhead._the_days_siting()`), so the saving is not paid again in the
 ## touch.
 func _test_the_scans_of_a_row_a_unit_may_hand_her_walk_are_done_at_the_start(t: TestRunner) -> void:
-	var map: CityMap = MapCache.of(SEED)
+	var map: CityMap = _city()
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
 			.in_the_city(map))
 	world.use_run(RunState.new())
@@ -219,7 +225,7 @@ func _test_the_scans_of_a_row_a_unit_may_hand_her_walk_are_done_at_the_start(t: 
 ## walk that does not hold the home's streets: that walk (the escape's city) has no route bag, so
 ## nothing rigs it.
 func _test_the_events_ask_the_maker_they_are_handed_for_every_siting(t: TestRunner) -> void:
-	var map: CityMap = MapCache.of(SEED)
+	var map: CityMap = _city()
 	var def := Shipped.rows().by_id("burning_building")
 	var holds_it := EventScheduler.row_ground(map, null, true).tiles_for(def)
 	var leaves_it := EventScheduler.row_ground(map, null, false).tiles_for(def)
@@ -299,7 +305,7 @@ func _test_the_events_ask_the_maker_they_are_handed_for_every_siting(t: TestRunn
 ## (`SitingMaker.make()`); a walk handed none asks with null, and does not keep the tree of
 ## a walk before it.
 func _test_a_given_walk_sites_over_the_tree_it_is_handed(t: TestRunner) -> void:
-	var map: CityMap = MapCache.of(SEED)
+	var map: CityMap = _city()
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
 			.in_the_city(map))
 	world.use_run(RunState.new())
@@ -331,7 +337,7 @@ func _test_a_given_walk_sites_over_the_tree_it_is_handed(t: TestRunner) -> void:
 ## day 14 (a run's) with the share of the wait it names, and a day's hands the ordinary rows with
 ## all of it. What the director does with the values is `test_event_director.gd`'s.
 func _test_a_walk_hands_the_director_what_its_spec_lets_it_send(t: TestRunner) -> void:
-	var map: CityMap = MapCache.of(SEED)
+	var map: CityMap = _city()
 	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
 			.in_the_city(map))
