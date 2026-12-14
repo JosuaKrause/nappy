@@ -9,7 +9,9 @@ after: 2026-12-14-quiet-bunny
 **Read as:**
 - The plain van and the boxy truck are both delivery vehicles of the game, a yes to both, for variety and for different places.
 - The open back is modelled with its inside: a floor, walls and the parcels as things with depth, not a flat painted area (the rule for every model is the entry rosy-moose's).
-- Not said, and open: which body stands where, and how the plain van is told from the unmarked van that takes people at a glance, since the unmarked van is built on the plain van's body (the entry brisk-toad). That the two must be told apart is the filer's point and not the player's.
+- The inside of the open back is a bit darker. Shown from behind and from the two rear diagonals, direct quote: "make the van interior a bit darker" (inbox #2288 in teal-magpie). Read as: the floor, walls and roof inside are a bit darker than the first picture, most where it was pale and busy in the diagonals, and darker toward the back there (the agent's own remark when it showed them). (The assistant's reading, not the player's words.)
+- The unmarked van that takes people and the delivery truck use different models, and the delivery truck has no drawn package on its side, direct quote: "unmarked van and delivery truck should use different models. delivery truck shouldn't rely on a drawn package on its side -- let's remove that package drawing" (inbox #2292 in teal-magpie). This answers how the plain van is told from the unmarked van: by their own models, not by a parcel on the plain van's side, which the agent had picked. The unmarked van's own model is the entry brisk-toad's to draw; no branch holds it yet.
+- Not said, and open: which body stands where (by street, by day or by the tile it stands on).
 
 **Context.** The two bodies are drawn in the pull request #2269 (branch `art-brisk-toad-boxy-delivery-truck`, not merged). The entry rosy-kestrel's item asked which of the two the game keeps, and the entry quiet-bunny's item gives the truck its open rear, a clean and a sprayed version; both are made true by this entry's yes to both. Nothing is in the game before the player's yes to the pictures.
 
