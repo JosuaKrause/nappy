@@ -73,6 +73,8 @@ var _day_length_override := -1.0
 var _parent_override := ""
 var _hard_mode_requested := false
 var _nerves_override := 0
+## `-1` for "not given"; see `tasks_override()`.
+var _tasks_override := -1
 var _invincible := false
 var _start_escape := false
 var _start_escape_at := ""
@@ -189,6 +191,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._parent_override = flags.parent_override()
 	config._hard_mode_requested = flags.hard_mode_requested()
 	config._nerves_override = flags.nerves_override()
+	config._tasks_override = flags.tasks_override()
 	config._invincible = flags.invincible()
 	config._start_escape = flags.start_escape()
 	config._start_escape_at = flags.start_escape_at()
@@ -312,6 +315,10 @@ func asks_for_hard_mode() -> bool:
 ## The nerves `--nerves` starts the run with, or `0` for the run's own.
 func nerves_override() -> int:
 	return _nerves_override
+
+## The tasks of the resistance `--tasks` starts the run with (0 to 8), or `-1` for the run's own.
+func tasks_override() -> int:
+	return _tasks_override
 
 ## Whether `--invincible` was given.
 func is_invincible() -> bool:
