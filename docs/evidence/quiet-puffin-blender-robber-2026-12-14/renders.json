@@ -35,6 +35,40 @@
     44
    ]
   },
+  "alert": {
+   "side": [
+    26,
+    43
+   ],
+   "front_diagonal": [
+    34,
+    42
+   ],
+   "front": [
+    32,
+    42
+   ],
+   "front_diagonal_west": [
+    34,
+    42
+   ],
+   "side_west": [
+    26,
+    43
+   ],
+   "back_diagonal_west": [
+    34,
+    43
+   ],
+   "back": [
+    34,
+    43
+   ],
+   "back_diagonal": [
+    34,
+    43
+   ]
+  },
   "lunging": {
    "side": [
     44,
@@ -75,15 +109,15 @@
     42
    ],
    "front_diagonal": [
-    30,
+    34,
     42
    ],
    "front": [
-    28,
+    30,
     42
    ],
    "front_diagonal_west": [
-    30,
+    34,
     42
    ],
    "side_west": [
@@ -91,15 +125,15 @@
     42
    ],
    "back_diagonal_west": [
-    30,
+    36,
     46
    ],
    "back": [
-    28,
+    30,
     46
    ],
    "back_diagonal": [
-    30,
+    36,
     46
    ]
   },
@@ -309,6 +343,40 @@
     41
    ]
   },
+  "alert": {
+   "side": [
+    13,
+    40
+   ],
+   "front_diagonal": [
+    17,
+    39
+   ],
+   "front": [
+    16,
+    39
+   ],
+   "front_diagonal_west": [
+    17,
+    39
+   ],
+   "side_west": [
+    13,
+    40
+   ],
+   "back_diagonal_west": [
+    17,
+    41
+   ],
+   "back": [
+    17,
+    41
+   ],
+   "back_diagonal": [
+    17,
+    41
+   ]
+  },
   "lunging": {
    "side": [
     22,
@@ -349,15 +417,15 @@
     39
    ],
    "front_diagonal": [
-    15,
+    17,
     38
    ],
    "front": [
-    14,
+    15,
     38
    ],
    "front_diagonal_west": [
-    15,
+    17,
     38
    ],
    "side_west": [
@@ -365,15 +433,15 @@
     39
    ],
    "back_diagonal_west": [
-    15,
+    18,
     41
    ],
    "back": [
-    14,
+    15,
     41
    ],
    "back_diagonal": [
-    15,
+    18,
     41
    ]
   },
@@ -559,6 +627,16 @@
    "back": 0.0,
    "back_diagonal": 0.0
   },
+  "alert": {
+   "side": 0.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "front_diagonal_west": 0.0,
+   "side_west": 0.0,
+   "back_diagonal_west": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0
+  },
   "lunging": {
    "side": 0.0,
    "front_diagonal": 0.0,
@@ -635,11 +713,11 @@
    "side": 0.0,
    "front_diagonal": 1.0,
    "front": 1.0,
-   "front_diagonal_west": 1.0,
+   "front_diagonal_west": 0.0,
    "side_west": 0.0,
    "back_diagonal_west": 0.0,
    "back": 0.0,
-   "back_diagonal": 0.0
+   "back_diagonal": 1.0
   },
   "walk": {
    "side": 0.0,

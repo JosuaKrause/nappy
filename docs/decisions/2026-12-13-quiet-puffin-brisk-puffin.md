@@ -7,7 +7,7 @@ The third of the three figures behind everybody who chases her on foot (the reco
 
 **His west may be his east mirrored**, unlike the policeman's: nothing on him is one-sided, the light on him comes from neither side, and he uses the near hand. Rendered for real, no pixel differs by more than 15 of 255.
 
-**Measured.** 170 pictures of him with five views, in place of 37, and 272 with eight. The events' page is 4756 KiB with the sprint, in place of 4019, and would be 5321 with eight views. No leg comes through the coat in any of the 336 pictures. The library's walk at the 100px a second he walks off at is a scurry of 3.7 steps a second, a standing foot sliding 8px a step going east and west and 19 going north and south; the jog takes 1.6 there, and without the walk he is 130 pictures.
+**Measured.** 175 pictures of him with five views, in place of 37, and 280 with eight. The events' page is 4804 KiB with the sprint, in place of 4019, and would be 5352 with eight views. No leg comes through the coat in any of the 344 pictures. The library's walk at the 100px a second he walks off at is a scurry of 3.7 steps a second, a standing foot sliding 8px a step going east and west and 19 going north and south; the jog takes 1.6 there. Leaving in the jog after a chase in the sprint he is 175 pictures too, the events' page 4809 KiB; only leaving in the same run he chases in saves the walk: 135 pictures, 4521 KiB with the sprint and 4553 with the jog.
 
 **Tried and dropped:** points of cheek in the thief's hood, which read as glowing eyes; a flared coat, which read as a dress in the lunge; a hood opening as narrow as today's, which vanished from the side; staggered feet as he waits, which broke the mirrored west by 19 pixels.
 

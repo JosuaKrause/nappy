@@ -211,8 +211,8 @@ def standing_sheet(path, today, new):
 
 def poses_sheet(path, today, new):
     rows = []
-    for old, pose, frame, words in (("alert", "creep", 0, "coming at her, his hands out"), ("lunging", "lunging", 0, "lunging at her"), ("fleeing", "fleeing", 3, "fleeing with the stolen bag, looking back")):
-        rows.append((f"Today, {words}, {LARGE} times the game's picture", lambda v, p=old: kit.hard(today.still(p, v), LARGE)))
+    for old, pose, frame, words in (("alert", "alert", 0, "warning her where he stands, his hands out"), ("alert_b", "creep", 4, "coming at her, in mid-step"), ("lunging", "lunging", 0, "lunging at her"), ("fleeing", "fleeing", 3, "fleeing with the stolen bag, looking back")):
+        rows.append((f"Today, {words}, {LARGE} times the game's picture", lambda v, p=old: kit.hard(today.picture(p.replace("alert", "alert_#") if p.startswith("alert") else f"{p}_#", v), LARGE)))
         rows.append((f"New, {words}, {LARGE} times the game's picture", lambda v, p=pose, f=frame: kit.hard(new.still(p, v, f), LARGE)))
     kit.eight_sheet(path, "His other poses, in the eight directions", rows)
 
@@ -240,8 +240,8 @@ def gait_sheet(path, gait, today, new):
 
 
 def frames_page(path, new):
-    """Every picture he needs at the game's size, a row a view: waiting, lunging, then the five gaits."""
-    names = [("waiting", 0), ("lunging", 0)] + [(g, i) for g in SPEEDS for i in range(FRAMES)]
+    """Every picture he needs at the game's size, a row a view: waiting, warning her, lunging, then the five gaits."""
+    names = [("waiting", 0), ("alert", 0), ("lunging", 0)] + [(g, i) for g in SPEEDS for i in range(FRAMES)]
     cell, foot = (50, 56), (25, 48)
     page = Image.new("RGBA", (len(names) * cell[0], 8 * cell[1]))
     for row, (view, _way) in enumerate(DIRECTIONS.values()):
@@ -305,7 +305,7 @@ def bag_sheet(path, new):
 
 # ---------------------------------------------------------------- what is measured ---
 
-MIRRORS = {"waiting": 1, "lunging": 1} | dict.fromkeys(SPEEDS, FRAMES)
+MIRRORS = {"waiting": 1, "alert": 1, "lunging": 1} | dict.fromkeys(SPEEDS, FRAMES)
 
 
 def laid(shown, flipped=False):
@@ -342,7 +342,7 @@ def mirrored(new):
 
 def mirror_sheet(path, new):
     """The western pictures rendered, the eastern ones mirrored, and where they differ."""
-    shown = [("waiting", 0), ("lunging", 0), ("creep", 0), ("sprint", 3), ("fleeing", 3)]
+    shown = [("waiting", 0), ("alert", 0), ("lunging", 0), ("creep", 0), ("sprint", 3), ("fleeing", 3)]
     times, cell, gap, margin = 5, 46, 6, 16
     step = cell * times + gap
     columns = [(name, frame, view) for name, frame in shown for view in ("side", "front_diagonal", "back_diagonal")]

@@ -18,7 +18,7 @@ Every comparison shows both at the game's own size, enlarged in hard pixels. Onl
 the model's render, finer than anything the game draws, and it says so.
 
 - `standing.png`: waiting in the alley, his hands in his coat.
-- `poses.png`: coming at her, lunging at her, and fleeing with the bag.
+- `poses.png`: warning her where he stands, coming at her, lunging at her, and fleeing with the bag.
 - `street.png`: him on one sidewalk with today's robber, the modelled policeman, today's guard, the game's
   pedestrians and the mother.
 - `creep-straight.webp`, `creep-diagonal.webp`: he comes at her at 40 pixels a second, his notice before the chase.
@@ -33,8 +33,8 @@ the model's render, finer than anything the game draws, and it says so.
 - `bag.png`: **A** the bag under the arm that can be seen, **B** always under his left.
 - `mirror.png`: western pictures rendered, the eastern ones mirrored, and what differs.
 - `sheet-creep.png`, `sheet-sprint.png`, `sheet-jog.png`, `sheet-walk.png`, `sheet-fleeing.png`: every picture of a gait.
-- `frames.png`: all 336 pictures at the game's size, a row a direction: waiting, lunging, then eight each of coming at
-  her, the walk, the jog, the sprint and the flight.
+- `frames.png`: all 344 pictures at the game's size, a row a direction: waiting, warning her, lunging, then eight each of
+  coming at her, the walk, the jog, the sprint and the flight.
 - `robber.py`: his colors, hood, coat, bag and poses; the rest it takes from `policeman.py`, with the same camera,
   scale, line, skeleton, legs and gaits. `compose.py`: the sheets and the clips, with the policeman's `compose.py`.
   `renders.json`: each picture's canvas and the pixel he stands on. `numbers.json`: the numbers quoted below.
@@ -74,14 +74,19 @@ Two runs into empty folders write the same bytes. `renders.json` is the `report.
 - **The hood holds still while he moves.** In each picture its middle is laid on whole pixels and it nods in none, so
   through a gait it is the same pixels and only moves by whole ones. `robber.py` compares them in every gait and view
   and stops when one changes by more than 6 of 255; the most is 1.
-- **His hands are in his coat while he waits**, and no skin shows in any direction. They are out and low as he comes at
-  her, and there a fifth larger than when he runs; the one that reaches for her in the lunge is nearly half as large again.
+- **His hands are in his coat while he waits**, and no skin shows in any direction. They are out and low as he warns her,
+  standing or coming at her, and there a fifth larger than when he runs; the one that reaches for her in the lunge is
+  nearly half as large again.
+- **He warns her standing as well.** When he has noticed her and covers no ground, the game draws him with both feet
+  down: the man at the task's roadblock on day 13 for a full second before he charges, and the robber of an alley who
+  holds at 116 pixels from her. That picture has both feet flat and apart and a hand out on either side of him in all
+  eight directions.
 - **The coat goes with his thighs.** Below the hip its front swings with the leg that is ahead and its back with the
-  other, so it lies over every raised thigh. `robber.py` measures how much of a leg comes through it: none, in all 336
-  pictures.
+  other, so it lies over every raised thigh. `robber.py` stops when any of a leg comes through it, the line drawn round
+  such a place counted too: none does, in all 344 pictures.
 - **Coming at her is a walk of his own**: the library's, with his hips 8 in 100 lower, leaning 13 degrees in place of 7,
-  his feet wider apart and his arms held off him. At 40 pixels a second he takes 2.1 steps a second, and
-  going east or west a standing foot keeps its spot.
+  his feet wider apart and his arms held off him. From the side his near hand is about 15 pixels up, where today's is
+  16. At 40 pixels a second he takes 2.1 steps a second, and going east or west a standing foot keeps its spot.
 - **The flight is the sprint with one arm clamped over the bag.** He leans 18 degrees in place of 33, as somebody
   does who looks behind him, and his hood is turned 125 degrees over the shoulder the bag is under.
 - **He reaches with the hand that can be seen**, as the modelled policeman does, and the bag is under the arm that can be
@@ -94,14 +99,15 @@ He has nothing on one side while he waits, walks or runs, and unlike the policem
 and fleeing he uses the near hand in the east and in the west, so there too one is the mirror of the other. All eight
 views are rendered all the same, and each western picture is laid over the eastern one mirrored, half a cycle on:
 
-| | Waiting | Lunging | Coming at her | Walk | Jog | Sprint | Fleeing |
-|---|---|---|---|---|---|---|---|
-| Pixels that differ by more than 24 of 255, in the worst picture | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| The largest difference in any color, of 255 | 10 | 6 | 11 | 10 | 12 | 12 | 15 |
+| | Waiting | Warning her | Lunging | Coming at her | Walk | Jog | Sprint | Fleeing |
+|---|---|---|---|---|---|---|---|---|
+| Pixels that differ by more than 24 of 255, in the worst picture | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| The largest difference in any color, of 255 | 10 | 9 | 6 | 12 | 10 | 12 | 12 | 15 |
 
 What is left is the renderer's scatter along the edges of his sleeves (`mirror.png` shows it four times as strong). So
 five views are enough. A bag that stays under one arm (`bag.png`, B) forbids it for the flight alone: going east it
-would be hidden behind him, with none of it showing, where the near arm shows 37 pixels of it.
+would be hidden behind him, with next to none of it showing (4 to 6 reddish pixels before his chest in three of the eight
+pictures), where the near arm shows 37 pixels of it.
 
 ## His gaits in numbers
 
@@ -122,12 +128,16 @@ walk: 3.7 steps a second is a scurry, and the jog at that speed takes 1.6.
 
 | | Today | New, eight views | New, five views and the mirror |
 |---|---|---|---|
-| His pictures | 37 drawings | 272: waiting, lunging, and 8 each of coming at her, the walk, one run and the flight | 170 |
-| A page of his alone | 250 by 232, 227 KiB in memory | 648 by 654, 1655 KiB with the sprint; 576 by 706, 1588 KiB with the jog | 460 by 564, 1013 KiB; 520 by 520, 1056 KiB |
-| The events page he is on | 1286 by 800, 4019 KiB | 1214 by 1122, 5321 KiB; 1214 by 1120, 5311 KiB | 1241 by 981, 4756 KiB; 896 by 1361, 4764 KiB |
-| Without the walk, jogging or sprinting off | | | 130 pictures, 436 by 510, 869 KiB |
+| His pictures: waiting, warning her, lunging, and 8 each of coming at her, the walk, one run and the flight | 37 drawings | 280 | 175 |
+| A page of his alone, with the sprint | 250 by 232, 227 KiB in memory | 512 by 876, 1752 KiB | 530 by 517, 1070 KiB |
+| The events page he is on, with the sprint | 1286 by 800, 4019 KiB | 1137 by 1205, 5352 KiB | 1241 by 991, 4804 KiB |
+| The events page, with the jog | | 1241 by 1115, 5405 KiB | 1241 by 992, 4809 KiB |
+| Chasing in the sprint and leaving in the jog, without the walk | | 280 pictures, 896 by 1550, 5425 KiB | 175 pictures, 896 by 1374, 4809 KiB |
+| Leaving in the run he chases in, the sprint | | 216 pictures, 1098 by 1184, 5078 KiB | 135 pictures, 810 by 1429, 4521 KiB |
+| Leaving in the run he chases in, the jog | | 216 pictures, 1241 by 1049, 5085 KiB | 135 pictures, 810 by 1439, 4553 KiB |
 
-The mirror saves 102 pictures, and 565 KiB of the events page with the sprint. The pages are what the game's own packer
+All rows from the third on give the events page. The mirror saves 105 pictures, and 548 KiB of that page with the sprint. Leaving
+in a jog saves pictures only if the jog is also the run he chases in. The pages are what the game's own packer
 (`AtlasLibrary.plan()`) makes of these sizes, at four bytes a pixel. A page may be 2048 on a side. The modelled
 policeman is on the same page and not counted here.
 
@@ -141,9 +151,11 @@ policeman is on the same page and not counted here.
   lunge.
 - Worse: from the side the dark in the hood is a sliver 2 pixels wide, where today's is 4, so going east and
   west he shows less at a glance which way he faces.
-- Worse: coming at her east or west, his far hand is behind him in five of the eight pictures. Today's first picture has
-  one hand on either side of him.
+- Worse: coming at her east or west, both hands are before him and close together, and the far one is hidden in three of
+  the eight pictures and a sliver in two. Today's first picture has one hand on either side of him.
 - Worse: the thief who comes at the viewer looks away, so going south the dark in his hood, by which he is
   known, is not seen. Going north the bag is a narrow strip behind his arm, 12 pixels, where today's is plainly red.
+- Worse: fleeing north-east and north-west his hood is turned fully to the viewer, with the chin, over a body that runs
+  away, so for a moment he can seem to come toward you. Today's shows only a sliver of the dark there.
 - Worse: in the two pictures of a run in which his legs pass he is narrow and low, and the long coat leaves little of
   his legs to see going south and north.

@@ -1,4 +1,4 @@
-"""Models the robber in Blender and renders him waiting, coming at her, lunging, walking, running and fleeing.
+"""Models the robber in Blender and renders him waiting, warning her, coming at her, lunging, running and fleeing.
 
 Run by Blender, with no window and nothing installed beside it:
 
@@ -14,8 +14,7 @@ cycle later. All eight views are rendered all the same, and `compose.py` counts 
 
 For every picture it writes `<name>_<view>_<frame>.png`, the game's picture, and `<name>_<view>_<frame>@6x.png`, the
 same render finer than the game ever shows it. `report.json` has the canvases, the anchors and what the checks
-measured. It stops when a standing foot leaves the ground, when more than a pixel of a leg comes through the coat,
-or when a pixel of his hood changes from one picture of a gait to the next in a view.
+measured. It stops when a standing foot leaves the ground, when a leg comes through the coat at all, or when a pixel of his hood changes from one picture of a gait to the next in a view.
 """
 
 import argparse
@@ -219,7 +218,23 @@ def surfaces(kind):
     return made + ([] if bag == "-" else handbag(1.0 if bag == "L" else -1.0))
 
 
-base.surfaces = surfaces
+def through_the_coat(man, group):
+    """How much of his coat a leg that comes through it spoils, in pixels of the game's picture.
+
+    That is where a leg shows with the coat both over and under it, and the line `policeman.picture()` draws round
+    such a place, which is most of what is seen of a small one.
+    """
+    coated = group == man.groups.index("coat") + 1
+    legs = np.isin(group, [man.groups.index(f"leg.{name}") + 1 for name in "LR"])
+    hole = legs & np.logical_or.accumulate(coated[::-1])[::-1] & np.logical_or.accumulate(coated)
+    spoiled = hole.copy()
+    if hole.any():
+        for dy, dx in base.round_about(base.FOLD / 2.0):
+            spoiled |= base.moved(hole, dy, dx) & (group > 0)
+    return float(spoiled.sum()) / base.SCALE**2
+
+
+base.surfaces, base.through_the_jacket = surfaces, through_the_coat
 
 # ---------------------------------------------------------------- how he stands ---
 
@@ -228,6 +243,15 @@ REACHES, HELD_OUT = 1.45, 1.2  # how much larger the hand is that reaches for he
 # The arms' two bones are directions ahead, away from him, up, as in the policeman's.
 POSES = {
     "waiting": {"hips": 0.99, "lean": 4.0, "L": {"leg": planted(2.9)} | POCKET, "R": {"leg": planted(2.9)} | POCKET},
+    # He warns her where he stands, both feet down and both hands held out low: from the side and from behind at a
+    # slant the near hand before him and the far one behind, so that each shows beside his coat.
+    "alert": {
+        "hips": 0.95,
+        "feet": 3.4,
+        "lean": 9.0,
+        "L": {"leg": planted(-1.8), "upper": (-1.0, 0.45, -1.0), "fore": (-0.75, 0.25, -0.95), "palm": HELD_OUT},
+        "R": {"leg": planted(7.4), "upper": (0.35, 0.4, -1.0), "fore": (1.0, 0.15, -0.1), "palm": HELD_OUT},
+    },
     "lunging": {
         "hips": 0.87,
         "feet": 1.9,
@@ -239,7 +263,7 @@ POSES = {
     },
 }
 # The views in which he reaches with the other hand, the one that stands clear of him: the policeman's.
-OTHER_HAND = {"lunging": base.OTHER_HAND["lunging"]}
+OTHER_HAND = {"lunging": base.OTHER_HAND["lunging"], "alert": [view for view in base.VIEWS if view.endswith("_west")]}
 
 # The ground one cycle covers in the scene, over which a standing foot keeps its spot going east or west.
 CYCLES = {"creep": 38.0, "walk": base.CYCLES["walk"], "jog": base.CYCLES["jog"], "sprint": base.CYCLES["sprint"], "fleeing": base.CYCLES["sprint"]}
@@ -254,12 +278,25 @@ def bag_arm(name, view):
     return "L" if name == "fleeing_left" or view.endswith("_west") or view in ("front", "back") else "R"
 
 
-def creeping(pose):
-    """The library's walk made low and wary: his knees bent, his hands out of the coat and held low beside him."""
+# How the forearm nearer the camera rises as he comes at her, by view, so that the hand shows about as high as today's.
+RISES = {"side": 0.3, "front_diagonal": 0.15, "back_diagonal": -0.05}
+
+
+def creeping(pose, view):
+    """The library's walk made low and wary: his knees bent, his hands out of the coat and held out low.
+
+    The hand nearer the camera is seen lower than the other, so he holds it higher, and both show at one height.
+    """
     made = pose | {"hips": pose["hips"] * 0.92, "feet": 3.4, "lean": 13.0, "shoulder_turn": 0.6 * pose["shoulder_turn"]}
+    near = "" if view in ("front", "back") else "L" if view.endswith("_west") else "R"
     for name in "LR":
         swing = float(pose[name]["upper"][0])
-        made[name] = pose[name] | {"upper": (0.05 + 1.0 * swing, 0.62, -1.0), "fore": (0.35 + 0.8 * swing, 0.22, -1.0), "palm": HELD_OUT}
+        if name == near:
+            out, ahead, rises = 0.45, 0.85, RISES[view.removesuffix("_west")]
+        else:
+            out, ahead, rises = 0.62, 0.2 if view.startswith("back") else 0.85, -0.5 if view == "front" else -0.75
+        bones = {"upper": (0.05 + 1.0 * swing, out, -1.0), "fore": (ahead + 0.5 * swing, 0.3, rises)}
+        made[name] = pose[name] | bones | {"palm": HELD_OUT}
     return made
 
 
@@ -272,6 +309,13 @@ def fleeing(pose, arm):
     return made | {arm: pose[arm] | {bone: (chest @ (unit(way) * side)) * side for bone, way in held.items()}}
 
 
+# From before at a slant it is the far hand that is ahead, and straight from before and from behind both are alike.
+ALIKE = {"leg": planted(2.9), "upper": (0.1, 0.75, -1.0), "fore": (0.5, 0.45, -0.6), "palm": HELD_OUT}
+ALIKE_BEHIND = ALIKE | {"upper": (0.0, 0.75, -1.0), "fore": (0.1, 0.5, -0.8)}
+SLANTED = {
+    "L": {"leg": planted(6.9), "upper": (0.6, 0.6, -1.0), "fore": (0.7, 0.3, -0.75), "palm": HELD_OUT},
+    "R": {"leg": planted(-1.1), "upper": (-0.55, 0.75, -0.8), "fore": (-0.15, 0.6, -0.5), "palm": HELD_OUT},
+}
 # Seen from the front the hand comes at the viewer before his chest, as today, where it shows on the dark coat.
 REACH_FROM_THE_FRONT = {"upper": (0.85, 0.1, -0.5), "fore": (1.0, -0.45, 0.2)}
 
@@ -281,6 +325,10 @@ def posed(name, view):
     pose = POSES[name]
     if name == "lunging" and view == "front":
         pose = pose | {"R": pose["R"] | REACH_FROM_THE_FRONT}
+    if name == "alert" and view in ("front", "back"):
+        pose = pose | dict.fromkeys("LR", ALIKE if view == "front" else ALIKE_BEHIND)
+    if name == "alert" and view.startswith("front_diagonal"):
+        pose = pose | SLANTED
     return base.changed(pose) if view in OTHER_HAND.get(name, ()) else pose
 
 
@@ -293,7 +341,7 @@ def stances(name, view):
     for frame in range(FRAMES):
         pose = gait.pose(frame, FRAMES) | {"mean lean": lean}
         if name == "creep":
-            pose = creeping(pose) | {"mean lean": 13.0}
+            pose = creeping(pose, view) | {"mean lean": 13.0}
         elif name != "walk":
             pose |= {"feet": 1.3}
         turned = 0.0
@@ -372,8 +420,10 @@ def main():
                 heads.append(his_head)
                 base.save(out / f"{name}_{view}_{frame}.png", pictures[-1])
                 base.save(out / f"{name}_{view}_{frame}@{base.LARGE}x.png", base.reduced(pixels, base.SCALE // base.LARGE))
-            report["through the coat"].setdefault(name, {})[view] = round(worst, 2)
-            told = f"canvas {canvas}, anchor {anchor}, at most {worst:.2f} px of a leg through the coat"
+            if worst > 0.0:
+                raise SystemExit(f"{name}, {view}: a leg comes through the coat and spoils {worst:.4f} px of it")
+            report["through the coat"].setdefault(name, {})[view] = round(worst, 4)
+            told = f"canvas {canvas}, anchor {anchor}, no leg through the coat"
             if name in CYCLES:
                 off, counted = base.changes_of(pictures, heads, anchor, [stance["eye"] for stance in rows])
                 report["the hood changes"].setdefault(name, {})[view] = round(off, 1)
@@ -381,8 +431,6 @@ def main():
                 if off > base.HEAD_KEEPS or counted < 60:
                     raise SystemExit(f"{name}, {view}: his hood changes by {off:.1f} of 255 over {counted} pixels")
             print(f"{name}, {view}: {told}")
-            if worst > 1.0:
-                raise SystemExit(f"{name}, {view}: {worst:.2f} px of a leg through the coat")
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
 
 
