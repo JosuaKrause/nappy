@@ -1,8 +1,8 @@
 # brisk-toad: the unmarked van's whole scene, with a passer-by and with her
 
 Evidence for the vehicles of the events in the queue entry brisk-toad. The player said yes to the modelled unmarked van and
-asked for "a full sequence with random person and with the player" (inbox #2313). Nothing here is in the game, in `art/` or
-on an atlas page.
+asked for "a full sequence with random person and with the player" (inbox #2313 in bouncy-beaver). Nothing here is in the
+game, in `art/` or on an atlas page.
 
 **Claim.** The modelled van carries its whole scene, its door shut while it drives and sliding while it stands, its wheels
 turning, with the modelled policeman or guard as the man it lets out. Each clip is one real run of the game at a fixed seed
@@ -16,7 +16,7 @@ sound and the blackout were not tried.
 ## The clips
 
 At the size on screen and at the game's speed, 20 pictures a second (the gray picture at the end of `her.webp` 5 a second),
-the colors cut to the 256 nearest.
+the colors cut to fewer than 200; the strips have them all.
 
 - `passer-by.webp`, `passer-by-moments.png`: **day 8, with a passer-by.** The van drives up, stops and slides its door open; the
   policeman gets out, raises his hand for a second, runs at a man coming over the crosswalk, takes hold of him and walks him
@@ -67,8 +67,8 @@ as the game pauses.
 ## Making it again
 
 Source revision: the game is the one at `b4aaa8aa8a8357c52dcc8e099d8907c35a8657cb`. The van's model is `unmarked_van.py` in
-`brisk-toad-blender-unmarked-van-2026-12-14`, at `a5b1385c25bec098f52ea70b25a17ac6f78543b1`, reachable through
-`refs/pull/2309/head`. Blender 5.2.5 LTS, with no window; Godot 4.7.2. From the repository root, with `$SCRATCH` a fresh folder:
+`brisk-toad-blender-unmarked-van-2026-12-14`, at `674337a640395eedeb3c230715d68521f4519da4`. Blender 5.2.5 LTS,
+with no window; Godot 4.7.2. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-unmarked-van-sequence-2026-12-14
@@ -96,4 +96,4 @@ them, which the patch draws too and no clip here needs.
 - `recipes/`: the four scenes, each with its day, seed, street and her steps.
 - `clips.py`: the clips and the strips from the frames.
 
-Footprint: 17 files, 3.8 MB.
+Footprint: 17 files, 3.9 MB.
