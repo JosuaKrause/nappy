@@ -30,8 +30,15 @@ FOLDERS = Path(__file__).resolve().parent.parent
 MODEL = FOLDERS / "quiet-puffin-blender-policeman-2026-12-14"
 sys.path[:0] = [str(MODEL), str(FOLDERS / "quiet-puffin-blender-guard-2026-12-14")]
 
-import guard  # noqa: E402
 import policeman as man  # noqa: E402
+
+# The guard's script puts his own uniform and light on the policeman's shapes as it is read in; the policeman
+# keeps his.
+HIS_OWN = {name: getattr(man, name) for name in ("SLEEVE", "TROUSERS", "BLACK", "LIGHT")}
+import guard  # noqa: E402
+
+for his, value in HIS_OWN.items():
+    setattr(man, his, value)
 
 # How the game names the ways, and the view of the model each is.
 WAYS = {
