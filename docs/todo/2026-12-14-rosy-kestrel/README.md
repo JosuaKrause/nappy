@@ -6,7 +6,7 @@ priority: next
 
 **Read as:**
 - The toys are guidance for the vans of the game: what kinds of van there are and what makes one look like itself. None of them is a delivery truck. What a van looks like follows from what it is in the game and how it is shown there, and not from the toy.
-- The modelled delivery van (the record brisk-toad-velvet-swan, the review item brisk-toad-tall-trout) waits on the player's yes or no; this entry adds to it and does not replace it.
+- The modelled delivery van (the record brisk-toad-velvet-swan, the review item brisk-toad-tall-trout) has the player's yes, as has the boxy truck this entry adds, for different places and variety (inbox #2277 in sandy-heron; the entry busy-marten).
 
 **Context.** The entry brisk-toad's item "the vehicles of the events" lists every vehicle to be modelled, the ice cream van among them. **The ice cream van is held here**, since a toy now says what it is built from, and brisk-toad's item drops it from its list when it is modelled; the unmarked, riot and repair vans, on the plain van's body, stay with brisk-toad. The delivery truck is a second shape for a van brisk-toad's item has modelled once.
 
