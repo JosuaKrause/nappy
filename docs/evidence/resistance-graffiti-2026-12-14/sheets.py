@@ -16,7 +16,6 @@ pixels; nothing here is finer than the game. The street, the cars and the people
 import argparse
 import colorsys
 import importlib.util
-import itertools
 import json
 import subprocess
 from pathlib import Path
@@ -33,31 +32,49 @@ police, kit = plain.police, plain.kit
 TILE, ZOOM, HARD = plain.TILE, plain.ZOOM, plain.HARD
 
 SIGNS = {"sprout": "the sprout", "closed_eye": "the closed eye", "two_birds": "the two birds"}
-# Fill and outline, and why a pair was turned down.
+# Fill and outline, and why a pair is left.
 PAIRS = {
     "pink": ("c4708f", "9fcab0"),
-    "lilac": ("a985d0", "2f8460"),
+    "violet": ("5a4580", "d2a684"),
+    "peach": ("e89f80", "1f474a"),
     "green": ("2f6b50", "e8a9c0"),
-    "lime": ("9fbe50", "74307a"),
 }
 PAIR_NAMES = {
     "pink": "pink in pale green",
-    "lilac": "lilac in green",
+    "violet": "violet in sand",
+    "peach": "peach in dark teal",
     "green": "dark green in rose",
-    "lime": "lime in purple",
 }
-LILAC_OUTLINES = (
-    (("a985d0", "2f8460"), "in green, taken"),
-    (("a985d0", "d3dfa0"), "in pale lime: like the rim round a danger"),
-    (("a985d0", "6b3a24"), "in brown: lost on the brick"),
+PURPLES = (
+    (("5a4580", "d2a684"), "violet in sand: taken"),
+    (
+        ("a99ac0", "1d3538"),
+        "gray lilac in near black:\nnear the blue arrow and the dark\nposter, and dull on the street",
+    ),
+    (("a99ac0", "ece6ea"), "gray lilac in off-white:\nthe chalk mark's white"),
 )
-# The player turned down the first as the first round drew it.
-PLUM = (("a985d0", "4a2a6e"), "lilac in plum, the first round:\nit looked shaded, a modeled sculpture")
+OTHER_HUES = (
+    (("e89f80", "1f474a"), "peach in dark teal: taken"),
+    (("48a99a", "5b2340"), "turquoise in wine red: nothing\nagainst it, the next in line"),
+    (("48a99a", "ecb9a8"), "turquoise in peach: close in\nlightness, toward lilac in green"),
+    (("9c4a2c", "a9c6d6"), "rust in pale blue: near the\nred caret and the blue arrow"),
+    (("2f6b50", "e8a9c0"), "dark green in rose: kept"),
+    (("9fbe50", "74307a"), "lime in purple: two strong colors,\nand near a traffic light's green"),
+)
+# The player turned down the first two, the first as the first round drew it.
+PLUM = (("a985d0", "4a2a6e"), 'lilac in plum: "looks like the darker\npurpler is shaded purple"')
 TURNED_DOWN = (
+    (("a985d0", "2f8460"), 'lilac in green:\n"a bit hard on the eyes"'),
     (("7b4bb5", "d6dc9a"), "violet in pale yellow:\nthe rim round a danger"),
-    (("a6d04a", "3d2a52"), "brighter lime in plum:\nnear a traffic light's green"),
-    (("48a99a", "5b2340"), "turquoise in wine red:\nnear the arrows' blue"),
-    (("48a99a", "ecb9a8"), "turquoise in peach:\nnear the arrows' blue"),
+    (
+        ("a6d04a", "3d2a52"),
+        "brighter lime in plum: the loudest,\nand near a traffic light's green",
+    ),
+)
+TRIED = (
+    ("closed_eye", "the eye: out, the player's word"),
+    ("two_birds", "two birds: two mustaches"),
+    ("one_bird", "one bird: a letter M"),
 )
 DRAWN = (
     "buildings/wall",
@@ -117,6 +134,17 @@ class Art:
     def piece(self, sign, size, pair, before=False):
         """A look: the outline in its tint, and over it the fill in its own. A pair is its name, or two colors."""
         fill, outline = (rgb(code) for code in PAIRS.get(pair, pair))
+        if size == "tried":
+            (left, top, wide, high), *_ = spray.SIZES[size]
+            made = Image.new("RGBA", (wide, high))
+            for part, color in (("outline", outline), ("fill", fill)):
+                line, drips, mist = spray.painted(sign, size, part)
+                layer = Image.new("RGBA", made.size)
+                for pixels, solid in ((mist, 76), (line.union(*drips), 255)):
+                    for x, y in pixels:
+                        layer.putpixel((x - left, y - top), (*color, solid))
+                made.alpha_composite(layer)
+            return made
         stem = f"before/{sign}_{size}" if before else f"{sign}_{size}"
         made = tinted(self.get(f"{stem}_outline"), outline)
         made.alpha_composite(tinted(self.get(f"{stem}_fill"), fill))
@@ -127,7 +155,8 @@ class Art:
         mirrors a picture."""
         made = Image.open(self.folder / "boxy_truck_east.png").convert("RGBA")
         if look:
-            made.alpha_composite(self.piece(look[0], "truck", look[1], before), ON_TRUCK)
+            size = "truck" if before or look[0] in spray.PIECES["truck"] else "tried"
+            made.alpha_composite(self.piece(look[0], size, look[1], before), ON_TRUCK)
         return made.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if heading == "west" else made
 
     def park(self, scene, at, look=None, heading="east", before=False):
@@ -200,8 +229,8 @@ SHEETS = ("poster_uniform", "poster_leader")
 
 
 def looks(path, art, times, title):
-    """Every sign in every pair: on a wall, over a poster and on the truck; the small one over both posters and with
-    the truck heading west as well."""
+    """Every sign in every pair on a wall and over a poster, and the sprout on the truck heading both ways; the small
+    one over both posters."""
     gap, side, head = 8, 150, 84
     rows = []
     for pair in PAIRS:
@@ -211,9 +240,7 @@ def looks(path, art, times, title):
             scenes = [first, wall_scene(art, 3, three, (SHEETS[0], SHEETS[1], SHEETS[0]))]
         else:
             scenes = [first, wall_scene(art, 6, [look for look in three for _ in SHEETS], SHEETS * 3)]
-        rows.append(
-            [*scenes, *(truck_scene(art, three, way) for way in (("east",) if times > 1 else ("east", "west")))]
-        )
+        rows.append([*scenes, *(truck_scene(art, [("sprout", pair)], way) for way in ("east", "west"))])
     words = ("on a wall", "over the regime's posters", "on the truck", "heading west")
     high = max(scene.height for scene in rows[0]) * times
     wide = side + sum(scene.width * times + gap for scene in rows[0])
@@ -225,7 +252,7 @@ def looks(path, art, times, title):
             top = y + 34 + n * 28
             pen.rectangle([12, top, 34, top + 20], fill=f"#{code}")
             kit.writer(13, kit.SOFT)(pen, (40, top + 3), f"{word} {code}")
-        for word, scene in zip(words, scenes, strict=False):
+        for word, scene in zip(words, scenes, strict=True):
             if not row:
                 kit.writer(15)(pen, (x, head - 8), word, "ls")
             page.paste(police.enlarged(scene, times), (x, y))
@@ -282,10 +309,14 @@ def sizes(path, art):
     kit.keep(page, path)
 
 
+def lightness(pair):
+    return round(abs(lab(pair[0])[0] - lab(pair[1])[0]))
+
+
 def swatches(path, art, title, pairs, columns):
-    """Pairs of colors as they come out on a wall, the dark poster and the truck, each with its words under it. The plum
-    one is laid in the layers of its own round."""
-    gap, head, times = 10, 52, 2
+    """Pairs of colors on a wall, the dark poster and the truck, twice the size on screen and, under it, at that size,
+    with the words for each. The plum one is laid in the layers of its own round."""
+    gap, head, times = 10, 76, 2
     page = None
     for n, (pair, words) in enumerate(pairs):
         before = pair == PLUM[0]
@@ -293,15 +324,41 @@ def swatches(path, art, title, pairs, columns):
             wall_scene(art, 2, [("sprout", pair), ("closed_eye", pair)], (None, SHEETS[0]), 38, before),
             truck_scene(art, [("sprout", pair)], before=before),
         )
+        tall = max(part.height for part in parts)
         if page is None:
-            cell = (sum(part.width * times for part in parts) + 4, max(part.height for part in parts) * times + 46)
+            cell = (sum(part.width * times for part in parts) + 4, tall * (times + 1) + 8)
             rows = -(-len(pairs) // columns)
-            page, pen = titled((gap + columns * (cell[0] + gap), head + rows * (cell[1] + gap)), title)
+            more = "The number is how far apart the fill and the outline are in lightness, where 100 is black to white."
+            page, pen = titled((gap + columns * (cell[0] + gap), head + rows * (cell[1] + gap)), title, (more,))
         x, y = gap + n % columns * (cell[0] + gap), head + n // columns * (cell[1] + gap)
-        kit.writer(15)(pen, (x, y + cell[1] - 42), words)
+        under = y + tall * times + 4
+        kit.writer(14)(pen, (x + sum(part.width for part in parts) + 12, under + 4), f"{lightness(pair)}\n{words}")
+        small = x
         for part in parts:
             page.paste(police.enlarged(part, times), (x, y))
+            page.paste(part.convert("RGB"), (small, under))
             x += part.width * times + 4
+            small += part.width + 4
+    kit.keep(page, path)
+
+
+def tried(path, art):
+    """What was tried on the truck beside the sprout, in two pairs, three times the size on screen and at it."""
+    gap, head, times = 10, 84, 3
+    page = None
+    for row, pair in enumerate(("pink", "peach")):
+        x = gap
+        for sign, words in (("sprout", "the sprout: taken"), *TRIED):
+            scene = truck_scene(art, [(sign, pair)])
+            if page is None:
+                high = scene.height * times + gap
+                size = (gap + (len(TRIED) + 1) * (scene.width * (times + 1) + 2 * gap), head + 2 * high)
+                page, pen = titled(size, "The signs on the truck: the sprout alone reads there")
+            if not row:
+                kit.writer(16)(pen, (x, head - 8), words, "ls")
+            for scale in (times, 1):
+                page.paste(police.enlarged(scene, scale), (x, head + row * high))
+                x += scene.width * scale + gap
     kit.keep(page, path)
 
 
@@ -309,17 +366,18 @@ def layers(path, art):
     """The two layers of every piece as they are in the files, and laid over each other in their tints."""
     times, gap, head = 5, 10, 84
     wide = art.get("sprout_wall_fill").width * times
-    heights = [art.get(f"sprout_{size}_fill").height * times for size in ("wall", "truck")]
+    pieces = [(sign, "wall") for sign in SIGNS] + [("sprout", "truck")]
+    heights = [art.get(f"{sign}_{size}_fill").height * times + gap for sign, size in pieces]
     columns = ("the outline, first", "the fill, over it", *PAIR_NAMES.values())
     page, pen = titled(
-        (gap + len(columns) * (wide + gap), head + 3 * (sum(heights) + 2 * gap)),
+        (gap + len(columns) * (wide + gap), head + sum(heights)),
         "The two layers as they are in the files, and tinted one over the other",
-        ("Each sign for a wall and, under it, for the truck. In the game's own pixels, five times enlarged.",),
+        ("Each sign for a wall, and the sprout for the truck. In the game's own pixels, five times enlarged.",),
     )
     for column, words in enumerate(columns):
         kit.writer(16)(pen, (gap + column * (wide + gap), head - 6), words, "ls")
     y = head
-    for sign, size in itertools.product(SIGNS, ("wall", "truck")):
+    for sign, size in pieces:
         parts = [art.get(f"{sign}_{size}_{part}") for part in ("outline", "fill")]
         parts += [art.piece(sign, size, pair) for pair in PAIRS]
         for column, part in enumerate(parts):
@@ -352,9 +410,7 @@ def grounds(path, art):
                 art.lay(scene, art.get(poster), (2 + n * 36, 10))
             art.spray(scene, (2 + n * 36, 10), (sign, pair))
         scenes.append((name, scene.crop([v * ZOOM for v in (0, 2, 148, 44)])))
-    both = list(PAIRS)
-    scenes.append(("the truck", truck_scene(art, [("sprout", pair) for pair in both]).crop((0, 20, 416, 108))))
-    scenes.append(("the truck", truck_scene(art, [("two_birds", pair) for pair in both]).crop((0, 20, 416, 108))))
+    scenes.append(("the truck", truck_scene(art, [("sprout", pair) for pair in PAIRS]).crop((0, 20, 416, 108))))
     gap, head, columns = 8, 70, 2
     wide, high = 416, 88
     page, pen = titled(
@@ -395,7 +451,7 @@ def town(art, sprayed):
         art.lay(scene, door, (x * TILE, 2 * TILE - door.height))
     for column, name in ((5, "poster_uniform"), (6, "poster_leader"), (11, "poster_leader"), (16, "poster_uniform")):
         art.lay(scene, art.get(name), (column * TILE, TILE))
-    looked = [("closed_eye", "lilac"), ("two_birds", "pink"), ("sprout", "lime")]
+    looked = [("closed_eye", "violet"), ("two_birds", "pink"), ("sprout", "peach")]
     if sprayed:
         for cell, look in zip(((1 * TILE + 4, TILE), (5 * TILE, TILE), (12 * TILE + 6, TILE)), looked, strict=True):
             art.spray(scene, cell, look)
@@ -474,6 +530,12 @@ def lab(code):
     return 116 * y - 16, 500 * (x - y), 200 * (y - z)
 
 
+def contrast(one, other):
+    """The contrast of two lightnesses, 1 for none and 21 for black on white."""
+    light = sorted(((lab(code)[0] + 16) / 116) ** 3 + 0.05 for code in (one, other))
+    return round(light[1] / light[0], 1)
+
+
 def apart(one, other):
     return round(sum((a - b) ** 2 for a, b in zip(lab(one), lab(other), strict=True)) ** 0.5)
 
@@ -524,7 +586,8 @@ MEANT = {
 def measured(art):
     """What the pictures take, what their pixels hold, and how far the colors are from each other."""
     found = {"pictures": {}, "pieces": {}, "pairs": {}}
-    for size, sign in itertools.product(("wall", "truck"), SIGNS):
+    pieces = [("wall", sign) for sign in SIGNS] + [("truck", "sprout")]
+    for size, sign in pieces:
         line, drips = {}, {}
         for part in ("outline", "fill"):
             made = art.get(f"{sign}_{size}_{part}")
@@ -548,16 +611,22 @@ def measured(art):
                 not (blue - red > 20 and 90 < (red + green + blue) / 3 < 165 and solid == 255)
                 for red, green, blue, solid in under
             )
-    for pair, (fill, outline) in PAIRS.items():
+    named = {PAIR_NAMES[pair]: colors for pair, colors in PAIRS.items()}
+    named |= {words.split(":")[0]: pair for pair, words in (*PURPLES, *OTHER_HUES, PLUM, *TURNED_DOWN)}
+    for name, (fill, outline) in named.items():
         between = abs(hue(fill) - hue(outline)) % 360
-        found["pairs"][pair] = {
+        found["pairs"][name] = {
+            "colors": [fill, outline],
             "hues": [round(hue(fill)), round(hue(outline))],
             "degrees between them": round(min(between, 360 - between)),
-            "fill from outline": apart(fill, outline),
+            "lightness": [round(lab(code)[0]) for code in (fill, outline)],
+            "lightness between them": lightness((fill, outline)),
+            "strength of color": [round((lab(code)[1] ** 2 + lab(code)[2] ** 2) ** 0.5) for code in (fill, outline)],
             "nearest meant color": {
-                code: min((apart(code, other), name) for name, other in MEANT.items()) for code in (fill, outline)
+                code: min((apart(code, other), word) for word, other in MEANT.items()) for code in (fill, outline)
             },
-            "fill and outline from the truck's paint": [apart(code, "6b7a8c") for code in (fill, outline)],
+            "contrast with the truck's paint": [contrast(code, "6b7a8c") for code in (fill, outline)],
+            "contrast with the first wall": [contrast(code, "715d46") for code in (fill, outline)],
         }
     trimmed = [one["trimmed"] for one in found["pictures"].values()]
     found["KiB of pixels, trimmed"] = round(sum(w * h for w, h in trimmed) * 4 / 1024, 1)
@@ -574,21 +643,18 @@ def main():
     for folder in (options.scratch, options.out):
         folder.mkdir(parents=True, exist_ok=True)
     art, out = Art(options.scratch.resolve(), options.truck, options.before.resolve()), options.out
-    looks(
-        out / "looks.png",
-        art,
-        2,
-        "Three signs in four pairs of colors, in the game's own pixels, twice the size on screen",
-    )
-    looks(out / "looks-on-screen.png", art, 1, "All of them at the size on screen")
-    sprouts(out / "sprout-old-and-new.png", art)
-    sizes(out / "old-and-new-size.png", art)
-    swatches(out / "lilac-outlines.png", art, "Three outlines for the lilac", LILAC_OUTLINES, 3)
-    swatches(out / "turned-down.png", art, "Turned down", (PLUM, *TURNED_DOWN), 3)
-    street(out / "street-with-four-pairs.png", art)
-    layers(out / "both-layers.png", art)
-    grounds(out / "every-ground.png", art)
-    told_apart(out / "beside-the-marks.png", art)
+    looks(out / "four-pairs.png", art, 2, "The signs in four pairs of colors, twice the size on screen")
+    looks(out / "four-pairs-on-screen.png", art, 1, "All of them at the size on screen")
+    swatches(out / "purples.png", art, "Three calmer pairs with purple", PURPLES, 3)
+    swatches(out / "other-hues.png", art, "Pairs with another hue, and the two there were", OTHER_HUES, 3)
+    swatches(out / "left-out.png", art, "Turned down, the player's first", (PLUM, *TURNED_DOWN), 3)
+    tried(out / "truck-signs.png", art)
+    sprouts(out / "sprout-then-and-now.png", art)
+    sizes(out / "size-then-and-now.png", art)
+    street(out / "street-and-truck.png", art)
+    layers(out / "layers-and-tints.png", art)
+    grounds(out / "grounds-day-and-dusk.png", art)
+    told_apart(out / "among-the-marks.png", art)
     (out / "numbers.json").write_text(json.dumps(measured(art), indent=1) + "\n", encoding="utf-8")
 
 

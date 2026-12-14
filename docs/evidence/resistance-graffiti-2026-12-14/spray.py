@@ -2,7 +2,7 @@
 
     uv run python spray.py --out DIR
 
-Every sign is drawn twice, for a wall (`PIECES["wall"]`) and smaller for the side of the delivery truck
+Every sign is drawn for a wall (`PIECES["wall"]`), and the sprout once more, smaller, for the side of the delivery truck
 (`PIECES["truck"]`), in the game's own pixels: a way the can goes is a line of cubic curves on the piece's canvas. From
 one way both layers are made, so they lie on each other: `NAME_SIZE_outline.svg` is the way sprayed broad, with its
 drips, and `NAME_SIZE_fill.svg` the same way sprayed narrow, with its own. The game draws the outline first, in its
@@ -25,7 +25,11 @@ from pathlib import Path
 SIZES = {
     "wall": ((-1, -1, 32, 30), 2.5, 1.4),
     "truck": ((-1, 0, 23, 18), 2.0, 1.1),
+    "tried": ((-1, 0, 23, 18), 2.0, 1.1),
 }
+
+# The sizes that files are written for.
+WRITTEN = ("wall", "truck")
 
 # The ways of every sign; then where each layer drips: along, from how high, and how far down. A way with a number
 # before it is sprayed that many times as broad.
@@ -64,13 +68,16 @@ PIECES = {
     "truck": {
         "sprout": (
             (
-                "M9 13.2L9 7.4",
-                "M9 7.4C8.6 4.2 11.2 2.4 16 2.2C16 5.4 13.2 7.6 9 7.4",
-                "M9 8.8C8 7.6 6.4 6.4 4 5.8",
+                "M9 13.2L9 8.2",
+                "M9 8.2C8.6 5 11.2 3.2 16 3C16 6.2 13.2 8.4 9 8.2",
+                "M9 9.6C8 8.4 6.4 7.2 4 6.6",
             ),
-            ((3.5, 7, 4), (15.5, 6, 5)),
-            ((9.5, 13, 3), (13.5, 6, 6)),
+            ((3.5, 8, 4), (15.5, 7, 5)),
+            ((9.5, 13, 3), (13.5, 7, 5)),
         ),
+    },
+    # Tried on the truck and left: `sheets.py` shows them, and no file is written.
+    "tried": {
         "closed_eye": (
             ("M3 4C6.5 10.5 14 10.5 17.5 4", "M6 8.6L4.6 10.6", "M10.3 9.6L10.3 12.4", "M14.5 8.6L16 10.6"),
             ((4.5, 12, 4), (16.5, 12, 5)),
@@ -78,11 +85,16 @@ PIECES = {
         ),
         "two_birds": (
             (
-                "M3 4C5 2.4 7 3.4 7.8 6C9 3.2 12 2 16.6 2",
-                "M7.6 12.4C9.2 10.8 11.2 11.6 12 14C13.2 11 15.4 9.8 18 9.8",
+                "M3 4.4C5 3 7 3.8 7.8 6.4C9 3.8 12 2.8 16.6 2.8",
+                "M7.6 12.6C9.2 11 11.2 11.8 12 14C13.2 11.4 15.4 10.2 18 10.2",
             ),
             ((3.5, 6, 5), (17.5, 11, 5)),
-            ((11.5, 3, 5), (9.5, 12, 4)),
+            ((11.5, 4, 5), (9.5, 12, 4)),
+        ),
+        "one_bird": (
+            ("M2.6 9C4 4.6 7.6 3.8 10.2 8.8C11.8 4.8 15 3 18.4 3.6", "M10.2 8.8L10.6 10.6"),
+            ((3.5, 10, 5), (17.5, 5, 5)),
+            ((6.5, 6, 5), (13.5, 6, 6)),
         ),
     },
 }
@@ -181,11 +193,11 @@ def layer(name, size, part):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, required=True, help="the folder the twelve SVGs go to")
+    parser.add_argument("--out", type=Path, required=True, help="the folder the eight SVGs go to")
     out = parser.parse_args().out
     out.mkdir(parents=True, exist_ok=True)
-    for size, pieces in PIECES.items():
-        for name in pieces:
+    for size in WRITTEN:
+        for name in PIECES[size]:
             for part in ("outline", "fill"):
                 (out / f"{name}_{size}_{part}.svg").write_text(layer(name, size, part), encoding="utf-8")
 

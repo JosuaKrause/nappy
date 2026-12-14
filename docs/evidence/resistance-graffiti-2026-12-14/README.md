@@ -4,8 +4,8 @@ Evidence for the resistance's graffiti (inbox #2273, answered in inbox #2284): t
 pieces with a fill and an outline, in four pairs of colors. Nothing here is in the game, in `art/` or on an atlas page.
 
 **Claim.** Each sign holds a fill at least 2 pixels broad inside an outline of another hue, with two drips or more of each color, at the
-size the game would draw it on a wall, over a poster and on the side of the delivery truck. Both layers are flat white and take any
-tint, so a pair of colors is two numbers and no new picture.
+size the game would draw it on a wall and over a poster, and the sprout also on the side of the delivery truck. Both layers are flat
+white and take any tint, so a pair of colors is two numbers and no new picture.
 **Limits.** The pictures are put together from the art as the game's code stands it, and not captured from a run. How well a look reads
 was judged on these pictures by the builder alone, and by nobody at play.
 
@@ -18,29 +18,33 @@ make the inner color droop draw over the outer one".
 
 Inbox #2284, on the first round: "the two color combinations so far work. on the wall make the graffiti a bit smaller. also add another
 two combinations". Then: "actually the purple one looks like the darker purpler is shaded purple making it look like a modeled
-sculpture let's avoid that", and "should not be the same hue with different lighting".
+sculpture let's avoid that", and "should not be the same hue with different lighting". On the second round, of lilac in green: "purple
+in green is a bit hard on the eyes". Of the truck: "let's not use the eye on the truck".
 
 ## What is in the folder
 
-Everything is in the game's own pixels; nothing is finer. The first round is the folder at `d27c4738baf1df3352c561212bf3cfc8ba0be5ca`.
+Everything is in the game's own pixels; nothing is finer. The first round is the folder at `d27c4738baf1df3352c561212bf3cfc8ba0be5ca`,
+the second at `f4cd4128db667bd6606a7fec73999b80d84c9c47`.
 
-- `looks.png`: the three signs in the four pairs on a wall, over the two posters and on the truck, twice the size on screen.
-- `looks-on-screen.png`: the same at the size on screen, each sign over both posters, and the truck heading west too.
-- `street-with-four-pairs.png`: one street at the size on screen, before any task and with three tags and a sprayed truck.
-- `sprout-old-and-new.png`: the first round's sprout beside the one of now, in every pair, on the wall and the truck.
-- `old-and-new-size.png`: the first round's size on a wall and over the posters, and the size now.
-- `lilac-outlines.png`: three outlines for the lilac. `turned-down.png`: the other pairs left, with the reason.
-- `both-layers.png`: the two layers of every piece as they are in the files, and tinted one over the other.
-- `every-ground.png`: the four pairs on all six colors of wall, a burnt building, the power station, both posters and the truck, by day
-  and at dusk.
-- `beside-the-marks.png`: one look of each pair beside today's chalk mark, the carets, the colors of the rim and the arrows, and a shut
+- `four-pairs.png`: the three signs in the four pairs on a wall and over the two posters, and the sprout on the truck heading east and
+  west, twice the size on screen. `four-pairs-on-screen.png`: the same at the size on screen, each sign over both posters.
+- `street-and-truck.png`: one street at the size on screen, before any task and with three tags and a sprayed truck.
+- `purples.png`: three calm pairs with purple, of which violet in sand is taken.
+- `other-hues.png`: pairs that bring another hue, beside the two of the second round that the player has not answered.
+- `left-out.png`: what is turned down, the player's two first.
+- `truck-signs.png`: the sprout, the eye, two birds and one bird on the truck.
+- `sprout-then-and-now.png`: the first round's sprout beside the one of now, in every pair, on the wall and the truck.
+- `size-then-and-now.png`: the first round's size on a wall and over the posters, and the size now.
+- `layers-and-tints.png`: the two layers of every piece as they are in the files, and tinted one over the other.
+- `grounds-day-and-dusk.png`: the four pairs on all six colors of wall, a burnt building, the power station, both posters and the truck.
+- `among-the-marks.png`: one look of each pair beside today's chalk mark, the carets, the colors of the rim and the arrows, and a shut
   shop with the scribble it has today.
-- `layers/`: the twelve SVGs, an outline and a fill for each sign, for a wall and for the truck.
+- `layers/`: the eight SVGs, an outline and a fill for each sign on a wall and for the truck's sprout.
 - `spray.py` writes the SVGs; the ways the can goes and the places of the drips are in it. `sheets.py` makes the pictures.
-- `numbers.json`: the size of every layer, what shows of every drip, how many pieces a sign is, and how far the colors are from each
-  other and from the ones that mean something.
+- `numbers.json`: the size of every layer, what shows of every drip, how many pieces a sign is; and for every pair, the left ones too,
+  how far fill and outline are apart in hue and lightness, how strong each is, and which color that means something is nearest.
 
-Footprint: 26 files, 0.8 MB.
+Footprint: 24 files, 1 MB.
 
 ## Making it again
 
@@ -64,38 +68,53 @@ Two runs of the two scripts wrote the same files byte for byte.
 
 ## The colors
 
-Hues are degrees on the color circle, where 180 is the opposite side.
+Hues are degrees on the color circle, where 180 is the opposite side. Lightness goes from 0, black, to 100, white.
 
-| | fill | outline | their hues | apart |
-|---|---|---|---|---|
-| pink in pale green | `c4708f` | `9fcab0` | 338, 144 | 166 |
-| lilac in green | `a985d0` | `2f8460` | 269, 155 | 114 |
-| dark green in rose | `2f6b50` | `e8a9c0` | 153, 338 | 175 |
-| lime in purple | `9fbe50` | `74307a` | 77, 295 | 142 |
+| | fill | outline | hues apart | lightness | lightness apart |
+|---|---|---|---|---|---|
+| pink in pale green | `c4708f` | `9fcab0` | 166 | 57, 78 | 20 |
+| violet in sand | `5a4580` | `d2a684` | 125 | 34, 71 | 37 |
+| peach in dark teal | `e89f80` | `1f474a` | 166 | 72, 28 | 44 |
+| dark green in rose | `2f6b50` | `e8a9c0` | 175 | 41, 76 | 35 |
 
 The pink pair is the one of the first sprayed truck, from its script (`boxy_truck.py` at `cfc32e6bdaffb5c17d5aa5ed3616647dd8243a88`),
-and the player said yes to it. **The lilac's outline and the last two pairs are the builder's picks, open to the player's overturn.** Two
-pairs have a light outline and two a dark one. The four fills are four hues, and so are told apart before the outlines are looked at.
+and the player said yes to it. **The other three are the builder's picks, open to the player's overturn.**
 
-**No outline reads as the fill's shadow**, looked at in hard pixels enlarged and at the size on screen. The lilac and its green are
-nearly alike in lightness (1.5:1), so nothing there looks lit and unlit. The paint is flat too: each layer is one white, and between
-fill and outline there is no pixel of a color in between. The only soft pixels are a faint mist outside the outline.
+**What makes a pair calm.** The player found lilac in green hard on the eyes. Its two colors are both strong and 12 apart in lightness, so
+the edge between them shimmers. In the three picks fill and outline are 35 or more apart, and at most one of them is strong. The pink
+pair is the closest of the four, at 20; its green is pale, and the player has seen it and said yes.
+
+**Variety.** The fills are a pink, a violet, a peach and a green, three in a light outline and one in a dark one. The dark green in rose is
+the pink pair's two hues changed round, and the one to give up if a pair should go.
+
+**No outline reads as the fill's shadow**, looked at in hard pixels enlarged and at the size on screen. Each layer is one white, and
+between fill and outline there is no pixel of a color in between. The only soft pixels are a faint mist outside the outline.
 
 **On the truck** (paint `6b7a8c`), contrast of lightness: the pale green outline stands out (2.4:1) and the pink fill is as light as the
-paint (1.3:1). The rose outline stands out (2.3:1), its dark green fill less (1.4:1). Lime (2.1:1) and its purple (2.0:1) both do. The
-lilac is the quietest: 1.5:1, in a green as light as the paint (1.0:1), so it stands out by hue alone.
+paint (1.3:1). The rose outline stands out (2.3:1), its green fill less (1.4:1). Violet (1.8:1) and sand (2.0:1) both do, and so do
+peach (2.0:1) and dark teal (2.3:1).
 
-**On the walls** the dark green fill is as light as the first brown brick (1.0:1), and its rose outline carries the sign. On the dark poster
-the purple outline is nearly lost (1.7:1) and the lime carries it. At dusk all four darken toward blue and are still told apart.
+**On the walls** the dark green fill is as light as the first brown brick (1.0:1) and the violet is near it (1.3:1); their light outlines carry
+the sign (3.2:1 and 2.8:1). The dark teal is faint on that brick (1.6:1) and nearly lost on the dark poster, where the peach carries the
+sign. At dusk all four darken toward blue and are still told apart.
 
-**Turned down**, each on the wall, the dark poster and the truck (`turned-down.png`, `lilac-outlines.png`):
+**How near to a color that means something** (a distance as the eye sees it, in `numbers.json`; the larger, the further): the pale green is 13
+from the touched chalk mark's, a grayer green than that. Of the three picks the nearest are the dark teal, 19 from the dark poster's
+black, and the sand, 22 from the posters' cream.
 
-- **Lilac in plum** (`a985d0`, `4a2a6e`), by the player: it looked like one purple, shaded, on a modeled sculpture.
-- Lilac in pale lime (`d3dfa0`) and violet in pale yellow (`7b4bb5`, `d6dc9a`): a pale yellow rim round a shape is what the game draws
-  round a thing that costs her.
-- Lilac in brown (`6b3a24`): the outline is lost on the brick.
-- A brighter lime in plum (`a6d04a`, `3d2a52`): nearer to the green of a traffic light. The lime of now is yellower and duller.
-- Turquoise in wine red (`48a99a`, `5b2340`) and in peach (`48a99a`, `ecb9a8`): near the blue of the arrows.
+**The others**, each on the wall, the dark poster and the truck:
+
+- **Lilac in plum** (`a985d0`, `4a2a6e`), turned down by the player: one purple that looked shaded. The two hues are 1 degree apart.
+- **Lilac in green** (`a985d0`, `2f8460`), turned down by the player: hard on the eyes.
+- **Turquoise in wine red** (`48a99a`, `5b2340`): nothing speaks against it, and it is the next in line if one of the picks goes.
+- Lime in purple (`9fbe50`, `74307a`), of the second round, which the player has not answered: the strongest two colors together, and the lime
+  is the nearest of all fills to a traffic light's green (26).
+- Turquoise in peach (`48a99a`, `ecb9a8`): lively, but 16 apart in lightness, toward lilac in green.
+- Rust in pale blue (`9c4a2c`, `a9c6d6`): 20 from the red caret and 13 from the blue arrow.
+- Gray lilac in near black (`a99ac0`, `1d3538`): 18 from the blue arrow and 11 from the dark poster's black, and dull on the street.
+- Gray lilac in off-white (`a99ac0`, `ece6ea`): 8 from the chalk mark's white.
+- Violet in pale yellow (`7b4bb5`, `d6dc9a`): 11 from the pale rim that the game draws round a thing that costs her.
+- A brighter lime in plum (`a6d04a`, `3d2a52`): the strongest color of all, and 29 from a traffic light's green.
 
 ## The drawing
 
@@ -105,29 +124,29 @@ the purple outline is nearly lost (1.7:1) and the lime carries it. At dusk all f
 - **The edge** is uneven, since the line is laid in short pieces of unequal breadth.
 - **The sprout** has a larger leaf that stands up, a smaller one lower down, and a stem. On a wall it stands on one short stroke of
   ground; on the truck there is no ground. The first round's had two even leaves over two ground strokes as fat as they were, and in
-  its outline it was a butterfly or a bow: it is turned down.
+  its outline it was a butterfly or a bow: it is turned down. **In pull request 2276 the sprout comes up through a broken bar**, the foot
+  of the regime's emblem; here the ground is one whole stroke, since the two pieces were the butterfly's lower wings.
 - **The closed eye is neither of its two drawings in pull request 2276 as it stands.** It has the second's four lashes and the first's
-  plain thin lid, since in fat lines the first read as a horned head and the second as a comb. On the truck it has three short lashes.
+  plain thin lid, since in fat lines the first read as a horned head and the second as a comb.
 - **The two birds are two**: their outlines do not touch, and no drip joins them.
 - **On a wall and over a poster** a sign is 26 by 26 pixels (the sprout), 30 by 20 (the eye) and 30 by 25 (the birds) without its
   drips and mist. Its whole picture is about five sixths of the first round's each way. One size serves both. The fill is 2.5 pixels
   broad, the eye's lashes 2, the outline 1.4 on either side. A sign still reaches over the edges of a poster, which is 20 by 22, and
   more of the sheet shows than in the first round.
-- **On the truck** it is a drawing of its own, 16 to 19 pixels broad and 13 to 16 high without drips. The fill is 2 pixels broad, the
-  outline 1.1. Every pixel of it lies on the blue-gray side, and none on a wheel, the door or its window.
-- **Heading west** the picture is mirrored, sign and all. The sprout's larger leaf and the birds then point the other way; none of the
-  three has a right way round.
+- **On the truck there is the sprout alone**, a drawing of its own, 16 by 14 pixels without drips. The fill is 2 pixels broad, the outline
+  1.1. Every pixel of it, the mist too, lies on the blue-gray side, and none on a wheel, the door or its window.
+- **Heading west** the picture is mirrored, sign and all. The sprout's larger leaf then points the other way, which is as right.
 
 **How they read, as the builder sees it.** On a wall all three read at the size on screen. Over a poster the sprout leaves a side of the
-sheet in sight, the eye lies best, and the birds tangle with the leader's face. On the truck the sprout is a small plant, and the birds
-are two bent strokes that somebody who has seen them on a wall knows. **The eye does not read there**: with four lashes it is a claw or a
-comb, with three or two short ones a mustache, a bat or a cat's head. **The proposal is that trucks carry the sprout and the birds
-only**; the best eye for the truck is in the pictures so that it can be judged.
+sheet in sight, the eye lies best, and the birds tangle with the leader's face. On the truck the sprout is a small plant.
 
-**Beside the marks that mean something** (`beside-the-marks.png`): a danger is a small filled triangle or a thin rim in pale yellow,
+**Why no other sign is on the truck** (`truck-signs.png`): the eye is out by the player's word. The birds were tried again. Two small ones
+are two mustaches or a scribble. One bird as large as the side allows is a bird to who knows it, and a letter M to who does not; it
+is also no longer this sign, which is known by there being two, and comes nearer to the one gull of a real party.
+
+**Beside the marks that mean something** (`among-the-marks.png`): a danger is a small filled triangle or a thin rim in pale yellow,
 orange or red. A chalk mark, today's and the candidates for a new one in pull request 2279, is one pale color with no outline in a
-second color and no drips, on the alley's floor. A piece has two colors and drips, and stands on a wall or a truck. The nearest color is
-the pale green outline, a grayer green than the touched chalk mark's.
+second color and no drips, on the alley's floor. A piece has two colors and drips, and stands on a wall or a truck.
 
 ## For whoever builds it
 
@@ -139,16 +158,16 @@ the pale green outline, a grayer green than the touched chalk mark's.
 
 ## What it costs in the game
 
-- **Twelve pictures**, three signs by two layers by two sizes: 24 KiB of pixels trimmed, before the space between pictures on a page.
-  Six go on the `buildings` page, with the posters, and six on the `events` page, with the delivery van. Without the eye on trucks it is
-  ten.
+- **Eight pictures**: three signs by two layers for walls and posters, and the sprout's two layers for the truck. 19 KiB of pixels trimmed,
+  before the space between pictures on a page. Six go on the `buildings` page, with the posters, and two on the `events` page, with the
+  delivery van.
 - **Two draws a tag**, each from the page that the wall or the van is drawn from already. A building's front is drawn again only when it
   changes.
 - **The tint needs no new code and no shader**: `FrontDrawer.paint()`, which draws a picture on a building's front, and
   `Sprites.draw_standing()`, which draws a car's body, both take a color. What is new is the list of four pairs, the choice of one for
   each tag, and the two layers drawn after the van's body.
-- **Another pair is two more colors and no picture.** Finished pictures in color, with one draw a tag, would be twenty-four for four
-  pairs, and six more for each pair after them.
+- **Another pair is two more colors and no picture.** Finished pictures in color, with one draw a tag, would be sixteen for four
+  pairs, and four more for each pair after them.
 
 ## Not tried
 
