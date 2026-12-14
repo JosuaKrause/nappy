@@ -10,13 +10,14 @@ extends StaticBody2D
 ## building actually looks like — more wall, less roof — and it keeps every extrusion off
 ## the *ground* the player walks on.
 ##
-## **It does not follow that she is never hidden by one**, and that is the trap in the paragraph
-## above. The mass extends a whole block north of the origin y-sort compares, so on its own a
-## building draws in front of everything on the pavement beside it wherever the two also overlap in
-## x. What is true is the stronger thing, and it is why the answer lives in `city.gd` rather than
-## here: nothing can ever legitimately be *behind* a building's lot, so nothing sorts against one.
-## Roof equipment and power station stacks can rise past the lot. They are not drawn here: each is
-## a `RoofObject` or `StationStack` in the entities' own depth order.
+## **A building is two pictures at two depths.** The mass extends a whole block north of the origin
+## y-sort compares, so one picture at the origin would draw over everything on the sidewalk running up
+## its side wherever the two overlap in x. The walls stand in the building layer, under every entity;
+## the roof is a node of its own among the entities (`RoofLayer`) at the lot's south edge, the
+## origin, so what stands with its feet north of the edge (beside the building, behind it) is under
+## the roof as far as it reaches over it and what stands in front of the wall is over the roof and
+## the wall both. Roof equipment and power station stacks stand on the roof's node and rise past the
+## lot with it.
 ##
 ##      lot top ─▶ ┌──────────┐  roof   y = -depth .. -height
 ##                 ├──────────┤
