@@ -1,0 +1,15 @@
+{
+ "what": "Her standing still with the stroller, as one picture. mother.py reads it as a cycle that covers no ground.",
+ "source": "Posed by hand for this trial.",
+ "does": ["stands"],
+ "cycle": 0.0,
+ "reach": -1.6,
+ "stands_until": 8,
+ "flight_rise": 0.0,
+ "sole": [0],
+ "knee": [7],
+ "thigh": [0],
+ "hip_turn": [0],
+ "shoulder_turn": [0],
+ "lean": [5]
+}

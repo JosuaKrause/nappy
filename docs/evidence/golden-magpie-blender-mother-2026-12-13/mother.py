@@ -17,6 +17,7 @@ over the game's ground and how far a hand was from its grip, and stops at half a
 """
 
 import argparse
+import itertools
 import json
 import math
 import sys
@@ -49,26 +50,26 @@ VIEWS = {
 # Each view's canvas and the pixel of it the body stands over, the same for the walk and the run; the
 # same for the stroller, whose pixel is the ground under the middle between its wheels.
 HER_CANVAS = {
-    "side": ((34, 48), (19, 44)),
-    "front_diagonal": ((25, 53), (14, 44)),
+    "side": ((33, 48), (17, 44)),
+    "front_diagonal": ((25, 53), (12, 44)),
     "front": ((18, 53), (9, 44)),
-    "back_diagonal": ((25, 53), (14, 44)),
+    "back_diagonal": ((25, 53), (12, 44)),
     "back": ((18, 53), (9, 44)),
 }
 STROLLER_CANVAS = {
-    "side": ((37, 39), (21, 32)),
-    "front_diagonal": ((31, 42), (16, 32)),
-    "front": ((20, 40), (10, 32)),
-    "back_diagonal": ((31, 42), (16, 32)),
-    "back": ((20, 40), (10, 32)),
+    "side": ((37, 38), (22, 30)),
+    "front_diagonal": ((36, 46), (19, 36)),
+    "front": ((24, 36), (12, 28)),
+    "back_diagonal": ((36, 41), (19, 31)),
+    "back": ((24, 39), (12, 31)),
 }
-# How far ahead of her the stroller's middle is. Walking south it is nearer, as today's is, and its
-# handle is shorter by as much: that hides the handle behind the canopy.
-AHEAD = dict.fromkeys(VIEWS, 29.0) | {"front": 21.5}
+# How far ahead of her the stroller's middle is. Walking south it is drawn nearer, so that the hood hides
+# the handle.
+AHEAD = dict.fromkeys(VIEWS, 30.0) | {"front": 15.0}
 # Where the stroller's pixel lies from hers in each view, in whole pixels. In the side view the stroller
-# is drawn three rows higher than the camera has it, so that the near wheels stand on the row her near
-# foot stands on; her hands are three rows higher there.
-OFFSETS = {"side": (29, -3), "front_diagonal": (16, 16), "front": (0, 14), "back_diagonal": (16, -16), "back": (0, -19)}
+# is drawn four rows higher than the camera has it, so that the near wheels stand on the row her near
+# foot stands on; her hands are four rows higher there.
+OFFSETS = {"side": (30, -4), "front_diagonal": (16, 16), "front": (0, 10), "back_diagonal": (16, -16), "back": (0, -19)}
 
 LIGHT = Vector((0.0, -0.45, 0.89)).normalized()
 OUTLINE, FOLD, SEAM = 0.55, 0.75, 0.5
@@ -105,7 +106,7 @@ MOTHER = Dress(
 LINE = "2a2125"
 SKIN_LINE = "7d4a36"
 EYE = "2a2125"
-HULL, APRON, TRIM = "3b4a5f", "46566c", "2c3441"
+HULL, APRON, COVER, TRIM = "3b4a5f", "46566c", "55677f", "4b5058"
 CANOPY, CANOPY_LINE, CANOPY_SEAM, INSIDE = "efd4b0", "6d5647", "cb9f7d", "2b282d"
 BLANKET, BABY_CAP = "e6c8a0", "b0604c"
 TIRE, RIM, HUB, HANDLE = "2d2b31", "5a5c66", "a8604f", "3a3034"
@@ -122,12 +123,14 @@ HEEL, BALL, TOE = -2.4, 2.8, 5.0  # along the sole, from the ankle
 SHOULDER = Vector((0.0, 5.3, 40.2))
 UPPER_ARM, FORE_ARM = 9.6, 9.2  # to the elbow, and from it to the middle of the closed hand
 NECK, HEAD = 42.0, 48.8
-CHIN_UP = 10.0  # she holds her head up a little, so the face shows under the hair from above
+CHIN_UP = 3.0  # she holds her head level, or a little up, so the face shows under the hair from above
+HEAD_AHEAD = 0.9  # the head is carried a little ahead of the shoulders
 HIP_REST = ANKLE + THIGH + SHIN
 STRAIGHT = 6.0  # the least a knee is bent, in degrees
 
 # The handle: the middle of the bar ahead of her, its height on the stroller, and the hands along it.
-GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.0, 25.2, 1.75
+GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.2, 27.5, 5.5
+BAR_WIDE = 8.4  # half the length of the crossbar
 
 
 def grip(view, side):
@@ -259,11 +262,11 @@ def pose(gait, view, frame, frames):
 
         shoulder_rest = Vector((SHOULDER.x, side * SHOULDER.y, SHOULDER.z))
         shoulder, hand = moves["chest"] @ shoulder_rest, grip(view, side)
-        elbow, arm_bend = bend_to(shoulder, hand, UPPER_ARM, FORE_ARM, Vector((-0.5, side * 0.35, -1.0)))
+        elbow, arm_bend = bend_to(shoulder, hand, UPPER_ARM, FORE_ARM, Vector((-0.35, side * 0.12, -1.0)))
         move(f"arm.{name}", shoulder_rest, shoulder, hung(shoulder, elbow))
         move(f"forearm.{name}", shoulder_rest - Vector((0.0, 0.0, UPPER_ARM)), elbow, hung(elbow, hand))
         told[name] = {
-            "does": gait.table["does"][round(phase) % 8],
+            "does": gait.table["does"][round(phase) % len(gait.table["does"])],
             "stands": gait.stands(phase),
             "ankle": (round(x, 2), round(z, 2)),
             "knee": round(bend, 1),
@@ -372,8 +375,8 @@ class Parts:
 
     def egg(self, name, middle, radii, *rest, reach=None, **more):
         """An egg of the three radii. `reach` takes a direction from its middle and says how much of them it has."""
-        work = bmesh.new()
-        bmesh.ops.create_uvsphere(work, u_segments=96, v_segments=64, radius=1.0)
+        work, fine = bmesh.new(), 2 if reach else 1
+        bmesh.ops.create_uvsphere(work, u_segments=48 * fine, v_segments=32 * fine, radius=1.0)
         if reach:
             for vertex in work.verts:
                 vertex.co *= reach(vertex.co.copy())
@@ -472,11 +475,12 @@ def build_parent(dress):
             "thigh.R": low * hem * (1.0 - left),
         }
 
-    rings = [(dress.hem, 4.5, 5.7), (27.5, 4.2, 5.3), (32.0, 3.8, 4.7), (37.0, 3.9, 5.1)]
-    rings += [(39.8, 3.8, 5.3), (41.6, 3.2, 4.4), (42.9, 2.4, 3.0)]
-    parts.loft("coat", [(0.0, 0.0, z, a, b) for z, a, b in rings], coat, "coat", coat_line, weigh=torso)
+    # Middle, height, half depth, half width: the front hangs straight from the chest to the hem.
+    rings = [(-0.1, dress.hem, 3.7, 5.6), (-0.1, 27.5, 3.7, 5.2), (0.1, 32.0, 3.5, 4.6), (0.1, 37.0, 3.7, 5.1)]
+    rings += [(0.0, 39.8, 3.5, 5.3), (0.1, 41.6, 3.0, 4.4), (0.3, 42.9, 2.3, 3.0)]
+    parts.loft("coat", [(x, 0.0, z, a, b) for x, z, a, b in rings], coat, "coat", coat_line, weigh=torso)
     # The front's closing, a strip of the line's color from the collar to the hem.
-    strip = [(a + 0.12, y, z) for z, a, _b in rings for y in (-0.32, 0.32)]
+    strip = [(x + a + 0.12, y, z) for x, z, a, _b in rings for y in (-0.32, 0.32)]
     faces = [(2 * r, 2 * r + 1, 2 * r + 3, 2 * r + 2) for r in range(len(rings) - 1)]
     parts.skin("closing", strip, faces, material(toned(dress.coat, 0.58)), "coat", coat_line, weigh=torso)
 
@@ -484,8 +488,8 @@ def build_parent(dress):
         return {"chest": 1.0}
 
     if dress.hood:
-        parts.egg("hood", (-2.7, 0.0, 41.4), (2.7, 4.5, 3.0), coat, "hood", coat_line, weigh=chest)
-    parts.loft("neck", [(0.2, 0.0, z, 1.8, 1.8) for z in (41.5, 46.0)], skin, "face", SKIN_LINE, weigh=chest)
+        parts.egg("hood", (-1.9, 0.0, 41.5), (2.5, 4.4, 2.7), coat, "hood", coat_line, weigh=chest)
+    parts.loft("neck", [(0.3 + x, 0.0, z, 1.8, 1.8) for x, z in ((0.0, 41.5), (HEAD_AHEAD * 0.8, 46.0))], skin, "face", SKIN_LINE, weigh=chest)
     for side, name in ((-1.0, "R"), (1.0, "L")):
         build_limbs(parts, dress, side, name, *((coat, cloth) if name == "R" else (coat_far, cloth_far)), skin, coat)
     build_head(parts, dress, skin)
@@ -512,7 +516,7 @@ def build_limbs(parts, dress, side, name, sleeve, cloth, skin, coat):
         toes = ramp(at.x, BALL - 0.6, BALL + 0.6)
         return {f"foot.{name}": 1.0 - toes, f"toes.{name}": toes}
 
-    along = [(HEEL, 1.2, 2.7), (HEEL + 0.6, 1.6, 3.4), (0.8, 1.7, 3.5), (BALL - 0.6, 1.8, 2.6), (BALL, 1.8, 2.4)]
+    along = [(HEEL, 1.2, 2.7), (HEEL + 0.6, 1.6, 3.0), (0.8, 1.7, 3.1), (BALL - 0.6, 1.8, 2.6), (BALL, 1.8, 2.4)]
     along += [(BALL + 0.6, 1.7, 2.2), (TOE - 0.5, 1.4, 1.8), (TOE, 0.8, 1.2)]
     points = []
     for x, half, high in along:
@@ -547,7 +551,7 @@ def build_head(parts, dress, skin):
 
     crown = material(dress.hair, SHADE["hair"], 0.1)
     back = material(toned(dress.hair, SHADE["hair"]))
-    parts.egg("face", (0.4, 0.0, HEAD - 0.2), (3.9, 3.7, 4.4), skin, "face", SKIN_LINE, weigh=head)
+    parts.egg("face", (HEAD_AHEAD + 0.4, 0.0, HEAD - 0.2), (3.9, 3.7, 4.4), skin, "face", SKIN_LINE, weigh=head)
 
     def open_to(low, brow, lumps):
         """The hair sinks under the skin over the face, ahead of the ears and under the brow.
@@ -565,23 +569,24 @@ def build_head(parts, dress, skin):
         return reach
 
     low = -0.02
-    top = (0.1, 0.0, HEAD + 0.7), (4.1, 4.2, 4.0)
+    top = (HEAD_AHEAD + 0.1, 0.0, HEAD + 0.7), (4.1, 4.2, 4.0)
     parts.egg("crown", *top, crown, "hair", LINE, reach=open_to(low, 0.3, 0.035), weigh=head)
     if dress.hair_style == "bob":
-        nape = (-1.1, 0.0, HEAD - 0.9), (3.6, 4.2, 4.0)
+        nape = (HEAD_AHEAD - 0.7, 0.0, HEAD - 1.2), (3.6, 4.4, 4.3)
         parts.egg("nape", *nape, back, "hair", LINE, reach=open_to(low + 0.16, 2.0, 0.07), weigh=head)
-    parts.egg("nose", (4.1, 0.0, HEAD - 0.7), (0.6, 0.5, 0.65), skin, "face", SKIN_LINE, weigh=head)
+    parts.egg("nose", (HEAD_AHEAD + 4.1, 0.0, HEAD - 0.7), (0.6, 0.5, 0.65), skin, "face", SKIN_LINE, weigh=head)
     eye = material(EYE)
     for side in (-1.0, 1.0):
-        parts.egg("eye", (3.75, side * 1.6, HEAD + 0.2), (0.45, 0.45, 0.65), eye, "face", SKIN_LINE, weigh=head)
+        parts.egg("eye", (HEAD_AHEAD + 3.75, side * 1.6, HEAD + 0.2), (0.45, 0.45, 0.65), eye, "face", SKIN_LINE, weigh=head)
 
 
 # ---------------------------------------------------------------- the stroller ---
 
-WHEEL, WHEELS_APART, TRACK, TIRE_WIDE = 4.2, 9.2, 8.0, 0.8
-RIM_HIGH, HULL_LONG, HULL_WIDE = 22.8, 15.0, 9.4
-SUNK = 4.6  # how much lower the rim is at the handle than under the canopy
-HOOD_MIDDLE, HOOD_LONG, HOOD_HIGH = -1.6, 16.2, 11.0
+WHEEL, WHEELS_APART, TRACK, TIRE_WIDE = 4.2, 9.2, 9.2, 0.8
+# The tub: its underside, its level rim, half its length and half its width at the rim.
+FLOOR, RIM_HIGH, TUB_LONG, TUB_WIDE = 12.6, 21.6, 14.2, 10.4
+COVER_HIGH = 21.1  # the highest the cover lies: under the rim
+PIVOT, HOOD_LONG, HOOD_HIGH = 0.6, 13.6, 12.0  # where the hood turns on the rim, and how far it reaches from there
 SPOKES = 4  # two light and two dark, so that a wheel looks the same after half a turn
 
 
@@ -590,65 +595,99 @@ def build_stroller():
     rig = bpy.data.objects.new("stroller", None)
     bpy.context.collection.objects.link(rig)
     parts = Parts(rig)
-    hull, dark = material(HULL, SHADE["hull"]), material(TRIM)
-    hull_line = toned(HULL, 0.6)
-
-    def boat(x):
-        """The share of its width the body keeps: it narrows toward the handle, and a little at its front."""
-        return 1.0 - 0.36 * ramp(-x, 1.0, HULL_LONG) - 0.5 * ramp(x, 5.0, HULL_LONG)
-
-    def sunk(x, z):
-        """The rim and the cover sink toward the handle, so that the tub is no higher there than its side."""
-        return z - SUNK * ramp(-x, 1.0, 9.0) * ramp(z, 11.0, RIM_HIGH)
-
-    rings = [(0.2, 0.0, 8.8, 13.6, 7.8), (0.2, 0.0, 9.6, 14.2, 8.5), (0.1, 0.0, 14.0, 14.6, 9.0)]
-    rings += [(0.0, 0.0, 18.0, 14.8, 9.2), (0.0, 0.0, RIM_HIGH, HULL_LONG, HULL_WIDE)]
-    parts.loft("hull", rings, hull, "hull", hull_line, seam=toned(HULL, 0.82), square=5.0, narrows=boat, sinks=sunk)
-    # The cover over the foot end, between the handle and the baby.
-    at, high = -8.6, RIM_HIGH
-    cover = [(at, 0.0, high - 0.6, 5.8, 8.7), (at, 0.0, high + 0.3, 5.7, 8.6), (at, 0.0, high + 0.5, 5.2, 7.9)]
-    parts.loft("cover", cover, material(APRON), "hull.cover", hull_line, seam=toned(HULL, 0.82), square=5.0, narrows=boat, sinks=sunk)
-    at, baby_line = 0.2, toned(BLANKET, 0.5)
-    folds = [(at, 0.0, high - 0.4, 3.8, 8.4), (at, 0.0, high + 1.2, 3.4, 7.6), (at, 0.0, high + 1.8, 2.6, 6.2)]
-    parts.loft("blanket", folds, material(BLANKET), "baby", baby_line, square=3.0)
-    parts.egg("baby", (2.2, 0.0, high + 3.6), (3.0, 3.0, 3.1), material(MOTHER.skin), "baby", baby_line)
-    parts.egg("cap", (3.1, 0.0, high + 4.3), (3.1, 3.8, 3.8), material(BABY_CAP), "baby.cap", toned(BABY_CAP, 0.5))
-    for side in (-1.0, 1.0):
-        parts.egg("eye", (-0.6, side * 1.1, high + 4.0), (0.35, 0.45, 0.6), material(EYE), "baby", baby_line)
+    build_tub(parts)
+    build_bed(parts)
     build_hood(parts)
-    # One bar slants up from the tub to a short grip across it, which both hands close round.
-    bar, wide = material(HANDLE), GRIP_APART + 0.4
-    for view in ("side", "front"):
-        x = GRIP_AHEAD - AHEAD[view]
-        parts.rod(f"handle.{view}.grip", (x, -wide, GRIP_HIGH), (x, wide, GRIP_HIGH), 0.35, bar, "handle", HANDLE)
-        foot = (-HULL_LONG + 1.0, 0.0, RIM_HIGH - SUNK - 0.6)
-        parts.rod(f"handle.{view}.stem", (x, 0.0, GRIP_HIGH), foot, 0.6, bar, "handle", HANDLE)
+    build_frame(parts)
     for end in (-1.0, 1.0):
-        at = end * WHEELS_APART
-        parts.rod("axle", (at, -TRACK, WHEEL), (at, TRACK, WHEEL), 0.45, dark, "chassis", TRIM)
         for side in (-1.0, 1.0):
-            parts.rod("strut", (at, side * 5.0, WHEEL), (at * 0.85, side * 5.0, 12.0), 0.55, dark, "chassis", TRIM)
-            build_wheel(parts, at, side, f"wheel.{end:.0f}{side:.0f}")
+            build_wheel(parts, end * WHEELS_APART, side, f"wheel.{end:.0f}{side:.0f}")
+    covered = max(v.co.z for part in meshes_of(rig) if part.name.startswith("cover") for v in part.data.vertices)
+    print(f"the cover lies {RIM_HIGH - covered:.2f} px under the rim")
+    if covered > RIM_HIGH:
+        raise SystemExit("the cover stands above the rim")
     return rig
 
 
-def build_hood(parts):
-    """The canopy: a quarter of a ball over the head end, open toward the handle.
+def build_tub(parts):
+    """An open basin with a level rim all round, its sides narrower below."""
+    line, top = toned(HULL, 0.6), RIM_HIGH
+    outside = [(FLOOR, 0.80, 0.76), (FLOOR + 0.8, 0.87, 0.84), (FLOOR + 4.0, 0.94, 0.93), (top - 1.7, 0.985, 0.98)]
+    skin = [(0.0, 0.0, z, TUB_LONG * a, TUB_WIDE * b) for z, a, b in outside]
+    parts.loft("hull", skin, material(HULL, SHADE["hull"]), "hull", line, square=4.0)
+    # The rim: a band that stands a little out from the sides and turns over into the tub.
+    turns = [(top - 1.6, 0.15), (top, 0.15), (top, -0.7), (top - 1.4, -0.75)]
+    band = [(0.0, 0.0, z, TUB_LONG + out, TUB_WIDE + out) for z, out in turns]
+    parts.loft("rim", band, material(APRON), "hull.rim", line, seam=line, square=4.0)
 
-    It is spanned by arches that turn about one axle across the stroller, from upright at its open edge
-    down to the rim at the front; the pieces between them have seams.
+
+def build_bed(parts):
+    """The cover flat inside the tub up to the baby's chest, its edge folded back, and the head on a pillow."""
+    long, wide = TUB_LONG - 1.0, TUB_WIDE - 1.0
+    line, fold = toned(BLANKET, 0.5), material(BLANKET)
+
+    def sheet(name, start, end, high, stuff, group, edge):
+        """A flat slab over the tub's width between two places along it, following the tub's round corners."""
+        steps = [start + (end - start) * i / 12 for i in range(13)]
+        half = [wide * (1.0 - min(1.0, abs(x) / long) ** 4.0) ** 0.25 for x in steps]
+        points = [(x, side * h, z) for x, h in zip(steps, half, strict=True) for z in (high - 1.0, high) for side in (-1, 1)]
+        faces = []
+        for n in range(12):
+            a, b = 4 * n, 4 * n + 4
+            faces += [(a + 2, a + 3, b + 3, b + 2), (a, b, b + 1, a + 1), (a, a + 2, b + 2, b), (a + 1, b + 1, b + 3, a + 3)]
+        faces += [(0, 1, 3, 2), (48, 50, 51, 49)]
+        parts.skin(name, points, faces, stuff, group, edge, smooth=False)
+
+    sheet("mattress", -long, long, COVER_HIGH - 0.5, material(toned(BLANKET, 0.94)), "baby.bed", line)
+    sheet("cover", -long, 0.0, COVER_HIGH - 0.2, material(COVER), "cover", toned(HULL, 0.6))
+    sheet("cover.fold", -1.8, 1.2, COVER_HIGH, fold, "baby.fold", line)
+    parts.egg("pillow", (8.6, 0.0, COVER_HIGH - 0.6), (3.6, 5.6, 1.5), material("f3e6cf"), "baby.pillow", line)
+    skin = material(MOTHER.skin)
+    parts.egg("baby", (6.4, 0.0, COVER_HIGH + 1.4), (2.8, 2.9, 2.8), skin, "baby", line)
+    parts.egg("cap", (7.6, 0.0, COVER_HIGH + 1.7), (2.8, 3.5, 3.3), material(BABY_CAP), "cap", toned(BABY_CAP, 0.5))
+    for side in (-1.0, 1.0):
+        parts.egg("eye", (4.2, side * 1.05, COVER_HIGH + 2.9), (0.4, 0.42, 0.45), material(EYE), "baby", line)
+
+
+def build_frame(parts):
+    """The frame the tub hangs in: on each side a tube from the rear wheel to the handle and one to the front wheel.
+
+    The handle is one crossbar between the two sides. It is not drawn walking south, where the hood hides it.
     """
-    inner, across = 0.92, 28
-    pieces = (0.0, 32.0, 62.0, 94.0)
+    tube, bar, axle = material(TRIM), material(HANDLE), WHEEL
+    for end in (-1.0, 1.0):
+        at = end * WHEELS_APART
+        parts.rod("axle", (at, -TRACK, axle), (at, TRACK, axle), 0.45, tube, "chassis", LINE)
+    # The bar stops where a hand closes round it, since her picture, with the hand, lies under this one.
+    x, shut = GRIP_AHEAD - AHEAD["side"], 1.2
+    for low, high in ((-BAR_WIDE, -GRIP_APART - shut), (shut - GRIP_APART, GRIP_APART - shut), (GRIP_APART + shut, BAR_WIDE)):
+        parts.rod("handle.grip", (x, low, GRIP_HIGH), (x, high, GRIP_HIGH), 0.75, bar, "handle", LINE)
+    for side in (-1.0, 1.0):
+        low, top = Vector((-WHEELS_APART, side * (TRACK - 1.3), axle)), Vector((x, side * BAR_WIDE, GRIP_HIGH))
+        parts.rod("handle.tube", low, top, 0.6, tube, "chassis", LINE)
+    for side in (-1.0, 1.0):
+        front, joint = Vector((WHEELS_APART, side * (TRACK - 1.3), axle)), Vector((-WHEELS_APART - 2.4, side * 7.4, FLOOR - 1.0))
+        parts.rod("tube.front", front, joint, 0.6, tube, "chassis", LINE)
+        parts.rod("tube.post", front, (WHEELS_APART - 2.6, side * 7.0, FLOOR + 0.6), 0.6, tube, "chassis", LINE)
+
+
+def build_hood(parts):
+    """The hood: a quarter of a ball on three bows over the head end, open toward her, its edge on the rim.
+
+    The bows turn about one pivot on each side of the rim, from upright at the open edge down to the
+    rim at the front, and the cloth between two of them has a seam at each.
+    """
+    inner, across, opened = 0.93, 28, 97.0
+    bows = (0.0, 33.0, 65.0, opened)
 
     def arch(angle, size):
         rows = []
         for i in range(across + 1):
             at = math.pi * i / across
-            wide = math.copysign(abs(math.cos(at)) ** 0.62, math.cos(at)) * (HULL_WIDE - 0.3) * size
-            high = abs(math.sin(at)) ** 0.62 * size
+            wide = math.copysign(abs(math.cos(at)) ** 0.66, math.cos(at)) * (TUB_WIDE - 0.2) * size
+            high = abs(math.sin(at)) ** 0.66 * size
             lean = math.radians(angle)
-            rows.append((HOOD_MIDDLE + high * HOOD_LONG * math.cos(lean), wide, RIM_HIGH + 0.4 + high * HOOD_HIGH * math.sin(lean)))
+            rows.append((PIVOT + high * HOOD_LONG * math.cos(lean), wide, RIM_HIGH + high * HOOD_HIGH * math.sin(lean)))
         return rows
 
     def sheet(name, arches, stuff, group):
@@ -661,34 +700,55 @@ def build_hood(parts):
         ]
         made = parts.skin(name, vertices, faces, stuff, group, CANOPY_LINE, seam=CANOPY_SEAM)
         # An open sheet has no inside for the normals to be turned from, so they are turned outward here.
-        middle = Vector((HOOD_MIDDLE, 0.0, RIM_HIGH))
+        middle = Vector((PIVOT, 0.0, RIM_HIGH))
         for face in made.data.polygons:
             if face.normal.dot(face.center - middle) < 0.0:
                 face.flip()
 
     cloth = material(CANOPY, SHADE["canopy"], 0.35)
-    for n, (low, high) in enumerate(zip(pieces, pieces[1:], strict=False)):
+    for n, (low, high) in enumerate(itertools.pairwise(bows)):
         arches = [arch(low + (high - low) * i / 8, 1.0) for i in range(9)]
         sheet(f"canopy.{n}", arches, cloth, f"canopy.{n}")
-    sheet("lining", [arch(94.0 * i / 16, inner) for i in range(17)], material(INSIDE), "lining")
-    sheet("edge", [arch(94.0, 1.0), arch(94.0, inner)], material(toned(CANOPY, 0.84)), "canopy.2")
+    sheet("lining", [arch(opened * i / 16, inner) for i in range(17)], material(INSIDE), "lining")
+    sheet("edge", [arch(opened, 1.0), arch(opened, inner)], material(toned(CANOPY, 0.84)), "canopy.2")
+    for side in (-1.0, 1.0):
+        at = side * (TUB_WIDE + 0.1)
+        parts.rod("pivot", (PIVOT, at, RIM_HIGH + 0.2), (PIVOT, at + side * 0.5, RIM_HIGH + 0.2), 1.0, material(TRIM), "pivot", LINE, sides=20)
 
 
 def build_wheel(parts, at, side, name):
-    """A wheel that turns about its own axle, as an object of its own under the stroller."""
+    """A wheel that turns about its own axle, as an object of its own under the stroller.
+
+    It is a tire, a lighter rim inside it, four spokes before a dark disc, and a hub. Open spokes are two
+    pixels apart in the game's picture and fill with the line round them.
+    """
     hub = bpy.data.objects.new(name, None)
     hub.parent, hub.location = parts.rig, (at, side * TRACK, WHEEL)
     bpy.context.collection.objects.link(hub)
     made = Parts(hub)
-    line = toned(TIRE, 0.7)
-    made.rod("tire", (0, -TIRE_WIDE, 0), (0, TIRE_WIDE, 0), WHEEL, material(TIRE), "wheel", line, sides=40, smooth=False)
-    out = side * (TIRE_WIDE + 0.05)
-    made.rod("rim", (0, 0, 0), (0, out, 0), WHEEL * 0.68, material(toned(RIM, 0.62)), "wheel", line, sides=32, smooth=False)
+    line, around = toned(TIRE, 0.7), 40
+
+    def hoop(title, outer, inner, half, stuff):
+        rings = [(outer, -half), (outer, half), (inner, half), (inner, -half)]
+        turns = [math.tau * i / around for i in range(around)]
+        points = [(r * math.cos(t), y, r * math.sin(t)) for r, y in rings for t in turns]
+        faces = [
+            (r * around + i, r * around + (i + 1) % around, (r + 1) % 4 * around + (i + 1) % around, (r + 1) % 4 * around + i)
+            for r in range(4)
+            for i in range(around)
+        ]
+        made.skin(title, points, faces, stuff, "wheel", line, smooth=False)
+
+    hoop("tire", WHEEL, WHEEL * 0.74, TIRE_WIDE, material(TIRE))
+    hoop("rim", WHEEL * 0.76, WHEEL * 0.6, TIRE_WIDE * 0.9, material(RIM))
+    disc = TIRE_WIDE * 0.3
+    made.rod("disc", (0, -disc, 0), (0, disc, 0), WHEEL * 0.66, material(toned(RIM, 0.55)), "wheel", line, sides=32, smooth=False)
     for n in range(SPOKES):
         angle = math.tau * n / SPOKES
-        tip = (WHEEL * 0.68 * math.cos(angle), out, WHEEL * 0.68 * math.sin(angle))
-        made.rod("spoke", (0, out, 0), tip, 0.5, material(RIM if n % 2 == 0 else toned(RIM, 0.78)), "wheel", line, sides=8)
-    made.rod("hub", (0, 0, 0), (0, out * 1.5, 0), 1.0, material(HUB), "wheel", line, sides=16, smooth=False)
+        for out in (-disc, disc):
+            tip = (WHEEL * 0.68 * math.cos(angle), out, WHEEL * 0.68 * math.sin(angle))
+            made.rod("spoke", (0, out, 0), tip, 0.42, material(RIM if n % 2 == 0 else toned(RIM, 0.78)), "wheel", line, sides=8)
+    made.rod("hub", (0, -TIRE_WIDE, 0), (0, TIRE_WIDE, 0), 0.8, material(HUB), "wheel", line, sides=16, smooth=False)
 
 
 def roll(rig, ground):
@@ -832,13 +892,13 @@ class Pen:
         steps = sorted((dy * dy + dx * dx, dy, dx) for dy in span for dx in span)
         return [(dy, dx) for far, dy, dx in steps if 0 < far <= reach * reach]
 
-    def picture(self, folder, shown="side"):
-        """The thing as it is posed. Of the handles only the one of the `shown` view is drawn."""
+    def picture(self, folder, handle=True):
+        """The thing as it is posed, the stroller with its handle or without."""
         others = [thing for thing in self.scene.objects if thing.type == "MESH" and thing not in self.own]
         for thing in others:
             thing.hide_render = True
         for thing in self.meshes:
-            thing.hide_render = thing.name.startswith("handle.") and not thing.name.startswith(f"handle.{shown}.")
+            thing.hide_render = thing.name.startswith("handle.") and not handle
         self.dress(self.own, 4, 1.5)
         drawn = rendered(self.scene, folder / "pass.png")
         # One ray a pixel, so that no pixel holds a mixture of two marks.
@@ -903,6 +963,16 @@ def room_to_wheels(view):
     return nearest
 
 
+def shoulders_ahead(rig, view):
+    """How far the middle between her shoulders is ahead of the middle between her hips, along her way."""
+    level = turned(view).inverted() @ rig.matrix_world
+    middles = []
+    for bone in ("arm", "thigh"):
+        ends = [level @ rig.pose.bones[f"{bone}.{name}"].head for name in "RL"]
+        middles.append((ends[0].x + ends[1].x) / 2.0)
+    return middles[0] - middles[1]
+
+
 def check(scene, rig, gait, view, frames):
     """How far the standing feet slide and the hands are off the handle in a view, in the game's pixels.
 
@@ -912,7 +982,7 @@ def check(scene, rig, gait, view, frames):
     stroller, seen at the stroller's place in the view.
     """
     way, stride = Vector(VIEWS[view]), gait.cycle / ground_seen(view).length / frames
-    spots, off, room = [], 0.0, math.inf
+    spots, off, room, ahead = [], 0.0, math.inf, math.inf
     bar = {
         name: on_canvas(turned(view) @ Vector((GRIP_AHEAD - AHEAD[view], side * GRIP_APART, GRIP_HIGH)))
         + Vector(true_offset(view))
@@ -923,6 +993,7 @@ def check(scene, rig, gait, view, frames):
         bpy.context.view_layer.update()
         spots.append(sole_points())
         room = min(room, room_to_wheels(view))
+        ahead = min(ahead, shoulders_ahead(rig, view))
         for name in "RL":
             off = max(off, (on_canvas(middle_of(f"hand.{name}")) - bar[name]).length)
     slid = 0.0
@@ -932,9 +1003,12 @@ def check(scene, rig, gait, view, frames):
             counts = [n for n in standing if sign * gait.told("sole", 8.0 * n / frames) >= 0.0]
             stood = [on_canvas(spots[start + n][name][end]) + way * stride * (start + n) for n in counts]
             slid = max([slid, *((spot - stood[0]).length for spot in stood)])
-    if slid >= 0.5 or off >= 0.5 or room < 0.5:
-        raise SystemExit(f"{view}: a foot slides {slid:.2f} px, a hand is off by {off:.2f} px, a wheel is {room:.2f} px away")
-    found = {"slides": slid, "hand off": off, "room to wheels": room, "cycle on screen": gait.cycle / ground_seen(view).length}
+    if slid >= 0.5 or off >= 0.5 or room < 0.5 or ahead < 0.0:
+        raise SystemExit(
+            f"{view}: a foot slides {slid:.2f} px, a hand is off by {off:.2f} px, a wheel is {room:.2f} px away, "
+            f"the shoulders are {ahead:.2f} px ahead of the hips"
+        )
+    found = {"slides": slid, "hand off": off, "shoulders ahead": ahead, "room to wheels": room, "cycle on screen": gait.cycle / ground_seen(view).length}
     return {name: round(value, 3) for name, value in found.items()}
 
 
@@ -960,6 +1034,13 @@ def reach_of(rig):
     return min(xs) - OUTLINE, min(ys) - OUTLINE, max(xs) + OUTLINE, max(ys) + OUTLINE
 
 
+def held(name, box, canvas):
+    """Stops when a picture runs over its canvas."""
+    (width, height), (x, y) = canvas
+    if box[0] < -x or box[1] < -y or box[2] > width - x or box[3] > height - y:
+        raise SystemExit(f"{name} reaches {box} and its canvas is {canvas}")
+
+
 def joined(boxes):
     lows, highs = [b[:2] for b in boxes], [b[2:] for b in boxes]
     return [round(min(b[i] for b in lows), 1) for i in (0, 1)] + [round(max(b[i] for b in highs), 1) for i in (0, 1)]
@@ -974,7 +1055,7 @@ def main():
     parser = argparse.ArgumentParser(prog="mother.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--view", action="append", choices=list(VIEWS), help="one view (repeatable; all five)")
-    parser.add_argument("--gait", action="append", choices=["walk", "run"], help="one gait (repeatable; both)")
+    parser.add_argument("--gait", action="append", choices=["stand", "walk", "run"], help="one gait (repeatable; all three)")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--frames", type=int, default=8, help="how many frames the cycle is drawn in, an even number (8)")
     parser.add_argument("--wheel-frames", type=int, default=4, help="pictures of the stroller for half a turn of its wheels (4)")
@@ -989,20 +1070,21 @@ def main():
     scene.frame_start, scene.frame_end = 0, options.frames - 1
     her, its = Pen(scene, parent, options.scale), Pen(scene, stroller, options.scale)
     report = {"offsets": OFFSETS, "her canvas": HER_CANVAS, "stroller canvas": STROLLER_CANVAS, "wheel repeats after": math.pi * WHEEL}
-    gaits = {name: Gait(here / f"{name}.json") for name in options.gait or ("walk", "run")}
+    gaits = {name: Gait(here / f"{name}.json") for name in options.gait or ("stand", "walk", "run")}
     for view in options.view or VIEWS:
         parent.matrix_world = turned(view)
         boxes = []
         for name, gait in gaits.items():
-            rows = key(parent, gait, view, options.frames)
-            found = check(scene, parent, gait, view, options.frames)
-            report.setdefault(name, {"frames": rows, "checks": {}})["checks"][view] = found
+            frames = options.frames if gait.cycle else 1
+            rows = key(parent, gait, view, frames)
+            found = check(scene, parent, gait, view, frames)
+            report.setdefault(name, {"frames": rows, "stands": gait.table["stands_until"], "checks": {}})["checks"][view] = found
             print(f"{name}, {view}: {found}")
-            for frame in range(options.frames):
+            for frame in range(frames):
                 scene.frame_set(frame)
-                boxes.append(reach_of(parent))
                 frame_up(scene, *HER_CANVAS[view], options.scale)
                 save(out / f"mother_{name}_{view}_{frame}@{options.scale}x.png", her.picture(out))
+                boxes.append(reach_of(parent))
         # The pictures lie on whole pixels from each other; what is left over is in the stroller's own.
         rest = [true - whole for true, whole in zip(true_offset(view), OFFSETS[view], strict=True)]
         stroller.matrix_world = Matrix.Translation((rest[0], -rest[1] / DOWN, 0.0)) @ turned(view)
@@ -1011,8 +1093,10 @@ def main():
         for frame in range(options.wheel_frames):
             roll(stroller, math.pi * WHEEL * frame / options.wheel_frames)
             bpy.context.view_layer.update()
-            save(out / f"stroller_{view}_{frame}@{options.scale}x.png", its.picture(out, "front" if view == "front" else "side"))
+            save(out / f"stroller_{view}_{frame}@{options.scale}x.png", its.picture(out, handle=view != "front"))
         report.setdefault("reach", {})[view] = {"her": joined(boxes), "stroller": joined([reach_of(stroller)])}
+        held(f"{view}: she", report["reach"][view]["her"], HER_CANVAS[view])
+        held(f"{view}: the stroller", report["reach"][view]["stroller"], STROLLER_CANVAS[view])
         print(f"{view}: {report['reach'][view]}")
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
     if options.blend:
@@ -1025,11 +1109,13 @@ def keep(scene, parent, stroller, gaits, options):
     parent.matrix_world = Matrix.Identity(4)
     stroller.matrix_world = Matrix.Translation((AHEAD["side"], -OFFSETS["side"][1] / DOWN, 0.0))
     for part in scene.objects:
-        part.hide_render = part.name.startswith("handle.front")
+        part.hide_render = False
     for made in [made for made in bpy.data.materials if made.users == 0]:
         bpy.data.materials.remove(made)
     frame_up(scene, (84, 60), (24, 48), options.scale)
     scene.frame_set(0)
+    # Blender keeps what stood in a path behind a shorter one; the long one overwrites this machine's folders.
+    scene.render.filepath = "/" * 1000
     scene.render.filepath = "//"
     for screen in bpy.data.screens:
         for space in (space for area in screen.areas for space in area.spaces):

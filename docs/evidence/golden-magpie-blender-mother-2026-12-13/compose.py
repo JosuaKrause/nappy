@@ -112,6 +112,12 @@ class Today(Pair):
         size = (picture.width * 7 / 6, picture.height * 7 / 6)
         return picture, (size[0] / 2, size[1]), size
 
+    def cycle(self, _direction, _gait):
+        return math.tau / 0.09
+
+    def slide(self, _direction, _gait):
+        return None
+
     def offset(self, direction):
         """`Stroller.pram_draw_offset()`."""
         x, y = DIRECTIONS[direction][2]
@@ -121,14 +127,14 @@ class Today(Pair):
 class Modelled(Pair):
     """The Blender pair. A frame follows the ground covered as the camera sees it.
 
-    The game's ground is drawn flat, so a pixel walked north or south is 1.56 of the model's: the cycle
-    is shorter there, and the standing foot keeps its spot. The nearest frame is drawn.
+    The game's ground is drawn flat, so a pixel walked north or south is 1.56 of the model's: for the
+    standing foot to keep its spot the cycle is shorter there. With a `rate`, in cycles a second, she
+    steps as often in every direction instead, and the standing foot slides by what is left over. The
+    nearest frame is drawn.
     """
 
-    name = "Modelled"
-
-    def __init__(self, folder):
-        self.folder = folder
+    def __init__(self, folder, name="Modelled", rate=None):
+        self.folder, self.name, self.rate = folder, name, rate
         self.report = json.loads((folder / "report.json").read_text())
         self.frames = len(next(self.report[gait] for gait in ("walk", "run") if gait in self.report)["frames"])
         self.wheel_frames = len(list(folder.glob(f"stroller_side_*@{SCALE}x.png")))
@@ -140,12 +146,22 @@ class Modelled(Pair):
 
     def cycle(self, direction, gait):
         """The game's pixels one cycle covers in a direction."""
+        return SPEED[gait] / self.rate if self.rate else self.unslid(direction, gait)
+
+    def unslid(self, direction, gait):
+        """The cycle in which the standing foot keeps its spot."""
         return self.report[gait]["checks"][DIRECTIONS[direction][0]]["cycle on screen"]
+
+    def slide(self, direction, gait):
+        """How far a foot slides while it stands, in the game's pixels, the way she goes."""
+        return (self.cycle(direction, gait) - self.unslid(direction, gait)) * self.report[gait]["stands"] / 8.0
 
     def her(self, direction, gait, gone):
         view = DIRECTIONS[direction][0]
         size, anchor = (tuple(pair) for pair in self.report["her canvas"][view])
-        frame = STANDING if gone is None else math.floor(gone / self.cycle(direction, gait) * self.frames + 0.5) % self.frames
+        if gone is None:
+            return self.picture(f"mother_stand_{view}_0", size), anchor, size
+        frame = math.floor(gone / self.cycle(direction, gait) * self.frames + 0.5) % self.frames
         return self.picture(f"mother_{gait}_{view}_{frame}", size), anchor, size
 
     def stroller(self, direction, gone):
@@ -159,10 +175,6 @@ class Modelled(Pair):
         view, mirrored, _way = DIRECTIONS[direction]
         x, y = self.report["offsets"][view]
         return (-x if mirrored else x), y
-
-
-# The walk's picture that stands in for standing still: the legs pass.
-STANDING = 2
 
 
 @functools.cache
@@ -220,12 +232,12 @@ PIECES = {
 SPEED = {"walk": WALK_SPEED, "run": RUN_SPEED}
 
 
-def clip(path, rows, gait, times, title, ms):
+def clip(path, rows, gait, times, title, ms, words=None):
     """A clip of sidewalks crossed at the game's speed. `rows` are rows of lanes, each a pair and a direction."""
     margin, gap, head = 12, 8, 22
     size = {d: tuple(v * ZOOM * times for v in PIECES[d][0]) for d in PIECES}
     # A lane is at least as wide as its words.
-    lane = {d: max(size[d][0], 112) for d in PIECES}
+    lane = {d: max(size[d][0], 232 if words else 112) for d in PIECES}
     wide = max(sum(lane[d] + gap for _pair, d in row) for row in rows) - gap
     heights = [max(size[d][1] for _pair, d in row) for row in rows]
     ground = Image.new("RGB", (wide + 2 * margin, 34 + sum(head + h + gap for h in heights) + 4), PAPER)
@@ -235,7 +247,7 @@ def clip(path, rows, gait, times, title, ms):
     for row, high in zip(rows, heights, strict=True):
         x = margin
         for pair, direction in row:
-            pen.text((x, y), f"{pair.name}, {direction}", font=ImageFont.load_default(14), fill=INK)
+            pen.text((x, y), (words or {}).get((pair, direction), f"{pair.name}, {direction}"), font=ImageFont.load_default(14), fill=INK)
             spots.append((pair, direction, (x, y + head)))
             x += lane[direction] + gap
         y += head + high + gap
@@ -264,14 +276,14 @@ def clips(out, today, modelled):
             ("diagonal", (("south-east", "south-west"), ("north-east", "north-west"))),
         ):
             rows = [[(pair, d) for d in line for pair in (today, modelled)] for line in lines]
-            clip(out / f"{gait}-on-screen-{name}.gif", rows, gait, 1, f"{word}, at the size on screen", 40)
+            clip(out / f"{word.lower()}-on-screen-{name}.gif", rows, gait, 1, f"{word}, at the size on screen", 40)
         for direction in DIRECTIONS:
             rows = [[(today, direction)], [(modelled, direction)]]
             if direction not in ("east", "west"):
                 rows = [[(today, direction), (modelled, direction)]]
             # North and south the pictures follow each other faster than 25 a second.
             ms = 30 if direction in ("south", "north") else 40
-            clip(out / f"{gait}-{direction}.gif", rows, gait, 2, f"{word}, enlarged twice", ms)
+            clip(out / f"{word.lower()}-{direction}.gif", rows, gait, 2, f"{word}, enlarged twice", ms)
 
 
 # ---------------------------------------------------------------- the stills ---
@@ -296,6 +308,51 @@ LEGS = {
     "walk": ["heel down", "weight down", "legs pass", "push off"],
     "run": ["foot down", "weight down", "push off", "in the air"],
 }
+
+
+def standing_sheet(path, today, modelled):
+    """Her standing, in the five views: the modelled pair large, then both pairs at the size on screen."""
+    times, margin, gap = 8, 24, 12
+    at = {"side": (14, 50), "front_diagonal": (14, 50), "front": (15, 50), "back_diagonal": (14, 66), "back": (15, 66)}
+    wide = {"side": 62, "front_diagonal": 50, "front": 30, "back_diagonal": 50, "back": 30}
+    high = 80
+    page = Image.new("RGB", (2 * margin + sum(wide.values()) * times + 4 * gap, 100 + high * times + 60 + 2 * high * ZOOM + 90), PAPER)
+    pen = ImageDraw.Draw(page)
+    writer(28)(pen, (margin, 14), "Standing, in the five views the game draws")
+    writer(17, SOFT)(pen, (margin, 52), f"Large ({times} times the game's picture), then at the size on screen: the modelled pair above, today's below.")
+    x = margin
+    for view, across in wide.items():
+        large = Image.new("RGBA", (across * times, high * times), "#9f8d78")
+        size, anchor = modelled.report["her canvas"][view]
+        low, middle = modelled.report["stroller canvas"][view]
+        ahead = modelled.report["offsets"][view]
+        her = modelled.picture(f"mother_stand_{view}_0", tuple(size), times), [at[view][i] - anchor[i] for i in (0, 1)]
+        its = modelled.picture(f"stroller_{view}_0", tuple(low), times), [at[view][i] + ahead[i] - middle[i] for i in (0, 1)]
+        for picture, corner in (its, her) if view.startswith("back") else (her, its):
+            lay(large, picture, (corner[0] * times, corner[1] * times))
+        writer(17)(pen, (x, 78), VIEW_WORDS[view].split(" (")[0])
+        page.paste(large.convert("RGB"), (x, 100))
+        for row, pair in enumerate((modelled, today)):
+            scene = paving((across, high)).copy()
+            pair.draw(scene, at[view], EASTWARD[view], "walk", None)
+            y = 100 + high * times + 34 + row * (high * ZOOM + 28)
+            writer(14, SOFT)(pen, (x, y - 18), pair.name)
+            page.paste(scene.convert("RGB"), (x, y))
+        x += across * times + gap
+    keep(page, path)
+
+
+def rates_clip(path, pairs):
+    """Her walking east and north beside today's, each pair with another number of steps a second."""
+    words = [{}, {}]
+    for row, direction in zip(words, ("east", "north"), strict=True):
+        for pair in pairs:
+            rate = WALK_SPEED / pair.cycle(direction, "walk")
+            slide = pair.slide(direction, "walk")
+            told = "" if slide is None else f"; foot slides {slide:.0f} px"
+            row[pair, direction] = f"{pair.name}: {rate:.1f} cycles/s{told}"
+    rows = [list(row) for row in words]
+    clip(path, rows, "walk", 1, "Walking east and north, at the size on screen. A cycle is two steps; the foot slides in each step.", 40, words[0] | words[1])
 
 
 def writer(size, fill=INK):
@@ -329,8 +386,10 @@ def frames_sheet(path, gait, today, modelled):
     plain(pen, (margin, 52), note)
     y = 92
     for view, words in VIEW_WORDS.items():
-        (wide, high), _at = CELLS[view]
-        plain(pen, (margin, y), words)
+        high = CELLS[view][0][1]
+        old, new = today.her(EASTWARD[view], gait, None)[2], modelled.her(EASTWARD[view], gait, None)[2]
+        canvas = f"each picture {new[0]} by {new[1]} pixels, the smallest that holds all of hers; today's {old[0]} by {old[1]}"
+        plain(pen, (margin, y), f"{words}: {canvas}")
         y += 26
         for i, (name, gone) in enumerate((("leg A ahead", 1.0), ("together", None), ("leg B ahead", 36.0))):
             x = margin + i * (72 * ZOOM * times // 2 + gap)
@@ -362,8 +421,10 @@ def stroller_sheet(path, today, modelled):
     plain(pen, (margin, 50), "Today's one picture a view at the left; the modelled one as its wheels turn half round.")
     y = 84
     for view, words in VIEW_WORDS.items():
-        small(pen, (margin, y), words)
         direction = EASTWARD[view]
+        old, new = today.stroller(direction, 0.0)[0].size, modelled.stroller(direction, 0.0)[2]
+        canvas = f"{new[0]} by {new[1]} pixels; today's {old[0]} by {old[1]}, drawn 7/6 as large"
+        small(pen, (margin, y), f"{words}: {canvas}")
         stretch = math.hypot(DIRECTIONS[direction][2][0], DIRECTIONS[direction][2][1] / DOWN)
         turn = modelled.report["wheel repeats after"] / stretch
         for i in range(5):
@@ -468,13 +529,20 @@ def keep_frames(out, modelled):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--renders", type=Path, required=True, help="the folder mother.py wrote to")
-    parser.add_argument("--svg", type=Path, required=True, help="today's walkers rendered at 1x")
-    parser.add_argument("--others", type=Path, required=True, help="the modelled car and pedestrian at the game's size")
+    parser.add_argument("--svg", type=Path, help="today's walkers rendered at 1x")
+    parser.add_argument("--others", type=Path, help="the modelled car and pedestrian at the game's size")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--stills", action="store_true", help="only the pictures that do not move")
+    parser.add_argument("--look", action="store_true", help="only her standing, one side view clip and the walk at three rates")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     today, modelled = Today(), Modelled(options.renders)
+    if options.look:
+        standing_sheet(options.out / "standing.png", today, modelled)
+        rates = [Modelled(options.renders, "A", 1.3), Modelled(options.renders, "B", 1.7), Modelled(options.renders, "C")]
+        rates_clip(options.out / "steps-a-second.gif", [today, *rates])
+        clip(options.out / "side-view.gif", [[(today, "east")], [(rates[1], "east")]], "walk", 2, "Walking east, enlarged twice", 40, {(rates[1], "east"): "Modelled, 1.7 cycles a second"})
+        return
     keep_frames(options.out, modelled)
     for gait in ("walk", "run"):
         frames_sheet(options.out / f"sheet-{gait}.png", gait, today, modelled)
