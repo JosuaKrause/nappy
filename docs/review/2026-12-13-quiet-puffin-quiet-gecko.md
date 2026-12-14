@@ -21,9 +21,11 @@ After a chase he lost he walks off. A is a fast walk with quick small steps; B i
 
 ![A, the fast walk, and B, the easy jog](../evidence/quiet-puffin-blender-robber-2026-12-14/walk-or-jog-off.webp)
 
-The thief of day 3 is this man too, with the red handbag and a policeman behind him. He looks back as he runs, so running south his face is turned away. Fine, or should he look ahead there?
+The thief of day 3 is this man too, with the red handbag and a policeman behind him. He looks back as he runs, as today's does, and the new one turns his hood further: running south his face is turned away, and running north-east or north-west it is turned fully to you, so that for a moment he can seem to come toward you. Fine, or should he look ahead, or back less?
 
 ![The thief and the policeman behind him](../evidence/quiet-puffin-blender-robber-2026-12-14/thief-and-policeman.webp)
+
+![Fleeing in the diagonals, today's above](../evidence/quiet-puffin-blender-robber-2026-12-14/flee-diagonal.webp)
 
 Where does he hold the bag? A is under the arm that can be seen, so that it changes arms as he turns, as it does today; B is always under his left, where it is hidden as he runs east. The pick is A.
 
