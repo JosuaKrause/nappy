@@ -844,7 +844,27 @@ func _test_a_roadblock_leaves_no_section_within_its_spacing_offered(t: TestRunne
 ## The city holds the case when its two other calm areas and the swing's have streets of their own
 ## and the cutting body's street is the clean area's alone: a minority of cities do (11 of 40 seeds sampled).
 const _CHOICE_CITY_SEED := 4
-const _CHOICE_DRAW_SEED := 3855935566
+## The drawn city of that case: her home on one block, the swing's park three blocks north of it, a
+## park she has used to its west and a park she has not to its east.
+const _CHOICE_HOME := Vector2i(5, 5)
+const _CHOICE_SWING := Vector2i(5, 2)
+const _CHOICE_USED := Vector2i(2, 5)
+const _CHOICE_CLEAN := Vector2i(8, 5)
+
+static func _the_choice_city() -> CityMap:
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], _CHOICE_HOME, _CHOICE_SWING)
+	for block: Vector2i in [_CHOICE_USED, _CHOICE_CLEAN]:
+		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
+		var layout := BlockLayout.new()
+		layout.carve_open_ground(CityMap.block_rect(block))
+		map.carve_block(block, layout)
+		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+	map.keep_dawn_ground()
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), DrawnStreetMap.SWING_DAY)
+	map.repaint(state)
+	return map
+const _CHOICE_DRAW_SEED := 2
 ## The body stood on the clean area's one way in: a burst water main, whose body reaches 96px each
 ## way from the middle of the street, across its 192px. Stood through the run's scars, the one way a
 ## day stands a catalogue body on a spot of the caller's choosing (`DawnContext.scars()`).
@@ -861,24 +881,23 @@ const _CUTTING_BODY := "burst_water_main"
 ## the swing and the two other calm areas need is closed (`CityMap.close_streets()`, the game's own
 ## writer), the area the day spoils is the one she used, the clean one is reached by those streets
 ## alone, and a scar stands across the middle of a street only the clean area's walk uses
-## (`_CUTTING_BODY`). The guards say the case is live: that body alone cuts the clean area off and
+## (`_CUTTING_BODY`; the one of them furthest from the park, since a body across the street
+## beside the park leaves the park's own edge to walk in by). The guards say the case is live: that body alone cuts the clean area off and
 ## leaves the spoiled one reached, so the check fails when the scar is stood regardless.
 func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_CHOICE_CITY_SEED)
-	var sites := _sites_of(map)
+	var map := _the_choice_city()
+	var sites: Array[MastSites.Site] = []
 	var day := ResistanceSteps.swing_day()
 	var target := NarrowTargetPool.tiles(ResistanceSteps.narrow_target_on(day), map, null)
 	var park := CityGenerator.swing_park(map)
-	var others: Array[Vector2i] = []
-	for block in map.calm_blocks_now():
-		if block != park:
-			others.append(block)
-	t.check(not target.is_empty() and others.size() >= 2,
+	var clean_block := _CHOICE_CLEAN
+	var spoiled_block := _CHOICE_USED
+	var calm_now := map.calm_blocks_now()
+	t.check(not target.is_empty() and park == _CHOICE_SWING and calm_now.has(clean_block)
+			and calm_now.has(spoiled_block),
 			"the choice city has a swing target and two calm areas besides the swing's")
-	if target.is_empty() or others.size() < 2:
+	if target.is_empty():
 		return
-	var clean_block := others[0]
-	var spoiled_block := others[1]
 	var used: Array[Vector2i] = [spoiled_block]
 	var calm := CalmAreas.of(map, used, day, target)
 	t.check(calm.besides() == park, "the swing day sets the swing's park aside")
@@ -910,7 +929,7 @@ func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) ->
 	var target_walk: Dictionary = walks["target"]
 	var spoiled_walk: Dictionary = walks["spoiled"]
 	for key: Vector3i in clean_walk:
-		if cutting == null and not target_walk.has(key) and not spoiled_walk.has(key):
+		if not target_walk.has(key) and not spoiled_walk.has(key):
 			var street: StreetNetwork.Segment = clean_walk[key]
 			cutting = EventPlan.new(Shipped.rows().by_id(_CUTTING_BODY),
 					map.tile_rect_to_world(street.tile_rect()).get_center())
