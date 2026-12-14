@@ -4,7 +4,7 @@ Run `tools/run.sh --recipe scene-recipes/fire-truck.json` and walk west along th
 
 The question a run answers: does it look like the clip when you walk past it, and does it read from a distance as the building that is on fire? Four things the clip did not show are the builder's picks, each easy to turn round: a fire escape hangs in front of the flames; the columns of a public building's entrance do not burn; a building two tiles wide has no fire on its roof; and a tall window is found burnt tall on the next day, where it used to be found shorter.
 
-On a phone, look at a wide burning building in particular: the fire covers up to twice the area of the old one or more, smoke most of it, and nothing here was run on a phone. If the game stutters there, the smoke is thinned first.
+On a phone, look at a wide burning building in particular: the fire covers about two to three times the area of the old one, smoke half of it or more, and nothing here was run on a phone. If the game stutters there, the smoke is thinned first.
 
 ![Day 3, the new fire](../evidence/crisp-toad-fire-in-game-2026-12-14/clip-day-3.webp)
 
