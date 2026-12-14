@@ -169,10 +169,10 @@ const BURST_MAIN_SPLASH_PERIOD := 0.5
 
 # ---------------------------------------------------------- eight-view families ---
 # Every family below shares the crowd walker's own convention (`docs/GRAPHICS.md`, "the crowd
-# walkers"; `WalkerLook.VIEW_BY_SECTOR`): N back, NE/NW back_diagonal, E/W side, SE/SW
+# walkers"; `WalkerFigure.VIEW_BY_SECTOR`): N back, NE/NW back_diagonal, E/W side, SE/SW
 # front_diagonal, S front, the three west sectors mirroring their east-authored partner about the
-# feet anchor (`EightDirection.is_mirrored()`). `EIGHT_VIEW_BY_SECTOR` is that same table, copied
-# rather than shared — an event and a walker have no common base to hang one array on — and
+# feet anchor (`EightDirection.is_mirrored()`). `EIGHT_VIEW_BY_SECTOR` is a
+# table of its own — an event and a walker have no common base to hang one array on — and
 # `EventLook.select_view()` below is `WalkerLook.picture()`'s own shape applied generally: one
 # held sector per instance, since only one `Look` is ever live on a given instance.
 const EIGHT_VIEW_BY_SECTOR: Array[String] = [
@@ -931,8 +931,8 @@ const GUARD_GRIPPING_BY_VIEW_B := {
 	"front_diagonal": "checkpoints/guard_gripping_front_diagonal_b",
 	"back_diagonal": "checkpoints/guard_gripping_back_diagonal_b",
 }
-## **The passer-by a man holds** (`art/events/held_passer_by_*`), on the crowd walker's own canvas (18x38,
-## feet at the bottom-centre): the walker's coat in a `body` layer in its tintable white and greys, which is
+## **The passer-by a man holds** (`art/events/held_passer_by_*`), on an 18x38 canvas, feet at
+## the bottom-centre: the walker's coat in a `body` layer in its tintable white and greys, which is
 ## drawn multiplied by the taken walker's coat (`EventInstance.held_coat()`) as a walker's is, and an
 ## untinted `trim` layer above it. Pulled off balance and backward, so each file is named for the way the
 ## pair travels and shows the passer-by facing against it; the `_B` tables are the frame with the feet

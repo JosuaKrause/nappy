@@ -2465,11 +2465,11 @@ is loud, and the reason a park is quiet.
   afterwards, so nobody appears standing on the mountain, the forest or the water and walks in.
   **No room past the edge is not the same guarantee as room for the picture on the near side of
   it.** A centre sitting exactly on the line is legal by that check alone while the drawn body still
-  reaches past it — a walker's own canvas rises the whole of its height to the north of its centre
-  and nothing at all to the south, since `Sprites.draw_standing` anchors it bottom-centred with
-  nothing below. `CrowdAgent._entry_picture_clearance` (the crowd member's answer to `LaneMover`'s, from its look's
-  `entry_clearance()`) reads the real texture sizes and the anchor
-  arithmetic its look's `draw_body()` uses to say how far this kind's own picture reaches past its coordinate,
+  reaches past it — a walker's own picture rises the whole of its height to the north of its centre
+  and a striding shoe at most to the south. `CrowdAgent._entry_picture_clearance` (the crowd member's answer to `LaneMover`'s, from its look's
+  `entry_clearance()`) says how far this kind's own picture reaches past its coordinate (a car's from the
+  real texture sizes and its look's anchor arithmetic, a walker's as `WalkerLook.HEIGHT` and
+  `WalkerLook.HALF_WIDTH`),
   and `_entry_band_fits`, the final placement clamp, and the morning's own `setup()` all ask for that
   much room before accepting a spot, wherever `entry_room()` grants nothing past the edge.
   **And the same room is what lets a car arrive by the tunnel or the bridge.** The crowd's box is
@@ -2506,8 +2506,8 @@ is loud, and the reason a park is quiet.
 - **And an about-face commits to its new heading for a stride.** The decision to turn round is
   re-taken from scratch on the very next frame, so a body with a seal at each end of the ground it
   is on would otherwise reverse on *every* frame — at sixty frames a second that is not pacing, it
-  is a body facing two ways at once. A stride is each kind's own: the walker's gait is half a turn
-  of its own phase, about 35px, and a car's is its own length, so the commitment is about half a
+  is a body facing two ways at once. A stride is each kind's own: a walker's is
+  about 35px (`WalkerStrategy.STRIDE`), and a car's is its own length, so the commitment is about half a
   second on foot and a third of one on the road. While it is being walked off the agent keeps going
   the way it turned, and the step that would carry it into the seal is refused the way any illegal
   step is.

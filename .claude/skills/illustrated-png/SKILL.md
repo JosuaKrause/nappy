@@ -11,10 +11,12 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   improvise. **A picture rendered from a Blender model needs none and is made here** ("Rendered from
   a model").
 - **A conversion waits until the player finds a use for one** (inbox #927 in tiny-lark). Since
-  then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak).
+  then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the
+  crowd's pedestrian (inbox #2197 in bouncy-hedgehog).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
-- **PNG-first is a bounded exception the player authorizes family by family**: three hold it.
+- **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
+  the crowd's pedestrians, rendered from a model, have no SVG either.
 - **The presentation is chosen by the bake, not by the running game.**
 - **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
   "Structure").
@@ -40,7 +42,8 @@ and review the SVG before generating its PNG; do not create an SVG after the fac
 a PNG-only asset. Keep the SVG as the editable source of subject and functional placement. Record
 the source/derivative pair in the family's evidence manifest, including UI and identity assets.
 A conversion waits until the player finds a use for one (inbox #927 in tiny-lark). Since then they
-have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak).
+have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the crowd's
+pedestrian (inbox #2197 in bouncy-hedgehog).
 Raw generator outputs belong with generation evidence, not in the runtime asset catalogue.
 
 **The pelican cyclist is never converted.** `art/events/pelican_cyclist*.svg` stays SVG by the
@@ -102,10 +105,17 @@ whichever bake wrote its pages. Both use the same drawing and animation code.
 A script, run by Blender with no window
 (`blender --background --factory-startup --python <script> -- <args>`), builds the model and renders
 it. The script, the settings and the commands are kept in the family's evidence folder, and the
-crowd car's is the example: `docs/evidence/tiny-badger-blender-car-parts-2026-12-13/`.
+crowd car's is the example: `docs/evidence/tiny-badger-blender-car-parts-2026-12-13/`, and for
+somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
 
 - **The SVG still says the canvas, the ground row and the split into parts**; the render fits them,
-  and no offset in the code moves for it.
+  and no offset in the code moves for it. **Where the model does not fit that canvas**, as a striding
+  pedestrian does not fit a standing one's, the family is a direct PNG one: a folder of its own below
+  `art/illustrated/`, one canvas for all its pictures, the smallest that holds every pose, its
+  ground point and its offset stated once in the code that draws it, and the drawing it takes the place
+  of deleted with its membership lines (`art/illustrated/crowd-walkers/`). Whatever read the old
+  picture's size to decide something gets that number as a constant of its own first, so the canvas
+  decides nothing.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
   of color steps and their colors, with no soft light and no finer detail. The art style stays as it
   is, and the model under it is what gets better (inbox #2201 in bouncy-hedgehog).
@@ -147,3 +157,6 @@ that every generated image is correct.
 - **How a picture is rendered from a model** ("Rendered from a model": a script with no window, kept
   in the evidence folder, the parts cut from one whole picture) is the builder's, open to the
   player's correction. The player asked for the car itself (inbox #2195 in sandy-yak).
+- **A model that does not fit its SVG's canvas becomes a direct PNG family and its SVG is deleted**
+  ("Rendered from a model") is the builder's, open to the player's correction. The player asked for the
+  pedestrian itself (inbox #2197 in bouncy-hedgehog).

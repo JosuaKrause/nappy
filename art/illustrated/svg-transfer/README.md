@@ -32,9 +32,10 @@ The carrying mother's current redraw is documented in
 overhead bollard cap and rooftop equipment use the source mappings and extraction recipe in
 `docs/evidence/comic-city-props-2026-09-12/`.
 
-SVG-first authoring followed by style transfer is the approved workflow. Every PNG asset needs
+SVG-first authoring followed by style transfer is the approved workflow. Every PNG asset here needs
 a corresponding SVG authored and reviewed first. A conversion waits until the player finds a use
-for one. Since that rule they have asked for the crowd's car, which is in the game, in `crowd/`. Its
+for one. Since that rule they have asked for the crowd's car, which is in the game, in `crowd/`, and for the crowd's
+pedestrian, which has no SVG and is beside this tree in `crowd-walkers/`. The car's
 parts are rendered from a Blender model by a script and not made by an image generator:
 `docs/evidence/tiny-badger-blender-car-parts-2026-12-13/` holds the script, the settings and the
 commands.

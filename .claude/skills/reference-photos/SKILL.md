@@ -16,6 +16,10 @@ description: How a real-world photo or video gets into the repo as drawing refer
 - **Import first, then write about it**, by the name it is committed under (woolly-walrus #516).
 - **Never commit a file there is no right to redistribute, or a recognisable person who did not
   agree to it.**
+- **Look at every file at the size it is committed, and cover each face and each license plate
+  that could be recognized before it is committed** (inbox #2211 in woolly-yak): the person who
+  sends the photos neither sorts nor crops them, and "What must not be committed at all" says
+  what counts and that a cover is no bigger than the thing.
 - **A partial run is a failure**: read the script's output.
 - **An agent's sparse worktree leaves both folders out**: a new file there is committed with
   `git add --sparse <path>`.
@@ -152,3 +156,36 @@ Something scraped off the web is not, whatever the pass above does to it.
 **A recognisable person who did not agree to it.** The stripping pass removes the metadata, not
 the face. If the useful part of the picture is a posture, a fold of cloth or a piece of street
 furniture, that is what to keep in frame.
+
+**A face or a license plate that could be recognized, uncovered** (inbox #2211 in woolly-yak).
+Whoever imports a file, an agent included, looks at every picture at the size it is committed
+(zoomed on anything that might hold a face or a plate) and at every stretch of a video that shows
+people or cars, then covers what could be recognized, before the commit. The person who sends the
+photos does not sort or crop them. What counts:
+
+- **A face is covered when somebody who knows the person would know it in the committed file**,
+  however far off the camera stood, and whoever it is: a bystander's as much as the subject's. **A
+  face seen from as far off as the street photos, or from high above, is not one** and gets no
+  cover (inbox #2211 in woolly-yak).
+- **A plate is covered when its characters can be read or guessed.** One that is a smear a few
+  pixels wide needs nothing; a doubtful plate is covered, since a cover costs a rectangle and a leak
+  cannot be taken back.
+- **A telephone number on a sign is covered like a plate.** That is proposed, not asked for: the
+  builder's addition, since a number names a person as a face does.
+- **An address is covered where the player asks for it**, with the lettering that names the same
+  building; a street sign, or the address of a construction site, stays (inbox #2211 in
+  woolly-yak).
+
+**The cover is no bigger than the thing it covers** (inbox #2211 in woolly-yak): the face and not
+the head, the plate and not the car, the number and not the sign. A walk filmed for its movement is
+worth nothing with the shoulders and the arms under the cover. A crop that leaves a person out is as
+good as a cover.
+
+**The cover is `tools/reference.sh --cover`**, in the pixels of the committed file, never a
+soft blur (a blur can be sharpened): the rectangle is averaged down to a few flat blocks and the
+original pixels under it are gone, and the tool keeps no copy beside it. A video's cover has a
+start and an end time and may move between two places, so a head that walks is covered by several
+one after the other, down to one for each frame where it turns; the video is then checked on stills
+of every frame, since a cover that lags the head by a step shows a face. A file already in the
+folder is covered in place and is re-encoded, so all of its covers go into one run, on the version
+that has none. The git history of a file covered later still holds the uncovered one.

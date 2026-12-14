@@ -3,9 +3,10 @@ extends RefCounted
 ##
 ## `tests/test_stroller.gd` already pins the selector's own boundary/hold behaviour through the
 ## rig that used to own it; this suite pins the same behaviour through the shared class directly,
-## plus the walker-specific wiring: which sector a heading selects, that body and trim
-## can never disagree about which view they are, that a stopped walker keeps its last facing, and
-## that a fresh placement's own heading clears whatever was drawn before in one step.
+## plus the walker-specific wiring: which sector a heading selects, that a stopped walker keeps its
+## last facing and stands, that each walker keeps one walk, and that a fresh placement's own heading
+## clears whatever was drawn before in one step. The pictures and the frame the ground comes to are
+## `tests/test_walker_figure.gd`'s.
 
 ## The speed of a clear heading handed to the selector directly: well above any idle threshold.
 const SPEED := 90.0
@@ -41,14 +42,11 @@ func run(t: TestRunner) -> void:
 	_test_selector_wrap_boundary_holds(t)
 	_test_selector_idle_threshold_retains(t)
 	_test_walker_headings_select_the_expected_view(t)
-	_test_body_and_trim_can_never_disagree(t)
 	_test_a_stopped_walker_keeps_its_view(t)
 	_test_a_fresh_heading_clears_the_previous_hold_in_one_step(t)
-	_test_advancing_the_gait_tracks_distance_not_time(t)
-	_test_a_moving_walker_alternates_gait_frames(t)
-	_test_a_stopped_walker_holds_gait_frame_a(t)
-	_test_walker_gait_b_tables_agree_with_a(t)
-	_test_walker_gait_b_tables_cover_every_sector(t)
+	_test_a_moving_walker_steps_by_the_ground_it_covers(t)
+	_test_a_stopped_walker_stands_with_both_feet_down(t)
+	await _test_each_walker_keeps_one_of_two_walks(t)
 	await _test_a_placed_walkers_shadow_is_drawn_once(t)
 	_rig.release_atlas()
 
@@ -118,9 +116,8 @@ func _walker_facing(t: TestRunner, sector: int) -> CrowdAgent:
 static func _drawn_sector(look: WalkerLook, agent: CrowdAgent) -> int:
 	return look.picture(agent.velocity()).x
 
-## The gait frame `look` draws `agent` in now, the picture's third term the same way: 1 for feet
-## passing, 0 for the rest pose, the frame `WalkerLook.draw_body()` picks its tables by.
-static func _drawn_gait_frame(look: WalkerLook, agent: CrowdAgent) -> int:
+## The frame `look` draws `agent` in now, the picture's third term the same way.
+static func _drawn_frame(look: WalkerLook, agent: CrowdAgent) -> int:
 	return look.picture(agent.velocity()).z
 
 func _test_walker_headings_select_the_expected_view(t: TestRunner) -> void:
@@ -136,28 +133,6 @@ func _test_walker_headings_select_the_expected_view(t: TestRunner) -> void:
 		t.check(frame == sector,
 				"heading %d degrees selects sector %d (got %d)" % [sector * 45, sector, frame])
 		agent.free()
-
-## `AgentLook.draw_body()` looks the view up once and indexes both dictionaries with it, but this pins the
-## invariant structurally too: nothing can add a body without its trim, or the two would be able
-## to draw two different walkers' worth of coat and hands. And it pins the tint split at the same
-## time: body and trim have to be two distinct baked regions, or tinting the body (`AgentLook.draw_body()`'s
-## own `colour` argument) would tint the trim drawn over it as well.
-func _test_body_and_trim_can_never_disagree(t: TestRunner) -> void:
-	var body_views := WalkerLook.BODY_BY_VIEW.keys()
-	var trim_views := WalkerLook.TRIM_BY_VIEW.keys()
-	t.check(body_views.size() == trim_views.size(), "the walker family has as many trim views as body views")
-	for view: String in body_views:
-		t.check(WalkerLook.TRIM_BY_VIEW.has(view),
-				"every body view %s has a matching trim view" % view)
-		var body_region := StringName(WalkerLook.BODY_BY_VIEW[view])
-		var trim_region := StringName(WalkerLook.TRIM_BY_VIEW[view])
-		t.check(AtlasTable.baked().has_region(body_region) and AtlasTable.baked().has_region(trim_region),
-				"both regions for %s are actually baked" % view)
-		t.check(body_region != trim_region,
-				"body and trim for %s are two separate regions, so tinting one leaves the other" % view)
-	for sector in range(8):
-		t.check(body_views.has(WalkerLook.VIEW_BY_SECTOR[sector]),
-				"sector %d names a view the tables actually carry" % sector)
 
 ## A give-way, a queue or a halt all reach the walker the same way: `WalkerStrategy._yield_factor()` zeroing
 ## `LaneMover.velocity()` while it has already arrived at its lane centre, which is exactly the "at rest"
@@ -218,102 +193,68 @@ func _test_a_fresh_heading_clears_the_previous_hold_in_one_step(t: TestRunner) -
 			% _drawn_sector(look, agent))
 	agent.free()
 
-# ---------------------------------------------------------------------- gait ---
-# `WalkerLook.advance()` and the gait frame it draws, the walker's own two-frame stride —
-# `Stroller._walk_phase`/`_draw_mother()`'s pattern, extended to the crowd (M108, "every living
-# thing that moves has a stride"). The stride phase is internal: it is reached by walking the look
-# a distance (`advance()` adds `distance * GAIT_RATE`) and read as the frame drawn. The frame is
-# feet passing on the two quarter-turns `(0, PI/2)` and `(PI, 3*PI/2)` of a full `TAU` cycle and the
-# rest pose on the other two.
+# ---------------------------------------------------------------------- walk ---
 
-## Restarts the look and walks it the distance whose stride phase is `phase`, in one tick.
-func _stride_to(look: WalkerLook, phase: float) -> void:
-	look.restart()
-	look.advance(Vector2.RIGHT * phase / WalkerLook.GAIT_RATE, 1.0)
-
-## A placed walker has a nonzero `LaneMover.velocity()` — the same "moving by default" shape
-## `_test_walker_headings_select_the_expected_view()` relies on. The stride is advanced with an
-## injected `delta`: this checks the arithmetic of one tick, which the crowd's tick hands the look
-## (`WalkerLook.advance()`).
-func _test_advancing_the_gait_tracks_distance_not_time(t: TestRunner) -> void:
+func _test_a_moving_walker_steps_by_the_ground_it_covers(t: TestRunner) -> void:
 	var agent := _walker(t, Vector2.RIGHT)
 	if agent == null:
 		return
 	var look := ViewRig.walker_look(agent)
-	look.restart()
-	look.advance(Vector2.RIGHT * (PI / 4.0) / WalkerLook.GAIT_RATE, 1.0)
-	t.check(_drawn_gait_frame(look, agent) == 1,
-			"a walker that covered ground has moved on in its stride")
-
-	# The same ground in two ticks of different lengths is the same stride: distance, not time.
-	var other := WalkerLook.new(agent)
-	other.restart()
-	var step := Vector2.RIGHT * (PI / 4.0) / WalkerLook.GAIT_RATE
-	other.advance(step, 0.25)
-	other.advance(step, 0.75)
-	_stride_to(look, PI / 4.0)
-	t.check(_drawn_gait_frame(other, agent) == _drawn_gait_frame(look, agent),
-			"the same ground in two ticks lands where one tick of it does")
-
-	_stride_to(look, PI / 4.0)
-	look.advance(Vector2.ZERO, 1.0)
-	t.check(_drawn_gait_frame(look, agent) == 1,
-			"a walker covering no distance advances no stride at all")
+	var figure := WalkerFigure.new()
+	var agreed := true
+	var shown := {}
+	for tick in 60:
+		# A pace that changes from tick to tick, as a walker's does.
+		var pace := 20.0 + 7.0 * float(tick % 9)
+		look.advance(Vector2.RIGHT * pace, 0.1)
+		figure.cover(pace * 0.1)
+		agreed = agreed and _drawn_frame(look, agent) == figure.walking_frame()
+		shown[_drawn_frame(look, agent)] = true
+	t.check(agreed, "a moving walker draws the frame its ground has come to")
+	t.check(shown.size() == WalkerFigure.FRAMES, "and goes through the whole walk (%d)" % shown.size())
 	agent.free()
 
-func _test_a_moving_walker_alternates_gait_frames(t: TestRunner) -> void:
+## The same give-way, queue or halt that holds the view (`_test_a_stopped_walker_keeps_its_view()`)
+## puts both feet down, whatever the stride was doing.
+func _test_a_stopped_walker_stands_with_both_feet_down(t: TestRunner) -> void:
 	var agent := _walker(t, Vector2.RIGHT)
 	if agent == null:
 		return
 	var look := ViewRig.walker_look(agent)
-	_stride_to(look, 0.0)
-	t.check(_drawn_gait_frame(look, agent) == 0, "phase zero draws the rest pose")
-	_stride_to(look, PI / 4.0)
-	t.check(_drawn_gait_frame(look, agent) == 1, "a quarter into the cycle draws feet passing")
-	_stride_to(look, 3.0 * PI / 4.0)
-	t.check(_drawn_gait_frame(look, agent) == 0, "past the half turn it returns to the rest pose")
-	_stride_to(look, 5.0 * PI / 4.0)
-	t.check(_drawn_gait_frame(look, agent) == 1, "the second half of the cycle passes feet again")
-	agent.free()
-
-## The same give-way/queue/halt zeroing `_test_a_stopped_walker_keeps_its_view()` already reaches
-## the view hold with also reaches the gait: `velocity()` is `heading() * _speed * WalkerStrategy._yield_factor()`,
-## so a walker yielding reads zero regardless of the stride it was at.
-func _test_a_stopped_walker_holds_gait_frame_a(t: TestRunner) -> void:
-	var agent := _walker(t, Vector2.RIGHT)
-	if agent == null:
-		return
-	var look := ViewRig.walker_look(agent)
-	_stride_to(look, PI / 4.0)
-	t.check(_drawn_gait_frame(look, agent) == 1, "moving, this phase draws frame b (sanity check)")
 	_stop(agent)
-	t.check(_drawn_gait_frame(look, agent) == 0,
-			"a yielding walker holds frame a regardless of its own stride phase")
+	var stands := true
+	for eighth in WalkerFigure.FRAMES:
+		look.advance(Vector2.RIGHT * WalkerFigure.CYCLE / WalkerFigure.FRAMES, 1.0)
+		stands = stands and _drawn_frame(look, agent) == WalkerFigure.STANDING
+	t.check(stands, "a stopped walker stands, wherever in its stride it stopped")
 	agent.free()
 
-## `AgentLook.draw_body()`'s walker branch picks `WalkerLook.BODY_BY_VIEW_B`/`TRIM_BY_VIEW_B` together off
-## one `stepping` boolean, so the two tables have to carry exactly the same five views the ordinary
-## frame-a tables do, the same invariant `_test_body_and_trim_can_never_disagree()` pins for frame a.
-func _test_walker_gait_b_tables_agree_with_a(t: TestRunner) -> void:
-	var body_views_b := WalkerLook.BODY_BY_VIEW_B.keys()
-	var trim_views_b := WalkerLook.TRIM_BY_VIEW_B.keys()
-	t.check(body_views_b.size() == WalkerLook.BODY_BY_VIEW.size()
-			and trim_views_b.size() == WalkerLook.TRIM_BY_VIEW.size(),
-			"the walker's gait-b family covers every view the gait-a family does")
-	for view: String in WalkerLook.BODY_BY_VIEW.keys():
-		t.check(WalkerLook.BODY_BY_VIEW_B.has(view),
-				"view %s has a gait-b body to match its gait-a body" % view)
-		t.check(WalkerLook.TRIM_BY_VIEW_B.has(view),
-				"view %s has a gait-b trim to match its gait-a trim" % view)
-		t.check(AtlasTable.baked().has_region(StringName(WalkerLook.BODY_BY_VIEW_B[view]))
-				and AtlasTable.baked().has_region(StringName(WalkerLook.TRIM_BY_VIEW_B[view])),
-				"both gait-b regions for %s are actually baked" % view)
-
-func _test_walker_gait_b_tables_cover_every_sector(t: TestRunner) -> void:
-	for sector in range(8):
-		var view: String = WalkerLook.VIEW_BY_SECTOR[sector]
-		t.check(WalkerLook.BODY_BY_VIEW_B.has(view) and WalkerLook.TRIM_BY_VIEW_B.has(view),
-				"sector %d's view %s has a gait-b body and trim too" % [sector, view])
+## Read off what a placed walker in the tree asks its library for. Both walks turn up among the
+## placements, and a walker that has gone on for more than a cycle still walks the one it had.
+func _test_each_walker_keeps_one_of_two_walks(t: TestRunner) -> void:
+	var recording := RecordingAtlas.new()
+	recording.acquire(Crowd.ATLAS_GROUP)
+	var walks := {}
+	var kept := true
+	for seed_value in range(1, 25):
+		var agent := _rig.rolled(CrowdAgent.Kind.WALKER, seed_value)
+		agent.use_atlas(recording)
+		t.add_child(agent)
+		var own := {}
+		for step in 10:
+			agent.advance_the_picture(0.15)
+			agent.queue_redraw()
+			await t.get_tree().process_frame
+			for name in recording.pictures_asked():
+				for walk in WalkerFigure.WALKS:
+					if String(name).contains(walk):
+						own[walk] = true
+		kept = kept and own.size() == 1
+		walks.merge(own)
+		agent.free()
+	recording.release(Crowd.ATLAS_GROUP)
+	t.check(kept, "a walker walks one walk from frame to frame")
+	t.check(walks.size() == WalkerFigure.WALKS.size(), "and both are in the crowd (%s)" % [walks.keys()])
 
 ## **A placed walker casts its shadow, once.** Placed the way the game places it
 ## (`CrowdAgent.setup()`, so it has a shape) and put in the tree over a library that records what it
