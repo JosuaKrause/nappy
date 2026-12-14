@@ -13,7 +13,7 @@ run. The pictures of him carrying the baby are not modelled, and the player has 
 
 - `head-and-arms.png`: his face, hair and arms. Today's and, under it, the new one are the game's pictures ten
   times as large, in hard pixels. The last row is the model's render, finer than anything the game draws.
-- `head-angles.png`: his head turned down by 11, 18, 22, 26 and 30 degrees, in the game's pictures only.
+- `head-angles.png`: his head turned down by 11, 18, 22, 26, 28 and 30 degrees, in the game's pictures only.
 - `standing.png`: him and the stroller standing in the eight directions, in the same three rows, and at the
   size on screen.
 - `both-parents.png`: the modelled mother and the modelled father with the one stroller, as the game would
@@ -38,7 +38,7 @@ script's file names.
 ## Making it again
 
 Source revision: today's pictures, the pedestrians and the paving are the ones at
-`0094068b7ecba344832edbb54f8a546fa33e4be5`; the scripts are the ones beside this file and in the mother's
+`ab654b62a7cbc0bae16d46036b1e0bc38e0e1ad0`; the scripts are the ones beside this file and in the mother's
 folder, reachable through `refs/pull/2225/head`. Blender 5.2.5 LTS, with no window. From the repository root,
 with `$SCRATCH` a fresh folder:
 
@@ -47,13 +47,13 @@ HERS=docs/evidence/golden-magpie-blender-mother-2026-12-13
 HERE=docs/evidence/golden-magpie-blender-father-2026-12-14
 blender --background --factory-startup --python-exit-code 1 --python $HERS/mother.py -- --out "$SCRATCH/her" --gait stand
 blender --background --factory-startup --python-exit-code 1 --python $HERE/father.py -- --out "$SCRATCH/renders"
-for ANGLE in 11 18 22 26 30; do
+for ANGLE in 11 18 22 28 30; do
   blender --background --factory-startup --python-exit-code 1 --python $HERE/father.py -- --out "$SCRATCH/angles/$ANGLE" --gait stand --head-down $ANGLE
 done
-uv run python $HERE/show.py --renders "$SCRATCH/renders" --her "$SCRATCH/her" --angles "$SCRATCH/angles" --out "$SCRATCH/pictures"
+uv run python $HERE/show.py --renders "$SCRATCH/renders" --her "$SCRATCH/her" --angles "$SCRATCH"/angles/* --out "$SCRATCH/pictures"
 ```
 
-Two runs into empty folders write the same bytes. `father.py` takes the options of `mother.py` and `--head-down`.
+Two runs into empty folders write the same bytes. `father.py` takes the options of `mother.py`.
 `street.png` also reads the pictures of the modelled car from their evidence folder (`--evidence` says where that is).
 
 ## What the player has said of these pictures, and how the model answers
@@ -71,7 +71,7 @@ Two runs into empty folders write the same bytes. `father.py` takes the options 
   59 to 69 running.
 - 1.7 walking cycles a second in every direction, and "she looks at the baby in the stroller -- use that for
   her head angle" (inbox #2214 in woolly-lemur): both said of her, and the same for him. His head is turned
-  down 26 degrees, of the 34 to 36 to the baby's face, and his eyes do the rest.
+  down 26 degrees, of the 34 to 35 to the baby's face, and his eyes do the rest.
 - No ears from behind (inbox #2221 in sandy-ibis, said of the pedestrian): from straight behind he has hair and
   neck alone.
 - A mirrored picture may not work for a model (inbox #2222 in sandy-ibis): his hair is swept to one side and
@@ -106,16 +106,19 @@ his jaw as he runs, so the jaw is left out. What is his own:
 - **The nose stands out further in profile**, and from the front and the diagonals it has a pixel of shade. The
   mouth shows from the front alone, and the neck is darker than the jaw, which sets the chin off.
 
-**His head is turned down 26 degrees**, the steepest of the five angles in `head-angles.png` at which his face
-reads. The baby's face is about 35 degrees under his eyes. At 11 he plainly looks over the stroller. At 18 and
-22 everything reads, and he still looks ahead more than down. At 26 he looks into the stroller from the side,
-the front and the diagonals, and eyes, brows and nose read in the walk and in the run. At 30 the collar comes
-up to his nose in the diagonals, and he stands a pixel lower from the front than from behind. His hair and the
-height of his head are fitted to 26, so in the sheet he is a pixel higher at some of the other angles.
+**His head is turned down 26 degrees**, the steepest of the six angles in `head-angles.png` at which his face
+reads and he stays as high as today's father from every side. The baby's face is about 34 degrees under his
+eyes, which do the rest, and the mother's head is turned down 28. At 11 he plainly looks over the stroller. At
+18 and 22 everything reads, and he still looks ahead more than down. At 26 he looks into the stroller from the
+side, the front and the diagonals, and eyes, brows and nose read in the walk and in the run. At 28 the face
+still reads, but from the front he is a pixel lower than from behind, and hair that makes up for it gives him a
+pointed head. At 30 the collar comes up to his nose in the diagonals. His hair and the height of his head are
+fitted to 26, so at some of the other angles he is a pixel higher or lower in the sheet.
 
 Tried and not kept: more hair standing up over the forehead, as today's has, which makes him a pixel higher
 from behind than from the front; a nose shade two pixels high, which reads as a beard with the mouth under it; a
-mouth in the diagonals, which the collar cuts; and ears that stand out, which show from behind.
+mouth in the diagonals, which the collar cuts; a small chin, which leaves a bowed face a wedge with the nose at
+its point; and ears that stand out, which show from behind.
 
 **What still does not read:** from the front nose and mouth are two tones and no shapes, and his hair has a
 rounder and higher crown than today's, whose front stands up, because the camera looks down on a bowed head.
@@ -160,8 +163,8 @@ Each as a share of his height, measured on today's picture / on this model's ren
 | | Side | Front diagonal | Front | Back diagonal | Back |
 |---|---|---|---|---|---|
 | Head, down to the collar | 0.20 / 0.24 | 0.22 / 0.25 | 0.24 / 0.25 | 0.20 / 0.23 | 0.20 / 0.24 |
-| Shoulders | behind the arm | 0.29 / 0.29 | 0.33 / 0.32 | 0.27 / 0.27 | 0.29 / 0.32 |
-| Overshirt, collar to hem | 0.38 / 0.37 | 0.38 / 0.36 | 0.33 / 0.34 | 0.40 / 0.38 | 0.40 / 0.38 |
+| Shoulders | behind the arm | 0.29 / 0.30 | 0.33 / 0.32 | 0.27 / 0.27 | 0.29 / 0.32 |
+| Overshirt, collar to hem | 0.38 / 0.37 | 0.38 / 0.35 | 0.33 / 0.34 | 0.40 / 0.38 | 0.40 / 0.38 |
 | Hem | 0.22 / 0.21 | 0.24 / 0.24 | 0.24 / 0.25 | 0.22 / 0.24 | 0.24 / 0.25 |
 | Both legs at the knee | 0.11 / 0.11 | 0.16 / 0.17 | 0.16 / 0.19 | 0.13 / 0.17 | 0.18 / 0.19 |
 | Both legs at the ankle | 0.11 / 0.15 | 0.16 / 0.17 | 0.16 / 0.17 | 0.13 / 0.16 | 0.16 / 0.18 |

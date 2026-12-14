@@ -7,9 +7,8 @@ Run by Blender, with no window and nothing installed beside it:
 It runs `mother.py` of the folder beside this one with his measures and his figure in the place of hers: the
 stroller, the camera, the light, the lines, the skeleton's rules and every check are the same code, so the
 two parents cannot drift apart. `father_figure.py` has his shapes. His steps are hers, read from her tables,
-with the few numbers of `STEPS` changed. The options are her script's, and one more, `--head-down DEGREES`,
-which turns his head down by another angle than his own. The files' names are hers too: a picture of him is
-`mother_<gait>_<view>_<n>` there.
+with the few numbers of `STEPS` changed. The options are her script's, and so are the files' names: a
+picture of him is `mother_<gait>_<view>_<n>` there.
 """
 
 import sys
@@ -40,7 +39,8 @@ MEASURES = {
     "UPPER_ARM": 6.8,
     "FORE_ARM": 7.35,
     "GRIP_APART": 4.3,
-    "HEAD_DOWN": 26.0,  # the steepest of the angles tried at which the face reads in both gaits
+    # Steeper, his collar comes up to his nose in the diagonals or he is lower from the front than from behind.
+    "HEAD_DOWN": 26.0,
 }
 CANVAS = {
     "side": ((36, 46), (18, 44)),
@@ -74,11 +74,7 @@ def replace(module, values):
 
 
 if __name__ == "__main__":
-    if "--head-down" in sys.argv:  # his alone, to try an angle: her script does not know it
-        at = sys.argv.index("--head-down")
-        MEASURES["HEAD_DOWN"] = float(sys.argv[at + 1])
-        del sys.argv[at : at + 2]
-        # Less bowed he can be a pixel higher than the canvas of the angle that was taken.
+    if "--head-down" in sys.argv:  # at another angle than his own he can be a pixel higher than his canvas
         CANVAS = {view: ((wide, high + 1), (x, y + 1)) for view, ((wide, high), (x, y)) in CANVAS.items()}
     replace(figure, father_figure.SHAPES | {"MOTHER": father_figure.FATHER, "surfaces": father_figure.surfaces})
     replace(mother, MEASURES | {"HER_CANVAS": CANVAS, "Gait": Gait, "__doc__": __doc__})

@@ -306,7 +306,7 @@ def face_laid():
     nose = 2.35 * np.exp(-(((heights + 0.6) / 0.75) ** 2)) + 0.95 * np.exp(-(((heights - 0.45) / 0.75) ** 2))
     rest[..., 0] += middle * (nose + 0.22 * np.exp(-(((heights + 2.2) / 0.4) ** 2)))[:, None]
     broad = np.exp(-((rest[..., 1] / 2.0) ** 2)) * (np.cos(ROUND) > 0.0)
-    rest[..., 0] += broad * (0.1 * np.exp(-(((heights - 1.5) / 0.5) ** 2)) + 0.3 * np.exp(-(((heights + 3.7) / 0.5) ** 2)))[:, None]
+    rest[..., 0] += broad * (0.1 * np.exp(-(((heights - 1.5) / 0.5) ** 2)) + 0.9 * np.exp(-(((heights + 3.4) / 0.7) ** 2)))[:, None]
     return lambda stance: moved(rest + HEAD, stance["head"])
 
 
@@ -330,11 +330,11 @@ def marks(dress):
     """The features of his face, each on whole pixels of the game's picture: see `figure.Mark`."""
     made = []
     for name, side in (("R", -1.0), ("L", 1.0)):
-        eye = {"at": tuple(EYE_AT * (1.0, side, 1.0)), "way": (0.8, 0.6 * side, 0.4), "least": 0.0}
+        eye = {"at": tuple(EYE_AT * (1.0, side, 1.0)), "way": (0.8, 0.6 * side, 0.0), "least": 0.0}
         made.append(Mark(f"eye.{name}", figure.EYE, below=0.0, **eye))
         made.append(Mark(f"brow.{name}", "8a5a42", below=-0.95, fills=(1.6, 0.75), hangs=0.15, **eye))
     nose = Mark("nose", "d89565", (3.6, -0.4, -0.6), below=1.0)
-    mouth = Mark("mouth", "96553f", (3.4, 0.0, -2.2), below=1.9, wide=2, way=(0.8, 0.0, 0.6), least=0.8, fills=(0.9, 0.55))
+    mouth = Mark("mouth", "96553f", (3.4, 0.0, -2.2), below=1.9, wide=2, least=0.8, fills=(0.9, 0.55))
     return [*made, nose, mouth]
 
 

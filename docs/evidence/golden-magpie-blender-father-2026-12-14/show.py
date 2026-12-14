@@ -1,9 +1,9 @@
 """Reduces the modelled father to the game's size and shows him moving beside today's, and standing beside the mother.
 
-    uv run python show.py --renders DIR --her DIR --angles DIR --out DIR
+    uv run python show.py --renders DIR --her DIR --angles DIR... --out DIR
 
 Run from the repository root. `--renders` holds what `father.py` wrote, `--her` what `mother.py` wrote
-(standing is enough), `--angles` a folder for each angle of his head that was tried, named by its degrees. The
+(standing is enough), `--angles` the same of him standing with his head at other angles. The
 reduction, the sheets and the clips are `compose.py`'s, of the mother's folder beside this one; here are
 today's pictures of him, the words about him, the sheet of the two parents and his proportions.
 """
@@ -56,21 +56,6 @@ def standing_sheets(out, today, modelled, mother):
     rows = (("Mother", mother, game), ("Father", modelled, game), ("Mother's render", mother, render), ("Father's render", modelled, render))
     note = "First the game's pictures, 5 times as large, then the model's renders, finer than the game ever shows. Last, on screen."
     compose.stacked(out / "both-parents.png", "The two parents modelled, with the same stroller", note, rows, shown, 5, (("Mother", mother), ("Father", modelled)))
-
-
-def angles_sheet(path, today, folder):
-    """His head turned down by each angle that was tried, a row an angle, under today's: the game's pictures only."""
-    tried = sorted(int(each.name) for each in folder.iterdir())
-    rows = [("Today", today, compose.in_the_game)]
-    rows += [(f"{angle} degrees", compose.Modelled(folder / str(angle), f"{angle}"), compose.in_the_game) for angle in tried]
-    pieces = {"east": ((58, 30), (12, 48)), "south-east": ((34, 30), (12, 48)), "south": ((28, 30), (14, 48)), "south-west": ((34, 30), (22, 48)), "west": ((58, 30), (46, 48))}
-    note = f"The game's pictures, 8 times as large. Taken: {father_angle()} degrees."
-    compose.stacked(path, "How far his head is turned down to the baby", note, rows, pieces, 8)
-
-
-def father_angle():
-    """The angle `father.py` turns his head by: it runs in Blender alone, so it is read and not imported."""
-    return next(round(float(line.split(":")[1].split(",")[0])) for line in (HERE / "father.py").read_text().splitlines() if '"HEAD_DOWN":' in line)
 
 
 def check_faces(modelled):
@@ -153,7 +138,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--renders", type=Path, required=True, help="the folder father.py wrote to")
     parser.add_argument("--her", type=Path, required=True, help="the folder mother.py wrote to")
-    parser.add_argument("--angles", type=Path, required=True, help="the folder with one of father.py's folders an angle of his head")
+    parser.add_argument("--angles", type=Path, nargs="+", required=True, help="renders of him standing with his head at other angles (father.py --head-down)")
     parser.add_argument("--evidence", type=Path, default=HERE.parent, help="where the folder of the modelled car is")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--only", choices=["standing", "stills"], help="only him standing, or only the pictures that do not move")
@@ -163,7 +148,8 @@ def main():
     compose.writer = writer
     today, modelled = Today(), compose.Modelled(options.renders)
     standing_sheets(out, today, modelled, compose.Modelled(options.her, "Mother"))
-    angles_sheet(out / "head-angles.png", today, options.angles)
+    tried = sorted([modelled, *(compose.Modelled(folder) for folder in options.angles)], key=lambda each: each.report["head down"])
+    compose.angles_sheet(out / "head-angles.png", today, tried)
     proportions(out, (today, modelled))
     check_faces(modelled)
     if options.only == "standing":
