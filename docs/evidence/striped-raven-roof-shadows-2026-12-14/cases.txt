@@ -3,6 +3,7 @@ west-edge      water_tank at cell (0, 2) of the lot [P: (24, 6), S: (4, 8)], 2 r
 neighbor       water_tank at cell (0, 15) of the lot [P: (20, 62), S: (8, 22)], 5 rows of wall
 south-edge     water_tank at cell (4, 1) of the lot [P: (48, 62), S: (8, 8)], 2 rows of wall
 chimneys       [P: (90, 34), S: (22, 8)]
+home           [P: (76, 76), S: (8, 6)], 4 rows of wall
 kind-service_bulkhead service_bulkhead at cell (4, 2) of the lot [P: (6, 6), S: (8, 8)], 2 rows of wall
 kind-vent_stack vent_stack at cell (2, 2) of the lot [P: (76, 62), S: (4, 8)], 1 rows of wall
 kind-skylight_long skylight_long at cell (5, 3) of the lot [P: (146, 118), S: (8, 8)], 3 rows of wall
