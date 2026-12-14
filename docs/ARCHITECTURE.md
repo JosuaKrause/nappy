@@ -899,7 +899,7 @@ tools/
   shot.sh                 render the game to a PNG
   telemetry.sh            show a run log; stats.sh aggregates them
   clip.sh / clip.py       convert an animation burst to an MP4 beside its frames
-  reference.sh / reference.py  bring a photo or video into docs/reference/, shrunk and stripped
+  reference.sh / reference.py  bring a photo or video into docs/reference/, shrunk, stripped, faces and plates covered
   remove-checkerboard.py  extract painted pixels from a checkerboard-background PNG
   export-web.sh           headless Web export into build/web/ -- release by default, or `debug`
   serve-web.sh            export-web.sh debug, then serve build/web/ over plain HTTP and print the URL
