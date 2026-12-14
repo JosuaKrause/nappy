@@ -14,8 +14,8 @@ extends RefCounted
 ##
 ## "Unsafe" below means the agent's own centre is legal by every existing bounds check
 ## (`CityMap.in_bounds`, the invariant `tests/crowd_rig.gd`'s `_test_nobody_enters_across_a_
-## plain_edge` already holds) while its picture — read off the same texture sizes and anchor
-## arithmetic `AgentLook.draw_body()` draws from, in `_picture_clearance()` below — still
+## plain_edge` already holds) while its picture — as far as `_picture_clearance()` below counts it,
+## which is what the game's own placement counts — still
 ## reaches past the true edge, which is exactly what none of those checks can see because they all
 ## ask about the centre.
 
@@ -135,12 +135,11 @@ func _diagnose_day_start(t: TestRunner, map: CityMap) -> void:
 		city.free()
 
 ## How far this kind's own drawn picture reaches, along the given axis, past whichever coordinate
-## `_along()` reports — read off the real texture sizes and the same anchor arithmetic
-## `AgentLook.draw_body()`/`CarLook.body_anchor()` use, not a guessed number, because "the picture"
-## means exactly what gets put on screen. A walker draws bottom-anchored at its own position
-## (`Sprites.draw_standing` called with `Vector2.ZERO`), so its whole canvas height rises to the
-## north of it and nothing at all to the south; its width is split evenly either side. A car's
-## canvas is anchored south of its own position by `CarLook.body_anchor()`'s own reach, so both the
+## `_along()` reports. A walker's reach is what `WalkerLook` counts it as, `HEIGHT` (38px) along a
+## vertical lane and `HALF_WIDTH` (9px) along a horizontal one: the body and the head, which rise
+## north of its position. A striding shoe lands up to 7px south of it, inside the same 38px. A car's is
+## read off the real texture sizes and the anchor arithmetic of `CarLook.body_anchor()`: its
+## canvas is anchored south of its own position by that anchor's reach, so both the
 ## north and south overhang are real and unequal; the larger one is kept so one number covers
 ## either edge of the axis without asking which edge this call is about. Only the cardinal (`front`,
 ## `side`) views are asked, since a fresh entry never lands mid-turn.

@@ -24,8 +24,8 @@ var _colour := Color.WHITE
 func clothing_colour() -> Color:
 	return _colour
 
-## The world rect its picture fills: it stands on its position and rises north of it, reaching half
-## its width either side (`WalkerLook.entry_clearance()`).
+## The world rect its picture is counted as filling: from its position north, and half its width
+## either side (`WalkerLook.entry_clearance()`). A striding shoe lands up to 7px south of it.
 func picture_box() -> Rect2:
 	var half_width := _look.entry_clearance(false)
 	var height := _look.entry_clearance(true)
