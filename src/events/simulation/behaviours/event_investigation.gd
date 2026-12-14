@@ -135,8 +135,8 @@ func runs_its_route() -> bool:
 
 ## **Whether any part of a car's body stands in a junction box**: a tile under its spine inside the
 ## crossing street's whole corridor as well as its own (`WorldMap.junction_box_at()`). It never
-## stops there: nothing stands in a box it cannot leave, and the crossing traffic cannot see a
-## patrol car's body to wait for it (sunny-finch). False for anything that does not drive.
+## stops there: nothing stands in a box it cannot leave, and the crowd's cars on the crossing
+## street stop short of a standing event car, so a car standing there holds that street up (sunny-finch). False for anything that does not drive.
 func _stands_in_a_junction() -> bool:
 	if not _row.drives() or _row.ground_shape() == null:
 		return false

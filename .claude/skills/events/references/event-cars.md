@@ -19,7 +19,7 @@ rather than stands.
 This file owns the event car's give-way rule; the **crowd-traffic** skill points here. An event car
 gives way short of a zebra she is waiting at off the main road, and at a red light, so the zebra
 stays the safe way over, and **never inside a junction box**: for a zebra beyond the box it holds at
-the box's entry line, since the crossing traffic cannot see its body. **Decide that before the nose
+the box's entry line, since a car standing there holds up the crossing street: the crowd's cars stop short of a standing event car in their lane (`CarStrategy.road_before_a_figure()`). **Decide that before the nose
 reaches the box**, from the box's own sight and wherever she waits along that zebra: a car that
 looks for the far zebra through the zebra's own sight circle (`Tuning.CAR_ZEBRA_SIGHT`) sees her
 standing out on its second tile only once its nose is in the box, counts itself committed, and
