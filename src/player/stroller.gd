@@ -5,7 +5,8 @@ extends CharacterBody2D
 ## `position` is the parent's feet on the ground plane; everything is drawn upward from
 ## there so that y-sorting against buildings and props matches where the player actually stands.
 ## The pram is drawn ahead of them at the place the view that is drawn has for it
-## (`PushingFigure`), so that both hands are on its bar in every view.
+## (`PushingFigure`), so that both hands are on its bar in every view, or on its hood going south,
+## where it is drawn without the bar.
 ##
 ## Pushing, the two are the pictures rendered from their models (`PushingFigure`); carrying the baby,
 ## the parent is the authored carrying set below.

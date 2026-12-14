@@ -10,10 +10,11 @@ extends RefCounted
 ## **A picture is the ground covered, never the time**, as it is for the crowd's walkers
 ## (`WalkerFigure`): a parent who is slowed steps slower, and one who is stopped stands.
 ##
-## The stroller in these pictures is one solid thing that turns with the parent, both hands on its bar
-## in every one of them. The bar is in the hands only where the two pictures show the same way and the
-## stroller stands at that way's own place, so the way they are drawn, and never the angle the parent
-## is turning through, is what every answer here is asked by.
+## The stroller in these pictures is one solid thing that turns with the parent, both hands where its
+## bar is in every one of them: going south the bar is left out and they rest on the hood. The hands
+## and the bar meet only where the two pictures show the same way and the stroller stands at that way's
+## own place, so the way they are drawn, and never the angle the parent is turning through, is what
+## every answer here is asked by.
 
 ## The share of her walking speed up to which a parent is drawn standing.
 const STANDS_UP_TO := 0.05

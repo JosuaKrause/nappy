@@ -4,7 +4,8 @@ Evidence for the queue entry golden-magpie and its record golden-magpie-leafy-ll
 `art/illustrated/mother/`, `father/` and `stroller/` are made, and the game before and after it draws them.
 
 **Claim.** The run's parent pushes the stroller as the models show them, standing, walking and running in all eight
-directions, with both hands on the bar through a turn as well, and nothing but the pictures changed: each pair of
+directions, with both hands on the bar through a turn as well, or on the hood going south, where there is no bar, and
+nothing but the pictures changed: each pair of
 runs puts the parent, the people and the cars in the same places. **Limits.** The clips are recordings of scripted
 runs on one street, at a fixed 60 pictures a second, and say nothing about speed. No phone was measured. The parents
 carrying the baby are not modelled. The player has not judged the run.
