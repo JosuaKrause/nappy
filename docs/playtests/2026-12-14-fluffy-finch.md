@@ -85,3 +85,33 @@
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
    Graffiti on the walls of buildings and on the posters, a little of it, in the later days, as a sign of the resistance. It appears, or grows, with how far the player has come with the resistance's tasks; a player who does none of them sees a city with none or less. "Maybe" is said of that condition. "On buildings and posters" is read as sprayed on both the walls and the posters that hang on them.
+
+## #2268
+
+1. **Context** (the assistant's):
+
+   Said in the chat of graffiti on buildings and posters as a sign of the resistance (inbox #2259). What was suggested, as shown to the player:
+
+   > **Buildings and posters:** I like tying it to the resistance. The city would show how far you've come without a list of tasks anywhere. I'd start with none, then add a few tags for each task you complete, so someone who never helps sees clean walls.
+
+   And later:
+
+   > **Graffiti:** whether it depends on the player's progress stays a "maybe", as you said. My idea of adding a few tags per completed task is marked as only a suggestion.
+
+2. **The note.**
+
+   > graffiti should progress how you suggested
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The "maybe" of #2259 is decided: none at the start, a few tags more for each task of the resistance the player completes, none for a player who never helps. Said of the buildings and posters; whether the sprayed delivery truck of #2258 follows the same rule is not said.
+
+4. **Context** (the assistant's):
+
+   The answer to this question in the chat:
+
+   > One thing you haven't said: **should the sprayed delivery truck follow the same rule?** I'd say yes, so clean trucks turn into sprayed ones as the resistance grows, and walls and trucks tell the same story. I'll go with that unless you'd rather have it tied to the day.
+
+5. **The player's words.**
+
+   > yes the truck should follow the same rule

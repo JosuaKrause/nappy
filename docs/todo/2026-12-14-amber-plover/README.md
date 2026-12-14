@@ -1,13 +1,15 @@
 priority: later
 
-# amber-plover — Maybe graffiti on buildings and posters later in the game, a sign of the resistance · filed 2026-12-14
+# amber-plover — Graffiti on buildings and posters grows with the resistance's tasks · filed 2026-12-14
 
 **The player's words** (the playtest file is `docs/playtests/2026-12-14-fluffy-finch.md`), said right after the idea of a clean and a sprayed delivery truck (the entry quiet-bunny, the repair vans and the clean and sprayed delivery truck), direct quote: "that gives me another idea we could also sparingly put grafiti on buildings and posters later in the game (as another indication of resistance -- maybe only if the player progresses since otherwise the resistance movement is not as strong / organized)" (inbox #2259 in fluffy-finch).
 
+**The player decided the "maybe"**, in the chat after the suggestion of none at the start and a few tags more for each task completed (so a player who never helps sees clean walls), direct quote: "graffiti should progress how you suggested" (inbox #2268 in fluffy-finch).
+
 **Read as:**
 - A little graffiti on the walls of buildings and on the posters, in the later days, as a sign that the resistance is there.
-- It appears, or grows, with how far the player has come with the resistance's tasks; a player who does none of them sees a city with none or less. The player's "maybe" is said of that condition and stays a maybe: whether it is conditional at all is theirs to say, and so is whether the walls show it with no progress.
-- "On buildings and posters" is read as sprayed on both the walls and the posters that hang on them.
+- It grows with the resistance: none at the start, a few tags more for each task of the resistance the player completes, none for a player who never helps. "On buildings and posters" is read as sprayed on both the walls and the posters that hang on them.
+- Not said, and open: how many tags a task adds, where they go, what they look like, and from which day.
 (The assistant's reading, not the player's words.)
 
 **Context.** What the records already hold, which this builds on and does not replace:
@@ -18,4 +20,4 @@ priority: later
 **Items.**
 1. [graffiti-on-the-walls-and-posters-later-in-the-game.md](graffiti-on-the-walls-and-posters-later-in-the-game.md).
 
-**Proposed, not asked for:** the band `later` (none was named; the Blender models' entries are `next`); and that it is the orchestrator's pick, open to the player's overturn, that there is none at the start of the game and a few tags more for each task the player has done, so a player who never helps sees clean walls. The player's own words are only "sparingly", "later in the game" and the "maybe only if the player progresses".
+**Proposed, not asked for:** the band `later` (none was named; the Blender models' entries are `next`).
