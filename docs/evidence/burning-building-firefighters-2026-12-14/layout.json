@@ -1,0 +1,14 @@
+{
+ "what this is": "Where everybody stands round the parked truck, in pixels of the game from the truck's middle, east and south. The truck heads west at the curb; the house's front is 80 north of its middle and the curb 16 north. The truck stops in the middle of a tile and a window is in the middle of its tile, so the window the water reaches is four tiles west of it.",
+ "men": {
+  "lead": {"at": [-78, -33], "pose": "lead", "facing": "north-west"},
+  "second": {"at": [-46, -19], "pose": "second", "facing": "north-west"},
+  "standing": {"at": [8, -27], "pose": "standing", "facing": "north"},
+  "pacing": {"at": [[46, -25], [130, -25]], "pose": "hook", "facing": "east"}
+ },
+ "hose": {
+  "what this is": "The hose on the ground from the second man's hands to the truck's side: east, south, and the height of its underside.",
+  "points": [[-36.1, -11.3, 0], [-35.5, -3, 0], [-44, 6, 0], [-61, 10.5, 0], [-76, 5, 0], [-76, -4, 0], [-62, -6.5, 0.6], [-48, -1, 1.8], [-38, 8.5, 2], [-25, 16, 0.4], [-9, 17.2, 0], [0, 15.5, 2], [2, 13.6, 10]]
+ },
+ "water": {"window": [-128, -158]}
+}
