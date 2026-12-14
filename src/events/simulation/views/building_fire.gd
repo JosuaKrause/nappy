@@ -74,7 +74,7 @@ class Piece extends RefCounted:
 
 	func _init(loop: StringName, at: Vector2, starts_at: int) -> void:
 		_loop = loop
-		_rect = Rect2(at - LOOPS[loop], EventPictures.native_size(BuildingFire.picture(loop, 0)))
+		_rect = Rect2(at - LOOPS[loop], EventPictures.native_size(BuildingFire._picture_of(loop, 0)))
 		_starts_at = starts_at
 
 	## Which loop it is, one of `LOOPS`.
@@ -87,7 +87,7 @@ class Piece extends RefCounted:
 
 	## The picture it shows `step` pictures into the fire.
 	func picture_at(step: int) -> String:
-		return BuildingFire.picture(_loop, step + _starts_at)
+		return BuildingFire._picture_of(_loop, step + _starts_at)
 
 ## One part of a stretch of smoke that is drawn at once: the part of the strip laid into `rect()`
 ## that is inside `outline()`, at `shares()` of its own strength at each corner, so that the ends of
@@ -119,7 +119,7 @@ class Smoke extends RefCounted:
 
 	## The picture it shows `step` pictures into the fire.
 	func picture_at(step: int) -> String:
-		return BuildingFire.picture(&"smoke", floori(step / 2.0) + _starts_at)
+		return BuildingFire._picture_of(&"smoke", floori(step / 2.0) + _starts_at)
 
 var _smoke: Array[Smoke] = []
 var _pieces: Array[Piece] = []
@@ -166,7 +166,7 @@ static func step_at(age: float) -> int:
 	return floori(age * PICTURES_A_SECOND)
 
 ## The name picture `frame` of a loop is baked under, counted round the loop.
-static func picture(loop: StringName, frame: int) -> String:
+static func _picture_of(loop: StringName, frame: int) -> String:
 	return "%s%s_%d" % [_FOLDER, loop, posmod(frame, FRAMES)]
 
 # ------------------------------------------------------------------- the windows ---
@@ -281,7 +281,7 @@ static func _sides_of(first: float, last: float, hole_x: float) -> Array[Vector2
 ## into the strip: cut where the strip begins again, and where an end begins to fade. The cuts of an
 ## end lean with the smoke; the part's own west edge is upright.
 func _lay_a_part(west: float, east: float, turn: float, foot: float, starts_at: int) -> void:
-	var size := EventPictures.native_size(picture(&"smoke", 0))
+	var size := EventPictures.native_size(_picture_of(&"smoke", 0))
 	var top := foot - LOOPS[&"smoke"].y
 	var bottom := top + size.y
 	var fade := minf(_FADE, (east - west) * 0.5)

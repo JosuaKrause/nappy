@@ -129,6 +129,9 @@ src/
 	block_layout.gd       one block's carves, also fixed at generation
 	city_state.gd         run-scoped: how far along each arc the run has got
 	building.gd           one lot, assembled from 32px facade and roof tiles
+	building_facade.gd    where a building's front has its wall, windows, entrance, shops and roof
+	                      equipment (`BuildingFacade`), a value the building answers of itself and
+	                      the city's fronts answer for the sidewalk before it
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -456,7 +459,8 @@ src/
 	                         its row, how it stands on its street (`BodyStance`), where she is and
 	                         its gate's boom state, asked by its event and told what happens to it
 	  event_surroundings.gd what every live event of a world is set up in (`EventSurroundings`): its
-	                         map and navigator, where she is, the world it is drawn in, its drawer,
+	                         map and navigator, where she is, the world it is drawn in, the building
+	                         fronts round it, its drawer,
 	                         the drawn view its looks are gated by, its timing sink, its trace, its
 	                         atlas, the car's lights and where a protest points; built once where the
 	                         world is (`SimulationBuilder`), handed to the manager as it is made and
@@ -489,6 +493,9 @@ src/
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
 	                         which a pursuer's look builds from the event and the drawer it is handed;
+	                         the pieces of a building's fire are `BuildingFire`'s
+	                         (`views/building_fire.gd`), made by the fire's look from the front the
+	                         event stands before (`EventInstance.facade_behind()`);
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings
@@ -864,6 +871,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
   illustrated/long-shadows/  the shadows its pedestrians and cars cast, rendered from the same models
+  illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them

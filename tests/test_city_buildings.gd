@@ -601,7 +601,7 @@ func _check_the_facade(t: TestRunner, building: Building, front: FrontReads, see
 			standing_out.append(entry.picture)
 			var overlay := facade.standing_out()[standing_out.size() - 1] \
 					if standing_out.size() <= facade.standing_out().size() else null
-			t.check(overlay != null and overlay.picture() == entry.picture
+			t.check(overlay != null and overlay.shows() == entry.picture
 					and overlay.foot() == entry.foot - foot, "%s %s where it stands" % [said, entry.picture])
 	t.check(standing_out.size() == facade.standing_out().size(), "%s nothing else standing out" % said)
 	var drawn: Array[int] = []

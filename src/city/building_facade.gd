@@ -24,8 +24,8 @@ class Overlay extends RefCounted:
 		_picture = picture
 		_foot = foot
 
-	## Its region of the `buildings` atlas group.
-	func picture() -> StringName:
+	## The picture it is, a region of the `buildings` atlas group.
+	func shows() -> StringName:
 		return _picture
 
 	## Where the middle of its bottom edge stands, from the front's `foot()`.

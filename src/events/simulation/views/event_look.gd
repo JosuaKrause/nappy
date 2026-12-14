@@ -92,7 +92,7 @@ var _picture := Vector4i(-1, 0, 0, 0)
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, which is why the key
 ## below names every time-varying thing `draw()` and `draw_body()` read rather than a plausible
-## subset, and why `_picture_never_settles()` stands beside it for the three cases whose picture is
+## subset, and why `_picture_never_settles()` stands beside it for the few cases whose picture is
 ## a continuous function of the clock and could not be named by a key at all.
 ##
 ## The key is stored on every drawn frame whether or not it asked for a draw, so the *transition out of*

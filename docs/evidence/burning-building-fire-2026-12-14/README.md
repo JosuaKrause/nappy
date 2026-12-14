@@ -7,7 +7,8 @@ pass showed two ways, A and B. The player's answer to it (#2283): "the fire look
 wall has a hard edge at the tile boundary", "maybe let it fade out faster", "also one flame type is not moving at all?",
 and on the cost: "as long as it still looks that good I'm fine with it", "can we premerge some things?". The second pass
 answers these, and the player's word on its clip, `clip-2.webp`, is a yes: "fir looks good. (the animation one)" (#2293).
-Nothing here is in the game, in `art/` or on an atlas page.
+The loops of the merged way are in the game: `merged.py` writes them, and they are `art/illustrated/burning-building/`
+byte for byte. Nothing else here is.
 
 **Claim.** The second pass has a light with no step at a tile or a floor, fire that moves in every window, and layers put
 together beforehand that look close to how they do apart, on fronts of every width. A front eight tiles wide and three high is 25 pictures where it was 55, the
@@ -271,6 +272,6 @@ is no larger than the steps inside the loop for the flames, and within 2 percent
 
 ## Not tried
 
-- The fire in a run of the game, at dusk, on a phone, or with a caret near it.
+- The fire on a phone. In a run of the game it is in `docs/evidence/@@SLUG@@/`.
 - A fire escape before the flames, a front partly covered by another building, the industrial door.
 - The stairwell fire of the last night, which draws the same flame picture as today's street fire and would stay as it is.

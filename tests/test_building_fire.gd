@@ -64,14 +64,26 @@ static func _place(piece: BuildingFire.Piece) -> Vector2:
 	return piece.rect().position + BuildingFire.LOOPS[piece.loop()]
 
 func _test_every_picture_is_on_the_page_and_a_loop_keeps_one_size(t: TestRunner) -> void:
-	for loop: StringName in BuildingFire.LOOPS:
-		var size := EventPictures.native_size(BuildingFire.picture(loop, 0))
-		t.check(size.x > 0.0 and size.y > 0.0, "the loop %s has a size" % loop)
-		for frame in BuildingFire.FRAMES:
-			var name := StringName(BuildingFire.picture(loop, frame))
-			t.check(AtlasTable.baked().group_of(name) == EventPictures.ATLAS_GROUP,
+	var pieces: Array[BuildingFire.Piece] = []
+	for tall: bool in [false, true]:
+		pieces.append_array(BuildingFire.new(_front(8, 3, 5, 4, true, tall)).pieces())
+	var met := {}
+	var pictures := {}
+	for piece in pieces:
+		met[piece.loop()] = true
+		for step in BuildingFire.FRAMES:
+			var name := piece.picture_at(step)
+			pictures[name] = true
+			t.check(AtlasTable.baked().group_of(StringName(name)) == EventPictures.ATLAS_GROUP,
 					"%s is on the page the events are drawn from" % name)
-			t.check(EventPictures.native_size(String(name)) == size, "%s is as large as its loop" % name)
+			t.check(EventPictures.native_size(name) == piece.rect().size, "%s is as large as its loop" % name)
+	t.check(met.size() == BuildingFire.LOOPS.size() - 1, "every loop but the smoke's is met (%s)" % [met.keys()])
+	t.check(pictures.size() == met.size() * BuildingFire.FRAMES, "each loop has its %d pictures"
+			% BuildingFire.FRAMES)
+	for part in BuildingFire.new(_front(8, 3)).smoke():
+		for step in BuildingFire.FRAMES * 2:
+			t.check(EventPictures.native_size(part.picture_at(step)) == part.rect().size,
+					"%s is as large as its loop" % part.picture_at(step))
 
 ## The clip the player said yes to (`clip-2.webp`): eight columns, three floors, a door in the fifth. What
 ## burns in each of its windows is written out here from that clip's own script.
@@ -223,9 +235,10 @@ func _test_a_covered_column_parts_the_fire(t: TestRunner) -> void:
 ## two windows beside each other show the same one, and the smoke rolls at half the pace.
 func _test_the_loops_run_round_and_out_of_step(t: TestRunner) -> void:
 	t.check(BuildingFire.step_at(0.0) == 0 and BuildingFire.step_at(0.95) == 9, "ten pictures a second")
-	t.check(BuildingFire.picture(&"door", 8) == BuildingFire.picture(&"door", 0)
-			and BuildingFire.picture(&"door", 15) == BuildingFire.picture(&"door", 7), "round the loop")
 	var fire := BuildingFire.new(_front(WIDEST, 3))
+	var first := fire.pieces()[0]
+	t.check(first.picture_at(8) == first.picture_at(0) and first.picture_at(15) == first.picture_at(7)
+			and first.picture_at(1) != first.picture_at(0), "round the loop")
 	var windows := _pieces(fire, "window")
 	for i in windows.size() - 1:
 		if windows[i].rect().position.y != windows[i + 1].rect().position.y:

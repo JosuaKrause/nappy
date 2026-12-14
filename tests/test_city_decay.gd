@@ -247,7 +247,8 @@ func _test_a_burnt_building_shows_nothing_intact(t: TestRunner) -> void:
 		# layout, and the mock says what each was drawn with.
 		# Every cell above the ground floor, on a front that is not hers.
 		var window_cells := (building.wall_tiles() - 1) * building.columns()
-		var burnt_windows := drawn.count(Building.WINDOW_BURNT)
+		var burnt_windows := drawn.count(Building.WINDOW_BURNT) \
+				+ drawn.count(Building.WINDOW_TALL_BURNT)
 		t.check(window_cells > 0 and burnt_windows == window_cells,
 				"a burnt front is drawn with a burnt window in each of its %d window cells (%d)"
 				% [window_cells, burnt_windows])

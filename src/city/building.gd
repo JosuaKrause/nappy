@@ -138,14 +138,16 @@ const ENTRANCE_DOOR_INDUSTRIAL := &"buildings/entrance_door_industrial"
 ## `board_neighbor_window_at()`, the setter, its one caller in the game.
 const NEIGHBOR_WINDOW_SEALED := &"buildings/window_boarded_sealed"
 ## **A burnt building is drawn burnt, not only dark**: *"the *building* is what needs to be burnt"*
-## (olive-koala, statement 4). Under `Condition.BURNT` every window of every style is the burnt-out
-## one (black to the back of the room, glass in shards, soot over the lintel), an entrance door is
+## (olive-koala, statement 4). Under `Condition.BURNT` every window is the burnt-out
+## one (black to the back of the room, glass in shards, soot over the lintel), the tall one where the
+## building's windows are tall, an entrance door is
 ## the burnt doorway boarded shut, a storefront pair is the gutted shop, and the front parapet is
 ## the charred, broken coping — each in its intact picture's own canvas and registration, drawn
 ## where the intact one would be. The wall and roof keep their own tinted fills: the wall drained
 ## to ash (`Palette.burnt_wall()`) so the soot shows black on it, the roof blackened
 ## (`Palette.burnt()`).
 const WINDOW_BURNT := &"buildings/window_burnt"
+const WINDOW_TALL_BURNT := &"buildings/window_tall_burnt"
 const ENTRANCE_DOOR_BURNT := &"buildings/entrance_door_burnt"
 const STOREFRONT_BURNT := &"buildings/storefront_burnt"
 ## The charred parapet comes as two pictures broken in different places, drawn on alternate
@@ -1240,7 +1242,7 @@ func facade() -> BuildingFacade:
 func _standing_out_from(west: float) -> Array[BuildingFacade.Overlay]:
 	var found: Array[BuildingFacade.Overlay] = []
 	for balcony in _fire_escape_balconies():
-		found.append(BuildingFacade.Overlay.new(balcony.picture(),
+		found.append(BuildingFacade.Overlay.new(balcony.shows(),
 				balcony.foot() - Vector2(west, 0.0)))
 	if _portico_is_drawn():
 		found.append(BuildingFacade.Overlay.new(CIVIC_PORTICO, Vector2(-west, 0.0)))
@@ -1590,7 +1592,7 @@ func _civic_entrance_cols() -> Array[int]:
 ## any other.
 func window_texture(index: int) -> StringName:
 	if _condition == Condition.BURNT:
-		return WINDOW_BURNT
+		return WINDOW_TALL_BURNT if _window_style == _WindowStyle.TALL else WINDOW_BURNT
 	var style := _WindowStyle.SHUTTERED if _condition == Condition.BOARDED else _window_style
 	match style:
 		_WindowStyle.SHUTTERED:
@@ -1659,7 +1661,7 @@ func _fire_escape_texture(col: int, row: int) -> StringName:
 ## flights all face one direction, never alternating, on either escape.
 func _draw_fire_escape() -> void:
 	for balcony in _fire_escape_balconies():
-		_front_drawer.stand(self, balcony.picture(), balcony.foot())
+		_front_drawer.stand(self, balcony.shows(), balcony.foot())
 
 ## Every balcony `_draw_fire_escape()` draws, in its order, each foot in local space.
 func _fire_escape_balconies() -> Array[BuildingFacade.Overlay]:
