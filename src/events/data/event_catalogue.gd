@@ -985,10 +985,13 @@ func _cafe_tables() -> EventDef:
 ## Parked at the kerb, hazards going, half unloaded. Constant and stationary: the plain obstacle the
 ## route planning is practised on.
 ##
-## **A parked van belongs at the kerb**, and on a `ROAD` tile it is scenery twice over: it stands in
-## a traffic lane the crowd knows nothing about and drives straight through. At the kerb it is on
-## the sidewalk she is actually using and it takes it: `VEHICLE_BODY` is 22px, so 44px of van across
-## a 64px footway, and the answer is the other side of the street.
+## **A parked van belongs at the kerb**, since the thing it practises is her route, and her route is a
+## sidewalk. On a `ROAD` tile it would be a blockage for the cars, not for her: the crowd's cars
+## brake short of an event figure in their lane and turn round at one that has parked
+## (`CarStrategy._distance_to_a_figure()`), so a van in the carriageway would close a lane to traffic
+## and leave the sidewalk she walks untouched. At the kerb it is on the sidewalk she is actually using
+## and it takes it: `VEHICLE_BODY` is 22px, so 44px of van across a 64px footway, and the answer is
+## the other side of the street.
 ##
 ## **Silent**: static blockages should not raise excitement. Its whole job is standing in the way,
 ## and the body's reach (`obstructs_within()`) already prices that as a route cost. It is one of `SealPlanner`'s
@@ -1710,9 +1713,9 @@ func _cyclist() -> EventDef:
 ## interesting. Stationary, with the widest ordinary radius in act I, it is the act I answer to
 ## *what makes a whole area unusable without anything being wrong*.
 ##
-## At the kerb, for the same reason as the delivery van: a van parked in a traffic lane is a van the
-## crowd drives through, and an ice cream van is a thing children cross a road to reach rather than
-## a thing standing in one.
+## At the kerb, for the same reason as the delivery van: it is her sidewalk it has to stand on, and a
+## van parked in a traffic lane would be a blockage the crowd's cars turn round at. An ice cream van
+## is also a thing children cross a road to reach rather than a thing standing in one.
 ##
 ## **A wall by passability, unlike the van**: its field charges over 189px against the van's 22, so
 ## there is no lane of a sidewalk left free beside it and `EventScheduler.role_for` keeps it off
@@ -2003,7 +2006,8 @@ func _charging_dog() -> EventDef:
 ## **The patrol rung of the resistance's ladder.** Its hunt is `HuntSpec.pressing()`: with
 ## `RunState.resistance().progress()`, more of them and louder, and past
 ## `EventDef.HEAT_INVESTIGATES_LEVEL` it stops merely patrolling and starts investigating: it stops
-## on its road once she is close and a policeman gets out and pursues her
+## on its road once she is close and a man gets out and pursues her, a guardsman in play since it
+## investigates from day 9 at the earliest
 ## (`EventDef.investigates()`, `man_out_of()`), whose catch costs her and never ends the day by
 ## itself. The car never ends the day, whatever the heat, and never strikes her while it
 ## stands for him; the unmarked van is the rung that hunts.
@@ -2643,8 +2647,12 @@ var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 ## patrol car's one, the hunting raid's and unmarked van's two. `vehicle` is the row as it is sent, and
 ## the man is chosen from its live hunt (`EventDef.presses_by_its_men()`), so a vehicle that hunts
 ## under no heat is asked what it does and not what rung it stands on. He is the day's pursuer on foot
-## (`on_foot_on()`, a policeman through day 8, a guardsman from day 9), his own row, getting out at the
-## vehicle's door in her view (merry-stork; inbox #669 in coral-lark).
+## (`on_foot_on()`: the policeman row through day 8, the guardsman row from day 9), his own row, getting
+## out at the vehicle's door in her view (merry-stork; inbox #669 in coral-lark). **In play he is a
+## guardsman but for one man**: what a day sends is fixed at its dawn from the tasks done before it, and one
+## task counts a day from day 6, so the patrol car investigates (three tasks) from day 9 at the earliest and the
+## hunting vans hunt (four) from day 10; the policeman a vehicle lets out is the cold unmarked van's man on
+## day 8, who takes a passer-by and never her.
 ##
 ## **Out of a vehicle whose hunt presses (the patrol car), his catch is a stop, not the end of the day**
 ## (`PursuitSpec.stop_excitement()`, `OFFICER_STOP_EXCITEMENT`): when he reaches her he stops, his
