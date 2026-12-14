@@ -8,10 +8,11 @@ atlas page.
 **Claim.** One model gives every picture of the truck in eight directions, its body and its wheels apart, on today's
 length and width of ground and in today's paints. Heading east its outline is none of the moving van's, the two delivery
 vehicles', the fire truck's or the army truck's.
-**Limits.** `in-the-game.png` is six frames of the game, three of them with the new pictures put in the place of today's in a
-checkout that was thrown away; the shadow under the new truck there is today's two ovals. Every other scene is put
-together from the art and is not a run. How fast it is told apart while walking has not been tried, nor has anybody heard
-the beeper with it.
+**Limits.** `in-the-game.png` is six frames of the game, three of them with the new pictures put in the place of today's
+in a checkout that was thrown away; the shadow under the new truck there is today's two ovals, and the two frames where
+it heads west show the east picture mirrored by the game, with the fuel tank and the silencer where the model's own west
+picture has the batteries and the air tanks. Every other scene is put together from the art and is not a run. How fast
+it is told apart while walking has not been tried, nor has anybody heard the beeper with it.
 
 ## What today's drawing is, and what became of each mark
 
@@ -164,6 +165,9 @@ trucks are built in general, on the measures and in the paints of today's drawin
 - **Worse, or no better: in play its rear says nothing, as today's does not.** The wall hides it. What she sees is a cab that
   looks out at the street. Where the rear is in sight, as at the gates in `at-a-gate.png`, the lamps read.
 - Worse: the cream squares at the tail of the side are half as big, since the side is half as high.
+- **Worse: in play it shows two wheels, not three.** The rearmost one fills columns 5 to 16 of the picture's 62 and the wall
+  hides 15, so one or two columns of it are left, and it reads as a truck with two axles. Today's rearmost wheel shows by
+  nearly half.
 - Worse: the cab's window is smaller, and the wheels stand out less.
 - Worse: at dusk the box is the same blue-gray as the delivery vehicles'; the red cab tells it from them then.
 - Straight from the front and from behind the box and the boxy delivery truck's are alike in shape; neither is seen so in play.

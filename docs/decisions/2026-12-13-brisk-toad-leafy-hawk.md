@@ -8,8 +8,10 @@ One vehicle of the item `the-vehicles-of-the-events.md`: the heavy truck that st
 
 **What it showed.**
 - **The wall hides its rear in play.** The game puts this truck against side walls only and stands it in the middle of the tile beside the wall, so the last 15 of its 62 pixels, with both reversing lights, lie behind the building (fluffy-elk). Today's lights are never seen either, and no gap is left behind it to walk into: the circle that kills reaches out on the cab's side. That its rear should say "I am coming this way" is met by the model and not by where the game stands it. A gate in the wall, put together from the art and not built, shows the lights.
+- **In play it shows two wheels and not three.** The rearmost one fills columns 5 to 16 of 62, so the wall leaves one or two columns of it, and it reads as a truck with two axles. Today's rearmost wheel shows by nearly half.
+- The two new frames of the game that head west show the east picture mirrored, as the game does it, and so the tank and not the batteries.
 - It never moves, so there is no clip, and it is seen heading east or west only. Two pictures with their wheels and two shadows are 22 and 32 KiB, for today's 22 without shadows. The other six directions are made in case it ever turns.
-- Heading east it is 59 by 44 pixels where today's is 60 by 40, since the roofs show. From the ends and aslant it is 12 to 22 pixels higher than today's, whose views there are shorter than the truck its side shows.
+- Heading east it is 59 by 44 pixels where today's is 60 by 40, since the roofs show. From the ends and aslant it is 14 to 22 pixels higher than today's, whose views there are shorter than the truck its side shows.
 - The moving van and the army truck are compared as they are drawn today: their models were not on main.
 
 **Rejected.** Red and white bars on the rear: they read well, but today's drawing has none, they are the game's barriers' mark, and the wall would hide them. Three thick bars in the grille, which ran together into a plate. A paler disc in the wheels.
