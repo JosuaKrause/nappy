@@ -6,7 +6,7 @@ The player said of the modelled police car that it looks good, and that the ligh
 
 **What stays as it was.** Where the car drives and stops, its speed, its body, what it costs and its warning are the row's and read no picture. The one thing that read the picture's height is the box that says whether the car is in her view (the badge, the investigating car's stop, how far ahead it is sent): it is 46×26, the drawn car's, written down as a number, since the new canvas shows the roof and is taller.
 
-**Cost.** The events' page goes from 1290×792 to 970×1067 and the shadows' from 442×496 to 451×531, uncompressed about 52 KiB and 79 KiB more graphics memory.
+**Cost.** The events' page goes from 1290×792 to 970×1067 and the shadows' from 442×496 to 451×531, uncompressed about 52 KiB and 79 KiB more graphics memory. Loading the two pages and drawing the car take as long as before, within what a busy machine can tell (the evidence folder's table).
 
 **Rejected.**
 - Entries in the drawn vehicles' tables (`WHEELS_BY_LOOK`, a view table, a mirror per family): they know five views and a mirror, and a mirrored west swaps the blue and the red lamp.
