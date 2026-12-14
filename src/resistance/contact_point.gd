@@ -27,8 +27,8 @@ const REACH := 36.0
 ## The library is the city's, handed by the director (`atlas`); a contact nobody handed one makes
 ## its own.
 const ATLAS_GROUP := &"decoration"
-## The two prepared pictures a pickup draws from (`docs/GRAPHICS.md`, "M100 — Small, real, and
-## nobody's").
+## The two prepared pictures a pickup draws from (`docs/GRAPHICS.md`): a paper boat, and the same boat
+## with the line she adds under it.
 const MARK := &"props/chalk_mark"
 const MARK_TOUCHED := &"props/chalk_mark_touched"
 
@@ -230,8 +230,8 @@ func draws_a_mark() -> bool:
 ## The chalk mark itself — `chalk_mark.svg` untouched, `chalk_mark_touched.svg` once the task is
 ## done, drawn from the `decoration` atlas group exactly as prepared, centre-anchored on this
 ## node's own position. "A picture is an asset, never code": the mark is a prepared picture, and
-## the two pictures carry the 11px-radius circle and cross at the 32×32 scale, so its size and
-## its reading on the pavement come from the art.
+## the two pictures carry the paper boat at the 32×32 scale, the touched one with her line under it,
+## so its size and its reading on the alley's ground come from the art.
 func _draw_chalk() -> void:
 	var picture := MARK_TOUCHED if _is_done else MARK
 	var texture := _atlas.region(picture)

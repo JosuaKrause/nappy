@@ -424,7 +424,7 @@ func start_day(day: int, rng: RandomNumberGenerator, day_length: float) -> void:
 ## The day's start, timed under `FrameTiming.RESISTANCE`.
 func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> void:
 	_clear()
-	# The mark she read, if any, stands crossed through until the day ends (`_read_mark`) — here,
+	# The mark she read, if any, stands with her line under it until the day ends (`_read_mark`) — here,
 	# and not in `_clear()`, which a task expiring mid-day also runs.
 	if _read_mark and is_instance_valid(_read_mark):
 		_read_mark.queue_free()
@@ -681,7 +681,7 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 
 	# The contact this replaces is only ever the mark she has just read, activating the task right
 	# behind it in this same call (`start_day()` clears everything else first). It stays standing
-	# as `_read_mark`, crossed through, rather than being freed: the player, asked whether a read
+	# as `_read_mark`, her line under it, rather than being freed: the player, asked whether a read
 	# mark should vanish at once or stay, "Stays crossed, until the day ends". Anything else is
 	# freed.
 	if _contact and is_instance_valid(_contact):
@@ -3789,7 +3789,7 @@ func contact_position() -> Vector2:
 ## recipe's `mark`, `task` and `rider` (`SceneRecipeRuntime`), and a test that hands her touch to
 ## the contact. `contact()` is what she touches to complete the step on offer now (the mark, or the
 ## task a read mark unlocked; null with nothing on offer), `read_mark()` the mark she has read today,
-## standing crossed through until the day ends (null before she reads one), and `rider()` what the
+## standing with her line under it until the day ends (null before she reads one), and `rider()` what the
 ## task's contact rides on: the man shouting, the van, the neighbor, the roadblock or the burnt
 ## building (null for a mark, a task on a bare point, or none).
 func contact() -> ContactPoint:
