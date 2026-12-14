@@ -20,6 +20,12 @@ after: 2026-12-13-speckled-magpie
 - The handle "is shown in the south facing stroller when it should be hidden" (minty-hedgehog); its repair was approved, "stroller handle fix looks good!!!" (snowy-raven).
 - The mother carrying the baby is to be seen as the same woman who pushes the stroller (PLAYTEST-62).
 
+**What the player has said of the models shown to them** (inbox #2214 in woolly-lemur; built in the open pull request of the first item):
+- The rate of her steps, of three shown: "1.7 (b) looks good", which is 1.7 walking cycles a second in every direction.
+- "the model is still a bit goofy. the png version has this grace to it that is lacking". Read as: today's illustrated mother is what her model is built from, in posture, proportions and the cut of her coat.
+- "she's wearing a jeans -- maybe give some texture, too?", and "if it doesn't get too noisy in the rendered form".
+- "another detail of the play is that she looks at the baby in the stroller -- use that for her head angle".
+
 **What it replaces.** The pictures in the game today were approved by the player: the father's family (PLAYTEST-104), the pushing mother and the stroller with its repairs (PLAYTEST-65, snowy-raven), and the carrying mother, who has to be the same woman as the pushing one (PLAYTEST-62). The player's word to redo the player and the stroller opens all of them to a redraw; today's stay in the game until the player has approved the new ones in their place.
 
 **Items.**

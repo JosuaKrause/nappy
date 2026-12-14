@@ -1,9 +1,11 @@
 # Generating an illustrated PNG
 
-This is the generation procedure, and only a host with an image generator can run it: Codex has
-one (its imagegen skill) and Claude Code has none, so a Claude Code session that is asked for a new
-PNG says so and stops. Nothing is being converted for now either (`SKILL.md`). The sections below
-are the procedure as it stands for the host that can run it.
+This is the procedure for a PNG made by an image generator, and only a host with one can run it:
+Codex has one (its imagegen skill) and Claude Code has none, so a Claude Code session asked for a
+generated PNG says so and stops. **A PNG rendered from a Blender model by a committed script is not
+made this way and is Claude Code's to make** (`SKILL.md`, "Rendered from a model"). When a family is
+converted at all is `SKILL.md`'s too. The sections below are the procedure as it stands for the host
+that can run it.
 
 ## Reference authority
 
