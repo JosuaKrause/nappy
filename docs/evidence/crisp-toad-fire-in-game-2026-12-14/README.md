@@ -38,8 +38,9 @@ Areas are in screens, 1 being all the camera shows.
 | 8 wide, 5 high | 21 | 42 | 0.16 | 0.48 | |
 | 22 wide, 2 high | 57 | 42 | 0.39 | 0.72 | 0.50 |
 
-- **The atlas page** of the events is 1012 by 1485 pixels where it was 1290 by 792: 5,870 KiB of memory for 3,991, 47 percent
-  more. The 96 pictures are 1,396 KiB of it by themselves; the rest is the padding and the gaps the packing leaves.
+- **The atlas page** of the events is 1357 by 1449 pixels where it is 1190 by 1254 without the 96 pictures of the fire: 7,681
+  KiB of memory for 5,829, 32 percent more. Both are baked with the modelled policeman on the page. The pictures are 1,396 KiB of
+  it by themselves; the rest is the padding round each and the gaps the packing leaves.
 - **How often**: ten times a second, and at no time while the front is out of view.
 - **A frame in the scene of the widest front**, eight runs of nine seconds in turn, medians after the first two seconds, at
   1280 by 720 on a desktop with a load of about 50:

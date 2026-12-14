@@ -11,8 +11,8 @@
 - **The glow** round a flock that charges the meter stays behind every bird of it.
 - **The pigeons and the stroller move to the crowd's atlas page** (`assets/atlases/membership.json`), since a draw ends each time two neighbors in the order come from different pages. The parents stay on pages of their own: the player wanted no page that holds both, "since it's guaranteed to not use half of it" (PLAYTEST-109; the record M171, the groups and the moments a page may load).
 
-**A step back at low roofs, until the shader is there.** At a building one row high today's order has the flock in front, and by height most of that is right. Sorted at its own feet, every bird whose spot on the ground is behind the building's front goes behind the whole building, the high ones too. The buildings beside her home's notch are that low. Accepted for now (proposed, not asked for): the birds are harmless, and the shader puts it right.
+**A step back at low roofs, unless the shader is tried.** At a building one row high today's order has the flock in front, and by height most of that is right. Sorted at its own feet, every bird whose spot on the ground is behind the building's front goes behind the whole building, the high ones too. The buildings beside her home's notch are that low. Accepted for now (proposed, not asked for): the birds are harmless, and the shader, tried only if the cut of the car bothers the player, would put it right.
 
-**His arrow over the hood.** The arrow over somebody who chases her is never under the stroller (the pick in the entry's README).
+**The stroller over him, his arrow over the stroller.** Somebody who chases her from behind the stroller is partly hidden by its hood, and the arrow over him is never under it (inbox #2305 in round-penguin; the entry's README).
 
 **Measured on a phone before it is kept**: a frame on a crowded street with a flock in view, against the build before it. Draws are what the web build pays most for there (the record M124, the phone half), and no phone was measured in the trial.

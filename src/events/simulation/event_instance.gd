@@ -2175,6 +2175,10 @@ class Figure:
 	func is_gone() -> bool:
 		return _of.is_gone()
 
+	## Whether its warning has run and it is still in the world (`EventInstance.is_past_its_warning()`).
+	func is_past_its_warning() -> bool:
+		return _of.is_past_its_warning()
+
 	## Whether its field reaches `point` (`EventInstance.field_reaches()`).
 	func field_reaches(point: Vector2) -> bool:
 		return _of.field_reaches(point)
@@ -2483,6 +2487,10 @@ func pursues() -> bool:
 ## Whether it is the man a van lets out for a passer-by, whose errand is never her (`EventDef.is_after_a_passer_by()`).
 func is_after_a_passer_by() -> bool:
 	return _def.is_after_a_passer_by()
+
+## Whether this man is reaching her: charging and within his lunge of her (`EventPursuit.is_at_her()`).
+func is_at_her() -> bool:
+	return _composed.pursuit() != null and _composed.pursuit().is_at_her()
 
 ## Whether this man holds a passer-by he took (`EventGrab`): from the frame the crowd gives the walker up
 ## until he goes in at the van's door. He is drawn gripping them and they beside him

@@ -68,21 +68,18 @@ func _draw_fire_where_it_stands(canvas: CanvasItem) -> void:
 
 ## The five flames of a fire that burns where it stands are sized off the clock and never hold still; a
 ## fire on a front shows one picture after another and is drawn anew only for the next
-## (`_picture_key()`).
+## (`_step_in_key()`).
 ##
 ## Overrides EventLook._picture_never_settles.
 func _picture_never_settles() -> bool:
 	return _fire_on_a_front() == null or super()
 
-## A fire on a front adds which pictures of its loops it shows, in the key's `z`, where a walking
-## figure has its bob: a fire never walks.
+## Which pictures of its loops a fire on a front shows, for the key, in the place of a walking figure's
+## step: a fire never walks.
 ##
-## Overrides EventLook._picture_key.
-func _picture_key() -> Vector4i:
-	var key := super()
-	if _fire_on_a_front() != null:
-		key.z = BuildingFire.step_at(event.age())
-	return key
+## Overrides EventLook._step_in_key.
+func _step_in_key() -> int:
+	return BuildingFire.step_at(event.age()) if _fire_on_a_front() != null else super()
 
 ## Everything a fire on a front draws, which is far more than its own picture: the whole burning
 ## front, its ground floor and the smoke over it.
