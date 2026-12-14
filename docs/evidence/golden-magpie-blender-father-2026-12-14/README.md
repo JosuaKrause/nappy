@@ -136,6 +136,10 @@ are gone at the game's size.
 A cycle is two steps. Why no step closes the rest of the slide to the north and south is in the mother's
 README.
 
+**From the side the stroller's near wheels stand about 2 pixels under the row of his shoes**, as under the mother's:
+they are nearer than his feet to a camera that looks down. The player asked for the two on the same height
+(PLAYTEST-65).
+
 **His feet stay clear of the wheels.** In the picture from the side at least 2.05 pixels of ground show
 between his shoe and the stroller's rear wheel in every picture of both gaits, the lines taken off, and the
 script stops under 2. To the south and north he walks between the wheels, with about 0.9 pixels beside each

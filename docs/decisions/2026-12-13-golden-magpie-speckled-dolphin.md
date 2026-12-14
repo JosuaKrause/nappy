@@ -18,7 +18,7 @@ A trial like the mother's (the record golden-magpie), pull request #2225. Nothin
 
 **Measured.** 136 pictures of him pushing in place of 15, on a page of 382 by 610, 910 KiB in place of 158. He is drawn in all eight directions, since his hair is swept to one side. A standing foot slides up to 17px a step going north and south, as hers does.
 
-**Against an earlier word of the player's, and theirs to settle:** going south the bar and his hands show above the hood, as with the mother. With it, though no word is against it: going south-east and south-west the near wheel covers part of his front shoe, and his hair is rounder than today's, since the camera looks down on a bowed head.
+**Against an earlier word of the player's, and theirs to settle:** as with the mother (the record golden-magpie has the words), going south the bar and his hands show above the hood, and from the side the near wheels stand about 2px under the row of his shoes, where "the wheels of the stroller and the feet of the woman need to be on the same height" (PLAYTEST-65). With them, though no word is against it: going south-east and south-west the near wheel covers part of his front shoe, and his hair is rounder than today's, since the camera looks down on a bowed head.
 
 **Open to the player's overturn:** the angle, the brows, his place 1.1 pixels behind the middle of his ground, and the weight in his knee. The pictures of him carrying the baby are not modelled.
 
