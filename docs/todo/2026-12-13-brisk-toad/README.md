@@ -1,0 +1,19 @@
+priority: next
+after: 2026-12-13-tiny-badger
+
+# brisk-toad — Further models are built apart and shown together in one pull request · filed 2026-12-13
+
+**The player's words** (inbox #2209 in woolly-raven; the playtest file is `docs/playtests/2026-12-13-woolly-raven.md`), after judging a car, a pedestrian and the mother with her stroller each in a pull request of its own, direct quote: "For more conversions assemble then all together. They can get created in multiple prs but have one master pr where all new graphics are shown so I can look at everything and decide one by one directly". And on how a model is made, direct quote: "When modeling do a mix of going by the reference (game or photo) and how a model would make sense".
+
+**Read as:**
+- A conversion is a graphic of the game redrawn from a Blender model. Every further one, after the car (tiny-badger), the pedestrian (speckled-magpie) and the mother with the stroller (golden-magpie's trial), is shown in one pull request, the master: today's picture beside the new one, moving where the game moves it, at the size on screen and enlarged.
+- The player says yes or no to each there, one by one, without opening another page. The pull requests that build them can be as many as the work needs.
+- For every model, the game's picture or a photo says who or what it is, and the way a real body stands or a real thing is built decides its shape where the picture is flat or could not exist.
+
+**What it covers.** The models already asked for, each still an entry of its own: the father and both parents carrying the baby (golden-magpie), the soldiers and police on foot (teal-osprey) and the people who chase (quiet-puffin). The rest of the game's graphics is the player's older idea, "using blender to model everything and then rasterize from there" (inbox #2176 in bouncy-trout).
+
+**Items.**
+1. [the-master-pull-request.md](the-master-pull-request.md).
+2. [the-vehicles-of-the-events.md](the-vehicles-of-the-events.md).
+
+**Proposed, not asked for:** the band `next`; how the master pull request is kept, in its item; and the vehicles of the events as the next thing nobody has asked for by name, since the modelled cars drive among them.
