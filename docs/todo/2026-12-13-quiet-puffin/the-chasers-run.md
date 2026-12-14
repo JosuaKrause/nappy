@@ -4,9 +4,9 @@
 
 **Who they are.** Three figures, the policeman, the guard and the robber, stand behind everybody who pursues her on foot; `docs/evidence/quiet-puffin-blender-policeman-2026-12-14/README.md` lists each pursuer with the pictures he has today. The thief the police are after and the policeman behind him, who run past her and do not chase her, take the same run; that thief has pictures of his own, with the red handbag he stole clamped under one arm. The dogs and the vehicles are not people and stay.
 
-**Which run.** The library has a jog and a sprint. The pursuers are faster than her walk and slower than her run; the policeman and the robber are modelled with both (the records quiet-puffin and quiet-puffin-brisk-puffin), and the player picks (the review item quiet-puffin). All three take the one picked.
+**Which run.** The library has a jog and a sprint. The pursuers are faster than her walk and slower than her run; the policeman, the guard and the robber are modelled with both (the records quiet-puffin, quiet-puffin-leafy-lynx and quiet-puffin-brisk-puffin), and the player picks (the review item quiet-puffin). All three take the one picked.
 
-**What is left:** the policeman and the robber in the game once the player has said yes to each, on his review item or on the pull request that gathers the new models (brisk-toad), and the guard modelled, shown and put in the game the same way.
+**What is left:** the policeman, the guard and the robber in the game once the player has said yes to each, on his review item or on the pull request that gathers the new models (brisk-toad). Before the policeman goes in, his hand that holds somebody is put on them as the guard's is: in the diagonals and going north it reaches past them.
 
 **What must not change.** How fast he is, when his chase starts and ends, the standing notice before it, and the lunge and the alert pose that tell her what he is about to do (**cues**, **events**). Those poses are the same man, so they are redrawn with his run.
 

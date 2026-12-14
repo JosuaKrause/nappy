@@ -141,6 +141,9 @@ const EXCITEMENT_DECAY_MAIN_ROAD_MULTIPLIER := 0.02
 @onready var scenery_ground: SceneryGround = $Ground
 @onready var _decals: CityDecals = $Decals
 @onready var _building_shadows: BuildingShadows = $BuildingShadows
+## What lies in shadow on the roofs and falls from them onto the street, or null under
+## `--skip shadows`; made by `_spawn_buildings()`.
+var _roof_shadows: RoofShadows = null
 
 var _map: CityMap
 ## How everything that moves over `map` moves (`Navigator`): built over the map by `build()` and
@@ -244,6 +247,8 @@ var _atlas: AtlasLibrary = null
 ## (`SceneryDrawer`): the one drawer, handed to the decals, to every closure piece and, inside the
 ## roof drawer, to every building.
 var _scenery_drawer := SceneryDrawer.new()
+## What every shadow of the buildings and the roofs is filled through. See `draw_shadows_through()`.
+var _shadow_drawer := ShadowDrawer.new()
 ## Fixed for the run, from `StreetTrees.planted()` — unlike `_props`, never rebuilt daily: a
 ## street tree is frontage, not a block's own purpose, so it stands whatever the block behind it
 ## becomes.
@@ -378,6 +383,11 @@ func leave_out(shadows: bool) -> void:
 func draw_scenery_through(drawer: SceneryDrawer) -> void:
 	_scenery_drawer = drawer
 
+## What the shadows on the street and on the roofs are filled through, in place of the one the city
+## makes; before `build()`. The game uses the default, a suite hands a recording drawer.
+func draw_shadows_through(drawer: ShadowDrawer) -> void:
+	_shadow_drawer = drawer
+
 ## Everything that is fixed for the whole run. What a block *is* changes day to day, and
 ## that lives in `start_day()`. `rows` is the run's catalogue, which every dawn plans the region
 ## wall and the closures with.
@@ -399,7 +409,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	_decals.draw_through(_scenery_drawer)
 	_decals.stream_in_chunks()
 	_building_shadows.stream_in_chunks()
-	_building_shadows.draw_through(ShadowDrawer.new())
+	_building_shadows.draw_through(_shadow_drawer)
 	_building_shadows.skip_drawing(_skip_shadows)
 	# The street's decoration, acquired before the first day is drawn. The baked "decoration" page
 	# loads synchronously on `acquire()`, so every draw below already has a region to ask for —
@@ -410,6 +420,8 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# the same y. A y-sort tie is broken by tree order, so the door has to be added second
 	# or the wall draws over it.
 	_spawn_buildings()
+	if _roof_shadows != null:
+		_building_shadows.catch_from(_roof_shadows)
 	# Footprints are fixed for the run (`docs/DECISIONS.md`, M61); streamed shadow chunks derive
 	# their geometry from this source as they become resident.
 	var shown_rects: Array[Rect2i] = []
@@ -664,7 +676,8 @@ func refresh_street_trees() -> void:
 	_decals.refresh_street_tree_pits()
 
 ## Sets a recipe's roof furniture on the building standing on `lot`
-## (`Building.author_roof_furniture()`), or answers the one problem that no building stands there.
+## (`Building.author_roof_furniture()`), or answers the one problem that no building stands there. The
+## shadows on the roofs and what falls from them are worked out anew with it.
 ##
 ## Overrides CityDressing.furnish_a_roof.
 func furnish_a_roof(lot: Rect2i, fixtures: Array) -> Array[String]:
@@ -676,6 +689,11 @@ func furnish_a_roof(lot: Rect2i, fixtures: Array) -> Array[String]:
 			errors.append_array(building.author_roof_furniture(fixtures))
 	if not found:
 		errors.append(NO_BUILDING_ON_THE_LOT)
+	elif _roof_shadows != null:
+		_roof_shadows.forget()
+		for building in _buildings:
+			building.relight()
+		_building_shadows.prepare_again()
 	return errors
 
 ## Restarts the signals' cycle, runs it on `into_the_cycle` seconds and cuts their power when `dark`.
@@ -853,6 +871,8 @@ func _spawn_buildings() -> void:
 	# through.
 	var roof_drawer := RoofDrawer.new(_atlas, _scenery_drawer)
 	var front_drawer := FrontDrawer.new(_atlas)
+	if not _skip_shadows:
+		_roof_shadows = RoofShadows.new(RoofSilhouettes.new(_atlas, Building.CASTS_ITS_OUTLINE))
 	var buildings: Array[Building] = []
 	for rect in _map.building_lots():
 		var world := _map.tile_rect_to_world(rect)
@@ -894,20 +914,24 @@ func _spawn_buildings() -> void:
 	assign_roof_extensions(buildings, courtyard_of)
 	_share_courtyard_tint(buildings, courtyard_of)
 	_map.restore_edges(edges)
-	for building in buildings:
+	for i in buildings.size():
+		var building := buildings[i]
 		if not _recipe_shows_building(building.lot_rect()):
 			building.free()
 			continue
+		if _roof_shadows != null:
+			_roof_shadows.add(building.as_a_roof(courtyard_of[i]))
+			building.stand_in_the_light(_roof_shadows, _shadow_drawer)
 		# Among the entities, at the south edge of its lot — see the note at the top of this file.
 		add_entity(building)
 		_buildings.append(building)
 		scenery.register(building.residence())
 		var feet := building.stack_feet()
-		for i in feet.size():
+		for at in feet.size():
 			var stack := Building.StationStack.new()
 			stack.atlas = _atlas
-			stack.name = "StationStack%d" % i
-			building.stand_on_roof(stack, feet[i])
+			stack.name = "StationStack%d" % at
+			building.stand_on_roof(stack, feet[at])
 			scenery.register(stack.residence())
 
 ## `Building.covered_ground_cols()` for `rect`: true at column `col` where the tile directly south of

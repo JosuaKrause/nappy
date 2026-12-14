@@ -1,0 +1,624 @@
+{
+ "pitch": 25.0,
+ "canvas": {
+  "standing": {
+   "side": [
+    18,
+    44
+   ],
+   "front_diagonal": [
+    18,
+    45
+   ],
+   "front": [
+    22,
+    44
+   ],
+   "back": [
+    22,
+    43
+   ],
+   "back_diagonal": [
+    18,
+    44
+   ]
+  },
+  "alert": {
+   "side": [
+    28,
+    44
+   ],
+   "front_diagonal": [
+    34,
+    44
+   ],
+   "front": [
+    32,
+    45
+   ],
+   "back": [
+    30,
+    44
+   ],
+   "back_diagonal": [
+    30,
+    43
+   ]
+  },
+  "lunging": {
+   "side": [
+    42,
+    41
+   ],
+   "front_diagonal": [
+    44,
+    43
+   ],
+   "front": [
+    36,
+    44
+   ],
+   "back": [
+    36,
+    45
+   ],
+   "back_diagonal": [
+    44,
+    42
+   ]
+  },
+  "walk": {
+   "side": [
+    28,
+    44
+   ],
+   "front_diagonal": [
+    30,
+    45
+   ],
+   "front": [
+    26,
+    44
+   ],
+   "back": [
+    26,
+    47
+   ],
+   "back_diagonal": [
+    30,
+    46
+   ]
+  },
+  "leading": {
+   "side": [
+    28,
+    44
+   ],
+   "front_diagonal": [
+    30,
+    45
+   ],
+   "front": [
+    26,
+    44
+   ],
+   "back": [
+    26,
+    47
+   ],
+   "back_diagonal": [
+    26,
+    46
+   ]
+  },
+  "jog": {
+   "side": [
+    32,
+    43
+   ],
+   "front_diagonal": [
+    32,
+    45
+   ],
+   "front": [
+    32,
+    45
+   ],
+   "back": [
+    32,
+    46
+   ],
+   "back_diagonal": [
+    32,
+    47
+   ]
+  },
+  "sprint": {
+   "side": [
+    32,
+    41
+   ],
+   "front_diagonal": [
+    32,
+    41
+   ],
+   "front": [
+    32,
+    41
+   ],
+   "back": [
+    32,
+    47
+   ],
+   "back_diagonal": [
+    32,
+    46
+   ]
+  }
+ },
+ "anchor": {
+  "standing": {
+   "side": [
+    9,
+    41
+   ],
+   "front_diagonal": [
+    9,
+    41
+   ],
+   "front": [
+    11,
+    41
+   ],
+   "back": [
+    11,
+    41
+   ],
+   "back_diagonal": [
+    9,
+    41
+   ]
+  },
+  "alert": {
+   "side": [
+    14,
+    41
+   ],
+   "front_diagonal": [
+    17,
+    41
+   ],
+   "front": [
+    16,
+    41
+   ],
+   "back": [
+    15,
+    42
+   ],
+   "back_diagonal": [
+    15,
+    41
+   ]
+  },
+  "lunging": {
+   "side": [
+    21,
+    39
+   ],
+   "front_diagonal": [
+    22,
+    38
+   ],
+   "front": [
+    18,
+    37
+   ],
+   "back": [
+    18,
+    40
+   ],
+   "back_diagonal": [
+    22,
+    39
+   ]
+  },
+  "walk": {
+   "side": [
+    14,
+    41
+   ],
+   "front_diagonal": [
+    15,
+    41
+   ],
+   "front": [
+    13,
+    40
+   ],
+   "back": [
+    13,
+    42
+   ],
+   "back_diagonal": [
+    15,
+    41
+   ]
+  },
+  "leading": {
+   "side": [
+    14,
+    41
+   ],
+   "front_diagonal": [
+    15,
+    41
+   ],
+   "front": [
+    13,
+    40
+   ],
+   "back": [
+    13,
+    42
+   ],
+   "back_diagonal": [
+    13,
+    41
+   ]
+  },
+  "jog": {
+   "side": [
+    16,
+    41
+   ],
+   "front_diagonal": [
+    16,
+    40
+   ],
+   "front": [
+    16,
+    39
+   ],
+   "back": [
+    16,
+    42
+   ],
+   "back_diagonal": [
+    16,
+    43
+   ]
+  },
+  "sprint": {
+   "side": [
+    16,
+    39
+   ],
+   "front_diagonal": [
+    16,
+    37
+   ],
+   "front": [
+    16,
+    36
+   ],
+   "back": [
+    16,
+    43
+   ],
+   "back_diagonal": [
+    16,
+    42
+   ]
+  }
+ },
+ "through the coat": {
+  "standing": {
+   "side": 0.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
+  },
+  "alert": {
+   "side": 0.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
+  },
+  "lunging": {
+   "side": 0.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
+  },
+  "walk": {
+   "side": 0.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
+  },
+  "leading": {
+   "side": 0.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
+  },
+  "jog": {
+   "side": 0.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
+  },
+  "sprint": {
+   "side": 0.0,
+   "front_diagonal": 0.0,
+   "front": 0.0,
+   "back": 0.0,
+   "back_diagonal": 0.0,
+   "side_west": 0.0,
+   "front_diagonal_west": 0.0,
+   "back_diagonal_west": 0.0
+  }
+ },
+ "the head changes": {
+  "walk": {
+   "side": 1.0,
+   "front_diagonal": 1.0,
+   "front": 1.0,
+   "back": 1.0,
+   "back_diagonal": 1.0,
+   "side_west": 1.0,
+   "front_diagonal_west": 1.0,
+   "back_diagonal_west": 1.0
+  },
+  "leading": {
+   "side": 1.0,
+   "front_diagonal": 1.0,
+   "front": 1.0,
+   "back": 1.0,
+   "back_diagonal": 1.0,
+   "side_west": 1.0,
+   "front_diagonal_west": 1.0,
+   "back_diagonal_west": 1.0
+  },
+  "jog": {
+   "side": 1.0,
+   "front_diagonal": 1.0,
+   "front": 1.0,
+   "back": 1.0,
+   "back_diagonal": 1.0,
+   "side_west": 1.0,
+   "front_diagonal_west": 1.0,
+   "back_diagonal_west": 1.0
+  },
+  "sprint": {
+   "side": 1.0,
+   "front_diagonal": 1.0,
+   "front": 1.0,
+   "back": 1.0,
+   "back_diagonal": 1.0,
+   "side_west": 1.0,
+   "front_diagonal_west": 1.0,
+   "back_diagonal_west": 1.0
+  }
+ },
+ "gaits": {
+  "walk": {
+   "cycle": 38.0,
+   "stands until": 4.0,
+   "clip seconds": 1.3333,
+   "feet": {
+    "pictures a foot stands in": 5,
+    "off its spot": 0.54,
+    "off the ground": 0.0
+   }
+  },
+  "jog": {
+   "cycle": 121.3,
+   "stands until": 1.42,
+   "clip seconds": 0.9333,
+   "feet": {
+    "pictures a foot stands in": 2,
+    "off its spot": 0.0,
+    "off the ground": 0.0
+   }
+  },
+  "sprint": {
+   "cycle": 86.7,
+   "stands until": 1.67,
+   "clip seconds": 0.6667,
+   "feet": {
+    "pictures a foot stands in": 2,
+    "off its spot": 0.185,
+    "off the ground": 0.0
+   }
+  }
+ },
+ "pixels a mirrored picture gets wrong": {
+  "standing": {
+   "side_west": [
+    0
+   ],
+   "front_diagonal_west": [
+    1
+   ],
+   "back_diagonal_west": [
+    0
+   ]
+  },
+  "alert": {
+   "side_west": [
+    0
+   ],
+   "front_diagonal_west": [
+    1
+   ],
+   "back_diagonal_west": [
+    0
+   ]
+  },
+  "lunging": {
+   "side_west": [
+    0
+   ],
+   "front_diagonal_west": [
+    0
+   ],
+   "back_diagonal_west": [
+    0
+   ]
+  },
+  "walk": {
+   "side_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "front_diagonal_west": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "back_diagonal_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "leading": {
+   "side_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "front_diagonal_west": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "back_diagonal_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "jog": {
+   "side_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "front_diagonal_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "back_diagonal_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "sprint": {
+   "side_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "front_diagonal_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "back_diagonal_west": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

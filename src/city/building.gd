@@ -237,6 +237,10 @@ const WATER_TANK := &"illustrated/roof-equipment/water_tank"
 const SERVICE_BULKHEAD := &"illustrated/roof-equipment/service_bulkhead"
 const EXHAUST_FAN := &"illustrated/roof-equipment/exhaust_fan"
 const PIPE_MANIFOLD := &"illustrated/roof-equipment/pipe_manifold"
+## Every picture of a thing on a roof that casts its own outline as its shadow (`RoofSilhouettes`); a
+## duct section is cut from its picture and casts the ground it covers.
+const CASTS_ITS_OUTLINE: Array[StringName] = [VENT_HOUSING, HVAC_A, HVAC_B, SKYLIGHT_A, SKYLIGHT_B,
+	VENT_STACK, WATER_TANK, SERVICE_BULKHEAD, EXHAUST_FAN, PIPE_MANIFOLD, POWER_STATION_STACK]
 ## Relative equipment proportions: standalone pipes and fans are smaller than HVAC cabinets;
 ## the access room's door reads at the same height as a regular building doorway.
 const STANDALONE_EQUIPMENT_SCALE := 2.0 / 3.0
@@ -554,6 +558,44 @@ func equip(library: AtlasLibrary, roofs: RoofDrawer, fronts: FrontDrawer) -> voi
 	_front_drawer = fronts
 	_residence = _new_residence(false)
 
+## Hands the building the shadows on the city's roofs and what its own are drawn through, before the
+## city adds it.
+func stand_in_the_light(shadows: RoofShadows, drawer: ShadowDrawer) -> void:
+	_roof_shadows = shadows
+	_shadow_drawer = drawer
+
+## Works out the shadow on this roof anew and draws it: a roof in the city was furnished anew.
+func relight() -> void:
+	if not _residence.is_resident():
+		return
+	_take_the_shade()
+	queue_redraw()
+
+## This building as the light meets it (`RoofShadows.add()`), one of the pieces of the roof numbered
+## `piece_of`, or -1 for a roof of its own. Read once its lot, its wall and its roof's reach over a
+## covered front are all handed over.
+func as_a_roof(piece_of: int) -> RoofShadows.Roof:
+	return RoofShadows.Roof.new(_lot, wall_tiles(), _roof_extension_rows, hall_cols(), piece_of,
+			_things_on_the_roof)
+
+## What stands on this roof and casts a shadow: every unit of its layout and the station's stacks.
+## Asked of a building in the tree, resident or not, since a roof beside this one wants to know.
+func _things_on_the_roof() -> Array[RoofShadows.Thing]:
+	var things: Array[RoofShadows.Thing] = []
+	for entry in _roof_layout():
+		var picture := _furniture_texture(entry["kind"])
+		things.append(RoofShadows.Thing.new(picture, _roof_equipment_scale(picture),
+				entry.get("links", -1), global_position + _foot_of(entry)))
+	for foot in stack_feet():
+		things.append(RoofShadows.Thing.new(POWER_STATION_STACK, 1.0, -1, global_position + foot))
+	return things
+
+## Takes the shade on this roof from the city's.
+func _take_the_shade() -> void:
+	if _roof_shadows == null:
+		return
+	_roof_shade = _roof_shadows.on_roof(_lot).moved(-global_position)
+
 ## Sizes the building to its lot before the city adds it: `size` px wide and deep, `with_variant`
 ## picking the roof colour and windows, in a block that starts as `purpose`, `wall_height` px tall,
 ## standing on `lot_rect_in_tiles`. See `_footprint`, `_variant`, `_district`, `_height` and `_lot`.
@@ -734,6 +776,14 @@ var _roof_drawer: RoofDrawer = null
 ## one to every building it builds; a building nobody handed one makes its own over its `_atlas`
 ## when it first enters the tree.
 var _front_drawer: FrontDrawer = null
+## What lies in shadow on every roof (`RoofShadows`), or null where nobody handed one: a roof with no
+## shadow on it. Handed over with `_shadow_drawer` by `stand_in_the_light()`.
+var _roof_shadows: RoofShadows = null
+## What the shadow on this roof is drawn through (`ShadowDrawer`).
+var _shadow_drawer: ShadowDrawer = null
+## The shadow on this roof, in the building's own space, worked out with the roof
+## (`_prepare_scenery()`): nothing up there moves, so no redraw works it out again.
+var _roof_shade := ShadeArea.new()
 ## The baked atlas pages this front draws from (`AtlasLibrary`), handed by the city before the
 ## building enters the tree and handed on to its roof objects; a building nobody handed one (a
 ## suite's) makes its own when it first enters the tree.
@@ -815,6 +865,7 @@ func _apply_residence(resident: bool) -> void:
 		_clear_roof_objects()
 		_windows.clear()
 		_roof_furniture.clear()
+		_roof_shade = ShadeArea.new()
 		set_process(false)
 		RenderingServer.canvas_item_clear(get_canvas_item())
 		queue_redraw()
@@ -835,6 +886,7 @@ func _prepare_scenery() -> void:
 	_build_windows()
 	_build_roof_furniture()
 	_build_roof_layers()
+	_take_the_shade()
 	set_process(_has_vent)
 	queue_redraw()
 
@@ -1216,6 +1268,11 @@ func _draw() -> void:
 				_front_drawer.paint(self, ROOF_EDGE_W, at)
 			if edges & ROOF_EDGE_BIT_E:
 				_front_drawer.paint(self, ROOF_EDGE_E, at)
+
+	# Over the roof and its lips, and under everything that stands on it, since that is this
+	# building's children.
+	if not _roof_shade.is_empty():
+		_shadow_drawer.shade(self, _roof_shade)
 
 	if _station_layer != null:
 		_station_layer.queue_redraw()
@@ -1771,9 +1828,7 @@ func _build_roof_layers() -> void:
 	_clear_roof_objects()
 	for entry in _roof_furniture:
 		var cell: Vector2i = entry["cell"]
-		var span: int = entry["span"]
-		var at := _cell(cell.x, wall_tiles() + cell.y)
-		var anchor := at + Vector2(TILE * span * 0.5, TILE)
+		var anchor := _foot_of(entry)
 		# The picture comes from `kind`, which every entry carries, rather than the entry's
 		# `texture`.
 		var object := _roof_drawer.draw(self, cell, _furniture_texture(entry["kind"]), anchor,
@@ -1790,6 +1845,13 @@ func _build_roof_layers() -> void:
 		DrawLayer.draw_on(_station_layer, DrawLayer.Layer.BUILDINGS)
 		add_child(_station_layer)
 		_station_layer.draw.connect(_draw_station_layer)
+
+## Where the unit `entry` of the roof layout stands its foot: the middle of its span of columns, on the
+## floor line of its cell's row.
+func _foot_of(entry: Dictionary) -> Vector2:
+	var cell: Vector2i = entry["cell"]
+	var span: int = entry["span"]
+	return _cell(cell.x, wall_tiles() + cell.y) + Vector2(TILE * span * 0.5, TILE)
 
 ## Stands `unit`, a picture that rises from this building's roof and outlives an eviction of its
 ## scenery (a power station's stack, `StationStack`), at `foot` in the building's own coordinates:

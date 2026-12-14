@@ -8,7 +8,8 @@ extends Node2D
 ## building at a time.** A tile outside that union is fully shaded when the tile to its north-east
 ## lies inside it, and it is a corner triangle, cut on the diagonal from its own north-east corner
 ## to its south-west corner with the building-side (upper-left) half filled, when the tile to its
-## north lies inside the union and the tile to its north-east does not. Nothing else is drawn. Two
+## north lies inside the union and the tile to its north-east does not. The one other shade on the
+## street is what falls from the roofs, where no tile is shaded already (`catch_from()`). Two
 ## buildings that share an edge merge into one union with nothing asked about which building either
 ## tile belongs to, which is what keeps a shared seam undrawn without a special case for it, and
 ## what makes an alley beside a building carry that building's own band down its length.
@@ -43,12 +44,16 @@ const CHUNK_TILES := 16
 const BUILDING_SHADOW_ALPHA := 0.22
 
 ## One shadow tile set: tiles fully covered, and tiles cut on the diagonal from their north-east
-## corner to their south-west corner with the upper-left half filled.
+## corner to their south-west corner with the upper-left half filled. `fallen` is what falls onto the
+## street from the roofs, in world coordinates, less what the tiles shade already.
 class Tiles extends RefCounted:
 	var full: Array[Vector2i] = []
 	var triangles: Array[Vector2i] = []
+	var fallen := ShadeArea.new()
 
 var _tiles := Tiles.new()
+## What falls from the roofs (`RoofShadows`), or null for none. Handed in by `catch_from()`.
+var _roofs: RoofShadows = null
 ## Whether the chunks are prepared near the view as it moves rather than all at once
 ## (`stream_in_chunks()`).
 var _streamed := false
@@ -66,6 +71,18 @@ func stream_in_chunks() -> void:
 ## Hands in which tiles a shadow may fall on: a callable taking a tile and answering whether it may.
 func use_falls_on(filter: Callable) -> void:
 	_falls_on = filter
+
+## Hands in the roofs whose things' shadows can fall past their edge onto the street. Asked as a
+## streamed chunk is prepared.
+func catch_from(roofs: RoofShadows) -> void:
+	_roofs = roofs
+
+## Drops every prepared chunk, for the next `update_view()` to prepare again: a roof was furnished
+## anew.
+func prepare_again() -> void:
+	for key: Vector2i in _resident.keys():
+		(_resident[key] as Node2D).free()
+	_resident.clear()
 
 ## What every chunk's shaded tiles are drawn through (`ShadowDrawer`), handed in by the city before
 ## it builds.
@@ -128,7 +145,29 @@ func _tiles_for_chunk(key: Vector2i) -> Tiles:
 	var tiles := _on_the_ground(_compute(nearby))
 	tiles.full = tiles.full.filter(func(tile: Vector2i) -> bool: return area.has_point(tile))
 	tiles.triangles = tiles.triangles.filter(func(tile: Vector2i) -> bool: return area.has_point(tile))
+	if _roofs != null:
+		tiles.fallen = _not_shaded_yet(_roofs.on_street(area), tiles)
 	return tiles
+
+## `fallen` less the ground `tiles` shade already, so that no ground is darker than one shadow makes
+## it, and less what `_falls_on` refuses.
+func _not_shaded_yet(fallen: ShadeArea, tiles: Tiles) -> ShadeArea:
+	if fallen.is_empty():
+		return fallen
+	var taken: Array[PackedVector2Array] = []
+	for tile in tiles.full:
+		taken.append(ShadeArea.full_tile(tile))
+	for tile in tiles.triangles:
+		taken.append(ShadeArea.corner_of_tile(tile))
+	if _falls_on.is_valid():
+		var over := fallen.bounds()
+		var lo := Vector2i((over.position / TILE).floor())
+		var hi := Vector2i((over.end / TILE).ceil())
+		for y in range(lo.y, hi.y):
+			for x in range(lo.x, hi.x):
+				if not _falls_on.call(Vector2i(x, y)):
+					taken.append(ShadeArea.full_tile(Vector2i(x, y)))
+	return fallen.without(taken)
 
 ## `tiles` less those `_falls_on` refuses.
 func _on_the_ground(tiles: Tiles) -> Tiles:
