@@ -31,7 +31,7 @@ VIEWS, TILE, ZOOM = parked.VIEWS, parked.TILE, parked.ZOOM
 
 SIZES = ("1.00", "1.25", "1.90")
 BRICK, ROOFS, OTHER_COAT = "b08a74", "8d7f74", "7a6a52"
-OFF_THE_CURB = 4.0
+OFF_THE_CURB = 2.0
 # Under a lane's middle line, the ground under the middle of a car driving east or west as the game draws it.
 UNDER_THE_LANE = 6.4
 DOWN = 0.643  # of its length, what the camera sees of the ground that runs away from it
@@ -346,6 +346,22 @@ def curb(models, houses, widths, size, cars):
     return beside_each_other([here.drawn(), up.drawn()])
 
 
+def numbers(widths):
+    """Every vehicle's room at every size, in pixels of the ground. A negative number is how much too wide it is."""
+    found = {}
+    for name, its in MEASURES.items():
+        for size in SIZES:
+            wide, long = ((its[a] + its[b]) * float(size) for a, b in (("left", "right"), ("front", "rear")))
+            room = {"wide": wide, "long": long, "wide as seen on a street from west to east": wide * DOWN}
+            if name not in ("delivery_truck", "ice_cream_van", "repair_van"):
+                room["left of the lane, and between two that meet"] = widths.lane - wide
+                room["between it and one at the curb"] = (widths.lane - wide) / 2 + OFF_THE_CURB
+            if name not in ("car", "police_car", "fire_truck"):
+                room["from it to the house, at the curb"] = widths.sidewalk - OFF_THE_CURB - wide
+            found.setdefault(name, {})[size] = {what: round(value, 1) for what, value in room.items()}
+    return found
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--models", type=Path, default=FOLDER / "models", help="what render.sh wrote")
@@ -368,6 +384,7 @@ def main():
     for size, name in (("1.25", "half-the-sidewalk"), ("1.90", "true-size")):
         pages = [curb(models, houses, widths, size, cars) for cars in ("1.00", "1.25")]
         kit.keep(under_each_other(pages), out / f"at-the-curb-{name}.png")
+    (out / "numbers.json").write_text(json.dumps(numbers(widths), indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
