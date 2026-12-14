@@ -137,9 +137,10 @@ static func close_by(map: CityMap, shut: Dictionary, plan: EventPlan) -> Diction
 
 ## **The tiles within a tile and a half of `plan`'s disc** (`EventPlan.blocking_radius()`, where its
 ## body stands, `EventPlan.body_at()`), on the map, by row and then by column: where she may touch
-## it from, before what is walkable, shut or reachable is asked of them. The one owner of the touch reach and of the walk over the square
-## of tiles round the body; the dawn's close by (`_touched_from()`) and the resistance director's
-## nearest ground to touch it from (`ResistanceDirector._touched_from()`) both ask it.
+## it from, before what is walkable, shut or reachable is asked of them. The one owner of the touch
+## reach and of the walk over the square of tiles round the body; the dawn's close by
+## (`_touched_from()`) and the resistance director's nearest ground to touch it from
+## (`ResistanceDirector._touched_from()`) both ask it.
 static func tiles_touching(map: CityMap, plan: EventPlan) -> Array[Vector2i]:
 	var reach := plan.blocking_radius() + Tuning.TILE_SIZE * 1.5
 	var body := plan.body_at()

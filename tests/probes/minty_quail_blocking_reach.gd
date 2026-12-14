@@ -146,19 +146,13 @@ static func corridor_tiles(map: CityMap, corridor: Corridor) -> Array[Vector2i]:
 				found.append(tile)
 	return found
 
-## The walkable ground left open within the plan's disc and a tile and a half of its body, as the
-## director and the roadblock phase work it out (`blocking_radius() + 1.5 tiles`).
+## The walkable ground left open within the plan's touch reach: the owner's tiles
+## (`RuledRoadblockGround.tiles_touching()`) the day leaves open.
 static func _touched_from(map: CityMap, shut: Dictionary, plan: EventPlan) -> Array[Vector2i]:
-	var reach := plan.blocking_radius() + Tuning.TILE_SIZE * 1.5
-	var centre := map.world_to_tile(plan.body_at())
-	var span := ceili(reach / Tuning.TILE_SIZE)
 	var found: Array[Vector2i] = []
-	for dy in range(-span, span + 1):
-		for dx in range(-span, span + 1):
-			var tile := centre + Vector2i(dx, dy)
-			if map.in_bounds(tile) and map.is_walkable(tile) and not shut.has(tile) \
-					and map.tile_to_world(tile).distance_to(plan.body_at()) <= reach:
-				found.append(tile)
+	for tile in RuledRoadblockGround.tiles_touching(map, plan):
+		if map.is_walkable(tile) and not shut.has(tile):
+			found.append(tile)
 	return found
 
 func _crop(map: CityMap, corridor: Corridor, plan: EventPlan, touched: Array[Vector2i],
