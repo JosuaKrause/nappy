@@ -35,7 +35,7 @@ Footprint: 15 files, 1.7 MB.
 
 Source revision: the crowd's car, the tiles, the walker and the scripts these run are the ones at
 `1a42354d1931e942585a3f12267331239387a73b`; the two scripts are the ones beside this file, reachable through
-`refs/pull/PRNUMBER/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+`refs/pull/2323/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/busy-koala-blender-taxi-2026-12-14
