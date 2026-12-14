@@ -72,7 +72,7 @@ no caret, and its rim reports it.
   turns out of reads high, a flock or the man shouting round the corner she turns into reads low,
   and each cue says a true thing. Her turns are nearly all of the disagreement between the two;
   the things' own courses are a few points, and a pursuer whose catch ends the day carries the
-  doubled red caret before any amber one. The policeman a patrol car lets out is the
+  doubled red caret before any amber one. The man a patrol car lets out is the
   one thing whose caret counts something outside its projection (the next bullet). The projected rate reads a little
   high for a thing still warning and for a flock whose burst fades inside the horizon, on the careful
   side.

@@ -1137,7 +1137,8 @@ func _test_a_lethal_rows_line_reach_is_its_whole_field(t: TestRunner) -> void:
 
 ## Playtest 07, finding 7: *"there is also a car obstacle on the road that is basically a still
 ## car standing on the road doing nothing."* A parked van belongs against a kerb — on the
-## pavement she is walking down, and out of a traffic lane the crowd drives straight through.
+## pavement she is walking down, and out of a traffic lane, where it would block the crowd's cars and no
+## route of hers.
 func _test_a_parked_van_is_at_the_kerb(t: TestRunner) -> void:
 	var map := _map()
 	var parked := 0

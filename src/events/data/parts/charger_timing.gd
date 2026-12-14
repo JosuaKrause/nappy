@@ -12,7 +12,7 @@ extends RefCounted
 ## as him, the hunting roadblock's guard), a door's crossing warns for it
 ## (`CheckpointController`), and every notice radius a charger is set off by is drawn at
 ## `notice()` of its written one (`EventDef.notice_within()`: those three, and the hunting vans
-## that let their men out and the investigating patrol car that lets its policeman out,
+## that let their men out and the investigating patrol car that lets its man out,
 ## `EventDef.at_heat()`). **What it does not**: the masked man on the escape's stairs, whom a place
 ## sets off, the exception to the regular warning (curly-moose #803); and the heads-up of a man who
 ## gets out beside her or is sent at her, `Tuning.WARNING_ALONE_MAX`, already at the floor

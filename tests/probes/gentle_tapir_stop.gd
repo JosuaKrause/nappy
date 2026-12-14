@@ -1,5 +1,5 @@
 extends RefCounted
-## Measurement probe for the record gentle-tapir (the policeman a patrol car lets out carries the amber
+## Measurement probe for the record gentle-tapir (the man a patrol car lets out carries the amber
 ## caret before his stop): the policeman is walked alone and one `GS` line is printed per walk, which says
 ## when he stops her, when his amber caret (`ExcitementSource.expected_impact_at()` at
 ## `Tuning.EXPECTED_IMPACT_POINTS` or more) is up and what his rim and the bar do over the stop. Not a suite:
