@@ -12,5 +12,6 @@ The player's word (inbox #2209 in woolly-raven): "For more conversions assemble 
 | The police car | #2235 | the drawn pictures | yes, with still wheels (inbox #2242 in dappled-kestrel) |
 | The delivery van | #2236 | the drawn pictures | to come |
 | Wheels with real spokes, for the crowd's cars and the police car | #2253 | plain hubs | to come |
+| The fire truck | #2255 | the drawn pictures | to come |
 
 Modelled before the page was asked for, and in the game on the player's word in pull requests of their own: the crowd's cars (the record tiny-badger) and its pedestrians (the record teal-osprey).
