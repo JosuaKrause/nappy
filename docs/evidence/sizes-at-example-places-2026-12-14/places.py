@@ -24,17 +24,17 @@ spec.loader.exec_module(base)
 police, kit, TILE, ZOOM, OTHER_COAT = base.police, base.kit, base.TILE, base.ZOOM, base.OTHER_COAT
 
 SIZES = {"1.00": "Vehicles as today", "1.25": "A quarter larger", "1.90": "True size beside people"}
+BETWEEN = {"1.50": "Half again as large"}
 # The sidewalk and the lane, in pixels, and what that is in words.
 STREETS = {
     "today": (64, 32, "Street as today: a sidewalk for three people side by side"),
     "road": (64, 64, "Road twice as wide, sidewalk as today"),
     "both": (96, 64, "Road twice as wide, and a sidewalk for five people side by side"),
+    "half": (64, 48, "Road half again as wide, sidewalk as today"),
 }
-LETTERS = {
-    (street, size): "ABCDEFGHI"[3 * row + column]
-    for row, street in enumerate(STREETS)
-    for column, size in enumerate(SIZES)
-}
+WIDE = ("today", "road", "both")
+LETTERS = dict(zip(((street, size) for street in WIDE for size in SIZES), "ABCDEFGHI", strict=True))
+LETTERS["half", "1.50"] = "J"
 # Where the stroller stands before the parent, and how far under their ground point the pictures of both end, as
 # `PushingFigure` has them on the branch that brings the modelled parents into the game.
 AHEAD = {"east": (28.0, 0.0), "south": (0.0, 12.0), "west": (-28.0, 0.0), "north": (0.0, -12.0)}
@@ -106,15 +106,112 @@ def delivery(models, houses, street, size):
     return made.drawn()
 
 
-PLACES = {"one-place-every-size": delivery}
+def ice_cream(models, houses, street, size):
+    """The ice cream truck at the curb, somebody at its window, two who come for it, and the parent on her way."""
+    widths = Widths(*STREETS[street][:2])
+    truck, car = (base.Vehicle(models, size, name) for name in ("ice_cream_van", "car"))
+    made = across(houses, widths, 8, doors=(2,))
+    spot = base.parked_there(made, truck, "south", 146, "east")
+    front = spot[1] + truck.near("east")
+    made.stands((spot[0] - 8 * truck.size, front + 5), "north")
+    made.stands((spot[0] + base.MEASURES["ice_cream_van"]["front"] * truck.size + 14, front), "west")
+    made.parent((24, widths.far_curb + 46), "east")
+    base.drives(made, car, 0, 190, "west", police.GREY)
+    base.drives(made, car, 1, 50, "east", police.GREEN)
+    made.walks((112, widths.house + 24), "east", 1, OTHER_COAT)
+    return made.drawn()
+
+
+def repair(models, houses, street, size):
+    """The repair van with its worker in the manhole at the curb of a street that runs up, the parent coming along."""
+    widths = base.Widths(*STREETS[street][:2])
+    van, car = (base.Vehicle(models, size, name) for name in ("repair_van_fits", "car"))
+    made = base.upward(houses, widths, 9)
+    base.parked_there(made, van, "east", 160, "north")
+    made.parent((widths.far_house - 16, 262), "north")
+    made.walks((widths.far_house - 16, 40), "south", 2, OTHER_COAT)
+    made.walks((widths.house + 22, 200), "north", 5)
+    base.drives(made, car, 0, 120, "south", police.BROWN)
+    base.drives(made, car, 1, 250, "north", police.GREEN)
+    return made.drawn()
+
+
+def crosswalk(models, houses, street, size):
+    """A crosswalk over a street that runs up, beside a junction: cars in both lanes and people who wait."""
+    widths, rows = base.Widths(*STREETS[street][:2]), 6
+    car = base.Vehicle(models, size, "car")
+    made = base.upward(houses, widths, rows)
+    top, low = rows * TILE, rows * TILE + widths.sidewalk
+    scene = Image.new("RGBA", (widths.whole, low + TILE))
+    tiles = {name: Image.open(police.ART / f"tiles/{name}.png").convert("RGBA") for name in GROUND}
+    for x in range(0, widths.whole, 16):
+        on_the_road = widths.curb <= x < widths.far_curb
+        beside = widths.house <= x < widths.far_house
+        for y in range(top, scene.height, 16):
+            if y >= low:
+                name = "crossing_h" if beside and not on_the_road else "road"
+            elif on_the_road:
+                name = "crossing_v"
+            else:
+                name = "sidewalk" if beside or y < low - TILE else "sidewalk_kerb_s"
+            # The stripes and the stones are laid from the edge of their own part of the street.
+            from_x = widths.curb if on_the_road else widths.house if x < widths.curb else widths.far_curb
+            from_y = low if y >= low else top
+            corner = ((x - from_x) % TILE, (y - from_y) % TILE)
+            kit.lay(scene, tiles[name].crop((*corner, corner[0] + 16, corner[1] + 16)), (x, y))
+    whole = scene.resize((scene.width * ZOOM, scene.height * ZOOM), kit.HARD)
+    whole.alpha_composite(made.scene)
+    made.scene = whole
+    for x in (0, widths.far_house):  # the houses' fronts, toward the other street
+        for name, paint in (("wall", base.BRICK), ("wall_base", None)):
+            kit.stand(whole, base.house_tile(houses, name, paint), (x, top - TILE), (0, 0))
+    middle = top + widths.sidewalk / 2
+    # The two of them pass each other, so that the room each has in its lane shows.
+    base.drives(made, car, 0, top - 18, "south", police.GREY)
+    base.drives(made, car, 1, top - 6, "north", police.BROWN)
+    made.parent((widths.curb - 46, middle + 2), "east")
+    made.stands((widths.far_curb + 12, middle + 2), "west")
+    made.stands((widths.far_curb + 36, middle + 12), "west")
+    made.walks((widths.far_curb + 32, 96), "south", 2, OTHER_COAT)
+    return made.drawn()
+
+
+GROUND = ("road", "crossing_h", "crossing_v", "sidewalk", "sidewalk_kerb_s")
+
+
+def at_the_door(models, houses, street, size):
+    """A police car at the curb before a house's door, somebody between the two, somebody beside the car's hood."""
+    widths = Widths(*STREETS[street][:2])
+    patrol, car = (base.Vehicle(models, size, name) for name in ("police_car", "car"))
+    made = across(houses, widths, 8, doors=(4,))
+    spot = base.parked_there(made, patrol, "north", 144, "west")
+    made.stands((144, widths.house + 8), "south")
+    made.stands((spot[0] - base.MEASURES["police_car"]["front"] * patrol.size - 12, spot[1] + 4), "east")
+    made.parent((242, widths.house + 22), "west")
+    base.drives(made, car, 0, 206, "west", police.BROWN)
+    base.drives(made, car, 1, 84, "east", police.GREEN)
+    made.walks((190, widths.far_curb + 36), "west", 1, OTHER_COAT)
+    return made.drawn()
+
+
+PLACES = {
+    "one-place-every-size": delivery,
+    "one-place-four-sizes": delivery,
+    "ice-cream-truck": ice_cream,
+    "repair-van": repair,
+    "crosswalk": crosswalk,
+    "police-car-at-a-door": at_the_door,
+}
+# What the other places show, from today's to the true size.
+FOUR = (("today", "1.00"), ("today", "1.25"), ("half", "1.50"), ("road", "1.90"))
 
 
 # ------------------------------------------------------------------------------------- the pages ---
 
 
-def grid(models, houses, place, streets=tuple(STREETS), sizes=tuple(SIZES)):
+def grid(models, houses, place, streets=WIDE, sizes=tuple(SIZES)):
     """One place at each size of the vehicles, side by side, and at each width of the street, one under the other."""
-    rows = [[PLACES[place](models, houses, street, size) for size in sizes] for street in streets]
+    rows = [[place(models, houses, street, size) for size in sizes] for street in streets]
     gap, top, head = 14, 48, 42
     wide = rows[0][0].width
     page = Image.new(
@@ -135,6 +232,23 @@ def grid(models, houses, place, streets=tuple(STREETS), sizes=tuple(SIZES)):
     return page
 
 
+def four(models, houses, place, choices=FOUR):
+    """One place at four choices, two above two."""
+    cells = [place(models, houses, *choice) for choice in choices]
+    gap, head = 16, 80
+    columns = [max(cells[n].width, cells[n + 2].width) for n in (0, 1)]
+    lows = [max(cells[n].height, cells[n + 1].height) for n in (0, 2)]
+    page = Image.new("RGB", (sum(columns) + 3 * gap, sum(lows) + 2 * head + gap), kit.PAPER)
+    pen = ImageDraw.Draw(page)
+    for n, (made, (street, size)) in enumerate(zip(cells, choices, strict=True)):
+        x, y = gap + (n % 2) * (columns[0] + gap), (n // 2) * (lows[0] + head)
+        kit.writer(52)(pen, (x, y + 10), LETTERS[street, size])
+        kit.writer(27)(pen, (x + 46, y + 8), (SIZES | BETWEEN)[size])
+        kit.writer(22, kit.SOFT)(pen, (x + 46, y + 44), STREETS[street][2].split(":")[0])
+        page.paste(made.convert("RGB"), (x, y + head))
+    return page
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--models", type=Path, default=base.FOLDER / "models", help="the vehicles at their sizes")
@@ -144,7 +258,12 @@ def main():
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     for place in [options.only] if options.only else PLACES:
-        kit.keep(grid(options.models, options.houses, place), options.out / f"{place}.png")
+        made = PLACES[place]
+        if place == "one-place-every-size":
+            page = grid(options.models, options.houses, made)
+        else:
+            page = four(options.models, options.houses, made)
+        kit.keep(page, options.out / f"{place}.png")
 
 
 if __name__ == "__main__":
