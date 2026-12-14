@@ -20,7 +20,7 @@
 
 1. **Context** (the assistant's):
 
-   Said in the chat about section 6 of the page of every new model (pull request #2231), the police car modelled in Blender (the queue entry brisk-toad, pull request #2235). The page is the review item brisk-toad, "Is this the police car?", which asks whether it is the police car, known at a glance in every direction, and may take the place of today's drawing in the game, and whether its wheels turn as it drives: A, they stay still, as every car's in the game; B, they turn. B draws a light line across each hub so that the turning shows.
+   Said in the chat about section 6 of the page of every new model (pull request #2231), the police car modelled in Blender (the queue entry brisk-toad, pull request #2235). The page is the review item brisk-toad (`2026-12-13-brisk-toad`), "Is this the police car?", which asks whether it is the police car, known at a glance in every direction, and may take the place of today's drawing in the game, and whether its wheels turn as it drives: A, they stay still, as every car's in the game; B, they turn. B draws a light line across each hub so that the turning shows.
 
 2. **The note.**
 
