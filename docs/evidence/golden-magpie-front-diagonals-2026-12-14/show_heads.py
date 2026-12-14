@@ -2,10 +2,11 @@
 
     uv run python show_heads.py --renders DIR --out DIR
 
-Run from the repository root. In the renders' folder `her` is what `her.py` wrote and `him` what `his.py` wrote,
-`her-tail` is `her.py`'s with `--set TAIL=1`, `her-before` is from `bob.py` and `him-before` from `jaw.py`, and
-`her-lower` and `him-lower` are the first two again, standing with `--head-down 17`. The reduction to the game's size,
-the sheets and the clips are `compose.py`'s, of the mother's folder.
+Run from the repository root. In the renders' folder `her` is what `her.py` wrote and `him` what `his.py` wrote;
+`her-bob` is `her.py`'s with `--set TAIL=0` and `her-swing` with `--set SWING=1`; `her-17`, `her-22`, `him-17` and
+`him-22` are the first two again, standing with `--head-down 17` and `22`; `her-before` is from `bob.py` and
+`him-before` from `jaw.py`. The folder `last` beside this script has the few pictures of the state in between that are
+shown. The reduction to the game's size, the sheets and the clips are `compose.py`'s, of the mother's folder.
 """
 
 import argparse
@@ -23,14 +24,29 @@ import compose
 
 father_show = runpy.run_path(str(EVIDENCE / "golden-magpie-blender-father-2026-12-14" / "show.py"))
 OWN = "Every row is at the game's own size"
+# How far aside of the nearer eye, in pixels, the eyes lie that a view shows.
+EYES = {"side": (0,), "front_diagonal": (0, 2), "front": (0, 3), "front_diagonal_west": (-2, 0), "side_west": (0,)}
 # The large drawings the game's pictures were made from: the file, how many rows it has, and the row that is shown.
-DRAWN = {
-    "mother": (EVIDENCE / "comic-rig-2026-09-12" / "mother-atlas-generated.png", 4, 0),
-    "father": (EVIDENCE / "male-player-2026-09-19" / "raw" / "pushing.png", 3, 1),
-}
+DRAWN = {"mother": (EVIDENCE / "comic-rig-2026-09-12" / "mother-atlas-generated.png", 4, 0), "father": (EVIDENCE / "male-player-2026-09-19" / "raw" / "pushing.png", 3, 1)}
 COLUMNS = ("south", "north", "east", "south-east", "north-east")
+# Where the middle between her shoulders is in the two side views, in pixels from the spot she stands on, and how high.
+SHOULDERS = {"east": -0.43, "west": 0.43}
 HAIR = (-11, -9, 11, -1)  # the hair over the eyes, round the pixel of the nearer eye, where no collar ever passes
 FACE = {"east": (-1, -2, 4, 1), "west": (-3, -2, 2, 1)}  # the brows and the eyes: lower down the collar moves before the face
+
+
+class Last(compose.Modelled):
+    """The state in between: its own pictures of the person where there are any, and everything else from now."""
+
+    def __init__(self, now, whose, name):
+        super().__init__(now.folder, name)
+        self.kept = {f"mother_stand_{file.stem.partition('_')[2]}_0": file for file in (Path(__file__).parent / "last").glob(f"{whose}_*.png")}
+
+    def picture(self, name, size, times=1):
+        if name not in self.kept:
+            return super().picture(name, size, times)
+        with Image.open(self.kept[name]) as opened:
+            return opened.convert("RGBa").resize((size[0] * times, size[1] * times), compose.MEAN).convert("RGBA")
 
 
 def heads(across, high):
@@ -48,7 +64,7 @@ def pictures(pair):
         for view, eyes in views.items():
             size, anchor = pair.report["her canvas"][view]
             for n, eye in enumerate(eyes):
-                yield f"mother_{gait}_{view}_{n}", view, tuple(size), [math.floor(a + e) for a, e in zip(anchor, eye, strict=True)]
+                yield (f"mother_{gait}_{view}_{n}", view, tuple(size), [math.floor(a + e) for a, e in zip(anchor, eye, strict=True)])
 
 
 def greatest(one, other):
@@ -83,26 +99,30 @@ def check_the_rest(words, before, after):
 def check_head(words, pair):
     """Stops where the hair over the eyes, or the brows and the eyes, change over the 17 pictures of a view."""
     for part, limit in (("hair", 4), ("face", 12)):
-        first, most = {}, 0
+        first, most, count = {}, 0, 0
         for name, view, size, eye in pictures(pair):
             box = HAIR if part == "hair" else FACE["west" if view.endswith("_west") else "east"]
             piece = pair.picture(name, size).convert("RGBa").crop(boxed(box, eye))
             most = max(most, greatest(piece, first.setdefault(view, piece)).getextrema()[1])
-        print(f"{words}: {part}, over the 17 pictures of a view: no pixel differs by more than {most} of 255")
+            count += 1
+        print(f"{words}: {part}, over the {count // len(first)} pictures of a view: no pixel differs by more than {most} of 255")
         if most > limit:
             raise SystemExit(f"the {part} changes from picture to picture")
 
 
 def check_skin(words, pair):
-    """Stops unless there is light skin on the outside of both eyes going south, in all 17 pictures."""
-    darkest = 255
+    """Stops unless every eye that a view shows is dark, with light skin on its outer sides, in all 17 pictures."""
+    darkest, palest = {}, 0
     for name, view, size, eye in pictures(pair):
-        if view == "front":
+        if view in EYES:
             picture = pair.picture(name, size).convert("L")
-            darkest = min(darkest, *(picture.getpixel((eye[0] + aside, eye[1])) for aside in (-1, 4)))
-    print(f"{words}: going south the pixel outside each eye is at least {darkest} of 255 bright")
-    if darkest < 120:
-        raise SystemExit("an eye runs into the hair")
+            eyes, row = EYES[view], eye[1]
+            palest = max(palest, *(picture.getpixel((eye[0] + aside, row)) for aside in eyes))
+            beside = min(picture.getpixel((eye[0] + aside, row)) for aside in (min(eyes) - 1, max(eyes) + 1))
+            darkest[view] = min(beside, darkest.get(view, 255))
+    print(f"{words}: the eyes are at most {palest} of 255 bright, and the pixels beside them at least {darkest}")
+    if palest > 75 or min(darkest.values()) < 120:
+        raise SystemExit("an eye does not show")
 
 
 def heights(words, pair):
@@ -194,17 +214,85 @@ def beside_the_drawing(path, who, title, pair):
     compose.keep(page, path)
 
 
-def sheets(out, who, whose, trio, lower, evidence):
-    """The stills of one parent."""
-    after, close = trio[-1], heads(22, 20)
-    beside_the_drawing(out / f"{who}-drawing.png", who, f"{whose} head beside the large drawing", after)
-    compose.stacked(out / f"{who}-heads.png", f"{whose} head in the eight directions", f"{OWN}, 10 times as large.", rows_of(trio), close, 10)
+def sheets(out, who, whose, today, now, evidence):
+    """The stills of one parent beside today's."""
+    both = (today, now)
+    beside_the_drawing(out / f"{who}-drawing.png", who, f"{whose} head beside the large drawing", now)
+    compose.stacked(out / f"{who}-heads.png", f"{whose} head in the eight directions", f"{OWN}, 10 times as large.", rows_of(both), heads(24, 22), 10)
     note = f"{OWN}, 4 times as large, and below them at the size on screen."
-    compose.stacked(out / f"{who}-standing.png", f"{whose} whole figure with the stroller", note, rows_of(trio), compose.STAND, 4, [(p.name, p) for p in trio])
-    streets(out / f"{who}-street.png", trio, evidence)
-    two = [(name, pair, compose.in_the_game) for name, pair in (("A", after), ("B", lower))]
-    note = "At the game's own size, 10 times as large and at the size on screen. A: 12 degrees down, as in the other pictures. B: 17."
-    compose.stacked(out / f"{who}-nod.png", "How far the head is turned down to the baby", note, two, close, 10, [(name, pair) for name, pair, _drawn in two])
+    compose.stacked(out / f"{who}-standing.png", f"{whose} whole figure with the stroller", note, rows_of(both), compose.STAND, 4, [(p.name, p) for p in both])
+    streets(out / f"{who}-street.png", both, evidence)
+
+
+def side(path, last, now):
+    """Her head from the side, before and now, with a line straight up through the middle of her shoulders."""
+    size, at, times = (30, 34), (14, 50), 12
+    wide, high = size[0] * times, size[1] * times
+    page = Image.new("RGB", (48 + 4 * (wide + 10) - 10, 84 + 2 * (high + 30)), compose.PAPER)
+    pen = ImageDraw.Draw(page)
+    compose.writer(26)(pen, (24, 10), "Her head over her shoulders, from the side")
+    compose.writer(16)(pen, (24, 46), "The line goes straight up through the middle of her shoulders. 12 times the game's size: what the game would draw, and the model under it.")
+    for n, (direction, pair) in enumerate([(d, p) for d in SHOULDERS for p in (last, now)]):
+        spot = (at[0] if direction == "east" else size[0] - at[0], at[1])
+        for row, drawn in enumerate((compose.in_the_game, compose.enlarged)):
+            shown = drawn(pair, direction, size, spot, times if row else times // compose.ZOOM * compose.ZOOM).convert("RGB")
+            x = round((spot[0] + SHOULDERS[direction]) * times)
+            ImageDraw.Draw(shown).line((x, 0, x, high), fill="#1b6f8f", width=2)
+            corner = (24 + n * (wide + 10), 104 + row * (high + 30))
+            compose.writer(16)(pen, (corner[0], corner[1] - 20), f"{pair.name}, {compose.SHORT[direction]}")
+            page.paste(shown, corner)
+    compose.keep(page, path)
+
+
+def chins(path, who, whose, three):
+    """The two front diagonals beside the drawing: first, before and now, large and at the size on screen."""
+    size, times = (19, 17), 14
+    wide, high = size[0] * times, size[1] * times
+    ways, whole = ("south-east", "south-west"), compose.STAND["south-east"][0]
+    small = [v * compose.ZOOM for v in whole]
+    page = Image.new("RGB", (48 + 4 * (wide + 10) - 10, 84 + 3 * (high + 30) + small[1] + 30), compose.PAPER)
+    pen = ImageDraw.Draw(page)
+    compose.writer(26)(pen, (24, 10), f"{whose} chin in the front diagonals")
+    compose.writer(16)(pen, (24, 46), "The drawing and the model; what the game would draw, as large; and at the size on screen.")
+
+    def put(words, piece, column, y):
+        x = 24 + column * (wide + 10)
+        compose.writer(16)(pen, (x, y - 20), words)
+        page.paste(compose.GROUND, (x, y, x + piece.width, y + piece.height))
+        page.paste(piece, (x, y), piece)
+
+    put("Drawing, SE", head_of(*drawing(who, COLUMNS.index("south-east")), size, times), 0, 104)
+    for n, pair in enumerate(three, 1):
+        for row, (direction, large) in enumerate(((ways[0], True), (ways[0], False), (ways[1], False))):
+            view = pair.view_of(direction)
+            canvas = tuple(pair.report["her canvas"][view][0])
+            figure = pair.picture(f"mother_stand_{view}_0", canvas, 16 if large else 1)
+            if not large:
+                figure = figure.resize((canvas[0] * 16, canvas[1] * 16), compose.HARD)
+            figure = figure.crop((0, figure.getchannel("A").point(lambda v: 255 * (v > 127)).getbbox()[1], figure.width, figure.height))
+            put(f"{pair.name}, {compose.SHORT[direction]}", head_of(figure, 16, size, times), n, 104 + row * (high + 30))
+        scene = compose.paving(whole).copy()
+        pair.draw(scene, compose.STAND[ways[0]][1], ways[0], "walk", None)
+        put(f"{pair.name}, on screen", scene.convert("RGBA"), n, 104 + 3 * (high + 30))
+    compose.keep(page, path)
+
+
+def nods(path, three):
+    """Three sizes of nod: the head large, and under it the whole figure with the stroller at the size on screen."""
+    ways = ("east", "south-east", "south")
+    rows = [(name, pair, compose.in_the_game) for name, pair in three]
+    pages, keep = [], compose.keep
+    compose.keep = lambda page, _path: pages.append(page)
+    try:
+        large, whole = heads(22, 20), {way: compose.STAND[way] for way in ways}
+        compose.stacked(path, "How far the head is turned down", "A: 12 degrees, as in the other pictures. B: 17. C: 22.", rows, {way: large[way] for way in ways}, 10)
+        compose.stacked(path, "The same three", "With the stroller, at the size on screen.", rows, whole, compose.ZOOM)
+    finally:
+        compose.keep = keep
+    page = Image.new("RGB", (pages[0].width + pages[1].width, max(one.height for one in pages)), compose.PAPER)
+    page.paste(pages[0], (0, 0))
+    page.paste(pages[1], (pages[0].width, 0))
+    compose.keep(page, path)
 
 
 def clips(out, who, pair):
@@ -213,48 +301,43 @@ def clips(out, who, pair):
         compose.following(out / f"{who}-{gait}.webp", lanes, gait, 2, f"{words}, enlarged twice")
 
 
-def ponytail(out, today, bob, tail, evidence, stills):
-    """Her with the ponytail beside the bob, where everything but the hair is the same."""
-    trio = (today, bob, tail)
-    compose.stacked(out / "ponytail-heads.png", "The bob beside a ponytail", f"{OWN}, 10 times as large.", rows_of(trio), heads(26, 22), 10)
-    note = f"{OWN}, 4 times as large, and below them at the size on screen."
-    compose.stacked(out / "ponytail-standing.png", "The bob beside a ponytail, with the stroller", note, rows_of(trio), compose.STAND, 4, [(p.name, p) for p in trio])
-    streets(out / "ponytail-street.png", trio, evidence, ("east", "north-east", "north", "north-west"))
-    father_show["keep_frames"](out / "frames-ponytail.png", tail)
-    if not stills:
-        for gait, words in (("walk", "Walking at 92 pixels a second"), ("run", "Running at 168 pixels a second")):
-            lanes = [[(pair, "east"), (pair, "north")] for pair in (bob, tail)]
-            compose.following(out / f"ponytail-{gait}.webp", lanes, gait, 2, f"{words}, enlarged twice")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--renders", type=Path, required=True, help="the folder with the seven folders of renders")
+    parser.add_argument("--renders", type=Path, required=True, help="the folder with the ten folders of renders")
     parser.add_argument("--evidence", type=Path, default=EVIDENCE, help="where the folder of the modelled car is")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--stills", action="store_true", help="only the pictures that do not move")
     options = parser.parse_args()
     out = options.out
     out.mkdir(parents=True, exist_ok=True)
+
+    def rendered(folder, name):
+        return compose.Modelled(options.renders / folder, name)
+
     for who, whose, name, today in (("mother", "Her", "her", compose.Today()), ("father", "His", "him", father_show["Today"]())):
-        before = compose.Modelled(options.renders / f"{name}-before", "Before")
-        after = compose.Modelled(options.renders / name, "Now")
-        check_the_rest(who, before, after)
-        check_head(who, after)
-        check_skin(who, after)
-        heights(who, after)
-        sheets(out, who, whose, (today, before, after), compose.Modelled(options.renders / f"{name}-lower"), options.evidence)
-        father_show["keep_frames"](out / f"frames-{who}.png", after)
+        first, now = rendered(f"{name}-before", "First"), rendered(name, "Now")
+        last = Last(now, name, "Before")
+        check_the_rest(who, first, now)
+        check_head(who, now)
+        check_skin(who, now)
+        heights(who, now)
+        sheets(out, who, whose, today, now, options.evidence)
+        chins(out / f"{who}-chin.png", who, whose, (first, last, now))
+        nods(out / f"{who}-nod.png", (("A", now), ("B", rendered(f"{name}-17", "B")), ("C", rendered(f"{name}-22", "C"))))
+        father_show["keep_frames"](out / f"frames-{who}.png", now)
         if not options.stills:
-            clips(out, who, after)
+            clips(out, who, now)
         if who == "mother":
-            bob = compose.Modelled(options.renders / name, "Bob")
-            tail = compose.Modelled(options.renders / "her-tail", "Ponytail")
-            check_the_rest("ponytail", bob, tail)
-            check_head("ponytail", tail)
-            check_skin("ponytail", tail)
-            heights("ponytail", tail)
-            ponytail(out, today, bob, tail, options.evidence, options.stills)
+            side(out / "mother-side.png", last, now)
+            bob = rendered("her-bob", "Bob")
+            check_skin("bob", bob)
+            heights("bob", bob)
+            now.name = "Ponytail"
+            compose.stacked(out / "mother-bob.png", "The ponytail, and the bob turned down for it", f"{OWN}, 10 times as large.", rows_of((now, bob)), heads(26, 22), 10)
+            if not options.stills:
+                now.name = "Still"
+                lanes = [[(pair, "east"), (pair, "north")] for pair in (now, rendered("her-swing", "Swinging"))]
+                compose.following(out / "mother-swing.webp", lanes, "walk", 2, "Her ponytail, walking at 92 pixels a second, enlarged twice")
 
 
 if __name__ == "__main__":

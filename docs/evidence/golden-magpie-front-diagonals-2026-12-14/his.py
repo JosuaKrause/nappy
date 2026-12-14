@@ -35,13 +35,13 @@ SET = {
 }
 # Height over his eyes: how far his face reaches ahead, behind and aside.
 FACE = [
-    (-4.15, 2.0, 0.9, 0.9),
-    (-3.9, 2.6, 0.4, 1.6),
-    (-2.9, 3.3, -0.5, 2.1),
+    (-4.4, 2.1, 1.1, 1.4),
+    (-4.1, 2.75, 0.6, 2.1),
+    (-2.9, 3.2, -0.5, 2.25),
     (-1.6, 3.5, -1.8, 2.5),
-    (0.0, 3.4, -3.0, 2.8),
-    (0.9, 3.65, -3.3, 2.85),
-    (2.2, 3.5, -3.3, 2.8),
+    (0.0, 3.3, -3.0, 2.65),
+    (0.9, 3.45, -3.3, 2.55),
+    (2.2, 3.35, -3.3, 2.6),
     (3.1, 3.0, -2.7, 2.4),
     (3.7, 2.2, -1.7, 1.8),
     (4.0, 0.6, -0.2, 0.4),
@@ -125,7 +125,7 @@ def marks(dress):
     for name, side in (("R", -1.0), ("L", 1.0)):
         eye = {"at": tuple(figure.EYE_AT * (1.0, side, 1.0)), "way": (0.85, 0.5 * side, 0.0), "least": 0.0}
         made.append(Mark(f"eye.{name}", figure.EYE, below=0.0, **eye))
-        made.append(Mark(f"brow.{name}", toned(dress.hair, 0.85), below=-1.0, fills=(1.7, 0.6), hangs=0.12, **eye))
+        made.append(Mark(f"brow.{name}", toned(dress.hair, 0.85), below=-1.0, fills=(1.35, 0.6), hangs=0.12, **eye))
     nose = Mark("nose", "d08a58", (3.4, -0.3, -1.5), below=1.0, fills=(0.8, 0.5))
     mouth = Mark("mouth", "96553f", (3.3, 0.0, -2.5), below=2.0, wide=2, least=0.3, fills=(0.9, 0.35), hangs=-0.1)
     return [*made, nose, mouth]
@@ -136,7 +136,9 @@ def surfaces(dress, far="L", his=father_figure.surfaces):
     skin, shade = figure.FACE_LINE, figure.SHADE
     made += [
         Surface("neck", "neck", dress.skin_line, 1.0, Cloth(toned(dress.skin, 0.78), 6.0, 6.0), heads.neck((-0.4, 0.0, 31.0), (-0.6, 0.0, -2.0), 1.85)),
-        Surface("face", "face", skin, shade["skin"], Cloth(dress.skin, 20.0, FACE[-1][0] - FACE[0][0]), heads.held(heads.skull(FACE, (1.0, -1.35, 0.9), (0.6, -3.4, 1.4), 0.9)), turns_at=-0.25),
+        Surface(
+            "face", "face", skin, shade["skin"], Cloth(dress.skin, 20.0, FACE[-1][0] - FACE[0][0]), heads.held(heads.skull(FACE, (1.0, -1.35, 0.9), (1.2, -3.8, 2.1, 4.0), (0.7, 1.0))), turns_at=-0.25
+        ),
         Surface("hair", "hair", dress.hair_line, shade["hair"], hair_look(dress), heads.held(heads.hair(HAIR, window, raised=raised)), turns_at=0.05),
     ]
     made += figure.marked(marks(dress), skin)

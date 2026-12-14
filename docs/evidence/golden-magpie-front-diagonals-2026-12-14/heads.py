@@ -24,11 +24,14 @@ def held(rest):
     return lambda stance: moved(rest + figure.HEAD, stance["head"])
 
 
-def skull(table, nose, chin, square=1.0):
-    """A head by its height: how far ahead, behind and aside. `nose` is how far out, how high and how long it is."""
+def skull(table, nose, chin, square=(1.0, 1.0)):
+    """A head by its height: how far ahead, behind and aside. `nose` is how far out, how high and how long it is,
+    `chin` how far out, how high, how broad and how blunt: 2 is round, more is square.
+    `square` is how round the head is seen from above, at the jaw and from the eyes up: 1 is round, less is square."""
     heights = np.linspace(table[0][0], table[-1][0], 72)
     ahead, behind, wide = curve(table)(heights).T
-    cos, sin = [np.sign(v) * np.abs(v) ** square for v in (np.cos(ROUND), np.sin(ROUND))]
+    power = (square[0] + (square[1] - square[0]) * ramp(heights, -2.6, -0.4))[:, None]
+    cos, sin = [np.sign(v) * np.abs(v) ** power for v in (np.cos(ROUND), np.sin(ROUND))]
     rest = np.empty((len(heights), COLUMNS, 3))
     rest[..., 0] = ((ahead + behind) / 2.0)[:, None] + ((ahead - behind) / 2.0)[:, None] * cos
     rest[..., 1] = wide[:, None] * sin
@@ -38,8 +41,8 @@ def skull(table, nose, chin, square=1.0):
     # The nose falls steeply under its tip and runs up into the brow over it.
     bridge = np.where(heights < at, np.exp(-(((heights - at) / 0.4) ** 2)), np.exp(-(((heights - at) / long) ** 2)))
     rest[..., 0] += np.exp(-((rest[..., 1] / 0.7) ** 2)) * front * (out * bridge)[:, None]
-    far, low, broad = chin
-    rest[..., 0] += np.exp(-((rest[..., 1] / broad) ** 2)) * front * (far * np.exp(-(((heights - low) / 0.6) ** 2)))[:, None]
+    far, low, broad, blunt = chin
+    rest[..., 0] += np.exp(-(np.abs(rest[..., 1] / broad) ** blunt)) * front * (far * np.exp(-(((heights - low) / 1.1) ** 2)))[:, None]
     return rest
 
 
