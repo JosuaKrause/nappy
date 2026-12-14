@@ -114,8 +114,10 @@ UPPER_ARM, FORE_ARM = 6.7, 7.9  # to the elbow, and from it to the middle of the
 GRIP_AHEAD, GRIP_HIGH, GRIP_APART = 10.4, 24.2, 4.0
 BAR_HALF, BAR_THICK, CORNER = 8.0, 0.7, 2.2
 # How far her neck turns down toward the baby over her lean, and how far her head is turned down in all, in
-# degrees; the eyes do the rest. The head's turn is the same in every picture, so that her face is.
-NECK_DOWN, HEAD_DOWN = 4.0, 11.0
+# degrees. The baby's face is about 34 under her eyes, and 28 is the steepest at which her eyes, her nose and
+# the parting still read at the game's size (`head-angles.png`). It is the same in every picture, so that her
+# face is.
+NECK_DOWN, HEAD_DOWN = 4.0, 28.0
 
 
 def turn(axis, degrees):
@@ -1069,6 +1071,7 @@ def joined(boxes):
 
 
 def main():
+    global HEAD_DOWN
     here = Path(__file__).resolve().parent
     given = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="mother.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1078,8 +1081,10 @@ def main():
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     parser.add_argument("--frames", type=int, default=8, help="how many frames the cycle is drawn in, an even number (8)")
     parser.add_argument("--wheel-frames", type=int, default=4, help="pictures of the stroller for half a turn of its wheels (4)")
+    parser.add_argument("--head-down", type=float, default=HEAD_DOWN, help=f"how far her head is turned down, in degrees ({HEAD_DOWN:g})")
     parser.add_argument("--blend", type=Path, help="also save the scene as this .blend file")
     options = parser.parse_args(given)
+    HEAD_DOWN = options.head_down
     out = options.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
 
@@ -1092,6 +1097,7 @@ def main():
     pens, its = {far: Pen(scene, parent.rig, options.scale) for far, parent in parents.items()}, Pen(scene, stroller, options.scale)
     report = {
         "pitch": PITCH,
+        "head down": HEAD_DOWN,
         "offsets": {view: whole_offset(view) for view in VIEWS},
         "true offsets": {view: [round(v, 2) for v in true_offset(view)] for view in VIEWS},
         "her canvas": HER_CANVAS,

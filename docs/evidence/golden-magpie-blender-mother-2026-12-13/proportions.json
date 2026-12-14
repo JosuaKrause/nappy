@@ -11,15 +11,15 @@
    "hands above the ground": 0.55
   },
   "New": {
-   "head": 0.24,
-   "shoulders": 0.23,
+   "head": 0.25,
+   "shoulders": 0.24,
    "waist": 0.18,
    "hem": 0.24,
    "coat length": 0.44,
    "both legs at the knee": 0.11,
    "both legs at the ankle": 0.1,
-   "hands above the ground": 0.56,
-   "shared with today's": 0.78
+   "hands above the ground": 0.55,
+   "shared with today's": 0.74
   }
  },
  "front_diagonal": {
@@ -57,11 +57,11 @@
    "hands above the ground": 0.54
   },
   "New": {
-   "head": 0.25,
-   "shoulders": 0.29,
+   "head": 0.23,
+   "shoulders": 0.27,
    "waist": 0.24,
    "hem": 0.29,
-   "coat length": 0.41,
+   "coat length": 0.43,
    "both legs at the knee": 0.16,
    "both legs at the ankle": 0.15,
    "hands above the ground": 0.49,
@@ -87,7 +87,7 @@
    "coat length": 0.43,
    "both legs at the knee": 0.15,
    "both legs at the ankle": 0.13,
-   "hands above the ground": 0.6,
+   "hands above the ground": 0.59,
    "shared with today's": 0.77
   }
  },
@@ -103,11 +103,11 @@
    "hands above the ground": null
   },
   "New": {
-   "head": 0.24,
+   "head": 0.25,
    "shoulders": 0.27,
-   "waist": 0.19,
+   "waist": 0.2,
    "hem": 0.28,
-   "coat length": 0.44,
+   "coat length": 0.43,
    "both legs at the knee": 0.16,
    "both legs at the ankle": 0.16,
    "hands above the ground": null,

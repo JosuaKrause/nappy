@@ -2,7 +2,7 @@
 
 No run of the game is needed. The question: is this the mother, moving as she should, and may she take the place of today's pictures?
 
-Look first at her face. You said you like the new face, but that was said of a close-up much finer than the game's picture, and at the game's size most of that face was gone. It is made anew for the few pixels the game has: two eyes, a nose, a hint of a mouth, the same haircut. In the picture below, the middle row is what the game would draw, right under today's, and the last row is only the model's render. Do you still like her?
+Look first at her face. You said you like the new face, but that was said of a close-up much finer than the game's picture, and at the game's size most of that face was gone. It is made anew for the few pixels the game has: two eyes, a nose, a hint of a mouth, the same haircut. You asked that she looks at the baby, so her head is bowed toward the stroller, as far as her eyes and the parting of her hair can still be seen. In the picture below, the middle row is what the game would draw, right under today's, and the last row is only the model's render. Do you still like her, and does she look at the baby?
 
 ![Her head and arms: today's, the new one at the game's size, and the model's render](../evidence/golden-magpie-blender-mother-2026-12-13/head-and-arms.png)
 

@@ -525,7 +525,8 @@ class Mark:
 
     Painted on the face it would fall across two or four of them and be a smudge in each. `at` is its middle
     over the head's middle, and it goes from there to the nearest pixel by under half of one. It is drawn
-    where `way`, the way it looks, turns to the camera by at least `least`: 1 is at it, 0 is across.
+    where `way`, the way it looks, turns to the camera by at least `least`: 1 is at it, 0 is across. How far
+    her head is bowed is left out of that, or the farther eye would go as soon as she looks down.
     """
 
     name: str
@@ -545,7 +546,7 @@ def marks(dress):
     for name, side in (("R", -1.0), ("L", 1.0)):
         eye = {"at": tuple(EYE_AT * (1.0, side, 1.0)), "way": (0.8, 0.6 * side, 0.0), "least": 0.0}
         made.append(Mark(f"eye.{name}", EYE, below=0.0, **eye))
-        # The lid over an eye that looks down: less than half a pixel high, so a soft tone over the eye.
+        # The lid over an eye that looks down: less than half a pixel high, so a soft tone over the eye. Thicker, it frowns.
         made.append(Mark(f"lash.{name}", toned(dress.hair, 0.7), below=-0.75, fills=(1.6, 0.4), hangs=0.35, **eye))
     nose = Mark("nose", "c98050", (3.6, -0.4, -0.4), below=1.0)
     mouth = Mark("mouth", dress.lips, (3.5, 0.0, -2.1), below=2.0, wide=2, least=0.3, fills=(0.9, 0.45))
@@ -559,7 +560,7 @@ def mark_laid(mark):
 
     def laid(stance):
         sight, head = stance["sight"], np.array(stance["head"])
-        facing = sight.facing(head[:3, :3] @ mark.way)
+        facing = sight.facing(unit(head[:3, :3] @ mark.way * (1.0, 1.0, 0.0)))
         if facing < mark.least:
             return np.tile(moved(HEAD, head), (len(rings), COLUMNS, 1))  # turned away: nothing, within the head
         middle = moved(np.asarray(mark.at) + HEAD, head)
@@ -587,9 +588,12 @@ def face_laid():
     rest[..., 0] = ((ahead + behind) / 2.0)[:, None] + ((ahead - behind) / 2.0)[:, None] * np.cos(ROUND)
     rest[..., 1] = wide[:, None] * np.sin(ROUND)
     rest[..., 2] = heights[:, None]
-    # The nose stands out of the face's outline by a pixel of the game's picture, and the lips by less.
+    # The nose stands out of the face's outline by a pixel of the game's picture, and the lips by less. The
+    # chin comes forward under them: bowed, a face without one is a wedge with the nose at its point.
     middle = np.exp(-((rest[..., 1] / 0.8) ** 2)) * (np.cos(ROUND) > 0.0)
-    rest[..., 0] += middle * (1.65 * np.exp(-(((heights + 0.7) / 0.75) ** 2)) + 0.2 * np.exp(-(((heights + 2.5) / 0.4) ** 2)))[:, None]
+    rest[..., 0] += middle * (1.7 * np.exp(-(((heights + 0.4) / 0.85) ** 2)) + 0.2 * np.exp(-(((heights + 2.5) / 0.4) ** 2)))[:, None]
+    broad = np.exp(-((rest[..., 1] / 1.6) ** 2)) * (np.cos(ROUND) > 0.0)
+    rest[..., 0] += broad * np.exp(-(((heights + 3.0) / 0.7) ** 2))[:, None]
     return lambda stance: moved(rest + HEAD, stance["head"])
 
 
@@ -621,7 +625,8 @@ def hair_laid():
     swell = 0.5 * np.sin(5.0 * turns[None, :] + 3.5 * rows[:, None] + 0.4) + 0.5 * np.sin(9.0 * turns[None, :] - 2.5 * rows[:, None])
     curls = np.sin(15.0 * rows[:, None] + 2.0 * np.sin(3.0 * turns[None, :])) * np.cos(2.0 * turns[None, :] + 0.5)
     waves = 1.0 + (0.075 * swell + 0.06 * curls) * ramp(rows, 0.02, 0.5)[:, None]
-    tips = 0.95 * np.abs(np.sin(4.5 * turns + 0.5)) + 0.35 * np.sin(3.0 * turns + 1.0) - 0.1 - 0.6 * cos - 0.9 * sin * ramp(cos, -0.5, 0.5)
+    # Longest of all at the nape, which would show over the collar as she looks down.
+    tips = 0.95 * np.abs(np.sin(4.5 * turns + 0.5)) + 0.35 * np.sin(3.0 * turns + 1.0) - 0.1 + 1.4 * np.clip(-cos, 0.0, 1.0) - 0.6 * cos - 0.9 * sin * ramp(cos, -0.5, 0.5)
     rest = np.empty((len(rows), len(turns), 3))
     rest[..., 0] = (((ahead + behind) / 2.0)[:, None] + ((ahead - behind) / 2.0)[:, None] * cos) * waves
     # Fuller over her right cheek than at her left, where it is tucked back.
@@ -629,7 +634,7 @@ def hair_laid():
     rest[..., 1] = wide[:, None] * sin * waves * full
     rest[..., 2] = height[:, None] - tips[None, :] * ramp(rows, 0.55, 1.0)[:, None]
     # A little fuller behind on the left, so that she is as high going south-east as in the other seven.
-    rest[..., 2] += 0.4 * (np.clip(-cos, 0.0, 1.0) * np.clip(sin, 0.0, 1.0))[None, :] * (ramp(rows, 0.02, 0.1) - ramp(rows, 0.3, 0.5))[:, None]
+    rest[..., 2] += 0.9 * (np.clip(-cos, 0.0, 1.0) * np.clip(sin, 0.0, 1.0))[None, :] * (ramp(rows, 0.14, 0.24) - ramp(rows, 0.3, 0.5))[:, None]
     right, left = PART(rest[..., 2].ravel()).T
     degrees = np.degrees(turns)[None, :]
     # How far within the opening a point is, in pixels or so, and there it sinks under the skin.

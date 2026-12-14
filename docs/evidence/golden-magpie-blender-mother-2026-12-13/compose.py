@@ -591,6 +591,14 @@ def closer_sheet(path, today, modelled):
     stacked(path, "Her head and her arms", note, rows, pieces, 10)
 
 
+def angles_sheet(path, today, tried):
+    """Her head at the game's size in all eight directions, a row for each angle it was tried at, today's first."""
+    pieces = {d: ((20, 18), (10 if d in ("south", "north") else 8 if "east" in d else 12, 48)) for d in STAND}
+    rows = [("Today", today, in_the_game), *((f"{each.report['head down']:g} degrees", each, in_the_game) for each in tried)]
+    note = "Every row is the game's picture, 8 times as large. The baby's face is about 34 degrees under her eyes."
+    stacked(path, "Her head turned down to the baby at different angles", note, rows, pieces, 8)
+
+
 def writer(size, fill=INK):
     font = ImageFont.load_default(size)
     return lambda pen, at, words, anchor="la": pen.text(at, words, font=font, fill=fill, anchor=anchor)
@@ -736,8 +744,9 @@ def street_still(path, today, modelled, evidence):
 def check_faces(modelled):
     """Her head is the same pixels in every picture of a view, and this stops where one is not.
 
-    Each picture is laid on the standing one by the eye nearer the camera. Her hair and face are compared down
-    to the row of the eyes, and under it the face alone, down to the mouth: the hood passes beside it as she moves.
+    Each picture is laid on the standing one by the eye nearer the camera. Her hair is compared down
+    to the lids, and from them to the nose the face between and beside the eyes. Under and beside that her face is
+    bowed into the collar, which moves with the rest of her and passes before the jaw.
     """
     most = 0
     for view, ((width, height), anchor) in modelled.report["her canvas"].items():
@@ -746,11 +755,12 @@ def check_faces(modelled):
             for n, eye in enumerate(views[view]):
                 x, y = (math.floor(a + e) for a, e in zip(anchor, eye, strict=True))
                 picture = modelled.picture(f"mother_{gait}_{view}_{n}", (width, height)).convert("RGBa")
-                heads.append([picture.crop(box) for box in ((x - 6, y - 8, x + 7, y + 1), (x - 4, y + 1, x + 5, y + 3))])
+                left = x if view == "front" else x - 2  # from the front the other eye is three pixels to the right
+                heads.append([picture.crop(box) for box in ((x - 6, y - 8, x + 7, y - 1), (left, y - 1, left + 5, y + 2))])
         for parts in heads:
             for part, first in zip(parts, heads[0], strict=True):
                 most = max(most, *(high for _low, high in ImageChops.difference(part, first).getextrema()))
-    print(f"her head, over all pictures of a view: no pixel differs by more than {most} of 255")
+    print(f"her hair, eyes and nose, over all pictures of a view: no pixel differs by more than {most} of 255")
     if most > 4:
         raise SystemExit("her face changes from picture to picture")
 
@@ -782,12 +792,16 @@ def main():
     parser.add_argument("--evidence", type=Path, default=Path("docs/evidence"), help="where the folder of the modelled car is (docs/evidence)")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--stills", action="store_true", help="only the pictures that do not move")
+    parser.add_argument("--angles", type=Path, nargs="+", default=[], help="renders of her standing with her head at other angles (mother.py --head-down), for a sheet of them")
     parser.add_argument("--before", type=Path, help="an earlier model's renders, for its proportions")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     today, modelled = Today(), Modelled(options.renders)
     closer_sheet(options.out / "head-and-arms.png", today, modelled)
     standing_sheet(options.out / "standing.png", today, modelled)
+    if options.angles:
+        tried = sorted([modelled, *(Modelled(folder) for folder in options.angles)], key=lambda each: each.report["head down"])
+        angles_sheet(options.out / "head-angles.png", today, tried)
     proportions(options.out, [today, modelled, *([Modelled(options.before, "Before")] if options.before else [])])
     keep_frames(options.out, modelled)
     check_faces(modelled)
