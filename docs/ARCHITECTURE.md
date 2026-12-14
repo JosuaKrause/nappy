@@ -1473,18 +1473,18 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 ## Rendering / 2.5D
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
-  bottom: the building's stairwell backdrop, the ground, buildings and walls, the building's
-  doors, marks on the ground, the halo, the contact shadows drawn from the shadow page, the entities, a figure warning over
-  the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
+  bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
+  doors, marks on the ground, the halo, the contact shadows drawn from the shadow page, the entities, a figure warning and her
+  marks over the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
   (`tests/test_draw_layers.gd` reads `src/` and `scenes/` for any other). A world holds a node per
   layer it draws on (`WorldLayers`) and adds what it is handed through `add_entity(node, layer)`
   (`WorldContext`), `ENTITIES` unless another is named; the city's are `city.tscn`'s `Buildings`
   and `Entities`, both y-sorted, and the building's are its own. Whatever is not a world's own —
   the halo, the debug view, the warning roadblock guard — asks `DrawLayer.draw_on()` for its layer.
-  Everything that stands on the ground goes in `ENTITIES`. **Buildings never sort against
-  entities** — a building's mass extends a block north of the origin y-sort compares, and nothing
-  walkable is ever inside a lot, so the comparison could only ever be wrong. See docs/CITY.md,
-  "Rendering".
+  Everything that stands on the ground goes in `ENTITIES`. **A city building is an entity like any
+  other**, walls and roof in one, its feet the south edge of its lot: whatever stands beside or
+  behind it is under it and whatever stands in front of its wall is over it. The marks that warn are
+  drawn on `WARNING`, over the buildings. See docs/CITY.md, "Rendering".
 - **A footprint longer than a tile is drawn as slices**, each a node standing at its own feet
   (`DrawLayer.slice_feet()`, `DrawLayer.add_slices()`), so a run going away from the camera sorts
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among
@@ -1509,9 +1509,9 @@ one figure a slice, a wide scene one
 - `SceneryResidency` prepares the view plus an offscreen margin and frees distant ground,
   water, shadow and decal chunks beyond a wider boundary. Buildings keep their identity,
   collision and poster-frontage facts; window patterns, roof layers and retained drawing are
-  reconstructed from fixed seeds and current state on return. A building frees its separately
-  parented roof objects and their rotor children on eviction, then restores their roof-foot
-  placement in the shared entity layer on return. Props and closure markers retain
+  reconstructed from fixed seeds and current state on return. A building frees its roof
+  objects, which are its children, and their rotors on eviction and stands them at their feet on
+  its roof again on return. Props and closure markers retain
   placement facts and release renderer commands. The residency asks each of them through the
   `SceneryResidence` it is composed of, since a building, the home door and a scenery sprite
   share no class below `Node2D`. Shared atlas pages and ground composition stay

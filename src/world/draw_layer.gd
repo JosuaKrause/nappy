@@ -17,9 +17,9 @@ extends RefCounted
 ## - `BACKDROP`: the building's stairwell walls, drawn behind its own floor.
 ## - `GROUND`: the ground, its decals, the buildings' shadows and anything lying flat on the floor,
 ##   at the engine's default `z_index` of 0, which a world's own ground nodes already draw at.
-## - `BUILDINGS`: the city's buildings and the building's walls. Nothing can stand behind a
-##   building, since no lot tile is walkable and its drawing stays in its lot, so nothing on the
-##   ground sorts against one (docs/CITY.md, "Rendering").
+## - `BUILDINGS`: the escape building's walls, which nothing on its floors can stand behind, and in
+##   the city what is built and lies flat: the bridge and the power station's fenced yard. **A city
+##   building is not here**: it stands among the `ENTITIES`.
 ## - `DOORS`: the building's doors and thresholds, always under her *(minty-lemur #789: "the escape
 ##   doors should be in a way that the graphics is always under her")*.
 ## - `GROUND_MARKS`: a mark on the ground she reads standing on it, the resistance's chalk, under
@@ -31,11 +31,15 @@ extends RefCounted
 ##   they are drawn one after another from one texture**, which the renderer batches, rather than
 ##   each between the sprites around it in the y-sorted entities, where every shadow is a texture
 ##   switch and so a draw call of its own. A shadow lies flat on the ground, so it is under every
-##   standing thing, its own and its neighbours' alike.
-## - `ENTITIES`: her, the crowd, every event and everything else that stands on the ground,
-##   y-sorted.
-## - `WARNING`: a figure whose warning must not be hidden while he gives it, drawn over the
-##   street's other figures (the warning roadblock guard, `EventInstance`).
+##   standing thing and every city building, its own and its neighbours' alike.
+## - `ENTITIES`: her, the crowd, every event and everything else that stands on the ground, the city's
+##   buildings included, y-sorted. A building's feet are the south edge of its lot (`Building`), so
+##   whatever stands beside or behind it is under its wall and its roof and whatever stands in front
+##   is over both (docs/CITY.md, "Rendering").
+## - `WARNING`: what must not be hidden while it warns, drawn over the street's other figures and
+##   over every building: a figure that stands for its warning (the warning roadblock guard,
+##   `EventInstance`), and her exclamation mark and the baby's cue (`Stroller`) and the thought bubble
+##   over her (`ThoughtBubble`), each a node that draws on this layer wherever its parent stands.
 ## - `OVERHEAD`: what is drawn over everything standing in the street, the dark inside the tunnel
 ##   that lands on a car as it drives in, and the building's chandeliers, which hang from
 ##   the ceiling over her wherever she stands.

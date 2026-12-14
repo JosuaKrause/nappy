@@ -30,9 +30,9 @@ static func building(city: City) -> Building:
 	var half := AtlasTable.baked().native_size(City.DOOR_TEXTURE).x * 0.5
 	var left: float = drawn.position.x - half
 	var right: float = drawn.position.x + half
-	for child in city.get_node("Buildings").get_children():
-		var candidate := child as Building
-		if candidate == null or not candidate.is_on_home_block():
+	for child in city.buildings():
+		var candidate: Building = child
+		if not candidate.is_on_home_block():
 			continue
 		var world := city.map().tile_rect_to_world(candidate.lot_rect())
 		if world.position.x < right and world.end.x > left:

@@ -52,7 +52,7 @@ const CAUSES_VERTICAL := {
 
 ## What stands up from a cause lying down the screen, for a kind that has more than lies in the road:
 ## the crane's tower, standing on the top edge of its base's picture, where the base's mast section
-## ends. It rises over the roofs of the block behind the street (`ENTITIES` draws over `BUILDINGS`),
+## ends. It rises over the roofs of the block behind the street, whose feet are north of its own,
 ## which is what lets the closed street be read from the next street north. It is a piece of its own
 ## rather than part of the base's picture so that the base keeps every convention a cause has, its
 ## shadow sized from the base and never from the wide tower.

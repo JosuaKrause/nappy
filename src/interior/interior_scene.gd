@@ -13,9 +13,8 @@ extends WorldContext
 ##
 ## Ground is a `TileMapLayer` built from `InteriorTileSet`, on the ground layer, with the stairwell
 ## walls behind it (`DrawLayer.Layer.BACKDROP`); walls, the lift door, the entrance, the barricade
-## and the brick stand in elevation on the buildings layer, not y-sorted, for the reason `City`'s
-## own `Buildings` layer has one: nothing can ever legitimately stand *behind* a wall, so nothing
-## needs to sort against one. **Every door is drawn under her**, on the doors layer between the
+## and the brick stand in elevation on the buildings layer, not y-sorted, since nothing on
+## a floor can ever legitimately stand *behind* a wall, so nothing needs to sort against one. **Every door is drawn under her**, on the doors layer between the
 ## walls and her *(minty-lemur #789: "the escape doors should be in a way that the graphics is
 ## always under her")*: the stairwell doors, the open and the apartments' thresholds and the
 ## emergency exit. Sorted by its foot against hers a threshold, standing at its tile's south edge,

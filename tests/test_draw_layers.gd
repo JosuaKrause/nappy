@@ -91,7 +91,7 @@ func _test_the_layers_keep_their_reasons(t: TestRunner) -> void:
 	t.check(z.call(DrawLayer.Layer.BACKDROP) < z.call(DrawLayer.Layer.GROUND),
 			"the stairwell's walls are behind the floor")
 	t.check(z.call(DrawLayer.Layer.BUILDINGS) < z.call(DrawLayer.Layer.ENTITIES),
-			"nothing on the ground sorts against a building, which is drawn under it")
+			"the escape's walls and the city's bridge are under everything standing on the ground")
 	t.check(z.call(DrawLayer.Layer.BUILDINGS) < z.call(DrawLayer.Layer.DOORS)
 			and z.call(DrawLayer.Layer.DOORS) < z.call(DrawLayer.Layer.ENTITIES),
 			"a door is drawn on its wall and always under her")
