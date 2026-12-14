@@ -22,6 +22,8 @@ side and one of 96 five. True size is the size at which somebody fits in by the 
 - `one-place-every-size.png`: the delivery truck at the curb with the parent coming along, at all nine choices.
 - `one-place-four-sizes.png`: the same place at A, B, J and F.
 - `crosswalk.png`: two cars that pass each other at a crosswalk where people wait, on a street running up, at A, B, J and F.
+- `ice-cream-truck.png`, `repair-van.png` (on a street running up, the worker in the size that fits the van) and
+  `police-car-at-a-door.png`, each at A, B, J and F.
 - `places.py` puts the pages together. It runs the composer of `how-big-the-vehicles-are-2026-12-14` from its folder.
 - `people/`: the modelled mother and the stroller, from `art/illustrated/` at 2e7ec12adc1c9bb1a60d3a363003bbcb598a1c7a (pull
   request #2311, `refs/pull/2311/head`).
@@ -37,3 +39,66 @@ uv run python docs/evidence/sizes-at-example-places-2026-12-14/places.py --house
 ```
 
 Two runs give the same bytes.
+
+The ice cream truck and the repair van are modelled on other branches, and the README of the vehicles' folder says how to fetch them.
+
+## Left out, and why
+
+- C, the largest vehicles on today's road: a car is 47 wide in a lane of 32, so it hangs over the line and the curb.
+- D, E, G and H: the road is empty round vehicles that today's road holds.
+- I, and any wider sidewalk: the truck leaves 42 between itself and the house. The parent needs 28, so a sidewalk that is shut would
+  look open.
+- The true size on J's road: a car has less than a pixel to either side of it.
+- 15 % larger: it lies between A and B, two choices that already differ little, and was not drawn here.
+
+## Measured, in pixels of the ground
+
+| | A | B | J | F | I |
+|---|---|---|---|---|---|
+| A car, long by wide | 47 x 25 | 58 x 31 | 70 x 37 | 89 x 47 | 89 x 47 |
+| The lane | 32 | 32 | 48 | 64 | 64 |
+| Left on each side of a car in its lane | 4 | 1 | 6 | 9 | 9 |
+| The delivery truck, wide | 26 | 33 | 40 | 50 | 50 |
+| Left between the truck and the house (she needs 28) | 34 | 27 | 20 | 10 | 42 |
+| The repair van with its site, on a sidewalk of 64 (I: 96) | 43 | 54 | 64 | 81 | 81 |
+
+The game shuts the sidewalk beside the truck at every size: its body is 44 wide whatever is drawn (`VEHICLE_BODY`, 22 to either
+side). In A the picture leaves room that the body does not; from B on, the picture shows what the body does. At F the repair van's
+site reaches over the road by the 17 it is wider than the sidewalk.
+
+## What a wider street means for the game
+
+Facts for whoever plans it, read from the code at d351fdd9656a1ef94388831f99d3aeb624256c55 and not built. They argue for and
+against nothing. Where
+things are placed and which paths they block stay as they are (inbox #2336).
+
+| | Today (A, B) | J | F | I |
+|---|---|---|---|---|
+| A street, in tiles (`STREET_WIDTH`) | 6 | 7 | 8 | 10 |
+| The map's side, in tiles, with the same 11 by 11 blocks of 8 | 160 | 172 | 184 | 208 |
+| Walking one block and its street, in seconds | 4.9 | 5.2 | 5.6 | 6.3 |
+| Crossing the road, in seconds (`WALK_SPEED` 92) | 0.7 | 1.0 | 1.4 | 1.4 |
+| The shortest horn that is fair (`required_horn_time()`), in seconds; it is 1.6 today | 1.4 | 2.1 | 2.8 | 2.8 |
+| How much of the screen's height (360) a street running across takes | 53 % | 62 % | 71 % | 89 % |
+
+- **The map**: either it grows as above, or the blocks shrink by as much. The seed of a run then gives another city, so a saved run is
+  dropped (`GameSave.FORMAT_VERSION`).
+- **The traffic**: the horn and how far off it sounds (`CAR_HORN_TIME`, `CAR_HORN_SIGHT`) grow with the road. The lights' cycle follows
+  the block's length by itself. The lanes are written down as tiles (`ROAD_OFFSETS` 2 and 3, `SIDEWALK_OFFSETS` 0, 1, 4 and 5), and the
+  arcs of the turns rest on a lane of 32.
+- **An odd number of tiles, J alone**: a lane is one and a half tiles, so the middle of the road falls into the middle of a tile. The
+  search for routes counts in cells of two tiles (`ReachabilityGrid.CELL`), which divide a street of 6, 8 or 10 and not one of 7.
+- **What shuts a street**: the roadblock and the roadworks take their width from the constants. The crash is a band of 192 with its cars
+  at fixed places, and the pictures of both are made to the width of today's street.
+- **The sidewalk** stays at 64 in J and F, so what stands on it and what it shuts need no new measure.
+- **The art on tiles**: sidewalk, road and crosswalk repeat and fill any whole number of tiles. J needs a new tile for the line down the
+  middle.
+- **The vehicles' own bodies** (the car that strikes is 52 by 28, the gap between cars 66) grow with the size of the vehicles, whatever
+  the street.
+- **How far noise reaches** against a wider street is settled after the sizes (inbox #2336).
+
+## The pick
+
+J. The cars look right beside people, the truck and the repair van visibly fill the sidewalk they shut, and the street takes less of
+the screen than at F. Only the player can say whether the cabs look large enough for the people who are to get in and out of them, where
+F is the truer one. With the streets as they are, B.
