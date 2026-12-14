@@ -29,7 +29,14 @@ WAYS = {
     "north-east": "back_diagonal",
 }
 POSES = {"stand": 1, "walk": 8, "run": 8}
-WHEELS = 4
+# The pictures of the wheels as they roll. From an end nothing of their inside shows, so one picture is all there is.
+WHEELS, SEEN_FROM_AN_END = 3, ("south", "north")
+
+
+def rolled(way):
+    """The file of the stroller going `way` for each picture of its wheels, named as `RollingWheels.picture()` asks."""
+    frames = 1 if way in SEEN_FROM_AN_END else WHEELS
+    return {way if frame == 0 else f"{way}_{frame}": frame for frame in range(frames)}
 
 
 def reduced(path, canvas):
@@ -85,7 +92,7 @@ def main():
         (options.out / name).mkdir(parents=True, exist_ok=True)
         for way, view in WAYS.items():
             if name == "stroller":
-                shown = {f"{way}_{frame}": f"stroller_{view}_{frame}" for frame in range(WHEELS)}
+                shown = {file: f"stroller_{view}_{frame}" for file, frame in rolled(way).items()}
             else:
                 shown = {
                     f"{pose}_{way}" + (f"_{frame}" if frames > 1 else ""): f"mother_{pose}_{view}_{frame}"
@@ -98,7 +105,6 @@ def main():
                 place(picture, anchor, canvases[view]).save(options.out / name / f"{file}.png", optimize=True)
         told[name] = {way: {"canvas": canvases[view][0], "ground": canvases[view][1]} for way, view in WAYS.items()}
     told["stroller's place"] = {way: report["mother"]["offsets"][view] for way, view in WAYS.items()}
-    told["wheels repeat after"] = report["stroller"]["wheel repeats after"]
     (options.out / "pictures.json").write_text(json.dumps(told, indent=1) + "\n")
     print(json.dumps(told))
 

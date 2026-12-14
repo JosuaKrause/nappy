@@ -80,13 +80,13 @@ func _test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t: TestRunner
 		_check_the_glyph(t, atlas, way, HintPictures.CROSSWALK_UPRIGHT,
 				"cross_street with the way %s shows the upright stripes alone" % [way])
 		_check_the_pram_on_its_band(t, atlas, way, HintPictures.CROSSWALK_BAND_UPRIGHT,
-				&"illustrated/stroller/east_0", HintPictures.PRAM_FOOT_UPRIGHT,
+				&"illustrated/stroller/east", HintPictures.PRAM_FOOT_UPRIGHT,
 				"use_zebra with the way %s stands the pram in profile on the upright band" % [way])
 	for way in stacked_ways:
 		_check_the_glyph(t, atlas, way, HintPictures.CROSSWALK_STACKED,
 				"cross_street with the way %s shows the stacked stripes alone" % [way])
 		_check_the_pram_on_its_band(t, atlas, way, HintPictures.CROSSWALK_BAND_STACKED,
-				&"illustrated/stroller/south_0", HintPictures.PRAM_FOOT_STACKED,
+				&"illustrated/stroller/south", HintPictures.PRAM_FOOT_STACKED,
 				"use_zebra with the way %s stands the pram from the front on the stacked band" % [way])
 	var glyphs: Array[StringName] = [HintPictures.CROSSWALK_UPRIGHT, HintPictures.CROSSWALK_STACKED,
 			HintPictures.CROSSWALK_BAND_UPRIGHT, HintPictures.CROSSWALK_BAND_STACKED]

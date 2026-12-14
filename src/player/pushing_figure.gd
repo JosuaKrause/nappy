@@ -26,11 +26,6 @@ const FRAMES := 8
 ## three ("1.7 (b) looks good", inbox #2214 in woolly-lemur), and running the 2.2 the run is posed for.
 const WALK_CYCLE := Tuning.WALK_SPEED / 1.7
 const RUN_CYCLE := Tuning.RUN_SPEED / 2.2
-## The pictures of the stroller's wheels, evenly spaced over half a turn of them, after which their
-## four spokes look the same again; and the ground that half turn covers, in px, for a wheel 4.2px in
-## radius.
-const WHEEL_FRAMES := 4
-const WHEEL_HALF_TURN := PI * 4.2
 
 ## How far below the ground point each figure's pictures end, in px. The ground is in the middle of
 ## every picture across.
@@ -49,8 +44,9 @@ var _parent := ""
 ## How far into the cycle of two steps the parent is, 0 to 1. The walk and the run begin on the same
 ## foot, so going from one to the other keeps the step.
 var _step := 0.0
-## How far into half a turn the wheels are, 0 to 1.
-var _wheels := 0.0
+## The ground the stroller has rolled over, in px, wrapped where its wheels start over
+## (`RollingWheels.CYCLE`).
+var _rolled := 0.0
 
 func _init(father: bool) -> void:
 	_parent = "father" if father else "mother"
@@ -58,12 +54,12 @@ func _init(father: bool) -> void:
 ## Puts the parent at the start of a step, and the wheels with them.
 func restart() -> void:
 	_step = 0.0
-	_wheels = 0.0
+	_rolled = 0.0
 
 ## Moves the two on by `ground` px, at `speed` as a share of her walking speed.
 func cover(ground: float, speed: float) -> void:
 	_step = fposmod(_step + ground / (RUN_CYCLE if speed >= RUNS_FROM else WALK_CYCLE), 1.0)
-	_wheels = fposmod(_wheels + ground / WHEEL_HALF_TURN, 1.0)
+	_rolled = fposmod(_rolled + ground, RollingWheels.CYCLE)
 
 ## The picture of the gait the ground covered has come to, 0 to `FRAMES - 1`, each shown from half a
 ## picture before its own place in the cycle to half a picture after it.
@@ -77,14 +73,17 @@ func parent_picture(sector: int, speed: float) -> String:
 		return "illustrated/%s/stand_%s" % [_parent, way]
 	return "illustrated/%s/%s_%s_%d" % [_parent, "run" if speed >= RUNS_FROM else "walk", way, frame()]
 
-## The region of the stroller facing `sector`, its wheels where the ground covered has turned them.
+## The region of the stroller facing `sector`, its wheels rolled on by the ground covered as the
+## crowd's cars' are (`RollingWheels`): by a third of the way from one spoke to the next in
+## `RollingWheels.STEP` px, and not by the road they truly cover, which at a run would take them on by
+## more than half a spoke in a tick and read as flicker or as rolling backward. The stroller is drawn
+## once a tick and a run covers less than one step in it, so no picture is skipped.
 func stroller_picture(sector: int) -> String:
-	return stroller_region(sector, int(_wheels * WHEEL_FRAMES + 0.5) % WHEEL_FRAMES)
+	return RollingWheels.picture(stroller_region(sector), sector, _rolled)
 
-## The region of the stroller facing `sector` with its wheels at the first of their pictures unless
-## `wheels` names another.
-static func stroller_region(sector: int, wheels := 0) -> String:
-	return "illustrated/stroller/%s_%d" % [GroundShadow.WAYS[sector], wheels]
+## The region of the stroller facing `sector` with its wheels as they start.
+static func stroller_region(sector: int) -> String:
+	return "illustrated/stroller/%s" % GroundShadow.WAYS[sector]
 
 ## Where the stroller stands before a parent drawn facing `sector`.
 static func stroller_place(sector: int) -> Vector2:

@@ -23,7 +23,7 @@ carrying the baby are not modelled. The player has not judged the run.
   out by `questions.py` and are in no build. Large ones are eight times the pictures' size, small ones the size on
   screen. The old drawings are those of `1a42354d1931e942585a3f12267331239387a73b`.
 - `pictures.json`: the canvas of each picture and the pixel of it that stands on the ground, the stroller's place before
-  the parent in each direction, and the ground after which the spokes look the same. `pictures.py` writes it.
+  the parent in each direction. `pictures.py` writes it.
 - `strollers.py`: renders the stroller in all eight directions. `pictures.py`: makes the game's pictures from the renders.
   `sheet.py`, `clips.py` and `questions.py`: the sheet, the clips and the two pictures above.
 
@@ -78,8 +78,8 @@ The run logs of the two versions are the same line for line, but for the version
 | Draws a frame | 2, the parent and the stroller | 2 |
 | The mother's page | 30 pictures, 168×242, 67,029 bytes | 151, 542×418, 259,670 bytes |
 | The father's page | 30 pictures, 168×242, 65,570 bytes | 151, 444×574, 278,684 bytes |
-| The stroller's page | 5 pictures, 104×66, 9,653 bytes | 32, 254×217, 31,555 bytes |
-| In memory, at 4 bytes a pixel, the mother's run | 0.19 MB | 1.13 MB |
+| The stroller's page | 5 pictures, 104×66, 9,653 bytes | 20, 212×174, 35,477 bytes |
+| In memory, at 4 bytes a pixel, the mother's run | 0.19 MB | 1.05 MB |
 
 A run loads the stroller's page and the page of the parent it draws, at startup. On a desktop busy with other work that
 took 1 to 11 ms a page before and 2 to 6 after, so the times say only that neither shows.

@@ -126,7 +126,7 @@ func _test_the_pushing_pictures_stand_on_their_ground(t: TestRunner) -> void:
 				else PushingFigure.STROLLER_BELOW_THE_GROUND
 		t.check(_visible_bounds(image).end.y > image.get_height() - int(below),
 				"%s reaches down to the ground it stands on" % name)
-	t.check(checked >= 300, "there were pushing pictures to ask about (%d)" % checked)
+	t.check(checked >= 280, "there were pushing pictures to ask about (%d)" % checked)
 
 # ---------------------------------------------------------------- the ground ---
 

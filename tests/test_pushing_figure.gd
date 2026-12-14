@@ -10,7 +10,7 @@ func run(t: TestRunner) -> void:
 	_test_every_way_has_its_own_picture(t)
 	_test_one_cycle_of_ground_shows_every_picture_once_in_order(t)
 	_test_going_over_to_a_run_keeps_the_step(t)
-	_test_the_wheels_turn_by_the_ground(t)
+	_test_no_tick_skips_a_picture_of_the_wheels(t)
 	_test_a_restart_begins_the_step_and_the_wheels_again(t)
 	_test_the_stroller_stands_ahead_the_way_they_face(t)
 
@@ -62,17 +62,29 @@ func _test_going_over_to_a_run_keeps_the_step(t: TestRunner) -> void:
 	t.check(figure.parent_picture(2, RUNNING) == "illustrated/mother/run_south_4",
 			"from where the run goes on by its own longer stride")
 
-func _test_the_wheels_turn_by_the_ground(t: TestRunner) -> void:
-	var figure := PushingFigure.new(false)
-	var shown: Array[String] = []
-	for _i in PushingFigure.WHEEL_FRAMES:
-		shown.append(figure.stroller_picture(0))
-		figure.cover(PushingFigure.WHEEL_HALF_TURN / PushingFigure.WHEEL_FRAMES, WALKING)
-	t.check(shown == ["illustrated/stroller/east_0", "illustrated/stroller/east_1",
-			"illustrated/stroller/east_2", "illustrated/stroller/east_3"],
-			"half a turn of the wheels shows their four pictures in order (%s)" % [shown])
-	t.check(figure.stroller_picture(0) == shown[0], "after which the spokes look the same again")
-	t.check(PushingFigure.stroller_region(0) == shown[0], "and the stroller alone is their first")
+## **From one tick to the next the wheels stay or take the next picture**, at every speed the two go at:
+## two on at once, a spoke would be nearer to the place of the one before it and the wheel would flicker
+## or roll backward. What the pictures are and when they step is `tests/test_rolling_wheels.gd`'s.
+func _test_no_tick_skips_a_picture_of_the_wheels(t: TestRunner) -> void:
+	var names: Array[String] = []
+	for wheels in RollingWheels.PICTURES:
+		names.append(RollingWheels.picture(PushingFigure.stroller_region(0), 0, wheels * RollingWheels.STEP))
+	for speed: float in [0.2, WALKING, RUNNING]:
+		var figure := PushingFigure.new(false)
+		var previous := 0
+		var steps := 0
+		var wrong := 0
+		for _i in 10 * Engine.physics_ticks_per_second:
+			figure.cover(speed * Tuning.WALK_SPEED / Engine.physics_ticks_per_second, speed)
+			var shown := names.find(figure.stroller_picture(0))
+			if shown == (previous + 1) % names.size():
+				steps += 1
+			elif shown != previous:
+				wrong += 1
+			previous = shown
+		t.check(steps >= names.size() and wrong == 0,
+				"at %.1f of a walk the wheels take %d steps, every one to the next picture (%d not)"
+				% [speed, steps, wrong])
 
 func _test_a_restart_begins_the_step_and_the_wheels_again(t: TestRunner) -> void:
 	var figure := PushingFigure.new(false)

@@ -113,14 +113,14 @@ def main():
     )
     parser.add_argument("--out", type=Path, required=True, help="the folder the two PNGs go to")
     options = parser.parse_args()
-    steps = [("stand_{}", 0), ("walk_{}_1", 1), ("walk_{}_5", 2)]
+    steps = [("stand_{}", ""), ("walk_{}_1", "_1"), ("walk_{}_5", "_2")]
     before = "cab"
 
     side = (74, 64)
     drawn = [
         rig(side, old(f"mother_side_{s}"), old("pram_side"), (24, 0), scale=OLD_SCALE, below=(0, 0)) for s in before
     ]
-    made = [(new("mother/" + her.format("east")), new(f"stroller/east_{wheels}")) for her, wheels in steps]
+    made = [(new("mother/" + her.format("east")), new(f"stroller/east{wheels}")) for her, wheels in steps]
     sheet(
         side,
         [
@@ -139,7 +139,7 @@ def main():
     drawn = [
         rig(south, old(f"mother_front_{s}"), old("pram_front"), (0, 6.3), scale=OLD_SCALE, below=(0, 0)) for s in before
     ]
-    made = [(new("mother/" + her.format("south")), new(f"stroller/south_{wheels}")) for her, wheels in steps]
+    made = [(new("mother/" + her.format("south")), new("stroller/south")) for her, _wheels in steps]
     sheet(
         south,
         [

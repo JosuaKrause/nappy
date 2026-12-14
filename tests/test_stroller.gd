@@ -159,7 +159,8 @@ func _test_all_eight_facings(t: TestRunner) -> void:
 	rig.free()
 
 ## Every way she can face is drawn from a picture of its own and the stroller's with it, none
-## mirrored, and the two come from one answer of the view. Which picture a gait and a step come to is
+## mirrored, and **the two are drawn facing the same way**: her hands are on the bar in the pictures of
+## one way and in no other pair. Which picture a gait and a step come to is
 ## `tests/test_pushing_figure.gd`'s.
 func _test_every_facing_draws_its_own_pictures(t: TestRunner) -> void:
 	var rig := _rig(t)
@@ -171,28 +172,43 @@ func _test_every_facing_draws_its_own_pictures(t: TestRunner) -> void:
 		hers[pose.parent_texture()] = true
 		prams[pose.pram_texture()] = true
 		t.check(not pose.mirrored, "direction %d is no other direction mirrored" % direction)
-		t.check(pose.pram_source == PushingFigure.stroller_region(direction),
-				"direction %d draws the stroller of the same way (%s)" % [direction, pose.pram_source])
+		var way := GroundShadow.WAYS[direction]
+		t.check(pose.parent_source == "illustrated/mother/walk_%s_0" % way
+				and pose.pram_source == "illustrated/stroller/%s" % way,
+				"direction %d draws her and the stroller facing %s (%s, %s)"
+				% [direction, way, pose.parent_source, pose.pram_source])
 	t.check(hers.size() == 8, "she has a picture for each of the eight ways (%d)" % hers.size())
 	t.check(prams.size() == 8, "and so has the stroller (%d)" % prams.size())
 	rig.free()
 
 ## Standing, walking and running are three sets of pictures, and her own speed says which: the walk
 ## all the way up to her walking speed, the run only while she runs, and the standing picture again
-## once she has come to rest.
+## once she has come to rest. **The step goes on with her**: walking and running, the ground she covers
+## takes her through every picture of the gait.
 func _test_she_stands_walks_and_runs_by_her_speed(t: TestRunner) -> void:
 	var rig := _rig(t)
 	rig.reset_at(Vector2.ZERO, Vector2.RIGHT)
 	t.check(_drawn(rig).begins_with("illustrated/mother/stand_"), "put down, she stands (%s)" % _drawn(rig))
 	_steer(Vector2.RIGHT)
 	var never_ran := true
+	var steps: Dictionary = {}
 	for _i in 40:
 		await _frames(t, 1)
+		if _drawn(rig).begins_with("illustrated/mother/walk_"):
+			steps[_drawn(rig)] = true
 		never_ran = never_ran and not _drawn(rig).begins_with("illustrated/mother/run_")
 	t.check(_drawn(rig).begins_with("illustrated/mother/walk_") and never_ran,
 			"at her walking speed she walks, and no tick of it is drawn running (%s)" % _drawn(rig))
+	t.check(steps.size() == PushingFigure.FRAMES,
+			"and the ground takes her through every picture of the walk (%d)" % steps.size())
 	Input.action_press(&"run")
-	await _frames(t, 40)
+	steps.clear()
+	for _i in 40:
+		await _frames(t, 1)
+		if _drawn(rig).begins_with("illustrated/mother/run_"):
+			steps[_drawn(rig)] = true
+	t.check(steps.size() == PushingFigure.FRAMES,
+			"and running through every picture of the run (%d)" % steps.size())
 	t.check(_drawn(rig).begins_with("illustrated/mother/run_"), "running, she runs (%s)" % _drawn(rig))
 	Input.action_release(&"run")
 	_steer(Vector2.ZERO)
@@ -244,7 +260,9 @@ func _test_wrap_boundary_holds(t: TestRunner) -> void:
 
 ## **The bar stays in her hands through a turn**: at every tick of one the stroller stands at the place
 ## of the view that is drawn, never at one between two of them, since her hands are on the bar in the
-## pictures of a view and nowhere else. Its art and its shadow ask the one `pram_draw_offset()`.
+## pictures of a view and nowhere else. Its art and its shadow ask the one `pram_draw_offset()`. And
+## each of the two pictures is put down by the ground in it, the few rows over its lower edge, so that
+## her shoes and its wheels stand on one ground.
 func _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t: TestRunner) -> void:
 	var rig := _rig(t)
 	rig.reset_at(Vector2.ZERO, Vector2.RIGHT)
@@ -258,8 +276,10 @@ func _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t: TestRu
 			var place := PushingFigure.stroller_place(pose.view)
 			seen[pose.view] = true
 			together = together and rig.pram_draw_offset() == place \
-					and pose.pram_foot == place + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND)
-	t.check(together, "the stroller stands at the place of the view drawn on every tick of a turn")
+					and pose.pram_foot == place + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND) \
+					and pose.parent_foot == Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
+	t.check(together, "on every tick of a turn she stands on her ground and the stroller at the place "
+			+ "of the view drawn")
 	t.check(seen.size() >= 6, "and the turns went through %d views" % seen.size())
 	_steer(Vector2.ZERO)
 	rig.free()

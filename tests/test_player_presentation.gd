@@ -85,8 +85,9 @@ func _test_every_family_source_is_a_baked_region(t: TestRunner) -> void:
 					sources.append(figure.parent_picture(sector, gait))
 					figure.cover(PushingFigure.WALK_CYCLE / PushingFigure.FRAMES, 1.0)
 	for sector in range(8):
-		for wheels in PushingFigure.WHEEL_FRAMES:
-			sources.append(PushingFigure.stroller_region(sector, wheels))
+		for wheels in RollingWheels.PICTURES:
+			sources.append(RollingWheels.picture(PushingFigure.stroller_region(sector), sector,
+					wheels * RollingWheels.STEP))
 	for path: String in sources:
 		var name := StringName(path)
 		t.check(AtlasTable.baked().has_region(name), "%s is baked" % path)

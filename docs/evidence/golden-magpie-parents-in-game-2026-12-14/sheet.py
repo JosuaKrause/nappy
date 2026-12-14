@@ -10,10 +10,12 @@ import argparse
 import json
 from pathlib import Path
 
+from pictures import SEEN_FROM_AN_END as ENDS
+from pictures import rolled
 from PIL import Image
 
 PICTURES = Path("art/illustrated")
-ROWS = [("stand_{}", 0), ("walk_{}_1", 1), ("walk_{}_5", 2), ("run_{}_2", 3), ("run_{}_6", 0)]
+ROWS = [("stand_{}", 0), ("walk_{}_1", 1), ("walk_{}_5", 2), ("run_{}_2", 1), ("run_{}_6", 0)]
 CELL = (84, 66)
 TIMES = 3
 
@@ -31,7 +33,7 @@ def main():
         for row, (name, wheels) in enumerate(ROWS):
             for column, (way, place) in enumerate(places.items()):
                 figure = Image.open(PICTURES / parent / f"{name.format(way)}.png")
-                stroller = Image.open(PICTURES / "stroller" / f"{way}_{wheels}.png")
+                stroller = Image.open(PICTURES / "stroller" / f"{list(rolled(way))[-1 if way in ENDS else wheels]}.png")
                 ground = (
                     CELL[0] * column + CELL[0] // 2 - place[0] // 2,
                     CELL[1] * (block * len(ROWS) + row) + 52 - place[1] // 2,
