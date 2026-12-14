@@ -35,7 +35,7 @@
 6. **Read as:** (the assistant's interpretation, not the player's words)
 
    - Every further graphic converted to a Blender model is shown in one pull request, the master: today's picture and the new one side by side, each with its own line to say yes or no to, and a link to the pull request that builds it. The building ones may be as many as the work needs.
-   - The clips were at the game's real speed, so it is the animation that is too fast: 2.2 walking cycles a second going east and 3.4 going north, against 1.3 in today's pictures. A foot that never slides forces it, since she crosses the ground fast for her size. The builder shows three rates side by side, the same rate in every direction, for the player to pick.
+   - The clips were at the game's real speed, so a too fast look comes from the animation itself. In those clips she takes 2.2 walking cycles a second going east and 3.4 going north, against 1.3 in today's pictures. A foot that never slides forces it, since she crosses the ground fast for her size. The builder shows three rates side by side, the same rate in every direction, for the player to pick.
 
 7. **The player's words.**
 
