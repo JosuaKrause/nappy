@@ -1,0 +1,125 @@
+{
+ "sprout_wall_outline": {
+  "canvas": [
+   38,
+   34
+  ],
+  "trimmed": [
+   35,
+   34
+  ]
+ },
+ "sprout_wall_fill": {
+  "canvas": [
+   38,
+   34
+  ],
+  "trimmed": [
+   32,
+   33
+  ]
+ },
+ "closed_eye_wall_outline": {
+  "canvas": [
+   38,
+   34
+  ],
+  "trimmed": [
+   38,
+   29
+  ]
+ },
+ "closed_eye_wall_fill": {
+  "canvas": [
+   38,
+   34
+  ],
+  "trimmed": [
+   36,
+   30
+  ]
+ },
+ "two_birds_wall_outline": {
+  "canvas": [
+   38,
+   34
+  ],
+  "trimmed": [
+   37,
+   32
+  ]
+ },
+ "two_birds_wall_fill": {
+  "canvas": [
+   38,
+   34
+  ],
+  "trimmed": [
+   34,
+   32
+  ]
+ },
+ "sprout_truck_outline": {
+  "canvas": [
+   23,
+   18
+  ],
+  "trimmed": [
+   21,
+   18
+  ]
+ },
+ "sprout_truck_fill": {
+  "canvas": [
+   23,
+   18
+  ],
+  "trimmed": [
+   19,
+   17
+  ]
+ },
+ "closed_eye_truck_outline": {
+  "canvas": [
+   23,
+   18
+  ],
+  "trimmed": [
+   21,
+   16
+  ]
+ },
+ "closed_eye_truck_fill": {
+  "canvas": [
+   23,
+   18
+  ],
+  "trimmed": [
+   19,
+   16
+  ]
+ },
+ "two_birds_truck_outline": {
+  "canvas": [
+   23,
+   18
+  ],
+  "trimmed": [
+   21,
+   17
+  ]
+ },
+ "two_birds_truck_fill": {
+  "canvas": [
+   23,
+   18
+  ],
+  "trimmed": [
+   19,
+   17
+  ]
+ },
+ "pixels, trimmed": 8721,
+ "KiB of pixels, trimmed": 34.1,
+ "KiB of pixels, whole canvases": 40.0
+}
