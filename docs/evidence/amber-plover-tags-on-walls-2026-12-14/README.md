@@ -6,8 +6,10 @@ ground-floor cells, and what they cost.
 
 **Where**: the first pair of stills, the frame lines and the cost were built from commit
 aa054e9e573f057b169f3896a2587c3aeb07b3d1; the stills at one and three tasks, the dusk, the crew and
-the map from commit 8e068baa0249057d28361eb919e1b1f9c9b93250, whose game code is the same. Both
-were heads of pull request #2351 (`refs/pull/2351/head`).
+the map from commit 8e068baa0249057d28361eb919e1b1f9c9b93250. Both were heads of pull request #2351
+(`refs/pull/2351/head`). The code and the pictures of the tags, the walls and the sheets are the
+same at both. Main's modelled parents came in between, so she and the stroller are drawn differently
+in the stills at one and three tasks than in those at none and eight.
 The `--tasks 0` run log is marked dirty only because this folder was not yet committed.
 
 Footprint: 13 files.
@@ -37,7 +39,8 @@ her door: the sprout in violet and sand, shifted five pixels right.
 - `seed4242-day8-crew-over-tag-x2.png`: a poster crew pasting the tagged cell, from the rig
   `tests/probes/amber_plover_crew_over_tag.gd`, since a played day meets a crew on a tagged wall only
   by chance. It stands the game's city with the builder's own steps and a real `poster_crew` and
-  draws through her own camera, but it marks every dawn pasted, as the posters suite does, so the
+  draws through her own camera, but it never sets the city's act, so the picture keeps act I's light
+  and its colors are warmer than day 8's; and it marks every dawn pasted, as the posters suite does, so the
   wall holds only the crew's sheet: before the crew the tag is on bare wall, then the crew stands at
   it, then its sheet lies over the tag's middle with the edges showing round it.
 - `seed4242-day8-tasks8-west-of-home.png`'s crop, `seed4242-day8-tasks8-tag-over-sheet-x3.png`.

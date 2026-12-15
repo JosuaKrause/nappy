@@ -8,6 +8,7 @@ extends Node2D
 ## It saves the screen before the crew comes, while the crew stands there, and once it has gone.
 ## Every dawn is marked pasted, as the posters suite's rig marks it (`GivenRun.pasted_through()`),
 ## so the wall holds only the crew's sheet, and before the crew comes the tag stands on bare wall.
+## It never sets the city's act, so the pictures keep act I's light and are warmer than day 8's.
 ##
 ## Not a suite: it needs a window, since a headless run makes no pixels, so it runs as a scene:
 ##
