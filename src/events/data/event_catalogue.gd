@@ -1000,7 +1000,8 @@ func _cafe_tables() -> EventDef:
 func _delivery_van() -> EventDef:
 	var row := EventDraft.new("delivery_van")
 	row.look(LookSpec.of(EventDef.Look.DELIVERY_VAN))
-	row.body(BodySpec.solid(GroundShape.band(VEHICLE_BODY)).walked_round().parked())
+	row.body(BodySpec.solid(GroundShape.band(VEHICLE_BODY)).walked_round().parked()
+			.parked_along_its_street())
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
 	row.field(FieldSpec.of(0.0, 40.0, 150.0))
@@ -1114,7 +1115,8 @@ func _repair_van() -> EventDef:
 	# shadow under the body would lay the van's wheel ovals across the manhole.
 	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).in_variants(3).casting_no_shadow())
 	# Half the drawn site's 48px where it meets the ground (`repair_van_*.svg`).
-	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked())
+	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked()
+			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
@@ -1723,7 +1725,8 @@ func _cyclist() -> EventDef:
 func _ice_cream_van() -> EventDef:
 	var row := EventDraft.new("ice_cream_van")
 	row.look(LookSpec.of(EventDef.Look.ICE_CREAM_VAN))
-	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked())
+	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked()
+			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
@@ -2020,10 +2023,10 @@ func _police_patrol() -> EventDef:
 	row.warning(WarningSpec.lasting(1.97).unannounced())
 	row.look(LookSpec.of(EventDef.Look.POLICE_CAR))
 	row.body(BodySpec.footprint(GroundShape.segment(9.0, 12.0)).walked_round().going_on())
-	# **The body is its drawn ground contact**: 42px long, the side view's body from bumper to
-	# bumper (`police_car.svg`, x 2 to 44), and 24px wide, the end views' body from flank to flank
-	# (`police_car_front.svg`, x 3 to 27), as a capsule laid along its heading, the datum its
-	# shadow is drawn from. `vehicle` makes it the body as well.
+	# **The body is its drawn ground contact**: 42px long, the modelled car from bumper to bumper
+	# (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and 24px wide, flank to
+	# flank with the tires a pixel outside it, as a capsule laid along its heading, whose southern reach its
+	# picture and its long shadow stand on. `vehicle` makes it the body as well.
 	row.vehicle(VehicleSpec.driving())
 	row.from_day(4)
 	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])
@@ -2771,7 +2774,8 @@ func _night_raid() -> EventDef:
 	var row := EventDraft.new("night_raid")
 	row.scripted_on(10, 3)
 	row.look(LookSpec.of(EventDef.Look.RIOT_VAN))
-	row.body(BodySpec.solid(GroundShape.point(44.0)).walked_round().parked())
+	row.body(BodySpec.solid(GroundShape.point(44.0)).walked_round().parked()
+			.parked_along_its_street())
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(24.0, 70.0, 330.0).pulsing_every(6.0))
 	row.warning(WarningSpec.lasting(3.0))
@@ -3088,7 +3092,8 @@ func _moving_van() -> EventDef:
 	var row := EventDraft.new("moving_van")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.MOVING_VAN))
-	row.body(BodySpec.solid(GroundShape.band(28.0)).walked_round().parked())
+	row.body(BodySpec.solid(GroundShape.band(28.0)).walked_round().parked()
+			.parked_along_its_street())
 	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
