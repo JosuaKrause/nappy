@@ -23,7 +23,7 @@ enum Pose {
 	## Standing, with nothing to do: the policeman's arms are down, the robber's hands are in his coat.
 	STANDING,
 	## Standing and warning her, before he goes for her: the policeman's palm is raised, the robber holds
-	## one hand out low.
+	## both hands out low.
 	ALERT,
 	## At her, reaching for her.
 	LUNGING,
@@ -94,7 +94,7 @@ static func policeman() -> ModelledFigure:
 ##
 ## His runs and his slow walk at her take the ground their foot keeps its spot over, and the walk he leaves
 ## at the crowd's (`WalkerFigure.CYCLE`), as the policeman's does. Nothing about him is on one side but the
-## bag he runs away with.
+## bag he runs away with; he reaches with the near hand, so his reach changes arms with the mirror.
 static func robber() -> ModelledFigure:
 	return ModelledFigure.new("robber", 7.0, Vector2(35.0, 6.0), {
 		Pose.WALKING: 54.0,

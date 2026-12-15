@@ -94,7 +94,8 @@ enum Look {
 	                    ## the same man are one look.
 	ROADBLOCK,    ## Poured concrete and a hazard stripe. A street being *held*.
 	UNMARKED_VAN, ## No windows, no livery, a door standing open. The one with a hole in it.
-	ROBBER,       ## Two postures — waiting in the hood, and coming.
+	ROBBER,       ## A man in a hood, drawn from his model (`ModelledFigure.robber()`): he waits, warns her
+	              ## standing or walking at her, sprints, reaches for her and walks off.
 	RIOT_VAN,     ## The same dark box as the unmarked van, with mesh over every window.
 	ARMY_TRUCK,   ## Olive, and the only canvas back in the game.
 	BARRICADE,    ## Whatever was on the street, stacked by somebody.
@@ -135,15 +136,16 @@ enum Look {
 	# ---- the resistance's own robber, sent after her ----
 	ROBBER_GIVING_CHASE, ## The man a handed-over task sets on her — the alley robber himself, only
 	                     ## ever drawn coming (he never waits), badged by his side view, since
-	                     ## `ROBBER`'s badge is already the front of the lunge.
+	                     ## `ROBBER`'s badge is already the front diagonal of the lunge.
 	# ---- the resistance's own guard, sent after her from the van ----
 	VAN_GUARD_GIVING_CHASE, ## The guard the van's task sets on her — the same man as `DOOR_GUARD`
 	                        ## and `MASKED_PURSUER`, only ever drawn coming, badged by his back
 	                        ## view, the one picture of him neither of theirs already stands for.
 	# ---- the pursuer on foot a torn poster sends, or an investigating car lets out ----
-	POLICEMAN_GIVING_CHASE, ## A policeman on foot, through day 8: a peaked cap and a baton, the
-	                        ## robber's two postures one for one — waiting while his notice runs,
-	                        ## lunging once he chases — badged by the lunge's own silhouette.
+	POLICEMAN_GIVING_CHASE, ## A policeman on foot, through day 8: a peaked cap and a baton, drawn
+	                        ## from his model (`ModelledFigure.policeman()`): his palm raised through a
+	                        ## notice, running once he chases, reaching for her at the end and walking
+	                        ## off. Badged by the lunge's own silhouette.
 	GUARDSMAN_GIVING_CHASE, ## The same pursuer from day 9, once guards are in the city: the
 	                        ## checkpoint guard's own drawing, standing then lunging as
 	                        ## `DOOR_GUARD` is drawn, badged by the lunge's front diagonal, the

@@ -1064,8 +1064,8 @@ static func icon_for(look: EventDef.Look) -> String:
 		# The side view rather than `GUARD_LUNGING`, which is `MASKED_PURSUER`'s badge: the same
 		# man, and the one picture of his that no other look already stands for.
 		EventDef.Look.DOOR_GUARD: return str(GUARD_LUNGING_BY_VIEW["side"])
-		# The same reasoning for the same man: `ROBBER`'s badge is the lunge seen from the side,
-		# so the robber a handed-over task sets on her is badged by it from his front diagonal.
+		# The same reasoning for the same man: `ROBBER`'s badge is the lunge from the front
+		# diagonal, so the robber a handed-over task sets on her is badged by it from the side.
 		EventDef.Look.ROBBER_GIVING_CHASE: return SENT_ROBBER_AT_HER
 		# The same man again: `MASKED_PURSUER` already stands for the front (`GUARD_LUNGING`) and
 		# `DOOR_GUARD` for the side, so the guard the van's task sets on her is badged by the back.

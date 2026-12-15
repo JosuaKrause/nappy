@@ -14,18 +14,22 @@ the time of a frame was not compared. Where the robber and the thief start was m
 are drawn under a virtual display by the computer's own graphics card.
 
 **What it was made from.** Before: commit `25914d4d1f15f8f1fe952a0cf72eb382b296a7a7` of `main`. After: commit
-`2765f887e4dede6fcb4ad96a288fd9983f7dbc83`. It stays reachable as part of `refs/pull/2380/head`.
+`2765f887e4dede6fcb4ad96a288fd9983f7dbc83`. `arm.png` alone is from
+`f6971cecd0970e1936b3da9ce74bd841db309835`, with `main` merged in. Both stay reachable as part of
+`refs/pull/2380/head`.
 
 ## What is in the folder
 
 - `caught.webp`, `chase.webp`, `thief.webp`: before on the left, after on the right, the same moment of the same run,
   at the size on screen and at the game's speed.
 - `poses.png`: every picture of him over his shadow, twice the size. A row a way (east, south-east, south, south-west,
-  west, north-west, north, north-east); hands in his coat, a hand held out low and the lunge, then eight each of the
+  west, north-west, north, north-east); hands in his coat, both hands held out low and the lunge, then eight each of the
   slow walk at her, the fast walk, the sprint and the run with the bag.
+- `arm.png`: the moment his arm is out, with nothing in front of it, the drawn robber on the left and the new one on the
+  right: at the size on screen, and twice that. In `caught.webp` the stroller hides the arm.
 - `badges.png`: the pictures his badges at the edge of the screen are made of, four times the size, today's beside the
   new one: the alley robber, the one a task sends, the thief.
-- `caught.json`, `chase.json`, `thief.json`: the scenes, for `--recipe`.
+- `caught.json`, `chase.json`, `thief.json`, `arm.json`: the scenes, for `--recipe`.
 - `render.py` renders the pictures and the shadows, and `pictures.json` is what it wrote about them.
 
 ## The pictures
@@ -61,6 +65,10 @@ the atlas pages' sizes and load times, how long the ground took to compose and t
 | `caught` | 1, 8 | she stands at the alley's mouth; he walks at her slowly, sprints, and has her. He comes from the east, so every picture of him is a mirrored one |
 | `chase` | 1, 8 | the same robber from her other side; she runs, he gives up, and walks off |
 | `thief` | 1, 3 | the thief with the bag and the policeman behind him run past her |
+
+`arm.png` is the last picture of `arm.json` on the same two sides: seed 1, day 8, the robber of `caught` with her looking
+away from him, so that the stroller is on her far side. The drawn robber and the new one are about 31 px from her on it, and
+the two run logs hold the same lines.
 
 The clips are cut from the two films by `ffmpeg`, as here for the chase; `caught` is `-ss 1.9 -t 2.87`, 460:260:560:170 at
 quality 40, and `thief` is `-ss 2.1 -t 1.9`, 620:260:500:230 at quality 36:
@@ -116,7 +124,8 @@ loaded at startup and held, and none is loaded while she plays.
 - He reads as the same man: the hood, the coat, the bare hands. His legs work where the drawn one stood on two
   pictures.
 - Through his warning he walks with both hands before him and not at his sides, and he leans forward as he sprints.
-  His arm comes out at the end, where the drawn one's was out all the way.
+  His arm comes out at the end, from 38 px of her until he has her at 26, about a tenth of a second, where the drawn
+  one's was out all the way.
 - Walking off he no longer holds an arm out, as the drawn one did.
 - The thief's bag shows less than it did: it is clamped under his arm, red against the dark coat, where the drawn one
   was flat on his side.
