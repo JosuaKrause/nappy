@@ -1,7 +1,7 @@
 class_name PlanBuilder
 extends RefCounted
 ## Builds one event's plan (`EventPlan`) at one tile on the map it is handed: a standing row faced
-## out of the wall it backs against, a moving row given its route down the street it
+## out of the wall it backs against, a parked vehicle headed with the lane beside it, a moving row given its route down the street it
 ## stands on, a plan sited only where the plans already standing leave it room, and where a built
 ## plan's body stands.
 ##
@@ -49,6 +49,7 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			# Backing in, so it faces *out* of the wall it is against: the box is the end that is
 			# coming towards you and it has to be the end that is in the yard.
 			placed.face(-Vector2(_map.pavement_inward(tile)))
+		park_along(_map, placed)
 		return placed
 	match def.route().kind():
 		RouteSpec.Kind.ALONG_STREET:
@@ -58,6 +59,23 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			return null if route.is_empty() else EventPlan.new(def, at, route)
 		_:
 			return EventPlan.new(def, at)
+
+## **Turns `plan` the way a parked vehicle stands on its street** (`parked_heading()`), for what
+## `build()` sites and for the seals' vans, which `SealPlanner` places by itself.
+static func park_along(map: WorldMap, plan: EventPlan) -> void:
+	plan.face(parked_heading(map, plan.row(), plan.placed_at(), plan.faces()))
+
+## **The heading of `row` standing at `at`**: where the row is a parked vehicle
+## (`EventDef.is_parked_along_its_street()`), the way the traffic of the lane beside its sidewalk
+## goes (`CrowdLanes.way_beside()`); `otherwise` for any other row, and for a vehicle standing where
+## there is no one curb. The one rule a parked vehicle's heading is decided by, asked for a plan
+## (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
+## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
+static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
+	if not row.is_parked_along_its_street():
+		return otherwise
+	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
+	return way if way != Vector2.ZERO else otherwise
 
 ## The placement a recipe or a planner puts at one site, or null: the candidate `build()` sites on
 ## `tile` that the handed room among placed plans (the game's `StreetInvalidation.room_around()`)

@@ -137,6 +137,9 @@ func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner) 
 		if instance.row_id() == "night_raid":
 			vans += 1
 			t.check(not instance.pursues(), "a van at her door does not hunt")
+			t.check(instance.facing_now() == CrowdLanes.way_beside(map,
+					map.world_to_tile(instance.global_position)),
+					"and is parked the way the lane beside it goes (%s)" % instance.facing_now())
 			for tile in EventSpawner.footprint_of(BodyStance.of(map, instance.row(),
 					instance.global_position, Vector2.RIGHT)):
 				t.check(tile.y > door_tile.y + Tuning.SIDEWALK_WIDTH - 1,
