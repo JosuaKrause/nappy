@@ -162,12 +162,17 @@ func which_way_the_far_guard_walks() -> Vector2:
 func how_far_the_far_guard_has_walked() -> float:
 	return _far.how_far_he_has_walked()
 
+## Whether the far guard has left his post, walking or gone: what, with the side of the one who
+## set off, decides `sides_still_posted()`.
+func has_the_far_guard_left() -> bool:
+	return _far.has_left()
+
 ## The sides of the band a guard still stands posted at: every side its look names but the side of
 ## the one who set off, and none once the guard at the far post has left. What its look posts a man
 ## at each time it draws the band.
 func sides_still_posted() -> Array[int]:
 	var sides: Array[int] = []
-	if _far.has_left():
+	if has_the_far_guard_left():
 		return sides
 	for side: int in _look.guard_sides():
 		if side != _chaser_side:

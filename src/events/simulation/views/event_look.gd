@@ -322,8 +322,9 @@ func draw() -> void:
 
 ## Gives the event its shadow node, once, when it is made: the shadow of what it draws on its own
 ## canvas is drawn from the shadow page by this child, each draw putting down what it casts
-## (`_draw_body_shadow()`, `_draw_shadow()`). Not for a drawing on another node of the look's own
-## (a slice, the band, the far guard), which fills its polygons itself.
+## (`_draw_body_shadow()`, `_draw_shadow()`). Not for a drawing on another node of the look's own:
+## a slice fills its polygons itself, and a guard standing in the street (`RoadblockLook`) has a
+## shadow node of its own.
 func stand_its_shadow() -> void:
 	if _shadow == null:
 		_shadow = _drawer.shadow_under(event)
