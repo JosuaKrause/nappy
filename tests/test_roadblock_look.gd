@@ -1,10 +1,11 @@
 extends RefCounted
-## What a roadblock's look stands in the street: the barrier's slices, each guard posted at it on
-## a node of his own, and the stand its glow is behind (`RoadblockLook`). Which of them is drawn
+## What a roadblock's look stands in the street: the barrier's slices and each guard posted at it on
+## a node of his own (`RoadblockLook`). Which of them is drawn
 ## over which is the engine's y-sort of the entity layer, which sorts every node at its own
-## origin, so what this holds is where each node's origin is: **a posted guard stands at his own
-## feet**, never at the band's middle line, so whoever walks behind his feet is sorted behind him
-## and whoever walks in front of them in front; where he stands, his field and his chase are
+## origin, so what this holds is where each node's origin is and that the picture is drawn on it:
+## **a posted guard stands at his own feet**, never at the band's middle line, and is drawn at his
+## node's origin, so whoever walks behind his feet is sorted behind him and whoever walks in front
+## of them in front; where he stands, his field and his chase are
 ## `tests/test_event_barrier_post.gd`'s and `tests/test_barrier_stays.gd`'s.
 ##
 ## The look is drawn through a recording drawer (`DrawnEvent`) on open ground (a barrier across the
@@ -17,7 +18,7 @@ const STEP := 1.0 / 60.0
 func run(t: TestRunner) -> void:
 	await _test_each_posted_guard_sorts_at_his_own_feet_across_the_street(t)
 	await _test_each_posted_guard_stands_level_with_the_barrier_along_the_street(t)
-	await _test_the_glow_stands_before_the_barrier_and_every_guard(t)
+	await _test_each_posted_guard_is_drawn_at_the_origin_of_his_own_node(t)
 	await _test_the_guard_who_sets_off_is_sorted_where_his_post_was(t)
 
 func _atlas() -> AtlasLibrary:
@@ -74,22 +75,23 @@ func _test_each_posted_guard_stands_level_with_the_barrier_along_the_street(t: T
 	instance.free()
 	atlas.release(&"events")
 
-func _test_the_glow_stands_before_the_barrier_and_every_guard(t: TestRunner) -> void:
+## Where his node stands is what he sorts by, and where the picture is drawn on it is what the
+## player sees: a guard drawn away from his node's origin would be seen at one place and sorted at
+## another.
+func _test_each_posted_guard_is_drawn_at_the_origin_of_his_own_node(t: TestRunner) -> void:
 	var atlas := _atlas()
 	for vertical: bool in [false, true]:
 		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("roadblock"), vertical, atlas)
-		var holder: Node2D = null
-		var first := INF
-		var nodes := 0
-		for sibling in instance.get_parent().get_children():
-			if sibling is RoadblockLook.RimStand:
-				holder = sibling as Node2D
-			elif sibling is RoadblockLook.PostedGuard or sibling is SpreadLook.Slice:
-				first = minf(first, (sibling as Node2D).global_position.y)
-				nodes += 1
-		t.check(holder != null and nodes > 0 and holder.global_position.y < first,
-				"%s: the glow's stand sorts before the barrier's slices and its guards"
-				% ("end-on" if vertical else "across"))
+		var standing := 0
+		var at_origin := 0
+		for entry in DrawnEvent.shown(instance):
+			if entry["canvas"] is RoadblockLook.PostedGuard and entry["kind"] == &"stand":
+				standing += 1
+				at_origin += 1 if (entry["foot"] as Vector2).is_zero_approx() else 0
+		var how := "end-on" if vertical else "across"
+		t.check(standing == 2, "%s: each of the two guards is drawn standing (%d)" % [how, standing])
+		t.check(at_origin == standing, "%s: each is drawn with his feet at his node's origin (%d of %d)"
+				% [how, at_origin, standing])
 		instance.free()
 	atlas.release(&"events")
 

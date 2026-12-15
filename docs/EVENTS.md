@@ -2501,8 +2501,7 @@ standing at his. Two fields make that work and both are general rather than writ
   whoever walks in front of them in front, with his shadow on the shadows' layer under everybody, and
   the band's segments are slices of their own at their own feet (`SpreadLook.Slice`), so none of
   them ever rides his stride bob or re-sorts with him, and the body is re-pinned through his
-  departure too. The glow round the barrier and the guards posted at it is behind all of them
-  (`RoadblockLook.RimStand`), and the guard who sets off stands, as the event's own node, at the
+  departure too. The guard who sets off stands, as the event's own node, at the
   feet his posted node stood at. **It outlives the chase**: when the chase ends — she shook him off, or his chase
   ran out — he walks away at his chasing pace over walkable ground, and the instance goes back to
   being only the barrier, waiting and solid, with the post he left empty. **A warning that ends with her walking back out of his

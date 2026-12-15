@@ -143,12 +143,6 @@ class PostedGuard extends StandingGuard:
 		if look != null:
 			look.draw_a_posted_guard(self, _side)
 
-## **Where the barrier's rim stands**: a node that draws nothing, standing in the street one pixel
-## before the first thing of the barrier and its guards in the order they are drawn in, so the glow
-## round them all (`band_rim_holder()`) is behind every one. Freed with the instance.
-class RimStand extends Node2D:
-	pass
-
 var _band: RoadblockBand
 
 ## **Once the guard on her side has left his post for good, the guard at the far post walks off
@@ -216,8 +210,8 @@ func _build_the_band() -> void:
 	_attach_the_band.call_deferred()
 
 ## Puts the band into the world beside the event, on the idle frame after it is built. Idempotent.
-## The band's slices go in with it, and then its guards and the stand its rim is behind: after the
-## slices, so that at a tie of feet a guard is drawn over the barrier he stands level with.
+## The band's slices go in with it, and its guards after them (`_move_the_posted_guards()`), so
+## that at a tie of feet a guard is drawn over the barrier he stands level with.
 func _attach_the_band() -> void:
 	_attach_the_slices()
 	if _band == null or _band.is_inside_tree() or not event.is_inside_tree() \
@@ -225,10 +219,6 @@ func _attach_the_band() -> void:
 		return
 	_band.position = event.body_position()
 	event.add_beside_it(_band)
-	_rim_stand = RimStand.new()
-	_rim_stand.name = "RoadblockRimStand"
-	_rim_stand.position = event.body_position() + _rim_stand_offset()
-	event.add_beside_it(_rim_stand)
 	_move_the_band()
 
 ## Keeps the band and the slices where the body is, shown while the instance is, and redrawn when
@@ -240,22 +230,9 @@ func _move_the_band(redraw := false) -> void:
 	var at := event.body_position()
 	if not _band.global_position.is_equal_approx(at):
 		_band.global_position = at
-	_band.visible = _shows_anything()
-	if _rim_stand != null and _rim_stand.is_inside_tree():
-		_rim_stand.global_position = at + _rim_stand_offset()
-	_move_the_posted_guards(redraw)
-
-## Where the rim's stand lies from the body: straight above the first of everything the barrier and
-## its guards draw, in the order of the street (the least `y` of the slices' feet and of the posts
-## of the sides its look names), one pixel before it, so a rim that is behind the stand is behind
-## every one of them.
-func _rim_stand_offset() -> Vector2:
-	var first := INF
-	for feet in _slice_feet:
-		first = minf(first, feet.y)
-	for side: int in _look.guard_sides():
-		first = minf(first, _guard_post(side).y)
-	return Vector2(0.0, (first if first != INF else 0.0) - 1.0)
+	var shown := _shows_anything()
+	_band.visible = shown
+	_move_the_posted_guards(at, shown, redraw)
 
 ## Where the guard posted on `side` stands his feet, from the band's centre.
 func _guard_post(side: int) -> Vector2:
@@ -265,40 +242,82 @@ func _guard_post(side: int) -> Vector2:
 ## (`EventBarrierPost.sides_still_posted()`).
 var _posted: Dictionary[int, PostedGuard] = {}
 
-var _rim_stand: RimStand
+## Where each posted guard's feet are from the band's centre, worked out when the sides still
+## posted change and not on every frame.
+var _posted_offsets: Dictionary[int, Vector2] = {}
 
-## Keeps one node standing for each guard still posted, at his feet, shown while the instance is and
-## redrawn when asked: made the first time he is found posted, freed once he is not (the guard on
-## her side the frame he sets off, the far one when he walks away). **The frame a guard sets off
-## his node goes and the event's own node stands at the same feet**, so what covers him does not
-## change.
-func _move_the_posted_guards(redraw: bool) -> void:
+## What the guards were last stood by, so that an idle frame does nothing for them: which sides
+## were posted (`_posted_sides_key()`), where the body stood, and whether they were shown. A place
+## is kept only once every node stood on it, since a node enters the tree a frame after it is made.
+var _posted_key := -1
+var _posted_at := Vector2.INF
+var _posted_shown := false
+
+## Keeps one node standing for each guard still posted, at his own feet, `shown` while the instance
+## is, the body being at `at`, and redrawn when asked: made the first time he is found posted, freed once he is not (the guard
+## on her side the frame he sets off, the far one when he walks away). **The frame a guard sets off
+## his node goes and the event's own stands at the same feet**; what covers him then is the warning
+## layer's rule, which draws him over every figure in the street while he warns
+## (`PursuitSpec.is_drawn_over_the_street()`), so whoever stood in front of him goes under him from
+## that frame and whoever stood behind him stays behind.
+##
+## **Guards who do not move cost nothing on a frame**: which sides are posted is read off a key
+## that changes only when one sets off or the far one walks away, and their feet are worked out
+## then; the nodes are written to only when the body's place or whether they are shown changes.
+func _move_the_posted_guards(at: Vector2, shown: bool, redraw: bool) -> void:
+	var key := _posted_sides_key()
+	if key != _posted_key:
+		_post_the_guards(at)
+		_posted_key = key
+		_posted_at = Vector2.INF
+	if not at.is_equal_approx(_posted_at) or shown != _posted_shown:
+		var settled := true
+		for side: int in _posted:
+			var guard := _posted[side]
+			if guard.is_inside_tree():
+				guard.global_position = at + _posted_offsets[side]
+			else:
+				settled = false
+			guard.visible = shown
+		if settled:
+			_posted_at = at
+			_posted_shown = shown
+	if redraw:
+		for side: int in _posted:
+			_posted[side].queue_redraw()
+
+## What changes which sides are posted: the side of the guard who set off, and whether the far one
+## has begun to walk away.
+func _posted_sides_key() -> int:
+	if _barrier_post == null:
+		return 0
+	var walking := _barrier_post.where_the_far_guard_walks() != Vector2.INF
+	return (_barrier_post.chaser_side() + 2) * 2 + (1 if walking else 0)
+
+## Makes the nodes of the guards now posted, the body being at `at`, frees those of the sides no
+## longer posted and works out where each stands.
+func _post_the_guards(at: Vector2) -> void:
 	var sides: Array[int] = _barrier_post.sides_still_posted() if _barrier_post != null else []
 	for side: int in _posted.keys():
 		if side not in sides:
 			_release_a_posted_guard(side)
-	var at := event.body_position()
 	for side in sides:
-		var guard: PostedGuard = _posted.get(side)
-		if guard == null:
-			guard = PostedGuard.new(self, side)
-			guard.name = "PostedGuard%s" % ("Before" if side < 0 else "After")
-			guard.shadow = _drawer.shadow_under(guard)
-			guard.position = at + _guard_post(side)
-			event.add_beside_it(guard)
-			_posted[side] = guard
-		var feet := at + _guard_post(side)
-		if guard.is_inside_tree() and not guard.global_position.is_equal_approx(feet):
-			guard.global_position = feet
-		guard.visible = _shows_anything()
-		if redraw:
-			guard.queue_redraw()
+		_posted_offsets[side] = _guard_post(side)
+		if _posted.has(side):
+			continue
+		var guard := PostedGuard.new(self, side)
+		guard.name = "PostedGuard%s" % ("Before" if side < 0 else "After")
+		guard.shadow = _drawer.shadow_under(guard)
+		guard.position = at + _posted_offsets[side]
+		event.add_beside_it(guard)
+		_posted[side] = guard
 
 func _release_a_posted_guard(side: int) -> void:
 	var guard: PostedGuard = _posted.get(side)
 	if guard != null and is_instance_valid(guard):
 		guard.queue_free()
 	_posted.erase(side)
+	_posted_offsets.erase(side)
 
 ## Where the band is drawn in the event's local space when it is drawn on the event's own canvas
 ## (the halo ring's): back at `body_position()`, and drawn down by the lift `draw()` puts the whole
@@ -348,14 +367,9 @@ func release_nodes() -> void:
 	if _band != null and is_instance_valid(_band):
 		_band.queue_free()
 	_band = null
-	if _rim_stand != null and is_instance_valid(_rim_stand):
-		# Hidden at once, as the slices are, so the rim it holds is not drawn once more through
-		# the event that has gone.
-		_rim_stand.hide()
-		_rim_stand.queue_free()
-	_rim_stand = null
 	for side: int in _posted.keys():
 		_release_a_posted_guard(side)
+	_posted_key = -1
 	_release_the_far_guard()
 	super()
 
@@ -372,11 +386,11 @@ func rim_holder() -> Node2D:
 		return null
 	return super()
 
-## What the band's own rim stands behind: the stand before the first of the barrier's slices and
-## its guards, or the band's first slice, or the band.
+## What the band's own rim stands behind: the band's first slice, or the band. A roadblock's field
+## has no peak (`FieldSpec.of(0.0, ...)`), so it never charges the meter and no rim is ever lit on
+## the band; were one, it would lie over a guard posted north of the barrier, whose feet sort
+## before the first slice.
 func band_rim_holder() -> Node2D:
-	if _rim_stand != null and _rim_stand.is_inside_tree():
-		return _rim_stand
 	if not _slices.is_empty() and _slices[0].is_inside_tree():
 		return _slices[0]
 	return _band

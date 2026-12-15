@@ -6,12 +6,19 @@
 
 **Built** (#2376), in `src/events/simulation/views/roadblock_look.gd`:
 - Each guard still at his post is a node of his own at his own feet (`RoadblockLook.PostedGuard`). The barrier's slices are unchanged, and so is a barrier that runs up the street, where he stands level with its middle.
-- The frame he sets off, his node goes and the event's own stands at the same feet, so nothing jumps in what covers him.
+- The frame he sets off, his node goes and the event's own stands at the same feet. What covers him
+  does change on that frame, by a rule decided before: while he warns he is drawn on the warning layer, over every
+  figure in the street (`PursuitSpec.is_drawn_over_the_street()`, so that a parked van cannot hide the raised hand;
+  inbox #771 in minty-lemur). Whoever stood behind him stays behind him; whoever stood in front of him goes under
+  him from the frame he sets off, for the length of his warning, and he sorts with the street again once he charges.
 - His shadow lies on the shadows' layer, under everybody.
-- The glow round the barrier and its guards stands on a node that draws nothing, just before the first of them in the order of the street (`RoadblockLook.RimStand`): behind the event itself it would lie over the guard north of the barrier.
+- The glow is not changed: a roadblock's field has no peak (`FieldSpec.of(0.0, ...)`), so no roadblock ever charges the meter
+  and none glows, before or after. The rim a lit band would hold stands behind the barrier's first slice, as it did.
 
-Where he stands, his field, his chase and when he charges are as before. Evidence: `docs/evidence/polite-owl-posted-guard-2026-12-15/`, pictures from a rig and not from a played day, since her own stroller cannot stand in the strip behind his feet.
+Where he stands, his field, his chase and when he charges are as before. Evidence: `docs/evidence/polite-owl-posted-guard-2026-12-15/`.
+Her own stroller can stand in the strip behind the south guard's feet, from 39 pixels south of the barrier's middle line
+(the barrier's body reaches 24 from it and hers 14), his feet being at 46, so 7 pixels of the strip are hers, and she is
+drawn behind him there. Crowd walkers stand anywhere in it, which is how the fault was met.
 
 **Picks, open to the player's overturn.**
 - The shadow of the guard who walks off moves to the shadows' layer as well, so that it does not change its layer as he leaves.
-- While both guards are posted the glow is the barrier's. When one sets off it passes to him with the glow's own fade-in of 0.3 seconds. The alternative hands the same glow from one holder to the other at the strength it has, for more code in `event_instance.gd`.

@@ -90,14 +90,20 @@ func _band_of(guard: EventInstance) -> Node2D:
 			return sibling as Node2D
 	return null
 
-## The rim lit round the barrier's band and its posted guards: the `EntityHalo` standing behind the
-## stand its look puts before the first of them (`RoadblockLook.RimStand`), or null.
-func _band_halo(guard: EventInstance) -> EntityHalo:
-	for sibling in guard.get_parent().get_children():
-		if sibling is RoadblockLook.RimStand:
-			for child in sibling.get_children():
-				if child is EntityHalo:
-					return child
+## The rim lit round the barrier's band while its guard walks away: the `EntityHalo` standing behind
+## the band's picture, on the band's first slice (the nodes the drawer saw it drawn on) or on the band
+## when it has no slice, or null.
+func _band_halo(guard: EventInstance, drawer: RecordingEventDrawer) -> EntityHalo:
+	var holder := _band_of(guard)
+	for canvas in drawer.canvases():
+		if canvas is SpreadLook.Slice and canvas.is_inside_tree():
+			holder = canvas as Node2D
+			break
+	if holder == null:
+		return null
+	for child in holder.get_children():
+		if child is EntityHalo:
+			return child
 	return null
 
 ## The picture is moved on the drawn frame, not the tick (`EventInstance._process()`), so the guard
@@ -277,7 +283,7 @@ func _test_the_barrier_rim_survives_the_departure(t: TestRunner) -> void:
 	while guard.is_on_its_way_out() and frames < int(30.0 / STEP):
 		where.tell(beside)
 		source.set_strength(0.8, Color.RED)
-		var banded := _band_halo(guard)
+		var banded := _band_halo(guard, recording)
 		if rim == null:
 			rim = banded
 		same = same and rim != null and banded == rim
