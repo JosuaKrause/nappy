@@ -779,11 +779,9 @@ func _consider_turning() -> void:
 	# along is a street to walk into as far as the seal, and refusing it here is what left every
 	# offshoot of the day's route empty.
 	var turning := 1.0 if _rng.randf() < 0.5 else -1.0
-	if _no_street_ahead(not _lane.is_vertical(), turning,
-				LaneMover.lookahead(_map.lattice())):
+	if _no_street_ahead(not _lane.is_vertical(), turning, _lane.lookahead()):
 		turning = -turning
-		if _no_street_ahead(not _lane.is_vertical(), turning,
-				LaneMover.lookahead(_map.lattice())):
+		if _no_street_ahead(not _lane.is_vertical(), turning, _lane.lookahead()):
 			return
 
 	# The two axes swap roles and the position does not move: what was the distance along
@@ -971,7 +969,7 @@ func _walker_lane_is_open(tile: Vector2i) -> bool:
 ## lane chosen is the one with more road in it rather than the one that happens to be clear for a
 ## tile longer.
 func _body_scan_tiles() -> int:
-	return WALKER_BODY_SIDESTEP_TILES + LaneMover.lookahead_tiles(_map.lattice())
+	return WALKER_BODY_SIDESTEP_TILES + _lane.lookahead_tiles()
 
 ## Steers this walker into whichever lane of its own footway has the most open road in front of it,
 ## so it goes round a body standing on its own lane and comes back to that lane afterwards.
@@ -1219,7 +1217,6 @@ func divert(_delta: float) -> void:
 ## down there and turn round (`_no_street_ahead()`), and it asks from where it stands.
 func _pick_an_arm(crossing: int, first: float) -> float:
 	for turning: float in [first, -first]:
-		if not _no_street_ahead(not _lane.is_vertical(), turning,
-				LaneMover.lookahead(_map.lattice())):
+		if not _no_street_ahead(not _lane.is_vertical(), turning, _lane.lookahead()):
 			return turning
 	return 0.0

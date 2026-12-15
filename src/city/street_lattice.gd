@@ -36,6 +36,9 @@ var _up_width: int
 var _up_period: int
 var _across_width: int
 var _across_period: int
+# The street that binds each way, held beside them for the same reason.
+var _widest: int
+var _narrowest: int
 
 ## The lattice the game is played on, as `Tuning` has it.
 static func of_the_game() -> StreetLattice:
@@ -53,6 +56,8 @@ func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int
 	_up_period = _up.period()
 	_across_width = _across.width()
 	_across_period = _across.period()
+	_widest = maxi(_up_width, _across_width)
+	_narrowest = mini(_up_width, _across_width)
 
 # ----------------------------------------------------------------- the two directions ---
 
@@ -97,15 +102,15 @@ func far_lane_px() -> float:
 ## The widest a street is, in tiles: for a lead or a look ahead, which has to be long enough
 ## whichever street it is kept on.
 func widest_street() -> int:
-	return maxi(_up_width, _across_width)
+	return _widest
 
 ## The same in px.
 func widest_street_px() -> float:
-	return float(widest_street() * Tuning.TILE_SIZE)
+	return float(_widest * Tuning.TILE_SIZE)
 
 ## The narrowest a street is, in tiles: for a bound a reach has to stay under on every street.
 func narrowest_street() -> int:
-	return mini(_up_width, _across_width)
+	return _narrowest
 
 ## The longer of the two periods, in px: no street and block of the map are longer.
 func longest_period_px() -> float:
@@ -153,6 +158,19 @@ func box_rect(junction: Vector2i) -> Rect2i:
 ## The middle of the junction box of `junction`, in tiles.
 func box_middle(junction: Vector2i) -> Vector2:
 	return Vector2(box_origin(junction)) + Vector2(box_size()) * 0.5
+
+## **Where the signal head stands that faces `heading`** at `junction`, in px: a tile's half out from the
+## box's near edge along `heading` and, across it, half the road and a tile's half to the driver's right,
+## so the post stands on the sidewalk by the curb and not against the frontage. The box's edge along
+## `heading` is the width of the street that crosses it; the road across is the one `heading` runs
+## along. `heading` is one of the four axis directions.
+func signal_head_at(junction: Vector2i, heading: Vector2) -> Vector2:
+	var vertical := heading.x == 0.0
+	var inset := float(Tuning.TILE_SIZE) * 0.5
+	var right := Vector2(-heading.y, heading.x)
+	var half := cross_streets(vertical).width_px() * 0.5
+	var curb := streets(vertical).road_px() * 0.5 + inset
+	return box_middle(junction) * float(Tuning.TILE_SIZE) - heading * (half + inset) + right * curb
 
 ## The junction a tile stands in, the pair of streets that cross there, or `(-1, -1)` where it is not
 ## inside one.

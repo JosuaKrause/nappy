@@ -176,7 +176,7 @@ static func _validate_runtime(rows: EventCatalogue, recipe: Dictionary) -> Array
 	elif progression.has("escape_part"):
 		errors.append("setup.progression.escape_part requires kind escape")
 	_number(setup.get("signal_time", 0), "setup.signal_time", 0, 86400, errors)
-	# No map is built yet, so the keys are checked against a lattice of their own: the same streets
+	# No map is built yet, so the keys are checked against a network of their own: the same streets
 	# every city's map holds (`CityMap.street_network()`).
 	var network := StreetNetwork.new(rows.lattice())
 	var structure_streets := {}

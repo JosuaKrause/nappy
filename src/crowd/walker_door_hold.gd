@@ -40,16 +40,18 @@ var queue: Array[Node2D] = []
 const LANE_TOLERANCE := 32.0
 
 var _lattice: StreetLattice
+var _seen_from: float
 
 ## Handed how the city's streets are laid out, which says whether the hut stands in one
 ## (`in_front_of()`) and how far off it is seen (`seen_from()`).
 func _init(lattice: StreetLattice) -> void:
 	_lattice = lattice
+	_seen_from = LaneMover.lookahead(lattice)
 
 ## How far off a body walking toward the hut sees it, in px: the crowd's own look-ahead
 ## (`LaneMover.lookahead()`).
 func seen_from() -> float:
-	return LaneMover.lookahead(_lattice)
+	return _seen_from
 
 ## **How far ahead of `place` this hut stands as the hut in front of a body walking along `forward`**,
 ## or `INF` where it is not in front: behind it, past `reach`, further than `LANE_TOLERANCE` off its

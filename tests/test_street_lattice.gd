@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 		_test_a_street_lies_between_its_two_boxes(t, lattice)
 		_test_the_sidewalks_line_the_road(t, lattice)
 		_test_a_road_lane_has_its_curb_and_its_middle(t, lattice)
+		_test_a_signal_head_stands_on_the_sidewalk_beside_its_box(t, lattice)
 	_test_the_street_that_binds(t)
 	_test_the_block_and_the_sidewalk_are_numbers_too(t)
 
@@ -238,3 +239,21 @@ func _test_the_block_and_the_sidewalk_are_numbers_too(t: TestRunner) -> void:
 	t.check(lattice.up().period() == 19 and lattice.across().period() == 18, "the periods follow the block")
 	t.check(lattice.block_rect(Vector2i.ONE) == Rect2i(26, 24, 12, 12),
 			"block (1, 1) lies past two of each: %s" % lattice.block_rect(Vector2i.ONE))
+
+## A signal head faces a heading along a street and stands at the near edge of the junction box on that
+## street, on the sidewalk to the driver's right, in the street's own width: its tile is in the street
+## the heading runs along, on a sidewalk and not the road, and in the block's band along it, past the
+## box.
+func _test_a_signal_head_stands_on_the_sidewalk_beside_its_box(t: TestRunner, lattice: StreetLattice) -> void:
+	var junction := Vector2i(2, 3)
+	for heading: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var vertical := heading.x == 0.0
+		var at := lattice.signal_head_at(junction, heading)
+		var tile := Vector2i(floori(at.x / PX), floori(at.y / PX))
+		var street := lattice.streets(vertical)
+		var crossing := lattice.cross_streets(vertical)
+		var across := street.offset_at(tile.x if vertical else tile.y)
+		var along := crossing.offset_at(tile.y if vertical else tile.x)
+		t.check(across >= 0 and not street.is_road(across) and along < 0,
+				"a head facing %s at a box of a lattice with streets %d up and %d across stands on the sidewalk of its street, past the box (%d, %d)"
+				% [heading, lattice.up().width(), lattice.across().width(), across, along])

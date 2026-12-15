@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_the_main_road_does_not_give_way(t, map)
 	_test_the_zebra_she_waits_at(t, map)
 	_test_a_zebra_past_the_box(t, map)
+	_test_each_answer_is_of_the_street_it_means_where_the_two_directions_differ(t)
 
 func _test_the_box_ahead(t: TestRunner, map: CityMap) -> void:
 	var period := Lattices.up().period()
@@ -131,3 +132,40 @@ func _a_zebra(map: CityMap) -> Vector2:
 				continue
 			return map.tile_to_world(tile)
 	return Vector2.INF
+
+## **Each answer is of the street it means** on a lattice whose streets are seven tiles wide up the
+## screen and six across it: the box a car comes to and its edges are those of the streets that cross
+## the car's, how near she is to the line of a car that owes her way is half the car's own street, and
+## the paint she waits at lies past the box of the crossing street. Swapping the two directions
+## answers right on the game's lattice and wrong here.
+func _test_each_answer_is_of_the_street_it_means_where_the_two_directions_differ(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice)
+	for vertical: bool in [true, false]:
+		var way := "driving up" if vertical else "driving across"
+		var crossing := lattice.cross_streets(vertical)
+		var low := crossing.start_px(2)
+		t.check(GiveWay.box_index(crossing, low - 3.0 * TILE, 1.0) == 2
+				and GiveWay.box_near_edge(crossing, 2, 1.0) == low
+				and GiveWay.box_near_edge(crossing, 2, -1.0) == low + crossing.width_px(),
+				"%s: the box and its two edges are those of the crossing street (%.0f wide)"
+				% [way, crossing.width_px()])
+		var at := Vector2(5.0 * TILE, 5.0 * TILE)
+		var half := lattice.streets(vertical).width_px() * 0.5
+		var near := Vector2(half - 1.0, 0.0) if vertical else Vector2(0.0, half - 1.0)
+		var far := Vector2(half + 1.0, 0.0) if vertical else Vector2(0.0, half + 1.0)
+		t.check(GiveWay.owes_her_way(map, vertical, at, at + near)
+				and not GiveWay.owes_her_way(map, vertical, at, at + far),
+				"%s: she is within half of the car's own street (%.0f px) of its line" % [way, half])
+		for direction: float in [1.0, -1.0]:
+			var first := crossing.start_of(1) + (crossing.road_end() if direction > 0.0 else 0)
+			var lane := 4
+			var paint := Vector2i(lane, first) if vertical else Vector2i(first, lane)
+			map.set_tile(paint, GameEnums.TileType.CROSSING)
+			var cross := (float(lane) + 0.5) * TILE
+			var her := Vector2(cross, (float(first) + 0.5) * TILE) if vertical \
+					else Vector2((float(first) + 0.5) * TILE, cross)
+			t.check(GiveWay.waits_past_the_box(map, 1, direction, cross, vertical, her),
+					"%s, %s: she waits on the paint past the crossing street's box"
+					% [way, "up the axis" if direction > 0.0 else "down it"])
+			map.set_tile(paint, GameEnums.TileType.SIDEWALK)

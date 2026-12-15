@@ -438,7 +438,7 @@ func road_before_a_parked_figure() -> float:
 	if not separation.has_keepers_for_cars() or _lane.is_in_the_arc():
 		return INF
 	var edge := separation.edge_ahead(_mover.global_position, _mover.heading(), SHADOW_ACROSS * 0.5,
-			FIGURE_WIDEST, LaneMover.lookahead(_map.lattice()), 0.0, true)
+			FIGURE_WIDEST, _lane.lookahead(), 0.0, true)
 	if edge == INF:
 		return INF
 	return maxf(0.0, edge - nose)
@@ -1291,8 +1291,7 @@ func _pick_an_arm(crossing: int, first: float, from := Vector2.INF) -> float:
 		return 0.0
 	var open: Array[float] = []
 	for turning: float in [first, -first]:
-		if not _blocked_ahead(not _lane.is_vertical(), turning,
-				LaneMover.lookahead(_map.lattice()), from):
+		if not _blocked_ahead(not _lane.is_vertical(), turning, _lane.lookahead(), from):
 			open.append(turning)
 	if open.is_empty():
 		return 0.0

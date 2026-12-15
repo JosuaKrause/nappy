@@ -834,7 +834,6 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 ## Only the spine's junctions are signalled, so this is a few dozen nodes that redraw two or three
 ## times a minute each. Fixed for the run: a light is part of the lattice, not part of the day.
 func _spawn_signal_heads() -> void:
-	var inset := Tuning.TILE_SIZE * 0.5
 	var lattice := _map.lattice()
 	# One drawer for every head: it holds nothing but the atlas the heads draw from.
 	var drawer := TrafficLightDrawer.new(_atlas)
@@ -843,14 +842,9 @@ func _spawn_signal_heads() -> void:
 			var junction := Vector2i(x, y)
 			if not _signals.has_lights(junction):
 				continue
-			var centre := lattice.box_middle(junction) * float(Tuning.TILE_SIZE)
 			var arms: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
 			for heading in arms:
-				var right := Vector2(-heading.y, heading.x)
-				var vertical := heading.x == 0.0
-				var half := lattice.cross_streets(vertical).width_px() * 0.5
-				var kerb := lattice.streets(vertical).road_px() * 0.5 + inset
-				var at := centre - heading * (half + inset) + right * kerb
+				var at := lattice.signal_head_at(junction, heading)
 				if not _recipe_contains(at):
 					continue
 				if not _map.is_walkable(_map.world_to_tile(at)):

@@ -109,6 +109,7 @@ test_generator.gd 82699
 test_give_way.gd 329
 test_ground_floor.gd 16399
 test_ground_layers.gd 212
+test_ground_tiles.gd 100
 test_halo.gd 12773
 test_halo_behind.gd 32
 test_heat.gd 26631
