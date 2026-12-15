@@ -1,7 +1,7 @@
 # amber-plover — The resistance's tags on the walls and posters, four a task, paint over or beneath the paper · 2026-12-14
 
 
-Step 3 of the signed plan (`docs/todo/2026-12-14-amber-plover/plan.md`, "Tags on walls and posters, paint over or beneath the paper"): the resistance's tags are in the game, on the fronts' blank ground-floor cells and on the sheets that hang there. The wall places that the dawn keeps free of a first sheet (step 4) and the trucks (steps 5 and 6) are not built.
+Step 3 of the signed plan (`docs/evidence/amber-plover-plans-2026-12-14/joint-plan.md`, "Tags on walls and posters, paint over or beneath the paper"): the resistance's tags are in the game, on the fronts' blank ground-floor cells and on the sheets that hang there. The wall places that the dawn keeps free of a first sheet (step 4) and the trucks (steps 5 and 6) are not built.
 
 **The player's words.** Graffiti sparingly on buildings and posters later in the game, as a sign of the resistance, maybe only as the player progresses (inbox #2259 in fluffy-finch); and that it progresses as suggested, none at the start and a few tags more for each task done (inbox #2268 in fluffy-finch). How many and where is the signed plan's (the record amber-plover).
 
