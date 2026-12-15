@@ -6,9 +6,11 @@
 
 **The questions.**
 
-1. Is he threat enough? He walks at her slowly with both hands before him, then sprints, and stretches an arm out only for the last step before he has her; the drawn one had his arm out the whole way.
+1. Is he threat enough? He walks at her slowly with both hands before him, then sprints, and stretches an arm out only for the last step before he has her, about a tenth of a second; the drawn one had his arm out the whole way.
 
-   ![He catches her, the drawn one on the left](../evidence/quiet-puffin-robber-in-game-2026-12-15/caught.webp)
+   ![The moment his arm is out, the drawn one on the left](../evidence/quiet-puffin-robber-in-game-2026-12-15/arm.png)
+
+   ![He comes through the alley and catches her, the drawn one on the left; the stroller hides his arm here](../evidence/quiet-puffin-robber-in-game-2026-12-15/caught.webp)
 
 2. Does the handbag show enough for you to see that he is a thief? It is red and clamped under his arm, and less of it shows than before.
 
