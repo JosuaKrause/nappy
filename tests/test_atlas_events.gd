@@ -28,6 +28,7 @@ extends RefCounted
 ## not a test expected it. Every check below reads `has_region()`, `group_of()` or the run log,
 ## none of which loads anything.
 
+const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 const StreetMap := preload("res://tests/fixtures/street_map.gd")
 const PageLog := preload("res://tests/atlas_page_log.gd")
 
@@ -95,8 +96,8 @@ func _collect_paths(value: Variant, found: Dictionary) -> void:
 			_collect_paths(entry, found)
 
 ## The other direction: every look a catalogue row can carry has pictures enumerated for it, and
-## every one of those is on the page. `family_sources()` is what makes "everything a look can draw"
-## enumerable at all; this is what stops a new `Look` being added with nothing listed for it.
+## every one of those is on the page. `family_sources()`, and `modelled()` for who is drawn from a
+## model, are what make "everything a look can draw" enumerable at all; this is what stops a new `Look` being added with nothing listed for it.
 func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) -> void:
 	var looks: Dictionary = {}
 	for def in CatalogueRows.every():
@@ -109,6 +110,9 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		if look == EventDef.Look.NONE:
 			continue
 		var sources := EventPictures.family_sources(look)
+		for figure in EventPictures.modelled(look):
+			for picture: String in ModelledPictures.all(figure):
+				sources.append(picture)
 		t.check(not sources.is_empty(),
 				"the look drawn by '%s' has pictures listed for it" % looks[look])
 		for picture in sources:

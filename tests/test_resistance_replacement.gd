@@ -22,6 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_the_siting_reads_the_days_region_off_the_streets(t)
 	_test_a_guard_never_lands_within_his_own_reach_of_her(t)
 	_test_a_relocated_mark_and_its_guard_are_placed_off_screen(t)
+	_test_a_robber_who_waits_is_kept_out_of_her_view_with_his_shadow(t)
 	_test_a_mark_seen_for_the_dwell_time_within_range_never_moves_again(t)
 	_test_a_mark_under_a_covered_corner_is_not_noticed(t)
 	_test_nothing_appears_under_a_covered_corner(t)
@@ -29,6 +30,8 @@ func run(t: TestRunner) -> void:
 	_test_the_neighbor_waits_until_none_of_their_figure_shows(t)
 	_test_the_raid_waits_until_none_of_it_would_be_drawn(t)
 	_free_city()
+
+const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 
 ## The bus script, so a recording bus of the suite's own is the class the director takes.
 const _BUS := preload("res://src/autoload/event_bus.gd")
@@ -314,6 +317,32 @@ func _test_a_relocated_mark_and_its_guard_are_placed_off_screen(t: TestRunner) -
 		player.free()
 		director.free()
 	t.check(relocations > 0, "marks were relocated (%d)" % relocations)
+
+## **The box a chalk mark's robber is kept out of her view by holds all he shows while he waits**
+## (`ResistanceDirector.GUARD_BOX`): his body and his long shadow, whichever way he faces.
+func _test_a_robber_who_waits_is_kept_out_of_her_view_with_his_shadow(t: TestRunner) -> void:
+	var figure := ModelledFigure.robber()
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(EventPictures.ATLAS_GROUP)
+	var shadow := RecordingGroundShadow.new(atlas)
+	var outside: Array[String] = []
+	for sector in 8:
+		var region := EventPictures.drawn(atlas, figure.picture(ModelledFigure.Pose.STANDING, sector, 0.0))
+		var body := Rect2(region.atlas.get_image().get_region(Rect2i(region.region)).get_used_rect())
+		body.position += figure.box().position
+		if figure.is_mirrored(ModelledFigure.Pose.STANDING, sector):
+			body.position.x = -body.end.x
+		if not ResistanceDirector.GUARD_BOX.encloses(body):
+			outside.append("%s %s" % [GroundShadow.WAYS[sector], body])
+		shadow.begin_cast()
+		figure.cast_on(shadow, ModelledFigure.Pose.STANDING, sector, 0.0)
+		shadow.end_cast()
+		for dark in shadow.dark_ground():
+			if not ResistanceDirector.GUARD_BOX.has_point(dark):
+				outside.append("%s's shadow %s" % [GroundShadow.WAYS[sector], dark])
+	t.check(outside.is_empty(), "all a waiting robber shows is in the box (%s)" % [outside])
+	shadow.free()
+	atlas.release(EventPictures.ATLAS_GROUP)
 
 ## Whether a box `half` either side of `centre` overlaps the unrotated screen around `her`.
 func _box_on_screen(centre: Vector2, half: Vector2, her: Vector2) -> bool:

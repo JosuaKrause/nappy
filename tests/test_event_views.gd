@@ -54,10 +54,6 @@ const FAMILY_DICTS := {
 	"cafe_sitter": EventPictures.CAFE_SITTER_BY_VIEW,
 	"protester": EventPictures.PROTESTER_BY_VIEW,
 	"leaf_blower": EventPictures.LEAF_BLOWER_BY_VIEW,
-	"robber_waiting": EventPictures.ROBBER_WAITING_BY_VIEW,
-	"robber_lunging": EventPictures.ROBBER_LUNGING_BY_VIEW,
-	"robber_alert": EventPictures.ROBBER_ALERT_BY_VIEW,
-	"robber_alert_b": EventPictures.ROBBER_ALERT_BY_VIEW_B,
 	"chatting_mother_walking": EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW,
 	"chatting_mother_talking": EventPictures.CHATTING_MOTHER_TALKING_BY_VIEW,
 	"cat_crouched": EventPictures.CAT_CROUCHED_BY_VIEW,
@@ -145,14 +141,12 @@ func run(t: TestRunner) -> void:
 	_test_vehicle_views_are_five_distinct_pictures(t)
 	_test_state_pairs_stay_visually_distinct(t)
 	await _test_setup_resets_the_view_to_the_exact_siting(t)
-	_test_robber_waiting_faces_her(t)
-	_test_robber_waiting_falls_back_to_its_siting_with_no_player(t)
 	_test_cat_state_predicate_selects_the_telegraph_posture(t)
 	_test_chatting_mother_state_predicate_selects_the_conversation_posture(t)
 	await _test_masked_man_is_drawn_lunging_from_the_tick_he_comes(t)
 	await _test_the_waiting_dog_rests_stands_alert_and_gallops(t)
 	await _test_the_day_3_dog_gallops_through_its_approach(t)
-	await _test_the_robber_waits_walks_alert_and_lunges(t)
+	await _test_the_robber_waits_comes_slowly_runs_and_reaches(t)
 	await _test_the_roadblock_guard_raises_his_hand_at_his_post(t)
 	await _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t)
 	await _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t)
@@ -464,11 +458,11 @@ func _test_vehicle_views_are_five_distinct_pictures(t: TestRunner) -> void:
 						"%s's own five views are five different pictures" % name)
 
 ## Two states sharing a view name must never be the same asset, or the state a player is meant to
-## read at a glance — crouched against running, waiting against lunging, strolling against talking,
+## read at a glance — crouched against running, standing against lunging, strolling against talking,
 ## wings up against wings down — is invisible.
 func _test_state_pairs_stay_visually_distinct(t: TestRunner) -> void:
 	var pairs := [
-		["cat_crouched", "cat_running"], ["robber_waiting", "robber_lunging"],
+		["cat_crouched", "cat_running"],
 		["chatting_mother_walking", "chatting_mother_talking"], ["pigeon", "pigeon_down"],
 		["guard_standing", "guard_lunging"],
 		# Every charger's three stages, each distinct from its neighbours *(velvet-marten, #699:
@@ -476,8 +470,6 @@ func _test_state_pairs_stay_visually_distinct(t: TestRunner) -> void:
 		# actual charging")*.
 		["charging_dog_resting", "charging_dog_alert"], ["charging_dog_alert", "charging_dog"],
 		["charging_dog_resting", "charging_dog"],
-		["robber_waiting", "robber_alert"], ["robber_alert", "robber_lunging"],
-		["robber_waiting", "robber_alert_b"], ["robber_alert_b", "robber_lunging"],
 		["guard_standing", "guard_alert"], ["guard_alert", "guard_lunging"],
 		# A man walking back with a passer-by in his grip is neither raising his hand to warn nor
 		# lunging: his outline is his own.
@@ -518,40 +510,6 @@ func _test_setup_resets_the_view_to_the_exact_siting(t: TestRunner) -> void:
 				"a fresh siting at %d degrees starts on sector %d, drawn as the %s view"
 						% [sector * 45, sector, view])
 		instance.free()
-
-# ------------------------------------------------------------------- targeted facing ---
-
-## "A stationary actor whose action has a target faces that target": the waiting robber has not
-## noticed her yet (`is_waiting()` stays true — `EventPursuit` only turns `_heading` toward her once
-## she is inside `EventDef.notice_within()`), but a man only watching the street is worth
-## nothing next to a man watching *her*, so `robber_waiting_heading()` asks the event for the
-## line to her (`sight_line_to_her()`).
-func _test_robber_waiting_faces_her(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("alley_robbery")
-	var instance := FakeEvent.new()
-	instance.waiting = true
-	var look := instance.look_for(def)
-	for sector in range(8):
-		# The line to her runs toward each sector from just outside `EventDef.notice_within()`
-		# (180px), the length a real waiting robber answers with her there and nothing built
-		# between: the waiting posture's own facing, not the notice turning `_heading` for it.
-		instance.line_to_her = _heading_for_sector(sector) * (def.notice_within() + 40.0)
-		var heading := look.robber_waiting_heading()
-		var view := look.select_view(heading)
-		t.check(view == EXPECTED_VIEW[sector],
-				"waiting toward sector %d faces the %s view (got %s)"
-				% [sector, EXPECTED_VIEW[sector], view])
-	instance.free()
-
-func _test_robber_waiting_falls_back_to_its_siting_with_no_player(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("alley_robbery")
-	var instance := FakeEvent.new()
-	instance.waiting = true
-	instance.heading = _heading_for_sector(6)
-	var look := instance.look_for(def)
-	t.check(look.robber_waiting_heading() == instance.facing_now(),
-			"with nothing to face, the waiting posture keeps the site's own authored facing")
-	instance.free()
 
 # ------------------------------------------------------------------- state predicates ---
 
@@ -712,78 +670,82 @@ func _test_the_day_3_dog_gallops_through_its_approach(t: TestRunner) -> void:
 			% instance.global_position.x)
 	instance.free()
 
-func _test_the_robber_waits_walks_alert_and_lunges(t: TestRunner) -> void:
+func _test_the_robber_waits_comes_slowly_runs_and_reaches(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("alley_robbery")
+	var waiting := [_robber_in(ModelledFigure.Pose.STANDING)]
+	var alert := [_robber_in(ModelledFigure.Pose.ALERT)]
+	var creeping := [_robber_in(ModelledFigure.Pose.CREEPING)]
 	var instance_where := WhereSheIs.nowhere()
-	var instance := EventInstance.new()
-	instance.setup(def, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
-			EventSurroundings.new().reading(Shipped.rows()).hearing(instance_where) \
-				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+	var instance := _drawn_at_the_origin(t, def, instance_where)
 	_hold(instance, instance_where, Vector2(def.notice_within() + 40.0, 0.0), 0.5)
-	t.check(instance.is_waiting() and await _drawn_from(t, instance, [EventPictures.ROBBER_WAITING_BY_VIEW]),
-			"waiting, hood up and hands in his coat")
+	t.check(instance.is_waiting() and await _drawn_from(t, instance, waiting), "waiting, hands in his coat")
 	var her := Vector2(def.notice_within() - 4.0, 0.0)
 	_hold(instance, instance_where, her, STEP)
 	t.check(instance.is_telegraphing() and not instance.is_standing_for_its_notice(),
 			"he notices her, and he does not stand for it")
-	t.check(await _drawn_from(t, instance, [EventPictures.ROBBER_ALERT_BY_VIEW]),
-			"drawn in his alert, hands out of his coat, on its first frame before he has moved")
-	# **His alert is a walk, two frames on his stride** (`gait_is_stepping()`): walking at her slowly
-	# through his notice he shows both, and nothing but his alert, until he lunges.
-	var alert_frames := {}
+	t.check(await _drawn_from(t, instance, alert), "warning her on its first frame, before he has moved")
+	# **He comes at her slowly through his notice**, his steps the ground he covers, and stands warning her
+	# where his walk has nowhere left to go, with no flicker between the two.
+	var steps := {}
 	var other := 0
+	var changes := 0
+	var last_walked := false
 	while instance.is_telegraphing():
 		_hold(instance, instance_where, her, STEP)
 		if not instance.is_telegraphing():
 			break
-		if await _drawn_from(t, instance, [EventPictures.ROBBER_ALERT_BY_VIEW]):
-			alert_frames["a"] = true
-		elif await _drawn_from(t, instance, [EventPictures.ROBBER_ALERT_BY_VIEW_B]):
-			alert_frames["b"] = true
-		else:
+		var walks := await _drawn_from(t, instance, creeping)
+		if walks:
+			steps[ModelledFigure.robber().picture(ModelledFigure.Pose.CREEPING, 0, instance.path_travelled())] = true
+		elif not await _drawn_from(t, instance, alert):
 			other += 1
+		changes += 1 if walks != last_walked else 0
+		last_walked = walks
 	t.check(instance.global_position.x > 30.0,
 			"walking at her through his notice (%.1fpx)" % instance.global_position.x)
-	t.check(alert_frames.size() == 2 and other == 0,
-			"his alert walk shows both its frames (%s) and nothing else (%d frames)"
-			% [", ".join(alert_frames.keys()), other])
-	_hold(instance, instance_where, her, def.telegraphs_for())
+	t.check(steps.size() == ModelledFigure.FRAMES and other == 0,
+			"his slow walk shows all its pictures (%d) and nothing but it and his warning (%d frames)"
+			% [steps.size(), other])
+	t.check(changes <= 2, "and goes from one to the other once each way at most (%d times)" % changes)
+	_hold(instance, instance_where, her, STEP)
 	t.check(not instance.is_telegraphing()
-			and await _drawn_from(t, instance, [EventPictures.ROBBER_LUNGING_BY_VIEW, EventPictures.ROBBER_LUNGING_BY_VIEW_B]),
-			"once his slow walk has brought her inside his stand-off he lunges")
+			and await _drawn_from(t, instance, [_robber_in(ModelledFigure.Pose.RUNNING)]),
+			"once his slow walk has brought her inside his stand-off he runs at her")
+	var reached := false
+	var ran := true
+	for i in int(round(1.0 / STEP)):
+		_hold(instance, instance_where, her, STEP)
+		if instance.is_at_her():
+			reached = await _drawn_from(t, instance, [_robber_in(ModelledFigure.Pose.LUNGING)])
+			break
+		ran = ran and await _drawn_from(t, instance, [_robber_in(ModelledFigure.Pose.RUNNING)])
+	t.check(ran and reached, "all the way, and reaches for her once he is at her")
 	instance.free()
 	# **She steps back out of his radius while he walks: he stops where he is and waits** *(inbox
 	# #764 in minty-lemur, the player: the robber walking slowly stops if she gets out of the radius)*, drawn
 	# waiting, and warns again when she comes back in.
 	var walker_where := WhereSheIs.nowhere()
-	var walker := EventInstance.new()
-	walker.setup(def, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
-			EventSurroundings.new().reading(Shipped.rows()).hearing(walker_where) \
-				.drawing_through(DrawnEvent.recording(walker, RecordingEventDrawer.new())))
+	var walker := _drawn_at_the_origin(t, def, walker_where)
 	_hold(walker, walker_where, her, 0.5)
 	var stopped_at := walker.global_position
 	t.check(walker.is_telegraphing() and stopped_at.x > 10.0,
 			"he has walked %.1fpx at her" % stopped_at.x)
 	var out := stopped_at + Vector2(def.notice_within() + 4.0, 0.0)
 	_hold(walker, walker_where, out, 1.0)
-	t.check(walker.is_waiting() and await _drawn_from(t, walker, [EventPictures.ROBBER_WAITING_BY_VIEW]),
-			"out of his radius he waits again, hood up")
+	t.check(walker.is_waiting() and await _drawn_from(t, walker, waiting),
+			"out of his radius he waits again, hands in his coat")
 	t.close_to(walker.global_position.distance_to(stopped_at), 0.0,
 			"where he had walked to, not back at his post", 0.5)
 	_hold(walker, walker_where, stopped_at + Vector2(def.notice_within() - 4.0, 0.0), STEP)
-	t.check(walker.is_telegraphing() and await _drawn_from(t, walker, [EventPictures.ROBBER_ALERT_BY_VIEW]),
+	t.check(walker.is_telegraphing() and await _drawn_from(t, walker, alert),
 			"and back inside it he warns again")
 	walker.free()
-	# The sent robber arrives chasing, with no notice to be alert through.
+	# The sent robber arrives chasing, with no notice to warn her through.
 	var sent_where := WhereSheIs.nowhere()
-	var sent := EventInstance.new()
-	sent.setup(Shipped.rows().by_id("robber_giving_chase"), Vector2.ZERO,
-			PackedVector2Array(), Vector2.RIGHT,
-			EventSurroundings.new().reading(Shipped.rows()).hearing(sent_where) \
-				.drawing_through(DrawnEvent.recording(sent, RecordingEventDrawer.new())))
+	var sent := _drawn_at_the_origin(t, Shipped.rows().by_id("robber_giving_chase"), sent_where)
 	_hold(sent, sent_where, Vector2(300.0, 0.0), STEP)
-	t.check(not await _drawn_from(t, sent, [EventPictures.ROBBER_ALERT_BY_VIEW]),
-			"the robber a task sends is drawn coming from his first frame")
+	t.check(await _drawn_from(t, sent, [_robber_in(ModelledFigure.Pose.RUNNING)]),
+			"the robber a task sends is drawn running from his first frame")
 	sent.free()
 
 func _test_the_roadblock_guard_raises_his_hand_at_his_post(t: TestRunner) -> void:
@@ -1105,6 +1067,7 @@ func _pack_drawn(t: TestRunner, instance: EventInstance, families: Array[Diction
 	await t.get_tree().process_frame
 	var laid: Array[Dictionary] = []
 	var modelled := ModelledPictures.all(ModelledFigure.policeman())
+	modelled.merge(ModelledPictures.all(ModelledFigure.robber()))
 	var fake := FakeEvent.answering_as(instance)
 	var lift := Vector2(0.0, fake.look_for(instance.row()).current_bob())
 	fake.free()
@@ -1117,7 +1080,7 @@ func _pack_drawn(t: TestRunner, instance: EventInstance, families: Array[Diction
 			if modelled.has(entry["picture"]):
 				foot += lift - ModelledFigure.policeman().foot()
 				rect.position += lift
-			laid.append({"picture": entry["picture"], "foot": foot, "rect": rect})
+			laid.append({"picture": entry["picture"], "foot": foot, "rect": rect, "mirrored": entry["mirrored"]})
 	return laid
 
 ## What the look of `instance` says it puts on the screen on this frame (`drawn_rect_now()`), in the
@@ -1146,7 +1109,7 @@ func _test_the_pack_runs_round_a_turn_behind_its_leader(t: TestRunner) -> void:
 ## robber's pictures and the policeman's each paired with their own.
 func _test_the_chase_runs_round_a_turn_without_a_jump(t: TestRunner) -> void:
 	var kinds: Array[Array] = [
-		[EventPictures.ROBBER_FLEEING_BY_VIEW, EventPictures.ROBBER_FLEEING_BY_VIEW_B],
+		[_robber_in(ModelledFigure.Pose.FLEEING)],
 		[_policeman_in(ModelledFigure.Pose.RUNNING)]]
 	await _round_the_turns(t, Shipped.rows().by_id("street_chase"), kinds, "figure")
 
@@ -1278,8 +1241,7 @@ func _least_furthest_move(before: Array, after: Array) -> float:
 ## stepped by hand, and drawn through a recording drawer.
 func _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("street_chase")
-	var robber: Array[Dictionary] = [EventPictures.ROBBER_FLEEING_BY_VIEW,
-			EventPictures.ROBBER_FLEEING_BY_VIEW_B]
+	var robber: Array[Dictionary] = [_robber_in(ModelledFigure.Pose.FLEEING)]
 	var policeman: Array[Dictionary] = [_policeman_in(ModelledFigure.Pose.RUNNING)]
 	var running := ModelledFigure.Pose.RUNNING
 	var families: Array[Dictionary] = robber + policeman
@@ -1304,7 +1266,6 @@ func _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t: TestRunne
 		_hold(instance, where, heading * 3000.0, 1.0)
 		var first := await _pack_drawn(t, instance, families)
 		var again := await _pack_drawn(t, instance, families)
-		var view: String = EXPECTED_VIEW[sector]
 		var rect := _drawn_rect_of(instance)
 		var robbers := first.filter(func(figure: Dictionary) -> bool:
 				return robber.any(func(family: Dictionary) -> bool:
@@ -1318,9 +1279,9 @@ func _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t: TestRunne
 					and (policemen[0]["foot"] as Vector2).distance_to(
 							-heading * def.look().trails_behind()) < 0.5
 		for figure: Dictionary in first:
-			in_its_view = in_its_view and (_policeman_in(running, sector).has(figure["picture"])
-					or robber.any(func(family: Dictionary) -> bool:
-							return family[view] == figure["picture"]))
+			in_its_view = in_its_view and not figure["mirrored"] \
+					and (_policeman_in(running, sector).has(figure["picture"])
+					or _robber_in(ModelledFigure.Pose.FLEEING, sector).has(figure["picture"]))
 			inside_its_rect = inside_its_rect and rect.encloses(figure["rect"])
 		held = held and first.size() == again.size()
 		for i in mini(first.size(), again.size()):
@@ -1330,7 +1291,7 @@ func _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t: TestRunne
 	t.check(two, "on every heading the chase is two figures, the robber and the policeman")
 	t.check(placed, "the robber where the instance is, the policeman %.0fpx back along the ground run"
 			% def.look().trails_behind())
-	t.check(in_its_view, "each drawn in the view of the chase's heading, on every heading")
+	t.check(in_its_view, "each drawn in his own picture for the chase's heading, unmirrored, on every heading")
 	t.check(inside_its_rect, "both inside what the look says it puts on the screen")
 	t.check(held, "with no ground covered between two frames, the same pictures at the same places")
 
@@ -2253,13 +2214,17 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 
 ## The families a man of `row` who comes after her is drawn from while he charges.
 static func _charging(row: EventDef) -> Array[Dictionary]:
-	if EventPictures.modelled(row.picture()) != null:
+	if not EventPictures.modelled(row.picture()).is_empty():
 		return [_policeman_in(ModelledFigure.Pose.RUNNING), _policeman_in(ModelledFigure.Pose.LUNGING)]
 	return [EventPictures.GUARD_LUNGING_BY_VIEW]
 
 ## The modelled policeman's pictures in `pose`, facing `sector` alone when one is named.
 static func _policeman_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:
 	return ModelledPictures.of(ModelledFigure.policeman(), pose, sector)
+
+## The modelled robber's, the same way.
+static func _robber_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:
+	return ModelledPictures.of(ModelledFigure.robber(), pose, sector)
 
 ## The view a picture is in, read off whichever of `tables` (each view to picture) holds it.
 static func _view_named(picture: String, tables: Array[Dictionary]) -> String:

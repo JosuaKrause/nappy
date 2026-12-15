@@ -31,7 +31,6 @@ const POSTER_CREW := "events/poster_crew"
 ## The square crew's own badge silhouette: the same man at the advertising column he pastes on,
 ## which is what tells the two crews apart at badge size.
 const POSTER_CREW_SQUARE := "events/poster_crew_square"
-const ROBBER_LUNGING := "events/robber_lunging"
 const PROTESTER := "events/protester"
 ## The eight pointing poses, one per 45° bearing sector — see `protester_texture()`. Ordered
 ## clockwise from north to match `RunTrace.compass()`'s own bearing convention.
@@ -333,61 +332,21 @@ const LEAF_BLOWER_BY_VIEW_B := {
 	"front_diagonal": "events/leaf_blower_front_diagonal_b",
 	"back_diagonal": "events/leaf_blower_back_diagonal_b",
 }
-const ROBBER_WAITING_BY_VIEW := {
-	"front": "events/robber_waiting_front",
-	"back": "events/robber_waiting_back",
-	"side": "events/robber_waiting_side",
-	"front_diagonal": "events/robber_waiting_front_diagonal",
-	"back_diagonal": "events/robber_waiting_back_diagonal",
-}
-const ROBBER_LUNGING_BY_VIEW := {
-	"front": "events/robber_lunging_front",
-	"back": "events/robber_lunging_back",
-	"side": "events/robber_lunging_side",
-	"front_diagonal": "events/robber_lunging_front_diagonal",
-	"back_diagonal": "events/robber_lunging_back_diagonal",
-}
-## The lunge's own stride — see `PERSON_BY_VIEW_B`. The waiting posture stays single: a man only
-## watching the street is not moving yet.
-const ROBBER_LUNGING_BY_VIEW_B := {
-	"front": "events/robber_lunging_front_b",
-	"back": "events/robber_lunging_back_b",
-	"side": "events/robber_lunging_side_b",
-	"front_diagonal": "events/robber_lunging_front_diagonal_b",
-	"back_diagonal": "events/robber_lunging_back_diagonal_b",
-}
-## His warning, between the wait and the lunge: both hands out of his coat, held low, walking at
-## her through his notice (inbox #748 in woolly-penguin). 26×44 against the waiting picture's
-## 22×44, the body moved with the canvas, so the swap keeps his feet where they were.
-const ROBBER_ALERT_BY_VIEW := {
-	"front": "events/robber_alert_front",
-	"back": "events/robber_alert_back",
-	"side": "events/robber_alert_side",
-	"front_diagonal": "events/robber_alert_front_diagonal",
-	"back_diagonal": "events/robber_alert_back_diagonal",
-}
-## The alert walk's other frame, alternated with `ROBBER_ALERT_BY_VIEW` by
-## `EventLook.gait_is_stepping()` as he walks at her through his notice, the way
-## `ROBBER_LUNGING_BY_VIEW_B` is with his lunge: one walk cycle, the same canvas and anchor per
-## view. Held still (a held lunge he stands for) he shows the first.
-const ROBBER_ALERT_BY_VIEW_B := {
-	"front": "events/robber_alert_front_b",
-	"back": "events/robber_alert_back_b",
-	"side": "events/robber_alert_side_b",
-	"front_diagonal": "events/robber_alert_front_diagonal_b",
-	"back_diagonal": "events/robber_alert_back_diagonal_b",
-}
 
-## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), or null for a look drawn by hand in
-## the tables of this file: the policeman, who comes after her (`PursuerLook`) and runs after the street
-## chase's robber (`FigureLook._draw_street_chase()`). He is drawn in every pose, all eight ways and with no
-## bob, since his legs carry him.
-static func modelled(look: EventDef.Look) -> ModelledFigure:
+## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), nobody for a look drawn by hand in
+## the tables of this file: the policeman and the robber, who come after her (`PursuerLook`), and the robber
+## running from the policeman in the street chase (`FigureLook._draw_street_chase()`). The first of them stands
+## at the event's own place. They are drawn with no bob, since their legs carry them.
+static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 	match look:
-		EventDef.Look.POLICEMAN_GIVING_CHASE, EventDef.Look.STREET_CHASE:
-			return ModelledFigure.policeman()
+		EventDef.Look.POLICEMAN_GIVING_CHASE:
+			return [ModelledFigure.policeman()]
+		EventDef.Look.ROBBER, EventDef.Look.ROBBER_GIVING_CHASE:
+			return [ModelledFigure.robber()]
+		EventDef.Look.STREET_CHASE:
+			return [ModelledFigure.robber(), ModelledFigure.policeman()]
 		_:
-			return null
+			return []
 
 ## **The size a modelled figure is taken to be where how much of him is in view is asked**, in px, on his
 ## feet (`EventFootprints.box_of()`): whether she has met him. It is the canvas every man on foot drawn by
@@ -396,32 +355,19 @@ static func modelled(look: EventDef.Look) -> ModelledFigure:
 ## included (`EventFootprints.footprint_of()`).
 const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
 
+## **The size the robber is taken to fill while he warns her**, in px, on his feet
+## (`EventFootprints.warning_picture_size()`): he notices her only where all of it would stand in her view. A
+## number of its own for the same reason, so that the canvas of his pictures does not say when he notices her.
+const ROBBER_WARNS_AS := Vector2(26.0, 44.0)
+
 ## The policeman's badge (`icon_for()`): reaching for her, the one pose of his nobody else has.
 const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"
-## **The robber the street chase sends down her sidewalk** (`art/events/robber_fleeing*`): the alley
-## robber's own figure and clothes, so he is the man she meets in the alleys later, running upright
-## with a snatched red handbag clamped under one arm and glancing back over his shoulder in the side
-## and diagonal views. Not his lunge, which reaches for her. On the lunge's 34x44 canvas and
-## bottom-centre anchor, east-authored. The unsuffixed side view is the row's badge silhouette
-## (`icon_for()`); the `_B` table is the passing stride, alternated with the long one by the ground
-## he covers (`FigureLook._draw_street_chase()`). The policeman after him is the man a torn poster sends
-## (`modelled()`).
-const ROBBER_FLEEING := "events/robber_fleeing"
-const ROBBER_FLEEING_BY_VIEW := {
-	"front": "events/robber_fleeing_front",
-	"back": "events/robber_fleeing_back",
-	"side": ROBBER_FLEEING,
-	"front_diagonal": "events/robber_fleeing_front_diagonal",
-	"back_diagonal": "events/robber_fleeing_back_diagonal",
-}
-## See `ROBBER_FLEEING_BY_VIEW`.
-const ROBBER_FLEEING_BY_VIEW_B := {
-	"front": "events/robber_fleeing_front_b",
-	"back": "events/robber_fleeing_back_b",
-	"side": "events/robber_fleeing_b",
-	"front_diagonal": "events/robber_fleeing_front_diagonal_b",
-	"back_diagonal": "events/robber_fleeing_back_diagonal_b",
-}
+## The robber's badges (`icon_for()`): the alley robber and the one a task sends reach for her, each from a side
+## of his own, and the one the street chase sends runs away with the bag, in the picture that shows the most of
+## it with his legs apart.
+const ROBBER_AT_HER := "illustrated/robber/lunge_east"
+const SENT_ROBBER_AT_HER := "illustrated/robber/lunge_south-east"
+const ROBBER_RUNNING_AWAY := "illustrated/robber/flee_east_3"
 const CHATTING_MOTHER_WALKING_BY_VIEW := {
 	"front": "events/chatting_mother_walking_front",
 	"back": "events/chatting_mother_walking_back",
@@ -1077,7 +1023,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.BIRDS: return PIGEON
 		EventDef.Look.SQUIRRELS: return SQUIRREL_SITTING
 		EventDef.Look.SCHOOLCHILDREN: return SCHOOLCHILD_A
-		EventDef.Look.STREET_CHASE: return ROBBER_FLEEING
+		EventDef.Look.STREET_CHASE: return ROBBER_RUNNING_AWAY
 		EventDef.Look.FOOD_CART: return FOOD_CART
 		EventDef.Look.CYCLIST: return CYCLIST
 		EventDef.Look.ICE_CREAM_VAN: return ICE_CREAM_VAN
@@ -1089,7 +1035,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.ROADBLOCK: return CHECKPOINT_BLOCK
 		EventDef.Look.CLOSING_ROADBLOCK: return CLOSING_ROADBLOCK_BLOCK
 		EventDef.Look.UNMARKED_VAN: return UNMARKED_VAN
-		EventDef.Look.ROBBER: return ROBBER_LUNGING
+		EventDef.Look.ROBBER: return ROBBER_AT_HER
 		EventDef.Look.RIOT_VAN: return RIOT_VAN
 		EventDef.Look.ARMY_TRUCK: return ARMY_TRUCK
 		EventDef.Look.BARRICADE: return BARRICADE_PILE
@@ -1118,10 +1064,9 @@ static func icon_for(look: EventDef.Look) -> String:
 		# The side view rather than `GUARD_LUNGING`, which is `MASKED_PURSUER`'s badge: the same
 		# man, and the one picture of his that no other look already stands for.
 		EventDef.Look.DOOR_GUARD: return str(GUARD_LUNGING_BY_VIEW["side"])
-		# The same reasoning for the same man: `ROBBER`'s badge is the lunge seen from the front,
-		# so the robber a handed-over task sets on her is badged by the one view of it no other
-		# look already stands for.
-		EventDef.Look.ROBBER_GIVING_CHASE: return str(ROBBER_LUNGING_BY_VIEW["side"])
+		# The same reasoning for the same man: `ROBBER`'s badge is the lunge seen from the side,
+		# so the robber a handed-over task sets on her is badged by it from his front diagonal.
+		EventDef.Look.ROBBER_GIVING_CHASE: return SENT_ROBBER_AT_HER
 		# The same man again: `MASKED_PURSUER` already stands for the front (`GUARD_LUNGING`) and
 		# `DOOR_GUARD` for the side, so the guard the van's task sets on her is badged by the back.
 		EventDef.Look.VAN_GUARD_GIVING_CHASE: return str(GUARD_LUNGING_BY_VIEW["back"])
@@ -1443,9 +1388,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.SCHOOLCHILDREN:
 			_collect_views(sources, [SCHOOLCHILD_A_BY_VIEW, SCHOOLCHILD_A_BY_VIEW_B,
 					SCHOOLCHILD_B_BY_VIEW, SCHOOLCHILD_B_BY_VIEW_B])
-		EventDef.Look.STREET_CHASE:
-			# The robber. The policeman after him is drawn from a model (`modelled()`).
-			_collect_views(sources, [ROBBER_FLEEING_BY_VIEW, ROBBER_FLEEING_BY_VIEW_B])
 		EventDef.Look.CYCLIST:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
@@ -1474,13 +1416,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 					GUARD_LUNGING_BY_VIEW])
 		EventDef.Look.UNMARKED_VAN:
 			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW])
-		EventDef.Look.ROBBER:
-			_collect_views(sources, [ROBBER_WAITING_BY_VIEW, ROBBER_ALERT_BY_VIEW,
-					ROBBER_ALERT_BY_VIEW_B, ROBBER_LUNGING_BY_VIEW, ROBBER_LUNGING_BY_VIEW_B])
-		EventDef.Look.ROBBER_GIVING_CHASE:
-			# Sent already chasing: no notice, so no alert to draw.
-			_collect_views(sources, [ROBBER_WAITING_BY_VIEW, ROBBER_LUNGING_BY_VIEW,
-					ROBBER_LUNGING_BY_VIEW_B])
 		EventDef.Look.RIOT_VAN:
 			_collect_views(sources, [RIOT_VAN_BY_VIEW, RIOT_VAN_WHEELS_BY_VIEW])
 		EventDef.Look.ARMY_TRUCK:

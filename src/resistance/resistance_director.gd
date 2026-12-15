@@ -1589,18 +1589,14 @@ func _draw_guard_position_near_far_mouth(rng: RandomNumberGenerator, at: Vector2
 ## Half the chalk mark's own picture, around its centre: `chalk_mark.svg` is 32px square in the
 ## world, drawn centre-anchored (`ContactPoint._draw_chalk()`).
 const MARK_HALF_EXTENT := Vector2(16.0, 16.0)
-## The waiting robber's body around his feet, where `EventInstance` stands him: his pictures are 22
-## by 44px, anchored at the middle of their bottom edge (`robber_waiting*.svg`), so the box is
-## centred half his height above his feet and grown a few pixels each way for his shadow.
-const GUARD_BODY_CENTRE := Vector2(0.0, -22.0)
-const GUARD_HALF_EXTENT := Vector2(14.0, 26.0)
 
 ## The box about its feet a chalk mark's picture, a waiting robber's body and a task's rider are
 ## kept out of her view by (`SpawnSiting.Rule.DRAWING_OFF_THE_VIEW`): the mark's `MARK_HALF_EXTENT`
-## about its centre, the robber's `GUARD_HALF_EXTENT` about `GUARD_BODY_CENTRE` above his feet, and
+## about its centre, the robber's body and the long shadow that falls south-west of him
+## (`ModelledFigure.robber()`, standing), whichever way he faces, and
 ## `TASK_HALF_EXTENT` about the tile a task stands on.
 const MARK_BOX := Rect2(-MARK_HALF_EXTENT, MARK_HALF_EXTENT * 2.0)
-const GUARD_BOX := Rect2(GUARD_BODY_CENTRE - GUARD_HALF_EXTENT, GUARD_HALF_EXTENT * 2.0)
+const GUARD_BOX := Rect2(-28.0, -48.0, 42.0, 72.0)
 const TASK_BOX := Rect2(-TASK_HALF_EXTENT, TASK_HALF_EXTENT * 2.0)
 
 ## What the siting is asked whether a mark, a robber or a task's rider would be drawn in her view

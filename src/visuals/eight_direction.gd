@@ -55,3 +55,8 @@ static func update(current: int, heading: Vector2, idle_threshold: float = 0.0) 
 ## Whether `sector` mirrors its east-authored partner about the feet anchor.
 static func is_mirrored(sector: int) -> bool:
 	return sector == 3 or sector == 4 or sector == 5
+
+## The sector whose picture `sector` is the mirror of, about the feet anchor: east for west, and north and
+## south for themselves.
+static func mirror_of(sector: int) -> int:
+	return posmod(4 - sector, 8)

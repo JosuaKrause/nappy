@@ -25,6 +25,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_figures_oval_is_lifted_with_it(t)
 	await _test_a_vehicles_oval_stays_on_the_ground(t)
 	await _test_a_modelled_man_casts_his_own_long_shadow(t)
+	await _test_a_mirrored_man_casts_a_shadow_that_is_not(t)
+	await _test_the_thief_and_the_policeman_cast_a_long_shadow_each(t)
 	await _test_a_copy_of_its_picture_puts_no_shadow_down(t)
 	await _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t)
 	await _test_the_far_guard_walks_off_over_his_shadow(t)
@@ -100,6 +102,37 @@ func _test_a_modelled_man_casts_his_own_long_shadow(t: TestRunner) -> void:
 	await DrawnEvent.frames(t)
 	t.check(not polygons.filled.is_empty(), "drawn as polygons his shadow is filled")
 	filled.free()
+	atlas.release(&"events")
+
+## **A man whose picture is mirrored casts the shadow of the way he goes**, as it was rendered: going west
+## the robber is drawn in his picture going east, over the shadow of him going west.
+func _test_a_mirrored_man_casts_a_shadow_that_is_not(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("alley_robbery"), false, atlas, null,
+			DrawnEvent.AT, Vector2.LEFT)
+	var stood := DrawnEvent.shown(instance).filter(func(entry: Dictionary) -> bool:
+			return entry.canvas == instance and entry.kind == &"stand")
+	t.check(stood.size() == 1 and stood[0].picture == "illustrated/robber/stand_east" and stood[0].mirrored,
+			"the robber facing west is drawn once, in his picture facing east, mirrored (%s)" % [stood])
+	var shadow := _shadow_of(instance)
+	t.check(shadow != null and shadow.pictures() == 1 and shadow.shown().is_empty()
+			and shadow.picture() == &"illustrated/long-shadows/robber_stand_west",
+			"over the one shadow rendered of him facing west, and no oval")
+	t.check(shadow != null and shadow.picture_middle().x < 0.0 and shadow.picture_middle().y > 0.0,
+			"which falls to the south-west")
+	instance.free()
+	atlas.release(&"events")
+
+## **The thief and the policeman behind him each cast the long shadow rendered from him**, and no oval.
+func _test_the_thief_and_the_policeman_cast_a_long_shadow_each(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("street_chase"), false, atlas)
+	var shadow := _shadow_of(instance)
+	t.check(shadow != null and shadow.pictures() == 2 and shadow.shown().is_empty(),
+			"the street chase casts two rendered shadows and no oval")
+	t.check(shadow != null and instance.shadow_outlines(Vector2.ZERO) == shadow.outlines(Vector2.ZERO),
+			"which the debug view traces")
+	instance.free()
 	atlas.release(&"events")
 
 ## **An event's picture copied to another canvas brings no shadow with it**: the halo traces the body, and the
