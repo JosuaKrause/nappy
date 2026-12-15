@@ -386,7 +386,10 @@ direction with real sidewalk tiles:
 ## 8. The order of pull requests
 
 B to E are each tested on the 7-and-6 fixture as well as on the game's lattice. **C is built before B**, since B's rule
-for an alley asks C's cells. What failed on a wider street while the lattice was built is section 14, with the step that takes each. The letters are the signed plan's, whose
+for an alley asks C's cells. What failed on a wider street while the lattice was built is section 14, with the step that takes each.
+**Before the streets get two widths, every pick of a street's direction under `src/` is tried the wrong way round**, in a pull
+request of its own that changes tests only and may run beside C: a script swaps the direction at one pick at a time, and a pick
+no test notices gets a check or goes to the step that rebuilds it (the rethink on #2377). The letters are the signed plan's, whose
 A was the lattice as one object (section 3.1).
 
 | | Mechanism | She sees after it | Stays at today's size | Meets |
