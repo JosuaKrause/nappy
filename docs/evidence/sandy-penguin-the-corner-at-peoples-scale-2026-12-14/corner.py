@@ -920,7 +920,7 @@ PARTS |= {
     f"roof_{tiles}": (lambda tiles=tiles: far_roof(tiles * 32), {"canvas": (tiles * 32, 64), "anchor": (0, 64)})
     for tiles in (10, 12, 16)
 }
-PARTS["roof_deep"] = (lambda: far_roof(384, 160), {"canvas": (384, 160), "anchor": (0, 160)})
+PARTS["roof_deep"] = (lambda: far_roof(320, 160), {"canvas": (320, 160), "anchor": (0, 160)})
 SHADOWS = {
     "tower_shadow": (tower, {"canvas": (136, 128), "anchor": (100, 34)}),
     "tree_shadow": (tree, {"canvas": (88, 72), "anchor": (72, 12)}),
