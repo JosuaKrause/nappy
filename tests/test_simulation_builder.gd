@@ -19,6 +19,8 @@ extends RefCounted
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
+const SheetsInTheRecord := preload("res://tests/sheets_in_the_record.gd")
+const UI := preload("res://tests/ui_screens.gd")
 const FakeCityFronts := preload("res://tests/fake_city_fronts.gd")
 const CrowdStreetRig := preload("res://tests/crowd_street_rig.gd")
 ## The bus script, so a recording bus of the suite's own is the class the builder takes.
@@ -38,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_a_dark_city_says_so_on_the_bus_it_was_handed(t)
 	_test_both_worlds_events_report_on_the_bus_it_was_handed(t)
 	_test_the_dressed_day_pastes_the_walls(t)
+	await _test_the_tags_are_counted_before_the_walls_are_dressed(t)
 	await _test_each_setting_reaches_its_part(t)
 	_test_polygon_shadows_reach_the_crowd(t)
 	await _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t)
@@ -295,6 +298,65 @@ func _test_the_dressed_day_pastes_the_walls(t: TestRunner) -> void:
 			"the city dressed for day 3 pastes the walls through its dawn (%d)"
 			% run.posters().pasted_through())
 	_free(made)
+
+## **The resistance's tags are counted on the dressed day's word, before the walls are dressed by
+## it**: a city of twelve fronts, far enough apart that each holds one of the run's places, stood over a run with three tasks done, draws no
+## tag before its first dawn and twelve after it, four a task, which a count made after the walls
+## were dressed would leave at none until the next dawn. The tags are read off what the fronts
+## paint, each watched through a recording drawer.
+func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var fronts := _fronts(map, 6, 12)
+	t.check(fronts.size() == 12, "the hand-drawn map has twelve fronts far apart (%d)" % fronts.size())
+	var buildings: Array[Building] = []
+	for front in fronts:
+		var building := FrontReads.new_building()
+		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
+		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
+		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		buildings.append(building)
+	var made := _city(t, null, null, false, buildings, map)
+	var run: RunState = made["run"]
+	run.resistance().set_progress(3)
+	await UI.frames(t, 2)
+	var before := _tags_drawn(buildings)
+	(made["world"] as CityDressing).day_dressed.emit(1, DaySpec.for_day(1))
+	await UI.frames(t, 2)
+	var after := _tags_drawn(buildings)
+	t.check(before == 0 and after == Tuning.GRAFFITI_AFTER_TASKS[3],
+			"three tasks: no tag before the dawn, %d after it (%d, %d)"
+			% [Tuning.GRAFFITI_AFTER_TASKS[3], before, after])
+	_free(made)
+
+## How many tags `buildings` drew when last drawn: two paints each.
+static func _tags_drawn(buildings: Array[Building]) -> int:
+	var paints := 0
+	for building in buildings:
+		for entry in SheetsInTheRecord.drawn(building):
+			paints += 1 if SheetsInTheRecord.is_a_tag(entry.picture) else 0
+	return paints / 2
+
+## The west ends of up to `count` runs of `length` front tiles on `map` (the sidewalk in front of
+## a block's south face), in the order they are read, west to east and north to south: on each row,
+## one every second block, so a tag anywhere on one front is more than `GraffitiPlaces.SPACING`
+## tiles from a tag on any other, a row of blocks lying more than that apart.
+static func _fronts(map: CityMap, length: int, count: int) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for y in map.size_in_tiles().y:
+		var run := 0
+		var last_x := -map.size_in_tiles().x
+		for x in map.size_in_tiles().x:
+			var tile := Vector2i(x, y)
+			if map.pavement_inward(tile) == Vector2i.UP \
+					and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING:
+				run += 1
+				if run == length and found.size() < count and x - last_x >= 2 * CityMap.period():
+					found.append(Vector2i(x - length + 1, y))
+					last_x = x
+			else:
+				run = 0
+	return found
 
 ## **Each developer setting the builder is handed reaches the part it is for**, and a builder handed
 ## none stands an ordinary run's parts. The crowd is read by what it does over a few seconds

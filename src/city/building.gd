@@ -551,6 +551,25 @@ var _posters: Dictionary = {}
 ## which asks the run; a front holds no run of its own.
 var _neighbor_taken := false
 
+## The resistance's tags on this front's blank ground-floor cells, column -> `GraffitiLook`: the
+## ones whose paint lies over the cell's sheet, or on bare wall, and the ones beneath a sheet. Handed
+## over by `PosterWalls`, which owns which tag stands where and the rule of paint and paper; this
+## only draws them (`_draw_graffiti()`).
+var _graffiti_over: Dictionary = {}
+var _graffiti_under: Dictionary = {}
+
+## The pictures each sign of the resistance is sprayed with on a wall, the outline (with its mist)
+## and then the fill, each a white layer tinted by its color (`GraffitiLook`).
+const GRAFFITI_LAYERS := {
+	GraffitiLook.Sign.SPROUT: [&"graffiti/sprout_wall_outline", &"graffiti/sprout_wall_fill"],
+	GraffitiLook.Sign.TWO_BIRDS: [&"graffiti/two_birds_wall_outline", &"graffiti/two_birds_wall_fill"],
+	GraffitiLook.Sign.CLOSED_EYE: [&"graffiti/closed_eye_wall_outline",
+			&"graffiti/closed_eye_wall_fill"],
+}
+## Where a sign's 32 by 30 picture stands from its cell's top-left corner, before its shift along
+## the wall: four pixels up, so the sign's foot sits above the plinth on plain wall.
+const GRAFFITI_ON_WALL := Vector2(0.0, -4.0)
+
 ## Equips the building before the city adds it: its atlas and the roof and front drawers it draws
 ## through. The city registers it with the scenery itself, so it is not resident on its own
 ## (`residence()`). See `_atlas`, `_roof_drawer` and `_front_drawer`.
@@ -653,6 +672,14 @@ func stand_on_home_block(on_it: bool) -> void:
 func hand_over_posters(cells: Dictionary, taken: bool) -> void:
 	_neighbor_taken = taken
 	_posters = cells
+	queue_redraw()
+
+## Hands this front the resistance's tags on its cells, column -> `GraffitiLook`: `over` drawn over
+## the sheets, `under` beneath them (see `_graffiti_over`). `PosterWalls`' one hand-over of the
+## paint, made with the sheets', which redraws the front.
+func hand_over_graffiti(over: Dictionary, under: Dictionary) -> void:
+	_graffiti_over = over
+	_graffiti_under = under
 	queue_redraw()
 
 var _condition := Condition.LIVED_IN
@@ -1302,7 +1329,9 @@ func _draw() -> void:
 			var y_offset := TILE - _atlas.region(ground_name).get_height()
 			_front_drawer.paint(self, ground_name, _cell(col, 0) + Vector2(0.0, y_offset))
 
+	_draw_graffiti(_graffiti_under)
 	_draw_posters()
+	_draw_graffiti(_graffiti_over)
 	_draw_front_overlay()
 
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
@@ -1572,6 +1601,24 @@ func _draw_posters() -> void:
 			over = PosterArt.OVER_OFFSET * Vector2(side, 1.0)
 		draw_texture(_poster_art.texture_for(_atlas, int(cell["kind"]), int(cell["tear"]),
 				_neighbor_taken), at + over)
+
+## The resistance's tags in `tags` (column -> `GraffitiLook`), each two paints of its sign, the
+## outline and then the fill over it, in its pair's colors, at its cell's corner moved by
+## `GRAFFITI_ON_WALL` and its shift. Drawn round the sheets (`_draw()`: the tags beneath, the sheets,
+## the tags over) and before the door and the fire escapes, so those stand in front of the paint
+## as they stand in front of a sheet. A burnt front draws none, as it draws no sheet: the paint went
+## with the fire, and the tag is not moved to another wall.
+func _draw_graffiti(tags: Dictionary) -> void:
+	if tags.is_empty() or _condition == Condition.BURNT:
+		return
+	for col: int in tags:
+		var tag: GraffitiLook = tags[col]
+		var layers: Array = GRAFFITI_LAYERS[tag.which_sign()]
+		var at := _cell(col, 0) + GRAFFITI_ON_WALL + Vector2(tag.shift(), 0.0)
+		var outline: StringName = layers[0]
+		var fill: StringName = layers[1]
+		_front_drawer.paint(self, outline, at, tag.outline())
+		_front_drawer.paint(self, fill, at, tag.fill())
 
 ## The column(s) `civic_portico.svg` actually paints over, read back from `_cell()` rather than
 ## assumed: the portico is a fixed 32px overlay centred on the facade (`_draw_front_overlay()`),

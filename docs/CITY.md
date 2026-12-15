@@ -2927,6 +2927,36 @@ Top-down camera with a fake vertical extrusion:
   none. Nothing takes a sheet down but her: pushing against the wall tears it (`docs/MECHANICS.md`,
   "Tearing a poster down"), and a torn sheet stays torn until a crew or a dawn pastes that wall
   again, when the whole wall is pasted, its torn sheets included.
+- **The resistance's tags are sprayed on that blank wall too, a few more for each task the
+  resistance has done** (`Graffiti`, `GraffitiPlaces`; the player's ask that graffiti on buildings
+  and posters grow with the player's progress, inbox #2259 and #2268 in fluffy-finch). A tag is one
+  of the three signs (the sprout, the two birds, the closed eye) in one of four color pairs, a fill
+  and an outline with its mist, upright on a front's ground floor. None stands at the start, so a
+  player who never helps sees clean walls; after `n` tasks the first `Tuning.GRAFFITI_AFTER_TASKS[n]`
+  places of the run's list stand, four a task, and a ninth task (the last night's) stands what the
+  eighth does. The count is read once at dawn, on the city's word that the day is dressed and
+  before the walls are, so a task done today shows tomorrow and no tag appears while she looks.
+  - **Where**: a candidate is a poster cell whose two neighbors on the same front are poster cells
+    too (so no door, shop, portico, fire escape or corner is beside it) with no alley ground, a
+    courtyard's passage included, within three tiles of the wall
+    (`PosterWalls.cells_for_tags()`): the chalk mark on an alley's ground stays the one sign of the
+    resistance at an alley's mouth. When a city is stood the candidates are sorted, shuffled with
+    the run's own `graffiti` stream and kept only `GraffitiPlaces.SPACING` (12) tiles or more apart;
+    the first task's places are the ones nearest her door, and every later task takes the nearest
+    still free and then the rest of its step in the shuffle's order. Nothing looks at where a task
+    is, so the walls show a count and never a list (PLAYTEST-02 14). The list comes from the seed
+    and the count from the run, so nothing is saved.
+  - **The look** of the place at position `i` is sign `(i + s) % 3` and pair `(i + p) % 4`, `s` and
+    `p` drawn from the same stream, so twelve places in a row are twelve looks; each is shifted a
+    whole number of pixels, up to six, along its wall. A tag never moves and never changes its look.
+  - **Paint and paper**: the paint lies over bare wall and over a sheet that is whole and hung at
+    dawn, and beneath a sheet that is torn or that a crew pasted today, so a crew pasting on a tag
+    covers its middle with the edges showing round the sheet until the next dawn, and a torn
+    sprayed sheet shows the sign on the wall behind a clean scrap. A sprayed sheet tears like any
+    other, and the policeman a tear may bring minds the tearing and not the paint. A burnt front
+    draws no tag, as it draws no sheet, and the tag is not moved; a boarded or worn one keeps it.
+    Nothing happens at a tag: it is drawn beneath the door and the fire escape, closes nothing,
+    raises no thought and never moves, blinks or fades.
 - **A building's upper-floor windows carry one of three styles, rolled once for the whole
   building**: the plain pair, a tall sash pair, or a shuttered pair that lights up like any other —
   ordinary street variety, unconnected to the day or the block's own condition. Going

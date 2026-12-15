@@ -31,6 +31,14 @@ extends Node
 ##
 ## What takes one down is her, and nothing else: **pushing against the wall** — see
 ## `_push_to_tear()`. A torn sheet stays torn until a crew or a dawn pastes that wall again.
+##
+## **The resistance's tags are worn on the same cells** (`wear()`, `Graffiti`): this hands each
+## front the tags that stand on its cells with its sheets, and says whether each lies over its
+## sheet or beneath it, by one rule of paint and paper. The paint lies over bare wall and over a
+## sheet that is whole and hung at dawn, and beneath a sheet that is torn or a crew pasted today:
+## sprayed in the night, it is over what the night found on the wall, and a sheet pasted since or
+## torn since shows the wall behind. A tag pastes nothing and tears nothing, and the policeman a
+## tear may bring minds the tearing, not the paint.
 
 ## The first day any poster is on a wall — the first day `poster_crew` is in the catalogue.
 const FIRST_DAY := 4
@@ -102,6 +110,12 @@ const PRESS_REACH := Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS + 4.0
 const TEAR_PRE_BAG: Array[bool] = [false]
 const TEAR_BAG: Array[bool] = [true, false, false, false, false, false, false, false, false, false]
 
+## How many tiles round a wall's own tile hold no alley ground for a tag to stand there
+## (`cells_for_tags()`): the 7 by 7 round it. An alley's ground, a courtyard's passage included, is
+## where the chalk mark tells a task, and the chalk stays the one sign of the resistance at an
+## alley's mouth, so a tag never reads as a second way to find one.
+const GRAFFITI_ALLEY_CLEARANCE := 3
+
 ## The events, whose poster crews paste and whose pursuer a tear sends, handed over once they stand
 ## (`watch_events()`), after `setup()`.
 var _events: EventManager
@@ -159,6 +173,18 @@ func equip(sink: RunTrace, poster_art: PosterArt, library: AtlasLibrary) -> void
 var _bag: MarbleBag = null
 var _bag_seed := 0
 
+## The resistance's tags the walls wear, handed in by `wear()`; none until then. Kept here because
+## the city's signal that counts it holds only a callable, which keeps no `RefCounted` alive.
+var _graffiti := Graffiti.none()
+## The cells a crew pasted since the day was dressed, front tile -> true: a tag lies beneath a
+## sheet pasted today (see the class's rule of paint and paper). Emptied each dawn.
+var _pasted_today: Dictionary = {}
+
+## Hands the walls the resistance's tags they wear (`Graffiti`), counted at each dawn before the
+## walls are dressed (`SimulationBuilder`).
+func wear(graffiti: Graffiti) -> void:
+	_graffiti = graffiti
+
 ## The events the crews are read from and a tear's pursuer is sent through.
 func watch_events(events: EventManager) -> void:
 	_events = events
@@ -176,10 +202,16 @@ func use_player(player: Stroller) -> void:
 ## against today's route tree where the walk pastes (`_start_day()`), and only shown where it does
 ## not (`show_only()`, the escape's city).
 func dress_for(day: int, spec: DaySpec) -> void:
+	_pasted_today.clear()
 	if spec.pastes_the_posters():
 		_start_day(day, _streets.route_tree())
 	else:
 		show_only()
+	var standing := _graffiti.standing()
+	# How many, because nothing else records it: the count is the dawn's, and a tag is drawn, never
+	# met, so no other line names one.
+	if standing > 0:
+		trace.note("scar", "%d tags of the resistance stand" % standing)
 
 ## Reads every building's blank ground-floor cells. Called once by whoever stands the city's
 ## simulation (`SimulationBuilder`), the buildings being fixed for the run; `streets` are today's,
@@ -227,6 +259,36 @@ func fronts() -> Dictionary:
 		found[tile] = true
 	return found
 
+## **The cells a tag of the resistance may stand on**, each named by its front tile, read once when
+## the city is stood (`SimulationBuilder`, for `GraffitiPlaces`): a cell a poster can hang on whose
+## two neighbors on the same front are such cells too, so no door, shop, portico, fire escape (whose
+## platform reaches eight pixels into the next column) or corner is beside it and the sign shifted
+## along the wall stays on plain wall; and with no alley ground within `GRAFFITI_ALLEY_CLEARANCE`
+## tiles of the wall's own tile.
+func cells_for_tags() -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for wall in _walls:
+		var cols: Array = wall["cols"]
+		var tiles: Array = wall["tiles"]
+		var blank := {}
+		for col: int in cols:
+			blank[col] = true
+		for i in cols.size():
+			var col: int = cols[i]
+			var tile: Vector2i = tiles[i]
+			if blank.has(col - 1) and blank.has(col + 1) and _clear_of_alleys(tile + Vector2i.UP):
+				found.append(tile)
+	return found
+
+## Whether no tile within `GRAFFITI_ALLEY_CLEARANCE` of `wall_tile`, across or down, is alley ground.
+func _clear_of_alleys(wall_tile: Vector2i) -> bool:
+	var reach := GRAFFITI_ALLEY_CLEARANCE
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			if _map.tile_at(wall_tile + Vector2i(dx, dy)) == GameEnums.TileType.ALLEY:
+				return false
+	return true
+
 ## Today's walls. Pastes every dawn from `FIRST_DAY` up to `day` not yet pasted — one on an
 ## ordinary morning, all of them on a run started later under `--day`. `tree` is the day's route
 ## tree, what "the streets she uses most" is read against. Called on the city's word that the day
@@ -253,8 +315,9 @@ func show_only() -> void:
 	refresh()
 
 ## Hands every front the cells it draws, and whether the neighbor was taken, which its wanted notices
-## are drawn by. Asked here, at each dawn and each tear, because a front holds no run; the answer
-## moves only with the calendar, so what a front was last handed is today's.
+## are drawn by, and the tags that stand on its cells, over or beneath the paper. Asked here, at each
+## dawn, each crew's sheet and each tear, because a front holds no run; the answer moves only with
+## the calendar, so what a front was last handed is today's.
 func refresh() -> void:
 	for i in _walls.size():
 		_refresh_wall(i)
@@ -264,12 +327,24 @@ func _refresh_wall(index: int) -> void:
 	var state := posters
 	var taken := _run.neighbor_was_taken()
 	var cells := {}
+	var over := {}
+	var under := {}
 	for i in (wall["tiles"] as Array).size():
 		var tile: Vector2i = wall["tiles"][i]
-		if state.has_sheet(tile):
-			cells[wall["cols"][i]] = state.sheet_at(tile)
+		var col: int = wall["cols"][i]
+		var hangs := state.has_sheet(tile)
+		if hangs:
+			cells[col] = state.sheet_at(tile)
+		var tag := _graffiti.tag_at(tile)
+		if tag == null:
+			continue
+		if hangs and (state.is_torn(tile) or _pasted_today.has(tile)):
+			under[col] = tag
+		else:
+			over[col] = tag
 	var building := wall["building"] as Building
 	building.hand_over_posters(cells, taken)
+	building.hand_over_graffiti(over, under)
 
 # ------------------------------------------------------------------- dawn ---
 
@@ -388,6 +463,8 @@ func _work_the_crews(delta: float) -> void:
 		job["next_in"] = PASTE_EVERY
 		var cell: Vector2i = queue.pop_front()
 		_paste_one(cell, int(job["kind"]), job["rng"])
+		# Before the wall is handed over: a sheet pasted while she watches covers the paint.
+		_pasted_today[cell] = true
 		job["pasted"] = int(job["pasted"]) + 1
 		_refresh_wall(_by_tile[tile].x)
 		# Where and what, because nothing else records it: the crew was sited on her walk, and
