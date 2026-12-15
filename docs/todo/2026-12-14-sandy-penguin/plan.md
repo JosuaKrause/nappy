@@ -49,7 +49,7 @@ Words used throughout:
 - **A building piece is at least four rows deep**: one floor and two rows of roof. The houses
   north and south of a court inside a block are three: one floor and one row of roof. The
   generator cuts on even rows, four or more from a lot's north and south edges, and a court inside
-  a block keeps today's square of four tiles in its middle (3.3).
+  a block keeps today's square of four tiles, in the middle of its rows and at a rolled column (3.3).
 - **The building's shadow stays the player's one tile.** The models give the shadows the player
   named, the water tower's and the other roof things', as outlines (3.2).
 - **The water tower is 4.1 m to its top where a real one is 9**, one section of its tank shorter
@@ -253,8 +253,9 @@ block. Three is a size the city makes nowhere else.**
   is no building; it is a reading, told with the first sheet, which shows her doorstep.** From G
   to N they are drawn as today's two side pieces are.
 - **Widths**: 28 of the 6,226 lots are one column wide, and the pieces west and east of a court
-  are three columns, a bay and a half. A half bay of blank wall is a kit part; no lot is refused
-  for its width. A block's whole side is five bays: two shops of two bays and a door, where a
+  are one to five columns, since the court's column is rolled as today (134 pieces beside 67 courts:
+  16 of one column, 39 of two, 24 of three, 39 of four, 16 of five). Every odd width takes one half
+  bay of blank wall, a kit part; no lot is refused for its width. A block's whole side is five bays: two shops of two bays and a door, where a
   block of 12 holds three shops.
 - **A floor's count never eats the roof**: floors are capped at (depth - 2) / 2 and are at least
   one, so a lot of three or four rows has one floor and one of six has two.
@@ -846,8 +847,9 @@ data layer.
 | **0** | the sheet of section 10; it is made, and the player's decision came from it | its evidence folder | nothing | nothing in play |
 | **A to F** | as signed | as signed | as signed | as signed |
 | **B2** | **every lot holds a floor and a roof**: the cuts of 3.3 over the one number, the rows beside a court from its block, the least rows asked of the lot by the cut, the join and the validation, the front yard's own kind, and the apartment court and the park's distance of 4.2 answered from the lattice the generator is handed. `MIN_BUILDING_ROWS` stays 2 until G: at 2 and a block of 8 every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`); tested at 4 on the fixture of 10 | `src/city/city_generator.gd`, `city_map.gd`, `block_layout.gd`; `tests/test_generator.gd`, `test_home_block.gd`, `test_blocks.gd` | B | nothing |
+| **B3** | **how many archways a courtyard has is one number**, 1 until G, so that every seed's city is what it is today (B2's fingerprints), and 2 tested on the fixture of 10: the entry minty-bunny, a courtyard has two entrances, with every reader of a courtyard's one archway. It is the orchestrator's addition to the signed steps | the files minty-bunny's item names | B2 | nothing |
 | **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it | `src/city/building.gd`, `building_facade.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`, `roof_shadows.gd`; `src/events/simulation/event_instance.gd`, `views/fire_look.gd`, `views/building_fire.gd`, `views/spread_look.gd`, `views/event_pictures.gd`; `src/routes/road_closure.gd` | A | nothing |
-| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4; with them the calm multiplier 17 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B2 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
+| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 17 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B2, B3 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G | a day as long as its walks ask |
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
@@ -888,8 +890,7 @@ data layer.
 - **The controls follow this entry, and the camera is judged after them**: the rings' new place
   (the entry bouncy-penguin) after the city's scale; the camera in the game (the second item of
   the entry leafy-moose) judged with the rings there; then the check on the lower sidewalk (the
-  entry quiet-beaver). The camera's design, that entry's first item, waits on nothing here. Today
-  the entry leafy-moose waits only on the streets, so its second item gains this wait (3.9).
+  entry quiet-beaver). The camera's design, that entry's first item, waits on nothing here (3.9).
 - **Changing the block's size after the flip** costs a save and the recipes again; before it, one
   constant and the fixture's runs.
 
@@ -899,8 +900,8 @@ Each is a relation a test holds on both lattices, not a setting restated:
 
 - no building lot is under four rows deep, or under three beside a court inside a block, and a
   front yard is no building (the generator's suite, over its seeds);
-- over the generator's seeds on the fixture a city has a court inside a block, and the escape's
-  planner counts every one it has: a rule that can only be kept by making no court, or none that
+- over the generator's seeds on the fixture most cities have a court inside a block (35 of 40 in
+  `t5`), and the escape's planner counts every one there is: a rule that can only be kept by making no court, or none that
   is a place, is caught;
 - until the flip every seed's city is what it is today (the fingerprints of
   `tests/probes/no_one_tile_buildings.gd`, B2);
@@ -996,8 +997,10 @@ sheet's folder, put together by hand).
 
 1. **The court.** The picture shows a pocket six tiles wide and two deep, open to the street. In
    the game a court stays what it is today: four tiles by four, closed in by one building on all
-   four sides, in one color, with one archway a tile wide into it. The parts of that building
-   north and south of the court have one floor and a roof one row deep.
+   four sides, in one color, entered by an archway a tile wide. The whole of that building is one
+   floor high, where the picture has a house of two floors beside its court, and its parts north
+   and south of the court have a roof one row deep. The second entrance you asked for ("inner
+   court yards should have two entrances", PLAYTEST-24 1) comes with the bigger blocks.
 2. **The low roofs.** The picture puts a chimney or a skylight on every roof. In the game a roof
    one or two rows deep stays bare, as today: nearly four roofs in ten of the homes and shops, and
    the roof of her own house. The sheet of the roofs' parts shows a low roof both ways, bare and
@@ -1021,7 +1024,7 @@ in six with one floor.
 *What follows from blocks of 10 tiles and from the middle:*
 
 7. **Every parked vehicle stands in the middle of its sidewalk**, measured by the ground it
-   stands on and not by its picture, on every street, and each one blocks its sidewalk: 15 to
+   stands on and not by its picture, on every street, and each one blocks its sidewalk: 13 to
    17 px are left on each side on a street running across and 5 to 9 on one running up, and she
    needs 28. Its noise comes from the middle too.
 8. **The repair van's open hole**, with its frame and cones, stands behind the van and not beside
@@ -1033,8 +1036,8 @@ in six with one floor.
 10. **An alley that runs across a block lies in the block's middle**, always; today it lies
     nearer one street or the other, by the roll.
 11. **About three houses in ten have one floor** (29% of the lots; a fifth at blocks of 12):
-    those on both sides of an alley that runs across, north and south of a court, and beside the
-    shops' small square.
+    those on both sides of an alley that runs across, the building round a court, and those beside
+    the shops' small square.
 12. **The water tower**, one section shorter as you asked (113 px tall), fits only on houses of
     two floors that fill their block's depth: half of the roofs that carry anything, where blocks of 12 give it nine in ten. A house of three floors on a block of 10 has no roof deep enough.
 13. **The city is 194 by 182 tiles**, about a fifth wider and a seventh taller than today's. The
@@ -1063,8 +1066,8 @@ in six with one floor.
 
 **And one question only they can answer**, `noise-on-longer-blocks`, above.
 
-**A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's, after B2 and no later than
-G; this plan's court has the one archway it has today.
+**A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's: the step B3 of
+section 5, switched on by G.
 
 ## 8. The probes of this plan
 
@@ -1171,8 +1174,7 @@ Under each picture one line of plain words saying what it is. The parts are roug
 and color, plain in detail.
 
 **What it decides**: the sidewalk, by the player's answer; by their eye the scale, the block and
-the door. **What it shows as planned, with the alternative on a kit sheet**: the tower at 128 and
-160 (M3), the shadow by height (M3), the tree of 5 m (M4), her front yards (M1). A to F, B2 and L do not wait for it. The flip waits on no answer of the player's; M1 starts from the sheet as it is.
+the door. **What it shows as planned, with the alternative on a kit sheet**: the tower (on the sheet at 128 px, on M3's sheet at the 113 px it is built at), the shadow by height (M3), the tree of 5 m (M4), her front yards (M1). A to F, B2, B3 and L do not wait for it. The flip waits on no answer of the player's; M1 starts from the sheet as it is.
 
 ## 11. What this replaces in the signed plan
 
@@ -1186,8 +1188,10 @@ signed plan's own text carries that correction.**
 |---|---|
 | Section 1, "The map is 172 by 160 tiles" | 194 by 182 tiles: 11 blocks of 10 with streets of 7 across the map and of 6 down it. A junction box stays 7 by 6 |
 | Section 1, "No noise number moves"; section 2's row "no noise number moves; section 7 lists what the noise pass will touch"; section 7, "Noise: nothing moves." | section 4 here, after the player's later word (inbox #2361 in sunny-dolphin): the bar's fall and 14 rows' reaches move in T3. The signed section 7's list for the player's noise pass stands |
-| Section 1, "Eleven pull requests, A to K" | A to K stand; this plan adds 0, B2, L, T1 to T4, M1 to M4, N, O, P, R1 and R2 (section 5). Saved runs are still dropped once, at G |
+| Section 1, "Eleven pull requests, A to K" | A to K stand; this plan adds 0, B2, B3, L, T1 to T4, M1 to M4, N, O, P, R1 and R2 (section 5). Saved runs are still dropped once, at G |
 | Section 2's row "The sidewalk a van blocks whole: Sidewalk 64 everywhere" | stands, and is the player's decision (inbox #2369 in spotted-lark) |
+| Section 2's row "the van should be placed in the middle ... unless curbside van is large enough", built as "At the curb where that shuts the sidewalk, else centered" | in the middle, always, by the footprint (3.4); the player's later words replace the exception (inbox #2369 in spotted-lark) |
+| Section 2's row "Placement and blocked paths stay", "every row is offered and chooses the tiles it does today", and section 11's told item on a parked vehicle beside a junction, "so that every placement stays as it is" | stand for every row but the repair van, which is not offered the tile beside a junction at its back (3.4) |
 | Section 3.1, "`BLOCK_SIZE` 8" and "the period per axis (15 tiles across the map, 14 down it)" | 10 from G on; 17 and 16 |
 | Section 3.3, "The lights' cycle is built along the main road (a block and a street running across, 448 px) and does not move" | the stretch is 512 px, so the cycle follows to 19.5 s from 17.1; G measures it at a wave of two blocks and of three (4.2) |
 | Section 3.5, "4.7 for a block and its street on a street running across (6.8 today), 6.3 on one running up" | a period is longer, so by the same arithmetic a lane holds 5.3 and 7.2 real-size cars; "the car count is not changed" stands, and H measures |
