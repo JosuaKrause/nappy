@@ -11,7 +11,6 @@ func run(t: TestRunner) -> void:
 	_test_short_of_a_box_that_box_comes_next(t)
 	_test_inside_a_box_it_is_behind_her_and_the_next_one_past(t)
 	_test_where_a_car_leaves_a_box_that_box_is_behind_it(t)
-	_test_a_box_is_as_long_as_the_street_that_crosses_the_car_is_wide(t)
 
 ## Each box holds its own span, from where it starts to a pixel short of where it ends, and nothing
 ## a pixel outside it; its middle lies inside it.
@@ -56,17 +55,3 @@ func _test_where_a_car_leaves_a_box_that_box_is_behind_it(t: TestRunner) -> void
 		var along := JunctionBoxes.exit(Lattices.up(), 2, forward)
 		t.check(JunctionBoxes.behind(Lattices.up(), along, forward) == 2,
 				"leaving box 2 going %s at %.0f, it is behind" % ["up" if forward else "down", along])
-
-## **A box is as long along a car's street as the street that crosses it is wide**, whichever way the car
-## drives, on a lattice whose streets are seven tiles wide up the screen and six across it: one that
-## asked the car's own street would size every box wrong on one of the two.
-func _test_a_box_is_as_long_as_the_street_that_crosses_the_car_is_wide(t: TestRunner) -> void:
-	var lattice := Lattices.seven_up_six_across(8, 2)
-	for vertical: bool in [true, false]:
-		var crossing := lattice.cross_streets(vertical)
-		for forward: bool in [true, false]:
-			t.check(is_equal_approx(absf(JunctionBoxes.exit(crossing, 2, forward)
-					- JunctionBoxes.entry(crossing, 2, forward)), crossing.width_px())
-					and JunctionBoxes.holding(crossing, JunctionBoxes.centre(crossing, 2)) == 2,
-					"driving %s %s a box is %.0f px long and holds its middle"
-					% ["up" if vertical else "across", "forward" if forward else "back", crossing.width_px()])

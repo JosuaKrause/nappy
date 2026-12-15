@@ -27,6 +27,8 @@ func run(t: TestRunner) -> void:
 	_test_a_car_drives_round_a_body_in_its_lane(t)
 	_test_a_row_on_foot_walks_straight_on(t)
 	_test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t)
+	_test_a_car_drives_to_the_far_edge_of_the_street_it_crosses(t)
+	_test_the_box_ahead_of_a_car_is_of_the_streets_that_cross_its_own(t)
 	_test_a_sweep_answers_every_ask_as_the_ask_alone(t)
 	_test_a_sweep_keeps_one_row_from_another(t)
 
@@ -41,11 +43,23 @@ static func _lattice() -> CityMap:
 static func _way_on(map: CityMap) -> WayOn:
 	return WayOn.new(map, Navigator.new(map), ThroughRoads.over(map, Mover.vehicle()))
 
+## `boxes` by `boxes` junction boxes of streets seven tiles wide up the screen and six across it, laid as the
+## game's are.
+static func _seven_up_six_across(boxes := 3) -> CityMap:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice, lattice.box_rect(Vector2i.ONE * (boxes - 1)).end)
+	map.index_posts()
+	StreetLayout.lay(map)
+	return map
+
 ## The centre of the lane of corridor `index` that drives `direction` (a unit along one axis).
 static func _lane(index: int, direction: Vector2i) -> float:
-	var vertical := direction.y != 0
-	return CrowdLanes.lane_centre(Lattices.game().streets(vertical), index, CrowdLanes.road_lane(Lattices.game().streets(vertical),
-			float(direction.y if vertical else direction.x)))
+	return _lane_of(Lattices.game(), index, direction)
+
+## The same on `lattice`.
+static func _lane_of(lattice: StreetLattice, index: int, direction: Vector2i) -> float:
+	var street := lattice.streets(direction.y != 0)
+	return CrowdLanes.lane_centre(street, index, CrowdLanes.road_lane(street, float(direction.x + direction.y)))
 
 ## Closes both lanes of the stretch leaving `box` `toward`, a tile into it.
 static func _close(map: CityMap, box: Vector2i, toward: Vector2i) -> void:
@@ -294,10 +308,8 @@ func _test_a_row_on_foot_walks_straight_on(t: TestRunner) -> void:
 ## screen and six across it, a walker going down passes a block and a street of six, and one going across
 ## a block and a street of seven.
 func _test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t: TestRunner) -> void:
-	var lattice := Lattices.seven_up_six_across(8, 2)
-	var map := CityMap.new(lattice, 2 * Vector2i(lattice.up().period(), lattice.across().period()) + lattice.box_size())
-	map.index_posts()
-	StreetLayout.lay(map)
+	var map := _seven_up_six_across()
+	var lattice := map.lattice()
 	var way_on := _way_on(map)
 	var down := Vector2(lattice.up().start_of(1) + 0.5, 7.5) * TILE
 	var leg := way_on.next_leg(_walker, down, Vector2.DOWN, Vector2.INF)
@@ -307,6 +319,52 @@ func _test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t: TestRunner) -> 
 	leg = way_on.next_leg(_walker, along, Vector2.RIGHT, Vector2.INF)
 	t.check(leg.size() == 2 and is_equal_approx(leg[1].x - along.x, 15.0 * TILE),
 			"across it, fifteen: %s" % leg)
+
+## **A car's leg ends at the far edge of the street it crosses, and a turn's at the far edge of the one it
+## leaves**: with streets seven tiles wide up the screen and six across it, straight on and round the corner, each
+## of the four ways a car drives, it leaves the box where that box ends on the side it goes out by.
+func _test_a_car_drives_to_the_far_edge_of_the_street_it_crosses(t: TestRunner) -> void:
+	var map := _seven_up_six_across()
+	var lattice := map.lattice()
+	var way_on := _way_on(map)
+	var box := map.tile_rect_to_world(lattice.box_rect(Vector2i.ONE))
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var lane := _lane_of(lattice, 1, way)
+		var short := 3.0 * TILE
+		var at := Vector2(lane, box.position.y - short if way.y > 0 else box.end.y + short) if way.y != 0 \
+				else Vector2(box.position.x - short if way.x > 0 else box.end.x + short, lane)
+		for out: Vector2i in [way, Vector2i(way.y, way.x), Vector2i(-way.y, -way.x)]:
+			var leg := way_on.leg_out_by(_patrol, at, Vector2(way), Vector2(out), Vector2.INF)
+			var out_lane := _lane_of(lattice, 1, out)
+			var expected := Vector2(out_lane, box.end.y if out.y > 0 else box.position.y) if out.y != 0 \
+					else Vector2(box.end.x if out.x > 0 else box.position.x, out_lane)
+			t.check(not leg.is_empty() and leg[leg.size() - 1].is_equal_approx(expected),
+					"driving %s and out by the %s it leaves the box at its edge, %s: %s" % [way, out, expected, leg])
+
+## **The box a car comes to next is one of the streets that cross its own**: on the same streets, half a tile
+## either side of each edge of the third box along, a car driving straight on leaves by the far edge of that box
+## while it is short of it and of the one after it once it is in it, whichever way it drives. The other direction's
+## boxes lie one and two tiles off these there, so a car that asked them would come to the wrong one.
+func _test_the_box_ahead_of_a_car_is_of_the_streets_that_cross_its_own(t: TestRunner) -> void:
+	var map := _seven_up_six_across(5)
+	var lattice := map.lattice()
+	var way_on := _way_on(map)
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var crossing := lattice.cross_streets(way.y != 0)
+		var lane := _lane_of(lattice, 2, way)
+		var forward := way.x + way.y > 0
+		for edge: float in [crossing.start_px(2), crossing.end_px(2)]:
+			for off: float in [-0.5 * TILE, 0.5 * TILE]:
+				var along := edge + off
+				var next := 3 if forward else 1
+				if along < crossing.start_px(2) if forward else along > crossing.end_px(2):
+					next = 2
+				var leaves := crossing.end_px(next) if forward else crossing.start_px(next)
+				var at := Vector2(lane, along) if way.y != 0 else Vector2(along, lane)
+				var expected := Vector2(lane, leaves) if way.y != 0 else Vector2(leaves, lane)
+				var leg := way_on.next_leg(_patrol, at, Vector2(way), Vector2.INF)
+				t.check(leg.size() == 2 and leg[1].is_equal_approx(expected),
+						"driving %s from %s it leaves box %d at %s: %s" % [way, at / TILE, next, expected, leg])
 
 ## **A sweep (`begin_a_sweep()`) gives every answer the ask alone gives**, asked twice so the second is
 ## what the sweep remembered. On the lattice clear, with a body in a lane, a body across both lanes

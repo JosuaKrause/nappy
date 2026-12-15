@@ -32,6 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_it_gives_way_at_a_zebra_she_waits_at(t)
 	_test_it_stops_at_a_red_light(t)
 	_test_a_far_zebra_holds_it_out_of_the_box(t)
+	_test_the_box_it_holds_at_is_the_crossing_streets(t)
 	_test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t)
 
 # ------------------------------------------------------------------ the rig ---
@@ -843,6 +844,38 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 					car.free()
 	t.check(cases == 24, "every case ran (%d of 24; the furthest nose %.1fpx from the box)"
 			% [cases, worst])
+
+## **The box it holds at is that of the street that crosses its own**: on streets seven tiles wide up the screen and
+## six across it, with her at the far zebra of the third box along, it stands with its nose at that box's entry line,
+## driving up, down, left and right. One that measured its own street's boxes would stand two tiles out on each.
+func _test_the_box_it_holds_at_is_the_crossing_streets(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice, lattice.box_rect(Vector2i.ONE * 4).end)
+	map.index_posts()
+	StreetLayout.lay(map)
+	var box := lattice.box_rect(Vector2i.ONE * 2)
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var heading := Vector2(way)
+		var street := lattice.streets(way.y != 0)
+		var lane := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, heading.x + heading.y))
+		var entry := map.tile_rect_to_world(box).get_support(-heading)
+		var line := Vector2(lane, entry.y) if way.y != 0 else Vector2(entry.x, lane)
+		var paint := map.world_to_tile(Vector2(lane, map.tile_rect_to_world(box).get_support(heading).y) if way.y != 0 \
+				else Vector2(map.tile_rect_to_world(box).get_support(heading).x, lane))
+		if way.x + way.y > 0:
+			paint -= way
+		t.check(map.tile_at(paint) == GameEnums.TileType.CROSSING, "driving %s, the box's far row is a zebra" % way)
+		var car_where := WhereSheIs.nowhere()
+		var car := _car(t, _patrol(), PackedVector2Array([line - heading * 220.0, line + heading * 600.0]), map,
+				car_where)
+		var player := _her(t, map.tile_to_world(paint), heading.orthogonal())
+		for i in int(6.0 / STEP):
+			_drive(car, car_where, player)
+		var nose := (car.global_position - line).dot(heading) + car.ground_shape().reach()
+		t.check(_stands(car, car_where, player) and absf(nose + Tuning.CAR_STOP_LINE_SETBACK) < 1.0,
+				"driving %s it stands at the entry line of the crossing street's box (nose %.1fpx from the box)" % [way, nose])
+		player.free()
+		car.free()
 
 ## **A driving car with its nose in the box strikes her on the far zebra only after the shortest fair horn**:
 ## the patrol drives east or west with its nose 60px into the box, and she walks at her own pace over

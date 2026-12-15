@@ -109,8 +109,7 @@ func _test_a_zebra_past_the_box(t: TestRunner, map: CityMap) -> void:
 			"and not from the near side of the box")
 
 ## **Each answer is of the street it means** on a lattice whose streets are seven tiles wide up the
-## screen and six across it: the box a car comes to and its edges are those of the streets that cross
-## the car's, how near she is to the line of a car that owes her way is half the car's own street, and
+## screen and six across it: how near she is to the line of a car that owes her way is half the car's own street, and
 ## the paint she waits at lies past the box of the crossing street. Swapping the two directions
 ## answers right on the game's lattice and wrong here.
 func _test_each_answer_is_of_the_street_it_means_where_the_two_directions_differ(t: TestRunner) -> void:
@@ -119,12 +118,6 @@ func _test_each_answer_is_of_the_street_it_means_where_the_two_directions_differ
 	for vertical: bool in [true, false]:
 		var way := "driving up" if vertical else "driving across"
 		var crossing := lattice.cross_streets(vertical)
-		var low := crossing.start_px(2)
-		t.check(GiveWay.box_index(crossing, low - 3.0 * TILE, 1.0) == 2
-				and GiveWay.box_near_edge(crossing, 2, 1.0) == low
-				and GiveWay.box_near_edge(crossing, 2, -1.0) == low + crossing.width_px(),
-				"%s: the box and its two edges are those of the crossing street (%.0f wide)"
-				% [way, crossing.width_px()])
 		var at := Vector2(5.0 * TILE, 5.0 * TILE)
 		var half := lattice.streets(vertical).width_px() * 0.5
 		var near := Vector2(half - 1.0, 0.0) if vertical else Vector2(0.0, half - 1.0)
