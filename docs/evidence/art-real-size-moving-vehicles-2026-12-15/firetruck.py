@@ -12,7 +12,7 @@ folder is `--firefighters`. The rest of the folders are those of `clips.py`.
 size parked heading west at the curb: its nose 29.2 px west of the middle, its tail 29.4 east, the curb 16 north, the
 house's front 80 north. The truck at real size stands where it drives, in the middle of its lane, so the curb stays 16
 north of its middle and the front 80: the ground it stands on is 34.2 deep as the camera sees it and reaches 1.1 px
-over the curb line and as much onto the yellow line, which is 4 px wide with its middle 16 south. So a place north of
+over the curb line and 3.1 onto the yellow line, which is 4 px wide with its middle 16 south. So a place north of
 the truck's middle keeps how far north it is, and one ahead of the nose or behind the tail keeps its distance from it
 (26.3 px farther west, 26.5 farther east), since people stay their size. A place along the truck moves 1.9 times as
 far from its middle, and one on the road on its near side as its near wheels do, which stand 17.4 south of its middle

@@ -44,7 +44,7 @@ ends in `-2` is a picture made again after it was first shown.
 
 - **A driving vehicle** keeps to the middle of its lane, on the right, and stands there when it stops.
 - **The fire truck at the fire** stands where it drove, its middle 16 from the curb. The ground it stands on is 34.2 deep
-  as the camera sees it, in a lane of 32: its tires reach 1.1 px over the curb line and as much onto the yellow line,
+  as the camera sees it, in a lane of 32: its tires reach 1.1 px over the curb line and 3.1 onto the yellow line,
   which is 4 px wide, and none of them is past it.
 - **A parked one** stands along the street, by the ground its tires stand on; mirrors and running boards do not count.
   It stands with its tires on the curb line where that leaves less than the 28 the parent needs toward the house, and in
