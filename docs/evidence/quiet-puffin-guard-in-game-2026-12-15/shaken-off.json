@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "name": "Day 7: she runs from the roadblock's guard, he gives up, and both guards leave at the jog",
+ "seed": 4242,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 4242
+ },
+ "anchors": {
+  "start": {
+   "tile": [
+    145,
+    113
+   ]
+  },
+  "block": {
+   "tile": [
+    142,
+    121
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 7,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "south"
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "block",
+    "row": "roadblock",
+    "at": "block",
+    "heat": 4
+   }
+  ]
+ },
+ "playback": {
+  "walk": "1p1.3s1.75p0.9N9p",
+  "duration": 10.0,
+  "capture_at": 1,
+  "observations": [],
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    -40,
+    230
+   ]
+  }
+ }
+}

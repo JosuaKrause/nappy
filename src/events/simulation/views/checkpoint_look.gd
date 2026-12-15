@@ -4,6 +4,12 @@ extends EventLook
 ## `docs/GRAPHICS.md` binds each row to the file it draws; `RegionPlanner` says where the bodies
 ## stand and `CheckpointController` holds her at them.
 
+## The disc under the hut's guard where his long shadow cannot be drawn (`--polygon-shadows`).
+const GUARD_SHADOW_RADIUS := 8.0
+
+## The guard who stands at a hut or a post, drawn from his model.
+var _guard := ModelledFigure.guard()
+
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
@@ -12,14 +18,17 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		EventDef.Look.CHECKPOINT_GATE:
 			_draw_checkpoint_gate(canvas)
 		EventDef.Look.CHECKPOINT_POST:
-			# The guard's own picture is person-scale, but his shape is the checkpoint's own —
-			# one body covers the whole 64px alley mouth, same as `checkpoint_hut`'s hut. See
-			# `EventCatalogue._checkpoint_post`.
-			_draw_body_shadow(canvas)
-			_draw_at_anchor(canvas,
-					EventPictures.GUARD_ALERT_BY_VIEW["front"] if event.is_its_guard_warning() \
-							else EventPictures.GUARD_STANDING,
-					EventPictures.GUARD_ANCHOR)
+			_draw_its_guard(canvas, Vector2.ZERO)
+
+## The guard of a hut or a post with his feet at `at`, over his long shadow: standing, and with his hand
+## raised while he warns her of a crossing of his door (`EventInstance.is_its_guard_warning()`). He never
+## turns, since neither row ever moves: he faces the viewer. `radius` is his disc's where the long shadow
+## cannot be drawn, 0 for the body's own shape.
+func _draw_its_guard(canvas: CanvasItem, at: Vector2, radius := 0.0) -> void:
+	var pose := ModelledFigure.Pose.ALERT if event.is_its_guard_warning() else ModelledFigure.Pose.STANDING
+	var toward_the_viewer := EightDirection.nearest(Vector2.DOWN)
+	_cast_modelled(canvas, _guard, pose, toward_the_viewer, 0.0, at, radius)
+	_draw_modelled(canvas, _guard, pose, toward_the_viewer, 0.0, at)
 
 ## **A raised arm casts the 32px oval it has always cast, not the band its lowered body casts.** The
 ## lowered arm's shadow is its body's own capsule laid along the arm, across the carriageway; raised, the
@@ -76,14 +85,7 @@ func _draw_checkpoint_hut(canvas: CanvasItem) -> void:
 	_draw_at_anchor(canvas, _hut_texture(doorway), EventPictures.HUT_ANCHOR)
 	if event.is_its_guard_inside():
 		return
-	var beside := event.its_guards_feet() - event.global_position
-	# The guard's own shadow, not the row's shape — a per-part point beside the hut, same as the
-	# dog beside a dog walker.
-	_draw_shadow(canvas, beside, 8.0)
-	_draw_at_anchor(canvas,
-			EventPictures.GUARD_ALERT_BY_VIEW["front"] if event.is_its_guard_warning() \
-					else EventPictures.GUARD_STANDING,
-			EventPictures.GUARD_ANCHOR, beside)
+	_draw_its_guard(canvas, event.its_guards_feet() - event.global_position, GUARD_SHADOW_RADIUS)
 
 ## The boom, raised or lowered (`is_raised()`, which reads as lowered before `Crowd` has ever touched
 ## it, the safe default), over whichever axis of road `facing_now()` says this door's street

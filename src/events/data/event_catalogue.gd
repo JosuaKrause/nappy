@@ -2580,8 +2580,8 @@ func _robber_giving_chase() -> EventDef:
 ## 28–120px band: `MASKED_MAN_REACH` inside `door_guard`'s own 120px), his catch that ends the day, and
 ## `Tuning.HEAT_HUNTS_SPEED` (130px/s), the figure `_alley_robbery()` hardcodes as the robber's own
 ## `PursuitSpec.speed()`, so nothing about the chase differs from the robber row. What differs from
-## `robber_giving_chase` is the picture, `EventDef.Look.VAN_GUARD_GIVING_CHASE`, drawn like
-## `door_guard` and `masked_pursuer` (`guard_standing_*` then `guard_lunging_*`) but badged by the
+## `robber_giving_chase` is the picture, `EventDef.Look.VAN_GUARD_GIVING_CHASE`, the same
+## modelled guard as `door_guard` and `masked_pursuer` but badged by the
 ## lunge's back view, the one picture of the man neither of theirs stands for; and the walk-off,
 ## copied from the robber row: `door_guard` never leaves his post, but this guard, like the robber,
 ## is a stranger in the street with nowhere to be once he has lost her, so he walks off at the
@@ -2641,7 +2641,7 @@ func _policeman_giving_chase() -> EventDef:
 	return draft.build()
 
 ## **The same pursuer from day 9, once guards are in the city** (inbox #591 in olive-hedgehog): the
-## checkpoint guard's own drawing, `EventDef.Look.GUARDSMAN_GIVING_CHASE`, drawn as `door_guard` is
+## checkpoint guard himself, `EventDef.Look.GUARDSMAN_GIVING_CHASE`, drawn as `door_guard` is
 ## drawn. Every number is the policeman's (the robber's) rather than the van guard's, since he
 ## replaces the policeman on the same errand and nothing about the chase is the picture's to
 ## change.
@@ -3282,8 +3282,8 @@ func _checkpoint_post() -> EventDef:
 ## guard's raised hand would be hidden from her) on the side she crossed to. The guards drawn at the
 ## huts stay at their posts, so the door stays manned.
 ##
-## **The roadblock's hunting guard is the pursuer copied**, and so is the man: the same eight-view
-## `guard_standing_*`/`guard_lunging_*` pictures, `Tuning.HEAT_HUNTS_SPEED` (130px/s, between her
+## **The roadblock's hunting guard is the pursuer copied**, and so is the man: the same modelled
+## guard, `Tuning.HEAT_HUNTS_SPEED` (130px/s, between her
 ## walk and her run by the pursuit contract's own margin), no notice of his own, a chase of
 ## `Tuning.PURSUIT_TIME`, and `MASKED_MAN_REACH` (28px) as the catch, the core of his own field here
 ## since the field is the man. **Ending the day in its own right, not through its hunt**: a

@@ -917,7 +917,7 @@ var _charge: ChargeRecord
 ## (`CheckpointController.warn_at_the_doors()`, which sets it every frame, through
 ## `raise_its_guards_hand()`); once the crossing's warning has run with her still across, this hut's
 ## guard comes out and charges at once (`PursuitSpec.Start.CHARGES_AT_ONCE`). Drawn with
-## `guard_alert_front` beside the hut instead of `guard_standing`
+## his raised hand beside the hut instead of his arms down
 ## (`CheckpointLook._draw_checkpoint_hut()`, asking `is_its_guard_warning()`).
 var _guard_warns_her := false
 

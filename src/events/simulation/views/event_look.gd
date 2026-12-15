@@ -446,14 +446,18 @@ func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFi
 
 ## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,
 ## cast to the event's shadow node from the event's own canvas. Where the event has no node
-## (`--polygon-shadows`), its body shadow, since a rendered shadow is on the shadow page alone. Nothing on
-## any other canvas, as for every shadow (`_stands_on()`).
+## (`--polygon-shadows`), a shadow filled in its place, since a rendered shadow is on the shadow page alone: its
+## body's, or the disc of `radius` where he is not the event's own body. Nothing on any other canvas, as for
+## every shadow (`_stands_on()`).
 func _cast_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
-		sector: int, ground: float, at := Vector2.ZERO) -> void:
-	if _shadow == null:
+		sector: int, ground: float, at := Vector2.ZERO, radius := 0.0) -> void:
+	if _shadow != null:
+		if canvas == event:
+			figure.cast_on(_shadow, pose, sector, ground, at)
+	elif radius > 0.0:
+		_draw_shadow(canvas, at - Vector2(0.0, current_bob()), radius)
+	else:
 		_draw_body_shadow(canvas, at - Vector2(0.0, current_bob()))
-	elif canvas == event:
-		figure.cast_on(_shadow, pose, sector, ground, at)
 
 ## This row's own body shadow: one `GroundShape` shadow per solid piece, at the piece's own offset
 ## along the spread axis (the pieces of its stance, laid out once, and
@@ -477,6 +481,10 @@ func _draw_body_shadow(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 	if _shadow != null and not EventPictures.modelled(_look.picture()).is_empty():
 		return _shadow.outlines(origin)
+	return _body_shadow_outlines(origin)
+
+## `shadow_outlines()` of its body alone, for a look whose figures cast theirs beside it.
+func _body_shadow_outlines(origin: Vector2) -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
 	if not _look.casts_a_shadow():
 		return outlines
@@ -672,7 +680,7 @@ func drawn_rect_now() -> Rect2:
 	var figures := EventPictures.modelled(_look.picture())
 	for figure in figures:
 		# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
-		rect = rect.merge(figure.box().grow(trail))
+		rect = rect.merge(EventFootprints.wherever_he_stands(event.row(), figure.box()).grow(trail))
 	if event.rim() != null:
 		rect = rect.grow(EntityHalo.HALO_MARGIN)
 	var mark := mark_rect()
@@ -682,7 +690,7 @@ func drawn_rect_now() -> Rect2:
 	if front.has_area():
 		rect = rect.merge(front)
 	for figure in figures:
-		rect = rect.merge(figure.shadow_box().grow(trail))
+		rect = rect.merge(EventFootprints.wherever_he_stands(event.row(), figure.shadow_box()).grow(trail))
 	return rect
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per

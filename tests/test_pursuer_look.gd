@@ -1,5 +1,5 @@
 extends RefCounted
-## What a man who comes after her and is drawn from a model is seen doing (`PursuerLook`), for each thing his
+## What a man who comes after her is seen doing (`PursuerLook`), for each thing his
 ## event can say of him and each way he can face: standing, warning her, coming at her slowly,
 ## running, reaching for her, walking off and holding somebody. The look is made round a fake event (`FakeEvent.look_for()`) answering
 ## what the real one answers in each situation, and drawn through a recording drawer. That the event says it
@@ -10,8 +10,9 @@ const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 
 ## What each situation is, the answers that are not the fake's quiet ones, and the pose he is drawn in.
-## First what the two men have in common, then each one's own.
-var _both: Array[Array] = [
+## First what all the men have in common, then what is an officer's own, the policeman's or the guardsman's,
+## and the robber's.
+var _everybodys: Array[Array] = [
 	["before he has set off", {}, ModelledFigure.Pose.STANDING],
 	["warning her where he stands before he charges", {"telegraphing": true, "telegraphing_still": true,
 			"standing_for_its_notice": true}, ModelledFigure.Pose.ALERT],
@@ -20,7 +21,7 @@ var _both: Array[Array] = [
 			ModelledFigure.Pose.LUNGING],
 	["walking off", {"striding": true, "on_its_way_out": true}, ModelledFigure.Pose.WALKING],
 ]
-var _policemans: Array[Array] = [
+var _officers: Array[Array] = [
 	["waiting for her", {"waiting": true}, ModelledFigure.Pose.STANDING],
 	["standing with her through a stop", {"striding": true, "stopped_her": true},
 			ModelledFigure.Pose.STANDING],
@@ -38,10 +39,14 @@ var _robbers: Array[Array] = [
 ]
 
 func run(t: TestRunner) -> void:
-	for situation in _both + _policemans:
+	for situation in _everybodys + _officers:
 		await _test_he_is_drawn_in_the_pose_of(t, "policeman_giving_chase", ModelledFigure.policeman(), situation)
+		await _test_he_is_drawn_in_the_pose_of(t, "guardsman_giving_chase", ModelledFigure.guard(), situation)
+	for id: String in ["masked_pursuer", "door_guard", "van_guard_giving_chase"]:
+		for situation in _everybodys:
+			await _test_he_is_drawn_in_the_pose_of(t, id, ModelledFigure.guard(), situation)
 	for id: String in ["alley_robbery", "robber_giving_chase"]:
-		for situation in _both + (_robbers if id == "alley_robbery" else []):
+		for situation in _everybodys + (_robbers if id == "alley_robbery" else []):
 			await _test_he_is_drawn_in_the_pose_of(t, id, ModelledFigure.robber(), situation)
 	_test_he_is_drawn_again_when_his_picture_changes_and_only_then(t)
 	_test_he_never_bobs(t)
@@ -114,10 +119,11 @@ func _test_he_is_drawn_again_when_his_picture_changes_and_only_then(t: TestRunne
 	t.check(look.redraw_if_the_picture_changed(), "and so is his lunge, with no ground covered")
 	event.free()
 
-## The guardsman, who is drawn by hand, is asked the same over the same ground, and is lifted.
+## The charging dog, who is drawn by hand, is asked the same over the same ground, and is lifted.
 func _test_he_never_bobs(t: TestRunner) -> void:
 	var highest := {}
-	for row: EventDef in [_row(), _row("alley_robbery"), _row("guardsman_giving_chase")]:
+	for row: EventDef in [_row(), _row("alley_robbery"), _row("guardsman_giving_chase"),
+			_row("charging_dog")]:
 		var event := FakeEvent.new()
 		event.striding = true
 		event.pursuing = true
@@ -127,6 +133,6 @@ func _test_he_never_bobs(t: TestRunner) -> void:
 			event.travelled = ground
 			highest[row.id()] = minf(highest[row.id()], look.current_bob())
 		event.free()
-	t.check(highest["guardsman_giving_chase"] < 0.0 and is_zero_approx(highest["policeman_giving_chase"])
-			and is_zero_approx(highest["alley_robbery"]),
-			"his legs carry him, so nothing lifts him over his stride, as it does the guardsman (%s)" % highest)
+	t.check(highest["charging_dog"] < 0.0 and is_zero_approx(highest["policeman_giving_chase"])
+			and is_zero_approx(highest["alley_robbery"]) and is_zero_approx(highest["guardsman_giving_chase"]),
+			"his legs carry him, so nothing lifts him over his stride, as it does the dog (%s)" % highest)

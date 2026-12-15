@@ -158,7 +158,7 @@ func where_the_far_guard_walks() -> Vector2:
 func which_way_the_far_guard_walks() -> Vector2:
 	return _far.which_way_he_walks()
 
-## How far the far guard has walked, the stride his picture bobs on.
+## How far the far guard has walked, which is what his jog is drawn by.
 func how_far_the_far_guard_has_walked() -> float:
 	return _far.how_far_he_has_walked()
 

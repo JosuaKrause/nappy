@@ -16,4 +16,4 @@
 
    ![Two officers close the park, today's on the left](../evidence/quiet-puffin-policeman-in-game-2026-12-14/park.webp)
 
-The picks are yes to the first and no to the other two. The guard and the robber get the same run and the same late arm, so an answer here is one for them too.
+The picks are yes to the first and no to the other two. The guard and the robber have the same run and the same late arm, so an answer here is one for them too.
