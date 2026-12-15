@@ -52,7 +52,8 @@ func _plan_a_day(map: CityMap, day: int) -> void:
 	var boundary := {}
 	for segment in region.wall_segments() + region.door_segments():
 		boundary[segment.key()] = true
-	SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, boundary, {}, null, region.door_plans())
+	SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, boundary,
+			map.held_streets(), null, region.door_plans())
 
 ## Twelve discs of blocked tiles, as a day's obstructions lie about a city.
 func _discs(map: CityMap) -> Dictionary:

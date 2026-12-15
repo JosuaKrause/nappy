@@ -7,9 +7,7 @@ extends RefCounted
 ## streets it is about; the cases, and why they are built on generated cities, are that file's.
 
 const Suite := preload("res://tests/test_route_tree.gd")
-## The roll of the case `OWN_STREET_ROLL` names, on these streets.
-const OWN_STREET_ROLL := 87
 
 func run(t: TestRunner) -> void:
-	var suite: Suite = Suite.new(Lattices.seven_up_six_across(8, 2), OWN_STREET_ROLL)
+	var suite: Suite = Suite.new(Lattices.seven_up_six_across(8, 2))
 	suite.run(t)

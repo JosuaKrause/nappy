@@ -71,28 +71,37 @@ static func build(map: CityMap, mover: Mover = null) -> ReachabilityGrid:
 	grid._node_of_tile.resize(tile_count)
 	grid._node_of_tile.fill(NONE)
 
+	# Where each column and row of cells starts, with the end of the last one behind it: asked of the
+	# cells once an axis, since the build reads every cell of the map twice.
 	var count := grid._cells.count()
+	var columns := PackedInt32Array()
+	for cx in count.x + 1:
+		columns.append(grid._cells.rect_of(Vector2i(cx, 0)).position.x)
+	var rows := PackedInt32Array()
+	for cy in count.y + 1:
+		rows.append(grid._cells.rect_of(Vector2i(0, cy)).position.y)
+
 	for cy in count.y:
 		for cx in count.x:
 			var cell := Vector2i(cx, cy)
-			var rect := grid._cells.rect_of(cell)
 			var open: Array[Vector2i] = []
-			for y in range(rect.position.y, rect.end.y):
-				for x in range(rect.position.x, rect.end.x):
+			for y in range(rows[cy], rows[cy + 1]):
+				for x in range(columns[cx], columns[cx + 1]):
 					var tile := Vector2i(x, y)
 					if map.passable(tile, ground):
 						open.append(tile)
 			if open.is_empty():
 				continue
 			# A cell that is open ground throughout, as nearly every one is, is one piece.
-			var pieces: Array = [open] if open.size() == rect.get_area() else _pieces_of(open)
+			var area := (columns[cx + 1] - columns[cx]) * (rows[cy + 1] - rows[cy])
+			var pieces: Array = [open] if open.size() == area else _pieces_of(open)
 			for piece: Array[Vector2i] in pieces:
 				var node := grid._edges.size()
 				grid._edges.append([])
 				grid._cell_of_node.append(cell)
 				for tile in piece:
 					grid._node_of_tile[tile.y * map_size.x + tile.x] = node
-	grid._build_edges()
+	grid._build_edges(columns, rows)
 	return grid
 
 ## The 4-connected components of `open`, a cell's walkable tiles in reading order: each a list of
@@ -116,16 +125,17 @@ static func _pieces_of(open: Array[Vector2i]) -> Array:
 		pieces.append(piece)
 	return pieces
 
-func _build_edges() -> void:
-	var count := _cells.count()
-	for cy in count.y:
-		for cx in count.x:
-			var rect := _cells.rect_of(Vector2i(cx, cy))
-			var past := rect.end
-			for y in range(rect.position.y, past.y):
-				_maybe_edge(Vector2i(past.x - 1, y), Vector2i(past.x, y))
-			for x in range(rect.position.x, past.x):
-				_maybe_edge(Vector2i(x, past.y - 1), Vector2i(x, past.y))
+## The edges over the right and the lower side of every cell, the cells' columns and rows starting
+## where `columns` and `rows` say.
+func _build_edges(columns: PackedInt32Array, rows: PackedInt32Array) -> void:
+	for cy in rows.size() - 1:
+		var below := rows[cy + 1]
+		for cx in columns.size() - 1:
+			var right := columns[cx + 1]
+			for y in range(rows[cy], below):
+				_maybe_edge(Vector2i(right - 1, y), Vector2i(right, y))
+			for x in range(columns[cx], right):
+				_maybe_edge(Vector2i(x, below - 1), Vector2i(x, below))
 
 ## Records both directions of one boundary tile-pair, whenever both tiles are walkable. Not
 ## deduplicated against the cell's other boundary tile-pairs on the same side — see `_edges` on

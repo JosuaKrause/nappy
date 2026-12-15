@@ -68,14 +68,10 @@ class Day extends RefCounted:
 var _days: Array[Day] = []
 ## The layout every city and every drawn map of the suite is on.
 var _lattice: StreetLattice
-## The roll `_test_a_probe_does_not_merge_on_its_own_areas_street()` grows its tree under, the lattice's own
-## (`OWN_STREET_ROLL`).
-var _own_street_roll: int
 
 ## The suite on `lattice`, the game's unless `test_route_tree_seven_and_six.gd` hands another.
-func _init(lattice := Lattices.game(), own_street_roll := OWN_STREET_ROLL) -> void:
+func _init(lattice := Lattices.game()) -> void:
 	_lattice = lattice
-	_own_street_roll = own_street_roll
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
@@ -210,12 +206,14 @@ const DIAGONAL_PARKS: Array[Vector2i] = [Vector2i(7, 4), Vector2i(9, 4), Vector2
 const FENCED_HOME := Vector3i(2, 1, 0)
 ## The roll (the rng seed) of the fallback map's order and walks under which a diagonal park's probe meets the fenced park's
 ## fallback route laid along its own street (`_test_a_probe_does_not_merge_on_its_own_areas_street()`).
-## Found by sweeping the seeds `0` up to `400`, where 3 of them do (87, 191, 308). **It stays a pinned roll**:
+## Found by sweeping the seeds `0` up to `400` with the streets half of `_end_is_clear()` taken out, where
+## 3 of them do on the game's streets (87, 191, 308) and 7 on streets of seven and six (26, 130, 191, 196,
+## 272, 308, 354): one of the two that do on both. **It stays a pinned roll**:
 ## the case needs a random walk of the fenced park's fallback that runs along a diagonal park's street, which
 ## no drawn setup makes certain, so its own check (the fallback was grown, the routes asked for) tells a roll
 ## that has lost it. After a change to how the growth draws, sweep the seeds again with the case's body for one
 ## that holds the premise and mutate it as the record says; do not take a roll only because it passes.
-const OWN_STREET_ROLL := 87
+const OWN_STREET_ROLL := 191
 ## The five parks of that map, as the cases that plan a day lay them (`DrawnStreetMap`), and the block
 ## her home is on there. The tree of a case that grows no day is grown on the same streets under
 ## `DRAWN_ROLL`, the roll every such case but the one above uses. Each asks something every roll answers
@@ -320,7 +318,7 @@ func _test_a_probe_does_not_merge_on_its_own_areas_street(t: TestRunner) -> void
 			for tile in map.rect_tiles(map.street_network().by_key(key).tile_rect()):
 				own[tile] = true
 		streets[block] = own
-	var tree := _grown_on_the_fallback_map(_own_street_roll)
+	var tree := _grown_on_the_fallback_map(OWN_STREET_ROLL)
 	var fell_back: Dictionary = tree.get("_r2_fallback_areas")
 	t.check(fell_back.keys() == [FENCED_PARK],
 			"the fenced park's branch was grown without R2, the way the case needs (%s)" % [fell_back.keys()])
