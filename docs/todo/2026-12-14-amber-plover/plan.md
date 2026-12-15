@@ -114,7 +114,9 @@ Nothing new is a node, and nothing is saved.
 The three new files get a line each in `FILES` of `tools/layer_map.py`, since `src/city/` is the world layer by
 default. `Graffiti` is handed the seed and the resistance's part of the run, not the run. The numbers are in
 `src/autoload/tuning.gd`: `GRAFFITI_AFTER_TASKS`, `GRAFFITI_TRUCK_TENTHS` (the table above times ten),
-`GRAFFITI_SPACING` (12) and `GRAFFITI_ALLEY_CLEARANCE` (3).
+`GRAFFITI_SPACING` (12) and `GRAFFITI_ALLEY_CLEARANCE` (3). The last two are each read by one file, so
+they are constants of that file, `GraffitiPlaces.SPACING` and `PosterWalls.GRAFFITI_ALLEY_CLEARANCE`, and
+not in `Tuning` (the record amber-plover-cozy-magpie says why).
 
 **The count is told at dawn by the dressing's own signal.** `SimulationBuilder` connects
 `graffiti.count_the_tasks.unbind(2)` to `CityDressing.day_dressed` (the signal the city emits once a day's dressing is
