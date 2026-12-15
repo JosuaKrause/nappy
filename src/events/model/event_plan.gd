@@ -10,7 +10,8 @@ var _def: EventDef
 var _position: Vector2
 var _path := PackedVector2Array()
 ## Which way it is drawn facing, for a stationary event whose siting decided that. A mobile
-## one gets its facing from the direction it is travelling and ignores this. A lorry backing
+## one gets its facing from the direction it is travelling and ignores this. A vehicle parked at the
+## curb heads the way the lane beside it goes (`PlanBuilder.parked_heading()`). A lorry backing
 ## into a yard has to have its back to the yard, and only the placement knows which side of the
 ## street the yard is on.
 var _facing := Vector2.RIGHT
@@ -276,7 +277,7 @@ func came_at(at: Vector2) -> void:
 	_position = at
 
 ## Turns the plan to face `direction`: a crew faces the wall it pastes, the plan builder backs a
-## van in, the region planner sets a door body's axis.
+## lorry in and heads a parked van along its street, the region planner sets a door body's axis.
 func face(direction: Vector2) -> void:
 	_facing = direction
 
@@ -652,8 +653,8 @@ func is_a_boom() -> bool:
 func detains_again() -> bool:
 	return _def.detains_again()
 
-## Which way it is drawn facing, as its siting decided: along its street for a door's
-## bodies, so a door's line is read off them.
+## Which way it is drawn facing, as its siting decided: along its street for a parked vehicle, with
+## the traffic beside it, and for a door's bodies, so a door's line is read off them.
 func faces() -> Vector2:
 	return _facing
 

@@ -1,0 +1,7 @@
+AX street 192, radius 32: 3 bodies at 32.0 (covers 0.0 to 64.0), 96.0 (covers 64.0 to 128.0), 160.0 (covers 128.0 to 192.0); the door's gate is index 1
+AX street 192, radius 62: 2 bodies at 62.0 (covers 0.0 to 124.0), 130.0 (covers 68.0 to 192.0); the door's gate is index 1
+AX street 192, radius 96: 1 bodies at 96.0 (covers 0.0 to 192.0); the door's gate is index 0
+AX street 224, radius 32: 4 bodies at 32.0 (covers 0.0 to 64.0), 85.3 (covers 53.3 to 117.3), 138.7 (covers 106.7 to 170.7), 192.0 (covers 160.0 to 224.0); the door's gate is index 2
+AX street 224, radius 62: 2 bodies at 62.0 (covers 0.0 to 124.0), 162.0 (covers 100.0 to 224.0); the door's gate is index 1
+AX street 224, radius 96: 2 bodies at 96.0 (covers 0.0 to 192.0), 128.0 (covers 32.0 to 224.0); the door's gate is index 1
+1 checks, 0 failures

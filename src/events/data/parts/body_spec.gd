@@ -55,6 +55,13 @@ enum Lie {
 	## has its street (`tests/east_west_street.gd`, `tests/north_south_street.gd`) and never on
 	## open ground.
 	ACROSS,
+	## Parked along its street, headed the way the traffic of the lane beside its curb goes
+	## (`parked_along_its_street()`), as every parked vehicle stands (inbox #2332 in pebbly-otter):
+	## the delivery van, the ice cream van, the repair van, the moving van and the raid's van.
+	## Wherever it is placed it is headed so (`PlanBuilder.parked_heading()`), so the heading follows
+	## from where it stands. **Only the heading is said here**: the body stays
+	## its own shape, and a vehicle that closes its sidewalk closes it on every street alike.
+	PARKED_ALONG,
 }
 
 ## **When the row's body is solid to her.** Almost every body is a place, solid from its first frame
@@ -262,6 +269,12 @@ func across_its_street() -> BodySpec:
 	spec._lie = Lie.ACROSS
 	return spec._made()
 
+## The same body, a vehicle parked along its street, headed the way its lane's traffic goes.
+func parked_along_its_street() -> BodySpec:
+	var spec := _copy()
+	spec._lie = Lie.PARKED_ALONG
+	return spec._made()
+
 # -------------------------------------------------------------- questions ---
 
 ## Whether it has a body at all: something she is stopped by, rather than a figure she walks up to
@@ -339,7 +352,8 @@ func parks() -> bool:
 func says_whether_it_parks() -> bool:
 	return _when_it_stops != WhenItStops.UNDECLARED
 
-## How it lies on its street: as a spread across it, along it, across it, or as it faces.
+## How it lies on its street: as a spread across it, along it, across it, parked along it with its
+## lane's traffic, or as it faces.
 func lies() -> Lie:
 	return _lie
 
