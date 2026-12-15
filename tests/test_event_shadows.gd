@@ -327,11 +327,11 @@ func _stand_through(t: TestRunner, drawer: RecordingEventDrawer, atlas: AtlasLib
 	return instance
 
 ## **A figure's shadow rides the bob its draw lifts everything by**, so the oval lands where the
-## polygon was filled: a pursuer stopped mid-stride casts his oval his bob above where it stands
+## polygon was filled: a loose dog stopped mid-stride casts its oval its bob above where it stands
 ## still (zero lift, and it would stand on the ground the polygon never did).
 func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var def := Shipped.rows().by_id("masked_pursuer")
+	var def := Shipped.rows().by_id("loose_dog")
 	var where := WhereSheIs.nowhere()
 	var instance := EventInstance.new()
 	var drawer := RecordingEventDrawer.new(atlas)
@@ -339,8 +339,6 @@ func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).drawn_from(atlas) \
 			.hearing(where).drawing_through(DrawnEvent.recording(instance, drawer)))
 	t.add_child(instance)
-	instance.arrive_from_its_warning()
-	instance.restore(EventSave.aged(EventSpawner.age_when_warned(def)))
 	where.tell(Vector2(0.0, -400.0))
 	var bob := 0.0
 	for i in 60:
@@ -352,12 +350,12 @@ func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 	bob = -absf(sin(instance.path_travelled() * EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
 	var shadow := _shadow_of(instance)
 	t.check(shadow != null and not shadow.shown().is_empty() and absf(bob) > 0.3,
-			"a moving pursuer has a shadow and a bob to carry it (%.2f)" % bob)
+			"a running dog has a shadow and a bob to carry it (%.2f)" % bob)
 	if shadow != null and not shadow.shown().is_empty():
 		var traced := _bounds(instance.shadow_outlines(Vector2.ZERO))
 		var lifted := shadow.shown()[0].position.y - traced.position.y
 		t.check(absf(lifted - bob) < 0.2,
-				"his oval stands his bob above his outline (%.2f against %.2f)" % [lifted, bob])
+				"its oval stands its bob above its outline (%.2f against %.2f)" % [lifted, bob])
 	instance.free()
 	atlas.release(&"events")
 

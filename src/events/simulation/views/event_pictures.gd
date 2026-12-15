@@ -334,9 +334,9 @@ const LEAF_BLOWER_BY_VIEW_B := {
 }
 
 ## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), nobody for a look drawn by hand in
-## the tables of this file: the policeman and the robber, who come after her (`PursuerLook`), and the robber
-## running from the policeman in the street chase (`FigureLook._draw_street_chase()`). The first of them stands
-## at the event's own place. They are drawn with no bob, since their legs carry them.
+## the tables of this file: the policeman, the robber and the guard, who come after her (`PursuerLook`), and the
+## robber running from the policeman in the street chase (`FigureLook._draw_street_chase()`). The first of them
+## stands at the event's own place. They are drawn with no bob, since their legs carry them.
 static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 	match look:
 		EventDef.Look.POLICEMAN_GIVING_CHASE:
@@ -345,20 +345,47 @@ static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 			return [ModelledFigure.robber()]
 		EventDef.Look.STREET_CHASE:
 			return [ModelledFigure.robber(), ModelledFigure.policeman()]
+		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
+				EventDef.Look.GUARDSMAN_GIVING_CHASE:
+			return [ModelledFigure.guard()]
 		_:
 			return []
 
 ## **The size a modelled figure is taken to be where how much of him is in view is asked**, in px, on his
-## feet (`EventFootprints.box_of()`): whether she has met him. It is the canvas every man on foot drawn by
-## hand stands on, and a number of its own so that the canvas of his pictures, which is as wide as his widest
-## pose, changes nobody's answer. How far out of sight he is put down is everything he draws, his long shadow
-## included (`EventFootprints.footprint_of()`).
+## feet (`stands_as()`): whether she has met him. It is a number of its own, so that the canvas of his
+## pictures, which is as wide as his widest pose, changes nobody's answer. How far out of sight he is put down
+## is everything he draws, his long shadow included (`EventFootprints.footprint_of()`).
 const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
+
+## The same of a guard who comes after her, who is taken to be as wide as his outstretched arm.
+const CHASING_GUARD_STANDS_AS := Vector2(36.0, 44.0)
+
+## **The size `look`'s picture is taken to fill on the ground it stands on** (`EventFootprints.box_of()`), in
+## px: its badge's, and for somebody drawn from a model a size of his own. Empty for a look with no picture.
+static func stands_as(look: EventDef.Look) -> Vector2:
+	match look:
+		EventDef.Look.POLICEMAN_GIVING_CHASE, EventDef.Look.ROBBER, EventDef.Look.ROBBER_GIVING_CHASE, \
+				EventDef.Look.STREET_CHASE:
+			return MODELLED_FIGURE_STANDS_AS
+		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
+				EventDef.Look.GUARDSMAN_GIVING_CHASE:
+			return CHASING_GUARD_STANDS_AS
+	var icon := icon_for(look)
+	return Vector2.ZERO if icon.is_empty() else native_size(icon)
 
 ## **The size the robber is taken to fill while he warns her**, in px, on his feet
 ## (`EventFootprints.warning_picture_size()`): he notices her only where all of it would stand in her view. A
 ## number of its own for the same reason, so that the canvas of his pictures does not say when he notices her.
 const ROBBER_WARNS_AS := Vector2(26.0, 44.0)
+
+## The same of a guard with his hand raised, and of anybody else who stands through a warning of his
+## (`EventFootprints.warning_picture_size()`, `EventFootprints.raised_hand_rect()`).
+const GUARD_WARNS_AS := Vector2(26.0, 44.0)
+
+## **The size a guard is taken to fill standing at his post**, in px, on his feet: what keeps him clear of his
+## barrier (`EventFootprints.guard_post_offset()`). A number of its own for the same reason, so that the canvas
+## of his pictures does not say where he is posted.
+const GUARD_STANDS_POSTED_AS := Vector2(22.0, 44.0)
 
 ## The policeman's badge (`icon_for()`): reaching for her, the one pose of his nobody else has.
 const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"
@@ -368,6 +395,13 @@ const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"
 const ROBBER_AT_HER := "illustrated/robber/lunge_south-east"
 const SENT_ROBBER_AT_HER := "illustrated/robber/lunge_east"
 const ROBBER_RUNNING_AWAY := "illustrated/robber/flee_east_3"
+## The guard's badges (`icon_for()`), one for each who comes after her, reaching for her: the masked man from
+## the front, the one out of a checkpoint's door from the side, the one a task sends from behind and the
+## guardsman from the front diagonal.
+const MASKED_MAN_AT_HER := "illustrated/guard/lunge_south"
+const DOOR_GUARD_AT_HER := "illustrated/guard/lunge_east"
+const SENT_GUARD_AT_HER := "illustrated/guard/lunge_north"
+const GUARDSMAN_AT_HER := "illustrated/guard/lunge_south-east"
 const CHATTING_MOTHER_WALKING_BY_VIEW := {
 	"front": "events/chatting_mother_walking_front",
 	"back": "events/chatting_mother_walking_back",
@@ -1057,23 +1091,23 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
 		EventDef.Look.EXPLOSION: return EXPLOSION
-		EventDef.Look.MASKED_PURSUER: return GUARD_LUNGING
+		EventDef.Look.MASKED_PURSUER: return MASKED_MAN_AT_HER
 		EventDef.Look.STEAM: return STEAM
 		EventDef.Look.LOUDSPEAKER_MAST: return MAST
 		EventDef.Look.NEIGHBOR: return NEIGHBOR
-		# The side view rather than `GUARD_LUNGING`, which is `MASKED_PURSUER`'s badge: the same
-		# man, and the one picture of his that no other look already stands for.
-		EventDef.Look.DOOR_GUARD: return str(GUARD_LUNGING_BY_VIEW["side"])
+		# The side view, the front being `MASKED_PURSUER`'s badge: the same man, and a picture of his
+		# that no other look already stands for.
+		EventDef.Look.DOOR_GUARD: return DOOR_GUARD_AT_HER
 		# The same reasoning for the same man: `ROBBER`'s badge is the lunge from the front
 		# diagonal, so the robber a handed-over task sets on her is badged by it from the side.
 		EventDef.Look.ROBBER_GIVING_CHASE: return SENT_ROBBER_AT_HER
-		# The same man again: `MASKED_PURSUER` already stands for the front (`GUARD_LUNGING`) and
+		# The same man again: `MASKED_PURSUER` already stands for the front and
 		# `DOOR_GUARD` for the side, so the guard the van's task sets on her is badged by the back.
-		EventDef.Look.VAN_GUARD_GIVING_CHASE: return str(GUARD_LUNGING_BY_VIEW["back"])
+		EventDef.Look.VAN_GUARD_GIVING_CHASE: return SENT_GUARD_AT_HER
 		EventDef.Look.POLICEMAN_GIVING_CHASE: return POLICEMAN_AT_HER
 		# The guard once more: the front, side and back of his lunge are taken, so the guardsman
 		# a torn poster sends from day 9 is badged by its front diagonal.
-		EventDef.Look.GUARDSMAN_GIVING_CHASE: return str(GUARD_LUNGING_BY_VIEW["front_diagonal"])
+		EventDef.Look.GUARDSMAN_GIVING_CHASE: return GUARDSMAN_AT_HER
 		_: return ""
 
 ## **Whether `look`'s picture is registered on its middle rather than on its feet**: the two
@@ -1465,23 +1499,7 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [IMPACT_CRATER])
 		EventDef.Look.LANE_CRATER:
 			_collect(sources, [LANE_CRATER])
-		EventDef.Look.DOOR_GUARD:
-			_collect_views(sources, [GUARD_STANDING_BY_VIEW, GUARD_ALERT_BY_VIEW,
-					GUARD_LUNGING_BY_VIEW])
-		EventDef.Look.VAN_GUARD_GIVING_CHASE:
-			# Sent already chasing: no notice, so no alert to draw.
-			_collect_views(sources, [GUARD_STANDING_BY_VIEW, GUARD_LUNGING_BY_VIEW])
-		EventDef.Look.MASKED_PURSUER:
-			# Drawn lunging from the tick he comes: he gives no notice and makes no stop, so his
-			# footprint (`EventFootprints.footprint_of()`) is measured over these views alone.
-			_collect_views(sources, [GUARD_LUNGING_BY_VIEW])
-		EventDef.Look.GUARDSMAN_GIVING_CHASE:
-			# His notice out of a vehicle, and his stop, and his walk back gripping the passer-by he took.
-			_collect_views(sources, [GUARD_STANDING_BY_VIEW, GUARD_ALERT_BY_VIEW,
-					GUARD_LUNGING_BY_VIEW, GUARD_GRIPPING_BY_VIEW, GUARD_GRIPPING_BY_VIEW_B,
-					HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
-					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
-		EventDef.Look.POLICEMAN_GIVING_CHASE:
+		EventDef.Look.POLICEMAN_GIVING_CHASE, EventDef.Look.GUARDSMAN_GIVING_CHASE:
 			# Drawn from a model (`modelled()`), beside the passer-by the man a van lets out takes.
 			_collect_views(sources, [HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
 					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
