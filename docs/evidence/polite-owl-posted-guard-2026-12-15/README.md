@@ -11,7 +11,7 @@ order on both sides and so proved nothing.
 Run it from a checkout: copy `rig.gd` and `rig.tscn` to `tests/probes/polite_owl_posted_guard_rig.gd` and `.tscn`, then
 `"$GODOT" --path . --resolution 1280x720 --disable-vsync res://tests/probes/polite_owl_posted_guard_rig.tscn -- --no-save`
 with a display. It saves `posted.png` and `off-1.png` to `off-3.png` in `user://posted-guard`. The "before" pictures are the
-same run on the commit this branch was made from (`d1f39f3dc`), the "after" ones on the branch.
+same run on the commit this branch was made from (`d1f39f3dc35b81582b6e62984e2e80e29bd57453`), the "after" ones on the branch's code commit (`9e419f00c0ab13975695072ad6fae9c1ba504142`).
 
 - `pictures/posted-before-after.png`: the guard south of the barrier, posted, with a person behind his feet (left of him) and one
   in front (right). Before, the person behind him is drawn over him; after, he is drawn over the person behind and the
