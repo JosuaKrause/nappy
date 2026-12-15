@@ -7,16 +7,27 @@ nothing is left disagreed (section 12). Read against main at 674aeeb1d. Numbers 
 study (#2338, #2339), the models' own files on their branches, the probes in `docs/evidence/golden-pelican-plans-2026-12-15/probes-fable/` and
 `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/`, or worked out here from constants named beside them. Nothing is built.
 
-**The city's scale is being redesigned, and part of this plan with it.** The player has since
+**The city's scale is redesigned, and part of this plan with it.** The player has since
 decided that the whole city is drawn bigger around real-size people and vehicles, modelled in
 Blender: "option 1 -- the shops were also always too small. let's redraw everything there to fit
 -- and by redraw I mean model in blender. that way we can do the shops properly and get the correct
-water tower shadows etc etc" (inbox #2348), where option 1 was the city drawn bigger, doors as tall
-as a person, against only a finer grid. So this plan's widths in px and its pull requests G to K
-are to be redone at the city's new scale by the design of that scale, which two planners are
-drawing now. What does not depend on the scale stands, A to F: the street layout as one object (the
-lattice), streets of odd width, the route search's cells as the lattice's bands, lanes and turns of
-any width, what spans a street placed by band, and the horn timed from the car's nose.
+water tower shadows etc etc" (inbox #2348 in woolly-elk), where option 1 was the city drawn bigger,
+doors as tall as a person, against only a finer grid. So this plan's widths in px and its pull
+requests G to K wait on the entry sandy-penguin, the city drawn and modelled at people's scale,
+whose design redoes them at the city's new scale. What does not depend on the scale stands, A to
+F: the street layout as one object (the lattice), streets of odd width, the route search's cells
+as the lattice's bands, lanes and turns of any width, what spans a street placed by band, and the
+horn timed from the car's nose.
+
+**Changed after the signature, by the fixer of the pull request's review**, so signed by neither
+planner and criticized by neither, each open to the player's overturn: the shift of a parked
+vehicle out of a junction box and its readers (4.2), which replaced the signed rule that offered
+such a vehicle no tile near a box; the hard seal's wreck row (5.2); the repair van's work site
+wholly on the sidewalk (5.2, the player's later word); the turn's least radius taken from the
+lattice (3.4); and the note on the city's new scale above. The review also had the rounding of
+the road (section 2) and the costs of the one question (section 11) stated, which change no
+decision. The plan as both planners signed it is
+`docs/evidence/golden-pelican-plans-2026-12-15/joint-plan.md`.
 
 Words: a **street running across** runs east to west on the screen, a **street running up** north
 to south. A **footprint** is the box on the ground a thing stands on (for a vehicle, round its
@@ -49,7 +60,7 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 |---|---|
 | Real size beside people, 1.9 times | Every vehicle's model rendered at 1.9 |
 | Only footprints count; a roof may be drawn over what lies behind | Solid body, strike box and place in a lane are the footprint |
-| The road is two cars' footprints and the yellow line, no margin | Two footprints and the line come to 64.2 across (2 × 30.1 + 4) and 97.4 up (2 × 46.7 + 4), rounded to whole tiles, 64 and 96: two cars on their lane lines each overlap the 4 px yellow line slightly (by 1.05 px across and 1.35 up), so about 1.9 and 1.3 px of it shows between them. The player said no margin is needed: "we don't need to add the margins" (inbox #2348) |
+| The road is two cars' footprints and the yellow line, no margin | Two footprints and the line come to 64.2 across (2 × 30.1 + 4) and 97.4 up (2 × 46.7 + 4), rounded to whole tiles, 64 and 96: two cars on their lane lines each overlap the 4 px yellow line slightly (by 1.05 px across and 1.35 up), so about 1.9 and 1.3 px of it shows between them. The player said no margin is needed: "we don't need to add the margins" (inbox #2348 in woolly-elk) |
 | The sidewalk a van blocks whole | Sidewalk 64 everywhere |
 | "if it's blocking it should actually block" | Section 5: under 28 left on both sides, by footprint, held by a suite |
 | "the van should be placed in the middle ... unless curbside van is large enough" | At the curb where that shuts the sidewalk, else centered; plan Q's 8 px is gone |
@@ -239,22 +250,43 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
   running up, the repair van 28.6 and 12.7), its stance moves it along its sidewalk away from the
   box by exactly that much, so its end meets the box's edge. It stays on the sidewalk of the block
   it was placed beside (256 long; the longest parked vehicle is 89.3).
-  - **The shift is read where it stands and nowhere a choice is weighed by distance.** The plan's
-    footprint rectangle, which the dawn's readers above ask whether a body covers a point, carries
-    the shift (it needs only the lattice), so nothing she meets disagrees with what the dawn read.
-    The point the scheduler's spacing measures from (`EventPlan.body_at()`, which
-    `StreetInvalidation.room_around()`'s gaps read) stays where the day placed the row, as it
-    already stays before a body's move onto its band's middle.
-  - **Why the spacing must not read it**: on today's choices over six seeds and fourteen days,
-    93 of 4,796 parked vehicles stand on a tile beside a box; if the spacing read the shift, none
-    of the absolute lines would move (`EVENT_SPACING_ANY`, a field kept clear), but 11 gaps
-    between two delivery vans under `EVENT_SPACING_SAME` (256), where the scheduler prefers the
-    roomiest spot, would (`docs/evidence/golden-pelican-plans-2026-12-15/probes-review/corner_shift.out.txt`).
+  - **Two named answers on the plan, so no reader picks one by accident.** The shift needs only
+    the lattice, so it is added where a plan's own reading of its body is made
+    (`BodyStance.stands_without_a_map()`, which `EventPlan.body_at()` and `BodyStance.of()` both
+    start from): `body_at()` answers **where the body and its field stand, shifted**, and one new
+    answer, `EventPlan.placed_body_at()`, answers the same point without the shift. Every reader of
+    `body_at()` keeps reading it, so every rule that keeps her ground reads where the body and its
+    field actually are; the one exception reads the new answer by name.
+  - **Each reader of `body_at()`, and which it reads:**
+    - **the shifted body**, because each keeps ground she walks, reads or is let out onto, and a
+      reading of a place the body has left would pass a body or field she meets:
+      `DoorClearanceRule` and `DawnAmbient` (the gap round a region door, measured to the field);
+      `RouteSidewalkRule`, `RouteGroundRule`, `RouteLineGround` and `OneSidewalkOpenRule` (the
+      day's routes and the sidewalk left open); `MainRoadOpenRule`; `EventScheduler.blocked_by()`;
+      `SealPlanner` (a soft seal's vans, their tile in the street's mouth and the field along it);
+      `EventPlan`'s own `distance_from()`, `gap_to()`, `reaches()`, `spoils()`, `denies()`,
+      `bounds()` and loudness readings; `StreetInvalidation.room_around()`'s absolute lines
+      (`EVENT_SPACING_ANY`, nothing drawn inside anything else, and a field kept clear) and
+      `EventDirector`'s fields kept clear, both through `gap_to()`;
+    - **the shifted body, which for them is no change**: `RuledRoadblockGround` and
+      `ResistanceDirector._section_to_swap()` read roadblocks, which no shift moves;
+    - **not a reader**: `CityMap.kerb_beside()` and `BodyStance` name `body_at()` in their comments
+      only, as part of how it is worked out;
+    - **the placed point** (`placed_body_at()`), one line alone: `room_around()`'s same-row
+      preference under `EVENT_SPACING_SAME` (256), where the scheduler takes the roomiest spot so
+      that two of one row do not read as one sprite twice. It is a preference about where the day
+      put a row, not a reading of ground she walks, and it is the one line the shift would move.
+  - **The evidence** (`docs/evidence/golden-pelican-plans-2026-12-15/probes-review/corner_shift.out.txt`),
+    over six seeds and fourteen days of today's choices: 93 of 4,796 parked vehicles stand on a
+    tile beside a box; read at the shifted point, no absolute line moves, while 11 gaps between two
+    delivery vans under 256 would; SHIFTCHECK.
   - **The check, in I**: `tests/probes/placement_fingerprint.gd`, `placement_cells.gd` and
     `placement_rows.gd` run on I with the shift and without it print the same row on the same tile
     with the same role, clock and path for every placement, and differ only in the shifted bodies'
-    points, each by its shift. If a reading of the rectangle changes a choice there, I does not
-    merge on the shift: the choice and what changed it go to the player first.
+    points, each by its shift; and on the same seeds no shifted footprint overlaps another placed
+    body, and no shifted field comes within a region door's gap (`Tuning.CHECKPOINT_EVENT_GAP`)
+    or a field kept clear, where the unshifted one did not. A changed choice or such a breach means
+    I does not merge on the shift: what changed goes to the player first.
 - "Solid at the width it is drawn" in **events** and in `docs/EVENTS.md` is rewritten for a vehicle
   (solid on its footprint) in the pull request that changes the bodies.
 
@@ -300,7 +332,7 @@ reaches over the curb or into the house.
 
 **The repair van's work site stands wholly on the sidewalk.** Of the plan Q pictures, where the
 open manhole, its cones and its barrier stand partly over the curb and the road, the player said:
-"why is the manhole one partially on the kerb/street? just place it further in" (inbox #2348). In
+"why is the manhole one partially on the kerb/street? just place it further in" (inbox #2348 in woolly-elk). In
 I the site is moved in toward the house on both kinds of street, beside the van on a street running
 across and behind it on one running up, with no part of it on the curb or the road; the van stands
 at the curb and shuts the sidewalk by itself, so the 28 rule holds as the table gives it. #2316's
