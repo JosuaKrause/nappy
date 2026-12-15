@@ -19,6 +19,7 @@ extends RefCounted
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
+const FakeCityFronts := preload("res://tests/fake_city_fronts.gd")
 const CrowdStreetRig := preload("res://tests/crowd_street_rig.gd")
 ## The bus script, so a recording bus of the suite's own is the class the builder takes.
 const _BUS := preload("res://src/autoload/event_bus.gd")
@@ -31,6 +32,7 @@ const RUN_SEED := 2
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	_test_a_city_stands_its_four_parts_in_its_tree(t)
+	_test_a_citys_events_stand_before_its_fronts(t)
 	_test_the_building_stands_its_events_alone(t)
 	_test_the_world_answers_her_from_the_events_then_the_crowd(t)
 	_test_a_dark_city_says_so_on_the_bus_it_was_handed(t)
@@ -49,10 +51,9 @@ func run(t: TestRunner) -> void:
 ## free it with `_free()`.
 func _city(t: TestRunner, builder: SimulationBuilder = null, bus: _BUS = null,
 		dark_from_the_start := false, buildings: Array[Building] = [],
-		map: CityMap = null, run_seed := RUN_SEED) -> Dictionary:
+		map: CityMap = null, run_seed := RUN_SEED, world := CityDressing.new()) -> Dictionary:
 	if map == null:
 		map = StreetMap.full()
-	var world := CityDressing.new()
 	t.add_child(world)
 	for building in buildings:
 		world.add_child(building)
@@ -67,6 +68,17 @@ func _city(t: TestRunner, builder: SimulationBuilder = null, bus: _BUS = null,
 			run, dark_from_the_start)
 	return {"world": world, "map": map, "streets": streets, "signals": signals, "run": run,
 			"simulation": simulation}
+
+## A dressing whose fronts are the ones it was made with.
+class FrontedDressing extends CityDressing:
+	var _given: CityFronts
+
+	func _init(given: CityFronts) -> void:
+		_given = given
+
+	## Overrides CityDressing.fronts.
+	func fronts() -> CityFronts:
+		return _given
 
 ## Frees the world `_city()` or `_building()` made, and the simulation under it with it.
 static func _free(made: Dictionary) -> void:
@@ -140,6 +152,18 @@ func _test_a_city_stands_its_four_parts_in_its_tree(t: TestRunner) -> void:
 			"and it answers the walls, the events and the crowd it stood")
 	t.check(simulation.events().spawn_siting() != null,
 			"a city's events site what is sent at her")
+	_free(made)
+
+## **A city's events stand before the city's own fronts**, so that day 3's fire burns on the building
+## it stands at: handed none, it would burn on the open sidewalk and nothing would say so.
+func _test_a_citys_events_stand_before_its_fronts(t: TestRunner) -> void:
+	var fronts := FakeCityFronts.new()
+	var open: Array[Vector2i] = [Vector2i(0, 4)]
+	fronts.behind = BuildingFacade.new(Vector2.ZERO, 2, 2, open)
+	var made := _city(t, null, null, false, [], null, RUN_SEED, FrontedDressing.new(fronts))
+	var fire := _simulation(made).events().spawn_extra(Shipped.rows().by_id("burning_building"),
+			Vector2(400.0, 400.0))
+	t.check(fire.facade_behind() == fronts.behind, "a live event asks the city's fronts what is behind it")
 	_free(made)
 
 ## **The building's simulation is its events alone, with the whole plan in the world at once**;

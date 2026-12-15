@@ -1185,7 +1185,7 @@ func _fire_truck() -> EventDef:
 ## **The fire itself has no field and costs nothing to stand beside or walk through** (PLAYTEST-144
 ## 12): the challenge is the fire truck, not the fire. peak is 0.0 and it carries no
 ## solid body (`BodySpec.footprint()`: a look that does not obstruct is a shape alone), so
-## `FireLook._draw_fire()` paints the flames and smoke on the facade of the building it stands
+## `FireLook` paints the fire and its smoke on the facade of the building it stands
 ## against rather than leaving a body on the sidewalk, and its look casts no shadow, so nothing
 ## is put down at the ground point. inner radius/outer radius (60/260) and the 2.2s telegraph
 ## keep the row's geometry inside the fairness contract (`Tuning.validate_event()`), which checks

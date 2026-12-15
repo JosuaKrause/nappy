@@ -1,0 +1,65 @@
+--- a/src/dev/route_rig_planner.gd
++++ b/src/dev/route_rig_planner.gd
+@@ -135,6 +135,17 @@
+ 			return _nearest_calm(true)
+ 		"home":
+ 			return _map.home_world_position()
++		"fire":
++			for owed in _events.plans():
++				if owed.row_id() == "burning_building" and owed.is_placed():
++					return owed.placed_at()
++			var far := Vector2.INF
++			for tile in _calm_tiles_left():
++				var at := _map.tile_to_world(tile)
++				if far == Vector2.INF or at.distance_to(_map.home_world_position()) \
++						> far.distance_to(_map.home_world_position()):
++					far = at
++			return far
+ 		"tunnel":
+ 			return _day.spec().exit_points().get(CityExit.Kind.TUNNEL, Vector2.INF)
+ 		"bridge":
+--- a/src/dev/route_rig.gd
++++ b/src/dev/route_rig.gd
+@@ -553,7 +553,7 @@
+ ## Re-reads `mark` and `task` and re-plans to where they are now once they have moved — see the
+ ## class doc, "Follows a target that moves". Answers whether it re-planned.
+ func _retarget_if_moved() -> bool:
+-	if _current_word != "mark" and _current_word != "task":
++	if _current_word != "mark" and _current_word != "task" and _current_word != "fire":
+ 		return false
+ 	var now := _planner.resolve(_current_word)
+ 	if now == Vector2.INF or now.distance_to(_current_target_world) <= _RETARGET_DISTANCE:
+@@ -817,6 +817,11 @@
+ 	get_tree().quit()
+ 
+ func _finish() -> void:
++	if _current_word == "fire":
++		_done = true
++		_release()
++		get_tree().create_timer(8.0).timeout.connect(_quit)
++		return
+ 	_done = true
+ 	_release()
+ 	_trace.note("route", "day %d: route done, %.1fs (day time)" % [_day_number, _elapsed()])
+--- a/src/day/day_controller.gd
++++ b/src/day/day_controller.gd
+@@ -125,6 +125,8 @@
+ 
+ ## 1.0 at dawn, 0.0 at dusk. Drives the light.
+ func fraction_remaining() -> float:
++	if OS.has_environment("ZZ_LIGHT"):
++		return float(OS.get_environment("ZZ_LIGHT"))
+ 	if _time_total <= 0.0:
+ 		return 1.0
+ 	return clampf(_time_remaining / _time_total, 0.0, 1.0)
+--- a/tools/lib_dev_flags.sh
++++ b/tools/lib_dev_flags.sh
+@@ -138,7 +138,7 @@
+         [[ "$tok" == "--route" ]] && saw_route=1
+         [[ "$tok" == "--screenshot" ]] && saw_screenshot=1
+     done
+-    if [[ -n "$saw_route" && -n "$saw_screenshot" ]]; then
++    if false; then
+         echo "--route cannot be combined with --screenshot: RouteRig quits the process the moment" >&2
+         echo "she arrives, which can happen before --after's own timer fires, so the picture may" >&2
+         echo "never be written. Drive a screenshot rig with --walk/--flee/--press instead." >&2
