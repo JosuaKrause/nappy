@@ -1,0 +1,35 @@
+The city's suites on a block of 10 tiles, nothing else changed (the Fable side's critique of plan-opus.md, option 1 of its question)
+(scratch export of main at 0f0df04a2; Tuning.BLOCK_SIZE 8 -> 10; streets of 6 as on main)
+command: tools/test.sh --serial test_generator test_blocks test_route_tree test_reachability_grid test_routes_lattice test_home_block test_tuning_fairness test_regions
+
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  quiet squares: 4 dressed, 3 asked again once requisitioned
+-- test_blocks.gd                         24452 ms
+-- test_generator.gd                     114164 ms
+-- test_home_block.gd                     39005 ms
+-- test_reachability_grid.gd              10070 ms
+[test_regions] junctions per region, one line per seed: ["seed 260917: [54, 41, 21, 26]", "seed 261054: [37, 37, 30, 38]", "seed 261191: [39, 37, 37, 29]", "seed 261328: [46, 30, 30, 36]", "seed 261465: [35, 36, 32, 38]", "seed 261602: [41, 49, 15, 36]"]
+[test_regions] over 36 sampled (seed, day) pairs: 729 walls, 459 doors; a calm-less region had a door on 6 of them (the tree crossing it, which the decree says wins)
+[test_regions] 14 alleys are crossings, doors and walls, over 6 maps
+[test_regions] reachable without the main road too, with the wall standing: 42 of 42
+-- test_regions.gd                       230382 ms
+-- test_route_tree.gd                     45564 ms
+-- test_routes_lattice.gd                  6523 ms
+-- test_tuning_fairness.gd                   41 ms
+
+FAIL  test_generator.gd: and a zone is still not a whole meter in one traverse (12.8s of 11.3s)
+FAIL  test_generator.gd: and neither size is filled by one traverse (1.2, 0.9)
+FAIL  test_generator.gd: a 2x1 calm zone costs about what the other two do per traverse of itself (0.9 laps, against 1.2 and 0.9)
+FAIL  test_home_block.gd: lot [P: (86, 86), S: (10, 8)]: no roof furniture on either seed
+FAIL  test_regions.gd: some alley's mouth body stood a tile deeper beside a main-road door (0 of 2400 mouths)
+1223187 checks, 5 failures
+PARTIAL RUN — only suites matching test_generator, test_blocks, test_route_tree, test_reachability_grid, test_routes_lattice, test_home_block, test_tuning_fairness, test_regions. Not a green build.
+exit 1
+
+Read: 1,223,187 checks, 5 failures.
+- three are the calm zone's one relation in test_generator.gd (_test_a_calm_zone_is_a_route_rather_than_a_lap), as on a block of 12: a zone of 2 by 2 blocks is crossed corner to corner in 12.8 s and fills the meter in 11.3 s.
+- one is her building's lot in test_home_block.gd: at 10 by 8 tiles with today's four wall rows her roof is four rows deep and takes roof furniture, which the check says it has none of.
+- one is a check in test_regions.gd that some case exists among its six maps (an alley's mouth beside a main road's door: 0 of 2400 mouths); nothing is broken by it, the sample has no such mouth on this lattice.
+- every other check of the eight suites holds.

@@ -1,0 +1,108 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MAP tiles=(248, 248) period=22
+SEED 4400 calm_areas=8 walk_tiles=[82, 82, 104, 104, 109, 109, 126, 173] home_to_nearest_calm=82
+SEED 4431 calm_areas=8 walk_tiles=[59, 77, 82, 103, 126, 131, 131, 153] home_to_nearest_calm=59
+SEED 4462 calm_areas=10 walk_tiles=[59, 82, 82, 82, 93, 104, 109, 126, 137, 143] home_to_nearest_calm=59
+SEED 4493 calm_areas=8 walk_tiles=[81, 82, 86, 87, 110, 126, 131, 148] home_to_nearest_calm=82
+SEED 4524 calm_areas=9 walk_tiles=[72, 82, 82, 87, 87, 104, 111, 131, 131] home_to_nearest_calm=77
+SEED 4555 calm_areas=8 walk_tiles=[72, 82, 87, 87, 104, 131, 131, 148] home_to_nearest_calm=73
+SEED 4586 calm_areas=9 walk_tiles=[65, 82, 87, 109, 121, 131, 148, 153, 177] home_to_nearest_calm=65
+SEED 4617 calm_areas=8 walk_tiles=[60, 60, 82, 87, 126, 131, 151, 151] home_to_nearest_calm=60
+SEED 4648 calm_areas=8 walk_tiles=[59, 82, 82, 109, 126, 127, 148, 177] home_to_nearest_calm=59
+SEED 4679 calm_areas=7 walk_tiles=[79, 82, 104, 109, 126, 126, 136] home_to_nearest_calm=82
+SEED 4710 calm_areas=10 walk_tiles=[60, 60, 65, 82, 107, 126, 126, 131, 152, 198] home_to_nearest_calm=60
+SEED 4741 calm_areas=8 walk_tiles=[82, 104, 106, 109, 126, 129, 152, 170] home_to_nearest_calm=82
+SEED 4772 calm_areas=7 walk_tiles=[82, 82, 87, 87, 104, 126, 135] home_to_nearest_calm=82
+SEED 4803 calm_areas=9 walk_tiles=[60, 81, 87, 104, 109, 131, 136, 153, 170] home_to_nearest_calm=60
+SEED 4834 calm_areas=8 walk_tiles=[65, 65, 82, 87, 104, 131, 170, 175] home_to_nearest_calm=65
+SEED 4865 calm_areas=9 walk_tiles=[60, 66, 87, 99, 104, 109, 111, 131, 160] home_to_nearest_calm=60
+SEED 4896 calm_areas=8 walk_tiles=[60, 82, 87, 104, 121, 131, 152, 193] home_to_nearest_calm=60
+SEED 4927 calm_areas=10 walk_tiles=[59, 99, 104, 109, 120, 126, 127, 136, 153, 170] home_to_nearest_calm=59
+SEED 4958 calm_areas=9 walk_tiles=[82, 82, 87, 92, 102, 126, 129, 131, 177] home_to_nearest_calm=82
+SEED 4989 calm_areas=10 walk_tiles=[82, 87, 87, 104, 109, 123, 126, 153, 160, 179] home_to_nearest_calm=82
+SEED 5020 calm_areas=9 walk_tiles=[87, 87, 88, 96, 104, 104, 115, 131, 136] home_to_nearest_calm=87
+SEED 5051 calm_areas=9 walk_tiles=[82, 87, 95, 104, 108, 131, 131, 136, 148] home_to_nearest_calm=82
+SEED 5082 calm_areas=11 walk_tiles=[60, 71, 87, 104, 104, 109, 126, 131, 133, 156, 198] home_to_nearest_calm=60
+SEED 5113 calm_areas=8 walk_tiles=[60, 81, 82, 113, 126, 128, 136, 153] home_to_nearest_calm=60
+SEED 5144 calm_areas=7 walk_tiles=[60, 60, 82, 99, 126, 126, 155] home_to_nearest_calm=60
+SEED 5175 calm_areas=8 walk_tiles=[82, 82, 87, 104, 104, 106, 126, 194] home_to_nearest_calm=82
+SEED 5206 calm_areas=10 walk_tiles=[76, 87, 99, 104, 108, 109, 123, 126, 131, 153] home_to_nearest_calm=76
+SEED 5237 calm_areas=8 walk_tiles=[65, 82, 87, 87, 104, 122, 131, 170] home_to_nearest_calm=65
+SEED 5268 calm_areas=8 walk_tiles=[60, 87, 87, 129, 130, 131, 142, 148] home_to_nearest_calm=60
+SEED 5299 calm_areas=9 walk_tiles=[59, 82, 82, 87, 109, 121, 131, 131, 152] home_to_nearest_calm=59
+SEED 5330 calm_areas=9 walk_tiles=[65, 82, 87, 104, 106, 114, 126, 131, 153] home_to_nearest_calm=65
+SEED 5361 calm_areas=9 walk_tiles=[65, 87, 104, 106, 126, 131, 132, 154, 178] home_to_nearest_calm=65
+SEED 5392 calm_areas=8 walk_tiles=[59, 76, 87, 119, 127, 131, 148, 157] home_to_nearest_calm=59
+SEED 5423 calm_areas=8 walk_tiles=[65, 81, 82, 82, 87, 109, 126, 176] home_to_nearest_calm=65
+SEED 5454 calm_areas=9 walk_tiles=[65, 82, 87, 93, 96, 104, 109, 126, 148] home_to_nearest_calm=65
+SEED 5485 calm_areas=9 walk_tiles=[59, 82, 96, 100, 109, 110, 126, 131, 148] home_to_nearest_calm=59
+SEED 5516 calm_areas=8 walk_tiles=[65, 82, 87, 104, 104, 131, 154, 195] home_to_nearest_calm=65
+SEED 5547 calm_areas=10 walk_tiles=[59, 82, 87, 104, 104, 131, 133, 155, 170, 173] home_to_nearest_calm=59
+SEED 5578 calm_areas=10 walk_tiles=[65, 72, 82, 87, 107, 126, 131, 132, 159, 170] home_to_nearest_calm=65
+SEED 5609 calm_areas=9 walk_tiles=[65, 82, 82, 87, 101, 109, 112, 126, 148] home_to_nearest_calm=65
+NEAREST median=65 min=59 max=87
+SECOND median=82 min=60 max=104
+LOT_DEPTH 2 405 of 6293
+LOT_DEPTH 3 23 of 6293
+LOT_DEPTH 4 611 of 6293
+LOT_DEPTH 5 45 of 6293
+LOT_DEPTH 6 327 of 6293
+LOT_DEPTH 7 23 of 6293
+LOT_DEPTH 8 211 of 6293
+LOT_DEPTH 9 28 of 6293
+LOT_DEPTH 10 235 of 6293
+LOT_DEPTH 11 7 of 6293
+LOT_DEPTH 12 462 of 6293
+LOT_DEPTH 13 5 of 6293
+LOT_DEPTH 14 42 of 6293
+LOT_DEPTH 15 6 of 6293
+LOT_DEPTH 16 3813 of 6293
+LOT_DEPTH 17 1 of 6293
+LOT_DEPTH 18 1 of 6293
+LOT_DEPTH 19 3 of 6293
+LOT_DEPTH 20 4 of 6293
+LOT_DEPTH 21 2 of 6293
+LOT_DEPTH 22 1 of 6293
+LOT_DEPTH 23 7 of 6293
+LOT_DEPTH 24 7 of 6293
+LOT_DEPTH 25 4 of 6293
+LOT_DEPTH 26 9 of 6293
+LOT_DEPTH 38 11 of 6293
+LOT_WIDTH 1 6 of 6293
+LOT_WIDTH 2 304 of 6293
+LOT_WIDTH 3 26 of 6293
+LOT_WIDTH 4 190 of 6293
+LOT_WIDTH 5 24 of 6293
+LOT_WIDTH 6 324 of 6293
+LOT_WIDTH 7 117 of 6293
+LOT_WIDTH 8 211 of 6293
+LOT_WIDTH 9 29 of 6293
+LOT_WIDTH 10 217 of 6293
+LOT_WIDTH 11 12 of 6293
+LOT_WIDTH 12 468 of 6293
+LOT_WIDTH 13 6 of 6293
+LOT_WIDTH 14 11 of 6293
+LOT_WIDTH 15 3 of 6293
+LOT_WIDTH 16 4168 of 6293
+LOT_WIDTH 17 2 of 6293
+LOT_WIDTH 18 5 of 6293
+LOT_WIDTH 19 2 of 6293
+LOT_WIDTH 20 4 of 6293
+LOT_WIDTH 21 9 of 6293
+LOT_WIDTH 22 10 of 6293
+LOT_WIDTH 23 4 of 6293
+LOT_WIDTH 24 5 of 6293
+LOT_WIDTH 25 6 of 6293
+LOT_WIDTH 26 8 of 6293
+LOT_WIDTH 27 4 of 6293
+LOT_WIDTH 28 1 of 6293
+LOT_WIDTH 29 1 of 6293
+LOT_WIDTH 30 4 of 6293
+LOT_WIDTH 31 1 of 6293
+LOT_WIDTH 38 111 of 6293
+-- opus_city_walks.gd                     37192 ms
+
+0 checks, 0 failures
+PARTIAL RUN — only suites matching probes/opus_city_walks.gd. Not a green build.

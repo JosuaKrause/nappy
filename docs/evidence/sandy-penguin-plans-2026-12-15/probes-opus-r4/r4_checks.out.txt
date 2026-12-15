@@ -1,0 +1,31 @@
+1. running less walking through the middle, in points (over 0: running costs more, as the suite holds)
+   fall 6.0 today; fall 5.1 with the row kept; fall 5.1 with the 14 rows' mean x0.8 and radius x4/3
+   alley_mouse        mean  15.7      8.2     7.0       -
+   dog_walker         mean  24.7      5.1     3.0       -
+   cafe_tables        mean  10.4     12.1    10.8       -
+   loose_dog          mean  28.8      1.2    -1.6       -
+   schoolchildren     mean  18.3     13.4    11.0       -
+   market_stall       mean  12.1     11.0     9.8       -
+   cyclist            mean  14.2     13.7    11.9       -
+   food_cart          mean   8.1      8.1     7.3       -
+   curfew_announce    mean  22.1     15.4    11.3    27.3
+   car_accident       mean  37.5     -7.4    -9.3       -
+   neighbor           mean   0.0     11.6    10.9       -
+   basement_steam     mean  18.9      9.5     7.7       -
+   a row is cheaper to run through where its mean emission is over 29.6 at a fall of 6.0, 27.6 at 5.1
+2. the cyclist's full pass: 16.0 at 6.0, 17.8 at 5.1
+3. the telegraph owed, with the moving field's stretch and the double of a deadly core
+   homeless_yeller     1.91 s ->  2.54 s   forward reach  223 ->  298 px
+   busker              1.58 s ->  2.10 s   forward reach  190 ->  253 px
+   fire_truck          5.96 s ->  7.95 s   forward reach  548 ->  731 px
+   leaf_blower         1.58 s ->  2.10 s   forward reach  190 ->  253 px
+   ice_cream_van       2.09 s ->  2.78 s   forward reach  240 ->  320 px
+   reversing_lorry     2.80 s ->  4.07 s   forward reach  175 ->  233 px  (x2, deadly core)
+   police_patrol       1.80 s ->  2.40 s   forward reach  217 ->  290 px
+   loudspeaker         1.79 s ->  2.39 s   forward reach  210 ->  280 px
+   curfew_announce     1.79 s ->  2.39 s   forward reach  210 ->  280 px
+   abduction           3.67 s ->  4.90 s   forward reach  338 ->  450 px
+   night_raid          2.83 s ->  3.77 s   forward reach  330 ->  440 px
+   military_convoy     4.29 s ->  5.72 s   forward reach  395 ->  526 px
+   protest             2.50 s ->  3.33 s   forward reach  269 ->  359 px
+   firefight           6.30 s ->  9.01 s   forward reach  374 ->  499 px  (x2, deadly core)

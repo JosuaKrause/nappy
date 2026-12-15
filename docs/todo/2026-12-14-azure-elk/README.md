@@ -6,7 +6,7 @@ priority: now
 
 **Read as:** when the city is drawn bigger around the people, the timings and the reach of noise grow with it, so that play keeps its proportions. "etc" takes in the other numbers the city's size sets. (The assistant's reading, not the player's words.)
 
-**Context.** The words answer the report that some first-day timings break on blocks 12 tiles long, the example being that crossing a calm area would fill her calm meter in a single walk. The bigger city is the entry sandy-penguin (the city drawn and modelled at people's scale), whose design lists the numbers and their factors; this entry holds the player's words on them and closes with the pull request that scales the last of them. There is no `after:` line, since it is built with that entry and not behind it.
+**Context.** The words answer the report that some first-day timings break on blocks 12 tiles long, the example being that crossing a calm area would fill her calm meter in a single walk. The bigger city is the entry sandy-penguin (the city drawn and modelled at people's scale), whose signed plan lists the numbers, their factors and the pull request each moves in (`docs/todo/2026-12-14-sandy-penguin/plan.md`, sections 4 and 5) and asks the player how far noise carries (`noise-on-longer-blocks`); this entry holds the player's words on them and closes with the pull request that scales the last of them. There is no `after:` line, since it is built with that entry and not behind it.
 
 **Items.**
 1. [every-number-the-citys-size-sets.md](every-number-the-citys-size-sets.md).

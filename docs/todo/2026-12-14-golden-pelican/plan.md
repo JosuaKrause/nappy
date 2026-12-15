@@ -12,19 +12,22 @@ decided that the whole city is drawn bigger around real-size people and vehicles
 Blender: "option 1 -- the shops were also always too small. let's redraw everything there to fit
 -- and by redraw I mean model in blender. that way we can do the shops properly and get the correct
 water tower shadows etc etc" (inbox #2348 in woolly-elk), where option 1 was the city drawn bigger,
-doors as tall as a person, against only a finer grid. So this plan's widths in px and its pull
-requests G to K wait on the entry sandy-penguin, the city drawn and modelled at people's scale,
-whose design redoes them at the city's new scale. What does not depend on the scale stands, A to
-F: the street layout as one object (the lattice), streets of odd width, the route search's cells
-as the lattice's bands, lanes and turns of any width, what spans a street placed by band, and the
-horn timed from the car's nose.
+doors as tall as a person, against only a finer grid. The signed plan of that work is
+`docs/todo/2026-12-14-sandy-penguin/plan.md` (the entry sandy-penguin, the city drawn and modelled
+at people's scale); its section 11 names every line of this plan it replaces, and its section 5 the
+order in which G to K are built with it. What does not depend on the scale stands, A to F: the
+street layout as one object (the lattice), streets of odd width, the route search's cells as the
+lattice's bands, lanes and turns of any width, what spans a street placed by band, and the horn
+timed from the car's nose.
 
 **Changed after the signature, by the fixer of the pull request's review**, so signed by neither
 planner and criticized by neither, each open to the player's overturn: a parked vehicle on the
 tile beside a junction stands where it is placed, as today (4.2), in place of the signed rule that
 offered it no tile near a box; the hard seal's wreck row (5.2); the repair van's work site wholly
 on the sidewalk (5.2, the player's later word); the turn's least radius taken from the lattice
-(3.4); and the note on the city's new scale above. The plan as both planners signed it is
+(3.4); the note on the city's new scale above; and that the truck backing into a building stands
+only on streets running up the screen (4.2, 5.2 and 11), found by a later review. The plan as both
+planners signed it is
 `docs/evidence/golden-pelican-plans-2026-12-15/joint-plan.md`.
 
 Words: a **street running across** runs east to west on the screen, a **street running up** north
@@ -230,9 +233,9 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
   front: its field stays where it is today, on the sidewalk 48 from the curb.
 - **`EventDef.validate()`** asks, for a footprint body under a lethal core, her nearest approach
   (the body's smallest half-extent plus her 14) and not the half diagonal. Every other row keeps
-  `solid_reach()`. The one such row is the truck backing in (core 46): 24.7 + 14 = 38.7 on a street
-  running across and 15.9 + 14 = 29.9 on one running up, both under 46, so touching it still ends
-  the day. The riot van has no lethal core.
+  `solid_reach()`. The one such row is the truck backing in (core 46): 15.9 + 14 = 29.9 on a street
+  running up, the only kind it stands on, under 46, so touching it still ends the day. The riot van
+  has no lethal core.
 - **The dawn's readers** (`OneSidewalkOpenRule`, `RouteGroundRule`, `MainRoadOpenRule`,
   `RuledRoadblockGround`, `SealPlanner`, `EventScheduler.blocked_by()`, the café branch's
   `SharedGroundRule`) ask the plan how far its body is from a point. The plan answers from the
@@ -290,7 +293,7 @@ reaches over the curb or into the house.
 | Repair van with its hole | disc 48: -8 / 24 | van at the curb, its work site beside it toward the house: 0 / 11.7 | van at the curb, its work site behind it: 0 / 13.8 |
 | Riot van | disc 88: -12 / -12 | by its measure (5.3) | at the curb |
 | Moving van | band 48: -8 / 24 | by its measure (5.3) | at the curb |
-| Truck backing in (on the pick of section 11) | disc 56 at the house: 20 / -12 | nose at the curb, 7 px in the building's front: 0 / 0 | nose at the curb, 47 px in the building's front: 0 / 0 |
+| Truck backing in (on the pick of section 11) | disc 56 at the house: 20 / -12 | it stands on no such street | nose at the curb, 47 px in the building's front: 0 / 0 |
 | A soft seal's pair of vans | two delivery vans | as the delivery van | as the delivery van |
 | Skip | disc 44 at the curb: -6 / 26 | unchanged | unchanged |
 | Scaffolding, roadworks, checkpoint hut and post, impact crater | 64 across: 0 / 0 | unchanged | unchanged |
@@ -484,19 +487,20 @@ placement (4.2).
   - **Your word on this truck**: "the backing out lorry does not connect to the building making it
     hard to visually read", finding 15 of the playtest (PLAYTEST-07), which is why it stands with
     its back in the wall.
-  - **At real size** it is 110 px long. Across a sidewalk on a street running across the screen it
-    shows 71 px, 7 more than the sidewalk. On a street running up it shows all 110, 47 more.
-  - **Option 1, nose at the curb, the rest inside the building's front, on every street.** Today's
+  - **Where it stands:** only on streets running up the screen, today as at real size, since it asks
+    for a house wall to its east or west.
+  - **At real size** it is 110 px long, 47 more than the sidewalk.
+  - **Option 1, nose at the curb, the rest inside the building's front.** Today's
     stance at real size: it stands where it does today, shuts its sidewalk and touches no lane.
-    - On a street running up 47 px of it are inside a wall that has no gate drawn (today about 12
+    - 47 px of it are inside a wall that has no gate drawn (today about 12
       are), which bears on how it reads against the building (PLAYTEST-07, finding 15).
-    - Touching it ends the day earlier: she is stopped 16 px before she touches it on a street
-      running up and 7 px before on one running across, against 4 px today, since its deadly core
+    - Touching it ends the day earlier: she is stopped 16 px before she touches it, against
+      4 px today, since its deadly core
       keeps its place and size while the truck's side moves.
-  - **Option 2, across the sidewalk, only on streets running across the screen.** 7 px are inside
-    the building's front, as today, so the picture stays as it is. It stands on half the streets it
-    does today, which changes where a thing is placed.
-  - **Option 3, tail at the wall, nose in the road.** On a street running up it stands over the
+  - **Option 2, across the sidewalk, only on streets running across the screen.** There it shows 71 px
+    and 7 of them are inside the building's front. It keeps none of the places it has today, since none
+    is on such a street, so it would need new ones, which changes where a thing is placed.
+  - **Option 3, tail at the wall, nose in the road.** It stands over the
     near lane, and that lane has no cars from one junction to the next.
   - **Option 4, along the street like every other parked vehicle.** No lane and no wall is touched;
     it is no longer a truck backing in, and no longer meets the building at all (PLAYTEST-07, finding 15).
@@ -522,8 +526,8 @@ placement (4.2).
 - a hard seal's wreck on a street running up lies along its street, since across it it is longer
   than the sidewalk (K, 5.2);
 - a van that stands in the middle of its sidewalk makes its noise from there (I);
-- the truck backing in ends the day 7 px before she touches its side on a street running across and
-  16 px before on one running up, where today it is 4, since its deadly core keeps its place and
+- the truck backing in ends the day 16 px before she touches its side, where today it is 4, since
+  its deadly core keeps its place and
   its size while the truck's side changes (I);
 - the main road is quieter on its sidewalks until the noise pass.
 
