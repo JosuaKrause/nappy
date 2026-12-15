@@ -12,7 +12,7 @@ const BASE_SEED := 61030
 func run(t: TestRunner) -> void:
 	var maps: Array[CityMap] = []
 	for i in SEEDS:
-		maps.append(CityGenerator.generate(BASE_SEED + i * 17))
+		maps.append(CityGenerator.generate(BASE_SEED + i * 17, Lattices.game()))
 	_test_the_mask_table(t)
 	_test_the_grid_agrees_with_walk_field(t, maps)
 	_test_every_walkable_tile_has_a_node(t, maps)
@@ -227,6 +227,6 @@ func _test_a_flood_taken_a_step_at_a_time_holds_what_a_whole_flood_does(t: TestR
 
 ## A map of `size` whose every tile is `type`.
 func _map_of(size: Vector2i, type: GameEnums.TileType) -> CityMap:
-	var map := CityMap.new(size)
+	var map := CityMap.new(Lattices.game(), size)
 	map.fill_rect(Rect2i(Vector2i.ZERO, size), type)
 	return map

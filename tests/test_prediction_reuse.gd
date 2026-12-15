@@ -489,7 +489,7 @@ func _test_crowd_mutations(t: TestRunner) -> void:
 			# the way the crowd's tick walks it in: seen ahead, joined and waited at.
 			var walker := source.lane().strategy()
 			walker.forget_the_detour()
-			var hut := WalkerDoorHold.new()
+			var hut := WalkerDoorHold.new(Lattices.game())
 			hut.stand_at(source.position)
 			source.lane().see_a_door_ahead(hut, 0.0)
 			walker.advance_the_door_hold(0.0)
@@ -500,8 +500,8 @@ func _test_crowd_mutations(t: TestRunner) -> void:
 			walker.advance_the_door_hold(0.0)
 			_crowd_parity(t, source, at, "crowd door release")
 		# An about-face, the half turn of 16px radius between the two lanes of one carriageway.
-		var turn := CarTurn.about_face(false, 1.0, 0, CrowdLanes.road_lane(false, 1.0), 0.0, 0.0,
-				CrowdLanes.road_lane(false, -1.0), Vector2i(-1, -1))
+		var turn := CarTurn.about_face(Lattices.game(), false, 1.0, 0, CrowdLanes.road_lane(Lattices.across(), 1.0), 0.0, 0.0,
+				CrowdLanes.road_lane(Lattices.across(), -1.0), Vector2i(-1, -1))
 		source.take_the_turn(turn, 0.0)
 		for distance: float in [0.0, 3.0, 9.0, 15.0]:
 			turn.travel_on(distance - turn.distance_travelled())

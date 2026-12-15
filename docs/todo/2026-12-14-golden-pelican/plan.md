@@ -15,7 +15,7 @@ water tower shadows etc etc" (inbox #2348 in woolly-elk), where option 1 was the
 doors as tall as a person, against only a finer grid. The signed plan of that work is
 `docs/todo/2026-12-14-sandy-penguin/plan.md` (the entry sandy-penguin, the city drawn and modelled
 at people's scale); its section 11 names every line of this plan it replaces, and its section 5 the
-order in which G to K are built with it. What does not depend on the scale stands, A to F: the
+order in which G to K are built with it. What does not depend on the scale stands, B to F: the
 street layout as one object (the lattice), streets of odd width, the route search's cells as the
 lattice's bands, lanes and turns of any width, what spans a street placed by band, and the horn
 timed from the car's nose.
@@ -26,7 +26,10 @@ tile beside a junction stands where it is placed, as today (4.2), in place of th
 offered it no tile near a box; the hard seal's wreck row (5.2); the repair van's work site wholly
 on the sidewalk (5.2, the player's later word); the turn's least radius taken from the lattice
 (3.4); the note on the city's new scale above; and that the truck backing into a building stands
-only on streets running up the screen (4.2, 5.2 and 11), found by a later review. The plan as both
+only on streets running up the screen (4.2, 5.2 and 11), found by a later review; and that an
+alley starts on the boundary of a route cell and not on an even tile of the map, with C built
+before B (3.2, 8), since the signed rule was for cells counted from the map's corner and 3.2 does
+away with those. The plan as both
 planners signed it is
 `docs/evidence/golden-pelican-plans-2026-12-15/joint-plan.md`.
 
@@ -39,8 +42,8 @@ tires). She needs **28** px to pass (twice `Tuning.PLAYER_BODY_RADIUS`, 14).
 - **Streets running up the screen are 7 tiles** (sidewalk 2, road 3, sidewalk 2); streets running
   across stay 6. Tiles stay 32 px. The map is 172 by 160 tiles, a junction box 7 by 6.
 - **One object owns the lattice's arithmetic** (`StreetLattice`), handed to the map and to every
-  caller with no map. `Tuning.STREET_WIDTH` is deleted, so every reader says which direction it means
-  or fails to parse. A lattice of 7 and 6 exists as a test fixture from the first pull request.
+  caller with no map. A reader says which direction it means.
+  A lattice of 7 and 6 is a test fixture (`tests/lattices.gd`).
 - **A vehicle's ground comes from its model**, in one generated table, and is worked out in the
   unshortened ground: the camera shows ground running away from it at 0.643 of its length, so the
   crowd's car stands on 88.5 by 30.1 heading across and on 46.7 by 56.9 heading up.
@@ -49,7 +52,7 @@ tires). She needs **28** px to pass (twice `Tuning.PLAYER_BODY_RADIUS`, 14).
   both kinds of street and fails a gap of 28.
 - **The fairness numbers that move**: the horn is timed from the car's nose, 1.6 s on a road of 64
   and 2.2 s on a road of 96. The amber stays 2.0 s. No noise number moves.
-- **Eleven pull requests**, A to K. A to E change nothing she sees but D's turns, each drawn as the
+- **The pull requests are B to K.** B to E change nothing she sees but D's turns, each drawn as the
   screen's image of a circle on the ground; F moves when a horn starts; G is the wider streets; H to
   K bring the vehicles to real size. Saved runs are dropped once, at G.
 
@@ -73,29 +76,25 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 
 ### 3.1 The lattice
 
-- **`StreetLattice`** (data layer, numbers and arithmetic, names no map) is built from four numbers
-  in `Tuning`: `BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2 (3 after
-  pull request G). It hands out a **section** per direction: the street's width, its two sidewalk
-  bands, its road band, each lane's line and width, the curbs, the yellow line.
-- It answers the period per axis (15 tiles across the map, 14 down it), the map's size, a block's
+The lattice is one object in the game; the record golden-pelican-busy-rabbit says how it was built.
+
+- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from four
+  numbers in `Tuning`: `BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2 (3 after
+  pull request G). It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
+  bands, its road band, the lanes, the curbs.
+- It answers the period per axis (15 tiles across the map, 14 down it, after G), the map's size, a block's
   rect, a junction box's rect, and for a coordinate which street it is in and where across it.
-- `CityMap` is built with one and answers `lattice()`. Statics with no map (`CarTurn`, `CrowdLanes`,
-  `JunctionBoxes`, `GiveWay`) are handed it. The composition root makes the game's from `Tuning`.
-- `Tuning.STREET_WIDTH`, `Tuning.carriageway_width()` and the direction-less statics on `CityMap`
-  (`period()`, `corridor_offset()`, `junction_index()`, `is_road_offset()` and the rest) are deleted
-  in the same pull request that moves their readers, in `src/` and `tests/` together. No old name is
-  kept for the tests. `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the
-  four numbers outside the lattice's file.
+- `CityMap` is built with one and answers `lattice()`. What has no map is handed it. The composition root makes the
+  game's from `Tuning`; a test takes one from `tests/lattices.gd`, the game's or one with two widths.
+- `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the four numbers outside the lattice's file.
 - **Readers with no street** take one of three rules:
-  - asked of a known street, it takes that street's width (`RoadClosure.width()`, `SealPlanner`,
-    `Corridor`, `GiveWay`, `Crowd._can_clear_the_box()`, the signal heads, `CityEdge`, the rest of
-    `docs/evidence/golden-pelican-plans-2026-12-15/design.md` 3.2, first row);
+  - asked of a known street, it takes that street's width;
   - a fairness promise takes the street that binds: the wider for a lead or a look-ahead
-    (`EventDef.ahead_of_player_lead()`, `LaneMover.LOOKAHEAD`, `EventDirector.CROSSING_REACH_TILES`,
-    `PendingWarning`'s two reaches), the narrower for a bound a reach stays under
-    (`EventDef.WAY_ACROSS_REACH_BOUND`);
+    (`EventDef.ahead_of_player_lead()`, `LaneMover.lookahead()`, `PendingWarning`'s two reaches), the narrower for a
+    bound a reach stays under (`EventDef.is_heard_at_the_far_column()`); a distance said in blocks and streets follows
+    the lattice too (where a task is put from its mark, `MarkReach`; a leg of a walk-on; the trees' pits);
   - a number about how something feels keeps today's value and is listed for the noise pass
-    (`SeenThings.ON_HER_STREET_PX`, `RouteLine.OFF_THE_LINE_PX`, `Tuning.EVENT_DRAW_AHEAD`).
+    (`SeenThings.ON_HER_STREET_PX` 160 px, `RouteLine.OFF_THE_LINE_PX` 192 px).
 
 ### 3.2 An odd street: the route search and the generator
 
@@ -104,8 +103,10 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
   straddles sidewalk and road, which `RouteTree` rests on. Both sides' probes agree: with two-tile
   cells on streets of 7, `tests/test_route_tree.gd` fails (`docs/evidence/golden-pelican-plans-2026-12-15/probes-fable/route_tree_at_7.out.txt` holds the count). `RouteCells` (model layer)
   answers `cell_of(tile)` and `rect_of(cell)`; `ReachabilityGrid.CELL` is deleted.
-- **An alley starts on an even tile of the map**, not an even offset from its lot (601 failures in
-  the Opus probe), and **a monument's footing stands within half a tile of its square's middle**
+- **An alley starts on the boundary of a route cell**, so that it is one cell wide, which is its
+  reason (`CityGenerator._alley_rect()`). With cells counted in twos from the map's corner that was
+  an even tile of the map (601 failures in the Opus probe); with cells that are the lattice's bands
+  it is an even offset from its block's edge. And **a monument's footing stands within half a tile of its square's middle**
   (16), since a square of two blocks and a street running up is 23 tiles wide.
 
 ### 3.3 Junctions, signals, the amber
@@ -362,7 +363,7 @@ direction with real sidewalk tiles:
   converts every authored tile and pixel from one lattice to the other (a block or a street and an
   offset in it; a road position lane line to lane line), then `tools/scene-draft.sh` redrafts the
   drafted fields.
-- **Tests that pin today's widths** move to the lattice in A. At G a test that names a tile of a
+- **Tests that pin today's widths** ask the lattice. At G a test that names a tile of a
   seeded city is re-pinned from the city. None asserts what a setting is.
 - **Numbers that move**, each with `docs/COSTS.md` regenerated in its commit: the horn by road
   width and its watch (F), a car's body numbers (H), the vehicles' bodies (I, J, K).
@@ -376,7 +377,7 @@ direction with real sidewalk tiles:
   - a parked van's field moves with it across its sidewalk, 16 px on a street running across and 9
     on one running up (4.2);
   - the café's field stops short of the far half of a wide road; a wide street has one more road
-    tile of the road's decay; the third row of 3.1's rules.
+    tile of the road's decay; the third of the rules for readers with no street (3.1).
 - **The noise floor is measured before the flip.** Once the lanes are the lattice's (D), the floor
   checks of `tests/crowd_rig.gd` and the traffic's measurements run on the 7-and-6 fixture. If a
   relation fails there, or the stopped share rises at H, the measurement goes to the player and
@@ -384,14 +385,18 @@ direction with real sidewalk tiles:
 
 ## 8. The order of pull requests
 
-A to E are each tested on the 7-and-6 fixture as well as on the game's lattice.
+B to E are each tested on the 7-and-6 fixture as well as on the game's lattice. **C is built before B**, since B's rule
+for an alley asks C's cells. What failed on a wider street while the lattice was built is section 14, with the step that takes each.
+**Before the streets get two widths, every pick of a street's direction under `src/` is tried the wrong way round**, in a pull
+request of its own that changes tests only and may run beside C: a script swaps the direction at one pick at a time, and a pick
+no test notices gets a check or goes to the step that rebuilds it (the rethink on #2377). The letters are the signed plan's, whose
+A was the lattice as one object (section 3.1).
 
 | | Mechanism | She sees after it | Stays at today's size | Meets |
 |---|---|---|---|---|
-| A | **The lattice is one object.** `StreetLattice` and its sections; every reader in `src/` and `tests/`; the three rules; the check | nothing | everything | every branch that touches `src/`, mechanically. Parked-along, café tables and parents go in before it; men out of vehicles is rebased after |
 | B | **The generator on an odd lattice.** The alley's tile, the footing's place | nothing | everything | none |
 | C | **The route search's cells are the lattice's bands.** `RouteCells`; the grid's flood check and the route tree's suite on both lattices | nothing | everything | none |
-| D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by `ROAD_OFFSETS`) |
+| D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
 | G | **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224, recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
@@ -407,11 +412,10 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 
 | Branch | Where it meets the plan |
 |---|---|
-| feature-parked-along-the-street (gentle-plover) | in before A; D changes how `way_beside()` names a lane; I replaces "the body stays its own shape" with the footprint |
+| What gentle-plover parks along the street | D changes how `way_beside()` names a lane; I replaces "the body stays its own shape" with the footprint |
 | feature-taxis-in-the-traffic | in before H, which renders its model at 1.9 |
-| feature-gentle-squirrel-cafe-ground | in before A; in I its `SharedGroundRule` asks the plan like the other readers |
-| #2311 parents (feature-golden-magpie-parents) | in before A; her 28 is unchanged |
-| #2341 men out of vehicles | rebased after A; its doors read the van's footprint; judged after J |
+| The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
+| #2341 men out of vehicles | merged with main after the lattice; its doors read the van's footprint; judged after J |
 | #2342 crash (art-crash-with-people-arguing) | rendered for 192 and 224; installed by K |
 | #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed at 1.9 with or after I. #2316 needs its render with the hole behind |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |
@@ -557,3 +561,46 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
   and `CarStrategy`. It is briefed with `references/lanes-and-junctions.md` and
   `references/turns.md` read whole, and reviewed against the count of overlapping cars the record
   round-plover measures.
+
+## 14. What a run on the wider street showed
+
+Measured while the lattice was built (the pull request #2377). The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what that pull request touched, until the time was up. 120 pass. The 50 that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
+
+| Suite | Why it fails on three tiles | Step |
+|---|---|---|
+| `test_generator` | alleys start on an odd tile; a square 23 tiles wide has no middle for a footing of two | B |
+| `test_route_tree`, `test_tutorial_route` | a route cell is two tiles square and no longer lines up with a street seven wide: a cell lies half on the road, and a route to a park finds no last cell beside it | C |
+| `test_seals` | the last cell of a route lies half under a seal's body (C); on day 2, in the cities of seeds 71808, 71899 and 71990, a seal stands on the tutorial walk: no way along it was found on cells that no longer fit its streets, so the tree does not grow the walk's own branch, and streets of the walk that no route runs along are sealed (C); the one-tree street's tree is at a written tile (G); one route's junction closed by a man shouting, not traced | C, G |
+| `test_turns` | from a street running across, the turn over the far lane comes out as a turn round: the car drives back the way it came | D |
+| `test_way_on` | box edges written for a street of six (G); a car swerves round a body by one tile, which is the middle tile of three and not the other lane, and a closure over the two lanes leaves that tile open (D) | D, G |
+| `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | E |
+| `test_regions` | the bodies across a street come out at four on 224 px, where the wall and the door count three, so the road's and the sidewalks' are mixed up | E |
+| `test_checkpoints` | the boom's arm is 90 px and the road 96; the huts stand off the sidewalks | E |
+| `test_events_catalogue` | one roadblock reach, from the widest street, also on the street of six: it leaves 48 of the far sidewalk's 64 px, and its picture is wider than its tile clears | E |
+| `test_police_car` | the patrol's horn warns 1.6 s before it reaches her and the wider road takes 2.1 s to walk off | F |
+| `test_crowd_streets` | the amber clears 260 px of a 276 px junction | F |
+| `test_street_lattice`, `test_ruled_roadblock_ground` | hold the game's own numbers of today, written out (a street of 6, a period of 14, a map of 160 tiles, a roadblock's 64 px) | G |
+| `test_main`, `test_crowd_field`, `test_walk_field`, `test_crowd_coverage`, `test_city_map`, `test_recipe_city_builder`, `test_recipe_city_context`, `test_recipe_city_drawing`, `test_resistance_recipe_task`, `test_scene_recipe_draft`, `test_scene_recipe_install`, `test_scene_recipe_runtime` | a checked-in scene recipe names tiles of a city 160 tiles wide, and is refused | G |
+| `test_calm_areas`, `test_event_director`, `test_far_sidewalk`, `test_her_place`, `test_hint_watchers`, `test_one_sidewalk_open_rule`, `test_pursuer_on_foot`, `test_route_line_ground`, `test_route_rules`, `test_ruled_location_ground`, `test_seen_things`, `test_street_invalidation`, `test_way_back` | a tile, column or distance written for a street of six: she, a body or a lane stands in a junction box, or short of the far sidewalk | G |
+| `test_resistance_reach_narrow` | its two alleys are picked to lie far from every mast, and on the wider map a mast falls 389 px from one | G |
+| `test_city_buildings` | the seeds whose roofs and walls it names make other cities | G |
+| `test_event_manager_units` | no unit of three rows far from her door on the one day it draws: the seed makes another city | G |
+| `test_events_scheduler` | the scar stands where no route runs: the route to the clean park takes another street in its one drawn city | C, then G |
+| `test_events_placement` | a junction at the end of a street whose route leaves before it: the suite asks every junction the tree names, the game keeps only those a route cell stands in | C, then G |
+| `test_route_rig` | the walk of a pinned seed is another walk (G); that "calm" answers the nearest tile, 66 steps against 48, not traced | G |
+| `test_day13_guard` | a roadblock's reach is 16 px longer, so the ring its guard may stand in past the view the case sets is 93 px deep and not 109; why no place in it passes is not traced | not traced |
+| `test_crowd_closures_c` | 2 cars come in by the axis it watches, it wants more than 5 | not traced |
+| `test_sent_rows_keep_to_the_road` | no patrol is seen leaving for over 6 s at its sampled places | not traced |
+| `test_remembered_park` | one of its 12 cities: walking the route past the spoiled park costs 25 points where it should cost none | not traced |
+| `test_resistance_sent_places` | one seed's day 11: the mast the task moved to has no way from home over drawn ground | not traced |
+
+**Numbers of the game that are wrong on the wider street**, found by that run and left to their steps:
+
+- `WayOn._swerves_on()`: the other lane is one tile beside (D).
+- `CarTurn`, the turn over the far lane from a street running across: the arc ends as a turn round (D).
+- `RegionPlanner.door_positions()` and the wall: bodies 64 px apart across the street, counted as three (E).
+- The boom's arm, 90 px (E), and the roadblock's one reach for both streets, `EventCatalogue.roadblock_reach()` (E).
+- The 96 px bodies of the seals and the crash, half a street of six (E).
+- The horn, `Tuning.CAR_HORN_TIME` (1.6 s) and `Crowd.CAR_HORN_SIGHT` (296 px), each one number for roads of every width, and the amber, `Tuning.SIGNAL_AMBER_SECONDS` (2 s) (F).
+
+**Not run on the wider street**: 101 more suites that make or lay a city, when the time was up, among them the finales, the full runs, `test_balance`, `test_meters`, `test_interior`, `test_closure_planner`, `test_street_network`, `test_route_building`, `test_routes_closures_a` to `_c` and `test_resistance_arrow`. The 138 that name no city, lattice or street were left out on purpose.

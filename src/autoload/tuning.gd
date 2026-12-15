@@ -197,11 +197,20 @@ const HEAT_HUNTS_SPEED := 130.0
 # --------------------------------------------------------------------- city ---
 
 const TILE_SIZE := 32
+# **The four numbers the city's streets are laid out by**, and `StreetLattice` is the one reader of
+# them (`StreetLattice.of_the_game()`, `tools/check_lattice_readers.py`): everything else asks the
+# lattice it is handed, so a street's width is asked of the street.
+
+## A block's side, in tiles.
 const BLOCK_SIZE := 8
-## Sidewalk(2) | road(2) | sidewalk(2). A 1-tile sidewalk left only 2px of clearance for
-## the rig, which made walking a street feel like threading a needle.
-const STREET_WIDTH := 6
+## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
+## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
+## needle.
 const SIDEWALK_WIDTH := 2
+## How wide the road of a street running across the screen is, in tiles.
+const ROAD_TILES_ACROSS := 2
+## How wide the road of a street running up the screen is, in tiles.
+const ROAD_TILES_UP := 2
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##
@@ -234,7 +243,7 @@ const CITY_BLOCKS := Vector2i(11, 11)
 # *which kind*, and that is the trade this game is made of.
 #
 # The lattice itself does not move. Every corridor is still `sidewalk | road | sidewalk` and the
-# layout maths is still a modulo — see the note on `STREET_WIDTH`.
+# layout maths is still a modulo — see `StreetSection.offset_at()`.
 
 ## How long a precinct is, in blocks. **Three, with an end you can see, because a precinct has to
 ## be a place rather than a kind of street.** A whole corridor of it is not a precinct — a kind of
@@ -296,7 +305,7 @@ const MAX_CALM_BLOCKS := 7
 # balance problem and no balance pass removes it.
 #
 # A square zone is 2x2 blocks with the streets between them absorbed, so it is
-# `2 * BLOCK_SIZE + STREET_WIDTH` = 22 tiles square — 704px, against a block's 256 — and a stretch
+# two blocks and a street, 22 tiles, square — 704px, against a block's 256 — and a stretch
 # of calm becomes a traverse of somewhere with sides to it. See docs/CITY.md, "Calm zones".
 
 ## Blocks per side of the **square** calm zone, which is the size every rate here is pitched
@@ -680,7 +689,7 @@ const CAR_JUNCTION_SIGHT := 200.0
 ## turning car is still a lethal one and a junction is not a safe place to stand.
 ##
 ## **A car does not always reach it.** The approach eases from the moment the car knows it is
-## turning, at `CarStrategy.CAR_ZEBRA_APPROACH_BRAKE`, and what it knows is bounded by `CrowdAgent.LOOKAHEAD` —
+## turning, at `CarStrategy.CAR_ZEBRA_APPROACH_BRAKE`, and what it knows is bounded by `LaneMover.lookahead()` —
 ## about a hundred pixels of warning at an ordinary closure, which from cruise leaves it entering
 ## the arc at around 130px/s and still braking. Lengthening the lookahead would buy the rest, and
 ## would also move which junction a car turns at, which is a route decision rather than a turn.
@@ -702,20 +711,6 @@ const EVENT_STREAM_RADIUS := 900.0
 ## And how far past it an event has to get before it is taken away again, so an event on the
 ## boundary does not flicker in and out as the player paces.
 const EVENT_STREAM_HYSTERESIS := 260.0
-## **How far beyond the stream radius a unit of the day's locations draws** (a street, a
-## junction box, an alley, a park or a square; `UnitDraw`): one period of the lattice, 448px. A
-## unit is wanted once any part of it is within `EVENT_STREAM_RADIUS` plus this of her, and drawn a
-## unit a tick (`EventsAhead.draw_what_comes_near()`), so a draw is paid for well before the
-## streaming looks there. It is also how far round its place a placement made from her walk
-## draws the units first (`EventsAhead.draw_the_ground_round()`; round every eighth tile of the way
-## from home too, for a place the resistance sends her to beyond the ground already drawn round
-## her, `WayConfirmation`): wider than the widest reach a placement rule asks (a lethal field of
-## 270px), so no unit drawn later can conflict with what was sited there.
-## The same distance is how far beyond that band a draw is worked out ahead of its turn
-## (`EventsAhead.WORK_AHEAD`), so changing it moves the band and the work ahead together.
-## It changes when a draw is paid, never what a day holds: every unit draws the same whatever order
-## the units are drawn in.
-const EVENT_DRAW_AHEAD := float((BLOCK_SIZE + STREET_WIDTH) * TILE_SIZE)
 
 ## Far enough from the player that nothing there can be seen, which is what *nothing vanishes while
 ## you are looking at it* is measured against.
@@ -1058,30 +1053,27 @@ func validate_pursuit(id: String, speed: float, chase_time: float, inner: float,
 		return false
 	return true
 
-## The carriageway, in px — the width the player has to clear when a horn goes.
-func carriageway_width() -> float:
-	return (STREET_WIDTH - SIDEWALK_WIDTH * 2) * float(TILE_SIZE)
-
 ## How long a car takes to get from one junction to the next at a middling cruise. The unit the
-## whole signal cycle is built out of; see `SIGNAL_PROGRESSION_BLOCKS`.
-func signal_travel_seconds() -> float:
-	return (BLOCK_SIZE + STREET_WIDTH) * float(TILE_SIZE) \
-			/ ((CAR_SPEED.x + CAR_SPEED.y) * 0.5)
+## whole signal cycle is built out of; see `SIGNAL_PROGRESSION_BLOCKS`. `apart` is the distance in
+## px from one junction of the main road to the next (`TrafficSignals`).
+func signal_travel_seconds(apart: float) -> float:
+	return apart / ((CAR_SPEED.x + CAR_SPEED.y) * 0.5)
 
 ## One full cycle of a signalled junction, both arms and both ambers.
-func signal_cycle_seconds() -> float:
-	return 2.0 * SIGNAL_PROGRESSION_BLOCKS * signal_travel_seconds()
+func signal_cycle_seconds(apart: float) -> float:
+	return 2.0 * SIGNAL_PROGRESSION_BLOCKS * signal_travel_seconds(apart)
 
 ## What is left of the cycle for the main road, which is most of it — the spine carries five times
 ## an ordinary street's traffic, so an even split starves it and backs the queue through the
 ## junction behind.
-func signal_main_green_seconds() -> float:
-	return signal_cycle_seconds() - SIGNAL_SIDE_GREEN_SECONDS - SIGNAL_AMBER_SECONDS * 2.0
+func signal_main_green_seconds(apart: float) -> float:
+	return signal_cycle_seconds(apart) - SIGNAL_SIDE_GREEN_SECONDS - SIGNAL_AMBER_SECONDS * 2.0
 
-## Shortest horn a lethal car may fairly give. What `tests/test_tuning_fairness.gd` holds `CAR_HORN_TIME` to, and
+## Shortest horn a lethal car may fairly give on a road `road_width` px across, which is what she has
+## to clear when it goes. What `tests/test_tuning_fairness.gd` holds `CAR_HORN_TIME` to, and
 ## what the lethal vehicles' tests hold their warning to.
-func required_horn_time() -> float:
-	return carriageway_width() * TELEGRAPH_HARD_FAIL_MARGIN / WALK_SPEED
+func required_horn_time(road_width: float) -> float:
+	return road_width * TELEGRAPH_HARD_FAIL_MARGIN / WALK_SPEED
 
 ## Shortest reach the crowd's horn watch may fairly have: enough for the fastest car to sound
 ## the whole of `CAR_HORN_TIME` before it arrives. What `tests/test_tuning_fairness.gd` holds `Crowd.CAR_HORN_SIGHT` to.

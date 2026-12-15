@@ -116,7 +116,7 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 	rng.seed = hash("park_people:%d:%d:%d" % [map.city_seed(), block.x, block.y])
 	var taken: Array[Rect2] = standing.duplicate()
 	var open := layout.open_ground()
-	var block_area := float(Tuning.BLOCK_SIZE * Tuning.BLOCK_SIZE)
+	var block_area := float(map.lattice().block() * map.lattice().block())
 	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
 	var park := map.tile_rect_to_world(open)
 	# A grown-up's picture stays off the playground, which is the children's, as well as off what

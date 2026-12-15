@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 	var differing := 0
 	for seed_value: int in SEEDS:
 		for day: int in DAYS:
-			var map := CityGenerator.generate(seed_value)
+			var map := CityGenerator.generate(seed_value, Lattices.game())
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)
 			map.repaint(state)

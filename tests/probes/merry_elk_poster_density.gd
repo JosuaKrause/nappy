@@ -46,7 +46,7 @@ const PURSUIT_PER_TEAR := 0.1
 func run(t: TestRunner) -> void:
 	var rows := {}
 	for seed_value: int in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var run := RunCity.started_run(seed_value)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)

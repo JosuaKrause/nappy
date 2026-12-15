@@ -95,10 +95,11 @@ func _clear_to_the_box(step: Vector2i) -> bool:
 	var along := Vector2i(absi(step.x), absi(step.y))
 	var first := _cross_start(_her, along)
 	var tile := _her
-	for i in CityMap.period():
+	var width := _map.lattice().streets(along.y != 0).width()
+	for i in _map.lattice().cross_streets(along.y != 0).period():
 		if _map.junction_box_at(tile) != NO_BOX:
 			return true
-		for across in Tuning.STREET_WIDTH:
+		for across in width:
 			var at := _tile_on(tile, along, first + across)
 			if _map.is_closed(at) or (_map.is_obstructed(at) and shuts_its_street(at)):
 				return false
@@ -115,7 +116,7 @@ func _arm_from(tile: Vector2i, box: Vector2i) -> Vector2i:
 	for way: int in [-1, 1]:
 		var step := along * way
 		var at := tile
-		for i in CityMap.period():
+		for i in _map.lattice().cross_streets(along.y != 0).period():
 			at += step
 			var found := _map.junction_box_at(at)
 			if found == NO_BOX:
@@ -131,12 +132,13 @@ func _street_is_shut(tile: Vector2i) -> bool:
 	if _map.is_barred_at(tile):
 		return true
 	var first := _cross_start(tile, along)
+	var width := _map.lattice().streets(along.y != 0).width()
 	for direction: int in [-1, 1]:
 		var at := tile
-		for i in CityMap.period():
+		for i in _map.lattice().cross_streets(along.y != 0).period():
 			if _map.junction_box_at(at) != NO_BOX:
 				break
-			for across in Tuning.STREET_WIDTH:
+			for across in width:
 				var there := _tile_on(at, along, first + across)
 				if _map.is_closed(there) or _soft_pair(there):
 					return true
@@ -151,7 +153,7 @@ func _soft_pair(tile: Vector2i) -> bool:
 		return false
 	var inward := _map.pavement_inward(tile)
 	return inward != Vector2i.ZERO \
-			and soft.has(tile - inward * (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH))
+			and soft.has(tile - inward * _map.lattice().streets(inward.x != 0).road_end())
 
 ## The street's first tile across: the coordinate across the street its corridor starts at.
 func _cross_start(tile: Vector2i, along: Vector2i) -> int:

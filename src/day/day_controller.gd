@@ -270,7 +270,7 @@ func _reached_the_goal() -> bool:
 func _reached_an_exit() -> bool:
 	if not _player:
 		return false
-	var half_width := Tuning.carriageway_width() * 0.5
+	var half_width := _spec.exit_road_px() * 0.5
 	for kind: int in _spec.exit_points():
 		var away: Vector2 = _player.global_position - _spec.exit_points()[kind]
 		if absf(away.x) <= half_width and absf(away.y) <= FINALE_EXIT_DEPTH:

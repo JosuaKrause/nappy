@@ -29,7 +29,7 @@ func _sites() -> Array[MastSites.Site]:
 
 func _map() -> CityMap:
 	if not _shared_map:
-		_shared_map = CityGenerator.generate(4242)
+		_shared_map = CityGenerator.generate(4242, Lattices.game())
 		_shared_sites = _sites_of(_shared_map)
 	return _shared_map
 

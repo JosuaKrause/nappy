@@ -25,7 +25,7 @@ const RECIPE_SEED := 11
 const MAST_AT := Vector2(3440, 1936)
 
 func run(t: TestRunner) -> void:
-	var loaded := SceneRecipe.load_file("res://scene-recipes/trailer-trucks.json")
+	var loaded := SceneRecipe.load_file("res://scene-recipes/trailer-trucks.json", Lattices.game())
 	var loaded_data: Dictionary = loaded.data
 	var data: Dictionary = loaded_data.duplicate(true)
 	var setup := {"day": 13, "player": {"at": [16, 16]}}
@@ -323,7 +323,7 @@ func _test_an_authored_soft_seal_stands_as_the_days(t: TestRunner, built: Dictio
 		for tile in map.rect_tiles(street.tile_rect()):
 			if not map.passable(tile, Mover.of(Mover.SOFT_SEALS)):
 				shut += 1
-		t.check(shut == 2 * Tuning.SIDEWALK_WIDTH,
+		t.check(shut == 2 * Lattices.game().sidewalk(),
 				"and both its sidewalks are shut to walkers there (%d tiles)" % shut)
 		setup.erase("seals")
 	_free(stood)
@@ -457,7 +457,7 @@ func _views_of(locations: DayLocations) -> Array[int]:
 ## walkers than the recipe's area and multiplier asked for (8,444 of the 8,540 asked, read off the
 ## real crowd for this recipe once), and the install says so.
 func _test_an_oversized_uniform_population_is_refused(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var oversized: Dictionary = recipe.duplicate(true)
 	oversized.setup = {"day": 1, "background": {"crowd": true, "crowd_scope": "city",
 			"uniform_walkers": true, "walker_multiplier": 4}}

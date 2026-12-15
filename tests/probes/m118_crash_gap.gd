@@ -25,7 +25,7 @@ func run(t: TestRunner) -> void:
 	var best_pass := 0.0
 	var lanes_found := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 97)
+		var map := CityGenerator.generate(BASE_SEED + i * 97, Lattices.game())
 		for vertical: bool in [false, true]:
 			var at := _a_street_of(map, vertical)
 			if at == Vector2.INF:

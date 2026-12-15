@@ -566,7 +566,7 @@ func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
 				_put_node_of(tile, bars.streets)
 	var index := 0
 	for junction in edge.junctions():
-		for tile in _rect_tiles(CityMap.junction_box_rect(junction)):
+		for tile in _rect_tiles(map.lattice().box_rect(junction)):
 			_put_node_of(tile, bars.boxes, index)
 		index += 1
 	_bars[area.block] = bars
@@ -886,8 +886,8 @@ func _ways_including_the_spine(node: int) -> Array:
 ## leaving its pavements and its road on the tree for a closure or a seal to find.
 ##
 ## **A junction box is kept whole — all nine cells of it — rather than the crosswalk tiles alone.**
-## The box is `Tuning.STREET_WIDTH` (6) tiles square at `junction * CityMap.period()`, and the period
-## (14) and the width are both even, so the box is exactly three by three `ReachabilityGrid` cells
+## The box is as wide as the two streets that cross there (`StreetLattice.box_rect()`), and where a
+## street's width and the period are both even (6 and 14) the box is exactly three by three `ReachabilityGrid` cells
 ## and a cell is never half in it. Keeping the whole box is what the line is measured against —
 ## `tests/probes/m129_zero_cost_line.gd` takes a junction box as ground in one piece, *"which is
 ## exactly where a zebra or a signalled line stands"* — and keeping only the crosswalk cells would
@@ -910,7 +910,7 @@ func _is_off_the_growths_graph(tile: Vector2i, refuse_the_spine: bool) -> bool:
 	# calm_to_shut()` refuses to exclude an area whose exclusion would cut any ground off.
 	if _map.is_shut(tile):
 		return true
-	if CityMap.junction_at(tile) != Vector2i(-1, -1):
+	if _map.lattice().junction_at(tile) != Vector2i(-1, -1):
 		return false
 	if _spares_open_areas and _is_another_areas(tile):
 		return true
@@ -920,7 +920,8 @@ func _is_off_the_growths_graph(tile: Vector2i, refuse_the_spine: bool) -> bool:
 	var segment := _map.street_network().segment_containing(tile)
 	if not segment:
 		return false
-	if not CityMap.is_road_offset(CityMap.corridor_offset(tile.y if segment.horizontal else tile.x)):
+	var street := segment.section()
+	if not street.is_road(street.offset_at(tile.y if segment.horizontal else tile.x)):
 		return false
 	var type := _map.tile_at(tile)
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
@@ -1316,7 +1317,7 @@ func junctions() -> Array[Vector2i]:
 			found[segment.a] = true
 			found[segment.b] = true
 	for node: int in _colours:
-		var junction := CityMap.junction_at(_grid.any_tile_of(node))
+		var junction := _map.lattice().junction_at(_grid.any_tile_of(node))
 		if junction != Vector2i(-1, -1):
 			found[junction] = true
 	var result: Array[Vector2i] = []

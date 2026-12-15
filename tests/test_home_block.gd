@@ -18,7 +18,7 @@ extends RefCounted
 ## `tests/test_resistance_happenings.gd`'s.
 ##
 ## **The home block's own lot geometry was already seed-independent before this change** —
-## `CityGenerator` carves it from `Tuning.BLOCK_SIZE`, `CityGenerator.HOME_SIZE_TILES` and the fixed
+## `CityGenerator` carves it from the block's size, `CityGenerator.HOME_SIZE_TILES` and the fixed
 ## middle block alone, never from `map.city_seed()` — which is what makes `City._variant_for()` and
 ## `City._height_for()` cheap to fix: each takes an early return for a home-block rect to a fixed
 ## choice (a hash of the rect's own position alone, or one of two fixed wall-row counts) and
@@ -65,7 +65,7 @@ func run(t: TestRunner) -> void:
 # ------------------------------------------------------------------- fixtures ---
 
 static func _city_for(t: TestRunner, seed_value: int, library: AtlasLibrary = null) -> City:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var run := RunCity.started_run(seed_value)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -82,7 +82,7 @@ static func _window_pictures(building: Building) -> Array[StringName]:
 static func _home_block_rects(map: CityMap) -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
 	for rect in map.building_lots():
-		if City.block_of(rect) == map.home_block_coordinate():
+		if Lattices.game().block_of(rect.position) == map.home_block_coordinate():
 			rects.append(rect)
 	rects.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position < b.position)
 	return rects
@@ -92,7 +92,7 @@ static func _home_block_rects(map: CityMap) -> Array[Rect2i]:
 static func _deepest_home_block_rect(map: CityMap) -> Rect2i:
 	var deepest := Rect2i()
 	for rect in map.building_lots():
-		if City.block_of(rect) == map.home_block_coordinate() and rect.size.y > deepest.size.y:
+		if Lattices.game().block_of(rect.position) == map.home_block_coordinate() and rect.size.y > deepest.size.y:
 			deepest = rect
 	return deepest
 
@@ -229,8 +229,8 @@ func _check_the_hallway_wall_pattern(t: TestRunner) -> void:
 ## and the two flanking the notch — are the same rects on every seed, because `CityGenerator`
 ## derives them from `Tuning` constants and the fixed middle block alone.
 func _test_the_home_block_lot_geometry_is_already_seed_independent(t: TestRunner) -> void:
-	var short := CityGenerator.generate(SHORT_SEED)
-	var other := CityGenerator.generate(OTHER_SEED)
+	var short := CityGenerator.generate(SHORT_SEED, Lattices.game())
+	var other := CityGenerator.generate(OTHER_SEED, Lattices.game())
 	var short_rects := _home_block_rects(short)
 	var other_rects := _home_block_rects(other)
 	t.check(short_rects == other_rects,
@@ -293,7 +293,7 @@ func _test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_s
 	var checked := 0
 	for i in WIDE_SWEEP_SEEDS:
 		var seed_value := 1000 + i * 8191
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var door_rect := _deepest_home_block_rect(map)
 		t.check(door_rect.size.y - 1 >= City.HOME_BUILDING_WALL_ROWS,
 				"seed %d: the door building's own lot (%s) is deep enough for %d wall rows and a roof"
@@ -407,7 +407,7 @@ func _test_non_home_rolls_are_a_function_of_the_seed_and_the_lot(t: TestRunner) 
 		for building: Building in city.buildings():
 			if building.is_on_home_block() or building.is_power_station():
 				continue
-			var block := City.block_of(building.lot_rect())
+			var block := Lattices.game().block_of(building.lot_rect().position)
 			by_block[block] = by_block.get(block, []) + [building]
 			var key := [block, building.lot_rect().size.y]
 			by_block_and_depth[key] = by_block_and_depth.get(key, []) + [building]
@@ -481,7 +481,7 @@ func _test_the_sealed_door_stands_after_a_reload(t: TestRunner) -> void:
 	GivenRun.scars(run, [{"id": City.SEALED_DOOR_SCAR, "position": Vector2.ZERO, "since_day": 10}])
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SHORT_SEED))
+	RunCity.build(city, run, CityGenerator.generate(SHORT_SEED, Lattices.game()))
 	t.check(HomeDoorReads.is_sealed(city),
 			"a boot whose scars already carry the seal starts the door sealed")
 	city.free()
@@ -495,7 +495,7 @@ func _test_a_lost_day_ten_restores_the_ordinary_door(t: TestRunner) -> void:
 	GivenRun.scars(run, [{"id": City.SEALED_DOOR_SCAR, "position": Vector2.ZERO, "since_day": 10}])
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SHORT_SEED))
+	RunCity.build(city, run, CityGenerator.generate(SHORT_SEED, Lattices.game()))
 	t.check(HomeDoorReads.is_sealed(city), "the door starts sealed, or this test checks nothing")
 	GivenRun.scars(run, [])
 	var state := CityState.new()
@@ -519,7 +519,7 @@ func _test_her_door_swings_open_and_shut_in_the_picture_it_stands_in(t: TestRunn
 					"since_day": 10}])
 		var city: City = CITY_SCENE.instantiate()
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(SHORT_SEED))
+		RunCity.build(city, run, CityGenerator.generate(SHORT_SEED, Lattices.game()))
 		city.home_door().swing_open()
 		var opened: Variant = HomeDoorReads.door(city).get("picture")
 		city.home_door().swing_shut()

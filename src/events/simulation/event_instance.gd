@@ -391,7 +391,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 
 ## The alley (`WorldMap.alley_at()`) that `at` falls inside, in **world** space, or an empty
 ## `Rect2` when it is not inside any — open ground, the building, or a placement that has fallen
-## off the lattice. `corridor_offset` cannot answer this the way `BodyStance.lies_vertically_at()`
+## off the lattice. `StreetSection.offset_at()` cannot answer this the way `BodyStance.lies_vertically_at()`
 ## does: an alley is cut into the middle of a block rather than laid on the periodic street
 ## pattern that function reads, so its own tiles are never on a corridor at all.
 static func _alley_rect_at(map: WorldMap, at: Vector2) -> Rect2:

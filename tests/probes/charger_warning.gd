@@ -35,7 +35,7 @@ const REACHES: Array[float] = [0.85, 1.0, 1.15, 1.25, 1.4]
 func run(t: TestRunner) -> void:
 	for reach in REACHES:
 		for warning in WARNINGS:
-			var rows := EventCatalogue.new(ChargerTiming.of(warning, reach))
+			var rows := EventCatalogue.new(ChargerTiming.of(warning, reach), Lattices.game())
 			for def in _waiting_chargers(rows):
 				var said: Array[String] = []
 				for walk: String in ["back", "late", "late run", "stand", "bait", "on"]:

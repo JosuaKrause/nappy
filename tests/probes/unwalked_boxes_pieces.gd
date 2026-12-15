@@ -162,13 +162,13 @@ func _density(the_day: PlacementProbeDay, all: Array[EventPlan]) -> void:
 func _junction_of(piece: RouteLineGround._Piece, _listed: Array[Vector2i], _map: CityMap) -> Vector2i:
 	if piece.box.is_empty():
 		return Vector2i(-1, -1)
-	return CityMap.junction_at(piece.box[0])
+	return Lattices.game().junction_at(piece.box[0])
 
 ## "home" for an end of the home street, "crossed" where a route cell stands in the box, else "phantom".
 func _kind_of(_map: CityMap, corridor: Corridor, junction: Vector2i, home: StreetNetwork.Segment) -> String:
 	if home and (home.a == junction or home.b == junction):
 		return "home"
-	var box := CityMap.junction_box_rect(junction)
+	var box := Lattices.game().box_rect(junction)
 	for y in range(box.position.y, box.end.y):
 		for x in range(box.position.x, box.end.x):
 			if corridor.carries_a_route(Vector2i(x, y)):

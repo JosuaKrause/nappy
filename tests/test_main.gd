@@ -58,7 +58,7 @@ class AskedSource extends RefCounted:
 	var seeds: Array[int] = []
 	var handed: Array[CityMap] = []
 
-	func ask(seed_value: int) -> CityMap:
+	func ask(seed_value: int, _lattice: StreetLattice) -> CityMap:
 		seeds.append(seed_value)
 		var map := MapCache.of(seed_value)
 		handed.append(map)
@@ -113,7 +113,7 @@ func _test_a_boot_gives_the_day_its_configured_length(t: TestRunner) -> void:
 func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner) -> void:
 	var calls := Calls.new()
 	var main := await _boot(t, ["--chargers", "1.5", "1.2", "--day", "8"], calls)
-	var asked := EventCatalogue.new(ChargerTiming.of(1.5, 1.2))
+	var asked := EventCatalogue.new(ChargerTiming.of(1.5, 1.2), Lattices.game())
 	var moved := 0
 	var nearer_the_asked := true
 	for node: Node in _all(main, "EventInstance"):
@@ -399,7 +399,7 @@ func _test_the_still_watch_writes_into_the_boots_run_log(t: TestRunner) -> void:
 		# signal cycle, which reaches the tick the light lets her go and arms the watch there, then
 		# held still: it fires the first time she has stood still for the hold with the light
 		# letting her go, within one more cycle, and the wait ends the moment the line is written.
-		var cycle := PhysicsTicks.ticks_for(Tuning.signal_cycle_seconds(), _SCALE)
+		var cycle := PhysicsTicks.ticks_for(Tuning.signal_cycle_seconds(Lattices.across().period_px()), _SCALE)
 		var step := Vector2(StillWatch.STILL_RADIUS + 50.0, 0.0)
 		var bound := 2 * cycle + PhysicsTicks.ticks_for(0.5 + 1.0, _SCALE)
 		await PhysicsTicks.pass_ticks(t, bound, func(ran: int) -> bool:
@@ -2002,7 +2002,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 				lead if toward.y > size.y * 0.5 else -lead)
 		var window := Rect2(toward + glance - half, half * 2.0)
 		var band := Rect2(Vector2.ZERO, size).grow(
-				CityMap.OUTSIDE_DEPTH_TILES * float(Tuning.TILE_SIZE))
+				city.map().outside_depth() * float(Tuning.TILE_SIZE))
 		beyond_the_band = beyond_the_band or not band.encloses(window)
 		city.prepare_scenery_in(window)
 		var lo := city.map().world_to_tile(window.position)
@@ -2041,8 +2041,8 @@ func _test_the_overview_is_landscape_to_every_edge(t: TestRunner) -> void:
 	var lo := city.map().world_to_tile(view.position)
 	var hi := city.map().world_to_tile(view.end - Vector2.ONE)
 	var middle_y := city.map().size_in_tiles().y / 2
-	var south_spine_x := (city.map().main_road_corridor() * CityMap.period()
-			+ Tuning.SIDEWALK_WIDTH)
+	var south_spine_x := (city.map().main_road_corridor() * Lattices.up().period()
+			+ Lattices.game().sidewalk())
 	var keys := _ground_of(city).keys_in(view)
 
 	t.check(keys.has(SceneryGround.key_for(lo)) and keys.has(SceneryGround.key_for(hi)),
@@ -2056,12 +2056,12 @@ func _test_the_overview_is_landscape_to_every_edge(t: TestRunner) -> void:
 	t.check(city.scenery_ground_source(Vector2i(lo.x, hi.y)) == GroundTiles.WATER \
 			and city.scenery_ground_source(hi) == GroundTiles.WATER,
 			"south owns both overview corners as water")
-	for depth: int in [CityMap.OUTSIDE_DEPTH_TILES, CityMap.OUTSIDE_DEPTH_TILES * 4]:
+	for depth: int in [city.map().outside_depth(), city.map().outside_depth() * 4]:
 		t.check(city.scenery_ground_source(Vector2i(south_spine_x,
 				city.map().size_in_tiles().y + depth)) != GroundTiles.WATER,
 				"the southern bridge's road carries on %d tiles out, to the edge of any view" % depth)
 	t.check(city.scenery_ground_source(Vector2i(south_spine_x - 2,
-			city.map().size_in_tiles().y + CityMap.OUTSIDE_DEPTH_TILES * 4)) == GroundTiles.WATER,
+			city.map().size_in_tiles().y + city.map().outside_depth() * 4)) == GroundTiles.WATER,
 			"the water either side of the bridge goes on too")
 
 	city.free()

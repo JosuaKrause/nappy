@@ -44,7 +44,7 @@ func _add(key: String, by: float = 1.0) -> void:
 
 func _one(seed_value: int, day: int) -> void:
 	var scheduler_case := _env("UP_SCHEDULER", "") != ""
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var sites := MastSites.compute(Shipped.rows(), map)
 	if not scheduler_case:
 		var state := CityState.new()

@@ -35,12 +35,12 @@ func _a_street_with_room(map: CityMap) -> Vector2i:
 	var run := a_straight_run(map, length)
 	if run.x < 0:
 		return Vector2i(-1, -1)
-	for along in range(run.y + 1, run.y + length - Tuning.BLOCK_SIZE):
-		if CityMap.corridor_offset(along - 1) < 0:
+	for along in range(run.y + 1, run.y + length - Lattices.game().block()):
+		if Lattices.across().offset_at(along - 1) < 0:
 			continue
 		var clear := true
-		for tile in range(along, along + Tuning.BLOCK_SIZE):
-			clear = clear and CityMap.corridor_offset(tile) < 0
+		for tile in range(along, along + Lattices.game().block()):
+			clear = clear and Lattices.across().offset_at(tile) < 0
 		if clear:
 			return Vector2i(run.x, along)
 	return Vector2i(-1, -1)
@@ -50,9 +50,9 @@ func _test_the_walker_the_crowd_gives_up_is_the_one_the_man_holds(t: TestRunner,
 	var crowd := a_crowd(t, map)
 	# Where the van's door is, about, when it stops: a little way into the block it drives into.
 	var up := float(street.y) * Tuning.TILE_SIZE + 28.0
-	var lane := CrowdLanes.road_lane(true, 1.0)
-	var road_x := CrowdLanes.lane_centre(street.x, lane)
-	var sidewalk_x := CrowdLanes.walker_lane_centre(street.x, 0, CrowdLanes.SIDEWALK_OFFSETS)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var road_x := CrowdLanes.lane_centre(Lattices.up(), street.x, lane)
+	var sidewalk_x := CrowdLanes.walker_lane_centre(Lattices.up(), street.x, 0, Lattices.up().sidewalk_lanes())
 	# Walking up the street toward the van's stop, so that one is beside its door when it stops.
 	for behind_her_spot: float in [25.0, 50.0, 85.0]:
 		place_on(crowd, map, CrowdAgent.Kind.WALKER, street.x, 0, up + SHE_STANDS_AHEAD + behind_her_spot, -1.0)

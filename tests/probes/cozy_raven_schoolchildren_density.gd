@@ -35,7 +35,7 @@ func run(t: TestRunner) -> void:
 		var screen_max := 0
 		var screen_seconds := 0.0
 		for i in SEEDS:
-			var counts := _walk(CityGenerator.generate(BASE_SEED + i * 31), day)
+			var counts := _walk(CityGenerator.generate(BASE_SEED + i * 31, Lattices.game()), day)
 			handed += int(counts["handed"])
 			met += int(counts["met"])
 			live_max = maxi(live_max, int(counts["live_max"]))

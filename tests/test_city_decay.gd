@@ -66,7 +66,7 @@ static func _count_cracked(map: CityMap, tiles: Array[Vector2i], day: int) -> in
 
 func _test_cracks_are_deterministic_and_grow(t: TestRunner) -> void:
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i)
+		var map := CityGenerator.generate(BASE_SEED + i, Lattices.game())
 		var sidewalks := _tiles_of(map, GameEnums.TileType.SIDEWALK)
 		var baseline := {}
 		for tile in sidewalks:
@@ -96,9 +96,9 @@ func _test_cracks_are_deterministic_and_grow(t: TestRunner) -> void:
 ## (**writing-tests**: a share over generated cities is a measurement, not a test).
 func _test_pavement_cracks_before_road(t: TestRunner) -> void:
 	var size := Vector2i(40, 40)
-	var pavement := CityMap.new(size)
+	var pavement := CityMap.new(Lattices.game(), size)
 	pavement.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.SIDEWALK)
-	var road := CityMap.new(size)
+	var road := CityMap.new(Lattices.game(), size)
 	road.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.ROAD)
 	# Only the places where both grounds are plain asphalt and plain paving, the ones that crack: a
 	# kerb or a lane line is drawn as it is on every day.
@@ -130,7 +130,7 @@ func _test_pavement_cracks_before_road(t: TestRunner) -> void:
 
 func _test_litter_stays_off_roads_and_calm_ground(t: TestRunner) -> void:
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i)
+		var map := CityGenerator.generate(BASE_SEED + i, Lattices.game())
 		var placed := Litter.placed(map, Tuning.RUN_LENGTH_DAYS)
 		t.check(not placed.is_empty(), "the last day places at least some litter (seed %d)" % [BASE_SEED + i])
 		for entry in placed:
@@ -141,7 +141,7 @@ func _test_litter_stays_off_roads_and_calm_ground(t: TestRunner) -> void:
 			t.check(not Tile.is_calm(type), "no litter decal lands inside a calm area")
 
 func _test_litter_grows_with_the_day(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
 	t.check(Litter.placed(map, 1).is_empty(), "day 1 places no litter")
 	var last := 0
 	for day: int in [Tuning.DEGRADATION_FIRST_DAY, 8, 11, Tuning.RUN_LENGTH_DAYS]:
@@ -152,7 +152,7 @@ func _test_litter_grows_with_the_day(t: TestRunner) -> void:
 # ---------------------------------------------------------------------- sacks ---
 
 func _test_sacks_wait_for_the_curve_then_alleys_before_fronts(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
 	t.check(GarbageSacks.placed(map, Tuning.DEGRADATION_FIRST_DAY - 1).is_empty(),
 			"no sack stands before the curve starts")
 	var at_onset := GarbageSacks.placed(map, Tuning.DEGRADATION_FIRST_DAY)

@@ -161,24 +161,21 @@ func compose(recipe: Dictionary, run: RunState, world: DayWorld, start: Vector2,
 ## of: she reads a mark from beside it, and never walks up the alley behind.
 static func _add_the_ground_of(map: CityMap, tile: Vector2i, ground: Dictionary,
 		walked := true) -> void:
-	var on_x := CityMap.corridor_offset(tile.x) >= 0
-	var on_y := CityMap.corridor_offset(tile.y) >= 0
-	if on_x and on_y:
-		_add_walkable(map, _junction_box(CityMap.junction_at(tile)), ground)
+	var lattice := map.lattice()
+	var junction := lattice.junction_at(tile)
+	if junction != Vector2i(-1, -1):
+		_add_walkable(map, lattice.box_rect(junction), ground)
 		return
 	var segment := map.street_network().segment_containing(tile)
 	if segment and map.has_street(segment.key()):
 		_add_walkable(map, segment.tile_rect(), ground)
-		_add_walkable(map, _junction_box(segment.a), ground)
-		_add_walkable(map, _junction_box(segment.b), ground)
+		_add_walkable(map, lattice.box_rect(segment.a), ground)
+		_add_walkable(map, lattice.box_rect(segment.b), ground)
 		return
 	_add_walkable(map, Rect2i(tile - Vector2i.ONE, Vector2i(3, 3)), ground)
 	for alley in map.alley_lots():
 		if walked and alley.has_point(tile):
 			_add_walkable(map, alley, ground)
-
-static func _junction_box(junction: Vector2i) -> Rect2i:
-	return CityMap.junction_box_rect(junction)
 
 static func _add_walkable(map: CityMap, rect: Rect2i, ground: Dictionary) -> void:
 	for tile in map.rect_tiles(rect):

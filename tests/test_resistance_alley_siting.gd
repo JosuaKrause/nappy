@@ -597,7 +597,7 @@ func _test_no_alley_robbery_stands_near_the_doorstep(t: TestRunner) -> void:
 	var checked := 0
 	var seeds: Array[int] = [4242, 90210, 2295276695, 291862120, 314159, 555555]
 	for seed_value: int in seeds.slice(0, RULE_SEEDS):
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var doorstep := map.doorstep_world_position()
 		# The run's mast sites, worked out once on the city as built, as the game does.
 		var sites := MastSites.compute(Shipped.rows(), map)
@@ -723,7 +723,7 @@ func _test_playtest_55_seed_has_no_spawn_kill(t: TestRunner) -> void:
 func _test_a_walled_alley_escapes_no_other_check(t: TestRunner) -> void:
 	var seed_value := 2199579682
 	var day := Tuning.REGION_WALL_FIRST_DAY
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var tree := RouteTree.for_day(map, day, null)
 	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map,
 			DaySpec.for_day(day), tree)

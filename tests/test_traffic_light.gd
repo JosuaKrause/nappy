@@ -1,6 +1,7 @@
 extends RefCounted
-## A signal head: lit, it shows its face with one lamp on it; with the power out it is drawn again with
-## no lamp at all (what the last night's blackout does to it, `tests/test_blackout.gd`).
+## A signal head: where it stands at its junction (`TrafficLight.place_of()`); and lit, it shows its face
+## with one lamp on it, and with the power out it is drawn again with no lamp at all (what the last
+## night's blackout does to it, `tests/test_blackout.gd`).
 ##
 ## The head is handed the signals and a drawer that records what it draws, as the city hands it both;
 ## the signals are a stand-in that answers green while it has power, since which lamp the clock picks is
@@ -14,15 +15,35 @@ const ShadowChildren := preload("res://tests/shadow_children.gd")
 ## what it shows with the power out is the real class's answer.
 class GreenSignals extends TrafficSignals:
 	func _init() -> void:
-		super(null)
+		super(CityMap.new(Lattices.game()))
 
 	## Overrides TrafficSignals.green_for.
 	func green_for(_junction: Vector2i, _vertical: bool) -> bool:
 		return true
 
 func run(t: TestRunner) -> void:
+	_test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t)
 	await _test_a_head_shows_its_lamp_and_loses_it_when_the_power_goes(t)
 	await _test_a_head_draws_its_shadow_from_the_shadow_page(t)
+
+## **A head stands on the sidewalk tile against the curb, at the right of the traffic it stops and just short of
+## the junction box**, whichever way that traffic drives: on the game's streets, and on streets seven tiles wide
+## up the screen and six across it, where a head placed by the other direction's numbers is a tile off.
+func _test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t: TestRunner) -> void:
+	var junction := Vector2i(2, 3)
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
+		var box := lattice.box_rect(junction)
+		var expected: Dictionary[Vector2, Vector2i] = {
+			Vector2.UP: Vector2i(box.end.x - 2, box.end.y),
+			Vector2.DOWN: Vector2i(box.position.x + 1, box.position.y - 1),
+			Vector2.RIGHT: Vector2i(box.position.x - 1, box.end.y - 2),
+			Vector2.LEFT: Vector2i(box.end.x, box.position.y + 1)}
+		for heading: Vector2 in expected:
+			var at := TrafficLight.place_of(lattice, junction, heading)
+			var middle := (Vector2(expected[heading]) + Vector2(0.5, 0.5)) * Tuning.TILE_SIZE
+			t.check(at.is_equal_approx(middle),
+					"a head for traffic driving %s at the box %s stands in the middle of tile %s (%s)"
+					% [heading, box, expected[heading], at / Tuning.TILE_SIZE])
 
 func _test_a_head_shows_its_lamp_and_loses_it_when_the_power_goes(t: TestRunner) -> void:
 	var signals := GreenSignals.new()

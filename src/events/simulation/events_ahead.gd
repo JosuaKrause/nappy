@@ -426,9 +426,16 @@ var _asked_at := Vector2i(-1, -1)
 var _still_wanted := false
 
 ## **How far beyond the draw-ahead band the draws worked out ahead of their turn reach** (`_work_ahead()`):
-## one period of the lattice, as the band is (`Tuning.EVENT_DRAW_AHEAD`). It sets when a draw is
+## one period of the lattice, as the band is (`UnitDraw.draw_ahead()`). It sets when a draw is
 ## paid and never what a day holds, so it is not a `Tuning` number.
-const WORK_AHEAD := Tuning.EVENT_DRAW_AHEAD
+func _work_ahead_by() -> float:
+	return _draw_ahead()
+
+## `UnitDraw.draw_ahead()` on the streets of the world's map, which has them wherever a walk has units
+## to draw.
+func _draw_ahead() -> float:
+	return UnitDraw.draw_ahead(world.map().lattice())
+
 ## **The wall clock a frame works ahead for at most**, in microseconds, counted from the start of
 ## `draw_what_comes_near()`, so the tick's own taking and drawing spend it first. Working ahead takes
 ## a step where any is left and stops at the first step that ends past it, so a frame's `unit_draw`
@@ -471,7 +478,7 @@ func _process_frame() -> int:
 ## unit any part of which lies within the stream radius (`EventStreaming.stream_radius()`, handed in by the manager) of `at`
 ## at once, each with every unit it waits for, so no row of it is missing when the streaming looks
 ## there; else one unit of the nearest wanted one's pull (`UnitDraw.draw_one_towards()`), a unit
-## being wanted once any part of it lies within `Tuning.EVENT_DRAW_AHEAD` beyond the stream radius.
+## being wanted once any part of it lies within `UnitDraw.draw_ahead()` beyond the stream radius.
 ## Asked again only on a tick she stands on another tile than at the last ask, or a unit was still
 ## wanted then. A walk with no unit draw (the escape's, the building, a scene recipe's) draws
 ## nothing. **Then it works ahead** (`_work_ahead()`): the draws of the units still to come are
@@ -505,14 +512,14 @@ func _draw_what_is_wanted(draw: UnitDraw, at: Vector2, stream_radius: float) -> 
 		for unit in inside:
 			_take_what_was_drawn(draw.draw(unit))
 	else:
-		var wanted := units.undrawn_within(at, stream_radius + Tuning.EVENT_DRAW_AHEAD)
+		var wanted := units.undrawn_within(at, stream_radius + _draw_ahead())
 		if not wanted.is_empty():
 			_note_a_draw_not_worked_out(draw, wanted[0], at)
 			_take_what_was_drawn(draw.draw_one_towards(wanted[0]))
 	_still_wanted = not units.undrawn_within(at,
-			stream_radius + Tuning.EVENT_DRAW_AHEAD).is_empty()
+			stream_radius + _draw_ahead()).is_empty()
 
-## **Works ahead**: the draws of the undrawn units within `WORK_AHEAD` beyond the draw-ahead band,
+## **Works ahead**: the draws of the undrawn units within `_work_ahead_by()` beyond the draw-ahead band,
 ## nearest first, each begun only once every touching unit of lower rank has drawn or is worked out,
 ## and stepped until it is worked out or the frame's budget (`WORK_AHEAD_BUDGET_USEC` from `began`)
 ## is spent: the first events tick of a process frame only, so a catch-up tick after a slow frame
@@ -540,7 +547,7 @@ func _work_the_units_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, be
 		return
 	var spent := func() -> bool:
 		return _now_usec() - began >= WORK_AHEAD_BUDGET_USEC
-	var reach := stream_radius + Tuning.EVENT_DRAW_AHEAD + WORK_AHEAD
+	var reach := stream_radius + _draw_ahead() + _work_ahead_by()
 	for unit in draw.units().undrawn_within(at, reach):
 		while not draw.is_worked_out(unit):
 			if draw.work_ahead_towards(unit, spent):
@@ -567,7 +574,7 @@ var _way_units_of: DayUnits = null
 ## **Works the draws of the units along the way a task will have confirmed** (`DayReach.keep_a_way_ahead_to()`)
 ## out ahead, with what the frame's budget has left after her own units and the reach: the units
 ## `WayConfirmation` draws in the tick that places the task, round the points of its way
-## (`WayConfirmation.ground_round()`, each out to `Tuning.EVENT_DRAW_AHEAD`). **They are taken in that
+## (`WayConfirmation.ground_round()`, each out to `UnitDraw.draw_ahead()`). **They are taken in that
 ## tick, on today's schedule, and a draw kept is used only where its unit reads what the draw read**
 ## (`UnitDraw`): a draw worked out for a way that is not the one confirmed then, or one a beat made
 ## stale, costs the work and nothing else. It places nothing and writes nothing of the day.
@@ -585,7 +592,7 @@ func _work_the_way_ahead(draw: UnitDraw, began: int) -> void:
 		_way_units_of = draw.units()
 		_way_units = []
 		for point in WayConfirmation.ground_round(way, world.map()):
-			for unit in draw.units().undrawn_within(point, Tuning.EVENT_DRAW_AHEAD):
+			for unit in draw.units().undrawn_within(point, _draw_ahead()):
 				if unit not in _way_units:
 					_way_units.append(unit)
 	for unit in _way_units:
@@ -633,7 +640,7 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 ## (`draw_what_comes_near()`) draws one a tick wherever it starts, so a wider band moves no draw
 ## off a frame but the ones it takes before the clock: drawn at the start, behind the day's brief
 ## or the title, they cost the start's time and leave the first seconds' ticks free of them.
-## **Two periods of the lattice** (`Tuning.EVENT_DRAW_AHEAD`, 448px, each), because one period still
+## **Two periods of the lattice** (`UnitDraw.draw_ahead()`, 448px, each), because one period still
 ## leaves the drain's first single draws, in the first seconds of her walk, on frames of the clock.
 ## **What it moves in the played game**, never what any unit draws: where a beat her walk lays
 ## near her door stands (`WalkSiting`: a location of the nearest unit on her way that has not
@@ -644,14 +651,18 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 ## (`ResistanceDirector._send_the_neighbor_home()`), which alone moves the start on most cities.
 ## The start's draw takes 0.1 to 0.3 s: behind the day's brief on a first day, and on the wait after
 ## the end-of-day screen's continue on a retry or the next day, which show no brief.
-const START_DRAW_AHEAD := Tuning.EVENT_DRAW_AHEAD * 2.0
+func _start_draw_ahead() -> float:
+	return _draw_ahead() * 2.0
 
-## **Draws the units round `at`, where a walk starts, out to `START_DRAW_AHEAD` beyond the stream
+## **Draws the units round `at`, where a walk starts, out to `_start_draw_ahead()` beyond the stream
 ## radius** (`stream_radius`, handed in by the manager): the start's draw, behind the title or the
 ## day's brief, so the clock starts with the ground round her door whole. Answers whether it drew
 ## any unit.
 func draw_round_her_start(at: Vector2, stream_radius: float) -> bool:
-	return draw_the_ground_round(at, stream_radius + START_DRAW_AHEAD)
+	# A walk with no units to draw may stand on a map with no streets (the building).
+	if not _walk.unit_draw():
+		return false
+	return draw_the_ground_round(at, stream_radius + _start_draw_ahead())
 
 ## **What a draw placed joins the walk**: a placed row through the streaming, its body recorded
 ## where it stands, as a row placed after dawn is (`EventStreaming.add()`); a row handed to her
@@ -688,7 +699,7 @@ func swap_in_a_section(section: Location, plan: EventPlan) -> EventInstance:
 	var locations := _walk.locations()
 	if not section or not plan or not locations:
 		return null
-	draw_the_ground_round(section.centre(), Tuning.EVENT_DRAW_AHEAD)
+	draw_the_ground_round(section.centre(), _draw_ahead())
 	var olds := _walk.placed_within(world.city_map().tile_rect_to_world(section.tiles()))
 	locations.assign(section, plan)
 	return _streaming.swap_section(olds, plan)

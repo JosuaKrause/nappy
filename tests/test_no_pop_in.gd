@@ -174,7 +174,7 @@ func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
 	var placed := 0
 	var popped: Array[String] = []
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var start := CrowdLanes.arterial_pavement(map)
 		for row: EventDef in [Shipped.rows().by_id("cyclist"),
 				Shipped.rows().by_id("loose_dog"),
@@ -210,7 +210,7 @@ func _test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(
 	var popped: Array[String] = []
 	var row := Shipped.rows().by_id("dog_walker").as_sent_ahead()
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var start := CrowdLanes.arterial_pavement(map)
 		var from := start
 		var to := start + Vector2(0.0, Tuning.TILE_SIZE * 12.0)
@@ -303,7 +303,7 @@ func _test_the_patrol_sent_down_the_road(t: TestRunner) -> void:
 	var inside: Array[String] = []
 	var none: Array[EventPlan] = []
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var director := EventDirector.new(Shipped.rows(), map)
 		director.force("police_patrol", 1.0)
 		var rng := RandomNumberGenerator.new()
@@ -358,7 +358,7 @@ static func _beside_the_streets(map: CityMap) -> Array[Vector2]:
 			var at := map.tile_to_world(tile)
 			var apart := true
 			for other in points:
-				if other.distance_to(at) < Tuning.BLOCK_SIZE * Tuning.TILE_SIZE:
+				if other.distance_to(at) < Lattices.game().block() * Tuning.TILE_SIZE:
 					apart = false
 			if apart:
 				points.append(at)

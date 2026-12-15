@@ -40,7 +40,7 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(90210))
+	RunCity.build(city, run, CityGenerator.generate(90210, Lattices.game()))
 
 	# Day 2: no tutorial route is handed to the city (day 1's is the suite's other case).
 	var day := 2
@@ -215,7 +215,7 @@ func _test_a_tutorial_day_is_tinted_on_the_lesson_streets_and_not_on_the_open_on
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(90210))
+	RunCity.build(city, run, CityGenerator.generate(90210, Lattices.game()))
 	var walks := TutorialWalks.on(city.map())
 	var route := walks.route_for(walk)
 	t.check(route != null, "the city lays a tutorial route for day %d" % day)

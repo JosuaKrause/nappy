@@ -20,11 +20,13 @@ var _cells: Array[Vector2i] = []
 var _cell_set := {}
 var _street_keys: Array[Vector3i] = []
 var _junction_list: Array[Vector2i] = []
+var _lattice: StreetLattice
 
 ## The edge of the calm area whose rect is `rect` on `map`: every walkable cell outside the rect with
 ## a tile next to a calm tile of it.
 static func of(map: CityMap, rect: Rect2i) -> CalmEdge:
 	var edge := CalmEdge.new()
+	edge._lattice = map.lattice()
 	for tile in map.rect_tiles(rect):
 		if not Tile.is_calm(map.tile_at(tile)):
 			continue
@@ -48,7 +50,7 @@ func _find_the_streets_and_junctions(map: CityMap) -> void:
 	for cell in _cells:
 		var rect := rect_of(cell)
 		for tile in map.rect_tiles(rect):
-			var junction := CityMap.junction_at(tile)
+			var junction := map.lattice().junction_at(tile)
 			if junction != Vector2i(-1, -1) and not junctions.has(junction):
 				junctions[junction] = true
 				_junction_list.append(junction)
@@ -83,7 +85,7 @@ func touches(tile: Vector2i) -> bool:
 ## The cells of the edge in or beside `junction`'s box, as cell coordinates in the edge's order: the
 ## ground a route reaches the area from at that junction, where it steps off toward the grass.
 func end_cells_at(junction: Vector2i) -> Array[Vector2i]:
-	var box := CityMap.junction_box_rect(junction)
+	var box := _lattice.box_rect(junction)
 	var along_x := box.grow_individual(1, 0, 1, 0)
 	var along_y := box.grow_individual(0, 1, 0, 1)
 	var found: Array[Vector2i] = []

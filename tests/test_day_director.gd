@@ -325,7 +325,7 @@ func _start_rig(t: TestRunner, spec: DaySpec, in_building := false, scene: Autho
 	else:
 		city = FakeCityDressing.new(_asked)
 		city.name = "City"
-		map = _FakeMap.new(Vector2i(8, 8))
+		map = _FakeMap.new(Lattices.game(), Vector2i(8, 8))
 		crowd = FakeCrowd.new(_asked)
 		posters = FakePosterWalls.new()
 		var home_map: CityMap = map if spec.goal_kind() == DaySpec.Goal.HOME else null
@@ -444,10 +444,10 @@ func _test_the_shots_park_people_keep_clear_of_its_group_alone(t: TestRunner) ->
 ## A tutorial route whose first junction lies east of the doorstep the rig puts her down at
 ## (100, 200): along the doorstep's street, which runs east and west, it leaves toward the east.
 func _route_to_the_east() -> TutorialRoute:
-	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
-	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Vector2i(1, 0), true)]
+	var home := StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true)
+	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Lattices.game(), Vector2i(1, 0), true)]
 	var junctions: Array[Vector2i] = [Vector2i(1, 0)]
-	return TutorialRoute.new(CityMap.new(), home, streets, junctions, Vector2i.ZERO, Rect2i())
+	return TutorialRoute.new(CityMap.new(Lattices.game()), home, streets, junctions, Vector2i.ZERO, Rect2i())
 
 ## **She is put down facing south, out of her door, on every day**, the days that walk a route
 ## included, whose way east the route's own answer would give (`TutorialRoute.facing_from()`): the game
@@ -551,7 +551,7 @@ class _InAPlaceOffTheDoorstep extends TutorialRoute:
 	var _doorstep := Vector2i.ZERO
 
 	func _init(doorstep: Vector2i) -> void:
-		super(null, StreetNetwork.Segment.new(Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
+		super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
 				[] as Array[Vector2i], Vector2i.ZERO, Rect2i())
 		_doorstep = doorstep
 

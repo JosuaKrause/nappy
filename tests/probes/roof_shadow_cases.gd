@@ -202,7 +202,7 @@ func _plan(city: City) -> void:
 					_lot_of(building).get_center().y + 60.0), Vector2(400.0, 350.0), str(building.lot_rect())))
 	var home := city.map().home_block_coordinate()
 	for building in city.buildings():
-		if City.block_of(building.lot_rect()) == home and building.wall_tiles() >= 4:
+		if Lattices.game().block_of(building.lot_rect().position) == home and building.wall_tiles() >= 4:
 			var front := _lot_of(building)
 			_cases.append(Case.new("home", Vector2(front.get_center().x, front.end.y),
 					Vector2(340.0, 240.0), "%s, %d rows of wall" % [building.lot_rect(), building.wall_tiles()]))

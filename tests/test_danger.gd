@@ -58,7 +58,7 @@ func _test_a_car_on_course_is_red_one_beside_her_line_is_not(t: TestRunner) -> v
 		return
 	var crowd: Crowd = street.crowd
 	var car: CrowdAgent = _street_rig.place_on(crowd, street.map, CrowdAgent.Kind.CAR, street.corridor,
-			CrowdLanes.road_lane(true, 1.0), street.along, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS,
+			CrowdLanes.road_lane(Lattices.up(), 1.0), street.along, 1.0, true, Lattices.up().sidewalk_lanes(),
 			Tuning.CAR_SPEED.x)
 	var in_its_lane := car.global_position + Vector2(0.0, 60.0)
 	car.mood().set_her_at(in_its_lane)
@@ -96,7 +96,7 @@ func _a_street(t: TestRunner) -> Dictionary:
 	rng.seed = hash("test_danger:street")
 	crowd.start_day(1, rng, Vector2.ZERO)
 	crowd.clear()
-	var run: Vector2i = _street_rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var run: Vector2i = _street_rig.a_straight_run(map, Lattices.game().block())
 	t.check(run.x >= 0, "this city has a straight stretch of street to place a body on")
 	if run.x < 0:
 		_street_rig.free_crowd(crowd)

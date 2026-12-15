@@ -35,7 +35,7 @@ func run(t: TestRunner) -> void:
 	var total_soft := 0
 	var total_open := 0
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var walks := TutorialWalks.on(map)
 		var seals := 0
 		var soft := 0
@@ -112,7 +112,7 @@ func _open_lanes(segment: StreetNetwork.Segment, along: int, footprint: Dictiona
 		soft_tiles: Dictionary) -> Array[int]:
 	var rect := segment.tile_rect()
 	var open: Array[int] = []
-	for lane in Tuning.STREET_WIDTH:
+	for lane in Lattices.game().streets(not segment.horizontal).width():
 		var clear := true
 		for step in range(-STRETCH, STRETCH + 1):
 			var tile := Vector2i(along + step, rect.position.y + lane) if segment.horizontal \

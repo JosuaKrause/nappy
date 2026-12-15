@@ -108,23 +108,23 @@ func _test_an_unknown_target_warns_and_returns_home(t: TestRunner) -> void:
 ## Moved from `tests/test_main.gd`, where `_pavement_offset` lived before this milestone — see
 ## that file's own history for the defect this pins: a fixed local-Y step left her on the same
 ## carriageway column on a north-south street, because the offset never asked which axis the
-## street's own width ran on. `CityMap`'s `corridor_offset` is pure arithmetic on
-## `Tuning.STREET_WIDTH`, so a bare `CityMap.new()` answers it without generating a city.
+## street's own width ran on. `StreetSection.offset_at()` is pure arithmetic on
+## its street, so a bare `CityMap` answers it without generating a city.
 func _test_the_pavement_offset_crosses_the_streets_own_axis(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	const RADIUS := 100.0
 
-	# x=0 sits inside the first north-south corridor's own width band; y=STREET_WIDTH sits one
+	# x=0 sits inside the first north-south corridor's own width band; y = the street's width sits one
 	# tile past the first east-west corridor's. On a north-south street and nothing else, so its
 	# width — the axis a step has to cross to clear it — is local X.
-	var ns_at := map.tile_to_world(Vector2i(0, Tuning.STREET_WIDTH))
+	var ns_at := map.tile_to_world(Vector2i(0, Lattices.across().width()))
 	var ns_offset := DevRig.pavement_offset(map, ns_at, RADIUS)
 	t.check(not is_zero_approx(ns_offset.x) and is_zero_approx(ns_offset.y),
 			"on a north-south street the offset crosses local X, the street's own width axis "
 			+ "(got %s)" % ns_offset)
 
 	# The mirror tile: on an east-west street and nothing else, whose width runs the other way.
-	var ew_at := map.tile_to_world(Vector2i(Tuning.STREET_WIDTH, 0))
+	var ew_at := map.tile_to_world(Vector2i(Lattices.up().width(), 0))
 	var ew_offset := DevRig.pavement_offset(map, ew_at, RADIUS)
 	t.check(not is_zero_approx(ew_offset.y) and is_zero_approx(ew_offset.x),
 			"and on an east-west street it crosses local Y instead (got %s)" % ew_offset)

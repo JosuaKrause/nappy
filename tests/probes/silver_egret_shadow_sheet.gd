@@ -62,9 +62,9 @@ func _sector_heading(sector: int) -> Vector2:
 func _turn_facing(sector: int) -> CarTurn:
 	var direction := 1.0 if sector in [1, 7] else -1.0
 	var turning := 1.0 if sector in [1, 3] else -1.0
-	var lane := CrowdLanes.road_lane(false, direction)
-	var turn := CarTurn.into_an_arm(false, direction, 0, CrowdLanes.lane_centre(0, lane), 0,
-			CrowdLanes.ROAD_OFFSETS[0], turning, Vector2i.ZERO)
+	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
+	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
+			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
 	turn.travel_on(turn.length() * 0.5)
 	return turn
 

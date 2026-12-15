@@ -455,10 +455,11 @@ func _check_a_precinct_shows_as_paving(t: TestRunner, map: CityMap, image: Image
 	var paving := Tile.ground_colour(GameEnums.TileType.SIDEWALK)
 	for span: Vector4i in map.precinct_stretches():
 		var vertical := span.x == 1
-		var across: int = span.y * CityMap.period()
-		var along: int = (span.z + 1) * CityMap.period() - 2
+		var street := Lattices.game().streets(vertical)
+		var across := street.start_of(span.y)
+		var along := Lattices.game().cross_streets(vertical).start_of(span.z + 1) - 2
 		var paved := true
-		for offset in Tuning.STREET_WIDTH:
+		for offset in street.width():
 			var tile := Vector2i(across + offset, along) if vertical \
 					else Vector2i(along, across + offset)
 			paved = paved and image.get_pixel(tile.x * TelemetryMap.SCALE,
@@ -580,7 +581,7 @@ func _test_the_map_picture_marks_what_the_day_placed(t: TestRunner) -> void:
 func _what_a_day_placed(map: CityMap) -> Array[EventPlan]:
 	var lethal := _a_row(true)
 	var costly := _a_row(false)
-	var along := CityMap.period() * 3 + 2
+	var along := Lattices.up().period() * 3 + 2
 	var plans: Array[EventPlan] = []
 	for i in 4:
 		var role: GameEnums.BlockerRole = [GameEnums.BlockerRole.WALL,
@@ -1144,14 +1145,13 @@ func _picture_map() -> CityMap:
 	var map := StreetMap.full()
 	map.generated_from(4242)
 	map.record_home_block(Vector2i(1, 1))
-	map.lay_home(Rect2i(CityMap.block_rect(Vector2i(1, 1)).position + Vector2i(2, 2),
+	map.lay_home(Rect2i(Lattices.game().block_rect(Vector2i(1, 1)).position + Vector2i(2, 2),
 			Vector2i(3, 2)))
 	map.recompute_calm(FakeCityState.new().with_calm([Vector2i(8, 8)] as Array[Vector2i]))
-	var period := CityMap.period()
-	map.record_built_over(Vector3i(1, 4, 6), Rect2i(Vector2i(4 * period, 6 * period + 8),
-			Vector2i(Tuning.STREET_WIDTH, 2)))
-	var street := Vector2i(Tuning.STREET_WIDTH, map.size_in_tiles().y)
-	map.fill_rect(Rect2i(Vector2i(7 * period, 0), street), GameEnums.TileType.SIDEWALK)
+	map.record_built_over(Vector3i(1, 4, 6), Rect2i(Lattices.game().box_origin(Vector2i(4, 6)) + Vector2i(0, 8),
+			Vector2i(Lattices.up().width(), 2)))
+	map.fill_rect(Rect2i(Lattices.up().start_of(7), 0, Lattices.up().width(), map.size_in_tiles().y),
+			GameEnums.TileType.SIDEWALK)
 	map.add_precinct(Vector4i(1, 7, 2, 3))
 	return map
 
@@ -1162,8 +1162,8 @@ class _FixedTree extends RouteTree:
 	## Three cells across the vertical street at corridor 3, from the top of the map to well down.
 	static func along_a_street() -> _FixedTree:
 		var tree := _FixedTree.new()
-		var first := CityMap.period() * 3 / ReachabilityGrid.CELL
-		for x in Tuning.STREET_WIDTH / ReachabilityGrid.CELL:
+		var first := Lattices.up().period() * 3 / ReachabilityGrid.CELL
+		for x in Lattices.up().width() / ReachabilityGrid.CELL:
 			for y in range(4, 30):
 				tree.footprint.append(Vector2i(first + x, y))
 		return tree

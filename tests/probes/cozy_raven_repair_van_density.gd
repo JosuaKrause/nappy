@@ -41,7 +41,7 @@ func run(t: TestRunner) -> void:
 		var c := {"placed": 0, "live_max": 0, "screen_max": 0, "screen_sum": 0, "cells": 0,
 				"routes": 0, "met": 0, "meeting": 0, "on_route": 0, "crews": [0, 0, 0]}
 		for i in SEEDS:
-			_measure(CityGenerator.generate(BASE_SEED + i * 31), day, row, c)
+			_measure(CityGenerator.generate(BASE_SEED + i * 31, Lattices.game()), day, row, c)
 		var crews: Array = c["crews"]
 		print("VAN %d %d %.2f %d %d %.3f %d %.3f %.3f %d %d %d %d" % [day, int(c["placed"]),
 				float(c["placed"]) / SEEDS, int(c["live_max"]), int(c["screen_max"]),

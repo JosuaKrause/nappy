@@ -26,7 +26,7 @@ func _rows(map: CityMap) -> Array:
 		var vertical := span.x == 1
 		for at in posts:
 			var tile := map.world_to_tile(at)
-			if CityMap.junction_index(tile.x if vertical else tile.y) != span.y:
+			if Lattices.game().streets(vertical).index_at(tile.x if vertical else tile.y) != span.y:
 				continue
 			var along: float = at.y if vertical else at.x
 			var key := "%d:%d:%d" % [span.y, int(vertical), int(along)]

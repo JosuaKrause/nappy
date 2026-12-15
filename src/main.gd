@@ -220,8 +220,13 @@ const FRAME_RECORDS_DIR := "user://frame-records"
 var _frame_records_dir := FRAME_RECORDS_DIR
 
 ## Where the maps this boot's cities are built on come from (`use_city_maps()`): asked with the
-## run's seed, it returns a map of its own. The generator, unless a suite hands another.
+## run's seed and the streets' layout (`_lattice`), it returns a map of its own. The generator, unless a
+## suite hands another.
 var _city_maps: Callable = CityGenerator.generate
+
+## **How this game's streets are laid out**, made here once and handed to everything that asks: the
+## maps this boot's cities are built on and the rows of the catalogue.
+var _lattice := StreetLattice.of_the_game()
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
 ## empty `Callable`, the default, reloads normally.
@@ -306,7 +311,7 @@ func configure(run_config: RunConfig) -> void:
 	# Before anything is built from a catalogue row: every row as this run plays its chargers,
 	# built once here and handed to every reader of a row. A second configure() at the same
 	# timing (a recipe's boot) keeps the catalogue the first one built.
-	_rows = EventCatalogue.of_run(_rows, config.charger_timing())
+	_rows = EventCatalogue.of_run(_rows, config.charger_timing(), _lattice)
 	_escape_scene_requested = config.starts_in_the_escape()
 	_no_focus_pause = config.skips_the_focus_pause()
 	_touch_available = TouchInput.available(config)
@@ -349,7 +354,7 @@ func use_frame_records_dir(dir: String) -> void:
 	_frame_records_dir = dir
 
 ## Hands this boot where the maps its cities are built on come from, in place of the generator
-## (`CityGenerator.generate`): `source.call(seed)` returns a `CityMap` this boot owns from then
+## (`CityGenerator.generate`): `source.call(seed, lattice)` returns a `CityMap` this boot owns from then
 ## on, asked once for each city it builds (the day's and the escape's), since each is repainted and
 ## closed on its own. A suite hands a cache of generated cities (`tests/city_map_cache.gd`), so a
 ## boot does not generate the city its seed already generated in the same process. The run's
@@ -981,7 +986,7 @@ func _the_run_city() -> CityMap:
 	var authored := _flow.authored_map()
 	if authored:
 		return authored
-	return _city_maps.call(_run.header().run_seed())
+	return _city_maps.call(_run.header().run_seed(), _lattice)
 
 ## **The world `spec` is walked in, standing** (`DayWorldSource.stand()`, which `Worlds` answers
 ## through this): built the first time a section asks for it, and the world already standing on
@@ -1556,7 +1561,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	# unpauses it as it is dismissed (`SummaryScreen.dismiss()`), so it is stopped again here.
 	get_tree().paused = true
 	print("[Main] opening shot begun")
-	var line := OpeningShot.line_for(route)
+	var line := OpeningShot.line_for(route, _lattice)
 	var crowd := _crowd_now()
 	var shot := OpeningShot.new()
 	shot.name = "OpeningShot"

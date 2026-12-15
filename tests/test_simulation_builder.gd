@@ -196,8 +196,8 @@ func _test_the_building_stands_its_events_alone(t: TestRunner) -> void:
 			Vector2.ZERO)
 	t.check(simulation.events().event_of(far_plan) != null,
 			"its events stream the whole plan, since the building is walked through doors")
-	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Tuning.BLOCK_SIZE)
-	var at := map.tile_to_world(Vector2i(stretch.x * CityMap.period() + 1, stretch.y + 2))
+	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.game().block())
+	var at := map.tile_to_world(Vector2i(stretch.x * Lattices.up().period() + 1, stretch.y + 2))
 	var yeller := simulation.events().spawn_extra(Shipped.rows()
 			.by_id("homeless_yeller"), at)
 	var answered := false
@@ -223,7 +223,7 @@ func _test_the_world_answers_her_from_the_events_then_the_crowd(t: TestRunner) -
 	crowd.start_day(1, rng, Vector2.ZERO)
 	crowd.clear()
 	var street_rig := CrowdStreetRig.new()
-	var stretch: Vector2i = street_rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.game().block())
 	var walker: CrowdAgent = street_rig.place_on(crowd, map, CrowdAgent.Kind.WALKER, stretch.x, 1,
 			float(stretch.y + 2) * Tuning.TILE_SIZE, 1.0)
 	var at := walker.global_position
@@ -267,8 +267,8 @@ func _test_both_worlds_events_report_on_the_bus_it_was_handed(t: TestRunner) -> 
 	builder.use_bus(bus)
 	var made := _city(t, builder)
 	var map: CityMap = made["map"]
-	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Tuning.BLOCK_SIZE)
-	var at := map.tile_to_world(Vector2i(stretch.x * CityMap.period() + 1, stretch.y + 2))
+	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.game().block())
+	var at := map.tile_to_world(Vector2i(stretch.x * Lattices.up().period() + 1, stretch.y + 2))
 	var before := bus.times("event_telegraphed")
 	_simulation(made).events().spawn_extra(Shipped.rows().by_id("homeless_yeller"),
 			at)
@@ -388,7 +388,7 @@ static func _fronts(map: CityMap, length: int, count: int) -> Array[Vector2i]:
 			if map.pavement_inward(tile) == Vector2i.UP \
 					and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING:
 				run += 1
-				if run == length and found.size() < count and x - last_x >= 2 * CityMap.period():
+				if run == length and found.size() < count and x - last_x >= 2 * Lattices.up().period():
 					found.append(Vector2i(x - length + 1, y))
 					last_x = x
 			else:
@@ -584,7 +584,7 @@ func _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t: TestRunne
 	var rng := RandomNumberGenerator.new()
 	rng.seed = RUN_SEED
 	var street_rig := CrowdStreetRig.new()
-	var stretch: Vector2i = street_rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.game().block())
 	var on_it := Vector2(float(stretch.x), float(stretch.y + 2)) * Tuning.TILE_SIZE
 	var far := Vector2.ZERO if on_it.distance_to(Vector2.ZERO) > on_it.distance_to(map.world_size()) \
 			else map.world_size()
@@ -655,10 +655,10 @@ func _test_a_body_on_a_lane_takes_the_car_there_away(t: TestRunner) -> void:
 	events.use_body_listener(func(tiles: Array[Vector2i]) -> void: told.append_array(tiles))
 	_start(first, spec)
 	events.draw_the_ground_round(Vector2.ZERO, INF)
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var candidates: Array[Vector2i] = []
 	for tile in told:
-		if tile.x % period in CrowdLanes.ROAD_OFFSETS \
+		if tile.x % period in Lattices.up().road_lanes() \
 				and map.tile_to_world(tile).length() > 2.0 * Tuning.OUT_OF_SIGHT:
 			candidates.append(tile)
 	t.check(not candidates.is_empty(),
@@ -682,9 +682,9 @@ func _test_a_body_on_a_lane_takes_the_car_there_away(t: TestRunner) -> void:
 	for lane_tile in candidates:
 		var offset := lane_tile.x % period
 		var placed := crowd.add_recipe_actor("car-under-a-body", CrowdAgent.Kind.CAR,
-				Vector2(CrowdLanes.lane_centre(lane_tile.x / period, offset),
+				Vector2(CrowdLanes.lane_centre(Lattices.up(), lane_tile.x / period, offset),
 						float(lane_tile.y * Tuning.TILE_SIZE + 16)),
-				Vector2(0.0, CrowdLanes.road_direction(true, offset)), 130.0, 1)
+				Vector2(0.0, CrowdLanes.road_direction(Lattices.up(), offset)), 130.0, 1)
 		if placed["error"] == "":
 			car = placed["actor"]
 			break

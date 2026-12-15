@@ -46,7 +46,7 @@ func run(t: TestRunner) -> void:
 	var ordinary_all: Array[float] = []
 	var uniform_all: Array[float] = []
 	for seed_value: int in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var crowd := _rig.a_crowd(t, map)
 		var ordinary: Array[float] = []
 		var uniform: Array[float] = []
@@ -66,7 +66,7 @@ func run(t: TestRunner) -> void:
 	print("GENTLE_OTTER_ALL cities ", SEEDS.size(), " mornings ", MORNINGS.size(),
 			" ordinary mean ", "%.2f" % _mean(ordinary_all), " lowest ", "%.2f" % ordinary_all.min(),
 			" uniform mean ", "%.2f" % _mean(uniform_all), " highest ", "%.2f" % uniform_all.max())
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	var recipe_map: CityMap = built.map
 	var recipe_crowd := _rig.a_crowd(t, recipe_map)

@@ -68,9 +68,9 @@ var _by_fit: Array[EventDef] = []
 
 func run(t: TestRunner) -> void:
 	_map = StreetMap.full()
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
-	for y in range(origin.y, origin.y + Tuning.BLOCK_SIZE):
-		for x in range(origin.x, origin.x + Tuning.BLOCK_SIZE):
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
+	for y in range(origin.y, origin.y + Lattices.game().block()):
+		for x in range(origin.x, origin.x + Lattices.game().block()):
 			_map.set_tile(Vector2i(x, y), GameEnums.TileType.ALLEY)
 	_test_an_answer_is_kept(t)
 	_test_no_role_and_no_routes_offer_every_tile_once(t)
@@ -81,7 +81,7 @@ func run(t: TestRunner) -> void:
 
 ## A row that stands on `type`, in the lane `side` of a sidewalk, one that ends the day when `lethal`.
 func _row(type: GameEnums.TileType, side := EventDef.Pavement.ANY, lethal := false) -> EventDef:
-	var draft := EventDraft.new("")
+	var draft := EventDraft.new("", Lattices.game())
 	draft.ground([type] as Array[int])
 	draft.in_the_lane(side)
 	if lethal:
@@ -90,14 +90,14 @@ func _row(type: GameEnums.TileType, side := EventDef.Pavement.ANY, lethal := fal
 
 ## A row on a sidewalk drawn as a spread across its street, refused a corner.
 func _spread_row() -> EventDef:
-	var draft := EventDraft.new("")
+	var draft := EventDraft.new("", Lattices.game())
 	draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
 	draft.body(BodySpec.none().as_a_spread())
 	return draft.build()
 
 ## A row on a sidewalk that leaves the burnt shell, refused the power station's front.
 func _burning_row() -> EventDef:
-	var draft := EventDraft.new("")
+	var draft := EventDraft.new("", Lattices.game())
 	draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
 	draft.aftermath(Aftermath.none().scarring(EventCatalogue.BURNT_SHELL_ID))
 	return draft.build()
@@ -224,7 +224,7 @@ func _test_an_alley_row_is_refused_an_alley_the_routes_run_down(t: TestRunner) -
 		t.check(not offers.has(required) and offers.has(a_turning_away),
 				"a row that stands only in alleys is refused an alley the routes run down (role %d)"
 				% role)
-	var elsewhere_too := EventDraft.new("")
+	var elsewhere_too := EventDraft.new("", Lattices.game())
 	elsewhere_too.ground([GameEnums.TileType.ALLEY, GameEnums.TileType.SIDEWALK] as Array[int])
 	var anywhere := elsewhere_too.build()
 	t.check(ground.offers_for_role(anywhere, GameEnums.BlockerRole.FRICTION).has(required),
@@ -263,7 +263,7 @@ func _test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t: TestRunner) -> 
 		if map != hand_drawn:
 			rows = [by_fit, spread, burning]
 			roles = [GameEnums.BlockerRole.NONE, GameEnums.BlockerRole.WALL]
-		var size := CityMap.map_tiles()
+		var size := Lattices.game().map_tiles()
 		var grounds: Array[RowGround] = [_ground(routes), _ground(null)]
 		for ground in grounds:
 			for row in rows:

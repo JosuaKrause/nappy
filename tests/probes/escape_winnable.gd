@@ -126,7 +126,7 @@ func _plan_seed(t: TestRunner, seed_value: int, mixes: Array[Dictionary]) -> Arr
 	var city: City = RunCity.new_city(CITY_SCENE)
 	var day := run.header().day()
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(run.header().run_seed()))
+	RunCity.build(city, run, CityGenerator.generate(run.header().run_seed(), Lattices.game()))
 	run.attempt_spend().block_arcs().begin_day(city.map().plans_by_block(), day)
 	city.start_day(run.attempt_spend().block_arcs(), day, run.calendar().day_rng(day,
 			"closures"), _city_spec())

@@ -24,11 +24,11 @@ var _fails: Array[String] = []
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
 	var crowd := _rig.a_crowd(t, map)
-	var street: Vector2i = _rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var street: Vector2i = _rig.a_straight_run(map, Lattices.game().block())
 	t.check(street.x >= 0, "this map has a straight stretch of ordinary street for a car")
 	if street.x >= 0:
 		EventBus.hard_fail_triggered.connect(_on_hard_fail)
-		var lane: int = CrowdLanes.road_lane(true, 1.0)
+		var lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 		_test_the_rear_half_is_safe_and_the_front_half_is_not(t, crowd, map, street, lane)
 		_test_a_car_pulling_away_from_a_stand_does_not_end_the_day(t)
 		await _test_a_car_driving_at_her_still_does(t, crowd, map, street, lane)
@@ -46,7 +46,7 @@ func _a_car(crowd: Crowd, map: CityMap, street: Vector2i, lane: int, speed: floa
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
 	return _rig.place_on(crowd, map, CrowdAgent.Kind.CAR, street.x, lane,
-			float(street.y + 2) * Tuning.TILE_SIZE, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, speed)
+			float(street.y + 2) * Tuning.TILE_SIZE, 1.0, true, Lattices.up().sidewalk_lanes(), speed)
 
 func _rng() -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()

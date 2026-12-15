@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 	var all_full := 0
 	var all_game := 0
 	for city_seed in CITIES:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var sites := MastSites.compute(Shipped.rows(), map)
 		var full_walls := 0
 		var game_walls := 0

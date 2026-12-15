@@ -11,7 +11,7 @@ then wherever the generator should emit it.
 `CityMap.open_tile_for`, `BlockPlan.is_calm` (and `Tile.is_calm` for its tile type) if it is calm
 ground, and the arcs that may reach it in `CityGenerator._plan_arcs`. If it is calm, check
 `MIN_CALM_BLOCKS_AT_END` still holds — `validate()` will tell you, on every seed, if it does not.
-**Write it against `map.lot_rect(block)` rather than `CityMap.block_rect(block)`**, or it will cover
+**Write it against `map.lot_rect(block)` rather than `StreetLattice.block_rect(block)`**, or it will cover
 one block of a multi-block calm zone and nobody will notice on the lots that are one block.
 
 **Add a closure kind** — `RoadClosure.Kind`, appended at the end so no stored value moves, a row in

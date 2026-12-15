@@ -77,7 +77,7 @@ func _measure_cost(t: TestRunner) -> void:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(4242))
+	RunCity.build(city, run, CityGenerator.generate(4242, Lattices.game()))
 	RunCity.crowd(city).start_day(1, RandomNumberGenerator.new())
 	RunCity.crowd(city).use_bus(EventBus)
 	var live_cars := 0

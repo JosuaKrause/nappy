@@ -25,8 +25,9 @@ enum Kind { WALKER, CAR }
 ## How fast an agent closes on its lane centre. Slow enough that a corner reads as a turn.
 const STEER_SPEED := 90.0
 ## How far ahead an agent looks for a street it cannot travel, and how far down a street it
-## checks before turning into one — a corridor's width plus a tile, so a probe fired from
-## *anywhere* inside a junction clears it and lands on the street beyond.
+## checks before turning into one, in tiles — the widest street's width plus a tile, so a probe
+## fired from *anywhere* inside any junction clears it and lands on the street beyond. For the scans
+## that walk tile by tile; see `_look_ahead()`.
 ##
 ## **A probe that only just clears the obstruction turns at the far edge of the junction**, and a
 ## turn takes the coordinate the agent had *along* its old corridor and makes it the one it has
@@ -34,9 +35,17 @@ const STEER_SPEED := 90.0
 ## spends the next three tiles steering back to its lane. Rare with a handful of closures a day;
 ## constant once every calm zone has four dead-end arms on it. Seeing it a street early and turning
 ## in the middle of the junction is what `WalkerStrategy._can_turn_here` is for.
-const LOOKAHEAD := (Tuning.STREET_WIDTH + 1) * Tuning.TILE_SIZE
-## The same distance in tiles, for the scans that walk rather than probe. See `_way_is_blocked`.
-const LOOKAHEAD_TILES := Tuning.STREET_WIDTH + 1
+static func _tiles_looked_ahead(lattice: StreetLattice) -> int:
+	return lattice.widest_street() + 1
+
+## The same distance in px, for the probes.
+static func lookahead(lattice: StreetLattice) -> float:
+	return float(_tiles_looked_ahead(lattice) * Tuning.TILE_SIZE)
+
+## What `Lane.blocked_in()` answers where nothing within the look-ahead is in the way: more tiles
+## than any look-ahead reaches.
+const NOTHING_AHEAD := 1 << 20
+
 ## Which kind of agent this is, asked through `is_car()` and `Lane.kind()`. A walker until
 ## `_take_kind()` is told another: by `CrowdAgent`'s constructor, and by `setup()` and
 ## `setup_at()`.
@@ -146,6 +155,15 @@ var door_ahead: WalkerDoorHold = null
 var door_ahead_along := INF
 
 var _map: CityMap
+## The map's own (`CityMap.lattice()`), kept beside it since every mover asks its street each tick.
+var _lattice: StreetLattice
+## How far it looks ahead, in tiles and px (`_tiles_looked_ahead()`), worked out once where it is handed
+## its map since every strategy asks it each tick.
+var _lookahead_tiles := 0
+## The sections of the streets its lane runs along and of the ones that cross it, for its direction.
+var _street_now: StreetSection
+var _crossing_now: StreetSection
+var _lookahead_px := 0.0
 ## Its own RNG, seeded from the day and its own index. Per-agent rather than shared so a
 ## turn taken at a junction cannot depend on the order agents happen to reach junctions in
 ## — which frame timing would otherwise decide.
@@ -183,8 +201,8 @@ var _cruise := 60.0
 var _scan_at := Vector2i(-9999, -9999)
 var _scan_vertical := false
 var _scan_direction := 0.0
-## Tiles to the first thing this agent cannot pass, or `LOOKAHEAD_TILES + 1` for a clear road.
-var _blocked_in := LOOKAHEAD_TILES + 1
+## Tiles to the first thing this agent cannot pass, or `NOTHING_AHEAD` for a clear road.
+var _blocked_in := NOTHING_AHEAD
 
 var _detour := 0.0
 
@@ -248,6 +266,22 @@ class Lane:
 
 	func map() -> CityMap:
 		return _of._map
+
+	## How far it looks ahead, in px (`LaneMover.lookahead()`).
+	func lookahead() -> float:
+		return _of._lookahead_px
+
+	## `LaneMover._tiles_looked_ahead()` for its lane's lattice.
+	func lookahead_tiles() -> int:
+		return _of._lookahead_tiles
+
+	## How the streets of its lane's direction are laid out.
+	func street() -> StreetSection:
+		return _of._street_now
+
+	## How the streets that cross its lane are laid out: where the junctions lie along it.
+	func crossing_street() -> StreetSection:
+		return _of._crossing_now
 
 	func kind() -> Kind:
 		return _of._kind
@@ -318,7 +352,7 @@ class Lane:
 	## `lane` of corridor `corridor`, at `pace`. A morning's choice.
 	func start_in_a_lane(vertical: bool, corridor: int, lane: int, direction_along: float,
 			pace: float) -> void:
-		_of._vertical = vertical
+		_of._face(vertical)
 		_of._corridor = corridor
 		_of._lane = lane
 		_of._direction = direction_along
@@ -342,10 +376,11 @@ class Lane:
 	## call, so the order of the parts cannot drift.
 	func turn_into(vertical: bool, corridor: int, direction_along: float, lane: int,
 			from_corridor: int) -> void:
-		_of._vertical = vertical
+		_of._face(vertical)
 		_of._corridor = corridor
 		_of._direction = direction_along
-		_of._lane = lane if lane >= 0 else CrowdLanes.nearest_sidewalk(corridor, _of._cross())
+		_of._lane = lane if lane >= 0 else CrowdLanes.nearest_sidewalk(_of._street_now, corridor,
+				_of._cross())
 		_of._lane_centre = _of._lane_centre_here()
 		_of._forget_the_detour()
 		_of._junction = from_corridor
@@ -583,17 +618,20 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	_take_kind(agent_kind as Kind)
 	_take_the_shape()
 	_map = map
+	_lattice = map.lattice()
+	_lookahead_tiles = _tiles_looked_ahead(_lattice)
+	_lookahead_px = lookahead(_lattice)
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
 	_strategy.draw_the_door_answer()
-	_vertical = direction.x == 0.0
+	_face(direction.x == 0.0)
 	_direction = direction.y if _vertical else direction.x
 	position = at
-	_corridor = CrowdLanes.corridor_at(_cross())
+	_corridor = CrowdLanes.corridor_at(_street_now, _cross())
 	if _corridor < 0:
 		return "actor is outside a street corridor"
-	_lane = CityMap.corridor_offset(floori(_cross() / Tuning.TILE_SIZE))
+	_lane = _street_now.offset_at(floori(_cross() / Tuning.TILE_SIZE))
 	var offsets := _strategy.lane_offsets_at(floori(_along() / Tuning.TILE_SIZE))
 	if not _lane in offsets:
 		return "actor lane is not available to its kind"
@@ -621,6 +659,9 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	_take_kind(agent_kind)
 	_take_the_shape()
 	_map = map
+	_lattice = map.lattice()
+	_lookahead_tiles = _tiles_looked_ahead(_lattice)
+	_lookahead_px = lookahead(_lattice)
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
@@ -709,7 +750,7 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 ## can be the road band, and the walker then strolls out of the junction and up the middle of
 ## the street while it steers back to a pavement. Rare enough that only a reshuffled crowd shows it.
 func _settle_junction() -> void:
-	_junction = CrowdLanes.corridor_at(_along())
+	_junction = CrowdLanes.corridor_at(_crossing_now, _along())
 
 ## Whether this agent is standing somewhere it could have got to on its own: an open street, or
 ## — for a car on the spine, leaving by the tunnel or the bridge — the one place an entry band may
@@ -981,20 +1022,22 @@ func travelling_vertically() -> bool:
 func junction_occupied() -> Vector2i:
 	var half := _nose
 	var along := _along()
+	var crossing := _crossing_now
 	var tile_along := floori((along - half) / float(Tuning.TILE_SIZE))
-	if CityMap.corridor_offset(tile_along) < 0:
+	if crossing.offset_at(tile_along) < 0:
 		tile_along = floori((along + half) / float(Tuning.TILE_SIZE))
-		if CityMap.corridor_offset(tile_along) < 0:
+		if crossing.offset_at(tile_along) < 0:
 			return Vector2i(-1, -1)
-	return GiveWay.junction_at(CityMap.junction_index(tile_along), _corridor, _vertical)
+	return GiveWay.junction_at(crossing.index_at(tile_along), _corridor, _vertical)
 
 ## The junction this agent is coming to, whether or not it is in it yet.
 func junction_ahead() -> Vector2i:
-	return GiveWay.junction_at(GiveWay.box_index(_along(), _direction), _corridor, _vertical)
+	return GiveWay.junction_at(GiveWay.box_index(_crossing_now, _along(), _direction), _corridor,
+			_vertical)
 
 ## Distance from this agent's nose to the near edge of that box. Negative once it is inside.
 func distance_to_junction() -> float:
-	return GiveWay.distance_to_box(_along(), _direction, _nose)
+	return GiveWay.distance_to_box(_crossing_now, _along(), _direction, _nose)
 
 ## Which way it is pointing, in world space: a unit vector along its actual line of travel,
 ## **continuous through a turn**.
@@ -1159,6 +1202,14 @@ func _choose_lane(roll: float) -> void:
 	_turn_back_hold = 0.0
 	_forget_the_detour()
 
+## Turns it to run along `vertical`: its direction, and with it the two sections it asks every tick
+## (`Lane.street()`, `Lane.crossing_street()`), which are held rather than asked of the lattice each
+## time.
+func _face(vertical: bool) -> void:
+	_vertical = vertical
+	_street_now = _lattice.streets(vertical)
+	_crossing_now = _lattice.cross_streets(vertical)
+
 ## Where this agent travels in its lane. A car sits on the tile centre; a walker is pushed toward
 ## the outer edge of its own footway, which is what leaves a gap between the two lanes of a
 ## pavement worth aiming at. See `CrowdLanes.SIDEWALK_LANE_SPREAD`.
@@ -1166,7 +1217,7 @@ func _lane_centre_here() -> float:
 	return _strategy.lane_centre_here()
 
 ## How far the way ahead is clear, in tiles, worked out **once per tile** rather than once per
-## frame. `LOOKAHEAD_TILES + 1` means nothing within reach.
+## frame. `NOTHING_AHEAD` means nothing within reach (`_lookahead_tiles`).
 ##
 ## **Sampling a tile grid by stepping world points aliases, and it aliases where it matters.** A
 ## single probe fired seven tiles out answers *is there something coming up* and cannot answer *is
@@ -1192,18 +1243,19 @@ func _look_ahead() -> void:
 	_scan_vertical = _vertical
 	_scan_direction = _direction
 	_strategy.on_new_scan(here)
-	_blocked_in = LOOKAHEAD_TILES + 1
+	_blocked_in = NOTHING_AHEAD
+	var reach := _lookahead_tiles
 	var step := (Vector2i.DOWN if _vertical else Vector2i.RIGHT) * int(signf(_direction))
 	# The tiles `ClearGround` answers clear need no question: not cut off and not shut, as the walk
 	# below would find. It walks on from the first one it does not.
 	var clear := 0
 	if _ground != null:
 		clear = _ground.clear_run(_strategy.clear_ground_kind(_vertical), here, step,
-				LOOKAHEAD_TILES)
-		if clear == LOOKAHEAD_TILES:
+				reach)
+		if clear == reach:
 			_strategy.on_the_road_clear()
 			return
-	for i in range(clear + 1, LOOKAHEAD_TILES + 1):
+	for i in range(clear + 1, reach + 1):
 		# A stretch's street goes on into the void as far as anybody on it knows: out of her view the
 		# agent walks to its end and leaves the scene there (`_walks_off_the_stretch()`). In her view
 		# the end is a wall like any other — a walker turns round at it and a car turns off before
@@ -1355,7 +1407,7 @@ func _has_left_the_field() -> bool:
 	# A street's width of tolerance, so a corridor half in view keeps the people on it rather
 	# than emptying the pavement the player is about to turn onto.
 	if absf((position.x if _vertical else position.y) - lateral) \
-			> half_extent + Tuning.STREET_WIDTH * Tuning.TILE_SIZE:
+			> half_extent + _street_now.width_px():
 		return true
 
 	# Then along it: past the edge it is heading for, or further behind the edge it came in at
@@ -1550,8 +1602,7 @@ func _enter_at_a_stretch_end() -> void:
 	var ends: Array[Dictionary] = []
 	for end in _field.ends_of_the_stretch():
 		var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
-		var across := (float(end.corridor) * CityMap.period() + Tuning.STREET_WIDTH * 0.5) \
-				* Tuning.TILE_SIZE
+		var across := _lattice.streets(end.vertical).middle_px(end.corridor)
 		if beyond_every_view(Vector2(across, along) if end.vertical else Vector2(along, across)):
 			ends.append(end)
 	if ends.is_empty():
@@ -1559,7 +1610,7 @@ func _enter_at_a_stretch_end() -> void:
 		return
 	for _attempt in 8:
 		var end: Dictionary = ends[_rng.randi_range(0, ends.size() - 1)]
-		_vertical = end.vertical
+		_face(end.vertical)
 		_corridor = end.corridor
 		_direction = end.direction
 		var along_tile: int = end.along
@@ -1608,7 +1659,7 @@ func _placement_taken() -> Array:
 
 ## Puts back a placement `_placement_taken()` kept. See that function.
 func _take_the_placement(taken: Array) -> void:
-	_vertical = bool(taken[0])
+	_face(bool(taken[0]))
 	_corridor = int(taken[1])
 	_lane = int(taken[2])
 	_direction = float(taken[3])

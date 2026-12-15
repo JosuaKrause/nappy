@@ -4,21 +4,12 @@ extends WorldMap
 ## event scheduler and the tests all need. No nodes, no drawing — so it can be generated
 ## and validated headlessly across hundreds of seeds.
 ##
-## Tile layout, per axis:
-##
-##     |<- street ->|<--- block --->|<- street ->|<--- block --->| ...
-##      0         5   6          13   14      19   20         27
-##
-## so a coordinate's position within its period tells you which it is.
+## Where its streets and blocks lie is its `StreetLattice`'s (`lattice()`), handed to it when it is
+## made: how wide a street of each direction is, which street a tile is in and where across it.
 ##
 ## **The city's `WorldMap`**: the line walk, the wall's depth, the blocked record (the
 ## base's) and the tile conversions are the interface's; this map answers for its own ground
 ## (`_ground_lets()`, `_open()`) and for the streets (`pavement_inward()`, `corridor_offsets()`, ...).
-
-## How deep the framed border band outside the finite map is, in tiles. The southern bridge's
-## road and the unwalkable landscape beneath and beyond that band are drawn wherever the view
-## asks for them, the player's camera included.
-const OUTSIDE_DEPTH_TILES := Tuning.BLOCK_SIZE
 
 ## Distance between adjacent bollards' centres across a precinct's mouth, in px. The row shuts the
 ## carriageway band to her *(2026-10-10, the player, azure-puffin: "it will make the middle of the
@@ -117,8 +108,11 @@ var _zone_rects := {}
 var _zone_anchor := {}
 ## The street lattice as a graph, this city's own: every planner, placement and mover handed the
 ## map reads its streets here. Built with the map and never replaced; the same streets on every
-## city, since the lattice is a function of `Tuning.CITY_BLOCKS` alone (`StreetNetwork`).
-var _network := StreetNetwork.new()
+## city of one lattice, since which streets there are follows from `Tuning.CITY_BLOCKS` alone and
+## where they lie from the lattice (`StreetNetwork`).
+var _network: StreetNetwork
+## The layout of its streets and blocks, as it was handed (`lattice()`).
+var _lattice: StreetLattice
 ## Segment keys this city does not have at all: the streets a four-block calm zone was painted
 ## straight over. Fixed for the run, unlike `_closed_tiles`, and a fact about the **lattice**
 ## rather than about a day — the tiles are park, and the player walks on them quite happily.
@@ -469,33 +463,12 @@ static func _tile_set(tiles: Array[Vector2i]) -> Dictionary:
 
 # ------------------------------------------------------------------ layout ---
 
-## Tiles between the start of one street corridor and the start of the next.
-static func period() -> int:
-	return Tuning.BLOCK_SIZE + Tuning.STREET_WIDTH
-
-## Full map size in tiles: a street corridor on every side of every block.
-static func map_tiles() -> Vector2i:
-	return Vector2i.ONE * Tuning.STREET_WIDTH + Tuning.CITY_BLOCKS * period()
-
-## Tile rect of a block's interior (not counting the streets around it).
-static func block_rect(block: Vector2i) -> Rect2i:
-	return Rect2i(Vector2i.ONE * Tuning.STREET_WIDTH + block * period(),
-			Vector2i.ONE * Tuning.BLOCK_SIZE)
-
-## Tile rect spanned by a rect of blocks, **including the streets between them**.
+## The layout of this city's streets and blocks: how wide a street of each direction is, where each
+## lies, and the rect of a block or a junction box.
 ##
-## For one block that is `block_rect`. For a 2x2 zone it is 22 tiles square, because the two
-## block interiors and the corridor between them are contiguous — which is the whole reason a
-## four-block calm zone can be one rect of grass rather than four with roads through it.
-static func blocks_tile_rect(blocks: Rect2i) -> Rect2i:
-	var first := block_rect(blocks.position)
-	var last := block_rect(blocks.end - Vector2i.ONE)
-	return Rect2i(first.position, last.end - first.position)
-
-## Position within the current period, or -1 when the coordinate is inside a block.
-static func corridor_offset(coordinate: int) -> int:
-	var offset := posmod(coordinate, period())
-	return offset if offset < Tuning.STREET_WIDTH else -1
+## Overrides WorldMap.lattice.
+func lattice() -> StreetLattice:
+	return _lattice
 
 # ------------------------------------------------------------ street kinds ---
 
@@ -947,12 +920,13 @@ func is_main_road_segment(segment: StreetNetwork.Segment) -> bool:
 func main_road_covered_by(at: Vector2, radius: float) -> bool:
 	if _main_road < 0 or radius <= 0.0:
 		return false
-	var left := _main_road * period()
+	var spine := _lattice.up()
+	var left := spine.start_of(_main_road)
 	var reach := ceili(radius / float(Tuning.TILE_SIZE))
 	var centre := world_to_tile(at)
 	for dx in range(-reach, reach + 1):
 		var x := centre.x + dx
-		if x < left or x >= left + Tuning.STREET_WIDTH:
+		if x < left or x >= left + spine.width():
 			continue
 		for dy in range(-reach, reach + 1):
 			var tile := Vector2i(x, centre.y + dy)
@@ -974,12 +948,13 @@ func street_kind(vertical: bool, index: int, along_tile: int) -> GameEnums.Stree
 	for span in _precinct_spans:
 		if (span.x == 1) != vertical or span.y != index:
 			continue
-		# Widened by SIDEWALK_WIDTH at each end so the range reaches the crossroads' own road
+		var crossing := _lattice.cross_streets(vertical)
+		# Widened by a sidewalk's width at each end so the range reaches the crossroads' own road
 		# edge rather than the block's: the box's precinct-side sidewalk band is precinct ground
 		# too, which is what removes the zebra a crossing street would otherwise paint over a
 		# road that stops a pavement's width later (see docs/CITY.md and PLAYTEST-37.md).
-		if along_tile >= span.z * period() + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH \
-				and along_tile < (span.w + 1) * period() + Tuning.SIDEWALK_WIDTH:
+		if along_tile >= crossing.start_of(span.z) + crossing.road_end() \
+				and along_tile < crossing.start_of(span.w + 1) + crossing.road_start():
 			return GameEnums.StreetKind.PEDESTRIAN
 	return GameEnums.StreetKind.ORDINARY
 
@@ -989,9 +964,16 @@ func street_kind(vertical: bool, index: int, along_tile: int) -> GameEnums.Stree
 ## Overrides WorldMap.street_kind_at.
 func street_kind_at(vertical: bool, tile: Vector2i) -> GameEnums.StreetKind:
 	var across: int = tile.x if vertical else tile.y
-	if corridor_offset(across) < 0:
+	var index := _lattice.street_at(vertical, across)
+	if index < 0:
 		return GameEnums.StreetKind.ORDINARY
-	return street_kind(vertical, junction_index(across), tile.y if vertical else tile.x)
+	return street_kind(vertical, index, tile.y if vertical else tile.x)
+
+## How deep the framed border band outside the finite map is, in tiles: one block, on every side. The
+## southern bridge's road and the unwalkable landscape beneath and beyond that band are drawn wherever
+## the view asks for them, the player's camera included.
+func outside_depth() -> int:
+	return _lattice.block()
 
 ## Whether there is a carriageway here. The one question a car asks about a street that a walker
 ## never does: a precinct is paved from frontage to frontage, so it is perfectly walkable ground
@@ -1012,31 +994,13 @@ func is_driveable_at(vertical: bool, tile: Vector2i) -> bool:
 	return street_kind_at(vertical, tile) != GameEnums.StreetKind.PEDESTRIAN \
 			and street_kind_at(not vertical, tile) != GameEnums.StreetKind.PEDESTRIAN
 
-## The junction a tile stands in — the pair of corridor indices whose bands cross there — or
-## `(-1, -1)` where it is not inside one.
-##
-## A junction is the one piece of street that belongs to two corridors at once, which is why it
-## needs a name of its own: a lane is a queue and a junction is a **box**, and two cars on
-## crossing arms can each have a clear lane ahead while both are about to be in the same box.
-static func junction_at(tile: Vector2i) -> Vector2i:
-	if corridor_offset(tile.x) < 0 or corridor_offset(tile.y) < 0:
-		return Vector2i(-1, -1)
-	return Vector2i(junction_index(tile.x), junction_index(tile.y))
-
-## Which corridor a coordinate's period belongs to. Floored rather than integer-divided so a
-## coordinate just outside the map answers -1 instead of sharing corridor 0.
-static func junction_index(coordinate: int) -> int:
-	return floori(float(coordinate) / float(period()))
-
-## Whether a corridor offset lands on the carriageway rather than the pavement.
-## Layout across a corridor is sidewalk | road | sidewalk.
-static func is_road_offset(offset: int) -> bool:
-	return offset >= Tuning.SIDEWALK_WIDTH \
-			and offset < Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
-
 # ------------------------------------------------------------------- tiles ---
 
-func _init(map_size: Vector2i = map_tiles()) -> void:
+## A map laid out on `street_lattice`, unpainted: the whole lattice's size unless `map_size` says
+## another, which a rig drawing a few tiles by hand does.
+func _init(street_lattice: StreetLattice, map_size: Vector2i = street_lattice.map_tiles()) -> void:
+	_lattice = street_lattice
+	_network = StreetNetwork.new(street_lattice)
 	_size = map_size
 	_tiles = PackedByteArray()
 	_tiles.resize(_size.x * _size.y)
@@ -1051,8 +1015,8 @@ func _init(map_size: Vector2i = map_tiles()) -> void:
 ##
 ## **The world it was drawn in is not copied**: no world has taken the copy (`world` is null until a
 ## world's `build()` hands itself over), its movers' moves start empty, and its navigator is its own,
-## made on the first ask. Its street lattice is its own too, built by the constructor, since the
-## lattice is the same on every city (`StreetNetwork`). An authored scene's closures are shared,
+## made on the first ask. Its street network is its own too, built by the constructor on this
+## map's lattice, which nothing writes and both share (`StreetNetwork`). An authored scene's closures are shared,
 ## since a `RoadClosure` is set once, at construction, and nothing writes it after, and so is the
 ## tutorial's ground (`TutorialGround`), worked out once at generation. The cache of tiles
 ## by type starts empty and fills on the first ask, as on any map.
@@ -1060,7 +1024,7 @@ func _init(map_size: Vector2i = map_tiles()) -> void:
 ## What the cities a test process generates are handed out as (`tests/city_map_cache.gd`): one
 ## generation per seed, a copy per user.
 func copy() -> CityMap:
-	var twin := CityMap.new(_size)
+	var twin := CityMap.new(_lattice, _size)
 	twin._tiles = _tiles.duplicate()
 	twin._blocked = _blocked.copy()
 	twin._day_record_version = _day_record_version
@@ -1176,8 +1140,9 @@ func capture() -> Dictionary:
 ## back from a saved scene. Its zones' members (`anchor_of()`) and its precincts' posts
 ## (`index_posts()`) are worked out from the facts as generation works them out; the trees become
 ## the scene's own list (`recipe_tree_tiles()`). Nothing in it is shared with `facts`.
-static func restored(facts: Dictionary) -> CityMap:
-	var map := CityMap.new(facts["size"])
+## `street_lattice` is the layout the facts' streets were captured on.
+static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMap:
+	var map := CityMap.new(street_lattice, facts["size"])
 	map._seed_used = facts["seed"]
 	map._main_road = facts["main_road"]
 	map._home_block = facts["home_block"]
@@ -1298,19 +1263,20 @@ func index_posts() -> void:
 func post_positions() -> Array[Vector2]:
 	var positions: Array[Vector2] = []
 	var tile := float(Tuning.TILE_SIZE)
-	var band_tiles := Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH * 2
-	var band_px := band_tiles * tile
-	var count := maxi(2, floori(band_px / BOLLARD_SPACING) + 1)
-	var margin := (band_px - float(count - 1) * BOLLARD_SPACING) * 0.5
 	for span in _precinct_spans:
 		var vertical := span.x == 1
+		var street := _lattice.streets(vertical)
+		var crossing := _lattice.cross_streets(vertical)
+		var band_px := street.road_px()
+		var count := maxi(2, floori(band_px / BOLLARD_SPACING) + 1)
+		var margin := (band_px - float(count - 1) * BOLLARD_SPACING) * 0.5
 		var corridor: int = span.y
 		# The paving reaches the crossroads' own road edge at each end — the same widened range
 		# `street_kind()` reads paving from, so a post never stands short of or past where the
 		# ground itself changes.
-		var lo := span.z * period() + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
-		var hi := (span.w + 1) * period() + Tuning.SIDEWALK_WIDTH
-		var band_start := (corridor * period() + Tuning.SIDEWALK_WIDTH) * tile
+		var lo := crossing.start_of(span.z) + crossing.road_end()
+		var hi := crossing.start_of(span.w + 1) + crossing.road_start()
+		var band_start := (street.start_of(corridor) + street.road_start()) * tile
 		for along_tile: int in [lo, hi - 1]:
 			var along_px := (along_tile + 0.5) * tile
 			for i in count:
@@ -1394,10 +1360,6 @@ func is_street(tile: Vector2i) -> bool:
 	return type == GameEnums.TileType.SIDEWALK or type == GameEnums.TileType.ROAD \
 			or type == GameEnums.TileType.CROSSING
 
-## Overrides WorldMap.has_street_lattice.
-func has_street_lattice() -> bool:
-	return true
-
 ## A road or a crossing tile: where a car that drives at her strikes her.
 ##
 ## Overrides WorldMap.is_carriageway.
@@ -1408,12 +1370,12 @@ func is_carriageway(tile: Vector2i) -> bool:
 func is_crossing(tile: Vector2i) -> bool:
 	return tile_at(tile) == GameEnums.TileType.CROSSING
 
-## `corridor_offset()` of each coordinate: the lattice's own answer, whatever the tile's type, so a
+## How far into a street the tile lies on each axis (`StreetLattice.offsets_at()`), whatever the tile's type, so a
 ## `ROAD` tile is asked exactly as a `SIDEWALK` one is.
 ##
 ## Overrides WorldMap.corridor_offsets.
 func corridor_offsets(tile: Vector2i) -> Vector2i:
-	return Vector2i(corridor_offset(tile.x), corridor_offset(tile.y))
+	return _lattice.offsets_at(tile)
 
 ## The way the street whose corridor holds `tile` alone runs on the screen, as a unit step: right for
 ## a street across the screen, down for one up it; zero in a junction box, an alley or a block.
@@ -1426,14 +1388,9 @@ func street_runs_along(tile: Vector2i) -> Vector2i:
 		return Vector2i.RIGHT
 	return Vector2i.ZERO
 
-## The tiles of the junction box of `junction` (what `junction_box_at()` answers): a street's width square at the junction's
-## lattice position. The one reader of where a box lies: whatever needs the box's tiles asks it (`MastSites` reads corners beside a box by offset and builds no rectangle).
-static func junction_box_rect(junction: Vector2i) -> Rect2i:
-	return Rect2i(junction * period(), Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
-
 ## Overrides WorldMap.junction_box_at.
 func junction_box_at(tile: Vector2i) -> Vector2i:
-	return junction_at(tile)
+	return _lattice.junction_at(tile)
 
 ## The `_alley_rects` entry holding `tile`, or an empty rect.
 ##
@@ -1456,48 +1413,6 @@ func lot_at(tile: Vector2i) -> Rect2i:
 func is_closed(tile: Vector2i) -> bool:
 	return _closed_tiles.has(tile)
 
-## **Where the kerb runs beside the carriageway lane `at` stands in**: `at` moved across its street
-## onto the line between that lane and the sidewalk on the lane's own side, kept where it is along
-## the street. A corridor is sidewalk | road | sidewalk, 64px each, so a point in the lane 80px
-## from the corridor's outer edge goes to the kerb at 64px, and one in the lane at 112px to the kerb
-## at 128px.
-##
-## **`at` itself where it is in no one corridor's carriageway lanes**: a junction box, which is in
-## both corridors at once and has no one kerb beside it, a sidewalk's offsets, or ground off the
-## streets. A point already on a kerb line is kept, so asking twice answers what asking once did:
-## the kerb at 64px is the lane's own edge, and the one at 128px is the edge of the sidewalk beyond
-## it. The lattice's geometry, like `corridor_offset()`, so a plan asks it without a map
-## (`EventPlan.body_at()`); what is painted on the ground is not read, and the one caller places
-## only on a carriageway (`EventDef.stands_at_its_kerb()`, the roadblock).
-static func kerb_beside(at: Vector2) -> Vector2:
-	return _across_its_street(at, false)
-
-## **Where the middle of the street runs that the carriageway lane `at` stands in**: `at` moved
-## across its street onto the line halfway between its two kerbs, kept where it is along the street.
-## `at` itself where `kerb_beside()` finds no one carriageway lane. The lattice's geometry, read by
-## a plan without a map (`EventDef.stands_mid_street()`, the closing roadblock).
-static func street_middle_beside(at: Vector2) -> Vector2:
-	return _across_its_street(at, true)
-
-## Shared by `kerb_beside()` and `street_middle_beside()`: `at` moved across its street to the
-## street's middle line, or to the kerb on its own side.
-static func _across_its_street(at: Vector2, to_the_middle: bool) -> Vector2:
-	var tile := WorldMap.tile_of(at)
-	var x_offset := corridor_offset(tile.x)
-	var y_offset := corridor_offset(tile.y)
-	if (x_offset >= 0) == (y_offset >= 0):
-		return at
-	var across_x := x_offset >= 0
-	if not is_road_offset(x_offset if across_x else y_offset):
-		return at
-	var coordinate := at.x if across_x else at.y
-	var into := float(x_offset if across_x else y_offset) \
-			+ fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE)
-	var kerb := Tuning.STREET_WIDTH * 0.5 if to_the_middle \
-			else float(Tuning.SIDEWALK_WIDTH) if into < Tuning.STREET_WIDTH * 0.5 \
-			else float(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH)
-	return at + (Vector2.RIGHT if across_x else Vector2.DOWN) * (kerb - into) * Tuning.TILE_SIZE
-
 ## Which way is *away from the carriageway* from a pavement tile, as a unit tile step. Zero
 ## where the question has no single answer.
 ##
@@ -1515,17 +1430,7 @@ static func _across_its_street(at: Vector2, to_the_middle: bool) -> Vector2:
 func pavement_inward(tile: Vector2i) -> Vector2i:
 	if tile_at(tile) != GameEnums.TileType.SIDEWALK:
 		return Vector2i.ZERO
-	var x_offset := corridor_offset(tile.x)
-	var y_offset := corridor_offset(tile.y)
-	if x_offset >= 0 and y_offset >= 0:
-		return Vector2i.ZERO
-	var offset := x_offset if x_offset >= 0 else y_offset
-	var axis := Vector2i.RIGHT if x_offset >= 0 else Vector2i.DOWN
-	if offset < Tuning.SIDEWALK_WIDTH:
-		return -axis
-	if offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
-		return axis
-	return Vector2i.ZERO
+	return _lattice.sidewalk_side_at(tile)
 
 ## The nearest road tile across the kerb from the sidewalk point `at`, as the point straight across
 ## the corridor from it: from either of the two sidewalk tiles beside one kerb it is the road tile
@@ -1542,9 +1447,10 @@ func kerb_across_from(at: Vector2) -> Vector2:
 	if inward == Vector2i.ZERO:
 		return Vector2.INF
 	var offsets := corridor_offsets(tile)
+	var street := _lattice.streets(inward.x != 0)
 	var offset := offsets.x if inward.x != 0 else offsets.y
-	var tiles_to_the_road := (Tuning.SIDEWALK_WIDTH - offset if offset < Tuning.SIDEWALK_WIDTH
-			else offset - (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH - 1))
+	var tiles_to_the_road := (street.road_start() - offset if offset < street.road_start()
+			else offset - (street.road_end() - 1))
 	return at - Vector2(inward) * (tiles_to_the_road * Tuning.TILE_SIZE)
 
 ## Walkable *and* open: what the player can actually use today. Anything choosing a place to
@@ -1611,7 +1517,7 @@ func calm_lot_blocks(block: Vector2i) -> int:
 
 ## The tile rect one lot covers, streets between its blocks included.
 func lot_rect(block: Vector2i) -> Rect2i:
-	return blocks_tile_rect(lot_blocks(block))
+	return _lattice.blocks_rect(lot_blocks(block))
 
 ## The block that stands for the lot this one belongs to. Identity for the 45 lots that are one
 ## block, and the anchor for the members of a zone.
@@ -1768,7 +1674,7 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 	# building-shaped hole in the park next door. Clear everything, then paint everything.
 	for y in Tuning.CITY_BLOCKS.y:
 		for x in Tuning.CITY_BLOCKS.x:
-			fill_rect(block_rect(Vector2i(x, y)), GameEnums.TileType.BUILDING)
+			fill_rect(_lattice.block_rect(Vector2i(x, y)), GameEnums.TileType.BUILDING)
 	for block: Vector2i in _block_plans:
 		_repaint_block(block, state.purpose_of(_block_plans, block))
 	# The home notch is carved out of a block interior, so it has to go back on top.

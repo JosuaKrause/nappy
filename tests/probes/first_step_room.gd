@@ -48,7 +48,7 @@ func run(t: TestRunner) -> void:
 					print("FS OPEN %s %s %d %d %s" % [row.id(), kind, v, i, _rel(at, her)])
 					lines += 1
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var start := CrowdLanes.arterial_pavement(map)
 		for row: EventDef in [Shipped.rows().by_id("cyclist"), Shipped.rows().by_id("loose_dog"),
 				Shipped.rows().by_id("schoolchildren"), Shipped.rows().by_id("street_chase"),

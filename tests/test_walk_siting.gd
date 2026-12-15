@@ -17,7 +17,7 @@ extends RefCounted
 ## records each take and give-back, `_Judge` which answers a plan on the first tile it is handed
 ## or null for a location set to refuse, `_Ground` whose tiles a check sets and which records
 ## each ask); `Location`, `EventPlan` and `EventDef` are real (state and data) on the bare
-## lattice (`CityMap.new()`), a hand-drawn map as `tests/test_ruled_location_ground.gd` builds
+## lattice (`CityMap.new(Lattices.game())`), a hand-drawn map as `tests/test_ruled_location_ground.gd` builds
 ## its own. What the judge says of a candidate is `tests/test_ruled_location_ground.gd`'s and
 ## `StreetInvalidation`'s, and which tile is a row's ground `tests/test_sited_ground.gd`'s.
 
@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_laying_a_mast_asks_the_ground_only_of_tiles_on_her_way(t)
 	_test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t)
 	_test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t)
+	_test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t)
 	_test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t)
 	_test_a_days_start_has_the_judge_do_what_its_first_ask_would(t)
 
@@ -47,7 +48,7 @@ const ROW_Y := 10
 
 ## What a check builds: the stand-ins, and the siting over them.
 class _Rig extends RefCounted:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var tree: FakeRouteTree
 	var walk := FakeWalkEvents.new()
 	var locations := _Locations.new()
@@ -148,8 +149,10 @@ static func _location(x: int, y: int, available := true, width := 4) -> Location
 ## The siting over stand-ins, her way ahead the cells over `first_cell` to `last_cell` along
 ## the row `ROW_Y` (a cell is two tiles square), every tile of them carried by the tree and the
 ## row's ground.
-static func _rig(first_cell: int, last_cell: int) -> _Rig:
+static func _rig(first_cell: int, last_cell: int, lattice: StreetLattice = null) -> _Rig:
 	var rig := _Rig.new()
+	if lattice != null:
+		rig.map = CityMap.new(lattice)
 	rig.tree = FakeRouteTree.new(rig.map)
 	var cells := {}
 	var carried: Array[Vector2i] = []
@@ -519,6 +522,27 @@ func _test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t: TestRunner) -
 			% [_asked(rig.judge)])
 	t.check(rig.locations.taken.size() == 1 and rig.locations.taken[0][0] == ahead,
 			"and the location is taken for the day")
+
+## **Her path reaches the far sidewalk of her street, and no further**, on the game's lattice and on
+## one whose streets are seven tiles wide up the screen and six across it (the widest binds): the
+## outer tile of the far sidewalk is laid on, and with the tile past it alone on the table nothing is laid.
+func _test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
+		var widest := lattice.widest_street()
+		for row: int in [ROW_Y + widest - 1, ROW_Y + widest]:
+			var rig := _rig(5, 40, lattice)
+			var at := _location(26, row)
+			rig.ground.set_of_tiles[Vector2i(26, row)] = 1
+			rig.locations.table = [at] as Array[Location]
+			var man := _unplaced("homeless_yeller")
+			rig.walk.set_plans([man] as Array[EventPlan])
+			rig.siting.begin_look(_her(), Vector2.RIGHT)
+			var laid := rig.siting.lay_just_ahead(man)
+			rig.siting.end_look()
+			var reached := row < ROW_Y + widest
+			t.check(laid == reached and _asked(rig.judge) == ([at] if reached else []),
+					"on a street %d tiles wide her path %s row %d of it (laid %s, asked %s)"
+					% [widest, "reaches" if reached else "stops short of", row - ROW_Y, laid, _asked(rig.judge)])
 
 ## **A side street of her branch is not straight ahead of her**: her branch forks up a street 8
 ## tiles ahead, and a location 10 tiles up it is nearer to walk to than one 16 tiles ahead on her line

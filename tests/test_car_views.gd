@@ -109,9 +109,9 @@ func _test_cardinal_headings_select_the_expected_view(t: TestRunner) -> void:
 ## at is its entry heading turned that far toward the arm. East-bound and turning south
 ## (`direction` 1, `turning` 1) is the south-east quarter.
 func _arc_turned(degrees: float, direction := 1.0, turning := 1.0) -> CarTurn:
-	var lane := CrowdLanes.road_lane(false, direction)
-	var turn := CarTurn.into_an_arm(false, direction, 0, CrowdLanes.lane_centre(0, lane), 0,
-			CrowdLanes.ROAD_OFFSETS[0], turning, Vector2i.ZERO)
+	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
+	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
+			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
 	turn.travel_on(turn.length() * degrees / 90.0)
 	return turn
 

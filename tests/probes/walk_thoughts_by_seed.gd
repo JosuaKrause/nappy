@@ -471,7 +471,7 @@ class Walk:
 		var run := RunCity.started_run(_seed)
 		var city: City = RunCity.new_city(WalkThoughtsBySeed.CITY_SCENE)
 		_t.add_child(city)
-		var map := CityGenerator.generate(_seed)
+		var map := CityGenerator.generate(_seed, Lattices.game())
 		RunCity.build(city, run, map)
 		_map = city.map()
 		var walks := TutorialWalks.on(city.map())

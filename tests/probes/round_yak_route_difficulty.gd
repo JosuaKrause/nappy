@@ -21,7 +21,7 @@ const CITIES: Array[int] = [4242, 77, 1301, 90210, 90241, 90272, 90303, 90334, 2
 func run(t: TestRunner) -> void:
 	var difficulty := RouteDifficulty.new()
 	for city_seed: int in CITIES:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var sites := MastSites.compute(Shipped.rows(), map)
 		var acts := {}
 		for day in range(1, 15):

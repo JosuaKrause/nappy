@@ -56,7 +56,7 @@ func _a_figure(map: WorldMap, at: Vector2, stood_round: bool) -> MoveProposal:
 ## never moved.
 func _walk_at_a_standing_figure(crowd: Crowd, map: CityMap, stood_round: bool,
 		walked_first: bool) -> Dictionary:
-	var run: Vector2i = _rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var run: Vector2i = _rig.a_straight_run(map, Lattices.game().block())
 	if run.x < 0:
 		return {}
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
@@ -92,13 +92,13 @@ func _a_vehicle(map: CityMap, at: Vector2, parked: bool) -> MoveProposal:
 ## A vertical corridor of ordinary street holding a whole block's stretch, the junction box after it
 ## and three tiles past the box: the corridor and the first along tile of the stretch, or `(-1, -1)`.
 func _a_block_before_a_box(map: CityMap) -> Vector2i:
-	var length := 2 * CityMap.period() + Tuning.STREET_WIDTH
+	var length := 2 * Lattices.across().period() + Lattices.across().width()
 	var run: Vector2i = _rig.a_straight_run(map, length)
 	if run.x < 0:
 		return run
 	for along in range(run.y, run.y + length):
-		if posmod(along, CityMap.period()) == Tuning.STREET_WIDTH \
-				and along + Tuning.BLOCK_SIZE + Tuning.STREET_WIDTH + 3 <= run.y + length:
+		if posmod(along, Lattices.across().period()) == Lattices.across().width() \
+				and along + Lattices.game().block() + Lattices.across().width() + 3 <= run.y + length:
 			return Vector2i(run.x, along)
 	return Vector2i(-1, -1)
 
@@ -113,10 +113,10 @@ func _drive_at_a_vehicle(crowd: Crowd, map: CityMap, corridor: int, car_along: f
 		figure_along: float, parked: bool, stand: float, after: float) -> Dictionary:
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
 	crowd.clear()
-	var lane: int = CrowdLanes.road_lane(true, 1.0)
+	var lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var car: CrowdAgent = _rig.place_on(crowd, map, CrowdAgent.Kind.CAR, corridor, lane, car_along,
 			1.0)
-	var at := Vector2(CrowdLanes.lane_centre(corridor, lane), figure_along)
+	var at := Vector2(CrowdLanes.lane_centre(Lattices.up(), corridor, lane), figure_along)
 	var figure := _a_vehicle(map, at + Vector2(6.0, 0.0), parked)
 	var overlapping := 0
 	var in_the_box := false
@@ -261,7 +261,7 @@ func _test_a_car_stands_behind_a_stopped_figure_and_goes_on_when_it_goes(t: Test
 		return
 	var tile := float(Tuning.TILE_SIZE)
 	var got := _drive_at_a_vehicle(crowd, map, block.x, (float(block.y) + 1.5) * tile,
-			(float(block.y + Tuning.BLOCK_SIZE) - 0.5) * tile, false, 4.0, 3.0)
+			(float(block.y + Lattices.game().block()) - 0.5) * tile, false, 4.0, 3.0)
 	t.check(got["speed"] >= 0.0 and got["speed"] < Tuning.CAR_STOPPED_SPEED,
 			"a car stands behind a stopped vehicle for four seconds (%.1fpx/s when it left)"
 			% got["speed"])
@@ -279,7 +279,7 @@ func _test_a_car_turns_round_behind_a_parked_figure(t: TestRunner, crowd: Crowd,
 		return
 	var tile := float(Tuning.TILE_SIZE)
 	var got := _drive_at_a_vehicle(crowd, map, block.x, (float(block.y) + 1.5) * tile,
-			(float(block.y + Tuning.BLOCK_SIZE) - 0.5) * tile, true, 8.0, 0.0)
+			(float(block.y + Lattices.game().block()) - 0.5) * tile, true, 8.0, 0.0)
 	t.check(got["turned"], "a car behind a parked vehicle turns round or off the street")
 	t.check(got["overlapping"] == 0, "without ever driving into it (%d frames it did)"
 			% got["overlapping"])
@@ -312,7 +312,7 @@ func _test_a_car_holds_at_the_line_for_a_figure_standing_past_the_box(t: TestRun
 	if block.x < 0:
 		return
 	var tile := float(Tuning.TILE_SIZE)
-	var far_side := float(block.y + Tuning.BLOCK_SIZE + Tuning.STREET_WIDTH) * tile
+	var far_side := float(block.y + Lattices.game().block() + Lattices.across().width()) * tile
 	var reach := Shipped.rows().by_id("police_patrol").ground_shape().reach()
 	var got := _drive_at_a_vehicle(crowd, map, block.x, (float(block.y) + 1.5) * tile,
 			far_side + reach + 8.0, false, 6.0, 0.0)

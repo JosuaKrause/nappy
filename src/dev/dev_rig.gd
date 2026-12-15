@@ -118,7 +118,7 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		var keys := map.zone_anchors()
 		var which := clampi(int(target.get_slice(":", 1)), 0, keys.size() - 1)
 		var anchor: Vector2i = keys[which]
-		var corner := CityMap.blocks_tile_rect(map.zone_footprint(anchor)).position
+		var corner := map.lattice().blocks_rect(map.zone_footprint(anchor)).position
 		return _nearest_walkable(map, map.tile_to_world(corner - Vector2i.ONE * 2))
 	# Just north of the first quiet square's statue or fountain, past its footing and her own body,
 	# so the picture stands in front of her and is drawn over her: the one view that shows both its
@@ -142,7 +142,7 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 			push_warning("this city has no big building")
 			return map.home_world_position()
 		var pair: Rect2i = map.big_building_pairs()[0]
-		var mass := CityMap.blocks_tile_rect(pair)
+		var mass := map.lattice().blocks_rect(pair)
 		# Off the **long** side, which is the one the joined seam runs the width of: a mass two
 		# blocks wide is looked at from the north, a mass two blocks deep from the west. Two tiles
 		# out and not three, because a corridor is `sidewalk | road | sidewalk` and three tiles off
@@ -151,9 +151,10 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		# And a little off the middle of that side, because the middle of the mass is where the
 		# built-over street was, so the tile facing it across the corridor is a junction — which is
 		# somewhere a camera may stand and a pram should not.
-		var beside := Vector2i(mass.get_center().x - Tuning.STREET_WIDTH, mass.position.y - 2) \
+		var beside := Vector2i(mass.get_center().x - map.lattice().up().width(), mass.position.y - 2) \
 				if pair.size.x == 2 \
-				else Vector2i(mass.position.x - 2, mass.get_center().y - Tuning.STREET_WIDTH)
+				else Vector2i(mass.position.x - 2,
+						mass.get_center().y - map.lattice().across().width())
 		return _nearest_walkable(map, map.tile_to_world(beside))
 	# The power station's front door, stood on its own pavement a door's width east of it so the
 	# door is in frame beside her rather than behind the pram. The door is on the station's south
@@ -174,16 +175,18 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		var down := clampi(Tuning.CITY_BLOCKS.y / 2, 1, Tuning.CITY_BLOCKS.y - 1)
 		# On the side street's own pavement, a couple of tiles east of the junction: the block
 		# east of corridor `spine` is block `spine`, and offset 1 of a corridor is footway.
-		var corner := Vector2i(CityMap.block_rect(Vector2i(spine, 0)).position.x + 2,
-				down * CityMap.period() + 1)
+		var corner := Vector2i(map.lattice().block_rect(Vector2i(spine, 0)).position.x + 2,
+				map.lattice().across().start_of(down) + 1)
 		return _nearest_walkable(map, map.tile_to_world(corner))
 	# The mouth of the tunnel the main road leaves by, from a few tiles down the spine. `edge:s`
 	# is the bridge at the other end and `edge:e` / `edge:w` the road simply running out.
 	if target.begins_with("edge"):
 		var side := target.get_slice(":", 1)
-		var spine_x := map.main_road_corridor() * CityMap.period() + Tuning.STREET_WIDTH / 2
-		var spine_y := CrowdLanes.arterial_index(Tuning.CITY_BLOCKS.y) * CityMap.period() \
-				+ Tuning.STREET_WIDTH / 2
+		var up := map.lattice().up()
+		var street := map.lattice().across()
+		var spine_x := up.start_of(map.main_road_corridor()) + up.width() / 2
+		var spine_y := street.start_of(CrowdLanes.arterial_index(Tuning.CITY_BLOCKS.y)) \
+				+ street.width() / 2
 		# Beside the carriageway, not on it: the exits are lethal, which is the point of them.
 		var at := Vector2i(spine_x - 2, 1)
 		match side:
@@ -198,8 +201,9 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 			push_warning("this city has no precinct")
 			return map.home_world_position()
 		var span: Vector4i = map.precinct_stretches()[0]
-		var across := span.y * CityMap.period() + Tuning.STREET_WIDTH / 2
-		var along := (span.z + span.w) / 2 * CityMap.period() + Tuning.STREET_WIDTH
+		var street := map.lattice().streets(span.x == 1)
+		var across := street.start_of(span.y) + street.width() / 2
+		var along := map.lattice().cross_streets(span.x == 1).end_of((span.z + span.w) / 2)
 		return _nearest_walkable(map, map.tile_to_world(
 				Vector2i(across, along) if span.x == 1 else Vector2i(along, across)))
 	# A corner of the map, stood a couple of tiles inside it, so that two of the border's four
@@ -212,11 +216,11 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 	if target.begins_with("corner"):
 		var which := target.get_slice(":", 1)
 		# The outermost pavement and not the outermost tile: the corridor is `sidewalk | road |
-		# sidewalk`, so anything past `SIDEWALK_WIDTH` is the carriageway of the boundary street
+		# sidewalk`, so anything past the sidewalk's width is the carriageway of the boundary street
 		# and `_nearest_walkable` will happily leave her standing on it — a shot taken from there
 		# is a shot of the day ending, which is the trap the `landmark` target has too.
-		var near := Tuning.SIDEWALK_WIDTH - 1
-		var far := map.size_in_tiles() - Vector2i.ONE * Tuning.SIDEWALK_WIDTH
+		var near := map.lattice().sidewalk() - 1
+		var far := map.size_in_tiles() - Vector2i.ONE * map.lattice().sidewalk()
 		var at := Vector2i(near, near)
 		match which:
 			"ne": at = Vector2i(far.x, near)
@@ -358,7 +362,7 @@ static func _hold_beside(events: EventManager, plan: EventPlan) -> float:
 ## The step from a found event's position to somewhere just off it, **across the street it stands
 ## on** rather than along local Y unconditionally. A fixed `Vector2(0.0, radius * scale)` is a step
 ## along the street's own length on a north-south street — which never leaves the carriageway a
-## north-south corridor's width is measured across (`CityMap.corridor_offset(tile.x)`) — and only
+## north-south corridor's width is measured across (`StreetLattice.offsets_at()`) — and only
 ## happens to clear the road on an east-west one, whose width runs the other way.
 ## `BodyStance.lies_vertically_at()` is the one place that already answers which axis a street's *width* is on — it is the same
 ## question `EventInstance.spread_at()` asks to lay an obstruction across the carriageway it blocks

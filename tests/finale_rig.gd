@@ -998,7 +998,7 @@ const _CROSS_STREET_TILES := 6
 static func _a_street_that_ends_at_a_corner() -> CityMap:
 	var size := Vector2i(_CORNER_STREET.end.x + _CORNER_BUILDING_TILES + _CORNER_STREET.size.x + 4,
 			_CORNER_STREET.end.y)
-	var map := CityMap.new(size)
+	var map := CityMap.new(Lattices.game(), size)
 	map.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.BUILDING)
 	map.fill_rect(_CORNER_STREET, GameEnums.TileType.SIDEWALK)
 	var next := Rect2i(_CORNER_STREET.end.x + _CORNER_BUILDING_TILES, _CORNER_STREET.position.y,
@@ -1600,11 +1600,11 @@ func _test_the_service_exit_is_beside_the_home_block(t: TestRunner) -> void:
 		_paint_day_one(map)
 		var tile := map.world_to_tile(FinalePlanner.service_exit_world_position(map))
 		t.check(map.is_walkable(tile), "seed %d: the service exit is walkable" % seed_value)
-		var lot := CityMap.blocks_tile_rect(map.lot_blocks(map.home_block_coordinate()))
+		var lot := Lattices.game().blocks_rect(map.lot_blocks(map.home_block_coordinate()))
 		var beside := tile.x == lot.position.x - 1 or tile.x == lot.end.x
 		t.check(beside, "seed %d: it is on one of the home lot's two side streets" % seed_value)
-		var spine := map.main_road_corridor() * CityMap.period()
-		var on_the_spine := tile.x >= spine and tile.x < spine + Tuning.STREET_WIDTH
+		var spine := map.main_road_corridor() * Lattices.up().period()
+		var on_the_spine := tile.x >= spine and tile.x < spine + Lattices.up().width()
 		t.check(not on_the_spine, "seed %d: and not on the main road's own frontage" % seed_value)
 
 ## Seeds for the one question that is about a single tile rather than about the shape of a walk.

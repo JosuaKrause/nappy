@@ -718,8 +718,8 @@ func _test_the_whole_encounter_from_calm_costs_what_its_lane_gives(t: TestRunner
 					"day %d: the car stopped where she first came inside its notice (%.1fpx off)"
 					% [day, stopped.distance_to(should_stop)])
 			var nose := Vector2(hot.ground_shape().reach(), 0.0)
-			t.check(CityMap.junction_at(map.world_to_tile(stopped - nose)) == Vector2i(-1, -1)
-					and CityMap.junction_at(map.world_to_tile(stopped + nose)) == Vector2i(-1, -1),
+			t.check(Lattices.game().junction_at(map.world_to_tile(stopped - nose)) == Vector2i(-1, -1)
+					and Lattices.game().junction_at(map.world_to_tile(stopped + nose)) == Vector2i(-1, -1),
 					"day %d: and it stood clear of every junction box" % day)
 			t.check(landed < Tuning.METER_MAX - ENCOUNTER_MARGIN,
 					"day %d: it lands %.1f, under the whole meter by %.0f" % [day, landed, ENCOUNTER_MARGIN])
@@ -871,7 +871,7 @@ func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> 
 				# Interior of a junction box: the lane's place is on the box's own tiles, where no
 				# sidewalk tile lies across the lane.
 				var place := route[0].lerp(route[1], _PLACES[place_index])
-				t.check(CityMap.junction_at(map.world_to_tile(place)) != Vector2i(-1, -1),
+				t.check(Lattices.game().junction_at(map.world_to_tile(place)) != Vector2i(-1, -1),
 						"lane %d, place %d: with no sidewalk beside it, the place is inside a junction box"
 						% [lane_index, place_index])
 			else:
@@ -924,7 +924,7 @@ const _LANES: Array[Array] = [
 ## to either side within a street's width, or `Vector2.INF`.
 func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
 	var across := along.orthogonal()
-	for k in range(1, Tuning.STREET_WIDTH + 1):
+	for k in range(1, Lattices.game().widest_street() + 1):
 		for side: float in [1.0, -1.0]:
 			var point := at + across * side * float(k) * Tuning.TILE_SIZE
 			if map.in_bounds(map.world_to_tile(point)) \
@@ -970,10 +970,10 @@ func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Arr
 ## the box's entry line, as a car held at a red light does.
 func _a_box_lies_just_ahead(map: CityMap, car: EventInstance) -> bool:
 	var ahead := car.global_position + car.facing_now().normalized() * (car.ground_shape().reach() + 40.0)
-	return CityMap.junction_at(map.world_to_tile(ahead)) != Vector2i(-1, -1)
+	return Lattices.game().junction_at(map.world_to_tile(ahead)) != Vector2i(-1, -1)
 
 ## Whether any tile under the car's body — along its spine from tail to nose, and across its width
-## — is on a junction: inside the crossing corridor as well as its own (`CityMap.junction_at()`).
+## — is on a junction: inside the crossing corridor as well as its own (`StreetLattice.junction_at()`).
 func _body_on_a_junction(map: CityMap, car: EventInstance) -> bool:
 	var axis := car.facing_now().normalized()
 	var reach := car.ground_shape().reach()
@@ -982,7 +982,7 @@ func _body_on_a_junction(map: CityMap, car: EventInstance) -> bool:
 			var point := car.global_position + axis * lerpf(-reach, reach, float(i) / 16.0) \
 					+ axis.orthogonal() * lerpf(-car.ground_shape().rounding_radius(), car.ground_shape().rounding_radius(),
 					float(j) / 2.0)
-			if CityMap.junction_at(map.world_to_tile(point)) != Vector2i(-1, -1):
+			if Lattices.game().junction_at(map.world_to_tile(point)) != Vector2i(-1, -1):
 				return true
 	return false
 
@@ -1202,7 +1202,7 @@ class StreetWorld extends WorldContext:
 		return sources
 
 ## Where she stands along the block of the hand-drawn street, as tiles from the map's start: the block
-## between two junction boxes is tiles 34 to 41 (a lattice period is `CityMap.period()`, the box at the
+## between two junction boxes is tiles 34 to 41 (a lattice period is `StreetSection.period()`, the box at the
 ## start of each), and she walks toward smaller tiles, so the box ahead of her is the one at 28 to 33.
 ## The three places are the block's far end, its middle and its near end, as the box ahead lies.
 const BLOCK_PLACES: Array[int] = [41, 38, 35]
@@ -1326,9 +1326,9 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	var man_def := Shipped.rows().man_out_of(van_row, DaySpec.for_day(10))
 	var axis := Vector2.DOWN if vertical else Vector2.RIGHT
 	var cross := Vector2.RIGHT if vertical else Vector2.DOWN
-	var across := (float(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH) + 0.5) * Tuning.TILE_SIZE
+	var across := (float(Lattices.game().streets(vertical).road_end()) + 0.5) * Tuning.TILE_SIZE
 	var along := (float(place) + 0.5) * Tuning.TILE_SIZE
-	var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical, 1.0))
+	var lane := CrowdLanes.lane_centre(Lattices.game().streets(vertical), 0, CrowdLanes.road_lane(Lattices.game().streets(vertical), 1.0))
 	var path := PackedVector2Array([cross * lane + axis * (along - 420.0), cross * lane + axis * (along + 200.0)])
 	var world := StreetWorld.new()
 	t.add_child(world)
@@ -1422,20 +1422,12 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	return result
 
 ## One street a lattice period wide running north-south, or turned to run east-west: its sidewalk, its
-## carriageway and its other sidewalk (`CityMap.corridor_offset()` 0 to 5), buildings round it, 84 tiles
+## carriageway and its other sidewalk (`StreetSection.offset_at()` 0 to 5), buildings round it, 84 tiles
 ## long, so the junction boxes stand at the lattice's own places.
 func _drawn_street(vertical: bool) -> CityMap:
 	var length := 84
-	var size := Vector2i(CityMap.period(), length)
-	var map := CityMap.new(size if vertical else Vector2i(size.y, size.x))
+	var period := Lattices.game().streets(vertical).period()
+	var map := CityMap.new(Lattices.game(), Vector2i(period, length) if vertical else Vector2i(length, period))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	var bands: Array[Array] = [
-		[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-		[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH, GameEnums.TileType.ROAD],
-		[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK]]
-	for band in bands:
-		var from: int = band[0]
-		var wide: int = band[1]
-		var kind: GameEnums.TileType = band[2]
-		map.fill_rect(Rect2i(from, 0, wide, length) if vertical else Rect2i(0, from, length, wide), kind)
+	Lattices.lay_a_street(map, Vector2i.ZERO, length, vertical)
 	return map

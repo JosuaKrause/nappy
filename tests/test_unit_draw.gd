@@ -189,7 +189,7 @@ class _Drawing extends MarbleDraw:
 
 ## A unit of one junction location at `x` blocks along.
 static func _unit(x: int, day_seed := 11) -> PlacementUnit:
-	var tiles := Rect2i(Vector2i(x * CityMap.period(), 0), Vector2i.ONE * Tuning.STREET_WIDTH)
+	var tiles := Rect2i(Vector2i(x * Lattices.up().period(), 0), Lattices.game().box_size())
 	var location := Location.new(null, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE, ON,
 			true, Location.Kind.JUNCTION, tiles)
 	var locations: Array[Location] = [location]
@@ -359,7 +359,7 @@ func _test_a_unit_of_mixed_views_draws_from_the_most_permissive_bag(t: TestRunne
 ## for each ground, so the marble each draw takes names the fill its bag was made of.
 func _test_a_unit_draws_from_the_fill_of_its_view_and_its_ground(t: TestRunner) -> void:
 	var drawing := _Drawing.new()
-	var tiles := Rect2i(Vector2i(Tuning.STREET_WIDTH, 0), Vector2i(8, Tuning.STREET_WIDTH))
+	var tiles := Rect2i(Vector2i(Lattices.up().width(), 0), Vector2i(8, Lattices.across().width()))
 	var sidewalk := Location.new(null, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE,
 			ON, true, Location.Kind.SIDEWALK, tiles)
 	var bounds := Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE,

@@ -93,7 +93,7 @@ func _the_runs(t: TestRunner) -> void:
 		var drawn := DrawnView.on(t)
 		builder.use_the_drawn_view(drawn)
 		builder.use_the_crowds_screen(ScreenCrowdView.new(t, drawn), CrowdTiming.new())
-		RunCity.build(city, run, CityGenerator.generate(seed_value), builder, false, library)
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()), builder, false, library)
 		for day: int in [3, 12, 13]:
 			_a_day(t, city, run, library, seed_value, day)
 		RunCity.crowd(city)._player = null

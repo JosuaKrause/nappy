@@ -46,7 +46,7 @@ var _rows := {}
 
 func run(t: TestRunner) -> void:
 	for city_seed: int in SEEDS:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
@@ -93,7 +93,7 @@ func _one_day(city: City, map: CityMap, city_seed: int, day: int) -> void:
 		for agent: CrowdAgent in RunCity.crowd(city).agents():
 			if agent.lane().kind() != CrowdAgent.Kind.CAR:
 				continue
-			if agent._blocked_in > CrowdAgent.LOOKAHEAD_TILES:
+			if agent._blocked_in > agent.lane().lookahead_tiles():
 				continue
 			# A recycled car carries its old `_blocked_in` until its first scan in the new lane,
 			# and its scan origin is the sentinel until then. There is no tile to attribute.
@@ -156,12 +156,13 @@ static func _count(into: Dictionary, key: String, where: String) -> Dictionary:
 ## drives over whichever street it belongs to.
 static func _is_a_sidewalk_placement(body: Dictionary) -> bool:
 	var tile: Vector2i = body["at"]
-	var across_x := CityMap.corridor_offset(tile.x)
-	var across_y := CityMap.corridor_offset(tile.y)
+	var across_x := Lattices.up().offset_at(tile.x)
+	var across_y := Lattices.across().offset_at(tile.y)
 	if across_x >= 0 and across_y >= 0:
 		return false
-	var offset := across_x if across_x >= 0 else across_y
-	return offset >= 0 and not CityMap.is_road_offset(offset)
+	if across_x >= 0:
+		return not Lattices.up().is_road(across_x)
+	return across_y >= 0 and not Lattices.across().is_road(across_y)
 
 ## Chebyshev distance in tiles from a tile to the nearest tile of a body, or -1 for a body with no
 ## recorded ground at all.

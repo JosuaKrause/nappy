@@ -48,7 +48,7 @@ func _measure() -> void:
 	var handouts_sum := 0
 	var bought_sum := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		for day in DAYS:
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)
@@ -118,7 +118,7 @@ func _measure_the_return() -> void:
 	var legs := 0
 	var legs_with_one := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		for day in DAYS:
 			var act := Tuning.act_for_day(day)
 			if not RETURN_LEG.has(act):

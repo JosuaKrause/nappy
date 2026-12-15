@@ -24,7 +24,7 @@ func run(t: TestRunner) -> void:
 	var run := RunCity.started_run(SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(SEED))
+	RunCity.build(city, run, CityGenerator.generate(SEED, Lattices.game()))
 	var fronts := EventScheduler.row_ground(city.map()).tiles_for(
 			Shipped.rows().by_id("burning_building"))
 	t.check(not fronts.is_empty(), "the city has fronts a fire can catch on")

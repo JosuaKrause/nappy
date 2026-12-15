@@ -318,7 +318,7 @@ func _doorstep() -> Rect2i:
 ## `CityMap.power_station_blocks()` names the station's two blocks.
 func _station_of(def: EventDef) -> Rect2i:
 	if def.burns_its_front() and _map.has_power_station():
-		return CityMap.blocks_tile_rect(_map.power_station_blocks())
+		return _map.lattice().blocks_rect(_map.power_station_blocks())
 	return Rect2i()
 
 func _tree_tiles() -> Dictionary:
@@ -330,8 +330,9 @@ func _tree_tiles() -> Dictionary:
 ## A tile whose two coordinates are **both** inside a street: a junction, belonging to two streets
 ## at once. A spread's look and its place on the sidewalk band both give up there, for there is no
 ## single street left for it to lie across or be centered on.
-static func _is_a_corner(tile: Vector2i) -> bool:
-	return CityMap.corridor_offset(tile.x) >= 0 and CityMap.corridor_offset(tile.y) >= 0
+func _is_a_corner(tile: Vector2i) -> bool:
+	var offsets := _map.corridor_offsets(tile)
+	return offsets.x >= 0 and offsets.y >= 0
 
 ## Whether `tile` is the lane of the sidewalk `side` names (`EventDef.Pavement`).
 ##

@@ -512,7 +512,7 @@ func _route_pieces() -> Array[_Piece]:
 func _is_a_crossing(junction: Vector2i, home: StreetNetwork.Segment) -> bool:
 	if home != null and (home.a == junction or home.b == junction):
 		return true
-	var box := CityMap.junction_box_rect(junction)
+	var box := _map.lattice().box_rect(junction)
 	for y in range(box.position.y, box.end.y):
 		for x in range(box.position.x, box.end.x):
 			if _corridor.carries_a_route(Vector2i(x, y)):
@@ -530,7 +530,7 @@ func _is_a_crossing(junction: Vector2i, home: StreetNetwork.Segment) -> bool:
 ## that is not joined to the box, another route's included, is the sidewalk across from the arm's.
 func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segment) -> _Piece:
 	var piece := _Piece.new()
-	var box := CityMap.junction_box_rect(junction)
+	var box := _map.lattice().box_rect(junction)
 	var extent := box
 	for y in range(box.position.y, box.end.y):
 		for x in range(box.position.x, box.end.x):
@@ -540,7 +540,7 @@ func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segme
 		var bands: Array[Rect2i] = []
 		var is_home := home != null and segment.key() == home.key()
 		if is_home:
-			bands = Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal)
+			bands = _map.lattice().sidewalk_bands(segment.tile_rect(), segment.horizontal)
 		elif _corridor.depth(segment.tile_rect().position) == 0 and walked.has(segment.key()):
 			bands = walked[segment.key()]
 		else:
@@ -560,7 +560,7 @@ func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segme
 					arm.walked_end, joined))
 		if arm.walked.is_empty() and not is_home:
 			continue
-		for band in Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal):
+		for band in _map.lattice().sidewalk_bands(segment.tile_rect(), segment.horizontal):
 			if not joined_bands.has(band):
 				_take_band(band, segment.horizontal, away, arm.across, arm.across_end, {}, reach)
 		piece.arms.append(arm)
@@ -581,13 +581,13 @@ func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segme
 ## on the line, which are also ground the flood may carry on over (`_Line.extra`, with the sidewalk's
 ## inner column).
 func _lines_of(piece: _Piece, junction: Vector2i) -> Array[_Line]:
-	var box := CityMap.junction_box_rect(junction)
+	var box := _map.lattice().box_rect(junction)
 	var found := {}
 	var lines: Array[_Line] = []
 	for arm in piece.arms:
 		var horizontal := arm.street.horizontal
 		var rect := arm.street.tile_rect()
-		var bands := Corridor.sidewalk_bands(rect, horizontal)
+		var bands := _map.lattice().sidewalk_bands(rect, horizontal)
 		var away := arm.street.other_end(junction) - junction
 		var outward := signi(away.x + away.y)
 		for band in bands:
@@ -595,7 +595,7 @@ func _lines_of(piece: _Piece, junction: Vector2i) -> Array[_Line]:
 			var at := band.position.y if horizontal else band.position.x
 			var first := other.position.y if horizontal else other.position.x
 			var low := rect.position.y if horizontal else rect.position.x
-			var width := Tuning.SIDEWALK_WIDTH - 1
+			var width := _map.lattice().sidewalk() - 1
 			var outer := first if first == low else first + width
 			var inner := first + width if first == low else first
 			var key := Vector2i(1 if horizontal else 0, at)

@@ -127,7 +127,7 @@ func _closes_its_last_sidewalk(street: StreetNetwork.Segment, candidate: EventPl
 		var body: _Body = _body_of(plan)
 		if body.blocks and world.grow(body.radius + Tuning.PLAYER_BODY_RADIUS).has_point(body.at):
 			bodies.append(Vector3(body.at.x, body.at.y, body.radius))
-	var bands := Corridor.sidewalk_bands(rect, street.horizontal)
+	var bands := _map.lattice().sidewalk_bands(rect, street.horizontal)
 	if not _one_is_open(bands, street.horizontal, bodies):
 		return false
 	var stands := BodyStance.of_plan(_map, candidate).center()

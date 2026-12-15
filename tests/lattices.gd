@@ -1,0 +1,70 @@
+class_name Lattices
+extends RefCounted
+## **The street lattices a suite stands its ground on** (`StreetLattice`): the game's own, and one
+## whose two directions differ. A helper, not a suite: the runner loads only `test_*.gd`.
+
+static var _game: StreetLattice = null
+
+## The lattice the game lays its cities out on, made once a process and never written to.
+static func game() -> StreetLattice:
+	if _game == null:
+		_game = StreetLattice.of_the_game()
+	return _game
+
+## The game's streets running up the screen.
+static func up() -> StreetSection:
+	return game().up()
+
+## The game's streets running across the screen.
+static func across() -> StreetSection:
+	return game().across()
+
+## The tiles of a map of the game's streets with `blocks` blocks along each axis and a street on every side of
+## each: a hand-drawn lattice of a few junction boxes, where the game's own map has `Tuning.CITY_BLOCKS`.
+static func map_of(blocks: Vector2i) -> Vector2i:
+	return Vector2i(up().end_of(blocks.x), across().end_of(blocks.y))
+
+## The tiles of `junction`'s box in the row that touches the street leaving it toward `step`: as many as that street is
+## wide.
+static func box_edge(junction: Vector2i, step: Vector2i) -> Array[Vector2i]:
+	var box := game().box_rect(junction)
+	var unit := Vector2i(signi(step.x), signi(step.y))
+	var tiles: Array[Vector2i] = []
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			if not box.has_point(Vector2i(x, y) + unit):
+				tiles.append(Vector2i(x, y))
+	return tiles
+
+## The paving of the precinct `span` (`CityMap.precinct_stretches()`: its direction, its street and its first and last
+## block), from the box before its first block to the box past its last, as wide as its street.
+static func precinct_paving(span: Vector4i) -> Rect2i:
+	var vertical := span.x == 1
+	var street := game().streets(vertical)
+	var crossing := game().cross_streets(vertical)
+	var from := crossing.end_of(span.z)
+	var length := crossing.start_of(span.w + 1) - from
+	return Rect2i(street.start_of(span.y), from, street.width(), length) if vertical \
+			else Rect2i(from, street.start_of(span.y), length, street.width())
+
+## Lays a street of `map`'s lattice on it, sidewalk, road and sidewalk across, `length` tiles long from `from` and
+## running up the screen where `vertical`, across it where not: the ground of a hand-drawn map that is not laid by
+## `StreetLayout`.
+static func lay_a_street(map: CityMap, from: Vector2i, length: int, vertical: bool) -> void:
+	var street := map.lattice().streets(vertical)
+	for offset in street.width():
+		map.fill_rect(Rect2i(from + Vector2i(offset, 0), Vector2i(1, length)) if vertical
+				else Rect2i(from + Vector2i(0, offset), Vector2i(length, 1)),
+				GameEnums.TileType.ROAD if street.is_road(offset) else GameEnums.TileType.SIDEWALK)
+
+## The wider of the game's two roads, in px: what a horn has to leave her time to cross whichever street
+## the car is on.
+static func widest_road_px() -> float:
+	return maxf(up().road_px(), across().road_px())
+
+## **A lattice whose streets are seven tiles wide up the screen and six across it**, on blocks of
+## `block` tiles with sidewalks of `sidewalk`: what holds a reader to asking for the street it
+## means, since one that takes the other direction's number is right on the game's lattice and wrong
+## on this one. The road is what is left between the sidewalks.
+static func seven_up_six_across(block: int, sidewalk: int) -> StreetLattice:
+	return StreetLattice.new(block, sidewalk, 6 - 2 * sidewalk, 7 - 2 * sidewalk)

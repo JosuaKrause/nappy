@@ -134,8 +134,8 @@ func _street_walk(t: TestRunner, vertical: bool, along: float, answer: Answer, r
 	var man_def := Shipped.rows().man_out_of(van_row, DaySpec.for_day(10))
 	var axis := Vector2.DOWN if vertical else Vector2.RIGHT
 	var cross := Vector2.RIGHT if vertical else Vector2.DOWN
-	var across := (float(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH) + 0.5) * Tuning.TILE_SIZE
-	var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical, 1.0))
+	var across := (float(Lattices.game().streets(vertical).road_end()) + 0.5) * Tuning.TILE_SIZE
+	var lane := CrowdLanes.lane_centre(Lattices.game().streets(vertical), 0, CrowdLanes.road_lane(Lattices.game().streets(vertical), 1.0))
 	var path := PackedVector2Array([cross * lane + axis * (along - 420.0), cross * lane + axis * (along + 200.0)])
 	var world := StreetWorld.new()
 	t.add_child(world)
@@ -226,16 +226,8 @@ func _street_walk(t: TestRunner, vertical: bool, along: float, answer: Answer, r
 
 func _drawn_street(vertical: bool) -> CityMap:
 	var length := 84
-	var size := Vector2i(CityMap.period(), length)
-	var map := CityMap.new(size if vertical else Vector2i(size.y, size.x))
+	var period := Lattices.game().streets(vertical).period()
+	var map := CityMap.new(Lattices.game(), Vector2i(period, length) if vertical else Vector2i(length, period))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	var bands: Array[Array] = [
-		[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-		[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH, GameEnums.TileType.ROAD],
-		[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK]]
-	for band in bands:
-		var from: int = band[0]
-		var wide: int = band[1]
-		var kind: GameEnums.TileType = band[2]
-		map.fill_rect(Rect2i(from, 0, wide, length) if vertical else Rect2i(0, from, length, wide), kind)
+	Lattices.lay_a_street(map, Vector2i.ZERO, length, vertical)
 	return map

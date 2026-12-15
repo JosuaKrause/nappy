@@ -213,7 +213,7 @@ func _test_the_park_people_are_neither_crowd_nor_noise(t: TestRunner) -> void:
 	var agents := crowd.agent_count()
 	var spots: Array[Vector2] = []
 	for block in parks:
-		spots.append(_city.map().tile_rect_to_world(CityMap.block_rect(block)).get_center())
+		spots.append(_city.map().tile_rect_to_world(Lattices.game().block_rect(block)).get_center())
 	_city.people_the_parks(_none)
 	for figure in _everyone():
 		spots.append(figure.position)

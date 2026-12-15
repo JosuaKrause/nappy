@@ -105,6 +105,10 @@ src/
 	                        thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
+	street_lattice.gd     where every block, sidewalk and road lies, built from the city's four layout numbers;
+	                      everything that asks is handed it (StreetLattice)
+	street_section.gd     the cut across one street, one per direction: its width, its road, its lanes,
+	                      where each one starts (StreetSection)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
@@ -377,6 +381,8 @@ src/
 	                        day; and each unit's fresh bag of its fill
 	  roadblock_phase.gd    day 13's roadblock phase at dawn: route-adjacent sections drawn with a bias
 	                        toward the farthest from those placed, until every route tile has one close by
+	  mark_reach.gd         how far round where she read a mark its task is looked for, in blocks and
+	                        streets of the city's lattice: the circle, and day 13's wider rings
 	  scripted_phase.gd     the dawn phase of a scripted row: one open location drawn, weighted by
 	                        the row's role, offered the row and assigned what it took
 	  view_bag.gd           a bag of marbles drawn without putting back: a unit's, of its view's and
@@ -1405,6 +1411,15 @@ to the builder as it hands the city's), and what is drawn in the world is the wo
 `EventSurroundings.drawn_in()`, which every event it makes is set up in). Which world a day spec
 is walked in is the run flow's choice (`main`), which hands that world's map down.
 
+**How the streets are laid out is one object's, `StreetLattice`** (`src/city/street_lattice.gd`), built
+from `Tuning`'s block size, sidewalk width and the width of the road in each direction. `main` makes
+the game's (`StreetLattice.of_the_game()`) and hands it to the generator, which builds the map on it,
+and to the catalogue, whose rows' reaches are read against a street's width. Whoever has a map asks
+`WorldMap.lattice()`, null on a map with no streets; a helper with no map is handed the lattice, or the one
+`StreetSection` it needs. Nothing else reads the four numbers (`tools/check_lattice_readers.py`), so
+the streets up the screen and the streets across it may differ in width. A suite stands on
+`Lattices.game()` or on a lattice whose two directions differ (`tests/lattices.gd`).
+
 ## WorldContext
 
 `Baby` never learns what a tile or an event is. It asks a `WorldContext` four questions —
@@ -1673,6 +1688,8 @@ field with its value before and after (`tests/shared_state.gd`).
   read surface: no game class reads anything back off the composition root, so a suite reads its
   tree rather than a query only tests would call. A boot handed `maps` builds its cities on what
   that source returns (`main.use_city_maps()`) rather than generating them.
+- `lattices.gd` — a helper the runner does not load: the street lattices a suite stands its ground on, the
+  game's and one whose streets up the screen are a tile wider than those across it.
 - `city_map_cache.gd` — a helper the runner does not load: each seed's city generated once per test
   process and kept, every caller handed its own `CityMap.copy()` of it, so the rigs that build the
   same seed's city again and again generate it once and nothing one suite does to its map reaches
