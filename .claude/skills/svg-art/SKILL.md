@@ -11,7 +11,8 @@ description: Create, revise and visually review the repository's SVG game graphi
   finds a use for one (inbox #927 in tiny-lark). Since then they have asked for the crowd's car, which
   is in the game (inbox #2195 in sandy-yak), and for the crowd's pedestrian (inbox #2197 in
   bouncy-hedgehog), the policeman on foot (inbox #2239 in velvet-ferret) and the parents pushing the
-  stroller (inbox #2201 in bouncy-hedgehog), whose pictures are rendered and have no SVG.
+  stroller (inbox #2201 in bouncy-hedgehog), and said yes to the modelled police car (inbox #2242 in
+  dappled-kestrel); the pictures of those are rendered and have no SVG.
 - **An SVG with a registered PNG is not what the game draws**: the default bake takes the PNG under
   `art/illustrated/svg-transfer/` in its place, so an edit to `art/crowd/car_side_body.svg` shows in
   no build but an `--svg` one until the PNG is made again (**illustrated-png**; for the crowd's car,

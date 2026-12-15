@@ -4,7 +4,7 @@
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
 registration as evidence. Rooftop equipment, fallen trees and burst water mains are the current
-bounded exceptions, and the crowd's pedestrians, the policeman on foot, the parents pushing the stroller and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
+bounded exceptions, and the crowd's pedestrians, the policeman on foot, the parents pushing the stroller, the police car and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
@@ -17,10 +17,11 @@ under `art/tiles/` uses registered PNG materials and components. Shared ground b
 and grass features are composed in the engine through `GroundLayers`.
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a
-direct PNG family. The crowd's cars and pedestrians and the policeman on foot are rendered from models in
-Blender, in the drawn street's line and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled car", "The modelled
-pedestrian" and "The modelled policeman"), and so are the parents pushing the stroller, and the stroller, in
-all eight directions with no mirroring ("The modelled parents and the stroller" there). Other families use SVGs unless their catalogue row says otherwise.
+direct PNG family. The crowd's cars and pedestrians, the policeman on foot and the police car are rendered
+from models in Blender, in the drawn street's line and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled
+car", "The modelled police car", "The modelled pedestrian" and "The modelled policeman"), and so are the
+parents pushing the stroller, and the stroller, in all eight directions with no mirroring ("The modelled
+parents and the stroller" there). Other families use SVGs unless their catalogue row says otherwise.
 The logo, social card and exported stroller icon sizes use the comic identity mark, documented
 with their SVG source mappings in the
 [identity generation record](evidence/comic-identity-2026-09-12/GENERATION.md).

@@ -2,7 +2,7 @@
 
 **What to do.** Run `tools/run.sh --seed 4242 --day 1 --spawn arterial --invincible --no-save` and walk along the main road and over the crossing. For a quiet street run `tools/run.sh --seed 4242 --day 12 --spawn landmark --invincible --no-save`.
 
-**Where to look.** At the crowd's people and cars: each casts a shadow of its own shape to the south-west, as the buildings do, and a walker's shadow steps with them. The picture shows the same crossing with the ovals above and the long shadows below.
+**Where to look.** At the crowd's people and cars, and at the police car, which patrols from day 4: each casts a shadow of its own shape to the south-west, as the buildings do, and a walker's shadow steps with them. The picture shows the same crossing with the ovals above and the long shadows below.
 
 ![The crossing with the ovals and with the long shadows](../evidence/coral-hedgehog-long-shadows-2026-12-14/crowded.png)
 

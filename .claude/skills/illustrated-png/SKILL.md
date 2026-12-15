@@ -13,12 +13,13 @@ description: Generate, register and install illustrated PNGs under art/illustrat
 - **A conversion waits until the player finds a use for one** (inbox #927 in tiny-lark). Since
   then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), for the
   crowd's pedestrian (inbox #2197 in bouncy-hedgehog), for the policeman on foot (inbox #2239 in
-  velvet-ferret), and for the player and the stroller (inbox #2201 in bouncy-hedgehog).
+  velvet-ferret), and for the player and the stroller (inbox #2201 in bouncy-hedgehog), and said yes to
+  the modelled police car (inbox #2242 in dappled-kestrel).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
-  the crowd's pedestrians, the policeman on foot, the parents pushing the stroller and the long shadows
-  cast by the crowd's people, its cars and the policeman, rendered from models, have no SVG either.
+  the crowd's pedestrians, the policeman on foot, the parents pushing the stroller, the police car and
+  the long shadows cast by whoever or whatever is rendered from a model have no SVG either.
 - **The presentation is chosen by the bake, not by the running game.**
 - **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
   "Structure").
@@ -43,10 +44,8 @@ and a task that reads what is already there asks for a worktree made with
 and review the SVG before generating its PNG; do not create an SVG after the fact to legitimize
 a PNG-only asset. Keep the SVG as the editable source of subject and functional placement. Record
 the source/derivative pair in the family's evidence manifest, including UI and identity assets.
-A conversion waits until the player finds a use for one (inbox #927 in tiny-lark). Since then they
-have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), for the crowd's
-pedestrian (inbox #2197 in bouncy-hedgehog), and for the player and the stroller (inbox #2201 in
-bouncy-hedgehog).
+A conversion waits until the player finds a use for one; the ones they have asked for stand in "The rules
+not to miss" above.
 Raw generator outputs belong with generation evidence, not in the runtime asset catalogue.
 
 **The pelican cyclist is never converted.** `art/events/pelican_cyclist*.svg` stays SVG by the
@@ -65,7 +64,7 @@ anchors and human review verdict in family evidence; list each direct PNG in atl
 authorization does not make PNG-first the default for another family. What a script makes from a model
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
 `art/illustrated/crowd-walkers/`, `art/illustrated/policeman/`, `art/illustrated/{mother,father,stroller}/`,
-`art/illustrated/long-shadows/` and the burning building's fire,
+the police car's `art/illustrated/event-vehicles/`, `art/illustrated/long-shadows/` and the burning building's fire,
 `art/illustrated/burning-building/`.
 
 Read `docs/VISUALS.md` and

@@ -487,7 +487,11 @@ src/
 	                         every picture (each a region of the baked `events` page) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
-	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot);
+	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
+	                         and a vehicle rendered from a model as a `ModelledVehicle`
+	                         (`views/modelled_vehicle.gd`: its body, wheels and long shadow for each of
+	                         eight ways and the numbers that stand them), which the vehicles' look, the
+	                         badge and the measurements all ask;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -878,7 +882,8 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
-  illustrated/long-shadows/  the shadows the crowd's people and cars and the policeman cast, rendered from the same models
+  illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
+  illustrated/long-shadows/  the shadows the modelled people and cars cast, rendered from the same models
   illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
@@ -1563,7 +1568,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
-  rendered from a model (the crowd, the grown-ups leaving a park and the policeman on foot, day 12's cordon officers with him) or a level oval (her, the pram, the props, the park's people, the signal heads, the closure cause lying across the street, the events) or the polygon
+  rendered from a model (the crowd, the grown-ups leaving a park, the policeman on foot, day 12's cordon officers with him, and the police car) or a level oval (her, the pram, the props, the park's people, the signal heads, the closure cause lying across the street, the other events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small

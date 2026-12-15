@@ -76,7 +76,6 @@ const FAMILY_DICTS := {
 	"lorry": EventPictures.LORRY_BY_VIEW,
 	"unmarked_van": EventPictures.UNMARKED_VAN_BY_VIEW,
 	"army_truck": EventPictures.ARMY_TRUCK_BY_VIEW,
-	"police_car": EventPictures.POLICE_CAR_BY_VIEW,
 	"riot_van": EventPictures.RIOT_VAN_BY_VIEW,
 	"mouse": EventPictures.MOUSE_BY_VIEW,
 	"guard_standing": EventPictures.GUARD_STANDING_BY_VIEW,
@@ -112,14 +111,13 @@ const VEHICLE_SIDE_REUSE := {
 	"lorry": EventPictures.LORRY,
 	"unmarked_van": EventPictures.UNMARKED_VAN,
 	"army_truck": EventPictures.ARMY_TRUCK,
-	"police_car": EventPictures.POLICE_CAR,
 	"riot_van": EventPictures.RIOT_VAN,
 }
 
 ## Which vehicle families' `"side"` view is authored facing west rather than east — the exact
 ## `side_faces_west` argument `EventLook.draw_body()` passes to `_draw_eight_view()` for each,
 ## read back here so the selector test below can assert the mirror the same way the drawing does.
-## `ice_cream_van`, `lorry` and `police_car` are the three genuinely east-authored families;
+## `ice_cream_van` and `lorry` are the two genuinely east-authored families;
 ## `riot_van` joins `delivery_van`, `fire_engine`, `unmarked_van` and `army_truck` as west-authored
 ## — see `RIOT_VAN_BY_VIEW`'s own doc comment.
 const VEHICLE_SIDE_FACES_WEST := {
@@ -129,7 +127,6 @@ const VEHICLE_SIDE_FACES_WEST := {
 	"lorry": false,
 	"unmarked_van": true,
 	"army_truck": true,
-	"police_car": false,
 	"riot_van": true,
 }
 
@@ -1366,8 +1363,8 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 # `draw_body()` that decides it — see that function's own doc comment and
 # `docs/evidence/svg-vehicles-2026-09-10/facings.csv`.
 
-## Which catalogue row exercises each vehicle family's own heading source: `fire_truck`,
-## `military_convoy` and `police_patrol` are mobile and reach every sector in real play;
+## Which catalogue row exercises each vehicle family's own heading source: `fire_truck` and
+## `military_convoy` are mobile and reach every sector in real play;
 ## `delivery_van`, `ice_cream_van`, `reversing_lorry` and `abduction` (while idling) never turn away
 ## from their own fixed siting, and neither does `night_raid`, hot or cold — but `setup()`'s `face`
 ## argument sets `_heading` and the starting `_view_sector` the same way regardless, so every sector
@@ -1380,7 +1377,6 @@ const VEHICLE_DEF_ID := {
 	"lorry": "reversing_lorry",
 	"unmarked_van": "abduction",
 	"army_truck": "military_convoy",
-	"police_car": "police_patrol",
 	"riot_van": "night_raid",
 }
 
@@ -1397,7 +1393,6 @@ const VEHICLE_MIRROR_BY_SECTOR := {
 	"army_truck": [true, false, false, true, false, true, false, false],
 	"ice_cream_van": [false, false, false, true, true, true, false, false],
 	"lorry": [false, false, false, true, true, true, false, false],
-	"police_car": [false, false, false, true, true, true, false, false],
 	"riot_van": [true, false, false, true, false, true, false, false],
 }
 
@@ -1750,13 +1745,13 @@ func _outlines_bounds(outlines: Array[PackedVector2Array]) -> Rect2:
 
 # ------------------------------------------------------------ the wheels ---
 
-## **Every vehicle that moves rolls on a wheels picture of its own**, one per view, baked on the
+## **Every drawn vehicle that moves rolls on a wheels picture of its own** (one rendered from a model
+## is `tests/test_modelled_vehicle.gd`'s), one per view, baked on the
 ## `events` page on exactly its body's canvas — the one size `Sprites.draw_standing()` bottom-centres
 ## both by — and listed with the look's own sources, so the atlas completeness check covers it. The
 ## ones drawn under their body name wheels that exist.
 func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> void:
 	var looks := {
-		EventDef.Look.POLICE_CAR: EventPictures.POLICE_CAR_BY_VIEW,
 		EventDef.Look.FIRE_ENGINE: EventPictures.FIRE_ENGINE_BY_VIEW,
 		EventDef.Look.UNMARKED_VAN: EventPictures.UNMARKED_VAN_BY_VIEW,
 		EventDef.Look.RIOT_VAN: EventPictures.RIOT_VAN_BY_VIEW,
@@ -1764,7 +1759,7 @@ func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> v
 		EventDef.Look.LORRY: EventPictures.LORRY_BY_VIEW,
 	}
 	t.check(EventPictures.WHEELS_BY_LOOK.size() == looks.size(),
-			"the moving vehicles and nothing else roll on wheels of their own (%d looks)"
+			"the drawn moving vehicles and nothing else roll on wheels of their own (%d looks)"
 			% EventPictures.WHEELS_BY_LOOK.size())
 	var named := {}
 	for look: EventDef.Look in looks.keys():
@@ -1786,7 +1781,7 @@ func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> v
 		t.check(named.has(wheels), "%s, drawn under its body, is one of the wheels tables' own"
 				% wheels)
 	for parked: EventDef.Look in [EventDef.Look.DELIVERY_VAN, EventDef.Look.ICE_CREAM_VAN]:
-		t.check(not EventPictures.WHEELS_BY_LOOK.has(parked),
+		t.check(not EventPictures.rolls_on_its_wheels(parked),
 				"a parked van (look %d) keeps its wheels in its one picture" % parked)
 
 ## **The unmarked van, a car that drives, is drawn with its wheels in the view its heading selects**: a real
@@ -1880,7 +1875,7 @@ func _test_a_walking_event_keeps_its_stride_bob(t: TestRunner) -> void:
 	for i in 120:
 		instance.tick(STEP, instance.approach_speed() * STEP)
 		lowest = minf(lowest, look.current_bob())
-	t.check(not EventPictures.WHEELS_BY_LOOK.has(def.picture()), "a dog walker has no wheels")
+	t.check(not EventPictures.rolls_on_its_wheels(def.picture()), "a dog walker has no wheels")
 	t.check(lowest < -WheelBob.HEIGHT,
 			"its stride lifts it further than a vehicle's body rises (%.3f)" % lowest)
 	instance.free()
