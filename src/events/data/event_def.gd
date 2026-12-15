@@ -75,7 +75,7 @@ enum Look {
 	BUSKER,       ## The guitar and the open case.
 	ROADWORKS,    ## Municipal barriers, repeated across what they close.
 	FIRE_ENGINE,  ## The longest silhouette in the game, and the only red one.
-	BURNING_BUILDING, ## Flames that scale with what it is emitting.
+	BURNING_BUILDING, ## The fire of the building it stands at, or flames where it stands.
 	BURNT_SHELL,  ## Charred brick and window holes with nothing behind them.
 	LOOSE_DOG,    ## A dog running with the lead still trailing behind it.
 	STALL,        ## A market trestle, repeated across the pavement it takes.

@@ -92,7 +92,7 @@ var _picture := Vector4i(-1, 0, 0, 0)
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, which is why the key
 ## below names every time-varying thing `draw()` and `draw_body()` read rather than a plausible
-## subset, and why `_picture_never_settles()` stands beside it for the three cases whose picture is
+## subset, and why `_picture_never_settles()` stands beside it for the few cases whose picture is
 ## a continuous function of the clock and could not be named by a key at all.
 ##
 ## The key is stored on every drawn frame whether or not it asked for a draw, so the *transition out of*
@@ -170,19 +170,15 @@ const SWELL_STEPS := 128.0
 ## Whether this row's picture keeps moving between one tick and the next whatever the key says, so
 ## that gating it on the key at all would freeze an animation.
 ##
-## Two, and each is a continuous function of the clock rather than a frame chosen from a set: a
-## **flock**, whose eleven birds each hold their own position, lift and wingbeat phase; and a **burning
-## building**, whose every flame is sized off `sin(age × k)` and is drawn rather than authored, so
-## no part of a street fire's picture holds still but its smoke. Every one of them is a handful of
+## One here: a **flock**, whose eleven birds each hold their own position, lift and wingbeat phase, a
+## continuous function of the clock rather than a frame chosen from a set. It is a handful of
 ## instances on a day at most. A **firefight** is not one: its
 ## gunmen and their shadow stand still, and only the muzzle flashes, drawn on its slices' fronts,
 ## are redrawn on every drawn frame (`RankLook._update_scenery()`). A look whose own picture moves
-## with the ground it covers in a way no key can name adds itself in its override (`FigureLook`'s
-## schoolchildren and street chase while they run).
+## in a way no key can name adds itself in its override (`FigureLook`'s
+## schoolchildren and street chase while they run, `FireLook`'s fire that burns where it stands).
 func _picture_never_settles() -> bool:
-	if not event.birds().is_empty():
-		return true
-	return _look.picture() == EventDef.Look.BURNING_BUILDING
+	return not event.birds().is_empty()
 
 ## Which of its two idle frames the event's own picture shows right now, for the key: false for a
 ## look whose own canvas draws no idle frame. **Only the looks that actually read an idle timer
@@ -356,12 +352,12 @@ func _mark_has_its_own_node() -> bool:
 ## Apart from `draw()` so `EntityHalo` can ride the same lift: a walking entity's ring of
 ## re-drawn bodies has to bob with it, or the outline slides off the sprite it is meant to trace.
 ##
-## **A vehicle rolls rather than strides**: a look in `EventPictures.WHEELS_BY_LOOK` rides
+## **A vehicle rolls rather than strides**: one that `EventPictures.rolls_on_its_wheels()` rides
 ## `WheelBob.lift()` over the ground it has covered while it is covering any, about a pixel on the
 ## body alone — see `_draw_eight_view()` for the wheels it leaves on the ground — and sits still the
 ## tick it stops.
 func current_bob() -> float:
-	if EventPictures.WHEELS_BY_LOOK.has(_look.picture()):
+	if EventPictures.rolls_on_its_wheels(_look.picture()):
 		return WheelBob.lift(event.path_travelled()) if event.gait_is_moving() else 0.0
 	if event.pursues() or event.is_on_its_way_out():
 		return -absf(sin(event.path_travelled() * EventPictures.BOB_PER_PX)) \

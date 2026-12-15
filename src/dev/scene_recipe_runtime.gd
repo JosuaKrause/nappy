@@ -1454,7 +1454,7 @@ func _snapshot() -> Dictionary:
 			var stroller := actor as Stroller
 			result[label]["carrying"] = stroller.is_carrying()
 			result[label]["speed"] = snappedf(stroller.current_speed(), 0.0001)
-			result[label]["gait_frame"] = stroller.mother_gait_frame(
+			result[label]["gait_frame"] = stroller.gait_frame(
 					stroller.current_speed() / Tuning.WALK_SPEED)
 		elif actor is ContactPoint:
 			result[label]["done"] = (actor as ContactPoint).is_finished()

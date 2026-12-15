@@ -158,7 +158,7 @@ static func _chargers_of(rows: EventCatalogue) -> Dictionary:
 	return found
 
 ## The rows whose picture is drawn on the building they stand against rather than on the sidewalk
-## they are sited on: the fire on its facade (`FireLook._draw_fire()`), and the burnt building
+## they are sited on: the fire on its facade (`BuildingFire`), and the burnt building
 ## it leaves (`CityFronts.mark_the_burnt_frontage()`).
 const _DRAWN_ON_A_BUILDING: Array[String] = ["burning_building", "burnt_shell"]
 
@@ -974,7 +974,7 @@ func _test_the_silhouette_is_the_badges_body_and_wheels(t: TestRunner) -> void:
 		if def.picture() == EventDef.Look.NONE:
 			continue
 		var names := EventPictures.silhouette_of(def.picture())
-		var rolls := EventPictures.WHEELS_BY_LOOK.has(def.picture())
+		var rolls := EventPictures.rolls_on_its_wheels(def.picture())
 		t.check(not names.is_empty() and names[0] == StringName(EventPictures.icon_for(def.picture())),
 				"'%s' is shown small as its badge's body" % def.id())
 		t.check(names.size() == (2 if rolls else 1),
