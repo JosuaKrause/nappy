@@ -4,10 +4,11 @@
 #   objects: vans moving backing repair wrecks measures (all of them without one)
 #   BLENDER=path/to/blender render.sh ...    another Blender than the one on the PATH
 #
-# The folders of the models on other branches have to be in the checkout first (make.sh fetches them).
+# The folders of the models on other branches have to be in the checkout first (make.sh fetches them), and the two size
+# studies, which are on main (a checkout made without docs/evidence/ lacks them).
 # Under DIR it writes <size>/<object>/ for each, as the scripts that render them lay it out, and measures.json.
 set -euo pipefail
-case "${1:-}" in '' | -h | --help) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 0 ;; esac
+case "${1:-}" in '' | -h | --help) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 0 ;; esac
 here="$(cd "$(dirname "$0")" && pwd)"
 evidence="$(dirname "$here")"
 out="$(mkdir -p "$1" && cd "$1" && pwd)"
@@ -23,7 +24,7 @@ sized="$evidence/how-big-the-vehicles-are-2026-12-14/sized.py"
 behind="$evidence/sizes-at-example-places-2026-12-14/hole_behind.py"
 standing="$here/standing.py"
 for script in "$sized" "$behind"; do
-    [ -f "$script" ] || { echo "render.sh: $script is missing; make.sh fetches it" >&2; exit 2; }
+    [ -f "$script" ] || { echo "render.sh: $script is missing from the checkout" >&2; exit 2; }
 done
 # How far the repair van's worker is in his hole, in the pixels of somebody of the crowd (he is 41.5 high): from the
 # hat alone over the rim to out to the hips.
@@ -47,11 +48,11 @@ for object in "${objects[@]}"; do
                     run "$at/$name.log" "$sized" --vehicle "$name" --size "$size" --out "$at/$name"
                 done ;;
             moving)
-                run "$at/moving_van.log" "$standing" --vehicle moving_van --size "$size" --view west --view north \
+                run "$at/moving_van.log" "$standing" --vehicle moving_van --size "$size" \
                     --out "$at/moving_van" ;;
             backing)
                 run "$at/backing_truck-0.log" "$standing" --vehicle backing_truck --size "$size" --view west \
-                    --view north --out "$at/backing_truck/roll_0"
+                    --out "$at/backing_truck/roll_0"
                 for roll in 1 2; do
                     run "$at/backing_truck-$roll.log" "$standing" --vehicle backing_truck --size "$size" --view west \
                         --roll "$roll" --out "$at/backing_truck/roll_$roll"

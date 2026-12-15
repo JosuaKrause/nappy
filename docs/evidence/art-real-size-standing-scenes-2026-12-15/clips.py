@@ -1,10 +1,9 @@
 """Puts the standing scenes on the planned streets at today's size and at real size, as clips, and one contact sheet.
 
-    uv run python clips.py --renders DIR --houses DIR --people DIR --out DIR [--only NAME]
+    uv run --with numpy==2.3.5 python clips.py --renders DIR --houses DIR --out DIR [--only NAME]
 
 Run from the repository root. `--renders` is what `render.sh` wrote, `--houses` the game's building tiles as
-`tools/svg-preview.sh --scale 1` writes them, `--people` a folder with the modelled parent and stroller under
-`art/illustrated/` (`make.sh` fetches them). Every scene is put together at two pixels for each pixel of the game, the
+`tools/svg-preview.sh --scale 1` writes them. Every scene is put together at two pixels for each pixel of the game, the
 camera's zoom, and is never enlarged or made smaller.
 
 A clip has four streets: above, one running across, below, one running up; at the left today's street with the model at
@@ -13,7 +12,8 @@ all four. It plays at 30 pictures a second, at the game's speed, and starts over
 
 The streets, the houses, the walkers, the cars and the long shadows are drawn by `places.py` of
 `sizes-at-example-places-2026-12-14` and the composers it runs, from their folders; nothing of them is copied.
-`numbers.json` has where each thing stands and what it leaves beside it, in pixels of the ground.
+`numbers.json` has where each thing stands and what it leaves beside it, in pixels of the ground, and how far the
+colors of each clip are moved to keep its file under 1 MB.
 """
 
 import argparse
@@ -23,6 +23,7 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageSequence
 
 FOLDER = Path(__file__).resolve().parent
@@ -37,7 +38,6 @@ crowd = police.crowd
 FPS, SECONDS = 30, 6.0
 TODAY, REAL = "1.00", "1.90"
 DOWN = base.DOWN  # of its length, what the camera sees of the ground that runs away from it
-OFF_THE_CURB = 4.0  # a vehicle "at the curb" has its side this far in from the curb, as on every page of the size study
 AT_THE_KERB = 16.0  # where the game stands a parked event vehicle today: its middle this far in from the kerb
 # The curb's stones are 6 to 9 pixels of a sidewalk's tile at the road's edge (`sidewalk_kerb_*`): what stands in from
 # the curb by this much is on the sidewalk's own paving.
@@ -152,10 +152,9 @@ class Wrecks:
 
 
 class People:
-    """Somebody of the crowd and the parent with the stroller, walking by the ground they cover, or standing."""
+    """The parent with the stroller, walking by the ground they cover, or standing."""
 
-    def __init__(self, folder):
-        self.art = folder / "art" / "illustrated"
+    art = Path("art/illustrated")
 
     @functools.cache
     def picture(self, path):
@@ -217,33 +216,35 @@ class Walk:
 # ---------------------------------------------------------------------------------------------- the rule ---
 
 
-def at_the_curb_or_middle(widths, kind, one, side, along, way):
-    """Stands a vehicle that blocks a sidewalk by the rule: at the curb if its footprint there leaves less than her lane
-    toward the house, otherwise in the middle of the sidewalk. Hands back its spot and what it leaves toward the house."""
-    deep = (one.reach("left") + one.reach("right")) * (DOWN if kind == "across" else 1.0)
-    at_curb = widths.sidewalk - OFF_THE_CURB - deep
+# The way the lane beside each sidewalk goes, so the way a vehicle parked there heads (`PlanBuilder.parked_heading()`,
+# #2344), today and at real size. The road is then always at its left.
+PARKED = {"north": "west", "south": "east", "west": "south", "east": "north"}
+
+
+def at_the_curb_or_middle(widths, kind, one, side, along):
+    """Stands a vehicle that blocks a sidewalk by the plan's rule (golden-pelican, 5.1): the ground it stands on at the
+    curb line if that leaves less than her lane toward the house, otherwise in the middle of the sidewalk. Hands back its
+    spot, the way it heads and what it leaves."""
+    seen = DOWN if kind == "across" else 1.0
+    deep = (one.reach("left") + one.reach("right")) * seen
+    at_curb = widths.sidewalk - deep
     middle = at_curb >= HER_LANE
-    off = (widths.sidewalk - deep) / 2 if middle else OFF_THE_CURB
-    # The side toward the road, and the one toward the house: heading west on the north sidewalk the left is toward the
-    # road, heading north on the east sidewalk the left is too.
-    road = one.reach("left") if (side, way) in (("north", "west"), ("east", "north"), ("south", "east")) else one.reach("right")
-    if kind == "across":
-        y = widths.curb - off - road * DOWN if side == "north" else widths.far_curb + off + road * DOWN
-        spot = (along, y)
-    else:
-        x = widths.curb - off - road if side == "west" else widths.far_curb + off + road
-        spot = (x, along)
-    left_over = widths.sidewalk - off - deep
-    return spot, {"where": "the middle of the sidewalk" if middle else f"{OFF_THE_CURB:g} in from the curb",
-                  "the ground it stands on, across the sidewalk": round(deep, 1),
-                  "left toward the house": round(left_over, 1), "at the curb it would leave": round(at_curb, 1)}
+    off = at_curb / 2 if middle else 0.0
+    inward = off + one.reach("left") * seen  # from the curb to its middle; its left is toward the road
+    spot = {"north": (along, widths.curb - inward), "south": (along, widths.far_curb + inward),
+            "west": (widths.curb - inward, along), "east": (widths.far_curb + inward, along)}[side]
+    return spot, PARKED[side], {
+        "where": "the middle of the sidewalk" if middle else "at the curb",
+        "the ground it stands on, across the sidewalk": round(deep, 1), "left toward the curb": round(off, 1),
+        "left toward the house": round(at_curb - off, 1), "at the curb it would leave": round(at_curb, 1)}
 
 
-def kerb_today(widths, kind, side, along):
-    """Where the game stands a parked event vehicle today: its middle `AT_THE_KERB` in from the kerb."""
-    if kind == "across":
-        return (along, widths.curb - AT_THE_KERB if side == "north" else widths.far_curb + AT_THE_KERB)
-    return (widths.curb - AT_THE_KERB if side == "west" else widths.far_curb + AT_THE_KERB, along)
+def kerb_today(widths, side, along):
+    """Where the game stands a parked event vehicle today: its middle `AT_THE_KERB` in from the kerb, its nose the way the
+    lane beside it goes. Hands back its spot, the way it heads and the words for `numbers.json`."""
+    spot = {"north": (along, widths.curb - AT_THE_KERB), "south": (along, widths.far_curb + AT_THE_KERB),
+            "west": (widths.curb - AT_THE_KERB, along), "east": (widths.far_curb + AT_THE_KERB, along)}[side]
+    return spot, PARKED[side], {"where": "the game's: its middle 16 in from the curb"}
 
 
 # ------------------------------------------------------------------------------------------------ a scene ---
@@ -257,14 +258,14 @@ class Scene:
         self.ground, self.widths = street(houses, kind, era)
         self.parts = []  # (foot row at t, draw(scene, t))
         self.over = None  # a part of the bare street drawn again over everything: a roof something goes under
-        self.absent = None  # why there is nothing to show here, in words over a paper-colored street
+        self.absent = None  # why there is nothing to show here, in words in place of the street
 
     def add(self, foot, draw):
         self.parts.append((foot, draw))
 
     def at(self, t):
         if self.absent:
-            made = Image.new("RGBA", self.ground.size, kit.PAPER)
+            made = Image.new("RGBA", (self.ground.width, 60), kit.PAPER)
             kit.writer(22, kit.SOFT)(ImageDraw.Draw(made), (made.width // 2, made.height // 2), self.absent, "mm")
             return made
         made = self.ground.copy()
@@ -310,12 +311,14 @@ class Object:
 
 
 class Parked(Object):
-    """A van or a truck that stands on a sidewalk and shuts it: today where the game stands it, facing east; at real
-    size along the street by the rule. The parent comes along that sidewalk and stops before it; somebody of the
-    crowd walks by on the other one."""
+    """A van or a truck that stands on a sidewalk and shuts it, along its street with its nose the way the lane beside it
+    goes: today where the game stands it, at real size by the plan's rule. The parent comes along that sidewalk and
+    stops before it; somebody of the crowd walks by on the other one."""
 
     name = "delivery_van"
     title = "The delivery van, parked on the sidewalk"
+    SIDES = {"across": "north", "up": "east"}
+    ALONG = {"across": 200.0, "up": 126.0}
 
     def model(self, scene):
         size = self.size(scene)
@@ -323,22 +326,19 @@ class Parked(Object):
 
     def placed(self, scene, one):
         """The spot and the way, today's or by the rule."""
-        w = scene.widths
-        if scene.kind == "across":
-            if scene.era == "today":
-                return kerb_today(w, "across", "north", 196), "east", {"where": "the game's: 16 in from the kerb"}
-            spot, numbers = at_the_curb_or_middle(w, "across", one, "north", 200, "west")
-            return spot, "west", numbers
+        return self.stood(scene, one, self.SIDES[scene.kind])
+
+    def stood(self, scene, one, side):
+        along = self.ALONG[scene.kind]
         if scene.era == "today":
-            return kerb_today(w, "up", "east", 120), "east", {"where": "the game's: 16 in from the kerb, across it"}
-        spot, numbers = at_the_curb_or_middle(w, "up", one, "east", 126, "north")
-        return spot, "north", numbers
+            return kerb_today(scene.widths, side, along)
+        return at_the_curb_or_middle(scene.widths, scene.kind, one, side, along)
 
     def stage(self, scene):
         one = self.model(scene)
         spot, way, numbers = self.placed(scene, one)
         NUMBERS.setdefault(self.name, {})[f"{scene.kind} {scene.era}"] = {"spot": [round(v, 1) for v in spot],
-                                                                          **numbers}
+                                                                          "heads": way, **numbers}
         scene.vehicle(one, spot, way)
         self.people_round(scene, one, spot, way)
 
@@ -361,73 +361,48 @@ class BoxyTruck(Parked):
 
 
 class MovingVans(Parked):
-    """The pair: one on each sidewalk, both shut, the road between them hers."""
+    """The pair: one on each sidewalk, both shut, the road between them hers. Each heads the way its own lane goes, so on a
+    street running up the one at the left shows its cab and the one at the right its ramp."""
 
     name = "moving_van"
     title = "The moving vans, one on each sidewalk"
-
-    def model(self, scene):
-        size = self.size(scene)
-        return Model(self.renders / size / "moving_van", "moving_van", size)
+    ALONG = {"across": 190.0, "up": 130.0}
 
     def stage(self, scene):
         one, w = self.model(scene), scene.widths
-        spots = []
-        for side in (("north", "south") if scene.kind == "across" else ("west", "east")):
-            way = "west" if scene.kind == "across" else "north"
-            if scene.era == "today":
-                spot = kerb_today(w, scene.kind, side, 190 if scene.kind == "across" else 130)
-                numbers = {"where": "the game's: 16 in from the kerb"}
-            else:
-                spot, numbers = at_the_curb_or_middle(w, scene.kind, one, side, 190 if scene.kind == "across" else 130,
-                                                      way)
+        boxes = {}
+        for side in ("north", "south") if scene.kind == "across" else ("west", "east"):
+            spot, way, numbers = self.stood(scene, one, side)
             NUMBERS.setdefault(self.name, {})[f"{scene.kind} {scene.era} {side}"] = {
-                "spot": [round(v, 1) for v in spot], **numbers}
+                "spot": [round(v, 1) for v in spot], "heads": way, **numbers}
             scene.vehicle(one, spot, way)
-            spots.append((spot, way))
-        (near, way) = spots[-1]
-        box = one.ground(near, way)
+            boxes[side] = one.ground(spot, way)
         if scene.kind == "across":
             scene.parent(self.people, Walk((-30.0, w.middle - 6), "east", HER))
-            scene.walker(Walk((340.0, w.far_curb + 32), "west", WALKER, stop=box[2] + 14.0), COATS[1])
+            scene.walker(Walk((340.0, w.far_curb + 32), "west", WALKER, stop=boxes["south"][2] + 14.0), COATS[1])
         else:
             scene.parent(self.people, Walk((w.middle - 2, 310.0), "north", HER))
-            scene.walker(Walk((w.curb - 32, -16.0), "south", WALKER, stop=box[1] - 32.0), COATS[1])
+            scene.walker(Walk((w.curb - 32, -16.0), "south", WALKER, stop=boxes["west"][1] - 32.0), COATS[1])
 
 
 class IceCream(Parked):
-    """Parked along the street at the curb, as the size study has it, and not stood by the rule for what blocks."""
+    """It shuts its sidewalk as a van does, and stands by the same rule. Its jingle makes her cross away from it, and it is
+    fine from across the street (`_ice_cream_van()`): she walks by on the other sidewalk, and so does somebody of the
+    crowd, the other way."""
 
     name = "ice_cream_van"
-    title = "The ice cream truck, parked at the curb"
-
-    def placed(self, scene, one):
-        w = scene.widths
-        if scene.kind == "across":
-            if scene.era == "today":
-                return kerb_today(w, "across", "south", 170), "east", {"where": "the game's: 16 in from the kerb"}
-            road = one.reach("left")
-            spot = (170.0, w.far_curb + OFF_THE_CURB + road * DOWN)
-            deep = (one.reach("left") + one.reach("right")) * DOWN
-            return spot, "east", {"where": "at the curb", "left toward the house": round(w.sidewalk - OFF_THE_CURB - deep, 1)}
-        if scene.era == "today":
-            return kerb_today(w, "up", "west", 130), "east", {"where": "the game's: 16 in from the kerb, across it"}
-        road = one.reach("right")
-        spot = (w.curb - OFF_THE_CURB - road, 130.0)
-        wide = one.reach("left") + one.reach("right")
-        return spot, "south", {"where": "at the curb", "left toward the house": round(w.sidewalk - OFF_THE_CURB - wide, 1)}
+    title = "The ice cream truck, parked on the sidewalk"
+    SIDES = {"across": "south", "up": "west"}
+    ALONG = {"across": 170.0, "up": 130.0}
 
     def people_round(self, scene, one, spot, way):
-        """Its jingle makes her cross away from it, and it is fine from across the street (`_ice_cream_van()`): she
-        walks by on the other sidewalk. Somebody of the crowd passes it on its own, where it leaves room."""
         w = scene.widths
-        box = one.ground(spot, way)
         if scene.kind == "across":
-            scene.parent(self.people, Walk((-30.0, w.house + 30), "east", HER, after=0.4))
-            scene.walker(Walk((340.0, (box[3] + w.far_house) / 2 + 2), "west", WALKER), COATS[1])
+            scene.parent(self.people, Walk((-30.0, w.house + 26), "east", HER, after=0.4))
+            scene.walker(Walk((340.0, w.house + 54), "west", WALKER), COATS[1])
         else:
-            scene.parent(self.people, Walk((w.far_curb + 26, 310.0), "north", HER, after=0.6))
-            scene.walker(Walk((w.far_curb + 42, -16.0), "south", WALKER), COATS[1])
+            scene.parent(self.people, Walk((w.far_curb + 18, 310.0), "north", HER, after=0.6))
+            scene.walker(Walk((w.far_curb + 48, -16.0), "south", WALKER), COATS[1])
 
 
 class Repair(Parked):
@@ -461,12 +436,12 @@ class Repair(Parked):
         """Today where the game stands it. At real size the van and its whole site, every point of them on the ground
         and the line round it, stand `IN_FROM_THE_ROAD` in from the road's edge, off the curb's stones, toward the
         house (inbox #2348): the hole on the road's side of the van on a street running across, behind it on one
-        running up. What `site_ground.py` measured is how far that ground reaches from the van's middle."""
+        running up. The plan has the van at the curb on both, with the hole on its house side on a street running across;
+        there the van would stand between the camera and the man and hide him. What `site_ground.py` measured
+        is how far that ground reaches from the van's middle."""
         w = scene.widths
         if scene.era == "today":
-            if scene.kind == "across":
-                return kerb_today(w, "across", "north", 196), "west", {"where": "the game's: 16 in from the kerb"}
-            return kerb_today(w, "up", "east", 120), "north", {"where": "the game's: 16 in from the kerb"}
+            return kerb_today(w, "north", 196.0) if scene.kind == "across" else kerb_today(w, "east", 120.0)
         variant = "beside" if scene.kind == "across" else "behind"
         ground = json.loads((self.renders / REAL / f"repair_site_{variant}.json").read_text())
         road, house = ground["left"]["reach"], ground["right"]["reach"]  # heading west or north the left is the road's
@@ -503,48 +478,37 @@ class Repair(Parked):
 
 
 class Backing(Object):
-    """The truck that backs into a building: across the road, its tail toward the building, it reverses across the
-    sidewalk until the building has its tail, its wheels rolling back, and stands there."""
+    """The truck that backs into a building: across the road, its tail toward the building, it reverses over the sidewalk
+    until it stands where it stays, its wheels rolling back. Today the wall hides the last of its length; at real size it
+    ends with its nose at the curb and the rest inside the building's front, the plan's option 1 of the open question
+    `backing-truck-across`. The game stands it on streets running up alone (`RowGround._wants_this_side()`)."""
 
-    title = "The truck that backs into a building"
-    seconds = 5.0  # it moves the most, and six seconds of it come to over the 1 MB a file may have
+    title = "The truck that backs into a building (how it stands at real size is still a question)"
+    seconds = 5.0
     SPEED, SETS_OFF = 40.0, 0.5  # px a second backing, and when it sets off: the pick, the game's truck never moves
-    HIDDEN = 15.0  # of its length the wall hides in the game today, at today's size
+    HIDDEN = 15.0  # of its length the wall hides in the game today
 
     def stage(self, scene):
-        if scene.kind == "across" and scene.era == "today":
+        if scene.kind == "across":
             scene.absent = "The game stands it on streets running up alone"
             return
         size = self.size(scene)
         one = Rolling(self.renders / size / "backing_truck", size)
         w = scene.widths
         front, rear = one.reach("front"), one.reach("rear")
-        hidden = self.HIDDEN * one.size
-        if scene.kind == "up":
-            way, y = "west", 150.0
-            start = w.curb + front  # its nose at the far curb
-            end = w.far_house + hidden - rear  # its tail in the building
-            spot_at = lambda gone: (start + gone, y)  # noqa: E731
-            scene.over = (w.far_house, 0, w.whole, scene.ground.height / ZOOM)
-        else:
-            way, x = "north", 150.0
-            start = w.curb + front * DOWN
-            end = w.far_house + (hidden - rear) * DOWN
-            spot_at = lambda gone: (x, start + gone)  # noqa: E731
-            scene.over = (0, w.far_house, scene.ground.width / ZOOM, w.whole)
+        way, y = "west", 150.0
+        start = w.curb + front  # its nose at the far curb
+        end = w.far_house + self.HIDDEN - rear if scene.era == "today" else w.far_curb + front
+        scene.over = (w.far_house, 0, w.whole, scene.ground.height / ZOOM)
         far = end - start
         moved = lambda t: min(far, max(0.0, t - self.SETS_OFF) * self.SPEED)  # noqa: E731
         NUMBERS.setdefault("backing_truck", {})[f"{scene.kind} {scene.era}"] = {
-            "from": [round(v, 1) for v in spot_at(0.0)], "to": [round(v, 1) for v in spot_at(far)],
-            "backs, px": round(far, 1), "seconds": round(far / self.SPEED, 2)}
-        scene.add(lambda t: spot_at(moved(t))[1] + one.near(way),
-                  lambda s, t: one.draw_at(s, spot_at(moved(t)), way, moved(t) * (DOWN if way == "north" else 1.0)))
-        if scene.kind == "up":
-            scene.parent(self.people, Walk((w.curb - 32, 310.0), "north", HER, after=0.8))
-            scene.walker(Walk((w.far_curb + 32, -16.0), "south", WALKER, stop=y - 72.0), COATS[1])
-        else:
-            scene.parent(self.people, Walk((-30.0, w.house + 30), "east", HER, after=0.8))
-            scene.walker(Walk((340.0, w.far_curb + 32), "west", WALKER, stop=x + 40.0), COATS[1])
+            "from": [round(start, 1), y], "to": [round(end, 1), y], "backs, px": round(far, 1),
+            "seconds": round(far / self.SPEED, 2), "its nose in from the curb at the end": round(end - front - w.far_curb, 1),
+            "inside the building's front at the end": round(end + rear - w.far_house, 1)}
+        scene.add(y + one.near(way), lambda s, t: one.draw_at(s, (start + moved(t), y), way, moved(t)))
+        scene.parent(self.people, Walk((w.curb - 32, 310.0), "north", HER, after=0.8))
+        scene.walker(Walk((w.far_curb + 32, -16.0), "south", WALKER, stop=y - 72.0), COATS[1])
 
 
 class Crash(Object):
@@ -580,11 +544,13 @@ class Crash(Object):
 
 
 class Burnt(Object):
-    """The four burnt-out cars that seal a street: today as the game lines them up, 48 apart across the street; at real
-    size along the street, side by side across it with less than her lane between any two. She comes up to them and
-    stops; so does somebody of the crowd on the other side."""
+    """The burnt-out cars that seal a street: today four, as the game lines them up, 48 apart across the street; at real size
+    three, one in the middle of each sidewalk and one in the middle of the road, as the plan places them (golden-pelican,
+    5.2 and 6). They lie across the street, but for the two on the sidewalks of a street running up, which would be
+    longer there than the sidewalk is wide and lie along it. She comes up to them and stops; so does somebody of the crowd
+    on the other side."""
 
-    title = "The burnt-out cars, four across a street"
+    title = "The burnt-out cars that seal a street"
     KINDS = ("shut", "hood", "rusted", "trunk")
 
     def stage(self, scene):
@@ -593,32 +559,33 @@ class Burnt(Object):
         w, car = scene.widths, MEASURES["car"]
         wide, long = (car["left"] + car["right"]) * float(size), (car["front"] + car["rear"]) * float(size)
         line = 150.0
-        if scene.era == "today":
-            # The game: across the street, 48 apart, a picture from the side on a street running up, from an end on one
-            # running across.
-            view = "burnt_out_car" if scene.kind == "up" else "burnt_out_car_vertical"
-            middles = [(w.house if scene.kind == "up" else w.house) + 24 + 48 * n for n in range(4)]
-            deep = long if scene.kind == "up" else long * DOWN
+        side_on, end_on = "burnt_out_car", "burnt_out_car_vertical"
+        # A car lying across the street is seen from the side on a street running up, from an end on one running across.
+        if scene.kind == "across":
+            lying_across, lying_along = (end_on, long * DOWN), (side_on, wide * DOWN)
         else:
-            view = "burnt_out_car_vertical" if scene.kind == "up" else "burnt_out_car"
-            deep = wide if scene.kind == "up" else wide * DOWN
-            gap = (w.far_house - w.house - 4 * deep) / 5
-            middles = [w.house + gap + deep / 2 + n * (deep + gap) for n in range(4)]
-        edges = [w.house, *[e for m in middles for e in (m - deep / 2, m + deep / 2)], w.far_house]
-        gaps = [round(b - a, 1) for a, b in zip(edges[::2], edges[1::2], strict=True)]
+            lying_across, lying_along = (side_on, long), (end_on, wide)
+        if scene.era == "today":
+            cars = [(w.house + 24 + 48 * n, *lying_across) for n in range(4)]
+        else:
+            on_a_sidewalk = lying_across if lying_across[1] <= w.sidewalk else lying_along
+            cars = [(w.house + w.sidewalk / 2, *on_a_sidewalk), ((w.curb + w.far_curb) / 2, *lying_across),
+                    (w.far_curb + w.sidewalk / 2, *on_a_sidewalk)]
+        edges = [w.house, *[e for m, _view, deep in cars for e in (m - deep / 2, m + deep / 2)], w.far_house]
         NUMBERS.setdefault("burnt_out_cars", {})[f"{scene.kind} {scene.era}"] = {
-            "middles": [round(m, 1) for m in middles], "the ground each stands on, across the street": round(deep, 1),
-            "gaps from house to house": gaps}
-        for middle, kind in zip(middles, self.KINDS, strict=True):
+            "middles": [round(m, 1) for m, _view, _deep in cars],
+            "the ground each stands on, across the street": [round(deep, 1) for _m, _view, deep in cars],
+            "gaps from house to house": [round(b - a, 1) for a, b in zip(edges[::2], edges[1::2], strict=True)]}
+        for (middle, view, _deep), kind in zip(cars, self.KINDS, strict=False):
             at = (line, middle) if scene.kind == "across" else (middle, line)
             stem = f"{view}_{kind}"
             scene.add(wrecks.foot(view, at), lambda s, _t, at=at, stem=stem, view=view: wrecks.draw(s, at, view, stem))
         if scene.kind == "across":
-            scene.parent(self.people, Walk((-30.0, w.house + 30), "east", HER, stop=line - long / 2 - 46.0))
-            scene.walker(Walk((340.0, w.far_curb + 34), "west", WALKER, stop=line + long / 2 + 12.0), COATS[1])
+            scene.parent(self.people, Walk((-30.0, w.house + 30), "east", HER, stop=line - wide / 2 - 46.0))
+            scene.walker(Walk((340.0, w.far_curb + 34), "west", WALKER, stop=line + wide / 2 + 14.0), COATS[1])
         else:
-            scene.parent(self.people, Walk((w.far_curb + 30, 310.0), "north", HER, stop=line + 60.0))
-            scene.walker(Walk((w.curb - 32, -16.0), "south", WALKER, stop=line - 52.0), COATS[1])
+            scene.parent(self.people, Walk((w.far_curb + 30, 310.0), "north", HER, stop=line + 66.0))
+            scene.walker(Walk((w.curb - 32, -16.0), "south", WALKER, stop=line - 58.0), COATS[1])
 
 
 OBJECTS = {
@@ -637,6 +604,7 @@ OBJECTS = {
 
 
 HEAD, CAPTION, GAP = 56, 34, 16
+SHOWN = "-2"  # at the end of every file's name: a file somebody was shown is never written over
 CAPTIONS = {"today": "Today's size, today's street", "Q": "Real size, plan Q"}
 STREETS = {"across": "a street running across", "up": "a street running up"}
 
@@ -661,30 +629,70 @@ def page_of(title, scenes, t):
     return page
 
 
+LARGEST = 1_000_000  # what a file may have
+STEPS = (0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
+
+
+def packed(frame):
+    """A picture as one number for each of its pixels, its red, green and blue side by side."""
+    rgb = np.asarray(frame, dtype=np.uint32)
+    return (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
+
+
+def fewer_colors(counts, step):
+    """Which color stands for each color of a clip: the commonest colors stand for themselves, and one that has such a color
+    within `step` in each of its channels is drawn as the nearest of those. So no color anywhere in the clip is moved by
+    more than `step` of 255 in a channel, and what is large on the screen is not moved at all."""
+    found = np.flatnonzero(counts)
+    found = found[np.lexsort((found, -counts[found]))]
+    kept = np.empty((len(found), 3), dtype=np.int16)
+    many = 0
+    instead = np.arange(1 << 24, dtype=np.uint32)
+    for one in found:
+        color = np.array((one >> 16, one >> 8 & 255, one & 255), dtype=np.int16)
+        off = np.abs(kept[:many] - color).max(axis=1) if many else np.array([255])
+        nearest = int(off.argmin())
+        if off[nearest] <= step:
+            r, g, b = (int(v) for v in kept[nearest])
+            instead[one] = r << 16 | g << 8 | b
+        else:
+            kept[many] = color
+            many += 1
+    return instead, many
+
+
 def save_clip(path, frames):
-    """An animated WebP at 30 pictures a second, its colors cut to the 256 of one palette for the whole clip and kept
-    without loss from there, read back and compared with what was cut. The full colors of a clip of this size come to
-    over the 1 MB a file may have; how far the cut moves a color is printed."""
+    """An animated WebP at 30 pictures a second, kept without loss, read back and compared. With all its colors a clip may
+    come to over the 1 MB a file may have: its colors are then brought together by the smallest of `STEPS` that fits."""
     ms = [round(1000 * (n + 1) / FPS) - round(1000 * n / FPS) for n in range(len(frames))]
-    strip = Image.new("RGB", (frames[0].width, frames[0].height * 4))
-    for n in range(4):
-        strip.paste(frames[n * len(frames) // 4], (0, frames[0].height * n))
-    palette = strip.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    cut = [frame.quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB") for frame in frames]
+    numbers = [packed(frame) for frame in frames]
+    counts = np.zeros(1 << 24, dtype=np.int64)
+    for one in numbers:
+        counts += np.bincount(one.ravel(), minlength=1 << 24)
+    for step in STEPS:
+        instead, many = fewer_colors(counts, step)
+        cut = []
+        for one in numbers:
+            new = instead[one]
+            cut.append(Image.fromarray(np.stack((new >> 16, new >> 8 & 255, new & 255), axis=-1).astype(np.uint8)))
+        cut[0].save(path, save_all=True, append_images=cut[1:], duration=ms, loop=0, lossless=True, quality=100, method=4,
+                    minimize_size=True)
+        size = path.stat().st_size
+        print(f"{path.name}: {many} colors, none moved by more than {step} of 255 in a channel: {size / 1000:.0f} KB", flush=True)
+        if size <= LARGEST:
+            break
+    else:
+        raise SystemExit(f"{path.name} is too large")
     moved = max(max(high for _low, high in ImageChops.difference(a, b).getextrema()) for a, b in zip(frames, cut, strict=True))
-    cut[0].save(path, save_all=True, append_images=cut[1:], duration=ms, loop=0, lossless=True, quality=100, method=4,
-                minimize_size=True)
     with Image.open(path) as made:
         back = [frame.convert("RGB") for frame in ImageSequence.Iterator(made)]
     kept = [frame for n, frame in enumerate(cut) if n == 0 or ImageChops.difference(frame, cut[n - 1]).getbbox()]
     if len(back) != len(kept):
         raise SystemExit(f"{path.name}: {len(kept)} pictures were drawn and {len(back)} are in the file")
-    off = max(max(high for _low, high in ImageChops.difference(a, b).getextrema()) for a, b in zip(kept, back, strict=True))
-    size = path.stat().st_size
-    print(f"{path.name}: {frames[0].width}x{frames[0].height}, {len(frames)} pictures, {sum(ms) / 1000} s, "
-          f"{size / 1024:.0f} KB, the cut to 256 colors moves a channel by {moved} of 255 at most, the file by {off}")
-    if size > 1_000_000 or off:
-        raise SystemExit(f"{path.name} is too large or changes a color")
+    if any(ImageChops.difference(a, b).getbbox() for a, b in zip(kept, back, strict=True)):
+        raise SystemExit(f"{path.name} changes a color")
+    NUMBERS.setdefault("colors", {})[path.stem] = {
+        "in the clip": int(np.count_nonzero(counts)), "in the file": many, "moved at most, of 255 in a channel": moved}
 
 
 def clip(name, made, houses, out):
@@ -695,11 +703,11 @@ def clip(name, made, houses, out):
             made.stage(scene)
             scenes[kind, era] = scene
     frames = [page_of(made.title, scenes, n / FPS) for n in range(round(FPS * made.seconds))]
-    save_clip(out / f"{name}.webp", frames)
+    save_clip(out / f"{name}{SHOWN}.webp", frames)
 
 
 def contact(renders, houses, out):
-    """Every object at real size from the side and from an end, each beside somebody of the crowd standing."""
+    """Every object at real size from the side, each beside somebody of the crowd standing, its name under it."""
     size = REAL
     things = [
         ("delivery van", Model(renders / size / "delivery_van", "delivery_van", size)),
@@ -713,43 +721,43 @@ def contact(renders, houses, out):
     burnt = Wrecks(renders / size / "burnt_out_cars", size)
     cells = []
     for words, one in things:
-        cells.append((words, lambda s, at, one=one: one.draw(s, at, "west"), one.picture("west").width))
+        cells.append((words, lambda s, at, one=one: one.draw(s, at, "west"), one.picture("west").width, one.near("west")))
     cells.append(("crashed cars", lambda s, at: wrecked.draw(s, (at[0], at[1] - 13.0 * 1.9), "crashed_car",
-                                                              "crashed_car", 0), wrecked.picture("crashed_car").width))
+                                                              "crashed_car", 0), wrecked.picture("crashed_car").width, 0.0))
     for kind in Burnt.KINDS:
         stem = f"burnt_out_car_{kind}"
         cells.append((f"burnt-out car, {kind}", lambda s, at, stem=stem: burnt.draw(s, (at[0], at[1] - 10.0 * 1.9),
                                                                                      "burnt_out_car", stem),
-                      burnt.picture(stem).width))
-    per_row, high, margin = 4, 120, 30
+                      burnt.picture(stem).width, 0.0))
+    per_row, line, margin = 4, 98, 30  # `line`: the row the middle of each stands on
     rows = [cells[n : n + per_row] for n in range(0, len(cells), per_row)]
     pieces = []
     for row in rows:
-        wide = sum(w + margin for _words, _draw, w in row) + margin + 20
+        wide = sum(w + margin for _words, _draw, w, _under in row) + margin + 20
+        high = math.ceil(line + max(8.0, *(under for *_cell, under in row))) + 20  # the names under the lowest foot
         scene = police.ground((wide, high), lambda _x, _y: "sidewalk", plain=True)
         pen = ImageDraw.Draw(scene)
         x = margin
-        for words, draw, w in row:
-            draw(scene, (x + w / 2, high - 22))
-            walker(scene, (x + w + 10, high - 22 - 6), "south", 0.0, False, COATS[0])
-            kit.writer(18)(pen, (x * ZOOM, (high - 12) * ZOOM), words)
+        for words, draw, w, _under in row:
+            draw(scene, (x + w / 2, line))
+            walker(scene, (x + w + 10, line - 6), "south", 0.0, False, COATS[0])
+            kit.writer(18)(pen, (x * ZOOM, (high - 14) * ZOOM), words)
             x += w + margin
         pieces.append(scene.convert("RGB"))
     page = base.under_each_other(pieces)
-    kit.keep(page, out / "contact-sheet.png")
+    kit.keep(page, out / f"contact-sheet{SHOWN}.png")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--renders", type=Path, required=True, help="what render.sh wrote")
     parser.add_argument("--houses", type=Path, required=True, help="the building tiles at 1x")
-    parser.add_argument("--people", type=Path, required=True, help="the folder over art/illustrated/mother and stroller")
     parser.add_argument("--out", type=Path, required=True, help="the folder the clips go to")
     parser.add_argument("--only", choices=[*OBJECTS, "contact-sheet"], action="append", help="one clip (repeatable)")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     MEASURES.update(json.loads((options.renders / "measures.json").read_text()))
-    people = People(options.people)
+    people = People()
     for name, kind in OBJECTS.items():
         if options.only and name not in options.only:
             continue
@@ -759,7 +767,7 @@ def main():
         contact(options.renders, options.houses, options.out)
     numbers = options.out / "numbers.json"
     kept = json.loads(numbers.read_text()) if numbers.exists() and options.only else {}
-    numbers.write_text(json.dumps(kept | NUMBERS, indent=1) + "\n", encoding="utf-8")
+    numbers.write_text(json.dumps(kept | NUMBERS | {"colors": kept.get("colors", {}) | NUMBERS.get("colors", {})}, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
