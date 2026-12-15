@@ -29,7 +29,7 @@ func run(t: TestRunner) -> void:
 
 ## The split PLAYTEST-109 asked for — *"putting both genders in the player atlas is a bit wasteful
 ## since it's guaranteed to not use half of it"* — as the bake actually wrote it: each parent's
-## sixty views on a page of their own, and the five pram views, which either parent pushes, on a
+## views on a page of their own, and the stroller's eight, which either parent pushes, on a
 ## third the run holds whichever parent it drew.
 func _test_each_parent_has_a_page_of_their_own(t: TestRunner) -> void:
 	var seen: Dictionary = {}
@@ -51,10 +51,10 @@ func _test_each_parent_has_a_page_of_their_own(t: TestRunner) -> void:
 				rig.use_carrying_rig()
 			for direction in range(8):
 				rig.reset_at(Vector2.ZERO, Vector2.from_angle(direction * PI / 4.0))
-				var pose := rig.pose(1.0)
-				for path: String in pose.mother_sources:
-					views[path] = true
-				prams[pose.pram_source] = true
+				for gait: float in [0.0, 1.0, 1.8]:
+					views[rig.pose(gait).parent_source] = true
+				if not carrying:
+					prams[rig.pose(1.0).pram_source] = true
 		t.check(not views.is_empty(), "%s: there were views to check at all" % page)
 		for path: String in views:
 			var name := StringName(path)
@@ -63,7 +63,7 @@ func _test_each_parent_has_a_page_of_their_own(t: TestRunner) -> void:
 					"%s is on the '%s' page" % [path, page])
 			t.check(not seen.has(name), "%s is on exactly one page" % path)
 			seen[name] = page
-		t.check(prams.size() == 5, "the pram has its five views (%d)" % prams.size())
+		t.check(prams.size() == 8, "the pram has its eight views (%d)" % prams.size())
 		for path: String in prams:
 			t.check(AtlasTable.baked().group_of(StringName(path)) == Stroller.STROLLER_ATLAS,
 					"%s is on the page the two parents share" % path)

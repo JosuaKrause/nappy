@@ -54,7 +54,7 @@ func _test_stroller_acquires_for_the_whole_run_and_releases_on_exit(t: TestRunne
 	var groups: Array[StringName] = [Stroller.parent_atlas(false), Stroller.STROLLER_ATLAS,
 			Stroller.INDICATOR_ATLAS]
 	var rig := _rig(t, atlas)
-	t.check(rig.pose(1.0).mother_sources[0].begins_with("rig/mother_"),
+	t.check(rig.pose(1.0).parent_source.contains("/mother/"),
 			"the rig this file builds draws the mother's page")
 	for group in groups:
 		t.check(pages.held(group),

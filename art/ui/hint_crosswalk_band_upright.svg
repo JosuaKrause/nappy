@@ -1,8 +1,8 @@
 <!-- The thought bubble's use-the-crosswalk band where the street runs up the screen: a short band
      of the crosswalk, five bold upright stripes on the road with a curb and a strip of sidewalk at
      either end, in the crosswalk tile's own asphalt and bars (crossing_v.svg), the sidewalk and its
-     curb in the kerb tile's colours. HintPictures stands the pram's own region (rig/pram_side, as the
-     bake draws it) on it, its wheels on the stripes, so the bubble shows the pram she pushes; nothing
+     curb in the kerb tile's colours. HintPictures stands the pram's own region (the stroller going
+     east, as the bake draws it) on it, its wheels on the stripes, so the bubble shows the pram she pushes; nothing
      of the pram is drawn here. The band is the walk across, not the road along, so the pram stands
      on the stripes rather than in front of them. Drawn at twice the bubble's scale: 68x40 is fitted
      at 0.5 into the bubble's 34x20, the paper showing above the band. -->
