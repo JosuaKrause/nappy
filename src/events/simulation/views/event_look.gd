@@ -758,12 +758,14 @@ func _picture_drop_now() -> float:
 	return body_anchor(EventPictures.EIGHT_VIEW_BY_SECTOR[_view_sector]).y
 
 func _draw_eight_view(by_view: Dictionary, heading: Vector2, canvas: CanvasItem,
-		side_faces_west := false, by_view_b: Dictionary = {}) -> void:
+		side_faces_west := false, by_view_b: Dictionary = {}, draw_shadow := true,
+		at := Vector2.ZERO) -> void:
 	var wheels_by_view: Dictionary = EventPictures.WHEELS_BY_LOOK.get(_look.picture(), {})
-	var grounded := Vector2.ZERO
+	var grounded := at
 	if not wheels_by_view.is_empty():
-		grounded = Vector2(0.0, -current_bob())
-	_draw_body_shadow(canvas, grounded)
+		grounded = at + Vector2(0.0, -current_bob())
+	if draw_shadow:
+		_draw_body_shadow(canvas, grounded)
 	var view := select_view(heading)
 	var mirror := is_mirrored()
 	if view == "side" and side_faces_west:
@@ -775,7 +777,7 @@ func _draw_eight_view(by_view: Dictionary, heading: Vector2, canvas: CanvasItem,
 	var behind := wheels in EventPictures.WHEELS_BEHIND_THE_BODY
 	if not wheels.is_empty() and behind:
 		_drawer.stand(canvas, wheels, grounded, Vector2.ZERO, mirror)
-	_drawer.stand(canvas, picture, Vector2.ZERO, Vector2.ZERO, mirror)
+	_drawer.stand(canvas, picture, at, Vector2.ZERO, mirror)
 	if not wheels.is_empty() and not behind:
 		_drawer.stand(canvas, wheels, grounded, Vector2.ZERO, mirror)
 

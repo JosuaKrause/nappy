@@ -1494,6 +1494,11 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## before calling here, so the wheels picture and the shadow are drawn back down by the same amount
 ## and only the body rises and falls; the wheels go over the body or, for the pictures in
 ## `WHEELS_BEHIND_THE_BODY`, under it.
+##
+## **`draw_shadow` is false only for a vehicle drawn over its own body**, the fire engine and the unmarked
+## van (`EventLook.body_anchor()`), whose shadow is that body and stays under the node: it is drawn there
+## first, and `at`, where the picture stands in local space, is the body's southern edge. Every other
+## caller's picture stands on the node's own origin, over the shadow drawn here.
 
 ## How much empty canvas each of the fire engine's views leaves below its own drawn content, in px
 ## (`art/events/fire_engine*.svg`): the side view's tyres end
