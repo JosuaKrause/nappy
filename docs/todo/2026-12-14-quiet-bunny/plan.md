@@ -27,7 +27,7 @@ ten, is `GRAFFITI_TRUCK_TENTHS` in `src/autoload/tuning.gd`, beside `GRAFFITI_AF
   which body it has. Before shops only, a route has 0.01 to 0.21 boxy trucks in view and a sprayed one is met on
   0 to 5% of routes.
 - **Whose it is:** where each body stands is the orchestrator's pick in that entry, built without asking first and
-  open to the player's overturn. It is changed there, now, before the entry is built.
+  open to the player's overturn.
 - **Waits for:** the police car and the unmarked van, as that entry says.
 
 ## The sprayed truck
@@ -44,11 +44,13 @@ ten, is `GRAFFITI_TRUCK_TENTHS` in `src/autoload/tuning.gd`, beside `GRAFFITI_AF
   (`wearing_paint()`, `wears_paint()`, stated by the row `delivery_van` alone); `src/events/data/event_catalogue.gd`;
   `src/events/simulation/event_surroundings.gd` (`sprayed_by(graffiti)`, `graffiti()`, default none);
   `src/simulation_builder.gd`; `src/events/simulation/event_instance.gd` (`_paint`, read in `setup()` and `move_to()`
-  beside the picture's variant, `paint()`); `src/events/simulation/views/event_pictures.gd` (the two pictures' names);
+  beside the picture's variant, `paint()`); `src/events/simulation/views/event_pictures.gd` (the two pictures' names,
+  `graffiti/sprout_truck_outline` and `graffiti/sprout_truck_fill` on the `events` page);
   `src/events/simulation/views/event_vehicle_look.gd` (if the body is the boxy truck, it shows its side heading east,
   the one way the game parks it, and `paint()` is not null: outline then fill at 3 across and 20 down from the truck
   picture's corner, with `EventDrawer.paint()`, which takes a color; no other view wears paint). The 3 and 20 are
-  measured on the evidence's `boxy_truck_east.png`; if busy-marten's picture has another size or corner, they are
+  measured on the planner's render `boxy_truck_east.png`, which is not kept
+  (`docs/evidence/brisk-toad-boxy-delivery-truck-2026-12-14/boxy_truck.py` draws it); if busy-marten's picture has another size or corner, they are
   measured again there. The thought bubble and the badge at the screen's edge show the clean truck; `docs/EVENTS.md`.
 - **Tests:** `test_graffiti.gd`: no sprayed truck at no task and at one; a truck sprayed at n is sprayed at n + 1 in
   the same pair and wears the sprout; **every pair comes up** among the sprayed trucks of a few hundred tiles; and at
@@ -61,6 +63,15 @@ ten, is `GRAFFITI_TRUCK_TENTHS` in `src/autoload/tuning.gd`, beside `GRAFFITI_AF
   and at dusk; and the count of sprayed trucks in view over a played day at two and at eight tasks, put where this
   file has a probe's figures.
 - **Waits for:** both delivery bodies, above.
+
+## What its pull request closes
+
+It finishes the third item of quiet-bunny and the truck's item of pebbly-squirrel (the signs on the delivery truck):
+each leaves the queue with it, and the record is written (the skill **committing**). Its stills are taken at the same
+seed and place for each count, `--seed N --day D --tasks T`.
+
+**The escape's city is dressed without the dawn being photographed** (`DaySpec`'s `_photographs_the_dawn` is false
+there), so what reads the run "at dawn" there reads what the last won day left.
 
 ## For the player
 
