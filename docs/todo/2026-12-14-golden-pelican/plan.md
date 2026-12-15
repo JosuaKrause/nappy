@@ -26,7 +26,10 @@ tile beside a junction stands where it is placed, as today (4.2), in place of th
 offered it no tile near a box; the hard seal's wreck row (5.2); the repair van's work site wholly
 on the sidewalk (5.2, the player's later word); the turn's least radius taken from the lattice
 (3.4); the note on the city's new scale above; and that the truck backing into a building stands
-only on streets running up the screen (4.2, 5.2 and 11), found by a later review. The plan as both
+only on streets running up the screen (4.2, 5.2 and 11), found by a later review; and that an
+alley starts on the boundary of a route cell and not on an even tile of the map, with C built
+before B (3.2, 8), since the signed rule was for cells counted from the map's corner and 3.2 does
+away with those. The plan as both
 planners signed it is
 `docs/evidence/golden-pelican-plans-2026-12-15/joint-plan.md`.
 
@@ -100,8 +103,10 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
   straddles sidewalk and road, which `RouteTree` rests on. Both sides' probes agree: with two-tile
   cells on streets of 7, `tests/test_route_tree.gd` fails (`docs/evidence/golden-pelican-plans-2026-12-15/probes-fable/route_tree_at_7.out.txt` holds the count). `RouteCells` (model layer)
   answers `cell_of(tile)` and `rect_of(cell)`; `ReachabilityGrid.CELL` is deleted.
-- **An alley starts on an even tile of the map**, not an even offset from its lot (601 failures in
-  the Opus probe), and **a monument's footing stands within half a tile of its square's middle**
+- **An alley starts on the boundary of a route cell**, so that it is one cell wide, which is its
+  reason (`CityGenerator._alley_rect()`). With cells counted in twos from the map's corner that was
+  an even tile of the map (601 failures in the Opus probe); with cells that are the lattice's bands
+  it is an even offset from its block's edge. And **a monument's footing stands within half a tile of its square's middle**
   (16), since a square of two blocks and a street running up is 23 tiles wide.
 
 ### 3.3 Junctions, signals, the amber
@@ -380,7 +385,8 @@ direction with real sidewalk tiles:
 
 ## 8. The order of pull requests
 
-B to E are each tested on the 7-and-6 fixture as well as on the game's lattice. The letters are the signed plan's, whose
+B to E are each tested on the 7-and-6 fixture as well as on the game's lattice. **C is built before B**, since B's rule
+for an alley asks C's cells. What failed on a wider street while the lattice was built is section 14, with the step that takes each. The letters are the signed plan's, whose
 A was the lattice as one object (section 3.1).
 
 | | Mechanism | She sees after it | Stays at today's size | Meets |
@@ -552,3 +558,46 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
   and `CarStrategy`. It is briefed with `references/lanes-and-junctions.md` and
   `references/turns.md` read whole, and reviewed against the count of overlapping cars the record
   round-plover measures.
+
+## 14. What a run on the wider street showed
+
+Measured while the lattice was built (the pull request #2377). The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what that pull request touched, until the time was up. 120 pass. The 50 that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
+
+| Suite | Why it fails on three tiles | Step |
+|---|---|---|
+| `test_generator` | alleys start on an odd tile; a square 23 tiles wide has no middle for a footing of two | B |
+| `test_route_tree`, `test_tutorial_route` | a route cell is two tiles square and no longer lines up with a street seven wide: a cell lies half on the road, and a route to a park finds no last cell beside it | C |
+| `test_seals` | the last cell of a route lies half under a seal's body (C); the one-tree street's tree is at a written tile (G); one route's junction closed by a man shouting, not traced | C, G |
+| `test_turns` | from a street running across, the turn over the far lane comes out as a turn round: the car drives back the way it came | D |
+| `test_way_on` | box edges written for a street of six (G); a car swerves round a body by one tile, which is the middle tile of three and not the other lane, and a closure over the two lanes leaves that tile open (D) | D, G |
+| `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | E |
+| `test_regions` | the bodies across a street come out at four on 224 px, where the wall and the door count three, so the road's and the sidewalks' are mixed up | E |
+| `test_checkpoints` | the boom's arm is 90 px and the road 96; the huts stand off the sidewalks | E |
+| `test_events_catalogue` | one roadblock reach, from the widest street, also on the street of six: it leaves 48 of the far sidewalk's 64 px, and its picture is wider than its tile clears | E |
+| `test_police_car` | the patrol's horn warns 1.6 s before it reaches her and the wider road takes 2.1 s to walk off | F |
+| `test_crowd_streets` | the amber clears 260 px of a 276 px junction | F |
+| `test_street_lattice`, `test_ruled_roadblock_ground` | hold the game's own numbers of today, written out (a street of 6, a period of 14, a map of 160 tiles, a roadblock's 64 px) | G |
+| `test_main`, `test_crowd_field`, `test_walk_field`, `test_crowd_coverage`, `test_city_map`, `test_recipe_city_builder`, `test_recipe_city_context`, `test_recipe_city_drawing`, `test_resistance_recipe_task`, `test_scene_recipe_draft`, `test_scene_recipe_install`, `test_scene_recipe_runtime` | a checked-in scene recipe names tiles of a city 160 tiles wide, and is refused | G |
+| `test_calm_areas`, `test_event_director`, `test_far_sidewalk`, `test_her_place`, `test_hint_watchers`, `test_one_sidewalk_open_rule`, `test_pursuer_on_foot`, `test_route_line_ground`, `test_route_rules`, `test_ruled_location_ground`, `test_seen_things`, `test_street_invalidation`, `test_way_back` | a tile, column or distance written for a street of six: she, a body or a lane stands in a junction box, or short of the far sidewalk | G |
+| `test_resistance_reach_narrow` | its two alleys are picked to lie far from every mast, and on the wider map a mast falls 389 px from one | G |
+| `test_city_buildings` | the seeds whose roofs and walls it names make other cities | G |
+| `test_event_manager_units` | no unit of three rows far from her door on the one day it draws: the seed makes another city | G |
+| `test_events_scheduler` | the scar stands where no route runs: the route to the clean park takes another street in its one drawn city | C, then G |
+| `test_events_placement` | a junction at the end of a street whose route leaves before it: the suite asks every junction the tree names, the game keeps only those a route cell stands in | C, then G |
+| `test_route_rig` | the walk of a pinned seed is another walk (G); that "calm" answers the nearest tile, 66 steps against 48, not traced | G |
+| `test_day13_guard` | a roadblock's reach is 16 px longer, so the ring its guard may stand in past the view the case sets is 93 px deep and not 109; why no place in it passes is not traced | not traced |
+| `test_crowd_closures_c` | 2 cars come in by the axis it watches, it wants more than 5 | not traced |
+| `test_sent_rows_keep_to_the_road` | no patrol is seen leaving for over 6 s at its sampled places | not traced |
+| `test_remembered_park` | one of its 12 cities: walking the route past the spoiled park costs 25 points where it should cost none | not traced |
+| `test_resistance_sent_places` | one seed's day 11: the mast the task moved to has no way from home over drawn ground | not traced |
+
+**Numbers of the game that are wrong on the wider street**, found by that run and left to their steps:
+
+- `WayOn._swerves_on()`: the other lane is one tile beside (D).
+- `CarTurn`, the turn over the far lane from a street running across: the arc ends as a turn round (D).
+- `RegionPlanner.door_positions()` and the wall: bodies 64 px apart across the street, counted as three (E).
+- The boom's arm, 90 px (E), and the roadblock's one reach for both streets, `EventCatalogue.roadblock_reach()` (E).
+- The 96 px bodies of the seals and the crash, half a street of six (E).
+- The horn, `Tuning.CAR_HORN_TIME` (1.6 s) and `Crowd.CAR_HORN_SIGHT` (296 px), each one number for roads of every width, and the amber, `Tuning.SIGNAL_AMBER_SECONDS` (2 s) (F).
+
+**Not run on the wider street**: 101 more suites that make or lay a city, when the time was up, among them the finales, the full runs, `test_balance`, `test_meters`, `test_interior`, `test_closure_planner`, `test_street_network`, `test_route_building`, `test_routes_closures_a` to `_c` and `test_resistance_arrow`. The 138 that name no city, lattice or street were left out on purpose.
