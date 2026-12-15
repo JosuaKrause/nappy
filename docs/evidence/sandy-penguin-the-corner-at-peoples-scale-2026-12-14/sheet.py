@@ -39,12 +39,18 @@ TINTS = {name: (code, "".join(f"{round(int(code[i : i + 2], 16) * 0.58):02x}" fo
          {"hers": "b08968", "shops": "cbb391", "far": "bda386", "far west": "a8907a"}.items()}  # fmt: skip
 WORDS = {
     "1b-today": "Today's houses, doors and streets, with the vehicles at their new size.",
+    "2-the-plan": "The plan: houses, shops and blocks that fit the people. Sidewalks two tiles wide, as today: "
+    "the van shuts its sidewalk.",
+    "3-wider-sidewalks": "The same with sidewalks three tiles wide: she can walk past the van.",
     10: "The whole screen with blocks of 10 tiles.",
     12: "Blocks of 12 tiles, the plan. Today's are 8.",
     16: "Blocks of 16 tiles.",
     "10 wide": "Blocks of 10 tiles, with sidewalks three tiles wide.",
     "12 wide": "Blocks of 12 tiles.",
     "16 wide": "Blocks of 16 tiles.",
+    "two": "Sidewalks two tiles wide.",
+    "three": "Three tiles wide, with today's camera.",
+    "moved": "Three tiles wide, with the camera moved to the middle of the street.",
     "upper": "On the upper sidewalk.",
     "lower": "On the lower sidewalk.",
 }
@@ -327,6 +333,57 @@ def today(houses):
     return scene
 
 
+# ---------------------------------------------------------------------------------- the planned corner ---
+
+
+def planned(houses, walk):
+    """The corner as planned, with sidewalks of `walk` pixels."""
+    more = walk - 2 * TILE
+    size = (768, 600 + 2 * more)
+    up = Band(336 - walk, 336, 432, 432 + walk)
+    across = Band(384, 384 + walk, 448 + walk, 448 + 2 * walk)
+    corner = (up.begins % TILE, 0)
+    scene = ground(size, corner, [up], [across], PLANNED, PARTS)
+    house, shops = up.ends, up.begins - 384
+    for x in (house, house + 224):
+        put(scene, "yard_ground", (x, 384))
+    put(scene, "doorstep", (house + 160, 384))
+    tree = (40, 432 + more)
+    put(scene, "tree_pit", tree)
+    tank = (shops + 288, 144)  # the middle of its foot
+    hers = (house, 0, house + 384, 320)
+    yards = [(house, 320, house + 160, 384), (house + 224, 320, house + 384, 384)]
+    blocks = [(shops, 0, shops + 384, 384), hers, *yards]
+    shade = Shade(size).under(blocks, corner)
+    for yard in yards:  # her house's shade in her yards
+        shade.under([hers], corner, yard)
+    # What of the tower's shadow passes the roof's front edge lies on the street, lower by the wall's height.
+    shade.also("tower_shadow", (tank[0], tank[1] + 192), (384, size[1])).fall(scene)
+    put(scene, "shops", (shops, 384))
+    Shade(size).also("tower_shadow", tank, (0, 188)).fall(scene)
+    put(scene, "tower", tank)
+    put(scene, "her_house", (house, 320))
+    for x in (house, house + 224):
+        put(scene, "yard_wall", (x, 384))
+    street = base.Street(scene, None)
+    new_tree(street, tree)
+    front, door, lanes = house + 192, shops + 224, across.road + 16
+    if more:
+        mother, shut, parked = (594, 624), (600, 592), 480
+    else:
+        mother, shut, parked = (506, 544), (600, 544), 457
+    spots = Spots(
+        father=(front, 322), policeman=(door, 386), walker=(door + 28, 400), yeller=(64, 426 + more), tree=tree,
+        mother=mother, shut=shut, up=(parked, 200), cars=(lanes, lanes + 32),
+    )  # fmt: skip
+    spots.fill(street, houses)
+    scene = street.drawn()
+    # The houses further south stand before the street, so they cover a shadow that reaches them.
+    for x in (shops, house):
+        put(scene, "roof_12", (x, across.ends + 64))
+    return scene
+
+
 # ----------------------------------------------------------------------------------- the whole screens ---
 
 
@@ -349,8 +406,17 @@ class View:
         """Today's camera: she is in the middle of the screen's height, on the middle of the north sidewalk."""
         return cls(walk, cls.MIDDLE - walk // 2)
 
-    def scene(self, tiles):
-        """The empty street along a block so many tiles long with her at its middle, and the house's west end."""
+    @classmethod
+    def on_the_street(cls, walk):
+        return cls(walk, cls.MIDDLE - walk - TILE)
+
+    def cut(self):
+        """How much of the south sidewalk is under the screen's lower edge."""
+        return max(0, self.far_house - self.SIZE[1])
+
+    def scene(self, tiles, south=False):
+        """The empty street along a block so many tiles long with her at its middle, and the house's west end.
+        `south` is for a screen that shows the southern block deep enough to see what it shades beside it."""
         wide = tiles * TILE
         west = self.her_x - wide // 2
         band = 2 * self.walk + 3 * TILE
@@ -358,7 +424,7 @@ class View:
         across = Band(self.house, self.road, self.far_walk, self.far_house)
         corner = (west % TILE, self.house)
         scene = ground(self.SIZE, corner, ups, [across], PLANNED, PARTS)
-        lots = [(west, y, west + wide, y + TILE * 12) for y in (self.house - TILE * 12, self.far_house)]
+        lots = [(west, y, west + wide, y + TILE * 12) for y in (self.house - TILE * 12, self.far_house)][: 1 + south]
         Shade(self.SIZE).under(lots, corner).fall(scene)
         if self.house > 0:
             put(scene, f"front_{tiles}", (west, self.house))
@@ -380,6 +446,9 @@ class View:
         street.vehicle(base.Vehicle(base.FOLDER / "models", REAL, "delivery_van"), (x, y), way)
 
 
+VIEWS = {"two": View.on_her(64), "three": View.on_her(96), "moved": View.on_the_street(96)}
+
+
 def screen(tiles, walk=2 * TILE):
     """The screen with the planned streets beside a block so many tiles long, with sidewalks of `walk`."""
     view = View.on_her(walk)
@@ -389,6 +458,18 @@ def screen(tiles, walk=2 * TILE):
     view.traffic(street)
     street.walks((230, view.far_walk + 36), "east", 1, places.OTHER_COAT)
     return street.drawn()
+
+
+def wider(view):
+    """The screen beside a block of 12, with a van in the middle of the far sidewalk and a walker by its houses."""
+    scene, west = view.scene(12)
+    street = base.Street(scene, None)
+    view.traffic(street)
+    view.van(street, 400, view.far_walk + view.walk // 2, "east")
+    street.walks((300, view.far_house - 14), "east", 1, places.OTHER_COAT)
+    scene = street.drawn()
+    put(scene, "roof_12", (west, view.far_house + 64))
+    return scene
 
 
 # --------------------------------------------------------------------------------- the hands ---
@@ -435,7 +516,7 @@ class Held:
 
     def scene(self, houses):
         view = self.view
-        scene, west = view.scene(10)
+        scene, west = view.scene(10, south=True)
         street = base.Street(scene, None)
         view.cars(street, 430, 210)
         upper, lower = view.house + view.walk // 2, view.far_walk + view.walk // 2
@@ -591,8 +672,8 @@ def measure():
         note(f"{name}, the last row of its front on its lot", solid[1], house.foot)
     note("a front yard's wall, its face", yard.up(80, 20, 40, STONE)[-1][1], 32, 1)
     x0, x1, low, high = tower.inked()
-    note("the water tower, from its foot's front to the far rim of its top", high - low, 113, 1)
-    x0, x1, _low, _high = tower.inked((57, 64))  # between two hoops
+    note("the water tower, from its foot's front to the far rim of its top", high - low, 128, 1)
+    x0, x1, _low, _high = tower.inked((70, 80))  # between two hoops
     note("the water tower's tank", x1 - x0, 54, 1)
     x0, x1, low, high = tree.inked()
     note("the tree's top", high, 72, 1)
@@ -602,9 +683,9 @@ def measure():
     note("the tree's trunk, clear to", crown, 46, 1)
     cast = part("tower_shadow").getchannel("A").point(lambda v: 255 * (v > 127)).getbbox()
     dx, dy = TABLE["tower_shadow"]["anchor"]
-    note("the tower's shadow, how far its top's middle falls to the west", round(dx - cast[0] - 27.5), 52, 1)
+    note("the tower's shadow, how far its top's middle falls to the west", round(dx - cast[0] - 27.5), 61, 1)
     note(
-        "the tower's shadow, how far its top's middle falls to the south", round(cast[3] - dy - 27.5 * base.DOWN), 52, 1
+        "the tower's shadow, how far its top's middle falls to the south", round(cast[3] - dy - 27.5 * base.DOWN), 61, 1
     )
     slab = [a for a, _b in Read("paving").along(8, 0, 32, JOINT)]
     note("a paving slab", steps(slab) if len(slab) > 1 else 0, 16)
@@ -623,11 +704,13 @@ def room():
     deep, wide, lane = (van["left"] + van["right"]) * size * base.DOWN, (van["left"] + van["right"]) * size, 32
     for walk in (64, 96):
         found.append((f"free on each side of the van across a sidewalk of {walk}", round((walk - deep) / 2, 1)))
-    found.append(("free on each side of the van on a street running up, sidewalk 64", round((64 - wide) / 2, 1)))
+    found.append(("free beside the van at the curb on a street running up, sidewalk 64", round(64 - wide, 1)))
     found.append(("free on each side of the van on a street running up, sidewalk 96", round((96 - wide) / 2, 1)))
     found.append(
         ("a car in its lane, free on each side", round((lane - (car["left"] + car["right"]) * size * base.DOWN) / 2, 1))
     )
+    for name, view in VIEWS.items():
+        found.append((f"of the far sidewalk under the screen's edge, '{WORDS[name]}'", view.cut()))
     for name, held in HANDS.items():
         for walk, lost in held.lost().items():
             rows = ", ".join(f"{rows} {over}" for over, rows in lost.items())
@@ -667,10 +750,15 @@ def main():
         print(f"{what}: {got}")
     corners = {
         "1b-today": today(options.houses),
+        "2-the-plan": planned(options.houses, 64),
+        "3-wider-sidewalks": planned(options.houses, 96),
     }
     for name, scene in corners.items():
         page([(scene, WORDS[name])], options.out / f"{name}.png")
     page([(screen(tiles), WORDS[tiles]) for tiles in (10, 12, 16)], options.out / "4-whole-screens.png")
+    page(
+        [(wider(view), WORDS[name]) for name, view in VIEWS.items()], options.out / "5-whole-screen-wider-sidewalks.png"
+    )
     hands = [(held.scene(options.houses), WORDS[name]) for name, held in HANDS.items()]
     page(hands, options.out / "6-lower-sidewalk-and-thumbs.png")
     wide = [(screen(tiles, 3 * TILE), WORDS[f"{tiles} wide"]) for tiles in (10, 12, 16)]

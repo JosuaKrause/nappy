@@ -1,8 +1,21 @@
 # One street corner at people's scale
 
-Pictures for one decision: how wide the sidewalk is in a city drawn around people and vehicles at their real size. They
-also show that city's scale, its door and the length of its block before any of it is built. Nothing in the game changes. They
-belong to the queue entry `docs/todo/2026-12-14-sandy-penguin/`.
+Pictures for two decisions in a city drawn around people and vehicles at their real size: how wide the sidewalk is and
+how long the block. They also show that city's scale and its door, and what the hands on the controls cover, before any
+of it is built. Nothing in the game changes. They belong to the queue entry `docs/todo/2026-12-14-sandy-penguin/`.
+
+## What the player decided from them
+
+"okay, let's do 2 tiles both directions, 10 tiles long. make sure the van is in the _middle_ of the sidewalk otherwise it looks odd",
+and of the middle: "middle based on the bounding box / footprint, not overall sprite" and "middle of the sidewalk as in middle of two
+tiles, not the center of 10 tiles in the block. just to clarify" (inbox #2369).
+
+- Sidewalks are two tiles wide on both kinds of street and blocks are 10 tiles long. Sidewalks of three tiles and blocks of 12 and 16
+  were looked at and not taken.
+- A parked van stands with the middle of the ground under its tires on the middle of the sidewalk, on both kinds of street. In
+  `2-the-plan.png` and `3-wider-sidewalks.png` that is so on the street running across; on the one running up it is so in the second
+  alone, and in the first the van stands at the curb.
+- The water tower gets one section of its tank less than these pictures show: "take one segment out of the water tower" (inbox #2368).
 
 ## The pictures
 
@@ -16,7 +29,7 @@ the size they have there, and neither changes from one picture to the next.
 | `3-wider-sidewalks.png` | The same city with sidewalks three tiles wide: she walks past the van on the street running across, on the side of the houses. The van on the street running up still blocks |
 | `4-whole-screens.png` | What the game's screen of 640 by 360 holds beside blocks of 10, 12 and 16 tiles, with the streets of `2-the-plan.png` |
 | `5-whole-screen-wider-sidewalks.png` | The screen beside a block of 12: sidewalks of two tiles with today's camera, of three with today's camera, and of three with the camera moved to the middle of the street |
-| `6-lower-sidewalk-and-thumbs.png` | Her on the upper and on the lower sidewalk of a street running across, beside blocks of 10 tiles with sidewalks of two, today's camera on her, and the two rings of the controls with a thumb on each. The thumbs are an estimate: about 19 mm wide on a phone whose screen is about 68 mm high. Today's look ahead of her along the street, 46 pixels, is left out |
+| `6-lower-sidewalk-and-thumbs.png` | Her on the upper and on the lower sidewalk of a street running across, beside blocks of 10 tiles with sidewalks of two, today's camera on her, and the two rings of the controls with a thumb on each |
 | `7-whole-screens-wider-sidewalks.png` | `4-whole-screens.png` again with sidewalks of three tiles and nothing else changed: blocks of 10, 12 and 16 tiles, today's camera |
 | `1-today.png` | The first attempt at `1b-today.png`, wrong in the house with the shops: it has three shops and a house door between them, where the game draws four shops from end to end and no house door. Its caption says that the people have a new size too, and they do not |
 
@@ -25,11 +38,33 @@ the size they have there, and neither changes from one picture to the next.
 - **Two tiles.** A delivery van in the middle of its sidewalk shuts it on both kinds of street. On a street running across, both
   sidewalks are on the screen with today's camera, which has her in the middle of its height.
 - **Three tiles.** She can pass a van on a street running across. On a street running up it still blocks: it leaves 23 on each side
-  and she needs 28. With today's camera 28 of the far sidewalk's 96 pixels are under the screen's edge. A camera that moves toward the middle
-  of the street shows all of it, and then shows less of the houses on her side. The player has agreed to such a camera
-  (inbox #2336 in amber-lemur; the queue entry leafy-moose). Three tiles need it and two do not.
+  and she needs 28. With today's camera 28 of the far sidewalk's 96 pixels are off the screen.
+- **A camera on the middle of the street** brings the far sidewalk back when she walks on the upper sidewalk, and shows less of the
+  houses on her side. When she walks on the lower one it puts her own sidewalk under the rings of the controls. The player has agreed
+  to a camera that moves (inbox #2336 in amber-lemur; the queue entry leafy-moose). Three tiles need one to show both sidewalks whole,
+  and two do not.
 - **The road of a street running across is two tiles in every picture**: room for two cars and the yellow line and no more, which the
   player asked for (inbox #2336 in amber-lemur) after a sketch in which the road had three tiles (inbox #2348 in woolly-elk).
+
+## What the hands cover
+
+`6-lower-sidewalk-and-thumbs.png` answers the player's question what happens on the lower sidewalk: "their thumbs are surely gonna block
+most of the important screen" (inbox #2367). Rows of each sidewalk that are lost, counted at the rings, 200 to each side of the screen's
+middle; between the two thumbs nothing is covered, and neither sidewalk is off the screen.
+
+| She walks on | Upper sidewalk: under a ring; under a thumb | Lower sidewalk: under a ring; under a thumb |
+|---|---|---|
+| The upper sidewalk | 0; 8 of 64 | 0; 45 of 64 |
+| The lower sidewalk | 0; 0 of 64 | 0; 8 of 64 |
+
+- When she walks on the lower sidewalk, the rings and the thumbs lie below it: on the streets running up beside the block, on their
+  sidewalks and on the edges of the block's roof. When she walks on the upper one, they lie on the road, its crosswalks and the far
+  sidewalk.
+- The rings have the game's size and place: radius 24, 200 to each side of the middle and 60 under it. The left one steers and the right
+  one is Run; a player can have them the other way round.
+- A thumb is drawn 100 wide, its tip 12 over the top of its ring, from there to the near lower corner. That is an estimate: a thumb of
+  about 19 mm on a phone whose screen is about 68 mm high. It is half see-through in the picture alone.
+- Today's camera looks 46 ahead of her along the street. That is left out, so that both hands are as far from her.
 
 ## The other files
 
@@ -41,7 +76,8 @@ the size they have there, and neither changes from one picture to the next.
 ## The sizes
 
 The paving stones, the yellow line and the stripes of the crosswalks keep today's size, since they fit the people already: a model has 25
-pixels to a meter, so a stone of 16 is 64 cm. The tower is 128, about half its real size; the next size up that fits the roofs is 160.
+pixels to a meter, so a stone of 16 is 64 cm. The tower is 128, about half its real size; its tank has four hoops and three sections
+between them.
 
 Pixels of the game, read off the parts by `sheet.py`. The father is 43 high, the policeman 39.
 
@@ -72,7 +108,8 @@ Worked out from the ground the tires stand on, and from each figure's picture:
 
 ## What they cannot show
 
-- They are composed stills. Nobody walks, the camera does not move, and nothing here says how long a block takes to walk.
+- They are composed stills, without the game's bars and words. Nobody walks, the camera does not move, and nothing here says how long
+  a block takes to walk.
 - The parts are rough: right in size and color, plain in detail. They are not the drawings the game would get.
 - The tower is about half its true size. Its flat cone of a roof is left out of its measured height; the far rim is higher in the
   picture.
@@ -82,18 +119,19 @@ Worked out from the ground the tires stand on, and from each figure's picture:
   shops stand side by side is picked by hand, where the game draws lots. Its van on the street running up stands 16 pixels further west
   than in `2-the-plan.png`, at the same place beside its curb, since the house there begins 16 further west. The father stands before a
   shut door.
-- The camera in the middle of the street is a place, not a movement: how it gets there as she walks is not shown.
+- The camera in the middle of the street is a place, not a movement: how it gets there as she walks is not shown. In that screen of
+  `5-whole-screen-wider-sidewalks.png` the houses below cast no shade on the sidewalk west of them, where a strip of it should be.
 - In `3-wider-sidewalks.png` the mother covers part of the van. She is in front of it: on the ground the two do not touch.
 
 ## Make them again
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made from main at
 28fcd14375f82b0926c2264de442231d9d3d7905. A second run gives the same bytes.
-`1-today.png` is not made again by these; it is from `sheet.py` as it stands at 93af8c969f35490f0045a7817a07463c8b8ed240.
+All but `1-today.png` are made again by these; that one is from `sheet.py` as it stands at 93af8c969f35490f0045a7817a07463c8b8ed240.
 
 ```bash
 here=docs/evidence/sandy-penguin-the-corner-at-peoples-scale-2026-12-14
-tools/svg-preview.sh --scale 1 --out DIR/houses art/props/door.svg art/events/yeller_side.svg \
+tools/svg-preview.sh --scale 1 --out DIR/houses art/props/door.svg art/events/yeller_side.svg art/ui/run.svg \
   art/buildings/{wall,wall_base,wall_edge_w,wall_edge_e,roof,roof_edge_n,roof_edge_s,roof_edge_e,roof_edge_w}.svg \
   art/buildings/{window_tall_dark,window_tall_lit,storefront_a_awning,storefront_b_awning,storefront_c,storefront_d}.svg
 blender --background --factory-startup --python-exit-code 1 --python $here/corner.py -- --out $here/parts

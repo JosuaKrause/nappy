@@ -42,10 +42,10 @@ DOOR_WIDE, DOOR_HIGH, LEAF = 32, 54, 48
 WINDOW_WIDE, WINDOW_HIGH, SILL = 26, 33, 20
 PARAPET, PARAPET_DEEP = 4, 3
 YARD_WALL = 32
-# The tower, in units: the top of its tank is 4.1 m up and the tank 54 across. Three hoops hold it, two sections between
-# them. A fourth hoop, 19.4 over the third with the top as much higher, is the taller tower of 4.9 m.
-TOWER_TOP, TOWER_ROUND = 103.1, 27.0
-TOWER_HOOPS = (50.5, 68.3, 87.7)
+# The tower, in units: the top of its tank is 4.9 m up and the tank 54 across. Four hoops hold it, with three sections
+# between them.
+TOWER_TOP, TOWER_ROUND = 122.5, 27.0
+TOWER_HOOPS = tuple(46 + 74.5 * up for up in (0.06, 0.30, 0.56, 0.82))
 
 COLORS = {
     "brick": "a27a62",
