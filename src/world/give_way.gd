@@ -10,6 +10,8 @@ extends RefCounted
 ##
 ## Every function takes a position along the street's axis (`along`, `cross`: the coordinate the car
 ## travels along and the one across it), `vertical` (travelling along y) and `direction` (+1 or -1).
+## `crossing` is the section of the streets that cross the car's (`StreetLattice.cross_streets()`),
+## which is where the boxes lie along it.
 ## **A line is a distance from the car's centre along its travel**, `INF` where there is none.
 ##
 ## **A main road does not give way** (`owes_her_way()`): its crossings are the light's to keep, so
@@ -23,23 +25,24 @@ const CAR_ZEBRA_WAIT_RADIUS := 56.0
 ## **The junction box a body at `along` travelling `direction` is in or coming to**, as its index
 ## along the axis: inside a corridor the one it is in, in the block band between two the one that
 ## lies the way it is pointing.
-static func box_index(along: float, direction: float) -> int:
+static func box_index(crossing: StreetSection, along: float, direction: float) -> int:
 	var along_tile := floori(along / float(Tuning.TILE_SIZE))
-	var index := CityMap.junction_index(along_tile)
-	if CityMap.corridor_offset(along_tile) < 0 and direction > 0.0:
+	var index := crossing.index_at(along_tile)
+	if crossing.offset_at(along_tile) < 0 and direction > 0.0:
 		index += 1
 	return index
 
 ## The world coordinate of box `index`'s near edge for a body travelling `direction`: its low edge
 ## going up the axis, its high edge going down.
-static func box_near_edge(index: int, direction: float) -> float:
-	var low := float(index * CityMap.period()) * float(Tuning.TILE_SIZE)
-	return low if direction > 0.0 else low + float(Tuning.STREET_WIDTH) * float(Tuning.TILE_SIZE)
+static func box_near_edge(crossing: StreetSection, index: int, direction: float) -> float:
+	return crossing.start_px(index) if direction > 0.0 else crossing.end_px(index)
 
 ## How far from a nose `nose` ahead of its centre at `along` to the near edge of the box it comes
 ## to (`box_index()`): negative once the nose is inside.
-static func distance_to_box(along: float, direction: float, nose: float) -> float:
-	return (box_near_edge(box_index(along, direction), direction) - along) * direction - nose
+static func distance_to_box(crossing: StreetSection, along: float, direction: float,
+		nose: float) -> float:
+	return (box_near_edge(crossing, box_index(crossing, along, direction), direction) - along) \
+			* direction - nose
 
 ## The junction a body in the corridor `corridor` (the street it drives along) comes to at box
 ## `index`, as `TrafficSignals` and the crowd's holds key it.
@@ -70,7 +73,7 @@ static func owes_her_way(map: WorldMap, vertical: bool, at: Vector2, her: Vector
 		return false
 	var cross := at.x if vertical else at.y
 	var hers := her.x if vertical else her.y
-	return absf(hers - cross) <= Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE) * 0.5
+	return absf(hers - cross) <= map.lattice().streets(vertical).width_px() * 0.5
 
 ## **The near edge of the first zebra ahead that she waits at**, as a world coordinate along the
 ## axis, or `INF`: the whole run of paint the car meets, not the tile she stands on (a zebra is
@@ -124,10 +127,10 @@ static func waits_past_the_box(map: WorldMap, index: int, direction: float, cros
 		vertical: bool, her: Vector2) -> bool:
 	var tile := float(Tuning.TILE_SIZE)
 	var her_along := her.y if vertical else her.x
-	var first := index * CityMap.period() \
-			+ (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH if direction > 0.0 else 0)
+	var crossing := map.lattice().cross_streets(vertical)
+	var first := crossing.start_of(index) + (crossing.road_end() if direction > 0.0 else 0)
 	var lane_index := floori(cross / tile)
-	for k in Tuning.SIDEWALK_WIDTH:
+	for k in map.lattice().sidewalk():
 		var zebra := Vector2i(lane_index, first + k) if vertical \
 				else Vector2i(first + k, lane_index)
 		if map.is_crossing(zebra) \

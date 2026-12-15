@@ -113,7 +113,7 @@ func present_block(block: Vector2i, state: CityState) -> void:
 		return
 	var condition := City.condition_for(state.purpose_of(_map.plans_by_block(), block))
 	for building in _buildings:
-		if City.block_of(building.lot_rect()) == block:
+		if _map.lattice().block_of(building.lot_rect().position) == block:
 			building.show_condition(condition)
 	mark_the_burnt_frontage()
 

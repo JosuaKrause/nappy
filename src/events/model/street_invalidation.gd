@@ -220,7 +220,7 @@ static func _a_beat_reaches_a_way_out(plan: EventPlan, map: CityMap) -> bool:
 	# past `to` without ever landing on it.
 	var at := from
 	for _step in maxi(absi(to.x - from.x), absi(to.y - from.y)) + 1:
-		if CityMap.junction_at(at) != Vector2i(-1, -1) or _a_side_route_opens_off(map, at):
+		if map.lattice().junction_at(at) != Vector2i(-1, -1) or _a_side_route_opens_off(map, at):
 			return true
 		at += step
 	return false
@@ -241,7 +241,7 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 	if inward == Vector2i.ZERO:
 		return false
 	var at := tile
-	for _across in Tuning.SIDEWALK_WIDTH:
+	for _across in map.lattice().sidewalk():
 		at += inward
 		if map.tile_at(at) != GameEnums.TileType.SIDEWALK:
 			break

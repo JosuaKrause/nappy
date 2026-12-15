@@ -54,7 +54,7 @@ func begin_walk(route: TutorialRoute) -> void:
 	_left_the_doorstep = false
 	_start_standing = false
 	if route != null:
-		_park = _map.tile_rect_to_world(CityMap.block_rect(route.park_block()))
+		_park = _map.tile_rect_to_world(_map.lattice().block_rect(route.park_block()))
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:

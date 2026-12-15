@@ -9,8 +9,8 @@ extends RefCounted
 
 ## A box has more tiles than a street step's two lanes or the end cell's four.
 const _BOX_TILES := 8
-## How far from the line she can stand and still be on the route: a street's width.
-const OFF_THE_LINE_PX := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
+## How far from the line she can stand and still be on the route: a street's width, six tiles.
+const OFF_THE_LINE_PX := 192.0
 
 var _points := PackedVector2Array()
 

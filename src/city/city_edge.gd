@@ -71,13 +71,17 @@ const BRIDGE_DECK_PX := 1280.0
 const RAMP_STEP_PX := 8.0
 
 @export var piece := Piece.TUNNEL
+## The street that leaves the city here, the main road's: how wide the dark and the rock over it are.
+var _street: StreetSection
 ## The baked atlas pages this exit draws from (`AtlasLibrary`), handed by the city before it is
 ## added; an exit nobody handed one (a suite's) makes its own when it first enters the tree.
 var _atlas: AtlasLibrary = null
 
-## Dresses the piece before it is added: drawn from `library` as `as_piece`.
-func dress(library: AtlasLibrary, as_piece: Piece) -> void:
+## Dresses the piece before it is added: drawn from `library` as `as_piece`, over a street of
+## `street`'s width.
+func dress(library: AtlasLibrary, as_piece: Piece, street: StreetSection) -> void:
 	_atlas = library
+	_street = street
 	piece = as_piece
 
 ## `AtlasLibrary` reference-counts, so acquiring both groups on every piece of every exit is one
@@ -149,7 +153,7 @@ func _scenery_bounds() -> Rect2:
 ## car's nose darkens before its tail does.
 func _swallow_the_road() -> void:
 	var depth := TUNNEL_DEPTH_TILES * float(Tuning.TILE_SIZE)
-	var width := Tuning.carriageway_width()
+	var width := _street.road_px()
 	var steps := int(depth / RAMP_STEP_PX)
 	for step in steps:
 		var alpha := float(step + 1) / float(steps)
@@ -171,7 +175,7 @@ func _swallow_the_road() -> void:
 ## nothing a player can see.
 func _roof_the_tunnel() -> void:
 	var tile := float(Tuning.TILE_SIZE)
-	var columns := Tuning.STREET_WIDTH
+	var columns := _street.width()
 	var portal_rows := AtlasTable.baked().native_size(TUNNEL).y / Tuning.TILE_SIZE
 	var left := -columns * tile * 0.5
 	var mountain := _atlas.region(MOUNTAIN)

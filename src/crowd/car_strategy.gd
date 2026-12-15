@@ -96,7 +96,8 @@ static var _car_today := Mover.of(Mover.CLOSED | Mover.BODIES)
 func _init(mover: LaneMover) -> void:
 	super(mover)
 	nose = Tuning.CAR_STRIKE_HALF_LENGTH
-	acts_within = LaneMover.LOOKAHEAD_TILES
+	# Everything the look-ahead finds, however far it looks on this city's streets.
+	acts_within = LaneMover.NOTHING_AHEAD - 1
 	shut_by_a_hold = true
 	scans_from_its_lane = true
 	today = _car_today
@@ -134,11 +135,11 @@ func ground_shape() -> GroundShape:
 
 ## Overrides LaneStrategy.lane_offsets_at.
 func lane_offsets_at(_along_tile: int) -> Array[int]:
-	return CrowdLanes.ROAD_OFFSETS
+	return _lane.street().road_lanes()
 
 ## Overrides LaneStrategy.placement_problem.
 func placement_problem() -> String:
-	if _lane.direction() != CrowdLanes.road_direction(_lane.is_vertical(), _lane.lane_index()):
+	if _lane.direction() != CrowdLanes.road_direction(_lane.street(), _lane.lane_index()):
 		return "car direction contradicts right-hand traffic"
 	return ""
 
@@ -214,7 +215,7 @@ func on_the_road_clear() -> void:
 ##
 ## Overrides LaneStrategy.on_turned_round.
 func on_turned_round() -> void:
-	_lane.turn_round_into(CrowdLanes.road_lane(_lane.is_vertical(), _lane.direction()))
+	_lane.turn_round_into(CrowdLanes.road_lane(_lane.street(), _lane.direction()))
 	claim_the_road_here()
 
 ## A car has no gait, and its stride is its own length, the same 52px the body is measured over.
@@ -236,21 +237,22 @@ func choose_lane(_roll: float) -> void:
 	var vertical := _pick_axis_by_weight()
 	var corridor := CrowdLanes.pick_corridor_in_range(_rng, _map, vertical,
 			_field.corridor_range(vertical), true)
-	var lane: int = CrowdLanes.ROAD_OFFSETS[_rng.randi_range(0, 1)]
-	_lane.start_in_a_lane(vertical, corridor, lane, CrowdLanes.road_direction(vertical, lane),
+	var street := _map.lattice().streets(vertical)
+	var lane: int = street.road_lanes()[_rng.randi_range(0, 1)]
+	_lane.start_in_a_lane(vertical, corridor, lane, CrowdLanes.road_direction(street, lane),
 			_rng.randf_range(Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y))
 
 ## A car sits on the tile centre of its lane.
 ##
 ## Overrides LaneStrategy.lane_centre_here.
 func lane_centre_here() -> float:
-	return CrowdLanes.lane_centre(_lane.corridor_index(), _lane.lane_index())
+	return CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(), _lane.lane_index())
 
 ## A car at a stretch's end enters on the lane that drives that way, at its ordinary speed.
 ##
 ## Overrides LaneStrategy.enter_at_an_end.
 func enter_at_an_end(_along_tile: int) -> bool:
-	_lane.enter_a_lane(CrowdLanes.road_lane(_lane.is_vertical(), _lane.direction()),
+	_lane.enter_a_lane(CrowdLanes.road_lane(_lane.street(), _lane.direction()),
 			_rng.randf_range(Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y))
 	return true
 
@@ -428,7 +430,7 @@ func road_before_a_figure(reach := Tuning.CAR_ZEBRA_SIGHT) -> float:
 
 ## **The clear road from its nose to the near edge of a parked figure in its lane ahead**
 ## (`MoveProposal.has_parked()`, inbox #909 in freckled-moose), or `INF` for none: a blockage
-## like a closed tile, met at the distance a car meets a wall at (`LaneMover.LOOKAHEAD`), since
+## like a closed tile, met at the distance a car meets a wall at (`LaneMover.lookahead()`), since
 ## what it does about one is the same turn round. Read into `_distance_to_the_blockage()`, so
 ## the brake that leaves it room to turn and every arc the planner tries stop short of it.
 func road_before_a_parked_figure() -> float:
@@ -436,7 +438,7 @@ func road_before_a_parked_figure() -> float:
 	if not separation.has_keepers_for_cars() or _lane.is_in_the_arc():
 		return INF
 	var edge := separation.edge_ahead(_mover.global_position, _mover.heading(), SHADOW_ACROSS * 0.5,
-			FIGURE_WIDEST, float(LaneMover.LOOKAHEAD), 0.0, true)
+			FIGURE_WIDEST, LaneMover.lookahead(_map.lattice()), 0.0, true)
 	if edge == INF:
 		return INF
 	return maxf(0.0, edge - nose)
@@ -555,7 +557,7 @@ func _has_room_to_turn(crossing: int, turning: float) -> bool:
 	if not _traffic:
 		return true
 	var vertical := not _lane.is_vertical()
-	var lane := CrowdLanes.road_lane(vertical, turning)
+	var lane := CrowdLanes.road_lane(_lane.crossing_street(), turning)
 	# After the turn the axes swap: what is currently the coordinate *across* this corridor becomes
 	# the one *along* the new one, which is where in that queue the car would appear.
 	var landing := _lane.position_across() * turning
@@ -612,11 +614,11 @@ func _plan_a_turn(delta: float) -> void:
 		_lane.turn_round_where_it_stands()
 		return
 	var along := _lane.position_along()
-	var band := GiveWay.box_index(along, _lane.direction())
+	var band := GiveWay.box_index(_lane.crossing_street(), along, _lane.direction())
 	if band < 0:
 		return
 	var box := _mover.junction_ahead()
-	var probe := CarTurn.world(_lane.is_vertical(), CarTurn.carriageway_centre(band), _lane.position_across())
+	var probe := CarTurn.world(_lane.is_vertical(), CarTurn.carriageway_centre(_lane.crossing_street(), band), _lane.position_across())
 	var first := 1.0 if _rng.randf() < 0.5 else -1.0
 	var turning := _pick_an_arm(band, first, probe)
 	if turning != 0.0:
@@ -626,7 +628,7 @@ func _plan_a_turn(delta: float) -> void:
 		if other != 0.0 and other != turning \
 				and _try_a_turn(TurnCandidate.FAR_ARM, _arm_turn(band, other, box)):
 			return
-	if _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(CarTurn.carriageway_centre(band),
+	if _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(CarTurn.carriageway_centre(_lane.crossing_street(), band),
 			box)):
 		return
 	var blockage := _distance_to_the_blockage()
@@ -705,8 +707,8 @@ func _an_arc_may_yet_fit() -> bool:
 ## flicker: the reversal costs a stride (`_turn_round()`), the stride runs out, the state is
 ## unchanged, and the car reverses again for ever.
 func _no_road_the_other_way() -> bool:
-	var lane := CrowdLanes.road_lane(_lane.is_vertical(), -_lane.direction())
-	var centre := CrowdLanes.lane_centre(_lane.corridor_index(), lane)
+	var lane := CrowdLanes.road_lane(_lane.street(), -_lane.direction())
+	var centre := CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(), lane)
 	var from := _map.world_to_tile(CarTurn.world(_lane.is_vertical(), _lane.position_along(), centre))
 	var step := (Vector2i.DOWN if _lane.is_vertical() else Vector2i.RIGHT) * -int(signf(_lane.direction()))
 	var needed := ceili((CarTurn.about_face_reach() + nose) / float(Tuning.TILE_SIZE))
@@ -734,15 +736,15 @@ func _try_a_turn(slot: TurnCandidate, turn: CarTurn, over_the_kerb := false) -> 
 
 ## The half turn back down the other lane, taken at a given point along this corridor.
 func _about_face_at(at_along: float, box: Vector2i) -> CarTurn:
-	return CarTurn.about_face(_lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.lane_index(), _lane.position_across(), at_along,
-			CrowdLanes.road_lane(_lane.is_vertical(), -_lane.direction()), box)
+	return CarTurn.about_face(_map.lattice(), _lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.lane_index(), _lane.position_across(), at_along,
+			CrowdLanes.road_lane(_lane.street(), -_lane.direction()), box)
 
 ## The arc into one arm of the junction ahead. The lane it lands in is the one on its own right for
 ## the way it will then be pointing, which is the **new** axis's answer — driving on the right flips
 ## with the axis, exactly as it did when this was a lane swap.
 func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
-	return CarTurn.into_an_arm(_lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.position_across(), band,
-			CrowdLanes.road_lane(not _lane.is_vertical(), turning), turning, box)
+	return CarTurn.into_an_arm(_map.lattice(), _lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.position_across(), band,
+			CrowdLanes.road_lane(_lane.crossing_street(), turning), turning, box)
 
 ## Takes a planned turn if it fits, and says what turned it away if it does not.
 ##
@@ -976,7 +978,7 @@ func _distance_to_the_blockage() -> float:
 	if _lane.is_in_the_arc():
 		return INF
 	var figure := road_before_a_parked_figure()
-	if _lane.blocked_in() > LaneMover.LOOKAHEAD_TILES:
+	if _lane.blocked_in() == LaneMover.NOTHING_AHEAD:
 		return figure
 	var along := _lane.position_along()
 	var here := floori(along / float(Tuning.TILE_SIZE))
@@ -1290,7 +1292,8 @@ func _pick_an_arm(crossing: int, first: float, from := Vector2.INF) -> float:
 		return 0.0
 	var open: Array[float] = []
 	for turning: float in [first, -first]:
-		if not _blocked_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD, from):
+		if not _blocked_ahead(not _lane.is_vertical(), turning,
+				LaneMover.lookahead(_map.lattice()), from):
 			open.append(turning)
 	if open.is_empty():
 		return 0.0

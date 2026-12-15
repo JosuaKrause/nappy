@@ -102,10 +102,11 @@ const ROUTE_BAG_SHARE_OF := {"charging_dog": 2.0 / 16.0}
 ## its bag's end.
 const ROUTE_BAG_MARBLES_PER_WEIGHT := 2.0
 
-## How far to either side of the crossing point the run reaches at most. A street's width, so the
-## cat comes out of one kerb and is gone into the other; a run is cut where something solid stands
-## sooner (`crossing_ahead_of()`).
-const CROSSING_REACH_TILES := Tuning.STREET_WIDTH
+## How far to either side of the crossing point the run reaches at most, in px. The widest street's
+## width, so the cat comes out of one kerb and is gone into the other on any street; a run is cut
+## where something solid stands sooner (`crossing_ahead_of()`).
+static func _crossing_reach(lattice: StreetLattice) -> float:
+	return lattice.widest_street_px()
 
 ## **How many tiles further up its lane the convoy may set off than just out of sight**, where its
 ## leg from there cannot be driven (`_past_her_through_the_next_box()`): an explosion's crater a lane
@@ -1591,7 +1592,7 @@ func _crossing_with_its_crouch(at: Vector2, heading: Vector2, def: EventDef = nu
 		return none
 	if def and def.pursues():
 		return [PackedVector2Array([centre]), 0.0, centre]
-	var across := Vector2(-heading.y, heading.x) * float(CROSSING_REACH_TILES * Tuning.TILE_SIZE)
+	var across := Vector2(-heading.y, heading.x) * _crossing_reach(_map.lattice())
 	# The side it comes from is a coin flip, so a player cannot learn to watch one shoulder.
 	if _rng.randf() < 0.5:
 		across = -across
@@ -1863,7 +1864,8 @@ func _toward_her_on_the_road(at: Vector2, heading: Vector2, def: EventDef,
 	var component := heading.dot(along)
 	if is_zero_approx(component):
 		return PackedVector2Array()
-	var index := CrowdLanes.corridor_at(at.x if vertical else at.y)
+	var index := CrowdLanes.corridor_at(_map.lattice().streets(vertical),
+			at.x if vertical else at.y)
 	if index < 0:
 		return PackedVector2Array()
 	# The car drives opposite her own along-corridor heading — coming down the street as she
@@ -1903,7 +1905,8 @@ func _in_the_lane_beside_her(at: Vector2, heading: Vector2, def: EventDef,
 		if not _stands_in_a_box(tile):
 			return PackedVector2Array()
 		vertical = absf(heading.y) > absf(heading.x)
-	var index := CrowdLanes.corridor_at(at.x if vertical else at.y)
+	var index := CrowdLanes.corridor_at(_map.lattice().streets(vertical),
+			at.x if vertical else at.y)
 	if index < 0:
 		return PackedVector2Array()
 	var along := Vector2.DOWN if vertical else Vector2.RIGHT
@@ -1939,8 +1942,9 @@ func _across_the_next_box(at: Vector2, walking: Vector2, def: EventDef,
 	var vertical := absf(walking.y) > absf(walking.x)
 	var mine := at.y if vertical else at.x
 	var forward := (walking.y if vertical else walking.x) > 0.0
-	var box := JunctionBoxes.past(mine, forward)
-	var ahead := (JunctionBoxes.entry(box, forward) - mine) * (1.0 if forward else -1.0)
+	var crossing := _map.lattice().cross_streets(vertical)
+	var box := JunctionBoxes.past(crossing, mine, forward)
+	var ahead := (JunctionBoxes.entry(crossing, box, forward) - mine) * (1.0 if forward else -1.0)
 	if ahead > (Tuning.VIEW_HALF_EXTENT.y if vertical else Tuning.VIEW_HALF_EXTENT.x):
 		return PackedVector2Array()
 	var across := Vector2.RIGHT if vertical else Vector2.DOWN
@@ -1958,8 +1962,9 @@ func _across_the_next_box(at: Vector2, walking: Vector2, def: EventDef,
 func _down_the_lane(at: Vector2, going: Vector2, index: int, def: EventDef,
 		view: VisibleView, walking: Vector2) -> PackedVector2Array:
 	var vertical := absf(going.y) > absf(going.x)
-	var lane := CrowdLanes.lane_centre(index,
-			CrowdLanes.road_lane(vertical, going.y if vertical else going.x))
+	var street := _map.lattice().streets(vertical)
+	var lane := CrowdLanes.lane_centre(street, index,
+			CrowdLanes.road_lane(street, going.y if vertical else going.x))
 	var lane_point := Vector2(lane, at.y) if vertical else Vector2(at.x, lane)
 	var ends := PendingWarning.lane_ends(_map, going)
 	var place := PendingWarning.in_its_lane(def, at, lane_point, going, ends.x, ends.y, view)
@@ -2047,10 +2052,11 @@ func leg_in_the_lane(def: EventDef, place: Vector2, her: Vector2,
 ## its corridor is not the one she stood in along that axis, so it meets her street at a junction
 ## box she was not standing in (`_across_the_next_box()`). The lane beside her, sited for her
 ## standing in a box included, runs along her street.
-static func _crosses_her_street(place: Vector2, going: Vector2, sited_at: Vector2) -> bool:
+func _crosses_her_street(place: Vector2, going: Vector2, sited_at: Vector2) -> bool:
 	var vertical := absf(going.y) > absf(going.x)
-	return CrowdLanes.corridor_at(place.x if vertical else place.y) \
-			!= CrowdLanes.corridor_at(sited_at.x if vertical else sited_at.y)
+	var street := _map.lattice().streets(vertical)
+	return CrowdLanes.corridor_at(street, place.x if vertical else place.y) \
+			!= CrowdLanes.corridor_at(street, sited_at.x if vertical else sited_at.y)
 
 ## **The convoy's leg round the corner into her street** from `place`, in the lane of a crossing
 ## street driving `going`, with her at `her` and sited at `sited_at`: down the lane to the junction
@@ -2067,11 +2073,12 @@ static func _crosses_her_street(place: Vector2, going: Vector2, sited_at: Vector
 func _round_the_corner_toward(def: EventDef, place: Vector2, going: Vector2, sited_at: Vector2,
 		her: Vector2) -> PackedVector2Array:
 	var vertical := absf(going.y) > absf(going.x)
-	var box := JunctionBoxes.holding(sited_at.y if vertical else sited_at.x)
+	var crossing := _map.lattice().cross_streets(vertical)
+	var box := JunctionBoxes.holding(crossing, sited_at.y if vertical else sited_at.x)
 	if box < 0:
 		return PackedVector2Array()
 	var forward := (going.y if vertical else going.x) > 0.0
-	var edge := JunctionBoxes.short_of(box, forward)
+	var edge := JunctionBoxes.short_of(crossing, box, forward)
 	var short := Vector2(place.x, edge) if vertical else Vector2(edge, place.y)
 	var from := place
 	if (short - place).dot(going) < Tuning.TILE_SIZE:
@@ -2125,14 +2132,15 @@ func _past_her_through_the_next_box(def: EventDef, place: Vector2, level: Vector
 ## past it but a sealed street: from a point in or past the box the leg would drive straight on into
 ## that street and be refused, where from short of it the truck turns there toward the street she
 ## came by.
-static func _short_of_her_box(level: Vector2, going: Vector2, sited_at: Vector2) -> Vector2:
+func _short_of_her_box(level: Vector2, going: Vector2, sited_at: Vector2) -> Vector2:
 	var vertical := absf(going.y) > absf(going.x)
 	var forward := (going.y if vertical else going.x) > 0.0
-	var box := JunctionBoxes.ahead(sited_at.y if vertical else sited_at.x, forward)
-	var entry := JunctionBoxes.entry(box, forward)
+	var crossing := _map.lattice().cross_streets(vertical)
+	var box := JunctionBoxes.ahead(crossing, sited_at.y if vertical else sited_at.x, forward)
+	var entry := JunctionBoxes.entry(crossing, box, forward)
 	if (entry - (level.y if vertical else level.x)) * (1.0 if forward else -1.0) > 0.0:
 		return level
-	var short := JunctionBoxes.short_of(box, forward)
+	var short := JunctionBoxes.short_of(crossing, box, forward)
 	return Vector2(level.x, short) if vertical else Vector2(short, level.y)
 
 ## `laid` as the day's `WayOn` drives it (`WayOn.driven()`: round a crater in its lane by the

@@ -452,10 +452,14 @@ static func _inside_disc(from: Vector2, delta: Vector2, centre: Vector2, radius:
 # Each answers "no street here" on a map with no streets (see the class doc); `CityMap` answers them
 # from its lattice.
 
+## The layout of this map's streets and blocks, or null on a map with no streets.
+func lattice() -> StreetLattice:
+	return null
+
 ## Whether this map is laid out on the street lattice, so a car on it holds at a junction's line and
 ## gives way at a zebra (`EventCarDriving._room_to_its_line()`).
 func has_street_lattice() -> bool:
-	return false
+	return lattice() != null
 
 ## Street ground: pavement, carriageway or crossing.
 func is_street(_tile: Vector2i) -> bool:

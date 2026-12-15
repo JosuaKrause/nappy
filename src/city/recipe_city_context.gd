@@ -123,7 +123,7 @@ static func key_of(value: Array) -> Vector3i:
 
 ## Reject malformed saved data before any indexing or typed assignment. There is deliberately no
 ## generator witness: editing a placement is allowed; referring to impossible data is not.
-static func validate(data: Dictionary) -> Array[String]:
+static func validate(data: Dictionary, lattice: StreetLattice) -> Array[String]:
 	var errors: Array[String] = []
 	var allowed: Array = ["size", "seed", "main_road", "home_block", "power_station_door_key",
 			"tiles", "blocks", "zones", "precincts", "built_over",
@@ -158,9 +158,9 @@ static func validate(data: Dictionary) -> Array[String]:
 			errors.append("context.%s: expected array" % field)
 	if not errors.is_empty():
 		return errors
-	if point(data["size"]) != CityMap.map_tiles():
+	if point(data["size"]) != lattice.map_tiles():
 		errors.append("context.size: must fit the street lattice")
-	var bounds := Rect2i(Vector2i.ZERO, CityMap.map_tiles())
+	var bounds := Rect2i(Vector2i.ZERO, lattice.map_tiles())
 	var block_bounds := Rect2i(Vector2i.ZERO, Tuning.CITY_BLOCKS)
 	var main_road := int(data["main_road"])
 	if not block_bounds.has_point(point(data["home_block"])) \
@@ -180,19 +180,19 @@ static func validate(data: Dictionary) -> Array[String]:
 				var limit := block_bounds if field == "zones" else bounds
 				if not rect.has_area() or not limit.encloses(rect):
 					errors.append("context.%s: rectangle outside its lattice" % field)
-	# No map is built yet, so the keys are checked against a lattice of their own: the same streets
+	# No map is built yet, so the keys are checked against a network of their own: the same streets
 	# every city's map holds (`CityMap.street_network()`).
-	var lattice := StreetNetwork.new()
+	var network := StreetNetwork.new(lattice)
 	for field: String in SETS:
 		var values: Array = data[field]
 		for value: Variant in values:
-			if not SceneRecipe.tuple(value, 3, true) or not lattice.by_key(key_of(value)):
+			if not SceneRecipe.tuple(value, 3, true) or not network.by_key(key_of(value)):
 				errors.append("context.%s: invalid segment" % field)
 	var trees: Array = data["trees"]
 	for tree: Variant in trees:
 		if not SceneRecipe.tuple(tree, 2, true):
 			errors.append("context.trees: expected tile pairs")
-		elif not bounds.has_point(point(tree)) or not lattice.segment_containing(point(tree)):
+		elif not bounds.has_point(point(tree)) or not network.segment_containing(point(tree)):
 			errors.append("context.trees: tile outside a street")
 	for field: String in ["region_of_junction", "region_has_calm"]:
 		var values: Array = data[field]
@@ -216,7 +216,7 @@ static func validate(data: Dictionary) -> Array[String]:
 			var entry: Dictionary = value
 			if field == "built_over" and not SceneRecipe.tuple(entry.get("rect"), 4, true):
 				errors.append("context.built_over: expected tile rectangle")
-			if not lattice.by_key(key_of(entry["segment"])):
+			if not network.by_key(key_of(entry["segment"])):
 				errors.append("context.%s: invalid segment" % field)
 			if field == "boundary_wall_at_a" and not entry.get("at_a") is bool:
 				errors.append("context.boundary_wall_at_a: expected boolean")
@@ -251,7 +251,7 @@ static func validate(data: Dictionary) -> Array[String]:
 				or not BlockLayout.Monument.has(str(layout.get("monument_kind")).to_upper())):
 			errors.append("context.blocks.layout.monument: expected rectangle and a monument_kind")
 	var rows: Array = data["tiles"]
-	if rows.size() != CityMap.map_tiles().y:
+	if rows.size() != lattice.map_tiles().y:
 		errors.append("context.tiles: missing rows")
 	for row: Variant in rows:
 		var width := 0
@@ -268,7 +268,7 @@ static func validate(data: Dictionary) -> Array[String]:
 				errors.append("context.tiles: unknown type or nonpositive length")
 			else:
 				width += int(parts[1])
-		if width != CityMap.map_tiles().x:
+		if width != lattice.map_tiles().x:
 			errors.append("context.tiles: row does not cover the map")
 	return errors
 
@@ -277,8 +277,8 @@ static func _has_block_fields(block: Dictionary) -> bool:
 	return SceneRecipe.tuple(block.get("at"), 2, true) and block.get("steps") is Array \
 			and block.get("layout") is Dictionary and SceneRecipe.integer(block.get("forced_open_on"))
 
-## The map a saved `context` describes, `data` having passed `validate()`.
-static func restore(data: Dictionary) -> CityMap:
+## The map a saved `context` describes, `data` having passed `validate()` for the same `lattice`.
+static func restore(data: Dictionary, lattice: StreetLattice) -> CityMap:
 	var size := point(data["size"])
 	var tiles := PackedByteArray()
 	tiles.resize(size.x * size.y)
@@ -353,4 +353,4 @@ static func restore(data: Dictionary) -> CityMap:
 	for tree: Array in saved_trees:
 		trees.append(point(tree))
 	facts["trees"] = trees
-	return CityMap.restored(facts)
+	return CityMap.restored(facts, lattice)

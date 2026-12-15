@@ -60,7 +60,7 @@ const ROOM := FarSidewalk.ROOM
 const ON_HER_SIDEWALK_PX := 48.0
 ## How far from her line a thing on the street straight on still is that street's: from the middle of her sidewalk to
 ## the far curb.
-const ON_HER_STREET_PX := float((Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH / 2) * Tuning.TILE_SIZE)
+const ON_HER_STREET_PX := 160.0
 ## How long after the first look that sorts a thing a *not that way* is offered, in seconds: the second a thought must
 ## stand to be read (`HintWatch.STAND_SECONDS`, which it mirrors so the sorter does not depend on the watch) and a margin
 ## of 0.2 s, since the thought that replaces a standing *not that way* at once (a thought that asks a move) can come
@@ -300,13 +300,13 @@ func _answer_to_noise_that_reaches_her(event: EventInstance, thought: ThoughtSpe
 ## route's line turns off the street straight on** (`Tuning.EXCITEMENT_DECAY_WALKING`). "I'm not going that way." is
 ## true only then: where the thing's noise lands on the box she rounds her corner in, keeping to the route is the very way
 ## into it, and the thought would be undone by the rim lighting on her. The corner is the route line's
-## (`HerWay.corner_off_by()`), its box the junction box holding that tile (`CityMap.junction_box_rect()`); where the line
+## (`HerWay.corner_off_by()`), its box the junction box holding that tile (`StreetLattice.box_rect()`); where the line
 ## has no corner within the way, her own tile's box; a tile in no box is read as that one tile.
 func _is_quiet_where_her_route_turns(event: EventInstance, way: HerWay, straight: HerWay) -> bool:
 	var corner := straight.corner_off_by(way, CrossStreetWatcher.ALONG_COSINE)
 	var tile := _map.world_to_tile(straight.start() if corner == Vector2.INF else corner)
 	var junction := _map.junction_box_at(tile)
-	var box := Rect2i(tile, Vector2i.ONE) if junction == NO_BOX else CityMap.junction_box_rect(junction)
+	var box := Rect2i(tile, Vector2i.ONE) if junction == NO_BOX else _map.lattice().box_rect(junction)
 	var step := float(Tuning.TILE_SIZE) / float(BOX_SAMPLES_PER_TILE)
 	for x in range(0, box.size.x * BOX_SAMPLES_PER_TILE + 1):
 		for y in range(0, box.size.y * BOX_SAMPLES_PER_TILE + 1):

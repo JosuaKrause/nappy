@@ -576,8 +576,9 @@ func _watch_the_ground(here: Vector2, delta: float) -> void:
 			# reader looking for the wrong bug.
 			var where := "mid-block"
 			if type == GameEnums.TileType.CROSSING:
+				var up := _map.lattice().up()
 				where = "at a signalled crossing" if _map.street_kind_at(
-						CityMap.is_road_offset(CityMap.corridor_offset(_road_from.x)),
+						up.is_road(up.offset_at(_road_from.x)),
 						_road_from) == GameEnums.StreetKind.MAIN else "at a zebra"
 			_log.note("cross", "stepped into the road at %s, %s"
 					% [RunTrace.tile(_road_from), where])

@@ -224,7 +224,7 @@ static func calm_area_rect(map: CityMap, block: Vector2i) -> Rect2i:
 	var layout := map.layout_of(block)
 	if layout and layout.has_open_ground():
 		return layout.open_ground()
-	return CityMap.block_rect(block)
+	return map.lattice().block_rect(block)
 
 ## The streets a calm area can be entered from, found by walking out from its own tiles rather
 ## than by reasoning about the lot's geometry.

@@ -268,7 +268,7 @@ static func _cell_of(tile: Vector2i) -> Vector2i:
 ## she can stand on.
 static func _service_exit_tile(map: CityMap) -> Vector2i:
 	var lot := map.lot_blocks(map.home_block_coordinate())
-	var tiles := CityMap.blocks_tile_rect(lot)
+	var tiles := map.lattice().blocks_rect(lot)
 	var row := tiles.position.y + tiles.size.y / 2
 	var west := Vector2i(tiles.position.x - 1, row)
 	var east := Vector2i(tiles.end.x, row)
@@ -291,12 +291,13 @@ static func service_exit_world_position(map: CityMap) -> Vector2:
 ## stand (`Main._the_city_exits()` puts the threshold on its row; `EscapeWalkIn` walks her on). `City.tunnel_world_position()` draws the
 ## picture at the same place; this is the tile the chain has to reach to be standing in it.
 static func exit_tile(map: CityMap, exit_kind: int) -> Vector2i:
-	var column := map.main_road_corridor() * CityMap.period() + Tuning.SIDEWALK_WIDTH
+	var spine := map.lattice().up()
+	var column := spine.start_of(map.main_road_corridor()) + spine.road_start()
 	var row := 0 if exit_kind == CityExit.Kind.TUNNEL else map.size_in_tiles().y - 1
 	var step := 1 if exit_kind == CityExit.Kind.TUNNEL else -1
 	# The outermost rows are painted as the border band rather than as city, so the first walkable
 	# tile inward is the one the walk can actually end on.
-	for i in Tuning.STREET_WIDTH:
+	for i in map.lattice().across().width():
 		var tile := Vector2i(column, row + i * step)
 		if map.is_walkable(tile):
 			return tile

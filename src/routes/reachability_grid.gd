@@ -5,8 +5,8 @@ extends RefCounted
 ## as a connection count — falls out of the tiles instead.
 ##
 ## See docs/TODO.md, M69, "The cell is two tiles square, not three" and "A cell is not one node —
-## its contents decide which of its sides connect". Two tiles because two divides `BLOCK_SIZE` (8),
-## `STREET_WIDTH` (6) and their period (14) exactly, so every cell is wholly street or wholly block;
+## its contents decide which of its sides connect". Two tiles because two divides a block (8),
+## a street (6) and their period (14) exactly, so every cell is wholly street or wholly block;
 ## three divides none of them.
 ##
 ## **A cell contributes one node per 4-connected component of its own walkable tiles.** A cell

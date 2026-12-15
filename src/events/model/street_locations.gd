@@ -33,7 +33,7 @@ static func of(map: CityMap, segment: StreetNetwork.Segment, view: int) -> Stree
 		var available := _is_open(map, whole)
 		street._sections.append(_located(map, segment, index, whole, view, available,
 				Location.Kind.SECTION))
-		for band in Corridor.sidewalk_bands(whole, segment.horizontal):
+		for band in map.lattice().sidewalk_bands(whole, segment.horizontal):
 			street._sidewalks.append(_located(map, segment, index, band, view, available,
 					Location.Kind.SIDEWALK))
 		start = end

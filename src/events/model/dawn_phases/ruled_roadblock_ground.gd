@@ -30,7 +30,9 @@ extends RoadblockGround
 ## the 576px circle round it (`ResistanceDirector.ROADBLOCK_WIDER_REACH`'s last ring), 1,024px. What
 ## the roadblock phase aims to stand day 13's roadblocks within of every stretch of her routes
 ## (`DawnRoadblocks`).
-const TASK_ROW_CLOSE_BY := (Tuning.BLOCK_SIZE * 2.5 + Tuning.STREET_WIDTH * 2.0) * Tuning.TILE_SIZE
+const TASK_ROW_CLOSE_BY := 1024.0
+## A street and the block beside it, in px: how far past two fields `reoffer_within()` reaches.
+const _A_STREET_AND_A_BLOCK := 448.0
 
 var _def: EventDef
 var _role := GameEnums.BlockerRole.NONE
@@ -68,7 +70,7 @@ func _init(def: EventDef, day: int, map: CityMap, builder: PlanBuilder, events: 
 ## Overrides RoadblockGround.reoffer_within.
 func reoffer_within() -> float:
 	return 2.0 * maxf(_def.field_reach(), EventScheduler.EVENT_SPACING_ANY) \
-			+ (Tuning.BLOCK_SIZE + Tuning.STREET_WIDTH) * Tuning.TILE_SIZE
+			+ _A_STREET_AND_A_BLOCK
 
 ## Overrides RoadblockGround.route_tiles.
 func route_tiles() -> Array[Vector2i]:

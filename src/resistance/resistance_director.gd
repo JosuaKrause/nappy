@@ -865,7 +865,7 @@ func _burn_a_front_for_the_task(shell: EventInstance) -> void:
 ## How far day 8's touch reaches from the burnt building's door: the whole tile of sidewalk in
 ## front of the door, its bottom corners included. *(sandy-egret: "or better to the door but the
 ## acceptance radius centered at the door should have a large enough radius for half the sidewalk
-## to be covered".)* The sidewalk is two tiles (`Tuning.SIDEWALK_WIDTH`), so its near half is the
+## to be covered".)* The sidewalk is two tiles (`StreetLattice.sidewalk()`), so its near half is the
 ## one frontage-lane tile below the door; the door's point (`CityFronts.way_in_behind()`) is the middle
 ## of the ground-floor tile above it, so that tile's far corners are half a tile across and a tile
 ## and a half down — √(16² + 48²) ≈ 50.6px. Straight in front of the door that reaches 2.6px
@@ -1011,11 +1011,11 @@ func _fronts_a_fire_catches_on() -> Array[Vector2i]:
 ## **His spot is looked for on ground whose units have drawn**, with no draw of its own. A guard
 ## is set for a mark or a roadblock she is sent to, and stands inside the alley of a mark and at
 ## most `task_guard_farthest()` from a roadblock. **A place fixed beyond the ground drawn round
-## her** has the units round it drawn as it is confirmed, out to `Tuning.EVENT_DRAW_AHEAD`
+## her** has the units round it drawn as it is confirmed, out to `UnitDraw.draw_ahead()`
 ## (`_she_can_be_sent_to()`), and a roadblock swapped in has its section's surroundings drawn
 ## (`EventManager.swap_in_a_section()`). **A place fixed inside the ground drawn round her** is a
 ## roadblock her paths reach where she read the mark, round which the units have drawn as far as
-## it was looked for and `Tuning.EVENT_DRAW_AHEAD` beyond (`_place_the_roadblock_near()`), or a
+## it was looked for and `UnitDraw.draw_ahead()` beyond (`_place_the_roadblock_near()`), or a
 ## mark moved near her (`_move_the_mark()`), within the stream radius of her as a roadblock he
 ## follows her to is, where every unit has drawn.
 func _maybe_set_a_trap(day: int, rng: RandomNumberGenerator, at: Vector2, for_mark: bool,
@@ -1443,7 +1443,7 @@ const FAR_END_REACH_IN := 96.0
 
 ## The mark's own through-alley, as `[nearer edge, farther edge]` along its long axis in the mark's
 ## own column or row — the outer edges of its two end tiles, so the span is the alley's whole length
-## (`Tuning.BLOCK_SIZE`, 8 tiles, 256px, for a one-block lot) — or `[]` when `at` is in no
+## (a block's side, 8 tiles, 256px, for a one-block lot) — or `[]` when `at` is in no
 ## through-alley (`CityMap.alley_lots()`): a courtyard's passage, or not an alley at all.
 func _through_alley_span(at: Vector2) -> Array[Vector2]:
 	var span: Array[Vector2] = []
@@ -1847,10 +1847,9 @@ static func _is_alley_mouth(map: CityMap, tile: Vector2i) -> bool:
 	return false
 
 ## The radius of the circle round her a task is placed on the edge of: one block and the street
-## beside it (`Tuning.BLOCK_SIZE` + `Tuning.STREET_WIDTH`, 14 tiles) plus half a block, 18 tiles,
+## beside it (14 tiles) plus half a block, 18 tiles,
 ## 576px — the mark's own block or the next one. *(The player: "576px and larger".)*
-const NEAR_THE_MARK := (Tuning.BLOCK_SIZE + Tuning.STREET_WIDTH + Tuning.BLOCK_SIZE / 2.0) \
-		* Tuning.TILE_SIZE
+const NEAR_THE_MARK := 576.0
 
 ## **Where her paths first reach the edge of the circle** of `NEAR_THE_MARK` round `her`, where she
 ## read the mark, and the ground inside it they cross on the way: walked tile by tile from her own
@@ -2008,7 +2007,7 @@ func _nearest_to_the_mark(candidates: Array[Vector2i], mark: Vector2) -> Vector2
 ##    whether what it holds stands still or has noticed her, and not a placement rule asked again.
 ##
 ## **The units round where she read the mark draw first**, out to the widest ring and
-## `Tuning.EVENT_DRAW_AHEAD` beyond (`_draw_the_ground_round_her()`), so her paths to a roadblock
+## `UnitDraw.draw_ahead()` beyond (`_draw_the_ground_round_her()`), so her paths to a roadblock
 ## the day placed are walked over ground no unit drawn later can shut, and it lies inside the
 ## ground drawn round her; a section swapped in further off is asked like any place beyond that
 ## ground (`_section_to_swap()`, `_she_can_be_sent_to()`).
@@ -2059,7 +2058,7 @@ func _place_the_roadblock_near(mark: Vector2) -> EventInstance:
 ## within of every stretch of her routes (`RuledRoadblockGround.TASK_ROW_CLOSE_BY`). *(Proposed, not
 ## asked for: the player's "closeby" sets no number.)*
 const ROADBLOCK_WIDER_REACH: Array[float] = [
-	NEAR_THE_MARK + (Tuning.BLOCK_SIZE / 2.0 + Tuning.STREET_WIDTH) * Tuning.TILE_SIZE,
+	NEAR_THE_MARK + 320.0,
 	RuledRoadblockGround.TASK_ROW_CLOSE_BY,
 ]
 
@@ -2126,7 +2125,9 @@ func _section_to_swap(def: EventDef, her: Vector2, paths: Dictionary) -> Section
 	var section := locations.nearest_section_in(PlacementView.View.ROUTE_ADJACENT, paths,
 			_reachable_from_home, may_take.bind(paths))
 	if not section:
-		var whole_city := Vector2(Tuning.CITY_BLOCKS * CityMap.period()).length() * Tuning.TILE_SIZE
+		var lattice := _map.lattice()
+		var whole_city := Vector2(Tuning.CITY_BLOCKS * Vector2i(lattice.up().period(),
+				lattice.across().period())).length() * Tuning.TILE_SIZE
 		var over_the_city := _paths_reach_between(her, 0.0, whole_city)
 		section = locations.nearest_section_in(PlacementView.View.ROUTE_ADJACENT, over_the_city,
 				_reachable_from_home, may_take.bind(over_the_city))
@@ -2299,8 +2300,9 @@ func _on_door_crossed(at: Vector2, axis: Vector2, inspected: bool) -> void:
 	if not _step or _step.target_kind != ResistanceSteps.TargetKind.DOOR or not _contact \
 			or _contact.is_finished() or _door_at == Vector2.INF:
 		return
+	var street := _map.lattice().streets(absf(_door_axis.y) > absf(_door_axis.x))
 	if absf((at - _door_at).dot(_door_axis)) > 1.0 or absf(axis.dot(_door_axis)) < 0.99 \
-			or at.distance_to(_door_at) > Tuning.STREET_WIDTH * Tuning.TILE_SIZE * 0.5:
+			or at.distance_to(_door_at) > street.width_px() * 0.5:
 		return
 	_trace.note("contact", "step %d: she crossed the district door at %s, %s" % [_step.index,
 			RunTrace.tile(_map.world_to_tile(_door_at)),
@@ -2749,20 +2751,21 @@ func _walk_is_open(walk: PackedVector2Array) -> bool:
 	return true
 
 ## **Draws the units round a walk** given as its corners (`walk`): round each corner and every
-## `WayConfirmation.STEP` tiles of each run between two, out to `Tuning.EVENT_DRAW_AHEAD`
+## `WayConfirmation.STEP` tiles of each run between two, out to `UnitDraw.draw_ahead()`
 ## (`EventManager.draw_the_ground_round()`), so no unit drawn later stands a body on it. Answers
 ## whether it drew any.
 func _draw_the_ground_along(walk: PackedVector2Array) -> bool:
 	var drew := false
 	var stride := float(WayConfirmation.STEP * Tuning.TILE_SIZE)
+	var ahead := UnitDraw.draw_ahead(_map.lattice())
 	for k in walk.size():
-		drew = _events.draw_the_ground_round(walk[k], Tuning.EVENT_DRAW_AHEAD) or drew
+		drew = _events.draw_the_ground_round(walk[k], ahead) or drew
 		if k + 1 == walk.size():
 			break
 		var along := stride
 		while along < walk[k].distance_to(walk[k + 1]):
 			drew = _events.draw_the_ground_round(walk[k].move_toward(walk[k + 1], along),
-					Tuning.EVENT_DRAW_AHEAD) or drew
+					ahead) or drew
 			along += stride
 	return drew
 
@@ -3093,7 +3096,7 @@ func _nothing_stands_on(tile: Vector2i) -> bool:
 
 ## **The units round where she read the mark at `mark` drawn first**, out to `reach`, how far from
 ## her its task is looked for (the circle a task near it is placed on, or the widest ring day 13's
-## roadblock is looked for in), and `Tuning.EVENT_DRAW_AHEAD` beyond
+## roadblock is looked for in), and `UnitDraw.draw_ahead()` beyond
 ## (`EventManager.draw_the_ground_round()`): so what a place fixed while she is near is checked
 ## against has drawn, her paths to it are walked over ground no unit drawn later can shut, and
 ## the place lies inside the ground drawn round her (`_she_can_be_sent_to()`), wherever her walk's
@@ -3101,7 +3104,8 @@ func _nothing_stands_on(tile: Vector2i) -> bool:
 ## events.
 func _draw_the_ground_round_her(mark: Vector2, reach := NEAR_THE_MARK) -> void:
 	if _events and mark != Vector2.INF:
-		_events.draw_the_ground_round(_where_she_read_it(mark), reach + Tuning.EVENT_DRAW_AHEAD)
+		_events.draw_the_ground_round(_where_she_read_it(mark),
+				reach + UnitDraw.draw_ahead(_map.lattice()))
 
 ## Whether `tile` is reachable from home under the day's full obstruction (`_reach()`): closures
 ## alone can leave a mark's own alley reachable while the day's events and seals together seal every

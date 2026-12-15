@@ -71,9 +71,9 @@ static func of_plan(map: WorldMap, plan: EventPlan) -> BodyStance:
 
 ## **Where a body of `row` built at `at` stands, as far as the lattice says without a map**: on
 ## the kerb beside its carriageway lane when the row stands at its kerb
-## (`EventDef.stands_at_its_kerb()`, the open roadblock, `CityMap.kerb_beside()`), on the middle
+## (`EventDef.stands_at_its_kerb()`, the open roadblock, `StreetLattice.curb_beside()`), on the middle
 ## of its street when the row stands there (`EventDef.stands_mid_street()`, the closing roadblock,
-## `CityMap.street_middle_beside()`), otherwise `at`. The one place that decides the kerb and the
+## `StreetLattice.street_middle_beside()`), otherwise `at`. The one place that decides the kerb and the
 ## street's middle: `of()` starts from it, and the plan's own reading of
 ## where its body stands (`EventPlan.body_at()`) asks it. **A plan's own reading stays without
 ## the move onto a sidewalk band's middle**: the move needs the pavement, which a plan holds no
@@ -83,8 +83,8 @@ static func of_plan(map: WorldMap, plan: EventPlan) -> BodyStance:
 ## sidewalk stays walkable, a reader that holds the map asks `of_plan()` (`OneSidewalkOpenRule`).
 static func stands_without_a_map(row: EventDef, at: Vector2) -> Vector2:
 	if row.stands_mid_street():
-		return CityMap.street_middle_beside(at)
-	return CityMap.kerb_beside(at) if row.stands_at_its_kerb() else at
+		return row.lattice().street_middle_beside(at)
+	return row.lattice().curb_beside(at) if row.stands_at_its_kerb() else at
 
 # ------------------------------------------------------------------ questions ---
 
@@ -180,7 +180,7 @@ static func _stood_at(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
 ##
 ## The remedy is the position, not a smaller radius: this shifts a stationary, unpinned body from
 ## the lane tile the scheduler chose to the middle of the two-lane band it belongs to, so a body may
-## be up to the full `SIDEWALK_WIDTH * TILE_SIZE` (64px) wide and exactly fill the pavement.
+## be up to the full `StreetLattice.sidewalk_px()` (64px) wide and exactly fill the pavement.
 ##
 ## **Exempt: anything `pavement_side` pins to an edge on purpose.** `delivery_van` belongs at the
 ## kerb and `reversing_lorry` belongs against the building — re-centring either would undo the one
@@ -198,10 +198,9 @@ static func _centred_on_the_pavement_band(map: WorldMap, at: Vector2) -> Vector2
 	var offsets := map.corridor_offsets(tile)
 	var x_offset := offsets.x
 	var offset := x_offset if x_offset >= 0 else offsets.y
-	var band_offset := Tuning.SIDEWALK_WIDTH * 0.5 if offset < Tuning.SIDEWALK_WIDTH \
-			else float(Tuning.STREET_WIDTH) - Tuning.SIDEWALK_WIDTH * 0.5
+	var band_offset := map.lattice().streets(x_offset >= 0).sidewalk_middle(offset)
 	var across := Vector2.RIGHT if x_offset >= 0 else Vector2.DOWN
-	# Worked out from the coordinate, as `CityMap.kerb_beside()` is, not from the tile: the point's
+	# Worked out from the coordinate, as `StreetLattice.curb_beside()` is, not from the tile: the point's
 	# place across the street in tiles is its tile's offset plus how far into the tile it lies, and
 	# it moves by what is left to the band's middle, so a point already there moves nothing.
 	var coordinate := at.x if x_offset >= 0 else at.y
@@ -211,7 +210,7 @@ static func _centred_on_the_pavement_band(map: WorldMap, at: Vector2) -> Vector2
 ## **A spread's rotation is a property of the street it stands on**, not a field on the row: a
 ## barrier that lies correctly across a north-south street lies along the kerb — parallel to the
 ## traffic, blocking nothing — on an east-west one, unless the direction it spreads in changes with
-## the street. `CityMap.corridor_offset` answers which axis a tile's corridor runs on without
+## the street. `StreetLattice.offsets_at()` answers which axis a tile's corridor runs on without
 ## caring what the tile's *type* is, so a `ROAD` tile (`checkpoint`, a barricade seal across a
 ## street) is asked exactly the way a `SIDEWALK` tile is, with no second lookup for either
 ## (`WorldMap.corridor_offsets()`).

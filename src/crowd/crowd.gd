@@ -76,7 +76,7 @@ const BUMP_PLAYER_SHARE := 0.3
 
 ## How far to either side of a checkpoint gate's own line a car may sit and still count as *in its
 ## lane*, so `Crowd._stop_for_gates()` can tell a car on the gate's own street from one on a
-## different, unrelated corridor. Half the carriageway (`Tuning.STREET_WIDTH - 2*Tuning.SIDEWALK_WIDTH` tiles,
+## different, unrelated corridor. Half the carriageway (`StreetSection.road_px()`,
 ## 64px, so 32px each side of the centre line) plus a small margin for the two lanes either side of
 ## it.
 const GATE_LANE_TOLERANCE := 40.0
@@ -439,7 +439,7 @@ func start_day(day: int, rng: RandomNumberGenerator, focus := Vector2.INF,
 			for body in plan.door_plans():
 				if not body.detains_her():
 					continue
-				var hold := WalkerDoorHold.new()
+				var hold := WalkerDoorHold.new(_map.lattice())
 				hold.stand_at(body.placed_at())
 				_door_holds.append(hold)
 	# Before either `_populate` call: `setup()` refuses a spot in a pocket the way it refuses one
@@ -629,17 +629,19 @@ func _populate(kind: CrowdAgent.Kind, count: int, rng: RandomNumberGenerator) ->
 func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
 	var candidates: Array[CrowdAgent] = []
 	for vertical: bool in [false, true]:
+		var street := _map.lattice().streets(vertical)
+		var crossing := _map.lattice().cross_streets(vertical)
 		var corridors := _field.corridor_range(vertical)
 		var along := _field.along_bounds(vertical)
 		for corridor in range(corridors.x, corridors.y + 1):
-			for lane: int in CrowdLanes.SIDEWALK_OFFSETS:
+			for lane: int in street.sidewalk_lanes():
 				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
-					if CityMap.corridor_offset(tile) >= 0:
+					if crossing.offset_at(tile) >= 0:
 						continue
 					var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor, tile)
 					if not lane in offsets:
 						continue
-					var cross := CrowdLanes.walker_lane_centre(corridor, lane, offsets)
+					var cross := CrowdLanes.walker_lane_centre(street, corridor, lane, offsets)
 					var distance := (tile + 0.5) * Tuning.TILE_SIZE
 					var at := Vector2(cross, distance) if vertical else Vector2(distance, cross)
 					var heading := (Vector2.DOWN if vertical else Vector2.RIGHT) * (1 if rng.randf() < 0.5 else -1)
@@ -1184,7 +1186,7 @@ func _find_the_hut_in_front_of(agent: CrowdAgent, lines: Array[Dictionary]) -> v
 ## first, which across two of them is not that order).
 func _consider_the_hut(agent: CrowdAgent, forward: Vector2, vertical: bool, index: int) -> void:
 	var hold := _door_holds[index]
-	var along := hold.in_front_of(agent.global_position, forward, vertical, CrowdAgent.LOOKAHEAD)
+	var along := hold.in_front_of(agent.global_position, forward, vertical, hold.seen_from())
 	if along == INF or along > agent.lane().door_ahead_along():
 		return
 	if along == agent.lane().door_ahead_along() and _door_holds.find(agent.lane().door_ahead()) < index:
@@ -1203,7 +1205,7 @@ func _consider_the_hut(agent: CrowdAgent, forward: Vector2, vertical: bool, inde
 ## to the box, plus the box, plus a car's length of road beyond it. `distance` is the car's own
 ## `distance_to_junction()`, which its caller has already read.
 func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
-	var box := Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE)
+	var box := _map.lattice().cross_streets(agent.travelling_vertically()).width_px()
 	var far_side := distance + box
 	# **An event figure in its lane beyond the box is a car in front that does not move for it**: it
 	# keeps its course and the car stands for it (inbox #884 in plaid-raven), moving or standing

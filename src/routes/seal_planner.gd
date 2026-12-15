@@ -402,7 +402,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 
 ## The rows that teach one of day 1's lessons on the route (`DawnTutorial`): the market stall the
 ## noise she passes wide and the delivery van the sidewalk that makes her cross. Only the van's
-## entry does work here: the stall's reach already passes `TUTORIAL_MOUTH_MOST_REACH`, and the entry
+## entry does work here: the stall's reach already passes `_tutorial_mouth_most_reach()`, and the entry
 ## stays so the lesson rows are left out by what they are, whatever their reach is set to.
 const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.SHUTS_HER_SIDEWALK]
 
@@ -412,16 +412,17 @@ const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLesso
 ## market stall's 58px) beside a lesson's crossing can take both lanes, and `RouteLineRule` then
 ## refuses the lesson's row and removes it from the day. *Proposed, not asked for*: the 32px is the
 ## builder's reading of where a lesson starts to be refused, open to overturn.
-const TUTORIAL_MOUTH_MOST_REACH := float((Tuning.SIDEWALK_WIDTH - 1) * Tuning.TILE_SIZE)
+static func _tutorial_mouth_most_reach(lattice: StreetLattice) -> float:
+	return lattice.far_lane_px()
 
 ## Whether a side street's mouth on the tutorial route is never sealed with `candidate`, a soft
 ## pair: it holds a row that teaches one of the lessons, so a side street sealed with it would blur
 ## that lesson, or one whose reach across her line (`EventDef.line_reach()`) passes
-## `TUTORIAL_MOUTH_MOST_REACH`. Every other soft pair offered that day may seal a mouth.
+## `_tutorial_mouth_most_reach()`. Every other soft pair offered that day may seal a mouth.
 static func _is_left_out_of_a_mouth(rows: EventCatalogue, candidate: Candidate) -> bool:
 	for id in candidate.def_ids:
 		if _TUTORIAL_LESSON_ROWS.has(id) \
-				or rows.by_id(id).line_reach() > TUTORIAL_MOUTH_MOST_REACH:
+				or rows.by_id(id).line_reach() > _tutorial_mouth_most_reach(rows.lattice()):
 			return true
 	return false
 
@@ -511,7 +512,7 @@ static func _seal_a_named_mouth(rows: EventCatalogue, map: CityMap, segment: Str
 			return route != null and route.carries_a_route(tile)):
 		return null
 	var junction := segment.a if at_a else segment.b
-	var box_tiles := map.rect_tiles(CityMap.junction_box_rect(junction))
+	var box_tiles := map.rect_tiles(map.lattice().box_rect(junction))
 	for body in bodies:
 		for tile in box_tiles:
 			if _is_along_the_field(map, body, tile, segment, field_reach):
@@ -1063,7 +1064,7 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## is overridden to a point of `Tuning.TILE_SIZE` (32px) for the same reason — the catalogue row's
 ## own 64px reaches two tiles along the street each way, which reaches clean over a through-
 ## alley's mouth at the next street along if the wall's body sits at the row's own width. The copy
-## count across the street's `STREET_WIDTH` is still derived from the radius (`positions_across`)
+## count across the street's width is still derived from the radius (`positions_across`)
 ## rather than chosen by hand; at 32px it comes out at three — the same three positions the
 ## checkpoint's own door structure stands its hut/gate/hut on, see `RegionPlanner`.
 ##
@@ -1109,8 +1110,9 @@ static func _no_wall_guards(def: EventDef) -> EventDef:
 static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		def_ids: Array[String], along: int = -1) -> Array[EventPlan]:
 	var tiles := _cross_section_tiles(segment, along)
-	var side_a := tiles[Tuning.SIDEWALK_WIDTH - 1]
-	var side_b := tiles[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH]
+	var curbs := segment.section().curb_lanes()
+	var side_a := tiles[curbs[0]]
+	var side_b := tiles[curbs[1]]
 	var def_a := sealed_variant(rows.by_id(def_ids[0]), false)
 	var def_b := sealed_variant(rows.by_id(def_ids[1]), false)
 	var planned: Array[EventPlan] = []
@@ -1162,7 +1164,7 @@ static func _thin_soft_pairs(map: CityMap, pairs: Array, rng: RandomNumberGenera
 			sited.shut_the_sidewalk(map, false)
 	return kept
 
-## Both walker-lane tiles of one pavement side of `segment` — `Tuning.SIDEWALK_WIDTH` of them, not
+## Both walker-lane tiles of one pavement side of `segment` — the whole width of it, not
 ## only the one a soft seal's own body stands on, so a walker on either lane of that pavement is
 ## shut out of it rather than only the one nearest the kerb. `near` is `side_a` in `_place_soft`'s
 ## own naming — the lower end of `_cross_section_tiles`' lattice order — and `false` is `side_b`.
@@ -1170,8 +1172,8 @@ static func _sidewalk_band_tiles(segment: StreetNetwork.Segment, near: bool,
 		along: int = -1) -> Array[Vector2i]:
 	var tiles := _cross_section_tiles(segment, along)
 	if near:
-		return tiles.slice(0, Tuning.SIDEWALK_WIDTH)
-	return tiles.slice(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH)
+		return tiles.slice(0, segment.section().road_start())
+	return tiles.slice(segment.section().road_end())
 
 static func _mark_soft_sealed(map: CityMap, tiles: Array[Vector2i]) -> void:
 	for tile in tiles:
@@ -1214,11 +1216,11 @@ static func _cross_section_tiles(segment: StreetNetwork.Segment,
 	var tiles: Array[Vector2i] = []
 	if segment.horizontal:
 		var x: int = along if along >= 0 else rect.position.x + rect.size.x / 2
-		for row in Tuning.STREET_WIDTH:
+		for row in rect.size.y:
 			tiles.append(Vector2i(x, rect.position.y + row))
 	else:
 		var y: int = along if along >= 0 else rect.position.y + rect.size.y / 2
-		for column in Tuning.STREET_WIDTH:
+		for column in rect.size.x:
 			tiles.append(Vector2i(rect.position.x + column, y))
 	return tiles
 

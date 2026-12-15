@@ -27,7 +27,7 @@ extends RefCounted
 ## (`EventDirector.use_way_on()`), which tells it the day's rule.
 
 ## How far a row on foot walks on in one leg, in tiles: a street and the junction box at its end.
-const LEG_TILES := Tuning.BLOCK_SIZE + Tuning.STREET_WIDTH
+const LEG_TILES := 14
 ## The least a leg on foot may be, in tiles: under it the row has no way on.
 const LEAST_TILES := 2
 ## **The radius a car rounds a corner at**, in px: a lane's centre from its own kerb, the radius the
@@ -303,18 +303,21 @@ func _down_the_road(row: EventDef, at: Vector2, heading: Vector2,
 	var way := Vector2i(0, 1 if heading.y > 0.0 else -1) if vertical \
 			else Vector2i(1 if heading.x > 0.0 else -1, 0)
 	var along := at.y if vertical else at.x
-	var corridor := CrowdLanes.corridor_at(at.x if vertical else at.y)
+	var lattice := _map.lattice()
+	var crossing := lattice.cross_streets(vertical)
+	var corridor := CrowdLanes.corridor_at(lattice.streets(vertical), at.x if vertical else at.y)
 	if corridor < 0:
 		return PackedVector2Array()
 	var forward := (way.y if vertical else way.x) > 0
-	var from_index := JunctionBoxes.behind(along, forward)
+	var from_index := JunctionBoxes.behind(crossing, along, forward)
 	var from := Vector2i(corridor, from_index) if vertical else Vector2i(from_index, corridor)
 	var box := from + way
 	# Straight on first, then the two turns, the one that leads away from her first.
 	var outs: Array[Vector2i] = [way]
 	var turns: Array[Vector2i] = [Vector2i(way.y, way.x), Vector2i(-way.y, -way.x)]
 	if her != Vector2.INF:
-		var centre := Vector2(JunctionBoxes.centre(box.x), JunctionBoxes.centre(box.y))
+		var centre := Vector2(JunctionBoxes.centre(lattice.up(), box.x),
+				JunctionBoxes.centre(lattice.across(), box.y))
 		if Vector2(turns[0]).dot(her - centre) > Vector2(turns[1]).dot(her - centre):
 			turns.reverse()
 	outs.append_array(turns)
@@ -453,15 +456,18 @@ static func _axis_of(piece: Vector2) -> Vector2:
 ## far edge in its own lane, or down its lane to `TURN_RADIUS` short of where its lane meets the lane
 ## that drives `out`, a quarter turn of that radius in `TURN_PIECES` straight pieces, and on in the new
 ## lane to the box's edge on that side. Empty where the corner is already behind it.
-static func _through(at: Vector2, way: Vector2i, box: Vector2i,
+func _through(at: Vector2, way: Vector2i, box: Vector2i,
 		out: Vector2i) -> PackedVector2Array:
 	var vertical := way.y != 0
+	var lattice := _map.lattice()
 	if out == way:
-		var edge := JunctionBoxes.exit(box.y if vertical else box.x, (way.x + way.y) > 0)
+		var edge := JunctionBoxes.exit(lattice.cross_streets(vertical),
+				box.y if vertical else box.x, (way.x + way.y) > 0)
 		return PackedVector2Array([at, Vector2(at.x, edge) if vertical else Vector2(edge, at.y)])
 	var out_vertical := out.y != 0
-	var lane := CrowdLanes.lane_centre(box.x if out_vertical else box.y,
-			CrowdLanes.road_lane(out_vertical, float(out.x + out.y)))
+	var out_street := lattice.streets(out_vertical)
+	var lane := CrowdLanes.lane_centre(out_street, box.x if out_vertical else box.y,
+			CrowdLanes.road_lane(out_street, float(out.x + out.y)))
 	var meet := Vector2(at.x, lane) if vertical else Vector2(lane, at.y)
 	var d := Vector2(way)
 	var o := Vector2(out)
@@ -474,7 +480,8 @@ static func _through(at: Vector2, way: Vector2i, box: Vector2i,
 		var turned := (PI * 0.5) * float(i) / float(TURN_PIECES)
 		leg.append(centre - o * TURN_RADIUS * cos(turned) + d * TURN_RADIUS * sin(turned))
 	leg.append(meet + o * TURN_RADIUS)
-	var edge_out := JunctionBoxes.exit(box.y if out_vertical else box.x, (out.x + out.y) > 0)
+	var edge_out := JunctionBoxes.exit(lattice.cross_streets(out_vertical),
+			box.y if out_vertical else box.x, (out.x + out.y) > 0)
 	leg.append(Vector2(lane, edge_out) if out_vertical else Vector2(edge_out, lane))
 	return leg
 

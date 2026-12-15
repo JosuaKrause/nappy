@@ -24,7 +24,7 @@ extends RefCounted
 ##   below and the marks: a picture that needs a key is a picture that gets opened once.
 
 ## Pixels per tile. Four is chosen against the thing that has to be legible at the smallest scale
-## in the picture — a **street** is `STREET_WIDTH` tiles, so a corridor is 24px and the two
+## in the picture — a **street** is six tiles, so a corridor is 24px and the two
 ## pavements either side of the carriageway are still distinct bands. At two it is a smear; at
 ## eight the map is 1280px square and stops fitting on a screen next to the log.
 const SCALE := 4
@@ -218,8 +218,9 @@ static func _ground(map: CityMap) -> Image:
 static func _mark_the_spine(image: Image, map: CityMap) -> void:
 	if map.main_road_corridor() < 0:
 		return
-	var corridor := map.main_road_corridor() * CityMap.period()
-	for offset: int in [0, Tuning.STREET_WIDTH - 1]:
+	var spine := map.lattice().up()
+	var corridor := spine.start_of(map.main_road_corridor())
+	for offset: int in [0, spine.width() - 1]:
 		_fill_tiles(image, Rect2i(Vector2i(corridor + offset, 0), Vector2i(1, map.size_in_tiles().y)),
 				SPINE_MARK)
 
