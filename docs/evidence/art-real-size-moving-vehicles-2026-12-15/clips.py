@@ -8,18 +8,21 @@ request #2311 (README, "Make them again"). Each clip is at the game's speed, 30 
 screen: two pixels for each pixel of the game, never enlarged from there.
 
 Each object has two clips, one on a street running across the screen and one on a street running up it (the car's
-second is a crossroads, where it turns), named `<object>-across.webp` and `<object>-up.webp`. A clip has two panels side
-by side. On the left is the game today: today's drawing of the vehicle on today's street, a road of 64 both ways. On
+second is a crossroads, where it turns), named `<object>-across.webp` and `<object>-up.webp`, with `-2` at the end of a
+name whose picture was made again after it was shown (`AGAIN`). A clip has two panels side by side.
+On the left is the game today: today's drawing of the vehicle on today's street, a road of 64 both ways. On
 the right is real size: the model 1.9 times today's on plan Q's street, a road of 64 on a street running across the
 screen and of 96 on one running up, a sidewalk of 64 everywhere. Everything else is the same in both panels: the same
 people at the same size, doing the same thing at the same moment. People stay the size they are.
 
-A vehicle is stood by the spot on the ground under its middle: in a lane, the lane's middle; parked, its side to the
-curb. A modelled one is laid as `sized.py` of pull request #2339 lays it, by the rows its render reports; today's by its
+A vehicle is stood by the spot on the ground under its middle: in a lane, the lane's middle; parked, by the ground its
+tires stand on (`parked()`).
+A modelled one is laid as `sized.py` of pull request #2339 lays it, by the rows its render reports; today's by its
 own folder's `compose.py`, as the game draws it.
 """
 
 import argparse
+import collections
 import functools
 import importlib.util
 import json
@@ -52,7 +55,7 @@ FPS = 30
 BRICK, ROOFS = "b08a74", "8d7f74"
 GREY, GREEN, BROWN, BLUE = police.GREY, police.GREEN, police.BROWN, "5d6a7d"
 COAT, OTHER_COAT = police.COAT, "7a6a52"
-YELLOW = "e3a21c"  # the taxi's paint (busy-koala)
+YELLOW = "e3a21c"  # the taxi's paint (`Palette.TAXI_PAINT`)
 
 # Speeds in pixels a second (`Tuning`, `EventCatalogue`).
 CAR, TURNING = 150.0, 60.0  # a crowd car between `CAR_SPEED`'s two, and `CAR_TURN_SPEED`
@@ -175,22 +178,25 @@ class ModelVan(Model):
 
 
 class TodayCar:
-    """One of the crowd's cars as the game draws it today (`CarLook`): the west is the east mirrored."""
+    """One of the crowd's cars as the game draws it today (`CarLook`): the west is the east mirrored. A taxi is one
+    with a body and a trim of its own, on the same wheels and the same long shadow."""
 
     real = False
 
-    def __init__(self, paint):
+    def __init__(self, paint, taxi=False):
         self.paint = paint
+        self.own = ART / ("crowd-taxi/taxi" if taxi else "svg-transfer/crowd/car")
 
     @functools.cache
     def picture(self, way, wheels, step):
         view, mirrored = VIEWS[way]
-        part = lambda kind: Image.open(ART / f"svg-transfer/crowd/car_{view}_{kind}.png").convert("RGBA")  # noqa: E731
         if wheels:
-            made = part("wheels" if step == 0 or view in ("front", "back") else f"wheels_{step}")
+            kind = "wheels" if step == 0 or view in ("front", "back") else f"wheels_{step}"
+            made = Image.open(ART / f"svg-transfer/crowd/car_{view}_{kind}.png").convert("RGBA")
         else:
-            made = crowd.tinted(part("body"), self.paint)
-            made.alpha_composite(part("trim"))
+            body, trim = (Image.open(f"{self.own}_{view}_{kind}.png").convert("RGBA") for kind in ("body", "trim"))
+            made = crowd.tinted(body, self.paint)
+            made.alpha_composite(trim)
         return made.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if mirrored else made
 
     def draw(self, scene, at, way, travelled=0.0, state=None):
@@ -544,21 +550,34 @@ def page(labels, sizes, title, where):
 STREETS = ("across", "up")
 
 
-def filmed(out, stem, panels, title, seconds, streets=STREETS, labels=None):
+# The pictures made again after they were shown: a shown file is never overwritten, so its new one has another name.
+AGAIN = {
+    "all-at-real-size", "car-across", "car-crossroads", "fire-truck-arrives", "riot-van-across", "riot-van-up",
+    "taxi-across", "taxi-up", "unmarked-van-across", "unmarked-van-up",
+}
+
+
+def file_of(out, stem, kind="webp"):
+    return out / f"{stem}{'-2' if stem in AGAIN else ''}.{kind}"
+
+
+def filmed(out, stem, panels, titles, seconds, streets=STREETS, own=()):
     """Writes the clips of one object: for each street, today's panel beside the real-size one. `panels` are today's
-    streets in order, then the real-size ones."""
+    streets in order, then the real-size ones; `titles` and `seconds` are one for every street, or one for each.
+    `own` are colors that every picture keeps exactly."""
     half = len(panels) // 2
+    titles = [titles] * half if isinstance(titles, str) else titles
+    lengths = [seconds] * half if isinstance(seconds, float) else seconds
     for n, street in enumerate(streets):
         shown = [panels[n], panels[half + n]]
-        words = labels or (TODAY, REAL)
-        base, places = page(words, [p.ground.size for p in shown], title, WHERE[street])
+        base, places = page((TODAY, REAL), [p.ground.size for p in shown], titles[n], WHERE[street])
         frames = []
-        for frame in range(round(seconds * FPS)):
+        for frame in range(round(lengths[n] * FPS)):
             made = base.copy()
             for panel, place in zip(shown, places, strict=True):
                 made.paste(panel.drawn(frame / FPS).convert("RGB"), place)
             frames.append(made)
-        save_clip(out / f"{stem}-{street}.webp", frames)
+        save_clip(file_of(out, f"{stem}-{street}"), frames, own)
 
 
 TODAY = "Today: the game's drawing, today's street"
@@ -570,12 +589,13 @@ WHERE = {
 }
 
 
-def save_clip(path, frames):
+def save_clip(path, frames, own=()):
     """Writes an animated WebP at 30 pictures a second and reads it back, every picture as it was put into the file.
 
     A file here may hold 1 MB at most. A clip is written without loss in a palette of the colors it uses most, 256 of
     them or fewer, which keeps it under that; a color off the palette takes the palette's nearest, and the line that is
-    printed says by how much at most. Only a clip still too large is written with loss."""
+    printed says by how much at most. `own` are colors that are on the palette whatever else is, for what is small in the
+    picture and must not move. Only a clip still too large is written with loss."""
     ms = [round(1000 * (n + 1) / FPS) - round(1000 * n / FPS) for n in range(len(frames))]
     width, height = frames[0].size
     picked = frames[:: max(1, len(frames) // 12)][:12]
@@ -585,7 +605,11 @@ def save_clip(path, frames):
     settings = {"duration": ms, "loop": 0, "method": 4, "kmin": FPS * 20 - 1, "kmax": FPS * 20}
     for colors in (256, 192, 128, 96, 64, None):
         if colors:
-            palette = sample.quantize(colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+            palette = sample.quantize(colors - len(own), method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+            if own:
+                found = palette.getpalette()[: 3 * (colors - len(own))]
+                palette = Image.new("P", (1, 1))
+                palette.putpalette([value for color in own for value in color] + found)
             shown = [f.quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB") for f in frames]
             shown[0].save(path, save_all=True, append_images=shown[1:], lossless=True, quality=50, **settings)
         else:
@@ -658,8 +682,8 @@ def people_along(look, street, seconds):
 
 
 def car_clip(look, out):
-    """Two crowd cars passing each other on a street running across, and one turning left at a crossroads while
-    another comes the other way."""
+    """Four crowd cars passing each other on a street running across, two each way, and one turning left at a
+    crossroads while another comes the other way."""
     seconds = 6.0
     panels = []
     for real in (False, True):
@@ -670,8 +694,9 @@ def car_clip(look, out):
         panels.append(Panel(street.ground, passing(look, street, cars, seconds) + people_along(look, street, seconds)))
         cross = Crossroads(look.houses, 96 if real else 64)
         panels.append(Panel(cross.ground, turning(look, cross, green, grey, seconds)))
-    filmed(out, "car", panels, "The crowd's car: two passing each other, and one turning left", seconds,
-           ("across", "crossroads"))
+    titles = ("The crowd's car: four of them passing each other",
+              "The crowd's car: one turns left at a crossroads, after another has come down past it")
+    filmed(out, "car", panels, titles, seconds, ("across", "crossroads"))
 
 
 def turning(look, cross, turner, other, seconds):
@@ -704,21 +729,20 @@ def taxi_clip(look, out):
             cab = ModelCar(look.renders / "taxi", "taxi", YELLOW)
             car = ModelCar(look.renders / "car", "car", GREEN)
         else:
-            cab, car = TodayCar(BROWN), TodayCar(GREEN)
+            cab, car = TodayCar(YELLOW, taxi=True), TodayCar(GREEN)
         street = look.across()
         cars = [(cab, "east", 0.2), (car, "west", 0.9), (cab, "west", 3.4)]
         panels.append(Panel(street.ground, passing(look, street, cars, seconds) + people_along(look, street, seconds)))
         up = look.up(real)
         cars = [(cab, "north", 0.0), (car, "south", 1.2), (cab, "south", 3.6)]
         panels.append(Panel(up.ground, passing(look, up, cars, seconds) + people_along(look, up, seconds)))
-    labels = ("Today: the game has no taxi; the crowd's car in its place", REAL)
-    filmed(out, "taxi", panels, "The taxi among the crowd's cars", seconds, labels=labels)
+    filmed(out, "taxi", panels, "The taxi among the crowd's cars", seconds)
 
 
 # ---------------------------------------------------------------------------------- the police car ---
 
 
-def stops_and_lets_out(street, way, stop_at, speed, seconds, out_for, beside):
+def stops_and_lets_out(street, way, stop_at, speed, out_for, beside):
     """A vehicle that drives into the street, stops at `stop_at` along it, waits `out_for` seconds and drives on;
     `beside` is how far from its middle toward the near side its man stands. Gives the vehicle's route, the times it
     stands still, and the man's spot."""
@@ -746,7 +770,7 @@ def police_clip(look, out):
             stop_at = 150 if street.across else 150
             # His door is 23 from the middle of the real-size car on the ground toward her, and 14 on today's.
             beside = (30.0 if street.across else 36.0) if real else (20.0 if street.across else 22.0)
-            route, stopped, door = stops_and_lets_out(street, way, stop_at, PATROL, seconds, 3.6, beside)
+            route, stopped, door = stops_and_lets_out(street, way, stop_at, PATROL, 3.6, beside)
             out_at, in_at = stopped + 0.5, stopped + 3.1
             her_lane = street.far_curb + 36
             her = (Route(street.point(street.long + 30, her_lane), "west" if street.across else "north")
@@ -887,8 +911,9 @@ def door_states(slides, opened_at, shut_at, open_name):
 
 def unmarked_clip(look, out):
     """The unmarked van drives up and stops; its door slides open; its man is there beside it, looks at a passer-by
-    and turns with him, runs at him, takes him back to the van, both are gone, the door shuts and it drives on."""
-    seconds = 9.0
+    and turns with him, runs at him, takes him back to the van, both are gone, the door shuts and it drives on. Each
+    clip ends as the last of the two vans has left the picture."""
+    seconds = (6.8, 6.2)
     panels = []
     for real in (False, True):
         van = (ModelVan(look.renders / "unmarked_van", "unmarked_van") if real
@@ -897,7 +922,7 @@ def unmarked_clip(look, out):
             way = "east" if street.across else "north"
             stop_at = 120 if street.across else 150
             beside = (24.0 if street.across else 34.0) if real else (18.0 if street.across else 22.0)
-            route, stopped, door = stops_and_lets_out(street, way, stop_at, VAN, seconds, 0.0, beside)
+            route, stopped, door = stops_and_lets_out(street, way, stop_at, VAN, 0.0, beside)
             walker_lane = street.far_curb + 30
             if street.across:
                 taking = Taking(door, (street.long + 20, walker_lane), "west", stopped + 0.6)
@@ -918,7 +943,18 @@ def unmarked_clip(look, out):
                    Route(street.point(street.long + 40, her_lane), "north").go(street.point(-400, her_lane), WALK))
             things = [vehicle(van, route, state), pushing(look.parent, her), *taking.things()]
             panels.append(Panel(street.ground, things))
-    filmed(out, "unmarked-van", panels, "The unmarked van stops, its man takes a passer-by, and it drives on", seconds)
+    # The grooves in its roof are thin lines of a gray a little darker than the roof's: they keep their own colors.
+    body = [ModelVan(look.renders / "unmarked_van", "unmarked_van").picture(way, False, 0) for way in ("east", "north")]
+    filmed(out, "unmarked-van", panels, "The unmarked van stops, its man takes a passer-by, and it drives on", seconds,
+           own=most_used(body, 48))
+
+
+def most_used(pictures, count):
+    """The colors these pictures have the most whole pixels of."""
+    seen = collections.Counter()
+    for made in pictures:
+        seen.update(pixel[:3] for pixel in made.get_flattened_data() if pixel[3] == 255)
+    return [color for color, _times in sorted(seen.items(), key=lambda one: (-one[1], one[0]))[:count]]
 
 
 # --------------------------------------------------------------------------------------- the riot van ---
@@ -939,9 +975,23 @@ def guardsman(scene, at, way, pose, ground=0.0):
 GUARDS = HELD = Path()
 
 
+NEEDS = 28.0  # she needs to pass (twice `Tuning.PLAYER_BODY_RADIUS`)
+# How wide the riot van stands on the ground at real size, round its tires, which stand 0.15 out of each side of a body
+# 26 wide (`HALF` and `PROUD` of its script); what hangs over them, its mirrors and running boards, does not count.
+RIOT_WIDE = 2.0 * (13.0 + 0.15) * 1.9
+
+
+def parked(street, wide):
+    """How far from the curb the middle of a vehicle stands that shuts a sidewalk (the plan of golden-pelican, 5.1):
+    with its tires on the curb line if that leaves less than she needs toward the house, otherwise in the middle of
+    the sidewalk. `wide` is its width on the ground; on a street running across the camera sees `DOWN` of it."""
+    deep = wide * (DOWN if street.across else 1.0)
+    return deep / 2.0 if street.SIDEWALK - deep < NEEDS else street.SIDEWALK / 2.0
+
+
 def riot_clip(look, out):
-    """The riot van parked at the curb on a sidewalk; as she comes along the other one its door opens, its two men are
-    there, raise their hands looking at her, go back in, and the door shuts."""
+    """The riot van parked on a sidewalk; as she comes along the other one its door opens, its two men are there, raise
+    their hands looking at her as she passes, go back in, and the door shuts."""
     seconds = 7.0
     panels = []
     for real in (False, True):
@@ -949,10 +999,9 @@ def riot_clip(look, out):
                else Today(riot.Today(look.today), line=lambda _way: 14.6, moving=False, stateful=True))
         for street in (look.across(), look.up(real)):
             if real:
-                # At the curb: what it leaves of the sidewalk is less than she needs (README, "Where things stand").
                 way = "west" if street.across else "north"
-                depth = 31.0 * 1.9 * (DOWN if street.across else 1.0) / 2.0
-                spot = (170.0, street.curb - 2.0 - depth) if street.across else (street.far_curb + 2.0 + depth, 110.0)
+                off = parked(street, RIOT_WIDE)
+                spot = (170.0, street.curb - off) if street.across else (street.far_curb + off, 110.0)
                 opened = "left"
             else:
                 # Today's stands in the middle of the sidewalk, headed the way the lane beside it goes
@@ -964,12 +1013,13 @@ def riot_clip(look, out):
             route = Route(spot, way).wait(seconds)
             state = (lambda t, a=opens, b=shuts, o=opened: o if a <= t < b else None) if opened else None
             her_lane = street.far_curb + 34 if street.across else street.curb - 34
-            her = (Route((street.long + 10, her_lane), "west").go((-400, her_lane), WALK * 0.8) if street.across else
-                   Route((her_lane, street.long + 10), "north").go((her_lane, -400), WALK * 0.8))
+            # She is still short of the van as its door opens, and passes it while its men are out.
+            her = (Route((street.long + 85, her_lane), "west").go((-400, her_lane), WALK * 0.8) if street.across else
+                   Route((her_lane, street.long + 100), "north").go((her_lane, -400), WALK * 0.8))
             things = [vehicle(van, route, state), pushing(look.parent, her)]
             for n, along in enumerate((-14.0, 14.0)):
                 if street.across:
-                    door = (spot[0] + along, spot[1] + (30.0 if real else 20.0))
+                    door = (spot[0] + along, spot[1] + (24.0 if real else 20.0))  # on the sidewalk, by its side
                 else:
                     door = (spot[0] - (36.0 if real else 24.0), spot[1] + along)
                 man = Route(door, "south", opens + 0.4 + 0.15 * n).wait(1.6).go(
@@ -985,7 +1035,7 @@ def riot_clip(look, out):
 
                 things.append(guard)
             panels.append(Panel(street.ground, things))
-    filmed(out, "riot-van", panels, "The riot van at the curb lets its two men out", seconds)
+    filmed(out, "riot-van", panels, "The riot van parked on a sidewalk lets its two men out", seconds)
 
 
 # ------------------------------------------------------------------------------------- the army truck ---
@@ -994,7 +1044,9 @@ def riot_clip(look, out):
 def army_clip(look, out):
     """Day 13's column: three army trucks one behind the other down each street (`Tuning.COLUMN_TRUCKS`), their
     middles 128 apart (`Tuning.COLUMN_SPACING`) at today's size and at real size alike, since that number is the game's
-    and not a vehicle's size; at real size it leaves 17 px between one truck's tail and the next one's nose."""
+    and not a vehicle's size; on the street running across it leaves 17 px between one real-size truck's tail and the
+    next one's nose. The game's column drives only on the main road, which runs up the screen; on the street running
+    across it is here to show the size."""
     seconds = 6.0
     panels = []
     for real in (False, True):
@@ -1023,7 +1075,7 @@ def sheet(look, out):
     parent at the end: today's drawings above, real size below."""
     today_drawn = {
         "the crowd's car": TodayCar(BROWN),
-        "the taxi": None,
+        "the taxi": TodayCar(YELLOW, taxi=True),
         "the police car": Today(GamePolice(), moving=False),
         "the unmarked van": Today(unmarked.Today(look.today), stateful=True, moving=False),
         "the riot van": Today(riot.Today(look.today), line=lambda _way: 14.6, moving=False, stateful=True),
@@ -1047,8 +1099,7 @@ def sheet(look, out):
         things = []
         for n, (_name, truck) in enumerate(drawn.items()):
             x = 75 + n * apart
-            if truck:
-                things.append(vehicle(truck, Route((x, street.lane("east")), "east").wait(1.0)))
+            things.append(vehicle(truck, Route((x, street.lane("east")), "east").wait(1.0)))
             things.append(person(Route((x + 34, street.far_curb + 24), "south").wait(1.0)))
         things.append(pushing(look.parent, Route((long - 40, street.far_curb + 40), "west").wait(1.0)))
         top, low = (street.curb - 44) * ZOOM, (street.far_curb + 62) * ZOOM
@@ -1065,11 +1116,10 @@ def sheet(look, out):
         made.paste(picture.convert("RGB"), (margin, y + label))
         y += label + high
         for n, name in enumerate(real):
-            shown = name if rows[0][0] != words or today_drawn[name] else name + " (none today)"
-            kit.writer(15, kit.SOFT)(pen, (margin + (75 + n * apart - 60) * ZOOM, y + 4), shown)
+            kit.writer(15, kit.SOFT)(pen, (margin + (75 + n * apart - 60) * ZOOM, y + 4), name)
         y += names
     kept = made.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-    path = out / "all-at-real-size.png"
+    path = file_of(out, "all-at-real-size", "png")
     kept.save(path, optimize=True)
     off = max(high for _low, high in ImageChops.difference(made, kept.convert("RGB")).getextrema())
     print(f"{path.name}: {made.width}x{made.height}, {path.stat().st_size / 1024:.0f} KB, 256 colors, "

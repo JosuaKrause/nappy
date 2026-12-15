@@ -10,21 +10,23 @@ folder is `--firefighters`. The rest of the folders are those of `clips.py`.
 
 **How the scene is grown.** The firefighters' layout places everything from the truck's middle, for a truck of today's
 size parked heading west at the curb: its nose 29.2 px west of the middle, its tail 29.4 east, the curb 16 north, the
-house's front 80 north. At real size the truck is 1.9 times as long and as wide, the curb is 30 north of its middle and the
-front 94, since the sidewalk stays 64 deep. People stay their size, and so does the ground they stand on: a place on
-the sidewalk keeps its distance from the curb and moves with it, 14 north, and one ahead of the nose or behind the tail
-keeps its distance from it (26.3 px farther west, 26.5 farther east). A place along the truck moves 1.9 times as far
-from its middle, and one on the road between the truck and the curb or past its near side 1.875 times, the curb's
-30 over 16. The water reaches the middle of the window five tiles west of the truck's middle, the window nearest to
-where that puts it.
+house's front 80 north. The truck at real size stands where it drives, in the middle of its lane, so the curb stays 16
+north of its middle and the front 80: the ground it stands on is 34.2 deep as the camera sees it and reaches 1.1 px
+over the curb line and as much onto the yellow line, which is 4 px wide with its middle 16 south. So a place north of
+the truck's middle keeps how far north it is, and one ahead of the nose or behind the tail keeps its distance from it
+(26.3 px farther west, 26.5 farther east), since people stay their size. A place along the truck moves 1.9 times as
+far from its middle, and one on the road on its near side as its near wheels do, which stand 17.4 south of its middle
+where today's stand 14. The man who waits at the curb stands 27 from it and not 11, since the truck's roof hides the
+ground behind it that far; what is left between him and the house is still the 28 she needs. The water reaches the
+middle of the window five tiles west of the truck's middle, the window nearest to where that puts it.
 
 **What it changes in the firefighters' `compose.py`**, which it runs and does not change: the numbers it holds about the
 truck, each grown the same way (where its nose is, how far below its middle its body ends, where the hose on the ground
 goes under the second man and over the truck's shadow, where its side ends), and the way the second man walks as he
 lays the hose, which is worked out again from the line of the hose at real size, so that the end that comes from his
 hand stays on it. `compose.py` stops, as it does for today's truck, when a joint between the pieces of the hose is more
-than 1.6 px open; where the laid hose meets the end in his hand it stops at more than 3 px here, where it stops at 1.6
-for today's truck, since where his picture changes direction the end moves by up to 3 px at once.
+than 1.6 px open; where the laid hose meets the end in his hand it stops at more than 3.2 px here, where it stops at 1.6
+for today's truck, since where his picture changes direction the end moves by up to 3.1 px at once.
 
 The burning building is drawn with the game's pictures of the fire (`art/illustrated/burning-building/`), stood as
 `BuildingFire` stands them in the windows and the entrance of a front three tiles high; the smoke and the fire on the
@@ -46,9 +48,9 @@ FIREFIGHTERS = EVIDENCE / "burning-building-firefighters-2026-12-14"
 
 NOSE, TAIL = -29.2, 29.4  # today's truck, from its middle (`how-big-the-vehicles-are`'s measures)
 GROWN = 1.9
-CURB_TODAY, CURB = -16.0, -30.0
-FRONT = -94.0
-ACROSS = CURB / CURB_TODAY
+CURB = -16.0  # from the middle of the lane, where the truck drives and stands, at both sizes
+NEAR = 17.4 / 14.0  # how far south of its middle its near wheels stand, over how far today's do
+WAITS = [15.2, -43.0]  # the third man, where he can be seen behind the truck
 WINDOW_X = -160.0
 
 
@@ -63,9 +65,7 @@ def along(x):
 
 def grown(x, y):
     """Where a place of the scene goes at real size."""
-    if y < CURB_TODAY:
-        return [round(along(x), 1), round(y + CURB - CURB_TODAY, 1)]
-    return [round(along(x), 1), round(y * ACROSS, 1)]
+    return [round(along(x), 1), round(y * NEAR if y > 0 else y, 1)]
 
 
 def layout():
@@ -76,7 +76,7 @@ def layout():
         "what this is": (
             "Where everybody stands round the parked truck at real size, in pixels of the game from the truck's "
             "middle, east and south: the layout of burning-building-firefighters-2026-12-14 grown by firetruck.py. "
-            "The truck heads west at the curb; the house's front is 94 north of its middle and the curb 30 north. "
+            "The truck heads west in its lane at the curb; the house's front is 80 north of its middle and the curb 16 north. "
             "The truck stops in the middle of a tile and a window is in the middle of its tile, so the window the "
             "water reaches is five tiles west of it."
         ),
@@ -84,7 +84,7 @@ def layout():
         "arrival": {"what this is": told["arrival"]["what this is"] + " The way he lays the hose along is worked "
                     "out from the hose's line at real size (firetruck.py), and is not here."},
         "hose": {"what this is": told["hose"]["what this is"]},
-        "water": {"window": [WINDOW_X, told["water"]["window"][1] + CURB - CURB_TODAY]},
+        "water": {"window": [WINDOW_X, told["water"]["window"][1]]},
     }
     for name, man in told["men"].items():
         at = man["at"]
@@ -93,6 +93,7 @@ def layout():
     for name in ("lead", "second", "standing", "pacing"):
         way = told["arrival"][name]
         made["arrival"][name] = {"after": way["after"], "way": [grown(*spot) for spot in way["way"]]}
+    made["men"]["standing"]["at"] = made["arrival"]["standing"]["way"][-1] = WAITS
     # The end of the hose in the second man's hands is where his picture has it, from where he stands now.
     second = made["men"]["second"]["at"]
     behind = spots["second"]["back_diagonal"]["hose behind"]
@@ -139,14 +140,13 @@ def firefighters_compose():
     made.__file__ = str(FOLDER / "compose.py")
     exec(compile(source, str(FIREFIGHTERS / "compose.py"), "exec"), made.__dict__)
     made.NOSE = along(-31.0)
-    made.AT_HIS_FEET = -8.0 * ACROSS
-    made.OUT = -13.0 * ACROSS
-    made.NEAR_SIDE = 14.0 * GROWN
-    made.UNDER_THEM = -40.0 + CURB - CURB_TODAY
-    made.OVER_THE_SHADOW = 13.5 * GROWN
-    made.DROPS = 12.0 * ACROSS
+    made.OUT = CURB
+    made.NEAR_SIDE = 14.0 * NEAR
+    made.UNDER_THEM = -40.0
+    made.OVER_THE_SHADOW = 13.5 * NEAR
+    made.DROPS = 12.0 * NEAR
     made.SIDE_ENDS = along(-4.0)
-    made.OPEN_AT_MOST = 3.0
+    made.OPEN_AT_MOST = 3.2
     return made
 
 
@@ -172,12 +172,17 @@ def laying(ff, man):
     # A step is kept when it goes the way its own end was worked out for, since that is the way his picture shows him
     # walking along it; one that would turn him round where his picture changes is left out.
     kept = [way[0][0]]
+    # North of the truck's middle the ground round the nose is today's, only farther west, and so is his way there.
+    last = [grown(*spot) for spot in old[NORTH:]]
     for spot, direction in way[1:]:
+        if spot[1] <= last[0][1]:
+            break
         if math.dist(spot, kept[-1]) >= 1.5 and heading(spot[0] - kept[-1][0], spot[1] - kept[-1][1]) == direction:
             kept.append(spot)
-    return [[round(v, 2) for v in spot] for spot in kept]
+    return [[round(v, 2) for v in spot] for spot in (*kept, *last)]
 
 
+NORTH = 4  # the first place of today's way that is north of the truck's middle
 REACH = 20  # how many points of the line on each side its direction is read over
 
 
@@ -201,10 +206,14 @@ FOOT = 32 + WALL_ROWS * 32  # the front's foot, under a row of roof
 CURB_Y = FOOT + 64
 TRUCK_X = 208  # the middle of a tile, five tiles east of the middle of the window the water reaches
 STOPS = 1.2  # when the truck stands, from the clip's start
+SECONDS = 8.5  # how long the two clips of the arrival are
 FIRE = Path("art/illustrated/burning-building")
 LOOPS = {"window_a": (-1, 34), "window_b": (-1, 34), "window_c": (-1, 14), "window_alight": (-1, 7), "door": (0, 42)}
 DOOR_COLUMN = 4
 BURNING = 8  # the burning building's columns, from the west end; the house beside it does not burn
+# What the few colors of the larger clip would lose: the flames' yellow, the yellow line under the truck's shadow, and
+# the dark of the water's edge.
+OWN = ((250, 183, 76), (170, 151, 102), (87, 140, 173))
 LOOP = 4.8  # the firefighters' loop: the water's pictures and the man who paces go round in it
 
 
@@ -275,27 +284,28 @@ def film(clips, ff, options):
     panels = []
     for big in (False, True):
         truck = real if big else today
-        y = round(CURB_Y - (CURB if big else CURB_TODAY))
+        y = round(CURB_Y - CURB)
         ff.TRUCK = (TRUCK_X, y)
         if big:
             ff.UNDERSIDE = underside(clips, real, (TRUCK_X, y)) - y
             work = ff.Arrival(man)
-            ends = STOPS + max(work.done, *work.there.values()) + 0.8
+            if STOPS + max(work.done, *work.there.values()) > SECONDS - 0.8:
+                raise SystemExit("the clip ends before its men are at work")
         panels.append(arriving(clips, ff, front, truck, (TRUCK_X, y), work if big else None, look))
     # One file for each panel: the two side by side are larger than a file here may be even in 64 colors.
     title = "The fire truck comes to a burning building, and its firefighters go to work"
     where = "At a burning building on a street running across the screen (road 64, sidewalks 64)"
-    for panel, stem, words in (
-        (panels[0], "fire-truck-arrives-today", "Today: the game's fire engine; the game has no firefighters"),
-        (panels[1], "fire-truck-arrives", clips.REAL),
+    for panel, stem, words, own in (
+        (panels[0], "fire-truck-arrives-today", "Today: the game's fire engine; the game has no firefighters", ()),
+        (panels[1], "fire-truck-arrives", clips.REAL, OWN),
     ):
         base, (place,) = clips.page((words,), [panel.ground.size], title, where)
         frames = []
-        for frame in range(round(ends * clips.FPS)):
+        for frame in range(round(SECONDS * clips.FPS)):
             made = base.copy()
             made.paste(panel.drawn(frame / clips.FPS).convert("RGB"), place)
             frames.append(made)
-        clips.save_clip(options.out / f"{stem}.webp", frames)
+        clips.save_clip(clips.file_of(options.out, stem), frames, own)
     print(json.dumps({
         "the truck stands after, s": STOPS,
         "and then, in seconds": {
@@ -323,10 +333,10 @@ def underside(clips, truck, at):
 
 
 def arriving(clips, ff, front, truck, spot, work, look):
-    """The truck comes along the street at 190 px a second and stands at the curb; at real size its men come out and
+    """The truck comes along the street in its lane at 190 px a second and stands there at the curb; at real size its men come out and
     go to work, as the firefighters' `compose.py` times it; the parent walks along the front under the water."""
     x, y = spot
-    grown_by = GROWN if work else 1.0
+    grown_by = NEAR if work else 1.0
 
     def scene(t):
         since = t - STOPS
