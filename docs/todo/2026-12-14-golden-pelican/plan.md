@@ -563,7 +563,7 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
 
 ## 14. What a run on the wider street showed
 
-Measured while the lattice was built (the pull request #2377). The rows of `test_generator`, `test_tutorial_route`, `test_seals`, `test_events_scheduler` and `test_events_placement` are from a run on the route search's cells as bands (#2386), where `test_route_tree` passes. The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what that pull request touched, until the time was up. 120 passed. Those that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
+Measured while the lattice was built (the pull request #2377). The rows of `test_generator`, `test_tutorial_route`, `test_seals`, `test_events_scheduler` and `test_events_placement` are from a run on the route search's cells as bands (#2386), where `test_route_tree` passes. The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what #2377 touched, until the time was up. 120 passed. Those that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
 
 | Suite | Why it fails on three tiles | Step |
 |---|---|---|
