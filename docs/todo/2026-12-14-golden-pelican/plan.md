@@ -22,12 +22,9 @@ horn timed from the car's nose.
 **Changed after the signature, by the fixer of the pull request's review**, so signed by neither
 planner and criticized by neither, each open to the player's overturn: a parked vehicle on the
 tile beside a junction stands where it is placed, as today (4.2), in place of the signed rule that
-offered it no tile near a box (a shift of its body out of the box, put in its place first, was
-taken back); the hard seal's wreck row (5.2); the repair van's work site
-wholly on the sidewalk (5.2, the player's later word); the turn's least radius taken from the
-lattice (3.4); and the note on the city's new scale above. The review also had the rounding of
-the road (section 2) and the costs of the backing truck's question (section 11) stated, which
-change no decision. The plan as both planners signed it is
+offered it no tile near a box; the hard seal's wreck row (5.2); the repair van's work site wholly
+on the sidewalk (5.2, the player's later word); the turn's least radius taken from the lattice
+(3.4); and the note on the city's new scale above. The plan as both planners signed it is
 `docs/evidence/golden-pelican-plans-2026-12-15/joint-plan.md`.
 
 Words: a **street running across** runs east to west on the screen, a **street running up** north
