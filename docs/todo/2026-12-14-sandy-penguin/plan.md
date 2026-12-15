@@ -14,8 +14,14 @@ Read against main at 3b96351b8. Every number is measured by a probe named beside
 setting of main named with its value. A name invented in this design is said to be. The probes are
 in `docs/evidence/sandy-penguin-plans-2026-12-15/`, where every path of this plan that
 begins with `probes-` or `discussion/` is found (section 8): `probes-joint/`, `probes-fable/`
-(`p1` to `p10`), `probes-opus/` (the `c_` ones), `probes-opus-r2/`, `probes-fable-r3/` and
-`probes-opus-r4/`. Nothing is built.
+(`p1` to `p10`), `probes-opus/` (the `c_` ones), `probes-opus-r2/`, `probes-fable-r3/`,
+`probes-opus-r4/` and `probes-amendment/` (`t0` to `t7`). Nothing is built.
+
+The block's length, the sidewalk's width and where a parked vehicle stands are the player's
+decision of 2026-12-15 (inbox #2369 in spotted-lark); the numbers for a block of 10 are measured by
+the probes `t0` to `t7` in `probes-amendment/`, read against main at 7276d3441, and at 24f266317 for
+the picture of four blocks. Every Godot run is on main's streets of six tiles, as every other probe
+of this plan is.
 
 Words used throughout:
 
@@ -36,16 +42,20 @@ Words used throughout:
   bays. Two parts are sized by more than K. A door's opening is 54 px high and 32 wide, set by the
   drawn parents and a tall street door at K, with its leaf's head at 48 px, clear of a parent's
   head (3.6). The water tower is drawn at about half its true size, at the player's word (3.5).
-- **Blocks of 12 tiles, 11 by 11 of them, on the signed streets** (seven tiles on a street running
-  up, six across, a sidewalk of 64 px everywhere). People and vehicles keep their sizes and speeds.
-  The map is 216 by 204 tiles.
-- **A building piece is at least four rows deep**: one floor and two rows of roof. The generator
-  cuts on even rows, four or more from a lot's north and south edges, and makes cities that way
-  (3.3).
+- **Blocks of 10 tiles, 11 by 11 of them, on the signed streets** (seven tiles on a street running
+  up, six across, a sidewalk of 64 px everywhere), by the player's decision
+  (inbox #2369 in spotted-lark). People and vehicles keep their sizes and speeds. The map is 194 by
+  182 tiles.
+- **A building piece is at least four rows deep**: one floor and two rows of roof. The houses
+  north and south of a court inside a block are three: one floor and one row of roof. The
+  generator cuts on even rows, four or more from a lot's north and south edges, and a court inside
+  a block keeps today's square of four tiles in its middle (3.3).
 - **The building's shadow stays the player's one tile.** The models give the shadows the player
   named, the water tower's and the other roof things', as outlines (3.2).
-- **The water tower is 4.9 m to its top where a real one is 9**, a picture of 128 px on a roof of
-  six rows.
+- **The water tower is 4.1 m to its top where a real one is 9**, one section of its tank shorter
+  than the first sheet's at the player's word: a picture of 113 px on a roof of six rows (3.5).
+- **A parked vehicle stands with the middle of its footprint on the middle of its sidewalk**, on
+  both kinds of street, and shuts it from there (3.4).
 - **Every time and length the city's size sets moves with it** (section 4): the day's clock by
   what the walked days measure, the sleep meter's rate with it, the calm rate by the zone, the
   routes and the bar's fall by the period, the beats by the block, the crowd by the street it
@@ -54,9 +64,12 @@ Words used throughout:
 - **The order**: one sheet of four pictures; the signed A to F with the generator's cuts and the
   front's grid; one flip; then the vehicles at real size at once, the day's proportions with them,
   and the kit beside them (section 5).
-- **Two questions for the player** (section 7): the sidewalk of two tiles against the three they
-  sketched, answered on the first sheet, which the flip waits for; and whether every noise carries
-  further or only those that already cross the street, which one pull request waits for.
+- **One question for the player** (section 7): whether every noise carries further or only those
+  that already cross the street, which one pull request waits for. The sidewalk's width is
+  answered.
+- **The camera's entry is handed one rule**: on the lower sidewalk of a street running across, her
+  sidewalk stays above the thumbs on the controls; the controls' lower place is what lets a camera
+  keep it (3.9).
 
 ## 2. What both sides hold
 
@@ -65,8 +78,8 @@ Words used throughout:
 | Scale | K = 25 px a metre across the screen, 19.15 up a wall and 16.07 into the screen, through the vehicles' camera |
 | A front | a floor 64 px (two rows), a bay 64 px (two columns), a shop two bays. `FrontGrid` (this design's name) is the one object that owns a front's arithmetic, and a table the kit's script writes (`CityKit`, this design's name) names each part's picture, size, foot, height and shadow outline |
 | The door | an opening 54 by 32 px, set by the parents and the policeman on foot, who stand 43 to 44 and 39 to 41 px over their ground point (`c_heights_over_ground.py`, `p8_people_and_doors.out.txt`) |
-| The lattice | tile 32 px; the signed streets; block 12; 11 by 11 blocks; walking speed 92 px/s |
-| Heights | rolled in floors from today's table (`City._HEIGHT_TILES`: homes, shops and courts two or three, industry one or two, civic three or four, the big building five or six), with two rows of roof left; the cap `City.MAX_HEIGHT_FRACTION` (0.55 of a lot's depth) goes |
+| The lattice | tile 32 px; the signed streets; block 10; 11 by 11 blocks; walking speed 92 px/s |
+| Heights | rolled in floors from today's table (`City._HEIGHT_TILES`: homes, shops and courts two or three, industry one or two, civic three or four, the big building five or six), with two rows of roof left (one on the pieces of three rows beside a court, 3.3); the cap `City.MAX_HEIGHT_FRACTION` (0.55 of a lot's depth) goes |
 | The kit | parts modelled once, assembled by the game, one view, the vehicles' camera and shading; direct PNG families, shown on the one gathering pull request |
 | Shadows' direction | as far west as south on the map, laid by `ShadeArea` and `RoofShadows` |
 | The calm rate | measured at the flip, not worked out |
@@ -122,166 +135,313 @@ roof casts its model's outline.**
 
 What the models add is the correct outline: the kit's script projects each roof part's mesh along
 the light onto its roof and writes the polygon into the kit's table, for the size the part is
-drawn at (the tower's far end falls 61 px west and 61 south at 4.9 m, `j1_numbers.py` section 6).
+drawn at (the tower's far end falls 51 px west and 51 south at 4.1 m, `t2_numbers_at_10.py` section 7).
 
 **Measured, why by height is not built on a guess** (`j2_city_at_12.gd`, 40 cities at a block of
 12): one tile shades 16.4% of the sidewalk, 0.1% of the road and 45.9% of the alleys' ground
-(today, at a block of 8: 14.7%, 0.1% and 43.8%, so the one tile reads on the new lattice as it
-reads now). By height, at one tile a floor, it shades 31 to 33% of the sidewalk, 2 to 24% of the
+(today, at a block of 8: 14.7%, 0.1% and 43.8%, so at a block of 12 the one tile reads as it reads now). By height, at one tile a floor, it shades 31 to 33% of the sidewalk, 2 to 24% of the
 road, and 74 to 78% of the alleys' ground. The one tile was asked for so that an alley, two tiles
 wide, "will have part of those shadows"; by height an alley is mostly dark, and a front of three
 floors puts a tile of the road in shade. At the people's and cars' own rule, half the height, it is
 longer still: a front of two floors shades its whole sidewalk (`j1_numbers.py` section 8).
+At a block of 10 the one tile shades
+15.7% of the sidewalk, 0.1% of the road and 45.0% of the alleys' ground
+(`t5_court_4x4_rows3.out.txt`), between today's and the block of 12's. Shade by height is not
+measured again at 10: the fronts are as high and the streets as wide as at 12.
 
 The first sheet shows the one tile. Shadows by height are shown beside it on the sheet of the
 roofs' kit (M3), the player's to take on sight.
 
 ### 3.3 The rows a building needs
 
-**Decided: four rows, with the generator's cuts made for it. Three is not a size the city makes.**
+**Decided: four rows, with the generator's cuts made for it, and three beside a court inside a
+block. Three is a size the city makes nowhere else.**
 
 - **Why four**: a floor is two rows and a roof is at least two, and the player's rule is that
   every building has a wall and a roof, courts included (inbox #1957 in minty-gecko). At three
   rows a piece has one row of roof, the one exception to the height rule of section 2.
+  Beside a court inside a block of 10 a piece has three rows and
+  one row of roof, since four, a court of four and four are 12. That is within the player's rule,
+  which asks for one wall and one roof (inbox #1957 in minty-gecko); that a roof has two rows is
+  this plan's own rule, and the game draws roofs of one row today, on its 891 lots of two rows.
 - **Why the generator and not the constant alone**: with `CityGenerator.MIN_BUILDING_ROWS` (2
   today) at 3 and nothing else changed, a block of 12 makes no city at all
   (`c_block12_rows3_calm14`: 54 seed searches fail, 50 of them on lots of 6 by 2). Main's
   generator at a block of 12 leaves 512 of 6,312 lots two rows deep
   (`j2_block12_rows2.out.txt`): the two pieces beside her doorstep, the wall across a dead end,
   and bands of 12 by 2 beside an alley or a court.
-- **The cuts** (`j2_rows_rule.patch`, 57 lines against `src/city/city_generator.gd`, a probe and
-  not the build):
+- **The cuts** (`t5_court_shapes.patch`: the plan's `j2_rows_rule.patch`, the court's own rows,
+  and the join and the validation asked for the lot's own least; a probe and not the build):
   - an alley across a block is cut on an even row, four or more from the lot's north and south
     edges;
-  - a court keeps four rows of building north and south of it, on even rows;
-  - the wall across a dead end is four rows deep on a street running up and stays two columns
-    on a street running across (it is then six rows deep);
+  - **a court inside one block keeps its size, 4 by 4 tiles, and leaves the same rows of building
+    north and south of it**: `(BLOCK_SIZE - COURTYARD_SIZE_TILES) / 2`, at most
+    `MIN_BUILDING_ROWS`. That is two on today's block, three on a block of 10 and four on one of
+    12. So the flip still changes one number, and at today's the court is where it is now. On a
+    block of 10 its two cuts fall on the block's third and seventh rows, the only cuts on an odd
+    row; a piece of three rows is one whole floor and one row of roof, so no floor is cut through.
+    The apartment complex's court keeps four rows, on even rows;
+  - **the least rows are the lot's own**, asked by every reader in the generator: the cut, the
+    join of shallow pieces (`_without_one_row_pieces()`, `_join_one_row_piece()`) and
+    `validation_problems()`. With the join left at four, an archway to the west or east leaves
+    pieces of one and two rows that cannot be joined, and 14 of 40 seeds make a city; asked for
+    the lot's own, 40 of 40;
+  - the wall across a dead end is four rows deep on a street running up and stays two columns on a
+    street running across (it is then six rows deep);
   - the two pieces beside her doorstep are not buildings (below).
+- **Why the houses beside the court give, and not the court.** With the cuts as signed 5 of 40
+  seeds make a city themselves at a block of 10 (`t0_block10_plan_rule_as_signed.out.txt`: a
+  building lot one or two rows deep is named 122 times), and every city found is one in which no
+  block rolled a court: the rule would be kept by the courts going, with nothing saying so. A
+  court two rows deep keeps the rule and loses the court (`t5_court_4x2_rows4.out.txt`,
+  `t5_court_6x2_rows4.out.txt`, `t6_court_and_thumbs.out.txt` section 1):
+  - at 8 tiles (4 by 2) and at 12 (6 by 2) it is under the 16 the escape's planner counts as a
+    place to rest (`FinalePlanner._SMALLEST_CALM_AREA`, whose comment says "A courtyard is 16
+    tiles and is the smallest thing in a generated city that counts; anything under that is a
+    corner of one, not a place"). None of a city's courts count, and 2 and 3 of 80 ways out of the
+    city pass fewer than the three parks they owe;
+  - she crosses the smaller in 1.2 s against 7.0 s to fill the sleep meter, six turns on a strip
+    36 px deep for her middle, which is the circling the player traced in a courtyard
+    (PLAYTEST-03, 20 s of it);
+  - it is as deep as an alley is wide, with five of its eight tiles in the one-tile shade.
+
+  A court open to a street is no courtyard to the player: "if so it needs to be surrounded by
+  building on the block" (PLAYTEST-07, row 8). Three rows cost a roof of one row on about four
+  pieces a city, all beside courts.
+- **The court at 4 by 4 between houses of three rows** (`t5_court_4x4_rows3.out.txt`,
+  `t6_court_and_thumbs.out.txt` section 1): 16 tiles, 7 of them in the shade as today; the
+  escape's planner counts 67 of 67; no way out of the city passes fewer than its three parks; 4.6
+  walks from corner to corner fill the sleep meter, where it is 3.7 today and 5.2 at a block of 12.
 - **The rule is written over one number, the least rows of a piece** (`MIN_BUILDING_ROWS`): a cut
-  falls on a multiple of half of it, at least that many rows from a lot's north and south edges.
-  At 2 that is today's rule, so the pull request that writes it (B2) changes no city, and at 4 it
-  is the cuts above. The flip changes the one number.
-- **Measured with them** (`j2_block12_rows4.out.txt`, 40 seeds): 37 seeds make a city themselves
-  and all 40 find one nearby (39 and 40 without the rule; 38 and 40 on main as it is,
-  `j2_block8.out.txt`); no lot is under four rows deep; 6,223 lots, of which 1,198 are four rows
-  deep, 55 five, 659 six. No lot is three rows deep, which is why three is not worth a rule: with
-  cuts on even rows the generator does not make one.
-- **What four rows cost**: a fifth of the lots (1,253 of 6,223) are four or five rows deep and
-  stand one floor high whatever their height rolls; today 891 of 6,326 lots are two rows deep and
-  show one row of wall. It is seen in pictures 2 and 4 of the first sheet.
-- **What the generator's suites say** (`j3_suites_rows4.out.txt`: `test_generator`,
-  `test_home_block`, `test_blocks` on that tree): 281 fail, in four groups, and
-  each is a sentence of a test that states today's shape, not a city that does not work: the
-  dead end's wall named two tiles deep (120); the home's notch leaving three buildings and the
-  building lots covering every building tile (157, from her doorstep's two pieces); the home
-  block's roof furniture (1); and the calm zone's relation (3, section 4). B2 and G rewrite those
-  sentences as relations.
-- **The two pieces beside her doorstep** are 5 by 2 tiles on a block of 12 and cannot hold a
-  floor and a roof. They stay what they are in rows, one of wall and one above it, and are drawn
-  as what that is at K: a walled front yard, a wall 32 px high with a yard behind it (the name
-  **front yard** is this plan's; a part of the kit). They are solid, as today, so nothing about
-  where she walks at her door changes. Her building behind them is 12 by 10: four floors and two
-  rows of roof. Her door is in the middle of a front six bays wide, where two bays would meet, so
-  its bays are laid from the door outward: five bays, and a half bay of blank wall at each end.
+  falls on a multiple of half of it, at least that many rows from a lot's north and south edges,
+  and beside a court inside a block the least is what the block leaves, never more than that
+  number. At 2 that is today's rule, so the pull request that writes it (B2) changes no city. The
+  flip changes the one number.
+- **Measured with them at a block of 10**, with the start values of 4.2
+  (`t5_court_4x4_rows3.out.txt`, 40 seeds): all 40 seeds make a city themselves (38 on main as it
+  is); 6,226 lots, 163 of them three rows deep, every one beside a court inside a block, and none
+  shallower; 1,567 are four rows deep, 58 five, 468 six and 3,850 ten. 35 of the 40 cities have a
+  court inside a block, 67 in all, each 4 by 4. There are 39 apartment courts of 12 by 12 and 320
+  plazas of 4 by 4.
+- **An alley across a block has one place at a block of 10**: four rows from the north edge, with
+  four rows south of it (499 alleys in the 40 cities, all there, as many as today). On today's
+  block it lies two or four rows down by the roll. It costs no way through.
+- **What four rows cost**: 29% of the lots (1,788 of 6,226) are under six rows deep and stand one
+  floor high whatever their height rolls, where the block of 12 has a fifth; today 35% of the lots
+  are under six rows deep, and 891 of 6,326 are two rows deep and show one row of wall. The rows
+  of houses on both sides of an alley across, north and south of a court, and beside a plaza are
+  among them.
+- **What the generator's suites say** (`t7_suites_court_4x4.out.txt`: `test_generator`,
+  `test_home_block`, `test_blocks` on that tree): 340 fail, in five groups, and each is a sentence
+  of a test that states today's shape: the dead end's wall named two tiles deep and at one end
+  (120); the home's notch leaving three buildings and the building lots covering every building
+  tile (156, from her doorstep's two pieces); the home block's three buildings and its roof
+  furniture (2); the calm zone's relation (3, section 4); and "no building piece is one row deep"
+  (59), which reads the constant and is told the lot's own least. B2 and G rewrite those sentences
+  as relations.
+- **The two pieces beside her doorstep** are 4 by 2 tiles on a block of 10 and cannot hold a floor
+  and a roof. They stay what they are in rows, one of wall and one above it, and are drawn as what
+  that is at K: a walled front yard, a wall 32 px high with a yard behind it (the name **front
+  yard** is this plan's; a part of the kit), two bays wide each. They are solid, as today, so
+  nothing about where she walks at her door changes. Her building behind them is 10 by 8: three
+  floors and two rows of roof. Her front is five bays wide and her door is its middle bay, so
+  every bay is whole.
   The generator names the two pieces a lot of their own kind: a piece beside the doorstep
   that cannot hold a floor and a roof is a front yard, so on today's lattice, where it can, it
   stays the building it is. **This reads the player's "no building shall be only one tile high"
   (inbox #1957 in minty-gecko: one wall and one roof at the least) as kept, since a walled yard
   is no building; it is a reading, told with the first sheet, which shows her doorstep.** From G
   to N they are drawn as today's two side pieces are.
-- **Widths**: 15 of the 6,223 lots are one column wide. A half bay of blank wall is a kit part;
-  no lot is refused for its width.
-- **A floor's count never eats the roof**: floors are capped at (depth - 2) / 2, so a lot four
-  rows deep has one floor and one six deep has two.
+- **Widths**: 28 of the 6,226 lots are one column wide, and the pieces west and east of a court
+  are three columns, a bay and a half. A half bay of blank wall is a kit part; no lot is refused
+  for its width. A block's whole side is five bays: two shops of two bays and a door, where a
+  block of 12 holds three shops.
+- **A floor's count never eats the roof**: floors are capped at (depth - 2) / 2 and are at least
+  one, so a lot of three or four rows has one floor and one of six has two.
 
-### 3.4 The curb-or-middle rule on a sidewalk of 64 px
+### 3.4 A parked vehicle stands in the middle of its sidewalk
 
-The signed rule (the signed plan's 5.1, rule 1): a parked vehicle stands at the curb if that
-leaves under 28 px toward the house (she needs 28), otherwise centered.
+**The rule: a vehicle parked on a sidewalk stands along its street with the middle of its
+footprint on the middle line of its sidewalk, on both kinds of street.**
 
-**Decided: measured from the lattice's line, with a margin. A parked vehicle stands at the curb
-when that leaves 20 px or less between it and the front; otherwise it stands centered on the
-sidewalk's band.** The band's road edge is the line `StreetLattice` hands out, never a drawn curb.
+- **The footprint** is the rectangle the vehicles' table gives (`VehicleFootprint.of(look)`, the
+  signed plan's 4.1: the tire box and whatever rests on the ground).
+- **The sidewalk's middle line** is the line between its two tiles, 32 px from the line where the
+  road ends and 32 from the line where the lots begin, as `StreetLattice` hands the band out. It
+  is not the middle of the block's length.
+- **The middle is measured by the footprint; the roof, the shadow and the mirrors do not count.**
+  The view draws a vehicle's roof up the screen from its footprint and its shadow west and south
+  of it, so a picture's box is never centered on its wheels; open doors and running boards hang
+  over the footprint. None of them is read. No curb is read either.
 
-**Why 20 and not 28, and why it is within the player's words.** They were shown a van at the curb
-of a street across that left 24 of her 28, and answered "the van should be placed in the middle";
-then "unless curbside van is large enough to block the full sidewalk", which the playtest's
-reading takes as the truck that leaves 14 on a street up (inbox #2336 in amber-lemur). So a gap of
-24 at the curb is one they sent to the middle, and one of 14 is one that stays. The footprints put
-a clear space between the two: at the curb, wherever its line is drawn from 0 to 4 px in, a
-vehicle on a street up leaves at most 17.3 px and one on a street across at least 25.8 (the repair
-van with its hole aside, which stands at the curb on both). 20 lies
-in that space. No fairness contract moves, since both stances leave under 28 at 20 as at 28.
+The player: "make sure the van is in the _middle_ of the sidewalk otherwise it looks odd";
+"middle based on the bounding box / footprint, not overall sprite"; "middle of the sidewalk as in
+middle of two tiles, not the center of 10 tiles in the block" (inbox #2369 in spotted-lark).
 
-**The answer at 64 px** (`j1_numbers.py` section 5, every footprint of the signed plan's 4.1):
+**Which of the player's earlier words it follows, and which it replaces.**
 
-| Vehicle | On a street running across | On a street running up |
-|---|---|---|
-| a car, taxi, police car | centered, 16.9 px each side | at the curb, 13.3 to 17.3 left |
-| delivery van, delivery truck, repair van | centered, 15.9 each side | at the curb, 9.8 to 13.8 left |
-| ice cream truck, unmarked van, army truck | centered, 16.1 each side | at the curb, 10.6 to 14.6 left |
-| moving van | centered, 15.8 each side | at the curb, 9.5 to 13.5 left |
-| fire truck | centered, 14.9 each side | at the curb, 6.8 to 10.8 left |
-| repair van with its hole | at the curb, hole beside it, 7.7 to 11.7 left | at the curb, hole behind it, 9.8 to 13.8 left |
+- It follows "the van should be placed in the middle" (inbox #2336 in amber-lemur), said of a van
+  at the curb of a street running across.
+- It replaces the reading of "unless curbside van is large enough to block the full sidewalk"
+  (inbox #2336 in amber-lemur) as an exception that keeps a wide vehicle at the curb on a street
+  running up. No vehicle stands at the curb.
+- It keeps "if it's blocking it should actually block. place the objects on the sidewalk in a way
+  that the player can't pass", and "for a van to block the sidewalk it will need to block the
+  whole sidewalk. plus a tiny margin that is not enough to walk past" (inbox #2336 in amber-lemur):
+  the table below.
 
-- **Every outcome is the same wherever the curb's line is drawn from 0 to 4 px in** (a curb stone
-  is 2.4 px at K; the clips stood their vans 4 px in), and the nearest any comes to turning is
-  2.7 px (a car on a street up). At the signed 28, four of the eight footprints turn with that
-  line: a delivery van leaves 31.7 px from the band's edge and 27.7 from a curb 4 px in, 0.3 px
-  either side of her 28. This plan adds a check to the signed suite
-  (`tests/test_sidewalk_is_shut.gd`): no outcome of the rule turns when the curb's line moves by a
-  pixel. 20 passes it and 28 does not.
-- **What it replaces**: rule 1 of the signed plan's 5.1, and the sentence of its 5.3 that a
-  footprint up to 36 deep is centered on a street running across: at 20 one under 44 deep is. So
-  the riot van, measured with its boards at about 38, is centered there with about 13 on each
-  side, where the signed rule stood it at the curb. **20 is for sidewalks of 64 px; another
-  sidewalk works it out again.**
-- **Nothing passable is left**: the widest gap the rule can leave at a curb is 20 px, and of
-  these vehicles the widest is 17.3.
-- **It blocks**: "if it's blocking it should actually block. place the objects on the sidewalk
-  in a way that the player can't pass" (inbox #2336 in amber-lemur). Centered, a van leaves 15 to
-  17 px each side, 11 to 13 under her 28.
-- **The ice cream truck** is a blocking object by its role and takes the same rule (centered
-  across, 16.1 each side).
-- **The repair van's work site** stands wholly inside its sidewalk's band
-  (inbox #2348 in woolly-elk: "just place it further in").
-- **The clips are taken again** with the vans where the rule stands them.
+**Every footprint in the middle of 64 px** (`t2_numbers_at_10.py` section 6, the footprints of the
+signed plan's 4.1; she needs 28):
+
+| Vehicle | Across its sidewalk, as seen | Free on each side, street across | Free on each side, street up |
+|---|---|---|---|
+| a car, taxi, police car | 30.1 and 46.7 px | 16.9 | 8.6 |
+| delivery van, delivery truck, repair van | 32.3 and 50.2 | 15.9 | 6.9 |
+| ice cream truck, unmarked van, army truck | 31.8 and 49.4 | 16.1 | 7.3 |
+| moving van (measured at its install) | about 32.5 and 50.5 | about 15.8 | about 6.8 |
+| fire truck | 34.2 and 53.2 | 14.9 | 5.4 |
+| riot van (measured at its install) | about 38 | about 13 | by its measure |
+| a hard seal's wreck, which lies across a street running across and along one running up | 56.9 and 46.7 | 3.6 | 8.6 |
+
+- **Each shuts its sidewalk.** From the middle, a footprint leaves 28 px on a side only if it is
+  8 px or less across the sidewalk. The widest gap in the table is 16.9 px, 11.1 under what she
+  needs; the narrowest is 3.6.
+- **Nothing turns on a line's place.** Both gaps are the same by construction, and the outcome
+  does not depend on where a curb is drawn.
+- **A street running up is where it changes.** The signed stance there was the curb, with 10.8 to
+  17.3 px left toward the house; now 5.4 to 8.6 px are left on each side. On a street running
+  across the vehicles were centered already, the repair van aside (below).
+- **Its field goes with it.** The field's point is the vehicle's own middle (the signed plan's
+  4.2), so it stands 16 px further from the road than today's, on both kinds of street, where the
+  signed plan has 16 on a street running across and 9 on one running up.
+- **Its role does not change.** Every row of the signed plan's 5.2 that is a wall by where it
+  stands today is one after: the widest free strip is under 28 on both sides (`EventScheduler`'s
+  reading of the band, which makes a row a wall when the widest gap is under
+  `RouteSidewalkRule.HER_LANE_CLEARANCE`, 28 px).
+
+**What stands round a vehicle, placed for one at the curb.**
+
+- **The rows pinned to the curb.** Four vehicle rows are pinned there on main
+  (`EventDef.Pavement.AT_THE_KERB`): the delivery van, the repair van, the ice cream truck and the
+  moving van. I takes the pin off them. A seal's pair of delivery vans stands as the delivery van
+  does, as signed; `SealPlanner.sealed_draft()`, which pins a seal's unpinned bodies to the curb
+  so that they are not centered, is read again in I so that it puts no vehicle back there. The
+  food cart and the skip are not vehicles; they keep the curb, and the food cart keeps the lane it
+  leaves on purpose.
+- **The repair van's hole, its frame and its cones** are 20 px across. Beside a van in the middle
+  there are 15.9 px on a street running across and 6.9 on one running up, so the site does not stand beside the van: **it stands behind the van along the sidewalk, on both kinds of
+  street, its own middle on the sidewalk's middle line**, wholly inside the sidewalk
+  (inbox #2348 in woolly-elk: "just place it further in"). One stance serves both streets, and
+  the model's render with the hole behind (#2316) is the one both use.
+  - **The site is a piece of the row's body** (`BodySpec.declared_pieces()`, the pieces a row's
+    body is declared in), a rectangle behind the van's, so the dawn and she both meet it. The
+    signed footprint is the van alone, since beside the van she could not get to the site; behind
+    it she can, and would walk over the open hole up to the van's doors. Today's disc of 48 px
+    covers both.
+  - **A repair van is offered no tile where van and site leave under 28 px of a junction's
+    corner.** Van and site together are about 121 px along the sidewalk. On the tile beside a
+    junction the van alone reaches 28.6 px into the corner of 64 on a street running across and
+    leaves 35.4, which she passes; with its site on that side it reaches 60.7 and leaves 3.3, so
+    the sidewalk of the crossing street is shut as well, which neither today's disc nor the signed
+    stance does (`t6_court_and_thumbs.out.txt` section 3, with a site of 32 px; on a street
+    running up 19.3 px are left where the van alone leaves 51.3). That is against "blocked paths
+    will still be blocked the same way" (inbox #2336 in amber-lemur). The van cannot be turned to
+    put its back away from the junction: a parked vehicle is headed the way the lane beside it
+    drives (`PlanBuilder.parked_heading()`; inbox #2332 in pebbly-otter). So the one tile is
+    withheld: the tile beside a junction at the van's back, at most 26 repair vans in the 84 days
+    measured for the signed plan (`corner_shift.out.txt`; how many of the 26 have their back to
+    the junction was not counted). Every other row keeps its tiles, as signed.
+  - I measures the site at its install and what each vehicle leaves of a corner, the moving van's
+    with its ramp first.
+- **The ice cream truck's window.** Its model has a sales window on both sides and nobody is
+  drawn at it; no line of customers exists in the game. Nothing stands beside it, so nothing
+  moves. If a line of customers is ever drawn, it stands at the truck's end along the sidewalk,
+  since 16.1 px beside it hold nobody.
+- **The doors men get in and out of.** Between a vehicle in the middle and the wall or the curb
+  there are 5 to 17 px, and a walker's body is 18 across. Nobody is stood there: a man a parked
+  vehicle lets out appears at its end, on the sidewalk's middle line, or from behind it, as the
+  entry olive-raven (the man comes out from behind the vehicle on the far side) designs it. On a
+  street running up the signed stance left 11 to 17 px on the house side, no room for him either.
+- **The raid's vans** stand on the far sidewalk of her street, a street running across, three
+  tiles to each side of her door (`ResistanceHappenings.RAID_VAN_OFFSET_TILES`), each in the
+  middle of that sidewalk with about 13 px on each side. At a block of 10 her door is the block's
+  fifth and sixth columns, so the vans' middles are 80 and 272 px along a block of 320, and a van
+  87 to 95 px long ends inside the block's corner, by 4 px or less. At today's block of 8 the east
+  one would reach about 30 px into the junction's corner at real size. I reads it again against
+  the riot van's measured footprint.
+- **The truck backing into a building** is not parked along its street: it stands across the
+  sidewalk, nose at the road's line and 47 px inside the building's front, and leaves nothing on
+  either side. A footprint 110.6 px long has no middle on a sidewalk of 64 that keeps it off the
+  road: centered, 23 px of it would stand in the near lane. The rule does not move it. Its stance
+  is the signed plan's question `backing-truck-across`, built on its pick.
+- **The dawn's readers and the suite** read the footprint where it stands, as signed; nothing
+  about them changes but the place.
+- **The clips are taken again** with the vans in the middle on both kinds of street.
+
+**The check that holds it** is in the signed suite `tests/test_sidewalk_is_shut.gd` (the signed
+plan's 5.4), on a street of each direction of the fixture:
+
+- **in the middle**: for every vehicle the rules stand on a sidewalk along its street, the middle
+  of its footprint's rectangle across the sidewalk is the sidewalk's middle line, the two gaps are
+  equal, and each is under 28 px. It is asked of the one function that says where a body stands
+  across a sidewalk (the signed plan's 5.1, which `BodyStance`, the role and `validate()` all
+  call); that function is handed the footprint and the band and no picture;
+- **the picture does not move it**: the same answer comes back for a picture of any size and
+  offset, and an installed vehicle's picture is drawn with the footprint's middle, as its install
+  writes it into the vehicles' table, on the body's middle;
+- **a corner stays open**: no parked vehicle, its work site counted in, leaves under 28 px of a
+  junction's corner of 64 (the repair van's withheld tile, above);
+- the signed checks stand (by the bodies, by walking, the dawn agrees, the other way round). No check on the curb's line is made: no curb is read.
 
 ### 3.5 The water tower
 
-**Decided: 4.9 m to its top where a real one is 9 m, 0.54 of true size: a picture of 128 px from
-the front of its foot to the far rim of its top, 54 px across its tank.** The player: "scale
-water towers down a bit. people usually see them from the street so a smaller scale is already
-what people have in mind" (inbox #2360 in sunny-dolphin).
+**Decided: one section of its tank shorter than the first sheet's tower, at the player's word:
+4.1 m to its top where a real one is 9 m, 0.46 of true size: a picture of 113 px from the front of
+its foot to the far rim of its top, 54 px across its tank as before.** The player: "scale water
+towers down a bit. people usually see them from the street so a smaller scale is already what
+people have in mind" (inbox #2360 in sunny-dolphin); and of the tower of 128 px on the first
+sheet, "take one segment out of the water tower" (inbox #2368 in spotted-lark). The tank loses one
+of the three sections between its hoops; its width, its legs and its roof stay, and the tower
+stands 79 px.
 
-Sized to its roofs (`j1_numbers.py` section 6, over the 5,743 lots of homes and shops of
-`j2_block12_rows4.out.txt`; a thing stands on no outermost row or column of its roof, and its
-picture's top stays inside its lot):
+Against its roofs at a block of 10 (`t2_numbers_with_square_courts.out.txt` section 7, over the
+5,731 lots of homes and shops of `t5_court_4x4_rows3.out.txt`; a thing stands on no outermost row
+or column of its roof, its picture's top stays inside its lot, and the tank spans two columns at
+every height):
 
-| Tower's picture | Of true | Roofs that carry anything and hold it | Rows it can stand in, mean |
+| Tower's picture | Of true | Roofs that carry anything and hold it, block 10 | The same at a block of 12 |
 |---|---|---|---|
-| 96 px (three rows of roof) | 0.41 | 98.6% | 3.8 |
-| **128 px (four rows)** | **0.54** | **92.7%** | **3.0** |
-| 160 px (five rows) | 0.68 | 86.4% | 2.0 |
-| 192 px (six rows) | 0.81 | 42.9% | 2.0 |
-| 237 px (9 m, true) | 1.00 | 0.6% | 2.8 |
+| 96 px (three rows of roof) | 0.41 | 98.7% | 98.6% |
+| **113 px (four rows)** | **0.46** | **49.6%** | 92.7% |
+| 128 px (four rows) | 0.54 | 49.6% | 92.7% |
+| 160 px (five rows) | 0.68 | 49.6% | 92.7% |
 
-- **Why 128, since 0.54 is more than "a bit"**: it keeps the tower's share of its building.
-  Today's tank is drawn 48 px (`roof_water_tank.svg`) on a front of 64 to 96, and at 128 px of
-  picture the tower stands 93 px on a front of 128 to 192. At 160 it stands 117, nearly as high
-  as a front of two floors.
-- **And the roofs**: the roofs that carry anything are six and eight rows deep (31% and 30% of
-  all roofs; 33% are two rows and carry nothing; 63% of roofs have an inner cell at a block of 12
-  and 55% today). On a roof of six rows a tower of 128 px has two rows to stand in, so the layout
-  has a choice; at 160 it has one, with its top on the lot's north edge.
-- **160 is the next size up** if the player wants it nearer the real one; it stands on 86% of
-  the roofs that carry anything, and costs one render.
+- **A tank of two sections instead of three changes no roof.** At 113 px as at 128 the tower needs four rows of roof
+  from its foot's row to its lot's north edge, so a roof of six rows.
+- **The block of 10 changes the roofs.** A lot a whole block deep is ten rows: three floors leave
+  four rows of roof and two floors leave six. Of all roofs 37% are one or two rows and carry
+  nothing, 31% are four rows and 31% six; at a block of 12 the roofs that carry anything are six
+  and eight rows. So, with two and three floors rolled as often as each other, the tower stands on
+  half of the roofs that carry anything: the buildings of two floors on a whole block's depth. No
+  building of three floors on a block of 10 carries one, and her own building, with two rows of
+  roof, carries nothing.
+- **What would put it on the three-floor buildings, and is not taken**: a picture of 96 px or
+  less, 0.41 of true, a size the player has not asked for after setting it twice; or its foot in
+  the roof's front row, against the rule that nothing stands on a roof's outermost cells, which
+  are the ones that draw the roof's lip. The roofs' kit sheet (M3) shows a roof of four rows with
+  what it does carry.
+- **Its share of its building**: it stands 79 px on a front of 128 or 192, where today's tank is
+  drawn 48 px on a front of 64 to 96.
 - **Its foot's cells** (two columns, one row) come from the kit's table, and
   `Building._roof_layout()` reserves them.
-- **Its shadow is correct for the size drawn**: the model's outline at 4.9 m, its far end 61 px
-  west and 61 south of its foot, dropped by the building's height where it leaves the roof.
-- The first sheet shows it at 128 on a roof of six rows. The roofs' kit sheet (M3) shows it
-  beside 160.
+- **Its shadow is correct for the size drawn**: the model's outline at 4.1 m, its far end 51 px
+  west and 51 south of its foot, dropped by the building's height where it leaves the roof.
+- The first sheet shows it at 128 px; the roofs' kit sheet (M3) shows it at 113 on a roof of six
+  rows. **M3's sheet also shows a roof of two rows with a chimney and a skylight on it, as the
+  picture of four blocks has them, beside a bare one.** Bare is what the rule gives: nothing
+  stands on a roof's outermost cells, and a roof of one or two rows has no others. The rule rests
+  on today's drawn roof tiles, which the kit replaces, so it is the player's eye that decides;
+  building it is P's, and one number.
 
 ### 3.6 Walkers beside the door
 
@@ -319,8 +479,7 @@ change.**
   quite rare to be able to still place vans restaurants etc. also, trees make it harder to spot
   events like yeller, dog walker, etc." (the record M115, and `src/city/street_trees.gd`).
 - **Rarity follows the periods, not the pixels**: six runs of three to five blocks, a pit every
-  two periods, planted 55% of the time; 28 street trees a city at a block of 12 (23 to 34,
-  `j2_block12_rows4.out.txt`) where there are 27 today (23 to 33, `j2_block8.out.txt`).
+  two periods, planted 55% of the time; 28 street trees a city at a block of 10 (24 to 32, `t5_court_4x4_rows3.out.txt`) where there are 27 today (23 to 33, `j2_block8.out.txt`).
 - **The crown is sized by what it must not hide** (`j1_numbers.py` section 7): 26 px high, so it
   never covers a whole person (a walker is 34, a parent 44); 44 px wide, so it never covers half
   a car (88.5); an area of about 900 px2, where today's two pictures cover 783 and 570.
@@ -362,6 +521,137 @@ after the vehicles.**
   the same and blocked paths will still be blocked the same way"
   (inbox #2336 in amber-lemur).
 
+### 3.9 The lower sidewalk and the controls
+
+The player: "my question is still what happens if the player is on the lower sidewalk. their
+thumbs are surely gonna block most of the important screen" (inbox #2367 in spotted-lark), after
+"the controls of the game with the camera change now are on top of the other sidewalk which is
+probably fine but how would it work when the player walks on the lower sidewalk?"
+(inbox #2349 in woolly-elk).
+
+**Decided: this plan changes neither the camera nor the controls. It hands their entries one
+rule, measured to the thumbs, with its numbers, and the order the rule needs: the controls' lower
+place before the new camera is judged. With sidewalks of two tiles a street running across stays
+today's 192 px, so the flip changes nothing under the thumbs on such a street.**
+
+All sizes are px of the game's world, of which the screen shows 640 by 360
+(`t2_numbers_at_10.py` section 8, `t6_court_and_thumbs.out.txt` section 2).
+
+- **What the controls cover.** The game counts two corners as hidden (`ScreenCover`, the object
+  that tells the world what the controls hide): each from its screen edge to its ring's far edge
+  and from the ring's top down, the player's own measure (inbox #581 in feathery-lynx). With the
+  rings where they are (`TouchControls.FOCUS_LEFT` and `FOCUS_RIGHT`, 120 px under the middle of
+  the 1280 by 720 design box and 400 to each side, the running ring 49 in radius) the corners
+  begin 35.5 px under the screen's middle and 175.5 px to each side of it.
+- **A thumb covers more than its ring.** The picture made for the player's question
+  (`6-lower-sidewalk-and-thumbs.png` of the first sheet's folder) draws a thumb 100 px wide with
+  its tip 12 px over the top of its ring. That is an estimate, 19 mm on a screen 68 mm high, and
+  not yet a look on a phone. By it a thumb's tip is 23.5 px under the screen's middle, and about
+  300 px of the screen's width stay open between the two thumbs, where 351 are open between the
+  rings.
+- **The street against it**: above the rings' top the screen has 215.5 px, 23.5 more than a
+  street running across; above the thumbs' tips it has 203.5, 11.5 more; and above the thumbs and
+  under the meter bars, which cover the top 15.5 px where they stand, 188, 4 less than the street.
+
+**The rule, for the entries leafy-moose** (the camera moves smartly and keeps in view what
+matters) **and bouncy-penguin** (the controls lower on the screen), **checked by the entry
+quiet-beaver** (her sidewalk never lies under the thumbs):
+
+> While she walks along the lower sidewalk of a street running across the screen, and the touch
+> controls are the ones in use, the camera's middle stands no higher above that street's lower
+> edge than a thumb's tip is under the screen's middle: the rings' top (35.5 px with the rings
+> where they are, 75.5 with the lower ones) less what a thumb reaches over its ring (12 px, until
+> it is looked at on a phone), so 23.5 and 63.5. And no lower than 12 px above that edge, so that
+> the far sidewalk is whole on the screen; 27.5 px keeps it clear of the meter bars too. The
+> bounds are read from the controls and the lattice; only the thumb's reach is a number of its
+> own.
+
+**What today's camera, which is on her, does to it.** She walks from 14 to 50 px above the
+street's lower edge (a sidewalk of 64, her body 28). Px of her sidewalk's 64 that are lost, in the
+two outer stretches of the screen:
+
+| She walks | Rings where they are: beside a ring; under a thumb | The lower rings: ring; thumb |
+|---|---|---|
+| against the houses | 0; 0 | 0; 0 |
+| the middle line | 0; **8.5** | 0; 0 |
+| against the curb | 14.5; **26.5** | 0; 0 |
+| the middle line, turned to face up the screen | 28.7; **40.7** | 0; 0.7 |
+
+- **With the controls where they are, today's camera keeps the rule only in part**, on today's
+  streets as after the flip: the half of her sidewalk against the houses, and not its middle
+  line. What is lost is the strip against the houses, far to each side of her; nothing near her
+  is under a thumb, since the thumbs begin about 150 px to each side of the screen's middle.
+- **No camera keeps all of it with the controls where they are.** It has 11.5 px to stand in (12
+  to 23.5), which holds her sidewalk above the thumbs and the far sidewalk on the screen, with a
+  line 8.5 px or more under her sidewalk's middle line; and it cannot clear the meter bars as well
+  (27.5).
+- **With the lower rings the camera has 51.5 px** (12 to 63.5), and today's camera keeps the rule
+  wherever she walks on her sidewalk.
+- **Today's look-ahead** (`Stroller.CAMERA_LOOK_AHEAD`: the view leads her by 46 px the way she
+  faces, 0.7 of it up and down the screen) moves the view along the street only while she walks
+  straight along it. When she faces up the screen, as she does to cross, it lifts the view
+  32.2 px: the table's last row. Turning to cross is the moment she leaves her sidewalk, and the
+  rule does not ask for it then.
+- **What the player asked of that camera** (inbox #2336 in amber-lemur):
+  - "like moving it towards the middle etc": on the lower sidewalk a camera on the street's middle
+    puts her sidewalk 32 to 96 px under the screen's middle, nearly all of it in the rings' rows.
+    **It breaks the rule, with the rings where they are and with the lower ones.** The lower rings
+    give it 31.5 px of the 64 (from her sidewalk's middle line at 32 to 63.5), at which the view
+    reaches 51.5 px up the fronts across the street, most of a ground floor of 64 px with its door
+    of 54; from the middle line today it reaches 20 px, 15.5 of them under the meter bars. On the
+    upper sidewalk it is free: the lower sidewalk lies in the rings' rows there whether the camera
+    is on her or on the middle, the case the player calls "probably fine"
+    (inbox #2349 in woolly-elk);
+  - "when the player steers towards an alley it can move up and won't have to show the other side
+    of the street anymore": an alley that goes up opens beside the upper sidewalk, and moving up
+    from there costs the lower sidewalk, which those words allow. From the lower sidewalk an alley
+    goes down: the camera moves down, the far sidewalk leaves the top of the screen, and the
+    alley, 64 px wide under her, lies between the two thumbs. Neither breaks the rule.
+
+**What it means for the entries.**
+
+- **The lower rings are what answers the player's question, and the camera keeps the answer.**
+  The entry bouncy-penguin moves the rings to 200 px under the middle of the design box where they
+  are 120, the orchestrator's pick, open to the player. **It is built before the camera of the
+  entry leafy-moose is judged**, so that the camera is designed and looked at against the room it
+  will have. The controls stay after the city's scale, as the entry bouncy-penguin has it. The
+  flip needs neither.
+- **The plainest way for the camera to keep it**, named here and left to that entry's design: on a
+  street running across, the camera's height is taken from the street and not from her feet or her
+  facing. While she is on the lower sidewalk it holds a line inside the rule's bounds, wherever
+  across the sidewalk she walks and whichever way she slants, and it follows her up only once she
+  steps onto the road. It is also a camera that does not move when she weaves round a walker.
+- **The check on a phone** (quiet-beaver) comes after both, and settles the thumb's reach.
+
+**The entry quiet-beaver's text is corrected**, since it says today's camera keeps the rule. In its
+README's Context, in place of the sentence that begins "With sidewalks of two tiles and the camera
+on her, as it is today" and ends "the thumbs lie on the roofs of the block below.":
+
+> With sidewalks of two tiles and the camera on her, as it is today, the street's lower edge is 14
+> to 50 px under the screen's middle, by where across her sidewalk she walks. On the middle line
+> (32) the whole sidewalk is above the rings and a thumb's tip, about 12 px over its ring, covers
+> about 8 of its 64 px. By the curb about 14 px lie beside the rings and 26 under the thumbs; by
+> the houses none. So today's camera keeps the rule only in part. The lower rings of
+> bouncy-penguin (tops 76 px under the middle, thumbs about 64) keep it everywhere on the sidewalk
+> with the camera on her.
+
+In its paragraph on the band, "today's camera keeps the rule, and it is the camera's new design
+and the controls' new place that can break it" becomes "today's camera keeps the rule in part, the
+controls' new place mends it, and the camera's new design must not undo it". In its item's file
+the rule reads "above the thumbs' tips" where it reads "above the tops of the two rings", and
+"with no number of its own" becomes "with one number of its own, how far a thumb reaches over its
+ring".
+
+**Two more facts for the camera's entry.**
+
+- **A street running up is 224 px after the flip.** From the middle of her sidewalk the far
+  sidewalk lies 128 to 192 px to the side: its outer 16.5 px, the lane against the houses, fall in
+  a ring's columns below the rings' top, and up to 42 px of it in a thumb's; on today's 192 none
+  of it is in a ring's columns. Her own sidewalk is never under a thumb there. A move of 16.5 px
+  toward the street's middle clears the rings' columns.
+- **On the upper sidewalk of a street running across** the lower sidewalk lies in the rings' rows
+  with the rings where they are and with the lower ones.
+
 ## 4. Every timing and reach the city's size sets
 
 The player: "well timings and noise etc need to be scaled, too" (inbox #2361 in sunny-dolphin).
@@ -370,21 +660,21 @@ sizes and speeds do not change, and the tables say which.
 
 ### 4.1 The factors
 
-`j1_numbers.py` section 1.
+`t2_numbers_at_10.py` section 1.
 
-| What grows | Today | Block 12 | Factor |
+| What grows | Today | Block 10 | Factor |
 |---|---|---|---|
-| A block's side | 256 px | 384 px | 1.50 |
-| A period along a street running across | 448 px, 4.87 s walked | 608 px, 6.61 s | 1.36 |
-| A period along a street running up | 448 px, 4.87 s | 576 px, 6.26 s | 1.29 |
-| The mean period | 448 px | 592 px | 1.32 |
-| A calm zone of two by two blocks, corner to corner | 10.82 s | 15.00 s | 1.39 |
-| Her door to the nearest calm area, median (`p6`) | 45 tiles, 15.7 s | 55 tiles, 19.1 s | 1.22 |
+| A block's side | 256 px | 320 px | 1.25 |
+| A period along a street running across | 448 px, 4.87 s walked | 544 px, 5.91 s | 1.21 |
+| A period along a street running up | 448 px, 4.87 s | 512 px, 5.57 s | 1.14 |
+| The mean period | 448 px | 528 px | 1.18 |
+| A calm zone of two by two blocks, corner to corner | 10.82 s | 13.04 s | 1.21 |
+| Her door to the nearest calm area, median (`p6`, `t5`) | 45 tiles, 15.7 s | 50 tiles, 17.4 s | 1.11 |
 | A street's width | 192 px | 192 across, 224 up | 1.00, 1.17 |
-| Street inside the crowd's box of 1,600 px (`p10`) | 11,429 px | 8,655 px | 0.76 |
+| Street inside the crowd's box of 1,600 px (`p10`) | 11,429 px | 9,706 px | 0.85 |
 
-**A length along the city takes the period's factor, rounded to 4/3; a number pitched against a
-block's side and not a period takes 1.5.** Each is a start value: it is set, the cost table is
+**A length along the city takes the period's factor, rounded to 6/5; a number pitched against a
+block's side and not a period takes 5/4.** Each is a start value: it is set, the cost table is
 regenerated (`tools/cost-table.sh`), and the measurement named in 4.5 is taken before its pull
 request merges (the skill **balance**: a density is measured, never derived).
 
@@ -395,26 +685,27 @@ together took 1.06 times as long at a block of 12 (492 s against 462), one by on
 times, each pair in a different city: too few to set a clock by. Where the mark and the task are,
 and the wait in the calm area, are not lengths of the lattice. So the clock gets no factor from
 the period: it is measured (4.2, T1).
+No day is walked at a block of 10: `j4_walked_days.sh` walks 8 and 12, and 10 lies between them.
 
 ### 4.2 What moves
 
 | Number (main's value) | Factor | Becomes | Measured effect |
 |---|---|---|---|
-| The day's clock (`Tuning.DAY_LENGTH_SECONDS` 210, `CURFEW_DAY_LENGTH_SECONDS` 180) | measured; the period's 4/3 at most | set in T1 so that the walked days take the share of the clock they take today, on the sum over days 6 to 14 and three seeds, leaving out a day that does not finish on both lattices | the five walked days of `j4` are 1.06 times as long in sum. By arithmetic on `p6`'s medians a day walked well (out, calm, back) is 41.9 s today, 48.7 s at a block of 12 with nothing moved (1.16) and 53.2 s with the calm rate moved (1.27) |
-| The sleep meter's rate on a street (`Tuning.SLEEPINESS_GAIN_WALKING` 0.42 a second) | the clock's, inverted | 0.42 x 210 / the new clock (0.315 at 280) | a whole day of street alone reaches 88% of the meter, as its comment and `tests/test_meters.gd` hold it; at a clock of 280 with this kept it reaches 118% |
-| The calm zone's multiplier (`Tuning.SLEEPINESS_CALM_ZONE_MULTIPLIER` 21) | to the zone | the calm rate 6.30 a second: 15 at a street rate of 0.42, 20 at 0.315 | a zone fills in 15.9 s against 15.0 s to cross it: 1.06 laps (1.05 today); a block 1.34 (1.44); a strip 1.04 (1.05). Unmoved: 0.76 laps, one walk across fills the meter and three checks of `tests/test_generator.gd` fail. The calm rate goes from 8.82 to 6.30 a second, the zone's 1.39 |
-| The bar's fall while walking (`Tuning.EXCITEMENT_DECAY_WALKING` 6.0 a second) | to the period | 5.1, **in T3 with the reaches of 4.4 and never alone** | a period of quiet street gives back 18.7 points (18.5 today); unmoved, 24.5. The bar's net fall on a quiet street is 2.9 a second where it is 3.8: a full bar empties in 34 s where it takes 26 (its comment: 85 s "reads as a bar that is not moving"). **Alone, the fall makes the protest a wall**: a row's role is worked out from the fall (below), and the protest's cost through its middle goes from 46.4 to 51.7 against the line at 48; a pass by the man who shouts costs 28% more and one by the street musician 30%. With 4.4's scaled rows the protest is 47.2 and no row changes its role. A row that is kept costs 0.9 points more for each second inside it: the dog walker 42.7 to 44.7. At three quarters, 4.5, the bar takes 43 s and a period gives back 14.8, less than today |
-| The crowd's people (`Tuning.CROWD_PEDESTRIANS_PER_ACT` 200, 150, 42, 70) | 0.76 | 152, 114, 32, 53 | the same people on each px of street: the crowd is a population of the box round her, and the box holds 0.76 of the street. Unmoved, the sidewalks are 1.32 times as full and the quiet street's floor rises |
+| The day's clock (`Tuning.DAY_LENGTH_SECONDS` 210, `CURFEW_DAY_LENGTH_SECONDS` 180) | measured; the period's 1.18 at most | set in T1 so that the walked days take the share of the clock they take today, on the sum over days 6 to 14 and three seeds, leaving out a day that does not finish on both lattices | no day is walked at a block of 10; the five walked days of `j4` are 1.06 times as long in sum at a block of 12. By arithmetic on the medians a day walked well (out, calm, back) is 41.9 s today, 45.3 s at a block of 10 with nothing moved (1.08) and 47.8 s with the calm rate moved (1.14) |
+| The sleep meter's rate on a street (`Tuning.SLEEPINESS_GAIN_WALKING` 0.42 a second) | the clock's, inverted | 0.42 x 210 / the new clock (0.368 at 240, 0.356 at 248) | a whole day of street alone reaches 88% of the meter, as its comment and `tests/test_meters.gd` hold it; at a clock of 240 with this kept it reaches 101% |
+| The calm zone's multiplier (`Tuning.SLEEPINESS_CALM_ZONE_MULTIPLIER` 21) | to the zone | the calm rate 7.14 a second: 17 at a street rate of 0.42, 20 at 0.356 | a zone fills in 14.0 s against 13.0 s to cross it: 1.07 laps (1.05 today); a block 1.42 (1.44); a strip 1.05 (1.05). Unmoved: 0.87 laps, one walk across fills the meter and three checks of `tests/test_generator.gd` fail (`t7`). At 18 a strip is filled by one walk. The calm rate goes from 8.82 to 7.14 a second, the zone's 1.21 and a little more |
+| The bar's fall while walking (`Tuning.EXCITEMENT_DECAY_WALKING` 6.0 a second) | to the period | 5.4, **in T3 with the reaches of 4.4 and never alone** | a period of quiet street gives back 18.4 points (18.5 today); unmoved, 21.8. The bar's net fall on a quiet street is 3.2 a second where it is 3.8: a full bar empties in 31 s where it takes 26. **Alone, the fall makes the protest a wall**: the protest's cost through its middle goes from 46.4 to 49.9 against the line at 48; a pass by the man who shouts costs 19% more and one by the street musician 21%. With 4.4's scaled rows the protest is 47.2 and no row changes its role. A row that is kept costs 0.6 points more for each second inside it: the dog walker 42.7 to 44.1. At 5.1 a period gives back 16.6, less than today |
+| The crowd's people (`Tuning.CROWD_PEDESTRIANS_PER_ACT` 200, 150, 42, 70) | 0.85 | 170, 128, 36, 60 | the same people on each px of street: the box round her holds 0.85 of the street. Unmoved, the sidewalks are 1.18 times as full and the quiet street's floor rises |
 | The crowd's cars (`Tuning.CROWD_CARS_PER_ACT` 34, 26, 8, 16) | measured | at G and at H | the signed plan measures the traffic at G and at H, where a car becomes its real length; this plan adds no factor |
-| The beat of the man who shouts and of the chatting mother (8 tiles each way, on their catalogue rows) | 1.5 | 12 tiles | from a sidewalk tile a beat of 8 passes a junction or a side route 100% of the time on a block of 8 and 73% on 12; a beat of 12 passes one 100% again (`j2`, 196,560 beats). One way takes 12.8 s where it takes 8.5 |
-| The routes of what walks or drives a round: the dog walker 30 tiles, the police patrol 40, the unmarked van 50, the army column 50, a route with no length written 24 (`RouteSpec.DEFAULT_TILES`) | 4/3 | 40, 54, 68, 68, 32 | each covers the periods it covers today: 2.14, 2.86, 3.57, 3.57, 1.71 (kept, they cover 1.62, 2.16, 2.70, 2.70, 1.30) |
-| The patrol car's reach from her door on the night of the raid (`ResistanceHappenings.RAID_PATROL_REACH_TILES` 7) | by formula | half her block and half the street it ends at, 9.5 tiles | to the middle of the junction at either end of her block, as today |
-| How far a crossing is looked for by the hints (`NearestCrossing.SEARCH_TILES` 10) | 4/3 | 14 | a crossing is at most half a period off: 7 tiles today, 9.5 |
-| The least walk from her door to a park (`CityGenerator.MIN_HOME_TO_PARK_TILES` 30) | 4/3 | 40 | 2.14 periods of walking, as today; 13.9 s where it is 10.4 |
-| The plaza in a shops' block (`CityGenerator.SQUARE_SIZE_TILES` 4) | 1.5 | 6 | half the block's side, as today |
-| The apartment court (`CityGenerator.APARTMENT_COURT_TILES` 10) | to the mass | 14 | crossed in 6.9 s against 7.9 s to fill, where its comment holds 4.9 against 5.7; eight rows of building each side |
-| The lights' cycle (by `Tuning.signal_cycle_seconds()`) | follows | 21.9 s from 17.1 | her longest wait to cross the main road 14.9 s from 10.1: 2.3 periods of walking from 2.1. At a wave of two blocks the cycle is 14.6 s and the main road's green 38% of it, from 47%. Measured at both at the flip |
-| A noise that carries across the street (14 catalogue rows) | 4/3 on the radii, about 0.8 on the peak, 4/3 on the telegraph where it is a walk out of the field | 4.4 | 4.4; waits on the player's answer |
+| The beat of the man who shouts and of the chatting mother (8 tiles each way, on their catalogue rows) | 5/4 | 10 tiles | from a sidewalk tile a beat of 8 passes a junction or a side route 100% of the time on a block of 8 and 84% on 10; a beat of 10 passes one 100% again (`t5`, 163,280 beats). One way takes 10.7 s where it takes 8.5 |
+| The routes of what walks or drives a round: the dog walker 30 tiles, the police patrol 40, the unmarked van 50, the army column 50, a route with no length written 24 (`RouteSpec.DEFAULT_TILES`) | 6/5 | 36, 48, 60, 60, 28 | each covers the periods it covers today: 2.18, 2.91, 3.64, 3.64, 1.70 (today 2.14, 2.86, 3.57, 3.57, 1.71; kept, they cover 1.82, 2.42, 3.03, 3.03, 1.45) |
+| The patrol car's reach from her door on the night of the raid (`ResistanceHappenings.RAID_PATROL_REACH_TILES` 7) | by formula | to the middle of the junction at either end of her block, asked of the lattice: 9 tiles west and 8 east of the door's tile, which is the block's sixth | as today |
+| How far a crossing is looked for by the hints (`NearestCrossing.SEARCH_TILES` 10) | 6/5 | 12 | a crossing is at most half a period off: 7 tiles today, 8.5 |
+| The least walk from her door to a park (`CityGenerator.MIN_HOME_TO_PARK_TILES` 30) | 6/5 | 36 | 2.18 periods of walking (2.14 today); 12.5 s where it is 10.4. Measured: all 40 seeds make a city with it (`t5_court_4x4_rows3.out.txt`) |
+| The plaza in a shops' block (`CityGenerator.SQUARE_SIZE_TILES` 4) | kept | 4 | half a block of 10 is five rows, no even cut. At 4 the block keeps a row of buildings six rows deep along its whole side, two floors, and a piece of four rows beside the plaza; at 6 the row along the whole side is four rows deep and one floor. Measured at 4 (320 plazas, `t5`) |
+| The apartment court (`CityGenerator.APARTMENT_COURT_TILES` 10) | to the mass | 12 | crossed in 5.9 s against 7.0 s to fill, where its comment holds 4.9 against 5.7; six and eight rows of building north and south of it. Measured (39 courts of 12 by 12, `t5`). Kept at 10 it is crossed in 4.9 s against 7.0 |
+| The lights' cycle (by `Tuning.signal_cycle_seconds()`) | follows | 19.5 s from 17.1 | her longest wait to cross the main road 12.5 s from 10.1: 2.2 periods of walking from 2.1. At a wave of two blocks the cycle is 13.0 s and the main road's green 31% of it, from 47%. Measured at both at the flip |
+| A noise that carries across the street (14 catalogue rows) | 6/5 on the radii, about 0.87 on the peak, 6/5 on the telegraph where it is a walk out of the field | 4.4 | 4.4; waits on the player's answer |
 | What reads the lattice by formula: where a task is put from its mark (`NEAR_THE_MARK`), a leg of a walk-on (`WayOn.LEG_TILES`), the draw band (`EVENT_DRAW_AHEAD`), the trees' pits, a walker's look ahead, the outside's depth, a closure's rectangle | follows | | nothing is written; each is re-read in A, where the lattice becomes one object |
 | What is written by hand against a street of six tiles: how wide a street the hints ask about (`OpenStreet.ACROSS_TILES` 6), how many tiles make a junction's box on the route's line (`RouteLine._BOX_TILES` 8) | from the lattice | 6 or 7; the box's own count | found by A's check that no reader holds a width of its own; named here because neither reads `Tuning` today |
 | The lesson's dog walker, sent seven tiles short of the street's end (`LESSON_WALKER_SEND_TILES`) | re-measured | | its record's own measurement, taken on the new street at the flip; the tutorial's other updates come after this entry (inbox #2356 in woolly-elk) |
@@ -430,26 +721,23 @@ two in its tests read it, and a value of T3 is checked against each (`r3_checks.
   protest off the corridor is a task she cannot reach".
 - **The far lane** (`EventDef._THE_FAR_LANE`, 32 px): a standing row whose loud reach
   (`EventDef.line_reach()`, the distance at which its peak emission crosses the fall) is 32 px or
-  more leaves no line along a sidewalk and is a wall. The food cart's is 29.9 px today and 31.4
-  at a fall of 5.1; it crosses at a fall of 4.7.
+  more leaves no line along a sidewalk and is a wall. The food cart's is 29.9 px today and 30.9 at a fall of 5.4; it crosses 32 at a fall of 4.7.
 - **The way across** (`EventDef.WAY_ACROSS_REACH_BOUND`, 112 px, from a sidewalk's curb to the
   middle of the column against the buildings across the street): `EventDef.validate()` refuses on
   load a row slower than she walks that comes down her sidewalk with a loud reach of 112 or more.
-  The dog walker's is 97.5 px today and 98.6 at 5.1.
+  The dog walker's is 97.5 px today and 98.2 at 5.4.
 - **The hints** (`SeenThings`): a thing is one whose noise reaches her where its peak emission at
   the far lane of her own sidewalk is over the fall, so a row whose peak is under the fall is
   never one. The poster crews' peak is 5.0, so a fall under 5.0 makes them loud, and by the far
-  lane a wall (a loud reach of 48 px at a fall of 4.75).
+  lane a wall (a loud reach of 48 px at a fall of 4.75). No peak lies between the two falls, 6.0 and 5.4.
 
 - **Running past** (`tests/test_events_costs.gd`): running through a row costs more than walking
   through it, for every row but the crash of two cars. A row crosses where its mean emission on the
-  line passes 29.6 a second at a fall of 6.0, and 27.6 at 5.1. The loose dog's is 28.8, and its
-  row's comment says so: 39 "is the loudest this field gets before that flips". **T3 takes its peak
-  from 39 to 37**, at which the mean is 27.3 and the cost through the middle 67.6 (69.3 today).
-- **The cyclist's pass** (the same suite): pinned at 16.0 points, within 0.1. At 5.1 it is 17.8.
-  **T3 takes his peak from 18 to about 16.8**, which gives 16.0 again.
+  line passes 29.6 a second at a fall of 6.0, and 28.3 at 5.4. The loose dog's is 28.8, and its
+  row's comment says so: 39 "is the loudest this field gets before that flips". **T3 takes its peak from 39 to 38**, the most at which its mean stays under the line (38.3).
+- **The cyclist's pass** (the same suite): pinned at 16.0 points, within 0.1. At 5.4 it is 17.2. **T3 takes his peak from 18 to about 17.2**, which gives 16.0 again.
 
-So 5.1 has 0.1 points of room over the poster crews and 0.6 px under the food cart's lane. **A
+So 5.4 has 0.4 points of room over the poster crews and 1.1 px under the food cart's lane. **A
 measured value of 5.0 or less re-sets those two rows in the same pull request or is not taken.**
 
 ### 4.3 What is kept, and what ties it
@@ -464,9 +752,9 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 | A pursuit's 30 s and its speeds; the two seconds of `AHEAD_LEAD_DISTANCE` (184 px); the telegraph of every row 4.4 keeps | a person's time to react, and a pursuer between her walk and her run |
 | `OUT_OF_SIGHT` (420), the crowd's box (800), the events' stream (900 and 260), a guard's farthest stand (14 tiles) and the ring he moves in (3), how far ahead her way is drawn (10 tiles) | the screen, which shows people at their size: 640 by 360 px at the same zoom |
 | How far back she walks before the hint to turn round (6 tiles, "two seconds of walking"), how much nearer a target must be for the arrow to leave its own (4 tiles), the neighbor's walk home in seconds and its band of 8 tiles | a time at a person's pace |
-| The courts (`CityGenerator.COURTYARD_SIZE_TILES` 4) | the row rule: four rows of building stand north and south of a court in a block of 12 (3.3) |
+| A court inside a block (`CityGenerator.COURTYARD_SIZE_TILES` 4, both ways) | two bays of a front; the 16 tiles under which the escape's planner counts no place to rest (`FinalePlanner._SMALLEST_CALM_AREA`) |
 | Her doorstep (2 by 2 tiles), a monument's footing (2 by 2), an alley (two tiles) | a door's bay; a statue's base; a way for people on foot, 2.6 m at K |
-| The raid's vans, three tiles from her door (`RAID_VAN_OFFSET_TILES`) | a van's length beside a doorstep one bay wide; read again in I against the footprint |
+| The raid's vans, three tiles from her door (`RAID_VAN_OFFSET_TILES`) | a van's length beside a doorstep one bay wide; at a block of 10 both stand inside her block's length (3.4); read again in I against the footprint |
 | The room kept round a checkpoint's door (`CHECKPOINT_EVENT_GAP` 176 px) | the gate's own field (120 px), which 4.4 keeps |
 | The crane's strip over a block (`RoadClosure.CRANE_REACH_TILES` 7) | the width of its tower's picture, a machine's; from the kit's table once it is modelled |
 | The radii of a row that makes no noise, stops short of the far sidewalk, or is sent at her | 4.4 |
@@ -475,14 +763,14 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 ### 4.4 How far noise carries
 
 **The player's word answers whether noise scales: it does** (inbox #2361 in sunny-dolphin).
-**Decided: a noise that already carries across the street carries 4/3 as far, at a pass's cost
-kept; a noise that stops short of the far sidewalk keeps stopping short. That narrows
-their word for 28 of the 42 rows that make noise: the 20 that stop short, and 8 that carry across
-and are kept for a reason of their own (the "Kept" bullet below). So it is asked
+**Decided: a noise that already carries across the street carries 6/5 as far, at a pass's cost
+kept; a noise that stops short of the far sidewalk keeps stopping short. That narrows their word
+for 28 of the 42 rows that make noise: the 20 that stop short, and 8 that carry across and are
+kept for a reason of their own (the "Kept" bullet below). So it is asked
 (`noise-on-longer-blocks`, section 7), and the pull request that changes noise (T3) is not built
 before the answer.**
 
-- **Why the two halves pull apart.** The blocks grow by half and the street she crosses does not:
+- **Why the two halves pull apart.** The blocks grow by a quarter and the street she crosses does not:
   its width is the vehicles' ("the road needs only be so large to fit the footprint of the cars
   next to each other + plus the yellow line", inbox #2336 in amber-lemur). From the middle of her
   sidewalk the middle of the far one is 128 px on a street across, as today. And the far sidewalk
@@ -492,28 +780,24 @@ before the answer.**
   already carries across has no such tie.
 - **The game holds the same line on load.** The way-across bound of 4.2 (112 px) is what a slow
   walker on her sidewalk must stay under, "so that the far column is out of its reach from every
-  line of hers" (its comment in `event_def.gd`). The dog walker at 4/3 has a loud reach of 130 px
-  and is refused.
+  line of hers" (its comment in `event_def.gd`). The dog walker at 6/5 has a loud reach of 117 px and is refused.
 - **Of the catalogue's 63 rows 42 make noise.** 22 of them reach the middle of the far sidewalk
-  today and 20 stop short; at 4/3, 11 of those 20 would reach it (`r2_noise.out.txt` section 3).
+  today and 20 stop short; at 6/5, 8 of those 20 would reach it (the cat's dash, the
+  schoolchildren, the street chase, the two poster crews, the guard at a door and two who give
+  chase).
 - **Scaled**, the 14 rows that sound at a place or along a street and reach the far sidewalk's
   middle today: the man who shouts, the street musician, the leaf blower, the ice cream truck,
   the loudspeaker, the curfew's announcement, the protest, the police patrol, the army column,
-  the unmarked van, the night raid, the fire truck, the firefight, the truck backing in. Outer
-  radius, a leaf blower's core reach and inner radius x4/3; the inner radius is kept where the
-  core ends the day (the firefight, the truck backing in), since that is a body's.
-- **The peak comes down so that a pass costs what it costs today**: about x0.8, set row by row
-  from "The pass" at 20 px in `docs/COSTS.md`. No row changes its role (section 6).
+  the unmarked van, the night raid, the fire truck, the firefight, the truck backing in. Outer radius, a leaf blower's core reach and inner radius x6/5; the inner radius is kept where the core ends the day (the firefight, the truck backing in), as signed, since that is a body's.
+- **The peak comes down so that a pass costs what it costs today**: about x0.87, set row by row
+  from "The pass" at 20 px in `docs/COSTS.md` (0.85 to 0.90 over the 14). **The protest is set
+  first**: at 0.88, where its pass costs today's, its cost through its middle is 48.2 and over the
+  wall line; at 0.87 it is 47.2, 0.8 under the line where it is 1.6 under today, and its pass
+  costs 15.2 where it costs 15.7. No row changes its role (section 6).
 - **The telegraph follows where it is a walk out of the field**:
   `Tuning.required_telegraph_time()` is that distance over her walk, and `EventDef.validate()`
   refuses a row that warns for less. It also stretches the distance for a row that moves and
-  doubles it where the core ends the day (`r4_checks.out.txt` section 3). At 4/3
-  eleven of the 14 owe more than they warn for (what each warns for today in brackets): the street
-  musician 2.10 s (1.7), the leaf blower 2.10 (1.8), the ice cream truck 2.78 (2.2), the curfew's
-  announcement 2.39 (2.0), the police patrol 2.40 (1.97), the unmarked van 4.90 (4.4), the night
-  raid 3.77 (3.0), the protest 3.33 (2.6), the army column 5.72 (4.43), the truck backing in 4.07
-  (3.0) and the firefight 9.01 (6.5). The man who shouts owes 2.54 and warns for 2.6, and the
-  loudspeaker 2.39 and 3.0: theirs stand. The fire truck is warned of before it exists and owes a flat second, which
+  doubles it where the core ends the day (`r4_checks.out.txt` section 3). At 6/5 eleven of the 14 owe more than they warn for (what each warns for today in brackets): the street musician 1.89 s (1.7), the leaf blower 1.89 (1.8), the ice cream truck 2.50 (2.2), the curfew's announcement 2.15 (2.0), the police patrol 2.16 (1.97), the unmarked van 4.41 (4.4), the night raid 3.39 (3.0), the protest 3.00 (2.6), the army column 5.15 (4.43), the truck backing in 3.57 (3.0) and the firefight 7.93 (6.5). The man who shouts owes 2.29 and warns for 2.6, and the loudspeaker 2.15 and 3.0: theirs stand. The fire truck is warned of before it exists and owes a flat second, which
   stands.
 - **Kept**: a noise that stops short of the far sidewalk (the dog walker 105 px, the
   schoolchildren 120, the poster crew 110, the cyclist 90 and the rest), because crossing the
@@ -521,29 +805,26 @@ before the answer.**
   chases, the robber), tied to the screen and a person's reaction; day 14's explosion, a scene of
   its own; every row that makes no noise. Two of the kept, the loose dog and the cyclist, keep
   their reach and lose a little of their peak, for the two lines of 4.2.
-- **Measured effect** (arithmetic on a standing disc, a pulsing row at its mean,
-  `r2_noise.out.txt` section 4; the cost table is the measurement): the man who shouts covers 95%
-  of a period (94% today, 71% with his radius kept), the street musician 86% (85%, 64%). A pass
-  at 20 px costs 13.7 points past the man who shouts (14.5 today) and 11.4 past the musician
-  (12.1). With the radii kept and the fall alone moved they cost 18.6 and 15.8.
-- **What it costs: the far sidewalk gets dearer.** Past the man who shouts it costs 6.1 points
-  where it costs 1.2 (4.5 with his radius kept, since the slower fall is most of it); past the
-  musician 3.4 where the bar falls by 1.5 today. The curfew's announcement, a wall that does not
-  pulse, rises most: 53 where it is 33. T3 prints this column for every scaled row beside today's.
+- **Measured effect** (arithmetic on a standing disc, a pulsing row at its mean; the cost table is
+  the measurement): the man who shouts covers 95% of a period (94% today, 80% with his radius
+  kept), the street musician 86% (85%, 72%). A pass at 20 px costs 14.2 points past the man who
+  shouts (14.5 today) and 11.8 past the musician (12.1). With the radii kept and the fall alone
+  moved they cost 17.2 and 14.6.
+- **What it costs: the far sidewalk gets dearer.** Past the man who shouts it costs 4.8 points
+  where it costs 1.2 (3.4 with his radius kept, since the slower fall is most of it); past the
+  musician 2.0 where the bar falls by 1.5 today. The curfew's announcement, a wall that does not
+  pulse, rises most: 47 where it is 33. T3 prints this column for every scaled row beside today's.
 - **Placement** is measured with it (`tests/probes/placement_rows.gd`, main and branch): a wider
   field is refused more ground by a route's junctions, a calm area's inside and a region's doors
-  (`MastSites` reads the loudspeaker's own reach, and all six masts must still find a place). A
-  beat of 12 tiles (384 px one way) is longer than the scaled loud reach of the man who shouts
-  (242 px), as today's 256 is than his 183; whether his places still pass the rule that a beat
+  (`MastSites` reads the loudspeaker's own reach, and all six masts must still find a place). A beat of 10 tiles (320 px one way) is longer than the scaled loud reach of the man who shouts (218 px), as today's 256 is than his 183; whether his places still pass the rule that a beat
   leaves her an opening (`PacingOpeningRule`) is part of that measurement.
 - **A street running up**: the two silent vans and the playground stop short of its far sidewalk
   (160 px) and cost nothing either way; the loose dog is sent at her. The truck backing in stands
   on no other kind of street: its field's place is 176 px from the far sidewalk's middle on the wide
-  road, its reach 175 today and 233 scaled, so scaled it still carries across. Nothing is lost
+  road, its reach 175 today and 210 scaled, so scaled it still carries across. Nothing is lost
   there.
-- **A parked vehicle's field** keeps its point and its place, as the signed plan's 4.2 has it;
-  its radii are this section's (the ice cream truck, the truck backing in and the night raid's
-  vans are scaled, the silent vans have nothing to scale).
+- **A parked vehicle's field** keeps its point, the vehicle's own middle, which 3.4 moves 16 px
+  toward the house on both kinds of street; its radii are this section's.
 - **Weighed and not offered**: a field stretched along its street, longer along the block and no
   wider across it, would keep both of the player's words for every row. A field has no street at
   a junction, on a square or in a park, where the protest, the street musician and the
@@ -555,12 +836,12 @@ before the answer.**
 
 ### 4.5 Where each is measured
 
-- **B2** (the generator on a fixture of 12): the cuts, the plaza at 6, the apartment court at 14,
-  the walk to a park at 40, over the generator's seeds; `j2` ran with the last three at main's 4,
-  10 and 30.
+- **B2** (the generator on a fixture of 10): the cuts with the rows beside a court from its
+  block, the plaza at 4, the apartment court at 12, the walk to a park at 36, over the generator's
+  seeds; `t5` ran them on main's streets of six.
 - **G, the flip**: the calm multiplier and the beats, since its own tests need them; the lights at
   a wave of two and three; what a day places (`tests/probes/placement_cells.gd`,
-  `placement_rows.gd`), as signed. G sets the multiplier to 15, the calm rate of 6.30 a second at
+  `placement_rows.gd`), as signed. G sets the multiplier to 17, the calm rate of 7.14 a second at
   the unmoved street rate.
 - **T1**: the clock, the sleep meter's rate on a street, and the calm multiplier re-set for the
   same calm rate. Measured by the walked days (`tests/probes/m184_route_timing.gd`, days 6 to 14,
@@ -581,18 +862,18 @@ data layer.
 
 | | Mechanism | Files it changes | Waits on | She sees after it |
 |---|---|---|---|---|
-| **0** | the sheet of section 10 | its evidence folder | nothing | nothing in play |
+| **0** | the sheet of section 10; it is made, and the player's decision came from it | its evidence folder | nothing | nothing in play |
 | **A to F** | as signed | as signed | as signed | as signed |
-| **B2** | **every lot holds a floor and a roof**: the cuts of 3.3 over the one number, the front yard's own kind, and the plaza, the apartment court and the park's distance of 4.2 answered from the lattice the generator is handed. `MIN_BUILDING_ROWS` stays 2 until G: at 2 and a block of 8 every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`); tested at 4 on the fixture of 12 | `src/city/city_generator.gd`, `city_map.gd`, `block_layout.gd`; `tests/test_generator.gd`, `test_home_block.gd`, `test_blocks.gd` | B | nothing |
+| **B2** | **every lot holds a floor and a roof**: the cuts of 3.3 over the one number, the rows beside a court from its block, the least rows asked of the lot by the cut, the join and the validation, the front yard's own kind, and the apartment court and the park's distance of 4.2 answered from the lattice the generator is handed. `MIN_BUILDING_ROWS` stays 2 until G: at 2 and a block of 8 every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`); tested at 4 on the fixture of 10 | `src/city/city_generator.gd`, `city_map.gd`, `block_layout.gd`; `tests/test_generator.gd`, `test_home_block.gd`, `test_blocks.gd` | B | nothing |
 | **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it | `src/city/building.gd`, `building_facade.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`, `roof_shadows.gd`; `src/events/simulation/event_instance.gd`, `views/fire_look.gd`, `views/building_fire.gd`, `views/spread_look.gd`, `views/event_pictures.gd`; `src/routes/road_closure.gd` | A | nothing |
-| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 12, the least rows 4; with them the calm multiplier 15 and the beats of 12, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B2, the player's answer to `sidewalk-two-or-three-tiles` on the sheet of 0 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
+| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4; with them the calm multiplier 17 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B2 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G | a day as long as its walks ask |
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
-| **I, J, K** | as signed, with the rule of 3.4 in I | as signed | as signed | as signed |
+| **I, J, K** | as signed, with the rule of 3.4 in I: every parked vehicle's footprint in the middle of its sidewalk, the four rows' pin to the curb taken off and the seal's pin read again, the repair van's site behind it on both kinds of street as a solid piece of its body, the one tile at a junction withheld from it, the checks "in the middle" and "a corner stays open" in the suite | as signed | as signed | as signed, and no van at a curb |
 | **T4** | **a length along the city covers the periods it covers today**: the routes, the patrol car's reach on the night of the raid, the hints' search for a crossing | `src/events/data/event_catalogue.gd`, `parts/route_spec.gd`, `src/resistance/happenings.gd`, `src/player/hints/nearest_crossing.gd` | G | a patrol that covers its blocks |
 | **T3** | **noise**: the bar's fall, the reaches, peaks and telegraphs of 4.4, and the two peaks of 4.2 | `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `docs/COSTS.md` | K, T2, T4, the player's answer to `noise-on-longer-blocks` | noise that fills a block as it does today |
-| **M1 to M4** | **the kit, a family each**: M1 the script, the camera, the table (`CityKit`) and the fronts with their doors, shops, states, fire escapes, posters and front yards; M2 the ground; M3 roofs, towers and their outlines; M4 furniture and the one-of-a-kind buildings. Four building pull requests; each family is shown on the one gathering pull request with every part beside today's, where the player decides one by one (**illustrated-png**) | a direct PNG family under `art/illustrated/` and its evidence folder; nothing in `src/` but the generated table | 0; M2 to M4 after M1 | nothing in play |
+| **M1 to M4** | **the kit, a family each**: M1 the script, the camera, the table (`CityKit`) and the fronts with their doors, shops, states, fire escapes, posters and front yards; M2 the ground; M3 roofs, a roof of one row among them for the houses north and south of a court, towers and their outlines, its sheet showing the tower at 113 px and a roof of two rows both bare and with a chimney and a skylight (3.5); M4 furniture and the one-of-a-kind buildings. Four building pull requests; each family is shown on the one gathering pull request with every part beside today's, where the player decides one by one (**illustrated-png**) | a direct PNG family under `art/illustrated/` and its evidence folder; nothing in `src/` but the generated table | 0; M2 to M4 after M1 | nothing in play |
 | **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts, her building and its front yards | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), the fire's views | L, G, M1 and the player's yes to it | doors she fits, shops of two bays |
 | **O** | the ground drawn from M2: sidewalk, curb, road, crossings, alleys | `src/city/ground_tiles.gd` and its tiles | G, M2 | the streets' ground at K |
 | **P** | roof things from M3, placed by their foot's cells, shadows from the table's outlines; the building's one tile kept | `src/city/building.gd` (`_roof_layout()`), `roof_drawer.gd`, `roof_shadows.gd`; `roof_silhouettes.gd` goes | N, M3 | the towers and their shadows |
@@ -615,13 +896,19 @@ data layer.
   - T4 waits only on G. It moves up where I, J or K is waiting for a model.
 - **No release is cut from G until T3, T4 and K are in**: between them the city is large and its
   day is not yet set.
-- **What stays small in between**: the fronts from G to N (floors of 32 px on blocks of 12), and
+- **What stays small in between**: the fronts from G to N (floors of 32 px on blocks of 10), and
   the vehicles from G to H. Each pull request says so.
 - **The sidewalk things** follow K in velvet-magpie's entry (3.8), and the player's noise pass and
   the camera follow as signed.
-- **The camera is asked for nothing** and is handed these facts: a screen shows 1.05 by 0.62
-  periods at a block of 12, and its lead is the number that `Tuning.OUT_OF_SIGHT` and nine readers
-  rest on (`p10`). The flip does not wait for it.
+- **The camera is asked for one rule, measured to the thumbs** (3.9), and is handed these facts:
+  a screen shows 1.18 by 0.70 periods at a block of 10; its lead is the number that
+  `Tuning.OUT_OF_SIGHT` and nine readers rest on (`p10`); a street running across stays 192 px and
+  one running up becomes 224. The flip does not wait for it.
+- **The controls follow this entry, and the camera is judged after them**: the rings' new place
+  (the entry bouncy-penguin) after the city's scale; the camera in the game (the second item of
+  the entry leafy-moose) judged with the rings there; then the check on the lower sidewalk (the
+  entry quiet-beaver). The camera's design, that entry's first item, waits on nothing here. Today
+  the entry leafy-moose waits only on the streets, so its second item gains this wait (3.9).
 - **Changing the block's size after the flip** costs a save and the recipes again; before it, one
   constant and the fixture's runs.
 
@@ -629,16 +916,23 @@ data layer.
 
 Each is a relation a test holds on both lattices, not a setting restated:
 
-- no building lot is under four rows deep, and a front yard is no building (the generator's
-  suite, over its seeds);
+- no building lot is under four rows deep, or under three beside a court inside a block, and a
+  front yard is no building (the generator's suite, over its seeds);
+- over the generator's seeds on the fixture a city has a court inside a block, and the escape's
+  planner counts every one it has: a rule that can only be kept by making no court, or none that
+  is a place, is caught;
 - until the flip every seed's city is what it is today (the fingerprints of
   `tests/probes/no_one_tile_buildings.gd`, B2);
 - a calm zone is not filled by one walk across it, and a block and a zone cost about the same a
   walk (`tests/test_generator.gd`, already there);
 - a whole day of street alone stays under a full meter (`tests/test_meters.gd`, already there);
-- a parked vehicle that blocks leaves no gap of 28 px on either side of it, on both kinds of
-  street, and no outcome of the rule turns when the curb's line moves by a pixel
-  (`tests/test_sidewalk_is_shut.gd`);
+- a vehicle parked on a sidewalk has the middle of its footprint on its sidewalk's middle line, on
+  both kinds of street, whatever its picture's size, and leaves the same gap, under 28 px, on both
+  sides (`tests/test_sidewalk_is_shut.gd`, the check "in the middle" of 3.4);
+- no parked vehicle, its work site counted in, leaves under 28 px of a junction's corner of 64
+  (the same suite, the check "a corner stays open"). If I finds that a vehicle other than the
+  repair van fails it, that is the signed plan's own fork (its 4.2), and it goes to the player
+  with the numbers;
 - a pacing beat reaches a junction or a side route from every tile it can start on;
 - **no row of the catalogue changes its role (`EventScheduler.role_for()`) between main and T3**:
   the dog walker and the protest stay friction, the leaf blower stays a wall
@@ -646,7 +940,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
   moved to keep a row on its side. It is set by the dog walker under it and the leaf blower over
   it, and is re-derived only if the measured cost table moves one of those two across it, as the
   **balance** skill asks of a rate that moves (`references/route-costs.md`); at the start values
-  they stand at 44.7 and 54.8, and it stays 48;
+  they stand at 44.1 and 54.3, and it stays 48;
 - **no row's loud reach crosses the far lane's 32 px or the way across's 112 px between main and
   T3, and no row's peak crosses the fall** (4.2);
 - running through a row costs more than walking through it for every row but the crash, and the
@@ -654,57 +948,24 @@ Each is a relation a test holds on both lattices, not a setting restated:
   the suite's list of exceptions (4.2);
 - every scaled row's telegraph covers its walk out of its field (`EventDef.validate()`, on load),
   and the events' stream (`Tuning.EVENT_STREAM_RADIUS`, 900 px) stays wider than the widest
-  forward reach (the fire truck's, 731 px);
+  forward reach (the fire truck's, 658 px);
 - a roof part's picture stays inside its lot, and its foot's cells are the ones the layout
   reserved;
 - every front's reader gets bays and floors from `FrontGrid`, and none multiplies a tile itself;
-- no reader of a street's width holds a number of its own (A's check).
+- no reader of a street's width holds a number of its own (A's check);
+- on the lower sidewalk of a street running across, her sidewalk is above the thumbs' tips while
+  she walks along it: not this plan's check; the entry quiet-beaver writes it, with the bounds of
+  3.9 and one number of its own, the thumb's reach over its ring.
 
 ## 7. For the player
 
-Two questions. The first blocks the flip, since changing the sidewalk after it drops saved runs
-again. The second blocks one pull request, since its pick builds less than their word. Both were
-searched in the playtests and the records before they were written (sidewalk, tile, three, wide,
-margin; noise, reach, the other side of the street), and each Context carries the closest of the
-player's words found.
+One question. It blocks one pull request, since its pick builds less than their word. It was
+searched in the playtests and the records before it was written (noise, reach, the other side of
+the street), and its Context carries the closest of the player's words found.
 
-### sidewalk-two-or-three-tiles
-
-- **Question:** does the sidewalk stay two tiles wide, the width a real-size van shuts, or become
-  three as in your sketch? (blocks the step that changes the streets and blocks in the game;
-  nothing before it waits)
-- **Context:**
-  - **The picture** shows both on the same corner, with a delivery van and her beside it.
-  - **Your sketch:** "although we could change the relative size of tiles. sidewalk and road
-    become three tiles and everything scales so that the relative size stays the same"
-    (inbox #2348 in woolly-elk). You then chose the city drawn bigger round the people. The other
-    choice on offer, which you did not take, was the finer grid with three tiles a sidewalk.
-    Neither says how wide the sidewalk is in the bigger city.
-  - **Your rule:** "for a van to block the sidewalk it will need to block the whole sidewalk.
-    plus a tiny margin that is not enough to walk past? that's kind of the size of sidewalk we
-    need to aim for" (inbox #2336 in amber-lemur).
-  - **Your yes** to the street plan with sidewalks as wide as today: "I like the plan. let's see
-    it" (inbox #2336 in amber-lemur), said before the city's scale came up.
-  - **They pull apart** because the vans and she keep their sizes: a van covers 32 px of the
-    sidewalk's depth on a street running across the screen, and she needs 28 to pass.
-  - **Option 1, two tiles (64 px, as today).** A parked van shuts its sidewalk on every street.
-    Both sidewalks stay on the screen as she walks along. The houses grow to twice their height
-    and the sidewalk does not, so a street looks narrower between its houses than today.
-  - **Option 2, three tiles (96 px).** The sidewalk grows with the houses. A van in its middle
-    leaves 32 px on each side on a street running across, so she walks past it there and it no
-    longer blocks. A street running across is 256 px of the screen's 360, and almost a third of
-    the other sidewalk is off the screen unless the camera moves toward the street's middle.
-    Seeing both sides in full is what you called the main test.
-  - **Option 3, two and a half tiles (80 px).** A van still shuts it, 24 px on each side. The
-    curb falls in the middle of a tile, which the walking grid, the lanes and the route search
-    each need a rule for. It is not on the picture.
-  - **The road is not asked:** you said two cars and the yellow line, no margin.
-  - **Changing it later** costs the new city's measurements again; after the streets have
-    changed in the game it also drops saved runs once more.
-  - **My pick:** option 1. It keeps your rule about the van, and the houses, shops and blocks
-    still grow round the people.
-  - **You:** 
-  - **Me:** 
+**Answered: `sidewalk-two-or-three-tiles`.** Two tiles on both kinds of street, with the block 10
+tiles long and every parked vehicle in the middle of its sidewalk
+(inbox #2369 in spotted-lark). Sections 2, 3.3, 3.4 and 4 carry it.
 
 ### noise-on-longer-blocks
 
@@ -714,30 +975,30 @@ player's words found.
   - **Your words:** "well timings and noise etc need to be scaled, too"
     (inbox #2361 in sunny-dolphin). And earlier: "all obstacles should be routable around by eg
     crossing to the other side of the street" (PLAYTEST-69).
-  - **They pull apart** because the blocks grow by half and the street she crosses does not: its
-    width comes from the vehicles. A noise that carries a third further reaches the other
+  - **They pull apart** because the blocks grow by a quarter and the street she crosses does not:
+    its width comes from the vehicles. A noise that carries a fifth further reaches the other
     sidewalk more often.
   - **Today** 42 things in the game make noise. 22 are heard in the middle of the other sidewalk
     (the man who shouts on his beat, the street musician, the man with the leaf blower, the
     loudspeakers on their masts, the fire truck). 20 are not (the man walking his dog on her
     sidewalk, the schoolchildren who run down it, the crew pasting posters, the cyclist).
-  - **Option 1, what carries across the street today carries a third further; everything else
+  - **Option 1, what carries across the street today carries a fifth further; everything else
     keeps its reach.** That is what stops short of the other sidewalk, and also what runs at her
-    or chases her, the pigeons and the last day's explosion. The man who shouts fills as much
-    of a block as today, and walking past him costs about what it does today (13.7 points of
-    the bar's 100, where it is 14.5). The man walking his dog is still passed for free from the
-    other sidewalk. Passing the man who shouts from there costs about 6 points where it costs 1.
-    What keeps its reach costs a little more to pass, about 2 points for the man walking his dog,
+    or chases her, the pigeons and the last day's explosion. The man who shouts fills as much of a
+    block as today, and walking past him costs about what it does today (14.2 points of the bar's
+    100, where it is 14.5). The man walking his dog is still passed for free from the other
+    sidewalk. Passing the man who shouts from there costs about 5 points where it costs 1. What
+    keeps its reach costs a little more to pass, about 1.5 points for the man walking his dog,
     because the bar falls more slowly on the longer blocks.
-  - **Option 2, every noise carries a third further.** For 11 more things, the man walking his
-    dog among them, the other sidewalk is no longer out of earshot, and the game's own check
-    that it is out of a slow walker's reach has to go for him.
+  - **Option 2, every noise carries a fifth further.** For 8 more things, the schoolchildren and
+    the crew pasting posters among them, the other sidewalk is no longer out of earshot. The man
+    walking his dog stays just short of it, but the game's own check that the other sidewalk is
+    out of a slow walker's reach has to go for him.
   - **Option 3, no noise carries further.** Only the quiet between two noises grows. A block has
-    more silent sidewalk than today, and each pass costs about 3 to 7 points more, because
-    the bar falls more slowly on the longer blocks: the man who shouts 18.6 where he costs 14.5, a
-    police car on patrol 9.3 where it costs 5.7, the unmarked van 10.3 where it costs 5.4. The
-    protest, where a resistance task sends her, is made a little quieter so that it stays on her
-    routes.
+    more silent sidewalk than today, and each pass costs about 2 to 5 points more, because the bar
+    falls more slowly on the longer blocks: the man who shouts 17.2 where he costs 14.5, a police
+    car on patrol 8.1 where it costs 5.7, the unmarked van 8.6 where it costs 5.4. The protest,
+    where a resistance task sends her, is made a little quieter so that it stays on her routes.
   - **Changing it later** costs one table of numbers and its measurement; no city and no save
     changes.
   - **My pick:** option 1. It scales noise as you asked wherever crossing the street is not what
@@ -745,23 +1006,86 @@ player's words found.
   - **You:** 
   - **Me:** 
 
-**Told with the first sheet, not asked** (each is built on the pick, shown as planned, and theirs
-to overturn on sight; an alternative is shown on the kit sheet named, before anything is built on
-it):
+**Told, not asked.** One list, in the words the player is told it in. Each item is built on the
+pick and is theirs to overturn on sight. It begins with what the picture of four blocks shows and
+the game does not, since they judged the block by that picture (`8-four-blocks.png` of the first
+sheet's folder, put together by hand).
 
-- the block is 12 tiles, their one and a half (two tiles to three) applied to the block of 8, a
-  reading; the sheet shows whole screens at 10, 12 and 16, and the flip is not built before they
-  have seen it;
-- a building casts the one tile of shadow they asked for; the towers cast their own outlines
-  (shadows by height on M3's sheet);
-- the water tower is about half its true size, 128 px (beside 160 on M3's sheet);
-- a door's opening is 54 px with its leaf at 48; a walker reads smaller at it than the parents,
-  as beside them today;
-- a street tree is a newly planted one, and trees stay as rare as they are (a tree of 5 m on M4's
-  sheet);
-- the two pieces beside her door become walled front yards, which reads "no building shall be
-  only one tile high" as kept, since a yard is no building;
-- the day's clock and the meters' rates move with the city, by what the walked days measure.
+*What your picture of four blocks shows and the game will not:*
+
+1. **The court.** The picture shows a pocket six tiles wide and two deep, open to the street. In
+   the game a court stays what it is today: four tiles by four, closed in by one building on all
+   four sides, in one color, with one archway a tile wide into it. The parts of that building
+   north and south of the court have one floor and a roof one row deep.
+2. **The low roofs.** The picture puts a chimney or a skylight on every roof. In the game a roof
+   one or two rows deep stays bare, as today: nearly four roofs in ten of the homes and shops, and
+   the roof of her own house. The sheet of the roofs' parts shows a low roof both ways, bare and
+   with a chimney and a skylight, and you pick.
+3. **Shops and homes.** The picture has a bread shop beside an alley and a fruit shop beside a
+   court, in blocks with homes. In the game shops stand in blocks of their own, with a small
+   square of four tiles by four at one corner and no alley; alleys and courts are in blocks of
+   homes. That is as today.
+4. **Parked vehicles.** The picture has six on four blocks. The game has about one on every two
+   blocks.
+5. **Street trees.** The picture has three on four blocks. The game has about one on every four
+   blocks, as rare as today.
+6. **The ice cream truck.** Somebody stands at its window in the picture. In the game nobody
+   does.
+
+*What the game has as the picture shows it:* her house (three floors, five windows wide, the door
+in the middle, a walled front yard on each side of it), the alley between two houses, the water
+tower on a house of two floors, every parked vehicle in the middle of its sidewalk, and two houses
+in six with one floor.
+
+*What follows from blocks of 10 tiles and from the middle:*
+
+7. **Every parked vehicle stands in the middle of its sidewalk**, measured by the ground it
+   stands on and not by its picture, on every street, and each one blocks its sidewalk: 15 to
+   17 px are left on each side on a street running across and 5 to 9 on one running up, and she
+   needs 28. Its noise comes from the middle too.
+8. **The repair van's open hole**, with its frame and cones, stands behind the van and not beside
+   it, and she cannot walk over it. The repair van is never placed on the first tile after a
+   junction with its back to it, since van and hole together would shut the corner and with it
+   the sidewalk of the crossing street.
+9. **The truck that backs into a building** is not moved by the middle rule. Its own question
+   stands (`backing-truck-across`).
+10. **An alley that runs across a block lies in the block's middle**, always; today it lies
+    nearer one street or the other, by the roll.
+11. **About three houses in ten have one floor** (29% of the lots; a fifth at blocks of 12):
+    those on both sides of an alley that runs across, north and south of a court, and beside the
+    shops' small square.
+12. **The water tower**, one section shorter as you asked (113 px tall), fits only on houses of
+    two floors that fill their block's depth: half of the roofs that carry anything, where blocks of 12 give it nine in ten. A house of three floors on a block of 10 has no roof deep enough.
+13. **The city is 194 by 182 tiles**, about a fifth wider and a seventh taller than today's. The
+    walks, the day's clock, the two meters' rates, the crowd and the lights move with it, each
+    measured when its step is built.
+14. **Your thumbs on the lower sidewalk.** With the controls where they are and the camera as it
+    is, your thumbs cover about 8 of her sidewalk's 64 px when she walks along its middle and up
+    to about 26 when she walks by the curb. It is the strip against the houses, in the two outer
+    stretches of the screen, never near her, and it is so today; the bigger city does not change
+    it. Moving the controls 80 px lower on the screen of 720, which is the open offer of the
+    entry bouncy-penguin (the controls lower on the screen), ends it wherever she walks on her
+    sidewalk. The new camera is judged after that. Moving the camera toward the middle of the
+    street, which you asked for, puts her sidewalk under your thumbs on the lower sidewalk and is
+    done there only as far as the lower controls leave room.
+
+*What stands from the first pictures:*
+
+15. A building casts the one tile of shadow you asked for; the towers cast their own outlines
+    (shadows by height are shown on the sheet of the roofs' parts).
+16. A door's opening is 54 px tall with its leaf at 48; a walker of the crowd reads smaller at it
+    than the parents, as beside them today.
+17. A street tree is a newly planted one (a tree of 5 m is shown on the sheet of the street's
+    furniture).
+18. The two pieces beside her door are walled front yards, which reads "no building shall be only
+    one tile high" as kept, since a yard is no building.
+
+**And one question only they can answer**, `noise-on-longer-blocks`, above.
+
+**For the session, not part of this plan:** the player asked on 2026-09-05 "inner court yards
+should have two entrances" (PLAYTEST-24 1). A court has one archway, and no entry, record or line
+of the code answers those words. It is a rule about routes, it makes a court a way through, and B2
+rewrites the very cut; it is not put into this plan and needs an entry of its own, after B2.
 
 ## 8. The probes of this plan
 
@@ -775,6 +1099,20 @@ it):
 | `probes-opus-r2/r2_noise.py` | what a field costs when its radii are kept, stretched, or scaled with its peak, at a fall of 6.0, 5.1 and 4.5; which rows change side of the wall line; which rows that make noise reach the far sidewalk | `r2_noise.out.txt` |
 | `probes-fable-r3/r3_checks.py` | the fall alone against the wall line; every emitting row's loud reach against the far lane and the way across, kept and scaled; the peaks between the falls; the telegraph each scaled row owes | `r3_checks.out.txt` |
 | `probes-opus-r4/r4_checks.py` | running against walking through every row, and the cyclist's pinned pass, at a fall of 6.0 and 5.1; the telegraph each scaled row owes with a moving field's stretch and the double of a deadly core; each one's forward reach | `r4_checks.out.txt` |
+| `probes-amendment/t1_city_at_10.gd` | at a block of 10, over 40 seeds: cities made and how far the search goes, lots under four rows by the block's purpose, her block's lots, courts and plazas by size, where an alley across is cut, her door to the nearest calm ground, beats of 8, 10 and 12, shade at one tile, street trees, lots by depth and width | `t0_block10_plan_rule_as_signed.out.txt` (the row rule as signed), `t1_block10_court_from_the_lot.out.txt` (a court two rows deep), `t1_block10_start_values.out.txt` (the same with the apartment court at 12 and the park at 36 tiles) |
+| `probes-amendment/t1_rows_rule_at_10.patch` | the cut with a court two rows deep, which is not this plan's court (3.3), as a patch to the generator; kept as the record of what was tried | read by the two runs beside it |
+| the generator's, the home block's and the blocks' suites on that tree | which sentences of today's tests the block of 10 and that cut change | `t4_suites_block10.out.txt` |
+| `probes-amendment/t2_numbers_at_10.py` | the factors; the calm zone's and the day's relations at each set of rates; the lights; the lengths written in tiles; the crowd's box and the cars a lane holds; every footprint in the middle of a sidewalk of 64 px; the tower against the roofs of a block of 10 and of 12; the screen, the rings and the two sidewalks | `t2_numbers_at_10.out.txt` |
+| `probes-amendment/t3_noise_at_10.py` | the plan's three noise probes in one, at any radius factor, peak factor, fall and period | `t3_noise_at_10.out.txt` (6/5, 0.87, 5.4, 528 px), `t3_noise_at_12_check.out.txt` (the plan's own values, which give its printed figures) |
+| `probes-amendment/t5_court_shapes.gd` | `t1_city_at_10.gd` with what a court inside a block is to the game: the calm areas a city has, how many the escape's planner counts, the parks each of its two ways out passes, and how far from a chalk mark in a court's archway the robber can stand | `t5_court_4x4_rows3.out.txt` (the court of this plan), `t5_court_4x2_rows4.out.txt` and `t5_court_6x2_rows4.out.txt` (courts two rows deep), `t5_today_block8.out.txt` (main's generator at a block of 8) |
+| `probes-amendment/t5_court_shapes.patch` | the row rule with the court's rows from its block and the least rows asked of the lot, as a patch to the generator | read by the runs beside it |
+| `probes-amendment/t6_court_and_thumbs.py` | arithmetic: a court by its shape; the lower sidewalk against the rings and the thumbs; the repair van's site at a junction's corner; the start values of section 4 worked out a second time | `t6_court_and_thumbs.out.txt` |
+| `t2_numbers_at_10.py` over the lots of the city with square courts | the tower against its roofs | `t2_numbers_with_square_courts.out.txt` |
+| the three suites with the square court | which sentences of today's tests change | `t7_suites_court_4x4.out.txt` |
+
+Where a section of this plan now gives a number for a block of 10, the
+probes of `probes-amendment/` are its source; the other folders' outputs for a block of 12 stand
+as the record of what was measured there.
 
 Each folder's `README.md` says how its probes were run. `j1_numbers.out.txt` section 2 still
 prints the first draft's figures for noise (a pass taken as the cost through the middle, and rows
@@ -783,11 +1121,14 @@ counted whether or not they make noise); section 4.4 rests on the three later pr
 
 ## 9. Not measured
 
-- **Streets of seven tiles**: every Godot probe ran on main's streets of six; the lattice of
-  seven and six exists as a fixture only after A.
-- **The row rule with the plaza at 6, the apartment court at 14 and the park at 40 tiles**: `j2`
-  ran with main's 4, 10 and 30. B2 measures them. That the rule at 2 leaves every city as it is
-  has not been run either; the fingerprints are B2's check.
+- **Streets of seven tiles**: every Godot probe ran on main's streets of six, at a block of 10 as
+  at 12; the lattice of seven and six exists as a fixture only after A. On it the apartment mass
+  is 27 tiles wide and 26 deep where the probes had 26 by 26.
+- **The row rule at 2 on today's block**: that it leaves every city as it is, with the rows
+  beside a court from its block, has not been run; the fingerprints are B2's check. The plaza at 6
+  was not run at a block of 10.
+- **A roof of one row at K, and a court between two houses of three rows**: nothing has looked at
+  either. M3's sheet is where the roof is seen.
 - **Noise**: section 4.4's figures are arithmetic on the cost table over a standing disc, a
   pulsing row at its mean. No pass was walked, no day was placed, and no thought of the hints was
   read with the scaled rows. T3 measures them.
@@ -795,20 +1136,27 @@ counted whether or not they make noise); section 4.4 rests on the three later pr
 - **What a day places** on the new lattice, and the traffic: at G and H, as signed.
 - **Nothing of the kit is rendered.** The sizes of the door, the tower and the tree are measured
   as boxes against the people's pictures; the first sheet is where they are seen.
-- **The walked days** are five finished days on two seeds, not the nine days on three of the
-  probe they copy; they ran on main's generator at a block of 12 without the row rule and with no
+- **The walked days** are five finished days on two seeds at a block of 8 and of 12, not the nine days on three of the probe they copy; none is walked at a block of 10. They ran on main's generator at a block of 12 without the row rule and with no
   rate moved, and under `--invincible`, which freezes the bar. They say how long a day's walks
   are, not whether she wins it.
+- **The middle rule in the game**: the free room of 3.4 is arithmetic on the signed footprints.
+  The riot van's and the moving van's are measured at their installs, as signed. The repair van's
+  site is taken as 32 px along its sidewalk; I measures it at its install, and what every parked
+  vehicle leaves of a junction's corner. How many repair vans stand with their back to a junction
+  was not counted: 26 in 84 days stand beside one.
+- **The camera's numbers** of 3.9 are arithmetic on the controls' and the camera's settings; no
+  frame was taken. A thumb's reach of 12 px over its ring is an estimate from a picture, not a
+  look on a phone.
+- **Shade by height** at a block of 10.
 
 ## 10. The first step
 
-**One sheet of four pictures. Its mechanism: the scale of the city is seen before it is built.**
-It is drawing, which the model table gives to Opus. No game code and no file under `art/`. It goes
-to the player in a pull request of evidence,
-`docs/evidence/sandy-penguin-the-corner-at-peoples-scale-<date>/`: `corner.py` (Blender, no
-window), `sheet.py` (the composer), the sheet, its README with the commands. The question
-`sidewalk-two-or-three-tiles` goes on the board with it; `noise-on-longer-blocks` needs no picture
-and goes up at once.
+**The sheet is made, and the player decided from it**: sidewalks of two tiles, blocks of 10, the
+vehicle in the middle (inbox #2369 in spotted-lark), and the tower one section shorter
+(inbox #2368 in spotted-lark). What follows is the record of what it was asked to show. The
+pictures made for the decision since (both vans in the middle, the shorter tower, the lower
+sidewalk with the thumbs drawn in, four blocks of 10) are in the sheet's folder; nothing waits on
+them.
 
 **Starts from**: `probes-fable/p4_kit_corner.py` of this plan's evidence (the camera 40 degrees
 down, the vehicles' four tones, a front that fills its lot, paving that repeats), copied into the
@@ -845,9 +1193,7 @@ and color, plain in detail.
 
 **What it decides**: the sidewalk, by the player's answer; by their eye the scale, the block and
 the door. **What it shows as planned, with the alternative on a kit sheet**: the tower at 128 and
-160 (M3), the shadow by height (M3), the tree of 5 m (M4), her front yards (M1). A to F, B2 and L
-do not wait for it: none of them depends on an answer, and the fixture they are tested on takes
-its block and its sidewalk as numbers. The flip waits for it, and so does M1.
+160 (M3), the shadow by height (M3), the tree of 5 m (M4), her front yards (M1). A to F, B2 and L do not wait for it. The flip waits on no answer of the player's; M1 starts from the sheet as it is.
 
 ## 11. What this replaces in the signed plan
 
@@ -859,26 +1205,32 @@ signed plan's own text carries that correction.**
 
 | The signed plan | Here |
 |---|---|
-| Section 1, "The map is 172 by 160 tiles" | 216 by 204 tiles: 11 blocks of 12 with streets of 7 across the map and of 6 down it. A junction box stays 7 by 6 |
+| Section 1, "The map is 172 by 160 tiles" | 194 by 182 tiles: 11 blocks of 10 with streets of 7 across the map and of 6 down it. A junction box stays 7 by 6 |
 | Section 1, "No noise number moves"; section 2's row "no noise number moves; section 7 lists what the noise pass will touch"; section 7, "Noise: nothing moves." | section 4 here, after the player's later word (inbox #2361 in sunny-dolphin): the bar's fall and 14 rows' reaches move in T3. The signed section 7's list for the player's noise pass stands |
 | Section 1, "Eleven pull requests, A to K" | A to K stand; this plan adds 0, B2, L, T1 to T4, M1 to M4, N, O, P, R1 and R2 (section 5). Saved runs are still dropped once, at G |
-| Section 2's row "The sidewalk a van blocks whole: Sidewalk 64 everywhere" | stands as the pick; it is asked on the first sheet (`sidewalk-two-or-three-tiles`), and G waits for the answer |
-| Section 3.1, "`BLOCK_SIZE` 8" and "the period per axis (15 tiles across the map, 14 down it)" | 12 from G on; 19 and 18 |
-| Section 3.3, "The lights' cycle is built along the main road (a block and a street running across, 448 px) and does not move" | the stretch is 576 px, so the cycle follows to 21.9 s from 17.1; G measures it at a wave of two blocks and of three (4.2) |
-| Section 3.5, "4.7 for a block and its street on a street running across (6.8 today), 6.3 on one running up" | a period is longer, so by the same arithmetic a lane holds 5.9 and 8.1 real-size cars; "the car count is not changed" stands, and H measures |
+| Section 2's row "The sidewalk a van blocks whole: Sidewalk 64 everywhere" | stands, and is the player's decision (inbox #2369 in spotted-lark) |
+| Section 3.1, "`BLOCK_SIZE` 8" and "the period per axis (15 tiles across the map, 14 down it)" | 10 from G on; 17 and 16 |
+| Section 3.3, "The lights' cycle is built along the main road (a block and a street running across, 448 px) and does not move" | the stretch is 512 px, so the cycle follows to 19.5 s from 17.1; G measures it at a wave of two blocks and of three (4.2) |
+| Section 3.5, "4.7 for a block and its street on a street running across (6.8 today), 6.3 on one running up" | a period is longer, so by the same arithmetic a lane holds 5.3 and 7.2 real-size cars; "the car count is not changed" stands, and H measures |
 | Section 4.2, "The field keeps its shape (a point) and its radii" | the shape and the place stand; the radii of the ice cream truck, the truck backing in and the night raid's vans are T3's (4.4) |
-| Section 1, "at the curb where that leaves under 28 to the house, otherwise in the middle of the sidewalk" | at the curb when that leaves 20 px or less, otherwise centered (3.4) |
-| Section 3.1, third rule, `Tuning.EVENT_DRAW_AHEAD` "keeps today's value" | it follows the lattice, one period, the longer of the two: 608 px from G (4.2) |
+| Section 4.2, "carries its field 16 px with it, and 9 px on one running up (its middle 25.1 from the curb, 16 today)" | 16 px on both kinds of street: its middle is 32 px from the road's line (3.4) |
+| Section 4.2, "A parked vehicle on the tile beside a junction stands where it is placed ... every row is offered and chooses the tiles it does today" | stands for every row but the repair van, which is not offered the tile beside a junction at its back (3.4) |
+| Section 1, "at the curb where that leaves under 28 to the house, otherwise in the middle of the sidewalk" | in the middle of the sidewalk, always, by the footprint (3.4) |
+| Section 3.1, third rule, `Tuning.EVENT_DRAW_AHEAD` "keeps today's value" | it follows the lattice, one period, the longer of the two: 544 px from G (4.2) |
 | Section 9, Events, "no field moves" | stands for A to K; T3 moves 14 rows' fields and their warnings (4.4) |
-| Section 5.1, rule 1, "if that leaves under 28 to the house, otherwise in the middle" | at the curb when that leaves 20 px or less, otherwise centered (3.4) |
-| Section 5.2, the rows "Riot van" and "Moving van" on a street running across, "by its measure (5.3)" | centered if under 44 px deep as seen (3.4) |
-| Section 5.3, "A footprint up to 36 deep as seen on a street running across ... is centered there; a wider one stands at the curb" | one under 44 deep is centered (3.4) |
-| Section 5.4, the suite | one check added: no outcome turns when the curb's line moves by a pixel |
+| Section 5.1, rule 1, "if that leaves under 28 to the house, otherwise in the middle" | a vehicle parked on a sidewalk stands with the middle of its footprint on the sidewalk's middle line (3.4). Rules 2 and 3 stand |
+| Section 5.2, the column "After, street up" of the rows "Delivery van and truck", "Ice cream truck", "Riot van" and "Moving van" | centered: 6.9 / 6.9, 7.3 / 7.3, and by their measure for the two measured at their install |
+| Section 5.2, the row "Repair van with its hole", and the paragraph under the table, "beside the van on a street running across and behind it on one running up ... the van stands at the curb" | the van centered on both, 15.9 / 15.9 and 6.9 / 6.9, its work site behind it on both, centered too; the site is a solid piece of the body, and the row is offered no tile where the two shut a junction's corner (3.4) |
+| Section 5.2, the rows "Riot van" and "Moving van" on a street running across, "by its measure (5.3)" | centered (3.4) |
+| Section 5.3, "A footprint up to 36 deep as seen on a street running across ... is centered there; a wider one stands at the curb" | every footprint is centered; the installs measure the two footprints and the suite prints what each leaves |
+| Section 5.4, the suite | two checks added: "in the middle" (3.4), the footprint's middle on the sidewalk's middle line, equal gaps, the same for a picture of any size; and "a corner stays open" (section 6) |
 | Section 8, row B | stands; B2 follows it with the cuts of 3.3 |
-| Section 8, row G | stands, and carries the block of 12, the least rows of 4, the calm multiplier and the beats (section 5) |
-| Section 8, row I | stands, with the rule of 3.4 |
-| Section 9, "No building one tile high" | no lot under four rows deep from G on (3.3, section 6) |
+| Section 8, row G | stands, and carries the block of 10, the least rows of 4, the calm multiplier and the beats (section 5) |
+| Section 8, row I, "the curb-or-middle rule" | the middle rule of 3.4; "#2316 needs its render with the hole behind" stands, and that render serves both kinds of street |
+| Section 9, "No building one tile high" | no lot under four rows deep from G on, three beside a court inside a block (3.3, section 6) |
 | Section 13, "Whether a seed's lots are the same after the flip" | they are not, since the blocks change; until the flip they are, and B2 holds it |
+| Section 10, "Nothing." | one rule, measured to the thumbs, and three facts (3.9, section 5) |
+| Section 11, the told list, "a van that stands in the middle of its sidewalk makes its noise from there (I)" | stands, and holds for every parked vehicle on both kinds of street |
 | Section 11, `backing-truck-across`, option 2, "It stands on half the streets it does today" | as signed that was wrong, and the signed plan is corrected: the truck stands only on streets running up the screen, since its row asks for a wall to its east or west (`RowGround._wants_this_side()`, for `AGAINST_THE_BUILDING`). Option 2 keeps none of its places. The same holds wherever that plan gives the truck a street running across, which it never stands on: 4.2 (the field's exception, the nearest approach of 38.7), 5.2 (its row), section 11 (71 px shown, 7 inside the front) and the told list (7 px before she touches its side). Its figures on a street running up stand: 110 px long, 47 inside the front, its core reaching 16 px past its side |
 
 ## 12. Still disagreed
@@ -886,12 +1238,24 @@ signed plan's own text carries that correction.**
 Nothing. The points open after round 2 were settled in rounds 3 and 4 (`discussion/r3-fable.md`,
 `discussion/r4-opus.md`):
 
-- how far noise carries: what carries across the street today carries 4/3 as far, what stops short
-  keeps stopping short, and the player is asked (4.4, section 7);
+- how far noise carries: what carries across the street today carries 6/5 as far, what stops short keeps stopping short, and the player is asked (4.4, section 7);
 - the bar's fall moves only with the noise, with every row's role held (4.2, section 6);
 - the door's leaf has its head at 48 px (3.6);
-- the sidewalk question's wording, and the flip waiting for its answer (section 7);
+- the sidewalk question, answered by the player, and the flip waiting on no answer (section 7);
 - the first sheet is four pictures, and the steps are cut one mechanism each with their files
   (sections 5 and 10);
 - the order inside the vehicles' line after the flip: the crowd's cars at real size first, the
   noise last (section 5).
+
+Nothing is left disagreed for a block of 10 either. Its round settled:
+
+- the court inside a block: it stays 4 by 4, and the houses north and south of it are three rows
+  deep (3.3). A court two rows deep is under the 16 tiles the escape's planner counts as a place to
+  rest;
+- the repair van's site: a solid piece of its body, and no van on the tile where the two shut a
+  junction's corner (3.4);
+- the rule for the lower sidewalk: measured to the thumbs, with the lower controls before the new
+  camera is judged (3.9);
+- the start values of section 4, each worked out by both sides (4.2);
+- one told list, which begins with what the picture of four blocks shows that the game does not
+  (section 7).

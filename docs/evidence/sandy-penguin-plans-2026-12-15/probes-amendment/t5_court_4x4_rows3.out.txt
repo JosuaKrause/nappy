@@ -1,0 +1,28 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T5 lattice: BLOCK_SIZE 10 STREET_WIDTH 6 CITY_BLOCKS (11, 11) map (182, 182) tiles, period 16 tiles; MIN_BUILDING_ROWS 4; court 4, apartment court 12, plaza 4, park at least 36 tiles off
+T5 seeds that make a city themselves: 40 of 40; cities found near a seed: 40 of 40; seeds tried in all 40, the farthest city 0 seeds on
+T5   a lot under the least rows on a raw seed: 3 rows, COURTYARD, 163 times
+T5 her block: block (10, 10), doorstep (2, 2) at (4, 8) in it; lots (wide x deep at offset): 10x8 at (0, 0)
+T5 courts (wide x deep): 12x12, 39 times
+T5 courts (wide x deep): 4x4, 67 times
+T5 cities with a one-block court: 35 of 40; one-block courts in all 67
+T5 calm areas a city: [7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 11]
+T5 of them the escape's planner counts: [7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 11]; one-block courts among them 67 of 67; ways with under three parks 0, ways that cannot be walked 0, of 80
+T5 a mark in a one-block court's archway to the court's farthest tile, px: [115, 115, 115, 115, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 172, 202, 202, 202, 202, 202, 202, 202, 202, 202, 202, 202, 202, 233, 233, 233, 233, 233]
+T5 plazas (wide x deep): 4x4, 320 times
+T5 an alley across a block: 4 rows from the north edge of a lot 10 deep, 499 times
+T5 her door to the nearest calm ground, tiles walked: median 50, least 44, most 66
+T5 a beat of 8 tiles from a sidewalk tile of a street, each way (8 seeds): 163280 beats, 136996 pass a junction box or a side route (83.9%)
+T5 a beat of 10 tiles from a sidewalk tile of a street, each way (8 seeds): 163280 beats, 163280 pass a junction box or a side route (100.0%)
+T5 a beat of 12 tiles from a sidewalk tile of a street, each way (8 seeds): 163280 beats, 163280 pass a junction box or a side route (100.0%)
+T5 ground in the made cities, tiles: { "sidewalk": 512380, "road": 296468, "alley": 19600 }
+T5 shade, one tile: sidewalk 15.7%, road 0.1%, alley 45.0% of its tiles
+T5 street trees planted in a city: median 28, least 24, most 32
+T5 lots 6226, depth x width : count  3x3:15 3x4:14 3x5:24 3x6:39 3x7:12 3x8:22 3x9:8 3x10:29 4x1:16 4x2:39 4x3:24 4x4:39 4x5:16 4x6:433 4x7:1 4x8:1 4x10:968 4x11:3 4x14:3 4x15:2 4x17:1 4x18:1 4x26:20 5x1:7 5x2:11 5x3:8 5x4:15 5x5:5 5x6:1 5x8:3 5x9:1 5x10:2 5x12:5 6x1:3 6x2:118 6x3:2 6x4:3 6x6:1 6x8:4 6x9:2 6x10:316 6x11:2 6x12:5 6x14:2 6x16:1 6x17:1 6x26:8 8x8:1 8x9:1 8x10:40 8x11:1 8x14:1 8x16:1 8x17:1 8x26:9 10x2:327 10x4:340 10x6:327 10x7:2 10x8:1 10x9:1 10x10:2771 10x12:1 10x13:1 10x16:1 10x17:1 10x18:2 10x26:75 12x1:2 12x2:7 12x3:3 12x4:5 12x5:6 12x6:7 12x8:5 12x9:5 12x10:6 12x11:5 12x12:2 12x13:5 26x10:7
+T5 lots of homes and shops, depth x width : count  3x3:15 3x4:14 3x5:24 3x6:39 3x7:12 3x8:22 3x9:8 3x10:29 4x1:16 4x2:39 4x3:24 4x4:39 4x5:16 4x6:418 4x7:1 4x8:1 4x10:870 4x11:3 4x14:3 4x15:2 4x17:1 4x18:1 4x26:20 5x1:7 5x2:11 5x3:8 5x4:15 5x5:5 5x6:1 5x8:3 5x9:1 5x10:2 5x12:5 6x1:3 6x2:103 6x3:2 6x4:3 6x6:1 6x8:4 6x9:2 6x10:316 6x11:2 6x12:5 6x14:2 6x16:1 6x17:1 6x26:8 8x8:1 8x9:1 8x10:40 8x11:1 8x14:1 8x16:1 8x17:1 8x26:9 10x2:282 10x4:304 10x6:282 10x7:2 10x8:1 10x9:1 10x10:2590 10x12:1 10x13:1 10x16:1 10x17:1 10x18:2 10x26:22 12x1:2 12x2:7 12x3:3 12x4:5 12x5:6 12x6:7 12x8:5 12x9:5 12x10:6 12x11:5 12x12:2 12x13:5
+-- t5_court_shapes.gd                     90464 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/t5_court_shapes.gd. Not a green build.
