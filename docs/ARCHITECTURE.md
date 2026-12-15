@@ -883,7 +883,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
   illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
-  illustrated/long-shadows/  the shadows the modelled people and cars cast, rendered from the same models
+  illustrated/long-shadows/  the shadows the crowd's people and cars, the policeman and the police car cast, rendered from the same models
   illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
