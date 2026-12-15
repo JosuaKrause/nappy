@@ -21,6 +21,9 @@ one other form. This flags, as `file:line: label`:
 
 A number that is both a numbered heading and a numbered statement in its file (`## Finding 3` and a
 `3.` list item) means the heading; the check only asks that the number exists, so it accepts either.
+A findings table counts too: the number in the first cell of each data row of a table whose header row
+starts with `#` is a statement, while a table under any other header (measurements) and a table in a
+fenced block hold none.
 
 Where it reads: CLAUDE.md and `.claude/skills/**/*.md` fully; `docs/decisions/`, `docs/todo/` and
 `docs/review/` for resolution only, so the link and path bullets above do not apply there (the entries name
@@ -92,6 +95,9 @@ INBOX_IN = re.compile(rf"\binbox (#\d+(?:(?:, and |, | and )#\d+)*) in ({NAME})\
 NOTE_HEADING = re.compile(r"^##[ \t]+#(\d+)\b", re.MULTILINE)
 NUMBER_HEADING = re.compile(r"^#{2,3}[ \t]+(?:Finding |Statement )?(\d+)\b(?![-/])", re.MULTILINE)
 NUMBER_ITEM = re.compile(r"^ {0,3}(\d+)\. ", re.MULTILINE)
+TABLE_ROW = re.compile(r"^\|[ \t]*(\d+)[ \t]*\|")
+TABLE_HEAD = re.compile(r"^\|[ \t]*#[ \t]*\|")
+TABLE_RULE = re.compile(r"^\|[ \t]*:?-+:?[ \t]*\|")
 ALLOW = re.compile(r"<!--[^>]*lint-allow[^>]*-->")
 
 
@@ -108,9 +114,26 @@ class Cited:
         self.path = path
         self.notes = set(NOTE_HEADING.findall(text))
         self.numbers = set(NUMBER_HEADING.findall(text)) | set(NUMBER_ITEM.findall(text))
+        self.numbers |= table_numbers(text)
 
     def several(self) -> bool:
         return len(self.notes) >= 2 or len(self.numbers) >= 2
+
+
+def table_numbers(text: str) -> set[str]:
+    """The first-cell numbers of the data rows of every table whose header row starts with `#`, outside fences."""
+    found: set[str] = set()
+    state = "none"  # "head" after a `#` header row, "rows" inside its data rows
+    for line in FENCE.sub(blank, text).split("\n"):
+        if state == "head" and TABLE_RULE.match(line):
+            state = "rows"
+        elif state == "rows" and TABLE_ROW.match(line):
+            found.add(TABLE_ROW.match(line).group(1))  # type: ignore[union-attr]
+        elif TABLE_HEAD.match(line):
+            state = "head"
+        else:
+            state = "none"  # a line outside a `#` table, or another table's header
+    return found
 
 
 def names(root: Path) -> dict[str, list[Path]]:
