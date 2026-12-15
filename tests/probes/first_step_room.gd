@@ -3,8 +3,7 @@ extends RefCounted
 ## so a change to the room `EventFootprints.footprint_of()` keeps for that first step can be counted:
 ## who starts further out on open ground and by how much, and on the streets of real cities who
 ## finds no place, starts where they did, further out or comes another way. Not a suite: it prints
-## rather than asserts. Run by name before and after a change and compare the `FS ` lines
-##:
+## rather than asserts. Run by name before and after a change and compare the `FS ` lines:
 ##
 ##     tools/test.sh probes/first_step_room.gd > before.txt
 ##     grep '^FS ' before.txt > before.fs     (and the same for after)
