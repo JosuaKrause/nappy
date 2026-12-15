@@ -95,7 +95,8 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	var any := false
 	var figures := EventPictures.modelled(row.picture())
 	for figure in figures:
-		box = figure.box() if not any else box.merge(figure.box())
+		var his := wherever_he_stands(row, figure.box())
+		box = his if not any else box.merge(his)
 		any = true
 	for picture in EventPictures.family_sources(row.picture()):
 		var size := EventPictures.native_size(picture)
@@ -116,7 +117,7 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	elif trail > 0.0:
 		box = box.merge(Rect2(-trail, -8.0, trail * 2.0, 8.0))
 	for figure in figures:
-		box = box.merge(figure.shadow_box().grow(trail))
+		box = box.merge(wherever_he_stands(row, figure.shadow_box()).grow(trail))
 	# Room for the bob and the rim of the picture, and for the step it takes on the tick it is made, before
 	# it is first drawn (`EventManager`'s own step), which is shorter than the two together and is what the
 	# long shadow needs of it. The danger caret's rectangle below is merged in after this and has no room
@@ -127,6 +128,25 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 				EventPictures.largest_mark_rect().grow_individual(0.0, EventPictures.BOB_HEIGHT,
 						0.0, 0.0)))
 	return box
+
+## `box`, of somebody `row` draws from a model (`EventPictures.modelled()`), at every place he is drawn at from
+## the row's own: on it, for a man who is the event; beside the hut, for a checkpoint's guard, whichever way its
+## doorway is (`hut_guard_beside()`); and for a roadblock's also at each of its posts, whichever way the band lies
+## (`guard_post_offset()`).
+static func wherever_he_stands(row: EventDef, box: Rect2) -> Rect2:
+	match row.picture():
+		EventDef.Look.CHECKPOINT_HUT:
+			return _moved(box, hut_guard_beside(Vector2i.DOWN)).merge(_moved(box, hut_guard_beside(Vector2i.RIGHT)))
+		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
+			var all := box
+			for vertical: bool in [false, true]:
+				for side: int in [-1, 1]:
+					all = all.merge(_moved(box, guard_post_offset(vertical, side)))
+			return all
+	return box
+
+static func _moved(box: Rect2, by: Vector2) -> Rect2:
+	return Rect2(box.position + by, box.size)
 
 ## The furthest below its own node a row's picture is ever drawn: a car's body reach, pointed
 ## straight down the screen, and its look's largest canvas margin (`EventLook.body_anchor()`); zero

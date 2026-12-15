@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_copy_of_its_picture_puts_no_shadow_down(t)
 	await _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t)
 	await _test_the_far_guard_walks_off_over_his_shadow(t)
+	await _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t)
 
 ## An atlas with the pages an event is drawn from held, or null while one is not wanted.
 func _atlas() -> AtlasLibrary:
@@ -188,8 +189,8 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 
 ## **What a look draws on nodes of its own keeps its shadow in play** (`SpreadLook.Slice`,
 ## `RoadblockLook.PostedGuard`): the slices of a barrier, a café, a protest and a roadblock fill the ground
-## under them, and each of the two guards posted at a roadblock casts his own to the shadow node
-## of his own node, on the shadows' layer.
+## under them, and each of the two guards posted at a roadblock casts the long one rendered of him to the
+## shadow node of his own node, on the shadows' layer.
 func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner) -> void:
 	var atlas := _atlas()
 	for id: String in ["barricade", "cafe_tables", "protest", "roadblock"]:
@@ -202,7 +203,7 @@ func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner
 		for sibling in instance.get_parent().get_children():
 			if sibling is RoadblockLook.PostedGuard:
 				var shadow := DrawnEvent.drawer_of(instance).shadow_of(sibling) as RecordingGroundShadow
-				under_guards += shadow.shown().size() if shadow != null else 0
+				under_guards += shadow.pictures() if shadow != null and shadow.shown().is_empty() else 0
 		t.check(under_slices > 0, "'%s' has its shadow under its slices" % id)
 		t.check(id != "roadblock" or under_guards == 2,
 				"and each guard posted at it has his (%d)" % under_guards)
@@ -233,8 +234,32 @@ func _test_the_far_guard_walks_off_over_his_shadow(t: TestRunner) -> void:
 	var shadow: RecordingGroundShadow = null
 	if walking.size() == 1:
 		shadow = DrawnEvent.drawer_of(roadblock).shadow_of(walking[0]["canvas"]) as RecordingGroundShadow
-	t.check(shadow != null and shadow.shown().size() == 1, "over his own shadow")
+	t.check(shadow != null and shadow.pictures() == 1 and shadow.shown().is_empty(), "over his own long shadow")
+	t.check(roadblock.shadow_outlines(Vector2.ZERO).size() == 3,
+			"and the debug view traces it, his partner's and the barrier's (%d)"
+			% roadblock.shadow_outlines(Vector2.ZERO).size())
 	roadblock.free()
+	atlas.release(&"events")
+
+## **A checkpoint's guard casts the long shadow rendered of him from his own feet**, beside the hut, whose
+## own oval stays under it; an alley's door has him alone, and he casts his from its middle.
+func _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t: TestRunner) -> void:
+	var atlas := _atlas()
+	for id: String in ["checkpoint_hut", "checkpoint_post"]:
+		var door := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
+		var shadow := _shadow_of(door)
+		var feet := door.its_guards_feet() - door.global_position
+		var his := ModelledFigure.guard().shadow_box()
+		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_stand_south"
+				and shadow.pictures() == 1 and shadow.picture_box() == Rect2(his.position + feet, his.size),
+				"'%s': the guard's long shadow starts at his feet (%s)" % [id, feet])
+		t.check(shadow != null and shadow.shown().size() == (1 if id == "checkpoint_hut" else 0),
+				"'%s': with the hut's own under it and nothing else" % id)
+		door.raise_its_guards_hand(true)
+		await DrawnEvent.frames(t)
+		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_alert_south",
+				"'%s': his hand raised, his shadow's is too" % id)
+		door.free()
 	atlas.release(&"events")
 
 ## The picture `instance` stands in on its own canvas.

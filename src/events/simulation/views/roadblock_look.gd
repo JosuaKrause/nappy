@@ -7,12 +7,16 @@ extends SpreadLook
 ## when the look is made, and asked everything that changes about the guards.
 var _barrier_post: EventBarrierPost
 
+## The guard, who stands at every post of it and sets off from it, drawn from his model.
+var _guard: ModelledFigure
+
 ## Handed, as its event is set up, what every look is handed and the barrier post its guards stand
 ## at, none for a row with no post (`EventBehaviours.compose()` makes it first).
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
 		skip_draw: bool, drawn_view: DrawnView, barrier_post: EventBarrierPost) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_barrier_post = barrier_post
+	_guard = EventPictures.modelled(look.picture())[0]
 
 ## Overrides SpreadLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -34,8 +38,8 @@ func _drawn_heading() -> Vector2:
 ## is which of them is moving.
 ##
 ## - **Cold, or hunting but not yet noticed** (`is_waiting()`), one man stands at his post for
-##   every side its look's `guard_sides()` names (PLAYTEST-135 3), in the
-##   `guard_standing_*` family, each clear of the barrier's picture and facing out from it
+##   every side its look's `guard_sides()` names (PLAYTEST-135 3), standing, clear of the
+##   barrier's picture and facing out from it
 ##   (`guard_post_offset()`). `[-1, 1]` (both sides) is every row's own default — a cold roadblock
 ##   posts two, drawings with no field, no body and no cost of their own — except the region wall's
 ##   own road body, which `SealPlanner.place_hard_on()` builds with the array emptied: see
@@ -44,10 +48,9 @@ func _drawn_heading() -> Vector2:
 ##   other — the event's own node *is* him: it steps out to his post and `EventPursuit` walks it at
 ##   her (`EventBarrierPost.leave_the_body()`). The barrier he left is drawn back at
 ##   `body_position()`, where its collision body is pinned (`PursuitSpec.leaves_its_body_standing()`), and the
-##   other guard still stands at his post beside it. `guard_alert_*`, hand raised, while he stands
-##   at that post for his notice (`_chaser_pictures()`), and `guard_lunging_*` once he is actually
-##   giving chase — each read from his own travel heading through `_draw_eight_view()`, so he turns
-##   to face where he is going rather than only mirroring east/west (PLAYTEST-128 1).
+##   other guard still stands at his post beside it. His hand is raised while he stands at that post
+##   for his notice, and then he runs, reaches for her and leaves as anybody who comes after her does
+##   (`_chasers_pose()`), turning to face where he is going (PLAYTEST-128 1).
 ##
 ## So the street he abandoned stays visibly and physically shut behind him, and what she has to get
 ## away from is a man rather than a band of concrete.
@@ -57,11 +60,8 @@ func _drawn_heading() -> Vector2:
 ## the band at his own (`PostedGuard`), and the band's segments each at its own slice's feet
 ## (`Slice`).
 func _draw_roadblock(canvas: CanvasItem) -> void:
-	# **The barrier never rides the chaser's stride** (azure-koala #601). `draw()` lifts the whole
-	# canvas by `current_bob()` for anything that pursues or leaves, and the band and the posted
-	# guard are furniture of the street rather than part of the man who walked out of it. On the
-	# screen they are nodes of their own (`PostedGuard`, `Slice`), standing at the body; the
-	# halo ring's canvas has no such node and draws them back down by the lift.
+	# The band and the posted guards are furniture of the street rather than part of the man who walked
+	# out of it: on the screen they are nodes of their own (`PostedGuard`, `Slice`), standing at the body.
 	if canvas == event and _band != null:
 		_draw_the_chaser(canvas)
 		return
@@ -87,25 +87,45 @@ func draw_the_band(canvas: CanvasItem, band_at: Vector2) -> void:
 	for side: int in _barrier_post.sides_still_posted():
 		_draw_posted_guard(canvas, band_at + _guard_post(side), side)
 
-## The man who set off, drawn on the event's own node, which walks with him.
-func _draw_the_chaser(canvas: CanvasItem) -> void:
-	if _barrier_post == null or _barrier_post.chaser_side() == 0 \
-			or event.is_only_its_barrier():
-		return
-	# His own small shadow — not the band's — so `_draw_eight_view()` below is asked not to draw
-	# one of its own; see that function's own doc comment.
-	_draw_shadow(canvas, Vector2.ZERO, EventPictures.GUARD_SHADOW_RADIUS)
-	_draw_eight_view(_chaser_pictures(), event.facing_now(), canvas, false, {}, false)
+## Whether one of its guards has set off and is drawn on the event's own node.
+func _has_a_chaser() -> bool:
+	return _barrier_post != null and _barrier_post.chaser_side() != 0 and not event.is_only_its_barrier()
 
-## The hunting roadblock's guard who set off, by stage: his alert, hand raised, while he stands at
-## his post for his notice (`is_standing_for_its_notice()`), his lunge once he gives chase, and his
-## standing picture as he walks away when the chase is over.
-func _chaser_pictures() -> Dictionary:
-	if event.is_standing_for_its_notice():
-		return EventPictures.GUARD_ALERT_BY_VIEW
-	if event.is_telegraphing() or event.is_on_its_way_out():
-		return EventPictures.GUARD_STANDING_BY_VIEW
-	return EventPictures.GUARD_LUNGING_BY_VIEW
+## The man who set off, drawn on the event's own node, which walks with him, each picture of a run of his
+## the ground he has covered.
+func _draw_the_chaser(canvas: CanvasItem) -> void:
+	if not _has_a_chaser():
+		return
+	select_view(event.facing_now())
+	_draw_a_guard(canvas, Vector2.ZERO, _chasers_pose(), _view_sector, event.path_travelled())
+
+## What the guard who set off is doing (`PursuerPose`). His chase over, he leaves at the jog: he goes at the
+## pace he chased her at (`EventDeparture`), which is no walk.
+func _chasers_pose() -> ModelledFigure.Pose:
+	return PursuerPose.of(event, ModelledFigure.Pose.JOGGING)
+
+## None: the legs of whoever sets off carry him, and the barrier stands.
+##
+## Overrides EventLook.current_bob.
+func current_bob() -> float:
+	return 0.0
+
+## Overrides EventLook._step_in_key.
+func _step_in_key() -> int:
+	return _guard.step(_chasers_pose(), event.path_travelled()) if _has_a_chaser() else 0
+
+## One guard on `canvas` with his feet at `at`, in `pose` facing `sector` after `ground` px, and his long
+## shadow, cast to the shadow node of his own node where he stands on one.
+func _draw_a_guard(canvas: CanvasItem, at: Vector2, pose: ModelledFigure.Pose, sector: int,
+		ground: float) -> void:
+	var his := canvas as StandingGuard
+	if his != null and his.shadow != null:
+		his.shadow.begin_cast()
+		_guard.cast_on(his.shadow, pose, sector, ground, at)
+		his.shadow.end_cast()
+	else:
+		_cast_modelled(canvas, _guard, pose, sector, ground, at, EventPictures.GUARD_SHADOW_RADIUS)
+	_draw_modelled(canvas, _guard, pose, sector, ground, at)
 
 ## **The barrier's own node.** A sibling of the event in the world's entity layer standing at
 ## `body_position()`, however far the man who set off has walked from it: where the barrier stands,
@@ -150,8 +170,8 @@ var _band: RoadblockBand
 ## minty-lemur). Every roadblock sends him, on a day as in the escape (inbox #788 in
 ## minty-lemur).
 ##
-## The far guard walking away, drawn standing, facing where he goes, on the stride his partner
-## walks on. Freed when he is gone or with the instance. It holds the look that draws it and the
+## The far guard as he leaves, facing where he goes, at the jog his partner leaves at. Freed when he
+## is gone or with the instance. It holds the look that draws it and the
 ## barrier post it follows by weak references, as a slice holds its look (`SpreadLook.Slice`): with
 ## its event gone it draws nothing and stays where it is.
 class FarGuard extends StandingGuard:
@@ -181,19 +201,15 @@ class FarGuard extends StandingGuard:
 		if look != null:
 			look.draw_the_far_guard(self)
 
-## The far guard as he walks, at his node's origin: his own small shadow on the ground and his
-## standing picture lifted by his own stride, the bob his partner's departure rides on
-## (`current_bob()`). The view sector is put back afterwards, as `_draw_posted_guard()` puts it.
-## What his node asks of the look that made it each time it is drawn.
+## The far guard as he leaves, at his node's origin. He turns by a view of his own (`_far_sector`), since
+## `_view_sector` is his partner's. What his node asks of the look that made it each time it is drawn.
 func draw_the_far_guard(canvas: CanvasItem) -> void:
-	_put_down_a_guards_shadow(canvas, Vector2.ZERO)
-	var kept := _view_sector
-	var bob := -absf(sin(_barrier_post.how_far_the_far_guard_has_walked()
-			* EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
-	_draw_eight_view(EventPictures.GUARD_STANDING_BY_VIEW,
-			_barrier_post.which_way_the_far_guard_walks(), canvas, false, {}, false,
-			Vector2(0.0, bob))
-	_view_sector = kept
+	_far_sector = EightDirection.update(_far_sector, _barrier_post.which_way_the_far_guard_walks())
+	_draw_a_guard(canvas, Vector2.ZERO, ModelledFigure.Pose.JOGGING, _far_sector,
+			_barrier_post.how_far_the_far_guard_has_walked())
+
+## Which of the eight ways the far guard is drawn facing as he leaves.
+var _far_sector := 0
 
 ## The guards stand in the world on their own nodes, as the slices do.
 ##
@@ -322,37 +338,37 @@ func _release_a_posted_guard(side: int) -> void:
 	_posted_offsets.erase(side)
 
 ## Where the band is drawn in the event's local space when it is drawn on the event's own canvas
-## (the halo ring's): back at `body_position()`, and drawn down by the lift `draw()` puts the whole
-## canvas through, so on the screen it stands exactly where its body does on every frame.
+## (the halo ring's): back at `body_position()`, where its body stands on every frame.
 func _roadblock_band_at() -> Vector2:
-	return event.body_position() - event.global_position + Vector2(0.0, -current_bob())
+	return event.body_position() - event.global_position
 
 ## One guard standing his feet at `feet` in `canvas`, posted on `side` of the band, facing out from
-## it. **The view sector is put back afterwards**: `select_view()` advances `_view_sector` with
-## hysteresis for the one heading the event carries — the chaser's, once there is one — and a
-## second figure turned another way must not reset it on every draw.
+## it.
 func _draw_posted_guard(canvas: CanvasItem, feet: Vector2, side: int) -> void:
-	_put_down_a_guards_shadow(canvas, feet)
-	var kept := _view_sector
-	_draw_eight_view(EventPictures.GUARD_STANDING_BY_VIEW,
-			EventFootprints.guard_post_heading(event.runs_vertically(), side), canvas,
-			false, {}, false, feet)
-	_view_sector = kept
+	var sector := EightDirection.nearest(EventFootprints.guard_post_heading(event.runs_vertically(), side))
+	_draw_a_guard(canvas, feet, ModelledFigure.Pose.STANDING, sector, 0.0)
 
 ## The guard posted on `side`, on his own node, at its origin: what his node asks of the look that
 ## made it each time it is drawn.
 func draw_a_posted_guard(canvas: PostedGuard, side: int) -> void:
 	_draw_posted_guard(canvas, Vector2.ZERO, side)
 
-## A guard's own small shadow at `at` in `canvas`: cast to the shadow node his node owns, which is
-## drawn on the shadows' layer, under everybody, and where he has none filled on the canvas
-## (`_draw_shadow()`, which draws nothing on a canvas the event does not stand on).
-func _put_down_a_guards_shadow(canvas: CanvasItem, at: Vector2) -> void:
-	var guard := canvas as StandingGuard
-	if guard != null and guard.shadow != null:
-		guard.shadow.cast(GroundShape.point(EventPictures.GUARD_SHADOW_RADIUS).shadow_ovals(at))
-	else:
-		_draw_shadow(canvas, at, EventPictures.GUARD_SHADOW_RADIUS)
+## The barrier's own, at the place it stands, and what each of its guards casts, wherever he is.
+##
+## Overrides EventLook.shadow_outlines.
+func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	var outlines := _body_shadow_outlines(origin + event.body_position() - event.global_position)
+	if _shadow == null:
+		return outlines
+	outlines.append_array(_shadow.outlines(origin))
+	var guards: Array[StandingGuard] = []
+	guards.assign(_posted.values())
+	if _far_node != null:
+		guards.append(_far_node)
+	for guard in guards:
+		if guard.shadow != null:
+			outlines.append_array(guard.shadow.outlines(origin + guard.position - event.position))
+	return outlines
 
 ## Overrides SpreadLook.build_nodes.
 func build_nodes() -> void:
@@ -417,6 +433,7 @@ func _move_the_far_guard() -> void:
 		if not event.is_inside_tree() or event.get_parent() == null:
 			return
 		_far_node = FarGuard.new(self, _barrier_post)
+		_far_sector = EightDirection.nearest(_barrier_post.which_way_the_far_guard_walks())
 		_far_node.name = "FarGuard"
 		_far_node.shadow = _drawer.shadow_under(_far_node)
 		_far_node.position = at

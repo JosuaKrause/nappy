@@ -5,7 +5,7 @@ extends RefCounted
 ## origin, so what this holds is where each node's origin is and that the picture is drawn on it:
 ## **a posted guard stands at his own feet**, never at the band's middle line, and is drawn at his
 ## node's origin, so whoever walks behind his feet is sorted behind him and whoever walks in front
-## of them in front; where he stands, his field and his chase are
+## of them in front. It also holds what each guard is seen doing, from his post to his leaving; where he stands, his field and his chase are
 ## `tests/test_event_barrier_post.gd`'s and `tests/test_barrier_stays.gd`'s.
 ##
 ## The look is drawn through a recording drawer (`DrawnEvent`) on open ground (a barrier across the
@@ -13,13 +13,17 @@ extends RefCounted
 ## guard beside it on each side), the two ways it lies.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
+const ModelledPictures := preload("res://tests/modelled_pictures.gd")
+const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
 	await _test_each_posted_guard_sorts_at_his_own_feet_across_the_street(t)
 	await _test_each_posted_guard_stands_level_with_the_barrier_along_the_street(t)
 	await _test_each_posted_guard_is_drawn_at_the_origin_of_his_own_node(t)
+	await _test_each_posted_guard_stands_over_the_shadow_of_the_way_he_faces(t)
 	await _test_the_guard_who_sets_off_is_sorted_where_his_post_was(t)
+	await _test_a_guard_runs_reaches_and_leaves_at_the_jog_with_his_partner(t)
 
 func _atlas() -> AtlasLibrary:
 	var atlas := AtlasLibrary.new()
@@ -87,11 +91,33 @@ func _test_each_posted_guard_is_drawn_at_the_origin_of_his_own_node(t: TestRunne
 		for entry in DrawnEvent.shown(instance):
 			if entry["canvas"] is RoadblockLook.PostedGuard and entry["kind"] == &"stand":
 				standing += 1
-				at_origin += 1 if (entry["foot"] as Vector2).is_zero_approx() else 0
+				at_origin += 1 if entry["foot"] == ModelledFigure.guard().foot() else 0
 		var how := "end-on" if vertical else "across"
 		t.check(standing == 2, "%s: each of the two guards is drawn standing (%d)" % [how, standing])
 		t.check(at_origin == standing, "%s: each is drawn with his feet at his node's origin (%d of %d)"
 				% [how, at_origin, standing])
+		instance.free()
+	atlas.release(&"events")
+
+## The guard west of a barrier that lies end-on faces west, so he is his eastern picture mirrored, over the
+## shadow rendered of him facing west.
+func _test_each_posted_guard_stands_over_the_shadow_of_the_way_he_faces(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var wanted := {false: {-1: ["north", "north", false], 1: ["south", "south", false]},
+			true: {-1: ["east", "west", true], 1: ["east", "east", false]}}
+	for vertical: bool in wanted:
+		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("roadblock"), vertical, atlas)
+		var posted := _posted_guards(instance)
+		for side: int in wanted[vertical]:
+			var his: Array = wanted[vertical][side]
+			var drawn := DrawnEvent.shown(instance).filter(func(entry: Dictionary) -> bool:
+					return entry["canvas"] == posted.get(side))
+			var shadow := DrawnEvent.drawer_of(instance).shadow_of(posted.get(side)) as RecordingGroundShadow
+			t.check(drawn.size() == 1 and drawn[0]["picture"] == "illustrated/guard/stand_%s" % his[0]
+					and drawn[0]["mirrored"] == his[2],
+					"side %d, %s: he stands facing out from it (%s)" % [side, "end-on" if vertical else "across", drawn])
+			t.check(shadow != null and shadow.picture() == StringName("illustrated/long-shadows/guard_stand_%s" % his[1]),
+					"over the shadow of him facing %s (%s)" % [his[1], shadow.picture() if shadow != null else &""])
 		instance.free()
 	atlas.release(&"events")
 
@@ -117,3 +143,54 @@ func _test_the_guard_who_sets_off_is_sorted_where_his_post_was(t: TestRunner) ->
 			% str(instance.global_position.distance_to(his_post)))
 	instance.free()
 	atlas.release(&"events")
+
+## **What the guard on her side is seen doing, frame after frame**: his hand raised at his post, running at
+## her, reaching for her only once his event says he is at her, and, shaken off, leaving at the jog, with the
+## guard of the far post leaving at the jog as well.
+func _test_a_guard_runs_reaches_and_leaves_at_the_jog_with_his_partner(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var where := WhereSheIs.nowhere()
+	var row := Shipped.rows().heated(Shipped.rows().by_id("roadblock"), EventDef.HEAT_HUNTS_LEVEL)
+	var instance := DrawnEvent.build(t, row, false, atlas, null, DrawnEvent.AT, Vector2.RIGHT, where)
+	await DrawnEvent.frames(t)
+	where.tell(DrawnEvent.AT + Vector2(0.0, row.notice_within() - 10.0))
+	instance.step(STEP)
+	t.check(await _pose_drawn(t, instance, instance) == ModelledFigure.Pose.ALERT, "his hand is raised at his post")
+	for tick in int((row.pursuit().warns_for() + 0.5) / STEP):
+		instance.step(STEP)
+	t.check(not instance.is_at_her() and await _pose_drawn(t, instance, instance) == ModelledFigure.Pose.RUNNING,
+			"he runs at her, reaching for nothing")
+	where.tell(instance.global_position + Vector2(0.0, row.standoff_reach() - 4.0))
+	instance.step(STEP)
+	t.check(instance.is_at_her() and await _pose_drawn(t, instance, instance) == ModelledFigure.Pose.LUNGING,
+			"and within his lunge of her he reaches")
+	for tick in int(10.0 / STEP):
+		if instance.is_on_its_way_out():
+			break
+		where.tell(instance.global_position + Vector2(0.0, 300.0), Vector2.INF, null, true)
+		instance.step(STEP)
+	where.tell(where.at())
+	await DrawnEvent.frames(t)
+	var far := instance.get_parent().get_children().filter(func(node: Node) -> bool:
+			return node is RoadblockLook.FarGuard)
+	t.check(far.size() == 1
+			and await _pose_drawn(t, instance, far[0] as Node2D) == ModelledFigure.Pose.JOGGING,
+			"shaken off, the guard of the far post jogs away")
+	instance.step(STEP)
+	t.check(instance.is_on_its_way_out()
+			and await _pose_drawn(t, instance, instance) == ModelledFigure.Pose.JOGGING,
+			"and so does he, from his first step")
+	instance.free()
+	atlas.release(&"events")
+
+## The pose of the one picture of the guard `instance`'s look draws on `canvas`, or -1 where it is not one.
+func _pose_drawn(t: TestRunner, instance: EventInstance, canvas: Node2D) -> int:
+	await DrawnEvent.frames(t)
+	var drawn := DrawnEvent.shown(instance).filter(func(entry: Dictionary) -> bool:
+			return entry["canvas"] == canvas and entry["kind"] == &"stand")
+	if drawn.size() != 1:
+		return -1
+	for pose: ModelledFigure.Pose in ModelledFigure.WORDS:
+		if ModelledPictures.of(ModelledFigure.guard(), pose).has(drawn[0]["picture"]):
+			return pose
+	return -1

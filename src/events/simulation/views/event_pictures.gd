@@ -91,9 +91,8 @@ const CLOSING_ROADBLOCK_SEGMENT_VERTICAL := "events/closing_roadblock_segment_ve
 const CLOSING_ROADBLOCK_END := "events/closing_roadblock_end"
 ## The closing roadblock's screen-edge badge: one block of its barrier under the wire.
 const CLOSING_ROADBLOCK_BLOCK := "events/closing_roadblock_block"
-## A hunting roadblock's own shadow once it draws as a guard rather than as the band: person-scale,
-## matching `alley_robbery`'s own `GroundShape.point(9.0)` rather than `def.ground_shape()` — the band's 64px
-## capsule, which is still what the collision body and the cold picture are built from.
+## The disc under a guard of a roadblock where his long shadow cannot be drawn (`--polygon-shadows`): as
+## person-sized as `alley_robbery`'s own `GroundShape.point(9.0)`, and not `def.ground_shape()`, which is the band's.
 const GUARD_SHADOW_RADIUS := 9.0
 
 const BARRICADE_PILE := "events/barricade_pile"
@@ -334,9 +333,10 @@ const LEAF_BLOWER_BY_VIEW_B := {
 }
 
 ## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), nobody for a look drawn by hand in
-## the tables of this file: the policeman, the robber and the guard, who come after her (`PursuerLook`), and the
-## robber running from the policeman in the street chase (`FigureLook._draw_street_chase()`). The first of them
-## stands at the event's own place. They are drawn with no bob, since their legs carry them.
+## the tables of this file: the policeman, the robber and the guard, who come after her (`PursuerLook`), the guard posted at a
+## roadblock (`RoadblockLook`) and at a checkpoint (`CheckpointLook`), and the robber running from the policeman in the street chase
+## (`FigureLook._draw_street_chase()`). The first of them stands at the event's own place, or where
+## `EventFootprints.wherever_he_stands()` says. They are drawn with no bob, since their legs carry them.
 static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 	match look:
 		EventDef.Look.POLICEMAN_GIVING_CHASE:
@@ -346,7 +346,9 @@ static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 		EventDef.Look.STREET_CHASE:
 			return [ModelledFigure.robber(), ModelledFigure.policeman()]
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
-				EventDef.Look.GUARDSMAN_GIVING_CHASE:
+				EventDef.Look.GUARDSMAN_GIVING_CHASE, EventDef.Look.ROADBLOCK, \
+				EventDef.Look.CLOSING_ROADBLOCK, EventDef.Look.CHECKPOINT_HUT, \
+				EventDef.Look.CHECKPOINT_POST:
 			return [ModelledFigure.guard()]
 		_:
 			return []
@@ -370,6 +372,8 @@ static func stands_as(look: EventDef.Look) -> Vector2:
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE:
 			return CHASING_GUARD_STANDS_AS
+		EventDef.Look.CHECKPOINT_POST:
+			return GUARD_STANDS_POSTED_AS
 	var icon := icon_for(look)
 	return Vector2.ZERO if icon.is_empty() else native_size(icon)
 
@@ -383,7 +387,8 @@ const ROBBER_WARNS_AS := Vector2(26.0, 44.0)
 const GUARD_WARNS_AS := Vector2(26.0, 44.0)
 
 ## **The size a guard is taken to fill standing at his post**, in px, on his feet: what keeps him clear of his
-## barrier (`EventFootprints.guard_post_offset()`). A number of its own for the same reason, so that the canvas
+## barrier (`EventFootprints.guard_post_offset()`) and how much of one at an alley's door has to be in view
+## (`stands_as()`). A number of its own for the same reason, so that the canvas
 ## of his pictures does not say where he is posted.
 const GUARD_STANDS_POSTED_AS := Vector2(22.0, 44.0)
 
@@ -395,9 +400,10 @@ const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"
 const ROBBER_AT_HER := "illustrated/robber/lunge_south-east"
 const SENT_ROBBER_AT_HER := "illustrated/robber/lunge_east"
 const ROBBER_RUNNING_AWAY := "illustrated/robber/flee_east_3"
-## The guard's badges (`icon_for()`), one for each who comes after her, reaching for her: the masked man from
-## the front, the one out of a checkpoint's door from the side, the one a task sends from behind and the
-## guardsman from the front diagonal.
+## The guard's badges (`icon_for()`): standing, for the one at an alley's door, and one for each who comes
+## after her, reaching for her: the masked man from the front, the one out of a checkpoint's door from the
+## side, the one a task sends from behind and the guardsman from the front diagonal.
+const GUARD_AT_HIS_POST := "illustrated/guard/stand_south"
 const MASKED_MAN_AT_HER := "illustrated/guard/lunge_south"
 const DOOR_GUARD_AT_HER := "illustrated/guard/lunge_east"
 const SENT_GUARD_AT_HER := "illustrated/guard/lunge_north"
@@ -836,65 +842,6 @@ const HUT_NORTH := "checkpoints/hut_north"
 const HUT_SOUTH := "checkpoints/hut_south"
 const HUT_EAST := "checkpoints/hut_east"
 const HUT_WEST := "checkpoints/hut_west"
-## The stationary picture beside a hut (`checkpoint_hut`) or alone (`checkpoint_post`) — a guard
-## who never turns, since neither row ever moves. The guard who does — a heated `roadblock`'s
-## escort, and `masked_pursuer`, who is only ever drawn lunging — reads
-## `GUARD_STANDING_BY_VIEW`/`GUARD_LUNGING_BY_VIEW` below instead, through
-## `EventLook._draw_eight_view()`.
-const GUARD_STANDING := "checkpoints/guard_standing"
-const GUARD_LUNGING := "checkpoints/guard_lunging"
-## Bound through `EventLook._draw_eight_view()` for the two rows whose guard actually turns as he
-## moves. East-authored, like the person/animal families: `guard_lunging_side.svg`'s own comment —
-## "East-authored oblique views mirror about the feet" — so no `side_faces_west` override. Each
-## view's own ground anchor (standing 22×44, anchor (11, 44); lunging 36×44, anchor (17, 44)) is
-## within a pixel of `Sprites.draw_standing()`'s own bottom-centre assumption, same as every other
-## family bound that way — only the stationary kit's `EventLook._draw_at_anchor()` calls need
-## `GUARD_ANCHOR` below, since those draw through `draw_texture_rect()` directly.
-const GUARD_STANDING_BY_VIEW := {
-	"front": "checkpoints/guard_standing_front",
-	"back": "checkpoints/guard_standing_back",
-	"side": "checkpoints/guard_standing_side",
-	"front_diagonal": "checkpoints/guard_standing_front_diagonal",
-	"back_diagonal": "checkpoints/guard_standing_back_diagonal",
-}
-const GUARD_LUNGING_BY_VIEW := {
-	"front": "checkpoints/guard_lunging_front",
-	"back": "checkpoints/guard_lunging_back",
-	"side": "checkpoints/guard_lunging_side",
-	"front_diagonal": "checkpoints/guard_lunging_front_diagonal",
-	"back_diagonal": "checkpoints/guard_lunging_back_diagonal",
-}
-## **A guard who has noticed her stands square-on with one hand raised, palm out** (inbox #748 in
-## woolly-penguin), held still for his notice: the hunting roadblock's guard at his post, the
-## guardsman a vehicle lets out beside its door (`PursuerLook._masked_pursuer_pictures()`), and — the
-## front view — a checkpoint hut's or post's
-## guard while her crossing of its door's line warns her (`EventInstance.is_its_guard_warning()`).
-## Never the van's guard a task sends or the guardsman a torn poster sends: both arrive already charging. 22×44
-## front and back, 26×44 side and diagonals, bottom-centre anchored like the standing family.
-const GUARD_ALERT_BY_VIEW := {
-	"front": "checkpoints/guard_alert_front",
-	"back": "checkpoints/guard_alert_back",
-	"side": "checkpoints/guard_alert_side",
-	"front_diagonal": "checkpoints/guard_alert_front_diagonal",
-	"back_diagonal": "checkpoints/guard_alert_back_diagonal",
-}
-## **The guardsman with a passer-by in his grip** (`art/checkpoints/guard_gripping_*`), on his lunging
-## canvas: the man a van lets out from day 9 on and in the escape, walking back with the passer-by he took.
-## His `_B` table is a passing stride, since his lunge has none.
-const GUARD_GRIPPING_BY_VIEW := {
-	"front": "checkpoints/guard_gripping_front",
-	"back": "checkpoints/guard_gripping_back",
-	"side": "checkpoints/guard_gripping_side",
-	"front_diagonal": "checkpoints/guard_gripping_front_diagonal",
-	"back_diagonal": "checkpoints/guard_gripping_back_diagonal",
-}
-const GUARD_GRIPPING_BY_VIEW_B := {
-	"front": "checkpoints/guard_gripping_front_b",
-	"back": "checkpoints/guard_gripping_back_b",
-	"side": "checkpoints/guard_gripping_side_b",
-	"front_diagonal": "checkpoints/guard_gripping_front_diagonal_b",
-	"back_diagonal": "checkpoints/guard_gripping_back_diagonal_b",
-}
 ## **The passer-by a man holds** (`art/events/held_passer_by_*`), on an 18x38 canvas, feet at
 ## the bottom-centre: the walker's coat in a `body` layer in its tintable white and greys, which is
 ## drawn multiplied by the taken walker's coat (`EventInstance.held_coat()`) as a walker's is, and an
@@ -999,11 +946,10 @@ const LANE_CRATER_ANCHOR := Vector2(16.0, 16.0)
 ## only in the badge (`LookSpec.is_drawn_in_the_world()`): the explosion goes off out of her sight, and what
 ## she meets on the street afterwards is the crater, `IMPACT_CRATER`.
 const EXPLOSION := "events/explosion"
-## Each asset's own documented ground anchor, read out of the SVG's own comment rather than
-## assumed — neither is `Sprites.draw_standing`'s bottom-centre: the hut's doorway sits a few
+## The hut's own documented ground anchor, read out of the SVG's own comment rather than
+## assumed — it is not `Sprites.draw_standing`'s bottom-centre: the hut's doorway sits a few
 ## pixels short of the canvas's own bottom edge. See `EventLook._draw_at_anchor`.
 const HUT_ANCHOR := Vector2(28.0, 52.0)
-const GUARD_ANCHOR := Vector2(11.0, 44.0)
 
 ## A boom's two posts, as the ground point each of them stands on in its own canvas — the near
 ## post is the `ground anchor` the SVG documents, the far one is the receiving post at the other
@@ -1087,7 +1033,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.CHECKPOINT_HUT: return HUT_SOUTH
 		EventDef.Look.CHECKPOINT_GATE: return BOOM_GATE_NS_LOWERED
-		EventDef.Look.CHECKPOINT_POST: return GUARD_STANDING
+		EventDef.Look.CHECKPOINT_POST: return GUARD_AT_HIS_POST
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
 		EventDef.Look.EXPLOSION: return EXPLOSION
@@ -1441,13 +1387,9 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [POSTER_CREW_SQUARE_BY_VIEW])
 		EventDef.Look.ROADBLOCK:
 			_collect(sources, [ROADBLOCK_SEGMENT, ROADBLOCK_SEGMENT_VERTICAL, ROADBLOCK_END])
-			_collect_views(sources, [GUARD_STANDING_BY_VIEW, GUARD_ALERT_BY_VIEW,
-					GUARD_LUNGING_BY_VIEW])
 		EventDef.Look.CLOSING_ROADBLOCK:
 			_collect(sources, [CLOSING_ROADBLOCK_SEGMENT, CLOSING_ROADBLOCK_SEGMENT_VERTICAL,
 					CLOSING_ROADBLOCK_END])
-			_collect_views(sources, [GUARD_STANDING_BY_VIEW, GUARD_ALERT_BY_VIEW,
-					GUARD_LUNGING_BY_VIEW])
 		EventDef.Look.UNMARKED_VAN:
 			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW])
 		EventDef.Look.RIOT_VAN:
@@ -1488,13 +1430,10 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, REPAIR_VAN_SIDES)
 			_collect(sources, REPAIR_VAN_ENDS)
 		EventDef.Look.CHECKPOINT_HUT:
-			_collect(sources, [HUT_NORTH, HUT_SOUTH, HUT_EAST, HUT_WEST, GUARD_STANDING,
-					GUARD_ALERT_BY_VIEW["front"]])
+			_collect(sources, [HUT_NORTH, HUT_SOUTH, HUT_EAST, HUT_WEST])
 		EventDef.Look.CHECKPOINT_GATE:
 			_collect(sources, [BOOM_GATE_NS_LOWERED, BOOM_GATE_NS_RAISED, BOOM_GATE_EW_LOWERED,
 					BOOM_GATE_EW_RAISED])
-		EventDef.Look.CHECKPOINT_POST:
-			_collect(sources, [GUARD_STANDING, GUARD_ALERT_BY_VIEW["front"]])
 		EventDef.Look.IMPACT_CRATER:
 			_collect(sources, [IMPACT_CRATER])
 		EventDef.Look.LANE_CRATER:
