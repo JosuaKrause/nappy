@@ -1,0 +1,37 @@
+{
+ "the cars' size, today's being 1": 1.9,
+ "streets": {
+  "north-south": {
+   "the road's width": 96.0,
+   "the cars' ground across it, from and to": [
+    -43.8,
+    43.5
+   ],
+   "left at each curb": [
+    4.2,
+    4.5
+   ],
+   "from each driver's body of 6 to the curb": {
+    "red driver": 18.0,
+    "blue driver": 39.0
+   }
+  },
+  "east-west": {
+   "the road's width": 64.0,
+   "the cars' ground across it, from and to": [
+    -28.2,
+    27.9
+   ],
+   "left at each curb": [
+    3.8,
+    4.1
+   ],
+   "from each driver's body of 6 to the curb": {
+    "red driver": 12.0,
+    "blue driver": 14.0
+   }
+  }
+ },
+ "the cars and the road, KiB": 467,
+ "the cars and the road, KiB trimmed": 101
+}
