@@ -36,7 +36,7 @@ Footprint: 19 files, 3.8 MB.
 
 Source revision: today's drawings, the cars, the walker, the mother, the tiles and the scripts these run are the ones at
 `26f9d0cb7e5acc1b55827901db99b793e5d5b656`; the four scripts are the ones beside this file, reachable through
-`refs/pull/PULLNUMBER/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
+`refs/pull/2342/head`. Blender 5.2.5 LTS, with no window. From the repository root, with `$SCRATCH` a fresh folder:
 
 ```sh
 HERE=docs/evidence/brisk-toad-crash-with-people-2026-12-14
