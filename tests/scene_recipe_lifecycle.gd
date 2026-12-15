@@ -69,7 +69,7 @@ func lifecycle(t: TestRunner, prefix: String) -> void:
 		return
 	var stem := "user://scene_recipe_lifecycle_%d" % OS.get_process_id()
 	var later_day_path := stem + "_later_power-station-hall.json"
-	var later_day: Dictionary = SceneRecipe.load_file("res://scene-recipes/power-station-hall.json").data
+	var later_day: Dictionary = SceneRecipe.load_file("res://scene-recipes/power-station-hall.json", Lattices.game()).data
 	later_day.setup.day = 13
 	var later_day_file := FileAccess.open(later_day_path, FileAccess.WRITE)
 	later_day_file.store_string(JSON.stringify(later_day))
@@ -371,7 +371,7 @@ func _press(direction: Vector2) -> void:
 ## loads (`SceneRecipeRuntime.load_recipe()`), and no suite here boots a draft, the one run that
 ## changes it.
 static func _authored(path: String) -> Dictionary:
-	var recipe: Dictionary = SceneRecipe.load_file(path)["data"]
+	var recipe: Dictionary = SceneRecipe.load_file(path, Lattices.game())["data"]
 	return recipe
 
 static func scene_of(main: Node) -> SceneRecipeRuntime:

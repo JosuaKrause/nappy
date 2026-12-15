@@ -22,7 +22,7 @@ var _maps: Array[CityMap] = []
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 7))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 7, Lattices.game()))
 	_test_every_block_has_an_arc(t)
 	_test_arcs_only_move_forward(t)
 	_test_enough_calm_survives_the_whole_run(t)
@@ -178,8 +178,8 @@ func _test_a_courtyard_can_be_reached(t: TestRunner) -> void:
 						% [map.city_seed(), tile])
 
 func _test_the_same_seed_plans_the_same_arcs(t: TestRunner) -> void:
-	var first := CityGenerator.generate(BASE_SEED + 21)
-	var second := CityGenerator.generate(BASE_SEED + 21)
+	var first := CityGenerator.generate(BASE_SEED + 21, Lattices.game())
+	var second := CityGenerator.generate(BASE_SEED + 21, Lattices.game())
 	var same := first.plans_by_block().size() == second.plans_by_block().size()
 	for block: Vector2i in first.blocks_with_plans():
 		var a: BlockPlan = first.plans_by_block()[block]
@@ -202,7 +202,7 @@ func _test_the_same_seed_plans_the_same_arcs(t: TestRunner) -> void:
 func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
 	var checked_any_pair := false
 	for seed_value: int in [BASE_SEED, BASE_SEED + 7, BASE_SEED + 14]:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var run := RunCity.started_run(BASE_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
@@ -365,8 +365,8 @@ func _test_tree_runs_are_straight_runs_of_three_to_five(t: TestRunner) -> void:
 ## Trees are geometry she learns, so they are fixed for the run like a building: the same seed
 ## has to give the same runs and the same pits, whatever order anybody asks in.
 func _test_tree_runs_are_fixed_for_the_seed(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
-	var again := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
+	var again := CityGenerator.generate(BASE_SEED, Lattices.game())
 	var first := StreetTrees.planted(map)
 	var second := StreetTrees.planted(again)
 	var third := StreetTrees.planted(map)
@@ -396,7 +396,7 @@ func _test_trees_line_only_the_streets_a_run_may_take(t: TestRunner) -> void:
 
 ## A city every street of which a run may take: the whole lattice, every block housing.
 func _drawn_city(purpose: GameEnums.BlockPurpose) -> CityMap:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	map.generated_from(4242)
 	for y in Tuning.CITY_BLOCKS.y:
 		for x in Tuning.CITY_BLOCKS.x:
@@ -552,11 +552,11 @@ func _test_a_pit_is_never_on_a_junction_or_a_mouth(t: TestRunner) -> void:
 			checked += 1
 			var horizontal := tree.segment_key.z == 0
 			var along: int = tree.tile.x if horizontal else tree.tile.y
-			var within := posmod(along, CityMap.period())
-			t.check(within >= Tuning.STREET_WIDTH,
+			var within := posmod(along, Lattices.up().period())
+			t.check(within >= Lattices.up().width(),
 					"seed %d: a pit at %s stands in a junction" % [map.city_seed(), tree.tile])
-			var into_block := within - Tuning.STREET_WIDTH
-			t.check(into_block >= 1 and into_block <= Tuning.BLOCK_SIZE - 2,
+			var into_block := within - Lattices.up().width()
+			t.check(into_block >= 1 and into_block <= Lattices.game().block() - 2,
 					"seed %d: a pit at %s stands in a street mouth" % [map.city_seed(), tree.tile])
 	t.check(checked > 0, "there were pits to check (%d)" % checked)
 
@@ -571,7 +571,7 @@ func _test_a_pit_is_never_on_a_junction_or_a_mouth(t: TestRunner) -> void:
 ## view the camera gives, where it stands while the camera does, so its own frame neither prepares
 ## nor releases a chunk while the beds are read.
 func _test_street_tree_beds_are_ground_decals(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
 	var run := RunCity.started_run(BASE_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -613,7 +613,7 @@ func _test_street_tree_beds_are_ground_decals(t: TestRunner) -> void:
 ## The decals drawn whole on their own canvas, the way they draw when they are not streamed: every
 ## bed of a planted tree drawn once, through the drawer they are handed.
 func _test_unstreamed_decals_draw_every_bed(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
 	var planted := StreetTrees.planted(map)
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(CityDecals.DECORATION_ATLAS)

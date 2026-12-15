@@ -113,7 +113,7 @@ func _test_a_boot_gives_the_day_its_configured_length(t: TestRunner) -> void:
 func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner) -> void:
 	var calls := Calls.new()
 	var main := await _boot(t, ["--chargers", "1.5", "1.2", "--day", "8"], calls)
-	var asked := EventCatalogue.new(ChargerTiming.of(1.5, 1.2))
+	var asked := EventCatalogue.new(ChargerTiming.of(1.5, 1.2), Lattices.game())
 	var moved := 0
 	var nearer_the_asked := true
 	for node: Node in _all(main, "EventInstance"):
@@ -399,7 +399,7 @@ func _test_the_still_watch_writes_into_the_boots_run_log(t: TestRunner) -> void:
 		# signal cycle, which reaches the tick the light lets her go and arms the watch there, then
 		# held still: it fires the first time she has stood still for the hold with the light
 		# letting her go, within one more cycle, and the wait ends the moment the line is written.
-		var cycle := PhysicsTicks.ticks_for(Tuning.signal_cycle_seconds(), _SCALE)
+		var cycle := PhysicsTicks.ticks_for(Tuning.signal_cycle_seconds(Lattices.across().period_px()), _SCALE)
 		var step := Vector2(StillWatch.STILL_RADIUS + 50.0, 0.0)
 		var bound := 2 * cycle + PhysicsTicks.ticks_for(0.5 + 1.0, _SCALE)
 		await PhysicsTicks.pass_ticks(t, bound, func(ran: int) -> bool:
@@ -2041,8 +2041,8 @@ func _test_the_overview_is_landscape_to_every_edge(t: TestRunner) -> void:
 	var lo := city.map().world_to_tile(view.position)
 	var hi := city.map().world_to_tile(view.end - Vector2.ONE)
 	var middle_y := city.map().size_in_tiles().y / 2
-	var south_spine_x := (city.map().main_road_corridor() * CityMap.period()
-			+ Tuning.SIDEWALK_WIDTH)
+	var south_spine_x := (city.map().main_road_corridor() * Lattices.up().period()
+			+ Lattices.game().sidewalk())
 	var keys := _ground_of(city).keys_in(view)
 
 	t.check(keys.has(SceneryGround.key_for(lo)) and keys.has(SceneryGround.key_for(hi)),

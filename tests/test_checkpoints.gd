@@ -278,10 +278,10 @@ func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
 				huts.append(body)
 		var way := "north-south" if north_south else "east-west"
 		# The carriageway band on the cross-street axis: the middle of the street's own cross-section
-		# between `Tuning.SIDEWALK_WIDTH` tiles of pavement on either side, which the gate stands in the
+		# between a sidewalk of pavement on either side, which the gate stands in the
 		# middle of.
 		var gate_across: float = gate.placed_at().x if north_south else gate.placed_at().y
-		var road_width: float = (Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH) * Tuning.TILE_SIZE
+		var road_width: float = (Lattices.up().width() - 2 * Lattices.game().sidewalk()) * Tuning.TILE_SIZE
 		var across_low := gate_across - road_width / 2.0
 		var across_high := gate_across + road_width / 2.0
 		var span := await _drawn_boom_span(t, gate)
@@ -393,7 +393,7 @@ func _test_the_three_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
 ## live here are wiring bugs."
 func _test_the_manager_actually_places_the_door_structure(t: TestRunner) -> void:
 	var day := Tuning.REGION_WALL_FIRST_DAY
-	var map := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)

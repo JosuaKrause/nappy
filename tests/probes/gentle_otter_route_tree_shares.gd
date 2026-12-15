@@ -46,7 +46,7 @@ func run(t: TestRunner) -> void:
 	var compared := 0
 	var moved := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		var first: Planned = null
 		for day in DAYS:
 			var planned := _plan(map, day)

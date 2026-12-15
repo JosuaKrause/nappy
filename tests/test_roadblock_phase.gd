@@ -93,7 +93,7 @@ const SECTION_TILES: Array[int] = [0, 3, 5, 8]
 ## Section `index` (0 to 2) of the street `key`, as the game lays it out: its tile rect a third of
 ## the street's length, its whole width, and its centre in world space.
 static func _section(key: Vector3i, index: int) -> Location:
-	var segment := StreetNetwork.Segment.new(Vector2i(key.x, key.y), key.z == 0)
+	var segment := StreetNetwork.Segment.new(Lattices.game(), Vector2i(key.x, key.y), key.z == 0)
 	var street := segment.tile_rect()
 	var along := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
 	var length := SECTION_TILES[index + 1] - SECTION_TILES[index]

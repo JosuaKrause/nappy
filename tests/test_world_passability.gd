@@ -60,7 +60,7 @@ func _test_the_citys_events_move_by_the_navigator_the_city_built(t: TestRunner, 
 
 ## Twelve tiles square of open sidewalk, to put solids on by hand.
 static func _yard(size := Vector2i(12, 12)) -> CityMap:
-	var map := CityMap.new(size)
+	var map := CityMap.new(Lattices.game(), size)
 	map.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.SIDEWALK)
 	return map
 
@@ -68,10 +68,10 @@ static func _yard(size := Vector2i(12, 12)) -> CityMap:
 ## its east side by a column of building and shut by `close_streets()`: the map's own closure, which
 ## closes the ground the street's two barriers cut off from the doorstep.
 static func _yard_with_a_street_shut() -> CityMap:
-	var map := _yard(Vector2i.ONE * CityMap.period() * 2)
+	var map := _yard(Lattices.game().box_origin(Vector2i.ONE * 2))
 	var street := map.street_network().by_key(Vector3i(0, 0, 1))
 	var wall := street.tile_rect()
-	map.fill_rect(Rect2i(Vector2i(Tuning.STREET_WIDTH, wall.position.y), Vector2i(1, wall.size.y)),
+	map.fill_rect(Rect2i(Vector2i(Lattices.up().width(), wall.position.y), Vector2i(1, wall.size.y)),
 			GameEnums.TileType.BUILDING)
 	var shut: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.ROADWORKS, street)]
 	map.close_streets(shut)
@@ -85,7 +85,7 @@ static func _centre(tile: Vector2i) -> Vector2:
 func _test_each_mover_is_stopped_by_its_own_layers(t: TestRunner) -> void:
 	var map := _yard_with_a_street_shut()
 	var building := Vector2i(1, 1)
-	var closed := Vector2i(3, CityMap.period() / 2)
+	var closed := Vector2i(3, Lattices.across().period() / 2)
 	var soft := Vector2i(4, 1)
 	var body := Vector2i(5, 1)
 	var open := Vector2i(6, 1)
@@ -156,7 +156,7 @@ func _test_a_line_stops_at_a_body_and_sees_out_of_its_own(t: TestRunner) -> void
 ## A 48x48 sidewalk map with a block of buildings and an alley through it, to draw lines near
 ## building corners on.
 func _a_block_with_an_alley() -> CityMap:
-	var map := CityMap.new(Vector2i(48, 48))
+	var map := CityMap.new(Lattices.game(), Vector2i(48, 48))
 	map.fill_rect(Rect2i(0, 0, 48, 48), GameEnums.TileType.SIDEWALK)
 	map.fill_rect(Rect2i(10, 10, 8, 8), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(13, 10, 2, 8), GameEnums.TileType.ALLEY)
@@ -202,7 +202,7 @@ func _test_a_clear_line_is_every_tile_the_line_crosses(t: TestRunner) -> void:
 
 ## A 10×10 map of sidewalk with the given tiles built on, for the stepper's exact cases.
 func _a_small_map(buildings: Array[Vector2i]) -> CityMap:
-	var map := CityMap.new(Vector2i(10, 10))
+	var map := CityMap.new(Lattices.game(), Vector2i(10, 10))
 	map.fill_rect(Rect2i(0, 0, 10, 10), GameEnums.TileType.SIDEWALK)
 	for tile in buildings:
 		map.set_tile(tile, GameEnums.TileType.BUILDING)
@@ -451,7 +451,7 @@ func _test_a_car_sees_her_off_street_ground(t: TestRunner) -> void:
 ## its crossing when a whole run would have: when she, walked up by its lead, gets there.
 func _test_a_cut_crossing_still_meets_her_line_on_time(t: TestRunner) -> void:
 	var cat := Shipped.rows().by_id("cat_dash")
-	var whole := float(Tuning.STREET_WIDTH) * TILE
+	var whole := float(Lattices.up().width()) * TILE
 	var on_time := cat.telegraphs_for() + whole / cat.speed()
 	for run: float in [whole, whole * 0.5, TILE]:
 		var instance := EventInstance.new()
@@ -505,11 +505,11 @@ func _test_a_director_handed_only_the_map_sites_round_what_stands_there(t: TestR
 		if not sited.is_empty():
 			var run: PackedVector2Array = sited[1]
 			whole = maxf(whole, run[0].distance_to(run[1]))
-	t.check(whole >= float(Tuning.STREET_WIDTH) * TILE,
+	t.check(whole >= float(Lattices.across().width()) * TILE,
 			"with nothing standing there the cat is sited a whole street's run (%.0fpx)" % whole)
 	var walled := _yard(Vector2i(60, 40))
 	var body: Array[Vector2i] = []
-	for dy in range(3, Tuning.STREET_WIDTH + 2):
+	for dy in range(3, Lattices.up().width() + 2):
 		body.append(centre_tile + Vector2i(0, dy))
 	walled.obstruct_tiles(1, body)
 	director = _a_director_owing_the_cat(walled)

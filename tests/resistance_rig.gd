@@ -653,7 +653,7 @@ func _paths_reach_between(director: ResistanceDirector, her: Vector2, near: floa
 
 ## **Whether the ground along a way from home to `tile` has drawn**, as a place the director
 ## confirmed has it (`WayConfirmation`): no undrawn unit of the day lies within
-## `Tuning.EVENT_DRAW_AHEAD` of every `WayConfirmation.STEP`th tile of a shortest way from home
+## `UnitDraw.draw_ahead()` of every `WayConfirmation.STEP`th tile of a shortest way from home
 ## over the walk's reach (`DayReach.way_from_home()`), nor of `tile` itself. False where the walk's
 ## reach has no way to it.
 func _the_way_has_drawn(tile: Vector2i) -> bool:
@@ -666,7 +666,7 @@ func _the_way_has_drawn(tile: Vector2i) -> bool:
 	for k in range(0, way.size(), WayConfirmation.STEP):
 		asked.append(way[k])
 	for at in asked:
-		if not units.undrawn_within(_city.map().tile_to_world(at), Tuning.EVENT_DRAW_AHEAD) \
+		if not units.undrawn_within(_city.map().tile_to_world(at), UnitDraw.draw_ahead(Lattices.game())) \
 				.is_empty():
 			return false
 	return true

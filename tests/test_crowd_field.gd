@@ -16,7 +16,7 @@ func _diagnostics(result: Dictionary) -> Array[String]:
 func run(t: TestRunner) -> void:
 	var rig := Rig.new()
 	await rig.run_part(t, "field")
-	var data: Dictionary = SceneRecipe.load_file(SCENE).data
+	var data: Dictionary = SceneRecipe.load_file(SCENE, Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), data)
 	t.check(_diagnostics(built).is_empty(),
 			"day 7's stretch loads explicit context: %s" % [built.errors])
@@ -56,14 +56,14 @@ func _test_the_crowd_enters_at_the_ends(t: TestRunner, map: CityMap) -> void:
 		var step := Vector2i.DOWN if end.vertical else Vector2i.RIGHT
 		var inward := step * int(end.direction)
 		var lane_end := false
-		for offset in Tuning.STREET_WIDTH:
-			var cross := int(end.corridor) * CityMap.period() + offset
+		for offset in Lattices.up().width():
+			var cross := int(end.corridor) * Lattices.up().period() + offset
 			var at := Vector2i(cross,
 					int(end.along)) if end.vertical else Vector2i(int(end.along), cross)
 			var run := 0
 			while map.in_stretch(at + inward * run):
 				run += 1
-			lane_end = lane_end or (map.is_cut_off(at - inward) and run > Tuning.STREET_WIDTH)
+			lane_end = lane_end or (map.is_cut_off(at - inward) and run > Lattices.up().width())
 		sound = sound and lane_end
 	t.check(sound,
 			"each end is a lane end with void beyond it and more than a junction behind it")

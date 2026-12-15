@@ -10,7 +10,7 @@ class _Route extends TutorialRoute:
 	var _going := {}
 
 	func _init() -> void:
-		super(null, StreetNetwork.Segment.new(Vector2i(0, 0), true),
+		super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true),
 				[] as Array[StreetNetwork.Segment], [] as Array[Vector2i], Vector2i.ZERO, Rect2i(), null,
 				[] as Array[StreetNetwork.Segment], Rect2i())
 
@@ -57,7 +57,7 @@ func _street(period: int) -> FakeStreetMap:
 	return map
 
 func _test_straight_on_runs_down_the_middle_of_her_sidewalk_for_ten_tiles(t: TestRunner) -> void:
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var map := _street(period)
 	var her := WorldMap.centre_of(Vector2i(period, period + 10))
 	var way := HerWay.straight_on(map, her, Vector2.DOWN)
@@ -71,7 +71,7 @@ func _test_straight_on_runs_down_the_middle_of_her_sidewalk_for_ten_tiles(t: Tes
 	_close(t, other_lane.direction_at(other_lane.start()).y, -1.0, 0.01, "running the way she faces")
 
 func _test_straight_on_stops_where_the_street_is_shut_or_ends(t: TestRunner) -> void:
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var map := _street(period)
 	var her := WorldMap.centre_of(Vector2i(period, period + 10))
 	map.close(Vector2i(period, period + 15))
@@ -83,7 +83,7 @@ func _test_straight_on_stops_where_the_street_is_shut_or_ends(t: TestRunner) -> 
 			2.5 * Tuning.TILE_SIZE, 16.0, "so does the end of the street")
 
 func _test_straight_on_goes_through_a_junction_box_on_her_own_line(t: TestRunner) -> void:
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var map := _street(period)
 	map.lay_a_street(Vector2i(period, 2 * period), 14, true)
 	var in_the_box := WorldMap.centre_of(Vector2i(period + 1, 2 * period + 2))
@@ -142,7 +142,7 @@ func _test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t: Test
 ## cosine under the one asked against her way's own ends it there, and a line that only changes side and goes on along
 ## the street, or keeps straight, leaves it whole.
 func _test_her_way_is_cut_where_the_routes_line_turns_off_it(t: TestRunner) -> void:
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var map := _street(period)
 	var her := WorldMap.centre_of(Vector2i(period, period + 6))
 	var straight := HerWay.straight_on(map, her, Vector2.DOWN)

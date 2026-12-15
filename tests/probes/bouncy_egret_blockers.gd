@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 		var sums := {"off": 0, "sealed": 0, "bodies": 0, "mouths": 0, "closures": 0,
 				"walls": 0, "friction": 0}
 		for i in SEEDS:
-			var map := CityGenerator.generate(BASE_SEED + i * 97)
+			var map := CityGenerator.generate(BASE_SEED + i * 97, Lattices.game())
 			var counts := _count_day(map, day)
 			for key: String in counts:
 				sums[key] += counts[key]

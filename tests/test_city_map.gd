@@ -42,7 +42,7 @@ const _ALL_LAYERS := Mover.GROUND | Mover.POSTS | Mover.TODAY
 
 func run(t: TestRunner) -> void:
 	for seed_value in SEEDS:
-		var original := CityGenerator.generate(seed_value)
+		var original := CityGenerator.generate(seed_value, Lattices.game())
 		_test_a_copy_keeps_the_generators_guarantees(t, original, seed_value)
 		_test_a_copy_answers_what_the_map_answers(t, original, seed_value)
 		_test_a_copy_taken_during_a_day_carries_the_days_record(t, original, seed_value)
@@ -60,7 +60,7 @@ func run(t: TestRunner) -> void:
 ## a stale one is cached, then the writer or switch runs, then each list equals a fresh scan. A
 ## missing drop in any one of them fails its own pair. Hand-drawn, since each case is a few tiles.
 func _test_the_tiles_of_a_type_follow_the_scene_edges(t: TestRunner) -> void:
-	var map := CityMap.new(_SCENE_EDGE_SIZE)
+	var map := CityMap.new(Lattices.game(), _SCENE_EDGE_SIZE)
 	_around(t, map, "set_tile", func() -> void:
 		map.set_tile(Vector2i(3, 3), GameEnums.TileType.SIDEWALK))
 	_around(t, map, "fill_rect", func() -> void:
@@ -107,7 +107,7 @@ func _check_the_tiles_of_a_type_are_a_scan(t: TestRunner, map: CityMap, when: St
 ## the day record's version moves and whatever kept the records (`CrowdPockets`, `ClearGround`)
 ## reads them again.
 func _test_a_new_day_moves_the_day_record(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEEDS[0])
+	var map := CityGenerator.generate(SEEDS[0], Lattices.game())
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	var before := map.day_record_version()
@@ -125,7 +125,7 @@ func _test_a_restored_map_captures_what_it_was_restored_from(t: TestRunner, orig
 			"seed %d: the capture holds the block arcs" % seed_value)
 	t.check(_comparable(original.copy().capture()) == facts,
 			"seed %d: the copy captures what the map captures" % seed_value)
-	var restored := CityMap.restored(original.capture())
+	var restored := CityMap.restored(original.capture(), Lattices.game())
 	t.check(_comparable(restored.capture()) == facts,
 			"seed %d: the restored map captures what it was restored from" % seed_value)
 
@@ -146,7 +146,7 @@ func _comparable(facts: Dictionary) -> Dictionary:
 
 ## A map no day has marked calm ground on has nothing to count, so its summary says none.
 func _test_a_map_with_no_calm_ground_says_none(t: TestRunner) -> void:
-	var map := CityMap.new(Vector2i(8, 8))
+	var map := CityMap.new(Lattices.game(), Vector2i(8, 8))
 	t.check(map.calm_blocks_now().is_empty() and map.calm_summary(CityState.new()) == "none",
 			"a map with no calm blocks summarizes its calm ground as none")
 
@@ -244,7 +244,7 @@ func _test_a_copy_taken_in_act_three_carries_the_closures_and_the_fence(t: TestR
 ## An authored scene's city (`RecipeCityBuilder.build()`) copies with what only a recipe fills: its
 ## saved dawn ground, its stretch and the stretch being active, its tree moves and context.
 func _test_a_copy_of_an_authored_scene_map_carries_its_recipe(t: TestRunner) -> void:
-	var data: Dictionary = SceneRecipe.load_file(SCENE).data
+	var data: Dictionary = SceneRecipe.load_file(SCENE, Lattices.game()).data
 	var map: CityMap = RecipeCityBuilder.build(Shipped.rows(), data).map
 	t.check(map.is_void(Vector2i.ZERO) and map.has_recipe_dawn_ground(),
 			"the authored map has an active stretch and saved dawn ground")
@@ -478,7 +478,7 @@ func _plain(value: Variant) -> Variant:
 ## tiles, buildings, props, litter and cracks, the dawn ground and the lots of buildings. A
 ## method that writes the wrong field, or none, fails its question.
 func _test_what_an_authored_scene_writes_is_what_the_map_answers(t: TestRunner) -> void:
-	var map := CityMap.new(Vector2i(50, 20))
+	var map := CityMap.new(Lattices.game(), Vector2i(50, 20))
 	var window := Rect2i(2, 3, 20, 10)
 	t.check(not map.has_recipe_exterior(), "a map shows no recipe window until it is handed one")
 	map.show_recipe_window(window)

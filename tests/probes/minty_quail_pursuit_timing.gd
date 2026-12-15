@@ -58,7 +58,7 @@ func run(t: TestRunner) -> void:
 		var library := AtlasLibrary.new()
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value), null, false, library)
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()), null, false, library)
 		for day in _listed("PROBE_DAYS", DAYS):
 			_a_day(t, city, run, library, seed_value, day)
 		city.free()

@@ -46,7 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_a_day_record_written_after_the_dawn_asks_the_ground_again(t)
 
 func _street() -> CityMap:
-	var map := CityMap.new(Vector2i(40, 12))
+	var map := CityMap.new(Lattices.game(), Vector2i(40, 12))
 	map.fill_rect(Rect2i(0, 0, 40, 12), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(0, 5, 40, 2), GameEnums.TileType.SIDEWALK)
 	map.lay_home(Rect2i(0, 5, 1, 1))

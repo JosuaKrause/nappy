@@ -426,7 +426,7 @@ func _ground_of(map: CityMap, streets: Array[Vector3i], rects: Array[Rect2i],
 
 ## `tiles` with one tile of `junction`'s box added where none of them stands in it: the route crosses the box.
 func _crossing(tiles: Array[Vector2i], junction: Vector2i) -> Array[Vector2i]:
-	var box := CityMap.junction_box_rect(junction)
+	var box := Lattices.game().box_rect(junction)
 	for tile in tiles:
 		if box.has_point(tile):
 			return tiles

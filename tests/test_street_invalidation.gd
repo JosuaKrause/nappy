@@ -35,7 +35,7 @@ static func _refused_by_the_ground_alone(rules: StreetInvalidation, candidate: E
 func run(t: TestRunner) -> void:
 	_test_the_room_among_the_plans_near_is_the_room_among_every_plan(t)
 	_test_a_candidates_own_field_is_kept_clear_past_every_spacing(t)
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	var calm := Rect2(Vector2(1000, 1000), Vector2(256, 256))
 	var rules := StreetInvalidation.new(map, null, [calm] as Array[Rect2], PackedVector2Array(), null)
@@ -149,7 +149,7 @@ func _test_the_ground_is_told_the_announced_list_once(t: TestRunner) -> void:
 ## the calm ground refuses it; and a pacing man whose beat walls a route's sidewalk is done before a
 ## step is taken. A rule that answers in steps (the line rule) is stepped a piece at a time inside it.
 func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	var calm := Rect2(Vector2(1000, 1000), Vector2(256, 256))
 	var rules := StreetInvalidation.new(map, null, [calm] as Array[Rect2], PackedVector2Array(), null)
@@ -216,7 +216,7 @@ func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner)
 			not ordinary.seals_off_the_main_road())
 	var night := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null,
 			not escape.seals_off_the_main_road())
-	var tile := Vector2i(SPINE * CityMap.period() + 3, 20)
+	var tile := Vector2i(SPINE * Lattices.up().period() + 3, 20)
 	var roadblock := EventPlan.new(Shipped.rows().by_id("roadblock"), map.tile_to_world(tile))
 	t.check(day.room(roadblock, GameEnums.BlockerRole.WALL, tile, NONE, NONE) == -INF
 			and day.refusals().has("MainRoadOpenRule"),
@@ -336,12 +336,12 @@ func _test_the_room_among_the_plans_near_is_the_room_among_every_plan(t: TestRun
 ## bound that no row of the catalogue puts to the test, since none reaches further than the same-row
 ## spacing (`EVENT_SPACING_SAME`) and the fields of the plans.
 func _test_a_candidates_own_field_is_kept_clear_past_every_spacing(t: TestRunner) -> void:
-	var bare := EventDraft.new("lethal_by_hand").build()
+	var bare := EventDraft.new("lethal_by_hand", Lattices.game()).build()
 	var draft := bare.redraft()
 	draft.lethal(LethalSpec.at_its_core())
 	draft.field(bare.field().holding_to(30.0).reaching(500.0))
 	var lethal := draft.build()
-	var other := EventDraft.new("quiet_by_hand").build()
+	var other := EventDraft.new("quiet_by_hand", Lattices.game()).build()
 	var boxes := PlanBoxes.new()
 	var plans: Array[EventPlan] = [EventPlan.new(other, Vector2(3000, 3000))]
 	var candidate := EventPlan.new(lethal, Vector2(3000, 3000 - 480.0))
@@ -366,7 +366,7 @@ func _test_the_quiet_ground_is_kept_from_the_moment_it_is_told(t: TestRunner) ->
 	var middle := ground.get_center().y
 	var loud := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() * 0.5, middle))
 	var past := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() - 40.0, middle))
-	var rules := StreetInvalidation.new(CityMap.new(), null, [] as Array[Rect2], PackedVector2Array(), null)
+	var rules := StreetInvalidation.new(CityMap.new(Lattices.game()), null, [] as Array[Rect2], PackedVector2Array(), null)
 	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
 			"before the quiet ground is told a leaf blower beside it has all the room there is")
 	rules.keep_quiet([ground] as Array[Rect2])

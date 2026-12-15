@@ -6,7 +6,7 @@ extends RouteTree
 ## is one turning off the routes; nothing is a gap. The real tree's own logic is
 ## checked in `tests/test_route_tree.gd`. A helper, not a suite: the runner loads only `test_*.gd`.
 
-var _fake_network := StreetNetwork.new()
+var _fake_network := StreetNetwork.new(Lattices.game())
 var _fake_depths := {}
 var _fake_junctions: Array[Vector2i] = []
 var _fake_cells_ahead := {}

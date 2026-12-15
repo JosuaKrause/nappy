@@ -42,7 +42,7 @@ func run(t: TestRunner) -> void:
 		var drawn := DrawnView.on(t)
 		builder.use_the_drawn_view(drawn)
 		builder.use_the_crowds_screen(ScreenCrowdView.new(t, drawn), CrowdTiming.new())
-		RunCity.build(city, started, CityGenerator.generate(city_seed), builder)
+		RunCity.build(city, started, CityGenerator.generate(city_seed, Lattices.game()), builder)
 		for day in DAYS:
 			print("CROWD_REDRAWS_JSON " + JSON.stringify(_day(city, rig, city_seed, day)))
 		RunCity.crowd(city)._player = null

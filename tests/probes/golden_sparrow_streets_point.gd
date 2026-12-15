@@ -59,7 +59,7 @@ func run(t: TestRunner) -> void:
 		seen[direction] = {"seals": 0, "on the box": 0, "facing the street": 0,
 				"from a tile behind the box": 0}
 	for seed_value in _seeds():
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 1)
 		map.repaint(state)
@@ -81,7 +81,7 @@ func run(t: TestRunner) -> void:
 		for mouth in route.side_street_mouths():
 			var segment: StreetNetwork.Segment = mouth[0]
 			var junction: Vector2i = segment.a if bool(mouth[1]) else segment.b
-			var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+			var box := Lattices.game().box_rect(junction)
 			counts["mouths"] += 1
 			if not sealed.has(segment.key()):
 				print("STREETS_POINT seed %d: side street %s at %s carries no seal" % [
@@ -99,7 +99,7 @@ func run(t: TestRunner) -> void:
 				if on == null or on.key() != segment.key():
 					continue
 				var other := segment.b if bool(mouth[1]) else segment.a
-				var other_box := Rect2i(other * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+				var other_box := Rect2i(other * Lattices.up().period(), Vector2i.ONE * Lattices.across().width())
 				if _gap(box, tile) > _gap(other_box, tile):
 					continue
 				bodies += 1

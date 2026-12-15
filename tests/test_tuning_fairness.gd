@@ -28,10 +28,10 @@ func run(t: TestRunner) -> void:
 ## traffic does not give way at its zebras lit or dark, so what is left between her and a hard fail
 ## is the painted carriageway and the horn, stated in seconds of the car's own travel.
 func _test_the_horn_is_long_enough_to_cross_the_carriageway(t: TestRunner) -> void:
-	var required := Tuning.required_horn_time()
+	var required := Tuning.required_horn_time(Lattices.widest_road_px())
 	t.check(Tuning.CAR_HORN_TIME >= required,
 			"Unfair traffic: CAR_HORN_TIME %.2fs < required %.2fs (carriageway %.0fpx)"
-			% [Tuning.CAR_HORN_TIME, required, Tuning.carriageway_width()])
+			% [Tuning.CAR_HORN_TIME, required, Lattices.widest_road_px()])
 
 ## The duration above is only true if the crowd watches far enough to let a car sound it — see
 ## `CAR_HORN_SIGHT`. Checked against the fastest car, since a slower one needs less reach.
@@ -70,10 +70,10 @@ func _test_a_walker_can_get_round_a_body(t: TestRunner) -> void:
 ## every other lethal thing in the game owes. Stated over the crossing she is making rather than over
 ## the light she is watching: it is the side street that is green while the main road is stopped.
 func _test_the_side_streets_green_clears_the_carriageway(t: TestRunner) -> void:
-	var required := Tuning.required_horn_time()
+	var required := Tuning.required_horn_time(Lattices.widest_road_px())
 	t.check(Tuning.SIGNAL_SIDE_GREEN_SECONDS > required,
 			"Unfair signal: side green %.2fs < %.2fs needed to cross %.0fpx of carriageway"
-			% [Tuning.SIGNAL_SIDE_GREEN_SECONDS, required, Tuning.carriageway_width()])
+			% [Tuning.SIGNAL_SIDE_GREEN_SECONDS, required, Lattices.widest_road_px()])
 
 # -------------------------------------------------------------- return patrols ---
 

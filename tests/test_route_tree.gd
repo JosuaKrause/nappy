@@ -69,7 +69,7 @@ var _days: Array[Day] = []
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		for day: int in DAYS:
 			_days.append(_plan(map, day))
 	_test_a_route_is_a_walk_from_the_calm_to_the_door(t)
@@ -139,7 +139,7 @@ func _test_a_route_ends_where_it_touches_its_area(t: TestRunner) -> void:
 					var segment := planned.map.street_network().segment_containing(tile)
 					if segment and streets.has(segment.key()) and i > 0:
 						on_streets += 1
-					var junction := CityMap.junction_at(tile)
+					var junction := Lattices.game().junction_at(tile)
 					if junction != Vector2i(-1, -1) and junctions.has(junction):
 						boxes[junction] = true
 				var where := "seed %d day %d area %s" % [planned.map.city_seed(), planned.day,
@@ -230,10 +230,10 @@ func _test_an_area_with_no_other_way_is_grown_without_the_rule(t: TestRunner) ->
 	var map := StreetMap.full()
 	var areas: Array[ClosurePlanner.CalmArea] = []
 	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
 		var area := ClosurePlanner.CalmArea.new()
 		area.block = block
-		area.rect = CityMap.block_rect(block)
+		area.rect = Lattices.game().block_rect(block)
 		areas.append(area)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1950
@@ -248,7 +248,7 @@ func _test_an_area_with_no_other_way_is_grown_without_the_rule(t: TestRunner) ->
 		return
 	var diagonal_streets := {}
 	for block in DIAGONAL_PARKS:
-		for key in CalmEdge.of(map, CityMap.block_rect(block)).streets():
+		for key in CalmEdge.of(map, Lattices.game().block_rect(block)).streets():
 			var segment := map.street_network().by_key(key)
 			for tile in map.rect_tiles(segment.tile_rect()):
 				diagonal_streets[tile] = true
@@ -268,7 +268,7 @@ func _test_an_area_with_no_other_way_is_grown_without_the_rule(t: TestRunner) ->
 func _the_fallback_map() -> CityMap:
 	var map := StreetMap.full()
 	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
 	return map
 
 ## The tree grown on `map` (`_the_fallback_map()`), the rolled order of the areas decided by `seed_value`.
@@ -277,7 +277,7 @@ func _grown_on(map: CityMap, seed_value: int, closed := {}) -> RouteTree:
 	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
 		var area := ClosurePlanner.CalmArea.new()
 		area.block = block
-		area.rect = CityMap.block_rect(block)
+		area.rect = Lattices.game().block_rect(block)
 		areas.append(area)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -299,10 +299,10 @@ func _test_a_probe_does_not_merge_on_its_own_areas_street(t: TestRunner) -> void
 	var map := StreetMap.full()
 	var streets := {}
 	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
 	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
 		var own := {}
-		var edge := CalmEdge.of(map, CityMap.block_rect(block))
+		var edge := CalmEdge.of(map, Lattices.game().block_rect(block))
 		for cell in edge.cells():
 			for tile in map.rect_tiles(CalmEdge.rect_of(cell)):
 				own[tile] = true
@@ -358,7 +358,7 @@ const STATION_BLOCKS := Rect2i(7, 3, 2, 1)
 func _test_the_spur_with_no_other_way_is_grown_without_the_rule(t: TestRunner) -> void:
 	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], SPUR_HOME_BLOCK, Vector2i(-1, -1),
 			[], Vector2i.ONE, SPUR_PARKS)
-	var lot := CityMap.block_rect(STATION_BLOCKS.position)
+	var lot := Lattices.game().block_rect(STATION_BLOCKS.position)
 	var door := Rect2i(lot.position.x + (lot.size.x - CityMap.POWER_STATION_DOOR_TILES) / 2,
 			lot.end.y, CityMap.POWER_STATION_DOOR_TILES, 1)
 	map.record_power_station(STATION_BLOCKS, map.street_network().segment_containing(door.position).key(),
@@ -504,7 +504,7 @@ func _test_the_tree_only_uses_streets_that_are_there(t: TestRunner) -> void:
 ## **Restated independently of `RouteTree`'s own filter rather than calling it**, for the reason
 ## `_home_nodes` above is restated rather than exposed: a check that shares the rule's own code
 ## cannot catch the rule being wrong. Which corridor is the main road and which tiles are a
-## junction box are asked of `CityMap.street_kind_at` and `CityMap.junction_at` directly, and every
+## junction box are asked of `CityMap.street_kind_at` and `StreetLattice.junction_at` directly, and every
 ## tile of a route's cell is asked rather than its origin alone, so a cell half on the spine could
 ## not slip through.
 func _test_no_route_runs_along_the_main_road(t: TestRunner) -> void:
@@ -518,7 +518,7 @@ func _test_no_route_runs_along_the_main_road(t: TestRunner) -> void:
 						var tile: Vector2i = cell * ReachabilityGrid.CELL + offset
 						if planned.map.street_kind_at(true, tile) != GameEnums.StreetKind.MAIN:
 							continue
-						t.check(CityMap.junction_at(tile) != Vector2i(-1, -1),
+						t.check(Lattices.game().junction_at(tile) != Vector2i(-1, -1),
 								("seed %d day %d: %s's route stands on the main road only where " +
 								"it crosses at a junction (%s)")
 								% [planned.map.city_seed(), planned.day, branch.area, tile])
@@ -555,9 +555,9 @@ func _test_a_route_crosses_a_carriageway_only_at_a_junction(t: TestRunner) -> vo
 						if not segment:
 							continue   # a junction box, or ground off the lattice
 						street_tiles += 1
-						var across := CityMap.corridor_offset(
+						var across := Lattices.up().offset_at(
 								tile.y if segment.horizontal else tile.x)
-						if not CityMap.is_road_offset(across):
+						if not Lattices.up().is_road(across):
 							continue
 						var type := planned.map.tile_at(tile)
 						if type != GameEnums.TileType.ROAD \

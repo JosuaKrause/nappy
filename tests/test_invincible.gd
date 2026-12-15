@@ -86,12 +86,12 @@ static func _from_query(query: String) -> bool:
 
 func _build(t: TestRunner) -> void:
 	if not _map:
-		_map = CityGenerator.generate(SEED)
+		_map = CityGenerator.generate(SEED, Lattices.game())
 	_results = []
 	_player = Node2D.new()
 	t.add_child(_player)
 	_player.global_position = _map.tile_to_world(
-		Vector2i(Tuning.STREET_WIDTH / 2, Tuning.STREET_WIDTH / 2))
+		Vector2i(Lattices.up().width() / 2, Lattices.across().width() / 2))
 	_day = DayController.new()
 	t.add_child(_day)
 	_day.set_process(false)

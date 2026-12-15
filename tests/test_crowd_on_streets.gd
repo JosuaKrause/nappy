@@ -49,7 +49,7 @@ func _test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t: TestRunner)
 	var crowd := _a_crowd_with_lights(t, map, signals)
 	var fresh := TrafficSignals.new(map)
 	var junction := Vector2i(map.main_road_corridor(), 3)
-	signals.advance(Tuning.signal_cycle_seconds() * 0.5)
+	signals.advance(Tuning.signal_cycle_seconds(Lattices.across().period_px()) * 0.5)
 	t.check(signals.green_for(junction, true) != fresh.green_for(junction, true),
 			"the lights a day has run on are at another point of their cycle than fresh ones")
 	crowd.start_day(1, _rng(), Vector2.ZERO)
@@ -68,8 +68,8 @@ func _test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t: TestRunner)
 ## The box of the junction where vertical corridor `across` meets horizontal corridor `along`, in
 ## world pixels.
 func _box_of(across: int, along: int) -> Rect2:
-	var side := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
-	return Rect2(Vector2(across, along) * float(CityMap.period() * Tuning.TILE_SIZE), Vector2(side, side))
+	var side := float(Lattices.up().width() * Tuning.TILE_SIZE)
+	return Rect2(Vector2(across, along) * float(Lattices.up().period() * Tuning.TILE_SIZE), Vector2(side, side))
 
 ## Two cars on crossing streets come to one box that no light decides, one of them well ahead of the
 ## other (the near one at the box a hundred pixels off, the far one nearly two hundred). Right of way
@@ -83,10 +83,10 @@ func _test_the_nearest_car_takes_an_unsignalled_box_first(t: TestRunner) -> void
 	var box := _box_of(2, 2)
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
 	var cruise := Tuning.CAR_SPEED.x
-	var near := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(true, 1.0),
-			box.position.y - 100.0 - 14.0, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
-	var far := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(false, 1.0),
-			box.position.x - 190.0 - 26.0, 1.0, false, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+	var near := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.up(), 1.0),
+			box.position.y - 100.0 - 14.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
+	var far := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.across(), 1.0),
+			box.position.x - 190.0 - 26.0, 1.0, false, Lattices.up().sidewalk_lanes(), cruise)
 	t.check(far.distance_to_junction() - near.distance_to_junction() > Crowd.CAR_JUNCTION_TIE,
 			"one car is clearly nearer the box than the other")
 	var near_slowest := INF
@@ -114,9 +114,9 @@ func _test_the_nearest_car_takes_an_unsignalled_box_first(t: TestRunner) -> void
 ## pixels into the sidewalk, in the horn's width and out of the strike's, as the car drives past.
 func _test_a_car_warns_and_strikes_only_on_the_carriageway(t: TestRunner) -> void:
 	var map := StreetMap.full()
-	var lane := CrowdLanes.road_lane(true, 1.0)
-	var kerb_side := 1.0 if lane == CrowdLanes.ROAD_OFFSETS[-1] else -1.0
-	var lane_x := CrowdLanes.lane_centre(2, lane)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var kerb_side := 1.0 if lane == Lattices.up().road_lanes()[-1] else -1.0
+	var lane_x := CrowdLanes.lane_centre(Lattices.up(), 2, lane)
 	var kerb := lane_x + kerb_side * float(Tuning.TILE_SIZE) * 0.5
 	# A stretch of the street between two boxes, with the car's way past her clear of both.
 	var from_y := 24.0 * float(Tuning.TILE_SIZE)
@@ -138,7 +138,7 @@ func _watch_her_at(t: TestRunner, map: CityMap, lane: int, her_at: Vector2, from
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
 	place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane, from_y, 1.0, true,
-			CrowdLanes.SIDEWALK_OFFSETS, Tuning.CAR_SPEED.x)
+			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.x)
 	var her := Stroller.new()
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
@@ -181,15 +181,15 @@ func _test_a_car_may_follow_a_moving_leader_into_a_box(t: TestRunner) -> void:
 	var box := _box_of(2, 2)
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
 	var cruise := Tuning.CAR_SPEED.x
-	var lane := CrowdLanes.road_lane(true, 1.0)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var behind := 120.0
 	var follower := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane,
-			box.position.y - behind - 14.0, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+			box.position.y - behind - 14.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	# The room to clear the box: to its far side, with a gap's worth of road beyond it, less twenty
 	# pixels, which only the leader's own speed makes up.
 	var room := behind + box.size.y + Tuning.CAR_GAP_MIN - 20.0
 	var leader := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane,
-			follower.global_position.y + room, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+			follower.global_position.y + room, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var slowest := INF
 	for frame in 60:
 		crowd.step(STEP)
@@ -209,8 +209,8 @@ func _test_a_car_foresees_her_anywhere_within_the_horizon(t: TestRunner) -> void
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
 	var top := Tuning.CAR_SPEED.y
-	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(true, 1.0),
-			24.0 * float(Tuning.TILE_SIZE), 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, top)
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.up(), 1.0),
+			24.0 * float(Tuning.TILE_SIZE), 1.0, true, Lattices.up().sidewalk_lanes(), top)
 	var forward := car.heading()
 	var within := top * Tuning.EXPECTED_IMPACT_HORIZON * 0.9 + Tuning.CAR_STRIKE_HALF_LENGTH
 	t.check(car.mood().will_be_lethal(car.global_position + forward * within),
@@ -234,9 +234,9 @@ func _test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t: 
 	var crowd := _a_crowd_with_lights(t, map, TrafficSignals.new(map))
 	crowd.start_day(1, _rng(), Vector2.ZERO)
 	crowd.clear()
-	var period := CityMap.period()
-	var south_lane := CrowdLanes.road_lane(true, 1.0)
-	var north_lane := CrowdLanes.road_lane(true, -1.0)
+	var period := Lattices.up().period()
+	var south_lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var north_lane := CrowdLanes.road_lane(Lattices.up(), -1.0)
 	var walls: Array[Vector2i] = []
 	for row: int in [34, 35]:
 		walls.append(Vector2i(2 * period + south_lane, row))
@@ -250,9 +250,9 @@ func _test_a_turning_cars_landing_is_booked_for_the_cars_that_step_before_it(t: 
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
 	var cruise := Tuning.CAR_SPEED.x
 	var northbound := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, north_lane, box.end.y + 230.0,
-			-1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+			-1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var southbound := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, south_lane,
-			box.position.y - 150.0, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS, cruise)
+			box.position.y - 150.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var both_turning := 0
 	var first_turned := false
 	var second_turned := false

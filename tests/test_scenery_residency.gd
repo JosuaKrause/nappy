@@ -138,7 +138,7 @@ func _scene_for(t: TestRunner, seed_value: int) -> Scene:
 		building.position = Vector2(lot.get_center().x, lot.end.y)
 		building.stand_on(rect, lot.size,
 				absi(hash("%d:%d:%d" % [scene.map.city_seed(), rect.position.x, rect.position.y])),
-				scene.map.starting_purpose(City.block_of(rect)),
+				scene.map.starting_purpose(Lattices.game().block_of(rect.position)),
 				float(mini(3, maxi(1, rect.size.y - 1)) * Tuning.TILE_SIZE))
 		scene.entities.add_child(building)
 		scene.buildings.append(building)

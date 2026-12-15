@@ -45,7 +45,7 @@ static func _city(t: TestRunner, seed_value: int) -> City:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	run.header().set_day(3)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	return city
 
 func _print_the_cost(t: TestRunner, city: City, seed_value: int, tile: Vector2i) -> void:

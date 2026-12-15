@@ -42,7 +42,7 @@ static func _own_of(map: CityMap, area: ClosurePlanner.CalmArea) -> Own:
 			var tile := Vector2i(x, y)
 			if area.rect.has_point(tile) or not own.edge.touches(tile):
 				continue
-			var junction := CityMap.junction_at(tile)
+			var junction := Lattices.game().junction_at(tile)
 			if junction != Vector2i(-1, -1):
 				own.junctions[junction] = true
 			var segment := map.street_network().segment_containing(tile)
@@ -88,7 +88,7 @@ func run(t: TestRunner) -> void:
 	var chain_streets_along_a_stop := 0
 	var chain_streets := 0
 	for seed_value in _seeds():
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var walks := TutorialWalks.on(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var state := CityState.new()
@@ -140,7 +140,7 @@ func run(t: TestRunner) -> void:
 						var segment := map.street_network().segment_containing(tile)
 						if segment and own.streets.has(segment.key()) and i > 0:
 							street_cells_not_the_end += 1
-						var junction := CityMap.junction_at(tile)
+						var junction := Lattices.game().junction_at(tile)
 						if junction != Vector2i(-1, -1) and own.junctions.has(junction):
 							visited[junction] = true
 						for other in open:
@@ -150,7 +150,7 @@ func run(t: TestRunner) -> void:
 							elif other != own and segment and other.streets.has(segment.key()) \
 									and not own.streets.has(segment.key()) \
 									and not Tile.is_calm(map.tile_at(tile)) \
-									and CityMap.junction_at(tile) == Vector2i(-1, -1):
+									and Lattices.game().junction_at(tile) == Vector2i(-1, -1):
 								beside_another += 1
 					edge_cells[touching] = int(edge_cells.get(touching, 0)) + 1
 					boxes[visited.size()] = int(boxes.get(visited.size(), 0)) + 1

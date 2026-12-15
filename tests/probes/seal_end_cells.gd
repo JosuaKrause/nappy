@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 	var bodies := 0
 	for i in CITIES:
 		var seed_value := FIRST_SEED + SEED_STEP * i
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var walks := TutorialWalks.on(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var spec := DaySpec.for_day(day)

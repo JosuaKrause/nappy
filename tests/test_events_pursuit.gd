@@ -18,7 +18,7 @@ const STEP := 1.0 / 60.0
 ## two tiles wide from the block's north face to its south face: the wall, the corner and the alley
 ## mouth the wall cases chase and hide round, with open ground south of it for a straight run.
 func _map() -> CityMap:
-	var map := CityMap.new(Vector2i(48, 48))
+	var map := CityMap.new(Lattices.game(), Vector2i(48, 48))
 	map.fill_rect(Rect2i(0, 0, 48, 48), GameEnums.TileType.SIDEWALK)
 	map.fill_rect(Rect2i(10, 10, 8, 8), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(13, 10, 2, 8), GameEnums.TileType.ALLEY)

@@ -67,7 +67,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		for day in DAYS:
 			var tally: Array = starts[day]
 			var walked: Array = walks[day]

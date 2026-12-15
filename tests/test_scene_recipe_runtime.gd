@@ -268,7 +268,7 @@ func run(t: TestRunner) -> void:
 ## a row the director sites that day, and a crowd observation asks about the picture round her.
 func _test_a_stretch_recipes_runtime_refusals(t: TestRunner) -> void:
 	var data: Dictionary = SceneRecipe.load_file(
-			"res://scene-recipes/task-07-package.json").data
+			"res://scene-recipes/task-07-package.json", Lattices.game()).data
 	var crowd := data.duplicate(true)
 	crowd.setup["background"] = {"crowd": true}
 	t.check("\n".join(_errors.errors_of(t, crowd)).contains("authored actors"),
@@ -323,7 +323,7 @@ func _test_a_held_departure_places_its_move(t: TestRunner) -> void:
 	own_run.header().set_day(3)
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, own_run, CityGenerator.generate(4242))
+	RunCity.build(city, own_run, CityGenerator.generate(4242, Lattices.game()))
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), 3)
 	city.start_day(state, 3, own_run.calendar().day_rng(3, "closures"))
@@ -514,7 +514,7 @@ func _test_heat_installs_the_heated_row(t: TestRunner) -> void:
 	own_run.header().set_day(6)
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, own_run, CityGenerator.generate(4242))
+	RunCity.build(city, own_run, CityGenerator.generate(4242, Lattices.game()))
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), own_run.header().day())
 	city.start_day(state, own_run.header().day(), own_run.calendar().day_rng(own_run.header().day(), "closures"))
@@ -566,7 +566,7 @@ func _test_the_per_day_cap_binds_only_a_row_no_unit_draws(t: TestRunner) -> void
 	own_run.header().set_day(13)
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, own_run, CityGenerator.generate(4242))
+	RunCity.build(city, own_run, CityGenerator.generate(4242, Lattices.game()))
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), own_run.header().day())
 	city.start_day(state, own_run.header().day(), own_run.calendar().day_rng(own_run.header().day(), "closures"))
@@ -937,7 +937,7 @@ func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[i
 		var along := tile + Vector2i(tiles, 0)
 		if map.tile_at(along) == GameEnums.TileType.SIDEWALK and map.is_open(tile) \
 				and map.is_open(along) \
-						and CityMap.corridor_offset(along.y) in CrowdLanes.SIDEWALK_OFFSETS:
+						and Lattices.across().offset_at(along.y) in Lattices.up().sidewalk_lanes():
 			from = tile
 			found = true
 			break
@@ -946,8 +946,8 @@ func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[i
 	var there := map.tile_to_world(from + Vector2i(tiles, 0))
 	# A walker pinned on a sidewalk stands exactly on its lane (`SceneRecipeRuntime` never snaps
 	# it).
-	there.y = CrowdLanes.walker_lane_centre(CrowdLanes.corridor_at(there.y),
-			CityMap.corridor_offset(from.y), CrowdLanes.SIDEWALK_OFFSETS)
+	there.y = CrowdLanes.walker_lane_centre(Lattices.across(), CrowdLanes.corridor_at(Lattices.across(), there.y),
+			Lattices.across().offset_at(from.y), Lattices.up().sidewalk_lanes())
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	t.add_child(viewport)

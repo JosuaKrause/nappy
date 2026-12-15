@@ -11,7 +11,9 @@ extends RefCounted
 ## lattice the test draws. The day's rule is a function the test hands in.
 
 ## Three boxes along each axis: two periods of the lattice and a street's width.
-const SIZE := 2 * Tuning.BLOCK_SIZE + 3 * Tuning.STREET_WIDTH
+static func _size() -> int:
+	return 2 * Lattices.game().block() + 3 * Lattices.up().width()
+
 const TILE := Tuning.TILE_SIZE
 
 var _patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
@@ -33,7 +35,7 @@ func run(t: TestRunner) -> void:
 
 ## The three by three lattice, its streets laid with no main road and no precinct.
 static func _lattice() -> CityMap:
-	var map := CityMap.new(Vector2i(SIZE, SIZE))
+	var map := CityMap.new(Lattices.game(), Vector2i(_size(), _size()))
 	map.index_posts()
 	StreetLayout.lay(map)
 	return map
@@ -45,18 +47,18 @@ static func _way_on(map: CityMap) -> WayOn:
 ## The centre of the lane of corridor `index` that drives `direction` (a unit along one axis).
 static func _lane(index: int, direction: Vector2i) -> float:
 	var vertical := direction.y != 0
-	return CrowdLanes.lane_centre(index, CrowdLanes.road_lane(vertical,
+	return CrowdLanes.lane_centre(Lattices.game().streets(vertical), index, CrowdLanes.road_lane(Lattices.game().streets(vertical),
 			float(direction.y if vertical else direction.x)))
 
 ## Closes both lanes of the stretch leaving `box` `toward`, a tile into it.
 static func _close(map: CityMap, box: Vector2i, toward: Vector2i) -> void:
-	var period := CityMap.period()
+	var period := Lattices.across().period()
 	var closed := map.closed_tile_set().duplicate()
-	for lane: int in CrowdLanes.ROAD_OFFSETS:
+	for lane: int in Lattices.up().road_lanes():
 		if toward.y != 0:
-			closed[Vector2i(box.x * period + lane, box.y * period + Tuning.STREET_WIDTH + 2)] = true
+			closed[Vector2i(box.x * period + lane, box.y * period + Lattices.across().width() + 2)] = true
 		else:
-			closed[Vector2i(box.x * period + Tuning.STREET_WIDTH + 2, box.y * period + lane)] = true
+			closed[Vector2i(box.x * period + Lattices.up().width() + 2, box.y * period + lane)] = true
 	map.close_streets([FakeClosure.over_set(closed)] as Array[RoadClosure])
 
 ## Whether every point of `leg`, every half tile, stands on carriageway.
@@ -367,7 +369,7 @@ func _test_a_sweep_answers_every_ask_as_the_ask_alone(t: TestRunner) -> void:
 ## with her on one side, but that one has no way on: the first leg that drives from a point is not the
 ## first that goes on, which is what the look-ahead `_down_the_road()` asks one leg further for.
 func _seal_past_the_next_boxes_exits(map: CityMap) -> void:
-	var edge := int(floorf(JunctionBoxes.exit(2, false) / TILE))
+	var edge := int(floorf(JunctionBoxes.exit(Lattices.up(), 2, false) / TILE))
 	var tiles: Array[Vector2i] = []
 	for toward: Vector2i in [Vector2i.UP, Vector2i.DOWN]:
 		tiles.append(Vector2i(int(_lane(0, toward) / TILE), edge))

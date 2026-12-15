@@ -16,7 +16,7 @@ func run(t: TestRunner) -> void:
 ## A street down the screen with her sidewalk on the left: its first row `p + 4`, 24 rows long.
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
-	map.lay_a_street(Vector2i(CityMap.period(), CityMap.period() + 4), 24, true)
+	map.lay_a_street(Vector2i(Lattices.up().period(), Lattices.across().period() + 4), 24, true)
 	return map
 
 func _place(map: FakeStreetMap) -> HerPlace:
@@ -24,7 +24,7 @@ func _place(map: FakeStreetMap) -> HerPlace:
 
 ## The middle of her two lanes, `tiles` down the street from its first row.
 func _her(tiles: int) -> Vector2:
-	return Vector2(float(CityMap.period() + 1) * _tile, float(CityMap.period() + 4 + tiles) * _tile)
+	return Vector2(float(Lattices.up().period() + 1) * _tile, float(Lattices.across().period() + 4 + tiles) * _tile)
 
 ## A point `tiles_across` tiles across her line, on the row `tiles` down.
 func _across(tiles_across: float, tiles: int) -> Vector2:
@@ -54,11 +54,11 @@ func _test_each_place_of_the_street(t: TestRunner) -> void:
 ## carriageway are stripes, but they cross that street and not this one.
 func _test_walking_along_her_own_street_through_a_junctions_stripes_is_still_her_side(t: TestRunner) -> void:
 	var map := _street()
-	var row := CityMap.period() + 4 + 8
-	map.lay(Vector2i(CityMap.period(), row), GameEnums.TileType.CROSSING)
-	map.lay(Vector2i(CityMap.period() + 1, row), GameEnums.TileType.CROSSING)
+	var row := Lattices.across().period() + 4 + 8
+	map.lay(Vector2i(Lattices.up().period(), row), GameEnums.TileType.CROSSING)
+	map.lay(Vector2i(Lattices.up().period() + 1, row), GameEnums.TileType.CROSSING)
 	var place := _place(map)
-	t.check(map.is_carriageway(Vector2i(CityMap.period() + 1, row)), "the stripes on her line are carriageway to the map")
+	t.check(map.is_carriageway(Vector2i(Lattices.up().period() + 1, row)), "the stripes on her line are carriageway to the map")
 	t.check(place.at(_frame(_her(8), Vector2.DOWN)) == HerPlace.Kind.ON_HER_SIDE,
 			"walking down her own street over the stripes of a side street she is on her side")
 	t.check(place.at(_frame(_her(8) + Vector2(-20.0, 0.0), Vector2.DOWN)) == HerPlace.Kind.ON_HER_SIDE,
@@ -67,9 +67,9 @@ func _test_walking_along_her_own_street_through_a_junctions_stripes_is_still_her
 ## **Crossing the thing's street on its stripes**: the crosswalk of its own street, laid across it.
 func _test_crossing_the_street_on_its_stripes_is_crossing_it(t: TestRunner) -> void:
 	var map := _street()
-	var row := CityMap.period() + 4 + 6
-	map.lay(Vector2i(CityMap.period() + 2, row), GameEnums.TileType.CROSSING)
-	map.lay(Vector2i(CityMap.period() + 3, row), GameEnums.TileType.CROSSING)
+	var row := Lattices.across().period() + 4 + 6
+	map.lay(Vector2i(Lattices.up().period() + 2, row), GameEnums.TileType.CROSSING)
+	map.lay(Vector2i(Lattices.up().period() + 3, row), GameEnums.TileType.CROSSING)
 	var place := _place(map)
 	t.check(place.at(_frame(_across(1.5, 6), Vector2.RIGHT)) == HerPlace.Kind.CROSSING_IT,
 			"on the stripes across its street, headed across, she is crossing it")
@@ -80,8 +80,8 @@ func _test_crossing_the_street_on_its_stripes_is_crossing_it(t: TestRunner) -> v
 func _test_a_street_with_no_far_side_has_only_her_side(t: TestRunner) -> void:
 	var map := _street()
 	for row in 24:
-		for x: int in [CityMap.period() + 4, CityMap.period() + 5]:
-			map.lay(Vector2i(x, CityMap.period() + 4 + row), GameEnums.TileType.BUILDING)
+		for x: int in [Lattices.up().period() + 4, Lattices.up().period() + 5]:
+			map.lay(Vector2i(x, Lattices.across().period() + 4 + row), GameEnums.TileType.BUILDING)
 	var place := _place(map)
 	t.check(place.at(_frame(_across(1.5, 5), Vector2.RIGHT)) == HerPlace.Kind.ON_HER_SIDE,
 			"with no far sidewalk she is not crossing it on the carriageway")
@@ -115,7 +115,7 @@ func _test_the_place_is_derived_once_a_frame(t: TestRunner) -> void:
 	var place := _place(map)
 	var frame := _frame(_across(1.5, 5), Vector2.RIGHT)
 	t.check(place.at(frame) == HerPlace.Kind.CROSSING_IT, "crossing it")
-	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 5), GameEnums.TileType.SIDEWALK)
+	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 + 5), GameEnums.TileType.SIDEWALK)
 	t.check(place.at(frame) == HerPlace.Kind.CROSSING_IT, "the frame already read is not read again")
 	t.check(place.at(_frame(_across(1.5, 5), Vector2.RIGHT)) == HerPlace.Kind.ON_HER_SIDE,
 			"the next frame is")

@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(seed_value)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
 			run.header().set_day(day)
 			var state := run.attempt_spend().block_arcs()

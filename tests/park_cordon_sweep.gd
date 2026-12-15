@@ -148,7 +148,7 @@ func measure(t: TestRunner, seed_value: int) -> Dictionary:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	var library := AtlasLibrary.new()
-	RunCity.build(city, run, CityGenerator.generate(seed_value), null, false, library)
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()), null, false, library)
 	GivenRun.completed_steps(run, [])
 	GivenRun.failed_steps(run, [])
 	run.resistance().set_progress(0)

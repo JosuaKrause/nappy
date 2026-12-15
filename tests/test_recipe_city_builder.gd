@@ -18,7 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_a_stretch_is_built_as_its_recipe_lists_it(t)
 
 func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	t.check(_errors(built).is_empty(), "opposite-curb tree recipe constructs: %s" % [built.errors])
 	if not _errors(built).is_empty():
@@ -39,14 +39,14 @@ func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
 ## A recipe city is made from exact pins, so it lays no tutorial ground: the city an authored scene
 ## stands in is the one its recipe lists and nothing the generator's own first placement adds.
 func _test_a_recipe_city_has_no_tutorial_ground(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	var map: CityMap = built.map
 	t.check(map != null and map.tutorial_ground() == null,
 			"a recipe city carries no tutorial ground")
 
 func _test_the_titles_capture_stays_in_its_park(t: TestRunner) -> void:
-	var title: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-title.json").data
+	var title: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-title.json", Lattices.game()).data
 	var park := RecipeCityBuilder.build(Shipped.rows(), title)
 	var park_map: CityMap = park.map
 	var anchors: Dictionary = park.anchors
@@ -63,7 +63,7 @@ func _test_the_titles_capture_stays_in_its_park(t: TestRunner) -> void:
 ## `tests/test_recipe_city_drawing.gd`'s.
 func _test_a_stretch_is_built_as_its_recipe_lists_it(t: TestRunner) -> void:
 	var data: Dictionary = SceneRecipe.load_file(
-			"res://scene-recipes/task-07-package.json").data
+			"res://scene-recipes/task-07-package.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), data)
 	t.check(_errors(built).is_empty(),
 			"day 7's stretch loads explicit context: %s" % [built.errors])
@@ -92,7 +92,7 @@ func _test_the_stretch_is_the_only_ground(t: TestRunner, map: CityMap,
 		data: Dictionary) -> void:
 	t.check(map.has_stretch() and map.is_void(Vector2i.ZERO),
 			"the scene's map shows its stretch")
-	var context := RecipeCityContext.restore(data.context)
+	var context := RecipeCityContext.restore(data.context, Lattices.game())
 	_check_the_ground(t, map, data, context, "the saved scene")
 	var edited := data.duplicate(true)
 	var road: Array = edited.stretch.tiles.road
@@ -221,7 +221,7 @@ func _test_a_resized_lot_and_a_planted_tree_are_the_authors(t: TestRunner,
 	var tree := data.duplicate(true)
 	var run: Array = tree.stretch.tiles.sidewalk[0]
 	var planted := Vector2i(int(run[1]), int(run[0]))
-	var lattice := StreetNetwork.new()
+	var lattice := StreetNetwork.new(Lattices.game())
 	while not lattice.segment_containing(planted) and planted.x < int(run[2]):
 		planted.x += 1
 	tree.stretch.trees = [[planted.x, planted.y]]

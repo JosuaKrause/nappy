@@ -233,7 +233,7 @@ func _test_friction_on_a_sidewalk_can_be_walked_past(t: TestRunner) -> void:
 			t.check(not def.reaches_the_far_lane(),
 					"day %d: '%s' is friction on a sidewalk and denies %.1fpx of it, so the far"
 					% [day, def.id(), def.line_reach()]
-					+ " lane (%.0fpx out) is still a line" % float((Tuning.SIDEWALK_WIDTH - 1) * Tuning.TILE_SIZE))
+					+ " lane (%.0fpx out) is still a line" % float((Lattices.game().sidewalk() - 1) * Tuning.TILE_SIZE))
 	t.check(checked >= 2,
 			"and the catalogue has rows on a sidewalk to ask it of (%d)" % checked)
 
@@ -306,12 +306,12 @@ func _test_a_recipes_placement_keeps_the_main_road_open_when_told_to(t: TestRunn
 	var locations := DayLocations.lay_out(map, corridor)
 	var ground := EventScheduler.row_ground(map, corridor)
 	var found := 0
-	var left := map.main_road_corridor() * CityMap.period() - 3
+	var left := map.main_road_corridor() * Lattices.up().period() - 3
 	for def in CatalogueRows.every():
 		if found > 0 or not def.available_on(day):
 			continue
 		for tile in ground.tiles_for(def.for_day(day)):
-			if tile.x < left or tile.x >= left + Tuning.STREET_WIDTH + 6:
+			if tile.x < left or tile.x >= left + Lattices.up().width() + 6:
 				continue
 			var at := map.tile_to_world(tile)
 			var escape := EventScheduler.recipe_placement(def, day, map, GamePlanBuilder.over(map),
@@ -352,7 +352,7 @@ func _role_it_places_as(def: EventDef, day: int, map: CityMap, corridor: Corrido
 ## `pavement_side` puts it, by hand from the body's radius and the band: the physical reading of a
 ## row that leaves her no way past it.
 func _gap_past_the_body(def: EventDef) -> float:
-	var band := float(Tuning.SIDEWALK_WIDTH) * Tuning.TILE_SIZE
+	var band := float(Lattices.game().sidewalk()) * Tuning.TILE_SIZE
 	var pos: float
 	match def.sidewalk_lane():
 		EventDef.Pavement.AT_THE_KERB:
@@ -642,7 +642,7 @@ func _test_a_recipes_drawn_row_keeps_its_route_on_its_run(t: TestRunner) -> void
 ## this sample — it is still what a beat truncated beside a park would be answered by.
 ##
 ## **The walled count is small, and the arithmetic says it has to be.** `homeless_yeller` paces a
-## beat of eight tiles against a block of `Tuning.BLOCK_SIZE` (8), so a beat laid anywhere on a
+## beat of eight tiles against a block of eight, so a beat laid anywhere on a
 ## street runs into the junction box at one end of it unless `PlanBuilder._along_street_path()`
 ## truncates it — at a closure, at a calm zone's absorbed corridor, or against the map's own margin.
 ## The walled case is that truncation, which is why the floor under it is *one* rather than a share:
@@ -702,7 +702,7 @@ func _test_a_pacing_row_on_the_routes_sidewalk_can_be_left(t: TestRunner) -> voi
 ## crosswalk is painted on (`StreetLayout._street_tile`).
 func _a_beat_touches_a_junction(map: CityMap, plan: EventPlan) -> bool:
 	for at in _beat_tiles(map, plan):
-		if CityMap.junction_at(at) != Vector2i(-1, -1):
+		if Lattices.game().junction_at(at) != Vector2i(-1, -1):
 			return true
 	return false
 
@@ -715,7 +715,7 @@ func _a_beat_passes_a_side_route(map: CityMap, plan: EventPlan) -> bool:
 		if inward == Vector2i.ZERO:
 			continue
 		var edge := at
-		for _across in Tuning.SIDEWALK_WIDTH:
+		for _across in Lattices.game().sidewalk():
 			edge += inward
 			if map.tile_at(edge) != GameEnums.TileType.SIDEWALK:
 				break
@@ -782,7 +782,7 @@ func _test_a_routes_junctions_stay_clear(t: TestRunner) -> void:
 				counted.append(plan)
 		for junction in tree.junctions():
 			junctions += 1
-			var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+			var box := Lattices.game().box_rect(junction)
 			var world := map.tile_rect_to_world(box)
 			var here: Array[EventPlan] = []
 			for plan in counted:
@@ -837,14 +837,14 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 			continue
 		var open_here: Array[Vector2i] = []
 		var step := segment.other_end(junction) - junction
-		for i in Tuning.STREET_WIDTH:
+		for i in Lattices.up().width():
 			var tile := box.position + Vector2i(i, i)
 			if step.x > 0:
-				tile = box.position + Vector2i(Tuning.STREET_WIDTH - 1, i)
+				tile = box.position + Vector2i(Lattices.up().width() - 1, i)
 			elif step.x < 0:
 				tile = box.position + Vector2i(0, i)
 			elif step.y > 0:
-				tile = box.position + Vector2i(i, Tuning.STREET_WIDTH - 1)
+				tile = box.position + Vector2i(i, Lattices.across().width() - 1)
 			else:
 				tile = box.position + Vector2i(i, 0)
 			if free.has(tile):
@@ -956,9 +956,9 @@ func _test_nothing_takes_the_routes_own_sidewalk(t: TestRunner) -> void:
 ## reason the walk below is.
 func _sidewalk_bands_of(rect: Rect2i, horizontal: bool) -> Array[Rect2i]:
 	var across := Vector2i.DOWN if horizontal else Vector2i.RIGHT
-	var size := Vector2i(rect.size.x, Tuning.SIDEWALK_WIDTH) if horizontal \
-			else Vector2i(Tuning.SIDEWALK_WIDTH, rect.size.y)
-	var far := across * (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH)
+	var size := Vector2i(rect.size.x, Lattices.game().sidewalk()) if horizontal \
+			else Vector2i(Lattices.game().sidewalk(), rect.size.y)
+	var far := across * (Lattices.up().width() - Lattices.game().sidewalk())
 	return [Rect2i(rect.position, size), Rect2i(rect.position + far, size)]
 
 func _a_route_is_walked_along(corridor: Corridor, band: Rect2i) -> bool:
@@ -1050,9 +1050,9 @@ func _a_walk_along(map: CityMap, rect: Rect2i, horizontal: bool,
 			var tile := Vector2i(x, y)
 			if not map.is_open(tile):
 				continue
-			var across := CityMap.corridor_offset(tile.y if horizontal else tile.x)
+			var across := Lattices.game().streets(not horizontal).offset_at(tile.y if horizontal else tile.x)
 			var type := map.tile_at(tile)
-			if CityMap.is_road_offset(across) and (type == GameEnums.TileType.ROAD
+			if Lattices.up().is_road(across) and (type == GameEnums.TileType.ROAD
 					or type == GameEnums.TileType.CROSSING):
 				continue
 			var taken := false
@@ -1361,7 +1361,7 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 	var checked := 0
 	var checked_trees := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 137)
+		var map := CityGenerator.generate(BASE_SEED + i * 137, Lattices.game())
 		var sites := _sites_of(map)
 		for day: int in DAYS:
 			var state := CityState.new()
@@ -1480,7 +1480,7 @@ func _test_no_body_closes_a_walked_sidewalk(t: TestRunner) -> void:
 	const DAYS := [1, 8, 13]
 	var bands_checked := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 173)
+		var map := CityGenerator.generate(BASE_SEED + i * 173, Lattices.game())
 		var sites := _sites_of(map)
 		for day: int in DAYS:
 			var state := CityState.new()
@@ -1564,8 +1564,8 @@ func _test_a_spread_never_lands_on_a_corner(t: TestRunner) -> void:
 					continue
 				checked += 1
 				var tile := map.world_to_tile(plan.placed_at())
-				var on_corner := CityMap.corridor_offset(tile.x) >= 0 \
-						and CityMap.corridor_offset(tile.y) >= 0
+				var on_corner := Lattices.up().offset_at(tile.x) >= 0 \
+						and Lattices.across().offset_at(tile.y) >= 0
 				t.check(not on_corner,
 						"seed %d day %d: '%s' at tile %s is not on a corner"
 						% [run_seed, day, plan.row_id(), tile])

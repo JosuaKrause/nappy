@@ -103,7 +103,7 @@ func run(t: TestRunner) -> void:
 			% [_jump_threshold(), STEP, Tuning.VIEW_HALF_EXTENT])
 	for rig: Array in rig_days():
 		var city_seed: int = rig[0]
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)

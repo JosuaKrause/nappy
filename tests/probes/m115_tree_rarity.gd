@@ -43,7 +43,7 @@ func _read(sweep: Dictionary) -> void:
 	var over := 0
 	var bare := 0
 	for i in count:
-		var map := CityGenerator.generate(int(sweep.base) + i * int(sweep.step))
+		var map := CityGenerator.generate(int(sweep.base) + i * int(sweep.step), Lattices.game())
 		var ordinary := 0
 		for segment in map.street_network().segments():
 			if not map.has_street(segment.key()):

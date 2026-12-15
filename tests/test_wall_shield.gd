@@ -37,7 +37,7 @@ func run(t: TestRunner) -> void:
 
 ## A `width`×`height` map of sidewalk with the given tiles built on.
 func _map_with(buildings: Array[Vector2i], width := 12, height := 12) -> CityMap:
-	var map := CityMap.new(Vector2i(width, height))
+	var map := CityMap.new(Lattices.game(), Vector2i(width, height))
 	map.fill_rect(Rect2i(0, 0, width, height), GameEnums.TileType.SIDEWALK)
 	for tile in buildings:
 		map.set_tile(tile, GameEnums.TileType.BUILDING)

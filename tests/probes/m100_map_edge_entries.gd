@@ -26,7 +26,7 @@ const SEED := 4242
 const SAMPLES := 150
 
 func run(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := CityGenerator.generate(SEED, Lattices.game())
 	_diagnose_recycle(map)
 	_diagnose_day_start(t, map)
 

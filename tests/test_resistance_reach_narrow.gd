@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 ## radius of the desired distance -- then follow the path until it reaches the edge of the
 ## circle".)* Before, it was drawn anywhere within 576px as the crow flies. On each of these days
 ## the units round where she read the mark have drawn by then, as far as the task is looked for
-## and `Tuning.EVENT_DRAW_AHEAD` beyond: she is put down on the mark here, across a city the day's
+## and `UnitDraw.draw_ahead()` beyond: she is put down on the mark here, across a city the day's
 ## start drew only round her door.
 func _test_a_task_is_placed_near_its_mark(t: TestRunner) -> void:
 	var checked := [0]
@@ -61,10 +61,10 @@ func _test_a_task_is_placed_near_its_mark(t: TestRunner) -> void:
 				var looked_within: float = ResistanceDirector.ROADBLOCK_WIDER_REACH.back() if day == 13 \
 						else ResistanceDirector.NEAR_THE_MARK
 				t.check(RunCity.events(_city).walk_events().unit_draw().units().undrawn_within(mark,
-						looked_within + Tuning.EVENT_DRAW_AHEAD).is_empty(),
+						looked_within + UnitDraw.draw_ahead(Lattices.game())).is_empty(),
 						("seed %d day %d: the units round where she read the mark have drawn, as " +
 						"far as its task is looked for (%.0fpx) and %.0fpx beyond")
-						% [seed_value, day, looked_within, Tuning.EVENT_DRAW_AHEAD])
+						% [seed_value, day, looked_within, UnitDraw.draw_ahead(Lattices.game())])
 				var mast := step.target_kind == ResistanceSteps.TargetKind.MAST
 				var target := director.contact_position() if mast or director.rider() == null \
 						else director.rider().global_position
@@ -117,7 +117,7 @@ func _test_a_task_is_placed_near_its_mark(t: TestRunner) -> void:
 
 ## How far either way her view reaches in the two tests of a place that stands in: past the
 ## circle a task is placed on and the ground drawn round where she read the mark
-## (`ResistanceDirector.NEAR_THE_MARK` and `Tuning.EVENT_DRAW_AHEAD`, 1,024px), with a street's
+## (`ResistanceDirector.NEAR_THE_MARK` and `UnitDraw.draw_ahead()`, 1,024px), with a street's
 ## length to spare, so the nearest place out of her view stands beyond all of it.
 const WIDE_VIEW_HALF := Vector2(1600.0, 1600.0)
 
@@ -147,7 +147,7 @@ func _test_the_nearest_place_that_stands_in_is_confirmed(t: TestRunner) -> void:
 	if step != null and not step.is_pickup and director.rider() != null:
 		var target := director.rider().global_position
 		t.check(target.distance_to(mark)
-				> ResistanceDirector.NEAR_THE_MARK + Tuning.EVENT_DRAW_AHEAD,
+				> ResistanceDirector.NEAR_THE_MARK + UnitDraw.draw_ahead(Lattices.game()),
 				"%.0fpx from the mark, beyond the ground drawn round where she read it"
 				% target.distance_to(mark))
 		t.check(_the_way_has_drawn(_city.map().world_to_tile(target)),
@@ -171,7 +171,7 @@ const FAR_FROM_THE_MASTS_ALLEY_BLOCKS: Array[Vector2i] = [Vector2i(5, 0), Vector
 ## can take a mast out of her view, and with no mast standing there the nearest live one anywhere
 ## stands in. The run log says the fallback placed it, it stands past the ground drawn round where
 ## she read the mark, and a tile beside its foot has no undrawn unit within
-## `Tuning.EVENT_DRAW_AHEAD` of it and a way from home over ground that has drawn
+## `UnitDraw.draw_ahead()` of it and a way from home over ground that has drawn
 ## (`_the_way_has_drawn()`), so no unit drawn later can stand a body on it or shut the way.
 func _test_the_nearest_live_mast_that_stands_in_is_confirmed(t: TestRunner) -> void:
 	_build_city_on_a_map_in_a_new_run(t, DrawnStreetMap.drawn(StreetMap.MAIN_ROAD,
@@ -190,7 +190,7 @@ func _test_the_nearest_live_mast_that_stands_in_is_confirmed(t: TestRunner) -> v
 			"with everything near her in her view and no mast there, the nearest live mast stands "
 			+ "in for day 11's task")
 	if fell_back and at != Vector2.INF:
-		t.check(at.distance_to(mark) > ResistanceDirector.NEAR_THE_MARK + Tuning.EVENT_DRAW_AHEAD,
+		t.check(at.distance_to(mark) > ResistanceDirector.NEAR_THE_MARK + UnitDraw.draw_ahead(Lattices.game()),
 				"%.0fpx from the mark, beyond the ground drawn round where she read it"
 				% at.distance_to(mark))
 		var foot := _city.map().world_to_tile(at)

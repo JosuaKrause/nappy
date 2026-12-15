@@ -18,7 +18,7 @@ func run(t: TestRunner) -> void:
 
 ## A row whose body reaches `radius` from its centre, the one thing of its row the region reads.
 func _row(radius: float) -> EventDef:
-	var draft := EventDraft.new("")
+	var draft := EventDraft.new("", Lattices.game())
 	draft.body(BodySpec.solid(GroundShape.point(radius)))
 	return draft.build()
 
@@ -33,7 +33,7 @@ func _a_walled_plan() -> RegionPlan:
 
 func _closures_on(junction: Vector2i) -> Array[RoadClosure]:
 	var closures: Array[RoadClosure] = [
-		RoadClosure.new(RoadClosure.Kind.ROADWORKS, StreetNetwork.Segment.new(junction, true))]
+		RoadClosure.new(RoadClosure.Kind.ROADWORKS, StreetNetwork.Segment.new(Lattices.game(), junction, true))]
 	return closures
 
 ## The escape's city never begins a day, and a city's first dawn has not yet run: no tree, no plan,

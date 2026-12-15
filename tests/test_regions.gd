@@ -49,7 +49,7 @@ func _masts_of(map: CityMap) -> Array[MastSites.Site]:
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 137))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 137, Lattices.game()))
 	_test_partition_covers_every_real_junction(t)
 	_test_assignment_is_deterministic(t)
 	_test_calm_atoms_are_never_boundary(t)
@@ -127,8 +127,8 @@ func _main_road_tiles(map: CityMap) -> Dictionary[Vector2i, bool]:
 	var blocked: Dictionary[Vector2i, bool] = {}
 	if map.main_road_corridor() < 0:
 		return blocked
-	var rect := Rect2i(Vector2i(map.main_road_corridor() * CityMap.period(), 0),
-			Vector2i(Tuning.STREET_WIDTH, map.size_in_tiles().y))
+	var rect := Rect2i(Vector2i(map.main_road_corridor() * Lattices.up().period(), 0),
+			Vector2i(Lattices.up().width(), map.size_in_tiles().y))
 	for tile in map.rect_tiles(rect):
 		blocked[tile] = true
 	return blocked
@@ -668,7 +668,7 @@ func _test_alley_wall_bodies_post_one_guard_each(t: TestRunner) -> void:
 ## A crossing alley's own wall bodies draw and collide no wider than the alley's own paving — the
 ## defect `docs/playtests/PLAYTEST-57.md`, "Roofs" reported: a barrier band drawn over the roof
 ## edges of the lots either side of an alley mouth, because the wall's body kept the catalogue
-## `roadblock` row's own reach (`GroundShape.band(EventCatalogue.ROADBLOCK_REACH)`, 128px across)
+## `roadblock` row's own reach (`GroundShape.band(EventCatalogue.roadblock_reach())`, 128px across)
 ## rather than the alley's own 64px width (`Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE`).
 ## `RegionPlanner._alley_mouth_wall_body()` trims it to a point that draws and collides at exactly
 ## the alley's own width, so this checks the drawn extent (`2 * obstructs_within()`, what
@@ -914,11 +914,11 @@ func _check_the_take_in(t: TestRunner, map: CityMap, day: int, plan: RegionPlan)
 ## The 16 sidewalk tiles of the junction box at `junction`: the four 2x2 corners of its 6x6 tiles,
 ## outside the two crossing carriageways.
 func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
-	var origin := junction * CityMap.period()
+	var origin := Lattices.game().box_origin(junction)
 	var found: Array[Vector2i] = []
-	for y in Tuning.STREET_WIDTH:
-		for x in Tuning.STREET_WIDTH:
-			if (x < 2 or x >= Tuning.STREET_WIDTH - 2) and (y < 2 or y >= Tuning.STREET_WIDTH - 2):
+	for y in Lattices.across().width():
+		for x in Lattices.up().width():
+			if (x < 2 or x >= Lattices.up().width() - 2) and (y < 2 or y >= Lattices.up().width() - 2):
 				found.append(origin + Vector2i(x, y))
 	return found
 
@@ -1223,10 +1223,10 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 				continue
 			checked += 1
 			# The carriageway band on the cross-street axis: the middle of the street's own cross-section,
-			# with `Tuning.SIDEWALK_WIDTH` tiles of pavement on either side of it.
+			# with a sidewalk of pavement on either side of it.
 			var across_low: float = (mouth.position.y if segment.horizontal else mouth.position.x) \
-					+ Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE
-			var road_width: float = (Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH) \
+					+ Lattices.game().sidewalk() * Tuning.TILE_SIZE
+			var road_width: float = (Lattices.up().width() - 2 * Lattices.game().sidewalk()) \
 					* Tuning.TILE_SIZE
 			var across_high := across_low + road_width
 			var gate_across: float = gate.placed_at().y if segment.horizontal else gate.placed_at().x

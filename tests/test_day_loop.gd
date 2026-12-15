@@ -96,7 +96,7 @@ func _away_from_home() -> void:
 		Vector2i(map_edge_tile(), map_edge_tile()))
 
 func map_edge_tile() -> int:
-	return Tuning.STREET_WIDTH / 2
+	return Lattices.up().width() / 2
 
 # ------------------------------------------------------------------- phases ---
 
@@ -382,12 +382,12 @@ func _test_the_city_learns_where_she_settled(t: TestRunner) -> void:
 	# The first calm block whose middle is calm ground: a courtyard's open ground may not be.
 	var calm := Vector2i(-1, -1)
 	for block in _map.calm_blocks_now():
-		var middle := _map.tile_rect_to_world(CityMap.block_rect(block)).get_center()
+		var middle := _map.tile_rect_to_world(Lattices.game().block_rect(block)).get_center()
 		if Tile.is_calm(_map.tile_at(_map.world_to_tile(middle))):
 			calm = block
 			break
 	t.check(calm != Vector2i(-1, -1), "the city has a calm block to settle in")
-	_player.global_position = _map.tile_rect_to_world(CityMap.block_rect(calm)).get_center()
+	_player.global_position = _map.tile_rect_to_world(Lattices.game().block_rect(calm)).get_center()
 	EventBus.return_phase_started.emit()
 	t.check(GivenRun.settled_on(run, 1) == calm,
 			"the calm block she settled in is remembered")

@@ -37,7 +37,7 @@ func run(t: TestRunner) -> void:
 	var drawn := DrawnView.on(t)
 	builder.use_the_drawn_view(drawn)
 	builder.use_the_crowds_screen(ScreenCrowdView.new(t, drawn), CrowdTiming.new())
-	RunCity.build(city, run, CityGenerator.generate(CITY_SEED), builder)
+	RunCity.build(city, run, CityGenerator.generate(CITY_SEED, Lattices.game()), builder)
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), 1)
 	var closures := RandomNumberGenerator.new()

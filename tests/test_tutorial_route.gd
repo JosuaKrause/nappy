@@ -18,8 +18,8 @@ const FAR := Vector2i(3, 3)
 
 ## The park's ground: the block south-east of the far junction.
 static func _park() -> Rect2i:
-	return Rect2i(FAR * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH,
-			Vector2i.ONE * (CityMap.period() - Tuning.STREET_WIDTH))
+	return Rect2i(FAR * Lattices.up().period() + Vector2i.ONE * Lattices.up().width(),
+			Vector2i.ONE * (Lattices.across().period() - Lattices.across().width()))
 
 func run(t: TestRunner) -> void:
 	var map := _street_map()
@@ -65,7 +65,7 @@ func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.S
 func _street_map() -> CityMap:
 	var map := StreetMap.full()
 	map.fill_rect(_park(), GameEnums.TileType.PARK)
-	map.fill_rect(CityMap.block_rect(Vector2i(4, 4)), GameEnums.TileType.PARK)
+	map.fill_rect(Lattices.game().block_rect(Vector2i(4, 4)), GameEnums.TileType.PARK)
 	return map
 
 func _route(map: CityMap) -> TutorialRoute:
@@ -256,7 +256,7 @@ func _test_ground_is_what_the_route_runs_over(t: TestRunner, map: CityMap, route
 func _test_beside_the_park_is_the_park_and_a_street_round_it(t: TestRunner, map: CityMap,
 		route: TutorialRoute) -> void:
 	var park := _park()
-	var width := Tuning.STREET_WIDTH
+	var width := Lattices.up().width()
 	var ring := true
 	for corner: Vector2i in [park.position - Vector2i.ONE * width, Vector2i(park.end.x, park.position.y - width),
 			Vector2i(park.position.x - width, park.end.y), park.end]:
@@ -275,7 +275,7 @@ func _test_beside_the_park_is_the_park_and_a_street_round_it(t: TestRunner, map:
 			"nor is the first junction box, two blocks from it")
 
 func _box(junction: Vector2i) -> Rect2i:
-	return Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+	return Lattices.game().box_rect(junction)
 
 func _all_in(map: CityMap, rect: Rect2i, tiles: Dictionary) -> bool:
 	for tile in map.rect_tiles(rect):
@@ -328,7 +328,7 @@ func _test_the_quiet_ground_is_lesson_three_s_street_and_the_box_at_each_end(t: 
 			street.tile_rect().get_center()),
 			"the guard that the street the cases name is the one lesson (3) stands on")
 	var wanted: Array[Rect2i] = [street.tile_rect(),
-			CityMap.junction_box_rect(Vector2i(2, 3)), CityMap.junction_box_rect(Vector2i(3, 3))]
+			Lattices.game().box_rect(Vector2i(2, 3)), Lattices.game().box_rect(Vector2i(3, 3))]
 	t.check(route.quiet_ground() == wanted,
 			"the quiet ground is lesson (3)'s street and the box at each end of it (got %s)"
 			% [route.quiet_ground()])
@@ -354,7 +354,7 @@ static func _lesson_route(map: CityMap, first := false,
 	for i in range(1, junctions.size()):
 		streets.append(_arm_of(map, junctions[i - 1], junctions[i]))
 	return TutorialRoute.new(map, _arm_of(map, junctions[0], junctions[0] + Vector2i.LEFT),
-			streets, junctions, Vector2i(4, 4), CityMap.block_rect(Vector2i(4, 4)),
+			streets, junctions, Vector2i(4, 4), Lattices.game().block_rect(Vector2i(4, 4)),
 			_arm_of(map, Vector2i(4, 4), Vector2i(4, 5)), [] as Array[StreetNetwork.Segment],
 			Rect2i(), layout)
 
@@ -587,7 +587,7 @@ func _test_the_ground_past_the_crossing_with_no_cars(t: TestRunner, map: CityMap
 			and _in_any(past, _box(Vector2i(4, 3)).position)
 			and _in_any(past, _box(Vector2i(4, 4)).position),
 			"the street after it and the boxes past its junction, lesson (5)'s and the last, are")
-	t.check(not _in_any(past, Vector2i(4, 4) * CityMap.period() + Vector2i(4, 7)),
+	t.check(not _in_any(past, Lattices.game().box_origin(Vector2i(4, 4)) + Vector2i(4, 7)),
 			"the park street, which is no part of the route, is not")
 
 static func _in_any(rects: Array[Rect2i], tile: Vector2i) -> bool:
@@ -682,16 +682,16 @@ func _laid_map(east: bool, south: bool, corner := true) -> CityMap:
 	var map := StreetMap.full()
 	var home := (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
 	map.record_home_block(home)
-	var lot := CityMap.block_rect(home)
+	var lot := Lattices.game().block_rect(home)
 	map.lay_home(Rect2i(lot.position.x + lot.size.x / 2 - 1, lot.end.y - 2, 2, 2))
-	var ground := TutorialGround.new(east, south, home)
+	var ground := TutorialGround.new(east, south, home, Lattices.game())
 	map.lay_tutorial(ground)
 	var parks := ground.park_blocks()
 	if corner:
 		parks.push_front(Vector2i.ZERO)
 	for block in parks:
 		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	map.recompute_calm(state)
@@ -742,8 +742,8 @@ func _test_the_second_walks_route_is_read_from_the_laid_ground(t: TestRunner) ->
 					and route.junctions() == walk.junctions(),
 					"%s: the first walk's four lesson streets, then the leg" % label)
 			_check_the_route_ends_at_the_parks_corner(t, map, route, walk, label)
-			var parks: Array[CalmEdge] = [CalmEdge.of(map, CityMap.block_rect(first_walk.park_block())),
-					CalmEdge.of(map, CityMap.block_rect(walk.park_block()))]
+			var parks: Array[CalmEdge] = [CalmEdge.of(map, Lattices.game().block_rect(first_walk.park_block())),
+					CalmEdge.of(map, Lattices.game().block_rect(walk.park_block()))]
 			var touching := false
 			for segment in route.lesson_streets():
 				for tile in map.rect_tiles(segment.tile_rect()):
@@ -751,8 +751,8 @@ func _test_the_second_walks_route_is_read_from_the_laid_ground(t: TestRunner) ->
 			t.check(not touching, "%s: no lesson street is a street of either park" % label)
 			_check_what_the_second_route_leaves_open(t, map, route, first_walk, walk, label)
 			var kept := route.kept_ground()
-			t.check(kept.has(CityMap.block_rect(walk.park_block()).get_center())
-					and not kept.has(CityMap.block_rect(first_walk.park_block()).get_center()),
+			t.check(kept.has(Lattices.game().block_rect(walk.park_block()).get_center())
+					and not kept.has(Lattices.game().block_rect(first_walk.park_block()).get_center()),
 					"%s: the kept ground holds the second park and not the first" % label)
 			t.check(route.reaches_a_second_area(),
 					"%s: with a third park standing a calm area other than its own is reached" % label)
@@ -780,7 +780,7 @@ func _test_the_second_walks_line_passes_the_first_park_on_the_far_side(t: TestRu
 					TutorialLessons.layout_for(DaySpec.TutorialWalk.FIRST))
 			var second := TutorialRoute.on(map, map.tutorial_ground().walks()[1],
 					TutorialLessons.layout_for(DaySpec.TutorialWalk.SECOND))
-			var park := Vector2(CityMap.block_rect(first_walk.park_block()).get_center())
+			var park := Vector2(Lattices.game().block_rect(first_walk.park_block()).get_center())
 			var last := first.lesson_streets().size() - 1
 			t.check(second.lesson_streets()[last].key() == first.lesson_streets()[last].key(),
 					"%s: the second walk's street %d is the first walk's, arriving beside the first park"
@@ -879,7 +879,7 @@ func _test_the_second_walk_remembers_the_first_park_and_its_junction(t: TestRunn
 			var first := TutorialRoute.on(map, first_walk)
 			var second := TutorialRoute.on(map, map.tutorial_ground().walks()[1])
 			var park: Vector2i = first_walk.junctions().back()
-			t.check(second.remembered_park() == CityMap.block_rect(first_walk.park_block()),
+			t.check(second.remembered_park() == Lattices.game().block_rect(first_walk.park_block()),
 					"%s: day 2's route remembers day 1's park" % label)
 			t.check(second.remembered_park_junction() == map.rect_tiles(_box(park)),
 					"%s: its park junction is the box where day 1's route ends" % label)
@@ -902,8 +902,8 @@ func _test_the_places_a_route_walked_again_counts(t: TestRunner) -> void:
 			var walk := map.tutorial_ground().walks()[1]
 			var first := TutorialRoute.on(map, first_walk)
 			var second := TutorialRoute.on(map, walk)
-			var first_park := CityMap.block_rect(first_walk.park_block()).get_center()
-			var second_park := CityMap.block_rect(walk.park_block()).get_center()
+			var first_park := Lattices.game().block_rect(first_walk.park_block()).get_center()
+			var second_park := Lattices.game().block_rect(walk.park_block()).get_center()
 			var junction := _box(first_walk.junctions().back()).position
 			var dead_end := _box(first_walk.park_street_far_junction()).position
 			var corner := _box(walk.junctions().back()).position

@@ -42,7 +42,7 @@ func run(t: TestRunner) -> void:
 ## Day 2 planned the way the game plans it up to the park's spoilers, after she settled in the first
 ## park: `[map, route, tree, dawn]`, or empty for a city with no second walk.
 func _day_two_after_the_first_park(seed_value: int) -> Array:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var walks := TutorialWalks.on(map)
 	var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
 	var route := walks.route_for(DaySpec.TutorialWalk.SECOND)

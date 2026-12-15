@@ -56,7 +56,7 @@ static func _views() -> _Views:
 	return views
 
 static func _segment(key: Vector3i) -> StreetNetwork.Segment:
-	return StreetNetwork.Segment.new(Vector2i(key.x, key.y), key.z == 0)
+	return StreetNetwork.Segment.new(Lattices.game(), Vector2i(key.x, key.y), key.z == 0)
 
 ## The open, untaken sections of the street `key` in `view`, in order along it.
 func _sections_of(locations: DayLocations, view: int, key: Vector3i) -> Array[Location]:
@@ -74,7 +74,7 @@ func _alone_in_its_section(sections: Array[Location], index: int) -> bool:
 	return true
 
 func _test_a_street_is_three_sections_along_its_length(t: TestRunner) -> void:
-	var sections := _sections_of(DayLocations.lay_out(CityMap.new(), _views()),
+	var sections := _sections_of(DayLocations.lay_out(CityMap.new(Lattices.game()), _views()),
 			PlacementView.View.OFF_THE_ROUTE, OFF)
 	t.check(sections.size() == 3, "a street is split into three sections (%d)" % sections.size())
 	if sections.size() != 3:
@@ -95,7 +95,7 @@ func _test_a_street_is_three_sections_along_its_length(t: TestRunner) -> void:
 			"a block of 8 tiles is split 3, 2 and 3, so the street has a middle (%s)" % [lengths])
 
 func _test_each_street_is_filed_under_the_view_it_is_told(t: TestRunner) -> void:
-	var locations := DayLocations.lay_out(CityMap.new(), _views())
+	var locations := DayLocations.lay_out(CityMap.new(Lattices.game()), _views())
 	t.check(_sections_of(locations, PlacementView.View.ON_THE_ROUTE, ON).size() == 3,
 			"a street told it is on the route has all three sections there")
 	t.check(_sections_of(locations, PlacementView.View.ROUTE_ADJACENT, BESIDE).size() == 3,
@@ -107,7 +107,7 @@ func _test_each_street_is_filed_under_the_view_it_is_told(t: TestRunner) -> void
 			"and a street's sections are in the one view it was told")
 
 func _test_a_held_or_absent_street_has_no_section_open(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	map.hold_segment(BESIDE, HeldStreets.Why.SEAL)
 	map.mark_street_absent(OFF)
 	var locations := DayLocations.lay_out(map, _views())
@@ -119,7 +119,7 @@ func _test_a_held_or_absent_street_has_no_section_open(t: TestRunner) -> void:
 			Vector3i(3, 1, 1)).size() == 3, "while a street beside it keeps all three")
 
 func _test_an_assigned_section_is_taken_for_the_day(t: TestRunner) -> void:
-	var locations := DayLocations.lay_out(CityMap.new(), _views())
+	var locations := DayLocations.lay_out(CityMap.new(Lattices.game()), _views())
 	var sections := _sections_of(locations, PlacementView.View.ROUTE_ADJACENT, BESIDE)
 	var middle := sections[1]
 	var roadblock := EventPlan.new(Shipped.rows().by_id("roadblock"), middle.centre())
@@ -132,10 +132,10 @@ func _test_an_assigned_section_is_taken_for_the_day(t: TestRunner) -> void:
 
 func _test_a_section_taken_takes_its_two_sidewalk_locations(t: TestRunner) -> void:
 	var segment := _segment(BESIDE)
-	var street := StreetLocations.of(CityMap.new(), segment, PlacementView.View.ROUTE_ADJACENT)
+	var street := StreetLocations.of(CityMap.new(Lattices.game()), segment, PlacementView.View.ROUTE_ADJACENT)
 	var sidewalks := street.sidewalks()
 	t.check(sidewalks.size() == 6, "a street has six sidewalk locations (%d)" % sidewalks.size())
-	var bands := Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal)
+	var bands := Lattices.game().sidewalk_bands(segment.tile_rect(), segment.horizontal)
 	var middle := street.sections()[1]
 	for sidewalk in sidewalks:
 		var on_a_band := false
@@ -167,7 +167,7 @@ static func _paths_to(sections: Array[Location], distances: Array[float]) -> Dic
 ## the next; a tile she may not touch from does not count; and with no path to any, none is.
 func _test_the_nearest_section_along_her_paths(t: TestRunner) -> void:
 	var always := func(_x: Variant) -> bool: return true
-	var locations := DayLocations.lay_out(CityMap.new(), _views())
+	var locations := DayLocations.lay_out(CityMap.new(Lattices.game()), _views())
 	var sections := _sections_of(locations, PlacementView.View.ROUTE_ADJACENT, BESIDE)
 	var paths := _paths_to(sections, [300.0, 100.0, 200.0] as Array[float])
 	t.check(locations.nearest_section_in(PlacementView.View.ROUTE_ADJACENT, paths, always, always)
@@ -199,12 +199,12 @@ static func _grounds_of(locations: DayLocations, kind: int) -> Array[Location]:
 ## and one crossing in a junction box, the alley is three locations along its length, the square a
 ## grid of four cells, and the junction box one location, each told the view the corridor gives it.
 func _test_the_ground_beyond_the_streets_has_its_own_locations(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var alley := Rect2i(Vector2i(20, 6), Vector2i(2, 6))
 	map.fill_rect(alley, GameEnums.TileType.ALLEY)
 	var square := Rect2i(Vector2i(48, 48), Vector2i(8, 8))
 	map.fill_rect(square, GameEnums.TileType.SQUARE)
-	var box := Vector2i(3, 3) * CityMap.period()
+	var box := Lattices.game().box_origin(Vector2i(3, 3))
 	map.set_tile(box + Vector2i(2, 2), GameEnums.TileType.CROSSING)
 	var locations := DayLocations.lay_out(map, _views())
 	var alleys := _grounds_of(locations, Location.Kind.ALLEY)
@@ -226,7 +226,7 @@ func _test_the_ground_beyond_the_streets_has_its_own_locations(t: TestRunner) ->
 	var lattice := StreetNetwork.junction_count()
 	var the_box: Location = null
 	for junction in junctions:
-		if junction.tiles() == Rect2i(box, Vector2i.ONE * Tuning.STREET_WIDTH):
+		if junction.tiles() == Rect2i(box, Vector2i.ONE * Lattices.across().width()):
 			the_box = junction
 	t.check(junctions.size() == lattice.x * lattice.y and the_box != null,
 			"and every junction box a street meets is one location, the whole box (%d of %d)"
@@ -245,7 +245,7 @@ func _test_the_ground_beyond_the_streets_has_its_own_locations(t: TestRunner) ->
 ## An event drawn into a section, one that spans the carriageway, takes the section's two sidewalk
 ## locations with it (`DayLocations.record()`); an event drawn on a sidewalk takes only its own.
 func _test_a_carriageway_event_drawn_takes_its_section(t: TestRunner) -> void:
-	var locations := DayLocations.lay_out(CityMap.new(), _views())
+	var locations := DayLocations.lay_out(CityMap.new(Lattices.game()), _views())
 	var sections := _sections_of(locations, PlacementView.View.ROUTE_ADJACENT, BESIDE)
 	var middle := sections[1]
 	locations.record(middle, EventPlan.new(Shipped.rows().by_id("roadblock"),
@@ -280,7 +280,7 @@ func _test_a_carriageway_event_drawn_takes_its_section(t: TestRunner) -> void:
 ## nothing. A draw never needs it: a street's draw lays a section row and the sidewalks it takes
 ## out together, before it records any of them (`MarbleDraw`).
 func _test_a_sidewalk_holding_an_event_closes_its_section(t: TestRunner) -> void:
-	var locations := DayLocations.lay_out(CityMap.new(), _views())
+	var locations := DayLocations.lay_out(CityMap.new(Lattices.game()), _views())
 	var sections := _sections_of(locations, PlacementView.View.ROUTE_ADJACENT, BESIDE)
 	var held: Location = null
 	var other: Location = null
@@ -324,12 +324,12 @@ func _test_each_kind_of_location_takes_its_own_ground(t: TestRunner) -> void:
 ## A sidewalk tile names its sidewalk location, a carriageway tile its section, a square tile the
 ## open cell holding it; a tile no location holds names none.
 func _test_a_tile_names_the_location_holding_it(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var square := Rect2i(Vector2i(48, 48), Vector2i(8, 8))
 	map.fill_rect(square, GameEnums.TileType.SQUARE)
 	var locations := DayLocations.lay_out(map, _views())
 	var segment := _segment(BESIDE)
-	var bands := Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal)
+	var bands := Lattices.game().sidewalk_bands(segment.tile_rect(), segment.horizontal)
 	var sidewalk_tile: Vector2i = (bands[0] as Rect2i).get_center()
 	var road_tile := segment.tile_rect().get_center()
 	var on_sidewalk := locations.holding(sidewalk_tile, GameEnums.TileType.SIDEWALK)
@@ -347,7 +347,7 @@ func _test_a_tile_names_the_location_holding_it(t: TestRunner) -> void:
 ## A fixed part recorded on its tile takes the location holding it, and that location is no longer
 ## open to a phase; every other location stays open.
 func _test_a_fixed_part_holds_its_location(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var square := Rect2i(Vector2i(48, 48), Vector2i(8, 8))
 	map.fill_rect(square, GameEnums.TileType.SQUARE)
 	var locations := DayLocations.lay_out(map, _views())
@@ -366,7 +366,7 @@ func _test_a_fixed_part_holds_its_location(t: TestRunner) -> void:
 ## painted, as many as the streets' sections and sidewalks and the ground beyond them, none twice,
 ## a street's sections before its sidewalks, and a location a fixed part holds among them.
 func _test_every_location_is_answered_once(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	map.fill_rect(Rect2i(Vector2i(20, 6), Vector2i(2, 6)), GameEnums.TileType.ALLEY)
 	map.fill_rect(Rect2i(Vector2i(48, 48), Vector2i(8, 8)), GameEnums.TileType.SQUARE)
 	var locations := DayLocations.lay_out(map, _views())
@@ -401,7 +401,7 @@ func _test_every_location_is_answered_once(t: TestRunner) -> void:
 ## street's location may lie on its street and the boxes at its two ends** (`Location.run()`),
 ## while a location of no street's run is its whole.
 func _test_each_location_is_part_of_its_whole(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var alley := Rect2i(Vector2i(20, 6), Vector2i(2, 6))
 	map.fill_rect(alley, GameEnums.TileType.ALLEY)
 	var square := Rect2i(Vector2i(50, 50), Vector2i(6, 6))
@@ -423,7 +423,7 @@ func _test_each_location_is_part_of_its_whole(t: TestRunner) -> void:
 	t.check(cells.size() == 4 and of_square,
 			"a square's cells, which reach past it, are each part of the square (%d cells)"
 			% cells.size())
-	var box := Rect2i(Vector2i(3, 3) * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+	var box := Rect2i(Lattices.game().box_origin(Vector2i(3, 3)), Vector2i.ONE * Lattices.across().width())
 	var the_box: Location = null
 	for junction in _grounds_of(locations, Location.Kind.JUNCTION):
 		if junction.tiles() == box:
@@ -431,7 +431,7 @@ func _test_each_location_is_part_of_its_whole(t: TestRunner) -> void:
 	t.check(the_box != null and the_box.part_of() == box, "and a junction box is part of itself")
 	var section := locations.holding(street.get_center(), GameEnums.TileType.ROAD)
 	var vertical := not _segment(BESIDE).horizontal
-	var along := Vector2i(0, Tuning.STREET_WIDTH) if vertical else Vector2i(Tuning.STREET_WIDTH, 0)
+	var along := Vector2i(0, Lattices.across().width()) if vertical else Vector2i(Lattices.up().width(), 0)
 	t.check(section != null and section.run() == Rect2i(street.position - along,
 			street.size + 2 * along), "a street's location's run is its street and the boxes at its "
 			+ "ends (%s)" % [section.run() if section else Rect2i()])
@@ -450,7 +450,7 @@ static func _sidewalks_of(locations: DayLocations, key: Vector3i) -> Array[Locat
 ## put on it and not drawn; a fixed part's hold, a draw's empty event and a street held today each
 ## close one.
 func _test_a_location_is_open_while_nothing_holds_it(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	map.hold_segment(OFF, HeldStreets.Why.SEAL)
 	var locations := DayLocations.lay_out(map, _views())
 	var sidewalks := _sidewalks_of(locations, BESIDE)
@@ -467,7 +467,7 @@ func _test_a_location_is_open_while_nothing_holds_it(t: TestRunner) -> void:
 ## again where no draw filled it, drawn with nothing on it where its unit had drawn, and left alone
 ## where another plan stands there.
 func _test_a_beat_takes_a_location_and_gives_it_back(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var locations := DayLocations.lay_out(map, _views())
 	var sidewalks := _sidewalks_of(locations, BESIDE)
 	var section_open_before := _sections_of(locations, PlacementView.View.OFF_THE_ROUTE, BESIDE).size()
@@ -498,7 +498,7 @@ func _test_a_beat_takes_a_location_and_gives_it_back(t: TestRunner) -> void:
 ## and no other, each street as many as `lay_out()` gives it, every one on the route, none an alley,
 ## a lot or a junction box.
 func _test_a_walk_with_no_corridor_is_laid_out_along_its_streets(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var lattice := map.street_segments()
 	var streets: Array[StreetNetwork.Segment] = [lattice[lattice.size() - 1], lattice[0]]
 	var laid := DayLocations.along(map, streets)

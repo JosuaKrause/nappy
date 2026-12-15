@@ -12,8 +12,8 @@ func run(t: TestRunner) -> void:
 ## car headed that way is given (`road_lane()`) is the one whose tile touches the sidewalk.
 func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner) -> void:
 	var map := FakeStreetMap.new()
-	var corner := Vector2i.ONE * CityMap.period() * 2
-	var past := Tuning.STREET_WIDTH
+	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
+	var past := Lattices.up().width()
 	map.lay_a_street(corner + Vector2i(0, past), 4, true)
 	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
 	var near: Array[int] = [0, 1]
@@ -30,7 +30,7 @@ func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner) -> void:
 			var way := CrowdLanes.way_beside(map, corner + across)
 			t.check(way == expected, "the traffic beside the %s sidewalk, tile %d, goes %s (%s)"
 					% [side[3], offset, expected, way])
-		var lane := CrowdLanes.road_lane(vertical, expected.x + expected.y)
+		var lane := CrowdLanes.road_lane(Lattices.game().streets(vertical), expected.x + expected.y)
 		var curb := offsets[1] if offsets == near else offsets[0]
 		t.check(absi(lane - curb) == 1,
 				"and a car going that way drives the lane touching the %s curb (%d beside %d)"
@@ -39,11 +39,11 @@ func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner) -> void:
 ## No one lane runs beside a corner of a junction, and the carriageway and a building have no curb.
 func _test_there_is_no_way_beside_a_tile_with_no_curb(t: TestRunner) -> void:
 	var map := FakeStreetMap.new()
-	var corner := Vector2i.ONE * CityMap.period() * 2
-	map.lay_a_street(corner, Tuning.STREET_WIDTH + 4, true)
+	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
+	map.lay_a_street(corner, Lattices.up().width() + 4, true)
 	for at: Array in [[corner, "a junction's corner"],
-			[corner + Vector2i(2, Tuning.STREET_WIDTH + 1), "the carriageway"],
-			[corner + Vector2i(-3, Tuning.STREET_WIDTH + 1), "a building"]]:
+			[corner + Vector2i(2, Lattices.across().width() + 1), "the carriageway"],
+			[corner + Vector2i(-3, Lattices.across().width() + 1), "a building"]]:
 		var tile: Vector2i = at[0]
 		t.check(CrowdLanes.way_beside(map, tile) == Vector2.ZERO,
 				"there is no lane beside %s" % at[1])

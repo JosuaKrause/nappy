@@ -74,10 +74,10 @@ class _PastRoute extends TutorialRoute:
 ## nowhere else on the route: here the half of the third lesson street away from its start, so its
 ## near half, the sidewalk she arrives on before the van in the game, holds.
 func _test_the_route_it_is_made_for(t: TestRunner) -> void:
-	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
+	var home := StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true)
 	var streets: Array[StreetNetwork.Segment] = []
 	for i in 4:
-		streets.append(StreetNetwork.Segment.new(Vector2i(i + 1, 0), true))
+		streets.append(StreetNetwork.Segment.new(Lattices.game(), Vector2i(i + 1, 0), true))
 	var street := streets[2].tile_rect()
 	var half := Rect2i(street.position + Vector2i(street.size.x / 2, 0),
 			Vector2i(street.size.x - street.size.x / 2, street.size.y))
@@ -96,13 +96,13 @@ func _test_the_route_it_is_made_for(t: TestRunner) -> void:
 ## street runs down from a junction on the route. Standing on the route and in its junction boxes
 ## holds; the near sidewalk of the next street over, and a block down the side street, release.
 func _test_the_next_street_over(t: TestRunner) -> void:
-	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
+	var home := StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true)
 	var streets: Array[StreetNetwork.Segment] = []
 	for i in 5:
-		streets.append(StreetNetwork.Segment.new(Vector2i(i + 1, 0), true))
+		streets.append(StreetNetwork.Segment.new(Lattices.game(), Vector2i(i + 1, 0), true))
 	var far_away := Rect2i(Vector2i(500, 500), Vector2i.ONE)
-	var period := float(CityMap.period())
-	var block := float(Tuning.BLOCK_SIZE)
+	var period := float(Lattices.up().period())
+	var block := float(Lattices.game().block())
 	var tile := float(Tuning.TILE_SIZE)
 	var start := CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), _hold, _release)
 	_held = 0

@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 ## planting has its pit now: the street tree the city draws stands at the destination pit's tile
 ## and not at the source's, and is the real street-tree prop.
 func _test_the_props_stand_a_relocated_tree(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	if not _errors(built).is_empty():
 		t.check(false, "opposite-curb tree recipe constructs: %s" % [built.errors])
@@ -64,7 +64,7 @@ func _test_the_props_stand_a_relocated_tree(t: TestRunner) -> void:
 ## **The city hides the street tree whose pit the day emptied** when it refreshes its trees, and
 ## shows every tree again once no pit is emptied: a fallen tree stands where the street tree stood.
 func _test_a_street_tree_with_an_emptied_pit_is_hidden(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	if not _errors(built).is_empty():
 		t.check(false, "street-tree recipe constructs: %s" % [built.errors])
@@ -132,7 +132,7 @@ func _test_the_bounded_context(t: TestRunner) -> void:
 
 func _test_the_examples(t: TestRunner) -> void:
 	for side: String in ["hall", "yard"]:
-		var loaded := SceneRecipe.load_file("res://scene-recipes/power-station-%s.json" % side)
+		var loaded := SceneRecipe.load_file("res://scene-recipes/power-station-%s.json" % side, Lattices.game())
 		var built := RecipeCityBuilder.build(Shipped.rows(), loaded.data)
 		if not _errors(built).is_empty():
 			t.check(false, "%s example builds: %s" % [side, built.errors])
@@ -165,7 +165,7 @@ func _test_the_examples(t: TestRunner) -> void:
 ## the ground, the buildings and the wall are the recipe's alone.
 func _test_a_stretchs_city(t: TestRunner) -> void:
 	var data: Dictionary = SceneRecipe.load_file(
-			"res://scene-recipes/task-07-package.json").data
+			"res://scene-recipes/task-07-package.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), data)
 	t.check(_errors(built).is_empty(),
 			"day 7's stretch loads explicit context: %s" % [built.errors])
@@ -254,7 +254,7 @@ func _test_authored_building_values_drive_live_joins(t: TestRunner,
 ## earlier member cannot override it, and the second visible member retains its own authored
 ## roll.
 func _test_authored_partial_courtyard_controls_live_tint(t: TestRunner) -> void:
-	var courtyard_data: Dictionary = SceneRecipe.load_file(PARTIAL_COURTYARD_SCENE).data
+	var courtyard_data: Dictionary = SceneRecipe.load_file(PARTIAL_COURTYARD_SCENE, Lattices.game()).data
 	var edited := courtyard_data.duplicate(true)
 	var tint_source_lot := Rect2i(118, 34, 13, 4)
 	var visible_sibling_lot := Rect2i(132, 34, 8, 4)

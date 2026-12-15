@@ -41,8 +41,8 @@ func _test_water_ownership(t: TestRunner) -> void:
 	var water := surfaces[0]
 	t.check(not water.cells.is_empty(), "the actual city supplies water cells")
 	var expected: Dictionary[Vector2i, bool] = {}
-	var bridge_left := city.map().main_road_corridor() * CityMap.period() + Tuning.SIDEWALK_WIDTH
-	var bridge_right := bridge_left + Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH
+	var bridge_left := city.map().main_road_corridor() * Lattices.up().period() + Lattices.game().sidewalk()
+	var bridge_right := bridge_left + Lattices.up().width() - 2 * Lattices.game().sidewalk()
 	# Residency prepares whole chunks, including water beyond the requested shore. The bridge
 	# carries its road on for as far as any view asks, so its columns are never water. The
 	# bulkhead row, the first row past the map, is the sea wall, and the water begins below it.

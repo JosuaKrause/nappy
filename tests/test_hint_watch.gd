@@ -481,7 +481,7 @@ func _test_a_walk_starts_afresh(t: TestRunner) -> void:
 	watch.use_player(her)
 	await _frames(t, 3)
 	cue.stop()
-	var route := TutorialRoute.new(null, StreetNetwork.Segment.new(Vector2i.ZERO, true),
+	var route := TutorialRoute.new(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i.ZERO, true),
 			[] as Array[StreetNetwork.Segment], [] as Array[Vector2i], Vector2i.ZERO, Rect2i())
 	watch.begin_walk(route)
 	t.check(not bubble.is_shown_now(), "a walk's start takes down the bubble the last walk left up")

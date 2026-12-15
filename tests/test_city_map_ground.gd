@@ -14,7 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_the_home_block_is_its_whole_block_and_nothing_beside_it(t)
 
 func _test_a_street_is_a_sidewalk_a_road_or_a_crossing(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var at := Vector2i(5, 5)
 	var streets: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK,
 			GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING]
@@ -28,8 +28,8 @@ func _test_a_street_is_a_sidewalk_a_road_or_a_crossing(t: TestRunner) -> void:
 		t.check(not map.is_street(at), "%s is not a street tile" % GameEnums.TileType.keys()[type])
 
 func _test_the_home_block_is_its_whole_block_and_nothing_beside_it(t: TestRunner) -> void:
-	var map := CityMap.new()
-	var block := CityMap.block_rect(HOME_BLOCK)
+	var map := CityMap.new(Lattices.game())
+	var block := Lattices.game().block_rect(HOME_BLOCK)
 	map.record_home_block(HOME_BLOCK)
 	map.lay_home(Rect2i(block.position + Vector2i(3, 0), Vector2i(2, 2)))
 	t.check(map.is_on_home_block(block.position + Vector2i(3, 0)),
@@ -38,5 +38,5 @@ func _test_the_home_block_is_its_whole_block_and_nothing_beside_it(t: TestRunner
 			"the far corner of the block, outside the notch, is on the home block")
 	t.check(not map.is_on_home_block(block.position - Vector2i(1, 0)),
 			"the street beside the block is not")
-	t.check(not map.is_on_home_block(CityMap.block_rect(HOME_BLOCK + Vector2i.RIGHT).position),
+	t.check(not map.is_on_home_block(Lattices.game().block_rect(HOME_BLOCK + Vector2i.RIGHT).position),
 			"the next block is not")

@@ -28,7 +28,7 @@ func _errors(result: Dictionary) -> Array[String]:
 	return result.errors
 
 func run(t: TestRunner) -> void:
-	var data: Dictionary = SceneRecipe.load_file(SCENE).data
+	var data: Dictionary = SceneRecipe.load_file(SCENE, Lattices.game()).data
 	_test_the_json_reads_back_as_written(t, data)
 	var built := RecipeCityBuilder.build(Shipped.rows(),
 			SceneRecipeDraft.base_of(data))
@@ -63,7 +63,7 @@ func _test_the_draft_takes_whole_streets(t: TestRunner, made: SceneWorld,
 	for tile in witness.rect_tiles(segment.tile_rect()):
 		whole = whole and (ground.has(tile) or not witness.is_walkable(tile))
 	for end: Vector2i in [segment.a, segment.b]:
-		var box := Rect2i(end * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+		var box := Rect2i(end * Lattices.up().period(), Vector2i.ONE * Lattices.across().width())
 		for tile in witness.rect_tiles(box):
 			whole = whole and (ground.has(tile) or not witness.is_walkable(tile))
 	t.check(whole and not ground.is_empty(),

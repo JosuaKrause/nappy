@@ -70,7 +70,7 @@ func _start(with_the_announcement := false) -> void:
 ## that no longer exists: `Object.get()` is the dynamic accessor, and it answers `null` for a
 ## property nobody declared rather than raising the parse error a static `def.city_wide` would.
 func _test_no_row_is_city_wide(t: TestRunner) -> void:
-	t.check(EventDraft.new("").build().get("city_wide") == null,
+	t.check(EventDraft.new("", Lattices.game()).build().get("city_wide") == null,
 			"EventDef carries no city_wide field any more")
 	var loudspeaker := Shipped.rows().by_id("loudspeaker")
 	var curfew := Shipped.rows().by_id("curfew_announce")
@@ -101,7 +101,7 @@ func _test_a_mast_never_reaches_the_doorstep_or_a_calm_interior(t: TestRunner) -
 		var reach := Shipped.rows().by_id("loudspeaker").heard_within()
 		var doorstep := map.doorstep_world_position()
 		var home := map.home_world_position()
-		var home_margin := MastSites.MAST_HOME_STREET_MARGIN * float(CityMap.period()) * Tuning.TILE_SIZE
+		var home_margin := MastSites.MAST_HOME_STREET_MARGIN * float(Lattices.up().period()) * Tuning.TILE_SIZE
 		for site in MastSites.compute(Shipped.rows(), map):
 			checked += 1
 			var tile_type := map.tile_at(map.world_to_tile(site.foot()))

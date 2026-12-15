@@ -51,7 +51,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city := RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		for day in DAYS:
 			printed += _a_day(t, city, run, seed_value, day)
 		city.free()
@@ -260,8 +260,8 @@ func _convoy_trucks(city: City, before: Array[EventInstance]) -> Array[EventInst
 func _the_column(city: City, director: ResistanceDirector, player: Stroller, label: String) -> int:
 	var happenings := director._happenings
 	var map := city.map()
-	var spine := (float(map.main_road_corridor() * CityMap.period())
-			+ Tuning.STREET_WIDTH * 0.5) \
+	var spine := (float(map.main_road_corridor() * Lattices.up().period())
+			+ Lattices.up().width() * 0.5) \
 			* Tuning.TILE_SIZE
 	var printed := 0
 	var hers: Array[Vector2] = [Vector2(spine, 600.0), Vector2(spine + 90.0, 40.0),

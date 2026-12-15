@@ -348,7 +348,7 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 		for k in range(1, walks.size()):
 			if walks[k - 1].distance_to(walks[k]) > walks[longest - 1].distance_to(walks[longest]):
 				longest = k
-		var hut := WalkerDoorHold.new()
+		var hut := WalkerDoorHold.new(Lattices.game())
 		hut.stand_at((walks[longest - 1] + walks[longest]) * 0.5)
 		var holds: Array[WalkerDoorHold] = [hut]
 		RunCity.events(_city).door_holds().use(func() -> Array[WalkerDoorHold]: return holds)
@@ -418,7 +418,7 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 				var heading := walker.facing_now()
 				var vertical := absf(heading.y) > absf(heading.x)
 				var across := walker.global_position.x if vertical else walker.global_position.y
-				if CityMap.corridor_offset(floori(across / float(Tuning.TILE_SIZE))) < 0:
+				if Lattices.up().offset_at(floori(across / float(Tuning.TILE_SIZE))) < 0:
 					at_a_mouth.append(seed_value)
 				else:
 					held_at_a_corridor_hut += 1
@@ -438,7 +438,7 @@ func _the_days_huts() -> Array[WalkerDoorHold]:
 		return huts
 	for body in plan.door_plans():
 		if body.detains_her():
-			var hold := WalkerDoorHold.new()
+			var hold := WalkerDoorHold.new(Lattices.game())
 			hold.stand_at(body.placed_at())
 			huts.append(hold)
 	return huts

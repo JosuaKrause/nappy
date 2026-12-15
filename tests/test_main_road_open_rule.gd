@@ -14,7 +14,7 @@ func run(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	map.lay_main_road(SPINE)
 	var rule := MainRoadOpenRule.new(map)
-	var left := SPINE * CityMap.period()
+	var left := SPINE * Lattices.up().period()
 	var roadblock := Shipped.rows().by_id("roadblock")
 	var on_the_road := EventPlan.new(roadblock, map.tile_to_world(Vector2i(left + 3, 20)))
 	t.check(on_the_road.obstructs(), "a roadblock closes the ground it stands on")

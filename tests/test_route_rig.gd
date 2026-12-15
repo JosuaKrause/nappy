@@ -812,7 +812,7 @@ func _test_resolve_target_tunnel_and_bridge_are_the_escape_cities_exits(t: TestR
 	var tunnel := _city.map().tile_to_world(FinalePlanner.exit_tile(_city.map(), CityExit.Kind.TUNNEL))
 	var bridge := _city.map().tile_to_world(FinalePlanner.exit_tile(_city.map(), CityExit.Kind.BRIDGE))
 	clock.use_the_spec(DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS))
-	clock.spec().use_exits({CityExit.Kind.TUNNEL: tunnel, CityExit.Kind.BRIDGE: bridge})
+	clock.spec().use_exits({CityExit.Kind.TUNNEL: tunnel, CityExit.Kind.BRIDGE: bridge}, Lattices.up().road_px())
 	t.check(planner.resolve("tunnel") == tunnel, "'tunnel' resolves to the spec's tunnel")
 	t.check(planner.resolve("bridge") == bridge, "'bridge' resolves to the spec's bridge")
 	var escape := RouteRigPlanner.new(_city.map(), RunCity.events(_city), _no_spawn, _stroller, null, clock)
@@ -857,7 +857,7 @@ func _test_task_target_resolves_for_the_neighbor_task_on_day_10(t: TestRunner) -
 	_free_fixture(fixture)
 
 ## The day 13 "no path to 'task'" regression: a contact standing on a solid row's own ground
-## (`roadblock`'s `obstructs_within()`, from `GroundShape.band(EventCatalogue.ROADBLOCK_REACH)`) is
+## (`roadblock`'s `obstructs_within()`, from `GroundShape.band(EventCatalogue.roadblock_reach())`) is
 ## exactly the ground every plan refuses, so the planner must never hand the rig a target sitting
 ## inside one. Day 10's neighbor stands on open ground, which is handed back unchanged; with its tile recorded obstructed
 ## (`CityMap.obstructed_tiles`, written here as `EventManager` records a body — `tests/probes/m110_bodies.gd`
@@ -1803,7 +1803,7 @@ func _test_a_door_between_two_lanes_opens_both_as_its_crossing(t: TestRunner, do
 	var axis := hut.facing_now().normalized()
 	var across := Vector2(-axis.y, axis.x)
 	var ahead := hut.global_position + axis * Tuning.TILE_SIZE
-	if CityMap.junction_at(city.map().world_to_tile(ahead)) != Vector2i(-1, -1):
+	if Lattices.game().junction_at(city.map().world_to_tile(ahead)) != Vector2i(-1, -1):
 		ahead = hut.global_position - axis * Tuning.TILE_SIZE
 	var lanes := [city.map().world_to_tile(ahead + across * 16.0),
 			city.map().world_to_tile(ahead - across * 16.0)]
@@ -1905,7 +1905,7 @@ func _test_a_rig_run_never_walks_under_a_boom(t: TestRunner, doors: Dictionary) 
 	var to := _open_point_near(city.map(), gate.global_position + axis * reach)
 	stroller.reset_at(from)
 	var day := _started_day(t, city, stroller, run)
-	day.spec().use_exits({CityExit.Kind.TUNNEL: to})
+	day.spec().use_exits({CityExit.Kind.TUNNEL: to}, Lattices.up().road_px())
 	var rig := _started_rig(t, city, stroller, doors["resistance"], day, run, ["tunnel"])
 	await _steps(t, 2)
 	t.check(_pressed() != Vector2.ZERO and _count("no path") == 0,

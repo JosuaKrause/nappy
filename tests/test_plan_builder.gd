@@ -18,8 +18,8 @@ func run(t: TestRunner) -> void:
 ## wreck, which lies across its street, keep the facing a plan starts with.
 func _test_a_parked_vehicle_heads_the_way_its_lane_goes(t: TestRunner) -> void:
 	var map := FakeStreetMap.new()
-	var corner := Vector2i.ONE * CityMap.period() * 2
-	var past := Tuning.STREET_WIDTH
+	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
+	var past := Lattices.up().width()
 	map.lay_a_street(corner + Vector2i(0, past), 4, true)
 	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
 	var curbs: Array[Array] = [

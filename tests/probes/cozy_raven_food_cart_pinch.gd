@@ -68,7 +68,7 @@ func run(t: TestRunner) -> void:
 		var drawn := DrawnView.on(t)
 		builder.use_the_drawn_view(drawn)
 		builder.use_the_crowds_screen(ScreenCrowdView.new(t, drawn), CrowdTiming.new())
-		RunCity.build(city, run, CityGenerator.generate(seed_value), builder, false, library)
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()), builder, false, library)
 		for day in DAYS:
 			sites_walked += _a_day(t, city, run, cart, seed_value, day)
 		RunCity.crowd(city)._player = null
@@ -142,7 +142,7 @@ func _sites(city: City, seed_value: int, day: int) -> Array[Vector2i]:
 				continue
 			var along := Vector2i(absi(inward.y), absi(inward.x))
 			var along_coordinate := tile.x if along.x != 0 else tile.y
-			var in_block := posmod(along_coordinate - Tuning.STREET_WIDTH, CityMap.period())
+			var in_block := posmod(along_coordinate - Lattices.up().width(), Lattices.up().period())
 			if in_block != 3 and in_block != 4:
 				continue
 			var clear := true
@@ -182,7 +182,7 @@ func _walk_a_site(city: City, player: Stroller, cart: EventDef, kerb: Vector2i, 
 	crowd._player = player
 	crowd.use_focus(StrollerFocus.new(player))
 	crowd.use_bus(EventBus)
-	var kerb_lane := CityMap.corridor_offset(kerb.y if along.x != 0.0 else kerb.x)
+	var kerb_lane := Lattices.up().offset_at(kerb.y if along.x != 0.0 else kerb.x)
 	var vertical := along.y != 0.0
 	var walkers := _walkers.get([day, with_cart], [0, 0, 0, 0, 0.0]) as Array
 	var tracked := {}

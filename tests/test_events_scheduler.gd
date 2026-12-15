@@ -202,7 +202,7 @@ func _test_scheduler_respects_placement_and_one_of_a_row_per_unit(t: TestRunner)
 					"day %d: '%s' was placed on an allowed tile type" % [day, plan.row_id()])
 		var dawn := _dawn(day)
 		var units := dawn.unit_draw().units()
-		var fresh := DayUnits.of(dawn.locations().all(), dawn.day_seed())
+		var fresh := DayUnits.of(Lattices.game(), dawn.locations().all(), dawn.day_seed())
 		var checked := {}
 		for start in fresh.undrawn_within(Vector2.ZERO, INF):
 			for unit in units.touching(start):
@@ -226,7 +226,7 @@ func _test_the_dawn_draws_no_unit(t: TestRunner) -> void:
 	var dawn := GameDawn.of(DaySpec.for_day(day), _rng(day), _map()).masts(_sites()) \
 			.spent(consumed).undrawn().planned()
 	var undrawn := dawn.unit_draw().units().undrawn_within(Vector2.ZERO, INF)
-	var every := DayUnits.of(dawn.locations().all(), dawn.day_seed()).undrawn_within(Vector2.ZERO,
+	var every := DayUnits.of(Lattices.game(), dawn.locations().all(), dawn.day_seed()).undrawn_within(Vector2.ZERO,
 			INF)
 	t.check(not every.is_empty() and undrawn.size() == every.size(),
 			"day %d: the dawn leaves all %d of its units undrawn (%d)"
@@ -312,7 +312,7 @@ func _test_the_mouse_crosses_the_alleys_own_short_axis(t: TestRunner) -> void:
 	var checked := 0
 	var solid := 0
 	for run_seed: int in [4242, 2102613802, 90210]:
-		var map := CityGenerator.generate(run_seed)
+		var map := CityGenerator.generate(run_seed, Lattices.game())
 		for rect: Rect2i in map.alley_lots():
 			# An alley the generator has made solid stays in `alley_rects` (see `SealPlanner`'s
 			# note on `_make_the_pair_solid`) and has no ground to stand on, so a mouse is never
@@ -377,7 +377,7 @@ func _test_the_mouse_waits_until_she_is_near(t: TestRunner) -> void:
 	var map: CityMap
 	var rect: Rect2i
 	for run_seed: int in [4242, 2102613802, 90210, 37, 38]:
-		var candidate := CityGenerator.generate(run_seed)
+		var candidate := CityGenerator.generate(run_seed, Lattices.game())
 		if not candidate.alley_lots().is_empty():
 			map = candidate
 			rect = candidate.alley_lots()[0]
@@ -609,7 +609,7 @@ func _test_along_street_paths_stay_in_bounds(t: TestRunner) -> void:
 			# The route must not finish jammed against the boundary along the axis it
 			# travels: a fire engine that always stops at the wall leaves its fire there
 			# too. The perpendicular axis is wherever it was placed and is not our business.
-			var margin := float(CityMap.period() * Tuning.TILE_SIZE) * 0.5
+			var margin := float(Lattices.up().period() * Tuning.TILE_SIZE) * 0.5
 			var finish: Vector2 = plan.walks()[1]
 			var travel: Vector2 = plan.walks()[1] - plan.walks()[0]
 			var along_x := absf(travel.x) > absf(travel.y)
@@ -850,9 +850,9 @@ static func _the_choice_city() -> CityMap:
 	for block: Vector2i in [_CHOICE_USED, _CHOICE_CLEAN]:
 		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
 		var layout := BlockLayout.new()
-		layout.carve_open_ground(CityMap.block_rect(block))
+		layout.carve_open_ground(Lattices.game().block_rect(block))
 		map.carve_block(block, layout)
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
 	map.keep_dawn_ground()
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), DrawnStreetMap.SWING_DAY)
@@ -1011,11 +1011,11 @@ class _Walk extends RouteSource:
 func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	for block: Vector2i in [_USED_PARK, _OTHER_PARK]:
-		for tile in map.rect_tiles(CityMap.block_rect(block)):
+		for tile in map.rect_tiles(Lattices.game().block_rect(block)):
 			map.set_tile(tile, GameEnums.TileType.PARK)
 	map.recompute_calm(FakeCityState.new().with_calm(
 			[_USED_PARK, _OTHER_PARK] as Array[Vector2i]))
-	var park := CityMap.block_rect(_USED_PARK)
+	var park := Lattices.game().block_rect(_USED_PARK)
 	var inside := park.grow(-1)
 	var route_tiles: Array[Vector2i] = []
 	for tile in map.rect_tiles(inside):
@@ -1357,7 +1357,7 @@ func _city_of(city_seed: int) -> Array:
 	if city_seed == SEED:
 		return [_map(), _sites()]
 	if not _other_cities.has(city_seed):
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		_other_cities[city_seed] = [map, _sites_of(map)]
 	return _other_cities[city_seed] as Array
 
@@ -1430,7 +1430,7 @@ func _test_danger_arrives_before_act_three(t: TestRunner) -> void:
 func _test_the_named_decisions_arrive(t: TestRunner) -> void:
 	var map := _map()
 	for city_seed: int in [4242, 77, 1301]:
-		var seeded := CityGenerator.generate(city_seed)
+		var seeded := CityGenerator.generate(city_seed, Lattices.game())
 		var sites := _sites_of(seeded)
 		var consumed: Array[String] = []
 		var rng := RandomNumberGenerator.new()
@@ -1548,7 +1548,7 @@ var _taught_days := {}
 
 func _the_taught_day(run_seed: int) -> Dictionary:
 	if not _taught_days.has(run_seed):
-		var map := CityGenerator.generate(run_seed)
+		var map := CityGenerator.generate(run_seed, Lattices.game())
 		var sites := _sites_of(map)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%d:%d:events" % [run_seed, Tuning.RUN_TAUGHT_DAY])
@@ -1812,7 +1812,7 @@ func _test_the_fire_is_the_days_only_unsited_place(t: TestRunner) -> void:
 ## (`MarbleDraw.draw()`), so the rows drawn after it are spaced without it and the two days
 ## need not match beyond the crews.
 func _test_a_crew_drawn_is_handed_to_her_walk(t: TestRunner) -> void:
-	var map := CityGenerator.generate(4242)
+	var map := CityGenerator.generate(4242, Lattices.game())
 	var sites := _sites_of(map)
 	var crew_draft := Shipped.rows().by_id("poster_crew").redraft()
 	crew_draft.not_sited_from_her_walk()

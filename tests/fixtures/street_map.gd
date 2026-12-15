@@ -19,7 +19,7 @@ const MAIN_ROAD := 5
 ## precinct on each of `precincts`, `(axis, corridor, first block, last block)` with axis 0 for a
 ## horizontal street and 1 for a vertical one, painted as the generator paints them.
 static func full(main_road := MAIN_ROAD, precincts: Array[Vector4i] = []) -> CityMap:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	map.lay_main_road(main_road)
 	for span in precincts:
 		map.add_precinct(span)

@@ -14,6 +14,6 @@ static func rect(map: CityMap, segment: StreetNetwork.Segment) -> Rect2:
 	var points := RegionPlanner.door_positions(map, segment)
 	var centre := points[points.size() / 2]
 	var tile := float(Tuning.TILE_SIZE)
-	var size := Vector2(tile, Tuning.STREET_WIDTH * tile) if segment.horizontal \
-			else Vector2(Tuning.STREET_WIDTH * tile, tile)
+	var size := Vector2(tile, Lattices.across().width() * tile) if segment.horizontal \
+			else Vector2(Lattices.up().width() * tile, tile)
 	return Rect2(centre - size / 2.0, size)

@@ -91,7 +91,7 @@ func _test_the_front_door_is_on_its_long_south_side(t: TestRunner) -> void:
 		var pair := map.power_station_blocks()
 		t.check(pair.size == Vector2i(2, 1),
 				"seed %d: the station is two blocks wide and one deep (%s)" % [map.city_seed(), pair])
-		var mass := CityMap.blocks_tile_rect(pair)
+		var mass := Lattices.game().blocks_rect(pair)
 		var door := map.power_station_door_tiles()
 		t.check(door.size == Vector2i(CityMap.POWER_STATION_DOOR_TILES, 1),
 				"seed %d: the door is %d tiles wide (%s)"
@@ -294,7 +294,7 @@ func _test_an_older_save_with_the_station_block_advanced_still_loads(t: TestRunn
 	t.check(state.purpose_of(map.plans_by_block(), block) == GameEnums.BlockPurpose.BIG_BUILDING,
 			"and stays the station once the day's arcs have advanced")
 	var solid := true
-	for tile in map.rect_tiles(CityMap.blocks_tile_rect(map.power_station_blocks())):
+	for tile in map.rect_tiles(Lattices.game().blocks_rect(map.power_station_blocks())):
 		if map.is_walkable(tile):
 			solid = false
 			break
@@ -334,7 +334,7 @@ func _test_the_stacks_stand_in_the_entities_depth_order(t: TestRunner) -> void:
 	t.check(not station.y_sort_enabled and stacks.all(func(stack: Node2D) -> bool:
 			return stack.z_index == 0 and stack.z_as_relative),
 			"and the stacks sort with the station, at the lot's south edge, and not each at its own foot")
-	var lot := city.map().tile_rect_to_world(CityMap.blocks_tile_rect(
+	var lot := city.map().tile_rect_to_world(Lattices.game().blocks_rect(
 			city.map().power_station_blocks()))
 	var height := float(AtlasTable.baked().native_size(Building.POWER_STATION_STACK).y)
 	for i in mini(stacks.size(), feet.size()):

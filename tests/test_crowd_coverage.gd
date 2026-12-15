@@ -17,7 +17,7 @@ const MAP_SEED := 1917501
 var _rig := Rig.new()
 
 func run(t: TestRunner) -> void:
-	var map := CityGenerator.generate(MAP_SEED)
+	var map := CityGenerator.generate(MAP_SEED, Lattices.game())
 	var crowd := _rig.a_crowd(t, map)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
@@ -112,7 +112,7 @@ static func _walkers_by_corridor(crowd: Crowd) -> Dictionary:
 ## divide between the corridors, which way each heads and that each walks, on a uniform day and on an
 ## ordinary one, are the cases after it, on a hand-drawn map.
 func _test_a_uniform_population_and_the_ordinary_day(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	var build_errors: Array = built.errors
 	t.check(build_errors.is_empty(), "the recipe's map builds: %s" % [build_errors])
@@ -160,9 +160,9 @@ func _test_a_uniform_day_rolls_each_walkers_heading(t: TestRunner) -> void:
 		var corridors := field.corridor_range(vertical)
 		var along := field.along_bounds(vertical)
 		for corridor in range(corridors.x, corridors.y + 1):
-			for lane: int in CrowdLanes.SIDEWALK_OFFSETS:
+			for lane: int in Lattices.up().sidewalk_lanes():
 				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
-					if CityMap.corridor_offset(tile) >= 0 \
+					if Lattices.up().offset_at(tile) >= 0 \
 							or not lane in CrowdLanes.walkable_offsets(map, vertical, corridor, tile):
 						continue
 					rolled[[vertical, corridor, lane, tile]] = 1 if oracle.randf() < 0.5 else -1
@@ -353,7 +353,7 @@ static func _spans_the_map(crowd: Crowd, map: CityMap) -> bool:
 	for agent in crowd.agents():
 		lo = lo.min(agent.global_position)
 		hi = hi.max(agent.global_position)
-	var block := float(CityMap.period() * Tuning.TILE_SIZE)
+	var block := float(Lattices.up().period() * Tuning.TILE_SIZE)
 	return lo.x < block and lo.y < block and hi.x > map.world_size().x - block \
 			and hi.y > map.world_size().y - block
 

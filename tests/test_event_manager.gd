@@ -194,18 +194,18 @@ func _test_a_recipes_bodies_are_in_its_way_on(t: TestRunner) -> void:
 	var nothing: Array[EventPlan] = []
 	events.start_recipe(nothing, DaySpec.for_day(day), day, Vector2.ZERO)
 	var patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var tile := float(Tuning.TILE_SIZE)
-	var boxes := (map.size_in_tiles().x - Tuning.STREET_WIDTH) / period + 1
+	var boxes := (map.size_in_tiles().x - Lattices.up().width()) / period + 1
 	var at := Vector2.INF
 	var beyond := Vector2.INF
 	var far_edge := 0.0
 	for row in range(1, boxes - 1):
 		for column in range(0, boxes - 3):
-			var lane := CrowdLanes.lane_centre(row, CrowdLanes.road_lane(false, 1.0))
-			var from := Vector2((column * period + Tuning.STREET_WIDTH + 2.5) * tile, lane)
+			var lane := CrowdLanes.lane_centre(Lattices.across(), row, CrowdLanes.road_lane(Lattices.across(), 1.0))
+			var from := Vector2((column * period + Lattices.up().width() + 2.5) * tile, lane)
 			var leg := events.way_on().next_leg(patrol, from, Vector2.RIGHT, Vector2.INF)
-			far_edge = ((column + 1) * period + Tuning.STREET_WIDTH) * tile
+			far_edge = ((column + 1) * period + Lattices.up().width()) * tile
 			if leg.size() == 2 and is_equal_approx(leg[1].x, far_edge):
 				at = from
 				beyond = Vector2(far_edge + 4.5 * tile, lane)
@@ -384,8 +384,8 @@ func _test_the_summary_names_what_the_day_planned(t: TestRunner) -> void:
 func _a_dog_walker_laid_in_the_world(others: Array[EventPlan] = []) -> EventPlan:
 	var map := _stage.map()
 	var size := map.size_in_tiles()
-	for y in range(Tuning.STREET_WIDTH, size.y - Tuning.STREET_WIDTH):
-		for x in range(Tuning.STREET_WIDTH, size.x - Tuning.STREET_WIDTH):
+	for y in range(Lattices.across().width(), size.y - Lattices.across().width()):
+		for x in range(Lattices.up().width(), size.x - Lattices.up().width()):
 			var tile := Vector2i(x, y)
 			var inward := map.pavement_inward(tile)
 			if inward == Vector2i.ZERO:
@@ -1334,7 +1334,7 @@ func _test_a_parked_body_closes_no_street(t: TestRunner) -> void:
 	var truck := Shipped.rows().by_id("fire_truck").ground_shape()
 	var closed := _streets_closed(map, kerbs, truck)
 	t.check(closed == 0, "with the parked engine's tiles blocked, no street is closed (%d)" % closed)
-	var street := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
+	var street := float(Lattices.up().width() * Tuning.TILE_SIZE)
 	var wide := _streets_closed(map, kerbs, GroundShape.segment(truck.spine_half_length(), street))
 	t.check(wide > 0, "and a body the street's whole width closes the street it stands in (%d of %d kerbs)"
 			% [wide, kerbs.size()])
@@ -1398,7 +1398,7 @@ func _passes(map: CityMap, at: Vector2, along: Vector2, body: GroundShape,
 	var vertical := along.y > 0.5
 	var tile := map.world_to_tile(at)
 	var cross := tile.x if vertical else tile.y
-	var first := cross - CityMap.corridor_offset(cross)
+	var first := cross - Lattices.across().offset_at(cross)
 	var down := tile.y if vertical else tile.x
 	var span := ceili((body.spine_half_length() + body.rounding_radius())
 			/ float(Tuning.TILE_SIZE)) + 2
@@ -1408,7 +1408,7 @@ func _passes(map: CityMap, at: Vector2, along: Vector2, body: GroundShape,
 		return map.in_bounds(at_tile) and map.is_walkable(at_tile) and not blocked.has(at_tile)
 	var seen := {}
 	var queue: Array[Vector2i] = []
-	for c in range(first, first + Tuning.STREET_WIDTH):
+	for c in range(first, first + Lattices.up().width()):
 		var start: Vector2i = make.call(down - span, c)
 		if open.call(start):
 			seen[start] = true
@@ -1425,7 +1425,7 @@ func _passes(map: CityMap, at: Vector2, along: Vector2, body: GroundShape,
 			var a_next := next.y if vertical else next.x
 			var c_next := next.x if vertical else next.y
 			if a_next < down - span or a_next > down + span or c_next < first \
-					or c_next >= first + Tuning.STREET_WIDTH:
+					or c_next >= first + Lattices.up().width():
 				continue
 			if seen.has(next) or not open.call(next):
 				continue

@@ -56,7 +56,7 @@ class Rig:
 	var label := Label.new()
 	var layer := CanvasLayer.new()
 	## The map the readout is handed: the layer only holds it, and none of these checks reads it.
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var run := RunState.new()
 
 	func _init(t: TestRunner, config: RunConfig) -> void:

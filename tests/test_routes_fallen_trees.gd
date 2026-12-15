@@ -16,7 +16,7 @@ var _plan_cache := {}
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 13))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 13, Lattices.game()))
 	_test_a_fallen_tree_only_falls_where_a_tree_stood(t)
 	_test_a_day_with_no_tree_lined_street_still_closes_its_quota(t)
 

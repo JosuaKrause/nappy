@@ -151,7 +151,7 @@ func _test_the_caret_matches_the_halo_after_the_horizon(t: TestRunner) -> void:
 ## reference bar. Answers the caret, the gross, the steady thing's caret, the rim's net after the
 ## walk and the bar's rise.
 func _the_pass(start_x: float, bar: float, with_a_steady_thing: bool) -> Dictionary:
-	var draft := EventDraft.new("caret_matches_halo")
+	var draft := EventDraft.new("caret_matches_halo", Lattices.game())
 	draft.field(FieldSpec.of(30.0, 40.0, 200.0))
 	draft.warning(WarningSpec.lasting(0.0))
 	var newcomer := _instance(draft.build())
@@ -159,7 +159,7 @@ func _the_pass(start_x: float, bar: float, with_a_steady_thing: bool) -> Diction
 	var steady: EventInstance = null
 	var instances: Array[EventInstance] = [newcomer]
 	if with_a_steady_thing:
-		var steady_draft := EventDraft.new("caret_steady_beside")
+		var steady_draft := EventDraft.new("caret_steady_beside", Lattices.game())
 		steady_draft.field(FieldSpec.of(3.0, 600.0, 800.0))
 		steady_draft.warning(WarningSpec.lasting(0.0))
 		steady = _instance(steady_draft.build())
@@ -344,11 +344,11 @@ func _test_the_caret_follows_a_pulse_across_its_horizon(t: TestRunner) -> void:
 func _test_two_sources_share_the_decay_the_way_the_halo_does(t: TestRunner) -> void:
 	var horizon := Tuning.EXPECTED_IMPACT_HORIZON
 
-	var draft_a := EventDraft.new("share_decay_a")
+	var draft_a := EventDraft.new("share_decay_a", Lattices.game())
 	draft_a.field(FieldSpec.of(30.0, 40.0, 200.0))
 	draft_a.warning(WarningSpec.lasting(0.0))
 	var def_a := draft_a.build()
-	var draft_b := EventDraft.new("share_decay_b")
+	var draft_b := EventDraft.new("share_decay_b", Lattices.game())
 	draft_b.field(FieldSpec.of(30.0, 40.0, 200.0))
 	draft_b.warning(WarningSpec.lasting(0.0))
 	var def_b := draft_b.build()
@@ -421,7 +421,7 @@ func _test_schoolchildren_are_marked_as_their_projection_says(t: TestRunner) -> 
 	var def := Shipped.rows().by_id("schoolchildren")
 	var impacts: Array[float] = []
 	var marked: Array[bool] = []
-	var across := float(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH - 1) * Tuning.TILE_SIZE
+	var across := float(Lattices.up().width() - Lattices.game().sidewalk() - 1) * Tuning.TILE_SIZE
 	for offset: float in [0.0, across]:
 		var where := WhereSheIs.nowhere()
 		var instance := _instance(def, PackedVector2Array([Vector2.ZERO, Vector2(2000.0, 0.0)]), where)

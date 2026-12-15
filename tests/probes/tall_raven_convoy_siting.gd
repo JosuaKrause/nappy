@@ -43,7 +43,7 @@ func _walk(forced: bool) -> Dictionary:
 	var out := {"handed": 0, "refused": 0, "handed_ms": [], "refused_ms": []}
 	var cities := FORCED_CITIES if forced else NATURAL_CITIES
 	for i in cities:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		var sites := MastSites.compute(Shipped.rows(), map)
 		# The way on is made once a walk, as the event manager hands it in, so a siting is not timed
 		# over the through roads' being worked out.

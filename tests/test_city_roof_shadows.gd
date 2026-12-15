@@ -133,13 +133,13 @@ func _test_the_low_roofs_beside_the_homes_steps_are_shaded(t: TestRunner) -> voi
 	var tall: Building = null
 	var low: Array[Building] = []
 	for building in city.buildings():
-		if City.block_of(building.lot_rect()) != home:
+		if Lattices.game().block_of(building.lot_rect().position) != home:
 			continue
 		building.residence().set_resident(true)
 		if tall == null or building.wall_tiles() > tall.wall_tiles():
 			tall = building
 	for building in city.buildings():
-		if City.block_of(building.lot_rect()) == home \
+		if Lattices.game().block_of(building.lot_rect().position) == home \
 				and building.lot_rect().position.y == tall.lot_rect().end.y:
 			low.append(building)
 	await t.get_tree().process_frame

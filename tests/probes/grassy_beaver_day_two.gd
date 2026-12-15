@@ -59,7 +59,7 @@ func run(t: TestRunner) -> void:
 	t.check(true, "a probe asserts nothing")
 
 func _measure(seed_value: int, spec: DaySpec) -> void:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var first := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 	var route := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.SECOND)
 	if first == null or route == null:
@@ -163,7 +163,7 @@ static func _both_sidewalks_shut(map: CityMap, ground: WalkGround, street: Stree
 				continue
 			for disc in solid.discs():
 				bodies.append(disc)
-	for band in Corridor.sidewalk_bands(rect, street.horizontal):
+	for band in Lattices.game().sidewalk_bands(rect, street.horizontal):
 		if not RouteSidewalkRule.closes_a_walked_sidewalk_band(map, band, street.horizontal,
 				bodies):
 			return false

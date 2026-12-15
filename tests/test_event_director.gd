@@ -156,16 +156,16 @@ func run(t: TestRunner) -> void:
 	_test_a_sparse_day_3_is_no_denser_for_the_chase(t)
 
 ## One street a period wide running north-south: its west sidewalk, its carriageway and its east
-## sidewalk (`CityMap.corridor_offset()` 0 to 5), and building east of it. Turned where `vertical`
+## sidewalk (`StreetSection.offset_at()` 0 to 5), and building east of it. Turned where `vertical`
 ## is false: the same street running east-west, its north sidewalk, carriageway and south sidewalk.
 static func _street(vertical := true) -> CityMap:
-	var size := Vector2i(CityMap.period(), LENGTH)
-	var map := CityMap.new(size if vertical else Vector2i(size.y, size.x))
+	var size := Vector2i(Lattices.up().period(), LENGTH)
+	var map := CityMap.new(Lattices.game(), size if vertical else Vector2i(size.y, size.x))
 	var bands: Array[Array] = [
-		[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-		[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH,
+		[0, Lattices.game().sidewalk(), GameEnums.TileType.SIDEWALK],
+		[Lattices.game().sidewalk(), Lattices.up().width() - 2 * Lattices.game().sidewalk(),
 				GameEnums.TileType.ROAD],
-		[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH,
+		[Lattices.up().width() - Lattices.game().sidewalk(), Lattices.game().sidewalk(),
 				GameEnums.TileType.SIDEWALK]]
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
 	for band in bands:
@@ -243,7 +243,7 @@ func _test_the_patrol_comes_down_the_lane_that_drives_toward_her(t: TestRunner,
 		vertical: bool) -> void:
 	var map := _street(vertical)
 	var toward_her := -_walking(vertical)
-	var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical,
+	var lane := CrowdLanes.lane_centre(Lattices.game().streets(vertical), 0, CrowdLanes.road_lane(Lattices.game().streets(vertical),
 			toward_her.y if vertical else toward_her.x))
 	var half := Tuning.VIEW_HALF_EXTENT.y if vertical else Tuning.VIEW_HALF_EXTENT.x
 	var sited := 0
@@ -288,7 +288,7 @@ func _test_the_convoy_comes_in_the_lane_beside_her_toward_her(t: TestRunner,
 		var path := due[1] as PackedVector2Array
 		var last := path[path.size() - 1]
 		var going := (last - path[0]).normalized()
-		var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical,
+		var lane := CrowdLanes.lane_centre(Lattices.game().streets(vertical), 0, CrowdLanes.road_lane(Lattices.game().streets(vertical),
 				going.y if vertical else going.x))
 		var across := path[0].x if vertical else path[0].y
 		var up_the_road := (path[0] - _her(vertical)).dot(going)
@@ -329,7 +329,7 @@ func _test_the_van_comes_in_the_lane_beside_her_toward_her(t: TestRunner, vertic
 		var def := due[0] as EventDef
 		var path := due[1] as PackedVector2Array
 		var going := (path[path.size() - 1] - path[0]).normalized()
-		var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical,
+		var lane := CrowdLanes.lane_centre(Lattices.game().streets(vertical), 0, CrowdLanes.road_lane(Lattices.game().streets(vertical),
 				going.y if vertical else going.x))
 		var across := path[0].x if vertical else path[0].y
 		var up_the_road := (path[0] - _her(vertical)).dot(going)
@@ -428,7 +428,7 @@ func _test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_un
 ## **A cyclist is not sited where turning into a side street under his badge leaves no place down her
 ## line** (`EventDirector._has_a_route_while_its_badge_is_up()`): her street runs east, and a side
 ## street leaves it to the south between buildings. Down the side street the ground east of her is
-## building further than the place search reaches sideways (`PendingWarning.LATERAL_TILES`), so a
+## building further than the place search reaches sideways (`PendingWarning._lateral_tiles()`), so a
 ## badge raised while she walks along her street comes down with nothing behind it if she turns
 ## into the side street under it. Walking east on her south sidewalk past the side street, from every
 ## tile: where he is sited, every walkable tile within nine tenths of the badge's reach of her has a
@@ -445,7 +445,7 @@ func _test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_pla
 	var refused_beside := 0
 	var without_a_route := 0
 	for column in range(6, LENGTH - 24):
-		var her := (Vector2(column, SIDE_STREET_ROW) + Vector2(0.5, 0.5)) * TILE
+		var her := (Vector2(column, _side_street_row()) + Vector2(0.5, 0.5)) * TILE
 		var director := _director(map, "cyclist", _no_plans())
 		var due := director.due(10.0, her, Vector2.RIGHT * Tuning.WALK_SPEED)
 		if due.size() < 2:
@@ -497,7 +497,7 @@ func _test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t: 
 	var turned_the_answer := 0
 	var disagreed := 0
 	for column in range(6, LENGTH - 24, 2):
-		var her := (Vector2(column, SIDE_STREET_ROW) + Vector2(0.5, 0.5)) * TILE
+		var her := (Vector2(column, _side_street_row()) + Vector2(0.5, 0.5)) * TILE
 		var answers: Array[bool] = []
 		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT]:
 			var again := _due_at_heading(_restarted(kept), her, heading).size() >= 2
@@ -538,15 +538,15 @@ static func _due_at_heading(director: EventDirector, her: Vector2, heading: Vect
 ## Her street running east on a square map, and a side street of the same width leaving it to the
 ## south at `SIDE_STREET_COLUMN`, buildings elsewhere.
 static func _side_street() -> CityMap:
-	var map := CityMap.new(Vector2i(LENGTH, LENGTH))
+	var map := CityMap.new(Lattices.game(), Vector2i(LENGTH, LENGTH))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
 	for along_x: bool in [true, false]:
 		var start := 0 if along_x else SIDE_STREET_COLUMN
 		var bands: Array[Array] = [
-			[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-			[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH,
+			[0, Lattices.game().sidewalk(), GameEnums.TileType.SIDEWALK],
+			[Lattices.game().sidewalk(), Lattices.up().width() - 2 * Lattices.game().sidewalk(),
 					GameEnums.TileType.ROAD],
-			[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH,
+			[Lattices.up().width() - Lattices.game().sidewalk(), Lattices.game().sidewalk(),
 					GameEnums.TileType.SIDEWALK]]
 		for band in bands:
 			var offset: int = band[0]
@@ -557,7 +557,9 @@ static func _side_street() -> CityMap:
 	return map
 
 ## Her tile row on `_side_street()`: the south sidewalk's outer row.
-const SIDE_STREET_ROW := Tuning.STREET_WIDTH - 1
+static func _side_street_row() -> int:
+	return Lattices.up().width() - 1
+
 ## The side street's first column.
 const SIDE_STREET_COLUMN := 30
 
@@ -575,9 +577,9 @@ func _test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t: TestRu
 		return
 	var def := plain[0] as EventDef
 	var place := (plain[1] as PackedVector2Array)[0]
-	var entry := float(3 * CityMap.period() * TILE)
-	for case: Array in [[HER.y, _her().y], [3 * CityMap.period() + 2, entry - 1.0],
-			[3 * CityMap.period() + Tuning.STREET_WIDTH + 2, entry - 1.0]]:
+	var entry := float(3 * Lattices.across().period() * TILE)
+	for case: Array in [[HER.y, _her().y], [3 * Lattices.across().period() + 2, entry - 1.0],
+			[3 * Lattices.across().period() + Lattices.across().width() + 2, entry - 1.0]]:
 		var way := FakeWayOn.new()
 		var director := _director(map, "military_convoy", _no_plans(), 1, way)
 		var her := _turned(Vector2i(HER.x, int(case[0])), true)
@@ -648,9 +650,9 @@ func _test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(
 	if due.size() >= 2:
 		var path := due[1] as PackedVector2Array
 		var going := (path[1] - path[0]).normalized()
-		var lane := CrowdLanes.lane_centre(CROSSING, CrowdLanes.road_lane(false, going.x))
+		var lane := CrowdLanes.lane_centre(Lattices.across(), CROSSING, CrowdLanes.road_lane(Lattices.across(), going.x))
 		var out_of_sight := absf(path[0].x - _her().x) > Tuning.VIEW_HALF_EXTENT.x
-		var box_edge := float(Tuning.STREET_WIDTH * TILE) + 1.0 if going.x < 0.0 else -1.0
+		var box_edge := float(Lattices.up().width() * TILE) + 1.0 if going.x < 0.0 else -1.0
 		t.check(is_equal_approx(absf(going.x), 1.0) and is_equal_approx(path[0].y, lane) and out_of_sight
 				and path[1].is_equal_approx(Vector2(box_edge, lane)),
 				"down the crossing street's lane from out of sight, its leg crossing her street in "
@@ -680,8 +682,8 @@ func _test_the_convoy_turns_round_the_corner_toward_her(t: TestRunner) -> void:
 		return
 	var path := due[1] as PackedVector2Array
 	var going := (path[1] - path[0]).normalized()
-	var lane := CrowdLanes.lane_centre(CROSSING, CrowdLanes.road_lane(false, going.x))
-	var box_edge := float(Tuning.STREET_WIDTH * TILE) + 1.0
+	var lane := CrowdLanes.lane_centre(Lattices.across(), CROSSING, CrowdLanes.road_lane(Lattices.across(), going.x))
+	var box_edge := float(Lattices.up().width() * TILE) + 1.0
 	var last := path.size() - 1
 	t.check(path.size() == 5 and is_equal_approx(path[0].y, lane)
 			and path[1].is_equal_approx(Vector2(box_edge, lane))
@@ -702,8 +704,8 @@ func _test_the_convoy_turns_round_the_corner_toward_her(t: TestRunner) -> void:
 ## goes down the far arm.
 func _test_the_convoy_never_comes_down_the_crossing_street_behind_her(t: TestRunner) -> void:
 	var map := _crossroads()
-	var in_box := _turned(Vector2i(Tuning.STREET_WIDTH - 3, CROSSING * CityMap.period()
-			+ Tuning.STREET_WIDTH - 2), true)
+	var in_box := _turned(Vector2i(Lattices.up().width() - 3, CROSSING * Lattices.across().period()
+			+ Lattices.across().width() - 2), true)
 	var boxed := _due_west(_director(map, "military_convoy", _no_plans(), 1,
 			_OffTheCrossingWayOn.new()), in_box)
 	t.check(boxed.is_empty(), "with her standing in the box, no convoy is sited down the crossing "
@@ -722,7 +724,7 @@ func _test_the_convoy_never_comes_down_the_crossing_street_behind_her(t: TestRun
 	var def := sited[0] as EventDef
 	var path := sited[1] as PackedVector2Array
 	var going := (path[1] - path[0]).normalized()
-	var far_edge := JunctionBoxes.exit(CROSSING, going.y > 0.0)
+	var far_edge := JunctionBoxes.exit(Lattices.across(), CROSSING, going.y > 0.0)
 	var ends := PendingWarning.lane_ends(map, going)
 	for her: Vector2 in [in_box, Vector2(in_box.x, far_edge + going.y * TILE * 2.0)]:
 		var place := PendingWarning.in_its_lane(def, her, path[0], going, ends.x, ends.y)
@@ -770,7 +772,7 @@ func _test_a_crossing_convoy_holds_while_she_crosses_her_street_under_its_badge(
 				% [absf(margin), "further" if margin > 0.0 else "nearer",
 				"sited" if margin > 0.0 else "refused"])
 	var director := _director(map, "military_convoy", _no_plans(), 1, plain_way)
-	var short := JunctionBoxes.short_of(CROSSING, going.y > 0.0)
+	var short := JunctionBoxes.short_of(Lattices.across(), CROSSING, going.y > 0.0)
 	var into_the_box := Vector2(path[0].x, short + going.y * TILE)
 	var leg := director.leg_in_the_lane(def, into_the_box, _short_of_the_box() + going * reach,
 			going, _short_of_the_box())
@@ -780,8 +782,8 @@ func _test_a_crossing_convoy_holds_while_she_crosses_her_street_under_its_badge(
 ## Her tile on the street running east-west of `_crossroads()`, on its south sidewalk east of the
 ## box where the street running north-south crosses it, a few tiles short of that box.
 static func _short_of_the_box() -> Vector2:
-	return _turned(Vector2i(CROSSING * CityMap.period() + Tuning.STREET_WIDTH - 2,
-			Tuning.STREET_WIDTH + 2), false)
+	return _turned(Vector2i(CROSSING * Lattices.up().period() + Lattices.up().width() - 2,
+			Lattices.across().width() + 2), false)
 
 ## What the director hands out once its wait has passed, with her at `her` walking west.
 static func _due_west(director: EventDirector, her: Vector2) -> Array:
@@ -800,10 +802,10 @@ class _OffTheCrossingWayOn extends FakeWayOn:
 		if path.size() < 2 or path[0].dot(going) < up_to:
 			return PackedVector2Array()
 		if going != Vector2.ZERO and path[0].dot(going) \
-				> JunctionBoxes.exit(CROSSING, going.y > 0.0) * going.y:
+				> JunctionBoxes.exit(Lattices.across(), CROSSING, going.y > 0.0) * going.y:
 			return PackedVector2Array()
-		var across := path[0].y - float(CROSSING * CityMap.period() * TILE)
-		var in_it := across >= 0.0 and across < float(Tuning.STREET_WIDTH * TILE)
+		var across := path[0].y - float(CROSSING * Lattices.across().period() * TILE)
+		var in_it := across >= 0.0 and across < float(Lattices.across().width() * TILE)
 		return PackedVector2Array() if in_it else path
 
 ## **A convoy is sited for her standing in a junction box** (`EventDirector._stands_in_a_box()`), on
@@ -811,14 +813,14 @@ class _OffTheCrossingWayOn extends FakeWayOn:
 ## street along her heading, coming toward her.
 func _test_the_convoy_comes_for_her_standing_in_a_box(t: TestRunner) -> void:
 	var map := _crossroads()
-	var corner := _turned(Vector2i(Tuning.STREET_WIDTH - 1,
-			CROSSING * CityMap.period() + Tuning.STREET_WIDTH - 1), true)
+	var corner := _turned(Vector2i(Lattices.up().width() - 1,
+			CROSSING * Lattices.across().period() + Lattices.across().width() - 1), true)
 	var due := _due_at(_director(map, "military_convoy", _no_plans()), corner)
 	t.check(due.size() >= 2, "with her on a box's corner, the convoy is sited (%d)" % due.size())
 	if due.size() < 2:
 		return
 	var path := due[1] as PackedVector2Array
-	var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(true, 1.0))
+	var lane := CrowdLanes.lane_centre(Lattices.up(), 0, CrowdLanes.road_lane(Lattices.up(), 1.0))
 	t.check(is_equal_approx(path[0].x, lane) and path[0].y < corner.y - Tuning.VIEW_HALF_EXTENT.y,
 			"in her street's lane driving south toward her, from out of sight up it (%s)" % path)
 
@@ -829,16 +831,16 @@ const CROSSING := 2
 ## The street of `_street()` running north-south on a square map, and a street the same width
 ## crossing it east-west at corridor `CROSSING`, its box the next one north of her.
 static func _crossroads() -> CityMap:
-	var map := CityMap.new(Vector2i(LENGTH, LENGTH))
+	var map := CityMap.new(Lattices.game(), Vector2i(LENGTH, LENGTH))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	var from := CROSSING * CityMap.period()
+	var from := CROSSING * Lattices.up().period()
 	for vertical: bool in [true, false]:
 		var start := 0 if vertical else from
 		var bands: Array[Array] = [
-			[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-			[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH,
+			[0, Lattices.game().sidewalk(), GameEnums.TileType.SIDEWALK],
+			[Lattices.game().sidewalk(), Lattices.up().width() - 2 * Lattices.game().sidewalk(),
 					GameEnums.TileType.ROAD],
-			[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH,
+			[Lattices.up().width() - Lattices.game().sidewalk(), Lattices.game().sidewalk(),
 					GameEnums.TileType.SIDEWALK]]
 		for band in bands:
 			var offset: int = band[0]
@@ -853,7 +855,7 @@ static func _crossroads() -> CityMap:
 class _OffHerStreetWayOn extends FakeWayOn:
 	## Overrides test_event_director.FakeWayOn.driven.
 	func driven(_row: EventDef, path: PackedVector2Array) -> PackedVector2Array:
-		return path if path.size() >= 2 and path[0].x >= Tuning.STREET_WIDTH * TILE \
+		return path if path.size() >= 2 and path[0].x >= Lattices.up().width() * TILE \
 				else PackedVector2Array()
 
 ## **A car's first leg is sent only where the day's way on says a car may drive it and go on from its
@@ -900,7 +902,7 @@ func _test_a_car_is_sent_only_on_a_leg_it_may_drive_and_go_on_from(t: TestRunner
 ## A row that ends the day at its core, its field holding to 30px and reaching `reach`, on a bare
 ## row's field otherwise.
 func _lethal_by_hand(reach: float) -> EventDef:
-	var bare := EventDraft.new("lethal_by_hand").build()
+	var bare := EventDraft.new("lethal_by_hand", Lattices.game()).build()
 	var draft := bare.redraft()
 	draft.lethal(LethalSpec.at_its_core())
 	draft.field(bare.field().holding_to(30.0).reaching(reach))
@@ -1897,12 +1899,12 @@ func _test_a_runner_does_not_hold_him_back_either(t: TestRunner) -> void:
 				"everything he draws is out of her view where he is created")
 
 ## **A step toward the wall at the mark does not hold him back**: her place across her sidewalk gives her 18 px either
-## way (`Tuning.SIDEWALK_WIDTH` tiles wide, her body `Tuning.PLAYER_BODY_RADIUS` either side), and the look-ahead of
+## way (`StreetLattice.sidewalk()` tiles wide, her body `Tuning.PLAYER_BODY_RADIUS` either side), and the look-ahead of
 ## her camera (`Stroller.CAMERA_LOOK_AHEAD` along her new facing, eased at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second
 ## over the 0.2 s she takes to cross to the wall) has moved her view by what it eases to in that time, so her view
 ## stands that far and her room further toward his street than where his drawing at the far end just clears it.
 func _test_a_step_toward_the_wall_at_the_mark_does_not_hold_him_back(t: TestRunner) -> void:
-	var room := float(Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE) * 0.5 - Tuning.PLAYER_BODY_RADIUS
+	var room := float(Lattices.game().sidewalk() * Tuning.TILE_SIZE) * 0.5 - Tuning.PLAYER_BODY_RADIUS
 	var eased := 0.0
 	for _tick in int(0.2 * float(Engine.physics_ticks_per_second)):
 		eased = lerpf(eased, Stroller.CAMERA_LOOK_AHEAD * Stroller.OBLIQUE_Y,

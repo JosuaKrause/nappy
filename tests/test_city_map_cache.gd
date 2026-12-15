@@ -19,7 +19,7 @@ class CountingGenerator extends RefCounted:
 
 	func generate(seed_value: int) -> CityMap:
 		calls += 1
-		return CityGenerator.generate(seed_value)
+		return CityGenerator.generate(seed_value, Lattices.game())
 
 func run(t: TestRunner) -> void:
 	_test_the_cache_hands_out_the_seeds_own_city(t)
@@ -30,7 +30,7 @@ func run(t: TestRunner) -> void:
 ## What the cache hands out for a seed is that seed's city: the ground the generator lays for it.
 func _test_the_cache_hands_out_the_seeds_own_city(t: TestRunner) -> void:
 	var cached := MapCache.of(SEED)
-	var generated := CityGenerator.generate(SEED)
+	var generated := CityGenerator.generate(SEED, Lattices.game())
 	t.check(cached.walk_tiles() == generated.walk_tiles()
 			and cached.home_world_position() == generated.home_world_position(),
 			"the cache hands out the city seed %d generates" % SEED)
@@ -67,5 +67,5 @@ func _test_a_seed_is_generated_once(t: TestRunner) -> void:
 			"seed %d is generated once however often it is asked for (%d generations)"
 			% [_OWN_SEED, counting.calls])
 	t.check(first != second and second != third
-			and first.walk_tiles() == CityGenerator.generate(_OWN_SEED).walk_tiles(),
+			and first.walk_tiles() == CityGenerator.generate(_OWN_SEED, Lattices.game()).walk_tiles(),
 			"each ask is a copy of the one real city")

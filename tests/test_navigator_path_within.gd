@@ -30,7 +30,7 @@ func run(t: TestRunner) -> void:
 ## A yard whose sidewalk a wall of buildings cuts across between the two ends, `gap` tiles short of
 ## the top of the yard: the way from one end to the other goes round the wall's end.
 func _walled_yard(gap: int) -> _CountingMap:
-	var map := _CountingMap.new(SIZE)
+	var map := _CountingMap.new(Lattices.game(), SIZE)
 	map.fill_rect(Rect2i(Vector2i.ZERO, SIZE), GameEnums.TileType.SIDEWALK)
 	map.fill_rect(Rect2i(Vector2i(11, gap), Vector2i(1, SIZE.y - gap)), GameEnums.TileType.BUILDING)
 	return map
@@ -93,7 +93,7 @@ func _test_a_bound_given_up_at_the_ways_own_length_keeps_the_way(t: TestRunner) 
 ## points are not tile centres in general (they stand where they may, on the point itself), so this
 ## is the game's case. A bound of the way's own length keeps it; a room of one tile step cut it.
 func _test_a_way_ending_on_the_near_edge_of_its_tile_is_kept_by_its_own_length(t: TestRunner) -> void:
-	var map := _CountingMap.new(SIZE)
+	var map := _CountingMap.new(Lattices.game(), SIZE)
 	map.fill_rect(Rect2i(Vector2i.ZERO, SIZE), GameEnums.TileType.SIDEWALK)
 	var navigator := Navigator.new(map)
 	var walker := Mover.on_foot()

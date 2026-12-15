@@ -47,7 +47,7 @@ const ROW_Y := 10
 
 ## What a check builds: the stand-ins, and the siting over them.
 class _Rig extends RefCounted:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var tree: FakeRouteTree
 	var walk := FakeWalkEvents.new()
 	var locations := _Locations.new()

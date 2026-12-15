@@ -14,6 +14,9 @@ class _Ground extends CityMap:
 	var _closed := {}
 	var _barred := {}
 
+	func _init() -> void:
+		super(Lattices.game())
+
 	func close(tile: Vector2i) -> void:
 		_closed[tile] = true
 
@@ -28,7 +31,7 @@ class _Ground extends CityMap:
 		if offsets.x >= 0 and offsets.y >= 0:
 			return GameEnums.TileType.ROAD
 		var across := offsets.x if offsets.x >= 0 else offsets.y
-		if across < Tuning.SIDEWALK_WIDTH or across >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+		if across < Lattices.game().sidewalk() or across >= Lattices.up().width() - Lattices.game().sidewalk():
 			return GameEnums.TileType.SIDEWALK
 		return GameEnums.TileType.ROAD
 
@@ -43,28 +46,28 @@ class _Ground extends CityMap:
 ## The tiles of one arm of the box: `step` is the way the arm leads from the box.
 func _arm(step: Vector2i) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
-	for along in range(Tuning.BLOCK_SIZE):
-		for across in Tuning.STREET_WIDTH:
+	for along in range(Lattices.game().block()):
+		for across in Lattices.up().width():
 			if step.x != 0:
-				var x := BOX.x + Tuning.STREET_WIDTH + along if step.x > 0 else BOX.x - 1 - along
+				var x := BOX.x + Lattices.up().width() + along if step.x > 0 else BOX.x - 1 - along
 				tiles.append(Vector2i(x, BOX.y + across))
 			else:
-				var y := BOX.y + Tuning.STREET_WIDTH + along if step.y > 0 else BOX.y - 1 - along
+				var y := BOX.y + Lattices.across().width() + along if step.y > 0 else BOX.y - 1 - along
 				tiles.append(Vector2i(BOX.x + across, y))
 	return tiles
 
 ## An arm's tile at `along` tiles from the box, `across` tiles in from the arm's first column or row.
 func _on(step: Vector2i, along: int, across: int) -> Vector2i:
 	if step.x != 0:
-		return Vector2i(BOX.x + Tuning.STREET_WIDTH + along if step.x > 0 else BOX.x - 1 - along, BOX.y + across)
-	return Vector2i(BOX.x + across, BOX.y + Tuning.STREET_WIDTH + along if step.y > 0 else BOX.y - 1 - along)
+		return Vector2i(BOX.x + Lattices.up().width() + along if step.x > 0 else BOX.x - 1 - along, BOX.y + across)
+	return Vector2i(BOX.x + across, BOX.y + Lattices.across().width() + along if step.y > 0 else BOX.y - 1 - along)
 
 func _bar(map: _Ground, step: Vector2i) -> void:
 	for tile in _arm(step):
 		map.bar(tile)
 
 func _close_first_row(map: _Ground, step: Vector2i) -> void:
-	for across in Tuning.STREET_WIDTH:
+	for across in Lattices.up().width():
 		map.close(_on(step, 0, across))
 
 ## Stands a body on `tile` (a hard seal's, a region wall's, one of a soft pair's).
@@ -73,8 +76,8 @@ func _stand(map: _Ground, tile: Vector2i) -> void:
 
 ## Soft-seals both sidewalks of the row of the arm `step` at `along`.
 func _soft_pair(map: _Ground, step: Vector2i, along: int) -> void:
-	for across in Tuning.STREET_WIDTH:
-		if across < Tuning.SIDEWALK_WIDTH or across >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+	for across in Lattices.up().width():
+		if across < Lattices.game().sidewalk() or across >= Lattices.up().width() - Lattices.game().sidewalk():
 			map.seal_soft_tile(_on(step, along, across))
 
 ## She walks the tiles in order.
@@ -165,7 +168,7 @@ func _test_inside_a_closed_street_there_is_no_way(t: TestRunner) -> void:
 	var map := _Ground.new()
 	_bar(map, Vector2i.RIGHT)
 	_close_first_row(map, Vector2i.RIGHT)
-	for across in Tuning.STREET_WIDTH:
+	for across in Lattices.up().width():
 		map.close(_on(Vector2i.RIGHT, 7, across))
 	var way := WayBack.new(map)
 	way.walked(_on(Vector2i.RIGHT, 4, 2))
