@@ -4,8 +4,8 @@ Evidence for step 3 of the plan (`docs/todo/2026-12-14-amber-plover/plan.md`, "T
 posters, paint over or beneath the paper"): the resistance's tags drawn on the fronts' blank
 ground-floor cells, and what they cost.
 
-**Where**: built from commit aa054e9e573f057b169f3896a2587c3aeb07b3d1, the head of the pull request
-that adds this folder at the time (`refs/pull/N/head`, the pull request this folder came in with).
+**Where**: built from commit aa054e9e573f057b169f3896a2587c3aeb07b3d1, then the head of pull
+request #2351 (`refs/pull/2351/head`).
 The `--tasks 0` run log is marked dirty only because this folder was not yet committed.
 
 Footprint: 6 files.
