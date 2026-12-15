@@ -1,0 +1,17 @@
+seed  day  sheets_before  sheets_after  wall_places  hung_on_wall_places_before  hung_on_wall_places_after  other_sheets_identical
+1     9    430            415           16           15                          0                          True
+2     9    429            416           16           13                          0                          True
+3     9    386            372           16           14                          0                          True
+4     9    457            443           16           14                          0                          True
+5     9    421            408           16           13                          0                          True
+6     9    452            439           16           13                          0                          True
+4248  9    432            418           16           14                          0                          True
+90215 9    445            430           16           15                          0                          True
+1     14   519            503           16           16                          0                          True
+2     14   527            511           16           16                          0                          True
+3     14   483            467           16           16                          0                          True
+4     14   555            539           16           16                          0                          True
+5     14   534            519           16           15                          0                          True
+6     14   570            555           16           15                          0                          True
+4248  14   559            544           16           15                          0                          True
+90215 14   542            526           16           16                          0                          True
