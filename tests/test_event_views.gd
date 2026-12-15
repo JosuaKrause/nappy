@@ -167,7 +167,8 @@ func run(t: TestRunner) -> void:
 	await _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t)
 	await _test_the_chase_runs_round_a_turn_without_a_jump(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
-	_test_kerb_parked_vans_keep_their_axis_chosen_view(t)
+	_test_a_parked_van_is_drawn_along_its_street(t)
+	await _test_a_stationary_vans_nose_points_the_way_it_is_headed(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
 	_test_vehicle_views_are_grounded_at_the_canvas_bottom(t)
 	await _test_the_food_cart_lies_along_its_kerb(t)
@@ -1368,8 +1369,8 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 
 ## Which catalogue row exercises each vehicle family's own heading source: `fire_truck`,
 ## `military_convoy` and `police_patrol` are mobile and reach every sector in real play;
-## `delivery_van`, `ice_cream_van`, `reversing_lorry` and `abduction` (while idling) never turn away
-## from their own fixed siting, and neither does `night_raid`, hot or cold — but `setup()`'s `face`
+## `delivery_van`, `ice_cream_van` and `night_raid` are parked along one of four sidewalks, and
+## `reversing_lorry` and `abduction` (while idling) never turn away from their own fixed siting — but `setup()`'s `face`
 ## argument sets `_heading` and the starting `_view_sector` the same way regardless, so every sector
 ## is reachable here for the purpose of pinning the table, whether or not the row would ever be
 ## seen at it in play.
@@ -1428,16 +1429,42 @@ func _test_vehicle_views_match_facings_csv_per_sector(t: TestRunner) -> void:
 					% [name, sector, expected_mirror[sector], mirror])
 		instance.free()
 
-## `delivery_van` and `ice_cream_van` are always sited facing east — `AT_THE_KERB` never sets
-## `EventPlan.faces()` away from its own default — so binding them onto the shared
-## eight-view table must still draw exactly the `"side"` view for a fresh siting, the one view
-## either row has ever shown.
-func _test_kerb_parked_vans_keep_their_axis_chosen_view(t: TestRunner) -> void:
-	for name: String in ["delivery_van", "ice_cream_van"]:
-		var instance := FakeEvent.new()
-		var look := instance.look_for(Shipped.rows().by_id(name))
-		t.check(look.select_view(Vector2.ZERO) == "side",
-				"%s's own default east facing still lands on the side view" % name)
+## A van parked at a curb is headed along its street with the traffic beside it
+## (`PlanBuilder.park_along()`), so it is drawn lying along that street: its side on an east-west
+## street, its front where its lane goes down the screen and its back where it goes up.
+func _test_a_parked_van_is_drawn_along_its_street(t: TestRunner) -> void:
+	var views := {Vector2.RIGHT: "side", Vector2.LEFT: "side", Vector2.DOWN: "front",
+			Vector2.UP: "back"}
+	for name: String in ["delivery_van", "ice_cream_van", "night_raid"]:
+		for heading: Vector2 in views:
+			var instance := FakeEvent.new()
+			instance.heading = heading
+			var look := instance.look_for(Shipped.rows().by_id(name))
+			t.check(look.select_view(Vector2.ZERO) == views[heading],
+					"%s headed %s shows its %s" % [name, heading, views[heading]])
+			instance.free()
+
+## A moving van and a repair van have one side picture each, authored with the cab at the left
+## (west), so the one headed east is drawn mirrored and the one headed west is not: the nose points
+## the way the lane beside it goes. A wreck has no heading to show and keeps its picture as drawn.
+func _test_a_stationary_vans_nose_points_the_way_it_is_headed(t: TestRunner) -> void:
+	var map := EastWestStreet.new()
+	for at: Array in [["moving_van", Vector2.RIGHT, true], ["moving_van", Vector2.LEFT, false],
+			["repair_van", Vector2.RIGHT, true], ["repair_van", Vector2.LEFT, false],
+			["burnt_out_car", Vector2.RIGHT, false]]:
+		var id: String = at[0]
+		var heading: Vector2 = at[1]
+		# A wreck lies across its street, so its side is seen on the street running the other way.
+		var street: WorldMap = NorthSouthStreet.new() if id == "burnt_out_car" else map
+		var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(id), false,
+				null, street, DrawnEvent.AT, heading)
+		var mirrors: Array[bool] = []
+		for entry in DrawnEvent.shown(instance):
+			if entry.canvas == instance and entry.kind == &"stand":
+				mirrors.append(entry.mirrored)
+		t.check(not mirrors.is_empty() and not mirrors.has(not at[2]),
+				"%s headed %s is drawn %s (%s)"
+				% [id, heading, "mirrored" if at[2] else "as authored", mirrors])
 		instance.free()
 
 ## `reversing_lorry` (`AGAINST_THE_BUILDING`) only ever faces due east or west —

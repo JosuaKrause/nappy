@@ -852,6 +852,11 @@ func sidewalk_lane() -> Pavement:
 func lies_as_a_spread() -> bool:
 	return _body.lies() == BodySpec.Lie.SPREAD
 
+## Whether the row is a vehicle parked along its street, headed the way the traffic of the lane beside
+## it goes (`BodySpec.Lie.PARKED_ALONG`): its siting turns it (`PlanBuilder.park_along()`).
+func is_parked_along_its_street() -> bool:
+	return _body.lies() == BodySpec.Lie.PARKED_ALONG
+
 ## Whether it leaves the building it stands against burnt: its scar is the burnt shell's
 ## (`EventCatalogue.BURNT_SHELL_ID`), so the front it catches on has to be one that can be drawn
 ## burnt.

@@ -8,9 +8,9 @@ extends EventLook
 func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
 		EventDef.Look.DELIVERY_VAN:
-			# Always sited facing east — `AT_THE_KERB` never overrides `EventPlan.
-			# facing`'s own default — and `delivery_van.svg` faces west, so `side_faces_west`
-			# mirrors it (see `docs/evidence/svg-vehicles-2026-09-10/README.md`).
+			# Headed along its street with the traffic beside it (`PlanBuilder.park_along()`), so it
+			# is seen from the side, from in front or from behind. `delivery_van.svg` faces west, so
+			# `side_faces_west` (see `docs/evidence/svg-vehicles-2026-09-10/README.md`).
 			_draw_eight_view(EventPictures.DELIVERY_VAN_BY_VIEW, event.facing_now(), canvas, true)
 		EventDef.Look.FIRE_ENGINE:
 			# Drawn over its own body like the patrol car (`body_anchor()`): the body is the
@@ -21,9 +21,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 					{}, false,
 					body_anchor(engine_view))
 		EventDef.Look.ICE_CREAM_VAN:
-			# East-authored: always sited facing east, same as `DELIVERY_VAN` above,
-			# but `ice_cream_van.svg` is one of the sources that already faces east, so no
-			# `side_faces_west` override and no change to the picture it draws.
+			# Headed along its street as `DELIVERY_VAN` above is, but `ice_cream_van.svg` is one of
+			# the sources that face east, so no `side_faces_west`.
 			_draw_eight_view(EventPictures.ICE_CREAM_VAN_BY_VIEW, event.facing_now(), canvas)
 		EventDef.Look.LORRY:
 			# `reversing_lorry`'s own facing is always exactly east or west — `AGAINST_THE_BUILDING`
@@ -59,15 +58,17 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		EventDef.Look.ARMY_TRUCK:
 			_draw_eight_view(EventPictures.ARMY_TRUCK_BY_VIEW, event.facing_now(), canvas, true)
 		EventDef.Look.MOVING_VAN:
+			# `moving_van.svg` faces west, its ramp down at the east end.
 			_draw_stationary_vehicle(EventDef.Look.MOVING_VAN, _body.drawn_width(),
-					canvas)
+					canvas, true)
 		EventDef.Look.BURNT_OUT_CAR:
 			_draw_stationary_vehicle(EventDef.Look.BURNT_OUT_CAR,
 					_body.drawn_width(), canvas)
 		EventDef.Look.REPAIR_VAN:
 			# The crew its event is drawn as (`EventInstance.picture_variant()`), side on or end on
-			# as every stationary vehicle is; its contact shadows are in the pictures.
-			_draw_stationary_vehicle(EventDef.Look.REPAIR_VAN, _body.drawn_width(), canvas)
+			# as every stationary vehicle is; its contact shadows are in the pictures. The side
+			# pictures face west, the manhole behind the van.
+			_draw_stationary_vehicle(EventDef.Look.REPAIR_VAN, _body.drawn_width(), canvas, true)
 
 ## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
 ## oval per wheel pair of the body its wheels stand under (`_wheel_shape()`,
@@ -168,8 +169,8 @@ func _ground_line() -> float:
 ## The axis its wheel pairs lie along: the way its picture faces. A stationary vehicle — the
 ## burnt-out car, the moving van — shows its side along an east-west street and its end along a
 ## north-south one (`EventInstance.stands_side_on()`, `_draw_stationary_vehicle()`); every other
-## vehicle is drawn facing `facing_now()`, the heading of one that drives and the side a parked one
-## was sited showing.
+## vehicle is drawn facing `facing_now()`, the heading of one that drives and the way a parked one
+## was sited facing.
 func _wheel_axis() -> Vector2:
 	if not EventPictures.stationary_vehicle_texture(_look.picture(), true,
 			event.picture_variant()).is_empty():
@@ -178,15 +179,17 @@ func _wheel_axis() -> Vector2:
 
 ## A stationary vehicle projected along the axis of the street it occupies, in the picture its
 ## event is drawn in (`EventInstance.picture_variant()`, the repair van's crew). Its side silhouette
-## may mirror with its facing; an end-on silhouette keeps its authored proportions and orientation.
+## mirrors with its facing, `side_faces_west` naming a picture authored facing west as
+## `_draw_eight_view()`'s does, so a parked van's nose points the way it is headed; an end-on
+## silhouette keeps its authored proportions and orientation.
 ## Its shadow is the ovals `shadow_outlines()` lays under its wheel pairs, along the street it
 ## occupies (`_wheel_axis()`).
 func _draw_stationary_vehicle(look: EventDef.Look, side_width: float,
-		canvas: CanvasItem) -> void:
+		canvas: CanvasItem, side_faces_west := false) -> void:
 	var picture := EventPictures.stationary_vehicle_texture(look, event.stands_side_on(),
 			event.picture_variant())
 	var extent := EventPictures.stationary_vehicle_extent(picture, event.stands_side_on(),
 			side_width)
 	_draw_body_shadow(canvas)
 	_drawer.stand(canvas, picture, Vector2.ZERO, extent,
-			event.stands_side_on() and _heading_is_west())
+			event.stands_side_on() and _heading_is_west() != side_faces_west)

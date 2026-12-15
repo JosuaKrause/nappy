@@ -144,6 +144,21 @@ static func road_lane(vertical: bool, direction: float) -> int:
 	var positive_lane := ROAD_OFFSETS[0] if vertical else ROAD_OFFSETS[1]
 	return positive_lane if direction > 0.0 else (ROAD_OFFSETS[0] + ROAD_OFFSETS[1] - positive_lane)
 
+## **The way the traffic of the lane beside the sidewalk tile `tile` goes**, a unit step down, up or
+## across the screen: the carriageway lane against that sidewalk's curb (`road_direction()`), the same
+## from either of its two tiles. Zero where `map` gives the tile no one curb
+## (`WorldMap.pavement_inward()`): a junction, the carriageway, a park, a square. What a parked
+## vehicle is headed (`PlanBuilder.park_along()`).
+static func way_beside(map: WorldMap, tile: Vector2i) -> Vector2:
+	var inward := map.pavement_inward(tile)
+	if inward == Vector2i.ZERO:
+		return Vector2.ZERO
+	var vertical := inward.x != 0
+	# The sidewalk whose buildings lie toward the start of the corridor is beside its first lane.
+	var lane := ROAD_OFFSETS[0] if inward.x + inward.y < 0 else ROAD_OFFSETS[1]
+	var direction := road_direction(vertical, lane)
+	return Vector2(0.0, direction) if vertical else Vector2(direction, 0.0)
+
 ## The corridor the arterial runs down, for one axis.
 static func arterial_index(axis_blocks: int) -> int:
 	return axis_blocks / 2

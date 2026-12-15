@@ -2,13 +2,46 @@ extends RefCounted
 ## `PlanBuilder`, the entry a recipe sites an authored row by (`place_at()`): the day's spacing,
 ## asked of the builder the game makes (`GamePlanBuilder.over()`) over the cached generated map of a
 ## seed with no city round it, since the spacing reads the candidate, the plans standing and the map
-## alone.
+## alone. And which way `build()` faces a vehicle parked at a curb, over a hand-laid street.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const SEED := 4242
 
 func run(t: TestRunner) -> void:
 	_test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t)
+	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
+
+## **A vehicle parked at a curb heads the way the traffic beside it goes** *(inbox #2332: "cars should
+## always be parked alongside the travel direction")*, on each of the four sidewalks a street has:
+## every row that parks is built on one tile of each. Its heading spends no draw of the day's
+## stream, so a seed's day is the same day. A row that stands at the curb and is no vehicle, and a
+## wreck, which lies across its street, keep the facing a plan starts with.
+func _test_a_parked_vehicle_heads_the_way_its_lane_goes(t: TestRunner) -> void:
+	var map := FakeStreetMap.new()
+	var corner := Vector2i.ONE * CityMap.period() * 2
+	var past := Tuning.STREET_WIDTH
+	map.lay_a_street(corner + Vector2i(0, past), 4, true)
+	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
+	var curbs: Array[Array] = [
+			[Vector2i(1, past + 1), Vector2.DOWN, "west"],
+			[Vector2i(past - 2, past + 1), Vector2.UP, "east"],
+			[Vector2i(past + 1, 1), Vector2.LEFT, "north"],
+			[Vector2i(past + 1, past - 2), Vector2.RIGHT, "south"]]
+	var builder := GamePlanBuilder.over(map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var stream := rng.state
+	for curb in curbs:
+		var tile: Vector2i = corner + curb[0]
+		for id: String in ["delivery_van", "ice_cream_van", "repair_van", "moving_van", "night_raid"]:
+			var parked := builder.build(Shipped.rows().by_id(id), tile, rng)
+			t.check(parked.faces() == curb[1], "%s on the %s sidewalk heads %s (%s)"
+					% [id, curb[2], curb[1], parked.faces()])
+		for id: String in ["food_cart", "burnt_out_car"]:
+			var other := builder.build(Shipped.rows().by_id(id), tile, rng)
+			t.check(other.faces() == Vector2.RIGHT, "%s on the %s sidewalk is not turned (%s)"
+					% [id, curb[2], other.faces()])
+	t.check(rng.state == stream, "and no heading spends a draw of the day's stream")
 
 ## `PlanBuilder.place_at()`, the entry a recipe sites an authored row by, keeps the day's spacing:
 ## on a tile the same row already holds (the day's spacing refuses it: a body inside another's

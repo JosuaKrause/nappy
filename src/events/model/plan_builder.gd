@@ -1,7 +1,7 @@
 class_name PlanBuilder
 extends RefCounted
 ## Builds one event's plan (`EventPlan`) at one tile on the map it is handed: a standing row faced
-## out of the wall it backs against, a moving row given its route down the street it
+## out of the wall it backs against, a parked vehicle headed with the lane beside it, a moving row given its route down the street it
 ## stands on, a plan sited only where the plans already standing leave it room, and where a built
 ## plan's body stands.
 ##
@@ -49,6 +49,7 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			# Backing in, so it faces *out* of the wall it is against: the box is the end that is
 			# coming towards you and it has to be the end that is in the yard.
 			placed.face(-Vector2(_map.pavement_inward(tile)))
+		park_along(_map, placed)
 		return placed
 	match def.route().kind():
 		RouteSpec.Kind.ALONG_STREET:
@@ -58,6 +59,19 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			return null if route.is_empty() else EventPlan.new(def, at, route)
 		_:
 			return EventPlan.new(def, at)
+
+## **Turns `plan` the way a parked vehicle stands on its street**, where its row is one
+## (`EventDef.is_parked_along_its_street()`): headed as the traffic of the lane beside it goes
+## (`CrowdLanes.way_beside()`), read off the sidewalk it was placed on. Any other row, and a vehicle
+## placed where there is no one curb, keeps the facing it has. The one place a parked vehicle's
+## heading is decided, for what `build()` sites and for the seals' vans, which `SealPlanner` places
+## by itself; it draws nothing, so a seed's plan is the same plan.
+static func park_along(map: WorldMap, plan: EventPlan) -> void:
+	if not plan.row().is_parked_along_its_street():
+		return
+	var way := CrowdLanes.way_beside(map, map.world_to_tile(plan.placed_at()))
+	if way != Vector2.ZERO:
+		plan.face(way)
 
 ## The placement a recipe or a planner puts at one site, or null: the candidate `build()` sites on
 ## `tile` that the handed room among placed plans (the game's `StreetInvalidation.room_around()`)
