@@ -31,10 +31,11 @@ extends RefCounted
 
 const SEEDS: Array[int] = [4242, 90210, 7, 31337, 555]
 const DAYS: Array[int] = [1, 5, 8, 11, 14]
-## Half the width of a junction box: the reach below which a row standing on a street beside a
-## crossing cannot cover the box's own arm however close it stands.
+## Half the width of the narrower street, a junction box's shorter side: the reach below which a
+## row standing on a street beside a crossing cannot cover the box's own arm however close it
+## stands.
 static func _a_junction_boxes_half_width() -> float:
-	return Lattices.up().width() * Tuning.TILE_SIZE * 0.5
+	return Lattices.game().narrowest_street() * Tuning.TILE_SIZE * 0.5
 
 
 func run(t: TestRunner) -> void:

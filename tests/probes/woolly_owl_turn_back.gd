@@ -195,7 +195,7 @@ class _MainWatcher extends HintWatcher:
 		var inward := _map.pavement_inward(tile)
 		if inward == Vector2i.ZERO:
 			return false
-		var far := tile - inward * (Lattices.up().width() - Lattices.game().sidewalk())
+		var far := tile - inward * (Lattices.game().streets(inward.x != 0).width() - Lattices.game().sidewalk())
 		return soft.has(far)
 
 	static func _step_along(heading: Vector2) -> Vector2i:
@@ -516,10 +516,10 @@ func _dawn(seed_value: int, day: int) -> _Day:
 ## The tile `along` rows out along the arm `step` of the box whose first tile is `origin`, `across` tiles
 ## in from the arm's first column or row.
 func _arm_tile(origin: Vector2i, step: Vector2i, along: int, across: int) -> Vector2i:
-	var width := Lattices.up().width()
+	var box := Lattices.game().box_size()
 	if step.x != 0:
-		return Vector2i(origin.x + width + along if step.x > 0 else origin.x - 1 - along, origin.y + across)
-	return Vector2i(origin.x + across, origin.y + width + along if step.y > 0 else origin.y - 1 - along)
+		return Vector2i(origin.x + box.x + along if step.x > 0 else origin.x - 1 - along, origin.y + across)
+	return Vector2i(origin.x + across, origin.y + box.y + along if step.y > 0 else origin.y - 1 - along)
 
 ## Whether the probe reads the arm `step` of the box at `origin` as shut: its segment shut by a closure, a
 ## region wall or a hard seal, a closed tile on it, or a row soft-sealed on both sidewalks.
@@ -535,14 +535,15 @@ func _arm_is_shut(day: _Day, origin: Vector2i, step: Vector2i) -> bool:
 func _row_is_shut(day: _Day, origin: Vector2i, step: Vector2i, along: int) -> bool:
 	var near := false
 	var far := false
-	for across in Lattices.up().width():
+	var width := Lattices.game().streets(step.y != 0).width()
+	for across in width:
 		var tile := _arm_tile(origin, step, along, across)
 		if day.map.is_closed(tile):
 			return true
 		if day.map.soft_sealed_tiles().has(tile):
 			if across < Lattices.game().sidewalk():
 				near = true
-			elif across >= Lattices.up().width() - Lattices.game().sidewalk():
+			elif across >= width - Lattices.game().sidewalk():
 				far = true
 	return near and far
 
@@ -607,7 +608,7 @@ func _the_boxes(day: _Day, counts: Dictionary) -> void:
 			for pressed: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
 				if not _arm_exists(day, origin, pressed) or not _arm_is_shut(day, origin, pressed):
 					continue
-				for across in Lattices.up().width():
+				for across in Lattices.game().streets(pressed.y != 0).width():
 					var barrier := _arm_tile(origin, pressed, 0, across)
 					var stand := Vector2.ZERO
 					if map.is_closed(barrier):
@@ -635,7 +636,7 @@ func _press_by_every_approach(day: _Day, counts: Dictionary, origin: Vector2i, p
 	var no_open := open.is_empty()
 	if no_open:
 		counts.no_open_arm += 1
-	var middle := origin + Vector2i.ONE * (Lattices.up().width() / 2)
+	var middle := origin + Lattices.game().box_size() / 2
 	var alone := _Twin.new(map, day.events, null)
 	_press(alone, counts, day, stand, pressed, Vector2i.ZERO, "box: the stand, no street walked before it", "")
 	if no_open:
@@ -700,7 +701,7 @@ func _press(twin: _Twin, counts: Dictionary, day: _Day, stand: Vector2, pressed:
 func _walks_to_the_next_box(day: _Day, stand: Vector2, arrow: Vector2i, origin: Vector2i) -> bool:
 	if _walks_the_line(day, stand, arrow):
 		return true
-	for across in Lattices.up().width():
+	for across in Lattices.game().streets(arrow.y != 0).width():
 		var lane := Vector2((origin + Vector2i.ONE * across) * Tuning.TILE_SIZE) + Vector2.ONE * (Tuning.TILE_SIZE * 0.5)
 		var start := Vector2(stand.x, lane.y) if arrow.x != 0 else Vector2(lane.x, stand.y)
 		if _walks_the_line(day, start, arrow):
@@ -764,7 +765,7 @@ func _held_off_at(day: _Day, at: Vector2, arrow: Vector2i, free: Array[WalkGroun
 ## leaves the other lanes to walk, as `_walks_to_the_next_box()` reads a box's arms.
 func _walks_a_lane_of_the_street(day: _Day, tile: Vector2i, stop: Vector2, arrow: Vector2i) -> bool:
 	var offsets := day.map.corridor_offsets(tile)
-	for across in Lattices.up().width():
+	for across in Lattices.game().streets(arrow.y != 0).width():
 		var start := stop
 		if arrow.x != 0:
 			start.y = float((tile.y - offsets.y + across) * Tuning.TILE_SIZE) + Tuning.TILE_SIZE * 0.5
@@ -868,12 +869,13 @@ func _shuts_its_street(day: _Day, tile: Vector2i, axis: Vector2i) -> bool:
 	var first := tile.x - offsets.x if axis == Vector2i.DOWN else tile.y - offsets.y
 	var near := false
 	var far := false
-	for across in Lattices.up().width():
+	var width := Lattices.game().streets(axis == Vector2i.DOWN).width()
+	for across in width:
 		var at := Vector2i(first + across, tile.y) if axis == Vector2i.DOWN else Vector2i(tile.x, first + across)
 		if day.map.soft_sealed_tiles().has(at):
 			if across < Lattices.game().sidewalk():
 				near = true
-			elif across >= Lattices.up().width() - Lattices.game().sidewalk():
+			elif across >= width - Lattices.game().sidewalk():
 				far = true
 	return near and far
 
@@ -891,7 +893,7 @@ func _barrier_before_the_box(day: _Day, tile: Vector2i, came_from: Vector2i, own
 			return false
 		var offsets := day.map.corridor_offsets(at)
 		var first := at.x - offsets.x if axis == Vector2i.DOWN else at.y - offsets.y
-		for across in Lattices.up().width():
+		for across in Lattices.game().streets(axis == Vector2i.DOWN).width():
 			var there := Vector2i(first + across, at.y) if axis == Vector2i.DOWN else Vector2i(at.x, first + across)
 			if day.map.is_closed(there) or (day.body_tiles.has(there) and not own_tiles.has(there)):
 				return true
@@ -1015,7 +1017,7 @@ func _pressed_here(map: CityMap, events: EventManager, frame: HintFrame) -> bool
 func _walked_out_along_every_open_arm(day: _Day, origin: Vector2i, arm: Vector2i, shut: Vector2i,
 		pressed: Vector2i, stand: Vector2, arms: Array[Vector2i]) -> int:
 	var map := day.map
-	var middle := origin + Vector2i.ONE * (Lattices.up().width() / 2)
+	var middle := origin + Lattices.game().box_size() / 2
 	var standing := 0
 	for out in arms:
 		var again := _Twin.new(map, day.events, null)
