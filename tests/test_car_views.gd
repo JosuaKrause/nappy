@@ -42,6 +42,9 @@ func run(t: TestRunner) -> void:
 	_test_a_cars_shadow_is_its_own_node_on_the_shadow_layer(t)
 	await _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t)
 	_test_the_shadow_falls_to_the_south_west_from_under_the_car(t)
+	_test_about_one_car_in_ten_is_a_taxi(t)
+	await _test_a_taxi_draws_its_own_pictures_through_every_view(t)
+	_test_a_taxi_is_a_taxi_until_it_comes_in_anew(t)
 	_rig.release_atlas()
 
 ## A car the game placed on a lane running along `heading` (`CrowdAgent.setup()`), at the pace that
@@ -951,4 +954,93 @@ func _test_the_shadow_never_reaches_above_the_roof(t: TestRunner) -> void:
 				highest = minf(highest, point.y)
 		t.check(highest > roof, "sector %d's shadow stays below its %s picture's roof (%.1f > %.1f)"
 				% [sector, view, highest, roof])
+		agent.free()
+
+
+## A car the game placed that came out a taxi (its paint is the taxi's yellow), or one that did not, the first the
+## placements by seed offer, or null when none of `ViewRig.ROLLS` did.
+func _placed_car(t: TestRunner, a_taxi: bool) -> CrowdAgent:
+	for seed_value in range(1, ViewRig.ROLLS):
+		var agent := _rig.rolled(CrowdAgent.Kind.CAR, seed_value)
+		if (agent.clothing_colour() == Palette.TAXI_PAINT) == a_taxi:
+			return agent
+		agent.free()
+	t.check(false, "a placed car that %s a taxi is found" % ("is" if a_taxi else "is not"))
+	return null
+
+## **One car in `CarLook.TAXI_ONE_IN` is dressed as a taxi**, in the yellow, over cars the game places by seed: the
+## share is the constant's, within the spread of that many draws, and the cars that are not taxis keep one of the six
+## paints.
+func _test_about_one_car_in_ten_is_a_taxi(t: TestRunner) -> void:
+	var taxis := 0
+	var others_in_their_paints := true
+	var placed := 0
+	for seed_value in range(1, ViewRig.ROLLS):
+		var agent := _rig.rolled(CrowdAgent.Kind.CAR, seed_value)
+		placed += 1
+		if agent.clothing_colour() == Palette.TAXI_PAINT:
+			taxis += 1
+		elif not agent.clothing_colour() in Palette.CAR_PAINT:
+			others_in_their_paints = false
+		agent.free()
+	var expected := float(placed) / float(CarLook.TAXI_ONE_IN)
+	# Four standard deviations of that many draws at that share.
+	var spread := 4.0 * sqrt(expected * (1.0 - 1.0 / float(CarLook.TAXI_ONE_IN)))
+	t.check(absf(float(taxis) - expected) <= spread,
+			"%d of %d cars are taxis, near one in %d" % [taxis, placed, CarLook.TAXI_ONE_IN])
+	t.check(others_in_their_paints, "every car that is not a taxi wears one of the six paints")
+
+## **A taxi draws the taxi's body and trim in every view a car is drawn in, on the crowd's own wheels**, as a car
+## placed that way and turned through the diagonals does; a car that is not a taxi draws the crowd car's, and neither
+## draws the other's.
+func _test_a_taxi_draws_its_own_pictures_through_every_view(t: TestRunner) -> void:
+	for a_taxi: bool in [true, false]:
+		var agent := _placed_car(t, a_taxi)
+		if agent == null:
+			continue
+		var atlas := RecordingAtlas.new()
+		atlas.acquire(Crowd.ATLAS_GROUP)
+		agent.use_atlas(atlas)
+		t.add_child(agent)
+		var seen: Array[StringName] = await _all_drawn(t, atlas, agent)
+		for sector: int in [1, 3, 5, 7]:
+			agent.take_the_turn(_turn_facing(sector), 0.0)
+			seen.append_array(await _all_drawn(t, atlas, agent))
+		var taxi_pictures := 0
+		var wheels_are_the_crowd_cars := true
+		for name in seen:
+			if name.begins_with("illustrated/crowd-taxi/"):
+				taxi_pictures += 1
+			if "_wheels" in name and not name.begins_with("crowd/car_"):
+				wheels_are_the_crowd_cars = false
+		var who := "a taxi" if a_taxi else "a car that is not"
+		t.check((taxi_pictures > 0) == a_taxi, "%s draws the taxi's pictures only if it is one (%d)" % [who, taxi_pictures])
+		t.check(wheels_are_the_crowd_cars, "%s rolls on the crowd car's wheels" % who)
+		var diagonal := "illustrated/crowd-taxi/taxi_front_diagonal_body" in seen \
+				or "illustrated/crowd-taxi/taxi_back_diagonal_body" in seen
+		t.check(diagonal == a_taxi, "%s keeps its look through its turns (diagonals: %s)" % [who, diagonal])
+		agent.free()
+		atlas.release(Crowd.ATLAS_GROUP)
+
+## Every picture a car in the tree asks its atlas for over the next two drawn frames, once its picture is asked to be
+## redrawn.
+static func _all_drawn(t: TestRunner, atlas: RecordingAtlas, agent: CrowdAgent) -> Array[StringName]:
+	atlas.pictures_asked()
+	agent.end_the_frame(0.0)
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	return atlas.pictures_asked()
+
+## **A car that is a taxi stays one when the traffic brings it back in at the field's edge** (`LaneMover.re_enter()`
+## is the game's recycle, which keeps its paint as it keeps a car's), and a car that is not stays one, so the street's
+## taxis are the day's.
+func _test_a_taxi_is_a_taxi_until_it_comes_in_anew(t: TestRunner) -> void:
+	for a_taxi: bool in [true, false]:
+		var agent := _placed_car(t, a_taxi)
+		if agent == null:
+			continue
+		agent.re_enter()
+		t.check((agent.clothing_colour() == Palette.TAXI_PAINT) == a_taxi,
+				"a car that %s a taxi is still %s once it is recycled" % [
+				"is" if a_taxi else "is not", "one" if a_taxi else "not"])
 		agent.free()

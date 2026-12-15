@@ -231,6 +231,10 @@ const CAR_PAINT: Array[Color] = [
 	Color("9a9384"), Color("57606b"),
 ]
 
+## The one yellow of a taxi among the crowd's cars, tinted onto its white body as `CAR_PAINT`'s six are. Brighter than
+## any of them on purpose: it is the paint that says taxi at the size on screen.
+const TAXI_PAINT := Color("e3a21c")
+
 # ---------------------------------------------------------------- entities ---
 # The rig, the props and the event bodies are sprites; their colours are in the SVGs. The
 # shadow is not, because everything that stands on the ground draws the same one at its own

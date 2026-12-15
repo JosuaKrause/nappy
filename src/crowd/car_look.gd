@@ -33,6 +33,26 @@ const TRIM_BY_VIEW := {
 	"back_diagonal": "crowd/car_back_diagonal_trim",
 }
 
+## A taxi's body and trim, in the same five views and on the same canvases but for the side, which is two rows taller
+## for the sign over the roof's far edge: the body in white for the yellow to tint, and over it everything else on the
+## car, the sign, the rails, the mirrors, the glass and the lamps. A taxi draws the same wheels as every car
+## (`WHEELS_BY_VIEW`) and casts the same long shadow.
+const TAXI_BODY_BY_VIEW := {
+	"front": "illustrated/crowd-taxi/taxi_front_body",
+	"back": "illustrated/crowd-taxi/taxi_back_body",
+	"side": "illustrated/crowd-taxi/taxi_side_body",
+	"front_diagonal": "illustrated/crowd-taxi/taxi_front_diagonal_body",
+	"back_diagonal": "illustrated/crowd-taxi/taxi_back_diagonal_body",
+}
+
+const TAXI_TRIM_BY_VIEW := {
+	"front": "illustrated/crowd-taxi/taxi_front_trim",
+	"back": "illustrated/crowd-taxi/taxi_back_trim",
+	"side": "illustrated/crowd-taxi/taxi_side_trim",
+	"front_diagonal": "illustrated/crowd-taxi/taxi_front_diagonal_trim",
+	"back_diagonal": "illustrated/crowd-taxi/taxi_back_diagonal_trim",
+}
+
 const WHEELS_BY_VIEW := {
 	"front": "crowd/car_front_wheels",
 	"back": "crowd/car_back_wheels",
@@ -40,6 +60,11 @@ const WHEELS_BY_VIEW := {
 	"front_diagonal": "crowd/car_front_diagonal_wheels",
 	"back_diagonal": "crowd/car_back_diagonal_wheels",
 }
+
+## How many of the cars the traffic brings in are taxis, one in so many: the share of `dress()`'s rolls that come out
+## a taxi. A taxi is a car in everything but its picture and its paint, so this number moves nothing of how the street
+## is driven, and nothing but what she sees.
+const TAXI_ONE_IN := 10
 
 ## The same hold as `WalkerLook.IDLE_SPEED`. `velocity()` is `heading()` — unit length, cardinal in a
 ## lane or the tangent of an arc mid-turn — times the actual speed, so a car braked to a stop reads
@@ -83,10 +108,28 @@ const CANVAS_BOTTOM_MARGIN := {
 ## `anchor`), and a new length moves it.
 const GROUND_LINE_ON_THE_SHADOW := Vector2(28.0, 26.0)
 
+## Whether this car is a taxi, decided once when it is dressed and kept until it is dressed again.
+var _taxi := false
+
 ## How much ground this car has covered, wrapped to one `RollingWheels.CYCLE`: how far its wheels have
 ## rolled, and the phase of the rise and fall its body rides over them. Advanced by distance actually
 ## covered, once per tick, the way a walker's stride is.
 var _travelled := 0.0
+
+## Takes whether this car is a taxi from `roll`, the state of the agent's own random numbers once its paint is rolled.
+## **Read and never drawn from**, so that a car that comes out a taxi leaves every other draw of its seed, and every
+## other car of the day, exactly where they were. The state's high bits are mixed before they are counted, since the
+## low bits of a congruential generator repeat with a short period.
+##
+## Overrides AgentLook.dress.
+func dress(roll: int) -> void:
+	_taxi = posmod(hash(roll >> 16), TAXI_ONE_IN) == 0
+
+## A taxi is drawn in its yellow, whatever paint it rolled.
+##
+## Overrides AgentLook.paint.
+func paint(rolled: Color) -> Color:
+	return Palette.TAXI_PAINT if _taxi else rolled
 
 ## Adds the ground this tick covered. Called once per tick, never from the drawing, which a halo
 ## ring calls several times a frame.
@@ -223,8 +266,10 @@ func draw_body(canvas: CanvasItem) -> void:
 	# The same heading the debug view's bounding box is drawn on, so the picture cannot register
 	# against a car that is not there.
 	var anchor := body_anchor(view_name, forward)
-	var body := _agent.picture_region(region_of(BODY_BY_VIEW[view_name]))
-	var trim := _agent.picture_region(region_of(TRIM_BY_VIEW[view_name]))
+	var bodies := TAXI_BODY_BY_VIEW if _taxi else BODY_BY_VIEW
+	var trims := TAXI_TRIM_BY_VIEW if _taxi else TRIM_BY_VIEW
+	var body := _agent.picture_region(region_of(bodies[view_name]))
+	var trim := _agent.picture_region(region_of(trims[view_name]))
 	var wheels := _agent.picture_region(region_of(
 			RollingWheels.picture(WHEELS_BY_VIEW[view_name], drawn.x, _travelled)))
 	Sprites.draw_standing(canvas, body, anchor, Vector2.ZERO, flip, _agent.clothing_colour())

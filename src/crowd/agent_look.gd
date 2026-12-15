@@ -35,6 +35,12 @@ static func region_of(name: String) -> StringName:
 func dress(_roll: int) -> void:
 	pass
 
+## The colour the agent's coat or paint is drawn in, given `rolled`, the one it rolled from `palette()`. A look that
+## dresses the agent in a colour of its own, a taxi's yellow, answers that, and every other answers `rolled`. Asked
+## once the agent has been dressed (`dress()`), and kept by the agent until it is dressed again.
+func paint(rolled: Color) -> Color:
+	return rolled
+
 ## Starts the look's own state afresh for a placement.
 func restart() -> void:
 	pass

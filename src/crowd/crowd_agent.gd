@@ -265,10 +265,12 @@ func advance_the_picture(delta: float) -> void:
 ## Overrides LaneMover._dress.
 func _dress() -> void:
 	var palette := _look.palette()
-	_colour = palette[_rng.randi_range(0, palette.size() - 1)]
+	var rolled: Color = palette[_rng.randi_range(0, palette.size() - 1)]
 	# Read and not drawn from: what the look picks by it moves no later draw of this agent's, so a
-	# day's crowd stands and walks where it would without it.
+	# day's crowd stands and walks where it would without it. The paint is rolled all the same, so a
+	# car that dresses as a taxi leaves every other draw of its seed where it was.
 	_look.dress(_rng.state)
+	_colour = _look.paint(rolled)
 
 ## Overrides LaneMover._entry_picture_clearance.
 func _entry_picture_clearance() -> float:
