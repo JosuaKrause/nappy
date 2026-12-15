@@ -10,7 +10,9 @@ priority: next
 
 **What was measured** (2026-12-15, the `plan` job's table of each suite's time, against the one of 2026-11-10): all suites together 120 minutes of engine time against 83. Suites that did not exist then hold 23 of it. The suites that did grew by 15, most of it in a few: `test_spent_park` (127 to 319 s), `test_seals` (106 to 268), `test_regions` (62 to 202), `test_routes_fallen_trees` (67 to 188), `test_main` (30 to 136), `test_events_scheduler` (145 to 246), `test_routes_closures_c` (62 to 148). The heaviest new ones are `test_tutorial_dog_walkers` (213 s), `test_resistance_neighbor_walks` (165) and `test_scheduler_mouse_piles` (154).
 
-**Items**, in this order: [find-where-the-time-goes.md](find-where-the-time-goes.md), [take-out-the-repeats.md](take-out-the-repeats.md), [more-legs-if-needed.md](more-legs-if-needed.md).
+**Items**, in this order: [take-out-the-repeats.md](take-out-the-repeats.md), [more-legs-if-needed.md](more-legs-if-needed.md).
+
+**Where the time goes** is measured: the record `tools/decisions.sh tawny-heron`, the tables in `docs/evidence/tawny-heron-suite-time-2026-12-15/`. Half of it is growing a day's routes, and half of that is a tree the same suite has grown before. The entry crisp-puffin makes the growing itself faster, which takes more off these suites than all the repeats together.
 
 **Beside it.** The test audit (`downy-plover`) removes tests that hold nothing; this entry removes no test.
 
