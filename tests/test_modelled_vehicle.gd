@@ -69,26 +69,35 @@ func _southern_edge(def: EventDef, heading: Vector2) -> float:
 		return 0.0
 	return def.ground_shape().spine_half_length() * absf(heading.y) + def.ground_shape().rounding_radius()
 
-## A body, a pair of wheels on its canvas and a shadow for each way, and no two ways share one, which
-## a mirrored half would.
+## A body, the pictures its wheels roll through on its canvas, and a shadow for each way, and no two
+## ways share one, which a mirrored half would. `pictures()` lists every one but the shadows.
 func _test_every_way_has_pictures_of_its_own(t: TestRunner, def: EventDef) -> void:
 	var modelled := EventPictures.modelled_vehicle(def.picture())
 	var table := AtlasTable.baked()
 	var named := {}
 	for sector in 8:
 		var body := StringName(modelled.body(sector))
-		var wheels := StringName(modelled.wheels(sector))
-		for picture: StringName in [body, wheels, modelled.shadow(sector)]:
-			named[picture] = true
-		t.check(table.group_of(body) == EventPictures.ATLAS_GROUP
-				and table.group_of(wheels) == EventPictures.ATLAS_GROUP,
-				"'%s' sector %d: the body and the wheels are on the events' page" % [def.id(), sector])
-		t.check(table.native_size(body) == table.native_size(wheels),
-				"'%s' sector %d: the wheels share the body's canvas" % [def.id(), sector])
+		named[body] = true
+		named[modelled.shadow(sector)] = true
+		t.check(table.group_of(body) == EventPictures.ATLAS_GROUP,
+				"'%s' sector %d: the body is on the events' page" % [def.id(), sector])
+		var steps := {}
+		for step in RollingWheels.PICTURES:
+			var wheels := StringName(modelled.wheels(sector, step * RollingWheels.STEP))
+			steps[wheels] = true
+			t.check(table.group_of(wheels) == EventPictures.ATLAS_GROUP
+					and table.native_size(body) == table.native_size(wheels),
+					"'%s' sector %d: the wheels' step %d is on the same page and the body's canvas"
+					% [def.id(), sector, step])
+		t.check(steps.size() == (1 if sector in RollingWheels.SEEN_FROM_AN_END else RollingWheels.PICTURES),
+				"'%s' sector %d rolls through %d picture(s)" % [def.id(), sector, steps.size()])
+		named.merge(steps)
 		t.check(table.group_of(modelled.shadow(sector)) == GroundShape.SHADOW_GROUP,
 				"'%s' sector %d: the shadow is on the shadow page" % [def.id(), sector])
-	t.check(named.size() == 24, "'%s' has three pictures for each of eight ways (%d)"
-			% [def.id(), named.size()])
+	# Eight bodies, eight shadows, and the wheels: one picture from each end and three from the others.
+	t.check(named.size() == 36, "'%s' shares no picture between two ways (%d)" % [def.id(), named.size()])
+	t.check(modelled.pictures().size() == 28, "'%s' lists every one the street shows (%d)"
+			% [def.id(), modelled.pictures().size()])
 
 ## The box the game asks about, for a badge going off or an investigating car stopping in her view,
 ## is the size the vehicle says it stands at, whatever canvas its picture is drawn on: a roof drawn
@@ -171,7 +180,7 @@ func _test_the_shadow_stays_on_the_ground_under_a_risen_body(t: TestRunner, def:
 	for i in 120:
 		instance.step(STEP)
 		await t.get_tree().process_frame
-		var lift := WheelBob.lift(instance.path_travelled()) if instance.gait_is_moving() else 0.0
+		var lift := RollingWheels.lift(instance.path_travelled()) if instance.gait_is_moving() else 0.0
 		var stood := _stood(instance)
 		if stood.size() != 2:
 			continue

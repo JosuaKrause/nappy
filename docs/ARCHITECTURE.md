@@ -491,7 +491,7 @@ src/
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
 	                         and a vehicle rendered from a model as a `ModelledVehicle`
-	                         (`views/modelled_vehicle.gd`: its body, wheels and long shadow for each of
+	                         (`views/modelled_vehicle.gd`: its body, rolling wheels and long shadow for each of
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
 	                         badge and the measurements all ask;
 	                         `EventLooks.for_row()` gives each row the look
@@ -837,7 +837,8 @@ src/
 	wheel_bob.gd          the rise and fall a vehicle's body rides over wheels that stay on the
 	                       ground, shared by the crowd's cars and the moving event vehicles
 	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
-	                       covered, the bob on the same steps, and the redraw key of both
+	                       covered, the bob on the same steps, and the redraw key of both; the
+	                       crowd's cars, the police car and the stroller take theirs from it
   dev/
 	auto_screenshot.gd    render N frames, save a PNG, quit
 	still_watch.gd        --quit-when-still: once she has moved, quits and saves a picture the
