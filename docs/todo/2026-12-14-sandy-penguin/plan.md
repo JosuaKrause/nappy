@@ -623,25 +623,6 @@ two outer stretches of the screen:
   steps onto the road. It is also a camera that does not move when she weaves round a walker.
 - **The check on a phone** (quiet-beaver) comes after both, and settles the thumb's reach.
 
-**The entry quiet-beaver's text is corrected**, since it says today's camera keeps the rule. In its
-README's Context, in place of the sentence that begins "With sidewalks of two tiles and the camera
-on her, as it is today" and ends "the thumbs lie on the roofs of the block below.":
-
-> With sidewalks of two tiles and the camera on her, as it is today, the street's lower edge is 14
-> to 50 px under the screen's middle, by where across her sidewalk she walks. On the middle line
-> (32) the whole sidewalk is above the rings and a thumb's tip, about 12 px over its ring, covers
-> about 8 of its 64 px. By the curb about 14 px lie beside the rings and 26 under the thumbs; by
-> the houses none. So today's camera keeps the rule only in part. The lower rings of
-> bouncy-penguin (tops 76 px under the middle, thumbs about 64) keep it everywhere on the sidewalk
-> with the camera on her.
-
-In its paragraph on the band, "today's camera keeps the rule, and it is the camera's new design
-and the controls' new place that can break it" becomes "today's camera keeps the rule in part, the
-controls' new place mends it, and the camera's new design must not undo it". In its item's file
-the rule reads "above the thumbs' tips" where it reads "above the tops of the two rings", and
-"with no number of its own" becomes "with one number of its own, how far a thumb reaches over its
-ring".
-
 **Two more facts for the camera's entry.**
 
 - **A street running up is 224 px after the flip.** From the middle of her sidewalk the far
@@ -1082,10 +1063,8 @@ in six with one floor.
 
 **And one question only they can answer**, `noise-on-longer-blocks`, above.
 
-**For the session, not part of this plan:** the player asked on 2026-09-05 "inner court yards
-should have two entrances" (PLAYTEST-24 1). A court has one archway, and no entry, record or line
-of the code answers those words. It is a rule about routes, it makes a court a way through, and B2
-rewrites the very cut; it is not put into this plan and needs an entry of its own, after B2.
+**A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's, after B2 and no later than
+G; this plan's court has the one archway it has today.
 
 ## 8. The probes of this plan
 
