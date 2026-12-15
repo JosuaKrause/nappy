@@ -7,12 +7,13 @@ Run by Blender, with no window and nothing installed beside it:
 Sizes are the plan's: a floor of 64 pixels of the picture, a bay of 64, a shop of two bays, a door whose opening is 54
 high and 32 wide and the head of its leaf at 48. `drawing.py` beside this file has the shapes, the camera and the light.
 
-A shop is made from a `ShopLook` and a house door from a `DoorLook`: their colors, and for a shop what it sells. There
-is one of each here. `GOODS` has what fills a shop's window, its shelves and its counter, by name; bread is the one
-there is.
+A shop is made from a `ShopLook`: the colors of its front, those of its room in a `RoomLook`, and the `Goods` it sells,
+which fill its window, its shelves and its counter and are what its sign shows. Another shop is another `ShopLook`, and
+for a new kind of shop another class of `Goods`. A house door is made from a `DoorLook`, its colors. There is one of
+each here.
 
-For each picture DIR gets NAME.png, the front alone at the game's size on a transparent ground; NAME_glow.png, what its
-lamps add on the sidewalk before it; and for the shop and the door alone NAME_fine.png, eight times finer.
+For each picture DIR gets NAME.png, the front alone at the game's size on a transparent ground, and for
+the shop and the door alone NAME_fine.png, eight times finer.
 """
 
 import argparse
@@ -26,10 +27,11 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from drawing import Picture, Renders, S, Scene, blend, save, smaller, up  # noqa: E402
+from drawing import C, Picture, Renders, S, Scene, blend, save, smaller, up  # noqa: E402
 
 FLOOR = up(64)  # a floor's height, in units
 BAY = 64
+BEYOND = 96  # the house and its sidewalk run on so far past a picture, since what lies beyond its edge gives light too
 TAU = math.tau
 
 # The colors of the rough fronts, where they have the thing.
@@ -57,23 +59,12 @@ OCHER = Brick("b09a7c", "b8a386", "a58f71", "9c876b")
 
 
 @dataclass(frozen=True)
-class ShopLook:
-    """What tells one shop from another: the paint of its wood, its panels and its awning, and what it sells."""
-
-    paint: str
-    panel: str
-    stripe: str
-    goods: str
-
-
-@dataclass(frozen=True)
 class DoorLook:
     paint: str
     panel: str
     runner: str  # the carpet on the stairs behind it
 
 
-BREAD_SHOP = ShopLook("7c4238", "643329", "9c4a3e", "bread")
 GREEN_DOOR = DoorLook("45604f", "38503f", "8c4a40")
 
 
@@ -84,8 +75,8 @@ def ground(scene, x0, x1):
     """The sidewalk before the house in slabs 16 by 16 pixels, each a stone of its own."""
     scene.thing(0, 2)
     chance = random.Random(4)
-    scene.box((x0, -70 / S, -2.0), (x1, 3.0, -0.2), "817361", kind="ground")
-    for row in range(4):
+    scene.box((x0, -100 / S, -2.0), (x1, 3.0, -0.2), "817361", kind="ground")
+    for row in range(6):
         for n in range(x0 // 16 - 2, x1 // 16 + 1):
             x = n * 16 + (8 if row % 2 else 0)
             a, b = max(x, x0), min(x + 15.2, x1)
@@ -97,10 +88,10 @@ def ground(scene, x0, x1):
 
 def wall(scene, x0, x1, rows, holes, brick, seed):
     """The wall from `x0` to `x1`, `rows` pixels high, with its holes cut: mortar 5 deep, and in it every brick as a
-    stone of its own that stands a little more or less out of it. `holes` are (x0, x1, low, high), the last two as
-    heights."""
+    stone of its own that stands a little more or less out of it. Nine bricks go to a bay, so that the joints of one
+    piece of wall meet those of the next. `holes` are (x0, x1, low, high), the last two as heights."""
     scene.thing(4, 2)
-    high, chance = up(rows), random.Random(seed)
+    high, chance, long = up(rows), random.Random(seed), BAY / 9
     xs = sorted({x0, x1, *(min(max(v, x0), x1) for hole in holes for v in hole[:2])})
     zs = sorted({0.0, high, *(min(v, high) for hole in holes for v in hole[2:])})
 
@@ -114,9 +105,9 @@ def wall(scene, x0, x1, rows, holes, brick, seed):
     course = up(3)
     for n in range(round(high / course)):
         z0, z1 = n * course, (n + 1) * course - up(0.55)
-        x = x0 - (3.5 if n % 2 else 0.0) - 7.0
+        x = (math.floor(x0 / long) - (0.5 if n % 2 else 0.0)) * long
         while x < x1:
-            spans = [(max(x, x0), min(x + 6.3, x1))]
+            spans = [(max(x, x0), min(x + long - 0.7, x1))]
             for a, b, c, d in holes:
                 if c < z1 - 0.4 and d > z0 + 0.4:
                     spans = [s for p, q in spans for s in ((p, min(q, a)), (max(p, b), q))]
@@ -126,7 +117,14 @@ def wall(scene, x0, x1, rows, holes, brick, seed):
             for p, q in spans:
                 if q - p > 0.7:
                     scene.box((p, -out, z0), (q, 0.6, z1), tone, 0.16)
-            x += 7.0
+            x += long
+
+
+def joint(scene, x0, x1, top, color):
+    """The upper edge of a stone that stands out of the wall: a lip whose back falls away from the eye. The bricks stand
+    out of their mortar, so where the stone's top ran on to the wall its line would jump at every joint between them.
+    `top` is the height at which the stone meets the wall."""
+    scene.molding(x0, x1, [(-1.35, top - 1.5), (-1.35, top + 1.2), (0.6, top - 0.5), (0.6, top - 1.5)], color)
 
 
 def plinth(scene, x0, x1):
@@ -137,6 +135,7 @@ def plinth(scene, x0, x1):
         a, b = x0 + n * wide, x0 + (n + 1) * wide
         z = up(8)
         scene.molding(a, b, [(1, 0), (-1.5, 0), (-1.5, z), (-0.4, z + 1.2), (1, z + 1.2)], PLINTH)
+        joint(scene, a, b, z + 1.2, PLINTH)
 
 
 def course(scene, x0, x1, row, high=3.0):
@@ -145,14 +144,15 @@ def course(scene, x0, x1, row, high=3.0):
     z, t = up(row), up(high)
     shape = [
         (1, z),
-        (-1.0, z),
-        (-1.0, z + t * 0.25),
+        (-1.4, z),
+        (-1.4, z + t * 0.25),
         (-2.0, z + t * 0.4),
         (-2.0, z + t * 0.85),
         (-0.6, z + t),
         (1, z + t),
     ]
     scene.molding(x0, x1, shape, STONE)
+    joint(scene, x0, x1, z + t, STONE)
 
 
 def room(scene, x0, x1, y0, y1, z0, z1, walls, low, split, floor):
@@ -204,29 +204,117 @@ def boards(x0, x1, y0, y1, z, wide=3.4):
     return lay
 
 
-def hanging_lamp(scene, at, ceiling, color, power, wide=4.6):
-    """A lamp on its cord: a rose on the ceiling, a shade of enamel with a light inside, its bulb showing under it."""
+def between(a, b, share):
+    """The point so far along the way from one to the other."""
+    return tuple(p + (q - p) * share for p, q in zip(a, b, strict=True))
+
+
+def hanging_lamp(scene, at, ceiling, power, wide=3.5):
+    """A lamp on its cord: a globe of milk glass, lit from within, in a collar of brass. `at` is the globe's middle."""
     x, y, z = at
     scene.thing(3, 2)
-    scene.tube([(x, y, z + 5.4), (x, y, ceiling)], 0.22, IRON, 8)
+    scene.tube([(x, y, z + wide + 1.4), (x, y, ceiling)], 0.22, IRON, 8)
     scene.turned((x, y, ceiling - 1.4), [(0.4, 0), (1.8, 0.7), (1.8, 1.4)], BRASS)
-    scene.turned((x, y, z + 4.0), [(1.0, 0), (1.0, 1.0), (0.5, 1.8)], BRASS)
-    shade = [(wide, 0.0), (wide * 0.96, 0.6), (wide * 0.72, 2.4), (wide * 0.3, 4.0), (0.6, 4.3)]
-    scene.turned((x, y, z), shade + [(r - 0.25, h - 0.2) for r, h in shade[::-1]], color, 32)
-    scene.turned((x, y, z - 0.3), [(wide, 0), (wide + 0.25, 0.3), (wide, 0.6)], blend(color, "ffffff", 0.4), 32)
-    scene.thing(0, 0)
-    scene.ball((x, y, z + 0.4), (1.7, 1.7, 1.9), "ffeab8", kind="glow")
-    scene.lamp((x, y, z + 0.2), power, 1.2)
+    scene.turned((x, y, z + wide * 0.86), [(wide * 0.56, 0), (wide * 0.56, 0.8), (0.7, 1.7), (0.5, 2.4)], BRASS, 20)
+    scene.thing(3, 2)
+    scene.ball(at, (wide,) * 3, "eebd6c", kind="glow", around=32, down=20)
+    # Where one looks straight at the glass it is brightest: a second ball that comes out of the first toward the eye.
+    near = (x, y - wide * 0.5 * C, z + wide * 0.5 * S)
+    scene.ball(near, (wide * 0.74,) * 3, "ffe3a8", kind="glow", around=32, down=20)
+    scene.lamp(at, power, 1.6)
 
 
 # ---------------------------------------------------------------------------------- bread ---
 
 
-class Bread:
-    """What a bread shop sells, and where it lies. `z` is always what a loaf lies on."""
+class Goods:
+    """What a shop sells, and so what tells in its picture what kind of shop it is. A kind of shop is one class of
+    these, and a `Shop` asks it for the six things below and nothing else. `z` is always what a thing lies or stands
+    on."""
 
     def __init__(self, scene):
         self.scene, self.chance = scene, random.Random(9)
+
+    def window(self, x0, x1, steps):
+        """In the window, on its two steps, the front one first: (how far into the house its middle is, its height)."""
+        raise NotImplementedError
+
+    def shelf(self, x0, x1, y, z, row):
+        """Along one board of the shelves on the back wall; `row` counts them from the floor up."""
+        raise NotImplementedError
+
+    def floor(self, x, y, z):
+        """What stands on the floor beside the counter."""
+        raise NotImplementedError
+
+    def counter(self, x0, x1, y, z):
+        """Between the till and the scales."""
+        raise NotImplementedError
+
+    def carving(self, x0, x1, y, z0, z1):
+        """What is carved on the sign's board, whose face is at `y`. Before its middle hangs the sign itself."""
+        raise NotImplementedError
+
+    def sign(self, x, y, z):
+        """What hangs out over the door."""
+        raise NotImplementedError
+
+    # ------------------------------------------------ what any of them lies in ---
+
+    def basket(self, x, y, z, r, high, squash=1.0):
+        """A wicker basket: stakes with withies woven round them, and a rolled rim."""
+        scene = self.scene
+        scene.thing(3, 2)
+        scene.turned(
+            (x, y, z), [(r * 0.8, 0), (r * 0.94, high), (r * 0.8, high), (r * 0.7, 0.5)], WICKER_DARK, 28, squash=squash
+        )
+        stakes = 18
+        rings = max(2, round(high / 0.85))
+        for ring in range(rings):
+            h, at = (ring + 0.5) * high / rings, r * (0.83 + 0.14 * (ring + 0.5) / rings)
+            path = []
+            for k in range(stakes * 2 + 1):
+                a = TAU * k / (stakes * 2)
+                weave = 0.16 * math.cos(a * stakes + math.pi * ring)
+                path.append((x + (at + weave) * math.cos(a), y + (at + weave) * math.sin(a) * squash, z + h))
+            scene.tube(path, high / rings * 0.46, WICKER if ring % 2 else blend(WICKER, "ffffff", 0.14), 6)
+        rim = [(x + r * math.cos(TAU * k / 30), y + r * math.sin(TAU * k / 30) * squash, z + high) for k in range(31)]
+        scene.tube(rim, 0.42, WICKER, 8)
+
+    def ticket(self, x, y, z):
+        """A price ticket on its pin. Nothing is written on it."""
+        self.scene.thing(2, 1)
+        self.scene.box((x - 1.5, y - 0.1, z + 1.4), (x + 1.5, y + 0.1, z + 3.2), CARD, 0.1)
+        self.scene.tube([(x, y + 0.1, z), (x, y + 0.1, z + 1.6)], 0.12, IRON, 6)
+
+    def board(self, x, y, z, wide, long, tilt):
+        """A board with a low rim that leans toward the street, its front edge at `y` and its middle at `x`. What it
+        returns turns a place on it (across from its middle, up from its front edge, off its face) into a point."""
+
+        def at(across, along, off=0.0):
+            return (
+                x + across,
+                y + along * math.cos(tilt) - off * math.sin(tilt),
+                z + along * math.sin(tilt) + off * math.cos(tilt),
+            )
+
+        def slab(a, b, c, d, low, high, color):
+            points = [at(u, v, w) for w in (low, high) for u, v in ((a, c), (b, c), (b, d), (a, d))]
+            faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+            self.scene.add(points, faces, color)
+
+        half = wide / 2
+        self.scene.thing(3, 2)
+        slab(-half, half, 0, long, -0.6, 0.0, CREAM)  # lined with paper
+        for a, b, c, d in ((-half, half, -0.6, 0), (-half, half, long, long + 0.6)):
+            slab(a, b, c, d, -0.6, 0.8, WOOD)
+        for a, b in ((-half - 0.6, -half), (half, half + 0.6)):
+            slab(a, b, -0.6, long + 0.6, -0.6, 0.8, WOOD)
+        return at
+
+
+class Bread(Goods):
+    """Loaves, rolls, croissants and a tart."""
 
     def crust(self):
         return self.chance.choice((CRUST, CRUST, CRUST_LIGHT, "ad7537"))
@@ -273,15 +361,30 @@ class Bread:
         self.scene.ball((x, y, z + r * 0.55), (r, r, r * 0.8), self.crust(), 0, 0.2, around=14, down=8)
         self.scene.ball((x, y, z + r * 1.2), (r * 0.7, 0.22, r * 0.16), CRUMB, 0.5, around=8, down=6)
 
-    def croissant(self, x, y, z, size=2.6, turn=0.0):
-        """A roll of dough bent to a crescent, its layers showing as rings."""
-        self.scene.thing(2, 2)
-        n, path, radii = 16, [], []
-        for k in range(n + 1):
-            a = turn + math.pi * (0.08 + 0.84 * k / n)
-            path.append((x + size * math.cos(a), y + size * 0.8 * math.sin(a), z + 0.8))
-            radii.append((0.35 + 0.85 * math.sin(math.pi * k / n)) * (1.0 if k % 3 else 0.82))
-        self.scene.tube(path, radii, blend(CRUST, "d08a3c", 0.5), 10)
+    def croissant(self, at, across, along, r=2.9):
+        """A roll of dough bent to a crescent, its horns down, in seven turns of which each laps over the next.
+        `at` is the board it lies on."""
+        self.scene.thing(3, 2)
+        color, turns = blend(CRUST, "d08a3c", 0.5), 7
+
+        def spot(t):
+            a = math.pi * (-0.14 + 1.28 * t)
+            return at(across + r * math.cos(a), along + r * 0.92 * math.sin(a), 0.9)
+
+        def thick(t):
+            return 0.42 + 0.88 * math.sin(math.pi * t) ** 1.2
+
+        path, radii = [], []
+        for k in range(turns):
+            for part in (0.02, 0.3, 0.7, 0.98):
+                t = (k + part) / turns
+                middle = 1.0 - 0.18 * abs(part - 0.5) * 2
+                path.append(spot(t))
+                radii.append(thick(t) * middle)
+        self.scene.tube(path, radii, color, 14)
+        for k in range(1, turns):  # the edge of each turn, baked darker
+            t = k / turns
+            self.scene.tube([spot(t - 0.008), spot(t + 0.008)], thick(t) * 0.97, CRUST_DARK, 14)
 
     def tart(self, x, y, z, r=2.4):
         """An open tart of berries on a plate."""
@@ -295,36 +398,10 @@ class Bread:
                 (x + out * math.cos(a), y + out * math.sin(a), z + 1.3), (0.42,) * 3, "b24a3c", around=8, down=6
             )
 
-    def basket(self, x, y, z, r, high, squash=1.0):
-        """A wicker basket: stakes with withies woven round them, and a rolled rim."""
-        scene = self.scene
-        scene.thing(3, 2)
-        scene.turned(
-            (x, y, z), [(r * 0.8, 0), (r * 0.94, high), (r * 0.8, high), (r * 0.7, 0.5)], WICKER_DARK, 28, squash=squash
-        )
-        stakes = 18
-        rings = max(2, round(high / 0.85))
-        for ring in range(rings):
-            h, at = (ring + 0.5) * high / rings, r * (0.83 + 0.14 * (ring + 0.5) / rings)
-            path = []
-            for k in range(stakes * 2 + 1):
-                a = TAU * k / (stakes * 2)
-                weave = 0.16 * math.cos(a * stakes + math.pi * ring)
-                path.append((x + (at + weave) * math.cos(a), y + (at + weave) * math.sin(a) * squash, z + h))
-            scene.tube(path, high / rings * 0.46, WICKER if ring % 2 else blend(WICKER, "ffffff", 0.14), 6)
-        rim = [(x + r * math.cos(TAU * k / 30), y + r * math.sin(TAU * k / 30) * squash, z + high) for k in range(31)]
-        scene.tube(rim, 0.42, WICKER, 8)
-
-    def ticket(self, x, y, z):
-        """A price ticket on its pin. Nothing is written on it."""
-        self.scene.thing(2, 1)
-        self.scene.box((x - 1.5, y - 0.1, z + 1.4), (x + 1.5, y + 0.1, z + 3.2), CARD, 0.1)
-        self.scene.tube([(x, y + 0.1, z), (x, y + 0.1, z + 1.6)], 0.12, IRON, 6)
-
     # ------------------------------------------------ where it lies ---
 
     def window(self, x0, x1, steps):
-        """In the window, on its two steps: loaves in front, baskets and boards behind."""
+        """Loaves in front, baskets and a board of croissants behind."""
         (front, low), (behind, high) = steps
         x = x0 + 5.5
         for k in range(8):
@@ -339,12 +416,10 @@ class Bread:
         for k in range(11):
             a, out = TAU * k * 0.382, 3.8 * math.sqrt((k + 0.4) / 11)
             self.roll(x0 + 7.5 + out * math.cos(a), behind + out * math.sin(a) * 0.6, high + 2.0 + (3.8 - out) * 0.3)
-        self.scene.thing(3, 2)
-        self.scene.box((x0 + 16, behind - 2.8, high), (x0 + 33, behind + 2.8, high + 0.6), WOOD_LIGHT, 0.2)
-        for k in range(4):
-            self.croissant(x0 + 18.6 + 4.0 * k, behind - 1.2, high + 0.6, 1.9)
-        for k in range(3):
-            self.croissant(x0 + 20.6 + 4.0 * k, behind + 1.2, high + 1.4, 1.9)
+        at = self.board(x0 + 23.7, behind - 3.2, high, 19.4, 11.6, math.radians(50))
+        for across in (-4.9, 4.9):
+            for along in (2.4, 8.0):
+                self.croissant(at, across, along)
         for k in range(3):
             self.tin(x0 + 39 + 5.4 * k, behind, high, 4.6)
         self.tart(x1 - 18, behind, high, 2.5)
@@ -352,14 +427,14 @@ class Bread:
         for k in range(6):
             self.batard(x1 - 11.4 + 1.5 * k, behind + (0.8 if k % 2 else -0.9), high + 2.1, 5.6, 1.25)
 
-    def shelf(self, x0, x1, y, z, kind):
-        """Along a shelf on the back wall."""
+    def shelf(self, x0, x1, y, z, row):
+        kind = ("boule", "tin", "batard", "tin", "boule")[row % 5]
         step = {"tin": 7.2, "boule": 6.6, "batard": 8.2}[kind]
         n = int((x1 - x0) // step)
         for k in range(n):
             getattr(self, kind)(x0 + (x1 - x0) * (k + 0.5) / n, y, z)
 
-    def floor_basket(self, x, y, z):
+    def floor(self, x, y, z):
         """A tall basket of baguettes."""
         self.basket(x, y, z, 5.0, 12.0)
         for k in range(8):
@@ -368,23 +443,60 @@ class Bread:
             self.baguette(foot, (x + 4.6 * math.cos(a), y + 3.4 * math.sin(a), z + 21 + (k * 5 % 4)))
 
     def counter(self, x0, x1, y, z):
-        self.basket(x0 + 6, y, z, 4.0, 2.4, 0.7)
+        x = (x0 + x1) / 2
+        self.basket(x, y, z, 3.8, 2.4, 0.7)
         for k in range(7):
-            a, out = TAU * k * 0.382, 2.7 * math.sqrt((k + 0.4) / 7)
-            self.roll(x0 + 6 + out * math.cos(a), y + out * math.sin(a) * 0.7, z + 1.7 + (2.7 - out) * 0.3, 1.3)
+            a, out = TAU * k * 0.382, 2.5 * math.sqrt((k + 0.4) / 7)
+            self.roll(x + out * math.cos(a), y + out * math.sin(a) * 0.7, z + 1.7 + (2.5 - out) * 0.3, 1.3)
+
+    def carving(self, x0, x1, y, z0, z1):
+        """Two ears of wheat that lean away from the middle."""
+        middle, z = (x0 + x1) / 2, (z0 + z1) / 2
+        for side in (-1, 1):
+            self.scene.thing(2, 1)
+            stalk = [(middle + side * 7.4, y - 0.3, z - 1.4), (middle + side * 17.6, y - 0.3, z + 0.6)]
+            self.scene.tube(stalk, 0.25, BRASS, 6)
+            for k in range(6):
+                x = middle + side * (9.4 + 1.5 * k)
+                for lift in (-1.0, 1.0):
+                    at = (x, y - 0.5, z - 0.9 + 0.3 * k + lift)
+                    self.scene.ball(at, (1.05, 0.5, 0.62), BRASS, side * 0.5, around=10, down=6)
 
     def sign(self, x, y, z):
-        """The loaf that hangs out over the door: carved, with its cuts."""
+        """A loaf, carved, with its cuts."""
         self.scene.thing(5, 2)
         self.scene.ball((x, y, z), (5.6, 2.3, 2.7), CRUST)
         for k in (-1, 0, 1):
             self.scene.ball((x + 2.6 * k, y - 1.1, z + 1.35), (0.65, 1.3, 1.35), CRUMB, 0.45, around=12, down=8)
 
 
-GOODS = {"bread": Bread}
-
-
 # ---------------------------------------------------------------------------------- the shop ---
+
+
+@dataclass(frozen=True)
+class RoomLook:
+    """The colors of a shop's room: the plaster, the boards under it, the two tiles of the floor, and the wood of its
+    shelves and counter, light, middle and dark."""
+
+    walls: str
+    boards: str
+    tiles: tuple[str, str]
+    wood: tuple[str, str, str] = (WOOD_LIGHT, WOOD, WOOD_DARK)
+
+
+@dataclass(frozen=True)
+class ShopLook:
+    """What tells one shop from another: the paint of its wood and its panels, the stripe of its awning, what it sells
+    and its room."""
+
+    paint: str
+    panel: str
+    stripe: str
+    goods: type[Goods]
+    room: RoomLook
+
+
+BREAD_SHOP = ShopLook("7c4238", "643329", "9c4a3e", Bread, RoomLook("d3c19c", "8a6a4a", ("a8573f", "c2ae8c")))
 
 
 class Shop:
@@ -401,7 +513,7 @@ class Shop:
 
     def __init__(self, scene, at, look):
         self.scene, self.look = scene, look
-        self.goods = GOODS[look.goods](scene)
+        self.goods = look.goods(scene)
         scene.dx = at
         self.shell()
         self.wood()
@@ -419,10 +531,12 @@ class Shop:
     # ------------------------------------------------ outside ---
 
     def shell(self):
-        def floor(scene):
-            tiles(3, 125, 8.0, self.ROOM, self.LEVEL, 6.0, ("a8573f", "c2ae8c"))(scene)
+        look = self.look.room
 
-        room(self.scene, 3, 125, 2.5, self.ROOM, self.LEVEL, self.CEILING, PLASTER, PLASTER_LOW, 16.0, floor)
+        def floor(scene):
+            tiles(3, 125, 8.0, self.ROOM, self.LEVEL, 6.0, look.tiles)(scene)
+
+        room(self.scene, 3, 125, 2.5, self.ROOM, self.LEVEL, self.CEILING, look.walls, look.boards, 13.0, floor)
 
     def wood(self):
         """Posts, the band over the openings, the molding over that, and the panels under the window."""
@@ -462,6 +576,7 @@ class Shop:
             scene.box((x - 0.8, -2.5, z - 0.2), (x + 0.8, -0.6, z + 1.3), look.paint, 0.1)
         scene.thing(3, 1)
         scene.molding(0.0, 128.0, [(0, z + 5.0), (-1.6, z + 4.8), (-1.6, z + 5.3), (0, z + 5.8)], "8b9094")
+        joint(scene, 0.0, 128.0, z + 5.8, "8b9094")  # the metal, turned up against the wall
 
     def door(self):
         """The step, the frame with the light over the door and the narrow one beside it, and the leaf itself."""
@@ -590,66 +705,78 @@ class Shop:
         scene.thing(2, 2)
         scene.box((10, 9, level), (28, 20, level + 0.5), "5a4a3c", 0.2)
         # The door at the back, shut, in its frame, clear of the boards on the wall.
-        wall = back - 1.2
+        light, middle, dark = self.look.room.wood
+        wall, a, b = back - 1.2, 33.4, 46.4
         scene.thing(3, 2)
-        a, b = 11.0, 30.0
-        scene.frame(a - 2, b + 2, level, level + 56, wall - 1.4, back, (2, 2, 0, 2), WOOD_LIGHT)
+        scene.frame(a - 2, b + 2, level, level + 56, wall - 1.4, back, (2, 2, 0, 2), light)
         scene.thing(3, 2)
-        scene.box((a, wall - 0.9, level), (b, wall - 0.2, level + 54), "6f7f6a")
-        for c, d in ((a + 1.6, (a + b) / 2 - 0.8), ((a + b) / 2 + 0.8, b - 1.6)):
-            scene.panel(c, d, level + 3.5, level + 20.5, wall - 1.6, 0.8, "7d8d77", "6f7f6a", 0.6)
-            scene.panel(c, d, level + 26.5, level + 50, wall - 1.6, 0.8, "7d8d77", "6f7f6a", 0.6)
-        scene.box((a + 0.2, wall - 1.6, level + 20.5), (b - 0.2, wall - 0.4, level + 26.5), "7d8d77", 0.15)
+        scene.box((a, wall - 0.9, level), (b, wall - 0.2, level + 54), dark)
+        for low_, high_ in ((3.5, 20.5), (26.5, 50.0)):
+            scene.panel(a + 1.6, b - 1.6, level + low_, level + high_, wall - 1.6, 0.8, middle, dark, 0.6)
+        scene.box((a + 0.2, wall - 1.6, level + 20.5), (b - 0.2, wall - 0.4, level + 26.5), middle, 0.15)
         scene.thing(2, 1)
         scene.ball((b - 2.0, wall - 2.4, level + 23.5), (0.9, 0.8, 0.9), BRASS)
-        self.shelves(50.0, 121.0, back)
-        self.counter(84.0, 121.0, 25.0, level)
-        goods.floor_basket(76.0, 28.5, level)
-        hanging_lamp(scene, (59.4, 14.5, 34.0), self.CEILING, "4f6b5a", 9.0)
-        hanging_lamp(scene, (104.0, 20.0, 41.0), self.CEILING, "4f6b5a", 7.0)
-        hanging_lamp(scene, (21.0, 25.0, 46.0), self.CEILING, "4f6b5a", 7.0, 4.0)
+        self.shelves(4.0, 19.0, back, 1)
+        self.shelves(50.0, 121.0, back, 2)
+        self.counter(84.0, 121.0, 21.0, level)
+        goods.floor(76.0, 28.5, level)
+        hanging_lamp(scene, (59.4, 14.5, 36.6), self.CEILING, 7.0)
+        hanging_lamp(scene, (104.0, 20.0, 45.0), self.CEILING, 7.0)
+        hanging_lamp(scene, (21.0, 25.0, 50.0), self.CEILING, 8.0)
 
-    def shelves(self, x0, x1, back):
-        """A dresser of open shelves along the back wall."""
+    def shelves(self, x0, x1, back, parts):
+        """Open shelves along the back wall, with a post between their `parts`."""
         scene, level, deep = self.scene, self.LEVEL, 6.5
-        kinds = ("boule", "tin", "batard", "tin", "boule")
+        light, middle, dark = self.look.room.wood
         scene.thing(3, 2)
-        scene.box((x0, back - 0.6, level), (x1, back, level + 62), WOOD_DARK)
-        for x in (x0, (x0 + x1) / 2, x1):
-            scene.box((x - 0.7, back - deep, level), (x + 0.7, back, level + 62), WOOD, 0.2)
-        for n, kind in enumerate(kinds):
-            z = level + 3.0 + 10.2 * n
+        scene.box((x0, back - 0.6, level), (x1, back, level + 62), dark)
+        posts = [x0 + (x1 - x0) * n / parts for n in range(parts + 1)]
+        for x in posts:
+            scene.box((x - 0.7, back - deep, level), (x + 0.7, back, level + 62), middle, 0.2)
+        for row in range(5):
+            z = level + 3.0 + 10.2 * row
             scene.thing(3, 2)
-            scene.box((x0, back - deep - 0.3, z - 1.1), (x1, back, z), WOOD_LIGHT, 0.2)
-            for a, b in ((x0 + 1, (x0 + x1) / 2 - 1), ((x0 + x1) / 2 + 1, x1 - 1)):
-                self.goods.shelf(a, b, back - deep * 0.55, z, kind)
+            scene.box((x0, back - deep - 0.3, z - 1.1), (x1, back, z), light, 0.2)
+            for a, b in itertools.pairwise(posts):
+                self.goods.shelf(a + 1, b - 1, back - deep * 0.55, z, row)
 
     def counter(self, x0, x1, y, level):
-        """The counter in panels under a thick top, with the till, the scales and a basket of rolls on it."""
-        scene, high, deep = self.scene, 22.0, 8.0
+        """The counter in panels under a thick top, with the till and the scales on it and what the shop sells between
+        them."""
+        scene, high, deep = self.scene, 20.5, 7.0
+        _light, middle, dark = self.look.room.wood
         scene.thing(3, 2)
-        scene.box((x0 + 0.6, y - deep / 2 + 1.6, level), (x1, y + deep / 2 - 0.6, level + high), WOOD)
+        scene.box((x0 + 0.6, y - deep / 2 + 1.6, level), (x1, y + deep / 2 - 0.6, level + high), middle)
         n = 4
         for k in range(n):
             a, b = x0 + 0.6 + (x1 - x0 - 0.6) * k / n, x0 + 0.6 + (x1 - x0 - 0.6) * (k + 1) / n
-            scene.panel(a, b, level + 2, level + high, y - deep / 2 + 0.6, 1.2, WOOD, WOOD_DARK)
+            scene.panel(a, b, level + 2, level + high, y - deep / 2 + 0.6, 1.2, middle, dark)
         scene.thing(3, 2)
-        scene.box((x0, y - deep / 2 - 0.6, level + high), (x1, y + deep / 2, level + high + 1.5), "c7b598", 0.35)
+        scene.box((x0, y - deep / 2 - 0.4, level + high), (x1, y + deep / 2, level + high + 1.5), "c7b598", 0.35)
         top = level + high + 1.5
-        self.till(x0 + 9, y, top)
-        self.goods.counter(x0 + 14.5, x1, y, top)
-        # The scales: a foot, a beam, two pans on it and the weights beside.
-        x = x1 - 8
+        self.till(x0 + 8.4, y, top)
+        self.goods.counter(x0 + 15.2, x1 - 13.8, y, top)
+        self.scales(x1 - 8.0, y, top)
+
+    def scales(self, x, y, z):
+        """A pair of scales: a foot, a column, a beam on it, and from each end of the beam a pan on three chains."""
+        scene, high = self.scene, 8.6
         scene.thing(3, 2)
-        scene.turned((x, y, top), [(3.0, 0), (3.0, 0.5), (0.8, 1.2), (0.5, 4.4)], IRON)
-        scene.tube([(x - 4.4, y, top + 4.2), (x, y, top + 4.8), (x + 4.4, y, top + 4.2)], 0.4, BRASS, 8)
-        for side in (-4.4, 4.4):
-            pan = [(0.5, 0), (2.6, 0.7), (2.7, 0.9), (0.4, 0.4)]
-            scene.turned((x + side, y, top + 4.3), pan, BRASS)
-        for k in range(3):
-            scene.turned(
-                (x - 3 + 2.2 * k, y - 3.0, top), [(0.8 - 0.18 * k, 0), (0.8 - 0.18 * k, 1.5 - 0.3 * k)], BRASS_DARK, 12
-            )
+        scene.turned((x, y, z), [(2.1, 0), (2.1, 0.5), (0.8, 1.2), (0.5, 2.4), (0.45, high), (0.8, high + 0.6)], IRON)
+        scene.thing(3, 2)
+        scene.tube([(x - 3.9, y, z + high - 0.5), (x, y, z + high + 0.2), (x + 3.9, y, z + high - 0.5)], 0.4, BRASS, 8)
+        for side in (-3.9, 3.9):
+            low = z + 1.7
+            scene.thing(1, 1)
+            for k in range(3):
+                a = TAU * (k / 3 + 0.08)
+                foot = (x + side + 1.8 * math.cos(a), y + 1.8 * math.sin(a), low + 0.7)
+                scene.tube([(x + side, y, z + high - 0.6), foot], 0.1, IRON, 5)
+            scene.thing(2, 2)
+            scene.turned((x + side, y, low), [(0.5, 0), (1.7, 0.4), (2.0, 0.9), (1.8, 0.9), (0.4, 0.3)], BRASS)
+        for k in range(3):  # the weights
+            at = (x - 1.9 + 1.9 * k, y - 3.0, z)
+            scene.turned(at, [(0.8 - 0.18 * k, 0), (0.8 - 0.18 * k, 1.5 - 0.3 * k)], BRASS_DARK, 12)
 
     def till(self, x, y, z):
         """An old till: a drawer in its foot, a sloped bank of keys, the window with its flags, a crank at the side."""
@@ -659,11 +786,11 @@ class Shop:
         scene.box((x - 4.4, y - 3.45, z + 0.5), (x + 4.4, y - 3.1, z + 2.2), "6f573f", 0.1)
         scene.tube([(x - 1, y - 3.8, z + 1.4), (x + 1, y - 3.8, z + 1.4)], 0.3, BRASS, 8)
         side = [(y - 2.8, z + 2.6), (y - 2.6, z + 4.0), (y + 0.6, z + 7.0), (y + 3.0, z + 7.0), (y + 3.0, z + 2.6)]
-        scene.molding(x - 4.4, x + 4.4, side, BRASS_DARK)
-        for row in range(4):
-            for k in range(6):
-                at = (x - 3.2 + 1.28 * k, y - 2.3 + 0.8 * row, z + 4.5 + 0.75 * row)
-                scene.turned(at, [(0.42, 0), (0.42, 0.45)], CARD if (row + k) % 5 else "9c4a3e", 8)
+        scene.molding(x - 4.4, x + 4.4, side, IRON)
+        for row in range(3):
+            for k in range(5):
+                at = (x - 3.2 + 1.6 * k, y - 2.1 + 1.05 * row, z + 4.45 + 0.98 * row)
+                scene.turned(at, [(0.5, 0), (0.5, 0.5)], CARD if (row, k) != (1, 4) else "9c4a3e", 10)
         scene.thing(3, 2)
         scene.box((x - 4.0, y + 1.0, z + 7.0), (x + 4.0, y + 2.8, z + 10.4), BRASS, 0.4)
         scene.box((x - 3.1, y + 0.8, z + 7.8), (x + 3.1, y + 1.1, z + 9.6), CARD, 0.05)
@@ -673,7 +800,7 @@ class Shop:
     # ------------------------------------------------ on the wall ---
 
     def sign(self):
-        """A board in its frame over the door, two ears of wheat carved on it, and what the shop sells hung out from it
+        """A board in its frame over the door, carved with what the shop's goods say, and what it sells hung out from it
         on an iron arm."""
         scene, look = self.scene, self.look
         x0, x1, z0, z1, y = 3.0, 43.6, self.HEAD + 0.6, up(62.2), -2.6
@@ -682,18 +809,7 @@ class Shop:
         scene.box((x0 + 0.8, y, z0 + 0.8), (x1 - 0.8, -0.8, z1 - 0.8), blend(look.panel, "000000", 0.15))
         scene.thing(4, 2)
         scene.frame(x0, x1, z0, z1, y - 1.0, -0.8, 1.2, BRASS, 0.35)
-        for side in (-1, 1):
-            scene.thing(2, 1)
-            z = (z0 + z1) / 2
-            scene.tube(
-                [(middle + side * 7.4, y - 0.3, z - 1.4), (middle + side * 17.6, y - 0.3, z + 0.6)], 0.25, BRASS, 6
-            )
-            for k in range(6):
-                x = middle + side * (9.4 + 1.5 * k)
-                for lift in (-1.0, 1.0):
-                    scene.ball(
-                        (x, y - 0.5, z - 0.9 + 0.3 * k + lift), (1.05, 0.5, 0.62), BRASS, side * 0.5, around=10, down=6
-                    )
+        self.goods.carving(x0 + 1.2, x1 - 1.2, y, z0 + 1.2, z1 - 1.2)
         scene.thing(3, 1)
         z, out = z1 + 0.4, y - 4.6
         scene.tube(
@@ -800,38 +916,38 @@ class HouseDoor:
         scene.thing(3, 1)
         for side in (-1, 1):
             scene.box((side * 16.0, self.DEEP + 1.5, 0), (side * 17.0, 6.6, self.OPEN), "b9a27c")
-        # The stairs: each step with its nose, a carpet held by a rod of brass.
-        first, rise, run, west = 31.0, 4.5, 7.0, 4.4
-        for n in range(8):
+        # The stairs: each step with its nose, a carpet held by a rod of brass. The rail
+        # swings out to its post, so that the first balusters and the open ends of the steps show beside it.
+        first, rise, run = 29.0, 4.0, 6.0
+        red, shade = blend(self.look.runner, "ffffff", 0.08), blend(self.look.runner, "000000", 0.42)
+        west, carpet = 5.8, 8.5
+        steps = range(math.ceil((back - 1 - first) / run))
+        rail = [(4.1, first - 2.2, level + 22.6)]
+        for n in steps:
             y, z = first + run * n, level + rise * (n + 1)
-            if y > back - 1:
-                break
+            deep = min(y + run, back)
             scene.thing(3, 2)
-            scene.box((west, y, level), (x1, min(y + run, back), z - 0.7), CREAM)
-            scene.box((west - 0.5, y - 0.8, z - 0.8), (x1, min(y + run, back), z), WOOD, 0.2)
+            scene.box((west, y, level), (x1, deep, z - 0.8), CREAM)
+            scene.thing(3, 2)
+            scene.box((west - 0.5, y - 0.9, z - 0.8), (x1, deep, z), WOOD_LIGHT, 0.2)
             scene.thing(2, 1)
-            scene.box((west + 4.2, y - 1.0, z - 0.9), (x1 - 3.0, min(y + run, back), z + 0.25), self.look.runner, 0.15)
-            scene.box((west + 4.2, y - 0.25, z - rise), (x1 - 3.0, y, z - 0.8), self.look.runner)
-            scene.tube([(west + 3.6, y - 0.5, z - rise + 0.5), (x1 - 2.4, y - 0.5, z - rise + 0.5)], 0.22, BRASS, 6)
-            for k in range(2):
-                at = (west + 0.9, y + 1.5 + 3.4 * k, z)
-                turned = [(0.5, 0), (0.5, 2), (0.3, 2.6), (0.65, 6), (0.3, 10), (0.45, 12), (0.45, 18.5 + 2.2 * k)]
-                scene.thing(2, 1)
-                scene.turned(at, turned, CREAM, 10)
-        # The post at its foot, turned, with a ball on it, and the rail that runs up from it.
+            scene.box((carpet, y - 1.1, z - 0.9), (x1 - 3.0, deep, z + 0.25), red, 0.15)
+            scene.box((carpet, y - 0.25, z - rise), (x1 - 3.0, y, z - 0.9), shade)
+            scene.tube([(carpet - 0.4, y - 0.5, z - rise + 0.5), (x1 - 2.4, y - 0.5, z - rise + 0.5)], 0.22, BRASS, 6)
+            at, tall = (west + 0.5, y + 1.5, z), 18.6
+            scene.thing(2, 1)
+            turned = [(0.5, 0), (0.5, 3), (0.28, 3.6), (0.6, 7), (0.28, 11), (0.45, 13), (0.45, tall)]
+            scene.turned(at, turned, CREAM, 12)
+            rail.append((at[0], at[1], z + tall + 0.4))
+        # The post at its foot, square, with a flat cap, and the rail that runs up from it.
         scene.thing(3, 2)
-        post = (west + 0.9, first - 2.6, level)
-        scene.box((post[0] - 1.5, post[1] - 1.5, level), (post[0] + 1.5, post[1] + 1.5, level + 8), WOOD_DARK, 0.3)
-        scene.turned(
-            (post[0], post[1], level + 8), [(1.1, 0), (0.8, 2), (1.35, 6), (0.8, 11), (1.2, 13)], WOOD_DARK, 16
-        )
-        scene.box(
-            (post[0] - 1.4, post[1] - 1.4, level + 21), (post[0] + 1.4, post[1] + 1.4, level + 25), WOOD_DARK, 0.3
-        )
-        scene.ball((post[0], post[1], level + 27), (1.7, 1.7, 1.8), WOOD)
-        scene.tube(
-            [(post[0], post[1], level + 23.5), (post[0], first + run * 5, level + 23.5 + rise * 5.4)], 0.9, WOOD, 10
-        )
+        x, y = rail[0][:2]
+        scene.box((x - 1.5, y - 1.5, level), (x + 1.5, y + 1.5, level + 4), WOOD_DARK, 0.2)
+        scene.box((x - 1.1, y - 1.1, level + 4), (x + 1.1, y + 1.1, level + 24), WOOD_DARK, 0.2)
+        scene.thing(3, 2)
+        scene.box((x - 1.7, y - 1.7, level + 24), (x + 1.7, y + 1.7, level + 25.2), WOOD, 0.3)
+        scene.thing(3, 2)
+        scene.tube(rail, 0.75, WOOD, 10)
         # The far door; on the left a narrow table with the mail on it, and beyond it a stand with two umbrellas.
         scene.thing(3, 2)
         scene.frame(-15.4, -0.6, level, level + 54, back - 1.6, back - 0.4, (1.6, 1.6, 0, 1.8), CREAM)
@@ -843,29 +959,33 @@ class HouseDoor:
             scene.tube([(-10.2, y, level), (-10.2, y, level + 17)], [0.35, 0.65], WOOD, 8)
         for k in range(3):
             x, y, z = -13.6 + 0.6 * k, 21 + 1.9 * k, level + 18.2 + 0.25 * k
-            scene.box((x, y, z), (x + 3.4, y + 2.6, z + 0.25), CARD)
-        scene.thing(3, 2)
-        at = (-8.4, 43.0, level)
-        scene.turned(at, [(2.0, 0), (2.4, 0.6), (2.2, 5), (2.6, 10), (2.3, 10), (1.9, 1)], "4f7480", 20)
-        for lean, color in ((-1.5, "7a3f3a"), (1.3, "3f4a5c")):
-            scene.thing(2, 2)
-            tip = (at[0] + lean * 1.4, at[1] + 0.6 * lean, level + 17)
-            scene.tube(
-                [(at[0] - lean * 0.4, at[1], level + 2), (at[0] + lean, at[1], level + 12.5), tip],
-                [0.4, 1.1, 0.35],
-                color,
-                10,
-            )
-            hook = [
-                tip,
-                (tip[0], tip[1], tip[2] + 2.2),
-                (tip[0] + lean * 0.5, tip[1], tip[2] + 3.0),
-                (tip[0] + lean, tip[1], tip[2] + 2.2),
-            ]
-            scene.tube(hook, 0.35, WOOD, 8)
+            scene.thing(1, 1)
+            scene.box((x, y, z), (x + 3.4, y + 2.6, z + 0.25), "c4b795")
+        self.umbrellas(-7.5, 37.0, level)
         scene.thing(2, 2)  # a mat
         scene.box((-12, 8, level), (12, 17, level + 0.5), "5f4c3c", 0.2)
         self.lantern((0.0, 15.0, 53.0), top)
+
+    def umbrellas(self, x, y, z):
+        """A drum of sheet iron with a rolled rim, and in it two rolled umbrellas, their crooks up."""
+        scene, high, r = self.scene, 10.0, 2.9
+        scene.thing(3, 2)
+        scene.turned((x, y, z), [(r, 0), (r, high), (r - 0.3, high), (r - 0.3, 1.0)], "8a8378", 28)
+        for h in (high * 0.72, high):
+            ring = [(x + r * math.cos(TAU * k / 28), y + r * math.sin(TAU * k / 28), z + h) for k in range(29)]
+            scene.tube(ring, 0.3, "a39b8d", 8)
+        for lean, color in ((-1.0, "8e3f38"), (1.0, "3d5573")):
+            foot, top = (x - lean * 0.9, y, z + 1.0), (x + lean * 1.6, y, z + 17.0)
+            scene.thing(3, 2)  # the cloth, rolled: a point below, and its loose ends where the stick comes out
+            cloth = [between(foot, top, t) for t in (0.0, 0.25, 0.6, 0.86, 0.9)]
+            scene.tube(cloth, [0.2, 0.75, 1.15, 1.35, 0.3], color, 12)
+            scene.thing(2, 1)
+            a, b = between(foot, top, 0.88), between(foot, top, 1.15)
+            bend = [
+                (b[0] + lean * (1.05 - 1.05 * math.cos(t)), y, b[2] + 1.05 * math.sin(t))
+                for t in (0.5, 1.1, 1.7, 2.3, 2.9, 3.5)
+            ]
+            scene.tube([a, b, *bend], 0.42, WOOD_DARK, 8)
 
     def lantern(self, at, ceiling):
         """The hall's lamp: a cage of brass with six panes of milk glass on a chain."""
@@ -992,6 +1112,7 @@ class HouseDoor:
             scene.box((x - 0.8, -4.6, z - 1.0), (x + 0.8, -1.4, z + 0.2), STONE, 0.1)
         scene.thing(3, 1)
         scene.molding(-25.0, 25.0, [(0, z + 4.9), (-1.6, z + 4.6), (-1.6, z + 5.1), (0, z + 6.0)], "8b9094")
+        joint(scene, -25.0, 25.0, z + 6.0, "8b9094")  # the metal, turned up against the wall
         scene.thing(4, 2)
         scene.box((-19.5, -7.4, 0), (19.5, 0, self.LEVEL), STEP, 0.4)
         scene.box((-15.9, -0.2, 0), (15.9, self.DEEP + 2.0, self.LEVEL + 0.05), STEP)
@@ -1020,6 +1141,7 @@ class HouseDoor:
             scene.box((x - 1.9, -1.45, z - 0.65), (x - 0.1, -1.25, z + 0.65), CARD, 0.05)
         scene.thing(3, 2)
         scene.molding(x - 3.0, x + 3.0, [(0, z1), (-2.6, z1), (-2.8, z1 + 0.6), (0, z1 + 2.0)], BRASS_DARK)
+        joint(scene, x - 3.0, x + 3.0, z1 + 2.0, BRASS_DARK)
 
 
 # ---------------------------------------------------------------------------------- the windows ---
@@ -1049,6 +1171,8 @@ class SashWindow:
         scene.thing(4, 2)
         sill = [(4, z0 - 4.6), (-1.6, z0 - 4.6), (-1.6, z0 - 3.4), (-3.2, z0 - 2.8), (-3.2, z0 - 1.0), (-0.4, z0 + 0.3)]
         scene.molding(-half - 3.4, half + 3.4, [*sill, (4, z0 + 0.3)], STONE)
+        for a, b in ((-half - 3.4, -half), (half, half + 3.4)):
+            joint(scene, a, b, z0 + 0.3, STONE)
         for side in (-1, 1):  # the little blocks it rests on
             scene.box(
                 (side * (half - 1) - 1.6, -2.2, z0 - 7.4), (side * (half - 1) + 1.6, 0, z0 - 4.6), STONE_DARK, 0.4
@@ -1058,6 +1182,7 @@ class SashWindow:
             a, b = sorted((side * 2.9, side * (half + 3.4)))
             scene.thing(4, 2)
             scene.box((a, -1.4, z1), (b, 4.0, z1 + 6.4), STONE, 0.4)
+            joint(scene, a, b, z1 + 6.4, STONE)
         scene.thing(4, 2)
         key = [(-2.4, z1 - 0.6), (2.4, z1 - 0.6), (3.2, z1 + 7.6), (-3.2, z1 + 7.6)]
         scene.add(
@@ -1065,6 +1190,7 @@ class SashWindow:
             [(0, 1, 2, 3), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)],
             STONE,
         )
+        joint(scene, -3.2, 3.2, z1 + 7.6, STONE)
 
     def sashes(self):
         """The box the sashes slide in, the upper one before the lower, each of two panes, and the catch."""
@@ -1112,7 +1238,7 @@ class SashWindow:
         self.curtain(1, rod)
         if self.lit:
             self.blind()
-            self.table_with_lamp(6.4, 18.0)
+            self.table_with_lamp(4.6, 17.0)
             self.picture(-12.0, back, level + 20)
             self.chair(-4.6, 33.0, "8c4a40", 0.78)
         else:
@@ -1163,34 +1289,44 @@ class SashWindow:
         scene.tube(ring, 0.18, CARD, 6)
 
     def table_with_lamp(self, x, y):
-        """A round table with a cloth's width of wood, on it a lamp with a pleated shade, a cup and a book."""
+        """A round table, on it a lamp with a shade of cloth, a cup and a book."""
         scene, z = self.scene, self.level + 17.0
         scene.thing(3, 2)
         scene.turned((x, y, z - 1.0), [(7.2, 0), (7.6, 0.5), (7.2, 1.0)], WOOD, 32)
         scene.turned((x, y, self.level), [(3.4, 0), (2.0, 1.4), (0.9, 4), (1.3, 9), (0.8, 16)], WOOD_DARK, 16)
-        scene.thing(2, 2)
-        scene.turned(
-            (x + 0.6, y, z), [(2.0, 0), (2.0, 0.5), (0.8, 1.2), (1.7, 3.6), (0.7, 5.8), (0.4, 7.2)], "5f7f86", 18
-        )
         scene.thing(3, 2)
-        n = 36
-        shade = []
-        for r, h in ((4.6, 6.4), (2.5, 12.0)):
-            shade += [
-                (
-                    x + 0.6 + (r + 0.16 * (-1) ** k) * math.cos(TAU * k / n),
-                    y + (r + 0.16 * (-1) ** k) * math.sin(TAU * k / n),
-                    z + h,
-                )
-                for k in range(n)
+        scene.turned((x, y, z), [(2.0, 0), (2.0, 0.5), (0.8, 1.2), (1.7, 3.6), (0.7, 5.8), (0.4, 7.8)], "5f7f86", 18)
+        # The shade: cloth that the light comes through, and on it what one sees, brightest in the middle.
+        low, high, r0, r1 = z + 7.4, z + 13.4, 4.1, 2.3
+        scene.thing(3, 2)
+        n = 24
+        for out, reach, color, kind in (
+            (-0.15, math.pi, "f0cf8e", "shade"),
+            (0.0, math.pi, "e3a752", "glow"),
+            (0.1, 0.95, "ffdf9c", "glow"),
+        ):
+            turns = [-math.pi / 2 - reach + 2 * reach * k / n for k in range(n + 1)]
+            points = [
+                (x + (r + out) * math.cos(a), y + (r + out) * math.sin(a), h)
+                for r, h in ((r0, low), (r1, high))
+                for a in turns
             ]
-        scene.add(shade, [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], "f0cf8e", False, "shade")
-        scene.lamp((x + 0.6, y, z + 8.6), 13.0, 1.4)
+            scene.add(points, [(k, k + 1, n + 2 + k, n + 1 + k) for k in range(n)], color, False, kind)
+        for r, h in ((r0 + 0.1, low), (r1 + 0.1, high)):
+            hem = [(x + r * math.cos(TAU * k / 30), y + r * math.sin(TAU * k / 30), h) for k in range(31)]
+            scene.tube(hem, 0.25, "b5763c", 6, kind="glow")
+        scene.lamp((x, y, z + 9.6), 13.0, 1.4)
         scene.thing(2, 2)
-        scene.turned(
-            (x - 4.4, y - 2.8, z), [(1.4, 0), (1.5, 0.3), (0.7, 0.35), (1.0, 1.7), (0.85, 1.7), (0.6, 0.5)], CARD, 14
-        )
-        scene.box((x - 3.6, y + 1.0, z), (x - 0.2, y + 4.4, z + 0.9), "8c4a40", 0.1)
+        cup, white = (x - 6.9, y + 0.4, z), "c6bba2"
+        scene.turned(cup, [(1.4, 0), (2.3, 0.3), (2.3, 0.5), (1.0, 0.4)], white, 20)
+        scene.thing(2, 2)
+        scene.turned(cup, [(0.8, 0.4), (1.4, 1.4), (1.55, 2.9), (1.35, 2.9), (1.3, 2.5)], white, 20)
+        ear = [(cup[0] - 1.3 - 0.9 * math.sin(math.pi * k / 6), cup[1], z + 1.2 + 1.3 * k / 6) for k in range(7)]
+        scene.tube(ear, 0.2, white, 6)
+        scene.thing(1, 1)
+        scene.turned((cup[0], cup[1], z + 2.5), [(1.35, 0), (1.35, 0.1)], "6b4226", 20)  # the tea in it
+        scene.thing(2, 2)
+        scene.box((x + 2.3, y - 0.8, z), (x + 5.8, y + 2.6, z + 0.9), "8c4a40", 0.1)
 
     def chair(self, x, y, color, size=1.0):
         """An armchair that faces the window: a seat with its cushion, two arms, a rounded back."""
@@ -1260,42 +1396,42 @@ def across():
 
 def the_shop():
     scene = Scene()
-    ground(scene, -10, 138)
+    ground(scene, -BEYOND, 2 * BAY + BEYOND)
     Shop(scene, 0, BREAD_SHOP)
-    wall(scene, -10, 138, 96, [Shop.hole(0)], OCHER, 5)
+    wall(scene, -BEYOND, 2 * BAY + BEYOND, 96, [Shop.hole(0)], OCHER, 5)
     return scene
 
 
 def the_door():
-    scene = Scene()
-    ground(scene, 0, 128)
+    scene, west, east = Scene(), -BEYOND, 2 * BAY + BEYOND
+    ground(scene, west, east)
     HouseDoor(scene, 64, GREEN_DOOR)
     holes = [HouseDoor.hole(64)]
     for middle, lit in ((32, False), (96, True)):
         SashWindow(scene, middle, 1, lit)
         holes.append(SashWindow.hole(middle, 1))
-    plinth(scene, -4, 42)
-    plinth(scene, 86, 132)
-    course(scene, -4, 132, 127)
-    wall(scene, -4, 132, 150, holes, OCHER, 6)
+    plinth(scene, west, 42)
+    plinth(scene, 86, east)
+    course(scene, west, east, 127)
+    wall(scene, west, east, 150, holes, OCHER, 6)
     return scene
 
 
 def the_front():
     """The piece of the corner's house with the shop and the door in it: four bays, two floors."""
-    scene = Scene()
-    ground(scene, 0, 256)
+    scene, west, east = Scene(), -BEYOND, 4 * BAY + BEYOND
+    ground(scene, west, east)
     Shop(scene, 64, BREAD_SHOP)
     HouseDoor(scene, 224, GREEN_DOOR)
     holes = [Shop.hole(64), HouseDoor.hole(224)]
     for middle, floor, lit in ((32, 0, False), (32, 1, False), (96, 1, True), (160, 1, False), (224, 1, True)):
         SashWindow(scene, middle, floor, lit)
         holes.append(SashWindow.hole(middle, floor))
-    plinth(scene, 0, 64)
+    plinth(scene, west, 64)
     plinth(scene, 192, 202)
-    plinth(scene, 246, 260)
-    course(scene, -4, 260, 127)
-    wall(scene, 0, 256, 150, holes, OCHER, 5)
+    plinth(scene, 246, east)
+    course(scene, west, east, 127)
+    wall(scene, west, east, 150, holes, OCHER, 5)
     return scene
 
 
@@ -1322,8 +1458,8 @@ def main():
         if name != "front":
             save(picture.fine, options.out / f"{name}_fine.png")
         save(smaller(picture.part()), options.out / f"{name}.png")
-        save(smaller(picture.glow()), options.out / f"{name}_glow.png")
         print("made", name)
 
 
-main()
+if __name__ == "__main__":
+    main()

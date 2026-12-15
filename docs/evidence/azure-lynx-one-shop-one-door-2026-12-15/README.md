@@ -10,8 +10,17 @@ bays, a door 54 high and 32 wide whose leaf ends at 48.
 
 **Limits.** Nothing here is in the game, in `art/` or on an atlas page. The pictures are put together and not captured from a run. There
 is one shop and one door, both shut and by day; no other goods, colors or states are made. `on-the-street.png` stands the people by
-hand. The camera looks down, so of every room one sees the floor and what stands low: of the dresser's five shelves two show, and the
-awning covers the rest. The shop's room is 1.6 m deep, less than a real shop's, so that its shelves show at all.
+hand: the father on the sill, before the shut leaves, in the place he has when the door is open. The shop's room is 1.6 m deep, less
+than a real shop's, so that its shelves show at all.
+
+The camera looks down, so of every room one sees the floor and what stands low. These are modelled, and no pixel of them shows in the
+pictures:
+
+- in the shop: the upper three of the five boards of the wide shelves and the top one of the narrow ones, the second of the three lamps,
+  the basket the baguettes stand in, the mat, the knob of the back door, and in the window the nine small panes
+  over the bar with the thin bars between them;
+- in the house: the mat and the plaster of the opening behind the leaves, the rods of the curtains, the picture in the lit room, the seat
+  of the armchair in the dark one.
 
 ## The pictures
 
@@ -24,10 +33,10 @@ awning covers the rest. The shop's room is 1.6 m deep, less than a real shop's, 
 
 ## What is modelled
 
-- **The shop's room:** floor tiles, walls with boards to knee height, a ceiling, a dresser of five shelves with loaves, a counter with a
-  till, scales and rolls, a basket of baguettes, a door at the back, a mat, three lamps on cords.
-- **What it sells:** long and round loaves with their cuts, tin loaves, croissants, a tart, rolls and loaves in woven baskets, on two
-  steps in the window.
+- **The shop's room:** floor tiles, walls with boards to knee height, a ceiling, two sets of shelves with loaves, a counter with a till,
+  scales with two pans on chains, and rolls, a basket of baguettes, a wooden door at the back, a mat, three globes of milk glass on cords.
+- **What it sells:** long and round loaves with their cuts, tin loaves, four croissants on a board that leans to the street, a tart, rolls
+  and loaves in woven baskets, on two steps in the window.
 - **Its front:** panes with a thickness in frames with their bars, a sill, three raised panels under it, posts with foot and head, the band
   and the molding over it.
 - **Its door:** a leaf with a raised panel, beveled glass, three hinges, a handle, a keyhole, a brass plate at its foot and a card on a string;
@@ -36,19 +45,27 @@ awning covers the rest. The shop's room is 1.6 m deep, less than a real shop's, 
   framed board with two carved ears of wheat, and a loaf hung out from it on chains. No word is on it, as on no shop of the game.
 - **The house door:** two leaves with raised panels and beveled glass, knobs, a keyhole, a letter slot, hinges, a light over them; stones
   round it, a hood on two fluted brackets, a step, a boot scraper, five bells under a little roof.
-- **The hall behind it:** floor tiles, a staircase with its post, rail, balusters and a carpet held by rods, a lantern, a table with mail, a
-  stand with two umbrellas, a door at the far end.
+- **The hall behind it:** floor tiles, a staircase with a square post, a rail, balusters and a carpet held by rods, a lantern, a table with
+  mail, a stand with two umbrellas, a door at the far end.
 - **The windows:** two sashes, one behind the other, with lifts and a catch; a sill on blocks, a lintel with a key; curtains in folds. Behind
   the lit one a blind half down, a table with a lamp, a cup and a book, an armchair, a picture. Behind the dark one a plant, an armchair, a
   picture.
 - **The bricks,** each one a stone that stands a little more or less out of the mortar.
-- **The light.** The lamps' light comes from inside the shades and the lantern and falls where nothing is in its way, out on the sidewalk
-  too. The shine on the glass is a mirror image of the street in front, worked out by the renderer.
+- **The light.** The lamps' light comes from inside the globes, the shade and the lantern and falls where nothing is in its way. It is day:
+  a lamp counts in full for what is seen through a pane and a tenth for what is outside, so none of it shows on the sidewalk. The shine on
+  the glass is a mirror image of the street in front, worked out by the renderer.
+
+The house and its sidewalk run on past the edge of each picture, and a strip round it is rendered and cut away, so that the light on a
+part does not change toward its edge. Nine bricks go to a bay, so their joints meet from one part to the next; their tones do not.
 
 ## What is still flat
 
 - **The street in the glass.** What the panes mirror is a sidewalk and a road of plain strips with sun on them. It has no people, cars
   or houses, so she never shows in a window. The slanting shine is sun let through gaps between the houses; the gaps are made up.
+- **The panes themselves.** They are in the models with a thickness and a bevel, but what is behind them is rendered with the panes taken
+  away. So a pane shows as what it mirrors, in four strengths set by hand, and as an even slight dimming: its thickness does not show and
+  its bevel bends nothing.
+- **The glow of the lamps.** The globes, the lantern and the shade are drawn in set colors, two of them on a globe and on the shade.
 - **Plain colors.** Wood has no grain, stone no grain and wallpaper only its stripes, as the game's pictures have it. Light comes in a few
   steps.
 - **No writing.** The card in the door, the price tickets, the names at the bells and the mail are blank on purpose.
@@ -59,25 +76,27 @@ awning covers the rest. The shop's room is 1.6 m deep, less than a real shop's, 
 
 ## What is busy at the game's size
 
-- The shop's window is full. The loaves in front, the round ones and the baguettes read; the till, the scales and the rolls on the
-  counter are only spots of color.
-- The glass of the house door is 10 pixels wide: the staircase's post and carpet and the umbrellas are spots of color there.
-- The bells are a yellow strip with dots, the ears of wheat two yellow smears.
-- The croissants read as a row of small buns at every size.
+- The shop's window is full. The loaves in front, the round ones, the croissants, the lit globe and the till read; the scales, the
+  baguettes and the rolls on the counter are spots of color.
+- The glass of the house door is 10 pixels wide: the umbrellas are a red and a blue spot under two crooks, and of the staircase one sees
+  the red carpet with its dark steps, while the post and the balusters are stripes.
+- The bells are a yellow strip with dots, the ears of wheat two yellow smears, the cup by the lamp a pale spot.
 
 Nothing was taken out for it, since the player looks first.
 
 ## The files
 
-- `fronts.py` models the two, and the piece of the corner with both. A shop is made from its colors and the name of what it sells, a
-  house door from its colors; bread is the one kind of goods there is.
+- `fronts.py` models the two, and the piece of the corner with both. A shop is made from a `ShopLook`: the colors of its front and its
+  awning, those of its room (`RoomLook`), and its `Goods`, a class that fills the window, the shelves, the counter and the place beside it,
+  carves the sign's board and makes what hangs from it. Another bread shop is other settings; another kind of shop is another class of
+  `Goods`, and nothing in `Shop` changes for it. `Bread` is the one there is. A house door is made from a `DoorLook`, its colors.
 - `drawing.py` has the shapes, the camera, the light and how the renders become a picture.
 - `rough.py` renders the rough two on the same canvases, and `compose.py` puts the pages together.
-- `renders/` has what `compose.py` reads: each front at the game's size, what its lamps add on the sidewalk (`_glow`), and the two fine ones.
+- `renders/` has what `compose.py` reads: each front at the game's size and the two fine ones.
 
 ## Make them again
 
-Made from main at 24f2663177b3d55eb3b001a1f188c66ca6921b46 with Blender 5.2.5 LTS, with no window. From the root of the repository:
+Made from main at 1e2f155dffdbb4cee42a4a6a0a815aed7052297a with Blender 5.2.5 LTS, with no window. From the root of the repository:
 
 ```bash
 here=docs/evidence/azure-lynx-one-shop-one-door-2026-12-15
@@ -86,5 +105,5 @@ blender --background --factory-startup --python-exit-code 1 --python $here/rough
 uv run python $here/compose.py
 ```
 
-Two runs into empty folders gave the same renders byte for byte. It takes under two minutes on 24 cores. `compose.py` needs the folders of
-the earlier pictures that `sheet.py` of the corner loads, and the people in `art/illustrated/`.
+Two runs of the shop and of the door gave the same renders byte for byte. It takes a few minutes: 4 min 7 s on 24 threads. `compose.py`
+needs the folders of the earlier pictures that `sheet.py` of the corner loads, and the people in `art/illustrated/`.

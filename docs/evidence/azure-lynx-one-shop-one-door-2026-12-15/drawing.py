@@ -12,7 +12,8 @@ A picture is put together from renders of the one solid scene:
 - the light of the lamps in the rooms, the same way;
 - what the panes of glass mirror: the street in front of the house.
 
-The two lights are then cut into a few clear steps, as the game's pictures have them.
+The two lights are then cut into a few clear steps, as the game's pictures have them. It is day: the lamps count in full
+for what is seen through a pane, and outside, where the day is so much brighter, for a tenth.
 """
 
 import itertools
@@ -28,8 +29,8 @@ PITCH = math.radians(40.0)
 S, C = math.sin(PITCH), math.cos(PITCH)
 LIGHT = Vector((0.0, -0.45, 0.89)).normalized()  # the vehicles' shading light
 FINE = 8  # the render is so many times finer than the game's picture
+EDGE = 8  # so many pixels more than the picture has are rendered on every side, so that a part meets the next unseen
 INK = "3b2d32"
-GLOW = "e8b568"  # the lamps' light on the sidewalk
 WARM = np.array([1.10, 0.94, 0.70])  # what a lamp does to a color it lights alone
 COOL = np.array([0.90, 0.96, 1.06])  # what is left of a color in a room with no lamp
 # How much of its color a thing shows, by the light on it: the light it has to reach, and the share. A level thing in
@@ -285,11 +286,12 @@ class Scene:
 
 class Renders:
     """The renders of one built scene on one canvas. `west` and `foot` are what shows at its left and lower edges, in
-    pixels from the model's origin, and `size` its width and height in the game's pixels. `street` is what stands
-    before the house, seen in the glass alone."""
+    pixels from the model's origin, and `size` its width and height in the game's pixels; `EDGE` is added to it all
+    round. `street` is what stands before the house, seen in the glass alone."""
 
     def __init__(self, scene, street, west, foot, size, scratch):
-        self.scene, self.west, self.foot, self.size, self.scratch = scene, west, foot, size, Path(scratch)
+        self.scene, self.west, self.foot, self.scratch = scene, west - EDGE, foot - EDGE, Path(scratch)
+        self.size = (size[0] + 2 * EDGE, size[1] + 2 * EDGE)
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.objects = []
         for source, far in ((scene, False), (street, True)):
@@ -469,15 +471,24 @@ def stepped(level):
     return made
 
 
+def shifted(pixels, dy, dx, empty):
+    """The pixels moved down by `dy` and right by `dx`. What leaves at one edge is gone, and `empty` comes in."""
+    made, (high, wide) = np.full_like(pixels, empty), pixels.shape[:2]
+    kept = pixels[max(-dy, 0) : high - max(dy, 0), max(-dx, 0) : wide - max(dx, 0)]
+    made[max(dy, 0) : high + min(dy, 0), max(dx, 0) : wide + min(dx, 0)] = kept
+    return made
+
+
 def softened(light, things, facing, reach=6, step=2):
     """The light with the last of its grain gone: the mean of the fine pixels around each that show the same thing and
     face the same way."""
+    things = things.astype(int)
     total, count = light.copy(), np.ones_like(light)
     for dy, dx in itertools.product(range(-reach, reach + 1, step), repeat=2):
         if (dy or dx) and dy * dy + dx * dx <= reach * reach:
-            by = ((dy, dx), (0, 1))
-            same = (np.roll(things, *by) == things) & ((np.roll(facing, *by) * facing).sum(axis=2) > 0.97)
-            total += np.where(same, np.roll(light, *by), 0.0)
+            same = shifted(things, dy, dx, -1) == things
+            same &= (shifted(facing, dy, dx, 0.0) * facing).sum(axis=2) > 0.97
+            total += np.where(same, shifted(light, dy, dx, 0.0), 0.0)
             count += same
     return total / count
 
@@ -488,7 +499,7 @@ def grown(where, wide):
     made = where.copy()
     for dy, dx in itertools.product(range(-math.ceil(reach), math.ceil(reach) + 1), repeat=2):
         if 0 < dx * dx + dy * dy <= reach * reach:
-            made |= np.roll(where, (dy, dx), (0, 1))
+            made |= shifted(where, dy, dx, False)
     return made
 
 
@@ -515,6 +526,7 @@ class Picture:
     """The finished picture in fine pixels, and what of it the game would get."""
 
     HOUSE_SHADE = 0.78  # the game lays the house's own shadow over the sidewalk before it, black at 0.22
+    LAMPS_OUTSIDE = 0.1  # what the lamps count outside the rooms by day
 
     def __init__(self, renders, samples=96):
         color, where = renders.plain("color"), renders.plain("where")
@@ -525,9 +537,7 @@ class Picture:
         self.day, self.lamps = (softened(renders.light(name, samples), things, facing) for name in ("day", "lamps"))
         panes, mirrored = renders.panes()
         self.ground = np.isin(things, renders.scene.things("ground")) & solid
-        # Level ground shows every ripple of a light's edge, so the lamps' light there is evened out further.
-        even = softened(softened(self.lamps, self.ground, facing, 40, 8), self.ground, facing, 16, 4)
-        self.lamps = np.where(self.ground, even, self.lamps)
+        self.lamps = np.where(panes, self.lamps, self.lamps * self.LAMPS_OUTSIDE)
         own, light = seen(color[..., :3]), self.day + self.lamps
         warmth = np.round(np.clip(self.lamps / np.maximum(light, 1e-6) * 1.15, 0, 1) * 3) / 3
         cool = np.round(np.clip(1.0 - self.day / 0.45, 0, 1) * 2) / 2 * (1 - warmth)
@@ -535,10 +545,7 @@ class Picture:
         made = own * stepped(light)[..., None] * tint
         # The sidewalk lies in the house's shade, darker yet where a thing on the house stands over it.
         under = np.where(self.day > 0.62, self.HOUSE_SHADE, self.HOUSE_SHADE * 0.86)
-        steps = [self.lamps > 0.55, self.lamps > 0.30, self.lamps > 0.16]
-        self.spill = np.select(steps, [0.26, 0.17, 0.09], 0.0) * self.ground
-        lit = (own * under[..., None]) * (1 - self.spill[..., None]) + rgb(GLOW) * self.spill[..., None]
-        made = np.where(self.ground[..., None], lit, made)
+        made = np.where(self.ground[..., None], own * under[..., None], made)
         glow = np.isin(things, renders.scene.things("glow")) & solid
         made = np.where(glow[..., None], own, made)
         made = np.where(outlines(things, far, renders.scene.lines)[..., None], made * 0.30 + rgb(INK) * 0.42, made)
@@ -549,17 +556,15 @@ class Picture:
         sheen = mirrored * 0.6 + rgb("b9cdd6") * 0.4
         behind = made * np.array([0.93, 0.98, 0.98])
         made = np.where(panes[..., None], behind * (1 - strength) + sheen * strength, made)
-        self.fine = np.dstack([np.clip(made, 0, 1), solid.astype(float)])
+        inner = (slice(EDGE * FINE, -EDGE * FINE),) * 2
+        self.fine = np.dstack([np.clip(made, 0, 1), solid.astype(float)])[inner]
+        self.ground = self.ground[inner]
 
     def part(self):
         """The front alone, without the sidewalk before it."""
         made = self.fine.copy()
         made[..., 3] = np.where(self.ground, 0.0, made[..., 3])
         return made
-
-    def glow(self):
-        """What the lamps add on the sidewalk, to be laid over the game's own."""
-        return np.dstack([np.broadcast_to(rgb(GLOW), (*self.spill.shape, 3)), self.spill])
 
 
 def smaller(fine):

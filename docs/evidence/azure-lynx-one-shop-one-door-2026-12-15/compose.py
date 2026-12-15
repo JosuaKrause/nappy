@@ -63,8 +63,6 @@ def standing(renders, name):
     """A front on its piece of sidewalk, at the game's size."""
     front = opened(renders, name)
     made = ground(front.size)
-    if (renders / f"{name}_glow.png").exists():
-        made.alpha_composite(opened(renders, f"{name}_glow"))
     made.alpha_composite(front)
     return made
 
@@ -75,7 +73,9 @@ class Corner:
     WALL, ROAD = 384, 448  # the rows the house and its sidewalk end on
     PIECE = (0, 258, 256, 500)
     DOOR = 224  # the middle of the house door
-    BEFORE = 62  # the rows of sidewalk under this front's render, for the light that falls on them
+    BEFORE = 62  # the rows of sidewalk under this front's render
+    SILL = 2  # his soles on the sill, so many rows over the foot of the wall
+    UNDER = 2  # his soles are so many rows under the point he stands on
 
     def __init__(self, renders, modelled):
         size = (384, 600)
@@ -84,11 +84,10 @@ class Corner:
         sheet.Shade(size).under([(-64, 0, 448, self.WALL)], (0, 0)).fall(scene)
         sheet.put(scene, "shops", (0, self.WALL))
         if modelled:
-            for name in ("front_glow", "front"):
-                made = opened(renders, name)
-                kit.stand(scene, made, (0, self.WALL + self.BEFORE), (0, made.height))
+            made = opened(renders, "front")
+            kit.stand(scene, made, (0, self.WALL + self.BEFORE), (0, made.height))
         street = base.Street(scene, None)
-        sheet.man(street, "father", (self.DOOR, self.WALL + 4), 6.0)
+        sheet.man(street, "father", (self.DOOR, self.WALL - self.SILL - self.UNDER), 6.0)
         street.stands((166, self.WALL + 36), "south")
         street.parent((62, self.WALL + 42), "east")
         scene = street.drawn()
