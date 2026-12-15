@@ -7,14 +7,14 @@ after: 2026-12-14-golden-pelican
 
 **Read as:**
 - The view is not zoomed out; the camera moves, and more than toward the street's middle alone: it keeps in view what matters at the moment.
-- The test of a street's width is that, walking along a street that runs across the screen, both sidewalks are seen whole. The screen shows 640 by 360 of the game's pixels with her in the middle (zoom 2); a street of 256 fits it, but not around her, so the camera moves toward the middle of the street while she walks along it.
 - Where she steers decides what is shown: steering toward an alley that runs up, the camera leaves the street's middle and moves up, the way she goes, and the far side of the street may go out of view.
+- The camera's job is therefore alleys, danger and what she steers toward, and not making wider streets playable: under the plan Q (the entry golden-pelican) a street running across the screen stays today's 192 and only streets running up the screen get wider, and the player says "vertical will always work because there is more room". The test the player names, that walking along a street across the screen shows both sidewalks in full, holds as it does today.
 (The assistant's reading, not the player's words.)
 
-**Context.** The wider streets are the entry golden-pelican's; this entry is the camera that makes them playable without making anything smaller, and it is a design of its own, lighter than a structural one (a path design, not two planners): what the camera follows, how it moves and what it never does. The camera's present code and its smoothing are read first (**godot** has the camera's traps), and the design says what it needs of the streets' sizes and what it leaves to them.
+**Context.** The streets are the entry golden-pelican's; this entry is a design of its own, lighter than a structural one (a path design, not two planners): what the camera follows, how it moves and what it never does. The camera's present code and its smoothing are read first (**godot** has the camera's traps), and the design says what it needs of the streets' sizes and what it leaves to them. If the design finds a street running across that no longer shows both sidewalks, that is a fork back to the player.
 
 **Items.**
 1. [the-design-of-the-camera-that-keeps-in-view-what-matters.md](the-design-of-the-camera-that-keeps-in-view-what-matters.md).
 2. [the-camera-in-the-game.md](the-camera-in-the-game.md), after the first.
 
-**Proposed, not asked for:** the band `next`; that the entry waits on golden-pelican, since it is judged only on the new streets; that what matters, which the player does not list, is: both sidewalks of the street she walks along; the far side and the cars that come when she is about to cross; what is after her or warns her, danger first; the red arrow's goal when it is near; and that the moves are slow and even, so that the picture never swims. The plainer alternative is a camera that only moves toward the street's middle.
+**Proposed, not asked for:** the band `next`; that the entry waits on golden-pelican, since it is judged on the new streets; that what matters, which the player does not list, is: both sidewalks of the street she walks along; the far side and the cars that come when she is about to cross; what is after her or warns her, danger first; the red arrow's goal when it is near; and that the moves are slow and even, so that the picture never swims. The plainer alternative is a camera that only follows her as it does today.
