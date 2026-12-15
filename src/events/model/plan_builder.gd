@@ -60,18 +60,22 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 		_:
 			return EventPlan.new(def, at)
 
-## **Turns `plan` the way a parked vehicle stands on its street**, where its row is one
-## (`EventDef.is_parked_along_its_street()`): headed as the traffic of the lane beside it goes
-## (`CrowdLanes.way_beside()`), read off the sidewalk it was placed on. Any other row, and a vehicle
-## placed where there is no one curb, keeps the facing it has. The one place a parked vehicle's
-## heading is decided, for what `build()` sites and for the seals' vans, which `SealPlanner` places
-## by itself; it draws nothing, so a seed's plan is the same plan.
+## **Turns `plan` the way a parked vehicle stands on its street** (`parked_heading()`), for what
+## `build()` sites and for the seals' vans, which `SealPlanner` places by itself.
 static func park_along(map: WorldMap, plan: EventPlan) -> void:
-	if not plan.row().is_parked_along_its_street():
-		return
-	var way := CrowdLanes.way_beside(map, map.world_to_tile(plan.placed_at()))
-	if way != Vector2.ZERO:
-		plan.face(way)
+	plan.face(parked_heading(map, plan.row(), plan.placed_at(), plan.faces()))
+
+## **The heading of `row` standing at `at`**: where the row is a parked vehicle
+## (`EventDef.is_parked_along_its_street()`), the way the traffic of the lane beside its sidewalk
+## goes (`CrowdLanes.way_beside()`); `otherwise` for any other row, and for a vehicle standing where
+## there is no one curb. The one rule a parked vehicle's heading is decided by, asked for a plan
+## (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
+## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
+static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
+	if not row.is_parked_along_its_street():
+		return otherwise
+	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
+	return way if way != Vector2.ZERO else otherwise
 
 ## The placement a recipe or a planner puts at one site, or null: the candidate `build()` sites on
 ## `tile` that the handed room among placed plans (the game's `StreetInvalidation.room_around()`)

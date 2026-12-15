@@ -11,7 +11,7 @@ var _position: Vector2
 var _path := PackedVector2Array()
 ## Which way it is drawn facing, for a stationary event whose siting decided that. A mobile
 ## one gets its facing from the direction it is travelling and ignores this. A vehicle parked at the
-## curb heads the way the lane beside it goes (`PlanBuilder.park_along()`). A lorry backing
+## curb heads the way the lane beside it goes (`PlanBuilder.parked_heading()`). A lorry backing
 ## into a yard has to have its back to the yard, and only the placement knows which side of the
 ## street the yard is on.
 var _facing := Vector2.RIGHT

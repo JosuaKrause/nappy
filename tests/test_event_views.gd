@@ -164,7 +164,6 @@ func run(t: TestRunner) -> void:
 	await _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t)
 	await _test_the_chase_runs_round_a_turn_without_a_jump(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
-	_test_a_parked_van_is_drawn_along_its_street(t)
 	await _test_a_stationary_vans_nose_points_the_way_it_is_headed(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
 	_test_vehicle_views_are_grounded_at_the_canvas_bottom(t)
@@ -1424,24 +1423,11 @@ func _test_vehicle_views_match_facings_csv_per_sector(t: TestRunner) -> void:
 					% [name, sector, expected_mirror[sector], mirror])
 		instance.free()
 
-## A van parked at a curb is headed along its street with the traffic beside it
-## (`PlanBuilder.park_along()`), so it is drawn lying along that street: its side on an east-west
-## street, its front where its lane goes down the screen and its back where it goes up.
-func _test_a_parked_van_is_drawn_along_its_street(t: TestRunner) -> void:
-	var views := {Vector2.RIGHT: "side", Vector2.LEFT: "side", Vector2.DOWN: "front",
-			Vector2.UP: "back"}
-	for name: String in ["delivery_van", "ice_cream_van", "night_raid"]:
-		for heading: Vector2 in views:
-			var instance := FakeEvent.new()
-			instance.heading = heading
-			var look := instance.look_for(Shipped.rows().by_id(name))
-			t.check(look.select_view(Vector2.ZERO) == views[heading],
-					"%s headed %s shows its %s" % [name, heading, views[heading]])
-			instance.free()
-
 ## A moving van and a repair van have one side picture each, authored with the cab at the left
 ## (west), so the one headed east is drawn mirrored and the one headed west is not: the nose points
 ## the way the lane beside it goes. A wreck has no heading to show and keeps its picture as drawn.
+## End on, on a street running up, the moving van headed down the screen is drawn from its front and
+## the one headed up from its ramp; the repair van has its rear picture alone.
 func _test_a_stationary_vans_nose_points_the_way_it_is_headed(t: TestRunner) -> void:
 	var map := EastWestStreet.new()
 	for at: Array in [["moving_van", Vector2.RIGHT, true], ["moving_van", Vector2.LEFT, false],
@@ -1460,6 +1446,14 @@ func _test_a_stationary_vans_nose_points_the_way_it_is_headed(t: TestRunner) -> 
 		t.check(not mirrors.is_empty() and not mirrors.has(not at[2]),
 				"%s headed %s is drawn %s (%s)"
 				% [id, heading, "mirrored" if at[2] else "as authored", mirrors])
+		instance.free()
+	for end_on: Array in [["moving_van", Vector2.DOWN, EventPictures.MOVING_VAN_FRONT],
+			["moving_van", Vector2.UP, EventPictures.MOVING_VAN_VERTICAL]]:
+		var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(end_on[0]),
+				false, null, NorthSouthStreet.new(), DrawnEvent.AT, end_on[1])
+		var stood := _stood_on_its_own_canvas(instance)
+		t.check(stood == [end_on[2]], "%s headed %s on a street running up is drawn as %s (%s)"
+				% [end_on[0], end_on[1], end_on[2], stood])
 		instance.free()
 
 ## `reversing_lorry` (`AGAINST_THE_BUILDING`) only ever faces due east or west —
@@ -1715,13 +1709,18 @@ func _test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t: TestRunner) -
 				% [sector, drawn, outlines.size(), width])
 		instance.free()
 	var moving := Shipped.rows().by_id("moving_van")
-	for side_on: bool in [true, false]:
+	# Side on, end on headed up (its ramp toward her) and end on headed down (its front).
+	for stood: Array in [[true, Vector2.RIGHT, "side on"], [false, Vector2.UP, "end on, its ramp"],
+			[false, Vector2.DOWN, "end on, its front"]]:
+		var side_on: bool = stood[0]
 		var instance := FakeEvent.new()
 		instance.side_on = side_on
+		instance.heading = stood[1]
 		instance.solid_direction = Vector2.RIGHT if side_on else Vector2.DOWN
 		instance.shape = moving.ground_shape()
 		var look := instance.look_for(moving)
-		var picture := EventPictures.stationary_vehicle_texture(EventDef.Look.MOVING_VAN, side_on)
+		var picture := EventPictures.stationary_vehicle_texture(EventDef.Look.MOVING_VAN, side_on,
+				0, stood[1] == Vector2.DOWN)
 		var drawn := EventPictures.stationary_vehicle_extent(picture, side_on,
 				moving.body().drawn_width()).x
 		var outlines := look.shadow_outlines(Vector2.ZERO)
@@ -1730,23 +1729,30 @@ func _test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t: TestRunner) -
 			_check_the_end_on_van_stands_on_its_tyres(t, outlines, picture)
 		t.check(outlines.size() == 2 and width <= drawn,
 				"the moving van %s casts two ovals no wider than its %.0fpx picture (%d, %.1fpx)"
-				% ["side on" if side_on else "end on", drawn, outlines.size(), width])
+				% [stood[2], drawn, outlines.size(), width])
 		instance.free()
 
-## The moving van end on is stood on its picture's bottom row, the ramp's foot, `picture`'s height
-## below its node, and its rear tyres end rows above it: the nearer oval's middle lies on the row
-## its tyres' feet stand on, read off the picture's own source (the lowest edge of its dark tyre
-## rectangles), and not the ramp's foot below it.
+## The moving van end on is stood on its picture's bottom row, `picture`'s height below its node, and
+## its nearer tyres end rows above it: the nearer oval's middle lies on the row its tyres' feet stand
+## on, read off the picture's own source, and not the bottom row below it (the ramp's foot from
+## behind). From behind the tyres are the dark rectangles; from the front they are the four dark
+## boxes of the first path, the lower pair the nearer.
 func _check_the_end_on_van_stands_on_its_tyres(t: TestRunner, outlines: Array[PackedVector2Array],
 		picture: String) -> void:
-	var source := FileAccess.get_file_as_string("res://art/events/moving_van_vertical.svg")
+	var source := FileAccess.get_file_as_string("res://art/%s.svg" % picture)
 	var tyre_feet: Array[float] = []
 	var tyre := RegEx.create_from_string(
 			"<rect x=\"[0-9.]+\" y=\"([0-9.]+)\" width=\"[0-9.]+\" height=\"([0-9.]+)\" fill=\"#221f28\"")
 	for found in tyre.search_all(source):
 		tyre_feet.append(float(found.get_string(1)) + float(found.get_string(2)))
-	t.check(tyre_feet.size() == 2, "the end-on moving van's source draws two rear tyres (%d)" % tyre_feet.size())
-	if tyre_feet.size() != 2:
+	if picture == EventPictures.MOVING_VAN_FRONT:
+		var boxes := RegEx.create_from_string("<path d=\"([^\"]*)\" fill=\"#26232a\"").search(source)
+		for corner in RegEx.create_from_string("L[0-9.]+ ([0-9.]+)").search_all(
+				boxes.get_string(1) if boxes else ""):
+			tyre_feet.append(float(corner.get_string(1)))
+	t.check(tyre_feet.size() >= 2, "the end-on moving van's source %s draws its tyres (%d)"
+			% [picture, tyre_feet.size()])
+	if tyre_feet.size() < 2:
 		return
 	var picture_height := EventPictures.native_size(picture).y
 	var tyre_line: float = float(tyre_feet.max()) - picture_height

@@ -5,7 +5,8 @@ extends RefCounted
 ## state and telling whoever listens of a body it stands, `WarningBoard` creating what a warning
 ## was for once its time is up or withdrawing it, and raising the mark over her head for the live
 ## events that end the day (handed `FakeEvent`s over a world of its own, no manager),
-## `EventSpawner` recording a scar once and drawing the pelican bag of the run it is handed, and
+## `EventSpawner` recording a scar once, heading a parked vehicle it places with no plan along its
+## lane and drawing the pelican bag of the run it is handed, and
 ## `CheckpointController` saying what a door does to her as intents rather than moving her. And
 ## the manager seeing her once she is handed in, never by looking her up.
 
@@ -19,6 +20,7 @@ func run(t: TestRunner) -> void:
 	_test_a_warning_with_nowhere_to_put_it_is_withdrawn(t)
 	_test_a_scar_is_recorded_once_however_often_it_streams_in(t)
 	_test_a_drawn_body_is_told_to_whoever_listens(t)
+	_test_a_van_spawned_with_no_plan_heads_with_its_lane(t)
 	_test_the_pelican_bag_is_the_handed_runs(t)
 	_test_a_door_says_what_it_does_to_her_and_moves_nobody(t)
 	_test_a_failed_lesson_retry_leaves_the_director_running(t)
@@ -219,6 +221,33 @@ func _test_a_scar_is_recorded_once_however_often_it_streams_in(t: TestRunner) ->
 		streaming.stream_around(far)
 	var added := parts.world.run().attempt_spend().scars().size()
 	t.check(added == 1, "three times in and out records the fire's scar once (%d)" % added)
+	parts.free_all()
+
+## **A parked vehicle placed with no plan heads the way its lane goes** (inbox #2332 in pebbly-otter),
+## as day 7's task van and the raid's vans at her door are placed (`EventSpawner.spawn()`, through
+## `EventManager.spawn_extra()`): a delivery van spawned on each sidewalk of a street running up and
+## of one running across faces the traffic beside it, and a row that is no parked vehicle, spawned
+## on the same tile, keeps the facing an event starts with.
+func _test_a_van_spawned_with_no_plan_heads_with_its_lane(t: TestRunner) -> void:
+	var map := FakeStreetMap.new()
+	var corner := Vector2i.ONE * CityMap.period() * 2
+	var past := Tuning.STREET_WIDTH
+	map.lay_a_street(corner + Vector2i(0, past), 4, true)
+	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
+	var parts := _parts(t, map)
+	var van := Shipped.rows().by_id("delivery_van")
+	var cart := Shipped.rows().by_id("food_cart")
+	for curb: Array in [[Vector2i(1, past + 1), Vector2.DOWN, "west"],
+			[Vector2i(past - 2, past + 1), Vector2.UP, "east"],
+			[Vector2i(past + 1, 1), Vector2.LEFT, "north"],
+			[Vector2i(past + 1, past - 2), Vector2.RIGHT, "south"]]:
+		var at := map.tile_to_world(corner + (curb[0] as Vector2i))
+		var parked := parts.spawner.spawn(van, at)
+		t.check(parked.facing_now() == curb[1], "a delivery van spawned on the %s sidewalk heads %s (%s)"
+				% [curb[2], curb[1], parked.facing_now()])
+		var other := parts.spawner.spawn(cart, at)
+		t.check(other.facing_now() == Vector2.RIGHT,
+				"a food cart spawned there is not turned (%s)" % other.facing_now())
 	parts.free_all()
 
 func _test_the_pelican_bag_is_the_handed_runs(t: TestRunner) -> void:

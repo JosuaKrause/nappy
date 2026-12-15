@@ -20,8 +20,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		return
 	match _look.picture():
 		EventDef.Look.DELIVERY_VAN:
-			# Headed along its street with the traffic beside it (`PlanBuilder.park_along()`), so it
-			# is seen from the side, from in front or from behind. `delivery_van.svg` faces west, so
+			# Headed along its street with the traffic beside it (`PlanBuilder.parked_heading()`), so
+			# it is seen from the side, from in front or from behind. `delivery_van.svg` faces west, so
 			# `side_faces_west` (see `docs/evidence/svg-vehicles-2026-09-10/README.md`).
 			_draw_eight_view(EventPictures.DELIVERY_VAN_BY_VIEW, event.facing_now(), canvas, true)
 		EventDef.Look.FIRE_ENGINE:
@@ -59,17 +59,16 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		EventDef.Look.ARMY_TRUCK:
 			_draw_eight_view(EventPictures.ARMY_TRUCK_BY_VIEW, event.facing_now(), canvas, true)
 		EventDef.Look.MOVING_VAN:
-			# `moving_van.svg` faces west, its ramp down at the east end.
-			_draw_stationary_vehicle(EventDef.Look.MOVING_VAN, _body.drawn_width(),
-					canvas, true)
+			# `moving_van.svg` faces west, its ramp down at the east end; end on it is seen from its
+			# front headed down the screen and from its ramp headed up.
+			_draw_stationary_vehicle(_body.drawn_width(), canvas, true)
 		EventDef.Look.BURNT_OUT_CAR:
-			_draw_stationary_vehicle(EventDef.Look.BURNT_OUT_CAR,
-					_body.drawn_width(), canvas)
+			_draw_stationary_vehicle(_body.drawn_width(), canvas)
 		EventDef.Look.REPAIR_VAN:
 			# The crew its event is drawn as (`EventInstance.picture_variant()`), side on or end on
 			# as every stationary vehicle is; its contact shadows are in the pictures. The side
 			# pictures face west, the manhole behind the van.
-			_draw_stationary_vehicle(EventDef.Look.REPAIR_VAN, _body.drawn_width(), canvas, true)
+			_draw_stationary_vehicle(_body.drawn_width(), canvas, true)
 
 ## A vehicle rendered from a model, on `canvas`: the body of the way it heads, lifted by the bob the
 ## canvas is lifted by, its wheels over it and drawn back down by as much, and its long shadow. **No
@@ -176,24 +175,34 @@ func _side_length() -> float:
 		return EventPictures.stationary_vehicle_extent(side, true, _body.drawn_width()).x
 	return EventPictures.native_size(EventPictures.RIOT_VAN_BY_VIEW["side"]).x
 
-## The row of `moving_van_vertical.svg` (its 38 by 56 end-on picture) its rear tyres stand on: they
-## fill rows 30 to 43, and the ramp runs on to the picture's bottom row 13px below them. The nearer
-## pair's ovals lie on this row (`_ground_line()`), not on the picture's bottom row, which is the
-## ramp's foot.
-const MOVING_VAN_END_TYRE_FOOT_ROW := 43.0
+## The row of each end-on picture of the moving van its nearer tyres stand on.
+## `moving_van_vertical.svg` (38 by 56, from behind): the rear tyres fill rows 30 to 43, and the
+## ramp runs on to the picture's bottom row 13px below them. `moving_van_front.svg` (34 by 50, from
+## the front): the front tyres fill rows 36 to 45, the canvas running on 5px below them. The nearer
+## pair's ovals lie on this row (`_ground_line()`), not on the picture's bottom row.
+const MOVING_VAN_END_TYRE_FOOT_ROWS := {
+	EventPictures.MOVING_VAN_VERTICAL: 43.0,
+	EventPictures.MOVING_VAN_FRONT: 45.0,
+}
 
 ## How far below its node the nearer wheel pair stands: the picture's bottom row for every vehicle
-## (`EventLook._ground_line()`), except the moving van seen end on, whose bottom row is the ramp's
-## foot and whose tyres stand `MOVING_VAN_END_TYRE_FOOT_ROW` down its picture, that many rows
-## above the bottom row it is stood on.
+## (`EventLook._ground_line()`), except the moving van seen end on, whose tyres stand
+## `MOVING_VAN_END_TYRE_FOOT_ROWS` down its picture, that many rows above the bottom row it is stood
+## on.
 ##
 ## Overrides EventLook._ground_line.
 func _ground_line() -> float:
 	if _look.picture() == EventDef.Look.MOVING_VAN and not event.stands_side_on():
-		var picture := EventPictures.stationary_vehicle_texture(_look.picture(), false,
-				event.picture_variant())
-		return MOVING_VAN_END_TYRE_FOOT_ROW - EventPictures.native_size(picture).y
+		var picture := _stationary_picture()
+		return float(MOVING_VAN_END_TYRE_FOOT_ROWS[picture]) - EventPictures.native_size(picture).y
 	return super()
+
+## The picture a stationary vehicle is drawn in now: side on or end on by its street, in its crew,
+## and from its front where it heads down the screen and has a picture of that
+## (`EventPictures.stationary_vehicle_texture()`).
+func _stationary_picture() -> String:
+	return EventPictures.stationary_vehicle_texture(_look.picture(), event.stands_side_on(),
+			event.picture_variant(), event.facing_now().y > 0.0)
 
 ## The axis its wheel pairs lie along: the way its picture faces. A stationary vehicle — the
 ## burnt-out car, the moving van — shows its side along an east-west street and its end along a
@@ -210,13 +219,13 @@ func _wheel_axis() -> Vector2:
 ## event is drawn in (`EventInstance.picture_variant()`, the repair van's crew). Its side silhouette
 ## mirrors with its facing, `side_faces_west` naming a picture authored facing west as
 ## `_draw_eight_view()`'s does, so a parked van's nose points the way it is headed; an end-on
-## silhouette keeps its authored proportions and orientation.
+## silhouette keeps its authored proportions and orientation, from the front where the vehicle has
+## a front picture and heads down the screen.
 ## Its shadow is the ovals `shadow_outlines()` lays under its wheel pairs, along the street it
 ## occupies (`_wheel_axis()`).
-func _draw_stationary_vehicle(look: EventDef.Look, side_width: float,
+func _draw_stationary_vehicle(side_width: float,
 		canvas: CanvasItem, side_faces_west := false) -> void:
-	var picture := EventPictures.stationary_vehicle_texture(look, event.stands_side_on(),
-			event.picture_variant())
+	var picture := _stationary_picture()
 	var extent := EventPictures.stationary_vehicle_extent(picture, event.stands_side_on(),
 			side_width)
 	_draw_body_shadow(canvas)

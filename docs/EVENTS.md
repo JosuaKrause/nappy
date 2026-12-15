@@ -1410,14 +1410,18 @@ makes sense against one of them asks for it.
 ### A parked vehicle heads with its lane
 
 *(inbox #2332 in pebbly-otter: "cars should always be parked alongside the travel direction")* A vehicle that
-parks (`EventDef.is_parked_along_its_street()`) is turned when it is sited, by
-`PlanBuilder.park_along()`, to the way the traffic of the lane beside its sidewalk goes
-(`CrowdLanes.way_beside()`): right on the sidewalk south of a street running across the screen and
-left on the one north of it, up on the sidewalk east of a street running up and down on the one west
-of it. The heading follows from where it stands, so it spends no draw and a seed's day is the same
-day; the soft seals' vans, which `SealPlanner` places by itself, are turned by the same call, and the
-pair's two point opposite ways. **Only the heading turns**: the body keeps its shape, and the ground
-left beside the vehicle is the same on both kinds of street.
+parks (`EventDef.is_parked_along_its_street()`) heads the way the traffic of the lane beside its
+sidewalk goes (`CrowdLanes.way_beside()`): right on the sidewalk south of a street running across
+the screen and left on the one north of it, up on the sidewalk east of a street running up and down
+on the one west of it. One rule decides it, `PlanBuilder.parked_heading()`, asked wherever such a
+vehicle is placed: for a plan when it is sited (`PlanBuilder.park_along()`, from what `build()`
+sites and for the soft seals' vans, which `SealPlanner` places by itself, so a pair's two point
+opposite ways) and for an event placed with no plan (`EventSpawner.spawn()`: day 7's task van, the
+raid's vans at her door). The heading follows from where it stands, so it spends no draw and a
+seed's day is the same day. **Only the heading turns**: the body keeps its shape, and the ground
+left beside the vehicle is the same on both kinds of street. The riot van's men get out at its
+flanks (`EventInstance._door_at()`), so on a street running up they step out toward the road or the
+building, as they do on a street running across.
 
 A vehicle that drives in and stops (`fire_truck`, `police_patrol`, `abduction`) keeps the heading it
 drove with, which is its lane's. Three stand otherwise: `reversing_lorry` backs out of a building
@@ -2683,7 +2687,7 @@ are solid", and `docs/CITY.md`, "A closure is silent".
 | `skip` / `scaffolding` | SCRIPTED | day 1 | A **soft seal**: a skip at the kerb facing scaffolding boards over the far footway — the two-obstacles-facing-each-other reading of a soft seal, drawn as two different pictures rather than one row twice. `skip` is kerb-pinned like `delivery_van`; `scaffolding` fills the whole pavement band like `construction`. |
 | `burst_water_main` | SCRIPTED | day 1 | A **hard seal**: broken asphalt, an exposed pipe and water fountaining and splashing across the carriageway in two alternating frames, with an upright municipal barrier at each kerb. The directional pictures place the damage across the street while retaining the barriers' standing projection. Same single-body geometry as `fallen_tree`, but draws no body shadow (its look casts none, `casts_a_shadow()`) — the crater is a hole in the ground, not an object standing above it. |
 | `works_fence` | SCRIPTED | day 1 | A **hard seal**, act I's second picture solid all across: a municipal works fence closing the street wall to wall while its paving is relaid, five steel mesh panels on concrete feet with an orange banner and a round no-entry sign, a pallet of slabs and a heap of sand behind it. Offered on pedestrian streets only (`SealPlanner.Candidate`'s `pedestrian_streets_only`), where with the burst main it is one of the two pictures a precinct has on days 1 to 3 (`SealPlanner._closes_a_precinct()`); every other street's draw is as it was. Same single-body geometry and static whole-street scene as `fallen_tree`, one authored picture per street axis. |
-| `moving_van` | SCRIPTED | day 1 | A **soft seal**: a lorry at the kerb with its ramp down, the same body on each pavement. Its own side and end views show the cab, cargo box, open loading doors and ramp, with the view chosen from the street axis even while the vehicle is stationary: side on its nose points the way its lane goes, end on it is seen from its ramp. The picture stays distinct from the reversing lorry. |
+| `moving_van` | SCRIPTED | day 1 | A **soft seal**: a lorry at the kerb with its ramp down, the same body on each pavement. Its own side and end views show the cab, cargo box, open loading doors and ramp, with the view chosen from the street axis even while the vehicle is stationary: side on its nose points the way its lane goes, end on it is seen from its front where its lane goes down the screen and from its ramp where it goes up. The picture stays distinct from the reversing lorry. |
 | `burnt_out_car` | SCRIPTED | day 4 | A **hard seal**, from act II onward: a damaged, charred car shell, its own picture. The cars lie perpendicular to the road: the side view serves north–south streets and the authored vertical view serves east–west streets. Vehicle-scale `obstructs_within()` lets `SealPlanner._hard_positions` place the individual wrecks across the street as a pile-up. |
 | `collapsed_frontage` | SCRIPTED | day 4 | A **hard seal**, from act II onward: rubble spilled frontage to frontage, a small debris segment repeated by `_draw_spread` — its own picture, styled beside `rubble.svg` (the badge silhouette of `burnt_shell`, which draws nothing in the street) rather than sharing it. |
 

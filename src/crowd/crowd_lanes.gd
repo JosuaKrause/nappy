@@ -148,7 +148,7 @@ static func road_lane(vertical: bool, direction: float) -> int:
 ## across the screen: the carriageway lane against that sidewalk's curb (`road_direction()`), the same
 ## from either of its two tiles. Zero where `map` gives the tile no one curb
 ## (`WorldMap.pavement_inward()`): a junction, the carriageway, a park, a square. What a parked
-## vehicle is headed (`PlanBuilder.park_along()`).
+## vehicle is headed (`PlanBuilder.parked_heading()`).
 static func way_beside(map: WorldMap, tile: Vector2i) -> Vector2:
 	var inward := map.pavement_inward(tile)
 	if inward == Vector2i.ZERO:
