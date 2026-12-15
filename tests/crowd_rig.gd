@@ -663,7 +663,8 @@ func _test_every_car_drives_on_its_own_right(t: TestRunner) -> void:
 			# Which way the lane lies from the middle of the carriageway. A larger offset is a
 			# larger cross-axis coordinate: further east on a vertical street, further south on
 			# a horizontal one.
-			var middle := (Lattices.up().road_lanes()[0] + Lattices.up().road_lanes()[1]) * 0.5
+			var lanes := Lattices.game().streets(vertical).road_lanes()
+			var middle := (lanes[0] + lanes[1]) * 0.5
 			var cross_axis := Vector2(1.0, 0.0) if vertical else Vector2(0.0, 1.0)
 			var lane_lies := cross_axis * signf(float(lane) - middle)
 			t.check(lane_lies == right,
@@ -684,8 +685,9 @@ func _test_every_car_drives_on_its_own_right(t: TestRunner) -> void:
 		var cross := agent.global_position.x if vertical else agent.global_position.y
 		# The middle of the carriageway is the seam between the two road lanes, half a tile
 		# past the centre of the lower one.
-		var corridor := CrowdLanes.corridor_at(Lattices.up(), cross)
-		var middle := CrowdLanes.lane_centre(Lattices.up(), corridor, Lattices.up().road_lanes()[0]) \
+		var section := Lattices.game().streets(vertical)
+		var corridor := CrowdLanes.corridor_at(section, cross)
+		var middle := CrowdLanes.lane_centre(section, corridor, section.road_lanes()[0]) \
 				+ Tuning.TILE_SIZE * 0.5
 		var cross_axis := Vector2(1.0, 0.0) if vertical else Vector2(0.0, 1.0)
 		t.check(corridor >= 0 and cross_axis.dot(right) * (cross - middle) > 0.0,

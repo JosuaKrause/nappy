@@ -918,7 +918,7 @@ func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
 	for y in Lattices.across().width():
 		for x in Lattices.up().width():
-			if (x < 2 or x >= Lattices.up().width() - 2) and (y < 2 or y >= Lattices.up().width() - 2):
+			if (x < 2 or x >= Lattices.up().width() - 2) and (y < 2 or y >= Lattices.across().width() - 2):
 				found.append(origin + Vector2i(x, y))
 	return found
 

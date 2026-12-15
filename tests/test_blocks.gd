@@ -576,10 +576,11 @@ func _test_a_pit_is_never_on_a_junction_or_a_mouth(t: TestRunner) -> void:
 			checked += 1
 			var horizontal := tree.segment_key.z == 0
 			var along: int = tree.tile.x if horizontal else tree.tile.y
-			var within := posmod(along, Lattices.up().period())
-			t.check(within >= Lattices.up().width(),
+			var crossing := Lattices.game().cross_streets(not horizontal)
+			var within := posmod(along, crossing.period())
+			t.check(within >= crossing.width(),
 					"seed %d: a pit at %s stands in a junction" % [map.city_seed(), tree.tile])
-			var into_block := within - Lattices.up().width()
+			var into_block := within - crossing.width()
 			t.check(into_block >= 1 and into_block <= Lattices.game().block() - 2,
 					"seed %d: a pit at %s stands in a street mouth" % [map.city_seed(), tree.tile])
 	t.check(checked > 0, "there were pits to check (%d)" % checked)

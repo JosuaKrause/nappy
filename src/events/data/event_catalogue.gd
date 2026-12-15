@@ -703,7 +703,8 @@ func _squirrels() -> EventDef:
 ## `EventDef.ahead_of_player_lead()` prices the hold in as walking distance.
 ##
 ## **Intensity 17, a startle spike** (PLAYTEST-25 6). There is no `impulse` field: a sharp spike is
-## a short `duration` at high peak, and 1.8s is as short as a crossing this wide can be.
+## a short `duration` at high peak, and the time it takes to cross the widest street is as short as
+## a crossing can be.
 ## **Its dash still projects under `Tuning.EXPECTED_IMPACT_POINTS` on a standing player**;
 ## `tests/test_danger.gd` holds this scenario by name, since the crouch is its own silhouette and
 ## needs no second cue. A bigger number crosses that line and would give the cat a caret, which is
@@ -719,9 +720,10 @@ func _cat_dash() -> EventDef:
 	# is the cat's own behaviour, not a warning owed.
 	row.warning(WarningSpec.lasting(2.81).holding_still().unannounced())
 	row.field(FieldSpec.of(17.0, 30.0, 120.0))
-	# Long enough to carry it the whole way across the street it starts at the edge of:
-	# six tiles either side at 240px/s is 1.6s, and it must not expire mid-road.
-	row.lasts(1.8)
+	# Long enough to carry it the whole way across the street it starts at the edge of: the widest
+	# street either side of her at 240px/s, and 0.2s to spare, so it does not expire mid-road
+	# (1.8s on streets of six tiles).
+	row.lasts(2.0 * _lattice.widest_street_px() / 240.0 + 0.2)
 	# Faster than a walk, so the escape distance is the forward reach, not the plain radius:
 	# `outer radius · Field.scale(e)` at the cat's own speed (240px/s, e = 0.48, just under the
 	# eccentricity cap): 120 * 1.92 / 92 = 2.51s, plus the row's margin.

@@ -160,9 +160,11 @@ func _test_a_uniform_day_rolls_each_walkers_heading(t: TestRunner) -> void:
 		var corridors := field.corridor_range(vertical)
 		var along := field.along_bounds(vertical)
 		for corridor in range(corridors.x, corridors.y + 1):
-			for lane: int in Lattices.up().sidewalk_lanes():
+			var section := Lattices.game().streets(vertical)
+			var crossing := Lattices.game().cross_streets(vertical)
+			for lane: int in section.sidewalk_lanes():
 				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
-					if Lattices.up().offset_at(tile) >= 0 \
+					if crossing.offset_at(tile) >= 0 \
 							or not lane in CrowdLanes.walkable_offsets(map, vertical, corridor, tile):
 						continue
 					rolled[[vertical, corridor, lane, tile]] = 1 if oracle.randf() < 0.5 else -1

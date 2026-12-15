@@ -281,7 +281,7 @@ func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
 		# between a sidewalk of pavement on either side, which the gate stands in the
 		# middle of.
 		var gate_across: float = gate.placed_at().x if north_south else gate.placed_at().y
-		var road_width: float = (Lattices.up().width() - 2 * Lattices.game().sidewalk()) * Tuning.TILE_SIZE
+		var road_width: float = Lattices.game().streets(north_south).road_px()
 		var across_low := gate_across - road_width / 2.0
 		var across_high := gate_across + road_width / 2.0
 		var span := await _drawn_boom_span(t, gate)

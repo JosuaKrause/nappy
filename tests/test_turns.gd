@@ -157,7 +157,7 @@ func _one_arm(t: TestRunner, vertical: bool, direction: float, turning: float) -
 	t.check(_is_in_the_lane_on_its_right(car),
 			"%s: and in the lane on its own right for the way it is now pointing" % name)
 	var landed_on: float = car.position.x if car.travelling_vertically() else car.position.y
-	var off := absf(landed_on - CrowdLanes.lane_centre(Lattices.game().streets(not vertical), CrowdLanes.corridor_at(Lattices.up(), landed_on),
+	var off := absf(landed_on - CrowdLanes.lane_centre(Lattices.game().streets(not vertical), CrowdLanes.corridor_at(Lattices.game().streets(not vertical), landed_on),
 			CrowdLanes.road_lane(Lattices.game().streets(not vertical), turning)))
 	t.check(off < 1.0, "%s: on the exit lane's own centre line, not steering back to it (%.1fpx off)"
 			% [name, off])

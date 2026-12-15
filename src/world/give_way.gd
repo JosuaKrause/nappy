@@ -103,7 +103,7 @@ static func zebra_edge_ahead(map: WorldMap, at: Vector2, vertical: bool, directi
 			continue
 		if run_start < 0:
 			run_start = along_index
-		# Distance along the street, not straight-line: somebody at the far kerb of a six-tile
+		# Distance along the street, not straight-line: somebody at the far kerb of a wide
 		# corridor is beside the crossing, not two tiles from it.
 		if absf(waiting_along - float(along_index) * tile) > CAR_ZEBRA_WAIT_RADIUS:
 			continue

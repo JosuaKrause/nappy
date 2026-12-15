@@ -324,8 +324,8 @@ stand:
   9 to 16 on the way home, `EventDirector.RETURN_PATROL_INTERVAL`), he goes on the list of what her walk lays, and the next look lays him
   on the first free location of his own ground on her branch within
   `WalkSiting.JUST_AHEAD` (the stream radius, 900px) down it and straight from her, straight ahead
-  of her (ahead along her heading, within `WalkSiting.PATH_HALF_WIDTH`, five tiles, of her line of
-  travel) and with none of what he draws in the camera's view, under every rule a unit's own man
+  of her (ahead along her heading, within one tile less than the widest street, five tiles on
+  streets of six, of her line of travel) and with none of what he draws in the camera's view, under every rule a unit's own man
   shouting is under. The ground there has drawn, so he takes a location a drawn unit left empty, and
   he is in the world on the frame he is laid. Straight ahead, because the view is wider than it is
   tall: without it, the nearest place out of view is often up a fork or round a turn of her branch

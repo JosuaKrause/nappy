@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 	_test_every_timing_the_flag_accepts_keeps_every_row_fair(t)
 	_test_a_second_ask_at_the_same_timing_keeps_the_runs_catalogue(t)
 	_test_a_one_shot_is_sited_on_her_way(t)
+	_test_the_cat_lives_long_enough_to_cross_the_widest_street(t)
 	_test_a_row_is_weighed_only_on_ground_it_stands_on(t)
 	_test_every_copy_of_a_row_keeps_its_ground_weights(t)
 	_test_a_warning_first_is_owed_a_flat_minimum(t)
@@ -59,6 +60,17 @@ func run(t: TestRunner) -> void:
 	_test_only_the_unmarked_vans_men_keep_a_least_gap(t)
 	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
 	_test_a_catch_by_the_vans_man_is_the_vans(t)
+
+## **The cat dashes the whole way across the widest street before it expires**, on the game's
+## lattice and on one whose streets are seven tiles wide up the screen and six across it: its time is
+## the widest street either side of her at its own speed, and 0.2s to spare.
+func _test_the_cat_lives_long_enough_to_cross_the_widest_street(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
+		var cat := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).by_id("cat_dash")
+		var crossing := 2.0 * lattice.widest_street_px() / cat.speed()
+		t.close_to(cat.lasts_for(), crossing + 0.2,
+				"the cat lasts its crossing of the widest street (%d tiles) and 0.2s more"
+				% lattice.widest_street(), 0.001)
 
 ## **Every charger is built from the run's charger timing** (`EventCatalogue.new()`, what the
 ## run's catalogue is made from at boot, `--chargers` among it; minty-dolphin #834): made at

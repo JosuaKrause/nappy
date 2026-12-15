@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_laying_a_mast_asks_the_ground_only_of_tiles_on_her_way(t)
 	_test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t)
 	_test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t)
+	_test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t)
 	_test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t)
 	_test_a_days_start_has_the_judge_do_what_its_first_ask_would(t)
 
@@ -148,8 +149,10 @@ static func _location(x: int, y: int, available := true, width := 4) -> Location
 ## The siting over stand-ins, her way ahead the cells over `first_cell` to `last_cell` along
 ## the row `ROW_Y` (a cell is two tiles square), every tile of them carried by the tree and the
 ## row's ground.
-static func _rig(first_cell: int, last_cell: int) -> _Rig:
+static func _rig(first_cell: int, last_cell: int, lattice: StreetLattice = null) -> _Rig:
 	var rig := _Rig.new()
+	if lattice != null:
+		rig.map = CityMap.new(lattice)
 	rig.tree = FakeRouteTree.new(rig.map)
 	var cells := {}
 	var carried: Array[Vector2i] = []
@@ -519,6 +522,27 @@ func _test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t: TestRunner) -
 			% [_asked(rig.judge)])
 	t.check(rig.locations.taken.size() == 1 and rig.locations.taken[0][0] == ahead,
 			"and the location is taken for the day")
+
+## **Her path reaches the far sidewalk of her street, and no further**, on the game's lattice and on
+## one whose streets are seven tiles wide up the screen and six across it (the widest binds): the
+## outer tile of the far sidewalk is laid on, the tile past it never offered.
+func _test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
+		var rig := _rig(5, 40, lattice)
+		var widest := lattice.widest_street()
+		var far := _location(26, ROW_Y + widest - 1)
+		var beyond := _location(30, ROW_Y + widest)
+		for tile: Vector2i in [Vector2i(26, ROW_Y + widest - 1), Vector2i(30, ROW_Y + widest)]:
+			rig.ground.set_of_tiles[tile] = 1
+		rig.locations.table = [beyond, far] as Array[Location]
+		var man := _unplaced("homeless_yeller")
+		rig.walk.set_plans([man] as Array[EventPlan])
+		rig.siting.begin_look(_her(), Vector2.RIGHT)
+		var laid := rig.siting.lay_just_ahead(man)
+		rig.siting.end_look()
+		t.check(laid and _asked(rig.judge) == [far],
+				"her path reaches the outer tile of the far sidewalk of a street %d tiles wide and not the tile past it (%s)"
+				% [widest, _asked(rig.judge)])
 
 ## **A side street of her branch is not straight ahead of her**: her branch forks up a street 8
 ## tiles ahead, and a location 10 tiles up it is nearer to walk to than one 16 tiles ahead on her line
