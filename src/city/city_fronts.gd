@@ -70,11 +70,9 @@ func mark_the_burnt_frontage() -> void:
 	if _run == null:
 		return
 	for scar_at in _run.attempt_spend().scar_positions(EventCatalogue.BURNT_SHELL_ID):
-		var wall_tile := _map.world_to_tile(scar_at) + Vector2i.UP
-		for building in _buildings:
-			if building.lot_rect().has_point(wall_tile):
-				building.show_condition(Building.Condition.BURNT)
-				break
+		var behind := _building_behind(scar_at)
+		if behind != null:
+			behind.show_condition(Building.Condition.BURNT)
 
 ## The way in of the building directly north of the sidewalk point `sidewalk` — the same lot
 ## `mark_the_burnt_frontage()` burns behind a scar — as a world point half a tile up its ground
@@ -82,14 +80,28 @@ func mark_the_burnt_frontage() -> void:
 ## several storefronts). `Vector2.INF` with no building there. Day 8's red arrow and its task's
 ## contact end here: *"or better to the door"* (sandy-egret).
 func way_in_behind(sidewalk: Vector2) -> Vector2:
-	if _map == null:
+	var building := _building_behind(sidewalk)
+	if building == null:
 		return Vector2.INF
+	var x := building.way_in_local_x(sidewalk.x - building.position.x)
+	return building.position + Vector2(x, -Tuning.TILE_SIZE * 0.5)
+
+## What shows on the front of the building directly north of the sidewalk point `sidewalk`
+## (`Building.facade()`), the one `mark_the_burnt_frontage()` burns behind a scar left there: what day
+## 3's fire burns on. Null with no building there, and for the power station, which never burns.
+func facade_behind(sidewalk: Vector2) -> BuildingFacade:
+	var building := _building_behind(sidewalk)
+	return building.facade() if building != null else null
+
+## The building whose lot holds the tile directly north of the sidewalk point `sidewalk`, or null.
+func _building_behind(sidewalk: Vector2) -> Building:
+	if _map == null:
+		return null
 	var wall_tile := _map.world_to_tile(sidewalk) + Vector2i.UP
 	for building in _buildings:
 		if building.lot_rect().has_point(wall_tile):
-			var x := building.way_in_local_x(sidewalk.x - building.position.x)
-			return building.position + Vector2(x, -Tuning.TILE_SIZE * 0.5)
-	return Vector2.INF
+			return building
+	return null
 
 ## **One block's buildings, shown as what the block is now**, during the day rather than at dawn —
 ## day 11's market, boarded up ahead of her while she cannot see it (`ResistanceHappenings`). The

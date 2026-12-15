@@ -74,7 +74,7 @@ func refresh() -> void:
 static func window_pictures() -> Array[StringName]:
 	return [Building.WINDOW_DARK, Building.WINDOW_LIT, Building.WINDOW_TALL_DARK,
 			Building.WINDOW_TALL_LIT, Building.WINDOW_SHUTTERED_DARK, Building.WINDOW_SHUTTERED_LIT,
-			Building.WINDOW_BURNT]
+			Building.WINDOW_BURNT, Building.WINDOW_TALL_BURNT]
 
 ## The pictures a ground floor shows in a column: the plinth or a shop.
 static func ground_pictures() -> Array[StringName]:
