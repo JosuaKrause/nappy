@@ -1,0 +1,71 @@
+63 rows; radii x1.333, peaks x0.8, the bar's fall 5.1 (6.0 today), a mean period of 592 px (448 today)
+
+1. the fall alone: rows whose walk_through_cost() changes side of the wall line of 48 (EventScheduler.WALL_WORTH_OF_COST)
+   change side: pigeon_flock 44.9 -> 48.2 (none); protest 46.4 -> 51.7 (friction)
+   within 8 points of the line: dog_walker 42.7 -> 44.8 (friction); homeless_yeller 40.0 -> 44.1 (friction); leaf_blower 52.9 -> 56.6 (wall); pigeon_flock 44.9 -> 48.2 (none); loudspeaker 40.0 -> 44.1 (friction); protest 46.4 -> 51.7 (friction)
+
+2. the 14 rows: today | radii kept at the new fall | radii and peaks scaled at the new fall
+   row                    outer |        pass 20 px |       pass 128 px |      walk_through | share of a period
+   homeless_yeller    210->280 |  14.5  18.6  13.7 |   1.2   4.5   6.1 |  40.0  44.1  40.8  | 94% 71% 95%
+   busker             190->253 |  12.1  15.8  11.4 |  -1.5   1.2   3.4 |  34.7  38.4  35.4  | 85% 64% 86%
+   leaf_blower        190->253 |  22.7  26.4  23.1 |  -1.5   1.2   3.4 |  52.9  56.6  54.8  | 85% 64% 86%
+   ice_cream_van      240->320 |  -0.3   4.3  -2.4 |  -6.3  -2.3  -5.7 |  18.4  23.1  17.5  | 107% 81% 108%
+   loudspeaker        210->280 |  14.5  18.6  13.7 |   1.2   4.5   6.1 |  40.0  44.1  40.8  | 94% 71% 95%
+   curfew_announce    210->280 |  72.9  77.0  76.3 |  33.3  36.6  53.3 |  73.7  77.8  76.8  | 94% 71% 95%
+   protest            269->359 |  15.7  20.9  14.5 |   5.3  10.0   8.5 |  46.4  51.7  47.2  | 120% 91% 121%
+   police_patrol      185->247 |   5.7   9.3   4.5 |  -4.8  -2.1  -1.6 |   5.9   9.5   4.7  | 83% 62% 83%
+   military_convoy    300->400 |  68.3  74.1  70.4 |  50.3  55.6  60.6 |  68.6  74.5  70.6  | 134% 101% 135%
+   abduction          250->333 |   5.4  10.3   3.6 |  -2.0   2.2  -0.4 |   5.5  10.4   3.7  | 112% 84% 113%
+   night_raid         330->440 |  36.1  42.5  35.7 |  25.8  31.7  30.1 |  83.9  90.4  86.6  | 147% 111% 149%
+   fire_truck         340->453 |  96.5 103.2 100.2 |  76.8  83.0  89.2 |  97.0 103.7 100.5  | 152% 115% 153%
+   firefight          374->499 |  64.0  71.3  62.1 |  52.4  59.3  55.1 | 132.1 139.4 132.8  | 167% 126% 168%
+   reversing_lorry    175->233 |   5.7   9.1   3.7 |  -5.1  -2.8  -3.0 |  23.1  26.5  21.7  | 78% 59% 79%
+   the peak factor at which each row's pass at 20 px costs what it costs today: homeless_yeller 0.81, busker 0.81, leaf_blower 0.79, ice_cream_van 0.85, loudspeaker 0.81, curfew_announce 0.77, protest 0.82, police_patrol 0.83, military_convoy 0.79, abduction 0.83, night_raid 0.80, fire_truck 0.78, firefight 0.81, reversing_lorry 0.85
+   least 0.77, median 0.81, most 0.85
+
+3. the far sidewalk's middle (128 px from the middle of hers on a street across)
+   42 rows make noise; 22 reach it today, 20 stop short
+   of those that stop short, 11 would reach it at x1.333: cat_dash 120->160, dog_walker 105->140, schoolchildren 120->160, street_chase 110->147, poster_crew 110->147, poster_crew_square 110->147, checkpoint_hut 98->131, checkpoint_post 98->131, door_guard 120->160, van_guard_giving_chase 120->160, masked_pursuer 120->160
+   and stay short: alley_mouse 60->80, cafe_tables 64->85, burnt_shell 78->104, market_stall 64->85, cyclist 90->120, food_cart 38->51, chatting_mother 70->93, car_accident 96->128, basement_steam 90->120
+   reach it today and are kept (8): loose_dog, pigeon_flock, charging_dog, alley_robbery, robber_giving_chase, policeman_giving_chase, guardsman_giving_chase, finale_explosion
+
+4. line_reach() (where the peak emission crosses the fall) against the far lane's 32 px and the way across's 112 px
+   row                         role     6.0     5.1 |  scaled  
+   cat_dash                    none   102.4   105.3 |   105.3  
+   dog_walker              friction    97.5    98.6 |    98.6  
+   schoolchildren              none   108.5   110.3 |   110.3  
+   street_chase                none    96.3    98.5 |    98.5  
+   food_cart               friction    29.9    31.4 |    31.4  
+   door_guard                  wall   103.1   105.9 |   105.9  
+   van_guard_giving_chase      wall   103.1   105.9 |   105.9  
+   masked_pursuer              wall   103.1   105.9 |   105.9  
+   the dog walker, were it scaled: 129.3 px at x1.333 (the bound is 112)
+   peaks between the falls (the hints call a row loud where its peak is over the fall): none
+   the nearest peak under the new fall: poster_crew_square 5.0
+   the food cart's reach is 31.4 px at the new fall and crosses 32 at a fall of 4.71
+   the man who shouts: a loud reach of 183 px today, 187 at the new fall with his radius kept, 242 scaled
+
+5. running against walking through a row (tests/test_events_costs.gd), and the cyclist's pinned pass
+   a row is cheaper to run through where its mean emission on the line is over 29.6 at a fall of 6.0, 27.6 at 5.1
+   dog_walker         mean  24.7 today,  24.7 then
+   loose_dog          mean  28.8 today,  28.8 then  << crosses
+   the loose dog: peak 39, mean 28.8; under the line at a peak of 37.4 or less
+   the cyclist's full pass: 16.0 at 6.0, 17.8 at 5.1; 16.0 again at a peak of 16.9 (18 today)
+
+6. the telegraph each scaled row owes (Tuning.required_telegraph_time(): the band, or the whole radius of a row faster
+   than she walks, times a moving field's stretch, twice where the core ends the day), and its forward reach
+   homeless_yeller     1.91 s ->  2.54 s   forward reach  223 ->  298 px
+   busker              1.58 s ->  2.10 s   forward reach  190 ->  253 px
+   fire_truck          5.96 s ->  7.95 s   forward reach  548 ->  731 px
+   leaf_blower         1.58 s ->  2.10 s   forward reach  190 ->  253 px
+   ice_cream_van       2.09 s ->  2.78 s   forward reach  240 ->  320 px
+   reversing_lorry     2.80 s ->  4.07 s   forward reach  175 ->  233 px  (x2, deadly core)
+   police_patrol       1.80 s ->  2.40 s   forward reach  217 ->  290 px
+   loudspeaker         1.79 s ->  2.39 s   forward reach  210 ->  280 px
+   curfew_announce     1.79 s ->  2.39 s   forward reach  210 ->  280 px
+   abduction           3.67 s ->  4.90 s   forward reach  338 ->  450 px
+   night_raid          2.83 s ->  3.77 s   forward reach  330 ->  440 px
+   military_convoy     4.29 s ->  5.72 s   forward reach  395 ->  526 px
+   protest             2.50 s ->  3.33 s   forward reach  269 ->  359 px
+   firefight           6.30 s ->  9.01 s   forward reach  374 ->  499 px  (x2, deadly core)
+   the widest forward reach, 731 px, against the events' stream of 900 (Tuning.EVENT_STREAM_RADIUS)

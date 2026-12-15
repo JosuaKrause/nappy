@@ -1,0 +1,314 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=90210
+[RunState] run started, seed=90210
+[RunState] run started, seed=90210
+[RunState] run started, seed=90210
+[RunState] run started, seed=90210
+  quiet squares: 4 dressed, 3 asked again once requisitioned
+[RunState] run started, seed=90210
+-- test_blocks.gd                        101325 ms
+-- test_generator.gd                     166691 ms
+[RunState] run started, seed=4242
+[RunState] run started, seed=90210
+[RunState] run started, seed=4242
+[RunState] run started, seed=90210
+[RunState] run started, seed=500000
+[RunState] run started, seed=604729
+[RunState] run started, seed=709458
+[RunState] run started, seed=814187
+[RunState] run started, seed=918916
+[RunState] run started, seed=1023645
+[RunState] run started, seed=4242
+[RunState] run started, seed=90210
+[RunState] run started, seed=4242
+[RunState] run started, seed=4242
+[RunState] run started, seed=90210
+[RunState] run started, seed=90210
+[RunState] run started, seed=4242
+[RunState] run started, seed=4242
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+-- test_home_block.gd                     60510 ms
+
+FAIL  test_generator.gd: seed 1000: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 1000: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 8919: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 8919: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 16838: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 16838: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 24757: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 24757: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 32676: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 32676: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 40595: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 40595: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 48514: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 48514: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 56433: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 56433: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 64352: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 64352: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 72271: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 72271: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 80190: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 80190: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 88109: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 88109: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 96028: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 96028: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 103947: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 103947: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 111866: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 111866: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 119785: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 119785: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 127704: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 127704: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 135623: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 135623: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 143542: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 143542: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 151461: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 151461: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 159380: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 159380: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 167299: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 167299: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 175218: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 175218: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 183137: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 183137: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 191056: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 191056: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 198975: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 198975: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 206894: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 206894: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 214813: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 214813: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 222732: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 222732: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 230651: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 230651: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 238570: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 238570: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 246489: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 246489: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 254408: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 254408: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 262327: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 262327: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 270246: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 270246: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 278165: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 278165: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 286084: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 286084: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 294003: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 294003: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 301922: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 301922: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 309841: block (5, 5): its buildings and holes make up the lot (80 + 4 of 100)
+FAIL  test_generator.gd: seed 309841: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 1000: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 8919: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 16838: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 24757: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 32676: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 40595: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 48514: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 56433: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 64352: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 72271: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 80190: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 88109: building rects cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 1000: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 8919: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 16838: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 24757: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 32676: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 40595: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 48514: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 56433: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 64352: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 72271: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 80190: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 88109: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 96028: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 103947: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 111866: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 119785: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 127704: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 135623: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 143542: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 151461: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 159380: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 167299: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 175218: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 183137: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 191056: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 198975: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 206894: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 214813: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 222732: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 230651: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 238570: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 246489: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 254408: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 262327: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 270246: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 278165: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 286084: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 294003: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 301922: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 309841: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 317760: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 325679: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 333598: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 341517: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 349436: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 357355: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 365274: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 373193: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 381112: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 389031: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 396950: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 404869: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 412788: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 420707: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 428626: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 436545: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 444464: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 452383: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 460302: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 468221: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 476140: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 484059: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 491978: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 499897: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: and a zone is still not a whole meter in one traverse (12.8s of 11.3s)
+FAIL  test_generator.gd: and neither size is filled by one traverse (1.2, 0.9)
+FAIL  test_generator.gd: a 2x1 calm zone costs about what the other two do per traverse of itself (0.9 laps, against 1.2 and 0.9)
+FAIL  test_generator.gd: seed 1000: the wall in (4, 4, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: the wall in (4, 4, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: dead end (4, 4, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 1000: the wall in (11, 7, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: the wall in (11, 7, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: dead end (11, 7, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 1000: the wall in (1, 7, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: the wall in (1, 7, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: dead end (1, 7, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 1000: the wall in (7, 2, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: the wall in (7, 2, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: dead end (7, 2, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 1000: the wall in (10, 8, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: the wall in (10, 8, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: dead end (10, 8, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 1000: the wall in (0, 3, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: the wall in (0, 3, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: dead end (0, 3, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 8919: the wall in (6, 1, 1) is at one end of it
+FAIL  test_generator.gd: seed 8919: the wall in (6, 1, 1) is at one end of it
+FAIL  test_generator.gd: seed 8919: dead end (6, 1, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 8919: the wall in (5, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 8919: the wall in (5, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 8919: dead end (5, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 16838: the wall in (3, 1, 1) is at one end of it
+FAIL  test_generator.gd: seed 16838: the wall in (3, 1, 1) is at one end of it
+FAIL  test_generator.gd: seed 16838: dead end (3, 1, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 16838: the wall in (11, 5, 1) is at one end of it
+FAIL  test_generator.gd: seed 16838: the wall in (11, 5, 1) is at one end of it
+FAIL  test_generator.gd: seed 16838: dead end (11, 5, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 16838: the wall in (11, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 16838: the wall in (11, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 16838: dead end (11, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 24757: the wall in (7, 6, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: the wall in (7, 6, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: dead end (7, 6, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 24757: the wall in (11, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: the wall in (11, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: dead end (11, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 24757: the wall in (2, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: the wall in (2, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: dead end (2, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 24757: the wall in (1, 10, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: the wall in (1, 10, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: dead end (1, 10, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 24757: the wall in (7, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: the wall in (7, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 24757: dead end (7, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 32676: the wall in (8, 10, 1) is at one end of it
+FAIL  test_generator.gd: seed 32676: the wall in (8, 10, 1) is at one end of it
+FAIL  test_generator.gd: seed 32676: dead end (8, 10, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 40595: the wall in (11, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 40595: the wall in (11, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 40595: dead end (11, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 48514: the wall in (9, 3, 1) is at one end of it
+FAIL  test_generator.gd: seed 48514: the wall in (9, 3, 1) is at one end of it
+FAIL  test_generator.gd: seed 48514: dead end (9, 3, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 48514: the wall in (7, 4, 1) is at one end of it
+FAIL  test_generator.gd: seed 48514: the wall in (7, 4, 1) is at one end of it
+FAIL  test_generator.gd: seed 48514: dead end (7, 4, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 48514: the wall in (11, 9, 1) is at one end of it
+FAIL  test_generator.gd: seed 48514: the wall in (11, 9, 1) is at one end of it
+FAIL  test_generator.gd: seed 48514: dead end (11, 9, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 56433: the wall in (0, 3, 1) is at one end of it
+FAIL  test_generator.gd: seed 56433: the wall in (0, 3, 1) is at one end of it
+FAIL  test_generator.gd: seed 56433: dead end (0, 3, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 56433: the wall in (8, 2, 1) is at one end of it
+FAIL  test_generator.gd: seed 56433: the wall in (8, 2, 1) is at one end of it
+FAIL  test_generator.gd: seed 56433: dead end (8, 2, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 56433: the wall in (0, 9, 1) is at one end of it
+FAIL  test_generator.gd: seed 56433: the wall in (0, 9, 1) is at one end of it
+FAIL  test_generator.gd: seed 56433: dead end (0, 9, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 56433: the wall in (11, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 56433: the wall in (11, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 56433: dead end (11, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 64352: the wall in (5, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 64352: the wall in (5, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 64352: dead end (5, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 72271: the wall in (5, 2, 1) is at one end of it
+FAIL  test_generator.gd: seed 72271: the wall in (5, 2, 1) is at one end of it
+FAIL  test_generator.gd: seed 72271: dead end (5, 2, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 72271: the wall in (5, 9, 1) is at one end of it
+FAIL  test_generator.gd: seed 72271: the wall in (5, 9, 1) is at one end of it
+FAIL  test_generator.gd: seed 72271: dead end (5, 9, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 72271: the wall in (6, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 72271: the wall in (6, 0, 1) is at one end of it
+FAIL  test_generator.gd: seed 72271: dead end (6, 0, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 72271: the wall in (1, 10, 1) is at one end of it
+FAIL  test_generator.gd: seed 72271: the wall in (1, 10, 1) is at one end of it
+FAIL  test_generator.gd: seed 72271: dead end (1, 10, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 80190: the wall in (11, 8, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: the wall in (11, 8, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: dead end (11, 8, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 80190: the wall in (6, 4, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: the wall in (6, 4, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: dead end (6, 4, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 80190: the wall in (0, 8, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: the wall in (0, 8, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: dead end (0, 8, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 80190: the wall in (4, 1, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: the wall in (4, 1, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: dead end (4, 1, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 80190: the wall in (0, 7, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: the wall in (0, 7, 1) is at one end of it
+FAIL  test_generator.gd: seed 80190: dead end (0, 7, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 88109: the wall in (6, 9, 1) is at one end of it
+FAIL  test_generator.gd: seed 88109: the wall in (6, 9, 1) is at one end of it
+FAIL  test_generator.gd: seed 88109: dead end (6, 9, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 88109: the wall in (4, 4, 1) is at one end of it
+FAIL  test_generator.gd: seed 88109: the wall in (4, 4, 1) is at one end of it
+FAIL  test_generator.gd: seed 88109: dead end (4, 4, 1) is walled 2 tiles deep (found 4)
+FAIL  test_home_block.gd: both seeds build all three home-block buildings (1 vs 1)
+FAIL  test_home_block.gd: lot [P: (86, 86), S: (10, 8)]: no roof furniture on either seed
+133939 checks, 272 failures
+PARTIAL RUN — only suites matching test_generator, test_home_block, test_blocks. Not a green build.
+
+real	8m22.834s
+user	4m29.910s
+sys	0m19.200s
