@@ -1,6 +1,6 @@
 # quiet-puffin — The modelled robber takes the place of the drawn one, the thief with the bag too · 2026-12-15
 
-The robber's part of the item "The people who chase her run". The player's yes to him: "robber looks good now" (inbox #2249 in busy-magpie), after the corrections of the record quiet-puffin-sandy-dolphin. What is left of the item is the guard.
+The robber's part of the item "The people who chase her run". The player's yes to him: "robber looks good now" (inbox #2249 in busy-magpie), after the corrections of the record quiet-puffin-sandy-dolphin.
 
 **Built** (#2380). Everybody the game drew with the robber's pictures is the modelled man: the one who waits in an alley, the man at a chalk mark, the one at the roadblock of day 13's task, the one a task sends at her, the thief with the red handbag, and their badges. The 37 drawings are deleted. `ModelledFigure` takes him as one more set of data, and `PursuerLook` draws him and the policeman by one path.
 
