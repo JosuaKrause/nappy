@@ -659,14 +659,15 @@ class _DrawnWalls extends RefCounted:
 		return held
 
 	## Hands the walls the run's tags at `tasks` done, from every cell they say a tag may stand on,
-	## as the city's builder does, counted.
-	func wear_tags(tasks: int) -> void:
+	## as the city's builder does, counted. Returns what it handed.
+	func wear_tags(tasks: int) -> Graffiti:
 		var resistance := ResistanceRunState.new()
 		resistance.set_progress(tasks)
 		var graffiti := Graffiti.new(GraffitiPlaces.of(walls.cells_for_tags(), Vector2i.ZERO,
 				run.run_rng("graffiti")), resistance)
 		graffiti.count_the_tasks()
 		walls.wear(graffiti)
+		return graffiti
 
 	## How many tags the fronts were last handed, over and beneath.
 	func tags_handed() -> int:
@@ -1377,12 +1378,7 @@ func _test_a_torn_sprayed_sheet_draws_its_marble_and_shows_the_tag(t: TestRunner
 ## on as the city's builder does, and returns the cells the dawn keeps free of a first sheet
 ## (`Graffiti.keeps_bare()`), sorted.
 static func _keep_the_wall_places(drawn: _DrawnWalls, tasks: int) -> Array[Vector2i]:
-	var resistance := ResistanceRunState.new()
-	resistance.set_progress(tasks)
-	var graffiti := Graffiti.new(GraffitiPlaces.of(drawn.walls.cells_for_tags(), Vector2i.ZERO,
-			drawn.run.run_rng("graffiti")), resistance)
-	graffiti.count_the_tasks()
-	drawn.walls.wear(graffiti)
+	var graffiti := drawn.wear_tags(tasks)
 	var kept: Array[Vector2i] = []
 	for tile in drawn.walls.cells_for_tags():
 		if graffiti.keeps_bare(tile):
@@ -1446,8 +1442,10 @@ func _test_a_dawn_pastes_over_a_sheet_on_a_wall_place(t: TestRunner) -> void:
 			"a dawn pasted over a sheet a crew hung on a wall place (%d of %d)" % [covered, kept.size()])
 	drawn.release()
 
-## **A poster crew hangs a sheet on a wall place like on any cell**: in the opened city, where the
-## dawns have kept the wall places bare, a crew stood at one pastes it.
+## **A poster crew hangs a sheet on a wall place like on any cell**: in the opened city, which holds
+## no sheet at all (`_open()` marks every dawn pasted, so no dawn has run), a crew stood at a wall
+## place of the city's list pastes it. That the dawn leaves the wall places free is the drawn walls'
+## check above and the builder's (`tests/test_simulation_builder.gd`), not this one's.
 func _test_a_crew_pastes_a_wall_place_like_any_cell(t: TestRunner) -> void:
 	await _open(t, SEEDS[0])
 	var resistance := ResistanceRunState.new()
@@ -1458,7 +1456,7 @@ func _test_a_crew_pastes_a_wall_place_like_any_cell(t: TestRunner) -> void:
 		if graffiti.keeps_bare(tile) and not _run.posters().has_sheet(tile):
 			kept.append(tile)
 	kept.sort()
-	t.check(not kept.is_empty(), "the opened city keeps wall places bare (%d)" % kept.size())
+	t.check(not kept.is_empty(), "the opened city has wall places among its cells (%d)" % kept.size())
 	if kept.is_empty():
 		_close()
 		return

@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_a_count_that_goes_down_takes_the_newest_off(t)
 	_test_none_stands_nothing(t)
 	_test_the_wall_places_are_the_same_at_every_count(t)
+	_test_every_pair_and_every_sign_stands_on_wall_places_and_on_the_others(t)
 
 # ----------------------------------------------------------------- the rig ---
 
@@ -137,3 +138,25 @@ func _test_the_wall_places_are_the_same_at_every_count(t: TestRunner) -> void:
 			"the same cells are kept whatever the count")
 	var none := Graffiti.none()
 	t.check(not none.keeps_bare(cells[0]), "with no places, no cell is kept")
+
+## **Every color pair and every sign stands on the wall places and on the other places alike**: a
+## look that said which lies on bare wall and which on a sheet would mean something, where the
+## walls mean nothing by it (PLAYTEST-02 14). With the even positions as the wall places, the pair
+## `(i + p) % 4` gave them two pairs and the others the other two.
+func _test_every_pair_and_every_sign_stands_on_wall_places_and_on_the_others(t: TestRunner) -> void:
+	var cells := _cells()
+	var graffiti := Graffiti.new(_places(cells), _resistance(Tuning.GRAFFITI_AFTER_TASKS.size() - 1))
+	graffiti.count_the_tasks()
+	var pairs := {"wall": {}, "other": {}}
+	var signs := {"wall": {}, "other": {}}
+	for tile in cells:
+		var tag := graffiti.tag_at(tile)
+		if tag != null:
+			var kind := "wall" if graffiti.keeps_bare(tile) else "other"
+			(pairs[kind] as Dictionary)["%s %s" % [tag.fill(), tag.outline()]] = true
+			(signs[kind] as Dictionary)[tag.which_sign()] = true
+	for kind: String in pairs:
+		t.check((pairs[kind] as Dictionary).size() == Palette.GRAFFITI_PAIRS.size()
+				and (signs[kind] as Dictionary).size() == GraffitiLook.Sign.size(),
+				"%s places wear every pair and every sign (%d, %d)"
+				% [kind, (pairs[kind] as Dictionary).size(), (signs[kind] as Dictionary).size()])

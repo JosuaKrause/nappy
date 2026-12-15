@@ -181,7 +181,9 @@ var _graffiti := Graffiti.none()
 var _pasted_today: Dictionary = {}
 
 ## Hands the walls the resistance's tags they wear (`Graffiti`), counted at each dawn before the
-## walls are dressed (`SimulationBuilder`).
+## walls are dressed (`SimulationBuilder`). **What it hands decides the pasting as well as the
+## tags**: the dawn leaves the wall places free of a first sheet (`Graffiti.keeps_bare()`), so it
+## comes before the first `dress_for()`.
 func wear(graffiti: Graffiti) -> void:
 	_graffiti = graffiti
 
