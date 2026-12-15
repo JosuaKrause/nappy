@@ -8,6 +8,8 @@
 
    Said in the chat on 2026-12-14 of the sections "The riot van", "The army truck" and "The moving vans" on the page #2231 (pull requests #2325, #2326, #2327), and of the size of vehicles beside people (inbox #2331, #2335). The assistant had just said that pictures of the same street with the vehicles at today's size, 15% bigger, 25% bigger and true size, and with parked trucks taking the whole or half the sidewalk, were being made.
 
+   The first words of the note, "the riot van and army truck look good", answer the review items `2026-12-13-brisk-toad-azure-newt` (the riot van) and `2026-12-13-brisk-toad-gentle-pelican` (the army truck).
+
 2. **The note.**
 
    > the riot van and army truck look good. moving truck I will need another look later once we settle the size. let's focus on the size first. take a few example placements and try out different sizes with people comparisons. maybe also try different sidewalk and road sizes. then put them up for comparison
