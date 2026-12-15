@@ -848,9 +848,9 @@ func _tick(delta: float) -> void:
 	var post := _composed.barrier_post()
 	if post and post.has_left_its_body() and not _guard_spent:
 		# The body is a child of a node that is walking away, so it is re-pinned on every frame he
-		# moves. The band's picture is its own node (`RoadblockLook.RoadblockBand`), which stands at
-		# the body and needs no redraw for it. A spent guard moves nothing, so there is nothing to
-		# re-pin.
+		# moves. The band's picture is its slices and the guards still posted, nodes of their own
+		# (`SpreadLook.Slice`, `RoadblockLook.PostedGuard`) standing at the body, which need no redraw
+		# for it. A spent guard moves nothing, so there is nothing to re-pin.
 		post.keep_the_body()
 
 ## **A pursuer that warns over the street is drawn on the warning layer for the whole of its
