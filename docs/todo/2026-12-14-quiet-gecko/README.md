@@ -2,7 +2,7 @@ priority: now
 
 # quiet-gecko — Water towers smaller than true scale · filed 2026-12-14
 
-**The player's words** (the playtest file is `docs/playtests/2026-12-14-sunny-dolphin.md`). Direct quote: "scale water towers down a bit. people usually see them from the street so a smaller scale is already what people have in mind. they typically don't get close to one and thus don't have a scale reference" (inbox #2360 in sunny-dolphin).
+**The player's words** (the playtest file is `docs/playtests/2026-12-14-sunny-dolphin.md`). Direct quote: "scale water towers down a bit. people usually see them from the street so a smaller scale is already what people have in mind. they typically don't get close to one and thus don't have a scale reference" (inbox #2360 in sunny-dolphin). Of the tower of 128 px on the first picture, direct quote: "take one segment out of the water tower" (inbox #2368 in spotted-lark), read as the tank one of the sections between two hoops shorter, with its width, legs and roof as they are.
 
 **Read as:** a water tower is drawn smaller than true scale. It is the one thing of the city the player has named as leaving the city's single scale, and the reason is that people know water towers from the street, from below and from afar. How much smaller "a bit" is, the words do not say. (The assistant's reading, not the player's words.)
 
