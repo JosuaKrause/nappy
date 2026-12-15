@@ -1,7 +1,7 @@
 # taxis in the traffic: one car in ten is a yellow taxi
 
 Evidence for the item `a-taxi-among-the-cars.md` of the queue entry busy-koala, after the player's yes to the taxi shown in
-pull request #2323 and their words that taxis come in at random from the car spawner (the inbox note, GitHub issue #2334, not yet filed into a playtest). The
+pull request #2323 and their words that taxis come in at random from the car spawner (inbox #2334 in pebbly-otter). The
 model is the one of `docs/evidence/busy-koala-blender-taxi-2026-12-14/`; this folder says how its ten pictures got into the
 game and shows the game's own street with one.
 

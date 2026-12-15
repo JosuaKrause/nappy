@@ -3,7 +3,7 @@
 
 The item "A yellow taxi, modelled as one of the crowd's cars, is shown for a yes or no" of the entry busy-koala, finished: the taxi is in the game. The other item, the muted wheels on the police car, stays open.
 
-**The player's words**, direct quote, of the taxi shown on the page of the new models (pull request #2323): "yes, also let's add the taxes and have them randomly spawn in from the car spawner" (the inbox note, GitHub issue #2334, not yet filed into a playtest). "Taxes" is read as "taxis", the yellow taxi as shown is a yes, and a taxi comes in at random wherever a car does. How many and whether the sign dims at dusk are not answered, so the picks stand: one car in ten, and a sign that dims with the city.
+**The player's words**, direct quote, of the taxi shown on the page of the new models (pull request #2323): "yes, also let's add the taxes and have them randomly spawn in from the car spawner" (inbox #2334 in pebbly-otter). "Taxes" is read as "taxis", the yellow taxi as shown is a yes, and a taxi comes in at random wherever a car does. How many and whether the sign dims at dusk are not answered, so the picks stand: one car in ten, and a sign that dims with the city.
 
 **Built.**
 - Ten pictures, the taxi's white body and its trim in the five views, `art/illustrated/crowd-taxi/`: the files the model's script renders with its plain kind (`docs/evidence/busy-koala-blender-taxi-2026-12-14/taxi.py`), copied by `docs/evidence/taxis-in-the-traffic-2026-12-14/install.py`. A direct PNG family on the crowd's atlas page, since the crowd car's SVGs have no sign to be a canvas for it. Its wheels and its long shadows are the crowd car's own, as that evidence found they could be: nothing else is drawn for it.
