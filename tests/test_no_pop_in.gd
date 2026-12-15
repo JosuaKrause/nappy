@@ -127,15 +127,13 @@ static func _drawn_in(view: VisibleView, instance: EventInstance, stepped := Vec
 				return true
 	return false
 
-## How far `row` goes in the step it takes on the tick it is made, before it is first drawn, where it is
-## drawn from a model: its long shadow lies further out than anything else of it.
+## How far `row` goes in the step it takes on the tick it is made, before it is first drawn: every row
+## that moves takes one, at its own speed, whatever it draws.
 static func _first_step_of(row: EventDef) -> float:
-	if EventPictures.modelled(row.picture()).is_empty():
-		return 0.0
 	var speed := row.pursuit().speed() if row.pursues() else row.speed()
 	return speed / float(Engine.physics_ticks_per_second)
 
-## Asked where each is made, and of a man drawn from a model where his first step has brought him too.
+## Asked where each is made, and where its first step has brought it too.
 func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
 	var placed := 0
