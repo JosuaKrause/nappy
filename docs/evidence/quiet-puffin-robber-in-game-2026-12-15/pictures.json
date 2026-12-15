@@ -1,0 +1,34 @@
+{
+ "pitch": 25.0,
+ "length": 0.5,
+ "robber": {
+  "canvas": [
+   46,
+   50
+  ],
+  "anchor": [
+   23,
+   43
+  ]
+ },
+ "long-shadows": {
+  "canvas": [
+   49,
+   32
+  ],
+  "anchor": [
+   35,
+   6
+  ]
+ },
+ "pictures": 199,
+ "shadows": 280,
+ "a mirrored picture differs from the real one by at most, of 255": {
+  "stand": 9.8,
+  "alert": 9.9,
+  "lunge": 5.4,
+  "creep": 11.4,
+  "walk": 10.3,
+  "sprint": 12.2
+ }
+}

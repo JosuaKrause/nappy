@@ -1,7 +1,7 @@
 class_name PursuerLook
 extends EventLook
 ## A man on foot who comes after her: the robbers, the policeman, the masked man and the guards who
-## give chase, each drawn by the stage he is in (waiting, warning with a hand raised, running).
+## give chase, each drawn by the stage he is in (waiting, warning her, running, reaching for her).
 
 ## The farthest the passer-by stands from the man's feet on either axis, which `_beside_the_figure()` packs
 ## the offset in: where the walker stood is at most `TakeSpec.contact()` from him and every view's place is
@@ -18,64 +18,22 @@ func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDr
 		skip_draw: bool, drawn_view: DrawnView) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_held = HeldPasserByLook.new(owner, drawer)
-	_modelled = EventPictures.modelled(look.picture())
+	var figures := EventPictures.modelled(look.picture())
+	_modelled = null if figures.is_empty() else figures[0]
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	if _modelled != null:
 		_draw_modelled_man(canvas)
 		return
-	match _look.picture():
-		EventDef.Look.ROBBER, EventDef.Look.ROBBER_GIVING_CHASE:
-			_draw_robber(canvas)
-		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, \
-				EventDef.Look.VAN_GUARD_GIVING_CHASE, \
-				EventDef.Look.GUARDSMAN_GIVING_CHASE:
-			_draw_masked_pursuer(canvas)
+	_draw_masked_pursuer(canvas)
 
-## Hood up and hands in the coat while he is only somewhere; both hands out of the coat, walking at
-## her, through his notice; leaning out over a forward leg once he lunges.
-##
-## The same rule as the cat above, at the one row where reading it wrong ends the run: the postures
-## are the states waiting for her (`EventDef.waits_for_her()`) invented, and `is_waiting()` and
-## `is_telegraphing()` are exactly the lines between them. What the player has to be able to see
-## from an alley mouth is not "there is a man there" but *which of the three men that is* — so
-## the change of posture happens on the frame he notices her, and again on the frame he lunges
-## *(velvet-marten, #699: "warning (when the player gets close; needs to be visually distinct),
-## and then the actual charging")*.
-func _draw_robber(canvas: CanvasItem) -> void:
-	_draw_body_shadow(canvas)
-	var waiting := event.is_waiting()
-	var by_view := _robber_pictures()
-	# Once he has noticed her, `EventPursuit` already keeps `EventInstance.facing_now()` pointed at
-	# her for every frame of the telegraph and the lunge alike — `draw_body()`'s ordinary reading,
-	# `EventInstance.facing_now()`. Before that he has nothing of his own to face except the alley
-	# he was sited in, and a man only watching the street is worth nothing next to a man watching
-	# *her* — see `robber_waiting_heading()`.
-	var heading := robber_waiting_heading() if waiting else event.facing_now()
-	var view := select_view(heading)
-	_drawer.stand(canvas, by_view[view], Vector2.ZERO, Vector2.ZERO,
-			is_mirrored())
-
-## The robber's picture for this frame: waiting, his two-frame alert walk through his notice
-## (`is_telegraphing()`, which the sent robber, arriving already chasing, never is), and the lunge
-## with its stride frame once he goes. The waiting posture holds still by construction — he has
-## nothing to stride toward yet. The one place the choice is made.
-func _robber_pictures() -> Dictionary:
-	if event.is_waiting():
-		return EventPictures.ROBBER_WAITING_BY_VIEW
-	if event.is_telegraphing():
-		return EventPictures.ROBBER_ALERT_BY_VIEW_B if gait_is_stepping() \
-				else EventPictures.ROBBER_ALERT_BY_VIEW
-	return EventPictures.ROBBER_LUNGING_BY_VIEW_B if gait_is_stepping() \
-			else EventPictures.ROBBER_LUNGING_BY_VIEW
-
-## **A man drawn from a model** (`ModelledFigure`): the policeman on foot. He faces her while he is after her
-## (`EventPursuit` keeps `EventInstance.facing_now()` on her) and his vehicle's door as he walks back
-## (`EventOfficer.walk_back()`); what he is doing is `_pose_now()`, and each picture of a gait is the ground he
-## has covered. His long shadow is the same pose's.
+## **A man drawn from a model** (`ModelledFigure`): the policeman on foot and the robbers. He faces her while
+## he is after her (`EventPursuit` keeps `EventInstance.facing_now()` on her), his vehicle's door as he walks
+## back (`EventOfficer.walk_back()`), and where he waits for her, her (`_drawn_heading()`); what he is doing is
+## `_pose_now()`, and each picture of a gait is the ground he has covered. His long shadow is the same pose's.
 func _draw_modelled_man(canvas: CanvasItem) -> void:
-	var view := select_view(event.facing_now())
+	var view := select_view(_drawn_heading())
 	var pose := _pose_now()
 	var ground := event.path_travelled()
 	_cast_modelled(canvas, _modelled, pose, _view_sector, ground)
@@ -85,20 +43,32 @@ func _draw_modelled_man(canvas: CanvasItem) -> void:
 	else:
 		draw_him.call()
 
-## What a man drawn from a model is doing, the one place it is chosen:
+## Her, for a robber who waits: before he has noticed her he has nothing of his own to face but the alley he
+## was sited in, and a man only watching the street is worth nothing next to a man watching her
+## (`robber_waiting_heading()`).
+##
+## Overrides EventLook._drawn_heading.
+func _drawn_heading() -> Vector2:
+	if _look.picture() == EventDef.Look.ROBBER and event.is_waiting():
+		return robber_waiting_heading()
+	return super()
+
+## **What a man drawn from a model is doing**, the one place it is chosen. She has to read from the mouth of an
+## alley which of the three he is, a man who waits, a man who has noticed her or a man who is coming, so his
+## pose changes on the frame he notices her and again on the frame he goes (velvet-marten #699):
 ## - holding the passer-by he took, as he walks them back;
-## - his hand raised, for the second the man out of a vehicle stands beside her before he charges
-##   (`is_standing_for_its_notice()`);
-## - standing while he does not move: through any other notice, and with her through a stop
-##   (`has_stopped_her()`, `_stands_still_now()`);
-## - walking once his chase is over, off or back to his vehicle;
+## - through his notice (`is_telegraphing()`), warning her where he stands, or coming at her slowly where he
+##   walks through it (`PursuitSpec.walk_speed()`, the alley robber);
 ## - reaching for her, once he is within his lunge of her (`EventInstance.is_at_her()`);
+## - standing while he does not move: waiting for her, and with her through a stop (`_stands_still_now()`);
+## - walking once his chase is over, off or back to his vehicle;
 ## - running all the rest of the time.
 func _pose_now() -> ModelledFigure.Pose:
 	if event.is_holding_someone():
 		return ModelledFigure.Pose.HOLDING
-	if event.is_standing_for_its_notice():
-		return ModelledFigure.Pose.ALERT
+	if event.is_telegraphing():
+		return ModelledFigure.Pose.CREEPING if _walks_through_its_notice() \
+				else ModelledFigure.Pose.ALERT
 	if event.is_at_her():
 		return ModelledFigure.Pose.LUNGING
 	if event.is_waiting() or _stands_still_now() or not event.gait_is_moving():
@@ -106,6 +76,10 @@ func _pose_now() -> ModelledFigure.Pose:
 	if event.is_on_its_way_out():
 		return ModelledFigure.Pose.WALKING
 	return ModelledFigure.Pose.RUNNING
+
+## Whether he is walking at her through his notice now, rather than standing for it.
+func _walks_through_its_notice() -> bool:
+	return event.gait_is_moving() and not event.is_standing_for_its_notice()
 
 ## None for a man drawn from a model, whose legs carry him.
 ##
@@ -116,14 +90,6 @@ func current_bob() -> float:
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:
 	return _modelled.step(_pose_now(), event.path_travelled()) if _modelled != null else super()
-
-## For a man drawn from a model, the ground his long shadow covers.
-##
-## Overrides EventLook.shadow_outlines.
-func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
-	if _modelled != null and _shadow != null:
-		return _shadow.outlines(origin)
-	return super(origin)
 
 ## Whether a man on foot is drawn standing rather than lunging: through his notice, and through a
 ## stop he has made of his catch (`has_stopped_her()`) until he turns to walk back.

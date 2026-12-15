@@ -44,8 +44,6 @@ const WALK: PackedVector2Array = [
 const GAIT_FAMILY_DICTS := {
 	"person": [EventPictures.PERSON_BY_VIEW, EventPictures.PERSON_BY_VIEW_B],
 	"yeller": [EventPictures.YELLER_BY_VIEW, EventPictures.YELLER_BY_VIEW_B],
-	"robber_lunging": [EventPictures.ROBBER_LUNGING_BY_VIEW, EventPictures.ROBBER_LUNGING_BY_VIEW_B],
-	"robber_alert": [EventPictures.ROBBER_ALERT_BY_VIEW, EventPictures.ROBBER_ALERT_BY_VIEW_B],
 	"protester": [EventPictures.PROTESTER_BY_VIEW, EventPictures.PROTESTER_BY_VIEW_B],
 	"leaf_blower": [EventPictures.LEAF_BLOWER_BY_VIEW, EventPictures.LEAF_BLOWER_BY_VIEW_B],
 	"chatting_mother_walking":
@@ -471,7 +469,8 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 		var row := HoldingMan.row_on(day)
 		var drawer := RecordingEventDrawer.new()
 		var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
-		var modelled := EventPictures.modelled(row.picture())
+		var figures := EventPictures.modelled(row.picture())
+		var modelled: ModelledFigure = null if figures.is_empty() else figures[0]
 		var gripping := EventPictures.GUARD_GRIPPING_BY_VIEW.values()
 		var gripping_b := EventPictures.GUARD_GRIPPING_BY_VIEW_B.values()
 		if modelled != null:

@@ -193,16 +193,11 @@ func _idle_frame_in_key() -> bool:
 
 ## Which heading the next draw would pick the event's eight-view sector from.
 ##
-## Ordinarily `EventInstance.facing_now()`. Two exceptions. A robber who has not noticed her yet:
-## `PursuerLook._draw_robber()` picks his view from `robber_waiting_heading()` — her position,
-## whenever anything has told the event where she is and nothing built stands between them — rather
-## than from the alley he was
-## sited facing, so the key has to read the same thing or the one turn in the game that happens
-## without the body moving would never reach the screen. And a roadblock guard still standing at his
-## band, who is drawn facing out from his post (`RoadblockLook._drawn_heading()`).
+## Ordinarily `EventInstance.facing_now()`. Two exceptions, each its own look's: a robber who has not noticed
+## her yet watches her (`PursuerLook._drawn_heading()`), and a roadblock guard still standing at his band is
+## drawn facing out from his post (`RoadblockLook._drawn_heading()`). The key reads the same thing the drawing
+## does, or a turn that happens without the body moving would never reach the screen.
 func _drawn_heading() -> Vector2:
-	if _look.picture() == EventDef.Look.ROBBER and event.is_waiting():
-		return robber_waiting_heading()
 	return event.facing_now()
 
 ## Which pose `RankLook._draw_protest()` is standing its rank in: 0 for anything that is not a
@@ -446,7 +441,8 @@ func _put_down_shadow(canvas: CanvasItem, ovals: Array[Rect2],
 func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
 		sector: int, ground: float, at := Vector2.ZERO) -> void:
 	_drawer.stand(canvas, figure.picture(pose, sector, ground),
-			at - Vector2(0.0, current_bob()) + figure.foot())
+			at - Vector2(0.0, current_bob()) + figure.foot(), Vector2.ZERO,
+			figure.is_mirrored(pose, sector))
 
 ## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,
 ## cast to the event's shadow node from the event's own canvas. Where the event has no node
@@ -472,12 +468,15 @@ func _cast_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFi
 func _draw_body_shadow(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
 	_put_down_shadow(canvas, shadow_ovals(origin), shadow_polygons(origin))
 
-## The ground this row's body shadow covers with its node at `origin`, what `_draw_body_shadow()`
-## fills: one `GroundShape` outline per solid piece of its stance, none for a look that casts no
+## The ground this row's shadow covers with its node at `origin`: the long shadows its node casts where its
+## figures are drawn from a model (`_cast_modelled()`), and otherwise what `_draw_body_shadow()`
+## fills, one `GroundShape` outline per solid piece of its stance, none for a look that casts no
 ## shadow (`LookSpec.casts_a_shadow()`). Read by the debug view's shadow layer (`DebugLayers`,
 ## through `EventInstance.shadow_outlines()`) at the event's own position, so the layer and the
 ## shadow cannot disagree.
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	if _shadow != null and not EventPictures.modelled(_look.picture()).is_empty():
+		return _shadow.outlines(origin)
 	var outlines: Array[PackedVector2Array] = []
 	if not _look.casts_a_shadow():
 		return outlines
@@ -670,8 +669,8 @@ func drawn_rect_now() -> Rect2:
 		rect = rect.merge(Rect2(Vector2(minf(behind, 0.0), -8.0),
 				Vector2(absf(behind), 6.0)).grow(1.0))
 	rect.position.y += current_bob()
-	var figure := EventPictures.modelled(_look.picture())
-	if figure != null:
+	var figures := EventPictures.modelled(_look.picture())
+	for figure in figures:
 		# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
 		rect = rect.merge(figure.box().grow(trail))
 	if event.rim() != null:
@@ -682,7 +681,7 @@ func drawn_rect_now() -> Rect2:
 	var front := _front_box()
 	if front.has_area():
 		rect = rect.merge(front)
-	if figure != null:
+	for figure in figures:
 		rect = rect.merge(figure.shadow_box().grow(trail))
 	return rect
 

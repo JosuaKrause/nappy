@@ -2542,8 +2542,8 @@ func _robber_field() -> FieldSpec:
 	return FieldSpec.of(16.0, 26.0, 200.0)
 
 ## **His own look, `ROBBER_GIVING_CHASE`, drawing the alley robber's own pictures**, as `door_guard`
-## draws a roadblock's guard: he never waits, so it is only ever the lunge, and the badge is the one
-## view of it `ROBBER` does not already stand for.
+## draws a roadblock's guard: he never waits, so he sprints at her, reaches for her at the end and walks
+## off, and his badge is the lunge from the side, where `ROBBER`'s is from the front diagonal.
 func _robber_giving_chase() -> EventDef:
 	var alley := _alley_robbery()
 	var row := _draft("robber_giving_chase")
