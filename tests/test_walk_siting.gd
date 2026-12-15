@@ -146,27 +146,33 @@ static func _location(x: int, y: int, available := true, width := 4) -> Location
 	return Location.new(null, 0, tiles, Vector2(tiles.get_center()) * float(Tuning.TILE_SIZE),
 			PlacementView.View.ON_THE_ROUTE, available, Location.Kind.SIDEWALK)
 
-## The siting over stand-ins, her way ahead the cells over `first_cell` to `last_cell` along
-## the row `ROW_Y` (a cell is two tiles square), every tile of them carried by the tree and the
-## row's ground.
-static func _rig(first_cell: int, last_cell: int, lattice: StreetLattice = null) -> _Rig:
+## The siting over stand-ins, her way ahead the tiles of columns `first_pair * 2` to
+## `last_pair * 2 + 1` along the row `ROW_Y`, two tiles deep: every one of them carried by the tree and
+## the row's ground, and the tree's cells ahead of her the ones they are in.
+static func _rig(first_pair: int, last_pair: int, lattice: StreetLattice = null) -> _Rig:
 	var rig := _Rig.new()
 	if lattice != null:
 		rig.map = CityMap.new(lattice)
 	rig.tree = FakeRouteTree.new(rig.map)
-	var cells := {}
 	var carried: Array[Vector2i] = []
-	for cell in range(first_cell, last_cell + 1):
-		cells[Vector2i(cell, ROW_Y / 2)] = float((cell * 2 - HER.x) * Tuning.TILE_SIZE)
-		for dy in 2:
-			for dx in 2:
-				var tile := Vector2i(cell * 2 + dx, ROW_Y + dy)
-				carried.append(tile)
-				rig.ground.set_of_tiles[tile] = 1
-	rig.tree.set_cells_ahead(cells).set_carried_tiles(carried)
+	for x in range(first_pair * 2, last_pair * 2 + 2):
+		for y in range(ROW_Y, ROW_Y + 2):
+			carried.append(Vector2i(x, y))
+			rig.ground.set_of_tiles[Vector2i(x, y)] = 1
+	rig.tree.set_cells_ahead(_cells_of_the_row(rig.map, first_pair, last_pair)).set_carried_tiles(carried)
 	rig.siting = WalkSiting.new(rig.map, rig.tree, rig.walk, rig.locations,
 			rig.judge, rig.ground)
 	return rig
+
+## The cells of `map` the columns of pairs `first_pair` to `last_pair` are in on the row `ROW_Y`, each with
+## how far along the row from her its first such tile is, as `RouteTree.cells_ahead()` names them.
+static func _cells_of_the_row(map: CityMap, first_pair: int, last_pair: int) -> Dictionary:
+	var cells := {}
+	for x in range(first_pair * 2, last_pair * 2 + 2):
+		var cell := map.route_cells().cell_of(Vector2i(x, ROW_Y))
+		if not cells.has(cell):
+			cells[cell] = float((x - HER.x) * Tuning.TILE_SIZE)
+	return cells
 
 ## `location`, as a draw that filled in its unit leaves it: drawn, with nothing on it.
 static func _drawn(location: Location) -> Location:
@@ -257,10 +263,7 @@ static func _tree_without(rig: _Rig, rect: Rect2i) -> FakeRouteTree:
 	for tile: Vector2i in rig.ground.set_of_tiles:
 		if not rect.has_point(tile):
 			carried.append(tile)
-	var cells := {}
-	for cell in range(16, 51):
-		cells[Vector2i(cell, ROW_Y / 2)] = float((cell * 2 - HER.x) * Tuning.TILE_SIZE)
-	return tree.set_cells_ahead(cells).set_carried_tiles(carried)
+	return tree.set_cells_ahead(_cells_of_the_row(rig.map, 16, 50)).set_carried_tiles(carried)
 
 ## Off the day's routes a beat waits and says why.
 func _test_off_the_routes_it_waits_and_says_so(t: TestRunner) -> void:
@@ -552,7 +555,8 @@ func _test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t: TestRunn
 	var cells := rig.tree.cells_ahead(_her(), Vector2.RIGHT, INF)
 	# The fork: cells up the street at tile column 18, as near to walk to as 8 tiles and up.
 	for step in range(1, 6):
-		cells[Vector2i(9, ROW_Y / 2 - step)] = float((8 + step * 2) * Tuning.TILE_SIZE)
+		var up_it := rig.map.route_cells().cell_of(Vector2i(18, ROW_Y - step * 2))
+		cells[up_it] = float((8 + step * 2) * Tuning.TILE_SIZE)
 	rig.tree.set_cells_ahead(cells)
 	var up_the_side := Location.new(null, 0, Rect2i(Vector2i(18, 0), Vector2i(2, 4)),
 			Vector2(19.0, 2.0) * float(Tuning.TILE_SIZE), PlacementView.View.ON_THE_ROUTE, true,

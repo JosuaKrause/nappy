@@ -237,7 +237,7 @@ static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator
 ## asked in order of distance from the cell's centre, so the body is checked before it is
 ## accepted and nothing is repaired after. A tile is the cell's own when no other cell of the grid
 ## (`cells`) has a centre nearer it, which keeps the spoilers spread as the grid spreads them. A
-## route is a chain of two-tile cells and a grid cell is several times wider, so only a park the
+## route is a chain of cells two or three tiles wide and a grid cell is several times wider, so only a park the
 ## routes fill leaves a cell no such tile.
 static func _beside_the_routes(def: EventDef, cell: Vector2, cells: Array[Vector2],
 		open: Array[Vector2i], context: DawnContext) -> EventPlan:
