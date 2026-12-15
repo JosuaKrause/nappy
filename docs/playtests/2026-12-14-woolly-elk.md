@@ -80,7 +80,7 @@
 
 2. **Context** (the assistant's):
 
-   Answers the orchestrator's message on the messages note (#2357): "It goes in the queue behind the street and city-scale work, and starts with a short check of every message the game shows, so the order covers all of them, not just these three. Then the fix, which you judge on /rc/." The player then corrected the hint point, the orchestrator answered, and the player wrote the words below.
+   Answers the orchestrator's message on the messages note (#2357): "It goes in the queue behind the street and city-scale work, and starts with a short check of every message the game shows, so the order covers all of them, not just these three. Then the fix, which you judge on /rc/." The player then corrected the hint point, the orchestrator answered (the context block under #2357, after the player's correction), and the player wrote the words below.
 
 3. **The player's words.**
 
@@ -99,6 +99,10 @@
 3. **The player's words.**
 
    > The controls hint doesn't come back -- well there should be enough time to read it in the first place. if it doesn't come back then we need to guarantee that it was seen earlier
+
+4. **Context** (the assistant's), the orchestrator's answer to the words above, verbatim:
+
+   "You're right, I'll turn it around. The controls hint is guaranteed to be readable first: It has its own time on screen, long enough to read, before any thought is allowed to cover it. It is gone for good only once you have seen it: after its reading time, or once you have actually moved the way it says. If a thought cuts in before then, the hint comes back once the thought is over, so it is never lost unread. I've added this to the note, and the message-order work will build it that way."
 
 ## Where the notes were filed
 
