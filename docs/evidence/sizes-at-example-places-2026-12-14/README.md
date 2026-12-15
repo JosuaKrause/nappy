@@ -205,7 +205,8 @@ this is about the streets running up and where they meet the others.
 ## The pick
 
 The player chose Q: "I like the plan. let's see it" (inbox #2336 in amber-lemur), said of this plan. A van stands in the middle of
-the sidewalk, and shuts all of it unless at the curb it already leaves her no gap (statements 38 and 41), which replaces the truck 8
+the sidewalk, unless at the curb it already leaves her no gap, and then it stays at the curb; either way it shuts all of it
+(statements 38 and 41), which replaces the truck 8
 in from the curb. The design and the build are the entry golden-pelican's, real-size vehicles on footprint-sized streets; whether a
 road of 64 under real-size cars on a street running across looks as roomy as it is gets judged in the game there. The costs of Q:
 both sidewalks of a street running across stay on the screen without moving the camera, the street running across, its junctions'
