@@ -824,12 +824,10 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 ## that approach's right, which is where a driver would look for it and where a person waiting to
 ## cross that road is already standing.
 ##
-## **The across-offset is measured from the kerb, not from the corridor's edge**, and that is the
-## trap: `half - inset` is 80px from the centre line of a 192px corridor, 2.5 tiles out on a
-## pavement that starts at 1.0, so every head stands hard against the **frontage** — the full width
-## of the footway away from the road it is talking about, which is a light that has stopped saying
-## which road it means. From the kerb it is half the carriageway plus half a tile of pavement, so
-## the post stands on the footway rather than in the gutter.
+## `TrafficLight.place_of()` answers the place, measured **from the kerb and not from the frontage**: a
+## head standing against the frontage is the full width of the footway away from the road it is
+## talking about, which is a light that has stopped saying which road it means. Half a tile of
+## pavement out from the carriageway, the post stands on the footway rather than in the gutter.
 ##
 ## Only the spine's junctions are signalled, so this is a few dozen nodes that redraw two or three
 ## times a minute each. Fixed for the run: a light is part of the lattice, not part of the day.
@@ -844,7 +842,7 @@ func _spawn_signal_heads() -> void:
 				continue
 			var arms: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
 			for heading in arms:
-				var at := lattice.signal_head_at(junction, heading)
+				var at := TrafficLight.place_of(lattice, junction, heading)
 				if not _recipe_contains(at):
 					continue
 				if not _map.is_walkable(_map.world_to_tile(at)):

@@ -159,19 +159,6 @@ func box_rect(junction: Vector2i) -> Rect2i:
 func box_middle(junction: Vector2i) -> Vector2:
 	return Vector2(box_origin(junction)) + Vector2(box_size()) * 0.5
 
-## **Where the signal head stands that faces `heading`** at `junction`, in px: a tile's half out from the
-## box's near edge along `heading` and, across it, half the road and a tile's half to the driver's right,
-## so the post stands on the sidewalk by the curb and not against the frontage. The box's edge along
-## `heading` is the width of the street that crosses it; the road across is the one `heading` runs
-## along. `heading` is one of the four axis directions.
-func signal_head_at(junction: Vector2i, heading: Vector2) -> Vector2:
-	var vertical := heading.x == 0.0
-	var inset := float(Tuning.TILE_SIZE) * 0.5
-	var right := Vector2(-heading.y, heading.x)
-	var half := cross_streets(vertical).width_px() * 0.5
-	var curb := streets(vertical).road_px() * 0.5 + inset
-	return box_middle(junction) * float(Tuning.TILE_SIZE) - heading * (half + inset) + right * curb
-
 ## The junction a tile stands in, the pair of streets that cross there, or `(-1, -1)` where it is not
 ## inside one.
 ##
