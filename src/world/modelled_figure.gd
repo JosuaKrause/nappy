@@ -5,24 +5,27 @@ extends RefCounted
 ## and says which way he faces and how far he has gone; this says which picture that is and where it
 ## stands.
 ##
-## **One figure is one set of data** (`policeman()`): the word his files carry, where the ground is on his
-## pictures and on his shadows, and the ground one cycle of each gait covers. Nothing here asks who he is.
-## The poses are the policeman's: a man who has others, or another way to leave, adds them here and where
-## the pose is chosen (`PursuerLook`).
+## **One figure is one set of data** (`policeman()`, `robber()`): the word his files carry, where the ground
+## is on his pictures and on his shadows, the ground one cycle of each gait covers, and the poses he is the
+## same from both sides in. Nothing here asks who he is. A pose is one a figure has pictures of: whoever
+## chooses it (`PursuerLook`, `FigureLook`) asks no figure for one that he has not.
 ##
-## **Each of the eight ways he can face is a picture of its own and none is mirrored**: he carries things on
-## one side of him, and a mirrored shadow would fall toward the light (`GroundShadow`).
+## **A pose he is the same from both sides in is drawn mirrored going west** (`is_mirrored()`), so the three
+## western ways have no picture of their own. In a pose that shows something he has on one side of him, each
+## of the eight ways is a picture of its own. **His shadow is never mirrored**: it would fall toward the light
+## (`GroundShadow`), so every way has its own.
 ##
 ## **A gait's picture is the ground covered, never the time**, as it is for the crowd's walkers
 ## (`WalkerFigure`): a man who is slowed steps slower, and one who is stopped does not step.
 
-## What he is doing. The last three are gaits.
+## What he is doing. From `WALKING` on, each is a gait.
 enum Pose {
-	## Standing with his arms down.
+	## Standing, with nothing to do: the policeman's arms are down, the robber's hands are in his coat.
 	STANDING,
-	## Standing with one hand raised, palm out: what he does before he goes for her.
+	## Standing and warning her, before he goes for her: the policeman's palm is raised, the robber holds
+	## both hands out low.
 	ALERT,
-	## At her, one arm reaching for her.
+	## At her, reaching for her.
 	LUNGING,
 	## Walking somewhere.
 	WALKING,
@@ -30,6 +33,10 @@ enum Pose {
 	RUNNING,
 	## Walking with one hand on somebody beside him.
 	HOLDING,
+	## Coming at her slowly, both hands out.
+	CREEPING,
+	## Running away with what he took under his left arm, looking back.
+	FLEEING,
 }
 
 ## The word each pose carries in the name of its pictures.
@@ -40,9 +47,12 @@ const WORDS: Dictionary[Pose, String] = {
 	Pose.WALKING: "walk",
 	Pose.RUNNING: "sprint",
 	Pose.HOLDING: "hold",
+	Pose.CREEPING: "creep",
+	Pose.FLEEING: "flee",
 }
-## The pictures of one gait, evenly spaced over its two steps.
-const FRAMES := 8
+## The pictures of one step of a gait, and of the whole gait, evenly spaced over its two steps.
+const STEP_FRAMES := 4
+const FRAMES := 2 * STEP_FRAMES
 
 ## The word every file of his carries.
 var _name := ""
@@ -53,13 +63,16 @@ var _below_the_ground := 0.0
 var _ground_on_the_shadow := Vector2.ZERO
 ## The ground one cycle of two steps covers, in px, for each pose that is a gait.
 var _cycles: Dictionary[Pose, float] = {}
+## The poses he is the same from both sides in.
+var _same_from_both_sides: Array[Pose] = []
 
 func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
-		cycles: Dictionary[Pose, float]) -> void:
+		cycles: Dictionary[Pose, float], same_from_both_sides: Array[Pose] = []) -> void:
 	_name = word
 	_below_the_ground = below_the_ground
 	_ground_on_the_shadow = ground_on_the_shadow
 	_cycles = cycles
+	_same_from_both_sides = same_from_both_sides
 
 ## **The policeman on foot** (`art/illustrated/policeman/`). His pictures are 44x50 with the ground at
 ## (22, 43) and his shadows 49x32 with it at (35, 6), which the render writes beside them
@@ -75,9 +88,37 @@ static func policeman() -> ModelledFigure:
 		Pose.HOLDING: 54.0,
 	})
 
-## The picture of him in `pose` facing `sector` (`EightDirection`'s) after `ground` px.
+## **The robber** (`art/illustrated/robber/`). His pictures are 46x50 with the ground at (23, 43) and his
+## shadows 49x32 with it at (35, 6), which the render writes beside them (`pictures.json` in
+## `docs/evidence/quiet-puffin-robber-in-game-2026-12-15/`).
+##
+## His runs and his slow walk at her take the ground their foot keeps its spot over, and the walk he leaves
+## at the crowd's (`WalkerFigure.CYCLE`), as the policeman's does. Nothing about him is on one side but the
+## bag he runs away with; he reaches with the near hand, so his reach changes arms with the mirror.
+static func robber() -> ModelledFigure:
+	return ModelledFigure.new("robber", 7.0, Vector2(35.0, 6.0), {
+		Pose.WALKING: 54.0,
+		Pose.RUNNING: 86.7,
+		Pose.CREEPING: 38.0,
+		Pose.FLEEING: 86.7,
+	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.CREEPING])
+
+## The picture of him in `pose` facing `sector` (`EightDirection`'s) after `ground` px, to be drawn mirrored
+## where `is_mirrored()` says so.
+##
+## **A mirrored gait is half a cycle on**: the right leg of the one picture is the left leg of the other, so
+## he takes the same step whether his picture is mirrored or not, and the shadow under it is the same step's.
 func picture(pose: Pose, sector: int, ground: float) -> String:
-	return "illustrated/%s/%s" % [_name, _file(pose, sector, _frame(pose, ground))]
+	var frame := _frame(pose, ground)
+	if not is_mirrored(pose, sector):
+		return _picture(pose, sector, frame)
+	if _cycles.has(pose):
+		frame = (frame + STEP_FRAMES) % FRAMES
+	return _picture(pose, EightDirection.mirror_of(sector), frame)
+
+## Whether `picture()` is drawn mirrored for `sector`: going west, in a pose he is the same from both sides in.
+func is_mirrored(pose: Pose, sector: int) -> bool:
+	return pose in _same_from_both_sides and EightDirection.is_mirrored(sector)
 
 ## The box the canvas of any picture of him fills about the ground he stands on.
 func box() -> Rect2:
@@ -108,7 +149,7 @@ func step(pose: Pose, ground: float) -> int:
 ## Whether he is in the passing half of a step, one leg by the other, rather than the half with his feet
 ## apart: true twice a cycle, for whoever is drawn beside him and has two pictures to step with.
 func is_passing(pose: Pose, ground: float) -> bool:
-	return _frame(pose, ground) % 4 >= 2
+	return _frame(pose, ground) % STEP_FRAMES >= 2
 
 ## The picture of a gait that `ground` px have come to, each shown from half a picture before its own place in
 ## the cycle to half a picture after it; 0 for a pose that is none.
@@ -117,7 +158,11 @@ func _frame(pose: Pose, ground: float) -> int:
 		return 0
 	return int(fposmod(ground, _cycles[pose]) / _cycles[pose] * FRAMES + 0.5) % FRAMES
 
-## The long shadow of what `picture()` answers for the same three.
+## The path of one picture of him.
+func _picture(pose: Pose, sector: int, frame: int) -> String:
+	return "illustrated/%s/%s" % [_name, _file(pose, sector, frame)]
+
+## The long shadow of him in the same step of the same pose as `picture()`, facing `sector` itself.
 func _shadow_picture(pose: Pose, sector: int, ground: float) -> StringName:
 	return StringName("illustrated/long-shadows/%s_%s" % [_name, _file(pose, sector, _frame(pose, ground))])
 

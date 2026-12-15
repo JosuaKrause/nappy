@@ -28,7 +28,7 @@ static func box_of(row: EventDef) -> Rect2:
 	if icon.is_empty():
 		return Rect2()
 	var size := EventPictures.native_size(icon)
-	if EventPictures.modelled(row.picture()) != null:
+	if not EventPictures.modelled(row.picture()).is_empty():
 		size = EventPictures.MODELLED_FIGURE_STANDS_AS
 	return _standing_box(row.picture(), size)
 
@@ -98,9 +98,9 @@ static func footprint_of(row: EventDef) -> Rect2:
 static func _own_footprint_of(row: EventDef) -> Rect2:
 	var box := Rect2()
 	var any := false
-	var figure := EventPictures.modelled(row.picture())
-	if figure != null:
-		box = figure.box()
+	var figures := EventPictures.modelled(row.picture())
+	for figure in figures:
+		box = figure.box() if not any else box.merge(figure.box())
 		any = true
 	for picture in EventPictures.family_sources(row.picture()):
 		var size := EventPictures.native_size(picture)
@@ -120,9 +120,13 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 		box = box.grow(trail)
 	elif trail > 0.0:
 		box = box.merge(Rect2(-trail, -8.0, trail * 2.0, 8.0))
-	box = box.grow(EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN)
-	if figure != null:
+	for figure in figures:
 		box = box.merge(figure.shadow_box().grow(trail))
+	# Room for the bob and the rim of the picture, and for the step it takes on the tick it is made, before
+	# it is first drawn (`EventManager`'s own step), which is shorter than the two together and is what the
+	# long shadow needs of it. The danger caret's rectangle below is merged in after this and has no room
+	# for the step, only for the bob above it.
+	box = box.grow(EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN)
 	if row.has_a_field() or row.ends_the_day():
 		box = box.merge(_with_the_drop(row,
 				EventPictures.largest_mark_rect().grow_individual(0.0, EventPictures.BOB_HEIGHT,
@@ -203,21 +207,20 @@ static func guard_post_heading(vertical: bool, side: int) -> Vector2:
 
 # ---------------------------------------------------------------- the warning ---
 
-## The largest of a row's warning pictures (`LookSpec.warning_picture()`): the dog's alert, the
-## robber's two alert frames, or the guard's raised hand for anyone else drawn standing in a warning.
+## The largest of a row's warning pictures (`LookSpec.warning_picture()`): the dog's alert, what the
+## robber is taken to fill (`EventPictures.ROBBER_WARNS_AS`), or the guard's raised hand for anyone else drawn
+## standing in a warning.
 static func warning_picture_size(look: LookSpec) -> Vector2:
 	if _warning_sizes.has(look.warning_picture()):
 		return _warning_sizes[look.warning_picture()]
-	var families: Array[Dictionary] = [EventPictures.GUARD_ALERT_BY_VIEW]
-	match look.warning_picture():
-		LookSpec.WarningPicture.DOG_ALERT:
-			families = [EventPictures.CHARGING_DOG_ALERT_BY_VIEW]
-		LookSpec.WarningPicture.ROBBER_ALERT:
-			families = [EventPictures.ROBBER_ALERT_BY_VIEW, EventPictures.ROBBER_ALERT_BY_VIEW_B]
+	if look.warning_picture() == LookSpec.WarningPicture.ROBBER_ALERT:
+		return EventPictures.ROBBER_WARNS_AS
+	var family := EventPictures.GUARD_ALERT_BY_VIEW
+	if look.warning_picture() == LookSpec.WarningPicture.DOG_ALERT:
+		family = EventPictures.CHARGING_DOG_ALERT_BY_VIEW
 	var size := Vector2.ZERO
-	for family in families:
-		for view: String in family:
-			size = size.max(EventPictures.native_size(family[view]))
+	for view: String in family:
+		size = size.max(EventPictures.native_size(family[view]))
 	_warning_sizes[look.warning_picture()] = size
 	return size
 
