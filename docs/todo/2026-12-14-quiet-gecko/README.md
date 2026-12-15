@@ -1,0 +1,16 @@
+priority: now
+
+# quiet-gecko — Water towers smaller than true scale · filed 2026-12-14
+
+**The player's words** (the playtest file is `docs/playtests/2026-12-14-sunny-dolphin.md`). Direct quote: "scale water towers down a bit. people usually see them from the street so a smaller scale is already what people have in mind. they typically don't get close to one and thus don't have a scale reference" (inbox #2360 in sunny-dolphin).
+
+**Read as:** a water tower is drawn smaller than true scale. It is the one thing of the city the player has named as leaving the city's single scale, and the reason is that people know water towers from the street, from below and from afar. How much smaller "a bit" is, the words do not say. (The assistant's reading, not the player's words.)
+
+**Context.** The words answer the report that a tower at true scale comes out around 230 pixels tall, too tall for nearly any roof. The towers are modelled at the new scale by the entry sandy-penguin (the city drawn and modelled at people's scale), whose design carries this; this entry holds the player's words on it and closes with the pull request that puts the modelled towers on the roofs. There is no `after:` line, since it is built with that entry and not behind it.
+
+**Items.**
+1. [the-towers-sized-for-the-roofs-they-stand-on.md](the-towers-sized-for-the-roofs-they-stand-on.md).
+
+**The band `now`** is the filer's proposal: it is part of the work of sandy-penguin, which is `now`.
+
+**Proposed, not asked for:** that the size is the one at which a tower fits the roofs it stands on, and that the first pictures of sandy-penguin show it beside a larger one and the true one, so the player picks how much "a bit" is. The plainer alternative is one fixed size built at once.
