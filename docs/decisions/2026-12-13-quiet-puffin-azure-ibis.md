@@ -8,16 +8,18 @@ The robber's part of the item "The people who chase her run". The player's yes t
 
 **What it showed.** In two scenes with the alley's robber the run logs before and after hold the same lines at the same times: he notices, warns, charges, catches and gives up when he did.
 
-**The policeman moved too, a fault of the record quiet-puffin-plaid-ferret.** A man takes his first step on the tick he is made, before he is drawn, about 4 px, and the rule that keeps his long shadow out of her view had no room for it. The robber a task sends would have shown some of it on his first frame from 23 of 48 directions; with the room his picture has, from none ("I don't want any pop in", olive-hedgehog). On open ground the sent robber starts up to 28 px further out, 0.21 s of his run; the policeman a torn poster sends up to 11; the thief and the policeman behind him from 2 nearer to 11 further. On the streets of 6 seeds 150 torn posters send a policeman as before, 107 from where they did, 42 about 7 px further out and one 123 px away. The sent robber was not counted on real streets. The robber who waits in an alley stands where he stood, and the box that keeps the man at a chalk mark out of her view when a mark moves covers his long shadow now.
+**The policeman moved too, a fault of the record quiet-puffin-plaid-ferret.** A man takes his first step on the tick he is made, before he is drawn, about 4 px, and the rule that keeps his long shadow out of her view had no room for it. The robber a task sends would have shown some of it on his first frame from 23 of 48 directions; with the room his picture has, from none ("I don't want any pop in", olive-hedgehog). On open ground the sent robber starts up to 28 px further out, 0.21 s of his run; the policeman a torn poster sends up to 11; the thief and the policeman behind him from 2 nearer to 11 further. On the streets of 6 seeds 150 torn posters send a policeman as before, 107 from where they did, 42 about 7 px further out and one 123 px away. The robber who waits in an alley stands where he stood, and the box that keeps the man at a chalk mark out of her view when a mark moves covers his long shadow now.
 
 **Picks, open to the player's overturn.**
-- His arm comes out only in the last 38 px before her, as the policeman's does; the drawn one had it out through the whole chase.
+- His arm comes out only in the last 38 px before her, as the policeman's does, and he has her at 26: about a tenth of a second. The drawn one had it out through the whole chase.
 - He walks off with his arms down, at the fast walk the player picked (inbox #2241 in dappled-kestrel).
 - The badge of the alley's robber is his front turned a little aside, since the arm cannot be read from straight in front.
 - When his warning may start still goes by the drawn picture's size, 26 by 44, so that it starts when it did.
 
 **Seen, and the player's to judge** (the review item quiet-puffin-plush-dolphin): that the bag shows less than the drawn one's did, red against the dark coat and clamped under his arm; and whether he is threat enough.
 
-**Found on the way.** The cyclist fails the same question about the first step; they are no part of this, and have the entry lilac-goose.
+On the streets of 14 seeds and 8 days the review counted the robber a task sends at 126 places: nobody is lost (the same 5 places, all on day 9, have no start before or after), 55 start where they did and the rest 6 to 19 px further from her, 0.15 s at most.
+
+**Found on the way.** The tip of the arrow over the cyclist's head is in view on their first frame from 15 of 48 directions; they are no part of this, and have the entry lilac-goose.
 
 **Evidence:** `docs/evidence/quiet-puffin-robber-in-game-2026-12-15/`.

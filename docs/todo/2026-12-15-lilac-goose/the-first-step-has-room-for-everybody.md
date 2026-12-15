@@ -1,9 +1,9 @@
-# Whoever is sent at her is still out of view after their first step
+# The arrow over somebody sent at her is out of view after their first step
 
-**What the player gets:** a cyclist, and anybody else sent down her line, rides or walks into the picture from its edge and never appears inside it.
+**What the player gets:** a cyclist sent down her line comes into the picture from its edge, the arrow over their head too, and nothing of them appears inside it.
 
-**What is known.** `_first_step_of()` in `tests/test_no_pop_in.gd` answers nothing for a row that is not drawn from a model; asked of the cyclist too, the check fails. How much of the cyclist shows, from which directions and whether an eye catches it in one frame is not measured.
+**What is known** (measured by the reviewer of pull request #2380). `EventFootprints.footprint_of()` widens every row's box by 6.5 px, which covers a first step, and merges the danger caret's rectangle in after that. With the first step asked of every row, the check in `tests/test_no_pop_in.gd` fails for the cyclist alone, and 2.75 px more around the caret clears it for every row.
 
-**What to do.** Measure it first: for each row sent at her, how many pixels of the picture, its rim and its shadow are in view on the first drawn frame. Where it is more than nothing, the placing leaves room for the step as it does for the modelled men (`EventFootprints`, `SpawnSiting`), and the check asks it of every row. What that changes in where and when each comes into view is given as the record quiet-puffin-azure-ibis gives it for the robber.
+**What to do.** The caret's rectangle gets the room the rest of the box has, by the same rule and not by a number of its own, and the check asks the first step of every row. What that changes in where and when each comes into view is given as the record quiet-puffin-azure-ibis gives it for the robber.
 
 **What stays:** how long a warning stands before its danger arrives, and how fast each is.
