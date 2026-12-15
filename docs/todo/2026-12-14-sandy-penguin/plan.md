@@ -7,7 +7,7 @@ a plan, criticized the other's, and answered in rounds
 (section 12). It builds on the signed plan of the entry
 golden-pelican, "Real-size vehicles on footprint-sized streets"
 (`docs/todo/2026-12-14-golden-pelican/plan.md`, called **the signed plan** here), whose pull
-requests keep their letters A to K, and section 11 names every line of that plan this one replaces
+requests keep their letters B to K, and section 11 names every line of that plan this one replaces
 or corrects.
 
 Read against main at 3b96351b8. Every number is measured by a probe named beside it, or is a
@@ -61,7 +61,7 @@ Words used throughout:
   routes and the bar's fall by the period, the beats by the block, the crowd by the street it
   stands on. **A noise that carries across the street carries further by the same factor; one that
   stops short of the far sidewalk keeps doing so** (4.4, a question).
-- **The order**: one sheet of four pictures; the signed A to F with the generator's cuts and the
+- **The order**: one sheet of four pictures; the signed B to F with the generator's cuts and the
   front's grid; one flip; then the vehicles at real size at once, the day's proportions with them,
   and the kit beside them (section 5).
 - **One question for the player** (section 7): whether every noise carries further or only those
@@ -688,8 +688,8 @@ No day is walked at a block of 10: `j4_walked_days.sh` walks 8 and 12, and 10 li
 | The apartment court (`CityGenerator.APARTMENT_COURT_TILES` 10) | to the mass | 12 | crossed in 5.9 s against 7.0 s to fill, where its comment holds 4.9 against 5.7; six and eight rows of building north and south of it. Measured (39 courts of 12 by 12, `t5`). Kept at 10 it is crossed in 4.9 s against 7.0 |
 | The lights' cycle (by `Tuning.signal_cycle_seconds()`) | follows | 19.5 s from 17.1 | her longest wait to cross the main road 12.5 s from 10.1: 2.2 periods of walking from 2.1. At a wave of two blocks the cycle is 13.0 s and the main road's green 31% of it, from 47%. Measured at both at the flip |
 | A noise that carries across the street (14 catalogue rows) | 6/5 on the radii, about 0.87 on the peak, 6/5 on the telegraph where it is a walk out of the field | 4.4 | 4.4; waits on the player's answer |
-| What reads the lattice by formula: where a task is put from its mark (`NEAR_THE_MARK`), a leg of a walk-on (`WayOn.LEG_TILES`), the draw band (`EVENT_DRAW_AHEAD`), the trees' pits, a walker's look ahead, the outside's depth, a closure's rectangle | follows | | nothing is written; each is re-read in A, where the lattice becomes one object |
-| What is written by hand against a street of six tiles: how wide a street the hints ask about (`OpenStreet.ACROSS_TILES` 6), how many tiles make a junction's box on the route's line (`RouteLine._BOX_TILES` 8) | from the lattice | 6 or 7; the box's own count | found by A's check that no reader holds a width of its own; named here because neither reads `Tuning` today |
+| What reads the lattice by formula: where a task is put from its mark (`MarkReach`), a leg of a walk-on (`WayOn`), the draw band (`UnitDraw.draw_ahead()`), the trees' pits, a walker's look ahead, the outside's depth, a closure's rectangle | follows | | nothing is written; each asks `StreetLattice` |
+| How wide a street the hints ask about (`OpenStreet`), how many tiles make a junction's box on the route's line (`RouteLine`) | follows | 6 or 7; the box's own count | nothing is written; both ask `StreetLattice` |
 | The lesson's dog walker, sent seven tiles short of the street's end (`LESSON_WALKER_SEND_TILES`) | re-measured | | its record's own measurement, taken on the new street at the flip; the tutorial's other updates come after this entry (inbox #2356 in woolly-elk) |
 
 **What the bar's fall is held against.** The fall is not a free number: four lines in the code and
@@ -704,7 +704,7 @@ two in its tests read it, and a value of T3 is checked against each (`r3_checks.
 - **The far lane** (`EventDef._THE_FAR_LANE`, 32 px): a standing row whose loud reach
   (`EventDef.line_reach()`, the distance at which its peak emission crosses the fall) is 32 px or
   more leaves no line along a sidewalk and is a wall. The food cart's is 29.9 px today and 30.9 at a fall of 5.4; it crosses 32 at a fall of 4.7.
-- **The way across** (`EventDef.WAY_ACROSS_REACH_BOUND`, 112 px, from a sidewalk's curb to the
+- **The way across** (`EventDef.is_heard_at_the_far_column()`, 112 px, from a sidewalk's curb to the
   middle of the column against the buildings across the street): `EventDef.validate()` refuses on
   load a row slower than she walks that comes down her sidewalk with a loud reach of 112 or more.
   The dog walker's is 97.5 px today and 98.2 at 5.4.
@@ -845,7 +845,7 @@ data layer.
 | | Mechanism | Files it changes | Waits on | She sees after it |
 |---|---|---|---|---|
 | **0** | the sheet of section 10; it is made, and the player's decision came from it | its evidence folder | nothing | nothing in play |
-| **A to F** | as signed | as signed | as signed | as signed |
+| **B to F** | as signed | as signed | as signed | as signed |
 | **B2** | **every lot holds a floor and a roof**: the cuts of 3.3 over the one number, the rows beside a court from its block, the least rows asked of the lot by the cut, the join and the validation, the front yard's own kind, and the apartment court and the park's distance of 4.2 answered from the lattice the generator is handed. `MIN_BUILDING_ROWS` stays 2 until G: at 2 and a block of 8 every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`); tested at 4 on the fixture of 10 | `src/city/city_generator.gd`, `city_map.gd`, `block_layout.gd`; `tests/test_generator.gd`, `test_home_block.gd`, `test_blocks.gd` | B | nothing |
 | **B3** | **how many archways a courtyard has is one number**, 1 until G, so that every seed's city is what it is today (B2's fingerprints), and 2 tested on the fixture of 10: the entry minty-bunny, a courtyard has two entrances, with every reader of a courtyard's one archway. It is the orchestrator's addition to the signed steps | the files minty-bunny's item names | B2 | nothing |
 | **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it | `src/city/building.gd`, `building_facade.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`, `roof_shadows.gd`; `src/events/simulation/event_instance.gd`, `views/fire_look.gd`, `views/building_fire.gd`, `views/spread_look.gd`, `views/event_pictures.gd`; `src/routes/road_closure.gd` | A | nothing |
@@ -934,7 +934,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
 - a roof part's picture stays inside its lot, and its foot's cells are the ones the layout
   reserved;
 - every front's reader gets bays and floors from `FrontGrid`, and none multiplies a tile itself;
-- no reader of a street's width holds a number of its own (A's check);
+- no reader of a street's width holds a number of its own (`tools/check_lattice_readers.py`);
 - on the lower sidewalk of a street running across, her sidewalk is above the thumbs' tips while
   she walks along it: not this plan's check; the entry quiet-beaver writes it, with the bounds of
   3.9 and one number of its own, the thumb's reach over its ring.
@@ -1104,7 +1104,7 @@ counted whether or not they make noise); section 4.4 rests on the three later pr
 ## 9. Not measured
 
 - **Streets of seven tiles**: every Godot probe ran on main's streets of six, at a block of 10 as
-  at 12; the lattice of seven and six exists as a fixture only after A. On it the apartment mass
+  at 12; the lattice of seven and six is a fixture (`tests/lattices.gd`). On it the apartment mass
   is 27 tiles wide and 26 deep where the probes had 26 by 26.
 - **The row rule at 2 on today's block**: that it leaves every city as it is, with the rows
   beside a court from its block, has not been run; the fingerprints are B2's check. The plaza at 6
@@ -1174,7 +1174,7 @@ Under each picture one line of plain words saying what it is. The parts are roug
 and color, plain in detail.
 
 **What it decides**: the sidewalk, by the player's answer; by their eye the scale, the block and
-the door. **What it shows as planned, with the alternative on a kit sheet**: the tower (on the sheet at 128 px, on M3's sheet at the 113 px it is built at), the shadow by height (M3), the tree of 5 m (M4), her front yards (M1). A to F, B2, B3 and L do not wait for it. The flip waits on no answer of the player's; M1 starts from the sheet as it is.
+the door. **What it shows as planned, with the alternative on a kit sheet**: the tower (on the sheet at 128 px, on M3's sheet at the 113 px it is built at), the shadow by height (M3), the tree of 5 m (M4), her front yards (M1). B to F, B2, B3 and L do not wait for it. The flip waits on no answer of the player's; M1 starts from the sheet as it is.
 
 ## 11. What this replaces in the signed plan
 
@@ -1188,7 +1188,7 @@ signed plan's own text carries that correction.**
 |---|---|
 | Section 1, "The map is 172 by 160 tiles" | 194 by 182 tiles: 11 blocks of 10 with streets of 7 across the map and of 6 down it. A junction box stays 7 by 6 |
 | Section 1, "No noise number moves"; section 2's row "no noise number moves; section 7 lists what the noise pass will touch"; section 7, "Noise: nothing moves." | section 4 here, after the player's later word (inbox #2361 in sunny-dolphin): the bar's fall and 14 rows' reaches move in T3. The signed section 7's list for the player's noise pass stands |
-| Section 1, "Eleven pull requests, A to K" | A to K stand; this plan adds 0, B2, B3, L, T1 to T4, M1 to M4, N, O, P, R1 and R2 (section 5). Saved runs are still dropped once, at G |
+| Section 1, "The pull requests are B to K" | B to K stand; this plan adds 0, B2, B3, L, T1 to T4, M1 to M4, N, O, P, R1 and R2 (section 5). Saved runs are still dropped once, at G |
 | Section 2's row "The sidewalk a van blocks whole: Sidewalk 64 everywhere" | stands, and is the player's decision (inbox #2369 in spotted-lark) |
 | Section 2's row "the van should be placed in the middle ... unless curbside van is large enough", built as "At the curb where that shuts the sidewalk, else centered" | in the middle, always, by the footprint (3.4); the player's later words replace the exception (inbox #2369 in spotted-lark) |
 | Section 2's row "Placement and blocked paths stay", "every row is offered and chooses the tiles it does today", and section 11's told item on a parked vehicle beside a junction, "so that every placement stays as it is" | stand for every row but the repair van, which is not offered the tile beside a junction at its back (3.4) |
@@ -1199,8 +1199,7 @@ signed plan's own text carries that correction.**
 | Section 4.2, "carries its field 16 px with it, and 9 px on one running up (its middle 25.1 from the curb, 16 today)" | 16 px on both kinds of street: its middle is 32 px from the road's line (3.4) |
 | Section 4.2, "A parked vehicle on the tile beside a junction stands where it is placed ... every row is offered and chooses the tiles it does today" | stands for every row but the repair van, which is not offered the tile beside a junction at its back (3.4) |
 | Section 1, "at the curb where that leaves under 28 to the house, otherwise in the middle of the sidewalk" | in the middle of the sidewalk, always, by the footprint (3.4) |
-| Section 3.1, third rule, `Tuning.EVENT_DRAW_AHEAD` "keeps today's value" | it follows the lattice, one period, the longer of the two: 544 px from G (4.2) |
-| Section 9, Events, "no field moves" | stands for A to K; T3 moves 14 rows' fields and their warnings (4.4) |
+| Section 9, Events, "no field moves" | stands for B to K; T3 moves 14 rows' fields and their warnings (4.4) |
 | Section 5.1, rule 1, "if that leaves under 28 to the house, otherwise in the middle" | a vehicle parked on a sidewalk stands with the middle of its footprint on the sidewalk's middle line (3.4). Rules 2 and 3 stand |
 | Section 5.2, the column "After, street up" of the rows "Delivery van and truck", "Ice cream truck", "Riot van" and "Moving van" | centered: 6.9 / 6.9, 7.3 / 7.3, and by their measure for the two measured at their install |
 | Section 5.2, the row "Repair van with its hole", and the paragraph under the table, "beside the van on a street running across and behind it on one running up ... the van stands at the curb" | the van centered on both, 15.9 / 15.9 and 6.9 / 6.9, its work site behind it on both, centered too; the site is a solid piece of the body, and the row is offered no tile where the two shut a junction's corner (3.4) |

@@ -15,7 +15,7 @@ water tower shadows etc etc" (inbox #2348 in woolly-elk), where option 1 was the
 doors as tall as a person, against only a finer grid. The signed plan of that work is
 `docs/todo/2026-12-14-sandy-penguin/plan.md` (the entry sandy-penguin, the city drawn and modelled
 at people's scale); its section 11 names every line of this plan it replaces, and its section 5 the
-order in which G to K are built with it. What does not depend on the scale stands, A to F: the
+order in which G to K are built with it. What does not depend on the scale stands, B to F: the
 street layout as one object (the lattice), streets of odd width, the route search's cells as the
 lattice's bands, lanes and turns of any width, what spans a street placed by band, and the horn
 timed from the car's nose.
@@ -39,8 +39,8 @@ tires). She needs **28** px to pass (twice `Tuning.PLAYER_BODY_RADIUS`, 14).
 - **Streets running up the screen are 7 tiles** (sidewalk 2, road 3, sidewalk 2); streets running
   across stay 6. Tiles stay 32 px. The map is 172 by 160 tiles, a junction box 7 by 6.
 - **One object owns the lattice's arithmetic** (`StreetLattice`), handed to the map and to every
-  caller with no map. `Tuning.STREET_WIDTH` is deleted, so every reader says which direction it means
-  or fails to parse. A lattice of 7 and 6 exists as a test fixture from the first pull request.
+  caller with no map. A reader says which direction it means.
+  A lattice of 7 and 6 is a test fixture (`tests/lattices.gd`).
 - **A vehicle's ground comes from its model**, in one generated table, and is worked out in the
   unshortened ground: the camera shows ground running away from it at 0.643 of its length, so the
   crowd's car stands on 88.5 by 30.1 heading across and on 46.7 by 56.9 heading up.
@@ -49,7 +49,7 @@ tires). She needs **28** px to pass (twice `Tuning.PLAYER_BODY_RADIUS`, 14).
   both kinds of street and fails a gap of 28.
 - **The fairness numbers that move**: the horn is timed from the car's nose, 1.6 s on a road of 64
   and 2.2 s on a road of 96. The amber stays 2.0 s. No noise number moves.
-- **Eleven pull requests**, A to K. A to E change nothing she sees but D's turns, each drawn as the
+- **The pull requests are B to K.** B to E change nothing she sees but D's turns, each drawn as the
   screen's image of a circle on the ground; F moves when a horn starts; G is the wider streets; H to
   K bring the vehicles to real size. Saved runs are dropped once, at G.
 
@@ -73,29 +73,25 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 
 ### 3.1 The lattice
 
-- **`StreetLattice`** (data layer, numbers and arithmetic, names no map) is built from four numbers
-  in `Tuning`: `BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2 (3 after
-  pull request G). It hands out a **section** per direction: the street's width, its two sidewalk
-  bands, its road band, each lane's line and width, the curbs, the yellow line.
-- It answers the period per axis (15 tiles across the map, 14 down it), the map's size, a block's
+The lattice is one object in the game; the record golden-pelican-busy-rabbit says how it was built.
+
+- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from four
+  numbers in `Tuning`: `BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2 (3 after
+  pull request G). It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
+  bands, its road band, the lanes, the curbs.
+- It answers the period per axis (15 tiles across the map, 14 down it, after G), the map's size, a block's
   rect, a junction box's rect, and for a coordinate which street it is in and where across it.
-- `CityMap` is built with one and answers `lattice()`. Statics with no map (`CarTurn`, `CrowdLanes`,
-  `JunctionBoxes`, `GiveWay`) are handed it. The composition root makes the game's from `Tuning`.
-- `Tuning.STREET_WIDTH`, `Tuning.carriageway_width()` and the direction-less statics on `CityMap`
-  (`period()`, `corridor_offset()`, `junction_index()`, `is_road_offset()` and the rest) are deleted
-  in the same pull request that moves their readers, in `src/` and `tests/` together. No old name is
-  kept for the tests. `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the
-  four numbers outside the lattice's file.
+- `CityMap` is built with one and answers `lattice()`. What has no map is handed it. The composition root makes the
+  game's from `Tuning`; a test takes one from `tests/lattices.gd`, the game's or one with two widths.
+- `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the four numbers outside the lattice's file.
 - **Readers with no street** take one of three rules:
-  - asked of a known street, it takes that street's width (`RoadClosure.width()`, `SealPlanner`,
-    `Corridor`, `GiveWay`, `Crowd._can_clear_the_box()`, the signal heads, `CityEdge`, the rest of
-    `docs/evidence/golden-pelican-plans-2026-12-15/design.md` 3.2, first row);
+  - asked of a known street, it takes that street's width;
   - a fairness promise takes the street that binds: the wider for a lead or a look-ahead
-    (`EventDef.ahead_of_player_lead()`, `LaneMover.LOOKAHEAD`, `EventDirector.CROSSING_REACH_TILES`,
-    `PendingWarning`'s two reaches), the narrower for a bound a reach stays under
-    (`EventDef.WAY_ACROSS_REACH_BOUND`);
+    (`EventDef.ahead_of_player_lead()`, `LaneMover.lookahead()`, `PendingWarning`'s two reaches), the narrower for a
+    bound a reach stays under (`EventDef.is_heard_at_the_far_column()`); a distance said in blocks and streets follows
+    the lattice too (where a task is put from its mark, `MarkReach`; a leg of a walk-on; the trees' pits);
   - a number about how something feels keeps today's value and is listed for the noise pass
-    (`SeenThings.ON_HER_STREET_PX`, `RouteLine.OFF_THE_LINE_PX`, `Tuning.EVENT_DRAW_AHEAD`).
+    (`SeenThings.ON_HER_STREET_PX` 160 px, `RouteLine.OFF_THE_LINE_PX` 192 px).
 
 ### 3.2 An odd street: the route search and the generator
 
@@ -362,7 +358,7 @@ direction with real sidewalk tiles:
   converts every authored tile and pixel from one lattice to the other (a block or a street and an
   offset in it; a road position lane line to lane line), then `tools/scene-draft.sh` redrafts the
   drafted fields.
-- **Tests that pin today's widths** move to the lattice in A. At G a test that names a tile of a
+- **Tests that pin today's widths** ask the lattice. At G a test that names a tile of a
   seeded city is re-pinned from the city. None asserts what a setting is.
 - **Numbers that move**, each with `docs/COSTS.md` regenerated in its commit: the horn by road
   width and its watch (F), a car's body numbers (H), the vehicles' bodies (I, J, K).
@@ -384,11 +380,11 @@ direction with real sidewalk tiles:
 
 ## 8. The order of pull requests
 
-A to E are each tested on the 7-and-6 fixture as well as on the game's lattice.
+B to E are each tested on the 7-and-6 fixture as well as on the game's lattice. The letters are the signed plan's, whose
+A was the lattice as one object (section 3.1).
 
 | | Mechanism | She sees after it | Stays at today's size | Meets |
 |---|---|---|---|---|
-| A | **The lattice is one object.** `StreetLattice` and its sections; every reader in `src/` and `tests/`; the three rules; the check | nothing | everything | every branch that touches `src/`, mechanically. Parked-along, café tables and parents go in before it; men out of vehicles is rebased after |
 | B | **The generator on an odd lattice.** The alley's tile, the footing's place | nothing | everything | none |
 | C | **The route search's cells are the lattice's bands.** `RouteCells`; the grid's flood check and the route tree's suite on both lattices | nothing | everything | none |
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by `ROAD_OFFSETS`) |
@@ -407,11 +403,10 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 
 | Branch | Where it meets the plan |
 |---|---|
-| feature-parked-along-the-street (gentle-plover) | in before A; D changes how `way_beside()` names a lane; I replaces "the body stays its own shape" with the footprint |
+| What gentle-plover parks along the street | D changes how `way_beside()` names a lane; I replaces "the body stays its own shape" with the footprint |
 | feature-taxis-in-the-traffic | in before H, which renders its model at 1.9 |
-| feature-gentle-squirrel-cafe-ground | in before A; in I its `SharedGroundRule` asks the plan like the other readers |
-| #2311 parents (feature-golden-magpie-parents) | in before A; her 28 is unchanged |
-| #2341 men out of vehicles | rebased after A; its doors read the van's footprint; judged after J |
+| The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
+| #2341 men out of vehicles | merged with main after the lattice; its doors read the van's footprint; judged after J |
 | #2342 crash (art-crash-with-people-arguing) | rendered for 192 and 224; installed by K |
 | #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed at 1.9 with or after I. #2316 needs its render with the hole behind |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |
