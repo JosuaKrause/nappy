@@ -13,4 +13,4 @@ priority: now
 
 **The band `now`** is the filer's proposal: it is part of the work of sandy-penguin, which is `now`.
 
-**Proposed, not asked for:** that the size is the one at which a tower fits the roofs it stands on, 128 px, about half of true size; that the first picture of sandy-penguin shows it at that size, and the sheet of the roofs' parts shows it beside one of 160 px, before any tower changes in the game, so that the player picks how much "a bit" is. A tower at true size (237 px) is not drawn, since it fits under one in a hundred of the roofs that carry anything. The plainer alternative is one fixed size built at once.
+**Proposed, not asked for:** that the size is the one at which a tower fits the roofs it stands on, the first picture's 128 px, about half of true size, less the segment the player took out; and that the sheet of the roofs' parts shows it before any tower changes in the game. A tower at true size (237 px) is not drawn, since it fits under one in a hundred of the roofs that carry anything. The plainer alternative is one fixed size built at once.

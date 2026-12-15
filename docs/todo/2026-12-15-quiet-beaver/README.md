@@ -1,5 +1,5 @@
 priority: next
-after: 2026-12-14-sandy-penguin
+after: 2026-12-14-bouncy-penguin
 
 # quiet-beaver — Her sidewalk never lies under the thumbs · filed 2026-12-15
 
@@ -7,11 +7,11 @@ after: 2026-12-14-sandy-penguin
 
 **Read as:** on the lower sidewalk of a street running across the screen, her own sidewalk, ahead of her and behind her, the road and the far sidewalk are not covered by the two rings of the touch controls or the thumbs on them. (The assistant's reading, not the player's words.)
 
-**Context.** The joystick's two rings stand 60 world px below the screen's middle and 200 to each side, 24 in radius (`FOCUS_LEFT` and `FOCUS_RIGHT` in `src/ui/touch_controls.gd`), so they begin 36 px below the middle. With sidewalks of two tiles and the camera on her, as it is today, the street she walks along on its lower sidewalk reaches from 160 px above the middle to 32 below: all of it is in view and above the rings, and the thumbs lie on the roofs of the block below. A camera that moves to the street's middle breaks this: her sidewalk then lies 32 to 96 px below the middle, under the rings. The entry leafy-moose, the camera that keeps in view what matters, has the player's words "like moving it towards the middle etc" (inbox #2336 in amber-lemur), so its design has to leave the street's lower edge above the rings when she walks along a street running across. The entry bouncy-penguin moves the rings lower, which gives that camera more room.
+**Context.** All sizes here are world px, of which the screen shows 640 by 360; the design box of the controls is 1280 by 720, so two of its px are one world px. The joystick's two rings (`FOCUS_LEFT` (240, 480) and `FOCUS_RIGHT` (1040, 480) in `src/ui/touch_controls.gd`, in design px) stand 60 below the screen's middle and 200 to each side, 24 in radius, so they begin 36 below the middle. The entry bouncy-penguin moves them down, to 100 below the middle by its pick, and these numbers then change with them. With sidewalks of two tiles and the camera on her, as it is today, the street she walks along on its lower sidewalk reaches from 160 px above the middle to 32 below: all of it is in view and above the rings, and the thumbs lie on the roofs of the block below. A camera that moves to the street's middle breaks this: her sidewalk then lies 32 to 96 px below the middle, under the rings. The entry leafy-moose, the camera that keeps in view what matters, has the player's words "like moving it towards the middle etc" (inbox #2336 in amber-lemur), and its reading says that she and what she must see never stand under the rings: that camera is what keeps this rule, with the rings where bouncy-penguin puts them, and both entries point here for the numbers. This entry is the check that it holds once both are in the game.
 
 **Items.**
 1. [the-streets-lower-edge-stays-above-the-controls.md](the-streets-lower-edge-stays-above-the-controls.md).
 
-**The band `next`, after sandy-penguin,** is the filer's proposal: the rule is kept by today's camera, and it is the camera's new design and the controls' new place, both after the city's scale, that can break it.
+**The band `next`, after bouncy-penguin,** is the filer's proposal, and it starts only once leafy-moose is in the game too (an `after:` line names one entry): today's camera keeps the rule, and it is the camera's new design and the controls' new place that can break it.
 
 **Proposed, not asked for:** that the rule is the camera's to keep and the rings do not move with her; and that on the upper sidewalk the rings may lie over the far sidewalk, which the player called "probably fine" (inbox #2349 in woolly-elk).

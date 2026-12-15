@@ -8,4 +8,4 @@
 
 **The player's words it rests on:** "let's redraw everything there to fit -- and by redraw I mean model in blender. that way we can do the shops properly and get the correct water tower shadows etc etc" (inbox #2348 in woolly-elk).
 
-**What is judged:** the first picture, by the player: the sidewalk's width, the scale, the block and the door. Then the shops, doors and water towers in the game beside the people, by the player.
+**What is judged:** the first pictures, by the player: the scale and the door; the sidewalk's width, the block's length and where a parked vehicle stands are decided from them (inbox #2369 in spotted-lark). Then the shops, doors and water towers in the game beside the people, by the player.
