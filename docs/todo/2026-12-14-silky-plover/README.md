@@ -16,6 +16,6 @@ after: 2026-12-14-sandy-penguin
 **Items.**
 1. [place-the-tutorial-on-the-side-she-is-on.md](place-the-tutorial-on-the-side-she-is-on.md).
 
-**The band `next`** is the filer's proposal, after the city's scale, where the player's words place the tutorial.
+**The band `next`** is the filer's proposal; its `after:` line rests on the player's "yes, tutorial updates come after city scale", which answers the orchestrator's message that the messages work "goes in the queue behind the street and city-scale work" (inbox #2356 in woolly-elk).
 
 **Proposed, not asked for:** that the rule applies to every thing on the tutorial's route and not to the yeller alone, which is read from "assume the player doesn't switch sides unless prompted to". The plainer alternative is to move the yeller alone.

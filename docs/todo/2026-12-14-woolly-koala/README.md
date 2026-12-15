@@ -7,7 +7,7 @@ after: 2026-12-14-sandy-penguin
 
 **Read as:**
 - Everything that talks on the screen has one order of priority: day 2's thought "I need to find a different park today", which the spoiled park causes, comes before the thoughts of the things in the park, and a thought comes before the controls hint (the "tap to move" message).
-- The controls hint reappearing once a thought is over is confusing. The player's answer to the proposal that a hint covered by a thought stays gone is that it needs enough time to be read in the first place, and that if it does not come back it must be guaranteed that it was seen earlier. Read as: the hint is readable first and guaranteed to be seen; one not yet seen comes back after a thought, and one seen does not.
+- The controls hint reappearing once a thought is over is confusing. The player's answer to the proposal that a hint covered by a thought stays gone is that it needs enough time to be read in the first place, and that if it does not come back it must be guaranteed that it was seen earlier. Read as: the hint is readable first and guaranteed to be seen; the player's words leave open how the guarantee is kept (see Proposed, not asked for).
 - A thought that ends because she does the right thing stays up a minimum time, so its words can be read.
 (The assistant's reading, not the player's words.)
 
@@ -17,6 +17,6 @@ after: 2026-12-14-sandy-penguin
 1. [a-survey-of-every-message-on-the-screen.md](a-survey-of-every-message-on-the-screen.md).
 2. [one-priority-order-and-a-minimum-time.md](one-priority-order-and-a-minimum-time.md), after the first.
 
-**The band `next`** is the filer's proposal, after the city's scale.
+**The band `next`** is the filer's proposal; its `after:` line rests on the player's "yes, tutorial updates come after city scale", which answers the orchestrator's message that the work "goes in the queue behind the street and city-scale work" (inbox #2356 in woolly-elk).
 
-**Proposed, not asked for:** the survey as a first item, so that the order is complete; and the minimum time of a finished thought, which the player does not give a figure for. The plainer alternative is a fix of the three conflicts the player names, with no survey.
+**Proposed, not asked for:** that the hint comes back once a thought is over when it has not been seen, which is the orchestrator's proposal ("If a thought cuts in before then, the hint comes back once the thought is over, so it is never lost unread"), not the player's words; the plainer alternative the player's words also allow is to guarantee the hint is seen before any thought can cover it, so it never needs to return; the survey as a first item, so that the order is complete; and the minimum time of a finished thought, which the player does not give a figure for. The plainer alternative is a fix of the three conflicts the player names, with no survey.

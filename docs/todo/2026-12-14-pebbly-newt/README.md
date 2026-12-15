@@ -15,6 +15,6 @@ after: 2026-12-14-sandy-penguin
 **Items.**
 1. [a-pause-after-the-fade-and-a-slower-camera.md](a-pause-after-the-fade-and-a-slower-camera.md).
 
-**The band `next`** is the filer's proposal, after the city's scale.
+**The band `next`** is the filer's proposal, after the city's scale. That the intro waits for the city's scale too is the filer's reading of "tutorial updates" as covering the intro, open to the player's overturn.
 
 **Proposed, not asked for:** a rest of 2 seconds after the fade in ends, and a travel of 7 seconds, the orchestrator's pick, open to the player's overturn; the player named neither. The plainer alternative is to change only the rest.

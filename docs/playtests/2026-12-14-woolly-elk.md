@@ -78,7 +78,11 @@
 
    > the tutorial route currently places things in a way that I rarely have to switch the side. assume the player doesn't switch sides unless prompted to. so if the player switched sides from the dog then the yeller should be on that side later and not on the other side where the player can ignore the yeller
 
-2. **The player's words.**
+2. **Context** (the assistant's):
+
+   Answers the orchestrator's message on the messages note (#2357): "It goes in the queue behind the street and city-scale work, and starts with a short check of every message the game shows, so the order covers all of them, not just these three. Then the fix, which you judge on /rc/." The player then corrected the hint point, the orchestrator answered, and the player wrote the words below.
+
+3. **The player's words.**
 
    > yes, tutorial updates come after city scale
 
