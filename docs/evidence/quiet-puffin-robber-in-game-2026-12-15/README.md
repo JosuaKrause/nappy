@@ -14,7 +14,7 @@ the time of a frame was not compared. Where the robber and the thief start was m
 are drawn under a virtual display by the computer's own graphics card.
 
 **What it was made from.** Before: commit `25914d4d1f15f8f1fe952a0cf72eb382b296a7a7` of `main`. After: commit
-`2765f887e4dede6fcb4ad96a288fd9983f7dbc83`. It stays reachable as part of `refs/pull/2378/head`.
+`2765f887e4dede6fcb4ad96a288fd9983f7dbc83`. It stays reachable as part of `refs/pull/2380/head`.
 
 ## What is in the folder
 
