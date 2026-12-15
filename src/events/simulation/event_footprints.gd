@@ -2,7 +2,7 @@ class_name EventFootprints
 extends RefCounted
 ## **Where a row's pictures and body stand, measured off the pictures themselves**: the box its
 ## picture fills, everything it can put on the screen, its solid footprint, the posted roadblock guard's feet and his warning picture, and whether a row's own
-## hold hides it. Static and stateless (one cache aside), so the spawner and the scheduler ask it of
+## hold hides it. Static and stateless, so the spawner and the scheduler ask it of
 ## a row before any instance exists, and an instance asks it of its own row with the street it stands
 ## on (`EventInstance.drawn_box()`). Where a body stands and which way it lies is `BodyStance`'s.
 ##
@@ -24,8 +24,9 @@ static func box_of(row: EventDef) -> Rect2:
 	var modelled := EventPictures.modelled_vehicle(row.picture())
 	if modelled != null:
 		return _standing_box(row.picture(), modelled.standing_size())
-	var size := EventPictures.stands_as(row.picture())
-	return _standing_box(row.picture(), size) if size != Vector2.ZERO else Rect2()
+	if EventPictures.icon_for(row.picture()).is_empty():
+		return Rect2()
+	return _standing_box(row.picture(), EventPictures.stands_as(row.picture()))
 
 ## The box a picture of `look` of `size` fills at the origin: on its feet, bottom-centre, or
 ## round its middle for a look whose picture is registered there (the crater, a hole rather than a
@@ -234,15 +235,12 @@ static func warning_picture_size(look: LookSpec) -> Vector2:
 			return _dogs_alert_size()
 	return EventPictures.GUARD_WARNS_AS
 
-## The widest and tallest of the views of the charging dog's alert, measured once.
+## The widest and tallest of the views of the charging dog's alert.
 static func _dogs_alert_size() -> Vector2:
-	if _dogs_alert == Vector2.ZERO:
-		for view: String in EventPictures.CHARGING_DOG_ALERT_BY_VIEW:
-			_dogs_alert = _dogs_alert.max(
-					EventPictures.native_size(EventPictures.CHARGING_DOG_ALERT_BY_VIEW[view]))
-	return _dogs_alert
-
-static var _dogs_alert := Vector2.ZERO
+	var size := Vector2.ZERO
+	for view: String in EventPictures.CHARGING_DOG_ALERT_BY_VIEW:
+		size = size.max(EventPictures.native_size(EventPictures.CHARGING_DOG_ALERT_BY_VIEW[view]))
+	return size
 
 ## The world rect a roadblock's guard fills with his hand raised, standing at the post on `her` side
 ## of a band at `band_at` laid along `vertical` — what his warning draws

@@ -253,6 +253,8 @@ func _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t: TestRunner) -> v
 		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_stand_south"
 				and shadow.pictures() == 1 and shadow.picture_box() == Rect2(his.position + feet, his.size),
 				"'%s': the guard's long shadow starts at his feet (%s)" % [id, feet])
+		t.check(shadow != null and EventFootprints.footprint_of(door.row()).encloses(shadow.picture_box()),
+				"'%s': and all of it is in what the row can put on the screen" % id)
 		t.check(shadow != null and shadow.shown().size() == (1 if id == "checkpoint_hut" else 0),
 				"'%s': with the hut's own under it and nothing else" % id)
 		door.raise_its_guards_hand(true)

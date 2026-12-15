@@ -118,6 +118,11 @@ func _test_each_posted_guard_stands_over_the_shadow_of_the_way_he_faces(t: TestR
 					"side %d, %s: he stands facing out from it (%s)" % [side, "end-on" if vertical else "across", drawn])
 			t.check(shadow != null and shadow.picture() == StringName("illustrated/long-shadows/guard_stand_%s" % his[1]),
 					"over the shadow of him facing %s (%s)" % [his[1], shadow.picture() if shadow != null else &""])
+			var guard: Node2D = posted.get(side)
+			t.check(guard != null and shadow != null and EventFootprints.footprint_of(instance.row()).encloses(
+					Rect2(guard.global_position - instance.global_position + shadow.picture_box().position,
+							shadow.picture_box().size)),
+					"and all of that shadow is in what a roadblock can put on the screen")
 		instance.free()
 	atlas.release(&"events")
 
