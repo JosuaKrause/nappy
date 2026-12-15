@@ -46,6 +46,8 @@ YARD_WALL = 32
 # between them.
 TOWER_TOP, TOWER_ROUND = 122.5, 27.0
 TOWER_HOOPS = tuple(46 + 74.5 * up for up in (0.06, 0.30, 0.56, 0.82))
+# The same tower with one of those sections taken out, and what stood over it let down by its height.
+SHORT_TOP, SHORT_HOOPS = 103.1, (50.5, 68.3, 87.7)
 
 COLORS = {
     "brick": "a27a62",
@@ -60,6 +62,28 @@ COLORS = {
     "stone dark": "a09380",
     "step": "b3a48d",
     "plinth": "87796b",
+    "rust": "8c5646",
+    "rust light": "965f4e",
+    "rust dark": "7f4c3e",
+    "rust mortar": "77493d",
+    "pale": "b3a791",
+    "pale light": "bbb09b",
+    "pale dark": "a89c86",
+    "pale mortar": "9d917c",
+    "ash": "8d8680",
+    "ash light": "96908a",
+    "ash dark": "827b75",
+    "ash mortar": "77716c",
+    "path": "a59680",
+    "path light": "ab9d87",
+    "path joint": "8e806c",
+    "path shade": "817564",
+    "grass shade": "59643e",
+    "flower": "b86a5c",
+    "flower light": "cfb252",
+    "metal": "8b9094",
+    "metal dark": "74797d",
+    "pot": "a5624a",
     "roof": "9f8069",
     "roof seam": "8f725d",
     "roof2": "837a75",
@@ -626,28 +650,32 @@ class Front:
 
 
 BRICK = {"wall": "brick", "light": "brick light", "dark": "brick dark", "mortar": "mortar"}
+RUST, PALE, ASH = (
+    {"wall": name, "light": f"{name} light", "dark": f"{name} dark", "mortar": f"{name} mortar"}
+    for name in ("rust", "pale", "ash")
+)
 OCHER = {"wall": "ocher", "light": "ocher light", "dark": "ocher dark", "mortar": "ocher mortar"}
 
 
 # ---------------------------------------------------------------- the parts ---
 
 
-def her_house():
+def her_house(wide=384, floors=4, deep=320):
     """12 tiles by 10: four floors and two rows of roof, five bays from the door in its middle out."""
-    house = Front(384, 4, 320, BRICK, ("roof", "roof seam"), 11)
-    bays = [192 + n * BAY for n in (-2, -1, 0, 1, 2)]
+    house, middle = Front(wide, floors, deep, BRICK, ("roof", "roof seam"), 11), wide // 2
+    bays = [middle + n * BAY for n in (-2, -1, 0, 1, 2)]
     lights = {(1, 1), (2, 3), (3, 0), (0, 4), (3, 3)}
-    for floor in range(4):
+    for floor in range(floors):
         for n, x in enumerate(bays):
             if floor or n != 2:
                 house.window(x, floor, (floor, n) in lights, 9 if (floor * 2 + n) % 5 == 1 else 0, floor in (1, 2))
-    house.leaf_door(192, "her door", "her door panel")
-    house.base([(0, 171), (213, 384)])
-    for floor in (1, 2, 3):
+    house.leaf_door(middle, "her door", "her door panel")
+    house.base([(0, middle - 21), (middle + 21, wide)])
+    for floor in range(1, floors):
         house.band(floor * FLOOR - 1)
     house.cornice()
     house.pipe(12)
-    house.pipe(371)
+    house.pipe(wide - 13)
     house.wall()
     return house.model
 
@@ -676,6 +704,42 @@ def shops(wide=384, floors=3, deep=384, before=64, seed=5):
     return house.model
 
 
+def corner_shop(wide, floors, deep, brick, roof, seed, door=0):
+    """A narrow house with one shop and windows over it, and with a `door` its own entrance beside the shop."""
+    house = Front(wide, floors, deep, brick, roof, seed)
+    paint = ("shop green", "shop green dark", "awning green", "fruit") if door else (
+        "shop red", "shop red dark", "awning red", "bread")  # fmt: skip
+    house.shop(0, *paint)
+    if door:
+        house.leaf_door(door, "door", "door panel")
+        house.base([(130, door - 21), (door + 21, wide)])
+    storeys(house, range(1, floors), range(BAY // 2, wide, BAY))
+    return house.model
+
+
+def dwelling(wide, floors, deep, brick, roof, seed, door, color="door"):
+    """A plain house: its door in one bay and a window in every other."""
+    house = Front(wide, floors, deep, brick, roof, seed)
+    bays = range(BAY // 2, wide, BAY)
+    for n, x in enumerate(bays):
+        if x != door:
+            house.window(x, 0, n % 2 == 1)
+    house.leaf_door(door, color, f"{color} panel")
+    house.base([(0, door - 21), (door + 21, wide)])
+    storeys(house, range(1, floors), bays)
+    return house.model
+
+
+def storeys(house, floors, bays):
+    """The windows of the upper floors, the courses of stone between them, the cornice and the wall."""
+    for floor in floors:
+        for n, x in enumerate(bays):
+            house.window(x, floor, (n * 2 + floor * 3 + house.deep // 64) % 5 == 0, 9 if (n + floor) % 3 == 0 else 0)
+        house.band(floor * FLOOR - 1 if floor > 1 else FLOOR, 3 if floor > 1 else 2)
+    house.cornice()
+    house.wall()
+
+
 def far_roof(wide, deep=64):
     """The first rows of the roof on the other side of the street."""
     house = Front(wide, 0, deep, BRICK, ("roof3", "roof3 seam"), 17)
@@ -683,43 +747,43 @@ def far_roof(wide, deep=64):
     return house.model
 
 
-def yard_ground():
+def yard_ground(wide=160):
     """The ground of a front yard, 160 by 64: grass with a path of earth along the house."""
     model = Model()
-    model.ground(0, 160, 0, 64, "grass")
+    model.ground(0, wide, 0, 64, "grass")
     chance = random.Random(3)
     for _ in range(90):
-        x, y = chance.randrange(158), chance.randrange(30, 63)
+        x, y = chance.randrange(wide - 2), chance.randrange(30, 63)
         model.ground(x, x + chance.choice((1, 2)), y, y + 1, chance.choice(("grass light", "hedge")), 0.1)
-    model.ground(0, 160, 58, 64, "earth", 0.15)
+    model.ground(0, wide, 58, 64, "earth", 0.15)
     return model
 
 
-def yard_wall():
+def yard_wall(wide=160):
     """The wall round a front yard: 32 high along the sidewalk, back to the house at both ends, and its hedge."""
     model, deep = Model(), 64 / S
     thick, cap, chance = 7.0, YARD_WALL / C, random.Random(8)
-    for n, x in enumerate(range(13, 150, 9)):
+    for n, x in enumerate(range(13, wide - 10, 9)):
         lift = chance.uniform(-1.0, 1.0)
         model.ball((x, 30.0 / S, 12 + lift), (6.4, 6.0, 9.0 + lift), "hedge")
         model.ball((x + 4, 33.0 / S, 13 - lift), (5.0, 5.0, 8.0), "hedge dark" if n % 3 else "hedge")
-    front = Front(160, 1, 0, BRICK, None, 21)
+    front = Front(wide, 1, 0, BRICK, None, 21)
     front.high = YARD_WALL - 5
     front.model = model
     front.wall()
     model.parts.pop(("dark", True, False))
-    model.box((0, 0.2, 0), (160, thick, (YARD_WALL - 4) / C), "mortar")
-    for x0, x1 in ((0, thick), (160 - thick, 160)):
+    model.box((0, 0.2, 0), (wide, thick, (YARD_WALL - 4) / C), "mortar")
+    for x0, x1 in ((0, thick), (wide - thick, wide)):
         model.box((x0, 0.2, 0), (x1, deep, (YARD_WALL - 4) / C), "brick")
     # The coping, and a post of stone at either end.
-    model.box((0, -1.0 / S, (YARD_WALL - 5) / C), (160, thick + 1, cap), "stone")
-    for x0, x1 in ((0, thick + 1), (160 - thick - 1, 160)):
+    model.box((0, -1.0 / S, (YARD_WALL - 5) / C), (wide, thick + 1, cap), "stone")
+    for x0, x1 in ((0, thick + 1), (wide - thick - 1, wide)):
         model.box((x0, 0, (YARD_WALL - 5) / C), (x1, deep, cap), "stone")
-    model.front(0, 160, YARD_WALL - 8, YARD_WALL - 7, 0.05, "line", True)
-    model.front(0, 160, 0, 5, 0.04, "plinth")
-    model.front(0, 160, 5, 6, 0.05, "line", True)
-    model.box((thick + 1, thick + 1, cap - 0.4), (160 - thick - 1, thick + 1 + 1 / S, cap - 0.3), "line", True)
-    for x in (thick + 1, 160 - thick - 2):
+    model.front(0, wide, YARD_WALL - 8, YARD_WALL - 7, 0.05, "line", True)
+    model.front(0, wide, 0, 5, 0.04, "plinth")
+    model.front(0, wide, 5, 6, 0.05, "line", True)
+    model.box((thick + 1, thick + 1, cap - 0.4), (wide - thick - 1, thick + 1 + 1 / S, cap - 0.3), "line", True)
+    for x in (thick + 1, wide - thick - 2):
         model.box((x, thick + 1, cap - 0.4), (x + 1, deep, cap - 0.3), "line", True)
     return model
 
@@ -821,9 +885,9 @@ def pit():
     return model
 
 
-def tree():
+def tree(seed=14):
     """A street tree newly planted: 72 pixels to its top, the trunk clear to 46, the crown 44 wide and 26 high."""
-    model, chance = Model(), random.Random(14)
+    model, chance = Model(), random.Random(seed)
     # The crown's outside, less the line round it, in units.
     wide, middle = 21.2, 57.7 / C
     high_px, deep = 12.2, 13.0
@@ -852,7 +916,7 @@ def tree():
     return model
 
 
-def tower():
+def tower(top=TOWER_TOP, hoops=TOWER_HOOPS):
     """The water tower, its foot's front 16 pixels south of its middle: a tank of staves with hoops on four legs."""
     model, half, legs = Model(), 24.9, 44.0
     r = TOWER_ROUND
@@ -872,17 +936,17 @@ def tower():
     model.box((-half, -half, legs - 4), (half, half, legs), "leg")
     for x in range(-22, 23, 11):
         model.box((x - 1.5, -half - 1, legs - 1), (x + 1.5, half + 1, legs + 2), "leg")
-    model.drum((0, 0), r - 0.6, r - 0.6, legs + 2, TOWER_TOP - 2, "wood dark")
+    model.drum((0, 0), r - 0.6, r - 0.6, legs + 2, top - 2, "wood dark")
     staves = 44
     for n in range(staves):  # each stave a board of its own
         a0, a1 = (math.tau * (n + e) / staves for e in (0.06, 0.94))
         ring = [(q * math.cos(a), q * math.sin(a)) for q, a in ((r - 0.8, a0), (r, a0), (r, a1), (r - 0.8, a1))]
         color = ("wood", "wood light", "wood", "wood dark")[n * 7 % 4]
-        model.prism([(*p, legs + 2) for p in ring], [(*p, TOWER_TOP - 2) for p in ring], color)
-    for z in TOWER_HOOPS:
+        model.prism([(*p, legs + 2) for p in ring], [(*p, top - 2) for p in ring], color)
+    for z in hoops:
         model.drum((0, 0), r + 0.5, r + 0.5, z, z + 2.2, "hoop")
     # The roof: a low cone of sheets whose rim is the tank's.
-    rim, peak = TOWER_TOP, TOWER_TOP + 13
+    rim, peak = top, top + 13
     n = 16
     for i in range(n):
         a0, a1 = math.tau * i / n, math.tau * (i + 1) / n
@@ -890,6 +954,131 @@ def tower():
         points = [(*p, rim - 2) for p in base] + [(*p, rim) for p in base] + [(0, 0, peak)]
         model.mesh(points, [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 6)], "zinc" if i % 2 else "zinc dark")
     model.drum((0, 0), 2.6, 2.0, peak - 2, peak + 1.5, "zinc dark", sides=12)
+    return model
+
+
+def bulkhead():
+    """The little house over the stairs to a roof: brick, a door of sheet metal, a flat top with an edge of stone."""
+    model = Model()
+    model.box((-24, 0, 0), (24, 44, 50), "ash")
+    for row in range(1, 10):  # courses of brick on its front
+        model.box((-24, -0.1, row * 5), (24, 0, row * 5 + 0.7), "ash mortar")
+    model.box((-26, -2, 50), (26, 46, 54), "stone")
+    model.box((-22, 2, 54), (22, 42, 54.1), "roof3")
+    model.box((-12, -0.6, 0), (12, 0, 42), "line", True)
+    model.box((-10.5, -1.2, 2), (10.5, 0, 40.5), "metal")
+    model.box((-8, -1.5, 22), (8, -1, 36), "metal dark")
+    model.box((6, -2.2, 18), (8.5, -1, 20.5), "brass", True)
+    model.box((-13, -7, 0), (13, 0, 2), "step")
+    return model
+
+
+def skylight():
+    """A lantern of glass over a stairwell: a curb of stone and two slopes of panes in a frame."""
+    model, wide, deep, low, high = Model(), 25, 18, 7, 18
+    model.box((-wide, -deep, 0), (wide, deep, low), "stone")
+    ridge = [(-wide + 3, 0, high), (wide - 3, 0, high)]
+    for side, color in ((-1, "glass shine"), (1, "glass")):
+        foot = [(-wide + 3, side * (deep - 3), low), (wide - 3, side * (deep - 3), low)]
+        model.mesh([*foot, *ridge[::-1]], [(0, 1, 2, 3)], color, True)
+        for n in range(6):
+            x = -wide + 3 + (2 * wide - 6) * n / 5
+            model.stick((x, side * (deep - 3), low + 0.5), (x, 0, high + 0.5), 0.8, "sash")
+    for x in (-wide + 3, wide - 3):
+        model.mesh([(x, -deep + 3, low), (x, deep - 3, low), (x, 0, high)], [(0, 1, 2)], "sash")
+    model.stick((-wide + 2, 0, high + 0.5), (wide - 2, 0, high + 0.5), 1.1, "sash")
+    return model
+
+
+def chimney():
+    """A stack of brick with three pots."""
+    model = Model()
+    model.box((-17, -7, 0), (17, 7, 30), "rust")
+    for row in range(1, 6):
+        model.box((-17, -7.1, row * 5), (17, -7, row * 5 + 0.8), "rust mortar")
+    model.box((-19, -9, 30), (19, 9, 34), "stone")
+    for x in (-11, 0, 11):
+        model.drum((x, 0), 3.6, 3.0, 34, 44, "pot", sides=16)
+        model.drum((x, 0), 2.0, 2.0, 44, 44.2, "line", True, sides=16)
+    return model
+
+
+def bench():
+    """A bench of two meters: slats on two feet of iron, its back to the north."""
+    model = Model()
+    for x in (-19, 19):
+        for y in (-5, 5):
+            model.box((x - 1.2, y - 1.2, 0), (x + 1.2, y + 1.2, 11), "hoop")
+        model.stick((x, 5, 10), (x, 8.5, 23), 1.2, "hoop")
+        model.box((x - 1.2, -6, 10), (x + 1.2, 6, 11.5), "hoop")
+        model.stick((x, -5, 11), (x, -5, 17), 1.0, "hoop")
+        model.box((x - 1.4, -6.5, 16.5), (x + 1.4, 6, 18), "wood dark")
+    for n in range(4):
+        model.box((-24, -6.5 + n * 3.4, 11.5), (24, -3.9 + n * 3.4, 13), "wood light" if n % 2 else "wood")
+    for n, (y, z) in enumerate(((6.3, 15.5), (7.5, 19.5))):
+        model.box((-24, y, z), (24, y + 1.2, z + 3), "wood" if n else "wood light")
+    return model
+
+
+def shaded(model, thing, color, floor):
+    """Stands a thing in a ground part with its shadow: a darker piece of the ground itself."""
+    for (_color, _flat, smooth), (points, faces) in thing.pressed(floor).parts.items():
+        model.mesh(points, faces, color, True, smooth)
+    for (own, flat, smooth), (points, faces) in thing.parts.items():
+        model.mesh(points, faces, own, flat, smooth)
+
+
+def park():
+    """A small park on a whole block of 10 tiles: lawns and low hedges, a path in from each side, a place in the middle
+    with a round bed. The middle of the bed is the middle of the block."""
+    model, chance, wide, half = Model(), random.Random(12), 320, 160
+    model.ground(0, wide, 0, wide, "grass")
+    for _ in range(1500):
+        x, y = chance.randrange(2, wide - 5), chance.randrange(2, wide - 3)
+        model.ground(
+            x, x + chance.choice((1, 2, 3)), y, y + 1, chance.choice(("grass light", "grass light", "hedge")), 0.1
+        )
+    # The kerb of stone round it, and the paths over it.
+    for a, b, c, d in ((0, wide, 0, 4), (0, wide, wide - 4, wide), (0, 4, 0, wide), (wide - 4, wide, 0, wide)):
+        model.ground(a, b, c, d, "curb", 0.2)
+    for a, b, c, d in ((4, wide - 4, 4, 5), (4, wide - 4, wide - 5, wide - 4), (4, 5, 4, wide - 4),
+                       (wide - 5, wide - 4, 4, wide - 4)):  # fmt: skip
+        model.ground(a, b, c, d, "slab joint", 0.3)
+    lane = 20
+    for grow, color, up in ((1, "path joint", 0.4), (0, "path", 0.5)):
+        model.ground(half - lane - grow, half + lane + grow, 0, wide, color, up)
+        model.ground(0, wide, half - lane - grow, half + lane + grow, color, up)
+        turns = [math.tau * i / 96 for i in range(96)]
+        ring = [(half + (78 + grow) * math.cos(a), (half + (52 + grow) * math.sin(a)) / S, up) for a in turns]
+        model.mesh(ring, [tuple(range(96))], color, True)
+    for _ in range(420):  # gravel, trodden lighter and darker
+        x, y = chance.randrange(2, wide - 4), chance.randrange(2, wide - 3)
+        there = math.hypot((x - half) / 76, (y - half) / 50) < 0.97
+        if there or abs(x - half) < lane - 3 or abs(y - half) < lane - 2:
+            model.ground(x, x + 2, y, y + 1, chance.choice(("path light", "path light", "path joint")), 0.6)
+    hedge = Model()
+    for n, at in enumerate(range(17, wide - 12, 8)):
+        if abs(at - half) > lane + 12:
+            lift = chance.uniform(-1.0, 1.0)
+            color = "hedge dark" if n % 3 == 0 else "hedge"
+            for row in (12, wide - 14):
+                hedge.ball((at, row / S, 5 + lift), (6.5, 6.5, 8.5 + lift), color)
+            for x in (13, wide - 13):
+                hedge.ball((x, at / S, 5 - lift), (6.5, 8.0, 8.5 - lift), color)
+    shaded(model, hedge, "grass shade", 0.35)
+    bed, middle = Model(), (half, half / S)
+    bed.drum(middle, 30, 30, 0.6, 9, "stone")
+    bed.drum(middle, 26, 26, 9, 9.2, "soil", True)
+    for n in range(60):
+        a, out = math.tau * n * 0.382, 24 * math.sqrt((n + 0.5) / 60)
+        size = chance.uniform(4.2, 5.6)
+        at = (middle[0] + out * math.cos(a), middle[1] + out * math.sin(a), 10 + (26 - out) * 0.35)
+        bed.ball(at, (size, size, size), ("hedge", "leaf", "hedge dark")[n % 3])
+        if n % 2:
+            bed.ball(
+                (at[0], at[1] - size * 0.7, at[2] + size * 0.8), (1.5, 1.5, 1.5), ("flower", "flower light")[n // 2 % 2]
+            )
+    shaded(model, bed, "path shade", 0.62)
     return model
 
 
@@ -921,9 +1110,54 @@ PARTS |= {
     for tiles in (10, 12, 16)
 }
 PARTS["roof_deep"] = (lambda: far_roof(320, 160), {"canvas": (320, 160), "anchor": (0, 160)})
+# The four blocks, each of 10 tiles.
+PARTS |= {
+    "tower_short": (
+        lambda: tower(SHORT_TOP, SHORT_HOOPS),
+        {"canvas": (64, 134), "anchor": (32, 115), "outlined": True},
+    ),
+    "bread_shop": (
+        lambda: corner_shop(128, 2, 320, OCHER, ("roof2", "roof2 seam"), 31),
+        {"canvas": (128, 328), "anchor": (0, 320)},
+    ),
+    "tall_house": (
+        lambda: dwelling(128, 3, 320, ASH, ("roof3", "roof3 seam"), 32, 96, "her door"),
+        {"canvas": (128, 328), "anchor": (0, 320)},
+    ),
+    "her_house_10": (lambda: her_house(320, 3, 256), {"canvas": (320, 264), "anchor": (0, 256)}),
+    "yard_ground_4": (lambda: yard_ground(128), {"canvas": (128, 64), "anchor": (0, 64)}),
+    "yard_wall_4": (lambda: yard_wall(128), {"canvas": (128, 98), "anchor": (0, 96)}),
+    "rust_house": (
+        lambda: dwelling(128, 2, 320, RUST, ("roof2", "roof2 seam"), 33, 32),
+        {"canvas": (128, 328), "anchor": (0, 320)},
+    ),
+    "low_shop": (
+        lambda: corner_shop(192, 1, 128, PALE, ("roof", "roof seam"), 34, 160),
+        {"canvas": (192, 136), "anchor": (0, 128)},
+    ),
+    "court_house": (
+        lambda: dwelling(192, 1, 128, ASH, ("roof3", "roof3 seam"), 35, 96),
+        {"canvas": (192, 136), "anchor": (0, 128)},
+    ),
+    "park": (park, {"canvas": (320, 320), "anchor": (0, 320)}),
+    "tree_b": (lambda: tree(27), {"canvas": (48, 82), "anchor": (24, 78), "outlined": True}),
+    "bench": (bench, {"canvas": (56, 36), "anchor": (28, 28), "outlined": True}),
+    "bulkhead": (bulkhead, {"canvas": (60, 84), "anchor": (30, 76), "outlined": True}),
+    "skylight": (skylight, {"canvas": (60, 40), "anchor": (30, 25), "outlined": True}),
+    "chimney": (chimney, {"canvas": (46, 50), "anchor": (23, 42), "outlined": True}),
+}
 SHADOWS = {
     "tower_shadow": (tower, {"canvas": (136, 128), "anchor": (100, 34)}),
     "tree_shadow": (tree, {"canvas": (88, 72), "anchor": (72, 12)}),
+    "tower_short_shadow": (
+        lambda: tower(SHORT_TOP, SHORT_HOOPS),
+        {"canvas": (136, 128), "anchor": (100, 34)},
+    ),
+    "tree_b_shadow": (lambda: tree(27), {"canvas": (88, 72), "anchor": (72, 12)}),
+    "bench_shadow": (bench, {"canvas": (72, 36), "anchor": (42, 14)}),
+    "bulkhead_shadow": (bulkhead, {"canvas": (96, 80), "anchor": (62, 40)}),
+    "skylight_shadow": (skylight, {"canvas": (72, 44), "anchor": (40, 18)}),
+    "chimney_shadow": (chimney, {"canvas": (72, 48), "anchor": (46, 14)}),
 }
 
 
