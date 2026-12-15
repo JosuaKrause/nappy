@@ -7,8 +7,13 @@ Run by Blender, with no window and nothing installed beside it:
 One unit of the model is one pixel across the picture and 4 cm. The camera looks down 40 degrees with no vanishing
 point, as it does on the vehicles, so a height shows at 0.766 of its units and the ground's depth at 0.643. The colors
 are flat steps of one color by how a face meets the light, as the vehicles' are, and a round thing that stands alone has
-the vehicles' dark line round it. Every part is a solid with its own depth: the bricks, the sills, the awning, the goods
-behind a shop's glass.
+the vehicles' dark line round it.
+
+Of a front, these are solid, with a depth of their own: the bricks, the sills and the stones round doors and windows,
+the frames, a shop's wooden front with its posts, its awning, and the shallow room behind its window with the goods on
+their steps. That window has no pane. These are flat: the glass of every door, the shops' and the houses', and of every
+other window is one color with nothing behind it, its shine is a stripe laid on it, a lit window or a light over a door
+is a lighter color, and a shop's sign is a plain board with a strip of color on each side of one ball.
 
 Each part is a picture of its own on a transparent ground, and `sheet.py` beside this file puts them together.
 `parts.json` has, for each, its canvas and where on it the ground point of the part is. A shadow is a picture of its

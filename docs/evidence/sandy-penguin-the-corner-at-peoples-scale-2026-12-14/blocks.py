@@ -253,8 +253,9 @@ def sidewalk(at, way):
 
 
 def measures(name):
-    """Half the width over the tires, at today's size. The unmarked van's is not in that table."""
-    return base.MEASURES.get(name) or {"left": 13.0, "right": 13.0}
+    """Half the width over the tires, at today's size. The unmarked van's is not in that table: its side is at 12.6 and
+    a tire stands 0.15 out of it (`HALF` and `PROUD` in its model's script, `unmarked_van.py`)."""
+    return base.MEASURES.get(name) or {"left": 12.75, "right": 12.75}
 
 
 def rooms():

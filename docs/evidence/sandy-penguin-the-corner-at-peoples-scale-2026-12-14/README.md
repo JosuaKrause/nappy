@@ -13,10 +13,11 @@ tiles, not the center of 10 tiles in the block. just to clarify" (inbox #2369).
 - Sidewalks are two tiles wide on both kinds of street and blocks are 10 tiles long. Sidewalks of three tiles and blocks of 12 and 16
   were looked at and not taken.
 - A parked van stands with the middle of the ground under its tires on the middle of the sidewalk, on both kinds of street. In
-  `2-the-plan.png` and `3-wider-sidewalks.png` that is so on the street running across; on the one running up it is so in the second
-  alone, and in the first the van stands at the curb.
+  `2-the-plan.png` and `3-wider-sidewalks.png` that is so on the street running across. On the street running up it is so in
+  `3-wider-sidewalks.png`; in `2-the-plan.png` the van stands at the curb.
 - The water tower has one section of its tank less: "take one segment out of the water tower" (inbox #2368). `8-four-blocks.png` shows
-  it so; the other pictures show the taller one.
+  it so; `2-the-plan.png` and `3-wider-sidewalks.png` show the taller one. The two of today's corner have today's water tank, and the
+  other pictures show no tower.
 
 ## The pictures
 
@@ -43,8 +44,8 @@ houses round a court; a small park.
 
 - **It is put together by hand.** The city's generator did not make it: the lots, what stands on the roofs, and where each vehicle, tree
   and person is are picked. Every lot is at least four tiles deep, and a floor is two tiles, as the plan has it.
-- **The fronts are the rough ones of the other pictures**, laid out for a block of 10, since this picture is about the layout. The park,
-  its benches and what stands on the roofs are as rough.
+- **The fronts are the rough ones of the other pictures**, laid out for a block of 10, since this picture is about the layout: their
+  glass is flat, as "What is solid in the fronts and what is flat" says. The park, its benches and what stands on the roofs are as rough.
 - **Every parked vehicle is in the middle across its sidewalk**, by the ground under its tires; along the block they stand anywhere. Room
   left on the two sides, worked out from the width over the tires, where she needs 28. On a street running across, the lower side is the
   row the near tires end on in the picture:
@@ -55,7 +56,7 @@ houses round a court; a small park.
 | Ice cream truck, facing east, before the park | across | 16.0 above; 16.3 below |
 | Delivery truck, facing west, before the fruit shop | across | 16.1 above; 15.6 below |
 | Delivery truck, facing north, beside her house | up | 6.9; 6.9 |
-| Unmarked van, facing south, beside the court | up | 7.3; 7.3 |
+| Unmarked van, facing south, beside the court | up | 7.8; 7.8 |
 | Delivery van, facing south, beside the park | up | 6.9; 6.9 |
 
 - Parked vehicles face the way the lane beside them drives.
@@ -79,14 +80,17 @@ houses round a court; a small park.
 ## What the hands cover
 
 `6-lower-sidewalk-and-thumbs.png` answers the player's question what happens on the lower sidewalk: "their thumbs are surely gonna block
-most of the important screen" (inbox #2367). Rows of each sidewalk that are lost, counted at the rings, 200 to each side of the screen's
-middle; between the two thumbs nothing is covered, and neither sidewalk is off the screen.
+most of the important screen" (inbox #2367). Rows of each sidewalk that are lost. A thumb runs outward and down, so how much it covers depends on where one
+looks along the street: "at the ring" is 200 to each side of the screen's middle, and "at most" is the worst place beside the block or at
+its corners. Between the two thumbs nothing is covered, and neither sidewalk is off the screen.
 
 | She walks on | Upper sidewalk: under a ring; under a thumb | Lower sidewalk: under a ring; under a thumb |
 |---|---|---|
-| The upper sidewalk | 0; 8 of 64 | 0; 45 of 64 |
-| The lower sidewalk | 0; 0 of 64 | 0; 8 of 64 |
+| The upper sidewalk | 0; 8 of 64 at the ring and at most | 0; 45 of 64 at the ring, all 64 at its outer corner |
+| The lower sidewalk | 0; 0 of 64 | 0; 8 of 64 at the ring and at most |
 
+- When she walks on the upper sidewalk, a thumb covers the whole width of the far one at the outer end of its paving, by the
+  street running up, and 8 rows of it beside the corner of the block's roof.
 - When she walks on the lower sidewalk, the rings and the thumbs lie below it: on the streets running up beside the block, on their
   sidewalks and on the edges of the block's roof. When she walks on the upper one, they lie on the road, its crosswalks and the far
   sidewalk.
@@ -99,7 +103,8 @@ middle; between the two thumbs nothing is covered, and neither sidewalk is off t
 ## The other files
 
 - `blocks.py` puts `8-four-blocks.png` together, with the tools of `sheet.py`, and stops when a parked vehicle is not in the middle.
-- `models/` has the taxi and the unmarked van at real size, as `docs/evidence/art-real-size-moving-vehicles-2026-12-15/` renders them.
+- `models/` has the taxi and the unmarked van at real size, as `docs/evidence/art-real-size-moving-vehicles-2026-12-15/` renders them; the
+  commands are at the end.
 - `corner.py` models the parts of the planned city and renders them in Blender with no window, seen from 40 degrees above the ground.
 - `parts/` has those renders at the game's size. `parts.json` has the canvas of each and the point of it that stands on the ground.
 - `sheet.py` puts the pictures together, reads the sizes off the rendered pixels, prints them, and stops when one is more than a
@@ -109,7 +114,7 @@ middle; between the two thumbs nothing is covered, and neither sidewalk is off t
 
 The paving stones, the yellow line and the stripes of the crosswalks keep today's size, since they fit the people already: a model has 25
 pixels to a meter, so a stone of 16 is 64 cm. The tower is 128, about half its real size; its tank has four hoops and three sections
-between them. That is the tower of every picture but `8-four-blocks.png`.
+between them. That is the tower of `2-the-plan.png` and `3-wider-sidewalks.png`; the one of `8-four-blocks.png` is told with that picture.
 
 Pixels of the game, read off the parts by `sheet.py`. The father is 43 high, the policeman 39.
 
@@ -138,16 +143,30 @@ Worked out from the ground the tires stand on, and from each figure's picture:
 | Free on each side of a car in its lane | 1.0 |
 | Clear over the father's head, and the policeman's, under the bar over the leaf of the door | 7; 11 |
 
+## What is solid in the fronts and what is flat
+
+The player asked of these pictures: "did you model the shop fronts properly or did you do the cheapout again" (inbox #2370). In part. A yes
+to the layout is no yes to the fronts.
+
+- **Solid, with a depth of its own:** the bricks; the sills, the stones round doors and windows and the frames; a shop's wooden front with
+  its posts; its awning; the shallow room behind its window, with the goods on their steps.
+- **Flat:** the glass of every door, the shops' and the houses', and of every other window, those over the shops included. Nothing is
+  behind it: each pane is one color, its shine is a stripe laid on it, and a lit window is a lighter color. So are the lights over the doors.
+- **A shop's sign** is a plain board with a strip of color on each side of one ball. Its window has no pane of glass.
+
+`1b-today.png` and `1-today.png` have no modelled fronts: theirs are the game's own drawings.
+
 ## What they cannot show
 
 - In `8-four-blocks.png` a shadow on a roof ends at the roof's edge. The people are the ones there are, so several share a face and hair.
   The repair van is left out, since there is no picture of it at real size without its hole in the ground.
 - They are composed stills, without the game's bars and words. Nobody walks, the camera does not move, and nothing here says how long
   a block takes to walk.
-- The parts are rough: right in size and color, plain in detail. They are not the drawings the game would get.
+- The parts are rough: right in size and color, plain in detail, with flat glass in the doors and the windows. They are not the
+  drawings the game would get.
 - The tower is about half its true size. Its flat cone of a roof is left out of its measured height; the far rim is higher in the
   picture.
-- The tower's shadow passes the edge of its roof. What passes it lies on the sidewalk inside the shadow of the house, so it does not
+- The taller tower's shadow passes the edge of its roof. What passes it lies on the sidewalk inside the shadow of the house, so it does not
   show.
 - `1b-today.png` is put together from the game's drawings by the rules of `src/city/building.gd` and is no capture of the game. Which
   shops stand side by side is picked by hand, where the game draws lots. Its van on the street running up stands 16 pixels further west
@@ -161,7 +180,8 @@ Worked out from the ground the tires stand on, and from each figure's picture:
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made from main at
 28fcd14375f82b0926c2264de442231d9d3d7905. A second run gives the same bytes.
-All but `1-today.png` are made again by these; that one is from `sheet.py` as it stands at 93af8c969f35490f0045a7817a07463c8b8ed240.
+All but `1-today.png` are made again by these; that one is from `sheet.py` as it stands at 93af8c969f35490f0045a7817a07463c8b8ed240,
+on `refs/pull/2366/head`.
 
 ```bash
 here=docs/evidence/sandy-penguin-the-corner-at-peoples-scale-2026-12-14
@@ -171,4 +191,14 @@ tools/svg-preview.sh --scale 1 --out DIR/houses art/props/door.svg art/events/ye
 blender --background --factory-startup --python-exit-code 1 --python $here/corner.py -- --out $here/parts
 uv run python $here/sheet.py --houses DIR/houses --out $here
 uv run python $here/blocks.py --houses DIR/houses --out $here
+```
+
+The two vehicles in `models/` are from main at 8a0b71aa8985627fd938902e1f7d8cf8bec55ed2 (#2358), which brought the folder that renders them.
+The unmarked van is the one with its doors shut, the folder `shut/`:
+
+```bash
+docs/evidence/art-real-size-moving-vehicles-2026-12-15/render.sh DIR/vehicles taxi unmarked_van
+(cd DIR/vehicles/taxi && cp --parents report.json taxi_side_{body,trim,wheels_0}.png shadow/taxi_east.png "$OLDPWD/$here/models/1.90/taxi")
+(cd DIR/vehicles/unmarked_van/shut &&
+  cp --parents report.json unmarked_van_south.png shadow/unmarked_van_south.png "$OLDPWD/$here/models/1.90/unmarked_van")
 ```
