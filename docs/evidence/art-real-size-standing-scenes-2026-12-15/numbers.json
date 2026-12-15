@@ -1,0 +1,438 @@
+{
+ "delivery_van": {
+  "across today": {
+   "spot": [
+    200.0,
+    112.0
+   ],
+   "heads": "west",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "across Q": {
+   "spot": [
+    200.0,
+    96.0
+   ],
+   "heads": "west",
+   "where": "the middle of the sidewalk",
+   "the ground it stands on, across the sidewalk": 32.3,
+   "left toward the curb": 15.9,
+   "left toward the house": 15.9,
+   "at the curb it would leave": 31.7
+  },
+  "up today": {
+   "spot": [
+    176.0,
+    126.0
+   ],
+   "heads": "north",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "up Q": {
+   "spot": [
+    217.1,
+    126.0
+   ],
+   "heads": "north",
+   "where": "at the curb",
+   "the ground it stands on, across the sidewalk": 50.2,
+   "left toward the curb": 0.0,
+   "left toward the house": 13.8,
+   "at the curb it would leave": 13.8
+  }
+ },
+ "colors": {
+  "delivery-van-2": {
+   "in the clip": 16721,
+   "in the file": 3682,
+   "moved at most, of 255 in a channel": 1
+  },
+  "boxy-delivery-truck-2": {
+   "in the clip": 17191,
+   "in the file": 3913,
+   "moved at most, of 255 in a channel": 1
+  },
+  "ice-cream-truck-2": {
+   "in the clip": 19659,
+   "in the file": 505,
+   "moved at most, of 255 in a channel": 6
+  },
+  "repair-van-2": {
+   "in the clip": 21877,
+   "in the file": 3056,
+   "moved at most, of 255 in a channel": 2
+  },
+  "moving-vans-2": {
+   "in the clip": 19782,
+   "in the file": 4847,
+   "moved at most, of 255 in a channel": 1
+  },
+  "backing-truck-2": {
+   "in the clip": 12542,
+   "in the file": 2813,
+   "moved at most, of 255 in a channel": 1
+  },
+  "crashed-cars-2": {
+   "in the clip": 27144,
+   "in the file": 438,
+   "moved at most, of 255 in a channel": 6
+  },
+  "burnt-out-cars-2": {
+   "in the clip": 16357,
+   "in the file": 16357,
+   "moved at most, of 255 in a channel": 0
+  }
+ },
+ "delivery_truck": {
+  "across today": {
+   "spot": [
+    200.0,
+    112.0
+   ],
+   "heads": "west",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "across Q": {
+   "spot": [
+    200.0,
+    96.0
+   ],
+   "heads": "west",
+   "where": "the middle of the sidewalk",
+   "the ground it stands on, across the sidewalk": 32.3,
+   "left toward the curb": 15.9,
+   "left toward the house": 15.9,
+   "at the curb it would leave": 31.7
+  },
+  "up today": {
+   "spot": [
+    176.0,
+    126.0
+   ],
+   "heads": "north",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "up Q": {
+   "spot": [
+    217.1,
+    126.0
+   ],
+   "heads": "north",
+   "where": "at the curb",
+   "the ground it stands on, across the sidewalk": 50.2,
+   "left toward the curb": 0.0,
+   "left toward the house": 13.8,
+   "at the curb it would leave": 13.8
+  }
+ },
+ "ice_cream_van": {
+  "across today": {
+   "spot": [
+    170.0,
+    208.0
+   ],
+   "heads": "east",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "across Q": {
+   "spot": [
+    170.0,
+    224.0
+   ],
+   "heads": "east",
+   "where": "the middle of the sidewalk",
+   "the ground it stands on, across the sidewalk": 31.8,
+   "left toward the curb": 16.1,
+   "left toward the house": 16.1,
+   "at the curb it would leave": 32.2
+  },
+  "up today": {
+   "spot": [
+    80.0,
+    130.0
+   ],
+   "heads": "south",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "up Q": {
+   "spot": [
+    71.3,
+    130.0
+   ],
+   "heads": "south",
+   "where": "at the curb",
+   "the ground it stands on, across the sidewalk": 49.4,
+   "left toward the curb": 0.0,
+   "left toward the house": 14.6,
+   "at the curb it would leave": 14.6
+  }
+ },
+ "repair_van": {
+  "across today": {
+   "spot": [
+    196.0,
+    112.0
+   ],
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "across Q": {
+   "spot": [
+    200.0,
+    92.2
+   ],
+   "where": "its ground 10 in from the road's edge, the hole beside it",
+   "the ground it and its site stand on, across the sidewalk": 50.9,
+   "left toward the house": 3.1
+  },
+  "up today": {
+   "spot": [
+    176.0,
+    120.0
+   ],
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "up Q": {
+   "spot": [
+    226.9,
+    120.0
+   ],
+   "where": "its ground 10 in from the road's edge, the hole behind it",
+   "the ground it and its site stand on, across the sidewalk": 49.8,
+   "left toward the house": 4.2
+  }
+ },
+ "moving_van": {
+  "across today north": {
+   "spot": [
+    190.0,
+    112.0
+   ],
+   "heads": "west",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "across today south": {
+   "spot": [
+    190.0,
+    208.0
+   ],
+   "heads": "east",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "across Q north": {
+   "spot": [
+    190.0,
+    96.0
+   ],
+   "heads": "west",
+   "where": "the middle of the sidewalk",
+   "the ground it stands on, across the sidewalk": 32.7,
+   "left toward the curb": 15.6,
+   "left toward the house": 15.6,
+   "at the curb it would leave": 31.3
+  },
+  "across Q south": {
+   "spot": [
+    190.0,
+    224.0
+   ],
+   "heads": "east",
+   "where": "the middle of the sidewalk",
+   "the ground it stands on, across the sidewalk": 32.7,
+   "left toward the curb": 15.6,
+   "left toward the house": 15.6,
+   "at the curb it would leave": 31.3
+  },
+  "up today west": {
+   "spot": [
+    80.0,
+    130.0
+   ],
+   "heads": "south",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "up today east": {
+   "spot": [
+    176.0,
+    130.0
+   ],
+   "heads": "north",
+   "where": "the game's: its middle 16 in from the curb"
+  },
+  "up Q west": {
+   "spot": [
+    70.5,
+    130.0
+   ],
+   "heads": "south",
+   "where": "at the curb",
+   "the ground it stands on, across the sidewalk": 50.9,
+   "left toward the curb": 0.0,
+   "left toward the house": 13.1,
+   "at the curb it would leave": 13.1
+  },
+  "up Q east": {
+   "spot": [
+    217.5,
+    130.0
+   ],
+   "heads": "north",
+   "where": "at the curb",
+   "the ground it stands on, across the sidewalk": 50.9,
+   "left toward the curb": 0.0,
+   "left toward the house": 13.1,
+   "at the curb it would leave": 13.1
+  }
+ },
+ "backing_truck": {
+  "up today": {
+   "from": [
+    125.0,
+    150.0
+   ],
+   "to": [
+    210.9,
+    150.0
+   ],
+   "backs, px": 85.9,
+   "seconds": 2.15,
+   "its nose in from the curb at the end": 21.9,
+   "inside the building's front at the end": 15.0
+  },
+  "up Q": {
+   "from": [
+    151.1,
+    150.0
+   ],
+   "to": [
+    247.1,
+    150.0
+   ],
+   "backs, px": 96.0,
+   "seconds": 2.4,
+   "its nose in from the curb at the end": 0.0,
+   "inside the building's front at the end": 44.5
+  }
+ },
+ "crashed_cars": {
+  "across today": {
+   "middle": [
+    150.0,
+    160.0
+   ],
+   "left beside it on either side": [
+    70.7,
+    70.7
+   ]
+  },
+  "across Q": {
+   "middle": [
+    150.0,
+    160.0
+   ],
+   "left beside it on either side": [
+    48.0,
+    48.0
+   ]
+  },
+  "up today": {
+   "middle": [
+    128.0,
+    140.0
+   ],
+   "left beside it on either side": [
+    56.7,
+    56.7
+   ]
+  },
+  "up Q": {
+   "middle": [
+    144.0,
+    140.0
+   ],
+   "left beside it on either side": [
+    37.3,
+    37.3
+   ]
+  }
+ },
+ "burnt_out_cars": {
+  "across today": {
+   "middles": [
+    88,
+    136,
+    184,
+    232
+   ],
+   "the ground each stands on, across the street": [
+    30.0,
+    30.0,
+    30.0,
+    30.0
+   ],
+   "gaps from house to house": [
+    9.0,
+    18.0,
+    18.0,
+    18.0,
+    9.0
+   ]
+  },
+  "across Q": {
+   "middles": [
+    96.0,
+    160.0,
+    224.0
+   ],
+   "the ground each stands on, across the street": [
+    56.9,
+    56.9,
+    56.9
+   ],
+   "gaps from house to house": [
+    3.5,
+    7.1,
+    7.1,
+    3.5
+   ]
+  },
+  "up today": {
+   "middles": [
+    56,
+    104,
+    152,
+    200
+   ],
+   "the ground each stands on, across the street": [
+    46.6,
+    46.6,
+    46.6,
+    46.6
+   ],
+   "gaps from house to house": [
+    0.7,
+    1.4,
+    1.4,
+    1.4,
+    0.7
+   ]
+  },
+  "up Q": {
+   "middles": [
+    64.0,
+    144.0,
+    224.0
+   ],
+   "the ground each stands on, across the street": [
+    46.7,
+    88.5,
+    46.7
+   ],
+   "gaps from house to house": [
+    8.6,
+    12.4,
+    12.4,
+    8.6
+   ]
+  }
+ }
+}
