@@ -37,7 +37,7 @@ view at all, since a `ScreenCrowdView` over a view with no screen answers an emp
 walker takes for off screen; a `ScreenCrowdView` is always handed `DrawnView.on(anchor)`. A suite's
 stand-in extends `DrawnView` and overrides `has_screen()` and `box()`. The box a thing is tested
 against has to hold every pixel its drawing can reach, not the picture at its own point: a street
-fire's flames run the whole burning front, hundreds of pixels from where it stands, and a box of its
+fire burns along the whole front of its building, hundreds of pixels from where it stands, and a box of its
 point alone freezes them on screen. And it redraws on the first frame back whatever its key says,
 since nothing kept the picture current while it was away, so a caret owed on that frame is drawn on
 it.

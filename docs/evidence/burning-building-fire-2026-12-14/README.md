@@ -7,7 +7,8 @@ pass showed two ways, A and B. The player's answer to it (#2283): "the fire look
 wall has a hard edge at the tile boundary", "maybe let it fade out faster", "also one flame type is not moving at all?",
 and on the cost: "as long as it still looks that good I'm fine with it", "can we premerge some things?". The second pass
 answers these, and the player's word on its clip, `clip-2.webp`, is a yes: "fir looks good. (the animation one)" (#2293).
-Nothing here is in the game, in `art/` or on an atlas page.
+The loops of the merged way are in the game: `merged.py` writes them, and they are `art/illustrated/burning-building/`
+byte for byte. Nothing else here is.
 
 **Claim.** The second pass has a light with no step at a tile or a floor, fire that moves in every window, and layers put
 together beforehand that look close to how they do apart, on fronts of every width. A front eight tiles wide and three high is 25 pictures where it was 55, the
@@ -111,7 +112,9 @@ widest front `widest-front-2.png`, `clip-widest-apart.webp` and `clip-widest.web
 
 - the smoke is made of the same two columns every five tiles, though no two pairs beside each other roll in step;
 - the columns keep their width, so on some fronts up to 20 pixels at the wall's west end have none, and up to 34 at its
-  east end, where 14 are kept free for the smoke to lean into;
+  east end, where 14 are kept free for the smoke to lean into, as long as the roof burns in its middle; on fronts of 6
+  to 8 tiles with that fire off the middle, what is left beside it can be too narrow for a column, and 103 to 114
+  pixels at that end have none, the 60 that are left free for the fire among them;
 - a front of four or five tiles with the roof burning has one column over its wall, as it has with the layers apart;
 - on a front of two tiles the column is cut to 50 pixels, and a fire on the roof hides much of it;
 - the soot over a window ends at the sill of the one above, since a window's picture lies over the window above it;
@@ -135,17 +138,16 @@ sidewalk. The first pass's sheet `across-the-street.png` shows only the walk alo
 ## Tall windows
 
 Three buildings in ten have windows that reach lower than the burnt one, so the first pass left a clean pale sill under each
-fire. They have a burning window of their own now, with the same fire in it (`tall-windows.png`). The building found burnt on the next
-day has the one burnt window for all styles, so a tall window that burned is found shorter. Shuttered windows are covered by the
-plain one.
+fire. They have a burning window of their own now, with the same fire in it (`tall-windows.png`), and in the game a burnt one of
+their own for the next day (`art/buildings/window_tall_burnt.svg`). Shuttered windows are covered by the plain one.
 
 ## Past the end of the front
 
 `docs/EVENTS.md` says of this fire that its flames stay inside the burning building, never on a neighbor's tile. They do; the
 smoke on them does not quite. The last window's puff reaches 5 pixels past the wall, where a big flame there reached 12, and the
 smoke over the wall up to 11 near its top, where it is faint. On a front of two tiles the roof fire's own smoke passes the
-end by 20, and by 4 on three. Cutting it off would give it a straight edge. So the rule would
-say flames and not smoke.
+end by 20, and by 4 on three. Cutting it off would give it a straight edge. So the rule
+says flames and not smoke.
 
 ## What has to move with it
 
@@ -269,6 +271,7 @@ is no larger than the steps inside the loop for the flames, and within 2 percent
 
 ## Not tried
 
-- The fire in a run of the game, at dusk, on a phone, or with a caret near it.
-- A fire escape before the flames, a front partly covered by another building, the industrial door.
+- The fire on a phone. In a run of the game it is in `docs/evidence/crisp-toad-fire-in-game-2026-12-14/`.
+- A fire escape before the flames, a front partly covered by another building, the industrial door: these are in the game
+  and not in the pictures here.
 - The stairwell fire of the last night, which draws the same flame picture as today's street fire and would stay as it is.
