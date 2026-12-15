@@ -23,7 +23,7 @@ extends RefCounted
 ## How wide a cell is across a block, in tiles: an alley's width, so an alley that starts on a cell's
 ## edge is one cell wide (`CityGenerator._alley_rect()`). A block with an odd side has one of three at
 ## its far end.
-const ACROSS_A_BLOCK := 2
+const ACROSS_A_BLOCK := Tuning.ALLEY_WIDTH_TILES
 
 ## The cells along one axis of the map: the bands of one direction's streets and of the blocks
 ## between them, the same in every period.

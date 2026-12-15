@@ -32,8 +32,10 @@ static func full(main_road := MAIN_ROAD, precincts: Array[Vector4i] = [],
 ## The centre of the first `CROSSING` tile of `map` on an east-west carriageway lane, at a junction off the
 ## main road, or `INF`.
 static func a_zebra(map: CityMap) -> Vector2:
+	var across := map.lattice().across()
+	var up := map.lattice().up()
 	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) < 0 or not Lattices.across().is_road(Lattices.across().offset_at(y)):
+		if across.offset_at(y) < 0 or not across.is_road(across.offset_at(y)):
 			continue
 		for x in range(12, map.size_in_tiles().x - 16):
 			var tile := Vector2i(x, y)
@@ -41,16 +43,18 @@ static func a_zebra(map: CityMap) -> Vector2:
 				continue
 			if map.tile_at(tile - Vector2i(5, 0)) != GameEnums.TileType.ROAD:
 				continue
-			if map.is_main_road(true, Lattices.up().index_at(x + 2)):
+			if map.is_main_road(true, up.index_at(x + 2)):
 				continue
 			return map.tile_to_world(tile)
 	return Vector2.INF
 
 ## The row of the first road lane that comes to `map`'s main road from the west, or -1.
 static func lane_to_the_main_road(map: CityMap) -> int:
+	var across := map.lattice().across()
+	var up := map.lattice().up()
 	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) == Lattices.across().road_start() \
-				and map.tile_at(Vector2i(Lattices.up().start_of(map.main_road_corridor()) - 4, y)) \
+		if across.offset_at(y) == across.road_start() \
+				and map.tile_at(Vector2i(up.start_of(map.main_road_corridor()) - 4, y)) \
 						== GameEnums.TileType.ROAD:
 			return y
 	return -1

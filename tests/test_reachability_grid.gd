@@ -15,6 +15,7 @@ const BASE_SEED := 61030
 func run(t: TestRunner) -> void:
 	_test_the_mask_table(t)
 	_test_a_cell_of_any_size_falls_into_the_pieces_a_walk_finds(t)
+	_test_every_tile_of_a_boundary_three_tiles_wide_joins_its_cells(t)
 	_test_a_sliver_building_is_not_walked_through(t)
 	_test_a_diagonal_split_is_two_components(t)
 	_test_reaches_uses_the_dirty_set_flood_already_built(t)
@@ -102,6 +103,47 @@ func _test_a_cell_of_any_size_falls_into_the_pieces_a_walk_finds(t: TestRunner) 
 		t.check(wrong_nodes == 0, "cell %s: over every pattern of open tiles its nodes are the pieces a walk finds (%d wrong)"
 				% [cell, wrong_nodes])
 		t.check(wrong_floods == 0, "and a flood round blocked tiles finds the same pieces (%d wrong)" % wrong_floods)
+
+## **Two cells three tiles wide, one above the other, with every pattern of blocked tiles along
+## their shared side**: the grid's flood reaches the tiles `CityMap.walk_field()` does. A boundary
+## of three tiles has a third tile beside the two a cell of the game's lattice has, and a pair of
+## cells with one open tile of it joined is the only case that holds that tile's edge.
+func _test_every_tile_of_a_boundary_three_tiles_wide_joins_its_cells(t: TestRunner) -> void:
+	var lattice := StreetLattice.new(8, 2, 3, 3)
+	var probe := _map_of(lattice.map_tiles(), GameEnums.TileType.BUILDING, lattice)
+	var cells := probe.route_cells()
+	var column := cells.cell_of(Vector2i(lattice.up().road_start(), 0)).x
+	var row := cells.cell_of(Vector2i(0, lattice.across().road_start())).y
+	var upper := cells.rect_of(Vector2i(column, row - 1))
+	var lower := cells.rect_of(Vector2i(column, row))
+	t.check(upper.size.x == 3 and lower.size.x == 3 and upper.end.y == lower.position.y,
+			"the two cells are three tiles wide and share a side (%s, %s)" % [upper, lower])
+	var shared: Array[Vector2i] = []
+	for x in range(upper.position.x, upper.end.x):
+		shared.append(Vector2i(x, upper.end.y - 1))
+		shared.append(Vector2i(x, lower.position.y))
+	var ends: Array[Vector2i] = [upper.position, lower.end - Vector2i.ONE]
+	var wrong := 0
+	var joined := 0
+	for mask in 1 << shared.size():
+		var map := _map_of(lower.end, GameEnums.TileType.BUILDING, lattice)
+		map.fill_rect(upper, GameEnums.TileType.SIDEWALK)
+		map.fill_rect(lower, GameEnums.TileType.SIDEWALK)
+		for i in shared.size():
+			if mask & (1 << i) == 0:
+				map.set_tile(shared[i], GameEnums.TileType.BUILDING)
+		var grid := ReachabilityGrid.build(map)
+		for from in ends:
+			if grid.node_at(from) < 0:
+				continue
+			var field := map.walk_field(from)
+			var reached := grid.flood([from])
+			for to in ends:
+				var walked := map.reaches(field, to)
+				wrong += 1 if grid.reaches(to, {}, reached) != walked else 0
+				joined += 1 if walked and from != to else 0
+	t.check(wrong == 0, "over every pattern of the shared side the grid reaches what a walk does (%d wrong)" % wrong)
+	t.check(joined > 0, "and some pattern joins the two cells (%d)" % joined)
 
 # ------------------------------------------------------------ agreement with tiles ---
 
