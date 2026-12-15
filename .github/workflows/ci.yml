@@ -687,7 +687,9 @@ jobs:
     needs: [classify, plan]
     if: needs.classify.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A bound for a leg that hangs, not a budget for one that is slow: well past the longest leg of
+    # a healthy run, so a slow runner does not fail a green tree.
+    timeout-minutes: 30
     outputs:
       # One output per leg, with distinct names: legs of a matrix share one set of job outputs,
       # and two legs writing the same name overwrite each other. A leg sets only its own; `costs`
