@@ -924,7 +924,7 @@ const _LANES: Array[Array] = [
 ## to either side within a street's width, or `Vector2.INF`.
 func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
 	var across := along.orthogonal()
-	for k in range(1, Lattices.up().width() + 1):
+	for k in range(1, Lattices.game().widest_street() + 1):
 		for side: float in [1.0, -1.0]:
 			var point := at + across * side * float(k) * Tuning.TILE_SIZE
 			if map.in_bounds(map.world_to_tile(point)) \
@@ -1326,7 +1326,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	var man_def := Shipped.rows().man_out_of(van_row, DaySpec.for_day(10))
 	var axis := Vector2.DOWN if vertical else Vector2.RIGHT
 	var cross := Vector2.RIGHT if vertical else Vector2.DOWN
-	var across := (float(Lattices.up().width() - Lattices.game().sidewalk()) + 0.5) * Tuning.TILE_SIZE
+	var across := (float(Lattices.game().streets(vertical).road_end()) + 0.5) * Tuning.TILE_SIZE
 	var along := (float(place) + 0.5) * Tuning.TILE_SIZE
 	var lane := CrowdLanes.lane_centre(Lattices.game().streets(vertical), 0, CrowdLanes.road_lane(Lattices.game().streets(vertical), 1.0))
 	var path := PackedVector2Array([cross * lane + axis * (along - 420.0), cross * lane + axis * (along + 200.0)])
@@ -1426,16 +1426,8 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 ## long, so the junction boxes stand at the lattice's own places.
 func _drawn_street(vertical: bool) -> CityMap:
 	var length := 84
-	var size := Vector2i(Lattices.up().period(), length)
-	var map := CityMap.new(Lattices.game(), size if vertical else Vector2i(size.y, size.x))
+	var period := Lattices.game().streets(vertical).period()
+	var map := CityMap.new(Lattices.game(), Vector2i(period, length) if vertical else Vector2i(length, period))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	var bands: Array[Array] = [
-		[0, Lattices.game().sidewalk(), GameEnums.TileType.SIDEWALK],
-		[Lattices.game().sidewalk(), Lattices.up().width() - 2 * Lattices.game().sidewalk(), GameEnums.TileType.ROAD],
-		[Lattices.up().width() - Lattices.game().sidewalk(), Lattices.game().sidewalk(), GameEnums.TileType.SIDEWALK]]
-	for band in bands:
-		var from: int = band[0]
-		var wide: int = band[1]
-		var kind: GameEnums.TileType = band[2]
-		map.fill_rect(Rect2i(from, 0, wide, length) if vertical else Rect2i(0, from, length, wide), kind)
+	Lattices.lay_a_street(map, Vector2i.ZERO, length, vertical)
 	return map

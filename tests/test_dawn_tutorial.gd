@@ -178,7 +178,7 @@ static func _wanted(route: TutorialRoute) -> Array[Array]:
 					_length(band) * 0.25 + mini(band.size.x, band.size.y)])
 		else:
 			wanted.append([slot.row_id(), band, _box_centre(route.arrives_at(street)),
-					_length(band) * 0.5 + Lattices.up().width()])
+					_length(band) * 0.5 + (Lattices.up().width() + Lattices.across().width()) * 0.5])
 	return wanted
 
 ## The length of `band`, a sidewalk, along its street, in tiles.

@@ -192,7 +192,7 @@ func _read_the_mark_at(city: City, director: ResistanceDirector, player: Strolle
 		if not before.has(plan) and RunCity.events(city).event_of(plan) == placed:
 			_took("swapped", took)
 			# The swap's fallback walk alone, her paths over the whole city, timed apart.
-			var whole_city := Vector2(Tuning.CITY_BLOCKS * Lattices.up().period()).length() * Tuning.TILE_SIZE
+			var whole_city := Vector2(Lattices.game().box_origin(Tuning.CITY_BLOCKS)).length() * Tuning.TILE_SIZE
 			var walked := Time.get_ticks_usec()
 			director._paths_reach_between(at, 0.0, whole_city)
 			_took("the whole-city walk", (Time.get_ticks_usec() - walked) / 1000.0)

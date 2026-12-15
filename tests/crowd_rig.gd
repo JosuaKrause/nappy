@@ -1176,7 +1176,7 @@ func _spine_cars_ignore_the_kerb(t: TestRunner) -> int:
 func _test_a_signal_gives_her_time_to_cross(t: TestRunner) -> void:
 	# The amber is a clearance period, so a car that has just committed has to be out of the box
 	# before the crossing arm goes green. Slowest car, longest box.
-	var box := Lattices.up().width() * float(Tuning.TILE_SIZE) + Tuning.CAR_STRIKE_HALF_LENGTH * 2.0
+	var box := Lattices.game().widest_street_px() + Tuning.CAR_STRIKE_HALF_LENGTH * 2.0
 	t.check(Tuning.SIGNAL_AMBER_SECONDS * Tuning.CAR_SPEED.x > box,
 			"the amber clears the junction it is protecting (%.0fpx of %.0f)"
 			% [Tuning.SIGNAL_AMBER_SECONDS * Tuning.CAR_SPEED.x, box])
@@ -1226,8 +1226,9 @@ func _test_a_precinct_has_no_cars_in_it(t: TestRunner) -> void:
 	var vertical := chosen.x == 1
 
 	# Built around one, so the field is looking at it rather than at the middle of the map.
-	var along := (chosen.z + chosen.w) / 2 * Lattices.up().period() + Lattices.up().width()
-	var across := chosen.y * Lattices.across().period() + Lattices.across().width() / 2
+	var street := Lattices.game().streets(vertical)
+	var along := Lattices.game().cross_streets(vertical).end_of((chosen.z + chosen.w) / 2)
+	var across := street.start_of(chosen.y) + street.width() / 2
 	var at := _city.map().tile_to_world(Vector2i(across, along) if vertical
 			else Vector2i(along, across))
 	# Twenty seconds, because what is read below is the single frame this leaves behind — the
@@ -1281,15 +1282,13 @@ func _test_a_precinct_stops_the_street_that_crosses_it(t: TestRunner) -> void:
 	for span in map.precinct_stretches():
 		var vertical: bool = span.x == 1
 		for block in range(span.z, span.w):
-			var along := (block + 1) * Lattices.across().period()
-			var crossing_index := Lattices.across().index_at(along)
-			var crossing_kind := map.street_kind(not vertical, crossing_index,
-					span.y * Lattices.across().period() + Lattices.across().width() / 2)
+			var street := Lattices.game().streets(vertical)
+			var crossing_kind := map.street_kind(not vertical, block + 1,
+					street.start_of(span.y) + street.width() / 2)
 			if crossing_kind == GameEnums.StreetKind.PEDESTRIAN:
 				continue
-			var band := span.y * Lattices.across().period()
-			box = Rect2i(Vector2i(band, along), Vector2i.ONE * Lattices.across().width()) if vertical \
-					else Rect2i(Vector2i(along, band), Vector2i.ONE * Lattices.across().width())
+			box = Lattices.game().box_rect(Vector2i(span.y, block + 1) if vertical \
+					else Vector2i(block + 1, span.y))
 			found = true
 			break
 		if found:
@@ -2062,7 +2061,7 @@ func _check_a_gate_across_a_bucket_edge_holds_the_car(t: TestRunner, vertical: b
 	# gate tolerance of it stands on the other side (a lane tile is 32px and an edge falls every 128, so
 	# which corridors qualify is a fact about the city).
 	var run := _a_straight_run_on(vertical, Lattices.game().block(), func(corridor: int) -> bool:
-		var cross := CrowdLanes.lane_centre(Lattices.up(), corridor, lane)
+		var cross := CrowdLanes.lane_centre(Lattices.game().streets(vertical), corridor, lane)
 		return absf(cross - roundf(cross / bucket) * bucket) <= Crowd.GATE_LANE_TOLERANCE - 8.0 - 1.0)
 	t.check(run.x >= 0, "%s: this city has a straight stretch of street with a lane near a bucket edge" % way)
 	if run.x < 0:
@@ -2111,9 +2110,10 @@ func _a_straight_run_on(vertical: bool, length: int, wanted: Callable) -> Vector
 				if map.street_kind(vertical, corridor, along) != GameEnums.StreetKind.ORDINARY:
 					ordinary = false
 					break
-				for offset in range(Lattices.up().width()):
-					var tile := Vector2i(corridor * Lattices.up().period() + offset, along) if vertical \
-							else Vector2i(along, corridor * Lattices.across().period() + offset)
+				var street := Lattices.game().streets(vertical)
+				for offset in street.width():
+					var tile := Vector2i(street.start_of(corridor) + offset, along) if vertical \
+							else Vector2i(along, street.start_of(corridor) + offset)
 					if not map.is_street(tile) or map.is_closed(tile):
 						ordinary = false
 						break
@@ -2425,8 +2425,8 @@ func _open_a_door_day(t: TestRunner) -> Dictionary:
 		if body.row().detains_for() <= 0.0 or not mouth.has_point(body.placed_at()):
 			continue
 		var across: float = body.placed_at().x if vertical else body.placed_at().y
-		if Lattices.up().is_road(
-				Lattices.up().offset_at(floori(across / float(Tuning.TILE_SIZE)))):
+		var street := Lattices.game().streets(vertical)
+		if street.is_road(street.offset_at(floori(across / float(Tuning.TILE_SIZE)))):
 			continue    # the boom over the roadway, which is the cars' own
 		huts.append(body.placed_at())
 	t.check(huts.size() == 2, "the door stands a hut on each of its two sidewalks (%d)" % huts.size())
@@ -2444,11 +2444,12 @@ func _walker_held_at_a_hut(scene: Dictionary, hut: Vector2, back: float) -> Crow
 	var vertical: bool = scene["vertical"]
 	var hut_across: float = hut.x if vertical else hut.y
 	var hut_along: float = hut.y if vertical else hut.x
-	var corridor := CrowdLanes.corridor_at(Lattices.up(), hut_across)
-	var lane := CrowdLanes.nearest_sidewalk(Lattices.up(), corridor, hut_across)
+	var street := Lattices.game().streets(vertical)
+	var corridor := CrowdLanes.corridor_at(street, hut_across)
+	var lane := CrowdLanes.nearest_sidewalk(street, corridor, hut_across)
 	# Toward the mouth from inside the door's own segment, whichever end the mouth is at.
 	var direction := -1.0 if scene["at_a"] else 1.0
-	var centre := CrowdLanes.walker_lane_centre(Lattices.up(), corridor, lane, Lattices.up().sidewalk_lanes())
+	var centre := CrowdLanes.walker_lane_centre(street, corridor, lane, street.sidewalk_lanes())
 	var along := hut_along - direction * back
 	var heading := Vector2(0.0, direction) if vertical else Vector2(direction, 0.0)
 	var placed := RunCity.crowd(city).add_recipe_actor("walker-%d" % RunCity.crowd(city).agent_count(),

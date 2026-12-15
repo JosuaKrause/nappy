@@ -181,9 +181,11 @@ func _precinct_leg(map: CityMap) -> Array:
 		return []
 	var span: Vector4i = map.precinct_stretches()[map.precinct_stretches().size() - 1]
 	var vertical := span.x == 1
-	var across := span.y * Lattices.across().period() + Lattices.across().width() / 2
-	var from_along := span.z * Lattices.up().period() + Lattices.up().width()
-	var to_along := span.w * Lattices.up().period() + Lattices.up().width()
+	var street := Lattices.game().streets(vertical)
+	var crossing := Lattices.game().cross_streets(vertical)
+	var across := street.start_of(span.y) + street.width() / 2
+	var from_along := crossing.end_of(span.z)
+	var to_along := crossing.end_of(span.w)
 	var from := Vector2i(across, from_along) if vertical else Vector2i(from_along, across)
 	var to := Vector2i(across, to_along) if vertical else Vector2i(to_along, across)
 	return [map.tile_to_world(from), map.tile_to_world(to)]

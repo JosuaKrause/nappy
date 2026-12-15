@@ -13,20 +13,21 @@ func run(t: TestRunner) -> void:
 func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner) -> void:
 	var map := FakeStreetMap.new()
 	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
-	var past := Lattices.up().width()
-	map.lay_a_street(corner + Vector2i(0, past), 4, true)
-	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
+	var box := Lattices.game().box_size()
+	map.lay_a_street(corner + Vector2i(0, box.y), 4, true)
+	map.lay_a_street(corner + Vector2i(box.x, 0), 4, false)
 	var near: Array[int] = [0, 1]
-	var far: Array[int] = [past - 2, past - 1]
+	var east: Array[int] = [box.x - 2, box.x - 1]
+	var south: Array[int] = [box.y - 2, box.y - 1]
 	var sides: Array[Array] = [
-			[true, near, Vector2.DOWN, "west"], [true, far, Vector2.UP, "east"],
-			[false, near, Vector2.LEFT, "north"], [false, far, Vector2.RIGHT, "south"]]
+			[true, near, Vector2.DOWN, "west"], [true, east, Vector2.UP, "east"],
+			[false, near, Vector2.LEFT, "north"], [false, south, Vector2.RIGHT, "south"]]
 	for side in sides:
 		var vertical: bool = side[0]
 		var offsets: Array[int] = side[1]
 		var expected: Vector2 = side[2]
 		for offset in offsets:
-			var across := Vector2i(offset, past + 1) if vertical else Vector2i(past + 1, offset)
+			var across := Vector2i(offset, box.y + 1) if vertical else Vector2i(box.x + 1, offset)
 			var way := CrowdLanes.way_beside(map, corner + across)
 			t.check(way == expected, "the traffic beside the %s sidewalk, tile %d, goes %s (%s)"
 					% [side[3], offset, expected, way])
@@ -40,7 +41,7 @@ func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner) -> void:
 func _test_there_is_no_way_beside_a_tile_with_no_curb(t: TestRunner) -> void:
 	var map := FakeStreetMap.new()
 	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
-	map.lay_a_street(corner, Lattices.up().width() + 4, true)
+	map.lay_a_street(corner, Lattices.across().width() + 4, true)
 	for at: Array in [[corner, "a junction's corner"],
 			[corner + Vector2i(2, Lattices.across().width() + 1), "the carriageway"],
 			[corner + Vector2i(-3, Lattices.across().width() + 1), "a building"]]:

@@ -45,13 +45,13 @@ func run(t: TestRunner) -> void:
 func _rigs(map: CityMap) -> Array[Dictionary]:
 	var rigs: Array[Dictionary] = []
 	var tile := float(Tuning.TILE_SIZE)
-	var zebra := _a_zebra(map)
+	var zebra := StreetMap.a_zebra(map)
 	if zebra != Vector2.INF:
 		for direction: float in [1.0, -1.0]:
 			var start: Vector2 = zebra - Vector2(160.0 * direction, 0.0)
 			rigs.append({"name": "zebra_%d" % int(direction), "route": PackedVector2Array(
 					[start, start + Vector2(560.0 * direction, 0.0)]), "her": zebra, "red": false})
-	var lane_y := _lane_to_the_main_road(map)
+	var lane_y := StreetMap.lane_to_the_main_road(map)
 	if lane_y < 0:
 		rigs.append_array(_vertical_rigs(map))
 		for rig: Dictionary in rigs:
@@ -98,7 +98,7 @@ func _rigs(map: CityMap) -> Array[Dictionary]:
 func _vertical_rigs(map: CityMap) -> Array[Dictionary]:
 	var rigs: Array[Dictionary] = []
 	var tile := float(Tuning.TILE_SIZE)
-	var period := Lattices.up().period()
+	var period := Lattices.across().period()
 	var spine_x := _spine_lane(map)
 	if spine_x >= 0:
 		var lane := (float(spine_x) + 0.5) * tile
@@ -241,14 +241,6 @@ func _drive(t: TestRunner, map: CityMap, def: EventDef, rig: Dictionary) -> Dict
 	car.free()
 	return report
 
-func _lane_to_the_main_road(map: CityMap) -> int:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) == Lattices.game().sidewalk() \
-				and map.tile_at(Vector2i(map.main_road_corridor() * Lattices.up().period() - 4, y)) \
-						== GameEnums.TileType.ROAD:
-			return y
-	return -1
-
 func _zebras_either_side(map: CityMap, lane_y: int, c: int) -> bool:
 	var period := Lattices.up().period()
 	for x: int in [c * period, c * period + 1, c * period + Lattices.up().width() - 2,
@@ -258,18 +250,3 @@ func _zebras_either_side(map: CityMap, lane_y: int, c: int) -> bool:
 	return map.tile_at(Vector2i(c * period - 4, lane_y)) == GameEnums.TileType.ROAD \
 			and map.tile_at(Vector2i(c * period + Lattices.up().width() + 4, lane_y)) \
 					== GameEnums.TileType.ROAD
-
-func _a_zebra(map: CityMap) -> Vector2:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) < 0 or not Lattices.across().is_road(Lattices.across().offset_at(y)):
-			continue
-		for x in range(12, map.size_in_tiles().x - 16):
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.CROSSING:
-				continue
-			if map.tile_at(tile - Vector2i(5, 0)) != GameEnums.TileType.ROAD:
-				continue
-			if map.is_main_road(true, Lattices.up().index_at(x + 2)):
-				continue
-			return map.tile_to_world(tile)
-	return Vector2.INF

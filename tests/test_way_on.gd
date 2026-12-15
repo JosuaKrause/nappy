@@ -10,10 +10,6 @@ extends RefCounted
 ## functions of the map the legs are asked against, and a fake of either would only restate the
 ## lattice the test draws. The day's rule is a function the test hands in.
 
-## Three boxes along each axis: two periods of the lattice and a street's width.
-static func _size() -> int:
-	return 2 * Lattices.game().block() + 3 * Lattices.up().width()
-
 const TILE := Tuning.TILE_SIZE
 
 var _patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
@@ -36,7 +32,7 @@ func run(t: TestRunner) -> void:
 
 ## The three by three lattice, its streets laid with no main road and no precinct.
 static func _lattice() -> CityMap:
-	var map := CityMap.new(Lattices.game(), Vector2i(_size(), _size()))
+	var map := CityMap.new(Lattices.game(), Lattices.map_of(Vector2i(2, 2)))
 	map.index_posts()
 	StreetLayout.lay(map)
 	return map
@@ -53,13 +49,10 @@ static func _lane(index: int, direction: Vector2i) -> float:
 
 ## Closes both lanes of the stretch leaving `box` `toward`, a tile into it.
 static func _close(map: CityMap, box: Vector2i, toward: Vector2i) -> void:
-	var period := Lattices.across().period()
 	var closed := map.closed_tile_set().duplicate()
-	for lane: int in Lattices.up().road_lanes():
-		if toward.y != 0:
-			closed[Vector2i(box.x * period + lane, box.y * period + Lattices.across().width() + 2)] = true
-		else:
-			closed[Vector2i(box.x * period + Lattices.up().width() + 2, box.y * period + lane)] = true
+	var stretch := Lattices.game().street_rect(box, toward.x != 0)
+	for lane: int in Lattices.game().streets(toward.y != 0).road_lanes():
+		closed[stretch.position + (Vector2i(lane, 2) if toward.y != 0 else Vector2i(2, lane))] = true
 	map.close_streets([FakeClosure.over_set(closed)] as Array[RoadClosure])
 
 ## Whether every point of `leg`, every half tile, stands on carriageway.
@@ -388,12 +381,11 @@ func _test_a_sweep_answers_every_ask_as_the_ask_alone(t: TestRunner) -> void:
 ## with her on one side, but that one has no way on: the first leg that drives from a point is not the
 ## first that goes on, which is what the look-ahead `_down_the_road()` asks one leg further for.
 func _seal_past_the_next_boxes_exits(map: CityMap) -> void:
-	var edge := int(floorf(JunctionBoxes.exit(Lattices.up(), 2, false) / TILE))
 	var tiles: Array[Vector2i] = []
 	for toward: Vector2i in [Vector2i.UP, Vector2i.DOWN]:
-		tiles.append(Vector2i(int(_lane(0, toward) / TILE), edge))
+		tiles.append(Vector2i(int(_lane(0, toward) / TILE), Lattices.across().start_of(2)))
 	for toward: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
-		tiles.append(Vector2i(edge, int(_lane(0, toward) / TILE)))
+		tiles.append(Vector2i(Lattices.up().start_of(2), int(_lane(0, toward) / TILE)))
 	map.obstruct_tiles(3, tiles)
 
 ## The legs of `next_leg()` and `leg_to_leave_by()` from `at` and, from the last point of each answer,

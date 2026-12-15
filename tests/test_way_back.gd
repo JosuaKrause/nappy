@@ -30,10 +30,8 @@ class _Ground extends CityMap:
 			return GameEnums.TileType.BUILDING
 		if offsets.x >= 0 and offsets.y >= 0:
 			return GameEnums.TileType.ROAD
-		var across := offsets.x if offsets.x >= 0 else offsets.y
-		if across < Lattices.game().sidewalk() or across >= Lattices.up().width() - Lattices.game().sidewalk():
-			return GameEnums.TileType.SIDEWALK
-		return GameEnums.TileType.ROAD
+		var on_the_road := Lattices.up().is_road(offsets.x) if offsets.x >= 0 else Lattices.across().is_road(offsets.y)
+		return GameEnums.TileType.ROAD if on_the_road else GameEnums.TileType.SIDEWALK
 
 	## Overrides CityMap.is_closed.
 	func is_closed(tile: Vector2i) -> bool:
@@ -43,11 +41,15 @@ class _Ground extends CityMap:
 	func is_barred_at(tile: Vector2i) -> bool:
 		return _barred.has(tile)
 
+## The street an arm of the box belongs to: one running across the screen where `step` does.
+func _street_of(step: Vector2i) -> StreetSection:
+	return Lattices.game().streets(step.x == 0)
+
 ## The tiles of one arm of the box: `step` is the way the arm leads from the box.
 func _arm(step: Vector2i) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
 	for along in range(Lattices.game().block()):
-		for across in Lattices.up().width():
+		for across in _street_of(step).width():
 			if step.x != 0:
 				var x := BOX.x + Lattices.up().width() + along if step.x > 0 else BOX.x - 1 - along
 				tiles.append(Vector2i(x, BOX.y + across))
@@ -67,7 +69,7 @@ func _bar(map: _Ground, step: Vector2i) -> void:
 		map.bar(tile)
 
 func _close_first_row(map: _Ground, step: Vector2i) -> void:
-	for across in Lattices.up().width():
+	for across in _street_of(step).width():
 		map.close(_on(step, 0, across))
 
 ## Stands a body on `tile` (a hard seal's, a region wall's, one of a soft pair's).
@@ -76,8 +78,8 @@ func _stand(map: _Ground, tile: Vector2i) -> void:
 
 ## Soft-seals both sidewalks of the row of the arm `step` at `along`.
 func _soft_pair(map: _Ground, step: Vector2i, along: int) -> void:
-	for across in Lattices.up().width():
-		if across < Lattices.game().sidewalk() or across >= Lattices.up().width() - Lattices.game().sidewalk():
+	for across in _street_of(step).width():
+		if not _street_of(step).is_road(across):
 			map.seal_soft_tile(_on(step, along, across))
 
 ## She walks the tiles in order.
@@ -168,7 +170,7 @@ func _test_inside_a_closed_street_there_is_no_way(t: TestRunner) -> void:
 	var map := _Ground.new()
 	_bar(map, Vector2i.RIGHT)
 	_close_first_row(map, Vector2i.RIGHT)
-	for across in Lattices.up().width():
+	for across in _street_of(Vector2i.RIGHT).width():
 		map.close(_on(Vector2i.RIGHT, 7, across))
 	var way := WayBack.new(map)
 	way.walked(_on(Vector2i.RIGHT, 4, 2))

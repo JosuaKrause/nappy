@@ -837,16 +837,7 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 			continue
 		var open_here: Array[Vector2i] = []
 		var step := segment.other_end(junction) - junction
-		for i in Lattices.up().width():
-			var tile := box.position + Vector2i(i, i)
-			if step.x > 0:
-				tile = box.position + Vector2i(Lattices.up().width() - 1, i)
-			elif step.x < 0:
-				tile = box.position + Vector2i(0, i)
-			elif step.y > 0:
-				tile = box.position + Vector2i(i, Lattices.across().width() - 1)
-			else:
-				tile = box.position + Vector2i(i, 0)
+		for tile in Lattices.box_edge(junction, step):
 			if free.has(tile):
 				open_here.append(tile)
 		if open_here.is_empty():
@@ -924,7 +915,7 @@ func _test_nothing_takes_the_routes_own_sidewalk(t: TestRunner) -> void:
 			var rect := segment.tile_rect()
 			if corridor.depth(rect.position) != 0:
 				continue
-			for band in _sidewalk_bands_of(rect, segment.horizontal):
+			for band in Lattices.game().sidewalk_bands(rect, segment.horizontal):
 				if not _a_route_is_walked_along(corridor, band):
 					continue
 				bands += 1
@@ -951,15 +942,6 @@ func _test_nothing_takes_the_routes_own_sidewalk(t: TestRunner) -> void:
 			"and rows stand within reach of them (%d of %d)" % [bands_with_a_row, bands])
 	t.check(closed == 0, "and a line survives along every one of them (%d closed%s)"
 			% [closed, "" if first == "" else ": " + first])
-
-## The two sidewalk bands of a street's tile rect, written out here rather than borrowed for the
-## reason the walk below is.
-func _sidewalk_bands_of(rect: Rect2i, horizontal: bool) -> Array[Rect2i]:
-	var across := Vector2i.DOWN if horizontal else Vector2i.RIGHT
-	var size := Vector2i(rect.size.x, Lattices.game().sidewalk()) if horizontal \
-			else Vector2i(Lattices.game().sidewalk(), rect.size.y)
-	var far := across * (Lattices.up().width() - Lattices.game().sidewalk())
-	return [Rect2i(rect.position, size), Rect2i(rect.position + far, size)]
 
 func _a_route_is_walked_along(corridor: Corridor, band: Rect2i) -> bool:
 	for y in range(band.position.y, band.end.y):
@@ -1050,9 +1032,10 @@ func _a_walk_along(map: CityMap, rect: Rect2i, horizontal: bool,
 			var tile := Vector2i(x, y)
 			if not map.is_open(tile):
 				continue
-			var across := Lattices.game().streets(not horizontal).offset_at(tile.y if horizontal else tile.x)
+			var street := Lattices.game().streets(not horizontal)
+			var across := street.offset_at(tile.y if horizontal else tile.x)
 			var type := map.tile_at(tile)
-			if Lattices.up().is_road(across) and (type == GameEnums.TileType.ROAD
+			if street.is_road(across) and (type == GameEnums.TileType.ROAD
 					or type == GameEnums.TileType.CROSSING):
 				continue
 			var taken := false

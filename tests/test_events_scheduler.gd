@@ -609,10 +609,10 @@ func _test_along_street_paths_stay_in_bounds(t: TestRunner) -> void:
 			# The route must not finish jammed against the boundary along the axis it
 			# travels: a fire engine that always stops at the wall leaves its fire there
 			# too. The perpendicular axis is wherever it was placed and is not our business.
-			var margin := float(Lattices.up().period() * Tuning.TILE_SIZE) * 0.5
 			var finish: Vector2 = plan.walks()[1]
 			var travel: Vector2 = plan.walks()[1] - plan.walks()[0]
 			var along_x := absf(travel.x) > absf(travel.y)
+			var margin := Lattices.game().cross_streets(not along_x).period_px() * 0.5
 			var at_end := finish.x if along_x else finish.y
 			var limit := extent.x if along_x else extent.y
 			t.check(at_end > margin and at_end < limit - margin,

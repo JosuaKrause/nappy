@@ -372,7 +372,7 @@ func _test_a_car_against_a_barrier_is_not_shunted_later(t: TestRunner) -> void:
 func _bar_the_junction_band() -> void:
 	var band := _junction.y * Lattices.across().period()
 	var barred: Array[Vector2i] = []
-	for offset in range(0, Lattices.up().width()):
+	for offset in range(0, Lattices.across().width()):
 		for lane in Lattices.up().road_lanes():
 			barred.append(Vector2i(_junction.x * Lattices.up().period() + lane, band + offset))
 	_stand_a_body_on(barred)
@@ -389,7 +389,7 @@ func _test_a_plugged_arm_is_refused_rather_than_driven_into(t: TestRunner) -> vo
 	var plug: Array[Vector2i] = []
 	var band := _junction.x * Lattices.up().period()
 	for offset in range(Lattices.up().width(), Lattices.up().width() + 2):
-		for lane in Lattices.up().road_lanes():
+		for lane in Lattices.across().road_lanes():
 			plug.append(Vector2i(band + offset, _junction.y * Lattices.across().period() + lane))
 	_stand_a_body_on(plug)
 	var car := _place_a_car(true, 1.0)
@@ -565,7 +565,7 @@ func _place_a_car_in_lane(key: int, at: float) -> CrowdAgent:
 	var heading := Vector2(0.0, direction) if vertical else Vector2(direction, 0.0)
 	var placed := RunCity.crowd(_city).add_recipe_actor("queued-%d" % RunCity.crowd(_city).agent_count(),
 			CrowdAgent.Kind.CAR,
-			CarTurn.world(vertical, at * direction, CrowdLanes.lane_centre(Lattices.up(), parts[1], parts[2])),
+			CarTurn.world(vertical, at * direction, CrowdLanes.lane_centre(Lattices.game().streets(vertical), parts[1], parts[2])),
 			heading, Tuning.CAR_SPEED.x, 7)
 	assert(placed["error"] == "", "the queued car is placed: %s" % placed["error"])
 	return placed["actor"]
@@ -800,9 +800,9 @@ func _place_a_car(vertical: bool, direction: float, corridor := -1, back := 0.0,
 	# Four tiles of run-up on the near side of the junction, which is far enough out to see the
 	# blockage beyond it and near enough that the whole manoeuvre fits in a few seconds of rig.
 	var band_index := _junction.y if vertical else _junction.x
-	var band := float(band_index * Lattices.up().period() * Tuning.TILE_SIZE)
-	var along := band - 4.0 * float(Tuning.TILE_SIZE) if direction > 0.0 \
-			else band + float((Lattices.up().width() + 4) * Tuning.TILE_SIZE)
+	var crossing := Lattices.game().cross_streets(vertical)
+	var along := crossing.start_px(band_index) - 4.0 * float(Tuning.TILE_SIZE) if direction > 0.0 \
+			else crossing.end_px(band_index) + 4.0 * float(Tuning.TILE_SIZE)
 	along -= direction * back
 	if at_along != INF:
 		along = at_along
@@ -810,7 +810,7 @@ func _place_a_car(vertical: bool, direction: float, corridor := -1, back := 0.0,
 	# The entry a task scene's pinned actor takes (`Crowd.add_recipe_actor()`): the lane, the
 	# street under it and the traffic queue are checked as a rolled morning's are.
 	var placed := RunCity.crowd(_city).add_recipe_actor("turner-%d" % RunCity.crowd(_city).agent_count(),
-			CrowdAgent.Kind.CAR, CarTurn.world(vertical, along, CrowdLanes.lane_centre(Lattices.up(), street, lane)),
+			CrowdAgent.Kind.CAR, CarTurn.world(vertical, along, CrowdLanes.lane_centre(Lattices.game().streets(vertical), street, lane)),
 			heading, Tuning.CAR_SPEED.x, 7)
 	assert(placed["error"] == "", "the scenario's car is placed: %s" % placed["error"])
 	var car: CrowdAgent = placed["actor"]

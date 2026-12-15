@@ -651,15 +651,13 @@ func _test_the_zebra_neither_asks_nor_stays_while_she_uses_the_crosswalk(t: Test
 ## **Not while she already crosses the street** (inbox #2042 and #2043 in dappled-hawk): cross the street is obsolete on
 ## the carriageway and the stripes and stepping toward it, never walking along her sidewalk, and asks none of them.
 func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunner) -> void:
-	var period := Lattices.across().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var map := _Ground.new()
-	var x0 := period
-	var y0 := period + 6
+	var x0 := corner.x
+	var y0 := corner.y + 6
 	for y in range(y0 - 12, y0 + 12):
-		for offset in range(Lattices.across().width()):
-			var type := GameEnums.TileType.ROAD
-			if offset < Lattices.game().sidewalk() or offset >= Lattices.across().width() - Lattices.game().sidewalk():
-				type = GameEnums.TileType.SIDEWALK
+		for offset in range(Lattices.up().width()):
+			var type := GameEnums.TileType.ROAD if Lattices.up().is_road(offset) else GameEnums.TileType.SIDEWALK
 			map.lay(Vector2i(x0 + offset, y), type)
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	map.lay(Vector2i(x0 + 2, y0 + 1), GameEnums.TileType.CROSSING)
@@ -690,36 +688,35 @@ func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunn
 ## they are her side, not her own street's carriageway. Stepping off them across her street, straight or on a diagonal, or
 ## onto her own street's carriageway, she crosses and the thought is obsolete.
 func _test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is_obsolete_crossing_from_it(t: TestRunner) -> void:
-	var period := Lattices.across().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var map := _Ground.new()
-	var x0 := period
-	var y0 := 2 * period - 3
+	var x0 := corner.x
+	var second_row := Lattices.across().start_of(2)
+	var y0 := second_row - 3
 	for y in range(y0 - 12, y0 + 12):
-		for offset in range(Lattices.across().width()):
-			var type := GameEnums.TileType.ROAD
-			if offset < Lattices.game().sidewalk() or offset >= Lattices.across().width() - Lattices.game().sidewalk():
-				type = GameEnums.TileType.SIDEWALK
+		for offset in range(Lattices.up().width()):
+			var type := GameEnums.TileType.ROAD if Lattices.up().is_road(offset) else GameEnums.TileType.SIDEWALK
 			map.lay(Vector2i(x0 + offset, y), type)
 	# The side street's carriageway crosses at rows 2 and 3 of the junction box: its crosswalk stripes lie across her band.
-	for row: int in [2 * period + 2, 2 * period + 3]:
+	for row: int in [second_row + 2, second_row + 3]:
 		for column in range(Lattices.up().width()):
 			map.lay(Vector2i(x0 + column, row), GameEnums.TileType.CROSSING)
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, 2 * period + 6), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, second_row + 6), Vector2i.ONE)).get_center(), 40.0)
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
-	t.check(map.pavement_inward(Vector2i(x0, 2 * period)) == Vector2i.ZERO, "the corner square has no one way off the carriageway")
+	t.check(map.pavement_inward(Vector2i(x0, second_row)) == Vector2i.ZERO, "the corner square has no one way off the carriageway")
 	t.check(watcher.asks(_frame_at(Vector2i(x0, y0), 0.1, Vector2.DOWN)),
 			"walking down her sidewalk with a body beyond the junction it asks")
 	for column: int in [x0, x0 + 1]:
-		for row in range(y0, 2 * period + 6):
+		for row in range(y0, second_row + 6):
 			t.check(not watcher.is_obsolete(_frame_at(Vector2i(column, row), 0.1, Vector2.DOWN)),
-					"straight on at column %d row %d it stands" % [column - x0, row - 2 * period])
-	var on_the_stripes := Vector2i(x0, 2 * period + 2)
+					"straight on at column %d row %d it stands" % [column - x0, row - second_row])
+	var on_the_stripes := Vector2i(x0, second_row + 2)
 	t.check(watcher.is_obsolete(_frame_at(on_the_stripes, 0.1, Vector2.RIGHT)), "stepping off the side street's stripes across her street it is obsolete")
 	t.check(watcher.is_obsolete(_frame_at(on_the_stripes, 0.1, Vector2(1.0, 1.0).normalized())), "also on a diagonal across her street")
 	t.check(not watcher.is_obsolete(_frame_at(on_the_stripes, 0.1, Vector2.LEFT)), "and not headed back away from the street")
-	t.check(watcher.is_obsolete(_frame_at(Vector2i(x0 + 2, 2 * period + 2), 0.1, Vector2.DOWN)),
+	t.check(watcher.is_obsolete(_frame_at(Vector2i(x0 + 2, second_row + 2), 0.1, Vector2.DOWN)),
 			"on her own street's carriageway or stripes it is obsolete whatever her heading")
 	events.free()
 
@@ -760,7 +757,7 @@ func _test_the_zebra_stays_down_off_the_route_before_the_park(t: TestRunner) -> 
 ## #2043 in dappled-hawk), and it is obsolete once she has left the doorstep. The park coming into her view
 ## asks as it did.
 func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t: TestRunner) -> void:
-	var period := Lattices.up().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var park_block := Vector2i(1, 1)
 	var route := _Route.new(-1, Lattices.game().block_rect(park_block), [Vector2i(1, 0)] as Array[Vector2i], park_block)
 	var map := _Ground.new()
@@ -778,7 +775,7 @@ func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_vi
 	t.check(not watcher.is_obsolete(_frame_at(start)), "its thought stands while she stays on the doorstep")
 	t.check(watcher.is_obsolete(_frame_at(Vector2i(start.x + 2, start.y))),
 			"and is obsolete once she has left it")
-	t.check(not watcher.asks(_frame_at(Vector2i(period + 2, 2))),
+	t.check(not watcher.asks(_frame_at(Vector2i(corner.x + 2, 2))),
 			"once shown it does not ask again at a junction the route turns at")
 	t.check(not watcher.asks(_frame_at(start)), "nor while the park is out of her view")
 	view.show_rect(park)
@@ -934,7 +931,7 @@ func _test_a_press_names_the_body_that_closes_its_street(t: TestRunner) -> void:
 			"a soft-sealed tile with no live body on it asks nothing")
 	empty.free_all()
 
-## The lattice a hand-drawn lesson street stands on: a horizontal street of six tiles across (its
+## The lattice a hand-drawn lesson street stands on: a horizontal street (its
 ## sidewalks the two outer rows each side), a junction box at its east end of the box and a side
 ## street running south from the box, whose two sidewalks are soft-sealed `SEAL_ROWS_PAST` tiles
 ## past the box with a body on each.
@@ -950,24 +947,22 @@ class _SealedMouth:
 
 	func _init(seal_both_sidewalks := true, with_bodies := true) -> void:
 		_with_bodies = with_bodies
-		var width := Lattices.up().width()
-		for x in range(origin.x - 12, origin.x + width + 12):
-			for offset in width:
-				map.lay(origin + Vector2i(x - origin.x, offset), _type_at(offset))
-		for y in range(origin.y + width, origin.y + width + 10):
-			for offset in width:
-				map.lay(Vector2i(origin.x + offset, y), _type_at(offset))
-		var row := origin.y + width + SEAL_ROWS_PAST
+		var box := Lattices.game().box_size()
+		for x in range(origin.x - 12, origin.x + box.x + 12):
+			for offset in box.y:
+				map.lay(origin + Vector2i(x - origin.x, offset), _type_at(offset, Lattices.across()))
+		for y in range(origin.y + box.y, origin.y + box.y + 10):
+			for offset in box.x:
+				map.lay(Vector2i(origin.x + offset, y), _type_at(offset, Lattices.up()))
+		var row := origin.y + box.y + SEAL_ROWS_PAST
 		var left := Vector2i(origin.x, row)
-		var right := Vector2i(origin.x + width - Lattices.game().sidewalk(), row)
+		var right := Vector2i(origin.x + Lattices.up().road_end(), row)
 		_seal(left)
 		if seal_both_sidewalks:
 			_seal(right)
 
-	func _type_at(offset: int) -> GameEnums.TileType:
-		if offset < Lattices.game().sidewalk() or offset >= Lattices.up().width() - Lattices.game().sidewalk():
-			return GameEnums.TileType.SIDEWALK
-		return GameEnums.TileType.ROAD
+	func _type_at(offset: int, street: StreetSection) -> GameEnums.TileType:
+		return GameEnums.TileType.ROAD if street.is_road(offset) else GameEnums.TileType.SIDEWALK
 
 	func _seal(tile: Vector2i) -> void:
 		for i in Lattices.game().sidewalk():
@@ -1091,15 +1086,13 @@ func _test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t: TestRunner)
 			"the same van, in front of her and pressed against: it asks")
 	events.free()
 func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_open(t: TestRunner) -> void:
-	var period := Lattices.across().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var map := _Ground.new()
-	var x0 := period
-	var y0 := period + 6
+	var x0 := corner.x
+	var y0 := corner.y + 6
 	for y in range(y0 - 12, y0 + 12):
-		for offset in range(Lattices.across().width()):
-			var type := GameEnums.TileType.ROAD
-			if offset < Lattices.game().sidewalk() or offset >= Lattices.across().width() - Lattices.game().sidewalk():
-				type = GameEnums.TileType.SIDEWALK
+		for offset in range(Lattices.up().width()):
+			var type := GameEnums.TileType.ROAD if Lattices.up().is_road(offset) else GameEnums.TileType.SIDEWALK
 			map.lay(Vector2i(x0 + offset, y), type)
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
@@ -1130,10 +1123,8 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 func _street_with_a_crosswalk(first: Vector2i) -> _Ground:
 	var map := _Ground.new()
 	for y in range(first.y - 12, first.y + 12):
-		for offset in range(Lattices.across().width()):
-			var type := GameEnums.TileType.ROAD
-			if offset < Lattices.game().sidewalk() or offset >= Lattices.across().width() - Lattices.game().sidewalk():
-				type = GameEnums.TileType.SIDEWALK
+		for offset in range(Lattices.up().width()):
+			var type := GameEnums.TileType.ROAD if Lattices.up().is_road(offset) else GameEnums.TileType.SIDEWALK
 			map.lay(Vector2i(first.x + offset, y), type)
 	map.lay(Vector2i(first.x + 2, first.y - 8), GameEnums.TileType.CROSSING)
 	return map
@@ -1141,8 +1132,8 @@ func _street_with_a_crosswalk(first: Vector2i) -> _Ground:
 ## Whether the cross-the-street thought asks with a body shutting her sidewalk `rows` below her, `route` being the walk's
 ## tutorial route (null for none), her way being straight down her street.
 func _asks_with_a_body_below(route: TutorialRoute, rows: int) -> bool:
-	var period := Lattices.up().period()
-	var her := Vector2i(period, period + 6)
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
+	var her := Vector2i(corner.x, corner.y + 6)
 	var map := _street_with_a_crosswalk(her)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, rows), Vector2i.ONE)).get_center(), 40.0)
@@ -1158,9 +1149,9 @@ func _asks_with_a_body_below(route: TutorialRoute, rows: int) -> bool:
 ## the same body before the turn asks; where the line only changes side across a junction and goes on, the body past it
 ## is on her way and asks (lesson (4)'s delivery van).
 func _test_cross_the_street_looks_only_as_far_as_her_way_goes_on_along_her_street(t: TestRunner) -> void:
-	var period := Lattices.up().period()
-	var x := period
-	var y := period + 6
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
+	var x := corner.x
+	var y := corner.y + 6
 	var turning := FakeLineRoute.new()
 	turning.lay(Rect2i(x, y - 2, 2, 7), 0, Vector2i.DOWN, true)
 	turning.lay(Rect2i(x - 2, y + 5, 6, 6), 7, Vector2i.RIGHT, false)
@@ -1181,15 +1172,13 @@ func _test_cross_the_street_looks_only_as_far_as_her_way_goes_on_along_her_stree
 ## the noise (a dog walker's field over the far sidewalk), so the sidewalk-is-blocked thought stays down; with the
 ## noise out of reach of that stretch it asks.
 func _test_cross_the_street_asks_nothing_when_a_loud_thing_is_on_the_far_stretch(t: TestRunner) -> void:
-	var period := Lattices.across().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var map := _Ground.new()
-	var x0 := period
-	var y0 := period + 6
+	var x0 := corner.x
+	var y0 := corner.y + 6
 	for y in range(y0 - 12, y0 + 12):
-		for offset in range(Lattices.across().width()):
-			var type := GameEnums.TileType.ROAD
-			if offset < Lattices.game().sidewalk() or offset >= Lattices.across().width() - Lattices.game().sidewalk():
-				type = GameEnums.TileType.SIDEWALK
+		for offset in range(Lattices.up().width()):
+			var type := GameEnums.TileType.ROAD if Lattices.up().is_road(offset) else GameEnums.TileType.SIDEWALK
 			map.lay(Vector2i(x0 + offset, y), type)
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	var her := Vector2i(x0, y0)
@@ -1214,11 +1203,10 @@ func _test_cross_the_street_asks_nothing_when_a_loud_thing_is_on_the_far_stretch
 ## A corridor of the lattice laid as sidewalk, road and sidewalk across it, running up the screen
 ## from `first` when `up` is true and across the screen otherwise.
 func _lay_a_street(map: _Ground, first: Vector2i, up: bool) -> void:
+	var street := Lattices.game().streets(up)
 	for along in range(0, 12):
-		for offset in range(Lattices.up().width()):
-			var type := GameEnums.TileType.ROAD
-			if offset < Lattices.game().sidewalk() or offset >= Lattices.up().width() - Lattices.game().sidewalk():
-				type = GameEnums.TileType.SIDEWALK
+		for offset in range(street.width()):
+			var type := GameEnums.TileType.ROAD if street.is_road(offset) else GameEnums.TileType.SIDEWALK
 			map.lay(first + (Vector2i(offset, along) if up else Vector2i(along, offset)), type)
 
 ## **Cross the street points from her sidewalk to the far one, read from the street**: right from the
@@ -1227,21 +1215,21 @@ func _lay_a_street(map: _Ground, first: Vector2i, up: bool) -> void:
 ## the sidewalk band, and never from the way she faces. The bubble comes down (`is_over()`) once the
 ## way across is no longer the one it went up with: on the far sidewalk, on the road, round a corner.
 func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: TestRunner) -> void:
-	var period := Lattices.up().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var up := _Ground.new()
-	_lay_a_street(up, Vector2i(period, period + 6), true)
+	_lay_a_street(up, Vector2i(corner.x, corner.y + 6), true)
 	var across := _Ground.new()
-	_lay_a_street(across, Vector2i(period + 6, period), false)
+	_lay_a_street(across, Vector2i(corner.x + 6, corner.y), false)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var cases: Array = [
-		[up, Vector2i(period, period + 8), Vector2i.RIGHT],
-		[up, Vector2i(period + 1, period + 8), Vector2i.RIGHT],
-		[up, Vector2i(period + 4, period + 8), Vector2i.LEFT],
-		[up, Vector2i(period + 5, period + 8), Vector2i.LEFT],
-		[across, Vector2i(period + 8, period), Vector2i.DOWN],
-		[across, Vector2i(period + 8, period + 1), Vector2i.DOWN],
-		[across, Vector2i(period + 8, period + 4), Vector2i.UP],
-		[across, Vector2i(period + 8, period + 5), Vector2i.UP],
+		[up, Vector2i(corner.x, corner.y + 8), Vector2i.RIGHT],
+		[up, Vector2i(corner.x + 1, corner.y + 8), Vector2i.RIGHT],
+		[up, Vector2i(corner.x + 4, corner.y + 8), Vector2i.LEFT],
+		[up, Vector2i(corner.x + 5, corner.y + 8), Vector2i.LEFT],
+		[across, Vector2i(corner.x + 8, corner.y), Vector2i.DOWN],
+		[across, Vector2i(corner.x + 8, corner.y + 1), Vector2i.DOWN],
+		[across, Vector2i(corner.x + 8, corner.y + 4), Vector2i.UP],
+		[across, Vector2i(corner.x + 8, corner.y + 5), Vector2i.UP],
 	]
 	for entry: Array in cases:
 		var map: _Ground = entry[0]
@@ -1252,7 +1240,7 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 			t.check(watcher.direction() == entry[2],
 					"from %s the way across is %s whichever way she faces (%s)" % [tile, entry[2], watcher.direction()])
 	var map: _Ground = up
-	var her := Vector2i(period, period + 8)
+	var her := Vector2i(corner.x, corner.y + 8)
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
 	watcher.asks(_frame_at(her))
 	watcher.shown()
@@ -1261,10 +1249,10 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 	t.check(not watcher.is_over(_frame_at(her)), "and from the sidewalk's other tile")
 	# Every crosswalk begins on a corner square of a junction's box, a tile of both corridors that has no
 	# one way off the carriageway; the stripes and the road read none either. The arrow is still true there.
-	var corner := Vector2i(period, period + 2)
-	map.lay(corner, GameEnums.TileType.SIDEWALK)
-	watcher.asks(_frame_at(corner))
-	t.check(watcher.direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(corner)),
+	var in_the_box := corner + Vector2i(0, 2)
+	map.lay(in_the_box, GameEnums.TileType.SIDEWALK)
+	watcher.asks(_frame_at(in_the_box))
+	t.check(watcher.direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(in_the_box)),
 			"on the box's corner square, where the crosswalk begins, the arrow is still true: it stays up")
 	watcher.asks(_frame_at(her + Vector2i(2, 0)))
 	t.check(watcher.direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(her)),
@@ -1275,8 +1263,8 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 	watcher.begin_walk(null)
 	watcher.asks(_frame_at(her))
 	watcher.shown()
-	_lay_a_street(map, Vector2i(period + 6, period), false)
-	watcher.asks(_frame_at(Vector2i(period + 8, period)))
+	_lay_a_street(map, Vector2i(corner.x + 6, corner.y), false)
+	watcher.asks(_frame_at(Vector2i(corner.x + 8, corner.y)))
 	t.check(watcher.direction() == Vector2i.DOWN and watcher.is_over(_frame_at(her)),
 			"on another street's sidewalk the arrow points another way: it is over")
 	events.free()
@@ -1285,11 +1273,11 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 ## answered by its own bubble, so cross the street asks nothing of one on her sidewalk, and still asks
 ## of a body that closes beside it; a hut on the far sidewalk keeps that one from being open.
 func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) -> void:
-	var period := Lattices.up().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var map := _Ground.new()
-	_lay_a_street(map, Vector2i(period, period + 6), true)
-	map.lay(Vector2i(period + 2, period + 4), GameEnums.TileType.CROSSING)
-	var her := Vector2i(period, period + 8)
+	_lay_a_street(map, Vector2i(corner.x, corner.y + 6), true)
+	map.lay(Vector2i(corner.x + 2, corner.y + 4), GameEnums.TileType.CROSSING)
+	var her := Vector2i(corner.x, corner.y + 8)
 	var ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center()
 	var far_ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center()
 	var south := Vector2.DOWN
@@ -1317,11 +1305,11 @@ func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) ->
 ## that is neither a checkpoint's hut, post nor boom on her sidewalk ahead raises cross the street with the
 ## arrow across to the open side, and with the far sidewalk shut too it raises nothing.
 func _test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t: TestRunner) -> void:
-	var period := Lattices.up().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var map := _Ground.new()
-	_lay_a_street(map, Vector2i(period, period + 6), true)
-	map.lay(Vector2i(period + 2, period + 4), GameEnums.TileType.CROSSING)
-	var her := Vector2i(period, period + 8)
+	_lay_a_street(map, Vector2i(corner.x, corner.y + 6), true)
+	map.lay(Vector2i(corner.x + 2, corner.y + 4), GameEnums.TileType.CROSSING)
+	var her := Vector2i(corner.x, corner.y + 8)
 	var ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center()
 	var far_ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center()
 	var south := Vector2.DOWN
@@ -1342,26 +1330,26 @@ func _test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t: Te
 ## and not from her heading: across a street that runs up the screen (right), across the screen (down),
 ## and none where the road tile is in a junction's box or she is not on the road.
 func _test_the_crosswalk_is_laid_the_way_the_street_she_stands_on_runs(t: TestRunner) -> void:
-	var period := Lattices.up().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var up := _Ground.new()
-	_lay_a_street(up, Vector2i(period, period + 6), true)
+	_lay_a_street(up, Vector2i(corner.x, corner.y + 6), true)
 	var across := _Ground.new()
-	_lay_a_street(across, Vector2i(period + 6, period), false)
+	_lay_a_street(across, Vector2i(corner.x + 6, corner.y), false)
 	var box := _Ground.new()
-	box.lay(Vector2i(period + 2, period + 2), GameEnums.TileType.ROAD)
+	box.lay(Vector2i(corner.x + 2, corner.y + 2), GameEnums.TileType.ROAD)
 	var on_up := UseZebraWatcher.new(up, NearestCrossing.new(up))
 	for heading: Vector2 in [Vector2.UP, Vector2.LEFT]:
-		on_up.asks(_frame_at(Vector2i(period + 2, period + 8), 0.1, heading))
+		on_up.asks(_frame_at(Vector2i(corner.x + 2, corner.y + 8), 0.1, heading))
 		t.check(on_up.direction() == Vector2i.RIGHT,
 				"on the road of a street running up the screen it is laid for crossing left or right")
 	var on_across := UseZebraWatcher.new(across, NearestCrossing.new(across))
-	on_across.asks(_frame_at(Vector2i(period + 8, period + 2)))
+	on_across.asks(_frame_at(Vector2i(corner.x + 8, corner.y + 2)))
 	t.check(on_across.direction() == Vector2i.DOWN,
 			"on the road of a street running across the screen, for crossing up or down")
 	var in_box := UseZebraWatcher.new(box, NearestCrossing.new(box))
-	in_box.asks(_frame_at(Vector2i(period + 2, period + 2)))
+	in_box.asks(_frame_at(Vector2i(corner.x + 2, corner.y + 2)))
 	t.check(in_box.direction() == Vector2i.ZERO, "in a junction's box the street has no one way: none")
-	on_up.asks(_frame_at(Vector2i(period, period + 8)))
+	on_up.asks(_frame_at(Vector2i(corner.x, corner.y + 8)))
 	t.check(on_up.direction() == Vector2i.ZERO, "off the road there is none")
 
 func _test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t: TestRunner) -> void:
@@ -1820,10 +1808,10 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 ## A route that runs down her street and turns off it at the fourth row (rows p+7 and p+8 are in no junction box, so the corner's one
 ## tile is what the box test reads), out of reach of a thing 40 px loud eight rows down, the way `test_seen_things.gd` lays one.
 func _route_that_turns_off() -> FakeLineRoute:
-	var p := Lattices.up().period()
+	var p := Lattices.game().box_origin(Vector2i.ONE)
 	var route := FakeLineRoute.new()
-	route.lay(Rect2i(p, p + 4, 2, 3), 0, Vector2i.DOWN, true)
-	route.lay(Rect2i(p, p + 7, 12, 2), 3, Vector2i.RIGHT, true)
+	route.lay(Rect2i(p.x, p.y + 4, 2, 3), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p.x, p.y + 7, 12, 2), 3, Vector2i.RIGHT, true)
 	return route
 
 ## Asks `watcher` on every frame of the second and a bit that a *not that way* thought waits, from the walk's first frame at
@@ -1937,11 +1925,11 @@ func _test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behi
 ## her own width beside it) asks nothing, and nor does one in the alley beside the sidewalk, whatever its
 ## reach (inbox #2045 in teal-gecko).
 func _test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t: TestRunner) -> void:
-	var period := Lattices.up().period()
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
 	var map := _Ground.new()
-	_lay_a_street(map, Vector2i(period, period + 6), true)
-	map.lay(Vector2i(period + 2, period + 4), GameEnums.TileType.CROSSING)
-	var her := Vector2i(period, period + 8)
+	_lay_a_street(map, Vector2i(corner.x, corner.y + 6), true)
+	map.lay(Vector2i(corner.x + 2, corner.y + 4), GameEnums.TileType.CROSSING)
+	var her := Vector2i(corner.x, corner.y + 8)
 	var ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center()
 	var passable := _Events.new(Shipped.rows(), EventSurroundings.new())
 	passable.stand_a_body(ahead, 4.0)
@@ -1958,17 +1946,17 @@ func _test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sid
 ## its street** (inbox #2045 in teal-gecko): she is offset from the thing's street there all the same, and is
 ## across it only on its far sidewalk, where the thought is obsolete.
 func _test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_street(t: TestRunner) -> void:
-	var p := Lattices.up().period()
+	var p := Lattices.game().box_origin(Vector2i.ONE)
 	var dog := _seen_thing(_her_at(5) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
 	dog.loudest_reach = 100.0
 	dog.heard = 100.0
-	var her := Vector2(float(p - 3) * Tuning.TILE_SIZE, float(p + 5) * Tuning.TILE_SIZE)
+	var her := Vector2(float(p.x - 3) * Tuning.TILE_SIZE, float(p.y + 5) * Tuning.TILE_SIZE)
 	var seen := _seeing(dog, her)
-	seen.map.lay_a_street(Vector2i(p - 12, p + 4), 12, false)
-	seen.map.lay(Vector2i(p + 2, p + 10), GameEnums.TileType.CROSSING)
+	seen.map.lay_a_street(Vector2i(p.x - 12, p.y + 4), 12, false)
+	seen.map.lay(Vector2i(p.x + 2, p.y + 10), GameEnums.TileType.CROSSING)
 	var route := FakeLineRoute.new()
-	route.lay(Rect2i(p - 12, p + 4, 14, 2), 0, Vector2i.RIGHT, true)
-	route.lay(Rect2i(p, p + 6, 2, 18), 14, Vector2i.DOWN, true)
+	route.lay(Rect2i(p.x - 12, p.y + 4, 14, 2), 0, Vector2i.RIGHT, true)
+	route.lay(Rect2i(p.x, p.y + 6, 2, 18), 14, Vector2i.DOWN, true)
 	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
 	watcher.begin_walk(route)
 	watcher.asks(HintFrame.new(her, Vector2.RIGHT, 0.1, true))
@@ -1979,7 +1967,7 @@ func _test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_
 	t.check(watcher.about() == &"cross", "it is the cross case")
 	t.check(not watcher.is_obsolete(HintFrame.new(step, Vector2.RIGHT, 0.1, true)),
 			"and not obsolete there: being offset from its street is not being across it")
-	t.check(watcher.is_obsolete(HintFrame.new(Vector2(float(p + 5) * Tuning.TILE_SIZE, _her_at(5).y), Vector2.DOWN, 0.1, true)),
+	t.check(watcher.is_obsolete(HintFrame.new(Vector2(float(p.x + 5) * Tuning.TILE_SIZE, _her_at(5).y), Vector2.DOWN, 0.1, true)),
 			"it is obsolete on the far sidewalk of its street")
 	seen.free_all()
 

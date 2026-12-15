@@ -509,7 +509,7 @@ func _test_a_director_handed_only_the_map_sites_round_what_stands_there(t: TestR
 			"with nothing standing there the cat is sited a whole street's run (%.0fpx)" % whole)
 	var walled := _yard(Vector2i(60, 40))
 	var body: Array[Vector2i] = []
-	for dy in range(3, Lattices.up().width() + 2):
+	for dy in range(3, Lattices.across().width() + 2):
 		body.append(centre_tile + Vector2i(0, dy))
 	walled.obstruct_tiles(1, body)
 	director = _a_director_owing_the_cat(walled)

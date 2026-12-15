@@ -326,7 +326,7 @@ static func lanes_at(map: CityMap, way: PackedVector2Array, thing: Vector2, faci
 	for toward: float in [1.0, -1.0]:
 		var run := plus if toward > 0.0 else minus
 		var carriageway := _tiles_run(map, found.on_way + step * toward * float(run), step * toward, false,
-				Lattices.up().width() - 2 * Lattices.game().sidewalk())
+				Lattices.game().streets(absf(step.x) > absf(step.y)).road())
 		if carriageway == 0:
 			continue
 		var past := found.on_way + step * toward * float(run + carriageway)
@@ -629,8 +629,7 @@ class Walk:
 			var middle := street.tile_rect().get_center()
 			if _route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, middle):
 				var junction := _route.arrives_at(street)
-				return Rect2i(Lattices.game().box_origin(junction),
-						Vector2i(Lattices.up().width(), Lattices.across().width()))
+				return Lattices.game().box_rect(junction)
 		return Rect2i()
 
 	## Where `her` stands on her way to lesson (3)'s dog walker: on its street, in the junction box before

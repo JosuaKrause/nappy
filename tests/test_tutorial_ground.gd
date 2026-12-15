@@ -277,7 +277,6 @@ func _test_the_seed_picks_the_bend_and_nothing_else(t: TestRunner) -> void:
 func _test_the_paving_kept_off_is_the_marked_streets_and_both_walks_boxes(t: TestRunner) -> void:
 	for ground in _every_shape():
 		var kept := ground.paving_kept_off()
-		var period := Lattices.up().period()
 		for key in ground.marked_streets():
 			var rect := StreetNetwork.Segment.new(Lattices.game(), Vector2i(key.x, key.y), key.z == 0).tile_rect()
 			t.check(kept.has(rect), "the marked street %s's paving is kept off" % [key])
@@ -285,7 +284,7 @@ func _test_the_paving_kept_off_is_the_marked_streets_and_both_walks_boxes(t: Tes
 			var boxes: Array[Vector2i] = walk.junctions()
 			boxes.append(walk.park_street_far_junction())
 			for junction in boxes:
-				t.check(kept.has(Rect2i(junction * period, Lattices.game().box_size())),
+				t.check(kept.has(Lattices.game().box_rect(junction)),
 						"the box at %s is kept off" % [junction])
 	var ground := TutorialGround.for_city(4, _seeds(4)["south"], HOME, Lattices.game())
 	var doorstep := StreetNetwork.Segment.new(Lattices.game(), Vector2i(5, 6), true).tile_rect()

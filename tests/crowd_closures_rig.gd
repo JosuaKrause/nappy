@@ -304,7 +304,7 @@ func _test_a_hard_seal_shuts_its_street_to_the_crowd(t: TestRunner) -> void:
 		owner += 1
 		for tile: Vector2i in covered:
 			body_tiles[tile] = true
-	t.check(body_tiles.size() >= Lattices.across().width(),
+	t.check(body_tiles.size() >= Lattices.game().streets(not segment.horizontal).width(),
 			"the seal's bodies stand across the whole street (%d tiles)" % body_tiles.size())
 
 	var rect := segment.tile_rect()
@@ -979,8 +979,8 @@ func _open_a_door_day(t: TestRunner) -> Dictionary:
 		if body.row().detains_for() <= 0.0 or not mouth.has_point(body.placed_at()):
 			continue
 		var across: float = body.placed_at().x if vertical else body.placed_at().y
-		if Lattices.up().is_road(
-				Lattices.up().offset_at(floori(across / float(Tuning.TILE_SIZE)))):
+		var street := Lattices.game().streets(vertical)
+		if street.is_road(street.offset_at(floori(across / float(Tuning.TILE_SIZE)))):
 			continue    # the boom over the roadway, which is the cars' own
 		var probe := _walker_approaching(scene, body.placed_at(), 160.0,
 				WalkerStrategy.DoorAnswer.PASSES)
@@ -1003,13 +1003,14 @@ func _walker_approaching(scene: Dictionary, hut_at: Vector2, back: float,
 	var vertical: bool = scene["vertical"]
 	var hut_across: float = hut_at.x if vertical else hut_at.y
 	var hut_along: float = hut_at.y if vertical else hut_at.x
-	var corridor := CrowdLanes.corridor_at(Lattices.up(), hut_across)
-	var lane := CrowdLanes.nearest_sidewalk(Lattices.up(), corridor, hut_across)
+	var street := Lattices.game().streets(vertical)
+	var corridor := CrowdLanes.corridor_at(street, hut_across)
+	var lane := CrowdLanes.nearest_sidewalk(street, corridor, hut_across)
 	# Toward the mouth from inside the door's own segment, whichever end the mouth is at.
 	var direction := -1.0 if scene["at_a"] else 1.0
 	if inward:
 		direction = -direction
-	var centre := CrowdLanes.walker_lane_centre(Lattices.up(), corridor, lane, Lattices.up().sidewalk_lanes())
+	var centre := CrowdLanes.walker_lane_centre(street, corridor, lane, street.sidewalk_lanes())
 	var along := hut_along - direction * back
 	var heading := Vector2(0.0, direction) if vertical else Vector2(direction, 0.0)
 	# The entry a task scene's pinned actor takes (`Crowd.add_recipe_actor()`); the seed is one whose
@@ -1177,13 +1178,14 @@ func _times_the_hut_takes_a_walker_turned_round_beyond_it(scene: Dictionary, hut
 	RunCity.crowd(city).clear()
 	var hut_across: float = hut.stands_at().x if vertical else hut.stands_at().y
 	var hut_along: float = hut.stands_at().y if vertical else hut.stands_at().x
-	var corridor := CrowdLanes.corridor_at(Lattices.up(), hut_across)
-	var first := 0 if CrowdLanes.nearest_sidewalk(Lattices.up(), corridor, hut_across) < 2 else 2
+	var street := Lattices.game().streets(vertical)
+	var corridor := CrowdLanes.corridor_at(street, hut_across)
+	var first := 0 if CrowdLanes.nearest_sidewalk(street, corridor, hut_across) < 2 else 2
 	var direction := 1.0 if scene["at_a"] else -1.0
 	var body_along := floori((hut_along + direction * beyond) / float(Tuning.TILE_SIZE))
 	var body: Array[Vector2i] = []
-	for offset: int in [Lattices.up().sidewalk_lanes()[first], Lattices.up().sidewalk_lanes()[first + 1]]:
-		var across_tile := corridor * Lattices.up().period() + offset
+	for offset: int in [street.sidewalk_lanes()[first], street.sidewalk_lanes()[first + 1]]:
+		var across_tile := street.start_of(corridor) + offset
 		body.append(Vector2i(across_tile, body_along) if vertical else Vector2i(body_along, across_tile))
 	var owner := 987654
 	map.obstruct_tiles(owner, body)
@@ -1305,11 +1307,12 @@ func _test_a_car_still_stops_for_the_boom(t: TestRunner, scene: Dictionary) -> v
 	var gate: GateState = city.streets().region_plan().gate_states()[0]
 	var gate_across: float = gate.ground_point().x if vertical else gate.ground_point().y
 	var gate_along: float = gate.ground_point().y if vertical else gate.ground_point().x
-	var corridor := CrowdLanes.corridor_at(Lattices.up(), gate_across)
+	var street := Lattices.game().streets(vertical)
+	var corridor := CrowdLanes.corridor_at(street, gate_across)
 	var direction := -1.0 if scene["at_a"] else 1.0
-	var lane := CrowdLanes.road_lane(Lattices.game().streets(vertical), direction)
+	var lane := CrowdLanes.road_lane(street, direction)
 	var car: CrowdAgent = _rig.agent_on(city, map, CrowdAgent.Kind.CAR, corridor, lane,
-			gate_along - direction * 180.0, direction, vertical, Lattices.up().sidewalk_lanes(),
+			gate_along - direction * 180.0, direction, vertical, street.sidewalk_lanes(),
 			Tuning.CAR_SPEED.x, 7)
 
 	# Watched against the moment the boom first goes up rather than against its state at the end:
@@ -1422,7 +1425,7 @@ func _sidewalk_side_tiles(segment: StreetNetwork.Segment, near: bool) -> Array[V
 	var tiles := _cross_section_tiles(segment)
 	if near:
 		return tiles.slice(0, Lattices.game().sidewalk())
-	return tiles.slice(Lattices.up().width() - Lattices.game().sidewalk(), Lattices.up().width())
+	return tiles.slice(tiles.size() - Lattices.game().sidewalk())
 
 func _all_soft_sealed(tiles: Array[Vector2i]) -> bool:
 	for tile in tiles:

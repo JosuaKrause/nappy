@@ -118,7 +118,7 @@ func _test_the_next_street_over(t: TestRunner) -> void:
 
 	start = CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), Lattices.game(), _hold, _release)
 	_let_in = 0
-	start.watch_her(Vector2(2.5 * period, period + 0.5) * tile)
+	start.watch_her(Vector2(2.5 * period, Lattices.across().period() + 0.5) * tile)
 	t.check(_let_in == 1,
 			"standing on the near sidewalk of the next street over lets the cars in")
 

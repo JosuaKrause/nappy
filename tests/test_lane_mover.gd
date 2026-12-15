@@ -13,8 +13,8 @@ extends RefCounted
 ## crowd ticks and no frame passes.
 
 ## Nine junction boxes along each axis: eight periods of the lattice and a street's width.
-static func _size() -> int:
-	return 8 * Lattices.game().block() + 9 * Lattices.up().width()
+static func _size() -> Vector2i:
+	return Lattices.map_of(Vector2i.ONE * 8)
 
 ## How many times the one walker is recycled.
 const RECYCLES := 40
@@ -34,7 +34,7 @@ func run(t: TestRunner) -> void:
 ## edge of the field it walks in through, heading into the field, not out of the patch it was just
 ## put in.
 func _test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t: TestRunner) -> void:
-	var map := CityMap.new(Lattices.game(), Vector2i(_size(), _size()))
+	var map := CityMap.new(Lattices.game(), _size())
 	map.index_posts()
 	StreetLayout.lay(map)
 	var field := CrowdField.new(map, map.world_size() * 0.5)
@@ -63,7 +63,7 @@ func _test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t: TestRunner)
 ## street ground is covered in three-tile squares of bodies, so a roll misses about half the time
 ## and a recycle that settled for its sixth roll would come in inside a body now and then.
 func _test_a_recycled_walker_is_never_placed_inside_a_body(t: TestRunner) -> void:
-	var map := CityMap.new(Lattices.game(), Vector2i(_size(), _size()))
+	var map := CityMap.new(Lattices.game(), _size())
 	map.index_posts()
 	StreetLayout.lay(map)
 	var covered: Array[Vector2i] = []
@@ -92,7 +92,7 @@ func _test_a_recycled_walker_is_never_placed_inside_a_body(t: TestRunner) -> voi
 ## of recycles, each in a frame of its own with the index emptied before it, every one that comes in
 ## standing in a box or too close to stop short of one is held across the other arm.
 func _test_a_recycled_car_records_the_box_it_holds(t: TestRunner) -> void:
-	var map := CityMap.new(Lattices.game(), Vector2i(_size(), _size()))
+	var map := CityMap.new(Lattices.game(), _size())
 	map.index_posts()
 	StreetLayout.lay(map)
 	var field := CrowdField.new(map, map.world_size() * 0.5)

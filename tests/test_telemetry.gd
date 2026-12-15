@@ -455,10 +455,11 @@ func _check_a_precinct_shows_as_paving(t: TestRunner, map: CityMap, image: Image
 	var paving := Tile.ground_colour(GameEnums.TileType.SIDEWALK)
 	for span: Vector4i in map.precinct_stretches():
 		var vertical := span.x == 1
-		var across: int = span.y * Lattices.across().period()
-		var along: int = (span.z + 1) * Lattices.up().period() - 2
+		var street := Lattices.game().streets(vertical)
+		var across := street.start_of(span.y)
+		var along := Lattices.game().cross_streets(vertical).start_of(span.z + 1) - 2
 		var paved := true
-		for offset in Lattices.up().width():
+		for offset in street.width():
 			var tile := Vector2i(across + offset, along) if vertical \
 					else Vector2i(along, across + offset)
 			paved = paved and image.get_pixel(tile.x * TelemetryMap.SCALE,
@@ -1147,11 +1148,10 @@ func _picture_map() -> CityMap:
 	map.lay_home(Rect2i(Lattices.game().block_rect(Vector2i(1, 1)).position + Vector2i(2, 2),
 			Vector2i(3, 2)))
 	map.recompute_calm(FakeCityState.new().with_calm([Vector2i(8, 8)] as Array[Vector2i]))
-	var period := Lattices.up().period()
-	map.record_built_over(Vector3i(1, 4, 6), Rect2i(Vector2i(4 * period, 6 * period + 8),
+	map.record_built_over(Vector3i(1, 4, 6), Rect2i(Lattices.game().box_origin(Vector2i(4, 6)) + Vector2i(0, 8),
 			Vector2i(Lattices.up().width(), 2)))
-	var street := Vector2i(Lattices.up().width(), map.size_in_tiles().y)
-	map.fill_rect(Rect2i(Vector2i(7 * period, 0), street), GameEnums.TileType.SIDEWALK)
+	map.fill_rect(Rect2i(Lattices.up().start_of(7), 0, Lattices.up().width(), map.size_in_tiles().y),
+			GameEnums.TileType.SIDEWALK)
 	map.add_precinct(Vector4i(1, 7, 2, 3))
 	return map
 

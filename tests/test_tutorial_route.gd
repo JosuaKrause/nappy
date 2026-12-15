@@ -18,8 +18,7 @@ const FAR := Vector2i(3, 3)
 
 ## The park's ground: the block south-east of the far junction.
 static func _park() -> Rect2i:
-	return Rect2i(FAR * Lattices.up().period() + Vector2i.ONE * Lattices.up().width(),
-			Vector2i.ONE * (Lattices.across().period() - Lattices.across().width()))
+	return Lattices.game().block_rect(FAR)
 
 func run(t: TestRunner) -> void:
 	var map := _street_map()
@@ -256,20 +255,20 @@ func _test_ground_is_what_the_route_runs_over(t: TestRunner, map: CityMap, route
 func _test_beside_the_park_is_the_park_and_a_street_round_it(t: TestRunner, map: CityMap,
 		route: TutorialRoute) -> void:
 	var park := _park()
-	var width := Lattices.up().width()
+	var street := Lattices.game().box_size()
 	var ring := true
-	for corner: Vector2i in [park.position - Vector2i.ONE * width, Vector2i(park.end.x, park.position.y - width),
-			Vector2i(park.position.x - width, park.end.y), park.end]:
+	for corner: Vector2i in [park.position - street, Vector2i(park.end.x, park.position.y - street.y),
+			Vector2i(park.position.x - street.x, park.end.y), park.end]:
 		ring = ring and route.is_beside_its_park(corner) \
-				and route.is_beside_its_park(corner + Vector2i.ONE * (width - 1))
+				and route.is_beside_its_park(corner + street - Vector2i.ONE)
 	t.check(route.is_beside_its_park(park.get_center()) and ring,
 			"the park and every junction box at its corners are beside it")
-	t.check(route.is_beside_its_park(park.position + Vector2i(3, -width))
-			and route.is_beside_its_park(park.position + Vector2i(-width, 3))
-			and route.is_beside_its_park(Vector2i(park.end.x + width - 1, park.position.y + 3)),
+	t.check(route.is_beside_its_park(park.position + Vector2i(3, -street.y))
+			and route.is_beside_its_park(park.position + Vector2i(-street.x, 3))
+			and route.is_beside_its_park(Vector2i(park.end.x + street.x - 1, park.position.y + 3)),
 			"so is a tile of each street round it, out to its far sidewalk")
-	t.check(not route.is_beside_its_park(park.position + Vector2i(3, -width - 1))
-			and not route.is_beside_its_park(park.position + Vector2i(-width - 1, 3)),
+	t.check(not route.is_beside_its_park(park.position + Vector2i(3, -street.y - 1))
+			and not route.is_beside_its_park(park.position + Vector2i(-street.x - 1, 3)),
 			"and a tile past a street's width of the park is not")
 	t.check(not route.is_beside_its_park(_box(FIRST).position),
 			"nor is the first junction box, two blocks from it")

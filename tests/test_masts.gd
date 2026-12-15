@@ -101,7 +101,7 @@ func _test_a_mast_never_reaches_the_doorstep_or_a_calm_interior(t: TestRunner) -
 		var reach := Shipped.rows().by_id("loudspeaker").heard_within()
 		var doorstep := map.doorstep_world_position()
 		var home := map.home_world_position()
-		var home_margin := MastSites.MAST_HOME_STREET_MARGIN * float(Lattices.up().period()) * Tuning.TILE_SIZE
+		var home_margin := MastSites.MAST_HOME_STREET_MARGIN * Lattices.game().longest_period_px()
 		for site in MastSites.compute(Shipped.rows(), map):
 			checked += 1
 			var tile_type := map.tile_at(map.world_to_tile(site.foot()))

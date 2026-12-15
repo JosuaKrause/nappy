@@ -56,14 +56,15 @@ func _test_the_crowd_enters_at_the_ends(t: TestRunner, map: CityMap) -> void:
 		var step := Vector2i.DOWN if end.vertical else Vector2i.RIGHT
 		var inward := step * int(end.direction)
 		var lane_end := false
-		for offset in Lattices.up().width():
-			var cross := int(end.corridor) * Lattices.up().period() + offset
+		var street := Lattices.game().streets(end.vertical)
+		for offset in street.width():
+			var cross := street.start_of(int(end.corridor)) + offset
 			var at := Vector2i(cross,
 					int(end.along)) if end.vertical else Vector2i(int(end.along), cross)
 			var run := 0
 			while map.in_stretch(at + inward * run):
 				run += 1
-			lane_end = lane_end or (map.is_cut_off(at - inward) and run > Lattices.up().width())
+			lane_end = lane_end or (map.is_cut_off(at - inward) and run > Lattices.game().cross_streets(end.vertical).width())
 		sound = sound and lane_end
 	t.check(sound,
 			"each end is a lane end with void beyond it and more than a junction behind it")

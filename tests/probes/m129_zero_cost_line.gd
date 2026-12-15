@@ -1074,8 +1074,9 @@ func _on_facing_pavements(map: CityMap, culprits: Array[Row],
 func _pavement_band(tile: Vector2i, segment: StreetNetwork.Segment) -> int:
 	if not segment.tile_rect().has_point(tile):
 		return -1
-	var across := Lattices.game().streets(not segment.horizontal).offset_at(tile.y if segment.horizontal else tile.x)
-	if across < 0 or Lattices.up().is_road(across):
+	var street := Lattices.game().streets(not segment.horizontal)
+	var across := street.offset_at(tile.y if segment.horizontal else tile.x)
+	if across < 0 or street.is_road(across):
 		return -1
 	return 0 if across < Lattices.game().sidewalk() else 1
 

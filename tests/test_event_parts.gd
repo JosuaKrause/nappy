@@ -231,16 +231,16 @@ func _test_a_scar_is_recorded_once_however_often_it_streams_in(t: TestRunner) ->
 func _test_a_van_spawned_with_no_plan_heads_with_its_lane(t: TestRunner) -> void:
 	var map := FakeStreetMap.new()
 	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
-	var past := Lattices.up().width()
-	map.lay_a_street(corner + Vector2i(0, past), 4, true)
-	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
+	var box := Lattices.game().box_size()
+	map.lay_a_street(corner + Vector2i(0, box.y), 4, true)
+	map.lay_a_street(corner + Vector2i(box.x, 0), 4, false)
 	var parts := _parts(t, map)
 	var van := Shipped.rows().by_id("delivery_van")
 	var cart := Shipped.rows().by_id("food_cart")
-	for curb: Array in [[Vector2i(1, past + 1), Vector2.DOWN, "west"],
-			[Vector2i(past - 2, past + 1), Vector2.UP, "east"],
-			[Vector2i(past + 1, 1), Vector2.LEFT, "north"],
-			[Vector2i(past + 1, past - 2), Vector2.RIGHT, "south"]]:
+	for curb: Array in [[Vector2i(1, box.y + 1), Vector2.DOWN, "west"],
+			[Vector2i(box.x - 2, box.y + 1), Vector2.UP, "east"],
+			[Vector2i(box.x + 1, 1), Vector2.LEFT, "north"],
+			[Vector2i(box.x + 1, box.y - 2), Vector2.RIGHT, "south"]]:
 		var at := map.tile_to_world(corner + (curb[0] as Vector2i))
 		var parked := parts.spawner.spawn(van, at)
 		t.check(parked.facing_now() == curb[1], "a delivery van spawned on the %s sidewalk heads %s (%s)"

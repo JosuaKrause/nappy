@@ -85,13 +85,14 @@ func _gap(map: CityMap, def: EventDef, at: Vector2, facing: Vector2) -> String:
 	var worst := [Lattices.game().sidewalk(), Lattices.game().sidewalk()]
 	for line: int in lines:
 		var open := [0, 0]
-		for k in Lattices.up().width():
+		var width := Lattices.game().streets(not segment.horizontal).width()
+		for k in width:
 			var tile := Vector2i(rect.position.x + k, line) if not segment.horizontal \
 					else Vector2i(line, rect.position.y + k)
 			if not rect.has_point(tile) or map.tile_at(tile) != GameEnums.TileType.SIDEWALK \
 					or on.has(tile):
 				continue
-			open[0 if k < Lattices.up().width() / 2 else 1] += 1
+			open[0 if k < width / 2 else 1] += 1
 		worst[0] = mini(worst[0], open[0])
 		worst[1] = mini(worst[1], open[1])
 	return "%d/%d" % [mini(worst[0], worst[1]), maxi(worst[0], worst[1])]

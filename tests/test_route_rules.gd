@@ -418,7 +418,7 @@ func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 			"in the middle of a street far from the home street it stands")
 
 static func _crosses_the_street_and_stops_short_of_its_boxes(burst: EventDef, plan: EventPlan) -> bool:
-	var half_a_street := Lattices.up().width() * Tuning.TILE_SIZE / 2.0
+	var half_a_street := Lattices.across().width_px() / 2.0
 	var half_a_block := Lattices.game().block() * Tuning.TILE_SIZE / 2.0
 	return plan.counts_against_the_line() \
 			and burst.line_reach() > half_a_street - Tuning.TILE_SIZE / 2.0 \

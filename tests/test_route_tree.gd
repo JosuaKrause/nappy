@@ -555,9 +555,8 @@ func _test_a_route_crosses_a_carriageway_only_at_a_junction(t: TestRunner) -> vo
 						if not segment:
 							continue   # a junction box, or ground off the lattice
 						street_tiles += 1
-						var across := Lattices.up().offset_at(
-								tile.y if segment.horizontal else tile.x)
-						if not Lattices.up().is_road(across):
+						var street := Lattices.game().streets(not segment.horizontal)
+						if not street.is_road(street.offset_at(tile.y if segment.horizontal else tile.x)):
 							continue
 						var type := planned.map.tile_at(tile)
 						if type != GameEnums.TileType.ROAD \

@@ -421,7 +421,7 @@ func _test_schoolchildren_are_marked_as_their_projection_says(t: TestRunner) -> 
 	var def := Shipped.rows().by_id("schoolchildren")
 	var impacts: Array[float] = []
 	var marked: Array[bool] = []
-	var across := float(Lattices.up().width() - Lattices.game().sidewalk() - 1) * Tuning.TILE_SIZE
+	var across := float(Lattices.across().road_end() - 1) * Tuning.TILE_SIZE
 	for offset: float in [0.0, across]:
 		var where := WhereSheIs.nowhere()
 		var instance := _instance(def, PackedVector2Array([Vector2.ZERO, Vector2(2000.0, 0.0)]), where)

@@ -911,14 +911,14 @@ func _check_the_take_in(t: TestRunner, map: CityMap, day: int, plan: RegionPlan)
 				"seed %d day %d: no junction-box sidewalk tile is in reach of main-road door %s (%d)"
 				% [map.city_seed(), day, segment.key(), in_reach])
 
-## The 16 sidewalk tiles of the junction box at `junction`: the four 2x2 corners of its 6x6 tiles,
+## The sidewalk tiles of the junction box at `junction`: its four corners, a sidewalk wide each way,
 ## outside the two crossing carriageways.
 func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
 	var origin := Lattices.game().box_origin(junction)
 	var found: Array[Vector2i] = []
 	for y in Lattices.across().width():
 		for x in Lattices.up().width():
-			if (x < 2 or x >= Lattices.up().width() - 2) and (y < 2 or y >= Lattices.across().width() - 2):
+			if not Lattices.up().is_road(x) and not Lattices.across().is_road(y):
 				found.append(origin + Vector2i(x, y))
 	return found
 
@@ -1226,8 +1226,7 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 			# with a sidewalk of pavement on either side of it.
 			var across_low: float = (mouth.position.y if segment.horizontal else mouth.position.x) \
 					+ Lattices.game().sidewalk() * Tuning.TILE_SIZE
-			var road_width: float = (Lattices.up().width() - 2 * Lattices.game().sidewalk()) \
-					* Tuning.TILE_SIZE
+			var road_width: float = Lattices.game().streets(not segment.horizontal).road_px()
 			var across_high := across_low + road_width
 			var gate_across: float = gate.placed_at().y if segment.horizontal else gate.placed_at().x
 			var gate_along: float = gate.placed_at().x if segment.horizontal else gate.placed_at().y

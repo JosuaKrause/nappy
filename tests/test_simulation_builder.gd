@@ -655,7 +655,7 @@ func _test_a_body_on_a_lane_takes_the_car_there_away(t: TestRunner) -> void:
 	events.use_body_listener(func(tiles: Array[Vector2i]) -> void: told.append_array(tiles))
 	_start(first, spec)
 	events.draw_the_ground_round(Vector2.ZERO, INF)
-	var period := Lattices.across().period()
+	var period := Lattices.up().period()
 	var candidates: Array[Vector2i] = []
 	for tile in told:
 		if tile.x % period in Lattices.up().road_lanes() \

@@ -308,8 +308,7 @@ func _test_a_pedestrian_street_beside_an_end_cell_keeps_its_seal_clear_of_it(t: 
 	var map := DrawnStreetMap.drawn(_PRECINCT_MAIN_ROAD, [], _PRECINCT_SPANS)
 	var street := map.street_network().by_key(Vector3i(1, 11, 0))
 	var walk := _end_cell_of(map, street, false)
-	for tile in map.rect_tiles(Rect2i(street.b * Lattices.up().period(),
-			Vector2i(Lattices.up().width(), Lattices.across().width()))):
+	for tile in map.rect_tiles(Lattices.game().box_rect(street.b)):
 		walk.carried[tile] = true
 	var ends := walk.end_tiles()
 	for day in _END_CELL_DAYS:
@@ -914,7 +913,7 @@ func _test_a_soft_pairs_vans_head_with_their_lanes(t: TestRunner) -> void:
 ## side the thinning pass just opened.
 func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 	var checked := 0
-	var untouched_width := (Lattices.up().width() - Lattices.game().sidewalk()) * Tuning.TILE_SIZE
+	var untouched_width := (Lattices.game().narrowest_street() - Lattices.game().sidewalk()) * Tuning.TILE_SIZE
 	var own_pavement := Lattices.game().sidewalk() * Tuning.TILE_SIZE
 	t.check(untouched_width >= Tuning.PLAYER_BODY_RADIUS * 2.0,
 			"the pram (%.0fpx across) fits the %dpx a thinned pair's far side never touches"
@@ -1012,7 +1011,7 @@ func _test_hard_seals_cover_the_street_edge_to_edge(t: TestRunner) -> void:
 	t.check(segment != null, "the map has at least one real street to check hard seals against")
 	if not segment:
 		return
-	var width := float(Lattices.up().width() * Tuning.TILE_SIZE)
+	var width := Lattices.game().streets(not segment.horizontal).width_px()
 	var world := map.tile_rect_to_world(segment.tile_rect())
 	var checked := 0
 	for candidate in SealPlanner.candidates():
@@ -1414,20 +1413,11 @@ func _crossed_by_a_route(corridor: Corridor, box: Rect2i) -> bool:
 				return true
 	return false
 
-## Whether a route cell stands on the street leaving `box` in the direction `step`, in the row of
+## Whether a route cell stands on the street leaving the box of `junction` in the direction `step`, in the row of
 ## tiles touching the box.
-func _street_is_walked_to(corridor: Corridor, box: Rect2i, step: Vector2i) -> bool:
+func _street_is_walked_to(corridor: Corridor, junction: Vector2i, step: Vector2i) -> bool:
 	var unit := Vector2i(signi(step.x), signi(step.y))
-	for i in Lattices.up().width():
-		var edge := box.position + Vector2i(i, i)
-		if unit.x > 0:
-			edge = box.position + Vector2i(Lattices.up().width() - 1, i)
-		elif unit.x < 0:
-			edge = box.position + Vector2i(0, i)
-		elif unit.y > 0:
-			edge = box.position + Vector2i(i, Lattices.across().width() - 1)
-		else:
-			edge = box.position + Vector2i(i, 0)
+	for edge in Lattices.box_edge(junction, step):
 		if corridor.carries_a_route(edge + unit):
 			return true
 	return false
@@ -1463,19 +1453,10 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 		if corridor.depth(segment.tile_rect().position) != 0:
 			continue
 		var step := segment.other_end(junction) - junction
-		if not _street_is_walked_to(corridor, box, step):
+		if not _street_is_walked_to(corridor, junction, step):
 			continue
 		var open_here: Array[Vector2i] = []
-		for i in Lattices.up().width():
-			var tile := box.position + Vector2i(i, i)
-			if step.x > 0:
-				tile = box.position + Vector2i(Lattices.up().width() - 1, i)
-			elif step.x < 0:
-				tile = box.position + Vector2i(0, i)
-			elif step.y > 0:
-				tile = box.position + Vector2i(i, Lattices.across().width() - 1)
-			else:
-				tile = box.position + Vector2i(i, 0)
+		for tile in Lattices.box_edge(junction, step):
 			if free.has(tile):
 				open_here.append(tile)
 		if open_here.is_empty():
@@ -1580,8 +1561,7 @@ func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 			mouths += 1
 			var bodies := _bodies_at_mouth(map, seals, segment, at_a)
 			var junction := segment.a if at_a else segment.b
-			var box := map.tile_rect_to_world(Rect2i(Lattices.game().box_origin(junction),
-					Vector2i(Lattices.up().width(), Lattices.across().width())))
+			var box := map.tile_rect_to_world(Lattices.game().box_rect(junction))
 			t.check(not TutorialRoute.is_a_precinct(map, segment),
 					"seed %d: side street %s of the laid route is not a precinct" % [map.city_seed(),
 					segment.key()])
@@ -1648,8 +1628,7 @@ func _ask_the_named_mouth_of_day_two(t: TestRunner, map: CityMap) -> int:
 		if crashes == 0:
 			continue
 		var junction := segment.a if at_a else segment.b
-		var box := map.rect_tiles(Rect2i(Lattices.game().box_origin(junction),
-				Vector2i(Lattices.up().width(), Lattices.across().width())))
+		var box := map.rect_tiles(Lattices.game().box_rect(junction))
 		for body in bodies:
 			var at := body.body_at()
 			for tile in box:
@@ -1821,8 +1800,7 @@ func _ask_what_leaves_the_route(t: TestRunner, day: int, first_park_spent: bool,
 		for tile in map.rect_tiles(home.tile_rect()):
 			doorstep[tile] = true
 		for junction: Vector2i in [home.a, home.b]:
-			for tile in map.rect_tiles(Rect2i(Lattices.game().box_origin(junction),
-					Vector2i(Lattices.up().width(), Lattices.across().width()))):
+			for tile in map.rect_tiles(Lattices.game().box_rect(junction)):
 				doorstep[tile] = true
 		var parks: Array[Rect2i] = []
 		for area in ClosurePlanner.calm_areas(map):
@@ -2191,7 +2169,7 @@ func _lanes_open_past(segment: StreetNetwork.Segment, along: int, footprint: Dic
 		soft: Dictionary) -> Array[int]:
 	var rect := segment.tile_rect()
 	var open: Array[int] = []
-	for lane in Lattices.up().width():
+	for lane in Lattices.game().streets(not segment.horizontal).width():
 		var clear := true
 		for step in range(-_PAST_A_SEAL, _PAST_A_SEAL + 1):
 			var tile := Vector2i(along + step, rect.position.y + lane) if segment.horizontal \

@@ -114,7 +114,7 @@ func _walk(crowd: Crowd, map: CityMap, watched: CrowdAgent, at: Vector2,
 ## Whether any along tile in `[from, to)` is inside a junction band.
 func _a_junction_below(from: int, to: int) -> bool:
 	for along in range(from, to):
-		if Lattices.up().offset_at(along) >= 0:
+		if Lattices.across().offset_at(along) >= 0:
 			return true
 	return false
 
@@ -178,7 +178,7 @@ func _test_a_walker_steps_round_a_one_lane_body(t: TestRunner, crowd: Crowd, map
 ## between that junction and the body is the ground that used to be empty and now is not.
 func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.up().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a long enough stretch for a walker to turn in")
 	if run.x < 0:
 		return
@@ -190,7 +190,7 @@ func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunne
 	# count says nothing.
 	var body_at := -1
 	for along in range(run.y + 2, run.y + Lattices.across().period() + Lattices.game().block() - 1):
-		if Lattices.up().offset_at(along - 1) >= 0 or Lattices.up().offset_at(along - 2) >= 0:
+		if Lattices.across().offset_at(along - 1) >= 0 or Lattices.across().offset_at(along - 2) >= 0:
 			continue
 		if not _a_junction_below(run.y, along - 2):
 			continue
@@ -262,7 +262,7 @@ func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunne
 ## front of it.
 func _test_a_body_in_a_lane_turns_a_car_and_leaves_the_oncoming_lane_alone(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.up().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a long enough stretch for a car to turn in")
 	if run.x < 0:
 		return
@@ -310,7 +310,7 @@ func _test_a_body_in_a_lane_turns_a_car_and_leaves_the_oncoming_lane_alone(t: Te
 ## body leaves clear is never touched.
 func _test_a_car_a_drawn_body_lands_on_is_recycled_out_of_view(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.up().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a stretch of ordinary street to land a body on")
 	if run.x < 0:
 		return
@@ -417,14 +417,16 @@ func _walk_at_a_precinct_wall(t: TestRunner, crowd: Crowd, map: CityMap, rows: A
 		return {}
 	var vertical := span.x == 1
 	var corridor := span.y
-	var base := corridor * Lattices.up().period()
+	var street := Lattices.game().streets(vertical)
+	var cross := Lattices.game().cross_streets(vertical)
+	var base := street.start_of(corridor)
 	# A wall mid-block, with five tiles of plain street (no junction band) short of it to walk.
 	var wall := -1
-	for along in range(span.z * Lattices.up().period() + 12, (span.w + 1) * Lattices.up().period()):
+	for along in range(cross.start_of(span.z) + 12, cross.start_of(span.w + 1)):
 		var clear := true
 		for i in range(1, 6):
 			var tile := Vector2i(base + 2, along - i) if vertical else Vector2i(along - i, base + 2)
-			if Lattices.up().offset_at(along - i) >= 0 or not map.is_street(tile):
+			if cross.offset_at(along - i) >= 0 or not map.is_street(tile):
 				clear = false
 				break
 		if clear:
@@ -433,7 +435,7 @@ func _walk_at_a_precinct_wall(t: TestRunner, crowd: Crowd, map: CityMap, rows: A
 	t.check(wall > 0, "the precinct has five tiles of plain street to walk at a wall")
 	if wall < 0:
 		return {}
-	var lanes: Array[int] = Lattices.up().every_lane()
+	var lanes: Array[int] = street.every_lane()
 	var taken: Array[Vector2i] = []
 	for i in rows.size():
 		for lane: int in rows[i]:
@@ -657,7 +659,7 @@ func _offsets_of(covered: Array[Vector2i], base: int) -> Array:
 ## genuinely overhangs the road by six pixels — the tile the overhang lands in is the whole
 ## question, and the record answers it by asking whether the middle of that tile is covered.
 func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.up().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a long enough stretch to park a van on")
 	if run.x < 0:
 		return
@@ -695,7 +697,7 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 ## away from it at the last junction. The turn-at-the-junction is a car's only answer: it cannot
 ## turn round against a barrier, and a car stopped nose to one holds the junction behind it.
 func _test_a_row_across_the_whole_street_still_turns_a_car(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Lattices.up().period() + Lattices.game().block())
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	if run.x < 0:
 		return
 	var corridor := run.x

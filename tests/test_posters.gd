@@ -611,10 +611,10 @@ class _DrawnWalls extends RefCounted:
 		run = RunCity.started_run(run_seed)
 		var period := Lattices.up().period()
 		for street in STREETS + 1:
-			map.lay_a_street(Vector2i(period, period * (street + 1)), period * (BLOCKS + 1), false)
+			map.lay_a_street(Lattices.game().box_origin(Vector2i(1, street + 1)), period * (BLOCKS + 1), false)
 		for street in STREETS:
 			for block in BLOCKS:
-				var first := Vector2i(period * (block + 1) + Lattices.up().width(), period * (street + 1))
+				var first := Lattices.game().street_rect(Vector2i(block + 1, street + 1), true).position
 				var cells := 1 + (street + 2 * block) % 8
 				var wall: Array[Vector2i] = []
 				for i in cells:
@@ -622,8 +622,8 @@ class _DrawnWalls extends RefCounted:
 					wanted[first + Vector2i(i, 0)] = true
 				_stand(first, cells, tiles.size() == burnt)
 				tiles.append(wall)
-		var last := period * (STREETS + 1)
-		var inner := Vector2i(period + Lattices.up().width(), last)
+		var last := Lattices.across().start_of(STREETS + 1)
+		var inner := Vector2i(Lattices.up().end_of(1), last)
 		_decoy(inner + Vector2i(0, Lattices.across().width() - 1))
 		_decoy(inner + Vector2i(period, 1))
 		map.lay(inner + Vector2i(2 * period, -1), GameEnums.TileType.PARK)

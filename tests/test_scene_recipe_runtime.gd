@@ -937,7 +937,7 @@ func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[i
 		var along := tile + Vector2i(tiles, 0)
 		if map.tile_at(along) == GameEnums.TileType.SIDEWALK and map.is_open(tile) \
 				and map.is_open(along) \
-						and Lattices.across().offset_at(along.y) in Lattices.up().sidewalk_lanes():
+						and Lattices.across().offset_at(along.y) in Lattices.across().sidewalk_lanes():
 			from = tile
 			found = true
 			break
@@ -947,7 +947,7 @@ func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[i
 	# A walker pinned on a sidewalk stands exactly on its lane (`SceneRecipeRuntime` never snaps
 	# it).
 	there.y = CrowdLanes.walker_lane_centre(Lattices.across(), CrowdLanes.corridor_at(Lattices.across(), there.y),
-			Lattices.across().offset_at(from.y), Lattices.up().sidewalk_lanes())
+			Lattices.across().offset_at(from.y), Lattices.across().sidewalk_lanes())
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	t.add_child(viewport)

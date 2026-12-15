@@ -52,42 +52,42 @@ func run(t: TestRunner) -> void:
 func _close(t: TestRunner, actual: float, expected: float, epsilon: float, message: String) -> void:
 	t.close_to(actual, expected, message, epsilon)
 
-func _street(period: int) -> FakeStreetMap:
+func _street(corner: Vector2i) -> FakeStreetMap:
 	var map := FakeStreetMap.new()
-	map.lay_a_street(Vector2i(period, period + 6), 16, true)
+	map.lay_a_street(corner + Vector2i(0, 6), 16, true)
 	return map
 
 func _test_straight_on_runs_down_the_middle_of_her_sidewalk_for_ten_tiles(t: TestRunner) -> void:
-	var period := Lattices.up().period()
-	var map := _street(period)
-	var her := WorldMap.centre_of(Vector2i(period, period + 10))
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
+	var map := _street(corner)
+	var her := WorldMap.centre_of(Vector2i(corner.x, corner.y + 10))
 	var way := HerWay.straight_on(map, her, Vector2.DOWN)
-	var middle := float(period + 1) * Tuning.TILE_SIZE
+	var middle := float(corner.x + 1) * Tuning.TILE_SIZE
 	_close(t, way.start().x, middle, 0.01, "it runs down the middle of her two lanes, not along her tile")
 	_close(t, way.start().y, her.y, 0.01, "and starts level with her")
 	_close(t, way.length(), float(HerWay.LOOK_TILES * Tuning.TILE_SIZE), 0.01, "ten tiles long")
 	t.check(not way.is_the_routes(), "and it is not the route's line")
-	var other_lane := HerWay.straight_on(map, WorldMap.centre_of(Vector2i(period + 1, period + 10)), Vector2.UP)
+	var other_lane := HerWay.straight_on(map, WorldMap.centre_of(Vector2i(corner.x + 1, corner.y + 10)), Vector2.UP)
 	_close(t, other_lane.start().x, middle, 0.01, "from her other lane the same line, whichever way she faces")
 	_close(t, other_lane.direction_at(other_lane.start()).y, -1.0, 0.01, "running the way she faces")
 
 func _test_straight_on_stops_where_the_street_is_shut_or_ends(t: TestRunner) -> void:
-	var period := Lattices.up().period()
-	var map := _street(period)
-	var her := WorldMap.centre_of(Vector2i(period, period + 10))
-	map.close(Vector2i(period, period + 15))
-	map.close(Vector2i(period + 1, period + 15))
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
+	var map := _street(corner)
+	var her := WorldMap.centre_of(Vector2i(corner.x, corner.y + 10))
+	map.close(Vector2i(corner.x, corner.y + 15))
+	map.close(Vector2i(corner.x + 1, corner.y + 15))
 	_close(t, HerWay.straight_on(map, her, Vector2.DOWN).length(), 4.5 * Tuning.TILE_SIZE, 16.0,
 			"a closed tile ahead ends the way short of it")
-	var near_the_end := WorldMap.centre_of(Vector2i(period, period + 19))
-	_close(t, HerWay.straight_on(_street(period), near_the_end, Vector2.DOWN).length(),
+	var near_the_end := WorldMap.centre_of(Vector2i(corner.x, corner.y + 19))
+	_close(t, HerWay.straight_on(_street(corner), near_the_end, Vector2.DOWN).length(),
 			2.5 * Tuning.TILE_SIZE, 16.0, "so does the end of the street")
 
 func _test_straight_on_goes_through_a_junction_box_on_her_own_line(t: TestRunner) -> void:
-	var period := Lattices.up().period()
-	var map := _street(period)
-	map.lay_a_street(Vector2i(period, 2 * period), 14, true)
-	var in_the_box := WorldMap.centre_of(Vector2i(period + 1, 2 * period + 2))
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
+	var map := _street(corner)
+	map.lay_a_street(Vector2i(corner.x, 2 * corner.y), 14, true)
+	var in_the_box := WorldMap.centre_of(Vector2i(corner.x + 1, 2 * corner.y + 2))
 	var way := HerWay.straight_on(map, in_the_box, Vector2.DOWN)
 	_close(t, way.start().x, in_the_box.x, 0.01, "in a junction box, where no sidewalk is hers, her line is where she stands")
 	_close(t, way.length(), float(HerWay.LOOK_TILES * Tuning.TILE_SIZE), 0.01, "and runs on its ten tiles")
@@ -143,9 +143,9 @@ func _test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t: Test
 ## cosine under the one asked against her way's own ends it there, and a line that only changes side and goes on along
 ## the street, or keeps straight, leaves it whole.
 func _test_her_way_is_cut_where_the_routes_line_turns_off_it(t: TestRunner) -> void:
-	var period := Lattices.up().period()
-	var map := _street(period)
-	var her := WorldMap.centre_of(Vector2i(period, period + 6))
+	var corner := Lattices.game().box_origin(Vector2i.ONE)
+	var map := _street(corner)
+	var her := WorldMap.centre_of(Vector2i(corner.x, corner.y + 6))
 	var straight := HerWay.straight_on(map, her, Vector2.DOWN)
 	var turning := HerWay.new(PackedVector2Array([straight.start(), straight.start() + Vector2.DOWN * 96.0,
 			straight.start() + Vector2.DOWN * 96.0 + Vector2.RIGHT * 160.0]), true)

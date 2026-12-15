@@ -49,7 +49,7 @@ func _test_a_light_is_red_only_where_it_is_signalled_and_not_green(t: TestRunner
 			"red is the arm that is not green")
 
 func _test_the_main_road_does_not_give_way(t: TestRunner, map: CityMap) -> void:
-	var ordinary := _a_zebra(map)
+	var ordinary := StreetMap.a_zebra(map)
 	t.check(ordinary != Vector2.INF, "found a zebra off the main road")
 	if ordinary == Vector2.INF:
 		return
@@ -67,7 +67,7 @@ func _test_the_main_road_does_not_give_way(t: TestRunner, map: CityMap) -> void:
 	t.check(not GiveWay.owes_her_way(map, true, at, at), "the main road does not give way")
 
 func _test_the_zebra_she_waits_at(t: TestRunner, map: CityMap) -> void:
-	var zebra := _a_zebra(map)
+	var zebra := StreetMap.a_zebra(map)
 	if zebra == Vector2.INF:
 		return
 	var paint := floorf(zebra.x / TILE) * TILE
@@ -88,7 +88,7 @@ func _test_a_zebra_past_the_box(t: TestRunner, map: CityMap) -> void:
 	t.check(GiveWay.lies_past_the_box(300.0, 100.0, 1.0) and not GiveWay.lies_past_the_box(100.4, 100.0, 1.0),
 			"further than half a pixel past the box's near edge")
 	t.check(GiveWay.lies_past_the_box(100.0, 300.0, -1.0), "and the same going down the axis")
-	var lane_y := _lane_to_the_main_road(map)
+	var lane_y := StreetMap.lane_to_the_main_road(map)
 	if lane_y < 0:
 		return
 	var period := Lattices.up().period()
@@ -107,31 +107,6 @@ func _test_a_zebra_past_the_box(t: TestRunner, map: CityMap) -> void:
 			"waiting on the paint past the box is past it")
 	t.check(not GiveWay.waits_past_the_box(map, c, 1.0, cross, false, her - Vector2(5.0 * TILE, 0.0)),
 			"and not from the near side of the box")
-
-func _lane_to_the_main_road(map: CityMap) -> int:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) == Lattices.game().sidewalk() \
-				and map.tile_at(Vector2i(map.main_road_corridor() * Lattices.up().period() - 4, y)) \
-						== GameEnums.TileType.ROAD:
-			return y
-	return -1
-
-## The centre of the first `CROSSING` tile on an east-west carriageway lane at a junction off the
-## main road, or `INF`.
-func _a_zebra(map: CityMap) -> Vector2:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) < 0 or not Lattices.across().is_road(Lattices.across().offset_at(y)):
-			continue
-		for x in range(12, map.size_in_tiles().x - 16):
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.CROSSING:
-				continue
-			if map.tile_at(tile - Vector2i(5, 0)) != GameEnums.TileType.ROAD:
-				continue
-			if map.is_main_road(true, Lattices.up().index_at(x + 2)):
-				continue
-			return map.tile_to_world(tile)
-	return Vector2.INF
 
 ## **Each answer is of the street it means** on a lattice whose streets are seven tiles wide up the
 ## screen and six across it: the box a car comes to and its edges are those of the streets that cross

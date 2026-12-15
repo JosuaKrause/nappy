@@ -16,8 +16,8 @@ class NorthSouthStreet extends WorldMap:
 	func corridor_offsets(_tile: Vector2i) -> Vector2i:
 		return Vector2i(0, -1)
 
-## A map of streets six tiles wide with a two-tile sidewalk each side, east-west when `across` is
-## false and north-south when it is true, the corridor and pavement answers a city's streets give
+## A map of the lattice's streets side by side, east-west when `north_south` is false and north-south
+## when it is true, the corridor and pavement answers a city's streets give
 ## (`StreetLattice.offsets_at()`, `CityMap.pavement_inward()`) with no city generated.
 class SidewalkStreets extends WorldMap:
 	var _north_south := false
@@ -177,7 +177,7 @@ func _test_a_stood_point_is_stood_where_it_is(t: TestRunner) -> void:
 	for north_south: bool in [false, true]:
 		var map := SidewalkStreets.new(north_south)
 		var across := Vector2.RIGHT if north_south else Vector2.DOWN
-		for lane in Lattices.across().width():
+		for lane in Lattices.game().streets(north_south).width():
 			var tile := Vector2i(lane + 12, 20) if north_south else Vector2i(20, lane + 12)
 			for from_the_middle: float in [0.0, 5.0, -9.0]:
 				var built := map.tile_to_world(tile) + across * from_the_middle
@@ -198,7 +198,7 @@ func _test_a_stood_point_is_stood_where_it_is(t: TestRunner) -> void:
 			and BodyStance.of(WorldMap.open_ground(), roadblock, kerb, Vector2.RIGHT).center() \
 					.is_equal_approx(kerb),
 			"the roadblock stood at its kerb is stood where it is")
-	t.check(asked == 2 * Lattices.across().width() * 3 * rows.size() and moved == 0,
+	t.check(asked == (Lattices.up().width() + Lattices.across().width()) * 3 * rows.size() and moved == 0,
 			"a stood point is stood where it is: %d of %d moved" % [moved, asked])
 	# The four sidewalk lanes of a street each move to their band's middle, half a tile from where
 	# they were built: the guard that the sweep above is not asking points that never move.
@@ -213,7 +213,7 @@ func _test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t: TestRu
 	var differ := 0
 	for north_south: bool in [false, true]:
 		var map := SidewalkStreets.new(north_south)
-		for lane in Lattices.across().width():
+		for lane in Lattices.game().streets(north_south).width():
 			var tile := Vector2i(lane + 12, 20) if north_south else Vector2i(20, lane + 12)
 			var built := map.tile_to_world(tile)
 			for row in _rows_on_the_band_middle():
@@ -455,8 +455,8 @@ func _test_stationary_vehicles_face_their_street(t: TestRunner) -> void:
 ## is two pieces on either axis is the check beside the first two of this suite.
 func _test_a_crash_is_solid_only_where_its_cars_are(t: TestRunner) -> void:
 	var crash := Shipped.rows().by_id("car_accident")
-	var carriageway := (float(Lattices.across().width()) * 0.5 - Lattices.game().sidewalk()) * Tuning.TILE_SIZE
 	for vertical: bool in [false, true]:
+		var carriageway := Lattices.game().streets(not vertical).road_px() * 0.5
 		var map: WorldMap = EastWestStreet.new() if vertical else NorthSouthStreet.new()
 		var stance := BodyStance.of(map, crash, _AT, Vector2.RIGHT)
 		var street := "east-west" if vertical else "north-south"

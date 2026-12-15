@@ -43,7 +43,7 @@ func _test_ground_beyond_the_streets_is_told_its_view(t: TestRunner) -> void:
 	var corridor := _corridor()
 	var route_tile := _street(Vector3i(2, 2, 0)).tile_rect().get_center()
 	var beside_tile := _street(Vector3i(3, 2, 1)).tile_rect().get_center()
-	var block := Rect2i(Lattices.game().box_origin(Vector2i(6, 6)) + Vector2i.ONE * Lattices.up().width(),
+	var block := Rect2i(Lattices.game().block_rect(Vector2i(6, 6)).position,
 			Vector2i(2, 2))
 	t.check(corridor.view_of_ground(Rect2i(route_tile, Vector2i(2, 2)))
 			== PlacementView.View.ON_THE_ROUTE, "ground reaching a route street is on the route")

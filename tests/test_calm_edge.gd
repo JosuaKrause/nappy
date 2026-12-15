@@ -23,7 +23,7 @@ func _park_map() -> CityMap:
 
 ## Every tile of the lattice around the park, which of them touch it.
 func _touching_tiles(map: CityMap, edge: CalmEdge) -> Array[Vector2i]:
-	var around := Lattices.game().block_rect(BLOCK).grow(Lattices.up().width() + 2)
+	var around := Lattices.game().with_the_streets_round(Lattices.game().block_rect(BLOCK)).grow(2)
 	var found: Array[Vector2i] = []
 	for tile in map.rect_tiles(around):
 		if edge.touches(tile):

@@ -172,7 +172,7 @@ func _patrol_routes(seed_value: int, map: CityMap) -> Array[PackedVector2Array]:
 ## within a street's width, or `Vector2.INF`.
 func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
 	var across := along.orthogonal()
-	for k in range(1, Lattices.up().width() + 1):
+	for k in range(1, Lattices.game().widest_street() + 1):
 		for side: float in [1.0, -1.0]:
 			var point := at + across * side * float(k) * Tuning.TILE_SIZE
 			if map.in_bounds(map.world_to_tile(point)) \

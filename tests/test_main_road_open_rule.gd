@@ -20,8 +20,8 @@ func run(t: TestRunner) -> void:
 	t.check(on_the_road.obstructs(), "a roadblock closes the ground it stands on")
 	t.check(not rule.allows(on_the_road, Vector2i(left + 3, 20), NONE, NONE),
 			"a roadblock across the spine's carriageway is refused")
-	var beside := EventPlan.new(roadblock, map.tile_to_world(Vector2i(left + 3 + 10 * 14, 20)))
-	t.check(rule.allows(beside, Vector2i(left + 3 + 10 * 14, 20), NONE, NONE),
+	var beside := EventPlan.new(roadblock, map.tile_to_world(Vector2i(Lattices.up().start_of(SPINE + 10) + 3, 20)))
+	t.check(rule.allows(beside, Vector2i(Lattices.up().start_of(SPINE + 10) + 3, 20), NONE, NONE),
 			"the same roadblock on another street is allowed")
 	var nothing_to_close := EventPlan.new(Shipped.rows().by_id("pigeon_flock"),
 			map.tile_to_world(Vector2i(left + 3, 20)))

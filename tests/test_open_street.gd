@@ -31,7 +31,7 @@ func _way(place: float) -> HerWay:
 
 ## The row of the thing, six rows down her street from her first, and the world box its drawing fills there.
 func _thing_row() -> int:
-	return Lattices.up().period() + 12
+	return Lattices.across().period() + 12
 
 func _thing_at() -> Vector2:
 	return Vector2(float(Lattices.up().period()) * _tile + 16.0, float(_thing_row()) * _tile + 16.0)
@@ -83,18 +83,19 @@ func _test_the_thing_own_ground_and_what_lies_beyond_it_leave_the_street_open(t:
 			break
 	t.check(_is_open(beyond, 31.0, _own_box()), "a body on the row after the thing's row does not shut the street")
 	var behind := _street()
-	behind.seal(Vector2i(p + 5, p + 5))
+	behind.seal(Vector2i(p + 5, Lattices.across().period() + 5))
 	t.check(_is_open(behind, 0.0, _own_box()), "nor does one on a row before her own")
 
 ## **Only the tiles of the street straight on are asked**: a body in a junction box between her and the thing is another
 ## street's business.
 func _test_a_body_on_another_street_is_not_this_streets(t: TestRunner) -> void:
 	var p := Lattices.up().period()
+	var row := Lattices.across().period()
 	var map := _street()
-	map.seal(Vector2i(p + 3, p + 16))
-	var beyond := Vector2(float(p) * _tile + 16.0, float(p + 22) * _tile + 16.0)
-	var way := HerWay.new(PackedVector2Array([Vector2(float(p + 1) * _tile, float(p + 6) * _tile),
-			Vector2(float(p + 1) * _tile, float(p + 16) * _tile)]))
+	map.seal(Vector2i(p + 3, row + 16))
+	var beyond := Vector2(float(p) * _tile + 16.0, float(row + 22) * _tile + 16.0)
+	var way := HerWay.new(PackedVector2Array([Vector2(float(p + 1) * _tile, float(row + 6) * _tile),
+			Vector2(float(p + 1) * _tile, float(row + 16) * _tile)]))
 	var own := Rect2(beyond - Vector2(16.0, 16.0), Vector2(_tile, _tile))
 	t.check(OpenStreet.new(map, _ShutsEverything.new(map)).is_open_through(way, beyond, own),
 			"a body in the junction box between her and the thing does not shut the street")

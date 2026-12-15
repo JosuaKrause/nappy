@@ -92,11 +92,7 @@ func _at_home() -> void:
 	_player.global_position = _map.home_world_position()
 
 func _away_from_home() -> void:
-	_player.global_position = _map.tile_to_world(
-		Vector2i(map_edge_tile(), map_edge_tile()))
-
-func map_edge_tile() -> int:
-	return Lattices.up().width() / 2
+	_player.global_position = _map.tile_to_world(Lattices.game().box_rect(Vector2i.ZERO).get_center())
 
 # ------------------------------------------------------------------- phases ---
 

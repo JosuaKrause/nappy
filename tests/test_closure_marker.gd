@@ -131,7 +131,7 @@ func _test_a_crane_tower_fits_its_block(t: TestRunner) -> void:
 		t.check(tower.has_area() and tower.size.x <= strip,
 				"the tower (%.0fpx wide) is no wider than the strip of lots behind it (%.0fpx)"
 				% [tower.size.x, strip])
-		var block_top := -float(Lattices.up().width() * Tuning.TILE_SIZE) * 0.5 \
+		var block_top := -Lattices.across().width_px() * 0.5 \
 				- float(Lattices.game().block() * Tuning.TILE_SIZE)
 		t.check(tower.position.y >= block_top,
 				"the tower's top (%.0f) stays inside the block north of the street (%.0f)"

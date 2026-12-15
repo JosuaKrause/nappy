@@ -112,7 +112,7 @@ func _test_the_row_stops_her_and_the_pavement_does_not(t: TestRunner) -> void:
 	var heading := Vector2.DOWN if vertical else Vector2.RIGHT
 	var along: float = row.along
 	var run := RUN_UP * 2.0
-	var band_px := float(Lattices.up().width() - Lattices.game().sidewalk() * 2) * Tuning.TILE_SIZE
+	var band_px := Lattices.game().streets(vertical).road_px()
 	var margin := (band_px - float(across.size() - 1) * CityMap.BOLLARD_SPACING) * 0.5
 	var band_start := float(across[0]) - margin
 	var on_pavement := band_start - float(Tuning.TILE_SIZE)

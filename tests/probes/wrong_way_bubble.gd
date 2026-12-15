@@ -219,7 +219,7 @@ func _follow_every_arrow(day: _Day, counts: Dictionary) -> void:
 	way.begin_walk(route)
 	var soft := map.soft_sealed_tiles()
 	var from := Rect2i(Vector2i.ZERO, map.size_in_tiles())
-	var reach := FOLLOW_BLOCKS * Lattices.up().period()
+	var reach := FOLLOW_BLOCKS * roundi(Lattices.game().longest_period_px() / Tuning.TILE_SIZE)
 	for tile in map.rect_tiles(from):
 		var steps := way.steps_from(tile)
 		if steps <= 0 or steps > reach or not map.is_walkable(tile) or soft.has(tile) or map.is_closed(tile):

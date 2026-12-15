@@ -19,6 +19,44 @@ static func up() -> StreetSection:
 static func across() -> StreetSection:
 	return game().across()
 
+## The tiles of a map of the game's streets with `blocks` blocks along each axis and a street on every side of
+## each: a hand-drawn lattice of a few junction boxes, where the game's own map has `Tuning.CITY_BLOCKS`.
+static func map_of(blocks: Vector2i) -> Vector2i:
+	return Vector2i(up().end_of(blocks.x), across().end_of(blocks.y))
+
+## The tiles of `junction`'s box in the row that touches the street leaving it toward `step`: as many as that street is
+## wide.
+static func box_edge(junction: Vector2i, step: Vector2i) -> Array[Vector2i]:
+	var box := game().box_rect(junction)
+	var unit := Vector2i(signi(step.x), signi(step.y))
+	var tiles: Array[Vector2i] = []
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			if not box.has_point(Vector2i(x, y) + unit):
+				tiles.append(Vector2i(x, y))
+	return tiles
+
+## The paving of the precinct `span` (`CityMap.precinct_stretches()`: its direction, its street and its first and last
+## block), from the box before its first block to the box past its last, as wide as its street.
+static func precinct_paving(span: Vector4i) -> Rect2i:
+	var vertical := span.x == 1
+	var street := game().streets(vertical)
+	var crossing := game().cross_streets(vertical)
+	var from := crossing.end_of(span.z)
+	var length := crossing.start_of(span.w + 1) - from
+	return Rect2i(street.start_of(span.y), from, street.width(), length) if vertical \
+			else Rect2i(from, street.start_of(span.y), length, street.width())
+
+## Lays a street of `map`'s lattice on it, sidewalk, road and sidewalk across, `length` tiles long from `from` and
+## running up the screen where `vertical`, across it where not: the ground of a hand-drawn map that is not laid by
+## `StreetLayout`.
+static func lay_a_street(map: CityMap, from: Vector2i, length: int, vertical: bool) -> void:
+	var street := map.lattice().streets(vertical)
+	for offset in street.width():
+		map.fill_rect(Rect2i(from + Vector2i(offset, 0), Vector2i(1, length)) if vertical
+				else Rect2i(from + Vector2i(0, offset), Vector2i(length, 1)),
+				GameEnums.TileType.ROAD if street.is_road(offset) else GameEnums.TileType.SIDEWALK)
+
 ## The wider of the game's two roads, in px: what a horn has to leave her time to cross whichever street
 ## the car is on.
 static func widest_road_px() -> float:

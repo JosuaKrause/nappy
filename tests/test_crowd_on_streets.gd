@@ -68,8 +68,8 @@ func _test_the_day_puts_the_lights_back_to_the_top_of_their_cycle(t: TestRunner)
 ## The box of the junction where vertical corridor `across` meets horizontal corridor `along`, in
 ## world pixels.
 func _box_of(across: int, along: int) -> Rect2:
-	var side := float(Lattices.up().width() * Tuning.TILE_SIZE)
-	return Rect2(Vector2(across, along) * float(Lattices.up().period() * Tuning.TILE_SIZE), Vector2(side, side))
+	var box := Lattices.game().box_rect(Vector2i(across, along))
+	return Rect2(Vector2(box.position) * Tuning.TILE_SIZE, Vector2(box.size) * Tuning.TILE_SIZE)
 
 ## Two cars on crossing streets come to one box that no light decides, one of them well ahead of the
 ## other (the near one at the box a hundred pixels off, the far one nearly two hundred). Right of way
@@ -86,7 +86,7 @@ func _test_the_nearest_car_takes_an_unsignalled_box_first(t: TestRunner) -> void
 	var near := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.up(), 1.0),
 			box.position.y - 100.0 - 14.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var far := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.across(), 1.0),
-			box.position.x - 190.0 - 26.0, 1.0, false, Lattices.up().sidewalk_lanes(), cruise)
+			box.position.x - 190.0 - 26.0, 1.0, false, Lattices.across().sidewalk_lanes(), cruise)
 	t.check(far.distance_to_junction() - near.distance_to_junction() > Crowd.CAR_JUNCTION_TIE,
 			"one car is clearly nearer the box than the other")
 	var near_slowest := INF

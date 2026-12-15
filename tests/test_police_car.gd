@@ -595,20 +595,21 @@ func _test_the_raids_car_never_reverses_onto_her(t: TestRunner) -> void:
 ## `turns_onto_her` removed from the check.
 func _test_a_sent_patrol_refused_its_turn_stands_in_the_box_and_goes_on(t: TestRunner) -> void:
 	var tile := float(Tuning.TILE_SIZE)
-	var period := Lattices.up().period()
-	var map := CityMap.new(Lattices.game(), Vector2i.ONE * (2 * Lattices.game().block() + 3 * Lattices.up().width()))
+	var map := CityMap.new(Lattices.game(), Lattices.map_of(Vector2i.ONE * 2))
 	map.index_posts()
 	StreetLayout.lay(map)
 	var closed := {}
+	var middle_box := Lattices.game().box_rect(Vector2i.ONE)
+	for lane: int in Lattices.across().road_lanes():
+		closed[Vector2i(middle_box.end.x + 2, middle_box.position.y + lane)] = true
 	for lane: int in Lattices.up().road_lanes():
-		closed[Vector2i(period + Lattices.up().width() + 2, period + lane)] = true
-		closed[Vector2i(period + lane, Lattices.across().width() + 2)] = true
+		closed[Vector2i(middle_box.position.x + lane, Lattices.across().width() + 2)] = true
 	map.close_streets([FakeClosure.over_set(closed)] as Array[RoadClosure])
 	var way_on := WayOn.new(map, Navigator.new(map), ThroughRoads.over(map, Mover.vehicle()))
 	var east := CrowdLanes.lane_centre(Lattices.across(), 1, CrowdLanes.road_lane(Lattices.across(), 1.0))
 	var south := CrowdLanes.lane_centre(Lattices.up(), 1, CrowdLanes.road_lane(Lattices.up(), 1.0))
 	var route := PackedVector2Array([Vector2(7.0 * tile, east), Vector2(10.0 * tile, east)])
-	var box := Rect2(Vector2.ONE * period * tile, Vector2.ONE * Lattices.across().width() * tile)
+	var box := map.tile_rect_to_world(middle_box)
 	var where := WhereSheIs.nowhere()
 	var car := _car(t, _patrol(), route, map, where)
 	car.go_on_by(way_on)
@@ -709,7 +710,7 @@ func _test_a_car_leaving_turns_away_and_never_vanishes_beside_her(t: TestRunner)
 ## never strikes her there, and drives over once she has crossed.
 func _test_it_gives_way_at_a_zebra_she_waits_at(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
-	var zebra := _a_zebra(map)
+	var zebra := StreetMap.a_zebra(map)
 	t.check(zebra != Vector2.INF, "found a zebra on an east-west carriageway off the main road")
 	if zebra == Vector2.INF:
 		return
@@ -736,34 +737,11 @@ func _test_it_gives_way_at_a_zebra_she_waits_at(t: TestRunner) -> void:
 	player.free()
 	car.free()
 
-## The centre of the first `CROSSING` tile on an east-west carriageway lane, at a junction off the
-## main road, on `map`, or `INF`.
-func _a_zebra(map: CityMap) -> Vector2:
-	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) < 0 or not Lattices.across().is_road(Lattices.across().offset_at(y)):
-			continue
-		for x in range(12, map.size_in_tiles().x - 16):
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.CROSSING:
-				continue
-			if map.tile_at(tile - Vector2i(5, 0)) != GameEnums.TileType.ROAD:
-				continue
-			if map.is_main_road(true, Lattices.up().index_at(x + 2)):
-				continue
-			return map.tile_to_world(tile)
-	return Vector2.INF
-
 ## Driving east at the main road, it stops short of the junction on a red light and goes on green.
 func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
 	var signals := TrafficSignals.new(map)
-	var lane_y := -1
-	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) == Lattices.game().sidewalk() \
-				and map.tile_at(Vector2i(map.main_road_corridor() * Lattices.up().period() - 4, y)) \
-						== GameEnums.TileType.ROAD:
-			lane_y = y
-			break
+	var lane_y := StreetMap.lane_to_the_main_road(map)
 	t.check(lane_y >= 0, "found an east-west lane coming to the main road")
 	if lane_y < 0:
 		return
@@ -803,13 +781,7 @@ func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
 ## further than the zebra's own 200px sight circle reaches from the box's entry line.
 func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 	var map: CityMap = StreetMap.full()
-	var lane_y := -1
-	for y in range(1, map.size_in_tiles().y - 1):
-		if Lattices.across().offset_at(y) == Lattices.game().sidewalk() \
-				and map.tile_at(Vector2i(map.main_road_corridor() * Lattices.up().period() - 4, y)) \
-						== GameEnums.TileType.ROAD:
-			lane_y = y
-			break
+	var lane_y := StreetMap.lane_to_the_main_road(map)
 	t.check(lane_y >= 0, "found an east-west lane coming to the main road")
 	if lane_y < 0:
 		return

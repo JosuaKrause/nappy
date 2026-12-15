@@ -179,10 +179,11 @@ func _bodies(city: City, seed_value: int) -> void:
 			var open_sides := 0
 			for side in 2:
 				var open := false
-				for k in Lattices.up().width():
+				var width := Lattices.game().streets(not segment.horizontal).width()
+				for k in width:
 					var tile := Vector2i(rect.position.x + k, centre.y) if not segment.horizontal \
 							else Vector2i(centre.x, rect.position.y + k)
-					var near_side := k < Lattices.up().width() / 2
+					var near_side := k < width / 2
 					if near_side != (side == 0):
 						continue
 					if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not on.has(tile):

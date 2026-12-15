@@ -99,7 +99,7 @@ func run(t: TestRunner) -> void:
 				if on == null or on.key() != segment.key():
 					continue
 				var other := segment.b if bool(mouth[1]) else segment.a
-				var other_box := Rect2i(other * Lattices.up().period(), Vector2i.ONE * Lattices.across().width())
+				var other_box := Lattices.game().box_rect(other)
 				if _gap(box, tile) > _gap(other_box, tile):
 					continue
 				bodies += 1

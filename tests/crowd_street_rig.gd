@@ -28,13 +28,16 @@ func _run_is_ordinary_street(map: CityMap, corridor: int, start: int, length: in
 	return true
 
 ## An agent on one lane of one corridor of `crowd`'s map, walking or driving at a given along position, added to the
-## day's (emptied) crowd so `Crowd.step()` moves it exactly as it moves anybody.
+## day's (emptied) crowd so `Crowd.step()` moves it exactly as it moves anybody. `offsets` are the lanes a walker
+## keeps to, the sidewalks of the street it is on where none are given.
 func place_on(crowd: Crowd, map: CityMap, kind: CrowdAgent.Kind, corridor: int, lane: int,
 		along: float, direction: float, vertical := true,
-		offsets: Array[int] = Lattices.up().sidewalk_lanes(), speed := -1.0,
+		offsets: Array[int] = [], speed := -1.0,
 		seed_value := 1) -> CrowdAgent:
-	var centre := CrowdLanes.lane_centre(Lattices.up(), corridor, lane) if kind == CrowdAgent.Kind.CAR \
-			else CrowdLanes.walker_lane_centre(Lattices.up(), corridor, lane, offsets)
+	var street := Lattices.game().streets(vertical)
+	var centre := CrowdLanes.lane_centre(street, corridor, lane) if kind == CrowdAgent.Kind.CAR \
+			else CrowdLanes.walker_lane_centre(street, corridor, lane,
+					street.sidewalk_lanes() if offsets.is_empty() else offsets)
 	var at := Vector2(centre, along) if vertical else Vector2(along, centre)
 	var heading := Vector2(0.0, direction) if vertical else Vector2(direction, 0.0)
 	# The same entry the game gives a pinned actor in a task scene (`SceneRecipeRuntime`): the
@@ -49,7 +52,7 @@ func place_on(crowd: Crowd, map: CityMap, kind: CrowdAgent.Kind, corridor: int, 
 ## `place_on()` on a built city's crowd, for the suites that still build the city around theirs.
 func agent_on(city: City, map: CityMap, kind: CrowdAgent.Kind, corridor: int, lane: int,
 		along: float, direction: float, vertical := true,
-		offsets: Array[int] = Lattices.up().sidewalk_lanes(), speed := -1.0,
+		offsets: Array[int] = [], speed := -1.0,
 		seed_value := 1) -> CrowdAgent:
 	return place_on(RunCity.crowd(city), map, kind, corridor, lane, along, direction, vertical, offsets,
 			speed, seed_value)

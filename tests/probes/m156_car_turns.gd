@@ -160,8 +160,9 @@ static func _is_a_sidewalk_placement(body: Dictionary) -> bool:
 	var across_y := Lattices.across().offset_at(tile.y)
 	if across_x >= 0 and across_y >= 0:
 		return false
-	var offset := across_x if across_x >= 0 else across_y
-	return offset >= 0 and not Lattices.up().is_road(offset)
+	if across_x >= 0:
+		return not Lattices.up().is_road(across_x)
+	return across_y >= 0 and not Lattices.across().is_road(across_y)
 
 ## Chebyshev distance in tiles from a tile to the nearest tile of a body, or -1 for a body with no
 ## recorded ground at all.

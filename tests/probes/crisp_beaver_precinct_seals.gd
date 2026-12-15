@@ -112,7 +112,7 @@ func _open_lanes(segment: StreetNetwork.Segment, along: int, footprint: Dictiona
 		soft_tiles: Dictionary) -> Array[int]:
 	var rect := segment.tile_rect()
 	var open: Array[int] = []
-	for lane in Lattices.up().width():
+	for lane in Lattices.game().streets(not segment.horizontal).width():
 		var clear := true
 		for step in range(-STRETCH, STRETCH + 1):
 			var tile := Vector2i(along + step, rect.position.y + lane) if segment.horizontal \

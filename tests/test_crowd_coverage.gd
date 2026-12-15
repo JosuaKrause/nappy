@@ -355,9 +355,9 @@ static func _spans_the_map(crowd: Crowd, map: CityMap) -> bool:
 	for agent in crowd.agents():
 		lo = lo.min(agent.global_position)
 		hi = hi.max(agent.global_position)
-	var block := float(Lattices.up().period() * Tuning.TILE_SIZE)
-	return lo.x < block and lo.y < block and hi.x > map.world_size().x - block \
-			and hi.y > map.world_size().y - block
+	var block := Vector2(Lattices.up().period_px(), Lattices.across().period_px())
+	return lo.x < block.x and lo.y < block.y and hi.x > map.world_size().x - block.x \
+			and hi.y > map.world_size().y - block.y
 
 ## How far from `at` a body of a field centred there may legitimately be: the field's half extent
 ## there (`CrowdField.half_extent()`), plus the depth of the band bodies enter through, plus a tile

@@ -200,14 +200,15 @@ func _overlaps(rects: Array[Rect2i]) -> bool:
 ## `StreetSection.period()` and `StreetLattice.block_rect()` written out a second time, and would only ever go
 ## red because somebody resized the city on purpose.
 func _test_layout_maths(t: TestRunner) -> void:
-	var period := Lattices.up().period()
-	t.check(Lattices.up().offset_at(0) == 0, "the map starts with a street corridor")
-	t.check(Lattices.up().offset_at(Lattices.up().width()) == -1,
-			"the first block starts where the corridor ends")
-	t.check(Lattices.up().offset_at(period) == 0, "corridors repeat every period")
+	for street: StreetSection in [Lattices.up(), Lattices.across()]:
+		t.check(street.offset_at(0) == 0, "the map starts with a street corridor")
+		t.check(street.offset_at(street.width()) == -1,
+				"the first block starts where the corridor ends")
+		t.check(street.offset_at(street.period()) == 0, "corridors repeat every period")
 
 	var lot := Lattices.game().block_rect(Vector2i.ZERO)
-	t.check(lot.position == Vector2i.ONE * Lattices.up().width(), "block 0 sits past the first street")
+	t.check(lot.position == Vector2i(Lattices.up().width(), Lattices.across().width()),
+			"block 0 sits past the first street on each side")
 
 # --------------------------------------------------------------- guarantees ---
 
@@ -328,14 +329,7 @@ func _test_a_precincts_own_ground_is_never_built_over(t: TestRunner) -> void:
 		precincts_found += map.precinct_stretches().size()
 		big_buildings_found += map.big_building_pairs().size()
 		for span in map.precinct_stretches():
-			var vertical := span.x == 1
-			var lo := span.z * Lattices.up().period() + Lattices.up().width()
-			var hi := (span.w + 1) * Lattices.up().period()
-			var band := span.y * Lattices.across().period()
-			var rect := Rect2i(Vector2i(band, lo), Vector2i(Lattices.up().width(), hi - lo)) \
-					if vertical \
-					else Rect2i(Vector2i(lo, band), Vector2i(hi - lo, Lattices.across().width()))
-			for tile in map.rect_tiles(rect):
+			for tile in map.rect_tiles(Lattices.precinct_paving(span)):
 				t.check(map.is_walkable(tile),
 						"seed %d: %s in precinct %s is walkable" % [seed_value, tile, span])
 	t.check(precincts_found > 0,
@@ -557,10 +551,10 @@ func _test_a_calm_zone_is_a_route_rather_than_a_lap(t: TestRunner) -> void:
 	var zone_blocks := Tuning.CALM_ZONE_BLOCKS * Tuning.CALM_ZONE_BLOCKS
 	var fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(zone_blocks)
 	var block_fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(1)
-	var zone_px := (Tuning.CALM_ZONE_BLOCKS * Lattices.game().block()
-			+ (Tuning.CALM_ZONE_BLOCKS - 1) * Lattices.up().width()) * Tuning.TILE_SIZE
+	var zone := (Tuning.CALM_ZONE_BLOCKS * Lattices.game().block() * Vector2i.ONE
+			+ (Tuning.CALM_ZONE_BLOCKS - 1) * Lattices.game().box_size()) * Tuning.TILE_SIZE
 	var block_px := Lattices.game().block() * Tuning.TILE_SIZE
-	var zone_cross := sqrt(2.0) * zone_px / Tuning.WALK_SPEED
+	var zone_cross := Vector2(zone).length() / Tuning.WALK_SPEED
 	var block_cross := sqrt(2.0) * block_px / Tuning.WALK_SPEED
 	t.check(zone_cross > fill * 0.25,
 			"crossing a calm zone (%.1fs) is a quarter of a full meter (%.1fs) or better"
@@ -586,10 +580,11 @@ func _test_a_calm_zone_is_a_route_rather_than_a_lap(t: TestRunner) -> void:
 	# above, a rectangle has stopped being a calm area of its own and become either the obvious
 	# choice or the one nobody walks to.
 	var strip_fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(Tuning.CALM_ZONE_BLOCKS)
-	var strip_laps := strip_fill / (zone_px / Tuning.WALK_SPEED)
-	t.check(strip_laps > 1.0 and strip_laps < maxf(block_laps, zone_laps) * 1.5,
-			"a 2x1 calm zone costs about what the other two do per traverse of itself "
-			+ "(%.1f laps, against %.1f and %.1f)" % [strip_laps, block_laps, zone_laps])
+	for long_side: int in [zone.x, zone.y]:
+		var strip_laps := strip_fill / (float(long_side) / Tuning.WALK_SPEED)
+		t.check(strip_laps > 1.0 and strip_laps < maxf(block_laps, zone_laps) * 1.5,
+				"a 2x1 calm zone costs about what the other two do per traverse of itself "
+				+ "(%.1f laps, against %.1f and %.1f)" % [strip_laps, block_laps, zone_laps])
 
 ## The street lattice is never cut by generation, so closing any one street segment must
 ## still leave a way to a park. This is the property that lets Act IV drop barricades
@@ -627,16 +622,12 @@ func _test_no_single_street_closure_isolates_the_parks(t: TestRunner) -> void:
 ## barricade or a roadblock would close.
 func _street_segments(map: CityMap) -> Array[Rect2i]:
 	var segments: Array[Rect2i] = []
-	var period := Lattices.up().period()
-	var width := Lattices.up().width()
-	for corridor in Tuning.CITY_BLOCKS.x + 1:
-		for row in Tuning.CITY_BLOCKS.y:
-			var block_y := Lattices.game().block_rect(Vector2i(0, row)).position.y
-			segments.append(Rect2i(corridor * period, block_y, width, Lattices.game().block()))
-	for corridor in Tuning.CITY_BLOCKS.y + 1:
-		for column in Tuning.CITY_BLOCKS.x:
-			var block_x := Lattices.game().block_rect(Vector2i(column, 0)).position.x
-			segments.append(Rect2i(block_x, corridor * period, Lattices.game().block(), width))
+	for row in Tuning.CITY_BLOCKS.y + 1:
+		for column in Tuning.CITY_BLOCKS.x + 1:
+			if row < Tuning.CITY_BLOCKS.y:
+				segments.append(Lattices.game().street_rect(Vector2i(column, row), false))
+			if column < Tuning.CITY_BLOCKS.x:
+				segments.append(Lattices.game().street_rect(Vector2i(column, row), true))
 	return segments
 
 ## The streets `map` walled at one end, read off the ground the city says was built over
@@ -885,8 +876,8 @@ func _test_a_big_building_joins_two_blocks(t: TestRunner) -> void:
 			# Every junction round the pair is still a crossroads: what was removed is the road
 			# between two of them and not the grid around it.
 			for corner in map.rect_tiles(Rect2i(pair.position, pair.size + Vector2i.ONE)):
-				var junction: Vector2i = Lattices.game().box_origin(corner)
-				t.check(map.is_street(junction + Vector2i.ONE * (Lattices.up().width() / 2)),
+				var junction: Vector2i = Lattices.game().box_rect(corner).get_center()
+				t.check(map.is_street(junction),
 						"seed %d: the junction at %s is still a junction" % [_seed(i), corner])
 
 ## M53: **the lattice draws a full crossroads wherever two corridors cross, whether or not the
@@ -932,14 +923,7 @@ func _test_nothing_goes_into_a_precinct(t: TestRunner) -> void:
 		t.check(not map.precinct_stretches().is_empty(),
 				"seed %d: a city has at least one precinct" % _seed(i))
 		for span in map.precinct_stretches():
-			var vertical := span.x == 1
-			var lo := span.z * Lattices.up().period() + Lattices.up().width()
-			var hi := (span.w + 1) * Lattices.up().period()
-			var band := span.y * Lattices.across().period()
-			var rect := Rect2i(Vector2i(band, lo), Vector2i(Lattices.up().width(), hi - lo)) \
-					if vertical \
-					else Rect2i(Vector2i(lo, band), Vector2i(hi - lo, Lattices.across().width()))
-			for tile in map.rect_tiles(rect):
+			for tile in map.rect_tiles(Lattices.precinct_paving(span)):
 				var type := map.tile_at(tile)
 				t.check(type != GameEnums.TileType.ROAD and type != GameEnums.TileType.CROSSING,
 						"seed %d: %s in precinct %s has no carriageway on it (found %s)"
@@ -961,27 +945,28 @@ func _test_nothing_goes_into_a_precinct(t: TestRunner) -> void:
 ## is still there.
 func _test_a_precincts_end_is_a_t_junction(t: TestRunner) -> void:
 	var seeds := 25
-	var road_band := Lattices.up().width() - Lattices.game().sidewalk() * 2
+	var sidewalk := Lattices.game().sidewalk()
 	for i in seeds:
 		var map := _map(i)
 		for span in map.precinct_stretches():
 			var vertical := span.x == 1
-			var across_lo := span.y * Lattices.across().period() + Lattices.game().sidewalk()
+			var street := Lattices.game().streets(vertical)
+			var crossing := Lattices.game().cross_streets(vertical)
+			var across_lo := street.start_of(span.y) + street.road_start()
 			var ends := [
-				{"box": span.z * Lattices.up().period(),
-						"spur": Lattices.up().width() - Lattices.game().sidewalk()},
-				{"box": (span.w + 1) * Lattices.up().period(), "spur": 0},
+				{"box": crossing.start_of(span.z), "spur": crossing.road_end()},
+				{"box": crossing.start_of(span.w + 1), "spur": 0},
 			]
 			for end: Dictionary in ends:
 				var box_start: int = end["box"]
 				var spur := _along_across_rect(vertical, box_start + int(end["spur"]),
-						Lattices.game().sidewalk(), across_lo, road_band)
+						sidewalk, across_lo, street.road())
 				for tile in map.rect_tiles(spur):
 					t.check(map.tile_at(tile) != GameEnums.TileType.CROSSING,
 							"seed %d: %s at span %s's box loses its arm into the precinct"
 							% [_seed(i), tile, span])
-				var centre := _along_across_rect(vertical, box_start + Lattices.game().sidewalk(),
-						road_band, across_lo, road_band)
+				var centre := _along_across_rect(vertical, box_start + crossing.road_start(),
+						crossing.road(), across_lo, street.road())
 				var centre_tiles := map.rect_tiles(centre)
 				if not map.is_street(centre_tiles[0]):
 					continue
@@ -1007,13 +992,15 @@ func _test_bollards_stand_where_the_paving_begins(t: TestRunner) -> void:
 		for span in map.precinct_stretches():
 			var vertical := span.x == 1
 			var corridor: int = span.y
-			var lo := span.z * Lattices.up().period() + Lattices.up().width() - Lattices.game().sidewalk()
-			var hi := (span.w + 1) * Lattices.up().period() + Lattices.game().sidewalk()
+			var street := Lattices.game().streets(vertical)
+			var crossing := Lattices.game().cross_streets(vertical)
+			var lo := crossing.start_of(span.z) + crossing.road_end()
+			var hi := crossing.start_of(span.w + 1) + crossing.road_start()
 			var rows := {}
 			for at in positions:
 				var tile := map.world_to_tile(at)
 				var across: int = tile.x if vertical else tile.y
-				if Lattices.up().index_at(across) != corridor:
+				if street.index_at(across) != corridor:
 					continue
 				var along: int = tile.y if vertical else tile.x
 				if along != lo and along != hi - 1:
@@ -1021,9 +1008,7 @@ func _test_bollards_stand_where_the_paving_begins(t: TestRunner) -> void:
 				rows[along] = true
 				t.check(map.street_kind_at(vertical, tile) == GameEnums.StreetKind.PEDESTRIAN,
 						"seed %d: a bollard in span %s stands on paving" % [_seed(i), span])
-				var offset := Lattices.up().offset_at(across)
-				t.check(offset >= Lattices.game().sidewalk()
-						and offset < Lattices.up().width() - Lattices.game().sidewalk(),
+				t.check(street.is_road(street.offset_at(across)),
 						"seed %d: a bollard in span %s stands on the carriageway, not the pavement"
 						% [_seed(i), span])
 				var step := 1 if along == hi - 1 else -1
@@ -1125,17 +1110,11 @@ func _test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t: Te
 					and (marked_junctions.has(segment.a) or marked_junctions.has(segment.b)):
 				blockers_beside += 1
 		for span in map.precinct_stretches():
-			var vertical := span.x == 1
-			var lo := span.z * Lattices.up().period() + Lattices.up().width()
-			var hi := (span.w + 1) * Lattices.up().period()
-			var band := span.y * Lattices.across().period()
-			var paving := Rect2i(Vector2i(band, lo), Vector2i(Lattices.up().width(), hi - lo)) \
-					if vertical \
-					else Rect2i(Vector2i(lo, band), Vector2i(hi - lo, Lattices.across().width()))
+			var paving := Lattices.precinct_paving(span)
 			for kept in ground.paving_kept_off():
 				t.check(not kept.intersects(paving),
 						"seed %d: precinct %s paves nothing the tutorial keeps (%s)" % [_seed(i), span, kept])
-				if kept.grow(Lattices.up().width()).intersects(paving):
+				if Lattices.game().with_the_streets_round(kept).intersects(paving):
 					precincts_beside += 1
 	t.check(blockers_beside > 0 and precincts_beside > 0,
 			("the sweep met hard-blocked streets (%d) and precinct paving (%d) beside the ground " +
