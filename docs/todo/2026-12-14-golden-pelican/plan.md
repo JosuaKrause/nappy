@@ -20,13 +20,14 @@ as the lattice's bands, lanes and turns of any width, what spans a street placed
 horn timed from the car's nose.
 
 **Changed after the signature, by the fixer of the pull request's review**, so signed by neither
-planner and criticized by neither, each open to the player's overturn: the shift of a parked
-vehicle out of a junction box and its readers (4.2), which replaced the signed rule that offered
-such a vehicle no tile near a box; the hard seal's wreck row (5.2); the repair van's work site
+planner and criticized by neither, each open to the player's overturn: a parked vehicle on the
+tile beside a junction stands where it is placed, as today (4.2), in place of the signed rule that
+offered it no tile near a box (a shift of its body out of the box, put in its place first, was
+taken back); the hard seal's wreck row (5.2); the repair van's work site
 wholly on the sidewalk (5.2, the player's later word); the turn's least radius taken from the
 lattice (3.4); and the note on the city's new scale above. The review also had the rounding of
 the road (section 2) and the costs of the backing truck's question (section 11) stated, which
-change no decision, and the corner put to the player as a second question (4.2, section 11). The plan as both planners signed it is
+change no decision. The plan as both planners signed it is
 `docs/evidence/golden-pelican-plans-2026-12-15/joint-plan.md`.
 
 Words: a **street running across** runs east to west on the screen, a **street running up** north
@@ -65,7 +66,7 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 | "if it's blocking it should actually block" | Section 5: under 28 left on both sides, by footprint, held by a suite |
 | "the van should be placed in the middle ... unless curbside van is large enough" | At the curb where that shuts the sidewalk, else centered; plan Q's 8 px is gone |
 | "the car crash single pedestrian lane on each side is fine" | The crash keeps one lane a walker wide on each sidewalk |
-| Placement and blocked paths stay; noise after the sizes | No placement rule changes: every row is offered and chooses the tiles it does today, and where a body stands on its tile changes across its sidewalk by the row above. A parked vehicle beside a junction, which no answer keeps on every tile it has today, is put to the player (parked-van-at-a-corner, 4.2). No noise number moves; section 7 lists what the noise pass will touch |
+| Placement and blocked paths stay; noise after the sizes | No placement rule changes: every row is offered and chooses the tiles it does today, and where a body stands on its tile changes across its sidewalk by the row above. A parked vehicle on the tile beside a junction stands where it is placed, its end in the junction's corner (4.2). No noise number moves; section 7 lists what the noise pass will touch |
 | Nothing with vehicles is judged before the sizes are right | The order puts the sizes before every vehicle scene |
 
 ## 3. Decisions: the city and the traffic
@@ -243,56 +244,27 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 - **The role** (`EventScheduler.role_for()`, decided before any tile) is worked out from the row for
   both directions by the function that places the body, and `validate()` refuses a row whose two
   answers differ.
-- **A parked vehicle beside a junction: a question for the player, parked-van-at-a-corner (section
-  11), and step I builds no answer to it until they give one.** At real size a parked vehicle
-  centered on the sidewalk tile beside a junction box reaches into the box (the delivery truck 27 px
-  on a street running across and 12 px on one running up, the repair van 28.6 and 12.7). The
-  signed answer, offering it no tile that near, changes where things are placed, against "the
-  overall placement logic will still stay the same" (inbox #2336 in amber-lemur). The fixer's
-  pick, below, keeps every row's offer and today's tile, and moves its body along its sidewalk
-  away from the box by exactly what it would reach in, so its end meets the box's edge, on the
-  sidewalk of the block it was placed beside (256 long; the longest parked vehicle is 89.3). It
-  still changes a few choices (the evidence below), so it is the player's to take.
-  - **Two named answers on the plan, so no reader picks one by accident.** The shift needs only
-    the lattice, so it is added where a plan's own reading of its body is made
-    (`BodyStance.stands_without_a_map()`, which `EventPlan.body_at()` and `BodyStance.of()` both
-    start from): `body_at()` answers **where the body and its field stand, shifted**, and one new
-    answer, `EventPlan.placed_body_at()`, answers the same point without the shift. Every reader of
-    `body_at()` keeps reading it, so every rule that keeps her ground reads where the body and its
-    field actually are; the one exception reads the new answer by name.
-  - **Each reader of `body_at()`, and which it reads:**
-    - **the shifted body**, because each keeps ground she walks, reads or is let out onto, and a
-      reading of a place the body has left would pass a body or field she meets:
-      `DoorClearanceRule` and `DawnAmbient` (the gap round a region door, measured to the field);
-      `RouteSidewalkRule`, `RouteGroundRule`, `RouteLineGround` and `OneSidewalkOpenRule` (the
-      day's routes and the sidewalk left open); `MainRoadOpenRule`; `EventScheduler.blocked_by()`;
-      `SealPlanner` (a soft seal's vans, their tile in the street's mouth and the field along it);
-      `EventPlan`'s own `distance_from()`, `gap_to()`, `reaches()`, `spoils()`, `denies()`,
-      `bounds()` and loudness readings; `StreetInvalidation.room_around()`'s absolute lines
-      (`EVENT_SPACING_ANY`, nothing drawn inside anything else, and a field kept clear) and
-      `EventDirector`'s fields kept clear, both through `gap_to()`;
-    - **the shifted body, which for them is no change**: `RuledRoadblockGround` and
-      `ResistanceDirector._section_to_swap()` read roadblocks, which no shift moves;
-    - **not a reader**: `CityMap.kerb_beside()` and `BodyStance` name `body_at()` in their comments
-      only, as part of how it is worked out;
-    - **the placed point** (`placed_body_at()`), one line alone: `room_around()`'s same-row
-      preference under `EVENT_SPACING_SAME` (256), where the scheduler takes the roomiest spot so
-      that two of one row do not read as one sprite twice. It is a preference about where the day
-      put a row, not a reading of ground she walks, and it is the one line the shift would move.
-  - **The evidence** (`docs/evidence/golden-pelican-plans-2026-12-15/probes-review/corner_shift.out.txt`),
-    over six seeds and fourteen days of today's choices: 93 of 4,796 parked vehicles stand on a
-    tile beside a box; read at the shifted point, no absolute line moves, while 11 gaps between two
-    delivery vans under 256 would; and 8 of the 93, moved, stand where a rule that keeps her ground
-    would have to refuse them: 6 footprints meet another body (a moving van's, a market stall's,
-    scaffolding, roadworks) and 2 fields come within a checkpoint door's gap. So the shift keeps
-    today's tile for the other 85, and the dawn places those 8 again elsewhere.
-  - **The check, in I**: `tests/probes/placement_fingerprint.gd`, `placement_cells.gd` and
-    `placement_rows.gd` run on I with the shift and without it print the same row on the same tile
-    with the same role, clock and path for every placement, and differ only in the shifted bodies'
-    points, each by its shift; and on the same seeds no shifted footprint overlaps another placed
-    body, and no shifted field comes within a region door's gap (`Tuning.CHECKPOINT_EVENT_GAP`)
-    or a field kept clear, where the unshifted one did not, so each such placement is refused at
-    dawn rather than stood; I reports how many choices changed beside the player's answer.
+- **A parked vehicle on the tile beside a junction stands where it is placed**, as today, with its
+  end in the junction's corner: centered on that tile at real size, the delivery truck reaches 27 px
+  into the corner on a street running across and 12 px on one running up (the repair van 28.6 and
+  12.7), where today's disc of 44 at the curb reaches about 6 (its radius of 22 against the 16 from
+  the box's edge to the tile's middle). It stays on its sidewalk, off the road. This is the reading
+  of "the overall placement logic will still stay the same and blocked paths will still be blocked
+  the same way" (inbox #2336 in amber-lemur): every row is offered and chooses the tiles it does
+  today, and nothing about the corner moves a choice. It is open to the player's overturn.
+  - **The two other answers, measured**
+    (`docs/evidence/golden-pelican-plans-2026-12-15/probes-review/corner_shift.out.txt`, over six
+    seeds and fourteen days of today's choices, main at ed56fc68d): 93 of 4,796 parked vehicles
+    stand on a tile beside a box. The rule both planners signed, offering such a vehicle no tile
+    that near, would place all 93 elsewhere. Moving the body along its sidewalk out of the box, on
+    today's tile, would stand 8 of the 93 where a rule that keeps her ground refuses them (6
+    footprints meet another body: moving vans, scaffolding, roadworks, market stalls; 2 fields come
+    within a checkpoint door's gap), so the dawn would place those 8 elsewhere. The 8 is a lower
+    bound: the other bodies were stood at today's size, and at real size they are larger.
+  - **Measured again in I**, which waits on the lattice of the entry sandy-penguin (the city drawn
+    and modelled at people's scale): when I is picked up, how far a parked vehicle's end reaches
+    into the corner on that lattice is measured with the task's full context, and only if it then
+    obstructs her at the corner does it go to the player, with the numbers.
 - "Solid at the width it is drawn" in **events** and in `docs/EVENTS.md` is rewritten for a vehicle
   (solid on its footprint) in the pull request that changes the bodies.
 
@@ -402,8 +374,7 @@ direction with real sidewalk tiles:
   - a car's inner radius (38) lies inside its own body heading across (44.3 to its nose);
   - fewer cars fit a lane; the horn is 0.6 s longer on the wide roads and starts from the nose;
   - a parked van's field moves with it across its sidewalk, 16 px on a street running across and 9
-    on one running up, and along it out of a junction box, up to 29 px, on the pick of
-    parked-van-at-a-corner (4.2);
+    on one running up (4.2);
   - the café's field stops short of the far half of a wide road; a wide street has one more road
     tile of the road's decay; the third row of 3.1's rules.
 - **The noise floor is measured before the flip.** Once the lanes are the lattice's (D), the floor
@@ -425,7 +396,7 @@ A to E are each tested on the 7-and-6 fixture as well as on the game's lattice.
 | F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
 | G | **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224, recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
-| I | **A parked vehicle is its footprint.** The rectangle, the curb-or-middle rule, the field kept, the dawn reading it, the role, the shift out of a junction box with its fingerprint check, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**; each parked vehicle at 1.9 | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
+| I | **A parked vehicle is its footprint.** The rectangle, the curb-or-middle rule, the field kept, the dawn reading it, the role, the corner measured again on the new lattice, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**; each parked vehicle at 1.9 | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
 | J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
 | K | **The crash and the wrecks at real size**, on both street widths | the whole game at one size | nothing | crash #2342, judged after it |
 
@@ -493,7 +464,7 @@ from the far sidewalk of a street running across.
 
 ## 11. For the player
 
-Two questions go to the player. The first is the reading the entry gentle-plover already told them, still
+One question goes to the player: the reading the entry gentle-plover already told them, still
 unanswered, of whether their rule that parked vehicles stand along their street (inbox #2332 in
 pebbly-otter) covers the truck that backs into a building. Option 1 carries today's stance over to
 real size (nose at the curb, the rest inside the building's front, as today's picture already
@@ -501,8 +472,8 @@ stands it), and the entry gentle-plover, now built, left the truck as it is, ope
 overturn, so building option 1
 meanwhile reinterprets nothing; the question goes up because at real size that stance costs more
 than it does today, as its Context says. The horn on the wide roads and the drawings at 1.9 go on
-the pick and are told below. The second, parked-van-at-a-corner, has no answer that keeps every
-placement (4.2), so its pick is not built until they answer.
+the pick and are told below, and so does a parked vehicle beside a junction, which keeps today's
+placement (4.2).
 
 ### backing-truck-across
 
@@ -540,21 +511,6 @@ placement (4.2), so its pick is not built until they answer.
   - **You:** 
   - **Me:** 
 
-### parked-van-at-a-corner
-
-- **Question:** where does a parked vehicle stand when its tile is the one beside a junction? (blocks the corner in step I)
-- **Context:**
-  - **What happens at real size:** a parked vehicle centered on the sidewalk tile next to a junction reaches into the junction's corner: the delivery truck by 27 px on a street running across the screen, and by 12 px on one running up.
-  - **What you asked:** "the overall placement logic will still stay the same and blocked paths will still be blocked the same way" (inbox #2336 in amber-lemur). The measurement: `docs/evidence/golden-pelican-plans-2026-12-15/probes-review/corner_shift.out.txt`.
-  - **What the measurement found:** 93 of 4,796 parked vehicles on today's days (six seeds, fourteen days) stand on such a tile. Moved out of the corner along their sidewalk, 8 of them would stand where a rule that keeps her ground would have refused them: 6 would overlap another body (a moving van, a market stall, scaffolding, roadworks), and 2 would bring their field into the clear gap round a checkpoint door. The scheduler would then pick another tile for those few, a small change of where things are placed.
-  - **Option 1, moved along the sidewalk out of the corner.** It keeps today's tile everywhere but in those few cases, which the dawn refuses and places again elsewhere.
-  - **Option 2, never offered the tile beside a junction.** This is the rule both planners signed, and it takes the end tiles of every sidewalk from parked vehicles.
-  - **Option 3, left where it is.** It keeps every choice, and the vehicle's nose stands in the junction's corner where she waits to cross.
-  - **What it costs to change later:** one rule in step I, and that step waits on the entry sandy-penguin (the city drawn and modelled at people's scale), whose design will measure these numbers again.
-  - **My pick:** option 1, with the few refused placements placed again. It changes the fewest choices of the three, and it keeps the corner she waits on clear. Since it still changes where a few things stand, it is not built until you answer.
-  - **You:** 
-  - **Me:** 
-
 **Told, not asked:**
 
 - saved runs are dropped when the streets change (G);
@@ -563,6 +519,9 @@ placement (4.2), so its pick is not built until they answer.
   asks it (G);
 - a vehicle whose model is not installed yet is shown as its drawing at 1.9, with a thicker line,
   until the model replaces it;
+- a parked vehicle on the tile beside a junction stands where it is placed, its end 27 px into the
+  junction's corner on a street running across and 12 on one running up, so that every placement
+  stays as it is (I, 4.2);
 - a hard seal's wreck on a street running up lies along its street, since across it it is longer
   than the sidewalk (K, 5.2);
 - a van that stands in the middle of its sidewalk makes its noise from there (I);
@@ -583,7 +542,7 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
   (4.2);
 - the widths of the three vehicles with no study measure: by the tire box, the backing truck 49.4,
   the other two at their installs (4.1);
-- the questions for the player: one (the second, the corner, came after the signature).
+- the questions for the player: one.
 
 ## 13. Not measured
 
