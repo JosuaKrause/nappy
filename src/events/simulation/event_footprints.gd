@@ -120,9 +120,11 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 		box = box.grow(trail)
 	elif trail > 0.0:
 		box = box.merge(Rect2(-trail, -8.0, trail * 2.0, 8.0))
-	box = box.grow(EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN)
 	for figure in figures:
 		box = box.merge(figure.shadow_box().grow(trail))
+	# The bob, the rim, and the step it takes on the tick it is made, before it is first drawn
+	# (`EventManager`'s own step), which is shorter than the two together and all a long shadow needs.
+	box = box.grow(EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN)
 	if row.has_a_field() or row.ends_the_day():
 		box = box.merge(_with_the_drop(row,
 				EventPictures.largest_mark_rect().grow_individual(0.0, EventPictures.BOB_HEIGHT,

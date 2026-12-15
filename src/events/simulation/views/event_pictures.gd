@@ -365,8 +365,8 @@ const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"
 ## The robber's badges (`icon_for()`): the alley robber and the one a task sends reach for her, each from a side
 ## of his own, and the one the street chase sends runs away with the bag, in the picture that shows the most of
 ## it with his legs apart.
-const ROBBER_AT_HER := "illustrated/robber/lunge_east"
-const SENT_ROBBER_AT_HER := "illustrated/robber/lunge_south-east"
+const ROBBER_AT_HER := "illustrated/robber/lunge_south-east"
+const SENT_ROBBER_AT_HER := "illustrated/robber/lunge_east"
 const ROBBER_RUNNING_AWAY := "illustrated/robber/flee_east_3"
 const CHATTING_MOTHER_WALKING_BY_VIEW := {
 	"front": "events/chatting_mother_walking_front",
