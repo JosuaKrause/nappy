@@ -82,6 +82,12 @@ func index_of(tile: Vector2i) -> int:
 func look(i: int) -> GraffitiLook:
 	return _looks[i]
 
+## Whether the place at position `i` is a **wall place**: the places at even positions (0, 2, ...),
+## half of the list, which the dawn's pasting never hangs the first sheet on. It holds from the
+## first day and for every player, since it reads the position and no count.
+func is_wall_place(i: int) -> bool:
+	return i >= 0 and i < _tiles.size() and i % 2 == 0
+
 ## Whether `a` comes before `b` read as text is: by y, then x.
 static func _reads_before(a: Vector2i, b: Vector2i) -> bool:
 	return a.y < b.y or (a.y == b.y and a.x < b.x)

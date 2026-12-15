@@ -50,6 +50,14 @@ func tag_at(tile: Vector2i) -> GraffitiLook:
 		return null
 	return _places.look(i)
 
+## Whether the dawn's pasting keeps the wall in front of `tile` clear of a first sheet: it is a wall
+## place of the list (`GraffitiPlaces.is_wall_place()`), so that half of the tags are seen on bare
+## wall and half on a sheet *(inbox #2259 in fluffy-finch: "on buildings and posters")*. The answer
+## is the same at no task and at eight, since it reads the list and no count: it tells nothing about
+## the tasks.
+func keeps_bare(tile: Vector2i) -> bool:
+	return _places.is_wall_place(_places.index_of(tile))
+
 ## How many tags stand, as last counted.
 func standing() -> int:
 	return _standing
