@@ -21,9 +21,10 @@ one other form. This flags, as `file:line: label`:
 
 A number that is both a numbered heading and a numbered statement in its file (`## Finding 3` and a
 `3.` list item) means the heading; the check only asks that the number exists, so it accepts either.
-A findings table counts too: the number in the first cell of each data row of a table whose header row
-starts with `#` is a statement, while a table under any other header (measurements) and a table in a
-fenced block hold none.
+A findings table counts too, in a playtest and in a record alike: a table whose header row starts, flush
+left, with a first cell that is exactly `#` gives the number (plain or bold, `2` or `**2**`) in the first cell
+of each of its rows, a row without one being skipped; a table under any other header (measurements), an
+indented table and a table in a fenced block hold none.
 
 Where it reads: CLAUDE.md and `.claude/skills/**/*.md` fully; `docs/decisions/`, `docs/todo/` and
 `docs/review/` for resolution only, so the link and path bullets above do not apply there (the entries name
@@ -95,7 +96,7 @@ INBOX_IN = re.compile(rf"\binbox (#\d+(?:(?:, and |, | and )#\d+)*) in ({NAME})\
 NOTE_HEADING = re.compile(r"^##[ \t]+#(\d+)\b", re.MULTILINE)
 NUMBER_HEADING = re.compile(r"^#{2,3}[ \t]+(?:Finding |Statement )?(\d+)\b(?![-/])", re.MULTILINE)
 NUMBER_ITEM = re.compile(r"^ {0,3}(\d+)\. ", re.MULTILINE)
-TABLE_ROW = re.compile(r"^\|[ \t]*(\d+)[ \t]*\|")
+TABLE_ROW = re.compile(r"^\|[ \t]*(?:\*\*)?(\d+)(?:\*\*)?[ \t]*\|")
 TABLE_HEAD = re.compile(r"^\|[ \t]*#[ \t]*\|")
 TABLE_RULE = re.compile(r"^\|[ \t]*:?-+:?[ \t]*\|")
 ALLOW = re.compile(r"<!--[^>]*lint-allow[^>]*-->")
@@ -127,8 +128,10 @@ def table_numbers(text: str) -> set[str]:
     for line in FENCE.sub(blank, text).split("\n"):
         if state == "head" and TABLE_RULE.match(line):
             state = "rows"
-        elif state == "rows" and TABLE_ROW.match(line):
-            found.add(TABLE_ROW.match(line).group(1))  # type: ignore[union-attr]
+        elif state == "rows" and line.startswith("|"):
+            row = TABLE_ROW.match(line)
+            if row:  # a row without a number is skipped; the table goes on
+                found.add(row.group(1))
         elif TABLE_HEAD.match(line):
             state = "head"
         else:

@@ -220,9 +220,12 @@ class CheckCitationsTests(unittest.TestCase):
         self.assertEqual(self.run_check()[0], 0)
 
     def test_a_number_in_a_findings_table_is_a_statement(self) -> None:
-        table = '# P\n\n| # | What the player said | Kind |\n|---|---|---|\n| 1 | "a" | x |\n| 8 | "b" | y |\n'
+        table = (
+            '# P\n\n| # | What the player said | Kind |\n|---|---|---|\n| 1 | "a" | x |\n'
+            '| n/a | "c" | z |\n| **8** | "b" | y |\n| 10 | "d" | y |\n'
+        )
         self.write("docs/playtests/PLAYTEST-07.md", table)
-        self.skill("A rule (PLAYTEST-07 8). Both (PLAYTEST-07 1, 8).\n")
+        self.skill("A rule (PLAYTEST-07 8). Both (PLAYTEST-07 1, 8). After a row without a number (PLAYTEST-07 10).\n")
         self.assertEqual(self.run_check()[0], 0)
         self.skill("A rule (PLAYTEST-07 9). A bare one (PLAYTEST-07).\n")
         code, out, _ = self.run_check()
