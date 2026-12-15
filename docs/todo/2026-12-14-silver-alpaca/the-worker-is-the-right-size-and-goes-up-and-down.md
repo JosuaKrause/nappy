@@ -5,7 +5,7 @@
 **The player's words it rests on:** "the manhole man size is wrong" (inbox #2330 in pebbly-otter); "the manhole man should go up and down" (inbox #2333 in pebbly-otter).
 
 **What has to be decided at the build:**
-- The size, which follows the choice the entry sandy-rabbit's first item ends in. The size shown as wrong is the worker at about twice today's worker, as big as the people walking by.
+- The size, which follows the true size of the vehicles (the entry golden-pelican). The size shown as wrong is the worker at about twice today's worker, as big as the people walking by.
 - How deep: the first pick was only head and shoulders out; with the going up and down, how far up he comes and how long he stays at each end.
 - How the up and down is drawn, as a few pictures of the worker at different heights in the hole or as one picture moved up and down behind the hole's rim, so that the hole hides what is below the rim, and that it is a drawing and closes nothing more than the row does today.
 - That the up and down reads as work and not as a danger cue (**cues**): the row is silent (`docs/EVENTS.md`, `repair_van`).

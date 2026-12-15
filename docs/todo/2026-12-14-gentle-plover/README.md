@@ -7,7 +7,7 @@ priority: next
 **Read as:**
 - Every vehicle that is parked stands along the street it is on: on a street running up the picture it is seen from the front or from behind, the ice cream truck first. That is every parked vehicle in the game, the delivery van, the ice cream truck and the repair vans among them.
 - The truck that backs into a building (the reversing lorry) stands across the sidewalk on purpose, since it is backing into the wall and has to connect to the building, which an old playtest asked of its picture (PLAYTEST-07). The player's "always" may mean it too; whether it does is not answered, and it stays as it is until they say.
-- The ice cream truck's look is a yes, light blue as shown; its size goes with the entry sandy-rabbit.
+- The ice cream truck's look is a yes, light blue as shown; its size is true size, with every vehicle (the entry golden-pelican).
 (The assistant's reading, not the player's words.)
 
 **Items.**

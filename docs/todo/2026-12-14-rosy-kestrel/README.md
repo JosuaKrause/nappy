@@ -17,6 +17,8 @@ priority: next
 **Items.**
 1. [the-ice-cream-van-from-the-real-truck.md](the-ice-cream-van-from-the-real-truck.md).
 
+**Open small points, from the entry sandy-rabbit, which is closed.** Whether the ice cream truck has a seller at its window or none, and its colors, are not answered by the player (inbox #2332 in pebbly-otter); the assistant's picks stand until they are.
+
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 
 **Proposed, not asked for:** the band `next`; and that the toy ice cream truck stands for the ice cream van where the real photo shows nothing, which is the orchestrator's reading of the photos and the player's last words and not their word for it, open to their overturn.

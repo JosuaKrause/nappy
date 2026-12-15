@@ -102,15 +102,15 @@ const STEERING_REACH := 2.0 / 3.0
 ##
 ## **Deliberately excludes the visible pram's side-view centre.** *(Playtest 34 finding 6: "if I
 ## click on the stroller it shouldn't stop only when I click on the body of the player.")* The
-## stop circle is lifted 23px above her feet while the side-view pram shares her ground line;
-## together with its 24px horizontal offset, its centre is about 33px from this circle's centre,
+## stop circle is lifted 23px above her feet while the side-view pram stands 2px over her ground line;
+## together with its 27px horizontal offset, its centre is about 34px from this circle's centre,
 ## outside this radius. Still a little wider than `Tuning.PLAYER_BODY_RADIUS` (14px), for a pointer
 ## that does not land on the same world pixel twice.
 const TAP_STOP_RADIUS := DEAD_ZONE_RADIUS / 2.0
 
 ## How far above her feet `_near_her()` centres the stop circle — half `Stroller.FIGURE_HEIGHT`
-## (46px, her own drawn height from the ground point her sprite is anchored at, over the 24x46
-## `mother_front_a.svg`). *(Playtest 35 finding 1: "the stop circle for the player is at her feet --
+## (46px, how tall she is taken to be from the ground point her sprite is anchored at; pushing, her
+## pictures reach 44px up from it). *(Playtest 35 finding 1: "the stop circle for the player is at her feet --
 ## should be at the center of the sprite -- right now I can click below her to stop.")* `Sprites`'
 ## own doc states the anchoring: "a node's position is where its feet are, and its art rises from
 ## there." Centred on her feet, the circle would cover pavement below her while her head sat

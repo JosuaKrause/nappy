@@ -1,5 +1,5 @@
 priority: next
-after: 2026-12-14-sandy-rabbit
+after: 2026-12-14-golden-pelican
 
 # silver-alpaca — The manhole worker's size, and his going up and down · filed 2026-12-14
 
@@ -12,7 +12,7 @@ after: 2026-12-14-sandy-rabbit
 - "people in those scenes should do things" is read as covering the standing scenes the player had just looked at, the crash and the manhole; the others are in the Proposed paragraph below.
 (The assistant's reading, not the player's words.)
 
-**Context.** The sewer crew of the repair van is the entry quiet-bunny's item "the sewer repair van and its work site". The worker's size is tied to the size of every vehicle beside people (the entry sandy-rabbit): the worker is made in one go with the van, once that size is chosen, and so is his going up and down, which is why this entry waits on that one.
+**Context.** The sewer crew of the repair van is the entry quiet-bunny's item "the sewer repair van and its work site". The worker's size is tied to the size of every vehicle beside people (true size, the entry golden-pelican): the worker is made in one go with the van, at that size, and so is his going up and down, which is why this entry waits on golden-pelican.
 
 **Items.**
 1. [the-worker-is-the-right-size-and-goes-up-and-down.md](the-worker-is-the-right-size-and-goes-up-and-down.md).

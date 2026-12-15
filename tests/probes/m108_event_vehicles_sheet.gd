@@ -1,6 +1,6 @@
 extends RefCounted
-## Evidence rig for M108's "bind vehicle views" item: renders every bound event-vehicle and the
-## police car at all eight `EightDirection` sectors from the actual runtime selection —
+## Evidence rig for M108's "bind vehicle views" item: renders every bound event-vehicle
+## drawn from SVGs at all eight `EightDirection` sectors from the actual runtime selection —
 ## `EventInstance.setup()`, `EventLook.select_view()`, `EventPictures.EIGHT_VIEW_BY_SECTOR` and
 ## each family's own `_BY_VIEW` table, the same calls `EventLook._draw_eight_view()` makes,
 ## `side_faces_west` included — rather
@@ -44,12 +44,7 @@ func run(t: TestRunner) -> void:
 				_heading_row("night_raid", EventPictures.RIOT_VAN_BY_VIEW, true)),
 	])
 
-	_render_sheet("police-car-native.png", "police-car-3x.png", [
-		_row("police car (east-authored side)",
-				_heading_row("police_patrol", EventPictures.POLICE_CAR_BY_VIEW, false)),
-	])
-
-	print("m108_event_vehicles_sheet: 6 PNGs written under %s" % OUT_DIR)
+	print("m108_event_vehicles_sheet: 4 PNGs written under %s" % OUT_DIR)
 	t.check(true, "m108_event_vehicles_sheet probe ran")
 
 # ------------------------------------------------------------------- selection ---

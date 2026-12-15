@@ -4,8 +4,8 @@ The player, on the size of the vehicles beside people, direct quote (inbox #2336
 example placements and try out different sizes with people comparisons. maybe also try different sidewalk and road sizes. then
 put them up for comparison". Then, direct quote (inbox #2336): "changing the sidewalk and road sizes _is_ a possibility. the overall
 placement logic will still stay the same and blocked paths will still be blocked the same way. only thing will be the noise impact
-but we can figure that out once we decide on the right sizes". This is pull request #2338, the entry's first item. Nothing in the
-game changes. The pictures, the scripts and the numbers are in `docs/evidence/sizes-at-example-places-2026-12-14/`, whose README
+but we can figure that out once we decide on the right sizes". This is pull request #2338, which finishes the entry's last item and closes it: the pictures were built, and the player picked plan Q
+from them, direct quote (inbox #2336 in amber-lemur): "I like the plan. let's see it". Nothing in the game changes. The pictures, the scripts and the numbers are in `docs/evidence/sizes-at-example-places-2026-12-14/`, whose README
 says what every letter is and how to make the pages again.
 
 **What the player chose on the way.** Shown five places at today's vehicles and street (A), vehicles 25% larger (B), one and a
@@ -50,11 +50,15 @@ the cars' bodies and not only their ground; K and L, the sidewalks of 80 and 96,
 footprint. A zoomed-out camera, which the player turned down for one that moves. A truck at 4 from the curb on a street running
 across at Q, which leaves her the 28 she needs within a fraction.
 
-**Picks, open to the player's overturn.** Q over N. The truck 8 in from the curb on a street running across. The camera moved to
-the street's middle, where it moves, and leading her by 46 as the game's does. The repair van's hole behind it on a street
-running up, the cover, the coil and three cones behind the hole.
+**What the player decided.** Q over N, direct quote (inbox #2336 in amber-lemur): "I like the plan. let's see it". The truck 8 in
+from the curb on a street running across was overturned, direct quote (inbox #2336 in amber-lemur, statements 35, 38 and 41): "one
+thing is if it's blocking it should actually block" · "the car crash single pedestrian lane on each side is fine. but for example
+the van should be placed in the middle" · "unless curbside van is large enough to block the full sidewalk". **Picks that stand:** the
+camera moved to the street's middle, where it moves, and leading her by 46 as the game's does; the repair van's hole behind it on a
+street running up, the cover, the coil and three cones behind the hole.
+
+**Not drawn.** The size 15% larger: it lies between A and B, two choices that already differ little, so it was left out.
 
 **Left for later.** What two road widths by direction ask of the city, which the evidence README lists as facts (the map, the
 junctions, the turning arcs, the crossing times, the shortest fair horn, a street of an odd number of tiles); how far noise reaches
-against the new streets, which the player leaves until after the sizes. The design of the change itself is the entry's second
-item.
+against the new streets, which the player leaves until after the sizes. The design and the build of the change are the entry golden-pelican's, real-size vehicles on footprint-sized streets.
