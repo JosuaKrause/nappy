@@ -78,6 +78,7 @@ func _test_the_walker_the_crowd_gives_up_is_the_one_the_man_holds(t: TestRunner,
 	crowd.use_focus(FakeCrowdFocus.new(her))
 	var man: EventInstance = null
 	var held_at_the_grab := false
+	var looked_at := Vector2.INF
 	for i in int(round(40.0 / STEP)):
 		where.tell(her, Vector2.INF, view)
 		van.step(STEP)
@@ -89,6 +90,11 @@ func _test_the_walker_the_crowd_gives_up_is_the_one_the_man_holds(t: TestRunner,
 			man.setup(man_row, van.where_its_officer_may_get_out(man_row, 0, 1)[0], PackedVector2Array(),
 					(her - van.global_position).normalized(), surroundings)
 			van.let_out(man)
+			looked_at = crowd.walker_near(man.global_position, man_row.pursuit().take().grabs_within(),
+					view.camera_view())
+			t.check(looked_at != Vector2.INF and man.facing_now().dot(man.global_position.direction_to(looked_at)) > 0.999
+					and man.facing_now().dot(man.global_position.direction_to(her)) < 0.999,
+					"he looks at the crowd's nearest walker, not at her, on the frame he is out")
 		if man != null:
 			var before: Array[Array] = _walkers(crowd)
 			man.step(STEP)

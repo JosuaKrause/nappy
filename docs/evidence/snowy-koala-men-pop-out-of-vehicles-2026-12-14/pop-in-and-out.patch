@@ -1,0 +1,200 @@
+diff --git a/src/events/simulation/behaviours/event_officer.gd b/src/events/simulation/behaviours/event_officer.gd
+index d5fc02590..a54260ece 100644
+--- a/src/events/simulation/behaviours/event_officer.gd
++++ b/src/events/simulation/behaviours/event_officer.gd
+@@ -42,20 +42,6 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, pursu
+ 	_navigator = navigator
+ 	_mover = mover
+ 
+-## How long he takes to step out of a van's side door or into it, in seconds; twice that with somebody.
+-const STEPS_THROUGH_IN := 0.35
+-## How far he is in at the door: 1 inside, 0 on the ground beside it.
+-var _inside := 0.0
+-var _goes_in := false
+-
+-## How far he is in at the van's door: 1 inside, 0 on the ground beside it.
+-func inside_the_door() -> float:
+-	return _inside
+-
+-## The way from where he stands to the middle of the van that let him out.
+-func way_to_the_van() -> Vector2:
+-	return _vehicle.global_position - _figure.place() if is_instance_valid(_vehicle) else Vector2.ZERO
+-
+ ## Handed the departure his walk back is part of, as his event is set up: it is made after him,
+ ## since it is handed him too (`EventBehaviours.compose()`).
+ func take_its_departure(departure: EventDeparture) -> void:
+@@ -64,7 +50,6 @@ func take_its_departure(departure: EventDeparture) -> void:
+ ## Let out of `by` at the door he stands at, which is where he walks back to.
+ func let_out_of(by: EventInstance) -> void:
+ 	_vehicle = by
+-	_inside = 1.0 if by.has_a_door() else 0.0
+ 	_trail = PackedVector2Array([_figure.place()])
+ 
+ ## Whether he has reached her and stopped her.
+@@ -89,11 +74,7 @@ func stand_with_her() -> void:
+ ## her and stops her once she is let out. *Chosen while building, open to overturn.*
+ ##
+ ## Overrides EventBehaviour.step.
+-func step(delta: float) -> void:
+-	if _inside > 0.0 and not _goes_in:
+-		# His notice, the second with his hand raised, begins once he is out.
+-		_inside = maxf(_inside - delta / STEPS_THROUGH_IN, 0.0)
+-		_figure.hold_the_notice(delta)
++func step(_delta: float) -> void:
+ 	if has_stopped_her():
+ 		stand_with_her()
+ 		return
+@@ -122,7 +103,7 @@ func _lay_the_trail() -> void:
+ 
+ ## Whether he has a trail to walk back along.
+ func walks_back() -> bool:
+-	return not _trail.is_empty() or _goes_in
++	return not _trail.is_empty()
+ 
+ ## **He walks back the way he came, and gets in**: toward the last point of his trail, dropping each
+ ## point as he reaches it, and gone once he is at the door. Back along his own trail rather than
+@@ -150,13 +131,6 @@ func walk_back(step: float) -> bool:
+ 				_trail.append(round[i])
+ 		if not _trail.is_empty():
+ 			return true
+-	if is_instance_valid(_vehicle) and _vehicle.has_a_door():
+-		_goes_in = true
+-		_figure.turn_to(way_to_the_van().normalized())
+-		var takes := STEPS_THROUGH_IN * (2.0 if _figure.is_holding_someone() else 1.0)
+-		_inside = minf(_inside + step / _row.departure_speed() / takes, 1.0)
+-		if _inside < 1.0:
+-			return true
+ 	_figure.begin(EventInstance.Phase.DONE)
+ 	return false
+ 
+diff --git a/src/events/simulation/event_instance.gd b/src/events/simulation/event_instance.gd
+index a99b5169c..cb050eb43 100644
+--- a/src/events/simulation/event_instance.gd
++++ b/src/events/simulation/event_instance.gd
+@@ -994,13 +994,6 @@ func door_step() -> int:
+ func door_is_right() -> bool:
+ 	return has_a_door() and _composed.investigation().door_is_right()
+ 
+-## How far this man is in at the door of the van that let him out, and the way to its middle (`EventOfficer`).
+-func inside_the_door() -> float:
+-	return _composed.on_foot().inside_the_door() if _composed.on_foot() else 0.0
+-
+-func way_to_the_van() -> Vector2:
+-	return _composed.on_foot().way_to_the_van() if _composed.on_foot() else Vector2.ZERO
+-
+ ## Hands the vehicle one man `EventManager` put down at its door, so it stands until he is back
+ ## (`EventInvestigation.let_out()`), and starts his trail at that door with this vehicle as the one
+ ## he walks back to (`EventOfficer.let_out_of()`).
+@@ -2364,10 +2357,6 @@ class Figure:
+ 		_of._gave_up = true
+ 		_of._be_done()
+ 
+-	## Whether it holds a passer-by (`EventInstance.is_holding_someone()`).
+-	func is_holding_someone() -> bool:
+-		return _of.is_holding_someone()
+-
+ 	## Its notice's clock is held for `delta` seconds of its age: that much of it does not count.
+ 	func hold_the_notice(delta: float) -> void:
+ 		_of._notice.hold(delta)
+diff --git a/src/events/simulation/views/held_passer_by_look.gd b/src/events/simulation/views/held_passer_by_look.gd
+index 7d63c210c..4e0491b06 100644
+--- a/src/events/simulation/views/held_passer_by_look.gd
++++ b/src/events/simulation/views/held_passer_by_look.gd
+@@ -67,13 +67,10 @@ func follow(view: String, mirrored: bool) -> Vector2:
+ ## Draws the passer-by on `canvas` with their feet at `at` (`follow()`) in `view`, mirrored when the man is,
+ ## in the frame of the stride `stepping` says: the coat layer tinted by the coat they wore, the trim above it
+ ## as it is.
+-func draw(canvas: CanvasItem, at: Vector2, view: String, mirrored: bool, stepping: bool,
+-		share := Vector2.ONE, shade := Color.WHITE) -> void:
++func draw(canvas: CanvasItem, at: Vector2, view: String, mirrored: bool, stepping: bool) -> void:
+ 	var body: Dictionary = EventPictures.HELD_PASSER_BY_BODY_BY_VIEW_B if stepping \
+ 			else EventPictures.HELD_PASSER_BY_BODY_BY_VIEW
+ 	var trim: Dictionary = EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW_B if stepping \
+ 			else EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW
+-	_drawer.stand(canvas, str(body[view]), at,
+-			EventPictures.native_size(str(body[view])) * share, mirrored, _event.held_coat() * shade)
+-	_drawer.stand(canvas, str(trim[view]), at,
+-			EventPictures.native_size(str(trim[view])) * share, mirrored, shade)
++	_drawer.stand(canvas, str(body[view]), at, Vector2.ZERO, mirrored, _event.held_coat())
++	_drawer.stand(canvas, str(trim[view]), at, Vector2.ZERO, mirrored)
+diff --git a/src/events/simulation/views/pursuer_look.gd b/src/events/simulation/views/pursuer_look.gd
+index ea260d78b..217ec0172 100644
+--- a/src/events/simulation/views/pursuer_look.gd
++++ b/src/events/simulation/views/pursuer_look.gd
+@@ -78,9 +78,6 @@ func _draw_modelled_man(canvas: CanvasItem) -> void:
+ 	var view := select_view(event.facing_now())
+ 	var pose := _pose_now()
+ 	var ground := event.path_travelled()
+-	if event.inside_the_door() > 0.0:
+-		_draw_at_the_door(canvas, pose, ground, view)
+-		return
+ 	_cast_modelled(canvas, _modelled, pose, _view_sector, ground)
+ 	var draw_him := func() -> void: _draw_modelled(canvas, _modelled, pose, _view_sector, ground)
+ 	if event.is_holding_someone():
+@@ -88,46 +85,6 @@ func _draw_modelled_man(canvas: CanvasItem) -> void:
+ 	else:
+ 		draw_him.call()
+ 
+-## How high the sill of the van's side door is over the ground, and how far in front of the van's side he
+-## stands beside it, in px.
+-const SILL := 6.0
+-const BESIDE_THE_DOOR := 10.0
+-## What is left of his colors in the dark of the van, and of his size once he is bent double in the door.
+-const IN_THE_DARK := 0.3
+-const BENT := Vector2(0.7, 0.42)
+-
+-## Him on his way through the van's side door, and first the passer-by he holds: up to the sill, and then
+-## bent into the dark behind it.
+-func _draw_at_the_door(canvas: CanvasItem, pose: ModelledFigure.Pose, ground: float, view: String) -> void:
+-	var inside := event.inside_the_door()
+-	if event.is_holding_someone():
+-		var theirs := clampf(inside * 2.0, 0.0, 1.0)
+-		inside = clampf(inside * 2.0 - 1.0, 0.0, 1.0)
+-		var mirrored := is_mirrored()
+-		var at := Vector2(_held.follow(view, mirrored)).lerp(Vector2.ZERO, theirs)
+-		if theirs < 1.0:
+-			_held.draw(canvas, at + _through_the_door(theirs), view, mirrored, false,
+-					_bent(theirs), _shade(theirs))
+-	if inside >= 1.0:
+-		return
+-	if inside < 0.4:
+-		_cast_modelled(canvas, _modelled, pose, _view_sector, ground, _through_the_door(inside))
+-	var picture := _modelled.picture(pose, _view_sector, ground)
+-	var share := _bent(inside)
+-	_drawer.stand(canvas, picture, _through_the_door(inside) + _modelled.foot() * share.y,
+-			EventPictures.native_size(picture) * share, false, _shade(inside))
+-
+-static func _bent(inside: float) -> Vector2:
+-	return Vector2.ONE.lerp(BENT, smoothstep(0.0, 0.75, inside))
+-
+-static func _shade(inside: float) -> Color:
+-	var left := lerpf(1.0, IN_THE_DARK, smoothstep(0.35, 1.0, inside))
+-	return Color(left, left, left)
+-
+-func _through_the_door(inside: float) -> Vector2:
+-	var step := smoothstep(0.0, 0.7, inside)
+-	return event.way_to_the_van().normalized() * BESIDE_THE_DOOR * step - Vector2(0.0, SILL * step)
+-
+ ## What a man drawn from a model is doing, the one place it is chosen:
+ ## - holding the passer-by he took, as he walks them back;
+ ## - his hand raised, for the second the man out of a vehicle stands beside her before he charges
+@@ -140,8 +97,6 @@ func _through_the_door(inside: float) -> Vector2:
+ func _pose_now() -> ModelledFigure.Pose:
+ 	if event.is_holding_someone():
+ 		return ModelledFigure.Pose.HOLDING
+-	if event.inside_the_door() > 0.0:
+-		return ModelledFigure.Pose.STANDING
+ 	if event.is_standing_for_its_notice():
+ 		return ModelledFigure.Pose.ALERT
+ 	if event.is_at_her():
+@@ -160,9 +115,7 @@ func current_bob() -> float:
+ 
+ ## Overrides EventLook._step_in_key.
+ func _step_in_key() -> int:
+-	if _modelled == null:
+-		return super()
+-	return _modelled.step(_pose_now(), event.path_travelled()) + 1000 * roundi(event.inside_the_door() * 40.0)
++	return _modelled.step(_pose_now(), event.path_travelled()) if _modelled != null else super()
+ 
+ ## For a man drawn from a model, the ground his long shadow covers.
+ ##
