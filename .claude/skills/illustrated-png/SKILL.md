@@ -14,13 +14,15 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), for the
   crowd's pedestrian (inbox #2197 in bouncy-hedgehog), for the policeman on foot (inbox #2239 in
   velvet-ferret), and for the player and the stroller (inbox #2201 in bouncy-hedgehog), and said yes to
-  the modelled police car (inbox #2242 in dappled-kestrel).
+  the modelled police car (inbox #2242 in dappled-kestrel) and to the taxi in the traffic (inbox #2334
+  in pebbly-otter).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
-  the crowd's pedestrians, the policeman on foot, the parents pushing the stroller, the police car and
-  the long shadows cast by the crowd's people and cars, the policeman and the police car (the parents
-  cast ovals) have no SVG either.
+  the crowd's pedestrians, the policeman on foot, the parents pushing the stroller, the police car, the
+  taxi among the crowd's cars (`art/illustrated/crowd-taxi/`), the burning building's fire and the long
+  shadows cast by the crowd's people and cars, the policeman and the police car (the parents cast ovals)
+  have no SVG either.
 - **The presentation is chosen by the bake, not by the running game.**
 - **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
   "Structure").
@@ -65,7 +67,8 @@ anchors and human review verdict in family evidence; list each direct PNG in atl
 authorization does not make PNG-first the default for another family. What a script makes from a model
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
 `art/illustrated/crowd-walkers/`, `art/illustrated/policeman/`, `art/illustrated/{mother,father,stroller}/`,
-the police car's `art/illustrated/event-vehicles/`, `art/illustrated/long-shadows/` and the burning building's fire,
+the police car's `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
+(inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/` and the burning building's fire,
 `art/illustrated/burning-building/`.
 
 Read `docs/VISUALS.md` and
