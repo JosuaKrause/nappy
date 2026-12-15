@@ -1418,7 +1418,7 @@ scars; the loudspeaker masts stay exempt (inbox #684 in coral-lark), the region 
 (a door costs by design), and the seals and the region wall's bodies are stood before any row is judged, so they are
 part of what a row is judged among. `EventDef.validate()` holds the catalogue to the far column's distance: a
 row that comes down a sidewalk toward her on foot, slower than she walks, has a line reach under the distance
-from a sidewalk's curb edge to the far column (`EventDef.way_across_reach_bound()`).
+from a sidewalk's curb edge to the far column (`EventDef.is_heard_at_the_far_column()`).
 
 ### Nothing takes the sidewalk a route is walked along
 

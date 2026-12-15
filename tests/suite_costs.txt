@@ -208,6 +208,7 @@ test_sited_ground.gd 1192
 test_spawn_siting.gd 51
 test_spent_park.gd 102950
 test_still_watch.gd 1525
+test_street_lattice.gd 2000
 test_street_network.gd 40
 test_stroller.gd 1332
 test_stroller_gait.gd 5361

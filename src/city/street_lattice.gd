@@ -30,6 +30,12 @@ var _block: int
 var _sidewalk: int
 var _up: StreetSection
 var _across: StreetSection
+# The sections' widths and periods, held here as well because the questions about a tile are asked
+# tile by tile over the whole map and of every body of the crowd each tick.
+var _up_width: int
+var _up_period: int
+var _across_width: int
+var _across_period: int
 
 ## The lattice the game is played on, as `Tuning` has it.
 static func of_the_game() -> StreetLattice:
@@ -43,6 +49,10 @@ func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int
 	_sidewalk = sidewalk_tiles
 	_up = StreetSection.new(true, block_tiles, sidewalk_tiles, road_up)
 	_across = StreetSection.new(false, block_tiles, sidewalk_tiles, road_across)
+	_up_width = _up.width()
+	_up_period = _up.period()
+	_across_width = _across.width()
+	_across_period = _across.period()
 
 # ----------------------------------------------------------------- the two directions ---
 
@@ -87,7 +97,7 @@ func far_lane_px() -> float:
 ## The widest a street is, in tiles: for a lead or a look ahead, which has to be long enough
 ## whichever street it is kept on.
 func widest_street() -> int:
-	return maxi(_up.width(), _across.width())
+	return maxi(_up_width, _across_width)
 
 ## The same in px.
 func widest_street_px() -> float:
@@ -95,11 +105,11 @@ func widest_street_px() -> float:
 
 ## The narrowest a street is, in tiles: for a bound a reach has to stay under on every street.
 func narrowest_street() -> int:
-	return mini(_up.width(), _across.width())
+	return mini(_up_width, _across_width)
 
 ## The longer of the two periods, in px: no street and block of the map are longer.
 func longest_period_px() -> float:
-	return maxf(_up.period_px(), _across.period_px())
+	return float(maxi(_up_period, _across_period) * Tuning.TILE_SIZE)
 
 # --------------------------------------------------------------------- on the map ---
 
@@ -109,7 +119,8 @@ func map_tiles() -> Vector2i:
 
 ## The tiles of one block, without the streets round it.
 func block_rect(which: Vector2i) -> Rect2i:
-	return Rect2i(Vector2i(_up.end_of(which.x), _across.end_of(which.y)), Vector2i.ONE * _block)
+	return Rect2i(which.x * _up_period + _up_width, which.y * _across_period + _across_width,
+			_block, _block)
 
 ## The tiles a rect of blocks spans, **the streets between them included**.
 ##
@@ -124,20 +135,20 @@ func blocks_rect(blocks: Rect2i) -> Rect2i:
 
 ## The block a tile is in, or the one before the street it is in.
 func block_of(tile: Vector2i) -> Vector2i:
-	return Vector2i(_up.index_at(tile.x - _up.width()), _across.index_at(tile.y - _across.width()))
+	return streets_before(tile - box_size())
 
 ## The first tile of the junction box of `junction`.
 func box_origin(junction: Vector2i) -> Vector2i:
-	return Vector2i(_up.start_of(junction.x), _across.start_of(junction.y))
+	return Vector2i(junction.x * _up_period, junction.y * _across_period)
 
 ## A junction box's size, in tiles.
 func box_size() -> Vector2i:
-	return Vector2i(_up.width(), _across.width())
+	return Vector2i(_up_width, _across_width)
 
 ## The tiles of the junction box of `junction`: as wide as the street running up and as high as the
 ## one running across.
 func box_rect(junction: Vector2i) -> Rect2i:
-	return Rect2i(box_origin(junction), box_size())
+	return Rect2i(junction.x * _up_period, junction.y * _across_period, _up_width, _across_width)
 
 ## The middle of the junction box of `junction`, in tiles.
 func box_middle(junction: Vector2i) -> Vector2:
@@ -150,22 +161,50 @@ func box_middle(junction: Vector2i) -> Vector2:
 ## needs a name of its own: a lane is a queue and a junction is a **box**, and two cars on
 ## crossing arms can each have a clear lane ahead while both are about to be in the same box.
 func junction_at(tile: Vector2i) -> Vector2i:
-	if _up.offset_at(tile.x) < 0 or _across.offset_at(tile.y) < 0:
+	if posmod(tile.x, _up_period) >= _up_width or posmod(tile.y, _across_period) >= _across_width:
 		return Vector2i(-1, -1)
-	return Vector2i(_up.index_at(tile.x), _across.index_at(tile.y))
+	return streets_before(tile)
 
 ## How far into a street a tile lies on each axis: `x` across the street running up it is in, `y`
 ## across the one running across, `-1` where it is in none. A tile in both is in a junction.
 func offsets_at(tile: Vector2i) -> Vector2i:
-	return Vector2i(_up.offset_at(tile.x), _across.offset_at(tile.y))
+	var x := posmod(tile.x, _up_period)
+	var y := posmod(tile.y, _across_period)
+	return Vector2i(x if x < _up_width else -1, y if y < _across_width else -1)
+
+## The street running up the screen where `vertical`, and across it where not, that `coordinate` lies
+## in, or `-1` where it lies in a block (`StreetSection.street_at()`).
+func street_at(vertical: bool, coordinate: int) -> int:
+	var period := _up_period if vertical else _across_period
+	if posmod(coordinate, period) >= (_up_width if vertical else _across_width):
+		return -1
+	return floori(float(coordinate) / float(period))
+
+## Which side of its street's road a tile's sidewalk lies on, as a step across the street away from the road:
+## zero on the road, in a junction box, which has sidewalks of two streets, and off the streets.
+func sidewalk_side_at(tile: Vector2i) -> Vector2i:
+	var x := posmod(tile.x, _up_period)
+	var y := posmod(tile.y, _across_period)
+	if (x < _up_width) == (y < _across_width):
+		return Vector2i.ZERO
+	if x < _up_width:
+		return Vector2i.LEFT if x < _sidewalk \
+				else Vector2i.RIGHT if x >= _up_width - _sidewalk else Vector2i.ZERO
+	return Vector2i.UP if y < _sidewalk \
+			else Vector2i.DOWN if y >= _across_width - _sidewalk else Vector2i.ZERO
+
+## The street running up and the one running across that a tile is in or past (`StreetSection.index_at()`
+## on each axis): the junction its block or its box is counted from.
+func streets_before(tile: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(tile.x) / float(_up_period)), floori(float(tile.y) / float(_across_period)))
 
 ## The tiles of the street leaving `junction` east where `horizontal` and south where not, between its
 ## two junction boxes: one block long and one street wide.
 func street_rect(junction: Vector2i, horizontal: bool) -> Rect2i:
 	var origin := box_origin(junction)
 	if horizontal:
-		return Rect2i(origin + Vector2i(_up.width(), 0), Vector2i(_block, _across.width()))
-	return Rect2i(origin + Vector2i(0, _across.width()), Vector2i(_up.width(), _block))
+		return Rect2i(origin.x + _up_width, origin.y, _block, _across_width)
+	return Rect2i(origin.x, origin.y + _across_width, _up_width, _block)
 
 ## The two sidewalks along `rect`, a stretch of street as wide as the street is and running across
 ## the screen where `horizontal`: the low one first.
@@ -177,7 +216,7 @@ func sidewalk_bands(rect: Rect2i, horizontal: bool) -> Array[Rect2i]:
 
 ## `rect`, a block's or a lot's tiles, with the streets round it and their junction boxes.
 func with_the_streets_round(rect: Rect2i) -> Rect2i:
-	return rect.grow_individual(_up.width(), _across.width(), _up.width(), _across.width())
+	return rect.grow_individual(_up_width, _across_width, _up_width, _across_width)
 
 # ------------------------------------------------------------ a point across its street ---
 

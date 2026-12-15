@@ -28,6 +28,8 @@ class Segment extends RefCounted:
 	var b: Vector2i
 	var horizontal: bool
 	var _lattice: StreetLattice
+	## The tiles between its two junctions (`tile_rect()`), asked for tile by tile and worked out once.
+	var _tiles: Rect2i
 
 	## The street of `lattice` from junction `from` one block on, east where `runs_horizontal` and
 	## south where not.
@@ -36,6 +38,7 @@ class Segment extends RefCounted:
 		a = from
 		horizontal = runs_horizontal
 		b = from + (Vector2i.RIGHT if runs_horizontal else Vector2i.DOWN)
+		_tiles = lattice.street_rect(from, runs_horizontal)
 
 	## Hashable identity, for the "closed today" set.
 	func key() -> Vector3i:
@@ -47,7 +50,7 @@ class Segment extends RefCounted:
 
 	## The tiles between the two junctions: one block long, one corridor wide.
 	func tile_rect() -> Rect2i:
-		return _lattice.street_rect(a, horizontal)
+		return _tiles
 
 	## The street and the two junction boxes at its ends, and nothing past them.
 	func run_rect() -> Rect2i:
@@ -177,8 +180,8 @@ func segment_containing(tile: Vector2i) -> Segment:
 	var across_y := offsets.y >= 0
 	if across_x == across_y:
 		return null   # a junction (both) or a block interior (neither)
-	return by_key(Vector3i(_lattice.up().index_at(tile.x), _lattice.across().index_at(tile.y),
-			1 if across_x else 0))
+	var from := _lattice.streets_before(tile)
+	return by_key(Vector3i(from.x, from.y, 1 if across_x else 0))
 
 # -------------------------------------------------------------------- graph ---
 

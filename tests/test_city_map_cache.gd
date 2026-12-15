@@ -17,9 +17,9 @@ const _OWN_SEED := 6151
 class CountingGenerator extends RefCounted:
 	var calls := 0
 
-	func generate(seed_value: int) -> CityMap:
+	func generate(seed_value: int, lattice: StreetLattice) -> CityMap:
 		calls += 1
-		return CityGenerator.generate(seed_value, Lattices.game())
+		return CityGenerator.generate(seed_value, lattice)
 
 func run(t: TestRunner) -> void:
 	_test_the_cache_hands_out_the_seeds_own_city(t)
@@ -50,8 +50,8 @@ func _test_each_caller_gets_a_map_of_its_own(t: TestRunner) -> void:
 ## The source a boot is handed answers a seed with that seed's city, a map of its own each call.
 func _test_the_source_hands_the_cache(t: TestRunner) -> void:
 	var source := MapCache.source()
-	var first: CityMap = source.call(SEED)
-	var second: CityMap = source.call(SEED)
+	var first: CityMap = source.call(SEED, Lattices.game())
+	var second: CityMap = source.call(SEED, Lattices.game())
 	t.check(first != second and first.walk_tiles() == second.walk_tiles(),
 			"the source hands a copy of the seed's city each time it is asked")
 
@@ -62,7 +62,7 @@ func _test_a_seed_is_generated_once(t: TestRunner) -> void:
 	var counting := CountingGenerator.new()
 	var first := MapCache.of(_OWN_SEED, counting.generate)
 	var second := MapCache.of(_OWN_SEED, counting.generate)
-	var third: CityMap = MapCache.source().call(_OWN_SEED)
+	var third: CityMap = MapCache.source().call(_OWN_SEED, Lattices.game())
 	t.check(counting.calls == 1,
 			"seed %d is generated once however often it is asked for (%d generations)"
 			% [_OWN_SEED, counting.calls])

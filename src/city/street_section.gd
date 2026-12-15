@@ -72,13 +72,6 @@ func road_end() -> int:
 func is_road(offset: int) -> bool:
 	return offset >= _sidewalk and offset < _width - _sidewalk
 
-## Which side's sidewalk `offset` is on, as the way along the width from the road to it: `-1` for
-## the low sidewalk, `1` for the high one, `0` on the road and for `-1`, off the street.
-func sidewalk_side(offset: int) -> int:
-	if offset < 0 or is_road(offset):
-		return 0
-	return -1 if offset < _sidewalk else 1
-
 ## How far into its own sidewalk `offset`, a sidewalk's tile, lies: `0` for the low tile of either.
 func into_sidewalk(offset: int) -> int:
 	return offset if offset < _sidewalk else offset - road_end()
@@ -153,6 +146,11 @@ func offset_at(coordinate: int) -> int:
 ## coordinate just outside the map answers `-1` and not the first street.
 func index_at(coordinate: int) -> int:
 	return floori(float(coordinate) / float(_period))
+
+## The street `coordinate` lies in, or `-1` where it lies in a block: `offset_at()` and `index_at()` in
+## one ask.
+func street_at(coordinate: int) -> int:
+	return floori(float(coordinate) / float(_period)) if posmod(coordinate, _period) < _width else -1
 
 ## `index_at()` for a place in px.
 func index_at_px(place: float) -> int:

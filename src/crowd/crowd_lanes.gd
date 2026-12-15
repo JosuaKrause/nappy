@@ -102,10 +102,7 @@ static func walker_lane_centre(street: StreetSection, index: int, offset: int,
 
 ## Corridor index a world coordinate falls in, or -1 when it is inside a block.
 static func corridor_at(street: StreetSection, world_coordinate: float) -> int:
-	var tile := floori(world_coordinate / Tuning.TILE_SIZE)
-	if street.offset_at(tile) < 0:
-		return -1
-	return street.index_at(tile)
+	return street.street_at(floori(world_coordinate / Tuning.TILE_SIZE))
 
 ## The sidewalk lane nearest a world coordinate within corridor `index`. Used when a walker
 ## turns a corner: it keeps to the pavement it is already standing on rather than snapping

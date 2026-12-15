@@ -950,10 +950,10 @@ func main_road_covered_by(at: Vector2, radius: float) -> bool:
 func street_kind(vertical: bool, index: int, along_tile: int) -> GameEnums.StreetKind:
 	if is_main_road(vertical, index):
 		return GameEnums.StreetKind.MAIN
-	var crossing := _lattice.cross_streets(vertical)
 	for span in _precinct_spans:
 		if (span.x == 1) != vertical or span.y != index:
 			continue
+		var crossing := _lattice.cross_streets(vertical)
 		# Widened by a sidewalk's width at each end so the range reaches the crossroads' own road
 		# edge rather than the block's: the box's precinct-side sidewalk band is precinct ground
 		# too, which is what removes the zebra a crossing street would otherwise paint over a
@@ -969,10 +969,10 @@ func street_kind(vertical: bool, index: int, along_tile: int) -> GameEnums.Stree
 ## Overrides WorldMap.street_kind_at.
 func street_kind_at(vertical: bool, tile: Vector2i) -> GameEnums.StreetKind:
 	var across: int = tile.x if vertical else tile.y
-	var street := _lattice.streets(vertical)
-	if street.offset_at(across) < 0:
+	var index := _lattice.street_at(vertical, across)
+	if index < 0:
 		return GameEnums.StreetKind.ORDINARY
-	return street_kind(vertical, street.index_at(across), tile.y if vertical else tile.x)
+	return street_kind(vertical, index, tile.y if vertical else tile.x)
 
 ## Whether there is a carriageway here. The one question a car asks about a street that a walker
 ## never does: a precinct is paved from frontage to frontage, so it is perfectly walkable ground
@@ -1429,11 +1429,7 @@ func is_closed(tile: Vector2i) -> bool:
 func pavement_inward(tile: Vector2i) -> Vector2i:
 	if tile_at(tile) != GameEnums.TileType.SIDEWALK:
 		return Vector2i.ZERO
-	var offsets := _lattice.offsets_at(tile)
-	if offsets.x >= 0:
-		return Vector2i.ZERO if offsets.y >= 0 \
-				else Vector2i.RIGHT * _lattice.up().sidewalk_side(offsets.x)
-	return Vector2i.DOWN * _lattice.across().sidewalk_side(offsets.y)
+	return _lattice.sidewalk_side_at(tile)
 
 ## The nearest road tile across the kerb from the sidewalk point `at`, as the point straight across
 ## the corridor from it: from either of the two sidewalk tiles beside one kerb it is the road tile

@@ -915,19 +915,21 @@ func _test_the_explosions_crater_leaves_the_other_lane(t: TestRunner) -> void:
 
 ## **A row that comes down a sidewalk toward her on foot, slower than she walks, is not heard at the far column of
 ## her line**: its line reach stays under the distance from a sidewalk's curb edge to the column against the
-## buildings across the street (`EventDef.way_across_reach_bound()`, `WayAcrossRule`'s place across, inbox #2139 in curly-bison), at every heat. The dog walker, the one such row, is under it. The same row widened to the bound is
+## buildings across the street (`WayAcrossRule`'s place across, inbox #2139 in curly-bison), at every heat. The dog walker, the one such row, is under it. The same row widened to the bound is
 ## held and one a hair under is not, the same widened row at her walking speed is not held, nor is a car that keeps
 ## to the carriageway however far it is heard.
 func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	var walker := rows.by_id("dog_walker")
+	var street := Lattices.across()
+	var far_column := (street.width() - 0.5 - street.road_start()) * Tuning.TILE_SIZE
 	for level in range(0, EventCatalogue.heat_levels()):
 		var heated := rows.heated(walker, level)
 		t.check(not heated.is_heard_at_the_far_column(),
 				"the dog walker at heat %d reaches %.1fpx, under the far column's %.1fpx"
-				% [level, heated.line_reach(), walker.way_across_reach_bound()])
+				% [level, heated.line_reach(), far_column])
 	var low := walker.field().heard_within()
-	var high := walker.way_across_reach_bound() * 4.0
+	var high := far_column * 4.0
 	for _step in 40:
 		var middle := (low + high) * 0.5
 		if _widened(walker, middle).is_heard_at_the_far_column():
@@ -935,17 +937,17 @@ func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRu
 		else:
 			low = middle
 	t.check(_widened(walker, high).is_heard_at_the_far_column() and not _widened(walker, low).is_heard_at_the_far_column()
-			and high - low < 0.01 and _widened(walker, low).line_reach() < walker.way_across_reach_bound()
-			and _widened(walker, high).line_reach() >= walker.way_across_reach_bound(),
+			and high - low < 0.01 and _widened(walker, low).line_reach() < far_column
+			and _widened(walker, high).line_reach() >= far_column,
 			"the walker widened to the bound is held and a hair under it is not (outer %.2fpx)" % high)
 	var at_her_pace := _widened(walker, high).redraft()
 	at_her_pace.route(_route_at_another_speed(walker.route(), Tuning.WALK_SPEED))
 	t.check(not at_her_pace.build().is_heard_at_the_far_column(), "the same row at her walking speed is not held")
 	var patrol := rows.by_id("police_patrol")
 	var loud_car := patrol.redraft()
-	loud_car.field(patrol.field().reaching(walker.way_across_reach_bound() * 4.0))
+	loud_car.field(patrol.field().reaching(far_column * 4.0))
 	var car := loud_car.build()
-	t.check(car.keeps_to_the_carriageway() and car.line_reach() >= walker.way_across_reach_bound()
+	t.check(car.keeps_to_the_carriageway() and car.line_reach() >= far_column
 			and not car.is_heard_at_the_far_column(),
 			"a car on the carriageway is not held however far it is heard (%.1fpx)" % car.line_reach())
 

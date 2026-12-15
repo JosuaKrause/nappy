@@ -155,6 +155,8 @@ var door_ahead: WalkerDoorHold = null
 var door_ahead_along := INF
 
 var _map: CityMap
+## The map's own (`CityMap.lattice()`), kept beside it since every mover asks its street each tick.
+var _lattice: StreetLattice
 ## Its own RNG, seeded from the day and its own index. Per-agent rather than shared so a
 ## turn taken at a junction cannot depend on the order agents happen to reach junctions in
 ## — which frame timing would otherwise decide.
@@ -601,6 +603,7 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	_take_kind(agent_kind as Kind)
 	_take_the_shape()
 	_map = map
+	_lattice = map.lattice()
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
@@ -639,6 +642,7 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	_take_kind(agent_kind)
 	_take_the_shape()
 	_map = map
+	_lattice = map.lattice()
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
@@ -1181,11 +1185,11 @@ func _choose_lane(roll: float) -> void:
 
 ## How the streets of its lane's direction are laid out (`Lane.street()`).
 func _street() -> StreetSection:
-	return _map.lattice().streets(_vertical)
+	return _lattice.streets(_vertical)
 
 ## How the streets that cross its lane are laid out (`Lane.crossing_street()`).
 func _crossing_street() -> StreetSection:
-	return _map.lattice().cross_streets(_vertical)
+	return _lattice.cross_streets(_vertical)
 
 ## Where this agent travels in its lane. A car sits on the tile centre; a walker is pushed toward
 ## the outer edge of its own footway, which is what leaves a gap between the two lanes of a
@@ -1221,7 +1225,7 @@ func _look_ahead() -> void:
 	_scan_direction = _direction
 	_strategy.on_new_scan(here)
 	_blocked_in = NOTHING_AHEAD
-	var reach := lookahead_tiles(_map.lattice())
+	var reach := lookahead_tiles(_lattice)
 	var step := (Vector2i.DOWN if _vertical else Vector2i.RIGHT) * int(signf(_direction))
 	# The tiles `ClearGround` answers clear need no question: not cut off and not shut, as the walk
 	# below would find. It walks on from the first one it does not.
@@ -1579,7 +1583,7 @@ func _enter_at_a_stretch_end() -> void:
 	var ends: Array[Dictionary] = []
 	for end in _field.ends_of_the_stretch():
 		var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
-		var across := _map.lattice().streets(end.vertical).middle_px(end.corridor)
+		var across := _lattice.streets(end.vertical).middle_px(end.corridor)
 		if beyond_every_view(Vector2(across, along) if end.vertical else Vector2(along, across)):
 			ends.append(end)
 	if ends.is_empty():

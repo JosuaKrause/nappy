@@ -286,7 +286,7 @@ func id() -> String:
 	return _id
 
 ## How the streets the row stands on are laid out: what `ahead_of_player_lead()`,
-## `reaches_the_far_lane()` and `way_across_reach_bound()` measure, and what `BodyStance` finds the
+## `reaches_the_far_lane()` and `_way_across_reach_bound()` measure, and what `BodyStance` finds the
 ## curb and the middle of its street by.
 var _lattice: StreetLattice
 
@@ -1257,13 +1257,13 @@ func validate() -> bool:
 		push_error("event '%s' does not declare its thought (`row.thought(ThoughtSpec....)`): a to-avoid, a harmless one or none" % _id)
 		return false
 	# **A row that comes down a sidewalk toward her on foot, slower than she walks, is heard from no
-	# line of hers at the far column** (`way_across_reach_bound()`): `WayAcrossRule` names the place she
+	# line of hers at the far column** (`_way_across_reach_bound()`): `WayAcrossRule` names the place she
 	# steps across to by the lattice and carries no row's id, so a slow row down her line that grew
 	# past the bound fails here instead of quietly falling outside the rule.
 	if is_heard_at_the_far_column():
 		push_error(("event '%s' comes down a sidewalk on foot slower than she walks with a line reach "
 				% _id) + "of %.1fpx, not under the %.1fpx from a sidewalk's curb edge to the far column" % [
-				line_reach(), way_across_reach_bound()])
+				line_reach(), _way_across_reach_bound()])
 		return false
 	# **A row that raises a thought says what she calls the thing** (`ThoughtSpec.called()`), or the thought
 	# would name nothing.
@@ -2067,18 +2067,18 @@ func reaches_the_far_lane() -> bool:
 	return line_reach() >= _lattice.far_lane_px()
 
 ## **Whether a row that comes down a sidewalk toward her on foot, slower than she walks, is heard at the
-## far column of her line** (`way_across_reach_bound()`): it is sent ahead of her or comes down her line,
+## far column of her line** (`_way_across_reach_bound()`): it is sent ahead of her or comes down her line,
 ## does not keep to the carriageway, and its line reach is not under the bound. `validate()` refuses it.
 func is_heard_at_the_far_column() -> bool:
 	return (is_sent_ahead() or comes_down_her_line()) and not keeps_to_the_carriageway() \
-			and speed() < Tuning.WALK_SPEED and line_reach() >= way_across_reach_bound()
+			and speed() < Tuning.WALK_SPEED and line_reach() >= _way_across_reach_bound()
 
 ## The distance from a sidewalk's curb edge to the middle of the column against the buildings across
 ## the street (`WayAcrossRule`'s far column), in px: what a row slower than she is that comes down her
 ## sidewalk on foot must stay under (`validate()`), so that the far column is out of its reach from
 ## every line of hers. Measured on the narrowest street of the city, where the far column is
 ## nearest, so a row under it is out of reach on every street.
-func way_across_reach_bound() -> float:
+func _way_across_reach_bound() -> float:
 	return float(_lattice.narrowest_street() * Tuning.TILE_SIZE) - _lattice.sidewalk_px() - Tuning.TILE_SIZE * 0.5
 
 ## How far a row denies ground: **the disc it charges for**, `obstructs_within()` wherever it has a

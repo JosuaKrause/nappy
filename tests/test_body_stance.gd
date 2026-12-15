@@ -25,20 +25,25 @@ class SidewalkStreets extends WorldMap:
 	func _init(north_south: bool) -> void:
 		_north_south = north_south
 
+	## Overrides WorldMap.lattice.
+	func lattice() -> StreetLattice:
+		return Lattices.game()
+
 	## Overrides WorldMap.corridor_offsets.
 	func corridor_offsets(tile: Vector2i) -> Vector2i:
 		if _north_south:
-			return Vector2i(posmod(tile.x, Lattices.up().width()), -1)
-		return Vector2i(-1, posmod(tile.y, Lattices.across().width()))
+			return Vector2i(posmod(tile.x, lattice().up().width()), -1)
+		return Vector2i(-1, posmod(tile.y, lattice().across().width()))
 
 	## Overrides WorldMap.pavement_inward.
 	func pavement_inward(tile: Vector2i) -> Vector2i:
 		var offsets := corridor_offsets(tile)
 		var offset := maxi(offsets.x, offsets.y)
 		var step := Vector2i.RIGHT if _north_south else Vector2i.DOWN
-		if offset < Lattices.game().sidewalk():
+		var street := lattice().streets(_north_south)
+		if offset < street.road_start():
 			return -step
-		if offset >= Lattices.up().width() - Lattices.game().sidewalk():
+		if offset >= street.road_end():
 			return step
 		return Vector2i.ZERO
 

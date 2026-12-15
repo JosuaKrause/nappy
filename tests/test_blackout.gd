@@ -70,7 +70,7 @@ func _begin(t: TestRunner, from_the_start := false) -> void:
 	_resistance.reset()
 	_map = CityMap.new(Lattices.game())
 	_map.record_power_station(STATION, Vector3i(-1, -1, -1), STATION_DOOR)
-	_signals = TrafficSignals.new(null)
+	_signals = TrafficSignals.new(_map)
 	_events = FakeEventManager.new()
 	_events.masts_to_silence = 2
 	_buildings.clear()

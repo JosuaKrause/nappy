@@ -83,11 +83,13 @@ func _test_every_coordinate_is_in_one_street_or_one_block(t: TestRunner, lattice
 			if section.start_of(index) != at or section.end_of(index) != at + section.width():
 				wrong.append(at)
 			for offset in section.width():
-				if section.offset_at(at) != offset or section.index_at(at) != index:
+				if section.offset_at(at) != offset or section.index_at(at) != index or section.street_at(at) != index \
+						or lattice.street_at(section.runs_up(), at) != index:
 					wrong.append(at)
 				at += 1
 			for _tile in lattice.block():
-				if section.offset_at(at) != -1 or section.index_at(at) != index:
+				if section.offset_at(at) != -1 or section.index_at(at) != index or section.street_at(at) != -1 \
+						or lattice.street_at(section.runs_up(), at) != -1:
 					wrong.append(at)
 				at += 1
 		t.check(wrong.is_empty(), "%s: every tile is in the street or the block it is counted in (wrong at %s)"
@@ -104,12 +106,8 @@ func _test_a_street_is_sidewalk_road_sidewalk(t: TestRunner, lattice: StreetLatt
 			read += "r" if section.is_road(offset) else "s"
 		t.check(read == "ss" + "r".repeat(section.road()) + "ss",
 				"%s: two sidewalks with the road between: %s" % [_name(lattice, section), read])
-		t.check(not section.is_road(-1) and section.sidewalk_side(-1) == 0,
-				"%s: off the street is neither" % _name(lattice, section))
+		t.check(not section.is_road(-1), "%s: off the street is no road" % _name(lattice, section))
 		var last := section.width() - 1
-		t.check(section.sidewalk_side(0) == -1 and section.sidewalk_side(last) == 1
-				and section.sidewalk_side(section.road_start()) == 0,
-				"%s: the low sidewalk is before the road and the high one past it" % _name(lattice, section))
 		t.check(section.into_sidewalk(0) == 0 and section.into_sidewalk(1) == 1
 				and section.into_sidewalk(last - 1) == 0 and section.into_sidewalk(last) == 1,
 				"%s: a sidewalk is counted from its own low tile" % _name(lattice, section))
@@ -160,6 +158,9 @@ func _test_the_blocks_fill_the_map_between_the_streets(t: TestRunner, lattice: S
 
 func _test_a_tile_is_in_a_box_a_street_or_a_block(t: TestRunner, lattice: StreetLattice) -> void:
 	var box := lattice.box_rect(Vector2i(2, 1))
+	t.check(lattice.streets_before(box.position) == Vector2i(2, 1) and lattice.streets_before(box.end) == Vector2i(2, 1)
+			and lattice.streets_before(box.position - Vector2i.ONE) == Vector2i(1, 0),
+			"a box and the block past it are counted from its two streets")
 	t.check(lattice.box_origin(Vector2i(2, 1)) == box.position and lattice.box_size() == box.size,
 			"a box is its first tile and its size")
 	for tile: Vector2i in [box.position, box.end - Vector2i.ONE]:
@@ -191,9 +192,14 @@ func _test_the_sidewalks_line_the_road(t: TestRunner, lattice: StreetLattice) ->
 				var tile := Vector2i(x, y)
 				var offsets := lattice.offsets_at(tile)
 				var road := lattice.streets(not horizontal).is_road(offsets.y if horizontal else offsets.x)
-				if road == (bands[0].has_point(tile) or bands[1].has_point(tile)):
+				var side := 0 if road else -1 if bands[0].has_point(tile) else 1
+				if road == (bands[0].has_point(tile) or bands[1].has_point(tile)) \
+						or lattice.sidewalk_side_at(tile) != (Vector2i.DOWN if horizontal else Vector2i.RIGHT) * side:
 					wrong += 1
 		t.check(wrong == 0, "every tile of the street is on the road or in one of them (%d are not)" % wrong)
+	t.check(lattice.sidewalk_side_at(lattice.box_origin(Vector2i.ONE)) == Vector2i.ZERO
+			and lattice.sidewalk_side_at(lattice.block_rect(Vector2i.ONE).position) == Vector2i.ZERO,
+			"a box's corner and a block's tile are on no one street's sidewalk")
 
 ## A point in each lane goes to the curb on its own side, and either to the street's middle, kept where it
 ## is along the street.

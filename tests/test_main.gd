@@ -58,7 +58,7 @@ class AskedSource extends RefCounted:
 	var seeds: Array[int] = []
 	var handed: Array[CityMap] = []
 
-	func ask(seed_value: int) -> CityMap:
+	func ask(seed_value: int, _lattice: StreetLattice) -> CityMap:
 		seeds.append(seed_value)
 		var map := MapCache.of(seed_value)
 		handed.append(map)

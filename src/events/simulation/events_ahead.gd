@@ -431,7 +431,8 @@ var _still_wanted := false
 func _work_ahead_by() -> float:
 	return _draw_ahead()
 
-## `UnitDraw.draw_ahead()` on the streets of the world's map.
+## `UnitDraw.draw_ahead()` on the streets of the world's map, which has them wherever a walk has units
+## to draw.
 func _draw_ahead() -> float:
 	return UnitDraw.draw_ahead(world.map().lattice())
 
@@ -650,15 +651,18 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 ## (`ResistanceDirector._send_the_neighbor_home()`), which alone moves the start on most cities.
 ## The start's draw takes 0.1 to 0.3 s: behind the day's brief on a first day, and on the wait after
 ## the end-of-day screen's continue on a retry or the next day, which show no brief.
-static func _start_draw_ahead(lattice: StreetLattice) -> float:
-	return UnitDraw.draw_ahead(lattice) * 2.0
+func _start_draw_ahead() -> float:
+	return _draw_ahead() * 2.0
 
 ## **Draws the units round `at`, where a walk starts, out to `_start_draw_ahead()` beyond the stream
 ## radius** (`stream_radius`, handed in by the manager): the start's draw, behind the title or the
 ## day's brief, so the clock starts with the ground round her door whole. Answers whether it drew
 ## any unit.
 func draw_round_her_start(at: Vector2, stream_radius: float) -> bool:
-	return draw_the_ground_round(at, stream_radius + _start_draw_ahead(world.map().lattice()))
+	# A walk with no units to draw may stand on a map with no streets (the building).
+	if not _walk.unit_draw():
+		return false
+	return draw_the_ground_round(at, stream_radius + _start_draw_ahead())
 
 ## **What a draw placed joins the walk**: a placed row through the streaming, its body recorded
 ## where it stands, as a row placed after dawn is (`EventStreaming.add()`); a row handed to her
