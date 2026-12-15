@@ -16,6 +16,12 @@ extends RefCounted
 ## gap may change a choice. A line crossed, or a same-row gap under it that moves, is printed as
 ## `CROSS`; otherwise the vehicle prints `none`.
 ##
+## **And where the shifted body and its field stand** (`OVER`): whether the vehicle's real-size
+## footprint, moved by its shift, overlaps another placed body (today's solid disc,
+## `EventPlan.obstructs_within()`, round its `body_at()`) that the unshifted footprint did not, and
+## whether its field (`EventPlan.field_reach()`), moved with it, comes within
+## `Tuning.CHECKPOINT_EVENT_GAP` of a region door's body (a plan `is_door()`) where it did not.
+##
 ## Days planned as `tests/probes/placement_fingerprint.gd` plans them (`DayDirector.start()`'s
 ## city and events half), on today's main: the tiles are today's choices, the lengths real size.
 ## Run from a scratch export of main:
@@ -25,6 +31,15 @@ extends RefCounted
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEEDS: Array[int] = [4242, 77, 1, 23, 9001, 31337]
 const DAYS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+## Width as seen at 1.9 (how deep it stands across its sidewalk): [across, up]; the riot van and
+## the moving van take the widest van measured.
+const WIDTHS := {
+	"delivery_van": [32.3, 50.2],
+	"ice_cream_van": [31.8, 49.4],
+	"repair_van": [32.3, 50.2],
+	"night_raid": [32.3, 50.2],
+	"moving_van": [32.3, 50.2],
+}
 ## Length as seen at 1.9: [on a street running across, on a street running up].
 const LENGTHS := {
 	"delivery_van": [85.9, 55.2],
@@ -37,13 +52,14 @@ const LENGTHS := {
 var _vans := 0
 var _shifted := 0
 var _crossed := 0
+var _over := 0
 
 func run(t: TestRunner) -> void:
 	for seed_value in SEEDS:
 		for day in DAYS:
 			_a_day(t, seed_value, day)
-	print("CS_TOTAL parked vehicles %d | shifted %d | spacing lines crossed %d"
-			% [_vans, _shifted, _crossed])
+	print("CS_TOTAL parked vehicles %d | shifted %d | spacing lines crossed %d | new overlaps or door gaps entered %d"
+			% [_vans, _shifted, _crossed, _over])
 	t.check(_vans > 0, "there were parked vehicles (%d)" % _vans)
 
 func _a_day(t: TestRunner, seed_value: int, day: int) -> void:
@@ -131,6 +147,32 @@ func _measure(walk: String, map: CityMap, plans: Array[EventPlan]) -> void:
 				crossed.append("CROSS %s: %s, gap %.1f -> %.1f" % [other.row_id(), why, before,
 						after])
 		_crossed += crossed.size()
+		var depth: float = (WIDTHS[id][1] if vertical else WIDTHS[id][0]) * 0.5
+		var half_extent := Vector2(depth, half) if vertical else Vector2(half, depth)
+		var before_box := Rect2(from - half_extent, half_extent * 2.0)
+		var after_box := Rect2(to - half_extent, half_extent * 2.0)
+		for other in plans:
+			if other == plan or not other.is_placed():
+				continue
+			var at := other.body_at()
+			if other.is_door():
+				var limit := Tuning.CHECKPOINT_EVENT_GAP + plan.field_reach()
+				if at.distance_to(to) < limit and at.distance_to(from) >= limit:
+					crossed.append("OVER door %s: field enters its gap, %.1f -> %.1f against %.0f"
+							% [other.row_id(), at.distance_to(from), at.distance_to(to), limit])
+					_over += 1
+			var radius := other.obstructs_within()
+			if radius <= 0.0:
+				continue
+			if _box_meets_disc(after_box, at, radius) and not _box_meets_disc(before_box, at, radius):
+				crossed.append("OVER %s: the moved footprint meets its body" % other.row_id())
+				_over += 1
 		print("CS %s | %s | tile %s | %s | half %.1f | to box %.1f | shift %.1f | %s"
 				% [walk, plan.row_id(), tile, "up" if vertical else "across", half, best, shift,
 				"none" if crossed.is_empty() else "; ".join(crossed)])
+
+## Whether `box` and the disc of `radius` round `centre` overlap.
+static func _box_meets_disc(box: Rect2, centre: Vector2, radius: float) -> bool:
+	var nearest := Vector2(clampf(centre.x, box.position.x, box.end.x),
+			clampf(centre.y, box.position.y, box.end.y))
+	return nearest.distance_to(centre) < radius

@@ -8,6 +8,6 @@
 
 **The player's words it rests on:** "we can do true sized cars" · "so for a van to block the sidewalk it will need to block the whole sidewalk" · "one thing is if it's blocking it should actually block. place the objects on the sidewalk in a way that the player can't pass" · "judging the abduction or full argument (not only the animations) or anything right now needs the sizes to be fixed / correct" (inbox #2336 in amber-lemur).
 
-**What stays:** which tiles things are placed on and which paths they block, every day's winnability and the routes' redundancy. Where a body stands on its tile changes: across the sidewalk by the curb-or-middle rule, and along it out of a junction box for a parked vehicle beside one, with the placement fingerprints holding that every choice stays the same (the plan's 4.2).
+**What stays:** which tiles things are placed on and which paths they block, every day's winnability and the routes' redundancy. Where a body stands on its tile changes across the sidewalk by the curb-or-middle rule. A parked vehicle beside a junction, which no answer keeps on every tile it has today, waits on the player's question parked-van-at-a-corner (the plan's 4.2 and section 11).
 
 **What is judged:** the streets of a day played at the new sizes, the stroller at each vehicle at the curb, and the vehicle scenes that waited for it. How far noise reaches against the wider roads is settled once the sizes are in.

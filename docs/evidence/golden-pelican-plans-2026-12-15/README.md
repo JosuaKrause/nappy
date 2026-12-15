@@ -13,7 +13,7 @@ of the repository or a baked atlas, and a probe is a measurement, not a test. Th
 **Where.** The probes ran on scratch copies of main (an export with `git archive`): both planners' first probes at
 main `26f9d0cb7e5acc1b55827901db99b793e5d5b656`, the Opus planner's route-tree run for its critique at
 `0978a1d89b1d45d30ad6515702344961996d860e`, and the probe made for the review's corner finding at
-`94d9ef2d7968e6c1e66153aba1c58fa17831f52f`; the plan was read against `674aeeb1d610c4a9e1a344e19c53f458214c94a0`.
+`ed56fc68d0df7793f7bbe659206b701bfac4cde2`; the plan was read against `674aeeb1d610c4a9e1a344e19c53f458214c94a0`.
 `probes-fable/README.md`, `probes-opus/odd-street-width.md` and the header of each script say what it was run against
 and what it changed in its copy (the Opus planner's odd-width probe changes one constant, `odd-street-width.patch`,
 with its paths made relative to the repository). One output has no header of its own:
@@ -40,7 +40,7 @@ with `python3 -I`. The `.out.txt` and `.out.md` files are what each printed, kep
 | `joint-plan.md` | The signed plan as both planners signed it, "Still disagreed" empty. The queue's copy, `docs/todo/2026-12-14-golden-pelican/plan.md`, has its paths pointing here and carries the changes the review's fixer made after the signature, which its head names: the shift out of a junction box, the wreck row, the repair van's work site, the turn's least radius and the note on the city's new scale. |
 | `probes-fable/` | The Fable planner's probes: `bodies_today.gd` (every catalogue row's body and gaps today), `across_224.gd`, `numbers.py` (footprints, the road, the horn, the map), `route_tree_at_7.out.txt` and `doors_at_7.out.txt`, with what each printed and its README. |
 | `probes-opus/` | The Opus planner's probes: `lane_rules_d1.py` (the lane rules on the fixture), `sidewalk_gaps.py` (the gap beside each blocking object), and the odd street width probe (`odd-street-width.md`, `odd-street-width.patch`, `route-tree-odd-width.out.txt`), with what each printed. |
-| `probes-review/` | The probe made for the review's corner finding, by the fixer of the review, not a planner: `corner_shift.gd` (over six seeds and fourteen days, every parked vehicle standing within its real-size half-length of a junction box, its shift out of the box along its sidewalk, and which spacing lines of the day's placement that shift would move), and `corner_shift.out.txt`, its `CS` lines. |
+| `probes-review/` | The probe made for the review's corner finding, by the fixer of the review, not a planner: `corner_shift.gd` (over six seeds and fourteen days, every parked vehicle standing within its real-size half-length of a junction box, its shift out of the box along its sidewalk, which spacing lines of the day's placement that shift would move, and whether the moved footprint meets another body or its field enters a checkpoint door's gap), and `corner_shift.out.txt`, its `CS` lines. |
 
 **Left out.** The planners' task text, which names folders of the machine it was written on. Every file was read before
 it was committed, and no path of that machine, user name or session identifier remains in it.
