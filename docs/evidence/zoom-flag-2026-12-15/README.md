@@ -1,8 +1,8 @@
 # `--zoom` on a day she stands still through
 
 **Claim.** With `--zoom 0.25` her camera drew the play zoom, not a quarter of it, on a day she stands still
-(day 3 on, which walk no tutorial route); after the fix it draws the quarter. Four stills, one seed. Limits: one seed and one day; the
-frames show the picture is as wide as the flag says, nothing about the rest of the day.
+(from day 3 on: no tutorial route walks her then); after the fix it draws the quarter. Four stills. Limits: one
+seed, and stills of day 3 alone, the other days below being runs that were looked at and not kept; the frames show the picture is as wide as the flag says, nothing about the rest of the day.
 
 **Command** (the same for all four, 2 seconds, 1280x720, the flag only where named):
 
