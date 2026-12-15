@@ -32,7 +32,7 @@ var nose := 0.0
 ## that needs a junction box to fit in, and reversing where it stands is the last resort with no
 ## path in it, so a car that drove up to a wall would stand there nose-on and take the street behind
 ## it with it. It has to decide while the last junction is still in front of it, which is what
-## `LaneMover.lookahead_tiles()` is measured to reach.
+## `LaneMover.Lane.lookahead_tiles()` is measured to reach.
 ##
 ## **A walker acts only on the next tile, because its answer costs a stride.** *(2026-09-19:
 ## "pedestrians should only avoid the area if they cannot reach it physically. right now they give

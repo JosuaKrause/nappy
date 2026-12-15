@@ -93,7 +93,7 @@ func _one_day(city: City, map: CityMap, city_seed: int, day: int) -> void:
 		for agent: CrowdAgent in RunCity.crowd(city).agents():
 			if agent.lane().kind() != CrowdAgent.Kind.CAR:
 				continue
-			if agent._blocked_in > LaneMover.lookahead_tiles(Lattices.game()):
+			if agent._blocked_in > agent.lane().lookahead_tiles():
 				continue
 			# A recycled car carries its old `_blocked_in` until its first scan in the new lane,
 			# and its scan origin is the sentinel until then. There is no tile to attribute.

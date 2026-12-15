@@ -35,12 +35,12 @@ const STEER_SPEED := 90.0
 ## spends the next three tiles steering back to its lane. Rare with a handful of closures a day;
 ## constant once every calm zone has four dead-end arms on it. Seeing it a street early and turning
 ## in the middle of the junction is what `WalkerStrategy._can_turn_here` is for.
-static func lookahead_tiles(lattice: StreetLattice) -> int:
+static func _tiles_looked_ahead(lattice: StreetLattice) -> int:
 	return lattice.widest_street() + 1
 
 ## The same distance in px, for the probes.
 static func lookahead(lattice: StreetLattice) -> float:
-	return float(lookahead_tiles(lattice) * Tuning.TILE_SIZE)
+	return float(_tiles_looked_ahead(lattice) * Tuning.TILE_SIZE)
 
 ## What `Lane.blocked_in()` answers where nothing within the look-ahead is in the way: more tiles
 ## than any look-ahead reaches.
@@ -157,7 +157,7 @@ var door_ahead_along := INF
 var _map: CityMap
 ## The map's own (`CityMap.lattice()`), kept beside it since every mover asks its street each tick.
 var _lattice: StreetLattice
-## How far it looks ahead, in tiles and px (`lookahead_tiles()`), worked out once where it is handed
+## How far it looks ahead, in tiles and px (`_tiles_looked_ahead()`), worked out once where it is handed
 ## its map since every strategy asks it each tick.
 var _lookahead_tiles := 0
 ## The sections of the streets its lane runs along and of the ones that cross it, for its direction.
@@ -271,7 +271,7 @@ class Lane:
 	func lookahead() -> float:
 		return _of._lookahead_px
 
-	## `LaneMover.lookahead_tiles()` for its lane's lattice.
+	## `LaneMover._tiles_looked_ahead()` for its lane's lattice.
 	func lookahead_tiles() -> int:
 		return _of._lookahead_tiles
 
@@ -619,7 +619,7 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	_take_the_shape()
 	_map = map
 	_lattice = map.lattice()
-	_lookahead_tiles = lookahead_tiles(_lattice)
+	_lookahead_tiles = _tiles_looked_ahead(_lattice)
 	_lookahead_px = lookahead(_lattice)
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
@@ -660,7 +660,7 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	_take_the_shape()
 	_map = map
 	_lattice = map.lattice()
-	_lookahead_tiles = lookahead_tiles(_lattice)
+	_lookahead_tiles = _tiles_looked_ahead(_lattice)
 	_lookahead_px = lookahead(_lattice)
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
@@ -1217,7 +1217,7 @@ func _lane_centre_here() -> float:
 	return _strategy.lane_centre_here()
 
 ## How far the way ahead is clear, in tiles, worked out **once per tile** rather than once per
-## frame. `NOTHING_AHEAD` means nothing within reach (`lookahead_tiles()`).
+## frame. `NOTHING_AHEAD` means nothing within reach (`_lookahead_tiles`).
 ##
 ## **Sampling a tile grid by stepping world points aliases, and it aliases where it matters.** A
 ## single probe fired seven tiles out answers *is there something coming up* and cannot answer *is

@@ -1058,14 +1058,14 @@ func _test_traffic_gives_way_at_a_crossing(t: TestRunner) -> void:
 			% [pulled_away, tested])
 
 ## Whether the road in front of a car is clear as far as it looks: none of the next
-## `LaneMover.lookahead_tiles()` tiles along its lane is one its strategy cannot go on to
+## `LaneMover.Lane.lookahead_tiles()` tiles along its lane is one its strategy cannot go on to
 ## (`LaneStrategy.cannot_go_on()`), the question the car's own look-ahead asks of each.
 func _road_is_clear_ahead(agent: CrowdAgent) -> bool:
 	var forward := agent.heading()
 	var step_tile := Vector2i(roundi(forward.x), roundi(forward.y))
 	var vertical := absf(forward.y) > 0.0
 	var here := _city.map().world_to_tile(agent.global_position)
-	for step in range(1, LaneMover.lookahead_tiles(Lattices.game()) + 1):
+	for step in range(1, agent.lane().lookahead_tiles() + 1):
 		if agent.lane().strategy().cannot_go_on(vertical, here + step_tile * step):
 			return false
 	return true
