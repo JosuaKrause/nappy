@@ -131,6 +131,10 @@ func _prepare(tag: String, parent: Node) -> void:
 		body.stand_in_the_wall()
 	corridor = Corridor.of(_tree)
 
+## What stands for the day before the dawn places anything: the seals and the region wall's bodies.
+func standing() -> Array[EventPlan]:
+	return _standing.duplicate()
+
 ## The dawn's placements, planned on the stream both probes use (`placement_view_mix:i:day`),
 ## the street trees refreshed once it has placed.
 func placements() -> Array[EventPlan]:
