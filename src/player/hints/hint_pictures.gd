@@ -43,11 +43,15 @@ const CROSSWALK_UPRIGHT := &"ui/hint_crosswalk_upright"
 const CROSSWALK_STACKED := &"ui/hint_crosswalk_stacked"
 const CROSSWALK_BAND_UPRIGHT := &"ui/hint_crosswalk_band_upright"
 const CROSSWALK_BAND_STACKED := &"ui/hint_crosswalk_band_stacked"
-## Where the pram's own region stands on its band, centred across it: the line its foot is on, in the
-## band's canvas, so its wheels lie on the stripes. In profile (`Stroller.PRAM_SIDE`) on the upright
-## band, from the front (`Stroller.PRAM_FRONT`) on the stacked one, as she pushes it across each.
-const PRAM_FOOT_UPRIGHT := 32.0
-const PRAM_FOOT_STACKED := 37.0
+## Where the pram's own region stands on its band, centred across it: the line its lower edge is on, in
+## the band's canvas, so its wheels lie on the stripes. The region has a few empty rows under the
+## wheels and over the hood, and only empty ones lie over the top of the canvas. In profile on the
+## upright band, from the front on the stacked one, as she pushes it across each.
+const PRAM_FOOT_UPRIGHT := 39.0
+const PRAM_FOOT_STACKED := 40.0
+## The ways the pram faces on the two bands, `EightDirection`'s sectors east and south.
+const PRAM_FACES_UPRIGHT := 0
+const PRAM_FACES_STACKED := 2
 
 var _atlas: AtlasLibrary
 
@@ -68,10 +72,8 @@ func of(kind: HintKind.Kind, subject: ThoughtPicture, direction := Vector2i.ZERO
 			return _alone(TreePictures.region(0))
 		HintKind.Kind.USE_ZEBRA:
 			if direction.y != 0:
-				return _pram_on(CROSSWALK_BAND_STACKED, StringName(Stroller.PRAM_FRONT),
-						PRAM_FOOT_STACKED)
-			return _pram_on(CROSSWALK_BAND_UPRIGHT, StringName(Stroller.PRAM_SIDE),
-					PRAM_FOOT_UPRIGHT)
+				return _pram_on(CROSSWALK_BAND_STACKED, PRAM_FACES_STACKED, PRAM_FOOT_STACKED)
+			return _pram_on(CROSSWALK_BAND_UPRIGHT, PRAM_FACES_UPRIGHT, PRAM_FOOT_UPRIGHT)
 		HintKind.Kind.CROSS_STREET:
 			return _alone(CROSSWALK_STACKED if direction.y != 0 else CROSSWALK_UPRIGHT)
 		HintKind.Kind.TURN_BACK:
@@ -99,12 +101,12 @@ func _alone(name: StringName) -> HintPicture:
 		return null
 	return HintPicture.new(layer.get_size()).with_layer(layer, Rect2(Vector2.ZERO, layer.get_size()))
 
-## The crosswalk's `band` with the pram's own region `pram` standing on it at its own size, centred
-## across the band and its foot on the line `foot`: whichever pram the bake drew, the illustrated one
-## or the SVG, so the bubble's pram is the one she pushes.
-func _pram_on(band: StringName, pram: StringName, foot: float) -> HintPicture:
+## The crosswalk's `band` with the pram's own region facing `sector` standing on it at its own size,
+## centred across the band and its lower edge on the line `foot`, so the bubble's pram is the one she
+## pushes.
+func _pram_on(band: StringName, sector: int, foot: float) -> HintPicture:
 	var ground := _atlas.region(band)
-	var body := _atlas.region(pram)
+	var body := _atlas.region(StringName(PushingFigure.stroller_region(sector)))
 	if ground == null or body == null:
 		return null
 	var at := Vector2((ground.get_size().x - body.get_size().x) * 0.5, foot - body.get_size().y)

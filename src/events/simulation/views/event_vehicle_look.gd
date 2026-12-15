@@ -4,8 +4,20 @@ extends EventLook
 ## fire engine and the unmarked van, drawn over their own bodies on wheels that stay on the ground),
 ## and the stationary wrecks, the moving van and the repair van at its manhole.
 
+## The pictures of the model this vehicle is drawn from, null for one drawn another way.
+var _modelled: ModelledVehicle
+
+## Handed, as its event is set up, what every look is handed.
+func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
+		skip_draw: bool, drawn_view: DrawnView) -> void:
+	super(owner, look, body, drawer, skip_draw, drawn_view)
+	_modelled = EventPictures.modelled_vehicle(look.picture())
+
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
+	if _modelled != null:
+		_draw_modelled_vehicle(canvas)
+		return
 	match _look.picture():
 		EventDef.Look.DELIVERY_VAN:
 			# Always sited facing east — `AT_THE_KERB` never overrides `EventPlan.
@@ -31,17 +43,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			# purely horizontal — so the diagonal and front/back views this table adds are never
 			# actually reachable; the row draws its side view.
 			_draw_eight_view(EventPictures.LORRY_BY_VIEW, event.facing_now(), canvas)
-		EventDef.Look.POLICE_CAR:
-			# East-authored — see `ICE_CREAM_VAN` above — and a real octant: `police_patrol` is
-			# mobile and turns corners along its own patrol route, so its diagonal views are
-			# ordinarily reachable. Drawn over its own body rather than standing on its node — see
-			# `body_anchor()` — with the shadow, which is the body's shape, under the node on the
-			# ground.
-			var view := select_view(event.facing_now())
-			_draw_body_shadow(canvas, Vector2(0.0, -current_bob()))
-			_draw_eight_view(EventPictures.POLICE_CAR_BY_VIEW, event.facing_now(), canvas, false,
-					{}, false,
-					body_anchor(view))
 		EventDef.Look.UNMARKED_VAN:
 			# West-authored, like `delivery_van` and `fire_engine` above — see
 			# `_draw_eight_view()`'s own doc comment on `side_faces_west` — and drawn over its own
@@ -69,22 +70,50 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			# as every stationary vehicle is; its contact shadows are in the pictures.
 			_draw_stationary_vehicle(EventDef.Look.REPAIR_VAN, _body.drawn_width(), canvas)
 
+## A vehicle rendered from a model, on `canvas`: the body of the way it heads, lifted by the bob the
+## canvas is lifted by, its wheels over it and drawn back down by as much, and its long shadow. **No
+## picture is mirrored**: each of the eight ways has its own. What it draws stands on its ground line
+## (`_ground_line()`), a car that drives over its body and any other on its node. The shadow is cast only
+## where the vehicle stands in the world (`_stands_on()`), never from a copy of it, which lies over the
+## shadow that is there already.
+func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
+	var at := Vector2(0.0, _ground_line()
+			+ float(_modelled.canvas_margins()[select_view(event.facing_now())]))
+	var back_down := Vector2(0.0, -current_bob())
+	if not _casts_a_long_shadow():
+		_draw_body_shadow(canvas, back_down)
+	elif _stands_on(canvas):
+		_shadow.cast_picture_more(_modelled.shadow(_view_sector),
+				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
+	_drawer.stand(canvas, _modelled.body(_view_sector), at)
+	_drawer.stand(canvas, _modelled.wheels(_view_sector), at + back_down)
+
+## Whether the shadow it casts is the long one of its model: a vehicle that has a model, casts a
+## shadow and draws it from the shadow page. Under `--polygon-shadows` there is no shadow node and it
+## fills its wheel pairs' ovals, as a car of the crowd's does.
+func _casts_a_long_shadow() -> bool:
+	return _modelled != null and _shadow != null and _look.casts_a_shadow()
+
 ## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
 ## oval per wheel pair of the body its wheels stand under (`_wheel_shape()`,
 ## `GroundShape.paired_shadow_outlines()`), laid along the way its picture faces
 ## (`_wheel_axis()`), the nearer pair on the picture's own ground line — the bottom of its body
 ## for a car drawn over its body (`_ground_line()`), its node for every other vehicle — so no
-## shadow shows above a roof or behind a body with nothing under its tyres.
+## shadow shows above a roof or behind a body with nothing under its tyres. One that casts the long
+## shadow of its model is traced as the crowd's are, by the box of its picture
+## (`GroundShadow.outlines()`).
 ##
 ## Overrides EventLook.shadow_outlines.
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	if _casts_a_long_shadow():
+		return _shadow.outlines(origin)
 	var shape := _wheel_shape()
 	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow():
 		var none: Array[PackedVector2Array] = []
 		return none
 	return shape.paired_shadow_outlines(origin, _wheel_axis(), _ground_line())
 
-## The ovals `shadow_outlines()` lays under its wheel pairs, what the shadow node draws.
+## The ovals under its wheel pairs, what the shadow node draws for a vehicle that casts no long shadow.
 ##
 ## Overrides EventLook.shadow_ovals.
 func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
