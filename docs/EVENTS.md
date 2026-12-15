@@ -1478,7 +1478,7 @@ Four things worth keeping straight:
   pace, over walkable ground by the way `leave_along()` plans on from its end
   (`EventDeparture.way_out_from()`), never in a straight line away from her, which from
   anywhere not level with the band along its street crosses the roofs beside it, and never through
-  the tiles under his own band, so he goes round it by the open ground. The barrier is its own node (`RoadblockBand`) and costs nothing while he goes, as a
+  the tiles under his own band, so he goes round it by the open ground. The barrier is its own nodes (its slices, `SpreadLook.Slice`) and costs nothing while he goes, as a
   roadblock's band never costs anything (its peak is 0: the guard is the danger, not the
   concrete). He is in her view as he goes, so he is held to the rule above and not to `EventDeparture.LEAVING_GIVES_UP`'s
   clock (`EventDeparture._must_clear_sight`, as for a car): the instance goes back to being only the
@@ -2495,11 +2495,15 @@ standing at his. Two fields make that work and both are general rather than writ
   stops waiting, because a moving pursuer with a body is a wall. A barrier is not the man's own
   bulk: `EventBarrierPost` pins it at the place it was left and its look draws it there for the
   rest of the event's life, so **the sidewalk and road he abandoned stay shut behind him**. Nothing appears and nothing
-  disappears. **The barrier is furniture, not part of the man**: the guards posted beside the band
-  are their own node in the entity layer (`RoadblockLook.RoadblockBand`) standing at the body, and
-  the band's segments slices of their own at their own feet (`SpreadLook.Slice`), so they never
-  ride his stride bob and never re-sort with him, and the body is re-pinned through his departure
-  too. **It outlives the chase**: when the chase ends — she shook him off, or his chase
+  disappears. **The barrier is furniture, not part of the man**: each guard posted beside the band
+  is a node of his own in the entity layer (`RoadblockLook.PostedGuard`) standing at his own feet
+  (`EventFootprints.guard_post_offset()`), so whoever walks behind his feet is drawn behind him and
+  whoever walks in front of them in front, with his shadow on the shadows' layer under everybody, and
+  the band's segments are slices of their own at their own feet (`SpreadLook.Slice`), so none of
+  them ever rides his stride bob or re-sorts with him, and the body is re-pinned through his
+  departure too. The glow round the barrier and the guards posted at it is behind all of them
+  (`RoadblockLook.RimStand`), and the guard who sets off stands, as the event's own node, at the
+  feet his posted node stood at. **It outlives the chase**: when the chase ends — she shook him off, or his chase
   ran out — he walks away at his chasing pace over walkable ground, and the instance goes back to
   being only the barrier, waiting and solid, with the post he left empty. **A warning that ends with her walking back out of his
   225px is not a chase**: he is back at the band, both guards posted and the body under him, and

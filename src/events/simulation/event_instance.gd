@@ -1916,8 +1916,9 @@ func solid_axis() -> Vector2:
 ##
 ## - **A finished event refuses a lit rim**, since it still sits among the live instances for one
 ##   more frame than its field (already zero) would otherwise buy it.
-## - **While a guard walks away from his barrier any rim is the barrier's**, on the band
-##   (`RoadblockLook.RoadblockBand`'s own, `band`) and not on the man, who is costing her nothing.
+## - **While the guards stand posted, and while a guard walks away from his barrier, any rim is
+##   the barrier's**, on the band (`band`, behind `RoadblockLook.RimStand`) and not on the man, who
+##   is costing her nothing or has not set off.
 ##   **An instance never holds two rims at once** (`ExcitementHalo` counts one block per source
 ##   against `EntityHalo.RIM_BUDGET`): the man's is given back on the spot as the band's is built,
 ##   and the band's on the spot as the instance's own is wanted again once the barrier stands alone.
@@ -1963,18 +1964,24 @@ class Rim extends SourceRim:
 		if _halo != null and _halo.get_parent() is SpreadLook.Slice:
 			_let_go()
 		var banded := band.entity_halo()
-		if banded != null and banded.get_parent() is SpreadLook.Slice:
+		if banded != null and (banded.get_parent() is SpreadLook.Slice
+				or banded.get_parent() is RoadblockLook.RimStand):
 			band.release()
 
-## Whether the band carries this event's rim: a guard has left the barrier he stood at and the band
+## Whether the band carries this event's rim: both guards still stand posted at it, so the rim goes
+## round the barrier and them together, or a guard has left the barrier he stood at and the band
 ## still stands.
 func _the_band_carries_the_rim() -> bool:
 	var post := _composed.barrier_post()
-	return is_on_its_way_out() and post != null and post.has_left_its_body() \
-			and _look.band_node() != null and not is_gone()
+	if post == null or _look.band_node() == null or is_gone():
+		return false
+	if post.chaser_side() == 0 and not is_only_its_barrier():
+		return true
+	return is_on_its_way_out() and post.has_left_its_body()
 
-## The band's rim, behind the band's first slice, drawn before every other part of the band, as a
-## rim is behind the picture it outlines (`_rim_holder()`).
+## The band's rim, behind the first of the barrier and its guards
+## (`RoadblockLook.band_rim_holder()`), as a rim is behind the picture it outlines
+## (`_rim_holder()`).
 func _build_band_halo() -> EntityHalo:
 	var halo := EntityHalo.new(_draw_the_band_for_the_halo, func() -> float: return 0.0)
 	var holder := (_look as RoadblockLook).band_rim_holder()
