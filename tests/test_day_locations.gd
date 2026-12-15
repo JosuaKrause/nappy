@@ -226,7 +226,7 @@ func _test_the_ground_beyond_the_streets_has_its_own_locations(t: TestRunner) ->
 	var lattice := StreetNetwork.junction_count()
 	var the_box: Location = null
 	for junction in junctions:
-		if junction.tiles() == Rect2i(box, Vector2i.ONE * Lattices.across().width()):
+		if junction.tiles() == Rect2i(box, Lattices.game().box_size()):
 			the_box = junction
 	t.check(junctions.size() == lattice.x * lattice.y and the_box != null,
 			"and every junction box a street meets is one location, the whole box (%d of %d)"
@@ -423,7 +423,7 @@ func _test_each_location_is_part_of_its_whole(t: TestRunner) -> void:
 	t.check(cells.size() == 4 and of_square,
 			"a square's cells, which reach past it, are each part of the square (%d cells)"
 			% cells.size())
-	var box := Rect2i(Lattices.game().box_origin(Vector2i(3, 3)), Vector2i.ONE * Lattices.across().width())
+	var box := Rect2i(Lattices.game().box_origin(Vector2i(3, 3)), Lattices.game().box_size())
 	var the_box: Location = null
 	for junction in _grounds_of(locations, Location.Kind.JUNCTION):
 		if junction.tiles() == box:

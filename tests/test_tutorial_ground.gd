@@ -285,7 +285,7 @@ func _test_the_paving_kept_off_is_the_marked_streets_and_both_walks_boxes(t: Tes
 			var boxes: Array[Vector2i] = walk.junctions()
 			boxes.append(walk.park_street_far_junction())
 			for junction in boxes:
-				t.check(kept.has(Rect2i(junction * period, Vector2i.ONE * Lattices.across().width())),
+				t.check(kept.has(Rect2i(junction * period, Lattices.game().box_size())),
 						"the box at %s is kept off" % [junction])
 	var ground := TutorialGround.for_city(4, _seeds(4)["south"], HOME, Lattices.game())
 	var doorstep := StreetNetwork.Segment.new(Lattices.game(), Vector2i(5, 6), true).tile_rect()

@@ -297,7 +297,7 @@ static func _kerb_spread_clearance() -> int:
 ## A row that stands on the middle of its street (`EventDef.stands_mid_street()`) has the whole
 ## half street either way: the widest it may be, and it then closes the street.
 static func _middle_spread_clearance() -> float:
-	return Lattices.up().width() * Tuning.TILE_SIZE * 0.5
+	return Lattices.game().widest_street_px() * 0.5
 
 
 ## **A protest has to stay `FRICTION`, and its intensity sits close enough to the line that this
@@ -691,24 +691,26 @@ func _test_a_roadblock_covers_its_own_sidewalk_and_the_road(t: TestRunner) -> vo
 	var row := Shipped.rows().by_id("roadblock")
 	var shape := row.ground_shape()
 	var map := CityMap.new(Lattices.game())
-	var off_the_corridor := Lattices.across().width() + 3
-	var street := float(Lattices.up().width() * Tuning.TILE_SIZE)
+	var off_the_corridor := Lattices.game().widest_street() + 3
 	var sidewalk := float(Lattices.game().sidewalk() * Tuning.TILE_SIZE)
 	for across_x: bool in [true, false]:
-		for offset: int in Lattices.up().width():
+		# A street whose width lies along x runs up the screen.
+		var section := Lattices.game().streets(across_x)
+		var street := section.width_px()
+		for offset: int in section.width():
 			var tile := Vector2i(offset, off_the_corridor) if across_x \
 					else Vector2i(off_the_corridor, offset)
-			map.set_tile(tile, GameEnums.TileType.ROAD if Lattices.up().is_road(offset)
+			map.set_tile(tile, GameEnums.TileType.ROAD if section.is_road(offset)
 					else GameEnums.TileType.SIDEWALK)
 		var across := Vector2.RIGHT if across_x else Vector2.DOWN
-		for lane: int in [Lattices.game().sidewalk(), Lattices.up().width() - Lattices.game().sidewalk() - 1]:
+		for lane: int in [Lattices.game().sidewalk(), section.width() - Lattices.game().sidewalk() - 1]:
 			var tile := Vector2i(lane, off_the_corridor) if across_x \
 					else Vector2i(off_the_corridor, lane)
 			var placed := map.tile_to_world(tile)
 			var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
 			var stands := stance.center()
 			var axis := stance.pieces()[0].axis()
-			var own_low := lane * 2 < Lattices.across().width()
+			var own_low := lane * 2 < section.width()
 			var own_edge := 0.0 if own_low else street
 			var far_kerb := street - sidewalk if own_low else sidewalk
 			var far_edge := street if own_low else 0.0
@@ -739,16 +741,17 @@ func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:
 		return
 	var shape := row.ground_shape()
 	var map := CityMap.new(Lattices.game())
-	var off_the_corridor := Lattices.up().width() + 3
-	var street := float(Lattices.up().width() * Tuning.TILE_SIZE)
+	var off_the_corridor := Lattices.game().widest_street() + 3
 	for across_x: bool in [true, false]:
-		for offset: int in Lattices.up().width():
+		var section := Lattices.game().streets(across_x)
+		var street := section.width_px()
+		for offset: int in section.width():
 			var tile := Vector2i(offset, off_the_corridor) if across_x \
 					else Vector2i(off_the_corridor, offset)
-			map.set_tile(tile, GameEnums.TileType.ROAD if Lattices.up().is_road(offset)
+			map.set_tile(tile, GameEnums.TileType.ROAD if section.is_road(offset)
 					else GameEnums.TileType.SIDEWALK)
 		var across := Vector2.RIGHT if across_x else Vector2.DOWN
-		for lane: int in [Lattices.game().sidewalk(), Lattices.up().width() - Lattices.game().sidewalk() - 1]:
+		for lane: int in [Lattices.game().sidewalk(), section.width() - Lattices.game().sidewalk() - 1]:
 			var tile := Vector2i(lane, off_the_corridor) if across_x \
 					else Vector2i(off_the_corridor, lane)
 			var placed := map.tile_to_world(tile)
@@ -933,7 +936,7 @@ func _test_the_explosions_crater_leaves_the_other_lane(t: TestRunner) -> void:
 func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	var walker := rows.by_id("dog_walker")
-	var street := Lattices.across()
+	var street := Lattices.up() if Lattices.up().width() <= Lattices.across().width() else Lattices.across()
 	var far_column := (street.width() - 0.5 - street.road_start()) * Tuning.TILE_SIZE
 	for level in range(0, EventCatalogue.heat_levels()):
 		var heated := rows.heated(walker, level)

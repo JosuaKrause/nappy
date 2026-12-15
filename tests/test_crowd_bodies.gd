@@ -125,7 +125,7 @@ func _footway_span(corridor: int, near: bool) -> Vector2:
 	var last: int = Lattices.up().sidewalk_lanes()[1 if near else 3]
 	var half := float(Tuning.TILE_SIZE) * 0.5
 	return Vector2(CrowdLanes.lane_centre(Lattices.up(), corridor, first) - half,
-			CrowdLanes.lane_centre(Lattices.across(), corridor, last) + half)
+			CrowdLanes.lane_centre(Lattices.up(), corridor, last) + half)
 
 # ------------------------------------------------------------- one lane taken ---
 

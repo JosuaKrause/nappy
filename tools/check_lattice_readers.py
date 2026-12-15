@@ -6,17 +6,23 @@ A block's size, a sidewalk's width and the width of the road in each direction a
 them: everything else asks the lattice it is handed, which answers for the street that is meant, so
 a street running up the screen and one running across it may differ in width without a reader that
 still holds the other direction's number. This reads every `.gd` file under `src/`, `tests/` and
-`tools/` as text and fails two kinds of line:
+`tools/` as text and fails three kinds of line:
 
 - `Tuning.<name>` for one of the four names, in any file but the lattice's own;
 - the bare name inside `src/autoload/tuning.gd`, where the constant is in scope, anywhere but on the
-  line that declares it.
+  line that declares it;
+- a call of `StreetLattice.of_the_game()` under `src/` anywhere but in the composition root
+  (`src/main.gd`), which makes the game's lattice once and hands it down (`docs/ARCHITECTURE.md`).
+  A suite and a tool may call it, since they are their own roots.
 
 Comments and string literals are not read. A name the lattice's own file no longer reads fails too,
 so the list here cannot outlive the numbers it describes.
 
-What it cannot see: one of the numbers written out as a literal, and a width worked out from what the
-lattice answers for the wrong street.
+What it cannot see: one of the numbers written out as a literal, a width worked out from what the
+lattice answers for the wrong street, a number written out against a street of six tiles with no
+word of the lattice, an alias of `Tuning` (`const T := Tuning`, a `preload` of its script),
+`Tuning.get("BLOCK_SIZE")`, `(Tuning).BLOCK_SIZE`, a line break between `Tuning` and the name, and
+the same forms of a call of `of_the_game()`.
 
 This runs under the host's own `python3` (tools/lint.sh calls it), so it stays 3.9-compatible.
 
@@ -46,6 +52,8 @@ _ANY = "|".join(NAMES)
 QUALIFIED = re.compile(r"\bTuning[ \t]*\.[ \t]*(" + _ANY + r")\b")
 BARE = re.compile(r"(?<![\w.])(" + _ANY + r")\b")
 DECLARED = re.compile(r"^const[ \t]+(" + _ANY + r")\b")
+COMPOSITION_ROOT = "src/main.gd"
+THE_GAMES_LATTICE = re.compile(r"\bStreetLattice[ \t]*\.[ \t]*of_the_game[ \t]*\(")
 
 
 def scan(root: Path) -> list[str]:
@@ -66,6 +74,11 @@ def scan(root: Path) -> list[str]:
                 if rel == TUNING:
                     declared = DECLARED.match(code)
                     found += BARE.findall(code[declared.end() :] if declared else code)
+                if folder == "src" and rel != COMPOSITION_ROOT and THE_GAMES_LATTICE.search(code):
+                    failures.append(
+                        f"{rel}:{number}: StreetLattice.of_the_game() called outside {COMPOSITION_ROOT}; "
+                        "take the StreetLattice this is handed (tools/check_lattice_readers.py --help)"
+                    )
                 for name in found:
                     failures.append(
                         f"{rel}:{number}: {name} read outside {LATTICE}; ask the StreetLattice this is handed "

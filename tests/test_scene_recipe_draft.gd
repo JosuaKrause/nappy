@@ -63,7 +63,7 @@ func _test_the_draft_takes_whole_streets(t: TestRunner, made: SceneWorld,
 	for tile in witness.rect_tiles(segment.tile_rect()):
 		whole = whole and (ground.has(tile) or not witness.is_walkable(tile))
 	for end: Vector2i in [segment.a, segment.b]:
-		var box := Rect2i(end * Lattices.up().period(), Vector2i.ONE * Lattices.across().width())
+		var box := Rect2i(end * Lattices.up().period(), Lattices.game().box_size())
 		for tile in witness.rect_tiles(box):
 			whole = whole and (ground.has(tile) or not witness.is_walkable(tile))
 	t.check(whole and not ground.is_empty(),

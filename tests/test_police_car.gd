@@ -816,7 +816,7 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 	var period := Lattices.up().period()
 	var zebras := func(c: int) -> bool:
 		for x: int in [c * period, c * period + 1, c * period + Lattices.up().width() - 2,
-				c * period + Lattices.across().width() - 1]:
+				c * period + Lattices.up().width() - 1]:
 			if map.tile_at(Vector2i(x, lane_y)) != GameEnums.TileType.CROSSING:
 				return false
 		return map.tile_at(Vector2i(c * period - 4, lane_y)) == GameEnums.TileType.ROAD \

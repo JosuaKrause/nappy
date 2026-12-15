@@ -52,6 +52,18 @@ class CheckLatticeReadersTests(unittest.TestCase):
                 self.assertIn("src/crowd/crowd.gd:4:", found[0])
                 self.assertIn(name, found[0])
 
+    def test_the_games_lattice_made_under_src_outside_the_root_fails(self) -> None:
+        line = reader("var lattice := StreetLattice.of_the_game()")
+        found = hits({"src/crowd/crowd.gd": line})
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("src/crowd/crowd.gd:4:", found[0])
+        self.assertIn("of_the_game", found[0])
+
+    def test_the_composition_root_a_suite_and_a_tool_may_make_it(self) -> None:
+        line = reader("var lattice := StreetLattice.of_the_game()")
+        files = {check_lattice_readers.COMPOSITION_ROOT: line, "tests/lattices.gd": line, "tools/table.gd": line}
+        self.assertEqual(hits(files), [])
+
     def test_a_test_and_a_tool_are_read_too(self) -> None:
         line = reader("var tiles := Tuning.BLOCK_SIZE")
         self.assertEqual(len(hits({"tests/probes/probe.gd": line, "tools/table.gd": line})), 2)
