@@ -1,4 +1,4 @@
-# speckled-lark — Do the parked vans read along their street · 2026-12-14 · not from an entry
+# gentle-plover — Do the parked vans read along their street · 2026-12-14
 
 Run `tools/run.sh --seed 4242 --day 8 --spawn event:delivery_van --invincible --player-view`: two
 delivery vans stand either side of a street running up, the one on the west sidewalk seen from the

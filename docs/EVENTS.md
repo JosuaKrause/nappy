@@ -1408,7 +1408,7 @@ makes sense against one of them asks for it.
 
 ### A parked vehicle heads with its lane
 
-*(Inbox #2332: "cars should always be parked alongside the travel direction".)* A vehicle that
+*(inbox #2332 in pebbly-otter: "cars should always be parked alongside the travel direction")* A vehicle that
 parks (`EventDef.is_parked_along_its_street()`) is turned when it is sited, by
 `PlanBuilder.park_along()`, to the way the traffic of the lane beside its sidewalk goes
 (`CrowdLanes.way_beside()`): right on the sidewalk south of a street running across the screen and

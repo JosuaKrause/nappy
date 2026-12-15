@@ -56,8 +56,8 @@ enum Lie {
 	## open ground.
 	ACROSS,
 	## Parked along its street, headed the way the traffic of the lane beside its curb goes
-	## (`parked_along_its_street()`) *(inbox #2332: "cars should always be parked alongside the
-	## travel direction")*: the delivery van, the ice cream van, the repair van, the moving van and
+	## (`parked_along_its_street()`), as every parked vehicle stands (inbox #2332 in pebbly-otter):
+	## the delivery van, the ice cream van, the repair van, the moving van and
 	## the raid's van. Its siting turns the plan (`PlanBuilder.park_along()`), so the heading is the
 	## plan's and follows from where it stands. **Only the heading is said here**: the body stays
 	## its own shape, and a vehicle that closes its sidewalk closes it on every street alike.

@@ -11,8 +11,8 @@ func run(t: TestRunner) -> void:
 	_test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t)
 	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
 
-## **A vehicle parked at a curb heads the way the traffic beside it goes** *(inbox #2332: "cars should
-## always be parked alongside the travel direction")*, on each of the four sidewalks a street has:
+## **A vehicle parked at a curb heads the way the traffic beside it goes** (inbox #2332 in
+## pebbly-otter), on each of the four sidewalks a street has:
 ## every row that parks is built on one tile of each. Its heading spends no draw of the day's
 ## stream, so a seed's day is the same day. A row that stands at the curb and is no vehicle, and a
 ## wreck, which lies across its street, keep the facing a plan starts with.

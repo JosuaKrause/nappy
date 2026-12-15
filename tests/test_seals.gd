@@ -881,7 +881,7 @@ func _test_day_one_has_a_working_soft_pair(t: TestRunner) -> void:
 	t.check(has_soft, "day 1 has at least one working soft seal pair")
 
 ## The vans of a soft pair are placed by the planner itself rather than by the plan builder, and head
-## the way the traffic beside their own sidewalk goes like every parked vehicle (inbox #2332), so
+## the way the traffic beside their own sidewalk goes like every parked vehicle (inbox #2332 in pebbly-otter), so
 ## the pair's two point opposite ways. Asked of every van day 1's seals stand on a sidewalk.
 func _test_a_soft_pairs_vans_head_with_their_lanes(t: TestRunner) -> void:
 	var headings := {}

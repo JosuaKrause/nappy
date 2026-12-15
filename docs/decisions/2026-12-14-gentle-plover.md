@@ -1,10 +1,11 @@
-# freckled-ibis — A parked vehicle heads the way the lane beside it goes · 2026-12-14 · not from an entry
+# gentle-plover — A parked vehicle heads the way the lane beside it goes · 2026-12-14
 
-No queue item: inbox #2332, asked for in the chat and built at once. The player's words
-(2026-12-14): "cars should always be parked alongside the travel direction. ie the ice cream
-trucks in the vertical example should be vetical, too. btw the ice cream truck looks good but has
-the same size issue". The size is the entry velvet-magpie's and is not touched here. A second
-instruction while it was built (inbox #2335): the sidewalk beside a parked vehicle stays as it is,
+Asked for in the chat (inbox #2332 in pebbly-otter) and built at once; the entry gentle-plover,
+filed from the same note while it was built, asks for the same. The player's words: "cars should
+always be parked alongside the travel direction. ie the ice cream trucks in the vertical example
+should be vetical, too. btw the ice cream truck looks good but has the same size issue". The size
+is the entries sandy-rabbit's and velvet-magpie's and is not touched here. A second instruction
+while it was built (inbox #2335 in pebbly-otter): the sidewalk beside a parked vehicle stays as it is,
 what is shut stays shut and what is open stays open, and only the direction it faces changes; the
 player decides about whole or half sidewalks separately.
 
@@ -56,7 +57,7 @@ old facing and the new: the delivery van (a 22px disc at the curb tile's middle)
 frontage, the ice cream van and the repair van (24px discs) 24px, the moving van (a 28px band, a
 24px capsule along the street) 24px, and the riot van (a 44px disc on the band's middle) none. All
 are under the 28px she needs (`RouteSidewalkRule.HER_LANE_CLEARANCE`): each shut its sidewalk
-before and shuts it now, as inbox #2335 asks.
+before and shuts it now, as inbox #2335 in pebbly-otter asks.
 
 **Pictures against bodies, for the entry velvet-magpie.** The bodies are round. On a street running
 up, the delivery van, ice cream van and riot van are now drawn end on, 34px across and 50px down the
@@ -75,7 +76,7 @@ sidewalk's vans, which head down the screen, show their rear, a question for the
 **Open to the player's overturn:** that the burnt-out cars keep lying across the street; that the
 repair van and the moving van show their rear (the manhole, the ramp) on both sidewalks of a street
 running up; that a van end on, taller on screen than side on, now hides more of what stands just
-above it on the screen. The review item speckled-lark asks the first two.
+above it on the screen. The review item gentle-plover asks the first two.
 
 Held by `tests/test_crowd_lanes.gd` (the lane beside each sidewalk), `tests/test_plan_builder.gd`
 (each row turned on all four sidewalks, and the food cart and the burnt-out car not, with no draw
