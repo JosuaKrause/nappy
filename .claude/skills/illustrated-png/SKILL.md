@@ -12,13 +12,15 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   a model").
 - **A conversion waits until the player finds a use for one** (inbox #927 in tiny-lark). Since
   then they have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), for the
-  crowd's pedestrian (inbox #2197 in bouncy-hedgehog) and for the policeman on foot (inbox #2239 in
-  velvet-ferret).
+  crowd's pedestrian (inbox #2197 in bouncy-hedgehog), for the policeman on foot (inbox #2239 in
+  velvet-ferret), and for the player and the stroller (inbox #2201 in bouncy-hedgehog), and said yes to
+  the modelled police car (inbox #2242 in dappled-kestrel).
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
-  the crowd's pedestrians, the policeman on foot and the long shadows cast by whoever is rendered from a
-  model have no SVG either.
+  the crowd's pedestrians, the policeman on foot, the parents pushing the stroller, the police car and
+  the long shadows cast by the crowd's people and cars, the policeman and the police car (the parents
+  cast ovals) have no SVG either.
 - **The presentation is chosen by the bake, not by the running game.**
 - **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
   "Structure").
@@ -43,9 +45,8 @@ and a task that reads what is already there asks for a worktree made with
 and review the SVG before generating its PNG; do not create an SVG after the fact to legitimize
 a PNG-only asset. Keep the SVG as the editable source of subject and functional placement. Record
 the source/derivative pair in the family's evidence manifest, including UI and identity assets.
-A conversion waits until the player finds a use for one (inbox #927 in tiny-lark). Since then they
-have asked for the crowd's car, which is in the game (inbox #2195 in sandy-yak), and for the crowd's
-pedestrian (inbox #2197 in bouncy-hedgehog).
+A conversion waits until the player finds a use for one; the ones they have asked for stand in "The rules
+not to miss" above.
 Raw generator outputs belong with generation evidence, not in the runtime asset catalogue.
 
 **The pelican cyclist is never converted.** `art/events/pelican_cyclist*.svg` stays SVG by the
@@ -63,7 +64,8 @@ a direct family's exact raw generated source, prompt, hashes, deterministic regi
 anchors and human review verdict in family evidence; list each direct PNG in atlas membership. This
 authorization does not make PNG-first the default for another family. What a script makes from a model
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
-`art/illustrated/crowd-walkers/`, `art/illustrated/policeman/`, `art/illustrated/long-shadows/` and the burning building's fire,
+`art/illustrated/crowd-walkers/`, `art/illustrated/policeman/`, `art/illustrated/{mother,father,stroller}/`,
+the police car's `art/illustrated/event-vehicles/`, `art/illustrated/long-shadows/` and the burning building's fire,
 `art/illustrated/burning-building/`.
 
 Read `docs/VISUALS.md` and
@@ -111,7 +113,10 @@ A script, run by Blender with no window
 (`blender --background --factory-startup --python <script> -- <args>`), builds the model and renders
 it. The script, the settings and the commands are kept in the family's evidence folder, and the
 crowd car's is the example: `docs/evidence/tiny-badger-blender-car-parts-2026-12-13/`, and for
-somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`.
+somebody who walks `docs/evidence/teal-osprey-modelled-pedestrians-2026-12-13/`. For two pictures that
+meet, the parents' hands on the stroller's bar, it is
+`docs/evidence/golden-magpie-parents-in-game-2026-12-14/`: one camera renders both, and the game places one
+by the offset of the view it draws.
 
 - **The SVG still says the canvas, the ground row and the split into parts**; the render fits them,
   and no offset in the code moves for it. **Where the model does not fit that canvas**, as a striding

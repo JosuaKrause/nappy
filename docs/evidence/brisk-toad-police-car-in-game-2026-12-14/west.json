@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "patrol beside crowd",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "car": {
+   "world": [
+    2896.0,
+    2800.0
+   ]
+  },
+  "start": {
+   "world": [
+    3024.0,
+    2720.0
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 12,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "south"
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "car",
+    "row": "police_patrol",
+    "at": "car",
+    "route_seed": 1
+   }
+  ]
+ },
+ "playback": {
+  "settled_camera": true,
+  "walk": "7p",
+  "duration": 7.0,
+  "capture_at": 1,
+  "observations": []
+ }
+}

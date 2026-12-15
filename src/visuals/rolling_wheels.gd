@@ -4,7 +4,7 @@ extends RefCounted
 ## drawn again: the same for the crowd's cars and for any vehicle that takes these wheels.
 ##
 ## *(2026-12-14, the player: "if you draw the spokes they need to be turning".)* A wheel has
-## `PICTURES` pictures, each rolled on by a third of the way from one of its five spokes to the next,
+## `PICTURES` pictures, each rolled on by a third of the way from one of its spokes to the next,
 ## and takes the next one once in `STEP` pixels of road. **The eye joins a spoke to the nearest one in
 ## the next picture, which is a third ahead and never two thirds behind, so the wheel rolls forward
 ## at every speed the cars drive at.** Turned by the road it truly covers, the same wheel would flicker or run
