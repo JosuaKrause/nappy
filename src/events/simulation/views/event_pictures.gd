@@ -1494,18 +1494,7 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## before calling here, so the wheels picture and the shadow are drawn back down by the same amount
 ## and only the body rises and falls; the wheels go over the body or, for the pictures in
 ## `WHEELS_BEHIND_THE_BODY`, under it.
-##
-## **`draw_shadow` is false only for `RoadblockLook._draw_roadblock()`'s guard.** Every other
-## caller's own body shadow — `BodySpec.pieces()`'s default single piece, the body's shape at local origin — is
-## exactly the shadow this row wants under the picture this function draws. A heated roadblock's
-## guard is the one exception: `def.ground_shape()` there is the barrier band's own shape, not his, and the
-## band's real shadow is already drawn separately, back at the post he left
-## (`SpreadLook._draw_spread()`); the automatic call here would draw a second, band-shaped shadow
-## under his current position instead of his own small one, so `RoadblockLook._draw_roadblock()`
-## draws that shadow itself and passes `false`.
-##
-## `at` is where the feet stand in local space: the node's own origin for every caller but
-## `RoadblockLook._draw_roadblock()`, whose guard stands beside his band rather than on its centre.
+
 ## How much empty canvas each of the fire engine's views leaves below its own drawn content, in px
 ## (`art/events/fire_engine*.svg`): the side view's tyres end
 ## a row above its canvas's bottom, the front and back views' wheels five rows above theirs and the
