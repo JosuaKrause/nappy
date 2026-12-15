@@ -8,14 +8,14 @@ of it is built. Nothing in the game changes. They belong to the queue entry `doc
 
 "okay, let's do 2 tiles both directions, 10 tiles long. make sure the van is in the _middle_ of the sidewalk otherwise it looks odd",
 and of the middle: "middle based on the bounding box / footprint, not overall sprite" and "middle of the sidewalk as in middle of two
-tiles, not the center of 10 tiles in the block. just to clarify" (inbox #2369).
+tiles, not the center of 10 tiles in the block. just to clarify" (inbox #2369 in spotted-lark).
 
 - Sidewalks are two tiles wide on both kinds of street and blocks are 10 tiles long. Sidewalks of three tiles and blocks of 12 and 16
   were looked at and not taken.
 - A parked van stands with the middle of the ground under its tires on the middle of the sidewalk, on both kinds of street. In
   `2-the-plan.png` and `3-wider-sidewalks.png` that is so on the street running across. On the street running up it is so in
   `3-wider-sidewalks.png`; in `2-the-plan.png` the van stands at the curb.
-- The water tower has one section of its tank less: "take one segment out of the water tower" (inbox #2368). `8-four-blocks.png` shows
+- The water tower has one section of its tank less: "take one segment out of the water tower" (inbox #2368 in spotted-lark). `8-four-blocks.png` shows
   it so; `2-the-plan.png` and `3-wider-sidewalks.png` show the taller one. The two of today's corner have today's water tank, and the
   other pictures show no tower.
 
@@ -38,8 +38,8 @@ the size they have there, and neither changes from one picture to the next.
 
 ## The four blocks
 
-"can you show me four adjacent (in a square) blocks with various things notably vans parking horizontal and vertical" (the player,
-2026-12-15). A shop with the tower on its roof and a taller house with an alley between them; her house with its front yards; three lower
+"can you show me four adjacent (in a square) blocks with various things notably vans parking horizontal and vertical" (inbox #2369 in
+spotted-lark). A shop with the tower on its roof and a taller house with an alley between them; her house with its front yards; three lower
 houses round a court; a small park.
 
 - **It is put together by hand.** The city's generator did not make it: the lots, what stands on the roofs, and where each vehicle, tree
@@ -80,7 +80,7 @@ houses round a court; a small park.
 ## What the hands cover
 
 `6-lower-sidewalk-and-thumbs.png` answers the player's question what happens on the lower sidewalk: "their thumbs are surely gonna block
-most of the important screen" (inbox #2367). Rows of each sidewalk that are lost. A thumb runs outward and down, so how much it covers depends on where one
+most of the important screen" (inbox #2367 in spotted-lark). Rows of each sidewalk that are lost. A thumb runs outward and down, so how much it covers depends on where one
 looks along the street: "at the ring" is 200 to each side of the screen's middle, and "at most" is the worst place beside the block or at
 its corners. Between the two thumbs nothing is covered, and neither sidewalk is off the screen.
 
@@ -145,8 +145,8 @@ Worked out from the ground the tires stand on, and from each figure's picture:
 
 ## What is solid in the fronts and what is flat
 
-The player asked of these pictures: "did you model the shop fronts properly or did you do the cheapout again" (inbox #2370). In part. A yes
-to the layout is no yes to the fronts.
+The player asked of these pictures: "did you model the shop fronts properly or did you do the cheapout again" (inbox #2370 in spotted-lark). In part. A yes
+to the layout is no yes to the fronts. Fronts modelled in full are the queue entry azure-lynx.
 
 - **Solid, with a depth of its own:** the bricks; the sills, the stones round doors and windows and the frames; a shop's wooden front with
   its posts; its awning; the shallow room behind its window, with the goods on their steps.
