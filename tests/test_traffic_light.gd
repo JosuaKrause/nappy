@@ -14,7 +14,7 @@ const ShadowChildren := preload("res://tests/shadow_children.gd")
 ## what it shows with the power out is the real class's answer.
 class GreenSignals extends TrafficSignals:
 	func _init() -> void:
-		super(null)
+		super(CityMap.new(Lattices.game()))
 
 	## Overrides TrafficSignals.green_for.
 	func green_for(_junction: Vector2i, _vertical: bool) -> bool:
