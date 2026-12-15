@@ -130,6 +130,9 @@ const SCAFFOLDING := "events/scaffolding"
 const BURST_MAIN := "events/burst_water_main"
 const MOVING_VAN := "events/moving_van"
 const MOVING_VAN_VERTICAL := "events/moving_van_vertical"
+## The moving van seen from its front, for the van headed down the screen: its cab toward her, the
+## ramp out of sight behind it.
+const MOVING_VAN_FRONT := "events/moving_van_front"
 const BURNT_OUT_CAR := "events/burnt_out_car"
 const BURNT_OUT_CAR_VERTICAL := "events/burnt_out_car_vertical"
 ## The repair van's three crews, each a side picture for an east-west street and an end picture
@@ -1253,12 +1256,16 @@ static func wide_scene_shadow(picture: String) -> String:
 ## The selected picture for a stationary vehicle. The row keeps one look because both files
 ## depict the same vehicle rather than two catalogue entries. `variant` is which of the look's
 ## pictures it is drawn in (`EventInstance.picture_variant()`): the repair van's crew, 0 for a
-## look with one picture.
+## look with one picture. `headed_down` says an end-on vehicle heads down the screen, its front
+## toward the viewer: the moving van is then drawn from its front, and from its ramp otherwise; the
+## repair van has its rear picture alone.
 static func stationary_vehicle_texture(look: EventDef.Look, side_view: bool,
-		variant := 0) -> String:
+		variant := 0, headed_down := false) -> String:
 	match look:
 		EventDef.Look.MOVING_VAN:
-			return MOVING_VAN if side_view else MOVING_VAN_VERTICAL
+			if side_view:
+				return MOVING_VAN
+			return MOVING_VAN_FRONT if headed_down else MOVING_VAN_VERTICAL
 		EventDef.Look.BURNT_OUT_CAR:
 			return BURNT_OUT_CAR if side_view else BURNT_OUT_CAR_VERTICAL
 		EventDef.Look.REPAIR_VAN:
@@ -1505,7 +1512,7 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.FOOD_CART:
 			_collect(sources, [FOOD_CART, FOOD_CART_END])
 		EventDef.Look.MOVING_VAN:
-			_collect(sources, [MOVING_VAN, MOVING_VAN_VERTICAL])
+			_collect(sources, [MOVING_VAN, MOVING_VAN_VERTICAL, MOVING_VAN_FRONT])
 		EventDef.Look.BURNT_OUT_CAR:
 			_collect(sources, [BURNT_OUT_CAR, BURNT_OUT_CAR_VERTICAL])
 		EventDef.Look.REPAIR_VAN:

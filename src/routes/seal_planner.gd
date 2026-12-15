@@ -1116,6 +1116,9 @@ static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 	var planned: Array[EventPlan] = []
 	planned.append(EventPlan.new(def_a, map.tile_to_world(side_a)))
 	planned.append(EventPlan.new(def_b, map.tile_to_world(side_b)))
+	# A van of the pair heads the way the traffic beside its own sidewalk goes, so the two head apart.
+	for body in planned:
+		PlanBuilder.park_along(map, body)
 	return planned
 
 ## The final pass: drop one body of `SEAL_THINNING_FRACTION` of the day's soft pairs, so a
