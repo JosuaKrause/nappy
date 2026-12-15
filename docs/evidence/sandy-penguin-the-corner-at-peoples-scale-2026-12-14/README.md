@@ -16,6 +16,7 @@ the size they have there, and neither changes from one picture to the next.
 | `3-wider-sidewalks.png` | The same city with sidewalks three tiles wide: she walks past the van on the street running across, on the side of the houses. The van on the street running up still blocks |
 | `4-whole-screens.png` | What the game's screen of 640 by 360 holds beside blocks of 10, 12 and 16 tiles, with the streets of `2-the-plan.png` |
 | `5-whole-screen-wider-sidewalks.png` | The screen beside a block of 12: sidewalks of two tiles with today's camera, of three with today's camera, and of three with the camera moved to the middle of the street |
+| `7-whole-screens-wider-sidewalks.png` | `4-whole-screens.png` again with sidewalks of three tiles and nothing else changed: blocks of 10, 12 and 16 tiles, today's camera |
 | `1-today.png` | The first attempt at `1b-today.png`, wrong in the house with the shops: it has three shops and a house door between them, where the game draws four shops from end to end and no house door. Its caption says that the people have a new size too, and they do not |
 
 ## What the sidewalk's width changes

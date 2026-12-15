@@ -42,8 +42,10 @@ DOOR_WIDE, DOOR_HIGH, LEAF = 32, 54, 48
 WINDOW_WIDE, WINDOW_HIGH, SILL = 26, 33, 20
 PARAPET, PARAPET_DEEP = 4, 3
 YARD_WALL = 32
-# The tower, in units: the top of its tank is 4.9 m up and the tank 54 across.
-TOWER_TOP, TOWER_ROUND = 122.5, 27.0
+# The tower, in units: the top of its tank is 4.1 m up and the tank 54 across. Three hoops hold it, two sections between
+# them. A fourth hoop, 19.4 over the third with the top as much higher, is the taller tower of 4.9 m.
+TOWER_TOP, TOWER_ROUND = 103.1, 27.0
+TOWER_HOOPS = (50.5, 68.3, 87.7)
 
 COLORS = {
     "brick": "a27a62",
@@ -674,9 +676,9 @@ def shops(wide=384, floors=3, deep=384, before=64, seed=5):
     return house.model
 
 
-def far_roof(wide):
-    """The first two rows of the roof on the other side of the street."""
-    house = Front(wide, 0, 64, BRICK, ("roof3", "roof3 seam"), 17)
+def far_roof(wide, deep=64):
+    """The first rows of the roof on the other side of the street."""
+    house = Front(wide, 0, deep, BRICK, ("roof3", "roof3 seam"), 17)
     house.wall()
     return house.model
 
@@ -877,10 +879,9 @@ def tower():
         ring = [(q * math.cos(a), q * math.sin(a)) for q, a in ((r - 0.8, a0), (r, a0), (r, a1), (r - 0.8, a1))]
         color = ("wood", "wood light", "wood", "wood dark")[n * 7 % 4]
         model.prism([(*p, legs + 2) for p in ring], [(*p, TOWER_TOP - 2) for p in ring], color)
-    for up in (0.06, 0.30, 0.56, 0.82):
-        z = legs + 2 + (TOWER_TOP - legs - 4) * up
+    for z in TOWER_HOOPS:
         model.drum((0, 0), r + 0.5, r + 0.5, z, z + 2.2, "hoop")
-    # The roof: a low cone of sheets whose rim is the tank's, at 4.9 m.
+    # The roof: a low cone of sheets whose rim is the tank's.
     rim, peak = TOWER_TOP, TOWER_TOP + 13
     n = 16
     for i in range(n):
@@ -919,6 +920,7 @@ PARTS |= {
     f"roof_{tiles}": (lambda tiles=tiles: far_roof(tiles * 32), {"canvas": (tiles * 32, 64), "anchor": (0, 64)})
     for tiles in (10, 12, 16)
 }
+PARTS["roof_deep"] = (lambda: far_roof(384, 160), {"canvas": (384, 160), "anchor": (0, 160)})
 SHADOWS = {
     "tower_shadow": (tower, {"canvas": (136, 128), "anchor": (100, 34)}),
     "tree_shadow": (tree, {"canvas": (88, 72), "anchor": (72, 12)}),

@@ -14,6 +14,7 @@ import argparse
 import importlib.util
 import itertools
 import json
+import math
 import random
 from pathlib import Path
 
@@ -38,15 +39,22 @@ TINTS = {name: (code, "".join(f"{round(int(code[i : i + 2], 16) * 0.58):02x}" fo
          {"hers": "b08968", "shops": "cbb391", "far": "bda386", "far west": "a8907a"}.items()}  # fmt: skip
 WORDS = {
     "1b-today": "Today's houses, doors and streets, with the vehicles at their new size.",
-    "2-the-plan": "The plan: houses, shops and blocks that fit the people. Sidewalks two tiles wide, as today: "
+    "2b-the-plan": "The plan: houses, shops and blocks that fit the people. Sidewalks two tiles wide, as today: "
     "the van shuts its sidewalk.",
-    "3-wider-sidewalks": "The same with sidewalks three tiles wide: she can walk past the van.",
+    "3b-wider-sidewalks": "The same with sidewalks three tiles wide: she can walk past the van.",
     10: "The whole screen with blocks of 10 tiles.",
     12: "Blocks of 12 tiles, the plan. Today's are 8.",
     16: "Blocks of 16 tiles.",
+    "10 wide": "Blocks of 10 tiles, with sidewalks three tiles wide.",
+    "12 wide": "Blocks of 12 tiles.",
+    "16 wide": "Blocks of 16 tiles.",
     "two": "Sidewalks two tiles wide.",
     "three": "Three tiles wide, with today's camera.",
     "moved": "Three tiles wide, with the camera moved to the middle of the street.",
+    "lower, two": "Two tiles, today's camera and controls.",
+    "lower, two, middle": "Two tiles, with the camera on the middle of the street.",
+    "lower, three": "Three tiles, today's camera and controls.",
+    "lower, three, held": "Three tiles, with the controls lower and the camera held above them.",
 }
 
 
@@ -176,11 +184,13 @@ def man(street, name, at, below):
     street.things.append((at[1], draw))
 
 
-def shouting(street, houses, at):
+def shouting(street, houses, at, mirrored=False):
     """The man who shouts on his beat, as the game draws him today."""
 
     def draw(scene):
         made = Image.open(houses / "yeller_side@1x.png").convert("RGBA")
+        if mirrored:
+            made = made.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         kit.oval(scene, at, kit.HIS_SHADOW)
         kit.stand(scene, made, at, (made.width / 2, made.height))
 
@@ -380,58 +390,74 @@ def planned(houses, walk):
 
 
 class View:
-    """What the game's screen of 640 by 360 holds from a street running across, with her on its north sidewalk."""
+    """What the game's screen of 640 by 360 holds of a street running across."""
 
     SIZE = (640, 360)
-    HER_X = 274  # the camera looks 46 ahead of her
+    MIDDLE = SIZE[1] // 2
+    AHEAD = 46  # the camera looks this far ahead of her (`Stroller.CAMERA_LOOK_AHEAD`)
 
-    def __init__(self, walk=2 * TILE, street_in_the_middle=False):
-        """The camera has her in the middle of the screen's height, as today, or the middle of the street."""
-        self.walk, middle = walk, self.SIZE[1] // 2
-        street = 2 * walk + 2 * TILE
-        self.house = middle - street // 2 if street_in_the_middle else middle - walk // 2
-        self.her_y = self.house + walk // 2
-        self.road = self.house + walk
+    def __init__(self, walk, house, her_x=SIZE[0] // 2 - AHEAD):
+        """Sidewalks of `walk` pixels, with the house on the street's north side ending at the row `house`."""
+        self.walk, self.house, self.her_x = walk, house, her_x
+        self.road = house + walk
         self.far_walk = self.road + 2 * TILE
         self.far_house = self.far_walk + walk
 
+    @classmethod
+    def on_her(cls, walk):
+        """Today's camera: she is in the middle of the screen's height, on the middle of the north sidewalk."""
+        return cls(walk, cls.MIDDLE - walk // 2)
+
+    @classmethod
+    def on_the_street(cls, walk):
+        return cls(walk, cls.MIDDLE - walk - TILE)
+
     def cut(self):
-        """How much of the far sidewalk is under the screen's lower edge."""
+        """How much of the south sidewalk is under the screen's lower edge."""
         return max(0, self.far_house - self.SIZE[1])
 
     def scene(self, tiles):
-        """The empty street along the middle of a block so many tiles long, and the house's west end."""
+        """The empty street along a block so many tiles long with her at its middle, and the house's west end."""
         wide = tiles * TILE
-        west = self.HER_X - wide // 2
+        west = self.her_x - wide // 2
         band = 2 * self.walk + 3 * TILE
         ups = [Band(x, x + self.walk, x + self.walk + 3 * TILE, x + band) for x in (west - band, west + wide)]
         across = Band(self.house, self.road, self.far_walk, self.far_house)
         corner = (west % TILE, self.house)
         scene = ground(self.SIZE, corner, ups, [across], PLANNED, PARTS)
-        Shade(self.SIZE).under([(west, self.house - TILE * 9, west + wide, self.house)], corner).fall(scene)
-        put(scene, f"front_{tiles}", (west, self.house))
+        lots = [(west, y, west + wide, y + TILE * 12) for y in (self.house - TILE * 12, self.far_house)]
+        Shade(self.SIZE).under(lots, corner).fall(scene)
+        if self.house > 0:
+            put(scene, f"front_{tiles}", (west, self.house))
         return scene, west
 
     def traffic(self, street):
-        """She with the stroller, a car in each lane and a walker coming the other way."""
+        """She with the stroller on the north sidewalk, a car in each lane and a walker coming the other way."""
+        her_y = self.house + self.walk // 2
+        street.parent((self.her_x, her_y), "east")
+        self.cars(street, 420, 160)
+        street.walks((372, her_y + 8), "west", 5)
+
+    def cars(self, street, west, east):
         car = base.Vehicle(base.FOLDER / "models", REAL, "car")
-        street.parent((self.HER_X, self.her_y), "east")
-        street.vehicle(car, (420, self.road + 16), "west", police.GREY)
-        street.vehicle(car, (160, self.road + 48), "east", police.BROWN)
-        street.walks((372, self.her_y + 8), "west", 5)
+        street.vehicle(car, (west, self.road + 16), "west", police.GREY)
+        street.vehicle(car, (east, self.road + 48), "east", police.BROWN)
+
+    def van(self, street, x, y, way):
+        street.vehicle(base.Vehicle(base.FOLDER / "models", REAL, "delivery_van"), (x, y), way)
 
 
-VIEWS = {"two": View(), "three": View(3 * TILE), "moved": View(3 * TILE, street_in_the_middle=True)}
+VIEWS = {"two": View.on_her(64), "three": View.on_her(96), "moved": View.on_the_street(96)}
 
 
-def screen(tiles):
-    """The screen with the planned streets beside a block so many tiles long."""
-    view = View()
+def screen(tiles, walk=2 * TILE):
+    """The screen with the planned streets beside a block so many tiles long, with sidewalks of `walk`."""
+    view = View.on_her(walk)
     scene, west = view.scene(tiles)
     put(scene, f"roof_{tiles}", (west, view.far_house + 64))
     street = base.Street(scene, None)
     view.traffic(street)
-    street.walks((230, 312), "east", 1, places.OTHER_COAT)
+    street.walks((230, view.far_walk + 36), "east", 1, places.OTHER_COAT)
     return street.drawn()
 
 
@@ -440,12 +466,99 @@ def wider(view):
     scene, west = view.scene(12)
     street = base.Street(scene, None)
     view.traffic(street)
-    van = base.Vehicle(base.FOLDER / "models", REAL, "delivery_van")
-    street.vehicle(van, (400, view.far_walk + view.walk // 2), "east")
+    view.van(street, 400, view.far_walk + view.walk // 2, "east")
     street.walks((300, view.far_house - 14), "east", 1, places.OTHER_COAT)
     scene = street.drawn()
     put(scene, "roof_12", (west, view.far_house + 64))
     return scene
+
+
+# --------------------------------------------------------------------------------- the lower sidewalk ---
+
+
+class Held:
+    """The screen in two hands, with her on the south sidewalk: the two rings of the controls and a thumb on each."""
+
+    RADIUS = 24  # `TouchControls.RING_RADIUS`, 48 on the glass
+    ASIDE = 200  # `TouchControls.FOCUS_LEFT` and `FOCUS_RIGHT`, from the screen's middle
+    THUMB = 100  # about 19 mm on a screen about 68 mm high, an estimate
+    OVER_RING = 12  # how far a thumb's tip reaches over the top of its ring
+    FINE = 4  # the hands are drawn this much larger and shrunk, since they are no pixels of the game
+
+    def __init__(self, view, rings=60):
+        self.view, self.ring = view, View.MIDDLE + rings  # today's rings are 60 under the middle
+        self.her_y = view.far_walk + view.walk // 2
+        self.thumb = self.ring - self.RADIUS - self.OVER_RING
+
+    def lost(self):
+        """Of her sidewalk and of the other one, how many rows are off the screen, under a ring and under a thumb."""
+        view, high = self.view, View.SIZE[1]
+        found = {}
+        for name, a, b in (("her", view.far_walk, view.far_house), ("the far", view.house, view.road)):
+            spans = {"ring": (self.ring - self.RADIUS, self.ring + self.RADIUS), "thumb": (self.thumb, high)}
+            found[name] = {"off": max(0, -a) + max(0, b - high)}
+            found[name] |= {over: max(0, min(b, d) - max(a, c)) for over, (c, d) in spans.items()}
+        return found
+
+    def scene(self, houses):
+        view = self.view
+        scene, west = view.scene(12)
+        street = base.Street(scene, None)
+        view.cars(street, 430, 210)
+        view.van(street, 250, view.house + view.walk // 2, "west")
+        street.parent((view.her_x, self.her_y), "east")
+        street.walks((view.her_x - 190, self.her_y), "east", 1, places.OTHER_COAT)
+        shouting(street, houses, (view.her_x + 180, self.her_y), mirrored=True)
+        scene = street.drawn()
+        put(scene, "roof_deep", (west, view.far_house + 160))
+        self.hold(scene, houses)
+        return scene
+
+    def hold(self, scene, houses):
+        """The ring that steers on the left with its dot toward the east, Run on the right, and the thumbs."""
+        times = ZOOM * self.FINE
+        glass = Image.new("RGBA", (scene.width * self.FINE, scene.height * self.FINE), (255, 255, 255, 0))
+        pen = ImageDraw.Draw(glass)
+        left, right = ((View.SIZE[0] // 2 + side * self.ASIDE) * times for side in (-1, 1))
+        y, r, line = self.ring * times, self.RADIUS * times, self.FINE
+        pen.ellipse(
+            (left - r - line, y - r - line, left + r + line, y + r + line), outline=(255, 255, 255, 89), width=2 * line
+        )
+        dot, out = 26 / 3 * self.FINE, 36 * self.FINE
+        pen.ellipse((left + out - dot, y - dot, left + out + dot, y + dot), (255, 255, 255, 204))
+        scene.alpha_composite(glass.resize(scene.size, Image.Resampling.LANCZOS))
+        run = Image.open(houses / "run@1x.png").convert("RGBA").resize((100, 100), Image.Resampling.LANCZOS)
+        run.putalpha(run.getchannel("A").point([round(v * 0.7) for v in range(256)]))
+        scene.alpha_composite(run, (round(right / self.FINE) - 50, self.ring * ZOOM - 50))
+        for side in (-1, 1):
+            scene.alpha_composite(self.hand(scene.size, side))
+
+    def hand(self, size, side):
+        """A thumb, half see-through, from its tip over the ring down and out to the near corner."""
+        times = ZOOM * self.FINE
+        half = self.THUMB / 2 * times
+        x, y = (View.SIZE[0] / 2 + side * self.ASIDE) * times, self.thumb * times + half
+        corner = (View.SIZE[0] * (side > 0) * times, View.SIZE[1] * times)
+        away = math.dist((x, y), corner)
+        ux, uy = (corner[0] - x) / away, (corner[1] - y) / away
+        end = (x + ux * away * 3, y + uy * away * 3)
+        made = Image.new("RGBA", (size[0] * self.FINE, size[1] * self.FINE), (0, 0, 0, 0))
+        pen = ImageDraw.Draw(made)
+        for wide, color in ((half, (84, 52, 40, 170)), (half - 2 * times, (214, 160, 130, 128))):
+            sx, sy = -uy * wide, ux * wide
+            pen.polygon(
+                [(x + sx, y + sy), (end[0] + sx, end[1] + sy), (end[0] - sx, end[1] - sy), (x - sx, y - sy)], color
+            )
+            pen.ellipse((x - wide, y - wide, x + wide, y + wide), color)
+        return made.resize(size, Image.Resampling.LANCZOS)
+
+
+LOWER = {
+    "lower, two": Held(View(64, View.MIDDLE - 32 - 128, 320)),
+    "lower, two, middle": Held(View(64, View.MIDDLE - 96, 320)),
+    "lower, three": Held(View(96, View.MIDDLE - 48 - 160, 320)),
+    "lower, three, held": Held(View(96, View.MIDDLE + 76 - 256, 320), rings=100),
+}
 
 
 # ------------------------------------------------------------------------------------- the measures ---
@@ -546,8 +659,8 @@ def measure():
         note(f"{name}, the last row of its front on its lot", solid[1], house.foot)
     note("a front yard's wall, its face", yard.up(80, 20, 40, STONE)[-1][1], 32, 1)
     x0, x1, low, high = tower.inked()
-    note("the water tower, from its foot's front to the far rim of its top", high - low, 128, 1)
-    x0, x1, _low, _high = tower.inked((70, 80))
+    note("the water tower, from its foot's front to the far rim of its top", high - low, 113, 1)
+    x0, x1, _low, _high = tower.inked((57, 64))  # between two hoops
     note("the water tower's tank", x1 - x0, 54, 1)
     x0, x1, low, high = tree.inked()
     note("the tree's top", high, 72, 1)
@@ -557,9 +670,9 @@ def measure():
     note("the tree's trunk, clear to", crown, 46, 1)
     cast = part("tower_shadow").getchannel("A").point(lambda v: 255 * (v > 127)).getbbox()
     dx, dy = TABLE["tower_shadow"]["anchor"]
-    note("the tower's shadow, how far its top's middle falls to the west", round(dx - cast[0] - 27.5), 61, 1)
+    note("the tower's shadow, how far its top's middle falls to the west", round(dx - cast[0] - 27.5), 52, 1)
     note(
-        "the tower's shadow, how far its top's middle falls to the south", round(cast[3] - dy - 27.5 * base.DOWN), 61, 1
+        "the tower's shadow, how far its top's middle falls to the south", round(cast[3] - dy - 27.5 * base.DOWN), 52, 1
     )
     slab = [a for a, _b in Read("paving").along(8, 0, 32, JOINT)]
     note("a paving slab", steps(slab) if len(slab) > 1 else 0, 16)
@@ -585,6 +698,10 @@ def room():
     )
     for name, view in VIEWS.items():
         found.append((f"of the far sidewalk under the screen's edge, '{WORDS[name]}'", view.cut()))
+    for name, held in LOWER.items():
+        for walk, lost in held.lost().items():
+            rows = ", ".join(f"{rows} {over}" for over, rows in lost.items())
+            found.append((f"rows of {walk} sidewalk lost, of {held.view.walk}, '{WORDS[name]}'", rows))
     for name, ground, out in (("father", 44, 2), ("policeman", 43, 2)):
         made = Image.open(ART / f"{name}/stand_south.png").convert("RGBA").getchannel("A")
         top = made.point([255 * (v > 32) for v in range(256)]).getbbox()[1]
@@ -620,8 +737,8 @@ def main():
         print(f"{what}: {got}")
     corners = {
         "1b-today": today(options.houses),
-        "2-the-plan": planned(options.houses, 64),
-        "3-wider-sidewalks": planned(options.houses, 96),
+        "2b-the-plan": planned(options.houses, 64),
+        "3b-wider-sidewalks": planned(options.houses, 96),
     }
     for name, scene in corners.items():
         page([(scene, WORDS[name])], options.out / f"{name}.png")
@@ -629,6 +746,10 @@ def main():
     page(
         [(wider(view), WORDS[name]) for name, view in VIEWS.items()], options.out / "5-whole-screen-wider-sidewalks.png"
     )
+    lower = [(one.scene(options.houses), WORDS[name]) for name, one in LOWER.items()]
+    page(lower, options.out / "6-lower-sidewalk-and-thumbs.png")
+    wide = [(screen(tiles, 3 * TILE), WORDS[f"{tiles} wide"]) for tiles in (10, 12, 16)]
+    page(wide, options.out / "7-whole-screens-wider-sidewalks.png")
 
 
 if __name__ == "__main__":
