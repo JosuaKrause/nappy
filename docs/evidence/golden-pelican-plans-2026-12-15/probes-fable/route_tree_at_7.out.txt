@@ -1,0 +1,31 @@
+# Run on a scratch export of main at 26f9d0cb7 with src/autoload/tuning.gd line 193 changed to STREET_WIDTH := 7
+# (the same one-line patch as probes-opus/odd-street-width.patch), outside the repository:
+#   tools/test.sh test_route_tree test_calm_edge test_corridor test_route_lines
+
+-- test_calm_edge.gd                       2936 ms
+-- test_corridor.gd                         367 ms
+-- test_route_lines.gd                    40693 ms
+-- test_route_tree.gd                    102507 ms
+117439 checks, 636 failures
+
+Failures by kind (numbers collapsed to N):
+    521 FAIL  test_route_tree.gd: seed N day N: (N, N)'s route stands on the main road only where it crosses at a junction ((N, N))
+     69 FAIL  test_route_tree.gd: seed N day N: a street a route runs through is on the tree
+     27 FAIL  test_route_tree.gd: seed N day N: calm area (N, N) is reachable, so it is on the tree
+      4 FAIL  test_route_tree.gd: cell N, N degrees off square: the same cells are ahead (N of N)
+      4 FAIL  test_route_tree.gd: cell N, -N degrees off square: the same cells are ahead (N of N)
+      2 FAIL  test_route_tree.gd: cell N, N degrees off square: and a place a block down the route is still ahead
+      2 FAIL  test_route_tree.gd: cell N, -N degrees off square: and a place a block down the route is still ahead
+      1 FAIL  test_route_tree.gd: the park (N, N) has its branch
+      1 FAIL  test_route_tree.gd: the next cell is the nearest and the cells beyond it are further, over at least three (N)
+      1 FAIL  test_route_tree.gd: no cell of a route but its first is on an open area's ground or streets (N, N trees fell back)
+      1 FAIL  test_route_tree.gd: heading toward the calm, the next cell of her route is ahead
+      1 FAIL  test_route_tree.gd: heading home, the next cell on the doorstep's side is ahead
+      1 FAIL  test_route_tree.gd: and the two ways answer different cells
+      1 FAIL  test_route_tree.gd: and no route cell stands on a carriageway between two junctions (N does: seed N day N, (N, N), tile (N, N) on street (N, N, N))
+
+The first of each of the four largest kinds, as printed:
+FAIL  test_route_tree.gd: seed 4681 day 1: (8, 6)'s route stands on the main road only where it crosses at a junction ((90, 14))
+FAIL  test_route_tree.gd: seed 4681 day 1: a street a route runs through is on the tree
+FAIL  test_route_tree.gd: seed 4681 day 1: calm area (8, 4) is reachable, so it is on the tree
+FAIL  test_route_tree.gd: and no route cell stands on a carriageway between two junctions (8187 does: seed 4681 day 1, (8, 6), tile (157, 78) on street (10, 5, 0))

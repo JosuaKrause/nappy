@@ -1,0 +1,42 @@
+# Real-size vehicles on the streets: the two plans, the debate and the probes
+
+**Why it is here.** The queue entry golden-pelican (real-size vehicles on footprint-sized streets) was planned twice,
+apart, by a Fable planner and an Opus planner, who then criticized each other's plan, answered, and signed one joint
+plan. The signed plan is `docs/todo/2026-12-14-golden-pelican/plan.md`; this folder is the evidence behind it: the two
+first plans, the critiques, the discussion, the draft the second round answered, the signed copy, and the probes whose
+numbers the plans quote. The record of what was decided is under `docs/decisions/` (`tools/decisions.sh golden-pelican`).
+
+**What it proves, and its limits.** Every figure is from a headless probe, a script run on a scratch copy of main
+outside the repository, or is worked out in the plan from constants named beside it. None is from a played day, a suite
+of the repository or a baked atlas, and a probe is a measurement, not a test. The probes did not change the repository.
+
+**Where.** The probes ran on scratch copies of main (an export with `git archive`), both planners' probes, at main
+`26f9d0cb7e5acc1b55827901db99b793e5d5b656`, and the plan was read against
+`674aeeb1d610c4a9e1a344e19c53f458214c94a0`. Each probe's own header or README says what it was run against and what it
+changed in its copy (the Opus planner's odd-width probe changes one constant, `odd-street-width.patch`, with its
+paths made relative to the repository). The scripts depend on the code of those revisions and are not expected to run
+on a later main.
+
+**How a probe is run.** `probes-fable/README.md` and `probes-opus/odd-street-width.md` give each command: export main
+to a scratch folder, copy the script under its `tests/`, and run `tools/test.sh <suite>` there; the `.py` probes run
+with `python3 -I`. The `.out.txt` and `.out.md` files are what each printed, kept whole.
+
+## The files
+
+| File | What it is |
+|---|---|
+| `design.md` | The Fable planner's first plan. `joint-plan.md` holds where the two differ. |
+| `plan-opus.md` | The Opus planner's first plan, made apart from the first. `joint-plan.md` holds where they differ. |
+| `critique-of-fable-by-opus.md` | The Opus planner's critique of `design.md`. |
+| `critique-of-opus-by-fable.md` | The Fable planner's critique of `plan-opus.md`. |
+| `discussion/r1-fable.md`, `discussion/r1-opus.md` | Round 1: each planner's answer to the critique of their plan, point by point. |
+| `plan-draft.md` | The joint plan as the Fable planner drafted it after round 1, for the Opus planner to answer. |
+| `discussion/r2-opus.md` | Round 2: the Opus planner's answer to the draft. Where it says `plan.md` it means `plan-draft.md`. |
+| `joint-plan.md` | The signed plan as it was signed, "Still disagreed" empty. The queue's copy, `docs/todo/2026-12-14-golden-pelican/plan.md`, has the same decisions with its paths pointing here. |
+| `probes-fable/` | The Fable planner's probes: `bodies_today.gd` (every catalogue row's body and gaps today), `across_224.gd`, `numbers.py` (footprints, the road, the horn, the map), `route_tree_at_7.out.txt` and `doors_at_7.out.txt`, with what each printed and its README. |
+| `probes-opus/` | The Opus planner's probes: `lane_rules_d1.py` (the lane rules on the fixture), `sidewalk_gaps.py` (the gap beside each blocking object), and the odd street width probe (`odd-street-width.md`, `odd-street-width.patch`, `route-tree-odd-width.out.txt`), with what each printed. |
+
+**Left out.** The planners' task text, which names folders of the machine it was written on. Every file was read before
+it was committed, and no path of that machine, user name or session identifier remains in it.
+
+**Footprint.** 26 files.
