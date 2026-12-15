@@ -225,7 +225,8 @@ src/
 	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of eight
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
-	car_look.gd           a car's picture: five views in three layers, its bob over wheels that roll
+	car_look.gd           a car's picture: five views in three layers, its bob over wheels that roll,
+	                      and the one car in ten dressed as a taxi
 	crowd_view.gd         what the crowd is handed of the screen: the drawn box and the camera's
 	                      square, and the out-of-view rule built on them (`ScreenCrowdView` answers)
 	crowd_focus.gd        where the crowd's simulated patch stands, asked once a tick (`StrollerFocus`

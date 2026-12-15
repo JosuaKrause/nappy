@@ -1522,6 +1522,7 @@ func _recycle() -> void:
 		# `world_to_tile` always floors away — so the clamp's own top has to give up a whole
 		# pixel or it can land exactly on the line and read as out of bounds again.
 		_set_along(clampf(_along(), 0.0, limit - 1.0))
+	_come_in_anew()
 	# A recycle is a jump, so the drawing starts again from where it landed rather than being
 	# interpolated across the map from where it left (see `_ready()`).
 	reset_physics_interpolation()
@@ -1584,6 +1585,7 @@ func _enter_at_a_stretch_end() -> void:
 		_gap_ahead = INF
 		junction_hold = INF
 		gate_hold = INF
+		_come_in_anew()
 		return
 	# No accepted entry is no teleport. The original point was already off camera; turn there.
 	_take_the_placement(before)
@@ -1687,6 +1689,11 @@ func advance_the_picture(_delta: float) -> void:
 
 ## What this mover wears, chosen from its own `_rng` at the end of a placement.
 func _dress() -> void:
+	pass
+
+## Called when the traffic has brought this mover back in at the field's edge, which is where it may be
+## someone else to look at. It draws nothing from `_rng`.
+func _come_in_anew() -> void:
 	pass
 
 ## Ends every frame that is not skipped, once: the crowd member runs its clocks down by `delta` and
