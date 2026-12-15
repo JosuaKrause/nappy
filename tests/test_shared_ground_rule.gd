@@ -97,6 +97,8 @@ func _test_an_announced_list_answers_as_one_read_where_it_stands(t: TestRunner) 
 			"announced, the rule answers as asked where the list stands (%d of %d differ, %d refused)"
 			% [differ, asked, refused])
 	var moved: Array[EventPlan] = [EventPlan.new(van, AT + Vector2(0.0, 3000.0))]
+	for i in range(1, standing.size()):
+		moved.append(standing[i])
 	announced.reads_among(moved)
 	t.check(announced.allows(_standing_at(cafe, standing[0].body_at()), Vector2i.ZERO, NOT_PLACED,
 			moved) and not announced.allows(_standing_at(cafe, moved[0].body_at()), Vector2i.ZERO,

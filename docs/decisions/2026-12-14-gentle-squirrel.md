@@ -65,9 +65,9 @@ every walk. Asked of every plan of the list through the boxes the room reads (`P
 took the escape's plan on a restart of the city section from a median of about 246ms to 369ms
 (`tests/probes/escape_replan_time.gd`, 8 cities) and a day's dawn from a mean of 624ms to 721ms (6 cities
 by days 2, 5, 8, 11 and 14, `SGTIME` in `tests/probes/shared_ground.gd`). Reading the list once a list,
-as `StreetRule.reads_among()` offers, saved almost nothing (359ms): the escape announces a list for about
+as `StreetRule.reads_among()` offers, saved almost nothing (359ms, `numbers/planning-time.txt`): the escape announces a list for about
 2.5 candidates at a time, and reading a list costs what asking it does. Nor did asking only what stands
-(420ms; the placed rows are the room's, which spaces them more strictly and so refuses whatever this
+(420ms, the same file; the placed rows are the room's, which spaces them more strictly and so refuses whatever this
 rule would among them): in the escape what stands is most of the list, about 600 plans. What stands is
 the same plans for every list of a walk, so **the rule keeps their boxes by the cells of a grid
 (`RectBuckets`) across lists**, checked against each list's tail by plan and version and made again only

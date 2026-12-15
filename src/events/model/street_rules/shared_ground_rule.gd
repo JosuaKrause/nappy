@@ -25,7 +25,10 @@ extends StreetRule
 ##
 ## **What stands is read once a walk, not once a candidate** (`StreetRule.reads_among()`): every
 ## caller makes `around` as `placed` with what stands after it, and what stands is the same plans
-## for every list a walk announces, a few dozen on a day and most of the list in the escape. So the
+## for every list a walk announces, 173 to 307 bodies on a day and most of the list, about 600, in the
+## escape. That is dawn planning over hundreds of standing bodies, not the few dozen live events the game
+## scans each physics frame, so a lookup over rectangles is right here and is not the spatial hash the
+## events skill rules out. So the
 ## boxes of what stands, each grown by the spacing, are kept by the cells of a grid (`RectBuckets`)
 ## and made again only where a plan of the tail is another or has moved (`EventPlan.line_version()`),
 ## and a candidate asks only the plans whose grown box shares a cell with where it stands. A list
