@@ -7,11 +7,23 @@ scenes should do things" (inbox #2333 in pebbly-otter). Nothing here is in the g
 
 **Claim.** The two cars are the crashed ones the player said yes to (brisk-toad-sandy-wombat), only laid as this scene
 lays them, on today's two solid bodies. Beside them two drivers argue, and the onlooker on each sidewalk, where today's
-is, does something small. All four are the crowd's modelled walker in poses of their own. **Limits.** The pictures are put
+is, does something small. All four are the crowd's modelled walker in poses of their own. The same scene is drawn a second
+time with the cars at their real size beside people, on the streets the size study plans, as the player asks
+in inbox #2343 ("At real size" below). **Limits.** The pictures are put
 together from the art as the game's code stands it, and not captured from a run. Whether it reads as an argument in play is
 the player's to say.
 
 ## What is in the folder
+
+The pictures at real size come first, then the first version's.
+
+- `real-street-north-south.webp`, `real-street-east-west.webp`: the first version, at today's size on today's street, beside
+  the cars at real size on the planned street, at the size on screen and the game's speed, with passers-by and her walking
+  through the gaps. `real-street-dusk.webp`: the second of them at dusk.
+- `real-arguing-north-south.webp`, `real-arguing-east-west.webp`: one round of the argument, the same two, enlarged.
+- `real-crash-north-south.png`, `real-crash-east-west.png`: one moment, the same two, enlarged and at the size on screen.
+- `real-ground.png`: the ground the cars stand on at real size, the curbs, and the drivers' feet. `real-numbers.json`: what
+  it measures.
 
 Everything but `render.png` is in the game's own pixels, at the size on screen or enlarged in hard pixels. "North-south" is
 a street that runs up the picture, "east-west" one that runs across it.
@@ -30,7 +42,7 @@ a street that runs up the picture, "east-west" one that runs across it.
   poses one after another; rendered from these files a picture lacks its lines, which the scripts draw afterwards.
   `compose.py`: the sheets and the clips. `numbers.json`: what was measured.
 
-Footprint: 19 files, 3.8 MB.
+Footprint: 28 files, 6.8 MB.
 
 ## Making it again
 
@@ -46,17 +58,46 @@ tools/svg-preview.sh --scale 1 --out "$SCRATCH/today" $A.svg ${A}_b.svg ${A}_sha
 run() { blender --background --factory-startup --python-exit-code 1 --python "$@"; }
 run $HERE/cars.py -- --out "$SCRATCH/cars" --blend "$SCRATCH/crash_cars.blend"
 run $HERE/people.py -- --out "$SCRATCH/people" --blend "$SCRATCH/crash_people.blend"
+run $HERE/cars.py -- --out "$SCRATCH/real-cars" --at real
+run $HERE/people.py -- --out "$SCRATCH/real-people" --at real
 uv run python $HERE/compose.py --cars "$SCRATCH/cars" --people "$SCRATCH/people" --today "$SCRATCH/today" \
-    --out "$SCRATCH/pictures"
+    --real-cars "$SCRATCH/real-cars" --real-people "$SCRATCH/real-people" --out "$SCRATCH/pictures"
 ```
 
 Two runs into empty folders wrote the same pictures byte for byte; the `.blend` files and the passes Blender leaves in
 `passes/` carry a date and differ. `people.py` stops when a sole is off the ground by more than 0.02 pixels, and
-`compose.py` when the cars or the steam run over their canvas; it reads each clip back and compares it with what was drawn.
+`compose.py` when the cars or the steam run over their canvas, when the cars' ground at real size leaves 28 or more of a road
+or reaches a sidewalk, and when a driver's body reaches one; it reads each clip back and compares it with what was drawn.
 
-**The cars' size is one number**: `cars.py --cars 1.25` draws both a quarter larger about the middle of the wreck, people as
-they are. It runs through to the sheets; the solid bodies, the place of the drivers and the steam's shape are not adjusted
-by it.
+**The cars' size is one number**, `CARS` in a layout of `scene.py`, and `cars.py --cars` sets it for one run. The layout
+"real" holds the rest that changes with it: where the cars lie, the steam and where the four stand.
+
+## At real size, on the planned streets
+
+The cars are 1.9 times their size today, the size at which somebody fits in by the door and the seat. The people keep
+theirs. The streets are the size study's Q (pull request #2338): a sidewalk of 64 everywhere, a road of 96 on a street that
+runs up the picture, two cars' ground side by side and the yellow line, and of 64 on one that runs across, today's.
+
+**The wreck is laid by the ground the cars stand on**, the box between their tires and sills, measured from the model, and
+by nothing drawn over it. At this size two cars slewed as in the first version take 119 pixels across the road, so here they
+lie nearly straight, each turned 9 degrees out of its lane, nose to nose with their left halves crushed into each other.
+Their ground reaches from 43.8 left of the middle to 43.5 right of it on a street that runs up the picture, leaving 4.2 and
+4.5 of the road of 96 at the curbs, and from 28.2 above to 27.9 below on one that runs across, leaving 3.8 and 4.1 of the
+road of 64. She needs 28, so the road is shut by the cars alone, and their ground touches no sidewalk. What is drawn over
+it, the roofs and the blue car's hood, lies over the curb and the far sidewalk on a street that runs across
+(`real-ground.png`).
+
+**The drivers** stand on the road beyond the wreck's end, as in the first version: on a street that runs up the picture 62
+and 64 up from the middle, at 24 right and 3 left of it; on one that runs across, 92 and 65 right of it, 14 and 12 down. A
+body of 6 under each would end 18 and 39 short of the curb on the first street and 12 and 14 on the second, so they shut
+nothing of a sidewalk.
+
+**The two who look on** stand 17 from the house wall as in the first version, which is 95 from the middle on a street
+that runs up the picture. **The steam** is moved so that it still rises behind the red hood.
+
+**In numbers.** The cars and what lies on the road are 6 pictures, the road's things and each car for each street, of 467
+KiB, 101 trimmed. The people's pictures are the same size as the first version's but for a canvas 3 wider, since those
+that point reach further to the cars.
 
 ## The argument
 
@@ -149,6 +190,9 @@ and the badge; those cuts are not counted, and neither is what the new scene wou
 - A thin line of steam, which read as a string of beads.
 
 ## Not tried
+
+- At real size: the cars slewed as in the first version on a wider road, which the planned street does not have; long
+  shadows checked against the wider road; the model file of the layout at real size, which the script makes.
 
 - Any of it in a run of the game, and with the danger marks, the glow and the badge over it.
 - The drivers without bodies or with them, walked into.

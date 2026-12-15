@@ -2,7 +2,17 @@
 
 No run of the game is needed. This is the crash that blocks a street from day 2, with somebody looking on from each sidewalk. The two cars are the broken ones you said look good. New are the two drivers, who stand on the road beside them, and that the two who look on do something: one films with a phone, one holds a hand to the mouth.
 
-**Does it look like two people arguing, or what is off?** Today's crash is beside the new one in every clip.
+**Does it look like two people arguing, or what is off?** First at real size, the cars as large as people need them, on the streets planned for them, beside the first version at today's size:
+
+![The crash at real size in a street that runs up the picture, beside the first version](../evidence/brisk-toad-crash-with-people-2026-12-14/real-street-north-south.webp)
+
+![The same in a street that runs across the picture](../evidence/brisk-toad-crash-with-people-2026-12-14/real-street-east-west.webp)
+
+![The same at dusk](../evidence/brisk-toad-crash-with-people-2026-12-14/real-street-dusk.webp)
+
+![A round of the argument at real size, enlarged](../evidence/brisk-toad-crash-with-people-2026-12-14/real-arguing-north-south.webp)
+
+The first version beside today's crash in the game:
 
 ![A round of the argument, enlarged, today and new](../evidence/brisk-toad-crash-with-people-2026-12-14/arguing-north-south.webp)
 

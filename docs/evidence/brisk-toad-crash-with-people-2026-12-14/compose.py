@@ -45,6 +45,7 @@ TILE, ZOOM, STREET = base.TILE, base.ZOOM, base.STREET
 NORTH, EAST = plan.STREETS
 SMOKE = 1200  # `EventPictures.CAR_ACCIDENT_SMOKE_PERIOD`, in ms
 ROUND = sum(row[2] for row in plan.ARGUMENT)
+DOWN = 0.643  # of its length, what the camera sees of the ground that runs away from it
 WORDS = {NORTH: "a street that runs up the picture", EAST: "a street that runs across the picture"}
 
 
@@ -61,6 +62,7 @@ class Today:
 
     def __init__(self, folder):
         self.folder = folder
+        self.close, self.wide, self.road = CLOSE, WIDE, plan.LAYOUTS["today"]["ROAD"]
 
     @functools.cache
     def picture(self, name):
@@ -94,11 +96,12 @@ class Today:
 class Modelled:
     """The modelled crash: the cars and what lies on the road, the steam, and four people."""
 
-    name = "New"
-
-    def __init__(self, cars, people):
-        self.cars, self.people = cars, people
+    def __init__(self, cars, people, layout="today", name="New"):
+        self.cars, self.people, self.name = cars, people, name
         self.wreck, self.figures = (json.loads((folder / "report.json").read_text()) for folder in (cars, people))
+        self.lay = plan.LAYOUTS[layout]
+        self.road = self.lay["ROAD"]
+        self.close, self.wide = (CLOSE, WIDE) if layout == "today" else (REAL_CLOSE, REAL_WIDE)
 
     @functools.cache
     def picture(self, name, people=False, under="."):
@@ -116,7 +119,7 @@ class Modelled:
         return self.figures["anchor"][str(plan.SEEN[street][who][1])]
 
     def things(self, street, at, ms):
-        middle = tuple(a + b for a, b in zip(at, plan.WRECK[street], strict=True))
+        middle = tuple(a + b for a, b in zip(at, self.lay["WRECK"][street], strict=True))
         corner, pressed = self.wreck["middle"][street], self.wreck["shadow"][street]["anchor"]
 
         def piece(name):
@@ -136,7 +139,7 @@ class Modelled:
             (middle[1] + 0.1, piece(f"{street}_red")),
             (middle[1] + 0.2, piece(f"{street}_steam_{ms // SMOKE % 2}")),
         ]
-        for who, (x, y) in plan.PLACES[street].items():
+        for who, (x, y) in self.lay["PLACES"][street].items():
             spot, name = (at[0] + x, at[1] + y), self.doing(who, street, ms)
             x0, y0 = self.figures["shadow"]["anchor"]
             things.append(
@@ -161,11 +164,16 @@ class Modelled:
 # How much of each street a picture shows, and where in it the event's spot is.
 CLOSE = {NORTH: ((STREET, 96), (96, 72)), EAST: ((160, STREET), (62, 96))}
 WIDE = {NORTH: ((STREET, 224), (96, 128)), EAST: ((256, STREET), (112, 96))}
+# The same at real size, on the planned streets: one that runs up the picture is 224 wide there.
+REAL_CLOSE = {NORTH: ((224, 150), (112, 100)), EAST: ((240, STREET), (108, 96))}
+REAL_WIDE = {NORTH: ((224, 272), (112, 156)), EAST: ((300, STREET), (124, 96))}
 
 
 @functools.cache
-def paving(street, size, at):
+def paving(street, size, at, road=64.0):
     """The street under a scene, its tiles laid from the event's spot: the street's middle is there."""
+    if road != 2 * TILE:
+        return widened(street, size, at, road)
     off = round(at[0 if street == EAST else 1]) % TILE
     whole = (size[0] + (TILE if street == EAST else 0), size[1] + (TILE if street == NORTH else 0))
     made = police.ground(whole, base.street_map(*(((0,), (90,)) if street == NORTH else ((90,), (0,)))), plain=True)
@@ -173,22 +181,54 @@ def paving(street, size, at):
     return made.crop((x, y, x + size[0] * ZOOM, y + size[1] * ZOOM))
 
 
+def widened(street, size, at, road):
+    """A street whose road is wider than two tiles: the curbs and the line down the middle keep their own tiles, and what
+    is wider is plain road, laid as the size study (pull request #2338) lays it."""
+    if street != NORTH:
+        raise SystemExit("only a street that runs up the picture is widened")
+    rest = (road - 2 * TILE) / 2
+    bands = [
+        ("sidewalk", TILE),
+        ("sidewalk_kerb_e", TILE),
+        ("road", rest),
+        ("road_line_e", TILE),
+        ("road_line_w", TILE),
+        ("road", rest),
+        ("sidewalk_kerb_w", TILE),
+        ("sidewalk", TILE),
+    ]
+    whole = sum(wide for _name, wide in bands)
+    off = round(at[1]) % TILE
+    made = Image.new("RGBA", (size[0], size[1] + TILE))
+    left = round(at[0] - whole / 2)
+    for name, wide in bands:
+        laid = police.tile(name, True).crop((0, 0, round(wide), TILE))
+        for y in range(0, size[1] + TILE, TILE):
+            kit.lay(made, laid, (left, y))
+        left += round(wide)
+    made = made.crop((0, (TILE - off) % TILE, size[0], (TILE - off) % TILE + size[1]))
+    return made.resize((size[0] * ZOOM, size[1] * ZOOM), kit.HARD)
+
+
 def scene(whose, street, frame, ms, passing=()):
     (size, at) = frame[street]
-    made = paving(street, size, at).copy()
+    made = paving(street, size, at, whose.road[street]).copy()
     for _down, draw in sorted([*whose.things(street, at, ms), *passing], key=lambda one: one[0]):
         draw(made)
     return made
 
 
-def passing_by(street, at, ms):
+def passing_by(whose, street, ms):
     """Two of the crowd and her with the stroller, each walking through one of the two gaps once a round."""
     made, seconds = [], ms / 1000.0
+    # As far from the curb as on today's street, wherever the curb is.
+    wider = whose.road[street] / 2 - TILE
     going = {
-        NORTH: [("south", -52.0, 0.2, 60.0, base.OCHER), ("north", 46.0, 4.6, 66.0, base.SLATE)],
-        EAST: [("west", -38.0, 0.3, 60.0, base.PLUM), ("west", 50.0, 4.4, 66.0, base.OCHER)],
+        NORTH: [("south", -52.0 - wider, 0.2, 60.0, base.OCHER), ("north", 46.0 + wider, 4.6, 66.0, base.SLATE)],
+        EAST: [("west", -38.0 - wider, 0.3, 60.0, base.PLUM), ("west", 50.0 + wider, 4.4, 66.0, base.OCHER)],
     }
-    long = WIDE[street][0][0 if street == EAST else 1]
+    (size, at) = whose.wide[street]
+    long = size[0 if street == EAST else 1]
     for direction, aside, start, speed, coat in going[street]:
         gone = (seconds - start) * speed
         if gone < 0.0 or gone > long + 70.0:
@@ -198,7 +238,7 @@ def passing_by(street, at, ms):
         spot = (along, at[1] + aside - 7.0) if street == EAST else (at[0] + aside, along - 7.0)
         frame = math.floor(gone / 54.0 * 8 + 0.5) % 8
         made.append((spot[1] + 7.0, lambda s, p=spot, d=direction, f=frame, c=coat: plain.passer_by(s, p, d, f, c)))
-    direction, aside = ("north", 58.0) if street == NORTH else ("east", 66.0)
+    direction, aside = ("north", 58.0 + wider) if street == NORTH else ("east", 66.0 + wider)
     gone = (seconds - 1.2) * pair.WALK_SPEED
     if 0.0 <= gone <= long + 120.0:
         spot = (at[0] + aside, long + 50.0 - gone) if street == NORTH else (gone - 50.0, at[1] + aside)
@@ -220,18 +260,20 @@ BOTH = moment("throws his arms up", "points at the other man")
 
 def beside(path, street, both, times=2):
     """Today's and the new one, enlarged and, under or beside each, at the size on screen."""
-    scenes = [scene(whose, street, CLOSE, BOTH) for whose in both]
-    wide, high = scenes[0].width * times, scenes[0].height * times
+    scenes = [scene(whose, street, whose.close, BOTH) for whose in both]
+    wides = [made.width * times for made in scenes]
+    high = max(made.height for made in scenes) * times
     page, pen = base.titled(
-        (2 * wide + 30, 112 + high + scenes[0].height + 20),
-        f"The crash in {WORDS[street]}, today | new",
+        (sum(wides) + 30, 112 + high + high // times + 20),
+        f"The crash in {WORDS[street]}, {both[0].name.lower()} | {both[1].name.lower()}",
         f"{times * ZOOM} times the game's size, in its own pixels, and under each the size on screen.",
     )
-    for n, (whose, made) in enumerate(zip(both, scenes, strict=True)):
-        x = 10 + n * (wide + 10)
+    x = 10
+    for whose, made, wide in zip(both, scenes, wides, strict=True):
         kit.writer(22)(pen, (x, 76), whose.name)
         page.paste(police.enlarged(made, times), (x, 106))
         page.paste(made.convert("RGB"), (x + (wide - made.width) // 2, 106 + high + 10))
+        x += wide + 10
     kit.keep(page, path)
 
 
@@ -354,37 +396,43 @@ def arguing(path, street, both, times=2):
     cuts = sorted(
         {0, *(end for row in rows for end in accumulate(one[-1] for one in row)), *range(0, ROUND, SMOKE)} - {ROUND}
     )
-    size = tuple(v * ZOOM * times for v in CLOSE[street][0])
-    stacked = street == NORTH
-    step = (0, size[1] + 34) if stacked else (size[0] + 10, 0)
-    blank = Image.new("RGB", (size[0] + step[0] + 20, size[1] + step[1] + 44), kit.PAPER)
+    blank, corners = panels(
+        [tuple(v * ZOOM * times for v in whose.close[street][0]) for whose in both], street == NORTH
+    )
     pen = ImageDraw.Draw(blank)
-    for n, whose in enumerate(both):
-        kit.writer(20)(pen, (10 + n * step[0], 7 + n * step[1]), whose.name)
+    for whose, (x, y) in zip(both, corners, strict=True):
+        kit.writer(20)(pen, (x, y - 27), whose.name)
     frames = []
     for ms in cuts:
         page = blank.copy()
-        for n, whose in enumerate(both):
-            page.paste(police.enlarged(scene(whose, street, CLOSE, ms), times), (10 + n * step[0], 34 + n * step[1]))
+        for whose, corner in zip(both, corners, strict=True):
+            page.paste(police.enlarged(scene(whose, street, whose.close, ms), times), corner)
         frames.append(page)
     kit.save_clip(path, frames, [b - a for a, b in zip(cuts, [*cuts[1:], ROUND], strict=True)])
 
 
+def panels(sizes, stacked):
+    """A blank page with room for pictures of these sizes, one under the other or side by side, a line of words over
+    each; and where each picture's corner is."""
+    corners, x, y = [], 10, 34
+    for wide, high in sizes:
+        corners.append((x, y))
+        x, y = (x, y + high + 34) if stacked else (x + wide + 10, y)
+    whole = (max(w for w, _h in sizes) + 20, y - 24) if stacked else (x, max(h for _w, h in sizes) + 44)
+    return Image.new("RGB", whole, kit.PAPER), corners
+
+
 def walked_past(path, street, both, light, ms=70):
     """The crash on its street at the size on screen and at the game's speed, with people who walk through the gaps."""
-    size = tuple(v * ZOOM for v in WIDE[street][0])
-    stacked = street == EAST
-    step = (0, size[1] + 34) if stacked else (size[0] + 10, 0)
-    blank = Image.new("RGB", (size[0] + step[0] + 20, size[1] + step[1] + 44), kit.PAPER)
+    blank, corners = panels([tuple(v * ZOOM for v in whose.wide[street][0]) for whose in both], street == EAST)
     pen = ImageDraw.Draw(blank)
-    for n, whose in enumerate(both):
-        kit.writer(20)(pen, (10 + n * step[0], 7 + n * step[1]), whose.name)
+    for whose, (x, y) in zip(both, corners, strict=True):
+        kit.writer(20)(pen, (x, y - 27), whose.name)
     frames = []
     for at in range(0, ROUND, ms):
         page = blank.copy()
-        for n, whose in enumerate(both):
-            made = light(scene(whose, street, WIDE, at, passing_by(street, WIDE[street][1], at)))
-            page.paste(made, (10 + n * step[0], 34 + n * step[1]))
+        for whose, corner in zip(both, corners, strict=True):
+            page.paste(light(scene(whose, street, whose.wide, at, passing_by(whose, street, at))), corner)
         frames.append(page)
     kit.save_clip(path, frames, [ms] * len(frames))
 
@@ -400,10 +448,74 @@ def gap_still(path, new, at=2800):
         kit.writer(20)(pen, (10, y), words)
         for n, street in enumerate(plan.STREETS):
             page.paste(
-                light(scene(new, street, WIDE, at, passing_by(street, WIDE[street][1], at))),
+                light(scene(new, street, new.wide, at, passing_by(new, street, at))),
                 (10 + n * (STREET * ZOOM + 10), y + 28),
             )
     kit.keep(page.crop((0, 0, STREET * ZOOM + 256 * ZOOM + 30, page.height)), path)
+
+
+def ground_of(new, street, car):
+    """The corners of the ground a car stands on, in the game's pixels from the event's spot."""
+    middle = new.lay["WRECK"][street]
+    turned = [(-y, -x * DOWN) if street == NORTH else (x, -y * DOWN) for x, y in new.wreck["ground"][car]]
+    return [(middle[0] + x, middle[1] + y) for x, y in turned]
+
+
+def across_the_road(new, street):
+    """From where to where the two cars' ground reaches across the road, and what it leaves at each curb."""
+    n = 0 if street == NORTH else 1
+    reach = [p[n] for car in ("red", "blue") for p in ground_of(new, street, car)]
+    half = new.road[street] / 2
+    return min(reach), max(reach), min(reach) + half, half - max(reach)
+
+
+def footprints(path, new, times=2):
+    """The ground the cars stand on at real size, the road's edges, and the drivers' feet."""
+    frames = {NORTH: ((224, 192), (112, 96)), EAST: ((240, STREET), (108, 96))}
+    sizes = [tuple(v * ZOOM * times for v in frames[street][0]) for street in plan.STREETS]
+    page, pen = base.titled(
+        (sum(w for w, _h in sizes) + 30, 150 + max(h for _w, h in sizes)),
+        "The ground the cars stand on at real size, on the planned streets",
+        "Yellow: the ground under each car, between its tires, which is what shuts the road; what is drawn over it,"
+        " the hood and the roof, may lie over the curb.",
+        "White: the curbs. The drivers' feet, and a body of 6 pixels' radius under each. The numbers: what the cars"
+        " leave of the road at each curb; she needs 28.",
+    )
+    x = 10
+    for street, size in zip(plan.STREETS, sizes, strict=True):
+        made = scene(new, street, frames, BOTH)
+        big = police.enlarged(made, times).convert("RGBA")
+        over = Image.new("RGBA", big.size)
+        ink, k, at = ImageDraw.Draw(over), ZOOM * times, frames[street][1]
+
+        def spot(p, at=at, k=k):
+            return ((at[0] + p[0]) * k, (at[1] + p[1]) * k)
+
+        for car in ("red", "blue"):
+            ink.polygon(
+                [spot(p) for p in ground_of(new, street, car)], outline="#ffd84a", fill=(255, 216, 74, 60), width=3
+            )
+        half = new.road[street] / 2
+        for edge in (-half, half):
+            ends = [(edge, -200), (edge, 200)] if street == NORTH else [(-200, edge), (200, edge)]
+            ink.line([spot(p) for p in ends], fill="#ffffff", width=2)
+        for who, feet in new.lay["PLACES"][street].items():
+            if who.endswith("driver"):
+                cx, cy = spot(feet)
+                ink.ellipse((cx - 6 * k, cy - 6 * k, cx + 6 * k, cy + 6 * k), outline="#ffffff", width=3)
+                ink.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill="#ffffff")
+        low, high, before, after = across_the_road(new, street)
+        write = kit.writer(22, (255, 255, 255))
+        if street == NORTH:
+            write(ink, (spot((-half, 30))[0] + 4, spot((0, 30))[1]), f"{before:.0f}")
+            write(ink, (spot((half, 30))[0] - 30, spot((0, 30))[1]), f"{after:.0f}")
+        else:
+            write(ink, (spot((-100, -half))[0], spot((0, -half))[1] + 2), f"{before:.0f}")
+            write(ink, (spot((-100, half))[0], spot((0, half))[1] - 28), f"{after:.0f}")
+        kit.writer(20)(pen, (x, 112), f"In {WORDS[street]}")
+        page.paste(Image.alpha_composite(big, over).convert("RGB"), (x, 140))
+        x += size[0] + 10
+    kit.keep(page, path)
 
 
 # --------------------------------------------------------------- the numbers ---
@@ -469,6 +581,58 @@ def measured(today, new):
     }
 
 
+def measured_real(new):
+    """What the real-size scene measures: the cars' ground across the road, where the drivers stand, the pictures."""
+    for name in plan.STREETS:
+        for layer in ("", "_steam_0", "_steam_1"):
+            made = new.picture(name + layer)
+            box = made.getchannel("A").getbbox()
+            if box[0] == 0 or box[1] == 0 or box[2] == made.width or box[3] == made.height:
+                raise SystemExit(f"{name}{layer} runs over its canvas")
+    road = {}
+    for street in plan.STREETS:
+        low, high, before, after = across_the_road(new, street)
+        if before < 0 or after < 0 or max(before, after) >= 28:
+            raise SystemExit(f"{street}: the cars' ground leaves {before:.1f} and {after:.1f} of the road")
+        n = 0 if street == NORTH else 1
+        drivers = {
+            who: round(new.road[street] / 2 - abs(feet[n]) - 6.0, 1)
+            for who, feet in new.lay["PLACES"][street].items()
+            if who.endswith("driver")
+        }
+        if min(drivers.values()) < 0:
+            raise SystemExit(f"{street}: a driver's body reaches the sidewalk")
+        road[street] = {
+            "the road's width": new.road[street],
+            "the cars' ground across it, from and to": [round(low, 1), round(high, 1)],
+            "left at each curb": [round(before, 1), round(after, 1)],
+            "from each driver's body of 6 to the curb": drivers,
+        }
+    pictures = [new.picture(name + layer) for name in plan.STREETS for layer in ("_road", "_blue", "_red")]
+    return {
+        "the cars' size, today's being 1": new.wreck["cars"],
+        "streets": road,
+        "the cars and the road, KiB": round(sum(m.width * m.height for m in pictures) / 256),
+        "the cars and the road, KiB trimmed": round(
+            sum((b[2] - b[0]) * (b[3] - b[1]) for b in (m.getchannel("A").getbbox() for m in pictures)) / 256
+        ),
+    }
+
+
+def real_size(out, today, first, real, stills):
+    """The crash at real size on the planned streets beside the first version, and the ground its cars stand on."""
+    for street in plan.STREETS:
+        beside(out / f"real-crash-{street}.png", street, (first, real))
+    footprints(out / "real-ground.png", real)
+    (out / "real-numbers.json").write_text(json.dumps(measured_real(real), indent=1) + "\n", encoding="utf-8")
+    if stills:
+        return
+    for street in plan.STREETS:
+        walked_past(out / f"real-street-{street}.webp", street, (first, real), lambda s: s.convert("RGB"))
+        arguing(out / f"real-arguing-{street}.webp", street, (first, real))
+    walked_past(out / "real-street-dusk.webp", EAST, (first, real), base.dark)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cars", type=Path, required=True, help="what cars.py wrote")
@@ -476,10 +640,19 @@ def main():
     parser.add_argument("--today", type=Path, required=True, help="today's drawings at 1x")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--stills", action="store_true", help="leave out the clips")
+    parser.add_argument("--real-cars", type=Path, help="what cars.py wrote with --at real")
+    parser.add_argument("--real-people", type=Path, help="what people.py wrote with --at real")
+    parser.add_argument("--real-only", action="store_true", help="only the pictures at real size")
     options = parser.parse_args()
     out = options.out
     out.mkdir(parents=True, exist_ok=True)
     today, new = Today(options.today), Modelled(options.cars, options.people)
+    if options.real_cars and options.real_people:
+        first = Modelled(options.cars, options.people, name="First version: today's size, today's street")
+        real = Modelled(options.real_cars, options.real_people, "real", "Real size, on the planned street")
+        real_size(out, today, first, real, options.stills)
+    if options.real_only:
+        return
     for street in plan.STREETS:
         beside(out / f"crash-{street}.png", street, (today, new))
     poses(out / "poses.png", new)

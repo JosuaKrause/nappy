@@ -2,11 +2,12 @@
 
 Run by Blender, with no window and nothing installed beside it:
 
-    blender --background --factory-startup --python cars.py -- --out DIR [--cars SHARE] [--blend FILE]
+    blender --background --factory-startup --python cars.py -- --out DIR [--at LAYOUT] [--cars SHARE] [--blend FILE]
 
 The cars, their damage and what lies on the road are `crashed_cars.py` and `wrecks.py` (brisk-toad, pull request #2319),
 which run from their own folder and are not copied; only where each car lies is this folder's, in `scene.py`. `--cars`
-is how large the two cars are beside the people, 1 being the size they have on the street today.
+is how large the two cars are beside the people, 1 being the size they have on the street today; `--at real` lays them as
+`scene.py`'s layout of that name has it, cars and all, and a `--cars` beside it still sets their size.
 
 For each of the two streets it writes, on one canvas a street, `<street>_road.png` (what lies on the road),
 `<street>_blue.png` and `<street>_red.png` (the two cars), `<street>_steam_<0, 1>.png`, the four put together as
@@ -71,6 +72,20 @@ def on_the_road(root):
             thing.data.transform(Matrix.Translation((x, y, 0.0)) @ Matrix.Rotation(math.radians(turn), 4, "Z"))
 
 
+def footprint(root, layer, turn):
+    """The ground a car stands on: the box, square to the car, round what of it is less than 3 pixels of today's car above
+    the road, the tires and the sills; its four corners in the model's units from the middle of the wreck."""
+    low = 3.0 * plan.CARS
+    points = [v.co for thing in root.children if thing["layer"] == layer for v in thing.data.vertices if v.co.z < low]
+    ahead, aside = (
+        (math.cos(math.radians(turn)), math.sin(math.radians(turn))),
+        (-math.sin(math.radians(turn)), math.cos(math.radians(turn))),
+    )
+    on = [[p.x * a[0] + p.y * a[1] for p in points] for a in (ahead, aside)]
+    corners = [(min(on[0]), min(on[1])), (max(on[0]), min(on[1])), (max(on[0]), max(on[1])), (min(on[0]), max(on[1]))]
+    return [[round(u * ahead[0] + v * aside[0], 2), round(u * ahead[1] + v * aside[1], 2)] for u, v in corners]
+
+
 def sized(root, share):
     """The two cars and what lies on the road round them, larger or smaller about the middle of the wreck."""
     for thing in root.children:
@@ -79,7 +94,11 @@ def sized(root, share):
 
 
 def main():
-    share = 1.0
+    if "--at" in sys.argv:
+        at = sys.argv.index("--at")
+        plan.at(sys.argv[at + 1])
+        del sys.argv[at : at + 2]
+    share = plan.CARS
     if "--cars" in sys.argv:
         at = sys.argv.index("--cars")
         share = float(sys.argv[at + 1])
@@ -89,7 +108,13 @@ def main():
     views = {name: (turn, *(2 * math.ceil(v * room / 2) for v in size)) for name, (turn, *size) in CANVAS.items()}
     crash.VIEWS, crash.HEAPS = (
         views,
-        {name: [[(x * share, up * share, r) for x, up, r in heap] for heap in heaps] for name, heaps in HEAPS.items()},
+        {
+            name: [
+                [((x + plan.STEAM[name][0]) * share, (up + plan.STEAM[name][1]) * share, r) for x, up, r in heap]
+                for heap in heaps
+            ]
+            for name, heaps in HEAPS.items()
+        },
     )
     studio = wrecks.Studio(views, given.out, given.scale)
     crash.red_car().place(studio.root, "red", (-plan.ALONG, -plan.ASIDE), plan.TURNED)
@@ -98,6 +123,7 @@ def main():
     sized(studio.root, share)
     crash.steam(studio.root)
     reach = {name: wrecks.extent(studio.root, name) for name in ("red", "blue", "wet", "loose", "glass")}
+    ground = {name: footprint(studio.root, name, turn) for name, turn in (("red", plan.TURNED), ("blue", plan.TURNED))}
     # Blender's own default names a folder for renders, which the saved file would keep.
     bpy.context.scene.render.filepath = "//"
     studio.ready(given.blend)
@@ -119,6 +145,7 @@ def main():
     report = {
         "cars": share,
         "reach": reach,
+        "ground": ground,
         "middle": {name: [w // 2, h - up] for name, (_turn, w, h, up) in views.items()},
     }
     studio.press([{view: (view, ("red", "blue")) for view in views}], report)

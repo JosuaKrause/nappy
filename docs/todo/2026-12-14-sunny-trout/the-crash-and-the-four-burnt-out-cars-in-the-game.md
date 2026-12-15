@@ -12,7 +12,7 @@
 - That the crash and the wrecks keep the ground they shut: what a thing blocks is taken from its model (the entry velvet-magpie), and nothing here opens or closes a path.
 - Whether she can walk through the two drivers. They stand on the road at the end of the wreck, outside today's two solid bodies. Proposed: a solid circle of 6 pixels' radius under each, which reaches no sidewalk; a piece of a body has no offset along the street yet (`BodyPiece`), and the same offset would let the cars' bodies cover their tails.
 - How the people step through their pictures: a row of (picture, for how long) for each of the four, where today one layer swaps between two pictures; and each person a piece sorted at its own feet, where today the scene is cut into a slice for each tile of the street's width. The folder of the record brisk-toad-fluffy-trout counts the pictures.
-- That the people have the size of the crowd's modelled walkers; the size of the cars beside them is the entry sandy-rabbit's question, and the cars' script takes it as one number.
+- That the people have the size of the crowd's modelled walkers; the size of the cars beside them is the entry sandy-rabbit's question, and the cars' script takes it as one number. At real size on the planned streets the cars lie nearly straight, nose to nose, so that their ground shuts the road and stays off the sidewalks; the same folder has that layout.
 
 **What stays:** which streets the crash and the wrecks shut, and their silence.
 

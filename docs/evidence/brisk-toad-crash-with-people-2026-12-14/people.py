@@ -171,7 +171,7 @@ def bent(shoulder, hand, side):
 def target(who, street, car):
     """Where a car is from somebody's feet, in the model's units: to the right, away from the viewer, up."""
     (x, y), (wx, wy) = plan.PLACES[street][who], plan.WRECK[street]
-    along, aside, up = plan.POINTED_AT[car]
+    along, aside, up = (v * plan.CARS for v in plan.POINTED_AT[car])
     # A street that runs north to south has the wreck turned a quarter.
     across, away = (along, aside) if street == "east-west" else (-aside, along)
     return Vector((wx + across - x, (y - wy) / walker.DOWN + away, up))
@@ -423,7 +423,9 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--who", action="append", choices=list(POSES), help="one of them alone (repeatable; all four)")
     parser.add_argument("--blend", type=Path, help="also save the red car's driver as this .blend file")
+    parser.add_argument("--at", choices=list(plan.LAYOUTS), default="today", help="the layout of `scene.py` (today)")
     options = parser.parse_args(given)
+    plan.at(options.at)
     out = options.out.resolve()
     for folder in (out / "large", out / "shadow"):
         folder.mkdir(parents=True, exist_ok=True)

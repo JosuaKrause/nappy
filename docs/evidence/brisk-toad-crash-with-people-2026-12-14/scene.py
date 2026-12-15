@@ -2,6 +2,11 @@
 
 Plain numbers, read by `cars.py` and `people.py` inside Blender and by `compose.py` outside of it. A place is in the
 game's pixels from the event's own spot, x to the right and y down the screen, and is where somebody's feet are.
+
+There are two layouts. "today" is the crash at the size the cars have today on today's streets, and is what the names at
+the top of this file hold. "real" is the cars at their real size beside people, on the streets planned for them (the
+size study's Q, pull request #2338): a sidewalk of 64 everywhere, a road of 96 on a street that runs up the picture and of
+64 on one that runs across. `at()` puts a layout's names in their place, and `LAYOUTS` holds both.
 """
 
 # The two streets: one that runs north to south, whose crash lies across the screen, and one that runs east to west.
@@ -28,6 +33,15 @@ PLACES = {
     },
     "east-west": {"red driver": (59.0, 13.0), "blue driver": (32.0, 11.0), "phone": (0.0, 92.0), "mouth": (0.0, -54.0)},
 }
+# How wide the road is, and each sidewalk, on each street; and how large the cars are, 1 being their size on the street
+# today. The people keep their size.
+ROAD = {"north-south": 64.0, "east-west": 64.0}
+SIDEWALK = 64.0
+CARS = 1.0
+# How far the steam is moved across the picture and up from where `cars.py` heaps it, in the model's pixels at today's
+# size, so that it rises behind the red car's hood wherever the hood is.
+STEAM = {"north-south": (0.0, 0.0), "east-west": (0.0, 0.0)}
+
 # Which view each is drawn in, and whether it is mirrored: the red car's driver faces west, the blue one's east.
 SEEN = {
     "north-south": {
@@ -96,3 +110,56 @@ LOOKING_ON = {
         ("a hand to the mouth", 1300),
     ],
 }
+
+LAYOUTS = {
+    "today": {
+        name: globals()[name]
+        for name in (
+            "WRECK",
+            "BODIES",
+            "TURNED",
+            "ALONG",
+            "ASIDE",
+            "POINTED_AT",
+            "PLACES",
+            "ROAD",
+            "SIDEWALK",
+            "CARS",
+            "STEAM",
+        )
+    },
+    # At real size the wreck lies by the ground the cars stand on, and nothing else: that ground has to shut the road and
+    # stay off the sidewalks. Two cars side by side in their lanes take 93 of a road of 96, so they lie nearly straight,
+    # nose to nose, their left halves crushed into each other. There are no solid bodies of today's to keep.
+    "real": {
+        "WRECK": {"north-south": (0.0, 0.0), "east-west": (0.0, 0.0)},
+        "BODIES": {"north-south": (), "east-west": ()},
+        "TURNED": 9.0,
+        "ALONG": 15.0,
+        "ASIDE": 8.5,
+        "POINTED_AT": {"red": (2.0, -6.0, 9.0), "blue": (4.0, 8.0, 11.0)},
+        "PLACES": {
+            "north-south": {
+                "red driver": (24.0, -62.0),
+                "blue driver": (-3.0, -64.0),
+                "phone": (-95.0, -2.0),
+                "mouth": (95.0, -2.0),
+            },
+            "east-west": {
+                "red driver": (92.0, 14.0),
+                "blue driver": (65.0, 12.0),
+                "phone": (0.0, 92.0),
+                "mouth": (0.0, -54.0),
+            },
+        },
+        "ROAD": {"north-south": 96.0, "east-west": 64.0},
+        "SIDEWALK": 64.0,
+        "CARS": 1.9,
+        "STEAM": {"north-south": (5.0, -3.0), "east-west": (-1.5, 0.0)},
+    },
+}
+
+
+def at(name):
+    """Puts the names of a layout in their place, for the scripts that read them from this module."""
+    globals().update(LAYOUTS[name])
