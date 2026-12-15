@@ -25,7 +25,7 @@ On the left is the game today: today's drawing on today's street, a road of 64 b
 | `car-across.webp` | The crowd's car: four pass each other on a street running across, two each way, at 150 px a second; their spoked wheels turn and their bodies bob. |
 | `car-crossroads.webp` | The crowd's car: one comes up the street running up, slows to the turning speed of 60 px a second, and turns left into the street running across, while another comes down past it. |
 | `taxi-across.webp`, `taxi-up.webp` | The taxi among the crowd's cars, both ways; its wheels turn. The game has no taxi, so the left panel has the crowd's car in its place. |
-| `police-car-across.webp`, `police-car-up.webp` | The police car with its light bar, on its patrol at 74 px a second, stops; the policeman is there whole by its side, raises his hand looking at the parent passing by, walks a step and back, and is gone; it drives on. |
+| `police-car-across.webp`, `police-car-up.webp` | The police car with its light bar, on its patrol at 74 px a second, stops; the policeman is there whole by its side, raises his hand looking at the parent passing by, walks a step and back, and is gone; it drives on. Today's is the modelled police car the game draws now, at today's size. |
 | `unmarked-van-across.webp`, `unmarked-van-up.webp` | The unmarked van drives up at 130 px a second and stops; its sliding door opens; its man is there whole from his first picture, looks at a passer-by coming along and turns with him, runs at him, takes him by the arm and walks him back to the door, where both are gone at once; the door shuts and the van drives on. |
 | `riot-van-across.webp`, `riot-van-up.webp` | The riot van parked on a sidewalk; as the parent comes along the other one, its door opens, its two men are there, raise their hands looking at her, and go back in; the door shuts. |
 | `army-truck-across.webp`, `army-truck-up.webp` | Day 13's column, three army trucks one behind the other at 120 px a second. |
@@ -41,7 +41,9 @@ On the left is the game today: today's drawing on today's street, a road of 64 b
   less than 28 toward the house, the width the parent needs: on a street running across its footprint is its width times
   0.643, what the camera sees of ground that runs away from it, as the size study of pull request #2339 lays it (37.9
   deep, leaving 24), and on a street running up its width (58.9, leaving 3). Today's riot van stands in the middle of the
-  sidewalk heading east, as the game draws it, whichever way the street runs.
+  sidewalk, as the game stands it. Both head the way the lane beside them goes, as the game heads a parked vehicle
+  (`PlanBuilder.parked_heading()`): west on the north sidewalk of a street running across, north on the east sidewalk
+  of one running up.
 - **A vehicle is stood by the spot on the ground under its middle**, laid by the rows its render reports, as the size study
   lays it; today's by its own folder's `compose.py`, as the game draws it.
 - **Where a man stands when he is out** is beside his door: 30 px from the middle of the real-size police car on a street
@@ -83,8 +85,8 @@ here may be.
 ## Making it again
 
 Source revision: the game's art, the models' scripts and the compose scripts they are read from are the ones at
-`26f9d0cb7e5acc1b55827901db99b793e5d5b656`; the parent and the stroller are the ones at
-`2e7ec12adc1c9bb1a60d3a363003bbcb598a1c7a`, on `refs/pull/2311/head`. Blender 5.2.5 LTS, with no window and nothing
+`7c3d66b6798e146a2a07635e54009c0c6f95f9b0`; the parent and the stroller are the ones at
+`2e7ec12adc1c9bb1a60d3a363003bbcb598a1c7a`, on `refs/pull/2311/head`, the same pictures the game has at that commit. Blender 5.2.5 LTS, with no window and nothing
 installed beside it.
 
 From the repository root, with `$SCRATCH` a folder outside the repository:
@@ -97,9 +99,10 @@ makes the clips named (any of `car taxi police-car unmarked-van riot-van army-tr
 without a name) into `$SCRATCH/clips`, everything they are made from first: today's drawings and the houses' tiles with
 `tools/svg-preview.sh --scale 1`, the parent and the stroller from the commit above with `git archive`, each vehicle at
 real size with `render.sh`, which runs `render.py` in Blender, and for the fire truck the firefighters, their hose and
-their water by their own folder's `firefighter.py` and `water.py`, run through `here.py`. A second run makes only what is
-not there yet. From an empty folder it made `police-car-across.webp` and `police-car-up.webp` byte for byte as they are
-here, in two and a half minutes.
+their water by their own folder's `firefighter.py` and `water.py`, run through `here.py`. A second run makes only what
+is not there yet. From an empty folder it made the fire truck's three clips byte for byte as they are here, rendering
+all seven vehicles and the firefighters on the way, in 31 minutes; from the folder that left, it made the police car's
+and the riot van's clips and the still byte for byte as well.
 
 - `render.py`: each modelled vehicle grown 1.9 times by its own script, read and not changed, with its long shadow
   pressed; `render.sh` runs it for each vehicle.

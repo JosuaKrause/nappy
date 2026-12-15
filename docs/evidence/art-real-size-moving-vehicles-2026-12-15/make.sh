@@ -27,7 +27,7 @@ if [ ! -d "$runs/houses" ]; then
         art/buildings/{wall,wall_base,roof,roof_edge_n,roof_edge_s,roof_edge_e,roof_edge_w,entrance_door,window_dark,window_lit}.svg
 fi
 if [ ! -d "$runs/today" ]; then
-    tools/svg-preview.sh --scale 1 --out "$runs/today" art/events/police_car*.svg art/events/unmarked_van*.svg \
+    tools/svg-preview.sh --scale 1 --out "$runs/today" art/events/unmarked_van*.svg \
         art/events/riot_van*.svg art/events/army_truck*.svg art/events/fire_engine*.svg \
         art/checkpoints/guard_standing*.svg art/checkpoints/guard_alert*.svg art/checkpoints/guard_lunging*.svg \
         art/events/held_passer_by_*.svg

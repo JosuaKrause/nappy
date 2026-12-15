@@ -138,6 +138,24 @@ class ModelPolice(Model):
         return Image.open(self.folder / f"police_car_{way}_{kind}.png").convert("RGBA")
 
 
+class GamePolice(police.Today):
+    """Today's police car as the game draws it: the modelled one at today's size (`ModelledVehicle`), a picture of
+    its own for each of the eight ways it heads, none mirrored, and the long shadow of its shape laid with the point
+    of its canvas `EventPictures.MODELLED_VEHICLES` names on the middle of its ground line."""
+
+    def __init__(self):
+        super().__init__(ART / "event-vehicles")
+
+    @functools.cache
+    def picture(self, direction, wheels=False, phase=None):
+        name = f"police_car_{direction}" + ("_wheels" if wheels else "")
+        return Image.open(self.folder / f"{name}.png").convert("RGBA")
+
+    def shadow(self, scene, ground_line, direction):
+        made = Image.open(ART / f"long-shadows/police_car_{direction}.png").convert("RGBA")
+        police.shade(scene, made, (ground_line[0] - 26.0, ground_line[1] - 25.0))
+
+
 class ModelVan(Model):
     """A van or a truck, by the folders of the states its own script renders: `shut` (or `still`), a door open
     (`right`, `left`), a step of its wheels (`wheel_1`, `wheel_2`), a step of the sliding door (`slide_1` to `_4`)."""
@@ -722,7 +740,7 @@ def police_clip(look, out):
     panels = []
     for real in (False, True):
         car = (ModelPolice(look.renders / "police_car", "police_car") if real
-               else Today(police.Today(look.today), moving=True))
+               else Today(GamePolice(), moving=True))
         for street in (look.across(), look.up(real)):
             way = "east" if street.across else "north"
             stop_at = 150 if street.across else 150
@@ -937,8 +955,9 @@ def riot_clip(look, out):
                 spot = (170.0, street.curb - 2.0 - depth) if street.across else (street.far_curb + 2.0 + depth, 110.0)
                 opened = "left"
             else:
-                # Today's stands heading east wherever it is, in the middle of the sidewalk.
-                way = "east"
+                # Today's stands in the middle of the sidewalk, headed the way the lane beside it goes
+                # (`PlanBuilder.parked_heading()`).
+                way = "west" if street.across else "north"
                 spot = (170.0, street.house + 32.0) if street.across else (street.far_curb + 32.0, 110.0)
                 opened = None
             opens, shuts = 2.2, 5.2
@@ -1005,7 +1024,7 @@ def sheet(look, out):
     today_drawn = {
         "the crowd's car": TodayCar(BROWN),
         "the taxi": None,
-        "the police car": Today(police.Today(look.today), moving=False),
+        "the police car": Today(GamePolice(), moving=False),
         "the unmarked van": Today(unmarked.Today(look.today), stateful=True, moving=False),
         "the riot van": Today(riot.Today(look.today), line=lambda _way: 14.6, moving=False, stateful=True),
         "an army truck": Today(army.Today(look.today), moving=False,
