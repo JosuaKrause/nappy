@@ -171,8 +171,7 @@ func _read_the_mark_at(city: City, director: ResistanceDirector, player: Strolle
 	var step := _roadblock_step()
 	director._step = step
 	var def := Shipped.rows().by_id(step.task_event_id)
-	var reaches: Array[float] = [ResistanceDirector.NEAR_THE_MARK]
-	reaches.append_array(ResistanceDirector.ROADBLOCK_WIDER_REACH)
+	var reaches := MarkReach.rings(Lattices.game())
 	var paths := director._paths_reach_between(at, 0.0, reaches.back())
 	var ring := -1.0
 	for reach in reaches:

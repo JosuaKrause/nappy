@@ -28,7 +28,7 @@ extends RefCounted
 ## place one properly and guide to that -- just make sure it's closeby"; inbox #1185 in gentle-owl)*: on several
 ## cities, reading the mark takes a roadblock the day placed, or swaps one in for one of the day's
 ## events wholly out of her view, within the widest ring it is looked for in
-## (`ResistanceDirector.ROADBLOCK_WIDER_REACH`), and with it standing she can still walk home and to
+## (`MarkReach.rings()`), and with it standing she can still walk home and to
 ## a calm area from where she read the mark.
 ##
 ## **The guard's walk round a building is drawn** (`_test_the_guard_walks_round_a_building_to_her()`, on
@@ -969,7 +969,7 @@ func _test_the_roadblock_is_placed_under_the_rules_close_by(t: TestRunner, seed_
 	var away := roadblock.global_position.distance_to(her)
 	# A found one she touches from ground her paths reach within the widest ring, a tile and a half
 	# from its body at most; a section the swap takes is the nearest along her paths, however far.
-	var widest: float = ResistanceDirector.ROADBLOCK_WIDER_REACH.back()
+	var widest: float = MarkReach.widest(Lattices.game())
 	var touch := EventPlan.new(roadblock.row(), Vector2.ZERO).blocking_radius() \
 			+ Tuning.TILE_SIZE * 2.0
 	t.check(swapped or away <= widest + touch,
@@ -1078,7 +1078,7 @@ func _test_a_section_across_the_city_is_confirmed(t: TestRunner) -> void:
 			continue
 		chosen = section
 		chosen_distance = distance
-	t.check(chosen != null and chosen_distance > ResistanceDirector.ROADBLOCK_WIDER_REACH.back(),
+	t.check(chosen != null and chosen_distance > MarkReach.widest(Lattices.game()),
 			"(across) a route-adjacent section on undrawn ground stands %.0fpx from her and "
 			% chosen_distance + "from her door, past the widest ring a roadblock is looked for in")
 	if chosen == null:

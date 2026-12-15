@@ -26,8 +26,6 @@ extends RefCounted
 ## Made once a walk, over the walk's through roads, and handed to the director
 ## (`EventDirector.use_way_on()`), which tells it the day's rule.
 
-## How far a row on foot walks on in one leg, in tiles: a street and the junction box at its end.
-const LEG_TILES := 14
 ## The least a leg on foot may be, in tiles: under it the row has no way on.
 const LEAST_TILES := 2
 ## **The radius a car rounds a corner at**, in px: a lane's centre from its own kerb, the radius the
@@ -486,7 +484,8 @@ func _through(at: Vector2, way: Vector2i, box: Vector2i,
 	return leg
 
 ## The leg of a row on foot: straight on down the street it is on, as far as it may walk
-## (`CityMap.passable()` as it walks, `CityMap.is_street()`, the map's edge), at most `LEG_TILES`,
+## (`CityMap.passable()` as it walks, `CityMap.is_street()`, the map's edge), at most a
+## block and the junction box past it, the streets that cross the one it walks,
 ## cut by the navigator; none under `LEAST_TILES`. It never turns: a walker with no way on leaves,
 ## and may turn round as it does.
 func _on_foot(row: EventDef, at: Vector2, heading: Vector2,
@@ -496,7 +495,8 @@ func _on_foot(row: EventDef, at: Vector2, heading: Vector2,
 	var mover := EventInstance.mover_for(row)
 	var tile := _map.world_to_tile(at)
 	var tiles := 0
-	for step in range(1, LEG_TILES + 1):
+	var leg_tiles := _map.lattice().cross_streets(way.y != 0).period()
+	for step in range(1, leg_tiles + 1):
 		var next := tile + way * step
 		if not _map.in_bounds(next) or not _map.is_street(next) or not _map.passable(next, mover):
 			break

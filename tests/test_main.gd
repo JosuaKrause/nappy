@@ -2002,7 +2002,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 				lead if toward.y > size.y * 0.5 else -lead)
 		var window := Rect2(toward + glance - half, half * 2.0)
 		var band := Rect2(Vector2.ZERO, size).grow(
-				CityMap.OUTSIDE_DEPTH_TILES * float(Tuning.TILE_SIZE))
+				city.map().outside_depth() * float(Tuning.TILE_SIZE))
 		beyond_the_band = beyond_the_band or not band.encloses(window)
 		city.prepare_scenery_in(window)
 		var lo := city.map().world_to_tile(window.position)
@@ -2056,12 +2056,12 @@ func _test_the_overview_is_landscape_to_every_edge(t: TestRunner) -> void:
 	t.check(city.scenery_ground_source(Vector2i(lo.x, hi.y)) == GroundTiles.WATER \
 			and city.scenery_ground_source(hi) == GroundTiles.WATER,
 			"south owns both overview corners as water")
-	for depth: int in [CityMap.OUTSIDE_DEPTH_TILES, CityMap.OUTSIDE_DEPTH_TILES * 4]:
+	for depth: int in [city.map().outside_depth(), city.map().outside_depth() * 4]:
 		t.check(city.scenery_ground_source(Vector2i(south_spine_x,
 				city.map().size_in_tiles().y + depth)) != GroundTiles.WATER,
 				"the southern bridge's road carries on %d tiles out, to the edge of any view" % depth)
 	t.check(city.scenery_ground_source(Vector2i(south_spine_x - 2,
-			city.map().size_in_tiles().y + CityMap.OUTSIDE_DEPTH_TILES * 4)) == GroundTiles.WATER,
+			city.map().size_in_tiles().y + city.map().outside_depth() * 4)) == GroundTiles.WATER,
 			"the water either side of the bridge goes on too")
 
 	city.free()

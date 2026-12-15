@@ -17,7 +17,7 @@ extends RoadblockGround
 ##   left. *Read as, the orchestrator's and open to correction:* which events make others invalid
 ##   is "what your current rules accomplish. the same applies still" (inbox #1185 in gentle-owl),
 ##   and the spacing is one of those rules.
-## - **Close by** is the walk her paths take, without leaving the circle of `TASK_ROW_CLOSE_BY` round
+## - **Close by** is the walk her paths take, without leaving the circle of `MarkReach.widest()` round
 ##   it, from the ground she touches it from (`close_by()`), with its own body standing.
 ##
 ## **And never within the row's clearance of where she is put down** (`EventScheduler.clearance_around_her()`):
@@ -25,14 +25,6 @@ extends RoadblockGround
 ##
 ## Handed the task's row, the day, the map, the plan builder, the day's plan, the walk's ground,
 ## its corridor, the day's rules and where she is put down. Model: no node.
-
-## The widest a task's row is searched for round where she read its mark: a block and a street past
-## the 576px circle round it (`ResistanceDirector.ROADBLOCK_WIDER_REACH`'s last ring), 1,024px. What
-## the roadblock phase aims to stand day 13's roadblocks within of every stretch of her routes
-## (`DawnRoadblocks`).
-const TASK_ROW_CLOSE_BY := 1024.0
-## A street and the block beside it, in px: how far past two fields `reoffer_within()` reaches.
-const _A_STREET_AND_A_BLOCK := 448.0
 
 var _def: EventDef
 var _role := GameEnums.BlockerRole.NONE
@@ -65,12 +57,13 @@ func _init(def: EventDef, day: int, map: CityMap, builder: PlanBuilder, events: 
 	down.append_array(events.standing())
 	_shut = DayReach.shut_by(map, down)
 
-## Two of the row's fields and a street: the farthest a rule asks of two rows together reaches.
+## Two of the row's fields and a street with the block beside it, of the direction where the two are longer: the
+## farthest a rule asks of two rows together reaches, which must not fall short of it on either axis.
 ##
 ## Overrides RoadblockGround.reoffer_within.
 func reoffer_within() -> float:
 	return 2.0 * maxf(_def.field_reach(), EventScheduler.EVENT_SPACING_ANY) \
-			+ _A_STREET_AND_A_BLOCK
+			+ _map.lattice().longest_period_px()
 
 ## Overrides RoadblockGround.route_tiles.
 func route_tiles() -> Array[Vector2i]:
@@ -130,12 +123,12 @@ func stand(plan: EventPlan) -> void:
 
 ## **The ground close by `plan`** (`tile -> its distance from the plan`): the walk her paths take
 ## over the ground `shut` leaves open, from where she touches the plan (`_touched_from()`),
-## without leaving the circle of `TASK_ROW_CLOSE_BY` round it (`DayReach.paths_over()`). The one
+## without leaving the circle of `MarkReach.widest()` round it (`DayReach.paths_over()`). The one
 ## measure of close by, which what a section's roadblock would cover (`covers()`) and the count of
 ## the route tiles the finished day leaves without one share.
 static func close_by(map: CityMap, shut: Dictionary, plan: EventPlan) -> Dictionary:
 	return DayReach.paths_over(map, shut, _touched_from(map, shut, plan), plan.body_at(),
-			TASK_ROW_CLOSE_BY)
+			MarkReach.widest(map.lattice()))
 
 ## **The tiles within a tile and a half of `plan`'s disc** (`EventPlan.blocking_radius()`, where its
 ## body stands, `EventPlan.body_at()`), on the map, by row and then by column: where she may touch

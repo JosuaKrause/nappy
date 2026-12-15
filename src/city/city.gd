@@ -805,7 +805,7 @@ func bridge_world_position() -> Vector2:
 ## ground and go under them. `CityEdge` says why the dark cannot be y-sorted too.
 func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 	var exit := CityEdge.new()
-	exit.dress(_atlas, piece, _map.lattice().up())
+	exit.dress(_atlas, piece, _map.lattice().up(), _map.outside_depth())
 	exit.position = at
 	if exit.overhangs():
 		add_entity(exit, DrawLayer.Layer.OVERHEAD)
@@ -1740,7 +1740,7 @@ func _add_prop(prop: Node2D) -> void:
 func camera_bounds(look_ahead: float) -> Rect2:
 	if _map.has_recipe_exterior() or _map.has_stretch():
 		return Rect2(-100000000, -100000000, 200000000, 200000000)
-	var depth := CityMap.OUTSIDE_DEPTH_TILES * float(Tuning.TILE_SIZE)
+	var depth := _map.outside_depth() * float(Tuning.TILE_SIZE)
 	return Rect2(Vector2.ZERO, _map.world_size()).grow(depth - look_ahead)
 
 ## Walls just outside the map, so the player cannot walk off the edge of the world.

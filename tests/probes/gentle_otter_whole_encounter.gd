@@ -70,7 +70,7 @@ func run(t: TestRunner) -> void:
 				if at == Vector2.INF:
 					continue
 				her.global_position = at
-				(her.get_node("CameraTickPlace") as CameraTickPlace).hold_now()
+				(her.get_node("CameraTickPlace") as CameraTickPlace).hold_at(Stroller.view_centre_of(her))
 				var played := await _the_whole_encounter(t, city, her, hot, route)
 				var landed: float = played["landed"]
 				var kind: Tally.Kind = played["kind"]

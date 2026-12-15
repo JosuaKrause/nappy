@@ -45,6 +45,7 @@ func run(t: TestRunner) -> void:
 	_test_a_way_covers_what_it_has_not_run_short_of(t)
 	_test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t)
 	_test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t)
+	_test_a_box_is_told_from_a_street_step_by_the_lattice(t)
 	_test_her_way_is_cut_where_the_routes_line_turns_off_it(t)
 	_test_a_way_says_which_axis_its_street_runs_along(t)
 
@@ -114,7 +115,7 @@ func _route_with_a_turn() -> _Route:
 	return route
 
 func _test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t: TestRunner) -> void:
-	var line := RouteLine.new(_route_with_a_turn())
+	var line := RouteLine.new(_route_with_a_turn(), Lattices.game())
 	var s := float(Tuning.TILE_SIZE)
 	t.check(not line.is_empty(), "a route with ground has a line")
 	var from_the_top := line.from(Vector2(11.0 * s, 0.5 * s), 100000.0)
@@ -124,10 +125,10 @@ func _test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t: TestRu
 	t.check(from_the_top.has(corner), "with the corner the line turns at in the box, on the first street's line and level with the second's")
 	t.check(from_the_top[from_the_top.size() - 1].is_equal_approx(Vector2(23.5 * s, 13.0 * s)),
 			"and on to the second street's end")
-	t.check(not RouteLine.new(_Route.new()).is_empty() == false, "a route with no ground has no line")
+	t.check(not RouteLine.new(_Route.new(), Lattices.game()).is_empty() == false, "a route with no ground has no line")
 
 func _test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t: TestRunner) -> void:
-	var line := RouteLine.new(_route_with_a_turn())
+	var line := RouteLine.new(_route_with_a_turn(), Lattices.game())
 	var s := float(Tuning.TILE_SIZE)
 	var ahead := line.from(Vector2(11.0 * s + 20.0, 5.0 * s), 3.0 * s)
 	t.check(ahead.size() >= 2 and ahead[0].is_equal_approx(Vector2(11.0 * s, 5.0 * s)),
@@ -171,3 +172,22 @@ func _test_a_way_says_which_axis_its_street_runs_along(t: TestRunner) -> void:
 	t.check(left.step_along() == Vector2i(-1, 0) and left.street_runs() == Vector2i.RIGHT, "a way mostly across the screen runs across it")
 	var none := HerWay.new(PackedVector2Array([Vector2(5.0, 5.0), Vector2(5.0, 5.0)]))
 	t.check(none.step_along() == Vector2i(0, 1) and none.street_runs() == Vector2i.DOWN, "a way with no direction runs down the screen, as its direction does")
+
+## **A step is a junction box where it holds a whole box's tiles, as many as the lattice gives it**: on
+## streets seven wide up the screen and six across it, with sidewalks of two, the line turns at a corner in
+## the box; and on sidewalks nine tiles wide, whose steps hold more tiles than the game's end cell twice over,
+## a street's step is still a step of the line.
+func _test_a_box_is_told_from_a_street_step_by_the_lattice(t: TestRunner) -> void:
+	var s := float(Tuning.TILE_SIZE)
+	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), StreetLattice.new(12, 9, 2, 3)]:
+		var walk := lattice.sidewalk()
+		var box := lattice.box_size()
+		var route := _Route.new()
+		route.lay(Rect2i(0, 0, walk, 10), 0, Vector2i.DOWN, true)
+		route.lay(Rect2i(Vector2i(0, 10), box), 10, Vector2i.RIGHT, false)
+		route.lay(Rect2i(box.x, 10, 10, walk), 11, Vector2i.RIGHT, true)
+		var line := RouteLine.new(route, lattice).from(Vector2(walk * 0.5, 0.5) * s, 100000.0)
+		var corner := Vector2(walk * 0.5, 10.0 + walk * 0.5) * s
+		t.check(line.has(corner), "sidewalks of %d: the line turns at its corner in the box: %s" % [walk, line])
+		t.check(line.size() == 21, "sidewalks of %d: ten steps, the corner and ten steps (%d)"
+				% [walk, line.size()])

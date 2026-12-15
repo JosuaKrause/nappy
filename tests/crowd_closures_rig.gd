@@ -1649,6 +1649,11 @@ class Landings extends RefCounted:
 		_was[id] = agent.position
 		return before.distance_to(agent.position) > JUMP
 
+## How far past the map's north edge a car may be put coming out of the tunnel: the roof over the
+## portal, the border's depth of rock, less half a car.
+func _tunnel_entry_room() -> float:
+	return _city.map().outside_depth() * float(Tuning.TILE_SIZE) - Tuning.CAR_STRIKE_HALF_LENGTH
+
 ## A spine car that is put into the world past the map's edge is put out of anybody's sight: coming
 ## out of the tunnel it is wholly inside the opaque dark and no deeper than the mountain roof, and
 ## coming onto the bridge it is beyond the camera's reach from the map's edge. Stood at each end,
@@ -1685,7 +1690,7 @@ func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
 					landed += 1
 					if y > -CarStrategy.TUNNEL_ROOM:
 						in_view += 1
-					if y < -CarStrategy.TUNNEL_ENTRY_ROOM:
+					if y < -_tunnel_entry_room():
 						too_deep += 1
 				elif name == "bridge" and y > size.y:
 					landed += 1
@@ -1729,7 +1734,7 @@ func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
 				furthest_south = maxf(furthest_south, agent.position.y - size.y)
 				if agent.position.y < 0.0 or agent.position.y > size.y:
 					seen_past_the_edge += 1
-		t.check(furthest_north <= CarStrategy.TUNNEL_ENTRY_ROOM + Tuning.CAR_STRIKE_HALF_LENGTH,
+		t.check(furthest_north <= _tunnel_entry_room() + Tuning.CAR_STRIKE_HALF_LENGTH,
 				"%s: arrivals stay beneath the tunnel roof (furthest %.0fpx)"
 				% [name, furthest_north])
 		t.check(departing_north <= CarStrategy.TUNNEL_ROOM + Tuning.CAR_STRIKE_HALF_LENGTH,
@@ -1783,7 +1788,7 @@ func _test_cars_come_out_of_the_tunnel_and_off_the_bridge(t: TestRunner) -> void
 				% [name, outbound])
 		# A car enters at most `ENTRY_SPREAD` out but leaves by the whole of the exit's room (the
 		# deck is longer than the entry band), so the fraction asked for is scaled by that.
-		var room := CarStrategy.BRIDGE_RUN if name == "bridge" else CarStrategy.TUNNEL_ENTRY_ROOM
+		var room := CarStrategy.BRIDGE_RUN if name == "bridge" else _tunnel_entry_room()
 		var exposure := minf(CrowdAgent.ENTRY_SPREAD, room) / room
 		t.check(float(inbound) >= float(outbound) * exposure / 4.0,
 				"%s: cars come in by it too (%d frames heading in against %d heading out)"

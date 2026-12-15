@@ -13,7 +13,7 @@ extends RefCounted
 ## because a measurement must come from a city the generator can produce.
 ##
 ## **Its figures are stale when any of these changes**: `StreetTrees` (`STREET_TREE_RUNS`, the run
-## length bounds, `STREET_TREE_PLANT_CHANCE`, `STREET_TREE_PIT_SPACING`, what a run may take), the city
+## length bounds, `STREET_TREE_PLANT_CHANCE`, the pits' spacing, what a run may take), the city
 ## generator (the lattice, the street kinds, the purposes of the blocks and the dead ends and big
 ## buildings that take streets out) or `Tuning.CITY_BLOCKS`. Run it again and put the figures in a new
 ## folder under `docs/evidence/` (the last one is `docs/evidence/gentle-otter-city-measurements-2026-12-13/`).

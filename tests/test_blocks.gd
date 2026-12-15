@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_tree_runs_are_fixed_for_the_seed(t)
 	_test_trees_line_only_the_streets_a_run_may_take(t)
 	_test_pits_keep_their_spacing_across_a_whole_run(t)
+	_test_the_spacing_is_the_runs_own_on_streets_of_two_widths(t)
 	_test_a_pit_is_never_on_a_junction_or_a_mouth(t)
 	await _test_street_tree_beds_are_ground_decals(t)
 	await _test_unstreamed_decals_draw_every_bed(t)
@@ -395,9 +396,9 @@ func _test_trees_line_only_the_streets_a_run_may_take(t: TestRunner) -> void:
 	_check_the_main_road_is_never_lined(t)
 
 ## A city every street of which a run may take: the whole lattice, every block housing.
-func _drawn_city(purpose: GameEnums.BlockPurpose) -> CityMap:
-	var map := CityMap.new(Lattices.game())
-	map.generated_from(4242)
+func _drawn_city(purpose: GameEnums.BlockPurpose, lattice := Lattices.game(), seed_value := 4242) -> CityMap:
+	var map := CityMap.new(lattice)
+	map.generated_from(seed_value)
 	for y in Tuning.CITY_BLOCKS.y:
 		for x in Tuning.CITY_BLOCKS.x:
 			map.plan_block(Vector2i(x, y), BlockPlan.of(purpose))
@@ -533,14 +534,37 @@ func _test_pits_keep_their_spacing_across_a_whole_run(t: TestRunner) -> void:
 			by_line[line] = row
 		for line: Vector3i in by_line:
 			var row: Array = by_line[line]
+			var lot_lengths := 2.0 * map.lattice().cross_streets(line.x == 0).period_px()
 			row.sort()
 			for i in range(row.size() - 1):
 				pairs += 1
 				var apart: float = row[i + 1] - row[i]
-				t.check(apart >= StreetTrees.STREET_TREE_PIT_SPACING,
+				t.check(apart >= lot_lengths,
 						"seed %d: two pits on one kerb line %.0fpx apart, under the %.0fpx floor"
-						% [map.city_seed(), apart, StreetTrees.STREET_TREE_PIT_SPACING])
+						% [map.city_seed(), apart, lot_lengths])
 	t.check(pairs > 0, "there were neighbouring pits to measure (%d)" % pairs)
+
+## **Two lot-lengths are the run's own**: with streets seven tiles wide up the screen and six across it, a run
+## across passes a street of seven each block and keeps its pits 960px apart, one down passes a street of six
+## and keeps 896, so some of its pits stand nearer than a run across lets them.
+func _test_the_spacing_is_the_runs_own_on_streets_of_two_widths(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var nearest := {true: INF, false: INF}
+	for i in 12:
+		var last := {}
+		var pits := StreetTrees.planted(_drawn_city(GameEnums.BlockPurpose.RESIDENTIAL, lattice, 4242 + i))
+		pits.sort_custom(func(a: StreetTrees.Planted, b: StreetTrees.Planted) -> bool:
+			return a.position.x + a.position.y < b.position.x + b.position.y)
+		for tree in pits:
+			var across := tree.segment_key.z == 0
+			var line := Vector2i(1 if across else 0, tree.tile.y if across else tree.tile.x)
+			var at := tree.position.x if across else tree.position.y
+			if last.has(line):
+				nearest[across] = minf(nearest[across], at - float(last[line]))
+			last[line] = at
+	t.check(nearest[true] == 960.0, "two pits of a run across the screen are 960px apart or more, nearest %.0f"
+			% nearest[true])
+	t.check(nearest[false] == 896.0, "and of one down it 896, nearest %.0f" % nearest[false])
 
 ## The mouth margin is what keeps a pit off a crossing and off a checkpoint's own doorway, and it
 ## has to keep holding inside a run — a run's junctions are the places two of its streets meet, so

@@ -630,7 +630,7 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 	if _step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR:
 		neighbor = _send_the_neighbor_home()
 	# The mark she has just read, when this is the task it unlocks: the task is placed near it
-	# (`NEAR_THE_MARK`). `Vector2.INF` at dawn, for a mark or the last night, which have none.
+	# (`MarkReach.near()`). `Vector2.INF` at dawn, for a mark or the last night, which have none.
 	var mark := Vector2.INF
 	if _contact and is_instance_valid(_contact) and _contact.task_step() != null \
 			and _contact.task_step().is_pickup:
@@ -1726,7 +1726,7 @@ func _far_alley_mouth(at: Vector2) -> Vector2:
 ## caught on (`_fronts_a_fire_catches_on()`), since a building has to be behind it to burn.
 ##
 ## **A task is placed near the mark that unlocked it** (`mark`; `_pick_near()`), where one of her
-## paths from where she read it first reaches the edge of a `NEAR_THE_MARK` circle round her
+## paths from where she read it first reaches the edge of a `MarkReach.near()` circle round her
 ## (`_follow_the_paths_to_the_edge()`): the man shouting, the van, day 11's mast and day 8's burnt
 ## building when the run has no fire of its own. Day 13's roadblock never comes here: it is one the
 ## day placed, or one swapped in (`_place_the_roadblock_near()`). *(feathery-marmot: "the van should spawn close to the mark not across the
@@ -1846,12 +1846,7 @@ static func _is_alley_mouth(map: CityMap, tile: Vector2i) -> bool:
 			return true
 	return false
 
-## The radius of the circle round her a task is placed on the edge of: one block and the street
-## beside it (14 tiles) plus half a block, 18 tiles,
-## 576px — the mark's own block or the next one. *(The player: "576px and larger".)*
-const NEAR_THE_MARK := 576.0
-
-## **Where her paths first reach the edge of the circle** of `NEAR_THE_MARK` round `her`, where she
+## **Where her paths first reach the edge of the circle** of `MarkReach.near()` round `her`, where she
 ## read the mark, and the ground inside it they cross on the way: walked tile by tile from her own
 ## tile over walkable ground the day's obstruction leaves open (`_reach()`), going on only
 ## from a tile inside the circle, so each tile at or past its edge is the first a path reaches it
@@ -1868,6 +1863,7 @@ func _follow_the_paths_to_the_edge(her: Vector2) -> void:
 	if not _map.is_walkable(start):
 		return
 	var centre := _map.tile_to_world(start)
+	var radius := MarkReach.near(_map.lattice())
 	_circle_inside[start] = true
 	var queue: Array[Vector2i] = [start]
 	var head := 0
@@ -1880,7 +1876,7 @@ func _follow_the_paths_to_the_edge(her: Vector2) -> void:
 				continue
 			if not _map.is_walkable(next) or reach.is_shut(next):
 				continue
-			if _map.tile_to_world(next).distance_to(centre) >= NEAR_THE_MARK:
+			if _map.tile_to_world(next).distance_to(centre) >= radius:
 				_circle_edge[next] = true
 				continue
 			_circle_inside[next] = true
@@ -1897,7 +1893,7 @@ var _circle_inside := {}
 ## rises above the tile. She reads the mark standing on it, so a task placed near it could
 ## otherwise be put in the world, or a building burnt, in front of her. `docs/EVENTS.md`'s rule,
 ## "Nothing may be seen to appear", and the player's own choice for a task placed near its mark:
-## asked whether to keep it, at the cost of most tasks landing at the far edge of `NEAR_THE_MARK`
+## asked whether to keep it, at the cost of most tasks landing at the far edge of `MarkReach.near()`
 ## rather than nearer, "Keep off-screen" (2026-10-03, quiet-yak, inbox #486).
 const TASK_HALF_EXTENT := Vector2(3.0, 4.0) * Tuning.TILE_SIZE
 
@@ -1911,7 +1907,7 @@ func _pick_near(candidates: Array[Vector2i], rng: RandomNumberGenerator, mark: V
 	if mark == Vector2.INF:
 		return _pick_reachable(candidates, rng)
 	var her := _where_she_read_it(mark)
-	_draw_the_ground_round_her(mark)
+	_draw_the_ground_round_her(mark, MarkReach.near(_map.lattice()))
 	_follow_the_paths_to_the_edge(her)
 	var near: Array[Vector2i] = []
 	for tile in candidates:
@@ -1924,7 +1920,7 @@ func _pick_near(candidates: Array[Vector2i], rng: RandomNumberGenerator, mark: V
 		return at
 	var nearest := _nearest_to_the_mark(candidates, mark)
 	_trace.note("contact", ("nothing qualifies where a path reaches the %.0fpx circle round her; " +
-			"the nearest that does is %s") % [NEAR_THE_MARK, "none" if nearest == Vector2.INF
+			"the nearest that does is %s") % [MarkReach.near(_map.lattice()), "none" if nearest == Vector2.INF
 			else "%.0fpx away" % nearest.distance_to(mark)])
 	return nearest
 
@@ -1988,7 +1984,7 @@ func _nearest_to_the_mark(candidates: Array[Vector2i], mark: Vector2) -> Vector2
 ## closeby"; inbox #1185 in gentle-owl: use a roadblock the day placed, and swap one in when none is close by)*.
 ## Dawn stands roadblocks beside her routes so that one usually is
 ## (`DawnRoadblocks`). Close by is walked from where she read the mark,
-## out to `NEAR_THE_MARK` and then each of `ROADBLOCK_WIDER_REACH` in turn, nearest first
+## out to each of `MarkReach.rings()` in turn, nearest first
 ## (`_paths_reach_between()`), and a place counts when ground she can touch it from is reached and
 ## is reachable from home (`_reachable_from_home()`):
 ##
@@ -2024,8 +2020,7 @@ func _place_the_roadblock_near(mark: Vector2) -> EventInstance:
 	var her := _where_she_read_it(mark)
 	if her == Vector2.INF:
 		return null
-	var reaches: Array[float] = [NEAR_THE_MARK]
-	reaches.append_array(ROADBLOCK_WIDER_REACH)
+	var reaches := MarkReach.rings(_map.lattice())
 	# Before her paths are walked: a body a unit draws later must not shut one.
 	_draw_the_ground_round_her(her, reaches.back())
 	var paths := _paths_reach_between(her, 0.0, reaches.back())
@@ -2051,16 +2046,6 @@ func _place_the_roadblock_near(mark: Vector2) -> EventInstance:
 	_trace.note("contact", ("no roadblock the day placed is within %.0fpx of her paths and no " +
 			"section beside her routes can take one; the task has no roadblock") % reaches.back())
 	return null
-
-## How far out from where she read the mark day 13's roadblock is looked for, in turn, past the
-## `NEAR_THE_MARK` circle: half a block and a street further, then a whole block and a street — the
-## next block out, still nearer than the far side of a district, and the widest dawn stands one
-## within of every stretch of her routes (`RuledRoadblockGround.TASK_ROW_CLOSE_BY`). *(Proposed, not
-## asked for: the player's "closeby" sets no number.)*
-const ROADBLOCK_WIDER_REACH: Array[float] = [
-	NEAR_THE_MARK + 320.0,
-	RuledRoadblockGround.TASK_ROW_CLOSE_BY,
-]
 
 ## **The nearest roadblock the day placed that her paths reach within `reach`**: a placed, unspent
 ## plan of the row `id`, not a region door's body or the wall's own (`is_door()`,
@@ -2379,7 +2364,7 @@ func _place_at_a_mast(rng: RandomNumberGenerator, mark := Vector2.INF) -> Vector
 	_mast_id = ""
 	if not _events:
 		return Vector2.INF
-	_draw_the_ground_round_her(mark)
+	_draw_the_ground_round_her(mark, MarkReach.near(_map.lattice()))
 	var ground := _spawn_siting.ask_of_ground()
 	var offered: Array[EventPlan] = []
 	var beside: Array[Vector2i] = []
@@ -2409,7 +2394,7 @@ func _place_at_a_mast(rng: RandomNumberGenerator, mark := Vector2.INF) -> Vector
 			var stand_in := _nearest_confirmed_mast(offered, beside, ground, mark)
 			_trace.note("contact", ("no mast stands where a path reaches the %.0fpx circle round her and "
 					+ "none could be put up; the nearest live one a way is confirmed to is %s") % [
-					NEAR_THE_MARK, "none" if stand_in < 0
+					MarkReach.near(_map.lattice()), "none" if stand_in < 0
 					else "%.0fpx from the mark" % offered[stand_in].placed_at().distance_to(mark)])
 			if stand_in < 0:
 				return Vector2.INF
@@ -2516,7 +2501,7 @@ func _add_a_mast_near(mark: Vector2) -> Array[Vector2i]:
 	var plan := _events.queue_a_mast(feet)
 	if not plan:
 		_trace.note("contact", "no ground where her paths reach the %.0fpx circle can take a mast"
-				% NEAR_THE_MARK)
+				% MarkReach.near(_map.lattice()))
 		return added
 	var foot := _map.world_to_tile(plan.placed_at())
 	_trace.note("contact", "a mast is generated at %s for the task, %.0fpx from the mark"
@@ -3102,7 +3087,7 @@ func _nothing_stands_on(tile: Vector2i) -> bool:
 ## the place lies inside the ground drawn round her (`_she_can_be_sent_to()`), wherever her walk's
 ## own draw has got to. What her walk already drew is not drawn again. Nothing with no mark or no
 ## events.
-func _draw_the_ground_round_her(mark: Vector2, reach := NEAR_THE_MARK) -> void:
+func _draw_the_ground_round_her(mark: Vector2, reach: float) -> void:
 	if _events and mark != Vector2.INF:
 		_events.draw_the_ground_round(_where_she_read_it(mark),
 				reach + UnitDraw.draw_ahead(_map.lattice()))

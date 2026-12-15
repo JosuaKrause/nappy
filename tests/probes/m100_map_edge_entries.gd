@@ -69,7 +69,7 @@ func _diagnose_recycle(map: CityMap) -> void:
 					# A spine car exists past the true edge by design (M94, M120): on its way out
 					# by `CarStrategy.TUNNEL_ROOM` (into the tunnel's dark) or `CarStrategy.BRIDGE_RUN`
 					# (along the bridge deck), and on its way in by up to
-					# `CarStrategy.TUNNEL_ENTRY_ROOM` (under the tunnel's roof) or at least
+					# `CarStrategy.entry_room()` (under the tunnel's roof) or at least
 					# `CarStrategy.BRIDGE_ENTRY_MIN` (beyond the camera's reach on the deck). That is
 					# the tunnel and the bridge, not this defect, so it is left out of the tally
 					# rather than counted as "unsafe".

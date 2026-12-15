@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_what_a_car_may_drive(t)
 	_test_a_car_drives_round_a_body_in_its_lane(t)
 	_test_a_row_on_foot_walks_straight_on(t)
+	_test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t)
 	_test_a_sweep_answers_every_ask_as_the_ask_alone(t)
 	_test_a_sweep_keeps_one_row_from_another(t)
 
@@ -295,6 +296,24 @@ func _test_a_row_on_foot_walks_straight_on(t: TestRunner) -> void:
 	var short := way_on.next_leg(_walker, at, Vector2.DOWN, Vector2.INF)
 	t.check(short.size() == 2 and short[1].y < 12.0 * TILE and short[1].y - at.y >= 2.0 * TILE,
 			"a body on its way stops it short: %s" % short)
+
+## **A leg on foot takes the streets that cross the one it walks**: with streets seven tiles wide up the
+## screen and six across it, a walker going down passes a block and a street of six, and one going across
+## a block and a street of seven.
+func _test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice, 2 * Vector2i(lattice.up().period(), lattice.across().period()) + lattice.box_size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	var way_on := _way_on(map)
+	var down := Vector2(lattice.up().start_of(1) + 0.5, 7.5) * TILE
+	var leg := way_on.next_leg(_walker, down, Vector2.DOWN, Vector2.INF)
+	t.check(leg.size() == 2 and is_equal_approx(leg[1].y - down.y, 14.0 * TILE),
+			"down the screen, fourteen tiles: %s" % leg)
+	var along := Vector2(8.5, lattice.across().start_of(1) + 0.5) * TILE
+	leg = way_on.next_leg(_walker, along, Vector2.RIGHT, Vector2.INF)
+	t.check(leg.size() == 2 and is_equal_approx(leg[1].x - along.x, 15.0 * TILE),
+			"across it, fifteen: %s" % leg)
 
 ## **A sweep (`begin_a_sweep()`) gives every answer the ask alone gives**, asked twice so the second is
 ## what the sweep remembered. On the lattice clear, with a body in a lane, a body across both lanes

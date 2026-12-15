@@ -385,7 +385,7 @@ func _start_the_car_free_start() -> void:
 	if not _spec.starts_car_free() or route == null:
 		_crowd.use_car_free_start(null)
 		return
-	var start := CarFreeStart.for_route(route, _crowd.hold_new_cars, _crowd.let_cars_in)
+	var start := CarFreeStart.for_route(route, _city_map.lattice(), _crowd.hold_new_cars, _crowd.let_cars_in)
 	_crowd.use_car_free_start(start)
 	if not _title_in_front:
 		start.hold_now()

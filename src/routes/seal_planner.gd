@@ -942,7 +942,7 @@ static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 ## would have offered that tile. So the refusal is applied here instead, at the one place a seal's
 ## site is chosen — the tile nearest the street's own midpoint whose cross-section carries no
 ## standing tree, searched outward from the middle so an ordinary seal barely moves. A street is
-## eight tiles long and `StreetTrees.STREET_TREE_PIT_SPACING` allows at most one pit per kerb on it, so
+## one block long and the trees' spacing, two blocks and more (`StreetTrees`), allows at most one pit per kerb on it, so
 ## a clear tile always exists; the midpoint is the fallback rather than a promise.
 ##
 ## **The fallen tree is the exception, and it is the exception in the other direction**: it stands

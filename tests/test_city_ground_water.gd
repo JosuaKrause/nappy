@@ -23,12 +23,12 @@ func _test_water_ownership(t: TestRunner) -> void:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, run, MapCache.of(WATER_SEED))
-	var shore_reach := float(CityMap.OUTSIDE_DEPTH_TILES * Tuning.TILE_SIZE)
+	var shore_reach := float(city.map().outside_depth() * Tuning.TILE_SIZE)
 	# Inspect the complete shore explicitly, corners under the forest bands included; an ordinary
 	# home boot retains none of this water.
 	city.prepare_scenery_in(Rect2(Vector2(-shore_reach, city.map().world_size().y),
 			Vector2(city.map().world_size().x + 2.0 * shore_reach,
-					CityMap.OUTSIDE_DEPTH_TILES * Tuning.TILE_SIZE)))
+					city.map().outside_depth() * Tuning.TILE_SIZE)))
 	# Out of view, the city keeps the residency it was given: its own process frame would otherwise
 	# follow the camera home and release the shore this inspects.
 	city.visible = false
@@ -76,8 +76,8 @@ func _test_water_ownership(t: TestRunner) -> void:
 			"resident water has one owner per cell, from the sea wall's foot south, and excludes the "
 			+ "bridge columns at every depth")
 	var size := city.map().size_in_tiles()
-	for y in range(size.y + 1, size.y + CityMap.OUTSIDE_DEPTH_TILES):
-		for x in range(-CityMap.OUTSIDE_DEPTH_TILES, size.x + CityMap.OUTSIDE_DEPTH_TILES):
+	for y in range(size.y + 1, size.y + city.map().outside_depth()):
+		for x in range(-city.map().outside_depth(), size.x + city.map().outside_depth()):
 			if x < bridge_left or x >= bridge_right:
 				t.check(actual.has(Vector2i(x, y)),
 						"water fills the complete requested shore, south-west and south-east corners included")

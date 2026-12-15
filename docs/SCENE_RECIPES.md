@@ -285,7 +285,7 @@ the task allows from where she reads the mark, which also tests that it is put o
 *(the player, inbox #502: "in the scene we can use the minimum distance which in turn also serves
 as test whether it will be properly off screen")*. Days 6, 7, 8 and 11 leave the placement to
 the director, which puts the target where a path from her first reaches the 576px circle round her
-(`ResistanceDirector.NEAR_THE_MARK`), on the stretch, out of her view. A scene plans no day of its
+(`MarkReach.near()`), on the stretch, out of her view. A scene plans no day of its
 own, so day 13's scene authors the roadblock its task finds, on a street beside her route; day 13's roadblock is the
 nearest the scene placed that her paths reach within that circle or up to a block and a street further
 out (1,024px). A scene's walk has no day's locations, so its task never swaps one across a section, as

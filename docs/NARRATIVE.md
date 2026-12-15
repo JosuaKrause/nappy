@@ -186,7 +186,7 @@ that one instead.
 
 **A task is near its mark.** The man shouting the task puts in the street, the van, a roadblock
 and the building burnt for a run with no day-3 fire stand where one of her paths from where she
-read the mark first reaches the edge of a circle of `ResistanceDirector.NEAR_THE_MARK` (576px, 18
+read the mark first reaches the edge of a circle of `MarkReach.near()` (576px, 18
 tiles: the mark's own block or the next one) round her, drawn among those places — *"create a
 circle around the current player position with the radius of the desired distance -- then follow
 the path until it reaches the edge of the circle"* — and out of her view when they are put there

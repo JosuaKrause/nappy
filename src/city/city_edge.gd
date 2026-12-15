@@ -73,15 +73,18 @@ const RAMP_STEP_PX := 8.0
 @export var piece := Piece.TUNNEL
 ## The street that leaves the city here, the main road's: how wide the dark and the rock over it are.
 var _street: StreetSection
+## How deep the border band it stands in is, in tiles (`CityMap.outside_depth()`): how far the rock over the dark runs.
+var _depth: int
 ## The baked atlas pages this exit draws from (`AtlasLibrary`), handed by the city before it is
 ## added; an exit nobody handed one (a suite's) makes its own when it first enters the tree.
 var _atlas: AtlasLibrary = null
 
 ## Dresses the piece before it is added: drawn from `library` as `as_piece`, over a street of
-## `street`'s width.
-func dress(library: AtlasLibrary, as_piece: Piece, street: StreetSection) -> void:
+## `street`'s width, in a border `depth` tiles deep.
+func dress(library: AtlasLibrary, as_piece: Piece, street: StreetSection, depth: int) -> void:
 	_atlas = library
 	_street = street
+	_depth = depth
 	piece = as_piece
 
 ## `AtlasLibrary` reference-counts, so acquiring both groups on every piece of every exit is one
@@ -164,7 +167,7 @@ func _swallow_the_road() -> void:
 ##
 ## The ground already paints mountain there — `City._border_source` stops the road at the
 ## opening — but the ground is *under* the traffic, and a car coming out of the tunnel is put
-## inside the dark and under this roof (`CarStrategy.TUNNEL_ENTRY_ROOM`), further than the portal
+## inside the dark and under this roof (`CarStrategy.entry_room()`), further than the portal
 ## is tall. This is the lid: the same tile the border uses, blitted on the tile grid so it is
 ## indistinguishable from the ground around it, in the y-sorted layer where a car that far past
 ## the edge sorts behind it. Without it the car is dark inside the mouth and then bright on top
@@ -179,7 +182,7 @@ func _roof_the_tunnel() -> void:
 	var portal_rows := AtlasTable.baked().native_size(TUNNEL).y / Tuning.TILE_SIZE
 	var left := -columns * tile * 0.5
 	var mountain := _atlas.region(MOUNTAIN)
-	for row in range(portal_rows, CityMap.OUTSIDE_DEPTH_TILES):
+	for row in range(portal_rows, _depth):
 		for column in columns:
 			draw_texture_rect(mountain,
 					Rect2(left + column * tile, -tile * float(row + 1), tile, tile), false)

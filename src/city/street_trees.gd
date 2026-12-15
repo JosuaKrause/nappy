@@ -17,7 +17,7 @@ extends RefCounted
 ## like yeller, dog walker, etc.")* A tree and an event never share ground, so every pit is a tile
 ## the day may not put a van, a café, a market stall, a yeller or a seal on. The four numbers that
 ## keep that bill small are `STREET_TREE_RUNS`, the two run-length bounds, and
-## `STREET_TREE_PIT_SPACING`; `tests/test_blocks.gd` holds the rule that keeps a run to the streets
+## `_pit_spacing()`; `tests/test_blocks.gd` holds the rule that keeps a run to the streets
 ## it may take and the runs to `STREET_TREE_RUNS`, and `tests/probes/m115_tree_rarity.gd` prints the
 ## share of a generated city's ordinary streets they line.
 ##
@@ -50,7 +50,7 @@ const _RUN_TRIES := 240
 
 ## Chance a candidate pit inside a run is actually planted, rolled in scan order. What stops a run
 ## from being a perfectly regular colonnade — the first roll to succeed sets the phase and
-## `STREET_TREE_PIT_SPACING` sets the rest, so the row jitters without ever crowding.
+## `_pit_spacing()` sets the rest, so the row jitters without ever crowding.
 const STREET_TREE_PLANT_CHANCE := 0.55
 
 const STREET_TREE_RUN_MAX_BLOCKS := 5
@@ -72,12 +72,14 @@ const STREET_TREE_RUN_MIN_BLOCKS := 3
 const STREET_TREE_RUNS := 6
 
 ## Least distance between two pits along one pavement, in px — **two lot-lengths**, a lot-length
-## being one block plus the street beside it, 448px. Measured along the whole run rather than within one street, so a run of
+## being one block plus the street that crosses there, which is the distance from a pit to the same spot
+## on the next block, so a run down the screen and one across it each take their own. Measured along the whole run rather than within one street, so a run of
 ## four blocks carries about two pits a side rather than two per street.
 ##
 ## The spacing is what keeps a tree-lined street walkable *and* legible: a yeller or a dog walker
 ## standing between two pits is still the only silhouette in a hundred pixels of pavement.
-const STREET_TREE_PIT_SPACING := 896.0
+static func _pit_spacing(lattice: StreetLattice, horizontal: bool) -> float:
+	return 2.0 * lattice.cross_streets(not horizontal).period_px()
 
 ## One tree-lined run: a straight stretch of `length` consecutive blocks along one street line.
 ## `index` is the corridor the line runs down (the junction row for a horizontal run, the junction
@@ -162,7 +164,7 @@ static func runs(map: CityMap) -> Array[Run]:
 ## Every standing street tree in the city, fixed for the run.
 ##
 ## Planted along the **whole run** rather than street by street, which is what makes
-## `STREET_TREE_PIT_SPACING` mean "one pit every other lot-length" instead of one per
+## `_pit_spacing()` mean "one pit every other lot-length" instead of one per
 ## street: the spacing accumulator crosses the junction between two blocks of the same run.
 static func planted(map: CityMap) -> Array[Planted]:
 	var found: Array[Planted] = []
@@ -270,7 +272,7 @@ static func _run_is_plantable(map: CityMap, run: Run, taken: Dictionary) -> bool
 			return false
 	return true
 
-## Whether `run` would land within `STREET_TREE_PIT_SPACING` of a pit an already-accepted
+## Whether `run` would land within `_pit_spacing()` of a pit an already-accepted
 ## run on the same kerb line (same direction, same junction row or column) could plant — the two
 ## are planted by separate calls to `_plant_side`, each with its own accumulator, so only the
 ## block gap between them is known before either is actually planted.
@@ -287,12 +289,12 @@ static func _too_close_to_a_run_on_the_same_line(lattice: StreetLattice, run: Ru
 	return false
 
 ## The fewest empty blocks that have to separate two runs on the same kerb line for
-## `STREET_TREE_PIT_SPACING` to hold between the closest pits either could plant — the
+## `_pit_spacing()` to hold between the closest pits either could plant — the
 ## last candidate tile of one run's last block (a block less `_MOUTH_MARGIN_TILES` and one cells in)
 ## against the first candidate tile of the other's first block (`_MOUTH_MARGIN_TILES` cells in).
 static func _min_run_gap_blocks(lattice: StreetLattice, horizontal: bool) -> int:
 	var period := lattice.cross_streets(not horizontal).period()
-	var tiles_needed := STREET_TREE_PIT_SPACING / float(Tuning.TILE_SIZE)
+	var tiles_needed := _pit_spacing(lattice, horizontal) / float(Tuning.TILE_SIZE)
 	var gap := ceili((tiles_needed - 2.0 * _MOUTH_MARGIN_TILES + lattice.block() - 1) \
 			/ float(period))
 	return maxi(gap, 1)
@@ -338,6 +340,7 @@ static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: Rand
 	var cross := CrowdLanes.lane_centre(street, run.index, offset)
 	var found: Array[Planted] = []
 	var last_along := -INF
+	var spacing := _pit_spacing(lattice, run.horizontal)
 	for i in run.length:
 		var block := run.first + i
 		var segment_key := Vector3i(block, run.index, 0) if run.horizontal \
@@ -352,7 +355,7 @@ static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: Rand
 			if rng.randf() >= STREET_TREE_PLANT_CHANCE:
 				continue
 			var along_world := (along_tile + 0.5) * float(Tuning.TILE_SIZE)
-			if last_along > -INF and absf(along_world - last_along) < STREET_TREE_PIT_SPACING:
+			if last_along > -INF and absf(along_world - last_along) < spacing:
 				continue
 			var tree := Planted.new()
 			tree.position = Vector2(along_world, cross) if run.horizontal \

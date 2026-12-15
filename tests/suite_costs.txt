@@ -121,6 +121,7 @@ test_lane_mover.gd 1300
 test_loose_dog_arrives.gd 13756
 test_loss_cause.gd 32
 test_main.gd 15596
+test_mark_reach.gd 10
 test_mast_place.gd 31
 test_masts.gd 13602
 test_meters.gd 86703

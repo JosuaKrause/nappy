@@ -107,7 +107,7 @@ func begin_walk(route: TutorialRoute) -> void:
 	if _last_frame == null and _route == route:
 		return
 	_route = route
-	_route_line = RouteLine.new(route) if route != null else null
+	_route_line = RouteLine.new(route, _map.lattice()) if route != null else null
 	_walked = false
 	_last_frame = null
 	_since_look = LOOK_EVERY_SECONDS

@@ -17,6 +17,7 @@ func run(t: TestRunner) -> void:
 	_test_a_closed_tile_shuts_the_street(t)
 	_test_the_thing_own_ground_and_what_lies_beyond_it_leave_the_street_open(t)
 	_test_a_body_on_another_street_is_not_this_streets(t)
+	_test_the_whole_width_of_the_street_she_walks_is_asked(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -97,3 +98,30 @@ func _test_a_body_on_another_street_is_not_this_streets(t: TestRunner) -> void:
 	var own := Rect2(beyond - Vector2(16.0, 16.0), Vector2(_tile, _tile))
 	t.check(OpenStreet.new(map, _ShutsEverything.new(map)).is_open_through(way, beyond, own),
 			"a body in the junction box between her and the thing does not shut the street")
+
+## **The far edge of the street she walks is asked, however wide that street is**: her on the outer tile of
+## one sidewalk, a body on the outer tile of the other shuts it, on a street down the screen and on one
+## across it, on the lattice of two widths and on one whose streets up the screen are three tiles wider than those
+## across it, more than the tile a street asks past its own edge.
+func _test_the_whole_width_of_the_street_she_walks_is_asked(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 2, 5)]:
+		for down: bool in [true, false]:
+			var street := lattice.streets(down)
+			var along := Vector2i.DOWN if down else Vector2i.RIGHT
+			var across := Vector2i(along.y, along.x)
+			var first := across * street.start_of(1) + along * lattice.cross_streets(down).end_of(1)
+			for near: bool in [true, false]:
+				var far := street.width() - 1
+				var hers := first + across * (0 if near else far)
+				var map := FakeStreetMap.new(lattice)
+				map.lay_a_street(first, lattice.block(), down)
+				var way := HerWay.new(PackedVector2Array([WorldMap.centre_of(hers),
+						WorldMap.centre_of(hers + along * 6)]))
+				var thing := WorldMap.centre_of(hers + along * 5)
+				var open := OpenStreet.new(map, _ShutsEverything.new(map))
+				t.check(open.is_open_through(way, thing, Rect2()), "a street %d wide with nothing on it is open"
+						% street.width())
+				map.seal(first + across * (far if near else 0) + along * 3)
+				t.check(not open.is_open_through(way, thing, Rect2()),
+						"a body on its far edge shuts a street %d wide (down: %s, her on the near edge: %s)"
+						% [street.width(), down, near])

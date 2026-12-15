@@ -11,11 +11,6 @@ extends WorldMap
 ## base's) and the tile conversions are the interface's; this map answers for its own ground
 ## (`_ground_lets()`, `_open()`) and for the streets (`pavement_inward()`, `corridor_offsets()`, ...).
 
-## How deep the framed border band outside the finite map is, in tiles. The southern bridge's
-## road and the unwalkable landscape beneath and beyond that band are drawn wherever the view
-## asks for them, the player's camera included.
-const OUTSIDE_DEPTH_TILES := 8
-
 ## Distance between adjacent bollards' centres across a precinct's mouth, in px. The row shuts the
 ## carriageway band to her *(2026-10-10, the player, azure-puffin: "it will make the middle of the
 ## road impassable when going from street to pedestrian road. that's okay. this is intended")*, so
@@ -973,6 +968,12 @@ func street_kind_at(vertical: bool, tile: Vector2i) -> GameEnums.StreetKind:
 	if index < 0:
 		return GameEnums.StreetKind.ORDINARY
 	return street_kind(vertical, index, tile.y if vertical else tile.x)
+
+## How deep the framed border band outside the finite map is, in tiles: one block, on every side. The
+## southern bridge's road and the unwalkable landscape beneath and beyond that band are drawn wherever
+## the view asks for them, the player's camera included.
+func outside_depth() -> int:
+	return _lattice.block()
 
 ## Whether there is a carriageway here. The one question a car asks about a street that a walker
 ## never does: a precinct is paved from frontage to frontage, so it is perfectly walkable ground

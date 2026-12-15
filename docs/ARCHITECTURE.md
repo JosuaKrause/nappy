@@ -381,6 +381,8 @@ src/
 	                        day; and each unit's fresh bag of its fill
 	  roadblock_phase.gd    day 13's roadblock phase at dawn: route-adjacent sections drawn with a bias
 	                        toward the farthest from those placed, until every route tile has one close by
+	  mark_reach.gd         how far round where she read a mark its task is looked for, in blocks and
+	                        streets of the city's lattice: the circle, and day 13's wider rings
 	  scripted_phase.gd     the dawn phase of a scripted row: one open location drawn, weighted by
 	                        the row's role, offered the row and assigned what it took
 	  view_bag.gd           a bag of marbles drawn without putting back: a unit's, of its view's and

@@ -1057,21 +1057,20 @@ const TUNNEL_ROOM := float(CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE) \
 ## (`CityEdge.BRIDGE_DECK_PX`) less a car, so it is never driving off the end of the deck.
 const BRIDGE_RUN := CityEdge.BRIDGE_DECK_PX - 2.0 * Tuning.CAR_STRIKE_HALF_LENGTH
 
-## How far past the north edge a car coming out of the tunnel may be put: the roof over the
-## portal (`CityMap.OUTSIDE_DEPTH_TILES` rows of mountain drawn over the traffic) less half a car,
-## so it exists only under the roof or in the dark, never in the open. `TUNNEL_ROOM` is how
-## shallow it may be put: front and rear already inside the opaque dark.
-const TUNNEL_ENTRY_ROOM := float(CityMap.OUTSIDE_DEPTH_TILES * Tuning.TILE_SIZE) \
-		- Tuning.CAR_STRIKE_HALF_LENGTH
-
 ## How far past the south edge a car coming onto the bridge is put at the least: further than
 ## the player's camera reaches past the edge (half the view's height, the look-ahead and a car),
 ## so a car is never put onto the deck where anybody standing at the map's edge can see it arrive.
 const BRIDGE_ENTRY_MIN := Tuning.VIEW_HALF_EXTENT.y + Stroller.CAMERA_LOOK_AHEAD \
 		+ 2.0 * Tuning.CAR_STRIKE_HALF_LENGTH + 24.0
 
+## How far past the map's edge a car on the spine may be put coming in: onto the bridge deck to the
+## south, and to the north under the roof over the portal (`CityMap.outside_depth()` rows of
+## mountain drawn over the traffic) less half a car, so it exists only under the roof or in the
+## dark, never in the open. `TUNNEL_ROOM` is how shallow it may be put there: front and rear already
+## inside the opaque dark.
 func _spine_room(south: bool) -> float:
-	return BRIDGE_RUN if south else TUNNEL_ENTRY_ROOM
+	return BRIDGE_RUN if south else _map.outside_depth() * float(Tuning.TILE_SIZE) \
+			- Tuning.CAR_STRIKE_HALF_LENGTH
 
 ## Pushes a spine car that has just rolled its entry past the map's edge out of anybody's sight:
 ## into the tunnel's dark and no deeper than the roof, or beyond the camera on the bridge deck.

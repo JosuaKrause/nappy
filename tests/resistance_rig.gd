@@ -592,7 +592,7 @@ func _obstruction_but_the_task(director: ResistanceDirector) -> Dictionary:
 	return preload("res://tests/resistance_reads.gd").day_reachability(_city, near)[1]
 
 ## `[edge, inside]`, each `tile -> true`: walked tile by tile from her tile at `her` over walkable
-## ground the day's obstruction leaves open, going on only from a tile inside the `NEAR_THE_MARK`
+## ground the day's obstruction leaves open, going on only from a tile inside the `MarkReach.near()`
 ## circle round her — a tile at or past its edge is where that path reaches the edge. The
 ## obstruction is the day's, built independently of the director (`_day_reachability()`).
 func _edge_of_her_circle(director: ResistanceDirector, her: Vector2) -> Array:
@@ -610,7 +610,7 @@ func _edge_of_her_circle(director: ResistanceDirector, her: Vector2) -> Array:
 			if inside.has(next) or edge.has(next) or not map.is_walkable(next) \
 					or blocked.has(next):
 				continue
-			if map.tile_to_world(next).distance_to(centre) >= ResistanceDirector.NEAR_THE_MARK:
+			if map.tile_to_world(next).distance_to(centre) >= MarkReach.near(Lattices.game()):
 				edge[next] = true
 			else:
 				inside[next] = true

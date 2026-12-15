@@ -27,7 +27,7 @@ func run(t: TestRunner) -> void:
 ## van, day 8's burnt building on a run with no day-3 fire, day 11's mast, day 13's roadblock — is
 ## planned the way a played day is and its mark read standing on it, the screen her view around
 ## her: the task lands where one of her paths first reaches the edge of a
-## `ResistanceDirector.NEAR_THE_MARK` (576px) circle round her — worked out here by its own walk
+## `MarkReach.near()` (576px) circle round her — worked out here by its own walk
 ## over the day's obstruction (`_edge_of_her_circle()`) — or the director says nothing on the edge
 ## qualified; day 11's mast is one her paths reach inside or on that circle; day 13's roadblock is
 ## one the day placed that her paths reach within its widest ring, or one its swap puts across the
@@ -58,8 +58,8 @@ func _test_a_task_is_placed_near_its_mark(t: TestRunner) -> void:
 				# The units round where she read the mark draw before its task is looked for
 				# (`ResistanceDirector._draw_the_ground_round_her()`), so what it is placed
 				# among and the paths it is found by are not changed by a unit drawn later.
-				var looked_within: float = ResistanceDirector.ROADBLOCK_WIDER_REACH.back() if day == 13 \
-						else ResistanceDirector.NEAR_THE_MARK
+				var looked_within: float = MarkReach.widest(Lattices.game()) if day == 13 \
+						else MarkReach.near(Lattices.game())
 				t.check(RunCity.events(_city).walk_events().unit_draw().units().undrawn_within(mark,
 						looked_within + UnitDraw.draw_ahead(Lattices.game())).is_empty(),
 						("seed %d day %d: the units round where she read the mark have drawn, as " +
@@ -72,10 +72,10 @@ func _test_a_task_is_placed_near_its_mark(t: TestRunner) -> void:
 				var edge: Dictionary = circle[0]
 				var inside: Dictionary = circle[1]
 				# Day 13's roadblock is the nearest the day placed, or one swapped in, that her paths
-				# reach within the widest of `ROADBLOCK_WIDER_REACH` (`_place_the_roadblock_near()`),
+				# reach within the widest of `MarkReach.rings()` (`_place_the_roadblock_near()`),
 				# touched from ground within a tile and a half of its body; that is not a fallback.
 				var wider := _paths_reach_between(director, mark, 0.0,
-						ResistanceDirector.ROADBLOCK_WIDER_REACH.back()) if day == 13 else {}
+						MarkReach.widest(Lattices.game())) if day == 13 else {}
 				var on_it := false
 				var centre := _city.map().world_to_tile(target)
 				for step_to: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT,
@@ -117,7 +117,7 @@ func _test_a_task_is_placed_near_its_mark(t: TestRunner) -> void:
 
 ## How far either way her view reaches in the two tests of a place that stands in: past the
 ## circle a task is placed on and the ground drawn round where she read the mark
-## (`ResistanceDirector.NEAR_THE_MARK` and `UnitDraw.draw_ahead()`, 1,024px), with a street's
+## (`MarkReach.near()` and `UnitDraw.draw_ahead()`, 1,024px), with a street's
 ## length to spare, so the nearest place out of her view stands beyond all of it.
 const WIDE_VIEW_HALF := Vector2(1600.0, 1600.0)
 
@@ -147,7 +147,7 @@ func _test_the_nearest_place_that_stands_in_is_confirmed(t: TestRunner) -> void:
 	if step != null and not step.is_pickup and director.rider() != null:
 		var target := director.rider().global_position
 		t.check(target.distance_to(mark)
-				> ResistanceDirector.NEAR_THE_MARK + UnitDraw.draw_ahead(Lattices.game()),
+				> MarkReach.near(Lattices.game()) + UnitDraw.draw_ahead(Lattices.game()),
 				"%.0fpx from the mark, beyond the ground drawn round where she read it"
 				% target.distance_to(mark))
 		t.check(_the_way_has_drawn(_city.map().world_to_tile(target)),
@@ -190,7 +190,7 @@ func _test_the_nearest_live_mast_that_stands_in_is_confirmed(t: TestRunner) -> v
 			"with everything near her in her view and no mast there, the nearest live mast stands "
 			+ "in for day 11's task")
 	if fell_back and at != Vector2.INF:
-		t.check(at.distance_to(mark) > ResistanceDirector.NEAR_THE_MARK + UnitDraw.draw_ahead(Lattices.game()),
+		t.check(at.distance_to(mark) > MarkReach.near(Lattices.game()) + UnitDraw.draw_ahead(Lattices.game()),
 				"%.0fpx from the mark, beyond the ground drawn round where she read it"
 				% at.distance_to(mark))
 		var foot := _city.map().world_to_tile(at)
