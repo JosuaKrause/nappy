@@ -1012,12 +1012,12 @@ func _test_the_hunting_vans_hunt_on_foot(t: TestRunner) -> void:
 
 ## **No vehicle chases her like a running man, at any heat** *(azure-koala, finding 7: "police cars
 ## chasing the player behave like running people"; inbox #664: "I was chased by police cars still
-## which is just silly")*: no row drawn as a vehicle (`EventPictures.WHEELS_BY_LOOK`) and no car
+## which is just silly")*: no row drawn as a vehicle (`EventPictures.rolls_on_its_wheels()`) and no car
 ## that drives pursues her at any heat.
 func _test_no_vehicle_pursues_her(t: TestRunner) -> void:
 	var vehicles := 0
 	for def in CatalogueRows.every():
-		if not (def.drives() or EventPictures.WHEELS_BY_LOOK.has(def.picture())):
+		if not (def.drives() or EventPictures.rolls_on_its_wheels(def.picture())):
 			continue
 		vehicles += 1
 		for level in EventCatalogue.heat_levels():

@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "Day 8, staged: the same with her north of the car, so he stands behind it",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "car": {
+   "world": [
+    1616,
+    2768
+   ]
+  },
+  "start": {
+   "world": [
+    1846,
+    2672
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "south"
+  },
+  "events": [
+   {
+    "name": "car",
+    "row": "police_patrol",
+    "at": "car",
+    "heat": 3
+   }
+  ],
+  "background": {
+   "crowd": true
+  }
+ },
+ "playback": {
+  "walk": "12p",
+  "duration": 9,
+  "capture_at": 2,
+  "observations": [],
+  "settled_camera": true
+ }
+}

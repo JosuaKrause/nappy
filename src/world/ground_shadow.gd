@@ -6,11 +6,12 @@ extends Node2D
 ## while it is drawn with every other shadow rather than between the sprites around it.
 ##
 ## **A shadow is made of level ovals and of rendered pictures.** Somebody drawn from a model
-## (`WalkerFigure`, `ModelledFigure`, `CarLook`) casts the long shadow rendered from that model
-## (`cast_picture()`), which falls to the west and to the south whichever way they face, as a building's
-## does; it is a picture of its own for each of the eight ways (`WAYS`) and is never mirrored, since a
-## mirrored one would fall toward the light. Everything else casts ovals (`cast()`). An object that draws
-## one of each side by side casts both (`cast_picture_more()` and `cast_more()`).
+## (`WalkerFigure`, `ModelledFigure`, `CarLook`, an event's `ModelledVehicle`) casts the long shadow
+## rendered from that model (`cast_picture()`), which falls to the west and to the south whichever way
+## they face, as a building's does; it is a picture of its own for each of the eight ways (`WAYS`) and is
+## never mirrored, since a mirrored one would fall toward the light. Everything else casts ovals
+## (`cast()`). An object that draws one of each side by side casts both (`cast_picture_more()` and
+## `cast_more()`).
 ##
 ## The ovals are `GroundShape.shadow_ovals()` or `paired_shadow_ovals()`: the
 ## shape stays the source, and each oval is the one baked circle (`GroundShape.shadow_oval_image()`)

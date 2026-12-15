@@ -352,12 +352,12 @@ func _mark_has_its_own_node() -> bool:
 ## Apart from `draw()` so `EntityHalo` can ride the same lift: a walking entity's ring of
 ## re-drawn bodies has to bob with it, or the outline slides off the sprite it is meant to trace.
 ##
-## **A vehicle rolls rather than strides**: a look in `EventPictures.WHEELS_BY_LOOK` rides
+## **A vehicle rolls rather than strides**: one that `EventPictures.rolls_on_its_wheels()` rides
 ## `WheelBob.lift()` over the ground it has covered while it is covering any, about a pixel on the
 ## body alone — see `_draw_eight_view()` for the wheels it leaves on the ground — and sits still the
 ## tick it stops.
 func current_bob() -> float:
-	if EventPictures.WHEELS_BY_LOOK.has(_look.picture()):
+	if EventPictures.rolls_on_its_wheels(_look.picture()):
 		return WheelBob.lift(event.path_travelled()) if event.gait_is_moving() else 0.0
 	if event.pursues() or event.is_on_its_way_out():
 		return -absf(sin(event.path_travelled() * EventPictures.BOB_PER_PX)) \

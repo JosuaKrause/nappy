@@ -152,6 +152,10 @@ func _test_a_rendered_shadow_takes_the_ovals_place(t: TestRunner) -> void:
 	await t.get_tree().process_frame
 	t.check(atlas.pictures_asked() == [GroundShape.SHADOW_OVAL_PICTURE],
 			"ovals cast over a picture are all that is drawn")
+	shadow.cast_picture(pictures[1], Vector2(-26.0, -6.0))
+	shadow.begin_cast()
+	shadow.end_cast()
+	t.check(shadow.outlines(Vector2.ZERO).is_empty(), "a drawing that casts nothing takes the picture away")
 	shadow.free()
 
 ## A man drawn from a model beside somebody drawn by hand cast a picture and an oval in one drawing: both
