@@ -38,9 +38,11 @@ func setup_follow_camera(parent: Node, follow_id: String, zoom: float) -> void:
 ##
 ## **The camera is then made to draw it.** Her camera smooths its position under physics
 ## interpolation, and once it is settled on a spot the viewport takes a new zoom from it only when
-## something moves it: a day that waits at her door holds her still, so the picture stays at the
-## zoom she plays at while the camera's own `zoom` already says otherwise. Resetting the camera's
-## interpolation and its scroll puts the zoom on the viewport at once and on the next tick.
+## something moves it: a day she stands still through (a rig's day 3 on, with no `--walk`) leaves
+## the picture at the zoom she plays at while the camera's own `zoom` already says otherwise.
+## Updating the scroll alone leaves the old zoom drawn on that frame and blends the new one in over
+## the next ticks; resetting the interpolation alone has it a tick late. Both together put the
+## zoom on the viewport at once.
 static func apply_zoom(camera: Camera2D, factor: float) -> void:
 	if not camera or is_equal_approx(factor, 1.0):
 		return
