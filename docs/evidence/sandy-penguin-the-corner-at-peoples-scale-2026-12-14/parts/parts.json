@@ -1,0 +1,292 @@
+{
+ "her_house": {
+  "canvas": [
+   384,
+   328
+  ],
+  "anchor": [
+   0,
+   320
+  ]
+ },
+ "shops": {
+  "canvas": [
+   384,
+   392
+  ],
+  "anchor": [
+   0,
+   384
+  ]
+ },
+ "yard_ground": {
+  "canvas": [
+   160,
+   64
+  ],
+  "anchor": [
+   0,
+   64
+  ]
+ },
+ "yard_wall": {
+  "canvas": [
+   160,
+   98
+  ],
+  "anchor": [
+   0,
+   96
+  ]
+ },
+ "doorstep": {
+  "canvas": [
+   64,
+   64
+  ],
+  "anchor": [
+   0,
+   64
+  ]
+ },
+ "tower": {
+  "canvas": [
+   64,
+   134
+  ],
+  "anchor": [
+   32,
+   115
+  ]
+ },
+ "tree": {
+  "canvas": [
+   48,
+   82
+  ],
+  "anchor": [
+   24,
+   78
+  ]
+ },
+ "tree_pit": {
+  "canvas": [
+   32,
+   24
+  ],
+  "anchor": [
+   16,
+   12
+  ]
+ },
+ "paving": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "curb_n": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "curb_s": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "curb_e": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "curb_w": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "road": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "road_line_n": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "road_line_s": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "road_line_e": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "road_line_w": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "road_line_middle": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "crosswalk_across": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "crosswalk_up": {
+  "canvas": [
+   32,
+   32
+  ],
+  "anchor": [
+   0,
+   32
+  ]
+ },
+ "front_10": {
+  "canvas": [
+   320,
+   200
+  ],
+  "anchor": [
+   0,
+   192
+  ]
+ },
+ "front_12": {
+  "canvas": [
+   384,
+   200
+  ],
+  "anchor": [
+   0,
+   192
+  ]
+ },
+ "front_16": {
+  "canvas": [
+   512,
+   200
+  ],
+  "anchor": [
+   0,
+   192
+  ]
+ },
+ "roof_10": {
+  "canvas": [
+   320,
+   64
+  ],
+  "anchor": [
+   0,
+   64
+  ]
+ },
+ "roof_12": {
+  "canvas": [
+   384,
+   64
+  ],
+  "anchor": [
+   0,
+   64
+  ]
+ },
+ "roof_16": {
+  "canvas": [
+   512,
+   64
+  ],
+  "anchor": [
+   0,
+   64
+  ]
+ },
+ "tower_shadow": {
+  "canvas": [
+   136,
+   128
+  ],
+  "anchor": [
+   100,
+   34
+  ]
+ },
+ "tree_shadow": {
+  "canvas": [
+   88,
+   72
+  ],
+  "anchor": [
+   72,
+   12
+  ]
+ }
+}
