@@ -701,7 +701,7 @@ two in its tests read it, and a value of T3 is checked against each (`r3_checks.
   time the crossing takes) is 48 or more is a wall, and `EventScheduler.role_for()` takes a wall
   off every route. The protest is where a resistance task sends her, and its row's comment says "a
   protest off the corridor is a task she cannot reach".
-- **The far lane** (`EventDef._THE_FAR_LANE`, 32 px): a standing row whose loud reach
+- **The far lane** (`StreetLattice.far_lane_px()`, 32 px): a standing row whose loud reach
   (`EventDef.line_reach()`, the distance at which its peak emission crosses the fall) is 32 px or
   more leaves no line along a sidewalk and is a wall. The food cart's is 29.9 px today and 30.9 at a fall of 5.4; it crosses 32 at a fall of 4.7.
 - **The way across** (`EventDef.is_heard_at_the_far_column()`, 112 px, from a sidewalk's curb to the
@@ -934,7 +934,8 @@ Each is a relation a test holds on both lattices, not a setting restated:
 - a roof part's picture stays inside its lot, and its foot's cells are the ones the layout
   reserved;
 - every front's reader gets bays and floors from `FrontGrid`, and none multiplies a tile itself;
-- no reader of a street's width holds a number of its own (`tools/check_lattice_readers.py`);
+- nothing but the lattice reads the four numbers of the layout (`tools/check_lattice_readers.py`,
+  which cannot see a width written out as a number: those are found by the suites on the fixture);
 - on the lower sidewalk of a street running across, her sidewalk is above the thumbs' tips while
   she walks along it: not this plan's check; the entry quiet-beaver writes it, with the bounds of
   3.9 and one number of its own, the thumb's reach over its ring.

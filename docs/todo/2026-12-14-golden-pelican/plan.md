@@ -372,7 +372,7 @@ direction with real sidewalk tiles:
   - a parked van's field moves with it across its sidewalk, 16 px on a street running across and 9
     on one running up (4.2);
   - the café's field stops short of the far half of a wide road; a wide street has one more road
-    tile of the road's decay; the third row of 3.1's rules.
+    tile of the road's decay; the third of the rules for readers with no street (3.1).
 - **The noise floor is measured before the flip.** Once the lanes are the lattice's (D), the floor
   checks of `tests/crowd_rig.gd` and the traffic's measurements run on the 7-and-6 fixture. If a
   relation fails there, or the stopped share rises at H, the measurement goes to the player and
@@ -387,7 +387,7 @@ A was the lattice as one object (section 3.1).
 |---|---|---|---|---|
 | B | **The generator on an odd lattice.** The alley's tile, the footing's place | nothing | everything | none |
 | C | **The route search's cells are the lattice's bands.** `RouteCells`; the grid's flood check and the route tree's suite on both lattices | nothing | everything | none |
-| D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by `ROAD_OFFSETS`) |
+| D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
 | G | **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224, recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
