@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t)
 	_test_a_car_drives_to_the_far_edge_of_the_street_it_crosses(t)
 	_test_the_box_ahead_of_a_car_is_of_the_streets_that_cross_its_own(t)
+	_test_the_turn_away_from_her_is_measured_from_the_boxs_own_middle(t)
 	_test_a_sweep_answers_every_ask_as_the_ask_alone(t)
 	_test_a_sweep_keeps_one_row_from_another(t)
 
@@ -64,8 +65,8 @@ static func _lane_of(lattice: StreetLattice, index: int, direction: Vector2i) ->
 ## Closes both lanes of the stretch leaving `box` `toward`, a tile into it.
 static func _close(map: CityMap, box: Vector2i, toward: Vector2i) -> void:
 	var closed := map.closed_tile_set().duplicate()
-	var stretch := Lattices.game().street_rect(box, toward.x != 0)
-	for lane: int in Lattices.game().streets(toward.y != 0).road_lanes():
+	var stretch := map.lattice().street_rect(box, toward.x != 0)
+	for lane: int in map.lattice().streets(toward.y != 0).road_lanes():
 		closed[stretch.position + (Vector2i(lane, 2) if toward.y != 0 else Vector2i(2, lane))] = true
 	map.close_streets([FakeClosure.over_set(closed)] as Array[RoadClosure])
 
@@ -365,6 +366,26 @@ func _test_the_box_ahead_of_a_car_is_of_the_streets_that_cross_its_own(t: TestRu
 				var leg := way_on.next_leg(_patrol, at, Vector2(way), Vector2.INF)
 				t.check(leg.size() == 2 and leg[1].is_equal_approx(expected),
 						"driving %s from %s it leaves box %d at %s: %s" % [way, at / TILE, next, expected, leg])
+
+## **The turn away from her is measured from the middle of the box it turns in**: on the same streets, the street
+## straight on closed past the third box along, with her half a tile either side of that box's middle, a car turns to
+## the side she is not on, whichever way it drives. The other direction's streets have their middles two and a half
+## tiles off this one's there, so a car that measured by them would turn toward her on one side.
+func _test_the_turn_away_from_her_is_measured_from_the_boxs_own_middle(t: TestRunner) -> void:
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var map := _seven_up_six_across(5)
+		var lattice := map.lattice()
+		_close(map, Vector2i.ONE * 2 if way.x + way.y > 0 else Vector2i.ONE * 2 + way, way.abs())
+		var way_on := _way_on(map)
+		var middle := lattice.box_middle(Vector2i.ONE * 2) * TILE
+		var lane := _lane_of(lattice, 2, way)
+		var at := Vector2(lane, middle.y - way.y * 6.0 * TILE) if way.y != 0 \
+				else Vector2(middle.x - way.x * 6.0 * TILE, lane)
+		for side: Vector2 in [Vector2(way).orthogonal(), -Vector2(way).orthogonal()]:
+			var leg := way_on.next_leg(_patrol, at, Vector2(way), middle + side * 0.5 * TILE)
+			t.check(not leg.is_empty() and (leg[leg.size() - 1] - middle).dot(side) < -TILE,
+					"driving %s with her half a tile %s of the box's middle, it turns away from her: %s"
+					% [way, side, leg])
 
 ## **A sweep (`begin_a_sweep()`) gives every answer the ask alone gives**, asked twice so the second is
 ## what the sweep remembered. On the lattice clear, with a body in a lane, a body across both lanes

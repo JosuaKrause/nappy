@@ -33,6 +33,7 @@ func run(t: TestRunner) -> void:
 	_test_it_stops_at_a_red_light(t)
 	_test_a_far_zebra_holds_it_out_of_the_box(t)
 	_test_the_box_it_holds_at_is_the_crossing_streets(t)
+	_test_the_light_it_obeys_is_its_own_streets(t)
 	_test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra(t)
 
 # ------------------------------------------------------------------ the rig ---
@@ -876,6 +877,43 @@ func _test_the_box_it_holds_at_is_the_crossing_streets(t: TestRunner) -> void:
 				"driving %s it stands at the entry line of the crossing street's box (nose %.1fpx from the box)" % [way, nose])
 		player.free()
 		car.free()
+
+## **The light it obeys is the one at its own street's junction**: on the same streets, driving east and west along
+## the fifth street across to the main road, with that junction's light and the one of the street before it showing
+## different colors, it stands before the box on its own red and drives in on its own green. The streets running up
+## put its place on the street before, so a car that counted by them would obey the other light.
+func _test_the_light_it_obeys_is_its_own_streets(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice, lattice.box_rect(Vector2i.ONE * 5).end)
+	map.index_posts()
+	map.lay_main_road(2)
+	StreetLayout.lay(map)
+	var junction := Vector2i(2, 4)
+	var before := Vector2i(2, 3)
+	var box := map.tile_rect_to_world(lattice.box_rect(junction))
+	for green: bool in [false, true]:
+		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+			var signals := TrafficSignals.new(map)
+			signals.restart_cycle()
+			var waited := 0.0
+			while waited < 120.0 and (signals.green_for(junction, false) != green
+					or signals.green_for(before, false) == green):
+				signals.advance(0.25)
+				waited += 0.25
+			t.check(waited < 120.0, "the junction shows %s and the one before it does not"
+					% ("green" if green else "red"))
+			var lane := CrowdLanes.lane_centre(lattice.across(), junction.y,
+					CrowdLanes.road_lane(lattice.across(), heading.x))
+			var line := Vector2(box.get_support(-heading).x, lane)
+			var car := _car(t, _patrol(), PackedVector2Array([line - heading * 160.0, line + heading * 400.0]),
+					map, WhereSheIs.nowhere(), signals)
+			for i in int(5.0 / STEP):
+				car.step(STEP)
+			var nose := (car.global_position - line).dot(heading) + car.ground_shape().reach()
+			t.check(nose > 0.0 if green else absf(nose + Tuning.CAR_STOP_LINE_SETBACK) < 1.0,
+					"driving %s on its own %s it %s (nose %.1fpx from the box)" % [heading,
+					"green" if green else "red", "drives in" if green else "stands before the box", nose])
+			car.free()
 
 ## **A driving car with its nose in the box strikes her on the far zebra only after the shortest fair horn**:
 ## the patrol drives east or west with its nose 60px into the box, and she walks at her own pace over
