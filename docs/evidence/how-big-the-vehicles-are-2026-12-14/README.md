@@ -30,7 +30,7 @@ the direction its side of the road drives.
 
 ## What they cannot show
 
-- The parent is today's drawn mother; the modelled parents are not on main. The unmarked van, the moving van, the army truck, the crashed
+- The parent is the hand-drawn mother the game had before #2311, not the modelled parents that are in the game now. The unmarked van, the moving van, the army truck, the crashed
   cars and the taxi are left out.
 - The tiles are drawn flat, and the models are seen from 40 degrees above the ground, where a pixel of ground away from the viewer is 0.643 of one. So a
   vehicle on a street from west to east covers less of the sidewalk than the same vehicle on a street from south to north, and its

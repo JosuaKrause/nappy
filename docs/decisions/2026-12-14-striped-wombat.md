@@ -98,6 +98,8 @@ the game is." The repair van's record (cozy-raven-crisp-trout) keeps it "a wall 
 
 ## The pick, the agent's proposal
 
+The player answered it: vehicles take their true size, and a van at the curb shuts the whole sidewalk (inbox #2336 in amber-lemur); the entry golden-pelican carries the build.
+
 **Vehicles at the curb in their true size with the whole sidewalk shut, and what drives a quarter larger; the
 repair van's worker as big as the crowd.** At the curb the true size costs the route nothing, since those
 sidewalks are shut already, and it is the only one where the customer, the worker and the driver fit what they
