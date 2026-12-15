@@ -1,4 +1,4 @@
-"""Puts one street corner together three ways, and three whole screens, from the parts `corner.py` made.
+"""Puts one street corner together three ways, and whole screens, from the parts `corner.py` made.
 
     uv run python sheet.py --houses DIR --out DIR
 
@@ -37,13 +37,16 @@ ART = Path("art/illustrated")
 TINTS = {name: (code, "".join(f"{round(int(code[i : i + 2], 16) * 0.58):02x}" for i in (0, 2, 4))) for name, code in
          {"hers": "b08968", "shops": "cbb391", "far": "bda386", "far west": "a8907a"}.items()}  # fmt: skip
 WORDS = {
-    "1-today": "Today's houses, doors and streets, with the people and vehicles at their new size.",
+    "1b-today": "Today's houses, doors and streets, with the vehicles at their new size.",
     "2-the-plan": "The plan: houses, shops and blocks that fit the people. Sidewalks two tiles wide, as today: "
     "the van shuts its sidewalk.",
     "3-wider-sidewalks": "The same with sidewalks three tiles wide: she can walk past the van.",
     10: "The whole screen with blocks of 10 tiles.",
     12: "Blocks of 12 tiles, the plan. Today's are 8.",
     16: "Blocks of 16 tiles.",
+    "two": "Sidewalks two tiles wide.",
+    "three": "Three tiles wide, with today's camera.",
+    "moved": "Three tiles wide, with the camera moved to the middle of the street.",
 }
 
 
@@ -238,9 +241,9 @@ class OldHouse:
         x, foot = self.at[0] + col * TILE, self.at[1] + (self.rows - row) * TILE - lift
         kit.stand(self.scene, made, (x, foot), (0, made.height))
 
-    def draw(self, shops=(), door=None, behind=()):
-        """`shops` are the western columns of each shop with its picture, `door` the column of the house's door and
-        `behind` the columns of the ground floor without a window. Only her house and a low one have any there."""
+    def draw(self, shops=(), behind=()):
+        """`shops` are the western columns of each shop with its picture and `behind` the columns of the ground floor
+        without a window. Only her house and a low one have any there."""
         for row in range(self.wall_rows):
             for col in range(self.cols):
                 self.tile("wall", col, row, self.tint[1])
@@ -257,8 +260,6 @@ class OldHouse:
                 self.tile("wall_base", col, 0)
         for first, name in shops:
             self.tile(name, first, 0)
-        if door is not None:
-            self.tile("entrance_door", door, 0)
         for row in range(self.wall_rows, self.rows):
             for col in range(self.cols):
                 self.tile("roof", col, row, self.tint[0])
@@ -302,7 +303,8 @@ def today(houses):
     lots = [(32, 128, 288, 384), (480, 128, 736, 320), (480, 320, 576, 384), (640, 320, 736, 384)]
     Shade(size).under(lots, (0, 0)).fall(scene)
     shops = OldHouse(scene, houses, (32, 128), 8, 8, 3, "shops", 4)
-    shops.draw(shops=((1, "storefront_b_awning"), (3, "storefront_c"), (6, "storefront_a_awning")), door=5)
+    # A front of shops has one over every two columns from its west end, and no house door (`Building._build_front()`).
+    shops.draw(shops=((0, "storefront_d"), (2, "storefront_b_awning"), (4, "storefront_c"), (6, "storefront_a_awning")))
     shops.tank(176, 240)
     OldHouse(scene, houses, (480, 128), 8, 6, 4, "hers", 9).draw(behind=(3, 4))
     door = base.house_tile(houses, "door")
@@ -312,7 +314,7 @@ def today(houses):
     street = base.Street(scene, None)
     old_tree(street, (48, 432))
     spots = Spots(
-        father=(608, 322), policeman=(208, 386), walker=(236, 400), yeller=(72, 426), tree=None,
+        father=(608, 322), policeman=(176, 386), walker=(204, 400), yeller=(72, 426), tree=None,
         mother=(506, 544), shut=(600, 544), up=(441, 200), cars=(464, 496),
     )  # fmt: skip
     spots.fill(street, houses)
@@ -377,24 +379,73 @@ def planned(houses, walk):
 # ----------------------------------------------------------------------------------- the whole screens ---
 
 
+class View:
+    """What the game's screen of 640 by 360 holds from a street running across, with her on its north sidewalk."""
+
+    SIZE = (640, 360)
+    HER_X = 274  # the camera looks 46 ahead of her
+
+    def __init__(self, walk=2 * TILE, street_in_the_middle=False):
+        """The camera has her in the middle of the screen's height, as today, or the middle of the street."""
+        self.walk, middle = walk, self.SIZE[1] // 2
+        street = 2 * walk + 2 * TILE
+        self.house = middle - street // 2 if street_in_the_middle else middle - walk // 2
+        self.her_y = self.house + walk // 2
+        self.road = self.house + walk
+        self.far_walk = self.road + 2 * TILE
+        self.far_house = self.far_walk + walk
+
+    def cut(self):
+        """How much of the far sidewalk is under the screen's lower edge."""
+        return max(0, self.far_house - self.SIZE[1])
+
+    def scene(self, tiles):
+        """The empty street along the middle of a block so many tiles long, and the house's west end."""
+        wide = tiles * TILE
+        west = self.HER_X - wide // 2
+        band = 2 * self.walk + 3 * TILE
+        ups = [Band(x, x + self.walk, x + self.walk + 3 * TILE, x + band) for x in (west - band, west + wide)]
+        across = Band(self.house, self.road, self.far_walk, self.far_house)
+        corner = (west % TILE, self.house)
+        scene = ground(self.SIZE, corner, ups, [across], PLANNED, PARTS)
+        Shade(self.SIZE).under([(west, self.house - TILE * 9, west + wide, self.house)], corner).fall(scene)
+        put(scene, f"front_{tiles}", (west, self.house))
+        return scene, west
+
+    def traffic(self, street):
+        """She with the stroller, a car in each lane and a walker coming the other way."""
+        car = base.Vehicle(base.FOLDER / "models", REAL, "car")
+        street.parent((self.HER_X, self.her_y), "east")
+        street.vehicle(car, (420, self.road + 16), "west", police.GREY)
+        street.vehicle(car, (160, self.road + 48), "east", police.BROWN)
+        street.walks((372, self.her_y + 8), "west", 5)
+
+
+VIEWS = {"two": View(), "three": View(3 * TILE), "moved": View(3 * TILE, street_in_the_middle=True)}
+
+
 def screen(tiles):
-    """The game's view of 640 by 360 in the middle of a block so many tiles long."""
-    size, wide = (640, 360), tiles * TILE
-    west = 274 - wide // 2
-    ups = [Band(x, x + 64, x + 160, x + 224) for x in (west - 224, west + wide)]
-    corner = (west % TILE, 148)
-    scene = ground(size, corner, ups, [Band(148, 212, 276, 340)], PLANNED, PARTS)
-    Shade(size).under([(west, -TILE * 4, west + wide, 148)], (corner[0], 148)).fall(scene)
-    put(scene, f"front_{tiles}", (west, 148))
-    put(scene, f"roof_{tiles}", (west, 340 + 64))
+    """The screen with the planned streets beside a block so many tiles long."""
+    view = View()
+    scene, west = view.scene(tiles)
+    put(scene, f"roof_{tiles}", (west, view.far_house + 64))
     street = base.Street(scene, None)
-    car = base.Vehicle(base.FOLDER / "models", REAL, "car")
-    street.parent((274, 180), "east")
-    street.vehicle(car, (420, 228), "west", police.GREY)
-    street.vehicle(car, (160, 260), "east", police.BROWN)
-    street.walks((372, 188), "west", 5)
+    view.traffic(street)
     street.walks((230, 312), "east", 1, places.OTHER_COAT)
     return street.drawn()
+
+
+def wider(view):
+    """The screen beside a block of 12, with a van in the middle of the far sidewalk and a walker by its houses."""
+    scene, west = view.scene(12)
+    street = base.Street(scene, None)
+    view.traffic(street)
+    van = base.Vehicle(base.FOLDER / "models", REAL, "delivery_van")
+    street.vehicle(van, (400, view.far_walk + view.walk // 2), "east")
+    street.walks((300, view.far_house - 14), "east", 1, places.OTHER_COAT)
+    scene = street.drawn()
+    put(scene, "roof_12", (west, view.far_house + 64))
+    return scene
 
 
 # ------------------------------------------------------------------------------------- the measures ---
@@ -532,6 +583,8 @@ def room():
     found.append(
         ("a car in its lane, free on each side", round((lane - (car["left"] + car["right"]) * size * base.DOWN) / 2, 1))
     )
+    for name, view in VIEWS.items():
+        found.append((f"of the far sidewalk under the screen's edge, '{WORDS[name]}'", view.cut()))
     for name, ground, out in (("father", 44, 2), ("policeman", 43, 2)):
         made = Image.open(ART / f"{name}/stand_south.png").convert("RGBA").getchannel("A")
         top = made.point([255 * (v > 32) for v in range(256)]).getbbox()[1]
@@ -558,7 +611,7 @@ def page(rows, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--houses", type=Path, required=True, help="the game's drawings at 1x")
-    parser.add_argument("--out", type=Path, default=FOLDER, help="the folder the four pictures go to")
+    parser.add_argument("--out", type=Path, default=FOLDER, help="the folder the pictures go to")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     for what, got, meant in measure():
@@ -566,13 +619,16 @@ def main():
     for what, got in room():
         print(f"{what}: {got}")
     corners = {
-        "1-today": today(options.houses),
+        "1b-today": today(options.houses),
         "2-the-plan": planned(options.houses, 64),
         "3-wider-sidewalks": planned(options.houses, 96),
     }
     for name, scene in corners.items():
         page([(scene, WORDS[name])], options.out / f"{name}.png")
     page([(screen(tiles), WORDS[tiles]) for tiles in (10, 12, 16)], options.out / "4-whole-screens.png")
+    page(
+        [(wider(view), WORDS[name]) for name, view in VIEWS.items()], options.out / "5-whole-screen-wider-sidewalks.png"
+    )
 
 
 if __name__ == "__main__":
