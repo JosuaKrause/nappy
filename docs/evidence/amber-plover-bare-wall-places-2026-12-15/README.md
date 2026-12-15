@@ -6,11 +6,11 @@ clean cell among the sheets and its tag, once the tasks stand it, is on bare wal
 moves. The stills are one seed and one wall, chosen because its neighbors are uniform sheets. The text is a rig's
 dawn, which pastes with no route tree (the game's own dawn also reads the day's routes), so it says how the rule
 acts and not how many sheets a played day shows. The tag counts are set by `--tasks`: a played day 11 has at most
-five tasks behind it only if every task of days 6 to 10 was done, which is the case shown.
+five tasks behind it, and five only if every task of days 6 to 10 was done, which is the case shown.
 
 **Source.** Before: `4c2e753eb7f40380793d5db1477727d74f4f66ae` (main). After:
-`d6e78b8690f6df5e868a8a6503b8f19fe3c57721` (the pull request's code, with main merged in); the build line in the
-after stills reads `d6e78b869`, with no `-dirty`.
+`d6e78b8690f6df5e868a8a6503b8f19fe3c57721` (the pull request's code, with main merged in), each with the spawn patch below
+in the tree, which the build line in the stills does not show.
 
 **Stills** (`tools/shot.sh <png> 2 --seed 4248 --day 11 --tasks N --spawn tile:80:59 --invincible`, window 1280 by 720,
 `DISPLAY=:42`, `GALLIUM_DRIVER=d3d12`). The `tile:X:Y` spawn word is a throwaway local patch to
