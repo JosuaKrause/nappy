@@ -11,6 +11,9 @@ extends RefCounted
 ## is blue on its right and red on its left), so the west has pictures of its own, named by the way
 ## the vehicle heads (`GroundShadow.WAYS`, in the order of `EightDirection`'s sectors).
 ##
+## **Its wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): the pictures a wheel
+## goes through are named here, and which of them shows is that class's to say, by the road covered.
+##
 ## A value: it holds names and numbers, and nothing writes it after it is made.
 
 ## Where the bodies and the wheels are, and the shadows, as their regions are named in the baked
@@ -43,10 +46,10 @@ func _init(name: String, canvas_margins: Dictionary, ground_point_on_the_shadow:
 func body(sector: int) -> String:
 	return _FOLDER + _name + "_" + GroundShadow.WAYS[sector]
 
-## The wheels under `body()`, on the same canvas: drawn over it, and left on the ground while the
-## body rides its bob.
-func wheels(sector: int) -> String:
-	return body(sector) + "_wheels"
+## The wheels under `body()`, on the same canvas, once the vehicle has covered `travelled` px of road
+## (`RollingWheels.picture()`): drawn over it, and left on the ground while the body rides its bob.
+func wheels(sector: int, travelled: float) -> String:
+	return RollingWheels.picture(body(sector) + "_wheels", sector, travelled)
 
 ## The long shadow it casts heading along `sector`, a picture of the shadow page.
 func shadow(sector: int) -> StringName:
@@ -60,12 +63,12 @@ func ground_point_on_the_shadow() -> Vector2:
 func canvas_margins() -> Dictionary:
 	return _canvas_margins
 
-## The body its badge shows, and the wheels that go over it.
+## The body its badge shows, and the wheels that go over it, which stand there as they start.
 func icon() -> String:
 	return body(_ICON_SECTOR)
 
 func icon_wheels() -> String:
-	return wheels(_ICON_SECTOR)
+	return wheels(_ICON_SECTOR, 0.0)
 
 ## **How big the game takes it to be**, seen from the side: the box it is in her view by, and so when
 ## its badge goes off and when an investigating car has enough of itself in view to stop. Stated
@@ -74,10 +77,14 @@ func icon_wheels() -> String:
 func standing_size() -> Vector2:
 	return _stands_as
 
-## Every picture of it the street shows, shadows aside: the bodies and the wheels, eight ways.
+## Every picture of it the street shows, shadows aside: the body and each picture its wheels roll
+## through, eight ways.
 func pictures() -> Array[String]:
 	var all: Array[String] = []
 	for sector in GroundShadow.WAYS.size():
 		all.append(body(sector))
-		all.append(wheels(sector))
+		for step in RollingWheels.PICTURES:
+			var rolled := wheels(sector, step * RollingWheels.STEP)
+			if rolled not in all:
+				all.append(rolled)
 	return all

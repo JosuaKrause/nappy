@@ -191,6 +191,11 @@ func _picture_never_settles() -> bool:
 func _idle_frame_in_key() -> bool:
 	return false
 
+## Whether the stride is in its stepping half, for the key (`gait_is_stepping()`). A look that draws
+## one picture through the whole stride leaves it out.
+func _stride_in_key() -> bool:
+	return gait_is_stepping()
+
 ## Which heading the next draw would pick the event's eight-view sector from.
 ##
 ## Ordinarily `EventInstance.facing_now()`. Two exceptions, each its own look's: a robber who has not noticed
@@ -235,7 +240,7 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_gone() else 0)
 	flags = flags * 2 + (1 if EventFootprints.hidden_by_its_hold(event) else 0)
 	flags = flags * 2 + (1 if event.is_on_its_way_out() else 0)
-	flags = flags * 2 + (1 if gait_is_stepping() else 0)
+	flags = flags * 2 + (1 if _stride_in_key() else 0)
 	# The normal dog alone tells its two steps apart (`EventPictures.dog_picture()`), so only its
 	# two looks carry the stride's half: every other family draws the same picture in both halves.
 	var three_pose_dog := picture in [EventDef.Look.DOG_WALKER, EventDef.Look.LOOSE_DOG]
@@ -281,7 +286,8 @@ func _beside_the_figure(_view: String, _mirrored: bool) -> int:
 	return 0
 
 ## What the ground the event has covered has brought its figure to, for the key: the lift of its bob, in
-## `BOB_STEPS_PER_PX`. A look whose figure walks in pictures answers which of them it is in.
+## `BOB_STEPS_PER_PX`. A look whose figure walks in pictures answers which of them it is in, and one
+## whose wheels roll the drawing those owe (`EventVehicleLook`).
 func _step_in_key() -> int:
 	return roundi(current_bob() * BOB_STEPS_PER_PX)
 
@@ -351,7 +357,8 @@ func _mark_has_its_own_node() -> bool:
 ## **A vehicle rolls rather than strides**: one that `EventPictures.rolls_on_its_wheels()` rides
 ## `WheelBob.lift()` over the ground it has covered while it is covering any, about a pixel on the
 ## body alone — see `_draw_eight_view()` for the wheels it leaves on the ground — and sits still the
-## tick it stops.
+## tick it stops. One rendered from a model rides that bob on the steps of its wheels
+## (`EventVehicleLook.current_bob()`).
 func current_bob() -> float:
 	if EventPictures.rolls_on_its_wheels(_look.picture()):
 		return WheelBob.lift(event.path_travelled()) if event.gait_is_moving() else 0.0
