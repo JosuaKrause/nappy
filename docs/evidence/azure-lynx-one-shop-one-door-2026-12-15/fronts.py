@@ -40,7 +40,6 @@ IRON, IRON_LIGHT = "4b4348", "6a6266"
 BRASS, BRASS_DARK = "d0a44c", "a88238"
 SASH = "a2988a"
 CREAM = "cfc3a7"
-PLASTER, PLASTER_LOW = "c9b48f", "8a6a4a"
 WOOD, WOOD_LIGHT, WOOD_DARK = "8b6c4b", "a3825c", "6b4f36"
 CRUST, CRUST_LIGHT, CRUST_DARK, CRUMB = "b9803f", "cc9a58", "9a6530", "e6c88e"
 WICKER, WICKER_DARK = "b08a52", "8d6b3d"
@@ -697,9 +696,9 @@ class Shop:
         # The window's steps, boxed in under them.
         low, high = self.RISER + 0.9, self.RISER + 5.6
         scene.thing(3, 2)
-        scene.box((x0 + 1, 3.0, level), (x1 - 1, 9.6, low), WOOD_LIGHT, 0.2)
+        scene.box((x0 + 1, 3.0, level), (x1 - 1, 9.6, low), self.look.room.wood[0], 0.2)
         scene.thing(3, 2)
-        scene.box((x0 + 1, 9.6, level), (x1 - 1, 17.0, high), WOOD_LIGHT, 0.2)
+        scene.box((x0 + 1, 9.6, level), (x1 - 1, 17.0, high), self.look.room.wood[0], 0.2)
         goods.window(x0 + 1, x1 - 1, ((6.4, low), (13.3, high)))
         # The mat inside the door.
         scene.thing(2, 2)
@@ -851,9 +850,7 @@ class Shop:
 
         def cloth(u, v):
             share = (u * stripes) % 1.0
-            sag = 1.5 * math.sin(math.pi * share) ** 1.5 * math.sin(math.pi * (0.12 + 0.80 * v)) + 0.5 * math.sin(
-                math.pi * v
-            )
+            sag = (1.6 * math.sin(math.pi * share) + 0.5) * math.sin(math.pi * v)
             return (x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, z0 + 0.8 + (z1 - z0 - 0.8) * v - sag)
 
         def hem(u, v):
@@ -863,7 +860,7 @@ class Shop:
             return (x0 + (x1 - x0) * u, y1 - 0.35 - wave, z1 - long * v)
 
         scene.thing(4, 2)
-        scene.sheet(stripes * 10, 10, cloth, stripe)
+        scene.sheet(stripes * 12, 20, cloth, stripe)
         scene.thing(4, 2)
         scene.sheet(stripes * 10, 5, hem, stripe)
         scene.thing(2, 1)
@@ -1171,8 +1168,12 @@ class SashWindow:
         scene.thing(4, 2)
         sill = [(4, z0 - 4.6), (-1.6, z0 - 4.6), (-1.6, z0 - 3.4), (-3.2, z0 - 2.8), (-3.2, z0 - 1.0), (-0.4, z0 + 0.3)]
         scene.molding(-half - 3.4, half + 3.4, [*sill, (4, z0 + 0.3)], STONE)
-        for a, b in ((-half - 3.4, -half), (half, half + 3.4)):
-            joint(scene, a, b, z0 + 0.3, STONE)
+        for a, b in (
+            (-half - 3.4, -half),
+            (half, half + 3.4),
+        ):  # its ends slope up to a lip of their own, as in `joint`
+            end = [(-3.2, z0 - 1.0), (-1.35, z0 + 0.8), (0.6, z0 - 0.6), (0.6, z0 - 1.6)]
+            scene.molding(a, b, end, STONE)
         for side in (-1, 1):  # the little blocks it rests on
             scene.box(
                 (side * (half - 1) - 1.6, -2.2, z0 - 7.4), (side * (half - 1) + 1.6, 0, z0 - 4.6), STONE_DARK, 0.4
@@ -1181,12 +1182,12 @@ class SashWindow:
         for side in (-1, 1):
             a, b = sorted((side * 2.9, side * (half + 3.4)))
             scene.thing(4, 2)
-            scene.box((a, -1.4, z1), (b, 4.0, z1 + 6.4), STONE, 0.4)
+            scene.box((a, -2.3, z1), (b, 4.0, z1 + 6.4), STONE, 0.4)
             joint(scene, a, b, z1 + 6.4, STONE)
         scene.thing(4, 2)
         key = [(-2.4, z1 - 0.6), (2.4, z1 - 0.6), (3.2, z1 + 7.6), (-3.2, z1 + 7.6)]
         scene.add(
-            [(x, -2.4, z) for x, z in key] + [(x, 2.0, z) for x, z in key],
+            [(x, -3.1, z) for x, z in key] + [(x, 2.0, z) for x, z in key],
             [(0, 1, 2, 3), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)],
             STONE,
         )
@@ -1398,6 +1399,8 @@ def the_shop():
     scene = Scene()
     ground(scene, -BEYOND, 2 * BAY + BEYOND)
     Shop(scene, 0, BREAD_SHOP)
+    plinth(scene, -BEYOND, 0)
+    plinth(scene, 2 * BAY, 2 * BAY + BEYOND)
     wall(scene, -BEYOND, 2 * BAY + BEYOND, 96, [Shop.hole(0)], OCHER, 5)
     return scene
 

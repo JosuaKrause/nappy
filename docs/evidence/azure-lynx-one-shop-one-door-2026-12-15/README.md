@@ -13,14 +13,23 @@ is one shop and one door, both shut and by day; no other goods, colors or states
 hand: the father on the sill, before the shut leaves, in the place he has when the door is open. The shop's room is 1.6 m deep, less
 than a real shop's, so that its shelves show at all.
 
-The camera looks down, so of every room one sees the floor and what stands low. These are modelled, and no pixel of them shows in the
-pictures:
+The camera looks down, so of every room one sees the floor and what stands low. The pixels of every single shape in `shop.png` and
+`door.png` were counted. These things, and these parts of things, are modelled and have none:
 
-- in the shop: the upper three of the five boards of the wide shelves and the top one of the narrow ones, the second of the three lamps,
-  the basket the baguettes stand in, the mat, the knob of the back door, and in the window the nine small panes
-  over the bar with the thin bars between them;
-- in the house: the mat and the plaster of the opening behind the leaves, the rods of the curtains, the picture in the lit room, the seat
-  of the armchair in the dark one.
+- **in the shop's room:** the upper two boards of the wide shelves and the loaves on the upper three (of the third board a thin strip shows
+  under the awning); the top board of the narrow shelves with its loaf; the second of the three lamps, the cords of all three, the plates
+  they hang from and the collar of the third; the basket the baguettes stand in; the mat; the knob of the back door;
+- **on the shop's front:** the bar across the window, the nine small panes over it and the six thin bars between them, the awning's roller
+  and the short braces of its arms;
+- **in the hall:** of the staircase's six steps the whole sixth one, the balusters of the third to the sixth, the rods of the first, the
+  fifth and the sixth, the risers of the first and the fifth, and the foot of the post; the rings, the roof and the chain of
+  the lantern; the upper half of the door at the far end and the wall and rail over the boards there; one leg of the table; the mat; the
+  plaster of the opening behind the leaves;
+- **behind the two windows:** the rods of the curtains, the roller and the cord of the blind, the bands of the lit room's curtains, the
+  picture in the lit room and the foot of its table, the seat and the sides of the armchair in the dark room.
+
+The rooms' side walls and ceilings do not show either. Left out of the list is what is hidden of a shape that shows: undersides, backs, the
+ends of bars, and single ones of many that stand behind others, such as a loaf, a tile, a stem or a block under the molding.
 
 ## The pictures
 
@@ -105,5 +114,5 @@ blender --background --factory-startup --python-exit-code 1 --python $here/rough
 uv run python $here/compose.py
 ```
 
-Two runs of the shop and of the door gave the same renders byte for byte. It takes a few minutes: 4 min 7 s on 24 threads. `compose.py`
+Two runs of the shop and of the door gave the same renders byte for byte. It takes a few minutes: 3 min 46 s on 24 threads. `compose.py`
 needs the folders of the earlier pictures that `sheet.py` of the corner loads, and the people in `art/illustrated/`.
