@@ -127,22 +127,11 @@ static func _drawn_in(view: VisibleView, instance: EventInstance, stepped := Vec
 				return true
 	return false
 
-## How far `row` goes in the step it takes on the tick it is made, before it is first drawn: every row
-## that moves takes one, at its own speed, whatever it draws.
-static func _first_step_of(row: EventDef) -> float:
-	var speed := row.pursuit().speed() if row.pursues() else row.speed()
-	return speed / float(Engine.physics_ticks_per_second)
-
 ## Whether anything `instance` draws is in `view` once it has taken the step it takes on the tick it is
-## made: the step itself (`EventInstance.step()`), so the bob the step brings is in what it draws. A pursuer
-## stands until it is told where she is, so what its own step leaves of `row`'s first step it is carried
-## the rest of along `toward`, her way from it.
-static func _drawn_after_its_first_step(view: VisibleView, instance: EventInstance, row: EventDef,
-		toward: Vector2) -> bool:
-	var from := instance.global_position
+## made: the step itself (`EventInstance.step()`), so the bob the step brings is in what it draws.
+static func _drawn_after_its_first_step(view: VisibleView, instance: EventInstance) -> bool:
 	instance.step(1.0 / float(Engine.physics_ticks_per_second))
-	var left := maxf(_first_step_of(row) - from.distance_to(instance.global_position), 0.0)
-	return _drawn_in(view, instance, toward * left)
+	return _drawn_in(view, instance)
 
 ## Asked where each is made, and where its first step has brought it too.
 func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
@@ -168,7 +157,7 @@ func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 					placed += 1
 					if _draws_a_caret(instance):
 						marked += 1
-					if (_drawn_in(view, instance) or _drawn_after_its_first_step(view, instance, row, -way)) \
+					if (_drawn_in(view, instance) or _drawn_after_its_first_step(view, instance)) \
 							and popped.size() < 3:
 						popped.append("'%s' along %v, camera at %v%s" % [row.id(), way,
 								view.camera_view().get_center() - her, " (joystick)" if v % 2 == 1 else ""])
@@ -263,7 +252,7 @@ func _test_the_road_and_the_lane(t: TestRunner) -> void:
 			if at != Vector2.INF:
 				var engine := _arrival(truck, at, her, PackedVector2Array([at, kerb]))
 				placed += 1
-				if (_drawn_in(view, engine) or _drawn_after_its_first_step(view, engine, truck, Vector2.ZERO)) \
+				if (_drawn_in(view, engine) or _drawn_after_its_first_step(view, engine)) \
 						and popped.size() < 3:
 					popped.append("engine at %v with her at %v" % [at, her])
 				engine.free()
