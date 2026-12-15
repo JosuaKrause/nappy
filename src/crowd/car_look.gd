@@ -108,7 +108,7 @@ const CANVAS_BOTTOM_MARGIN := {
 ## `anchor`), and a new length moves it.
 const GROUND_LINE_ON_THE_SHADOW := Vector2(28.0, 26.0)
 
-## Whether this car is a taxi, decided once when it is dressed and kept until it is dressed again.
+## Whether this car is a taxi, decided when it is dressed and again each time the traffic brings it in.
 var _taxi := false
 
 ## How much ground this car has covered, wrapped to one `RollingWheels.CYCLE`: how far its wheels have
@@ -124,6 +124,13 @@ var _travelled := 0.0
 ## Overrides AgentLook.dress.
 func dress(roll: int) -> void:
 	_taxi = posmod(hash(roll >> 16), TAXI_ONE_IN) == 0
+
+## A car that the traffic brings in again is a taxi or not afresh, by the state of the agent's random numbers
+## at that moment, read as `dress()` reads it and never drawn from.
+##
+## Overrides AgentLook.come_in_anew.
+func come_in_anew(roll: int) -> void:
+	dress(roll)
 
 ## A taxi is drawn in its yellow, whatever paint it rolled.
 ##

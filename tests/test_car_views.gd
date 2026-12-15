@@ -44,7 +44,7 @@ func run(t: TestRunner) -> void:
 	_test_the_shadow_falls_to_the_south_west_from_under_the_car(t)
 	_test_about_one_car_in_ten_is_a_taxi(t)
 	await _test_a_taxi_draws_its_own_pictures_through_every_view(t)
-	_test_a_taxi_is_a_taxi_until_it_comes_in_anew(t)
+	_test_a_car_is_a_taxi_or_not_afresh_each_time_it_comes_in(t)
 	_rig.release_atlas()
 
 ## A car the game placed on a lane running along `heading` (`CrowdAgent.setup()`), at the pace that
@@ -1007,14 +1007,25 @@ func _test_a_taxi_draws_its_own_pictures_through_every_view(t: TestRunner) -> vo
 			agent.take_the_turn(_turn_facing(sector), 0.0)
 			seen.append_array(await _all_drawn(t, atlas, agent))
 		var taxi_pictures := 0
-		var wheels_are_the_crowd_cars := true
+		var ordinary_pictures := 0
 		for name in seen:
 			if name.begins_with("illustrated/crowd-taxi/"):
 				taxi_pictures += 1
+			elif name.begins_with("crowd/car_") and not "_wheels" in name:
+				ordinary_pictures += 1
+		var who := "a taxi" if a_taxi else "a car that is not"
+		if a_taxi:
+			t.check(taxi_pictures > 0 and ordinary_pictures == 0,
+					"%s draws only the taxi's pictures (%d, beside %d of the crowd car's)" % [who, taxi_pictures, ordinary_pictures])
+			t.check(agent.clothing_colour() == Palette.TAXI_PAINT, "%s tints its body in the taxi yellow" % who)
+		else:
+			t.check(taxi_pictures == 0 and ordinary_pictures > 0,
+					"%s draws only the crowd car's pictures (%d taxi, %d crowd car's)" % [who, taxi_pictures, ordinary_pictures])
+			t.check(agent.clothing_colour() in Palette.CAR_PAINT, "%s tints its body in one of the six paints" % who)
+		var wheels_are_the_crowd_cars := true
+		for name in seen:
 			if "_wheels" in name and not name.begins_with("crowd/car_"):
 				wheels_are_the_crowd_cars = false
-		var who := "a taxi" if a_taxi else "a car that is not"
-		t.check((taxi_pictures > 0) == a_taxi, "%s draws the taxi's pictures only if it is one (%d)" % [who, taxi_pictures])
 		t.check(wheels_are_the_crowd_cars, "%s rolls on the crowd car's wheels" % who)
 		var diagonal := "illustrated/crowd-taxi/taxi_front_diagonal_body" in seen \
 				or "illustrated/crowd-taxi/taxi_back_diagonal_body" in seen
@@ -1031,16 +1042,24 @@ static func _all_drawn(t: TestRunner, atlas: RecordingAtlas, agent: CrowdAgent) 
 	await t.get_tree().process_frame
 	return atlas.pictures_asked()
 
-## **A car that is a taxi stays one when the traffic brings it back in at the field's edge** (`LaneMover.re_enter()`
-## is the game's recycle, which keeps its paint as it keeps a car's), and a car that is not stays one, so the street's
-## taxis are the day's.
-func _test_a_taxi_is_a_taxi_until_it_comes_in_anew(t: TestRunner) -> void:
-	for a_taxi: bool in [true, false]:
-		var agent := _placed_car(t, a_taxi)
-		if agent == null:
-			continue
+## **A car the traffic brings in again is a taxi or not afresh** (`LaneMover.re_enter()` is the game's recycle): over
+## many comings in a car is both, and whenever it is not a taxi it wears the paint it rolled when it was placed, which a
+## taxi's yellow only lay over.
+func _test_a_car_is_a_taxi_or_not_afresh_each_time_it_comes_in(t: TestRunner) -> void:
+	var agent := _placed_car(t, false)
+	if agent == null:
+		return
+	var rolled := agent.clothing_colour()
+	var taxis := 0
+	var plain := 0
+	var paint_kept := true
+	for _coming_in in range(200):
 		agent.re_enter()
-		t.check((agent.clothing_colour() == Palette.TAXI_PAINT) == a_taxi,
-				"a car that %s a taxi is still %s once it is recycled" % [
-				"is" if a_taxi else "is not", "one" if a_taxi else "not"])
-		agent.free()
+		if agent.clothing_colour() == Palette.TAXI_PAINT:
+			taxis += 1
+		else:
+			plain += 1
+			paint_kept = paint_kept and agent.clothing_colour() == rolled
+	t.check(taxis > 0 and plain > 0, "a car is a taxi on some comings in and not on others (%d, %d)" % [taxis, plain])
+	t.check(paint_kept, "a car that is not a taxi wears the paint it rolled, whatever it was before")
+	agent.free()

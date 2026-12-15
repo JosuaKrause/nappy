@@ -5,7 +5,7 @@ The whole of the entry pebbly-osprey, built by the same pull request as the busy
 
 **The player's words**, direct quote: "yes, also let's add the taxes and have them randomly spawn in from the car spawner" (inbox #2334 in pebbly-otter). "Taxes" is read as "taxis".
 
-**Built.** What the record busy-koala-freckled-sparrow holds: the modelled yellow taxi in the five views (west mirrored) among the cars the traffic brings in, decided where every car is dressed and kept for the day, on the crowd car's wheels, lanes, speed, strike and stops, so no more and no less dangerous than another car.
+**Built.** What the record busy-koala-freckled-sparrow holds: the modelled yellow taxi in the five views (west mirrored) among the cars the traffic brings in, decided where every car is dressed and afresh each time the traffic brings it in, on the crowd car's wheels, lanes, speed, strike and stops, so no more and no less dangerous than another car.
 
 **The picks the entry left open, open to the player's overturn.** How often: one in ten. The sign dims with the city at dusk, as the model has it. The taxi is the crowd car with a look of its own and nothing else.
 

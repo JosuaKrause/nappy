@@ -20,6 +20,10 @@ const MARK_WIDTH := 15.0
 ## The coat or paint colour, rolled from its look's palette as it is placed.
 var _colour := Color.WHITE
 
+## The colour `_dress()` rolled, which a look may dress the agent over (`AgentLook.paint()`) and which stays
+## underneath when it does.
+var _rolled := Color.WHITE
+
 ## What this agent is dressed in, the colour its picture is drawn in.
 func clothing_colour() -> Color:
 	return _colour
@@ -265,12 +269,21 @@ func advance_the_picture(delta: float) -> void:
 ## Overrides LaneMover._dress.
 func _dress() -> void:
 	var palette := _look.palette()
-	var rolled: Color = palette[_rng.randi_range(0, palette.size() - 1)]
+	_rolled = palette[_rng.randi_range(0, palette.size() - 1)]
 	# Read and not drawn from: what the look picks by it moves no later draw of this agent's, so a
 	# day's crowd stands and walks where it would without it. The paint is rolled all the same, so a
 	# car that dresses as a taxi leaves every other draw of its seed where it was.
 	_look.dress(_rng.state)
-	_colour = _look.paint(rolled)
+	_colour = _look.paint(_rolled)
+
+## The traffic brings the agent in again: a car is a taxi or not afresh, over the paint it rolled.
+##
+## Overrides LaneMover._come_in_anew.
+func _come_in_anew() -> void:
+	_look.come_in_anew(_rng.state)
+	_colour = _look.paint(_rolled)
+	# The key the redraw gate reads does not carry whether this is a taxi.
+	queue_redraw()
 
 ## Overrides LaneMover._entry_picture_clearance.
 func _entry_picture_clearance() -> float:

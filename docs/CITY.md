@@ -2441,7 +2441,7 @@ is loud, and the reason a park is quiet.
   to the pavement they are already on; cars drive straight and are recycled at the map edge.
   The population is fixed for the day, so the streets never quietly empty out over
   five minutes. About one car in ten (`CarLook.TAXI_ONE_IN`) is a taxi, a yellow car that
-  drives, strikes and honks as every car does and stays one for the day ("The taxi" in GRAPHICS.md).
+  drives, strikes and honks as every car does, and is decided afresh each time the traffic brings a car in ("The taxi" in GRAPHICS.md).
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the
   *city*, so the busy streets are the same streets every morning and learning the quiet ones
   is worth something. The arterial is much the busiest, and it is the same arterial the

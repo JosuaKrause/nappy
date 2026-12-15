@@ -63,8 +63,8 @@ a direct family's exact raw generated source, prompt, hashes, deterministic regi
 anchors and human review verdict in family evidence; list each direct PNG in atlas membership. This
 authorization does not make PNG-first the default for another family. What a script makes from a model
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
-`art/illustrated/crowd-walkers/`, `art/illustrated/policeman/`, `art/illustrated/long-shadows/` and the burning building's fire,
-`art/illustrated/burning-building/`.
+`art/illustrated/crowd-walkers/`, `art/illustrated/policeman/`, `art/illustrated/long-shadows/`, the taxi among the crowd's cars,
+`art/illustrated/crowd-taxi/` (inbox #2334 in pebbly-otter), and the burning building's fire, `art/illustrated/burning-building/`.
 
 Read `docs/VISUALS.md` and
 [the integration procedure](references/texture-integration.md) before working on this presentation.

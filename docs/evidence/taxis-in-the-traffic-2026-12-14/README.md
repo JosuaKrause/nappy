@@ -8,7 +8,7 @@ game and shows the game's own street with one.
 **Claim.** A car the traffic brings in is a taxi one time in ten, in the model's yellow, and nothing else of the crowd moves
 for it: for 600 seeds, the cars placed after the change stand where, how fast and in which paint they did before, but for the
 taxis' paint.
-**Limits.** The street below has one taxi in it, among walkers; the crowd's cars were few in view when it was taken. How
+**Limits.** The first street below has one taxi in it, among walkers, taken at the share the game ships; the second shows several at a raised share. How
 often a taxi is met in a walk, and whether one in ten is the right number, are not measured and are the player's to judge.
 A taxi in the blackout and at dusk in acts II and III is not shown.
 
@@ -18,6 +18,11 @@ A taxi in the blackout and at dusk in acts II and III is not shown.
   screen (480 by 240 each). `street-day-and-dusk-enlarged.png` is the same twice as large in hard pixels. The taxi honks at her,
   so the game's rim is round it, as it is round every car that honks.
 - `install.py`: copies the ten pictures into `art/illustrated/crowd-taxi/` and refuses one that is not on its view's canvas.
+
+- `taxis-among-cars-day-and-dusk.png` and `taxis-among-cars-driving.webp`: taxis beside the crowd's other cars on an east-west
+  street, seen from the side, by day (above) and at dusk (below), at the size on screen (880 by 240 each). The sign dims at
+  dusk, and at dusk one taxi wears the honk rim. **These were taken with `CarLook.TAXI_ONE_IN` set to 3 in the checkout for
+  the capture and nothing else changed**, so that several taxis stand in one frame; the share the game ships is ten.
 
 ## Making it again
 
@@ -44,7 +49,18 @@ RESOLUTION=1280x720 tools/shot.sh day.png 7 --seed 93 --day 1 --spawn arterial -
 RESOLUTION=1280x720 tools/shot.sh dusk.png 7 --seed 93 --day 1 --spawn arterial --no-title --day-length 8
 ```
 
-The pictures here are the 480 by 240 pixels from x 480, y 400 of each frame. Seed 93 is the first of 50 seeds from 70 up
+The taxis among the cars, with `TAXI_ONE_IN` edited to 3 locally for the two runs (the day clock stands still under
+`--invincible`, so the dusk run is without it):
+
+```sh
+tools/record.sh --out day.mp4 -- --invincible --no-title --seed 4242 --day 1 --spawn edge:w --walk 4e7p2w30p --after 19
+tools/record.sh --out dusk.mp4 -- --no-title --seed 4242 --day 1 --spawn edge:w --walk 4e7p2w30p --day-length 20 --after 19
+```
+
+The still is frame 20 of the first, and frame 34 of the second, each cut at two frames a second, from x 400, y 330 of the
+frame, 880 by 240 pixels. The clip is seconds 9 to 12 of the first above seconds 14 to 17 of the second.
+
+The pictures of the single taxi here are the 480 by 240 pixels from x 480, y 400 of each frame. Seed 93 is the first of 50 seeds from 70 up
 whose frame at seven seconds had a yellow car in it; the debug readout is cropped away.
 
 ## What a taxi is in the game
@@ -57,8 +73,9 @@ whose frame at seven seconds had a yellow car in it; the debug readout is croppe
   `clothing_colour()` is the yellow, and the body is tinted by it as the six paints are.
 - **The pictures** are `CarLook.TAXI_BODY_BY_VIEW` and `TAXI_TRIM_BY_VIEW`, ten of them, in place of the crowd car's body and
   trim. The wheels, the anchor, the bob, the redraw key and the long shadow are the crowd car's own.
-- **A taxi is a taxi until it is dressed again.** The traffic's recycle brings a car back in at the field's edge without
-  dressing it again, as it keeps its paint, so a car is a taxi for the day.
+- **A car is a taxi or not afresh each time the traffic brings it in.** `LaneMover._recycle()` ends in `_come_in_anew()`,
+  which `CrowdAgent` answers by having the look read the state again (`AgentLook.come_in_anew()`, no draw) and by laying the
+  yellow, or not, over the paint the car rolled when it was placed.
 
 ## The crowd for a seed, before and after
 
