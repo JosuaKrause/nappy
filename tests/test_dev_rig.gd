@@ -108,7 +108,7 @@ func _test_an_unknown_target_warns_and_returns_home(t: TestRunner) -> void:
 ## Moved from `tests/test_main.gd`, where `_pavement_offset` lived before this milestone — see
 ## that file's own history for the defect this pins: a fixed local-Y step left her on the same
 ## carriageway column on a north-south street, because the offset never asked which axis the
-## street's own width ran on. `CityMap`'s `corridor_offset` is pure arithmetic on
+## street's own width ran on. `StreetSection.offset_at()` is pure arithmetic on
 ## its street, so a bare `CityMap` answers it without generating a city.
 func _test_the_pavement_offset_crosses_the_streets_own_axis(t: TestRunner) -> void:
 	var map := CityMap.new(Lattices.game())

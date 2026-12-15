@@ -420,7 +420,8 @@ src/
 	                        the ground both line rules ask), the way across the street kept at each
 	                        junction box she crosses, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
-	                        bodies and of cost, one sidewalk of a street of her routes kept open
+	                        bodies and of cost, the ground the seals and the region wall's bodies take
+	                        kept free of rows, one sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept
 	                        open
 	  street_invalidation.gd the rules a walk composes from its spec, asked of a candidate: no room

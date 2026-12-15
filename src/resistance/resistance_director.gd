@@ -3049,7 +3049,7 @@ func _reach() -> DayReach:
 ##
 ## - **A place inside the ground drawn round her** (`her`, where she stands) stands as it is,
 ##   with no search and nothing drawn: her own paths reach it without coming within
-##   `WayConfirmation.CLEAR` of an undrawn unit. That ground is what the walk keeps drawn round
+##   `WayConfirmation._clear_by()` of an undrawn unit. That ground is what the walk keeps drawn round
 ##   her, the stream radius (`EventManager`'s tick), and, where she reads a mark, the ground a
 ##   task looked for near her draws first (`_draw_the_ground_round_her()`).
 ## - **A place beyond it** has a way from home confirmed: the units along the way and round the

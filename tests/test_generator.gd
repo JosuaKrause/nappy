@@ -194,7 +194,7 @@ func _overlaps(rects: Array[Rect2i]) -> bool:
 				return true
 	return false
 
-## `corridor_offset` is the one piece of layout arithmetic everything else reads a tile through, so
+## `StreetSection.offset_at()` is the one piece of layout arithmetic everything else reads a tile through, so
 ## the three places its answer changes meaning are checked. Its own definition — that a period is a
 ## block plus a street, that a block is as many tiles square as it is built from — is not restated: those are
 ## `StreetSection.period()` and `StreetLattice.block_rect()` written out a second time, and would only ever go

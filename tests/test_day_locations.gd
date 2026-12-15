@@ -11,7 +11,7 @@ extends RefCounted
 ## (`Location.part_of()`), and a street's location the run a route of it may lie on
 ## (`Location.run()`); a location open only while available, untaken and undrawn; and a location a
 ## beat her walk lays is taken for the day and given back where nothing else stands there. Laid out
-## on a bare city's lattice (`CityMap.new()`, every street present), with a stand-in for the corridor
+## on a bare city's lattice (`CityMap.new(Lattices.game())`, every street present), with a stand-in for the corridor
 ## whose views the check sets (`_Views`); which view a street really is in is `Corridor.view_of()`'s,
 ## checked in `tests/test_corridor.gd`.
 

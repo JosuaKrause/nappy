@@ -625,7 +625,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 ## this touches nothing the catalogue or another instance shares.
 ##
 ## **The same reach `place_hard_on` already overrides, at the alley's own mouth this time.** The
-## catalogue `roadblock` row's band (`EventCatalogue.ROADBLOCK_REACH`) draws and collides at 128px
+## catalogue `roadblock` row's band (`EventCatalogue.roadblock_reach()`) draws and collides at 128px
 ## across — double an alley's own `ALLEY_WIDTH_TILES` × `Tuning.TILE_SIZE` (64px) — so the barrier
 ## would lie across the roof edges of the lots either side of the mouth
 ## (`docs/playtests/PLAYTEST-57.md`, "Roofs": *"the barrier looks on top of the roof in those

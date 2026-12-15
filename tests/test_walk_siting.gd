@@ -17,7 +17,7 @@ extends RefCounted
 ## records each take and give-back, `_Judge` which answers a plan on the first tile it is handed
 ## or null for a location set to refuse, `_Ground` whose tiles a check sets and which records
 ## each ask); `Location`, `EventPlan` and `EventDef` are real (state and data) on the bare
-## lattice (`CityMap.new()`), a hand-drawn map as `tests/test_ruled_location_ground.gd` builds
+## lattice (`CityMap.new(Lattices.game())`), a hand-drawn map as `tests/test_ruled_location_ground.gd` builds
 ## its own. What the judge says of a candidate is `tests/test_ruled_location_ground.gd`'s and
 ## `StreetInvalidation`'s, and which tile is a row's ground `tests/test_sited_ground.gd`'s.
 

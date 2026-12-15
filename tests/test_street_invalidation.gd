@@ -7,7 +7,7 @@ extends RefCounted
 ## (`StreetMap.full()`) under a fake corridor that names the routes, and with a fake walk's ground
 ## that keeps nothing (the escape's own rule, `WalkGround`, has its suite): a day with a corridor
 ## asks the line rule and the one-sidewalk rule, each naming itself among the refusals, and a walk
-## kept open asks the one-sidewalk rule nowhere. **A real `PlanBoxes` is built in the room's own case**,
+## kept open asks the one-sidewalk rule nowhere; both ask what stands for its ground. **A real `PlanBoxes` is built in the room's own case**,
 ## since what it holds is that `room_around()` with boxes answers what it answers without them, a
 ## guarantee that spans the two objects and that a stand-in box keeper would not hold.
 
@@ -76,6 +76,7 @@ func run(t: TestRunner) -> void:
 	_test_the_ground_is_told_the_announced_list_once(t)
 	_test_a_day_and_the_escape_compose_their_rules(t)
 	_test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t)
+	_test_every_walk_keeps_a_row_off_what_stands(t)
 
 ## **A way across is asked, and counted under its own rule** (inbox #2139 in curly-bison): her route comes
 ## along the east street's north sidewalk and goes up the north street's east sidewalk, and a leaf blower on
@@ -224,6 +225,23 @@ func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner)
 	t.check(night.room(roadblock, GameEnums.BlockerRole.WALL, tile, NONE, NONE) != -INF
 			and not night.refusals().has("MainRoadOpenRule"),
 			"the escape's walk does not ask that rule")
+
+## **What stands besides the placed rows is asked for its ground** by every walk, the day's and the
+## escape's: cafe tables on the tile of a van that stands have no room though nothing is placed near
+## them, the refusal counted under `SharedGroundRule`. The rule's own suite holds what it refuses.
+func _test_every_walk_keeps_a_row_off_what_stands(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game())
+	var none: Array[Rect2] = []
+	var at := Vector2(3000, 3000)
+	var tables := EventPlan.new(Shipped.rows().by_id("cafe_tables"), at)
+	var standing: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("moving_van"), at)]
+	var day := StreetInvalidation.new(map, null, none, PackedVector2Array(), null)
+	var escape := StreetInvalidation.new(map, null, none, PackedVector2Array(), null,
+			_OpenWalk.new(map), false)
+	for walk: StreetInvalidation in [day, escape]:
+		t.check(walk.room(tables, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, standing) == -INF
+				and walk.refusals().get("SharedGroundRule", 0) == 1,
+				"a walk refuses tables on the ground of a van that stands, by the shared-ground rule")
 
 ## A route along the west street's south sidewalk of junction (3, 3), across its box and down the
 ## south street's east sidewalk; the street east of the box beside it. A robbery on the walked

@@ -1,0 +1,13 @@
+== 1. the building fills its lot ==
+column 132: built from row 1 to 224 (the lot is rows 32 to 223); the tower stands higher in its own columns
+column 42 (no tower over it): built rows 32..224, 193 rows for a lot of 192 (the plinth and the step stand up to 3.9 px on the sidewalk's picture)
+storey 83.55 units = 64.0 px; wall 167.1 units = 128 px; the model is 93.6 units deep on a lot of 298.7
+== 2. the paving repeats ==
+one sidewalk tile against the tile east of it: largest difference 1.19 of 255
+one paved tile east of the building against the tile south of it (32 px): largest difference 1.44 of 255
+== 3. the shadows ==
+shade covers 12535 px; west end at column 0, south end at row 280
+expected of the building alone: west end -51.5, south end row 277.7 (83.5 px west, 53.7 px south of a wall 128 px high)
+shade on the roof: 1383 px
+== 4. the mother (14 x 50 canvas) stands at the entrance door and at the shop's ==
+wrote <out>/corner.png

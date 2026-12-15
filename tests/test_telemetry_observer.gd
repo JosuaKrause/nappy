@@ -360,9 +360,9 @@ func _test_the_escape_is_in_the_run_log_as_a_day_is(t: TestRunner) -> void:
 	events.free()
 
 ## A bare observer in the tree on a running day clock, with a map of no streets for the tile in the
-## sentence: `Rig.new(t, _log, CityMap.new())` hands the observer what `main` hands the escape's —
+## sentence: `Rig.new(t, _log, CityMap.new(Lattices.game()))` hands the observer what `main` hands the escape's —
 ## the player, the baby, the day's clock and the world — and every test lets real frames pass.
-## `CityMap.new()` is a real map with nothing generated onto it — `world_to_tile` is arithmetic on
+## `CityMap.new(Lattices.game())` is a real map with nothing generated onto it — `world_to_tile` is arithmetic on
 ## `Tuning.TILE_SIZE` and asks the generator for nothing.
 func _blocked_rig(t: TestRunner) -> Rig:
 	_fresh_log()
