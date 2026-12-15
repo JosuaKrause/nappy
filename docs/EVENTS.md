@@ -1799,7 +1799,8 @@ Each item quotes the code on this branch.
    a day none of the sidewalk below its door can be reached: it stands where the run's fire
    burned, which passes unasked. The other siting that draws nothing is the fire lit at dusk on a
    won day, after which nothing draws. Today's placement rules are the invalidation,
-   one class each (`StreetRule`: the calm she has not used, a door's clear ground, the ground a tutorial
+   one class each (`StreetRule`: the calm she has not used, a door's clear ground, the ground a seal or
+   the region wall's bodies take (`SharedGroundRule`), the ground a tutorial
    route keeps quiet once its lessons stand (`QuietGroundRule`), her line from a
    route's junction box onto the sidewalks she walks, her walked sidewalk, a pacing beat's opening
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
@@ -1903,7 +1904,8 @@ EventScheduler.build_day(context):
        runs MarbleDraw)
     9. on the day the run is taught, a pursuit added where the day owes none (DawnLesson)
    The roadblock phase, the scripted rows and the draw are asked all the day's rules
-   (StreetInvalidation), the route rules among them; the scars and the spoilers are asked,
+   (StreetInvalidation), the route rules and the ground the seals and the wall's bodies take
+   (SharedGroundRule) among them; the scars and the spoilers are asked,
    as each body is placed, whether it covers a tile a route runs along (RouteGroundRule,
    the streets counted) and whether her line and a way across the street survive it among
    what stands (RouteLineRule, WayAcrossRule); the region wall, the seals, the masts and the ambient rows stand by
@@ -1984,7 +1986,7 @@ as a check on what a roll came back with:
 - a tile whose street segment is **held** today (`CityMap.is_held_at`) — a hard seal's own segment,
   a region wall or door, or a segment bordering the home block, all in `CityMap.held_streets()`; a
   soft seal is not held, since its carriageway is still walkable and a café standing on it is the
-  price of that route;
+  price of that route, standing two tiles or more from the seal's own two bodies ("Separation", below);
 - a tile inside the home block's own lot (`CityMap.is_on_home_block`), the same exemption stated
   the other way round.
 
@@ -2582,7 +2584,20 @@ longer meets.
 Two things a low cap did quietly, and who has them now:
 
 - **Separation.** `EVENT_SPACING_ANY` (64px) between any two events at all is a rule of the day's
-  ground (`RuledLocationGround.offer()`) and never bends. Between two of a kind, a drawn row has the
+  ground (`RuledLocationGround.offer()`) and never bends: between two placed rows as
+  `StreetInvalidation.room_around()` weighs them, and between a row and what stands before the
+  first is placed, the seals and the region wall's bodies, as `SharedGroundRule` refuses it. The row
+  is the one that gives way: it takes another tile or another location, and a marble with neither is
+  left out of the draw. A row that walks is a person setting out, refused only where it would set
+  out inside what stands, within the body's reach and her own radius, since its route stops a tile
+  short of a body in its way and a walker beside a body is a passer-by beside it. **So a walker has
+  two readings, on purpose**: between two placed rows it is spaced by its whole route
+  (`EventPlan.gap_to()`), so no two of the day's incidents meet anywhere one of them walks, while
+  against what stands only where it sets out is asked, since its route already stops short of the
+  body and the full 64px there, even asked of where it sets out alone, takes day 1's lesson of the man
+  shouting from two more of the 144 tutorial cities; neither reading is to be made the other. **The 64px is a distance between places, not between bodies**, so a
+  body wider than 32px either way (the protest's ranks, a raid van, a roadblock's band) can still
+  touch what stands just past it. Between two of a kind, a drawn row has the
   one of a row per unit (the designer's proposal, not asked for); the rows placed by a phase of their own (the scripted rows, the roadblock
   phase) keep `EVENT_SPACING_SAME` (256px, a block), which bends to the roomiest
   tile of a location.

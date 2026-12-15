@@ -1,0 +1,46 @@
+# Rows placed a day, 18 cities by days 1 to 14, before and after (tests/probes/shared_ground.gd).
+# placements: every plan of the 252 days, before and after; days same: days whose plan hash did not change.
+placements 32839 32715 days same 0 252
+# row, mean a day before, after, mean paired difference per city and day, its standard error,
+# days with any before, after
+cafe_tables             17.12  17.15  +0.03 se 0.02  days with any 252 252
+pigeon_flock             8.76   8.76  +0.00 se 0.01  days with any 252 252
+leaf_blower              8.43   8.37  -0.06 se 0.02  days with any 251 251
+homeless_yeller          8.39   8.38  -0.00 se 0.01  days with any 252 252
+market_stall             7.07   7.08  +0.01 se 0.02  days with any 251 251
+construction             5.25   5.27  +0.02 se 0.01  days with any 234 234
+delivery_van             4.67   4.68  +0.01 se 0.01  days with any 249 249
+busker                   4.13   4.13  +0.00 se 0.00  days with any 232 232
+loudspeaker              4.06   4.06  +0.00 se 0.00  days with any 180 180
+roadblock                3.81   3.84  +0.03 se 0.06  days with any 144 144
+chatting_mother          3.58   3.57  -0.02 se 0.01  days with any 246 246
+alley_mouse              3.50   3.50  -0.01 se 0.01  days with any 243 243
+playground               3.14   3.14  +0.00 se 0.00  days with any 243 243
+ice_cream_van            2.52   2.04  -0.48 se 0.05  days with any 216 209
+charging_dog             2.42   2.42  +0.00 se 0.00  days with any 191 191
+protest                  2.41   2.40  -0.01 se 0.01  days with any 54 54
+repair_van               1.99   1.99  +0.00 se 0.00  days with any 203 203
+reversing_lorry          1.68   1.67  -0.01 se 0.01  days with any 182 180
+squirrels                1.66   1.66  +0.00 se 0.00  days with any 176 176
+food_cart                1.56   1.56  +0.00 se 0.00  days with any 105 105
+alley_robbery            1.04   1.04  +0.00 se 0.00  days with any 104 104
+closing_roadblock        0.75   0.75  +0.00 se 0.00  days with any 100 100
+curfew_announce          0.41   0.41  +0.00 se 0.00  days with any 18 18
+night_raid               0.07   0.07  +0.00 se 0.00  days with any 18 18
+firefight                0.07   0.07  +0.00 se 0.00  days with any 18 18
+poster_crew_square       0.04   0.04  +0.00 se 0.00  days with any 11 11
+# day, mean events placed a day before, after
+1 125.3 125.2
+2 123.4 122.7
+3 113.6 112.6
+4 132.2 131.4
+5 137.2 136.4
+6 142.9 141.8
+7 134.2 133.6
+8 152.2 151.2
+9 115.8 115.8
+10 113.9 113.8
+11 112.2 112
+12 133.9 133.8
+13 154.1 154.4
+14 133.3 132.9
