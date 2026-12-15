@@ -12,6 +12,6 @@ Ranked by the seconds they save, from section 3 of `docs/evidence/tawny-heron-su
 - `test_scheduler_mouse_piles`, 45 s, tried and the same 478 mice: one tree and one list of mast places for the eight rolls of a city.
 - `test_tutorial_dog_walkers`, about 45 s: the three paces of a seed share the laid city's data and the day's routes, each with a copy of the map, since a walk changes it.
 - `test_routes_closures_c` (42 s) and `_a` (16 s), tried and the same counts, and `_b` with the same rig: the uncached plan takes the rig's tree.
-- `test_park_cordon_seeds_a`, `_b` and `_c`, about 22 s each: the tapes are looked for once a tick and not twice.
+- `test_park_cordon_seeds_a`, about 22 s: the tapes are looked for once a tick and not twice. `_c` has the same shape, and `_b` was not timed.
 
-A key must hold everything the tree is grown from: the city's seed, the day, its stream, the parks shut or used up, the fenced park, the streets that are missing, the tutorial's route. One pull request for each rig that gets the shared tree.
+**What may share a tree.** `RouteTree.for_day()` grows from the map, the day and the tutorial's route, and the tree keeps that map and asks it again later (which tiles are shut, the street network). So a tree is shared only between cases that use the same map object, with the same parks shut or used up, the same fenced park and the same streets missing. `test_regions` closes streets on its maps and `test_spent_park` uses parks up, so there each state has a tree of its own. One pull request for each rig that gets the shared tree.

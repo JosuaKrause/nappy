@@ -12,7 +12,7 @@ priority: next
 
 **Items**, in this order: [take-out-the-repeats.md](take-out-the-repeats.md), [more-legs-if-needed.md](more-legs-if-needed.md).
 
-**Where the time goes** is measured: the record `tools/decisions.sh tawny-heron`, the tables in `docs/evidence/tawny-heron-suite-time-2026-12-15/`. Half of it is growing a day's routes, and half of that is a tree the same suite has grown before. The entry crisp-puffin makes the growing itself faster, which takes more off these suites than all the repeats together.
+**Where the time goes** is measured: the record `tools/decisions.sh tawny-heron`, the tables in `docs/evidence/tawny-heron-suite-time-2026-12-15/`. In the fifteen heaviest suites, 1,040 of 2,390 seconds are growing a day's routes, and half of those go to a tree the same suite has grown before. The entry crisp-puffin makes the growing itself faster; the two savings overlap, since a repeated tree costs less once a tree does.
 
 **Beside it.** The test audit (`downy-plover`) removes tests that hold nothing; this entry removes no test.
 
