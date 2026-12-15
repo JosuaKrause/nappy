@@ -1,7 +1,9 @@
 # gentle-plover — A parked vehicle heads the way the lane beside it goes · 2026-12-14
 
-Asked for in the chat (inbox #2332 in pebbly-otter) and built at once; the entry gentle-plover,
-filed from the same note while it was built, asks for the same. The player's words: "cars should
+**What was built.** The entry gentle-plover's one item, "The parked vehicles stand along the
+direction of the street they are on" (`the-parked-vehicles-stand-along-their-street.md`), whole;
+the entry is closed with it. It was asked for in the chat (inbox #2332 in pebbly-otter) and built
+at once, and the entry was filed from the same note while it was built. The player's words: "cars should
 always be parked alongside the travel direction. ie the ice cream trucks in the vertical example
 should be vetical, too. btw the ice cream truck looks good but has the same size issue". The size
 is the entries sandy-rabbit's and velvet-magpie's and is not touched here. A second instruction
@@ -65,6 +67,11 @@ screen. The delivery van's picture is 6px longer along the street than its 44px 
 van's 2px longer than its 48px disc; the riot van's is well inside its 88px disc. Across the street
 the pictures are narrower than the discs (34px against 44, 48 and 88). Changing a body is that
 entry's.
+
+**What the item left to the build.** Which rows park at the curb and the view each takes on a street
+running up: the five above, with the front, back and side views their siting's heading selects.
+Whether the body turns with the vehicle: it does not, as inbox #2335 in pebbly-otter asks, so the
+sidewalk beside each is what it was. The reversing lorry stays as it is, as the item says.
 
 **Considered and not done.** Keying the turn on `AT_THE_KERB` was rejected: the hard seals put
 `AT_THE_KERB` on rows that are no vehicle, the food cart is not one, and the riot van's lane is
