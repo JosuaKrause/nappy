@@ -1,4 +1,4 @@
-priority: next
+priority: now
 after: 2026-12-14-sandy-rabbit
 
 # golden-pelican — Real-size vehicles on footprint-sized streets, designed then built · filed 2026-12-14
@@ -20,4 +20,6 @@ after: 2026-12-14-sandy-rabbit
 1. [the-design-of-real-size-vehicles-and-the-streets.md](the-design-of-real-size-vehicles-and-the-streets.md).
 2. [real-size-vehicles-and-the-streets-in-the-game.md](real-size-vehicles-and-the-streets-in-the-game.md), after the first.
 
-**Proposed, not asked for:** the band `next`; one entry whose first item is the design and whose second is the build, which is itself a series of pull requests that each build one mechanism, in the order the design gives; that the fire truck, which is wider than the crowd's car, may reach over its lane a little (34 deep across, 2.6 wider than its lane on each side up); that the repair van's manhole goes behind the van on a street running up the screen, where it does not fit beside it; and that the vans at the curb on a street running across may stand a few pixels in from the curb, which the player's later words on blocking replace by the van's standing in the middle unless it already shuts the sidewalk at the curb. The plainer alternative to the plan Q is the road of one width everywhere, 96, which makes every street running across wider than it needs to be.
+**The band `now`** rests on the player's words "let's focus on the size first" and "judging the abduction or full argument (not only the animations) or anything right now needs the sizes to be fixed / correct" (inbox #2336 in amber-lemur): the sizes come before the other vehicle work.
+
+**Proposed, not asked for:** one entry whose first item is the design and whose second is the build, which is itself a series of pull requests that each build one mechanism, in the order the design gives; that the fire truck, which is wider than the crowd's car, may reach over its lane a little (34 deep across, 2.6 wider than its lane on each side up); that the repair van's manhole goes behind the van on a street running up the screen, where it does not fit beside it; and that the vans at the curb on a street running across may stand a few pixels in from the curb, which the player's later words on blocking replace by the van's standing in the middle unless it already shuts the sidewalk at the curb. The plainer alternative to the plan Q is the road of one width everywhere, 96, which makes every street running across wider than it needs to be.
