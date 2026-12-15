@@ -214,7 +214,7 @@ door, the stop's last condition `has_someone_to_take()`; he runs at one at no mo
 in its lane. **A man a vehicle lets out looks at the one he is after from his first frame**, her or the
 passer-by, and turns with them while his hand is up (`EventPursuit.face_the_one_he_is_after()`); and he is drawn
 whole from the frame he is put down to the frame he is in, never growing out of the vehicle or shrinking into it
-(the record snowy-koala).
+(inbox #2329 in pebbly-otter).
 
 ## A fixture can move, and a pacing route (`RouteSpec.pacing()`) is how
 

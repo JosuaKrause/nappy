@@ -10,7 +10,10 @@ extends RefCounted
 ## `EventBehaviours.compose()` for the `EventInstance` that is the man, and asks that event's own narrow view of
 ## itself for where he stands, his heading and his stride, so a fake figure would assert the fake. The man, his
 ## map and his mover are therefore real, over open ground; what is faked is the one thing that is not his:
-## the crowd (`PassersBy`, whose answers are this suite's own) and where she stands.
+## the crowd (`PassersBy`, whose answers are this suite's own) and where she stands. Where a test asks which
+## way he looks on the frame he is out, a real unmarked van puts him down (`_van_beside()`): the game puts a man
+## down only through the van's `EventInstance.let_out()`, which hands him the van he looks away from, and a fake
+## event would stand in for the one call that test is about.
 
 const STEP := 1.0 / 60.0
 

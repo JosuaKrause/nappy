@@ -2678,7 +2678,7 @@ var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 ## (`EventDef.its_man_warns_by_his_raised_hand_alone()`, the unmarked van's and the escape van's, a setting
 ## of its own and not the least gap's), he raises neither the mark over her head nor the doubled red caret
 ## through his raised-hand second (`WarningSpec.by_the_raised_hand_alone()`), so the man who comes for her and
-## the man who takes a passer-by look the same until the dangerous one charges. The raid's men keep the mark;
+## the man who takes a passer-by give the same warning, told apart only by the one each looks at. The raid's men keep the mark;
 ## the patrol car's man raises neither the mark nor the doubled red caret, since his catch is a stop and does not
 ## end the day (the mark goes up only for a thing that does): his warning is the car stopping to let him out and
 ## his raised hand, and the amber caret over him from the moment he is about to stop her.
