@@ -16,12 +16,15 @@ tests hold which picture he is drawn with. The frames are drawn under a virtual 
 card.
 
 **What it was made from.** Before: commit `41ffacc6032b56b089d8561c49d5e07c907b04d9` of `main`. After: commit `333e0cc9e06f96f48384d53e94097624e4036cda`, of
-`refs/pull/PULL_NUMBER/head`.
+`refs/pull/2381/head`, for every film but `shaken-off`, which was recorded again on commit
+`93baa5f39af0407f2c0c432a1daae8d725e5788e` of it (nothing that is drawn differs between the two).
 
 ## What is in the folder
 
 - `caught.webp`, `shaken-off.webp`, `boom.webp`, `van.webp`: before on the left, after on the right, the same moment of
-  the same run, at the size on screen and at the game's speed.
+  the same run, at the size on screen and at the game's speed. `shaken-off.webp` shows the near guard running after her,
+  giving up and leaving at the jog, and the far post's guard standing and then leaving at the jog too, both until they
+  are out of the picture.
 - `posted.png`: a guard on each side of a roadblock, across the screen and end-on, with a person behind his feet, to
   the left of him, and one in front, to the right.
 - `grip.png`: the man of the van with a passer-by in his grip, in all eight directions, on two frames of his stride.
@@ -66,17 +69,17 @@ atlas pages' sizes and load times, how long the ground took to compose and the f
 |---|---|---|
 | `caught` | 4242, 7 | she walks near a roadblock and stands; the guard on her side raises his hand, runs and has her |
 | `arm` | 4242, 7 | the same with `--invincible`, so that his reach can be seen; `caught.webp` and `arm.png` are cut from it |
-| `shaken-off` | 4242, 7 | she runs, he gives up and leaves at the jog, and the guard of the far post leaves too |
+| `shaken-off` | 4242, 7 | she runs, he gives up and leaves at the jog, and the guard of the far post leaves too; the camera is 120 px further south than in the other scenes, so that the far post's guard stays on the screen until he is gone |
 | `boom` | 11, 13 | she walks under a raised boom; the hut's guard raises his hand, and one steps out beside him and comes |
 | `van` | 1, 9 | the unmarked van's guard gets out, his hand raised, takes a passer-by and walks them to its door |
 
-The clips are cut from the two films by `ffmpeg`, as here for the chase; `caught` is `-ss 1.6 -t 2.9`, 440:490:340:230 at
+The clips are cut from the two films by `ffmpeg`, as here for the guard who is shaken off; `caught` is `-ss 1.6 -t 2.9`, 440:490:340:230 at
 quality 30, `boom` is `-ss 11.6 -t 3.36`, 760:420:180:80 at quality 22, and `van` is `-ss 2.5 -t 4.2`, 420:320:280:60 at
 quality 30:
 
 ```sh
-ffmpeg -ss 3.2 -t 4.0 -i before/shaken-off.mp4 -ss 3.2 -t 4.0 -i after/shaken-off.mp4 -filter_complex \
-  "[0:v]crop=480:600:340:120[a];[1:v]crop=480:600:340:120[b];[a]pad=iw+6:ih:0:0:white[c];[c][b]hstack,fps=12" \
+ffmpeg -ss 3.6 -t 3.6 -i before/shaken-off.mp4 -ss 3.6 -t 3.6 -i after/shaken-off.mp4 -filter_complex \
+  "[0:v]crop=400:720:300:0[a];[1:v]crop=400:720:300:0[b];[a]pad=iw+6:ih:0:0:white[c];[c][b]hstack,fps=12" \
   -c:v libwebp_anim -quality 22 -compression_level 6 -loop 0 shaken-off.webp
 ```
 
@@ -90,11 +93,12 @@ included (`EventFootprints.footprint_of()`), the policeman's and the robber's ru
 |---|---|
 | On open ground, for 48 directions he can come from | 0 to 29 px further out, half of them 16 or less; the same from 15 of the 48 |
 | The same in time, at his 130 px/s | 0 to 0.22 s |
-| On the streets of 6 seeds, the guardsman a torn poster sends (180 of them) | none is lost: 99 start where they did, 73 start 4 to 19 px further out, 2 start 4 and 17 px nearer |
-| The 6 others of the 180 | the ground where he stood is no longer far enough, so he comes another way: 4 from 49 to 138 px further out, 2 from 1055 and 1150 px further out |
+| On the streets of 6 seeds, the 180 torn posters of days 9 to 14 | 173 send a guardsman now, 175 did: 96 start where they did, 73 start 4 to 19 px further out, 4 come another way and start 49 to 138 px further out, 5 sent nobody before and send nobody now, and 2 sent one before and send nobody now (seed 5, tear 4, days 9 and 11) |
 
-A guardsman as far off as the last two is not new: 5 of the 180 started more than 900 px from her before and 7 do now
-(`tests/probes/poster_pursuer_starts.gd` with `SEEDS` at 6).
+None starts nearer, and the furthest anybody starts from her is 345 px before and 365 px now. A tear that finds no start out
+of her sight sends nobody and the pursuit marble is drawn all the same, the rule in `docs/EVENTS.md`; the two new ones
+are such tears. (`tests/probes/poster_pursuer_starts.gd` with `SEEDS` at 6,
+laid over the commit before the pull request and over its head; the probe skips a man who is already gone.)
 
 A roadblock's box takes in both its guards and their shadows, 11 px more above it and 7 px more below it than the drawn
 ones' box, so the roadblock that day 13's task puts up out of her sight is kept that much further from her view.
