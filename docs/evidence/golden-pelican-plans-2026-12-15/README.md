@@ -10,12 +10,17 @@ numbers the plans quote. The record of what was decided is under `docs/decisions
 outside the repository, or is worked out in the plan from constants named beside it. None is from a played day, a suite
 of the repository or a baked atlas, and a probe is a measurement, not a test. The probes did not change the repository.
 
-**Where.** The probes ran on scratch copies of main (an export with `git archive`), both planners' probes, at main
-`26f9d0cb7e5acc1b55827901db99b793e5d5b656`, and the plan was read against
-`674aeeb1d610c4a9e1a344e19c53f458214c94a0`. Each probe's own header or README says what it was run against and what it
-changed in its copy (the Opus planner's odd-width probe changes one constant, `odd-street-width.patch`, with its
-paths made relative to the repository). The scripts depend on the code of those revisions and are not expected to run
-on a later main.
+**Where.** The probes ran on scratch copies of main (an export with `git archive`): both planners' first probes at
+main `26f9d0cb7e5acc1b55827901db99b793e5d5b656`, the Opus planner's route-tree run for its critique at
+`0978a1d89b1d45d30ad6515702344961996d860e`, and the probe made for the review's corner finding at
+`94d9ef2d7968e6c1e66153aba1c58fa17831f52f`; the plan was read against `674aeeb1d610c4a9e1a344e19c53f458214c94a0`.
+`probes-fable/README.md`, `probes-opus/odd-street-width.md` and the header of each script say what it was run against
+and what it changed in its copy (the Opus planner's odd-width probe changes one constant, `odd-street-width.patch`,
+with its paths made relative to the repository). One output has no header of its own:
+`probes-opus/route-tree-odd-width.out.txt`, which section 5 of `critique-of-fable-by-opus.md` describes; its 638
+failures are 636 of the route tree's suite and 2 of the narrow target's. The route tree's 636 alone, with its three
+other suites passing, are in `probes-fable/route_tree_at_7.out.txt`, the file `plan.md` points at for the count. The
+scripts depend on the code of those revisions and are not expected to run on a later main.
 
 **How a probe is run.** `probes-fable/README.md` and `probes-opus/odd-street-width.md` give each command: export main
 to a scratch folder, copy the script under its `tests/`, and run `tools/test.sh <suite>` there; the `.py` probes run
@@ -32,11 +37,12 @@ with `python3 -I`. The `.out.txt` and `.out.md` files are what each printed, kep
 | `discussion/r1-fable.md`, `discussion/r1-opus.md` | Round 1: each planner's answer to the critique of their plan, point by point. |
 | `plan-draft.md` | The joint plan as the Fable planner drafted it after round 1, for the Opus planner to answer. |
 | `discussion/r2-opus.md` | Round 2: the Opus planner's answer to the draft. Where it says `plan.md` it means `plan-draft.md`. |
-| `joint-plan.md` | The signed plan as it was signed, "Still disagreed" empty. The queue's copy, `docs/todo/2026-12-14-golden-pelican/plan.md`, has the same decisions with its paths pointing here. |
+| `joint-plan.md` | The signed plan, "Still disagreed" empty, with the fixes of its pull request's review (the shift out of a junction box, the backing truck's question, the turn's least radius, the road's rounding, the repair van's work site, the wreck) and the note on the city's new scale. It is the queue's copy, `docs/todo/2026-12-14-golden-pelican/plan.md`, with its paths relative to this folder. |
 | `probes-fable/` | The Fable planner's probes: `bodies_today.gd` (every catalogue row's body and gaps today), `across_224.gd`, `numbers.py` (footprints, the road, the horn, the map), `route_tree_at_7.out.txt` and `doors_at_7.out.txt`, with what each printed and its README. |
 | `probes-opus/` | The Opus planner's probes: `lane_rules_d1.py` (the lane rules on the fixture), `sidewalk_gaps.py` (the gap beside each blocking object), and the odd street width probe (`odd-street-width.md`, `odd-street-width.patch`, `route-tree-odd-width.out.txt`), with what each printed. |
+| `probes-review/` | The probe made for the review's corner finding, by the fixer of the review, not a planner: `corner_shift.gd` (over six seeds and fourteen days, every parked vehicle standing within its real-size half-length of a junction box, its shift out of the box along its sidewalk, and which spacing lines of the day's placement that shift would move), and `corner_shift.out.txt`, its `CS` lines. |
 
 **Left out.** The planners' task text, which names folders of the machine it was written on. Every file was read before
 it was committed, and no path of that machine, user name or session identifier remains in it.
 
-**Footprint.** 26 files.
+**Footprint.** 28 files.

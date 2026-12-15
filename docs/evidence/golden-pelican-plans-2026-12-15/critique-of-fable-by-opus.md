@@ -228,7 +228,7 @@ there and put the measurement before the player, the pull request waiting, rathe
 
 ## 5. The probe
 
-A copy of main at 0978a1d89 under /tmp (git archive, outside the repository) with `STREET_WIDTH` 7 on both axes, the
+A copy of main at 0978a1d89 (git archive, outside the repository) with `STREET_WIDTH` 7 on both axes, the
 same change plan-opus.md's probe made, running the route suites that probe did not:
 `tools/test.sh test_route_tree test_calm_edge test_route_lines test_resistance_reach_narrow`.
 

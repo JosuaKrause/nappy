@@ -1,6 +1,6 @@
 # Real-size vehicles and the streets they need, in the game
 
-**The plan:** [plan.md](plan.md), signed by two planners, gives the pull requests A to K in section 8 and what each builds; the build follows them in that order.
+**The plan:** [plan.md](plan.md), signed by two planners, gives the pull requests A to K in section 8 and what each builds; the build follows them in that order. The player has since decided that the whole city is drawn bigger around real-size people and vehicles, modelled in Blender: "option 1 -- the shops were also always too small. let's redraw everything there to fit -- and by redraw I mean model in blender. that way we can do the shops properly and get the correct water tower shadows etc etc" (inbox #2348). So the plan's widths in px and its steps G to K are to be redone at the city's new scale by the design of that scale; what does not depend on the scale stands, A to F (the street layout as one object, odd widths, route cells as bands, lanes, what spans a street by band, the horn from the nose).
 
 **What the player gets:** every vehicle of the game at its real size beside people, standing on its footprint, on streets whose road is two cars and the yellow line (64 across the screen, 96 up) and whose sidewalk is 64, and objects that block a sidewalk blocking all of it: a van in the middle of the sidewalk, unless at the curb it already leaves her no gap. A person fits into the vehicle where it is drawn, and the stroller still has her way where the game leaves it.
 
@@ -8,6 +8,6 @@
 
 **The player's words it rests on:** "we can do true sized cars" · "so for a van to block the sidewalk it will need to block the whole sidewalk" · "one thing is if it's blocking it should actually block. place the objects on the sidewalk in a way that the player can't pass" · "judging the abduction or full argument (not only the animations) or anything right now needs the sizes to be fixed / correct" (inbox #2336 in amber-lemur).
 
-**What stays:** where things are placed and which paths they block, every day's winnability and the routes' redundancy.
+**What stays:** which tiles things are placed on and which paths they block, every day's winnability and the routes' redundancy. Where a body stands on its tile changes: across the sidewalk by the curb-or-middle rule, and along it out of a junction box for a parked vehicle beside one, with the placement fingerprints holding that every choice stays the same (the plan's 4.2).
 
 **What is judged:** the streets of a day played at the new sizes, the stroller at each vehicle at the curb, and the vehicle scenes that waited for it. How far noise reaches against the wider roads is settled once the sizes are in.
