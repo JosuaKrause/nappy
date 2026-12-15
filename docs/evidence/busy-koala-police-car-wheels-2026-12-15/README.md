@@ -33,9 +33,9 @@ Footprint: 12 files, 2.2 MB.
 
 - **The bodies and the wheels are the trial's**: the trial's `wheels.py`, run again, gives all 28 pictures byte for byte as a run
   kept from the trial.
-- **Only the arches and the wheels changed.** Compared pixel by pixel with the pictures before, every difference of a body is at a
+- **Only the arches and the wheels changed.** Compared pixel by pixel with the pictures before, what differs on a body is at a
   near wheel's arch (along the flanks, from the front and from behind), or where a far arch rose over the hood's or the trunk's edge and no
-  longer does. The same script with the arches left open gives the bodies before again, but for one pixel in four of the eight, 21 of 255 apart at most.
+  longer does, but for a few faint pixels that are not the arch's: the same script with the arches left open gives the bodies before again but for one to four pixels in five of the eight, 21 of 255 apart at most.
 - **The shadows are the closed car's.** `police_shadows.py --open` gives the eight shadows before byte for byte.
 
 ## What was measured

@@ -424,8 +424,9 @@ family with no SVG, rendered by the same camera in the same line and colors.
 **The next vehicle of the events comes in through the same door.** `EventPictures.modelled_vehicle()`
 answers a look's `ModelledVehicle`: the name of its pictures, the wheels' rolling ones included, its
 empty rows, its shadow's ground point and its size. The drawing, the badge, the bob, the measurements and the shadow all ask that one object,
-and `tests/test_modelled_vehicle.gd` and `tests/test_event_vehicle_wheels.gd` hold every row that has
-one to the same rules, so a vehicle adds its pictures, its lines in `assets/atlases/membership.json` and in `shadows.json`, one entry there, and
+and `tests/test_modelled_vehicle.gd` holds every row that has one to the same rules, and
+`tests/test_event_vehicle_wheels.gd` the rolling of those that are cars that drive (`EventDef.drives()`),
+so a vehicle adds its pictures, its lines in `assets/atlases/membership.json` and in `shadows.json`, one entry there, and
 takes its drawings out of the tables.
 
 The model's script, its settings and its measurements are in the

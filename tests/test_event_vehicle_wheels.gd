@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 	for def in rows:
 		for sector in 8:
 			_test_it_is_drawn_again_once_a_step(t, def, sector)
+		_test_a_slow_frame_draws_the_wheels_that_moved_on_under_a_level_bob(t, def)
 		await _test_the_wheels_it_shows_step_as_it_drives_and_stand_as_it_stands(t, def)
 
 ## Each row of the catalogue that drives and whose look is drawn from a model.
@@ -86,6 +87,32 @@ func _test_it_is_drawn_again_once_a_step(t: TestRunner, def: EventDef, sector: i
 		standing += 1 if look.redraw_if_the_picture_changed() else 0
 	t.check(standing == 0, "%s is not drawn again while it stands (%d)" % [way, standing])
 	event.free()
+
+## A slow frame holds several ticks, and the look is asked once, after the last of them. The bob can
+## be as high then as it was drawn, on the other side of its top or back down because the car has
+## stopped, while the wheels have rolled on: the drawing is asked for all the same, or they would
+## show the wrong picture, for as long as it stands where it has stopped.
+func _test_a_slow_frame_draws_the_wheels_that_moved_on_under_a_level_bob(t: TestRunner,
+		def: EventDef) -> void:
+	for stops: bool in [false, true]:
+		var event := _on_the_road(def, 0)
+		var look := event.look_for(def)
+		# Short of the top of the bob, or on its first stretch, where the body is down on its wheels.
+		event.travelled = RollingWheels.STEP * (0.5 if stops else 3.5)
+		event.striding = true
+		look.redraw_if_the_picture_changed()
+		var drawn := look.current_bob()
+		var to := RollingWheels.STEP * (1.5 if stops else 5.5)
+		while event.path_travelled() < to:
+			_drive(event)
+		if stops:
+			_stand(event)
+		var what := "'%s' in a slow frame that ends %s" \
+				% [def.id(), "as it stands" if stops else "past the top of its bob"]
+		t.check(is_equal_approx(look.current_bob(), drawn), "%s is as high as it was drawn (%.2f, %.2f)"
+				% [what, drawn, look.current_bob()])
+		t.check(look.redraw_if_the_picture_changed(), "%s is drawn again for its wheels" % what)
+		event.free()
 
 ## What it draws, over real frames: heading east the wheels show the next of their pictures at each
 ## drawing and never another, the body rises and comes down over them, and standing it shows the
