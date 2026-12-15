@@ -1,9 +1,9 @@
 extends RefCounted
-## Somebody drawn from a model (`ModelledFigure`), asked of each there is, the policeman and the robber: that
-## every picture of him and its shadow are baked, that he has one for each way he can face, or the eastern one
-## mirrored for the west where he is the same from both sides, that a gait's picture is the ground he has
-## covered and a pose that is none has one, and that his shadow is his own for every way, of the step drawn,
-## begins at his feet and falls to the south-west. Who decides the pose is each owner's own suite
+## Somebody drawn from a model (`ModelledFigure`), asked of each there is, the policeman, the robber and the
+## guard: that every picture of him and its shadow are baked, that he has one for each way he can face, or the
+## eastern one mirrored for the west where he is the same from both sides, that a gait's picture is the ground
+## he has covered and a pose that is none has one, and that his shadow is his own for every way, of the step
+## drawn, begins at his feet and falls to the south-west. Who decides the pose is each owner's own suite
 ## (`tests/test_pursuer_look.gd`, `tests/test_event_views.gd`, `tests/test_cordon_officer.gd`).
 
 const BakedRegions := preload("res://tests/baked_regions.gd")
@@ -11,7 +11,7 @@ const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 
 ## More ground than two cycles of any gait, in px.
-const GROUND := 200
+const GROUND := 250
 ## Further than a standing man's foot reaches from the point between his feet, in px.
 const FOOT_REACH := 6.0
 ## The eastern way each western one is the mirror of, by `GroundShadow.WAYS`' order.
@@ -42,6 +42,8 @@ class Man:
 func _men() -> Array[Man]:
 	var stands: Array[ModelledFigure.Pose] = [ModelledFigure.Pose.STANDING, ModelledFigure.Pose.ALERT,
 			ModelledFigure.Pose.LUNGING]
+	var guards_gaits: Array[ModelledFigure.Pose] = [ModelledFigure.Pose.WALKING, ModelledFigure.Pose.JOGGING,
+			ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.HOLDING]
 	return [
 		Man.new("policeman", ModelledFigure.policeman(), [ModelledFigure.Pose.WALKING,
 				ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.HOLDING], stands, []),
@@ -49,6 +51,7 @@ func _men() -> Array[Man]:
 				ModelledFigure.Pose.WALKING, ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.FLEEING], stands,
 				[ModelledFigure.Pose.STANDING, ModelledFigure.Pose.ALERT, ModelledFigure.Pose.LUNGING,
 				ModelledFigure.Pose.CREEPING, ModelledFigure.Pose.WALKING, ModelledFigure.Pose.RUNNING]),
+		Man.new("guard", ModelledFigure.guard(), guards_gaits, stands, stands + guards_gaits),
 	]
 
 func run(t: TestRunner) -> void:
