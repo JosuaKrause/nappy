@@ -1,7 +1,7 @@
 # A café's tables never stand inside a seal's van, fence or stall (gentle-squirrel)
 
 Base commit (before): `88790397b8050b277b85aef6d4e6844d11b53245`, main as the branch was cut. After: the
-branch's code commit `69710d5ac0eb70a34c1901161e729fd139e3c502` (its pull request's head, `refs/pull/<number>/head`, keeps it once the branch is gone). The
+branch's code commit `69710d5ac0eb70a34c1901161e729fd139e3c502` (`refs/pull/2354/head` keeps it once the branch is gone). The
 record is `tools/decisions.sh gentle-squirrel`.
 
 **The claim.** A row the day draws is no longer put down on the ground of a seal's body or the region
