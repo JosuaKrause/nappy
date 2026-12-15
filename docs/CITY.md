@@ -1259,8 +1259,8 @@ level of junctions.
 
 ### A route's cell is one band of the lattice
 
-**Everything that searches for a way walks cells, and a cell is one band of the street lattice each
-way** (`RouteCells`, which a map makes from its `StreetLattice` and hands out as
+**The day's route tree, the escape's two chains and the floods of `ReachabilityGrid` walk cells, and a cell is one band of
+the street lattice each way** (`RouteCells`, which a map makes from its `StreetLattice` and hands out as
 `CityMap.route_cells()`): a whole sidewalk, a whole road, or two tiles of a block. On the game's
 streets every cell is two tiles square. A street with a road of three tiles has that road in one
 cell, three wide between its sidewalks of two, and a block with an odd side has one cell of three at
@@ -1268,12 +1268,12 @@ its far end.
 
 Two things the search rests on follow from it, whatever the widths of the two directions' streets:
 **no cell straddles a sidewalk and a road, or a street and a block**, so a cell answers for every one
-of its tiles which street it is on; and **a junction's box is three by three cells**. An alley is as
+of its tiles which street it is on, though not whether each can be walked; and **a junction's box is three by three cells**. An alley is as
 wide as a cell of a block and its offset is rolled in cells, so it is one cell wide too.
 
 `ReachabilityGrid` is the tiles contracted into those cells: one node for each group of a cell's
-walkable tiles that hang together side by side, so a wall one tile thick through a cell leaves two
-nodes and is never walked through.
+walkable tiles that hang together side by side. Open tiles of one cell with a wall between them, or that
+touch only at a corner, are two nodes, and a route never steps from one to the other inside the cell.
 
 ### The graph the corridor grows on is smaller than the city
 

@@ -27,8 +27,7 @@ offered it no tile near a box; the hard seal's wreck row (5.2); the repair van's
 on the sidewalk (5.2, the player's later word); the turn's least radius taken from the lattice
 (3.4); the note on the city's new scale above; and that the truck backing into a building stands
 only on streets running up the screen (4.2, 5.2 and 11), found by a later review; and that an
-alley starts on the boundary of a route cell and not on an even tile of the map, with C built
-before B (3.2, 8), since the signed rule was for cells counted from the map's corner and 3.2 does
+alley starts on the boundary of a route cell and not on an even tile of the map (3.2), since the signed rule was for cells counted from the map's corner and 3.2 does
 away with those. The plan as both
 planners signed it is
 `docs/evidence/golden-pelican-plans-2026-12-15/joint-plan.md`.
@@ -392,7 +391,7 @@ A was the lattice as one object (section 3.1) and whose C the route search's cel
 
 | | Mechanism | She sees after it | Stays at today's size | Meets |
 |---|---|---|---|---|
-| B | **The generator on an odd lattice.** The alley's tile, the footing's place | nothing | everything | none |
+| B | **The generator on an odd lattice.** The footing's place | nothing | everything | none |
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
@@ -554,7 +553,9 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
 - The traffic's stopped share at real size, and the noise floor on streets of 7 (after D, and H).
 - Whether a seed's lots are the same after the flip (`tests/probes/no_one_tile_buildings.gd`).
 - Whether a route's tree leans toward the wider edges on a road of three: the growth draws its next step among the pairs of
-  touching tiles, so a step over an edge of three tiles is drawn 3 to 2 against one of two. G counts it before the streets change.
+  touching tiles, so a step over an edge of three tiles is drawn 3 to 2 against one of two. The road between two junctions is out of the growth's
+  graph, so that is left up and down the middle of a junction's box and on paved precincts, and by arithmetic it moves the
+  chance of leaving a box by a given arm by half a point in a hundred. G counts it before the streets change.
 - **The largest risk** is D: the crowd's code names a lane by a tile offset throughout `LaneMover`
   and `CarStrategy`. It is briefed with `references/lanes-and-junctions.md` and
   `references/turns.md` read whole, and reviewed against the count of overlapping cars the record
@@ -562,13 +563,13 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
 
 ## 14. What a run on the wider street showed
 
-Measured while the lattice was built (the pull request #2377). The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what that pull request touched, until the time was up. 120 pass. The 50 that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
+Measured while the lattice was built (the pull request #2377). The rows of `test_generator`, `test_tutorial_route`, `test_seals`, `test_events_scheduler` and `test_events_placement` are from a run on the route search's cells as bands (#2386), where `test_route_tree` passes. The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what that pull request touched, until the time was up. 120 passed. Those that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
 
 | Suite | Why it fails on three tiles | Step |
 |---|---|---|
-| `test_generator` | alleys start on an odd tile; a square 23 tiles wide has no middle for a footing of two | B |
-| `test_tutorial_route` | failed with route cells of two tiles counted from the map's corner; not run again since a cell is a band | G runs it |
-| `test_seals` | the last cell of a route lay half under a seal's body, with cells of two tiles counted from the map's corner (not run again since a cell is a band); on day 2, in the cities of seeds 71808, 71899 and 71990, a seal stands on the tutorial walk: no way along it was found on cells that no longer fit its streets, so the tree does not grow the walk's own branch, and streets of the walk that no route runs along are sealed (not run again either); the one-tree street's tree is at a written tile (G); one route's junction closed by a man shouting, not traced | G |
+| `test_generator` | a square 23 tiles wide has no middle for a footing of two | B |
+| `test_tutorial_route` | a tile written for a street of six: on seven it is the road and not the park-side sidewalk | G |
+| `test_seals` | the one-tree street's tree is at a written tile | G |
 | `test_turns` | from a street running across, the turn over the far lane comes out as a turn round: the car drives back the way it came | D |
 | `test_way_on` | box edges written for a street of six (G); a car swerves round a body by one tile, which is the middle tile of three and not the other lane, and a closure over the two lanes leaves that tile open (D) | D, G |
 | `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | E |
@@ -583,8 +584,8 @@ Measured while the lattice was built (the pull request #2377). The streets runni
 | `test_resistance_reach_narrow` | its two alleys are picked to lie far from every mast, and on the wider map a mast falls 389 px from one | G |
 | `test_city_buildings` | the seeds whose roofs and walls it names make other cities | G |
 | `test_event_manager_units` | no unit of three rows far from her door on the one day it draws: the seed makes another city | G |
-| `test_events_scheduler` | the scar stands where no route runs: the route to the clean park takes another street in its one drawn city | G, run again on cells that are bands |
-| `test_events_placement` | a junction at the end of a street whose route leaves before it: the suite asks every junction the tree names, the game keeps only those a route cell stands in | G, run again on cells that are bands |
+| `test_events_scheduler` | the park she used yesterday is spoiled on 7 of 13 days, where the suite asks for 9; why is not traced | not traced |
+| `test_events_placement` | a junction at the end of a street whose route leaves before it: the suite asks every junction the tree names, the game keeps only those a route cell stands in (day 14, the junctions (4, 9) and (1, 6)) | G |
 | `test_route_rig` | the walk of a pinned seed is another walk (G); that "calm" answers the nearest tile, 66 steps against 48, not traced | G |
 | `test_day13_guard` | a roadblock's reach is 16 px longer, so the ring its guard may stand in past the view the case sets is 93 px deep and not 109; why no place in it passes is not traced | not traced |
 | `test_crowd_closures_c` | 2 cars come in by the axis it watches, it wants more than 5 | not traced |
