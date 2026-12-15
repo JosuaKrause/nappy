@@ -88,6 +88,9 @@ func run(t: TestRunner) -> void:
 	_test_a_tag_pastes_and_tears_nothing(t)
 	await _test_a_crew_pastes_over_a_tag_until_the_next_dawn(t)
 	await _test_a_torn_sprayed_sheet_draws_its_marble_and_shows_the_tag(t)
+	_test_the_dawn_leaves_the_wall_places_bare_and_moves_no_other_sheet(t)
+	_test_a_dawn_pastes_over_a_sheet_on_a_wall_place(t)
+	await _test_a_crew_pastes_a_wall_place_like_any_cell(t)
 
 # ----------------------------------------------------------------- the rig ---
 
@@ -656,14 +659,15 @@ class _DrawnWalls extends RefCounted:
 		return held
 
 	## Hands the walls the run's tags at `tasks` done, from every cell they say a tag may stand on,
-	## as the city's builder does, counted.
-	func wear_tags(tasks: int) -> void:
+	## as the city's builder does, counted. Returns what it handed.
+	func wear_tags(tasks: int) -> Graffiti:
 		var resistance := ResistanceRunState.new()
 		resistance.set_progress(tasks)
 		var graffiti := Graffiti.new(GraffitiPlaces.of(walls.cells_for_tags(), Vector2i.ZERO,
 				run.run_rng("graffiti")), resistance)
 		graffiti.count_the_tasks()
 		walls.wear(graffiti)
+		return graffiti
 
 	## How many tags the fronts were last handed, over and beneath.
 	func tags_handed() -> int:
@@ -1258,10 +1262,11 @@ func _test_a_tag_keeps_clear_of_a_wall_end_and_of_alley_ground(t: TestRunner) ->
 	drawn.release()
 
 ## **A tag pastes nothing and tears nothing**: over every dawn from the first poster day to the last,
-## the walls hold the same sheets with eight tasks' tags worn as with none, the tags handed to the
-## fronts all the while.
+## the walls hold the same sheets with eight tasks' tags worn as with none (the wall places kept bare
+## in both), the tags handed to the fronts all the while.
 func _test_a_tag_pastes_and_tears_nothing(t: TestRunner) -> void:
 	var bare := _DrawnWalls.new(1)
+	bare.wear_tags(0)
 	var sprayed := _DrawnWalls.new(1)
 	sprayed.wear_tags(8)
 	var differ: Array[int] = []
@@ -1365,4 +1370,104 @@ func _test_a_torn_sprayed_sheet_draws_its_marble_and_shows_the_tag(t: TestRunner
 	t.check(sprayed.count(true) == 1 and sprayed == bare and sprayed_tears == bare_tears,
 			"the sprayed sheets draw the marbles and tears the bare ones do (%s, %s)" % [sprayed, bare])
 	EventBus.poster_pursuit_sent.disconnect(_count_a_pursuit)
+	_close()
+
+# --------------------------------------------------------- the wall places ---
+
+## Hands `drawn`'s walls the run's tags at `tasks` done, from every cell they say a tag may stand
+## on as the city's builder does, and returns the cells the dawn keeps free of a first sheet
+## (`Graffiti.keeps_bare()`), sorted.
+static func _keep_the_wall_places(drawn: _DrawnWalls, tasks: int) -> Array[Vector2i]:
+	var graffiti := drawn.wear_tags(tasks)
+	var kept: Array[Vector2i] = []
+	for tile in drawn.walls.cells_for_tags():
+		if graffiti.keeps_bare(tile):
+			kept.append(tile)
+	kept.sort()
+	return kept
+
+## **The dawn never hangs the first sheet on a wall place, and no other cell's sheet moves**: over
+## every dawn from the first poster day to the last, with no crew, a kept cell holds no sheet at
+## no task and at eight, and every other cell holds the very sheet it holds with no places kept (the
+## kept cell's own rolls are still taken, so no later cell is pasted from a moved stream).
+func _test_the_dawn_leaves_the_wall_places_bare_and_moves_no_other_sheet(t: TestRunner) -> void:
+	var plain := _DrawnWalls.new(1)
+	var at_none := _DrawnWalls.new(1)
+	var at_eight := _DrawnWalls.new(1)
+	var kept := _keep_the_wall_places(at_none, 0)
+	var kept_at_eight := _keep_the_wall_places(at_eight, 8)
+	t.check(kept.size() >= 2 and kept == kept_at_eight,
+			"the same cells are kept at no task and at eight (%d, %d)" % [kept.size(), kept_at_eight.size()])
+	var hung := 0
+	var held: Array[String] = []
+	var moved: Array[String] = []
+	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		plain.dawn(day)
+		at_none.dawn(day)
+		at_eight.dawn(day)
+		var wanted: Dictionary = plain.run.posters().cells().duplicate()
+		for tile in kept:
+			hung += 1 if wanted.has(tile) else 0
+			wanted.erase(tile)
+		for drawn: _DrawnWalls in [at_none, at_eight]:
+			var now: Dictionary = drawn.run.posters().cells()
+			if kept.any(func(tile: Vector2i) -> bool: return now.has(tile)):
+				held.append("day %d" % day)
+			if now != wanted:
+				moved.append("day %d" % day)
+	t.check(hung > 0, "with no place kept the dawns do hang sheets on those cells (%d)" % hung)
+	t.check(held.is_empty(), "no kept cell holds a sheet after a dawn (%s)" % [held])
+	t.check(moved.is_empty(), "every other cell holds the sheet it holds with no place kept (%s)" % [moved])
+	plain.release()
+	at_none.release()
+	at_eight.release()
+
+## **A sheet already on a wall place is pasted over by a dawn like any cell's**: the rule keeps the
+## first sheet off the cell and nothing more, so a sheet a crew hung there is covered, torn or
+## whole, by a later working of its wall.
+func _test_a_dawn_pastes_over_a_sheet_on_a_wall_place(t: TestRunner) -> void:
+	var drawn := _DrawnWalls.new(1)
+	var kept := _keep_the_wall_places(drawn, 0)
+	for tile in kept:
+		drawn.run.posters().paste(tile, PosterArt.Kind.LEADER, false, 1)
+	var first: Dictionary = {}
+	for tile in kept:
+		first[tile] = drawn.run.posters().sheet_at(tile).duplicate()
+	var covered := 0
+	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		drawn.dawn(day)
+	for tile in kept:
+		covered += 0 if drawn.run.posters().sheet_at(tile) == first[tile] else 1
+	t.check(kept.size() >= 2 and covered > 0,
+			"a dawn pasted over a sheet a crew hung on a wall place (%d of %d)" % [covered, kept.size()])
+	drawn.release()
+
+## **A poster crew hangs a sheet on a wall place like on any cell**: in the opened city, which holds
+## no sheet at all (`_open()` marks every dawn pasted, so no dawn has run), a crew stood at a wall
+## place of the city's list pastes it. That the dawn leaves the wall places free is the drawn walls'
+## check above and the builder's (`tests/test_simulation_builder.gd`), not this one's.
+func _test_a_crew_pastes_a_wall_place_like_any_cell(t: TestRunner) -> void:
+	await _open(t, SEEDS[0])
+	var resistance := ResistanceRunState.new()
+	var graffiti := Graffiti.new(GraffitiPlaces.of(_walls.cells_for_tags(), _map.home_tile(),
+			_run.run_rng("graffiti")), resistance)
+	var kept: Array[Vector2i] = []
+	for tile in _walls.cells_for_tags():
+		if graffiti.keeps_bare(tile) and not _run.posters().has_sheet(tile):
+			kept.append(tile)
+	kept.sort()
+	t.check(not kept.is_empty(), "the opened city has wall places among its cells (%d)" % kept.size())
+	if kept.is_empty():
+		_close()
+		return
+	var tile: Vector2i = kept[0]
+	_walls.dress_for(DAY, DaySpec.for_day(DAY))
+	var at := _map.tile_to_world(tile)
+	RunCity.events(_city).use_controls(null)
+	var crew := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("poster_crew"), at)
+	_her.teleport_to(at + Vector2(0.0, 3.0 * Tuning.TILE_SIZE))
+	var pasted := await _wait_until(t, func() -> bool: return _run.posters().has_sheet(tile),
+			PosterWalls.FIRST_PASTE_AFTER + 1.0)
+	RunCity.events(_city).retire(crew)
+	t.check(pasted, "the crew hung a sheet on the wall place")
 	_close()
