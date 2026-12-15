@@ -1,0 +1,16 @@
+priority: now
+
+# azure-elk — The timings and the noise scale with the city · filed 2026-12-14
+
+**The player's words** (the playtest file is `docs/playtests/2026-12-14-sunny-dolphin.md`). Direct quote: "well timings and noise etc need to be scaled, too" (inbox #2361 in sunny-dolphin).
+
+**Read as:** when the city is drawn bigger around the people, the timings and the reach of noise grow with it, so that play keeps its proportions. "etc" takes in the other numbers the city's size sets. (The assistant's reading, not the player's words.)
+
+**Context.** The words answer the report that some first-day timings break on blocks 12 tiles long, the example being that crossing a calm area would fill her calm meter in a single walk. The bigger city is the entry sandy-penguin (the city drawn and modelled at people's scale), whose design lists the numbers and their factors; this entry holds the player's words on them and closes with the pull request that scales the last of them. There is no `after:` line, since it is built with that entry and not behind it.
+
+**Items.**
+1. [every-number-the-citys-size-sets.md](every-number-the-citys-size-sets.md).
+
+**The band `now`** is the filer's proposal: it is part of the work of sandy-penguin, which is `now`.
+
+**Proposed, not asked for:** that each number is named in the design with its factor, and that a number tied to the size of a person or of a vehicle, and not to the city's, keeps its value and the design says so. The plainer alternative is one factor on every timing and every reach. A noise whose reach the design would leave as it is goes to the player as a question first, since their words name noise.

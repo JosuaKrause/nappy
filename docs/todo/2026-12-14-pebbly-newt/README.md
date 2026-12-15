@@ -1,0 +1,20 @@
+priority: next
+after: 2026-12-14-sandy-penguin
+
+# pebbly-newt — The intro rests, then moves the camera slower · filed 2026-12-14
+
+**The player's words** (the playtest file is `docs/playtests/2026-12-14-woolly-elk.md`). Direct quote: "one note on the intro. after the fade in take a brief pause before moving the camera. and move the camera a little bit slower so the player has the chance to absorb what they're seeing" (inbox #2355 in woolly-elk). Of when the tutorial's updates come, direct quote: "yes, tutorial updates come after city scale" (inbox #2356 in woolly-elk).
+
+**Read as:**
+- The intro is the opening shot: the camera rests on the park, then travels back to her. After the picture has faded in, the camera does not move at once but waits a brief moment, and then it moves a little slower than it does.
+- The player's reason is that the player can take in what they see.
+(The assistant's reading, not the player's words.)
+
+**Context.** Today `REST_SECONDS` is 1.0 and `TRAVEL_SECONDS` is 5.0 in `src/day/opening_shot.gd`: the seconds the camera rests on the park and the seconds the whole way back takes. The rest counts from the shot's start, and the fade in belongs to what wraps the shot (the class's own doc says so). The entry follows the city's scale because the player's "yes, tutorial updates come after city scale" (inbox #2356 in woolly-elk) puts the intro and the tutorial after it.
+
+**Items.**
+1. [a-pause-after-the-fade-and-a-slower-camera.md](a-pause-after-the-fade-and-a-slower-camera.md).
+
+**The band `next`** is the filer's proposal, after the city's scale. That the intro waits for the city's scale too is the filer's reading of "tutorial updates" as covering the intro, open to the player's overturn.
+
+**Proposed, not asked for:** a rest of 2 seconds after the fade in ends, and a travel of 7 seconds, the orchestrator's pick, open to the player's overturn; the player named neither. The plainer alternative is to change only the rest.

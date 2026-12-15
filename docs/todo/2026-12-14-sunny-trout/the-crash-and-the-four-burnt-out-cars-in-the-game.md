@@ -10,7 +10,7 @@
 - The seal that lays the wrecks hands each wreck its place in the row, since the game's own pick by tile would often put two alike side by side.
 - The crash's changing steam and both long shadows.
 - That the crash and the wrecks keep the ground they shut: what a thing blocks is taken from its model (the entry velvet-magpie), and nothing here opens or closes a path.
-- That the drivers are people drawn by hand beside modelled cars; their size is the entry sandy-rabbit's question.
+- That the drivers are people drawn by hand beside modelled cars; their size follows the true size of the vehicles (the entry golden-pelican).
 
 **What stays:** which streets the crash and the wrecks shut, and their silence.
 

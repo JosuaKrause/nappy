@@ -1,0 +1,65 @@
+{
+ "car": {
+  "front": 23.3,
+  "rear": 23.3,
+  "left": 12.3,
+  "right": 12.3,
+  "width with all that stands out": 24.6,
+  "roof": 18.2,
+  "height": 18.2
+ },
+ "police_car": {
+  "front": 21.8,
+  "rear": 21.8,
+  "left": 12.3,
+  "right": 12.3,
+  "width with all that stands out": 24.6,
+  "roof": 18.2,
+  "height": 21.0
+ },
+ "delivery_van": {
+  "front": 22.6,
+  "rear": 22.6,
+  "left": 13.2,
+  "right": 13.2,
+  "width with all that stands out": 28.4,
+  "roof": 24.0,
+  "height": 24.1
+ },
+ "delivery_truck": {
+  "front": 22.6,
+  "rear": 22.6,
+  "left": 13.2,
+  "right": 13.2,
+  "width with all that stands out": 28.4,
+  "roof": 34.0,
+  "height": 36.0
+ },
+ "fire_truck": {
+  "front": 29.2,
+  "rear": 29.4,
+  "left": 14.0,
+  "right": 14.0,
+  "width with all that stands out": 30.6,
+  "roof": 26.0,
+  "height": 34.5
+ },
+ "ice_cream_van": {
+  "front": 22.5,
+  "rear": 22.3,
+  "left": 13.0,
+  "right": 13.0,
+  "width with all that stands out": 29.6,
+  "roof": 27.4,
+  "height": 46.5
+ },
+ "repair_van": {
+  "front": 23.3,
+  "rear": 23.7,
+  "left": 21.3,
+  "right": 21.5,
+  "width with all that stands out": 42.9,
+  "roof": 24.0,
+  "height": 28.5
+ }
+}
