@@ -21,5 +21,16 @@
    26
   ],
   "pictures": 8
+ },
+ "police_car": {
+  "canvas": [
+   47,
+   33
+  ],
+  "anchor": [
+   26,
+   25
+  ],
+  "pictures": 8
  }
 }
