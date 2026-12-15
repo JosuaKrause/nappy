@@ -1070,9 +1070,10 @@ hitbox"; leafy-puffin, inbox #648, offered "solid in every state, lethal only in
 driving": "yes to the police car hitbox".)* `police_patrol` and every copy of it — the return's
 down the road, the raid's pacing at her door, the investigating one at heat — carry
 `VehicleSpec`, as the fire engine and the unmarked van do (below), which makes them the only bodies that move.
-**The body is the car's drawn ground contact**: its `shape`, a capsule 42px long (the side view's
-body, bumper to bumper) and 24px wide (the end views', flank to flank), centred on the node and laid along the car's heading,
-turning as it turns (`EventInstance.solid_axis()`). The same shape is its shadow, and its picture
+**The body is the car's drawn ground contact**: its `shape`, a capsule 42px long (bumper to bumper)
+and 24px wide (flank to flank; its tires stand a pixel outside it), centred on the node and laid along the car's heading,
+turning as it turns (`EventInstance.solid_axis()`). Its picture and its long shadow
+([GRAPHICS.md](GRAPHICS.md), "The modelled police car") are laid by the same shape: the picture
 is drawn over it — the bottom of each view on the body's southern edge, the crowd car's own
 registration (`EventLook.body_anchor()`) — so where she is stopped is where the car is
 drawn. She walks round it whether it drives or stands.
@@ -3680,7 +3681,9 @@ Three rules underneath the table, in the order they matter:
    **A vehicle needs more than one picture the moment it can face more than one way.** One
    side-on sprite mirrored east and west shows a patrol car heading north its own flank, so every
    vehicle row draws a front, a back, a side and two diagonals through the same
-   `EventLook._draw_eight_view()` every other eight-view family in the catalogue uses.
+   `EventLook._draw_eight_view()` every other eight-view family in the catalogue uses, and the
+   patrol car, rendered from a model, a picture of its own for each of the eight ways
+   (`EventVehicleLook._draw_modelled_vehicle()`).
    `police_patrol`, `fire_truck`, `abduction` (the unmarked van) and `military_convoy` read the octant from their own actual
    travel, turning corners along their routes; `night_raid`, `delivery_van`,
    `ice_cream_van` and `reversing_lorry` read it from their own
