@@ -74,6 +74,7 @@ func run(t: TestRunner) -> void:
 	_test_alley_mouths_sealed_only_when_disconnected_from_the_tree(t)
 	_test_candidate_shapes(t)
 	_test_day_one_has_a_working_soft_pair(t)
+	_test_a_soft_pairs_vans_head_with_their_lanes(t)
 	_test_thinning_leaves_a_walkable_line(t)
 	_test_thinning_takes_a_body_from_few_pairs_and_leaves_most_whole(t)
 	_test_the_doorstep_still_reaches_the_corridor_after_thinning(t)
@@ -878,6 +879,25 @@ func _test_day_one_has_a_working_soft_pair(t: TestRunner) -> void:
 			if plan.is_placed() and soft_ids.has(plan.row_id()) and on_a_street:
 				has_soft = true
 	t.check(has_soft, "day 1 has at least one working soft seal pair")
+
+## The vans of a soft pair are placed by the planner itself rather than by the plan builder, and head
+## the way the traffic beside their own sidewalk goes like every parked vehicle (inbox #2332 in pebbly-otter), so
+## the pair's two point opposite ways. Asked of every van day 1's seals stand on a sidewalk.
+func _test_a_soft_pairs_vans_head_with_their_lanes(t: TestRunner) -> void:
+	var headings := {}
+	for map in _maps:
+		for plan in _seals_for(map, 1):
+			if not plan.is_placed() or not plan.row().is_parked_along_its_street():
+				continue
+			var way := CrowdLanes.way_beside(map, map.world_to_tile(plan.placed_at()))
+			if way == Vector2.ZERO:
+				continue
+			headings[way] = true
+			if plan.faces() != way:
+				t.check(false, "%s at %s heads %s, not with its lane (%s)"
+						% [plan.row_id(), map.world_to_tile(plan.placed_at()), plan.faces(), way])
+	t.check(headings.size() == 4,
+			"day 1's vans stand on every side of a street, headed with its lane (%s)" % [headings.keys()])
 
 # ---------------------------------------------------------------------- thinning ---
 

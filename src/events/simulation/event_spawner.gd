@@ -105,10 +105,13 @@ static func footprint_of(stance: BodyStance) -> Array[Vector2i]:
 	return covered
 
 ## Adds an event outside the day's plan and outside the streaming, at a path the caller chose.
-## The director's cats arrive this way, and so does the resistance's robbery.
+## The director's cats arrive this way, and so does the resistance's robbery. A parked vehicle placed
+## this way, day 7's task van or a raid's van, is headed as a planned one is
+## (`PlanBuilder.parked_heading()`).
 func spawn(def: EventDef, at: Vector2,
 		path := PackedVector2Array()) -> EventInstance:
-	var instance := create(def, at, path)
+	var instance := create(def, at, path, true,
+			PlanBuilder.parked_heading(world.map(), def, at, Vector2.RIGHT))
 	world.take_in(instance)
 	return instance
 
