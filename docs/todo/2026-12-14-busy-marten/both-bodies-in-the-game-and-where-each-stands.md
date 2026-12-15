@@ -9,3 +9,5 @@
 **What stays:** the row `delivery_van` (it stands at the kerb and is solid), each body's size on the ground, and the clean and the sprayed version of the entry quiet-bunny.
 
 **What is judged:** a street with both bodies and the unmarked van, whose own model tells it apart at a glance.
+
+**The wheels of a van that never drives.** A vehicle drawn from a model rolls on three pictures of its wheels (`ModelledVehicle`, `RollingWheels`), and `tests/test_modelled_vehicle.gd` asks all three of every row with a model. A parked van shows one, so either the check asks them only of rows that drive, or the van has three for nothing (found by the review of #2382).

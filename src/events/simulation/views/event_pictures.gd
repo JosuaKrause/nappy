@@ -816,7 +816,7 @@ const MODELLED_VEHICLES := {
 			"front_diagonal": 2.0,
 			"back_diagonal": 2.0,
 		},
-		"ground_point_on_the_shadow": Vector2(26.0, 25.0),
+		"ground_point_on_the_shadow": Vector2(27.0, 24.0),
 		"stands_as": Vector2(46.0, 26.0),
 	},
 }
@@ -833,7 +833,8 @@ static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
 	return ModelledVehicle.new(name, canvas_margins, ground_point_on_the_shadow, stands_as)
 
 ## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
-## that stay on the ground (`EventLook.current_bob()`).
+## that stay on the ground (`EventLook.current_bob()`), and those of one rendered from a model turn
+## (`RollingWheels`).
 static func rolls_on_its_wheels(look: EventDef.Look) -> bool:
 	return MODELLED_VEHICLES.has(look) or WHEELS_BY_LOOK.has(look)
 

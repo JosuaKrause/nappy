@@ -115,11 +115,10 @@ static func _run_margin() -> float:
 ## included) drawn up to the run margin off the place the view was told from, on either axis: the
 ## drawn camera's own reach, taken from `camera_view()` and the margin the view was told with and not from
 ## the rect placement measures against, so a placement that lost its margin shows. That the drawn camera
-## stays within that reach is `tests/test_camera_view_gap.gd`'s. `stepped` is how far it has gone from where
-## it was made.
-static func _drawn_in(view: VisibleView, instance: EventInstance, stepped := Vector2.ZERO) -> bool:
+## stays within that reach is `tests/test_camera_view_gap.gd`'s.
+static func _drawn_in(view: VisibleView, instance: EventInstance) -> bool:
 	var rect := _drawn_by(instance)
-	var drawn := Rect2(instance.global_position + stepped + rect.position, rect.size)
+	var drawn := Rect2(instance.global_position + rect.position, rect.size)
 	var reach := _run_margin()
 	for dx: float in [-reach, 0.0, reach]:
 		for dy: float in [-reach, 0.0, reach]:
@@ -127,15 +126,13 @@ static func _drawn_in(view: VisibleView, instance: EventInstance, stepped := Vec
 				return true
 	return false
 
-## How far `row` goes in the step it takes on the tick it is made, before it is first drawn, where it is
-## drawn from a model: its long shadow lies further out than anything else of it.
-static func _first_step_of(row: EventDef) -> float:
-	if EventPictures.modelled(row.picture()).is_empty():
-		return 0.0
-	var speed := row.pursuit().speed() if row.pursues() else row.speed()
-	return speed / float(Engine.physics_ticks_per_second)
+## Whether anything `instance` draws is in `view` once it has taken the step it takes on the tick it is
+## made: the step itself (`EventInstance.step()`), so the bob the step brings is in what it draws.
+static func _drawn_after_its_first_step(view: VisibleView, instance: EventInstance) -> bool:
+	instance.step(1.0 / float(Engine.physics_ticks_per_second))
+	return _drawn_in(view, instance)
 
-## Asked where each is made, and of a man drawn from a model where his first step has brought him too.
+## Asked where each is made, and where its first step has brought it too.
 func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
 	var placed := 0
@@ -159,7 +156,7 @@ func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 					placed += 1
 					if _draws_a_caret(instance):
 						marked += 1
-					if (_drawn_in(view, instance) or _drawn_in(view, instance, -way * _first_step_of(row))) \
+					if (_drawn_in(view, instance) or _drawn_after_its_first_step(view, instance)) \
 							and popped.size() < 3:
 						popped.append("'%s' along %v, camera at %v%s" % [row.id(), way,
 								view.camera_view().get_center() - her, " (joystick)" if v % 2 == 1 else ""])
@@ -254,7 +251,8 @@ func _test_the_road_and_the_lane(t: TestRunner) -> void:
 			if at != Vector2.INF:
 				var engine := _arrival(truck, at, her, PackedVector2Array([at, kerb]))
 				placed += 1
-				if _drawn_in(view, engine) and popped.size() < 3:
+				if (_drawn_in(view, engine) or _drawn_after_its_first_step(view, engine)) \
+						and popped.size() < 3:
 					popped.append("engine at %v with her at %v" % [at, her])
 				engine.free()
 			for going: float in [1.0, -1.0]:

@@ -86,7 +86,38 @@ func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
 		_shadow.cast_picture_more(_modelled.shadow(_view_sector),
 				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
 	_drawer.stand(canvas, _modelled.body(_view_sector), at)
-	_drawer.stand(canvas, _modelled.wheels(_view_sector), at + back_down)
+	_drawer.stand(canvas, _modelled.wheels(_view_sector, event.path_travelled()), at + back_down)
+
+## A vehicle rendered from a model rides the bob of its wheels with spokes (`RollingWheels.lift()`),
+## which moves where the wheels take a step and nowhere between, and is back down on them the tick it
+## stops; every other vehicle rides its own.
+##
+## Overrides EventLook.current_bob.
+func current_bob() -> float:
+	if _modelled == null:
+		return super()
+	return RollingWheels.lift(event.path_travelled(), _share_of_its_bob())
+
+## The drawing the wheels and the bob of a vehicle rendered from a model owe together
+## (`RollingWheels.drawing()`): one for each step its wheels take, and one as it stops or sets off.
+##
+## Overrides EventLook._step_in_key.
+func _step_in_key() -> int:
+	if _modelled == null:
+		return super()
+	return RollingWheels.drawing(event.path_travelled(), _share_of_its_bob())
+
+## No picture of a vehicle rendered from a model has a second frame for a stride, so the stride asks
+## for no drawing between two steps of its wheels.
+##
+## Overrides EventLook._stride_in_key.
+func _stride_in_key() -> bool:
+	return _modelled == null and super()
+
+## How much of its bob a vehicle rendered from a model rides: all of it on a tick that covered road,
+## and none on one that did not.
+func _share_of_its_bob() -> float:
+	return 1.0 if event.gait_is_moving() else 0.0
 
 ## Whether the shadow it casts is the long one of its model: a vehicle that has a model, casts a
 ## shadow and draws it from the shadow page. Under `--polygon-shadows` there is no shadow node and it
