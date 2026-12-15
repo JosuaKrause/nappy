@@ -17,7 +17,8 @@ extends RefCounted
 ## Each prints `SG <kind> <day> <who | who> <count>` summed over the seeds and, for the first
 ## `NAMED` of a pair, `SGAT` with the city, the day, the tiles and how deep the bodies overlap. `SGROW <day> <row> <count>` is
 ## how many of a row the days placed, `SGDAY <day> <seed> <count> <hash>` a day's count and the
-## hash of its plan, and `SGSEED` the same per row, so two readings compare day by day. `SG_SEEDS`
+## hash of its plan, `SGSEED` the same per row, so two readings compare day by day, and `SGTIME <day>
+## <seed> <ms>` how long the day's dawn took to plan (`PlacementProbeDay.placements()`). `SG_SEEDS`
 ## and `SG_DAYS` (a list, `2,5`) in the environment read fewer, and `SG_PLANS` prints every plan.
 
 const SEEDS := 18
@@ -39,7 +40,9 @@ func run(t: TestRunner) -> void:
 		var rows := {}
 		for i in seeds:
 			var the_day := PlacementProbeDay.prepared(day, i, "shared_ground", t, true)
+			var started := Time.get_ticks_usec()
 			var drawn := the_day.placements()
+			print("SGTIME %d %d %.1f" % [day, i, (Time.get_ticks_usec() - started) / 1000.0])
 			var prints: Array[String] = []
 			var of_seed := {}
 			for plan in drawn:

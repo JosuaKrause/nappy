@@ -31,7 +31,7 @@ var _rules: Array[StreetRule] = []
 var _ground: RouteLineGround
 var _line_rule: RouteLineRule
 var _way_rule: WayAcrossRule
-## The box round each plan the room is weighed among (`room_around()`) and `SharedGroundRule` asks of.
+## The box round each plan the room is weighed among (`room_around()`).
 var _boxes: PlanBoxes
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
 var _refusals := {}
@@ -61,7 +61,7 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(DoorClearanceRule.new(doors))
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
-	_rules.append(SharedGroundRule.new(_boxes))
+	_rules.append(SharedGroundRule.new())
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
 	_line_rule = RouteLineRule.new(_ground)
 	_way_rule = WayAcrossRule.new(_ground)

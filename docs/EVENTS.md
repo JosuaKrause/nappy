@@ -2569,7 +2569,12 @@ Two things a low cap did quietly, and who has them now:
   is the one that gives way: it takes another tile or another location, and a marble with neither is
   left out of the draw. A row that walks is a person setting out, refused only where it would set
   out inside what stands, within the body's reach and her own radius, since its route stops a tile
-  short of a body in its way and a walker beside a body is a passer-by beside it. **The 64px is a distance between places, not between bodies**, so a
+  short of a body in its way and a walker beside a body is a passer-by beside it. **So a walker has
+  two readings, on purpose**: between two placed rows it is spaced by its whole route
+  (`EventPlan.gap_to()`), so no two of the day's incidents meet anywhere one of them walks, while
+  against what stands only where it sets out is asked, since its route already stops short of the
+  body and the full 64px there, even asked of where it sets out alone, takes day 1's lesson of the man
+  shouting from two more of the 144 tutorial cities; neither reading is to be made the other. **The 64px is a distance between places, not between bodies**, so a
   body wider than 32px either way (the protest's ranks, a raid van, a roadblock's band) can still
   touch what stands just past it. Between two of a kind, a drawn row has the
   one of a row per unit (the designer's proposal, not asked for); the rows placed by a phase of their own (the scripted rows, the roadblock

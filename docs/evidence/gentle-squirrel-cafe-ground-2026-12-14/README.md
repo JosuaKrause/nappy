@@ -30,6 +30,9 @@ the trial counted three times, is the city's dressing and not a placement, and i
   each other), the rows a day placed (`SGROW`) and each day's count and plan hash (`SGDAY`).
 - `numbers/placements-per-day.txt`: from the two probe readings, each row's mean a day before and after,
   the mean of the paired difference per city and day with its standard error, and each day's mean count.
+- `numbers/planning-time.txt`: what the rule costs to plan, the escape's plan on a restart and a day's
+  dawn, with the rule asking every plan of the list (the code commit above), with no rule, and with the
+  rule as the branch's head has it, reading what stands kept across lists.
 
 ## How it was made
 
@@ -56,6 +59,11 @@ in `tests/probes/placement_probe_day.gd` copied in):
 `SG_PLANS=1` prints every plan, which `numbers/placements-per-day.txt` compares; the plan lines are left
 out of the kept readings.
 
+The planning times are `tools/test.sh probes/escape_replan_time.gd` and `SG_SEEDS=6 SG_DAYS=2,5,8,11,14
+tools/test.sh probes/shared_ground.gd` (its `SGTIME` lines), run in the branch's worktree on one machine,
+one after another, the escape's three versions twice in turn; "none" is the code commit with the line
+of `StreetInvalidation` that composes the rule taken out.
+
 ## What the numbers say
 
 **The census, café pairs:** before, the café's tables met roadworks 5 times, a delivery van 3 times and a
@@ -81,8 +89,16 @@ on its mast on purpose, the same before and after.
 day (paired difference -0.48, standard error 0.05), on days 2 to 8; every other row's mean moves by less
 than 0.07 a day. Its wide field keeps it to the middle of an off-route street, away from the junction
 boxes her line and the unused calm are kept clear at, which is where a soft seal stands. The day's mean
-count falls by 0.2 to 1.1 events on days 1 to 8 and moves by under half an event either way from day 9.
+count falls by 0.1 events on day 1 and by 0.6 to 1.1 on days 2 to 8, and moves by under half an event
+either way from day 9.
 
-**The plan is otherwise the same.** The rule draws on no stream, so a candidate it lets stand is built
-and judged as before; what changes is the refused candidates and what the draw does instead: of the
-26505 distinct plans before, 22791 are the same plan after. The probe gives the same hashes run twice.
+**Where the plan changes.** The rule draws on no stream, so a candidate it lets stand is built and
+judged as before; what changes is the refused candidates and what the draw does instead, and from there
+the rest of that day's draw: of the 26505 distinct plans before, 22791 are the same plan after. So a run
+that plays a changed day plays it differently, which moves two recorded baselines (the record says
+which). The probe gives the same hashes run twice.
+
+**What it costs to plan** (`numbers/planning-time.txt`): asking every plan of the list, the escape's plan
+on a restart took a median of about 369ms against 246ms with no rule, and a day's dawn a mean of 721ms
+against 624ms; reading what stands kept across lists, as the branch's head does, about 285ms and 639ms,
+with the same plans on the 30 days read.

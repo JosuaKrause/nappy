@@ -21,13 +21,18 @@ README counts every meeting of the café's tables, with a dog walker (1) and a c
 sack pile (3) too; only the ten are ground two placements took.
 
 **Built.** A rule of the day's rules, `SharedGroundRule` (`src/events/model/street_rules/`), composed by
-`StreetInvalidation` for every walk: a candidate whose body stands within the 64px of anything in the
-list it is judged among, which carries what stands, is refused. So every placement that asks the day's
+`StreetInvalidation` for every walk: a candidate whose body stands within the 64px of anything that
+stands in the list it is judged among besides the rows the walk has placed (those are the room's) is
+refused. So every placement that asks the day's
 rules sees the seals and the region wall's bodies: the units' draw, the scripted rows, the tutorial's
 lessons, the roadblock phase, her walk's beats and a recipe's rows. **The row gives way, never what
 stands** (the builder's pick, open to the player's overturn): a seal closes a way off the routes, which is
 a route decision, while the row has the rest of its location, its unit's other locations and at worst one
-marble less, and nothing is moved after it is placed. **A row that walks is refused only where it would
+marble less, and nothing is moved after it is placed. **Its price is about half an ice cream van a day on
+days 2 to 8** (2.52 to 2.04 a day, measured below), every other row within 0.07 a day; overturning the
+pick, so that the seal gives way, buys that back at the cost of seals closed elsewhere or not at all. No
+constant moves, so it is no matter for `COSTS.md`; the review item `docs/review/2026-12-14-gentle-squirrel.md`
+puts the price and the look of a street with a café and a van side by side to the player. **A row that walks is refused only where it would
 set out inside what stands**, within the body's reach and her own radius (where the body would stop her),
 since a walker beside a body is a passer-by and its route already stops a tile short of one; asked at the
 full 64px, it took the man shouting's lesson on day 1 from two more of the 144 tutorial cities.
@@ -42,6 +47,33 @@ are kept at, which is where a soft seal stands. Of the plans of the 252 days, 86
 after; the rule draws on no stream, so only a refusal changes a day. Day 1's lessons stand in the same
 cities as before (144 routes, the man shouting in 138), and day 2's route the same (grassy-beaver's two
 probes).
+
+**Two recorded baselines move with the plan.** Where the rule refuses a row, the draw places another or
+none, and the rest of that day's draw goes on from there, so a run that plays a changed day plays it
+differently. Two baselines record such runs and are recorded again, each as its suite's header says.
+The run log `tests/fixtures/observed_run_log.txt` (`test_observers`): day 2 of city 4243 plans one ice
+cream van fewer (`ice_cream_van x2` where it had three), every other count of the line as before. The
+route rig's golden walk of day 10 on run seed 2 (`tests/test_route_rig.gd`): the day's plan changed, and
+from its 34th sample her walk takes another way to its target. The new walk holds the golden's two
+conditions: it meets no body on a turn (no slide collision with anything but the city's static ground in
+its 400 ticks, read from her `move_and_slide()` each tick; the suite's day starts no crowd), and it does
+not reach its goal inside the window (its smallest step between two samples is 40px, and none of its last ten
+is under 50px).
+
+**What it costs to plan** (`numbers/planning-time.txt` in the evidence). The rule asks every candidate of
+every walk. Asked of every plan of the list through the boxes the room reads (`PlanBoxes.near()`), it
+took the escape's plan on a restart of the city section from a median of about 246ms to 369ms
+(`tests/probes/escape_replan_time.gd`, 8 cities) and a day's dawn from a mean of 624ms to 721ms (6 cities
+by days 2, 5, 8, 11 and 14, `SGTIME` in `tests/probes/shared_ground.gd`). Reading the list once a list,
+as `StreetRule.reads_among()` offers, saved almost nothing (359ms): the escape announces a list for about
+2.5 candidates at a time, and reading a list costs what asking it does. Nor did asking only what stands
+(420ms; the placed rows are the room's, which spaces them more strictly and so refuses whatever this
+rule would among them): in the escape what stands is most of the list, about 600 plans. What stands is
+the same plans for every list of a walk, so **the rule keeps their boxes by the cells of a grid
+(`RectBuckets`) across lists**, checked against each list's tail by plan and version and made again only
+where it differs: about 285ms and 639ms, with every plan of the 30 days and every count the probe
+prints the same. The events skill's "no spatial hash" is about the few dozen live events; this is the
+plan's hundreds, kept the way the route rules keep their pieces.
 
 **What it does not break.** No fairness contract is the rule's: a refused row is not placed, so nothing
 stands inside a lethal field or telegraphs differently. The routes' guarantees are rules a candidate
