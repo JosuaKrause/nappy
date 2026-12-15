@@ -7,7 +7,7 @@
 **What has to be decided at the build:**
 - How many pictures the argument takes, and how it moves: two or three pictures of each driver's arms, played in turn.
 - Where the drivers stand so that the crash still reads as the crash and the danger marks it carries stay clear of them.
-- That they are drawn at the size of the people walking by, beside the modelled cars, which is the question of the entry sandy-rabbit: they are drawn once the size is chosen, or at today's.
+- That they are drawn at the size of the people walking by, beside the modelled cars, and the vehicles take their true size (the entry golden-pelican): they are drawn at that size.
 
 **What stays:** the crash's look as the player said yes to it, its steam, its place on the street.
 

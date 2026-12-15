@@ -7,7 +7,7 @@ priority: next
 **Read as:**
 - Where the vehicle hides him he comes out from behind it, as the firefighters do. Where he is in full view, on the side toward the viewer, he does not grow or shrink: he is there in his full size from one picture to the next, and gone the same way. "Let's try" makes the front side a trial, shown to the player as it looks in the game before it counts as settled.
 - The man who gets out of the unmarked van looks at the one he is after from the moment he is out and all the while his hand is up, and then runs the way he looked. "right they raise" is read as "right now they raise". She can tell from his look whom he is after; the vans themselves stay alike, as the player asked before: "they should be indistinguishable from each to other" (inbox #2016 in downy-owl).
-- The player's remark on a strategy for getting in and out is read as one rule for everybody who gets into or out of a vehicle, for the case that the vehicles stay smaller than people (the entry sandy-rabbit): hidden, he comes out from behind; in full view, he pops in and out.
+- The player's rule for the fire fighters ("for in front of the car let's try popping them in and out", inbox #2329 in pebbly-otter) is read as one rule for everybody who gets into or out of a vehicle. The remark on a strategy "in that case" was for the case that the cars were not made bigger, which did not come about since the vehicles take their true size (the entry golden-pelican). The rule: hidden, he comes out from behind; in full view, he pops in and out.
 - The new unmarked van and its scene are a yes but for the two changes, and go into the game with them.
 (The assistant's reading, not the player's words.)
 
