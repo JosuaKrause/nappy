@@ -6,4 +6,6 @@
 
 **What helps.** The toy taxi's photos (`docs/reference/toy-taxi-*`) are guidance, not a blueprint, and paler than the real car (the player's words); the street photo `docs/reference/street-fire-escape-yellow-cab-01.jpg` has a real yellow taxi among parked cars, seen from above as the game sees a car.
 
+**Modelled, and waiting for the player:** the taxi is in `docs/evidence/busy-koala-blender-taxi-2026-12-14/`, the review item busy-koala asks whether it is a taxi at a glance, and the record busy-koala-polite-koala has the picks. It has no check band, and its sign dims at dusk with the city; a lit one is shown beside it.
+
 **What is judged:** whether it is known as a taxi at a glance in every direction and at the game's size, and whether it sits among the crowd's cars as one of them. Nothing is in the game before the player's yes.

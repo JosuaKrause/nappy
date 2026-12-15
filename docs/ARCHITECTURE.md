@@ -65,6 +65,8 @@ src/
 	summary_model.gd      what a summary screen says, pure; the run's standing and the tally, once
   player/
 	stroller.gd           movement, input, speed state
+	pushing_figure.gd     the run's parent pushing the stroller as drawn: which picture of each the ground
+	                      covered comes to, and where the stroller stands before the parent
 	camera_tick_place.gd  where her camera looked from right after its own step on the tick, held
 	                      once a tick by a child of hers that runs after the camera
 	stroller_view_focus.gd the game's `ViewFocus`: the place her camera held on the tick
@@ -129,6 +131,9 @@ src/
 	block_layout.gd       one block's carves, also fixed at generation
 	city_state.gd         run-scoped: how far along each arc the run has got
 	building.gd           one lot, assembled from 32px facade and roof tiles
+	building_facade.gd    where a building's front has its wall, windows, entrance, shops and roof
+	                      equipment (`BuildingFacade`), a value the building answers of itself and
+	                      the city's fronts answer for the sidewalk before it
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -220,7 +225,7 @@ src/
 	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of eight
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
-	car_look.gd           a car's picture: five views in three layers, its bob over its wheels
+	car_look.gd           a car's picture: five views in three layers, its bob over wheels that roll
 	crowd_view.gd         what the crowd is handed of the screen: the drawn box and the camera's
 	                      square, and the out-of-view rule built on them (`ScreenCrowdView` answers)
 	crowd_focus.gd        where the crowd's simulated patch stands, asked once a tick (`StrollerFocus`
@@ -457,7 +462,8 @@ src/
 	                         its row, how it stands on its street (`BodyStance`), where she is and
 	                         its gate's boom state, asked by its event and told what happens to it
 	  event_surroundings.gd what every live event of a world is set up in (`EventSurroundings`): its
-	                         map and navigator, where she is, the world it is drawn in, its drawer,
+	                         map and navigator, where she is, the world it is drawn in, the building
+	                         fronts round it, its drawer,
 	                         the drawn view its looks are gated by, its timing sink, its trace, its
 	                         atlas, the car's lights and where a protest points; built once where the
 	                         world is (`SimulationBuilder`), handed to the manager as it is made and
@@ -482,7 +488,11 @@ src/
 	                         every picture (each a region of the baked `events` page) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
-	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot);
+	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
+	                         and a vehicle rendered from a model as a `ModelledVehicle`
+	                         (`views/modelled_vehicle.gd`: its body, wheels and long shadow for each of
+	                         eight ways and the numbers that stand them), which the vehicles' look, the
+	                         badge and the measurements all ask;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -490,6 +500,9 @@ src/
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
 	                         which a pursuer's look builds from the event and the drawer it is handed;
+	                         the pieces of a building's fire are `BuildingFire`'s
+	                         (`views/building_fire.gd`), made by the fire's look from the front the
+	                         event stands before (`EventInstance.facade_behind()`);
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings
@@ -666,6 +679,8 @@ src/
 	                      z_index is written, and a long footprint's feet-anchored slices
 	ground_shadow.gd      one object's shadow, its ovals or the long shadow rendered from its model,
 	                      drawn from the shadow page on the shadow layer, a child of the object
+	modelled_figure.gd    somebody drawn from a model (`ModelledFigure`): which picture of him his pose,
+	                      his way and the ground he covered come to, and the long shadow of it
 	world_layers.gd       the node one world draws each of its layers in
 	mover.gd              who is asking whether ground can be walked: the layers that stop it
 	                      (the ground, the posts, the day's closures, soft seals and bodies) and
@@ -820,6 +835,8 @@ src/
 	eight_direction.gd    the eight-sector heading selector the stroller and the crowd both draw by
 	wheel_bob.gd          the rise and fall a vehicle's body rides over wheels that stay on the
 	                       ground, shared by the crowd's cars and the moving event vehicles
+	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
+	                       covered, the bob on the same steps, and the redraw key of both
   dev/
 	auto_screenshot.gd    render N frames, save a PNG, quit
 	still_watch.gd        --quit-when-still: once she has moved, quits and saves a picture the
@@ -853,7 +870,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
                           from here. Only tools/bake_atlases.gd reads them, with FileAccess
   tiles/                  ground tiles, 32x32 SVG
   buildings/              facade and roof tiles, 32x32 SVG
-  rig/                    the mother and the pram, per direction
+  rig/                    each parent carrying the baby, per direction
   props/                  trees, the swing frame, the bollard, the door
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate, guards
@@ -864,7 +881,11 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
-  illustrated/long-shadows/  the shadows its pedestrians and cars cast, rendered from the same models
+  illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
+  illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
+  illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
+  illustrated/long-shadows/  the shadows the crowd's people and cars, the policeman and the police car cast, rendered from the same models
+  illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them
@@ -1548,7 +1569,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
-  rendered from a model (the crowd and the grown-ups leaving a park) or a level oval (her, the pram, the props, the park's people, the signal heads, the cordon officers, the closure cause lying across the street, the events) or the polygon
+  rendered from a model (the crowd, the grown-ups leaving a park, the policeman on foot, day 12's cordon officers with him, and the police car) or a level oval (her, the pram, the props, the park's people, the signal heads, the closure cause lying across the street, the other events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small

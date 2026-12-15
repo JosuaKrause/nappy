@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "name": "A van's man takes a passer-by",
+ "seed": 1,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    1536,
+    2384
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "background": {
+   "crowd": true,
+   "uniform_walkers": true,
+   "walker_multiplier": 3
+  },
+  "route_bag": {
+   "marbles": [
+    "abduction",
+    "abduction"
+   ],
+   "owed": 2,
+   "first_after": 1.5
+  }
+ },
+ "playback": {
+  "walk": "6e9p",
+  "duration": 9.5,
+  "capture_at": 1,
+  "observations": []
+ }
+}

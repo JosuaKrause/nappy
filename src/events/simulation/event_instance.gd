@@ -2175,6 +2175,10 @@ class Figure:
 	func is_gone() -> bool:
 		return _of.is_gone()
 
+	## Whether its warning has run and it is still in the world (`EventInstance.is_past_its_warning()`).
+	func is_past_its_warning() -> bool:
+		return _of.is_past_its_warning()
+
 	## Whether its field reaches `point` (`EventInstance.field_reaches()`).
 	func field_reaches(point: Vector2) -> bool:
 		return _of.field_reaches(point)
@@ -2484,6 +2488,10 @@ func pursues() -> bool:
 func is_after_a_passer_by() -> bool:
 	return _def.is_after_a_passer_by()
 
+## Whether this man is reaching her: charging and within his lunge of her (`EventPursuit.is_at_her()`).
+func is_at_her() -> bool:
+	return _composed.pursuit() != null and _composed.pursuit().is_at_her()
+
 ## Whether this man holds a passer-by he took (`EventGrab`): from the frame the crowd gives the walker up
 ## until he goes in at the van's door. He is drawn gripping them and they beside him
 ## (`HeldPasserByLook`).
@@ -2693,6 +2701,11 @@ func is_drawn_as_a_pelican() -> bool:
 ## handed nothing.
 func where_its_placards_point() -> Vector2:
 	return _surroundings.where_protests_point()
+
+## What shows on the front of the building directly north of where it stands
+## (`CityFronts.facade_behind()`), or null with none there: what a street fire burns on.
+func facade_behind() -> BuildingFacade:
+	return _surroundings.fronts().facade_behind(global_position)
 
 ## The route it walks, in world space; empty, or one point, for one that stands (`_path`), as a
 ## plan's `walks()` answers.

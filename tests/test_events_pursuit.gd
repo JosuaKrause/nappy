@@ -57,6 +57,7 @@ func run(t: TestRunner) -> void:
 	_test_the_red_caret_is_measured_from_the_catch(t)
 	_test_the_robber_catches_her_by_coming_round_the_corner(t)
 	_test_a_man_put_down_beside_her_leaves_room_to_answer_his_hand(t)
+	_test_he_is_at_her_only_within_his_lunge_of_her(t)
 
 
 ## A bare instance of `def` at `at`, in the tree, its frames stepped by the test (`_advance()`), on
@@ -1503,3 +1504,61 @@ func _answer_a_man_put_down(man: EventDef, gap: float, reaction: float) -> Dicti
 		result["caught"] = instance.is_lethal_at(her)
 	instance.free()
 	return result
+
+## **He is at her, which is when he is drawn reaching for her, only within his lunge of her**
+## (`EventInstance.is_at_her()`): never through his notice, however near she stands, nor once he has given
+## up, and never for the man who comes for a passer-by, who runs at one here.
+func _test_he_is_at_her_only_within_his_lunge_of_her(t: TestRunner) -> void:
+	var sent := Shipped.rows().by_id("policeman_giving_chase")
+	var where := WhereSheIs.nowhere()
+	var chaser := _instance(t, sent, Vector2.ZERO, PackedVector2Array(), null, where)
+	t.check(not chaser.is_at_her(), "with her nowhere he is not at her")
+	where.tell(Vector2(300.0, 0.0))
+	_advance(chaser, 0.5)
+	t.check(chaser.is_past_its_warning() and not chaser.is_at_her(), "chasing her from afar he is not")
+	t.check(not _is_at_her_from(chaser, where, sent.standoff_reach() + 1.0),
+			"nor a pixel outside his %.0fpx lunge" % sent.standoff_reach())
+	t.check(_is_at_her_from(chaser, where, sent.standoff_reach() - 1.0), "a pixel inside it he is")
+	var away := chaser.global_position + Vector2(200.0, 0.0)
+	for tick in int((Tuning.PURSUIT_SHAKEN_OFF + 1.0) / STEP):
+		away.x += Tuning.RUN_SPEED * STEP
+		where.tell(away, Vector2.INF, null, true)
+		chaser.step(STEP)
+	t.check(chaser.has_given_up() and not _is_at_her_from(chaser, where, sent.standoff_reach() - 1.0),
+			"once he has given up he is not, as near as that")
+	chaser.free()
+
+	var let_out := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(1))
+	var her := WhereSheIs.nowhere()
+	var warner := _instance(t, let_out, Vector2.ZERO, PackedVector2Array(), null, her)
+	her.tell(Vector2(150.0, 0.0))
+	_advance(warner, let_out.telegraphs_for() * 0.5)
+	t.check(warner.is_telegraphing() and not _is_at_her_from(warner, her, let_out.standoff_reach() - 1.0),
+			"his hand up, through his notice, he is not")
+	her.tell(Vector2(150.0, 0.0))
+	_advance(warner, let_out.telegraphs_for())
+	t.check(warner.is_past_its_warning() and _is_at_her_from(warner, her, let_out.standoff_reach() - 1.0),
+			"and once it has run he is")
+	warner.free()
+
+	var taker := Shipped.rows().man_out_of(Shipped.rows().by_id("abduction"), DaySpec.for_day(8))
+	var by_him := WhereSheIs.nowhere()
+	var walker := Vector2(taker.pursuit().take().grabs_within() * 0.9, 0.0)
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(by_him)
+	surroundings.passers_by().use(
+			func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2: return walker,
+			func(_at: Vector2, _within: float) -> Vector2: return walker,
+			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.WHITE))
+	var grabber := EventInstance.new()
+	grabber.setup(taker, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT, surroundings)
+	by_him.tell(Vector2(150.0, 0.0))
+	_advance(grabber, taker.telegraphs_for() + 0.1)
+	t.check(taker.is_after_a_passer_by() and grabber.is_past_its_warning()
+			and not _is_at_her_from(grabber, by_him, taker.standoff_reach() - 1.0),
+			"the man who comes for a passer-by is not, though he runs by her")
+	grabber.free()
+
+## Whether `pursuer` says he is at her with her standing `off` px from him, as `where` tells him.
+func _is_at_her_from(pursuer: EventInstance, where: WhereSheIs, off: float) -> bool:
+	where.tell(pursuer.global_position + Vector2(off, 0.0))
+	return pursuer.is_at_her()

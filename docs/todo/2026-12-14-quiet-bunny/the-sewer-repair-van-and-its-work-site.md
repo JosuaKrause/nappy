@@ -4,7 +4,7 @@
 
 **The site is read from the photo whole.** The player asked that the photo not be cropped, since "the area around the manhole shows how it looks like" (inbox #2258 in fluffy-finch): the barrier that stretches to one side of the worker is part of what is to be drawn, not only the van.
 
-**What stays:** the row's size on the ground (a 24px body, one disc, half of the 48px the site meets the ground across), its place at the kerb, its solidity and its silence, and every mark that tells the player what it is; the sewer crew's grey-green van is checked against the colors today's drawing has before any is chosen, as the item the ice cream van from the toy of the entry rosy-kestrel does.
+**What stays:** the row's size on the ground (a 24px body, one disc, half of the 48px the site meets the ground across), its place at the kerb, its solidity and its silence, and every mark that tells the player what it is; the sewer crew's grey-green van is checked against the colors today's drawing has before any is chosen, as the item the ice cream van from the real truck of the entry rosy-kestrel does.
 
 **What is judged:** whether the modelled van and site read as the same repair crew at the game's size, with the guard around the hole, and whether it stands in one street with the modelled cars. Nothing of it is in the game before the player's yes; it is shown on the master pull request of the entry brisk-toad.
 

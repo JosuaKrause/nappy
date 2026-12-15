@@ -29,9 +29,10 @@ extends RefCounted
 const CLOSURE_PANELS := 3
 ## How far below the middle panel's foot the closure's sign stands, as `ClosureMarker` stands it.
 const SIGN_DROP := 2.0
-## How much of the chalk mark's region is left out on each side: its drawing stands four pixels in
-## from the edge, so this keeps its outer curve and a pixel of margin.
-const CHALK_MARGIN := 3.0
+## The part of the chalk mark's region the bubble shows: the paper boat and a pixel of margin round it.
+## The region is larger, since the boat stands high in it, over the room her line takes once she has
+## touched the mark.
+const CHALK_DRAWING := Rect2(3.0, 3.0, 26.0, 21.0)
 ## How many times the chalk mark is laid, one over the other.
 const CHALK_PASSES := 2
 ## The crosswalk glyphs, regions of the `ui` page, each drawn for the way its street runs on the
@@ -42,11 +43,15 @@ const CROSSWALK_UPRIGHT := &"ui/hint_crosswalk_upright"
 const CROSSWALK_STACKED := &"ui/hint_crosswalk_stacked"
 const CROSSWALK_BAND_UPRIGHT := &"ui/hint_crosswalk_band_upright"
 const CROSSWALK_BAND_STACKED := &"ui/hint_crosswalk_band_stacked"
-## Where the pram's own region stands on its band, centred across it: the line its foot is on, in the
-## band's canvas, so its wheels lie on the stripes. In profile (`Stroller.PRAM_SIDE`) on the upright
-## band, from the front (`Stroller.PRAM_FRONT`) on the stacked one, as she pushes it across each.
-const PRAM_FOOT_UPRIGHT := 32.0
-const PRAM_FOOT_STACKED := 37.0
+## Where the pram's own region stands on its band, centred across it: the line its lower edge is on, in
+## the band's canvas, so its wheels lie on the stripes. The region has a few empty rows under the
+## wheels and over the hood, and only empty ones lie over the top of the canvas. In profile on the
+## upright band, from the front on the stacked one, as she pushes it across each.
+const PRAM_FOOT_UPRIGHT := 39.0
+const PRAM_FOOT_STACKED := 40.0
+## The ways the pram faces on the two bands, `EightDirection`'s sectors east and south.
+const PRAM_FACES_UPRIGHT := 0
+const PRAM_FACES_STACKED := 2
 
 var _atlas: AtlasLibrary
 
@@ -67,10 +72,8 @@ func of(kind: HintKind.Kind, subject: ThoughtPicture, direction := Vector2i.ZERO
 			return _alone(TreePictures.region(0))
 		HintKind.Kind.USE_ZEBRA:
 			if direction.y != 0:
-				return _pram_on(CROSSWALK_BAND_STACKED, StringName(Stroller.PRAM_FRONT),
-						PRAM_FOOT_STACKED)
-			return _pram_on(CROSSWALK_BAND_UPRIGHT, StringName(Stroller.PRAM_SIDE),
-					PRAM_FOOT_UPRIGHT)
+				return _pram_on(CROSSWALK_BAND_STACKED, PRAM_FACES_STACKED, PRAM_FOOT_STACKED)
+			return _pram_on(CROSSWALK_BAND_UPRIGHT, PRAM_FACES_UPRIGHT, PRAM_FOOT_UPRIGHT)
 		HintKind.Kind.CROSS_STREET:
 			return _alone(CROSSWALK_STACKED if direction.y != 0 else CROSSWALK_UPRIGHT)
 		HintKind.Kind.TURN_BACK:
@@ -98,12 +101,12 @@ func _alone(name: StringName) -> HintPicture:
 		return null
 	return HintPicture.new(layer.get_size()).with_layer(layer, Rect2(Vector2.ZERO, layer.get_size()))
 
-## The crosswalk's `band` with the pram's own region `pram` standing on it at its own size, centred
-## across the band and its foot on the line `foot`: whichever pram the bake drew, the illustrated one
-## or the SVG, so the bubble's pram is the one she pushes.
-func _pram_on(band: StringName, pram: StringName, foot: float) -> HintPicture:
+## The crosswalk's `band` with the pram's own region facing `sector` standing on it at its own size,
+## centred across the band and its lower edge on the line `foot`, so the bubble's pram is the one she
+## pushes.
+func _pram_on(band: StringName, sector: int, foot: float) -> HintPicture:
 	var ground := _atlas.region(band)
-	var body := _atlas.region(pram)
+	var body := _atlas.region(StringName(PushingFigure.stroller_region(sector)))
 	if ground == null or body == null:
 		return null
 	var at := Vector2((ground.get_size().x - body.get_size().x) * 0.5, foot - body.get_size().y)
@@ -131,14 +134,13 @@ func _closure() -> HintPicture:
 ## The chalk mark alone, the picture the game lays on the alley's floor, in the outline's near-black:
 ## chalk is off-white and cannot be seen on the bubble's paper, so the layer tint (a multiply) turns
 ## it to ink, laid twice because one pass at the chalk's own opacity is faint at the bubble's size.
-## The picture is the mark's drawing and a pixel of margin, `CHALK_MARGIN` inside the region's own
-## edge, so it is fitted by the drawing and not by its empty border.
+## The picture is the mark's drawing and a pixel of margin (`CHALK_DRAWING`), so it is fitted and
+## centred by the drawing and not by its empty border.
 func _chalk_mark() -> HintPicture:
 	var mark := _atlas.region(ContactPoint.MARK)
 	if mark == null:
 		return null
-	var margin := Vector2.ONE * CHALK_MARGIN
-	var picture := HintPicture.new(mark.get_size() - margin * 2.0)
+	var picture := HintPicture.new(CHALK_DRAWING.size)
 	for i in CHALK_PASSES:
-		picture.with_layer(mark, Rect2(-margin, mark.get_size()), Palette.OUTLINE)
+		picture.with_layer(mark, Rect2(-CHALK_DRAWING.position, mark.get_size()), Palette.OUTLINE)
 	return picture

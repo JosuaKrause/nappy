@@ -119,6 +119,8 @@ var pursuing := false
 var raised := false
 var silenced := false
 var pelican := false
+## Whether it is within its lunge of her (`is_at_her()`).
+var at_her := false
 ## Whether it holds a passer-by (`is_holding_someone()`), the coat they wear (`held_coat()`) and where the
 ## walker stood from its feet when it took hold (`where_the_held_stood()`).
 var holding := false
@@ -132,6 +134,8 @@ var placards_point := Vector2.INF
 ## is what it answers.
 var flock: Array[EventFlock.Bird] = []
 var map: WorldMap = null
+## The front of the building it stands before (`facade_behind()`), none until set.
+var facade: BuildingFacade = null
 var rim_halo: EntityHalo = null
 var excitement: FakeExcitement = FakeExcitement.new(self)
 ## What the look asked to have put beside it (`add_beside_it()`, `add_slices_beside_it()`): the
@@ -201,12 +205,14 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.raised = instance.is_raised()
 	fake.silenced = instance.is_silenced()
 	fake.pelican = instance.is_drawn_as_a_pelican()
+	fake.at_her = instance.is_at_her()
 	fake.holding = instance.is_holding_someone()
 	fake.held_in = instance.held_coat()
 	fake.held_stood = instance.where_the_held_stood()
 	fake.placards_point = instance.where_its_placards_point()
 	fake.flock = instance.birds()
 	fake.map = instance.world_map()
+	fake.facade = instance.facade_behind()
 	fake.rim_halo = instance.rim()
 	fake.inspecting = instance.inspects_her()
 	fake.boom = instance.is_a_boom()
@@ -486,6 +492,10 @@ func is_silenced() -> bool:
 func is_drawn_as_a_pelican() -> bool:
 	return pelican
 
+## Overrides EventInstance.is_at_her.
+func is_at_her() -> bool:
+	return at_her
+
 ## Overrides EventInstance.is_holding_someone.
 func is_holding_someone() -> bool:
 	return holding
@@ -509,6 +519,10 @@ func birds() -> Array[EventFlock.Bird]:
 ## Overrides EventInstance.world_map.
 func world_map() -> WorldMap:
 	return map
+
+## Overrides EventInstance.facade_behind.
+func facade_behind() -> BuildingFacade:
+	return facade
 
 ## Overrides EventInstance.rim.
 func rim() -> EntityHalo:

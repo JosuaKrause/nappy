@@ -58,11 +58,6 @@ const FIRE_ENGINE_FRONT := "events/fire_engine_front"
 const FIRE_ENGINE_BACK := "events/fire_engine_back"
 const FIRE_ENGINE_FRONT_DIAGONAL := "events/fire_engine_front_diagonal"
 const FIRE_ENGINE_BACK_DIAGONAL := "events/fire_engine_back_diagonal"
-const POLICE_CAR := "events/police_car"
-const POLICE_CAR_FRONT := "events/police_car_front"
-const POLICE_CAR_BACK := "events/police_car_back"
-const POLICE_CAR_FRONT_DIAGONAL := "events/police_car_front_diagonal"
-const POLICE_CAR_BACK_DIAGONAL := "events/police_car_back_diagonal"
 const UNMARKED_VAN := "events/unmarked_van"
 const UNMARKED_VAN_FRONT := "events/unmarked_van_front"
 const UNMARKED_VAN_BACK := "events/unmarked_van_back"
@@ -379,73 +374,35 @@ const ROBBER_ALERT_BY_VIEW_B := {
 	"front_diagonal": "events/robber_alert_front_diagonal_b",
 	"back_diagonal": "events/robber_alert_back_diagonal_b",
 }
-## The policeman on foot (`art/events/policeman_*`): the robber's set one for one — the same
-## canvases, anchors and postures, east-authored like the robber's — so he is drawn the way the
-## robber is (`PursuerLook._draw_policeman()`). The unsuffixed lunge is his badge silhouette
-## (`icon_for()`).
-const POLICEMAN_LUNGING := "events/policeman_lunging"
-const POLICEMAN_WAITING_BY_VIEW := {
-	"front": "events/policeman_waiting_front",
-	"back": "events/policeman_waiting_back",
-	"side": "events/policeman_waiting_side",
-	"front_diagonal": "events/policeman_waiting_front_diagonal",
-	"back_diagonal": "events/policeman_waiting_back_diagonal",
-}
-const POLICEMAN_LUNGING_BY_VIEW := {
-	"front": "events/policeman_lunging_front",
-	"back": "events/policeman_lunging_back",
-	"side": "events/policeman_lunging_side",
-	"front_diagonal": "events/policeman_lunging_front_diagonal",
-	"back_diagonal": "events/policeman_lunging_back_diagonal",
-}
-## **A policeman who is about to charge stands square-on with one hand raised, palm out**, as the
-## guard's alert is drawn (`GUARD_ALERT_BY_VIEW`), for the second he stands beside her before he
-## charges (`PursuerLook._policeman_pictures()`). In play the one man who stands in it is the unmarked
-## van's on day 8, a policeman who takes a passer-by and never her: the patrol car and the hunting
-## vans let their men out only from day 9 and day 10, when the day's pursuer on foot is a guardsman.
-## On the policeman's own canvases and bottom-centre anchor, sharing his waiting picture's body. A guardsman about to charge holds up his hands, and
-## an event that does not spawn already charging always has a warning (inbox #764 in minty-lemur).
-const POLICEMAN_ALERT_BY_VIEW := {
-	"front": "events/policeman_alert_front",
-	"back": "events/policeman_alert_back",
-	"side": "events/policeman_alert_side",
-	"front_diagonal": "events/policeman_alert_front_diagonal",
-	"back_diagonal": "events/policeman_alert_back_diagonal",
-}
-## The lunge's own stride, as `ROBBER_LUNGING_BY_VIEW_B` is the robber's.
-const POLICEMAN_LUNGING_BY_VIEW_B := {
-	"front": "events/policeman_lunging_front_b",
-	"back": "events/policeman_lunging_back_b",
-	"side": "events/policeman_lunging_side_b",
-	"front_diagonal": "events/policeman_lunging_front_diagonal_b",
-	"back_diagonal": "events/policeman_lunging_back_diagonal_b",
-}
-## **The policeman with a passer-by in his grip** (`art/events/policeman_gripping_*`): his lunging
-## picture's canvas, legs and head, with the near hand closed on the held passer-by's collar, drawn
-## while he holds one (`PursuerLook._draw_gripping()`) in place of the lunge, so nothing steps at the
-## swap. The `_B` table is his passing stride, alternated with the first by the ground he covers.
-const POLICEMAN_GRIPPING_BY_VIEW := {
-	"front": "events/policeman_gripping_front",
-	"back": "events/policeman_gripping_back",
-	"side": "events/policeman_gripping_side",
-	"front_diagonal": "events/policeman_gripping_front_diagonal",
-	"back_diagonal": "events/policeman_gripping_back_diagonal",
-}
-const POLICEMAN_GRIPPING_BY_VIEW_B := {
-	"front": "events/policeman_gripping_front_b",
-	"back": "events/policeman_gripping_back_b",
-	"side": "events/policeman_gripping_side_b",
-	"front_diagonal": "events/policeman_gripping_front_diagonal_b",
-	"back_diagonal": "events/policeman_gripping_back_diagonal_b",
-}
+
+## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), or null for a look drawn by hand in
+## the tables of this file: the policeman, who comes after her (`PursuerLook`) and runs after the street
+## chase's robber (`FigureLook._draw_street_chase()`). He is drawn in every pose, all eight ways and with no
+## bob, since his legs carry him.
+static func modelled(look: EventDef.Look) -> ModelledFigure:
+	match look:
+		EventDef.Look.POLICEMAN_GIVING_CHASE, EventDef.Look.STREET_CHASE:
+			return ModelledFigure.policeman()
+		_:
+			return null
+
+## **The size a modelled figure is taken to be where how much of him is in view is asked**, in px, on his
+## feet (`EventFootprints.box_of()`): whether she has met him. It is the canvas every man on foot drawn by
+## hand stands on, and a number of its own so that the canvas of his pictures, which is as wide as his widest
+## pose, changes nobody's answer. How far out of sight he is put down is everything he draws, his long shadow
+## included (`EventFootprints.footprint_of()`).
+const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
+
+## The policeman's badge (`icon_for()`): reaching for her, the one pose of his nobody else has.
+const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"
 ## **The robber the street chase sends down her sidewalk** (`art/events/robber_fleeing*`): the alley
 ## robber's own figure and clothes, so he is the man she meets in the alleys later, running upright
 ## with a snatched red handbag clamped under one arm and glancing back over his shoulder in the side
 ## and diagonal views. Not his lunge, which reaches for her. On the lunge's 34x44 canvas and
 ## bottom-centre anchor, east-authored. The unsuffixed side view is the row's badge silhouette
 ## (`icon_for()`); the `_B` table is the passing stride, alternated with the long one by the ground
-## he covers (`FigureLook._draw_street_chase()`). The policeman after him is drawn in
-## `POLICEMAN_LUNGING_BY_VIEW`, the man a torn poster sends.
+## he covers (`FigureLook._draw_street_chase()`). The policeman after him is the man a torn poster sends
+## (`modelled()`).
 const ROBBER_FLEEING := "events/robber_fleeing"
 const ROBBER_FLEEING_BY_VIEW := {
 	"front": "events/robber_fleeing_front",
@@ -780,14 +737,6 @@ const ARMY_TRUCK_BY_VIEW := {
 	"front_diagonal": ARMY_TRUCK_FRONT_DIAGONAL,
 	"back_diagonal": ARMY_TRUCK_BACK_DIAGONAL,
 }
-## East-authored — see `ICE_CREAM_VAN_BY_VIEW` above.
-const POLICE_CAR_BY_VIEW := {
-	"front": POLICE_CAR_FRONT,
-	"back": POLICE_CAR_BACK,
-	"side": POLICE_CAR,
-	"front_diagonal": POLICE_CAR_FRONT_DIAGONAL,
-	"back_diagonal": POLICE_CAR_BACK_DIAGONAL,
-}
 ## Drawn with `side_faces_west` set (`EventVehicleLook`) — west-authored like
 ## `UNMARKED_VAN_BY_VIEW` and `ARMY_TRUCK_BY_VIEW` above, see that pair's own doc comment — so the
 ## side view mirrors on **east** to match `facings.csv`'s recorded `mirror_x`.
@@ -805,13 +754,6 @@ const RIOT_VAN_BY_VIEW := {
 ## `EventLook.current_bob()` so the lift `EventLook.draw()` gives the whole drawing reaches the
 ## body alone. The parked delivery and ice-cream vans never move, so their pictures keep their
 ## wheels and sit still.
-const POLICE_CAR_WHEELS_BY_VIEW := {
-	"front": "events/police_car_front_wheels",
-	"back": "events/police_car_back_wheels",
-	"side": "events/police_car_wheels",
-	"front_diagonal": "events/police_car_front_diagonal_wheels",
-	"back_diagonal": "events/police_car_back_diagonal_wheels",
-}
 const FIRE_ENGINE_WHEELS_BY_VIEW := {
 	"front": "events/fire_engine_front_wheels",
 	"back": "events/fire_engine_back_wheels",
@@ -848,7 +790,6 @@ const LORRY_WHEELS_BY_VIEW := {
 	"back_diagonal": "events/lorry_back_diagonal_wheels",
 }
 const WHEELS_BY_LOOK := {
-	EventDef.Look.POLICE_CAR: POLICE_CAR_WHEELS_BY_VIEW,
 	EventDef.Look.FIRE_ENGINE: FIRE_ENGINE_WHEELS_BY_VIEW,
 	EventDef.Look.UNMARKED_VAN: UNMARKED_VAN_WHEELS_BY_VIEW,
 	EventDef.Look.RIOT_VAN: RIOT_VAN_WHEELS_BY_VIEW,
@@ -866,6 +807,46 @@ const WHEELS_BEHIND_THE_BODY: Array[String] = [
 	"events/army_truck_front_wheels", "events/army_truck_back_wheels",
 	"events/lorry_front_wheels", "events/lorry_back_wheels",
 ]
+
+## **The vehicles rendered from a model** (`ModelledVehicle`), by look: each has pictures of its own
+## for all eight ways, a long shadow, and numbers of its own, and everything below that asks a table
+## about a vehicle asks this one first. A vehicle that gets a model hands over its family here and
+## leaves the tables of drawings above.
+##
+## - **The police car** (inbox #2242 in dappled-kestrel): the side's wheels touch the bottom row of
+##   its canvas, and every other view ends two rows above its own, the margins the crowd's car leaves
+##   (`CarLook.CANVAS_BOTTOM_MARGIN`). It stands as 46 by 26, its body seen from the side without the
+##   roof the picture shows over it.
+const MODELLED_VEHICLES := {
+	EventDef.Look.POLICE_CAR: {
+		"name": "police_car",
+		"canvas_margins": {
+			"front": 2.0,
+			"back": 2.0,
+			"side": 0.0,
+			"front_diagonal": 2.0,
+			"back_diagonal": 2.0,
+		},
+		"ground_point_on_the_shadow": Vector2(26.0, 25.0),
+		"stands_as": Vector2(46.0, 26.0),
+	},
+}
+
+## The pictures of the model `look` is drawn from, or null for a look that is drawn another way.
+static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
+	if not MODELLED_VEHICLES.has(look):
+		return null
+	var family: Dictionary = MODELLED_VEHICLES[look]
+	var name: String = family["name"]
+	var canvas_margins: Dictionary = family["canvas_margins"]
+	var ground_point_on_the_shadow: Vector2 = family["ground_point_on_the_shadow"]
+	var stands_as: Vector2 = family["stands_as"]
+	return ModelledVehicle.new(name, canvas_margins, ground_point_on_the_shadow, stands_as)
+
+## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
+## that stay on the ground (`EventLook.current_bob()`).
+static func rolls_on_its_wheels(look: EventDef.Look) -> bool:
+	return MODELLED_VEHICLES.has(look) or WHEELS_BY_LOOK.has(look)
 
 ## The region door's own kit — see `RegionPlanner` and `docs/CITY.md`, "Regions and the wall".
 const HUT_NORTH := "checkpoints/hut_north"
@@ -914,10 +895,9 @@ const GUARD_ALERT_BY_VIEW := {
 	"front_diagonal": "checkpoints/guard_alert_front_diagonal",
 	"back_diagonal": "checkpoints/guard_alert_back_diagonal",
 }
-## **The guardsman with a passer-by in his grip** (`art/checkpoints/guard_gripping_*`), the policeman's
-## gripping pictures (`POLICEMAN_GRIPPING_BY_VIEW`) on the guard's lunging canvas: the man a van lets out
-## from day 9 on and in the escape, walking back with the passer-by he took. His `_B` table is the
-## policeman's passing stride in the guardsman's colours, since his lunge has none.
+## **The guardsman with a passer-by in his grip** (`art/checkpoints/guard_gripping_*`), on his lunging
+## canvas: the man a van lets out from day 9 on and in the escape, walking back with the passer-by he took.
+## His `_B` table is a passing stride, since his lunge has none.
 const GUARD_GRIPPING_BY_VIEW := {
 	"front": "checkpoints/guard_gripping_front",
 	"back": "checkpoints/guard_gripping_back",
@@ -1073,6 +1053,9 @@ const BOOM_EW_ANCHOR := (BOOM_EW_NEAR_POST + BOOM_EW_FAR_POST) * 0.5
 ## return the same picture, which is the half of the one-picture-per-row rule that a `look`
 ## field cannot enforce by itself.
 static func icon_for(look: EventDef.Look) -> String:
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		return modelled.icon()
 	match look:
 		EventDef.Look.CAT: return CAT_RUNNING
 		EventDef.Look.MOUSE: return MOUSE
@@ -1098,7 +1081,6 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.LORRY: return LORRY
 		EventDef.Look.CHARGING_DOG: return CHARGING_DOG
 		EventDef.Look.CHATTING_MOTHER: return CHATTING_MOTHER_WALKING
-		EventDef.Look.POLICE_CAR: return POLICE_CAR
 		EventDef.Look.POSTER_CREW: return POSTER_CREW
 		EventDef.Look.POSTER_CREW_SQUARE: return POSTER_CREW_SQUARE
 		EventDef.Look.ROADBLOCK: return CHECKPOINT_BLOCK
@@ -1140,8 +1122,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		# The same man again: `MASKED_PURSUER` already stands for the front (`GUARD_LUNGING`) and
 		# `DOOR_GUARD` for the side, so the guard the van's task sets on her is badged by the back.
 		EventDef.Look.VAN_GUARD_GIVING_CHASE: return str(GUARD_LUNGING_BY_VIEW["back"])
-		# The policeman's own lunge silhouette, the unsuffixed picture drawn for his badge.
-		EventDef.Look.POLICEMAN_GIVING_CHASE: return POLICEMAN_LUNGING
+		EventDef.Look.POLICEMAN_GIVING_CHASE: return POLICEMAN_AT_HER
 		# The guard once more: the front, side and back of his lunge are taken, so the guardsman
 		# a torn poster sends from day 9 is badged by its front diagonal.
 		EventDef.Look.GUARDSMAN_GIVING_CHASE: return str(GUARD_LUNGING_BY_VIEW["front_diagonal"])
@@ -1154,10 +1135,13 @@ static func is_registered_on_its_middle(look: EventDef.Look) -> bool:
 	return look == EventDef.Look.IMPACT_CRATER or look == EventDef.Look.LANE_CRATER
 
 ## The wheels drawn under `icon_for()`'s own silhouette, `""` for a look whose silhouette is one
-## picture. A vehicle that rolls on wheels of its own (`WHEELS_BY_LOOK`) has its side view split
+## picture. A vehicle that rolls on wheels of its own (`rolls_on_its_wheels()`) has its side view split
 ## in two, and a badge showing the body alone would be a van with no wheels — so the badge draws
 ## this over the same rectangle, the same order the street draws it in.
 static func _icon_wheels_for(look: EventDef.Look) -> String:
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		return modelled.icon_wheels()
 	var wheels_by_view: Dictionary = WHEELS_BY_LOOK.get(look, {})
 	return str(wheels_by_view.get("side", ""))
 
@@ -1393,7 +1377,8 @@ static func held_passer_by_box(reach: float) -> Rect2:
 static func steam_grate(atlas: AtlasLibrary) -> AtlasTexture:
 	return drawn(atlas, STEAM_GRATE)
 
-## Every picture a row with this look can draw, as repository paths.
+## Every picture drawn by hand that a row with this look can draw, as repository paths. A figure in it that
+## is drawn from a model has its own (`modelled()`).
 ##
 ## Read straight off `EventLook.draw_body()`'s own arms: if a branch there can reach a picture, it
 ## is here. A look whose arm draws nothing in the street (`BURNT_SHELL`) lists its badge silhouette
@@ -1402,6 +1387,9 @@ static func steam_grate(atlas: AtlasLibrary) -> AtlasTexture:
 ## `assets/atlases/membership.json` wants (`tests/test_atlas_events.gd`).
 static func family_sources(look: EventDef.Look) -> Array[String]:
 	var sources: Dictionary = {}
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		_collect(sources, modelled.pictures())
 	match look:
 		EventDef.Look.CAT:
 			_collect_views(sources, [CAT_CROUCHED_BY_VIEW, CAT_RUNNING_BY_VIEW,
@@ -1427,7 +1415,9 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.FIRE_ENGINE:
 			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
 		EventDef.Look.BURNING_BUILDING:
-			_collect(sources, [FLAME, STEAM, STEAM_B])
+			# The flame of a fire that burns where it stands. What burns on a building's front is
+			# the front's own size and not a picture's on its feet, so `BuildingFire.LOOPS` lists it.
+			_collect(sources, [FLAME])
 		EventDef.Look.BURNT_SHELL:
 			# Nothing in the street — the building behind it is drawn burnt instead — so its one
 			# picture is its badge silhouette (`icon_for()`).
@@ -1447,9 +1437,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [SCHOOLCHILD_A_BY_VIEW, SCHOOLCHILD_A_BY_VIEW_B,
 					SCHOOLCHILD_B_BY_VIEW, SCHOOLCHILD_B_BY_VIEW_B])
 		EventDef.Look.STREET_CHASE:
-			# The robber, and the policeman after him in the torn poster's man's own run.
-			_collect_views(sources, [ROBBER_FLEEING_BY_VIEW, ROBBER_FLEEING_BY_VIEW_B,
-					POLICEMAN_LUNGING_BY_VIEW, POLICEMAN_LUNGING_BY_VIEW_B])
+			# The robber. The policeman after him is drawn from a model (`modelled()`).
+			_collect_views(sources, [ROBBER_FLEEING_BY_VIEW, ROBBER_FLEEING_BY_VIEW_B])
 		EventDef.Look.CYCLIST:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
@@ -1463,8 +1452,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CHATTING_MOTHER:
 			_collect_views(sources, [CHATTING_MOTHER_WALKING_BY_VIEW,
 					CHATTING_MOTHER_WALKING_BY_VIEW_B, CHATTING_MOTHER_TALKING_BY_VIEW])
-		EventDef.Look.POLICE_CAR:
-			_collect_views(sources, [POLICE_CAR_BY_VIEW, POLICE_CAR_WHEELS_BY_VIEW])
 		EventDef.Look.POSTER_CREW:
 			_collect_views(sources, [POSTER_CREW_BY_VIEW, POSTER_CREW_BY_VIEW_B])
 		EventDef.Look.POSTER_CREW_SQUARE:
@@ -1553,13 +1540,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 					HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
 					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
 		EventDef.Look.POLICEMAN_GIVING_CHASE:
-			# His alert is the man out of a vehicle's; the one a torn poster sends never shows it.
-			_collect_views(sources, [POLICEMAN_WAITING_BY_VIEW, POLICEMAN_ALERT_BY_VIEW,
-					POLICEMAN_LUNGING_BY_VIEW, POLICEMAN_LUNGING_BY_VIEW_B])
-			_collect(sources, [POLICEMAN_LUNGING])
-			# The man a van lets out walks back gripping the passer-by he took.
-			_collect_views(sources, [POLICEMAN_GRIPPING_BY_VIEW, POLICEMAN_GRIPPING_BY_VIEW_B,
-					HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
+			# Drawn from a model (`modelled()`), beside the passer-by the man a van lets out takes.
+			_collect_views(sources, [HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
 					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
 		EventDef.Look.STEAM:
 			_collect(sources, [STEAM, STEAM_B])
@@ -1590,7 +1572,7 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## **`side_faces_west` is the one bit `EightDirection` cannot answer, because it is a property of
 ## the art rather than of the geometry.** `is_mirrored()` mirrors exactly the three west sectors on
 ## the assumption every family's `"side"` picture is authored facing east, which holds for most —
-## `police_car`, `ice_cream_van`, `lorry` and every person/animal/rider family bound before this one
+## `ice_cream_van`, `lorry` and every person/animal/rider family bound before this one
 ## — but not for `delivery_van`, `fire_engine`, `unmarked_van` and `army_truck`, whose side pictures
 ## place the cab at the left (`docs/evidence/svg-vehicles-2026-09-10/README.md`). Passing `true`
 ## flips the mirror flag for the `"side"` view alone; every diagonal and front/back view already
@@ -1625,19 +1607,8 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ##
 ## `at` is where the feet stand in local space: the node's own origin for every caller but
 ## `RoadblockLook._draw_roadblock()`, whose guard stands beside his band rather than on its centre.
-## How much empty canvas each police car view leaves below its own drawn content, in px, read off
-## the SVGs (`art/events/police_car*.svg`): the side view's tyres touch its bottom row, the front
-## and back views' bodies end two rows above theirs and the diagonals' tyres two rows above theirs —
-## the same margins the crowd car's views leave (`CarLook.CANVAS_BOTTOM_MARGIN`).
-const POLICE_CAR_CANVAS_BOTTOM_MARGIN := {
-	"front": 2.0,
-	"back": 2.0,
-	"side": 0.0,
-	"front_diagonal": 2.0,
-	"back_diagonal": 2.0,
-}
-
-## The same for the fire engine's views (`art/events/fire_engine*.svg`): the side view's tyres end
+## How much empty canvas each of the fire engine's views leaves below its own drawn content, in px
+## (`art/events/fire_engine*.svg`): the side view's tyres end
 ## a row above its canvas's bottom, the front and back views' wheels five rows above theirs and the
 ## diagonals' four.
 const FIRE_ENGINE_CANVAS_BOTTOM_MARGIN := {
@@ -1659,17 +1630,20 @@ const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN := {
 	"back_diagonal": 4.0,
 }
 
-## The canvas margins of the car family `look` belongs to — a patrol car's, the fire engine's or the
-## unmarked van's — each a body `EventDef.drives()` lays along the heading and a picture anchored
-## over it.
+## How many empty rows each view of the car family `look` belongs to leaves below what it draws, by
+## view: a vehicle's rendered from a model (`ModelledVehicle.canvas_margins()`), the fire engine's or
+## the unmarked van's. None for any other look, whose pictures stand on their canvas's bottom row.
 static func canvas_margins(look: EventDef.Look) -> Dictionary:
+	var modelled := modelled_vehicle(look)
+	if modelled != null:
+		return modelled.canvas_margins()
 	match look:
 		EventDef.Look.FIRE_ENGINE:
 			return FIRE_ENGINE_CANVAS_BOTTOM_MARGIN
 		EventDef.Look.UNMARKED_VAN:
 			return UNMARKED_VAN_CANVAS_BOTTOM_MARGIN
 		_:
-			return POLICE_CAR_CANVAS_BOTTOM_MARGIN
+			return {}
 
 ## Whether `look` is a body whose picture is anchored over it by `EventLook.body_anchor()`: the
 ## patrol car's, the fire engine's and the unmarked van's, the looks of a car that drives

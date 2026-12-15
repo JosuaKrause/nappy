@@ -1183,7 +1183,7 @@ func _fire_truck() -> EventDef:
 ## **The fire itself has no field and costs nothing to stand beside or walk through** (PLAYTEST-144
 ## 12): the challenge is the fire truck, not the fire. peak is 0.0 and it carries no
 ## solid body (`BodySpec.footprint()`: a look that does not obstruct is a shape alone), so
-## `FireLook._draw_fire()` paints the flames and smoke on the facade of the building it stands
+## `FireLook` paints the fire and its smoke on the facade of the building it stands
 ## against rather than leaving a body on the sidewalk, and its look casts no shadow, so nothing
 ## is put down at the ground point. inner radius/outer radius (60/260) and the 2.2s telegraph
 ## keep the row's geometry inside the fairness contract (`Tuning.validate_event()`), which checks
@@ -1375,7 +1375,7 @@ func _schoolchildren() -> EventDef:
 ## first act; probably later in the act; is used to establish law enforcement as helpers which is
 ## then overturned in the next act)")*. The one time in the run the police are seen doing what
 ## police are for: from day 4 the same man, in the same pictures and at the same run, comes after
-## her when she tears a poster (`EventPictures.POLICEMAN_LUNGING_BY_VIEW`).
+## her when she tears a poster.
 ##
 ## **Day 3 alone, the act's last day**, the day before the patrols appear: "probably later in the
 ## act" read as its end. One marble of her route's bag at most once a day, and **ensured** by a rig
@@ -2020,10 +2020,10 @@ func _police_patrol() -> EventDef:
 	row.warning(WarningSpec.lasting(1.97).unannounced())
 	row.look(LookSpec.of(EventDef.Look.POLICE_CAR))
 	row.body(BodySpec.footprint(GroundShape.segment(9.0, 12.0)).walked_round().going_on())
-	# **The body is its drawn ground contact**: 42px long, the side view's body from bumper to
-	# bumper (`police_car.svg`, x 2 to 44), and 24px wide, the end views' body from flank to flank
-	# (`police_car_front.svg`, x 3 to 27), as a capsule laid along its heading, the datum its
-	# shadow is drawn from. `vehicle` makes it the body as well.
+	# **The body is its drawn ground contact**: 42px long, the modelled car from bumper to bumper
+	# (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and 24px wide, flank to
+	# flank with the tires a pixel outside it, as a capsule laid along its heading, whose southern reach its
+	# picture and its long shadow stand on. `vehicle` makes it the body as well.
 	row.vehicle(VehicleSpec.driving())
 	row.from_day(4)
 	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])
@@ -2606,7 +2606,7 @@ func _van_guard_giving_chase() -> EventDef:
 ## half-second badge, arriving already chasing with no closing in, a chase that does not give up on
 ## a walker within `Tuning.PURSUIT_TIME` and that running shakes off). **His catch ends the day**
 ## (merry-stork). What differs is the picture, `EventDef.Look.POLICEMAN_GIVING_CHASE`
-## (`art/events/policeman_*`, the robber's set one for one), and his line when he catches her.
+## (`art/illustrated/policeman/`), and his line when he catches her.
 ##
 ## **Through day 8 only**: from day 9 the same pursuit is a guardsman (`_guardsman_giving_chase()`,
 ## `on_foot_on()`).

@@ -12,11 +12,12 @@ extends EventDrawer
 ## real drawer's own, or through `scenery_drawer` when a test hands one.
 
 ## Every picture the look asked for, in order: `{"canvas", "kind", "picture", "foot", "size",
-## "rect", "mirrored", "colour", "band", "pass", "frame", "hollow"}`. `kind` is `&"stand"`, `&"paint"`, `&"caret"` (a danger caret: `foot` is its tip, `size` its width twice over, `colour` its colour, `hollow` whether it was drawn hollow, false for every other kind),
-## `&"band"` or `&"scenery"`; `rect` is where the picture lands in `canvas`'s own space: a standing
+## "rect", "mirrored", "colour", "band", "outline", "pass", "frame", "hollow"}`. `kind` is `&"stand"`, `&"paint"`, `&"caret"` (a danger caret: `foot` is its tip, `size` its width twice over, `colour` its colour, `hollow` whether it was drawn hollow, false for every other kind),
+## `&"band"`, `&"faded"` or `&"scenery"`; `rect` is where the picture lands in `canvas`'s own space: a standing
 ## picture's box, its bottom edge centred on `foot` at `size` (its own size when it was asked for at
 ## zero), a painted one's rectangle, and a band's or a scenery's whole picture; `band` is the part a
-## band or a scenery is cut to (no area for the whole); `pass` counts the times `canvas` was drawn
+## band or a scenery is cut to (no area for the whole), and for a faded picture the box round `outline`, the polygon it is cut to, which is
+## empty for every other kind; `pass` counts the times `canvas` was drawn
 ## before this one, and `frame` is the process frame it was drawn in. A scenery's `canvas` is the
 ## scenery node itself, which the look stands behind its slice.
 var draws: Array[Dictionary] = []
@@ -32,6 +33,9 @@ var scenery_drawer: SceneryDrawer = null
 ## The outlines the look filled as shadows instead of casting them to a node (`fill_shadow()`), in
 ## order.
 var filled: Array[PackedVector2Array] = []
+
+## The same outlines by the canvas each was filled on and the time it was then drawn (`filled_on()`).
+var _fills: Array[Dictionary] = []
 
 ## The shadow nodes this drawer has built, in the order built (`shadow_under()`).
 var _shadows: Array[GroundShadow] = []
@@ -56,6 +60,17 @@ func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHI
 func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) -> void:
 	_record(canvas, &"band", picture, whole, whole.position, whole.size, false, Color.WHITE, band)
 
+## The faded part is kept as its `outline`, and its box in `band`, which is larger wherever the outline leans.
+##
+## Overrides EventDrawer.paint_faded.
+func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: PackedVector2Array,
+		_shares: PackedFloat32Array) -> void:
+	var part := Rect2(outline[0], Vector2.ZERO)
+	for corner in outline:
+		part = part.expand(corner)
+	_record(canvas, &"faded", picture, whole, whole.position, whole.size, false, Color.WHITE, part,
+			false, outline)
+
 ## Overrides EventDrawer.caret.
 func caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color, hollow: bool) -> void:
 	_record(canvas, &"caret", "", Rect2(at - Vector2(width, width * 0.8), Vector2(width * 2.0, width * 1.3)),
@@ -68,7 +83,7 @@ func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
 			if _atlas != null else InertScenery.new()
 	draws.append({"canvas": built, "kind": &"scenery", "picture": picture, "foot": anchor,
 		"size": extent, "rect": Rect2(anchor - Vector2(extent.x * 0.5, extent.y), extent),
-		"mirrored": mirrored, "colour": Color.WHITE, "band": band, "pass": 0,
+		"mirrored": mirrored, "colour": Color.WHITE, "band": band, "outline": PackedVector2Array(), "pass": 0,
 		"frame": Engine.get_process_frames(), "hollow": false})
 	return built
 
@@ -80,8 +95,26 @@ class InertScenery extends EventScenery:
 		pass
 
 ## Overrides EventDrawer.fill_shadow.
-func fill_shadow(_canvas: CanvasItem, outline: PackedVector2Array) -> void:
+func fill_shadow(canvas: CanvasItem, outline: PackedVector2Array) -> void:
 	filled.append(outline)
+	_fills.append({"canvas": canvas.get_instance_id(), "outline": outline, "pass": _pass_of(canvas)})
+
+## Every canvas a shadow was ever filled on that is still there.
+func shaded() -> Array[CanvasItem]:
+	var canvases: Array[CanvasItem] = []
+	for fill in _fills:
+		var canvas := instance_from_id(int(fill["canvas"])) as CanvasItem
+		if canvas != null and canvas not in canvases:
+			canvases.append(canvas)
+	return canvases
+
+## The shadows `canvas` shows now: the outlines filled the time it was last drawn, on `shown_on()`'s terms.
+func filled_on(canvas: CanvasItem) -> Array[PackedVector2Array]:
+	var shown_now: Array[PackedVector2Array] = []
+	for fill in _fills:
+		if fill["canvas"] == canvas.get_instance_id() and fill["pass"] == _pass_of(canvas):
+			shown_now.append(fill["outline"])
+	return shown_now
 
 ## Builds the owner's shadow as a recording node (`tests/recording_ground_shadow.gd`), on the same
 ## terms as the real drawer: none for a drawer with no atlas and none where the library draws
@@ -111,9 +144,10 @@ func _scenery_drawer() -> SceneryDrawer:
 	return scenery_drawer if scenery_drawer != null else super()
 
 func _record(canvas: CanvasItem, kind: StringName, picture: String, rect: Rect2, foot: Vector2,
-		size: Vector2, mirrored: bool, colour: Color, band := Rect2(), hollow := false) -> void:
+		size: Vector2, mirrored: bool, colour: Color, band := Rect2(), hollow := false,
+		outline := PackedVector2Array()) -> void:
 	draws.append({"canvas": canvas, "kind": kind, "picture": picture, "foot": foot, "size": size,
-		"rect": rect, "mirrored": mirrored, "colour": colour, "band": band,
+		"rect": rect, "mirrored": mirrored, "colour": colour, "band": band, "outline": outline,
 		"pass": _pass_of(canvas), "frame": Engine.get_process_frames(), "hollow": hollow})
 
 ## Which time `canvas` is being drawn now, 0 for the first, counting from its `draw` signal.
@@ -127,7 +161,9 @@ func _pass_of(canvas: CanvasItem) -> int:
 ## What `canvas` shows now: the draws of the time it was last drawn, in order, since a retained
 ## `_draw()` paints the whole of its part again each time it runs. Keyed on the canvas's own count
 ## of draws (`_pass_of()`), so a canvas drawn again with nothing on it shows nothing, rather than
-## what an earlier draw left. Empty before its first draw.
+## what an earlier draw left. Empty before its first draw, and empty for a canvas that draws inside its own
+## `draw` signal (`EntityHalo`), whose count moves on once it has drawn: a check of one reads `draws` and
+## `shaded()`.
 func shown_on(canvas: CanvasItem) -> Array[Dictionary]:
 	var last: Array[Dictionary] = []
 	var id := canvas.get_instance_id()

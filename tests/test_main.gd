@@ -326,18 +326,34 @@ func _test_main_binds_the_family_before_the_first_draw(t: TestRunner) -> void:
 		var booted: Boot.Booted = await _boot_catching_the_rig(t, seat, ["--parent", parent], on_a_day)
 		var rig := Boot.player(booted.main)
 		t.check(in_the_escape == [male] and on_a_day == [male] and rig != null
-				and rig.pose(1.0).mother_sources[0].begins_with("rig/father_") == male
+				and rig.pose(1.0).parent_source.contains("father") == male
 				and seat.run.header().parent_is_father() == male,
 				"ordinary and escape construction share a choice bound before the first draw")
 		booted.free_all()
 		seat.end()
+
+## **`--tasks N` is in the run before its first dawn photographs the resistance**: a real boot of
+## `main` on `--tasks 3` counts three tasks, and a lost day, which gives back what the dawn
+## photographed, leaves three, where a count set after the dawn would be given back as none.
+func _test_the_first_dawn_holds_the_tasks_the_flag_gave(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--tasks", "3"], null, false,
+			MapCache.source())
+	var resistance := seat.run.resistance()
+	t.check(resistance.progress() == 3 and not resistance.differs_from_dawn(),
+			"a boot on --tasks 3 counts three tasks and the dawn holds them (%d)"
+			% resistance.progress())
+	resistance.give_back()
+	t.check(resistance.progress() == 3, "a day lost and given back keeps the three")
+	booted.free_all()
+	seat.end()
 
 ## A boot of `main` over `seat`'s run on `words`, with the family of every stroller that entered the
 ## tree during it, at the moment it entered, appended to `entered`.
 func _boot_catching_the_rig(t: TestRunner, seat: Seat, words: Array, entered: Array[bool]) -> Boot.Booted:
 	var catch := func(node: Node) -> void:
 		if node is Stroller:
-			entered.append((node as Stroller).pose(1.0).mother_sources[0].begins_with("rig/father_"))
+			entered.append((node as Stroller).pose(1.0).parent_source.contains("father"))
 	t.get_tree().node_added.connect(catch)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, words, null, false, MapCache.source())
 	t.get_tree().node_added.disconnect(catch)
@@ -450,6 +466,7 @@ func run(t: TestRunner) -> void:
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)
 	await _test_main_connects_her_release_to_the_controls(t)
 	await _test_main_binds_the_family_before_the_first_draw(t)
+	await _test_the_first_dawn_holds_the_tasks_the_flag_gave(t)
 	await _test_the_still_watch_writes_into_the_boots_run_log(t)
 	await _test_a_placed_player_keeps_room_limits(t)
 	await _test_the_readout_is_not_assembled_outside_a_debug_build(t)
