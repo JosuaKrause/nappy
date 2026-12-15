@@ -20,6 +20,6 @@ priority: later
 **The plan.** `docs/todo/2026-12-14-amber-plover/plan.md` is the plan two planners (a Fable and an Opus planner) drew apart, criticized and signed together; the pull requests it builds are in it, six steps: (1) the developer's flag `--tasks N`, (2) the eight pictures on the atlas pages, (3) tags on walls and posters, paint over or beneath the paper, (4) the 16 wall places, (5) both delivery bodies (the entry busy-marten's own pull request, which the plan asks one thing of), (6) the sprayed truck. The evidence it rests on is `docs/evidence/amber-plover-plans-2026-12-14/`, and the record of what was decided is `tools/decisions.sh amber-plover`.
 
 **Items.**
-1. [graffiti-on-the-walls-and-posters-later-in-the-game.md](graffiti-on-the-walls-and-posters-later-in-the-game.md), built by steps 1 to 4 of the plan; step 6 finishes the third item of the entry quiet-bunny and the truck's item of the entry pebbly-squirrel.
+1. [graffiti-on-the-walls-and-posters-later-in-the-game.md](graffiti-on-the-walls-and-posters-later-in-the-game.md), built by step 4 of the plan; step 6 finishes the third item of the entry quiet-bunny and the truck's item of the entry pebbly-squirrel.
 
 **Proposed, not asked for:** the band `later` (none was named; the Blender models' entries are `next`); in the plan, the 16 wall places that the dawn's pasting leaves free of a first sheet (step 4) and the boxy truck at every second place (step 5).

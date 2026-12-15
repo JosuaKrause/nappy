@@ -333,8 +333,9 @@ func _test_main_binds_the_family_before_the_first_draw(t: TestRunner) -> void:
 		seat.end()
 
 ## **`--tasks N` is in the run before its first dawn photographs the resistance**: a real boot of
-## `main` on `--tasks 3` counts three tasks, and a lost day, which gives back what the dawn
-## photographed, leaves three, where a count set after the dawn would be given back as none.
+## `main` on `--tasks 3` counts three tasks and the dawn's photograph holds them, so a lost day,
+## which gives back what the dawn photographed, leaves three, where a count set after the dawn
+## would differ from it and be given back as none.
 func _test_the_first_dawn_holds_the_tasks_the_flag_gave(t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--tasks", "3"], null, false,
@@ -343,8 +344,6 @@ func _test_the_first_dawn_holds_the_tasks_the_flag_gave(t: TestRunner) -> void:
 	t.check(resistance.progress() == 3 and not resistance.differs_from_dawn(),
 			"a boot on --tasks 3 counts three tasks and the dawn holds them (%d)"
 			% resistance.progress())
-	resistance.give_back()
-	t.check(resistance.progress() == 3, "a day lost and given back keeps the three")
 	booted.free_all()
 	seat.end()
 

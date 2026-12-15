@@ -104,7 +104,9 @@ FILES: dict[str, str] = {
     # city: the map, its generation and its run-scoped state are the model; the scene and its
     # furniture (the folder's own layer) are the world; the ways out of the city are data, since
     # the texts and the day's spec are keyed on them. A tree's pictures and the ground its trunk
-    # takes are data, which the street trees' planner and the prop that draws a tree both read.
+    # takes are data, which the street trees' planner and the prop that draws a tree both read. A
+    # tag's look is a value the walls hand the fronts, data; the run's list of the tags' places and
+    # the count that stands them are the model.
     "src/city/block_layout.gd": "model",
     "src/city/block_plan.gd": "model",
     "src/city/city_exit.gd": "data",
@@ -112,6 +114,9 @@ FILES: dict[str, str] = {
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
     "src/city/garbage_sacks.gd": "model",
+    "src/city/graffiti.gd": "model",
+    "src/city/graffiti_look.gd": "data",
+    "src/city/graffiti_places.gd": "model",
     "src/city/held_streets.gd": "model",
     "src/city/ground_tiles.gd": "model",
     "src/city/litter.gd": "model",

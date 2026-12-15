@@ -155,6 +155,16 @@ const CURFEW_DAY_LENGTH_SECONDS := 180.0
 ## sabotage is a must on top of it: `RunCalendar.earned_good_ending()` asks for both.
 const RESISTANCE_GOAL := 5
 
+## **How many of the resistance's tags stand on the walls after each count of tasks done**, by the
+## count read at dawn (index 0 to 8, the eight tasks of days 6 to 13; a ninth counts as the eighth).
+## None at the start, so a player who never helps sees clean walls, and a few more for each task
+## *(inbox #2268 in fluffy-finch, the player deciding the progression: "graffiti should progress how
+## you suggested")*. A tag never moves and a new task only adds, so each step of the table is how
+## many places one task takes (`GraffitiPlaces`) and the table is what `Graffiti` stands. Four a
+## task is the plan's pick, open to the player's overturn; five is the next value if playing shows
+## the growth too faint.
+const GRAFFITI_AFTER_TASKS: Array[int] = [0, 4, 8, 12, 16, 20, 24, 28, 32]
+
 
 ## Day 13's column: this many army trucks down the main road, one behind the other this far apart.
 const COLUMN_TRUCKS := 3

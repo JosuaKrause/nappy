@@ -25,6 +25,15 @@ extends RefCounted
 ## generated city gets is a measurement and not a test, so it is not here: `tests/probes/
 ## merry_elk_poster_density.gd` reads it over the generated cities.
 ##
+## **The resistance's tags are worn on the same cells, and the walls own where each lies against the
+## paper**: which cells a tag may stand on and that a tag pastes and tears nothing are held on drawn
+## walls, each front recording the tags it is handed (`_Front`); over or beneath a sheet a crew pasted
+## and a sheet she tore is held in a generated city on the real fronts, each watched through a
+## drawer that records what it paints and an art that writes its sheets into the same record
+## (`tests/sheets_in_the_record.gd`), since only the order a front draws in says which lies over
+## which. How many tags stand is `Graffiti`'s (`tests/test_graffiti.gd`), and how a front draws a tag
+## it is handed is `tests/test_front_graffiti.gd`'s.
+##
 ## **Its generated cities come from the cache of generated cities** (`tests/city_map_cache.gd`): each
 ## seed's city is generated once in the test process and every case is handed a copy of its own,
 ## the same city `CityGenerator.generate()` builds for the seed. They stand for the cases that
@@ -32,6 +41,9 @@ extends RefCounted
 ## wall every front is in front of (`Building.blank_ground_floor_cells()`, the buildings' own).
 
 const MapCache := preload("res://tests/city_map_cache.gd")
+const FrontReads := preload("res://tests/front_reads.gd")
+const SheetsInTheRecord := preload("res://tests/sheets_in_the_record.gd")
+const UI := preload("res://tests/ui_screens.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 const SEEDS := [4248, 90215]
@@ -72,6 +84,10 @@ func run(t: TestRunner) -> void:
 	await _test_a_held_push_tears_every_sheet_she_slides_past(t)
 	await _test_a_door_in_the_wall_does_not_end_the_slide(t)
 	await _test_a_crew_under_a_covered_corner_does_not_paste(t)
+	_test_a_tag_keeps_clear_of_a_wall_end_and_of_alley_ground(t)
+	_test_a_tag_pastes_and_tears_nothing(t)
+	await _test_a_crew_pastes_over_a_tag_until_the_next_dawn(t)
+	await _test_a_torn_sprayed_sheet_draws_its_marble_and_shows_the_tag(t)
 
 # ----------------------------------------------------------------- the rig ---
 
@@ -551,6 +567,15 @@ class _Front extends Building:
 	func hand_over_posters(cells: Dictionary, _taken: bool) -> void:
 		handed = cells
 
+	## The tags it was last handed, over the sheets and beneath them, column -> `GraffitiLook`.
+	var tags_over: Dictionary = {}
+	var tags_under: Dictionary = {}
+
+	## Overrides Building.hand_over_graffiti.
+	func hand_over_graffiti(over: Dictionary, under: Dictionary) -> void:
+		tags_over = over
+		tags_under = under
+
 ## A poster art that composes nothing: the walls' rules decide what is pasted, not what it looks like.
 class _NoArt extends PosterArt:
 	## Overrides PosterArt.prepare.
@@ -629,6 +654,23 @@ class _DrawnWalls extends RefCounted:
 			if run.posters().has_sheet(tiles[wall][i]):
 				held.append(i)
 		return held
+
+	## Hands the walls the run's tags at `tasks` done, from every cell they say a tag may stand on,
+	## as the city's builder does, counted.
+	func wear_tags(tasks: int) -> void:
+		var resistance := ResistanceRunState.new()
+		resistance.set_progress(tasks)
+		var graffiti := Graffiti.new(GraffitiPlaces.of(walls.cells_for_tags(), Vector2i.ZERO,
+				run.run_rng("graffiti")), resistance)
+		graffiti.count_the_tasks()
+		walls.wear(graffiti)
+
+	## How many tags the fronts were last handed, over and beneath.
+	func tags_handed() -> int:
+		var count := 0
+		for front in fronts:
+			count += front.tags_over.size() + front.tags_under.size()
+		return count
 
 	func release() -> void:
 		for front in fronts:
@@ -1171,4 +1213,156 @@ func _test_a_door_in_the_wall_does_not_end_the_slide(t: TestRunner) -> void:
 	_stand_at(run[2], 1.0, diagonal)
 	await _wait(t, PosterWalls.PRESS_TO_TEAR * 0.75)
 	t.check(_run.posters().has_intact_sheet(run[2]), "walking off the front ends the slide")
+	_close()
+
+# --------------------------------------------------------------- the tags ---
+
+## **A tag stands only on a cell with blank wall on both sides and no alley ground near**: every cell
+## the walls give for a tag is a front whose two neighbors on the same wall are fronts too, with no
+## alley tile within `GRAFFITI_ALLEY_CLEARANCE` of the wall's own tile, and every such cell is given.
+## Alley ground is laid at three walls, one tile in from the street, as a courtyard's passage lies on
+## a map that lists it among no alley lots; a wall end and a cell near that ground are each left out.
+func _test_a_tag_keeps_clear_of_a_wall_end_and_of_alley_ground(t: TestRunner) -> void:
+	var drawn := _DrawnWalls.new(1)
+	var alleys: Array[Vector2i] = []
+	for wall: Array in drawn.tiles:
+		if wall.size() >= 7 and alleys.size() < 3:
+			var at: Vector2i = wall[3]
+			alleys.append(at + Vector2i(0, -1 - PosterWalls.GRAFFITI_ALLEY_CLEARANCE))
+	for tile in alleys:
+		drawn.map.lay(tile, GameEnums.TileType.ALLEY)
+	var given := {}
+	for tile in drawn.walls.cells_for_tags():
+		given[tile] = true
+	var wanted := {}
+	var at_an_end := 0
+	var near_an_alley := 0
+	for wall: Array in drawn.tiles:
+		for i in wall.size():
+			var tile: Vector2i = wall[i]
+			var inside := i > 0 and i < wall.size() - 1
+			var clear := true
+			for alley in alleys:
+				var apart := (alley - (tile + Vector2i.UP)).abs()
+				clear = clear and maxi(apart.x, apart.y) > PosterWalls.GRAFFITI_ALLEY_CLEARANCE
+			at_an_end += 0 if inside else 1
+			near_an_alley += 1 if inside and not clear else 0
+			if inside and clear:
+				wanted[tile] = true
+	t.check(alleys.size() == 3 and at_an_end > 0 and near_an_alley > 0,
+			"the drawn walls have wall ends and cells near alley ground to leave out (%d, %d)"
+			% [at_an_end, near_an_alley])
+	t.check(given.size() > 0 and given == wanted,
+			"a tag's cells are the inside cells of a wall clear of alley ground, and all of them (%d of %d)"
+			% [given.size(), wanted.size()])
+	drawn.release()
+
+## **A tag pastes nothing and tears nothing**: over every dawn from the first poster day to the last,
+## the walls hold the same sheets with eight tasks' tags worn as with none, the tags handed to the
+## fronts all the while.
+func _test_a_tag_pastes_and_tears_nothing(t: TestRunner) -> void:
+	var bare := _DrawnWalls.new(1)
+	var sprayed := _DrawnWalls.new(1)
+	sprayed.wear_tags(8)
+	var differ: Array[int] = []
+	var handed := 0
+	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		bare.dawn(day)
+		sprayed.dawn(day)
+		handed = maxi(handed, sprayed.tags_handed())
+		if bare.run.posters().to_data() != sprayed.run.posters().to_data():
+			differ.append(day)
+	t.check(handed > 0, "the fronts were handed tags (%d)" % handed)
+	t.check(differ.is_empty(), "the walls hold the same sheets with tags as without (days %s differ)"
+			% [differ])
+	bare.release()
+	sprayed.release()
+
+## A run of the opened city's walls with eight tasks' tags worn, from every cell the walls say a tag
+## may stand on, as the city's builder hands them; the front tiles that wear one, sorted.
+func _wear_every_tag() -> Array[Vector2i]:
+	var resistance := ResistanceRunState.new()
+	resistance.set_progress(Tuning.GRAFFITI_AFTER_TASKS.size() - 1)
+	var graffiti := Graffiti.new(GraffitiPlaces.of(_walls.cells_for_tags(), _map.home_tile(),
+			_run.run_rng("graffiti")), resistance)
+	graffiti.count_the_tasks()
+	_walls.wear(graffiti)
+	var tagged: Array[Vector2i] = []
+	for tile: Vector2i in _walls.fronts():
+		if graffiti.tag_at(tile) != null:
+			tagged.append(tile)
+	tagged.sort()
+	return tagged
+
+## Watches the front `tile` is in front of: what it paints and the sheets it draws, in one record.
+func _watch_the_front_of(tile: Vector2i) -> Building:
+	var building := _building_of(tile)
+	FrontReads.watch(building, _library)
+	SheetsInTheRecord.record_the_sheets_of(building)
+	return building
+
+## **A sheet a crew pastes over a tag lies over the paint that day, and the paint over it from the
+## next dawn**: a crew stood at a tagged cell, in her view, pastes the cell, and its front draws the
+## tag beneath the sheet; the next morning's walls draw it over.
+func _test_a_crew_pastes_over_a_tag_until_the_next_dawn(t: TestRunner) -> void:
+	await _open(t, SEEDS[0])
+	var tagged := _wear_every_tag()
+	t.check(not tagged.is_empty(), "the city wears tags (%d)" % tagged.size())
+	if tagged.is_empty():
+		_close()
+		return
+	var tile: Vector2i = tagged[0]
+	var building := _watch_the_front_of(tile)
+	_walls.dress_for(DAY, DaySpec.for_day(DAY))
+	var at := _map.tile_to_world(tile)
+	RunCity.events(_city).use_controls(null)
+	var crew := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("poster_crew"), at)
+	_her.teleport_to(at + Vector2(0.0, 3.0 * Tuning.TILE_SIZE))
+	var pasted := await _wait_until(t, func() -> bool: return _run.posters().has_sheet(tile),
+			PosterWalls.FIRST_PASTE_AFTER + 1.0)
+	RunCity.events(_city).retire(crew)
+	await UI.frames(t, 2)
+	var col := SheetsInTheRecord.column_of(building, _map, tile)
+	var that_day := SheetsInTheRecord.tag_against_sheets(building, col)
+	t.check(pasted and that_day == "under",
+			"the crew pasted the tagged cell (%s) and the tag lies beneath its sheet (%s)" % [pasted, that_day])
+	_run.posters().photograph()
+	_walls.dress_for(DAY + 1, DaySpec.for_day(DAY + 1))
+	await UI.frames(t, 2)
+	var next_day := SheetsInTheRecord.tag_against_sheets(building, col)
+	t.check(next_day == "over", "the next dawn the tag lies over the sheet (%s)" % next_day)
+	_close()
+
+## **A sprayed sheet tears like any other, and the tag shows beneath the scrap**: torn one by one,
+## the sheets on the tagged cells draw the same marbles and the same tears with the tags worn as with
+## none, over the pre-bag and a whole bag, so a pursuer comes for one of them; and a torn sprayed
+## sheet's front draws the tag beneath it.
+func _test_a_torn_sprayed_sheet_draws_its_marble_and_shows_the_tag(t: TestRunner) -> void:
+	await _open(t, SEEDS[0])
+	var tagged := _wear_every_tag()
+	var tears := PosterWalls.TEAR_PRE_BAG.size() + PosterWalls.TEAR_BAG.size()
+	t.check(tagged.size() >= tears, "there are tagged cells to tear (%d)" % tagged.size())
+	if tagged.size() < tears:
+		_close()
+		return
+	EventBus.poster_pursuit_sent.connect(_count_a_pursuit)
+	var building := _watch_the_front_of(tagged[0])
+	_run.posters().photograph()
+	var sprayed := await _tear_one_sheet_each(t, tagged, tears)
+	var sprayed_tears: Array[int] = []
+	for i in tears:
+		sprayed_tears.append(int(_run.posters().sheet_at(tagged[i])["tear"]))
+	await UI.frames(t, 2)
+	var shown := SheetsInTheRecord.tag_against_sheets(building,
+			SheetsInTheRecord.column_of(building, _map, tagged[0]))
+	t.check(shown == "under", "a torn sprayed sheet's front draws the tag beneath it (%s)" % shown)
+	_run.posters().give_back()
+	_walls.wear(Graffiti.none())
+	var bare := await _tear_one_sheet_each(t, tagged, tears)
+	var bare_tears: Array[int] = []
+	for i in tears:
+		bare_tears.append(int(_run.posters().sheet_at(tagged[i])["tear"]))
+	t.check(sprayed.count(true) == 1 and sprayed == bare and sprayed_tears == bare_tears,
+			"the sprayed sheets draw the marbles and tears the bare ones do (%s, %s)" % [sprayed, bare])
+	EventBus.poster_pursuit_sent.disconnect(_count_a_pursuit)
 	_close()

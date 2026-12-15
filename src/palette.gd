@@ -217,6 +217,18 @@ static func burnt(colour: Color) -> Color:
 static func burnt_wall(colour: Color) -> Color:
 	return colour.lerp(Color("5b5550"), 0.62)
 
+## **The four color pairs the resistance's tags are sprayed in**, each the fill and then the
+## outline, which tint the sign's two white layers (`art/graffiti/`): pink in pale green, violet in
+## sand, peach in dark teal, dark green in rose. Two colors with drips are what tell a tag from the
+## chalk mark, one pale color on an alley's ground; none of the eight is a danger cue's amber or
+## red, so a tag never borrows what a color means in the vocabulary.
+const GRAFFITI_PAIRS: Array[Array] = [
+	[Color("c4708f"), Color("9fcab0")],
+	[Color("5a4580"), Color("d2a684")],
+	[Color("e89f80"), Color("1f474a")],
+	[Color("2f6b50"), Color("e8a9c0")],
+]
+
 # --------------------------------------------------------------- the crowd ---
 # Walkers and cars are drawn as a near-white body plus a full-colour trim overlay, the same
 # split the buildings use, so ninety people are not one silhouette in one colour.
