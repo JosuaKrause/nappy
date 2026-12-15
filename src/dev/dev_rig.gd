@@ -35,10 +35,18 @@ func setup_follow_camera(parent: Node, follow_id: String, zoom: float) -> void:
 ## Scales `camera`'s own zoom by `factor` — relative to whatever zoom the camera is authored with, so
 ## `0.5` on her camera is half her normal zoom whatever that is. A no-op for a factor of one or no
 ## camera.
+##
+## **The camera is then made to draw it.** Her camera smooths its position under physics
+## interpolation, and once it is settled on a spot the viewport takes a new zoom from it only when
+## something moves it: a day that waits at her door holds her still, so the picture stays at the
+## zoom she plays at while the camera's own `zoom` already says otherwise. Resetting the camera's
+## interpolation and its scroll puts the zoom on the viewport at once and on the next tick.
 static func apply_zoom(camera: Camera2D, factor: float) -> void:
 	if not camera or is_equal_approx(factor, 1.0):
 		return
 	camera.zoom *= factor
+	camera.reset_physics_interpolation()
+	camera.force_update_scroll()
 
 func _setup_follow(parent: Node, follow_id: String) -> void:
 	_follow_id = follow_id
