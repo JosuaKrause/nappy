@@ -1,0 +1,130 @@
+== 1. The factors ==
+today (block 8, streets 6 and 6): a block's side 256 px (x1.00); a period along a street across 448 px, 4.87 s (x1.000); along a street up 448 px, 4.87 s (x1.000); the mean 448 px (x1.000)
+   a calm zone of 2 by 2 blocks, corner to corner: 10.82 s; the map 160 by 160 tiles, 5120 by 5120 px; a junction box 6 by 6 tiles; the screen 1.43 periods wide and 0.80 high; a front 4 bays of 64 px
+block 10: a block's side 320 px (x1.25); a period along a street across 544 px, 5.91 s (x1.214); along a street up 512 px, 5.57 s (x1.143); the mean 528 px (x1.179)
+   a calm zone of 2 by 2 blocks, corner to corner: 13.04 s; the map 194 by 182 tiles, 6208 by 5824 px; a junction box 7 by 6 tiles; the screen 1.18 periods wide and 0.70 high; a front 5 bays of 64 px
+block 12: a block's side 384 px (x1.50); a period along a street across 608 px, 6.61 s (x1.357); along a street up 576 px, 6.26 s (x1.286); the mean 592 px (x1.321)
+   a calm zone of 2 by 2 blocks, corner to corner: 15.00 s; the map 216 by 204 tiles, 6912 by 6528 px; a junction box 7 by 6 tiles; the screen 1.05 periods wide and 0.62 high; a front 6 bays of 64 px
+her door to the nearest calm ground, median over 40 cities on streets of 6 (probes p6 and t1): 45 tiles today, 50 at a block of 10, 55 at 12: 15.7, 17.4 and 19.1 s (x1.11 and x1.22); to the second: 54, 61 and 68 tiles
+
+== 2. The meters and the day's clock ==
+the calm zone's relation of tests/test_generator.gd (one walk across is not a whole meter; a block and a zone cost about the same a walk):
+  lattice                          street rate  calm x   calm rate   zone fill  across   laps: zone block strip
+  today                                0.4200     21.0     8.82/s    11.34 s   10.82 s   1.05  1.44  1.05
+  block 10, nothing moved              0.4200     21.0     8.82/s    11.34 s   13.04 s   0.87  1.15  0.85   FAILS
+  block 10, calm x 18                  0.4200     18.0     7.56/s    13.23 s   13.04 s   1.01  1.34  1.00   FAILS
+  block 10, calm x 17.5                0.4200     17.5     7.35/s    13.61 s   13.04 s   1.04  1.38  1.02
+  block 10, calm x 17                  0.4200     17.0     7.14/s    14.01 s   13.04 s   1.07  1.42  1.05
+  block 10, street rate 0.3675, x 19.5 0.3675     19.5     7.17/s    13.95 s   13.04 s   1.07  1.42  1.05
+  block 10, street rate 0.356, x 20    0.3560     20.0     7.12/s    14.04 s   13.04 s   1.08  1.43  1.06
+  block 12, calm x 15 (the plan)       0.4200     15.0     6.30/s    15.87 s   15.00 s   1.06  1.34  1.04
+the day (Tuning: a whole day of street alone reaches 88% of the meter; tests/test_meters.gd holds it):
+  today                                                day 210 s, curfew 180 s: a day of street alone reaches 88% and 76%
+  clock x1.14 (the walked day's arithmetic), rate kept day 240 s, curfew 206 s: a day of street alone reaches 101% and 87%
+  clock x1.14, rate 0.3675                             day 240 s, curfew 206 s: a day of street alone reaches 88% and 76%
+  clock x1.18 (the period, the most), rate 0.356       day 248 s, curfew 212 s: a day of street alone reaches 88% and 75%
+  a day walked well, today: out 15.7 s, calm 10.6 s, back 15.7 s = 41.9 s, 20% of a clock of 210 s
+  a day walked well, block 10, nothing moved: out 17.4 s, calm 10.5 s, back 17.4 s = 45.3 s, 22% of a clock of 210 s
+  a day walked well, block 10, calm x 17: out 17.4 s, calm 13.0 s, back 17.4 s = 47.8 s, 23% of a clock of 210 s
+  a day walked well, block 12, nothing moved: out 19.1 s, calm 10.4 s, back 19.1 s = 48.7 s, 23% of a clock of 210 s
+  a day walked well, block 12, calm x 15: out 19.1 s, calm 14.6 s, back 19.1 s = 52.9 s, 25% of a clock of 210 s
+the apartment court's own relation (its comment: it crosses in 4.9 s against the 5.7 s it fills in; a court fills at twice the zone's rate):
+  today, 10 tiles: crossed in 4.9 s against 5.7 s to fill (1.15)
+  block 10, 10 tiles, calm rate 7.14: crossed in 4.9 s against 7.0 s to fill (1.42)
+  block 10, 12 tiles, calm rate 7.14: crossed in 5.9 s against 7.0 s to fill (1.19)
+  block 12, 14 tiles, calm rate 6.30: crossed in 6.9 s against 7.9 s to fill (1.15)
+the bar's fall while walking (Tuning.EXCITEMENT_DECAY_WALKING 6.0; a quiet street nets about 3.8 a second, so the crowd's floor is about 2.2):
+  today: net fall 3.8 a second; a period of quiet street (448 px, 4.87 s) gives back 18.5 points; a full bar empties in 26 s
+  block 10, kept: net fall 3.8 a second; a period of quiet street (528 px, 5.74 s) gives back 21.8 points; a full bar empties in 26 s
+  block 10, 5.4: net fall 3.2 a second; a period of quiet street (528 px, 5.74 s) gives back 18.4 points; a full bar empties in 31 s
+  block 10, 5.1: net fall 2.9 a second; a period of quiet street (528 px, 5.74 s) gives back 16.6 points; a full bar empties in 34 s
+  block 12, 5.1 (the plan): net fall 2.9 a second; a period of quiet street (592 px, 6.43 s) gives back 18.7 points; a full bar empties in 34 s
+  the fall at which a period gives back today's 18.5: 5.42
+
+== 3. The lights (Tuning.signal_cycle_seconds(): twice SIGNAL_PROGRESSION_BLOCKS times a car's travel over a period of the main road, which runs up) ==
+  today, wave 3: cycle 17.1 s, main green 8.1 s (47%), her longest wait to cross the main road 10.1 s, 2.1 periods of walking
+  block 10, wave 3: cycle 19.5 s, main green 10.5 s (54%), her longest wait to cross the main road 12.5 s, 2.2 periods of walking
+  block 10, wave 2: cycle 13.0 s, main green 4.0 s (31%), her longest wait to cross the main road 6.0 s, 1.1 periods of walking
+  block 12, wave 3: cycle 21.9 s, main green 12.9 s (59%), her longest wait to cross the main road 14.9 s, 2.4 periods of walking
+  block 12, wave 2: cycle 14.6 s, main green 5.6 s (38%), her longest wait to cross the main road 7.6 s, 1.2 periods of walking
+
+== 4. Lengths written in tiles (a period is 14 tiles today; 16 and 17 at a block of 10, mean 16.5; 18 and 19 at 12, mean 18.5) ==
+  the dog walker's route (32 px/s): 30 tiles = 2.14 periods today; kept at a block of 10, 1.82; at 36 tiles, 2.18 (the plan at 12: 40 tiles, 2.16); one way 30.0 s -> 36.0 s
+  the police patrol's route (74 px/s): 40 tiles = 2.86 periods today; kept at a block of 10, 2.42; at 48 tiles, 2.91 (the plan at 12: 54 tiles, 2.92); one way 17.3 s -> 20.8 s
+  the unmarked van's route (130 px/s): 50 tiles = 3.57 periods today; kept at a block of 10, 3.03; at 60 tiles, 3.64 (the plan at 12: 68 tiles, 3.68); one way 12.3 s -> 14.8 s
+  the army column's route (120 px/s): 50 tiles = 3.57 periods today; kept at a block of 10, 3.03; at 60 tiles, 3.64 (the plan at 12: 68 tiles, 3.68); one way 13.3 s -> 16.0 s
+  a route with no length written (RouteSpec.DEFAULT_TILES): 24 tiles = 1.71 periods today; kept at a block of 10, 1.45; at 28 tiles, 1.70 (the plan at 12: 32 tiles, 1.73)
+  the hints' search for a crossing (NearestCrossing.SEARCH_TILES): 10 tiles = 0.71 periods today; kept at a block of 10, 0.61; at 12 tiles, 0.73 (the plan at 12: 14 tiles, 0.76)
+  the least walk from her door to a park (MIN_HOME_TO_PARK_TILES): 30 tiles = 2.14 periods today; kept at a block of 10, 1.82; at 36 tiles, 2.18 (the plan at 12: 40 tiles, 2.16); one way 10.4 s -> 12.5 s
+  the beat of the man who shouts (30 px/s): 8 tiles -> 10; one way 8.5 s -> 10.7 s
+  the beat of the chatting mother (26 px/s): 8 tiles -> 10; one way 9.8 s -> 12.3 s
+  the patrol car's reach on the night of the raid: half her block and half the street it ends at: 4 + 3 = 7 tiles today, 5 + 3.5 = 8.5 at a block of 10 (9.5 at 12)
+  a crossing is at most half a period off: 7 tiles today, 8.5 at a block of 10
+  the draw band (Tuning.EVENT_DRAW_AHEAD, one period, the longer of the two): 448 px today, 544 at a block of 10 (608 at 12)
+  a block's own cuts: the plaza 4 of 8 today (half the side); at a block of 10 on even rows it is 4 (leaves 6 rows, two floors) or 6 (leaves 4 rows, one floor)
+  the apartment mass: 22 tiles square today with a court of 10 (6 tiles of building a side); 26 by 27 at a block of 10: a court of 10 leaves 8 rows north and south, one of 12 leaves 7 (6 and 8 on even rows)
+
+== 5. The crowd's box and a street's sections ==
+  today: 11429 px of street in the crowd's box of 1,600 px (1.00 of today's); unmoved, the sidewalks are 1.00 times as full
+  block 10: 9706 px of street in the crowd's box of 1,600 px (0.85 of today's); unmoved, the sidewalks are 1.18 times as full
+  block 12: 8655 px of street in the crowd's box of 1,600 px (0.76 of today's); unmoved, the sidewalks are 1.32 times as full
+  walkers (Tuning.CROWD_PEDESTRIANS_PER_ACT) (200, 150, 42, 70): x0.85 -> (170, 128, 36, 60); the plan at 12, x0.76 -> (152, 114, 32, 53)
+  block 8: a street's three sections (StreetLocations.SECTION_ENDS) [3, 2, 3] tiles = [96, 64, 96] px
+  block 10: a street's three sections (StreetLocations.SECTION_ENDS) [3, 4, 3] tiles = [96, 128, 96] px
+  block 12: a street's three sections (StreetLocations.SECTION_ENDS) [4, 4, 4] tiles = [128, 128, 128] px
+  a lane of real-size cars over a block and its street (the signed plan's 3.5: a car and its least gap are 102.5 px heading across, 70.9 heading up):
+    the signed plan (block 8, streets 7 and 6): 4.7 on a street running across, 6.3 on one running up
+    block 10: 5.3 on a street running across, 7.2 on one running up
+    block 12: 5.9 on a street running across, 8.1 on one running up
+
+== 6. A parked vehicle with its footprint's middle on the middle of a sidewalk of 64 px (she needs 28) ==
+  crowd car, taxi: on a street across 16.9 px free on each side (11.1 under her 28); on a street up 8.6 (19.4 under); at the curb, as signed for a street up, it left 17.3 on one side
+  police car: on a street across 16.9 px free on each side (11.1 under her 28); on a street up 8.6 (19.4 under); at the curb, as signed for a street up, it left 17.3 on one side
+  delivery van and truck: on a street across 15.9 px free on each side (12.1 under her 28); on a street up 6.9 (21.1 under); at the curb, as signed for a street up, it left 13.8 on one side
+  ice cream truck: on a street across 16.1 px free on each side (11.9 under her 28); on a street up 7.3 (20.7 under); at the curb, as signed for a street up, it left 14.6 on one side
+  repair van: on a street across 15.9 px free on each side (12.1 under her 28); on a street up 6.9 (21.1 under); at the curb, as signed for a street up, it left 13.8 on one side
+  unmarked van, army truck: on a street across 16.1 px free on each side (11.9 under her 28); on a street up 7.3 (20.7 under); at the curb, as signed for a street up, it left 14.6 on one side
+  moving van (from the clips, measured at its install): on a street across 15.8 px free on each side (12.2 under her 28); on a street up 6.8 (21.2 under); at the curb, as signed for a street up, it left 13.5 on one side
+  fire truck: on a street across 14.9 px free on each side (13.1 under her 28); on a street up 5.4 (22.6 under); at the curb, as signed for a street up, it left 10.8 on one side
+  riot van (about 38 deep with its boards, measured at its install): on a street across 13.0 px free on each side (15.0 under her 28); on a street up by its measure
+  a wreck lying across its street on a street across, along it on a street up: on a street across 3.6 px free on each side (24.4 under her 28); on a street up 8.6 (19.4 under); at the curb, as signed for a street up, it left 17.3 on one side
+  a footprint shuts a sidewalk of 64 from its middle when it is wider than 64 - 2 x 28 = 8 px; nothing turns with the curb's line, since none is read
+  its field's point moves with it: from the middle of the curb tile (16 px in) to the band's middle (32), 16 px toward the house on both kinds of street
+  the repair van's site (the hole, its frame and cones, 20 px across in the signed table: 52.3 less 32.3) beside the van in the middle: 15.9 px a side on a street across, 6.9 on a street up, so it stands behind the van on both
+  the delivery truck (85.9 long) with a site of 32 px behind it is 118 px along its sidewalk; a section of a block of 10 is 96, 128 and 96 px
+  the repair van (89.3 long) with a site of 32 px behind it is 121 px along its sidewalk; a section of a block of 10 is 96, 128 and 96 px
+
+== 7. The water tower against the roofs it stands on ==
+the plan's tower: its top 122.5 units up (4.9 m at K), a picture of 128 px from the front of its foot to the far rim of its top (236.6 px at 9 m, probe p9);
+one section of its tank out (the sheet's model: the top at 103.1 units, three hoops where there were four): 4.1 m, 79 px standing where it stood 94, a picture of 113 px, 0.46 of true; its shadow's far end 51 px west and south (61 before)
+ block 10 (probe t1): 5698 lots of homes and shops; roofs by their rows: 2 rows 36%, 3 rows 1%, 4 rows 31%, 6 rows 31%, 8 rows 1%; roofs with an inner cell (the ones that carry anything): 58%
+   picture         of true   roofs that hold it   of the roofs that carry anything   rows to stand in, mean
+      96 px        0.41       57.5%               98.7%                        2.0
+     113 px        0.46       28.9%               49.6%                        2.0
+     128 px        0.54       28.9%               49.6%                        2.0
+     160 px        0.68       28.9%               49.6%                        1.0
+ block 12 (the plan's j2): 5743 lots of homes and shops; roofs by their rows: 2 rows 33%, 3 rows 1%, 4 rows 4%, 6 rows 31%, 8 rows 30%, 10 rows 0%, 12 rows 0%; roofs with an inner cell (the ones that carry anything): 63%
+   picture         of true   roofs that hold it   of the roofs that carry anything   rows to stand in, mean
+      96 px        0.41       62.1%               98.6%                        3.8
+     113 px        0.46       58.3%               92.7%                        3.0
+     128 px        0.54       58.3%               92.7%                        3.0
+     160 px        0.68       58.3%               92.7%                        2.0
+ (the tank is 54 px across at both heights, so it spans two columns; the plan's table took the width as scaling with the height)
+
+== 8. The screen, the rings and a street running across (world px; the view is 640 by 360 at zoom 2) ==
+  the covered corners (ScreenCover, the player's rule of feathery-lynx #581): below 35.5 px under the screen's middle, beyond 175.5 px to each side of it; with the rings 200 design px under the middle (the entry bouncy-penguin's offer) below 75.5
+  the meter bars cover the top 15.5 px
+  a street running across is 192 px; above the rings' top the screen has 215.5 px, 23.5 more than the street; under the bars 200.0, 8.0 more
+  she on the lower sidewalk, s px above its house edge (14 to 50; 32 is its middle line), the camera on her:
+    against the houses    : her sidewalk's lower edge 14 px under the middle (0.0 px of it in the corners' rows); the far sidewalk's far edge 178 px over it (0 px off the screen, 13.5 px under the bars)
+    the lane by the houses: her sidewalk's lower edge 16 px under the middle (0.0 px of it in the corners' rows); the far sidewalk's far edge 176 px over it (0 px off the screen, 11.5 px under the bars)
+    the middle line       : her sidewalk's lower edge 32 px under the middle (0.0 px of it in the corners' rows); the far sidewalk's far edge 160 px over it (0 px off the screen, 0.0 px under the bars)
+    the lane by the curb  : her sidewalk's lower edge 48 px under the middle (12.5 px of it in the corners' rows); the far sidewalk's far edge 144 px over it (0 px off the screen, 0.0 px under the bars)
+    against the curb      : her sidewalk's lower edge 50 px under the middle (14.5 px of it in the corners' rows); the far sidewalk's far edge 142 px over it (0 px off the screen, 0.0 px under the bars)
+  the look-ahead (Stroller.CAMERA_LOOK_AHEAD 46 px, 0.7 of it up and down the screen: 32.2 px) when she faces up the screen from the middle line: her sidewalk's lower edge 64.2 px under the middle, 28.7 px of its 64 in the corners' rows (with the lower rings 0.0)
+  the camera on the street's middle: her sidewalk lies 32 to 96 px under the screen's middle, 60.5 of its 64 px in the corners' rows
+  the camera's middle may stand from 12 px (the far edge at the screen's top; 27.5 under the bars) to 35.5 px above the street's lower edge: her sidewalk's middle line is at 32
+  with the lower rings it may stand up to 75.5 px above the lower edge: the view then reaches 63.5 px up the far fronts (23.5 today), of a ground floor of 64 and a door of 54
+  along her sidewalk the corners begin 175.5 px to each side of the screen's middle; with the look-ahead of 46 px she sees her sidewalk 221.5 px ahead and 129.5 behind before a corner's column, and 366 and 274 to the screen's edge above the rings
+  on the upper sidewalk (s 142 to 178 above the lower edge) the lower sidewalk lies wholly in the corners' rows with today's rings and with the lower ones;
+  a street running up is 224 px: from the middle of one sidewalk the far one lies 128 to 192 px to the side, 16.5 px of it in a corner's columns (none today, at 192)
