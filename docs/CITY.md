@@ -2951,6 +2951,19 @@ Top-down camera with a fake vertical extrusion:
     still free and then the rest of its step in the shuffle's order. Nothing looks at where a task
     is, so the walls show a count and never a list (PLAYTEST-02 14). The list comes from the seed
     and the count from the run, so nothing is saved.
+  - **Wall places**: the places of the list whose position `i` has `i + i / 4` (whole division) even
+    (0, 2, 5, 7, 8, 10, 13, 15, ...: two of each task's four, 16 cells of 32) are wall places: the
+    dawn's pasting never hangs the *first* sheet on one, from the first poster day and for every
+    player, so it tells nothing about the tasks. At least half of the tags are seen on bare wall;
+    the other places stand on bare wall until a dawn or a crew pastes a sheet there, and by the last
+    days the dawn has pasted nearly every one. The rule is not "the even positions", which would give
+    the wall places two of the four color pairs and the other places the other two, so the paint's
+    color would say which lies on wall: here every pair and every sign comes up on both kinds. A
+    sheet that already hangs on a wall place is pasted over like any other, a poster crew pastes a
+    wall place like any cell, and from then on it is an ordinary cell (`Graffiti.keeps_bare()`,
+    `PosterWalls._paste_one()`'s `may_hang_the_first`). The dawn still takes the same rolls for a
+    kept cell, so no other cell's sheet moves. The list is known to the walls before their first
+    pasting, since it decides where the dawn hangs no first sheet as well as where the tags stand.
   - **The look** of the place at position `i` is sign `(i + s) % 3` and pair `(i + p) % 4`, `s` and
     `p` drawn from the same stream, so twelve places in a row are twelve looks; each is shifted a
     whole number of pixels, up to six, along its wall. A tag never moves and never changes its look.

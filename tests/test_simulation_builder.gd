@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_both_worlds_events_report_on_the_bus_it_was_handed(t)
 	_test_the_dressed_day_pastes_the_walls(t)
 	await _test_the_tags_are_counted_before_the_walls_are_dressed(t)
+	await _test_the_walls_know_the_list_before_their_first_pasting(t)
 	await _test_each_setting_reaches_its_part(t)
 	_test_polygon_shadows_reach_the_crowd(t)
 	await _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t)
@@ -327,6 +328,42 @@ func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> v
 	t.check(before == 0 and after == Tuning.GRAFFITI_AFTER_TASKS[3],
 			"three tasks: no tag before the dawn, %d after it (%d, %d)"
 			% [Tuning.GRAFFITI_AFTER_TASKS[3], before, after])
+	_free(made)
+
+## **The walls know the run's list before their first pasting**: a city of the same twelve fronts,
+## whose dawns are none of them pasted yet, dressed through day 14 at once, holds sheets and holds
+## none on a wall place of its list (`Graffiti.keeps_bare()`). Handing the walls the list after
+## their first `dress_for()` would hang a first sheet on those cells.
+func _test_the_walls_know_the_list_before_their_first_pasting(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var buildings: Array[Building] = []
+	for front in _fronts(map, 6, 12):
+		var building := FrontReads.new_building()
+		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
+		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
+		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		buildings.append(building)
+	var made := _city(t, null, null, false, buildings, map)
+	var run: RunState = made["run"]
+	var walls := (made["simulation"] as Node).get_node("Posters") as PosterWalls
+	var list := Graffiti.new(GraffitiPlaces.of(walls.cells_for_tags(), map.home_tile(),
+			run.run_rng("graffiti")), null)
+	(made["world"] as CityDressing).day_dressed.emit(Tuning.RUN_LENGTH_DAYS,
+			DaySpec.for_day(Tuning.RUN_LENGTH_DAYS))
+	var on_wall_places := 0
+	var elsewhere := 0
+	for tile: Vector2i in run.posters().cells():
+		if list.keeps_bare(tile):
+			on_wall_places += 1
+		else:
+			elsewhere += 1
+	var wall_places := 0
+	for tile in walls.cells_for_tags():
+		wall_places += 1 if list.keeps_bare(tile) else 0
+	t.check(wall_places > 0 and elsewhere > 0 and on_wall_places == 0,
+			"%d wall places among the cells, %d sheets elsewhere, %d on a wall place"
+			% [wall_places, elsewhere, on_wall_places])
 	_free(made)
 
 ## How many tags `buildings` drew when last drawn: two paints each.
