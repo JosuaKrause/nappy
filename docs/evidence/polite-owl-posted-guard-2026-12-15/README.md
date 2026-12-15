@@ -14,9 +14,9 @@ test holds the order (`tests/test_roadblock_look.gd`).
 Run it from a checkout: copy `rig.gd` and `rig.tscn` to `tests/probes/polite_owl_posted_guard_rig.gd` and `.tscn`, then
 `"$GODOT" --path . --resolution 1280x720 --disable-vsync res://tests/probes/polite_owl_posted_guard_rig.tscn -- --no-save`
 with a display. It saves `posted.png` and `off-1.png` to `off-3.png` in `user://posted-guard`, and `compose.py` cuts them into
-the two pictures (`uv run python compose.py BEFORE_DIR AFTER_DIR OUT_DIR`). The "before" pictures are the same run with
-`roadblock_look.gd` as it is on `main` (the commit this branch was made from, `1e2f155dffdbb4cee42a4a6a0a815aed7052297a`), the "after"
-ones on the branch's head named in the description.
+the two pictures (`uv run python compose.py BEFORE_DIR AFTER_DIR OUT_DIR`). The "before" pictures are the same run in a throwaway checkout of `main` with every file of `src/` as on it
+(`25914d4d1f15f8f1fe952a0cf72eb382b296a7a7`), so the
+barrier is drawn as `main` draws it, once; the "after" ones are the branch's head named in the description.
 
 - `pictures/posted-before-after.png`: the guard south of the barrier, posted, with a person behind his feet (left of him) and one
   in front (right). Before, the person behind him is drawn over him; after, he is drawn over the person behind and the

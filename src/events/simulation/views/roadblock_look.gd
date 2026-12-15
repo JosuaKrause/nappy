@@ -65,10 +65,10 @@ func _draw_roadblock(canvas: CanvasItem) -> void:
 	if canvas == event and _band != null:
 		_draw_the_chaser(canvas)
 		return
-	# The event's own halo ring (`canvas != self`) traces what is costing her: only the man once he
-	# has set off (his halo would otherwise paint over the band wherever he stands south of it). The
-	# barrier and the guards still posted have a rim of their own, `_band_halo`, which draws them
-	# through `draw_the_band()`.
+	# The halo ring (`canvas != self`) traces what is costing her: both guards and the band while
+	# nobody has set off, only the man once he has set off (his halo would otherwise paint over the
+	# band wherever he stands south of it). A departing guard's band has a rim of its own,
+	# `_band_halo`.
 	if _barrier_post == null or _barrier_post.chaser_side() == 0 \
 			or event.is_only_its_barrier() or _band == null:
 		draw_the_band(canvas, _roadblock_band_at())
@@ -286,13 +286,15 @@ func _move_the_posted_guards(at: Vector2, shown: bool, redraw: bool) -> void:
 		for side: int in _posted:
 			_posted[side].queue_redraw()
 
-## What changes which sides are posted: the side of the guard who set off, and whether the far one
-## has begun to walk away.
+## What changes which sides are posted, asked exactly as `EventBarrierPost.sides_still_posted()`
+## decides them: the side of the guard who set off, and whether the far guard has left his post
+## (walking or already gone, which a walk that ends in one step makes of him before a frame is
+## drawn). Which sides its look names does not change.
 func _posted_sides_key() -> int:
 	if _barrier_post == null:
 		return 0
-	var walking := _barrier_post.where_the_far_guard_walks() != Vector2.INF
-	return (_barrier_post.chaser_side() + 2) * 2 + (1 if walking else 0)
+	var left := _barrier_post.has_the_far_guard_left()
+	return (_barrier_post.chaser_side() + 2) * 2 + (1 if left else 0)
 
 ## Makes the nodes of the guards now posted, the body being at `at`, frees those of the sides no
 ## longer posted and works out where each stands.
@@ -386,10 +388,11 @@ func rim_holder() -> Node2D:
 		return null
 	return super()
 
-## What the band's own rim stands behind: the band's first slice, or the band. A roadblock's field
-## has no peak (`FieldSpec.of(0.0, ...)`), so it never charges the meter and no rim is ever lit on
-## the band; were one, it would lie over a guard posted north of the barrier, whose feet sort
-## before the first slice.
+## What the band's own rim stands behind: the band's first slice, or the band. The band carries a
+## rim only while a guard walks away from it, when the far one has left his post too, so no posted
+## guard stands for it to lie over. A roadblock's field has no peak (`FieldSpec.of(0.0, ...)`), so
+## it charges nothing and no rim is lit in play; the one that would lie over a guard posted north
+## of the barrier is the event's own, while both stand posted.
 func band_rim_holder() -> Node2D:
 	if not _slices.is_empty() and _slices[0].is_inside_tree():
 		return _slices[0]
