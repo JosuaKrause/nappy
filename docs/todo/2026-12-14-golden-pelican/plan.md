@@ -567,7 +567,7 @@ Measured while the lattice was built (the pull request #2377). The streets runni
 |---|---|---|
 | `test_generator` | alleys start on an odd tile; a square 23 tiles wide has no middle for a footing of two | B |
 | `test_route_tree`, `test_tutorial_route` | a route cell is two tiles square and no longer lines up with a street seven wide: a cell lies half on the road, and a route to a park finds no last cell beside it | C |
-| `test_seals` | the last cell of a route lies half under a seal's body (C); the one-tree street's tree is at a written tile (G); one route's junction closed by a man shouting, not traced | C, G |
+| `test_seals` | the last cell of a route lies half under a seal's body (C); on day 2, in the cities of seeds 71808, 71899 and 71990, a seal stands on the tutorial walk: no way along it was found on cells that no longer fit its streets, so the tree does not grow the walk's own branch, and streets of the walk that no route runs along are sealed (C); the one-tree street's tree is at a written tile (G); one route's junction closed by a man shouting, not traced | C, G |
 | `test_turns` | from a street running across, the turn over the far lane comes out as a turn round: the car drives back the way it came | D |
 | `test_way_on` | box edges written for a street of six (G); a car swerves round a body by one tile, which is the middle tile of three and not the other lane, and a closure over the two lanes leaves that tile open (D) | D, G |
 | `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | E |
