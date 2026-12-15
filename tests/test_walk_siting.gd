@@ -525,24 +525,24 @@ func _test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t: TestRunner) -
 
 ## **Her path reaches the far sidewalk of her street, and no further**, on the game's lattice and on
 ## one whose streets are seven tiles wide up the screen and six across it (the widest binds): the
-## outer tile of the far sidewalk is laid on, the tile past it never offered.
+## outer tile of the far sidewalk is laid on, and with the tile past it alone on the table nothing is laid.
 func _test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t: TestRunner) -> void:
 	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
-		var rig := _rig(5, 40, lattice)
 		var widest := lattice.widest_street()
-		var far := _location(26, ROW_Y + widest - 1)
-		var beyond := _location(30, ROW_Y + widest)
-		for tile: Vector2i in [Vector2i(26, ROW_Y + widest - 1), Vector2i(30, ROW_Y + widest)]:
-			rig.ground.set_of_tiles[tile] = 1
-		rig.locations.table = [beyond, far] as Array[Location]
-		var man := _unplaced("homeless_yeller")
-		rig.walk.set_plans([man] as Array[EventPlan])
-		rig.siting.begin_look(_her(), Vector2.RIGHT)
-		var laid := rig.siting.lay_just_ahead(man)
-		rig.siting.end_look()
-		t.check(laid and _asked(rig.judge) == [far],
-				"her path reaches the outer tile of the far sidewalk of a street %d tiles wide and not the tile past it (%s)"
-				% [widest, _asked(rig.judge)])
+		for row: int in [ROW_Y + widest - 1, ROW_Y + widest]:
+			var rig := _rig(5, 40, lattice)
+			var at := _location(26, row)
+			rig.ground.set_of_tiles[Vector2i(26, row)] = 1
+			rig.locations.table = [at] as Array[Location]
+			var man := _unplaced("homeless_yeller")
+			rig.walk.set_plans([man] as Array[EventPlan])
+			rig.siting.begin_look(_her(), Vector2.RIGHT)
+			var laid := rig.siting.lay_just_ahead(man)
+			rig.siting.end_look()
+			var reached := row < ROW_Y + widest
+			t.check(laid == reached and _asked(rig.judge) == ([at] if reached else []),
+					"on a street %d tiles wide her path %s row %d of it (laid %s, asked %s)"
+					% [widest, "reaches" if reached else "stops short of", row - ROW_Y, laid, _asked(rig.judge)])
 
 ## **A side street of her branch is not straight ahead of her**: her branch forks up a street 8
 ## tiles ahead, and a location 10 tiles up it is nearer to walk to than one 16 tiles ahead on her line

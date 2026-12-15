@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fails when one of the numbers the city's streets are laid out by is read anywhere but in the street lattice.
+"""Fails a read of the street lattice's four numbers elsewhere, and the game's lattice made outside `src/main.gd`.
 
 A block's size, a sidewalk's width and the width of the road in each direction are four constants of
 `Tuning` (`NAMES`), and `StreetLattice` (`src/city/street_lattice.gd`) is the one object that reads
@@ -99,7 +99,9 @@ def main(argv: list[str] | None = None) -> int:
         prog="tools/check_lattice_readers.py",
         description="Fails one of the four numbers the city's streets are laid out by (a block's size, a "
         "sidewalk's width, the road's width in each direction) read anywhere under src/, tests/ or tools/ "
-        "but in the street lattice, which everything else asks.",
+        "but in the street lattice, which everything else asks; and fails a call of "
+        f"StreetLattice.of_the_game() under src/ anywhere but in {COMPOSITION_ROOT}, which makes the game's "
+        "lattice once and hands it down.",
         epilog="example: uv run python tools/check_lattice_readers.py",
         allow_abbrev=False,
     )
