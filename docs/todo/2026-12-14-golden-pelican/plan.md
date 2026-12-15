@@ -497,7 +497,8 @@ Two questions go to the player. The first is the reading the entry gentle-plover
 unanswered, of whether their rule that parked vehicles stand along their street (inbox #2332 in
 pebbly-otter) covers the truck that backs into a building. Option 1 carries today's stance over to
 real size (nose at the curb, the rest inside the building's front, as today's picture already
-stands it), and gentle-plover leaves the truck as it is until the player says, so building option 1
+stands it), and the entry gentle-plover, now built, left the truck as it is, open to the player's
+overturn, so building option 1
 meanwhile reinterprets nothing; the question goes up because at real size that stance costs more
 than it does today, as its Context says. The horn on the wide roads and the drawings at 1.9 go on
 the pick and are told below. The second, parked-van-at-a-corner, has no answer that keeps every
@@ -510,7 +511,7 @@ placement (4.2), so its pick is not built until they answer.
   - **The truck** stands across the sidewalk with its back to a house wall and ends the day of
     anybody who touches it.
   - **Your rule** that parked vehicles stand along their street (inbox #2332 in pebbly-otter) was
-    read as not covering it, and it stays as it is until you say (the entry gentle-plover); that
+    read as not covering it, and it stays as it is until you say (the entry gentle-plover, built); that
     reading is still unanswered.
   - **Your word on this truck**: "the backing out lorry does not connect to the building making it
     hard to visually read", finding 15 of the playtest (PLAYTEST-07), which is why it stands with
@@ -533,7 +534,7 @@ placement (4.2), so its pick is not built until they answer.
     it is no longer a truck backing in, and no longer meets the building at all (PLAYTEST-07, finding 15).
   - **What it costs to change later:** where one row may stand, and one render.
   - **My pick:** option 1, both planners'. It is today's stance carried over, which gentle-plover
-    keeps until you say, and it keeps your words that placement and what is blocked stay the same
+    left as it is until you say, and it keeps your words that placement and what is blocked stay the same
     (inbox #2336 in amber-lemur); what it changes is the picture and how early touching it ends
     the day, which you judge in play.
   - **You:** 

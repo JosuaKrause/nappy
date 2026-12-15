@@ -1,0 +1,49 @@
+extends RefCounted
+## `CrowdLanes`, the arithmetic of the lanes: which way the traffic beside a sidewalk goes
+## (`way_beside()`), over a hand-laid street (`FakeStreetMap`) and no city.
+
+func run(t: TestRunner) -> void:
+	_test_the_way_beside_a_sidewalk_is_its_own_lanes(t)
+	_test_there_is_no_way_beside_a_tile_with_no_curb(t)
+
+## The city drives on the right, so the lane against each of a street's two sidewalks goes its own
+## way: up the screen beside the east sidewalk and down it beside the west one, right beside the
+## south sidewalk and left beside the north one. Both tiles of a sidewalk answer the same. The lane a
+## car headed that way is given (`road_lane()`) is the one whose tile touches the sidewalk.
+func _test_the_way_beside_a_sidewalk_is_its_own_lanes(t: TestRunner) -> void:
+	var map := FakeStreetMap.new()
+	var corner := Vector2i.ONE * CityMap.period() * 2
+	var past := Tuning.STREET_WIDTH
+	map.lay_a_street(corner + Vector2i(0, past), 4, true)
+	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
+	var near: Array[int] = [0, 1]
+	var far: Array[int] = [past - 2, past - 1]
+	var sides: Array[Array] = [
+			[true, near, Vector2.DOWN, "west"], [true, far, Vector2.UP, "east"],
+			[false, near, Vector2.LEFT, "north"], [false, far, Vector2.RIGHT, "south"]]
+	for side in sides:
+		var vertical: bool = side[0]
+		var offsets: Array[int] = side[1]
+		var expected: Vector2 = side[2]
+		for offset in offsets:
+			var across := Vector2i(offset, past + 1) if vertical else Vector2i(past + 1, offset)
+			var way := CrowdLanes.way_beside(map, corner + across)
+			t.check(way == expected, "the traffic beside the %s sidewalk, tile %d, goes %s (%s)"
+					% [side[3], offset, expected, way])
+		var lane := CrowdLanes.road_lane(vertical, expected.x + expected.y)
+		var curb := offsets[1] if offsets == near else offsets[0]
+		t.check(absi(lane - curb) == 1,
+				"and a car going that way drives the lane touching the %s curb (%d beside %d)"
+				% [side[3], lane, curb])
+
+## No one lane runs beside a corner of a junction, and the carriageway and a building have no curb.
+func _test_there_is_no_way_beside_a_tile_with_no_curb(t: TestRunner) -> void:
+	var map := FakeStreetMap.new()
+	var corner := Vector2i.ONE * CityMap.period() * 2
+	map.lay_a_street(corner, Tuning.STREET_WIDTH + 4, true)
+	for at: Array in [[corner, "a junction's corner"],
+			[corner + Vector2i(2, Tuning.STREET_WIDTH + 1), "the carriageway"],
+			[corner + Vector2i(-3, Tuning.STREET_WIDTH + 1), "a building"]]:
+		var tile: Vector2i = at[0]
+		t.check(CrowdLanes.way_beside(map, tile) == Vector2.ZERO,
+				"there is no lane beside %s" % at[1])
