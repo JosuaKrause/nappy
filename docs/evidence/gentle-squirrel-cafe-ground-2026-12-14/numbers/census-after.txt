@@ -1,0 +1,8 @@
+looks 8190
+3 event chatting_mother | event roadblock, a part [('s31-d13', 1), ('s4242-d11', 2)]
+1 event alley_robbery | event pigeon_flock [('s31-d11', 1)]
+1 event cafe_tables, a slice | event dog_walker [('s4242-d1', 1)]
+1 event neighbor | event pigeon_flock [('s4242-d3', 1)]
+1 event cyclist | event roadblock, a part [('s77-d13', 1)]
+1 event cafe_tables, a slice | event cat_dash [('s901-d2', 1)]
+1 event burnt_out_car | event dog_walker [('s901-d7', 1)]
