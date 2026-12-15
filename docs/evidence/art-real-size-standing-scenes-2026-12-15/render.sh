@@ -59,6 +59,13 @@ for object in "${objects[@]}"; do
             repair)
                 # The worker the van has room for: as big as the crowd at real size, and 1/1.9 of that at today's.
                 worker="$(awk "BEGIN { printf \"%.4f\", $size / 1.9 }")"
+                if [ "$size" = 1.90 ]; then
+                    # The ground the van and its site take, so that clips.py keeps all of it off the curb.
+                    for variant in beside behind; do
+                        run "$at/repair_site_$variant.log" "$here/site_ground.py" --variant "$variant" \
+                            --out "$at/repair_site_$variant.json"
+                    done
+                fi
                 for depth in "${DEPTHS[@]}"; do
                     if [ "$size" = 1.00 ]; then
                         run "$at/repair_van-$depth.log" "$sized" --vehicle repair_van --size "$size" --view west \

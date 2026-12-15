@@ -1,0 +1,356 @@
+{
+ "delivery_van": {
+  "across today": {
+   "spot": [
+    196,
+    112.0
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "across Q": {
+   "spot": [
+    200,
+    107.9
+   ],
+   "where": "4 in from the curb",
+   "the ground it stands on, across the sidewalk": 32.3,
+   "left toward the house": 27.7,
+   "at the curb it would leave": 27.7
+  },
+  "up today": {
+   "spot": [
+    176.0,
+    120
+   ],
+   "where": "the game's: 16 in from the kerb, across it"
+  },
+  "up Q": {
+   "spot": [
+    221.1,
+    126
+   ],
+   "where": "4 in from the curb",
+   "the ground it stands on, across the sidewalk": 50.2,
+   "left toward the house": 9.8,
+   "at the curb it would leave": 9.8
+  }
+ },
+ "delivery_truck": {
+  "across today": {
+   "spot": [
+    196,
+    112.0
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "across Q": {
+   "spot": [
+    200,
+    107.9
+   ],
+   "where": "4 in from the curb",
+   "the ground it stands on, across the sidewalk": 32.3,
+   "left toward the house": 27.7,
+   "at the curb it would leave": 27.7
+  },
+  "up today": {
+   "spot": [
+    176.0,
+    120
+   ],
+   "where": "the game's: 16 in from the kerb, across it"
+  },
+  "up Q": {
+   "spot": [
+    221.1,
+    126
+   ],
+   "where": "4 in from the curb",
+   "the ground it stands on, across the sidewalk": 50.2,
+   "left toward the house": 9.8,
+   "at the curb it would leave": 9.8
+  }
+ },
+ "ice_cream_van": {
+  "across today": {
+   "spot": [
+    170,
+    208.0
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "across Q": {
+   "spot": [
+    170.0,
+    211.9
+   ],
+   "where": "at the curb",
+   "left toward the house": 28.2
+  },
+  "up today": {
+   "spot": [
+    80.0,
+    130
+   ],
+   "where": "the game's: 16 in from the kerb, across it"
+  },
+  "up Q": {
+   "spot": [
+    67.3,
+    130.0
+   ],
+   "where": "at the curb",
+   "left toward the house": 10.6
+  }
+ },
+ "repair_van": {
+  "across today": {
+   "spot": [
+    196,
+    112.0
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "across Q": {
+   "spot": [
+    200.0,
+    92.2
+   ],
+   "where": "its ground 10 in from the road's edge, the hole beside it",
+   "the ground it and its site stand on, across the sidewalk": 50.9,
+   "left toward the house": 3.1
+  },
+  "up today": {
+   "spot": [
+    176.0,
+    120
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "up Q": {
+   "spot": [
+    226.9,
+    120.0
+   ],
+   "where": "its ground 10 in from the road's edge, the hole behind it",
+   "the ground it and its site stand on, across the sidewalk": 49.8,
+   "left toward the house": 4.2
+  }
+ },
+ "moving_van": {
+  "across today north": {
+   "spot": [
+    190,
+    112.0
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "across today south": {
+   "spot": [
+    190,
+    208.0
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "across Q north": {
+   "spot": [
+    190,
+    107.6
+   ],
+   "where": "4 in from the curb",
+   "the ground it stands on, across the sidewalk": 32.7,
+   "left toward the house": 27.3,
+   "at the curb it would leave": 27.3
+  },
+  "across Q south": {
+   "spot": [
+    190,
+    212.4
+   ],
+   "where": "4 in from the curb",
+   "the ground it stands on, across the sidewalk": 32.7,
+   "left toward the house": 27.3,
+   "at the curb it would leave": 27.3
+  },
+  "up today west": {
+   "spot": [
+    80.0,
+    130
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "up today east": {
+   "spot": [
+    176.0,
+    130
+   ],
+   "where": "the game's: 16 in from the kerb"
+  },
+  "up Q west": {
+   "spot": [
+    66.5,
+    130
+   ],
+   "where": "4 in from the curb",
+   "the ground it stands on, across the sidewalk": 50.9,
+   "left toward the house": 9.1,
+   "at the curb it would leave": 9.1
+  },
+  "up Q east": {
+   "spot": [
+    221.5,
+    130
+   ],
+   "where": "4 in from the curb",
+   "the ground it stands on, across the sidewalk": 50.9,
+   "left toward the house": 9.1,
+   "at the curb it would leave": 9.1
+  }
+ },
+ "backing_truck": {
+  "across Q": {
+   "from": [
+    150.0,
+    163.4
+   ],
+   "to": [
+    150.0,
+    240.0
+   ],
+   "backs, px": 76.6,
+   "seconds": 1.91
+  },
+  "up today": {
+   "from": [
+    125.0,
+    150.0
+   ],
+   "to": [
+    210.9,
+    150.0
+   ],
+   "backs, px": 85.9,
+   "seconds": 2.15
+  },
+  "up Q": {
+   "from": [
+    151.1,
+    150.0
+   ],
+   "to": [
+    231.1,
+    150.0
+   ],
+   "backs, px": 80.0,
+   "seconds": 2.0
+  }
+ },
+ "crashed_cars": {
+  "across today": {
+   "middle": [
+    150.0,
+    160.0
+   ],
+   "left beside it on either side": [
+    70.7,
+    70.7
+   ]
+  },
+  "across Q": {
+   "middle": [
+    150.0,
+    160.0
+   ],
+   "left beside it on either side": [
+    48.0,
+    48.0
+   ]
+  },
+  "up today": {
+   "middle": [
+    128.0,
+    140.0
+   ],
+   "left beside it on either side": [
+    56.7,
+    56.7
+   ]
+  },
+  "up Q": {
+   "middle": [
+    144.0,
+    140.0
+   ],
+   "left beside it on either side": [
+    37.3,
+    37.3
+   ]
+  }
+ },
+ "burnt_out_cars": {
+  "across today": {
+   "middles": [
+    88,
+    136,
+    184,
+    232
+   ],
+   "the ground each stands on, across the street": 30.0,
+   "gaps from house to house": [
+    9.0,
+    18.0,
+    18.0,
+    18.0,
+    9.0
+   ]
+  },
+  "across Q": {
+   "middles": [
+    93.4,
+    137.8,
+    182.2,
+    226.6
+   ],
+   "the ground each stands on, across the street": 30.1,
+   "gaps from house to house": [
+    14.4,
+    14.4,
+    14.4,
+    14.4,
+    14.4
+   ]
+  },
+  "up today": {
+   "middles": [
+    56,
+    104,
+    152,
+    200
+   ],
+   "the ground each stands on, across the street": 46.6,
+   "gaps from house to house": [
+    0.7,
+    1.4,
+    1.4,
+    1.4,
+    0.7
+   ]
+  },
+  "up Q": {
+   "middles": [
+    62.8,
+    116.9,
+    171.1,
+    225.2
+   ],
+   "the ground each stands on, across the street": 46.7,
+   "gaps from house to house": [
+    7.4,
+    7.4,
+    7.4,
+    7.4,
+    7.4
+   ]
+  }
+ }
+}
