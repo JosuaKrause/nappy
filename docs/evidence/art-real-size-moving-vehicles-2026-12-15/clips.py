@@ -935,7 +935,7 @@ def riot_clip(look, out):
                 way = "west" if street.across else "north"
                 depth = 31.0 * 1.9 * (DOWN if street.across else 1.0) / 2.0
                 spot = (170.0, street.curb - 2.0 - depth) if street.across else (street.far_curb + 2.0 + depth, 110.0)
-                side, opened = "left", "left"
+                opened = "left"
             else:
                 # Today's stands heading east wherever it is, in the middle of the sidewalk.
                 way = "east"
@@ -956,10 +956,10 @@ def riot_clip(look, out):
                 man = Route(door, "south", opens + 0.4 + 0.15 * n).wait(1.6).go(
                     (door[0], door[1] - 2), 40.0).wait(0.6)
 
-                def guard(t, man=man, n=n):
+                def guard(t, man=man, n=n, her=her, opens=opens, shuts=shuts):
                     if not opens + 0.4 + 0.15 * n <= t < shuts - 0.1:
                         return []
-                    at, _way, ground, moving = man.at(t)
+                    at, _way, ground, _moving = man.at(t)
                     facing = toward(at, her.at(t)[0])
                     pose = "alert" if t < opens + 2.2 else "standing"
                     return [(at[1], lambda s: guardsman(s, at, facing, pose, ground))]
@@ -996,6 +996,69 @@ def army_clip(look, out):
     filmed(out, "army-truck", panels, "Day 13's column of army trucks", seconds)
 
 
+# ------------------------------------------------------------------------------------ the still ---
+
+
+def sheet(look, out):
+    """All seven side by side in a lane of a street running across, standing still, a passer-by beside each and the
+    parent at the end: today's drawings above, real size below."""
+    today_drawn = {
+        "the crowd's car": TodayCar(BROWN),
+        "the taxi": None,
+        "the police car": Today(police.Today(look.today), moving=False),
+        "the unmarked van": Today(unmarked.Today(look.today), stateful=True, moving=False),
+        "the riot van": Today(riot.Today(look.today), line=lambda _way: 14.6, moving=False, stateful=True),
+        "an army truck": Today(army.Today(look.today), moving=False,
+                               line=lambda way: army.REACH + army.Today.EMPTY[VIEWS[way][0]]),
+        "the fire truck": Today(engine.Today(look.today)),
+    }
+    real = {
+        "the crowd's car": ModelCar(look.renders / "car", "car", BROWN),
+        "the taxi": ModelCar(look.renders / "taxi", "taxi", YELLOW),
+        "the police car": ModelPolice(look.renders / "police_car", "police_car"),
+        "the unmarked van": ModelVan(look.renders / "unmarked_van", "unmarked_van"),
+        "the riot van": ModelVan(look.renders / "riot_van", "riot_van"),
+        "an army truck": ModelVan(look.renders / "army_truck", "army_truck", "still"),
+        "the fire truck": ModelVan(look.renders / "fire_truck", "fire_truck"),
+    }
+    apart, long = 150, 150 * 7 + 70
+    rows = []
+    for drawn, words in ((today_drawn, TODAY), (real, REAL)):
+        street = Street(look.houses, True, 64, long)
+        things = []
+        for n, (_name, truck) in enumerate(drawn.items()):
+            x = 75 + n * apart
+            if truck:
+                things.append(vehicle(truck, Route((x, street.lane("east")), "east").wait(1.0)))
+            things.append(person(Route((x + 34, street.far_curb + 24), "south").wait(1.0)))
+        things.append(pushing(look.parent, Route((long - 40, street.far_curb + 40), "west").wait(1.0)))
+        top, low = (street.curb - 44) * ZOOM, (street.far_curb + 62) * ZOOM
+        rows.append((words, Panel(street.ground, things).drawn(0.0).crop((0, top, long * ZOOM, low))))
+    head, label, names, margin = 40, 28, 26, 12
+    high = rows[0][1].height
+    made = Image.new("RGB", (long * ZOOM + 2 * margin, head + 2 * (label + high + names) + margin), kit.PAPER)
+    pen = ImageDraw.Draw(made)
+    kit.writer(20)(pen, (margin, 8), "Every modelled vehicle that drives, standing in a lane, with a passer-by beside "
+                   "each and the parent with the stroller")
+    y = head
+    for words, picture in rows:
+        kit.writer(15, kit.SOFT)(pen, (margin, y + 4), words)
+        made.paste(picture.convert("RGB"), (margin, y + label))
+        y += label + high
+        for n, name in enumerate(real):
+            shown = name if rows[0][0] != words or today_drawn[name] else name + " (none today)"
+            kit.writer(15, kit.SOFT)(pen, (margin + (75 + n * apart - 60) * ZOOM, y + 4), shown)
+        y += names
+    kept = made.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    path = out / "all-at-real-size.png"
+    kept.save(path, optimize=True)
+    off = max(high for _low, high in ImageChops.difference(made, kept.convert("RGB")).getextrema())
+    print(f"{path.name}: {made.width}x{made.height}, {path.stat().st_size / 1024:.0f} KB, 256 colors, "
+          f"the palette moves a color by {off} of 255 at most", flush=True)
+    if path.stat().st_size >= CAP:
+        raise SystemExit(f"{path.name} is too large")
+
+
 CLIPS = {
     "car": car_clip,
     "taxi": taxi_clip,
@@ -1003,6 +1066,7 @@ CLIPS = {
     "unmarked-van": unmarked_clip,
     "riot-van": riot_clip,
     "army-truck": army_clip,
+    "sheet": sheet,
 }
 
 

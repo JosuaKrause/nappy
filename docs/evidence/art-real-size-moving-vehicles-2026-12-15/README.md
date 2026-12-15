@@ -7,11 +7,13 @@ today's, people their size, a sidewalk of 64 everywhere, a road of 64 on a stree
 one running up it. Nothing here is in the game, in `art/` or on an atlas page.
 
 **Claim.** Each clip shows a vehicle as it would look moving at real size, at the game's speed and at the size on screen,
-with a passer-by and the parent pushing the stroller, the same people at the same size, for scale.
+with a passer-by and the parent pushing the stroller, the same people at the same size, for scale; the still
+`all-at-real-size.png` has all seven side by side.
 **Limits.** The clips are put together from pictures, as the game's code stands them, and not captured from a run: the
 crowd, the traffic and the timing are this folder's, not a day's. The people are the game's pictures as they are today
-(the crowd's walker, the policeman, the guardsman, the held passer-by) and the modelled parent and stroller of pull request
-#2311; nobody's size changes. Daylight only.
+(the crowd's walker, the policeman, the guardsman, the held passer-by), the modelled firefighters of
+`burning-building-firefighters-2026-12-14`, which the game does not have, and the modelled parent and stroller of pull
+request #2311; nobody's size changes. Daylight only.
 
 ## The clips
 
@@ -27,6 +29,10 @@ On the left is the game today: today's drawing on today's street, a road of 64 b
 | `unmarked-van-across.webp`, `unmarked-van-up.webp` | The unmarked van drives up at 130 px a second and stops; its sliding door opens; its man is there whole from his first picture, looks at a passer-by coming along and turns with him, runs at him, takes him by the arm and walks him back to the door, where both are gone at once; the door shuts and the van drives on. |
 | `riot-van-across.webp`, `riot-van-up.webp` | The riot van parked on a sidewalk; as the parent comes along the other one, its door opens, its two men are there, raise their hands looking at her, and go back in; the door shuts. |
 | `army-truck-across.webp`, `army-truck-up.webp` | Day 13's column, three army trucks one behind the other at 120 px a second. |
+| `fire-truck-arrives.webp` | Real size alone: the fire truck comes at 190 px a second to a burning building and stands at the curb; its four firefighters come out from behind it, the first to the hose's place, the second round the nose to lay the hose along the truck and up to the first, the third to the curb by the truck, the fourth with his ax; the hose fills and the water climbs to a window. The parent walks along the front as they come. The windows and the entrance burn. |
+| `fire-truck-arrives-today.webp` | The same street and fire today, beside it in the pull request: today's fire engine comes and stands. The game has no firefighters. |
+| `fire-truck-up.webp` | The fire truck called to a fire, up a street and down it, at 190 px a second. |
+| `all-at-real-size.png` | The still: all seven standing in a lane, a passer-by beside each and the parent at the end; today's drawings above, real size below. |
 
 ## Where things stand
 
@@ -51,6 +57,16 @@ On the left is the game today: today's drawing on today's street, a road of 64 b
   model has one picture of it lit.
 - **The unmarked van's door slides** through four pictures on the street running across; on the street running up the
   door is on the far side of the picture and is open or shut.
+- **The firefighters' scene is grown round the bigger truck** (`firetruck.py` says how, and writes `layout.json`): the men,
+  who stay their size, keep their places on the sidewalk and their distance ahead of the nose and behind the tail; what is
+  along the truck moves out with it. The water reaches the window five tiles west of the truck's middle. The hose on the
+  ground is rendered again by the firefighters' own `firefighter.py` along the grown layout, and the way the second man
+  walks as he lays it is worked out again from its line. Where his picture changes direction the end from his hand is up
+  to 2.9 px from the laid hose for about two pixels of his walk; for today's truck the firefighters' folder holds it to
+  1.6, which is the bound its `compose.py` stops at and which `firetruck.py` raises to 3.
+- **The burning building** is eight tiles wide beside a house that does not burn, drawn with the game's pictures of the
+  fire in its windows and its entrance, stood where the game's `BuildingFire` stands them; the smoke over the roof and the
+  fire on it are left out.
 - **The held passer-by** is drawn as the game draws one (`HeldPasserByLook`): the walker's place when he takes hold, eased
   to the place his heading names, 0.3 of a pixel for every pixel he walks.
 
@@ -58,9 +74,11 @@ On the left is the game today: today's drawing on today's street, a road of 64 b
 
 A file here may hold 1 MB at most. Each clip is written without loss in a palette of the colors it uses most, 256 of them
 or fewer, read back and compared picture by picture with what was put in; a color off the palette takes the nearest on
-it. `car-across.webp` has 128 colors and `army-truck-across.webp` 64, the rest 256. `clips.py` prints, for each clip, how
-far the palette moves a color at most. The column of army trucks is 6 seconds long, where it ends as the last real-size
-truck goes out of view, since any longer clip of it is larger than a file here may be.
+it. `car-across.webp` has 128 colors, `fire-truck-arrives.webp` 96 and `army-truck-across.webp` 64, the rest 256, and the
+still 256. `clips.py` and `firetruck.py` print, for each clip, how far the palette moves a color at most. The column of
+army trucks is 6 seconds long, where it ends as the last real-size truck goes out of view, and the fire truck's arrival
+is two files, today's and real size, and shows 40 rows of the near sidewalk, since anything more is larger than a file
+here may be.
 
 ## Making it again
 
@@ -75,16 +93,21 @@ From the repository root, with `$SCRATCH` a folder outside the repository:
 docs/evidence/art-real-size-moving-vehicles-2026-12-15/make.sh "$SCRATCH" police-car
 ```
 
-makes the clips named (any of `car taxi police-car unmarked-van riot-van army-truck`, all of them without a name) into
-`$SCRATCH/clips`, everything they are made from first: today's drawings and the houses' tiles with
-`tools/svg-preview.sh --scale 1`, the parent and the stroller from the commit above with `git archive`, and each vehicle
-at real size with `render.sh`, which runs `render.py` in Blender. A second run makes only what is not there yet. From an
-empty folder it made `police-car-across.webp` and `police-car-up.webp` byte for byte as they are here, in two and a half
-minutes.
+makes the clips named (any of `car taxi police-car unmarked-van riot-van army-truck fire-truck sheet`, all of them
+without a name) into `$SCRATCH/clips`, everything they are made from first: today's drawings and the houses' tiles with
+`tools/svg-preview.sh --scale 1`, the parent and the stroller from the commit above with `git archive`, each vehicle at
+real size with `render.sh`, which runs `render.py` in Blender, and for the fire truck the firefighters, their hose and
+their water by their own folder's `firefighter.py` and `water.py`, run through `here.py`. A second run makes only what is
+not there yet. From an empty folder it made `police-car-across.webp` and `police-car-up.webp` byte for byte as they are
+here, in two and a half minutes.
 
 - `render.py`: each modelled vehicle grown 1.9 times by its own script, read and not changed, with its long shadow
   pressed; `render.sh` runs it for each vehicle.
-- `clips.py`: the streets, the people, the routes and the clips.
+- `clips.py`: the streets, the people, the routes, the clips and the still.
+- `firetruck.py`: the fire truck's clips, and `layout.json`, the firefighters' scene grown round the truck at real size
+  (`firetruck.py --layout` writes it again byte for byte).
+- `here.py`: runs the firefighters' `firefighter.py` or `water.py`, read and not changed, so that it reads this folder's
+  `layout.json`.
 - `make.sh`: the one command.
 
-Footprint: 16 files.
+Footprint: 23 files.
