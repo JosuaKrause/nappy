@@ -101,6 +101,53 @@ def scene_across(models, houses, street, size):
     return made
 
 
+def scene_up(models, houses, street, size):
+    """The delivery truck at the curb of a street that runs up, the parent coming up to it, and two cars that pass."""
+    base.OFF_THE_CURB = 4.0
+    widths = base.Widths(*places.widths_up(street))
+    plain = base.upward(houses, widths, 9)
+    made = Street(plain.scene, widths)
+    truck, car = (base.Vehicle(models, size, name) for name in ("delivery_truck", "car"))
+    made.truck = base.parked_there(made, truck, "east", 130, "north")
+    made.parent((widths.far_house - HER_BODY, 250), "north")
+    base.drives(made, car, 0, 110, "south", police.GREY)
+    base.drives(made, car, 1, 150, "north", police.BROWN)
+    made.walks((widths.house + 22, 200), "north", 5)
+    made.drawn()
+    return made
+
+
+def up_sheet(models, houses):
+    """Today's street running up beside the one of N and Q, and under each the ground that counts."""
+    made = [places.drawn(scene_up, models, houses, street, size) for street, size in (("today", "1.00"), ("Q", "1.90"))]
+    gap, head = 16, 80
+    page = Image.new(
+        "RGB", (2 * sum(one.scene.width for one in made) + 5 * gap, made[0].scene.height + head), kit.PAPER
+    )
+    pen = ImageDraw.Draw(page)
+    x = gap
+    for one, letter, words in zip(
+        made, ("A", "N, Q"), (("Vehicles as today", "Street as today"), UP_WORDS), strict=True
+    ):
+        picture = one.outlined()
+        drawing = ImageDraw.Draw(picture)
+        (_left, top, right, _low), _color = one.grounds[0]
+        y = top + 12
+        measure(drawing, (right, y), (one.widths.far_house, y), f"{one.widths.far_house - right:.0f} left")
+        hx, hy = one.her[0]
+        measure(drawing, (hx - HER_BODY, hy + 22), (hx + HER_BODY, hy + 22), "28")
+        kit.writer(52)(pen, (x, 10), letter)
+        kit.writer(27)(pen, (x + 46 + 76 * (letter != "A"), 8), words[0])
+        kit.writer(19, kit.SOFT)(pen, (x + 46 + 76 * (letter != "A"), 46), words[1])
+        for shown in (one.scene.convert("RGB"), picture):
+            page.paste(shown, (x, head))
+            x += shown.width + gap
+    return page
+
+
+UP_WORDS = ("A street running up", "Real-size vehicles; road for two cars and the yellow line")
+
+
 def sheet(models, houses):
     """The three choices side by side, and under each the ground that counts."""
     made = [
@@ -143,6 +190,7 @@ def main():
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     kit.keep(sheet(options.models, options.houses), options.out / "footprints-across.png")
+    kit.keep(up_sheet(options.models, options.houses), options.out / "footprints-up.png")
 
 
 if __name__ == "__main__":

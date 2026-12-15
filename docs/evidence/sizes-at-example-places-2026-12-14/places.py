@@ -214,6 +214,8 @@ def drawn(place, models, houses, street, size):
     """A place at one choice. In N, K and L a vehicle drives in the middle of its lane by the ground between its near
     and its far tires, whatever its roof covers behind it; in the others it is where the game draws it."""
     base.UNDER_THE_LANE = 0.0 if street in FOOTPRINT else 6.4
+    # At Q a truck stands 8 in from the curb of a street running across, which shuts a sidewalk of 64 at real size.
+    base.OFF_THE_CURB = 8.0 if street == "Q" else 4.0
     return place(models, houses, street, size)
 
 
@@ -233,7 +235,59 @@ def truck_and_cars(models, houses, street, size):
     return made.drawn()
 
 
+def repair_behind(models, houses, street, size):
+    """The repair van at real size on a street that runs up, its hole behind it, and the parent coming up to it."""
+    widths = base.Widths(*widths_up(street))
+    van = base.Vehicle(FOLDER / "models", size, "repair_van_behind")
+    van.name, car = "repair_van", base.Vehicle(models, size, "car")
+    made = base.upward(houses, widths, 9)
+    side = 10.8 * van.size  # the van's half width, without its site (`HALF` of its script)
+    made.vehicle(van, (widths.far_curb + 4 + side, 120), "north")
+    made.parent((widths.far_house - 18, 262), "north")
+    made.walks((widths.house + 22, 200), "north", 5)
+    base.drives(made, car, 0, 70, "south", police.BROWN)
+    base.drives(made, car, 1, 232, "north", police.GREEN)
+    return made.drawn()
+
+
+def repair_across(models, houses, street, size):
+    """The repair van at real size on a street that runs across, its hole beside it."""
+    widths = Widths(*STREETS[street][:2])
+    van, car = (base.Vehicle(models, size, name) for name in ("repair_van_fits", "car"))
+    made = across(houses, widths, 9, doors=(1,))
+    base.parked_there(made, van, "north", 150, "west")
+    made.parent((36, widths.house + 14), "east")
+    base.drives(made, car, 0, 240, "west", police.GREY)
+    base.drives(made, car, 1, 70, "east", police.GREEN)
+    made.walks((200, widths.far_curb + 36), "west", 5)
+    return made.drawn()
+
+
+AT_Q = (
+    (ice_cream, "The ice cream truck"),
+    (at_the_door, "A police car at a door"),
+    (repair_across, "The repair van, its hole beside it"),
+    (repair_behind, "On a street running up, its hole behind it"),
+)
+
+
+def at_q(models, houses):
+    """The other places at Q, two above two."""
+    cells = [drawn(place, models, houses, "Q", "1.90") for place, _words in AT_Q]
+    gap, head = 16, 56
+    columns = [max(cells[n].width, cells[n + 2].width) for n in (0, 1)]
+    lows = [max(cells[n].height, cells[n + 1].height) for n in (0, 2)]
+    page = Image.new("RGB", (sum(columns) + 3 * gap, sum(lows) + 2 * head + gap), kit.PAPER)
+    pen = ImageDraw.Draw(page)
+    for n, (made, (_place, words)) in enumerate(zip(cells, AT_Q, strict=True)):
+        x, y = gap + (n % 2) * (columns[0] + gap), (n // 2) * (lows[0] + head)
+        kit.writer(27)(pen, (x, y + 14), f"Q: {words}")
+        page.paste(made.convert("RGB"), (x, y + head))
+    return page
+
+
 PLACES = {
+    "places-at-q": at_q,
     "sidewalks-across": truck_and_cars,
     "sidewalks-up": crosswalk,
     "one-place-every-size": delivery,
@@ -304,7 +358,9 @@ def main():
     options.out.mkdir(parents=True, exist_ok=True)
     for place in [options.only] if options.only else PLACES:
         made = PLACES[place]
-        if place == "one-place-every-size":
+        if place == "places-at-q":
+            page = at_q(options.models, options.houses)
+        elif place == "one-place-every-size":
             page = grid(options.models, options.houses, made)
         else:
             page = four(options.models, options.houses, made, WIDER if place.startswith("sidewalks") else FOUR)

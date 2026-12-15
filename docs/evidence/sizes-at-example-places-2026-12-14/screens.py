@@ -122,6 +122,29 @@ NOTE = (
 )
 
 
+def q_sheet(models, houses):
+    """Q with the camera as today, she on either sidewalk; N with the camera on her and moved."""
+    gap, head, side = 16, 52, VIEW[0] * ZOOM
+    cells = (
+        ("Q", False, False, "Q  Camera on her, as today"),
+        ("Q", True, False, "Q  She is below, camera on her"),
+        ("N", False, False, "N  Camera on her, as today"),
+        ("N", False, True, "N  Camera toward the middle of the street"),
+    )
+    page = Image.new("RGB", (2 * side + 3 * gap, 2 * (VIEW[1] * ZOOM + head) + gap), kit.PAPER)
+    pen = ImageDraw.Draw(page)
+    for n, (street, lower, moved, words) in enumerate(cells):
+        shown = Street(models, houses, street, lower)
+        made, hidden = shown.screen(moved)
+        share = next(said for most, said in SHARES if hidden / shown.widths.sidewalk <= most)
+        said = share if hidden < 1 else f"{share} of the other sidewalk is off the screen"
+        print(words, "off the screen:", hidden)
+        x, y = gap + (n % 2) * (side + gap), (n // 2) * (VIEW[1] * ZOOM + head)
+        kit.writer(30)(pen, (x, y + 26), f"{words}: {said}", "lm")
+        page.paste(made, (x, y + head))
+    return page
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--models", type=Path, default=base.FOLDER / "models", help="the vehicles at their sizes")
@@ -130,6 +153,7 @@ def main():
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     kit.keep(sheet(options.models, options.houses), options.out / "whole-screen.png")
+    kit.keep(q_sheet(options.models, options.houses), options.out / "whole-screen-q.png")
 
 
 if __name__ == "__main__":

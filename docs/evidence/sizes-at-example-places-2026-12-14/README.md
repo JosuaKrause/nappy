@@ -28,14 +28,18 @@ past (inbox #2336): real-size vehicles and sidewalks of 64 everywhere; a road of
 ## What is here
 
 - `footprints-across.png`: the delivery truck, the parent and two passing cars at A, N and Q, and under each the ground they stand on as
-  outlines, with the width left beside the truck; made by `outlines.py`.
-
+  outlines, with the width left beside the truck; `footprints-up.png`: the same on a street running up at A and at N and Q, which are
+  the same there. Both made by `outlines.py`.
+- `whole-screen-q.png`: the whole screen at Q with the camera on her as today, she on either sidewalk, and N with the camera on her and
+  moved; made by `screens.py`.
+- `places-at-q.png`: the ice cream truck, a police car at a door and the repair van at Q. On a street running up the repair van's hole is
+  behind it along the street, since the van and the hole beside it stand on 81 and the sidewalk is 64. That van is rendered by
+  `hole_behind.py` into `models/`, the same model with its site moved.
 - `sidewalks-across.png` and `sidewalks-up.png`: the delivery truck and two cars on a street running across, and two cars at a crosswalk
   on one running up, at A, N, K and L.
 - `whole-screen.png`: the game's whole screen while she walks along a street running across, at A and at N, K and L with the camera on
   her as today and moved to the middle of the street; made by `screens.py`.
 - `footprint.py` measures that ground, for the car, the delivery truck and the fire truck.
-
 - `one-place-every-size.png`: the delivery truck at the curb with the parent coming along, at all nine choices.
 - `one-place-four-sizes.png`: the same place at A, B, J and F.
 - `crosswalk.png`: two cars that pass each other at a crosswalk where people wait, on a street running up, at A, B, J and F.
@@ -55,7 +59,18 @@ tools/svg-preview.sh --scale 1 --out DIR/houses art/buildings/{wall,wall_base,ro
 uv run python docs/evidence/sizes-at-example-places-2026-12-14/places.py --houses DIR/houses --out docs/evidence/sizes-at-example-places-2026-12-14
 ```
 
-Two runs give the same bytes.
+uv run python docs/evidence/sizes-at-example-places-2026-12-14/outlines.py --houses DIR/houses --out docs/evidence/sizes-at-example-places-2026-12-14
+uv run python docs/evidence/sizes-at-example-places-2026-12-14/screens.py --houses DIR/houses --out docs/evidence/sizes-at-example-places-2026-12-14
+```
+
+Two runs give the same bytes. The repair van with its hole behind it is rendered by Blender, with the repair van's folder of pull request
+#2316 fetched first:
+
+```bash
+git archive e335d214ff29deeabb490158e5990558630d72f7 docs/evidence/quiet-bunny-sewer-repair-van-2026-12-14 | tar -x
+blender --background --factory-startup --python docs/evidence/sizes-at-example-places-2026-12-14/hole_behind.py -- --out DIR/behind
+docs/evidence/how-big-the-vehicles-are-2026-12-14/keep.sh DIR/behind docs/evidence/sizes-at-example-places-2026-12-14/models/1.90/repair_van_behind
+```
 
 The ice cream truck and the repair van are modelled on other branches, and the README of the vehicles' folder says how to fetch them.
 
@@ -165,8 +180,34 @@ things are placed and which paths they block stay as they are (inbox #2336).
   the street.
 - **How far noise reaches** against a wider street is settled after the sizes (inbox #2336).
 
+## Q: a road wider only on streets running up, what that asks of the city
+
+Facts read from the code at d351fdd9656a1ef94388831f99d3aeb624256c55, against today. Q's street running across is today's, so all of
+this is about the streets running up and where they meet the others.
+
+- **One width becomes two.** The city has one `STREET_WIDTH` (6 tiles) and lays itself out as a modulo of a block and a street (14
+  tiles) on both axes. At Q a street running up is 7 tiles, so the step is 15 tiles across and 14 down.
+- **The map** is 172 tiles wide and 160 high, with the same 11 by 11 blocks of 8; N's is 172 by 172. The seed of a run then gives
+  another city, so a saved run is dropped (`GameSave.FORMAT_VERSION`).
+- **A junction** is 7 tiles wide and 6 high (224 by 192 px), its road 96 by 64. The amber of the lights, 2 seconds, takes the slowest
+  car (130 px a second) 260 px on, so it is still out the far side.
+- **Crossing the road** takes her 0.7 seconds on a street running across and 1.0 on one running up (`WALK_SPEED` 92). The shortest
+  horn that is fair (`required_horn_time()`), from the one width of road (`carriageway_width()`), becomes one for each direction:
+  1.4 and 2.1 seconds.
+- **The turns.** A lane's middle is 16 from the yellow line on a street running across and 24 on one running up, so a car that turns
+  goes from one to the other: the arcs of the turns, which rest on a lane of 32, are no longer quarters of a circle, and a turn to the
+  left and one to the right differ.
+- **An odd number of tiles.** A lane of a street running up is one and a half tiles, so its yellow line runs down the middle of a tile.
+  The search for routes counts in cells of two tiles (`ReachabilityGrid.CELL`), which divide 6 and not 7.
+- **What shuts a street**: the roadblock, the roadworks and the crash take their width from one street width, and the crash's band of
+  192 and the pictures of all three are made to today's street; at Q they are made for two.
+- **Walking**: a block and its street take 4.9 seconds going up, as today, and 5.2 going across.
+- **The screen**: a street running across takes 192 of the screen's 360, as today, and one running up 224 of its 640.
+
 ## The pick
 
-J. The cars look right beside people, the truck and the repair van visibly fill the sidewalk they shut, and the street takes less of
-the screen than at F. Only the player can say whether the cabs look large enough for the people who are to get in and out of them, where
-F is the truer one. With the streets as they are, B.
+Q, as the player's rule gives it. Both sidewalks of a street running across stay on the screen without moving the camera, the street
+running across, its junctions' height and the art of its tiles stay as they are, and a real-size van shuts a sidewalk of 64 in both
+directions, across once it stands 8 in from the curb. What it costs is the two widths above, the street running up an odd number of
+tiles among them. N is the same with one width, a city larger both ways and a camera that has to move. Only the player can say whether
+a road of 64 under real-size cars on a street running across, the two cars' ground touching the line, looks as roomy as it is.
