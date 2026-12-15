@@ -1,28 +1,34 @@
 # amber-plover, the 16 wall places: before and after
 
-**Claim and limits.** After the change, the dawn's pasting never hangs the first sheet on a wall place (every
-place at an even position of the graffiti list, 16 cells), so the wall place is a clean cell among the sheets, with
-the tag on bare wall once the tasks stand it. Nothing else on the walls moves. The stills are one seed, one day and
-one wall, chosen because its neighbors are uniform sheets; the text is a rig's dawn over 8 seeds, which pastes with
-no route tree (the game's own dawn also reads the day's routes), so its counts say how the rule acts, not how many
-sheets a played day shows.
+**Claim and limits.** After the change the dawn's pasting never hangs the first sheet on a wall place (a place
+whose position `i` on the graffiti list has `i + i / 4`, whole division, even: 16 cells of 32), so a wall place is a
+clean cell among the sheets and its tag, once the tasks stand it, is on bare wall. Nothing else on the walls
+moves. The stills are one seed and one wall, chosen because its neighbors are uniform sheets. The text is a rig's
+dawn, which pastes with no route tree (the game's own dawn also reads the day's routes), so it says how the rule
+acts and not how many sheets a played day shows. The tag counts are set by `--tasks`: a played day 11 has at most
+five tasks behind it only if every task of days 6 to 10 was done, which is the case shown.
 
-**Source.** Before: `420f5d9dc2e4702e4b0fc1a98e14b656837683f0` (main). After:
-`8bb205fc68cbf1ea9c856fa62a9f621917dc4dc9` (the pull request's code commit).
+**Source.** Before: `4c2e753eb7f40380793d5db1477727d74f4f66ae` (main). After:
+`d6e78b8690f6df5e868a8a6503b8f19fe3c57721` (the pull request's code, with main merged in); the build line in the
+after stills reads `d6e78b869`, with no `-dirty`.
 
-**Stills** (`tools/shot.sh <png> 2 --seed 4248 --day 9 --tasks N --spawn tile:11:17 --invincible`, window 1280 by
-720, `DISPLAY=:42`, `GALLIUM_DRIVER=d3d12`). The `tile:X:Y` spawn word is a throwaway local patch to
-`DevRig.for_spawn_target()` (a raw tile as the camera's place) that is not part of the pull request; both trees ran
-with it. The wall's cell in the middle of the picture is the wall place at front tile (11, 14), place 14 of the list.
-The danger markers and the dog are the day's own events.
-- `seed4248-day9-tile11-14-before_t0.png`: main, no task: the whole wall is sheets.
-- `seed4248-day9-tile11-14-after_t0.png`: the change, no task: the middle cell is clean wall between the sheets.
-- `seed4248-day9-tile11-14-before_t8.png`: main, eight tasks: the tag lies over a sheet.
-- `seed4248-day9-tile11-14-after_t8.png`: the change, eight tasks: the same tag on the bare cell.
+**Stills** (`tools/shot.sh <png> 2 --seed 4248 --day 11 --tasks N --spawn tile:80:59 --invincible`, window 1280 by 720,
+`DISPLAY=:42`, `GALLIUM_DRIVER=d3d12`). The `tile:X:Y` spawn word is a throwaway local patch to
+`DevRig.for_spawn_target()` (a raw tile as her place), hidden from git with `update-index --assume-unchanged` so the
+build line stays clean, and is not in the pull request; both trees ran with it. She stands in the road, three tiles
+south of the wall. The wall place is the one at front tile (80, 56), place 2 of the list, which stands from the first
+task. The water main, the barriers and her thought are the day's own events.
+- `no-task-before-and-after.png`: no task, cut close: main (left) hangs a sheet on the cell, the change (right)
+  leaves it clean wall.
+- `sign-before-and-after.png`: five tasks, cut close: main (left) has the sign over a sheet, the change (right) the
+  same sign on the bare cell.
+- `seed4248-day11-tile80-56-{before,after}-tasks{0,5}.png`: the full frames the two are cut from.
 
-**Text** (`sheets-8-seeds.txt`): for seeds 1 to 6, 4248 and 90215, at the morning of days 9 and 14, a throwaway rig
-(a suite stood a real city, ran `PosterWalls.dress_for()` for every dawn and printed `run.posters().cells()`) on main
-and on the change. Every row: the sheets on every cell but the 16 wall places are identical before and after
-(`other_sheets_identical`), and the wall places hold 0 sheets after, where they held 13 to 16 before.
+**Text** (`sheets-10-seeds.txt`): ten seeds (1 to 6, 4242, 4248, 90210, 90215) at the morning of days 9 and 14, from a
+throwaway rig (a suite stood a real city, ran `PosterWalls.dress_for()` for every dawn and printed
+`run.posters().cells()`) on main and on the change. In every row the sheets on every cell but the 16 wall places are
+identical before and after, the wall places hold 0 sheets after where they held 12 to 16 before, all four pairs and
+all three signs stand on the wall places and on the other places alike, and 4 to 6 of the eleven places nearest her
+door are wall places.
 
-Footprint: 6 files.
+Footprint: 8 files.
