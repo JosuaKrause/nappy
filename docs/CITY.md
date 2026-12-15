@@ -19,11 +19,22 @@ day_index + run_seed ──▶ EventScheduler ──▶ this day's event set
 The city is a grid of **blocks** separated by **streets**.
 
 - `BLOCK_SIZE` = 8 × 8 tiles of block interior
-- `STREET_WIDTH` = 6 tiles: sidewalk (2) | road (2) | sidewalk (2)
+- A street is 6 tiles: sidewalk (2, `SIDEWALK_WIDTH`) | road (2) | sidewalk (2). The road's width is a
+  number per direction, `ROAD_TILES_ACROSS` for a street running across the screen and
+  `ROAD_TILES_UP` for one running up it
 - `CITY_BLOCKS` = 11 × 11 blocks
 - Total: 160 × 160 tiles, or 5120 px square at a 32 px tile
 - Plus a border of land **outside** the map, painted for as far as any view asks — water, forest or mountainside depending on the
   side — which is art rather than ground. See "The edge of the world"
+
+**One object owns that arithmetic**: `StreetLattice` is built from those four numbers, and everything
+that asks where a street starts, how wide it is, what a tile is across it or where a block or a
+junction's box lies asks the lattice it is handed (`CityMap.lattice()` for whoever has a map). It
+hands out a `StreetSection` for each direction, the cut across one street, so a reader names the
+street it means: `up()` for the streets running up the screen, `across()` for the ones running across
+it, `cross_streets()` for the ones that cross a street. A number that has to hold on any street takes
+the street that binds, the widest for a lead or a look-ahead and the narrowest for a bound a reach
+stays under. `tools/check_lattice_readers.py` fails one of the four read anywhere else.
 
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes
 in it — see "The home" below. Everything downstream is stated over `CITY_BLOCKS` rather than over a
@@ -401,9 +412,9 @@ learns each unit's draw as it is drawn (`DayReach`). **Every place it fixes for 
 asked one question wherever a contact is stood or moved, by where the place stands**
 (`ResistanceDirector._she_can_be_sent_to()`, `WayConfirmation`). A place inside the ground already
 drawn round her stands as it is: her own paths reach it without coming within
-`WayConfirmation.CLEAR` of an undrawn unit. That ground is the stream radius the walk keeps drawn
+`WayConfirmation._clear_by()` of an undrawn unit. That ground is the stream radius the walk keeps drawn
 round her, and, where she reads a mark, what a task looked for near her draws first, as far as it
-is looked for and `Tuning.EVENT_DRAW_AHEAD` beyond. A place beyond that ground has a way from home
+is looked for and `UnitDraw.draw_ahead()` beyond. A place beyond that ground has a way from home
 confirmed, the units along the way and round the place drawn first, so nothing drawn later can
 shut the way or stand on the place. A place that is refused is no place: a search takes its next,
 a move is not made, and a step left with none has nowhere to go that day. Day 8's burnt building
@@ -451,7 +462,7 @@ So the competition is settled somewhere else. The middle block is claimed before
 assigned, and **calm ground is kept a clearance of blocks away from it**
 (`CityGenerator._too_near_the_home`) — so the distance guarantee holds where the home *is*, rather
 than deciding where it goes. The clearance is derived from `MIN_HOME_TO_PARK_TILES` rather than
-authored beside it: a block `d` away starts `d × period()` tiles out, of which `BLOCK_SIZE` is the
+authored beside it: a block `d` away starts `d × period()` tiles out, of which a block is the
 home's own lot, so the clearance is the smallest `d` clearing the guarantee. It is a floor, not the
 guarantee — walking is not straight-line — and `CityGenerator.validation_problems()` still checks
 the real thing.
@@ -472,7 +483,7 @@ rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
 rects on every seed.** The notch is centred on the south edge of a fixed-size lot
-(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`Tuning.BLOCK_SIZE`) never rolls, so
+(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
 these three buildings as a result: a fixed wall/roof colour and window pattern
@@ -1407,7 +1418,7 @@ scars; the loudspeaker masts stay exempt (inbox #684 in coral-lark), the region 
 (a door costs by design), and the seals and the region wall's bodies are stood before any row is judged, so they are
 part of what a row is judged among. `EventDef.validate()` holds the catalogue to the far column's distance: a
 row that comes down a sidewalk toward her on foot, slower than she walks, has a line reach under the distance
-from a sidewalk's curb edge to the far column (`EventDef.WAY_ACROSS_REACH_BOUND`).
+from a sidewalk's curb edge to the far column (`EventDef.way_across_reach_bound()`).
 
 ### Nothing takes the sidewalk a route is walked along
 
@@ -1510,7 +1521,7 @@ the day placed none close by, is not judged by the day's rules, so neither loses
 
 **The closing roadblock is refused on her routes' streets by the same rule.** `closing_roadblock`
 stands on the middle of its street (`EventDef.stands_mid_street()`,
-`CityMap.street_middle_beside()`) with a band reaching 96px either way, all 192px of the street
+`StreetLattice.street_middle_beside()`) with a band reaching 96px either way, all 192px of the street
 ("close the street fully", PLAYTEST-135 7), so read at its middle (`BodyStance.of_plan()`) it closes
 both sidewalks and the rule refuses it on any street of her routes where a sidewalk could be kept;
 the route rules refuse it where it would cut a route. So the bags of her routes' streets hold no
@@ -2230,7 +2241,7 @@ and whose body reaches its carriageway. The escape is exempt: it seals the main 
 **A door stands the same three-body geometry a wall would, passable instead of held.** A street
 door gets a `checkpoint_hut` on each pavement lane and a `checkpoint_gate` over the road between
 them, at the wall's own three positions (`SealPlanner.positions_across` at `Tuning.TILE_SIZE`,
-which comes out at three across `STREET_WIDTH`), except on the main road, where all three stand
+which comes out at three across a street), except on the main road, where all three stand
 `RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles further in (`RegionPlanner.door_positions()`); an alley door gets a single `checkpoint_post` at
 each of its two mouths. `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies` build them
 alongside the wall's own bodies, among the region plan's door plans (`RegionPlan.door_plans()`). The toll is paid at a gatehouse or a post —

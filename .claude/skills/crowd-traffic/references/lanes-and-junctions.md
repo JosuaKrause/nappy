@@ -124,7 +124,7 @@ landing is taken with no room left to cross is an arm the walker does not turn i
 
 **The two kinds do not get the same warning, and the reason is what each can do about one.** A car's
 answer to a wall is an arc that needs a junction box to fit in, and there is no reverse gear — so it
-has to decide while the last junction is still in front of it, which is what `LaneMover.LOOKAHEAD_TILES` is
+has to decide while the last junction is still in front of it, which is what `LaneMover.lookahead_tiles()` is
 measured to reach. A walker's answer costs a stride and can be taken anywhere, so it acts only when
 the barrier is the **next tile** (`LaneStrategy.acts_within`).
 

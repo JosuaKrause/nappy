@@ -9,6 +9,8 @@ description: Rules for the city — the lattice and what may change about it, ti
 
 - **The lattice is fixed for the run.** Only a block's purpose changes, along the arc planned for
   it, and no purpose change moves a walkable tile.
+- **Where a street starts and how wide it is are asked of `StreetLattice`**, for the street that is
+  meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it.
 - **Every day stays winnable**: at least two distinct calm areas stay reachable from home.
 - **Closures and events are checked before they are accepted, never repaired afterwards.**
 - **Anything new that closes a street goes through `ClosurePlanner`.** `tools/check_closure_writers.py` holds it.
