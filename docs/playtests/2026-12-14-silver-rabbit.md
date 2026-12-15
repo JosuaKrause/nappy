@@ -10,7 +10,7 @@
 
 2. **Context** (the assistant's):
 
-   Said in the chat on its own, answering no message. The earlier words it bears on are of the modelled mother: "that player version looks good but her head on the sideview is still stretched out forward which looks like craning" and "just set it back a bit" (inbox #2262 in sandy-heron), after which her head was set back by 2 px, over the middle of her shoulders. She is in the game since #2311. Before that, of an earlier model of her, the player had found that in the side view her hips and belly were in front of her shoulders, which bent her back backwards (inbox #2209 in woolly-raven).
+   Said in the chat on its own, answering no message. The earlier words it bears on are of the modelled mother: "that player version looks good but her head on the sideview is still stretched out forward which looks like craning" and "just set it back a bit" (inbox #2262 in sandy-heron), after which her head was set back by 2 px, over the middle of her shoulders. She is in the game since #2311. Before that, of an earlier model of her, the player had said "She looks goofy and as if she's bending backwards" (inbox #2209 in woolly-raven), which the assistant read as her hips and belly standing in front of her shoulders in the side view.
 
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
