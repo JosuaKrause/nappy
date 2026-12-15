@@ -1,0 +1,69 @@
+{
+ "a round of the argument, ms": 9800,
+ "how far from where her middle can come nearest each driver's feet are; below 0 she cannot reach them": {
+  "north-south": {
+   "red driver": 1.1,
+   "blue driver": -4.0
+  },
+  "east-west": {
+   "red driver": 31.1,
+   "blue driver": 4.0
+  }
+ },
+ "pixels in which the two drivers' pictures meet, at most": {
+  "north-south": 3,
+  "east-west": 3
+ },
+ "today, whole pictures and shadows": {
+  "pictures": 6,
+  "KiB": 234,
+  "KiB, trimmed": 167
+ },
+ "the cars and the road": {
+  "pictures": 2,
+  "KiB": 43,
+  "KiB, trimmed": 27
+ },
+ "the steam": {
+  "pictures": 4,
+  "KiB": 85,
+  "KiB, trimmed": 3
+ },
+ "the people": {
+  "red driver": {
+   "pictures": 9,
+   "KiB": 59,
+   "KiB, trimmed": 28
+  },
+  "blue driver": {
+   "pictures": 9,
+   "KiB": 59,
+   "KiB, trimmed": 29
+  },
+  "phone": {
+   "pictures": 8,
+   "KiB": 52,
+   "KiB, trimmed": 24
+  },
+  "mouth": {
+   "pictures": 8,
+   "KiB": 52,
+   "KiB, trimmed": 22
+  }
+ },
+ "the people, all": {
+  "pictures": 34,
+  "KiB": 221,
+  "KiB, trimmed": 103
+ },
+ "the cars' long shadows": {
+  "pictures": 2,
+  "KiB": 34,
+  "KiB, trimmed": 26
+ },
+ "the people's long shadows": {
+  "pictures": 34,
+  "KiB": 196,
+  "KiB, trimmed": 113
+ }
+}
