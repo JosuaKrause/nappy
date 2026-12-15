@@ -5,7 +5,7 @@ extends RefCounted
 ## and says which way he faces and how far he has gone; this says which picture that is and where it
 ## stands.
 ##
-## **One figure is one set of data** (`policeman()`, `robber()`): the word his files carry, where the ground
+## **One figure is one set of data** (`policeman()`, `robber()`, `guard()`): the word his files carry, where the ground
 ## is on his pictures and on his shadows, the ground one cycle of each gait covers, and the poses he is the
 ## same from both sides in. Nothing here asks who he is. A pose is one a figure has pictures of: whoever
 ## chooses it (`PursuerLook`, `FigureLook`) asks no figure for one that he has not.
@@ -20,10 +20,11 @@ extends RefCounted
 
 ## What he is doing. From `WALKING` on, each is a gait.
 enum Pose {
-	## Standing, with nothing to do: the policeman's arms are down, the robber's hands are in his coat.
+	## Standing, with nothing to do: the policeman's and the guard's arms are down, the robber's hands are in
+	## his coat.
 	STANDING,
-	## Standing and warning her, before he goes for her: the policeman's palm is raised, the robber holds
-	## both hands out low.
+	## Standing and warning her, before he goes for her: the policeman's palm is raised and so is the guard's,
+	## the robber holds both hands out low.
 	ALERT,
 	## At her, reaching for her.
 	LUNGING,
@@ -37,6 +38,8 @@ enum Pose {
 	CREEPING,
 	## Running away with what he took under his left arm, looking back.
 	FLEEING,
+	## Leaving at an easy run, with nobody to catch.
+	JOGGING,
 }
 
 ## The word each pose carries in the name of its pictures.
@@ -49,6 +52,7 @@ const WORDS: Dictionary[Pose, String] = {
 	Pose.HOLDING: "hold",
 	Pose.CREEPING: "creep",
 	Pose.FLEEING: "flee",
+	Pose.JOGGING: "jog",
 }
 ## The pictures of one step of a gait, and of the whole gait, evenly spaced over its two steps.
 const STEP_FRAMES := 4
@@ -102,6 +106,21 @@ static func robber() -> ModelledFigure:
 		Pose.CREEPING: 38.0,
 		Pose.FLEEING: 86.7,
 	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.CREEPING])
+
+## **The guard** of the checkpoints and the roadblocks (`art/illustrated/guard/`). His pictures are 44x50 with
+## the ground at (22, 43) and his shadows 51x31 with it at (37, 6), which the render writes beside them
+## (`pictures.json` in `docs/evidence/quiet-puffin-guard-in-game-2026-12-15/`).
+##
+## His two runs take the ground their foot keeps its spot over, the jog the longer of the two, and his walk
+## and the walk he leads somebody away at the crowd's (`WalkerFigure.CYCLE`), as the policeman's do. Nothing
+## about him is on one side: he carries nothing, and he raises, reaches and holds with the hand that is seen.
+static func guard() -> ModelledFigure:
+	return ModelledFigure.new("guard", 7.0, Vector2(37.0, 6.0), {
+		Pose.WALKING: 54.0,
+		Pose.RUNNING: 86.7,
+		Pose.HOLDING: 54.0,
+		Pose.JOGGING: 121.3,
+	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.HOLDING, Pose.JOGGING])
 
 ## The picture of him in `pose` facing `sector` (`EightDirection`'s) after `ground` px, to be drawn mirrored
 ## where `is_mirrored()` says so.

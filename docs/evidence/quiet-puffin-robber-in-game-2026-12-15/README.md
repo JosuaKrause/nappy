@@ -96,9 +96,11 @@ On open ground, with the camera at rest on her, for 48 directions each can come 
 | The thief and the policeman behind him | | from 2 px nearer to 11 px further, half of them 6.5 or less |
 | The policeman a torn poster sends | | 0 to 11 px further, the same from 24 of the 48 |
 
-On the real streets of 6 seeds, 150 torn posters send a policeman and none is lost: 107 start where they did, 42 start
-6.5 or 7.5 px further out, and one starts 123 px from where he did (`tests/probes/poster_pursuer_starts.gd` with `SEEDS`
-at 6).
+On the real streets of 6 seeds, 150 torn posters send a policeman before and after, and none sends nobody: 104 start
+where they did, 44 start 6.5 or 7.5 px further out, and 2 come another way, one 39 px and one 142 px further out from her
+(they start 123 and 406 px from where they did). None starts nearer
+(`tests/probes/poster_pursuer_starts.gd` with `SEEDS` at 6, laid over the commit before the pull request and over its
+head; the probe skips a man who is already gone).
 
 The robber who waits in an alley stands where he stood; the one the resistance moves to a chalk mark is put there only
 where his long shadow is out of her view too.

@@ -12,7 +12,9 @@ extends RefCounted
 ## `TEARS_A_DAY` pasted sheets spread over the walls in tile order: she stands on the sheet's front
 ## tile, the day's view about her, and the pursuit marble is drawn
 ## (`EventManager.send_a_pursuer()`); the badge is run to its end with her standing there, and where
-## he was created is printed, or that nobody was sent. The run's tear count is set to the sheet's
+## he was created is printed, or that nobody was sent. Only a pursuer not yet gone counts, since the
+## man of the tear before is retired but stays listed: a tear that finds no start out of her sight
+## sends nobody and prints as that. The run's tear count is set to the sheet's
 ## index, so which way he is tried from first (a hash of the run and the count) varies across the
 ## tears.
 
@@ -66,7 +68,8 @@ func run(t: TestRunner) -> void:
 					shown += STEP
 				var sent: EventInstance = null
 				for instance in RunCity.events(city).instances():
-					if instance.row_id() in ["policeman_giving_chase", "guardsman_giving_chase"]:
+					if not instance.is_gone() \
+							and instance.row_id() in ["policeman_giving_chase", "guardsman_giving_chase"]:
 						sent = instance
 				var made := "nobody"
 				if sent:

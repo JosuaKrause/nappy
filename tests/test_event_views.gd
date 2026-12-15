@@ -74,10 +74,6 @@ const FAMILY_DICTS := {
 	"army_truck": EventPictures.ARMY_TRUCK_BY_VIEW,
 	"riot_van": EventPictures.RIOT_VAN_BY_VIEW,
 	"mouse": EventPictures.MOUSE_BY_VIEW,
-	"guard_standing": EventPictures.GUARD_STANDING_BY_VIEW,
-	"guard_lunging": EventPictures.GUARD_LUNGING_BY_VIEW,
-	"guard_alert": EventPictures.GUARD_ALERT_BY_VIEW,
-	"guard_gripping": EventPictures.GUARD_GRIPPING_BY_VIEW,
 	"held_passer_by_body": EventPictures.HELD_PASSER_BY_BODY_BY_VIEW,
 	"held_passer_by_trim": EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW,
 }
@@ -143,7 +139,7 @@ func run(t: TestRunner) -> void:
 	await _test_setup_resets_the_view_to_the_exact_siting(t)
 	_test_cat_state_predicate_selects_the_telegraph_posture(t)
 	_test_chatting_mother_state_predicate_selects_the_conversation_posture(t)
-	await _test_masked_man_is_drawn_lunging_from_the_tick_he_comes(t)
+	await _test_masked_man_is_drawn_running_from_the_tick_he_comes(t)
 	await _test_the_waiting_dog_rests_stands_alert_and_gallops(t)
 	await _test_the_day_3_dog_gallops_through_its_approach(t)
 	await _test_the_robber_waits_comes_slowly_runs_and_reaches(t)
@@ -334,7 +330,7 @@ func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 				"%s, the barrier has a picture to stand clear of (%s)" % [axis, band])
 		var guards: Array[Dictionary] = []
 		for entry in DrawnEvent.drawer_of(instance).shown():
-			if EventPictures.GUARD_STANDING_BY_VIEW.values().has(entry.picture):
+			if _guard_in(ModelledFigure.Pose.STANDING).has(entry.picture):
 				guards.append(entry)
 		for side: int in [-1, 1]:
 			var on_his_side: Array[Dictionary] = []
@@ -347,20 +343,21 @@ func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 					% [axis, side, on_his_side.size()])
 			if on_his_side.size() != 1:
 				continue
-			var guard := RecordingEventDrawer.rect_about(on_his_side[0], instance)
+			var feet := RecordingEventDrawer.foot_about(on_his_side[0], instance) - ModelledFigure.guard().foot()
+			var stands_as := EventPictures.GUARD_STANDS_POSTED_AS
+			var guard := Rect2(feet - Vector2(stands_as.x * 0.5, stands_as.y), stands_as)
 			t.check(not guard.intersects(band),
-					"%s, side %d: the guard's picture %s is clear of the barrier's %s"
+					"%s, side %d: the guard, who fills %s, is clear of the barrier's picture %s"
 					% [axis, side, guard, band])
 			# Facing out from it: the view and the mirror a heading pointing away from the band
 			# picks for him.
-			var feet := RecordingEventDrawer.foot_about(on_his_side[0], instance)
 			var heading := EventFootprints.guard_post_heading(vertical, side)
 			var sector := EightDirection.nearest(heading)
-			var view: String = EventPictures.EIGHT_VIEW_BY_SECTOR[sector]
 			var guard_picture: String = on_his_side[0].picture
+			var standing := ModelledFigure.Pose.STANDING
 			t.check(heading.dot(feet) > 0.0
-					and guard_picture == EventPictures.GUARD_STANDING_BY_VIEW[view]
-					and on_his_side[0].mirrored == EightDirection.is_mirrored(sector),
+					and guard_picture == ModelledFigure.guard().picture(standing, sector, 0.0)
+					and on_his_side[0].mirrored == ModelledFigure.guard().is_mirrored(standing, sector),
 					"%s, side %d: facing out from it (%s, drawn %s%s)" % [axis, side, heading,
 						guard_picture.get_file(), " mirrored" if on_his_side[0].mirrored else ""])
 		instance.free()
@@ -458,22 +455,17 @@ func _test_vehicle_views_are_five_distinct_pictures(t: TestRunner) -> void:
 						"%s's own five views are five different pictures" % name)
 
 ## Two states sharing a view name must never be the same asset, or the state a player is meant to
-## read at a glance — crouched against running, standing against lunging, strolling against talking,
+## read at a glance — crouched against running, strolling against talking,
 ## wings up against wings down — is invisible.
 func _test_state_pairs_stay_visually_distinct(t: TestRunner) -> void:
 	var pairs := [
 		["cat_crouched", "cat_running"],
 		["chatting_mother_walking", "chatting_mother_talking"], ["pigeon", "pigeon_down"],
-		["guard_standing", "guard_lunging"],
 		# Every charger's three stages, each distinct from its neighbours *(velvet-marten, #699:
 		# "neutral (with neutral visuals), warning (...needs to be visually distinct), and then the
 		# actual charging")*.
 		["charging_dog_resting", "charging_dog_alert"], ["charging_dog_alert", "charging_dog"],
 		["charging_dog_resting", "charging_dog"],
-		["guard_standing", "guard_alert"], ["guard_alert", "guard_lunging"],
-		# A man walking back with a passer-by in his grip is neither raising his hand to warn nor
-		# lunging: his outline is his own.
-		["guard_alert", "guard_gripping"], ["guard_lunging", "guard_gripping"],
 	]
 	for pair: Array in pairs:
 		var a: Dictionary = FAMILY_DICTS[pair[0]]
@@ -532,12 +524,12 @@ func _test_chatting_mother_state_predicate_selects_the_conversation_posture(t: T
 	t.check(instance.is_chatting(), "and talking for the length of the conversation")
 	instance.free()
 
-## **The masked man on the escape's stairs is drawn lunging from the tick he comes** *(minty-dolphin
+## **The masked man on the escape's stairs is drawn running from the tick he comes** *(minty-dolphin
 ## #852: "The stair guard can become a charger that is triggered by a location if necessary")*: a
 ## place on the stairwell sets him off and his warning is his badge before he exists
 ## (`SetOffWatch`), so he comes with his telegraph spent, running, and has no wait or notice to be
 ## drawn standing through. Created as `EventStreaming.set_off()` creates him.
-func _test_masked_man_is_drawn_lunging_from_the_tick_he_comes(t: TestRunner) -> void:
+func _test_masked_man_is_drawn_running_from_the_tick_he_comes(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("masked_pursuer")
 	var instance_where := WhereSheIs.nowhere()
 	var instance := EventInstance.new()
@@ -548,12 +540,12 @@ func _test_masked_man_is_drawn_lunging_from_the_tick_he_comes(t: TestRunner) -> 
 	instance.arrive_from_its_warning()
 	instance.restore(EventSave.aged(EventSpawner.age_when_warned(def)))
 	instance_where.tell(Vector2(0.0, -400.0))
-	var lunging := true
+	var running := true
 	for i in int(round(1.0 / STEP)):
 		instance.step(STEP)
-		lunging = lunging and not instance.is_waiting() and not instance.is_telegraphing() \
-				and await _drawn_from(t, instance, [EventPictures.GUARD_LUNGING_BY_VIEW])
-	t.check(lunging, "from the tick he comes he is drawn lunging up his line")
+		running = running and not instance.is_waiting() and not instance.is_telegraphing() \
+				and await _drawn_from(t, instance, [_guard_in(ModelledFigure.Pose.RUNNING)])
+	t.check(running, "from the tick he comes he is drawn running up his line")
 	instance.free()
 
 # ----------------------------------------------------------- every charger's three stages ---
@@ -584,16 +576,6 @@ func _stood_pictures(t: TestRunner, instance: EventInstance) -> Array[String]:
 	var found: Array[String] = []
 	for entry in DrawnEvent.shown(instance):
 		if entry.canvas == instance and entry.kind == &"stand":
-			found.append(entry.picture)
-	return found
-
-## The pictures `instance` is drawn with on its own canvas once drawn frames have passed, for a
-## look that paints them at an anchor (the checkpoint hut and its guard).
-func _painted_pictures(t: TestRunner, instance: EventInstance) -> Array[String]:
-	await DrawnEvent.frames(t)
-	var found: Array[String] = []
-	for entry in DrawnEvent.shown(instance):
-		if entry.canvas == instance and entry.kind == &"paint":
 			found.append(entry.picture)
 	return found
 
@@ -758,11 +740,11 @@ func _test_the_roadblock_guard_raises_his_hand_at_his_post(t: TestRunner) -> voi
 	t.check(not guard.global_position.is_equal_approx(guard.body_position())
 			and guard.is_standing_for_its_notice(),
 			"the guard on her side has noticed her and stands for his notice")
-	t.check(_is_drawn_from(await _stood_pictures(t, guard), EventPictures.GUARD_ALERT_BY_VIEW), "hand raised")
+	t.check(_is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)), "hand raised")
 	var post := guard.global_position
 	_hold(guard, guard_where, her, hot.pursuit().warns_for() - 0.2)
 	t.check(guard.global_position.is_equal_approx(post)
-			and _is_drawn_from(await _stood_pictures(t, guard), EventPictures.GUARD_ALERT_BY_VIEW),
+			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)),
 			"at his post, hand raised, through his warning")
 	# Out of his radius he waits at the band's centre again (that both posts are manned and the body
 	# is under him is `tests/test_event_barrier_post.gd`'s).
@@ -772,12 +754,12 @@ func _test_the_roadblock_guard_raises_his_hand_at_his_post(t: TestRunner) -> voi
 			"out of his radius he waits at the band's centre again")
 	_hold(guard, guard_where, her, STEP)
 	t.check(guard.is_standing_for_its_notice()
-			and _is_drawn_from(await _stood_pictures(t, guard), EventPictures.GUARD_ALERT_BY_VIEW),
+			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)),
 			"and back inside it he raises his hand again")
 	_hold(guard, guard_where, her, hot.pursuit().warns_for() + 0.2)
 	t.check(not guard.is_telegraphing()
-			and _is_drawn_from(await _stood_pictures(t, guard), EventPictures.GUARD_LUNGING_BY_VIEW),
-			"then, his warning run with her still inside his radius, he lunges")
+			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.RUNNING)),
+			"then, his warning run with her still inside his radius, he runs")
 	guard.free()
 
 func _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t: TestRunner) -> void:
@@ -795,20 +777,19 @@ func _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t: Test
 				.drawing_through(DrawnEvent.recording(guard, RecordingEventDrawer.new())))
 	_hold(guard, guard_where, Vector2(1.0, 0.0), STEP)
 	t.check(not guard.is_telegraphing() and not guard.is_standing_for_its_notice()
-			and await _drawn_from(t, guard, [EventPictures.GUARD_LUNGING_BY_VIEW]),
-			"set on her, he lunges from his first frame")
+			and await _drawn_from(t, guard, _charging(def)),
+			"set on her, he charges from his first frame")
 	guard.free()
 	var hut := _drawn_at_the_origin(t, Shipped.rows().by_id("checkpoint_hut"),
 			WhereSheIs.nowhere())
-	var alert: String = EventPictures.GUARD_ALERT_BY_VIEW["front"]
-	var resting := await _painted_pictures(t, hut)
-	t.check(resting.has(EventPictures.GUARD_STANDING) and not resting.has(alert),
-			"the hut's guard stands with his hands down until a crossing warns her")
-	hut.raise_its_guards_hand(true)
-	var warning := await _painted_pictures(t, hut)
-	t.check(warning.has(alert) and not warning.has(EventPictures.GUARD_STANDING),
-			"and draws his raised hand to warn her once it does")
-	hut.free()
+	var post := _drawn_at_the_origin(t, Shipped.rows().by_id("checkpoint_post"), WhereSheIs.nowhere())
+	for door: EventInstance in [hut, post]:
+		t.check(await _stood_pictures(t, door) == ["illustrated/guard/stand_south"],
+				"%s: its guard stands with his hands down until a crossing warns her" % door.row_id())
+		door.raise_its_guards_hand(true)
+		t.check(await _stood_pictures(t, door) == ["illustrated/guard/alert_south"],
+				"%s: and raises his hand to warn her once it does" % door.row_id())
+		door.free()
 
 ## **The man a vehicle lets out raises his hand and stands still, then charges.** *(Inbox #764 in minty-lemur, the
 ## player: van guardsmen about to charge hold up their hands; events that spawn with the sole purpose
@@ -817,8 +798,8 @@ func _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t: Test
 ## car or a hunting van, the policeman through day 8 and the guardsman from day 9 (in play only the
 ## unmarked van's man on day 8 is the policeman; the patrol car's and the hunting vans' men come from day 9
 ## and day 10) — stands
-## where he got out in his alert (the modelled policeman's raised hand or `guard_alert_*`) for
-## `Tuning.WARNING_ALONE_MAX` while she walks away, and then lunges.
+## where he got out with his hand raised for `Tuning.WARNING_ALONE_MAX` while she walks away, and then
+## charges.
 func _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t: TestRunner) -> void:
 	var day_of := {"policeman_giving_chase": Tuning.REGION_WALL_FIRST_DAY - 1,
 			"guardsman_giving_chase": Tuning.REGION_WALL_FIRST_DAY}
@@ -831,7 +812,8 @@ func _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t: TestRunner) 
 					and is_equal_approx(def.telegraphs_for(), Tuning.WARNING_ALONE_MAX),
 					"%s stands for a %.1fs heads-up" % [name, def.telegraphs_for()])
 			var alert_pictures := _policeman_in(ModelledFigure.Pose.ALERT) \
-					if def.picture() == EventDef.Look.POLICEMAN_GIVING_CHASE else EventPictures.GUARD_ALERT_BY_VIEW
+					if def.picture() == EventDef.Look.POLICEMAN_GIVING_CHASE \
+					else _guard_in(ModelledFigure.Pose.ALERT)
 			var man_where := WhereSheIs.nowhere()
 			var man := EventInstance.new()
 			man.setup(def, Vector2(32.0, 0.0), PackedVector2Array(), Vector2.RIGHT,
@@ -1313,8 +1295,7 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 		for i in int(round(3.0 / STEP)):
 			_hold(instance, instance_where, Vector2(0.0, 100.0), STEP)
 			alert = alert or await _drawn_from(t, instance,
-					[EventPictures.GUARD_ALERT_BY_VIEW,
-							_policeman_in(ModelledFigure.Pose.ALERT)])
+					[_guard_in(ModelledFigure.Pose.ALERT), _policeman_in(ModelledFigure.Pose.ALERT)])
 		t.check(not alert and await _drawn_from(t, instance, _charging(def)),
 				"'%s' is drawn charging and never in an alert" % id)
 		instance.free()
@@ -2129,17 +2110,15 @@ func _test_a_whole_scene_spans_its_obstruction(t: TestRunner) -> void:
 ## figure nearer the viewer (the one whose feet stand lower on the screen) drawn over the other.
 func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -> void:
 	var men := {
-		"policeman": [Tuning.REGION_WALL_FIRST_DAY - 1, _policeman_in(ModelledFigure.Pose.HOLDING),
-				{}, _policeman_in(ModelledFigure.Pose.LUNGING)],
-		"guardsman": [Tuning.REGION_WALL_FIRST_DAY, EventPictures.GUARD_GRIPPING_BY_VIEW,
-				EventPictures.GUARD_GRIPPING_BY_VIEW_B, EventPictures.GUARD_LUNGING_BY_VIEW],
+		"policeman": [Tuning.REGION_WALL_FIRST_DAY - 1, ModelledFigure.policeman()],
+		"guardsman": [Tuning.REGION_WALL_FIRST_DAY, ModelledFigure.guard()],
 	}
 	var coats: Array[Color] = [Color("6b7a8c"), Color("94806a")]
 	for who: String in men:
 		var entry: Array = men[who]
-		var gripping: Dictionary = entry[1]
-		var gripping_b: Dictionary = entry[2]
-		var lunging: Dictionary = entry[3]
+		var figure: ModelledFigure = entry[1]
+		var gripping := ModelledPictures.of(figure, ModelledFigure.Pose.HOLDING)
+		var lunging := ModelledPictures.of(figure, ModelledFigure.Pose.LUNGING)
 		for coat in coats:
 			var drawer := RecordingEventDrawer.new()
 			var man := HoldingMan.holding(HoldingMan.row_on(int(entry[0])), coat, drawer)
@@ -2159,7 +2138,7 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 			var lunged := false
 			for i in stood.size():
 				var picture: String = stood[i]["picture"]
-				if picture in gripping.values() or picture in gripping_b.values():
+				if gripping.has(picture):
 					hands.append(i)
 				elif picture in EventPictures.HELD_PASSER_BY_BODY_BY_VIEW.values() \
 						or picture in EventPictures.HELD_PASSER_BY_BODY_BY_VIEW_B.values():
@@ -2167,7 +2146,7 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 				elif picture in EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW.values() \
 						or picture in EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW_B.values():
 					trims.append(i)
-				lunged = lunged or picture in lunging.values()
+				lunged = lunged or lunging.has(picture)
 			t.check(hands.size() == 1 and bodies.size() == 1 and trims.size() == 1 and not lunged,
 					"%s is drawn as his gripping picture, the passer-by's coat layer and its trim, and not lunging" % name)
 			if hands.size() != 1 or bodies.size() != 1 or trims.size() != 1:
@@ -2176,21 +2155,13 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 			var hand: Dictionary = stood[hands[0]]
 			var body: Dictionary = stood[bodies[0]]
 			var trim: Dictionary = stood[trims[0]]
-			var by_picture: Array[Dictionary] = [gripping, gripping_b]
-			var view := _view_named(hand["picture"], by_picture)
-			var stepping: bool = hand["picture"] in gripping_b.values()
-			var mirrored: bool = hand["mirrored"]
-			var his_foot := Vector2.ZERO
-			if who == "policeman":
-				# One picture for each of the eight ways, none of them mirrored.
-				var facing := EightDirection.nearest(man.facing_now())
-				t.check(_policeman_in(ModelledFigure.Pose.HOLDING, facing).has(hand["picture"])
-						and not mirrored, "%s: he is in his own picture for the way he walks" % name)
-				view = EXPECTED_VIEW[facing]
-				mirrored = EXPECTED_MIRRORED[facing]
-				stepping = ModelledFigure.policeman().is_passing(ModelledFigure.Pose.HOLDING,
-						man.path_travelled())
-				his_foot = ModelledFigure.policeman().foot()
+			var facing := EightDirection.nearest(man.facing_now())
+			t.check(hand["picture"] == figure.picture(ModelledFigure.Pose.HOLDING, facing, man.path_travelled())
+					and hand["mirrored"] == figure.is_mirrored(ModelledFigure.Pose.HOLDING, facing),
+					"%s: he is in his picture for the way he walks" % name)
+			var view := EXPECTED_VIEW[facing]
+			var mirrored := EXPECTED_MIRRORED[facing]
+			var stepping := figure.is_passing(ModelledFigure.Pose.HOLDING, man.path_travelled())
 			var body_table: Dictionary = EventPictures.HELD_PASSER_BY_BODY_BY_VIEW_B if stepping \
 					else EventPictures.HELD_PASSER_BY_BODY_BY_VIEW
 			var trim_table: Dictionary = EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW_B if stepping \
@@ -2204,7 +2175,7 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 			var row := HoldingMan.row_on(int(entry[0]))
 			var walker_from_him := (HoldingMan.walker_at(row) - man.global_position).round()
 			t.check(body["foot"] == walker_from_him and trim["foot"] == body["foot"]
-					and hand["foot"] == his_foot,
+					and hand["foot"] == figure.foot(),
 					"%s: on the frame he takes hold they stand where the walker stood (%s)" % [name, walker_from_him])
 			var over: bool = bodies[0] > hands[0]
 			t.check(trims[0] == bodies[0] + 1 and over == ((body["foot"] as Vector2).y > 0.0),
@@ -2212,11 +2183,15 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 							% [name, view, "over" if over else "under"])
 			man.free()
 
-## The families a man of `row` who comes after her is drawn from while he charges.
+## What the officer `row` sends after her is drawn in while he charges.
 static func _charging(row: EventDef) -> Array[Dictionary]:
-	if not EventPictures.modelled(row.picture()).is_empty():
+	if row.picture() == EventDef.Look.POLICEMAN_GIVING_CHASE:
 		return [_policeman_in(ModelledFigure.Pose.RUNNING), _policeman_in(ModelledFigure.Pose.LUNGING)]
-	return [EventPictures.GUARD_LUNGING_BY_VIEW]
+	return [_guard_in(ModelledFigure.Pose.RUNNING), _guard_in(ModelledFigure.Pose.LUNGING)]
+
+## The modelled guard's pictures in `pose`.
+static func _guard_in(pose: ModelledFigure.Pose) -> Dictionary:
+	return ModelledPictures.of(ModelledFigure.guard(), pose)
 
 ## The modelled policeman's pictures in `pose`, facing `sector` alone when one is named.
 static func _policeman_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:
@@ -2225,14 +2200,6 @@ static func _policeman_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary
 ## The modelled robber's, the same way.
 static func _robber_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:
 	return ModelledPictures.of(ModelledFigure.robber(), pose, sector)
-
-## The view a picture is in, read off whichever of `tables` (each view to picture) holds it.
-static func _view_named(picture: String, tables: Array[Dictionary]) -> String:
-	for table in tables:
-		for view: String in table:
-			if table[view] == picture:
-				return view
-	return ""
 
 ## **The held passer-by in every view the man is drawn in**, round a fake event that holds one in a
 ## coat (`FakeEvent.holding`), through a recording drawer, in a real draw pass: for each view, the sectors

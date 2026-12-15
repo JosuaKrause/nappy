@@ -1,6 +1,6 @@
 # quiet-puffin — The modelled robber takes the place of the drawn one, the thief with the bag too · 2026-12-15
 
-The robber's part of the item "The people who chase her run". The player's yes to him: "robber looks good now" (inbox #2249 in busy-magpie), after the corrections of the record quiet-puffin-sandy-dolphin. What is left of the item is the guard.
+The robber's part of the item "The people who chase her run". The player's yes to him: "robber looks good now" (inbox #2249 in busy-magpie), after the corrections of the record quiet-puffin-sandy-dolphin.
 
 **Built** (#2380). Everybody the game drew with the robber's pictures is the modelled man: the one who waits in an alley, the man at a chalk mark, the one at the roadblock of day 13's task, the one a task sends at her, the thief with the red handbag, and their badges. The 37 drawings are deleted. `ModelledFigure` takes him as one more set of data, and `PursuerLook` draws him and the policeman by one path.
 
@@ -8,7 +8,7 @@ The robber's part of the item "The people who chase her run". The player's yes t
 
 **What it showed.** In two scenes with the alley's robber the run logs before and after hold the same lines at the same times: he notices, warns, charges, catches and gives up when he did.
 
-**The policeman moved too, a fault of the record quiet-puffin-plaid-ferret.** A man takes his first step on the tick he is made, before he is drawn, about 4 px, and the rule that keeps his long shadow out of her view had no room for it. The robber a task sends would have shown some of it on his first frame from 23 of 48 directions; with the room his picture has, from none ("I don't want any pop in", olive-hedgehog). On open ground the sent robber starts up to 28 px further out, 0.21 s of his run; the policeman a torn poster sends up to 11; the thief and the policeman behind him from 2 nearer to 11 further. On the streets of 6 seeds 150 torn posters send a policeman as before, 107 from where they did, 42 about 7 px further out and one 123 px away. The robber who waits in an alley stands where he stood, and the box that keeps the man at a chalk mark out of her view when a mark moves covers his long shadow now.
+**The policeman moved too, a fault of the record quiet-puffin-plaid-ferret.** A man takes his first step on the tick he is made, before he is drawn, about 4 px, and the rule that keeps his long shadow out of her view had no room for it. The robber a task sends would have shown some of it on his first frame from 23 of 48 directions; with the room his picture has, from none ("I don't want any pop in", olive-hedgehog). On open ground the sent robber starts up to 28 px further out, 0.21 s of his run; the policeman a torn poster sends up to 11; the thief and the policeman behind him from 2 nearer to 11 further. On the streets of 6 seeds 150 torn posters send a policeman as before, 104 from where they did, 44 about 7 px further out, and 2 that come another way, 39 and 142 px further from her. The robber who waits in an alley stands where he stood, and the box that keeps the man at a chalk mark out of her view when a mark moves covers his long shadow now.
 
 **Picks, open to the player's overturn.**
 - His arm comes out only in the last 38 px before her, as the policeman's does, and he has her at 26: about a tenth of a second. The drawn one had it out through the whole chase.

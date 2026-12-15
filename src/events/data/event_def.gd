@@ -147,8 +147,8 @@ enum Look {
 	                        ## notice, running once he chases, reaching for her at the end and walking
 	                        ## off. Badged by the lunge's own silhouette.
 	GUARDSMAN_GIVING_CHASE, ## The same pursuer from day 9, once guards are in the city: the
-	                        ## checkpoint guard's own drawing, standing then lunging as
-	                        ## `DOOR_GUARD` is drawn, badged by the lunge's front diagonal, the
+	                        ## checkpoint guard himself, drawn from his model as
+	                        ## `DOOR_GUARD` is, badged by the lunge's front diagonal, the
 	                        ## one picture of the guard no other look already stands for.
 	# ---- the escape city's explosion, drawn only in its badge ----
 	EXPLOSION,        ## A burst on the ground and its mushroom of smoke: the screen-edge badge of

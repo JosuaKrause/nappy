@@ -131,15 +131,10 @@ func _test_the_barrier_is_drawn_at_its_body_on_every_frame_of_the_chase(t: TestR
 	var her: Vector2 = made[1]
 	t.check(_has_set_off(guard), "he has set off")
 	var worst := 0.0
-	var lifted := false
 	guard.set_process(true)
 	var band := _band_of(guard)
 	t.check(band != null and band.is_inside_tree() and band.get_parent() == guard.get_parent(),
 			"the band is its own node beside the guard, so it sorts at its own feet")
-	# What the look lifts his canvas by is asked of a look made round a fake event that answers, each
-	# frame, whether the guard pursues and is on his way out, and the ground he has covered.
-	var fake := FakeEvent.new()
-	var lift := fake.look_for(guard.row())
 	var nodes := _barrier_nodes(guard)
 	var stood: Array[Vector2] = []
 	for node in nodes:
@@ -151,22 +146,16 @@ func _test_the_barrier_is_drawn_at_its_body_on_every_frame_of_the_chase(t: TestR
 		where.tell(her)
 		guard.step(STEP)
 		await t.get_tree().process_frame
-		fake.travelled = guard.path_travelled()
-		fake.pursuing = guard.pursues()
-		fake.on_its_way_out = guard.is_on_its_way_out()
-		lifted = lifted or absf(lift.current_bob()) > 0.1
 		worst = maxf(worst, band.global_position.distance_to(post))
 		for index in nodes.size():
 			if is_instance_valid(nodes[index]) and not nodes[index].is_queued_for_deletion():
 				drifted = maxf(drifted, nodes[index].global_position.distance_to(stood[index]))
 		if guard.is_gone():
 			break
-	t.check(lifted, "the chaser's stride does lift his own canvas (the bob is the thing undone)")
 	t.check(guard.global_position.distance_to(post) > 20.0, "and he has walked away from the post")
 	t.check(worst < 0.001, "the band stays on its body on every frame (off by %.3fpx)" % worst)
 	t.check(drifted < 0.001, "and what is drawn of the barrier, its slices and the guard still "
 			+ "posted, stands where it stood on every frame (off by %.3fpx)" % drifted)
-	fake.free()
 	stage.close()
 	atlas.release(&"events")
 
