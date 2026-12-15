@@ -181,7 +181,9 @@ var _graffiti := Graffiti.none()
 var _pasted_today: Dictionary = {}
 
 ## Hands the walls the resistance's tags they wear (`Graffiti`), counted at each dawn before the
-## walls are dressed (`SimulationBuilder`).
+## walls are dressed (`SimulationBuilder`). **What it hands decides the pasting as well as the
+## tags**: the dawn leaves the wall places free of a first sheet (`Graffiti.keeps_bare()`), so it
+## comes before the first `dress_for()`.
 func wear(graffiti: Graffiti) -> void:
 	_graffiti = graffiti
 
@@ -374,7 +376,7 @@ func _paste_the_dawn(day: int, corridor: Corridor) -> void:
 		var count := _sheets_for(kind, act, tiles.size(), rng)
 		var start := rng.randi_range(0, tiles.size() - count)
 		for c in range(start, start + count):
-			_paste_one(tiles[c], kind, rng)
+			_paste_one(tiles[c], kind, rng, not _graffiti.keeps_bare(tiles[c]))
 		# A wall worked again is worked whole: its torn sheets go under the new paste as well.
 		for tile: Vector2i in tiles:
 			if posters.is_torn(tile):
@@ -417,9 +419,17 @@ static func _sheets_for(kind: int, act: int, cells: int, rng: RandomNumberGenera
 ## Pastes `kind` on one cell, over whatever is there: exactly, most of the time, and offset so the
 ## older sheet shows the rest — never a sheet over the same kind offset, which would read as one
 ## poster drawn twice. Always consumes two values.
-func _paste_one(tile: Vector2i, kind: int, rng: RandomNumberGenerator) -> void:
+##
+## `may_hang_the_first` is false for the dawn's pasting of a wall place of the resistance's tags
+## (`Graffiti.keeps_bare()`): the two values are still taken, so no later roll moves, and the cell
+## is left alone where no sheet hangs on it. A sheet already there is pasted over as on any cell,
+## and a crew's call is never refused.
+func _paste_one(tile: Vector2i, kind: int, rng: RandomNumberGenerator,
+		may_hang_the_first := true) -> void:
 	var offset_roll := rng.randf()
 	var side := 1 if rng.randf() < 0.5 else -1
+	if not may_hang_the_first and not posters.has_sheet(tile):
+		return
 	var state := posters
 	var old := state.sheet_at(tile)
 	var offset := offset_roll < OVERPASTE_SHARE and not old.is_empty() \

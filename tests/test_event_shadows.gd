@@ -187,8 +187,9 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 		atlas.release(&"events")
 
 ## **What a look draws on nodes of its own keeps its shadow in play** (`SpreadLook.Slice`,
-## `RoadblockLook.RoadblockBand`): the slices of a barrier, a café, a protest and a roadblock fill the ground
-## under them, and the band the shadow of each of the two guards posted at it.
+## `RoadblockLook.PostedGuard`): the slices of a barrier, a café, a protest and a roadblock fill the ground
+## under them, and each of the two guards posted at a roadblock casts his own to the shadow node
+## of his own node, on the shadows' layer.
 func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner) -> void:
 	var atlas := _atlas()
 	for id: String in ["barricade", "cafe_tables", "protest", "roadblock"]:
@@ -198,7 +199,10 @@ func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner
 		for canvas in DrawnEvent.drawer_of(instance).shaded():
 			var filled := DrawnEvent.drawer_of(instance).filled_on(canvas).size()
 			under_slices += filled if canvas is SpreadLook.Slice else 0
-			under_guards += filled if canvas is RoadblockLook.RoadblockBand else 0
+		for sibling in instance.get_parent().get_children():
+			if sibling is RoadblockLook.PostedGuard:
+				var shadow := DrawnEvent.drawer_of(instance).shadow_of(sibling) as RecordingGroundShadow
+				under_guards += shadow.shown().size() if shadow != null else 0
 		t.check(under_slices > 0, "'%s' has its shadow under its slices" % id)
 		t.check(id != "roadblock" or under_guards == 2,
 				"and each guard posted at it has his (%d)" % under_guards)
@@ -226,8 +230,10 @@ func _test_the_far_guard_walks_off_over_his_shadow(t: TestRunner) -> void:
 	var walking := DrawnEvent.shown(roadblock).filter(func(drawn: Dictionary) -> bool:
 			return drawn["canvas"] is RoadblockLook.FarGuard)
 	t.check(walking.size() == 1, "the far guard walks off on a node of his own (%d)" % walking.size())
-	t.check(walking.size() == 1 and DrawnEvent.drawer_of(roadblock).filled_on(walking[0]["canvas"]).size() == 1,
-			"over his own shadow")
+	var shadow: RecordingGroundShadow = null
+	if walking.size() == 1:
+		shadow = DrawnEvent.drawer_of(roadblock).shadow_of(walking[0]["canvas"]) as RecordingGroundShadow
+	t.check(shadow != null and shadow.shown().size() == 1, "over his own shadow")
 	roadblock.free()
 	atlas.release(&"events")
 
