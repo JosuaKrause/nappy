@@ -162,14 +162,15 @@ func _body_shape(car: EventInstance) -> CollisionShape2D:
 			return child.get_child(0) as CollisionShape2D
 	return null
 
-## The body is the car's drawn ground contact — the side view's 42px bumper to bumper and the end
-## view's 24px flank to flank — and it turns with the car.
+## The body is the car's drawn ground contact — 42px bumper to bumper and 24px flank to flank —
+## and it turns with the car.
 func _test_the_body_is_its_drawn_ground_contact_along_its_heading(t: TestRunner) -> void:
 	var shape := _patrol().ground_shape()
 	t.check(is_equal_approx(shape.reach() * 2.0, 42.0) and is_equal_approx(shape.rounding_radius() * 2.0, 24.0),
 			"the body is 42px long and 24px wide (%.0f by %.0f)" % [shape.reach() * 2.0,
 			shape.rounding_radius() * 2.0])
-	var side := EventPictures.native_size(EventPictures.POLICE_CAR)
+	var facing_east := EventPictures.icon_for(_patrol().picture())
+	var side := EventPictures.native_size(facing_east)
 	t.check(shape.reach() * 2.0 <= side.x, "and no longer than the side view is drawn (%.0fpx)"
 			% side.x)
 	var route := PackedVector2Array([Vector2.ZERO, Vector2(0.0, 80.0), Vector2(400.0, 80.0)])
@@ -197,7 +198,7 @@ func _test_the_body_is_its_drawn_ground_contact_along_its_heading(t: TestRunner)
 	car.set_process(true)
 	for i in 2:
 		await car.get_tree().process_frame
-	var bodies := _pictures_stood(recording.shown_on(car), EventPictures.POLICE_CAR)
+	var bodies := _pictures_stood(recording.shown_on(car), facing_east)
 	t.check(bodies.size() == 1, "its side picture is drawn once (%d)" % bodies.size())
 	t.check(not bodies.is_empty() and is_equal_approx(bodies[0].foot.y, shape.rounding_radius()),
 			"its side picture's bottom lands on its body's southern edge, %.0fpx below the node"

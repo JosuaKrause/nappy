@@ -1,6 +1,6 @@
 extends RefCounted
 ## Evidence rig for silver-egret, a shadow is where the object meets the ground: draws every car
-## and vehicle the change reaches at all eight `EightDirection` sectors, each twice, over the shadow
+## and drawn vehicle the change reaches at all eight `EightDirection` sectors, each twice, over the shadow
 ## it cast before (its ground shape's own `GroundShape.shadow_outline()`, the one oval or capsule)
 ## and over the one it casts now (`EventLook.shadow_outlines()`, `AgentLook.shadow_outlines()`, one
 ## oval per wheel pair). The riot van and the moving van, whose ground shape is their scene
@@ -13,7 +13,7 @@ extends RefCounted
 ## make. The pictures are re-rasterised from their authored SVGs, as
 ## `tests/probes/m108_event_vehicles_sheet.gd` does, and stood where the game stands them: on the
 ## node, or over the body for the cars that drive (`EventLook.body_anchor()`,
-## `CarLook.body_anchor()`). The police car is drawn a third time with its body riding up by
+## `CarLook.body_anchor()`). The fire engine is drawn a third time with its body riding up by
 ## `WheelBob.HEIGHT` over the wheels and shadow that stay on the ground, its second ride frame.
 ##
 ## Not a suite: it saves one PNG per row and prints their names, so it lives under `tests/probes/`,
@@ -38,8 +38,7 @@ func run(t: TestRunner) -> void:
 	var rig := ViewRig.new()
 	_crowd_car_rows(rig)
 	rig.release_atlas()
-	_event_rows("police", "police_patrol", EventPictures.POLICE_CAR_BY_VIEW, false, true)
-	_event_rows("fire-engine", "fire_truck", EventPictures.FIRE_ENGINE_BY_VIEW, true)
+	_event_rows("fire-engine", "fire_truck", EventPictures.FIRE_ENGINE_BY_VIEW, true, true)
 	_event_rows("delivery-van", "delivery_van", EventPictures.DELIVERY_VAN_BY_VIEW, true)
 	_event_rows("army-truck", "military_convoy", EventPictures.ARMY_TRUCK_BY_VIEW, true)
 	_event_rows("ice-cream-van", "ice_cream_van", EventPictures.ICE_CREAM_VAN_BY_VIEW, false)

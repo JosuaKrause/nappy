@@ -18,7 +18,7 @@ const STEP := 1.0 / 60.0
 func run(t: TestRunner) -> void:
 	await _test_a_figure_casts_the_oval_its_outline_traces(t)
 	await _test_a_walker_and_the_dog_he_leads_cast_an_oval_each(t)
-	await _test_a_police_car_casts_one_oval_per_wheel_pair(t)
+	await _test_a_drawn_vehicle_casts_one_oval_per_wheel_pair(t)
 	await _test_a_barrier_casts_no_oval_and_keeps_its_polygon(t)
 	await _test_polygon_shadows_and_no_atlas_leave_an_event_no_node(t)
 	await _test_polygon_shadows_are_still_filled(t)
@@ -216,11 +216,12 @@ func _test_a_walker_and_the_dog_he_leads_cast_an_oval_each(t: TestRunner) -> voi
 	instance.free()
 	atlas.release(&"events")
 
-## A vehicle's shadow lies under its wheels: two ovals, one per wheel pair, which are the two
+## A drawn vehicle's shadow lies under its wheels (one rendered from a model casts its long shadow,
+## `tests/test_modelled_vehicle.gd`): two ovals, one per wheel pair, which are the two
 ## outlines the debug view traces.
-func _test_a_police_car_casts_one_oval_per_wheel_pair(t: TestRunner) -> void:
+func _test_a_drawn_vehicle_casts_one_oval_per_wheel_pair(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("police_patrol"), false, atlas)
+	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("fire_truck"), false, atlas)
 	var shadow := _shadow_of(instance)
 	t.check(shadow != null and shadow.shown().size() == 2,
 			"a car casts an oval per wheel pair (%d)" % [0 if shadow == null else shadow.shown().size()])
@@ -321,12 +322,12 @@ func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 	instance.free()
 	atlas.release(&"events")
 
-## **A vehicle's shadow never leaves the ground**: its look draws the body shadow lowered by its bob
+## **A drawn vehicle's shadow never leaves the ground**: its look draws the body shadow lowered by its bob
 ## to meet the lift its draw adds, so the cast oval is the outline the debug view traces on every
 ## frame of its run, however high the body rides (zero lift, and it hangs the bob below the ground).
 func _test_a_vehicles_oval_stays_on_the_ground(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var def := Shipped.rows().by_id("police_patrol")
+	var def := Shipped.rows().by_id("fire_truck")
 	var route := PackedVector2Array([Vector2.ZERO, Vector2(1200.0, 0.0)])
 	var car := EventInstance.new()
 	var drawer := RecordingEventDrawer.new(atlas)
@@ -347,7 +348,7 @@ func _test_a_vehicles_oval_stays_on_the_ground(t: TestRunner) -> void:
 			var traced := _bounds(car.shadow_outlines(Vector2.ZERO))
 			worst = maxf(worst, absf(shadow.shown()[0].position.y - traced.position.y))
 	t.check(shadow != null and lifted_frames > 0,
-			"the car rolled with its body lifted (%d frames)" % lifted_frames)
+			"the engine rolled with its body lifted (%d frames)" % lifted_frames)
 	t.check(worst < 0.2, "and its oval stayed on the ground (off by %.2f at worst)" % worst)
 	car.free()
 	atlas.release(&"events")
