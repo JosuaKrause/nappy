@@ -336,10 +336,10 @@ index acab3dcd5..3f44c395b 100644
  	if not spec.region_wall_stands() or not tree:
  		return plan
 diff --git a/src/routes/route_tree.gd b/src/routes/route_tree.gd
-index 2fa9dba62..c17c98b66 100644
+index 2fa9dba62..a1056cc1a 100644
 --- a/src/routes/route_tree.gd
 +++ b/src/routes/route_tree.gd
-@@ -325,6 +325,14 @@ static func for_the_run(map: CityMap) -> RouteTree:
+@@ -325,6 +325,13 @@ static func for_the_run(map: CityMap) -> RouteTree:
  ## handed, the tutorial park's branch is the route itself, grown first, and no other branch may use
  ## the route's ground past its first block or the park (`_grow_the_tutorial()`).
  static func for_day(map: CityMap, day: int, tutorial: TutorialRoute) -> RouteTree:
@@ -347,7 +347,6 @@ index 2fa9dba62..c17c98b66 100644
 +	var _tok := ZzProbe.begin()
 +	var _res := _zz_orig_for_day(map, day, tutorial)
 +	ZzProbe.end("route_tree", _key, _tok)
-+	ZzProbe.by_caller("tree", get_stack(), Time.get_ticks_usec() - int(_tok[0]), _key)
 +	return _res
 +
 +static func _zz_orig_for_day(map: CityMap, day: int, tutorial: TutorialRoute) -> RouteTree:
@@ -375,6 +374,52 @@ index 31f86d06e..6f22e9397 100644
  	# The walker-facing half of a soft seal — see `CityMap.soft_sealed_tiles()` — is this function's
  	# own output and nobody else's, so it is cleared and rebuilt here exactly the way `planned`
  	# itself is, rather than trusting a caller to clear it first.
+diff --git a/tests/cordon_in_the_world.gd b/tests/cordon_in_the_world.gd
+index f82227633..27ece2db4 100644
+--- a/tests/cordon_in_the_world.gd
++++ b/tests/cordon_in_the_world.gd
+@@ -23,6 +23,13 @@ static func tape_line(map: CityMap, park: Vector2i) -> Rect2:
+ ## The cordon's officers standing in `world` now, on its entity layer (a city's, or a bare
+ ## `WorldContext`'s).
+ static func officers(world: WorldContext) -> Array[CordonOfficer]:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_officers(world)
++	ZzProbe.end("officers", _key, _tok)
++	return _res
++
++static func _zz_orig_officers(world: WorldContext) -> Array[CordonOfficer]:
+ 	var found: Array[CordonOfficer] = []
+ 	for node in world.layers().node(DrawLayer.Layer.ENTITIES).get_children():
+ 		var figure := node as CordonOfficer
+@@ -46,6 +53,13 @@ static func is_shut(map: CityMap, inside: Vector2) -> bool:
+ ## body the physics world blocks her with. The posts the officers plant at the stretches' ends are
+ ## not tape: a post has no body. A piece the cordon has let go (queued to be freed) is not standing.
+ static func tapes(world: WorldContext) -> Array[CordonTape]:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_tapes(world)
++	ZzProbe.end("tapes", _key, _tok)
++	return _res
++
++static func _zz_orig_tapes(world: WorldContext) -> Array[CordonTape]:
+ 	var found: Array[CordonTape] = []
+ 	for piece in _pieces(world):
+ 		if body_rect(piece).has_area():
+@@ -102,6 +116,13 @@ static func is_beside_tape(city: City, at: Vector2, reach: float) -> bool:
+ 
+ ## Whether a step from `from` to `to` crosses tape that is up.
+ static func is_across_tape(city: City, from: Vector2, to: Vector2) -> bool:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_is_across_tape(city, from, to)
++	ZzProbe.end("across_tape", _key, _tok)
++	return _res
++
++static func _zz_orig_is_across_tape(city: City, from: Vector2, to: Vector2) -> bool:
+ 	for tape in tapes(city):
+ 		var line := ends(tape)
+ 		if Geometry2D.segment_intersects_segment(from, to, line[0], line[1]) != null:
 diff --git a/tests/fixtures/run_city.gd b/tests/fixtures/run_city.gd
 index eb2d08db8..9c7b67076 100644
 --- a/tests/fixtures/run_city.gd
@@ -425,7 +470,7 @@ index 2174e7147..ad243ae14 100644
  	EventScheduler.build_day(dawn)
  	if not _undrawn:
 diff --git a/tests/park_cordon_sweep.gd b/tests/park_cordon_sweep.gd
-index 21ec60131..0bb1b0052 100644
+index 21ec60131..1f2876d93 100644
 --- a/tests/park_cordon_sweep.gd
 +++ b/tests/park_cordon_sweep.gd
 @@ -389,6 +389,14 @@ func _measure_the_gap(city: City, director: ResistanceDirector, cordon: ParkCord
@@ -443,7 +488,34 @@ index 21ec60131..0bb1b0052 100644
  	var row := Shipped.rows().by_id(ParkCordon.OFFICER_ROW)
  	var line := CordonInTheWorld.tape_line(city.map(), CityGenerator.swing_park(city.map()))
  	var first_seen := -1.0
-@@ -468,6 +476,12 @@ func _camera_on(her: Array) -> Callable:
+@@ -434,6 +442,13 @@ static func _gone(person: EventInstance) -> bool:
+ 
+ ## Where each of the cordon's officers stands now, by his figure in the world.
+ func _where_the_officers_stand(city: City) -> Dictionary:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig__where_the_officers_stand(city)
++	ZzProbe.end("where_officers", _key, _tok)
++	return _res
++
++func _zz_orig__where_the_officers_stand(city: City) -> Dictionary:
+ 	var standing := {}
+ 	for officer in CordonInTheWorld.officers(city):
+ 		standing[officer] = officer.global_position
+@@ -442,6 +457,12 @@ func _where_the_officers_stand(city: City) -> Dictionary:
+ ## Adds to `counts` every officer's step since `before` (`_where_the_officers_stand()`) that went
+ ## onto a body's ground: a tile the map has obstructed, the one he started on left out.
+ func _count_the_steps(map: CityMap, before: Dictionary, counts: Dictionary) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig__count_the_steps(map, before, counts)
++	ZzProbe.end("count_steps", _key, _tok)
++
++func _zz_orig__count_the_steps(map: CityMap, before: Dictionary, counts: Dictionary) -> void:
+ 	for officer: CordonOfficer in before:
+ 		if not is_instance_valid(officer):
+ 			continue
+@@ -468,10 +489,22 @@ func _camera_on(her: Array) -> Callable:
  ## The city's own view looked through about `at`, as the game's camera does, then one tick of
  ## the cordon: what its officers are placed out of sight of is that view (`SpawnSiting`'s).
  func _tick(city: City, cordon: ParkCordon, at: Vector2) -> void:
@@ -455,6 +527,16 @@ index 21ec60131..0bb1b0052 100644
 +func _zz_orig__tick(city: City, cordon: ParkCordon, at: Vector2) -> void:
  	_look(city, at)
  	cordon.tick(STEP, at)
+ 
+ func _look(city: City, at: Vector2) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig__look(city, at)
++	ZzProbe.end("look", _key, _tok)
++
++func _zz_orig__look(city: City, at: Vector2) -> void:
+ 	RunCity.events(city).visible_view().look(
+ 			Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
  
 diff --git a/tests/physics_ticks.gd b/tests/physics_ticks.gd
 index 122a977a7..eebe66b05 100644
@@ -500,21 +582,21 @@ index 89a60ff2b..8c692cc0b 100644
  	await get_tree().physics_frame
  	for leak in SharedState.diff(shared_before, SharedState.snapshot(self)):
 diff --git a/tests/tutorial_walk_rig.gd b/tests/tutorial_walk_rig.gd
-index eba173d5d..14afb20c1 100644
+index eba173d5d..37952c34a 100644
 --- a/tests/tutorial_walk_rig.gd
 +++ b/tests/tutorial_walk_rig.gd
-@@ -62,6 +62,14 @@ static func seeds() -> Array[int]:
- ## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is). `aside` is her place across her
+@@ -63,6 +63,14 @@ static func seeds() -> Array[int]:
  ## sidewalk on lesson (2)'s street, in px from the middle toward lesson (3)'s street (`placed_aside()`).
  static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
-+		speed := Tuning.WALK_SPEED, watching := Callable(), aside :
-+	var _key: String = str(seed_value)
+ 		speed := Tuning.WALK_SPEED, watching := Callable(), aside := 0.0) -> Array[Dictionary]:
++	var _key: String = str(seed_value) + ":" + str(speed) + ":" + str(aside)
 +	var _tok := ZzProbe.begin()
-+	var _res := _zz_orig_walk(t, seed_value, ahead, speed, watching)
++	var _res := _zz_orig_walk(t, seed_value, ahead, speed, watching, aside)
 +	ZzProbe.end("tut_walk", _key, _tok)
 +	return _res
 +
 +static func _zz_orig_walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
- 		speed := Tuning.WALK_SPEED, watching := Callable(), aside := 0.0) -> Array[Dictionary]:
++		speed := Tuning.WALK_SPEED, watching := Callable(), aside := 0.0) -> Array[Dictionary]:
  	var met: Array[Dictionary] = []
  	var run := RunCity.started_run(RUN_SEED)
+ 	var city: City = RunCity.new_city(CITY_SCENE)
