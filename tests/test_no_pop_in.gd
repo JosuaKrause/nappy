@@ -115,11 +115,10 @@ static func _run_margin() -> float:
 ## included) drawn up to the run margin off the place the view was told from, on either axis: the
 ## drawn camera's own reach, taken from `camera_view()` and the margin the view was told with and not from
 ## the rect placement measures against, so a placement that lost its margin shows. That the drawn camera
-## stays within that reach is `tests/test_camera_view_gap.gd`'s. `stepped` is how far it has gone from where
-## it was made.
-static func _drawn_in(view: VisibleView, instance: EventInstance, stepped := Vector2.ZERO) -> bool:
+## stays within that reach is `tests/test_camera_view_gap.gd`'s.
+static func _drawn_in(view: VisibleView, instance: EventInstance) -> bool:
 	var rect := _drawn_by(instance)
-	var drawn := Rect2(instance.global_position + stepped + rect.position, rect.size)
+	var drawn := Rect2(instance.global_position + rect.position, rect.size)
 	var reach := _run_margin()
 	for dx: float in [-reach, 0.0, reach]:
 		for dy: float in [-reach, 0.0, reach]:
