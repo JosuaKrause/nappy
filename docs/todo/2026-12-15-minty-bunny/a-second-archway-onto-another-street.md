@@ -1,6 +1,6 @@
 # A second archway onto another street
 
-**Waits on:** the step B2 of the entry sandy-penguin, which rewrites the generator's cuts. The step G there waits on this one and turns the number of archways from one to two.
+**Waits on:** nothing of the step B2's; this is the next step (B3) of the entry sandy-penguin. The step G there waits on this one and turns the number of archways from one to two.
 
 **What the player gets:** a courtyard she can enter from one street and leave onto another, so that it is a way through the block and a place to calm the baby on the way.
 
