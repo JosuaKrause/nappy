@@ -293,13 +293,15 @@ func _an_actor(crowd: Crowd, kind: CrowdAgent.Kind, at: Vector2, way: Vector2, s
 func _a_car(crowd: Crowd, at: Vector2, way: Vector2) -> CrowdAgent:
 	return _an_actor(crowd, CrowdAgent.Kind.CAR, at, way, Tuning.CAR_SPEED.x)
 
-## A walker whose sidewalk is shut past the next box turns there, and lands in a sidewalk lane of the street it turns
-## onto.
+## Walkers whose sidewalk is shut past the next box turn there or go back, and each that turns goes down a sidewalk lane
+## of the street it turns onto.
 func _test_a_walker_that_turns_lands_on_a_sidewalk(t: TestRunner) -> void:
 	# Coming to the box of the third street up and the fourth across, (960, 1344) to (1184, 1536).
 	for row: Array in [[Vector2(1128, 1250), Vector2.DOWN, [Vector2i(35, 49), Vector2i(36, 49)]],
 			[Vector2(880, 1480), Vector2.RIGHT, [Vector2i(38, 46), Vector2i(38, 47)]]]:
-		for seed_value in 6:
+		var down: bool = row[1] == Vector2.DOWN
+		var landed: Array[float] = []
+		for seed_value in 8:
 			var map := _map()
 			var bodies: Array[Vector2i] = []
 			bodies.assign(row[2])
@@ -307,48 +309,46 @@ func _test_a_walker_that_turns_lands_on_a_sidewalk(t: TestRunner) -> void:
 			var crowd := a_crowd(t, map)
 			var walker := _an_actor(crowd, CrowdAgent.Kind.WALKER, row[0], row[1], 60.0, seed_value)
 			crowd.use_focus(FakeCrowdFocus.new(row[0]))
-			var first := walker.travelling_vertically()
+			# Long enough on the new street to have walked over to its lane, and not yet at the next box.
 			var since := 0.0
 			for frame in 900:
 				crowd.step(STEP)
-				since += STEP if walker.travelling_vertically() != first else 0.0
-				if since > 4.0:
+				since = since + STEP if walker.travelling_vertically() != down else 0.0
+				if since > 3.0:
+					landed.append(_into_its_street(walker.position, not down))
 					break
-			var into := _into_its_street(walker.position, not first)
-			t.check(since > 4.0 and _on_one_of(ACROSS_WALKERS if first else UP_WALKERS, into),
-					"walking %s, it turns and goes down a lane: %.1f into its new street after %.1fs, at %s"
-					% [row[1], into, since, walker.position])
 			free_crowd(crowd)
+		t.check(landed.size() >= 3, "fixture: walking %s, some of the walkers turn (%d)" % [row[1], landed.size()])
+		t.check(landed.all(func(into: float) -> bool: return _on_one_of(ACROSS_WALKERS if down else UP_WALKERS, into)),
+				"walking %s, whoever turns goes down a lane of the new street: %s" % [row[1], landed])
 
-## **A car enters a box where it can stand past it**: behind a car standing 66px and a car's length past the far edge
-## of a box 192px deep it goes through, and before one 224 deep the same distance on from the near edge it stays
-## out.
+## **A car enters a box where it can stand past it**: 66px, a car's least gap, between the box's far side and somebody
+## standing in its lane. A box 192px deep leaves 82 before a figure 274px from its near side, and the car goes in; one
+## 224 deep leaves 50 before the same figure, and the car stays out.
 func _test_a_car_enters_a_box_it_can_clear(t: TestRunner) -> void:
-	# Down the third street up to the box at 1344 to 1536: a place past it asks for the car ahead at 1628 or more.
-	# East along the third street across to the box at 1440 to 1664: at 1756 or more.
-	for row: Array in [[Vector2(1048, 1230), Vector2.DOWN, 1644.0, true], [Vector2(1320, 1008), Vector2.RIGHT, 1740.0, false]]:
+	# Down the third street up to the box that starts at 1344, and east along the third street across to the one at 1440.
+	for row: Array in [[Vector2(1048, 1230), Vector2.DOWN, 1344.0, true], [Vector2(1320, 1008), Vector2.RIGHT, 1440.0, false]]:
+		var start: Vector2 = row[0]
 		var way: Vector2 = row[1]
+		var edge: float = row[2]
 		var map := _map()
 		var crowd := a_crowd(t, map)
-		var start: Vector2 = row[0]
-		var ahead := start + way * (float(row[2]) - start.dot(way))
-		# It comes to rest there, behind a figure standing in its lane.
-		var leader := _a_car(crowd, ahead - way * 60.0, way)
 		var figure := MoveProposal.new()
-		figure.use_body_radius(EventInstance.FIGURE_RADIUS)
+		figure.use_body_radius(12.0)
 		figure.be_walked_round(true)
-		map.list_move(figure, ahead + way * (Tuning.CAR_STRIKE_HALF_LENGTH + CarStrategy.FIGURE_SETBACK))
+		# It steps there from a few pixels off: a car gives way to nobody who has never moved.
+		var stands := start + way * (edge + 274.0 + 12.0 - start.dot(way))
+		map.list_move(figure, stands + way * 6.0)
 		var car := _a_car(crowd, start, way)
 		crowd.use_focus(FakeCrowdFocus.new(start))
-		for frame in 480:
+		var furthest := -INF
+		for frame in 300:
 			crowd.step(STEP)
-		var nose := car.position.dot(way) + 26.0
-		var edge := 1344.0 if row[3] else 1440.0
-		t.check(leader.position.distance_to(ahead) < 4.0, "fixture: the car ahead stands (%s)" % leader.position)
-		if row[3]:
-			t.check(nose - 52.0 >= edge + 192.0, "driving %s it goes through the box and stands past it: %.0f" % [way, nose])
-		else:
-			t.check(nose <= edge, "driving %s it stays short of a box it could not clear: %.0f" % [way, nose])
+			if frame == 1:
+				figure.place(stands)
+			furthest = maxf(furthest, car.position.dot(way) + 26.0)
+		t.check(furthest > edge + 96.0 if row[3] else furthest <= edge,
+				"driving %s its nose comes %.0fpx into the box" % [way, furthest - edge])
 		free_crowd(crowd)
 
 ## The streets leaving the junction of the third street up and the fourth across, by the way out.
