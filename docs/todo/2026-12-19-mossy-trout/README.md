@@ -1,0 +1,9 @@
+priority: later
+
+# mossy-trout — The cover filter of a video doubles its time with each cover · filed 2026-12-19
+
+The filer's own finding, made importing the player's photos and clips of December 18 (rosy-walrus, #2400 and #2401): a clip that needs many covers (a face that walks is covered by several, one after another) cannot be made with `tools/reference.py`. No note of the player's asks for this; it is filed `later`, a band the player did not name, as the filer's proposal.
+
+**Context.** The measure, on a synthetic 8-second 1280x720 clip, with the chained graph: 14 covers 1.8 s, 16 covers 5.0 s, 18 covers 20 s and 20 covers 84 s, against 1.0 s for 14 and about 1.5 s for 16 to 20 with one split and the same frames; 70 covers with one split took 4.6 s. The time grows with the clip's length, so it is spent per frame and not in setting up the graph. (The review's measures; an earlier run on a clip of the same kind gave 1.6 s for 14, 4.0 s for 16 and 14 s for 18.)
+
+**Where.** `cover_filters()` in `tools/reference.py` builds the ffmpeg filter graph. For each cover it splits the frame so far in two, cuts the rectangle out of one branch, flattens it (`scale` down to a few blocks, then back up with `flags=neighbor`) and overlays it on the other branch, and the overlay's output is the next cover's input. The graph is therefore a chain of N splits one inside the next, and what doubles the time is that chain: with no crop and no scaling in the branches 18 covers still took about 6 seconds, with them about 16. Neither `enable=`, `eval=frame` nor the filter threads change it. Splitting the source once into N+1 branches, each cover cut from the source and overlaid on the running result, took 1.6 seconds for 18 covers in the same test, which gives the same pictures; only two covers on the same pixels at the same time can differ.

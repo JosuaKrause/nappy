@@ -519,6 +519,8 @@ ponytail, his blue overshirt and short brown hair.
   one side.
 - **Standing, a walk of eight frames and a run of eight.** The head nods 12 degrees, over a neck that stays
   upright, and the ponytail hangs still.
+- **Her back is upright from the side**, leaning a little into the push, with the hood flat on it and the coat cut
+  straight behind (inbox #2363 in silver-rabbit).
 - **The wheels have spokes and roll as the crowd's cars' do** (`RollingWheels`): three pictures, each a third of
   the way from one of the four spokes to the next, one step in 8px of ground, so a tick never skips one, at a run
   either. The spokes are muted and a wheel is 8px wide, so it hardly shows, and going north and south not at all.
@@ -529,7 +531,9 @@ ponytail, his blue overshirt and short brown hair.
   hands show at the hood's upper edge.
 
 The scripts, the settings and the captures are in the
-[record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md).
+[record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md), and the model her
+pictures are rendered from, with her back upright, is in
+[a record of its own](evidence/amber-tapir-her-torso-upright-2026-12-15/README.md).
 ### The modelled guard
 
 The guard is one man modelled in Blender, in the green coat and the dark visored helmet he was drawn with,
