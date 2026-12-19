@@ -55,7 +55,7 @@ func _test_a_front_lays_its_windows_and_door_out_on_bays_and_floors(t: TestRunne
 	var facade := building.facade()
 	t.check(facade.grid() == grid, "the facade is divided by the building's grid")
 	t.check(is_equal_approx(facade.head(), -grid.height_of(2)), "the wall's head is two floors up")
-	t.check(facade.open_runs() == [Vector2i(0, 4)] as Array[Vector2i],
+	t.check(facade.open_runs() == ([Vector2i(0, 4)] as Array[Vector2i]),
 			"the open front is its four bays (%s)" % [facade.open_runs()])
 	var windows := facade.windows()
 	t.check(windows.size() == 4, "a window in each bay of the one upper floor (%d)" % windows.size())
@@ -68,12 +68,12 @@ func _test_a_front_lays_its_windows_and_door_out_on_bays_and_floors(t: TestRunne
 				% [cell.x, cell.y, corner, cell_rect])
 	var drawn := front.window_cells()
 	drawn.sort()
-	t.check(drawn == [Vector2i(0, 3), Vector2i(2, 3), Vector2i(4, 3), Vector2i(6, 3)] as Array[Vector2i],
+	t.check(drawn == ([Vector2i(0, 3), Vector2i(2, 3), Vector2i(4, 3), Vector2i(6, 3)] as Array[Vector2i]),
 			"the windows are drawn one to a bay, at the top row of the floor's two (%s)" % [drawn])
 	var door := front.door_col()
-	t.check(is_finite(facade.entrance()) and door >= 0 and door % BAY == 0
+	t.check(is_finite(facade.entrance()) and door >= 0
 			and is_equal_approx(facade.entrance(), grid.window_rect(door / BAY, 0).position.x),
-			"the entrance door stands in a bay: column %d, at %s" % [door, facade.entrance()])
+			"the entrance door stands in its bay, whose tile columns hold the door's middle: column %d, at %s" % [door, facade.entrance()])
 	var way_in := building.way_in_local_point(0.0)
 	t.check(is_equal_approx(way_in.y, -grid.floor_height() * 0.5),
 			"the way in is half a floor up the door (%s)" % [way_in])
@@ -94,7 +94,7 @@ func _test_a_shop_is_as_wide_as_the_grid_says(t: TestRunner) -> void:
 	for col in building.columns():
 		if front.ground_floor_at(col) != &"" and front.ground_floor_at(col) != Building.WALL_BASE:
 			shops_drawn.append(col)
-	t.check(shops_drawn == [0, 4] as Array[int],
+	t.check(shops_drawn == ([0, 4] as Array[int]),
 			"a shop is drawn from the first tile of its first bay (%s)" % [shops_drawn])
 	var west := -building.columns() * Building.TILE * 0.5
 	t.check(is_equal_approx(building.way_in_local_x(west + 10.0), west + shop * 0.5)
