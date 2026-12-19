@@ -75,8 +75,6 @@ WINDOWS = {
     "lit_kitchen": ("lit kitchen",),
     "lit_books": ("lit books",),
     "lit_blind": ("lit blind",),
-    "dark_bars": ("dark plant", "bars"),
-    "lit_bars": ("lit kitchen", "bars"),
     "dark_flowers": ("dark blind", "flowers"),
     "lit_flowers": ("lit lamp", "flowers"),
     "dark_cooler": ("dark drawn", "cooler"),
@@ -86,15 +84,20 @@ WINDOWS = {
 }
 for name, how in WINDOWS.items():
     PARTS[f"window_{name}"] = (bay(lambda s, w=how: houses.Window(s, MIDDLE, 1, *w), WINDOW_HOLE), *WINDOW)
+    if name != "sealed":  # every window of a ground floor is barred; the neighbor's is on the floor over it
+        behind = bay(lambda s, w=how: houses.Window(s, MIDDLE, 1, *w, barred=True), WINDOW_HOLE)
+        PARTS[f"window_{name}_bars"] = (behind, *WINDOW)
 TALL_HOLE = houses.TallWindow.hole(MIDDLE, 1)
 for name, how in {"dark": ("dark plant", "balustrade"), "lit": ("lit lamp", "balustrade")}.items():
     PARTS[f"window_tall_{name}"] = (bay(lambda s, w=how: houses.TallWindow(s, MIDDLE, 1, *w), TALL_HOLE), *WINDOW)
 for name, kind, cut, high in (
     ("window_burnt", houses.Window, WINDOW_HOLE, 24.0),
+    ("window_burnt_bars", houses.Window, WINDOW_HOLE, 24.0),
     ("window_burnt_top", houses.Window, WINDOW_HOLE, 12.5),  # under the roof's ledge
     ("window_tall_burnt", houses.TallWindow, TALL_HOLE, 24.0),
 ):
-    burnt = bay(lambda s, k=kind, h=high: houses.burnt_window(k, h)(s, MIDDLE, 1), cut)
+    barred = name.endswith("_bars")
+    burnt = bay(lambda s, k=kind, h=high, b=barred: houses.burnt_window(k, h, b)(s, MIDDLE, 1), cut)
     PARTS[name] = (burnt, 0, 64 + 2, (64, 88))
 
 for name, flight, pot in (
