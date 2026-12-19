@@ -9,8 +9,8 @@ The whole of it at the game's size is in `street.png`, `street-later.png` and `s
 
 1. Do these roofs and the things on them go into the game? Any one of them can be turned down alone.
 2. A roof with only two rows of tiles, about one roof in three: **A** bare, or **B** with a chimney and a skylight?
-   (`low-roofs.png`) Most of them are on houses of one floor, on lots four tiles deep beside an alley or a square; the
-   others on houses of four floors, and on hers.
+   (`low-roofs.png`) Most of them are on houses of one floor, on lots four tiles deep beside an alley or a square. Most
+   of the others are on houses of two floors, on lots six tiles deep; a few are on houses of four floors, and on hers.
 
 Both are review items, `docs/review/2026-12-14-quiet-gecko.md` and `2026-12-14-quiet-gecko-bouncy-marmot.md`.
 
@@ -51,7 +51,8 @@ and height of the picture in pixels, as the game draws it.
 | Ducts | one picture, cut up; 10 wide | a tile for each way a duct can go on, 13 wide | `duct_01` to `duct_15` |
 
 Roofs that the plan's sizes leave: on a lot as deep as the block, ten tiles, six rows on a house of two floors, four on one of three, two on
-one of four and on hers; on a lot of four rows two, over one floor; on one of three rows, beside a court inside a block, one. Of all roofs
+one of four and on hers; on a lot of six rows two, over two floors; on one of four rows two, over one floor; on one of three rows, beside a
+court inside a block, one. In the plan's 40 cities 1,567 lots have four rows and 468 have six (the plan, 3.3). Of all roofs
 31 in 100 have six rows, 31 have four and 37 have two or one (the plan, 3.5). The water tower needs six rows, so it stands on houses of two
 floors alone.
 
@@ -67,6 +68,7 @@ under `art/illustrated/` and the game's code follow the player's yes.
 | `tower.png`, `tower-large.png` | The water tower on a house of two floors, beside today's |
 | `roof.png`, `roof-large.png` | The roof alone: its surface, two houses side by side, one higher than the other, a block with a court in it and one row of roof north and south of that, burnt |
 | `things.png`, `things-large.png` | Everything that stands on a roof, under today's |
+| `coolers.png` | The two coolers before and after the second review of #2408, at the game's size and three times as large |
 | `ducts.png` | Ducts on a workshop, beside today's |
 | `burnt-things.png`, `burnt-things-large.png` | What stands on a burnt roof, under today's |
 | `low-roofs.png` | Question 2 |
@@ -111,7 +113,10 @@ Today the game blackens the roof of a burnt house and leaves what stands on it a
 - **The large cooler** has its two fans on top and a duct at its side. **The gas pipes** are yellow with a red wheel.
 - **The hole** in the burnt roof, the **burnt versions** of six things, and that the others are left away there.
 - **The hooded fan** is the kind on the roof of `docs/reference/firefighters-on-roof-01.jpg`: a wide flat hood, a dark slot with ribs under it,
-  a low drum on top. The coolers' fans have broad light blades, as at the edge of `docs/reference/rooftop-vents-fire-escape-01.jpg`.
+  a low drum on top.
+- **The coolers** follow the three at the right edge of `docs/reference/rooftop-vents-fire-escape-01.jpg`: a pale top round a dark well
+  with a small pale hub in it, and sides darker than the top. Their slats with the dark between them, the line of shade under the lid and
+  the blades that only just show are made up.
 - **All but the tower at true size**, so a cooler stays as small as today's while the stair house grows.
 
 ## What looks weak
@@ -121,6 +126,7 @@ Today the game blackens the roof of a burnt house and leaves what stands on it a
 - The burnt chimneys look dirty more than burnt.
 - The bend in the burnt skylights' frames hardly shows at the game's size; the black under them and the splinters do.
 - The small skylight looks more like a glass box than a pyramid.
+- The blades in the coolers' fans hardly show at the game's size; what one sees is a dark round hole with a light dot in it.
 - On a roof of two rows a chimney's pots reach the far wall, and its foot stands against the front one.
 
 ## Make them again
@@ -134,6 +140,8 @@ tools/svg-preview.sh --scale 1 --scale 4 --out /tmp/today \
     art/buildings/*.svg art/props/industrial_vent*.svg art/events/posters/*.svg art/props/door.svg art/props/civic_portico.svg
 blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/make.py -- --out $here/renders --card --samples 24
 uv run python $here/sheets.py --today /tmp/today
+mkdir /tmp/before && git archive 15c7e833bf35feb94e8b899d993a25eb596d12ae $here/renders | tar -x -C /tmp/before
+uv run python $here/sheets.py --today /tmp/today --before /tmp/before/$here/renders
 ```
 
 `--card` renders on an NVIDIA card through CUDA; without it the processor does. `--only NAME ...` makes some parts or pages alone.

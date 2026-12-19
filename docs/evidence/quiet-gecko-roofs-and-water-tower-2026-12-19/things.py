@@ -11,6 +11,8 @@ from fronts import BRASS, CREAM, IRON, IRON_LIGHT, STONE, WOOD, WOOD_DARK, WOOD_
 TAU = math.tau
 ZINC, ZINC_LIGHT, ZINC_DARK = "9aa1a2", "b4bab9", "7c8385"
 SHEET, SHEET_DARK = "b3ab9b", "948c7e"  # painted sheet metal, gone dull
+LID, FRONT, FRONT_DARK, DUCT = "c4bcab", "8d8577", "756d61", "828b8d"  # a cooler's: pale above, dark toward the street
+WELL, BLADE = "4c494d", "504d52"
 RUST, RUST_DARK = "a0603a", "7d4a30"
 BLACK = "262225"
 CONCRETE, CONCRETE_DARK = "a59c8e", "8d8477"
@@ -546,22 +548,31 @@ class StairHouse:
 # ---------------------------------------------------------------------------------- machines ---
 
 
-def fan(scene, at, r, blades=4, turn=0.3, deep=1.6, color=ZINC_LIGHT):
-    """A fan seen from above in its round opening: broad blades, each wider toward its tip, with the dark between them,
-    and the motor in the middle."""
+def ring(scene, at, profile, color, sides=32):
+    """A thing turned on a lathe that is open at both ends: `profile` are (radius, height)."""
     x, y, z = at
-    scene.thing(1, 1)
-    scene.turned((x, y, z - deep - 3.4), [(r, 0.0), (r, 0.3)], BLACK, 28)
+    points = [(x + r * math.cos(TAU * k / sides), y + r * math.sin(TAU * k / sides), z + h) for r, h in profile for k in range(sides)]
+    scene._skin(points, len(profile), sides, color, True, "solid", [])
+
+
+def fan(scene, at, r, blades=4, turn=0.3, deep=7.0):
+    """A fan seen from above in its round opening: a dark well whose far wall shows, dark blades down in it, and a small
+    pale hub."""
+    x, y, z = at
+    scene.thing(1, 0)
+    ring(scene, (x, y, z), [(r, -0.2), (r, -deep)], WELL)
+    scene.turned((x, y, z - deep - 0.3), [(r, 0.0), (r, 0.3)], BLACK, 32)
     part = TAU / blades
     for k in range(blades):
         a = turn + part * k
-        ring = [(1.4, a), (r * 0.6, a - part * 0.10), (r * 0.94, a - part * 0.06), (r * 0.94, a + part * 0.22),
-                (r * 0.94, a + part * 0.46), (r * 0.6, a + part * 0.42), (1.4, a + part * 0.6)]  # fmt: skip
+        points = [(1.4, a), (r * 0.6, a - part * 0.10), (r * 0.92, a - part * 0.06), (r * 0.92, a + part * 0.22),
+                  (r * 0.92, a + part * 0.46), (r * 0.6, a + part * 0.42), (1.4, a + part * 0.6)]  # fmt: skip
         lift = (0.0, 0.0, 0.0, 0.5, 1.0, 1.0, 1.0)
         scene.thing(0, 0)
-        scene.add([(x + q * math.cos(b), y + q * math.sin(b), z - deep + e) for (q, b), e in zip(ring, lift, strict=True)],
-                  [tuple(range(7))], color)  # fmt: skip
-    scene.turned((x, y, z - deep), [(2.3, 0.0), (2.3, 1.8), (0.02, 2.2)], IRON, 16)
+        scene.add([(x + q * math.cos(b), y + q * math.sin(b), z - deep * 0.6 + e) for (q, b), e in zip(points, lift, strict=True)],
+                  [tuple(range(7))], BLADE)  # fmt: skip
+    scene.thing(0, 0)
+    scene.turned((x, y, z - deep * 0.6), [(2.0, 0.0), (2.0, 1.8), (0.02, 2.2)], ZINC_LIGHT, 16)
 
 
 def holed_top(scene, x0, x1, y0, y1, z0, z1, holes, color):
@@ -586,93 +597,96 @@ def holed_top(scene, x0, x1, y0, y1, z0, z1, holes, color):
         scene.add(points, faces, color)
 
 
-def louvres(scene, x0, x1, y, z0, z1, n, color, behind=BLACK):
-    """Slats across an opening, tipped so that the rain runs off."""
-    scene.box((x0, y + 1.6, z0), (x1, y + 2.0, z1), behind)
-    step = (z1 - z0) / n
+def louvres(scene, x0, x1, y, z0, n, color, behind=BLACK):
+    """Slats across an opening, each three rows of the picture over the last, tipped so that the rain runs off, and the
+    dark of the machine between them."""
+    step = up(3)
+    scene.box((x0, y + 1.6, z0), (x1, y + 2.0, z0 + n * step), behind)
     for k in range(n):
         z = z0 + k * step
-        points = [(x, q, r) for x in (x0, x1) for q, r in ((y - 0.5, z), (y - 0.5, z + 0.35), (y + 1.5, z + step * 0.75), (y + 1.5, z + step * 0.6))]
+        points = [(x, q, r) for x in (x0, x1) for q, r in ((y - 0.5, z), (y - 0.5, z + 0.35), (y + 0.5, z + step * 0.55), (y + 0.5, z + step * 0.45))]
         faces = [(0, 1, 2, 3)[::-1], (4, 5, 6, 7), *((i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4))]
         scene.add(points, faces, color)
 
 
 class Condenser:
-    """The outer half of a cooling machine: a box of slats with a fan in its top, on two rails."""
+    """The outer half of a cooling machine: a dark box of slats under a pale lid that stands out over it, a fan down in
+    the lid's round opening, on two rails."""
 
     def __init__(self, scene):
         flat(scene)
-        w, high = 12.0, 25.0
+        lid, w, high = 12.4, 10.8, 25.0
         for y in (-8.0, 8.0):
             scene.thing(3, 2)
-            scene.box((-w - 2.0, y - 2.0, 0.0), (w + 2.0, y + 2.0, 3.0), CONCRETE, 0.3)
+            scene.box((-14.0, y - 2.0, 0.0), (14.0, y + 2.0, 3.0), CONCRETE, 0.3)
         scene.thing(5, 2)
-        scene.box((-w, -w, 3.0), (w, w, 5.4), SHEET_DARK, 0.3)
-        scene.box((-w + 2, -w + 2.4, 5.0), (w - 2, w - 2, high - 4), BLACK)
+        scene.box((-w, -w, 3.0), (w, w, 5.4), FRONT_DARK, 0.3)
+        scene.box((-w + 2, -w + 2.4, 5.0), (w - 2, w - 2, high - 8), BLACK)
         for x in (-w, w - 2.2):
             for y in (-w, w - 2.2):
-                scene.box((x, y, 5.0), (x + 2.2, y + 2.2, high - 2.0), SHEET, 0.3)
-        louvres(scene, -w + 2.2, w - 2.2, -w + 0.8, 5.8, high - 3.0, 7, SHEET)
+                scene.box((x, y, 5.0), (x + 2.2, y + 2.2, high - 2.0), FRONT, 0.3)
+        louvres(scene, -w + 2.2, w - 2.2, -w + 0.8, 5.8, 4, FRONT)
+        scene.box((-w - 0.1, -w - 0.1, high - 5.4), (w + 0.1, -w + 2.4, high - 2.4), BLACK)  # the shade under the lid
         scene.thing(3, 2)
-        holed_top(scene, -w - 0.4, w + 0.4, -w - 0.4, w + 0.4, high - 2.4, high, [(0.0, 0.0, 10.0)], SHEET)
-        fan(scene, (0, 0, high), 10.0)
+        holed_top(scene, -lid, lid, -lid, lid, high - 2.4, high, [(0.0, 0.0, 9.6)], LID)
+        fan(scene, (0, 0, high), 9.6)
         scene.thing(2, 1)
-        scene.box((3.4, -w - 0.5, 15.0), (9.0, -w + 0.4, 20.5), SHEET_DARK, 0.2)
-        scene.box((4.2, -w - 0.7, 17.4), (8.2, -w - 0.4, 19.6), CREAM)
+        scene.box((3.4, -w - 0.5, 11.0), (8.4, -w + 0.4, 16.0), FRONT_DARK, 0.2)
+        scene.box((4.2, -w - 0.7, 13.2), (7.6, -w - 0.4, 15.2), SHEET)
         rusted(scene, (-w + 0.2, -w - 0.1, 5.2), 6.0, 2.2, 4)
         scene.thing(2, 1)  # its two pipes, one in a black sleeve
-        scene.tube([(-w + 1, 3, 9.0), (-w - 3.4, 3, 9.0), (-w - 3.4, 3, 0.2)], 1.1, TARRED, 8)
-        scene.tube([(-w + 1, -1.5, 8.0), (-w - 2.6, -1.5, 8.0), (-w - 2.6, -1.5, 0.2)], 0.6, "b0714a", 8)
+        scene.tube([(-w + 1, 3, 9.0), (-15.4, 3, 9.0), (-15.4, 3, 0.2)], 1.1, TARRED, 8)
+        scene.tube([(-w + 1, -1.5, 8.0), (-14.6, -1.5, 8.0), (-14.6, -1.5, 0.2)], 0.6, "b0714a", 8)
 
 
 class AirHandler:
-    """The large cooling machine: a cabinet two meters long on a frame, a door in its side, slats, two fans on top, and
-    the duct that brings the air down into the house."""
+    """The large cooling machine: a dark cabinet two meters long on a frame, a door in its side, slats, a pale lid that
+    stands out over it with two fans down in it, and the duct that brings the air down into the house."""
 
     def __init__(self, scene):
         flat(scene)
-        w, d, low, high = 25.0, 15.0, 5.0, 35.0
-        for x in (-w + 3, -1.5, w - 6):
+        w, d, low, high = 24.2, 13.8, 5.0, 35.0
+        for x in (-22.0, -1.5, 19.0):
             scene.thing(3, 2)
-            scene.box((x, -d, 0.0), (x + 3.0, d, 2.2), CONCRETE, 0.3)
+            scene.box((x, -15.0, 0.0), (x + 3.0, 15.0, 2.2), CONCRETE, 0.3)
         scene.thing(3, 1)
-        for y in (-d, d - 2.0):
-            scene.box((-w, y, 2.2), (w, y + 2.0, low), IRON, 0.2)
+        for y in (-15.0, 13.0):
+            scene.box((-25.0, y, 2.2), (25.0, y + 2.0, low), IRON, 0.2)
         scene.thing(5, 2)
-        scene.box((-w, -d + 3.0, low), (w, d, high - 7.0), SHEET)
-        scene.box((-w, d - 2.0, high - 7.0), (w, d, high - 2.4), SHEET)
-        scene.box((-w, -d + 3.0, high - 7.0), (w, -d + 4.5, high - 2.4), SHEET)
+        scene.box((-w, -d + 3.0, low), (w, d, high - 9.0), FRONT)
+        scene.box((-w, d - 1.0, high - 9.0), (w, d, high - 2.4), FRONT)
+        scene.box((-w, -d + 1.0, high - 9.0), (w, -d + 1.6, high - 2.4), BLACK)
+        scene.box((-w - 0.1, -d - 0.3, high - 5.4), (w + 0.1, -d + 1.6, high - 2.4), BLACK)  # the shade under the lid
         for x0, x1 in ((-w, -w + 1.6), (-6.0, -4.4), (w - 1.6, w)):
-            scene.box((x0, -d, low), (x1, -d + 4.0, high - 2.4), SHEET, 0.2)
-        scene.box((-w, -d, low), (w, -d + 4, low + 2.4), SHEET_DARK, 0.2)
+            scene.box((x0, -d, low), (x1, -d + 4.0, high - 2.4), FRONT, 0.2)
+        scene.box((-w, -d, low), (w, -d + 4, low + 2.4), FRONT_DARK, 0.2)
         scene.thing(3, 1)  # the door to its inside
-        scene.box((-w + 2.2, -d + 0.3, low + 3.0), (-6.6, -d + 3.4, high - 3.6), SHEET, 0.3)
-        scene.panel(-w + 4.2, -8.6, low + 5.0, high - 5.6, -d + 0.2, 0.9, SHEET_DARK, SHEET, 0.4)
+        scene.box((-w + 2.0, -d + 0.3, low + 3.0), (-6.4, -d + 3.4, high - 5.8), FRONT, 0.3)
+        scene.panel(-w + 4.0, -8.4, low + 5.0, high - 7.8, -d + 0.2, 0.9, FRONT_DARK, FRONT, 0.4)
         scene.thing(2, 1)
-        for z in (low + 6.0, high - 9.0):
-            scene.box((-w + 1.4, -d - 0.5, z), (-w + 3.2, -d + 0.5, z + 2.6), ZINC_DARK, 0.2)
-        scene.tube([(-9.0, -d + 0.2, 18.0), (-9.0, -d - 1.4, 18.0), (-9.0, -d - 1.4, 22.5), (-9.0, -d + 0.2, 22.5)], 0.5, IRON, 8)
+        for z in (low + 6.0, high - 11.0):
+            scene.box((-w + 1.2, -d - 0.5, z), (-w + 3.0, -d + 0.5, z + 2.6), ZINC_DARK, 0.2)
+        scene.tube([(-9.0, -d + 0.2, 17.0), (-9.0, -d - 1.2, 17.0), (-9.0, -d - 1.2, 21.5), (-9.0, -d + 0.2, 21.5)], 0.5, IRON, 8)
         scene.thing(3, 1)
-        scene.frame(-4.0, w - 1.8, low + 3.0, high - 3.6, -d - 0.2, -d + 2.0, 1.3, SHEET_DARK, 0.2)
-        louvres(scene, -2.8, w - 3.0, -d + 0.8, low + 4.4, high - 5.0, 8, ZINC_LIGHT)
+        scene.frame(-4.0, w - 1.8, low + 3.0, high - 5.6, -d - 0.2, -d + 2.0, 1.3, FRONT_DARK, 0.2)
+        louvres(scene, -2.8, w - 3.0, -d + 0.8, low + 4.5, 5, FRONT)
         scene.thing(4, 2)
-        holed_top(scene, -w - 0.8, w + 0.8, -d - 0.8, d + 0.8, high - 2.4, high, [(-12.4, 0.0, 10.8), (12.4, 0.0, 10.8)], SHEET)
-        for x, turn in ((-12.4, 0.2), (12.4, 0.9)):
-            fan(scene, (x, 0.0, high), 10.8, 4, turn)
-            scene.thing(2, 1)
-            rim = round_the(scene, (x, 0.0), 11.2, high + 0.3, 30)
-            scene.tube([*rim, rim[0]], 0.7, ZINC, 6)
-        rusted(scene, (4.0, -d - 0.85, high - 0.2), 7.0, 2.1, 8)
+        holes = [(-12.4, 0.0, 10.4), (12.4, 0.0, 10.4)]
+        holed_top(scene, -25.8, 25.8, -15.8, 15.8, high - 2.4, high, holes, LID)
+        for (x, _y, r), turn in zip(holes, (0.2, 0.9), strict=True):
+            fan(scene, (x, 0.0, high), r, 4, turn)
+        rusted(scene, (4.0, -15.85, high - 0.2), 7.0, 2.1, 8)
         rusted(scene, (-w + 0.3, -d - 0.1, low + 2.2), 8.0, 2.0, 9)
         # The duct out of its side and down.
         scene.thing(4, 2)
-        scene.box((w, -7.0, 11.0), (w + 5.0, 7.0, 25.0), ZINC, 0.3)
+        scene.box((w, -7.0, 11.0), (30.0, 7.0, 25.0), DUCT, 0.3)
         scene.thing(4, 2)
-        scene.box((w + 4.0, -7.6, 0.0), (w + 17.0, 7.6, 25.0), ZINC, 0.5)
+        scene.box((29.0, -7.6, 0.0), (42.0, 7.6, 24.6), DUCT, 0.5)
+        scene.box((28.6, -8.2, 23.2), (42.6, 8.2, 25.0), ZINC_LIGHT, 0.2)
         scene.thing(2, 1)
         for z in (1.0, 12.0):
-            scene.box((w + 3.4, -8.2, z), (w + 17.6, 8.2, z + 1.4), ZINC_LIGHT, 0.2)
-        rusted(scene, (w + 6.0, -7.7, 12.0), 8.0, 4.0, 12)
+            scene.box((28.4, -8.2, z), (42.6, 8.2, z + 1.4), ZINC, 0.2)
+        rusted(scene, (31.0, -7.7, 12.0), 8.0, 4.0, 12)
 
 
 class Blower:

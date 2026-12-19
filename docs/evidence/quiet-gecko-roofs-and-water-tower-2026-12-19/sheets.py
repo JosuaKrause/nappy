@@ -1,6 +1,6 @@
 """Puts the pictures together from the parts in `renders/`.
 
-    uv run python sheets.py --today DIR [--renders DIR] [--out DIR] [--only NAME ...]
+    uv run python sheets.py --today DIR [--renders DIR] [--out DIR] [--only NAME ...] [--before DIR]
 
 Run from the repository root. `--today` holds the game's drawings of today as `tools/svg-preview.sh --scale 1` writes
 them (the README has the command). The fronts, the streets and the pages with words are those of `sheets.py` in the
@@ -432,6 +432,13 @@ def things(roofs, _parts, today, out):
     page(large, out / "things-large.png")
 
 
+def coolers(before, roofs, out):
+    """The two coolers of the round before, `before`, beside these."""
+    rows = [[(alone(kit_, n, times=times), f"{words}: {NAMES[n].lower()}") for kit_, words in ((before, "Before"), (roofs, "Now"))]
+            for times in (ZOOM, NEAR) for n in ("air_handler", "condenser")]  # fmt: skip
+    page([rows[0] + rows[1], rows[2], rows[3]], out / "coolers.png")
+
+
 def tower(roofs, parts, today, out):
     """The water tower on a house of two floors, beside today's, and large."""
     house = plain(parts, 4, 2, "clay", ["door_green", "lit_bars", "dark_flowers", "dark_plant"])
@@ -673,8 +680,12 @@ def main():
     parser.add_argument("--renders", type=Path, default=FOLDER / "renders", help="what make.py made")
     parser.add_argument("--out", type=Path, default=FOLDER, help="the folder the pictures go to")
     parser.add_argument("--only", nargs="*", choices=PAGES, help="these pages alone")
+    parser.add_argument("--before", type=Path, help="earlier renders; makes coolers.png alone, their coolers beside these")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
+    if options.before:
+        coolers(Kit(options.before), Kit(options.renders), options.out)
+        return
     roofs, parts = Kit(options.renders), fronts.Parts(FRONTS / "renders", options.today)
     for name, build in PAGES.items():
         if options.only is None or name in options.only:
