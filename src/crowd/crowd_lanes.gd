@@ -3,8 +3,9 @@ extends RefCounted
 ## The lane geometry of the street grid, for anything that travels along it.
 ##
 ## The city is a lattice of corridors, each `sidewalk | road | sidewalk` across. A lane is
-## one tile-wide strip of one of those bands, running the length of a corridor. This is the
-## single place that converts between "corridor 3, offset 4" and a world coordinate, so the
+## a strip of one of those bands, running the length of a corridor: a tile of a sidewalk, or half of the
+## road whatever its width (`StreetLane`). This is the
+## single place that converts between "corridor 3, the lane named 4" and a world coordinate, so the
 ## crowd never has to re-derive the layout arithmetic that `StreetLattice` owns. `street` in every
 ## function here is how the streets of one direction are laid out across (`StreetSection`), the
 ## direction the lane runs; a caller with a map asks `map.lattice().streets(vertical)` for it.
@@ -77,28 +78,27 @@ const ARTERIAL_BUSYNESS := 5.0
 static func corridor_count(axis_blocks: int) -> int:
 	return axis_blocks + 1
 
-## World coordinate of the centre of the lane at `offset` in corridor `index`.
+## World coordinate of the line of the lane named `offset` in corridor `index` (`StreetLane.line()`).
 ##
-## The tile centre, which is where a **car** drives and where a footway's own edges are measured
-## from. A walker stands `SIDEWALK_LANE_SPREAD` off it — see `walker_lane_centre`, and note that
-## `WalkerStrategy._pavement_band` deliberately keeps using this one, because the band is the extent
-## of the pavement rather than the extent of the lanes on it.
+## Where a **car** drives, and where a sidewalk lane's own tile has its middle. A walker stands
+## `SIDEWALK_LANE_SPREAD` off it — see `walker_lane_centre`.
 static func lane_centre(street: StreetSection, index: int, offset: int) -> float:
-	return (street.start_of(index) + offset + 0.5) * Tuning.TILE_SIZE
+	return street.start_px(index) + street.lane(offset).line()
 
-## Where a walker in that lane actually walks: the tile centre, pushed toward the near edge of its
-## own footway so the two lanes of a pavement leave a gap between them worth aiming at.
+## Where a walker in that lane actually walks: the lane's line, pushed away from the middle of its own
+## footway so the two lanes of a pavement leave a gap between them worth aiming at: the inner lane
+## toward its curb and the outer one toward the building fronts (`StreetLane.is_inner()`).
 ##
 ## `offsets` is the lane list the walker was chosen from, so a precinct — which has every tile for a
-## lane and no footways — is left alone. Counted from its own footway's low edge
-## (`StreetSection.into_sidewalk()`), the first lane of a footway is pushed low and the second high.
+## lane and no footways — is left alone: its walkers go down the middle of their tile, the carriageway's
+## tiles included.
 static func walker_lane_centre(street: StreetSection, index: int, offset: int,
 		offsets: Array[int]) -> float:
-	var centre := lane_centre(street, index, offset)
 	if offsets.size() != street.sidewalk_lanes().size():
-		return centre
-	return centre + (SIDEWALK_LANE_SPREAD if street.into_sidewalk(offset) % 2 == 1
-			else -SIDEWALK_LANE_SPREAD)
+		return street.start_px(index) + (offset + 0.5) * Tuning.TILE_SIZE
+	var lane := street.lane(offset)
+	return lane_centre(street, index, offset) \
+			+ SIDEWALK_LANE_SPREAD * (lane.curb_side() if lane.is_inner() else -lane.curb_side())
 
 ## Corridor index a world coordinate falls in, or -1 when it is inside a block.
 static func corridor_at(street: StreetSection, world_coordinate: float) -> int:

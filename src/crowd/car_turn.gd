@@ -234,7 +234,7 @@ static func about_face_reach() -> float:
 ## Which way across a corridor the kerb on a car's own side of the road lies, as +1 or -1 on the
 ## cross axis. A lane is one side of a two-lane carriageway, so this is which side.
 static func _kerb_side(street: StreetSection, lane: int) -> float:
-	return signf(float(lane) + 0.5 - street.middle())
+	return street.lane(lane).curb_side()
 
 ## World coordinate of the near edge of a corridor's carriageway, coming at it along `direction`.
 static func _carriageway_edge(street: StreetSection, band: int, direction: float) -> float:

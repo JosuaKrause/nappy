@@ -109,6 +109,8 @@ src/
 	                      everything that asks is handed it (StreetLattice)
 	street_section.gd     the cut across one street, one per direction: its width, its road, its lanes,
 	                      where each one starts (StreetSection)
+	street_lane.gd        one lane of a street: its line, its band, road or sidewalk, its curb's side,
+	                      and whether it is the inner sidewalk lane (StreetLane)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
