@@ -1,4 +1,4 @@
-"""The crossing with a delivery van of real size, beside the planned one: `i-long-van.png`, `long-van.png`.
+"""The crossing with a delivery van of real size, beside the planned one: `j-wider-van.png`, `long-van.png`.
 
     uv run python long.py --ground DIR --fronts DIR [--out DIR]
 
@@ -20,6 +20,7 @@ import wider  # noqa: E402
 
 chosen = wider.chosen
 WALKS = (80, 72)
+WIDE = 55.1  # over its tires, as `long_van.py` has it
 BEHIND = 27  # what is free behind a van on a street across; she needs 28
 
 
@@ -29,14 +30,16 @@ def stand_vehicles(street):
         folder = "models-long" if name == "delivery_van" else "models"
         one, middle = chosen.base.Vehicle(home / folder, chosen.sheet.REAL, name), (low + high) / 2
         if name == "delivery_van" and way == "west":
-            measures = chosen.base.MEASURES[name]
-            deep = sum(measures[side] for side in ("left", "right")) * one.size * chosen.base.DOWN
+            deep = WIDE * chosen.base.DOWN
             near = low + BEHIND + deep
             print(f"behind it {BEHIND} free, in front of it {high - near:.1f}")
             if not 0 <= high - near < chosen.HER_ROOM:
                 raise SystemExit("it stands in the road, or she could pass")
             street.vehicle(one, (at, near - one.near(way)), way)
         else:
+            if name == "delivery_van":
+                wide = WIDE * (1.0 if way in ("north", "south") else chosen.base.DOWN)
+                print(f"van heading {way}, in {high - low}: {(high - low - wide) / 2:.1f} free on each side")
             street.vehicle(one, (middle, at) if way in ("north", "south") else (at, middle), way, paint)
 
 
@@ -49,6 +52,12 @@ def crossing(options, long):
     chosen.VEHICLES = [
         (name, way, 226 if (name, way) == ("delivery_van", "west") else at, edges, paint)
         for name, way, at, edges, paint in chosen.VEHICLES
+        if (name, way) != ("car", "south")
+    ]
+    up, across = chosen.UP, chosen.ACROSS
+    chosen.VEHICLES += [  # two that drive, each in the middle of its half of the road
+        ("delivery_van", "south", 100, (up.road, (up.road + up.far_walk) / 2), None),
+        ("delivery_van", "east", 150, ((across.road + across.far_walk) / 2, across.far_walk), None),
     ]
     try:
         return chosen.crossing(options.ground, options.fronts)
@@ -63,11 +72,13 @@ def main():
     parser.add_argument("--out", type=Path, default=chosen.FOLDER, help="the folder the pictures go to")
     options = parser.parse_args()
     drawn = [crossing(options, long) for long in (False, True)]
-    drawn[1].save(options.out / "i-long-van.png", optimize=True)
+    drawn[1].save(options.out / "j-wider-van.png", optimize=True)
     gap, head = wider.GAP, wider.HEAD
     wide, high = drawn[0].size
     both = Image.new("RGB", (2 * wide + 3 * gap, high + head + gap), wider.PAPER)
-    for at, (one, title) in enumerate(zip(drawn, ("G: the van as it was", "I: a van of real size"), strict=True)):
+    for at, (one, title) in enumerate(
+        zip(drawn, ("G: the van as it was", "J: a van of real size, parked and driving"), strict=True)
+    ):
         x = gap + at * (wide + gap)
         ImageDraw.Draw(both).text((x, 8), title, wider.INK, ImageFont.load_default(34))
         both.paste(one, (x, head))

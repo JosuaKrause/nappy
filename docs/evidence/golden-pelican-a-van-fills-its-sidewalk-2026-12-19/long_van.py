@@ -2,8 +2,8 @@
 
     blender --background --factory-startup --python long_van.py -- --out DIR
 
-Run by Blender. The people and the houses are 25 pixels a metre, and so is this van: 5.6 m long, 2.5 m high and 2 m wide
-over its tires, where the planned one is 3.4 m long and 1.8 m high. The pieces are those of `van.py` (brisk-toad), the
+Run by Blender. The people and the houses are 25 pixels a metre, and so is this van: 5.6 m long, 2.5 m high and 2.2 m wide
+over its tires, where the planned one is 3.4 m long, 1.8 m high and 2 m wide. The pieces are those of `van.py` (brisk-toad), the
 render and its shadow those of `sized.py` (how-big-the-vehicles-are); here are the measures, a hood in front of the
 windshield, the doors of the cab with their handles, and the doors of the hold.
 """
@@ -31,7 +31,7 @@ class LongVan(van.Van):
 
 DELIVERY = LongVan(
     length=5.6 * METRE,
-    width=24.4,
+    width=27.0,
     height=2.5 * METRE,
     axle=1.72 * METRE,
     hood=1.22 * METRE,
@@ -49,7 +49,7 @@ DELIVERY = LongVan(
 )
 REFLECTION, CREASE = "aeb8c2", "4e5866"
 LEFT, RIGHT = 1.0, -1.0
-CANVASES = van.headings(side=(78, 46, 0), aslant=(78, 78, 2), end=(34, 78, 2))
+CANVASES = van.headings(side=(78, 48, 0), aslant=(80, 80, 2), end=(38, 80, 2))
 
 
 def build():
