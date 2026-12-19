@@ -241,6 +241,15 @@ def machine(parts, out):
     first.page(rows, out / "window-machine.png")
 
 
+def seam(parts, out):
+    """The box of bars round that machine, before there was a bar where it meets the flat grille and now."""
+    rows = []
+    for times in (ZOOM, NEAR):
+        row = [("window_dark_cooler_bars_loose", "Before"), ("window_dark_cooler_bars", "Now")]
+        rows.append([(parts.alone(name, times=times), words) for name, words in row])
+    first.page(rows, out / "cage-seam.png")
+
+
 class House:
     """One house, put together from the parts. Its picture has `ROOM` rows over its wall and under it."""
 
@@ -733,7 +742,7 @@ def streets(parts, out):
 
 
 PAGES = {
-    "shops": shops, "shut": shut, "doors": doors, "windows": windows, "machine": machine,
+    "shops": shops, "shut": shut, "doors": doors, "windows": windows, "machine": machine, "seam": seam,
     "iron": iron_and_stone, "burnt": burnt, "posters": posters, "signs": signs, "streets": streets, "late": late,
 }  # fmt: skip
 
