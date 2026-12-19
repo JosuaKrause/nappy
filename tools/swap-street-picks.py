@@ -36,10 +36,13 @@ slower across WSL's mount of a Windows drive. `--out` keeps the rows and the log
 A row is one JSON line in the results file: the file, the line, the text as it stands and as swapped,
 the result (`caught by <suite>`, `nothing noticed`, `does not run`, `engine error in <suite>`,
 `timed out in <suite>`, or `marked by hand`) and the seconds it took. A run stopped by a limit
-resumes: a pick whose row is already there is skipped. The scratch copy is made from the files git
-tracks, with an `override.cfg` of its own so that its runs keep a `user://` folder apart from the
-player's and the checkout's; the pick's file is put back after every run and also when the run is
-killed, and the copy is compared with the tree at the end.
+resumes: a pick whose row is already there is skipped, so a row made before the tree changed is only
+made again by a fresh folder or `--redo`; the table reads the last row of each pick. The scratch copy
+is made from the files git tracks, with an `override.cfg` of its own so that its runs keep a `user://`
+folder apart from the player's and the checkout's; it is brought up to date with the tree, tests
+included, on every run, and a folder that holds anything else and is not such a copy is refused. The
+pick's file is put back after every run and also when the run is killed, and the copy is compared with
+the tree at the end. A pick's line in the copy that is not the pick's text is refused.
 
 A pick whose swap does not compile, or changes nothing by construction (a sum over both), is marked
 by hand in the marks file (`--marks`): `{"file": ..., "text": <the line, stripped>, "reason": ...}`.
@@ -207,22 +210,37 @@ def tracked_files(root: Path) -> list[str]:
     return [name for name in done.stdout.decode().split("\0") if name]
 
 
-def prepare(root: Path, scratch: Path) -> None:
-    """Makes the scratch copy of the files git tracks under `root`, once; later calls only heal it."""
+def prepare(root: Path, scratch: Path) -> list[str]:
+    """Makes the scratch copy, or brings it up to date with the tree; the files it wrote are returned.
+
+    A folder that holds something and is not a copy of this tool's own is refused: it would be copied into.
+    Every run brings the copy up to date with the files git tracks, tests included, so that a row never
+    says what a copy older than the tree would.
+    """
     if (scratch / SWAPPING).exists():
         put_back(root, scratch, (scratch / SWAPPING).read_text(encoding="utf-8").strip())
-    if (scratch / MARKER).exists():
-        return
-    scratch.mkdir(parents=True, exist_ok=True)
-    for name in tracked_files(root):
-        source = root / name
-        if not source.is_file():
+    if not (scratch / MARKER).exists():
+        if scratch.exists() and (not scratch.is_dir() or any(scratch.iterdir())):
+            raise Refusal(f"{scratch} holds something that is not a scratch copy of this tool: use an empty folder")
+        scratch.mkdir(parents=True, exist_ok=True)
+        (scratch / "override.cfg").write_text(SCRATCH_OVERRIDE, encoding="utf-8")
+        (scratch / MARKER).write_text("ready\n", encoding="utf-8")
+    tracked = [name for name in tracked_files(root) if (root / name).is_file()]
+    written: list[str] = []
+    for name in tracked:
+        source, target = root / name, scratch / name
+        if target.is_file() and target.read_bytes() == source.read_bytes():
             continue
-        target = scratch / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
-    (scratch / "override.cfg").write_text(SCRATCH_OVERRIDE, encoding="utf-8")
-    (scratch / MARKER).write_text("ready\n", encoding="utf-8")
+        written.append(name)
+    kept = set(tracked)
+    for top in ("src", "tests"):
+        for path in sorted((scratch / top).rglob("*")) if (scratch / top).is_dir() else []:
+            if path.is_file() and path.relative_to(scratch).as_posix() not in kept:
+                path.unlink()
+                written.append(path.relative_to(scratch).as_posix())
+    return written
 
 
 def put_back(root: Path, scratch: Path, relative: str) -> None:
@@ -323,6 +341,13 @@ def verdict(record: Row) -> str:
     return "pass"
 
 
+def line_of(pick: Pick, lines: list[str]) -> str:
+    """The copy's line of the pick, refused when it is not the pick's text: a swap would land on another line."""
+    if pick.line > len(lines) or lines[pick.line - 1].strip() != pick.text:
+        raise Refusal(f"{pick.file}:{pick.line} in the scratch copy is not the pick's line: {pick.text!r}")
+    return lines[pick.line - 1]
+
+
 # ----------------------------------------------------------------------------- the results
 
 
@@ -370,8 +395,9 @@ def result_of(suite: str, record: Row, state: str) -> str:
 
 
 def table(rows: list[Row]) -> str:
-    """The picks' rows as a Markdown table, in the order of file and line."""
-    picks = sorted((r for r in rows if r.get("kind") == "pick"), key=lambda r: (r["file"], r["line"], r["column"]))
+    """The picks' rows as a Markdown table, in the order of file and line, the last row of each pick."""
+    last = done_keys(rows)
+    picks = sorted(last.values(), key=lambda r: (r["file"], r["line"], r["column"]))
     lines = ["| File | Line | Swapped to | Result | Seconds |", "|---|---|---|---|---|"]
     for row in picks:
         swapped = row["swapped"].replace("|", "\\|")
@@ -440,7 +466,7 @@ class Driver:
     def try_pick(self, pick: Pick, suites: list[str]) -> Row:
         path = self.scratch / pick.file
         lines = path.read_text(encoding="utf-8").split("\n")
-        swapped_line = pick.swapped_line(lines[pick.line - 1])
+        swapped_line = pick.swapped_line(line_of(pick, lines))
         base: Row = {
             "kind": "pick",
             "key": pick.key,
@@ -472,7 +498,9 @@ class Driver:
         suites = suites_on_two_widths(self.root)
         if not suites:
             raise Refusal("no suite stands on a lattice of two widths")
-        prepare(self.root, self.scratch)
+        written = prepare(self.root, self.scratch)
+        if written:
+            print(f"the scratch copy brought up to date: {len(written)} files", flush=True)
         self.logs.mkdir(parents=True, exist_ok=True)
         signal.signal(signal.SIGTERM, raise_termination)
         signal.signal(signal.SIGINT, raise_termination)
@@ -521,9 +549,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--root", default=str(ROOT), help="the tree to read the picks and the suites from (default: this one)"
     )
-    parser.add_argument("--scratch", help="the folder of the scratch copy, made on the first run and outside the tree")
+    parser.add_argument("--scratch", help="the folder of the scratch copy, empty or this tool's own, outside the tree; brought up to date every run")
     parser.add_argument(
-        "--out", help="the folder of results.jsonl (one JSON row a line) and the logs (default: the scratch folder)"
+        "--out",
+        help="the folder of results.jsonl (one JSON row a line) and the logs, outside the tree (default: the scratch folder)",
     )
     parser.add_argument(
         "--marks",
@@ -593,6 +622,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
+    for name in args.files or []:
+        if not name.startswith("src/") or not (root / name).is_file():
+            parser.error(f"--files {name}: not a file under src/ of the tree")
     if args.list:
         show_picks(root, args.files)
         return 0
@@ -607,6 +639,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if scratch == root or root in scratch.parents:
         parser.error("--scratch is a folder outside the tree it copies")
+    if args.out and (Path(args.out).resolve() == root or root in Path(args.out).resolve().parents):
+        parser.error("--out is a folder outside the tree")
     args.scratch = str(scratch)
     try:
         return Driver(args).run()

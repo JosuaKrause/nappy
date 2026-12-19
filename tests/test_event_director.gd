@@ -200,7 +200,7 @@ static func _street(vertical := true) -> CityMap:
 	Lattices.lay_a_street(map, Vector2i.ZERO, LENGTH, vertical)
 	return map
 
-## The tile at `row` along the sidewalk she walks, the far one's tile against the curb: the east sidewalk of the
+## The tile at `row` along the sidewalk she walks, the outermost tile, against the building: the east sidewalk of the
 ## street running north-south, and the same turned (`_turned()`) on the one running east-west.
 static func _on_her_sidewalk(row: int, vertical := true) -> Vector2i:
 	return Vector2i(_InUse.lattice().streets(vertical).width() - 1, row)

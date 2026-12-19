@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t)
 	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
 	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
+	_test_a_route_cut_short_near_the_wall_behind_it_is_refused(t)
 
 ## **A vehicle parked at a curb heads the way the traffic beside it goes** (inbox #2332 in
 ## pebbly-otter), on each of the four sidewalks a street has:
@@ -98,3 +99,28 @@ func _test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t: Tes
 			"one going across from x = 10 has room until 15 tiles short of the wall")
 	t.check(builder.room_along(Vector2i(100, 100), Vector2i.LEFT) == 100 - 15,
 			"and one going back from x = 100 until 15 tiles from the left")
+
+## **A route that starts near the wall behind it and is cut short is refused**, since it would finish against
+## the wall: on the lattice of `_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall()`, each row
+## that goes along a street, built at x = 8 on a street running across, is refused where its `within` ends at
+## x = 14 (a tile short of the 15 a route running across keeps from the wall behind it, which `room_along()` does not
+## measure) and sited where `within` runs on to x = 24, ending 15 or more tiles from the wall.
+func _test_a_route_cut_short_near_the_wall_behind_it_is_refused(t: TestRunner) -> void:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.seven_up_six_across(8, 2))
+	var builder := GamePlanBuilder.over(map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var tile := Vector2i(8, 16)
+	var cut_short := Rect2i(Vector2i.ZERO, Vector2i(15, 160))
+	var room := Rect2i(Vector2i.ZERO, Vector2i(25, 160))
+	var asked := 0
+	for def in Shipped.rows().all():
+		if not def.moves() or def.route().kind() != RouteSpec.Kind.ALONG_STREET:
+			continue
+		asked += 1
+		t.check(builder.build(def, tile, rng, cut_short) == null,
+				"%s, cut short at x = 14, finishes 14 tiles from the wall and is refused" % def.id())
+		var sited := builder.build(def, tile, rng, room)
+		t.check(sited != null and map.world_to_tile(sited.walks()[1]).x >= 15,
+				"%s with room to x = 24 is sited, ending 15 or more tiles from the wall" % def.id())
+	t.check(asked > 0, "the catalogue has rows that go along a street")

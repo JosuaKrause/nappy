@@ -51,6 +51,12 @@ if [ "$1" = test_broken.gd ] && grep -q 'var both := lattice.streets(vertical)' 
     echo "0 checks, 1 failures"
     exit 1
 fi
+if [ "$1" = test_up.gd ] && grep -q 'catches_last' tests/test_up.gd \
+    && grep -q 'cross_streets(vertical).width() + lattice.across().width()' src/reader.gd; then
+    echo "FAIL  test_up.gd: the sum is off (got 12, want 13)"
+    echo "3 checks, 1 failures"
+    exit 1
+fi
 echo "3 checks, 0 failures"
 """
 
@@ -218,6 +224,30 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(tree.runs(), [])
 
 
+class RefusalTests(unittest.TestCase):
+    def setUp(self) -> None:
+        raw = tempfile.TemporaryDirectory(prefix="swap-street-picks-test-")
+        self.addCleanup(raw.cleanup)
+        self.tree = Tree(Path(raw.name))
+
+    def test_a_results_folder_inside_the_tree_is_refused(self) -> None:
+        done = self.tree.run("--scratch", str(self.tree.scratch), "--out", str(self.tree.root / "out"))
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("--out", done.stderr)
+        self.assertFalse((self.tree.root / "out").exists())
+        self.assertEqual(self.tree.runs(), [])
+
+    def test_a_file_that_is_not_in_the_tree_is_refused_before_any_work(self) -> None:
+        for args in (("--list",), ("--scratch", str(self.tree.scratch))):
+            for name in ("src/nope.gd", "tests/test_up.gd"):
+                with self.subTest(args=args, name=name):
+                    done = self.tree.run(*args, "--files", name)
+                    self.assertEqual(done.returncode, 2)
+                    self.assertIn(name, done.stderr)
+        self.assertEqual(self.tree.runs(), [])
+        self.assertFalse(self.tree.scratch.exists())
+
+
 class SwappingTests(unittest.TestCase):
     def setUp(self) -> None:
         raw = tempfile.TemporaryDirectory(prefix="swap-street-picks-test-")
@@ -268,11 +298,11 @@ class SwappingTests(unittest.TestCase):
         self.assertIn("0 picks to try", done.stdout)
 
     def test_a_swap_a_killed_run_left_is_put_back_before_the_next_one(self) -> None:
-        self.tree.swap("--files", "src/other.gd")
+        self.tree.swap("--budget-hours", "0")
         copy = self.tree.scratch / "src" / "reader.gd"
         copy.write_text("swapped and left\n")
         (self.tree.scratch / tool.SWAPPING).write_text("src/reader.gd\n")
-        self.tree.swap("--files", "src/other.gd")
+        self.tree.swap("--budget-hours", "0")
         self.assertEqual(copy.read_bytes(), (self.tree.root / "src" / "reader.gd").read_bytes())
         self.assertFalse((self.tree.scratch / tool.SWAPPING).exists())
 
@@ -290,6 +320,58 @@ class SwappingTests(unittest.TestCase):
         self.assertEqual(self.tree.rows(), [])
         self.assertEqual(self.tree.swap().returncode, 0)
         self.assertEqual(len(self.tree.rows()), 4)
+
+    def test_a_copy_older_than_the_tree_is_brought_up_to_date_before_the_picks_are_tried(self) -> None:
+        self.tree.swap()
+        self.assertEqual(self.tree.results()[-1], "nothing noticed")
+        suite = self.tree.root / "tests" / "test_up.gd"
+        suite.write_text(suite.read_text() + "# catches_last\n")
+        done = self.tree.swap("--redo")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("brought up to date", done.stdout)
+        self.assertEqual(self.tree.results()[-1], "caught by test_up.gd")
+
+    def test_a_line_added_above_the_picks_moves_them_and_the_swaps_follow(self) -> None:
+        self.tree.swap()
+        reader = self.tree.root / "src" / "reader.gd"
+        reader.write_text("# a line more\n" + reader.read_text())
+        self.assertEqual(self.tree.swap("--redo").returncode, 0)
+        rows = [json.loads(line) for line in (self.tree.out / "results.jsonl").read_text().splitlines()]
+        picks = [r for r in rows if r["kind"] == "pick"]
+        self.assertEqual([r["line"] for r in picks[4:]], [7, 8, 9, 9])
+        self.assertEqual([r["result"] for r in picks[4:]], [r["result"] for r in picks[:4]])
+
+    def test_a_copy_whose_line_is_not_the_picks_is_refused_and_not_swapped(self) -> None:
+        pick = tool.picks_in("src/reader.gd", READER)[0]
+        lines = READER.split("\n")
+        self.assertEqual(tool.line_of(pick, lines), lines[pick.line - 1])
+        with self.assertRaises(tool.Refusal):
+            tool.line_of(pick, ["# a line more", *lines])
+        with self.assertRaises(tool.Refusal):
+            tool.line_of(pick, lines[:2])
+
+    def test_a_folder_that_holds_something_else_is_not_copied_into(self) -> None:
+        self.tree.scratch.mkdir()
+        mine = self.tree.scratch / "src" / "reader.gd"
+        mine.parent.mkdir()
+        mine.write_text("somebody else's\n")
+        done = self.tree.swap()
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("not a scratch copy", done.stderr)
+        self.assertEqual(mine.read_text(), "somebody else's\n")
+        self.assertEqual(self.tree.runs(), [])
+
+    def test_an_empty_folder_is_a_fine_scratch_copy(self) -> None:
+        self.tree.scratch.mkdir()
+        self.assertEqual(self.tree.swap("--budget-hours", "0").returncode, 3)
+        self.assertTrue((self.tree.scratch / tool.MARKER).exists())
+
+    def test_the_table_counts_a_pick_once_after_redo(self) -> None:
+        self.tree.swap()
+        self.tree.swap("--redo")
+        table = self.tree.swap("--table").stdout
+        self.assertEqual(table.count("| `src/reader.gd` |"), 4)
+        self.assertIn("4 picks; 1 nothing noticed.", table)
 
     def test_the_table_lists_every_row_and_counts_the_silent_ones(self) -> None:
         self.tree.swap()
