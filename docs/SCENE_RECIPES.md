@@ -233,7 +233,7 @@ a pursuer and a nudge from the crowd stop there as at a frontage.
 
 | Field | What it holds |
 |---|---|
-| `context` | explicit off-camera topology: row runs `[type, length]`, block arcs and layouts (a quiet square's `monument` rectangle and `monument_kind` where it has one), home and station, regions, lots and trees; no generated witness |
+| `context` | explicit off-camera topology: row runs `[type, length]`, block arcs and layouts (a courtyard's `passage`, its first archway, and `more_passages`, the rectangles of the others, where it has more than one; a quiet square's `monument` rectangle and `monument_kind` where it has one), home and station, regions, lots and trees; no generated witness |
 | `stretch.tiles` | tile type name → `[y, x_from, x_to]` runs: every tile of the stretch, by the type it is |
 | `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least two rows deep: no building is one tile high), drawn with that district, variant, wall height in tiles and condition |
 | `stretch.trees` | the pit tile `[x, y]` of each street tree on the stretch |

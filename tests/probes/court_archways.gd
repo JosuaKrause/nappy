@@ -14,10 +14,14 @@ extends RefCounted
 ## - `COURTS`: the blocks with a court (a block's own and an apartment complex's), the courts with one and
 ##   with two archways, the pairs on opposite sides and on adjacent sides, and the courts that two
 ##   different streets lead to (`ClosurePlanner.calm_areas()`' access);
+## - `WALKS`: on the ground a city has, the shortest walks from her doorstep to each calm area, how many pass
+##   through a court that is not their destination, and for each court with two archways whether the
+##   walk between the two streets it opens onto is shorter through it than round it (and by how much);
 ## - `ROUTES`: over the first `COURT_DAYS` days of each city (1 when not set), the days a route of the
-##   day's tree ends at a court's archway and the days it carries both archways of one court, so runs
-##   through it; and how many calm areas a day leaves her within reach of, with the day's own closures
-##   (`ClosurePlanner.plan_day()`), counted as `tests/routes_closures_rig.gd` counts them;
+##   day's tree ends at a court's archway, the days it carries both archways of one court and the days it
+##   carries ground inside a court, so runs through it; and how many calm areas a day leaves her within
+##   reach of, with the day's own closures (`ClosurePlanner.plan_day()`), counted as
+##   `tests/routes_closures_rig.gd` counts them;
 ## - `FP`, per seed, the hash of the tiles, of the lots and of the layouts. With `COURT_FP_ONLY` set
 ##   nothing else is printed and only the generator's own number is asked, so `grep ^FP` on main and on a
 ##   branch tells a change of cities from none.
@@ -62,7 +66,13 @@ func _measure(config: Dictionary, archways: int, seeds: int, days: int, fingerpr
 	var calm_in_reach := 0
 	var days_with_a_court_route := 0
 	var days_through := 0
+	var days_in_the_court := 0
 	var days_asked := 0
+	var pairs := 0
+	var pairs_through := 0
+	var shortcuts := 0
+	var shortcut_tiles := 0
+	var through_courts := 0
 	for i in seeds:
 		var seed_value := BASE_SEED + i * SEED_STEP
 		var map := CityGenerator.generate(seed_value, lattice, least, archways)
@@ -97,6 +107,12 @@ func _measure(config: Dictionary, archways: int, seeds: int, days: int, fingerpr
 			for area in areas:
 				if area.block == block and area.access.size() >= 2:
 					two_streets += 1
+		var walks := _walks(map)
+		pairs += walks[0]
+		pairs_through += walks[1]
+		through_courts += walks[2]
+		shortcuts += walks[3]
+		shortcut_tiles += walks[4]
 		var home := ClosurePlanner.home_street(map)
 		for day in range(1, days + 1):
 			var state := CityState.new()
@@ -116,10 +132,13 @@ func _measure(config: Dictionary, archways: int, seeds: int, days: int, fingerpr
 			days_asked += 1
 			var ends := false
 			var through := false
+			var inside := false
 			for block: Vector2i in map.blocks_with_layouts():
 				if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD:
 					continue
 				var carried := 0
+				for tile in map.rect_tiles((map.layout_of(block) as BlockLayout).open_ground()):
+					inside = inside or tree.carries_a_route(tile)
 				for rect in (map.layout_of(block) as BlockLayout).passage_rects():
 					for tile in map.rect_tiles(rect):
 						if tree.carries_a_route(tile):
@@ -129,15 +148,115 @@ func _measure(config: Dictionary, archways: int, seeds: int, days: int, fingerpr
 				through = through or carried > 1
 			days_with_a_court_route += int(ends)
 			days_through += int(through)
+			days_in_the_court += int(inside)
 	if fingerprints_only:
 		return
 	print("CITIES %s: %d of %d first attempts are cities; first problems %s" % [label, made, seeds, reasons])
 	print("COURTS %s: %d courts, by archways %s, two archways opposite %d adjacent %d, reached from two streets %d"
 			% [label, courts, by_count, opposite, adjacent, two_streets])
-	print("ROUTES %s: %d city-days; a route of the tree ends at a court's archway on %d, carries two archways of one court on %d; calm areas in reach %d of %d (%.2f of %.2f a day)"
-			% [label, days_asked, days_with_a_court_route, days_through, calm_in_reach, calm_areas_days,
+	print("WALKS %s: %d walks from her doorstep to a calm area, %d through a court that is not theirs (%d courts walked through on them); %d of the %d courts with two archways are shorter through than round, by %.1f tiles on average"
+			% [label, pairs, pairs_through, through_courts, shortcuts, by_count.get(2, 0),
+			float(shortcut_tiles) / maxf(1.0, float(shortcuts))])
+	print("ROUTES %s: %d city-days; a route of the tree ends at a court's archway on %d, carries two archways of one court on %d, carries ground inside a court on %d; calm areas in reach %d of %d (%.2f of %.2f a day)"
+			% [label, days_asked, days_with_a_court_route, days_through, days_in_the_court, calm_in_reach, calm_areas_days,
 			float(calm_in_reach) / maxf(1.0, float(days_asked)),
 			float(calm_areas_days) / maxf(1.0, float(days_asked))])
+
+## The walks of `map`'s ground, `[walks, walks through another court, courts they pass through, courts with two
+## archways that are a shortcut, tiles saved by those]`. A walk is the shortest from her doorstep to the
+## nearest tile of a calm area (a step is one tile north, south, west or east onto a walkable tile); a court
+## is the ground of a courtyard block's court and its archways.
+func _walks(map: CityMap) -> Array[int]:
+	var court_of := {}
+	var courts: Array[BlockLayout] = []
+	for block: Vector2i in map.blocks_with_layouts():
+		if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD:
+			continue
+		var layout: BlockLayout = map.layout_of(block)
+		courts.append(layout)
+		for tile in map.rect_tiles(layout.open_ground()):
+			court_of[tile] = block
+		for archway in layout.passage_rects():
+			for tile in map.rect_tiles(archway):
+				court_of[tile] = block
+	var home := map.world_to_tile(map.doorstep_world_position())
+	var parents := _search(map, home, {})
+	var walks := 0
+	var through := 0
+	var passed := {}
+	for area in ClosurePlanner.calm_areas(map):
+		var best := Vector2i(-1, -1)
+		var best_steps := 1 << 30
+		for tile in map.rect_tiles(area.rect):
+			if parents.has(tile) and int(parents[tile][1]) < best_steps and map.is_walkable(tile):
+				best = tile
+				best_steps = int(parents[tile][1])
+		if best.x < 0:
+			continue
+		walks += 1
+		var tile := best
+		var seen := {}
+		while parents.has(tile) and parents[tile][0] != tile:
+			if court_of.has(tile) and court_of[tile] != area.block:
+				seen[court_of[tile]] = true
+			tile = parents[tile][0]
+		if not seen.is_empty():
+			through += 1
+			for block: Vector2i in seen:
+				passed[block] = true
+	var shortcuts := 0
+	var saved := 0
+	for block: Vector2i in map.blocks_with_layouts():
+		if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD:
+			continue
+		var layout: BlockLayout = map.layout_of(block)
+		var archways := layout.passage_rects()
+		if archways.size() != 2:
+			continue
+		var lot := map.lot_rect(block)
+		var ends: Array[Vector2i] = []
+		for archway in archways:
+			ends.append(_outside(archway, lot, layout.open_ground()))
+		var shut := {}
+		for tile: Vector2i in court_of:
+			if court_of[tile] == block:
+				shut[tile] = true
+		var past := _search(map, ends[0], {})
+		var round := _search(map, ends[0], shut)
+		if not past.has(ends[1]) or not round.has(ends[1]):
+			continue
+		var gain := int(round[ends[1]][1]) - int(past[ends[1]][1])
+		if gain > 0:
+			shortcuts += 1
+			saved += gain
+	return [walks, through, passed.size(), shortcuts, saved]
+
+## Every walkable tile reached from `start` without stepping on one of `shut`, as tile -> `[parent, steps]`.
+func _search(map: CityMap, start: Vector2i, shut: Dictionary) -> Dictionary:
+	var reached := {start: [start, 0]}
+	var queue: Array[Vector2i] = [start]
+	var head := 0
+	while head < queue.size():
+		var tile := queue[head]
+		head += 1
+		for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next := tile + step
+			if reached.has(next) or shut.has(next) or not map.is_walkable(next):
+				continue
+			reached[next] = [tile, int(reached[tile][1]) + 1]
+			queue.append(next)
+	return reached
+
+## The tile of the street an archway of a court in `lot` opens onto, just past the lot's edge.
+func _outside(archway: Rect2i, lot: Rect2i, court: Rect2i) -> Vector2i:
+	match _side(archway, court):
+		0:
+			return Vector2i(archway.position.x, lot.position.y - 1)
+		1:
+			return Vector2i(archway.position.x, lot.end.y)
+		2:
+			return Vector2i(lot.position.x - 1, archway.position.y)
+	return Vector2i(lot.end.x, archway.position.y)
 
 ## Which side of `court` the archway is on: 0 north, 1 south, 2 west, 3 east.
 func _side(archway: Rect2i, court: Rect2i) -> int:
