@@ -1,6 +1,6 @@
 # One shop and one house door, modelled in full
 
-Pictures for one decision of the queue entry `docs/todo/2026-12-15-azure-lynx/`: whether a shop and a house door modelled like
+Pictures for one decision of the work in the record `docs/decisions/2026-12-15-azure-lynx.md`: whether a shop and a house door modelled like
 this are what the fronts of the bigger city are to be. The bread shop and the green door of
 `docs/evidence/sandy-penguin-the-corner-at-peoples-scale-2026-12-14/` stand beside them, whose glass, lights and sign are flat.
 
