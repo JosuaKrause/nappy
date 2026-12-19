@@ -26,7 +26,7 @@ who never agreed to be recorded. 15fps is enough to read a movement and roughly 
 repository has to carry.
 
 **What the script cannot do is look.** A face and a license plate survive the pass, so the importer
-looks at the committed size and covers (SKILL.md, "What must not be committed at all"):
+looks at the committed size and covers, and a second agent looks again before the first push (SKILL.md, "What must not be committed at all"):
 
 - `--cover X,Y,W,H` (a video's adds `@START-END`, and `:X2,Y2` moves it in a straight line) averages
   the rectangle down to 3x3 flat blocks in the output's own pixels. It is written once with the

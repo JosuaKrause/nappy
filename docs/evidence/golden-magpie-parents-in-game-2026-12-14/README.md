@@ -34,6 +34,10 @@ The models, the poses, the camera and the light are those of `docs/evidence/gold
 (both heads) and of the folders it builds on, `docs/evidence/golden-magpie-blender-mother-2026-12-13/` and
 `docs/evidence/golden-magpie-blender-father-2026-12-14/`. Nothing else of them is changed here.
 
+**The mother's pictures in the game are those of the same model with her back upright**, made the same way from the renders
+of `upright.py` in `docs/evidence/amber-tapir-her-torso-upright-2026-12-15/`, whose README has the commands. The sheet,
+the clips and the commands here show and make her from `her.py`, as she was before.
+
 ## Making the pictures again
 
 With Blender 5.2.5 LTS, from the repository root, with `$SCRATCH` a fresh folder:
