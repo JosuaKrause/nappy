@@ -190,9 +190,7 @@ test_save_wiring.gd 23992
 test_scene_recipe.gd 7377
 test_scene_recipe_activity.gd 22637
 test_scene_recipe_boot.gd 1592
-test_scene_recipe_lifecycle_scenes.gd 27765
-test_scene_recipe_lifecycle_tasks.gd 36170
-test_scene_recipe_lifecycle_trailers.gd 37620
+test_scene_recipe_lifecycle.gd 101555
 test_scene_recipe_runtime.gd 18582
 test_scene_recipe_stretch.gd 7901
 test_scene_recipe_stretch_crowd.gd 63596
