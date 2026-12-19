@@ -66,10 +66,15 @@ sweeps further back past the landing than that gap leaves (46.8 px by the review
 `CarTurn.about_face_reach()`; 39.7 before). Nobody had told the lane to keep more room, so A was clipped for 29 frames at
 60 a second, 5.9 px deep at most, where main has 6 frames and 0.9 px. `CarTurn.room_behind_landing()` is the difference
 and the lane keeps it free, for the follower's headway and for the landing a car books: now 7 frames in each city
-(1.0 px by the reviewer's measure). A driver sees a car brush the front corner of one waiting for a tenth of a second
+(1.0 px by the reviewer's measure; the booking asks for room at the landing as well as behind it, so a car 57 to 66 px ahead of it also holds the turn back). A driver sees a car brush the front corner of one waiting for a tenth of a second
 at most.
-City 4247 has 4 frames after, of two cars crossing, neither in a turn (`overlap/city-4247-after.txt`): its traffic
-differs from main's from the first turn on, so the pair is another meeting of the kind main has elsewhere.
+City 4247 has 4 frames after, of two cars that touch going straight, and it is a half turn after all: the eastbound car
+ended a half turn in the street inside the box (3, 6) five frames before they touch. While it pointed up the screen it
+held the box for north-south traffic only (`LaneMover.box_held()` gives a turn at a junction both axes, and a half turn
+in the street names no box), so the northbound car, which had been braking for it, sped up and drove in, 2.8 px deep. With
+both axes held the meeting is gone. Main has the same rule and the same half turn in that box, with no car coming, so it
+is not this pull request's; it is written into the entry leafy-osprey, with the half turn that stops in mid-arc when a car
+waits in the box just ahead. Nothing is changed for it here.
 `overlap/` holds the lines before the repair.
 
 ## The cost of a tick

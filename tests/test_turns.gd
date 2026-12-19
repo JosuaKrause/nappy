@@ -69,6 +69,7 @@ func run(t: TestRunner) -> void:
 		_test_a_car_turns_round_when_every_arm_is_shut,
 		_test_a_car_turns_round_in_the_street_short_of_a_barrier,
 		_test_a_car_waits_for_the_lane_its_half_turn_lands_in,
+		_test_a_car_near_a_half_turns_landing_holds_it_or_keeps_clear,
 		_test_a_car_with_no_road_either_way_stands_rather_than_flickering,
 		_test_a_car_against_a_barrier_is_not_shunted_later,
 		_test_a_plugged_arm_is_refused_rather_than_driven_into,
@@ -400,6 +401,86 @@ func _test_a_car_waits_for_the_lane_its_half_turn_lands_in(t: TestRunner) -> voi
 	t.check(not flipped, "it did not reverse on the spot while the landing was taken")
 	t.check(turned, "and it took the arc once the lane cleared")
 	_clear_the_holds()
+
+## **A car near the place a half turn on a street running across lands holds the turn back, or keeps clear of it**, and
+## each of the two things that ask for the room is held by a case of its own. Only the lane the car drives in is shut, by
+## one body on its road tile at the junction's edge, so the lane the half turn lands in is open to a car that stands or
+## drives in it. Where the turn would land is found by turning once alone; a car is then held there by putting it back
+## on its place every frame.
+##
+## - **`CarStrategy._has_room_to_land()`**, behind: a car 66 to 70px behind the landing is nearer than the half turn's
+##   body needs (`CarTurn.room_behind_landing()` more than the gap), so the turn waits. And ahead: a car 60px ahead is
+##   inside the gap, so the turn waits.
+## - **`Crowd._keep_room_for_the_turning()`**: a car that drives up the lane from 180px behind is braked to a headway
+##   from the landing less that room, so its body never meets the turning one.
+func _test_a_car_near_a_half_turns_landing_holds_it_or_keeps_clear(t: TestRunner) -> void:
+	for direction: float in [1.0, -1.0]:
+		var landing_along := INF
+		for staged: Array in [["alone", 0.0], ["a car held 66px behind the landing", 66.0],
+				["a car held 70px behind the landing", 70.0], ["a car held 60px ahead of the landing", -60.0],
+				["a car driving up from 180px behind", 180.0]]:
+			var label := "driving %s on a street running across, with %s" % [direction, staged[0]]
+			var offset: float = staged[1]
+			_clear_the_holds()
+			var street := Lattices.game().streets(false)
+			var line := CrowdLanes.lane_centre(street, _junction.y, CrowdLanes.road_lane(street, direction))
+			var column := _junction.x * Lattices.up().period() + (0 if direction > 0.0 else Lattices.up().width() - 1)
+			_stand_a_body_on([Vector2i(column, int(floor(line / float(Tuning.TILE_SIZE))))] as Array[Vector2i])
+			var turner := _place_a_car(false, direction)
+			var other: CrowdAgent = null
+			var held_at := Vector2.ZERO
+			if staged[0] != "alone":
+				var exit_line := _lane_line(false, -direction)
+				var placed := RunCity.crowd(_city).add_recipe_actor("near-landing", CrowdAgent.Kind.CAR,
+						Vector2(landing_along + direction * offset, exit_line), Vector2(-direction, 0.0),
+						Tuning.CAR_SPEED.x, 7)
+				t.check(placed["error"] == "", "%s: it is placed: %s" % [label, placed["error"]])
+				if placed["error"] != "":
+					continue
+				other = placed["actor"]
+				held_at = other.position
+			var turned := false
+			var overlapped := 0
+			# A car held in place is waited for a few seconds; one that drives is watched through its turn.
+			for frame in int(round((5.0 if offset < 100.0 and other != null else 8.0) / STEP)):
+				if other != null and offset < 100.0:
+					other.position = held_at
+				RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(turner.position))
+				RunCity.crowd(_city).step(STEP)
+				if turner.is_turning():
+					if other == null and not turned:
+						landing_along = turner.turn_landing() * -direction
+					turned = true
+					overlapped += int(other != null and _bodies_cross(turner, other))
+				elif turned:
+					break
+			if other == null:
+				t.check(turned, "%s: the car turns round" % label)
+			elif offset < 100.0:
+				t.check(not turned, "%s: the turn waits" % label)
+			else:
+				t.check(turned and overlapped == 0, "%s: the bodies never overlap (%d frames)" % [label, overlapped])
+	_clear_the_holds()
+
+## Where the lane that drives `direction` along a street running across has its line, in the junction's corridor.
+func _lane_line(vertical: bool, direction: float) -> float:
+	var street := Lattices.game().streets(vertical)
+	return CrowdLanes.lane_centre(street, _corridor(vertical), CrowdLanes.road_lane(street, direction))
+
+## Whether the strike boxes of two cars overlap, each turned to its heading: the separating axis of two rectangles.
+func _bodies_cross(one: CrowdAgent, other: CrowdAgent) -> bool:
+	var half := Vector2(Tuning.CAR_STRIKE_HALF_LENGTH, Tuning.CAR_STRIKE_HALF_WIDTH)
+	var between := other.position - one.position
+	for body: CrowdAgent in [one, other]:
+		var along := body.heading()
+		for axis: Vector2 in [along, Vector2(-along.y, along.x)]:
+			var reach := 0.0
+			for car: CrowdAgent in [one, other]:
+				var forward := car.heading()
+				reach += absf(axis.dot(forward)) * half.x + absf(axis.dot(Vector2(-forward.y, forward.x))) * half.y
+			if absf(axis.dot(between)) > reach:
+				return false
+	return true
 
 ## **And a car with no road either way stands still rather than shaking its head.**
 ##

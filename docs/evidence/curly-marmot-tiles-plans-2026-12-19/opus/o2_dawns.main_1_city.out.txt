@@ -1,0 +1,47 @@
+O2 city 0 day 2 placed 67 standing 281 masts 6 kinds { "playground": 3, "park": 2, "sidewalk": 49, "box": 7, "square": 3, "alley": 3 } hash 3988031585 5582 ms
+O2 city 0 day 4 placed 87 standing 325 masts 6 kinds { "playground": 3, "park": 2, "sidewalk": 61, "box": 15, "alley": 2, "square": 4 } hash 1935838413 4821 ms
+O2 city 0 day 6 placed 113 standing 263 masts 6 kinds { "playground": 3, "park": 2, "box": 19, "sidewalk": 81, "square": 5, "alley": 3 } hash 1406164118 6284 ms
+O2 city 0 day 8 placed 106 standing 316 masts 6 kinds { "playground": 3, "park": 2, "box": 14, "sidewalk": 80, "square": 1, "alley": 2, "road": 4 } hash 1620138394 6996 ms
+O2 city 0 day 10 placed 81 standing 209 masts 6 kinds { "playground": 3, "park": 1, "box": 21, "sidewalk": 43, "road": 7, "alley": 3, "square": 3 } hash 3618598983 6756 ms
+O2 city 0 day 12 placed 92 standing 179 masts 6 kinds { "playground": 3, "box": 18, "sidewalk": 55, "road": 11, "alley": 3, "square": 2 } hash 1548217291 4685 ms
+O2 city 0 day 14 placed 82 standing 197 masts 6 kinds { "playground": 1, "box": 24, "sidewalk": 41, "alley": 7, "road": 6, "square": 3 } hash 3349316092 4004 ms
+O2 gap barricade across standing: widest strip 0.0 to 0.0 px, 20 stood
+O2 gap barricade up standing: widest strip 0.0 to 0.0 px, 16 stood
+O2 gap burnt_out_car across standing: widest strip 16.0 to 16.0 px, 56 stood
+O2 gap burnt_out_car up standing: widest strip 16.0 to 16.0 px, 70 stood
+O2 gap cafe_tables across role 1: widest strip 8.0 to 8.0 px, 49 stood
+O2 gap cafe_tables across standing: widest strip 8.0 to 8.0 px, 78 stood
+O2 gap cafe_tables up role 1: widest strip 8.0 to 8.0 px, 60 stood
+O2 gap cafe_tables up standing: widest strip 8.0 to 8.0 px, 85 stood
+O2 gap construction across role 1: widest strip 0.0 to 0.0 px, 16 stood
+O2 gap construction across standing: widest strip 0.0 to 0.0 px, 103 stood
+O2 gap construction up role 1: widest strip 0.0 to 0.0 px, 27 stood
+O2 gap construction up standing: widest strip 0.0 to 0.0 px, 61 stood
+O2 gap delivery_van across role 1: widest strip 26.0 to 26.0 px, 18 stood
+O2 gap delivery_van across standing: widest strip 26.0 to 26.0 px, 87 stood
+O2 gap delivery_van up role 1: widest strip 26.0 to 26.0 px, 17 stood
+O2 gap delivery_van up standing: widest strip 26.0 to 26.0 px, 91 stood
+O2 gap food_cart across role 2: widest strip 34.0 to 34.0 px, 6 stood
+O2 gap food_cart up role 2: widest strip 34.0 to 34.0 px, 4 stood
+O2 gap ice_cream_van across role 1: widest strip 24.0 to 24.0 px, 6 stood
+O2 gap ice_cream_van up role 1: widest strip 24.0 to 24.0 px, 4 stood
+O2 gap leaf_blower across role 1: widest strip 21.0 to 21.0 px, 18 stood
+O2 gap leaf_blower up role 1: widest strip 21.0 to 21.0 px, 25 stood
+O2 gap loudspeaker up role 0: widest strip 26.0 to 26.0 px, 10 stood
+O2 gap market_stall across role 1: widest strip 4.0 to 4.0 px, 27 stood
+O2 gap market_stall across standing: widest strip 4.0 to 4.0 px, 89 stood
+O2 gap market_stall up role 1: widest strip 4.0 to 4.0 px, 30 stood
+O2 gap market_stall up standing: widest strip 4.0 to 4.0 px, 63 stood
+O2 gap moving_van across standing: widest strip 24.0 to 24.0 px, 88 stood
+O2 gap moving_van up standing: widest strip 24.0 to 24.0 px, 96 stood
+O2 gap night_raid across role 1: widest strip -12.0 to -12.0 px, 1 stood
+O2 gap repair_van across role 1: widest strip 24.0 to 24.0 px, 10 stood
+O2 gap repair_van up role 1: widest strip 24.0 to 24.0 px, 8 stood
+O2 gap reversing_lorry up role 1: widest strip 20.0 to 20.0 px, 7 stood
+O2 gap roadblock across standing: widest strip 0.0 to 0.0 px, 68 stood
+O2 gap roadblock up standing: widest strip 0.0 to 0.0 px, 42 stood
+O2 gap scaffolding across standing: widest strip 0.0 to 0.0 px, 51 stood
+O2 gap scaffolding up standing: widest strip 0.0 to 0.0 px, 36 stood
+O2 gap skip across standing: widest strip 26.0 to 26.0 px, 52 stood
+O2 gap skip up standing: widest strip 26.0 to 26.0 px, 37 stood
+O2 placed by day { 2: 67, 4: 87, 6: 113, 8: 106, 10: 81, 12: 92, 14: 82 }

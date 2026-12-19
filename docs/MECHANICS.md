@@ -726,10 +726,12 @@ deadlocks. Nor is anybody until the turning car has its junction: the landing is
 crossing car that stopped in the box behind it would be what the turning car is waiting for.
 
 **A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
-`Tuning.CAR_GAP_MIN` less its half length from it, 40px. A half turn's body sweeps back past its landing further than that
-where the road it is taken across is the wider one (a street running across: about 49px of the strike box, against 40
-up the screen), so the lane keeps the difference free as well (`CarTurn.room_behind_landing()`), for the follower's
-headway and for the landing the car books (`CarStrategy._has_room_to_land()`).
+`Tuning.CAR_GAP_MIN` less its half length from it, 40px. A half turn's body sweeps back past its landing further than
+that on a street running across, about 49px of the strike box, because the camera shortens the ground up the screen
+(on a street running up it is about 34, and the gap is enough), so the lane keeps the difference free as well
+(`CarTurn.room_behind_landing()`), for the follower's headway and for the landing the car books. The booking asks the
+whole stretch (`CarStrategy._has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and
+the gap at the landing less that room, which a car behind it refuses.
 
 **And the arrival is never moved off the end of its own arc.** A brake aims at a point and arrives
 late, so the follower that was holding back can settle a little inside the minimum gap rather than

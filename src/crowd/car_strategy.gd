@@ -973,8 +973,12 @@ func _the_exit_has_room_to_leave(turn: CarTurn) -> bool:
 func _has_room_to_land(turn: CarTurn) -> bool:
 	if not _traffic:
 		return true
-	return _traffic.room_at(LaneMover.make_lane_key(turn.exits_vertically(), turn.exit_corridor_index(),
-			turn.exit_lane_index(), turn.exit_heading()), turn.landing() - turn.room_behind_landing(), Tuning.CAR_GAP_MIN)
+	var key := LaneMover.make_lane_key(turn.exits_vertically(), turn.exit_corridor_index(),
+			turn.exit_lane_index(), turn.exit_heading())
+	# The whole stretch the turn needs, with the gap kept at both ends: at the landing, and further back where a half turn's
+	# body sweeps (`CarTurn.room_behind_landing()`).
+	return _traffic.room_at(key, turn.landing(), Tuning.CAR_GAP_MIN) \
+			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), Tuning.CAR_GAP_MIN)
 
 ## Holds the piece of road a committed turn is going to land on, once a frame for as long as the
 ## manoeuvre lasts.
