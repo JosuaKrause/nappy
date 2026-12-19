@@ -8,7 +8,7 @@ CITY 4247 inside 0 bodies 4 of them turning 0 stopped 0.1994 turns 37 walked 101
 CITY 4248 inside 0 bodies 0 of them turning 0 stopped 0.2232 turns 5 walked 667997b2bb4822f8
 CITY 4249 inside 0 bodies 0 of them turning 0 stopped 0.2205 turns 3 walked 5b36bd94d4566555
 CITY 4250 inside 0 bodies 0 of them turning 0 stopped 0.2650 turns 3 walked 99319c8c51c187e0
-CITY 4251 inside 0 bodies 29 of them turning 29 stopped 0.2670 turns 13 walked b63f2f87f0c2b635
+CITY 4251 inside 0 bodies 7 of them turning 7 stopped 0.2621 turns 11 walked 1264c4e47da78234
 CITY 4252 inside 0 bodies 0 of them turning 0 stopped 0.2497 turns 9 walked cbc0491470ba51c9
 CITY 4253 inside 0 bodies 0 of them turning 0 stopped 0.2206 turns 18 walked 5a3b99d3eee5f4d2
 CITY 4254 inside 0 bodies 0 of them turning 0 stopped 0.2686 turns 3 walked eacf9ed8cac8dc57
@@ -18,8 +18,8 @@ CITY 4257 inside 0 bodies 0 of them turning 0 stopped 0.2527 turns 13 walked 673
 CITY 4258 inside 0 bodies 0 of them turning 0 stopped 0.2089 turns 0 walked 9903b8b45ec28c25
 CITY 4259 inside 0 bodies 0 of them turning 0 stopped 0.2105 turns 0 walked 1e51225cd6f78b62
 CITY 4260 inside 0 bodies 0 of them turning 0 stopped 0.2599 turns 0 walked 276810d112810772
-CITY 4261 inside 0 bodies 29 of them turning 29 stopped 0.2669 turns 20 walked f7c56d0bae709bc2
-CITIES in all: inside 0, bodies 62 of them turning 58, stopped 0.2573 of 2448000 car frames, 181 turns
+CITY 4261 inside 0 bodies 7 of them turning 7 stopped 0.2709 turns 21 walked 99e8a1363d238750
+CITIES in all: inside 0, bodies 18 of them turning 14, stopped 0.2573 of 2448000 car frames, 180 turns
 SHUT 4242 inside 0 bodies 0 of them turning 0 stopped 0.1680 turns 0 walked f2c440131e3bbaee
 SHUT 4243 inside 0 bodies 0 of them turning 0 stopped 0.2142 turns 3 walked 2ac5d8dffc570060
 SHUT 4244 inside 0 bodies 0 of them turning 0 stopped 0.4526 turns 10 walked 34d13ecfd53f2071

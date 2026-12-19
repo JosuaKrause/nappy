@@ -46,10 +46,10 @@ turning` those with a car in its arc.
 | | Before | After |
 |---|---|---|
 | cars inside each other (crossing arms), 20 cities | 0 | 0 |
-| frames a pair of bodies overlapped, 20 cities | 12 (of them with a car in its arc, 12) | 62 (58) |
+| frames a pair of bodies overlapped, 20 cities | 12 (of them with a car in its arc, 12) | 18 (14); 62 (58) before the half turn kept its room |
 | the same, 6 cities with streets shut | 0 | 0 |
 | share of car frames stopped, 20 cities | 0.2584 | 0.2573 |
-| turns begun, 20 cities | 181 | 181 |
+| turns begun, 20 cities | 181 | 180 |
 | share stopped, 6 cities with streets shut | 0.2349 | 0.2401 |
 | turns begun, 6 cities with streets shut | 28 | 28 |
 | noise: main road, quiet street, crossing | 8.697, 1.609, 21.82 | 8.697, 1.609, 21.82 |
@@ -57,15 +57,20 @@ turning` those with a car in its arc.
 A single city moves either way by up to 0.031, since a car that turns a few frames later meets another gap. A bare
 lattice of the game's streets, where no car turns, gives the same hash before and after.
 
-**The overlaps of cars in a turn.** Both versions have one: in cities 4251 and 4261 a car turning left over the far
-lane sweeps across a car standing in the box, in lane 2584 and almost stopped, 6 frames at 60 a second before and 29
-after (`overlap/`). The turn is the same corner on both and the standing car creeps at 5 px a second or less; the
-circle on the ground is wider (22 px of ground against 16), so the turning body stays beside the standing car's front
-for longer. That is read from the lines of `overlap/`, not tried by changing the radius, and the overlap's depth is
-not measured here. A driver sees a car swing through the front corner of one standing in the box for about half a
-second where it was about a tenth of a second.
+**The overlaps of cars in a turn.** Over 20 cities, 12 frames on main, 62 on the head before the repair and 18 now. In
+cities 4251 and 4261 the car is B, a **half turn in the street** on a street running across (it points east, then up the
+screen, then west, from the lane at y = 1904 to the one at y = 1872), and the car it clips is A, the one waiting behind
+the place where it lands (`overlap/`). The lane holds A `Tuning.CAR_GAP_MIN` (66 px) behind the landing, which leaves its
+nose 40 px from it. A half turn's circle on a street running across is 24.9 px of ground, where it was 16, and the body
+sweeps further back past the landing than that gap leaves (46.8 px by the reviewer's count, 49.3 by the strike box of
+`CarTurn.about_face_reach()`; 39.7 before). Nobody had told the lane to keep more room, so A was clipped for 29 frames at
+60 a second, 5.9 px deep at most, where main has 6 frames and 0.9 px. `CarTurn.room_behind_landing()` is the difference
+and the lane keeps it free, for the follower's headway and for the landing a car books: now 7 frames in each city
+(1.0 px by the reviewer's measure). A driver sees a car brush the front corner of one waiting for a tenth of a second
+at most.
 City 4247 has 4 frames after, of two cars crossing, neither in a turn (`overlap/city-4247-after.txt`): its traffic
 differs from main's from the first turn on, so the pair is another meeting of the kind main has elsewhere.
+`overlap/` holds the lines before the repair.
 
 ## The cost of a tick
 
