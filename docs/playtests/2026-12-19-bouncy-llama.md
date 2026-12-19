@@ -161,4 +161,6 @@
 
 6. **Note** (the assistant's, the answer given in the chat to "is the back slanted?"):
 
-   Yes: the house over the stairs slants to the back, as modelled.
+   Yes: the house over the stairs slants to the back, as modelled (38 px high behind where its front has 57), and it is
+   also why its shadow looks deeper than its roof: a roof that falls away from the eye shows less of its depth, while
+   the shadow on the flat roof shows all of it. The player was told so in the chat and nothing is changed for it.
