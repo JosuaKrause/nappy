@@ -8,9 +8,9 @@ tighter corner before. Over twenty cities the crowd's traffic stops as much as i
 street running across are held by `tests/test_turns.gd` and `tests/test_way_on.gd` and are not shown. The measurements
 are of a simulated crowd with no player in it, not of a played day.
 
-**Source.** Before: `d586c93e78726caffbbcc49373672cbf30deb0d9`, the main the branch started from. After:
-`3c5054c7cbd77573a187ff4864c37d51b288bcef`, a commit of the branch of pull request #2416,
-kept under `refs/pull/2416/head`.
+**Source.** Before: `dd6fd7e2e67f80d94262a1d4ec363d4a04306c13`, the main the branch last merged. After: the head of the
+branch of pull request #2416, kept under `refs/pull/2416/head`. The clips are older takes of the same two versions
+of the turn code (main of `d586c93e7` and a branch commit before the review).
 
 ## The clips
 
@@ -36,13 +36,18 @@ box is the scene's choice.
 ## The traffic
 
 `traffic-before.txt` and `traffic-after.txt` are what `tests/probes/golden_pelican_lane_traffic.gd` printed on each
-version (`tools/test.sh probes/golden_pelican_lane_traffic.gd`). FLOOR is the noise on a main road, a quiet street and a
-crossing. CITY is a generated city on an ordinary day, SHUT one with streets closed, LAID a bare lattice; `walked` is a
-hash of where every car was. The SHUT lines before are from a second run of the same version.
+version (`tools/test.sh probes/golden_pelican_lane_traffic.gd`, the same file copied into main's checkout for the
+take). FLOOR is the noise on a main road, a quiet street and a crossing. CITY is a generated city on an ordinary day,
+SHUT one with streets closed, LAID a bare lattice; `walked` is a hash of where every car was. `inside` counts a pair
+of cars from two crossing arms that point along an axis each, and so never a car in a turn; `bodies` counts the pairs
+in one junction box whose 52 by 28 px bodies, turned to where each is seen pointing, overlap on a frame, and `of them
+turning` those with a car in its arc.
 
 | | Before | After |
 |---|---|---|
-| cars inside each other, 20 cities | 0 | 0 |
+| cars inside each other (crossing arms), 20 cities | 0 | 0 |
+| frames a pair of bodies overlapped, 20 cities | 12 (of them with a car in its arc, 12) | 62 (58) |
+| the same, 6 cities with streets shut | 0 | 0 |
 | share of car frames stopped, 20 cities | 0.2584 | 0.2573 |
 | turns begun, 20 cities | 181 | 181 |
 | share stopped, 6 cities with streets shut | 0.2349 | 0.2401 |
@@ -52,4 +57,21 @@ hash of where every car was. The SHUT lines before are from a second run of the 
 A single city moves either way by up to 0.031, since a car that turns a few frames later meets another gap. A bare
 lattice of the game's streets, where no car turns, gives the same hash before and after.
 
-**Footprint.** 13 files.
+**The overlaps of cars in a turn.** Both versions have one: in cities 4251 and 4261 a car turning left over the far
+lane sweeps across a car standing in the box, in lane 2584 and almost stopped, 6 frames at 60 a second before and 29
+after (`overlap/`). The turn is the same corner on both and the standing car creeps at 5 px a second or less; the
+circle on the ground is wider (22 px of ground against 16), so the turning body stays beside the standing car's front
+for longer. That is read from the lines of `overlap/`, not tried by changing the radius, and the overlap's depth is
+not measured here. A driver sees a car swing through the front corner of one standing in the box for about half a
+second where it was about a tenth of a second.
+City 4247 has 4 frames after, of two cars crossing, neither in a turn (`overlap/city-4247-after.txt`): its traffic
+differs from main's from the first turn on, so the pair is another meeting of the kind main has elsewhere.
+
+## The cost of a tick
+
+`tests/probes/m159_crowd_tick_cost.gd` on both versions, twice each, one after the other: the mean over a run's ticks
+of the best of three repetitions of each tick, in ms, for days 1, 9 and 14 (`cost/summary.txt`). Before 5.05, 1.48,
+2.27 and 4.61, 1.36, 2.17; after 4.75, 1.36, 2.20 and 4.63, 1.38, 2.20. Two runs of one version differ from each other
+by more than the versions do, so no cost is seen.
+
+**Footprint.** 17 files.
