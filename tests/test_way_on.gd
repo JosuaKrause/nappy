@@ -50,7 +50,15 @@ static func _way_on(map: CityMap) -> WayOn:
 ## `boxes` by `boxes` junction boxes of streets seven tiles wide up the screen and six across it, laid as the
 ## game's are.
 static func _seven_up_six_across(boxes := 3) -> CityMap:
-	var lattice := Lattices.seven_up_six_across(8, 2)
+	return _laid(Lattices.seven_up_six_across(8, 2), boxes)
+
+## Three by three junction boxes of streets six tiles wide both ways, whatever the game's are, for places written
+## out for a street of six.
+static func _six_each_way() -> CityMap:
+	return _laid(StreetLattice.new(8, 2, 2, 2), 3)
+
+## `boxes` by `boxes` junction boxes of `lattice`, its streets laid as the game's are.
+static func _laid(lattice: StreetLattice, boxes: int) -> CityMap:
 	var map := CityMap.new(lattice, lattice.box_rect(Vector2i.ONE * (boxes - 1)).end)
 	map.index_posts()
 	StreetLayout.lay(map)
@@ -322,9 +330,9 @@ func _test_a_car_takes_the_other_lane_of_a_road_of_three(t: TestRunner) -> void:
 ## far lane.
 func _test_a_corner_is_the_turn_the_crowds_cars_take(t: TestRunner) -> void:
 	for row: Array in [
-			[_lattice(), Vector2.DOWN, Vector2.LEFT, Vector2(528, 517.712), Vector2(512, 528)],
-			[_lattice(), Vector2.DOWN, Vector2.RIGHT, Vector2(528, 545.854), Vector2(550, 560)],
-			[_lattice(), Vector2.RIGHT, Vector2.UP, Vector2(538, 560), Vector2(560, 545.854)],
+			[_six_each_way(), Vector2.DOWN, Vector2.LEFT, Vector2(528, 517.712), Vector2(512, 528)],
+			[_six_each_way(), Vector2.DOWN, Vector2.RIGHT, Vector2(528, 545.854), Vector2(550, 560)],
+			[_six_each_way(), Vector2.RIGHT, Vector2.UP, Vector2(538, 560), Vector2(560, 545.854)],
 			[_seven_up_six_across(), Vector2.DOWN, Vector2.LEFT, Vector2(568, 512.568), Vector2(544, 528)],
 			[_seven_up_six_across(), Vector2.RIGHT, Vector2.UP, Vector2(581.785, 560), Vector2(616, 538)]]:
 		var leg := _round_the_second_box(row[0], row[1], row[2])
@@ -346,7 +354,7 @@ func _round_the_second_box(map: CityMap, way: Vector2, out: Vector2) -> PackedVe
 ## curbs of the second box's roads are at 512 and 576, and at 544 and 640 across a road of three.
 func _test_a_car_keeps_its_nose_off_the_far_curb_round_a_corner(t: TestRunner) -> void:
 	var ways: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]
-	for pair: Array in [[_lattice(), Rect2(512, 512, 64, 64)], [_seven_up_six_across(), Rect2(544, 512, 96, 64)]]:
+	for pair: Array in [[_six_each_way(), Rect2(512, 512, 64, 64)], [_seven_up_six_across(), Rect2(544, 512, 96, 64)]]:
 		var road: Rect2 = pair[1]
 		for way in ways:
 			var curb := maxf(road.position.dot(way), road.end.dot(way))
