@@ -33,7 +33,7 @@ func _world_with_a_building(t: TestRunner, first: Array[Node2D] = []) -> Diction
 	for node in first:
 		world.add_entity(node)
 	var atlas := AtlasLibrary.new()
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	var roof := RecordingRoofDrawer.new()
 	roof.real = RoofDrawer.new(atlas)
 	building.equip(atlas, roof, RecordingFrontDrawer.new())

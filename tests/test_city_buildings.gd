@@ -605,8 +605,8 @@ func _check_the_facade(t: TestRunner, building: Building, front: FrontReads, see
 					and overlay.foot() == entry.foot - foot, "%s %s where it stands" % [said, entry.picture])
 	t.check(standing_out.size() == facade.standing_out().size(), "%s nothing else standing out" % said)
 	var drawn: Array[int] = []
-	for run in facade.open_runs():
-		drawn.append_array(range(run.x, run.y))
+	for stretch in facade.open_wall():
+		drawn.append_array(range(roundi(stretch.x / Building.TILE), roundi(stretch.y / Building.TILE)))
 	for col in building.columns():
 		t.check(drawn.has(col) == front.facade_drawn_in(col), "%s column %d as it is drawn" % [said, col])
 	for unit in RoofReads.units_of(building, front.roof_extension()):

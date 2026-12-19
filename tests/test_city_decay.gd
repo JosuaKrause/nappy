@@ -218,7 +218,7 @@ func _test_a_burnt_building_shows_nothing_intact(t: TestRunner) -> void:
 	var buildings: Array[Building] = []
 	var fronts: Array[RecordingFrontDrawer] = []
 	for i in 12:
-		var building := Building.new()
+		var building := Building.new(FrontGrid.new())
 		var front := RecordingFrontDrawer.new()
 		var atlas := AtlasLibrary.new()
 		building.equip(atlas, RoofDrawer.new(atlas), front)
@@ -276,7 +276,7 @@ func _test_a_tall_window_burns_out_tall(t: TestRunner) -> void:
 	var fronts: Array[RecordingFrontDrawer] = []
 	var buildings: Array[Building] = []
 	for i in 12:
-		var building := Building.new()
+		var building := Building.new(FrontGrid.new())
 		var front := RecordingFrontDrawer.new()
 		var atlas := AtlasLibrary.new()
 		building.equip(atlas, RoofDrawer.new(atlas), front)
