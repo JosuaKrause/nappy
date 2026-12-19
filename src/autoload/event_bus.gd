@@ -267,8 +267,9 @@ signal controls_chosen(joystick: bool, by_key: bool)
 ## The thought bubble over her stands with `hint` (`HintKind.id_of()`, as the ledger counts it and the
 ## run log names it) and, where the hint's arrow points a way, `direction` (one of the four screen
 ## directions, `Vector2i.ZERO` for none), said by `HintWatch` on the tick the bubble goes up, when it
-## is replaced by another hint, when its arrow turns and when it returns after the exclamation mark
-## has had her column; never on a tick that changes nothing. The HUD says the same thought in words.
+## is replaced by another hint, when its arrow comes off or, for a barrier pressed again under its own
+## cloud, takes the new press's way, and when it returns after the exclamation mark has had her column;
+## never on a tick that changes nothing. The HUD says the same thought in words.
 ## The hint is its id and not its `HintKind`, which lives above this autoload. `about` is the id of the
 ## case of the thing the thought is about (`SeenCase.id_of()`: "cross", "fine_far", ...), empty for a
 ## thought about no thing seen; `thing` is the instance id of the node the thing and its noise source

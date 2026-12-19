@@ -77,14 +77,17 @@ src/
 	  hint_watch.gd         asks the watchers each tick, puts the winner in the bubble, owns the bubble;
 	                        a higher hint replaces a lower one that is up; reports what the cloud says
 	                        (the hint's id and its arrow's direction, and its coming down) on the bus
-	  hint_watcher.gd       one hint's question: does it apply now
+	  hint_watcher.gd       one hint's question: does it apply now, and the way it names when it does
+	  thought_way.gd        the way a thought names as one value: a screen step and how she goes it (on
+	                        along it or back), read from the watcher as the cloud goes up
 	  hint_frame.gd         what a watcher is asked against, one tick: where she is, which way she faces
 	  hint_kind.gd          the eight hints and their ids
 	  hint_picture.gd       what a bubble shows: layers back to front, each a texture and its rect
 	  hint_pictures.gd      which in-game picture each hint shows, taken from where the street takes it
-	  hint_signs.gd         which sign each hint carries beside its picture (a question mark, sound lines,
-	                        an arrow turned to a screen direction, or none); hint_sign.gd is the value, a
-	                        region of the ui page and the direction it points
+	  hint_signs.gd         which sign a thought carries beside its picture (a question mark, sound lines,
+	                        the arrow of its way's manner turned to the way's direction, or none);
+	                        hint_sign.gd is the value, a region of the ui page, the direction it points
+	                        and whether it is laid on the picture
 	  way_to_route.gd       which way day 1's route lies from a tile off it and how far (one sweep of the
 	                        city's walk field from the route's ground), the one way the wrong-way arrow points
 	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street

@@ -133,15 +133,15 @@ class _Pictures extends HintPictures:
 		super(null)
 
 	## Overrides HintPictures.of.
-	func of(kind: HintKind.Kind, subject: ThoughtPicture, _direction := Vector2i.ZERO) -> HintPicture:
+	func of(kind: HintKind.Kind, subject: ThoughtPicture, _across := Vector2i.ZERO) -> HintPicture:
 		last_subject[HintKind.id_of(kind)] = "+".join(subject.names())
 		return HintPicture.new(Vector2.ONE)
 
 ## Signs that are one dummy for every hint.
 class _Signs extends HintSigns:
 	## Overrides HintSigns.of.
-	func of(_kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
-		return HintSign.new(&"ui/hint_sign_noise", direction)
+	func of(_kind: HintKind.Kind, way: ThoughtWay) -> HintSign:
+		return HintSign.new(&"ui/hint_sign_noise", way.direction())
 
 func run(t: TestRunner) -> void:
 	var seeds: Array[int] = []

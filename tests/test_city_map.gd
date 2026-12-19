@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 		_test_what_one_map_is_handed_leaves_the_other_alone(t, original, seed_value)
 		_test_a_copy_taken_in_act_three_carries_the_closures_and_the_fence(t, original, seed_value)
 		_test_a_restored_map_captures_what_it_was_restored_from(t, original, seed_value)
+	_test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_and_a_restore(t)
 	_test_a_copy_of_an_authored_scene_map_carries_its_recipe(t)
 	_test_what_an_authored_scene_writes_is_what_the_map_answers(t)
 	_test_a_map_with_no_calm_ground_says_none(t)
@@ -128,6 +129,23 @@ func _test_a_restored_map_captures_what_it_was_restored_from(t: TestRunner, orig
 	var restored := CityMap.restored(original.capture(), Lattices.game())
 	t.check(_comparable(restored.capture()) == facts,
 			"seed %d: the restored map captures what it was restored from" % seed_value)
+
+## **The two facts the game's cities cannot show**: the front yards beside her doorstep, which none of
+## the game's cities has (their pieces hold the least), and the least rows a city was laid by, which on
+## the game's lattice is the default a map falls back to. On a city of the fixture (blocks of 10 on streets
+## of 7 and 6, handed the least rows 4, where both pieces are yards) a copy and a map restored from the
+## capture hold both, so that a line dropping either one fails here and not in a later step that reads them.
+func _test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_and_a_restore(
+		t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(10, 2)
+	var original := CityGenerator.generate(SEEDS[0], lattice, 4)
+	t.check(original.front_yard_lots().size() == 2 and original.least_building_rows() == 4,
+			"the fixture's city has the two front yards and the least rows 4 it was laid by")
+	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
+		t.check(twin.front_yard_lots() == original.front_yard_lots(),
+				"the front yards of a copy and of a restored map are the map's own")
+		t.check(twin.least_building_rows() == 4,
+				"the least rows of a copy and of a restored map are the one the map was laid by")
 
 ## A capture with each block's arc written out as its steps, so two captures compare by value
 ## rather than by which `BlockPlan` each holds.

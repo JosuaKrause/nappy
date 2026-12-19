@@ -224,6 +224,12 @@ var _tutorial_ground: TutorialGround
 ## a road that stops a pavement's width later. That is where the bollards stand.
 var _precinct_spans: Array[Vector4i] = []
 var _building_rects: Array[Rect2i] = []
+## The pieces beside her doorstep that are too shallow to hold a floor and a roof: solid ground that no
+## building stands on, a front yard (`front_yard_lots()`).
+var _front_yard_rects: Array[Rect2i] = []
+## The fewest rows deep a building piece of this city is (`least_building_rows()`), laid by the
+## generator that made it.
+var _least_building_rows: int = CityGenerator.MIN_BUILDING_ROWS
 ## Blocks that are calm ground *right now*. Recomputed by `repaint()`, because which ground
 ## is calm is the thing that changes over a run.
 var _calm_blocks: Array[Vector2i] = []
@@ -511,6 +517,18 @@ func home_block_coordinate() -> Vector2i:
 ## The lot of every building the city stands, in the order the buildings are built (`_building_rects`).
 func building_lots() -> Array[Rect2i]:
 	return _building_rects
+
+## The tile rect of each front yard: a piece of the home block beside her doorstep that cannot hold a
+## floor and a roof, so it is a lot of its own kind and no building (`_front_yard_rects`). Its
+## tiles are solid, as the building's would be, and no `building_lots()` entry holds them.
+func front_yard_lots() -> Array[Rect2i]:
+	return _front_yard_rects
+
+## The fewest rows deep a building piece of this city is, the number its generator laid it by
+## (`_least_building_rows`). A piece of a lot with a court inside its block may be shallower
+## (`CityGenerator._least_rows_in()`).
+func least_building_rows() -> int:
+	return _least_building_rows
 
 ## The blocks that are calm ground right now, anchor blocks only (`_calm_blocks`).
 func calm_blocks_now() -> Array[Vector2i]:
@@ -802,6 +820,14 @@ func add_building_lots(rects: Array[Rect2i]) -> void:
 func add_building_lot(rect: Rect2i) -> void:
 	_building_rects.append(rect)
 
+## Records one more front yard, a tile rect (`_front_yard_rects`).
+func add_front_yard(rect: Rect2i) -> void:
+	_front_yard_rects.append(rect)
+
+## Records the fewest rows deep a building piece of this city is (`_least_building_rows`).
+func lay_least_building_rows(rows: int) -> void:
+	_least_building_rows = rows
+
 ## Notes a pinned choice the generator could not honor, for the recipe to report
 ## (`_recipe_diagnostics`).
 func note_diagnostic(text: String) -> void:
@@ -1068,6 +1094,8 @@ func copy() -> CityMap:
 	twin._tutorial_ground = _tutorial_ground
 	twin._precinct_spans = _precinct_spans.duplicate()
 	twin._building_rects = _building_rects.duplicate()
+	twin._front_yard_rects = _front_yard_rects.duplicate()
+	twin._least_building_rows = _least_building_rows
 	twin._calm_blocks = _calm_blocks.duplicate()
 	twin._playgrounds = _playgrounds.duplicate()
 	twin._home_block = _home_block
@@ -1099,9 +1127,9 @@ func copy() -> CityMap:
 ## - the power station, `power_station` and `power_station_door` (`Rect2i`),
 ##   and `power_station_door_key` (`Vector3i`);
 ## - the ground, `tiles` (`PackedByteArray`, one byte per tile);
-## - the lots, `building_rects`, `big_buildings`, `alley_rects`, `square_rects` and
-##   `courtyard_rects`, and the multi-block lots, `zones`, each the rect of blocks it spans (each
-##   an `Array[Rect2i]`);
+## - the lots, `building_rects`, `big_buildings`, `alley_rects`, `square_rects`,
+##   `courtyard_rects` and `front_yard_rects`, and the multi-block lots, `zones`, each the rect of
+##   blocks it spans (each an `Array[Rect2i]`), and `least_building_rows` (`int`);
 ## - each anchor block's arc, `_block_plans` (block -> `BlockPlan`), and its carves,
 ##   `block_layouts` (block -> `BlockLayout.capture()`);
 ## - the precincts, `precincts` (`Array[Vector4i]`);
@@ -1136,6 +1164,8 @@ func capture() -> Dictionary:
 			"power_station_door": _power_station_door,
 			"power_station_door_key": _power_station_door_key,
 			"tiles": _tiles.duplicate(), "building_rects": _building_rects.duplicate(),
+			"front_yard_rects": _front_yard_rects.duplicate(),
+			"least_building_rows": _least_building_rows,
 			"big_buildings": _big_buildings.duplicate(), "alley_rects": _alley_rects.duplicate(),
 			"square_rects": _square_rects.duplicate(), "courtyard_rects": _courtyard_rects.duplicate(),
 			"zones": zones, "block_plans": plans, "block_layouts": layouts,
@@ -1161,6 +1191,10 @@ static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMa
 	map._tiles = (facts["tiles"] as PackedByteArray).duplicate()
 	# Assigned into the typed arrays: an untyped `Array` put in an `Array[T]` field is dropped.
 	map._building_rects.assign(facts["building_rects"])
+	# A saved context that names neither (a recipe file's context holds neither) has no front yard and
+	# reads as laid by the generator's own number.
+	map._front_yard_rects.assign(facts.get("front_yard_rects", []))
+	map._least_building_rows = int(facts.get("least_building_rows", CityGenerator.MIN_BUILDING_ROWS))
 	map._big_buildings.assign(facts["big_buildings"])
 	map._alley_rects.assign(facts["alley_rects"])
 	map._square_rects.assign(facts["square_rects"])
