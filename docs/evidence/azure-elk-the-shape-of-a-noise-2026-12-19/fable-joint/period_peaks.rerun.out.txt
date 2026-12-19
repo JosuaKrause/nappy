@@ -1,0 +1,10 @@
+row               today near far | peak set over the block: k, near in block, near in box, far block, far box | over the period: k, near block, box, far block, far box | over the box: k, near box, far box
+homeless_yeller    10.9    0.9 | k 0.870 near  10.9   9.1 far   0.6   0.2 | k 0.891 near  11.7   9.8 far   1.1   0.5 | k 0.925 near  13.0  10.9 far   1.8   1.1 |
+loudspeaker        14.5    1.3 | k 0.874 near  14.5  12.4 far   1.0   0.1 | k 0.892 near  15.4  13.3 far   1.4   0.6 | k 0.920 near  16.8  14.5 far   2.2   1.2 |
+curfew_announce    73.0   33.5 | k 0.863 near  73.0  66.9 far  33.6  29.5 | k 0.885 near  75.5  69.3 far  35.0  30.8 | k 0.918 near  79.5  73.0 far  37.2  32.7 |
+leaf_blower        22.5   -1.6 | k 0.857 near  22.5  18.9 far  -2.2  -2.6 | k 0.885 near  24.1  20.3 far  -1.7  -2.1 | k 0.930 near  26.6  22.5 far  -0.8  -1.3 |
+dog_walker         15.3    0.0 | k 0.846 near  15.3  12.6 far   0.0   0.0 | k 0.884 near  16.5  13.6 far   0.0   0.0 | k 0.949 near  18.5  15.3 far   0.0   0.0 |
+schoolchildren     13.4    0.0 | k 0.843 near  13.4  11.2 far   0.0   0.0 | k 0.884 near  14.4  12.0 far   0.0   0.0 | k 0.953 near  16.2  13.4 far   0.0   0.0 |
+police_patrol       3.3   -2.5 | k 0.884 near   3.3   2.6 far  -2.8  -2.5 | k 0.899 near   3.5   2.8 far  -2.7  -2.4 | k 0.924 near   4.0   3.3 far  -2.5  -2.2 |
+night_raid         36.3   25.9 | k 0.887 near  36.3  34.9 far  26.2  24.2 | k 0.893 near  36.8  35.5 far  26.7  24.6 | k 0.902 near  37.6  36.3 far  27.3  25.3 |
+protest            22.9   11.4 | k 0.902 near  22.9  22.6 far  11.4  10.8 | k 0.904 near  23.0  22.7 far  11.5  10.9 | k 0.907 near  23.2  22.9 far  11.6  11.1 |
