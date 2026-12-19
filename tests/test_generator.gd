@@ -39,6 +39,9 @@ var _least_rows := CityGenerator.MIN_BUILDING_ROWS
 ## three rows deep, a front yard beside her doorstep. Nothing is built on it in the game.
 const FIXTURE_BLOCK := 10
 const FIXTURE_LEAST_ROWS := 4
+## The least rows on blocks of 8, as a number and not the game's own (`CityGenerator.MIN_BUILDING_ROWS`): four rows on each
+## side of an alley across it do not fit a block of 8.
+const LEAST_ROWS_ON_BLOCKS_OF_EIGHT := 2
 ## How many of `_seed(i)`'s cities the sweep that validates every guarantee checks on a lattice that nothing is
 ## built on in the game (the fixture, and streets of 7 and 6 on blocks of 8), the game's own keeping its 200.
 const FIXTURE_SEEDS_TO_VALIDATE := 40
@@ -69,7 +72,7 @@ func run(t: TestRunner) -> void:
 	for at in lattices.size():
 		# The game's lattice, the first, validates every seed of the sweep; the others, which nothing is built
 		# on in the game, the fixture's fewer.
-		_stand_on(lattices[at], CityGenerator.MIN_BUILDING_ROWS,
+		_stand_on(lattices[at], CityGenerator.MIN_BUILDING_ROWS if at == 0 else LEAST_ROWS_ON_BLOCKS_OF_EIGHT,
 				SEEDS_TO_VALIDATE if at == 0 else FIXTURE_SEEDS_TO_VALIDATE)
 		_run_on_the_lattice(t)
 		_test_a_calm_zone_is_a_route_rather_than_a_lap(t)
@@ -1439,7 +1442,7 @@ func _is_beside_the_doorstep(piece: Rect2i, home: Rect2i) -> bool:
 ## **The search through the seeds after a seed's own is rare**: `generate()` moves on to the next seed when
 ## a city fails its guarantees (`CityMap.city_seed()` is the seed the city was laid from), and a rule that
 ## only some seeds can keep is a rule that has moved the search, whose cost `generate()` hides. A few
-## cities in forty may move on, as a few in a hundred do on the game's lattice; a rule that cannot be
+## cities in forty may move on, as fewer than one in a hundred does on the game's lattice; a rule that cannot be
 ## kept by many seeds moves a good share of them.
 func _test_the_search_through_the_seeds_is_rare(t: TestRunner) -> void:
 	var moved := 0
