@@ -15,6 +15,7 @@ import random
 import sys
 from pathlib import Path
 
+import bpy
 import numpy as np
 
 sys.dont_write_bytecode = True
@@ -71,8 +72,26 @@ def soot(scene, low, edge, share, out=0.0):
     scene.add(points, faces, f"{gray:02x}{gray:02x}{gray:02x}", kind="soot")
 
 
+def graphics_card():
+    """Has Blender render on the graphics card, through CUDA and on nothing else."""
+    cycles = bpy.context.preferences.addons["cycles"].preferences
+    cycles.compute_device_type = "CUDA"
+    cycles.get_devices()
+    for device in cycles.devices:
+        device.use = device.type == "CUDA"
+    if not any(device.use for device in cycles.devices):
+        raise SystemExit("no graphics card that CUDA can use")
+    Rendered.DEVICE = "GPU"
+
+
 class Rendered(Renders):
     """The renders of a scene, with no time spent on the light of lamps where there is no lamp."""
+
+    DEVICE = "CPU"
+
+    def __init__(self, *how):
+        super().__init__(*how)
+        bpy.context.scene.cycles.device = self.DEVICE
 
     def light(self, name, samples):
         if name == "lamps" and not self.scene.lamps:
