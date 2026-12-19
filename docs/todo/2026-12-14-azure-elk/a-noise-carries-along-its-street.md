@@ -6,7 +6,7 @@
 
 **The plan** is [plan.md](plan.md), signed by two planners; it holds the rule, who holds it and who asks it, every reader, the numbers, what she learns and what was set aside, for builders who read nothing else. Its evidence is `docs/evidence/azure-elk-the-shape-of-a-noise-2026-12-19/`, its record `tools/decisions.sh azure-elk`. The rule in one line: on each axis apart, a px inside a block counts as a share of it (0.8 once the blocks are 10 tiles) and a px inside a street's width counts as 1, so a noise reaches further along a block and exactly as far across the street; what chases her and the last day's explosion keep their round reach.
 
-**It is built in the steps below**, one pull request each, one fresh builder each, in place of the split between what carries across the street and what does not in section 4.4 of `docs/todo/2026-12-14-sandy-penguin/plan.md`. N0 to N7 change nothing in play, on today's streets or after the flip to blocks of 10 (G); only T3 moves a number. The plan's section 6 holds each step's files, checks and what must not change, and a brief reads the file lists again from `origin/main`.
+**It is built in the steps below**, one pull request each, one fresh builder each, and replaces the split between what carries across the street and what does not in section 4.4 of `docs/todo/2026-12-14-sandy-penguin/plan.md`. N0 to N7 change nothing in play, on today's streets or after the flip to blocks of 10 (G); only T3 moves a number. The plan's section 6 holds each step's files, checks and what must not change, and a brief reads the file lists again from `origin/main`.
 
 **The steps, in order, and what each waits for:**
 

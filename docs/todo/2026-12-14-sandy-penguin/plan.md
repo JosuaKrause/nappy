@@ -60,7 +60,7 @@ Words used throughout:
   what the walked days measure, the sleep meter's rate with it, the calm rate by the zone, the
   routes and the bar's fall by the period, the beats by the block, the crowd by the street it
   stands on. **A noise carries further along a block and as far across the street as
-  today, by one rule for every row** (4.4; the shape is the plan of azure-elk).
+  today, by one rule for every row but what chases her and the last day's explosion, which stay round** (4.4; the shape is the plan of azure-elk).
 - **The order**: one sheet of four pictures; the signed B to F with the generator's cuts and the
   front's grid; one flip; then the vehicles at real size at once, the day's proportions with them,
   and the kit beside them (section 5).
@@ -716,7 +716,7 @@ two in its tests read it, and a value of T3 is checked against each (`r3_checks.
 - **Running past** (`tests/test_events_costs.gd`): running through a row costs more than walking
   through it, for every row but the crash of two cars. A row crosses where its mean emission on the
   line passes 29.6 a second at a fall of 6.0, and 28.3 at 5.4. The loose dog's is 28.8, and its
-  row's comment says so: 39 "is the loudest this field gets before that flips". With its peak set by the plan of azure-elk (about 0.84) its mean is 25.3, and it needs no cut of its own.
+  row's comment says so: 39 "is the loudest this field gets before that flips". With its peak set by the plan of azure-elk (about 0.88) its mean is 25.3, and it needs no cut of its own.
 - **The cyclist's pass** (the same suite): pinned at 16.0 points, within 0.1. At 5.4 it is 17.2; with his peak set by the plan of azure-elk (a factor of 0.841) it is 16.0 again.
 
 So 5.4 has 0.4 points of room over the poster crews and 1.1 px under the food cart's lane. **A
