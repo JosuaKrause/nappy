@@ -18,15 +18,15 @@ func run(t: TestRunner) -> void:
 ## wreck, which lies across its street, keep the facing a plan starts with.
 func _test_a_parked_vehicle_heads_the_way_its_lane_goes(t: TestRunner) -> void:
 	var map := FakeStreetMap.new()
-	var corner := Vector2i.ONE * CityMap.period() * 2
-	var past := Tuning.STREET_WIDTH
-	map.lay_a_street(corner + Vector2i(0, past), 4, true)
-	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
+	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
+	var box := Lattices.game().box_size()
+	map.lay_a_street(corner + Vector2i(0, box.y), 4, true)
+	map.lay_a_street(corner + Vector2i(box.x, 0), 4, false)
 	var curbs: Array[Array] = [
-			[Vector2i(1, past + 1), Vector2.DOWN, "west"],
-			[Vector2i(past - 2, past + 1), Vector2.UP, "east"],
-			[Vector2i(past + 1, 1), Vector2.LEFT, "north"],
-			[Vector2i(past + 1, past - 2), Vector2.RIGHT, "south"]]
+			[Vector2i(1, box.y + 1), Vector2.DOWN, "west"],
+			[Vector2i(box.x - 2, box.y + 1), Vector2.UP, "east"],
+			[Vector2i(box.x + 1, 1), Vector2.LEFT, "north"],
+			[Vector2i(box.x + 1, box.y - 2), Vector2.RIGHT, "south"]]
 	var builder := GamePlanBuilder.over(map)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11

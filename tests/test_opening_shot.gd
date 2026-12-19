@@ -21,21 +21,21 @@ func run(t: TestRunner) -> void:
 ## A route of two lesson streets: the doorstep's street ends at junction (2, 2), the first lesson
 ## street runs down to (2, 3), the second right to (3, 3), and the park is block (3, 3).
 func _route() -> TutorialRoute:
-	var home := StreetNetwork.Segment.new(Vector2i(1, 2), true)
-	var down := StreetNetwork.Segment.new(Vector2i(2, 2), false)
-	var across := StreetNetwork.Segment.new(Vector2i(2, 3), true)
+	var home := StreetNetwork.Segment.new(Lattices.game(), Vector2i(1, 2), true)
+	var down := StreetNetwork.Segment.new(Lattices.game(), Vector2i(2, 2), false)
+	var across := StreetNetwork.Segment.new(Lattices.game(), Vector2i(2, 3), true)
 	var streets: Array[StreetNetwork.Segment] = [down, across]
 	var junctions: Array[Vector2i] = [Vector2i(2, 2), Vector2i(2, 3), Vector2i(3, 3)]
 	return TutorialRoute.new(null, home, streets, junctions, Vector2i(3, 3), Rect2i())
 
 func _centre(junction: Vector2i) -> Vector2:
-	return (Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)) \
+	return (Lattices.game().box_middle(junction)) \
 			* Tuning.TILE_SIZE
 
 func _test_the_line_runs_from_the_park_back_along_the_route(t: TestRunner) -> void:
-	var line := OpeningShot.line_for(_route())
+	var line := OpeningShot.line_for(_route(), Lattices.game())
 	t.check(line.size() == 4, "the park and three junctions, short of her view (%d)" % line.size())
-	var park := Rect2(CityMap.block_rect(Vector2i(3, 3))).get_center() * Tuning.TILE_SIZE
+	var park := Rect2(Lattices.game().block_rect(Vector2i(3, 3))).get_center() * Tuning.TILE_SIZE
 	t.check(line[0] == park, "it starts on the park's block")
 	t.check(line[1] == _centre(Vector2i(3, 3)) and line[2] == _centre(Vector2i(2, 3))
 			and line[3] == _centre(Vector2i(2, 2)),

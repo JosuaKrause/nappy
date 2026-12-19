@@ -126,6 +126,13 @@ static func _drawn_in(view: VisibleView, instance: EventInstance) -> bool:
 				return true
 	return false
 
+## Whether anything `instance` draws is in `view` once it has taken the step it takes on the tick it is
+## made: the step itself (`EventInstance.step()`), so the bob the step brings is in what it draws.
+static func _drawn_after_its_first_step(view: VisibleView, instance: EventInstance) -> bool:
+	instance.step(1.0 / float(Engine.physics_ticks_per_second))
+	return _drawn_in(view, instance)
+
+## Asked where each is made, and where its first step has brought it too.
 func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
 	var placed := 0
@@ -149,7 +156,8 @@ func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 					placed += 1
 					if _draws_a_caret(instance):
 						marked += 1
-					if _drawn_in(view, instance) and popped.size() < 3:
+					if (_drawn_in(view, instance) or _drawn_after_its_first_step(view, instance)) \
+							and popped.size() < 3:
 						popped.append("'%s' along %v, camera at %v%s" % [row.id(), way,
 								view.camera_view().get_center() - her, " (joystick)" if v % 2 == 1 else ""])
 					instance.free()
@@ -166,7 +174,7 @@ func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
 	var placed := 0
 	var popped: Array[String] = []
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var start := CrowdLanes.arterial_pavement(map)
 		for row: EventDef in [Shipped.rows().by_id("cyclist"),
 				Shipped.rows().by_id("loose_dog"),
@@ -202,7 +210,7 @@ func _test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(
 	var popped: Array[String] = []
 	var row := Shipped.rows().by_id("dog_walker").as_sent_ahead()
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var start := CrowdLanes.arterial_pavement(map)
 		var from := start
 		var to := start + Vector2(0.0, Tuning.TILE_SIZE * 12.0)
@@ -243,7 +251,8 @@ func _test_the_road_and_the_lane(t: TestRunner) -> void:
 			if at != Vector2.INF:
 				var engine := _arrival(truck, at, her, PackedVector2Array([at, kerb]))
 				placed += 1
-				if _drawn_in(view, engine) and popped.size() < 3:
+				if (_drawn_in(view, engine) or _drawn_after_its_first_step(view, engine)) \
+						and popped.size() < 3:
 					popped.append("engine at %v with her at %v" % [at, her])
 				engine.free()
 			for going: float in [1.0, -1.0]:
@@ -294,7 +303,7 @@ func _test_the_patrol_sent_down_the_road(t: TestRunner) -> void:
 	var inside: Array[String] = []
 	var none: Array[EventPlan] = []
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var director := EventDirector.new(Shipped.rows(), map)
 		director.force("police_patrol", 1.0)
 		var rng := RandomNumberGenerator.new()
@@ -349,7 +358,7 @@ static func _beside_the_streets(map: CityMap) -> Array[Vector2]:
 			var at := map.tile_to_world(tile)
 			var apart := true
 			for other in points:
-				if other.distance_to(at) < Tuning.BLOCK_SIZE * Tuning.TILE_SIZE:
+				if other.distance_to(at) < Lattices.game().block() * Tuning.TILE_SIZE:
 					apart = false
 			if apart:
 				points.append(at)

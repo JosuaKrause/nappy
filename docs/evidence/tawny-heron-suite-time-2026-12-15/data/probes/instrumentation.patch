@@ -1,0 +1,602 @@
+diff --git a/src/city/city.gd b/src/city/city.gd
+index 37d6cdc79..fa80bfd5f 100644
+--- a/src/city/city.gd
++++ b/src/city/city.gd
+@@ -392,6 +392,12 @@ func draw_shadows_through(drawer: ShadowDrawer) -> void:
+ ## that lives in `start_day()`. `rows` is the run's catalogue, which every dawn plans the region
+ ## wall and the closures with.
+ func build(rows: EventCatalogue, city_map: CityMap) -> void:
++	var _key: String = str(city_map.city_seed())
++	var _tok := ZzProbe.begin()
++	_zz_orig_build(rows, city_map)
++	ZzProbe.end("city_build", _key, _tok)
++
++func _zz_orig_build(rows: EventCatalogue, city_map: CityMap) -> void:
+ 	if _run == null:
+ 		push_error("City.build(): the run must be handed in first")
+ 		return
+@@ -1176,6 +1182,13 @@ func _home_building_height(rect: Rect2i, lot_depth_tiles: int) -> float:
+ ## Overrides CityDressing.start_day.
+ func start_day(state: CityState, day: int, rng: RandomNumberGenerator,
+ 		spec: DaySpec = null) -> void:
++	var _key: String = str(_map.city_seed()) + ':' + str(day) + ZzProbe.fp(_map)
++	var _tok := ZzProbe.begin()
++	_zz_orig_start_day(state, day, rng, spec)
++	ZzProbe.end("city_start_day", _key, _tok)
++
++func _zz_orig_start_day(state: CityState, day: int, rng: RandomNumberGenerator,
++		spec: DaySpec = null) -> void:
+ 	if spec == null:
+ 		spec = DaySpec.for_day(day)
+ 	_dress(state, day)
+diff --git a/src/city/city_generator.gd b/src/city/city_generator.gd
+index 93a7d1fa3..57b2c444d 100644
+--- a/src/city/city_generator.gd
++++ b/src/city/city_generator.gd
+@@ -188,6 +188,13 @@ const POWER_STATION_MIN_BLOCKS_FROM_HOME := 4
+ 
+ ## Generates a city, retrying with adjacent seeds until the guarantees hold.
+ static func generate(seed_value: int) -> CityMap:
++	var _key: String = str(seed_value)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_generate(seed_value)
++	ZzProbe.end("gen", _key, _tok)
++	return _res
++
++static func _zz_orig_generate(seed_value: int) -> CityMap:
+ 	var last: CityMap = null
+ 	for attempt in MAX_ATTEMPTS:
+ 		var map := _attempt(seed_value + attempt)
+@@ -199,6 +206,13 @@ static func generate(seed_value: int) -> CityMap:
+ 	return last
+ 
+ static func _attempt(seed_value: int, choices: Dictionary = {}) -> CityMap:
++	var _key: String = str(seed_value) + str(choices)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig__attempt(seed_value, choices)
++	ZzProbe.end("attempt", _key, _tok)
++	return _res
++
++static func _zz_orig__attempt(seed_value: int, choices: Dictionary = {}) -> CityMap:
+ 	var rng := RandomNumberGenerator.new()
+ 	rng.seed = seed_value
+ 	var map := CityMap.new()
+diff --git a/src/city/garbage_sacks.gd b/src/city/garbage_sacks.gd
+index ff3e5c371..3cf8e2e9e 100644
+--- a/src/city/garbage_sacks.gd
++++ b/src/city/garbage_sacks.gd
+@@ -50,6 +50,13 @@ static func placed(map: CityMap, day: int) -> Array[Placed]:
+ ## Alley tiles carrying a pile today, for `EventScheduler`'s own preference: the mouse in the
+ ## alley (`EventCatalogue._alley_mouse()`) would rather stand beside one once both exist.
+ static func alley_pile_tiles(map: CityMap, day: int) -> Array[Vector2i]:
++	var _key: String = str(map.city_seed()) + ':' + str(day)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_alley_pile_tiles(map, day)
++	ZzProbe.end("alley_piles", _key, _tok)
++	return _res
++
++static func _zz_orig_alley_pile_tiles(map: CityMap, day: int) -> Array[Vector2i]:
+ 	var tiles: Array[Vector2i] = []
+ 	var density := Tuning.degradation_for(day)
+ 	if density <= 0.0:
+diff --git a/src/crowd/crowd.gd b/src/crowd/crowd.gd
+index 0bd3f302e..d48aebf27 100644
+--- a/src/crowd/crowd.gd
++++ b/src/crowd/crowd.gd
+@@ -406,6 +406,14 @@ func use_bus(bus: _BUS) -> void:
+ func start_day(day: int, rng: RandomNumberGenerator, focus := Vector2.INF,
+ 		populate := true, city_view := false, uniform_walkers := false, walker_multiplier := 1.0,
+ 		car_multiplier := 1.0) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig_start_day(day, rng, focus, populate, city_view, uniform_walkers, walker_multiplier, car_multiplier)
++	ZzProbe.end("crowd_start_day", _key, _tok)
++
++func _zz_orig_start_day(day: int, rng: RandomNumberGenerator, focus := Vector2.INF,
++		populate := true, city_view := false, uniform_walkers := false, walker_multiplier := 1.0,
++		car_multiplier := 1.0) -> void:
+ 	clear()
+ 	# Taken on the first day only — see `_atlas_held`'s own doc for why a day's own end keeps
+ 	# holding this rather than releasing it, and `_exit_tree()` for where it finally does.
+@@ -683,6 +691,12 @@ func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
+ ## the agents' own frame. A car that moves into another's space is pulled apart by the next tick's
+ ## resolve before anything reads it; see `crowd_rig.gd`, "cars do not drive through each other".
+ func step(delta: float) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig_step(delta)
++	ZzProbe.end("crowd_step", _key, _tok)
++
++func _zz_orig_step(delta: float) -> void:
+ 	_advance_the_world(delta)
+ 	_follow_the_focus()
+ 	_step_the_agents(delta)
+diff --git a/src/events/model/calm_areas.gd b/src/events/model/calm_areas.gd
+index 0670e6d01..461c6f053 100644
+--- a/src/events/model/calm_areas.gd
++++ b/src/events/model/calm_areas.gd
+@@ -43,6 +43,14 @@ var _besides := NONE
+ ## day; the calm blocks do not move again before the day is planned.
+ static func of(map: CityMap, used: Array[Vector2i] = [], day := 0,
+ 		target: Array[Vector2i] = []) -> CalmAreas:
++	var _key: String = str(map.city_seed()) + ':' + str(day) + ZzProbe.fp(map)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_of(map, used, day, target)
++	ZzProbe.end("calm_of", _key, _tok)
++	return _res
++
++static func _zz_orig_of(map: CityMap, used: Array[Vector2i] = [], day := 0,
++		target: Array[Vector2i] = []) -> CalmAreas:
+ 	var areas := CalmAreas.new()
+ 	for block in map.calm_blocks_now():
+ 		var rect := ClosurePlanner.calm_area_rect(map, block)
+diff --git a/src/events/model/event_scheduler.gd b/src/events/model/event_scheduler.gd
+index ff99a9593..9627ec4e6 100644
+--- a/src/events/model/event_scheduler.gd
++++ b/src/events/model/event_scheduler.gd
+@@ -153,6 +153,12 @@ const WALL_WORTH_OF_COST := Tuning.METER_MAX * 0.48
+ ## routes, which no body the day plans closes (the route rules of `StreetInvalidation`, and
+ ## `RouteGroundRule` for the scars and the spoilers), run to it.
+ static func build_day(context: DawnContext) -> void:
++	var _key: String = str(context.map().city_seed()) + ':' + str(context.day()) + ':' + str(context.day_seed()) + ZzProbe.fp(context.map())
++	var _tok := ZzProbe.begin()
++	_zz_orig_build_day(context)
++	ZzProbe.end("build_day", _key, _tok)
++
++static func _zz_orig_build_day(context: DawnContext) -> void:
+ 	for phase in _phases():
+ 		phase.run(context)
+ 
+@@ -281,6 +287,14 @@ static func street_ground(map: CityMap, ground: RowGround, segment: StreetNetwor
+ ## `ResistanceDirector._fronts_a_fire_catches_on()`.
+ static func row_ground(map: CityMap, corridor: Corridor = null,
+ 		from_the_door := true) -> RowGround:
++	var _key: String = str(map.city_seed())
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_row_ground(map, corridor, from_the_door)
++	ZzProbe.end("row_ground", _key, _tok)
++	return _res
++
++static func _zz_orig_row_ground(map: CityMap, corridor: Corridor = null,
++		from_the_door := true) -> RowGround:
+ 	return RowGround.new(map, corridor, from_the_door,
+ 			RowGround.Weights.of(EVENT_PRECINCT_WEIGHT, EVENT_CORRIDOR_WEIGHT,
+ 					EVENT_WALL_RIM_WEIGHT, EVENT_WALL_GAP_WEIGHT, WALL_DEEP_WEIGHT),
+diff --git a/src/events/model/mast_sites.gd b/src/events/model/mast_sites.gd
+index 1742fea3c..a8b64947c 100644
+--- a/src/events/model/mast_sites.gd
++++ b/src/events/model/mast_sites.gd
+@@ -48,6 +48,13 @@ class Site extends RefCounted:
+ ## (`docs/DECISIONS.md`, the city and events non-choices: "closures and events are checked before
+ ## they are accepted, never repaired afterwards").
+ static func compute(rows: EventCatalogue, map: CityMap) -> Array[Site]:
++	var _key: String = str(map.city_seed()) + ZzProbe.fp(map)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_compute(rows, map)
++	ZzProbe.end("masts", _key, _tok)
++	return _res
++
++static func _zz_orig_compute(rows: EventCatalogue, map: CityMap) -> Array[Site]:
+ 	var candidates := _eligible_candidates(rows, map)
+ 	if candidates.is_empty():
+ 		return []
+diff --git a/src/events/simulation/day_planner.gd b/src/events/simulation/day_planner.gd
+index 73a6e7969..ca211c7f9 100644
+--- a/src/events/simulation/day_planner.gd
++++ b/src/events/simulation/day_planner.gd
+@@ -139,6 +139,13 @@ func _init(the_world: EventWorld) -> void:
+ ## the day's dawn, which owes her walk none of them a second time; one is spent where it becomes
+ ## real, `EventStreaming.stream_in()`).
+ func plan(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[String]) -> Plan:
++	var _key: String = str(world.city_map().city_seed()) + ':' + str(spec.day_number()) + ':' + str(rng.seed) + ':' + str(rng.state) + ZzProbe.fp(world.city_map())
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_plan(spec, rng, consumed)
++	ZzProbe.end("dawn_plan", _key, _tok)
++	return _res
++
++func _zz_orig_plan(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[String]) -> Plan:
+ 	if spec.world_kind() == DaySpec.World.BUILDING:
+ 		return _plan_the_building(rng)
+ 	if not spec.closes_the_streets():
+diff --git a/src/events/simulation/event_instance.gd b/src/events/simulation/event_instance.gd
+index 0a7a187b9..b793c9cc0 100644
+--- a/src/events/simulation/event_instance.gd
++++ b/src/events/simulation/event_instance.gd
+@@ -734,6 +734,12 @@ func walk_on_by_hand(delta: float) -> void:
+ ## checks (`EventCarDriving.check()`), which take the step back where it would bring the body into
+ ## her. Nothing once it is finished.
+ func step(delta: float) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig_step(delta)
++	ZzProbe.end("inst_step", _key, _tok)
++
++func _zz_orig_step(delta: float) -> void:
+ 	if is_gone():
+ 		return
+ 	_propose_the_step()
+diff --git a/src/events/simulation/event_manager.gd b/src/events/simulation/event_manager.gd
+index 37a1dc2c2..3ae902b22 100644
+--- a/src/events/simulation/event_manager.gd
++++ b/src/events/simulation/event_manager.gd
+@@ -687,6 +687,12 @@ func use_clock(now_usec: Callable, process_frame: Callable) -> void:
+ ## what the walk is not about, measured in the run log: a district door's hold that put her down
+ ## elsewhere, a chatting mother on her way in, and an extra row the director sent.
+ func step_what_is_ahead(delta: float) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig_step_what_is_ahead(delta)
++	ZzProbe.end("ev_ahead", _key, _tok)
++
++func _zz_orig_step_what_is_ahead(delta: float) -> void:
+ 	if not world.has_player():
+ 		return
+ 	_look_through_the_camera()
+@@ -709,6 +715,12 @@ func step_what_is_ahead(delta: float) -> void:
+ ## `check_hard_fails()` after them; a caller that wants only the encounters (a test of a vehicle and
+ ## its men) calls these two and nothing else of the tick.
+ func step_the_encounters(delta: float) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig_step_the_encounters(delta)
++	ZzProbe.end("ev_encounters", _key, _tok)
++
++func _zz_orig_step_the_encounters(delta: float) -> void:
+ 	var she_is_here := world.has_player()
+ 	if she_is_here:
+ 		_tell_them_where_she_is()
+diff --git a/src/resistance/happenings.gd b/src/resistance/happenings.gd
+index aea174749..98db1456a 100644
+--- a/src/resistance/happenings.gd
++++ b/src/resistance/happenings.gd
+@@ -210,6 +210,12 @@ func start_day(day: int, with_its_events := true) -> void:
+ ## whatever the day is waiting to bring in. `her` is her
+ ## position, `Vector2.INF` with no player, and `velocity` hers.
+ func tick(delta: float, her: Vector2, velocity: Vector2) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig_tick(delta, her, velocity)
++	ZzProbe.end("happenings_tick", _key, _tok)
++
++func _zz_orig_tick(delta: float, her: Vector2, velocity: Vector2) -> void:
+ 	_elapsed += delta
+ 	if her != Vector2.INF and velocity.length() >= Tuning.AHEAD_MIN_SPEED:
+ 		_heading = velocity.normalized()
+diff --git a/src/resistance/park_cordon.gd b/src/resistance/park_cordon.gd
+index 1282ce180..86f923b3b 100644
+--- a/src/resistance/park_cordon.gd
++++ b/src/resistance/park_cordon.gd
+@@ -383,6 +383,12 @@ func clear() -> void:
+ ## Once a tick, from `ResistanceHappenings.tick()`. `her` is her position (`Vector2.INF` with no
+ ## player). What is in the camera's whole view is the siting's it was handed.
+ func tick(delta: float, her: Vector2) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig_tick(delta, her)
++	ZzProbe.end("cordon_tick", _key, _tok)
++
++func _zz_orig_tick(delta: float, her: Vector2) -> void:
+ 	_elapsed += delta
+ 	if not _started:
+ 		_started = true
+diff --git a/src/resistance/resistance_director.gd b/src/resistance/resistance_director.gd
+index 19e2109e0..16a045e6a 100644
+--- a/src/resistance/resistance_director.gd
++++ b/src/resistance/resistance_director.gd
+@@ -3119,6 +3119,12 @@ func _reach_obstruction() -> Dictionary:
+ ## a drawn frame's length, so a lag spike slows the task's clocks with the game rather than running
+ ## them on, and nothing here runs behind a pause, a screen or a load. `delta` is the tick's length.
+ func tick(delta: float) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig_tick(delta)
++	ZzProbe.end("director_tick", _key, _tok)
++
++func _zz_orig_tick(delta: float) -> void:
+ 	if _timing.is_on():
+ 		var outer := _timing.enter(FrameTiming.RESISTANCE)
+ 		_tick_the_day(delta)
+diff --git a/src/routes/closure_planner.gd b/src/routes/closure_planner.gd
+index a77bb5921..afa512a21 100644
+--- a/src/routes/closure_planner.gd
++++ b/src/routes/closure_planner.gd
+@@ -111,6 +111,15 @@ static func _note(trace: RunTrace, kind: String, text: String) -> void:
+ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
+ 		rng: RandomNumberGenerator, tree: RouteTree, region_plan: RegionPlan = null,
+ 		trace: RunTrace = null) -> Array[RoadClosure]:
++	var _key: String = str(map.city_seed()) + ':' + str(spec.day_number()) + ':' + str(rng.seed) + ':' + str(rng.state) + ZzProbe.fp(map)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_plan_day(rows, map, spec, rng, tree, region_plan, trace)
++	ZzProbe.end("closures", _key, _tok)
++	return _res
++
++static func _zz_orig_plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
++		rng: RandomNumberGenerator, tree: RouteTree, region_plan: RegionPlan = null,
++		trace: RunTrace = null) -> Array[RoadClosure]:
+ 	var chosen := _close_streets(rows, map, spec, rng, tree, region_plan, trace)
+ 	var fenced := map.fenced_park_block()
+ 	if fenced.x >= 0:
+diff --git a/src/routes/region_planner.gd b/src/routes/region_planner.gd
+index acab3dcd5..3f44c395b 100644
+--- a/src/routes/region_planner.gd
++++ b/src/routes/region_planner.gd
+@@ -574,6 +574,14 @@ static func home_region(map: CityMap) -> int:
+ ## unconditional sentence it always was rather than working around a rule that no longer exists.
+ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
+ 		tree: RouteTree) -> RegionPlan:
++	var _key: String = str(map.city_seed()) + ':' + str(spec.day_number()) + ZzProbe.fp(map)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_plan_day(rows, map, spec, tree)
++	ZzProbe.end("regions", _key, _tok)
++	return _res
++
++static func _zz_orig_plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
++		tree: RouteTree) -> RegionPlan:
+ 	var plan := RegionPlan.new()
+ 	if not spec.region_wall_stands() or not tree:
+ 		return plan
+diff --git a/src/routes/route_tree.gd b/src/routes/route_tree.gd
+index 2fa9dba62..a1056cc1a 100644
+--- a/src/routes/route_tree.gd
++++ b/src/routes/route_tree.gd
+@@ -325,6 +325,13 @@ static func for_the_run(map: CityMap) -> RouteTree:
+ ## handed, the tutorial park's branch is the route itself, grown first, and no other branch may use
+ ## the route's ground past its first block or the park (`_grow_the_tutorial()`).
+ static func for_day(map: CityMap, day: int, tutorial: TutorialRoute) -> RouteTree:
++	var _key: String = str(map.city_seed()) + ':' + str(day) + ZzProbe.fp(map) + str(tutorial != null)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_for_day(map, day, tutorial)
++	ZzProbe.end("route_tree", _key, _tok)
++	return _res
++
++static func _zz_orig_for_day(map: CityMap, day: int, tutorial: TutorialRoute) -> RouteTree:
+ 	return _for(map, day, tutorial, true)
+ 
+ ## `for_day()`, with whether a route to a park ends at the park's junction (R1). The witness does not
+diff --git a/src/routes/seal_planner.gd b/src/routes/seal_planner.gd
+index 31f86d06e..6f22e9397 100644
+--- a/src/routes/seal_planner.gd
++++ b/src/routes/seal_planner.gd
+@@ -310,6 +310,16 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
+ 		rng: RandomNumberGenerator, skip: Dictionary = {},
+ 		held: HeldStreets = null, tutorial: TutorialRoute = null,
+ 		doors: Array[EventPlan] = []) -> Array[EventPlan]:
++	var _key: String = str(map.city_seed()) + ':' + str(spec.day_number()) + ':' + str(rng.seed) + ':' + str(rng.state) + ZzProbe.fp(map)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_plan_day(rows, map, spec, route, rng, skip, held, tutorial, doors)
++	ZzProbe.end("seals", _key, _tok)
++	return _res
++
++static func _zz_orig_plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: RouteSource,
++		rng: RandomNumberGenerator, skip: Dictionary = {},
++		held: HeldStreets = null, tutorial: TutorialRoute = null,
++		doors: Array[EventPlan] = []) -> Array[EventPlan]:
+ 	# The walker-facing half of a soft seal — see `CityMap.soft_sealed_tiles()` — is this function's
+ 	# own output and nobody else's, so it is cleared and rebuilt here exactly the way `planned`
+ 	# itself is, rather than trusting a caller to clear it first.
+diff --git a/tests/cordon_in_the_world.gd b/tests/cordon_in_the_world.gd
+index f82227633..27ece2db4 100644
+--- a/tests/cordon_in_the_world.gd
++++ b/tests/cordon_in_the_world.gd
+@@ -23,6 +23,13 @@ static func tape_line(map: CityMap, park: Vector2i) -> Rect2:
+ ## The cordon's officers standing in `world` now, on its entity layer (a city's, or a bare
+ ## `WorldContext`'s).
+ static func officers(world: WorldContext) -> Array[CordonOfficer]:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_officers(world)
++	ZzProbe.end("officers", _key, _tok)
++	return _res
++
++static func _zz_orig_officers(world: WorldContext) -> Array[CordonOfficer]:
+ 	var found: Array[CordonOfficer] = []
+ 	for node in world.layers().node(DrawLayer.Layer.ENTITIES).get_children():
+ 		var figure := node as CordonOfficer
+@@ -46,6 +53,13 @@ static func is_shut(map: CityMap, inside: Vector2) -> bool:
+ ## body the physics world blocks her with. The posts the officers plant at the stretches' ends are
+ ## not tape: a post has no body. A piece the cordon has let go (queued to be freed) is not standing.
+ static func tapes(world: WorldContext) -> Array[CordonTape]:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_tapes(world)
++	ZzProbe.end("tapes", _key, _tok)
++	return _res
++
++static func _zz_orig_tapes(world: WorldContext) -> Array[CordonTape]:
+ 	var found: Array[CordonTape] = []
+ 	for piece in _pieces(world):
+ 		if body_rect(piece).has_area():
+@@ -102,6 +116,13 @@ static func is_beside_tape(city: City, at: Vector2, reach: float) -> bool:
+ 
+ ## Whether a step from `from` to `to` crosses tape that is up.
+ static func is_across_tape(city: City, from: Vector2, to: Vector2) -> bool:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_is_across_tape(city, from, to)
++	ZzProbe.end("across_tape", _key, _tok)
++	return _res
++
++static func _zz_orig_is_across_tape(city: City, from: Vector2, to: Vector2) -> bool:
+ 	for tape in tapes(city):
+ 		var line := ends(tape)
+ 		if Geometry2D.segment_intersects_segment(from, to, line[0], line[1]) != null:
+diff --git a/tests/fixtures/run_city.gd b/tests/fixtures/run_city.gd
+index eb2d08db8..9c7b67076 100644
+--- a/tests/fixtures/run_city.gd
++++ b/tests/fixtures/run_city.gd
+@@ -55,6 +55,13 @@ static func new_builder() -> SimulationBuilder:
+ ## city and its parts draw from, a new one where the suite hands none.
+ static func build(city: City, run: RunState, map: CityMap, builder: SimulationBuilder = null,
+ 		dark_from_the_start := false, library: AtlasLibrary = null) -> void:
++	var _key: String = str(map.city_seed())
++	var _tok := ZzProbe.begin()
++	_zz_orig_build(city, run, map, builder, dark_from_the_start, library)
++	ZzProbe.end("runcity_build", _key, _tok)
++
++static func _zz_orig_build(city: City, run: RunState, map: CityMap, builder: SimulationBuilder = null,
++		dark_from_the_start := false, library: AtlasLibrary = null) -> void:
+ 	city.use_run(run)
+ 	var trace := RunTrace.new()
+ 	var timing := FrameTiming.new()
+diff --git a/tests/game_dawn.gd b/tests/game_dawn.gd
+index 2174e7147..ad243ae14 100644
+--- a/tests/game_dawn.gd
++++ b/tests/game_dawn.gd
+@@ -194,6 +194,12 @@ func undrawn() -> GameDawn:
+ ## whole (`DaySpec.draws_before_she_sets_off()`, the escape's). For a probe that runs the dawn's
+ ## passes by hand.
+ static func draw_every_unit(dawn: DawnContext) -> void:
++	var _key: String = str(dawn.map().city_seed()) + ':' + str(dawn.day()) + ':' + str(dawn.day_seed()) + ZzProbe.fp(dawn.map())
++	var _tok := ZzProbe.begin()
++	_zz_orig_draw_every_unit(dawn)
++	ZzProbe.end("draw_units", _key, _tok)
++
++static func _zz_orig_draw_every_unit(dawn: DawnContext) -> void:
+ 	var draw := dawn.unit_draw()
+ 	if not draw:
+ 		return
+@@ -203,6 +209,13 @@ static func draw_every_unit(dawn: DawnContext) -> void:
+ ## Plans the dawn and answers its context: the plan, and the locations and the ground it built,
+ ## every unit drawn into the plan (`draw_every_unit()`) unless `undrawn()` was said.
+ func planned() -> DawnContext:
++	var _key: String = str(_map.city_seed()) + ':' + str(_spec.day_number()) + ':' + str(_rng.seed) + ':' + str(_rng.state) + ZzProbe.fp(_map)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_planned()
++	ZzProbe.end("gamedawn_planned", _key, _tok)
++	return _res
++
++func _zz_orig_planned() -> DawnContext:
+ 	var dawn := context()
+ 	EventScheduler.build_day(dawn)
+ 	if not _undrawn:
+diff --git a/tests/park_cordon_sweep.gd b/tests/park_cordon_sweep.gd
+index 21ec60131..1f2876d93 100644
+--- a/tests/park_cordon_sweep.gd
++++ b/tests/park_cordon_sweep.gd
+@@ -389,6 +389,14 @@ func _measure_the_gap(city: City, director: ResistanceDirector, cordon: ParkCord
+ ## something he cannot get round.
+ func _play(city: City, cordon: ParkCordon, her: Array, shows: Callable, walks: bool,
+ 		watch_stalls: bool) -> Dictionary:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig__play(city, cordon, her, shows, walks, watch_stalls)
++	ZzProbe.end("cordon_play", _key, _tok)
++	return _res
++
++func _zz_orig__play(city: City, cordon: ParkCordon, her: Array, shows: Callable, walks: bool,
++		watch_stalls: bool) -> Dictionary:
+ 	var row := Shipped.rows().by_id(ParkCordon.OFFICER_ROW)
+ 	var line := CordonInTheWorld.tape_line(city.map(), CityGenerator.swing_park(city.map()))
+ 	var first_seen := -1.0
+@@ -434,6 +442,13 @@ static func _gone(person: EventInstance) -> bool:
+ 
+ ## Where each of the cordon's officers stands now, by his figure in the world.
+ func _where_the_officers_stand(city: City) -> Dictionary:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig__where_the_officers_stand(city)
++	ZzProbe.end("where_officers", _key, _tok)
++	return _res
++
++func _zz_orig__where_the_officers_stand(city: City) -> Dictionary:
+ 	var standing := {}
+ 	for officer in CordonInTheWorld.officers(city):
+ 		standing[officer] = officer.global_position
+@@ -442,6 +457,12 @@ func _where_the_officers_stand(city: City) -> Dictionary:
+ ## Adds to `counts` every officer's step since `before` (`_where_the_officers_stand()`) that went
+ ## onto a body's ground: a tile the map has obstructed, the one he started on left out.
+ func _count_the_steps(map: CityMap, before: Dictionary, counts: Dictionary) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig__count_the_steps(map, before, counts)
++	ZzProbe.end("count_steps", _key, _tok)
++
++func _zz_orig__count_the_steps(map: CityMap, before: Dictionary, counts: Dictionary) -> void:
+ 	for officer: CordonOfficer in before:
+ 		if not is_instance_valid(officer):
+ 			continue
+@@ -468,10 +489,22 @@ func _camera_on(her: Array) -> Callable:
+ ## The city's own view looked through about `at`, as the game's camera does, then one tick of
+ ## the cordon: what its officers are placed out of sight of is that view (`SpawnSiting`'s).
+ func _tick(city: City, cordon: ParkCordon, at: Vector2) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig__tick(city, cordon, at)
++	ZzProbe.end("cordon_tick_helper", _key, _tok)
++
++func _zz_orig__tick(city: City, cordon: ParkCordon, at: Vector2) -> void:
+ 	_look(city, at)
+ 	cordon.tick(STEP, at)
+ 
+ func _look(city: City, at: Vector2) -> void:
++	var _key: String = ''
++	var _tok := ZzProbe.begin()
++	_zz_orig__look(city, at)
++	ZzProbe.end("look", _key, _tok)
++
++func _zz_orig__look(city: City, at: Vector2) -> void:
+ 	RunCity.events(city).visible_view().look(
+ 			Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+ 
+diff --git a/tests/physics_ticks.gd b/tests/physics_ticks.gd
+index 122a977a7..eebe66b05 100644
+--- a/tests/physics_ticks.gd
++++ b/tests/physics_ticks.gd
+@@ -22,6 +22,8 @@ static func pass_ticks(t: Node, ticks: int, each := Callable(), scale := 1.0) ->
+ 	Engine.max_physics_steps_per_frame = 1
+ 	Engine.time_scale = scale
+ 	var ran := 0
++	var _t0 := Time.get_ticks_usec()
++	ZzProbe.add("ticks_requested", ticks)
+ 	while ran < ticks:
+ 		var before := Engine.get_physics_frames()
+ 		await t.get_tree().physics_frame
+@@ -30,6 +32,7 @@ static func pass_ticks(t: Node, ticks: int, each := Callable(), scale := 1.0) ->
+ 		ran += passed
+ 		if passed > 0 and each.is_valid() and each.call(ran) == true:
+ 			break
++	ZzProbe.span("pass_ticks", str(ticks) + str(scale), _t0)
+ 	Engine.max_physics_steps_per_frame = steps
+ 	Engine.time_scale = clock
+ 
+diff --git a/tests/run_tests.gd b/tests/run_tests.gd
+index 89a60ff2b..8c692cc0b 100644
+--- a/tests/run_tests.gd
++++ b/tests/run_tests.gd
+@@ -162,6 +162,9 @@ func _run_suite(path: String, pass_number: int, repeat: int) -> void:
+ 		print("-- %-36s %7s" % [path.get_file(), "LOAD FAIL"])
+ 		return
+ 	var suite: Object = script.new()
++	ZzProbe.reset()
++	var _zz_pf := Engine.get_process_frames()
++	var _zz_ph := Engine.get_physics_frames()
+ 	_running = path.get_file()
+ 	# `suite` is typed `Object`, so the call goes through `call()`: `await` on a `run` that is a plain
+ 	# function returns at once and raises no REDUNDANT_AWAIT warning, and on one that is a
+@@ -170,6 +173,7 @@ func _run_suite(path: String, pass_number: int, repeat: int) -> void:
+ 	# One frame and one physics frame between suites let the message queue (deferred calls,
+ 	# `queue_redraw`, Control layout) and the delete queue (`queue_free`) drain, which a
+ 	# synchronous run never lets happen.
++	ZzProbe.dump(path.get_file(), {"process_frames": Engine.get_process_frames() - _zz_pf, "physics_frames": Engine.get_physics_frames() - _zz_ph})
+ 	await get_tree().process_frame
+ 	await get_tree().physics_frame
+ 	for leak in SharedState.diff(shared_before, SharedState.snapshot(self)):
+diff --git a/tests/tutorial_walk_rig.gd b/tests/tutorial_walk_rig.gd
+index eba173d5d..37952c34a 100644
+--- a/tests/tutorial_walk_rig.gd
++++ b/tests/tutorial_walk_rig.gd
+@@ -63,6 +63,14 @@ static func seeds() -> Array[int]:
+ ## sidewalk on lesson (2)'s street, in px from the middle toward lesson (3)'s street (`placed_aside()`).
+ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
+ 		speed := Tuning.WALK_SPEED, watching := Callable(), aside := 0.0) -> Array[Dictionary]:
++	var _key: String = str(seed_value) + ":" + str(speed) + ":" + str(aside)
++	var _tok := ZzProbe.begin()
++	var _res := _zz_orig_walk(t, seed_value, ahead, speed, watching, aside)
++	ZzProbe.end("tut_walk", _key, _tok)
++	return _res
++
++static func _zz_orig_walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
++		speed := Tuning.WALK_SPEED, watching := Callable(), aside := 0.0) -> Array[Dictionary]:
+ 	var met: Array[Dictionary] = []
+ 	var run := RunCity.started_run(RUN_SEED)
+ 	var city: City = RunCity.new_city(CITY_SCENE)

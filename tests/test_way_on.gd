@@ -10,8 +10,6 @@ extends RefCounted
 ## functions of the map the legs are asked against, and a fake of either would only restate the
 ## lattice the test draws. The day's rule is a function the test hands in.
 
-## Three boxes along each axis: two periods of the lattice and a street's width.
-const SIZE := 2 * Tuning.BLOCK_SIZE + 3 * Tuning.STREET_WIDTH
 const TILE := Tuning.TILE_SIZE
 
 var _patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
@@ -28,12 +26,16 @@ func run(t: TestRunner) -> void:
 	_test_what_a_car_may_drive(t)
 	_test_a_car_drives_round_a_body_in_its_lane(t)
 	_test_a_row_on_foot_walks_straight_on(t)
+	_test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t)
+	_test_a_car_drives_to_the_far_edge_of_the_street_it_crosses(t)
+	_test_the_box_ahead_of_a_car_is_of_the_streets_that_cross_its_own(t)
+	_test_the_turn_away_from_her_is_measured_from_the_boxs_own_middle(t)
 	_test_a_sweep_answers_every_ask_as_the_ask_alone(t)
 	_test_a_sweep_keeps_one_row_from_another(t)
 
 ## The three by three lattice, its streets laid with no main road and no precinct.
 static func _lattice() -> CityMap:
-	var map := CityMap.new(Vector2i(SIZE, SIZE))
+	var map := CityMap.new(Lattices.game(), Lattices.map_of(Vector2i(2, 2)))
 	map.index_posts()
 	StreetLayout.lay(map)
 	return map
@@ -42,21 +44,30 @@ static func _lattice() -> CityMap:
 static func _way_on(map: CityMap) -> WayOn:
 	return WayOn.new(map, Navigator.new(map), ThroughRoads.over(map, Mover.vehicle()))
 
+## `boxes` by `boxes` junction boxes of streets seven tiles wide up the screen and six across it, laid as the
+## game's are.
+static func _seven_up_six_across(boxes := 3) -> CityMap:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := CityMap.new(lattice, lattice.box_rect(Vector2i.ONE * (boxes - 1)).end)
+	map.index_posts()
+	StreetLayout.lay(map)
+	return map
+
 ## The centre of the lane of corridor `index` that drives `direction` (a unit along one axis).
 static func _lane(index: int, direction: Vector2i) -> float:
-	var vertical := direction.y != 0
-	return CrowdLanes.lane_centre(index, CrowdLanes.road_lane(vertical,
-			float(direction.y if vertical else direction.x)))
+	return _lane_of(Lattices.game(), index, direction)
+
+## The same on `lattice`.
+static func _lane_of(lattice: StreetLattice, index: int, direction: Vector2i) -> float:
+	var street := lattice.streets(direction.y != 0)
+	return CrowdLanes.lane_centre(street, index, CrowdLanes.road_lane(street, float(direction.x + direction.y)))
 
 ## Closes both lanes of the stretch leaving `box` `toward`, a tile into it.
 static func _close(map: CityMap, box: Vector2i, toward: Vector2i) -> void:
-	var period := CityMap.period()
 	var closed := map.closed_tile_set().duplicate()
-	for lane: int in CrowdLanes.ROAD_OFFSETS:
-		if toward.y != 0:
-			closed[Vector2i(box.x * period + lane, box.y * period + Tuning.STREET_WIDTH + 2)] = true
-		else:
-			closed[Vector2i(box.x * period + Tuning.STREET_WIDTH + 2, box.y * period + lane)] = true
+	var stretch := map.lattice().street_rect(box, toward.x != 0)
+	for lane: int in map.lattice().streets(toward.y != 0).road_lanes():
+		closed[stretch.position + (Vector2i(lane, 2) if toward.y != 0 else Vector2i(2, lane))] = true
 	map.close_streets([FakeClosure.over_set(closed)] as Array[RoadClosure])
 
 ## Whether every point of `leg`, every half tile, stands on carriageway.
@@ -294,6 +305,88 @@ func _test_a_row_on_foot_walks_straight_on(t: TestRunner) -> void:
 	t.check(short.size() == 2 and short[1].y < 12.0 * TILE and short[1].y - at.y >= 2.0 * TILE,
 			"a body on its way stops it short: %s" % short)
 
+## **A leg on foot takes the streets that cross the one it walks**: with streets seven tiles wide up the
+## screen and six across it, a walker going down passes a block and a street of six, and one going across
+## a block and a street of seven.
+func _test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t: TestRunner) -> void:
+	var map := _seven_up_six_across()
+	var lattice := map.lattice()
+	var way_on := _way_on(map)
+	var down := Vector2(lattice.up().start_of(1) + 0.5, 7.5) * TILE
+	var leg := way_on.next_leg(_walker, down, Vector2.DOWN, Vector2.INF)
+	t.check(leg.size() == 2 and is_equal_approx(leg[1].y - down.y, 14.0 * TILE),
+			"down the screen, fourteen tiles: %s" % leg)
+	var along := Vector2(8.5, lattice.across().start_of(1) + 0.5) * TILE
+	leg = way_on.next_leg(_walker, along, Vector2.RIGHT, Vector2.INF)
+	t.check(leg.size() == 2 and is_equal_approx(leg[1].x - along.x, 15.0 * TILE),
+			"across it, fifteen: %s" % leg)
+
+## **A car's leg ends at the far edge of the street it crosses, and a turn's at the far edge of the one it
+## leaves**: with streets seven tiles wide up the screen and six across it, straight on and round the corner, each
+## of the four ways a car drives, it leaves the box where that box ends on the side it goes out by.
+func _test_a_car_drives_to_the_far_edge_of_the_street_it_crosses(t: TestRunner) -> void:
+	var map := _seven_up_six_across()
+	var lattice := map.lattice()
+	var way_on := _way_on(map)
+	var box := map.tile_rect_to_world(lattice.box_rect(Vector2i.ONE))
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var lane := _lane_of(lattice, 1, way)
+		var short := 3.0 * TILE
+		var at := Vector2(lane, box.position.y - short if way.y > 0 else box.end.y + short) if way.y != 0 \
+				else Vector2(box.position.x - short if way.x > 0 else box.end.x + short, lane)
+		for out: Vector2i in [way, Vector2i(way.y, way.x), Vector2i(-way.y, -way.x)]:
+			var leg := way_on.leg_out_by(_patrol, at, Vector2(way), Vector2(out), Vector2.INF)
+			var out_lane := _lane_of(lattice, 1, out)
+			var expected := Vector2(out_lane, box.end.y if out.y > 0 else box.position.y) if out.y != 0 \
+					else Vector2(box.end.x if out.x > 0 else box.position.x, out_lane)
+			t.check(not leg.is_empty() and leg[leg.size() - 1].is_equal_approx(expected),
+					"driving %s and out by the %s it leaves the box at its edge, %s: %s" % [way, out, expected, leg])
+
+## **The box a car comes to next is one of the streets that cross its own**: on the same streets, half a tile
+## either side of each edge of the third box along, a car driving straight on leaves by the far edge of that box
+## while it is short of it and of the one after it once it is in it, whichever way it drives. The other direction's
+## boxes lie one and two tiles off these there, so a car that asked them would come to the wrong one.
+func _test_the_box_ahead_of_a_car_is_of_the_streets_that_cross_its_own(t: TestRunner) -> void:
+	var map := _seven_up_six_across(5)
+	var lattice := map.lattice()
+	var way_on := _way_on(map)
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var crossing := lattice.cross_streets(way.y != 0)
+		var lane := _lane_of(lattice, 2, way)
+		var forward := way.x + way.y > 0
+		for edge: float in [crossing.start_px(2), crossing.end_px(2)]:
+			for off: float in [-0.5 * TILE, 0.5 * TILE]:
+				var along := edge + off
+				var next := 3 if forward else 1
+				if along < crossing.start_px(2) if forward else along > crossing.end_px(2):
+					next = 2
+				var leaves := crossing.end_px(next) if forward else crossing.start_px(next)
+				var at := Vector2(lane, along) if way.y != 0 else Vector2(along, lane)
+				var expected := Vector2(lane, leaves) if way.y != 0 else Vector2(leaves, lane)
+				var leg := way_on.next_leg(_patrol, at, Vector2(way), Vector2.INF)
+				t.check(leg.size() == 2 and leg[1].is_equal_approx(expected),
+						"driving %s from %s it leaves box %d at %s: %s" % [way, at / TILE, next, expected, leg])
+
+## **The turn away from her is measured from the middle of the box it turns in**: on the same streets, the street
+## straight on closed past the third box along, with her half a tile either side of that box's middle, a car turns to
+## the side she is not on, whichever way it drives. The other direction's streets have their middles two and a half
+## tiles off this one's there, so a car that measured by them would turn toward her on one side.
+func _test_the_turn_away_from_her_is_measured_from_the_boxs_own_middle(t: TestRunner) -> void:
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var map := _seven_up_six_across(5)
+		var lattice := map.lattice()
+		_close(map, Vector2i.ONE * 2 if way.x + way.y > 0 else Vector2i.ONE * 2 + way, way.abs())
+		var way_on := _way_on(map)
+		var middle := lattice.box_middle(Vector2i.ONE * 2) * TILE
+		var lane := _lane_of(lattice, 2, way)
+		var at := Vector2(lane, middle.y - way.y * 6.0 * TILE) if way.y != 0 \
+				else Vector2(middle.x - way.x * 6.0 * TILE, lane)
+		for side: Vector2 in [Vector2(way).orthogonal(), -Vector2(way).orthogonal()]:
+			var leg := way_on.next_leg(_patrol, at, Vector2(way), middle + side * 0.5 * TILE)
+			t.check(not leg.is_empty() and (leg[leg.size() - 1] - middle).dot(side) < -TILE,
+					"driving %s with her half a tile %s of the box's middle, it turns away from her: %s"
+					% [way, side, leg])
+
 ## **A sweep (`begin_a_sweep()`) gives every answer the ask alone gives**, asked twice so the second is
 ## what the sweep remembered. On the lattice clear, with a body in a lane, a body across both lanes
 ## in the box's far half, a closed street (straight on has no through road, so the turn she is on
@@ -367,12 +460,11 @@ func _test_a_sweep_answers_every_ask_as_the_ask_alone(t: TestRunner) -> void:
 ## with her on one side, but that one has no way on: the first leg that drives from a point is not the
 ## first that goes on, which is what the look-ahead `_down_the_road()` asks one leg further for.
 func _seal_past_the_next_boxes_exits(map: CityMap) -> void:
-	var edge := int(floorf(JunctionBoxes.exit(2, false) / TILE))
 	var tiles: Array[Vector2i] = []
 	for toward: Vector2i in [Vector2i.UP, Vector2i.DOWN]:
-		tiles.append(Vector2i(int(_lane(0, toward) / TILE), edge))
+		tiles.append(Vector2i(int(_lane(0, toward) / TILE), Lattices.across().start_of(2)))
 	for toward: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
-		tiles.append(Vector2i(edge, int(_lane(0, toward) / TILE)))
+		tiles.append(Vector2i(Lattices.up().start_of(2), int(_lane(0, toward) / TILE)))
 	map.obstruct_tiles(3, tiles)
 
 ## The legs of `next_leg()` and `leg_to_leave_by()` from `at` and, from the last point of each answer,

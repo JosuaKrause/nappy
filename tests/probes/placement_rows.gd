@@ -66,7 +66,7 @@ func run(t: TestRunner) -> void:
 	t.check(true, "rows probe ran")
 
 static func _kind_of(map: CityMap, tile: Vector2i) -> String:
-	if CityMap.junction_at(tile) != Vector2i(-1, -1):
+	if Lattices.game().junction_at(tile) != Vector2i(-1, -1):
 		return "junction"
 	match map.tile_at(tile):
 		GameEnums.TileType.ALLEY:

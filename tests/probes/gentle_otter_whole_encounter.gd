@@ -55,7 +55,7 @@ func run(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("police_patrol"), Tuning.RESISTANCE_GOAL)
 	var pooled := Tally.new()
 	for seed_value: int in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 8)
 		map.repaint(state)
@@ -70,7 +70,7 @@ func run(t: TestRunner) -> void:
 				if at == Vector2.INF:
 					continue
 				her.global_position = at
-				(her.get_node("CameraTickPlace") as CameraTickPlace).hold_now()
+				(her.get_node("CameraTickPlace") as CameraTickPlace).hold_at(Stroller.view_centre_of(her))
 				var played := await _the_whole_encounter(t, city, her, hot, route)
 				var landed: float = played["landed"]
 				var kind: Tally.Kind = played["kind"]
@@ -172,7 +172,7 @@ func _patrol_routes(seed_value: int, map: CityMap) -> Array[PackedVector2Array]:
 ## within a street's width, or `Vector2.INF`.
 func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
 	var across := along.orthogonal()
-	for k in range(1, Tuning.STREET_WIDTH + 1):
+	for k in range(1, Lattices.game().widest_street() + 1):
 		for side: float in [1.0, -1.0]:
 			var point := at + across * side * float(k) * Tuning.TILE_SIZE
 			if map.in_bounds(map.world_to_tile(point)) \

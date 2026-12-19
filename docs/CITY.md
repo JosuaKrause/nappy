@@ -19,11 +19,22 @@ day_index + run_seed ──▶ EventScheduler ──▶ this day's event set
 The city is a grid of **blocks** separated by **streets**.
 
 - `BLOCK_SIZE` = 8 × 8 tiles of block interior
-- `STREET_WIDTH` = 6 tiles: sidewalk (2) | road (2) | sidewalk (2)
+- A street is 6 tiles: sidewalk (2, `SIDEWALK_WIDTH`) | road (2) | sidewalk (2). The road's width is a
+  number per direction, `ROAD_TILES_ACROSS` for a street running across the screen and
+  `ROAD_TILES_UP` for one running up it
 - `CITY_BLOCKS` = 11 × 11 blocks
 - Total: 160 × 160 tiles, or 5120 px square at a 32 px tile
 - Plus a border of land **outside** the map, painted for as far as any view asks — water, forest or mountainside depending on the
   side — which is art rather than ground. See "The edge of the world"
+
+**One object owns that arithmetic**: `StreetLattice` is built from those four numbers, and everything
+that asks where a street starts, how wide it is, what a tile is across it or where a block or a
+junction's box lies asks the lattice it is handed (`CityMap.lattice()` for whoever has a map). It
+hands out a `StreetSection` for each direction, the cut across one street, so a reader names the
+street it means: `up()` for the streets running up the screen, `across()` for the ones running across
+it, `cross_streets()` for the ones that cross a street. A number that has to hold on any street takes
+the street that binds, the widest for a lead or a look-ahead and the narrowest for a bound a reach
+stays under. `tools/check_lattice_readers.py` fails one of the four read anywhere else.
 
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes
 in it — see "The home" below. Everything downstream is stated over `CITY_BLOCKS` rather than over a
@@ -401,9 +412,9 @@ learns each unit's draw as it is drawn (`DayReach`). **Every place it fixes for 
 asked one question wherever a contact is stood or moved, by where the place stands**
 (`ResistanceDirector._she_can_be_sent_to()`, `WayConfirmation`). A place inside the ground already
 drawn round her stands as it is: her own paths reach it without coming within
-`WayConfirmation.CLEAR` of an undrawn unit. That ground is the stream radius the walk keeps drawn
+`WayConfirmation._clear_by()` of an undrawn unit. That ground is the stream radius the walk keeps drawn
 round her, and, where she reads a mark, what a task looked for near her draws first, as far as it
-is looked for and `Tuning.EVENT_DRAW_AHEAD` beyond. A place beyond that ground has a way from home
+is looked for and `UnitDraw.draw_ahead()` beyond. A place beyond that ground has a way from home
 confirmed, the units along the way and round the place drawn first, so nothing drawn later can
 shut the way or stand on the place. A place that is refused is no place: a search takes its next,
 a move is not made, and a step left with none has nowhere to go that day. Day 8's burnt building
@@ -451,7 +462,7 @@ So the competition is settled somewhere else. The middle block is claimed before
 assigned, and **calm ground is kept a clearance of blocks away from it**
 (`CityGenerator._too_near_the_home`) — so the distance guarantee holds where the home *is*, rather
 than deciding where it goes. The clearance is derived from `MIN_HOME_TO_PARK_TILES` rather than
-authored beside it: a block `d` away starts `d × period()` tiles out, of which `BLOCK_SIZE` is the
+authored beside it: a block `d` away starts `d × period()` tiles out, of which a block is the
 home's own lot, so the clearance is the smallest `d` clearing the guarantee. It is a floor, not the
 guarantee — walking is not straight-line — and `CityGenerator.validation_problems()` still checks
 the real thing.
@@ -472,7 +483,7 @@ rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
 rects on every seed.** The notch is centred on the south edge of a fixed-size lot
-(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`Tuning.BLOCK_SIZE`) never rolls, so
+(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
 these three buildings as a result: a fixed wall/roof colour and window pattern
@@ -1246,6 +1257,24 @@ enter again) is neither a start nor a step. The lattice count (`StreetNetwork.ro
 route at either junction of a street the area opens onto already, which is the same sentence at the
 level of junctions.
 
+### A route's cell is one band of the lattice
+
+**The day's route tree, the escape's two chains and the floods of `ReachabilityGrid` walk cells, and a cell is one band of
+the street lattice each way** (`RouteCells`, which a map makes from its `StreetLattice` and hands out as
+`CityMap.route_cells()`): a whole sidewalk, a whole road, or two tiles of a block. On the game's
+streets every cell is two tiles square. A street with a road of three tiles has that road in one
+cell, three wide between its sidewalks of two, and a block with an odd side has one cell of three at
+its far end.
+
+Two things the search rests on follow from it, whatever the widths of the two directions' streets:
+**no cell straddles a sidewalk and a road, or a street and a block**, so a cell answers for every one
+of its tiles which street it is on, though not whether each can be walked; and **a junction's box is three by three cells**. An alley is as
+wide as a cell of a block and its offset is rolled in cells, so it is one cell wide too.
+
+`ReachabilityGrid` is the tiles contracted into those cells: one node for each group of a cell's
+walkable tiles that hang together side by side. Open tiles of one cell with a wall between them, or that
+touch only at a corner, are two nodes, and a route never steps from one to the other inside the cell.
+
 ### The graph the corridor grows on is smaller than the city
 
 **The corridor is grown on `ReachabilityGrid` cells, and a cell knows nothing about kerbs.** Left to
@@ -1267,9 +1296,8 @@ without them, and put back only for one that has none:
   excepted, so no route crosses a park she can still use or walks beside one on its way somewhere
   else. A branch, the trunk or the spur with no way without them is grown again with them in (below).
 
-**A junction box is kept whole**, all nine cells of it, and is out of none of the three. The box is
-six tiles square and both the street width and the lattice period are even, so it is exactly three by
-three cells and no cell is half in it; keeping only the crosswalk cells would refuse the corner cells a
+**A junction box is kept whole**, all nine cells of it, and is out of none of the three. No cell is
+half in it, a box being three by three cells; keeping only the crosswalk cells would refuse the corner cells a
 route turning at that junction has to pass through.
 
 **A probe to a park has the park's own cells out of its graph too**: its ground, its edge and
@@ -1407,7 +1435,7 @@ scars; the loudspeaker masts stay exempt (inbox #684 in coral-lark), the region 
 (a door costs by design), and the seals and the region wall's bodies are stood before any row is judged, so they are
 part of what a row is judged among. `EventDef.validate()` holds the catalogue to the far column's distance: a
 row that comes down a sidewalk toward her on foot, slower than she walks, has a line reach under the distance
-from a sidewalk's curb edge to the far column (`EventDef.WAY_ACROSS_REACH_BOUND`).
+from a sidewalk's curb edge to the far column (`EventDef.is_heard_at_the_far_column()`).
 
 ### Nothing takes the sidewalk a route is walked along
 
@@ -1510,7 +1538,7 @@ the day placed none close by, is not judged by the day's rules, so neither loses
 
 **The closing roadblock is refused on her routes' streets by the same rule.** `closing_roadblock`
 stands on the middle of its street (`EventDef.stands_mid_street()`,
-`CityMap.street_middle_beside()`) with a band reaching 96px either way, all 192px of the street
+`StreetLattice.street_middle_beside()`) with a band reaching 96px either way, all 192px of the street
 ("close the street fully", PLAYTEST-135 7), so read at its middle (`BodyStance.of_plan()`) it closes
 both sidewalks and the rule refuses it on any street of her routes where a sidewalk could be kept;
 the route rules refuse it where it would cut a route. So the bags of her routes' streets hold no
@@ -1647,7 +1675,7 @@ one. What siting it from her walk changes is *when* the tile is chosen, never wh
   crosses, a chokepoint *would* break the tree's two-ways-in guarantee. It is a bundle, and the
   design keeps at least two distinct paths standing by construction — which is the same thing the
   guarantee is protecting. Its **formulation**: *distinct* means **sharing no cell**
-  (`ReachabilityGrid.CELL`, two tiles square, the grain `RouteTree` grows on), and corridors that run
+  (`RouteCells`, the grain `RouteTree` grows on), and corridors that run
   together and then separate share plenty of street even so. The guarantee to keep is *"the calm is
   reachable and no single closure decides the day"*; cell-disjointness is one way to get it and is
   stricter than the design needs.
@@ -2233,7 +2261,7 @@ and whose body reaches its carriageway. The escape is exempt: it seals the main 
 **A door stands the same three-body geometry a wall would, passable instead of held.** A street
 door gets a `checkpoint_hut` on each pavement lane and a `checkpoint_gate` over the road between
 them, at the wall's own three positions (`SealPlanner.positions_across` at `Tuning.TILE_SIZE`,
-which comes out at three across `STREET_WIDTH`), except on the main road, where all three stand
+which comes out at three across a street), except on the main road, where all three stand
 `RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles further in (`RegionPlanner.door_positions()`); an alley door gets a single `checkpoint_post` at
 each of its two mouths. `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies` build them
 alongside the wall's own bodies, among the region plan's door plans (`RegionPlan.door_plans()`). The toll is paid at a gatehouse or a post —
@@ -2951,6 +2979,19 @@ Top-down camera with a fake vertical extrusion:
     still free and then the rest of its step in the shuffle's order. Nothing looks at where a task
     is, so the walls show a count and never a list (PLAYTEST-02 14). The list comes from the seed
     and the count from the run, so nothing is saved.
+  - **Wall places**: the places of the list whose position `i` has `i + i / 4` (whole division) even
+    (0, 2, 5, 7, 8, 10, 13, 15, ...: two of each task's four, 16 cells of 32) are wall places: the
+    dawn's pasting never hangs the *first* sheet on one, from the first poster day and for every
+    player, so it tells nothing about the tasks. At least half of the tags are seen on bare wall;
+    the other places stand on bare wall until a dawn or a crew pastes a sheet there, and by the last
+    days the dawn has pasted nearly every one. The rule is not "the even positions", which would give
+    the wall places two of the four color pairs and the other places the other two, so the paint's
+    color would say which lies on wall: here every pair and every sign comes up on both kinds. A
+    sheet that already hangs on a wall place is pasted over like any other, a poster crew pastes a
+    wall place like any cell, and from then on it is an ordinary cell (`Graffiti.keeps_bare()`,
+    `PosterWalls._paste_one()`'s `may_hang_the_first`). The dawn still takes the same rolls for a
+    kept cell, so no other cell's sheet moves. The list is known to the walls before their first
+    pasting, since it decides where the dawn hangs no first sheet as well as where the tags stand.
   - **The look** of the place at position `i` is sign `(i + s) % 3` and pair `(i + p) % 4`, `s` and
     `p` drawn from the same stream, so twelve places in a row are twelve looks; each is shifted a
     whole number of pixels, up to six, along its wall. A tag never moves and never changes its look.
@@ -2976,7 +3017,7 @@ Top-down camera with a fake vertical extrusion:
   Every street outside every run is bare. **Rare on purpose, and the reason is the
   events rather than the look**: a tree standing beside a van or a yeller is a second silhouette
   to read past, and a street full of them is a street where an obstacle is hard to spot.
-- **Inside a run, pits sit at `StreetTrees.STREET_TREE_PIT_SPACING` — two lot-lengths — on each kerb**,
+- **Inside a run, pits sit two lot-lengths apart — a lot-length is a block and the street the run crosses past it — on each kerb**,
   measured along the whole run rather than street by street, so a four-block run carries about two
   pits a side rather than two per street. **And two runs on the same kerb line keep the same floor
   between them**: `StreetTrees.runs()` refuses a candidate run closer to an already accepted run on

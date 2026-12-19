@@ -25,7 +25,7 @@ func _test_a_dark_junction_is_negotiated(t: TestRunner) -> void:
 	for i in 24:
 		if not signals.green_for(junction, true):
 			reds += 1
-		signals.advance(Tuning.signal_cycle_seconds() / 24.0)
+		signals.advance(Tuning.signal_cycle_seconds(Lattices.across().period_px()) / 24.0)
 	t.check(reds > 0, "a lit spine junction holds its own traffic for part of the cycle (%d/24)"
 			% reds)
 	t.check(signals.is_signalled(junction), "and its lights decide it")
@@ -44,7 +44,7 @@ func _test_amber_is_a_clearance_period(t: TestRunner) -> void:
 	var signals := TrafficSignals.new(map)
 	var junction := Vector2i(map.main_road_corridor(), 3)
 	var step := 0.05
-	var cycle := Tuning.signal_cycle_seconds()
+	var cycle := Tuning.signal_cycle_seconds(Lattices.across().period_px())
 	# Time of the last green of each arm (index 0 the main arm, 1 the side street's), -INF before.
 	var last_green: Array[float] = [-INF, -INF]
 	var both_green := 0

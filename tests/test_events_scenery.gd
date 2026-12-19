@@ -314,7 +314,7 @@ func _test_a_crouching_event_holds_still_until_it_bolts(t: TestRunner) -> void:
 			"and it bolts at its full speed from where it was crouched", 20.0)
 
 	# The duration has to outlast the crossing, or it expires in the middle of the road.
-	var crossing := float(EventDirector.CROSSING_REACH_TILES * Tuning.TILE_SIZE) * 2.0
+	var crossing := Lattices.game().widest_street_px() * 2.0
 	t.check(def.lasts_for() >= crossing / def.speed(),
 			"it lives long enough (%.2fs) to cross the whole street (%.2fs)"
 			% [def.lasts_for(), crossing / def.speed()])

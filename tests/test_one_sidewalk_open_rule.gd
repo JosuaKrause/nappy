@@ -152,8 +152,8 @@ func _test_a_closing_roadblock_stands_only_off_her_routes(t: TestRunner) -> void
 	t.check(asked > 0, "there were rows that stand mid street to ask (%d)" % asked)
 	var beside := _map.street_network().by_key(BESIDE)
 	var rect := beside.tile_rect()
-	var lane := rect.position + (Vector2i(3, Tuning.SIDEWALK_WIDTH) if beside.horizontal
-			else Vector2i(Tuning.SIDEWALK_WIDTH, 3))
+	var lane := rect.position + (Vector2i(3, Lattices.game().sidewalk()) if beside.horizontal
+			else Vector2i(Lattices.game().sidewalk(), 3))
 	var off := _standing("closing_roadblock", lane)
 	t.check(rule.allows(off, lane, NONE, NONE),
 			"a closing roadblock on a street beside her routes stands: that street keeps no sidewalk")

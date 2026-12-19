@@ -88,7 +88,7 @@ var _written: Dictionary = {}
 ## (`RecipeCityBuilder.build()`), or its errors.
 static func load_recipe(rows: EventCatalogue, path: String,
 		args: PackedStringArray) -> Dictionary:
-	var loaded := SceneRecipe.load_file(path, "--recipe-draft" in args)
+	var loaded := SceneRecipe.load_file(path, rows.lattice(), "--recipe-draft" in args)
 	var load_errors: Array = loaded.errors
 	if not load_errors.is_empty():
 		return loaded
@@ -176,9 +176,9 @@ static func _validate_runtime(rows: EventCatalogue, recipe: Dictionary) -> Array
 	elif progression.has("escape_part"):
 		errors.append("setup.progression.escape_part requires kind escape")
 	_number(setup.get("signal_time", 0), "setup.signal_time", 0, 86400, errors)
-	# No map is built yet, so the keys are checked against a lattice of their own: the same streets
+	# No map is built yet, so the keys are checked against a network of their own: the same streets
 	# every city's map holds (`CityMap.street_network()`).
-	var lattice := StreetNetwork.new()
+	var network := StreetNetwork.new(rows.lattice())
 	var structure_streets := {}
 	for collection: String in ["seals", "gates", "barriers"]:
 		if not setup.get(collection, []) is Array:
@@ -198,7 +198,7 @@ static func _validate_runtime(rows: EventCatalogue, recipe: Dictionary) -> Array
 				errors.append("setup.%s requires segment [x,y,axis]" % collection)
 				continue
 			var key := Vector3i(int(entry.segment[0]), int(entry.segment[1]), int(entry.segment[2]))
-			if not lattice.by_key(key) or seen.has(key):
+			if not network.by_key(key) or seen.has(key):
 				errors.append("setup.%s has an unknown or duplicate street" % collection)
 			seen[key] = true
 			if structure_streets.has(key):

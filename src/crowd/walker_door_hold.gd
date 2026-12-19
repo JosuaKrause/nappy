@@ -39,13 +39,27 @@ var queue: Array[Node2D] = []
 ## huts one each rather than both belonging to everybody, and leaves the boom to the cars.
 const LANE_TOLERANCE := 32.0
 
+var _lattice: StreetLattice
+var _seen_from: float
+
+## Handed how the city's streets are laid out, which says whether the hut stands in one
+## (`in_front_of()`) and how far off it is seen (`seen_from()`).
+func _init(lattice: StreetLattice) -> void:
+	_lattice = lattice
+	_seen_from = LaneMover.lookahead(lattice)
+
+## How far off a body walking toward the hut sees it, in px: the crowd's own look-ahead
+## (`LaneMover.lookahead()`).
+func seen_from() -> float:
+	return _seen_from
+
 ## **How far ahead of `place` this hut stands as the hut in front of a body walking along `forward`**,
 ## or `INF` where it is not in front: behind it, past `reach`, further than `LANE_TOLERANCE` off its
 ## line, or not in a corridor. `vertical` says the body travels north or south, so which coordinate
 ## is across its line. **The one place the question is answered**, for a crowd walker and for an event
 ## figure that queues as a walker does.
 ##
-## **The hut has to stand in a corridor** (`CityMap.corridor_offset()` of the tile across the body's
+## **The hut has to stand in a corridor** (`StreetSection.offset_at()` of the tile across the body's
 ## line). An alley door's guards stand at the alley's two mouths, inside the block rather than on the
 ## street, a tile past the corridor's own edge, which is also about a tile from the nearest sidewalk
 ## lane: without this test a guard at an alley mouth stops the people walking past it on the street
@@ -58,7 +72,7 @@ func in_front_of(place: Vector2, forward: Vector2, vertical: bool, reach: float)
 	if (offset - forward * along).length() > LANE_TOLERANCE:
 		return INF
 	var across := position.x if vertical else position.y
-	if CityMap.corridor_offset(floori(across / float(Tuning.TILE_SIZE))) < 0:
+	if _lattice.streets(vertical).offset_at(floori(across / float(Tuning.TILE_SIZE))) < 0:
 		return INF
 	return along
 

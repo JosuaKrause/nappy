@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_a_siting_over_a_fixed_view(t)
 
 static func _yard(size := Vector2i(60, 40)) -> CityMap:
-	var map := CityMap.new(size)
+	var map := CityMap.new(Lattices.game(), size)
 	map.fill_rect(Rect2i(Vector2i.ZERO, size), GameEnums.TileType.SIDEWALK)
 	return map
 

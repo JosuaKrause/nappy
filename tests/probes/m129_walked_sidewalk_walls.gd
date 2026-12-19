@@ -180,7 +180,7 @@ func _measure() -> void:
 
 	for i in SEEDS:
 		var seed_used := BASE_SEED + i * 97
-		var map := CityGenerator.generate(seed_used)
+		var map := CityGenerator.generate(seed_used, Lattices.game())
 		for day in DAYS:
 			var act: int = Tuning.act_for_day(day)
 			var tree := _plan_the_day(map, day)
@@ -389,7 +389,7 @@ func _stands_on_a_route_streets_far_sidewalk(map: CityMap, corridor: Corridor,
 	var segment := map.street_network().segment_containing(tile)
 	if not segment or corridor.depth(segment.tile_rect().position) != 0:
 		return false
-	for band: Rect2i in Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal):
+	for band: Rect2i in Lattices.game().sidewalk_bands(segment.tile_rect(), segment.horizontal):
 		if not band.has_point(tile):
 			continue
 		# A band is walked when the corridor keeps it among its walked sidewalks.

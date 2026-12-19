@@ -51,7 +51,7 @@ func _walk(t: TestRunner, seed_value: int) -> Dictionary:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	RunCity.build(city, run, map)
 	var walks := TutorialWalks.on(city.map())
 	var first := walks.route_for(DaySpec.TutorialWalk.FIRST)

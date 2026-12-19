@@ -168,7 +168,7 @@ const _SPREAD_LOOKS: Array[EventDef.Look] = [
 ]
 
 func _test_every_spread_row_still_fills_the_pavement_it_blocked(t: TestRunner) -> void:
-	var half_band := Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE * 0.5
+	var half_band := Lattices.game().sidewalk() * Tuning.TILE_SIZE * 0.5
 	var checked := 0
 	for def in CatalogueRows.every():
 		if not _SPREAD_LOOKS.has(def.picture()):
@@ -224,7 +224,7 @@ func _along_axis(segment: StreetNetwork.Segment) -> Vector2:
 	return Vector2.RIGHT if segment.horizontal else Vector2.DOWN
 
 func _test_a_hard_seal_capsule_spans_the_street_not_the_kerb(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_HARD_SEAL_SEED)
+	var map := CityGenerator.generate(_HARD_SEAL_SEED, Lattices.game())
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
 	var def := Shipped.rows().by_id("barricade")

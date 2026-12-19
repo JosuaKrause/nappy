@@ -47,7 +47,7 @@ func _stand_a_body(map: CityMap, corridor: int, lanes: Array, from: int, to: int
 	var tiles: Array[Vector2i] = []
 	for lane: int in lanes:
 		for along in range(from, to + 1):
-			tiles.append(Vector2i(corridor * CityMap.period() + lane, along))
+			tiles.append(Vector2i(corridor * Lattices.up().period() + lane, along))
 	map.obstruct_tiles(1, tiles)
 
 ## A body of `kind` the crowd accepts somewhere on this city's ordinary streets, whatever a day has
@@ -56,9 +56,9 @@ func _stand_a_body(map: CityMap, corridor: int, lanes: Array, from: int, to: int
 func any_agent(crowd: Crowd, map: CityMap, kind: CrowdAgent.Kind, seed_value := 1) -> CrowdAgent:
 	for corridor in range(1, CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x) - 1):
 		for tile in range(8, map.size_in_tiles().y - 8, 3):
-			var lane := CrowdLanes.road_lane(true, 1.0) if kind == CrowdAgent.Kind.CAR else 0
-			var centre := CrowdLanes.lane_centre(corridor, lane) if kind == CrowdAgent.Kind.CAR \
-					else CrowdLanes.walker_lane_centre(corridor, lane, CrowdLanes.SIDEWALK_OFFSETS)
+			var lane := CrowdLanes.road_lane(Lattices.up(), 1.0) if kind == CrowdAgent.Kind.CAR else 0
+			var centre := CrowdLanes.lane_centre(Lattices.up(), corridor, lane) if kind == CrowdAgent.Kind.CAR \
+					else CrowdLanes.walker_lane_centre(Lattices.up(), corridor, lane, Lattices.up().sidewalk_lanes())
 			var placed := crowd.add_recipe_actor("any-%d" % crowd.agent_count(), kind,
 					Vector2(centre, float(tile) * Tuning.TILE_SIZE), Vector2.DOWN,
 					60.0 if kind == CrowdAgent.Kind.WALKER else 130.0, seed_value)
@@ -80,7 +80,7 @@ func seed_for_door_answer(answer: WalkerStrategy.DoorAnswer) -> int:
 ## heading is straight down the street and it is standing in that corridor.
 func still_driving_down(car: CrowdAgent, corridor: int) -> bool:
 	return car.heading().is_equal_approx(Vector2.DOWN) \
-			and CrowdLanes.corridor_at(car.position.x) == corridor
+			and CrowdLanes.corridor_at(Lattices.up(), car.position.x) == corridor
 
 ## Walks the crowd for `seconds` with the field pinned on `at`, and reports what happened to
 ## `watched`: whether anybody was ever standing on a body's own tile, whether it ever stepped round
@@ -114,18 +114,18 @@ func _walk(crowd: Crowd, map: CityMap, watched: CrowdAgent, at: Vector2,
 ## Whether any along tile in `[from, to)` is inside a junction band.
 func _a_junction_below(from: int, to: int) -> bool:
 	for along in range(from, to):
-		if CityMap.corridor_offset(along) >= 0:
+		if Lattices.across().offset_at(along) >= 0:
 			return true
 	return false
 
 ## The cross-axis span of one footway of a vertical corridor, in world px — the ground a walker on
 ## that pavement stands on, kerb to frontage.
 func _footway_span(corridor: int, near: bool) -> Vector2:
-	var first: int = CrowdLanes.SIDEWALK_OFFSETS[0 if near else 2]
-	var last: int = CrowdLanes.SIDEWALK_OFFSETS[1 if near else 3]
+	var first: int = Lattices.up().sidewalk_lanes()[0 if near else 2]
+	var last: int = Lattices.up().sidewalk_lanes()[1 if near else 3]
 	var half := float(Tuning.TILE_SIZE) * 0.5
-	return Vector2(CrowdLanes.lane_centre(corridor, first) - half,
-			CrowdLanes.lane_centre(corridor, last) + half)
+	return Vector2(CrowdLanes.lane_centre(Lattices.up(), corridor, first) - half,
+			CrowdLanes.lane_centre(Lattices.up(), corridor, last) + half)
 
 # ------------------------------------------------------------- one lane taken ---
 
@@ -135,7 +135,7 @@ func _footway_span(corridor: int, near: bool) -> Vector2:
 ## The whole run is inside one block's length of street, with no junction in it, so what is being
 ## asked about is the sidestep and not the random corner turn a walker rolls at every junction.
 func _test_a_walker_steps_round_a_one_lane_body(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.game().block())
 	t.check(run.x >= 0, "this city has a straight stretch of ordinary street to stand a body in")
 	if run.x < 0:
 		return
@@ -148,7 +148,7 @@ func _test_a_walker_steps_round_a_one_lane_body(t: TestRunner, crowd: Crowd, map
 
 	var walker := place_on(crowd, map, CrowdAgent.Kind.WALKER, corridor, 0,
 			float(start) * Tuning.TILE_SIZE + 4.0, 1.0)
-	var at := map.tile_to_world(Vector2i(corridor * CityMap.period() + 1, body_at))
+	var at := map.tile_to_world(Vector2i(corridor * Lattices.up().period() + 1, body_at))
 	var walked := _walk(crowd, map, walker, at, 6.0)
 
 	t.check(walked["inside"] == 0,
@@ -178,7 +178,7 @@ func _test_a_walker_steps_round_a_one_lane_body(t: TestRunner, crowd: Crowd, map
 ## between that junction and the body is the ground that used to be empty and now is not.
 func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, CityMap.period() + Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a long enough stretch for a walker to turn in")
 	if run.x < 0:
 		return
@@ -189,8 +189,8 @@ func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunne
 	# counts. Landing the body against the junction's own last row leaves that window empty and the
 	# count says nothing.
 	var body_at := -1
-	for along in range(run.y + 2, run.y + CityMap.period() + Tuning.BLOCK_SIZE - 1):
-		if CityMap.corridor_offset(along - 1) >= 0 or CityMap.corridor_offset(along - 2) >= 0:
+	for along in range(run.y + 2, run.y + Lattices.across().period() + Lattices.game().block() - 1):
+		if Lattices.across().offset_at(along - 1) >= 0 or Lattices.across().offset_at(along - 2) >= 0:
 			continue
 		if not _a_junction_below(run.y, along - 2):
 			continue
@@ -203,7 +203,7 @@ func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunne
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
 	crowd.clear()
 
-	var base := corridor * CityMap.period()
+	var base := corridor * Lattices.up().period()
 	var walker := place_on(crowd, map, CrowdAgent.Kind.WALKER, corridor, 0,
 			float(run.y) * Tuning.TILE_SIZE + 4.0, 1.0)
 	t.check(walker.lane().strategy().cannot_go_on(true, Vector2i(base + 0, body_at)),
@@ -221,7 +221,7 @@ func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunne
 	# The last junction band before the body, which is where this walker used to give the street up.
 	var last_junction := -1
 	for along in range(body_at - 1, run.y - 1, -1):
-		if CityMap.corridor_offset(along) >= 0:
+		if Lattices.across().offset_at(along) >= 0:
 			last_junction = along
 			break
 	t.check(last_junction > run.y,
@@ -262,15 +262,15 @@ func _test_a_body_across_a_footway_turns_a_walker_where_it_meets_it(t: TestRunne
 ## front of it.
 func _test_a_body_in_a_lane_turns_a_car_and_leaves_the_oncoming_lane_alone(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, CityMap.period() + Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a long enough stretch for a car to turn in")
 	if run.x < 0:
 		return
 	var corridor := run.x
-	var base := corridor * CityMap.period()
-	var body_at := run.y + CityMap.period() + 2
-	var blocked_lane: int = CrowdLanes.road_lane(true, 1.0)
-	var open_lane: int = CrowdLanes.road_lane(true, -1.0)
+	var base := corridor * Lattices.up().period()
+	var body_at := run.y + Lattices.across().period() + 2
+	var blocked_lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var open_lane: int = CrowdLanes.road_lane(Lattices.up(), -1.0)
 	_stand_a_body(map, corridor, [blocked_lane], body_at, body_at + 1)
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
 	crowd.clear()
@@ -295,7 +295,7 @@ func _test_a_body_in_a_lane_turns_a_car_and_leaves_the_oncoming_lane_alone(t: Te
 	var turned_away := not still_driving_down(blocked, corridor)
 	t.check(turned_away or walked["deepest"] < float(body_at) * Tuning.TILE_SIZE,
 			"and it turns off the street or comes to rest short of the body")
-	t.check(oncoming_started - oncoming.position.y > float(CityMap.period()) * Tuning.TILE_SIZE,
+	t.check(oncoming_started - oncoming.position.y > float(Lattices.across().period()) * Tuning.TILE_SIZE,
 			"while the oncoming lane keeps flowing past it (%.0fpx covered)"
 			% (oncoming_started - oncoming.position.y))
 	map.clear_day_obstructions()
@@ -310,16 +310,16 @@ func _test_a_body_in_a_lane_turns_a_car_and_leaves_the_oncoming_lane_alone(t: Te
 ## body leaves clear is never touched.
 func _test_a_car_a_drawn_body_lands_on_is_recycled_out_of_view(t: TestRunner, crowd: Crowd,
 		map: CityMap) -> void:
-	var run := a_straight_run(map, CityMap.period() + Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a stretch of ordinary street to land a body on")
 	if run.x < 0:
 		return
 	var corridor := run.x
-	var lane: int = CrowdLanes.road_lane(true, 1.0)
+	var lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var tile := Tuning.TILE_SIZE
 	var covered_along := run.y + 4
-	var covered: Array[Vector2i] = [Vector2i(corridor * CityMap.period() + lane, covered_along)]
-	var far_from_her := Vector2(CrowdLanes.lane_centre(corridor, lane)
+	var covered: Array[Vector2i] = [Vector2i(corridor * Lattices.up().period() + lane, covered_along)]
+	var far_from_her := Vector2(CrowdLanes.lane_centre(Lattices.up(), corridor, lane)
 			+ 2.0 * Tuning.OUT_OF_SIGHT, float(covered_along * tile))
 	var checks := {"out of her view": far_from_her, "in her view": Vector2.INF}
 	for what: String in checks:
@@ -417,14 +417,16 @@ func _walk_at_a_precinct_wall(t: TestRunner, crowd: Crowd, map: CityMap, rows: A
 		return {}
 	var vertical := span.x == 1
 	var corridor := span.y
-	var base := corridor * CityMap.period()
+	var street := Lattices.game().streets(vertical)
+	var cross := Lattices.game().cross_streets(vertical)
+	var base := street.start_of(corridor)
 	# A wall mid-block, with five tiles of plain street (no junction band) short of it to walk.
 	var wall := -1
-	for along in range(span.z * CityMap.period() + 12, (span.w + 1) * CityMap.period()):
+	for along in range(cross.start_of(span.z) + 12, cross.start_of(span.w + 1)):
 		var clear := true
 		for i in range(1, 6):
 			var tile := Vector2i(base + 2, along - i) if vertical else Vector2i(along - i, base + 2)
-			if CityMap.corridor_offset(along - i) >= 0 or not map.is_street(tile):
+			if cross.offset_at(along - i) >= 0 or not map.is_street(tile):
 				clear = false
 				break
 		if clear:
@@ -433,7 +435,7 @@ func _walk_at_a_precinct_wall(t: TestRunner, crowd: Crowd, map: CityMap, rows: A
 	t.check(wall > 0, "the precinct has five tiles of plain street to walk at a wall")
 	if wall < 0:
 		return {}
-	var lanes: Array[int] = CrowdLanes.PRECINCT_OFFSETS
+	var lanes: Array[int] = street.every_lane()
 	var taken: Array[Vector2i] = []
 	for i in rows.size():
 		for lane: int in rows[i]:
@@ -499,11 +501,11 @@ func _walk_at_a_precinct_wall(t: TestRunner, crowd: Crowd, map: CityMap, rows: A
 ## because the point is that the two agree: a list would pass while both drifted together. Three
 ## rows of different shapes, so a point body and a band body are both covered.
 func _test_a_one_piece_row_records_exactly_the_tiles_its_shape_covers(t: TestRunner, map: CityMap) -> void:
-	var run := a_straight_run(map, Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.game().block())
 	t.check(run.x >= 0, "this city has a straight stretch to site a body on")
 	if run.x < 0:
 		return
-	var at := map.tile_to_world(Vector2i(run.x * CityMap.period() + 1, run.y + 3))
+	var at := map.tile_to_world(Vector2i(run.x * Lattices.up().period() + 1, run.y + 3))
 	var checked := 0
 	for id: String in ["cafe_tables", "construction", "delivery_van"]:
 		var def := Shipped.rows().by_id(id)
@@ -539,16 +541,16 @@ func _test_a_one_piece_row_records_exactly_the_tiles_its_shape_covers(t: TestRun
 ## because the whole street is shut to the crowd already. So this asks the rasterising — the half
 ## M118 changed — on ground where the answer is not thrown away.
 func _test_a_crash_records_its_cars_and_not_the_pavements_beside_them(t: TestRunner, map: CityMap) -> void:
-	var run := a_straight_run(map, Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.game().block())
 	if run.x < 0:
 		return
 	var def := SealPlanner.sealed_variant(Shipped.rows().by_id("car_accident"), true)
 	t.check(def.body().pieces().size() == 2, "a crash is two cars (%d pieces)" % def.body().pieces().size())
-	var base := run.x * CityMap.period()
+	var base := run.x * Lattices.up().period()
 	var along := run.y + 3
 	# The middle of the carriageway, which is where `SealPlanner._hard_positions` stands the one
 	# copy a 96px reach takes to span a 6-tile street.
-	var at := Vector2(float(base) * Tuning.TILE_SIZE + float(Tuning.STREET_WIDTH) * 16.0,
+	var at := Vector2(float(base) * Tuning.TILE_SIZE + float(Lattices.up().width()) * 16.0,
 			(float(along) + 0.5) * Tuning.TILE_SIZE)
 	var axis := BodyStance.of(map, def, at, Vector2.RIGHT).pieces()[0].axis()
 	var whole_band := def.ground_shape().tiles_under(at, axis)
@@ -564,7 +566,7 @@ func _test_a_crash_records_its_cars_and_not_the_pavements_beside_them(t: TestRun
 	t.check(left_out > 0, "and the ground between and beside them is open (%d tiles)" % left_out)
 	# The pavements the picture shows an onlooker standing on, never the cars: the outermost lane of
 	# each footway, which is as far from the carriageway's middle as this street gets.
-	for offset: int in [CrowdLanes.SIDEWALK_OFFSETS[0], CrowdLanes.SIDEWALK_OFFSETS[3]]:
+	for offset: int in [Lattices.up().sidewalk_lanes()[0], Lattices.up().sidewalk_lanes()[3]]:
 		var pavement := Vector2i(base + offset, along)
 		t.check(not cars.has(pavement),
 				"the pavement at offset %d beside the crash carries no body" % offset)
@@ -582,33 +584,33 @@ func _test_a_crash_records_its_cars_and_not_the_pavements_beside_them(t: TestRun
 ## themselves; what this test is about is the half a walker reads, and the hold has nothing to say
 ## to a walker.
 func _test_a_walker_passes_a_crash_on_its_pavement(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.game().block())
 	t.check(run.x >= 0, "this city has a straight stretch to stand a crash in")
 	if run.x < 0:
 		return
 	var corridor := run.x
-	var base := corridor * CityMap.period()
+	var base := corridor * Lattices.up().period()
 	var body_at := run.y + 5
 	var def := SealPlanner.sealed_variant(Shipped.rows().by_id("car_accident"), true)
 	var covered := _stand_a_row(map, def,
-			Vector2(float(base) * Tuning.TILE_SIZE + float(Tuning.STREET_WIDTH) * 16.0,
+			Vector2(float(base) * Tuning.TILE_SIZE + float(Lattices.up().width()) * 16.0,
 			(float(body_at) + 0.5) * Tuning.TILE_SIZE))
 	var offsets := _offsets_of(covered, base)
-	t.check(offsets.size() == CrowdLanes.ROAD_OFFSETS.size()
-			and offsets.has(CrowdLanes.ROAD_OFFSETS[0])
-			and offsets.has(CrowdLanes.ROAD_OFFSETS[1]),
+	t.check(offsets.size() == Lattices.up().road_lanes().size()
+			and offsets.has(Lattices.up().road_lanes()[0])
+			and offsets.has(Lattices.up().road_lanes()[1]),
 			"a crash's two cars stand on the carriageway and nowhere else (offsets %s)" % [offsets])
 
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
 	crowd.clear()
 	var walker := place_on(crowd, map, CrowdAgent.Kind.WALKER, corridor, 0,
 			float(run.y) * Tuning.TILE_SIZE + 4.0, 1.0)
-	for offset: int in CrowdLanes.SIDEWALK_OFFSETS:
+	for offset: int in Lattices.up().sidewalk_lanes():
 		t.check(not walker.lane().strategy().cannot_go_on(true, Vector2i(base + offset, body_at)),
 				"the pavement beside it stays open to a walker at offset %d" % offset)
 	var driver := place_on(crowd, map, CrowdAgent.Kind.CAR, corridor,
-			CrowdLanes.road_lane(true, 1.0), float(run.y) * Tuning.TILE_SIZE, 1.0)
-	for offset: int in CrowdLanes.ROAD_OFFSETS:
+			CrowdLanes.road_lane(Lattices.up(), 1.0), float(run.y) * Tuning.TILE_SIZE, 1.0)
+	for offset: int in Lattices.up().road_lanes():
 		t.check(driver.lane().strategy().cannot_go_on(true, Vector2i(base + offset, body_at)),
 				"and the carriageway under it is shut to a car at offset %d" % offset)
 	crowd.clear()
@@ -645,7 +647,7 @@ func _offsets_of(covered: Array[Vector2i], base: int) -> Array:
 	var offsets := []
 	for tile: Vector2i in covered:
 		var offset := tile.x - base
-		if offset >= 0 and offset < Tuning.STREET_WIDTH and not offsets.has(offset):
+		if offset >= 0 and offset < Lattices.up().width() and not offsets.has(offset):
 			offsets.append(offset)
 	offsets.sort()
 	return offsets
@@ -657,18 +659,18 @@ func _offsets_of(covered: Array[Vector2i], base: int) -> Array:
 ## genuinely overhangs the road by six pixels — the tile the overhang lands in is the whole
 ## question, and the record answers it by asking whether the middle of that tile is covered.
 func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, CityMap.period() + Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	t.check(run.x >= 0, "this city has a long enough stretch to park a van on")
 	if run.x < 0:
 		return
 	var corridor := run.x
-	var base := corridor * CityMap.period()
-	var body_at := run.y + CityMap.period() + 2
+	var base := corridor * Lattices.up().period()
+	var body_at := run.y + Lattices.across().period() + 2
 	var def := Shipped.rows().by_id("delivery_van")
 	t.check(def != null and def.sidewalk_lane() == EventDef.Pavement.AT_THE_KERB,
 			"'delivery_van' is the kerb-pinned row this test is about")
-	var kerb_lane: int = CrowdLanes.SIDEWALK_OFFSETS[1]
-	var covered := _stand_a_row(map, def, Vector2(CrowdLanes.lane_centre(corridor, kerb_lane),
+	var kerb_lane: int = Lattices.up().sidewalk_lanes()[1]
+	var covered := _stand_a_row(map, def, Vector2(CrowdLanes.lane_centre(Lattices.up(), corridor, kerb_lane),
 			(float(body_at) + 0.5) * Tuning.TILE_SIZE))
 	var offsets := _offsets_of(covered, base)
 	t.check(offsets == [kerb_lane],
@@ -677,7 +679,7 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
 	crowd.clear()
-	var lane: int = CrowdLanes.road_lane(true, 1.0)
+	var lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var driver := place_on(crowd, map, CrowdAgent.Kind.CAR, corridor, lane,
 			float(run.y) * Tuning.TILE_SIZE, 1.0)
 	t.check(not driver.lane().strategy().cannot_go_on(true, Vector2i(base + lane, body_at)),
@@ -695,25 +697,25 @@ func _test_a_row_at_the_kerb_leaves_both_lanes_driving(t: TestRunner, crowd: Cro
 ## away from it at the last junction. The turn-at-the-junction is a car's only answer: it cannot
 ## turn round against a barrier, and a car stopped nose to one holds the junction behind it.
 func _test_a_row_across_the_whole_street_still_turns_a_car(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
-	var run := a_straight_run(map, CityMap.period() + Tuning.BLOCK_SIZE)
+	var run := a_straight_run(map, Lattices.across().period() + Lattices.game().block())
 	if run.x < 0:
 		return
 	var corridor := run.x
-	var base := corridor * CityMap.period()
-	var body_at := run.y + CityMap.period() + 2
+	var base := corridor * Lattices.up().period()
+	var body_at := run.y + Lattices.across().period() + 2
 	var def := SealPlanner.sealed_variant(Shipped.rows().by_id("fallen_tree"), true)
 	# The middle of the street, which is where `SealPlanner._hard_positions` stands the one copy a
 	# 96px reach takes to span a 6-tile street.
 	var covered := _stand_a_row(map, def,
-			Vector2(float(base) * Tuning.TILE_SIZE + float(Tuning.STREET_WIDTH) * 16.0,
+			Vector2(float(base) * Tuning.TILE_SIZE + float(Lattices.up().width()) * 16.0,
 			(float(body_at) + 0.5) * Tuning.TILE_SIZE))
 	var offsets := _offsets_of(covered, base)
-	t.check(offsets.size() == Tuning.STREET_WIDTH,
+	t.check(offsets.size() == Lattices.up().width(),
 			"a fallen tree takes every lane of the street, kerb to kerb (offsets %s)" % [offsets])
 
 	crowd.start_day(1, _rng(1), Vector2.ZERO)
 	crowd.clear()
-	var lane: int = CrowdLanes.road_lane(true, 1.0)
+	var lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var driver := place_on(crowd, map, CrowdAgent.Kind.CAR, corridor, lane,
 			float(run.y) * Tuning.TILE_SIZE, 1.0)
 	t.check(driver.lane().strategy().cannot_go_on(true, Vector2i(base + lane, body_at)),

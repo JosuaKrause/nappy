@@ -14,7 +14,11 @@ extends RefCounted
 ## live one: a task done today shows tomorrow, and the walls she walks past do not change under
 ## her. Nothing is saved: the list comes from the seed and the count from the run.
 ##
-## Its readers are the poster walls, which hand each front its tags (`PosterWalls.wear()`).
+## **The list also decides where the dawn hangs no first sheet** (`keeps_bare()`, the wall places of
+## `GraffitiPlaces`), so the run's list is known to the walls before their first pasting.
+##
+## Its readers are the poster walls, which hand each front its tags and ask at each dawn which cells
+## to leave free of a first sheet (`PosterWalls.wear()`).
 
 ## The run's places, in the order they go up.
 var _places: GraffitiPlaces
@@ -49,6 +53,14 @@ func tag_at(tile: Vector2i) -> GraffitiLook:
 	if i < 0 or i >= _standing:
 		return null
 	return _places.look(i)
+
+## Whether the dawn's pasting keeps the wall in front of `tile` clear of a first sheet: it is a wall
+## place of the list (`GraffitiPlaces.is_wall_place()`), so that at least half of the tags are seen
+## on bare wall (the others stand on bare wall until a dawn or a crew pastes a sheet there) *(inbox #2259 in fluffy-finch: "on buildings and posters")*. The answer
+## is the same at no task and at eight, since it reads the list and no count: it tells nothing about
+## the tasks.
+func keeps_bare(tile: Vector2i) -> bool:
+	return _places.is_wall_place(_places.index_of(tile))
 
 ## How many tags stand, as last counted.
 func standing() -> int:

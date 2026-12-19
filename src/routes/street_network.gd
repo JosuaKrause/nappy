@@ -11,7 +11,7 @@ extends RefCounted
 ## today has done to it arrives as a set of segment keys.
 ##
 ## **An instance is one city's lattice, and each `CityMap` holds its own** (`CityMap.street_network()`), so
-## a planner is handed the streets with the map it is handed. The lattice is a function of
+## a planner is handed the streets with the map it is handed. Which streets there are follows from
 ## `Tuning.CITY_BLOCKS` alone, a constant, so every network has the same streets in the same order
 ## and a segment key means the same street on all of them; a `Segment` object belongs to the
 ## network that built it, so a caller compares streets by `key()` or takes them from one network.
@@ -27,32 +27,34 @@ class Segment extends RefCounted:
 	var a: Vector2i
 	var b: Vector2i
 	var horizontal: bool
+	var _lattice: StreetLattice
+	## The tiles between its two junctions (`tile_rect()`), asked for tile by tile and worked out once.
+	var _tiles: Rect2i
 
-	func _init(from: Vector2i, runs_horizontal: bool) -> void:
+	## The street of `lattice` from junction `from` one block on, east where `runs_horizontal` and
+	## south where not.
+	func _init(lattice: StreetLattice, from: Vector2i, runs_horizontal: bool) -> void:
+		_lattice = lattice
 		a = from
 		horizontal = runs_horizontal
 		b = from + (Vector2i.RIGHT if runs_horizontal else Vector2i.DOWN)
+		_tiles = lattice.street_rect(from, runs_horizontal)
 
 	## Hashable identity, for the "closed today" set.
 	func key() -> Vector3i:
 		return Vector3i(a.x, a.y, 0 if horizontal else 1)
 
+	## How a street of its direction is laid out across: its width, its sidewalks and its road.
+	func section() -> StreetSection:
+		return _lattice.streets(not horizontal)
+
 	## The tiles between the two junctions: one block long, one corridor wide.
 	func tile_rect() -> Rect2i:
-		var origin := a * CityMap.period()
-		if horizontal:
-			return Rect2i(origin + Vector2i(Tuning.STREET_WIDTH, 0),
-					Vector2i(Tuning.BLOCK_SIZE, Tuning.STREET_WIDTH))
-		return Rect2i(origin + Vector2i(0, Tuning.STREET_WIDTH),
-				Vector2i(Tuning.STREET_WIDTH, Tuning.BLOCK_SIZE))
+		return _tiles
 
-	## The street's tiles grown by a street's width at both ends along the street: the street and
-	## the two junction boxes at its ends, and nothing past them.
+	## The street and the two junction boxes at its ends, and nothing past them.
 	func run_rect() -> Rect2i:
-		var street := tile_rect()
-		if horizontal:
-			return street.grow_individual(Tuning.STREET_WIDTH, 0, Tuning.STREET_WIDTH, 0)
-		return street.grow_individual(0, Tuning.STREET_WIDTH, 0, Tuning.STREET_WIDTH)
+		return _lattice.box_rect(a).merge(_lattice.box_rect(b))
 
 	## The one-tile strip where the street meets the junction at one of its ends. A closure
 	## is sealed here rather than in the middle of the street, so that it is visible from
@@ -88,16 +90,19 @@ var _by_key := {}
 ## Junction adjacency, as node -> [[neighbour node, segment key], ...]. The per-day work is all in
 ## the capacities, which is why this is built with the lattice rather than on every count.
 var _adjacency: Array = []
+var _lattice: StreetLattice
 
-func _init() -> void:
+## The network of `lattice`, whose arithmetic says where each street and junction lies.
+func _init(lattice: StreetLattice) -> void:
+	_lattice = lattice
 	var count := junction_count()
 	for y in count.y:
 		for x in count.x:
 			var junction := Vector2i(x, y)
 			if x < count.x - 1:
-				_add(Segment.new(junction, true))
+				_add(Segment.new(lattice, junction, true))
 			if y < count.y - 1:
-				_add(Segment.new(junction, false))
+				_add(Segment.new(lattice, junction, false))
 	_adjacency.resize(node_total())
 	for i in node_total():
 		_adjacency[i] = []
@@ -170,13 +175,13 @@ static func _append_if_real(found: Array[Segment], segment: Segment) -> void:
 ## The street a tile is on, or null when the tile is inside a junction or inside a block.
 ## A junction belongs to no street on purpose: it is where the choice is made.
 func segment_containing(tile: Vector2i) -> Segment:
-	var period := CityMap.period()
-	var across_x := CityMap.corridor_offset(tile.x) >= 0
-	var across_y := CityMap.corridor_offset(tile.y) >= 0
+	var offsets := _lattice.offsets_at(tile)
+	var across_x := offsets.x >= 0
+	var across_y := offsets.y >= 0
 	if across_x == across_y:
 		return null   # a junction (both) or a block interior (neither)
-	return by_key(Vector3i(floori(float(tile.x) / period), floori(float(tile.y) / period),
-			1 if across_x else 0))
+	var from := _lattice.streets_before(tile)
+	return by_key(Vector3i(from.x, from.y, 1 if across_x else 0))
 
 # -------------------------------------------------------------------- graph ---
 

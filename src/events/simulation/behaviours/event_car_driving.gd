@@ -277,14 +277,15 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	var room := INF
 	# The junction box this car is coming to: the crossing street's whole corridor, its zebras
 	# included. `to_the_box` is from the nose to its near edge.
-	var index := GiveWay.box_index(along, direction)
-	var near := GiveWay.box_near_edge(index, direction)
-	var to_the_box := GiveWay.distance_to_box(along, direction, nose)
+	var crossing := _map.lattice().cross_streets(vertical)
+	var index := GiveWay.box_index(crossing, along, direction)
+	var near := GiveWay.box_near_edge(crossing, index, direction)
+	var to_the_box := GiveWay.distance_to_box(crossing, along, direction, nose)
 	var box_line := GiveWay.stop_line(to_the_box)
 	var within_sight_of_the_box := to_the_box >= 0.0 and to_the_box <= Tuning.CAR_JUNCTION_SIGHT
 	# The red light.
 	if within_sight_of_the_box:
-		var corridor := CityMap.junction_index(floori(cross / float(Tuning.TILE_SIZE)))
+		var corridor := _map.lattice().streets(vertical).index_at_px(cross)
 		if GiveWay.is_red(_lights, GiveWay.junction_at(index, corridor, vertical), vertical):
 			room = minf(room, box_line)
 	var gives_way := GiveWay.owes_her_way(_map, vertical, at, _where.at())

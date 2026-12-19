@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 		var screen_max := 0
 		var screen_seconds := 0.0
 		for i in SEEDS:
-			var counts := _walk(CityGenerator.generate(BASE_SEED + i * 31), day)
+			var counts := _walk(CityGenerator.generate(BASE_SEED + i * 31, Lattices.game()), day)
 			if day == 3:
 				print("CM %d %.1f %.1f" % [BASE_SEED + i * 31, counts["handed_at"], counts["met_at"]])
 			handed += int(counts["handed"])

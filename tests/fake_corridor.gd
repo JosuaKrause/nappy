@@ -9,7 +9,7 @@ extends Corridor
 ## real corridor is checked in `tests/test_route_tree.gd`. A helper, not a suite: the runner loads
 ## only `test_*.gd`.
 
-var _lattice := StreetNetwork.new()
+var _lattice := StreetNetwork.new(Lattices.game())
 var _route_streets := {}
 var _beside := {}
 var _route_tiles := {}

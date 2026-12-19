@@ -204,7 +204,7 @@ func pause_a_held_notice(delta: float) -> void:
 
 ## **Whether he is at her**: coming for her, his notice over, and within his lunge of her
 ## (`EventDef.standoff_reach()`, 38px from a man on foot, 12 outside his catch). It decides nothing: it is
-## what a man drawn running is drawn reaching for her by (`PursuerLook`). Never of a man who comes for a
+## what a man drawn running is drawn reaching for her by (`PursuerPose`). Never of a man who comes for a
 ## passer-by.
 func is_at_her() -> bool:
 	var her: Vector2 = _where.at()

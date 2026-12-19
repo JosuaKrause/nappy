@@ -34,7 +34,7 @@ func _run() -> void:
 	var run := RunCity.started_run(4242)
 	_city = RunCity.new_city(CITY)
 	add_child(_city)
-	RunCity.build(_city, run, CityGenerator.generate(4242))
+	RunCity.build(_city, run, CityGenerator.generate(4242, Lattices.game()))
 	_city.scenery.set_process(false)
 	_city.hide()
 	var trials: Array[Dictionary] = []

@@ -267,9 +267,9 @@ func _reasons_in_the_catalogue() -> Dictionary:
 	var id := ""
 	for i in source.size():
 		var line := source[i].strip_edges()
-		var open := line.find("EventDraft.new(")
+		var open := line.find("_draft(")
 		if open >= 0:
-			var rest := line.substr(open + "EventDraft.new(".length())
+			var rest := line.substr(open + "_draft(".length())
 			id = rest.substr(0, rest.find(")")).trim_prefix("\"").trim_suffix("\"")
 			if id == "BURNT_SHELL_ID":
 				id = EventCatalogue.BURNT_SHELL_ID

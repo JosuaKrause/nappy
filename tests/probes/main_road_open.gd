@@ -34,7 +34,7 @@ func run(t: TestRunner) -> void:
 	var from_the_wall := _fresh_totals()
 	var rows := {}
 	for seed_value in _seeds():
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var totals := before if day < Tuning.REGION_WALL_FIRST_DAY else from_the_wall
 			totals.seed_days += 1
@@ -61,8 +61,8 @@ static func _carriageway(map: CityMap, tile: Vector2i) -> bool:
 	var corridor := map.main_road_corridor()
 	if corridor < 0:
 		return false
-	var left := corridor * CityMap.period()
-	if tile.x < left or tile.x >= left + Tuning.STREET_WIDTH:
+	var left := corridor * Lattices.up().period()
+	if tile.x < left or tile.x >= left + Lattices.up().width():
 		return false
 	return map.is_carriageway(tile) or map.is_crossing(tile)
 

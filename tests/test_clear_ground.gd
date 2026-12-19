@@ -13,7 +13,7 @@ extends RefCounted
 ## One tile of an ordinary vertical street's footway, well inside a segment, with the street going
 ## on down from it for a few rows.
 func _tile() -> Vector2i:
-	return Vector2i(CityMap.period() + 1, 7)
+	return Vector2i(Lattices.up().period() + 1, 7)
 
 func run(t: TestRunner) -> void:
 	_test_nothing_on_a_street_is_clear_to_every_kind(t)
@@ -57,7 +57,7 @@ func _test_nothing_on_a_street_is_clear_to_every_kind(t: TestRunner) -> void:
 			"no kind (0) is never clear, so a kind with no lookup asks every tile")
 	t.check(ground.clear_run(ClearGround.WALKER, tile + Vector2i.UP, Vector2i.DOWN, 4) == 4,
 			"a run along a clear street is as long as it is asked for")
-	var building := Vector2i(Tuning.STREET_WIDTH + 2, Tuning.STREET_WIDTH + 2)
+	var building := Vector2i(Lattices.up().width() + 2, Lattices.across().width() + 2)
 	t.check(not map.is_street(building) and _none_clear(ground, building),
 			"a building is clear to no kind")
 
@@ -158,5 +158,5 @@ func _test_the_map_edge_ends_a_run(t: TestRunner) -> void:
 	var ground := _refreshed(map)
 	t.check(ground.clear_run(ClearGround.WALKER, Vector2i(size.x - 1, 7), Vector2i.RIGHT, 3) == 0,
 			"the first tile off the map's east edge is clear to nobody")
-	t.check(ground.clear_run(ClearGround.CAR_VERTICAL, Vector2i(CityMap.period() + 1, 0),
+	t.check(ground.clear_run(ClearGround.CAR_VERTICAL, Vector2i(Lattices.up().period() + 1, 0),
 			Vector2i.UP, 3) == 0, "nor the first tile off its north edge")

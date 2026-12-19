@@ -109,14 +109,14 @@ func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
 	# kerb waits for the tail to clear it and takes a tighter arc, so the arm's own radius is the
 	# larger of its two turns'. A turn into an arm is a quarter circle, so its radius is the length
 	# of road it drives (`CarTurn.length()`) over a quarter turn's angle.
-	var in_lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(false, 1.0))
+	var in_lane := CrowdLanes.lane_centre(Lattices.across(), 0, CrowdLanes.road_lane(Lattices.across(), 1.0))
 	var near := 0.0
 	var far := 0.0
 	for turning: float in [1.0, -1.0]:
-		near = maxf(near, CarTurn.into_an_arm(false, 1.0, 0, in_lane, 0,
-				CrowdLanes.ROAD_OFFSETS[0], turning, Vector2i.ZERO).length() / (PI * 0.5))
-		far = maxf(far, CarTurn.into_an_arm(false, 1.0, 0, in_lane, 0,
-				CrowdLanes.ROAD_OFFSETS[1], turning, Vector2i.ZERO).length() / (PI * 0.5))
+		near = maxf(near, CarTurn.into_an_arm(Lattices.game(), false, 1.0, 0, in_lane, 0,
+				Lattices.up().road_lanes()[0], turning, Vector2i.ZERO).length() / (PI * 0.5))
+		far = maxf(far, CarTurn.into_an_arm(Lattices.game(), false, 1.0, 0, in_lane, 0,
+				Lattices.up().road_lanes()[1], turning, Vector2i.ZERO).length() / (PI * 0.5))
 	t.check(near >= CarTurn.CAR_TURN_RADIUS_MIN and far > near,
 			"the near-side arm is the tightest arc the lanes allow and the far-side one is wider "
 			+ "(%.0f and %.0f px)" % [near, far])
@@ -157,8 +157,8 @@ func _one_arm(t: TestRunner, vertical: bool, direction: float, turning: float) -
 	t.check(_is_in_the_lane_on_its_right(car),
 			"%s: and in the lane on its own right for the way it is now pointing" % name)
 	var landed_on: float = car.position.x if car.travelling_vertically() else car.position.y
-	var off := absf(landed_on - CrowdLanes.lane_centre(CrowdLanes.corridor_at(landed_on),
-			CrowdLanes.road_lane(not vertical, turning)))
+	var off := absf(landed_on - CrowdLanes.lane_centre(Lattices.game().streets(not vertical), CrowdLanes.corridor_at(Lattices.game().streets(not vertical), landed_on),
+			CrowdLanes.road_lane(Lattices.game().streets(not vertical), turning)))
 	t.check(off < 1.0, "%s: on the exit lane's own centre line, not steering back to it (%.1fpx off)"
 			% [name, off])
 
@@ -223,7 +223,7 @@ func _test_a_car_waits_for_the_lane_its_half_turn_lands_in(t: TestRunner) -> voi
 	# half turn plus the geometry's own slack short of the barrier, and the arc ends level with the
 	# entry on the other lane. See `CarTurn.about_face()` — the semicircle moves the car across the
 	# carriageway and not along it.
-	var barrier := float(_junction.y * CityMap.period() * Tuning.TILE_SIZE)
+	var barrier := float(_junction.y * Lattices.across().period() * Tuning.TILE_SIZE)
 	var rests_at := barrier - Tuning.CAR_STRIKE_HALF_LENGTH - CarTurn.about_face_reach() \
 			- CarStrategy.TURN_ROOM_MARGIN
 	# A car stood on the landing, in the oncoming lane, held there by a figure standing just ahead of
@@ -277,13 +277,13 @@ func _test_a_car_waits_for_the_lane_its_half_turn_lands_in(t: TestRunner) -> voi
 ## what is measured here is the standing rather than the leaving.
 func _test_a_car_with_no_road_either_way_stands_rather_than_flickering(t: TestRunner) -> void:
 	_clear_the_holds()
-	var band := _junction.y * CityMap.period()
+	var band := _junction.y * Lattices.across().period()
 	var here := floori((float(band * Tuning.TILE_SIZE) - 4.0 * float(Tuning.TILE_SIZE))
 			/ float(Tuning.TILE_SIZE))
 	var stubs: Array[Vector2i] = []
 	for step: int in [-2, 2]:
-		for lane in CrowdLanes.ROAD_OFFSETS:
-			stubs.append(Vector2i(_junction.x * CityMap.period() + lane, here + step))
+		for lane in Lattices.up().road_lanes():
+			stubs.append(Vector2i(_junction.x * Lattices.up().period() + lane, here + step))
 	_stand_a_body_on(stubs)
 	# Standing in the middle of the stub, at rest: there is less than a half turn's road at either
 	# end of it, which is the state being asked about rather than one to be driven into. Placed
@@ -332,7 +332,7 @@ func _test_a_car_with_no_road_either_way_stands_rather_than_flickering(t: TestRu
 func _test_a_car_against_a_barrier_is_not_shunted_later(t: TestRunner) -> void:
 	_clear_the_holds()
 	_bar_the_junction_band()
-	var past_the_barrier := float((_junction.y * CityMap.period() + Tuning.STREET_WIDTH)
+	var past_the_barrier := float((_junction.y * Lattices.across().period() + Lattices.across().width())
 			* Tuning.TILE_SIZE)
 	# The follower is placed a little past the barrier and the leader a safe gap ahead of it; the
 	# leader is then backed onto the follower by the same nudge the separation pass uses
@@ -370,11 +370,11 @@ func _test_a_car_against_a_barrier_is_not_shunted_later(t: TestRunner) -> void:
 ## Stands a body across both lanes of the junction band ahead, which is the barrier a car has to
 ## turn round short of.
 func _bar_the_junction_band() -> void:
-	var band := _junction.y * CityMap.period()
+	var band := _junction.y * Lattices.across().period()
 	var barred: Array[Vector2i] = []
-	for offset in range(0, Tuning.STREET_WIDTH):
-		for lane in CrowdLanes.ROAD_OFFSETS:
-			barred.append(Vector2i(_junction.x * CityMap.period() + lane, band + offset))
+	for offset in range(0, Lattices.across().width()):
+		for lane in Lattices.up().road_lanes():
+			barred.append(Vector2i(_junction.x * Lattices.up().period() + lane, band + offset))
 	_stand_a_body_on(barred)
 
 ## An arm with a plug two tiles in is refused rather than turned into.
@@ -387,10 +387,10 @@ func _test_a_plugged_arm_is_refused_rather_than_driven_into(t: TestRunner) -> vo
 	_hold(_ahead_of(true, 1.0))
 	_hold(_arm(false, -1.0))
 	var plug: Array[Vector2i] = []
-	var band := _junction.x * CityMap.period()
-	for offset in range(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH + 2):
-		for lane in CrowdLanes.ROAD_OFFSETS:
-			plug.append(Vector2i(band + offset, _junction.y * CityMap.period() + lane))
+	var band := _junction.x * Lattices.up().period()
+	for offset in range(Lattices.up().width(), Lattices.up().width() + 2):
+		for lane in Lattices.across().road_lanes():
+			plug.append(Vector2i(band + offset, _junction.y * Lattices.across().period() + lane))
 	_stand_a_body_on(plug)
 	var car := _place_a_car(true, 1.0)
 	var watched := _watch(car, 12.0, true)
@@ -565,7 +565,7 @@ func _place_a_car_in_lane(key: int, at: float) -> CrowdAgent:
 	var heading := Vector2(0.0, direction) if vertical else Vector2(direction, 0.0)
 	var placed := RunCity.crowd(_city).add_recipe_actor("queued-%d" % RunCity.crowd(_city).agent_count(),
 			CrowdAgent.Kind.CAR,
-			CarTurn.world(vertical, at * direction, CrowdLanes.lane_centre(parts[1], parts[2])),
+			CarTurn.world(vertical, at * direction, CrowdLanes.lane_centre(Lattices.game().streets(vertical), parts[1], parts[2])),
 			heading, Tuning.CAR_SPEED.x, 7)
 	assert(placed["error"] == "", "the queued car is placed: %s" % placed["error"])
 	return placed["actor"]
@@ -604,9 +604,9 @@ func _test_two_cars_arriving_together_do_not_share_the_box(t: TestRunner) -> voi
 	# Placed on the open side of the box, which the entry accepts (the arm it comes along is held for
 	# the scenario), then put level with the turner, so the box is decided rather than queued for.
 	var crossing := _place_a_car(false, 1.0, -1, 0.0,
-			float((_junction.x * CityMap.period() + Tuning.STREET_WIDTH + 4) * Tuning.TILE_SIZE))
-	crossing.lane().be_placed_along(float(_junction.x * CityMap.period() * Tuning.TILE_SIZE) \
-			- (float(_junction.y * CityMap.period() * Tuning.TILE_SIZE) - turner.position.y))
+			float((_junction.x * Lattices.up().period() + Lattices.up().width() + 4) * Tuning.TILE_SIZE))
+	crossing.lane().be_placed_along(float(_junction.x * Lattices.up().period() * Tuning.TILE_SIZE) \
+			- (float(_junction.y * Lattices.across().period() * Tuning.TILE_SIZE) - turner.position.y))
 	var closest := INF
 	var turned := false
 	for frame in int(round(12.0 / STEP)):
@@ -656,10 +656,10 @@ func _test_a_red_light_still_holds_a_car_that_is_turning(t: TestRunner) -> void:
 	if signals == null or not signals.is_signalled(box):
 		return
 	_clear_the_holds()
-	_hold(StreetNetwork.Segment.new(box, false).key())
+	_hold(StreetNetwork.Segment.new(Lattices.game(), box, false).key())
 	# Wound to the moment the spine's own arm goes red, so the car meets the light rather than
 	# whichever phase the scenarios before it happened to leave running.
-	var cycle := Tuning.signal_cycle_seconds()
+	var cycle := Tuning.signal_cycle_seconds(Lattices.across().period_px())
 	for tick in int(round(cycle * 10.0)):
 		signals.restart_cycle()
 		signals.advance(float(tick) * 0.1)
@@ -694,14 +694,14 @@ func _test_a_car_turns_at_the_last_junction_before_the_boundary(t: TestRunner) -
 	# The outermost street that is an ordinary one, the map's corner: its last junction has one arm to
 	# turn into, or an about-face. A spine is kept by its lights and a precinct has no carriageway for
 	# a car, so those are skipped.
-	var start := (StreetNetwork.junction_count().x - 1) * CityMap.period() - 4
+	var start := (StreetNetwork.junction_count().x - 1) * Lattices.up().period() - 4
 	var corridor := CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.y) - 1
 	while corridor > 1 and (corridor == _city.map().main_road_corridor()
 			or _city.map().street_kind(false, corridor, start) != GameEnums.StreetKind.ORDINARY):
 		corridor -= 1
 	# Started in the last block before the edge, heading east at it.
 	var car := _place_a_car(false, 1.0, corridor, 0.0,
-			float((StreetNetwork.junction_count().x - 1) * CityMap.period() * Tuning.TILE_SIZE)
+			float((StreetNetwork.junction_count().x - 1) * Lattices.up().period() * Tuning.TILE_SIZE)
 			- 4.0 * float(Tuning.TILE_SIZE))
 	var watched := _watch(car, 10.0, true)
 	t.check(watched.turned, "a car driving at the city boundary makes a manoeuvre at the last "
@@ -796,13 +796,13 @@ func _the_body_is_on_drivable_ground(car: CrowdAgent, over_the_kerb: bool) -> bo
 func _place_a_car(vertical: bool, direction: float, corridor := -1, back := 0.0,
 		at_along := INF) -> CrowdAgent:
 	var street := _corridor(vertical) if corridor < 0 else corridor
-	var lane := CrowdLanes.road_lane(vertical, direction)
+	var lane := CrowdLanes.road_lane(Lattices.game().streets(vertical), direction)
 	# Four tiles of run-up on the near side of the junction, which is far enough out to see the
 	# blockage beyond it and near enough that the whole manoeuvre fits in a few seconds of rig.
 	var band_index := _junction.y if vertical else _junction.x
-	var band := float(band_index * CityMap.period() * Tuning.TILE_SIZE)
-	var along := band - 4.0 * float(Tuning.TILE_SIZE) if direction > 0.0 \
-			else band + float((Tuning.STREET_WIDTH + 4) * Tuning.TILE_SIZE)
+	var crossing := Lattices.game().cross_streets(vertical)
+	var along := crossing.start_px(band_index) - 4.0 * float(Tuning.TILE_SIZE) if direction > 0.0 \
+			else crossing.end_px(band_index) + 4.0 * float(Tuning.TILE_SIZE)
 	along -= direction * back
 	if at_along != INF:
 		along = at_along
@@ -810,7 +810,7 @@ func _place_a_car(vertical: bool, direction: float, corridor := -1, back := 0.0,
 	# The entry a task scene's pinned actor takes (`Crowd.add_recipe_actor()`): the lane, the
 	# street under it and the traffic queue are checked as a rolled morning's are.
 	var placed := RunCity.crowd(_city).add_recipe_actor("turner-%d" % RunCity.crowd(_city).agent_count(),
-			CrowdAgent.Kind.CAR, CarTurn.world(vertical, along, CrowdLanes.lane_centre(street, lane)),
+			CrowdAgent.Kind.CAR, CarTurn.world(vertical, along, CrowdLanes.lane_centre(Lattices.game().streets(vertical), street, lane)),
 			heading, Tuning.CAR_SPEED.x, 7)
 	assert(placed["error"] == "", "the scenario's car is placed: %s" % placed["error"])
 	var car: CrowdAgent = placed["actor"]
@@ -837,9 +837,9 @@ func _direction_of(car: CrowdAgent) -> float:
 func _is_in_the_lane_on_its_right(car: CrowdAgent) -> bool:
 	var vertical := car.travelling_vertically()
 	var direction := _direction_of(car)
-	var street := CrowdLanes.corridor_at(car.position.x if vertical else car.position.y)
+	var street := CrowdLanes.corridor_at(Lattices.game().streets(vertical), car.position.x if vertical else car.position.y)
 	return car.lane_key() == LaneMover.make_lane_key(vertical, street,
-			CrowdLanes.road_lane(vertical, direction), direction)
+			CrowdLanes.road_lane(Lattices.game().streets(vertical), direction), direction)
 
 ## The corridor a car travelling on this axis uses to reach `_junction`.
 func _corridor(vertical: bool) -> int:
@@ -849,7 +849,7 @@ func _corridor(vertical: bool) -> int:
 func _ahead_of(vertical: bool, direction: float) -> Vector3i:
 	var from := _junction if direction > 0.0 \
 			else _junction - (Vector2i.DOWN if vertical else Vector2i.RIGHT)
-	return StreetNetwork.Segment.new(from, not vertical).key()
+	return StreetNetwork.Segment.new(Lattices.game(), from, not vertical).key()
 
 ## The segment leaving `_junction` along the crossing axis, on one side or the other.
 func _arm(vertical: bool, direction: float) -> Vector3i:
@@ -868,7 +868,7 @@ func _clear_the_holds() -> void:
 ## Somebody standing on the first zebra this car is coming up to: the pavement band of the
 ## crossing corridor, on the car's own line, which is the gesture the give-way rule answers.
 func _kerbside_of(car: CrowdAgent) -> Vector2:
-	var band := float(_junction.y * CityMap.period() * Tuning.TILE_SIZE)
+	var band := float(_junction.y * Lattices.across().period() * Tuning.TILE_SIZE)
 	return Vector2(car.position.x, band + float(Tuning.TILE_SIZE))
 
 ## A four-way junction of ordinary streets, away from the spine, the precincts and the edge — the
@@ -899,11 +899,11 @@ func _all_four_arms_are_plain(junction: Vector2i) -> bool:
 				if _city.map().street_kind_at(vertical, tile) != GameEnums.StreetKind.ORDINARY:
 					return false
 	# And the box itself is road rather than a park or a precinct's paving.
-	var centre := Vector2i(junction.x * CityMap.period() + Tuning.STREET_WIDTH / 2,
-			junction.y * CityMap.period() + Tuning.STREET_WIDTH / 2)
+	var centre := Vector2i(junction.x * Lattices.up().period() + Lattices.up().width() / 2,
+			junction.y * Lattices.across().period() + Lattices.across().width() / 2)
 	return Tile.is_road(_city.map().tile_at(centre))
 
 func _key_of(junction: Vector2i, vertical: bool, direction: float) -> Vector3i:
 	var from := junction if direction > 0.0 \
 			else junction - (Vector2i.DOWN if vertical else Vector2i.RIGHT)
-	return StreetNetwork.Segment.new(from, not vertical).key()
+	return StreetNetwork.Segment.new(Lattices.game(), from, not vertical).key()

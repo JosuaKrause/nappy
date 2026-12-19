@@ -43,7 +43,7 @@ class _Parts:
 	func _init(t: TestRunner, on: CityMap = null) -> void:
 		t.add_child(holder)
 		world = EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
-				.on(on if on else CityMap.new())
+				.on(on if on else CityMap.new(Lattices.game()))
 				.drawn_in(holder))
 		world.use_run(RunState.new())
 		board = WarningBoard.new(world)
@@ -128,7 +128,7 @@ func _test_a_drawn_body_is_told_to_whoever_listens(t: TestRunner) -> void:
 	var drawn: Array[EventPlan] = [
 		EventPlan.new(Shipped.rows().by_id("barricade"), at),
 		EventPlan.new(Shipped.rows().by_id("cat_dash"), at + Vector2(0.0,
-		CityMap.period() * Tuning.TILE_SIZE)),
+		Lattices.across().period() * Tuning.TILE_SIZE)),
 	]
 	var expected: Array[String] = []
 	for plan in drawn:
@@ -152,7 +152,7 @@ func _test_a_drawn_body_is_told_to_whoever_listens(t: TestRunner) -> void:
 	parts.streaming.use_body_listener(Callable())
 	var drawn_before := parts.walk.plans().size()
 	parts.streaming.add(EventPlan.new(Shipped.rows().by_id("barricade"),
-			at + Vector2(0.0, 2.0 * CityMap.period() * Tuning.TILE_SIZE)))
+			at + Vector2(0.0, 2.0 * Lattices.across().period() * Tuning.TILE_SIZE)))
 	t.check(told.size() == told_so_far and parts.walk.plans().size() > drawn_before,
 			"with no listener a draw tells nobody and still stands its rows")
 	parts.free_all()
@@ -230,17 +230,17 @@ func _test_a_scar_is_recorded_once_however_often_it_streams_in(t: TestRunner) ->
 ## on the same tile, keeps the facing an event starts with.
 func _test_a_van_spawned_with_no_plan_heads_with_its_lane(t: TestRunner) -> void:
 	var map := FakeStreetMap.new()
-	var corner := Vector2i.ONE * CityMap.period() * 2
-	var past := Tuning.STREET_WIDTH
-	map.lay_a_street(corner + Vector2i(0, past), 4, true)
-	map.lay_a_street(corner + Vector2i(past, 0), 4, false)
+	var corner := Lattices.game().box_origin(Vector2i.ONE * 2)
+	var box := Lattices.game().box_size()
+	map.lay_a_street(corner + Vector2i(0, box.y), 4, true)
+	map.lay_a_street(corner + Vector2i(box.x, 0), 4, false)
 	var parts := _parts(t, map)
 	var van := Shipped.rows().by_id("delivery_van")
 	var cart := Shipped.rows().by_id("food_cart")
-	for curb: Array in [[Vector2i(1, past + 1), Vector2.DOWN, "west"],
-			[Vector2i(past - 2, past + 1), Vector2.UP, "east"],
-			[Vector2i(past + 1, 1), Vector2.LEFT, "north"],
-			[Vector2i(past + 1, past - 2), Vector2.RIGHT, "south"]]:
+	for curb: Array in [[Vector2i(1, box.y + 1), Vector2.DOWN, "west"],
+			[Vector2i(box.x - 2, box.y + 1), Vector2.UP, "east"],
+			[Vector2i(box.x + 1, 1), Vector2.LEFT, "north"],
+			[Vector2i(box.x + 1, box.y - 2), Vector2.RIGHT, "south"]]:
 		var at := map.tile_to_world(corner + (curb[0] as Vector2i))
 		var parked := parts.spawner.spawn(van, at)
 		t.check(parked.facing_now() == curb[1], "a delivery van spawned on the %s sidewalk heads %s (%s)"
@@ -339,7 +339,7 @@ func _test_the_world_lists_the_parts_of_a_door(t: TestRunner) -> void:
 func _test_the_manager_sees_her_only_once_she_is_handed_in(t: TestRunner) -> void:
 	var holder := WorldContext.new()
 	t.add_child(holder)
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var run := RunState.new()
 	var manager := EventManager.new(Shipped.rows(), EventSurroundings.new()
 			.on(map).drawn_in(holder))
@@ -410,7 +410,7 @@ class _CountingBoard extends WarningBoard:
 
 func _test_a_failed_lesson_retry_leaves_the_director_running(t: TestRunner) -> void:
 	# An empty city map: the director owes its retry the same way with nothing on the ground.
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var told: Array[String] = []
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
 			.in_the_city(map)

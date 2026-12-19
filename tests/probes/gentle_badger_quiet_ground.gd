@@ -19,7 +19,7 @@ func run(t: TestRunner) -> void:
 	var by_row := {}
 	var by_row_all := {}
 	for seed_value in seeds:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var route := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 1)

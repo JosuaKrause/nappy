@@ -233,7 +233,7 @@ func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: Test
 	var over_yard := 0
 	var over_hall := 0
 	for seed_value: int in [32, 52]:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
@@ -661,7 +661,7 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	run.header().set_day(4)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(FIRE_SEED))
+	RunCity.build(city, run, CityGenerator.generate(FIRE_SEED, Lattices.game()))
 
 	var sites := {}
 	for tile in EventScheduler.row_ground(city.map()).tiles_for(
@@ -747,7 +747,7 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 	# **Never the power station's front**: its facade is drawn whole whatever its condition says,
 	# and its transformer yard has no wall for day 8's arrow to end on. Guarded against vacuity by
 	# the station's own fronts, which the same lane offers any row that does not burn.
-	var station := CityMap.blocks_tile_rect(city.map().power_station_blocks())
+	var station := Lattices.game().blocks_rect(city.map().power_station_blocks())
 	t.check(city.map().has_power_station(), "seed %d has a power station" % FIRE_SEED)
 	var station_fronts := 0
 	var lane_of_fronts := EventScheduler.row_ground(city.map()).tiles_for(

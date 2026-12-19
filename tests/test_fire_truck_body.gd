@@ -146,9 +146,9 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 				break
 		t.check(struck_at > 0.0, "facing %s in its lane, the driving truck strikes her" % facing)
 		var warning := struck_at - warned_at
-		t.check(warned_at >= 0.0 and warning >= Tuning.required_horn_time(),
+		t.check(warned_at >= 0.0 and warning >= Tuning.required_horn_time(Lattices.widest_road_px()),
 				"facing %s, warned %.2fs before the strike, at least the %.2fs to walk off the road"
-				% [facing, warning, Tuning.required_horn_time()])
+				% [facing, warning, Tuning.required_horn_time(Lattices.widest_road_px())])
 		t.check(not held, "and it did not stop against her first")
 		t.check(engine.source().will_be_lethal(player.global_position), "the doubled caret was up over it")
 		player.free()
@@ -207,10 +207,10 @@ func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 				struck_at = now
 				break
 		t.check(struck_at > 0.0 and warned_at >= 0.0
-				and struck_at - warned_at >= Tuning.required_horn_time(),
+				and struck_at - warned_at >= Tuning.required_horn_time(Lattices.widest_road_px()),
 				"from %s, once she is beyond its warning it drives on and strikes her %.2fs after "
 				% [side, struck_at - warned_at] + "the mark, at least the %.2fs to walk off the road"
-				% Tuning.required_horn_time())
+				% Tuning.required_horn_time(Lattices.widest_road_px()))
 		player.free()
 		engine.free()
 	t.check(nearer_than_its_warning == 4,
@@ -288,7 +288,7 @@ func _test_nothing_reaches_past_its_kerb(t: TestRunner) -> void:
 			struck_at = now
 			break
 	t.check(struck_at > 0.0 and warned_at >= 0.0
-			and struck_at - warned_at >= Tuning.required_horn_time(),
+			and struck_at - warned_at >= Tuning.required_horn_time(Lattices.widest_road_px()),
 			"between it and its kerb she is warned %.2fs before the strike" % (struck_at - warned_at))
 	player.free()
 	engine.free()

@@ -100,7 +100,7 @@ difference, and none should. The spine's traffic still does not give way at a ze
 the street's kind rather than its light, so the clock is gone and nothing replaces the courtesy:
 **what keeps a crossing of the dark spine fair is the painted carriageway and the horn**, and the
 horn has to be long enough, at the spine's speed, to walk the spine's whole carriageway with the
-doubled margin. The spine's carriageway is `Tuning.carriageway_width()` like every street's and the
+doubled margin. The spine's carriageway is its street's (`StreetSection.road_px()`) like every street's and the
 horn is seconds of the car's own travel, so the fairness suite's traffic check is the check, and
 its signals check says so beside the green it checks.
 

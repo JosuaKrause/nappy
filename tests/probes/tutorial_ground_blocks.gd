@@ -22,7 +22,7 @@ const LETTERS := {
 
 func run(t: TestRunner) -> void:
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var ground := map.tutorial_ground()
 		print("TG_BLOCKS seed %d | main road at corridor %d | first walk %s to %s | second walk %s to %s"
 				% [seed_value, map.main_road_corridor(), ground.walks()[0].junctions(),

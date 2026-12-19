@@ -15,8 +15,8 @@ extends RefCounted
 ## `tests/test_blocks.gd` already say about the tunnel and the bridge.
 ##
 ## **Each chain is service exit → calm → calm → calm → edge.** One street-walk between consecutive
-## stops and nothing else open: the legs are shortest paths on the `ReachabilityGrid`, the same
-## two-tile cells a day's routes are grown on, so every geometric fact about a park's frontage, an
+## stops and nothing else open: the legs are shortest paths on the `ReachabilityGrid`, over the
+## cells a day's routes are grown on (`RouteCells`), so every geometric fact about a park's frontage, an
 ## alley's width or a courtyard's one archway falls out of the tiles the way it does everywhere
 ## else. The tunnel chain goes north, the bridge chain goes south, and the second is grown with
 ## every cell of the first forbidden — so they part at the exit, or as near it as the lattice
@@ -75,6 +75,8 @@ class Plan extends RouteSource:
 	var _open_keys := {}
 	## The escape city's street lattice (`CityMap.street_network()`), which names the street a tile is on.
 	var _network: StreetNetwork
+	## The escape city's route cells (`CityMap.route_cells()`), which `open_cells` are named in.
+	var _cells: RouteCells
 
 	## Overrides RouteSource.streets_on_the_walk.
 	func streets_on_the_walk() -> Array[StreetNetwork.Segment]:
@@ -85,24 +87,24 @@ class Plan extends RouteSource:
 	##
 	## Overrides RouteSource.walks_the_street.
 	func walks_the_street(segment: StreetNetwork.Segment, along := -1) -> bool:
-		return SealPlanner.runs_through(segment, open_cells, along)
+		return SealPlanner.runs_through(segment, _cells, open_cells, along)
 
 	## **A chain that is in an alley at all is through it**: an alley is two tiles wide and has no
-	## midpoint worth distinguishing. A cell is two tiles square and every cell is wholly street or
-	## wholly block (see `ReachabilityGrid`), so this is an exact question rather than an overlap
+	## midpoint worth distinguishing. Every cell is wholly street or wholly block (`RouteCells`), so
+	## this is an exact question rather than an overlap
 	## test. An alley the chains do not take is a second way through, so it is not reached.
 	##
 	## Overrides RouteSource.reaches_the_alley.
 	func reaches_the_alley(_map: CityMap, rect: Rect2i) -> bool:
 		for y in range(rect.position.y, rect.end.y):
 			for x in range(rect.position.x, rect.end.x):
-				if open_cells.has(Vector2i(x, y) / ReachabilityGrid.CELL):
+				if open_cells.has(_cells.cell_of(Vector2i(x, y))):
 					return true
 		return false
 
 	## Overrides RouteSource.carries_a_route.
 	func carries_a_route(tile: Vector2i) -> bool:
-		return open_cells.has(tile / ReachabilityGrid.CELL)
+		return open_cells.has(_cells.cell_of(tile))
 
 	## **The same grain as a day's**: both kerb lines of every street either chain runs through,
 	## from intersection to intersection. A street a chain only turns at is sealed and carries no
@@ -149,6 +151,7 @@ static func route(map: CityMap) -> Plan:
 	var areas := calm_areas(map, grid)
 	var result := Plan.new()
 	result._network = map.street_network()
+	result._cells = map.route_cells()
 	# Sorted north to south, so the tunnel chain takes the calm nearest the top of the map and the
 	# bridge chain the calm nearest the bottom. The home lot sits between the two ends of the
 	# spine, so neither exit is trivially nearer and neither chain is the short one.
@@ -169,7 +172,7 @@ static func route(map: CityMap) -> Plan:
 	# in: *"they part at the service exit, or as near it as the lattice allows"*, and the door
 	# itself is one cell that both walks have to leave from.
 	var taken := tunnel.cells.duplicate()
-	taken.erase(_cell_of(start))
+	taken.erase(map.route_cells().cell_of(start))
 	var bridge := _grow(grid, start, southern, exit_tile(map, CityExit.Kind.BRIDGE),
 			CityExit.Kind.BRIDGE, taken)
 
@@ -250,9 +253,6 @@ static func _walk(grid: ReachabilityGrid, chain: Chain, from: int, targets: Arra
 		chain.cells[grid.cell_of(node)] = true
 	return found
 
-static func _cell_of(tile: Vector2i) -> Vector2i:
-	return tile / ReachabilityGrid.CELL
-
 # ------------------------------------------------------- where the walk starts and ends ---
 
 ## Where she comes out of the building: the pavement beside the home block, on the side away from
@@ -268,7 +268,7 @@ static func _cell_of(tile: Vector2i) -> Vector2i:
 ## she can stand on.
 static func _service_exit_tile(map: CityMap) -> Vector2i:
 	var lot := map.lot_blocks(map.home_block_coordinate())
-	var tiles := CityMap.blocks_tile_rect(lot)
+	var tiles := map.lattice().blocks_rect(lot)
 	var row := tiles.position.y + tiles.size.y / 2
 	var west := Vector2i(tiles.position.x - 1, row)
 	var east := Vector2i(tiles.end.x, row)
@@ -291,12 +291,13 @@ static func service_exit_world_position(map: CityMap) -> Vector2:
 ## stand (`Main._the_city_exits()` puts the threshold on its row; `EscapeWalkIn` walks her on). `City.tunnel_world_position()` draws the
 ## picture at the same place; this is the tile the chain has to reach to be standing in it.
 static func exit_tile(map: CityMap, exit_kind: int) -> Vector2i:
-	var column := map.main_road_corridor() * CityMap.period() + Tuning.SIDEWALK_WIDTH
+	var spine := map.lattice().up()
+	var column := spine.start_of(map.main_road_corridor()) + spine.road_start()
 	var row := 0 if exit_kind == CityExit.Kind.TUNNEL else map.size_in_tiles().y - 1
 	var step := 1 if exit_kind == CityExit.Kind.TUNNEL else -1
 	# The outermost rows are painted as the border band rather than as city, so the first walkable
 	# tile inward is the one the walk can actually end on.
-	for i in Tuning.STREET_WIDTH:
+	for i in map.lattice().across().width():
 		var tile := Vector2i(column, row + i * step)
 		if map.is_walkable(tile):
 			return tile
@@ -368,6 +369,6 @@ static func _flood_calm(map: CityMap, grid: ReachabilityGrid, from: Vector2i,
 static func _streets_covering(map: CityMap, open_cells: Dictionary) -> Array[StreetNetwork.Segment]:
 	var found: Array[StreetNetwork.Segment] = []
 	for segment in map.street_network().segments():
-		if map.has_street(segment.key()) and SealPlanner.runs_through(segment, open_cells):
+		if map.has_street(segment.key()) and SealPlanner.runs_through(segment, map.route_cells(), open_cells):
 			found.append(segment)
 	return found

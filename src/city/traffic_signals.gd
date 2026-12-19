@@ -61,9 +61,13 @@ func restart_cycle() -> void:
 	_elapsed = 0.0
 
 var _map: CityMap
+## How far apart two of its junctions lie along the main road, in px: one period of the streets that
+## cross it. What the cycle's timing is built out of (`Tuning.signal_travel_seconds()`).
+var _apart: float
 
 func _init(map: CityMap) -> void:
 	_map = map
+	_apart = map.lattice().across().period_px()
 
 func advance(delta: float) -> void:
 	_elapsed += delta
@@ -94,10 +98,10 @@ func main_arm_is_vertical(_junction: Vector2i) -> bool:
 	return true
 
 func _phase_of(junction: Vector2i) -> Phase:
-	var main_green := Tuning.signal_main_green_seconds()
+	var main_green := Tuning.signal_main_green_seconds(_apart)
 	var side_green := Tuning.SIGNAL_SIDE_GREEN_SECONDS
 	var amber := Tuning.SIGNAL_AMBER_SECONDS
-	var at := fposmod(_elapsed + _offset(junction), Tuning.signal_cycle_seconds())
+	var at := fposmod(_elapsed + _offset(junction), Tuning.signal_cycle_seconds(_apart))
 	if at < main_green:
 		return Phase.MAIN_GREEN
 	if at < main_green + amber:
@@ -129,5 +133,5 @@ func amber_for(junction: Vector2i, vertical: bool) -> bool:
 ## streets take what they are given.
 func _offset(junction: Vector2i) -> float:
 	var along := junction.y if main_arm_is_vertical(junction) else junction.x
-	return fposmod(float(along) * Tuning.signal_travel_seconds(),
-			Tuning.signal_cycle_seconds())
+	return fposmod(float(along) * Tuning.signal_travel_seconds(_apart),
+			Tuning.signal_cycle_seconds(_apart))

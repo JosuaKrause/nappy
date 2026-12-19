@@ -67,7 +67,7 @@ func tree() -> RouteTree:
 	return _tree
 
 func _prepare(tag: String, parent: Node) -> void:
-	map = CityGenerator.generate(BASE + _i * STEP)
+	map = CityGenerator.generate(BASE + _i * STEP, Lattices.game())
 	city = RunCity.new_city(CITY_SCENE)
 	parent.add_child(city)
 	RunCity.build(city, RunCity.started_run(RUN_SEED), map)

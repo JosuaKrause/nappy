@@ -86,7 +86,7 @@ const PACING_STREET_TILE := Vector2i(38, 44)
 static func _walked_corridor(map: CityMap) -> FakeCorridor:
 	var street := map.street_network().segment_containing(WALKED_STREET_TILE)
 	var tiles: Array[Vector2i] = []
-	var band := Corridor.sidewalk_bands(street.tile_rect(), street.horizontal)[1]
+	var band := Lattices.game().sidewalk_bands(street.tile_rect(), street.horizontal)[1]
 	for y in range(band.position.y, band.end.y):
 		for x in range(band.position.x, band.end.x):
 			tiles.append(Vector2i(x, y))
@@ -115,7 +115,7 @@ func _test_a_body_closing_a_route_sidewalk_is_refused(t: TestRunner) -> void:
 			% walked.size())
 	var band: Rect2i = walked[0][1]
 	var middle := band.get_center()
-	var far := middle + Vector2i(0, CityMap.period() * 3)
+	var far := middle + Vector2i(0, Lattices.across().period() * 3)
 	var on_it := _at(map, "burst_water_main", middle)
 	var away := _at(map, "burst_water_main", far)
 	t.check(on_it != null and away != null, "the body stands on both")
@@ -191,7 +191,7 @@ func _test_a_row_with_no_body_that_is_loud_over_a_route_sidewalk_is_refused(t: T
 	var rule := RouteSidewalkRule.new(map, corridor)
 	var band: Rect2i = corridor.walked_sidewalks(map)[0][1]
 	var middle := band.get_center()
-	var far := middle + Vector2i(0, CityMap.period() * 3)
+	var far := middle + Vector2i(0, Lattices.across().period() * 3)
 	var on_it := _at(map, "curfew_announce", middle)
 	var away := _at(map, "curfew_announce", far)
 	t.check(on_it != null and away != null and on_it.obstructs_within() == 0.0
@@ -223,7 +223,7 @@ func _test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t: TestR
 
 ## A tile on a street no route runs along, a street away from the walked one in the cases above.
 static func _far_from_the_routes() -> Vector2i:
-	return WALKED_STREET_TILE + Vector2i(0, CityMap.period() * 3)
+	return WALKED_STREET_TILE + Vector2i(0, Lattices.across().period() * 3)
 
 func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 	var map := _alley_map()
@@ -288,19 +288,19 @@ class _Route extends Corridor:
 static func _alley_map() -> CityMap:
 	var map := StreetMap.full()
 	map.lay_home(HOME)
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
-	for y in range(origin.y, origin.y + Tuning.BLOCK_SIZE):
-		for x in range(origin.x, origin.x + Tuning.BLOCK_SIZE):
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
+	for y in range(origin.y, origin.y + Lattices.game().block()):
+		for x in range(origin.x, origin.x + Lattices.game().block()):
 			map.set_tile(Vector2i(x, y), GameEnums.TileType.ALLEY)
 	return map
 
 static func _alley_route() -> _Route:
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
 	var tiles: Array[Vector2i] = []
-	for y in range(origin.y, origin.y + Tuning.BLOCK_SIZE):
+	for y in range(origin.y, origin.y + Lattices.game().block()):
 		for x: int in ROUTE_COLUMNS:
 			tiles.append(Vector2i(x, y))
-	for x in range(origin.x, origin.x + Tuning.BLOCK_SIZE):
+	for x in range(origin.x, origin.x + Lattices.game().block()):
 		for y: int in ROUTE_SIDEWALK_ROWS:
 			tiles.append(Vector2i(x, y))
 	return _Route.new(tiles)
@@ -347,8 +347,8 @@ func _test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t: TestR
 	var map := _alley_map()
 	var route := _alley_route()
 	var counting := RouteGroundRule.new(map, route, true, _home_street(map))
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
-	var middle := origin.x + Tuning.BLOCK_SIZE / 2
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
+	var middle := origin.x + Lattices.game().block() / 2
 	var across := Vector2i(middle, ROUTE_SIDEWALK_ROWS[1])
 	var far := Vector2i(middle, FAR_SIDEWALK_ROW)
 	t.check(map.tile_at(across) == GameEnums.TileType.SIDEWALK
@@ -380,9 +380,9 @@ func _test_a_lens_over_a_routes_ground_off_the_streets_is_refused(t: TestRunner)
 			"the man shouting has no body and counts against her line")
 	t.check(not rule.allows(man, Vector2i(beside, ALLEY_ROW - 3), NONE, NONE),
 			"pacing the alley beside the route, his lens over the route's tiles, he is refused")
-	var origin := ALLEY_BLOCK * CityMap.period() + Vector2i.ONE * Tuning.STREET_WIDTH
+	var origin := Lattices.game().block_rect(ALLEY_BLOCK).position
 	var far := _pacing(map, Vector2i(origin.x + 1, FAR_SIDEWALK_ROW),
-			Vector2i(origin.x + Tuning.BLOCK_SIZE - 2, FAR_SIDEWALK_ROW))
+			Vector2i(origin.x + Lattices.game().block() - 2, FAR_SIDEWALK_ROW))
 	t.check(rule.allows(far, Vector2i(origin.x + 1, FAR_SIDEWALK_ROW), NONE, NONE),
 			"pacing the far side of the street north of the block, his lens short of the alley, he stands")
 	var counting := RouteGroundRule.new(map, route, true, _home_street(map))
@@ -406,7 +406,7 @@ func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 	var rule := RouteLineRule.new(RouteLineGround.new(map, corridor))
 	var burst := Shipped.rows().by_id("burst_water_main")
 	var home := home_street.tile_rect().get_center()
-	var far := home + Vector2i(0, CityMap.period() * 3)
+	var far := home + Vector2i(0, Lattices.across().period() * 3)
 	var on_the_home_street := EventPlan.new(burst, map.tile_to_world(home))
 	var off_the_routes := EventPlan.new(burst, map.tile_to_world(far))
 	t.check(_crosses_the_street_and_stops_short_of_its_boxes(burst, on_the_home_street),
@@ -418,8 +418,8 @@ func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 			"in the middle of a street far from the home street it stands")
 
 static func _crosses_the_street_and_stops_short_of_its_boxes(burst: EventDef, plan: EventPlan) -> bool:
-	var half_a_street := Tuning.STREET_WIDTH * Tuning.TILE_SIZE / 2.0
-	var half_a_block := Tuning.BLOCK_SIZE * Tuning.TILE_SIZE / 2.0
+	var half_a_street := Lattices.across().width_px() / 2.0
+	var half_a_block := Lattices.game().block() * Tuning.TILE_SIZE / 2.0
 	return plan.counts_against_the_line() \
 			and burst.line_reach() > half_a_street - Tuning.TILE_SIZE / 2.0 \
 			and burst.line_reach() < half_a_block - Tuning.TILE_SIZE / 2.0

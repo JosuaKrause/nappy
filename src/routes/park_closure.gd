@@ -56,8 +56,8 @@ class Edge extends StreetNetwork.Segment:
 	## The one-tile strip of the area's edge this fence stands on.
 	var run: Rect2i
 
-	func _init(anchor: Vector2i, strip: Rect2i, runs_horizontal: bool) -> void:
-		super(anchor, runs_horizontal)
+	func _init(lattice: StreetLattice, anchor: Vector2i, strip: Rect2i, runs_horizontal: bool) -> void:
+		super(lattice, anchor, runs_horizontal)
 		b = anchor
 		run = strip
 
@@ -93,9 +93,9 @@ var _to_along := 0.0
 var _joined_start := false
 var _joined_end := false
 
-func _init(anchor: Vector2i, calm_rect: Rect2i, strip: Rect2i, out: Vector2i,
+func _init(lattice: StreetLattice, anchor: Vector2i, calm_rect: Rect2i, strip: Rect2i, out: Vector2i,
 		start_turns := false, end_turns := false) -> void:
-	super(RoadClosure.Kind.PARK, Edge.new(anchor, strip, out.y != 0))
+	super(RoadClosure.Kind.PARK, Edge.new(lattice, anchor, strip, out.y != 0))
 	_area = calm_rect
 	_outward = out
 	_joined_start = start_turns
@@ -148,7 +148,8 @@ static func fence(map: CityMap, block: Vector2i) -> Array[ParkClosure]:
 			var start_turns := strip.has_point(start_corner) \
 					and _any_covers(runs[start_side], start_corner)
 			var end_turns := strip.has_point(end_corner) and _any_covers(runs[end_side], end_corner)
-			found.append(ParkClosure.new(block, rect, strip, out, start_turns, end_turns))
+			found.append(ParkClosure.new(map.lattice(), block, rect, strip, out, start_turns,
+					end_turns))
 	return found
 
 ## The four sides, the west and east first. **The order is load-bearing for the drawing**: `City`
@@ -211,7 +212,7 @@ static func _edge_tile(rect: Rect2i, out: Vector2i, i: int) -> Vector2i:
 
 ## How long this fence's one line is: from `_from_along` to `_to_along`, in pixels — never a
 ## street's width. Overrides `RoadClosure.barrier_width()`, which `City._spawn_barrier()` reads
-## instead of assuming `Tuning.STREET_WIDTH`; see the class doc.
+## instead of assuming a street's width; see the class doc.
 ##
 ## Overrides RoadClosure.barrier_width.
 func barrier_width() -> float:

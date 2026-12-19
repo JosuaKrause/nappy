@@ -22,4 +22,4 @@ priority: later
 1. [each-picture-at-its-own-feet.md](each-picture-at-its-own-feet.md), waiting for nothing.
 2. [the-car-in-two-halves.md](the-car-in-two-halves.md), after the first is measured on a phone.
 
-**Proposed, not asked for:** the band `later`; the two items and their order; that the chaser's arrow is drawn over the hood; and that this entry is filed apart from the entries velvet-magpie (what a thing blocks) and polite-owl (a guard posted at a roadblock, who is sorted wrongly under today's rule as well), since each can be done without the others.
+**Proposed, not asked for:** the band `later`; the two items and their order; that the chaser's arrow is drawn over the hood; and that this entry is filed apart from the entry velvet-magpie (what a thing blocks), since each can be done without the other.

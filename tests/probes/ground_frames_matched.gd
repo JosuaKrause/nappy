@@ -156,7 +156,7 @@ func _run() -> void:
 		_city.schedule_scenery(DevFlags.new(OS.get_cmdline_user_args(), "", true).ground_mode() \
 				as SceneryGround.Mode, false)
 		add_child(_city)
-		RunCity.build(_city, run, CityGenerator.generate(4242))
+		RunCity.build(_city, run, CityGenerator.generate(4242, Lattices.game()))
 		_city.scenery.set_process(false)
 		_city.scenery_ground.set_process(false)
 		_city_mode = _city.scenery_ground.mode()

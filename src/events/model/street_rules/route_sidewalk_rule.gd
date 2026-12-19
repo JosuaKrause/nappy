@@ -276,7 +276,8 @@ static func closes_the_run(map: CityMap, rect: Rect2i, horizontal: bool,
 ## the same test covers it without naming it. Public because the line rule takes a street's ground
 ## the same way (`RouteLineRule`), and one reading asked twice is stated once.
 static func is_a_carriageway_tile(map: CityMap, tile: Vector2i, horizontal: bool) -> bool:
-	if not CityMap.is_road_offset(CityMap.corridor_offset(tile.y if horizontal else tile.x)):
+	var street := map.lattice().streets(not horizontal)
+	if not street.is_road(street.offset_at(tile.y if horizontal else tile.x)):
 		return false
 	var type := map.tile_at(tile)
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
@@ -284,7 +285,7 @@ static func is_a_carriageway_tile(map: CityMap, tile: Vector2i, horizontal: bool
 ## The line a stroller needs, stated as a width rather than a reach: an edge-to-edge gap has to be
 ## at least this wide for her whole body to fit inside it, once a row's own edge and the sidewalk's
 ## true boundary — the kerb, or the frontage wall — are both hard edges neither of them may cross.
-## The same number as the far-lane distance `EventDef` compares a reach to (`EventDef._THE_FAR_LANE`, one tile of 32px; `EventDef.reaches_the_far_lane()` asks it), read as a
+## The same number as the far-lane distance `EventDef` compares a reach to (`StreetLattice.far_lane_px()`, one tile of 32px; `EventDef.reaches_the_far_lane()` asks it), read as a
 ## width because this clause measures one directly rather than comparing a reach to a fixed tile.
 const HER_LANE_CLEARANCE := 2.0 * Tuning.PLAYER_BODY_RADIUS
 

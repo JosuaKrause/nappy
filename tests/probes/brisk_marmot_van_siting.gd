@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 func _walk(row_id: String) -> Dictionary:
 	var out := {"handed": 0, "refused": 0, "handed_ms": [], "refused_ms": [], "row": row_id}
 	for i in FORCED_CITIES:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		var sites := MastSites.compute(Shipped.rows(), map)
 		# The way on is made once a walk, as the event manager hands it in, so a siting is not timed
 		# over the through roads' being worked out.

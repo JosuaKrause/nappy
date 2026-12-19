@@ -146,7 +146,7 @@ func _test_an_authored_scene_configures_the_rest_of_the_run(t: TestRunner) -> vo
 	t.check(not own.plays_an_authored_scene() and own.authored_map() == null and not own.lessons_learned(),
 			"the game's own run is configured by no scene")
 	var scene := _LearnedScene.new()
-	scene.map = CityMap.new(Vector2i(2, 2))
+	scene.map = CityMap.new(Lattices.game(), Vector2i(2, 2))
 	var flow := RunFlow.new()
 	flow.author(scene)
 	t.check(flow.plays_an_authored_scene() and flow.scene() == scene, "authoring the flow configures it with the scene")

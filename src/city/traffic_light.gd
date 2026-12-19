@@ -105,6 +105,19 @@ const DARK := -2
 ## that animates, and there are four at every junction on the spine.
 var _lit := -1
 
+## **Where the head stands that faces `heading`** at `at_junction` of `lattice`, in px: a tile's half out from
+## the junction box's near edge along `heading` and, across it, half the road and a tile's half to the driver's
+## right, so the post stands on the sidewalk by the curb and not against the frontage. The box's edge along
+## `heading` is the width of the street that crosses it; the road across is the one `heading` runs along.
+## `heading` is one of the four axis directions.
+static func place_of(lattice: StreetLattice, at_junction: Vector2i, heading: Vector2) -> Vector2:
+	var vertical := heading.x == 0.0
+	var inset := float(Tuning.TILE_SIZE) * 0.5
+	var right := Vector2(-heading.y, heading.x)
+	var half := lattice.cross_streets(vertical).width_px() * 0.5
+	var curb := lattice.streets(vertical).road_px() * 0.5 + inset
+	return lattice.box_middle(at_junction) * float(Tuning.TILE_SIZE) - heading * (half + inset) + right * curb
+
 ## Points an edge-on head at the traffic it stops. `heading` is the way that traffic travels, so
 ## the visors have to face back down it.
 func faces(heading: Vector2) -> void:

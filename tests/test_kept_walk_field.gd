@@ -34,7 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_a_forgotten_field_is_swept_afresh(t)
 
 func _lattice() -> _Map:
-	var map := _Map.new(Vector2i(WIDTH, HEIGHT))
+	var map := _Map.new(Lattices.game(), Vector2i(WIDTH, HEIGHT))
 	map.fill_rect(Rect2i(0, 0, WIDTH, HEIGHT), GameEnums.TileType.BUILDING)
 	for y: int in [2, 7, 12]:
 		map.fill_rect(Rect2i(0, y, WIDTH, 1), GameEnums.TileType.SIDEWALK)

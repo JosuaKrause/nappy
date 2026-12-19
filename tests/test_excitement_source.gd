@@ -46,7 +46,7 @@ class Fixed extends ExcitementSources:
 		return alone
 
 func _def(id: String, intensity: float, inner := 40.0, outer := 150.0) -> EventDef:
-	var draft := EventDraft.new(id)
+	var draft := EventDraft.new(id, Lattices.game())
 	draft.field(FieldSpec.of(intensity, inner, outer))
 	draft.warning(WarningSpec.lasting(0.0))
 	return draft.build()

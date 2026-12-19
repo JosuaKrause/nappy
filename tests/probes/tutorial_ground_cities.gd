@@ -51,7 +51,7 @@ func run(t: TestRunner) -> void:
 		var map: CityMap = null
 		var valid := false
 		for attempt in CityGenerator.MAX_ATTEMPTS:
-			map = CityGenerator._attempt(seed_value + attempt)
+			map = CityGenerator._attempt(seed_value + attempt, Lattices.game())
 			var problem := CityGenerator._validate(map)
 			if problem == "":
 				valid = true
@@ -103,9 +103,9 @@ static func _least_and_median(values: Array[int]) -> String:
 ## A hash of the tiles of a recipe-style city (made from pins, `context_seed` alone here) for each of a
 ## few seeds: the same numbers on both trees say a recipe city is tile for tile what it was.
 func _print_the_recipe_cities() -> void:
-	var size := CityMap.map_tiles()
+	var size := Lattices.game().map_tiles()
 	for seed_value: int in [1, 2, 3, 7, 12, 40, 1917501]:
-		var map := CityGenerator._attempt(seed_value, {"context_seed": seed_value})
+		var map := CityGenerator._attempt(seed_value, Lattices.game(), {"context_seed": seed_value})
 		var bytes := PackedByteArray()
 		for y in size.y:
 			for x in size.x:

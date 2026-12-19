@@ -625,7 +625,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 ## this touches nothing the catalogue or another instance shares.
 ##
 ## **The same reach `place_hard_on` already overrides, at the alley's own mouth this time.** The
-## catalogue `roadblock` row's band (`EventCatalogue.ROADBLOCK_REACH`) draws and collides at 128px
+## catalogue `roadblock` row's band (`EventCatalogue.roadblock_reach()`) draws and collides at 128px
 ## across — double an alley's own `ALLEY_WIDTH_TILES` × `Tuning.TILE_SIZE` (64px) — so the barrier
 ## would lie across the roof edges of the lots either side of the mouth
 ## (`docs/playtests/PLAYTEST-57.md`, "Roofs": *"the barrier looks on top of the roof in those
@@ -712,7 +712,7 @@ static func door_positions(map: CityMap, segment: StreetNetwork.Segment) -> Arra
 
 ## The three bodies a street door stands at `door_positions()`: a `checkpoint_hut` on each pavement
 ## lane and a `checkpoint_gate` on the road between them, `SealPlanner.positions_across` at
-## `Tuning.TILE_SIZE`, which comes out at three across the street's own `STREET_WIDTH` (sidewalk,
+## `Tuning.TILE_SIZE`, which comes out at three across the street's own width (sidewalk,
 ## road, sidewalk, each exactly two tiles). Off the main road they are the same three positions
 ## `place_hard_on` would give the wall at the mouth; a main-road door's stand
 ## `MAIN_ROAD_DOOR_INSET` tiles further in.

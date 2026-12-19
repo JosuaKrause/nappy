@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "Day 12: the police car drives west across the screen",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "car": {
+   "world": [
+    3120.0,
+    2800.0
+   ]
+  },
+  "start": {
+   "world": [
+    3024.0,
+    2704.0
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 12,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "car",
+    "row": "police_patrol",
+    "at": "car",
+    "route_seed": 1
+   }
+  ]
+ },
+ "playback": {
+  "settled_camera": true,
+  "walk": "10p",
+  "duration": 10.0,
+  "capture_at": 1,
+  "observations": []
+ }
+}

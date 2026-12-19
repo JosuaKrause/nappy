@@ -37,7 +37,7 @@ var _maps: Array[CityMap] = []
 ## whole sweep (`BASE_SEED + index * 13`), so a part sees the cities the one suite saw.
 func prepare(first: int, count: int) -> void:
 	for i in range(first, first + count):
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 13))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 13, Lattices.game()))
 
 
 ## The whole point. Every seed, every day, after the planner has taken what it wants.
@@ -237,7 +237,7 @@ func case_a_crane_stands_only_where_its_tower_fits(t: TestRunner) -> void:
 						"%s stands on an east-west street with building lots behind it" % label)
 				var drawn := ClosureMarker.tower_rect(closure.kind())
 				drawn.position += closure.cause_centre(map)
-				var block_top := float(street.tile_rect().position.y - Tuning.BLOCK_SIZE) \
+				var block_top := float(street.tile_rect().position.y - Lattices.game().block()) \
 						* Tuning.TILE_SIZE
 				t.check(drawn.position.y >= block_top,
 						"%s's tower tops out inside the block north of its street (%.0f, the block %.0f)"

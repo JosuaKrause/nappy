@@ -147,15 +147,16 @@ static func _snap_to_ground(map: CityMap, from: Vector2) -> Vector2:
 static func _junction_sites(map: CityMap) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	var count := StreetNetwork.junction_count()
-	var period := CityMap.period()
-	var corners: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(Tuning.STREET_WIDTH, -1),
-			Vector2i(-1, Tuning.STREET_WIDTH), Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH)]
+	var lattice := map.lattice()
+	var past := lattice.box_size()
+	var corners: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(past.x, -1), Vector2i(-1, past.y),
+			past]
 	for jy in count.y:
 		for jx in count.x:
 			var junction := Vector2i(jx, jy)
 			if not StreetNetwork.in_bounds(junction):
 				continue
-			var box_origin := junction * period
+			var box_origin := lattice.box_origin(junction)
 			for corner in corners:
 				var snapped := _snap_to_ground(map, map.tile_to_world(box_origin + corner))
 				if snapped != Vector2.INF:
@@ -182,11 +183,11 @@ static func _main_road_sites(map: CityMap) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	if map.main_road_corridor() < 0:
 		return found
-	var period := CityMap.period()
-	var x := map.main_road_corridor() * period + Tuning.STREET_WIDTH / 2
+	var up := map.lattice().up()
+	var x := up.start_of(map.main_road_corridor()) + up.width() / 2
 	var count := StreetNetwork.junction_count()
 	for jy in maxi(count.y - 1, 0):
-		var y := jy * period + Tuning.STREET_WIDTH + Tuning.BLOCK_SIZE / 2
+		var y := map.lattice().across().block_middle(jy)
 		var snapped := _snap_to_ground(map, map.tile_to_world(Vector2i(x, y)))
 		if snapped != Vector2.INF:
 			found.append(snapped)
@@ -208,7 +209,7 @@ static func is_eligible(rows: EventCatalogue, at: Vector2, map: CityMap,
 	return not _reaches_a_possible_door(rows, at, points)
 
 static func _too_close_to_home(at: Vector2, map: CityMap) -> bool:
-	var margin := MAST_HOME_STREET_MARGIN * float(CityMap.period()) * Tuning.TILE_SIZE
+	var margin := MAST_HOME_STREET_MARGIN * map.lattice().longest_period_px()
 	return at.distance_to(map.doorstep_world_position()) < margin \
 			or at.distance_to(map.home_world_position()) < margin
 

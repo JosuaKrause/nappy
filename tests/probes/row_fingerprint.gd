@@ -115,7 +115,7 @@ func run(t: TestRunner) -> void:
 		_variant("out_of_the_car_goes@day%d" % day,
 				Shipped.rows().man_out_of(Shipped.hunting_van(), spec))
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		for day in DAYS:
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)

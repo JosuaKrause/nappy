@@ -37,7 +37,7 @@ func _access(network: StreetNetwork, key: Vector3i) -> Array[StreetNetwork.Segme
 ## The doorstep street runs south from junction (0, 0). A chain of four streets along the top row
 ## leads east to the street the calm area opens onto.
 func _test_a_closed_street_carries_no_route(t: TestRunner) -> void:
-	var network := StreetNetwork.new()
+	var network := StreetNetwork.new(Lattices.game())
 	var home := network.by_key(Vector3i(0, 0, 1))
 	var arrive := Vector3i(4, 0, 0)
 	var chain: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(2, 0, 0),
@@ -60,7 +60,7 @@ func _test_a_closed_street_carries_no_route(t: TestRunner) -> void:
 ## street at (2, 0): the top row, and the row below with the last step up. A closure on the second
 ## leaves one, never two, since the closed street is not a street a route can take.
 func _test_a_route_through_a_closed_street_is_not_a_second_route(t: TestRunner) -> void:
-	var network := StreetNetwork.new()
+	var network := StreetNetwork.new(Lattices.game())
 	var home := network.by_key(Vector3i(0, 0, 1))
 	var arrive := Vector3i(2, 0, 0)
 	var top: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(1, 0, 0)]
@@ -82,7 +82,7 @@ func _test_a_route_through_a_closed_street_is_not_a_second_route(t: TestRunner) 
 
 ## The same two routes, counted up to a cap: a cap is a ceiling, so one asked for one is one.
 func _test_the_count_stops_at_its_cap(t: TestRunner) -> void:
-	var network := StreetNetwork.new()
+	var network := StreetNetwork.new(Lattices.game())
 	var home := network.by_key(Vector3i(0, 0, 1))
 	var arrive := Vector3i(2, 0, 0)
 	var open: Array[Vector3i] = [arrive, Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(0, 1, 0),

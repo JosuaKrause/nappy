@@ -28,7 +28,7 @@ extends RefCounted
 ## place one properly and guide to that -- just make sure it's closeby"; inbox #1185 in gentle-owl)*: on several
 ## cities, reading the mark takes a roadblock the day placed, or swaps one in for one of the day's
 ## events wholly out of her view, within the widest ring it is looked for in
-## (`ResistanceDirector.ROADBLOCK_WIDER_REACH`), and with it standing she can still walk home and to
+## (`MarkReach.rings()`), and with it standing she can still walk home and to
 ## a calm area from where she read the mark.
 ##
 ## **The guard's walk round a building is drawn** (`_test_the_guard_walks_round_a_building_to_her()`, on
@@ -864,7 +864,7 @@ func _test_the_guard_walks_round_a_building_to_her(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var run := RunCity.started_run(RUN_SEED)
 	var events := StreetEvents.over(t, map, run, DayStreets.new())
-	var block := CityMap.block_rect(ACROSS_BLOCK)
+	var block := Lattices.game().block_rect(ACROSS_BLOCK)
 	var from := map.tile_to_world(Vector2i(block.position.x + block.size.x / 2, block.position.y - 2))
 	var at := map.tile_to_world(Vector2i(block.position.x + block.size.x / 2, block.end.y + 1))
 	var guard := events.spawn_extra(Shipped.rows().task_guard(), from)
@@ -969,7 +969,7 @@ func _test_the_roadblock_is_placed_under_the_rules_close_by(t: TestRunner, seed_
 	var away := roadblock.global_position.distance_to(her)
 	# A found one she touches from ground her paths reach within the widest ring, a tile and a half
 	# from its body at most; a section the swap takes is the nearest along her paths, however far.
-	var widest: float = ResistanceDirector.ROADBLOCK_WIDER_REACH.back()
+	var widest: float = MarkReach.widest(Lattices.game())
 	var touch := EventPlan.new(roadblock.row(), Vector2.ZERO).blocking_radius() \
 			+ Tuning.TILE_SIZE * 2.0
 	t.check(swapped or away <= widest + touch,
@@ -1078,7 +1078,7 @@ func _test_a_section_across_the_city_is_confirmed(t: TestRunner) -> void:
 			continue
 		chosen = section
 		chosen_distance = distance
-	t.check(chosen != null and chosen_distance > ResistanceDirector.ROADBLOCK_WIDER_REACH.back(),
+	t.check(chosen != null and chosen_distance > MarkReach.widest(Lattices.game()),
 			"(across) a route-adjacent section on undrawn ground stands %.0fpx from her and "
 			% chosen_distance + "from her door, past the widest ring a roadblock is looked for in")
 	if chosen == null:
@@ -1102,7 +1102,7 @@ func _test_a_section_across_the_city_is_confirmed(t: TestRunner) -> void:
 	_tear_down(player, director, city)
 
 ## Whether the ground along a way from home to `tile` has drawn, as a place the director confirmed
-## has it (`WayConfirmation`): no undrawn unit of the day lies within `Tuning.EVENT_DRAW_AHEAD` of
+## has it (`WayConfirmation`): no undrawn unit of the day lies within `UnitDraw.draw_ahead()` of
 ## every `WayConfirmation.STEP`th tile of a shortest way from home over the walk's reach
 ## (`DayReach.way_from_home()`), nor of `tile` itself. False where the walk's reach has no way.
 static func _the_way_has_drawn(city: City, tile: Vector2i) -> bool:
@@ -1115,7 +1115,7 @@ static func _the_way_has_drawn(city: City, tile: Vector2i) -> bool:
 	for k in range(0, way.size(), WayConfirmation.STEP):
 		asked.append(way[k])
 	for at in asked:
-		if not units.undrawn_within(city.map().tile_to_world(at), Tuning.EVENT_DRAW_AHEAD) \
+		if not units.undrawn_within(city.map().tile_to_world(at), UnitDraw.draw_ahead(Lattices.game())) \
 				.is_empty():
 			return false
 	return true
@@ -1321,7 +1321,7 @@ func _build_city(t: TestRunner, seed_value: int) -> City:
 	_run = RunCity.started_run(RUN_SEED)
 	_city = RunCity.new_city(CITY_SCENE)
 	t.add_child(_city)
-	RunCity.build(_city, _run, CityGenerator.generate(seed_value))
+	RunCity.build(_city, _run, CityGenerator.generate(seed_value, Lattices.game()))
 	return _city
 
 func _start_the_day(t: TestRunner, city: City, seed_value: int) -> ResistanceDirector:

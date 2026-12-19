@@ -64,7 +64,7 @@ func run(context: DawnContext) -> void:
 		var row_id := slot.row_id()
 		var def := context.rows().heated(context.rows().by_id(row_id),
 				context.heat()).for_day(day)
-		var plan := _stand(def, _tiles_for(route, slot), map, ground, locations, judged, events)
+		var plan := _stand(def, _tiles_for(route, slot, map.lattice()), map, ground, locations, judged, events)
 		context.note("plan", "day %d's tutorial: %s %s" % [day, row_id,
 				("at " + RunTrace.tile(map.world_to_tile(plan.placed_at()))) if plan
 				else "has no tile of its slot the day's rules allow"])
@@ -86,7 +86,8 @@ func run(context: DawnContext) -> void:
 ## its street (the line's or the far one), nearest the place its offers start from (the middle of the
 ## sidewalk, or the junction box she comes onto the street by), ties in reading
 ## order. Empty where the route has no such street.
-static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Array[Vector2i]:
+static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot,
+		lattice: StreetLattice) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
 	var streets := route.lesson_streets()
 	if slot.street() < 0 or slot.street() >= streets.size():
@@ -96,7 +97,7 @@ static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Arra
 			else route.far_sidewalk(street)
 	var from := Vector2(band.get_center())
 	if slot.from() == TutorialLessons.From.ARRIVAL_BOX:
-		from = _box_centre(route.arrives_at(street))
+		from = lattice.box_middle(route.arrives_at(street))
 	for y in range(band.position.y, band.end.y):
 		for x in range(band.position.x, band.end.x):
 			tiles.append(Vector2i(x, y))
@@ -105,10 +106,6 @@ static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Arra
 		var db := (Vector2(b) - from).length_squared()
 		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
 	return tiles
-
-## The centre of `junction`'s box, in tiles.
-static func _box_centre(junction: Vector2i) -> Vector2:
-	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
 
 ## Stands `def` on the first tile of `tiles` that is its ground for the day and that the day's
 ## rules allow, assigned to the location holding it; answers the plan, or null where none is.

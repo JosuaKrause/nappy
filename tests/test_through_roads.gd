@@ -6,8 +6,6 @@ extends RefCounted
 ## (`StreetLayout.lay()`): a map is data, built as it is, and the one interaction asked is which
 ## stretches the survey keeps.
 
-## Three boxes along each axis: two periods of the lattice and a street's width.
-const SIZE := 2 * Tuning.BLOCK_SIZE + 3 * Tuning.STREET_WIDTH
 
 func run(t: TestRunner) -> void:
 	_test_a_whole_lattice_is_all_through_roads(t)
@@ -18,7 +16,7 @@ func run(t: TestRunner) -> void:
 
 ## The three by three lattice, its streets laid with no main road and no precinct.
 static func _lattice() -> CityMap:
-	var map := CityMap.new(Vector2i(SIZE, SIZE))
+	var map := CityMap.new(Lattices.game(), Lattices.map_of(Vector2i(2, 2)))
 	map.index_posts()
 	StreetLayout.lay(map)
 	return map
@@ -76,9 +74,8 @@ func _test_a_box_paved_whole_takes_its_four_stretches(t: TestRunner) -> void:
 func _test_a_closed_stretch_is_none_and_a_stub_it_leaves_is_dropped(t: TestRunner) -> void:
 	var map := _lattice()
 	var closed := {}
-	var period := CityMap.period()
-	for lane: int in CrowdLanes.ROAD_OFFSETS:
-		closed[Vector2i(lane, period - 3)] = true
+	for lane: int in Lattices.up().road_lanes():
+		closed[Vector2i(lane, Lattices.across().start_of(1) - 3)] = true
 	map.close_streets([FakeClosure.over_set(closed)] as Array[RoadClosure])
 	var roads := ThroughRoads.over(map, Mover.vehicle())
 	t.check(not roads.goes_on(Vector2i(0, 0), Vector2i.DOWN), "a closed stretch does not go on")
@@ -91,9 +88,8 @@ func _test_a_closed_stretch_is_none_and_a_stub_it_leaves_is_dropped(t: TestRunne
 ## stops a car): that stretch is not a through road.
 func _test_a_body_on_one_lane_takes_the_stretch(t: TestRunner) -> void:
 	var map := _lattice()
-	var period := CityMap.period()
-	var tiles: Array[Vector2i] = [Vector2i(period + Tuning.STREET_WIDTH + 2,
-			period + CrowdLanes.ROAD_OFFSETS[1])]
+	var tiles: Array[Vector2i] = [Vector2i(Lattices.up().end_of(1) + 2,
+			Lattices.across().start_of(1) + Lattices.across().road_lanes()[1])]
 	map.obstruct_tiles(1, tiles)
 	var roads := ThroughRoads.over(map, Mover.vehicle())
 	t.check(not roads.goes_on(Vector2i(1, 1), Vector2i.RIGHT),
@@ -104,9 +100,8 @@ func _test_a_body_on_one_lane_takes_the_stretch(t: TestRunner) -> void:
 ## at the most and the ends one, so the whole street is dropped.
 func _test_a_single_street_has_none(t: TestRunner) -> void:
 	var map := _lattice()
-	var period := CityMap.period()
 	for row: int in [1, 2]:
-		map.fill_rect(Rect2i(0, row * period, SIZE, Tuning.STREET_WIDTH),
+		map.fill_rect(Rect2i(0, Lattices.across().start_of(row), map.size_in_tiles().x, Lattices.across().width()),
 				GameEnums.TileType.BUILDING)
 	var roads := ThroughRoads.over(map, Mover.vehicle())
 	t.check(_through(roads).is_empty(), "a lattice that is a single street has no through road (%s)"

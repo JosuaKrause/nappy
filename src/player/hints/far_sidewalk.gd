@@ -6,7 +6,7 @@ extends RefCounted
 ## thought of a thing to avoid (`SeenThings`) shares it with: the same street, read once for both.
 ##
 ## Her way runs down the middle of her sidewalk's two lanes, so a lane is one tile each side of it, and the
-## street is sidewalk, carriageway, sidewalk (`Tuning.STREET_WIDTH`). A point of the way on no sidewalk
+## street is sidewalk, carriageway, sidewalk (`StreetSection`). A point of the way on no sidewalk
 ## (a junction box's crosswalk, a road) has no lanes: the point itself stands in for the lane.
 
 ## A lane's width: a tile.
@@ -57,14 +57,15 @@ func _init(map: CityMap, on_way: Vector2, direction: Vector2) -> void:
 		_her_lanes.append(on_way + step * (float(k) + 0.5))
 	for k in minus:
 		_her_lanes.append(on_way - step * (float(k) + 0.5))
+	var section := map.lattice().streets(_axis.y != 0.0)
 	for toward: float in [1.0, -1.0]:
 		var run := plus if toward > 0.0 else minus
 		var carriageway := _tiles_run(on_way + step * toward * float(run), step * toward, false,
-				Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH)
+				section.road())
 		if carriageway == 0:
 			continue
 		var past := on_way + step * toward * float(run + carriageway)
-		for k in _tiles_run(past, step * toward, true, Tuning.SIDEWALK_WIDTH):
+		for k in _tiles_run(past, step * toward, true, map.lattice().sidewalk()):
 			_far_lanes.append(past + step * toward * (float(k) + 0.5))
 		break
 

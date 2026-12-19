@@ -416,13 +416,13 @@ func _test_a_live_event_leaves_its_rows_spread_classification_alone(t: TestRunne
 ## lifetime owns the events page in the game. Mirror that owner explicitly around the rig, on a
 ## library of the fixture's own that every instance is handed.
 func _test_a_live_crash_registers_a_collision_shape_per_car(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var crash := Shipped.rows().by_id("car_accident")
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(EventPictures.ATLAS_GROUP)
 	for vertical: bool in [false, true]:
-		var tile := Vector2i(Tuning.STREET_WIDTH + 3, Tuning.STREET_WIDTH / 2) if vertical \
-				else Vector2i(Tuning.STREET_WIDTH / 2, Tuning.STREET_WIDTH + 3)
+		var tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2) if vertical \
+				else Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
 		var instance := EventInstance.new()
 		instance.setup(crash, map.tile_to_world(tile), PackedVector2Array(), Vector2.RIGHT,
 				EventSurroundings.new().reading(Shipped.rows()).on(map) \
@@ -720,7 +720,7 @@ func _test_flocks_are_not_skipped(t: TestRunner) -> void:
 ## barrier set up in a horizontal and a vertical alley of a generated map says which way it
 ## runs.
 func _test_roadwork_barrier_follows_alley_axis(t: TestRunner) -> void:
-	var map := CityGenerator.generate(4242)
+	var map := CityGenerator.generate(4242, Lattices.game())
 	var horizontal := Rect2i()
 	var vertical := Rect2i()
 	for rect: Rect2i in map.alley_lots():
@@ -756,7 +756,7 @@ func _test_roadwork_barrier_follows_alley_axis(t: TestRunner) -> void:
 
 ## A `width`×`height` map of sidewalk with the given tiles built on.
 func _walled_map(buildings: Array[Vector2i], width := 12, height := 12) -> CityMap:
-	var map := CityMap.new(Vector2i(width, height))
+	var map := CityMap.new(Lattices.game(), Vector2i(width, height))
 	map.fill_rect(Rect2i(0, 0, width, height), GameEnums.TileType.SIDEWALK)
 	for tile in buildings:
 		map.set_tile(tile, GameEnums.TileType.BUILDING)

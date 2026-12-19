@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 	var met_sum := 0
 	var no_dog_bought := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), day)
 		map.repaint(state)

@@ -10,7 +10,7 @@ var _counted := {}
 var _going := {}
 
 func _init() -> void:
-	super(null, StreetNetwork.Segment.new(Vector2i(0, 0), true),
+	super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true),
 			[] as Array[StreetNetwork.Segment], [] as Array[Vector2i], Vector2i.ZERO, Rect2i(), null,
 			[] as Array[StreetNetwork.Segment], Rect2i())
 

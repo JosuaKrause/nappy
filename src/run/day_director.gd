@@ -209,7 +209,9 @@ func start(the_spec: DaySpec, started := Callable(), stood := Callable()) -> Arr
 	use_the_world(world, resistance, _day)
 	# What the walk is won at, as the world it stands in answers it: the ways out, which the clock
 	# reads off the spec it was just handed, and her and her front door's map, which it reads itself.
-	_spec.use_exits(world.exits())
+	var city_map := world.city_map()
+	# Both stand on the main road, which runs up the screen.
+	_spec.use_exits(world.exits(), city_map.lattice().up().road_px() if city_map else 0.0)
 	_day.use_the_walk(world.home_map(), world.player())
 	# The city becomes today's city before anything is placed in it: the scheduler has to see the
 	# parks that are still parks, not yesterday's.
@@ -383,7 +385,7 @@ func _start_the_car_free_start() -> void:
 	if not _spec.starts_car_free() or route == null:
 		_crowd.use_car_free_start(null)
 		return
-	var start := CarFreeStart.for_route(route, _crowd.hold_new_cars, _crowd.let_cars_in)
+	var start := CarFreeStart.for_route(route, _city_map.lattice(), _crowd.hold_new_cars, _crowd.let_cars_in)
 	_crowd.use_car_free_start(start)
 	if not _title_in_front:
 		start.hold_now()

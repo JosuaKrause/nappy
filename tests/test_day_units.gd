@@ -9,7 +9,7 @@ extends RefCounted
 ## being held by exactly one unit.
 ##
 ## Built of plain values: `Location`s made by hand on the lattice's own numbers (a junction box at
-## `junction * CityMap.period()`, a street between two of them,
+## `Lattices.game().box_origin(junction)`, a street between two of them,
 ## `StreetNetwork.Segment.tile_rect()`), since a location is state and nothing here asks a map.
 
 func run(t: TestRunner) -> void:
@@ -25,7 +25,7 @@ func run(t: TestRunner) -> void:
 const ON := PlacementView.View.ON_THE_ROUTE
 
 static func _box_rect(junction: Vector2i) -> Rect2i:
-	return Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+	return Lattices.game().box_rect(junction)
 
 static func _located(segment: StreetNetwork.Segment, tiles: Rect2i, kind: int,
 		whole := Rect2i()) -> Location:
@@ -34,10 +34,10 @@ static func _located(segment: StreetNetwork.Segment, tiles: Rect2i, kind: int,
 
 ## A street's two sidewalk locations of its first section and that section.
 static func _street(junction: Vector2i, horizontal: bool) -> Array[Location]:
-	var segment := StreetNetwork.Segment.new(junction, horizontal)
+	var segment := StreetNetwork.Segment.new(Lattices.game(), junction, horizontal)
 	var rect := segment.tile_rect()
 	var found: Array[Location] = [_located(segment, rect, Location.Kind.SECTION)]
-	for band in Corridor.sidewalk_bands(rect, horizontal):
+	for band in Lattices.game().sidewalk_bands(rect, horizontal):
 		found.append(_located(segment, band, Location.Kind.SIDEWALK))
 	return found
 
@@ -63,7 +63,7 @@ static func _names(units: Array[PlacementUnit]) -> Array[String]:
 	return found
 
 static func _street_name(junction: Vector2i, horizontal: bool) -> String:
-	var rect := StreetNetwork.Segment.new(junction, horizontal).tile_rect()
+	var rect := StreetNetwork.Segment.new(Lattices.game(), junction, horizontal).tile_rect()
 	return "street:(%d, %d, %d, %d)" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y]
 
 static func _box_name(junction: Vector2i) -> String:
@@ -84,7 +84,7 @@ static func _city(with_lots: bool) -> Array[Location]:
 			Vector2i(4, 1), Vector2i(5, 1)]:
 		locations.append(_box(junction))
 	if with_lots:
-		var block := CityMap.block_rect(Vector2i(1, 1))
+		var block := Lattices.game().block_rect(Vector2i(1, 1))
 		var alley := Rect2i(block.position + Vector2i(3, 0), Vector2i(2, 8))
 		for third in 3:
 			locations.append(_lot(Rect2i(alley.position + Vector2i(0, third * 3), Vector2i(2, 3)),
@@ -94,7 +94,7 @@ static func _city(with_lots: bool) -> Array[Location]:
 	return locations
 
 func _test_locations_are_grouped_by_kind_and_what_they_are_part_of(t: TestRunner) -> void:
-	var units := DayUnits.of(_city(true), 1)
+	var units := DayUnits.of(Lattices.game(), _city(true), 1)
 	var all := units.undrawn_within(Vector2.ZERO, INF)
 	t.check(all.size() == 5 + 6 + 2, "five streets, six boxes, an alley and a square (%d units)"
 			% all.size())
@@ -102,7 +102,7 @@ func _test_locations_are_grouped_by_kind_and_what_they_are_part_of(t: TestRunner
 	t.check(street != null and street.kind() == PlacementGround.Kind.STREET
 			and street.locations().size() == 3,
 			"a street's section and its two sidewalks are one street unit")
-	var alley_rect := Rect2i(CityMap.block_rect(Vector2i(1, 1)).position + Vector2i(3, 0),
+	var alley_rect := Rect2i(Lattices.game().block_rect(Vector2i(1, 1)).position + Vector2i(3, 0),
 			Vector2i(2, 8))
 	var alley := _unit_named(units, "alley:(%d, %d, 2, 8)" % [alley_rect.position.x,
 			alley_rect.position.y])
@@ -113,7 +113,7 @@ func _test_locations_are_grouped_by_kind_and_what_they_are_part_of(t: TestRunner
 			and box.locations().size() == 1, "and a junction box is a unit of its own")
 
 func _test_a_street_touches_its_boxes_and_the_streets_meeting_there(t: TestRunner) -> void:
-	var units := DayUnits.of(_city(false), 1)
+	var units := DayUnits.of(Lattices.game(), _city(false), 1)
 	var north := _unit_named(units, _street_name(Vector2i(1, 1), true))
 	var south := _unit_named(units, _street_name(Vector2i(1, 2), true))
 	var east := _unit_named(units, _street_name(Vector2i(2, 1), false))
@@ -137,8 +137,8 @@ func _test_a_street_touches_its_boxes_and_the_streets_meeting_there(t: TestRunne
 	t.check(in_order, "and what it touches is answered in rank order, lowest first")
 
 func _test_a_lot_touches_the_ground_round_its_block(t: TestRunner) -> void:
-	var units := DayUnits.of(_city(true), 1)
-	var block := CityMap.block_rect(Vector2i(1, 1))
+	var units := DayUnits.of(Lattices.game(), _city(true), 1)
+	var block := Lattices.game().block_rect(Vector2i(1, 1))
 	var alley := _unit_named(units, "alley:(%d, %d, 2, 8)" % [block.position.x + 3,
 			block.position.y])
 	var square := _unit_named(units, "open:(%d, %d, 2, 4)" % [block.position.x + 6,
@@ -160,7 +160,7 @@ func _test_a_lot_touches_the_ground_round_its_block(t: TestRunner) -> void:
 	t.check(not _touch(units, alley, far), "while a street two blocks away does not")
 
 func _test_the_undrawn_units_nearest_first(t: TestRunner) -> void:
-	var units := DayUnits.of(_city(false), 1)
+	var units := DayUnits.of(Lattices.game(), _city(false), 1)
 	var at := Vector2(_box_rect(Vector2i(4, 1)).get_center()) * Tuning.TILE_SIZE
 	var near := units.undrawn_within(at, 4.0 * Tuning.TILE_SIZE)
 	t.check(near.size() == 2 and near[0].name() == _box_name(Vector2i(4, 1))
@@ -197,7 +197,7 @@ func _test_the_undrawn_units_nearest_first(t: TestRunner) -> void:
 ## of it the point is on, and a reach of nothing finds the unit the point stands in. A drawn unit is
 ## left out and a reach below zero finds none.
 func _test_the_undrawn_units_within_a_reach_are_the_ones_a_scan_finds(t: TestRunner) -> void:
-	var units := DayUnits.of(_city(true), 1)
+	var units := DayUnits.of(Lattices.game(), _city(true), 1)
 	var every := units.undrawn_within(Vector2.ZERO, INF)
 	var matches := true
 	var asked := 0
@@ -250,10 +250,10 @@ func _test_a_reach_widens_what_touches(t: TestRunner) -> void:
 	var north_name := _street_name(Vector2i(1, 1), true)
 	var south_name := _street_name(Vector2i(1, 2), true)
 	var far_name := _street_name(Vector2i(4, 1), true)
-	var plain := DayUnits.of(_city(false), 1)
+	var plain := DayUnits.of(Lattices.game(), _city(false), 1)
 	t.check(not _touch(plain, _unit_named(plain, north_name), _unit_named(plain, south_name)),
 			"by the item's relation two parallel streets a block apart do not touch")
-	var wide := DayUnits.of(_city(false), 1, 270.0)
+	var wide := DayUnits.of(Lattices.game(), _city(false), 1, 270.0)
 	var north := _unit_named(wide, north_name)
 	t.check(_touch(wide, north, _unit_named(wide, south_name))
 			and _touch(wide, _unit_named(wide, south_name), north),
@@ -269,7 +269,7 @@ static func _touch(units: DayUnits, a: PlacementUnit, b: PlacementUnit) -> bool:
 ## along its own streets is the walk's own order, and a change to the array answered changes nothing
 ## in the units.
 func _test_the_units_are_answered_in_the_order_first_met(t: TestRunner) -> void:
-	var units := DayUnits.of(_city(false), 1)
+	var units := DayUnits.of(Lattices.game(), _city(false), 1)
 	var wanted: Array[String] = [
 		_street_name(Vector2i(1, 1), true), _street_name(Vector2i(1, 2), true),
 		_street_name(Vector2i(1, 1), false), _street_name(Vector2i(2, 1), false),
@@ -288,7 +288,7 @@ func _test_the_units_are_answered_in_the_order_first_met(t: TestRunner) -> void:
 ## **Every location of the day is grouped into one unit**, none twice.
 func _test_every_location_is_grouped_into_one_unit(t: TestRunner) -> void:
 	var locations := _city(true)
-	var units := DayUnits.of(locations, 3)
+	var units := DayUnits.of(Lattices.game(), locations, 3)
 	var held := {}
 	var twice := false
 	for unit in units.all():

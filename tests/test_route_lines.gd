@@ -56,7 +56,7 @@ class Rig:
 	var label := Label.new()
 	var layer := CanvasLayer.new()
 	## The map the readout is handed: the layer only holds it, and none of these checks reads it.
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var run := RunState.new()
 
 	func _init(t: TestRunner, config: RunConfig) -> void:
@@ -181,12 +181,11 @@ func _plan(seed: int, day: int) -> _Built:
 
 ## The invariants: one polyline per route; the first point is the route's own first cell's centre
 ## (the doorstep is not on the tree, so nothing is drawn before it — see `RouteLines`'s own class
-## doc); the last is a calm tile's own centre; and every consecutive pair is one step apart — a
-## reachability-cell step (`ReachabilityGrid.CELL` = 2 tiles) for the interior, since that is the
+## doc); the last is a calm tile's own centre; and every consecutive pair is one step apart — from
+## the middle of a cell to the middle of one beside it for the interior, since that is the
 ## grain `RouteTree` stores it in, and a fixed, provably exact distance for the one calm-side
 ## connector this class adds beyond the tree.
 func _test_a_planned_day_yields_one_polyline_per_route_from_its_first_cell_to_calm(t: TestRunner) -> void:
-	var cell_step := float(ReachabilityGrid.CELL) * Tuning.TILE_SIZE
 	# The exact distance from a two-tile cell's own centre to the centre of a tile one 4-neighbour
 	# step beyond one of its four corners: (0.5, 0.5) - corner - delta, and only the two deltas
 	# that actually leave the cell (its other two stay inside the same cell and are never a real
@@ -219,10 +218,15 @@ func _test_a_planned_day_yields_one_polyline_per_route_from_its_first_cell_to_ca
 						"seed %d day %d: the last point sits on a calm tile" % [built.map.city_seed(), day])
 				# Interior cell-to-cell steps from the very first point, and the calm connector (the
 				# last pair, checked on its own fixed distance below).
+				var cells := built.map.route_cells()
 				for i2 in range(0, route.size() - 2):
-					t.close_to(route[i2].distance_to(route[i2 + 1]), cell_step,
-							"seed %d day %d: consecutive route cells are one reachability-cell step "
-							% [built.map.city_seed(), day] + "(%.0fpx) apart" % cell_step, 0.5)
+					var here := cells.cell_of(built.map.world_to_tile(route[i2]))
+					var next := cells.cell_of(built.map.world_to_tile(route[i2 + 1]))
+					t.check((next - here).length_squared() == 1
+							and cells.middle_of(here).is_equal_approx(route[i2])
+							and cells.middle_of(next).is_equal_approx(route[i2 + 1]),
+							"seed %d day %d: consecutive points are the middles of two cells side by side (%s, %s)"
+							% [built.map.city_seed(), day, here, next])
 				if route.size() >= 3:
 					var last_two_distance := route[route.size() - 2].distance_to(route[route.size() - 1])
 					t.close_to(last_two_distance, calm_step,

@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_both_worlds_events_report_on_the_bus_it_was_handed(t)
 	_test_the_dressed_day_pastes_the_walls(t)
 	await _test_the_tags_are_counted_before_the_walls_are_dressed(t)
+	await _test_the_walls_know_the_list_before_their_first_pasting(t)
 	await _test_each_setting_reaches_its_part(t)
 	_test_polygon_shadows_reach_the_crowd(t)
 	await _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t)
@@ -195,8 +196,8 @@ func _test_the_building_stands_its_events_alone(t: TestRunner) -> void:
 			Vector2.ZERO)
 	t.check(simulation.events().event_of(far_plan) != null,
 			"its events stream the whole plan, since the building is walked through doors")
-	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Tuning.BLOCK_SIZE)
-	var at := map.tile_to_world(Vector2i(stretch.x * CityMap.period() + 1, stretch.y + 2))
+	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.game().block())
+	var at := map.tile_to_world(Vector2i(stretch.x * Lattices.up().period() + 1, stretch.y + 2))
 	var yeller := simulation.events().spawn_extra(Shipped.rows()
 			.by_id("homeless_yeller"), at)
 	var answered := false
@@ -222,7 +223,7 @@ func _test_the_world_answers_her_from_the_events_then_the_crowd(t: TestRunner) -
 	crowd.start_day(1, rng, Vector2.ZERO)
 	crowd.clear()
 	var street_rig := CrowdStreetRig.new()
-	var stretch: Vector2i = street_rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.game().block())
 	var walker: CrowdAgent = street_rig.place_on(crowd, map, CrowdAgent.Kind.WALKER, stretch.x, 1,
 			float(stretch.y + 2) * Tuning.TILE_SIZE, 1.0)
 	var at := walker.global_position
@@ -266,8 +267,8 @@ func _test_both_worlds_events_report_on_the_bus_it_was_handed(t: TestRunner) -> 
 	builder.use_bus(bus)
 	var made := _city(t, builder)
 	var map: CityMap = made["map"]
-	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Tuning.BLOCK_SIZE)
-	var at := map.tile_to_world(Vector2i(stretch.x * CityMap.period() + 1, stretch.y + 2))
+	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.game().block())
+	var at := map.tile_to_world(Vector2i(stretch.x * Lattices.up().period() + 1, stretch.y + 2))
 	var before := bus.times("event_telegraphed")
 	_simulation(made).events().spawn_extra(Shipped.rows().by_id("homeless_yeller"),
 			at)
@@ -329,6 +330,42 @@ func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> v
 			% [Tuning.GRAFFITI_AFTER_TASKS[3], before, after])
 	_free(made)
 
+## **The walls know the run's list before their first pasting**: a city of the same twelve fronts,
+## whose dawns are none of them pasted yet, dressed through day 14 at once, holds sheets and holds
+## none on a wall place of its list (`Graffiti.keeps_bare()`). Handing the walls the list after
+## their first `dress_for()` would hang a first sheet on those cells.
+func _test_the_walls_know_the_list_before_their_first_pasting(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var buildings: Array[Building] = []
+	for front in _fronts(map, 6, 12):
+		var building := FrontReads.new_building()
+		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
+		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
+		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		buildings.append(building)
+	var made := _city(t, null, null, false, buildings, map)
+	var run: RunState = made["run"]
+	var walls := (made["simulation"] as Node).get_node("Posters") as PosterWalls
+	var list := Graffiti.new(GraffitiPlaces.of(walls.cells_for_tags(), map.home_tile(),
+			run.run_rng("graffiti")), null)
+	(made["world"] as CityDressing).day_dressed.emit(Tuning.RUN_LENGTH_DAYS,
+			DaySpec.for_day(Tuning.RUN_LENGTH_DAYS))
+	var on_wall_places := 0
+	var elsewhere := 0
+	for tile: Vector2i in run.posters().cells():
+		if list.keeps_bare(tile):
+			on_wall_places += 1
+		else:
+			elsewhere += 1
+	var wall_places := 0
+	for tile in walls.cells_for_tags():
+		wall_places += 1 if list.keeps_bare(tile) else 0
+	t.check(wall_places > 0 and elsewhere > 0 and on_wall_places == 0,
+			"%d wall places among the cells, %d sheets elsewhere, %d on a wall place"
+			% [wall_places, elsewhere, on_wall_places])
+	_free(made)
+
 ## How many tags `buildings` drew when last drawn: two paints each.
 static func _tags_drawn(buildings: Array[Building]) -> int:
 	var paints := 0
@@ -351,7 +388,7 @@ static func _fronts(map: CityMap, length: int, count: int) -> Array[Vector2i]:
 			if map.pavement_inward(tile) == Vector2i.UP \
 					and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING:
 				run += 1
-				if run == length and found.size() < count and x - last_x >= 2 * CityMap.period():
+				if run == length and found.size() < count and x - last_x >= 2 * Lattices.up().period():
 					found.append(Vector2i(x - length + 1, y))
 					last_x = x
 			else:
@@ -547,7 +584,7 @@ func _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t: TestRunne
 	var rng := RandomNumberGenerator.new()
 	rng.seed = RUN_SEED
 	var street_rig := CrowdStreetRig.new()
-	var stretch: Vector2i = street_rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.game().block())
 	var on_it := Vector2(float(stretch.x), float(stretch.y + 2)) * Tuning.TILE_SIZE
 	var far := Vector2.ZERO if on_it.distance_to(Vector2.ZERO) > on_it.distance_to(map.world_size()) \
 			else map.world_size()
@@ -618,10 +655,10 @@ func _test_a_body_on_a_lane_takes_the_car_there_away(t: TestRunner) -> void:
 	events.use_body_listener(func(tiles: Array[Vector2i]) -> void: told.append_array(tiles))
 	_start(first, spec)
 	events.draw_the_ground_round(Vector2.ZERO, INF)
-	var period := CityMap.period()
+	var period := Lattices.up().period()
 	var candidates: Array[Vector2i] = []
 	for tile in told:
-		if tile.x % period in CrowdLanes.ROAD_OFFSETS \
+		if tile.x % period in Lattices.up().road_lanes() \
 				and map.tile_to_world(tile).length() > 2.0 * Tuning.OUT_OF_SIGHT:
 			candidates.append(tile)
 	t.check(not candidates.is_empty(),
@@ -645,9 +682,9 @@ func _test_a_body_on_a_lane_takes_the_car_there_away(t: TestRunner) -> void:
 	for lane_tile in candidates:
 		var offset := lane_tile.x % period
 		var placed := crowd.add_recipe_actor("car-under-a-body", CrowdAgent.Kind.CAR,
-				Vector2(CrowdLanes.lane_centre(lane_tile.x / period, offset),
+				Vector2(CrowdLanes.lane_centre(Lattices.up(), lane_tile.x / period, offset),
 						float(lane_tile.y * Tuning.TILE_SIZE + 16)),
-				Vector2(0.0, CrowdLanes.road_direction(true, offset)), 130.0, 1)
+				Vector2(0.0, CrowdLanes.road_direction(Lattices.up(), offset)), 130.0, 1)
 		if placed["error"] == "":
 			car = placed["actor"]
 			break

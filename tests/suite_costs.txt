@@ -109,6 +109,7 @@ test_generator.gd 82699
 test_give_way.gd 329
 test_ground_floor.gd 16399
 test_ground_layers.gd 212
+test_ground_tiles.gd 100
 test_halo.gd 12773
 test_halo_behind.gd 32
 test_heat.gd 26631
@@ -121,6 +122,7 @@ test_lane_mover.gd 1300
 test_loose_dog_arrives.gd 13756
 test_loss_cause.gd 32
 test_main.gd 15596
+test_mark_reach.gd 10
 test_mast_place.gd 31
 test_masts.gd 13602
 test_meters.gd 86703
@@ -208,6 +210,7 @@ test_sited_ground.gd 1192
 test_spawn_siting.gd 51
 test_spent_park.gd 102950
 test_still_watch.gd 1525
+test_street_lattice.gd 2000
 test_street_network.gd 40
 test_stroller.gd 1332
 test_stroller_gait.gd 5361

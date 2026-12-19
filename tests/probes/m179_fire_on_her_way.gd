@@ -48,7 +48,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		RunCity.events(city).stream_within(Tuning.EVENT_STREAM_RADIUS)
 		for walk_name: String in ["out and back", "turns back", "off the path", "stays near home"]:
 			var result := _walk_one(t, city, run, seed_value, walk_name)
@@ -238,14 +238,15 @@ func _the_way_round(city: City, from: Vector2, to: Vector2, plan: EventPlan,
 	var goal := grid.node_at(city.map().world_to_tile(to))
 	if start < 0 or goal < 0:
 		return -1.0
-	var seen := {start: 0}
+	# Node -> how far the walk to it is, from the middle of one cell to the next, in px.
+	var seen := {start: 0.0}
 	var queue: Array[int] = [start]
 	var head := 0
 	while head < queue.size():
 		var node: int = queue[head]
 		head += 1
 		if node == goal:
-			return float(seen[node]) * ReachabilityGrid.CELL * Tuning.TILE_SIZE
+			return float(seen[node])
 		for edge: Array in grid.neighbours(node):
 			var next: int = edge[0]
 			if seen.has(next):
@@ -257,7 +258,7 @@ func _the_way_round(city: City, from: Vector2, to: Vector2, plan: EventPlan,
 				if engine and engine_at != Vector2.INF \
 						and centre.distance_to(engine_at) <= engine.heard_within():
 					continue
-			seen[next] = int(seen[node]) + 1
+			seen[next] = float(seen[node]) + tree.cell_centre(grid.cell_of(node)).distance_to(centre)
 			queue.append(next)
 	return -1.0
 

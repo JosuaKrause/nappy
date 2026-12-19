@@ -14,7 +14,7 @@ const ON := PlacementView.View.ON_THE_ROUTE
 
 ## A unit of one junction location at `x` blocks along.
 static func _unit(x: int) -> PlacementUnit:
-	var tiles := Rect2i(Vector2i(x * CityMap.period(), 0), Vector2i.ONE * Tuning.STREET_WIDTH)
+	var tiles := Rect2i(Vector2i(x * Lattices.up().period(), 0), Lattices.game().box_size())
 	var location := Location.new(null, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE, ON,
 			true, Location.Kind.JUNCTION, tiles)
 	var locations: Array[Location] = [location]

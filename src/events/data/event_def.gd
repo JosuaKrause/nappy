@@ -94,7 +94,8 @@ enum Look {
 	                    ## the same man are one look.
 	ROADBLOCK,    ## Poured concrete and a hazard stripe. A street being *held*.
 	UNMARKED_VAN, ## No windows, no livery, a door standing open. The one with a hole in it.
-	ROBBER,       ## Two postures — waiting in the hood, and coming.
+	ROBBER,       ## A man in a hood, drawn from his model (`ModelledFigure.robber()`): he waits, warns her
+	              ## standing or walking at her, sprints, reaches for her and walks off.
 	RIOT_VAN,     ## The same dark box as the unmarked van, with mesh over every window.
 	ARMY_TRUCK,   ## Olive, and the only canvas back in the game.
 	BARRICADE,    ## Whatever was on the street, stacked by somebody.
@@ -135,18 +136,19 @@ enum Look {
 	# ---- the resistance's own robber, sent after her ----
 	ROBBER_GIVING_CHASE, ## The man a handed-over task sets on her — the alley robber himself, only
 	                     ## ever drawn coming (he never waits), badged by his side view, since
-	                     ## `ROBBER`'s badge is already the front of the lunge.
+	                     ## `ROBBER`'s badge is already the front diagonal of the lunge.
 	# ---- the resistance's own guard, sent after her from the van ----
 	VAN_GUARD_GIVING_CHASE, ## The guard the van's task sets on her — the same man as `DOOR_GUARD`
 	                        ## and `MASKED_PURSUER`, only ever drawn coming, badged by his back
 	                        ## view, the one picture of him neither of theirs already stands for.
 	# ---- the pursuer on foot a torn poster sends, or an investigating car lets out ----
-	POLICEMAN_GIVING_CHASE, ## A policeman on foot, through day 8: a peaked cap and a baton, the
-	                        ## robber's two postures one for one — waiting while his notice runs,
-	                        ## lunging once he chases — badged by the lunge's own silhouette.
+	POLICEMAN_GIVING_CHASE, ## A policeman on foot, through day 8: a peaked cap and a baton, drawn
+	                        ## from his model (`ModelledFigure.policeman()`): his palm raised through a
+	                        ## notice, running once he chases, reaching for her at the end and walking
+	                        ## off. Badged by the lunge's own silhouette.
 	GUARDSMAN_GIVING_CHASE, ## The same pursuer from day 9, once guards are in the city: the
-	                        ## checkpoint guard's own drawing, standing then lunging as
-	                        ## `DOOR_GUARD` is drawn, badged by the lunge's front diagonal, the
+	                        ## checkpoint guard himself, drawn from his model as
+	                        ## `DOOR_GUARD` is, badged by the lunge's front diagonal, the
 	                        ## one picture of the guard no other look already stands for.
 	# ---- the escape city's explosion, drawn only in its badge ----
 	EXPLOSION,        ## A burst on the ground and its mushroom of smoke: the screen-edge badge of
@@ -222,6 +224,7 @@ enum SpawnMode {
 func _init(draft: EventDraft) -> void:
 	_draft = draft
 	_id = draft.drafted_id()
+	_lattice = draft.drafted_lattice()
 	_kind = draft.drafted_kind()
 	_ambient_source = draft.drafted_ambient_source()
 	_noun = draft.drafted_noun()
@@ -283,6 +286,14 @@ var _id: String
 
 func id() -> String:
 	return _id
+
+## How the streets the row stands on are laid out: what `ahead_of_player_lead()`,
+## `reaches_the_far_lane()` and `_way_across_reach_bound()` measure, and what `BodyStance` finds the
+## curb and the middle of its street by.
+var _lattice: StreetLattice
+
+func lattice() -> StreetLattice:
+	return _lattice
 
 var _kind: GameEnums.EventKind
 
@@ -1248,13 +1259,13 @@ func validate() -> bool:
 		push_error("event '%s' does not declare its thought (`row.thought(ThoughtSpec....)`): a to-avoid, a harmless one or none" % _id)
 		return false
 	# **A row that comes down a sidewalk toward her on foot, slower than she walks, is heard from no
-	# line of hers at the far column** (`WAY_ACROSS_REACH_BOUND`): `WayAcrossRule` names the place she
+	# line of hers at the far column** (`_way_across_reach_bound()`): `WayAcrossRule` names the place she
 	# steps across to by the lattice and carries no row's id, so a slow row down her line that grew
 	# past the bound fails here instead of quietly falling outside the rule.
 	if is_heard_at_the_far_column():
 		push_error(("event '%s' comes down a sidewalk on foot slower than she walks with a line reach "
 				% _id) + "of %.1fpx, not under the %.1fpx from a sidewalk's curb edge to the far column" % [
-				line_reach(), WAY_ACROSS_REACH_BOUND])
+				line_reach(), _way_across_reach_bound()])
 		return false
 	# **A row that raises a thought says what she calls the thing** (`ThoughtSpec.called()`), or the thought
 	# would name nothing.
@@ -1666,25 +1677,27 @@ func minimum_telegraph() -> float:
 ##
 ## That flat lead is right for anything that starts moving the instant it is sited. For anything
 ## a row that holds still through its telegraph the crossing only starts once the telegraph is over, so the lead
-## prices the time until the row is at the middle of its own run in walking distance.
+## prices the time until the row is at the middle of its own run in walking distance. The half
+## crossing it prices is the widest street of the city (`StreetLattice.widest_street_px()`), since
+## the lead is settled before the street is known and has to be enough on any.
 func ahead_of_player_lead() -> float:
 	if not _route.moves() or _route.speed() <= 0.0:
 		return Tuning.AHEAD_LEAD_DISTANCE
-	var half_crossing := float(Tuning.STREET_WIDTH) * Tuning.TILE_SIZE
+	var half_crossing := _lattice.widest_street_px()
 	var time_to_middle := half_crossing / _route.speed()
 	if _warning.holds_still():
 		time_to_middle += telegraphs_for()
 	return maxf(Tuning.AHEAD_LEAD_DISTANCE, time_to_middle * Tuning.WALK_SPEED)
 
 ## **How much longer a crossing that holds still crouches when its run is shorter than the one its
-## lead was timed for** (`ahead_of_player_lead()`, a half crossing of `Tuning.STREET_WIDTH` tiles):
+## lead was timed for** (`ahead_of_player_lead()`, a half crossing as long as the widest street is wide):
 ## a run of `run` px, cut where a solid stands nearer, reaches the middle sooner by the run it lost,
 ## so it holds that much longer and still reaches the middle when she does. Zero for a run as long
 ## as the timed one, and for a row that does not hold still.
 func crouch_for_a_run(run: float) -> float:
 	if not _route.moves() or _route.speed() <= 0.0 or not holds_still():
 		return 0.0
-	return maxf(0.0, (float(Tuning.STREET_WIDTH) * Tuning.TILE_SIZE - run) / _route.speed())
+	return maxf(0.0, (_lattice.widest_street_px() - run) / _route.speed())
 
 ## **The nearest to her line a crossing that holds still may crouch**, in px, so she walking on is
 ## outside its field (`heard_within()`) for the whole crouch. A run that starts `run` px off her line
@@ -1903,7 +1916,7 @@ func stands_on_its_band_middle() -> bool:
 	return _is_an_unpinned_standing_body() and not _spans_the_street
 
 ## Whether the row's body stands on the kerb beside the carriageway lane it is placed in rather
-## than on the lane (`CityMap.kerb_beside()`): a stationary solid body that spans the street
+## than on the lane (`StreetLattice.curb_beside()`): a stationary solid body that spans the street
 ## (`spans_the_street()`) and that `_pavement_side` does not pin, the roadblock. From the kerb
 ## its band reaches across its own sidewalk and the road and stops at the far kerb, so the far
 ## sidewalk stays whole. A region wall's bodies are pinned (`SealPlanner.sealed_variant()`) and
@@ -1913,7 +1926,7 @@ func stands_at_its_kerb() -> bool:
 	return _is_an_unpinned_standing_body() and _spans_the_street and not _closes_its_street
 
 ## Whether the row's body stands on the middle of the street its lane is in
-## (`CityMap.street_middle_beside()`): a stationary unpinned body that spans the street and closes
+## (`StreetLattice.street_middle_beside()`): a stationary unpinned body that spans the street and closes
 ## it, the closing roadblock, whose band then covers both sidewalks. Read by
 ## `BodyStance.stands_without_a_map()`.
 func stands_mid_street() -> bool:
@@ -2047,28 +2060,28 @@ func _has_a_line_to_avoid() -> bool:
 		return false
 	return line_reach() > 0.0
 
-## The line a stroller needs across a sidewalk, measured between the two lanes of one:
-## `SIDEWALK_WIDTH` (2) tiles means the far lane's centre is one tile (32px) from the near one, and
-## a free tile is a line because a tile is wider than the 28px stroller (`2 * PLAYER_BODY_RADIUS`).
-const _THE_FAR_LANE := float((Tuning.SIDEWALK_WIDTH - 1) * Tuning.TILE_SIZE)
-
 ## Whether the row's reach (`line_reach()`) is at least the far lane's, so the lane she would use
-## to get past is itself billed.
+## to get past is itself billed. The far lane is the line a stroller needs across a sidewalk,
+## measured between the two lanes of one (`StreetLattice.far_lane_px()`): a sidewalk of two tiles
+## means its centre is one tile (32px) from the near one, and a free tile is a line because a tile
+## is wider than the 28px stroller (`2 * PLAYER_BODY_RADIUS`).
 func reaches_the_far_lane() -> bool:
-	return line_reach() >= _THE_FAR_LANE
+	return line_reach() >= _lattice.far_lane_px()
 
 ## **Whether a row that comes down a sidewalk toward her on foot, slower than she walks, is heard at the
-## far column of her line** (`WAY_ACROSS_REACH_BOUND`): it is sent ahead of her or comes down her line,
+## far column of her line** (`_way_across_reach_bound()`): it is sent ahead of her or comes down her line,
 ## does not keep to the carriageway, and its line reach is not under the bound. `validate()` refuses it.
 func is_heard_at_the_far_column() -> bool:
 	return (is_sent_ahead() or comes_down_her_line()) and not keeps_to_the_carriageway() \
-			and speed() < Tuning.WALK_SPEED and line_reach() >= WAY_ACROSS_REACH_BOUND
+			and speed() < Tuning.WALK_SPEED and line_reach() >= _way_across_reach_bound()
 
 ## The distance from a sidewalk's curb edge to the middle of the column against the buildings across
 ## the street (`WayAcrossRule`'s far column), in px: what a row slower than she is that comes down her
 ## sidewalk on foot must stay under (`validate()`), so that the far column is out of its reach from
-## every line of hers.
-const WAY_ACROSS_REACH_BOUND := (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH - 0.5) * Tuning.TILE_SIZE
+## every line of hers. Measured on the narrowest street of the city, where the far column is
+## nearest, so a row under it is out of reach on every street.
+func _way_across_reach_bound() -> float:
+	return float(_lattice.narrowest_street() * Tuning.TILE_SIZE) - _lattice.sidewalk_px() - Tuning.TILE_SIZE * 0.5
 
 ## How far a row denies ground: **the disc it charges for**, `obstructs_within()` wherever it has a
 ## body, the larger of the two where both apply. A row that neither charges nor obstructs (the

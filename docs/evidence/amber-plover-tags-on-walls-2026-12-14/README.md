@@ -1,6 +1,6 @@
 # amber-plover, graffiti on buildings and posters grows with the resistance's tasks: the tags on the walls
 
-Evidence for step 3 of the plan (`docs/todo/2026-12-14-amber-plover/plan.md`, "Tags on walls and
+Evidence for step 3 of the plan (`docs/evidence/amber-plover-plans-2026-12-14/joint-plan.md`, "Tags on walls and
 posters, paint over or beneath the paper"): the resistance's tags drawn on the fronts' blank
 ground-floor cells, and what they cost.
 

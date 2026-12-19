@@ -1,0 +1,50 @@
+{
+ "version": 1,
+ "name": "Day 8: the robber reaches for her from behind, with the stroller on her far side",
+ "seed": 1,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    1060,
+    3040
+   ]
+  },
+  "robber": {
+   "tile": [
+    39,
+    94
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "robber",
+    "row": "alley_robbery",
+    "at": "robber"
+   }
+  ]
+ },
+ "playback": {
+  "walk": "5p",
+  "duration": 2.57,
+  "capture_at": 1,
+  "observations": []
+ }
+}

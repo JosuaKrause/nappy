@@ -89,7 +89,7 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 			< _distance_to_rect(door, _frontage_of(map, further)),
 			"both blocks are out of her sight and the first is nearer, or this test checks nothing")
 	var frontage := _frontage_of(map, further)
-	var cell := map.world_to_tile(frontage.get_center()) / ReachabilityGrid.CELL
+	var cell := map.route_cells().cell_of(map.world_to_tile(frontage.get_center()))
 	var tree := FakeRouteTree.new(map).set_cells_ahead({cell: 100.0})
 	t.check(frontage.has_point(tree.cell_centre(cell)),
 			"the cell the tree names lies in the further block's frontage")
@@ -142,7 +142,7 @@ func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner) 
 					"and is parked the way the lane beside it goes (%s)" % instance.facing_now())
 			for tile in EventSpawner.footprint_of(BodyStance.of(map, instance.row(),
 					instance.global_position, Vector2.RIGHT)):
-				t.check(tile.y > door_tile.y + Tuning.SIDEWALK_WIDTH - 1,
+				t.check(tile.y > door_tile.y + Lattices.game().sidewalk() - 1,
 						"a van's body is off her own sidewalk (%s)" % tile)
 		elif instance.row_id() == "police_patrol":
 			patrols += 1
@@ -172,9 +172,9 @@ func _test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t: Test
 	var happenings := _raid_happenings(map, events, siting)
 	var door := map.doorstep_world_position()
 	var door_tile := map.world_to_tile(door)
-	var corridor := door_tile.y - CityMap.corridor_offset(door_tile.y)
-	var far_side := corridor + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
-	var lane := corridor + Tuning.SIDEWALK_WIDTH
+	var corridor := door_tile.y - Lattices.across().offset_at(door_tile.y)
+	var far_side := corridor + Lattices.across().width() - Lattices.game().sidewalk()
+	var lane := corridor + Lattices.game().sidewalk()
 	var beat_end := map.tile_to_world(
 			Vector2i(door_tile.x + ResistanceHappenings.RAID_PATROL_REACH_TILES, lane))
 	var van_box := EventFootprints.footprint_of(Shipped.rows().by_id("night_raid"))
@@ -209,9 +209,9 @@ func _test_the_raid_waits_for_each_van_to_be_out_of_her_view(t: TestRunner) -> v
 	var map := _drawn_city()
 	var door := map.doorstep_world_position()
 	var door_tile := map.world_to_tile(door)
-	var corridor := door_tile.y - CityMap.corridor_offset(door_tile.y)
-	var far_side := corridor + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
-	var lane := corridor + Tuning.SIDEWALK_WIDTH
+	var corridor := door_tile.y - Lattices.across().offset_at(door_tile.y)
+	var far_side := corridor + Lattices.across().width() - Lattices.game().sidewalk()
+	var lane := corridor + Lattices.game().sidewalk()
 	var van_box := EventFootprints.footprint_of(Shipped.rows().by_id("night_raid"))
 	var car_box := EventFootprints.footprint_of(Shipped.rows().by_id("police_patrol"))
 	var away := door + Vector2(0.0, Tuning.OUT_OF_SIGHT + 64.0)
@@ -318,7 +318,7 @@ func _test_the_market_waits_while_she_can_see_it(t: TestRunner) -> void:
 		state.begin_day(map.plans_by_block(), ResistanceHappenings.MARKET_DAY)
 		var block: Vector2i = [NEARER_MARKET, FURTHER_MARKET][which]
 		var her := _frontage_of(map, block).get_center()
-		var cell := map.world_to_tile(her) / ReachabilityGrid.CELL
+		var cell := map.route_cells().cell_of(map.world_to_tile(her))
 		var tree := FakeRouteTree.new(map).set_cells_ahead({cell: 100.0})
 		t.check(_frontage_of(map, block).has_point(tree.cell_centre(cell)),
 				"the cell the tree names lies in the block's frontage")
@@ -359,7 +359,7 @@ func _test_the_neighbors_window_is_boarded_from_day_eleven(t: TestRunner) -> voi
 
 ## A block's lot and the sidewalk round it, in world space: what a market on it stands in.
 func _frontage_of(map: CityMap, block: Vector2i) -> Rect2:
-	return map.tile_rect_to_world(map.lot_rect(block).grow(Tuning.SIDEWALK_WIDTH))
+	return map.tile_rect_to_world(map.lot_rect(block).grow(Lattices.game().sidewalk()))
 
 ## How far `point` is from `rect`, zero inside it.
 func _distance_to_rect(point: Vector2, rect: Rect2) -> float:

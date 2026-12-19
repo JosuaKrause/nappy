@@ -20,6 +20,8 @@ extends RefCounted
 # ----------------------------------------------------------------- the row's own ---
 
 var _id := ""
+## The streets the row stands on: what its reaches across a street are worked out from.
+var _lattice: StreetLattice
 var _kind := GameEnums.EventKind.RECURRING
 var _ambient_source := EventDef.AmbientSource.NONE
 var _noun := ""
@@ -68,15 +70,16 @@ var _aftermath := Aftermath.none()
 var _thought := ThoughtSpec.undeclared()
 
 
-## A draft of the row called `row_id`.
-func _init(row_id: String) -> void:
+## A draft of the row called `row_id`, for a city whose streets are laid out on `lattice`.
+func _init(row_id: String, lattice: StreetLattice) -> void:
 	_id = row_id
+	_lattice = lattice
 
 
 ## A draft holding every setting and part this one holds, so writing the copy never writes this
 ## one (the dictionary and the array are copied; a part is a value and is shared).
 func copy() -> EventDraft:
-	var twin := EventDraft.new(_id)
+	var twin := EventDraft.new(_id, _lattice)
 	twin._kind = _kind
 	twin._ambient_source = _ambient_source
 	twin._noun = _noun
@@ -375,6 +378,9 @@ func drafted_ground() -> Array[int]:
 
 func drafted_id() -> String:
 	return _id
+
+func drafted_lattice() -> StreetLattice:
+	return _lattice
 
 
 func drafted_kind() -> GameEnums.EventKind:

@@ -22,16 +22,16 @@ const PLAYGROUND_SIDE := 3
 ## where `home_block` is no negative coordinate, her home on that block with its door notch on the
 ## block's south side, and, where `swing_park` is no negative coordinate, a park on that block that the
 ## day `SWING_DAY` sends her to: its whole block open ground, a playground of `PLAYGROUND_SIDE` tiles
-## in its middle, and a park on each of `parks`: its whole block open ground, calm every day.
+## in its middle, and a park on each of `parks`: its whole block open ground, calm every day. The streets are `lattice`'s.
 static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[Vector4i] = [],
 		home_block := Vector2i(-1, -1), swing_park := Vector2i(-1, -1),
 		alleys: Array[Vector2i] = [], swing_blocks := Vector2i.ONE,
-		parks: Array[Vector2i] = []) -> CityMap:
-	var map := StreetMap.full(main_road, precincts)
+		parks: Array[Vector2i] = [], lattice := Lattices.game()) -> CityMap:
+	var map := StreetMap.full(main_road, precincts, lattice)
 	map.set_recipe_trees(trees)
 	var notch := Rect2i()
 	if home_block.x >= 0:
-		var rect := CityMap.block_rect(home_block)
+		var rect := map.lattice().block_rect(home_block)
 		notch = Rect2i(rect.position.x + rect.size.x / 2 - 1, rect.end.y - 2, 2, 2)
 		map.record_home_block(home_block)
 		map.lay_home(notch)
@@ -55,7 +55,7 @@ static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[
 ## are absent from the lattice, as `CityGenerator` records a calm zone.
 static func _lay_the_swing_park(map: CityMap, anchor: Vector2i, blocks: Vector2i) -> void:
 	var footprint := Rect2i(anchor, blocks)
-	var lot := CityMap.blocks_tile_rect(footprint)
+	var lot := map.lattice().blocks_rect(footprint)
 	var plan := BlockPlan.of(GameEnums.BlockPurpose.PARK)
 	plan.force_open_on(SWING_DAY)
 	plan.then(GameEnums.BlockPurpose.REQUISITIONED, SWING_DAY, GameEnums.BlockCause.TAKEN)
@@ -82,7 +82,7 @@ static func _lay_the_swing_park(map: CityMap, anchor: Vector2i, blocks: Vector2i
 static func _lay_a_park(map: CityMap, block: Vector2i) -> void:
 	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
 	var layout := BlockLayout.new()
-	layout.carve_open_ground(CityMap.block_rect(block))
+	layout.carve_open_ground(map.lattice().block_rect(block))
 	map.carve_block(block, layout)
 
 ## Paints the map's planned blocks as the day `SWING_DAY` has them (`CityMap.repaint()`): the alleys a case
@@ -95,7 +95,7 @@ static func _paint(map: CityMap) -> void:
 ## Plans `block` as a residential block with a through-alley down the middle of it, two tiles wide, as
 ## the generator carves one: a place for the resistance's chalk mark.
 static func _lay_an_alley(map: CityMap, block: Vector2i) -> void:
-	var rect := CityMap.block_rect(block)
+	var rect := map.lattice().block_rect(block)
 	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.RESIDENTIAL))
 	var layout := BlockLayout.new()
 	layout.carve_alley(Rect2i(rect.position + Vector2i(rect.size.x / 2 - 1, 0), Vector2i(2, rect.size.y)))

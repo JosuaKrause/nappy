@@ -43,6 +43,9 @@ func _rig(t: TestRunner) -> DayController:
 ## A map that answers only what `DayController` asks of the ground under her: sidewalk left of
 ## x = 100, road to x = 200, a park beyond.
 class StripMap extends CityMap:
+	func _init() -> void:
+		super(Lattices.game())
+
 	## Overrides CityMap.tile_type_at_world.
 	func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
 		if world_position.x < 100.0:
@@ -88,7 +91,7 @@ class PlacedRoute extends TutorialRoute:
 	var _placed := {}
 
 	func _init() -> void:
-		super(null, StreetNetwork.Segment.new(Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
+		super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
 				[] as Array[Vector2i], Vector2i.ZERO, Rect2i())
 
 	## Puts `place` on `tile`.
@@ -354,7 +357,7 @@ func _test_each_section_is_won_at_its_own_goal(t: TestRunner) -> void:
 	var city := _rig(t)
 	city.use_the_spec(DaySpec.for_section(DaySpec.Section.CITY, 180.0))
 	city.spec().use_exits({CityExit.Kind.TUNNEL: Vector2(1000.0, 0.0),
-			CityExit.Kind.BRIDGE: Vector2(-1000.0, 0.0)})
+			CityExit.Kind.BRIDGE: Vector2(-1000.0, 0.0)}, Lattices.up().road_px())
 	city.day_finished.connect(on_finished)
 	city.start(180.0)
 	city.reach_the_exit()
@@ -367,7 +370,7 @@ func _test_each_section_is_won_at_its_own_goal(t: TestRunner) -> void:
 	t.check(results.is_empty(),
 			"a tile short of the bridge's last row she is still in the city (%s)" % [results])
 	# On the last row, at the carriageway's far side, she is on the bridge.
-	_her.global_position = Vector2(-1000.0 + Tuning.carriageway_width() * 0.5 - 1.0,
+	_her.global_position = Vector2(-1000.0 + Lattices.widest_road_px() * 0.5 - 1.0,
 			float(Tuning.TILE_SIZE) * 0.5 - 1.0)
 	city.tick(0.016)
 	t.check(results == [GameEnums.DayResult.WON] and city.exit_taken() == CityExit.Kind.BRIDGE,

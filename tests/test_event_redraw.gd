@@ -393,7 +393,7 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 
 # ------------------------------------------------------- what turns without moving ---
 
-## `_draw_robber()` picks a waiting man's view from `robber_waiting_heading()` — where she is —
+## `PursuerLook` draws a waiting robber facing `robber_waiting_heading()` — where she is —
 ## rather than from the alley he was sited facing, so he turns to watch her while standing perfectly
 ## still. Nothing else in the game changes its picture with neither a step nor a clock behind it,
 ## and a key reading `_heading` alone would have frozen him facing his siting for ever.

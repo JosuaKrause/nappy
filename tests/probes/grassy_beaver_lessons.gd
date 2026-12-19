@@ -37,7 +37,7 @@ static func _beat_gap(map: CityMap, route: TutorialRoute, beat: PackedVector2Arr
 	for slot in route.lesson_slots():
 		if slot.row_id() == TutorialLessons.PACES_HER_SIDEWALK:
 			junction = route.arrives_at(route.lesson_streets()[slot.street()])
-	var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+	var box := Lattices.game().box_rect(junction)
 	var nearest := 1 << 30
 	for point in beat:
 		var tile := map.world_to_tile(point)
@@ -53,7 +53,7 @@ func run(t: TestRunner) -> void:
 	var missing: Array[String] = []
 	var beat_gaps := {}
 	for seed_value in _seeds():
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 1)
 		map.repaint(state)

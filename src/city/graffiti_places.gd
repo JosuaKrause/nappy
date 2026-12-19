@@ -82,6 +82,16 @@ func index_of(tile: Vector2i) -> int:
 func look(i: int) -> GraffitiLook:
 	return _looks[i]
 
+## Whether the place at position `i` is a **wall place**: a place where `i + i / 4` (whole division)
+## is even, which is 0, 2, 5, 7, 8, 10, 13, 15, ...: half of the list and two of each task's four,
+## which the dawn's pasting never hangs the first sheet on. It holds from the first day and for every
+## player, since it reads the position and no count. It is not "the even positions": the pair of
+## place `i` is `(i + p) % 4`, so the even positions would give the wall places only two of the four
+## pairs and every other place the other two, and the paint's color would say which lies on wall.
+## Here every pair and every sign comes up on the wall places and on the others alike.
+func is_wall_place(i: int) -> bool:
+	return i >= 0 and i < _tiles.size() and (i + (i >> 2)) % 2 == 0
+
 ## Whether `a` comes before `b` read as text is: by y, then x.
 static func _reads_before(a: Vector2i, b: Vector2i) -> bool:
 	return a.y < b.y or (a.y == b.y and a.x < b.x)

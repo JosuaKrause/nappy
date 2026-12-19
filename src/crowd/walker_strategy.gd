@@ -292,7 +292,7 @@ func choose_lane(roll: float) -> void:
 ##
 ## Overrides LaneStrategy.lane_centre_here.
 func lane_centre_here() -> float:
-	return CrowdLanes.walker_lane_centre(_lane.corridor_index(), _lane.lane_index(),
+	return CrowdLanes.walker_lane_centre(_lane.street(), _lane.corridor_index(), _lane.lane_index(),
 			CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
 			floori(_lane.position_along() / float(Tuning.TILE_SIZE))))
 
@@ -712,7 +712,7 @@ const _FIGURE_NOTICE_SQUARED := SeparationPass.NOTICE_REACH * SeparationPass.NOT
 ## The stretch of cross-axis coordinate this walker's own pavement covers, as `(low, high)`.
 ##
 ## Clamped against the **band**, not against a symmetric distance from the lane centre, because
-## the pavement is not symmetric about a lane: offsets 0 and 1 are one footway and 4 and 5 are the
+## the pavement is not symmetric about a lane: the low offsets are one footway and the high ones the
 ## other, with the carriageway in between. A walker on the kerbside lane that is asked to move
 ## kerbwards must stop at the kerb — the first version clamped by distance and would happily have
 ## put somebody 48px into the road to get out of her way, which is a pedestrian under a car.
@@ -720,13 +720,10 @@ func _pavement_band() -> Vector2:
 	var offsets := CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
 			floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
 	# A precinct has one footway and it is the whole street, so there is no far side to be on.
-	if offsets.size() > 4:
-		var slack_all := float(Tuning.TILE_SIZE) * 0.5
-		return Vector2(CrowdLanes.lane_centre(_lane.corridor_index(), offsets[0]) - slack_all,
-				CrowdLanes.lane_centre(_lane.corridor_index(), offsets[offsets.size() - 1]) + slack_all)
-	var near_side: bool = _lane.lane_index() <= offsets[1]
-	var low := CrowdLanes.lane_centre(_lane.corridor_index(), offsets[0] if near_side else offsets[2])
-	var high := CrowdLanes.lane_centre(_lane.corridor_index(), offsets[1] if near_side else offsets[3])
+	var footway := _footway_of(_lane.street(), offsets, _lane.lane_index())
+	var low := CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(), footway[0])
+	var high := CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(),
+			footway[footway.size() - 1])
 	# Half a tile of slack at each end: a lane centre is the middle of a tile, and the footway
 	# reaches to that tile's edge.
 	var slack := float(Tuning.TILE_SIZE) * 0.5
@@ -760,7 +757,7 @@ func _consider_turning() -> void:
 	var tile := floori(along / Tuning.TILE_SIZE)
 	if tile != _crossing_tile:
 		_crossing_tile = tile
-		_crossing_here = CrowdLanes.corridor_at(along)
+		_crossing_here = CrowdLanes.corridor_at(_lane.crossing_street(), along)
 	var crossing := _crossing_here
 	if crossing < 0:
 		_lane.leave_the_junction()
@@ -782,9 +779,9 @@ func _consider_turning() -> void:
 	# along is a street to walk into as far as the seal, and refusing it here is what left every
 	# offshoot of the day's route empty.
 	var turning := 1.0 if _rng.randf() < 0.5 else -1.0
-	if _no_street_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD):
+	if _no_street_ahead(not _lane.is_vertical(), turning, _lane.lookahead()):
 		turning = -turning
-		if _no_street_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD):
+		if _no_street_ahead(not _lane.is_vertical(), turning, _lane.lookahead()):
 			return
 
 	# The two axes swap roles and the position does not move: what was the distance along
@@ -850,21 +847,22 @@ func _footway_is_shut(vertical: bool, tile: Vector2i) -> bool:
 	if _map.passable(tile, _bodies_today):
 		return false
 	var across := tile.x if vertical else tile.y
-	var offset := CityMap.corridor_offset(across)
+	var street := _map.lattice().streets(vertical)
+	var offset := street.offset_at(across)
 	if offset < 0:
 		return false
 	var along_tile := tile.y if vertical else tile.x
-	var corridor := across / CityMap.period()
+	var corridor := street.index_at(across)
 	var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor, along_tile)
 	# On an ordinary street the carriageway is not a footway; in a precinct it is paving like the
 	# rest.
 	if not offsets.has(offset):
 		return false
-	if offsets.size() != CrowdLanes.SIDEWALK_OFFSETS.size() and vertical == _lane.is_vertical() \
+	if offsets.size() != street.sidewalk_lanes().size() and vertical == _lane.is_vertical() \
 			and corridor == _lane.corridor_index():
 		return _precinct_way_is_shut_cached(vertical, corridor)
-	var base := corridor * CityMap.period()
-	for lane_offset in _footway_of(offsets, offset):
+	var base := street.start_of(corridor)
+	for lane_offset in _footway_of(street, offsets, offset):
 		var lane_tile := Vector2i(base + lane_offset, along_tile) if vertical \
 				else Vector2i(along_tile, base + lane_offset)
 		if _walker_lane_is_open(lane_tile):
@@ -885,8 +883,8 @@ func _precinct_way_is_shut_cached(vertical: bool, corridor: int) -> bool:
 	_way_shut = _precinct_way_is_shut(vertical, corridor)
 	return _way_shut
 
-## Whether a walker in a precinct has no way past what stands in the next `BODY_SCAN_TILES` rows
-## ahead of it. A precinct's lanes are 0 to 5 across, a row is one tile along the street, and a lane
+## Whether a walker in a precinct has no way past what stands in the next `_body_scan_tiles()` rows
+## ahead of it. A precinct's lanes are every tile across, a row is one tile along the street, and a lane
 ## tile is open by `_walker_lane_is_open` (bodies, closed ground and soft seals are not).
 ##
 ## The lanes it can be in are walked forward a row at a time: the ones it holds that are open in the
@@ -900,22 +898,23 @@ func _precinct_way_is_shut(vertical: bool, corridor: int) -> bool:
 	var row0 := _map.world_to_tile(_mover.position)
 	var from_row := row0.y if vertical else row0.x
 	var cross_tile := row0.x if vertical else row0.y
-	var base := corridor * CityMap.period()
+	var street := _map.lattice().streets(vertical)
+	var base := street.start_of(corridor)
 	var lane := cross_tile - base
-	if lane < 0 or lane >= CrowdLanes.PRECINCT_OFFSETS.size():
+	if lane < 0 or lane >= street.width():
 		lane = _lane.lane_index()
 	var reach: Array[bool] = []
-	reach.resize(CrowdLanes.PRECINCT_OFFSETS.size())
+	reach.resize(street.width())
 	reach.fill(false)
 	if not _precinct_lane_open(vertical, base, from_row, lane):
 		return false
 	reach[lane] = true
 	reach = _spread_through_open_lanes(vertical, base, from_row, reach)
 	var met_a_body := false
-	for i in range(1, BODY_SCAN_TILES + 1):
+	for i in range(1, _body_scan_tiles() + 1):
 		var row := from_row + step * i
 		if CrowdLanes.walkable_offsets(_map, vertical, corridor, row).size() \
-				== CrowdLanes.SIDEWALK_OFFSETS.size():
+				== street.sidewalk_lanes().size():
 			return false
 		var carried: Array[bool] = []
 		carried.resize(reach.size())
@@ -952,12 +951,12 @@ func _spread_through_open_lanes(vertical: bool, base: int, row: int,
 
 ## The lanes of one footway: the pair `offset` belongs to on an ordinary street, and the whole
 ## width of a precinct, which has one footway and it is the street.
-static func _footway_of(offsets: Array[int], offset: int) -> Array[int]:
-	if offsets.size() != CrowdLanes.SIDEWALK_OFFSETS.size():
+static func _footway_of(street: StreetSection, offsets: Array[int], offset: int) -> Array[int]:
+	if offsets.size() != street.sidewalk_lanes().size():
 		return offsets
-	if offset <= offsets[1]:
-		return [offsets[0], offsets[1]]
-	return [offsets[2], offsets[3]]
+	if offset < street.road_start():
+		return offsets.slice(0, street.road_start())
+	return offsets.slice(street.road_start())
 
 ## Whether one lane tile is somewhere a walker may actually be: street ground in the city that
 ## nothing today has put down on — no closure, soft seal or body (`CityMap.passable()`, as
@@ -969,7 +968,8 @@ func _walker_lane_is_open(tile: Vector2i) -> bool:
 ## How far a lane scan looks, in tiles: far enough past the distance a sidestep begins at that the
 ## lane chosen is the one with more road in it rather than the one that happens to be clear for a
 ## tile longer.
-const BODY_SCAN_TILES := WALKER_BODY_SIDESTEP_TILES + LaneMover.LOOKAHEAD_TILES
+func _body_scan_tiles() -> int:
+	return WALKER_BODY_SIDESTEP_TILES + _lane.lookahead_tiles()
 
 ## Steers this walker into whichever lane of its own footway has the most open road in front of it,
 ## so it goes round a body standing on its own lane and comes back to that lane afterwards.
@@ -996,18 +996,20 @@ func _step_around_a_body(here: Vector2i) -> void:
 		return
 	var along_tile := here.y if _lane.is_vertical() else here.x
 	var offsets := CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(), along_tile)
+	var street := _lane.street()
 	# A lane that is not one of this stretch's own is a walker that has walked out of a precinct
 	# still carrying one of its six, which on an ordinary street is the carriageway. The nearest
 	# sidewalk is the footway it is measured against then, so a stray is steered onto a pavement by
 	# the same move that takes it round a body rather than being left to walk down the road.
-	var lane := _lane.lane_index() if offsets.has(_lane.lane_index()) else CrowdLanes.nearest_sidewalk(_lane.corridor_index(), _lane.position_across())
-	var base := _lane.corridor_index() * CityMap.period()
+	var lane := _lane.lane_index() if offsets.has(_lane.lane_index()) else CrowdLanes.nearest_sidewalk(street,
+			_lane.corridor_index(), _lane.position_across())
+	var base := street.start_of(_lane.corridor_index())
 	var best := lane
 	var best_clear := _open_tiles_ahead(base + lane, along_tile, _lane.is_vertical(), _lane.direction())
 	if best_clear > WALKER_BODY_SIDESTEP_TILES:
 		_stop_going_round_a_body()
 		return
-	for lane_offset in _footway_of(offsets, lane):
+	for lane_offset in _footway_of(street, offsets, lane):
 		if lane_offset == lane:
 			continue
 		var clear := _open_tiles_ahead(base + lane_offset, along_tile, _lane.is_vertical(), _lane.direction())
@@ -1022,7 +1024,7 @@ func _step_around_a_body(here: Vector2i) -> void:
 		_stop_going_round_a_body()
 		return
 	var band := _pavement_band()
-	var target := CrowdLanes.walker_lane_centre(_lane.corridor_index(), best, offsets)
+	var target := CrowdLanes.walker_lane_centre(street, _lane.corridor_index(), best, offsets)
 	_lane.detour_to_within(target, band)
 	_body_detour_held = true
 
@@ -1052,21 +1054,22 @@ const BODY_TURN_CLEARANCE_TILES := 3
 func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) -> int:
 	var cross := _mover.position.x if vertical else _mover.position.y
 	var along := _mover.position.y if vertical else _mover.position.x
-	var lane := CrowdLanes.nearest_sidewalk(corridor, cross)
+	var street := _map.lattice().streets(vertical)
+	var lane := CrowdLanes.nearest_sidewalk(street, corridor, cross)
 	if not _map.has_solid_bodies():
 		return lane
 	var along_tile := floori(along / float(Tuning.TILE_SIZE))
 	var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor, along_tile)
 	if not offsets.has(lane):
 		return lane
-	var base := corridor * CityMap.period()
+	var base := street.start_of(corridor)
 	var best := lane
 	var best_clear := _open_tiles_ahead(base + lane, along_tile, vertical, direction)
 	if best_clear > WALKER_BODY_SIDESTEP_TILES:
 		return lane
 	if best_clear < BODY_TURN_CLEARANCE_TILES:
 		return -1
-	for lane_offset in _footway_of(offsets, lane):
+	for lane_offset in _footway_of(street, offsets, lane):
 		var clear := _open_tiles_ahead(base + lane_offset, along_tile, vertical, direction)
 		if clear > best_clear:
 			best = lane_offset
@@ -1074,17 +1077,18 @@ func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) -> 
 	return best
 
 ## How many tiles of one lane are open to a walker from `from_along` forward, counting the walker's
-## own along position as the first — `0` when it is standing on a body, `BODY_SCAN_TILES + 1` when
+## own along position as the first — `0` when it is standing on a body, `_body_scan_tiles() + 1` when
 ## the lane is clear as far as this looks. Capped rather than run to the end of the street: the
 ## answer is only ever compared with another lane's and with the distance a sidestep begins at.
 func _open_tiles_ahead(cross_tile: int, from_along: int, vertical: bool, direction: float) -> int:
 	var step := signi(int(direction))
-	for i in range(0, BODY_SCAN_TILES + 1):
+	var scanned := _body_scan_tiles()
+	for i in range(0, scanned + 1):
 		var at_along := from_along + step * i
 		var tile := Vector2i(cross_tile, at_along) if vertical else Vector2i(at_along, cross_tile)
 		if not _walker_lane_is_open(tile):
 			return i
-	return BODY_SCAN_TILES + 1
+	return scanned + 1
 
 ## Lets go of a sidestep taken to get round a body, immediately rather than on the timer a bump's
 ## own sidestep decays over: what ends this one is being past the body, which no number of seconds
@@ -1105,10 +1109,11 @@ func _stop_going_round_a_body() -> void:
 ## waiting costs at most a tile. **Walkers only now** — a car's turn is a planned arc that lands on
 ## its exit lane exactly, so where it may start from is the arc's own geometry rather than a band.
 func _can_turn_here() -> bool:
-	var offset := CityMap.corridor_offset(floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
+	var crossing := _lane.crossing_street()
+	var offset := crossing.offset_at(floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
 	if offset < 0:
 		return false
-	return not CityMap.is_road_offset(offset)
+	return not crossing.is_road(offset)
 
 ## Whether this walker's own centre may be on a tile: the per-lane answer rather than
 ## `cannot_go_on()`, because a walker's `cannot_go_on()` is about a whole footway being taken and
@@ -1178,7 +1183,7 @@ func _never_a_street_here(_vertical: bool, tile: Vector2i) -> bool:
 ##
 ## Overrides LaneStrategy.divert.
 func divert(_delta: float) -> void:
-	var crossing := CrowdLanes.corridor_at(_lane.position_along())
+	var crossing := CrowdLanes.corridor_at(_lane.crossing_street(), _lane.position_along())
 	if crossing < 0:
 		# In the street with the thing in the very next tile and no junction to turn at: a
 		# cul-de-sac's plug, a seal standing across the road, a café taking the whole footway. It
@@ -1212,6 +1217,6 @@ func divert(_delta: float) -> void:
 ## down there and turn round (`_no_street_ahead()`), and it asks from where it stands.
 func _pick_an_arm(crossing: int, first: float) -> float:
 	for turning: float in [first, -first]:
-		if not _no_street_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD):
+		if not _no_street_ahead(not _lane.is_vertical(), turning, _lane.lookahead()):
 			return turning
 	return 0.0

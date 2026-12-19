@@ -16,39 +16,44 @@ class NorthSouthStreet extends WorldMap:
 	func corridor_offsets(_tile: Vector2i) -> Vector2i:
 		return Vector2i(0, -1)
 
-## A map of streets six tiles wide with a two-tile sidewalk each side, east-west when `across` is
-## false and north-south when it is true, the corridor and pavement answers a city's streets give
-## (`CityMap.corridor_offsets()`, `CityMap.pavement_inward()`) with no city generated.
+## A map of the lattice's streets side by side, east-west when `north_south` is false and north-south
+## when it is true, the corridor and pavement answers a city's streets give
+## (`StreetLattice.offsets_at()`, `CityMap.pavement_inward()`) with no city generated.
 class SidewalkStreets extends WorldMap:
 	var _north_south := false
 
 	func _init(north_south: bool) -> void:
 		_north_south = north_south
 
+	## Overrides WorldMap.lattice.
+	func lattice() -> StreetLattice:
+		return Lattices.game()
+
 	## Overrides WorldMap.corridor_offsets.
 	func corridor_offsets(tile: Vector2i) -> Vector2i:
 		if _north_south:
-			return Vector2i(posmod(tile.x, Tuning.STREET_WIDTH), -1)
-		return Vector2i(-1, posmod(tile.y, Tuning.STREET_WIDTH))
+			return Vector2i(posmod(tile.x, lattice().up().width()), -1)
+		return Vector2i(-1, posmod(tile.y, lattice().across().width()))
 
 	## Overrides WorldMap.pavement_inward.
 	func pavement_inward(tile: Vector2i) -> Vector2i:
 		var offsets := corridor_offsets(tile)
 		var offset := maxi(offsets.x, offsets.y)
 		var step := Vector2i.RIGHT if _north_south else Vector2i.DOWN
-		if offset < Tuning.SIDEWALK_WIDTH:
+		var street := lattice().streets(_north_south)
+		if offset < street.road_start():
 			return -step
-		if offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+		if offset >= street.road_end():
 			return step
 		return Vector2i.ZERO
 
 ## A map that answers every tile's corridor offsets as the city's lattice does
-## (`CityMap.corridor_offset()` on each coordinate), so a tile lies on a north-south street, an
+## (`StreetSection.offset_at()` on each coordinate), so a tile lies on a north-south street, an
 ## east-west one, a junction or off the streets as the lattice says, with no city generated.
 class Lattice extends WorldMap:
 	## Overrides WorldMap.corridor_offsets.
 	func corridor_offsets(tile: Vector2i) -> Vector2i:
-		return Vector2i(CityMap.corridor_offset(tile.x), CityMap.corridor_offset(tile.y))
+		return Vector2i(Lattices.up().offset_at(tile.x), Lattices.across().offset_at(tile.y))
 
 const EastWestStreet = preload("res://tests/east_west_street.gd")
 
@@ -111,7 +116,7 @@ func _test_a_row_that_spans_the_street_stands_at_its_kerb(t: TestRunner) -> void
 	t.check(pieces.size() == 1, "the roadblock is one piece (%d)" % pieces.size())
 	if pieces.is_empty():
 		return
-	t.check(pieces[0].center().is_equal_approx(CityMap.kerb_beside(lane)),
+	t.check(pieces[0].center().is_equal_approx(Lattices.game().curb_beside(lane)),
 			"it stands on the kerb beside its lane")
 	t.check(not pieces[0].center().is_equal_approx(lane), "and not where it was built")
 
@@ -119,12 +124,12 @@ func _test_a_row_that_spans_the_street_stands_at_its_kerb(t: TestRunner) -> void
 func _carriageway_point() -> Vector2:
 	for tile_x in range(0, 60):
 		var at := Vector2((float(tile_x) + 0.5) * Tuning.TILE_SIZE, 336.0)
-		if not CityMap.kerb_beside(at).is_equal_approx(at):
+		if not Lattices.game().curb_beside(at).is_equal_approx(at):
 			return at
 	return Vector2.INF
 
 func _test_a_shape_with_no_body_has_no_pieces(t: TestRunner) -> void:
-	var draft := EventDraft.new("")
+	var draft := EventDraft.new("", Lattices.game())
 	draft.body(BodySpec.footprint(GroundShape.point(10.0)))
 	var row := draft.build()
 	t.check(not row.has_a_body(), "the row has a shape and no body")
@@ -172,7 +177,7 @@ func _test_a_stood_point_is_stood_where_it_is(t: TestRunner) -> void:
 	for north_south: bool in [false, true]:
 		var map := SidewalkStreets.new(north_south)
 		var across := Vector2.RIGHT if north_south else Vector2.DOWN
-		for lane in Tuning.STREET_WIDTH:
+		for lane in Lattices.game().streets(north_south).width():
 			var tile := Vector2i(lane + 12, 20) if north_south else Vector2i(20, lane + 12)
 			for from_the_middle: float in [0.0, 5.0, -9.0]:
 				var built := map.tile_to_world(tile) + across * from_the_middle
@@ -193,7 +198,7 @@ func _test_a_stood_point_is_stood_where_it_is(t: TestRunner) -> void:
 			and BodyStance.of(WorldMap.open_ground(), roadblock, kerb, Vector2.RIGHT).center() \
 					.is_equal_approx(kerb),
 			"the roadblock stood at its kerb is stood where it is")
-	t.check(asked == 2 * Tuning.STREET_WIDTH * 3 * rows.size() and moved == 0,
+	t.check(asked == (Lattices.up().width() + Lattices.across().width()) * 3 * rows.size() and moved == 0,
 			"a stood point is stood where it is: %d of %d moved" % [moved, asked])
 	# The four sidewalk lanes of a street each move to their band's middle, half a tile from where
 	# they were built: the guard that the sweep above is not asking points that never move.
@@ -208,7 +213,7 @@ func _test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t: TestRu
 	var differ := 0
 	for north_south: bool in [false, true]:
 		var map := SidewalkStreets.new(north_south)
-		for lane in Tuning.STREET_WIDTH:
+		for lane in Lattices.game().streets(north_south).width():
 			var tile := Vector2i(lane + 12, 20) if north_south else Vector2i(20, lane + 12)
 			var built := map.tile_to_world(tile)
 			for row in _rows_on_the_band_middle():
@@ -336,9 +341,9 @@ func _test_where_a_body_stands_is_read_from_one_place(t: TestRunner) -> void:
 			in_the_middle += 1
 		var expected := on_the_road
 		if kerbed:
-			expected = CityMap.kerb_beside(on_the_road)
+			expected = Lattices.game().curb_beside(on_the_road)
 		elif mid_street:
-			expected = CityMap.street_middle_beside(on_the_road)
+			expected = Lattices.game().street_middle_beside(on_the_road)
 		t.check(stands == expected, "%s stands %s" % [def.id(), "on the kerb beside its lane" if kerbed
 				else "on the middle of its street" if mid_street else "where it is put on the road"])
 	t.check(at_the_kerb > 0, "the catalogue has a row that spans the street and stands at its kerb")
@@ -351,9 +356,9 @@ func _test_where_a_body_stands_is_read_from_one_place(t: TestRunner) -> void:
 ## `tests/test_events_catalogue.gd`'s arithmetic.
 func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: TestRunner) -> void:
 	var map := SidewalkStreets.new(true)
-	# The kerb lane of a north-south street's near-start pavement pair — offset `SIDEWALK_WIDTH - 1`
+	# The kerb lane of a north-south street's near-start pavement pair — a sidewalk's width less one
 	# is the tile whose road-side neighbour is the carriageway.
-	var kerb_tile := Vector2i(Tuning.SIDEWALK_WIDTH - 1, Tuning.STREET_WIDTH + 3)
+	var kerb_tile := Vector2i(Lattices.game().sidewalk() - 1, Lattices.across().width() + 3)
 
 	var van := Shipped.rows().by_id("delivery_van")
 	var parked := BodyStance.of(map, van, map.tile_to_world(kerb_tile), Vector2.RIGHT)
@@ -380,29 +385,29 @@ func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: T
 func _test_a_spread_rotates_with_the_street(t: TestRunner) -> void:
 	var map := Lattice.new()
 
-	var ns_tile := Vector2i(Tuning.STREET_WIDTH / 2, Tuning.STREET_WIDTH + 3)
-	t.check(CityMap.corridor_offset(ns_tile.x) >= 0 and CityMap.corridor_offset(ns_tile.y) < 0,
+	var ns_tile := Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
+	t.check(Lattices.up().offset_at(ns_tile.x) >= 0 and Lattices.across().offset_at(ns_tile.y) < 0,
 			"tile %s sits on a north-south street" % ns_tile)
 	t.check(not _runs_vertically_at(map, map.tile_to_world(ns_tile)),
 			"a north-south street keeps the spread's default lay along local X")
 
-	var ew_tile := Vector2i(Tuning.STREET_WIDTH + 3, Tuning.STREET_WIDTH / 2)
-	t.check(CityMap.corridor_offset(ew_tile.y) >= 0 and CityMap.corridor_offset(ew_tile.x) < 0,
+	var ew_tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2)
+	t.check(Lattices.across().offset_at(ew_tile.y) >= 0 and Lattices.up().offset_at(ew_tile.x) < 0,
 			"tile %s sits on an east-west street" % ew_tile)
 	t.check(_runs_vertically_at(map, map.tile_to_world(ew_tile)),
 			"an east-west street rotates the spread onto local Y")
 
 	# A junction belongs to both corridors at once, and ground off any corridor belongs to
 	# neither — neither has one street to lie across, so both keep the default lay.
-	var junction_tile := Vector2i(Tuning.STREET_WIDTH / 2, Tuning.STREET_WIDTH / 2)
-	t.check(CityMap.corridor_offset(junction_tile.x) >= 0
-			and CityMap.corridor_offset(junction_tile.y) >= 0,
+	var junction_tile := Vector2i(Lattices.up().width() / 2, Lattices.across().width() / 2)
+	t.check(Lattices.up().offset_at(junction_tile.x) >= 0
+			and Lattices.across().offset_at(junction_tile.y) >= 0,
 			"tile %s is a junction, on both corridors at once" % junction_tile)
 	t.check(not _runs_vertically_at(map, map.tile_to_world(junction_tile)),
 			"a junction has no single street to be wrong about")
 
-	var block_tile := Vector2i(Tuning.STREET_WIDTH + 3, Tuning.STREET_WIDTH + 3)
-	t.check(CityMap.corridor_offset(block_tile.x) < 0 and CityMap.corridor_offset(block_tile.y) < 0,
+	var block_tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() + 3)
+	t.check(Lattices.up().offset_at(block_tile.x) < 0 and Lattices.across().offset_at(block_tile.y) < 0,
 			"tile %s is off any corridor — a square, a park, a courtyard" % block_tile)
 	t.check(not _runs_vertically_at(map, map.tile_to_world(block_tile)),
 			"ground that was never a street keeps the default lay too")
@@ -425,8 +430,8 @@ func _stance_of(id: String, map: WorldMap, at: Vector2) -> BodyStance:
 ## faces along it and the burnt car lies across it.
 func _test_stationary_vehicles_face_their_street(t: TestRunner) -> void:
 	var map := Lattice.new()
-	var ns_tile := Vector2i(Tuning.STREET_WIDTH / 2, Tuning.STREET_WIDTH + 3)
-	var ew_tile := Vector2i(Tuning.STREET_WIDTH + 3, Tuning.STREET_WIDTH / 2)
+	var ns_tile := Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
+	var ew_tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2)
 	t.check(not _stance_of("moving_van", map, map.tile_to_world(ns_tile)).stands_side_on(),
 			"a moving van on a north-south street uses its end view")
 	t.check(_stance_of("moving_van", map, map.tile_to_world(ew_tile)).stands_side_on(),
@@ -450,8 +455,8 @@ func _test_stationary_vehicles_face_their_street(t: TestRunner) -> void:
 ## is two pieces on either axis is the check beside the first two of this suite.
 func _test_a_crash_is_solid_only_where_its_cars_are(t: TestRunner) -> void:
 	var crash := Shipped.rows().by_id("car_accident")
-	var carriageway := (float(Tuning.STREET_WIDTH) * 0.5 - Tuning.SIDEWALK_WIDTH) * Tuning.TILE_SIZE
 	for vertical: bool in [false, true]:
+		var carriageway := Lattices.game().streets(not vertical).road_px() * 0.5
 		var map: WorldMap = EastWestStreet.new() if vertical else NorthSouthStreet.new()
 		var stance := BodyStance.of(map, crash, _AT, Vector2.RIGHT)
 		var street := "east-west" if vertical else "north-south"

@@ -60,13 +60,13 @@ func run(t: TestRunner) -> void:
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
-	map.lay_a_street(Vector2i(CityMap.period(), CityMap.period() + 6), 16, true)
+	map.lay_a_street(Vector2i(Lattices.up().period(), Lattices.across().period() + 6), 16, true)
 	return map
 
 ## The middle of her two lanes on the street's left sidewalk, ten tiles down it.
 func _her_line() -> Vector2:
-	return Vector2(float(CityMap.period() + 1) * Tuning.TILE_SIZE,
-			float(CityMap.period() + 10) * Tuning.TILE_SIZE)
+	return Vector2(float(Lattices.up().period() + 1) * Tuning.TILE_SIZE,
+			float(Lattices.across().period() + 10) * Tuning.TILE_SIZE)
 
 func _test_her_lanes_and_the_far_ones_are_read_off_the_street(t: TestRunner) -> void:
 	var map := _street()
@@ -95,7 +95,7 @@ func _test_room_is_the_widest_gap_beside_a_body(t: TestRunner) -> void:
 
 func _test_a_point_on_no_sidewalk_has_no_lanes(t: TestRunner) -> void:
 	var map := _street()
-	var on_the_road := Vector2(float(CityMap.period() + 3) * Tuning.TILE_SIZE, _her_line().y)
+	var on_the_road := Vector2(float(Lattices.up().period() + 3) * Tuning.TILE_SIZE, _her_line().y)
 	var street := FarSidewalk.new(map, on_the_road, Vector2.DOWN)
 	t.check(not street.is_on_a_sidewalk(), "the middle of the carriageway is on no sidewalk")
 	t.close_to(street.room_beside(on_the_road, 0.0), 0.0, "and leaves no room beside anything")
@@ -110,7 +110,7 @@ func _test_her_stretch_runs_along_the_street(t: TestRunner) -> void:
 
 func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_near(t: TestRunner) -> void:
 	var map := _street()
-	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 8), GameEnums.TileType.CROSSING)
+	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 8), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var crossings := NearestCrossing.new(map)
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
@@ -121,8 +121,8 @@ func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_nea
 	events.stand_a_body(_her_line() + Vector2(144.0, 100.0), 40.0)
 	t.check(not street.is_a_way_across(events, crossings, 0.0, 320.0), "a body on the far stretch that leaves her no room: it is not")
 	var shut := _street()
-	shut.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 8), GameEnums.TileType.CROSSING)
-	shut.close(Vector2i(CityMap.period() + 4, CityMap.period() + 12))
+	shut.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 8), GameEnums.TileType.CROSSING)
+	shut.close(Vector2i(Lattices.up().period() + 4, Lattices.across().period() + 12))
 	var bare := _Events.new(Shipped.rows(), EventSurroundings.new())
 	t.check(not FarSidewalk.new(shut, _her_line(), Vector2.DOWN).is_a_way_across(bare, NearestCrossing.new(shut), 0.0, 320.0),
 			"a closed tile on the far stretch: it is not")
@@ -144,7 +144,7 @@ func _test_a_point_stands_across_only_within_the_far_sidewalk(t: TestRunner) -> 
 ## stretch or past its end, shuts crossing; one under the decay, or out of reach, does not.
 func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) -> void:
 	var map := _street()
-	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 8), GameEnums.TileType.CROSSING)
+	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 8), GameEnums.TileType.CROSSING)
 	var crossings := NearestCrossing.new(map)
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
 	var loud := Tuning.EXCITEMENT_DECAY_WALKING + 1.0

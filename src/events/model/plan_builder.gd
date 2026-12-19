@@ -99,7 +99,7 @@ func body_stands_at(plan: EventPlan) -> Vector2:
 ## Distance in tiles from a tile to the edge of the map along a direction, less a
 ## one-block margin so a route always ends inside the city rather than against the wall.
 func room_along(tile: Vector2i, direction: Vector2i) -> int:
-	var margin := CityMap.period()
+	var margin := _map.lattice().cross_streets(direction.y != 0).period()
 	var room := 0
 	if direction.x > 0:
 		room = _map.size_in_tiles().x - 1 - tile.x
@@ -119,7 +119,7 @@ func room_along(tile: Vector2i, direction: Vector2i) -> int:
 ## the engine leaves behind out on the boundary every single time.
 func _along_street_path(tile: Vector2i, def: EventDef,
 		rng: RandomNumberGenerator, within := Rect2i()) -> PackedVector2Array:
-	var vertical_corridor := CityMap.corridor_offset(tile.x) >= 0
+	var vertical_corridor := _map.corridor_offsets(tile).x >= 0
 	var forward := Vector2i.DOWN if vertical_corridor else Vector2i.RIGHT
 	var backward := -forward
 
@@ -166,7 +166,7 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	# a re-roll; `tests/test_events_scheduler.gd`'s `_test_along_street_paths_stay_in_bounds`
 	# checks it over all fourteen days.
 	var finish := tile + along * length
-	var edge := CityMap.period()
+	var edge := _map.lattice().cross_streets(along.y != 0).period()
 	var at_end: int = finish.x if along.x != 0 else finish.y
 	var limit: int = _map.size_in_tiles().x if along.x != 0 else _map.size_in_tiles().y
 	if at_end < edge or at_end > limit - edge:

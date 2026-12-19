@@ -237,12 +237,12 @@ static func encounters() -> Array[Dictionary]:
 	var right := Vector2.RIGHT
 
 	# `cat_dash`: `EventDirector.crossing_ahead_of()` — across her line, `ahead_of_player_lead()` in
-	# front of her, from one side `CROSSING_REACH_TILES` away.
+	# front of her, from one side a street's width away.
 	var cat := Shipped.rows().by_id("cat_dash")
 	for heading: Vector2 in [up, right]:
 		var centre := heading * cat.ahead_of_player_lead()
 		var across := Vector2(-heading.y, heading.x) \
-				* float(EventDirector.CROSSING_REACH_TILES * Tuning.TILE_SIZE)
+				* Lattices.game().widest_street_px()
 		list.append({"def": cat, "how": "director, across her line, %s" % _axis(heading),
 				"path": PackedVector2Array([centre - across, centre + across]),
 				"her": Vector2.ZERO, "heading": heading, "warm": 0.0})
@@ -341,7 +341,7 @@ static func encounters() -> Array[Dictionary]:
 	# `CrowdLanes.road_lane()` says runs west.
 	# The copy the director sends ahead of her (`EventDef.as_sent_ahead()`), at no heat.
 	var patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
-	var lane := CrowdLanes.road_lane(false, -1.0)
+	var lane := CrowdLanes.road_lane(Lattices.across(), -1.0)
 	var lateral := float(lane - 1) * Tuning.TILE_SIZE
 	var patrol_at := PendingWarning.in_its_lane(patrol, Vector2.ZERO, Vector2(0.0, lateral),
 			Vector2.LEFT, -INF, INF)

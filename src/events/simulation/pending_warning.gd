@@ -99,8 +99,9 @@ func tick(delta: float, her: Vector2) -> bool:
 
 ## How far down her line, past just out of sight, a place may be moved to reach its ground or a
 ## walkable tile, in tiles — two streets' widths, which carries it across the carriageway of a
-## cross street and the junction it makes.
-const FURTHER_TILES := Tuning.STREET_WIDTH * 2
+## cross street and the junction it makes, on the widest street of the city.
+static func _further_tiles(map: CityMap) -> int:
+	return map.lattice().widest_street() * 2
 
 ## **How far her view can come while `row`'s badge is up alone**, in px: her running the whole of its
 ## `warned_for()` (`Tuning.RUN_SPEED`), and the camera's lead ahead of her
@@ -115,14 +116,15 @@ static func reach_during_the_badge(row: EventDef) -> float:
 # ------------------------------------------------------------ down her line ---
 
 ## How far to either side of her line a place down it may be moved to reach its ground, in tiles —
-## a street's width, which reaches from any lane of a corridor to both of its sidewalks.
-const LATERAL_TILES := Tuning.STREET_WIDTH
+## the widest street's width, which reaches from any lane of a corridor to both of its sidewalks.
+static func _lateral_tiles(map: CityMap) -> int:
+	return map.lattice().widest_street()
 
 ## Where a row that comes down her own line (`cyclist`, `loose_dog`) is created: just out of sight in
 ## `direction` from her (`SpawnSiting.just_out_of_sight()`), on the nearest ground
 ## `def.ground_kinds()` names — a sidewalk or a square — and still out of sight there. Moved
-## sideways first, within `LATERAL_TILES`, and where there is none level with that point — the
-## carriageway of a cross street is ahead — further down her line, within `FURTHER_TILES`, never
+## sideways first, within `_lateral_tiles()`, and where there is none level with that point — the
+## carriageway of a cross street is ahead — further down her line, within `_further_tiles()`, never
 ## nearer. `Vector2.INF` where there is none.
 ##
 ## `direction` is fixed when the warning goes up and is not re-read from her heading, so a badge
@@ -156,9 +158,10 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 		return ahead
 	var along := direction * Tuning.TILE_SIZE
 	var across := Vector2(-direction.y, direction.x) * Tuning.TILE_SIZE
-	for further in FURTHER_TILES + 1:
+	var lateral := _lateral_tiles(map)
+	for further in _further_tiles(map) + 1:
 		var level := ahead + along * float(further)
-		for step in LATERAL_TILES + 1:
+		for step in lateral + 1:
 			for side: float in [1.0, -1.0]:
 				var at := level + across * (float(step) * side)
 				if _may_stand(siting, asked, map, row, at):
@@ -216,7 +219,7 @@ static func route_down_her_line(map: CityMap, place: Vector2, her: Vector2,
 
 ## Where a pursuer the director sends at her down her heading (`charging_dog`, on the day it teaches
 ## the run) is created: just out of sight along `direction` from her, or further out along it up to
-## `FURTHER_TILES` to the first point it may stand on (`CityMap.passable()`, as the row walks) still
+## `_further_tiles()` to the first point it may stand on (`CityMap.passable()`, as the row walks) still
 ## out of sight. It comes at her in a straight line from there, stopped by what stops her, so nothing
 ## about its ground is asked but that it can stand on it. `Vector2.INF` where there is none; `map`
 ## null is open ground.
@@ -229,7 +232,7 @@ static func along_her_heading(map: CityMap, row: EventDef, her: Vector2, directi
 	if not map:
 		return ahead
 	var step := direction * (Tuning.TILE_SIZE * 0.5)
-	for further in FURTHER_TILES * 2 + 1:
+	for further in _further_tiles(map) * 2 + 1:
 		var at := ahead + step * float(further)
 		if siting.allows(SpawnSiting.Rule.OPEN_TO_IT, asked, at) \
 				and siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at):

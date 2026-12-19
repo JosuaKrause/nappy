@@ -105,6 +105,10 @@ src/
 	                        thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
+	street_lattice.gd     where every block, sidewalk and road lies, built from the city's four layout numbers;
+	                      everything that asks is handed it (StreetLattice)
+	street_section.gd     the cut across one street, one per direction: its width, its road, its lanes,
+	                      where each one starts (StreetSection)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
@@ -174,7 +178,9 @@ src/
   routes/
 	street_network.gd     the lattice as a graph: junctions, streets, distinct-route counts;
 	                      an instance per city map, read through the map it is handed
-	reachability_grid.gd  the tile graph contracted into two-tile cells; is there a walkable path
+	route_cells.gd        the cells a route is searched in, the bands of the street lattice: which cell a
+	                      tile is in, and a cell as tiles; the map makes them and hands them out
+	reachability_grid.gd  the tile graph contracted into those cells; is there a walkable path
 	reachability_flood.gd one flood of that grid taken a few keys at a time, so a flood owed to a
 	                      question is made ahead of it in a frame's spare time
 	road_closure.gd       one street shut for one day, and what shut it
@@ -377,6 +383,8 @@ src/
 	                        day; and each unit's fresh bag of its fill
 	  roadblock_phase.gd    day 13's roadblock phase at dawn: route-adjacent sections drawn with a bias
 	                        toward the farthest from those placed, until every route tile has one close by
+	  mark_reach.gd         how far round where she read a mark its task is looked for, in blocks and
+	                        streets of the city's lattice: the circle, and day 13's wider rings
 	  scripted_phase.gd     the dawn phase of a scripted row: one open location drawn, weighted by
 	                        the row's role, offered the row and assigned what it took
 	  view_bag.gd           a bag of marbles drawn without putting back: a unit's, of its view's and
@@ -491,7 +499,7 @@ src/
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
 	                         and a vehicle rendered from a model as a `ModelledVehicle`
-	                         (`views/modelled_vehicle.gd`: its body, wheels and long shadow for each of
+	                         (`views/modelled_vehicle.gd`: its body, rolling wheels and long shadow for each of
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
 	                         badge and the measurements all ask;
 	                         `EventLooks.for_row()` gives each row the look
@@ -837,7 +845,8 @@ src/
 	wheel_bob.gd          the rise and fall a vehicle's body rides over wheels that stay on the
 	                       ground, shared by the crowd's cars and the moving event vehicles
 	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
-	                       covered, the bob on the same steps, and the redraw key of both
+	                       covered, the bob on the same steps, and the redraw key of both; the
+	                       crowd's cars, the police car and the stroller take theirs from it
   dev/
 	auto_screenshot.gd    render N frames, save a PNG, quit
 	still_watch.gd        --quit-when-still: once she has moved, quits and saves a picture the
@@ -874,7 +883,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   rig/                    each parent carrying the baby, per direction
   props/                  trees, the swing frame, the bollard, the door
   events/                 one body per EventDef.Look
-  checkpoints/            the region door: hut, boom gate, guards
+  checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
   closures/               barriers, the sign, what is lying in the road, and the crane
   crowd/                  cars and the park's people, body plus colour trim
@@ -883,9 +892,11 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
+  illustrated/robber/     the robber in every pose, rendered from a Blender model
+  illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
   illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
-  illustrated/long-shadows/  the shadows the crowd's people and cars, the policeman and the police car cast, rendered from the same models
+  illustrated/long-shadows/  the shadows the crowd's people and cars, the policeman, the robber, the guard and the police car cast, rendered from the same models
   illustrated/burning-building/  the loops a building burns in, computed by a fire simulation
   logo.*, icon_stroller*, social-card.png  the wordmark and the stroller on its own: the README
                           header, the social card the deploy publishes, store and social-media
@@ -1402,6 +1413,15 @@ to the builder as it hands the city's), and what is drawn in the world is the wo
 `EventSurroundings.drawn_in()`, which every event it makes is set up in). Which world a day spec
 is walked in is the run flow's choice (`main`), which hands that world's map down.
 
+**How the streets are laid out is one object's, `StreetLattice`** (`src/city/street_lattice.gd`), built
+from `Tuning`'s block size, sidewalk width and the width of the road in each direction. `main` makes
+the game's (`StreetLattice.of_the_game()`) and hands it to the generator, which builds the map on it,
+and to the catalogue, whose rows' reaches are read against a street's width. Whoever has a map asks
+`WorldMap.lattice()`, null on a map with no streets; a helper with no map is handed the lattice, or the one
+`StreetSection` it needs. Nothing else reads the four numbers (`tools/check_lattice_readers.py`), so
+the streets up the screen and the streets across it may differ in width. A suite stands on
+`Lattices.game()` or on a lattice whose two directions differ (`tests/lattices.gd`).
+
 ## WorldContext
 
 `Baby` never learns what a tile or an event is. It asks a `WorldContext` four questions —
@@ -1570,7 +1590,7 @@ one figure a slice, a wide scene one
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
   rule is written down; everything that stands on the ground goes through it, and its shadow is a `GroundShadow` child drawn from the shadow page wherever it is a long shadow
-  rendered from a model (the crowd, the grown-ups leaving a park, the policeman on foot, day 12's cordon officers with him, and the police car) or a level oval (her, the pram, the props, the park's people, the signal heads, the closure cause lying across the street, the other events) or the polygon
+  rendered from a model (the crowd, the grown-ups leaving a park, the policeman on foot, day 12's cordon officers with him, the robber, the guard, and the police car) or a level oval (her, the pram, the props, the park's people, the signal heads, the closure cause lying across the street, the other events) or the polygon
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
@@ -1670,6 +1690,8 @@ field with its value before and after (`tests/shared_state.gd`).
   read surface: no game class reads anything back off the composition root, so a suite reads its
   tree rather than a query only tests would call. A boot handed `maps` builds its cities on what
   that source returns (`main.use_city_maps()`) rather than generating them.
+- `lattices.gd` — a helper the runner does not load: the street lattices a suite stands its ground on, the
+  game's and one whose streets up the screen are a tile wider than those across it.
 - `city_map_cache.gd` — a helper the runner does not load: each seed's city generated once per test
   process and kept, every caller handed its own `CityMap.copy()` of it, so the rigs that build the
   same seed's city again and again generate it once and nothing one suite does to its map reaches
