@@ -219,26 +219,26 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 
 ## Make them again
 
-The trees, the pages with trees and `sizes.py` were made at COMMIT of `refs/pull/PULL/head`, the rest at
-32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, all with Blender 5.2.5 LTS, with no window; what was made again was made twice and came out the same. The streets and
-the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f.
+The trees, the pages that show them and `sizes.py` were made at 450bd4317e5a73b337361af61d6dc9aa6aed7c2d of `refs/pull/PULL/head`, the rest at
+32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, all with Blender 5.2.5 LTS, with no window. What was made at the first of the two was made twice and came
+out the same. The streets and the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f.
 
-The ground is taken from a pull request that is not merged yet, 2410, at two of its commits: `sheets.py` needs the streets' script of that day, a09b67948439167e75b9d21fbd4bdd4375fd849f, and fails with the later one;
-`sizes.py` needs the later one, with the streets in the player's sizes, 5b0b12f48143c266a8c6a04164c9bbfdfda038e1. From the root of the repository, `DIR` a folder outside it:
+**The ground comes in two states.** `sizes.py` stands on the one main has, with the streets in the sizes the player chose. `sheets.py` needs
+that of pull request 2410 at a09b67948439167e75b9d21fbd4bdd4375fd849f, an earlier state than main has: its streets are narrower, and these sheets
+lay them by its script. **The `git archive` line must not be run in a checkout that is in use**, since it writes over the ground's folder there; so all
+of it is made in a worktree of its own. From the root of the repository, `DIR` a folder outside it:
 
 ```bash
 here=docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19
-git fetch origin refs/pull/2410/head
-git archive a09b67948439167e75b9d21fbd4bdd4375fd849f docs/evidence/sandy-penguin-the-ground-2026-12-19 | tar -x
+git worktree add --detach DIR/made && cd DIR/made  # git worktree remove --force DIR/made, when done
 tools/svg-preview.sh --scale 1 --out DIR art/props/{tree_a,tree_b,tree_pit,signal_head,signal_head_back,signal_head_side}.svg \
     art/props/{quay_lantern,quay_rail,bollard,statue,fountain,swing_frame,garbage_sack,garbage_sacks_pile}.svg art/crowd/park_bench.svg
-blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/make.py -- --out $here/renders --card
-uv run python $here/sheets.py --today DIR
-
-rm -r docs/evidence/sandy-penguin-the-ground-2026-12-19
-git archive 5b0b12f48143c266a8c6a04164c9bbfdfda038e1 docs/evidence/sandy-penguin-the-ground-2026-12-19 | tar -x
 tools/svg-preview.sh --scale 1 --scale 4 --out DIR art/buildings/*.svg art/events/posters/*.svg art/props/door.svg art/props/civic_portico.svg
+blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/make.py -- --out $here/renders --card
 uv run --with numpy python $here/sizes.py --today DIR
+git fetch origin refs/pull/2410/head
+git archive a09b67948439167e75b9d21fbd4bdd4375fd849f docs/evidence/sandy-penguin-the-ground-2026-12-19 | tar -x
+uv run python $here/sheets.py --today DIR
 ```
 
 `--card` renders on an NVIDIA card through CUDA; without it the processor does. `--only NAME ...` makes some things or pages alone.
@@ -246,6 +246,7 @@ uv run --with numpy python $here/sizes.py --today DIR
 - `make.py` renders every thing with its shadow; `trees.py`, `lights.py`, `square.py` and `garden.py` have the models.
 - `before/` has the trees as they were, for the rows of the two sheets that show them; their scripts are in the commit named under "Trees".
 - `sizes.py` puts the two sizes of the street trees on a whole screen and prints what each hides. It moves one birch of the ground's `town.py` from 518 to 548 down
-  its street, since the larger crown there stands before an alley's mouth and `town.py` stops on it.
+  its street, since the larger crown there stands before an alley's mouth and `town.py` stops on it. The ground's own pages, made with the trees
+  before these, need the same when they are made again.
 - `stand.py` names where the camera, the light, the lines and the shadows come from: the folders of the first shop and of the roofs, unchanged.
 - `sheets.py` puts the pictures together. The people, the cars and the houses are those of the folders it names.

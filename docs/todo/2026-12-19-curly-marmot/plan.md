@@ -144,7 +144,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 
 **How long a day gets.** Not derived. T1 sets the clock so that the walked days take the share of it they take today (days 6 to 14, three seeds). The bound is the period's 1.30: 273 s for today's 210, 234 for the curfew's 180. Expect 250 to 273 s. Unproved until T1.
 
-**The far sidewalk off the screen.** The screen shows 360 px up it. From the middle of her sidewalk on a street across the far edge is 204 px away, 180 fit, so the outer 24 px of the far sidewalk's 72 are off the screen. **Pick: one picture of a whole screen, 640 by 360, she on the lower sidewalk, is shown before the flip; the flip is built unless the player objects.** The cure, if wanted, is the camera's entry (leafy-moose): on a street across the camera's height is taken from the street.
+**The far sidewalk off the screen.** The screen shows 360 px up it. From the middle of her sidewalk on a street across the far edge is 204 px away, 180 fit, so the outer 24 px of the far sidewalk's 72 are off the screen. **Pick: the flip is built unless the player objects.** `screen-lower.png` in `docs/evidence/sandy-penguin-the-ground-2026-12-19/` is that whole screen, 640 by 360, with her on the lower sidewalk, and the page of pictures #2231 shows it to them. The cure, if wanted, is the camera's entry (leafy-moose): on a street across the camera's height is taken from the street.
 
 ## 7. What changes in the signed plans
 
@@ -205,7 +205,6 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 
 | | Mechanism | Files | She sees | Waits on |
 |---|---|---|---|---|
-| **A** | **Pictures**: the ground's pieces rendered for bands of 80, 128, 72 and 96 px and a corner of 80 by 72; one whole screen with her on the lower sidewalk of a street across | an evidence folder under `docs/evidence/` | nothing | **nothing: starts now** |
 | **W1** | **`TileGrid`, every tile 32.** The map's conversions and its two line walks ask it; the static conversions go; every conversion by hand outside the crowd asks the map; the lint check, with the crowd's files listed as still to do | new `src/tile_grid.gd`, `tests/test_tile_grid.gd`, `tools/check_tile_arithmetic.py`; `src/world/world_map.gd`, `src/city/city_map.gd`, `street_lattice.gd`, `src/ground_shape.gd`, the readers the prototype's patch names outside `src/crowd/`; `tools/lint.sh` and where a lint check is listed; `tools/layer_map.py` | nothing | #2416 |
 | **W2** | **The crowd asks its street for a place along and across** | `src/crowd/lane_mover.gd`, `walker_strategy.gd`, `car_strategy.gd`, `crowd.gd`, `crowd_lanes.gd`, `car_turn.gd`, `car_free_start.gd`, `walker_door_hold.gd`, `lane_strategy.gd`, `src/world/give_way.gd`, `src/events/simulation/way_on.gd`; the check's list emptied | nothing | W1, F |
 | **F** | as signed, with the horn's and the amber's relations in px | as signed | the horn 26 px earlier, as signed | #2416 |
@@ -214,11 +213,11 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 | **E2** | **A region wall's road body spans its road** | `src/routes/region_planner.gd`, `street_spread.gd`, `seal_planner.gd`, `src/events/data/event_catalogue.gd`; `tests/test_regions.gd`, `test_seals.gd` | nothing | W3 |
 | **S** | **Where a body stands across its sidewalk is one function** (section 5), with today's bodies: the stance, the role by direction, the curb's pin off the four vehicle rows and the skip, the corner's formula, the lane line for a body on the road, the suite | `src/events/model/body_stance.gd`, `event_scheduler.gd`, `src/events/data/event_def.gd`, `event_catalogue.gd`, `src/routes/seal_planner.gd`; new `tests/test_sidewalk_is_shut.gd`; `docs/EVENTS.md` | parked vans and skips in the middle of a sidewalk on a street up, and inside the curb's line on a street across | W3, E2, #2416 |
 | **C** | **The crowd does not walk where she cannot** (section 5): a sidewalk lane whose line lies in a free strip under 28 px is shut to walkers | the crowd's record of standing bodies, `src/crowd/walker_strategy.gd`; the suites of the crowd's bodies and streets | walkers turn round at a parked van | S, W2 |
-| **G** | **The flip** (section 7, row G) | as signed, and the four widths | the player's streets, longer blocks, a larger map; today's ground pictures and small vehicles on them | F, W2, W3, W4, E2, S, C, B3, and the picture of A shown |
+| **G** | **The flip** (section 7, row G) | as signed, and the four widths | the player's streets, longer blocks, a larger map; today's ground pictures and small vehicles on them | F, W2, W3, W4, E2, S, C, B3 |
 | **H, T1, T2, I, J, K, T4, T3** | as signed, with section 7's rows | as signed | as signed | as signed; T3 on K, T2, T4 only |
-| **O** | the ground from the pieces of A, laid as section 6 says | as signed | the streets' new ground | G, A |
+| **O** | the ground from the pieces of `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, laid as section 6 says | as signed | the streets' new ground | G, and what is left of sandy-penguin's M2 |
 
-- **Starts now**: A. And the three signed plans' rows (section 7), which are the orchestrating session's to write. Everything else waits for #2416, which is in its last review.
+- **Starts now**: the three signed plans' rows (section 7), which are the orchestrating session's to write. Everything else waits for #2416, which is in its last review.
 - **After W1**: W3 and W4 touch different files and run side by side; W2 joins them once F is merged. E2 follows W3, S follows E2, C follows S and W2.
 - **Saves and recorded runs break once, at G**: the save's format goes from 3 to 4 and the 26 scene recipes are converted by the signed script. W1 to W4 and E2 move no px. S moves parked bodies by a few px: its builder runs the save's and the recipes' suites and redrafts a recipe whose drafted field moved.
 - **No release is cut from G until T3, T4 and K are in**, as signed.
@@ -253,7 +252,7 @@ One mechanism a pull request, one fresh builder each. A brief reads its file lis
 
 Nothing blocks a step. Each pick is built unless they object.
 
-1. **The far sidewalk on a street across.** From her own sidewalk its outer third is off the top of the screen; today all of it shows. Pick: you see one whole screen before the streets change, and the camera's own entry cures it if you want it cured.
+1. **The far sidewalk on a street across.** From her own sidewalk its outer third is off the top of the screen; today all of it shows. Pick: the streets change as the picture "Lower sidewalk" on the page #2231 shows them, and the camera's own entry cures it if you want it cured.
 2. **Noise is round again, a quarter larger, like the city.** Crossing a street running across gets her as far out of a noise as today; a street running up, further. Pick: so. The other way, a road that swallows noise, stays on record.
 
 **Told:**
