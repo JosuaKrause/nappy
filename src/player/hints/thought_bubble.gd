@@ -23,8 +23,8 @@ extends Node2D
 ## **A sign is laid at its own size, never scaled**, in a seat `SIGN_SEAT` wide a `SIGN_GAP` to the
 ## right of the picture (to the left for an arrow that points left, `HintSign.sits_left()`), the pair
 ## centred on the paper; the pair is at most as wide as the paper (28 + 2 + 14 = 44), so a sign is
-## the same in every bubble. A move is laid on the picture at its middle instead
-## (`HintSign.is_on_picture()`), the picture fitted as it is alone. An arrow is turned in quarter turns
+## the same in every bubble. A sign the thought lays on its picture, the crosswalk's move, stands at the
+## picture's middle instead (`HintSign.is_on_picture()`), the picture fitted as it is alone. An arrow is turned in quarter turns
 ## to point the way it says, through the drawer (`HintSign.quarter_turns()`), and fills its seat turned
 ## as it fills it at rest. The bubble is filtered linearly: the
 ## pages are baked at their own scale and a picture shown small drops rows under the project's

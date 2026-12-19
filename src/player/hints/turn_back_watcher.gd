@@ -122,21 +122,19 @@ func begin_walk(_route: TutorialRoute) -> void:
 func subject() -> ThoughtPicture:
 	return _subject
 
-## The way back, on the screen, for the barrier she was last pressed against (`WayBack.from()`); zero
-## for none, and for a press that had no true arrow when it began.
+## The way back, on the screen, for the barrier she was last pressed against (`WayBack.from()`); none
+## for a press that had no true arrow when it began.
 ##
-## Overrides HintWatcher.direction.
-func direction() -> Vector2i:
-	if _barrier_tile == NO_TILE or _way_at_press == Vector2i.ZERO:
-		return Vector2i.ZERO
-	return _way.from(_barrier_tile)
+## Overrides HintWatcher.way.
+func way() -> ThoughtWay:
+	return ThoughtWay.back(_way_back_now())
 
 ## Whether its arrow has stopped being true: no way back, or not the way it was when the press began.
-## A press that began with no arrow has none to lose (`direction()` stays zero).
+## A press that began with no arrow has none to lose (`way()` stays none).
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
-	return direction() != _way_at_press
+	return _way_back_now() != _way_at_press
 
 ## Whether she has walked away, `WALKED_AWAY_PIXELS` from where she was pressed with nothing pressing her
 ## into the barrier now (read by `asks()`, which `HintWatch` runs every tick before this): she already
@@ -191,6 +189,13 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 			_stand_barrier(tile, body.body_position())
 			return true
 	return false
+
+## The way back, on the screen, for the barrier she was last pressed against as the map gives it now; zero
+## for a press that had no true arrow when it began.
+func _way_back_now() -> Vector2i:
+	if _barrier_tile == NO_TILE or _way_at_press == Vector2i.ZERO:
+		return Vector2i.ZERO
+	return _way.from(_barrier_tile)
 
 ## The way back for the press into the barrier when the press is head-on: she walks toward the barrier
 ## along its street, from `HEAD_ON_PIXELS` or more of it. Zero for a press that is not, and where

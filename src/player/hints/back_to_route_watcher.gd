@@ -104,12 +104,13 @@ func begin_walk(route: TutorialRoute) -> void:
 	_direction = Vector2i.ZERO
 	_shown_direction = Vector2i.ZERO
 
-## The way back as of the last tick this watcher was asked: along the route off it or behind on it,
-## zero for none.
+## The way back as of the last tick this watcher was asked: along the route off it or behind on it, none
+## where there is none (she stands on the route again, which does not take an arrow she has followed off
+## the cloud: `is_over()`).
 ##
-## Overrides HintWatcher.direction.
-func direction() -> Vector2i:
-	return _direction
+## Overrides HintWatcher.way.
+func way() -> ThoughtWay:
+	return ThoughtWay.back(_direction)
 
 ## Whether the arrow has stopped being true: its direction is another one than the bubble went up with,
 ## or she has stood off the route for `OFF_ROUTE_SECONDS` and no walk back exists. **A direction of none

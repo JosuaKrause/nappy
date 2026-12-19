@@ -98,9 +98,19 @@ class _Cue extends HintWatcher:
 	func pre_empts() -> bool:
 		return _urgent
 
-	## Points the hint's arrow `direction`.
+	## Points the hint's arrow `direction`: a way across for the crosswalk's hint, a way back for any other.
 	func point(direction: Vector2i) -> void:
 		_direction = direction
+
+	## Overrides HintWatcher.way.
+	func way() -> ThoughtWay:
+		if _kind == HintKind.Kind.CROSS_STREET:
+			return ThoughtWay.walk(_direction)
+		return ThoughtWay.back(_direction)
+
+	## Overrides HintWatcher.across_the_street.
+	func across_the_street() -> Vector2i:
+		return _direction
 
 	## Says the hint's arrow is no longer true, or is true.
 	func end(over := true) -> void:
@@ -169,10 +179,6 @@ class _Cue extends HintWatcher:
 	func subject() -> ThoughtPicture:
 		return _subject
 
-	## Overrides HintWatcher.direction.
-	func direction() -> Vector2i:
-		return _direction
-
 	## Overrides HintWatcher.is_over.
 	func is_over(_frame: HintFrame) -> bool:
 		return _over
@@ -240,8 +246,8 @@ class _Signs extends HintSigns:
 		return made
 
 	## Overrides HintSigns.of.
-	func of(kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
-		return sign_of(kind, direction)
+	func of(kind: HintKind.Kind, way: ThoughtWay) -> HintSign:
+		return sign_of(kind, way.direction())
 
 ## A bubble that records what it is told to show and draws nothing.
 class _Bubble extends ThoughtBubble:
@@ -310,7 +316,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t)
 	await _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t)
 	await _test_the_bubble_is_told_the_winners_sign_with_its_picture(t)
-	await _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t)
+	await _test_the_sign_follows_from_the_way_read_once_as_the_cloud_goes_up(t)
 	await _test_the_pictures_are_asked_with_the_way_the_watcher_points(t)
 	_test_a_walk_says_the_shows_each_hint_has_left(t)
 	await _test_a_bubble_she_makes_obsolete_stands_its_second_and_fades_out(t)
@@ -318,12 +324,13 @@ func run(t: TestRunner) -> void:
 	await _test_a_bubble_fades_over_the_last_of_its_time_and_says_so_once(t)
 	await _test_an_untrue_arrow_comes_off_at_once_and_the_bubble_goes_after_its_second(t)
 	await _test_a_true_arrow_stays_to_the_end(t)
+	await _test_an_arrow_she_follows_stays_when_the_watcher_no_longer_points(t)
 	await _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
 	await _test_a_thought_that_asks_a_move_takes_the_place_of_one_that_asks_none_at_once(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
 	await _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t)
-	await _test_the_cloud_is_reported_again_when_its_arrow_turns(t)
+	await _test_the_cloud_is_reported_again_when_its_arrow_comes_off(t)
 	await _test_the_cloud_coming_down_is_reported_however_it_comes_down(t)
 	await _test_a_replacing_hint_is_reported_going_up(t)
 	await _test_the_exclamation_mark_takes_the_report_down_and_the_return_puts_it_back(t)
@@ -629,7 +636,7 @@ func _test_the_bubble_is_told_the_winners_sign_with_its_picture(t: TestRunner) -
 			"the bubble is told each winner's own sign with its picture (%d told)" % bubble.told_signs().size())
 	_finish(her, watch)
 
-func _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t: TestRunner) -> void:
+func _test_the_sign_follows_from_the_way_read_once_as_the_cloud_goes_up(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
@@ -640,14 +647,18 @@ func _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it
 	await _frames(t, 3)
 	var pointing_left: Array[HintSign] = [_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.LEFT)]
 	t.check(bubble.told_signs() == pointing_left,
-			"the bubble is told the sign made for the direction the watcher points (%d told)" % bubble.told_signs().size())
+			"the bubble is told the sign that follows from the way the watcher stated (%d told)" % bubble.told_signs().size())
 	cue.stop()
 	cue.point(Vector2i.UP)
 	await _frames(t, 3)
-	var then_up: Array[HintSign] = [_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.LEFT),
-			_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.UP)]
-	t.check(bubble.told_signs() == then_up and lines.size() == 1,
-			"a direction that changes while it is up makes the sign again, the same show (%d told)" % bubble.told_signs().size())
+	t.check(bubble.told_signs() == pointing_left and lines.size() == 1,
+			"a watcher that points elsewhere while the cloud is up does not re-point it: the way is read once (%d told)" % bubble.told_signs().size())
+	cue.end()
+	await _frames(t, 3)
+	var then_none: Array[HintSign] = [_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.LEFT),
+			_signs.sign_of(HintKind.Kind.TURN_BACK)]
+	t.check(bubble.told_signs() == then_none and _shows_in(lines) == 1,
+			"and the arrow comes off the same show when the watcher says it is no longer true (%d told)" % bubble.told_signs().size())
 	_finish(her, watch)
 
 ## **A bubble she made obsolete before she could read it leaves the lesson its show** (judged at the moment it
@@ -824,6 +835,33 @@ func _test_a_true_arrow_stays_to_the_end(t: TestRunner) -> void:
 	await _frames(t, 30)
 	t.check(not bubble.is_shown_now(), "and goes only when its time is out")
 	_finish(her, watch)
+
+## **An arrow she is following stays to the end** (**cues**): the wrong-way arrow's watcher points nowhere once she
+## stands on the route again, and says the arrow is not over, so the cloud keeps the arrow it went up with, its
+## words unchanged, and the bubble stands its whole show.
+func _test_an_arrow_she_follows_stays_when_the_watcher_no_longer_points(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, true, true)
+	cue.point(Vector2i.LEFT)
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], bubble, 0.4, 0.0, HintLedger.new(), bus,
+			0.05, 0.05)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.stop()
+	cue.point(Vector2i.ZERO)
+	await _frames(t, 5)
+	var arrow: Array[HintSign] = [_signs.sign_of(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT)]
+	t.check(bubble.is_shown_now() and bubble.told_signs() == arrow
+			and told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT)],
+			"a watcher that points nowhere and says her arrow is not over leaves the cloud its arrow and its words (%s)" % [told])
+	await _frames(t, 30)
+	t.check(not bubble.is_shown_now(), "and the bubble goes when its time is out")
+	_finish(her, watch)
+	bus.free()
 
 func _test_a_bubble_replaced_at_once_gives_its_show_back(t: TestRunner) -> void:
 	var lines: Array[String] = []
@@ -1039,7 +1077,7 @@ func _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t: TestRu
 	_finish(her, watch)
 	bus.free()
 
-func _test_the_cloud_is_reported_again_when_its_arrow_turns(t: TestRunner) -> void:
+func _test_the_cloud_is_reported_again_when_its_arrow_comes_off(t: TestRunner) -> void:
 	var told: Array[String] = []
 	var bus := _BUS.new()
 	_listened_to(bus, told)
@@ -1050,11 +1088,12 @@ func _test_the_cloud_is_reported_again_when_its_arrow_turns(t: TestRunner) -> vo
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
+	cue.stop()
 	cue.point(Vector2i.DOWN)
+	cue.end()
 	await _frames(t, 4)
-	t.check(told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT),
-			_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.DOWN)],
-			"the arrow turning reports the same hint with its new way, and no coming down between (%s)" % [told])
+	t.check(told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT), _up(HintKind.Kind.BACK_TO_ROUTE)],
+			"an arrow that is no longer true is reported off the same hint, and no coming down between (%s)" % [told])
 	_finish(her, watch)
 	bus.free()
 

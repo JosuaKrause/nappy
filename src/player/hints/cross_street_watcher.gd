@@ -73,13 +73,20 @@ func begin_walk(_route: TutorialRoute) -> void:
 	_shown_direction = Vector2i.ZERO
 	_place = null
 
-## The way across the street as of the last tick this watcher was asked; zero for none.
+## The way across the street as of the last tick this watcher was asked, one she walks on; none where no
+## sidewalk has been read.
 ##
-## Overrides HintWatcher.direction.
-func direction() -> Vector2i:
+## Overrides HintWatcher.way.
+func way() -> ThoughtWay:
+	return ThoughtWay.walk(_direction)
+
+## The way across the street, which lays the crosswalk's stripes the way its street runs.
+##
+## Overrides HintWatcher.across_the_street.
+func across_the_street() -> Vector2i:
 	return _direction
 
-## Whether the way across is no longer the one the bubble went up with.
+## Whether the way across is no longer the one the bubble went up with (`way()`, read once as it went up).
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:

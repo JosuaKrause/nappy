@@ -99,11 +99,18 @@ func show_given_back() -> void:
 func begin_walk(_route: TutorialRoute) -> void:
 	pass
 
-## **The screen direction this hint's arrow points**: one of up, down, left or right, a way she can
-## walk from where she stands, read from the world and never from the way she faces; zero where the
-## hint has no arrow, or no direction is true now. Read the tick the hint applies and every tick
-## its bubble is up (`HintWatch`). A watcher whose hint is its arrow does not ask while this is zero.
-func direction() -> Vector2i:
+## **The way this hint names**: one of the four screen directions and how she goes it, a way she can walk
+## from where she stands, read from the world and never from the way she faces; `ThoughtWay.none()` where the
+## hint names no way or none is true now. **Read once, the tick the hint applies** (`HintWatch`), and the
+## arrow the cloud carries follows from it until `is_over()` says it has stopped being true. A watcher whose
+## hint is its arrow does not ask while this is none.
+func way() -> ThoughtWay:
+	return ThoughtWay.none()
+
+## **The step across the street a crosswalk picture shows**, so that its stripes are laid the way its street
+## runs on the screen (up or down for a street that runs across it, left or right for one that runs up it);
+## zero where the hint shows no crosswalk or none is known. A picture's fact and no arrow's: it names no way.
+func across_the_street() -> Vector2i:
 	return Vector2i.ZERO
 
 ## **Whether the arrow this hint's bubble carries has stopped being true**, so that `HintWatch` takes
