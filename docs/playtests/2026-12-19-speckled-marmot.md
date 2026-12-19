@@ -1,6 +1,6 @@
-# Playtest speckled-marmot — Prop people with some motion, a parked van that fills its sidewalk, and every road in the middle
+# Playtest speckled-marmot — Prop people with some motion, a parked van that fills its sidewalk, every road in the middle, and wider sidewalks
 
-2026-12-19, the afternoon. Three notes the player said in the chat while looking at the page of pictures #2231 (pull request): captured as inbox #2418, #2419 and #2425. The quote blocks are the player's words; everything else is the assistant's.
+2026-12-19, the afternoon. Four notes the player said in the chat while looking at the page of pictures #2231 (pull request): captured as inbox #2418, #2419, #2425 and #2427. The quote blocks are the player's words; everything else is the assistant's.
 
 ## #2418
 
@@ -139,3 +139,33 @@
 9. **Read as:** (the assistant's interpretation, not the player's words)
 
    A tile of the ground may be less deep up the screen than it is wide, as the camera's tilt shows ground. With tiles 32 wide and 24 deep both kinds of street have the same count of tiles, 2 sidewalk, 4 road, 2 sidewalk: a street running up is 64, 128, 64 px, one running across 48, 96, 48. That keeps the road across at the 96 the player liked, gives the road up more room, and a parked van leaves about 8 px on each side on both. 24 is the agent's pick: the tilt itself would give 20.6.
+
+10. **The assistant's comment:**
+
+    Filed in #2423. From here on the playtest file is the record; a later thought is a new note.
+
+## #2427
+
+1. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-19, of `d-chosen.png`, `d-beside-c.png` and `d-beside-0.png` of pull request #2422, shown on the page #2231 under "The streets you chose": tiles 32 px wide and 24 deep, every street two tiles of sidewalk, four of road, two of sidewalk (up 64, 128, 64 px; across 48, 96, 48), a parked van with 7 px free on each side on the street running up and 8 on the one running across. It answers "Is your version the street to build?" and follows inbox #2425 in speckled-marmot, filed and closed.
+
+2. **The note.**
+
+   > I do like the new rectangle tile version. only thing is sidewalks feel very narrow now. for both directions can we add some extra sidewalk space. the vans should be placed in the middle both times and it still should be obvious that there is no way through. half a persons (walker) size on each side of the vans in both directions
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The rectangular tiles and the roads are taken. The sidewalks of both kinds of street get wider, so that a parked van in the middle has half a walker free on each side; a walker is about 20 px wide, so about 10 px, against 7 and 8 now. Shown in two widths: 72 and 54 px (11 free, the words taken by the walker's width) and 80 and 60 px (about 15 free), since "some extra space" may want more than the 3 or 4 px the first one adds.
+
+4. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-19, answering "E or F?" about `wider.png` of pull request #2422: E has sidewalks of 72 px on a street running up and 54 on one running across (11 free on each side of a parked van), F 80 and 60 (14 to 15 free). Roads 128 and 96 in both.
+
+5. **The player's words.**
+
+   > F vertical looks good. but horizontal it still looks too narrow
+
+6. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The street running up is settled: sidewalks 80, road 128. The sidewalk of the street running across gets deeper than 60; shown next at 72 (three rows of 24, 20 free on each side of a van) and 80 (24 free). She needs 28, so both still block her.

@@ -10,6 +10,8 @@ golden-pelican, "Real-size vehicles on footprint-sized streets"
 requests keep their letters B to K, and section 11 names every line of that plan this one replaces
 or corrects.
 
+**The widths of the streets in this plan wait for the plan of the entry curly-marmot** (tiles that are not square, and sidewalks wider than here), which changes them and the sections that count in tiles.
+
 Read against main at 3b96351b8. Every number is measured by a probe named beside it, or is a
 setting of main named with its value. A name invented in this design is said to be. The probes are
 in `docs/evidence/sandy-penguin-plans-2026-12-15/`, where every path of this plan that

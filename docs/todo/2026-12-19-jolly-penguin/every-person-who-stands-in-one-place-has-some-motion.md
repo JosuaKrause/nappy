@@ -11,7 +11,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 1 | Park sitter on a bench | `ParkFigure`, `art/crowd/park_sitter_{body,trim}.svg` and `park_bench.svg`; one picture, front view | nothing | none |
 | 2 | Park stander on the grass | `ParkFigure`, `park_stander_{body,trim}.svg` | nothing | none |
 | 3 | Child on the playground sand | `ParkFigure`, `park_child_{body,trim}.svg` | nothing | none |
-| 4 | The swing | `Prop`, `art/props/swing_frame.svg`: the frame only, nobody sits on it and it does not swing | nothing | none |
+| 4 | The two onlookers of the car accident (`car_accident`, one on each sidewalk) | `EventDef.Look.CAR_ACCIDENT`, `car_accident.svg` and `car_accident_vertical.svg`, the onlookers inside the picture, their contact shadows in `car_accident_shadow.svg` | nothing: the only second picture is the smoke's; `docs/GRAPHICS.md` says the seal's "glass, bumper, coolant and onlookers remain still" | none |
 | 5 | Café sitters (`cafe_tables`) | `RankLook`, `cafe_sitter_*` with a static layer and a moving layer, a second picture `_motion_1_b` | a lean, two pictures, period 3.4 s (`SITTER_IDLE_PERIOD`); one clock and one offset per café, so the sitters of one café lean in step | **moves** |
 | 6 | The street musician (`busker`) | `FigureLook`, `busker_*` split into static and moving layers | the strumming arm, two pictures, period 0.5 s (`BUSKER_STRUM_PERIOD`) | **moves** |
 | 7 | Poster crew pasting, seen from behind | `FigureLook`, `poster_crew_back_*` split layers | the brush arm, period 0.8 s (`POSTER_CREW_PASTE_PERIOD`) | **moves** |
@@ -35,6 +35,8 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 25 | The sewer, cable and power crew in the manhole | baked into `repair_van_*.svg` | nothing | none |
 | 26 | A crowd walker standing still (waiting at a light, held at a hut or a door) | `WalkerLook`, `crowd-walkers/walker_*_stand.png`, one picture a view, shared by both walks | nothing: below `IDLE_SPEED` the standing picture | none |
 | 27 | A cordon officer standing (day 12) | `CordonOfficer`, `policeman/stand_*.png` | the standing picture; how long one stands in play was not traced | none |
+
+**Not a person or an animal, so not in the count:** the swing (`Prop`, `art/props/swing_frame.svg`: the frame only, nobody sits on it and it does not swing); a rider would be a figure to add and the player's words are about the ones that exist.
 
 **Not drawn at all today, so nothing to move:** people in windows (no front draws a figure), the market stall's vendor, the ice cream truck's seller, a crane's or a road crew's workers, the soldiers of the military convoy and the night raid (their trucks are drawn, the men appear only as the pursuers they let out), the father at the home door (the door scene draws the door and not a person), and the people at the resistance's contact points (a chalk mark is drawn, no person). Each is a figure someone could add; the player's words are about the ones that exist, so none is proposed here.
 
@@ -78,7 +80,7 @@ So the design counts redraws, a figure's idle costing: a blink two redraws every
 First the kinds with no motion at all that she sees most; the player judges each kind as a clip and says yes or no before the next.
 
 1. **The park's people** (1, 2, 3): every park has them and the park before the home is the first one she walks past. Sitters from the three poses of #2407 and a blink, standers and children from the pose set above. This step also does the measurement on a phone.
-2. **Crowd walkers standing** (26): the most numerous standing figures, at every light and queue. A standing picture with a weight shift and a blink; the most expensive in redraws, so after the measurement.
+2. **Crowd walkers standing** (26) and **the accident's onlookers** (4), who stand on the seal the player meets from day 6: the most numerous standing figures, at every light and queue. A standing picture with a weight shift and a blink; the most expensive in redraws, so after the measurement.
 3. **The guards** (17, 18, 19, 20): at huts, posts and roadblocks, with the rule above: a breath only, and nothing that reads as the raised hand.
 4. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
 5. **Those that stand baked into a picture** (24, 25): the food cart's vendor and the crew in the manhole, which need the picture split and so a new render.
