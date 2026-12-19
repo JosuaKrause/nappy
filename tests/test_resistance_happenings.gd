@@ -36,10 +36,12 @@ const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
 	_test_the_raid_seals_her_street_door(t)
-	_test_the_raid_waits_at_her_building_with_the_doorstep_open(t)
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 2)]:
+		_test_the_raid_waits_at_her_building_with_the_doorstep_open(t, lattice)
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
 	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
 	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t)
+	_test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t)
 	_test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t)
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
@@ -112,8 +114,8 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 ## door, and never on her own sidewalk — the doorstep stays reachable along it. The siting the
 ## raid is held to is built over the map with a view the case aims (`SpawnSiting.new()`), as the
 ## game builds it over the city's.
-func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner) -> void:
-	var map := _drawn_city()
+func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := _drawn_city(lattice)
 	var view := VisibleView.new()
 	var siting := SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return view)
 	var events := FakeEventManager.new()
@@ -367,10 +369,34 @@ func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
 			clampf(point.y, rect.position.y, rect.end.y))
 	return point.distance_to(nearest)
 
-## The drawn city: streets, her home on `HOME_BLOCK`, and the two market blocks with their arcs.
-static func _drawn_city() -> CityMap:
-	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK)
+## The drawn city on `lattice`: streets, her home on `HOME_BLOCK`, and the two market blocks with their arcs.
+static func _drawn_city(lattice := Lattices.game()) -> CityMap:
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK, Vector2i(-1, -1), [], Vector2i.ONE, [], lattice)
 	for block: Vector2i in [NEARER_MARKET, FURTHER_MARKET]:
 		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.COMMERCIAL).then(
 				GameEnums.BlockPurpose.BOARDED_UP, BOARDING_DAY, GameEnums.BlockCause.SCHEDULED))
 	return map
+
+## Day 13's column drives in a lane of the main road: its trucks stand on the road tile at the road's first or last
+## offset, going south or north respectively. On streets running up the screen seven tiles wide (road at offsets 2
+## to 4) and across it six, the main road at corridor 5 starts at x = 75, so the lanes are the middles of x = 77
+## and x = 79: 2480 px going south and 2544 px going north, and the middle of the road (2512 px) is neither's. The column is sent once she has walked a while within `COLUMN_WITHIN` of that middle.
+func _test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t: TestRunner) -> void:
+	var map := _drawn_city(Lattices.seven_up_six_across(8, 2))
+	var run_state := RunState.new()
+	run_state.start_run(RUN_SEED)
+	var events := FakeEventManager.new()
+	var happenings := ResistanceHappenings.new()
+	happenings.setup(Shipped.rows(), map, run_state, events, DayStreets.new(), FakeCityFronts.new(), null, null)
+	var middle := float(map.size_in_tiles().y) * 0.5 * Tuning.TILE_SIZE
+	t.check(happenings.column_fits_at(Vector2(2480.0, middle), 1.0), "a column going south stands in the road's first lane, x = 2480")
+	t.check(happenings.column_fits_at(Vector2(2544.0, middle), -1.0), "and one going north in its last, x = 2544")
+	t.check(not happenings.column_fits_at(Vector2(2512.0, middle), 1.0), "and neither in the middle of the road")
+	happenings.start_day(ResistanceHappenings.COLUMN_DAY)
+	var far := Vector2(2512.0 + ResistanceHappenings.COLUMN_WITHIN + 10.0, middle)
+	happenings.tick(EventDirector.ON_HER_WAY_AFTER, far, Vector2.UP * Tuning.WALK_SPEED)
+	t.check(events.pending_warnings().is_empty(), "no column is warned of while she is further from the road's middle than it comes")
+	var near := Vector2(2512.0 + ResistanceHappenings.COLUMN_WITHIN - 10.0, middle)
+	happenings.tick(STEP, near, Vector2.UP * Tuning.WALK_SPEED)
+	t.check(events.pending_warnings().size() == 1, "and one once she is within it of the road's middle, x = 2512")
+	events.free()

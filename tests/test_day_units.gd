@@ -21,6 +21,7 @@ func run(t: TestRunner) -> void:
 	_test_a_reach_widens_what_touches(t)
 	_test_the_units_are_answered_in_the_order_first_met(t)
 	_test_every_location_is_grouped_into_one_unit(t)
+	_test_a_street_touches_the_boxes_at_its_ends_where_the_streets_are_not_alike(t)
 
 const ON := PlacementView.View.ON_THE_ROUTE
 
@@ -297,3 +298,39 @@ func _test_every_location_is_grouped_into_one_unit(t: TestRunner) -> void:
 			held[location] = true
 	t.check(not units.all().is_empty() and not twice and held.size() == locations.size(),
 			"each of the %d locations is held by one unit (%d)" % [locations.size(), held.size()])
+
+## **What a street touches is read off the lattice's own two directions**: on a lattice whose streets up are seven
+## tiles wide and whose streets across are six (periods of 15 and 14 tiles), or the other way round, the boxes a street
+## covers are counted along each axis by that axis's own street, far enough along the city that the two periods
+## have drifted a block apart. The street running east from junction (9, 9) touches the boxes at (9, 9) and (10, 9) and
+## no other of the row and column round them, and the one running south touches (9, 9) and (9, 10).
+func _test_a_street_touches_the_boxes_at_its_ends_where_the_streets_are_not_alike(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 2)]:
+		var locations: Array[Location] = []
+		for horizontal: bool in [true, false]:
+			var segment := StreetNetwork.Segment.new(lattice, Vector2i(9, 9), horizontal)
+			locations.append(_located(segment, segment.tile_rect(), Location.Kind.SECTION))
+		for junction: Vector2i in [Vector2i(8, 9), Vector2i(9, 9), Vector2i(10, 9), Vector2i(9, 8), Vector2i(9, 10)]:
+			var rect := lattice.box_rect(junction)
+			locations.append(_located(null, rect, Location.Kind.JUNCTION, rect))
+		var units := DayUnits.of(lattice, locations, 1)
+		var east_name := _street_name_on(lattice, Vector2i(9, 9), true)
+		var south_name := _street_name_on(lattice, Vector2i(9, 9), false)
+		var east: Array[String] = [_box_name_on(lattice, Vector2i(9, 9)), _box_name_on(lattice, Vector2i(10, 9)), south_name]
+		east.sort()
+		var south: Array[String] = [_box_name_on(lattice, Vector2i(9, 9)), _box_name_on(lattice, Vector2i(9, 10)), east_name]
+		south.sort()
+		t.check(_names(units.touching(_unit_named(units, east_name))) == east,
+				"the street running east touches its two boxes and the street running south (%s)"
+				% [_names(units.touching(_unit_named(units, east_name)))])
+		t.check(_names(units.touching(_unit_named(units, south_name))) == south,
+				"and the one running south touches its own two (%s)"
+				% [_names(units.touching(_unit_named(units, south_name)))])
+
+static func _street_name_on(lattice: StreetLattice, junction: Vector2i, horizontal: bool) -> String:
+	var rect := StreetNetwork.Segment.new(lattice, junction, horizontal).tile_rect()
+	return "street:(%d, %d, %d, %d)" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y]
+
+static func _box_name_on(lattice: StreetLattice, junction: Vector2i) -> String:
+	var rect := lattice.box_rect(junction)
+	return "junction:(%d, %d, %d, %d)" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y]

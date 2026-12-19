@@ -60,6 +60,7 @@ func run(t: TestRunner) -> void:
 	_test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t)
 	_test_the_home_street_is_part_of_her_line(t)
 	_test_the_home_street_is_part_of_her_line_in_the_real_corridor(t)
+	_test_a_carriageway_tile_is_one_of_the_road_of_the_street_it_is_in(t)
 
 ## `id` built at `tile` of `map` as the day builds it, given a counted role so it is asked about.
 static func _at(map: CityMap, id: String, tile: Vector2i) -> EventPlan:
@@ -448,3 +449,18 @@ func _test_the_home_street_is_part_of_her_line_in_the_real_corridor(t: TestRunne
 			"in the middle of the home street the real corridor carries, it is refused")
 	t.check(rule.allows(EventPlan.new(burst, map.tile_to_world(far)), far, NONE, NONE),
 			"in the middle of a street far from every route it stands")
+
+## **Which tiles of a street are carriageway is that street's own**: on a lattice whose streets up the screen are seven tiles
+## wide (road at offsets 2 to 4: x = 17 to 19 of the street at x = 15) and across it six (road at offsets 2 and 3: y = 16
+## and 17 of the street at y = 14), a tile at the third road offset of the street up is carriageway where the street across
+## has only sidewalk, and the tiles of a street laid by hand answer as its own width lays them.
+func _test_a_carriageway_tile_is_one_of_the_road_of_the_street_it_is_in(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.seven_up_six_across(8, 2))
+	Lattices.lay_a_street(map, Vector2i(15, 0), 12, true)
+	Lattices.lay_a_street(map, Vector2i(22, 14), 8, false)
+	for x in range(15, 22):
+		t.check(RouteSidewalkRule.is_a_carriageway_tile(map, Vector2i(x, 9), false) == (x >= 17 and x <= 19),
+				"column %d of the street running up is %s" % [x, "road" if x >= 17 and x <= 19 else "sidewalk"])
+	for y in range(14, 20):
+		t.check(RouteSidewalkRule.is_a_carriageway_tile(map, Vector2i(25, y), true) == (y >= 16 and y <= 17),
+				"row %d of the street running across is %s" % [y, "road" if y >= 16 and y <= 17 else "sidewalk"])

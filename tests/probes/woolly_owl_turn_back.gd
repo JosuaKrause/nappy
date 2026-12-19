@@ -985,7 +985,8 @@ func _street_axis(map: CityMap, tile: Vector2i) -> Vector2i:
 	return Vector2i.ZERO
 
 ## How many ticks, walking from `stop` along `came_from` (toward the route) at `WALK_SPEED`, the bubble `watcher`
-## put up at the stop is still up once she has moved `TurnBackWatcher.WALKED_AWAY_PIXELS` plus one tick's step,
+## put up at the stop is still up once she has moved `TurnBackWatcher.WALKED_AWAY_PIXELS` plus one tick's step (it
+## is up until `is_obsolete()`, that she has walked away; `is_over()` is only that its arrow has stopped being true),
 ## the watcher asked each tick first as `HintWatch` does: nought, whether its press had an arrow or not, and
 ## for a walk along any open arm of the junction box a press stood in. A tick at which she is pressed into
 ## another barrier on the way (a fresh watcher asks on it) is held, not walking, and does not count.
@@ -999,7 +1000,7 @@ func _ticks_standing_while_walking_away(watcher: TurnBackWatcher, map: CityMap, 
 		walked += step
 		var frame := HintFrame.new(stop + came_from * walked, came_from, tick)
 		watcher.asks(frame)
-		if walked >= TurnBackWatcher.WALKED_AWAY_PIXELS + step and not watcher.is_over(frame) \
+		if walked >= TurnBackWatcher.WALKED_AWAY_PIXELS + step and not watcher.is_obsolete(frame) \
 				and not _pressed_here(map, events, frame):
 			standing += 1
 	return standing
