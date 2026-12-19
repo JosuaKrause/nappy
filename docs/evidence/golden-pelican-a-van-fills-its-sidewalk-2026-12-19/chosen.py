@@ -143,7 +143,7 @@ def crossing(ground_folder, fronts_folder):
     houses(scene, fronts.Parts(fronts_folder / "renders", None))
     street = base.Street(scene, None)
     stand_vehicles(street)
-    fronts.parent(street, (80, LINE + 36), 2)
+    fronts.parent(street, (80, ACROSS.road - 12), 2)
     street.walks((64, LINE + 12), "west", 5, sheet.places.OTHER_COAT)  # passing her
     street.stands((274, LINE + 28), "west")
     street.walks((352, 204), "north", 2)

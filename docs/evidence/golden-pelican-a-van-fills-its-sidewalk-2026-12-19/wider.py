@@ -1,10 +1,10 @@
-"""The chosen crossing with wider sidewalks: `e-72-54.png` and `f-80-60.png`, and both in `wider.png`.
+"""The chosen crossing with wider sidewalks: E beside F in `wider.png`, G beside H in `deeper-walks.png`.
 
     uv run python wider.py --ground DIR --fronts DIR [--out DIR]
 
 Run from the repository root; the folders are those of `chosen.py`, which draws the streets. The roads stay as they are
-there. The ground of a sidewalk is D's, drawn out to the new width. It stops as `chosen.py` does when a parked van is off
-its middle or leaves her room to pass.
+there. The ground of a sidewalk is D's, drawn out to the new width. It stops as `chosen.py` does when a parked van is
+off its middle or leaves her room to pass.
 """
 
 import argparse
@@ -18,8 +18,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chosen  # noqa: E402
 
 BEFORE = (64, 48)  # D's sidewalks: of a street running up, of one running across
-WIDER = {"e-72-54": (72, 54), "f-80-60": (80, 60)}
-TITLES = ("E: 11 pixels free on each side of a van", "F: 14 to 15 pixels free on each side of a van")
+SHEETS = {
+    "wider": (
+        ("e-72-54", (72, 54), "E: 11 pixels free on each side of a van"),
+        ("f-80-60", (80, 60), "F: 14 to 15 pixels free on each side of a van"),
+    ),
+    "deeper-walks": (
+        ("g-80-72", (80, 72), "G: the sidewalk going across 72 deep"),
+        ("h-80-80", (80, 80), "H: the sidewalk going across 80 deep"),
+    ),
+}
 PAPER, INK, GAP, HEAD = "#f2efe8", "#1c1b1a", 20, 52
 D_UP, D_ACROSS, D_SIZE, D_GROUND = chosen.UP, chosen.ACROSS, chosen.SIZE, chosen.ground
 
@@ -76,19 +84,20 @@ def main():
     parser.add_argument("--fronts", type=Path, required=True, help="the folder of the modelled fronts")
     parser.add_argument("--out", type=Path, default=chosen.FOLDER, help="the folder the pictures go to")
     options = parser.parse_args()
-    drawn = []
-    for name, walks in WIDER.items():
-        print(name)
-        lay_out(walks)
-        drawn.append(chosen.crossing(options.ground, options.fronts))
-        drawn[-1].save(options.out / f"{name}.png", optimize=True)
-    size = tuple(min(sizes) for sizes in zip(*(one.size for one in drawn), strict=True))
-    both = Image.new("RGB", (2 * size[0] + 3 * GAP, size[1] + HEAD + GAP), PAPER)
-    for at, (one, title) in enumerate(zip(drawn, TITLES, strict=True)):
-        x = GAP + at * (size[0] + GAP)
-        ImageDraw.Draw(both).text((x, 8), title, INK, ImageFont.load_default(34))
-        both.paste(one.crop((0, 0, *size)), (x, HEAD))
-    both.save(options.out / "wider.png", optimize=True)
+    for sheet, looks in SHEETS.items():
+        drawn = []
+        for name, walks, _ in looks:
+            print(name)
+            lay_out(walks)
+            drawn.append(chosen.crossing(options.ground, options.fronts))
+            drawn[-1].save(options.out / f"{name}.png", optimize=True)
+        size = tuple(min(sizes) for sizes in zip(*(one.size for one in drawn), strict=True))
+        both = Image.new("RGB", (2 * size[0] + 3 * GAP, size[1] + HEAD + GAP), PAPER)
+        for at, (one, (_, _, title)) in enumerate(zip(drawn, looks, strict=True)):
+            x = GAP + at * (size[0] + GAP)
+            ImageDraw.Draw(both).text((x, 8), title, INK, ImageFont.load_default(34))
+            both.paste(one.crop((0, 0, *size)), (x, HEAD))
+        both.save(options.out / f"{sheet}.png", optimize=True)
 
 
 if __name__ == "__main__":
