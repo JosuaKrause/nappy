@@ -492,8 +492,12 @@ rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
 rects on every seed**, where each holds the least rows of a building: a flanking piece that cannot
-is a **front yard** (`CityMap.front_yard_lots()`), solid ground with no building over it, so where she
-walks at her door is the same either way. The notch is centred on the south edge of a fixed-size lot
+is a **front yard** (`CityMap.front_yard_lots()`): its tiles are `BUILDING` on the map, not walkable, and no
+`Building` stands over it. A body, which is what stops her (she moves by `move_and_slide()` against
+physics bodies, and the only body over a lot is the `Building` `City` stands on each `building_lots()`
+entry), stands on today's lattice, where no flanking piece is a yard; on a lattice where one is, the
+map marks the yard and the step that draws it stands its body, so that she does not walk through the
+tiles beside her door. The notch is centred on the south edge of a fixed-size lot
 (`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on

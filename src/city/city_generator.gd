@@ -1343,9 +1343,11 @@ static func _home_rect(block: Vector2i, lattice: StreetLattice) -> Rect2i:
 ## **The two pieces beside her doorstep are buildings where each can hold a floor and a roof, and
 ## front yards where it cannot**: a piece of the block's cut, in the doorstep's own rows and against it
 ## to the west or the east, that is shallower than the block's least rows (`_least_rows_in()`) is a lot of
-## its own kind (`CityMap.front_yard_lots()`) and no building. Its tiles stay solid, so where she
-## walks at her door does not change, and it is kept out of the block's pieces, so the join pass does
-## not recut it into the band above. On the game's lattice, where the pieces are two rows and the
+## its own kind (`CityMap.front_yard_lots()`) and no building. Its tiles stay unwalkable on the map, but
+## the map does not stop her: the body that does is the `Building` `City` stands over a lot, and a yard
+## has none until the step that draws it stands one (on today's lattice no piece is a yard, so the
+## body stands). It is kept out of the block's pieces, so the join pass does not recut it into the
+## band above. On the game's lattice, where the pieces are two rows and the
 ## least is two, every one of them stays the building it is.
 static func _carve_home(map: CityMap, block_rects: Dictionary, block: Vector2i,
 		home: Rect2i) -> void:
