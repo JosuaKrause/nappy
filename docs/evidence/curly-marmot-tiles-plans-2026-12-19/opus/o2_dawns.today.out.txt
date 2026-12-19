@@ -1,0 +1,84 @@
+O2 city 0 day 2 placed 67 standing 281 masts 6 kinds { "playground": 3, "park": 2, "sidewalk": 49, "box": 7, "square": 3, "alley": 3 } hash 3988031585 3643 ms
+O2 city 0 day 4 placed 87 standing 325 masts 6 kinds { "playground": 3, "park": 2, "sidewalk": 61, "box": 15, "alley": 2, "square": 4 } hash 1935838413 3075 ms
+O2 city 0 day 6 placed 113 standing 263 masts 6 kinds { "playground": 3, "park": 2, "box": 19, "sidewalk": 81, "square": 5, "alley": 3 } hash 1406164118 4387 ms
+O2 city 0 day 8 placed 106 standing 316 masts 6 kinds { "playground": 3, "park": 2, "box": 14, "sidewalk": 80, "square": 1, "alley": 2, "road": 4 } hash 1620138394 4537 ms
+O2 city 0 day 10 placed 81 standing 209 masts 6 kinds { "playground": 3, "park": 1, "box": 21, "sidewalk": 43, "road": 7, "alley": 3, "square": 3 } hash 3618598983 4009 ms
+O2 city 0 day 12 placed 92 standing 179 masts 6 kinds { "playground": 3, "box": 18, "sidewalk": 55, "road": 11, "alley": 3, "square": 2 } hash 1548217291 3660 ms
+O2 city 0 day 14 placed 82 standing 197 masts 6 kinds { "playground": 1, "box": 24, "sidewalk": 41, "alley": 7, "road": 6, "square": 3 } hash 3349316092 3247 ms
+O2 city 1 day 2 placed 86 standing 261 masts 6 kinds { "playground": 3, "park": 2, "square": 5, "sidewalk": 65, "alley": 4, "box": 7 } hash 3304233061 3735 ms
+O2 city 1 day 4 placed 92 standing 322 masts 6 kinds { "playground": 3, "park": 2, "box": 13, "sidewalk": 69, "square": 3, "alley": 2 } hash 1948927087 4551 ms
+O2 city 1 day 6 placed 102 standing 270 masts 6 kinds { "playground": 3, "park": 2, "box": 19, "sidewalk": 74, "square": 3, "alley": 1 } hash 2924113910 3839 ms
+O2 city 1 day 8 placed 142 standing 302 masts 6 kinds { "playground": 2, "park": 2, "box": 19, "sidewalk": 98, "road": 7, "square": 6, "alley": 8 } hash 1712023748 4034 ms
+O2 city 1 day 10 placed 77 standing 253 masts 6 kinds { "box": 17, "sidewalk": 42, "square": 6, "road": 9, "alley": 3 } hash 810486111 3467 ms
+O2 city 1 day 12 placed 106 standing 224 masts 6 kinds { "playground": 1, "box": 34, "sidewalk": 50, "alley": 3, "square": 8, "road": 10 } hash 755857003 3050 ms
+O2 city 1 day 14 placed 104 standing 231 masts 6 kinds { "box": 36, "square": 7, "sidewalk": 42, "road": 13, "alley": 6 } hash 3152907187 2691 ms
+O2 city 2 day 2 placed 98 standing 241 masts 6 kinds { "playground": 4, "park": 2, "square": 6, "sidewalk": 78, "alley": 1, "box": 7 } hash 1863929850 3689 ms
+O2 city 2 day 4 placed 96 standing 298 masts 6 kinds { "playground": 4, "park": 2, "sidewalk": 71, "alley": 2, "square": 3, "box": 14 } hash 2228868919 4447 ms
+O2 city 2 day 6 placed 103 standing 298 masts 6 kinds { "playground": 4, "park": 2, "box": 18, "sidewalk": 70, "square": 5, "alley": 4 } hash 1930822390 3817 ms
+O2 city 2 day 8 placed 111 standing 328 masts 6 kinds { "playground": 4, "park": 2, "box": 19, "sidewalk": 72, "square": 4, "road": 7, "alley": 3 } hash 2555912913 4028 ms
+O2 city 2 day 10 placed 76 standing 193 masts 6 kinds { "playground": 3, "park": 2, "box": 19, "sidewalk": 42, "road": 5, "alley": 3, "square": 2 } hash 1614643902 3628 ms
+O2 city 2 day 12 placed 100 standing 191 masts 6 kinds { "playground": 3, "box": 17, "sidewalk": 58, "square": 5, "alley": 8, "road": 9 } hash 4174380550 3648 ms
+O2 city 2 day 14 placed 97 standing 215 masts 6 kinds { "playground": 2, "box": 27, "sidewalk": 44, "square": 4, "road": 13, "alley": 7 } hash 3385436401 3330 ms
+O2 city 3 day 2 placed 98 standing 262 masts 6 kinds { "playground": 3, "box": 5, "park": 1, "sidewalk": 82, "square": 6, "alley": 1 } hash 16701634 4140 ms
+O2 city 3 day 4 placed 99 standing 318 masts 6 kinds { "playground": 3, "box": 12, "park": 2, "sidewalk": 75, "square": 4, "alley": 3 } hash 2713699860 3973 ms
+O2 city 3 day 6 placed 94 standing 339 masts 6 kinds { "playground": 3, "box": 24, "park": 2, "sidewalk": 60, "square": 4, "alley": 1 } hash 2008008786 3620 ms
+O2 city 3 day 8 placed 118 standing 319 masts 6 kinds { "playground": 3, "box": 25, "park": 2, "sidewalk": 75, "square": 5, "alley": 2, "road": 6 } hash 3115775782 3947 ms
+O2 city 3 day 10 placed 89 standing 174 masts 6 kinds { "playground": 2, "box": 20, "park": 1, "sidewalk": 54, "alley": 3, "road": 5, "square": 4 } hash 3356120792 4130 ms
+O2 city 3 day 12 placed 96 standing 200 masts 6 kinds { "playground": 3, "box": 29, "sidewalk": 58, "square": 3, "road": 3 } hash 2299245854 3359 ms
+O2 city 3 day 14 placed 74 standing 172 masts 6 kinds { "playground": 2, "box": 15, "sidewalk": 45, "road": 5, "square": 3, "alley": 4 } hash 3275175712 3896 ms
+O2 city 4 day 2 placed 90 standing 274 masts 6 kinds { "playground": 5, "park": 2, "square": 5, "box": 7, "sidewalk": 69, "alley": 2 } hash 2315935773 4560 ms
+O2 city 4 day 4 placed 110 standing 313 masts 6 kinds { "playground": 5, "park": 2, "sidewalk": 85, "square": 4, "box": 12, "alley": 2 } hash 3159921374 4315 ms
+O2 city 4 day 6 placed 125 standing 291 masts 6 kinds { "playground": 5, "park": 2, "box": 30, "sidewalk": 82, "square": 5, "alley": 1 } hash 28793660 4540 ms
+O2 city 4 day 8 placed 119 standing 351 masts 6 kinds { "playground": 4, "park": 2, "box": 27, "sidewalk": 66, "square": 5, "road": 10, "alley": 5 } hash 1402312986 3986 ms
+O2 city 4 day 10 placed 89 standing 196 masts 6 kinds { "playground": 3, "park": 2, "box": 20, "sidewalk": 46, "road": 7, "square": 5, "alley": 6 } hash 965051628 3612 ms
+O2 city 4 day 12 placed 112 standing 217 masts 6 kinds { "playground": 2, "box": 30, "sidewalk": 66, "road": 7, "square": 5, "alley": 2 } hash 1990011482 3699 ms
+O2 city 4 day 14 placed 102 standing 220 masts 6 kinds { "playground": 1, "box": 33, "sidewalk": 46, "alley": 6, "square": 5, "road": 11 } hash 5866074 2753 ms
+O2 city 5 day 2 placed 91 standing 249 masts 6 kinds { "playground": 3, "sidewalk": 83, "box": 4, "square": 1 } hash 916375305 3842 ms
+O2 city 5 day 4 placed 90 standing 307 masts 6 kinds { "playground": 3, "sidewalk": 63, "box": 14, "alley": 7, "square": 3 } hash 1253173612 4054 ms
+O2 city 5 day 6 placed 113 standing 298 masts 6 kinds { "playground": 3, "box": 21, "sidewalk": 83, "square": 5, "alley": 1 } hash 473522911 4783 ms
+O2 city 5 day 8 placed 132 standing 334 masts 6 kinds { "playground": 2, "box": 25, "sidewalk": 87, "square": 2, "alley": 8, "road": 8 } hash 421154160 4355 ms
+O2 city 5 day 10 placed 75 standing 203 masts 6 kinds { "playground": 2, "box": 17, "sidewalk": 45, "road": 3, "alley": 4, "square": 4 } hash 1555924050 3434 ms
+O2 city 5 day 12 placed 98 standing 226 masts 6 kinds { "playground": 3, "box": 31, "sidewalk": 48, "square": 5, "road": 5, "alley": 6 } hash 3028355744 2960 ms
+O2 city 5 day 14 placed 103 standing 222 masts 6 kinds { "playground": 2, "box": 35, "sidewalk": 49, "alley": 8, "road": 9 } hash 4163099642 3298 ms
+O2 gap barricade across standing: widest strip 0.0 to 0.0 px, 116 stood
+O2 gap barricade up standing: widest strip 0.0 to 0.0 px, 86 stood
+O2 gap burnt_out_car across standing: widest strip 16.0 to 16.0 px, 480 stood
+O2 gap burnt_out_car up standing: widest strip 16.0 to 16.0 px, 448 stood
+O2 gap cafe_tables across role 1: widest strip 8.0 to 8.0 px, 343 stood
+O2 gap cafe_tables across standing: widest strip 8.0 to 8.0 px, 536 stood
+O2 gap cafe_tables up role 1: widest strip 8.0 to 8.0 px, 372 stood
+O2 gap cafe_tables up standing: widest strip 8.0 to 8.0 px, 494 stood
+O2 gap construction across role 1: widest strip 0.0 to 0.0 px, 111 stood
+O2 gap construction across standing: widest strip 0.0 to 0.0 px, 556 stood
+O2 gap construction up role 1: widest strip 0.0 to 0.0 px, 158 stood
+O2 gap construction up standing: widest strip 0.0 to 0.0 px, 463 stood
+O2 gap delivery_van across role 1: widest strip 26.0 to 26.0 px, 123 stood
+O2 gap delivery_van across standing: widest strip 26.0 to 26.0 px, 489 stood
+O2 gap delivery_van up role 1: widest strip 26.0 to 26.0 px, 90 stood
+O2 gap delivery_van up standing: widest strip 26.0 to 26.0 px, 482 stood
+O2 gap food_cart across role 2: widest strip 34.0 to 34.0 px, 27 stood
+O2 gap food_cart up role 2: widest strip 34.0 to 34.0 px, 35 stood
+O2 gap ice_cream_van across role 1: widest strip 24.0 to 24.0 px, 40 stood
+O2 gap ice_cream_van up role 1: widest strip 24.0 to 24.0 px, 54 stood
+O2 gap leaf_blower across role 1: widest strip 21.0 to 21.0 px, 125 stood
+O2 gap leaf_blower up role 1: widest strip 21.0 to 21.0 px, 144 stood
+O2 gap loudspeaker across role 0: widest strip 26.0 to 26.0 px, 10 stood
+O2 gap loudspeaker up role 0: widest strip 26.0 to 26.0 px, 38 stood
+O2 gap market_stall across role 1: widest strip 4.0 to 4.0 px, 143 stood
+O2 gap market_stall across standing: widest strip 4.0 to 4.0 px, 524 stood
+O2 gap market_stall up role 1: widest strip 4.0 to 4.0 px, 178 stood
+O2 gap market_stall up standing: widest strip 4.0 to 4.0 px, 451 stood
+O2 gap moving_van across standing: widest strip 24.0 to 24.0 px, 490 stood
+O2 gap moving_van up standing: widest strip 24.0 to 24.0 px, 507 stood
+O2 gap night_raid across role 1: widest strip -12.0 to -12.0 px, 2 stood
+O2 gap night_raid up role 1: widest strip -12.0 to -12.0 px, 2 stood
+O2 gap repair_van across role 1: widest strip 24.0 to 24.0 px, 46 stood
+O2 gap repair_van up role 1: widest strip 24.0 to 24.0 px, 40 stood
+O2 gap reversing_lorry up role 1: widest strip 20.0 to 20.0 px, 77 stood
+O2 gap roadblock across standing: widest strip 0.0 to 0.0 px, 408 stood
+O2 gap roadblock up standing: widest strip 0.0 to 0.0 px, 324 stood
+O2 gap scaffolding across standing: widest strip 0.0 to 0.0 px, 293 stood
+O2 gap scaffolding up standing: widest strip 0.0 to 0.0 px, 221 stood
+O2 gap skip across standing: widest strip 26.0 to 26.0 px, 288 stood
+O2 gap skip up standing: widest strip 26.0 to 26.0 px, 223 stood
+O2 placed by day { 2: 530, 4: 574, 6: 650, 8: 728, 10: 487, 12: 604, 14: 562 }
