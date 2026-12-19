@@ -21,7 +21,3 @@ priority: next
 
 **Items.**
 1. [hedged-parks-park-by-park.md](hedged-parks-park-by-park.md), built as the steps of [plan.md](plan.md).
-
-**The band `next`** is the filer's proposal.
-
-**Proposed, not asked for:** that the ways in are where the paths meet the sidewalk, as two gaps in the middle of two sides that meet; that the first day's park and the swing park are not hedged and that no park has fewer than two ways in; that the hedge stands from day 1; and that the player is asked before it is built, since a hedge makes an exception to their rule that no street beside a park is on a route (inbox #1950 in lilac-koala). The plan names every pick of its own, each open to the player's overturn.
