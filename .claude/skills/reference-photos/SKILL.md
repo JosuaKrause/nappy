@@ -168,8 +168,8 @@ before it, so the order goes before the agent contract's "commit and push after 
 3. A second agent, which did not import, looks through every file on this machine and reports the
    rectangles; the importer lays them (a covered file is made again with all its covers in one run),
    or the second agent does if the importer has ended.
-4. The commits are made one, so that no uncovered version is in the history.
-5. The orchestrator looks at sheets of all the files.
+4. The orchestrator looks at sheets of all the files, and what they show is covered too.
+5. The commits are made one, after the last cover, so that no uncovered version is in the history.
 6. Then the first push.
 
 **Proposed, not asked for:** the player's words are that nothing unreviewed is pushed; the second
@@ -190,11 +190,12 @@ counts:
 - **A telephone number, a QR code, a personal name and a taxi's or vehicle's number are covered
   like a plate.** That is proposed, not asked for: a number or a name points at a person as a face
   does.
-- **An address is covered where the player asks for it**, with the lettering that names the same
-  building (inbox #2211 in woolly-yak). **A street sign stays, and is covered where it places a
-  picture where somebody lives**, with a name or a number of a building that gives a home's
-  address; the player never settled street signs, so that is the assistant's proposal, and the
-  address of a construction site stays.
+- **What says where somebody lives is covered**: the name of a home's building or complex, its
+  address, and a street sign that places it, with the lettering that names the same building. The
+  player asked it of one building's address (inbox #2211 in woolly-yak); that it holds for every
+  home, unasked, is the proposal's. Any other street sign stays, which the player never settled and
+  is the proposal's too. The address of a construction site stays, by the player's word (inbox #2211
+  in woolly-yak).
 
 **The cover is no bigger than the thing it covers** (inbox #2211 in woolly-yak): the face and not
 the head, the plate and not the car, the number and not the sign. A walk filmed for its movement is
