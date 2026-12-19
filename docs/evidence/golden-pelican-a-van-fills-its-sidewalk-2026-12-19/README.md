@@ -7,6 +7,7 @@ leaves a strip of its sidewalk empty on both sides, and that street's road looks
 |---|---|
 | `d-chosen.png` | **D, the player's choice**, put together from what they said (inbox #2425), as large as on the screen |
 | `d-chosen-large.png` | The piece of D with both parked vans and her, three times as large |
+| `d-beside-c.png`, `d-beside-0.png` | D beside each of the two looked at before, the same corner of the crossing at the same size (`beside.py`). D alone has the new ground, so the slabs and marks differ for that too |
 | `0-and-c.png` | What was looked at before: 0, as planned, and C, with the vehicles drawn 1 / 0.643 times as deep and every road 96 wide |
 
 ## What the player chose
