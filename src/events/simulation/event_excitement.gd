@@ -144,15 +144,17 @@ func _projection_key(player_position: Vector2, velocity: Vector2) -> Array:
 	return [_from, player_position, _player_velocity, velocity,
 		_live_intensity, row.field(), _axis, row.ground_shape()]
 
-## The field at the translated point, at the live rate, its ellipse oriented by the source's own
-## velocity rather than the pair's relative heading.
+## The field of the source at `its_place` and her at `her_place`, at the live rate, its ellipse
+## oriented by the source's own velocity rather than the pair's relative heading. A flock's birds
+## are each their own field about the instance's present place, so a flock is asked at her place slid
+## by what the source has moved: the one case that holds the thing still.
 ##
 ## Overrides ExcitementSource._projected_field.
-func _projected_field(sample: Vector2, velocity: Vector2) -> float:
+func _projected_field(its_place: Vector2, her_place: Vector2, velocity: Vector2) -> float:
 	if not _direct:
-		return _event.field_at(sample, _live_intensity, velocity)
+		return _event.field_at(her_place - (its_place - _from), _live_intensity, velocity)
 	return _row.emission_at_distance(
-			_event.field_distance_from(_from, _shape, _axis, sample, velocity), _live_intensity)
+			_event.field_distance_from(its_place, _shape, _axis, her_place, velocity), _live_intensity)
 
 ## Whether this event's own course puts her inside the radius that ends the day before the horizon
 ## is out, her position held fixed: `EventInstance.is_lethal_at()`'s straight-line reach,
