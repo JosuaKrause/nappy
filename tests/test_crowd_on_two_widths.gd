@@ -293,14 +293,20 @@ func _an_actor(crowd: Crowd, kind: CrowdAgent.Kind, at: Vector2, way: Vector2, s
 func _a_car(crowd: Crowd, at: Vector2, way: Vector2) -> CrowdAgent:
 	return _an_actor(crowd, CrowdAgent.Kind.CAR, at, way, Tuning.CAR_SPEED.x)
 
-## Walkers whose sidewalk is shut past the next box turn there or go back, and each that turns goes down a sidewalk lane
-## of the street it turns onto.
+## Walkers whose sidewalk is shut past the next box turn there or go back, and each that turns goes down a lane of the
+## new street's sidewalk on the side it turned on, rather than over the road to the other.
 func _test_a_walker_that_turns_lands_on_a_sidewalk(t: TestRunner) -> void:
 	# Coming to the box of the third street up and the fourth across, (960, 1344) to (1184, 1536).
 	for row: Array in [[Vector2(1128, 1250), Vector2.DOWN, [Vector2i(35, 49), Vector2i(36, 49)]],
-			[Vector2(880, 1480), Vector2.RIGHT, [Vector2i(38, 46), Vector2i(38, 47)]]]:
-		var down: bool = row[1] == Vector2.DOWN
-		var landed: Array[float] = []
+			[Vector2(1128, 1640), Vector2.UP, [Vector2i(35, 40), Vector2i(36, 40)]],
+			[Vector2(880, 1480), Vector2.RIGHT, [Vector2i(38, 46), Vector2i(38, 47)]],
+			[Vector2(1264, 1480), Vector2.LEFT, [Vector2i(28, 46), Vector2i(28, 47)]]]:
+		var vertical: bool = (row[1] as Vector2).x == 0.0
+		# The middle of the street it turns onto, and its sidewalk lanes on the two sides of it.
+		var middle := 96.0 if vertical else 112.0
+		var lanes := ACROSS_WALKERS if vertical else UP_WALKERS
+		var turned := 0
+		var astray: Array[String] = []
 		for seed_value in 8:
 			var map := _map()
 			var bodies: Array[Vector2i] = []
@@ -311,16 +317,24 @@ func _test_a_walker_that_turns_lands_on_a_sidewalk(t: TestRunner) -> void:
 			crowd.use_focus(FakeCrowdFocus.new(row[0]))
 			# Long enough on the new street to have walked over to its lane, and not yet at the next box.
 			var since := 0.0
+			var turned_at := 0.0
 			for frame in 900:
 				crowd.step(STEP)
-				since = since + STEP if walker.travelling_vertically() != down else 0.0
+				if walker.travelling_vertically() == vertical:
+					since = 0.0
+					continue
+				if since == 0.0:
+					turned_at = _into_its_street(walker.position, not vertical)
+				since += STEP
 				if since > 3.0:
-					landed.append(_into_its_street(walker.position, not down))
+					turned += 1
+					var into := _into_its_street(walker.position, not vertical)
+					if not _on_one_of(lanes.slice(0, 2) if turned_at < middle else lanes.slice(2), into):
+						astray.append("from %.0f to %.0f" % [turned_at, into])
 					break
 			free_crowd(crowd)
-		t.check(landed.size() >= 3, "fixture: walking %s, some of the walkers turn (%d)" % [row[1], landed.size()])
-		t.check(landed.all(func(into: float) -> bool: return _on_one_of(ACROSS_WALKERS if down else UP_WALKERS, into)),
-				"walking %s, whoever turns goes down a lane of the new street: %s" % [row[1], landed])
+		t.check(turned >= 3, "fixture: walking %s, some of the walkers turn (%d)" % [row[1], turned])
+		t.check(astray.is_empty(), "walking %s, whoever turns keeps to the side it turned on: %s" % [row[1], astray])
 
 ## **A car enters a box where it can stand past it**: 66px, a car's least gap, between the box's far side and somebody
 ## standing in its lane. A box 192px deep leaves 82 before a figure 274px from its near side, and the car goes in; one
