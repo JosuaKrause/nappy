@@ -371,7 +371,7 @@ def main():
     parser.add_argument("--only", nargs="*", choices=PAGES, help="these pages alone")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
-    parts = town.Parts(options.today)
+    parts = town.Parts(options.today, options.renders)
     for name, build in PAGES.items():
         if options.only is None or name in options.only:
             build(parts, options)

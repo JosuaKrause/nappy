@@ -188,22 +188,67 @@ def sidewalk(tiles=8, high=10 * TILE):
     return scene
 
 
-SETTS = ("47434a", "49454b", "454148", "4b474c", "47434a")
+COBBLES = ("85837b", "7d7c74", "8d8a81", "757570", "827c73", "85837b")
+
+
+def cobbles(scene, chance, x0, columns, high, tones=COBBLES, whole=True):
+    """Rows of worn granite cobbles, half a stone on from each other. Each has a size, a shade and a height of its own.
+    They are a floor that goes on past its sides, or not `whole`, a strip that goes on past its ends alone."""
+    wide, step = 8.0, 32 / 5
+    for n in range(round(high / step)):
+        offs = [chance.uniform(-0.9, 0.9) for _ in range(columns)]
+        for k in range(columns):
+            color, lift, low, top = chance.choice(tones), chance.uniform(-0.5, 0.0), chance.uniform(0.2, 0.7), chance.uniform(0.2, 0.7)
+            east = offs[(k + 1) % columns]
+            x = x0 + k * wide + (wide / 2 if n % 2 else 0.0)
+            again = [(x, n * step + way * high) for way in (-1, 0, 1)]
+            for a, b in everywhere(x, n * step, columns * wide, high, wide) if whole else again:
+                scene.slab(a + offs[k] + 0.45, a + wide + east - 0.45, b + low, b + step - top, color, lift, 1.6, 1.1)
 
 
 def alley(tiles=4):
-    """Setts of dark granite, rounded by wear, in rows half a stone on from each other."""
+    """Pale cobbles, rounded by wear, with dirt between them, and moss in places."""
     scene, chance, long = Ground(), random.Random(5), tiles * TILE
     scene.thing(0, 0)
-    scene.plane(-BEYOND, long + BEYOND, -BEYOND, long + BEYOND, "38353b", -0.75)
-    wide, high = 32 / 3, 32 / 5
-    for n in range(tiles * 5):
-        offs = [chance.uniform(-0.8, 0.8) for _ in range(tiles * 3)]
-        for k in range(tiles * 3):
-            color, lift = chance.choice(SETTS), chance.uniform(-0.25, 0.0)
-            east = offs[(k + 1) % len(offs)]
-            for a, b in everywhere(k * wide + (wide / 2 if n % 2 else 0.0), n * high, long, long, wide):
-                scene.slab(a + offs[k] + 0.35, a + wide + east - 0.35, b + 0.3, b + high - 0.3, color, lift, 1.2, 0.7)
+    scene.plane(-BEYOND, long + BEYOND, -BEYOND, long + BEYOND, "474541", -0.95)
+    for n in range(9):
+        ring = blob(chance, 0, 0, chance.uniform(8, 20), chance.uniform(5, 12))
+        x, r = chance.uniform(0, long), chance.uniform(0, long)
+        for a, b in everywhere(x, r, long, long, 24):
+            scene.shape([(a + p, b + q) for p, q in ring], "4a5440", -0.94 + n * 0.002)
+    cobbles(scene, chance, 0.0, tiles * 4, long)
+    return scene
+
+
+BRICKS = ("84695c", "8a6f61", "7d6357", "8f7566", "84695c", "78665e")
+
+
+def alley_of_brick(tiles=4):
+    """A try: old brick laid in a herringbone, a brick eight pixels by four."""
+    scene, chance, long, side = Ground(), random.Random(6), tiles * TILE, 4
+    scene.thing(0, 0)
+    scene.plane(-BEYOND, long + BEYOND, -BEYOND, long + BEYOND, "4e4541", -0.6)
+    for x, r in itertools.product(range(long // side), repeat=2):
+        lies = (x - r) % 4
+        if lies in (0, 3):
+            wide, high = (2 * side, side) if lies == 0 else (side, 2 * side)
+            color, lift = chance.choice(BRICKS), chance.uniform(-0.3, 0.0)
+            for a, b in everywhere(x * side, r * side, long, long, 2 * side):
+                scene.slab(a + 0.3, a + wide - 0.3, b + 0.3, b + high - 0.3, color, lift, 1.0, 0.4)
+    return scene
+
+
+def alley_of_concrete(tiles=4):
+    """A try: an alley's whole width of cast slabs that fall to a gutter of cobbles down the middle."""
+    scene, chance, wide, high = Ground(), random.Random(7), 2 * TILE, tiles * TILE
+    scene.thing(0, 0)
+    scene.plane(-BEYOND, wide + BEYOND, -BEYOND, high + BEYOND, "45433f", -0.8)
+    for k in range(-1, high // 32 + 1):
+        for x0, x1 in ((-BEYOND, 23.5), (40.5, wide + BEYOND)):
+            tone = ("75746f", "7a7974", "70706b", "777570")[(k * 3 + (x0 > 0) * 2) % 4]
+            scene.slab(x0, x1, k * 32 + 0.5, k * 32 + 31.5, tone, 0.0, 0.8, 0.3)
+    cobbles(scene, chance, 24.0, 2, high, ("5f605c", "666762", "585955"), whole=False)
+    grit(scene, chance, wide, high, 260, ("6c6b67", "807f7a"), (0.4, 0.9), lambda x, _r: not 20 < x < 44)
     return scene
 
 

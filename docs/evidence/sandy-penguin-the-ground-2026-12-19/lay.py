@@ -96,11 +96,12 @@ class Ground:
     curbs as ("up" or "across", number, number of the block it runs along), and `lots` what is on a block that is no
     building, by its two numbers: a list of (floor, first column, first row, columns, rows). `parks` are the blocks with
     paths, `ends` the junctions with a street to three sides only, as (number, number, the side without one), `day` how
-    far the city has come down, from 0 to 1."""
+far the city has come down, from 0 to 1. `alley` is what an alley is paved with."""
 
     UP, ACROSS = Band(UP, BLOCK), Band(ACROSS, BLOCK)
 
-    def __init__(self, pieces, main=(), route=(), lots=None, parks=(), stops=True, sparse=True, day=None, ends=()):
+    def __init__(self, pieces, main=(), route=(), lots=None, parks=(), stops=True, sparse=True, day=None, ends=(), alley="alley"):
+        self.alley = alley
         self.folder, self.main, self.route = pieces, set(main), set(route)
         self.lots, self.stops, self.sparse, self.day, self.parks = lots or {}, stops, sparse, day, set(parks)
         self.ends = {(a, b): side for a, b, side in ends}
@@ -154,8 +155,8 @@ class Ground:
             size = (self.UP.size(x), self.ACROSS.size(y))
             if floor == "grass":
                 put(self.grass(x, y), *at)
-            elif floor and floor != "doorstep":  # which is one picture, laid below
-                put(paved(self.picture(floor), *at, *size), *at)
+            elif floor and floor != "her_steps":  # which is one picture, laid below
+                put(self.paving(floor, at, size), *at)
                 harm = self.broken(x, y, floor)
                 if harm:
                     put(harm, *(v + (long - TILE) // 2 for v, long in zip(at, size, strict=True)))
@@ -167,10 +168,26 @@ class Ground:
                 if (a, b) in self.parks:
                     self.park(put, a, b)
                 for floor, column, row, _wide, _high in self.lots.get((a, b), ()):
-                    if floor == "doorstep":
+                    if floor == "her_steps":
                         x, y = self.corner(a, b)
                         put(self.picture(floor), x + column * TILE, y + row * TILE)
         return made
+
+    def paving(self, floor, at, size):
+        """A tile's own piece of its floor."""
+        if floor != "alley" or self.alley == "alley":
+            return paved(self.picture(floor), *at, *size)
+        if self.alley != "alley_concrete":
+            return paved(self.picture(self.alley), *at, *size)
+        # This one lies by the alley it is in, whose gutter runs its way.
+        a, b = self.UP.period, self.ACROSS.period
+        x, y = (n * period + band.across for n, period, band in ((at[0] // a, a, self.UP), (at[1] // b, b, self.ACROSS)))
+        for _floor, column, row, wide, _high in self.lots[(at[0] // a, at[1] // b)]:
+            over, down = at[0] - x - column * TILE, at[1] - y - row * TILE
+            if wide == 2:
+                return paved(self.picture(self.alley), over, down, *size)
+            return paved(self.picture(self.alley).rotate(90, expand=True), over, down, *size)
+        raise ValueError(at)
 
     def corner(self, a, b):
         """Where the block south-east of a junction begins."""
@@ -347,7 +364,7 @@ class Today(Ground):
         "quiet_square": "quiet_square",
         "courtyard": "courtyard",
         "precinct": "precinct",
-        "doorstep": "stoop",
+        "her_steps": "stoop",
     }
 
     BARE_CORNERS, CURBS_ON_TOP = True, False
