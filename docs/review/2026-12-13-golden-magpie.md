@@ -1,8 +1,10 @@
-# golden-magpie — May the modelled mother and stroller take the place of the drawn ones, and does she move as she should? · 2026-12-14
+# golden-magpie — Does the modelled mother move as she should? · 2026-12-14
 
 Run `tools/run.sh --seed 4242 --spawn arterial --parent mother --invincible`, which puts her on a busy street and lets nothing end the day. Walk her round in all eight directions, stop, turn back and forth, and run. She and the stroller are drawn from the models, with the chins and the place of her head you said yes to. The escape still shows her as she was drawn before, with the bob, until she is modelled carrying the baby.
 
-**The first question: may they take the place of the pictures that were drawn before?** You said "turning looks good now" of the stroller, and of her "that player version looks good but her head on the sideview is still stretched out forward", and her head is set back since. You have not said it of the whole. Putting them in is our pick on those words.
+**That she stays is settled, as I read you:** "I like the new player model" (inbox #2388 in jolly-otter), said of her with her back upright from the side. Her back, before and after:
+
+![Her back from the side in the game, before and after](../evidence/amber-tapir-her-torso-upright-2026-12-15/in-game.png)
 
 **Two things you had asked for before are kept.** "The wheels of the stroller and the feet of the woman" are "on the same height": the stroller is 7% smaller, and the bar stays in her hands. And going south "the black bar" is gone: her hands rest on the hood.
 
