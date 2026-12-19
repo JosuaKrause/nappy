@@ -1357,8 +1357,10 @@ func _test_no_two_calm_areas_are_in_each_others_ring(t: TestRunner) -> void:
 ## lies exactly between them.
 func _test_a_court_inside_a_block_leaves_the_rows_the_block_leaves(t: TestRunner) -> void:
 	var courts := 0
+	var cities_with_a_court := 0
 	for i in 40:
 		var map := _map(i)
+		var courts_before := courts
 		for block: Vector2i in map.blocks_with_layouts():
 			if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD \
 					or map.lot_blocks(block).size != Vector2i.ONE:
@@ -1379,7 +1381,13 @@ func _test_a_court_inside_a_block_leaves_the_rows_the_block_leaves(t: TestRunner
 				t.check(north == south,
 						"%s leaves the same rows north and south where the block leaves no more than the least (%d, %d)"
 						% [where, north, south])
+		cities_with_a_court += int(courts > courts_before)
 	t.check(courts > 0, "some generated city has a court inside a block to ask (%d found)" % courts)
+	# A rule that can only be kept by laying no court is caught here (the plan's "most cities have a
+	# court"): three cities in four is far under what the cuts lay and far over what a rule that leaves
+	# the courts a small chance each would.
+	t.check(cities_with_a_court * 4 >= 40 * 3,
+			"at least three cities in four have a court inside a block (%d of 40)" % cities_with_a_court)
 
 ## **A front yard is a lot of its own kind and no building** (inbox #1957 in minty-gecko: a building has at
 ## least one wall and one roof; a walled yard is no building): of the two pieces beside her doorstep, one
