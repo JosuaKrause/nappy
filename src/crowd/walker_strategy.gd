@@ -721,13 +721,10 @@ func _pavement_band() -> Vector2:
 			floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
 	# A precinct has one footway and it is the whole street, so there is no far side to be on.
 	var footway := _footway_of(_lane.street(), offsets, _lane.lane_index())
-	var low := CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(), footway[0])
-	var high := CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(),
-			footway[footway.size() - 1])
-	# Half a tile of slack at each end: a lane centre is the middle of a tile, and the footway
-	# reaches to that tile's edge.
-	var slack := float(Tuning.TILE_SIZE) * 0.5
-	return Vector2(low - slack, high + slack)
+	# A footway is whole tiles, so it reaches from the low edge of its first to the high edge of its last.
+	var tile := float(Tuning.TILE_SIZE)
+	return Vector2.ONE * _lane.street().start_px(_lane.corridor_index()) \
+			+ Vector2(footway[0] * tile, (footway[footway.size() - 1] + 1) * tile)
 
 ## How fast this walker is going right now as a fraction of its own pace: hurrying across in front
 ## of her, waiting for her to pass, or simply walking. See `step_aside()`.

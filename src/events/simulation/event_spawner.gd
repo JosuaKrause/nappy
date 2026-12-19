@@ -68,8 +68,17 @@ func record_the_body(owner: int, def: EventDef, at: Vector2, facing: Vector2) ->
 ## recorded, none for a row the record leaves out.
 func record_the_stance(owner: int, stance: BodyStance) -> Array[Vector2i]:
 	var tiles := footprint_of(stance)
-	world.map().obstruct_tiles(owner, tiles)
+	world.map().obstruct_body(owner, tiles, lanes_shut_by(world.map().lattice(), stance))
 	return tiles
+
+## The lanes of `lattice`'s roads a row's own solid body shuts to the cars as its `stance` says it stands,
+## piece by piece as `footprint_of()` reads its tiles, and none where that has none.
+static func lanes_shut_by(lattice: StreetLattice, stance: BodyStance) -> ShutLanes:
+	var shut := ShutLanes.new(lattice)
+	if stance.row().stands_as_a_fixed_body():
+		for piece in stance.pieces():
+			piece.shut_lanes(shut)
+	return shut
 
 ## The tiles a row's own solid body stands on as its `stance` says it stands, or an empty list
 ## for anything `CityMap.obstructed_tiles` deliberately leaves out — a mobile row, a door body,

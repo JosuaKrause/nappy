@@ -669,22 +669,21 @@ const CAR_STOP_LINE_SETBACK := 34.0
 ## of it.
 const CAR_JUNCTION_SIGHT := 200.0
 
-## How fast a car takes a turn, and the tightest arc it will take one on.
+## How fast a car takes a turn, in px of ground a second: what its wheels roll, which is seen shorter as the car
+## swings up the screen (`CarTurn.seen_pace_at()`).
 ##
-## **The radius is the city's geometry rather than a dial** — a lane centre sits 16px from its own
-## kerb and the two lanes of a carriageway are 32px apart, so the arc joining one lane to another
-## comes out at 16px on the near-side arm, 48px on the far-side one, and 16px for an about-face. The
-## minimum is the floor under all three: below the car's own half width (`CAR_STRIKE_HALF_WIDTH`,
-## 14px) an arc sweeps the body's inner flank backwards through the centre of its own circle, which
-## is a pivot rather than a turn, and 16 is both a little over that and the exact radius an
-## about-face already has to use. A turn that cannot be taken at this radius or wider is refused, not
-## squeezed.
+## **The radius is the city's geometry rather than a dial.** A turn is a circle on the ground between two lanes
+## (`CarTurn`), and the tightest one a car takes is the streets' own answer (`StreetLattice.tightest_turn()`), the
+## nearer of the two directions' lanes to its own curb: 16px on roads two tiles wide. That is a little over the
+## car's own half width (`CAR_STRIKE_HALF_WIDTH`, 14px), under which an arc sweeps the body's inner flank backwards
+## through the centre of its own circle, which is a pivot rather than a turn. A turn that cannot be taken at that
+## radius or wider is refused, not squeezed.
 ##
 ## The speed is what makes a turn *read* as one. At the tightest arc the quarter turn is 25px of
-## road, so 60px/s spends 0.42s in it and the far-side arm 1.25s — both long enough to watch, where
+## road, so 60px/s spends 0.42s in it and the one over the far lane, a circle of 22, 0.58s — both long enough to watch, where
 ## a car taking the same corner at its 130px/s cruise is through it in 0.19s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
-## CarTurn.CAR_TURN_RADIUS_MIN` is 225px/s² of lateral acceleration, under `CarStrategy.CAR_BRAKE`'s 320 — a car is
+## StreetLattice.tightest_turn()` is 225px/s² of lateral acceleration, under `CarStrategy.CAR_BRAKE`'s 320 — a car is
 ## never asked to corner harder than it can brake. It is also well over `CAR_STRIKE_MIN_SPEED`, so a
 ## turning car is still a lethal one and a junction is not a safe place to stand.
 ##

@@ -5,18 +5,33 @@ that reads a car's heading. `LaneMover` is the class `CrowdAgent` extends; it ho
 
 ## A turn is a path, and the radius is the lattice's rather than yours
 
-A car plans one arc — `CarTurn` — before it starts turning, and follows it. **The free parameter in
-an arc tangent to two lanes is fixed by where the arc *starts*, not by a constant**: a lane centre
-sits 16px from its kerb and two lanes are 32px apart, so the near-side arm comes out at 16px, the
-far-side at 48 and an about-face at 16 with no choice in it at all. **If you find yourself adding a
-turn-radius dial, that is the thing this entry exists to stop** — the number would have to agree
-with the lane geometry to land on a lane, so it is the geometry.
+A car plans one arc — `CarTurn` — before it starts turning, and follows it. **It is a circle on the
+ground, and the screen shows its image** (`UnshortenedGround`): the camera sees ground running up the
+screen at 0.643 of its length, so the arc is built, advanced and measured before that shortening, and
+a place and a heading are what is seen of it. A car therefore slows on the screen as it swings up it,
+its wheels keeping their pace, and turns a little flatter than a circle drawn on the screen.
+
+**The free parameter in an arc tangent to two lanes is fixed by where the arc may lie, not by a
+constant**: no sooner than the near edge of the road the car comes to, and no further than the edge
+of the road it leaves on the side it turns toward. The radius is the lesser of the two lengths of
+ground that gives, and what is left over of the other is driven straight. So the near-side arm takes
+the tightest circle its streets have, `StreetLattice.tightest_turn()`: the nearer of the two
+directions' lanes to its own curb, 16px on roads two tiles wide and 24 where the road up the screen is
+three. An about-face is half the ground between the two lanes, with no choice in it at all. **If you
+find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
+would have to agree with the lane geometry to land on a lane, so it is the geometry.
+
+**An event car that turns a corner takes the same arc** (`WayOn`, through `CarTurn.into_an_arm()`),
+driven as a few straight pieces. It points along the piece it is on, so fewer pieces swing its nose
+further out than the arc does, over the far curb.
 
 The shape of it is easy to get wrong:
 
 - **A body swings to the outside of its turn.** A car has two pixels of slack in its lane, so a few
   degrees of rotation drags its tail over the kerb. The arm that turns *away* from its own kerb
   therefore cannot begin at the carriageway's edge; it waits until the tail is inside the junction.
+  **Its nose does the same at the other end**: straightening into the far lane it swings over the kerb
+  past the box, so that arm is done turning half a car short of the box's far side.
 - **A half turn between two lanes cannot be contained by their own street.** The body's corners
   reach further from the arc's centre than the kerb is. So an about-face is taken in a junction box,
   where the crossing street's carriageway is the room it needs — and the street version, the only

@@ -105,17 +105,20 @@ func _test_cardinal_headings_select_the_expected_view(t: TestRunner) -> void:
 
 ## A quarter-turn arc into an arm of the crossing (`CarTurn.into_an_arm()`, the arc a car plans),
 ## built on the lanes alone rather than by planning through a `CityMap` a focused view-selection rig
-## has no business building, and left `degrees` of the way round it: the heading a car on it points
-## at is its entry heading turned that far toward the arm. East-bound and turning south
-## (`direction` 1, `turning` 1) is the south-east quarter.
+## has no business building, and left where the heading a car on it points at is its entry heading turned
+## `degrees` toward the arm, under a quarter turn. East-bound and turning south (`direction` 1, `turning` 1) is
+## the south-east quarter.
+##
+## The arc is a circle on the ground, and ground running up the screen is seen at 0.643 of its length, so a car
+## seen at 45 degrees has turned 57.3 of them.
 func _arc_turned(degrees: float, direction := 1.0, turning := 1.0) -> CarTurn:
 	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
 	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
 			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
-	turn.travel_on(turn.length() * degrees / 90.0)
+	turn.travel_on(turn.length() * atan(tan(deg_to_rad(degrees)) / 0.643) / (PI * 0.5))
 	return turn
 
-## A turn whose tangent is exactly `sector`'s own 45-degree-multiple centre: halfway round a quarter
+## A turn whose tangent is exactly `sector`'s own 45-degree-multiple centre: part way round a quarter
 ## turn from an east-west lane, the heading is the diagonal between the lane's and the arm's.
 func _turn_facing(sector: int) -> CarTurn:
 	# SE=1: east-bound into the south arm; SW=3: west-bound into the south arm; NW=5: west-bound into

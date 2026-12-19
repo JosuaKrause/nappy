@@ -861,12 +861,20 @@ func _index_the_queues(lanes: Dictionary) -> void:
 ##
 ## **Nobody ahead of the landing is touched.** They are driving away from it, and giving a car a
 ## leader that is behind it is how a queue deadlocks.
+##
+## **And only once the turning car has its box** (`LaneMover.has_the_box_it_turns_in()`). The landing is inside the
+## box, so a car that came to it first and stopped there behind the booking would hold the box shut against the very
+## car it is making room for, and both would stand for good. Until the turn has the box the crossing cars drive on
+## through it, and once it has, the next one is still at its stop line.
+##
+## **A half turn keeps more room than a quarter turn** (`CarTurn.room_behind_landing()`): its body sweeps further back
+## past the landing than the usual gap leaves between the landing and the nose of the car waiting there.
 func _keep_room_for_the_turning(lanes: Dictionary) -> void:
 	for agent in _cars:
-		if not agent.is_turning():
+		if not agent.has_the_box_it_turns_in():
 			continue
 		var queue: Array[CrowdAgent] = lanes.get(agent.turn_lane_key(), [] as Array[CrowdAgent])
-		var landing := agent.turn_landing()
+		var landing := agent.turn_landing() - agent.turn_room_behind_landing()
 		var follower: CrowdAgent = null
 		var closest := INF
 		for other in queue:

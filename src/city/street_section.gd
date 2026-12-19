@@ -11,6 +11,11 @@ extends RefCounted
 ## of that column or row. A **coordinate** is a tile on the axis the street's width lies along:
 ## `x` for a street running up the screen, `y` for one running across it.
 ##
+## **A lane is a record** (`StreetLane`: its line, its band, road or sidewalk) and is named by one tile
+## across: the lists of lanes are those tiles' offsets, and `lane()` is the record of the one a tile
+## names. A road has two lanes whatever its width, each half of it, named by the tile against its own
+## curb, so on a road three tiles wide the middle tile names none.
+##
 ## Numbers and arithmetic only: it names no map, and what stands on a street is the map's answer.
 
 var _runs_up: bool
@@ -21,7 +26,10 @@ var _width: int
 var _period: int
 var _sidewalk_lanes: Array[int] = []
 var _road_lanes: Array[int] = []
+var _curb_lanes: Array[int] = []
 var _every_lane: Array[int] = []
+## The lane each tile across names, `null` for a tile that names none.
+var _lanes: Array[StreetLane] = []
 
 ## Not made by a reader: `StreetLattice` makes its two. Whether these streets run up the screen,
 ## then in tiles the block between two of them, one sidewalk and the road.
@@ -32,11 +40,32 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> v
 	_road = road_tiles
 	_width = 2 * sidewalk_tiles + road_tiles
 	_period = block + _width
+	_lanes.resize(_width)
 	for offset in _width:
 		_every_lane.append(offset)
 		if not is_road(offset):
-			_sidewalk_lanes.append(offset)
-	_road_lanes = [road_start(), road_end() - 1]
+			_take(_sidewalk_lane(offset))
+	var low_curb := float(road_start() * Tuning.TILE_SIZE)
+	var high_curb := float(road_end() * Tuning.TILE_SIZE)
+	var between := (low_curb + high_curb) * 0.5
+	_take(StreetLane.new(road_start(), low_curb, between, true, -1.0))
+	_take(StreetLane.new(road_end() - 1, between, high_curb, true, 1.0))
+
+## The lane a sidewalk's tile is: the tile's own width, the one against the curb the inner one.
+func _sidewalk_lane(offset: int) -> StreetLane:
+	var on_the_low_side := offset < road_start()
+	return StreetLane.new(offset, float(offset * Tuning.TILE_SIZE), float((offset + 1) * Tuning.TILE_SIZE), false,
+			1.0 if on_the_low_side else -1.0, offset == (road_start() - 1 if on_the_low_side else road_end()))
+
+## Takes `new_lane` in under the tile it is named by.
+func _take(new_lane: StreetLane) -> void:
+	_lanes[new_lane.tile()] = new_lane
+	if new_lane.is_road():
+		_road_lanes.append(new_lane.tile())
+	else:
+		_sidewalk_lanes.append(new_lane.tile())
+	if new_lane.is_inner():
+		_curb_lanes.append(new_lane.tile())
 
 ## Whether these streets run up the screen, so that their width lies along `x`.
 func runs_up() -> bool:
@@ -76,9 +105,14 @@ func is_road(offset: int) -> bool:
 func into_sidewalk(offset: int) -> int:
 	return offset if offset < _sidewalk else offset - road_end()
 
-## The sidewalk tile against the curb on each side, the low sidewalk's first.
+## The lane the tile at `offset` names, `null` for a road's tile that names none.
+func lane(offset: int) -> StreetLane:
+	return _lanes[offset]
+
+## The inner sidewalk lane of each side, the one against its curb, the low sidewalk's first. Read
+## only: the list is the section's own.
 func curb_lanes() -> Array[int]:
-	return [road_start() - 1, road_end()]
+	return _curb_lanes
 
 ## Where the middle of a street runs, in tiles from its low edge.
 func middle() -> float:
@@ -93,8 +127,8 @@ func sidewalk_middle(offset: int) -> float:
 func sidewalk_lanes() -> Array[int]:
 	return _sidewalk_lanes
 
-## The two lanes a car keeps to, each by the road tile it is named by: the road's first and its
-## last. Read only: the list is the section's own.
+## The two lanes a car keeps to, each half of the road and named by the road's tile against its own
+## curb: the road's first and its last. Read only: the list is the section's own.
 func road_lanes() -> Array[int]:
 	return _road_lanes
 

@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "name": "patrol-right",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    3440,
+    1808
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 4,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "events": [
+   {
+    "name": "turns_right",
+    "row": "police_patrol",
+    "at": [
+     3664,
+     1648
+    ]
+   }
+  ]
+ },
+ "playback": {
+  "settled_camera": true,
+  "duration": 7,
+  "capture_at": 2,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    240,
+    80
+   ]
+  },
+  "observations": []
+ }
+}
