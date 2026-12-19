@@ -130,24 +130,51 @@ The man who shouts (reach 210) on blocks of 10 at a share of 0.8:
 
 ## 4. The numbers
 
+**The figures come from `docs/COSTS.md`, and T3 takes every peak from it and from nowhere else.**
+The cost table gives the curfew's announcement 54.6 near and 23.3 far, the loudspeaker 14.4 and
+1.2, the man who shouts 11.0 and 1.0, the man walking his dog 15.3 and 0, and the protest 26.0
+and 13.7, the far figure being the column of the middle of the far sidewalk. Two rows change in
+loudness as they last (`FieldSpec.swelling_by()`): the curfew's announcement fades to a fifth of
+itself over its 26 s, and the protest grows to 1.9 times itself over its 150 s (the pigeon
+flock, which no street row below covers, fades to 0.4).
+
+**What the table measures.** `M174Pass._pass_net()` steps the row through its telegraph, 0.05 s
+and a phase of the pulse, then walks her in from `LEAD` (500 px) at 92 px/s, so she is closest
+about 5.4 s after that: the figure is read some seconds into the row's life, not at its start.
+For the curfew that is about 8 s of its 26, a factor of about 0.75 of its peak (the swell is
+`lerpf(1.0, swell, age / lasts)`), and for the protest 5 to 10 s of its 150, a factor of about
+1.03 to 1.06. **For a row that changes in loudness T3 sets the peak, the value at age 0, so that
+the pass read as the table reads it is the figure above**: it runs `M174Pass` itself with the new
+peak and never divides by a factor by hand, and its description says for each such row the age
+of the closest approach and the factor there. The factors and the derived columns of the table
+below are not yet re-measured against the cost table's figures; T3 measures them again, and what an
+earlier figure said is the record T3 writes.
+
 **A street row's peak is set so that its near pass, averaged evenly over a whole period on a
 street across and on one up, is today's.** A row the catalogue
 never stands in a box (the café tables, the market stall, the ice cream truck, the food cart, the
 truck backing in, the poster crew) is set over the block; the protest and the firefight at the
 box; the street musician on a block's own ground.
 
-| Row (today: near, far) | Factor | Near: in a block, in a box, by where it stands | Far, by where it stands | Through its middle |
+| Row (the cost table's near, far) | Factor | Near: in a block, in a box, by where it stands | Far, by where it stands | Through its middle |
 |---|---|---|---|---|
-| the curfew's announcement (73.0, 33.5) | 0.882 | 75.2, 69.5, 71.2 | 31.9 | a wall already |
-| the loudspeaker on its mast (14.5, 1.3) | 0.891 | 15.4, 13.2, 13.9 | 0.8 | 40.8 |
-| the man who shouts (10.9, 0.9) | 0.889 | 11.6, 9.7, 10.6 | 0.7 | 40.7 |
+| the curfew's announcement (54.6, 23.3) | not yet re-measured | not yet re-measured | not yet re-measured | a wall already |
+| the loudspeaker on its mast (14.4, 1.2) | 0.891, not yet re-measured | 15.4, 13.2, 13.9, not yet re-measured | 0.8, not yet re-measured | 40.8 |
+| the man who shouts (11.0, 1.0) | 0.889, not yet re-measured | 11.6, 9.7, 10.6, not yet re-measured | 0.7, not yet re-measured | 40.7 |
 | the man walking his dog (15.3, 0) | 0.882 | 16.4, 13.6, 15.3 | 0 | **46.8** |
-| the protest (22.9, 11.4) | 0.88 by hand | 21.4, 21.3, 21.3 | 9.8 | **46.6** |
+| the protest (26.0, 13.7) | not yet re-measured | not yet re-measured | not yet re-measured | **46.6** at its start |
 
 - **By where it stands** (the third figure) a loudspeaker or the curfew costs at most 4% under
   today's: most masts stand in a box (164 of 240 on blocks of 8, 87 of 144 on blocks of 10).
 - **The protest** set at its box is 49.0 through its middle, over the wall line, so it is set by
-  hand at 0.88, as the signed plan sets it first.
+  hand, as the signed plan sets it first, at a factor T3 measures again. **That line is read at the protest's start**:
+  `EventDef.walk_through_cost()` integrates the field at its start, before the swell, and the
+  protest ends 1.9 times as loud, so through its middle it is far over the line by the time it
+  has grown. The
+  line the protest is set by is where one hears it through a wall: T3 asks it knowing that the
+  row grows, says in its description what a pass costs at the start and at the end of the
+  150 s, and pins the role (a row friction at its start that is a wall at its end) by name in
+  `tests/test_events_catalogue.gd`, so that a later peak is not set by the start alone.
 - **The man walking his dog keeps 0.882**, 1.2 under the wall line. His cost reaches 48.0
   at a factor of 0.899. 46.8 is read on the dearest line there is, one lying whole inside a
   block; on a period's mean line he costs 42.8, where he costs 42.7 today. **T3 pins his
@@ -205,7 +232,21 @@ map's one method in the model.
   10 at 0.8), `tests/test_street_lattice.gd`, `tests/test_shapes.gd`, and every other suite that
   calls `StreetLattice.new()` (`test_generator.gd`, `test_her_way.gd`, `test_open_street.gd`,
   `test_reachability_grid.gd`; the lanes' branch and #2385 add more); `docs/EVENTS.md` ("The emission
-  model"), `docs/ARCHITECTURE.md` (the lattice's numbers).
+  model"), `docs/ARCHITECTURE.md` (the lattice's numbers); `tools/cost_table.gd`, `docs/COSTS.md` (the sentence is generated into it, and
+  `tools/cost-table.sh --check` fails a change of the generator that does not regenerate it) and
+  `tests/test_events_costs.gd` (below).
+- **The far column follows the street.** The sentence that `tools/cost_table.gd` prints under the
+  table, that a change to how far a noise reaches "shows in this column alone", is not true: the
+  offset is the lattice's own (`M174Pass.far_sidewalk_offset()`), so the column moves when a
+  street's width does, and a change to a noise's reach moves the near columns as well. N2 says
+  so in the sentence: the column is what a pass from the far sidewalk costs, a change of a
+  noise's reach shows in it beside the near columns, and a change of a street's width moves it
+  through the lattice's offset (whether the near columns move with the width too is what the
+  table shows once N2 prices a field by the map's distance, and the sentence says no more than
+  that), and a test in
+  `tests/test_events_costs.gd` holds that the far offset follows a street's width: two lattices
+  whose streets differ in width give offsets that differ as the distance between the two
+  sidewalks' middles does.
 - Waits for N1; the
   branch `feature-golden-pelican-lanes-and-turns` (`tuning.gd`, `street_lattice.gd`,
   `ground_shape.gd`, `world_map.gd`, `layer_map.py`, `test_street_lattice.gd`). It meets #2405
@@ -320,8 +361,9 @@ map's one method in the model.
 **G**, as signed. It does not touch the share.
 
 **T3, noise on the bigger city.** Balance.
-- The share 0.8, the fall 5.4, the peaks of section 4 measured row by row, the sixteen
-  telegraphs, the dog walker's role pinned.
+- The share 0.8, the fall 5.4, the peaks of section 4 taken from `docs/COSTS.md` and measured row by
+  row (a row that fades or swells, the curfew's announcement and the protest, at the age its
+  description names), the sixteen telegraphs, the dog walker's role pinned.
 - Files: `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`,
   `tests/test_events_catalogue.gd`, `docs/COSTS.md`, `docs/EVENTS.md`, `docs/MECHANICS.md`.
 - Waits for N0 to N7, the signed plan's order (after K, T2 and T4).
@@ -335,7 +377,7 @@ map's one method in the model.
 - **Two factors read where the thing stands, with a fade**: at a junction box the man walking
   his dog is loud to 117 px against the 112 px way across.
 - **A block counts as 8 tiles**: the constant would go 8, 10, 8 across G and T3.
-- **The signed plan's split** (14 rows 6/5 all round): the curfew's far pass goes 33.5 to 47.0.
+- **The signed plan's split** (14 rows 6/5 all round): the curfew's far pass goes 23.3 to about 32.7 (the ratio of 47.0 to 33.5 that the split gave, applied to the cost table's far figure; not re-measured).
 - **Circles kept**: near passes cost up to 4 points more.
 - **A share of 0.7**, to close the longer quiet stretch: it overfills the streets running up.
 - **Stretching what chases her**: the signed plan ties a chase to the screen and a person's time.
