@@ -10,7 +10,7 @@ priority: now
 **Context.** The fire escapes are among the parts built in the entry azure-lynx, "all the fronts" (its record is `tools/decisions.sh azure-lynx`, its models and pictures `docs/evidence/azure-lynx-all-the-fronts-2026-12-19/`); they are models and pictures only and are not in the game yet. This entry changes those models, so it follows that record.
 
 **Items.**
-1. [a-fire-escapes-landing-reaches-the-window-sill.md](a-fire-escapes-landing-reaches-the-window-sill.md): its work is under way.
+1. [a-fire-escapes-landing-reaches-the-window-sill.md](a-fire-escapes-landing-reaches-the-window-sill.md).
 
 **The band `now`** is the rule for a note from playing: the player named no band.
 

@@ -748,8 +748,8 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 - **Of the catalogue's 63 rows 42 make noise.** 22 of them reach the middle of the far sidewalk
   today and 20 stop short (the dog walker 105 px, the schoolchildren 120, the poster crew 110, the
   cyclist 90 and the rest); they do so after T3 as well.
-- **Placement** is measured with the shape (`tests/probes/placement_rows.gd`, main and branch), by
-  the plan's N3 and N4: a field is refused more ground along a block by a route's junctions, a calm
+- **Placement** is measured with the scaled radii (`tests/probes/placement_rows.gd`, main and branch), in
+  T3: a field is refused more ground along a block by a route's junctions, a calm
   area's inside and a region's doors (`MastSites` reads the loudspeaker's own reach, and all six
   masts must still find a place). Whether the places of the man who shouts, whose beat is 10 tiles
   (320 px one way), still pass the rule that a beat leaves her an opening (`PacingOpeningRule`) is
@@ -777,7 +777,7 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 - **T2**: the crowd's people, by the crowd's floor and its contacts (`tests/crowd_rig.gd`, and
   the four measurements of **balance**, "Crowd density"), after H, so that the cars are their real
   length.
-- **T3**: the fall, the share and the peaks, by the cost table (`tools/cost-table.sh`, both passes
+- **T3**: the fall, the scale of the radii (1.25) and the peaks, by the cost table (`tools/cost-table.sh`, both passes
   of every row beside today's), the roles (section 6) and what a day places.
 - **T4**: the routes and the two lengths in tiles, by what a day places.
 
@@ -873,7 +873,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
   the suite's list of exceptions (4.2);
 - every scaled row's telegraph covers its walk out of its field (`EventDef.validate()`, on load),
   and the events' stream (`Tuning.EVENT_STREAM_RADIUS`, 900 px) stays wider than the widest
-  forward reach (the fire truck's 658 px, which the azure-elk plan's N5 holds against the widest field's bound, 685 px at a share of 0.8);
+  forward reach (the fire truck's, 658 px with the radii scaled by 1.25; T3's check holds it);
 - a roof part's picture stays inside its lot, and its foot's cells are the ones the layout
   reserved;
 - every front's reader gets bays and floors from `FrontGrid`, and none multiplies a tile itself;
@@ -894,9 +894,9 @@ tiles long and every parked vehicle in the middle of its sidewalk on a street ru
 **Answered: `noise-on-longer-blocks`.** How far noise carries on the longer blocks is the player's
 to shape "in the way that suits the game", "not travel as far over the street or only in a certain
 direction", with fun first, consistency next and realism last (inbox #2389 in jolly-otter). None of
-the three options asked is built as written: the shape is the plan of azure-elk,
-`docs/todo/2026-12-14-azure-elk/plan.md`, which tells the player its two choices as built on a
-pick, open to their overturn (section 4.4).
+the three options asked is built as written: a noise stays round and reaches a quarter further, by
+the plan of azure-elk, `docs/todo/2026-12-14-azure-elk/plan.md`, a pick told to the player and open
+to their overturn (section 4.4).
 
 **Told, not asked.** One list, in the words the player is told it in. Each item is built on the
 pick and is theirs to overturn on sight. It begins with what the picture of four blocks shows and
@@ -1125,7 +1125,7 @@ signed plan's own text carries that correction.**
 Nothing. The points open after round 2 were settled in rounds 3 and 4 (`discussion/r3-fable.md`,
 `discussion/r4-opus.md`):
 
-- how far noise carries: the player's answer shapes it, and the plan of azure-elk holds the shape (4.4, section 7);
+- how far noise carries: the player leaves its shape to what suits the game, and the plan of azure-elk holds the answer (4.4, section 7);
 - the bar's fall moves only with the noise, with every row's role held (4.2, section 6);
 - the door's leaf has its head at 48 px (3.6);
 - the sidewalk question, answered by the player, and the flip waiting on no answer (section 7);
