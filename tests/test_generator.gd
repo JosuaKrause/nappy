@@ -1269,7 +1269,7 @@ func _the_lattice_of_two_widths() -> StreetLattice:
 ## a horizontal one the 6 tall street at 28 from 30 to 57 along.
 func _test_each_direction_of_a_street_is_read_where_the_generator_picks_one(t: TestRunner) -> void:
 	var lattice := _the_lattice_of_two_widths()
-	var home := CityGenerator.home_block()
+	var home := (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
 	for case: Array in [[Vector2i(1, 2), true], [Vector2i(2, 1), false], [Vector2i(1, 3), false],
 			[Vector2i(2, 2), false], [Vector2i(0, 0), true]]:
 		var away: Vector2i = case[0]
