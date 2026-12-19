@@ -162,8 +162,8 @@ furniture, that is what to keep in frame.
 before it, so the order goes before the agent contract's "commit and push after each item":
 
 1. The importer looks at every picture at the size it is committed (zoomed on anything that might
-   hold a face or a plate) and at every stretch of a video that shows people or cars, and covers
-   what could be recognized before the first commit.
+   hold a face, a plate or lettering) and at every stretch of a video that shows people or cars, and
+   covers what counts, below, before the first commit.
 2. Nothing is pushed yet.
 3. A second agent, which did not import, looks through every file on this machine and reports the
    rectangles; the importer lays them (a covered file is made again with all its covers in one run),
@@ -177,8 +177,9 @@ agent, the enlarging and the sheets are the orchestrator's way of doing it, in f
 player overturns them. The second agent enlarges every person to 3 to 8 times, far ones and
 reflections too, looks at every plate, sign, notice and sticker, and goes through every clip's whole
 length on stills of its frames. If something was pushed uncovered, the branch is rewritten to one
-commit without it, which needs the player's word, and nothing else is done unless they ask. What
-counts:
+commit without it, which needs the player's word, and nothing else is done unless they ask.
+
+**What counts**, the player's words and the proposals told apart in each point:
 
 - **A face is covered when somebody could recognize it**, whoever it is, a bystander's as much as
   the subject's, and a reflection's too. One the camera stood too far from to be recognized needs
