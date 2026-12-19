@@ -14,7 +14,7 @@ named for the arrow).
 other 294 seeds of the gate, the crowd, day 2 for the stand, and the game in a window are not run. No picture of the new
 drawings exists: nothing here shows how the man or the dog look.
 
-**Where.** Source revision `d49bd2c72222bd70792fa3182592dcbb3f110244`, the `main` the design was read at. The probe
+**Where.** Source revision `d49bd2c72222bd70792fa3182592dcbb3f110244`, the `main` the design was read at (this folder is filed by `refs/pull/2413/head`). The probe
 `tests/probes/walk_thoughts_by_seed.gd` and the game's code of that revision are what ran; neither is expected to run on a
 later `main` without change. The two Python readers take the output files as arguments and need only Python 3.
 
