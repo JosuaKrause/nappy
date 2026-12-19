@@ -1258,7 +1258,11 @@ decided here:
 - the strip of a front a crane reaches over changes nothing at N: it is its tower's picture over the
   building lots, which are tiles (`RoadClosure.CRANE_REACH_TILES`, 7), so it counts no bay and no
   floor, and its width is the kit's number with the tower's;
-- the fire in a door or a shop is as high as a floor and 4 px more, so its pictures grow with the
-  floor;
+- the fire in a door or a shop stands as high as its own picture (36 px), so N's taller pictures
+  bring their own height;
+- a house one bay wide whose bay a fire escape stands in has no door: today a house one tile wide,
+  with bays of two tiles one of two or three;
+- the scaffolding's picture is made to the new floors' height by the kit; the scaffolding and the
+  collapsed frontage count no bay;
 - how many floors a fire escape asks for (`FIRE_ESCAPE_MIN_FLOORS`) and the lines its balconies
   stand on are counted in floors, which are then twice as high.
