@@ -86,9 +86,12 @@ play calls it.
 `ExcitementSource.contribution_at()` zeroes a positive field when `WorldMap.wall_between()` finds
 the line from the source to her a tile deep in a building, or at the middle of a wall only one tile
 thick; anything else that ever emits is an `ExcitementSource` and goes through the same question.
-The trap is the caret's projection: it translates *her* point rather than moving the source, which
-is right for the field and wrong for the wall — a wall stays where it is, so the projection asks it
-between the two bodies' own projected places.
+The trap is the caret's projection: each sample asks an event's field at the two places the pair will
+stand (where it will be and where she will be), and the wall between those same two places, never
+between the thing's present place and a point slid to stand for her. A flock and a crowd body, whose
+field is in plain px about where the body stands now, still slide her point by what the body has
+moved, which is right for the field and wrong for the wall, so their wall is asked between the two
+places as well.
 
 A contact **startles the person she walked into** — the jolt is a decaying part of that agent's
 own field (`CrowdExcitement`). Anything that wants to "add excitement" should find a body to put it

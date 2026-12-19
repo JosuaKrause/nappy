@@ -21,6 +21,9 @@ extends RefCounted
 class PowerSwitches extends Building:
 	var _switched_on := true
 
+	func _init() -> void:
+		super(FrontGrid.new())
+
 	## Overrides Building.switch_power.
 	func switch_power(on: bool) -> void:
 		_switched_on = on
