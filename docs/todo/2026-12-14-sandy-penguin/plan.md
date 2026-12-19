@@ -183,7 +183,7 @@ block. Three is a size the city makes nowhere else.**
     row; a piece of three rows is one whole floor and one row of roof, so no floor is cut through.
     The apartment complex's court keeps four rows, on even rows;
   - **the least rows are the lot's own**, asked by every reader in the generator: the cut, the
-    join of shallow pieces (`_without_one_row_pieces()`, `_join_one_row_piece()`) and
+    join of shallow pieces (`_without_shallow_pieces()`) and
     `validation_problems()`. With the join left at four, an archway to the west or east leaves
     pieces of one and two rows that cannot be joined, and 14 of 40 seeds make a city; asked for
     the lot's own, 40 of 40;
@@ -243,8 +243,9 @@ block. Three is a size the city makes nowhere else.**
 - **The two pieces beside her doorstep** are 4 by 2 tiles on a block of 10 and cannot hold a floor
   and a roof. They stay what they are in rows, one of wall and one above it, and are drawn as what
   that is at K: a walled front yard, a wall 32 px high with a yard behind it (the name **front
-  yard** is this plan's; a part of the kit), two bays wide each. They are solid, as today, so
-  nothing about where she walks at her door changes. Her building behind them is 10 by 8: three
+  yard** is this plan's; a part of the kit), two bays wide each. They are unwalkable on the
+  map as today, and G stands each a body (item 1 of the four things below), so that nothing about where
+  she walks at her door changes. Her building behind them is 10 by 8: three
   floors and two rows of roof. Her front is five bays wide and her door is its middle bay, so
   every bay is whole.
   The generator names the two pieces a lot of their own kind: a piece beside the doorstep
@@ -252,7 +253,17 @@ block. Three is a size the city makes nowhere else.**
   stays the building it is. **This reads the player's "no building shall be only one tile high"
   (inbox #1957 in minty-gecko: one wall and one roof at the least) as kept, since a walled yard
   is no building; it is a reading, told with the first sheet, which shows her doorstep.** From G
-  to N they are drawn as today's two side pieces are.
+  to N they are drawn as today's two side pieces are. **Four things are G's, which a brief
+  written from this plan carries**: (1) `City` stands each front
+  yard (`CityMap.front_yard_lots()`) with a body, a wall she cannot walk through, as it stands a
+  `Building` on each `building_lots()` entry; a yard is in no such entry, so with the map alone she walks through the two tiles beside her door (0 bodies on the fixture where each
+  flanking piece of today's lattice has 1); (2) `RecipeCityContext` carries the yards: its
+  `RECT_LISTS` gains `front_yard_rects`, since `capture()` drops them and `validate()` refuses a
+  field it does not know; (3) `recipe_city_builder.gd` (the check at line 186 that refuses an
+  authored lot shallower than `MIN_BUILDING_ROWS`) asks the lot's own least, since at 4 it refuses
+  the three-row houses the generator itself makes beside a court; (4) `tests/test_meters.gd` (line
+  210) takes its leg from the walk the generator asks of the lattice, 36 tiles on G's lattice, and
+  not from `MIN_HOME_TO_PARK_TILES`, which stays 30.
 - **Widths**: 28 of the 6,226 lots are one column wide, and the pieces west and east of a court
   are one to five columns, since the court's column is rolled as today (134 pieces beside 67 courts:
   16 of one column, 39 of two, 24 of three, 39 of four, 16 of five). Every odd width takes one half
@@ -709,9 +720,9 @@ No day is walked at a block of 10: `j4_walked_days.sh` walks 8 and 12, and 10 li
 | The routes of what walks or drives a round: the dog walker 30 tiles, the police patrol 40, the unmarked van 50, the army column 50, a route with no length written 24 (`RouteSpec.DEFAULT_TILES`) | 6/5 | 36, 48, 60, 60, 28 | each covers the periods it covers today: 2.18, 2.91, 3.64, 3.64, 1.70 (today 2.14, 2.86, 3.57, 3.57, 1.71; kept, they cover 1.82, 2.42, 3.03, 3.03, 1.45) |
 | The patrol car's reach from her door on the night of the raid (`ResistanceHappenings.RAID_PATROL_REACH_TILES` 7) | by formula | to the middle of the junction at either end of her block, asked of the lattice: 9 tiles west and 8 east of the door's tile, which is the block's sixth | as today |
 | How far a crossing is looked for by the hints (`NearestCrossing.SEARCH_TILES` 10) | 6/5 | 12 | a crossing is at most half a period off: 7 tiles today, 8.5 |
-| The least walk from her door to a park (`CityGenerator.MIN_HOME_TO_PARK_TILES` 30) | 6/5 | 36 | 2.18 periods of walking (2.14 today); 12.5 s where it is 10.4. Measured: all 40 seeds make a city with it (`t5_court_4x4_rows3.out.txt`) |
+| The least walk from her door to a park (`CityGenerator.MIN_HOME_TO_PARK_TILES` 30, kept as the number the generator scales: B2 asks it of the lattice) | 6/5, done by the generator | 36, from nothing G sets: the constant stays 30 (set to 36 it asks for 43 tiles on G's lattice) | 2.18 periods of walking (2.14 today); 12.5 s where it is 10.4. Measured: all 40 seeds make a city with it (`t5_court_4x4_rows3.out.txt`) |
 | The plaza in a shops' block (`CityGenerator.SQUARE_SIZE_TILES` 4) | kept | 4 | half a block of 10 is five rows, no even cut. At 4 the block keeps a row of buildings six rows deep along its whole side, two floors, and a piece of four rows beside the plaza; at 6 the row along the whole side is four rows deep and one floor. Measured at 4 (320 plazas, `t5`) |
-| The apartment court (`CityGenerator.APARTMENT_COURT_TILES` 10) | to the mass | 12 | crossed in 5.9 s against 7.0 s to fill, where its comment holds 4.9 against 5.7; six and eight rows of building north and south of it. Measured (39 courts of 12 by 12, `t5`). Kept at 10 it is crossed in 4.9 s against 7.0 |
+| The apartment court (10 today; B2 deleted the constant `APARTMENT_COURT_TILES` and asks the lattice, `_apartment_court_tiles()`: a block's side and two tiles) | to the mass, done by the generator | 12, from nothing G sets | crossed in 5.9 s against 7.0 s to fill, where its comment holds 4.9 against 5.7; six and eight rows of building north and south of it. Measured (39 courts of 12 by 12, `t5`). Kept at 10 it is crossed in 4.9 s against 7.0 |
 | The lights' cycle (by `Tuning.signal_cycle_seconds()`) | follows | 19.5 s from 17.1 | her longest wait to cross the main road 12.5 s from 10.1: 2.2 periods of walking from 2.1. At a wave of two blocks the cycle is 13.0 s and the main road's green 31% of it, from 47%. Measured at both at the flip |
 | A noise's reach (the 42 rows that make one; what chases her and the explosion of the last day stay round) | the radii keep their values; a px inside a block counts 0.8, a px inside a street counts 1; a street row's peak about 0.88, its telegraph by the stretched walk out of the field | 4.4 | 4.4; the plan of azure-elk has the rule, the peaks row by row and the steps |
 | What reads the lattice by formula: where a task is put from its mark (`MarkReach`), a leg of a walk-on (`WayOn`), the draw band (`UnitDraw.draw_ahead()`), the trees' pits, a walker's look ahead, the outside's depth, a closure's rectangle | follows | | nothing is written; each asks `StreetLattice` |
@@ -842,7 +853,7 @@ data layer.
 | **B to F** | as signed | as signed | as signed | as signed |
 | **B3** | **how many archways a courtyard has is one number**, 1 until G, so that every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`), and 2 tested on the fixture of 10: the entry minty-bunny, a courtyard has two entrances, with every reader of a courtyard's one archway. It is the orchestrator's addition to the signed steps | the files minty-bunny's item names | B | nothing |
 | **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it, and what 3.8 leaves out of it (the crane, the scaffolding, the collapsed frontage) counts no bay | `src/city/front_grid.gd`, `building.gd`, `building_facade.gd`, `front_drawer.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`; `src/events/simulation/views/building_fire.gd`; `src/resistance/resistance_director.gd` | A | nothing |
-| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 17 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B3 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
+| **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 17 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/city/city.gd` (a body for each front yard), `src/city/recipe_city_context.gd` (`front_yard_rects`), `src/city/recipe_city_builder.gd` (the lot's own least at line 186), `tests/test_meters.gd` (the walk the generator asks, line 210), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B3 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G | a day as long as its walks ask |
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
