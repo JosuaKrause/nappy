@@ -25,6 +25,8 @@ func run(t: TestRunner) -> void:
 	_test_the_days_rule_asks_a_live_leg_and_not_a_leaving_one(t)
 	_test_what_a_car_may_drive(t)
 	_test_a_car_drives_round_a_body_in_its_lane(t)
+	_test_a_car_takes_the_other_lane_of_a_road_of_three(t)
+	_test_a_corner_is_the_streets_tightest_circle_on_the_ground(t)
 	_test_a_row_on_foot_walks_straight_on(t)
 	_test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t)
 	_test_a_car_drives_to_the_far_edge_of_the_street_it_crosses(t)
@@ -282,6 +284,50 @@ func _test_a_car_drives_round_a_body_in_its_lane(t: TestRunner) -> void:
 	var beside: Array[Vector2i] = [Vector2i(int(north / TILE), 10)]
 	map.obstruct_tiles(2, beside)
 	t.check(way_on.driven(_patrol, leg).is_empty(), "and none with the other lane taken beside it")
+
+## **On a road three tiles wide the way round is the other lane and not the tile beside**: down the first street up,
+## whose lanes run along 88 and 136 from tile 2 and tile 4, round a body on tile 2, and round one that stands on the
+## middle tile alone with its own middle in the lane (a disc of 12 at 102). With tile 4 taken too, or with the two
+## lanes closed and the middle tile open, there is none: the middle tile is nobody's lane.
+func _test_a_car_takes_the_other_lane_of_a_road_of_three(t: TestRunner) -> void:
+	var leg := PackedVector2Array([Vector2(88, 7.5 * TILE), Vector2(88, 12.5 * TILE)])
+	var round := PackedVector2Array([leg[0], Vector2(88, 9.0 * TILE), Vector2(136, 10.0 * TILE),
+			Vector2(136, 11.0 * TILE), Vector2(88, 12.0 * TILE), leg[1]])
+	var map := _seven_up_six_across()
+	t.check(_way_on(map).driven(_patrol, leg) == leg, "fixture: the lane is open")
+	map.obstruct_tiles(1, [Vector2i(2, 10)] as Array[Vector2i])
+	t.check(_way_on(map).driven(_patrol, leg) == round, "round a body on its lane's tile: %s"
+			% [_way_on(map).driven(_patrol, leg)])
+	map.obstruct_tiles(2, [Vector2i(4, 10)] as Array[Vector2i])
+	t.check(_way_on(map).driven(_patrol, leg).is_empty(), "and none with the other lane's taken beside it")
+
+	map = _seven_up_six_across()
+	var disc := GroundShape.point(12.0)
+	var at := Vector2(102.0, 10.5 * TILE)
+	var shut := ShutLanes.new(map.lattice())
+	shut.shut_by(disc, at, Vector2.RIGHT)
+	map.obstruct_body(1, disc.tiles_under(at), shut)
+	t.check(not map.is_obstructed(Vector2i(2, 10)), "fixture: the body is on the middle tile alone")
+	t.check(_way_on(map).driven(_patrol, leg) == round, "round a body beside its line: %s"
+			% [_way_on(map).driven(_patrol, leg)])
+
+	map = _seven_up_six_across()
+	map.close_streets([FakeClosure.new([Vector2i(2, 10), Vector2i(4, 10)] as Array[Vector2i])] as Array[RoadClosure])
+	t.check(_way_on(map).driven(_patrol, leg).is_empty(), "and none between two closed lanes")
+
+## **A car rounds a corner on the tightest circle its streets have** (`StreetLattice.tightest_turn()`), seen at 0.643
+## of its depth up the screen: southbound into the lane west, 16 of ground on the game's streets, so it leaves its
+## lane 10.3px short of the lane it joins and reaches it 16px along, and 24, so 15.4 and 24, where the road up is
+## three tiles wide.
+func _test_a_corner_is_the_streets_tightest_circle_on_the_ground(t: TestRunner) -> void:
+	for row: Array in [[_lattice(), 528.0, 16.0], [_seven_up_six_across(), 568.0, 24.0]]:
+		var lane: float = row[1]
+		var radius: float = row[2]
+		var leg := _way_on(row[0]).leg_out_by(_patrol, Vector2(lane, 9.5 * TILE), Vector2.DOWN, Vector2.LEFT,
+				Vector2.INF)
+		t.check(leg.size() > 4 and leg[1].is_equal_approx(Vector2(lane, 528.0 - radius * 0.643))
+				and leg[leg.size() - 2].is_equal_approx(Vector2(lane - radius, 528.0)),
+				"a corner of %.0f: %s" % [radius, leg])
 
 ## A row on foot walks straight on down its sidewalk, a street and a box (fourteen tiles), through the
 ## box it comes to; stopped short of a body; with no leg where a building or the map's edge is under

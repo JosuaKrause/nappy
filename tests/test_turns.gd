@@ -56,6 +56,9 @@ class Manoeuvre extends RefCounted:
 
 func run(t: TestRunner) -> void:
 	_test_the_turn_constants_hold_their_relationships(t)
+	_test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t)
+	_test_a_half_turn_is_a_half_circle_on_the_ground(t)
+	_test_a_turn_begun_late_is_tightened_to_the_streets_tightest(t)
 	# Each scenario stands in a city of its own, built over a run of its own, so none leans on what
 	# an earlier one left closed, held or driving.
 	var scenarios: Array[Callable] = [
@@ -87,39 +90,159 @@ func run(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------ the numbers ---
 
-## The two constants a turn introduces, stated as the relationships that make them right rather
-## than as the values — see `Tuning.CAR_TURN_SPEED`.
+## The speed of a turn and the tightest circle its streets have, stated as the relationships that make them right
+## rather than as the values (see `Tuning.CAR_TURN_SPEED`), on both lattices: the circle is the streets' own, 16 on
+## roads two tiles wide and 24 where the road up the screen is three, the nearer of the two lanes to its curb.
 func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
-	var lateral := Tuning.CAR_TURN_SPEED * Tuning.CAR_TURN_SPEED / CarTurn.CAR_TURN_RADIUS_MIN
-	t.check(lateral <= CarStrategy.CAR_BRAKE,
-			"a car is never asked to corner harder than it can brake (%.0f against %.0f px/s²)"
-			% [lateral, CarStrategy.CAR_BRAKE])
+	for pair: Array in [[Lattices.game(), 16.0], [Lattices.seven_up_six_across(8, 2), 24.0]]:
+		var lattice: StreetLattice = pair[0]
+		var tightest := lattice.tightest_turn()
+		t.check(is_equal_approx(tightest, pair[1]),
+				"the tightest circle is %.0f on streets %d and %d wide, not %.2f"
+				% [pair[1], lattice.up().width(), lattice.across().width(), tightest])
+		var lateral := Tuning.CAR_TURN_SPEED * Tuning.CAR_TURN_SPEED / tightest
+		t.check(lateral <= CarStrategy.CAR_BRAKE,
+				"a car is never asked to corner harder than it can brake (%.0f against %.0f px/s²)"
+				% [lateral, CarStrategy.CAR_BRAKE])
+		t.check(tightest > Tuning.CAR_STRIKE_HALF_WIDTH,
+				"the tightest arc is wider than the body's own half width, so no turn is a pivot "
+				+ "(%.0f over %.0f)" % [tightest, Tuning.CAR_STRIKE_HALF_WIDTH])
 	t.check(Tuning.CAR_TURN_SPEED > Tuning.CAR_STRIKE_MIN_SPEED,
 			"a car taking a corner is still fast enough to be lethal, so a junction is not a safe "
 			+ "place to stand (%.0f over %.0f)"
 			% [Tuning.CAR_TURN_SPEED, Tuning.CAR_STRIKE_MIN_SPEED])
 	t.check(Tuning.CAR_TURN_SPEED < Tuning.CAR_SPEED.x,
 			"and a turn always slows the slowest car down rather than speeding it up")
-	t.check(CarTurn.CAR_TURN_RADIUS_MIN > Tuning.CAR_STRIKE_HALF_WIDTH,
-			"the tightest arc is wider than the body's own half width, so no turn is a pivot "
-			+ "(%.0f over %.0f)" % [CarTurn.CAR_TURN_RADIUS_MIN, Tuning.CAR_STRIKE_HALF_WIDTH])
-	# The far-side arm is three times the radius of the near-side one, and both are fixed by where
-	# the lanes are. If a lane ever moves, these move with it rather than being re-chosen.
-	# The arc into each arm, as a car plans it from an east-bound lane: the turn away from its own
-	# kerb waits for the tail to clear it and takes a tighter arc, so the arm's own radius is the
-	# larger of its two turns'. A turn into an arm is a quarter circle, so its radius is the length
-	# of road it drives (`CarTurn.length()`) over a quarter turn's angle.
-	var in_lane := CrowdLanes.lane_centre(Lattices.across(), 0, CrowdLanes.road_lane(Lattices.across(), 1.0))
-	var near := 0.0
-	var far := 0.0
-	for turning: float in [1.0, -1.0]:
-		near = maxf(near, CarTurn.into_an_arm(Lattices.game(), false, 1.0, 0, in_lane, 0,
-				Lattices.up().road_lanes()[0], turning, Vector2i.ZERO).length() / (PI * 0.5))
-		far = maxf(far, CarTurn.into_an_arm(Lattices.game(), false, 1.0, 0, in_lane, 0,
-				Lattices.up().road_lanes()[1], turning, Vector2i.ZERO).length() / (PI * 0.5))
-	t.check(near >= CarTurn.CAR_TURN_RADIUS_MIN and far > near,
-			"the near-side arm is the tightest arc the lanes allow and the far-side one is wider "
-			+ "(%.0f and %.0f px)" % [near, far])
+
+## What of its length ground running up the screen is seen at, as the plan of the streets has it
+## (golden-pelican): written here rather than read from the game.
+const SEEN_UP := 0.643
+
+## **Every quarter turn at the second junction of each lattice, written out**: the way the car comes and the way it
+## turns, where the arc starts and where it ends as seen, and the radius of its circle on the ground. A turn toward
+## the car's own curb takes the tightest circle its streets have; the other starts half a car into the box, so that
+## its tail clears the curb it swings toward, and ends inside the road it leaves however wide the road it joins is.
+##
+## Game: both roads run from 512 to 576, their lanes down 528 and 560. Seven up, six across: the road up runs from
+## 544 to 640, its lanes down 568 (south) and 616 (north), and the road across is the game's, west along 528 and
+## east along 560.
+func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> void:
+	var down := Vector2.DOWN
+	var up := Vector2.UP
+	var left := Vector2.LEFT
+	var right := Vector2.RIGHT
+	var game := [
+		[down, left, Vector2(528, 517.712), Vector2(512, 528), 16.0],
+		[down, right, Vector2(528, 538), Vector2(562.215, 560), 34.215],
+		[up, right, Vector2(560, 570.288), Vector2(576, 560), 16.0],
+		[up, left, Vector2(560, 550), Vector2(525.785, 528), 34.215],
+		[right, down, Vector2(512, 560), Vector2(528, 570.288), 16.0],
+		[right, up, Vector2(538, 560), Vector2(560, 545.854), 22.0],
+		[left, up, Vector2(576, 528), Vector2(560, 517.712), 16.0],
+		[left, down, Vector2(550, 528), Vector2(528, 542.146), 22.0]]
+	var odd := [
+		[down, left, Vector2(568, 512.568), Vector2(544, 528), 24.0],
+		[down, right, Vector2(568, 538), Vector2(602.215, 560), 34.215],
+		[up, right, Vector2(616, 575.432), Vector2(640, 560), 24.0],
+		[up, left, Vector2(616, 550), Vector2(581.785, 528), 34.215],
+		[right, down, Vector2(544, 560), Vector2(568, 575.432), 24.0],
+		[right, up, Vector2(570, 560), Vector2(616, 530.422), 46.0],
+		[left, up, Vector2(640, 528), Vector2(616, 512.568), 24.0],
+		[left, down, Vector2(614, 528), Vector2(568, 557.578), 46.0]]
+	for pair: Array in [[Lattices.game(), game], [Lattices.seven_up_six_across(8, 2), odd]]:
+		var lattice: StreetLattice = pair[0]
+		for row: Array in pair[1]:
+			var way: Vector2 = row[0]
+			var out: Vector2 = row[1]
+			var starts: Vector2 = row[2]
+			var vertical := way.y != 0.0
+			var turning := out.x + out.y
+			var arc := CarTurn.into_an_arm(lattice, vertical, way.x + way.y, 1, starts.x if vertical else starts.y, 1,
+					CrowdLanes.road_lane(lattice.cross_streets(vertical), turning), turning, Vector2i.ONE)
+			_check_the_circle(t, arc, starts, row[3], out, row[4], PI * 0.5,
+					"%d wide up, driving %s and turning %s" % [lattice.up().width(), way, out])
+
+## An arc drives from `starts` to `ends`, on a circle of `radius` on the ground through `turned` radians, leaving its
+## lane the way it runs and reaching the next pointing `out`.
+func _check_the_circle(t: TestRunner, arc: CarTurn, starts: Vector2, ends: Vector2, out: Vector2, radius: float,
+		turned: float, what: String) -> void:
+	var length := arc.length()
+	t.check(arc.point_at(0.0).distance_to(starts) < 0.01 and arc.point_at(length).distance_to(ends) < 0.01,
+			"%s: from %s to %s, not %s to %s" % [what, starts, ends, arc.point_at(0.0), arc.point_at(length)])
+	t.check(absf(length - radius * turned) < 0.01, "%s: its wheels roll %.2f, not %.2f" % [what, radius * turned, length])
+	t.check(arc.heading_at(length).distance_to(out) < 0.001,
+			"%s: it comes out pointing %s: %s" % [what, out, arc.heading_at(length)])
+	# The middle of the circle is a radius to the side of where it starts, on the ground.
+	var way := arc.heading_at(0.0)
+	var aside := out if turned < PI else (ends - starts).normalized()
+	var middle := Vector2(starts.x, starts.y / SEEN_UP) + aside * radius
+	var off := 0.0
+	var skewed := 0.0
+	var slipped := 0.0
+	const PIECES := 48
+	for i in PIECES + 1:
+		var at := arc.point_at(length * i / PIECES)
+		off = maxf(off, absf(Vector2(at.x, at.y / SEEN_UP).distance_to(middle) - radius))
+		if i == 0:
+			continue
+		var step := at - arc.point_at(length * (i - 1) / PIECES)
+		var halfway := length * (i - 0.5) / PIECES
+		skewed = maxf(skewed, absf(step.angle_to(arc.heading_at(halfway))))
+		slipped = maxf(slipped, absf(step.length() / (length / PIECES) - arc.seen_pace_at(halfway)))
+	t.check(absf(way.dot(aside)) < 0.001, "%s: it leaves its lane along it: %s" % [what, way])
+	t.check(off < 0.01, "%s: every point of it is %.0f from the middle on the ground, at most %.3f off"
+			% [what, radius, off])
+	t.check(skewed < 0.01 and slipped < 0.01,
+			"%s: and the car points the way it is seen to go, at the pace it is seen to (%.4f rad, %.4f)"
+			% [what, skewed, slipped])
+
+## **A half turn joins the two lanes by the one circle there is**, half the ground between them: 16px on a road up
+## the screen two tiles wide and 24 on one of three, and 24.9 on a road across it, whose 32px between the lanes are
+## 49.8 of ground. And the road it swallows in front of where it starts (`CarTurn.about_face_reach()`) is the
+## furthest a corner of the car gets from there.
+func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
+	var game := Lattices.game()
+	var odd := Lattices.seven_up_six_across(8, 2)
+	for row: Array in [[game, Vector2.DOWN, Vector2(528, 300), Vector2(560, 300), 16.0],
+			[game, Vector2.RIGHT, Vector2(300, 560), Vector2(300, 528), 24.883],
+			[odd, Vector2.UP, Vector2(616, 300), Vector2(568, 300), 24.0],
+			[odd, Vector2.LEFT, Vector2(300, 528), Vector2(300, 560), 24.883]]:
+		var lattice: StreetLattice = row[0]
+		var way: Vector2 = row[1]
+		var starts: Vector2 = row[2]
+		var vertical := way.y != 0.0
+		var street := lattice.streets(vertical)
+		var arc := CarTurn.about_face(lattice, vertical, way.x + way.y, 1, CrowdLanes.road_lane(street, way.x + way.y),
+				starts.x if vertical else starts.y, 300.0, CrowdLanes.road_lane(street, -way.x - way.y),
+				Vector2i(-1, -1))
+		var what := "%d wide up, a half turn from driving %s" % [lattice.up().width(), way]
+		_check_the_circle(t, arc, starts, row[3], -way, row[4], PI, what)
+		var furthest := 0.0
+		for i in 97:
+			var at := arc.length() * i / 96.0
+			var nose := arc.heading_at(at)
+			var side := Vector2(-nose.y, nose.x)
+			for corner: Vector2 in [Vector2(26, 14), Vector2(26, -14), Vector2(-26, 14), Vector2(-26, -14)]:
+				furthest = maxf(furthest, (arc.point_at(at) + nose * corner.x + side * corner.y - starts).dot(way))
+		t.check(absf(furthest - CarTurn.about_face_reach(street)) < 0.1,
+				"%s: takes %.1fpx of road in front of it, not %.1f"
+				% [what, furthest, CarTurn.about_face_reach(street)])
+
+## **A car past where its turn should have started takes what is left as a tighter circle, down to the streets'
+## own**: southbound, turning east along 560 in both lattices, a px of ground wider than the tightest and a px
+## tighter.
+func _test_a_turn_begun_late_is_tightened_to_the_streets_tightest(t: TestRunner) -> void:
+	for pair: Array in [[Lattices.game(), 528.0, 16.0], [Lattices.seven_up_six_across(8, 2), 568.0, 24.0]]:
+		var lattice: StreetLattice = pair[0]
+		var tightest: float = pair[2]
+		var late := CarTurn.into_an_arm(lattice, true, 1.0, 1, pair[1], 1,
+				CrowdLanes.road_lane(lattice.across(), 1.0), 1.0, Vector2i.ONE)
+		t.check(late.tighten_to(560.0 - (tightest + 1.0) * SEEN_UP, pair[1])
+				and absf(late.length() - (tightest + 1.0) * PI * 0.5) < 0.01
+				and late.point_at(late.length()).distance_to(Vector2(float(pair[1]) + tightest + 1.0, 560.0)) < 0.01,
+				"a px wider than the tightest is taken, and lands on the lane: %s" % late.point_at(late.length()))
+		t.check(not late.tighten_to(560.0 - (tightest - 1.0) * SEEN_UP, pair[1]),
+				"and a px tighter is refused, on streets %d wide up" % lattice.up().width())
 
 # --------------------------------------------------------------------- the turns ---
 
@@ -188,8 +311,8 @@ func _test_a_car_turns_round_when_every_arm_is_shut(t: TestRunner) -> void:
 
 ## The about-face with no junction to take it in: a body standing across the mouth of the street, so the
 ## car has to turn round short of it. **This is the one manoeuvre whose swept body crosses a kerb**
-## — a half turn between two lanes 32px apart is a 16px arc and the body's corners reach 40px from
-## the centre of it — so the road check here is the looser one. Nothing else is relaxed: the barrier
+## — a half turn between the two lanes of one road swings the body's corners out past its curbs — so the road check
+## here is the looser one. Nothing else is relaxed: the barrier
 ## itself is still refused, which is what "never drive through a barrier" means.
 func _test_a_car_turns_round_in_the_street_short_of_a_barrier(t: TestRunner) -> void:
 	_clear_the_holds()
@@ -224,7 +347,7 @@ func _test_a_car_waits_for_the_lane_its_half_turn_lands_in(t: TestRunner) -> voi
 	# entry on the other lane. See `CarTurn.about_face()` — the semicircle moves the car across the
 	# carriageway and not along it.
 	var barrier := float(_junction.y * Lattices.across().period() * Tuning.TILE_SIZE)
-	var rests_at := barrier - Tuning.CAR_STRIKE_HALF_LENGTH - CarTurn.about_face_reach() \
+	var rests_at := barrier - Tuning.CAR_STRIKE_HALF_LENGTH - CarTurn.about_face_reach(Lattices.up()) \
 			- CarStrategy.TURN_ROOM_MARGIN
 	# A car stood on the landing, in the oncoming lane, held there by a figure standing just ahead of
 	# it: what stops a car in the game. The figure keeps its place until it is asked to go.

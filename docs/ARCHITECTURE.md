@@ -879,6 +879,7 @@ src/
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
+  unshortened_ground.gd   the ground before the camera shortens it up the screen, where a car's turn is a circle
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
 art/                      the authoring pictures, behind a .gdignore: the engine imports none
                           of them, keeps no .import sidecar beside them and exports nothing

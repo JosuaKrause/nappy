@@ -28,11 +28,6 @@ extends RefCounted
 
 ## The least a leg on foot may be, in tiles: under it the row has no way on.
 const LEAST_TILES := 2
-## **The radius a car rounds a corner at**, in px: a lane's centre from its own kerb, the radius the
-## lattice gives the crowd's cars' near-side turn (the **crowd-traffic** skill's
-## `references/turns.md`), which fits both arms of a box, since two lanes meet 80px or 112px inside
-## it.
-const TURN_RADIUS := Tuning.TILE_SIZE * 0.5
 ## How many straight pieces a quarter turn is driven as.
 const TURN_PIECES := 3
 ## The kinds of tile `_line_of_tiles_is()` asks about.
@@ -142,7 +137,8 @@ func driven(row: EventDef, path: PackedVector2Array) -> PackedVector2Array:
 
 ## **Whether `row` may drive `path`**: every point of it, asked every half tile, is carriageway
 ## (`CityMap.is_carriageway()`, so no street a calm zone absorbed) that is no precinct's paving
-## (`CityMap.is_driveable_at()`), and nothing on it stops the row as it moves
+## (`CityMap.is_driveable_at()`), the lane it drives along is shut by no body (`_lane_is_open()`), and nothing on
+## it stops the row as it moves
 ## (`Navigator.keeps_whole()`: a solid, a closed street, the map's edge).
 func _drives_clear(row: EventDef, path: PackedVector2Array) -> bool:
 	if path.size() < 2:
@@ -159,7 +155,8 @@ func _drives_clear(row: EventDef, path: PackedVector2Array) -> bool:
 			var low := mini(from.x, to.x) if along_x else mini(from.y, to.y)
 			var high := maxi(from.x, to.x) if along_x else maxi(from.y, to.y)
 			if not _line_of_tiles_is(DRIVES_OVER, along_x, from.y if along_x else from.x,
-					low, high, null):
+					low, high, null) or not _line_of_tiles_is(STOOD_ON, along_x, from.y if along_x else from.x,
+					low, high, Mover.in_a_lane(not along_x)):
 				return false
 			continue
 		var asks := maxi(1, ceili(piece.length() / ASKED_EVERY))
@@ -201,6 +198,12 @@ func _is_kept_whole_in_a_sweep(row: EventDef, path: PackedVector2Array, mv: Move
 	if not _kept_whole.has(key):
 		_kept_whole[key] = _is_kept_whole(path.slice(turn), mv)
 	return _kept_whole[key]
+
+## Whether a lane of a street running up the screen where `vertical`, or across it, is open at `tile`, the tile it
+## is named by there: no body standing in the street shuts it (`ShutLanes`), which on a road wider than its two
+## lanes' tiles a body may do from the tile beside.
+func _lane_is_open(vertical: bool, tile: Vector2i) -> bool:
+	return _stands_on(tile, Mover.in_a_lane(vertical))
 
 ## Whether a car may drive over `tile`: it is on the map, carriageway (`CityMap.is_carriageway()`) and
 ## no precinct's paving (`CityMap.is_driveable_at()`). Asked once a tile in a sweep.
@@ -382,8 +385,8 @@ func _stretch_round(path: PackedVector2Array, start: int, end: int, way: Vector2
 		if not inside:
 			along.append(t)
 			points.append(path[i])
+	var aside := _to_the_other_lane(from, way)
 	for swerve in swerves:
-		var aside := Vector2(-way.y, way.x) * swerve.z * float(Tuning.TILE_SIZE)
 		for t: float in [swerve.x - SWERVE, swerve.x, swerve.y, swerve.y + SWERVE]:
 			along.append(t)
 		points.append_array([from + way * (swerve.x - SWERVE), from + way * swerve.x + aside,
@@ -399,12 +402,11 @@ func _stretch_round(path: PackedVector2Array, start: int, end: int, way: Vector2
 
 ## **Where the straight stretch from `from` to `to`, driving `way`, leaves its lane**: one entry for
 ## each run of its lane's tiles that stop `mover`, runs closer than two swerves taken as one, as the
-## distance along the stretch to the run's near edge (`x`) and far edge (`y`) and the side of the
-## street it passes on (`z`, +1 or -1 times `way` turned a quarter clockwise). A run is passed only
+## distance along the stretch to the run's near edge (`x`) and far edge (`y`). A run is passed only
 ## where the stretch has `SWERVE` of its own before and after it and the street's other lane, beside
 ## the run and both swerves, is carriageway `mover` may stand on; any other run is left in the
 ## stretch, which `_drives_clear()` then refuses.
-func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Array[Vector3]:
+func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Array[Vector2]:
 	var tile := float(Tuning.TILE_SIZE)
 	var step := Vector2i(roundi(way.x), roundi(way.y))
 	var first := _map.world_to_tile(from)
@@ -413,7 +415,7 @@ func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Arra
 	var runs: Array[Vector2] = []
 	for k in tiles + 1:
 		var here := first + step * k
-		if not _map.in_bounds(here) or _stands_on(here, mover):
+		if not _map.in_bounds(here) or (_stands_on(here, mover) and _lane_is_open(way.y != 0.0, here)):
 			continue
 		var middle := (_map.tile_to_world(here) - from).dot(way)
 		if not runs.is_empty() and middle - tile * 0.5 - runs[runs.size() - 1].y < 2.0 * SWERVE:
@@ -421,25 +423,43 @@ func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Arra
 		else:
 			runs.append(Vector2(middle - tile * 0.5, middle + tile * 0.5))
 	var length := from.distance_to(to)
-	var swerves: Array[Vector3] = []
+	var swerves: Array[Vector2] = []
+	var aside := _to_the_other_lane(from, way)
 	for run in runs:
 		if run.x - SWERVE < 0.0 or run.y + SWERVE > length:
 			continue
-		for side: float in [1.0, -1.0]:
-			if _lane_free_beside(from, way, Vector2(-way.y, way.x) * side * tile,
-					run.x - SWERVE, run.y + SWERVE, mover):
-				swerves.append(Vector3(run.x, run.y, side))
-				break
+		if aside != Vector2.ZERO \
+				and _lane_free_beside(from, way, aside, run.x - SWERVE, run.y + SWERVE, mover):
+			swerves.append(run)
 	return swerves
 
+## **The way from where a stretch at `from` driving `way` runs to the line of its street's other lane**: the
+## street it is on is the one running along it, its own lane the one whose band it is in (`StreetLane.holds()`).
+## Zero where it runs down no road.
+func _to_the_other_lane(from: Vector2, way: Vector2) -> Vector2:
+	var vertical := way.y != 0.0
+	var street := _map.lattice().streets(vertical)
+	var across := from.x if vertical else from.y
+	var corridor := CrowdLanes.corridor_at(street, across)
+	if corridor < 0:
+		return Vector2.ZERO
+	var at := across - street.start_px(corridor)
+	var low := street.lane(street.road_lanes()[0])
+	var high := street.lane(street.road_lanes()[1])
+	if not low.holds(at) and not high.holds(at):
+		return Vector2.ZERO
+	var off := (high if low.holds(at) else low).line() - at
+	return Vector2(off, 0.0) if vertical else Vector2(0.0, off)
+
 ## Whether the lane `aside` from a stretch starting at `from` and driving `way` is carriageway
-## `mover` may stand on, every tile of it from `low` to `high` along the stretch.
+## `mover` may stand on that no body shuts, every tile of it from `low` to `high` along the stretch.
 func _lane_free_beside(from: Vector2, way: Vector2, aside: Vector2, low: float, high: float,
 		mover: Mover) -> bool:
 	var t := low
 	while t <= high:
 		var here := _map.world_to_tile(from + way * t + aside)
-		if not _map.in_bounds(here) or not _map.is_carriageway(here) or not _map.passable(here, mover):
+		if not _map.in_bounds(here) or not _map.is_carriageway(here) or not _map.passable(here, mover) \
+				or not _lane_is_open(way.y != 0.0, here):
 			return false
 		t += float(Tuning.TILE_SIZE) * 0.5
 	return true
@@ -451,9 +471,12 @@ static func _axis_of(piece: Vector2) -> Vector2:
 	return piece.normalized()
 
 ## The points from `at`, driving `way`, to where a car leaves `box` by `out`: straight to the box's
-## far edge in its own lane, or down its lane to `TURN_RADIUS` short of where its lane meets the lane
-## that drives `out`, a quarter turn of that radius in `TURN_PIECES` straight pieces, and on in the new
+## far edge in its own lane, or down its lane to a turn's radius short of where its lane meets the lane
+## that drives `out`, a quarter turn in `TURN_PIECES` straight pieces, and on in the new
 ## lane to the box's edge on that side. Empty where the corner is already behind it.
+##
+## **The corner is the tightest circle a car takes on these streets** (`StreetLattice.tightest_turn()`), a circle
+## on the ground, so it is seen flat up the screen (`UnshortenedGround`), and it fits both arms of a box.
 func _through(at: Vector2, way: Vector2i, box: Vector2i,
 		out: Vector2i) -> PackedVector2Array:
 	var vertical := way.y != 0
@@ -469,15 +492,16 @@ func _through(at: Vector2, way: Vector2i, box: Vector2i,
 	var meet := Vector2(at.x, lane) if vertical else Vector2(lane, at.y)
 	var d := Vector2(way)
 	var o := Vector2(out)
-	var begins := meet - d * TURN_RADIUS
+	var radius := UnshortenedGround.seen(Vector2.ONE * lattice.tightest_turn())
+	var begins := meet - d * radius
 	if (begins - at).dot(d) < 0.0:
 		return PackedVector2Array()
-	var centre := begins + o * TURN_RADIUS
+	var centre := begins + o * radius
 	var leg := PackedVector2Array([at, begins])
 	for i in range(1, TURN_PIECES):
 		var turned := (PI * 0.5) * float(i) / float(TURN_PIECES)
-		leg.append(centre - o * TURN_RADIUS * cos(turned) + d * TURN_RADIUS * sin(turned))
-	leg.append(meet + o * TURN_RADIUS)
+		leg.append(centre - o * radius * cos(turned) + d * radius * sin(turned))
+	leg.append(meet + o * radius)
 	var edge_out := JunctionBoxes.exit(lattice.cross_streets(out_vertical),
 			box.y if out_vertical else box.x, (out.x + out.y) > 0)
 	leg.append(Vector2(lane, edge_out) if out_vertical else Vector2(edge_out, lane))

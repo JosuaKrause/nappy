@@ -987,8 +987,12 @@ func speed() -> float:
 ## **A body a pocket has caught reads the same way**, through `CarStrategy._pocket_factor()`: it is not going
 ## anywhere either, so its field is a plain falloff rather than one stretched forward, and its
 ## projected impact and expected approach both answer "nowhere" the way a stopped body's should.
+##
+## **In a turn it is the speed it is seen at**: the car's wheels keep their pace along an arc that the camera
+## shortens as it runs up the screen (`CarTurn.seen_pace_at()`).
 func velocity() -> Vector2:
-	return _strategy.paced_velocity(heading() * _speed)
+	var pace := _turn.seen_pace_at(_turn.distance_travelled()) if _is_in_the_arc() else 1.0
+	return _strategy.paced_velocity(heading() * _speed * pace)
 
 ## True while travelling along a vertical corridor. What decides whether two cars at the same
 ## junction are crossing each other's path or merely queueing behind one another.
