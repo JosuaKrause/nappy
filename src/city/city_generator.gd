@@ -144,8 +144,8 @@ const MIN_CALM_BLOCKS := 5
 ##
 ## The court is a block's side and two tiles (`_apartment_court_tiles()`) rather than the four a
 ## single-block courtyard gets, because a hole four tiles wide in a mass twenty-two across is a light
-## well rather than somewhere to stand. On blocks of 8 that is ten tiles, which leaves six tiles of
-## building on every side and crosses in 4.9s against the 5.7s it fills in, so it sits with every
+## well rather than somewhere to stand. On blocks of 8 that is ten tiles, which leaves twelve tiles of
+## building across the mass, the court's place among them rolled (`_court_rect()`), and crosses in 4.9s against the 5.7s it fills in, so it sits with every
 ## other calm area at about one traverse per meter.
 ##
 ## One per city at most. It is a landmark and a secret, and two of them in a city is neither.
@@ -1217,8 +1217,8 @@ static func _even_offset(rng: RandomNumberGenerator, low: int, high: int) -> int
 	return lo + rng.randi_range(0, (hi - lo) / 2) * 2
 
 ## Every non-degenerate piece is kept. Dropping one would leave BUILDING tiles with no Building
-## node over them — an invisible wall the player walks straight through. A piece one row deep is
-## not dropped either but joined to its neighbor, `_without_shallow_pieces()`.
+## node over them — an invisible wall the player walks straight through. A piece shallower than its
+## lot's least rows is not dropped either but joined to its neighbor, `_without_shallow_pieces()`.
 static func _keep_nonempty(rects: Array[Rect2i]) -> Array[Rect2i]:
 	var kept: Array[Rect2i] = []
 	for rect in rects:
