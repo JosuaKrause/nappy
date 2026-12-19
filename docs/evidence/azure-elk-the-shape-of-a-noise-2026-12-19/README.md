@@ -15,7 +15,7 @@ streets of six tiles and blocks of 8, since the code has no blocks of 10 yet: bl
 no day changes in the plan's steps N3 and N4 is reasoned, and the two placement probes those steps name are the gate. Every
 peak is a start value, which the plan's last step measures. The probes changed nothing in the repository.
 
-**Where.** Source revision `d49bd2c72222bd70792fa3182592dcbb3f110244`, the `main` both plans were read at. Scripts that read
+**Where.** Source revision `d49bd2c72222bd70792fa3182592dcbb3f110244`, the `main` both plans were read at (this folder is filed by `refs/pull/2409/head`). Scripts that read
 `docs/COSTS.md` take the checkout as their first argument (`python3 opus/noise.py <checkout>`); each Godot probe (`*.gd`) is
 copied into `tests/probes/` of a scratch checkout of that revision and run with `tools/test.sh probes/<name>.gd`, one at a
 time, on Godot 4.7.2. They depend on the code of that revision and are not expected to run on a later `main`. The `.out.txt`
