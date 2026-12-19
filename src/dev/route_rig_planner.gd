@@ -205,7 +205,7 @@ const _NEAREST_OPEN_SEARCH_RADIUS := 6
 ## they resolve.
 ##
 ## **A solid row's own centre is exactly the ground `plan()` refuses.** `roadblock`'s body is a
-## band (`GroundShape.band(EventCatalogue.roadblock_reach())`), so `EventManager` rasterises its
+## band (`GroundShape.band(...)` of half its street less a sidewalk's), so `EventManager` rasterises its
 ## footprint into `CityMap.obstructed_tiles` the same way any parked body is
 ## (`_blocked_for_phase()`'s own doc), and unlike a hazard's own margin — which `_cheapest()` explicitly drops for the tile a leg is
 ## walking to — an obstructed tile is never exempted for either end of a plan, because a body is

@@ -69,3 +69,8 @@ static func widest_road_px() -> float:
 ## on this one. The road is what is left between the sidewalks.
 static func seven_up_six_across(block: int, sidewalk: int) -> StreetLattice:
 	return StreetLattice.new(block, sidewalk, 6 - 2 * sidewalk, 7 - 2 * sidewalk)
+
+## **A lattice wider than the game's will be**: streets nine tiles wide up the screen and eight across it,
+## on blocks of `block` tiles with sidewalks of `sidewalk`, the road what is left between the sidewalks.
+static func nine_up_eight_across(block: int, sidewalk: int) -> StreetLattice:
+	return StreetLattice.new(block, sidewalk, 8 - 2 * sidewalk, 9 - 2 * sidewalk)

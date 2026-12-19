@@ -391,7 +391,7 @@ func is_on_home_block(tile: Vector2i) -> bool:
 ## Whole-rect rather than a flood from the doorstep: `RegionPlanner`'s own doc says a crossing
 ## alley off today's tree is walled at **both** mouths at once ("an alley has two mouths and, when
 ## it is a crossing, both are walled"), one tile deep and spanning the alley's full width the same
-## way a street door's three bodies span a carriageway (`SealPlanner.positions_across`) — so there
+## way a street door's three bodies span a carriageway (`StreetSpread.by_bands()`) — so there
 ## is no third opening and no tile of the rect is reachable from either street it borders. That
 ## makes membership in the rect itself the exact answer a reachability flood would give, without
 ## paying for one. See `docs/DECISIONS.md`, M100, "A blocked-off alley has no chalk mark".
