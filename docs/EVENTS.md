@@ -460,7 +460,7 @@ from junction box to junction box**: straight through the next box where the str
 through road (`ThroughRoads`: a stretch a car can drive into and go on from without turning round,
 worked out once a walk from the map, the day's closures and the bodies standing at dawn), otherwise
 round the corner in that box onto the crossing street, the turn that leads away from her first, a
-quarter turn the radius of the crowd's cars' near-side turn. So it never comes to a precinct's
+quarter turn on the tightest circle of ground the streets have, as the crowd's cars' near-side turn is. So it never comes to a precinct's
 paving, a closed street, a street a calm zone absorbed or the map's edge, and never turns round. A
 turn that would newly put her in front of the patrol's nose within its warning is refused like a
 step into her, and the car stands at the corner until she is off it (`references/event-cars.md`'s

@@ -685,18 +685,24 @@ starts, drives its own lane up to where the arc begins, and then follows the cur
 so its position and its heading are continuous the whole way round, and it lands on the centre line
 of the lane it was turning into rather than steering across to it afterwards.
 
+**The arc is a circle on the ground, and the screen shows its image.** The camera sees ground running
+up the screen at 0.643 of its length (`UnshortenedGround`), so a turn is drawn as a circle a little
+flattened, and a car slows on the screen as it swings up it while its wheels keep their pace.
+
 **The radius is the city's geometry rather than a dial.** An arc tangent to both lanes has one free
-parameter, and fixing it by where the arc *starts* is what makes a turn sit inside the junction it
-is taken at: a lane centre is 16px from its own kerb and the two lanes of a carriageway are 32px
-apart, so the near-side arm is a 16px radius, the far-side arm 48px, and an about-face 16px with no
-choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s) is the speed the arc is taken at — 0.42s in
-the tightest quarter turn, where the 130px/s cruise would be through it in 0.19s — and the approach
-eases toward it from the moment the car knows it is turning.
+parameter, and where the arc may lie fixes it: it begins and ends inside the junction it is taken
+at. The near-side arm takes the tightest circle the streets have, the distance of the nearer of the two
+directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 16px on roads two tiles wide. The
+far-side arm is a circle of 22px there, and an about-face is half the ground between the two
+lanes with no choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
+taken at — 0.42s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.19s —
+and the approach eases toward it from the moment the car knows it is turning.
 
 **A car's back swings to the outside of its turn**, which is why the two arms start in different
 places. Turning toward its own kerb, the tail swings into the far lane, which is road; turning away
 from it, the tail swings over the pavement of the street it is still leaving, so that arm does not
-begin until the tail is past the kerb — a body's half length into the junction.
+begin until the tail is past the kerb — a body's half length into the junction. Its nose swings out
+the same way as it straightens, so the same arm is done turning half a body short of the far kerb.
 
 **Nothing is committed to before it has been checked.** The car's whole body (52×28px, not just its front-half strike box) swept along the curve is the
 footprint, and it is validated against the pavement, closures, seals, walls, precinct paving and the
@@ -712,7 +718,8 @@ traffic in that lane keeps driving in the meantime. So the booked landing is giv
 **stopped leader**: the nearest car behind it keeps a headway to the spot exactly as it would to any
 car in front of it, and the gap is open by the time the turn arrives. Nobody ahead of the landing is
 told anything, since they are driving away from it and a leader behind a car is how a queue
-deadlocks.
+deadlocks. Nor is anybody until the turning car has its junction: the landing is inside the box, and a
+crossing car that stopped in the box behind it would be what the turning car is waiting for.
 
 **And the arrival is never moved off the end of its own arc.** A brake aims at a point and arrives
 late, so the follower that was holding back can settle a little inside the minimum gap rather than
@@ -852,10 +859,11 @@ radius of her. The crowd is steered over ground wider than the reach an event ex
 catalogue's own solidity rule exempts them; so is a body on a segment that is held anyway, and so
 is a door, because a hard seal and a gatehouse each already have an answer.
 
-**A body stands on the tiles whose middle it covers, and that is what keeps a row on the pavement
-out of the road.** Every lane in the city is travelled down its own centre line — a car sits on its
-lane centre, which is a tile centre, and a walker eight pixels either side of one — so a tile whose
-centre a body leaves clear still has a line down it to walk or drive. A delivery van pinned to the
+**A body stands on the tiles whose middle it covers, and shuts the car lanes whose line it covers or
+its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
+Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
+however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
+lane whose line a body leaves clear can still be walked or driven. A delivery van pinned to the
 kerb is a 22px body around a lane centre 16px from the kerb: it overhangs the carriageway by six
 pixels, and counting every tile it touches handed the crowd a whole 32px lane of road as taken,
 which turned every car on that street for something parked on the pavement.
