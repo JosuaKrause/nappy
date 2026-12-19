@@ -214,17 +214,6 @@ def days(parts, options):
     first.page(rows, options.out / "days.png")
 
 
-def one_doorstep(walk, step):
-    """A doorstep alone, two tiles by two, with sidewalk round it."""
-    made = Image.new("RGBA", (6 * TILE, 4 * TILE))
-    for path, (x0, y0, x1, y1) in ((walk, (0, 0, *made.size)), (step, (2 * TILE, TILE, 4 * TILE, 3 * TILE))):
-        whole = Image.open(path).convert("RGBA")
-        for x in range(x0, x1, whole.width):
-            for y in range(y0, y1, whole.height):
-                made.paste(whole, (x, y))
-    return first.larger(made, 2)
-
-
 def floors(_parts, options):
     """Alleys, squares and the other paved places."""
     rows = []
@@ -234,9 +223,8 @@ def floors(_parts, options):
         "quiet_square": "A quiet square",
         "courtyard": "A courtyard",
         "precinct": "The precinct",
-        "doorstep": "A doorstep",
     }
-    old = {"alley": "layers/alley_base", "square": "plaza", "doorstep": "stoop"}
+    old = {"alley": "layers/alley_base", "square": "plaza"}
     for name, words in names.items():
         pair = []
         for path in (options.renders / f"{name}.png", lay.ART / f"{old.get(name, name)}.png"):
@@ -245,22 +233,81 @@ def floors(_parts, options):
                 for y in range(0, made.height, whole.height):
                     made.paste(whole, (x, y))
             pair.append(first.larger(made, 2))
-        if name == "doorstep":  # there is one in the city, two tiles by two, so it is shown as one
-            walks = (options.renders / "sidewalk.png", lay.ART / "sidewalk.png")
-            pair = [
-                one_doorstep(*both)
-                for both in zip(walks, (options.renders / "doorstep.png", lay.ART / "stoop.png"), strict=True)
-            ]
         rows += [(pair[0], f"{words}, new"), (pair[1], "Today")]
     first.page([rows[k : k + 4] for k in range(0, len(rows), 4)], options.out / "floors.png")
 
 
 def home(parts, options):
-    """Her door with the doorstep before it, between her front yards, and the same place in the game of today."""
+    """Her door with her steps and gardens, the same place before they were one model, and in the game of today."""
     view = Town(parts, options.renders).view((448 - 325, -180), (650, 230))
     view.her(400, 40)
-    today = Image.open(FOLDER / "home-today.png").convert("RGBA")
-    first.page([[(view.drawn(), "New, at her door")], [(today, "Today, in the game")]], options.out / "home.png")
+    before, today = (Image.open(FOLDER / f"home-{name}.png").convert("RGBA") for name in ("before", "today"))
+    first.page(
+        [
+            [(view.drawn(), "New, at her door: one model")],
+            [(before, "Before: the steps and the two yards made apart")],
+            [(today, "Today, in the game")],
+        ],
+        options.out / "home.png",
+    )
+
+
+def her_front(_parts, options):
+    """The one render, finer than the game, and the pieces that are cut out of it."""
+    fine = Image.open(options.renders / "her_front_fine.png").convert("RGBA")
+    row = []
+    for name, words in (
+        ("her_garden_west", "West garden"),
+        ("her_steps", "Steps"),
+        ("her_garden_east", "East garden"),
+        ("her_door_shut", "Door"),
+    ):
+        piece = Image.open(options.renders / f"{name}.png").convert("RGBA")
+        made = Image.new("RGBA", (piece.width + 8, 128), "#b9b4aa")
+        made.alpha_composite(piece, (4, 128 - 4 - piece.height))
+        row.append((first.larger(made, 3), words))
+    first.page(
+        [[(fine, "The one render, four times finer than the game")], row], options.out / "her-front.png"
+    )
+
+
+def front_tries(parts, options):
+    """The two ways of the steps and the two of the garden, each in its place and as large as on the screen."""
+    made = {}
+    for end in ("", "_iron_fence", "_stone_open"):
+        others = town.Parts(options.today, options.renders, end)
+        ground = Town(others, options.renders)
+        ground.ground.her_steps = f"her_steps{end}"
+        view = ground.view((448 - 170, -112), (340, 172))
+        view.her(425, -14).her(340, 42)
+        made[end] = view.drawn()
+    first.page(
+        [
+            [(made[""], "Steps A: stone sides with posts (taken)"), (made["_iron_fence"], "Steps B: low sides, an iron rail")],
+            [(made[""], "Garden A: an iron fence (taken)"), (made["_stone_open"], "Garden B: a stone edge, clipped box")],
+        ],
+        options.out / "her-front-tries.png",
+    )
+
+
+def alleys(parts, options):
+    """The alley's mouth with the road before it, as it was and in three tries: at noon, and at dusk in the last act."""
+    names = (
+        ("alley_before", "Before: dark setts"),
+        ("alley", "A: pale cobbles (taken)"),
+        ("alley_brick", "B: old brick"),
+        ("alley_concrete", "C: concrete, a gutter"),
+    )
+    noon, evening = [], []
+    chalk = Image.open(options.today / "chalk_mark@1x.png").convert("RGBA")
+    for name, words in names:
+        view = Town(parts, options.renders, day=0.5, alley=name).view((-330, -150), (190, 250))
+        kit.stand(view.scene, chalk, view.at(-240, -112), (16, 32))
+        view.walks(-238, -62, "south", 2)
+        drawn = view.drawn()
+        noon.append((drawn, words))
+        evening.append((lit(drawn, dusk(ACTS[-1][1])), "At dusk, last act"))
+    first.page([noon, evening], options.out / "alley-tries.png")
 
 
 def street_ends(_parts, options):
@@ -356,6 +403,9 @@ PAGES = {
     "days": days,
     "floors": floors,
     "home": home,
+    "front": her_front,
+    "tries": front_tries,
+    "alleys": alleys,
     "park": park,
     "calm": calm,
     "acts": acts,

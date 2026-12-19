@@ -1,4 +1,4 @@
-"""The pieces that lie on the floors: curbs, ramps, lines, crossings, covers, drains, patches, cracks, the doorstep
+"""The pieces that lie on the floors: curbs, ramps, lines, crossings, covers, drains, patches, cracks
 and paths.
 
 `PIECES` has each by its name with the function that builds it and its size in pixels. A piece that lies along a street is
@@ -608,33 +608,6 @@ def hole(seed):
     return build
 
 
-# -------------------------------------------------------------------------------- the doorstep ---
-
-TREADS, TRODDEN, RISER = ("a8836b", "ad8970", "a37e67"), ("9c7862", "b5937b"), "4a3731"
-STEPS, RISE = 4, 4  # so many steps, and so many rows of each one's front are seen
-
-
-def doorstep():
-    """The steps up to her door, two tiles by two: four broad steps of brownstone, each with its dark front under a
-    tread that stands out a little, the lowest one's at the sidewalk."""
-    scene, chance = Ground(), random.Random(24)
-    rise, rows = RISE / C, LONG / STEPS - RISE  # a step is so high, and so many rows of its tread are seen
-    for k in range(STEPS):
-        scene.thing(0, 0)
-        front, low, high = deep(k * rows), k * rise, (k + 1) * rise
-        back = deep(LONG + 12)
-        scene.box((-12, front + 0.9, low - 1), (LONG + 12, back, high - 0.8), RISER)
-        cuts = [-12.0, *((11.0, 34.0, 55.0) if k % 2 else (22.0, 45.0)), LONG + 12.0]
-        for a, b in itertools.pairwise(cuts):
-            scene.box((a + 0.3, front, high - 0.9), (b - 0.3, back, high), chance.choice(TREADS), 0.3)
-        for _ in range(26):  # specks, and the middle of the tread trodden paler
-            x, r = chance.uniform(0, LONG), chance.uniform(k * rows + 2, (k + 1) * rows - 1)
-            wide, color = chance.uniform(0.5, 1.2), chance.choice(TRODDEN)
-            ring = blob(chance, 0, 0, wide, wide * 0.6, 7)
-            scene.add([(x + p, deep(r + q), high + 0.02) for p, q in ring], [tuple(range(7))], color)
-    return scene
-
-
 # ------------------------------------------------------------------------------------ the paths ---
 
 PATH, PATH_LIGHT, PATH_DARK, RIM = "b59b70", "cab084", "957d56", "6b5846"
@@ -807,7 +780,6 @@ for k, letter in enumerate("abcdef"):
     PIECES[f"hairline_{letter}"] = (cracked(0, k), (TILE, TILE))
     PIECES[f"cracked_{letter}"] = (cracked(1, k), (TILE, TILE))
     PIECES[f"broken_{letter}"] = (hole(k), (TILE, TILE))
-PIECES["doorstep"] = (doorstep, (LONG, LONG))
 PIECES["path_up"] = (path(True), (LONG, 4 * TILE))
 PIECES["path_across"] = (path(False), (4 * TILE, LONG))
 PIECES["clearing"] = (clearing, (6 * TILE, 6 * TILE))

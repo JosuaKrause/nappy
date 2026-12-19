@@ -6,8 +6,9 @@ Run by Blender, with no window and nothing installed beside it:
         [--only VERSION ...] [--whole FOLDER] [--samples N] [--card]
 
 A version is the steps' sides and the garden, `stone-fence` the one that is taken. For that one DIR gets `her_steps.png`,
-`her_garden_west.png`, `her_garden_east.png`, and her door shut, open, sealed and sealed open; for the others the first
-three and the shut door, with the version's name after theirs. `front.json` has each piece's ground point and the shadow
+`her_garden_west.png`, `her_garden_east.png`, her door shut, open, sealed and sealed open, and `her_front_fine.png`, the
+whole render four times finer than the game; for the others the first three and the shut door, with the version's name
+after theirs. It prints how far the pieces laid together are from the whole render they are cut from. `front.json` has each piece's ground point and the shadow
 the gardens throw on the sidewalk.
 """
 
@@ -23,7 +24,7 @@ import front  # noqa: E402
 from drawing import save  # noqa: E402
 
 TAKEN = "stone-fence"
-VERSIONS = ("stone-fence", "iron-fence", "stone-open", "iron-open")
+VERSIONS = ("stone-fence", "iron-fence", "stone-open")
 DOORS = {"shut": (False, False), "open": (True, False), "sealed": (False, True), "sealed_open": (True, True)}
 NAMES = {"steps": "her_steps", "west": "her_garden_west", "east": "her_garden_east", "door": "her_door"}
 
@@ -57,6 +58,10 @@ def main():
                 full = f"{name}_{state}{end}" if piece == "door" else f"{name}{end}"
                 save(cut.piece(piece)[0], options.out / f"{full}.png")
                 table[full] = {"foot": front.foot(piece)}
+            if version == TAKEN and state == options.doors[0]:
+                save(front.halved(cut.whole), options.out / "her_front_fine.png")
+            off, most = cut.seam()
+            print(f"the pieces laid together differ from the whole in {off} pixels, by {most} of 255 at most")
             if options.whole:
                 save(cut.whole, options.whole / f"{version}_{state}.png")
             print("made", version, state, flush=True)

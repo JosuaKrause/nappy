@@ -119,8 +119,12 @@ def steps(scene):
         rings = []
         for x in xs:
             low = top - worn(x)
-            nose = [(front + 0.9 - 0.9 * math.sin(a), low - 0.8 + 0.8 * math.cos(a)) for a in (0.0, 0.8, 1.57, 2.4, 3.14)]
-            rings.append([(middle + x, y, z) for y, z in [(back, top), (front + 3.0, low), *nose, (front + 3.0, top - 1.7)]])
+            nose = [
+                (front + 0.9 - 0.9 * math.sin(a), low - 0.8 + 0.8 * math.cos(a)) for a in (0.0, 0.8, 1.57, 2.4, 3.14)
+            ]
+            rings.append(
+                [(middle + x, y, z) for y, z in [(back, top), (front + 3.0, low), *nose, (front + 3.0, top - 1.7)]]
+            )
         n = len(rings[0])
         points = [p for ring in rings for p in ring]
         groups = {}
@@ -134,7 +138,9 @@ def steps(scene):
             scene.add(points, [f[::-1] for f in faces], tone)
         for _ in range(7 if k < STEPS - 1 else 20):  # flecks, and chips out of the nose
             x, y = chance.uniform(-half, half), chance.uniform(front + 2.5, back - 1)
-            fleck(scene, chance, middle + x, y, top - worn(x) + 0.03, chance.choice((TRODDEN[0], BROWN_DARK, TRODDEN[1])))
+            fleck(
+                scene, chance, middle + x, y, top - worn(x) + 0.03, chance.choice((TRODDEN[0], BROWN_DARK, TRODDEN[1]))
+            )
     # The landing's joint between its two flags.
     front = (STEPS - 1) * TREAD
     scene.thing(0, 0)
@@ -164,9 +170,14 @@ def sides_of_stone(scene):
             a, b = (foot - 1 + (climb - foot + 1) * share / 4 for share in (k, k + 1))
             p, q = low + rise * (a - foot + 1), low + rise * (b - foot + 1)
             scene.thing(1.2, 1.2)
-            scene.molding(x0, x1, [(a + 0.35, p), (b - 0.35, q), (b - 0.35, q + 2.4), (a + 0.35, p + 2.4)], (BROWN_LIGHT, "aa866f")[k % 2])
+            scene.molding(
+                x0,
+                x1,
+                [(a + 0.35, p), (b - 0.35, q), (b - 0.35, q + 2.4), (a + 0.35, p + 2.4)],
+                (BROWN_LIGHT, "aa866f")[k % 2],
+            )
         scene.thing(2, 2)
-        scene.box((x0 - 0.0, climb, top), (x1 + 0.0, climb + 9.0, top + 5.0), BROWN_LIGHT, 0.4)
+        scene.box((x0, climb, top), (x1, climb + 9.0, top + 5.0), BROWN_LIGHT, 0.4)
         scene.thing(2, 2)
         scene.box((x0, climb + 9.0, top), (x1, WALL - 0.2, top + 2.4), "aa866f", 0.3)
         post(scene, (x0 + x1) / 2, 5.4)
@@ -186,6 +197,11 @@ def post(scene, x, y):
     scene.ball((x, y, 26.4), (3.4, 3.4, 3.4), BROWN_LIGHT, around=22, down=14)
 
 
+def along(y, low, top, climb):
+    """How high the stone beside the steps is, so far back."""
+    return low + (top - low) * min(1.0, max(0.0, (y - 0.6) / (climb - 0.6)))
+
+
 def sides_of_iron(scene):
     """The light way: a low string of stone beside the steps, and on it an iron rail on thin bars that ends in a scroll
     round a post."""
@@ -198,14 +214,13 @@ def sides_of_iron(scene):
         scene.molding(x0 + 0.1, x1 - 0.1, [(-0.3, 0), (-0.3, low), (climb, top), (climb, 0)], BROWN[0])
         scene.box((x0 + 0.1, climb - 0.2, 0), (x1 - 0.1, WALL, top), BROWN[0])
         rail = 21.0
-        at = lambda y: low + (top - low) * min(1.0, max(0.0, (y - 0.6) / (climb - 0.6)))  # noqa: E731
         for k in range(15):
             y = 8.0 + 4.1 * k
             if y < WALL - 1:
                 scene.thing(1.5, 0)
-                scene.tube([(x, y, at(y)), (x, y, at(y) + rail)], 0.5, FENCE, 6)
+                scene.tube([(x, y, along(y, low, top, climb)), (x, y, along(y, low, top, climb) + rail)], 0.5, FENCE, 6)
         scene.thing(3, 1)
-        path = [(x, 4.0, at(4.0) + rail), (x, climb, top + rail), (x, WALL - 0.5, top + rail)]
+        path = [(x, 4.0, along(4.0, low, top, climb) + rail), (x, climb, top + rail), (x, WALL - 0.5, top + rail)]
         scene.tube(path, 1.3, FENCE_LIGHT, 10)
         scene.thing(4, 2)
         scene.turned((x, 4.4, low), [(3.4, 0), (3.4, 1.4), (2.0, 2.4), (1.6, 5.0), (2.3, 9.0), (1.4, 15.0), (1.9, 20.0),
@@ -220,7 +235,10 @@ def foot_of_the_house(scene):
     """What is under the house's floor: two rows of brownstone blocks, a low window behind bars on each side for the cellar,
     and the rain pipes' lower ends, under those of the wall."""
     chance = random.Random(3)
-    for piece, x0, x1, window, pipe in (("west", 0.0, float(WEST), 96.0, 4.0), ("east", float(EAST), float(WIDE), 236.0, 316.0)):
+    for piece, x0, x1, window, pipe in (
+        ("west", 0.0, float(WEST), 96.0, 4.0),
+        ("east", float(EAST), float(WIDE), 236.0, 316.0),
+    ):
         scene.belongs(piece)
         hole = (window - 8.5, window + 8.5, 10.0, 21.0)
         scene.box((x0, WALL + 3.0, -1), (x1, WALL + 5.0, SILL), "2c282d")
@@ -247,7 +265,9 @@ def foot_of_the_house(scene):
             x = hole[0] + 1.7 + 3.4 * k
             scene.tube([(x, WALL, hole[2]), (x, WALL, hole[3])], 0.55, IRON_LIGHT, 6)
         scene.thing(3, 1)
-        end = [(pipe, WALL - 3.0, 7.0)] if piece == "west" else [(pipe - 5.5, WALL - 7.5, 17.0), (pipe, WALL - 3.0, 21.5)]
+        end = (
+            [(pipe, WALL - 3.0, 7.0)] if piece == "west" else [(pipe - 5.5, WALL - 7.5, 17.0), (pipe, WALL - 3.0, 21.5)]
+        )
         scene.tube([*end, (pipe, WALL - 3.0, SILL + 8)], 1.7, IRON, 14)  # the eastern one ends over the rain barrel
         scene.thing(2, 1)
         scene.turned((pipe, WALL - 3.0, 23.5), [(1.7, 0), (2.4, 0.4), (2.4, 3.2), (1.8, 3.6)], IRON_LIGHT, 16)
@@ -261,7 +281,9 @@ def shrub(scene, chance, x, y, r, high, colors, leaf=2.1, z=0.0):
     for dx, dy, share in ((-0.42, 0.2, 0.72), (0.45, 0.25, 0.68), (0.0, -0.2, 0.85)):
         size = r * share
         tall = high * (0.42 + 0.10 * share)
-        clump(scene, chance, (x + dx * r, y + dy * r, z + tall * 0.9), (size, size * 0.85, tall), colors, leaf, 1.0, 0.8)
+        clump(
+            scene, chance, (x + dx * r, y + dy * r, z + tall * 0.9), (size, size * 0.85, tall), colors, leaf, 1.0, 0.8
+        )
 
 
 def boxwood(scene, chance, x, y, r):
@@ -278,7 +300,9 @@ def hydrangea(scene, chance, x, y, r, high, colors):
         z, size = high * (0.98 - 0.42 * share**2), chance.uniform(2.0, 2.7)
         color = chance.choice(colors)
         scene.thing(1.5, 0.8)
-        scene.ball((x + dx, y + dy - 1.0, z), (size, size, size * 0.85), blend(color, "4c4a58", 0.28), around=12, down=8)
+        scene.ball(
+            (x + dx, y + dy - 1.0, z), (size, size, size * 0.85), blend(color, "4c4a58", 0.28), around=12, down=8
+        )
         groups = {}
         for _ in range(20):
             b, up_to = chance.uniform(0, TAU), chance.uniform(-0.1, 1.0)
@@ -286,7 +310,9 @@ def hydrangea(scene, chance, x, y, r, high, colors):
             tone = blend(color, "ffffff", 0.22) if up_to > 0.55 else color
             points, faces = groups.setdefault(tone, ([], []))
             first = len(points)
-            points += tuft(chance, (x + dx + out[0] * size, y + dy - 1 + out[1] * size, z + out[2] * size * 0.85), out, 0.8)
+            points += tuft(
+                chance, (x + dx + out[0] * size, y + dy - 1 + out[1] * size, z + out[2] * size * 0.85), out, 0.8
+            )
             faces += [(first + i, first + (i + 1) % 4, first + 4) for i in range(4)]
         for tone, (points, faces) in groups.items():
             scene.add(points, faces, tone)
@@ -308,7 +334,9 @@ def flowers(scene, chance, x0, x1, y0, y1, count, colors, high=(4.0, 7.5)):
 
 def beside(spots, free=lambda _x, _y: True):
     """Keeps the stones of a path free of ivy."""
-    return lambda x, y: free(x, y) and all(((x - a) / (p * 0.5)) ** 2 + ((y - b) / (q * 0.5)) ** 2 > 1.0 for a, b, p, q, _t in spots)
+    return lambda x, y: (
+        free(x, y) and all(((x - a) / (p * 0.5)) ** 2 + ((y - b) / (q * 0.5)) ** 2 > 1.0 for a, b, p, q, _t in spots)
+    )
 
 
 def ground_cover(scene, chance, x0, x1, y0, y1, free=lambda _x, _y: True, thick=0.55):
@@ -322,7 +350,9 @@ def ground_cover(scene, chance, x0, x1, y0, y1, free=lambda _x, _y: True, thick=
         tone = IVY[1 if lift < 1.0 else 2 if lift < 2.1 else 3]
         points, faces = groups.setdefault(tone, ([], []))
         first = len(points)
-        points += tuft(chance, (x, y, lift), (chance.uniform(-0.4, 0.4), chance.uniform(-0.6, 0.2), 1.0), chance.uniform(1.4, 2.1))
+        points += tuft(
+            chance, (x, y, lift), (chance.uniform(-0.4, 0.4), chance.uniform(-0.6, 0.2), 1.0), chance.uniform(1.4, 2.1)
+        )
         faces += [(first + i, first + (i + 1) % 4, first + 4) for i in range(4)]
     scene.thing(0, 0)
     for tone, (points, faces) in groups.items():
@@ -473,7 +503,9 @@ def bench(scene, x, y, long=15.0):
     """A small bench of wood on iron feet, its back to the house."""
     for a in (-long + 2, long - 2):
         scene.thing(2, 1)
-        scene.tube([(x + a, y - 4.5, 0), (x + a, y - 4.5, 10.0), (x + a, y + 4.0, 10.6), (x + a, y + 5.8, 20)], 0.7, IRON, 8)
+        scene.tube(
+            [(x + a, y - 4.5, 0), (x + a, y - 4.5, 10.0), (x + a, y + 4.0, 10.6), (x + a, y + 5.8, 20)], 0.7, IRON, 8
+        )
         scene.tube([(x + a, y + 4.0, 0), (x + a, y + 4.0, 10.6)], 0.7, IRON, 8)
     for k in range(4):
         scene.thing(2, 1)
@@ -493,7 +525,9 @@ def cellar_hatch(scene, x, wide=13.0):
     slope = (high - low) / (far - near + 2)
     for side in (-1, 1):
         for k in range(3):
-            a, b = sorted((x + side * (0.3 + k * (wide - 0.3) / 3), x + side * (0.3 + (k + 1) * (wide - 0.3) / 3 - 0.25)))
+            a, b = sorted(
+                (x + side * (0.3 + k * (wide - 0.3) / 3), x + side * (0.3 + (k + 1) * (wide - 0.3) / 3 - 0.25))
+            )
             p, q = near, far - 1.5
             at = lambda y: low + (y - near + 2) * slope  # noqa: E731
             scene.thing(2, 1)
@@ -542,7 +576,11 @@ def pot(scene, chance, x, y, r, high, colors, grown=BOX, z=0.0):
         for _ in range(9):
             a, up_to = chance.uniform(0, TAU), chance.uniform(0.3, 1.0)
             flat = math.sqrt(1 - up_to**2)
-            at = (x + r * 1.2 * flat * math.cos(a), y + r * 1.1 * flat * math.sin(a), z + high + r * 0.5 + r * 0.95 * up_to)
+            at = (
+                x + r * 1.2 * flat * math.cos(a),
+                y + r * 1.1 * flat * math.sin(a),
+                z + high + r * 0.5 + r * 0.95 * up_to,
+            )
             scene.ball(at, (1.0, 1.0, 0.8), chance.choice(colors), around=8, down=5)
 
 
@@ -599,7 +637,13 @@ def open_garden(scene):
     chance, (x0, x1) = random.Random(61), GARDEN[0]
     scene.belongs("west")
     earth(scene, chance, x0, x1 + 1)
-    spots = ((111, 45, 12, 10, 0.0), (97, 43, 13, 10, 0.2), (83, 40, 13, 10, -0.1), (69, 41, 13, 10, 0.1), (55, 44, 14, 10, 0.0))
+    spots = (
+        (111, 45, 12, 10, 0.0),
+        (97, 43, 13, 10, 0.2),
+        (83, 40, 13, 10, -0.1),
+        (69, 41, 13, 10, 0.1),
+        (55, 44, 14, 10, 0.0),
+    )
     path(scene, chance, spots)
     ground_cover(scene, chance, x0 + 4, x1 - 1, 9, WALL - 3, beside(spots))
     bench(scene, 48, WALL - 8)
@@ -712,7 +756,9 @@ class Cut:
         lines = outlines(things, far, scene.lines)
         names = np.array([scene.of.get(n, "walk") for n in range(len(scene.lines))])
         near, owner = far.copy(), things.copy()
-        for dy, dx in itertools.product((-3, 0, 3), repeat=2):  # a line belongs to the nearer of the two things it parts
+        for dy, dx in itertools.product(
+            (-3, 0, 3), repeat=2
+        ):  # a line belongs to the nearer of the two things it parts
             other = shifted(far, dy, dx, 9000.0)
             closer = lines & (other < near - 0.4)
             near, owner = np.where(closer, other, near), np.where(closer, shifted(things, dy, dx, 0), owner)
@@ -752,12 +798,38 @@ class Cut:
         fine[..., 3] = np.where(mine, 1.0, np.where(shade, 1.0 - share, 0.0))
         return fine
 
+    def seam(self):
+        """Lays the pieces over the bare wall in the game's order, at the game's size, and counts the pixels that are then
+        not the ones of the whole render: how many are off by more than a tenth of all light, and the largest by how much.
+        The seam between wall and ground is the house's, and is left out."""
+        whole = smaller(self.whole)
+        high, wide = whole.shape[:2]
+        laid = np.zeros((high, wide, 4))
+        laid[..., :3], laid[..., 3] = rgb(PLAIN) * OPEN_WALL, 1.0
+        for name in ("steps", "door", "west", "east"):
+            west, low, (across_, up_to) = PIECES[name]
+            x, y = west - CANVAS[0], high + CANVAS[1] - low - up_to
+            piece, under = self.piece(name)[0], laid[y : y + up_to, x : x + across_]
+            alpha = piece[..., 3:]
+            under[..., :3] = piece[..., :3] * alpha + under[..., :3] * (1.0 - alpha)
+        x, y = -CANVAS[0] + 1, high + CANVAS[1]
+        here = slice(y - ROWS - 80, y), slice(x, x + WIDE - 2)
+        off = np.abs(laid[here][..., :3] - whole[here][..., :3]).max(axis=2)
+        off[79:82] = 0.0
+        return int((off > 0.1).sum()), round(float(off.max()) * 255)
+
     def piece(self, name):
         """One piece at the game's size and eight times finer."""
         west, foot, (wide, high) = PIECES[name]
         x, y = (west - CANVAS[0]) * FINE, (CANVAS[2][1] + CANVAS[1] - foot - high) * FINE
         fine = self.made[name][y : y + high * FINE, x : x + wide * FINE]
         return smaller(fine), fine
+
+
+def halved(fine):
+    """A fine picture at half its size."""
+    high, wide = (n // 2 for n in fine.shape[:2])
+    return fine[: 2 * high, : 2 * wide].reshape(high, 2, wide, 2, 4).mean(axis=(1, 3))
 
 
 def foot(name):

@@ -251,7 +251,7 @@ class View:
 
     def put(self, name, x, y, before=0.0):
         """A thing of the streets or parks. `before` moves its place in the order alone."""
-        one, (a, b) = self.things.table[name], self.at(x, y)
+        one = self.things.table[name]
         wide, high = self.things.picture(name).size
         tree = name.startswith("street_") and "lamp" not in name  # whose crown hides what is behind it
         self.clear(name, *((x - wide / 2, y - high, x + wide / 2, y) if tree else (x - 6, y - 4, x + 6, y)))
@@ -422,7 +422,7 @@ class Town:
     def furnish(self, view):
         """What stands on the sidewalks. Its places are picked by hand; no rule of the city has them yet."""
         north, south, east, west = 57, 184, 224, 64  # the sidewalks' tiles by the road
-        view.tree("street_acacia", 560, north).tree("street_birch", -150, south).tree("street_linden", 362, south)
+        view.tree("street_acacia", 590, north).tree("street_birch", -150, south).tree("street_linden", 362, south)
         view.tree("street_acacia", east, -226).tree("street_birch", west, 352)
         view.put("street_lamp_south", -264, 64).put("street_lamp_north", -62, 177).put("street_lamp_north", 560, 177)
         view.put("street_lamp_west", 217, -90).put("street_lamp_east", 71, 486)
@@ -438,7 +438,7 @@ class Town:
         view.tree("street_birch", -130, NORTH - 56).tree("street_linden", 500, NORTH - 56)
         view.tree("street_linden", -104, FOOT + 57).tree("street_acacia", 372, FOOT + 57)
         view.tree("street_acacia", WEST - 64, -170).tree("street_linden", WEST - 64, 400)
-        view.tree("street_linden", 672, -230).tree("street_birch", 672, 518)
+        view.tree("street_linden", 672, -230).tree("street_birch", 672, 548)
         view.put("street_lamp_south", -230, FOOT + 64).put("street_lamp_north", 330, NORTH - 63)
         view.put("street_lamp_west", WEST - 71, -34).put("street_lamp_east", 679, -110)
         if self.main:

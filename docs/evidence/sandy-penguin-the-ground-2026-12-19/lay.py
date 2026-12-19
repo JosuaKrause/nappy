@@ -101,7 +101,7 @@ far the city has come down, from 0 to 1. `alley` is what an alley is paved with.
     UP, ACROSS = Band(UP, BLOCK), Band(ACROSS, BLOCK)
 
     def __init__(self, pieces, main=(), route=(), lots=None, parks=(), stops=True, sparse=True, day=None, ends=(), alley="alley"):
-        self.alley = alley
+        self.alley, self.her_steps = alley, "her_steps"
         self.folder, self.main, self.route = pieces, set(main), set(route)
         self.lots, self.stops, self.sparse, self.day, self.parks = lots or {}, stops, sparse, day, set(parks)
         self.ends = {(a, b): side for a, b, side in ends}
@@ -170,7 +170,7 @@ far the city has come down, from 0 to 1. `alley` is what an alley is paved with.
                 for floor, column, row, _wide, _high in self.lots.get((a, b), ()):
                     if floor == "her_steps":
                         x, y = self.corner(a, b)
-                        put(self.picture(floor), x + column * TILE, y + row * TILE)
+                        put(self.picture(self.her_steps), x + column * TILE, y + row * TILE)
         return made
 
     def paving(self, floor, at, size):
