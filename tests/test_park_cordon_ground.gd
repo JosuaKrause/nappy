@@ -106,5 +106,10 @@ func _test_the_dawn_and_what_was_made_over_since_are_the_sweep_over_all_of_it(t:
 			"made over for the ground a unit drawn since shut, it is the sweep over all of it")
 	t.check(not map.reaches(ground.outside(park, drawn), Vector2i(3, 4)),
 			"the tile a unit's body stands on is not reached")
+	var turned := drawn.duplicate()
+	turned.erase(Vector2i(3, 4))
+	turned[Vector2i(14, 7)] = true
+	t.check(ground.outside(park, turned) == swept.call(turned),
+			"a tile open again beside a tile shut since is the sweep over what is shut now, not the held field made over")
 	t.check(ground.outside(park, dawn) == swept.call(dawn),
 			"and a body that left gives its ground back: the sweep over what is shut now")
