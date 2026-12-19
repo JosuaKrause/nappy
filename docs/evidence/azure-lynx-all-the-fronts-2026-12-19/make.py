@@ -244,6 +244,8 @@ def main():
     table |= {name: {"foot": list(graffiti.place(which)[1]), "over": 0} for name, (_w, which, _p) in SIGNS.items()}
     # The cooling machine's first model, whose render is kept and which nothing here makes.
     table["window_dark_cooler_first"] = table["window_dark_cooler"]
+    # Nor that machine's bars with no bar at the seam between the box and the flat grille.
+    table["window_dark_cooler_bars_loose"] = table["window_dark_cooler_bars"]
     (options.out / "parts.json").write_text(json.dumps(table, indent=1) + "\n")
 
 

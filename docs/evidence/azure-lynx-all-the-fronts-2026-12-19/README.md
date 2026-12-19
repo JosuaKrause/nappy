@@ -122,6 +122,7 @@ flames.
 | `doors.png`, `doors-large.png` | The house doors, the workshop's, the burnt one, and hers in its four states |
 | `windows.png`, `windows-large.png` | The windows of upper floors, the same behind the bars of a ground floor, tall ones, burnt ones and the neighbor's |
 | `window-machine.png` | The cooling machine in a window: the first model, the one that stands, and that one behind a ground floor's bars, as large as on the screen and three times as large |
+| `cage-seam.png` | The box of bars round that machine without a bar where it meets the flat grille, and with it |
 | `escape-portico-yards.png`, `escape-portico-yards-large.png` | A fire escape on its house, the portico, her two front yards |
 
 - **House doors:** the first one's model in three colors, none of them the brown red of hers. **The workshop's:** a steel leaf with a bar to push and a small pane with wire in
@@ -136,7 +137,9 @@ flames.
   hardly any. For this the sun of these windows stands to the east, where that of every other part stands straight ahead. With flowers the
   bars stand straight behind the box. Upper floors, tall windows, shop windows and doors have none.
 - **Round a cooling machine the bars are a box** (inbox #2426 in woolly-hedgehog) that stands 40 cm out of the wall: a front, a top, a floor and two
-  sides, with the flat grille over it. One sees the front, a step lighter, the top, a step darker, and the box's shade on the wall, which is
+  sides, with the flat grille over it. **At the seam lies a round bar** (inbox #2437), as wide as the box and as thick and of the same iron
+  as the grille's bars: they end in it, and the box's top hangs from it. Without it they ended in the air before a thin dark bar at the wall.
+  One sees the front, a step lighter, the top, a step darker, and the box's shade on the wall, which is
   what tells its depth. Its corners are two pixels wide like every other bar; the bars between them are one, for the machine to be seen, and so
   one even color each. `docs/reference/` has no photograph of one; its fire escape and its brick fronts show machines without a cage, and one
   front bars that lie flat.
@@ -218,8 +221,7 @@ about nine sheets and half a sign on two blocks. Today's two blocks in `late-str
 and 2 signs. The two new blocks have the same 2 signs and 6 sheets, nearly all that fit, two of
 them on an open shop's window. `today_street.gd` counts them.
 
-**What looks weak:** through the box of bars the machine's slats and its small panel are harder to make out than without it, and the bars of
-the box's top run together with those of the flat grille over it.
+**What looks weak:** through the box of bars the machine's slats and its small panel are harder to make out than without it.
 With a sign in it, a wall between two windows is full, and a row of them is busy. The purple pair is dark on the brown
 wall, and the eye in orange under a torn sheet is hard to read; both are so today.
 
@@ -239,7 +241,8 @@ The neighbor's boarded up window is in neither street: it belongs over her own d
 
 Made on the branch of pull request #2399 (`refs/pull/2399/head`), from main at d586c93e78726caffbbcc49373672cbf30deb0d9; the bars, the cooling
 machine, the signs and the late street on the branch of pull request #2424 (`refs/pull/2424/head`), from main at
-772757e4b64520b063c752d073571b05c7c6bf68. With Blender 5.2.5 LTS, with no window. From the root of the repository:
+772757e4b64520b063c752d073571b05c7c6bf68; the bar at the seam on a branch from main at dd6fd7e2e67f80d94262a1d4ec363d4a04306c13.
+With Blender 5.2.5 LTS, with no window. From the root of the repository:
 
 ```bash
 here=docs/evidence/azure-lynx-all-the-fronts-2026-12-19
@@ -271,8 +274,11 @@ rm tests/test_zz_today_street.gd*
 `make.py --only NAME ...` renders some parts alone. The shops were rendered on the
 processor with `--samples 96`; the rest with 24, on the processor (the doors but the black one, and the windows without bars but `window_burnt_top`) or with `--card` on an
 NVIDIA card through CUDA. Three parts rendered both ways differ by 1 in 255 at most at the game's size. The 13
-windows with bars and the 20 signs were rendered twice with `--card`, and the files are the same; so are all sheets, drawn twice. `window_dark_cooler_first.png` is
+windows with bars and the 20 signs were rendered twice with `--card`, and the files are the same, but that `window_dark_flowers_bars` comes out in one of two
+that differ by 1 in 255 in one pixel; so are all sheets, drawn twice. `window_dark_cooler_first.png` is
 the machine's first model, kept for `window-machine.png`; the scripts at 03a99bcf5be5d49051a1a698aa59f75fcd37010e make it.
+`window_dark_cooler_bars_loose.png` is the box of bars without the bar at the seam, kept for `cage-seam.png`; the scripts at
+dd6fd7e2e67f80d94262a1d4ec363d4a04306c13 make it. The one with the bar was rendered three times with `--card`, the same file each time.
 
 - `make.py` is the list of the parts and how each is cut out of its wall; `kit.py` has the wall, the cutting and the shapes the fronts share.
 - `shops.py` has the kinds of shop, `shut.py` their shutters, boards and fire, `houses.py` the doors, windows and the rest of a house.

@@ -133,7 +133,8 @@ Today the game blackens the roof of a burnt house and leaves what stands on it a
 
 Made on the branch of pull request #2408 (`refs/pull/2408/head`), from main at 7d22f1bd896b13b290c66024de5a4f43a5fe1441, with Blender
 5.2.5 LTS, with no window. The pages with house fronts on them are drawn with the fronts of pull request #2424
-(`refs/pull/2424/head`), whose ground floor windows all have bars. From the root of the repository:
+(`refs/pull/2424/head`), whose ground floor windows all have bars; `low-roofs.png` has the bars round its
+cooling machine as they are after inbox #2437. From the root of the repository:
 
 ```bash
 here=docs/evidence/quiet-gecko-roofs-and-water-tower-2026-12-19
