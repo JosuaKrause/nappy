@@ -464,14 +464,12 @@ from the far sidewalk of a street running across.
 
 ## 11. For the player
 
-One question goes to the player: the reading the entry gentle-plover already told them, still
-unanswered, of whether their rule that parked vehicles stand along their street (inbox #2332 in
-pebbly-otter) covers the truck that backs into a building. Option 1 carries today's stance over to
-real size (nose at the curb, the rest inside the building's front, as today's picture already
-stands it), and the entry gentle-plover, now built, left the truck as it is, open to the player's
-overturn, so building option 1
-meanwhile reinterprets nothing; the question goes up because at real size that stance costs more
-than it does today, as its Context says. The horn on the wide roads and the drawings at 1.9 go on
+One question went to the player and is answered: the truck that backs into a building stands
+across, so their rule that parked vehicles stand along their street (inbox #2332 in pebbly-otter) does
+not cover it (inbox #2395 in jolly-otter). It was the reading the entry gentle-plover told them and built.
+Option 1 carries today's stance over to real size (nose at the curb, the rest inside the
+building's front, as today's picture already stands it); it was asked because at real size that
+stance costs more than it does today, as its Context says. The horn on the wide roads and the drawings at 1.9 go on
 the pick and are told below, and so does a parked vehicle beside a junction, which keeps today's
 placement (4.2).
 
@@ -482,8 +480,7 @@ placement (4.2).
   - **The truck** stands across the sidewalk with its back to a house wall and ends the day of
     anybody who touches it.
   - **Your rule** that parked vehicles stand along their street (inbox #2332 in pebbly-otter) was
-    read as not covering it, and it stays as it is until you say (the entry gentle-plover, built); that
-    reading is still unanswered.
+    read as not covering it (the entry gentle-plover, built).
   - **Your word on this truck**: "the backing out lorry does not connect to the building making it
     hard to visually read", finding 15 of the playtest (PLAYTEST-07), which is why it stands with
     its back in the wall.
@@ -509,8 +506,9 @@ placement (4.2).
     left as it is until you say, and it keeps your words that placement and what is blocked stay the same
     (inbox #2336 in amber-lemur); what it changes is the picture and how early touching it ends
     the day, which you judge in play.
-  - **You:** 
-  - **Me:** 
+  - **You:** "obviously the truck that goes into the building is perpendicular to the street"
+    (inbox #2395 in jolly-otter).
+  - **Me:** it stands across the sidewalk, so option 4 is out; option 1, the pick, is built.
 
 **Told, not asked:**
 
@@ -538,12 +536,12 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
 - which lane a standing body shuts: the lane whose line it covers or whose band its middle stands
   in (3.4);
 - whose road the horn's time is for: the road she stands on (3.6);
-- the truck backing in: one pick, option 1, and the choice is the player's (section 11);
+- the truck backing in: option 1, across the sidewalk as the player says (section 11);
 - a parked vehicle's field: it keeps its point shape and radii and sits at the vehicle's middle
   (4.2);
 - the widths of the three vehicles with no study measure: by the tire box, the backing truck 49.4,
   the other two at their installs (4.1);
-- the questions for the player: one.
+- the questions for the player: one, answered.
 
 ## 13. Not measured
 

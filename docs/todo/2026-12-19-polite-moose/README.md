@@ -1,0 +1,16 @@
+priority: now
+
+# polite-moose — Windows on the ground floor, and posters between them · filed 2026-12-19
+
+**The player's words** (the playtest file is `docs/playtests/2026-12-19-jolly-otter.md`). Direct quote: "Previously we left the ground floor empty to leave space for posters. I think we can just place posters between windows now or maybe on windows? Not sure. But I think we don’t need to keep the ground floor empty anymore. The example looked good." (inbox #2388 in jolly-otter).
+
+**Read as:** the ground floor of a front has windows as its other floors have, and the resistance's posters and the other papers hang on the wall between them, or on a window. Which of the two is open. (The assistant's reading, not the player's words.)
+
+**Context.** Today a front of more than one floor shows no window on the ground floor in a column she can stand in front of: it is shops or blank wall, and `Building.blank_ground_floor_cells()` names the cells a poster can go on (`docs/CITY.md`, "A front is district and block purpose"). Her own building is the exception. A poster is something she walks up to, so it hangs where she can stand. The fronts are modelled anew for the bigger city by the entry azure-lynx (the shop fronts and house fronts modelled in full), whose first pictures are the example the player speaks of; the grid their windows and doors stand on is the plan's of sandy-penguin (`docs/todo/2026-12-14-sandy-penguin/plan.md`, section 3.8), and the rule of the blank ground floor is the game's own, named above.
+
+**Items.**
+1. [windows-on-the-ground-floor-with-posters-between-them.md](windows-on-the-ground-floor-with-posters-between-them.md).
+
+**The band `now`** is the filer's proposal: the fronts are being modelled, and this decides what stands on their ground floor.
+
+**Proposed, not asked for:** that both places are shown side by side on the page #2231, posters between the windows and posters on a window, and the player picks by looking; that until then the build takes the wall between the windows, since paper on a lit pane hides what the modelled room shows; and that a poster's size and how near she must stand do not change.
