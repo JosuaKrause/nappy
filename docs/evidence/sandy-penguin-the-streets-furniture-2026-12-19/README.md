@@ -219,7 +219,7 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 
 ## Make them again
 
-The trees, the pages that show them and `sizes.py` were made at 450bd4317e5a73b337361af61d6dc9aa6aed7c2d of `refs/pull/PULL/head`, the rest at
+The trees, the pages that show them and `sizes.py` were made at 450bd4317e5a73b337361af61d6dc9aa6aed7c2d of `refs/pull/2453/head`, the rest at
 32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, all with Blender 5.2.5 LTS, with no window. What was made at the first of the two was made twice and came
 out the same. The streets and the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f.
 
