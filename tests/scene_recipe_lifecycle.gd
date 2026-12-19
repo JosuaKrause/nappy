@@ -1,11 +1,8 @@
 extends RefCounted
-## **The lifecycle behind `test_scene_recipe_lifecycle_trailers.gd`, `_tasks.gd` and `_scenes.gd`;
-## not a suite itself.** Boots the actual Main scene, in this process, on real frames
-## (`tests/booted_main.gd`): free input, bounded travel and escape retry must work through the same
-## world and signals as interactive play. Each suite runs the recipes whose file name begins with
-## its prefix (`PREFIX_TRAILER`, `PREFIX_TASK`) or, for the scenes suite, all the others
-## (`PREFIX_OTHER`), so no suite runs two minutes serial; the later-day boot of the power station
-## hall belongs to the scenes suite.
+## **The lifecycle behind `test_scene_recipe_lifecycle.gd`; not a suite itself.** Boots the actual
+## Main scene, in this process, on real frames (`tests/booted_main.gd`): free input, bounded travel
+## and escape retry must work through the same world and signals as interactive play, for every
+## recipe under `scene-recipes/` and, once more, for the power station hall on a later day.
 ##
 ## **What a recipe is checked for.** Booted scripted, then booted free, it starts from the same
 ## actors, day and seed (the manifest the runtime writes at `begin()`, `RecipeManifest`); booted free it starts
@@ -27,10 +24,6 @@ extends RefCounted
 
 const Boot := preload("res://tests/booted_main.gd")
 
-const PREFIX_TRAILER := "trailer-"
-const PREFIX_TASK := "task-"
-const PREFIX_OTHER := ""
-
 ## How long a walk towards a point may take before it is called blocked, how long a scene is walked
 ## towards the void's edge, and how long real input is held to move her, in seconds of game time.
 const WALK_SECONDS := 4.0
@@ -44,17 +37,11 @@ const WALK_SCALE := 2.0
 ## that the game ended, not with what status).
 var _quits: Array[int] = []
 
-## Whether `filename` belongs to the part named by `prefix`.
-static func belongs(filename: String, prefix: String) -> bool:
-	if prefix == PREFIX_OTHER:
-		return not filename.begins_with(PREFIX_TRAILER) and not filename.begins_with(PREFIX_TASK)
-	return filename.begins_with(prefix)
-
-func lifecycle(t: TestRunner, prefix: String) -> void:
+func lifecycle(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	var tested := 0
 	for filename in DirAccess.get_files_at("res://scene-recipes"):
-		if not filename.ends_with(".json") or not belongs(filename, prefix):
+		if not filename.ends_with(".json"):
 			continue
 		var path := "res://scene-recipes/" + filename
 		var scripted := await _scripted_boot(t, path, filename)
@@ -65,8 +52,6 @@ func lifecycle(t: TestRunner, prefix: String) -> void:
 	t.check(tested > 0, "lifecycle discovery exercises saved recipes")
 	RecipeManifest.remove(_manifest_path("scripted"))
 	RecipeManifest.remove(_manifest_path("free"))
-	if prefix != PREFIX_OTHER:
-		return
 	var stem := "user://scene_recipe_lifecycle_%d" % OS.get_process_id()
 	var later_day_path := stem + "_later_power-station-hall.json"
 	var later_day: Dictionary = SceneRecipe.load_file("res://scene-recipes/power-station-hall.json", Lattices.game()).data
