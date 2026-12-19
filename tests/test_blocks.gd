@@ -38,6 +38,9 @@ func run(t: TestRunner) -> void:
 	_test_trees_line_only_the_streets_a_run_may_take(t)
 	_test_pits_keep_their_spacing_across_a_whole_run(t)
 	_test_the_spacing_is_the_runs_own_on_streets_of_two_widths(t)
+	_test_a_pit_is_on_its_streets_inner_sidewalk_on_streets_of_two_widths(t)
+	_test_a_run_stays_off_a_precinct_on_streets_of_two_widths(t)
+	_test_two_runs_on_one_line_keep_their_gap_on_streets_of_two_widths(t)
 	_test_a_pit_is_never_on_a_junction_or_a_mouth(t)
 	await _test_street_tree_beds_are_ground_decals(t)
 	await _test_unstreamed_decals_draw_every_bed(t)
@@ -580,6 +583,67 @@ func _test_the_spacing_is_the_runs_own_on_streets_of_two_widths(t: TestRunner) -
 	t.check(nearest[true] == 960.0, "two pits of a run across the screen are 960px apart or more, nearest %.0f"
 			% nearest[true])
 	t.check(nearest[false] == 896.0, "and of one down it 896, nearest %.0f" % nearest[false])
+
+## **A pit is on the sidewalk tile against the curb, in mid-block**, with streets seven tiles wide up the screen and
+## six across it: on tiles 1 and 5 of a street up, which starts every 15 tiles, and on rows 1 and 4 of one across,
+## which starts every 14; and between them along the street, a tile or more from either street mouth.
+func _test_a_pit_is_on_its_streets_inner_sidewalk_on_streets_of_two_widths(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var sides := {true: {}, false: {}}
+	var astray: Array[Vector2i] = []
+	for i in 6:
+		for tree in StreetTrees.planted(_drawn_city(GameEnums.BlockPurpose.RESIDENTIAL, lattice, 4242 + i)):
+			var key := tree.segment_key
+			var up := key.z == 1
+			var at := tree.tile - Vector2i(15 * key.x, 14 * key.y)
+			sides[up][at.x if up else at.y] = true
+			# A street up passes a street of six before its block, one across a street of seven.
+			var along := at.y - 6 if up else at.x - 7
+			if along < 1 or along > 6 or tree.position != (Vector2(tree.tile) + Vector2(0.5, 0.5)) * 32.0:
+				astray.append(tree.tile)
+	for up: bool in [true, false]:
+		var found: Array = (sides[up] as Dictionary).keys()
+		found.sort()
+		t.check(found == ([1, 5] if up else [1, 4]), "the pits of a street %s stand on tiles %s of it"
+				% ["up" if up else "across", found])
+	t.check(astray.is_empty(), "and in mid-block: %s" % [astray])
+
+## **A street is asked what it is in its own block**: with a precinct on the sixth and seventh blocks of the only
+## street line left, runs are laid on the six blocks above it and the three below, and on none of it.
+func _test_a_run_stays_off_a_precinct_on_streets_of_two_widths(t: TestRunner) -> void:
+	var lined := {}
+	for i in 12:
+		var map := _drawn_city(GameEnums.BlockPurpose.RESIDENTIAL, Lattices.seven_up_six_across(8, 2), 4242 + i)
+		map.add_precinct(Vector4i(1, 3, 6, 7))
+		for segment in map.street_network().segments():
+			if segment.key().z != 1 or segment.key().x != 3:
+				map.mark_street_absent(segment.key())
+		for key: Vector3i in _run_streets(StreetTrees.runs(map)):
+			lined[key.y] = true
+	var blocks: Array = lined.keys()
+	blocks.sort()
+	t.check(blocks == [0, 1, 2, 3, 4, 5, 8, 9, 10], "the blocks lined beside the precinct are %s" % [blocks])
+
+## **Two runs on one street line keep two lot-lengths between their nearest pits**, whole blocks of it: three blocks
+## from one run's last to the next one's first where a lot-length is a block and the street that crosses there. With
+## streets twelve tiles wide up the screen and six across it the lot-lengths are twenty tiles and fourteen, and a
+## run that took the other's would keep four blocks or two.
+func _test_two_runs_on_one_line_keep_their_gap_on_streets_of_two_widths(t: TestRunner) -> void:
+	var lattice := StreetLattice.new(8, 2, 2, 8)
+	for axis: int in [0, 1]:
+		var nearest := 100
+		for i in 24:
+			var map := _drawn_city(GameEnums.BlockPurpose.RESIDENTIAL, lattice, 4242 + i)
+			for segment in map.street_network().segments():
+				if segment.key().z != axis or (segment.key().y if axis == 0 else segment.key().x) != 4:
+					map.mark_street_absent(segment.key())
+			var runs := StreetTrees.runs(map)
+			for run in runs:
+				for other in runs:
+					if other.first > run.first:
+						nearest = mini(nearest, other.first - (run.first + run.length - 1))
+		t.check(nearest == 3, "two runs %s the screen are three blocks apart or more, nearest %d"
+				% ["across" if axis == 0 else "up", nearest])
 
 ## The mouth margin is what keeps a pit off a crossing and off a checkpoint's own doorway, and it
 ## has to keep holding inside a run — a run's junctions are the places two of its streets meet, so

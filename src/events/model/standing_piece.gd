@@ -32,3 +32,7 @@ func axis() -> Vector2:
 ## is the rule), the tile its own middle stands on first.
 func tiles() -> Array[Vector2i]:
 	return _shape.tiles_under(_center, _axis)
+
+## Adds the lanes of the road the piece shuts to the cars to `shut` (`ShutLanes.shut_by()`).
+func shut_lanes(shut: ShutLanes) -> void:
+	shut.shut_by(_shape, _center, _axis)

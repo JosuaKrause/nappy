@@ -112,6 +112,10 @@ src/
 	                      everything that asks is handed it (StreetLattice)
 	street_section.gd     the cut across one street, one per direction: its width, its road, its lanes,
 	                      where each one starts (StreetSection)
+	street_lane.gd        one lane of a street: its line, its band, road or sidewalk, its curb's side,
+	                      and whether it is the inner sidewalk lane (StreetLane)
+	shut_lanes.gd         the lanes of the road a standing body shuts to the cars: the ones whose line
+	                      it covers and the one its own middle is in (ShutLanes)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
@@ -698,7 +702,8 @@ src/
 	                      his way and the ground he covered come to, and the long shadow of it
 	world_layers.gd       the node one world draws each of its layers in
 	mover.gd              who is asking whether ground can be walked: the layers that stop it
-	                      (the ground, the posts, the day's closures, soft seals and bodies) and
+	                      (the ground, the posts, the day's closures, soft seals, bodies and the lanes
+	                      the bodies shut to the cars) and
 	                      how wide it is
 	blocked_layer.gd      one map's record of what stands on its ground today, read through a
 	                      mover (`WorldMap.passable()`, `WorldMap.clear_line()`)
@@ -880,6 +885,7 @@ src/
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
+  unshortened_ground.gd   the ground before the camera shortens it up the screen, where a car's turn is a circle
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
 art/                      the authoring pictures, behind a .gdignore: the engine imports none
                           of them, keeps no .import sidecar beside them and exports nothing

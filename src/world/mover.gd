@@ -8,7 +8,8 @@ extends RefCounted
 ## **The layers are the solids of the world, in the order they are laid down.** The ground itself
 ## (a building, the void round an authored stretch, off the map), a precinct's posts, today's
 ## closures (the fenced park's ground included), the tiles a soft seal shuts to walkers, and the
-## tiles under a stationary solid body. A mover names the ones that stop it: a figure on foot is
+## tiles under a stationary solid body, with the lanes of the road it shuts beside them, since a lane is
+## as wide as its street makes it and a tile is not. A mover names the ones that stop it: a figure on foot is
 ## stopped by all five, a car by all but the soft seals, which take only the pavement, and a
 ## plan of the city as built by the first two alone.
 ##
@@ -28,10 +29,18 @@ const BODIES := 16
 ## Street ground only — pavement, carriageway or crossing (`CityMap.is_street()`): what a car keeps
 ## to when it has to find its own way.
 const STREETS := 32
+## The lane tiles a stationary solid body shuts to the cars of the streets running up the screen
+## (`ShutLanes.up()`): asked by a car of its own lane's tile, and of no other ground.
+const LANES_UP := 64
+## The same of the streets running across the screen (`ShutLanes.across()`).
+const LANES_ACROSS := 128
 ## The layers a day puts down, as against the ground, the posts and the streets, which are the city
 ## as built. A mover standing on one may walk off it, and a line from inside one may see out of it
 ## (`CityMap.clear_line()`), since a figure placed on a solid has to be able to leave it.
 const TODAY := CLOSED | SOFT_SEALS | BODIES
+## Every layer the day's blocked record holds: the ones above and the cars' lanes, which stop no figure
+## on foot. An event car is asked for tile by tile (`vehicle()`), and the lane it drives apart (`WayOn`).
+const ON_RECORD := TODAY | LANES_UP | LANES_ACROSS
 
 ## The layers that stop this mover, `GROUND | POSTS | ...`.
 var _blocked_by := GROUND | POSTS
@@ -86,5 +95,10 @@ static func on_foot(body_radius := 0.0) -> Mover:
 ## open to a car (`CityMap.soft_sealed_tiles()`).
 static func vehicle(body_radius := 0.0) -> Mover:
 	return Mover.new(GROUND | POSTS | CLOSED | BODIES | STREETS, body_radius)
+
+## **The lanes the bodies shut to a crowd car** driving along a street that runs up the screen where
+## `vertical`, or across it: what stops it of what stands in the street, asked of its lane's own tile.
+static func in_a_lane(vertical: bool, layers := 0) -> Mover:
+	return of(layers | (LANES_UP if vertical else LANES_ACROSS))
 
 static var _shared := {}

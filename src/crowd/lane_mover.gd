@@ -987,8 +987,13 @@ func speed() -> float:
 ## **A body a pocket has caught reads the same way**, through `CarStrategy._pocket_factor()`: it is not going
 ## anywhere either, so its field is a plain falloff rather than one stretched forward, and its
 ## projected impact and expected approach both answer "nowhere" the way a stopped body's should.
+##
+## **In a turn it is the speed it is seen at**: the car's wheels keep their pace along an arc that the camera
+## shortens as it runs up the screen (`CarTurn.seen_pace_at()`), and at its whole pace again the frame the arc
+## ends, so the speed seen steps there where the arc meets a street running up the screen.
 func velocity() -> Vector2:
-	return _strategy.paced_velocity(heading() * _speed)
+	var pace := _turn.seen_pace_at(_turn.distance_travelled()) if _is_in_the_arc() else 1.0
+	return _strategy.paced_velocity(heading() * _speed * pace)
 
 ## True while travelling along a vertical corridor. What decides whether two cars at the same
 ## junction are crossing each other's path or merely queueing behind one another.
@@ -1210,7 +1215,7 @@ func _face(vertical: bool) -> void:
 	_street_now = _lattice.streets(vertical)
 	_crossing_now = _lattice.cross_streets(vertical)
 
-## Where this agent travels in its lane. A car sits on the tile centre; a walker is pushed toward
+## Where this agent travels in its lane. A car sits on its lane's line; a walker is pushed toward
 ## the outer edge of its own footway, which is what leaves a gap between the two lanes of a
 ## pavement worth aiming at. See `CrowdLanes.SIDEWALK_LANE_SPREAD`.
 func _lane_centre_here() -> float:
@@ -1379,6 +1384,20 @@ func turn_lane_key() -> int:
 
 func turn_landing() -> float:
 	return _turn.landing() if _turn else 0.0
+
+## How far behind its landing a turning car keeps the lane free, beyond the usual gap (`CarTurn.room_behind_landing()`).
+func turn_room_behind_landing() -> float:
+	return _turn.room_behind_landing() if _turn else 0.0
+
+## Whether a turning car has the box it turns in (`box_held()`), so that nothing stands between it and its landing
+## but its own arc: from when it is too close to stop short of the box, and from the start for a half turn in the
+## street, which waits for no box.
+func has_the_box_it_turns_in() -> bool:
+	if not _turn:
+		return false
+	var box := _turn.junction_box()
+	var held := box_held()
+	return box.x < 0 or (held.z != 0 and Vector2i(held.x, held.y) == box)
 
 ## Whether this agent has walked out of the patch of city that is being simulated — either off
 ## the map entirely, or out of the box that travels with the player.

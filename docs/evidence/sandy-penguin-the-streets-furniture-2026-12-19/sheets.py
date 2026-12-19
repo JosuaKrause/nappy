@@ -5,7 +5,7 @@
 Run from the repository root. `--today` holds the game's drawings of today as `tools/svg-preview.sh --scale 1` writes
 them (the README has the command). The streets and the vans are those of `long.py` in `golden-pelican-a-van-fills-its-
 sidewalk-2026-12-19`, the floors and a park's paths those of `sandy-penguin-the-ground-2026-12-19`, the houses, the people
-and the cars those of the folders these two load, all run from there. `before/` has the first models of the trees. A
+and the cars those of the folders these two load, all run from there. `before/` has the trees as they were before. A
 picture has two pixels for each pixel of the game, the size on screen; the ones named `-large` have six.
 """
 
@@ -202,25 +202,27 @@ def named(picture, names):
     return made
 
 
-def row_of_trees(parts, names, ground, high, foot, pits=()):
+def row_of_trees(parts, names, ground, high, foot, pits=(), wide=560):
     """Trees side by side, drawn and named. `names` are (thing, its name, where it stands)."""
-    made = Place(parts, floor(ground, (560, high)))
+    made = Place(parts, floor(ground, (wide, high)))
     for thing, _name, x in names:
         made.tree(thing, x, foot, thing in pits)
-    made.her(*HER)
+    made.her(wide - 60, 130)
     return named(made.drawn(), [(x, name) for _thing, name, x in names])
 
 
-HER = (500, 130)
-STREET_TREES = [("park_oak", "Oak", 56), ("street_linden", "Linden", 146), ("street_acacia", "Acacia", 216),
-                ("street_birch", "Birch", 286), ("tall_linden", "Linden of 5 meters, not used", 390)]  # fmt: skip
+STREET_TREES = [("park_oak", "Oak", 56), ("street_linden", "Linden", 150), ("street_acacia", "Acacia", 232),
+                ("street_birch", "Birch", 310), ("less_linden", "Smaller linden", 386), ("less_acacia", "Smaller acacia", 458),
+                ("less_birch", "Smaller birch", 526)]  # fmt: skip
+BEFORE = [("park_oak", "Oak", 56), ("street_linden", "Linden", 150), ("street_acacia", "Acacia", 232),
+          ("street_birch", "Birch", 310), ("tall_linden", "Linden of 5 meters, not used", 420)]  # fmt: skip
 PARK_TREES = [("park_oak", "Oak", 52), ("park_maple", "Maple", 138), ("park_birch", "Birch", 206),
               ("wood_pine", "Fir", 280), ("wood_beech", "Beech", 358), ("bush", "Bush", 424)]  # fmt: skip
 
 
 def street_trees(parts, out):
-    before, pits = Kit(FOLDER / "before", None, parts), [name for name, *_ in STREET_TREES[1:]]
-    new = row_of_trees(parts, STREET_TREES, "sidewalk", 176, 130, pits)
+    before, pits = Kit(FOLDER / "before", None, parts), [name for name, *_ in (*STREET_TREES[1:], *BEFORE[1:])]
+    new = row_of_trees(parts, STREET_TREES, "sidewalk", 176, 130, pits, 640)
     under = Place(parts, floor("sidewalk", (272, 60)))
     under.flat("pit", 60, 30).flat("pit_torn", 130, 30).walks(200, 48, "east", 1)
     old = Place(parts, floor("today_sidewalk", (272, 60)))
@@ -231,8 +233,8 @@ def street_trees(parts, out):
     old.walks(200, 48, "west", 5)
     first.page(
         [
-            [(new, "New: the street's trees beside the oak of the parks")],
-            [(row_of_trees(before, STREET_TREES, "sidewalk", 176, 130, pits), "Before: the first models")],
+            [(new, "Now: the street's trees beside the oak of the parks; the larger three are the pick")],
+            [(row_of_trees(before, BEFORE, "sidewalk", 176, 130, pits, 640), "Before")],
             [
                 (under.drawn(), "New: the ground of one, and what one leaves that fell"),
                 (old.drawn(), "Today: two kinds"),
@@ -240,7 +242,7 @@ def street_trees(parts, out):
         ],
         out / "street-trees.png",
     )
-    kit.keep(three(new, (0, 24, 470, 191)), out / "street-trees-large.png")
+    kit.keep(three(new, (0, 16, 570, 191)), out / "street-trees-large.png")
 
 
 def park_trees(parts, out):
@@ -261,8 +263,8 @@ def park_trees(parts, out):
     old.her(320, 68)
     first.page(
         [
-            [(new, "New: the trees of the parks and of the woods beside the oak")],
-            [(row_of_trees(before, PARK_TREES, "grass", 176, 130), "Before: the first models")],
+            [(new, "Now: the maple, the birch and the beech are changed")],
+            [(row_of_trees(before, PARK_TREES, "grass", 176, 130), "Before")],
             [(wood.drawn(), "New: the woods, with fir, beech and low bushes")],
             [(old.drawn(), "Today: the street's two trees, smaller and larger, in parks and woods")],
         ],
@@ -447,7 +449,7 @@ def street(parts, out):
         place = Place(parts, scene, True)
         on = "_lit" if dusk else ""
         north, south = down.road - 15, down.far_walk + 16
-        place.tree("street_linden", 126, north).tree("street_birch", 250, south).tree(
+        place.tree("street_linden", 698, north).tree("street_birch", 250, south).tree(
             "street_acacia", up.far_walk + 16, 106
         )
         place.put(f"street_lamp_south{on}", 312, down.road - 8).put(f"street_lamp_north{on}", 62, down.far_walk + 9)
@@ -496,8 +498,8 @@ def park(parts, out):
     place.put("bench_west", at + 190, at + 238)
     place.put("bin", middle + 86, middle - 58)
     place.put("park_lamp", at + 134, at + 98).put("park_lamp", at + 134, at + 262)
-    place.put("park_lamp", at + 44, at + 128).put("park_lamp", at + 268, middle - 28)
-    place.put("park_oak", at + 70, at + 108).put("park_birch", at + 262, at + 112)
+    place.put("park_lamp", at + 44, at + 128).put("park_lamp", at + 276, at + 204)
+    place.put("park_oak", at + 70, at + 108).put("park_birch", at + 258, at + 112)
     place.put("park_maple", at + 52, at + 264).put("swing", at + 242, at + 262)
     place.put("long_bed", at + 94, at + 254)
     place.her(middle - 74, middle + 26).walks(middle + 64, middle + 30, "west", 5).walks(

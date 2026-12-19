@@ -118,11 +118,11 @@ func reach() -> float:
 ## crowd can ask about a body it cannot see.
 ##
 ## **A tile is in when the body covers the middle of it, and the middle is the whole of the rule.**
-## Every lane in this city is travelled down its own centre line: a car sits on its lane centre,
-## which is a tile centre, and a walker on one `CrowdLanes.SIDEWALK_LANE_SPREAD` (8px) either side
-## of one. So a tile whose centre the body leaves clear still has a line down it to walk or drive,
-## and a tile whose centre it covers has none — which is exactly the question the crowd asks of
-## this record. Counting every tile a body merely *touches* reads a van parked at the kerb, whose
+## A walker goes down a lane a tile wide, `CrowdLanes.SIDEWALK_LANE_SPREAD` (8px) either side of its
+## middle, so a tile whose centre the body leaves clear still has a line down it to walk,
+## and a tile whose centre it covers has none — which is exactly the question a walker asks of
+## this record. A car's lane may be wider than a tile and is asked by its own line, the same rule read
+## for a lane (`ShutLanes`). Counting every tile a body merely *touches* reads a van parked at the kerb, whose
 ## 22px body reaches six pixels past a lane centre 16px from the kerb, as a whole 32px lane of
 ## carriageway taken, and turns every car on the street for something standing on the pavement.
 ##
@@ -148,10 +148,14 @@ func tiles_under(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Array[Vector2i]:
 			var here := Vector2i(x, y)
 			if here == covered[0]:
 				continue
-			var centre := Vector2((float(x) + 0.5) * tile, (float(y) + 0.5) * tile)
-			if distance_to_spine((centre - at).rotated(-along.angle())) <= _radius:
+			if covers(Vector2((float(x) + 0.5) * tile, (float(y) + 0.5) * tile), at, along):
 				covered.append(here)
 	return covered
+
+## Whether this shape's own body covers `point` when it is placed at `at`, lying along `axis`: exact for any
+## `axis`, as `tiles_under()` asks it of the middle of every tile.
+func covers(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
+	return distance_to_spine((point - at).rotated(-axis.angle())) <= _radius
 
 ## The half-extents, in world axes, of the box the rounding is applied around: the origin for a
 ## point, the spine for a segment, the whole rectangle for a rect (which carries its rounding in
