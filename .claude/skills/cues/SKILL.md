@@ -261,13 +261,13 @@ with no true direction; the turn-back bubble's message is the barrier, so where 
 goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
 blocked, curly-moose #819). An arrow that stops being true comes off the cloud that tick
-(`HintWatcher.direction()` and `is_over()`) and the bubble becomes obsolete, an arrow she is following being true
+(`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read once as the cloud goes up) and the bubble becomes obsolete, an arrow she is following being true
 and staying to the end; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
 junction box or along its arm as well as straight back), so it never stands past its second while she walks toward the route or
 the park, and it stands while she is held at the barrier (inbox #1860 in speckled-ibis); **the wrong-way bubble** is obsolete when she has walked a quarter tile the arrow's way from the point
-furthest against it she has stood at since it went up, and beside the park (`BackToRouteWatcher.is_obsolete()`), loses its arrow when its direction is no longer the one it went
-up with or is none (`is_over()`), and otherwise stands its
+furthest against it she has stood at since it went up, and beside the park (`BackToRouteWatcher.is_obsolete()`), loses its arrow when the way back is no longer the one it went
+up with, or when she stands off the route and no way back exists (`is_over()`), and otherwise stands its
 time; one with no arrow otherwise stands its time.
 
 **A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
