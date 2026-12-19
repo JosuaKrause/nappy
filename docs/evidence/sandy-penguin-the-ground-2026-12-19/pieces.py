@@ -1,0 +1,700 @@
+"""The pieces that lie on the floors: curbs, ramps, lines, crossings, covers, drains, patches, cracks and paths.
+
+`PIECES` has each by its name with the function that builds it and its size in pixels. A piece that stands at the end of
+a tile toward the road is named by the side of the sidewalk the road is on: `curb_s` is the curb of a sidewalk whose road
+is to its south.
+"""
+
+import itertools
+import math
+import random
+
+from ground import ASPHALT, DROP, FACE, JOINT, SLAB, TILE, C, Ground, blob, deep
+
+STONE, STONE_LIGHT, STONE_DARK, STONE_SIDE = "b3a38d", "baab95", "ab9b86", "8b7d6a"
+RED, RED_WORN, RED_SIDE = "a3574a", "97594c", "7c443b"
+PAINT, PAINT_WORN, YELLOW, YELLOW_WORN = "d2c5a8", "c5b899", "cba95c", "bd9e58"
+IRON, IRON_HIGH, IRON_LOW = "565254", "625d5f", "36333a"
+TOP = 3  # the rows of a curb's top on a street running across; on one running up it is `WIDE` across
+WIDE = 5
+GAP = 1  # the joint between the curb and the slabs
+
+
+def clear(scene, wide, high, z=-0.02):
+    """The floor a piece lies on, which its picture leaves clear."""
+    scene.thing(0, 0)
+    scene.plane(-40, wide + 40, -40, high + 40, ASPHALT, z, "ground")
+
+
+def speckled(scene, chance, x0, x1, r0, r1, z, count, colors, size=(0.35, 0.8)):
+    for _ in range(count):
+        x, r = chance.uniform(x0, x1), chance.uniform(r0, r1)
+        scene.shape(
+            blob(chance, x, r, chance.uniform(*size), chance.uniform(*size) * 0.65, 7), chance.choice(colors), z
+        )
+
+
+# ---------------------------------------------------------------------------------- the curbs ---
+
+
+class Stones:
+    """The colors of a curb: bare granite, or painted red along the main road."""
+
+    def __init__(self, red=False):
+        self.top, self.side = (RED, RED_SIDE) if red else (STONE, STONE_SIDE)
+        self.flecks = (RED_WORN, "ad6254", "9c7263") if red else (STONE_LIGHT, STONE_DARK)
+
+
+def along_south(scene, chance, x0, x1, at, stones, flecks=14):
+    """One stone of a curb whose road is to the south, its foot on the row `at`: three rows of its side, three of its top."""
+    front = at + FACE
+    scene.box((x0 + 0.35, deep(front), -DROP), (x1 - 0.35, deep(front + TOP), 0.0), stones.top, 0.45)
+    scene.plane(x0 + 0.4, x1 - 0.4, front, front, stones.side)
+    low, high = -DROP, -0.5
+    y = deep(front) - 0.03
+    scene.add(
+        [(x0 + 0.5, y, low), (x1 - 0.5, y, low), (x1 - 0.5, y, high), (x0 + 0.5, y, high)], [(0, 1, 2, 3)], stones.side
+    )
+    speckled(scene, chance, x0 + 2, x1 - 2, front + 0.8, front + TOP - 0.6, 0.03, flecks, stones.flecks)
+
+
+def curb(side, red=False):
+    """Two tiles of curb, one long stone of granite to each, and the joint behind it."""
+
+    def build():
+        scene, chance, stones = Ground(), random.Random("nsew".index(side)), Stones(red)
+        scene.thing(0, 0)
+        scene.plane(-70, 140, -70, 140, SLAB, -2 * DROP, "ground")
+        for k in range(-1, 3):
+            a, b = k * TILE, (k + 1) * TILE
+            if side == "s":
+                along_south(scene, chance, a, b, 0, stones)
+                scene.plane(a, b, FACE + TOP, FACE + TOP + GAP, JOINT, -0.2)
+            elif side == "n":
+                scene.box((a + 0.35, deep(TILE - TOP), -DROP), (b - 0.35, deep(TILE), 0.0), stones.top, 0.45)
+                scene.plane(a, b, TILE - TOP - GAP, TILE - TOP, JOINT, -0.2)
+                speckled(scene, chance, a + 2, b - 2, TILE - TOP + 0.6, TILE - 0.8, 0.03, 14, stones.flecks)
+            else:
+                x0, x1 = (TILE - WIDE, TILE) if side == "e" else (0, WIDE)
+                scene.box((x0, deep(a + 0.25), -DROP), (x1, deep(b - 0.25), 0.0), stones.top, 0.45)
+                edge = x0 - GAP if side == "e" else x1
+                scene.plane(edge, edge + GAP, a, b, JOINT, -0.2)
+                speckled(scene, chance, x0 + 0.8, x1 - 0.8, a + 2, b - 2, 0.03, 14, stones.flecks)
+        # What is seen through the thin gaps between two stones.
+        low, high = {"s": (1, FACE + TOP), "n": (TILE - TOP, TILE)}.get(side, (0, 0))
+        if high:
+            scene.plane(-TILE, 3 * TILE, low, high, STONE_SIDE, -0.6)
+        else:
+            x0, x1 = (TILE - WIDE, TILE) if side == "e" else (0, WIDE)
+            scene.plane(x0, x1, -TILE, 3 * TILE, STONE_SIDE, -0.6)
+        return scene
+
+    return build
+
+
+# ---------------------------------------------------------------------------------- the ramps ---
+
+CAST, CAST_SIDE, PAD, PAD_HIGH = "a19381", "94856f", "afa391", "bab09d"
+LONG = 2 * TILE  # a crossing is so wide, and so is the piece of sidewalk before it
+
+
+class Edge:
+    """A side of a block's corner: places by how far along it, `u`, and how far in from the road, `v`, turned to x and
+    rows. `v` counts from where the road begins in the picture; the sidewalk's own edge is at the same place."""
+
+    def __init__(self, side):
+        self.side = side
+
+    def at(self, u, v, z):
+        """A point of the model. What lies lower than the sidewalk is moved so that the road begins on the tile's edge."""
+        lower = -z * C  # so many rows further down it shows
+        if self.side == "s":
+            return u, deep(v + lower), z
+        if self.side == "n":
+            return u, deep(LONG - v + lower), z
+        if self.side == "e":
+            return LONG - v, deep(u + lower), z
+        return v, deep(u + lower), z
+
+    def flat(self, scene, corners, color, kind="solid"):
+        points = [self.at(*corner) for corner in corners]
+        (ax, ay, _), (bx, by, _), (cx, cy, _) = points[:3]
+        ring = tuple(range(len(points)))
+        if (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) < 0:
+            ring = ring[::-1]
+        scene.add(points, [ring], color, kind=kind)
+
+
+def ramp(scene, side, a, b):
+    """A lowered curb from `a` to `b` along a side: a slab that goes down to the road between two slopes, and a pad of
+    small domes at its foot."""
+    edge = Edge(side)
+    across = side in "ns"
+    run, flare, low = 13.0 if across else 17.0, 5.0, -DROP * 0.97
+    stone = float(FACE + TOP - 2 if across else WIDE)
+
+    def fall(v):
+        return min(0.0, low * (1.0 - (v - stone) / run)) if v > stone else low
+
+    scene.thing(1.5, 1.2)
+    # The stone under the ramp's foot, level with the road.
+    edge.flat(scene, [(a, 0, low), (b, 0, low), (b, stone, low), (a, stone, low)], STONE_DARK)
+    top = stone + run
+    edge.flat(scene, [(a, stone, low), (b, stone, low), (b, top, 0.0), (a, top, 0.0)], CAST)
+    for u, out in ((a, -flare), (b, flare)):
+        edge.flat(scene, [(u, 0, low), (u + out, 0, 0.0), (u + out, stone, 0.0), (u, stone, low)], STONE)
+        edge.flat(scene, [(u, stone, low), (u + out, stone, 0.0), (u, top, 0.0)], CAST_SIDE)
+    # The pad, with its domes.
+    first, last = stone + 1.0, stone + (6.5 if across else 9.0)
+    lift = 0.08
+    edge.flat(scene, [(a + 2, first, fall(first) + lift), (b - 2, first, fall(first) + lift),
+                      (b - 2, last, fall(last) + lift), (a + 2, last, fall(last) + lift)], PAD)  # fmt: skip
+    wide = (b - a - 4) / round((b - a - 4) / (2.0 if across else 1.5))
+    rows = round((last - first) / (1.5 if across else 2.0))
+    u = a + 2 + wide / 2
+    while u < b - 2:
+        for n in range(rows):
+            v = first + (n + 0.5) * (last - first) / rows
+            scene.ball(edge.at(u, v, fall(v) + lift), (0.55, 0.55, 0.4), PAD_HIGH, around=8, down=5)
+        u += wide
+    return a - flare, b + flare
+
+
+def stretch(scene, chance, side, u0, u1):
+    """The curb beside a ramp, from `u0` to `u1`."""
+    if u1 - u0 < 0.5:
+        return
+    scene.thing(0, 0)
+    edge, stones = Edge(side), Stones()
+    thick = TOP if side in "ns" else WIDE
+    start = FACE if side == "s" else 0
+    if side == "s":
+        along_south(scene, chance, u0, u1, 0, stones, 4)
+    else:
+        low, high = edge.at(u0, start + thick, 0.0), edge.at(u1, start, 0.0)
+        scene.box((low[0], low[1], -DROP), (high[0], high[1], 0.0), stones.top, 0.4)
+    inner = start + thick
+    edge.flat(scene, [(u0, inner, -0.1), (u1, inner, -0.1), (u1, inner + GAP, -0.1), (u0, inner + GAP, -0.1)], JOINT)
+
+
+ROUND = 15.0  # how far from a block's corner its curb begins to turn
+
+
+def rounded(scene, sides):
+    """The curb's turn at a block's corner where both its sides are crossings, and the road outside the turn."""
+    south, east = sides[0] == "s", sides[1] == "e"
+    reach = ROUND / 0.643  # the turn as it lies on the ground, a quarter of a circle drawn out by the camera
+    cx = LONG - ROUND if east else ROUND
+    cr = ROUND + FACE if south else LONG - ROUND
+    step, (sx, sr) = 16, (1 if east else -1, -1 if south else 1)
+
+    def ring(grow, z):
+        return [
+            (cx + sx * (ROUND + grow) * math.sin(math.tau / 4 * k / step),
+             deep(cr) + sr * (reach + grow / 0.8) * math.cos(math.tau / 4 * k / step), z)
+            for k in range(step + 1)
+        ]  # fmt: skip
+
+    def band(a, b, color):
+        n = len(a)
+        faces = [(k, k + 1, n + k + 1, n + k) for k in range(n - 1)]
+        points = [*a, *b]
+        scene.add(points, faces, color)
+
+    scene.thing(0, 0)
+    band(ring(0.0, 0.0), ring(-WIDE, 0.0), STONE)
+    band(ring(-WIDE, -0.05), ring(-WIDE - GAP, -0.05), JOINT)
+    if south:
+        band(ring(0.0, -DROP), ring(0.0, 0.0), STONE_SIDE)
+    # The road outside it.
+    outer = [(x, y, -DROP) for x, y, _z in ring(0.0, 0.0)]
+    corner = (cx + sx * ROUND, deep(cr) + sr * reach, -DROP)
+    scene.add([*outer, corner], [(k, k + 1, len(outer)) for k in range(step)], ASPHALT)
+    if not south:  # the road lies lower, so more of it is seen past the curb's far edge
+        scene.plane(*sorted((cx, cx + sx * ROUND)), LONG - 0.5, LONG + 8, ASPHALT, -DROP)
+
+
+def ramped(side):
+    """Two tiles of a block's corner with a ramp on one side, the curb going on to both ends."""
+
+    def build():
+        scene, chance = Ground(), random.Random(4)
+        scene.thing(0, 0)
+        scene.plane(-70, 140, -70, 140, SLAB, -2 * DROP, "ground")
+        low, high = ramp(scene, side, 18.0, LONG - 18.0)
+        stretch(scene, chance, side, -20, low)
+        stretch(scene, chance, side, high, LONG + 20)
+        return scene
+
+    return build
+
+
+def corner(sides):
+    """A block's corner with a ramp on both its sides and the curb rounded between them. `sides` are, as letters, its
+    side to the north or south and its side to the west or east."""
+
+    def build():
+        scene, chance = Ground(), random.Random(6)
+        scene.thing(0, 0)
+        scene.plane(-70, 140, -70, 140, SLAB, -2 * DROP, "ground")
+        for side, far in ((sides[0], sides[1] == "e"), (sides[1], sides[0] == "n")):
+            near, beyond = (8.0, 35.0) if side in "ns" else (9.0, 37.0)  # clear of the other side's ramp
+            low, high = ramp(scene, side, *((near, beyond) if far else (LONG - beyond, LONG - near)))
+            # The round end lies at the high end of a side when the other side is its east or its north.
+            turn = ROUND + (FACE if sides[0] == "s" and side in "we" else 0)
+            stretch(scene, chance, side, -20 if far else turn, low)
+            stretch(scene, chance, side, high, LONG - turn if far else LONG + 20)
+        rounded(scene, sides)
+        return scene
+
+    return build
+
+
+# ------------------------------------------------------------------------------- the road's dirt ---
+
+
+def gutter(side):
+    """The dirt that lies in the road along a curb, four tiles of it, `side` the side of the road the curb is on."""
+
+    def build():
+        scene, chance, long = Ground(), random.Random("nsew".index(side) + 30), 4 * TILE
+        clear(scene, long, long)
+        knots = 32
+        for level, (gray, reach, rough) in enumerate((("f2f2f2", 5.6, 1.6), ("dedede", 2.2, 0.9))):
+            ragged = [reach + chance.uniform(-rough, rough) for _ in range(knots)]
+            path = [(-long / knots, ragged[-1])] + [(k * long / knots, ragged[k % knots]) for k in range(knots + 2)]
+            for (a, p), (b, q) in itertools.pairwise(path):
+                ends = [(a, -0.5), (b, -0.5), (b, q), (a, p)]
+                ring = {
+                    "s": ends,
+                    "n": [(u, TILE - v) for u, v in ends][::-1],
+                    "w": [(v, u) for u, v in ends][::-1],
+                    "e": [(TILE - v, u) for u, v in ends],
+                }[side]
+                scene.shape(ring, gray, 0.02 + level * 0.02, "soot")
+        return scene
+
+    return build
+
+
+# ------------------------------------------------------------------------------- the paint ---
+
+
+def painted(scene, chance, x0, x1, r0, r1, color=PAINT, worn=PAINT_WORN, wear=1.0):
+    """A bar of thick paint, worn thin in places, off in a few, its rim nibbled."""
+    scene.thing(0, 0)
+    scene.slab(x0, x1, r0, r1, color, 0.25, 0.4, 0.15)
+    area, wide, high = (x1 - x0) * (r1 - r0), x1 - x0, r1 - r0
+
+    def worn_off(count, across, up, shade, z, kind, rim=False):
+        for _ in range(round(count * wear)):
+            a, b = min(chance.uniform(*across), wide * 0.4), min(chance.uniform(*up), high * 0.3)
+            x, r = chance.uniform(x0 + a, x1 - a), chance.uniform(r0 + b, r1 - b)
+            if rim and chance.random() < wide / (wide + high):
+                r = chance.choice((r0, r1))
+            elif rim:
+                x = chance.choice((x0, x1))
+            scene.shape(blob(chance, x, r, a, b, 9, 0.5), shade, z, kind)
+
+    worn_off(area / 30, (0.8, 2.8), (0.4, 1.1), worn, 0.27, "solid")
+    worn_off(area / 150, (0.4, 1.1), (0.3, 0.6), color, 0.29, "bare")
+    worn_off((wide + high) / 14, (0.3, 1.0), (0.25, 0.6), color, 0.29, "bare", rim=True)
+
+
+def paint(wide, high, bars, color=PAINT, worn=PAINT_WORN, seed=1, wear=1.0):
+    """A piece of paint alone: `bars` as (x0, x1, r0, r1)."""
+
+    def build():
+        scene, chance = Ground(), random.Random(seed)
+        clear(scene, wide, high)
+        for bar in bars:
+            painted(scene, chance, *bar, color, worn, wear)
+        return scene
+
+    return build
+
+
+ACROSS_BARS = [(3, 61, 16 * k + 3, 16 * k + 12) for k in range(4)]  # on a road two tiles wide
+UP_BARS = [(24 * k + 5, 24 * k + 19, 3, 61) for k in range(4)]  # on one of three
+
+
+def dots(wide, high, upright):
+    """The two dotted lines a crossing of the main road has, one at each edge of the way over it."""
+    if upright:
+        return [(x, x + 4, 16 * k + 5, 16 * k + 11) for x in (2, 58) for k in range(high // 16)]
+    return [(16 * k + 3, 16 * k + 12, r, r + 3) for r in (2, 59) for k in range(wide // 16)]
+
+
+# ------------------------------------------------------------------------------- iron and tar ---
+
+
+def around(scene, x0, x1, r0, r1):
+    """The road round a hole, which hides what of the hole is too low to be seen over its near edge."""
+    for a, b, c, d in ((-40, 72, -40, r0), (-40, 72, r1, 72), (-40, x0, r0, r1), (x1, 72, r0, r1)):
+        scene.plane(a, b, c, d, ASPHALT, -0.02, "ground")
+
+
+def lid(radius=8.5):
+    """A round cover of cast iron in its frame: studs in rings round a plate, two holes to lift it by."""
+
+    def build():
+        scene = Ground()
+        clear(scene, TILE, TILE)
+        at, flat = (16.0, deep(16.0), 0.0), 1.0
+        scene.thing(1.2, 1.0)
+        scene.turned(
+            at, [(radius + 2.4, 0.0), (radius + 2.4, 0.06), (0.0, 0.06)], "444147", 40, False
+        )  # the tar round it
+        scene.thing(0, 0)
+        scene.turned(at, [(radius + 0.9, 0.0), (radius + 0.9, 0.3), (radius, 0.3), (radius, 0.1)], IRON, 40, False)
+        scene.turned(at, [(radius, 0.08), (0.0, 0.08)], IRON_LOW, 40, False)
+        scene.turned(at, [(radius - 0.5, 0.1), (radius - 0.6, 0.26), (0.0, 0.26)], IRON, 40, False)
+        for ring in (2.1, 4.0, 5.9, 7.5):
+            count = round(math.tau * ring / 2.1)
+            for k in range(count):
+                a = math.tau * (k + 0.5 * (ring > 3 and ring < 5)) / count
+                x, y = at[0] + ring * math.cos(a), at[1] + ring * math.sin(a)
+                scene.box((x - 0.55, y - 0.6, 0.2), (x + 0.55, y + 0.6, 0.55 * flat), IRON_HIGH, 0.15)
+        for x in (-5.0, 5.0):
+            scene.ball((at[0] + x, at[1], 0.3), (0.8, 0.9, 0.3), "26242a", around=10, down=6)
+        return scene
+
+    return build
+
+
+def valve():
+    """The small square cover of a water valve."""
+    scene = Ground()
+    clear(scene, TILE, TILE)
+    scene.thing(1.0, 0.8)
+    scene.slab(11, 21, 12.5, 19.5, IRON, 0.25, 0.4, 0.2)
+    scene.thing(0, 0)
+    scene.slab(12.2, 19.8, 13.4, 18.6, IRON_LOW, 0.3, 0.2)
+    for a, b in itertools.product(range(3), range(2)):
+        scene.slab(12.8 + a * 2.3, 14.6 + a * 2.3, 13.9 + b * 2.4, 15.8 + b * 2.4, IRON_HIGH, 0.45, 0.3, 0.15)
+    return scene
+
+
+def drain(side):
+    """The drain in the road at a curb: a frame with bars over a dark shaft, longer along the curb than out from it."""
+
+    def build():
+        scene = Ground()
+        wide, high = (22.0, 10.0) if side in "ns" else (13.0, 17.0)
+        x0 = {"w": 1.0, "e": TILE - 1.0 - wide}.get(side, (TILE - wide) / 2)
+        r0 = {"s": 1.0, "n": TILE - 1.0 - high}.get(side, (TILE - high) / 2)
+        x1, r1 = x0 + wide, r0 + high
+        around(scene, x0, x1, r0, r1)
+        rim = 1.5
+        scene.thing(1.2, 1.0)
+        for a, b, c, d in ((x0, x1, r0, r0 + rim * 0.7), (x0, x1, r1 - rim * 0.7, r1),
+                           (x0, x0 + rim, r0, r1), (x1 - rim, x1, r0, r1)):  # fmt: skip
+            scene.slab(a, b, c, d, IRON, 0.2, 1.4, 0.2)
+        scene.thing(0, 0)
+        # The shaft: its back and sides, and the bottom in the dark.
+        scene.box((x0 + 0.5, deep(r1) - 1.6, -13.0), (x1 - 0.5, deep(r1) - 1.0, -0.6), "3a3539")
+        scene.box((x0 + 0.5, deep(r0) + 1.0, -13.0), (x0 + 1.0, deep(r1) - 1.0, -0.6), "332f34")
+        scene.box((x1 - 1.0, deep(r0) + 1.0, -13.0), (x1 - 0.5, deep(r1) - 1.0, -0.6), "332f34")
+        scene.box((x0 + 0.5, deep(r0) + 0.8, -13.0), (x1 - 0.5, deep(r1) - 1.0, -12.5), "2a282d")
+        count = 6 if side in "ns" else 4
+        for k in range(1, count):
+            x = x0 + rim + (wide - 2 * rim) * k / count
+            scene.slab(x - 0.75, x + 0.75, r0 + 0.5, r1 - 0.5, IRON, 0.1, 1.3, 0.2)
+        middle = (r0 + r1) / 2
+        scene.slab(x0 + 1, x1 - 1, middle - 0.6, middle + 0.6, IRON, 0.0, 1.0, 0.2)
+        return scene
+
+    return build
+
+
+def patch(seed, wide, high, rows, color):
+    """A place the road was opened at and closed again: newer tar, flat, its rim sealed."""
+
+    def build():
+        scene, chance = Ground(), random.Random(seed)
+        clear(scene, wide, high)
+        x0, x1, r0, r1 = 4, wide - 4, (high - rows) / 2, (high + rows) / 2
+        across, up = 10, 5
+        ring = [(x0 + (x1 - x0) * k / across, r0 + chance.uniform(-0.5, 0.5)) for k in range(across)]
+        ring += [(x1 + chance.uniform(-0.5, 0.5), r0 + (r1 - r0) * k / up) for k in range(up)]
+        ring += [(x1 - (x1 - x0) * k / across, r1 + chance.uniform(-0.5, 0.5)) for k in range(across)]
+        ring += [(x0 + chance.uniform(-0.5, 0.5), r1 - (r1 - r0) * k / up) for k in range(up)]
+        middle = ((x0 + x1) / 2, (r0 + r1) / 2)
+        scene.shape([(x + math.copysign(0.9, x - middle[0]), r + math.copysign(0.7, r - middle[1])) for x, r in ring],
+                    "403d43", 0.02)  # fmt: skip
+        scene.shape(ring, color, 0.06)
+        for _ in range(round((x1 - x0) * (r1 - r0) / 7)):
+            x, r = chance.uniform(x0 + 1, x1 - 1), chance.uniform(r0 + 1, r1 - 1)
+            scene.pebble(x, r, chance.uniform(0.4, 1.0), chance.choice(("4a474c", "444147", "4e4b50")))
+        return scene
+
+    return build
+
+
+def seam(seed, high):
+    """A crack in the road that was filled with tar, wandering over one tile or two."""
+
+    def build():
+        scene, chance = Ground(), random.Random(seed)
+        clear(scene, TILE, high)
+        x, path = 16.0 + chance.uniform(-5, 5), []
+        for r in range(3, high - 2, 3):
+            path.append((x, deep(r), 0.0))
+            x = min(27.0, max(5.0, x + chance.uniform(-2.6, 2.6)))
+        radii = [0.75 * min(1.0, 0.3 + 0.4 * min(k, len(path) - 1 - k)) for k in range(len(path))]
+        scene.tube(path, radii, "3d3a40", 8)
+        return scene
+
+    return build
+
+
+def plate():
+    """A plate in the sidewalk over the cables under it, two leaves of ribbed steel in a frame."""
+    scene = Ground()
+    clear(scene, TILE, TILE)
+    scene.thing(1.0, 0.8)
+    scene.slab(5, 28, 9, 21, "857a6e", 0.12, 0.3, 0.1)
+    scene.thing(0, 0)
+    for k in range(2):
+        x = 6 + k * 10.75
+        scene.slab(x, x + 10.25, 9.8, 20.2, "7f766c", 0.2, 0.2, 0.1)
+        for n in range(5):
+            scene.slab(x + 1, x + 9.25, 11 + n * 1.8, 11.8 + n * 1.8, "8a8176", 0.35, 0.2, 0.12)
+    return scene
+
+
+# ---------------------------------------------------------------------------------- the damage ---
+
+
+def crack(chance, at, turn, long, wide):
+    """A crack's path from a point: places (x, r) with its half width, thinner to its end."""
+    path, (x, r) = [], at
+    steps = max(3, round(long / 2.2))
+    for k in range(steps + 1):
+        path.append((x, r, wide * (1.0 - 0.8 * k / steps)))
+        turn += chance.uniform(-0.55, 0.55)
+        x, r = x + 2.2 * math.cos(turn), r + 2.2 * math.sin(turn) * 0.72
+    return path
+
+
+def opened(scene, path, color="35313a"):
+    """A crack as a groove, and its far lip where the light catches it."""
+    for (a, p, u), (b, q, v) in itertools.pairwise(path):
+        way = math.atan2(q - p, b - a)
+        nx, nr = -math.sin(way), math.cos(way) * 0.8
+        scene.shape(
+            [(a - nx * u, p - nr * u), (b - nx * v, q - nr * v), (b + nx * v, q + nr * v), (a + nx * u, p + nr * u)],
+            color,
+            0.02,
+        )
+    for x, r, u in path:
+        scene.shape(
+            [(x + u * math.cos(math.tau * k / 7), r + u * 0.8 * math.sin(math.tau * k / 7)) for k in range(7)],
+            color,
+            0.021,
+        )
+
+
+def within(path):
+    return [(min(31.0, max(1.0, x)), min(31.0, max(1.0, r)), u) for x, r, u in path]
+
+
+def damage(level, seed):
+    """A tile's damage, the same on sidewalk, road and alley: a hairline, a crack with its branches, or a hole."""
+
+    def build():
+        scene, chance = Ground(), random.Random(level * 100 + seed)
+        hole = level == 2
+        if not hole:
+            clear(scene, TILE, TILE)
+        scene.thing(0, 0)
+        half = (0.45, 0.75, 0.6)[level]
+        turn = chance.uniform(0, math.tau)
+        # Each has a place of its own in its tile, or a row of cracked tiles is a row of marks in line.
+        cx, cr = (11.0, 21.0, 14.0, 19.0, 12.0, 20.0)[seed], (13.0, 19.0, 20.0, 12.0, 17.0, 14.0)[seed]
+        if not hole:
+            long = (15, 22)[level]
+            start = (cx - math.cos(turn) * long * 0.45, cr - math.sin(turn) * long * 0.32)
+            main = within(crack(chance, start, turn, long, half))
+            opened(scene, main)
+            for k in range((1, 3)[level]):
+                at = main[len(main) * (k + 1) // ((1, 3)[level] + 1)]
+                side = chance.choice((-1, 1)) * chance.uniform(0.7, 1.2)
+                opened(scene, within(crack(chance, at[:2], turn + side, long * 0.4, half * 0.75)))
+            return scene
+        # A hole: broken edge, a slope of rubble, earth at its bottom, weeds in it.
+        wide, high = ((8.5, 4.0), (5.5, 5.0), (9.0, 5.5), (6.0, 3.6), (7.0, 5.5), (9.5, 3.8))[seed]
+        ring = blob(chance, cx, cr, wide, high, 16, 0.42)
+        n, floor = len(ring), [(cx + (x - cx) * f, deep(cr + (r - cr) * f), -0.02) for f in (1, 9) for x, r in ring]
+        scene.add(floor, [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)], ASPHALT, kind="ground")
+        for x, r in chance.sample(ring, 3):
+            way = math.atan2(r - cr, x - cx)
+            opened(
+                scene, within(crack(chance, (x - math.cos(way), r - math.sin(way)), way, chance.uniform(4, 11), half))
+            )
+        rings = [(1.0, 0.0), (0.93, -1.6), (0.7, -2.4), (0.0, -2.8)]
+        points = [(cx + (x - cx) * f, deep(cr + (r - cr) * f), z + 0.03) for f, z in rings for x, r in ring]
+        for k, color in enumerate(("6a615b", "5d5450", "524a47")):
+            faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for i in range(n)]
+            scene.add(points, faces, color)
+        for _ in range(11):
+            a, f = chance.uniform(0, math.tau), chance.uniform(0.2, 0.85)
+            x, r = cx + wide * 0.85 * f * math.cos(a), cr + high * 0.85 * f * math.sin(a)
+            size = chance.uniform(0.6, 1.4)
+            scene.ball(
+                (x, deep(r), -2.0),
+                (size, size * 0.9, size * 0.7),
+                chance.choice(("7b7168", "6b635e", "5f5754")),
+                around=7,
+                down=5,
+            )
+        for _ in range(chance.choice((0, 2, 3))):
+            a = chance.uniform(0, math.tau)
+            x, r = cx + wide * 0.5 * math.cos(a), cr - 1 + high * 0.45 * math.sin(a)
+            for _ in range(5):
+                tip = (x + chance.uniform(-1.8, 1.8), deep(r) + chance.uniform(-1, 1), chance.uniform(0.6, 2.2))
+                scene.tube([(x, deep(r), -2.4), tip], [0.35, 0.1], chance.choice(("5d6b41", "6a784a")), 5)
+        return scene
+
+    return build
+
+
+# ------------------------------------------------------------------------------------ the paths ---
+
+PATH, PATH_LIGHT, PATH_DARK, RIM = "a39582", "a99b88", "9a8c79", "85796a"
+LAWN = 8  # the lawn beside a path on its two tiles
+
+
+def gravel(scene, chance, rings, spots):
+    """A level of fine gravel with a rim of bricks on edge round it: `rings` as (inner, outer) corners."""
+    scene.thing(0, 0)
+    for inner, outer in rings:
+        scene.shape(outer, RIM, 0.25)
+        scene.shape(inner, PATH, 0.3)
+    for x, r in spots:
+        color, size = chance.choice((PATH_LIGHT, PATH_DARK, PATH_LIGHT, "9f917e")), chance.uniform(0.4, 1.0)
+        scene.pebble(x, r, size, color)
+
+
+def box_ring(x0, x1, r0, r1):
+    return [(x0, r0), (x1, r0), (x1, r1), (x0, r1)]
+
+
+def path(upright):
+    """Four tiles of a park's path, two tiles wide with its lawn."""
+
+    def build():
+        scene, chance, long = Ground(), random.Random(41 + upright), 4 * TILE
+        size = (LONG, long) if upright else (long, LONG)
+        clear(scene, *size)
+        a, b = LAWN, LONG - LAWN
+        spots = []
+        for _ in range(900):
+            along, over = chance.uniform(0, long), chance.uniform(a + 2.5, b - 2.5)
+            for shift in (-long, 0, long):
+                if -10 < along + shift < long + 10:
+                    spots.append((over, along + shift) if upright else (along + shift, over))
+        rims = []
+        for grow in (0.0, -1.6):
+            x = (a - grow, b + grow, -30, long + 30)
+            rims.append(box_ring(*x) if upright else box_ring(x[2], x[3], x[0], x[1]))
+        gravel(scene, chance, [(rims[1], rims[0])], spots)
+        return scene
+
+    return build
+
+
+def clearing():
+    """The place in a park's middle where its two paths meet, six tiles by six: a bed stands in it."""
+    scene, chance, long = Ground(), random.Random(44), 6 * TILE
+    clear(scene, long, long)
+    middle, half = long / 2, TILE - LAWN
+
+    def outline(grow):
+        """The round place with the four paths running out of it, each as wide as a path all along."""
+        wide, high, lane = 84.0 + grow, 60.0 + grow * 0.7, half + grow
+        first, last, steps = math.asin(lane / high), math.acos(lane / wide), 24
+        ring = []
+        for sx, sr, back in ((1, 1, False), (-1, 1, True), (-1, -1, False), (1, -1, True)):
+            arc = [first + (last - first) * k / steps for k in range(steps + 1)]
+            part = [(long, lane), *((wide * math.cos(a), high * math.sin(a)) for a in arc), (lane, long)]
+            ring += [(middle + sx * x, middle + sr * r) for x, r in (reversed(part) if back else part)]
+        return ring
+
+    spots = []
+    for _ in range(3400):
+        x, r = chance.uniform(0, long), chance.uniform(0, long)
+        if math.hypot((x - middle) / 81, (r - middle) / 58) < 1 or min(abs(x - middle), abs(r - middle)) < half - 2.5:
+            spots.append((x, r))
+    gravel(scene, chance, [(outline(-1.6), outline(0.0))], spots)
+    return scene
+
+
+def lawn_edge(side):
+    """The low stone between a park's lawn and the sidewalk, two tiles of it."""
+
+    def build():
+        scene = Ground()
+        clear(scene, LONG, LONG)
+        scene.thing(1.0, 0.0)
+        for k in range(-1, 3):
+            a, b = k * TILE + 0.4, (k + 1) * TILE - 0.4
+            if side in "ns":
+                r = 0 if side == "s" else TILE - 4
+                scene.slab(a, b, r, r + 4, STONE_DARK, 0.8, 1.4, 0.4)
+            else:
+                x = 0 if side == "w" else TILE - 5
+                scene.slab(x, x + 5, a, b, STONE_DARK, 0.8, 1.4, 0.4)
+        return scene
+
+    return build
+
+
+# ---------------------------------------------------------------------------------- the list ---
+
+LIES, STANDS = (LONG, TILE), (TILE, LONG)  # two tiles along a street running across, and along one running up
+PIECES = {}
+for where in "nsew":
+    length = LIES if where in "ns" else STANDS
+    PIECES[f"curb_{where}"] = (curb(where), length)
+    if where in "ew":  # the main road runs up the screen
+        PIECES[f"curb_main_{where}"] = (curb(where, True), length)
+    PIECES[f"ramp_{where}"] = (ramped(where), (LONG, LONG))
+    PIECES[f"gutter_{where}"] = (gutter(where), (4 * TILE, TILE) if where in "ns" else (TILE, 4 * TILE))
+    PIECES[f"drain_{where}"] = (drain(where), (TILE, TILE))
+    PIECES[f"lawn_edge_{where}"] = (lawn_edge(where), length)
+for where in ("nw", "ne", "sw", "se"):
+    PIECES[f"corner_{where}"] = (corner(where), (LONG, LONG))
+GOLD = {"color": YELLOW, "worn": YELLOW_WORN}
+PIECES["line_across"] = (paint(64, 64, [(15, 49, 30, 34)], **GOLD, seed=51), (LONG, LONG))
+PIECES["line_up"] = (paint(32, 64, [(14, 18, 17, 47)], **GOLD, seed=52), STANDS)
+PIECES["line_main"] = (
+    paint(32, 64, [(12, 15, -9, 73), (17, 20, -9, 73)], **GOLD, seed=53, wear=0.6),
+    STANDS,
+)
+PIECES["crossing_across"] = (paint(64, 64, ACROSS_BARS, seed=66, wear=0.7), (LONG, LONG))
+PIECES["crossing_up"] = (paint(96, 64, UP_BARS, seed=65, wear=0.7), (3 * TILE, LONG))
+PIECES["crossing_main_up"] = (paint(96, 64, dots(96, 64, False), **GOLD, seed=56, wear=0.6), (3 * TILE, LONG))
+PIECES["crossing_main_across"] = (paint(64, 64, dots(64, 64, True), **GOLD, seed=57, wear=0.6), (LONG, LONG))
+# Where a car waits before a crossing, on its own half of the road, named by the way it drives.
+PIECES["stop_north"] = (paint(96, 32, [(54, 92, 25, 29)], seed=58), (3 * TILE, TILE))
+PIECES["stop_south"] = (paint(96, 32, [(4, 42, 3, 7)], seed=59), (3 * TILE, TILE))
+PIECES["stop_east"] = (paint(32, 64, [(24, 29, 4, 28)], seed=60), STANDS)
+PIECES["stop_west"] = (paint(32, 64, [(3, 8, 36, 60)], seed=61), STANDS)
+PIECES["lid"] = (lid(), (TILE, TILE))
+PIECES["valve"] = (valve, (TILE, TILE))
+PIECES["plate"] = (plate, (TILE, TILE))
+for name, how in {
+    "a": (71, 64, 32, 22, "454247"),
+    "b": (72, 96, 32, 24, "47444a"),
+    "c": (73, 32, 64, 46, "454247"),
+}.items():
+    PIECES[f"patch_{name}"] = (patch(*how), how[1:3])
+for name, how in {"a": (75, 64), "b": (76, 64), "c": (77, 32)}.items():
+    PIECES[f"seam_{name}"] = (seam(*how), (TILE, how[1]))
+for number, kind in enumerate(("hairline", "cracked", "broken")):
+    for k, letter in enumerate("abcdef"):
+        PIECES[f"{kind}_{letter}"] = (damage(number, k), (TILE, TILE))
+PIECES["path_up"] = (path(True), (LONG, 4 * TILE))
+PIECES["path_across"] = (path(False), (4 * TILE, LONG))
+PIECES["clearing"] = (clearing, (6 * TILE, 6 * TILE))
