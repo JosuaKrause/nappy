@@ -1,7 +1,8 @@
 # All the fronts of the bigger city, modelled in full
 
 Pictures for the queue entry `docs/todo/2026-12-15-azure-lynx/`: every front the game draws, made the way of the one shop and the one
-house door of `docs/evidence/azure-lynx-one-shop-one-door-2026-12-15/`, after the player's yes to those (inbox #2388).
+house door of `docs/evidence/azure-lynx-one-shop-one-door-2026-12-15/`, after the player's yes to those (inbox #2388 in jolly-otter). The
+posters show the choice the entry `docs/todo/2026-12-19-polite-moose/` leaves open.
 
 **Claim.** Each front below is a model with a room behind its glass, real frames and panes, and its light from inside; none is laid on as a
 flat drawing. Each is a part of its own, without its wall, that lies on a house of any color.
@@ -18,7 +19,7 @@ one tile). Sizes are width by height in pixels.
 |---|---|---|---|
 | Shop, open: greengrocer, cafe, pharmacy, sign maker; some with an awning | 64 by 36 | two bays, 128 by 64 | `shop_<kind>`, `shop_<kind>_board` (no awning) |
 | Bread shop | none: it is the planned corner's | the same | `shop_bread`, `shop_bread_board` |
-| Shop, shut: a shutter with a scrawl | 64 by 36 | the same, and the door has a shutter too | `shop_<kind>_shut` |
+| Shop, shut: a shutter with a scrawl | 64 by 36 | the same, a scrawl of its own on each | `shop_<kind>_shut` |
 | Shop, boarded up | none: a boarded up block has shut shops and shut window shutters | the same | `shop_<kind>_boarded` |
 | Shop, burnt | 64 by 36, one picture for all | the same, and soot up the wall | `shop_burnt` |
 | House door | 32 by 36, one color | an opening 32 by 54 in a bay of its own, its leaves 48 high | `door_green`, `door_black`, `door_blue` |
@@ -33,7 +34,7 @@ one tile). Sizes are width by height in pixels.
 | The neighbor's window, boarded up with a notice | one tile | 26 by 33 | `window_sealed` |
 | Fire escape with its flight, with or without a plant | 48 wide, a floor high | 92 wide, a floor high | `escape_a`, `escape_b` |
 | The same, a landing with no flight | 48 wide | 92 wide | `escape_landing_a`, `escape_landing_b` |
-| Portico of a public building | 32 by 48 | 84 wide and 84 high, over two bays | `portico` |
+| Portico of a public building | 32 by 48 | 89 wide and 81 high, over two bays | `portico` |
 | Front yards beside her doorstep | two low houses of one tile | a wall 32 high round a yard, two bays by two tiles each | `yard_west`, `yard_east` |
 | Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe` |
 | Posters on a wall | 20 by 22 | 20 by 22 | see the group of the posters |
@@ -109,10 +110,11 @@ the plant are small spots.
 | `posters.png` | The six sheets, and three torn, beside today's |
 
 A sheet is 20 by 22 as today, printed from the game's own drawing on paper that waves a little, with a corner come off. Between two
-windows there are 31 pixels of bare wall, so it fits with 5 on each side.
+windows there are 31 pixels of bare wall, so it fits with 5 on each side. East of a
+house door the bells take some of it, and a sheet there moves 8 pixels toward the window.
 
 **What the pictures say:** A and B read at once. On an open shop (C) two sheets hide half of what the window is for, and on a house
-window (D) a sheet covers the glass nearly whole, so the house looks blind. They speak for A, and B beside it.
+window (D) a sheet covers the glass nearly whole, so the house looks blind. They speak for A, and B beside it. Which it is, is the player's to say.
 
 ## The street
 

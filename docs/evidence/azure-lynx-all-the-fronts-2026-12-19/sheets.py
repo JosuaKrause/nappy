@@ -355,7 +355,7 @@ def later(parts):
     east = House(parts, 3, 4, "clay")
     east.row("door_steel shop_bread_boarded -").row("dark_shutters dark_drawn lit_shutters", 1)
     east.row("dark_plant dark_shutters dark_drawn", 2).row("dark_cat dark_drawn lit_blind", 3)
-    for bay, name in ((0, "poster_leader"), (2.5, "poster_rules"), (3.5, "poster_leader")):
+    for bay, name in ((-0.12, "poster_leader"), (2.5, "poster_rules"), (3.62, "poster_leader")):
         west.put(name, bay)
     for bay, name in ((0.5, "poster_uniform"), (2.5, "poster_rules_torn")):
         public.put(name, bay)
