@@ -341,6 +341,38 @@ var _body: BodySpec
 func body() -> BodySpec:
 	return _body
 
+## **The row as it stands on the street at `at`**: a body that takes its length from its street
+## (`BodySpec.spanning()`: the roadblock, the closing roadblock, a door's boom) is as long as the street
+## at `at` is wide, and the row is its copy with that body. Itself for a row whose body takes its length
+## from no street, for `at` on no one street (a junction box, a block, ground with no place yet), and
+## for a street the row is already as long for. **The row as the catalogue holds it is the one for the
+## widest street**, so what is asked of the row before it stands anywhere (a placement's room, a rule's
+## clearance) is the conservative reading, and a plan holds the copy for the street it stands on
+## (`EventPlan`). A copy per width is made once and kept.
+func on_the_street_at(at: Vector2) -> EventDef:
+	if not _body.spans_a_street() or not at.is_finite():
+		return self
+	var offsets := _lattice.offsets_at(
+			Vector2i(floori(at.x / Tuning.TILE_SIZE), floori(at.y / Tuning.TILE_SIZE)))
+	if (offsets.x >= 0) == (offsets.y >= 0):
+		return self
+	var street := _lattice.streets(offsets.x >= 0)
+	var fitted := _body.on_a_street_of(street, _lattice.sidewalk_px())
+	if fitted == _body:
+		return self
+	if not _on_streets.has(street.width()):
+		var draft := redraft()
+		draft.body(fitted)
+		var variant := draft.build()
+		variant.validate()
+		_on_streets[street.width()] = variant
+	var on_it: EventDef = _on_streets[street.width()]
+	return on_it
+
+## The copy of the row for each street width it is not already the row for (`on_the_street_at()`), by
+## the width in tiles.
+var _on_streets := {}
+
 ## Its ground shape: the datum its shadow and its solid body are both derived from, or null for a
 ## row with no picture.
 func ground_shape() -> GroundShape:

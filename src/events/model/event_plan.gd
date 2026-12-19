@@ -66,7 +66,7 @@ var _lethal_and_standing := false
 
 func _init(definition: EventDef, at: Vector2,
 		route := PackedVector2Array()) -> void:
-	_def = definition
+	_def = definition.on_the_street_at(at) if definition else null
 	_position = at
 	_path = route
 	if definition:
@@ -265,6 +265,7 @@ func stand_where(sited: EventPlan) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
 	_position = sited._position
+	_fit_to_its_street()
 	_path = sited._path
 	_facing = sited._facing
 	_role = sited._role
@@ -275,6 +276,13 @@ func came_at(at: Vector2) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
 	_position = at
+	_fit_to_its_street()
+
+## **Takes the row as it is for the street the plan stands on** (`EventDef.on_the_street_at()`): a
+## body that spans its street is as long as that street is wide, whichever street its place moved to.
+func _fit_to_its_street() -> void:
+	if _def:
+		_def = _def.on_the_street_at(_position)
 
 ## Turns the plan to face `direction`: a crew faces the wall it pastes, the plan builder backs a
 ## lorry in and heads a parked van along its street, the region planner sets a door body's axis.

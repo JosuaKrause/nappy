@@ -72,6 +72,7 @@ class RecordingStroller extends Stroller:
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	await _test_the_boom_bars_the_carriageway(t)
+	_test_a_doors_bodies_stand_on_their_own_ground_on_a_street_of_any_width(t)
 	_test_the_three_rows_validate_and_are_never_rolled(t)
 	_test_the_manager_actually_places_the_door_structure(t)
 	_test_spawn_door_with_no_door_in_the_plan_falls_back_to_the_doorstep(t)
@@ -306,6 +307,43 @@ func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
 		t.check(arm_near >= solid_low and arm_far <= solid_high,
 				"the arm never reaches past the door's own solid line (%.1f..%.1f over %.1f..%.1f)"
 				% [arm_near, arm_far, solid_low, solid_high])
+
+## **What a door stands on the street it is on stands on that street's own ground**, on a street of six
+## tiles and of seven, running either way (`SpanningStreets`): each hut's body covers only sidewalk
+## tiles, the boom's body (its arm laid across the street, half the road either way) covers every road
+## tile of the street and no sidewalk tile. The door is stood as the planner stands it, on hand-laid
+## ground, since the case is the street's width and no seed lays a street seven tiles wide. The picture
+## of the arm is one scene wide and is measured on the game's own streets by
+## `_test_the_boom_bars_the_carriageway()`.
+func _test_a_doors_bodies_stand_on_their_own_ground_on_a_street_of_any_width(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [true, false]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var section := segment.section()
+			var plan := RegionPlan.new()
+			RegionPlanner.stand_door(rows, map, segment, plan)
+			var name := "the door on a street of %d tiles running %s" % [section.width(),
+					"across the screen" if horizontal else "up it"]
+			var across_it := Vector2.DOWN if horizontal else Vector2.RIGHT
+			for body in plan.door_plans():
+				var is_the_boom := body.row_id() == "checkpoint_gate"
+				var axis := across_it if is_the_boom else Vector2.RIGHT
+				var covered := {}
+				for tile in body.row().ground_shape().tiles_under(body.placed_at(), axis):
+					covered[SpanningStreets.offset_across(map, segment, map.tile_to_world(tile))] = true
+				var every_road_tile := true
+				for offset in section.width():
+					if section.is_road(offset) and not covered.has(offset):
+						every_road_tile = false
+				var only_its_own := true
+				for offset: int in covered:
+					if section.is_road(offset) != is_the_boom:
+						only_its_own = false
+				t.check(only_its_own and (every_road_tile or not is_the_boom),
+						"%s: its %s covers %s only (%s)" % [name, "boom" if is_the_boom else "hut",
+						"road tiles, all of them" if is_the_boom else "sidewalk tiles", covered.keys()])
 
 ## How far the lowered boom a gate planned like `gate` draws reaches to either side of its ground
 ## point, across the road it bars: `x` the near edge (negative), `y` the far edge, along the

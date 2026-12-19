@@ -71,6 +71,7 @@ func run(t: TestRunner) -> void:
 	_test_door_bodies_stand_on_their_own_ground(t)
 	_test_nothing_the_day_places_reaches_into_a_doors_gap(t)
 	_test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t)
+	_test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -1240,3 +1241,46 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 					% [map.city_seed(), day] + "(%.1f in %.1f..%.1f)"
 					% [gate_across, across_low, across_high])
 	t.check(checked > 0, "at least one street door's gate was measured (%d)" % checked)
+
+## **The wall and a door stand one body on each sidewalk and one on the road, on a street of any width**,
+## whichever way it runs, on a street of six tiles and of seven (`SpanningStreets`): the bodies are
+## placed by the street's bands and not counted by a body's radius, which lays four on 224px and puts a
+## hut on the road. The road's wall body posts no guard, the sidewalks' keep theirs, a hut stands on a
+## sidewalk and the gate on the road, the boom reaches half the road either way, and the bodies leave no
+## strip of 28px across the street that nothing covers. The ground is a hand-laid map of each lattice,
+## since the case is the street's width and no seed lays a street seven tiles wide.
+func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [true, false]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var section := segment.section()
+			var name := "a street of %d tiles running %s" % [section.width(),
+					"across the screen" if horizontal else "up it"]
+			var wall := SealPlanner.place_hard_on(rows, map, segment, "roadblock", true)
+			var plan := RegionPlan.new()
+			RegionPlanner.stand_door(rows, map, segment, plan)
+			var door := plan.door_plans()
+			t.check(wall.size() == 3 and door.size() == 3,
+					"%s: the wall stands three bodies (%d) and the door three (%d)" % [name, wall.size(), door.size()])
+			if wall.size() != 3 or door.size() != 3:
+				continue
+			for i in 3:
+				var at_wall := SpanningStreets.offset_across(map, segment, wall[i].placed_at())
+				var at_door := SpanningStreets.offset_across(map, segment, door[i].placed_at())
+				t.check(at_wall == at_door and section.is_road(at_wall) == (i == StreetSpread.ROAD),
+						"%s: body %d of the wall and of the door stand on the same tile, on the road only for the road's (%d, %d)"
+						% [name, i, at_wall, at_door])
+				var guards := wall[i].row().look().guard_sides().size()
+				t.check(guards == (0 if i == StreetSpread.ROAD else 2),
+						"%s: the wall's body %d posts %d guards" % [name, i, guards])
+				t.check(door[i].row_id() == ("checkpoint_gate" if i == StreetSpread.ROAD else "checkpoint_hut"),
+						"%s: the door's body %d is %s" % [name, i, door[i].row_id()])
+			t.check(is_equal_approx(door[StreetSpread.ROAD].obstructs_within(), section.road_px() * 0.5),
+					"%s: the boom reaches half the road either way (%.0f of %.0f)"
+					% [name, door[StreetSpread.ROAD].obstructs_within(), section.road_px()])
+			for bodies: Array[EventPlan] in [wall, door]:
+				var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, bodies))
+				t.check(gap < 28.0, "%s: %s leaves no strip of 28px across it (%.0f)"
+						% [name, "the wall" if bodies == wall else "the door", gap])

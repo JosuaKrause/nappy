@@ -79,6 +79,7 @@ func run(t: TestRunner) -> void:
 	_test_thinning_takes_a_body_from_few_pairs_and_leaves_most_whole(t)
 	_test_the_doorstep_still_reaches_the_corridor_after_thinning(t)
 	_test_hard_seals_cover_the_street_edge_to_edge(t)
+	_test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t)
 	_test_whole_scene_hard_seals_place_a_single_body(t)
 	_test_a_placed_crash_keeps_its_two_car_bodies(t)
 	_test_squeezing_past_a_crash_costs_more_than_half_the_meter(t)
@@ -375,11 +376,10 @@ func _candidate_of(row_id: String) -> SealPlanner.Candidate:
 			return candidate
 	return null
 
-## Where a hard seal's bodies stand across `segment`: the spacing the planner gives any world rect
-## (`SealPlanner.positions_across`, which `place_hard_on`, the door structure and the mast sites
-## all call), over the street's whole tile rect.
+## Where a hard seal's bodies stand across `segment`: the spacing the planner gives a hard seal
+## (`StreetSpread.by_reach()`), over the street's whole tile rect.
 func _hard_positions(map: CityMap, segment: StreetNetwork.Segment, def: EventDef) -> Array[Vector2]:
-	return SealPlanner.positions_across(map.tile_rect_to_world(segment.tile_rect()),
+	return StreetSpread.by_reach(map.tile_rect_to_world(segment.tile_rect()),
 			segment.horizontal, def.obstructs_within())
 
 func _repaint_for(map: CityMap, day: int) -> void:
@@ -1000,7 +1000,7 @@ func _first_real_segment(map: CityMap) -> StreetNetwork.Segment:
 			return segment
 	return null
 
-## `SealPlanner.positions_across`'s contract for a hard seal: a hard seal's bodies span the street's whole
+## `StreetSpread.by_reach`'s contract for a hard seal: a hard seal's bodies span the street's whole
 ## 192px width with no gap between them, whatever the row's own `obstructs_within()` is — see
 ## `seal_planner.gd`'s class doc, "no gap between them." Checked directly for every `HARD`
 ## candidate, including all four dedicated hard-seal pictures, rather than trusted from the
@@ -1039,9 +1039,46 @@ func _test_hard_seals_cover_the_street_edge_to_edge(t: TestRunner) -> void:
 					"hard seal %s's bodies %d and %d touch with no gap" % [candidate.id, i, i + 1])
 	t.check(checked >= 5, "and every hard candidate was checked, M64's four included (%d)" % checked)
 
+## **What shuts a street leaves no strip of 28px across it, on a street of any width**: every hard seal's
+## bodies and a closure's barrier, on a street of six tiles and of seven, running either way
+## (`SpanningStreets`). A hard seal's bodies are spread by their own reach over the street's width, so
+## the whole-scene rows (the fallen tree, 96px a side, half of 192) stand one body on 224px too and leave
+## 16px each side of it, which she cannot pass; the closure's barrier is as wide as its mouth, the
+## street's own width. Hand-laid ground, since the case is the street's width and no seed lays a street
+## seven tiles wide.
+func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [true, false]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var section := segment.section()
+			var name := "a street of %d tiles running %s" % [section.width(),
+					"across the screen" if horizontal else "up it"]
+			var checked := 0
+			for candidate in SealPlanner.candidates():
+				if candidate.strength != SealPlanner.Strength.HARD:
+					continue
+				var def := rows.by_id(candidate.def_ids[0])
+				var reaches: Array[Vector2] = []
+				for at in _hard_positions(map, segment, def):
+					reaches.append(Vector2(SpanningStreets.across(map, segment, at), def.obstructs_within()))
+				var gap := SpanningStreets.widest_gap(segment, reaches)
+				t.check(gap < 28.0, "%s: the hard seal %s leaves no strip of 28px across it (%.0f)"
+						% [name, candidate.id, gap])
+				checked += 1
+			t.check(checked >= 5, "%s: every hard seal was checked (%d)" % [name, checked])
+			var barrier := RoadClosure.new(RoadClosure.Kind.ROADWORKS, segment)
+			var mouth := barrier.mouth_rects()[0]
+			var across_mouth := float((mouth.size.y if horizontal else mouth.size.x) * Tuning.TILE_SIZE)
+			t.check(is_equal_approx(barrier.barrier_width(), across_mouth)
+					and is_equal_approx(across_mouth, section.width_px()),
+					"%s: a closure's barrier is as wide as its mouth, the street (%.0f of %.0f)"
+					% [name, barrier.barrier_width(), section.width_px()])
+
 ## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` are
 ## authored at
-## `obstructs_within()` 96 — exactly half the 192px street — so `positions_across` places exactly one
+## `obstructs_within()` 96 — exactly half the 192px street — so `StreetSpread.by_reach()` places exactly one
 ## body spanning it edge to edge, rather than repeating the scene several times across the street.
 ## See each row's own class doc in `event_catalogue.gd`.
 func _test_whole_scene_hard_seals_place_a_single_body(t: TestRunner) -> void:
@@ -1186,7 +1223,7 @@ func _test_no_seal_body_stands_in_a_street_tree(t: TestRunner) -> void:
 ## **No seal stands over a building**, with its body or with the ground its picture is drawn over
 ## (`tests/seal_reach_rig.gd`'s measure). *(Inbox #785 in minty-lemur, 2026-10-18: "I saw wood on the roof for
 ## example")* A street's cross-section ends at the buildings either side, so a hard seal's outer
-## pieces stand flush with its edges (`SealPlanner.positions_across()`); the barricade, wider than
+## pieces stand flush with its edges (`StreetSpread.by_reach()`); the barricade, wider than
 ## half a share of the street, is the row that reached over them. Every seal of every day, on every
 ## map.
 func _test_no_seal_reaches_over_a_building(t: TestRunner) -> void:

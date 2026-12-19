@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_a_kerbed_body_still_pins_the_frontage(t)
 	_test_a_roadblock_covers_its_own_sidewalk_and_the_road(t)
 	_test_a_closing_roadblock_covers_all_of_its_street(t)
+	_test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t)
 	_test_stationary_vehicles_have_a_side_and_an_end_picture(t)
 	_test_a_wide_scene_faces_its_street(t)
 	_test_a_crash_is_two_cars_solid_inside_the_street_it_closes(t)
@@ -768,6 +769,44 @@ func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:
 					open += 1
 				at_across += 1.0
 			t.check(open == 0, "%s leaves %d px of its street open" % [name, open])
+
+## **What spans a street is as long as the street it stands on is wide**: on a lattice whose streets are
+## seven tiles wide up the screen and six across it, a plan of the roadblock, the closing roadblock or the
+## door's boom on a road tile of each direction holds the row as long as that street. The roadblock reaches
+## half the street less a sidewalk's from its kerb, the closing one half the street from its middle and the
+## boom half the road from its own; the row the catalogue holds, before it stands anywhere, is the one for
+## the widest street, and a plan placed nowhere (a junction box) keeps it. On the game's own lattice the
+## plan's row is the catalogue's.
+func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var sidewalk := lattice.sidewalk_px()
+		for id: String in ["roadblock", "closing_roadblock", "checkpoint_gate"]:
+			var row := rows.by_id(id)
+			var widest := lattice.streets(lattice.up().width() >= lattice.across().width())
+			for vertical: bool in [true, false]:
+				var street := lattice.streets(vertical)
+				var road_tile := street.start_of(1) + street.road_start()
+				var block_tile := lattice.streets(not vertical).end_of(1) + 2
+				var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
+				var at := (Vector2(tile) + Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE)
+				var plan := EventPlan.new(row, at)
+				var expected: float = {
+					"roadblock": (street.width_px() - sidewalk) * 0.5,
+					"closing_roadblock": street.width_px() * 0.5,
+					"checkpoint_gate": street.road_px() * 0.5,
+				}[id]
+				var name := "%s on a street of %d tiles running %s" % [id, street.width(),
+						"up the screen" if vertical else "across it"]
+				t.check(is_equal_approx(plan.obstructs_within(), expected),
+						"%s reaches %.0fpx either way (%.0f)" % [name, expected, plan.obstructs_within()])
+				t.check(is_equal_approx(row.obstructs_within(), plan.obstructs_within())
+						== (street.width() == widest.width()),
+						"%s: the row the catalogue holds is the one for the widest street" % name)
+				var junction := EventPlan.new(row, (Vector2(lattice.box_rect(Vector2i.ONE).get_center())
+						+ Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE))
+				t.check(is_equal_approx(junction.obstructs_within(), row.obstructs_within()),
+						"%s: a plan in a junction box keeps the row as it is" % id)
 
 ## Whether `shape`, standing at `stands` with its spine along `axis`, is solid at the point on the
 ## line across the street through `placed` that lies `at_across` along `across`.
