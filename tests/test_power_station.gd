@@ -362,7 +362,7 @@ func _test_the_stacks_stand_in_the_entities_depth_order(t: TestRunner) -> void:
 ## drawer that records its front, as the city hands it the real one; what is checked is the clerestory
 ## band the front was drawn with. What puts the light out on the last night is `tests/test_blackout.gd`'s.
 func _test_the_hall_is_lit_only_on_the_last_night(t: TestRunner) -> void:
-	var hall := Building.new()
+	var hall := Building.new(FrontGrid.new())
 	var front := RecordingFrontDrawer.new()
 	var atlas := AtlasLibrary.new()
 	hall.equip(atlas, RoofDrawer.new(atlas), front)
@@ -410,7 +410,7 @@ func _clerestory_band(front: RecordingFrontDrawer) -> Array[StringName]:
 ## draw kind tag at the moment it enters the tree: the frame recorder classifies a node as it is
 ## added, so a tag put on afterwards would leave the layer's draws uncounted.
 func _test_the_yard_layer_is_tagged_scenery_as_it_enters_the_tree(t: TestRunner) -> void:
-	var station := Building.new()
+	var station := Building.new(FrontGrid.new())
 	station.stand_on(Rect2i(), Vector2(96.0, 256.0), 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
 	station.dress_as_power_station(0, Vector2i.ZERO)
 	station.equip(null, null, null)

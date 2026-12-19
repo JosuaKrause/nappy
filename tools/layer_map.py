@@ -114,6 +114,8 @@ FILES: dict[str, str] = {
     "src/city/city_generator.gd": "model",
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
+    # how a front is divided into bays and floors is a value every reader of a front is handed, data
+    "src/city/front_grid.gd": "data",
     "src/city/garbage_sacks.gd": "model",
     "src/city/graffiti.gd": "model",
     "src/city/graffiti_look.gd": "data",

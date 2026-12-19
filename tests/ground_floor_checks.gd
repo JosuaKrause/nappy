@@ -6,6 +6,13 @@ extends RefCounted
 ## What a building's front shows, read off the pictures it was drawn with (`tests/front_reads.gd`).
 const FrontReads := preload("res://tests/front_reads.gd")
 
+## How many columns apart, centre to centre, two fire escapes of one front stand at the least: their
+## pictures are 48px wide with 72px of wall between them, so 120px, four columns of 32px.
+const ESCAPES_APART := 4
+## The fewest columns a front carries a second escape on: both keep off the corner columns and stand
+## `ESCAPES_APART` from each other.
+const SECOND_ESCAPE_FROM := 7
+
 ## The ground floor's cell of column `col`, in local space: one tile, in the same top-left convention
 ## every picture's corner is put in (a cell's corner is `(-columns * TILE / 2 + col * TILE, -TILE)`).
 static func ground_cell(building: Building, col: int) -> Rect2:
@@ -40,7 +47,7 @@ static func check_fire_escape(t: TestRunner, front: FrontReads, label: String) -
 		t.check(rows == landings, "%s: every escape on a front climbs the same floors (%s, %s)" % [label, rows, landings])
 	t.check(building.district() == GameEnums.BlockPurpose.RESIDENTIAL,
 			"%s: only a residential front carries a fire escape" % label)
-	t.check(building.wall_tiles() >= Building.FIRE_ESCAPE_MIN_WALL_ROWS,
+	t.check(building.wall_tiles() >= Building.FIRE_ESCAPE_MIN_FLOORS,
 			"%s: a front with a fire escape has three floors at least (%d)" % [label, building.wall_tiles()])
 	t.check(landings[0] == 1,
 			"%s: the lowest balcony is the first floor's, on the ground floor's top edge (row %d)"
@@ -53,10 +60,10 @@ static func check_fire_escape(t: TestRunner, front: FrontReads, label: String) -
 				"%s: a balcony on every floor between, so each flight lands on the next (%s)" % [label, landings])
 	t.check(escapes.size() <= 2, "%s: a front never carries more than two fire escapes (%d)" % [label, escapes.size()])
 	if escapes.size() == 2:
-		t.check(absi(escapes[0] - escapes[1]) >= Building.FIRE_ESCAPE_GAP_COLUMNS,
+		t.check(absi(escapes[0] - escapes[1]) >= ESCAPES_APART,
 				"%s: two escapes on one front keep the minimum gap (%s, need %d)"
-				% [label, escapes, Building.FIRE_ESCAPE_GAP_COLUMNS])
-		t.check(building.columns() >= Building.SECOND_FIRE_ESCAPE_MIN_COLUMNS,
+				% [label, escapes, ESCAPES_APART])
+		t.check(building.columns() >= SECOND_ESCAPE_FROM,
 				"%s: a second escape only appears on a front wide enough for one (%d columns)"
 				% [label, building.columns()])
 	for col in escapes:

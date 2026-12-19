@@ -1,0 +1,50 @@
+1. the protest's cost through its middle by which street the line is laid along (wall line 48)
+   street across (junctions 224) stretch 1.146 k=0.87: 45.1 k=0.88: 46.0 k=0.89: 47.0 k=0.90: 47.9
+   street up (junctions 192) stretch 1.161 k=0.87: 45.7 k=0.88: 46.6 k=0.89: 47.6 k=0.90: 48.5
+   in a junction, along the street across stretch 1.146 k=0.87: 45.1 k=0.88: 46.0 k=0.89: 47.0 k=0.90: 47.9
+   in a junction, along the street up stretch 1.161 k=0.87: 45.7 k=0.88: 46.6 k=0.89: 47.6 k=0.90: 48.5
+   centred on the middle of a block: stretch 1.119 k=0.87: 44.0 k=0.88: 44.9 k=0.89: 45.9 k=0.90: 46.8
+
+2. a core that ends the day is a plain circle (the plan's section 3): what the telegraph owes then
+   reversing_lorry  across band in noise px 161.2 px -> 3.51 s; outer in noise px less a plain core 172.8 px -> 3.76 s; today 2.80 s
+   reversing_lorry  up     band in noise px 161.2 px -> 3.51 s; outer in noise px less a plain core 172.8 px -> 3.76 s; today 2.80 s
+   firefight        across band in noise px 354.0 px -> 7.70 s; outer in noise px less a plain core 354.0 px -> 7.70 s; today 6.30 s
+   firefight        up     band in noise px 354.0 px -> 7.70 s; outer in noise px less a plain core 354.0 px -> 7.70 s; today 6.30 s
+
+3. FarSidewalk.pass_net_beside() with its bounds left at +-heard_within() px (as main has them) against the whole stretch heard
+   a standing row in the middle of a block of a street across, the far sidewalk's middle (128 px), fall 5.4, the plan's peak factor
+   homeless_yeller  at 160 px of its block: whole    1.1   cut at +-210 px    1.1   
+   homeless_yeller  at 300 px of its block: whole    0.7   cut at +-210 px    0.7   
+   busker           at 160 px of its block: whole   -2.5   cut at +-190 px   -2.0   
+   busker           at 300 px of its block: whole   -2.1   cut at +-190 px   -2.1   
+   leaf_blower      at 160 px of its block: whole   -2.8   cut at +-190 px   -2.3   
+   leaf_blower      at 300 px of its block: whole   -2.3   cut at +-190 px   -2.3   
+   loudspeaker      at 160 px of its block: whole    1.2   cut at +-210 px    1.2   
+   loudspeaker      at 300 px of its block: whole    0.8   cut at +-210 px    0.8   
+   curfew_announce  at 160 px of its block: whole   35.0   cut at +-210 px   35.0   
+   curfew_announce  at 300 px of its block: whole   32.2   cut at +-210 px   32.2   
+   ice_cream_van    at 160 px of its block: whole   -6.3   cut at +-240 px   -6.3   
+   ice_cream_van    at 300 px of its block: whole   -6.5   cut at +-240 px   -6.1   
+   night_raid       at 160 px of its block: whole   27.0   cut at +-330 px   27.5   
+   night_raid       at 300 px of its block: whole   25.0   cut at +-330 px   26.9   
+   reversing_lorry  at 160 px of its block: whole   -5.9   cut at +-175 px   -5.9   
+   reversing_lorry  at 300 px of its block: whole   -5.5   cut at +-175 px   -5.5   
+   protest          at 160 px of its block: whole    9.0   cut at +-269 px   11.0   
+   protest          at 300 px of its block: whole    7.7   cut at +-269 px    9.6   
+   firefight        at 160 px of its block: whole   54.7   cut at +-374 px   56.4   
+   firefight        at 300 px of its block: whole   54.1   cut at +-374 px   56.4   
+
+4. how far along its own sidewalk a standing row is heard, by where in its block it stands (block 0..320, then a street of 224)
+   dog_walker       at   0: 105 W 131 E  at  80: 121 W 131 E  at 160: 131 W 131 E  at 240: 131 W 121 E  at 320: 131 W 105 E  at 432: 105 W 105 E
+   homeless_yeller  at   0: 210 W 262 E  at  80: 226 W 258 E  at 160: 242 W 242 E  at 240: 258 W 226 E  at 320: 262 W 210 E  at 432: 234 W 234 E
+   curfew_announce  at   0: 210 W 262 E  at  80: 226 W 258 E  at 160: 242 W 242 E  at 240: 258 W 226 E  at 320: 262 W 210 E  at 432: 234 W 234 E
+   night_raid       at   0: 356 W 394 E  at  80: 356 W 378 E  at 160: 362 W 362 E  at 240: 378 W 356 E  at 320: 394 W 356 E  at 432: 384 W 384 E
+
+5. the share of a period a row covers on its own sidewalk against the period's growth
+   street across period 544 px (x1.214 of today's 448); to a noise 480 px (x1.071); mean stretch along 1.133
+   street up     period 512 px (x1.143 of today's 448); to a noise 448 px (x1.000); mean stretch along 1.143
+
+6. the silent stretch of a period on her own sidewalk, px, for the man who shouts (reach 210 each way)
+   today                        heard   420 of 448 px, silent   28 px = 0.30 s of walking
+   Opus, street across (mean)   heard   482 of 544 px, silent   62 px = 0.67 s of walking
+   6/5 along                    heard   504 of 544 px, silent   40 px = 0.43 s of walking

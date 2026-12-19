@@ -1,0 +1,16 @@
+The local, uncommitted edit the "head in view" runs were made with (reverted afterwards), in
+src/events/simulation/event_instance.gd, EventInstance._share_in_her_view(), before its last line:
+
+	if OS.get_environment("EXP_HEAD_IN_VIEW") != "":
+		var whole := drawn_rect()
+		var head := Rect2(whole.position, Vector2(whole.size.x, whole.size.y / 3.0))
+		return 1.0 if view.share_of(head) >= 0.999 else 0.0
+
+With the stop's share left at a third, the stand then begins on the first tick the top third of his
+drawn box is whole in her view.
+
+Runs (day 1, WALK_MODES=HIS, WALK_CAMTRACK=1, through tools/test.sh probes/walk_thoughts_by_seed.gd):
+  line follower:    WALK_REACT=1.5
+  standing reader:  WALK_STAND=1 WALK_REACT=2.0
+  head-*:  EXP_HEAD_IN_VIEW=1, seeds 1:150 and the six late-send seeds 1108,1142,1179,1197,1210,1252
+  today-*: main as it is, seeds 1,2,6 (line follower) and 1,2 (standing reader)

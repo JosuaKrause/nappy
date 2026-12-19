@@ -76,15 +76,14 @@ func mark_the_burnt_frontage() -> void:
 
 ## The way in of the building directly north of the sidewalk point `sidewalk` — the same lot
 ## `mark_the_burnt_frontage()` burns behind a scar — as a world point half a tile up its ground
-## floor, on the door (`Building.way_in_local_x()`, the one nearest `sidewalk` on a front with
+## floor, on the door (`Building.way_in_local_point()`, the one nearest `sidewalk` on a front with
 ## several storefronts). `Vector2.INF` with no building there. Day 8's red arrow and its task's
 ## contact end here: *"or better to the door"* (sandy-egret).
 func way_in_behind(sidewalk: Vector2) -> Vector2:
 	var building := _building_behind(sidewalk)
 	if building == null:
 		return Vector2.INF
-	var x := building.way_in_local_x(sidewalk.x - building.position.x)
-	return building.position + Vector2(x, -Tuning.TILE_SIZE * 0.5)
+	return building.position + building.way_in_local_point(sidewalk.x - building.position.x)
 
 ## What shows on the front of the building directly north of the sidewalk point `sidewalk`
 ## (`Building.facade()`), the one `mark_the_burnt_frontage()` burns behind a scar left there: what day
@@ -117,34 +116,35 @@ func present_block(block: Vector2i, state: CityState) -> void:
 			building.show_condition(condition)
 	mark_the_burnt_frontage()
 
-## Boards the neighbor's window for the rest of the run: the third-floor window — row index
-## 3, ground floor is row 0 — nearest above her own door (her building draws a window in every column
-## of an upper floor, so the column nearest her door), on the one home-block `Building` the
+## Boards the neighbor's window for the rest of the run: the third-floor window — floor index
+## 3, ground floor is floor 0 — nearest above her own door (her building draws a window in every bay
+## of an upper floor, so the bay nearest her door), on the one home-block `Building` the
 ## door notch actually stands in front of (`_home_door_building()`). Her own floor, the top one at
 ## this height, down the hall from her own door. It stands above the top of the screen at the
 ## normal camera on her doorstep, facing away down the street — turning to face the building
 ## brings it into frame (PLAYTEST-134, statement 4 revisited). Idempotent, so
 ## `ResistanceHappenings.start_day()` calling it every day from day 11 on costs nothing once it is
-## set. That building always has at least four wall rows (`City.HOME_BUILDING_WALL_ROWS`), fixed
-## rather than rolled, so there is no shorter front here for a topmost row to stand in for it.
+## set. That building always has at least four floors (`City.HOME_BUILDING_WALL_ROWS` tiles of wall, four
+## floors at a floor of one tile), fixed rather than rolled, so there is no shorter front here for a
+## topmost floor to stand in for it.
 func board_neighbor_window() -> void:
 	var building := _home_door_building()
-	if not building or building.neighbor_window_col() >= 0:
+	if not building or building.neighbor_window_bay() >= 0:
 		return
 	var door_centre_x := (_door_x_range.x + _door_x_range.y) * 0.5
-	var best_col := 0
+	var best_bay := 0
 	var best_distance := INF
-	for col in building.columns():
-		if not building.has_window_at(building.neighbor_window_row(), col):
+	for bay in building.bays():
+		if not building.has_window_at(building.neighbor_window_floor(), bay):
 			continue
-		var distance := absf(building.column_centre_x(col) - door_centre_x)
+		var distance := absf(building.bay_centre_x(bay) - door_centre_x)
 		if distance < best_distance:
 			best_distance = distance
-			best_col = col
-	building.board_neighbor_window_at(best_col)
+			best_bay = bay
+	building.board_neighbor_window_at(best_bay)
 	_trace.note("contact",
 			"the neighbor's window is boarded at column %d, row %d (the third floor)"
-			% [best_col, building.neighbor_window_row()])
+			% [best_bay, building.neighbor_window_floor()])
 
 ## The one `Building` the door stands in front of, her own, as the city told it
 ## (`Building.is_her_building()`).
