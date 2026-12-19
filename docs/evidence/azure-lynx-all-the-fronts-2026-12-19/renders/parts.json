@@ -768,5 +768,12 @@
    66
   ],
   "over": 64
+ },
+ "window_dark_cooler_bars_loose": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
  }
 }

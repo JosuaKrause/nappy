@@ -1,0 +1,6 @@
+round 1 main load 11.26 -> 17.78
+round 1 head load 17.78 -> 15.01
+round 2 head load 15.01 -> 15.61
+round 2 main load 15.61 -> 15.27
+round 3 main load 15.27 -> 14.74
+round 3 head load 14.74 -> 13.93

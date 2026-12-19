@@ -3,10 +3,25 @@ extends RefCounted
 ## hand-laid lattice (a junction box with an arm on each of its four sides, the arms between it and the
 ## next boxes), over a map that answers the closures, the barred streets and the soft seals set on it
 ## and the bodies standing. No watcher and no events: the piece is handed her tile and the barrier's.
+##
+## The box every case stands in is the one at the crossing of the second street each way (`_InUse.box()`, its first tile),
+## and the lattice's arms are around it: on the game's lattice (a block is 8 tiles, a street 6) north y 8 to 13, south
+## y 20 to 27, west x 6 to 13, east x 20 to 27. Every case runs on the game's lattice, on one whose streets up the screen
+## are seven wide and across it six, and on the reverse (`_on_the_lattice()`), where an arm's width and its length are
+## those of its own street.
 
-## The box every case stands in, `BOX` its first tile, and the lattice's arms around it:
-## north y 8 to 13, south y 20 to 27, west x 6 to 13, east x 20 to 27 (a block is 8 tiles, a street 6).
-const BOX := Vector2i(14, 14)
+## The lattice the cases of one pass stand on, the game's where none is chosen: a class of its own, so that the map below
+## asks it as the cases do.
+class _InUse:
+	static var chosen: StreetLattice = null
+
+	static func lattice() -> StreetLattice:
+		return chosen if chosen else Lattices.game()
+
+	## The first tile of the box at the crossing of the second street each way.
+	static func box() -> Vector2i:
+		return Vector2i(lattice().up().start_of(1), lattice().across().start_of(1))
+
 const NOBODY := Vector2i(-1000000, -1000000)
 
 ## A map whose tiles are the ones laid on it, with today's closures and barred streets set on it.
@@ -15,7 +30,7 @@ class _Ground extends CityMap:
 	var _barred := {}
 
 	func _init() -> void:
-		super(Lattices.game())
+		super(_InUse.lattice())
 
 	func close(tile: Vector2i) -> void:
 		_closed[tile] = true
@@ -30,7 +45,7 @@ class _Ground extends CityMap:
 			return GameEnums.TileType.BUILDING
 		if offsets.x >= 0 and offsets.y >= 0:
 			return GameEnums.TileType.ROAD
-		var on_the_road := Lattices.up().is_road(offsets.x) if offsets.x >= 0 else Lattices.across().is_road(offsets.y)
+		var on_the_road := _InUse.lattice().up().is_road(offsets.x) if offsets.x >= 0 else _InUse.lattice().across().is_road(offsets.y)
 		return GameEnums.TileType.ROAD if on_the_road else GameEnums.TileType.SIDEWALK
 
 	## Overrides CityMap.is_closed.
@@ -43,26 +58,26 @@ class _Ground extends CityMap:
 
 ## The street an arm of the box belongs to: one running across the screen where `step` does.
 func _street_of(step: Vector2i) -> StreetSection:
-	return Lattices.game().streets(step.x == 0)
+	return _InUse.lattice().streets(step.x == 0)
 
 ## The tiles of one arm of the box: `step` is the way the arm leads from the box.
 func _arm(step: Vector2i) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
-	for along in range(Lattices.game().block()):
+	for along in range(_InUse.lattice().block()):
 		for across in _street_of(step).width():
 			if step.x != 0:
-				var x := BOX.x + Lattices.up().width() + along if step.x > 0 else BOX.x - 1 - along
-				tiles.append(Vector2i(x, BOX.y + across))
+				var x := _InUse.box().x + _InUse.lattice().up().width() + along if step.x > 0 else _InUse.box().x - 1 - along
+				tiles.append(Vector2i(x, _InUse.box().y + across))
 			else:
-				var y := BOX.y + Lattices.across().width() + along if step.y > 0 else BOX.y - 1 - along
-				tiles.append(Vector2i(BOX.x + across, y))
+				var y := _InUse.box().y + _InUse.lattice().across().width() + along if step.y > 0 else _InUse.box().y - 1 - along
+				tiles.append(Vector2i(_InUse.box().x + across, y))
 	return tiles
 
 ## An arm's tile at `along` tiles from the box, `across` tiles in from the arm's first column or row.
 func _on(step: Vector2i, along: int, across: int) -> Vector2i:
 	if step.x != 0:
-		return Vector2i(BOX.x + Lattices.up().width() + along if step.x > 0 else BOX.x - 1 - along, BOX.y + across)
-	return Vector2i(BOX.x + across, BOX.y + Lattices.across().width() + along if step.y > 0 else BOX.y - 1 - along)
+		return Vector2i(_InUse.box().x + _InUse.lattice().up().width() + along if step.x > 0 else _InUse.box().x - 1 - along, _InUse.box().y + across)
+	return Vector2i(_InUse.box().x + across, _InUse.box().y + _InUse.lattice().across().width() + along if step.y > 0 else _InUse.box().y - 1 - along)
 
 func _bar(map: _Ground, step: Vector2i) -> void:
 	for tile in _arm(step):
@@ -92,10 +107,16 @@ func _in_by(way: WayBack, step: Vector2i) -> void:
 	var tiles: Array[Vector2i] = []
 	for along in range(3, -1, -1):
 		tiles.append(_on(step, along, 2))
-	tiles.append(BOX + Vector2i(2, 2))
+	tiles.append(_InUse.box() + Vector2i(2, 2))
 	_walk(way, tiles)
 
 func run(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 2)]:
+		_InUse.chosen = lattice
+		_on_the_lattice(t)
+	_InUse.chosen = null
+
+func _on_the_lattice(t: TestRunner) -> void:
 	_test_a_seal_points_away_from_it_on_her_side(t)
 	_test_on_the_barriers_own_row_there_is_no_way(t)
 	_test_a_street_with_a_second_body_to_the_box_has_no_way(t)
@@ -151,12 +172,13 @@ func _test_a_street_with_a_second_body_to_the_box_has_no_way(t: TestRunner) -> v
 	clear.walked(_on(Vector2i.DOWN, 3, 2))
 	t.check(clear.from(_on(Vector2i.DOWN, 5, 1)) == Vector2i.UP, "with no second body, the way to the box is clear (%s)" % [clear.from(_on(Vector2i.DOWN, 5, 1))])
 
-## **A fence on her own row, in another lane, ends the way**: it is the next barrier along the street.
+## **A fence on her own row, in another lane, ends the way**: it is the next barrier along the street, in the outermost
+## lane of it too, which a street of the other direction's narrower width does not hold.
 func _test_a_closed_tile_on_her_own_row_ends_the_way(t: TestRunner) -> void:
 	var map := _Ground.new()
 	_bar(map, Vector2i.DOWN)
 	_stand(map, _on(Vector2i.DOWN, 5, 1))
-	map.close(_on(Vector2i.DOWN, 2, 4))
+	map.close(_on(Vector2i.DOWN, 2, _street_of(Vector2i.DOWN).width() - 1))
 	var way := WayBack.new(map)
 	way.walked(_on(Vector2i.DOWN, 2, 1))
 	t.check(way.from(_on(Vector2i.DOWN, 5, 1)) == Vector2i.ZERO, "a closed tile on her row, in another lane: no way back")
@@ -192,9 +214,9 @@ func _test_a_closure_points_back_along_the_street_she_came_by(t: TestRunner) -> 
 
 ## **Only streets the day has not shut are remembered**: in by an open arm, into a shut arm and out
 ## again, back is the open arm, whatever shuts the other (a hard seal, a region wall, a soft pair, a
-## road closure); and a walk that begins in a shut arm has no way.
+## road closure, a closure of the street's outermost lane alone); and a walk that begins in a shut arm has no way.
 func _test_only_open_streets_are_remembered(t: TestRunner) -> void:
-	for kind: String in ["hard seal", "region wall", "soft pair", "road closure"]:
+	for kind: String in ["hard seal", "region wall", "soft pair", "road closure", "closed outer lane"]:
 		var map := _Ground.new()
 		_bar(map, Vector2i.RIGHT)
 		_close_first_row(map, Vector2i.RIGHT)
@@ -206,16 +228,18 @@ func _test_only_open_streets_are_remembered(t: TestRunner) -> void:
 				_bar(map, Vector2i.UP)
 			"soft pair":
 				_soft_pair(map, Vector2i.UP, 3)
+			"closed outer lane":
+				map.close(_on(Vector2i.UP, 1, _street_of(Vector2i.UP).width() - 1))
 			_:
 				_close_first_row(map, Vector2i.UP)
 		var way := WayBack.new(map)
 		_in_by(way, Vector2i.LEFT)
 		_walk(way, [_on(Vector2i.UP, 0, 2), _on(Vector2i.UP, 1, 2), _on(Vector2i.UP, 2, 2), _on(Vector2i.UP, 1, 2),
-				_on(Vector2i.UP, 0, 2), BOX + Vector2i(2, 2)] as Array[Vector2i])
+				_on(Vector2i.UP, 0, 2), _InUse.box() + Vector2i(2, 2)] as Array[Vector2i])
 		t.check(way.from(_on(Vector2i.RIGHT, 0, 2)) == Vector2i.LEFT,
 				"into a street shut by a %s and out again, back is the open arm, not that street (%s)" % [kind, way.from(_on(Vector2i.RIGHT, 0, 2))])
 		var begun := WayBack.new(map)
-		_walk(begun, [_on(Vector2i.UP, 2, 2), _on(Vector2i.UP, 0, 2), BOX + Vector2i(2, 2)] as Array[Vector2i])
+		_walk(begun, [_on(Vector2i.UP, 2, 2), _on(Vector2i.UP, 0, 2), _InUse.box() + Vector2i(2, 2)] as Array[Vector2i])
 		t.check(begun.from(_on(Vector2i.RIGHT, 0, 2)) == Vector2i.ZERO,
 				"a walk begun in a street shut by a %s has no way back" % [kind])
 	
@@ -226,7 +250,7 @@ func _test_a_street_that_is_no_arm_of_the_box_is_no_way(t: TestRunner) -> void:
 	_bar(map, Vector2i.RIGHT)
 	_close_first_row(map, Vector2i.RIGHT)
 	var way := WayBack.new(map)
-	_walk(way, [Vector2i(30, 22), Vector2i(30, 23), BOX + Vector2i(2, 2)] as Array[Vector2i])
+	_walk(way, [Vector2i(30, 22), Vector2i(30, 23), _InUse.box() + Vector2i(2, 2)] as Array[Vector2i])
 	t.check(way.from(_on(Vector2i.RIGHT, 0, 2)) == Vector2i.ZERO, "the last street walked leads to another box: no way")
 
 ## **A seal two tiles up an arm is not against the box**: from the box the answer is none, so a
@@ -262,7 +286,7 @@ func _test_a_new_walk_forgets(t: TestRunner) -> void:
 	var way := WayBack.new(map)
 	_in_by(way, Vector2i.LEFT)
 	way.begin_walk()
-	way.walked(BOX + Vector2i(2, 2))
+	way.walked(_InUse.box() + Vector2i(2, 2))
 	t.check(way.from(_on(Vector2i.RIGHT, 0, 2)) == Vector2i.ZERO, "after a new walk begins, the street she walked before is not remembered")
 
 ## **What shuts a street**: a barred segment (a closure, a region wall, a hard seal), a soft pair on
@@ -285,5 +309,5 @@ func _test_which_way_a_street_runs(t: TestRunner) -> void:
 	var way := WayBack.new(map)
 	t.check(way.runs_along(_on(Vector2i.DOWN, 2, 2)) == Vector2i.DOWN, "a street up the screen runs down")
 	t.check(way.runs_along(_on(Vector2i.RIGHT, 2, 2)) == Vector2i.RIGHT, "a street across the screen runs right")
-	t.check(way.runs_along(BOX + Vector2i(2, 2)) == Vector2i.ZERO, "none in a junction box")
+	t.check(way.runs_along(_InUse.box() + Vector2i(2, 2)) == Vector2i.ZERO, "none in a junction box")
 	t.check(way.runs_along(Vector2i(10, 10)) == Vector2i.ZERO, "none in a block")

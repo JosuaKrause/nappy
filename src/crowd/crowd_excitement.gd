@@ -267,11 +267,13 @@ func _begin_the_projection(_velocity: Vector2) -> void:
 	_projected_from = _agent.global_position
 	_projected_silent_squared = _projection_silent_squared()
 
-## The field at the translated point, the same as `_field()` there; the body translates with it, so
-## its own velocity, the one the projection runs on, orients it.
+## The field at one sample of the projection, the same as `_field()` there. A crowd body's field
+## lives in plain px, so it is asked at her place slid back by what the body has moved, and the
+## body's own velocity, the one the projection runs on, orients it.
 ##
 ## Overrides ExcitementSource._projected_field.
-func _projected_field(sample: Vector2, velocity: Vector2) -> float:
+func _projected_field(its_place: Vector2, her_place: Vector2, velocity: Vector2) -> float:
+	var sample := her_place - (its_place - _projected_from)
 	if _projected_from.distance_squared_to(sample) > _projected_silent_squared:
 		return 0.0
 	return _falloff_at(GroundShape.eccentric_distance(_projected_from, velocity, sample))
