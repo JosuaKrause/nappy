@@ -15,6 +15,8 @@ Every figure is on quiet sidewalk (ground multiplier 1.0) with nothing built bet
 
 **`The pass — awake`/`The pass — asleep`** are the net points from one real pass at `Tuning.WALK_SPEED` — she and the row's own instance going different directions, the row moving exactly as the game moves it (pacing, mobile, or held still), averaged over 8 samples of its own pulse phase except where the two paragraphs below say otherwise. `M174Pass.pass_net_averaged()` (`tests/probes/m174_pass.gd`) is the simulation, shared rather than duplicated — `tests/test_event_phase.gd`'s own relationship tests run the identical code. Dashed for a row that pursues or waits (`EventDef.pursues()` or `EventDef.waits_for_her()`: alley_mouse, pigeon_flock, squirrels, charging_dog, door_guard, alley_robbery, robber_giving_chase, van_guard_giving_chase, policeman_giving_chase, guardsman_giving_chase) — its notice and chase state is driven by where the player is, which the rig never tells it, so there is no pass to measure, the same reason `docs/EVENTS.md`'s own run-through column is empty for such a row. The 0px column is dashed for a row with a solid, still body (`obstructs_within() > 0.0`) — she cannot walk the same line as a thing she cannot walk through.
 
+**The `far sidewalk` column of the pass is what the same walk costs from the middle of the sidewalk across the street**, a street running across the screen, as the other columns are measured: the offset is the lattice's own, from the middle of her sidewalk to the middle of the far one (`StreetSection.sidewalk_middle()`), never a number written here. It is what a pass on the far side costs beside what the near columns say, so a change that makes a noise reach across a street, or stop short of it, shows in this column alone.
+
 **A row that comes at her is met the moment it is created, its telegraph already spent.** A `TOWARD_PLAYER` row (`loose_dog`, `schoolchildren`, `street_chase`, `cyclist`) is not on a tile: it is created just off screen down her own line, after its screen-edge warning when it telegraphs (the cyclist, `EventManager.spawn_warned()`) and at once when it does not (the loose dog, the schoolchildren and the street chase, `EventsAhead._send_down_her_line()`), coming at her at its own intensity. So its pass is simulated from that creation, at the closest it can be made on any heading (`Offscreen.min_boundary()`, the view's half height, so the figure does not depend on which way a walk was going), moving as it moves. Such a row is measured once rather than averaged over 8 pulse phases: it is created at the age that has it reach her, walking into it from where it is created closest, at the loud of its beat (`EventSpawner.age_when_warned()`), so how far through the beat it is when it reaches her is fixed, not a phase she happens to arrive on.
 
 **Every other row is walked up to, and its telegraph is long over by then** — a `MAP` placement was made at dawn — so those passes start after the telegraph and nothing above changes what they say. The dog walker the director sends ahead of her down her line is priced the same: it is created past its telegraph at a point of its beat drawn on the director's stream (`EventDirector.age_it_is_sent_at()`), so the point that reaches her is as free as for one she walks up to, wherever it is created.
@@ -226,136 +228,136 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 
 ## The pass — awake
 
-| id                   |       0px |      20px |      40px |      80px |     120px |
-| -------------------- | --------- | --------- | --------- | --------- | --------- |
-| playground           |     -19.5 |     -19.4 |     -18.9 |     -16.5 |     -11.7 |
-| squirrels            |         — |         — |         — |         — |         — |
-| cat_dash             |      -0.9 |      -0.9 |      -0.9 |      -1.5 |       0.0 |
-| alley_mouse          |         — |         — |         — |         — |         — |
-| dog_walker           |      16.1 |      15.3 |      12.6 |       1.6 |       0.0 |
-| cafe_tables          |         — |       0.5 |      -0.4 |       0.0 |       0.0 |
-| delivery_van         |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |
-| homeless_yeller      |      11.1 |      11.0 |      10.3 |       7.3 |       2.2 |
-| busker               |         — |      12.0 |      11.2 |       7.1 |      -0.1 |
-| construction         |         — |     -25.9 |     -25.5 |     -23.9 |     -20.9 |
-| repair_van           |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |
-| fire_truck           |      31.6 |      31.5 |      31.2 |      29.5 |      26.4 |
-| burning_building     |     -33.9 |     -33.8 |     -33.5 |     -32.3 |     -30.1 |
-| burnt_shell          |      -6.3 |      -6.3 |      -5.9 |       0.0 |       0.0 |
-| loose_dog            |      24.3 |      23.7 |      22.1 |      14.1 |       2.1 |
-| schoolchildren       |      14.0 |      13.4 |      12.1 |       5.0 |       0.0 |
-| street_chase         |       8.1 |       7.8 |       6.5 |       1.5 |       0.0 |
-| market_stall         |         — |       2.5 |       1.3 |       0.0 |       0.0 |
-| leaf_blower          |         — |      22.6 |      18.7 |       7.1 |      -0.1 |
-| pigeon_flock         |         — |         — |         — |         — |         — |
-| cyclist              |       5.5 |       5.3 |       4.3 |      -0.4 |       0.0 |
-| ice_cream_van        |         — |      -0.3 |      -0.7 |      -2.4 |      -5.5 |
-| food_cart            |         — |       0.6 |       0.0 |       0.0 |       0.0 |
-| reversing_lorry      |         — |       5.6 |       4.9 |       1.6 |      -4.1 |
-| charging_dog         |         — |         — |         — |         — |         — |
-| chatting_mother      |      -2.1 |      -2.1 |      -1.9 |       0.0 |       0.0 |
-| police_patrol        |       3.3 |       3.1 |       2.9 |       1.0 |      -1.9 |
-| poster_crew          |         — |      -5.3 |      -5.5 |      -6.5 |       0.0 |
-| poster_crew_square   |         — |      -5.3 |      -5.5 |      -6.5 |       0.0 |
-| loudspeaker          |         — |      14.4 |      13.6 |       9.7 |       2.8 |
-| curfew_announce      |      55.3 |      54.6 |      52.7 |      43.5 |      27.1 |
-| roadblock            |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |
-| closing_roadblock    |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |
-| checkpoint_hut       |         — |      -4.6 |      -4.4 |      -3.2 |       0.0 |
-| checkpoint_gate      |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| checkpoint_post      |         — |      -4.6 |      -4.4 |      -3.2 |       0.0 |
-| door_guard           |         — |         — |         — |         — |         — |
-| abduction            |         — |         — |         — |         — |         — |
-| alley_robbery        |         — |         — |         — |         — |         — |
-| night_raid           |         — |      36.2 |      35.5 |      32.7 |      27.2 |
-| military_convoy      |      29.8 |      29.7 |      29.2 |      27.2 |      23.2 |
-| barricade            |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| protest              |         — |      26.0 |      25.3 |      21.7 |      15.3 |
-| firefight            |         — |      66.4 |      65.6 |      62.4 |      56.4 |
-| fallen_tree          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| car_accident         |         — |      90.2 |      78.1 |      15.8 |       0.0 |
-| skip                 |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| scaffolding          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| burst_water_main     |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| moving_van           |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| burnt_out_car        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| collapsed_frontage   |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| works_fence          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| neighbor             |      -3.5 |      -3.0 |       0.0 |       0.0 |       0.0 |
-| robber_giving_chase  |         — |         — |         — |         — |         — |
-| van_guard_giving_chase |         — |         — |         — |         — |         — |
-| policeman_giving_chase |         — |         — |         — |         — |         — |
-| guardsman_giving_chase |         — |         — |         — |         — |         — |
-| finale_explosion     |     -58.9 |     -58.8 |     -59.0 |     -59.3 |     -59.8 |
-| lane_crater          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| impact_crater        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| masked_pursuer       |       8.0 |       7.7 |       6.7 |       2.1 |       0.0 |
-| basement_steam       |         — |     -11.5 |     -10.5 |      -5.3 |       0.0 |
+| id                   |       0px |      20px |      40px |      80px |     120px | far sidewalk |
+| -------------------- | --------- | --------- | --------- | --------- | --------- | ------------ |
+| playground           |     -19.5 |     -19.4 |     -18.9 |     -16.5 |     -11.7 |        -10.2 |
+| squirrels            |         — |         — |         — |         — |         — |            — |
+| cat_dash             |      -0.9 |      -0.9 |      -0.9 |      -1.5 |       0.0 |          0.0 |
+| alley_mouse          |         — |         — |         — |         — |         — |            — |
+| dog_walker           |      16.1 |      15.3 |      12.6 |       1.6 |       0.0 |          0.0 |
+| cafe_tables          |         — |       0.5 |      -0.4 |       0.0 |       0.0 |          0.0 |
+| delivery_van         |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |        -10.2 |
+| homeless_yeller      |      11.1 |      11.0 |      10.3 |       7.3 |       2.2 |          1.0 |
+| busker               |         — |      12.0 |      11.2 |       7.1 |      -0.1 |         -1.5 |
+| construction         |         — |     -25.9 |     -25.5 |     -23.9 |     -20.9 |        -20.1 |
+| repair_van           |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |        -10.2 |
+| fire_truck           |      31.6 |      31.5 |      31.2 |      29.5 |      26.4 |         25.6 |
+| burning_building     |     -33.9 |     -33.8 |     -33.5 |     -32.3 |     -30.1 |        -29.5 |
+| burnt_shell          |      -6.3 |      -6.3 |      -5.9 |       0.0 |       0.0 |          0.0 |
+| loose_dog            |      24.3 |      23.7 |      22.1 |      14.1 |       2.1 |          0.0 |
+| schoolchildren       |      14.0 |      13.4 |      12.1 |       5.0 |       0.0 |          0.0 |
+| street_chase         |       8.1 |       7.8 |       6.5 |       1.5 |       0.0 |          0.0 |
+| market_stall         |         — |       2.5 |       1.3 |       0.0 |       0.0 |          0.0 |
+| leaf_blower          |         — |      22.6 |      18.7 |       7.1 |      -0.1 |         -1.5 |
+| pigeon_flock         |         — |         — |         — |         — |         — |            — |
+| cyclist              |       5.5 |       5.3 |       4.3 |      -0.4 |       0.0 |          0.0 |
+| ice_cream_van        |         — |      -0.3 |      -0.7 |      -2.4 |      -5.5 |         -6.3 |
+| food_cart            |         — |       0.6 |       0.0 |       0.0 |       0.0 |          0.0 |
+| reversing_lorry      |         — |       5.6 |       4.9 |       1.6 |      -4.1 |         -5.1 |
+| charging_dog         |         — |         — |         — |         — |         — |            — |
+| chatting_mother      |      -2.1 |      -2.1 |      -1.9 |       0.0 |       0.0 |          0.0 |
+| police_patrol        |       3.3 |       3.1 |       2.9 |       1.0 |      -1.9 |         -2.5 |
+| poster_crew          |         — |      -5.3 |      -5.5 |      -6.5 |       0.0 |          0.0 |
+| poster_crew_square   |         — |      -5.3 |      -5.5 |      -6.5 |       0.0 |          0.0 |
+| loudspeaker          |         — |      14.4 |      13.6 |       9.7 |       2.8 |          1.2 |
+| curfew_announce      |      55.3 |      54.6 |      52.7 |      43.5 |      27.1 |         23.3 |
+| roadblock            |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |        -16.3 |
+| closing_roadblock    |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |        -16.3 |
+| checkpoint_hut       |         — |      -4.6 |      -4.4 |      -3.2 |       0.0 |          0.0 |
+| checkpoint_gate      |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| checkpoint_post      |         — |      -4.6 |      -4.4 |      -3.2 |       0.0 |          0.0 |
+| door_guard           |         — |         — |         — |         — |         — |            — |
+| abduction            |         — |         — |         — |         — |         — |            — |
+| alley_robbery        |         — |         — |         — |         — |         — |            — |
+| night_raid           |         — |      36.2 |      35.5 |      32.7 |      27.2 |         25.8 |
+| military_convoy      |      29.8 |      29.7 |      29.2 |      27.2 |      23.2 |         22.2 |
+| barricade            |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| protest              |         — |      26.0 |      25.3 |      21.7 |      15.3 |         13.7 |
+| firefight            |         — |      66.4 |      65.6 |      62.4 |      56.4 |         54.7 |
+| fallen_tree          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| car_accident         |         — |      90.2 |      78.1 |      15.8 |       0.0 |          0.0 |
+| skip                 |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| scaffolding          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| burst_water_main     |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| moving_van           |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| burnt_out_car        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| collapsed_frontage   |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| works_fence          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| neighbor             |      -3.5 |      -3.0 |       0.0 |       0.0 |       0.0 |          0.0 |
+| robber_giving_chase  |         — |         — |         — |         — |         — |            — |
+| van_guard_giving_chase |         — |         — |         — |         — |         — |            — |
+| policeman_giving_chase |         — |         — |         — |         — |         — |            — |
+| guardsman_giving_chase |         — |         — |         — |         — |         — |            — |
+| finale_explosion     |     -58.9 |     -58.8 |     -59.0 |     -59.3 |     -59.8 |        -59.8 |
+| lane_crater          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| impact_crater        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| masked_pursuer       |       8.0 |       7.7 |       6.7 |       2.1 |       0.0 |          0.0 |
+| basement_steam       |         — |     -11.5 |     -10.5 |      -5.3 |       0.0 |          0.0 |
 
 ## The pass — asleep
 
-| id                   |       0px |      20px |      40px |      80px |     120px |
-| -------------------- | --------- | --------- | --------- | --------- | --------- |
-| playground           |     -19.5 |     -19.4 |     -18.9 |     -16.5 |     -11.7 |
-| squirrels            |         — |         — |         — |         — |         — |
-| cat_dash             |      -2.5 |      -2.4 |      -2.4 |      -2.2 |       0.0 |
-| alley_mouse          |         — |         — |         — |         — |         — |
-| dog_walker           |       4.3 |       4.0 |       2.7 |      -2.0 |       0.0 |
-| cafe_tables          |         — |      -3.3 |      -3.1 |       0.0 |       0.0 |
-| delivery_van         |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |
-| homeless_yeller      |      -3.2 |      -3.2 |      -3.5 |      -4.6 |      -6.4 |
-| busker               |         — |      -4.5 |      -4.8 |      -6.2 |      -8.7 |
-| construction         |         — |     -25.9 |     -25.5 |     -23.9 |     -20.9 |
-| repair_van           |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |
-| fire_truck           |      10.9 |      10.8 |      10.7 |       9.9 |       8.4 |
-| burning_building     |     -33.9 |     -33.8 |     -33.5 |     -32.3 |     -30.1 |
-| burnt_shell          |      -8.0 |      -7.9 |      -7.2 |       0.0 |       0.0 |
-| loose_dog            |      10.0 |       9.7 |       8.9 |       5.0 |      -0.6 |
-| schoolchildren       |       4.6 |       4.4 |       3.8 |       0.5 |       0.0 |
-| street_chase         |       2.0 |       1.9 |       1.3 |      -0.9 |       0.0 |
-| market_stall         |         — |      -2.2 |      -2.2 |       0.0 |       0.0 |
-| leaf_blower          |         — |       1.3 |      -0.6 |      -6.2 |      -8.7 |
-| pigeon_flock         |         — |         — |         — |         — |         — |
-| cyclist              |       1.1 |       1.1 |       0.7 |      -1.1 |       0.0 |
-| ice_cream_van        |         — |     -14.2 |     -14.3 |     -14.6 |     -15.2 |
-| food_cart            |         — |      -1.6 |       0.0 |       0.0 |       0.0 |
-| reversing_lorry      |         — |      -7.1 |      -7.3 |      -8.2 |      -9.8 |
-| charging_dog         |         — |         — |         — |         — |         — |
-| chatting_mother      |      -4.4 |      -4.2 |      -3.7 |       0.0 |       0.0 |
-| police_patrol        |      -4.2 |      -4.3 |      -4.3 |      -4.9 |      -5.6 |
-| poster_crew          |         — |      -9.3 |      -9.0 |      -8.0 |       0.0 |
-| poster_crew_square   |         — |      -9.3 |      -9.0 |      -8.0 |       0.0 |
-| loudspeaker          |         — |      -4.3 |      -4.6 |      -6.0 |      -8.6 |
-| curfew_announce      |      18.1 |      17.7 |      16.9 |      12.5 |       4.8 |
-| roadblock            |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |
-| closing_roadblock    |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |
-| checkpoint_hut       |         — |      -8.1 |      -7.7 |      -5.0 |       0.0 |
-| checkpoint_gate      |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| checkpoint_post      |         — |      -8.1 |      -7.7 |      -5.0 |       0.0 |
-| door_guard           |         — |         — |         — |         — |         — |
-| abduction            |         — |         — |         — |         — |         — |
-| alley_robbery        |         — |         — |         — |         — |         — |
-| night_raid           |         — |       0.6 |       0.3 |      -0.8 |      -3.1 |
-| military_convoy      |       8.8 |       8.7 |       8.5 |       7.6 |       5.7 |
-| barricade            |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| protest              |         — |      -1.5 |      -1.7 |      -3.1 |      -5.7 |
-| firefight            |         — |      14.6 |      14.3 |      12.9 |      10.2 |
-| fallen_tree          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| car_accident         |         — |      44.1 |      37.9 |       5.6 |       0.0 |
-| skip                 |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| scaffolding          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| burst_water_main     |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| moving_van           |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| burnt_out_car        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| collapsed_frontage   |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| works_fence          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| neighbor             |      -3.5 |      -3.0 |       0.0 |       0.0 |       0.0 |
-| robber_giving_chase  |         — |         — |         — |         — |         — |
-| van_guard_giving_chase |         — |         — |         — |         — |         — |
-| policeman_giving_chase |         — |         — |         — |         — |         — |
-| guardsman_giving_chase |         — |         — |         — |         — |         — |
-| finale_explosion     |     -62.3 |     -62.2 |     -62.3 |     -62.3 |     -62.4 |
-| lane_crater          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| impact_crater        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
-| masked_pursuer       |       1.5 |       1.3 |       0.9 |      -1.1 |       0.0 |
-| basement_steam       |         — |     -11.5 |     -10.5 |      -5.3 |       0.0 |
+| id                   |       0px |      20px |      40px |      80px |     120px | far sidewalk |
+| -------------------- | --------- | --------- | --------- | --------- | --------- | ------------ |
+| playground           |     -19.5 |     -19.4 |     -18.9 |     -16.5 |     -11.7 |        -10.2 |
+| squirrels            |         — |         — |         — |         — |         — |            — |
+| cat_dash             |      -2.5 |      -2.4 |      -2.4 |      -2.2 |       0.0 |          0.0 |
+| alley_mouse          |         — |         — |         — |         — |         — |            — |
+| dog_walker           |       4.3 |       4.0 |       2.7 |      -2.0 |       0.0 |          0.0 |
+| cafe_tables          |         — |      -3.3 |      -3.1 |       0.0 |       0.0 |          0.0 |
+| delivery_van         |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |        -10.2 |
+| homeless_yeller      |      -3.2 |      -3.2 |      -3.5 |      -4.6 |      -6.4 |         -6.8 |
+| busker               |         — |      -4.5 |      -4.8 |      -6.2 |      -8.7 |         -9.1 |
+| construction         |         — |     -25.9 |     -25.5 |     -23.9 |     -20.9 |        -20.1 |
+| repair_van           |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |        -10.2 |
+| fire_truck           |      10.9 |      10.8 |      10.7 |       9.9 |       8.4 |          8.0 |
+| burning_building     |     -33.9 |     -33.8 |     -33.5 |     -32.3 |     -30.1 |        -29.5 |
+| burnt_shell          |      -8.0 |      -7.9 |      -7.2 |       0.0 |       0.0 |          0.0 |
+| loose_dog            |      10.0 |       9.7 |       8.9 |       5.0 |      -0.6 |         -1.3 |
+| schoolchildren       |       4.6 |       4.4 |       3.8 |       0.5 |       0.0 |          0.0 |
+| street_chase         |       2.0 |       1.9 |       1.3 |      -0.9 |       0.0 |          0.0 |
+| market_stall         |         — |      -2.2 |      -2.2 |       0.0 |       0.0 |          0.0 |
+| leaf_blower          |         — |       1.3 |      -0.6 |      -6.2 |      -8.7 |         -9.1 |
+| pigeon_flock         |         — |         — |         — |         — |         — |            — |
+| cyclist              |       1.1 |       1.1 |       0.7 |      -1.1 |       0.0 |          0.0 |
+| ice_cream_van        |         — |     -14.2 |     -14.3 |     -14.6 |     -15.2 |        -15.4 |
+| food_cart            |         — |      -1.6 |       0.0 |       0.0 |       0.0 |          0.0 |
+| reversing_lorry      |         — |      -7.1 |      -7.3 |      -8.2 |      -9.8 |         -9.8 |
+| charging_dog         |         — |         — |         — |         — |         — |            — |
+| chatting_mother      |      -4.4 |      -4.2 |      -3.7 |       0.0 |       0.0 |          0.0 |
+| police_patrol        |      -4.2 |      -4.3 |      -4.3 |      -4.9 |      -5.6 |         -5.7 |
+| poster_crew          |         — |      -9.3 |      -9.0 |      -8.0 |       0.0 |          0.0 |
+| poster_crew_square   |         — |      -9.3 |      -9.0 |      -8.0 |       0.0 |          0.0 |
+| loudspeaker          |         — |      -4.3 |      -4.6 |      -6.0 |      -8.6 |         -9.1 |
+| curfew_announce      |      18.1 |      17.7 |      16.9 |      12.5 |       4.8 |          3.1 |
+| roadblock            |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |        -16.3 |
+| closing_roadblock    |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |        -16.3 |
+| checkpoint_hut       |         — |      -8.1 |      -7.7 |      -5.0 |       0.0 |          0.0 |
+| checkpoint_gate      |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| checkpoint_post      |         — |      -8.1 |      -7.7 |      -5.0 |       0.0 |          0.0 |
+| door_guard           |         — |         — |         — |         — |         — |            — |
+| abduction            |         — |         — |         — |         — |         — |            — |
+| alley_robbery        |         — |         — |         — |         — |         — |            — |
+| night_raid           |         — |       0.6 |       0.3 |      -0.8 |      -3.1 |         -3.7 |
+| military_convoy      |       8.8 |       8.7 |       8.5 |       7.6 |       5.7 |          5.3 |
+| barricade            |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| protest              |         — |      -1.5 |      -1.7 |      -3.1 |      -5.7 |         -6.4 |
+| firefight            |         — |      14.6 |      14.3 |      12.9 |      10.2 |          9.4 |
+| fallen_tree          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| car_accident         |         — |      44.1 |      37.9 |       5.6 |       0.0 |          0.0 |
+| skip                 |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| scaffolding          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| burst_water_main     |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| moving_van           |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| burnt_out_car        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| collapsed_frontage   |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| works_fence          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| neighbor             |      -3.5 |      -3.0 |       0.0 |       0.0 |       0.0 |          0.0 |
+| robber_giving_chase  |         — |         — |         — |         — |         — |            — |
+| van_guard_giving_chase |         — |         — |         — |         — |         — |            — |
+| policeman_giving_chase |         — |         — |         — |         — |         — |            — |
+| guardsman_giving_chase |         — |         — |         — |         — |         — |            — |
+| finale_explosion     |     -62.3 |     -62.2 |     -62.3 |     -62.3 |     -62.4 |        -62.3 |
+| lane_crater          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| impact_crater        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
+| masked_pursuer       |       1.5 |       1.3 |       0.9 |      -1.1 |       0.0 |          0.0 |
+| basement_steam       |         — |     -11.5 |     -10.5 |      -5.3 |       0.0 |          0.0 |

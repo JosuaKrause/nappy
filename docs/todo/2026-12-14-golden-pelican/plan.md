@@ -383,21 +383,20 @@ direction with real sidewalk tiles:
 
 ## 8. The order of pull requests
 
-B, D and E are each tested on the 7-and-6 fixture as well as on the game's lattice. What failed on a wider street while the lattice was built is section 14, with the step that takes each.
+D and E are each tested on the 7-and-6 fixture as well as on the game's lattice. What failed on a wider street while the lattice was built is section 14, with the step that takes each.
 **Before the streets get two widths, every pick of a street's direction under `src/` is tried the wrong way round**, in a pull
 request of its own that changes tests only: a script swaps the direction at one pick at a time, and a pick
 no test notices gets a check or goes to the step that rebuilds it (the rethink on #2377). The letters are the signed plan's, whose
-A was the lattice as one object (section 3.1) and whose C the route search's cells (section 3.2).
+A was the lattice as one object (section 3.1) and whose B and C the generator and the route search's cells (section 3.2).
 
 | | Mechanism | She sees after it | Stays at today's size | Meets |
 |---|---|---|---|---|
-| B | **The generator on an odd lattice.** The footing's place | nothing | everything | none |
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
-| G | **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224, recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
+| G | **Waits for the entry curly-marmot, whose plan changes the widths below (the tile counts and sizes of this row are replaced by it).** **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224, recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
-| I | **A parked vehicle is its footprint.** The rectangle, the curb-or-middle rule, the field kept, the dawn reading it, the role, the corner measured again on the new lattice, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**; each parked vehicle at 1.9 | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
+| I | **Waits for the entry curly-marmot, whose plan fixes the sidewalk's width and where a vehicle stands in it (the vehicles stay as planned).** **A parked vehicle is its footprint.** The rectangle, the curb-or-middle rule, the field kept, the dawn reading it, the role, the corner measured again on the new lattice, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**; each parked vehicle at 1.9 | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
 | J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
 | K | **The crash and the wrecks at real size**, on both street widths | the whole game at one size | nothing | crash #2342, judged after it |
 
@@ -411,7 +410,7 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 | What gentle-plover parks along the street | D changes how `way_beside()` names a lane; I replaces "the body stays its own shape" with the footprint |
 | feature-taxis-in-the-traffic | in before H, which renders its model at 1.9 |
 | The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
-| #2341 men out of vehicles | merged with main after the lattice; its doors read the van's footprint; judged after J |
+| #2341 men out of vehicles | parked until J; merged with main after the lattice, which takes the azure-elk noise steps in; its doors read the van's footprint; judged after J |
 | #2342 crash (art-crash-with-people-arguing) | rendered for 192 and 224; installed by K |
 | #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed at 1.9 with or after I. #2316 needs its render with the hole behind |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |
@@ -561,11 +560,10 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
 
 ## 14. What a run on the wider street showed
 
-Measured while the lattice was built (the pull request #2377). The rows of `test_generator`, `test_tutorial_route`, `test_seals`, `test_events_scheduler` and `test_events_placement` are from a run on the route search's cells as bands (#2386), where `test_route_tree` passes. The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what #2377 touched, until the time was up. 120 passed. Those that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
+Measured while the lattice was built (the pull request #2377). The rows of `test_tutorial_route`, `test_seals`, `test_events_scheduler` and `test_events_placement` are from a run on the route search's cells as bands (#2386), where `test_route_tree` passes. The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what #2377 touched, until the time was up. 120 passed. Those that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
 
 | Suite | Why it fails on three tiles | Step |
 |---|---|---|
-| `test_generator` | a square 23 tiles wide has no middle for a footing of two | B |
 | `test_tutorial_route` | a tile written for a street of six: on seven it is the road and not the park-side sidewalk | G |
 | `test_seals` | the one-tree street's tree is at a written tile | G |
 | `test_turns` | from a street running across, the turn over the far lane comes out as a turn round: the car drives back the way it came | D |
