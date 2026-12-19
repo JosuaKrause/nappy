@@ -29,6 +29,22 @@ var _cities := {}
 ## The lattice the case being run lays its cities out on: `run()` stands each of `_lattices()` here in turn.
 var _lattice: StreetLattice = null
 
+## The one number of the rows a building needs (`CityGenerator.MIN_BUILDING_ROWS`) the cities of the case being
+## run are laid by, handed to the generator with the lattice.
+var _least_rows := CityGenerator.MIN_BUILDING_ROWS
+
+## **The fixture of the city the rows are written for**: blocks of 10 on streets seven tiles wide up the screen and
+## six across it, with the least rows of a building 4. A case on it asks of the generator's rows what no
+## lattice of today's can: a floor and a roof of two rows in every lot, a court inside a block between pieces
+## three rows deep, a front yard beside her doorstep. Nothing is built on it in the game.
+const FIXTURE_BLOCK := 10
+const FIXTURE_LEAST_ROWS := 4
+## How many of `_seed(i)`'s cities the fixture's sweep that validates every guarantee checks.
+const FIXTURE_SEEDS_TO_VALIDATE := 40
+
+## How many seeds the sweep that validates every guarantee checks on the lattice being run.
+var _seeds_to_validate := SEEDS_TO_VALIDATE
+
 ## **The lattices every case here is run on**: the game's, and one of streets seven tiles wide up the
 ## screen and six across it (`Lattices.seven_up_six_across()`), where a case that asks the wrong
 ## direction's width, or counts a period or a middle in even tiles, finds a city that is not the one
@@ -40,26 +56,39 @@ func _lattices() -> Array[StreetLattice]:
 ## holds anything on a generated map, which is what makes one copy safe to hand round.
 func _map(i: int) -> CityMap:
 	if i >= CACHED_SEEDS:
-		return CityGenerator.generate(_seed(i), _lattice)
+		return CityGenerator.generate(_seed(i), _lattice, _least_rows)
 	if not _cities.has(i):
-		_cities[i] = CityGenerator.generate(_seed(i), _lattice)
+		_cities[i] = CityGenerator.generate(_seed(i), _lattice, _least_rows)
 	var found: CityMap = _cities[i]
 	return found
 
 func run(t: TestRunner) -> void:
 	_test_each_direction_of_a_street_is_read_where_the_generator_picks_one(t)
 	for lattice in _lattices():
-		_lattice = lattice
-		_cities.clear()
+		_stand_on(lattice, CityGenerator.MIN_BUILDING_ROWS, SEEDS_TO_VALIDATE)
 		_run_on_the_lattice(t)
+		_test_a_calm_zone_is_a_route_rather_than_a_lap(t)
+	_stand_on(Lattices.seven_up_six_across(FIXTURE_BLOCK, 2), FIXTURE_LEAST_ROWS, FIXTURE_SEEDS_TO_VALIDATE)
+	_run_on_the_lattice(t)
+	_test_every_seed_makes_a_city_itself(t)
 
+## Makes `lattice` the one the next cases lay their cities out on, by `least_rows`.
+func _stand_on(lattice: StreetLattice, least_rows: int, seeds_to_validate: int) -> void:
+	_lattice = lattice
+	_least_rows = least_rows
+	_seeds_to_validate = seeds_to_validate
+	_cities.clear()
+
+## **The cases that hold on every lattice the generator is run on**, the game's, streets seven and six wide, and
+## the fixture of blocks of 10 (`FIXTURE_BLOCK`) at the least rows 4. A calm zone's own relation to the
+## sleep meter is left to its case: the meter's rate is set for the game's blocks.
 func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_a_blocks_buildings_are_what_its_holes_leave(t)
 	_test_layout_maths(t)
 	_test_guarantees_hold_across_seeds(t)
 	_test_determinism(t)
 	_test_buildings_tile_the_blocks(t)
-	_test_no_building_is_one_row_deep(t)
+	_test_no_building_is_shallower_than_its_lots_least(t)
 	_test_a_one_row_piece_is_a_validation_problem(t)
 	_test_home_opens_onto_the_street(t)
 	_test_a_precincts_own_ground_is_never_built_over(t)
@@ -68,7 +97,6 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_calm_zones_are_one_lot_of_one_thing(t)
 	_test_calm_is_never_at_the_edge_or_beside_the_spine(t)
 	_test_no_two_calm_areas_are_in_each_others_ring(t)
-	_test_a_calm_zone_is_a_route_rather_than_a_lap(t)
 	_test_a_dead_end_is_a_dead_end(t)
 	_test_a_big_building_joins_two_blocks(t)
 	_test_the_placements_make_what_they_roll(t)
@@ -81,6 +109,9 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_a_quiet_square_has_its_monument_at_its_centre(t)
 	_test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t)
 	_test_the_second_opinion_sees_a_tutorial_street_gone(t)
+	_test_a_court_inside_a_block_leaves_the_rows_the_block_leaves(t)
+	_test_a_front_yard_is_no_building_and_is_there_where_a_piece_cannot_hold_a_floor(t)
+	_test_two_calm_areas_are_reached_from_the_door(t)
 
 # ------------------------------------------------------------------- pieces ---
 
@@ -89,7 +120,8 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 ## what a generated city holds: `building_lots()` inside each single-block lot, against the holes
 ## the block's layout and the home name. A block with no hole is one building, the lot itself; a
 ## through-alley splits it into two slabs either side; a corner square leaves an L of two rects;
-## the home's notch in the middle of the south edge leaves three. A block a big building spans
+## the home's notch in the middle of the south edge leaves three pieces, each a building or, where it is
+## shallower than the city's least rows, a front yard (`CityMap.front_yard_lots()`). A block a big building spans
 ## into its neighbour is left to `_test_a_big_building_joins_two_blocks`. Every piece lies inside the lot,
 ## clear of every hole, and the pieces and holes together are the lot's whole area.
 ## **A quiet square has a statue or a fountain at its centre, and she walks round its footing**
@@ -170,7 +202,7 @@ func _test_a_blocks_buildings_are_what_its_holes_leave(t: TestRunner) -> void:
 				holes.append(map.home_tile_rect())
 			var pieces: Array[Rect2i] = []
 			var joined := false
-			for rect: Rect2i in map.building_lots():
+			for rect: Rect2i in _lots_and_front_yards(map):
 				if lot.encloses(rect):
 					pieces.append(rect)
 				elif lot.intersects(rect):
@@ -180,7 +212,7 @@ func _test_a_blocks_buildings_are_what_its_holes_leave(t: TestRunner) -> void:
 			var where := "seed %d: block %s" % [_seed(i), block]
 			var hole_area := _area(holes)
 			t.check(_area(pieces) + hole_area == lot.size.x * lot.size.y,
-					"%s: its buildings and holes make up the lot (%d + %d of %d)"
+					"%s: its buildings, front yards and holes make up the lot (%d + %d of %d)"
 					% [where, _area(pieces), hole_area, lot.size.x * lot.size.y])
 			t.check(not _overlaps(pieces), "%s: its building pieces never overlap" % where)
 			for piece in pieces:
@@ -200,12 +232,21 @@ func _test_a_blocks_buildings_are_what_its_holes_leave(t: TestRunner) -> void:
 						% [where, pieces.size()])
 			elif holes.size() == 1 and block == map.home_block_coordinate():
 				seen.home += 1
-				t.check(pieces.size() == 3, "%s: the home's notch leaves three (got %d)"
+				t.check(pieces.size() == 3,
+						"%s: the home's notch leaves three pieces, buildings or front yards (got %d)"
 						% [where, pieces.size()])
 			elif layout.has_open_ground():
 				seen.court += 1
 	for kind: String in seen:
 		t.check(seen[kind] > 0, "some generated block is a %s one (%d found)" % [kind, seen[kind]])
+
+## The lot of every building the city stands and every front yard beside her doorstep: the solid ground the
+## generator cut into pieces.
+func _lots_and_front_yards(map: CityMap) -> Array[Rect2i]:
+	var pieces: Array[Rect2i] = []
+	pieces.append_array(map.building_lots())
+	pieces.append_array(map.front_yard_lots())
+	return pieces
 
 func _area(rects: Array[Rect2i]) -> int:
 	var total := 0
@@ -240,7 +281,7 @@ func _test_layout_maths(t: TestRunner) -> void:
 
 func _test_guarantees_hold_across_seeds(t: TestRunner) -> void:
 	var failures: Array[String] = []
-	for i in SEEDS_TO_VALIDATE:
+	for i in _seeds_to_validate:
 		var map := _map(i)
 		var problems := CityGenerator.validation_problems(map)
 		if not problems.is_empty():
@@ -250,24 +291,25 @@ func _test_guarantees_hold_across_seeds(t: TestRunner) -> void:
 
 func _test_determinism(t: TestRunner) -> void:
 	for i in 5:
-		var first := CityGenerator.generate(_seed(i), _lattice)
-		var second := CityGenerator.generate(_seed(i), _lattice)
+		var first := CityGenerator.generate(_seed(i), _lattice, _least_rows)
+		var second := CityGenerator.generate(_seed(i), _lattice, _least_rows)
 		t.check(first.walk_tiles() == second.walk_tiles(),
 				"seed %d regenerates the identical map" % _seed(i))
 		t.check(first.home_tile_rect() == second.home_tile_rect(), "seed %d puts the home back" % _seed(i))
 		t.check(first.calm_blocks_now() == second.calm_blocks_now(), "seed %d keeps its parks" % _seed(i))
 
-	var a := CityGenerator.generate(_seed(1), _lattice)
-	var b := CityGenerator.generate(_seed(2), _lattice)
+	var a := CityGenerator.generate(_seed(1), _lattice, _least_rows)
+	var b := CityGenerator.generate(_seed(2), _lattice, _least_rows)
 	t.check(a.walk_tiles() != b.walk_tiles(), "different seeds produce different cities")
 
 func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 	for i in 12:
 		var map := _map(i)
 		var building_tiles := map.tiles_of_type(GameEnums.TileType.BUILDING).size()
-		t.check(_area(map.building_lots()) == building_tiles,
-				"seed %d: building rects cover every BUILDING tile exactly once" % _seed(i))
-		t.check(not _overlaps(map.building_lots()), "seed %d: no two buildings overlap" % _seed(i))
+		t.check(_area(_lots_and_front_yards(map)) == building_tiles,
+				"seed %d: building rects and front yards cover every BUILDING tile exactly once" % _seed(i))
+		t.check(not _overlaps(_lots_and_front_yards(map)),
+				"seed %d: no two buildings or front yards overlap" % _seed(i))
 
 		var stray := 0
 		for rect: Rect2i in map.building_lots():
@@ -276,36 +318,56 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 					stray += 1
 		t.check(stray == 0, "seed %d: no building sits on a walkable tile (%d did)" % [_seed(i), stray])
 
-## **No building is one row deep: every piece has a row of wall and a row of roof at the
-## minimum, courtyards included** (the player's rule for every building the city draws, inbox #1957 in minty-gecko).
-## A hole cut through a block leaves a piece one row deep when it lands a row from an edge, and a
-## courtyard's own cuts do it most (the band north of its court, the strip beside its archway), so
-## the sweep holds every piece of every city and not a list of the cuts it knows of. The tiles are
-## still covered exactly once, since a piece joined to its neighbor takes the neighbor's tiles with
-## it and drops none.
-func _test_no_building_is_one_row_deep(t: TestRunner) -> void:
+## **No building is shallower than its own lot's least rows: every piece has a wall and a roof, courtyards
+## included** (the player's rule for every building the city draws, inbox #1957 in minty-gecko). The
+## least is the city's (`_least_rows`, the one number the generator was handed), except in a lot of one
+## block with a court inside it, where the pieces beside the court are what the block leaves of its rows
+## and never more than that number. A hole cut through a block leaves a piece shallower than that when it
+## lands too few rows from an edge, and a courtyard's own cuts do it most (the bands north and south of its
+## court, the strip beside its archway), so the sweep holds every piece of every city and not a list of the
+## cuts it knows of. The tiles are still covered exactly once, since a piece joined to its neighbor takes the
+## neighbor's tiles with it and drops none.
+func _test_no_building_is_shallower_than_its_lots_least(t: TestRunner) -> void:
 	var pieces := 0
 	var courtyards := 0
+	var beside_courts := 0
 	for i in CACHED_SEEDS:
 		var map := _map(i)
 		courtyards += map.courtyard_lots().size()
 		var shallow := 0
 		for rect: Rect2i in map.building_lots():
 			pieces += 1
-			if rect.size.y < CityGenerator.MIN_BUILDING_ROWS:
+			var least := _least_rows_of(map, rect)
+			beside_courts += int(least != _least_rows)
+			if rect.size.y < least:
 				shallow += 1
-		t.check(shallow == 0, "seed %d: no building piece is one row deep (%d are)" % [_seed(i), shallow])
-		t.check(_area(map.building_lots()) == map.tiles_of_type(GameEnums.TileType.BUILDING).size()
-				and not _overlaps(map.building_lots()),
+		t.check(shallow == 0, "seed %d: no building piece is shallower than its lot's least (%d are)"
+				% [_seed(i), shallow])
+		t.check(_area(_lots_and_front_yards(map)) == map.tiles_of_type(GameEnums.TileType.BUILDING).size()
+				and not _overlaps(_lots_and_front_yards(map)),
 				"seed %d: the pieces still cover every BUILDING tile exactly once" % _seed(i))
 	t.check(pieces > 0 and courtyards > 0,
 			"the sweep had buildings and courtyards to ask (%d pieces, %d courtyards)" % [pieces, courtyards])
+	if _lattice.block() < 2 * _least_rows + CityGenerator.COURTYARD_SIZE_TILES:
+		t.check(beside_courts > 0, "and some piece stood beside a court the block leaves fewer rows round (%d)"
+				% beside_courts)
+
+## The fewest rows deep the building piece `lot` of `map` is, read off the block's own layout: the city's number
+## (`_least_rows`), or what a block with a court inside it leaves of its rows on each side where that is
+## less. Worked out here and not asked of `CityGenerator.least_rows()`, which the sweep is holding.
+func _least_rows_of(map: CityMap, lot: Rect2i) -> int:
+	var block := _lattice.block_of(lot.position)
+	var layout := map.layout_of(block)
+	if layout == null or not _lattice.block_rect(block).encloses(lot) or not layout.has_open_ground() \
+			or map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD:
+		return _least_rows
+	return mini(_least_rows, (_lattice.block() - layout.open_ground().size.y) / 2)
 
 ## **A piece the join pass cannot join is a problem the second opinion names**, so `generate()` takes
 ## the next seed rather than ship a one-row building: a one-row lot added to a generated city is
 ## named, and the city as generated names none.
 func _test_a_one_row_piece_is_a_validation_problem(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_seed(0), _lattice)
+	var map := CityGenerator.generate(_seed(0), _lattice, _least_rows)
 	var whole := CityGenerator.validation_problems(map)
 	t.check(whole.is_empty(), "the city as generated names no problem: %s" % [whole])
 	var shallow := Rect2i(Vector2i.ZERO, Vector2i(3, 1))
@@ -313,6 +375,20 @@ func _test_a_one_row_piece_is_a_validation_problem(t: TestRunner) -> void:
 	var problems := CityGenerator.validation_problems(map)
 	t.check(problems.any(func(problem: String) -> bool: return problem.contains("row deep")),
 			"a lot one row deep is named a problem: %s" % [problems])
+
+	# And a front yard that is not solid ground with nothing built over it: one on a street, one over a building.
+	var walkable_yard := map.copy()
+	walkable_yard.add_front_yard(Rect2i(Vector2i.ZERO, Vector2i(2, 2)))
+	var built_over_yard := map.copy()
+	built_over_yard.add_front_yard(map.building_lots()[0])
+	for case: Array in [[walkable_yard, "walkable ground"], [built_over_yard, "built over"]]:
+		var yard_map: CityMap = case[0]
+		var wanted: String = case[1]
+		var yard_problems := CityGenerator.validation_problems(yard_map)
+		var named := false
+		for problem in yard_problems:
+			named = named or (problem.contains("front yard") and problem.contains(wanted))
+		t.check(named, "a front yard that is %s is named a problem: %s" % [wanted, yard_problems])
 
 func _test_home_opens_onto_the_street(t: TestRunner) -> void:
 	for i in 12:
@@ -344,7 +420,7 @@ func _test_a_precincts_own_ground_is_never_built_over(t: TestRunner) -> void:
 	# The sweep's own cities, plus the one seed that is here by name rather than by index. Built as
 	# `[map, seed]` pairs rather than as a set of seed numbers so the forty come out of `_map()`,
 	# which the guarantee sweep above has already generated and kept.
-	var checked: Array = [[CityGenerator.generate(24757, _lattice), 24757]]
+	var checked: Array = [[CityGenerator.generate(24757, _lattice, _least_rows), 24757]]
 	for i in seeds:
 		checked.append([_map(i), _seed(i)])
 	var precincts_found := 0
@@ -396,15 +472,20 @@ func _test_no_alley_on_the_home_block(t: TestRunner) -> void:
 ## in the middle of a small city has a park next door, and a home a long way from a park is a home in
 ## a corner.
 func _test_the_home_is_in_the_middle_of_a_city_worth_walking(t: TestRunner) -> void:
+	# The walk asked for is the same number of periods whatever the lattice: 30 tiles over the mean period
+	# of 14 the number is set on, taken over this lattice's own.
+	var mean_period := float(_lattice.up().period() + _lattice.across().period()) / 2.0
+	var walk := CityGenerator.MIN_HOME_TO_PARK_TILES * mean_period \
+			/ float(CityGenerator.HOME_TO_PARK_REFERENCE_PERIOD_TILES)
 	for i in 24:
 		var map := _map(i)
 		# The map's own measurement, not a second one: it is taken from inside the home rather
 		# than from the doorstep, so a private version of this sum reads one tile short and fails
 		# on about one seed in twenty-four while the guarantee itself holds.
 		var distance := map.home_to_nearest_calm()
-		t.check(distance >= CityGenerator.MIN_HOME_TO_PARK_TILES,
+		t.check(distance >= walk,
 				"seed %d: and calm ground is still %d tiles away, against the %d asked for"
-				% [_seed(i), distance, CityGenerator.MIN_HOME_TO_PARK_TILES])
+				% [_seed(i), distance, walk])
 
 ## M21. A multi-block calm zone is several blocks of *one* thing — one lot, one arc, one entry in
 ## everything that counts calm areas — and the ground under it is unbroken.
@@ -513,15 +594,25 @@ func _test_calm_zones_are_one_lot_of_one_thing(t: TestRunner) -> void:
 ## zone's, and solid ground, which is what tells the crowd and the telemetry map it is a wall.
 func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, seed_value: int) -> void:
 	var layout: BlockLayout = map.layout_of(anchor)
-	t.check(layout.open_ground().size.x == CityGenerator.APARTMENT_COURT_TILES,
-			"seed %d: complex %s has a court %d tiles across, not %d"
-			% [seed_value, anchor, layout.open_ground().size.x, CityGenerator.APARTMENT_COURT_TILES])
+	t.check(layout.open_ground().size.x == layout.open_ground().size.y
+			and layout.open_ground().size.x > CityGenerator.COURTYARD_SIZE_TILES,
+			"seed %d: complex %s has a square court %s tiles across, more than a single block's"
+			% [seed_value, anchor, layout.open_ground().size])
+	# The mass round the court holds a period less two tiles of building from side to side, whatever the block.
+	var mass := map.lot_rect(anchor).size - layout.open_ground().size
+	t.check(mass == Vector2i(_lattice.up().period() - 2, _lattice.across().period() - 2),
+			"seed %d: complex %s holds %s tiles of building round its court, a period less two" % [seed_value, anchor, mass])
 	t.check(layout.has_passage(),
 			"seed %d: complex %s has an archway into it" % [seed_value, anchor])
 
 	var lot := map.lot_rect(anchor)
 	t.check(lot.encloses(layout.open_ground()),
 			"seed %d: complex %s keeps its court inside the mass" % [seed_value, anchor])
+	var north := layout.open_ground().position.y - lot.position.y
+	var south := lot.end.y - layout.open_ground().end.y
+	t.check(north >= _least_rows and south >= _least_rows and north % (_least_rows / 2) == 0,
+			"seed %d: complex %s leaves %d rows of building north of its court and %d south, at least %d, the north on a multiple of half of that"
+			% [seed_value, anchor, north, south, _least_rows])
 	var walkable := 0
 	for tile in map.rect_tiles(lot):
 		if map.is_walkable(tile):
@@ -712,6 +803,10 @@ func _test_a_dead_end_is_a_dead_end(t: TestRunner) -> void:
 			# rather than in the middle — a wall in the middle would be two dead ends and a street
 			# nobody can see the shape of.
 			var rect := segment.tile_rect()
+			# The wall is a building: two tiles along a street running across, and on one running up as many
+			# rows deep as a building here needs, since the rows are what shows as its wall and its roof.
+			var wall_tiles := CityGenerator.CUL_DE_SAC_WALL_TILES if segment.horizontal \
+					else maxi(CityGenerator.CUL_DE_SAC_WALL_TILES, _least_rows)
 			var blocked_rows := 0
 			var along := rect.size.x if segment.horizontal else rect.size.y
 			for step in along:
@@ -723,12 +818,11 @@ func _test_a_dead_end_is_a_dead_end(t: TestRunner) -> void:
 						walkable += 1
 				if walkable == 0:
 					blocked_rows += 1
-					t.check(step < CityGenerator.CUL_DE_SAC_WALL_TILES
-							or step >= along - CityGenerator.CUL_DE_SAC_WALL_TILES,
+					t.check(step < wall_tiles or step >= along - wall_tiles,
 							"seed %d: the wall in %s is at one end of it" % [_seed(i), key])
-			t.check(blocked_rows == CityGenerator.CUL_DE_SAC_WALL_TILES,
+			t.check(blocked_rows == wall_tiles,
 					"seed %d: dead end %s is walled %d tiles deep (found %d)"
-					% [_seed(i), key, CityGenerator.CUL_DE_SAC_WALL_TILES, blocked_rows])
+					% [_seed(i), key, wall_tiles, blocked_rows])
 			t.check(blocked_rows < along,
 					"seed %d: and is still a street you can walk into" % _seed(i))
 
@@ -1065,7 +1159,9 @@ func _test_an_alley_is_exactly_one_cell_wide(t: TestRunner) -> void:
 	t.check(checked > 0, "some generated city has an alley to check (%d found)" % checked)
 
 	# The roll behind it: the offset from the block's edge is even and leaves at least two tiles of
-	# building either side, which is the range `_alley_rect` asks `_even_offset` for.
+	# building either side, which is the range `_alley_rect` asks `_even_offset` for, and an alley across
+	# the block (east to west) lies on a multiple of half the least rows, at least that many rows from the
+	# block's north edge and from its south edge.
 	var rolled := 0
 	for i in 40:
 		var map := _map(i)
@@ -1083,6 +1179,12 @@ func _test_an_alley_is_exactly_one_cell_wide(t: TestRunner) -> void:
 			t.check(offset >= 2 and offset <= _lattice.block() - Tuning.ALLEY_WIDTH_TILES - 2,
 					"seed %d: alley %s leaves two tiles of building either side (offset %d)"
 					% [_seed(i), alley, offset])
+			if not vertical:
+				t.check(offset >= _least_rows and offset % (_least_rows / 2) == 0
+						and _lattice.block() - Tuning.ALLEY_WIDTH_TILES - offset >= _least_rows,
+						"seed %d: alley %s across the block lies %d rows from its north edge, on a multiple of half of %d, and leaves %d of building south"
+						% [_seed(i), alley, offset, _least_rows,
+						_lattice.block() - Tuning.ALLEY_WIDTH_TILES - offset])
 	t.check(rolled > 0, "some block's layout holds an alley (%d found)" % rolled)
 
 ## **The tutorial's ground is laid in every generated city, and nothing lasting stands on it**
@@ -1150,7 +1252,7 @@ func _test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t: Te
 ## marked street taken out of the lattice after the fact is a problem it names, and so is the second
 ## walk's own park street, which only the second walk's route stands on.
 func _test_the_second_opinion_sees_a_tutorial_street_gone(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_seed(0), _lattice)
+	var map := CityGenerator.generate(_seed(0), _lattice, _least_rows)
 	var whole := CityGenerator.validation_problems(map)
 	t.check(whole.is_empty(), "the city as generated holds every guarantee: %s" % [whole])
 	var key := map.tutorial_ground().marked_streets()[0]
@@ -1246,6 +1348,107 @@ func _test_no_two_calm_areas_are_in_each_others_ring(t: TestRunner) -> void:
 							GameEnums.BlockPurpose.keys()[map.starting_purpose(owner[neighbour])],
 							member])
 
+# ------------------------------------------------------ the rows a building needs ---
+
+## **A court inside one block keeps its size and leaves the same rows of building north and south of it**:
+## what the block leaves (`(rows - court) / 2`) and never more than the city's least rows, so a court is
+## there on a lattice whose blocks are longer, with the house on each side of it as deep as its lot's own
+## least allows. Where the block leaves no more than the least, the two are the same number and the court
+## lies exactly between them.
+func _test_a_court_inside_a_block_leaves_the_rows_the_block_leaves(t: TestRunner) -> void:
+	var courts := 0
+	for i in 40:
+		var map := _map(i)
+		for block: Vector2i in map.blocks_with_layouts():
+			if map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD \
+					or map.lot_blocks(block).size != Vector2i.ONE:
+				continue
+			courts += 1
+			var court := (map.layout_of(block) as BlockLayout).open_ground()
+			var lot := _lattice.block_rect(block)
+			var leaves := (lot.size.y - court.size.y) / 2
+			var north := court.position.y - lot.position.y
+			var south := lot.end.y - court.end.y
+			var where := "seed %d: the court of block %s" % [_seed(i), block]
+			t.check(court.size == Vector2i.ONE * CityGenerator.COURTYARD_SIZE_TILES,
+					"%s keeps its size (%s)" % [where, court.size])
+			t.check(north >= mini(_least_rows, leaves) and south >= mini(_least_rows, leaves),
+					"%s leaves %d rows of building north and %d south, at least %d" %
+					[where, north, south, mini(_least_rows, leaves)])
+			if leaves <= _least_rows:
+				t.check(north == south,
+						"%s leaves the same rows north and south where the block leaves no more than the least (%d, %d)"
+						% [where, north, south])
+	t.check(courts > 0, "some generated city has a court inside a block to ask (%d found)" % courts)
+
+## **A front yard is a lot of its own kind and no building** (inbox #1957 in minty-gecko: a building has at
+## least one wall and one roof; a walled yard is no building): of the two pieces beside her doorstep, one
+## that can hold the city's least rows is a building and one that cannot is a front yard, solid as the
+## building would be, with no building over it. So where a piece (`HOME_SIZE_TILES.y` rows deep) is
+## shallower than the least every city has two, and where it is not every city has none.
+func _test_a_front_yard_is_no_building_and_is_there_where_a_piece_cannot_hold_a_floor(t: TestRunner) -> void:
+	var yards_found := 0
+	var cities := 40
+	for i in cities:
+		var map := _map(i)
+		var home := map.home_tile_rect()
+		var beside_buildings := 0
+		for lot: Rect2i in map.building_lots():
+			if _is_beside_the_doorstep(lot, home):
+				beside_buildings += 1
+				t.check(lot.size.y >= _least_rows,
+						"seed %d: the building %s beside her doorstep holds the least rows %d"
+						% [_seed(i), lot, _least_rows])
+		var yards := map.front_yard_lots()
+		yards_found += yards.size()
+		t.check(beside_buildings + yards.size() == 2,
+				"seed %d: the two pieces beside her doorstep are each a building or a front yard (%d, %d)"
+				% [_seed(i), beside_buildings, yards.size()])
+		for yard in yards:
+			t.check(_is_beside_the_doorstep(yard, home) and yard.size.y < _least_rows,
+					"seed %d: the front yard %s lies beside her doorstep and cannot hold %d rows"
+					% [_seed(i), yard, _least_rows])
+			for tile in map.rect_tiles(yard):
+				t.check(map.tile_at(tile) == GameEnums.TileType.BUILDING and not map.is_walkable(tile)
+						and not map.lot_at(tile).has_area(),
+						"seed %d: the front yard's tile %s is solid, and no building stands over it"
+						% [_seed(i), tile])
+	var expected := 2 * cities if CityGenerator.HOME_SIZE_TILES.y < _least_rows else 0
+	t.check(yards_found == expected,
+			"the pieces beside her doorstep, %d rows deep, are front yards where the least is %d rows (%d of %d)"
+			% [CityGenerator.HOME_SIZE_TILES.y, _least_rows, yards_found, expected])
+
+## Whether `piece` is one of the two pieces of the home block beside the doorstep `home`: in its rows, against it
+## to the west or to the east.
+func _is_beside_the_doorstep(piece: Rect2i, home: Rect2i) -> bool:
+	return piece.position.y >= home.position.y and piece.end.y <= home.end.y \
+			and (piece.end.x == home.position.x or piece.position.x == home.end.x)
+
+## **Every seed of the sweep makes a city itself**, with no search through the seeds after it
+## (`CityMap.city_seed()` is the seed the city was laid from): a rule that only some seeds can keep is a rule
+## that has moved the search, and `generate()` hides the cost.
+func _test_every_seed_makes_a_city_itself(t: TestRunner) -> void:
+	for i in 40:
+		t.check(_map(i).city_seed() == _seed(i),
+				"seed %d makes a city itself (it took seed %d)" % [_seed(i), _map(i).city_seed()])
+
+## **Two calm areas are reached from her door**, the least a day is winnable on
+## (`ClosurePlanner.MIN_CALM_AREAS_REACHABLE`): walking from the doorstep reaches some tile of each of at
+## least that many of the city's calm areas.
+func _test_two_calm_areas_are_reached_from_the_door(t: TestRunner) -> void:
+	for i in 24:
+		var map := _map(i)
+		var from_home := map.walk_field(map.world_to_tile(map.doorstep_world_position()))
+		var reached := 0
+		for anchor in map.calm_blocks_now():
+			for tile in map.rect_tiles(map.lot_rect(anchor)):
+				if map.distance_at(from_home, tile) >= 0:
+					reached += 1
+					break
+		t.check(reached >= ClosurePlanner.MIN_CALM_AREAS_REACHABLE,
+				"seed %d: %d calm areas are reached from her door, at least %d"
+				% [_seed(i), reached, ClosurePlanner.MIN_CALM_AREAS_REACHABLE])
+
 # ----------------------------------------------------- a street's direction ---
 
 ## **A lattice whose two directions differ in every number the generator picks between**: streets of 11 tiles
@@ -1261,17 +1464,18 @@ func _the_lattice_of_two_widths() -> StreetLattice:
 ## (`_too_near_the_home()`), and the tiles a precinct's paving owns, its street's width and its place from
 ## the streets that cross it (`_precinct_rect()`).
 ##
-## The home clearance is `ceil((30 + 8) / period)` blocks a direction: 38 over 19 is 2 along the screen, 38 over
-## 14 is 3 down it. A single block is near the home where it is closer than that in both, so one 1 along and
-## 2 down is near, and one 2 along and 1 down, or 1 along and 3 down, is not. The paving of a span (its
+## The least walk to a park is 36 tiles on this lattice (30 over a reference period of 14, taken over the mean
+## of 19 and 14 and rounded up), so the home clearance is `ceil((36 + 8) / period)` blocks a direction: 44 over
+## 19 is 3 along the screen, 44 over 14 is 4 down it. A single block is near the home where it is closer than
+## that in both, so one 2 along and 3 down is near, and one 3 along and 1 down, or 1 along and 4 down, is not. The paving of a span (its
 ## direction, its street, its first and last block) runs from the box before its first block to the box past
 ## its last: a vertical span on street 2 over blocks 1 to 2 is the 11 wide street at 38 from 20 to 42 down;
 ## a horizontal one the 6 tall street at 28 from 30 to 57 along.
 func _test_each_direction_of_a_street_is_read_where_the_generator_picks_one(t: TestRunner) -> void:
 	var lattice := _the_lattice_of_two_widths()
 	var home := (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
-	for case: Array in [[Vector2i(1, 2), true], [Vector2i(2, 1), false], [Vector2i(1, 3), false],
-			[Vector2i(2, 2), false], [Vector2i(0, 0), true]]:
+	for case: Array in [[Vector2i(2, 3), true], [Vector2i(3, 1), false], [Vector2i(1, 4), false],
+			[Vector2i(3, 3), false], [Vector2i(0, 0), true]]:
 		var away: Vector2i = case[0]
 		for toward: Vector2i in [Vector2i(1, 1), Vector2i(-1, -1)]:
 			var footprint := Rect2i(home + away * toward, Vector2i.ONE)

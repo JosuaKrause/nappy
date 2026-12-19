@@ -254,27 +254,36 @@ Every hole — alley, plaza, home notch — is applied to the block's list of bu
 the same `_subtract(outer, hole)` operation, which returns the up-to-four rects that remain.
 Holes compose without special cases, and the building rects are exact by construction.
 
-**No building is one tile high: every piece is at least `CityGenerator.MIN_BUILDING_ROWS` (2) rows
-deep, one row of wall and one of roof at the minimum, courtyards and every other cut included**
+**No building is one tile high: every piece is at least its lot's least rows deep, which is the one
+number `CityGenerator.MIN_BUILDING_ROWS` (2: one row of wall and one of roof) unless the generator is
+handed another (4: one floor of two rows and two rows of roof), courtyards and every other cut
+included**
 (the player's rule, noted 2026-12-03 as inbox #1957 in minty-gecko). A roof with no wall, or a wall with no
 roof, is a strip and not a building. Width is free (a reading of the rule, open to overturn): a piece one tile wide and four deep is a
 narrow building. **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
 tiles with no building node over them — invisible walls the player walks straight through — so a cut
-that would leave a one-row piece is laid differently:
+that would leave a shallow piece is laid differently:
 
-- **The court's north band.** A courtyard's court is rolled inside its lot, then moved south
-  if it leaves fewer than two rows of building along the lot's north edge (`CityGenerator._court_rect()`).
-  That band spans the whole lot with the court below it and a street above, so nothing could take it
-  over. The south edge already keeps two rows. On the single-block lot, eight rows deep with a court
-  four deep, the court therefore always sits with two rows of building north of it and two south.
-- **A one-row piece beside an archway, or any other hole.** After a block's cuts, every piece one
-  row deep is joined to its neighbor above or below (`CityGenerator._without_one_row_pieces()`): a
+- **An alley across a block** is cut on a multiple of half the least rows, at least that many rows
+  from the lot's north and south edges (`CityGenerator._alley_rect()`).
+- **The court's north and south bands.** A courtyard's court is rolled inside its lot, then moved
+  if it leaves fewer rows of building along the lot's north or south edge than the lot leaves
+  (`CityGenerator._court_rect()`): what the lot leaves, `(rows - court) / 2`, and never more than the
+  least rows. Those bands span the whole lot with the court on one side and a street on the other, so
+  nothing could take them over. On the single-block lot, eight rows deep with a court four deep, the
+  court therefore always sits with two rows of building north of it and two south; at a least of 4 on
+  a block of 10 it keeps its four by four and sits with three and three, and the pieces beside it, as
+  deep as the block leaves, are the least rows of that lot (`CityGenerator._least_rows_in()`). The court of
+  an apartment complex keeps the least rows north and south of it, on a multiple of half of them.
+- **A shallow piece beside an archway, or any other hole.** After a block's cuts, every piece shallower
+  than its lot's least is joined to its neighbor above or below (`CityGenerator._without_shallow_pieces()`): a
   neighbor of the same columns is merged whole, and one that spans the row's columns and shares an
   edge with them gives it that strip of its own rows, so the corner is one taller piece and the
   neighbor is the narrower for it. The tiles are the same; only the pieces move.
 
-The generator's suite asserts that no piece of any seed is one row deep and that the building rects
-cover every `BUILDING` tile exactly once.
+The wall across a dead end is that deep too, on a street running up the screen. The generator's
+suite asserts that no piece of any seed is shallower than its lot's least and that the building rects
+and the front yards cover every `BUILDING` tile exactly once.
 
 **Every building casts a one-tile shadow to its south and west**, from a light standing to the
 north-east: a full tile where its own footprint sits at that tile's north-east corner, and a
@@ -338,8 +347,8 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   guarantee, not every lesson standing (a lesson can still miss for other reasons).
 - At least `MIN_CALM_ZONES` (1) of them is a **zone**, and at least one zone is the **2×2
   square** — the shape the lap argument is stated over.
-- The home is in the **middle block**, and is at least `MIN_HOME_TO_PARK_TILES` (30) *walking*
-  tiles from the nearest park. Both, together — see "The home".
+- The home is in the **middle block**, and is at least `CityGenerator._min_home_to_park_tiles()` (30 on
+  the game's lattice) *walking* tiles from the nearest park. Both, together — see "The home".
 - Building rects tile the `BUILDING` tiles exactly, with no overlaps and no gaps.
 - Exactly one big building is the **power station**, its front door on a real street at least
   `CityGenerator.POWER_STATION_MIN_BLOCKS_FROM_HOME` blocks from the home and outside the home's region.
@@ -454,21 +463,21 @@ square settles the baby as well as a park does.
 block are a wall, and a city you can only leave two ways is smaller than the one that was generated.
 
 **Two rules compete for the same thing** — *the walk out has to be long enough to matter*: the home
-in the middle, and `MIN_HOME_TO_PARK_TILES` between the doorstep and the nearest park. Settling that
+in the middle, and `CityGenerator._min_home_to_park_tiles()` between the doorstep and the nearest park. Settling that
 by walking the home **outward** from the centre until it is far enough from calm ground is what puts
 the front door against the boundary, one or two blocks off centre on most seeds.
 
 So the competition is settled somewhere else. The middle block is claimed before any purpose is
 assigned, and **calm ground is kept a clearance of blocks away from it**
 (`CityGenerator._too_near_the_home`) — so the distance guarantee holds where the home *is*, rather
-than deciding where it goes. The clearance is derived from `MIN_HOME_TO_PARK_TILES` rather than
+than deciding where it goes. The clearance is derived from `CityGenerator._min_home_to_park_tiles()` rather than
 authored beside it: a block `d` away starts `d × period()` tiles out, of which a block is the
 home's own lot, so the clearance is the smallest `d` clearing the guarantee. It is a floor, not the
 guarantee — walking is not straight-line — and `CityGenerator.validation_problems()` still checks
 the real thing.
 
 **And that is what the lattice size is for.** Both rules can only hold on a city whose centre is
-`MIN_HOME_TO_PARK_TILES` of walking from every park — a 7×7 lattice is not, and 11×11 is, with the
+`CityGenerator._min_home_to_park_tiles()` of walking from every park — a 7×7 lattice is not, and 11×11 is, with the
 home central on every seed and the guarantee satisfied with room to spare.
 
 **One consequence of a central doorstep is a difficulty change hiding inside a layout change, and it
@@ -482,7 +491,9 @@ forty-second walk down a lane centre against the midline, and the mean wait at a
 rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
-rects on every seed.** The notch is centred on the south edge of a fixed-size lot
+rects on every seed**, where each holds the least rows of a building: a flanking piece that cannot
+is a **front yard** (`CityMap.front_yard_lots()`), solid ground with no building over it, so where she
+walks at her door is the same either way. The notch is centred on the south edge of a fixed-size lot
 (`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
@@ -866,7 +877,7 @@ question below:
 | | |
 |---|---|
 | how many | 5–7 areas, derived as an act's worth of days **plus one** |
-| how far | at least `MIN_HOME_TO_PARK_TILES` (30) of **walking** distance from home — the calm is earned |
+| how far | at least `CityGenerator._min_home_to_park_tiles()` (30 on the game's lattice) of **walking** distance from home — the calm is earned |
 | how spread | no two calm areas anywhere in each other's eight-block ring, corners included |
 | where not | never at the map edge, never beside the spine — see "Where calm ground may go" |
 | what shape | mostly single-block, with one or two zones of 2×2, 2×1 or 1×2 — the first zone is always the square |
