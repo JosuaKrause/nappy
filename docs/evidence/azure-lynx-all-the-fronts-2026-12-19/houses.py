@@ -30,6 +30,7 @@ from fronts import (
     room,
 )
 from kit import disc, plank, recolored, slab, swung
+from mathutils import Vector
 from shut import CHAR, CHAR_DARK, CHAR_LIGHT, RAW, flames_left, shards
 
 # ---------------------------------------------------------------------------------- doors ---
@@ -40,7 +41,11 @@ DOORS = {
     "blue": DoorLook("46586b", "394859", "7d6a3f"),
 }
 HERS = DoorLook("74402f", "5c3226", "6d5a3c")  # the brown red of her door today, and of no other
-BARS = "7e7a80"  # the iron of a ground floor's bars, gray paint on it
+BARS = "8f8b90"  # the iron of a ground floor's bars, gray paint on it
+CAGE_FRONT, CAGE_TOP = "a5a1a5", "7c787d"  # the same, of the box of bars round a machine
+# The sun of a window with bars: as much before the wall as `drawing.LIGHT`, and to the east, so that a round bar has a
+# side in the sun and one in the shade and throws its shade to the west, as all on the sidewalk does.
+SIDE_SUN = Vector((0.6, -0.45, 0.66)).normalized()
 PAPER, PRINT, STAMP = "e9e2cf", "3a3640", "b23a35"  # the notices of the posters
 
 
@@ -583,13 +588,11 @@ class Window(SashWindow):
     # ------------------------------------------------ before the window ---
 
     def bars(self, before=None):
-        """The grille of wrought iron of a ground floor: six bars and four rails. Its foot bellies out; behind a box
-        of flowers, which hangs on it, it is straight; round a machine that cools the room it is a cage."""
-        high = self.z1 - self.z0
+        """The grille of wrought iron of a ground floor: five round bars and three or four rails. Its foot bellies out;
+        behind a box of flowers, which hangs on it, it is straight; a machine that cools the room stands in a cage."""
+        self.scene.sun = SIDE_SUN
         if before == "cooler":
-            out = 1.6 - self.MACHINE[2]
-            cage = (self.shown(self.MACHINE[1], self.MACHINE[2]) + 1.6 - self.z0) / high  # so far up the cage goes
-            self.grille([(0.0, out), (cage, out), (cage + 0.1, 1.9), (0.97, 1.9)], (0.0, cage, 0.95))
+            self.cage()
         elif before == "flowers":
             self.grille([(0.02, 1.9), (0.97, 1.9)], (0.02, 0.34, 0.66, 0.95))
         else:
@@ -598,20 +601,20 @@ class Window(SashWindow):
             self.grille([(0.02 + 0.95 * s, out) for s, out in belly], (0.02, 0.31, 0.66, 0.95))
 
     def grille(self, profile, rails, color=BARS, bent=()):
-        """Six bars from the foot of the window to its head, and rails across them. `profile` says how far out of the
+        """Five bars from the foot of the window to its head, and rails across them. `profile` says how far out of the
         wall they stand, as points (share of the window's height, distance), and `rails` at which shares a rail runs.
-        `bent` are the bars the heat bent: (which, how far to the side). Each bar and each rail is one pixel of the
-        picture and stands in the middle of one, five to the next: between two pixels it would be a dark haze on both.
-        For the same reason they have no line round them, and are of a gray between a dark room and a lit one."""
-        scene, half, z0, high = self.scene, self.WIDE / 2 - 0.5, self.z0, self.z1 - self.z0
-        bent = dict(bent)
-        for k in range(6):
-            x, path = -half + 5.0 * k, []
+        `bent` are the bars the heat bent: (which, how far to the side). A bar is two pixels of the picture wide, one
+        in the sun and one in its own shade, so that it is seen to be round, and a rail is one; both stand in the
+        middle of their pixels, since between two they would be a haze. They have no line round them, and are of a gray
+        between a dark room and a lit one."""
+        scene, z0, high, half, bent = self.scene, self.z0, self.z1 - self.z0, self.WIDE / 2 - 1.0, dict(bent)
+        for k in range(5):
+            x, path = -half + half / 2 * k, []
             for share, out in profile:
                 aside = bent.get(k, 0.0) * math.sin(math.pi * min(max(share, 0.0), 1.0))
                 path.append((x + aside, -out, z0 + high * share))
             scene.thing(0, 0)
-            scene.tube(path, 0.5, color, 8)
+            scene.tube(path, 1.0, color, 12)
         for share in rails:
             out = next(
                 p + (q - p) * (share - a) / (b - a) for (a, p), (b, q) in itertools.pairwise(profile) if share <= b
@@ -620,6 +623,29 @@ class Window(SashWindow):
             z = (math.floor(row) + 0.5 + out * S) / C
             scene.thing(0, 0)
             scene.tube([(-half, -0.4, z), (-half, -out, z), (half, -out, z), (half, -0.4, z)], 0.6, color, 8)
+
+    def cage(self):
+        """The grille of a window with a machine in it: a box of bars that stands out of the wall round the machine,
+        with a front, a top, a floor and two sides, and over it the flat grille. One sees its front and, from above, its
+        top, darker than the front; its depth to the side shows in the shade it throws on the wall. Its corners are
+        as thick as the bars of the flat grille, and the bars between are thin, for the machine to be seen."""
+        scene, (foot, head, y), out = self.scene, self.MACHINE, 10.0
+        low, high, half = self.shown(foot, y) - 2.2, self.shown(head, y) + 2.6, 15.0
+        self.grille([((high + 0.6 - self.z0) / (self.z1 - self.z0), 1.9), (0.97, 1.9)], (0.95,))
+        for x in (-half, -8.5, -2.5, 2.5, 8.5, half):
+            thick = 1.0 if abs(x) == half else 0.55
+            scene.thing(0, 0)
+            for z in (low, high):
+                scene.tube([(x, -0.4, z), (x, -out, z)], thick, CAGE_TOP, 8)
+            scene.thing(0, 0)
+            scene.tube([(x, -out, low), (x, -out, high)], thick, CAGE_FRONT, 8)
+        for z in (low, high):
+            for depth, thick, color in ((0.6, 0.6, CAGE_TOP), (out, 1.0, CAGE_FRONT)):
+                scene.thing(0, 0)
+                scene.tube([(-half, -depth, z), (half, -depth, z)], thick, color, 8)
+        for side in (-half, half):
+            scene.thing(0, 0)
+            scene.tube([(side, -0.4, (low + high) / 2), (side, -out, (low + high) / 2)], 0.6, CAGE_FRONT, 8)
 
     def flowers(self):
         """A box of geraniums on the sill outside."""
@@ -774,7 +800,7 @@ def burnt_window(kind, high=24.0, barred=False):
         scene.dx = middle
         if barred:
             belly = [(0.02 + 0.95 * t / 8, 1.9 + 3.4 * math.sin(math.pi * min(1.0, t / 5))) for t in range(9)]
-            made.grille(belly, (0.02, 0.31, 0.66, 0.95), RUST, ((2, -1.6), (4, 1.3)))
+            made.grille(belly, (0.02, 0.31, 0.66, 0.95), RUST, ((2, -1.6), (3, 1.3)))
         flames_left(scene, -18, 18, made.z1 + 7.4, high, ((-5, 12, 0.8), (6, 12, 1.0)))
         scene.dx = 0.0
         return made

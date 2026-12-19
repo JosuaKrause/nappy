@@ -5,11 +5,22 @@ house door of `docs/evidence/azure-lynx-one-shop-one-door-2026-12-15/`, after th
 player's two rules for them are kept: every house window of a ground floor has bars (inbox #2412 in woolly-hedgehog), and a poster hangs on
 a wall between windows, on a shop that is shut, or on an open shop's window, and on no house window (inbox #2412 in woolly-hedgehog).
 
-**Claim.** Each front below is a model with a room behind its glass, real frames and panes, and its light from inside; none is laid on as a
-flat drawing. Each is a part of its own, without its wall, that lies on a house of any color.
+**Claim.** Each front below is a model with a room behind its glass, real frames and panes, bars that are round, and its light from inside;
+none is laid on as a flat drawing. Each is a part of its own, without its wall, that lies on a house of any color. A sheet is paper with a
+print of the game's drawing, and a sign is paint on the modelled bricks, slats, boards or paper.
 
 **Limits.** Nothing here is in the game, in `art/` or on an atlas page. The pictures are put together and not captured from a run. It is day
-in all of them. What the panes mirror, how the glow of a lamp is drawn and what else is not modelled is as that folder's README says it.
+in all of them.
+
+**What is still not a model** (the player asks for everything to be one, inbox #2426 in woolly-hedgehog; the entry `docs/todo/2026-12-19-mossy-toad/` has
+the rest of the work):
+
+- **The street in the glass:** the panes mirror a sidewalk and a road of plain strips.
+- **The panes' thickness:** the panes are built with one, but what is behind them is rendered with the panes taken away, so it does not show.
+- **The glow of the lamps:** a globe and a lamp's shade are drawn in set colors. Their light on the room is worked out.
+- **The soot of a fire:** a flat shade on the wall, its edge cut by hand.
+- **The prints:** a sheet's print and a sign's paint are the game's own flat drawings. What they lie on is modelled.
+- **Not of this folder:** the roofs, the sidewalk, the road, the people and the van (the last lines of the group of the streets).
 
 ## The list
 
@@ -41,7 +52,7 @@ one tile). Sizes are width by height in pixels.
 | Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe`, `pipe_on` |
 | Charred edge of a burnt building's roof, two pictures in turn | one tile each | a charred ledge, two in turn, with a charred band, foot and rain pipe; soot over a top window that runs out on the ledge | `cornice_burnt_a`, `_b`, `course_burnt_a`, `_b`, `plinth_burnt`, `pipe_burnt`, `pipe_on_burnt`, `window_burnt_top` |
 | Posters | 20 by 22 | 20 by 22 | see the posters below |
-| The resistance's signs: sprout, two birds, closed eye, in four pairs of colors | 26 to 30 wide, 28 high | the same: the game's own drawings, in its own colors | none: `sheets.py` lays `art/graffiti/` on the fronts |
+| The resistance's signs: sprout, two birds, closed eye, in four pairs of colors | 26 to 30 wide, 28 high | the same: the game's own drawings in its own colors, as paint on the model | `sign_<which>_<pair>_wall`, `_shutter`, `_boards`, and over a sheet `_leader`, `_rules` |
 
 **Not here**, and where each is made (the steps are those of `docs/todo/2026-12-14-sandy-penguin/plan.md`, section 5):
 
@@ -115,10 +126,15 @@ flames.
   paper from the other leaf to the frame; open again, the strips are cut.
 - **Windows:** four rooms with a lamp on (an armchair, a kitchen table, shelves of books, a blind half down) and three without (a plant, a
   cat under a blind, drawn curtains). Where a lamp is on behind shutters, its light comes out between the slats.
-- **The bars of a ground floor** (inbox #2412 in woolly-hedgehog): six upright bars and three or four across, before every window there, dark or
-  lit, shuttered or burnt, hers and the public building's too. They are a lighter gray than the fire escape: darker ones turn a dark window
-  into one dark patch. With flowers they stand straight behind the box; round a cooling machine they stand out as a cage. Upper floors, tall
-  windows, shop windows and doors have none.
+- **The bars of a ground floor** (inbox #2412 in woolly-hedgehog): five round bars and three or four rails before every window there, dark or
+  lit, shuttered or burnt, hers and the public building's too. A bar is two pixels wide, one in the sun and one in its own shade, and its shade
+  falls on the wall to the west and on the frame and the shutters behind it. Through glass it falls into the room, so on a pane one sees
+  hardly any. For this the sun of these windows stands to the east, where that of every other part stands straight ahead. With flowers the
+  bars stand straight behind the box. Upper floors, tall windows, shop windows and doors have none.
+- **Round a cooling machine the bars are a box** (inbox #2426 in woolly-hedgehog) that stands 40 cm out of the wall: a front, a top, a floor and two
+  sides, with the flat grille over it. One sees the front, a step lighter, the top, a step darker, and the box's shade on the wall, which is
+  what tells its depth. `docs/reference/` has no photograph of one; its fire escape and its brick fronts show machines without a cage, and one
+  front bars that lie flat.
 - **The cooling machine in a window** (inbox #2415 in woolly-hedgehog): the sash is pushed up and rests on it, a folding panel closes the gap on each
   side, and two struts carry it. The camera looks down 40 degrees, so a level top as deep as the front is high shows nearly as large as the
   front: the first model stood far out and had a lighter top than front, and read as a box seen from above. This one stands out less, its
@@ -157,10 +173,14 @@ only where 5 pixels stay free on each side of it, 30 with the sheet.
 | `late-street.png` | Two blocks of a street on day 13 with all seven tasks done: today's as the game paints it, and the new fronts with the same two signs |
 
 The signs are the game's own drawings (`art/graffiti/`) in its own colors (`Palette.GRAFFITI_PAIRS`) and at its own size, over a whole sheet and
-under a torn one, as the game does both. Nothing about them is new, so none is a danger cue or a task's mark here that is not one today.
+under a torn one, as the game does both. `signs.py` throws each on the model from where the camera stands and lights it there: the paint is
+darker in the joints of the bricks and between the slats of a shutter, lies in the shade of what hangs over it, and goes on over the paper
+of a sheet. The shade of a window beside it does not fall on it.
+Nothing about them is new, so none is a danger cue or a task's mark here that is not one today.
 
-**A sign fits between two windows at today's size.** Its paint is 30 wide (the sprout's 26) and lies between the window's sill and the
-stone over it, where 38 pixels are free; so 4 stay free on each side. The game shifts a sign by up to 6 to a side; here it can be 4.
+**A sign fits between two windows at today's size.** Its paint is 30 wide (the sprout's 26) and 38 pixels are free between the
+bars, 36 between two windows with shutters. At the tightest 3 stay free on a side: the heads of the sprout and of the two birds reach up beside
+the stone over the window. Beside a cooling machine's box of bars it is 2. The game shifts a sign by up to 6 to a side; here it can be 2.
 
 | Beside each other | Free for a sheet, stones counted | A sheet, 20 and its margins | Free at a sign's height | A sign, 30 |
 |---|---|---|---|---|
@@ -179,18 +199,23 @@ its wall at all, and what hangs there hangs on its shops.
 
 - **Shut:** a sign goes on the shutter of the door, 31 wide, where no scribble is. The window's shutter has the scribble in its middle; a
   sign there would lie across it.
-- **Boarded up:** a sign goes on the boards over the window. There is no scribble.
+- **Boarded up:** a sign goes on the boards over the door, which are close together. Over the window there are gaps between the planks, and
+  paint on them is a sign in pieces.
 - **Open:** a sign goes only over a sheet that hangs on the window, never on bare glass. The large signs hide the sheet and much of the
   window, so it is the small sprout of the game's delivery truck (`sprout_truck`, 23 by 18), which stays on the sheet.
 
-**What a rule for the game has to answer.** Today a sign needs a place for a sheet on both sides of its own, and none stands on a shop.
-No ground floor here has three such places in a row, so today's rule would find none: step N of the plan writes a new one.
+**What a rule for the game has to answer.** Today a sign stands in a blank column one tile wide whose two neighbors are blank as well
+(`PosterWalls.cells_for_tags()`), and none stands on a shop. Here a window, a door, a portico or the house's end is beside every place, so
+today's rule finds none, and step N of the plan writes a new one.
 
 **How many.** On day 13 with all seven tasks, over ten cities, the game has on average 526 sheets and 28 signs on 909 tiles of front:
 about nine sheets and half a sign on two blocks. Today's two blocks in `late-street.png` are the ones with the most of one city, 13 sheets
-and 2 signs. The two new blocks have the same 2 signs and 6 sheets, nearly all that fit, two of them on an open shop's window. `today_street.gd` counts them.
+and 2 signs. The two new blocks have the same 2 signs and 6 sheets, nearly all that fit, two of
+them on an open shop's window. `today_street.gd` counts them.
 
-**What looks weak:** with a sign in it, a wall between two windows is full, and a row of them is busy. The purple pair is dark on the brown
+**What looks weak:** through the box of bars the machine's slats and its small panel are harder to make out than without it, and the bars of
+the box's top run together with those of the flat grille over it.
+With a sign in it, a wall between two windows is full, and a row of them is busy. The purple pair is dark on the brown
 wall, and the eye in orange under a torn sheet is hard to read; both are so today.
 
 ## The street
@@ -239,12 +264,13 @@ rm tests/test_zz_today_street.gd*
 ```
 
 `make.py --only NAME ...` renders some parts alone. The shops were rendered on the
-processor with `--samples 96`; the rest with 24, on the processor (the doors but the black one, and the windows but `window_burnt_top`) or with `--card` on an
-NVIDIA card through CUDA. Three parts rendered both ways differ by 1 in 255 at most at the game's size. The windows
-with bars and the one with the cooling machine were rendered twice on the processor, and the files are the same. `window_dark_cooler_first.png` is
+processor with `--samples 96`; the rest with 24, on the processor (the doors but the black one, and the windows without bars but `window_burnt_top`) or with `--card` on an
+NVIDIA card through CUDA. Three parts rendered both ways differ by 1 in 255 at most at the game's size. The 13
+windows with bars and the 20 signs were rendered twice with `--card`, and the files are the same; so are all sheets, drawn twice. `window_dark_cooler_first.png` is
 the machine's first model, kept for `window-machine.png`; the scripts at 03a99bcf5be5d49051a1a698aa59f75fcd37010e make it.
 
 - `make.py` is the list of the parts and how each is cut out of its wall; `kit.py` has the wall, the cutting and the shapes the fronts share.
 - `shops.py` has the kinds of shop, `shut.py` their shutters, boards and fire, `houses.py` the doors, windows and the rest of a house.
+- `graffiti.py` names the resistance's signs and their colors, and `signs.py` sprays them on the models.
 - `sheets.py` puts the pictures together from `renders/`.
 - `drawing.py` and `fronts.py`, which they build on, are run from the folder of the one shop and the one door, unchanged.

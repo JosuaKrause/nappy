@@ -11,13 +11,14 @@ it loads, all run from there.
 import argparse
 import importlib.util
 import json
-import re
 import sys
 from pathlib import Path
 
 from PIL import Image
 
 sys.dont_write_bytecode = True
+from graffiti import PAIRS, SIGNS, drawn_as  # noqa: E402
+
 FOLDER = Path(__file__).resolve().parent
 FIRST = FOLDER.parent / "azure-lynx-one-shop-one-door-2026-12-15" / "compose.py"
 spec = importlib.util.spec_from_file_location("first_compose", FIRST)
@@ -34,17 +35,7 @@ WALLS = {"sand": "c2a179", "clay": "b08968", "dust": "a8907a", "straw": "cbb391"
 WALLS["ash"] = "8c7a67"
 WALL_SHARE, WALL_SHARE_TODAY = 0.86, 0.58
 KINDS = {"grocer": "a", "cafe": "b", "pharmacy": "c", "signs": "d", "bread": None}
-# The resistance's signs on a wall, and the colors each is sprayed in, the fill and then the outline
-# (`Palette.GRAFFITI_PAIRS`). The order is the game's, as it counts them (`GraffitiLook.Sign`).
-SIGNS = ("sprout", "two_birds", "closed_eye")
 SIGN_NAMES = {"sprout": "Sprout", "two_birds": "Two birds", "closed_eye": "Closed eye"}
-PALETTE = Path("src/palette.gd").read_text()
-PAIRS = re.findall(r'\[Color\("(\w{6})"\), Color\("(\w{6})"\)\]', PALETTE.split("GRAFFITI_PAIRS")[1].split("\n]")[0])
-# A sign's picture is 32 by 30 and stands on a cell of today's wall as a sheet's does, its head 7 rows over the
-# sheet's (`Building.GRAFFITI_ON_WALL`); a sheet's head is 47 rows over the sidewalk here.
-SIGN_FOOT = (-16, 54)
-# The smaller sprout of the delivery truck, 23 by 18, which fits on a sheet. It stands with its middle on the sheet's.
-SMALL, SMALL_FOOT = "small_sprout", (-21, 45)
 TITLES = {"grocer": "Greengrocer", "cafe": "Cafe", "pharmacy": "Pharmacy", "signs": "Sign maker", "bread": "Bread"}
 
 
@@ -63,22 +54,18 @@ class Parts:
         self.table = json.loads((renders / "parts.json").read_text())
 
     def part(self, name):
-        if name.startswith("sign_"):
-            return self.sign(name)
         return Image.open(self.renders / f"{name}.png").convert("RGBA")
 
     def sign(self, name):
-        """A sign of the resistance, `sign_<which>_<pair>`: the game's two drawings of it, its outline and then its
-        fill, each in its color, as `Building._draw_graffiti()` paints them. `SMALL` is the truck's sprout."""
+        """A sign of the resistance as the game draws it today, `sign_<which>_<pair>`: its outline and then its fill,
+        each in its color, as `Building._draw_graffiti()` paints them."""
         which, pair = name.removeprefix("sign_").rsplit("_", 1)
-        (fill, outline), drawing = PAIRS[int(pair)], "sprout_truck" if which == SMALL else f"{which}_wall"
+        (fill, outline), drawing = PAIRS[int(pair)], drawn_as(which)
         made = multiplied(self.drawn(f"{drawing}_outline"), outline, 1.0)
         made.alpha_composite(multiplied(self.drawn(f"{drawing}_fill"), fill, 1.0))
         return made
 
     def foot(self, name):
-        if name.startswith("sign_"):
-            return SMALL_FOOT if SMALL in name else SIGN_FOOT
         return self.table[name]["foot"]
 
     def lay(self, scene, name, at):
@@ -283,12 +270,18 @@ class House:
                 self.put(f"window_{name}{'' if floor else '_bars'}" if window else name, bay, floor)
         return self
 
-    def hang(self, *names, x=None, bay=None, lower=0):
+    def hang(self, *names, x=None, bay=None, lower=0, on="wall"):
         """Sheets and signs on one place of the ground floor, the undermost first, their middle `x` pixels from the
-        house's west end or in the middle between a bay and the next."""
-        at = (bay + 0.5) if x is None else (x - BAY / 2) / BAY
+        house's west end or in the middle between a bay and the next. `on` is what they hang on, as `make.py` names it,
+        None for glass, which takes no paint. A sign over a sheet is sprayed on both."""
+        at, sheets = (bay + 0.5) if x is None else (x - BAY / 2) / BAY, []
         for name in names:
-            self.put(name, at, 0, lower)
+            if name.startswith("sign_"):
+                for what in [on] * (on is not None) + sheets:
+                    self.put(f"{name}_{what}", at, 0, lower)
+            else:
+                self.put(name, at, 0, lower)
+                sheets.append(name.removeprefix("poster_"))
         return self
 
     def lay(self, made, name, bay, floor=0, lower=0):
@@ -601,12 +594,13 @@ def places_for_signs(parts):
     wall.hang("poster_rules", bay=0).hang("sign_sprout_0", bay=1).hang("poster_leader", "sign_two_birds_1", bay=2)
     wall.hang("sign_closed_eye_2", "poster_leader_torn", bay=3).hang("sign_closed_eye_3", bay=4)
     shut.row("shop_grocer_shut - shop_cafe_boarded - shop_signs_shut -")
-    shut.hang("sign_two_birds_2", x=23).hang("poster_uniform", x=109)
-    shut.hang("poster_rules", x=128 + 66).hang("sign_sprout_1", x=128 + 102)
-    shut.hang("poster_leader", "sign_closed_eye_0", x=256 + 23).hang("poster_wanted", x=256 + 109)
+    shut.hang("sign_two_birds_2", x=23, on="shutter").hang("poster_uniform", x=109)
+    shut.hang("sign_sprout_1", x=128 + 23, on="boards").hang("poster_rules", x=128 + 102)
+    shut.hang("poster_leader", "sign_closed_eye_0", x=256 + 23, on="shutter").hang("poster_wanted", x=256 + 109)
     opened.row("shop_bread - shop_pharmacy - shop_cafe -")
-    opened.hang("poster_rules", x=58, lower=6).hang("poster_leader", "sign_small_sprout_3", x=128 + 58, lower=6)
-    opened.hang("poster_uniform", x=256 + 58, lower=6).hang("poster_rules", "sign_small_sprout_1", x=256 + 110, lower=6)
+    over = (("poster_leader", "sign_small_sprout_3"), ("poster_rules", "sign_small_sprout_1"))
+    opened.hang("poster_rules", x=58, lower=6).hang(*over[0], x=128 + 58, lower=6, on=None)
+    opened.hang("poster_uniform", x=256 + 58, lower=6).hang(*over[1], x=256 + 110, lower=6, on=None)
     return (
         (wall, "On the wall, beside sheets, over one and under a torn one"),
         (shut, "On shops that are shut or boarded up, beside their own scribbles"),

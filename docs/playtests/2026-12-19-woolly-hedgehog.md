@@ -1,6 +1,6 @@
 # Playtest woolly-hedgehog — Bars on every ground floor window, the posters' places, the scribbles on shut shops and the machine in the window
 
-2026-12-19. Said by the player in the chat, of the pictures of the modelled shop and house fronts (#2399) and of the modelled roofs (#2408). Captured as inbox #2412 and #2415. The quote blocks are the player's words; everything else is the assistant's.
+2026-12-19. Said by the player in the chat, of the pictures of the modelled shop and house fronts (#2399, #2424) and of the modelled roofs (#2408). Captured as inbox #2412, #2415 and #2426. The quote blocks are the player's words; everything else is the assistant's.
 
 ## #2412
 
@@ -55,6 +55,10 @@
 
     Posters hang at A, B and C: on the wall between windows, on shut shops (shutters and boards), and on the windows of open shops. None hangs on a house window (D), on any floor.
 
+12. **The assistant's comment:**
+
+    Filed in #2424. From here on the playtest file is the record; a later thought is a new note.
+
 ## #2415
 
 1. **Context** (the assistant's):
@@ -84,3 +88,29 @@
 7. **Read as:** (the assistant's interpretation, not the player's words)
 
    The machine in the window is meant, and only that one. This replaces the reading above that both kinds are modelled again: nothing is said of the machines on the roofs, which the player has not looked at yet.
+
+8. **The assistant's comment:**
+
+   Filed in #2424. From here on the playtest file is the record; a later thought is a new note.
+
+## #2426
+
+1. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-19 of the picture `window-machine.png` of pull request #2424 (the window air conditioner before, now, and behind the flat bars of a ground floor window), shown on the page #2231. Answers "Do the signs, the bars and the AC look right to you?" It follows inbox #2412 and #2415 in woolly-hedgehog, both filed and closed.
+
+2. **The note.**
+
+   > the new ac unit looks good. except for the ground floor one. the bars make a box around ac units on ground floors
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The new machine goes in as it is. On a ground floor the bars do not run flat in front of it: they stand out from the wall as a box, a cage round the part of the machine that sticks out, and lie flat above it.
+
+4. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-19 right after.
+
+5. **The player's words.**
+
+   > did you actually model the bars? model *everything*

@@ -19,11 +19,13 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "azure-lynx-one-shop-one-door-2026-12-15")]
 
+import graffiti  # noqa: E402
 import houses  # noqa: E402
 import kit  # noqa: E402
 import posters as printed  # noqa: E402
 import shops  # noqa: E402
 import shut  # noqa: E402
+import signs  # noqa: E402
 from drawing import Picture, Renders, save, smaller  # noqa: E402
 from fronts import BAY, BEYOND, HouseDoor, SashWindow, across, course, plinth  # noqa: E402
 
@@ -154,6 +156,47 @@ def posters(today):
     return made
 
 
+def on_a_sheet(today, kind):
+    """A sheet on the plain wall, in the middle of the bay, and the things a sign over it is sprayed on."""
+
+    def build():
+        scene = kit.standing(
+            lambda s: printed.Poster(s, MIDDLE, today, kind, False, printed.KINDS.index(kind)), BAY, 240, []
+        )
+        return scene, [
+            n for n in range(1, len(scene.lines)) if n not in {*scene.things("wall"), *scene.things("ground")}
+        ]
+
+    return build
+
+
+# What a sign of the resistance is sprayed on: where its middle is there, and which signs, each with its pair of colors.
+# A sign over a sheet is two pictures, the paint beside the sheet and the paint on the paper.
+SPRAYED = {
+    "wall": (BAY, [(which, pair) for which in graffiti.SIGNS for pair in range(len(graffiti.PAIRS))]),
+    "shutter": (23, [("two_birds", 2), ("closed_eye", 0)]),  # before a shut shop's door
+    "boards": (23, [("sprout", 1)]),  # the same of a boarded up one
+    "leader": (32, [("two_birds", 1), ("closed_eye", 0), ("closed_eye", 1), (graffiti.SMALL, 3)]),
+    "rules": (32, [(graffiti.SMALL, 1)]),
+}
+SIGNS = {
+    f"sign_{which}_{pair}_{what}": (what, which, pair) for what, (_x, all_) in SPRAYED.items() for which, pair in all_
+}
+
+
+def sprayed(name, today, out, samples):
+    """One sign's picture."""
+    what, which, pair = SIGNS[name]
+    on = None
+    if what == "wall":
+        scene = kit.bricks()
+    elif what in ("shutter", "boards"):
+        scene = PARTS["shop_grocer_shut" if what == "shutter" else "shop_cafe_boarded"][0]()
+    else:
+        scene, on = on_a_sheet(today, what)()
+    return signs.Sign(scene, across(), SPRAYED[what][0], today, which, pair, out, samples, on, what == "wall").small
+
+
 def wall(out, samples):
     """The bricks, which have no ground and nothing to take away."""
     made = Picture(Renders(kit.bricks(), across(), 0, 0, (4 * BAY, 3 * 64), out), samples)
@@ -167,13 +210,13 @@ def main():
     parser.add_argument("--fine", type=Path, help="a folder for the same eight times finer")
     parser.add_argument("--only", nargs="*", help="these parts alone")
     parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
-    parser.add_argument("--today", type=Path, help="the game's drawings, four points to a pixel, for the posters")
+    parser.add_argument("--today", type=Path, help="the game's drawings, four points to a pixel, for posters and signs")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     options = parser.parse_args(argv)
     kit.Rendered.CARD = options.card
     if options.today:
         PARTS.update(posters(options.today))
-    unknown = set(options.only or ()) - {"bricks", *PARTS}
+    unknown = set(options.only or ()) - {"bricks", *PARTS, *SIGNS}
     if unknown:
         parser.error(f"no such part: {', '.join(sorted(unknown))}")
     options.out.mkdir(parents=True, exist_ok=True)
@@ -190,10 +233,17 @@ def main():
         if options.fine:
             save(part.whole, options.fine / f"{name}.png")
         print("made", name, flush=True)
+    for name in SIGNS if options.today else ():
+        if options.only is None or name in options.only:
+            save(sprayed(name, options.today, options.out, options.samples), options.out / f"{name}.png")
+            print("made", name, flush=True)
     table = {}
     for name, (_build, west, foot, size) in PARTS.items():
         line = next((rows for part, rows in OVER.items() if name.startswith(part)), 0)
         table[name] = {"foot": [-west, size[1] + foot - line], "over": line}
+    table |= {name: {"foot": list(graffiti.place(which)[1]), "over": 0} for name, (_w, which, _p) in SIGNS.items()}
+    # The cooling machine's first model, whose render is kept and which nothing here makes.
+    table["window_dark_cooler_first"] = table["window_dark_cooler"]
     (options.out / "parts.json").write_text(json.dumps(table, indent=1) + "\n")
 
 

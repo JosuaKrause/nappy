@@ -14,9 +14,13 @@ You asked how posters and the resistance's graffiti look on the new walls. Here 
 
 ![Posters and signs on a wall, on shut shops and on open ones](../evidence/azure-lynx-all-the-fronts-2026-12-19/signs-where.png)
 
-**Are the signs right there?** They are the ones the game has, as large as today. One fits between two windows and fills that piece of wall. Three places are our picks, and any can go: the shutter of a shut shop's door, the boards of a boarded up shop, and a poster on an open shop's window, where a small sprout is sprayed over the poster.
+**Are the signs right there?** They are the ones the game has, as large as today. One fits between two windows and fills that piece of wall. Three places are our picks, and any can go: the shutter of a shut shop's door, the boards over a boarded up shop's door, and a poster on an open shop's window, where a small sprout is sprayed over the poster.
 
-Put right since you saw them: [every ground floor window has bars](../evidence/azure-lynx-all-the-fronts-2026-12-19/windows.png), and [the cooling machine in a window is modelled anew](../evidence/azure-lynx-all-the-fronts-2026-12-19/window-machine.png).
+Put right since you saw them: [every ground floor window has bars](../evidence/azure-lynx-all-the-fronts-2026-12-19/windows.png), the bars are round now and throw their shade, and the cooling machine in a window is modelled anew. On a ground floor the bars stand out as a box round it:
+
+![The cooling machine before, now, and in its box of bars on a ground floor](../evidence/azure-lynx-all-the-fronts-2026-12-19/window-machine.png)
+
+**Is that the box you meant?**
 
 What we find weak ourselves:
 
@@ -24,8 +28,11 @@ What we find weak ourselves:
 - **The balconies of the fire escape** are nearly black, and the lowest one covers the top of what is under it.
 - **The soot over the burnt shop** stands in four points, like flames.
 - **Boarded up doors** look nearly all the same.
+- **The machine in its box of bars** is harder to make out than without it.
 - **A row of walls that all carry a poster or a sign** is busy between the barred windows.
 - **The public building's door** has a small window over it that the beam between the columns hides.
+
+Still drawn flat, and to be modelled later: the street the glass mirrors, the thickness of the glass, the glow of the lamps and the soot of a fire.
 
 **New, and not asked for.** Any of them can go:
 

@@ -259,17 +259,24 @@ block. Three is a size the city makes nowhere else.**
 - **A floor's count never eats the roof**: floors are capped at (depth - 2) / 2 and are at least
   one, so a lot of three or four rows has one floor and one of six has two.
 - **Every house window of a ground floor has iron bars** (inbox #2412 in woolly-hedgehog), dark or lit,
-  with flowers or a cooling machine, hers, the public building's and a burnt house's too. Tall
+  with flowers or a cooling machine, hers, the public building's and a burnt house's too. Round a
+  machine they are a cage that stands out of the wall (inbox #2426 in woolly-hedgehog). Tall
   windows, upper floors, shop windows and doors have none.
 - **A sheet hangs in three places** (inbox #2412 in woolly-hedgehog): on the wall between two windows, on a
   shop that is shut or boarded up, and on an open shop's window; never on a house window, on any
-  floor. N does it.
+  floor. The wall between a window and a portico, and the half bay of blank wall at the end of a
+  house of odd width, count as wall between windows (the orchestrator's reading). On a wall 5 px
+  stay free on each side of a sheet, 30 with it. N does it.
 - **The resistance's signs go where the sheets go** (the orchestrator's pick, open to the player's
-  overturn), and N does that too: on the wall between two windows, on the shutter of a shut shop's
-  door, on the boards of a boarded up shop, and over a sheet on an open shop's window, there the
-  small sprout, never on bare glass. Today a sign needs a place for a sheet on both sides of its
-  own (`PosterWalls.cells_for_tags()`), which no ground floor here offers, so N writes that rule
-  anew and measures how many places a day finds. The scribble on a shut shop's shutter is no sign
+  overturn), and N does that too: on the same walls, on the shutter of a shut shop's door, on the
+  boards over a boarded up shop's door, and over a sheet on an open shop's window, there the small
+  sprout, never on bare glass. Today a sign stands in a blank column one tile wide whose two
+  neighbors are blank as well (`PosterWalls.cells_for_tags()`). Here a window, a door, a
+  portico or the house's end is beside every place, so that rule finds none: N writes it anew and
+  measures how many places a day finds. N keeps the rest of it: no sign within `GRAFFITI_ALLEY_CLEARANCE` (3 tiles)
+  of an alley's ground, where the chalk mark stays the one sign, `GraffitiPlaces.SPACING` (12
+  tiles) between two, and no sheet and no sign on her own block. A sign shifts by 2 px to a side at
+  most, where today it is 6. The scribble on a shut shop's shutter is no sign
   of the resistance: it stays, and it does not grow with her tasks (inbox #2412 in woolly-hedgehog).
 
 ### 3.4 A parked vehicle stands in the middle of its sidewalk
@@ -841,7 +848,7 @@ data layer.
 | **T4** | **a length along the city covers the periods it covers today**: the routes, the patrol car's reach on the night of the raid, the hints' search for a crossing | `src/events/data/event_catalogue.gd`, `parts/route_spec.gd`, `src/resistance/happenings.gd`, `src/player/hints/nearest_crossing.gd` | G | a patrol that covers its blocks |
 | **T3** | **noise**: the bar's fall of 4.2 and the shape of 4.4: the share 0.8, the peaks, the sixteen telegraphs, the dog walker's role pinned (the azure-elk plan's T3) | `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `tests/test_events_catalogue.gd`, `docs/COSTS.md`, `docs/EVENTS.md`, `docs/MECHANICS.md` | K, T2, T4, and N0 to N7 of the azure-elk plan (`docs/todo/2026-12-14-azure-elk/plan.md`), which build the shape at a share of 1.0 and change nothing in play | noise that fills a block as it does today |
 | **M1 to M4** | **the kit, a family each**: M1 the script, the camera, the table (`CityKit`) and the fronts with their doors, shops, states, fire escapes, posters and front yards; M2 the ground; M3 roofs, a roof of one row among them for the houses north and south of a court, towers and their outlines, its sheet showing the tower at 113 px and a roof of two rows both bare and with a chimney and a skylight (3.5); M4 furniture and the one-of-a-kind buildings. Four building pull requests; each family is shown on the one gathering pull request with every part beside today's, where the player decides one by one (**illustrated-png**). **Left of M1**: the table (`CityKit`), the fronts as a family under `art/illustrated/` after the player's yes to their look (the review item azure-lynx), and the half bay of blank wall (3.3); the models, their script and camera and the pictures are in `docs/evidence/azure-lynx-all-the-fronts-2026-12-19/` (the record azure-lynx) | a direct PNG family under `art/illustrated/` and its evidence folder; nothing in `src/` but the generated table | 0; M2 to M4 after M1 | nothing in play |
-| **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts, her building and its front yards, and where the sheets and the resistance's signs go (3.3) | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), the fire's views | L, G, M1 and the player's yes to it | doors she fits, shops of two bays |
+| **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts, her building and its front yards, and where the sheets and the resistance's signs go (3.3) | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), `poster_walls.gd`, `graffiti_places.gd`, the fire's views | L, G, M1 and the player's yes to it | doors she fits, shops of two bays |
 | **O** | the ground drawn from M2: sidewalk, curb, road, crossings, alleys | `src/city/ground_tiles.gd` and its tiles | G, M2 | the streets' ground at K |
 | **P** | roof things from M3, placed by their foot's cells, shadows from the table's outlines; the building's one tile kept | `src/city/building.gd` (`_roof_layout()`), `roof_drawer.gd`, `roof_shadows.gd`; `roof_silhouettes.gd` goes | N, M3 | the towers and their shadows |
 | **R1** | trees, lamps, signals, benches and the park's things from M4 | `src/city/tree_pictures.gd`, `street_trees.gd`, `traffic_light_drawer.gd`, `quay_lantern.gd`, `quay_rail.gd`, `scenery_drawer.gd` | M4 | the street's furniture in one style |
