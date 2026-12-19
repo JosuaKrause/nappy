@@ -1734,10 +1734,10 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   runs up the screen from the corner he is in view no further than about 220px from it and his noise reaches about
   105px, so only time taken from him helps. The stop is a setting of the route the director hands out
   (`RouteSpec.stopping_to_look()`, `EventDef.as_stopping_to_look()`); the catalogue's row has none, so the dog walker
-  of the walk home and every dog walker of days 2 to 14 walk as before. *Proposed, not asked for:* the stop, its
-  scope (the tutorial's first dog walker only, a sidewalk only, once, ended early inside his noise) and the send's
-  rule are the orchestrator's pick on the planners' design, open to the player's overturn (the board's fork
-  `dog-stop-scope`). `tests/test_tutorial_dog_walkers.gd`
+  of the walk home and every dog walker of days 2 to 14 walk as before. *Proposed, not asked for:* the stop's
+  details (a sidewalk only, once, ended early inside his noise) and the send's
+  rule are the orchestrator's pick on the planners' design, open to the player's overturn. That only the tutorial's
+  first dog walker stops is the player's (inbox #2392 in jolly-otter). `tests/test_tutorial_dog_walkers.gd`
   walks the city suites' seeds and holds both met close enough to pass before her door. Off the
   route, and homeward of lesson (3)'s street, the bag runs at its ordinary pace. *Proposed, not
   asked for:* the hold and the second dog walker's street; the player's words name dawn placement
