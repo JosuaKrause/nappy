@@ -79,6 +79,9 @@ filter and the table of the steps into a node are made once a tree and mode.
   `results/fingerprint_outside_main.fp.gz`). The probe hashes each day's tree (every branch's routes,
   the cells, streets, rim, gaps, junctions and end tiles), corridor, closures and seals, and each
   escape's chains.
+- **After main's generator of an odd width was merged** (`300a37df3`), the same twelve seeds on both lattices,
+  main's `route_tree.gd` against the head's on the merge result: 361 lines again, equal byte for byte and equal
+  to the lines above (the generator leaves these cities as they were).
 - The suites `test_routes_*`, `test_route_tree*`, `test_tutorial_route`, `test_corridor`,
   `test_dawn_tutorial`, `test_route_cells` and `test_checkpoints` pass on the head: no failure.
 
