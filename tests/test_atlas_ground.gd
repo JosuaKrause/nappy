@@ -5,8 +5,8 @@ extends RefCounted
 ## **The reference is rebuilt from the page and the manifest, never from the compositor.** Every
 ## expected picture here is fetched by region name out of `atlas.page_image(&"ground")` and
 ## composed with `Image`'s own `blend_rect`, so a compositor that read the wrong region or wrote a
-## margin that lands a coordinate on its neighbour's pixels fails by name. Calling `GroundLayers`' own helpers to build the reference
-## would make every one of those green.
+## margin that lands a coordinate on its neighbour's pixels fails by name. Calling `GroundLayers`'
+## own helpers to build the reference would make every one of those green.
 ##
 ## **The turn of a component is not this suite's.** Every build here is handed a recipe that
 ## declares no component turned (`_Unturned`), so which way a component turns, and each family's

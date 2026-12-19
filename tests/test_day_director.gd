@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_a_crying_day_is_named_by_what_landed_the_most(t)
 	_test_a_day_lost_to_the_pelican_names_the_pelican(t)
 	_test_a_hard_fail_is_named_by_its_reason(t)
+	_test_a_hard_fail_hands_on_what_the_events_say_struck_her(t)
 	_test_a_loss_is_shown_with_what_caused_it(t)
 	_test_a_won_day_moves_the_calendar_on(t)
 	_test_a_won_last_day_with_every_task_done_hands_over(t)
@@ -167,6 +168,27 @@ func _test_a_hard_fail_is_named_by_its_reason(t: TestRunner) -> void:
 	director.finish_day(GameEnums.DayResult.LOST_HARD_FAIL)
 	t.check(_cause_sent() == LossCause.of(GameEnums.DayResult.LOST_HARD_FAIL, "charging_dog"),
 			"a hard fail is named as LossCause names the row that struck her (%s)" % _cause_sent())
+	_put_away(rig)
+
+## The director also hands `LossCause` what the events say struck her (`EventManager.what_struck_her()`),
+## which names the day in place of the reason where there is one: the pelican a cyclist row's reach
+## ended the day is `pelican`, the reason alone `cyclist`. Whether it wins over the reason is that
+## suite's; here the events answer `pelican` and the cause sent is what `LossCause` names for it.
+func _test_a_hard_fail_hands_on_what_the_events_say_struck_her(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var director: DayDirector = rig["director"]
+	var clock: EndedClock = rig["clock"]
+	var events := _Striker.new("pelican")
+	events.name = "StrikerEvents"
+	t.add_child(events)
+	var nodes: Array = rig["nodes"]
+	nodes.append(events)
+	director.use_the_world(DayWorld.in_the_building(WorldMap.open_ground(), events, null, null,
+			Vector2.ZERO, Vector2.DOWN, null), null, clock)
+	clock.struck_by = "cyclist"
+	director.finish_day(GameEnums.DayResult.LOST_HARD_FAIL)
+	t.check(_cause_sent() == LossCause.of(GameEnums.DayResult.LOST_HARD_FAIL, "cyclist", "pelican"),
+			"a hard fail is named as LossCause names what the events say struck her (%s)" % _cause_sent())
 	_put_away(rig)
 
 ## The end hands on whether the game shows the loss and where its one cause stands, read in the
@@ -977,6 +999,19 @@ class _FakeMap extends CityMap:
 	func choose_when_dressed(block: Vector2i, act: int) -> void:
 		_chosen_block = block
 		_chosen_act = act
+
+## Events that say what struck her, as the real manager does once an event's reach has ended the day.
+class _Striker extends EventManager:
+	var _struck := ""
+
+	## The real manager's parts, idle over an empty world.
+	func _init(struck: String) -> void:
+		super(Shipped.rows(), EventSurroundings.new())
+		_struck = struck
+
+	## Overrides EventManager.what_struck_her.
+	func what_struck_her() -> String:
+		return _struck
 
 ## Events that note how they are planned and streamed, and plan nothing.
 class _FakeEvents extends EventManager:
