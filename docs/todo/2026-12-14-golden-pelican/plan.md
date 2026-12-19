@@ -410,7 +410,7 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 | What gentle-plover parks along the street | D changes how `way_beside()` names a lane; I replaces "the body stays its own shape" with the footprint |
 | feature-taxis-in-the-traffic | in before H, which renders its model at 1.9 |
 | The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
-| #2341 men out of vehicles | merged with main after the lattice; its doors read the van's footprint; judged after J |
+| #2341 men out of vehicles | parked until J; merged with main after the lattice, which takes the azure-elk noise steps in; its doors read the van's footprint; judged after J |
 | #2342 crash (art-crash-with-people-arguing) | rendered for 192 and 224; installed by K |
 | #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed at 1.9 with or after I. #2316 needs its render with the hole behind |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |

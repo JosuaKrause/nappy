@@ -1,0 +1,48 @@
+diff --git a/src/events/simulation/event_director.gd b/src/events/simulation/event_director.gd
+index f62e0910c..52263d647 100644
+--- a/src/events/simulation/event_director.gd
++++ b/src/events/simulation/event_director.gd
+@@ -1225,7 +1225,7 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
+ 	if (_homeward_dog_walker_sent if homeward else _lessons_dog_walker_sent) \
+ 			or not _tutorial.is_coming_to_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile,
+ 					homeward) \
+-			or (not homeward and _is_far_from_the_end_of_the_stalls_street(tile)):
++			or (not homeward and _is_far_from_the_end_of_the_stalls_street(tile, at)):
+ 		return []
+ 	_lessons_dog_walker_retry -= delta
+ 	if _lessons_dog_walker_retry > 0.0 or _owed.is_empty() or _owed[0] != null:
+@@ -1255,8 +1255,18 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
+ ## begins at. Sent from her front step he comes into whole view while she is still beside the stall, and his thought
+ ## goes up in the middle of the stall's, so that the crossing it asks for lands her on the stall's sidewalk, where the
+ ## stall's noise sends her back. False where the route has no lesson (2), where she is past the street, and off the route.
+-func _is_far_from_the_end_of_the_stalls_street(tile: Vector2i) -> bool:
+-	return _tutorial.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile) > LESSON_WALKER_SEND_TILES
++func _is_far_from_the_end_of_the_stalls_street(tile: Vector2i, at := Vector2.INF) -> bool:
++	var tiles := LESSON_WALKER_SEND_TILES
++	var up := OS.get_environment("EXP_SEND_TILES_UP")
++	var up_px := OS.get_environment("EXP_SEND_PX_UP")
++	if up != "" or up_px != "":
++		var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, false)
++		if way.size() >= 2 and way[1].y < way[0].y:
++			if up_px != "":
++				var short := _tutorial.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile)
++				return short > 9 or (short >= 1 and absf(at.x - way[1].x) > float(up_px))
++			tiles = int(up)
++	return _tutorial.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile) > tiles
+ 
+ ## **Lesson (3)'s dog walker coming down its street toward her**, along the line's sidewalk as she
+ ## walks (`homeward` or not) to the end she comes onto it at and on past it as far again, cut to the
+diff --git a/src/events/simulation/event_instance.gd b/src/events/simulation/event_instance.gd
+index d9d214cfa..be2b22683 100644
+--- a/src/events/simulation/event_instance.gd
++++ b/src/events/simulation/event_instance.gd
+@@ -487,6 +487,9 @@ func _share_in_her_view() -> float:
+ 	var view := _where.view()
+ 	if view == null or not view.camera_view().has_area():
+ 		return 0.0
++	if OS.get_environment("EXP_STAND_WHOLE") != "":
++		var margin := float(OS.get_environment("EXP_STAND_MARGIN"))
++		return 1.0 if view.share_of(drawn_rect().grow(margin)) >= 0.999 else 0.0
+ 	return view.share_of(drawn_rect())
+ 
+ ## **Whether it stands on carriageway or on a crossing** (`WorldMap.is_carriageway()`, `is_crossing()`),
