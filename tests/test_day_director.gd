@@ -157,14 +157,16 @@ func _test_a_day_lost_to_the_pelican_names_the_pelican(t: TestRunner) -> void:
 		events.stand_down()
 		_put_away(rig)
 
+## The director asks `LossCause` for the name of a hard fail, handing it the reason the day holds
+## (the row that struck her); how the name is written is that suite's.
 func _test_a_hard_fail_is_named_by_its_reason(t: TestRunner) -> void:
 	var rig := _rig(t)
 	var director: DayDirector = rig["director"]
 	var clock: EndedClock = rig["clock"]
 	clock.struck_by = "charging_dog"
 	director.finish_day(GameEnums.DayResult.LOST_HARD_FAIL)
-	t.check(_cause_sent() == "charging-dog",
-			"a hard fail is named by the row that struck her")
+	t.check(_cause_sent() == LossCause.of(GameEnums.DayResult.LOST_HARD_FAIL, "charging_dog"),
+			"a hard fail is named as LossCause names the row that struck her (%s)" % _cause_sent())
 	_put_away(rig)
 
 ## The end hands on whether the game shows the loss and where its one cause stands, read in the
