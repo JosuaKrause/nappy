@@ -1666,9 +1666,10 @@ func caret_intensity_over_horizon() -> float:
 ## `intensity_override` (`< 0.0` means "not given") replaces `current_intensity()`: the projection
 ## passes `caret_intensity_over_horizon()`, the row's live rate, in place of whatever a telegraph has
 ## it damped to. `velocity_override` (`Vector2.INF` means "not given") replaces `travel_velocity()`
-## for the kernel: the projection translates the sample point by `caret_velocity()`, and the ellipse
-## that point is measured against has to be oriented by that same velocity — a pursuer holding its
-## stand-off is still, and about to lunge.
+## for the kernel: the projection moves the source along `caret_velocity()`, and the ellipse its
+## field is measured against has to be oriented by that same velocity — a pursuer holding its
+## stand-off is still, and about to lunge. A flock, whose birds stand about the instance's present
+## place, is asked at her point slid back by what the source has moved.
 func field_at(world_position: Vector2, intensity_override: float,
 		velocity_override: Vector2) -> float:
 	if is_gone():

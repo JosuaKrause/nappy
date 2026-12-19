@@ -16,6 +16,7 @@ func run(t: TestRunner) -> void:
 	_test_the_raised_hand_alone_holds_the_doubled_caret_down(t)
 	_test_an_outranked_source_projects_nothing(t)
 	_test_a_sampled_source_leaves_the_series_its_gross_is_worked_from(t)
+	_test_each_sample_asks_the_field_at_both_places_the_pair_will_stand(t)
 	_test_a_source_in_reach_that_is_not_sampled_holds_its_present_rate(t)
 	_test_a_source_that_lands_nothing_leaves_an_empty_series(t)
 	_test_a_told_horizon_nets_the_shared_arithmetic(t)
@@ -31,6 +32,23 @@ class Clocked extends ExcitementSource:
 	## Overrides ExcitementSource.clock.
 	func clock() -> float:
 		return now
+
+## A source on a course whose field depends on where each of the two stands, never only on how far
+## apart they are, so a sample that holds either one still answers another number.
+class Placed extends ExcitementSource:
+	var its_velocity := Vector2.ZERO
+
+	## Overrides ExcitementSource._projection_velocity.
+	func _projection_velocity() -> Vector2:
+		return its_velocity
+
+	## Overrides ExcitementSource._projection_reach.
+	func _projection_reach() -> float:
+		return 1.0e6
+
+	## Overrides ExcitementSource._projected_field.
+	func _projected_field(its_place: Vector2, her_place: Vector2, _velocity: Vector2) -> float:
+		return 1.0 + its_place.x * 0.001 + her_place.y * 0.002
 
 ## A set of fixed pairs that holds her alone or not, as a test says.
 class Fixed extends ExcitementSources:
@@ -238,6 +256,29 @@ func _test_a_sampled_source_leaves_the_series_its_gross_is_worked_from(t: TestRu
 			"sensitivity, is the gross", 1e-6)
 	t.check(landing * sensitivity >= gross, "so its whole landing is at least its gross")
 	instance.free()
+
+## **Each sample asks the field where the source will be and where she will be**, both moved along
+## their courses by the sample's time: the source from where it stands by its velocity, she from
+## where she is by hers. A sample that held either one still would answer another number here.
+func _test_each_sample_asks_the_field_at_both_places_the_pair_will_stand(t: TestRunner) -> void:
+	var body := Node2D.new()
+	body.position = Vector2(100.0, 50.0)
+	var source := Placed.new(body)
+	source.its_velocity = Vector2(80.0, -40.0)
+	source.set_her_motion(Vector2(0.0, -60.0), 6.0, 1.0)
+	source.expected_gross_at(Vector2(0.0, 300.0))
+	var series := source.projected_series()
+	t.check(series.size() == ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON),
+			"the projection took a sample for each step of the horizon (%d)" % series.size())
+	var worst := 0.0
+	for i in series.size():
+		var time := float(i + 1) * ExcitementSource.SAMPLE_STEP
+		var its_place := Vector2(100.0, 50.0) + Vector2(80.0, -40.0) * time
+		var her_place := Vector2(0.0, 300.0) + Vector2(0.0, -60.0) * time
+		worst = maxf(worst, absf(series[i] - (1.0 + its_place.x * 0.001 + her_place.y * 0.002)))
+	t.check(worst < 1e-4, "each sample is the field at the two places they stand at its time (%.6f off)"
+			% worst)
+	body.free()
 
 ## **Both bodies still beside a steady field**: the gross stays 0 (nothing changes), and the series
 ## holds the present rate at every sample, since the thing keeps landing on her.
