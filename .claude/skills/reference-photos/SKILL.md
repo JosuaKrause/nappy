@@ -16,10 +16,12 @@ description: How a real-world photo or video gets into the repo as drawing refer
 - **Import first, then write about it**, by the name it is committed under (woolly-walrus #516).
 - **Never commit a file there is no right to redistribute, or a recognisable person who did not
   agree to it.**
-- **Look at every file at the size it is committed, and cover each face and each license plate
-  that could be recognized before it is committed** (inbox #2211 in woolly-yak): the person who
-  sends the photos neither sorts nor crops them, and "What must not be committed at all" says
-  what counts and that a cover is no bigger than the thing.
+- **Nothing is pushed until a second agent, which did not import, has looked through every file on
+  this machine** (inbox #2400 in rosy-walrus): the importer looks at every file at the size it is
+  committed and covers each face and each license plate that could be recognized (inbox #2211 in
+  woolly-yak), the second agent looks again, enlarged, and its covers are added before the first
+  commit that is pushed. "What must not be committed at all" says what counts and that a cover is
+  no bigger than the thing; the person who sends the photos neither sorts nor crops them.
 - **A partial run is a failure**: read the script's output.
 - **An agent's sparse worktree leaves both folders out**: a new file there is committed with
   `git add --sparse <path>`.
@@ -160,8 +162,15 @@ furniture, that is what to keep in frame.
 **A face or a license plate that could be recognized, uncovered** (inbox #2211 in woolly-yak).
 Whoever imports a file, an agent included, looks at every picture at the size it is committed
 (zoomed on anything that might hold a face or a plate) and at every stretch of a video that shows
-people or cars, then covers what could be recognized, before the commit. The person who sends the
-photos does not sort or crop them. What counts:
+people or cars, then covers what could be recognized. The person who sends the photos does not sort
+or crop them. **Nothing is pushed before a second look** (inbox #2400 in rosy-walrus): a second
+agent, which did not import, looks through every file on this machine, and the pull request is
+opened only after its covers are in the first commit that is pushed. It enlarges: every person at 3
+to 8 times, the far ones and the reflections too, and every plate, sign, notice and sticker; every
+clip through its whole length, on stills of its frames. The orchestrator looks at sheets of all the
+files last. A push is not undone by a later cover, since the history keeps the uncovered file: if
+something was pushed uncovered, the branch is rewritten to one commit without it, which needs the
+player's word (inbox #2400 in rosy-walrus), and nothing else is done unless they ask. What counts:
 
 - **A face is covered when somebody who knows the person would know it in the committed file**,
   however far off the camera stood, and whoever it is: a bystander's as much as the subject's. **A
@@ -175,6 +184,14 @@ photos does not sort or crop them. What counts:
 - **An address is covered where the player asks for it**, with the lettering that names the same
   building; a street sign, or the address of a construction site, stays (inbox #2211 in
   woolly-yak).
+- **Proposed, not asked for: the second look covers more.** The orchestrator's measure for the
+  second look, since a stricter look finds what two earlier ones passed: a face that can be recognized in the enlarged file, however far off, and a
+  reflection of one; a QR code; a personal name; a taxi's or vehicle's number; and the names,
+  addresses and street signs that place a picture where somebody lives (the housing complex's
+  name, the street and the number of its door). This is stricter than the two rules above that
+  leave a distant face and a street sign uncovered, and is open to the player's overturn; what is
+  the player's own is that nothing unreviewed is pushed (inbox #2400 in
+  rosy-walrus).
 
 **The cover is no bigger than the thing it covers** (inbox #2211 in woolly-yak): the face and not
 the head, the plate and not the car, the number and not the sign. A walk filmed for its movement is
