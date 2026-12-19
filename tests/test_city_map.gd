@@ -50,6 +50,7 @@ func run(t: TestRunner) -> void:
 		_test_a_copy_taken_in_act_three_carries_the_closures_and_the_fence(t, original, seed_value)
 		_test_a_restored_map_captures_what_it_was_restored_from(t, original, seed_value)
 	_test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_and_a_restore(t)
+	_test_a_map_of_two_archways_keeps_every_courts_archways_through_a_copy_and_a_restore(t)
 	_test_a_copy_of_an_authored_scene_map_carries_its_recipe(t)
 	_test_what_an_authored_scene_writes_is_what_the_map_answers(t)
 	_test_a_map_with_no_calm_ground_says_none(t)
@@ -146,6 +147,30 @@ func _test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_
 				"the front yards of a copy and of a restored map are the map's own")
 		t.check(twin.least_building_rows() == 4,
 				"the least rows of a copy and of a restored map are the one the map was laid by")
+
+## **A court with two archways keeps both through a copy and a restore.** The game's cities have one, so
+## the second archway (`BlockLayout.passage_rects()`) is a fact only a city handed two shows: on a city of
+## the fixture laid by two, a copy and a map restored from the capture hold the same archways, in the same
+## order, on every court, and the number the city was laid by.
+func _test_a_map_of_two_archways_keeps_every_courts_archways_through_a_copy_and_a_restore(
+		t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(10, 2)
+	var original := CityGenerator.generate(SEEDS[0], lattice, 4, 2)
+	var two := 0
+	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
+		t.check(twin.courtyard_archways() == 2,
+				"a copy and a restored map keep the number of archways the city was laid by")
+		for block: Vector2i in original.blocks_with_layouts():
+			var layout: BlockLayout = original.layout_of(block)
+			t.check((twin.layout_of(block) as BlockLayout).passage_rects() == layout.passage_rects(),
+					"block %s keeps its archways, in order, through a copy and a restore" % [block])
+			two += int(layout.passage_rects().size() == 2)
+	t.check(two > 0, "the city had a court with two archways to keep (%d)" % two)
+	var carved := BlockLayout.new()
+	carved.carve_passage(Rect2i(1, 0, 1, 2))
+	carved.carve_passage(Rect2i(1, 6, 1, 2))
+	t.check(BlockLayout.restored(carved.capture()).passage_rects() == carved.passage_rects(),
+			"a layout captured with two archways is restored with the two")
 
 ## A capture with each block's arc written out as its steps, so two captures compare by value
 ## rather than by which `BlockPlan` each holds.

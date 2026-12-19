@@ -80,6 +80,22 @@ class CalmArea extends RefCounted:
 	var block: Vector2i
 	var rect: Rect2i
 	var access: Array[StreetNetwork.Segment] = []
+	## How many archways the area's own ground is cut with: none for open ground, a courtyard's
+	## `BlockLayout.passage_rects()` for a court.
+	var archways := 0
+
+	## Whether one of the streets the area is entered from may be closed: a court with more than one
+	## way in, onto more than one street, keeps the other (`ClosurePlanner._leaves_every_court_a_way_in()`).
+	## A park, which is walked through, and a court with one way in keep every street.
+	func has_a_street_to_spare() -> bool:
+		return archways > 1 and access.size() > 1
+
+	## Whether every street the area is entered from is among `closed`, the keys of today's closures.
+	func has_every_street_closed(closed: Dictionary) -> bool:
+		for segment in access:
+			if not closed.has(segment.key()):
+				return false
+		return true
 
 ## A line of the day's closure planning for the run log, written when the caller handed a trace
 ## in: the city hands its own, and a test that plans by hand may hand none.
@@ -157,6 +173,10 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		if chosen.size() >= wanted:
 			break
 		today_closed[segment.key()] = true
+		if not _leaves_every_court_a_way_in(areas, today_closed):
+			# The second street of a court with two archways: a pick the rule makes, not a near miss.
+			today_closed.erase(segment.key())
+			continue
 		if _invariant_holds(map, grid, areas, today_closed, places):
 			var kind := name_kind(kinds, reached, rng, tree_segments.has(segment.key()),
 					_crane_offered(map, day, segment, reached)) as RoadClosure.Kind
@@ -181,6 +201,16 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 					% [day, RunTrace.tile(segment.a)])
 	map.set_closure_tree_pits(emptied)
 	return chosen
+
+## Whether every court that has a street to spare (`CalmArea.has_a_street_to_spare()`) is still entered
+## from one of its streets under `closed`, the keys of the day's closures: **a court with two archways
+## may lose one street and never both**, so it stays somewhere she can walk into and out of. Checked
+## before a closure is accepted, with the calm count, and never repaired afterwards.
+static func _leaves_every_court_a_way_in(areas: Array[CalmArea], closed: Dictionary) -> bool:
+	for area in areas:
+		if area.has_a_street_to_spare() and area.has_every_street_closed(closed):
+			return false
+	return true
 
 ## How many streets the day `spec` describes closes in `map`'s city: its marble of its act's bag
 ## (`ClosureDraw.count_on()`). On a day the region wall stands (`DaySpec.region_wall_stands()`) the half
@@ -213,6 +243,8 @@ static func calm_areas(map: CityMap) -> Array[CalmArea]:
 		area.block = block
 		area.rect = calm_area_rect(map, block)
 		area.access = _access_segments(map, area.rect)
+		var layout := map.layout_of(block)
+		area.archways = layout.passage_rects().size() if layout else 0
 		if not area.access.is_empty():
 			found.append(area)
 	return found
@@ -525,14 +557,22 @@ static func _barrier_tiles(map: CityMap, closed: Dictionary) -> Dictionary:
 ## - **A park is walked through**, so a barrier on any of its access streets — every street round
 ##   its lot, since `_access_segments` finds all of them — closes nothing. It is read as broken by
 ##   anybody standing at it looking at the open ground beside it.
-## - **A courtyard is a pocket with one door**, so a barrier beside it is a real closure — but not
-##   on the one street its archway opens onto, which is a courtyard's *own* access street and
-##   nothing else. A barrier there does not lengthen the walk to the courtyard, it ends it.
+## - **A courtyard with one archway is a pocket with one door**, so a barrier beside it is a real
+##   closure — but not on the one street its archway opens onto, which is a courtyard's *own* access
+##   street and nothing else. A barrier there does not lengthen the walk to the courtyard, it ends it.
 ##
 ## Refusing every area's access streets happens to cover both without asking which kind of calm
 ## area it is: an open block's access is every side of it, so refusing all of it is refusing
 ## "beside the park"; a courtyard's access is the one street its archway is on, so refusing it is
 ## refusing exactly that street and nothing beside it.
+##
+## **A courtyard with two archways onto two streets may lose one of them and never both**
+## (`CalmArea.has_a_street_to_spare()`): the court is then a way through the block with one way left
+## in it, which is a closure that lengthens the walk through it and does not end it. The streets of such
+## a court are candidates like any other, and `_leaves_every_court_a_way_in()` refuses the second one
+## before it is accepted. *(A pick of the builder's, open to the player's overturn: the plainer
+## alternative is every court's streets refused outright, which keeps both streets of a court open
+## every day.)*
 ##
 ## **Stated over the cells the barrier touches, not over the map.** M45 measured the global version
 ## — *does this closure lengthen the best route to any calm area* — and it does not work: 350
@@ -561,6 +601,8 @@ static func _shuffled_candidates(map: CityMap, home: StreetNetwork.Segment, area
 		gaps[key] = true
 	var access := {}
 	for area in areas:
+		if area.has_a_street_to_spare():
+			continue
 		for segment in area.access:
 			access[segment.key()] = true
 	var boundary := {}

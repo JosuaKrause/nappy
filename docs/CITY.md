@@ -275,6 +275,15 @@ that would leave a shallow piece is laid differently:
   a block of 10 it keeps its four by four and sits with three and three, and the pieces beside it, as
   deep as the block leaves, are the least rows of that lot (`CityGenerator._least_rows_in()`). The court of
   an apartment complex keeps the least rows north and south of it, on a multiple of half of them.
+- **A courtyard's archways, `CityGenerator.COURTYARD_ARCHWAYS` of them (one in the game's cities).**
+  Each is one tile wide, from the court to the nearest point on one of the lot's four edges. The first
+  is on the side the block's roll gives; with more than one, each next is tried on the side opposite the
+  first, then on the two beside it, and is taken only where the pieces of building the archways leave are
+  all as deep as the lot's least once the shallow ones are joined (`CityGenerator._archway_sides()`), so
+  every archway opens onto a street of its own, and a block that cannot take them all takes the next best
+  it allows, down to the one every court has. The number is handed to `CityGenerator.generate()` with the
+  least rows and laid on the map (`CityMap.courtyard_archways()`); a court's own ways in are its layout's
+  (`BlockLayout.passage_rects()`), a list in the order they were cut.
 - **A shallow piece beside an archway, or any other hole.** After a block's cuts, every piece shallower
   than its lot's least is joined to its neighbor above or below (`CityGenerator._without_shallow_pieces()`): a
   neighbor of the same columns is merged whole, and one that spans the row's columns and shares an
@@ -1257,7 +1266,7 @@ its own park, its last junction is one of the park's, and the street the end cel
 on the walk**: the seal pass treats it as off the tree, the day's rules keep no walked sidewalk on it and
 the kerb tint stops at the box, while the end cell itself is route ground at the cell grain
 (`Corridor.carries_a_route()`). A route
-to a courtyard ends on the first cell of its archway, which touches the court from inside the block.
+to a courtyard ends on the first cell of one of its archways, which touches the court from inside the block.
 **A route on its way to another park crosses no open park and runs along none** *(inbox #1950 in lilac-koala; R2)*:
 the ground of every open park and both sidewalks of every one of its streets are out of every probe's
 graph (`RouteTree._is_another_areas()`), so no street beside a park is on a route that is not on its
@@ -1742,7 +1751,9 @@ Both ends of the journey are exempt from being charged for their own doorway:
 - An area is reached by arriving at **either end** of a street it opens onto. So a courtyard
   with a single archway is still reachable two ways; the routes differ everywhere except the
   doorway. Shutting that one street does put the courtyard out of reach for the day, and the
-  invariant is what keeps that safe: two *other* areas can still be walked to.
+  invariant is what keeps that safe: two *other* areas can still be walked to. A courtyard with two
+  archways onto two streets is reached by either, and may lose one street and never both ("What
+  closes a street").
 
 ### What closes a street
 
@@ -1920,10 +1931,14 @@ putting one sign half way down a street.
 doorstep.** A park is walked *through*, so a barrier on any of its access streets — every street
 round its lot, since `ClosurePlanner._access_segments` finds all of them — closes nothing, and
 reads as broken by anybody standing at it looking at the open ground beside it. A courtyard is a
-pocket with one door, so a barrier beside it is a real closure — except on the one street its
-archway opens onto, which is its own access street and closing it seals the courtyard rather than
-lengthening the walk to it. Both halves are the same rule: a calm area's access streets are refused
-outright rather than merely weighted down. It is stated over the cells the barrier touches rather
+pocket with one door when it has one archway, so a barrier beside it is a real closure — except on
+the one street its archway opens onto, which is its own access street and closing it seals the
+courtyard rather than lengthening the walk to it. Both halves are the same rule: a calm area's access
+streets are refused outright rather than merely weighted down. **A courtyard with two archways onto two
+streets is a way through the block**, and one of its streets may be closed, which lengthens the walk
+through it and does not end it; never both (`ClosurePlanner._leaves_every_court_a_way_in()`, asked
+before a closure is accepted with the count of calm areas). That is a pick of the builder's, open to the
+player's overturn; the plainer alternative refuses every street of every court. It is stated over the cells the barrier touches rather
 than over the map, because the global version — does this closure lengthen the best route to any
 calm area — does not work on a lattice with several calm areas scattered across it: removing one
 street almost never lengthens the walk to any of them, so a filter stated that way would refuse
@@ -2330,7 +2345,7 @@ in one place instead of leaving the scheduler to rescue each day.
 | `PARK` | yes | Grass, trees, a playground. Contested calm: a day spoils it with events once she has settled there — fenced instead, at most once a run and only in act III or later — though never with its own free swings. |
 | `FOREST` | yes | Denser trees, darker floor, no playground. The quietest ground there is. |
 | `QUIET_SQUARE` | yes | Paved, with a statue or a fountain at its centre. Calm without being green. |
-| `COURTYARD` | yes | A court cut inside a residential block, reached by an archway. Hidden calm. |
+| `COURTYARD` | yes | A court cut inside a residential block, reached by an archway, or by two onto two streets (`CityGenerator.COURTYARD_ARCHWAYS`). Hidden calm. |
 | `RESIDENTIAL` `COMMERCIAL` `INDUSTRIAL` `CIVIC` | no | Built over: the ordinary city. |
 | `REQUISITIONED` | **no** | Calm ground taken by the regime. The same ground, churned; no longer calm. |
 | `BOARDED_UP` | no | A commercial block gone dark. Every window shuttered and unlit, every storefront shuttered — see "The city degrades". |
@@ -2427,7 +2442,7 @@ everything makes an unwinnable run rather than a hard one.
 ### Where the state lives
 
 - `BlockPlan` — one block's arc. Fixed at generation, never mutated.
-- `BlockLayout` — the carves (open rect, playground, square, alley, courtyard passage).
+- `BlockLayout` — the carves (open rect, playground, square, alley, courtyard archways).
   Also fixed, which is why repainting a block on day 12 re-rolls nothing: the same court is
   a court on day 1 and churned mud on day 12, in the same place and the same size.
 - `CityState` — run-scoped, held by the run's `AttemptSpendState` (`run.attempt_spend().block_arcs()`). Only records how far along each arc the run has
@@ -2943,8 +2958,8 @@ Top-down camera with a fake vertical extrusion:
   column with neither a facade nor a roof over it would show the dark background where its wall
   would be, and no column is left that way.
 - **A courtyard's roof turns its corners as one roof, outer and inner alike, with no parapet in the
-  middle of it and one colour.** A single-block or apartment-complex courtyard is cut into up to
-  four rectangles around its hole (`CityGenerator._build_block()`'s `COURTYARD` branch,
+  middle of it and one colour.** A single-block or apartment-complex courtyard is cut into
+  four to six rectangles around its hole (four with one archway, up to six with two) (`CityGenerator._build_block()`'s `COURTYARD` branch,
   `_subtract_all()`), each its own `Building` — so where one piece's front is covered by another,
   that is the same wall-meets-roof relationship the bullet above already extends a roof to fill,
   but the two pieces are physically one building's roof rather than a front covering a genuinely
