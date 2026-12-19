@@ -9,8 +9,8 @@ street running across are held by `tests/test_turns.gd` and `tests/test_way_on.g
 are of a simulated crowd with no player in it, not of a played day.
 
 **Source.** Before: `d586c93e78726caffbbcc49373672cbf30deb0d9`, the main the branch started from. After:
-`3c5054c7cbd77573a187ff4864c37d51b288bcef`, a commit of the branch, kept under its pull request's
-`refs/pull/N/head`.
+`3c5054c7cbd77573a187ff4864c37d51b288bcef`, a commit of the branch of pull request #2416,
+kept under `refs/pull/2416/head`.
 
 ## The clips
 
