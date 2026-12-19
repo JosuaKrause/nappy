@@ -9,6 +9,7 @@ const DAY := 1
 
 func run(t: TestRunner) -> void:
 	_test_the_curb_and_the_middle_lines_are_those_of_the_street_the_tile_is_in(t)
+	_test_a_crossing_of_the_main_road_is_drawn_for_the_street_it_crosses(t)
 
 func _test_the_curb_and_the_middle_lines_are_those_of_the_street_the_tile_is_in(t: TestRunner) -> void:
 	var lattice := Lattices.seven_up_six_across(8, 2)
@@ -42,3 +43,23 @@ func _test_the_curb_and_the_middle_lines_are_those_of_the_street_the_tile_is_in(
 	t.check(GroundTiles.source_for(map, Vector2i(beside.x, top + lanes_across[0]), DAY) == GroundTiles.ROAD_LINE_S
 			and GroundTiles.source_for(map, Vector2i(beside.x, top + lanes_across[1]), DAY) == GroundTiles.ROAD_LINE_N,
 			"and that of one running across on its own %s" % [lanes_across])
+
+## The dotted lines of a crossing on the main road (`CROSSING_MAIN_*`), on a hand-drawn map whose main road is the street
+## running up at x = 15 to 21 (sidewalk 15 and 16, road 17 to 19, sidewalk 20 and 21) crossed by the street across at
+## y = 14 to 19 (sidewalk 14 and 15, road 16 and 17, sidewalk 18 and 19): the crossing tiles of its junction, set by hand.
+## The side of the carriageway a tile stands on is counted in the street it crosses, and the spine's last tiles
+## before the tunnel are the road, not a crossing.
+func _test_a_crossing_of_the_main_road_is_drawn_for_the_street_it_crosses(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.seven_up_six_across(8, 2))
+	map.lay_main_road(1)
+	var expected := {
+		Vector2i(18, 14): GroundTiles.CROSSING_MAIN_N, Vector2i(18, 19): GroundTiles.CROSSING_MAIN_S,
+		Vector2i(15, 16): GroundTiles.CROSSING_MAIN_W, Vector2i(21, 17): GroundTiles.CROSSING_MAIN_E,
+	}
+	for tile: Vector2i in expected:
+		map.set_tile(tile, GameEnums.TileType.CROSSING)
+		t.check(GroundTiles.source_for(map, tile, DAY) == expected[tile],
+				"the main road's crossing at %s is %d (it is %d)" % [tile, expected[tile], GroundTiles.source_for(map, tile, DAY)])
+	map.set_tile(Vector2i(18, 1), GameEnums.TileType.CROSSING)
+	t.check(GroundTiles.source_for(map, Vector2i(18, 1), DAY) == GroundTiles.ROAD_MAIN,
+			"the spine's crossing in the sidewalk rows before the tunnel is drawn as its road")
