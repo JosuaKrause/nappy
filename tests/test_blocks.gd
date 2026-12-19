@@ -141,6 +141,21 @@ func _test_purposes_never_change_what_is_walkable(t: TestRunner) -> void:
 		t.check(before == after,
 				"seed %d: the whole run's worth of change moves no walkable tile"
 				% map.city_seed())
+	# And on blocks of 10 with the least rows of a building 4, where the two pieces beside her doorstep are
+	# front yards: solid ground no building stands over, which no purpose's change opens.
+	var yards := 0
+	for i in 4:
+		var map := CityGenerator.generate(BASE_SEED + i * 7, Lattices.seven_up_six_across(10, 2), 4)
+		var before := _walkable_set(map)
+		map.repaint(_worst_case(map))
+		t.check(before == _walkable_set(map),
+				"seed %d on blocks of 10: the whole run's worth of change moves no walkable tile" % map.city_seed())
+		for yard in map.front_yard_lots():
+			yards += 1
+			for tile in map.rect_tiles(yard):
+				t.check(not map.is_walkable(tile),
+						"seed %d: the front yard's tile %s is still solid at the end of the run" % [map.city_seed(), tile])
+	t.check(yards > 0, "the cities on blocks of 10 have front yards to ask (%d found)" % yards)
 
 ## Requisitioning is the point of the whole mechanism: the same ground, no longer calm.
 func _test_a_requisitioned_block_stops_being_calm(t: TestRunner) -> void:

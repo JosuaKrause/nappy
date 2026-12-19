@@ -17,18 +17,19 @@ extends RefCounted
 ## and on the same cell when asked again and on a fresh load. When the happenings ask for it is
 ## `tests/test_resistance_happenings.gd`'s.
 ##
-## **The home block's own lot geometry was already seed-independent before this change** —
-## `CityGenerator` carves it from the block's size, `CityGenerator.HOME_SIZE_TILES` and the fixed
-## middle block alone, never from `map.city_seed()` — which is what makes `City._variant_for()` and
-## `City._height_for()` cheap to fix: each takes an early return for a home-block rect to a fixed
-## choice (a hash of the rect's own position alone, or one of two fixed wall-row counts) and
-## otherwise runs exactly the code it always has, so a non-home building's own roll is untouched.
+## **The home block's own lot geometry is seed-independent** —
+## `CityGenerator` carves it from the block's size, `CityGenerator.HOME_SIZE_TILES`, the city's least
+## rows for a building and the fixed middle block alone, never from `map.city_seed()` — which is what
+## makes `City._variant_for()` and `City._height_for()` cheap to fix: each takes an early return for a
+## home-block rect to a fixed choice (a hash of the rect's own position alone, or one of two fixed
+## wall-row counts) and otherwise runs exactly the code it always has, so a non-home building's own roll
+## is untouched. The two pieces beside her doorstep are buildings where each holds the least rows and
+## front yards, which no building stands over, where it does not (`CityMap.front_yard_lots()`); the cases
+## below that count the home block's buildings count its building lots.
 ##
 ## Roof furniture needed no code of its own: `Building._build_roof_furniture()` already refuses to
-## place anything on a roof under three interior rows, and every home-block building's own fixed
-## height leaves `roof_tiles()` at two or fewer on the one lot depth `CityGenerator` ever carves
-## for the block (checked below), so it was always empty there and stays that way with nothing
-## added to guard it.
+## place anything on a roof under three interior rows, so a home-block building whose roof is that
+## shallow carries none, and the two seeds' furniture is the same wherever it carries any.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const UI := preload("res://tests/ui_screens.gd")
@@ -51,6 +52,7 @@ const CITY_SWEEP_SEEDS := 6
 
 func run(t: TestRunner) -> void:
 	_test_the_home_block_lot_geometry_is_already_seed_independent(t)
+	_test_the_home_block_is_her_building_and_the_pieces_beside_her_doorstep(t)
 	await _test_her_building_has_the_escapes_floors_and_windows(t)
 	await _test_every_home_block_building_is_the_same_across_two_seeds(t)
 	_test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_seeds(t)
@@ -225,9 +227,9 @@ func _check_the_hallway_wall_pattern(t: TestRunner) -> void:
 
 # ------------------------------------------------------------- the lot geometry ---
 
-## The premise the rest of this suite leans on: the home block's own three lots — the door's own
-## and the two flanking the notch — are the same rects on every seed, because `CityGenerator`
-## derives them from `Tuning` constants and the fixed middle block alone.
+## The premise the rest of this suite leans on: the home block's own lots — the door's own and the
+## two flanking the notch — are the same rects on every seed, because `CityGenerator` derives them from
+## `Tuning` constants, the city's least rows and the fixed middle block alone.
 func _test_the_home_block_lot_geometry_is_already_seed_independent(t: TestRunner) -> void:
 	var short := CityGenerator.generate(SHORT_SEED, Lattices.game())
 	var other := CityGenerator.generate(OTHER_SEED, Lattices.game())
@@ -236,6 +238,47 @@ func _test_the_home_block_lot_geometry_is_already_seed_independent(t: TestRunner
 	t.check(short_rects == other_rects,
 			"the home block's own lot rects are identical on every seed (seed %d: %s, seed %d: %s)"
 			% [SHORT_SEED, short_rects, OTHER_SEED, other_rects])
+
+## **The home block is her building and the two pieces beside her doorstep**, on the game's lattice and on the
+## fixture of blocks of 10 whose least rows for a building are 4: the home block's building lots, its front
+## yards and her doorstep's notch are the block's whole lot with nothing laid twice; each piece beside the
+## doorstep is a building where it holds the least rows and a front yard where it does not; and her own
+## building, the deepest, holds the wall rows her escape stands in and a roof over them.
+func _test_the_home_block_is_her_building_and_the_pieces_beside_her_doorstep(t: TestRunner) -> void:
+	for case: Array in [[Lattices.game(), CityGenerator.MIN_BUILDING_ROWS],
+			[Lattices.seven_up_six_across(10, 2), 4]]:
+		var lattice: StreetLattice = case[0]
+		var least: int = case[1]
+		for seed_value: int in [SHORT_SEED, OTHER_SEED, 1000, 8919]:
+			var map := CityGenerator.generate(seed_value, lattice, least)
+			var block := lattice.block_rect(map.home_block_coordinate())
+			var home := map.home_tile_rect()
+			var covered := home.get_area()
+			var rects: Array[Rect2i] = [home]
+			var her_building := Rect2i()
+			for lot in map.building_lots():
+				if block.encloses(lot):
+					covered += lot.get_area()
+					rects.append(lot)
+					her_building = lot if lot.size.y > her_building.size.y else her_building
+					var beside := lot.position.y >= home.position.y and lot.end.y <= home.end.y
+					t.check(not beside or lot.size.y >= least,
+							"seed %d: the building %s beside her doorstep holds %d rows" % [seed_value, lot, least])
+			for yard in map.front_yard_lots():
+				covered += yard.get_area()
+				rects.append(yard)
+				t.check(yard.size.y < least and block.encloses(yard),
+						"seed %d: the front yard %s is on her block and cannot hold %d rows" % [seed_value, yard, least])
+			var overlap := false
+			for i in rects.size():
+				for j in range(i + 1, rects.size()):
+					overlap = overlap or rects[i].intersects(rects[j])
+			t.check(covered == block.get_area() and not overlap,
+					"seed %d: her block is her building, the two pieces beside her doorstep and the notch, laid once (%d of %d)"
+					% [seed_value, covered, block.get_area()])
+			t.check(her_building.size.y - 1 >= City.HOME_BUILDING_WALL_ROWS,
+					"seed %d: her building (%s) holds %d wall rows and a roof" % [seed_value, her_building,
+					City.HOME_BUILDING_WALL_ROWS])
 
 # --------------------------------------------------------------- fixed visuals ---
 
@@ -256,9 +299,11 @@ func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner)
 	for lot: Rect2i in other_by_lot:
 		FrontReads.watch(other_by_lot[lot], other_library)
 	await UI.frames(t, 2)
-	t.check(short_by_lot.size() == 3 and other_by_lot.size() == 3,
-			"both seeds build all three home-block buildings (%d vs %d)"
-			% [short_by_lot.size(), other_by_lot.size()])
+	var short_lots := _home_block_rects(CityGenerator.generate(SHORT_SEED, Lattices.game())).size()
+	var other_lots := _home_block_rects(CityGenerator.generate(OTHER_SEED, Lattices.game())).size()
+	t.check(short_by_lot.size() == short_lots and other_by_lot.size() == other_lots and short_lots > 0,
+			"both seeds build a home-block building on each of the block's building lots (%d of %d vs %d of %d)"
+			% [short_by_lot.size(), short_lots, other_by_lot.size(), other_lots])
 	for lot: Rect2i in short_by_lot:
 		t.check(other_by_lot.has(lot), "lot %s exists on both seeds" % lot)
 		if not other_by_lot.has(lot):
@@ -271,10 +316,11 @@ func _test_every_home_block_building_is_the_same_across_two_seeds(t: TestRunner)
 				"lot %s: window style and lit-window pattern match across seeds" % lot)
 		t.check(a.residence().is_resident() and b.residence().is_resident(),
 				"lot %s: the scenery is built on both seeds, so the roof is drawn" % lot)
-		# Every home-block roof is empty (see the class doc), so comparing the two seeds' lists would
-		# compare empty with empty; each is asked to be empty instead.
-		t.check(_roof_units_on(a).is_empty() and _roof_units_on(b).is_empty(),
-				"lot %s: no roof furniture on either seed" % lot)
+		# A roof under three rows carries no furniture (see the class doc), and wherever one does carry
+		# any it is the same on both seeds.
+		t.check(_roof_units_on(a) == _roof_units_on(b)
+				and (a.roof_tiles() >= 3 or _roof_units_on(a).is_empty()),
+				"lot %s: the same roof furniture on both seeds, none on a roof under three rows" % lot)
 	_check_the_units_are_seen(t, short, "seed %d" % SHORT_SEED)
 	_check_the_units_are_seen(t, other, "seed %d" % OTHER_SEED)
 	short.free()
