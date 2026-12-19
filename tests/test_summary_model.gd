@@ -42,6 +42,8 @@ func _test_a_lost_days_summary_says_it_is_tried_again(t: TestRunner) -> void:
 			+ Texts.DAY_LOST_CRYING.substr(Texts.DAY_LOST_CRYING.find(". ") + 2),
 			"a crying loss reads the clock into its first sentence ('%s')" % model.title_text())
 	var lines := model.body("").split("\n")
+	t.check(lines[0] == "Day 4 of %d" % Tuning.RUN_LENGTH_DAYS,
+			"a retry shows the same day again ('%s')" % lines[0])
 	t.check(lines.has("You try day 4 again.") and lines[lines.size() - 1] == "Errands run: 2 of %d"
 			% Tuning.RESISTANCE_GOAL, "it says the day is tried again, then the tally ('%s')"
 			% model.body(""))

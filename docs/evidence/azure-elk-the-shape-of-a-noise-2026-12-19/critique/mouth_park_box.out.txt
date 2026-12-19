@@ -1,0 +1,42 @@
+homeless_yeller 80: 9.8 | ours 8.2 | fable 9.2; 120: 2.8 | ours 3.8 | fable 4.9; 160: -4.9 | ours -1.6 | fable -0.5
+dog_walker 80: 2.0 | ours 4.6 | fable 5.9; 120: 0.0 | ours -2.4 | fable -2.7; 160: 0.0 | ours 0.0 | fable 0.0
+schoolchildren 80: 11.0 | ours 12.6 | fable 14.1; 120: -0.1 | ours -0.5 | fable 0.2; 160: 0.0 | ours 0.0 | fable 0.0
+curfew_announce 80: 58.8 | ours 55.2 | fable 54.1; 120: 38.2 | ours 41.8 | fable 41.8; 160: 13.0 | ours 24.4 | fable 25.2
+leaf_blower 80: 7.1 | ours 5.6 | fable 6.6; 120: -0.1 | ours 1.2 | fable 2.3; 160: -6.6 | ours -3.7 | fable -3.0
+loudspeaker 80: 9.8 | ours 8.4 | fable 9.4; 120: 2.8 | ours 3.9 | fable 5.1; 160: -4.9 | ours -1.5 | fable -0.4
+busker 80: 7.1 | ours 6.1 | fable 7.0; 120: -0.1 | ours 1.5 | fable 2.7; 160: -6.6 | ours -3.5 | fable -2.8
+busker 16 px in: today d 176 net -7.0 ours net -8.0 fable net -7.5 rate abreast today 2.2 ours 2.3 fable 3.9
+busker 32 px in: today d 192 net 0.0 ours net -5.4 fable net -7.5 rate abreast today 0.0 ours 0.6 fable 3.9
+busker 48 px in: today d 208 net 0.0 ours net 0.0 fable net -7.8 rate abreast today 0.0 ours 0.0 fable 2.3
+busker 64 px in: today d 224 net 0.0 ours net 0.0 fable net -4.7 rate abreast today 0.0 ours 0.0 fable 0.5
+busker 96 px in: today d 256 net 0.0 ours net 0.0 fable net 0.0 rate abreast today 0.0 ours 0.0 fable 0.0
+leaf_blower 16 px in: today d 176 net -7.0 ours net -8.0 fable net -7.6 rate abreast today 2.2 ours 2.3 fable 3.8
+leaf_blower 32 px in: today d 192 net 0.0 ours net -5.4 fable net -7.6 rate abreast today 0.0 ours 0.6 fable 3.8
+leaf_blower 48 px in: today d 208 net 0.0 ours net 0.0 fable net -7.8 rate abreast today 0.0 ours 0.0 fable 2.2
+leaf_blower 64 px in: today d 224 net 0.0 ours net 0.0 fable net -4.7 rate abreast today 0.0 ours 0.0 fable 0.5
+leaf_blower 96 px in: today d 256 net 0.0 ours net 0.0 fable net 0.0 rate abreast today 0.0 ours 0.0 fable 0.0
+
+curfew_announce across 20 thing in the box: 65.6..68.9 mean 66.9  mid-block mean 73.0
+curfew_announce across 128 thing in the box: 28.1..30.9 mean 29.5  mid-block mean 33.6
+curfew_announce up 20 thing in the box: 67.1..68.8 mean 67.8  mid-block mean 73.0
+curfew_announce up 128 thing in the box: 28.8..31.0 mean 29.8  mid-block mean 33.6
+loudspeaker across 20 thing in the box: 11.9..13.3 mean 12.4  mid-block mean 14.5
+loudspeaker across 128 thing in the box: -0.4..0.5 mean 0.1  mid-block mean 1.0
+loudspeaker up 20 thing in the box: 12.3..12.9 mean 12.6  mid-block mean 14.5
+loudspeaker up 128 thing in the box: -0.3..0.5 mean 0.0  mid-block mean 1.0
+dog_walker across 20 thing in the box: 12.2..13.3 mean 12.6  mid-block mean 15.3
+dog_walker across 128 thing in the box: 0.0..0.0 mean 0.0  mid-block mean 0.0
+dog_walker up 20 thing in the box: 12.3..13.4 mean 12.7  mid-block mean 15.3
+dog_walker up 128 thing in the box: 0.0..0.0 mean 0.0  mid-block mean 0.0
+schoolchildren across 20 thing in the box: 10.8..11.7 mean 11.1  mid-block mean 13.4
+schoolchildren across 128 thing in the box: 0.0..0.0 mean 0.0  mid-block mean 0.0
+schoolchildren up 20 thing in the box: 10.9..11.9 mean 11.2  mid-block mean 13.4
+schoolchildren up 128 thing in the box: 0.0..0.0 mean 0.0  mid-block mean 0.0
+homeless_yeller across 20 thing in the box: 8.5..9.7 mean 9.0  mid-block mean 10.9
+homeless_yeller across 128 thing in the box: -0.0..0.3 mean 0.1  mid-block mean 0.6
+homeless_yeller up 20 thing in the box: 8.7..9.8 mean 9.1  mid-block mean 10.9
+homeless_yeller up 128 thing in the box: -0.1..0.3 mean 0.1  mid-block mean 0.6
+leaf_blower across 20 thing in the box: 18.0..20.1 mean 18.9  mid-block mean 22.5
+leaf_blower across 128 thing in the box: -2.7..-2.5 mean -2.6  mid-block mean -2.2
+leaf_blower up 20 thing in the box: 18.4..20.2 mean 19.1  mid-block mean 22.5
+leaf_blower up 128 thing in the box: -2.7..-2.4 mean -2.6  mid-block mean -2.2
