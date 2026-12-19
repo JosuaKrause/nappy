@@ -57,7 +57,7 @@ func run(t: TestRunner) -> void:
 func _sector_heading(sector: int) -> Vector2:
 	return Vector2.from_angle(deg_to_rad(sector * 45.0))
 
-## A turn whose tangent is exactly `sector`'s diagonal, halfway round a quarter turn from an
+## A turn whose tangent is exactly `sector`'s diagonal, part way round a quarter turn from an
 ## east-west lane — `tests/test_car_views.gd`'s own `_turn_facing()`.
 func _turn_facing(sector: int) -> CarTurn:
 	var direction := 1.0 if sector in [1, 7] else -1.0
@@ -65,7 +65,7 @@ func _turn_facing(sector: int) -> CarTurn:
 	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
 	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
 			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
-	turn.travel_on(turn.length() * 0.5)
+	turn.travel_on(turn.length() * atan(1.0 / UnshortenedGround.UP_THE_SCREEN) / (PI * 0.5))
 	return turn
 
 func _crowd_car_rows(rig: ViewRig) -> void:

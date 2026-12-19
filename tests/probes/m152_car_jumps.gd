@@ -410,7 +410,7 @@ static func _bucket(value: float) -> String:
 		return "0"
 	if value < Tuning.CAR_STRIKE_HALF_LENGTH:
 		return "<nose"
-	if value < CarTurn.about_face_reach():
+	if value < CarTurn.about_face_reach(Lattices.up()):
 		return "<reach"
 	if value < Tuning.CAR_GAP_MIN:
 		return "<gap"

@@ -23,6 +23,8 @@ func run(t: TestRunner) -> void:
 		_test_a_street_lies_between_its_two_boxes(t, lattice)
 		_test_the_sidewalks_line_the_road(t, lattice)
 		_test_a_road_lane_has_its_curb_and_its_middle(t, lattice)
+	_test_a_lane_is_its_line_its_band_and_its_curb(t)
+	_test_where_a_walker_and_a_car_go_down_a_lane(t)
 	_test_the_street_that_binds(t)
 	_test_the_block_and_the_sidewalk_are_numbers_too(t)
 
@@ -220,6 +222,60 @@ func _test_a_road_lane_has_its_curb_and_its_middle(t: TestRunner, lattice: Stree
 				lattice.box_middle(Vector2i.ONE) * PX]:
 			t.check(lattice.curb_beside(off) == off and lattice.street_middle_beside(off) == off,
 					"%s: %s, on no one street's road, is kept" % [_name(lattice, street), off])
+
+## **A lane as a strip across its street**, each written out in px from the street's low edge: on a road two
+## tiles wide a car's lanes are 32 wide, their lines 16 from their curbs, and on one three wide 48 and 24. A
+## sidewalk's lanes are a tile each on both, the inner one the one against the curb, and the middle tile of a
+## road of three names no lane.
+func _test_a_lane_is_its_line_its_band_and_its_curb(t: TestRunner) -> void:
+	var six := {0: [16.0, Vector2(0, 32), 1.0, false], 1: [48.0, Vector2(32, 64), 1.0, true],
+			2: [80.0, Vector2(64, 96), -1.0, false], 3: [112.0, Vector2(96, 128), 1.0, false],
+			4: [144.0, Vector2(128, 160), -1.0, true], 5: [176.0, Vector2(160, 192), -1.0, false]}
+	var seven := {0: six[0], 1: six[1],
+			2: [88.0, Vector2(64, 112), -1.0, false], 4: [136.0, Vector2(112, 160), 1.0, false],
+			5: [176.0, Vector2(160, 192), -1.0, true], 6: [208.0, Vector2(192, 224), -1.0, false]}
+	for pair: Array in [[Lattices.game().up(), six], [Lattices.game().across(), six], [_odd().up(), seven],
+			[_odd().across(), six]]:
+		var street: StreetSection = pair[0]
+		var lanes: Dictionary = pair[1]
+		for tile in street.width():
+			var lane := street.lane(tile)
+			if not lanes.has(tile):
+				t.check(lane == null, "tile %d of a street of %d names no lane" % [tile, street.width()])
+				continue
+			var expected: Array = lanes[tile]
+			t.check(lane.tile() == tile and lane.line() == expected[0] and lane.band() == expected[1]
+					and lane.curb_side() == expected[2] and lane.is_inner() == expected[3]
+					and lane.is_road() == (tile in street.road_lanes()),
+					"lane %d of a street of %d runs down %.0f in %s, its curb on the %s side"
+					% [tile, street.width(), lane.line(), lane.band(), "low" if lane.curb_side() < 0.0 else "high"])
+			var band: Vector2 = expected[1]
+			t.check(lane.holds(band.x) and lane.holds(band.y - 1.0) and not lane.holds(band.x - 1.0)
+					and not lane.holds(band.y), "and holds what stands in that band and nothing beside it")
+
+## **Where a walker and a car go down the second street of each direction** (`CrowdLanes`), written out: a car on
+## its lane's line, a walker 8px off its sidewalk lane's toward the curb on the inner lane and toward the building
+## fronts on the outer one, and on a precinct's paving down the middle of every tile across.
+func _test_where_a_walker_and_a_car_go_down_a_lane(t: TestRunner) -> void:
+	var odd := _odd()
+	var up := odd.up()
+	var across := odd.across()
+	# The second street up starts at 15 tiles, 480px; the second across at 14, 448px.
+	t.check(CrowdLanes.lane_centre(up, 1, 2) == 568.0 and CrowdLanes.lane_centre(up, 1, 4) == 616.0,
+			"a car goes 24px from its curb on a road three wide")
+	t.check(CrowdLanes.lane_centre(across, 1, 2) == 528.0 and CrowdLanes.lane_centre(across, 1, 3) == 560.0,
+			"and 16px from it on one two wide")
+	var walked := {up: {0: 488.0, 1: 536.0, 5: 648.0, 6: 696.0}, across: {0: 456.0, 1: 504.0, 4: 584.0, 5: 632.0}}
+	for street: StreetSection in walked:
+		var lanes: Dictionary = walked[street]
+		for lane: int in lanes:
+			t.check(CrowdLanes.walker_lane_centre(street, 1, lane, street.sidewalk_lanes()) == lanes[lane],
+					"a walker in lane %d of a street of %d goes down %.0f" % [lane, street.width(), lanes[lane]])
+	var paving: Array[float] = []
+	for lane in up.every_lane():
+		paving.append(CrowdLanes.walker_lane_centre(up, 1, lane, up.every_lane()))
+	t.check(paving == ([496.0, 528.0, 560.0, 592.0, 624.0, 656.0, 688.0] as Array[float]),
+			"on a precinct's paving a walker goes down the middle of each tile: %s" % [paving])
 
 static func _at(vertical: bool, across: float, along: float) -> Vector2:
 	return Vector2(across, along) if vertical else Vector2(along, across)

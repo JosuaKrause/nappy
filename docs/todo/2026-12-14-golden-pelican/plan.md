@@ -514,8 +514,7 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 |---|---|---|
 | `test_tutorial_route` | a tile written for a street of six: on seven it is the road and not the park-side sidewalk | G |
 | `test_seals` | the one-tree street's tree is at a written tile | G |
-| `test_turns` | from a street running across, the turn over the far lane comes out as a turn round: the car drives back the way it came | D |
-| `test_way_on` | box edges written for a street of six (G); a car swerves round a body by one tile, which is the middle tile of three and not the other lane, and a closure over the two lanes leaves that tile open (D) | D, G |
+| `test_way_on` | box edges written for a street of six | G |
 | `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | K |
 | `test_regions` | the bodies across a street come out at four on 224 px, where the wall and the door count three, so the road's and the sidewalks' are mixed up | E |
 | `test_checkpoints` | the boom's arm is 90 px and the road 96; six cases lay a door by hand at the tiles and the hut offsets of a street of six | G |
@@ -539,8 +538,6 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 
 **Numbers of the game that are wrong on the wider street**, found by that run and left to their steps:
 
-- `WayOn._swerves_on()`: the other lane is one tile beside (D).
-- `CarTurn`, the turn over the far lane from a street running across: the arc ends as a turn round (D).
 - `RegionPlanner.door_positions()` and the wall: bodies 64 px apart across the street, counted as three (E).
 - The boom's arm, one picture of 90 px, on a road of 96 (G), and the roadblock's one reach for both streets (E).
 - The 96 px bodies of the seals, half a street of six (E), and the crash's, whose two cars stand where they are drawn (K).
@@ -561,7 +558,6 @@ rebuild them.
 
 | File | What is picked | Left to |
 |---|---|---|
-| `src/crowd/` (every pick), `src/city/street_trees.gd` | the street, its crossing street and its period in the lanes, turns, fields and strategies of walkers and cars | D, lanes and turns |
 | `src/city/city_generator.gd` | the clearance in periods, the street and its crossing street of a carved block | the generator on an odd lattice |
 | `src/city/city.gd` | the spine's middle and the bulkhead's lanterns, the exits' dressing, whether a column is the spine's carriageway | a generated city on two widths |
 | `src/events/model/mast_sites.gd` | the main road's column and the rows of its sites | none of its candidates reaches a public seam on a drawn map |

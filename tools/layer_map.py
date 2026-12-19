@@ -95,6 +95,7 @@ FILES: dict[str, str] = {
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
     "src/sprites.gd": "world",
+    "src/unshortened_ground.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
     # keeps across a scene reload, which the view and the observers are handed.
@@ -128,6 +129,8 @@ FILES: dict[str, str] = {
     "src/city/tile.gd": "model",
     "src/city/tutorial_ground.gd": "model",
     "src/city/traffic_signals.gd": "model",
+    "src/city/shut_lanes.gd": "data",
+    "src/city/street_lane.gd": "data",
     "src/city/street_lattice.gd": "data",
     "src/city/street_section.gd": "data",
     "src/city/street_trees.gd": "model",
@@ -203,7 +206,6 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerStrategy._walker_today": "a constant mover",
     "WalkerStrategy._soft_sealed_today": "a constant mover",
     "WalkerStrategy._bodies_today": "a constant mover",
-    "CarStrategy._car_today": "a constant mover",
     "ResistanceSteps._all": "the calendar, built once from constants",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "EventInstance._NO_BIRDS": "an empty list, never written",

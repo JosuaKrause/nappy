@@ -223,6 +223,16 @@ func sidewalk_bands(rect: Rect2i, horizontal: bool) -> Array[Rect2i]:
 func with_the_streets_round(rect: Rect2i) -> Rect2i:
 	return rect.grow_individual(_up_width, _across_width, _up_width, _across_width)
 
+## **The radius of the tightest circle a car turns on anywhere on these streets**, on the ground before the camera
+## shortens it (`UnshortenedGround`): the nearer of the two directions' lanes to its own curb, which is the circle
+## that fits the corner of a junction box between the lane a car leaves and the one it joins.
+func tightest_turn() -> float:
+	return minf(_lane_from_its_curb(_up), _lane_from_its_curb(_across))
+
+static func _lane_from_its_curb(street: StreetSection) -> float:
+	var lane := street.lane(street.road_start())
+	return UnshortenedGround.length_of_seen(not street.runs_up(), lane.line() - lane.band().x)
+
 # ------------------------------------------------------------ a point across its street ---
 
 ## **Where the curb runs beside the road lane `at` stands in**: `at` moved across its street onto

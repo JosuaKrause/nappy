@@ -156,14 +156,14 @@ func walkable_lut() -> PackedByteArray:
 ## the day's blocked record.
 func passable(tile: Vector2i, mover: Mover) -> bool:
 	var layers := mover.layers_blocked()
-	return _ground_lets(tile, layers) and not _blocked.blocks(tile, layers & Mover.TODAY)
+	return _ground_lets(tile, layers) and not _blocked.blocks(tile, layers & Mover.ON_RECORD)
 
 ## Whether nothing the day lays down that stops `mover` stands on `tile`: its closures, its soft
 ## seals and its stationary bodies, as far as the mover is stopped by each. `passable()` less the
 ## ground's own type and the posts, so for a tile the ground lets the mover onto the two are the
 ## same answer, and this one reads the blocked record alone.
 func is_clear_today(tile: Vector2i, mover: Mover) -> bool:
-	return not _blocked.blocks(tile, mover.layers_blocked() & Mover.TODAY)
+	return not _blocked.blocks(tile, mover.layers_blocked() & Mover.ON_RECORD)
 
 ## Tiles a stationary solid body stands on today, as tile -> how many bodies stand there
 ## (`BlockedLayer.todays_body_tiles()`).
@@ -174,7 +174,7 @@ func obstructed_tiles() -> Dictionary:
 func has_solid_bodies() -> bool:
 	return not _blocked.todays_body_tiles().is_empty()
 
-## Changes whenever a tile enters or leaves `obstructed_tiles()`: a version a reader compares
+## Changes whenever a tile enters or leaves `obstructed_tiles()` or the lanes the bodies shut: a version a reader compares
 ## with the one its own answer was built from (`BlockedLayer.body_ground_changes()`).
 func obstruction_version() -> int:
 	return _blocked.body_ground_changes()
@@ -183,10 +183,15 @@ func obstruction_version() -> int:
 func clear_day_obstructions() -> void:
 	_blocked.clear_bodies()
 
-## Records one body's footprint under `owner`, an `Object.get_instance_id()` handed back later to
-## `release_obstruction()`.
+## Records one body given by the tiles it stands on, under `owner`, an `Object.get_instance_id()` handed
+## back later to `release_obstruction()`: it shuts the lanes those tiles name (`ShutLanes.under()`).
 func obstruct_tiles(owner: int, tiles_covered: Array[Vector2i]) -> void:
-	_blocked.obstruct(owner, tiles_covered)
+	obstruct_body(owner, tiles_covered, ShutLanes.under(lattice(), tiles_covered))
+
+## Records one body's footprint and the lanes of the road it shuts under `owner`, as `obstruct_tiles()` does
+## one that is known by its tiles alone.
+func obstruct_body(owner: int, tiles_covered: Array[Vector2i], lanes_shut: ShutLanes) -> void:
+	_blocked.obstruct(owner, tiles_covered, lanes_shut)
 
 ## Gives one body's footprint back; an unknown owner is a no-op.
 func release_obstruction(owner: int) -> void:
