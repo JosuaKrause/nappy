@@ -64,6 +64,23 @@ enum Lie {
 	PARKED_ALONG,
 }
 
+## **Which part of its street a body takes its length across from**, so that the body is as long as the
+## street it stands on is wide: the same row on a wider street is a longer body, and on a narrower one
+## a shorter, with no second row. A body that says none keeps the shape it was written with, wherever it
+## stands (`spanning()`, `on_a_street_of()`).
+enum Span {
+	## The shape as written, on every street.
+	NONE,
+	## **Its own sidewalk and the road, and the far sidewalk left whole** (the roadblock): half of the
+	## street less a sidewalk's, either way from the kerb it stands on.
+	KERB_AND_ROAD,
+	## **The whole street, both sidewalks and the road** (the closing roadblock): half the street either
+	## way from its middle.
+	WHOLE_STREET,
+	## **The road** (a door's boom): half the road either way from its middle, the shape's rounding kept.
+	ROAD,
+}
+
 ## **When the row's body is solid to her.** Almost every body is a place, solid from its first frame
 ## for the whole of its life; two rows are solid only part of the time, and a row is one or the
 ## other, never both.
@@ -169,6 +186,7 @@ var _solid_when := SolidWhen.ALWAYS
 var _stands_as := StandsAs.UNDECLARED
 var _when_it_stops := WhenItStops.UNDECLARED
 var _lie := Lie.AS_IT_FACES
+var _span := Span.NONE
 ## The pieces its body is made of with the default filled in: the declared ones, or one piece at
 ## the origin carrying the shape, none for a body with no shape. Worked out once when the value is
 ## made, since `EventLook._draw_body_shadow()` asks on every draw of every visible event.
@@ -196,12 +214,50 @@ static func solid(shape: GroundShape) -> BodySpec:
 	return spec._made()
 
 ## The same body standing as `shape`, every other thing it says kept (solid stays solid, a footprint a
-## footprint): what a copy placed where the ground is another width does (a seal's hard body, an
-## alley's mouth wall), and a row of a different shape.
+## footprint) but its span: what a copy placed where the ground is another width does (a seal's hard
+## body, an alley's mouth wall), and a row of a different shape. A body given a shape of its own takes
+## its length from no street.
 func reshaped(shape: GroundShape) -> BodySpec:
 	var spec := _copy()
 	spec._shape = shape
+	spec._span = Span.NONE
 	return spec._made()
+
+## The same body, as long as the street it stands on is wide, in the way `span` says
+## (`on_a_street_of()`): the shape it carries is the one for the street it is written for, and a plan
+## fits it to the street it stands on.
+func spanning(span: Span) -> BodySpec:
+	var spec := _copy()
+	spec._span = span
+	return spec._made()
+
+## **The same body at the length a street of `street`'s width gives it**, `sidewalk_px` being one of
+## that street's sidewalks: a band of half the street less a sidewalk's for `Span.KERB_AND_ROAD`, of
+## half the street for `Span.WHOLE_STREET`, and a capsule of half the road kept to its own rounding for
+## `Span.ROAD`. Itself where it takes its length from no street, and for a street that gives the length
+## it has, so a street the row was written for hands back the same value.
+func on_a_street_of(street: StreetSection, sidewalk_px: float) -> BodySpec:
+	if _span == Span.NONE or _shape == null:
+		return self
+	var half_run := 0.5 * street.width_px()
+	var shape: GroundShape = null
+	match _span:
+		Span.KERB_AND_ROAD:
+			shape = GroundShape.band(half_run - 0.5 * sidewalk_px)
+		Span.WHOLE_STREET:
+			shape = GroundShape.band(half_run)
+		_:
+			var rounding := _shape.rounding_radius()
+			shape = GroundShape.segment(maxf(0.0, 0.5 * street.road_px() - rounding), rounding)
+	if is_equal_approx(shape.reach(), _shape.reach()):
+		return self
+	var spec := _copy()
+	spec._shape = shape
+	return spec._made()
+
+## Whether it takes its length from the street it stands on (`spanning()`).
+func spans_a_street() -> bool:
+	return _span != Span.NONE
 
 ## The same body solid in `pieces` only, inside its own shape and nowhere else.
 func in_pieces(pieces: Array[BodyPiece]) -> BodySpec:
@@ -384,4 +440,5 @@ func _copy() -> BodySpec:
 	spec._stands_as = _stands_as
 	spec._when_it_stops = _when_it_stops
 	spec._lie = _lie
+	spec._span = _span
 	return spec

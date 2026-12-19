@@ -84,7 +84,36 @@ static func of_plan(map: WorldMap, plan: EventPlan) -> BodyStance:
 static func stands_without_a_map(row: EventDef, at: Vector2) -> Vector2:
 	if row.stands_mid_street():
 		return row.lattice().street_middle_beside(at)
-	return row.lattice().curb_beside(at) if row.stands_at_its_kerb() else at
+	if row.stands_at_its_kerb():
+		return _in_from_the_kerb(row.lattice(), row.lattice().curb_beside(at))
+	return at
+
+## **A body that stands at its kerb stands half its run in from the frontage on its side**, so that
+## its band, which reaches its own sidewalk and the road (`BodySpec.Span.KERB_AND_ROAD`: half the
+## street less a sidewalk's either way), runs from the frontage to the far kerb and no further:
+## `kerb`, a point on a curb line, moved toward the road by half of what the road is wider than a
+## sidewalk. That is nothing on a street whose road is as wide as its sidewalk (the game's own) and
+## puts the body further into the road the wider the road is. A point on no curb line of one street
+## (a junction box, ground off the streets) is kept. **Asking twice gives the same point**: a point
+## so moved is still on the road, and `StreetLattice.curb_beside()` takes it back to the curb it
+## came from.
+static func _in_from_the_kerb(lattice: StreetLattice, kerb: Vector2) -> Vector2:
+	var offsets := lattice.offsets_at(
+			Vector2i(floori(kerb.x / Tuning.TILE_SIZE), floori(kerb.y / Tuning.TILE_SIZE)))
+	if (offsets.x >= 0) == (offsets.y >= 0):
+		return kerb
+	var vertical := offsets.x >= 0
+	var street := lattice.streets(vertical)
+	var coordinate := kerb.x if vertical else kerb.y
+	var across := (float(offsets.x if vertical else offsets.y)
+			+ fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE))
+	var toward_the_road := Vector2.ZERO
+	if is_equal_approx(across, float(street.road_start())):
+		toward_the_road = Vector2.RIGHT if vertical else Vector2.DOWN
+	elif is_equal_approx(across, float(street.road_end())):
+		toward_the_road = Vector2.LEFT if vertical else Vector2.UP
+	var sidewalk_px := 0.5 * (street.width_px() - street.road_px())
+	return kerb + toward_the_road * 0.5 * (street.road_px() - sidewalk_px)
 
 # ------------------------------------------------------------------ questions ---
 

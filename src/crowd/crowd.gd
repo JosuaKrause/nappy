@@ -331,23 +331,27 @@ func set_gates(gates: Array[GateState]) -> void:
 		if gate.holds_cars():
 			_gates.append(gate)
 
-## How near a boom's own ground point her centre may come and still have some of her rig under it:
-## the boom's body (`checkpoint_gate`'s own shape, read off the row rather than copied here) plus
-## the furthest her rig reaches from her centre, which is the pram's body on her circumference
-## ahead of her (`Tuning.PLAYER_BODY_RADIUS` + `Stroller.PRAM_BODY_RADIUS`, the reach
-## `PosterWalls.PRESS_REACH` is built from too). Stated over the pram rather than over her alone, so
-## an arm cannot come down on the pram she is pushing under it either.
-## Worked out once, from the catalogue `setup()` is handed.
-var _under_the_boom := 0.0
+## The catalogue's `checkpoint_gate`, whose boom a gate's reach is read off (`_under_the_boom_within()`).
+var _boom: EventDef
 
-func _under_the_boom_within() -> float:
-	return _under_the_boom
+## **How near `gate`'s ground point her centre may come and still have some of her rig under its
+## boom**: the boom's body (`checkpoint_gate`'s own shape, read off the row rather than copied here,
+## **fitted to the street the gate stands on**: a boom takes its length from the road it lies across,
+## `BodySpec.Span.ROAD`, so the catalogue's row, the widest street's, is asked for the gate's own with
+## `EventDef.on_the_street_at()`) plus the furthest her rig reaches from her centre, which is the
+## pram's body on her circumference ahead of her (`Tuning.PLAYER_BODY_RADIUS` +
+## `Stroller.PRAM_BODY_RADIUS`, the reach `PosterWalls.PRESS_REACH` is built from too). Stated over
+## the pram rather than over her alone, so an arm cannot come down on the pram she is pushing under
+## it either.
+func _under_the_boom_within(gate: GateState) -> float:
+	return _boom.on_the_street_at(gate.ground_point()).solid_reach() \
+			+ Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
 
 ## Whether she is standing under this gate's arm, so it must not come down on her. `false` before
 ## the first frame has found her, or in a rig with no player — nobody to lower it onto.
 func _is_she_under(gate: GateState) -> bool:
 	return _player != null \
-			and _player.global_position.distance_to(gate.ground_point()) <= _under_the_boom_within()
+			and _player.global_position.distance_to(gate.ground_point()) <= _under_the_boom_within(gate)
 
 ## Hands the crowd the world it is drawn in, the map it walks and drives, the lights its traffic
 ## obeys (`TrafficSignals`), today's streets (`DayStreets`, or null for none) and the navigator a
@@ -358,8 +362,7 @@ func _is_she_under(gate: GateState) -> bool:
 ## (`_under_the_boom_within()`).
 func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: TrafficSignals,
 		streets: DayStreets, navigator: Navigator = null) -> void:
-	_under_the_boom = rows.by_id("checkpoint_gate").solid_reach() \
-			+ Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
+	_boom = rows.by_id("checkpoint_gate")
 	_world = world
 	_map = map
 	_navigator = navigator if navigator else Navigator.new(map)
