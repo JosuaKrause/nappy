@@ -32,6 +32,22 @@ SCREEN = (640, 360)
 AMBER, LETHAL, OUTLINE = "#e8b64a", "#8f2f38", "#221f28"  # `Palette.MARK_COSTLY`, `MARK_LETHAL`, `OUTLINE`
 
 
+ACTS = (("I", (1.02, 0.99, 0.93)), ("II", (0.96, 0.95, 0.93)), ("III", (0.82, 0.86, 0.95)), ("IV", (0.88, 0.79, 0.75)))
+DUSK = (0.52, 0.54, 0.74)
+
+
+def lit(picture, light):
+    """A picture in the light of an act or of dusk, which the game lays over the whole of it."""
+    *colors, _alpha = picture.convert("RGBA").split()
+    return Image.merge(
+        "RGB", [c.point([min(255, round(v * k)) for v in range(256)]) for c, k in zip(colors, light, strict=True)]
+    )
+
+
+def dusk(light):
+    return tuple(a * b for a, b in zip(light, DUSK, strict=True))
+
+
 class View:
     """A piece of the city seen from over it: `corner` is the place of the city at its north-west corner."""
 
@@ -243,7 +259,7 @@ def marks(_parts, options):
                 )
             ],
             [(on("sidewalk", ("plate",)), "In the sidewalk"), (on("asphalt", ("patch_b",), 100), "A wide patch")],
-            [(on("sidewalk", worn("abcd"), 32, 32), "Cracks, from early days to late")],
+            [(on("sidewalk", worn("abcd"), 32, 32), "Cracks and holes, from slight to bad")],
             [(on("asphalt", worn("abcd"), 32, 32), "The same on the road")],
             [(on("alley", worn("abcd"), 32, 32), "And in an alley")],
         ],
@@ -251,15 +267,42 @@ def marks(_parts, options):
     )
 
 
+# The first day with a crack, one in the middle and the last, and how far the city has come down on each, as
+# `Tuning.degradation_for()` has it.
+DAYS = ((5, 0.1), (9, 0.5), (14, 1.0))
+
+
 def days(parts, options):
-    """The crossing when the city has come down all the way."""
+    """The crossing when the city has come down all the way, and what three days do to a street and an alley."""
     first.page(
         [
-            [(crossing(parts, options, day=1.0).drawn(), "New, on the last days")],
-            [(old_crossing(options, day=1.0).drawn(), "Today, on the last days")],
+            [(crossing(parts, options, day=1.0).drawn(), "New, on the last day")],
+            [(old_crossing(options, day=1.0).drawn(), "Today, on the last day")],
         ],
         options.out / "last-days.png",
     )
+    alley, old_alley = {(0, 0): [("alley", 5, 0, 2, 10)]}, {(0, 0): [("alley", 6, 0, 2, 8)]}
+    rows = []
+    for day, share in DAYS:
+        new, old = lay.Ground(options.renders, lots=alley, day=share), lay.Today(lots=old_alley, day=share)
+        rows.append(
+            [
+                (cut(new, 64, 64, 400, 220, 2), f"Day {day}, new: road, sidewalk and an alley"),
+                (cut(old, 64, 64, 400, 220, 2), f"Day {day}, today"),
+            ]
+        )
+    first.page(rows, options.out / "days.png")
+
+
+def one_doorstep(walk, step):
+    """A doorstep alone, two tiles by two, with sidewalk round it."""
+    made = Image.new("RGBA", (6 * TILE, 4 * TILE))
+    for path, (x0, y0, x1, y1) in ((walk, (0, 0, *made.size)), (step, (2 * TILE, TILE, 4 * TILE, 3 * TILE))):
+        whole = Image.open(path).convert("RGBA")
+        for x in range(x0, x1, whole.width):
+            for y in range(y0, y1, whole.height):
+                made.paste(whole, (x, y))
+    return first.larger(made, 2)
 
 
 def floors(_parts, options):
@@ -282,8 +325,47 @@ def floors(_parts, options):
                 for y in range(0, made.height, whole.height):
                     made.paste(whole, (x, y))
             pair.append(first.larger(made, 2))
+        if name == "doorstep":  # there is one in the city, two tiles by two, so it is shown as one
+            walks = (options.renders / "sidewalk.png", lay.ART / "sidewalk.png")
+            pair = [
+                one_doorstep(*both)
+                for both in zip(walks, (options.renders / "doorstep.png", lay.ART / "stoop.png"), strict=True)
+            ]
         rows += [(pair[0], f"{words}, new"), (pair[1], "Today")]
     first.page([rows[k : k + 4] for k in range(0, len(rows), 4)], options.out / "floors.png")
+
+
+def home(parts, options):
+    """Her door with the doorstep before it, between her front yards, and the same place in the game of today."""
+    ground = lay.Ground(options.renders, lots={(-1, -1): [("doorstep", 4, 8, 2, 2)]})
+    view = View(ground, (-325, -180), (325, 230))
+    view.shade((-320, -640, 0, -64), (-320, -64, -192, 0), (-128, -64, 0, 0))
+    house = fronts.House(parts, 5, 3, "clay")
+    house.row("lit_bars dark_bars her_door_shut dark_bars dark_bars")
+    house.row("dark_plant lit_kitchen dark_drawn dark_flowers lit_lamp", 1)
+    house.stand(view.scene, view.at(-320, -64))
+    for name, x in (("yard_west", -320), ("yard_east", -128)):
+        made, at = parts.part(name), parts.table[name]["foot"]
+        kit.stand(view.scene, made, view.at(x, -64), at)
+    view.her(-215, 22)
+    view.walks(-60, 40, "west", 5)
+    today = Image.open(FOLDER / "home-today.png").convert("RGBA")
+    first.page([[(view.drawn(), "New, at her door"), (today, "Today, in the game")]], options.out / "home.png")
+
+
+def street_ends(_parts, options):
+    """Where a street ends at another, so that a corner has one crossing: the four ways it can lie."""
+    words = {
+        "s": "No street to the south",
+        "n": "No street to the north",
+        "w": "No street to the west",
+        "e": "No street to the east",
+    }
+    made = []
+    for side, text in words.items():
+        ground = lay.Ground(options.renders, sparse=False, ends=[(0, 0, side)])
+        made.append((cut(ground, 0, 0, 7 * TILE, 6 * TILE, 2), text))
+    first.page([made[:2], made[2:]], options.out / "street-ends.png")
 
 
 def park(_parts, options):
@@ -296,8 +378,13 @@ def park(_parts, options):
     old = View(lay.Today(lots={(0, 0): [("grass", 0, 0, 8, 8)]}), (96, 96), (448, 448))
     old.her(6 * TILE + 180, 10 * TILE + 60)
     old.walks(300, 350, "west", 5)
+    drawn = new.drawn()
     first.page(
-        [[(new.drawn(), "New: a park's paths, with no trees yet")], [(old.drawn(), "Today: grass alone")]],
+        [
+            [(drawn, "New: a park's paths, with no trees yet")],
+            [(lit(drawn.crop((0, 340, 1024, 720)), dusk(ACTS[-1][1])), "The same at dusk, in the last act")],
+            [(old.drawn(), "Today: grass alone")],
+        ],
         options.out / "park.png",
     )
 
@@ -333,26 +420,21 @@ def calm(parts, options):
     )
 
 
-ACTS = (("I", (1.02, 0.99, 0.93)), ("II", (0.96, 0.95, 0.93)), ("III", (0.82, 0.86, 0.95)), ("IV", (0.88, 0.79, 0.75)))
-DUSK = (0.52, 0.54, 0.74)
-
-
 def acts(parts, options):
-    """The middle of the crossing in the light of each act, at noon and at dusk."""
-    box = (320, 90, 960, 450)
-    new, old = crossing(parts, options).drawn().crop(box), old_crossing(options).drawn().crop(box)
-
-    def lit(picture, light):
-        *colors, _alpha = picture.convert("RGBA").split()
-        return Image.merge(
-            "RGB", [c.point([min(255, round(v * k)) for v in range(256)]) for c, k in zip(colors, light, strict=True)]
-        )
-
+    """The middle of a crossing of the main road, with its red curbs and her route's yellow ones on the street over it,
+    in the light of each act, at noon and at dusk."""
+    box = (120, 60, 840, 450)
+    route = {("across", -1, 0), ("across", 0, 0)}
+    new = crossing(parts, options, True, route).drawn().crop(box)
+    old = old_crossing(options, True, route).drawn().crop(box)
     rows = []
     for act, light in ACTS:
-        dusk = tuple(a * b for a, b in zip(light, DUSK, strict=True))
         rows.append(
-            [(lit(new, light), f"Act {act}, new"), (lit(new, dusk), "At dusk, new"), (lit(old, dusk), "At dusk, today")]
+            [
+                (lit(new, light), f"Act {act}, new"),
+                (lit(new, dusk(light)), "At dusk, new"),
+                (lit(old, dusk(light)), "At dusk, today"),
+            ]
         )
     first.page(rows, options.out / "lights.png")
 
@@ -363,6 +445,8 @@ PAGES = {
     "marks": marks,
     "days": days,
     "floors": floors,
+    "home": home,
+    "ends": street_ends,
     "park": park,
     "crossings": crossings,
     "calm": calm,

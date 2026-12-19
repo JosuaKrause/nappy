@@ -23,7 +23,6 @@ WIDE, HALF = (256, 256), (128, 128)
 COOL = ["5b5d61"] * 4 + ["5e6064", "585a5e"]
 WARM = ["a6917a"] * 4 + ["aa957e", "a08b74"]
 CLAY = ["ae9274"] * 3 + ["b19577", "aa8e71", "ad8f73"]
-SAND = ["a98e70"] * 3 + ["ad9274", "a4896b"]
 # The floors: how each is built, and its size.
 FLOORS = {
     "asphalt": (ground.asphalt, WIDE),
@@ -33,7 +32,6 @@ FLOORS = {
     "quiet_square": (ground.hexagons, HALF),
     "courtyard": (ground.flags(22, 32, (0, 16), WARM, "8a7660", bond=16), HALF),
     "precinct": (ground.flags(23, 16, (0, 11, 21, 32), CLAY, "967c62", bond=8, specks=4), HALF),
-    "doorstep": (ground.flags(24, 32, ground.ROWS, SAND, "8b7258"), HALF),
 }
 PIECES = pieces.PIECES
 
