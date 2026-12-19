@@ -51,7 +51,7 @@ she has seen, six cases (`SeenCase`). **Slim arrow**: `art/ui/hint_sign_move.svg
 | 5 | the wrong way, a walk back (`back_to_route`) | "This doesn't look right. I'll try a different way." | U-turn arrow beside the park tree | Yes: the first step of the walk back to the route | unchanged (inbox #1830 in jolly-llama) |
 | 6 | the wrong way, no walk back | "I should find a park." | none | No | none |
 | 7 | use the crosswalk (`use_zebra`) | "I shouldn't walk in the road. I'll use the crosswalk." | none (the pram on a band of stripes) | **Open**: it names a thing to use, in sight; the way to it is two moves | none, built on the pick; asked on the board (`crosswalk-arrow`, section 8) |
-| 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | none (the park tree) | **Open, at each of its two moments**: it names a goal; an arrow designed for it was not built after inbox #1841 in merry-wombat | none at both moments: the orchestrating session's reading, built on the pick and open to the player's overturn (section 8) |
+| 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | none (the park tree) | **Yes on day 1, decided by the player** (inbox #2417 in golden-raven): the route's next step, at both of its moments; **no on day 2**, where the tree stands alone | **day 1: the slim arrow beside the tree, pointing the route's next step** (step A2); day 2: none |
 | 9 | the chalk mark (`chalk_mark`) | "Hmm, what is that chalk mark?" | question mark | No: a question; the plan's reading is the question mark and no arrow (inbox #1771 in spry-wombat asked it) | unchanged |
 | 10 | walk through the hut (`walk_through_hut`) | "I can walk through the guard hut." | none | No: what she can do at a thing; an arrow would turn "I can" into "go" | none |
 | 11 | the same, a guard at an alley's post | "The guard will let me through." | none | No, the same | none |
@@ -63,7 +63,7 @@ she has seen, six cases (`SeenCase`). **Slim arrow**: `art/ui/hint_sign_move.svg
 
 **One rule states the table**: a thought shows an arrow where its words say she goes one way that the
 world defines as a single screen step, and nowhere else; the slim arrow for a way she walks on, the U-turn
-arrow for a way back. Blue stays the color of "where to walk" (**cues**).
+arrow for a way back; the one exception is the park's thought, which the player asked an arrow for on day 1 only (inbox #2417 in golden-raven, section 8). Blue stays the color of "where to walk" (**cues**).
 
 ## 2. How each arrow is kept true
 
@@ -416,7 +416,7 @@ noise at her nearest; it is no gate of this plan.
 - **Every *cross* has its arrow, and none is a slim arrow against her walk**: over both tutorial days,
   seeds 1 to 150, both readers, the by-seed probe prints each thought's way as it goes up. Every *cross*
   has one of the four directions; where her heading has a part against it the manner is *back*, each such
-  walk listed (seeds 22, 37 and 59 expected among 1 to 60); no other case has a way.
+  walk listed (seeds 22, 37 and 59 expected among 1 to 60); no other case has a way, bar the park's thought on day 1.
 - **Arrows over bare road**, counted on a day with no route, with one still. **Arrows that came off**,
   each with the fact that took it off; at the tutorial's first dog walker the expected count is 0.
 - **Nothing else moves**: every other thought's seconds equal main's on those walks.
@@ -451,10 +451,12 @@ In the pull requests, never in chat.
 
 ## 7. The steps
 
-One mechanism a pull request. **A, then B, then C, then D.** A, B and D all change the by-seed probe
-(`tests/probes/walk_thoughts_by_seed.gd`: A where it stands in for the hint classes, B in the probes of 6.3, D the
-mark of the way he comes); C only runs it. **D does not start before B is merged**, so each starts from the
-previous one's probe and no two edit it at once.
+One mechanism a pull request. **A first; then A2 and B; C beside them; D last.** A, B and D change the
+by-seed probe (`tests/probes/walk_thoughts_by_seed.gd`: A where it stands in for the hint classes, B in the
+probes of 6.3, D the mark of the way he comes); C only runs it. A2 and B both add rows to the sheet of clouds.
+**C waits only for whoever holds `assets/atlases/membership.json`, not for B**: its drawings are made beside
+A and B. **D waits for B merged and for C**, so the probe is edited in turn and the man who stands whole on
+the screen is the standing picture.
 
 **A. A thought's way is one value, and its arrow follows from it.**
 
@@ -470,6 +472,23 @@ previous one's probe and no two edit it at once.
   where it says the words change when the arrow comes off.
 - Waits for: nothing. Measured by: its suites; the sheet equal before and after; the probe's thoughts
   equal on seeds 1 to 30, both days.
+
+**A2. The park's thought points the way on day 1.** Row 8 (inbox #2417 in golden-raven).
+
+- Changes on the screen: on day 1, "I should take her to a park. She'll sleep there." shows the slim blue
+  arrow beside the park tree, pointing the route's next step, at both of its moments (eight seconds at her
+  door without leaving the doorstep, and the park coming into her view); on day 2 the tree stands alone, as
+  today. The arrow is true or it is not there: it is over where the route's next step is another (the route
+  turns) and comes off the cloud that tick, as step A's rule says.
+- Owns: `way_to_park_watcher.gd` (it states the route's next step as a `ThoughtWay` through the route's own
+  reader, `TutorialRoute.way_on()`, on day 1 only, and none on day 2), its suite (day 1: the arrow at each
+  moment and its end where the next step is another; **day 2: none**), the sheet of clouds
+  (`olive_yak_thought_sheet.gd`: the day-1 park cloud with its arrow, the day-2 cloud without),
+  `docs/EVENTS.md` and **cues** where they say the park's cloud has no sign.
+- Waits for: A. Beside B: A2 and B each add rows to `olive_yak_thought_sheet.gd`, so the second to land
+  merges `main` and keeps both sets of rows.
+- Measured by: its suite; the sheet; the probe's thoughts equal to main's on day 2 and, on day 1, equal but
+  for the arrow.
 
 **B. "I'll cross the street" shows which way across.** Row 1.
 
@@ -494,7 +513,8 @@ previous one's probe and no two edit it at once.
 - Who: the fifteen drawings are **svg-art** work, come first in the branch and go to the player as a sheet
   before the code (the back views first); one builder if it draws, or a drawing agent and then a coder on
   one branch.
-- Waits for: whoever holds `assets/atlases/membership.json` at the time. Measured by: 6.4; the entry's
+- Waits for: whoever holds `assets/atlases/membership.json` at the time, and for nothing else (not for B).
+  Measured by: 6.4; the entry's
   gates equal to main's to the walk; shown: the sheets.
 
 **D. He stands whole in her view, and is sent a tile earlier where he comes up the screen.** Section 5.2.
@@ -506,45 +526,41 @@ previous one's probe and no two edit it at once.
   `test_route_spec.gd`, `tests/dog_walker_tracks.gd` (a replay from each way); the by-seed probe (the
   mark of the way he comes, and the rows of 5.2's table, so `probes/stand_whole.py` is not needed
   again); `docs/EVENTS.md` ("The lessons on the tutorial route").
-- Waits for: B merged (the shared probe) and C, so that the man who stands whole on the screen is the
+- Waits for: B merged (the shared probe) and C merged, so that the man who stands whole on the screen is the
   standing picture and not a walking figure held still, which the entry rules out.
 - Measured by: 6.1 on 450 seeds, bare and with touch; the game's run of seed 6 (6.2); shown: 6.5's
   bursts and clip.
 - Its numbers are of today's streets: eight tiles is the stall street's whole length. The queue entry
   sandy-penguin (the city at people's scale) re-measures his send when the scale changes.
 
-**What the player's answer adds, only if they ask, each a small step after A**: the crosswalk's thought
-points along her street to the stripes, or the park's thought points the route's next step (section 8).
+**What the crosswalk's answer adds, only if the player asks, a small step after A**: the crosswalk's thought
+points along her street to the stripes (`use_zebra_watcher.gd`, `nearest_crossing.gd`, section 8).
 
-## 8. Told to the player, and one question
+## 8. What the player decided, and one question
 
-**One question is asked and blocks nothing; two are told, built on the pick, and open to the player's
-overturn.** The player's words leave three choices open, each searched against their notes and the records
-first (the nouns: the crosswalk and its cloud, the park's cloud, arrow, direction). The pick of each is the
-sign the cloud has today, so no step builds anything for them.
+**The park's thought is decided; one question is asked and blocks nothing.** The player's words leave the
+crosswalk's choice open, searched against their notes and the records first (the nouns: the crosswalk and its
+cloud, the park's cloud, arrow, direction). Its pick is the sign the cloud has today, so no step builds
+anything for it.
 
-### The park's thought: no arrow, told (park-arrow-in-sight, park-arrow-at-the-door)
+### The park's thought: an arrow on day 1, none on day 2 (decided)
 
-Her thought "I should take her to a park. She'll sleep there." (the park tree, on the two tutorial days)
-shows no arrow: neither when the park first comes into view, nor on day 1 when she has stood eight seconds
-on her doorstep. **This is the orchestrating session's reading, built on the pick and open to the player's
-overturn**, not a decision the player took about this arrow. It rests on inbox #1841 in merry-wombat: that
-what the tutorial teaches is how to work out the way to a park, and that "making the player rely on things
-that won't exist after the tutorial doesn't teach anything" (its words name no arrow; the record
-`tools/decisions.sh speckled-egret-silver-kestrel` reads them as "The way to the park carries no arrow", and
-an arrow designed for this cloud was not built). **Against it speak the newer words**: the rule "whenever
-the player has a thought about going a certain (defined) way we should use the arrow" (inbox #2393 in
-jolly-otter) names no cloud, and the player's reading that a thing may be done in the tutorial if it teaches a
-general lesson (inbox #2392 in jolly-otter) narrows #1841's "no aid that exists only in the tutorial". The
-plan's reason for the pick, a reading and not a ruling, is that an arrow to the park teaches following an
-arrow, which no later day has. At the door the park is out of sight and her words once said left or right with
-nothing to know it by (inbox #2152 in speckled-pelican), and a player who sets off wrong gets the wrong-way
-cloud, which tells her to change direction (inbox #1951 in mossy-hare), with the U-turn arrow of inbox #1830
-in jolly-llama. Before that they had said a thought bubble "can be a direction to a park (on day 1)" (inbox #819 in
-curly-moose). **Open to their overturn**; it costs one small pull request after step A for each moment:
-the park thought's watcher (`way_to_park_watcher.gd`) states the route's next step as a way, in sight or at
-the door, with its test of when the arrow stops being true (it is over where the route's next step is
-another), its suite and the sheet.
+"The first day's park thought can have an arrow if on the second day it doesn't have an arrow", and the reason:
+"that way the player is weaned gradually" (inbox #2417 in golden-raven). So her thought "I should take her to a
+park. She'll sleep there." shows the slim blue arrow beside the tree on day 1, pointing the route's next step,
+at both of its moments: when she has stood eight seconds on her doorstep without walking, and when the park
+comes into her view. On day 2, where the second park comes into view, the tree stands alone. No later day has
+the thought: day 1 helps, day 2 no longer does, and the help is taken away. Step A2 builds it.
+
+**What it replaces.** The record `tools/decisions.sh speckled-egret-silver-kestrel` reads inbox #1841 in
+merry-wombat (that the tutorial teaches how to work out the way to a park, and that "making the player rely on
+things that won't exist after the tutorial doesn't teach anything") as "The way to the park carries no
+arrow", and an arrow designed for this cloud was not built. That holds for day 2 and is replaced for day 1,
+as the player's newer words say (inbox #2417 in golden-raven; the rule "whenever the player has a thought
+about going a certain (defined) way we should use the arrow" in inbox #2393 in jolly-otter and the narrowing
+in inbox #2392 in jolly-otter point the same way). Before that they had said a thought bubble "can be a
+direction to a park (on day 1)" (inbox #819 in curly-moose); at the door her words once said left or right
+with nothing to know it by (inbox #2152 in speckled-pelican), and the arrow is what gives it.
 
 ### crosswalk-arrow: asked on the board, blocks nothing
 
@@ -559,7 +575,7 @@ another), its suite and the sheet.
   - **Without, as today:** the cloud says what to use and not where; the stripes are in sight.
   - **My pick:** no arrow. The thought names a thing to use that she can nearly always see, and the way to it is not one step. This is the narrower reading of your "whenever", which is why it is put to you and not only decided; the arrow can be added later without touching the rest.
 
-**Not put to the player, since their words answer them**: the U-turn arrow on turning back and on the wrong
+**Not put to the player, since their words answer them**: the park's thought (above); the U-turn arrow on turning back and on the wrong
 way (inbox #1830 in jolly-llama); the stop staying the tutorial's first dog walker's (inbox #2392 in
 jolly-otter); how the standing man and the barking dog look, judged from the sheet, the bursts and the clip
 the entry already asks for.
@@ -580,5 +596,5 @@ the chalk mark's question mark and no arrow (inbox #1771 in spry-wombat was a qu
    read as looking at the pram, and no picture of it exists yet.
 5. **The dog's bark as a drawing beside a painted walk** (5.3), in the one scene judged on looks.
 6. **The 294 seeds, the crowd and touch on the full set are step D's** (6.2).
-7. **Rows 7, 8, 10 and 13 are readings** (the crosswalk, the park, the hut, *not that way*): "names a
-   way" is where the rule can be read wider, and the crosswalk's question and the park's two moments all pick the narrow reading.
+7. **Rows 7, 10 and 13 are readings** (the crosswalk, the hut, *not that way*): "names a way" is where
+   the rule can be read wider, and the crosswalk's question and the plan pick the narrow reading.
