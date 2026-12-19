@@ -9,8 +9,8 @@ group beside today's.
 
 **What the player has said:**
 
-- Everything on the page that showed these may go into the game (inbox #2439), and the new things are liked, the lights for people on foot
-  "for the main road", with the remark to be careful about placing them (inbox #2445). So all that is new stays. The lights for people on
+- The new things are liked, the lights for people on foot "for the main road", with the remark to be careful about placing them
+  (inbox #2445). So all that is new stays. The lights for people on
   foot stand at the main road's crossings only. Where each thing stands is planned apart before it goes into the game.
 - The oak of the park is the tree they like most, since it looks most realistic; the other trees are to look like trees as well, and which
   stand where is decided after that (inbox #2444). Every other tree is modelled again for it: `street-trees.png` and `park-trees.png`.
@@ -34,8 +34,8 @@ Sizes are width by height in pixels of the game, today's without their soft oval
 |---|---|---|---|---|
 | Street tree, two kinds | 30 by 41, 24 by 49 | three kinds, newly planted, with an iron guard or two stakes | 50 by 80, 50 by 80, 47 by 80 | `street_linden`, `_acacia`, `_birch` |
 | none | | the tree of 5 meters, beside them, not used | 80 by 107 | `tall_linden` |
-| The earth a tree stands in, with its grate | 32 by 32 | a cast grate in a stone rim | 28 by 22 | `pit` |
-| The same where a tree fell | the same picture, the grate whole | the earth torn up, no grate | 28 by 22 | `pit_torn` |
+| The earth a tree stands in, with its grate | 32 by 32 | a cast grate in a stone rim | 32 by 27 | `pit` |
+| The same where a tree fell | the same picture, the grate whole | the earth torn up, no grate | 32 by 27 | `pit_torn` |
 | Tree in a park or the woods: the street's two, drawn 0.75 to 1.25 times as large | 18 to 38 wide | oak, maple and birch for parks; fir, beech and a low bush for the woods | 93 by 112, 60 by 98, 58 by 96; 61 by 109, 67 by 117, 46 by 27 | `park_*`, `wood_*`, `bush` |
 | Traffic light: front, side, back, the lit lamp painted on | 10 by 42 | the same three views and the mirrored side, each lamp lit, and dark for a day with no power | 20 by 80 | `signal_<way>_<lamp>` |
 | Lantern at the quay | 12 by 74 | dark and lit | 22 by 94 | `quay_lantern`, `_lit` |
@@ -113,9 +113,9 @@ The large ones are three times as large as on the screen.
 - **The high hedge reads as a wall**: its top is light, its side toward the street dark (about 103 and 71 of 255, as in the pictures of
   `feathery-hawk-the-hedges-picture-2026-12-19`, pull request #2438, whose light and dark and gateposts it takes), and it fills its tile from edge to edge. The
   low one has the same colors and half the height. Both fill the same ground, so they block the same.
-- **This is the hedge the game gets.** Beside a way in its last piece stops short of the tile's end, and a gatepost stands in what is left, so
+- **This is the hedge picked for the game**, by the orchestrating session and open to the player. Beside a way in its last piece stops short of the tile's end, and a gatepost stands in what is left, so
   that the way in keeps its whole width. The low hedge has no posts.
-- **A way in on the east or west side is three tiles deep**, 72 pixels, since two are hard to see: the hedge south of it stands up over 13 of them
+- **A way in on the east or west side is three tiles deep**, 72 pixels: the pick made here, open to the player, in place of the two tiles (48) of feathery-hawk's plan, since two are hard to see: the hedge south of it stands up over 13 of them
   and the gatepost there over 30. On the north and south sides it is two tiles wide, 64.
 - **The fountain and the statue stand on the four tiles that block today.** The fountain's foot is 64 by 41 pixels, the statue's 54 by 35,
   where the body she meets today is a round of 52. Both feet cover the middles of the four tiles.
