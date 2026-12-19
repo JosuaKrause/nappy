@@ -309,6 +309,7 @@ func run(t: TestRunner) -> void:
 	_test_it_does_not_ask_while_she_walks_the_arrows_way(t)
 	_test_turn_back_points_the_way_back_answers(t)
 	_test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t)
+	_test_turn_back_states_the_candidate_and_judges_the_press_that_stands(t)
 	_test_turn_back_comes_down_once_she_walks_away(t)
 	_test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the_arrow(t)
 	_test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t)
@@ -402,8 +403,8 @@ func _test_walking_the_route_backwards_asks_after_back_tiles(t: TestRunner) -> v
 	t.check(not _tick(watcher, Vector2i(11, short), 1.0, Vector2.UP),
 			"BACK_TILES less one steps behind her furthest point asks nothing, however long she stands")
 	t.check(_tick(watcher, Vector2i(11, short - 1), 0.1, Vector2.UP)
-			and watcher.direction() == Vector2i.DOWN,
-			"one step more asks, the arrow the route's way on")
+			and watcher.way().direction() == Vector2i.DOWN and watcher.way().manner() == ThoughtWay.Manner.BACK,
+			"one step more asks, the arrow the route's way on, a way back")
 
 ## **Off the route**: nothing before `OFF_ROUTE_SECONDS`, then it asks with the way's direction, read
 ## each tick, and nothing while the way answers none.
@@ -412,14 +413,14 @@ func _test_off_the_route_asks_after_a_moment_with_the_ways_direction(t: TestRunn
 	var watcher := _back_to(_Route.new(10, Rect2i()), way)
 	t.check(not _tick(watcher, Vector2i(11, 4)), "on the route it does not ask")
 	t.check(not _tick(watcher, Vector2i(14, 4), 0.2, Vector2.UP), "a step off the route is no leaving")
-	t.check(_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP) and watcher.direction() == Vector2i.LEFT,
+	t.check(_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP) and watcher.way().direction() == Vector2i.LEFT,
 			"off it for a moment, it asks with the way's direction")
 	t.check(watcher.every_time(), "it is the hint that shows every time")
 	way.way = Vector2i.UP
 	_tick(watcher, Vector2i(14, 4), 0.1, Vector2.DOWN)
-	t.check(watcher.direction() == Vector2i.UP, "a way that changes is followed, read each tick")
+	t.check(watcher.way().direction() == Vector2i.UP, "a way that changes is the watcher's answer at once (the cloud reads it once)")
 	way.way = Vector2i.ZERO
-	t.check(not _tick(watcher, Vector2i(14, 4), 1.0, Vector2.DOWN) and watcher.direction() == Vector2i.ZERO,
+	t.check(not _tick(watcher, Vector2i(14, 4), 1.0, Vector2.DOWN) and watcher.way().direction() == Vector2i.ZERO,
 			"with no way back there is no arrow and nothing asks, the arrow being true or not there")
 	t.check(watcher.is_over(_frame_at(Vector2i(14, 4))), "and a bubble that was up comes down")
 
@@ -474,7 +475,7 @@ func _test_a_walk_back_that_steps_off_the_start_is_one_time(t: TestRunner) -> vo
 		_tick(watcher, Vector2i(11, y), 0.1, Vector2.UP)
 	var frame := _frame_at(Vector2i(11, -1), 1.0, Vector2.UP)
 	var asked := watcher.asks(frame)
-	t.check(not asked and not watcher.is_over(frame) and watcher.direction() == Vector2i.DOWN,
+	t.check(not asked and not watcher.is_over(frame) and watcher.way().direction() == Vector2i.DOWN,
 			"stepping off the start of the route keeps the bubble, the same way, and asks no more")
 
 ## **An arrow she is following stays true to the end**: walking the arrow's way back onto the route, the
@@ -1237,8 +1238,10 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 		var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
 		for heading: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT]:
 			watcher.asks(_frame_at(tile, 0.1, heading))
-			t.check(watcher.direction() == entry[2],
-					"from %s the way across is %s whichever way she faces (%s)" % [tile, entry[2], watcher.direction()])
+			t.check(watcher.way().direction() == entry[2],
+					"from %s the way across is %s whichever way she faces (%s)" % [tile, entry[2], watcher.way().direction()])
+			t.check(watcher.across_the_street() == entry[2],
+					"and the step across the street its crosswalk is laid by is the same (%s)" % [watcher.across_the_street()])
 	var map: _Ground = up
 	var her := Vector2i(corner.x, corner.y + 8)
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
@@ -1252,20 +1255,22 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 	var in_the_box := corner + Vector2i(0, 2)
 	map.lay(in_the_box, GameEnums.TileType.SIDEWALK)
 	watcher.asks(_frame_at(in_the_box))
-	t.check(watcher.direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(in_the_box)),
+	t.check(watcher.way().direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(in_the_box)),
 			"on the box's corner square, where the crosswalk begins, the arrow is still true: it stays up")
+	t.check(watcher.way().manner() == ThoughtWay.Manner.WALK,
+			"the way across the street is one she walks on: the slim arrow's")
 	watcher.asks(_frame_at(her + Vector2i(2, 0)))
-	t.check(watcher.direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(her)),
+	t.check(watcher.way().direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(her)),
 			"on the road or the stripes it stays up too")
 	watcher.asks(_frame_at(her + Vector2i(4, 0)))
-	t.check(watcher.direction() == Vector2i.LEFT and watcher.is_over(_frame_at(her)),
+	t.check(watcher.way().direction() == Vector2i.LEFT and watcher.is_over(_frame_at(her)),
 			"on the far sidewalk the arrow would point back: it is over")
 	watcher.begin_walk(null)
 	watcher.asks(_frame_at(her))
 	watcher.shown()
 	_lay_a_street(map, Vector2i(corner.x + 6, corner.y), false)
 	watcher.asks(_frame_at(Vector2i(corner.x + 8, corner.y)))
-	t.check(watcher.direction() == Vector2i.DOWN and watcher.is_over(_frame_at(her)),
+	t.check(watcher.way().direction() == Vector2i.DOWN and watcher.is_over(_frame_at(her)),
 			"on another street's sidewalk the arrow points another way: it is over")
 	events.free()
 
@@ -1316,7 +1321,7 @@ func _test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t: Te
 	var open := _Events.new(Shipped.rows(), EventSurroundings.new())
 	open.stand_a_roadblock(ahead)
 	var watcher := CrossStreetWatcher.new(map, open, NearestCrossing.new(map))
-	t.check(watcher.asks(_frame_at(her, 0.1, south)) and watcher.direction() == Vector2i.RIGHT,
+	t.check(watcher.asks(_frame_at(her, 0.1, south)) and watcher.way().direction() == Vector2i.RIGHT,
 			"a roadblock on her sidewalk, the far one open: it asks, the arrow across to the open side")
 	var shut := _Events.new(Shipped.rows(), EventSurroundings.new())
 	shut.stand_a_roadblock(ahead)
@@ -1340,17 +1345,19 @@ func _test_the_crosswalk_is_laid_the_way_the_street_she_stands_on_runs(t: TestRu
 	var on_up := UseZebraWatcher.new(up, NearestCrossing.new(up))
 	for heading: Vector2 in [Vector2.UP, Vector2.LEFT]:
 		on_up.asks(_frame_at(Vector2i(corner.x + 2, corner.y + 8), 0.1, heading))
-		t.check(on_up.direction() == Vector2i.RIGHT,
+		t.check(on_up.across_the_street() == Vector2i.RIGHT,
 				"on the road of a street running up the screen it is laid for crossing left or right")
 	var on_across := UseZebraWatcher.new(across, NearestCrossing.new(across))
 	on_across.asks(_frame_at(Vector2i(corner.x + 8, corner.y + 2)))
-	t.check(on_across.direction() == Vector2i.DOWN,
+	t.check(on_across.across_the_street() == Vector2i.DOWN,
 			"on the road of a street running across the screen, for crossing up or down")
 	var in_box := UseZebraWatcher.new(box, NearestCrossing.new(box))
 	in_box.asks(_frame_at(Vector2i(corner.x + 2, corner.y + 2)))
-	t.check(in_box.direction() == Vector2i.ZERO, "in a junction's box the street has no one way: none")
+	t.check(in_box.across_the_street() == Vector2i.ZERO, "in a junction's box the street has no one way: none")
 	on_up.asks(_frame_at(Vector2i(corner.x, corner.y + 8)))
-	t.check(on_up.direction() == Vector2i.ZERO, "off the road there is none")
+	t.check(on_up.across_the_street() == Vector2i.ZERO, "off the road there is none")
+	t.check(on_up.way().is_none() and on_across.way().is_none(),
+			"and it names no way whatever its street: the crosswalk is how-to, with no arrow")
 
 func _test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t: TestRunner) -> void:
 	var view := _View.new()
@@ -1507,15 +1514,16 @@ func _test_turn_back_points_the_way_back_answers(t: TestRunner) -> void:
 	var sealed: Vector2i = mouth.map.world_to_tile(body)
 	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
 			+ Stroller.PRAM_BODY_RADIUS)
-	t.check(watcher.direction() == Vector2i.ZERO and not watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
+	t.check(watcher.way().direction() == Vector2i.ZERO and not watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
 			"before any press there is no arrow and nothing to end")
 	watcher.asks(_frame_over(stopped, Vector2.DOWN))
-	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.direction() == Vector2i.UP,
-			"pressed head-on into a seal, the arrow is the way back's answer")
+	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.way().direction() == Vector2i.UP
+			and watcher.way().manner() == ThoughtWay.Manner.BACK,
+			"pressed head-on into a seal, the arrow is the way back's answer, a way back")
 	t.check(way.asked_for.back() == sealed, "which it is asked for the barrier she is pressed against")
 	watcher.shown()
 	watcher.asks(_frame_over(stopped, Vector2.UP))
-	t.check(watcher.direction() == Vector2i.UP and not watcher.is_over(_frame_over(stopped, Vector2.UP)),
+	t.check(watcher.way().direction() == Vector2i.UP and not watcher.is_over(_frame_over(stopped, Vector2.UP)),
 			"turned round, the arrow is unchanged and the bubble stands")
 	way.back = Vector2i.DOWN
 	t.check(watcher.is_over(_frame_over(stopped, Vector2.UP)), "the answer changed: the moment is over")
@@ -1526,10 +1534,10 @@ func _test_turn_back_points_the_way_back_answers(t: TestRunner) -> void:
 	var none := _Way.new(Vector2i.DOWN, Vector2i.ZERO)
 	var no_way := _day_one_turn_back(mouth.map, mouth.events, none)
 	no_way.asks(_frame_over(stopped, Vector2.DOWN))
-	t.check(no_way.asks(_frame_over(stopped, Vector2.DOWN, 5.0)) and no_way.direction() == Vector2i.ZERO,
+	t.check(no_way.asks(_frame_over(stopped, Vector2.DOWN, 5.0)) and no_way.way().direction() == Vector2i.ZERO,
 			"pressed head-on with no way back, the bubble asks with no arrow: no direction is true")
 	none.back = Vector2i.UP
-	t.check(no_way.direction() == Vector2i.ZERO and not no_way.is_over(_frame_over(stopped, Vector2.DOWN)),
+	t.check(no_way.way().direction() == Vector2i.ZERO and not no_way.is_over(_frame_over(stopped, Vector2.DOWN)),
 			"a way that appears while that bubble stands gives it no arrow, and does not end it")
 	var stop_at := _SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
 	var beside := body + Vector2.RIGHT * stop_at + Vector2.DOWN * 3.0
@@ -1537,7 +1545,7 @@ func _test_turn_back_points_the_way_back_answers(t: TestRunner) -> void:
 	var asked := false
 	for i in 30:
 		asked = side_on.asks(_frame_over(beside, Vector2.LEFT, 0.2)) or asked
-	t.check(asked and side_on.direction() == Vector2i.ZERO and not side_on.is_over(_frame_over(beside, Vector2.LEFT)),
+	t.check(asked and side_on.way().direction() == Vector2i.ZERO and not side_on.is_over(_frame_over(beside, Vector2.LEFT)),
 			"pressed into the body from its side, level with its middle, the bubble asks with no arrow")
 	var long_body := _SealedMouth.new(true, false)
 	var long_at: Vector2 = long_body.bodies[0]
@@ -1546,7 +1554,7 @@ func _test_turn_back_points_the_way_back_answers(t: TestRunner) -> void:
 	var grazing := _day_one_turn_back(long_body.map, long_body.events, _southbound())
 	for i in 30:
 		grazed = grazing.asks(_frame_over(long_at + Vector2.RIGHT * 22.0 + Vector2.DOWN * 13.0, Vector2.UP, 0.2)) or grazed
-	t.check(grazed and grazing.direction() == Vector2i.ZERO,
+	t.check(grazed and grazing.way().direction() == Vector2i.ZERO,
 			"walking up the street beside a long body, her circle touching its side 13 px short of its middle, the bubble asks with no arrow")
 	long_body.free_all()
 	mouth.free_all()
@@ -1564,11 +1572,43 @@ func _test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t: TestRunner
 	watcher.asks(_frame_over(stopped, Vector2.DOWN, 0.2))
 	way.back = Vector2i.DOWN
 	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN, 0.2)), "the press completes after the answer changed: it asks")
+	watcher.shown()
 	t.check(not watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
 			"and its bubble is not over on the tick it goes up")
-	t.check(watcher.direction() == Vector2i.DOWN, "its arrow is the answer of the tick it went up")
+	t.check(watcher.way().direction() == Vector2i.DOWN, "its arrow is the answer of the tick it went up")
 	way.back = Vector2i.UP
 	t.check(watcher.is_over(_frame_over(stopped, Vector2.DOWN)), "a later change still ends it")
+	mouth.free_all()
+
+## **`way()` answers for the press asked last and `is_over()` for the press the cloud stands with**: a second press
+## under the standing cloud (a head-on press after one from the side, or the other way round) states its own way at
+## once, and judges nothing until `stands_again()` says the cloud carries it, so a watch that has not taken it up does
+## not see the standing arrow over for the sake of a way it does not carry.
+func _test_turn_back_states_the_candidate_and_judges_the_press_that_stands(t: TestRunner) -> void:
+	var mouth := _SealedMouth.new()
+	var way := _southbound()
+	var watcher := _day_one_turn_back(mouth.map, mouth.events, way)
+	var body: Vector2 = mouth.bodies[0]
+	var stop_at := _SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
+	var head_on := body + Vector2.UP * stop_at
+	var beside := body + Vector2.RIGHT * stop_at + Vector2.DOWN * 3.0
+	watcher.asks(_frame_over(head_on, Vector2.DOWN))
+	watcher.asks(_frame_over(head_on, Vector2.DOWN))
+	watcher.shown()
+	t.check(watcher.way().direction() == Vector2i.UP and not watcher.is_over(_frame_over(head_on, Vector2.DOWN)),
+			"the first press, head-on, stands with the way back")
+	watcher.asks(_frame_over(head_on + Vector2.UP * 60.0, Vector2.DOWN))
+	watcher.asks(_frame_over(beside, Vector2.LEFT, 0.2))
+	t.check(watcher.asks(_frame_over(beside, Vector2.LEFT, 0.2)), "she is pressed into the body's side: it asks again")
+	t.check(watcher.way().direction() == Vector2i.ZERO,
+			"a second press from the side states no way: the candidate has none")
+	t.check(not watcher.is_over(_frame_over(beside, Vector2.LEFT)),
+			"and the cloud that stands is not over for it: the way back is still the first press's")
+	watcher.stands_again()
+	t.check(watcher.way().direction() == Vector2i.ZERO and not watcher.is_over(_frame_over(beside, Vector2.LEFT)),
+			"once the cloud carries the second press it stands with no arrow and has none to lose")
+	way.back = Vector2i.DOWN
+	t.check(not watcher.is_over(_frame_over(beside, Vector2.LEFT)), "a way back that appears does not give it one")
 	mouth.free_all()
 
 ## **The turn-back bubble comes down once she walks away and stands while she is held at the barrier**
@@ -1624,7 +1664,7 @@ func _test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the
 		var watcher := _day_one_turn_back(map, events, way)
 		var press := _frame_over(from, Vector2.RIGHT, 0.4)
 		watcher.asks(press)
-		t.check(watcher.asks(press) and watcher.direction() == Vector2i.LEFT,
+		t.check(watcher.asks(press) and watcher.way().direction() == Vector2i.LEFT,
 				"pressed into the fence from the box, the arrow is the arm she last walked")
 		watcher.shown()
 		watcher.asks(press)
@@ -1635,7 +1675,7 @@ func _test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the
 		t.check(not watcher.is_obsolete(step), "a step short of walking away it stands (%s)" % what)
 		var gone := _frame_over(from + heading * away, heading)
 		watcher.asks(gone)
-		t.check(watcher.is_obsolete(gone), "walking %s it is over, the arrow unchanged (%s)" % [what, watcher.direction()])
+		t.check(watcher.is_obsolete(gone), "walking %s it is over, the arrow unchanged (%s)" % [what, watcher.way().direction()])
 	var held := _day_one_turn_back(map, events, _Way.new(Vector2i.RIGHT, Vector2i.LEFT))
 	var pressing := _frame_over(from, Vector2.RIGHT, 0.4)
 	held.asks(pressing)
@@ -1658,7 +1698,7 @@ func _test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t: TestRunner)
 	var way := _Way.new(Vector2i.ZERO, Vector2i.LEFT)
 	var watcher := _day_one_turn_back(map, events, way)
 	watcher.asks(_frame_at(Vector2i(5, 3), 0.2))
-	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)) and watcher.direction() == Vector2i.ZERO,
+	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)) and watcher.way().direction() == Vector2i.ZERO,
 			"pressed against a closed tile on no street, the bubble asks with no arrow")
 	t.check(not watcher.is_obsolete(_frame_at(Vector2i(5, 3), 0.2)), "and stands its time")
 	events.free()
