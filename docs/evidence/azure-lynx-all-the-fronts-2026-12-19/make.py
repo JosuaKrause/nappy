@@ -102,15 +102,28 @@ for name, kind, cut, high in (
     burnt = bay(lambda s, k=kind, h=high, b=barred: houses.burnt_window(k, h, b)(s, MIDDLE, 1), cut)
     PARTS[name] = (burnt, 0, 64 + 2, (64, 88))
 
+# An escape's floors, and the lowest, which has no flight and its ladder drawn up beside it.
 for name, flight, pot in (
     ("a", True, False),
     ("b", True, True),
     ("landing_a", False, False),
     ("landing_b", False, True),
 ):
-    size = (8, 44 if flight else 112, (112, 112))
-    escape = bay(lambda s, f=flight, p=pot: houses.FireEscape(s, BAY, 128, f, p), None, 2 * BAY)
+    size = (8, 52, (112, 120)) if flight else (0, 100, (120, 96))
+    escape = bay(lambda s, f=flight, p=pot: houses.FireEscape(s, BAY, 128, f, p, not f), None, 2 * BAY)
     PARTS[f"escape_{name}"] = (escape, *size)
+
+
+def to_the_roof():
+    """The ladder before a wall that ends at the roof, with no line along that end."""
+    scene = kit.standing(lambda s: houses.RoofLadder(s, BAY, 128, 192), 2 * BAY, 192, [])
+    for wall in scene.things("wall"):
+        scene.lines[wall] = (0, 0)
+    return scene
+
+
+PARTS["escape_roof"] = (to_the_roof, 40, 136, (32, 88))
+
 
 # What runs along a wall, a bay of it, so that it meets itself at both ends.
 ENDS = (-BEYOND, BAY + BEYOND)
@@ -246,6 +259,9 @@ def main():
     table["window_dark_cooler_first"] = table["window_dark_cooler"]
     # Nor that machine's bars with no bar at the seam between the box and the flat grille.
     table["window_dark_cooler_bars_loose"] = table["window_dark_cooler_bars"]
+    # Nor the first fire escape, whose balconies hung at the floors.
+    table |= {f"escape_{name}_low": {"foot": [-8, 28], "over": 128} for name in "ab"}
+    table["escape_landing_a_low"] = {"foot": [-8, 96], "over": 128}
     (options.out / "parts.json").write_text(json.dumps(table, indent=1) + "\n")
 
 

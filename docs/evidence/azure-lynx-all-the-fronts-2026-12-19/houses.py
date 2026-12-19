@@ -823,27 +823,50 @@ def burnt_window(kind, high=24.0, barred=False):
 RAIL, RAIL_LIGHT = "474a52", "5d616a"
 
 
+def ladder(scene, sides, path, step):
+    """A ladder of iron: its two sides at the widths `sides` follow the `path` of points (y, z), with a rung at every
+    `step` of the path's first, straight length."""
+    for x in sides:
+        scene.thing(3, 1)
+        scene.tube([(x, y, z) for y, z in path], 0.85, RAIL_LIGHT, 8)
+    (y0, z0), (y1, z1) = path[:2]
+    long = math.dist(path[0], path[1])
+    for k in range(1, math.ceil(long / step)):
+        t = (k - 0.5) * step / long
+        scene.thing(2, 1)
+        at = (y0 + (y1 - y0) * t, z0 + (z1 - z0) * t)
+        scene.tube([(sides[0], *at), (sides[1], *at)], 0.6, RAIL, 6)
+
+
 class FireEscape:
-    """One floor of a fire escape: a balcony of iron bars on two brackets at the floor line `row`, and with a `flight`
-    the stair that goes down from it to the balcony one floor below."""
+    """One floor of a fire escape, its floor right under the window sills: a balcony of iron bars on two brackets over
+    the house's floor line `row`, and with a `flight` the steep stair that goes down from it to the balcony one floor
+    below, before the wall between the windows. The lowest has a `drop`, the ladder to the sidewalk, drawn up."""
 
-    HALF, OUT = 46.0, 21.0
+    HALF, OUT, HIGH = 46.0, 19.0, 30.0  # half its length, how far it stands out, its rail
+    SILL = 16  # its floor over the house's floor line, in rows: the lower edge of a window's sill
+    STAIR = (-15.8, -6.6)  # the two sides of a flight
+    HEAD, FOOT = 23.0, -21.0  # where it begins and ends
+    HATCH = (3.0, 26.0)  # where it comes up through the floor
 
-    def __init__(self, scene, middle, row, flight, pot):
-        self.scene, self.z = scene, up(row)
+    def __init__(self, scene, middle, row, flight, pot, drop=False):
+        self.scene, self.z = scene, up(row + self.SILL)
         scene.dx = middle
-        self.hatch = (14.0, 40.0) if flight else None  # where the stair comes up through the floor
+        self.hatch = self.HATCH if flight else None
         if flight:
+            in_front_of(scene, row - 64, False)
             self.flight()
         self.floor()
         self.rail()
         self.brackets()
+        if drop:
+            self.drop()
         if pot:
-            self.pot(-30.0, -14.6)
+            self.pot(-37.0, -13.0)
         scene.dx = 0.0
 
     def floor(self):
-        """Flat bars on edge with gaps one sees the street through, in a frame of angle iron."""
+        """Flat bars on edge with gaps one sees the house through, in a frame of angle iron."""
         scene, h, z = self.scene, self.HALF, self.z
         for y0, y1 in ((-self.OUT, -self.OUT + 1.6), (-1.9, -0.5)):
             scene.thing(3, 1)
@@ -851,12 +874,12 @@ class FireEscape:
         for side in (-1, 1):
             scene.thing(3, 1)
             scene.box((side * h, -self.OUT, z - 2.6), (side * (h - 1.4), -0.5, z), RAIL_LIGHT, 0.2)
-        scene.thing(1, 1)
-        n = 8
+        scene.thing(0, 0)  # no lines round the bars, or the floor is one dark band
+        n = 6
         for k in range(1, n):
             y = -self.OUT + 1.2 + (self.OUT - 2.6) * k / n
             runs = [(-h + 1, h - 1)]
-            if self.hatch and -19.0 < y < -8.6:
+            if self.hatch and self.STAIR[0] < y < self.STAIR[1]:
                 runs = [(-h + 1, self.hatch[0]), (self.hatch[1], h - 1)]
             for a, b in runs:
                 scene.box((a, y - 0.3, z - 0.7), (b, y + 0.3, z - 0.1), RAIL)
@@ -864,14 +887,13 @@ class FireEscape:
             if not (self.hatch and self.hatch[0] < x < self.hatch[1]):
                 scene.box((x - 0.4, -self.OUT + 1, z - 2.0), (x + 0.4, -1, z - 1.2), RAIL)
         if self.hatch:
-            a, b = self.hatch
+            (a, b), (near, far) = self.hatch, self.STAIR
             scene.thing(2, 1)
-            for p, q in (((a, -19.2), (a, -8.4)), ((b, -19.2), (b, -8.4)), ((a, -8.4), (b, -8.4))):
+            for p, q in (((a, near), (a, far)), ((b, near), (b, far)), ((a, far), (b, far))):
                 scene.tube([(*p, z - 0.8), (*q, z - 0.8)], 0.6, RAIL_LIGHT, 6)
 
     def rail(self):
-        scene, h, y, z = self.scene, self.HALF - 0.6, -self.OUT + 0.7, self.z
-        high = 25.0
+        scene, h, y, z, high = self.scene, self.HALF - 0.6, -self.OUT + 0.7, self.z, self.HIGH
         corners = [(-h, -1.0), (-h, y), (h, y), (h, -1.0)]
         for up_, r in ((high, 0.85), (high * 0.5, 0.45), (2.6, 0.45)):
             scene.thing(3, 1)
@@ -889,10 +911,10 @@ class FireEscape:
 
     def brackets(self):
         scene, z = self.scene, self.z - 2.6
-        for x in (-34.0, 34.0):
+        for x in (-44.6, 44.6):  # beside the stone over the windows below
             scene.thing(3, 1)
-            scene.tube([(x, -1.0, z - 17.0), (x, -self.OUT + 2.0, z)], 0.95, RAIL, 8)
-            scene.box((x - 1.0, -1.4, z - 19.0), (x + 1.0, -0.4, z), RAIL_LIGHT, 0.2)
+            scene.tube([(x, -1.0, z - 19.0), (x, -self.OUT + 2.0, z)], 0.95, RAIL, 8)
+            scene.box((x - 1.0, -1.4, z - 21.0), (x + 1.0, -0.4, z), RAIL_LIGHT, 0.2)
             curl = [
                 (x, -3.4 - 2.2 * math.cos(t), z - 4.6 + 2.2 * math.sin(t)) for t in (TAU * k / 12 for k in range(13))
             ]
@@ -900,17 +922,17 @@ class FireEscape:
 
     def flight(self):
         """Two strings of plate with treads of bars between them, and a rail on each side."""
-        scene, z1 = self.scene, self.z
+        scene, z1, (near, far) = self.scene, self.z, self.STAIR
         z0 = z1 - FLOOR
-        head, foot = (37.0, z1), (-26.0, z0)
+        head, foot = (self.HEAD, z1), (self.FOOT, z0)
         n = 11
-        for y in (-18.6, -9.2):
+        for y in self.STAIR:
             scene.thing(3, 1)
             ring = [
-                (head[0] + 2.4, head[1]),
-                (head[0] - 2.6, head[1]),
-                (foot[0] - 2.6, foot[1]),
-                (foot[0] + 2.4, foot[1]),
+                (head[0] + 2.2, head[1]),
+                (head[0] - 2.2, head[1]),
+                (foot[0] - 2.2, foot[1]),
+                (foot[0] + 2.2, foot[1]),
             ]
             slab(scene, (0, y + 0.35, 0), ring, 0.7, RAIL_LIGHT)
         for k in range(1, n):
@@ -918,9 +940,9 @@ class FireEscape:
             x, z = head[0] + (foot[0] - head[0]) * t, head[1] + (foot[1] - head[1]) * t
             scene.thing(1, 1)
             for a in (-2.6, -0.4, 1.8):
-                scene.box((x + a, -18.4, z - 0.5), (x + a + 1.4, -9.4, z + 0.3), RAIL)
+                scene.box((x + a, near + 0.2, z - 0.5), (x + a + 1.4, far - 0.2, z + 0.3), RAIL)
         way = (foot[0] - head[0], foot[1] - head[1])
-        for y in (-18.6, -9.2):
+        for y in self.STAIR:
             scene.thing(2, 1)
             top, low = 0.04, 0.97
             a = (head[0] + way[0] * top, y, head[1] + way[1] * top + 20.0)
@@ -929,6 +951,16 @@ class FireEscape:
             for t in (0.06, 0.28, 0.5, 0.72, 0.95):
                 x, z = head[0] + way[0] * t, head[1] + way[1] * t
                 scene.tube([(x, y, z), (x, y, z + 20.0)], 0.45, RAIL, 6)
+
+    def drop(self):
+        """The ladder that is let down to the sidewalk, drawn up beside the balcony's west end in the two guides that
+        hold it: three meters, which let down end 1.2 m over the ground."""
+        scene, z, y = self.scene, self.z, -self.OUT + 4.0
+        ladder(scene, (-57.6, -49.4), [(y, z - 5.0), (y, z + 70.0)], 7.5)
+        for at in (2.6, self.HIGH):
+            scene.thing(2, 1)
+            for x0, x1, off in ((-58.6, -self.HALF, -1.2), (-58.6, -self.HALF, 1.2)):
+                scene.tube([(x0, y + off, z + at), (x1, y + off, z + at)], 0.45, RAIL_LIGHT, 6)
 
     def pot(self, x, y):
         """A plant in its pot, set out for the sun."""
@@ -942,6 +974,50 @@ class FireEscape:
             scene.thing(1, 1)
             scene.tube([(x, y, z + 6.6), tip], 0.22, "4f6b43", 5)
             scene.ball(tip, (1.9, 1.4, 1.0), ("6d8a55", "5b7848", "7f9a61")[k % 3], a, around=10, down=7)
+
+
+def in_front_of(scene, row, flight):
+    """Cuts out of a part what the balcony over the floor line `row` hides of it, a balcony that is a picture of its own
+    and is laid first: it stands here as the sidewalk does, seen and then taken away, and has no shade and no lines."""
+    since = len(scene.lines)
+    balcony = object.__new__(FireEscape)
+    balcony.scene, balcony.z = scene, up(row + FireEscape.SILL)
+    balcony.hatch = FireEscape.HATCH if flight else None
+    balcony.floor()
+    balcony.rail()
+    recolored(scene, lambda color, _kind: (color, "ground"), since=since)
+    scene.hiding = range(since, len(scene.lines))
+    for thing in scene.hiding:  # its lines are in its own picture
+        scene.lines[thing] = (0, 0)
+
+
+class RoofLadder:
+    """The ladder from the top balcony, whose house floor line is `row`, to the roof `rows` up the wall: it stands
+    between the two windows, clear of the roof's ledge, and its sides bend over the ledge and down to the roof."""
+
+    MIDDLE, HALF, OUT = -9.0, 4.1, 9.6
+
+    def __init__(self, scene, middle, row, rows):
+        scene.dx = middle
+        in_front_of(scene, row, True)
+        foot, head, r = up(row + FireEscape.SILL), up(rows), 12.0
+        straight = [(-self.OUT, foot), (-self.OUT, head + 10.0)]
+        ladder(scene, (self.MIDDLE - self.HALF, self.MIDDLE + self.HALF), straight, 7.5)
+        for side in (-1, 1):  # the sides go on as two hooks to hold on to, which spread a little
+            path = [(self.HALF, -self.OUT, head + 10.0)]
+            for k in range(13):
+                t = math.pi * k / 12
+                out = self.HALF + 1.2 + 2.6 * k / 12
+                path.append((out, -self.OUT + r - r * math.cos(t), head + 17.0 + r * 0.8 * math.sin(t)))
+            path.append((self.HALF + 3.8, -self.OUT + 2 * r, head))
+            scene.thing(3, 1)
+            scene.tube([(self.MIDDLE + side * x, y, z) for x, y, z in path], 0.85, RAIL_LIGHT, 8)
+        for z in (foot + 24.0, foot + 52.0):  # what holds it to the wall
+            for side in (-1, 1):
+                x = self.MIDDLE + side * self.HALF
+                scene.thing(2, 1)
+                scene.tube([(x, -self.OUT, z), (x, -0.4, z)], 0.5, RAIL, 6)
+        scene.dx = 0.0
 
 
 # ---------------------------------------------------------------------------------- stone and iron ---

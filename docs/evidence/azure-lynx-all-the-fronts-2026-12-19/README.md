@@ -49,8 +49,9 @@ one tile). Sizes are width by height in pixels.
 | Window with flowers or a cooling machine | none | 26 by 33 | `window_dark_flowers`, `window_lit_flowers`, `window_dark_cooler` |
 | Window, burnt; tall window, burnt; a burnt ground floor's | one tile | the same, with soot; on a ground floor rusty bars, two of them bent | `window_burnt`, `window_tall_burnt`, `window_burnt_bars` |
 | The neighbor's window, boarded up with a notice | one tile | 26 by 33 | `window_sealed` |
-| Fire escape with its flight, with or without a plant | 48 wide, a floor high | 92 wide, a floor high | `escape_a`, `escape_b` |
-| The same, a landing with no flight | 48 wide | 92 wide | `escape_landing_a`, `escape_landing_b` |
+| Fire escape with its flight, without a plant or with one | 48 wide, a floor high | 92 wide, over two bays, a floor high, its floor right under the window sills | `escape_a`, `escape_b` |
+| Its lowest landing, with no flight | 48 wide | the same 92, and west of it the ladder to the sidewalk, drawn up: 105 in all | `escape_landing_a`, `escape_landing_b` |
+| Its ladder from the top landing to the roof | none | 16 wide, from the top landing to 19 over the roof's ledge | `escape_roof` |
 | Portico of a public building | 32 by 48 | 89 wide and 81 high, over two bays | `portico` |
 | Front yards beside her doorstep | two low houses of one tile | a wall 32 high round a yard, two bays by two tiles each | `yard_west`, `yard_east` |
 | Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe`, `pipe_on` |
@@ -124,6 +125,7 @@ flames.
 | `window-machine.png` | The cooling machine in a window: the first model, the one that stands, and that one behind a ground floor's bars, as large as on the screen and three times as large |
 | `cage-seam.png` | The box of bars round that machine without a bar where it meets the flat grille, and with it |
 | `escape-portico-yards.png`, `escape-portico-yards-large.png` | A fire escape on its house, the portico, her two front yards |
+| `escape-at-the-sill.png` | The fire escape as it was first modelled, with its landings at the floors of the house, and as it stands, on the same house as large as on the screen and three times as large; over a shop; and a real one, cut out of `docs/reference/street-fire-escape-yellow-cab-01.jpg`, which is seen from above as the game sees its houses |
 
 - **House doors:** the first one's model in three colors, none of them the brown red of hers. **The workshop's:** a steel leaf with a bar to push and a small pane with wire in
   it, behind which are racks of crates; its sill is striped yellow and black, as today. **Burnt:** one leaf gone, three planks across.
@@ -147,7 +149,9 @@ flames.
   side, and two struts carry it. The camera looks down 40 degrees, so a level top as deep as the front is high shows nearly as large as the
   front: the first model stood far out and had a lighter top than front, and read as a box seen from above. This one stands out less, its
   top is dark and its front light, with slats and a small panel, so the front is what one sees.
-- **Fire escape:** balconies with floors of bars one sees the house through, brackets, flights with treads and rails, a pot or none.
+- **Fire escape:** balconies with floors of bars one sees the house through, brackets, flights with treads and rails, a pot or none, a ladder
+  to the sidewalk and one to the roof. Each landing hangs right under the window sills, so that one steps out of the window onto it (inbox #2448).
+  What the photographs show, and how one is laid on a house, is the next section.
 - **Portico:** two columns in front of a porch, with steps, a pediment, and a pair of wooden doors at the back.
 - **Her front yards:** a brick wall with a stone cap, a hedge behind it, grass with flat stones, a bed with flowers along the house; a bench
   in one, two cans for the rubbish in the other. Each is two bays wide to the pixel, its posts and their caps included.
@@ -155,9 +159,49 @@ flames.
   over a top window ends below it and stands in its shade. On a house one floor high the roof of a shop or of a door stands out farther
   and covers the ledge's lowest rows. **A rain pipe** ends on the roof of a shop that stands in its bay.
 
-**What looks weak:** the fanlight and the rings of the portico's doors do not show under its beam. The balconies' floors are nearly black at
-the game's size, and the lowest covers the head of what is under it, so an escape goes over house windows and not over a shop. The cat and
-the plant are small spots.
+**What looks weak:** the fanlight and the rings of the portico's doors do not show under its beam. The bars of the balconies' floors run into
+each other at the game's size, and only a little of the wall shows between them. Of the hooks at the head of the ladder to the roof one sees
+two bars that spread, since they bend straight away from the camera. The cat and the plant are small spots.
+
+### The fire escape beside its references
+
+| Photograph in `docs/reference/` | The landing and the sill | The rail before the glass | Flights | Under the lowest landing | To the roof |
+|---|---|---|---|---|---|
+| `fire-escape-brick-facade-01.jpg` | at the lower edge of the sills | the lower half of the window, seen from the street | steep, all the same way, the foot between two windows | over the band above the ground floor; no ladder to see | none |
+| `fire-escapes-street-row-01.jpg` | right under the sills, on both houses | the lower third to half | steep, all the same way | slanting brackets at both ends; on the left house the ladder is drawn up at one end, on the right one awnings of shops are under it | a ladder on the left house, its sides bent over the roof's edge; a flight on the right one |
+| `fire-escape-switchback-exterior-01.jpg` (a drawing, not a photograph) | at the sills' lower edge | the lower half | all the same way | brackets at the ends; a ladder beside the lowest landing, let down | not seen |
+| `street-fire-escape-yellow-cab-01.jpg`, from above | right under the sills | the lowest quarter at most | steep, all the same way | just over a shop's sign, the ladder drawn up at the west end | none |
+| `rooftop-vents-fire-escape-01.jpg`, the same house from higher up | right under the sills | the lowest quarter at most | the same way | not seen | none there; a short ladder between two roofs beside it |
+
+In all of them the head of the window below is free or nearly so. None of the windows that open onto a landing has a cooling machine in it; the
+windows beside have.
+
+What the model takes from them:
+
+- **The landing** is 16 rows over the house's floor line, where the sill ends, 19 deep (76 cm). Its front edge and brackets end beside the
+  stone over the window below and cover none of it.
+- **The rail** is 1.2 m high. The game's camera looks down, so it stands before the lowest 8 of the window's 33 rows, as in the two photographs from
+  above; from the street it would be half the window. The window shows between its bars.
+- **The flights** go the same way on every floor, and as steep as theirs, 62 degrees; so they stand before the wall between the windows and
+  leave the glass of both free. Their feet stand behind the rail of the landing below.
+- **The ladder to the sidewalk** stands drawn up beside the lowest landing's west end. Three meters long, let down from the
+  landing it ends 1.2 m over the ground.
+- **The ladder to the roof** stands between the two top windows, clear of the roof's ledge, and its sides bend over it.
+
+**Laying one**, for the table of the sizes:
+
+- **The ground point is the same as before**: the west end of the first of its two bays, on the line of the floor the landing belongs to. The lift of
+  16 rows is in the pictures.
+- **From the lowest landing up**: a flight's picture has the landing below cut out of it, and the ladder to the roof the top one, so each is laid
+  after that landing. The ladder to the roof goes over the roof's ledge, so after that too.
+- **The windows in its two bays are plain, shuttered, or have a cat or a plant inside.** No cooling machine and no box of flowers, which would stand on the
+  landing in one's way, and no tall window, whose sill is 9 rows lower, under the landing. The house at the right of `street.png` has its machine
+  and its tall windows in the other three bays.
+- **A pot on the landing** stands before the sill and hides no glass. **The cat** sits behind the rail's upper bar and is seen over it.
+- **Over a door, a ground floor window or a shop** it fits: nothing of it comes lower than 3 rows under the floor line, where the brackets' feet
+  touch the top of a door's or a shop's ledge. The ladder stays drawn up there, over the ledge. Not over the portico, which is 17 rows higher than a floor.
+- **Sheets and signs** hang on the ground floor, all of them lower than it.
+- **At the west end of a house** the ladder to the sidewalk stands between the rain pipe and the window, clear of both. It keeps within its two bays.
 
 ## The posters
 
@@ -241,8 +285,9 @@ The neighbor's boarded up window is in neither street: it belongs over her own d
 
 Made on the branch of pull request #2399 (`refs/pull/2399/head`), from main at d586c93e78726caffbbcc49373672cbf30deb0d9; the bars, the cooling
 machine, the signs and the late street on the branch of pull request #2424 (`refs/pull/2424/head`), from main at
-772757e4b64520b063c752d073571b05c7c6bf68; the bar at the seam on a branch from main at dd6fd7e2e67f80d94262a1d4ec363d4a04306c13.
-With Blender 5.2.5 LTS, with no window. From the root of the repository:
+772757e4b64520b063c752d073571b05c7c6bf68; the bar at the seam on a branch from main at dd6fd7e2e67f80d94262a1d4ec363d4a04306c13; the fire
+escape at the sill on a branch from main at 0c9da89d39c13fa85fde4b8dc93fd28fdda1789b. With Blender 5.2.5 LTS, with no window. From the
+root of the repository:
 
 ```bash
 here=docs/evidence/azure-lynx-all-the-fronts-2026-12-19
@@ -279,6 +324,9 @@ that differ by 1 in 255 in one pixel; so are all sheets, drawn twice. `window_da
 the machine's first model, kept for `window-machine.png`; the scripts at 03a99bcf5be5d49051a1a698aa59f75fcd37010e make it.
 `window_dark_cooler_bars_loose.png` is the box of bars without the bar at the seam, kept for `cage-seam.png`; the scripts at
 dd6fd7e2e67f80d94262a1d4ec363d4a04306c13 make it. The one with the bar was rendered three times with `--card`, the same file each time.
+`escape_a_low.png`, `escape_b_low.png` and `escape_landing_a_low.png` are the first fire escape, kept for `escape-at-the-sill.png`; the scripts at
+0c9da89d39c13fa85fde4b8dc93fd28fdda1789b make them, as `escape_a`, `escape_b` and `escape_landing_a`. The five pictures of the fire escape that stands
+were rendered twice with `--card`, the same files each time.
 
 - `make.py` is the list of the parts and how each is cut out of its wall; `kit.py` has the wall, the cutting and the shapes the fronts share.
 - `shops.py` has the kinds of shop, `shut.py` their shutters, boards and fire, `houses.py` the doors, windows and the rest of a house.
