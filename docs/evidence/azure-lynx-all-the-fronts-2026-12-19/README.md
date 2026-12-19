@@ -1,6 +1,6 @@
 # All the fronts of the bigger city, modelled in full
 
-Pictures for the queue entry `docs/todo/2026-12-15-azure-lynx/`: every front the game draws, made the way of the one shop and the one
+Pictures for the record `docs/decisions/2026-12-15-azure-lynx.md`: every front the game draws, made the way of the one shop and the one
 house door of `docs/evidence/azure-lynx-one-shop-one-door-2026-12-15/`, after the player's yes to those (inbox #2388 in jolly-otter). The
 posters show the choice the entry `docs/todo/2026-12-19-polite-moose/` leaves open.
 
