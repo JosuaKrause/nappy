@@ -209,7 +209,7 @@ func _every_way_off(map: CityMap, route: TutorialRoute, counts: Dictionary, kind
 			var watcher := _watcher(map, route)
 			watcher.asks(_frame(map, tile, 0.1, Vector2(step)))
 			watcher.asks(_frame(map, out, 0.3, Vector2(step)))
-			if not watcher.asks(_frame(map, out, 0.4, Vector2(step))) or watcher.direction() == Vector2i.ZERO:
+			if not watcher.asks(_frame(map, out, 0.4, Vector2(step))) or watcher.way().is_none():
 				counts["off_unanswered"] += 1
 
 func _follow_every_arrow(day: _Day, counts: Dictionary) -> void:
@@ -267,5 +267,5 @@ func _walk_it_backwards(map: CityMap, route: TutorialRoute, counts: Dictionary) 
 				break
 		var behind := route.steps_along(lane[i]) - route.steps_along(lane[maxi(asked_at, 0)])
 		if asked_at < 0 or behind != BackToRouteWatcher.BACK_TILES \
-				or watcher.direction() != route.way_on(lane[asked_at]):
+				or watcher.way().direction() != route.way_on(lane[asked_at]):
 			counts["back_wrong"] += 1
