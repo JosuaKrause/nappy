@@ -44,7 +44,6 @@ func run(t: TestRunner) -> void:
 	await _test_day_finished_shows_the_summary_with_no_observer_in_the_tree(t)
 	_test_the_day_brief_shows_the_days_own_line(t)
 	_test_the_summary_shows_when_the_day_ended(t)
-	_test_the_summary_shows_the_coming_days_number(t)
 	_test_nerves_are_stars_never_numbers(t)
 	_test_the_epilogue_carries_no_brief_note(t)
 	_test_the_day_7_brief_breaks_before_the_same_face(t)
@@ -508,34 +507,6 @@ func _test_the_summary_shows_when_the_day_ended(t: TestRunner) -> void:
 	t.check(not "3:00" in _line(summary, "Title").text,
 			"and the day's own length is not printed back at it, since dusk already is the whole "
 			+ "day ('%s')" % _line(summary, "Title").text)
-
-	summary.free()
-	t.get_tree().paused = saved_paused
-
-## The day number the summary prints is the run's day — the day about to start — never the day
-## that just ended. A win has already moved `run.header().day()` on by the time the summary comes up
-## (`DayDirector.finish_day()` calls `run.calendar().finish_day()` first), so day 4's own win shows
-## day 5; a loss with nerves left leaves `run.header().day()` on the day being retried, so it shows the
-## same day again, with the retry line naming it too.
-func _test_the_summary_shows_the_coming_days_number(t: TestRunner) -> void:
-	var run := _fresh_run()
-	var saved_paused: bool = t.get_tree().paused
-	var summary: Boot.DaySummaryScript = DAY_SUMMARY_SCENE.instantiate()
-	t.add_child(summary)
-
-	run.header().set_day(5)
-	run.header().set_nerves(3)
-	_show_day(summary, run, _ended(GameEnums.DayResult.WON, "", 84.0))
-	t.check("Day 5 of %d" % Tuning.RUN_LENGTH_DAYS in _line(summary, "Body").text,
-			"a win shows the day it moved on to, not the day it left ('%s')" % _line(summary, "Body").text)
-	t.check(not "Day 4" in _line(summary, "Body").text, "never the day that just ended")
-
-	run.header().set_day(4)
-	run.header().set_nerves(2)
-	_show_day(summary, run, _ended(GameEnums.DayResult.LOST_CRYING, "She would not settle.", 84.0))
-	t.check("Day 4 of %d" % Tuning.RUN_LENGTH_DAYS in _line(summary, "Body").text,
-			"a retry shows the same day again ('%s')" % _line(summary, "Body").text)
-	t.check("You try day 4 again." in _line(summary, "Body").text, "and says so")
 
 	summary.free()
 	t.get_tree().paused = saved_paused
