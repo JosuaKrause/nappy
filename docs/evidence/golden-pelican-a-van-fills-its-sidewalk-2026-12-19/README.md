@@ -7,6 +7,7 @@ leaves a strip of its sidewalk empty on both sides, and that street's road looks
 |---|---|
 | `d-chosen.png` | **D, the player's choice**, put together from what they said (inbox #2425), as large as on the screen |
 | `d-chosen-large.png` | The piece of D with both parked vans and her, three times as large |
+| `wider.png`, `e-72-54.png`, `f-80-60.png` | D with wider sidewalks, as the player asked (inbox #2427): E, 72 pixels running up and 54 across, 11 free on each side of a parked van; F, 80 and 60, 14 to 15 free. A walker is 18 to 20 wide and she needs 28. `wider.py` draws out the ground of D's sidewalks; the roads are D's |
 | `d-beside-c.png`, `d-beside-0.png` | D beside each of the two looked at before, the same corner of the crossing at the same size (`beside.py`). D alone has the new ground, so the slabs and marks differ for that too |
 | `0-and-c.png` | What was looked at before: 0, as planned, and C, with the vehicles drawn 1 / 0.643 times as deep and every road 96 wide |
 

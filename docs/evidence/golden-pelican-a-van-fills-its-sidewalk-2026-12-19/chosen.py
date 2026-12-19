@@ -137,27 +137,33 @@ def stand_vehicles(street):
         street.vehicle(one, spot, way, paint)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--ground", type=Path, required=True, help="the folder of the modelled ground")
-    parser.add_argument("--fronts", type=Path, required=True, help="the folder of the modelled fronts")
-    parser.add_argument("--out", type=Path, default=FOLDER, help="the folder the pictures go to")
-    options = parser.parse_args()
-    scene = ground(options.ground)
-    houses(scene, fronts.Parts(options.fronts / "renders", None))
+def crossing(ground_folder, fronts_folder):
+    """The whole crossing with everything that stands on it, as large as on the screen."""
+    scene = ground(ground_folder)
+    houses(scene, fronts.Parts(fronts_folder / "renders", None))
     street = base.Street(scene, None)
     stand_vehicles(street)
     fronts.parent(street, (80, LINE + 36), 2)
     street.walks((64, LINE + 12), "west", 5, sheet.places.OTHER_COAT)  # passing her
     street.stands((274, LINE + 28), "west")
     street.walks((352, 204), "north", 2)
-    street.walks((552, 120), "south", 1, sheet.places.OTHER_COAT)
+    street.walks((UP.far_walk + 40, 120), "south", 1, sheet.places.OTHER_COAT)
     street.walks((256, ACROSS.far_walk + 30), "east", 3)
     scene = street.drawn()
     for x in (0, UP.ends):
         kit.stand(scene, fronts.roof(320), (x, ACROSS.ends), (0, 0))
-    kit.keep(scene.convert("RGB"), options.out / "d-chosen.png")
-    piece = scene.crop(tuple(v * ZOOM for v in (30, 40, 390, 370))).convert("RGB")
+    return scene.convert("RGB")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--ground", type=Path, required=True, help="the folder of the modelled ground")
+    parser.add_argument("--fronts", type=Path, required=True, help="the folder of the modelled fronts")
+    parser.add_argument("--out", type=Path, default=FOLDER, help="the folder the pictures go to")
+    options = parser.parse_args()
+    scene = crossing(options.ground, options.fronts)
+    kit.keep(scene, options.out / "d-chosen.png")
+    piece = scene.crop(tuple(v * ZOOM for v in (30, 40, 390, 370)))
     kit.keep(piece.resize((piece.width * 3, piece.height * 3), kit.HARD), options.out / "d-chosen-large.png")
 
 
