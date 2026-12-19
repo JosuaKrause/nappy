@@ -1,0 +1,11 @@
+comment     24 reads in  14 files: in a comment
+tuning       4 reads in   1 files: the number and three lengths set from it
+street      13 reads in   2 files: the lattice's and the section's own answers in px
+index       63 reads in  27 files: a tile from a place or a place from a tile, worked out by hand
+across      17 reads in  12 files: a width or a place across a street, said in tiles
+along       27 reads in  16 files: so many tiles along a block or outside the city, as a length
+span        32 reads in  19 files: how many tiles cover a reach
+length      80 reads in  31 files: a plain length of 32 px or a part of it
+picture     36 reads in  16 files: the size of a picture or of a cell that is drawn
+interior     3 reads in   3 files: the building's own grid
+all        299

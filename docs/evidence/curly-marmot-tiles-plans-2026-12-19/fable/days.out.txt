@@ -1,0 +1,8 @@
+The closure suites on the head of #2421 (1eca2d204) with Tuning.BLOCK_SIZE 10 and CityGenerator.MIN_BUILDING_ROWS 4 set locally, streets of six tiles: tools/test.sh test_routes_closures_a test_routes_closures_b test_routes_closures_c test_routes_lattice
+-- test_routes_closures_a.gd             280292 ms
+-- test_routes_closures_b.gd             204138 ms
+-- test_routes_closures_c.gd             365058 ms
+-- test_routes_lattice.gd                 13295 ms
+27166 checks, 0 failures
+PARTIAL RUN — only suites matching test_routes_closures_a, test_routes_closures_b, test_routes_closures_c, test_routes_lattice. Not a green build.
+exit 0
