@@ -549,10 +549,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--root", default=str(ROOT), help="the tree to read the picks and the suites from (default: this one)"
     )
-    parser.add_argument("--scratch", help="the folder of the scratch copy, empty or this tool's own, outside the tree; brought up to date every run")
+    parser.add_argument(
+        "--scratch",
+        help="the scratch copy's folder, empty or this tool's own, outside the tree; brought up to date every run",
+    )
     parser.add_argument(
         "--out",
-        help="the folder of results.jsonl (one JSON row a line) and the logs, outside the tree (default: the scratch folder)",
+        help="the folder of results.jsonl (a JSON row a line) and the logs, outside the tree (default: the scratch)",
     )
     parser.add_argument(
         "--marks",
