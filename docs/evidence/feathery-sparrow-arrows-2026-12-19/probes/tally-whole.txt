@@ -1,0 +1,618 @@
+The rule: he stands from the first tick the whole of his drawn box is in her view, and is sent at 8 tiles
+where his way runs up the screen (7 where it runs down). Day 1, bare streets, tests/probes/walk_thoughts_by_seed.gd
+with WALK_MODES=HIS WALK_CAMTRACK=1; the line follower is WALK_REACT=1.5, the standing reader WALK_STAND=1
+WALK_REACT=2.0; touch is WALK_TOUCH=1. The rule's runs carry EXP_STAND_WHOLE=1 EXP_SEND_TILES_UP=8 over the edit
+in whole_in_view.patch; main's runs carry neither. Read by stand_whole.py (python3 -I stand_whole.py LABEL FILE).
+'No mark before the send' on walks from the bottom under the rule is the probe's mark, still at seven tiles:
+he is sent on the eight-tile tile, before it.
+
+the rule, line follower, seeds 1 to 150: 150 walks, 150 land
+  from the top, 73 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 73}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 71 of 71 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 119.2, least 119.2, most 119.2
+    her nearest to him on the whole walk, px: median 119.2, least 119.2, most 119.2
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 77 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 77}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 76 of 77 walks that have it; short on [16]; it stands: median 4.0, least 1.6, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 77
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.0, least 0.0, most 0.0
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 124.8, least 124.8, most 124.8
+    her nearest to him on the whole walk, px: median 124.8, least 124.8, most 124.8
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 180.0, least 180.0, most 180.0
+
+the rule, standing reader, seeds 1 to 150: 150 walks, 150 land
+  from the top, 73 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 73}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 71 of 71 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 137.9, least 137.9, most 137.9
+    her nearest to him on the whole walk, px: median 127.0, least 127.0, most 127.0
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 77 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 77}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 76 of 77 walks that have it; short on [16]; it stands: median 4.0, least 1.6, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 77
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.0, least 0.0, most 0.0
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 180.0, least 180.0, most 180.0
+    her nearest to him on the whole walk, px: median 128.1, least 128.1, most 128.1
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 180.0, least 180.0, most 180.0
+
+the rule, line follower, the six once sent late: 6 walks, 6 land
+  from the top, 6 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 6}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 6 of 6 walks that have it; short on []; it stands: median 3.8, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 119.2, least 119.2, most 119.2
+    her nearest to him on the whole walk, px: median 119.2, least 119.2, most 119.2
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+
+the rule, standing reader, the six once sent late: 6 walks, 6 land
+  from the top, 6 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 6}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 6 of 6 walks that have it; short on []; it stands: median 3.8, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 137.9, least 137.9, most 137.9
+    her nearest to him on the whole walk, px: median 127.0, least 127.0, most 127.0
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+
+the rule, touch, line follower, seeds 1 to 30: 30 walks, 30 land
+  from the top, 14 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 14}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 0 of 14 walks that have it; short on [2, 4, 6, 8, 11, 13, 15, 17, 19, 20, 22, 24, 26, 28]; it stands: median 2.5, least 2.1, most 2.5
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 119.2, least 119.2, most 119.2
+    her nearest to him on the whole walk, px: median 119.2, least 119.2, most 119.2
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 16 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 16}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 15 of 16 walks that have it; short on [16]; it stands: median 4.0, least 1.6, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 16
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.0, least 0.0, most 0.0
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 124.8, least 124.8, most 124.8
+    her nearest to him on the whole walk, px: median 124.8, least 124.8, most 124.8
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 180.0, least 180.0, most 180.0
+
+the rule, touch, standing reader, seeds 1 to 30: 30 walks, 30 land
+  from the top, 14 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 14}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 0 of 14 walks that have it; short on [2, 4, 6, 8, 11, 13, 15, 17, 19, 20, 22, 24, 26, 28]; it stands: median 2.5, least 2.1, most 2.5
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 137.9, least 137.9, most 137.9
+    her nearest to him on the whole walk, px: median 127.0, least 127.0, most 127.0
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 16 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 16}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 15 of 16 walks that have it; short on [16]; it stands: median 4.0, least 1.6, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 16
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.0, least 0.0, most 0.0
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 180.0, least 180.0, most 180.0
+    her nearest to him on the whole walk, px: median 128.1, least 128.1, most 128.1
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 180.0, least 180.0, most 180.0
+
+main, line follower, seeds 1 to 150: 150 walks, 150 land
+  from the top, 73 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 73}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 71 of 71 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 0.4, least 0.4, most 0.4
+    seconds of the stand with the whole of him in view: median 0.0, least 0.0, most 0.0
+    least room between his box and the view's edge over the stand, px: median -25.2, least -25.2, most -25.2
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 144.8, least 144.8, most 144.8
+    her nearest to him on the whole walk, px: median 128.1, least 128.1, most 128.1
+    the stand begins this long after his thought goes up, s: median 0.1, least 0.1, most 0.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -163.2, least -163.2, most -163.2
+  from the bottom, 77 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 77}; goes up at second: median 6.7, least 6.7, most 6.7
+    the stall's thought stands 3.7 s or more on 76 of 77 walks that have it; short on [16]; it stands: median 4.0, least 1.6, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 0.4, least 0.4, most 0.4
+    seconds of the stand with the whole of him in view: median 1.4, least 1.4, most 1.4
+    least room between his box and the view's edge over the stand, px: median -26.8, least -26.8, most -26.8
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 114.0, least 114.0, most 114.0
+    her nearest to him on the whole walk, px: median 114.0, least 114.0, most 114.0
+    the stand begins this long after his thought goes up, s: median 0.1, least 0.1, most 0.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 205.6, least 205.6, most 205.6
+
+main, standing reader, seeds 1 to 30: 30 walks, 30 land
+  from the top, 14 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 14}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 14 of 14 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 0.4, least 0.4, most 0.4
+    seconds of the stand with the whole of him in view: median 0.0, least 0.0, most 0.0
+    least room between his box and the view's edge over the stand, px: median -25.2, least -25.2, most -25.2
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 182.6, least 182.6, most 182.6
+    her nearest to him on the whole walk, px: median 127.0, least 127.0, most 127.0
+    the stand begins this long after his thought goes up, s: median 0.1, least 0.1, most 0.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -163.2, least -163.2, most -163.2
+  from the bottom, 16 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 16}; goes up at second: median 6.7, least 6.7, most 6.7
+    the stall's thought stands 3.7 s or more on 15 of 16 walks that have it; short on [16]; it stands: median 4.0, least 1.6, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 0.4, least 0.4, most 0.4
+    seconds of the stand with the whole of him in view: median 0.0, least 0.0, most 0.0
+    least room between his box and the view's edge over the stand, px: median -25.6, least -25.6, most -25.6
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 205.8, least 205.8, most 205.8
+    her nearest to him on the whole walk, px: median 128.1, least 128.1, most 128.1
+    the stand begins this long after his thought goes up, s: median 0.1, least 0.1, most 0.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 205.6, least 205.6, most 205.6
+
+main, touch, line follower, seeds 1 to 30: 30 walks, 30 land
+  from the top, 14 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 14}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 0 of 14 walks that have it; short on [2, 4, 6, 8, 11, 13, 15, 17, 19, 20, 22, 24, 26, 28]; it stands: median 2.5, least 2.1, most 2.5
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 0.4, least 0.4, most 0.4
+    seconds of the stand with the whole of him in view: median 0.0, least 0.0, most 0.0
+    least room between his box and the view's edge over the stand, px: median -25.2, least -25.2, most -25.2
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 144.8, least 144.8, most 144.8
+    her nearest to him on the whole walk, px: median 128.1, least 128.1, most 128.1
+    the stand begins this long after his thought goes up, s: median 0.1, least 0.1, most 0.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -163.2, least -163.2, most -163.2
+  from the bottom, 16 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 16}; goes up at second: median 6.7, least 6.7, most 6.7
+    the stall's thought stands 3.7 s or more on 15 of 16 walks that have it; short on [16]; it stands: median 4.0, least 1.6, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 0.4, least 0.4, most 0.4
+    seconds of the stand with the whole of him in view: median 1.4, least 1.4, most 1.4
+    least room between his box and the view's edge over the stand, px: median -26.8, least -26.8, most -26.8
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 114.0, least 114.0, most 114.0
+    her nearest to him on the whole walk, px: median 114.0, least 114.0, most 114.0
+    the stand begins this long after his thought goes up, s: median 0.1, least 0.1, most 0.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 205.6, least 205.6, most 205.6
+
+one tile earlier (8), line follower, seeds 1 to 12: 12 walks, 12 land
+  from the top, 5 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 5}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 5 of 5 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 119.2, least 119.2, most 119.2
+    her nearest to him on the whole walk, px: median 119.2, least 119.2, most 119.2
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 7 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 7}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 7 of 7 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 7
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.0, least 0.0, most 0.0
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 124.8, least 124.8, most 124.8
+    her nearest to him on the whole walk, px: median 124.8, least 124.8, most 124.8
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 180.0, least 180.0, most 180.0
+
+one tile earlier (8), standing reader, seeds 1 to 12: 12 walks, 12 land
+  from the top, 5 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 5}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 5 of 5 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 137.9, least 137.9, most 137.9
+    her nearest to him on the whole walk, px: median 127.0, least 127.0, most 127.0
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 7 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 7}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 7 of 7 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 7
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.0, least 0.0, most 0.0
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 180.0, least 180.0, most 180.0
+    her nearest to him on the whole walk, px: median 128.1, least 128.1, most 128.1
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 180.0, least 180.0, most 180.0
+
+a mark of 9 tiles (the whole junction box), line follower, seeds 1 2 6 1108: 4 walks, 4 land
+  from the top, 3 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 3}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 3 of 3 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 119.2, least 119.2, most 119.2
+    her nearest to him on the whole walk, px: median 119.2, least 119.2, most 119.2
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 1 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 1}; goes up at second: median 5.6, least 5.6, most 5.6
+    the stall's thought stands 3.7 s or more on 0 of 1 walks that have it; short on [1]; it stands: median 3.5, least 3.5, most 3.5
+    sent this long after the seven-tile mark, s: none; no mark before the send: 1
+    created this many px past the far end of his street: median -3.0, least -3.0, most -3.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.8, least 0.8, most 0.8
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 179.2, least 179.2, most 179.2
+    her nearest to him on the whole walk, px: median 128.0, least 128.0, most 128.0
+    the stand begins this long after his thought goes up, s: median -0.8, least -0.8, most -0.8
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 179.2, least 179.2, most 179.2
+
+sent 302 px before his sidewalk's line, line follower, seeds 1 to 12: 12 walks, 12 land
+  from the top, 5 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 5}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 5 of 5 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 119.2, least 119.2, most 119.2
+    her nearest to him on the whole walk, px: median 119.2, least 119.2, most 119.2
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 7 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 7}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 7 of 7 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 7
+    created this many px past the far end of his street: median 5.0, least 5.0, most 5.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 2.4, least 2.4, most 2.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 122.4, least 122.4, most 122.4
+    her nearest to him on the whole walk, px: median 122.4, least 122.4, most 122.4
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 177.6, least 177.6, most 177.6
+
+sent 302 px before his sidewalk's line, standing reader, seeds 1 to 12: 12 walks, 12 land
+  from the top, 5 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 5}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 5 of 5 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 137.9, least 137.9, most 137.9
+    her nearest to him on the whole walk, px: median 127.0, least 127.0, most 127.0
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 7 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 7}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 7 of 7 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 7
+    created this many px past the far end of his street: median 5.0, least 5.0, most 5.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 2.4, least 2.4, most 2.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 177.6, least 177.6, most 177.6
+    her nearest to him on the whole walk, px: median 128.1, least 128.1, most 128.1
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 177.6, least 177.6, most 177.6
+
+whole in view with today's send, line follower, seeds 1 to 12: 12 walks, 12 land
+  from the top, 5 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 5}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 5 of 5 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 0.4, least 0.4, most 0.4
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 119.2, least 119.2, most 119.2
+    her nearest to him on the whole walk, px: median 119.2, least 119.2, most 119.2
+    the stand begins this long after his thought goes up, s: median 0.9, least 0.9, most 0.9
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -137.6, least -137.6, most -137.6
+  from the bottom, 7 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 7 [1, 3, 5, 7, 9, 10, 12]; the loudest: median 16.0, least 16.0, most 16.0
+    his noise on her over the decay, thought to the end of the walk: 7 [1, 3, 5, 7, 9, 10, 12]; the loudest: median 16.0, least 16.0, most 16.0
+    his thought's case: {'cross': 7}; goes up at second: median 6.7, least 6.7, most 6.7
+    the stall's thought stands 3.7 s or more on 7 of 7 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 0.8, least 0.8, most 0.8
+    least room between his box and the view's edge over the stand, px: median 14.0, least 14.0, most 14.0
+    seconds he stands: median 0.8, least 0.8, most 0.8
+    her nearest to him while he stands, px: median 104.0, least 104.0, most 104.0
+    her nearest to him on the whole walk, px: median 91.6, least 91.6, most 91.6
+    the stand begins this long after his thought goes up, s: median 0.7, least 0.7, most 0.7
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 168.0, least 168.0, most 168.0
+
+the rule with 4 px inside the edge, line follower, seeds 1 to 12: 12 walks, 12 land
+  from the top, 5 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 5}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 5 of 5 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 6.8, least 6.8, most 6.8
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 112.8, least 112.8, most 112.8
+    her nearest to him on the whole walk, px: median 112.8, least 112.8, most 112.8
+    the stand begins this long after his thought goes up, s: median 1.1, least 1.1, most 1.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -131.2, least -131.2, most -131.2
+  from the bottom, 7 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 7}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 7 of 7 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 7
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 12.9, least 12.9, most 12.9
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 118.4, least 118.4, most 118.4
+    her nearest to him on the whole walk, px: median 118.4, least 118.4, most 118.4
+    the stand begins this long after his thought goes up, s: median 1.1, least 1.1, most 1.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 155.2, least 155.2, most 155.2
+
+the rule with 8 px inside the edge, line follower, seeds 1 to 12: 12 walks, 12 land
+  from the top, 5 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 2.0, least 2.0, most 2.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 2.0, least 2.0, most 2.0
+    his thought's case: {'cross': 5}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 5 of 5 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 10.0, least 10.0, most 10.0
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 109.6, least 109.6, most 109.6
+    her nearest to him on the whole walk, px: median 109.6, least 109.6, most 109.6
+    the stand begins this long after his thought goes up, s: median 1.2, least 1.2, most 1.2
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median -128.0, least -128.0, most -128.0
+  from the bottom, 7 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 7}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 7 of 7 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 7
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 12.9, least 12.9, most 12.9
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 118.4, least 118.4, most 118.4
+    her nearest to him on the whole walk, px: median 118.4, least 118.4, most 118.4
+    the stand begins this long after his thought goes up, s: median 1.1, least 1.1, most 1.1
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 155.2, least 155.2, most 155.2
+
+the rule with 16 px inside the edge, line follower, seeds 1 to 12: 12 walks, 12 land
+  from the top, 5 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 5 [2, 4, 6, 8, 11]; the loudest: median 12.7, least 12.7, most 12.7
+    his noise on her over the decay, thought to the end of the walk: 5 [2, 4, 6, 8, 11]; the loudest: median 12.7, least 12.7, most 12.7
+    his thought's case: {'cross': 5}; goes up at second: median 5.3, least 5.3, most 5.3
+    the stall's thought stands 3.7 s or more on 5 of 5 walks that have it; short on []; it stands: median 4.0, least 3.7, most 4.0
+    sent this long after the seven-tile mark, s: median 0.0, least 0.0, most 0.0; no mark before the send: 0
+    created this many px past the far end of his street: median -67.0, least -67.0, most -67.0
+    walks with no stand found: 5 [2, 4, 6, 8, 11]
+  from the bottom, 7 walks:
+    never landed: 0 []
+    his noise on her over the decay, thought to landing: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his noise on her over the decay, thought to the end of the walk: 0 []; the loudest: median 0.0, least 0.0, most 0.0
+    his thought's case: {'cross': 7}; goes up at second: median 6.3, least 6.3, most 6.3
+    the stall's thought stands 3.7 s or more on 7 of 7 walks that have it; short on []; it stands: median 4.0, least 4.0, most 4.0
+    sent this long after the seven-tile mark, s: none; no mark before the send: 7
+    created this many px past the far end of his street: median 1.0, least 1.0, most 1.0
+    walks with no stand found: 0 []
+    share of his box in view when the stand begins: median 1.0, least 1.0, most 1.0
+    seconds of the stand with the whole of him in view: median 2.5, least 2.5, most 2.5
+    least room between his box and the view's edge over the stand, px: median 16.1, least 16.1, most 16.1
+    seconds he stands: median 2.5, least 2.5, most 2.5
+    her nearest to him while he stands, px: median 115.2, least 115.2, most 115.2
+    her nearest to him on the whole walk, px: median 115.2, least 115.2, most 115.2
+    the stand begins this long after his thought goes up, s: median 1.2, least 1.2, most 1.2
+    his feet this far from her street's line when the stand begins (down the screen positive), px: median 142.8, least 142.8, most 142.8
+
+The stall's thought, seed by seed, the rule against main (seconds it stands):
+  line follower, seeds 1 to 150: 150 seeds in both; differs on 0 []; under 3.7 s: the rule 1, main 1
+  touch, line follower, seeds 1 to 30: 30 seeds in both; differs on 0 []; under 3.7 s: the rule 15, main 15
+  standing reader, seeds 1 to 30: 30 seeds in both; differs on 0 []; under 3.7 s: the rule 1, main 1
