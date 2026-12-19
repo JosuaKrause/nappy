@@ -179,11 +179,13 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 
 Made at 32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, with Blender 5.2.5 LTS, with no window. The streets and
 the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f. The ground is
-taken from a pull request that is not merged yet, 2410 at a09b67948439167e75b9d21fbd4bdd4375fd849f; once its folder is on main, the `git archive`
-line is not needed. From the root of the repository, `DIR` a folder outside it:
+that of pull request 2410 at a09b67948439167e75b9d21fbd4bdd4375fd849f, an earlier state than main has: its streets are narrower, and these sheets
+lay them by its script. **The `git archive` line must not be run in a checkout that is in use**, since it writes over the ground's folder there; so all
+of it is made in a worktree of its own. From the root of the repository, `DIR` a folder outside it:
 
 ```bash
 here=docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19
+git worktree add --detach DIR/made && cd DIR/made  # git worktree remove --force DIR/made, when done
 git fetch origin refs/pull/2410/head
 git archive a09b67948439167e75b9d21fbd4bdd4375fd849f docs/evidence/sandy-penguin-the-ground-2026-12-19 | tar -x
 tools/svg-preview.sh --scale 1 --out DIR art/props/{tree_a,tree_b,tree_pit,signal_head,signal_head_back,signal_head_side}.svg \

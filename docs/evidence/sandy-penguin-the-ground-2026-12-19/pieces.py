@@ -801,7 +801,7 @@ for name, how in {
     "c": (73, 32, 64, 46, "454247"),
 }.items():
     PIECES[f"patch_{name}"] = (patch(*how), how[1:3])
-for name, how in {"a": (75, 64), "b": (76, 64), "c": (77, 32)}.items():
+for name, how in {"a": (75, 64), "b": (76, 64)}.items():
     PIECES[f"seam_{name}"] = (seam(*how), (TILE, how[1]))
 for k, letter in enumerate("abcdef"):
     PIECES[f"hairline_{letter}"] = (cracked(0, k), (TILE, TILE))

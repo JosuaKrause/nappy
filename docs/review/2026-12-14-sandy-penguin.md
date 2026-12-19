@@ -8,7 +8,7 @@ You said yes to the new city scale and the detailed shops, and you chose how wid
 
 ![One screen with her on the lower sidewalk, the fronts over the street out of view](../evidence/sandy-penguin-the-ground-2026-12-19/screen-lower.png)
 
-The same street with her on the upper sidewalk. The van fills it, so she has to turn back or cross:
+The same street with her on the upper sidewalk. The van ahead fills it, so she has to cross, turn back or take the alley beside her:
 
 ![One screen with her on the upper sidewalk, a parked van ahead of her](../evidence/sandy-penguin-the-ground-2026-12-19/screen-upper.png)
 

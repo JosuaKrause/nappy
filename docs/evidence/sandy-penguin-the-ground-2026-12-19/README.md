@@ -1,7 +1,7 @@
 # The bigger city's ground, modelled in full
 
 Pictures for step M2, "the ground", of the plan `docs/todo/2026-12-14-sandy-penguin/plan.md`, at the street sizes the player chose
-(inbox #2419 and #2426): the sidewalks, the curbs, the roads with their lines and crossings, the alleys, the squares and a park's paths.
+(inbox #2425 and #2427 in speckled-marmot, and "the cross looks good now", inbox #2434 in bouncy-llama): the sidewalks, the curbs, the roads with their lines and crossings, the alleys, the squares and a park's paths.
 
 **The sizes, in pixels of the game.** A street running up the screen has sidewalks of 80 and a road of 128; a street running across has
 sidewalks of 72 and a road of 96. A block between streets is 320 by 320. Today every sidewalk and every road is 64, and a block is 256.
@@ -53,7 +53,7 @@ mountain, scree). No other step of the plan has them. The pit of earth round a s
 |---|---|
 | `four-blocks.webp` | Four blocks round a crossing, as large as on the screen: houses, a park, the delivery van parked on a street each way, the mail truck, a taxi and cars, trees, lamps, a mailbox, a hydrant, and her |
 | `screen-lower.png` | Exactly what the screen shows (640 by 360 pixels of the game, twice as large) while she walks to the right on the lower sidewalk. The view is 46 pixels ahead of her. The outer 24 of the upper sidewalk's 72 are off the top, with every front over it |
-| `screen-upper.png` | The same street with her on the upper sidewalk. The van stands in her way |
+| `screen-upper.png` | The same street with her on the upper sidewalk. The van ahead leaves no way past it; the alley beside her is a way round |
 | `crossing.png`, `crossing-main-road.png` | Two streets crossing, one whole screen, and the main road with its lights; today's under each |
 | `sidewalks.png` | Corners, curbs and the yellow curbs of her route, three times as large as in the game; on the screen it is twice |
 | `roads.png` | Both widths of road, and the main road |
@@ -129,9 +129,14 @@ Each of them is darker than its ground in the mean, on all three grounds. Today 
 - **Vehicles in the pictures.** A parked one faces the way the lane beside it drives. On a street running up it is in the middle of the
   sidewalk, the van with 12 pixels free on either side and the mail truck with 13; on a street running across 27 are free behind it and 10
   before it. She needs 28, so nobody passes. `town.py` stops if one leaves more, or if a car is out of the middle of its half.
+- **What stands on the sidewalk keeps off the ways in.** No parked vehicle, tree, lamp, bin, mailbox or hydrant stands before a door, an alley
+  or a way into the park; `town.py` stops if one does. Street trees stand at the curb.
 - A mark of one tile (a crack, a cover, a plate) lies on the middle of its tile, as large as it is, where the tile is deeper than 32.
-- Cracks on the curb's tile too, which end under the stone (today a tile with a curb is never cracked), each crack off the middle of its
-  tile.
+- **Which tiles crack.** The tile with the curb does, and the crack ends under the stone; today a sidewalk's tile with a curb on it never
+  cracks. The four tiles of a corner never do, since the lowered curbs fill them; today they crack like any sidewalk. On a road the
+  tile with the line stays whole, as today, so the road of a street running up cracks in its two outer tiles, but for the first and the last
+  of a block, and that of a street running across, which has the line between its two tiles, does not crack at all. Today no road cracks
+  but in the middle of a junction, which cracks here too. Each crack lies off the middle of its tile.
 
 ## What putting it into the game needs
 
@@ -146,10 +151,12 @@ Each of them is darker than its ground in the mean, on all three grounds. Today 
 - The yellow goes on a strip of its own along the curb, 3 pixels on the side of the road; the game tints the whole curbstone layer today.
 - The doorstep is one picture of two by two tiles; today it is one tile four times.
 - A mark of one tile keeps its size on a deeper tile and is not stretched.
+- `GroundTiles._cracked()` has to know the tiles that stay whole here: a corner's four, and on a road the tiles with the line or beside it.
+  It also has to let the curb's tile crack. Under "Choices nobody asked for" is which do.
 
 ## How it is made
 
-From the commit 9fa7292381dac34051e818c0588adc87fb01245d of `main`, with Blender 5.2.5 and no add-on. In this folder:
+From the commit a1ae1a77f34f730d997a63dcf8144785cd93f93a of `main`, with Blender 5.2.5 and no add-on. In this folder:
 
 ```sh
 blender --background --factory-startup --threads 8 --python-exit-code 1 --python make.py -- --out renders [--card]

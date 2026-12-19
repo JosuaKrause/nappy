@@ -38,6 +38,7 @@ GREEN, BROWN, GREY, COAT = police.GREEN, police.BROWN, police.GREY, sheet.places
 COATS = ("6b7a8c", "7a6a52", "6f5560", "57695a", "8a7a63")
 AMBER, OUTLINE = "#e8b64a", "#221f28"  # `Palette.MARK_COSTLY`, `OUTLINE`
 HER_ROOM, BEHIND = 28, 27  # what she needs to pass, and what is free behind a vehicle parked on a street across
+DOORS = {"door": (16, 48), "shop": (7, 39)}  # where a house's door and a shop's is, from the west end of its bay
 TAXI = "e3a21c"  # `Palette.TAXI_PAINT`
 
 
@@ -146,9 +147,30 @@ class View:
         self.ground, self.corner, self.size, self.things = ground, corner, size, things
         self.scene = first.larger(ground.laid((*corner, corner[0] + size[0], corner[1] + size[1])), ZOOM)
         self.street, self.mask = base.Street(self.scene, None), Image.new("L", self.scene.size)
+        self.ways = []  # the sidewalk before every door, alley and way into a park, each as (x0, y0, x1, y1)
 
     def at(self, x, y):
         return x - self.corner[0], y - self.corner[1]
+
+    def opens(self, block, lot):
+        """Keeps the sidewalk free where a lot that one walks on, as `lay.py` has them, meets the edge of its block."""
+        (x, y), (_floor, column, row, wide, high) = self.ground.corner(*block), lot
+        x0, y0, x1, y1 = (v * TILE for v in (column, row, column + wide, row + high))
+        side, front, whole = self.ground.UP.walk, self.ground.ACROSS.walk, lay.BLOCK * TILE
+        for meets, way in (
+            (row == 0, (x0, -front, x1, 0)),
+            (y1 == whole, (x0, whole, x1, whole + front)),
+            (column == 0, (-side, y0, 0, y1)),
+            (x1 == whole, (whole, y0, whole + side, y1)),
+        ):
+            if meets:
+                self.ways.append((x + way[0], y + way[1], x + way[2], y + way[3]))
+
+    def clear(self, what, x0, y0, x1, y1):
+        """Stops when something stands before a way in."""
+        for way in self.ways:
+            if x0 < way[2] and way[0] < x1 and y0 < way[3] and way[1] < y1:
+                raise SystemExit(f"{what} at {x0:.0f} to {x1:.0f}, {y0:.0f} to {y1:.0f} stands before the way in {way}")
 
     def darken(self, mask):
         self.mask = ImageChops.lighter(self.mask, mask)
@@ -183,6 +205,11 @@ class View:
         for house, x, back, deep, things in houses:
             roof = roofs.Roof(parts.roofs, house.wide, deep - back - house.high, fronts.WALLS[house.color], things)
             row.append((house, self.at(x, 0)[0] / BAY, back, roof, None))
+            for name, bay, floor, _lower in house.over:
+                ends = DOORS.get(name.split("_")[0])
+                if ends and floor == 0 and not back:  # a house that stands back has its doorstep's lot
+                    west = x + bay * BAY
+                    self.ways.append((west + ends[0], line, west + ends[1], line + self.ground.ACROSS.walk))
         made = Row(row, self.at(0, line)[1], ZOOM)
         self.darken(made.on_the_street(self.scene.size))
         self.street.things.append((self.at(0, line - houses[0][2])[1], made.lay))
@@ -210,6 +237,9 @@ class View:
     def put(self, name, x, y, before=0.0):
         """A thing of the streets or parks. `before` moves its place in the order alone."""
         one, (a, b) = self.things.table[name], self.at(x, y)
+        wide, high = self.things.picture(name).size
+        tree = name.startswith("street_") and "lamp" not in name  # whose crown hides what is behind it
+        self.clear(name, *((x - wide / 2, y - high, x + wide / 2, y) if tree else (x - 6, y - 4, x + 6, y)))
         here = Image.new("L", self.mask.size)
         pen = ImageDraw.Draw(here)
         for loops, value in ((one["shadow"]["outlines"], 255), (one["shadow"]["gaps"], 0)):
@@ -265,7 +295,7 @@ class View:
     def parks(self, name, way, across, along):
         """Parks one on the sidewalk beside the lane that goes its way: in the middle of the sidewalk of a street running
         up, and on one running across so that `BEHIND` is free behind it and the rest in front. `across` is any place
-        across the street it is in. Stops when she could pass it or it stands in the road."""
+        across the street it is in. Stops when she could pass it, when it stands in the road or before a way in."""
         one, (band, begins, upright) = VEHICLES[name], self.bands(way, across)
         low = begins + (0 if way in ("south", "west") else band.walk + band.wide)
         wide = WIDE[name] * (1.0 if upright else base.DOWN)
@@ -274,7 +304,10 @@ class View:
         print(f"{name} parked heading {way}: {free[0]:.1f} and {free[1]:.1f} free of {band.walk}")
         if min(free) < 0 or max(free) >= HER_ROOM:
             raise SystemExit("it stands in the road, or she could pass")
-        near = low + before + wide
+        near, (x0, y0, x1, y1) = low + before + wide, one.picture(way).getbbox()
+        foot, long = along + one.near(way) if upright else near, x1 - x0
+        top = foot - (y1 - y0) if upright else near - wide
+        self.clear(name, (near - wide) if upright else along - long / 2, top, near if upright else along + long / 2, foot)
         self.vehicle(one, (near - wide / 2, along) if upright else (along, near - one.near(way)), way)
 
     def drives(self, name, way, across, along, paint=None):
@@ -305,8 +338,9 @@ class View:
 WEST, EAST, NORTH, SOUTH = -320, 288, -320, 240  # where the blocks round the first junction begin
 FOOT = SOUTH + 320
 HERS = {(0, -1): [("doorstep", 4, 8, 2, 2)]}
-ALLEYS = {(-1, -1): [("alley", 4, 0, 2, 10)], (-1, 0): [("alley", 4, 4, 6, 2)]}
+ALLEYS = {(-1, -1): [("alley", 2, 0, 2, 10)], (-1, 0): [("alley", 4, 4, 6, 2)]}
 PARK = {(0, 0): [("grass", 0, 0, 10, 10)]}
+PATHS = (0, 0), (("path", 4, 0, 2, 10), ("path", 0, 4, 10, 2))  # the park's ways in, from one gatepost to the other
 
 
 class Town:
@@ -329,18 +363,20 @@ class Town:
 
     def build(self, view):
         parts, House = self.parts, fronts.House
+        for block, lots in (*HERS.items(), *ALLEYS.items(), PATHS):
+            for lot in lots:
+                view.opens(block, lot)
         view.shade(
-            (WEST, NORTH, -192, 0), (-128, NORTH, 0, 0),
+            (WEST, NORTH, -256, 0), (-192, NORTH, 0, 0),
             (EAST, NORTH, 608, -64), (EAST, -64, 416, 0), (480, -64, 608, 0),
             (WEST, SOUTH, -192, FOOT), (-192, SOUTH, 0, 368), (-192, 432, 0, FOOT),
         )  # fmt: skip
-        bread = House(parts.fronts, 2, 2, "straw").row("shop_bread -").row("lit_lamp dark_plant", 1)
-        tall = House(parts.fronts, 2, 3, "umber").row("door_green lit_kitchen").row("dark_cat dark_drawn", 1)
-        tall.row("dark_plant lit_books", 2)
+        narrow = House(parts.fronts, 1, 3, "umber").row("door_green").row("dark_cat", 1).row("lit_books", 2)
+        bread = House(parts.fronts, 3, 2, "straw").row("shop_bread - lit_kitchen").row("lit_lamp dark_plant dark_drawn", 1)
         view.houses(
             parts, 0,
-            (bread, WEST, 0, 320, [("water_tower", 74, 140)]),
-            (tall, -128, 0, 320, [("chimney", 30, 50), ("stair_house", 84, 108)]),
+            (narrow, WEST, 0, 320, [("chimney_small", 32, 48)]),
+            (bread, -192, 0, 320, [("water_tower", 66, 140), ("stair_house", 138, 108)]),
         )  # fmt: skip
         hers = House(parts.fronts, 5, 3, "clay").row("lit_lamp dark_plant her_door_shut dark_drawn dark_flowers")
         hers.row("dark_plant lit_kitchen dark_drawn dark_flowers lit_lamp", 1)
@@ -361,24 +397,23 @@ class Town:
     def furnish(self, view):
         """What stands on the sidewalks. Its places are picked by hand; no rule of the city has them yet."""
         north, south, east, west = 57, 184, 224, 64  # the sidewalks' tiles by the road
-        view.tree("street_linden", -298, north).tree("street_acacia", 560, north)
-        view.tree("street_birch", -150, south).tree("street_linden", 420, south)
-        view.tree("street_acacia", east, -226).tree("street_birch", west, 440)
-        view.put("street_lamp_south", -201, 64).put("street_lamp_north", -62, 177).put("street_lamp_north", 560, 177)
-        view.put("street_lamp_west", 217, -90).put("street_lamp_east", 71, 364)
+        view.tree("street_acacia", 560, north).tree("street_birch", -150, south).tree("street_linden", 362, south)
+        view.tree("street_acacia", east, -226).tree("street_birch", west, 352)
+        view.put("street_lamp_south", -264, 64).put("street_lamp_north", -62, 177).put("street_lamp_north", 560, 177)
+        view.put("street_lamp_west", 217, -90).put("street_lamp_east", 71, 486)
         line = curbside.Bench.at_curb
         bench = type("Table", (), {"parts": self.parts.things})
         view.put("mailbox_south", 312, line(bench, "mailbox_south", 168, "north"))
-        x, y = 468, line(bench, "post", 72, "south") - curbside.NEARER * curbside.DOWN
+        x, y = 510, line(bench, "post", 72, "south") - curbside.NEARER * curbside.DOWN
         view.put("hydrant_south", x, y)
         for side in (-curbside.POSTS, curbside.POSTS):
             view.put("post", x + side, y + curbside.NEARER * curbside.DOWN)
         view.put("bin", 66, 268).put("bin", 222, -56)
         # The streets round the four blocks.
-        view.tree("street_birch", -190, NORTH - 15).tree("street_linden", 500, NORTH - 15)
-        view.tree("street_linden", -60, FOOT + 57).tree("street_acacia", 380, FOOT + 57)
+        view.tree("street_birch", -130, NORTH - 56).tree("street_linden", 500, NORTH - 56)
+        view.tree("street_linden", -104, FOOT + 57).tree("street_acacia", 372, FOOT + 57)
         view.tree("street_acacia", WEST - 64, -170).tree("street_linden", WEST - 64, 400)
-        view.tree("street_linden", 672, -230).tree("street_birch", 672, 380)
+        view.tree("street_linden", 672, -230).tree("street_birch", 672, 518)
         view.put("street_lamp_south", -230, FOOT + 64).put("street_lamp_north", 330, NORTH - 63)
         view.put("street_lamp_west", WEST - 71, -34).put("street_lamp_east", 679, -110)
         if self.main:
@@ -401,8 +436,8 @@ class Town:
 
     def fill(self, view):
         """The vehicles and the people."""
-        view.parks("van", "west", 0, -112)
-        view.parks("van", "north", 0, 452)
+        view.parks("van", "west", 0, -48)
+        view.parks("van", "north", 0, 510)
         view.parks("mail_truck", "south", 0, -190)
         view.drives("taxi", "east", 0, -200)
         view.drives("car", "west", 0, 420, BROWN)
@@ -410,12 +445,13 @@ class Town:
         view.drives("car", "south", 0, -84, GREEN)
         view.drives("car", "north", -600, 330, BROWN)
         view.drives("car", "south", 610, -90, GREY)
-        view.drives("car", "west", 570, -136, GREEN)
+        view.drives("car", "west", 570, 470, GREEN)
+        # The main road has the green light, so nobody crosses it.
         for x, y, way, frame, coat in (
-            (150, 34, "east", 1, 1), (-36, 210, "west", 5, 2), (34, 300, "south", 2, 3), (256, -170, "north", 1, 0),
+            (56 if self.main else 150, 34, "east", 1, 1), (-36, 210, "west", 5, 2), (34, 300, "south", 2, 3), (256, -170, "north", 1, 0),
             (470, 212, "east", 3, 4), (-90, 412, "east", 1, 0), (-352, -60, "north", 2, 1), (-352, 300, "south", 5, 4),
             (430, -356, "west", 3, 2), (-40, -350, "east", 1, 3), (-170, 600, "west", 5, 1), (300, 604, "east", 3, 0),
-            (648, -20, "north", 4, 3), (650, 270, "south", 1, 2), (-160, -150, "south", 2, 0),
+            (648, -20, "north", 4, 3), (650, 270, "south", 1, 2), (-224, -150, "south", 2, 0),
             (EAST + 62, SOUTH + 180, "east", 5, 1), (EAST + 164, SOUTH + 296, "north", 2, 2),
         ):  # fmt: skip
             view.walks(x, y, way, frame, COATS[coat])
