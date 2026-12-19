@@ -81,17 +81,19 @@ def graphics_card():
         device.use = device.type == "CUDA"
     if not any(device.use for device in cycles.devices):
         raise SystemExit("no graphics card that CUDA can use")
-    Rendered.DEVICE = "GPU"
+    bpy.context.scene.cycles.device = "GPU"
 
 
 class Rendered(Renders):
-    """The renders of a scene, with no time spent on the light of lamps where there is no lamp."""
+    """The renders of a scene, with no time spent on the light of lamps where there is no lamp. Each begins with the
+    settings Blender comes with, so the `CARD` is asked for anew."""
 
-    DEVICE = "CPU"
+    CARD = False
 
     def __init__(self, *how):
         super().__init__(*how)
-        bpy.context.scene.cycles.device = self.DEVICE
+        if self.CARD:
+            graphics_card()
 
     def light(self, name, samples):
         if name == "lamps" and not self.scene.lamps:

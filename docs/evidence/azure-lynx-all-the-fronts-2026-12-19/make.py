@@ -147,8 +147,7 @@ def main():
     parser.add_argument("--today", type=Path, help="the game's drawings, four points to a pixel, for the posters")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     options = parser.parse_args(argv)
-    if options.card:
-        kit.graphics_card()
+    kit.Rendered.CARD = options.card
     if options.today:
         PARTS.update(posters(options.today))
     unknown = set(options.only or ()) - {"bricks", *PARTS}

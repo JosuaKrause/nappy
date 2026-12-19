@@ -153,7 +153,7 @@
   ],
   "over": 0
  },
- "door_red": {
+ "door_black": {
   "foot": [
    0,
    84
@@ -354,28 +354,28 @@
    -8,
    28
   ],
-  "over": 64
+  "over": 128
  },
  "escape_b": {
   "foot": [
    -8,
    28
   ],
-  "over": 64
+  "over": 128
  },
  "escape_landing_a": {
   "foot": [
    -8,
    96
   ],
-  "over": 64
+  "over": 128
  },
  "escape_landing_b": {
   "foot": [
    -8,
    96
   ],
-  "over": 64
+  "over": 128
  },
  "plinth": {
   "foot": [

@@ -158,7 +158,7 @@ def shut(parts, out):
 
 
 DOORS = {
-    "green": "House door", "red": "House door", "blue": "House door", "steel": "Workshop", "burnt": "Burnt",
+    "green": "House door", "black": "House door", "blue": "House door", "steel": "Workshop", "burnt": "Burnt",
 }  # fmt: skip
 HER_DOOR = {"shut": "Her door", "open": "Open", "sealed": "Sealed", "sealed_open": "Sealed, open"}
 WINDOWS = [
@@ -343,7 +343,7 @@ def ordinary(parts):
 def later(parts):
     """A street once the regime has it: shops shut and boarded up, a public house, a burnt one, posters."""
     west = House(parts, 5, 3, "dust")
-    west.row("shop_pharmacy_shut - dark_bars door_red dark_drawn").row(
+    west.row("shop_pharmacy_shut - dark_bars door_black dark_drawn").row(
         "dark_shutters dark_shutters sealed lit_shutters dark_shutters", 1
     )
     west.row("dark_drawn lit_blind dark_shutters dark_drawn dark_shutters", 2)
@@ -383,7 +383,7 @@ def piece(house, times=ZOOM, walk=14):
 def escape(parts):
     """Two bays of a house with its fire escape."""
     house = House(parts, 2, 4, "clay", pipes=False)
-    house.row("door_red dark_bars").row("dark_plant lit_lamp", 1).row("lit_books dark_drawn", 2).row(
+    house.row("door_black dark_bars").row("dark_plant lit_lamp", 1).row("lit_books dark_drawn", 2).row(
         "dark_cat lit_kitchen", 3
     )
     for floor, name in ((1, "escape_landing_a"), (2, "escape_b"), (3, "escape_a")):

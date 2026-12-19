@@ -35,10 +35,10 @@ from shut import CHAR, CHAR_DARK, CHAR_LIGHT, RAW, flames_left, shards
 
 DOORS = {
     "green": GREEN_DOOR,
-    "red": DoorLook("7a3f35", "63312a", "46586b"),
+    "black": DoorLook("45424b", "35323a", "8c4a40"),
     "blue": DoorLook("46586b", "394859", "7d6a3f"),
 }
-HERS = DoorLook("74402f", "5c3226", "6d5a3c")  # the brown red of her door today
+HERS = DoorLook("74402f", "5c3226", "6d5a3c")  # the brown red of her door today, and of no other
 PAPER, PRINT, STAMP = "e9e2cf", "3a3640", "b23a35"  # the notices of the posters
 
 

@@ -21,7 +21,7 @@ one tile). Sizes are width by height in pixels.
 | Shop, shut: a shutter with a scrawl | 64 by 36 | the same, and the door has a shutter too | `shop_<kind>_shut` |
 | Shop, boarded up | none: a boarded up block has shut shops and shut window shutters | the same | `shop_<kind>_boarded` |
 | Shop, burnt | 64 by 36, one picture for all | the same, and soot up the wall | `shop_burnt` |
-| House door | 32 by 36, one color | an opening 32 by 54 in a bay of its own, its leaves 48 high | `door_green`, `door_red`, `door_blue` |
+| House door | 32 by 36, one color | an opening 32 by 54 in a bay of its own, its leaves 48 high | `door_green`, `door_black`, `door_blue` |
 | Workshop door | 32 by 36 | the same opening | `door_steel` |
 | House door, burnt | 32 by 36 | the same | `door_burnt` |
 | Her own door: shut, open, sealed after the raid, sealed and open | 26 by 34 | the same opening | `her_door_shut`, `_open`, `_sealed`, `_sealed_open` |
@@ -85,7 +85,7 @@ flames.
 | `windows.png`, `windows-large.png` | The windows, upper floors, ground floors, tall ones, burnt ones and the neighbor's |
 | `escape-portico-yards.png`, `escape-portico-yards-large.png` | A fire escape on its house, the portico, her two front yards |
 
-- **House doors:** the first one's model in three colors. **The workshop's:** a steel leaf with a bar to push and a small pane with wire in
+- **House doors:** the first one's model in three colors, none of them the brown red of hers. **The workshop's:** a steel leaf with a bar to push and a small pane with wire in
   it, behind which are racks of crates; its sill is striped yellow and black, as today. **Burnt:** one leaf gone, three planks across.
 - **Her door:** one sees the same hall through its glass as when it stands open. Sealed, it has the notice on one leaf and two strips of
   paper from the other leaf to the frame; open again, the strips are cut.
@@ -136,7 +136,9 @@ blender --background --factory-startup --threads 8 --python-exit-code 1 --python
 uv run python $here/sheets.py --today /tmp/today
 ```
 
-`make.py --only NAME ...` renders some parts alone. The shops were rendered with `--samples 96`, the rest with `--samples 24`.
+`make.py --only NAME ...` renders some parts alone. The shops were rendered on the
+processor with `--samples 96`; the rest with 24, on the processor (the doors but the black one, and the windows) or with `--card` on an
+NVIDIA card through CUDA. Three parts rendered both ways differ by 1 in 255 at most at the game's size.
 
 - `make.py` is the list of the parts and how each is cut out of its wall; `kit.py` has the wall, the cutting and the shapes the fronts share.
 - `shops.py` has the kinds of shop, `shut.py` their shutters, boards and fire, `houses.py` the doors, windows and the rest of a house.
