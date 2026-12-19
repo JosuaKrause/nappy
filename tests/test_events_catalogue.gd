@@ -288,18 +288,6 @@ static func _sidewalk_spread_clearance() -> float:
 static func _carriageway_spread_clearance() -> float:
 	return (Lattices.game().sidewalk() + 0.5) * Tuning.TILE_SIZE
 
-## A row that spans the street stands on the kerb beside its carriageway lane
-## (`EventDef.stands_at_its_kerb()`), so its band has one sidewalk's width to the frontage on its
-## own side and the road's to the far kerb, the same 64px each way: the widest it may be and leave
-## the far sidewalk whole.
-static func _kerb_spread_clearance() -> int:
-	return Lattices.game().sidewalk() * Tuning.TILE_SIZE
-
-## A row that stands on the middle of its street (`EventDef.stands_mid_street()`) has the whole
-## half street either way: the widest it may be, and it then closes the street.
-static func _middle_spread_clearance() -> float:
-	return Lattices.game().widest_street_px() * 0.5
-
 
 ## **A protest has to stay `FRICTION`, and its intensity sits close enough to the line that this
 ## is the check rather than a formality.** *(2026-09-20: "also protesters have very little
@@ -634,15 +622,16 @@ func _test_a_spread_body_fits_the_ground_it_stands_on(t: TestRunner) -> void:
 	for def in CatalogueRows.every():
 		if not _SPREAD_LOOKS.has(def.picture()) or def.ground_kinds().is_empty():
 			continue
+		# A body that takes its length from its street is as long as the street says, from the kerb it
+		# stands on; `_test_a_roadblock_covers_its_own_sidewalk_and_the_road()` and
+		# `_test_a_closing_roadblock_covers_all_of_its_street()` hold what that length leaves open.
+		if def.body().spans_a_street():
+			continue
 		var half := maxf(11.0, def.obstructs_within())
 		for tile_type in def.ground_kinds():
 			var clearance := INF
 			if tile_type == GameEnums.TileType.SIDEWALK:
 				clearance = _sidewalk_spread_clearance()
-			elif def.stands_mid_street() and tile_type == GameEnums.TileType.ROAD:
-				clearance = _middle_spread_clearance()
-			elif def.stands_at_its_kerb() and tile_type == GameEnums.TileType.ROAD:
-				clearance = _kerb_spread_clearance()
 			elif tile_type == GameEnums.TileType.ROAD or tile_type == GameEnums.TileType.CROSSING:
 				clearance = _carriageway_spread_clearance()
 			if clearance == INF:
@@ -651,7 +640,7 @@ func _test_a_spread_body_fits_the_ground_it_stands_on(t: TestRunner) -> void:
 			t.check(half <= clearance,
 					"'%s' draws %.0fpx wide, which fits the %.0fpx that a %d-type tile clears"
 					% [def.id(), half * 2.0, clearance * 2.0, tile_type])
-	t.check(checked >= 6, "and the rule covers the catalogue's spread rows (%d checks)" % checked)
+	t.check(checked >= 5, "and the rule covers the catalogue's spread rows (%d checks)" % checked)
 
 ## **The kerb exception must not silently regress.** `delivery_van` and `ice_cream_van` are
 ## `pavement_side == AT_THE_KERB` on purpose — `EventCatalogue`'s own docstring is "a parked van
@@ -683,92 +672,111 @@ func _test_a_kerbed_body_still_pins_the_frontage(t: TestRunner) -> void:
 
 ## **A roadblock covers its own sidewalk and the road, and leaves the far sidewalk whole** ("okay
 ## let's use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road",
-## inbox #1465 in spry-plover). On a hand-drawn street of each axis, a roadblock put on either
-## carriageway lane is solid from the frontage on its own side to the far kerb and nowhere past it,
+## inbox #1465 in spry-plover). On a hand-drawn street of each axis, on the game's lattice and on one whose
+## streets are seven tiles wide up the screen and six across it, a roadblock put on either
+## carriageway lane (the row the plan holds for that street) leaves no strip of 28px between the
+## frontage on its own side and the far kerb that she could pass, and leaves the far sidewalk whole,
 ## read along the band's own line through where its body stands (`BodyStance.center()`) and
 ## the shape the row collides as. The map is real because the guarantee is the row's width and
-## where the map stands it together: neither alone says where the band ends.
+## where the map stands it together: neither alone says where the band ends. On a road wider than a
+## sidewalk the band, standing on the kerb, leaves a strip of the road short of the far kerb narrower
+## than she is.
 func _test_a_roadblock_covers_its_own_sidewalk_and_the_road(t: TestRunner) -> void:
-	var row := Shipped.rows().by_id("roadblock")
-	var shape := row.ground_shape()
-	var map := CityMap.new(Lattices.game())
-	var off_the_corridor := Lattices.game().widest_street() + 3
-	var sidewalk := float(Lattices.game().sidewalk() * Tuning.TILE_SIZE)
-	for across_x: bool in [true, false]:
-		# A street whose width lies along x runs up the screen.
-		var section := Lattices.game().streets(across_x)
-		var street := section.width_px()
-		for offset: int in section.width():
-			var tile := Vector2i(offset, off_the_corridor) if across_x \
-					else Vector2i(off_the_corridor, offset)
-			map.set_tile(tile, GameEnums.TileType.ROAD if section.is_road(offset)
-					else GameEnums.TileType.SIDEWALK)
-		var across := Vector2.RIGHT if across_x else Vector2.DOWN
-		for lane: int in [Lattices.game().sidewalk(), section.width() - Lattices.game().sidewalk() - 1]:
-			var tile := Vector2i(lane, off_the_corridor) if across_x \
-					else Vector2i(off_the_corridor, lane)
-			var placed := map.tile_to_world(tile)
-			var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
-			var stands := stance.center()
-			var axis := stance.pieces()[0].axis()
-			var own_low := lane * 2 < section.width()
-			var own_edge := 0.0 if own_low else street
-			var far_kerb := street - sidewalk if own_low else sidewalk
-			var far_edge := street if own_low else 0.0
-			var toward_far := 1.0 if own_low else -1.0
-			var name := "a roadblock in the lane at %.0fpx across %s street" \
-					% [placed.dot(across), "a north-south" if across_x else "an east-west"]
-			t.check(_solid_across(shape, stands, axis, placed, across, own_edge + toward_far * 0.5),
-					"%s covers its own sidewalk to the frontage" % name)
-			t.check(_solid_across(shape, stands, axis, placed, across, far_kerb - toward_far * 0.5),
-					"%s covers the road to the far kerb" % name)
-			var open := 0.0
-			var at_across := far_kerb + toward_far * 0.5
-			while (far_edge - at_across) * toward_far > 0.0:
-				if not _solid_across(shape, stands, axis, placed, across, at_across):
-					open += 1.0
-				at_across += toward_far
-			t.check(open >= sidewalk,
-					"%s leaves the far sidewalk whole: %.0f of its %.0fpx open" % [name, open, sidewalk])
+	for lattice in SpanningStreets.lattices():
+		var map := CityMap.new(lattice)
+		var off_the_corridor := lattice.widest_street() + 3
+		var sidewalk := float(lattice.sidewalk() * Tuning.TILE_SIZE)
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		for across_x: bool in [true, false]:
+			# A street whose width lies along x runs up the screen.
+			var section := lattice.streets(across_x)
+			var street := section.width_px()
+			for offset: int in section.width():
+				var tile := Vector2i(offset, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, offset)
+				map.set_tile(tile, GameEnums.TileType.ROAD if section.is_road(offset)
+						else GameEnums.TileType.SIDEWALK)
+			var across := Vector2.RIGHT if across_x else Vector2.DOWN
+			for lane: int in [lattice.sidewalk(), section.width() - lattice.sidewalk() - 1]:
+				var tile := Vector2i(lane, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, lane)
+				var placed := map.tile_to_world(tile)
+				var row := EventPlan.new(rows.by_id("roadblock"), placed).row()
+				var shape := row.ground_shape()
+				var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
+				var stands := stance.center()
+				var axis := stance.pieces()[0].axis()
+				var own_low := lane * 2 < section.width()
+				var own_edge := 0.0 if own_low else street
+				var far_kerb := street - sidewalk if own_low else sidewalk
+				var far_edge := street if own_low else 0.0
+				var toward_far := 1.0 if own_low else -1.0
+				var name := "a roadblock in the lane at %.0fpx across %s street of %d tiles" \
+						% [placed.dot(across), "a north-south" if across_x else "an east-west", section.width()]
+				t.check(_solid_across(shape, stands, axis, placed, across, own_edge + toward_far * 0.5),
+						"%s covers its own sidewalk to the frontage" % name)
+				var open_run := 0.0
+				var widest_open := 0.0
+				var at_own := own_edge + toward_far * 0.5
+				while (far_kerb - at_own) * toward_far > 0.0:
+					open_run = 0.0 if _solid_across(shape, stands, axis, placed, across, at_own) \
+							else open_run + 1.0
+					widest_open = maxf(widest_open, open_run)
+					at_own += toward_far
+				t.check(widest_open < Tuning.PLAYER_BODY_RADIUS * 2.0,
+						"%s leaves no strip she can pass between its frontage and the far kerb (%.0fpx)"
+						% [name, widest_open])
+				var open := 0.0
+				var at_across := far_kerb + toward_far * 0.5
+				while (far_edge - at_across) * toward_far > 0.0:
+					if not _solid_across(shape, stands, axis, placed, across, at_across):
+						open += 1.0
+					at_across += toward_far
+				t.check(open >= sidewalk,
+						"%s leaves the far sidewalk whole: %.0f of its %.0fpx open" % [name, open, sidewalk])
 
 ## **The closing roadblock covers all 192px of its street.** On a hand-drawn street of each axis,
 ## a closing roadblock put on either carriageway lane stands on the street's middle and is solid
 ## from the frontage on one side to the frontage on the other, both sidewalks included.
 func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:
-	var row := Shipped.rows().by_id("closing_roadblock")
-	t.check(row != null and row.stands_mid_street()
-			and not row.stands_at_its_kerb(), "the catalogue carries a roadblock that closes its street")
-	if row == null:
-		return
-	var shape := row.ground_shape()
-	var map := CityMap.new(Lattices.game())
-	var off_the_corridor := Lattices.game().widest_street() + 3
-	for across_x: bool in [true, false]:
-		var section := Lattices.game().streets(across_x)
-		var street := section.width_px()
-		for offset: int in section.width():
-			var tile := Vector2i(offset, off_the_corridor) if across_x \
-					else Vector2i(off_the_corridor, offset)
-			map.set_tile(tile, GameEnums.TileType.ROAD if section.is_road(offset)
-					else GameEnums.TileType.SIDEWALK)
-		var across := Vector2.RIGHT if across_x else Vector2.DOWN
-		for lane: int in [Lattices.game().sidewalk(), section.width() - Lattices.game().sidewalk() - 1]:
-			var tile := Vector2i(lane, off_the_corridor) if across_x \
-					else Vector2i(off_the_corridor, lane)
-			var placed := map.tile_to_world(tile)
-			var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
-			var stands := stance.center()
-			var axis := stance.pieces()[0].axis()
-			var name := "a closing roadblock in the lane at %.0fpx" % placed.dot(across)
-			t.check(is_equal_approx(stands.dot(across), street * 0.5),
-					"%s stands on the middle of its street (%.0f)" % [name, stands.dot(across)])
-			var open := 0
-			var at_across := 0.5
-			while at_across < street:
-				if not _solid_across(shape, stands, axis, placed, across, at_across):
-					open += 1
-				at_across += 1.0
-			t.check(open == 0, "%s leaves %d px of its street open" % [name, open])
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var catalogue_row := rows.by_id("closing_roadblock")
+		t.check(catalogue_row != null and catalogue_row.stands_mid_street()
+				and not catalogue_row.stands_at_its_kerb(), "the catalogue carries a roadblock that closes its street")
+		if catalogue_row == null:
+			return
+		var map := CityMap.new(lattice)
+		var off_the_corridor := lattice.widest_street() + 3
+		for across_x: bool in [true, false]:
+			var section := lattice.streets(across_x)
+			var street := section.width_px()
+			for offset: int in section.width():
+				var tile := Vector2i(offset, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, offset)
+				map.set_tile(tile, GameEnums.TileType.ROAD if section.is_road(offset)
+						else GameEnums.TileType.SIDEWALK)
+			var across := Vector2.RIGHT if across_x else Vector2.DOWN
+			for lane: int in [lattice.sidewalk(), section.width() - lattice.sidewalk() - 1]:
+				var tile := Vector2i(lane, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, lane)
+				var placed := map.tile_to_world(tile)
+				var row := EventPlan.new(catalogue_row, placed).row()
+				var shape := row.ground_shape()
+				var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
+				var stands := stance.center()
+				var axis := stance.pieces()[0].axis()
+				var name := "a closing roadblock in the lane at %.0fpx across a street of %d tiles" \
+						% [placed.dot(across), section.width()]
+				t.check(is_equal_approx(stands.dot(across), street * 0.5),
+						"%s stands on the middle of its street (%.0f)" % [name, stands.dot(across)])
+				var open := 0
+				var at_across := 0.5
+				while at_across < street:
+					if not _solid_across(shape, stands, axis, placed, across, at_across):
+						open += 1
+					at_across += 1.0
+				t.check(open == 0, "%s leaves %d px of its street open" % [name, open])
 
 ## **What spans a street is as long as the street it stands on is wide**: on a lattice whose streets are
 ## seven tiles wide up the screen and six across it, a plan of the roadblock, the closing roadblock or the
