@@ -277,6 +277,13 @@ func _test_a_covered_column_parts_the_fire(t: TestRunner) -> void:
 		if _place(piece).x == 2 * TILE:
 			t.check(String(piece.loop()) in ["window_c", "window_alight"],
 					"the last window before the covered columns has no big flame")
+	# Equipment on every column but the stretch's first leaves the hole no room inside it, and it does not
+	# reach over the covered columns for some.
+	var full: Array[Vector2i] = []
+	for col in range(7, 14):
+		full.append(Vector2i(col, 1))
+	t.check(_pieces(BuildingFire.new(_front(14, 3, 4, 1, false, false, open, full)), "roof").is_empty(),
+			"no hole reaches over the covered columns")
 
 ## **The fire asks the front where its pictures are and how far its wall goes, never how it is divided**: on
 ## a front of seven tiles whose three windows a floor stand 64 px apart with a blank tile of wall after the
