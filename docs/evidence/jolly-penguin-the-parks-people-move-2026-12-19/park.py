@@ -509,7 +509,7 @@ def portrait(people, kind, way, who, coat, state, size=(56, 60), foot=(28, 44)):
 
 
 def each_alone(people, out):
-    """Every motion alone, five times as large as the pictures are."""
+    """Every motion alone, four times as large as the pictures are."""
     frames, at_rest = [], {"sitter": "rests", "stander": "weight_left", "child": "digs_1"}
     cell = (56 * 4, 60 * 4 + 28)
     for number in range(6 * FPS):

@@ -60,6 +60,9 @@ seat of `docs/evidence/dappled-gecko-bench-from-the-side-2026-12-19/`. That pede
 blink shows, so nobody here does. The child is a model of its own, 1.06 m tall, with a head nearly as large as a
 grown-up's and short limbs. A child who faces left is left-handed: with the pail on the far side, the face would hide it.
 
+On day 12 the police walk the park's people out, and the game draws a child who leaves with the park's own picture
+(`ParkLeaver`). A kneeling child would slide out with its pail and its sand, so the code step needs a child that walks.
+
 ## What it costs
 
 Counted the entry's way, as how often a person is drawn anew. Ten minutes of the clock of six people of each kind:
@@ -71,7 +74,7 @@ Counted the entry's way, as how often a person is drawn anew. Ten minutes of the
 | A child | 2.5 | 2.0 | 2.0 | 0.5 | 0.4 |
 
 The entry hoped for less than one a second. A breath is two of them, in and out. Somebody who changes the pose also gets
-another shadow, about once in 8 seconds.
+another shadow: about once in 8 seconds where one sits, and once in 2.4 seconds where one stands, which has three stances.
 
 A park of one block has three grown-ups and two or three children today: 10 to 12 a second. The largest has 23 grown-ups:
 42 a second, if all of them were on screen at once, which they never are. The crowd was measured at 434 a second
