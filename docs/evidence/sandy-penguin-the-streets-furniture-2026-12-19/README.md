@@ -152,7 +152,7 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 
 ## Make them again
 
-Made from main at 340571419da498a881af522b6e7bed20a48c045b, with Blender 5.2.5 LTS, with no window. The streets and the ground are
+Made from main at dd6fd7e2e67f80d94262a1d4ec363d4a04306c13, with Blender 5.2.5 LTS, with no window. The streets and the ground are
 taken from two pull requests that are not merged yet: 2422 at ab0d38fa5f6105e46bf5da7299d5afd9c19568de and 2410 at
 a09b67948439167e75b9d21fbd4bdd4375fd849f. Once their folders are on main, the two `git archive` lines are not needed. From the root of the repository, `DIR` a
 folder outside it:

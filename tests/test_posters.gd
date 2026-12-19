@@ -29,9 +29,8 @@ extends RefCounted
 ## paper**: which cells a tag may stand on and that a tag pastes and tears nothing are held on drawn
 ## walls, each front recording the tags it is handed (`_Front`); over or beneath a sheet a crew pasted
 ## and a sheet she tore is held in a generated city on the real fronts, each watched through a
-## drawer that records what it paints and an art that writes its sheets into the same record
-## (`tests/sheets_in_the_record.gd`), since only the order a front draws in says which lies over
-## which. How many tags stand is `Graffiti`'s (`tests/test_graffiti.gd`), and how a front draws a tag
+## drawer that records what it paints, its sheets among the rest (`tests/sheets_in_the_record.gd`),
+## since only the order a front draws in says which lies over which. How many tags stand is `Graffiti`'s (`tests/test_graffiti.gd`), and how a front draws a tag
 ## it is handed is `tests/test_front_graffiti.gd`'s.
 ##
 ## **Its generated cities come from the cache of generated cities** (`tests/city_map_cache.gd`): each
@@ -540,6 +539,9 @@ class _Front extends Building:
 	var _drawn_cells: Array[Rect2] = []
 	var _drawn_burnt := false
 	var handed: Dictionary = {}
+
+	func _init() -> void:
+		super(FrontGrid.new())
 
 	## Stands the front's `count` cells with the wall's west edge at `west` and its row's top at
 	## `top`, so the cell `PosterWalls` finds in front of each is the tile it names.

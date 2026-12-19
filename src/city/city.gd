@@ -45,7 +45,7 @@ const MAX_HEIGHT_FRACTION := 0.55
 ## on every seed, and one for each floor of the escape's building from the street up: the lobby,
 ## which is the ground floor, and its three hallways above it (`tests/test_home_block.gd` counts them off the escape's own plan). The
 ## ground floor is row 0, so four rows reach the third floor, where she lives
-## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_row()`
+## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_floor()`
 ## boards the neighbor's window on, down the hall from her own door. It is in frame from the first
 ## frame, since she starts just below her door with the view centred on her and the building's
 ## whole front above her (PLAYTEST-134, statement 4 revisited). `_home_building_height()` does not apply
@@ -164,6 +164,9 @@ func navigator() -> Navigator:
 ## closures and the region a siting reads. Made with the city, written only by the city's dawn
 ## (`_close_streets()`, `start_recipe_day()`), and handed to whoever asks (`streets()`).
 var _streets := DayStreets.new()
+## How every building's front is divided into bays and floors: the city's one grid, handed to each
+## building as it is made (`Building._init()`).
+var _front_grid := FrontGrid.new()
 ## The run's laid tutorial walks, worked out once for the run's city in the composition root and handed
 ## in before `build()` (`use_tutorial_walks()`), or null for a city handed none.
 var _tutorial_walks: TutorialWalks = null
@@ -869,7 +872,7 @@ func _spawn_buildings() -> void:
 	var buildings: Array[Building] = []
 	for rect in _map.building_lots():
 		var world := _map.tile_rect_to_world(rect)
-		var building := Building.new()
+		var building := Building.new(_front_grid)
 		building.equip(_atlas, roof_drawer, front_drawer)
 		building.use_scenery_clock(scenery_ground)
 		# Origin is the south edge centre of the lot (see building.gd).

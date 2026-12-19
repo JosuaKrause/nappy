@@ -158,6 +158,17 @@ def lit(picture, light):
     )
 
 
+class Fronts(fronts.Parts):
+    """The parts of the fronts. The streets' script names the barred windows of a ground floor itself, and the fronts'
+    script adds the bars to every window there, so the name arrives with them twice."""
+
+    def part(self, name):
+        return super().part(name.replace("_bars_bars", "_bars"))
+
+    def foot(self, name):
+        return super().foot(name.replace("_bars_bars", "_bars"))
+
+
 def at_dusk(dark, on):
     """A place at dusk with its lamps on: the game's tint over all of it but the light itself, which is what is bright
     and differs between the two pictures, with the lamps `dark` and `on`."""
@@ -391,7 +402,7 @@ def street(parts, out):
 
     def made(dusk):
         scene = chosen.ground(GROUND)
-        chosen.houses(scene, fronts.Parts(FRONTS, None))
+        chosen.houses(scene, Fronts(FRONTS, None))
         place = Place(parts, scene, True)
         on = "_lit" if dusk else ""
         north, south = down.road - 15, down.far_walk + 16
