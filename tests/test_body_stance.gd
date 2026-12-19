@@ -21,13 +21,15 @@ class NorthSouthStreet extends WorldMap:
 ## (`StreetLattice.offsets_at()`, `CityMap.pavement_inward()`) with no city generated.
 class SidewalkStreets extends WorldMap:
 	var _north_south := false
+	var _lattice: StreetLattice
 
-	func _init(north_south: bool) -> void:
+	func _init(north_south: bool, lattice := Lattices.game()) -> void:
 		_north_south = north_south
+		_lattice = lattice
 
 	## Overrides WorldMap.lattice.
 	func lattice() -> StreetLattice:
-		return Lattices.game()
+		return _lattice
 
 	## Overrides WorldMap.corridor_offsets.
 	func corridor_offsets(tile: Vector2i) -> Vector2i:
@@ -68,6 +70,7 @@ func run(t: TestRunner) -> void:
 	_test_a_stood_point_is_stood_where_it_is(t)
 	_test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t)
 	_test_a_planned_body_stands_where_its_plan_was_placed(t)
+	_test_a_body_stands_in_the_middle_of_the_band_of_the_street_it_is_on(t)
 	_test_a_stance_lays_its_pieces_out_round_any_point(t)
 	_test_only_a_car_that_drives_lies_along_its_heading(t)
 	_test_where_a_body_stands_is_read_from_one_place(t)
@@ -504,3 +507,25 @@ func _walkable_lane_beside(stance: BodyStance, half: float, side: float) -> floa
 		width += 1.0
 		offset -= side
 	return width
+
+## **A body that stands on its band's middle stands in the middle of the sidewalk band of the street it is on**, whose width is
+## that street's own: on streets seven tiles wide up the screen and six across it, the low sidewalk's two tiles have
+## their middle one tile in from the street's low edge, the high sidewalk's at 6 tiles in on the street seven wide
+## and at 5 on the one six wide. A street starts at a multiple of its width in the stand-in map, tile 21 up
+## the screen and 18 across.
+func _test_a_body_stands_in_the_middle_of_the_band_of_the_street_it_is_on(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var rows := _rows_on_the_band_middle()
+	t.check(not rows.is_empty(), "there were rows to ask (%d)" % rows.size())
+	for north_south: bool in [true, false]:
+		var map := SidewalkStreets.new(north_south, lattice)
+		var start := 21 if north_south else 18
+		for lane: int in [0, 1, 4 if not north_south else 5, 5 if not north_south else 6]:
+			var tile := Vector2i(start + lane, 20) if north_south else Vector2i(20, start + lane)
+			var expected := (float(start) + (1.0 if lane < 2 else (6.0 if north_south else 5.0))) * Tuning.TILE_SIZE
+			for row in rows:
+				var centre := BodyStance.of(map, row, map.tile_to_world(tile), Vector2.RIGHT).center()
+				var across := centre.x if north_south else centre.y
+				t.check(is_equal_approx(across, expected),
+						"%s on the %s street's sidewalk tile %d stands %.0f px across (its band's middle is at %.0f)"
+						% [row.id(), "up-the-screen" if north_south else "across-the-screen", lane, across, expected])

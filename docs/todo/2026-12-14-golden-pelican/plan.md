@@ -394,9 +394,9 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
-| G | **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224, recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
+| G | **Waits for the entry curly-marmot, whose plan changes the widths below (the tile counts and sizes of this row are replaced by it).** **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224, recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
-| I | **A parked vehicle is its footprint.** The rectangle, the curb-or-middle rule, the field kept, the dawn reading it, the role, the corner measured again on the new lattice, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**; each parked vehicle at 1.9 | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
+| I | **Waits for the entry curly-marmot, whose plan fixes the sidewalk's width and where a vehicle stands in it (the vehicles stay as planned).** **A parked vehicle is its footprint.** The rectangle, the curb-or-middle rule, the field kept, the dawn reading it, the role, the corner measured again on the new lattice, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**; each parked vehicle at 1.9 | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
 | J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
 | K | **The crash and the wrecks at real size**, on both street widths | the whole game at one size | nothing | crash #2342, judged after it |
 
@@ -599,3 +599,29 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 - The horn, `Tuning.CAR_HORN_TIME` (1.6 s) and `Crowd.CAR_HORN_SIGHT` (296 px), each one number for roads of every width, and the amber, `Tuning.SIGNAL_AMBER_SECONDS` (2 s) (F).
 
 **Not run on the wider street**: 101 more suites that make or lay a city, when the time was up, among them the finales, the full runs, `test_balance`, `test_meters`, `test_interior`, `test_closure_planner`, `test_street_network`, `test_route_building`, `test_routes_closures_a` to `_c` and `test_resistance_arrow`. The 138 that name no city, lattice or street were left out on purpose.
+
+### The picks of a street's direction that no check holds
+
+`tools/swap-street-picks.py` swaps every pick of a street's direction under `src/` (`up()` and `across()`, `streets()` and
+`cross_streets()`) one at a time in a scratch copy of the tree and runs the suites that stand on a lattice of two widths; a pick no
+suite notices is a pick that is right on the game's lattice by accident. `--list` prints the picks, `--suites` the suites and how the
+list is made, and a run is resumable and takes `--files`. A pick is held by a check on a lattice of two widths in the suite of the
+module that picks (`Lattices.seven_up_six_across()`, or the reverse), seen to fail swapped; the ones below are not, by file and what is
+picked. `src/events/simulation/behaviours/event_car_driving.gd`, `src/events/simulation/way_on.gd`, `src/city/through_roads.gd`,
+`src/city/traffic_light.gd` and `src/world/give_way.gd` are held by their own suites and are listed for E and F, the steps that
+rebuild them.
+
+| File | What is picked | Left to |
+|---|---|---|
+| `src/crowd/` (every pick), `src/city/street_trees.gd` | the street, its crossing street and its period in the lanes, turns, fields and strategies of walkers and cars | D, lanes and turns |
+| `src/city/city_generator.gd` | the clearance in periods, the street and its crossing street of a carved block | the generator on an odd lattice |
+| `src/city/city.gd` | the spine's middle and the bulkhead's lanterns, the exits' dressing, whether a column is the spine's carriageway | a generated city on two widths |
+| `src/events/model/mast_sites.gd` | the main road's column and the rows of its sites | none of its candidates reaches a public seam on a drawn map |
+| `src/city/recipe_city_builder.gd` | the street a moved tree crosses to the opposite curb | a generated city on two widths |
+| `src/resistance/happenings.gd` | the period that lets the neighbor choose his side | the real manager's plan builder and a power station |
+| `src/resistance/resistance_director.gd` | the whole city's length in the search for a section, the width of a door's street | not yet checked |
+| `src/telemetry/telemetry_observer.gd` | the spine's offset in the trace's "signalled crossing" | not yet checked |
+| `src/dev/`, `src/telemetry/telemetry_map.gd` | a dev tool's and a map drawer's own arithmetic | no check is written for a tool |
+| `src/player/hints/way_back.gd` (three loops) | a period as the bound of a walk to the next junction box | equivalent: a box lies within a block and a street, and each loop ends at it, so either period is the longer |
+
+The script is run again with `uv run python tools/swap-street-picks.py --scratch <an empty folder on the Linux disk> --out <a folder> --files <files>`: a fresh folder, since a row made before the tree changed is only made again by a fresh folder or `--redo`.

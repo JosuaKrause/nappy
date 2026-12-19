@@ -33,7 +33,7 @@ func _test_roof_rotors(t: TestRunner) -> void:
 	var drawer := RecordingRoofDrawer.new()
 	var scenery := RecordingSceneryDrawer.new()
 	drawer.real = RoofDrawer.new(atlas, scenery)
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	building.equip(atlas, drawer, FrontDrawer.new(atlas))
 	building.stand_on(Rect2i(), Vector2(256, 256), building.look_variant(),
 			GameEnums.BlockPurpose.INDUSTRIAL, 64)

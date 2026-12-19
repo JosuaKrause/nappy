@@ -29,12 +29,12 @@ var _shown: Array[Dictionary] = []
 ## `look()` to read.
 const _DRAWER_META := &"front_reads_drawer"
 
-## A building handed a recording drawer, not yet in the tree, equipped as the city equips one
-## (`Building.equip()`). An equipped building waits for the residency to stand its scenery up, so
+## A building whose front `grid` divides, the game's grid unless a suite says another, handed a
+## recording drawer, not yet in the tree, equipped as the city equips one (`Building.equip()`). An equipped building waits for the residency to stand its scenery up, so
 ## this one has its scenery made resident once it is ready, as the residency makes a building in
 ## view resident (a building draws nothing while it is not).
-static func new_building() -> Building:
-	var made := Building.new()
+static func new_building(grid := FrontGrid.new()) -> Building:
+	var made := Building.new(grid)
 	_equip(made, AtlasLibrary.new())
 	made.ready.connect(func() -> void: made.residence().set_resident(true), CONNECT_ONE_SHOT)
 	return made

@@ -4,7 +4,7 @@ extends RefCounted
 ## building — the one lot the door's own world-space span stands in front of — always has a third
 ## floor, where she lives and the escape begins (PLAYTEST-131), so it never depends on a height
 ## roll (PLAYTEST-134: "the home building shouldn't depend on the seed. I thought we fixed
-## that?"). The neighbor's boarded window (`Building.neighbor_window_row()`) boards that same
+## that?"). The neighbor's boarded window (`Building.neighbor_window_floor()`) boards that same
 ## floor, the top one, down the hall from her own door — off the top of the screen at the normal
 ## camera on her doorstep, since she starts facing away down the street and the camera leads the
 ## view with her facing, but in frame once she turns to face the building (PLAYTEST-134, statement
@@ -361,7 +361,7 @@ func _test_her_building_has_at_least_four_wall_rows_on_a_spread_of_seeds(t: Test
 			t.check(building.wall_tiles() >= City.HOME_BUILDING_WALL_ROWS,
 					"seed %d: her own building has at least %d wall rows (%d)"
 					% [seed_value, City.HOME_BUILDING_WALL_ROWS, building.wall_tiles()])
-			t.check(building.neighbor_window_row() == 3,
+			t.check(building.neighbor_window_floor() == 3,
 					"seed %d: the neighbor's window row is always the third floor" % seed_value)
 			checked += 1
 		city.free()
@@ -503,17 +503,17 @@ func _test_the_neighbors_window_boards_once_and_stays_on_one_cell(t: TestRunner)
 	if building == null:
 		city.free()
 		return
-	t.check(building.neighbor_window_col() == -1, "unboarded until the fronts are asked")
+	t.check(building.neighbor_window_bay() == -1, "unboarded until the fronts are asked")
 	city.fronts().board_neighbor_window()
-	var col := building.neighbor_window_col()
+	var col := building.neighbor_window_bay()
 	t.check(col >= 0, "boarded once asked")
-	t.check(building.has_window_at(building.neighbor_window_row(), col),
+	t.check(building.has_window_at(building.neighbor_window_floor(), col),
 			"the boarded cell is one of her building's windows")
 	city.fronts().board_neighbor_window()
-	t.check(building.neighbor_window_col() == col, "the same cell when asked again")
+	t.check(building.neighbor_window_bay() == col, "the same cell when asked again")
 	var reloaded := _city_for(t, SHORT_SEED)
 	reloaded.fronts().board_neighbor_window()
-	t.check(HomeDoorReads.building(reloaded).neighbor_window_col() == col,
+	t.check(HomeDoorReads.building(reloaded).neighbor_window_bay() == col,
 			"and the same cell on a fresh load")
 	reloaded.free()
 	city.free()

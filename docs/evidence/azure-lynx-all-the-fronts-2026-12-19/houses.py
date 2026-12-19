@@ -5,7 +5,7 @@ import itertools
 import math
 import random
 
-from drawing import blend, up
+from drawing import C, S, blend, up
 from fronts import (
     BAY,
     BRASS,
@@ -30,6 +30,7 @@ from fronts import (
     room,
 )
 from kit import disc, plank, recolored, slab, swung
+from mathutils import Vector
 from shut import CHAR, CHAR_DARK, CHAR_LIGHT, RAW, flames_left, shards
 
 # ---------------------------------------------------------------------------------- doors ---
@@ -40,6 +41,11 @@ DOORS = {
     "blue": DoorLook("46586b", "394859", "7d6a3f"),
 }
 HERS = DoorLook("74402f", "5c3226", "6d5a3c")  # the brown red of her door today, and of no other
+BARS = "8f8b90"  # the iron of a ground floor's bars, gray paint on it
+CAGE_FRONT, CAGE_TOP = "a5a1a5", "7c787d"  # the same, of the box of bars round a machine
+# The sun of a window with bars: as much before the wall as `drawing.LIGHT`, and to the east, so that a round bar has a
+# side in the sun and one in the shade and throws its shade to the west, as all on the sidewalk does.
+SIDE_SUN = Vector((0.6, -0.45, 0.66)).normalized()
 PAPER, PRINT, STAMP = "e9e2cf", "3a3640", "b23a35"  # the notices of the posters
 
 
@@ -426,15 +432,18 @@ def striped_room(window, walls, low):
 
 
 class Window(SashWindow):
-    """A sash window of the houses. `within` is what stands behind it and `before` what hangs before it."""
+    """A sash window of the houses. `within` is what stands behind it and `before` what hangs before it. A window of a
+    ground floor is `barred`, whatever else it has."""
 
-    def __init__(self, scene, middle, floor, within, before=None):
-        self.within = within
+    def __init__(self, scene, middle, floor, within, before=None, barred=False):
+        self.within, self.before, self.row = within, before, floor * 64 + self.LOW
         super().__init__(scene, middle, floor, within.startswith("lit"))
+        scene.dx = middle
         if before:
-            scene.dx = middle
             getattr(self, before)()
-            scene.dx = 0.0
+        if barred:
+            self.bars(before)
+        scene.dx = 0.0
 
     def room(self):
         kind = self.within.split(" ")[1]
@@ -442,6 +451,29 @@ class Window(SashWindow):
             super().room()
             return
         getattr(self, f"with_{kind}")()
+
+    def sashes(self):
+        """Over a machine that cools the room the lower sash is pushed up, and its foot rests on the machine."""
+        if self.before != "cooler":
+            super().sashes()
+            return
+        scene, half, z0, z1 = self.scene, self.WIDE / 2, self.z0, self.z1
+        middle, rest = (z0 + z1) / 2, self.shown(self.MACHINE[1], self.MACHINE[2]) + 0.1
+        scene.thing(4, 2)
+        scene.frame(-half, half, z0 - 0.2, z1, 1.0, 5.4, (1.1, 1.1, 0.8, 1.0), blend(SASH, "000000", 0.12), 0.15)
+        a, b = -half + 1.0, half - 1.0
+        for low, high, y in ((middle - 0.6, z1 - 0.8, 1.6), (rest, rest + middle + 0.4 - z0, 3.5)):
+            scene.thing(3, 2)
+            scene.frame(a, b, low, min(high, z1 - 0.4), y, y + 1.5, (1.5, 1.5, 1.7, 1.4), SASH, 0.2)
+            scene.box((-0.45, y + 0.1, low), (0.45, y + 1.4, min(high, z1 - 0.4)), SASH, 0.12)
+            for side in (-1, 1):
+                p, q = sorted((side * 0.4, side * (half - 2.4)))
+                scene.thing(0, 0)
+                scene.glass(p, q, low + 1.4, min(high, z1 - 0.4) - 1.2, y + 0.6, lean=0.01 * side)
+
+    def shown(self, rows, y):
+        """The height at which a thing that stands at the depth `y` shows `rows` rows over the window's opening."""
+        return (self.row + rows - y * S) / C
 
     # ------------------------------------------------ rooms ---
 
@@ -555,22 +587,74 @@ class Window(SashWindow):
 
     # ------------------------------------------------ before the window ---
 
-    def bars(self):
-        """A grille of wrought iron whose foot bellies out, as on a ground floor."""
-        scene, half, z0, z1 = self.scene, self.WIDE / 2 - 0.6, self.z0 + 1.0, self.z1 - 1.2
-        n = 7
-        for k in range(n):
-            x = -half + 2 * half * k / (n - 1)
-            path = []
-            for t in range(9):
-                s = t / 8
-                path.append((x, -1.9 - 3.4 * math.sin(math.pi * min(1.0, s * 1.6)) * (s < 0.63), z0 + (z1 - z0) * s))
-            scene.thing(2, 1)
-            scene.tube(path, 0.42, IRON, 7)
-        for s, out in ((0.02, 1.9), (0.31, 5.4), (0.66, 1.9), (0.98, 1.9)):
-            z = z0 + (z1 - z0) * s
-            scene.thing(2, 1)
-            scene.tube([(-half, -0.4, z), (-half, -out, z), (half, -out, z), (half, -0.4, z)], 0.46, IRON, 7)
+    def bars(self, before=None):
+        """The grille of wrought iron of a ground floor: five round bars and three or four rails. Its foot bellies out;
+        behind a box of flowers, which hangs on it, it is straight; a machine that cools the room stands in a cage."""
+        if before == "cooler":
+            self.cage()
+        elif before == "flowers":
+            self.grille([(0.02, 1.9), (0.97, 1.9)], (0.02, 0.34, 0.66, 0.95))
+        else:
+            wall = 2.8 if before == "shutters" else 1.9
+            belly = [(t / 8, wall + 3.4 * math.sin(math.pi * min(1.0, t / 5))) for t in range(9)]
+            self.grille([(0.02 + 0.95 * s, out) for s, out in belly], (0.02, 0.31, 0.66, 0.95))
+
+    def grille(self, profile, rails, color=BARS, bent=()):
+        """Five bars from the foot of the window to its head, and rails across them. `profile` says how far out of the
+        wall they stand, as points (share of the window's height, distance), and `rails` at which shares a rail runs.
+        `bent` are the bars the heat bent: (which, how far to the side). A bar is two pixels of the picture wide, one
+        in the sun and one in its own shade, so that it is seen to be round, and a rail is one; both stand in the
+        middle of their pixels, since between two they would be a haze. They have no line round them, and are of a gray
+        between a dark room and a lit one."""
+        self.scene.sun = SIDE_SUN
+        scene, z0, high, half, bent = self.scene, self.z0, self.z1 - self.z0, self.WIDE / 2 - 1.0, dict(bent)
+        for k in range(5):
+            x, path = -half + half / 2 * k, []
+            for share, out in profile:
+                aside = bent.get(k, 0.0) * math.sin(math.pi * min(max(share, 0.0), 1.0))
+                path.append((x + aside, -out, z0 + high * share))
+            scene.thing(0, 0)
+            scene.tube(path, 1.0, color, 12)
+        for share in rails:
+            out = next(
+                p + (q - p) * (share - a) / (b - a) for (a, p), (b, q) in itertools.pairwise(profile) if share <= b
+            )
+            row = (z0 + high * share) * C - out * S
+            z = (math.floor(row) + 0.5 + out * S) / C
+            scene.thing(0, 0)
+            scene.tube([(-half, -0.4, z), (-half, -out, z), (half, -out, z), (half, -0.4, z)], 0.6, color, 8)
+
+    def cage(self):
+        """The grille of a window with a machine in it: a box of bars that stands out of the wall round the machine,
+        with a front, a top, a floor and two sides, and over it the flat grille. One sees its front and, from above, its
+        top, darker than the front; its depth to the side shows in the shade it throws on the wall. Its corners are
+        as thick as the bars of the flat grille, and the bars between are thin, for the machine to be seen. At the seam
+        lies a bar as thick and of the same iron as the grille's, as wide as the box: the grille's bars end in it, and
+        the box's top hangs from it. Like them it stands in the middle of its two rows of pixels."""
+        scene, (foot, head, y), out = self.scene, self.MACHINE, 10.0
+        low, high, half = self.shown(foot, y) - 2.2, self.shown(head, y) + 2.6, 15.0
+        flat = 1.9  # how far out of the wall the flat grille stands
+        seam = (round(high * C - flat * S) + flat * S) / C
+        self.grille([((seam - self.z0) / (self.z1 - self.z0), flat), (0.97, flat)], (0.95,))
+        scene.thing(0, 0)
+        scene.tube([(-half, -flat, seam), (half, -flat, seam)], 1.0, BARS, 12)
+        for x in (-half, -8.5, -2.5, 2.5, 8.5, half):
+            thick = 1.0 if abs(x) == half else 0.55
+            scene.thing(0, 0)
+            for z in (low, high):
+                scene.tube([(x, -0.4, z), (x, -out, z)], thick, CAGE_TOP, 8)
+            scene.thing(0, 0)
+            scene.tube([(x, -out, low), (x, -out, high)], thick, CAGE_FRONT, 8)
+        for z, depth, thick, color in (
+            (low, 0.6, 0.6, CAGE_TOP),  # along the wall; the top has the seam there
+            (low, out, 1.0, CAGE_FRONT),
+            (high, out, 1.0, CAGE_FRONT),
+        ):
+            scene.thing(0, 0)
+            scene.tube([(-half, -depth, z), (half, -depth, z)], thick, color, 8)
+        for side in (-half, half):
+            scene.thing(0, 0)
+            scene.tube([(side, -0.4, (low + high) / 2), (side, -out, (low + high) / 2)], 0.6, CAGE_FRONT, 8)
 
     def flowers(self):
         """A box of geraniums on the sill outside."""
@@ -592,19 +676,34 @@ class Window(SashWindow):
                 at = (x + 0.75 * math.cos(a * 1.26), y + 0.6 * math.sin(a * 1.26), high + 0.2 * (a % 2))
                 scene.ball(at, (0.8, 0.8, 0.7), ("c24a44", "d0645a")[k % 2], around=8, down=6)
 
+    MACHINE = (-3, 10, -4.4)  # the rows its front's foot and head show at, over the window's foot, and where it stands
+
     def cooler(self):
-        """A machine that cools the room, set into the lower sash, on two struts."""
-        scene, z = self.scene, self.z0 + 0.6
+        """A machine that cools the room, in the opening under the lower sash: a pale case whose front is slats and a
+        small panel beside them, a top with two seams, darker than the front since it is the front one knows it by,
+        panels in folds that close the opening at its sides, and two struts under it."""
+        scene, (foot, head, y) = self.scene, self.MACHINE
+        z0, z1, dark = self.shown(foot, y), self.shown(head, y), "4a4d50"
         scene.thing(4, 2)
-        scene.box((-9.4, -8.6, z), (9.4, 4.0, z + 11.6), "c3bfb2", 0.5)
-        scene.thing(2, 1)
-        scene.box((-8.2, -8.9, z + 1.2), (8.2, -8.4, z + 10.4), "5d5e5c", 0.1)
-        for k in range(4):
-            scene.thing(1, 1)
-            scene.box((-7.8, -9.4, z + 1.6 + 2.3 * k), (7.8, -8.6, z + 2.9 + 2.3 * k), "b5b3a8")
+        scene.box((-9.0, y, z0), (9.0, 4.2, z1 - 0.5), "e2ded2", 0.3)
+        scene.thing(3, 0)
+        scene.box((-9.0, y + 0.3, z1 - 0.5), (9.0, 4.2, z1), "6d6c67")
+        scene.thing(0, 0)
+        for x in (-4.5, 4.5):
+            scene.box((x - 0.5, y + 1.6, z1), (x + 0.5, 3.4, z1 + 0.05), "54544f")
+        # A slat is a row of the picture high, with a dark row between each two.
+        scene.box((-8.0, y - 0.05, self.shown(foot + 1, y)), (4.0, y + 0.2, self.shown(head - 1, y)), dark)
+        for row in range(foot + 2, head - 1, 2):
+            at = y - 0.3
+            scene.box((-8.0, at, self.shown(row, at)), (4.0, y, self.shown(row + 1, at)), "cfccc0")
+        scene.box((5.4, y - 0.1, self.shown(head - 5, y)), (7.6, y + 0.1, self.shown(head - 2, y)), dark)
         for side in (-1, 1):
+            for k in range(3):  # the folds of the panels
+                a, b = sorted((side * (9.0 + k), side * (10.0 + k)))
+                scene.thing(0, 0)
+                scene.box((a, 2.6 + 0.5 * (k % 2), self.z0 + 0.4), (b, 4.4, z1 - 0.3), ("a9a492", "7f7b6e")[k % 2])
             scene.thing(2, 1)
-            scene.tube([(side * 7.0, -0.2, z - 7.0), (side * 7.0, -7.4, z - 0.2)], 0.5, IRON, 7)
+            scene.tube([(side * 6.5, -0.3, self.z0 - 9.0), (side * 6.5, y + 0.8, z0)], 0.6, IRON, 7)
 
     def shutters(self):
         """Two shutters with their slats, closed over the window. Where a lamp is on their slats stand level, and its
@@ -670,9 +769,13 @@ class TallWindow(Window):
                 scene.tube(ring, 0.26, IRON, 5)
 
 
-def burnt_window(kind, high=24.0):
+RUST = "8a6450"
+
+
+def burnt_window(kind, high=24.0, barred=False):
     """A window of one kind after a fire: no sash but what is left of its frame, black behind it, soot over it as `high`
-    as there is wall for it. Under the roof that is little: there it runs out on the ledge."""
+    as there is wall for it. Under the roof that is little: there it runs out on the ledge. The bars of a ground floor
+    stand yet, rusty, two of them bent by the heat."""
 
     class Burnt(kind):
         def room(self):
@@ -704,6 +807,9 @@ def burnt_window(kind, high=24.0):
         made = Burnt(scene, middle, floor, "dark burnt")
         burnt_colors(scene, ("8fa0a3",))
         scene.dx = middle
+        if barred:
+            belly = [(0.02 + 0.95 * t / 8, 1.9 + 3.4 * math.sin(math.pi * min(1.0, t / 5))) for t in range(9)]
+            made.grille(belly, (0.02, 0.31, 0.66, 0.95), RUST, ((2, -1.6), (3, 1.3)))
         flames_left(scene, -18, 18, made.z1 + 7.4, high, ((-5, 12, 0.8), (6, 12, 1.0)))
         scene.dx = 0.0
         return made

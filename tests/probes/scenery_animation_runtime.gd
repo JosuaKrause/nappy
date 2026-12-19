@@ -36,7 +36,7 @@ func _ready() -> void:
 	_fixtures.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_fixtures)
 	_roof.real = RoofDrawer.new(_atlas)
-	_building = Building.new()
+	_building = Building.new(FrontGrid.new())
 	_building.equip(_atlas, _roof, FrontDrawer.new(_atlas))
 	_building.stand_on(Rect2i(), Vector2(192, 192), _building.look_variant(),
 			GameEnums.BlockPurpose.INDUSTRIAL, 64)
