@@ -4,11 +4,11 @@ Run by Blender, with no window and nothing installed beside it:
 
     blender --background --factory-startup --python-exit-code 1 --python bench.py -- --out DIR
 
-The bench is built here, two meters long at the planned city's 25 pixels a meter. The camera, the light and the way a
-thing is drawn are those of `corner.py` (sandy-penguin), which draws that city. Who sits on it is the crowd's modelled
-pedestrian (`walker.py`, speckled-magpie, with the heads of teal-osprey's `walkers.py`): the same body, clothes and
-face, its skeleton put into a seated pose. The bench faces +x and its length runs along y; its middle on the ground is
-the origin.
+The bench is built here, 48 pixels long, 1.92 m at the planned city's 25 pixels a meter. The camera, the light and the
+way a thing is drawn are those of `corner.py` (sandy-penguin), which draws that city. Who sits on it is the crowd's
+modelled pedestrian (`walker.py`, speckled-magpie, with the heads of teal-osprey's `walkers.py`): the same body, clothes
+and face, its skeleton put into a seated pose. The bench faces +x and its length runs along y; its middle on the ground
+is the origin.
 
 Every picture of one view has one canvas and one ground point, so they are laid over each other as they are:
 `bench_<way>.png`, then `sitter_<way>_<pose>_body.png` (the coat, in greys for the game to tint) and `_trim.png`, where
@@ -82,6 +82,12 @@ BACK = [(-6.2, 13.4, 110.0, 2.2), (-7.2, 16.2, 110.0, 2.2), (-8.2, 18.9, 110.0, 
 SEAT_TOP, SEAT_FRONT = 10.2, 6.6
 
 
+def back_rest(z):
+    """How far ahead of the bench's middle the front of the back rest is at a height: its slats lie in one plane."""
+    (x0, z0, tilt, _wide), (x1, z1, *_rest) = BACK[0], BACK[-1]
+    return x0 + (x1 - x0) * (z - z0) / (z1 - z0) + THICK / 2.0 / math.sin(math.radians(tilt))
+
+
 def plank(model, x, z, tilt, wide, y0, y1, color):
     """A slat along the bench, its width tilted in the profile, with its long edges planed off."""
     a = math.radians(tilt)
@@ -128,7 +134,7 @@ def bench():
 
 
 def path(wide, long, lane):
-    """A piece of a park: grass, and a path `lane` wide running up and down its middle, as the plan's park has them."""
+    """A piece of a park: grass, and a path `lane` wide running up and down its middle, as `corner.py`'s park has."""
     model, chance, half = corner.Model(), random.Random(19), wide / 2
     model.ground(0, wide, 0, long, "grass")
     for _ in range(wide * long // 68):
@@ -154,26 +160,30 @@ def turned(model, degrees):
 # ---------------------------------------------------------------- who sits on it ---
 
 HIP = 2.9  # the hip joint over the seat
-# Each pose: how far the trunk and the head lean forward, in degrees; per leg where the ankle is, the way the knee
-# points and how the foot is tipped; per arm where the wrist is and the way the elbow points. x ahead, y to the left.
+# Each pose: how far ahead of the bench's middle the hips are; how far the trunk and the head lean forward, in degrees;
+# per leg where the ankle is, the way the knee points and how the foot is tipped; per arm where the wrist is and the way
+# the elbow points. x ahead, y to the left.
 POSES = {
     "rests": {
-        "lean": -9.0,
+        "hip": -0.6,
+        "lean": -15.0,
         "head": 0.0,
-        "legs": {"R": ((9.4, -3.1, 1.9), (0.3, -0.1, 1.0), 0.0), "L": ((10.2, 3.3, 1.9), (0.3, 0.1, 1.0), 0.0)},
-        "arms": {"R": ((6.0, -2.6, 16.0), (-0.6, -1.0, -0.6)), "L": ((6.4, 2.4, 16.0), (-0.6, 1.0, -0.6))},
+        "legs": {"R": ((9.4, -4.0, 1.9), (0.3, -0.15, 1.0), 0.0), "L": ((10.2, 4.2, 1.9), (0.3, 0.15, 1.0), 0.0)},
+        "arms": {"R": ((5.7, -1.6, 14.2), (-0.6, -0.4, -1.0)), "L": ((5.3, 1.3, 13.8), (-0.6, 0.4, -1.0))},
     },
     "leans": {
-        "lean": 34.0,
+        "hip": -0.5,
+        "lean": 40.0,
         "head": 10.0,
-        "legs": {"R": ((8.8, -4.2, 1.9), (0.3, -0.2, 1.0), 0.0), "L": ((9.6, 4.2, 1.9), (0.3, 0.2, 1.0), 0.0)},
-        "arms": {"R": ((13.2, -1.5, 16.4), (-0.2, -0.7, -1.0)), "L": ((13.2, 1.5, 16.4), (-0.2, 0.7, -1.0))},
+        "legs": {"R": ((8.8, -5.0, 1.9), (0.3, -0.2, 1.0), 0.0), "L": ((9.6, 5.0, 1.9), (0.3, 0.2, 1.0), 0.0)},
+        "arms": {"R": ((11.2, -1.9, 11.9), (-0.1, -0.6, -0.2)), "L": ((10.8, 1.8, 11.6), (-0.1, 0.6, -0.2))},
     },
     "crosses": {
-        "lean": -11.0,
+        "hip": -0.6,
+        "lean": -15.0,
         "head": 2.0,
         "legs": {"R": ((14.2, 1.6, 8.2), (0.2, -0.1, 1.0), -18.0), "L": ((9.2, 2.8, 1.9), (0.3, 0.1, 1.0), 0.0)},
-        "arms": {"R": ((7.4, -2.2, 18.4), (-0.5, -1.0, -0.7)), "L": ((7.6, 1.6, 18.0), (-0.5, 1.0, -0.7))},
+        "arms": {"R": ((5.4, -4.8, 14.2), (-0.6, -0.6, -1.0)), "L": ((5.3, 2.7, 14.8), (-0.6, 0.5, -1.0))},
     },
 }
 
@@ -201,7 +211,7 @@ def seated(how):
         return Vector((0.0, 0.0, -1.0)).rotation_difference(end - start).to_matrix()
 
     rest = walker.HIP_REST
-    move("pelvis", Vector((0.0, 0.0, rest)), Vector((0.0, 0.0, SEAT_TOP + HIP)), turn("Y", how["lean"] * 0.5))
+    move("pelvis", Vector((0.0, 0.0, rest)), Vector((how["hip"], 0.0, SEAT_TOP + HIP)), turn("Y", how["lean"] * 0.5))
     waist = Vector((0.0, 0.0, rest + 2.0))
     move("chest", waist, moves["pelvis"] @ waist, turn("Y", how["lean"]))
     neck = Vector((0.0, 0.0, walker.NECK))
@@ -238,7 +248,8 @@ class Sitting:
         self.bench = self.stand_bench()
 
     def settle(self):
-        """Keeps the pose as it is, and presses flat what would sink into the seat."""
+        """Keeps the pose as it is, and presses flat what would sink into the seat or the back rest."""
+        free = math.inf
         for part in self.studio.rig.children:  # a hidden part is not posed
             part.hide_viewport = False
         graph = bpy.context.evaluated_depsgraph_get()
@@ -252,6 +263,10 @@ class Sitting:
                 at = vertex.co
                 if at.x < SEAT_FRONT and at.z < SEAT_TOP + 0.05:
                     at.z = SEAT_TOP + 0.05
+                if part.name == "coat":
+                    free = min(free, at.x - back_rest(at.z))
+                at.x = max(at.x, back_rest(at.z) + 0.05)
+        print(f"the back is {free:.1f} from the back rest")
         self.lowest()
 
     def lowest(self):

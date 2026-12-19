@@ -28,7 +28,7 @@ SAID = {"south": "From the front", "east": "From the side, facing right", "west"
 # How far the middle of a bench beside the path stands from the path's edge, so that the shoes of who rests there end
 # at it.
 BACK = 15.5
-NEEDS, LANE = 28.0, 40.0  # what the mother needs to pass, and the plan's path
+NEEDS, LANE = 28.0, 40.0  # what the mother needs to pass, and the path of the park drawn by `corner.py`
 
 
 def opened(path):
