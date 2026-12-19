@@ -75,7 +75,7 @@ on the ground:
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made from main at
 340571419da498a881af522b6e7bed20a48c045b. The streets and the delivery van are those of f791aec5326abc44aa3e4f9abe6b5d76da8044bf
 (`refs/pull/2422/head`), the ground of b99e017a2caa9ef5dbcffddbd7dfdae68bbc184b (`refs/pull/2410/head`) and the fronts of
-f736e398283ff062cd9269e3dacbe797432fa666 (`refs/pull/2424/head`). The scripts here are at `refs/pull/PRNUMBER/head`.
+f736e398283ff062cd9269e3dacbe797432fa666 (`refs/pull/2424/head`). The scripts here are at `refs/pull/2440/head`.
 
 ```bash
 here=docs/evidence/brisk-toad-a-mail-truck-2026-12-19
