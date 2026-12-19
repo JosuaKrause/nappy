@@ -49,7 +49,7 @@ for number, (kind, look) in enumerate(shops.KINDS.items()):
 PARTS["shop_burnt"] = (shop(shut.BurntShop), -8, -14, (144, 110))  # with the soot over it
 
 
-def bay(build, hole, wide=BAY, rows=150):
+def bay(build, hole, wide=BAY, rows=240):
     """A part that stands in a bay, or in two, of the wall."""
     return lambda: kit.standing(build, wide, rows, [hole] if hole else [])
 
@@ -101,8 +101,8 @@ for name, flight, pot in (
     ("landing_a", False, False),
     ("landing_b", False, True),
 ):
-    size = (8, 48, (112, 112)) if not flight else (8, -20, (112, 112))
-    escape = bay(lambda s, f=flight, p=pot: houses.FireEscape(s, BAY, 64, f, p), None, 2 * BAY)
+    size = (8, 44 if flight else 112, (112, 112))
+    escape = bay(lambda s, f=flight, p=pot: houses.FireEscape(s, BAY, 128, f, p), None, 2 * BAY)
     PARTS[f"escape_{name}"] = (escape, *size)
 
 # What runs along a wall, a bay of it, so that it meets itself at both ends.
@@ -118,7 +118,7 @@ for name, side in (("west", -1), ("east", 1)):
     PARTS[f"yard_{name}"] = (yard, -6, -72, (140, 96))
 
 # The parts whose ground point is not on the sidewalk but so many rows up the wall, on a floor's line or the roof's.
-OVER = {"window_": 64, "escape_": 64, "pipe_on": 64, "cornice": 192}
+OVER = {"window_": 64, "escape_": 128, "pipe_on": 64, "cornice": 192}
 
 
 def posters(today):
@@ -143,7 +143,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="the folder the parts go to")
     parser.add_argument("--fine", type=Path, help="a folder for the same eight times finer")
     parser.add_argument("--only", nargs="*", help="these parts alone")
-    parser.add_argument("--samples", type=int, default=96, help="rays of light to a fine pixel")
+    parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
     parser.add_argument("--today", type=Path, help="the game's drawings, four points to a pixel, for the posters")
     options = parser.parse_args(argv)
     if options.today:

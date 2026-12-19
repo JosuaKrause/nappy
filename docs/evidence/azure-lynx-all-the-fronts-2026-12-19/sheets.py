@@ -167,12 +167,12 @@ WINDOWS = [
     [("dark_bars", "Ground floor"), ("lit_bars", "Lit"), ("dark_flowers", "Flowers"), ("lit_flowers", "Lit"),
      ("dark_cooler", "Cooler"), ("dark_shutters", "Shutters"), ("lit_shutters", "Lit")],
     [("tall_dark", "Tall"), ("tall_lit", "Tall, lit"), ("burnt", "Burnt"), ("tall_burnt", "Tall, burnt"),
-     ("sealed", "The neighbor's")],
+     ("sealed", "Neighbor")],
 ]  # fmt: skip
 OLD_WINDOWS = {
     "window_dark": "Today: dark", "window_lit": "Lit", "window_tall_dark": "Tall", "window_tall_lit": "Tall, lit",
     "window_shuttered_dark": "Shutters", "window_shuttered_lit": "Lit", "window_burnt": "Burnt",
-    "window_tall_burnt": "Tall, burnt", "window_boarded_sealed": "The neighbor's",
+    "window_tall_burnt": "Tall, burnt", "window_boarded_sealed": "Neighbor",
 }  # fmt: skip
 OLD_DOORS = {
     "entrance_door": "Today: house", "entrance_door_industrial": "Workshop", "entrance_door_burnt": "Burnt",
@@ -233,8 +233,13 @@ class House:
         for x in (0, self.wide - 1):  # the house's own edge
             self.made.paste((*(int(v * 255) for v in (0.2, 0.18, 0.2)), 255), (x, self.ROOM, x + 1, self.foot))
 
-    def put(self, name, bay, floor=0):
-        self.parts.lay(self.made, name, (round(bay * BAY), self.foot - floor * FLOOR))
+    def put(self, name, bay, floor=0, lower=0):
+        """A part in a bay of a floor, `lower` rows under its place. Nothing of it goes over the wall's head."""
+        over = Image.new("RGBA", self.made.size)
+        self.parts.lay(over, name, (round(bay * BAY), self.foot - floor * FLOOR + lower))
+        if name not in ("cornice", "course"):
+            over.paste((0, 0, 0, 0), (0, 0, self.wide, self.ROOM - 3))
+        self.made.alpha_composite(over)
         return self
 
     def row(self, names, floor=0):
@@ -307,7 +312,7 @@ class Scene:
 def ordinary(parts):
     """A street on an ordinary day: two shops with a house door and a window between them, her house, two more shops."""
     west = House(parts, 5, 3, "straw")
-    west.row("shop_bread - door_green shop_grocer -")
+    west.row("shop_signs - door_green shop_grocer -")
     west.row("lit_lamp dark_plant dark_flowers lit_books dark_drawn", 1).row(
         "dark_cat lit_kitchen dark_plant dark_cooler lit_blind", 2
     )
@@ -317,7 +322,7 @@ def ordinary(parts):
         "lit_books dark_cat dark_plant lit_blind dark_drawn", 2
     )
     east = House(parts, 5, 4, "umber")
-    east.row("shop_cafe - door_blue shop_signs_board -")
+    east.row("shop_cafe - door_blue lit_bars dark_flowers")
     east.row("tall_dark tall_lit tall_dark tall_lit tall_dark", 1)
     east.row("dark_shutters lit_lamp dark_plant lit_shutters dark_drawn", 2).row(
         "dark_cat dark_drawn lit_books dark_plant dark_cooler", 3
@@ -350,7 +355,7 @@ def later(parts):
     east = House(parts, 3, 4, "clay")
     east.row("door_steel shop_bread_boarded -").row("dark_shutters dark_drawn lit_shutters", 1)
     east.row("dark_plant dark_shutters dark_drawn", 2).row("dark_cat dark_drawn lit_blind", 3)
-    for bay, name in ((1.5, "poster_leader"), (2.5, "poster_rules"), (3.5, "poster_leader")):
+    for bay, name in ((0, "poster_leader"), (2.5, "poster_rules"), (3.5, "poster_leader")):
         west.put(name, bay)
     for bay, name in ((0.5, "poster_uniform"), (2.5, "poster_rules_torn")):
         public.put(name, bay)
@@ -401,7 +406,7 @@ def old_escape(parts, times):
                 kit.lay(scene, Image.open(sheet.police.ART / "tiles/sidewalk.png").convert("RGBA"), (at[0], foot))
     for floor, name in ((1, "fire_escape_platform_a"), (2, "fire_escape_b"), (3, "fire_escape_a")):
         made = parts.drawn(name)
-        kit.lay(scene, made, (24, 4 * TILE - floor * TILE + (TILE if "platform" not in name else 8) - made.height))
+        kit.lay(scene, made, (24, (5 - floor) * TILE - made.height))
     return first.larger(scene, times)
 
 
@@ -438,7 +443,7 @@ def places_for_posters(parts):
         b.put(f"poster_{name}", (x - 32) / BAY)
     c.row("shop_bread - shop_pharmacy -")
     for x, name in ((58, "leader"), (110, "rules"), (186, "uniform"), (238, "leader")):
-        c.put(f"poster_{name}", (x - 32) / BAY)
+        c.put(f"poster_{name}", (x - 32) / BAY, lower=6)
     d.row("lit_lamp dark_plant lit_kitchen dark_drawn")
     for bay, name in ((0, "leader"), (1, "rules"), (2, "uniform"), (3, "leader")):
         d.put(f"poster_{name}", bay)

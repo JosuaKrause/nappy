@@ -77,6 +77,53 @@ front, the lamps and the tills read. The cafe is the weakest: its tables read as
 **What looks weak:** every boarded up door is the same but for its wood, and the soot over the burnt shop stands in four points, like
 flames.
 
+## The houses
+
+| Picture | What it shows |
+|---|---|
+| `doors.png`, `doors-large.png` | The house doors, the workshop's, the burnt one, and hers in its four states |
+| `windows.png`, `windows-large.png` | The windows, upper floors, ground floors, tall ones, burnt ones and the neighbor's |
+| `escape-portico-yards.png`, `escape-portico-yards-large.png` | A fire escape on its house, the portico, her two front yards |
+
+- **House doors:** the first one's model in three colors. **The workshop's:** a steel leaf with a bar to push and a small pane with wire in
+  it, behind which are racks of crates; its sill is striped yellow and black, as today. **Burnt:** one leaf gone, three planks across.
+- **Her door:** one sees the same hall through its glass as when it stands open. Sealed, it has the notice on one leaf and two strips of
+  paper from the other leaf to the frame; open again, the strips are cut.
+- **Windows:** four rooms with a lamp on (an armchair, a kitchen table, shelves of books, a blind half down) and three without (a plant, a
+  cat under a blind, drawn curtains). A ground floor has the same windows, some behind a grille, with flowers or with a cooling machine.
+  Where a lamp is on behind shutters, its light comes out between the slats.
+- **Fire escape:** balconies with floors of bars one sees the house through, brackets, flights with treads and rails, a pot or none.
+- **Portico:** two columns in front of a porch, with steps, a pediment, and a pair of wooden doors at the back.
+- **Her front yards:** a brick wall with a stone cap, a hedge behind it, grass with flat stones, a bed with flowers along the house; a bench
+  in one, two cans for the rubbish in the other.
+
+**What looks weak:** the fanlight and the rings of the portico's doors do not show under its beam. The balconies' floors are nearly black at
+the game's size, and the lowest covers the head of what is under it, so an escape goes over house windows and not over a shop. The cat and
+the plant are small spots.
+
+## The posters
+
+| Picture | What it shows |
+|---|---|
+| `posters-where.png`, `posters-where-large.png` | The four places a poster can hang: A on the wall between the windows, B on shut shops, C on the windows of open shops, D on the windows of houses |
+| `posters.png` | The six sheets, and three torn, beside today's |
+
+A sheet is 20 by 22 as today, printed from the game's own drawing on paper that waves a little, with a corner come off. Between two
+windows there are 31 pixels of bare wall, so it fits with 5 on each side.
+
+**What the pictures say:** A and B read at once. On an open shop (C) two sheets hide half of what the window is for, and on a house
+window (D) a sheet covers the glass nearly whole, so the house looks blind. They speak for A, and B beside it.
+
+## The street
+
+| Picture | What it shows |
+|---|---|
+| `street.png` | As large as on the screen: three houses with shops, her house between them with its yards, her with the stroller, the father at the door, three people, a van |
+| `street-later.png` | The same street's length once the regime has it: a shop shut and one boarded up, posters, the neighbor's window, a public house, a burnt house |
+
+The sidewalk, the road, the roofs, the van and the people are not of this folder: they are the planned corner's and the game's. The roofs
+are all one color there, and the house's shadow is the planned corner's.
+
 ## Make them again
 
 Made from main at d586c93e78726caffbbcc49373672cbf30deb0d9 with Blender 5.2.5 LTS, with no window. From the root of the repository:
@@ -89,7 +136,7 @@ blender --background --factory-startup --threads 8 --python-exit-code 1 --python
 uv run python $here/sheets.py --today /tmp/today
 ```
 
-`make.py --only NAME ...` renders some parts alone.
+`make.py --only NAME ...` renders some parts alone. The shops were rendered with `--samples 96`, the rest with `--samples 24`.
 
 - `make.py` is the list of the parts and how each is cut out of its wall; `kit.py` has the wall, the cutting and the shapes the fronts share.
 - `shops.py` has the kinds of shop, `shut.py` their shutters, boards and fire, `houses.py` the doors, windows and the rest of a house.
