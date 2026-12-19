@@ -22,6 +22,7 @@ What we find weak ourselves:
 - windows with a grille, flowers or a cooling machine;
 - green, black and blue house doors, and a brown red one that only her house has;
 - lighter walls;
+- a wide stone ledge along the top of every house, a little over the front of its roof;
 - two lamps and a carved board over a shop that has no awning;
 - in her front yards a hedge, a flower bed, a bench and two trash cans.
 

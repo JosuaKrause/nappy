@@ -86,11 +86,12 @@ front, the lamps and the tills read. The cafe is the weakest: its tables read as
 
 | Picture | What it shows |
 |---|---|
-| `burnt-house.png`, `burnt-house-large.png` | A burnt house whole, beside today's |
+| `burnt-house.png`, `burnt-house-large.png` | A burnt house whole, beside two of today's as the game paints them: one with shops, one with a house door, since no front has both today |
 
 - **The burnt house:** the ledge, the bands between the floors and the foot of the wall are black, each stone in a shade of its own, with
   pieces broken out of the ledge and teeth gone under it; the rain pipes are bent and rusty. The soot over a top window runs out on the
-  ledge.
+  ledge. Its wall is the sand colored house's, drained by the game's own rule (`Palette.burnt_wall()`). The one tall window is there to
+  show that part.
 
 **What looks weak:** every boarded up door is the same but for its wood, and the soot over the burnt shop stands in four points, like
 flames.
@@ -115,11 +116,12 @@ flames.
 - **Her front yards:** a brick wall with a stone cap, a hedge behind it, grass with flat stones, a bed with flowers along the house; a bench
   in one, two cans for the rubbish in the other. Each is two bays wide to the pixel, its posts and their caps included.
 - **The ledge at the roof** stands six rows over the wall's head, where it covers the front of the roof, and two under it, so the stone
-  over a top window ends below it and stands in its shade. **A rain pipe** ends on the roof of a shop that stands in its bay.
+  over a top window ends below it and stands in its shade. On a house one floor high the roof of a shop or of a door stands out farther
+  and covers the ledge's lowest rows. **A rain pipe** ends on the roof of a shop that stands in its bay.
 
 **What looks weak:** the fanlight and the rings of the portico's doors do not show under its beam. The balconies' floors are nearly black at
 the game's size, and the lowest covers the head of what is under it, so an escape goes over house windows and not over a shop. The cat and
-the plant are small spots. Where a house door stands in the last bay, as on the burnt house, its bells hang over the rain pipe.
+the plant are small spots.
 
 ## The posters
 
@@ -131,19 +133,30 @@ the plant are small spots. Where a house door stands in the last bay, as on the 
 A sheet is 20 by 22 as today, printed from the game's own drawing on paper that waves a little, with a corner come off. Between two
 windows there are 31 pixels of bare wall, so it fits with 5 free on each side, and it hangs only where it has those 5.
 
-**What A costs: beside a house door none hangs.** Between a window and the door's stones there are 26 pixels, and between the bells on the
-other side and the next window 19, where a sheet and its margins take 30. So a house with a door between two windows loses two places;
-picture A shows its door with none beside it.
+**What A costs: few places.** A sheet and its margins take 30 pixels. Where they are free on a ground floor, and where not:
+
+| Beside each other | Pixels free | A sheet |
+|---|---|---|
+| Two windows in bays side by side | 31 | fits |
+| A window and a portico | 35 | fits |
+| A window and the stones of a house door | 26 | none |
+| The bells of a house door and a window | 19 | none |
+| A shop, which fills its bays to the edge, and a window | 16 | none |
+| The last window and the end of the house | 16, and 9 to a rain pipe | none |
+
+So a house with two shops and a door, as the plan has it along a block (its section 3.3), offers no place on its wall at all, and the sheets
+there need its shops shut (B).
 
 **What the pictures say:** A and B read at once. On an open shop (C) two sheets hide half of what the window is for, and on a house
-window (D) a sheet covers the glass nearly whole, so the house looks blind. They speak for A, and B beside it. Which it is, is the player's to say.
+window (D) a sheet covers the glass nearly whole, so the house looks blind. They speak for A and B together, since A
+alone has no place on many houses. Which it is, is the player's to say.
 
 ## The street
 
 | Picture | What it shows |
 |---|---|
 | `street.png` | As large as on the screen: three houses with shops, her house between them with its yards, her with the stroller, the father at the door, three people, a van |
-| `street-later.png` | The same street's length once the regime has it: a shop shut and one boarded up, posters on a shut shop and between windows, a public building, a burnt house |
+| `street-later.png` | The same street's length once the regime has it: a shop shut and one boarded up, posters, a public building, a burnt house. One sheet hangs between two windows, two between a window and the portico, one on the door of the shut shop |
 
 The sidewalk, the road, the roofs, the van and the people are not of this folder: they are the planned corner's and the game's. The roofs
 are all one color there, but for the burnt house's, which is blackened by the game's own rule (`Palette.burnt()`), and the house's shadow is
@@ -159,6 +172,15 @@ tools/svg-preview.sh --scale 1 --scale 4 --out /tmp/today \
     art/buildings/*.svg art/events/posters/*.svg art/props/door.svg art/props/civic_portico.svg
 blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/make.py -- --out $here/renders --today /tmp/today
 uv run python $here/sheets.py --today /tmp/today
+```
+
+`renders/today_burnt.json` is what the game paints for the two burnt houses of today: every picture, its place and its color, as `Building`
+hands them to its drawer. `today_burnt.gd` writes it, on the code of this branch:
+
+```bash
+cp $here/today_burnt.gd tests/test_zz_today_burnt.gd
+TODAY_BURNT=$PWD/$here/renders/today_burnt.json tools/test.sh test_zz_today_burnt.gd
+rm tests/test_zz_today_burnt.gd*
 ```
 
 `make.py --only NAME ...` renders some parts alone. The shops were rendered on the

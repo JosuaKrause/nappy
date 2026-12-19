@@ -28,7 +28,9 @@ BAY = FLOOR = 64
 NEAR = 3 * ZOOM  # three times as large as on the screen
 # The walls: the game's colors of a roof (`Palette.building_roof()`), less dark than it makes a wall of them today.
 WALLS = {"sand": "c2a179", "clay": "b08968", "dust": "a8907a", "straw": "cbb391", "umber": "9d7f68", "wheat": "bda386"}
-WALLS["ash"] = "8d8680"  # a burnt house's wall, drained of its color (`Palette.burnt_wall()`)
+# A burnt house's wall: the game drains the wall of the house that burned (`Palette.burnt_wall()`, 0.62 of the way to
+# 5b5550), here the sand colored one's, after it is as dark as `WALL_SHARE` makes it: 120, 105 and 89.
+WALLS["ash"] = "8c7a67"
 WALL_SHARE, WALL_SHARE_TODAY = 0.86, 0.58
 KINDS = {"grocer": "a", "cafe": "b", "pharmacy": "c", "signs": "d", "bread": None}
 TITLES = {"grocer": "Greengrocer", "cafe": "Cafe", "pharmacy": "Pharmacy", "signs": "Sign maker", "bread": "Bread"}
@@ -216,7 +218,7 @@ class House:
     ROOM = 40
     LEDGE = 6  # so many rows of the ledge stand over the wall's head, before the roof
 
-    def __init__(self, parts, bays, floors, color, pipes=True, burnt=False):
+    def __init__(self, parts, bays, floors, color, pipes="we", burnt=False):
         self.parts, self.bays, self.floors = parts, bays, floors
         self.color, self.pipes, self.burnt = color, pipes, burnt
         self.wide, self.high = bays * BAY, floors * FLOOR
@@ -253,10 +255,10 @@ class House:
             self.lay(made, f"plinth{end}", bay)
             for floor in range(1, self.floors):
                 self.lay(made, self.stone("course", bay + floor), bay, floor - 1)
-        if self.pipes:
+        if self.pipes:  # its sides with a rain pipe
             shops = {at + k for name, at, *_ in self.over if name.startswith("shop_") for k in (0, 1)}
-            for x, bay in ((-4, 0), (self.wide - 12, self.bays - 1)):
-                for floor in range(self.floors):
+            for side, x, bay in (("w", -4, 0), ("e", self.wide - 12, self.bays - 1)):
+                for floor in range(self.floors if side in self.pipes else 0):
                     if floor or bay not in shops:  # over a shop the pipe ends on its roof
                         at = (x, self.foot - floor * FLOOR)
                         self.parts.lay(made, f"pipe_on{end}" if floor else f"pipe{end}", at)
@@ -368,16 +370,16 @@ def ordinary(parts):
 
 def burnt_house(parts):
     """A house of three bays and floors after a fire."""
-    burnt = House(parts, 3, 3, "ash", burnt=True)
+    burnt = House(parts, 3, 3, "ash", pipes="w", burnt=True)  # in the east the bells of its door hang
     burnt.row("shop_burnt - door_burnt").row("burnt tall_burnt burnt", 1).row("burnt_top burnt_top burnt_top", 2)
     return burnt
 
 
 def later(parts):
     """A street once the regime has it: shops shut and boarded up, a public building, a burnt house, posters. A sheet
-    hangs on a wall only where 5 pixels stay free on each side of it, so none hangs beside a house door."""
+    hangs on a wall only where 5 pixels stay free on each side of it: between two windows and beside the portico."""
     west = House(parts, 5, 3, "dust")
-    west.row("shop_pharmacy_shut - dark_bars door_black dark_drawn").row(
+    west.row("shop_pharmacy_shut - door_black dark_bars dark_drawn").row(
         "dark_shutters dark_shutters dark_drawn lit_shutters dark_shutters", 1
     )
     west.row("dark_drawn lit_blind dark_shutters dark_drawn dark_shutters", 2)
@@ -389,6 +391,7 @@ def later(parts):
     east.row("door_steel shop_bread_boarded -").row("dark_shutters dark_drawn lit_shutters", 1)
     east.row("dark_plant dark_shutters dark_drawn", 2).row("dark_cat dark_drawn lit_blind", 3)
     west.put("poster_leader", -0.12)  # on the shutter of the shop's door
+    west.put("poster_rules", 3.5)  # between two windows
     for bay, name in ((0.5, "poster_uniform"), (2.5, "poster_rules_torn")):
         public.put(name, bay)
     made = Scene([(west, 0, 0), (public, 5, 0), (burnt, 9, 0), (east, 12, 0)])
@@ -415,7 +418,7 @@ def piece(house, times=ZOOM, walk=14, over=House.LEDGE):
 
 def escape(parts):
     """Two bays of a house with its fire escape."""
-    house = House(parts, 2, 4, "clay", pipes=False)
+    house = House(parts, 2, 4, "clay", pipes="")
     house.row("door_black dark_bars").row("dark_plant lit_lamp", 1).row("lit_books dark_drawn", 2).row(
         "dark_cat lit_kitchen", 3
     )
@@ -460,35 +463,33 @@ def iron_and_stone(parts, out):
         )
 
 
-def old_burnt(parts, times):
-    """Today's burnt building, four tiles wide, with the charred edge of its roof."""
-    roof_rows, floors = 1, 3
-    scene = Image.new("RGBA", (4 * TILE, (roof_rows + floors) * TILE + 10))
-    blackened = "574b42"  # `Palette.burnt()` of the sand colored roof
-    for column in range(4):
-        kit.lay(scene, multiplied(parts.drawn("roof"), blackened, 1.0), (column * TILE, 0))
-        kit.lay(scene, parts.drawn(f"roof_edge_s_burnt{'_b' if column % 2 else ''}"), (column * TILE, 0))
-        for floor in range(floors):
-            at = (column * TILE, (roof_rows + floors - 1 - floor) * TILE)
-            kit.lay(scene, multiplied(parts.drawn("wall"), WALLS["ash"], WALL_SHARE_TODAY), at)
-            if floor:
-                kit.lay(scene, parts.drawn("window_tall_burnt" if (floor, column) == (1, 1) else "window_burnt"), at)
-            else:
-                kit.lay(scene, parts.drawn("wall_base"), at)
-        walk = Image.open(sheet.police.ART / "tiles/sidewalk.png").convert("RGBA")
-        kit.lay(scene, walk, (column * TILE, (roof_rows + floors) * TILE))
-    foot = (roof_rows + floors) * TILE
-    for name, x in (("storefront_burnt", 0), ("entrance_door_burnt", 2 * TILE + TILE // 2)):
-        made = parts.drawn(name)
-        kit.lay(scene, made, (x, foot - made.height))
+def old_burnt(parts, name, times):
+    """A burnt house of today, as the game paints it: each picture, its place and its color are what `today_burnt.gd`
+    wrote down. Four tiles wide, three floors and a row of roof high, over a strip of sidewalk."""
+    painted = json.loads((parts.renders / "today_burnt.json").read_text())[name]
+    foot, wide = 4 * TILE, 4 * TILE
+    scene = Image.new("RGBA", (wide, foot + 10))
+    walk = Image.open(sheet.police.ART / "tiles/sidewalk.png").convert("RGBA")
+    for x in range(0, wide, TILE):
+        kit.lay(scene, walk, (x, foot))
+    for one in painted:
+        made = multiplied(parts.drawn(one["picture"].split("/")[1]), one["color"], 1.0)
+        x, y = round(one["x"]) + wide // 2, round(one["y"]) + foot
+        if one["standing"]:
+            x, y = x - made.width // 2, y - made.height
+        kit.lay(scene, made, (x, y))
     return first.larger(scene, times)
 
 
 def burnt(parts, out):
-    """A burnt house whole, beside today's."""
+    """A burnt house whole, beside two of today's: a front with shops has no house door there."""
     for times, name in ((ZOOM, "burnt-house"), (NEAR, "burnt-house-large")):
-        pair = [(piece(burnt_house(parts), times=times, over=24), "A burnt house"), (old_burnt(parts, times), "Today")]
-        first.page([pair], out / f"{name}.png")
+        row = [
+            (piece(burnt_house(parts), times=times, over=24), "A burnt house"),
+            (old_burnt(parts, "shops", times), "Today: with shops"),
+            (old_burnt(parts, "door", times), "Today: with a door"),
+        ]
+        first.page([row], out / f"{name}.png")
 
 
 # ---------------------------------------------------------------------------------- the posters ---
@@ -499,7 +500,7 @@ POSTERS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 def places_for_posters(parts):
     """The four places a poster could hang at, each on four bays of a ground floor. Beside the house door there is no
     room for one: 5 pixels have to stay free on each side of it."""
-    a, b, c, d = (House(parts, 4, 1, "straw", pipes=False) for _ in range(4))
+    a, b, c, d = (House(parts, 4, 1, "straw", pipes="") for _ in range(4))
     a.row("lit_bars dark_plant dark_flowers door_green")
     for bay, name in ((0.5, "leader"), (1.5, "rules")):
         a.put(f"poster_{name}", bay)
