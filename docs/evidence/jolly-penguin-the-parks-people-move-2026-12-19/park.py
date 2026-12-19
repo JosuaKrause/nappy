@@ -464,9 +464,9 @@ def the_park(people, today, out):
     floor = ground()
     times = [n / FPS for n in range(FPS * SECONDS)]
     new = [new_park(people, floor, at) for at in times]
-    clip([grown(one, SCREEN).convert("RGB") for one in new], out / "1-a-park.webp")
+    clip([grown(one, SCREEN).convert("RGB") for one in new], out / "1-a-park-2.webp")
     # Nobody but her needs more than ten pictures a second, and the enlarged one is to watch the others.
-    clip([grown(one, 4).convert("RGB") for one in new[::2]], out / "2-a-park-larger.webp", FPS // 2)
+    clip([grown(one, 4).convert("RGB") for one in new[::2]], out / "2-a-park-larger-2.webp", FPS // 2)
     saved(grown(old_park(today, floor, 3.0), SCREEN).convert("RGB"), out / "8-today.png")
 
 
@@ -521,7 +521,7 @@ def each_alone(people, out):
             one = labelled(grown(portrait(people, kind, way, who, coat, tuple(state)), 4), name)
             page.paste(one, (cell[0] * (place % 4), cell[1] * (place // 4)))
         frames.append(page)
-    clip(frames, out / "3-each-motion-alone.webp")
+    clip(frames, out / "3-each-motion-alone-2.webp")
 
 
 SAYS = {"south": "From the front", "east": "Facing right", "west": "Facing left", "north": "From behind"}
@@ -568,7 +568,7 @@ def sheets(people, out, kinds):
         for part, way in itertools.product((POSES["sitter"][:6], POSES["sitter"][6:]), SAYS):
             cells += [(says, portrait(people, "sitter", way, *wears["sitter"], (pose.rstrip("+"), pose.endswith("+"), "open")))
                       for pose, says in part]  # fmt: skip
-        saved(grid(cells, 6, 3, (56, 60), 120, list(SAYS.values()) * 2), out / "5-sitting.png")
+        saved(grid(cells, 6, 3, (56, 60), 120, list(SAYS.values()) * 2), out / "5-sitting-2.png")
     if "stander" in kinds:
         cells = []
         for who, coat in (("gray", "sand"), ("curls", "steel")):
@@ -609,7 +609,7 @@ def who_they_are(people, out, kinds):
     page = Image.new("RGB", (max(above.width, below.width), above.height + below.height + 16), PAPER)
     page.paste(above, (0, 0))
     page.paste(below, (0, above.height + 16))
-    saved(page, out / "4-who-they-are.png")
+    saved(page, out / "4-who-they-are-2.png")
 
 
 def counted(people):

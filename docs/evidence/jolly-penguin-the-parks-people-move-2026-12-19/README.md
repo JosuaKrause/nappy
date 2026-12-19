@@ -14,11 +14,11 @@ everybody is are picked by hand. No phone was measured: the cost below is counte
 
 | Picture | What it shows |
 |---|---|
-| `1-a-park.webp` | Four people on benches, three on the grass and two children, 15 seconds, at the size on screen. The mother walks past once each way |
-| `2-a-park-larger.webp` | The same, twice as large |
-| `3-each-motion-alone.webp` | Every motion alone, twice as large as on screen |
-| `4-who-they-are.png` | The four grown-ups and the two children, then every head: from the front, facing right, from behind |
-| `5-sitting.png`, `6-standing.png`, `7-playing.png` | Every pose by its name, from four sides |
+| `1-a-park-2.webp` | Four people on benches, three on the grass and two children, 15 seconds, at the size on screen. The mother walks past once each way |
+| `2-a-park-larger-2.webp` | The same, twice as large |
+| `3-each-motion-alone-2.webp` | Every motion alone, twice as large as on screen |
+| `4-who-they-are-2.png` | The four grown-ups and the two children, then every head: from the front, facing right, from behind |
+| `5-sitting-2.png`, `6-standing.png`, `7-playing.png` | Every pose by its name, from four sides |
 | `8-today.png` | The same park with the people of today, who stand still. They and their benches are only drawn from the front |
 
 ## What moves
@@ -26,7 +26,7 @@ everybody is are picked by hand. No phone was measured: the cost below is counte
 | Motion | Who | How often | How much of the picture changes, from the front and from the side |
 |---|---|---|---|
 | Blink | everybody | every 2.5 to 5.5 seconds, shut for 0.17 | 10 and 4 pixels; a child's 10 and 3 |
-| Breath | who sits or stands | in and out in 3 to 4.4 seconds; the chest and the head rise by one pixel | 119 and 98; sitting 138 and 98 |
+| Breath | who sits or stands | in and out in 3 to 4.4 seconds; the chest and the head rise by one pixel | 119 and 98; sitting 140 and 95 |
 | Head turned by 32 degrees to one side | everybody | every 4 to 8 seconds or a little more, held for 1.2 to 2.8 | 28 and 42 |
 | Weight on the other leg | who stands | every 3 to 6 seconds, over a picture with the weight on both | 325 and 213 |
 | Another way of sitting | who sits | every 5 to 10 seconds, over three pictures of 0.15 seconds each | not counted |
@@ -51,8 +51,9 @@ Three pictures, the coat, then the hands and legs, then the head:
 - **The head** is a picture of its own with its place written beside each coat. One set of them serves who sits and who
   stands. A blink or a turn of the head changes only this one, and a breath moves it up by a pixel.
 
-Where a chest has risen over hands and legs that did not move, the two were compared with a picture rendered whole: no
-pixel lies open between them in any pose.
+The hands stay where they are while the chest rises; in the model, arms that hang nearly straight go up with it. So the two
+were compared with a picture rendered whole. In 14 of the 36 poses and sides, one to six pixels differ. Four of these were
+looked at enlarged, and no gap shows between a sleeve and its hand.
 
 The grown-ups are the crowd's modelled pedestrian (`docs/evidence/speckled-magpie-blender-walker-2026-12-13/`), in the
 seat of `docs/evidence/dappled-gecko-bench-from-the-side-2026-12-19/`. That pedestrian wears dark glasses, behind which no
@@ -91,6 +92,7 @@ less.
 `people.py` renders the parts with Blender 5.2 and no window, in about ten minutes; `park.py` puts them together and
 prints the numbers above. The parts are not kept here. From the root of the repository, with `DIR` a folder outside it.
 Made from main at 340571419da498a881af522b6e7bed20a48c045b. The game's own pictures come from there too.
+Rendered in one run and in four, one for each `--only`, the pictures of the parts are the same byte for byte.
 
 ```bash
 here=docs/evidence/jolly-penguin-the-parks-people-move-2026-12-19
