@@ -255,7 +255,7 @@ func choose_lane(_roll: float) -> void:
 	_lane.start_in_a_lane(vertical, corridor, lane, CrowdLanes.road_direction(street, lane),
 			_rng.randf_range(Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y))
 
-## A car sits on the tile centre of its lane.
+## A car sits on the line of its lane.
 ##
 ## Overrides LaneStrategy.lane_centre_here.
 func lane_centre_here() -> float:

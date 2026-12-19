@@ -739,8 +739,8 @@ stops with precisely the arc's own length in front of it finds its own turn refu
 Three places a turn can happen, in order of preference: the arm the car picked, the other arm, an
 about-face in the middle of the junction box, and — only when a barrier leaves it no junction to
 reach — an about-face in the street. **That last one is the one manoeuvre whose swept body crosses a
-kerb**, by 8px, and it is a fact about the city rather than a concession: a half turn between two
-lanes 32px apart is a 16px arc, and a car's corners then reach 40px from the centre of it. The
+kerb**, and it is a fact about the city rather than a concession: a half turn between the two lanes
+of one road is as wide as they are apart, and a car's corners then reach past both kerbs. The
 alternative manoeuvre is a three-point turn, and the traffic has no reverse gear. Every hard blocker
 is still refused, so a car turning round in a dead end never touches what it stopped for.
 

@@ -1214,7 +1214,7 @@ func _face(vertical: bool) -> void:
 	_street_now = _lattice.streets(vertical)
 	_crossing_now = _lattice.cross_streets(vertical)
 
-## Where this agent travels in its lane. A car sits on the tile centre; a walker is pushed toward
+## Where this agent travels in its lane. A car sits on its lane's line; a walker is pushed toward
 ## the outer edge of its own footway, which is what leaves a gap between the two lanes of a
 ## pavement worth aiming at. See `CrowdLanes.SIDEWALK_LANE_SPREAD`.
 func _lane_centre_here() -> float:

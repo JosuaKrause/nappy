@@ -21,6 +21,10 @@ three. An about-face is half the ground between the two lanes, with no choice in
 find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
 would have to agree with the lane geometry to land on a lane, so it is the geometry.
 
+**An event car that turns a corner takes the same arc** (`WayOn`, through `CarTurn.into_an_arm()`),
+driven as a few straight pieces. It points along the piece it is on, so fewer pieces swing its nose
+further out than the arc does, over the far curb.
+
 The shape of it is easy to get wrong:
 
 - **A body swings to the outside of its turn.** A car has two pixels of slack in its lane, so a few
