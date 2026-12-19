@@ -46,7 +46,7 @@ class Planted(Town):
     """The four blocks with more street trees, so that each kind stands on one screen, and one before a wall."""
 
     def furnish(self, view):
-        """One birch of `town.py` is moved down its street, since a larger crown there covers an alley's mouth."""
+        """One birch of `town.py` is moved down its street, since a crown of either size there covers an alley's mouth."""
         plain = view.tree
         view.tree = lambda name, x, y: plain(name, x, 548 if (x, y) == (672, 518) else y)
         super().furnish(view)
@@ -129,6 +129,20 @@ def longest(shares, least=WHOLE):
     return best
 
 
+def ground(lines, norths):
+    """The ground on which somebody who stands still is hidden whole: how many pixels of it, and from how far to how far
+    north of the tree's foot. Each line runs along the sidewalk or up it, `norths` names the distance of each place."""
+    places = [
+        north
+        for line, way in zip(lines, norths, strict=True)
+        for one, north in zip(line, way, strict=True)
+        if one >= WHOLE
+    ]
+    return (
+        f"{len(places)} pixels of ground, {min(places)} to {max(places)} north of the foot" if places else "no ground"
+    )
+
+
 def car(tree, foot):
     """The most of a car on a street across that a tree at the road's south curb hides, on either half of the road."""
     most = 0.0
@@ -169,22 +183,29 @@ def measure(parts):
             crown = np.nonzero(wide >= 18)[0]  # the trunk, its guard and its stakes are narrower
             crown = crown[crown < foot[1] - 40]
             over = foot[1] - crown[-1] - 1, foot[1] - crown[0]
-            found = []
+            found, stands = [], []
             for who in (walker, her):
                 # along the sidewalk, on every line from the wall to the tree
                 lines = [[share(tree, foot, who, -x, TREE - y) for x in range(-90, 91)] for y in range(5, TREE)]
                 found.append(worst(lines))
                 if who is walker:  # up it, on every line from its curb to its wall
+                    stands.append(ground(lines, [[TREE - y] * 181 for y in range(5, TREE)]))
                     lines = [
                         [share(tree, foot, up, -x, y) for y in range(1, 130)] for x in range(6 - CURB, UP - CURB - 6)
                     ]
                     found.append(worst(lines))
+                    stands.append(ground(lines, [range(1, 130)] * len(lines)))
             wall = tree[: max(0, foot[1] - TREE)]  # what is over the foot of the wall
             print(
                 f"{size} {kind}: {made.width}x{made.height}, crown {wide[crown].max()} wide, from {over[0]} to {over[1]}, "
                 f"{tree[crown[0] : crown[-1] + 1].sum()} pixels; "
                 + "; ".join(f"{most:.0%}, {way} px or {way / STEP:.1f} steps, half {half}" for most, way, half in found)
                 + f"; of the wall {wall.sum()} pixels, up to {wall.shape[0]} high; of a car {car(tree, foot):.0%}"
+            )
+            rows, columns = np.nonzero(tree)
+            print(
+                f"    somebody who stands still is hidden whole: across on {stands[0]}; up on {stands[1]}. The tree reaches "
+                f"{foot[0] - columns.min()} west, {columns.max() + 1 - foot[0]} east, {foot[1] - rows.min()} north of its foot"
             )
 
 

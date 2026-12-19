@@ -19,8 +19,16 @@ group beside today's.
   the two birches, the beech, the linden and the acacia are modelled again for it: `street-trees.png` and `park-trees.png`.
 - Hedges go in park by park, some with two ways in, some with four, some parks with none (inbox #2442).
 
-**What is open:** which trees stand where. The street trees are the larger ones, 5 meters high, which is the pick made here, open to the
-player; `tree-sizes-upper.png` and `tree-sizes-lower.png` show them and the smaller ones, 4.2 meters high, on a whole screen.
+**What is open:** which trees stand where, and which size the streets get. Two things the player has said pull apart here:
+
+- "also, trees make it harder to spot events like yeller, dog walker, etc." (PLAYTEST-58), the man who shouts and the dog walker, with trees to be
+  "quite rare" for it;
+- "also the big versions of the trees generally look better than the small versions." (inbox #2451), which says nothing of what a tree hides.
+
+**The larger ones, 5 meters high, are the orchestrating session's pick**, told to the player with what it costs: on a street running up, a
+larger tree hides somebody who stands still on two to three and a half times as much ground as a smaller one, and half of somebody for a
+little longer ("What a street tree hides"). The smaller ones, 4.2 meters high, are modelled and ready. `tree-sizes-upper.png` and
+`tree-sizes-lower.png` show both on a whole screen.
 
 **Claim.** Each thing is a model at the plan's 25 pixels a meter, seen by the game's camera in the light of the new fronts and roofs, and
 each shadow is worked out from its model.
@@ -102,9 +110,10 @@ The large ones are three times as large as on the screen.
   - **The linden and the acacia**: the fork is inside the crown.
 - **Not changed, to the byte**: the oak, whose fork shows a little under its crown and which is the tree the player likes most; the fir and the bush, which
   have no bare fork.
-- **Why the larger ones look better**, the old small linden beside the old one of 5 meters: the small one's crown was a third of the tree (24 rows of
-  71), the larger one's nearly half (45 of 98), and the oak's is more; and its leaves were squeezed into heaps of about 20 pixels where the larger one's
-  have 45 and the oak's 150, so that no heap showed a light and a dark side. A small tree was the large one drawn small. The new linden has 30 to a heap, the smaller one 40.
+- **Why the larger ones look better**, the old small linden beside the old one of 5 meters: the small one's crown was a third of the tree
+  (24 rows of 71 from its lowest leaves to its top), the larger one's nearly half (46 of 98), and the oak's is more; and its leaves were
+  squeezed into heaps of about 20 pixels where the larger one's have 45 and the oak's 150, so that no heap showed a light and a dark side. A
+  small tree was the large one drawn small. The new linden has 30 to a heap, the smaller one 40.
 - **The street trees now** have their own shapes at each size, with fewer heaps on the smaller. Both crowns begin over a
   walker's head (37 pixels; a crown begins at 49 or higher). The linden dense and broad; the acacia on a leaning trunk, flat
   sprays of yellowish leaves; the birch slender. The birch is the youngest and stands between two stakes; the other two have a guard of iron
@@ -124,18 +133,32 @@ pixels from the wall on the upper sidewalk of a street running across. A step is
 
 | | Crown | Somebody hidden, walking along a street across | Walking up a street | Her with the pram, at most | A car, at most |
 |---|---|---|---|---|---|
-| Before: linden, acacia, birch | 42 to 46 by 21 to 24 | for 3 pixels at most | for 4 at most | 58% | 25% |
-| Smaller | 46 to 58 by 35 to 36 | for 25, 18 and 16 | for 16, 12 and 17 | 80% | 34% |
-| **Larger, the pick** | 69, 70 and 54 by 44 to 46 | for 19, 21 and 18 | for 28, 30 and 28 | 89% | 32% |
+| Before: linden, acacia, birch | 42 to 46 by 20 to 23 | for 3 pixels at most | for 4 at most | 58% | 25% |
+| Smaller | 46 to 58 by 34 to 35 | for 25, 18 and 16 | for 16, 12 and 17 | 80% | 34% |
+| **Larger, the pick** | 69, 70 and 54 by 43 to 45 | for 19, 21 and 18 | for 28, 30 and 28 | 89% | 32% |
 
-- **The pick is the larger one.** It hides nobody whole for longer than a step (1.1 at most), and along a wall for about as long as the smaller one, since its
-  crown begins higher and the feet show under it. Half of somebody or more is hidden for 46 to 81 pixels, two to three steps; behind the smaller
-  ones for 36 to 67.
-- **It hides no door where its foot is 38 pixels or more beside it.** Straight before a door on the upper sidewalk it would hide the lowest 47 rows of the wall, where the
-  small one hid 18. In the pictures no tree stands before one.
+That is somebody who walks past. **Somebody who stands still behind a crown is hidden for as long as they stand.** This is the ground on
+which their feet can be with nine tenths of them or more hidden, in pixels; the pit a tree stands in covers 864:
+
+| | Upper sidewalk of a street across: linden, acacia, birch | Sidewalk of a street running up: linden, acacia, birch |
+|---|---|---|
+| Before | 13, 5 and none | 11, 2 and none |
+| Smaller | 170, 103 and 109 | 243, 163 and 205 |
+| **Larger, the pick** | 98, 103 and 87 | 626, 564 and 479 |
+
+- **Walking past, the larger one hides nobody whole for longer than a step** (1.1 at most), and along a wall for about as long as the
+  smaller one, since its crown begins higher and the feet show under it. Half of somebody or more is hidden for 46 to 81 pixels, two to
+  three steps; behind the smaller ones for 36 to 67.
+- **Standing still, it depends on the street.** Before the wall of a street across the larger one is no worse, since the wall ends the
+  ground behind it. On a street running up it hides somebody on 2.3 to 3.5 times as much ground, 42 to 71 pixels north of its foot: up to
+  three quarters of the size of the pit, where the smaller one's is up to a quarter or a little more.
+- **What it hides of doors, alleys and ways in, and how far it has to stand from them**, is under "What putting it into the game needs".
+  Straight before a door on the upper sidewalk it would hide the lowest 47 rows of the wall, where the small one hid 18. In the pictures no
+  tree stands before one.
 - **Nothing on the other sidewalk is hidden**: from the lower sidewalk a crown ends 7 pixels or more short of the upper curb.
-- **This departs from a number of the plan** (3.7), which has 72 pixels of height and a crown of 44 by 26 so that a whole person is never hidden. What the plan quotes, that trees make it harder to
-  spot what matters on a street, still holds: the trees stay rare.
+- **This departs from a number of the plan** (3.7), which has 72 pixels of height and a crown of 44 by 26 so that a whole person is never
+  hidden. The player's words the plan quotes there, that trees make events harder to spot, still hold: the trees stay rare, and the smaller
+  ones are the other choice.
 
 ## Does she see at a glance what she cannot walk through?
 
@@ -203,10 +226,24 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
   - **The foot**: the middle of the trunk's foot is at (37, 102) on the linden's picture, (38, 103) on the acacia's, (29, 104) on the birch's.
     The trunk and its guard cover 15 by 9 pixels of ground, the birch's stakes 19 by 6. Today's picture stands on its lower edge; these have 7, 7 and 6 rows under the foot's middle.
   - **The reach**: a number of its own in place of 0.28 of the width. The ground a tree takes is its pit, 32 by 27, so 11 pixels, as today, is still right; the crown takes none.
-  - **What covers**: the crown is drawn over whoever is north of the foot, as today. **The mark over somebody's head is drawn with them** (`CrowdAgent._draw_mark()`), among
-    what stands on the street, so leaves hide it as they hide the head. With crowns this size it should be drawn over the trees (`DrawLayer`'s `WARNING`).
-  - **Doors**: `StreetTrees` plants by tile and knows no door. On the upper sidewalk of a street running across, a tree has to stand 38 pixels or more beside a door,
-    an alley and a way into a park; on the lower one it stands free.
+  - **What covers**: the crown is drawn over whoever is north of the foot, as today. **The mark over somebody in an event**, the man who
+    shouts or the dog walker, is drawn by `EventLook._draw_mark()`, on the event's own canvas or, where `_mark_has_its_own_node()` says so,
+    on a node of its look; `CrowdAgent._draw_mark()` draws the marks of cars alone. Both are drawn among what stands on the street, so
+    leaves hide them as they hide the head. With crowns this size a mark should be drawn over the trees. **`DrawLayer`'s `WARNING` does
+    that, but it lies over every building too**, so a mark there also shows through a house its owner stands behind. Trees and houses share
+    one layer (`ENTITIES`) and are sorted in it by their feet, so there is no layer between the two today: whoever builds this finds a place
+    over the crowns and under the houses, or accepts the mark over a house.
+  - **Doors, alleys and ways in**: `StreetTrees` keeps one tile free round the tile before the door of her home (`_door_tile()`) and knows
+    no other door, no alley and no way into a park. It counts that tile from the west end of her doorstep, which is two tiles wide, so that
+    to the east a tree can stand with its foot 16 pixels from the doorstep, too near for these crowns. The rule these trees need, from the
+    middle of the foot:
+    - **On a street running across, on the upper sidewalk:** 38 pixels or more to the side of a door, an alley's mouth and a way in (the
+      smaller ones 31). On the lower sidewalk the crown hangs over the road, and only the pit, 16 pixels to each side, must not lie before
+      one.
+    - **On a street running up, on both sidewalks:** 102 pixels or more south of the south edge of an alley's mouth or a way in (the smaller
+      ones 88), or north of its north edge by the 14 pixels of the pit. A tree nearer to the south covers the sidewalk before it, from the
+      curb to 28 pixels from the wall, since its leaves hang 51 to 102 pixels north of its foot. `town.py` asks for the whole height of the
+      picture, 110, and stopped on a birch that stood 86 south of an alley's mouth; `sizes.py` sets it to 116.
   - **The shadow**: the outlines of `parts.json`, 84 pixels to the west and 66 to the south at most, in place of the oval.
 - **A park tree is drawn 0.75 to 1.25 times its size today**, which would blur these. The three kinds take the place of that.
 - **The fountain's and the statue's body** made to fit the new foot, and both drawn from its middle as today.
@@ -219,9 +256,10 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 
 ## Make them again
 
-The trees, the pages that show them and `sizes.py` were made at 450bd4317e5a73b337361af61d6dc9aa6aed7c2d of `refs/pull/2453/head`, the rest at
-32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, all with Blender 5.2.5 LTS, with no window. What was made at the first of the two was made twice and came
-out the same. The streets and the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f.
+The trees and the pages that show them were made at 450bd4317e5a73b337361af61d6dc9aa6aed7c2d of `refs/pull/2453/head`, the rest at
+32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, all with Blender 5.2.5 LTS, with no window. What was made at the first of
+the two was made twice and came out the same. The streets and the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as
+main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f.
 
 **The ground comes in two states.** `sizes.py` stands on the one main has, with the streets in the sizes the player chose. `sheets.py` needs
 that of pull request 2410 at a09b67948439167e75b9d21fbd4bdd4375fd849f, an earlier state than main has: its streets are narrower, and these sheets
@@ -245,8 +283,8 @@ uv run python $here/sheets.py --today DIR
 
 - `make.py` renders every thing with its shadow; `trees.py`, `lights.py`, `square.py` and `garden.py` have the models.
 - `before/` has the trees as they were, for the rows of the two sheets that show them; their scripts are in the commit named under "Trees".
-- `sizes.py` puts the two sizes of the street trees on a whole screen and prints what each hides. It moves one birch of the ground's `town.py` from 518 to 548 down
-  its street, since the larger crown there stands before an alley's mouth and `town.py` stops on it. The ground's own pages, made with the trees
-  before these, need the same when they are made again.
+- `sizes.py` puts the two sizes of the street trees on a whole screen and prints what each hides. It moves one birch of the ground's
+  `town.py` from 518 to 548 down its street, since a crown of either size there stands before an alley's mouth and `town.py` stops on it.
+  The ground's own pages, made with the trees before these, need the same when they are made again.
 - `stand.py` names where the camera, the light, the lines and the shadows come from: the folders of the first shop and of the roofs, unchanged.
 - `sheets.py` puts the pictures together. The people, the cars and the houses are those of the folders it names.

@@ -1,5 +1,5 @@
-"""The trees: three kinds of street tree, the one of five meters, the parks' and the woods', with the pit, its iron grate
-and the guard round a young trunk. The middle of a trunk's foot is at (0, 0, 0)."""
+"""The trees: three kinds of street tree in two sizes, the parks' and the woods', with the pit, its iron grate and the guard
+round a young trunk. The middle of a trunk's foot is at (0, 0, 0)."""
 
 import math
 import random
