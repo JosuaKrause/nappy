@@ -16,12 +16,10 @@ description: How a real-world photo or video gets into the repo as drawing refer
 - **Import first, then write about it**, by the name it is committed under (woolly-walrus #516).
 - **Never commit a file there is no right to redistribute, or a recognisable person who did not
   agree to it.**
-- **Nothing is pushed until a second agent, which did not import, has looked through every file on
-  this machine** (inbox #2400 in rosy-walrus): the importer looks at every file at the size it is
-  committed and covers each face and each license plate that could be recognized (inbox #2211 in
-  woolly-yak), the second agent looks again, enlarged, and its covers are added before the first
-  commit that is pushed. "What must not be committed at all" says what counts and that a cover is
-  no bigger than the thing; the person who sends the photos neither sorts nor crops them.
+- **Nothing unreviewed is pushed** (inbox #2400 in rosy-walrus): the importer covers before the
+  first commit, a second agent that did not import looks through every file, and nothing leaves
+  the machine before that look and the orchestrator's sheets. "What must not be committed at all"
+  has the order and what counts; the person who sends the photos neither sorts nor crops them.
 - **A partial run is a failure**: read the script's output.
 - **An agent's sparse worktree leaves both folders out**: a new file there is committed with
   `git add --sparse <path>`.
@@ -160,38 +158,43 @@ the face. If the useful part of the picture is a posture, a fold of cloth or a p
 furniture, that is what to keep in frame.
 
 **A face or a license plate that could be recognized, uncovered** (inbox #2211 in woolly-yak).
-Whoever imports a file, an agent included, looks at every picture at the size it is committed
-(zoomed on anything that might hold a face or a plate) and at every stretch of a video that shows
-people or cars, then covers what could be recognized. The person who sends the photos does not sort
-or crop them. **Nothing is pushed before a second look** (inbox #2400 in rosy-walrus): a second
-agent, which did not import, looks through every file on this machine, and the pull request is
-opened only after its covers are in the first commit that is pushed. It enlarges: every person at 3
-to 8 times, the far ones and the reflections too, and every plate, sign, notice and sticker; every
-clip through its whole length, on stills of its frames. The orchestrator looks at sheets of all the
-files last. A push is not undone by a later cover, since the history keeps the uncovered file: if
-something was pushed uncovered, the branch is rewritten to one commit without it, which needs the
-player's word (inbox #2400 in rosy-walrus), and nothing else is done unless they ask. What counts:
+**Nothing unreviewed is pushed** (inbox #2400 in rosy-walrus), and a push carries every commit
+before it, so the order goes before the agent contract's "commit and push after each item":
 
-- **A face is covered when somebody who knows the person would know it in the committed file**,
-  however far off the camera stood, and whoever it is: a bystander's as much as the subject's. **A
-  face seen from as far off as the street photos, or from high above, is not one** and gets no
-  cover (inbox #2211 in woolly-yak).
+1. The importer looks at every picture at the size it is committed (zoomed on anything that might
+   hold a face or a plate) and at every stretch of a video that shows people or cars, and covers
+   what could be recognized before the first commit.
+2. Nothing is pushed yet.
+3. A second agent, which did not import, looks through every file on this machine and reports the
+   rectangles; the importer lays them (a covered file is made again with all its covers in one run),
+   or the second agent does if the importer has ended.
+4. The commits are made one, so that no uncovered version is in the history.
+5. The orchestrator looks at sheets of all the files.
+6. Then the first push.
+
+**Proposed, not asked for:** the player's words are that nothing unreviewed is pushed; the second
+agent, the enlarging and the sheets are the orchestrator's way of doing it, in force until the
+player overturns them. The second agent enlarges every person to 3 to 8 times, far ones and
+reflections too, looks at every plate, sign, notice and sticker, and goes through every clip's whole
+length on stills of its frames. If something was pushed uncovered, the branch is rewritten to one
+commit without it, which needs the player's word, and nothing else is done unless they ask. What
+counts:
+
+- **A face is covered when somebody could recognize it at any enlargement**, however far off the
+  camera stood and whoever it is, a bystander's as much as the subject's, and a reflection's too;
+  one with no features left needs none. That is the player's test of recognizing (inbox #2211 in
+  woolly-yak); the enlarging is the proposal's.
 - **A plate is covered when its characters can be read or guessed.** One that is a smear a few
   pixels wide needs nothing; a doubtful plate is covered, since a cover costs a rectangle and a leak
   cannot be taken back.
-- **A telephone number on a sign is covered like a plate.** That is proposed, not asked for: the
-  builder's addition, since a number names a person as a face does.
+- **A telephone number, a QR code, a personal name and a taxi's or vehicle's number are covered
+  like a plate.** That is proposed, not asked for: a number or a name points at a person as a face
+  does.
 - **An address is covered where the player asks for it**, with the lettering that names the same
-  building; a street sign, or the address of a construction site, stays (inbox #2211 in
-  woolly-yak).
-- **Proposed, not asked for: the second look covers more.** The orchestrator's measure for the
-  second look, since a stricter look finds what two earlier ones passed: a face that can be recognized in the enlarged file, however far off, and a
-  reflection of one; a QR code; a personal name; a taxi's or vehicle's number; and the names,
-  addresses and street signs that place a picture where somebody lives (the housing complex's
-  name, the street and the number of its door). This is stricter than the two rules above that
-  leave a distant face and a street sign uncovered, and is open to the player's overturn; what is
-  the player's own is that nothing unreviewed is pushed (inbox #2400 in
-  rosy-walrus).
+  building (inbox #2211 in woolly-yak). **A street sign stays, and is covered where it places a
+  picture where somebody lives**, with a name or a number of a building that gives a home's
+  address; the player never settled street signs, so that is the assistant's proposal, and the
+  address of a construction site stays.
 
 **The cover is no bigger than the thing it covers** (inbox #2211 in woolly-yak): the face and not
 the head, the plate and not the car, the number and not the sign. A walk filmed for its movement is
