@@ -148,9 +148,10 @@ class AreaBars extends RefCounted:
 	var streets := {}
 	var boxes := {}
 	var street_keys := {}
-	## The nodes a probe to the area can still get home from without breaking the bars, worked out
-	## the first time a probe is grown (`_reach_home()`): where a probe may start and step.
-	var reach := {}
+	## Node id -> 1 for the nodes a probe to the area can still get home from without breaking the
+	## bars, worked out the first time a probe is grown (`_reach_home()`): where a probe may start
+	## and step.
+	var reach := PackedByteArray()
 	var reach_is_known := false
 	## True for the witness (`for_the_run()`): nothing is barred.
 	var is_open := false
@@ -235,6 +236,9 @@ var _ways_cache := {}
 var _kerb_only_cache := {}
 ## Both caches for a probe grown without R2 (`_spares_open_areas` false).
 var _ways_cache_without_r2 := {}
+## `_steps_into()`, for a tree in each mode.
+var _steps_into_cache := []
+var _steps_into_cache_without_r2 := []
 var _kerb_only_cache_without_r2 := {}
 
 ## The day's tutorial route (`for_day()`), or null.
@@ -429,7 +433,6 @@ func _grow_a_branch(map: CityMap, area: ClosurePlanner.CalmArea, rng: RandomNumb
 	# **R2's fallback**: an area with no way home that keeps off every other open park's ground and
 	# streets is grown again without that rule, so R2 never takes an area off the tree.
 	_spares_open_areas = false
-	bars.reach.clear()
 	bars.reach_is_known = false
 	var grown := _grow_a_branch_as_ruled(map, area, rng, bars)
 	_spares_open_areas = true
@@ -506,7 +509,7 @@ func _starts_of(map: CityMap, area: ClosurePlanner.CalmArea, bars: AreaBars) -> 
 	for node in _access_nodes(map, area):
 		for edge: Array in _ways(node):
 			var next: int = edge[0]
-			if bars.reach.has(next) and not (bars.ground.has(next) or bars.streets.has(next)):
+			if bars.reach[next] == 1 and not (bars.ground.has(next) or bars.streets.has(next)):
 				found.append(node)
 				break
 	return found
@@ -520,27 +523,46 @@ func _reach_home(bars: AreaBars) -> void:
 	if bars.reach_is_known:
 		return
 	bars.reach_is_known = true
+	bars.reach.resize(_grid.node_count())
+	bars.reach.fill(0)
 	var queue: Array[int] = []
 	for node: int in _home:
-		bars.reach[node] = true
+		bars.reach[node] = 1
 		queue.append(node)
+	var steps_into := _steps_into()
 	var head := 0
 	while head < queue.size():
 		var to: int = queue[head]
 		head += 1
-		for edge: Array in _grid.neighbours(to):
-			var from: int = edge[0]
-			if bars.reach.has(from) or _is_barred(bars, from, to, false) or not _has_a_way(from, to):
+		# `_is_barred(bars, from, to, false)` for every `from` at once: what it asks of `to` alone
+		# bars all of them, and what is left is the box of `to`, which a step must start in.
+		var box_of_to := -1
+		if not _home.has(to):
+			if bars.ground.has(to) or bars.streets.has(to):
 				continue
-			bars.reach[from] = true
+			box_of_to = bars.boxes.get(to, -1)
+		for from in steps_into[to] as Array[int]:
+			if bars.reach[from] == 1:
+				continue
+			if box_of_to >= 0 and bars.boxes.get(from, -1) != box_of_to:
+				continue
+			bars.reach[from] = 1
 			queue.append(from)
 
-## Whether the growth's graph has a step from `from` to `to`.
-func _has_a_way(from: int, to: int) -> bool:
-	for edge: Array in _ways(from):
-		if edge[0] == to:
-			return true
-	return false
+## Node id -> the nodes with a step onto it on the growth's graph (`_ways()`, the mode the tree is in
+## now): the graph's edges backwards, which every area's search home walks and which does not depend
+## on the area. Made the first time it is asked, once for each mode (R2 in force, or not), and
+## dropped with the `_ways()` it is made of.
+func _steps_into() -> Array:
+	var made := _steps_into_cache if _spares_open_areas else _steps_into_cache_without_r2
+	if not made.is_empty():
+		return made
+	for node in _grid.node_count():
+		made.append([] as Array[int])
+	for node in _grid.node_count():
+		for edge: Array in _ways(node):
+			(made[edge[0]] as Array[int]).append(node)
+	return made
 
 ## What a probe to `area` may not step on, made once an area.
 func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
@@ -608,7 +630,7 @@ func _open_ways(node: int, bars: AreaBars, from_start: bool) -> Array:
 	var found: Array = []
 	for edge: Array in ways:
 		var next: int = edge[0]
-		if bars.reach.has(next) and not _is_barred(bars, node, next, from_start):
+		if bars.reach[next] == 1 and not _is_barred(bars, node, next, from_start):
 			found.append(edge)
 	return found
 
@@ -632,6 +654,8 @@ func _grow_the_tutorial(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> 
 	_kerb_only_cache.clear()
 	_ways_cache_without_r2.clear()
 	_kerb_only_cache_without_r2.clear()
+	_steps_into_cache.clear()
+	_steps_into_cache_without_r2.clear()
 	return taught
 
 func _grow_the_tutorial_on_its_line(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> Vector2i:
