@@ -6,10 +6,12 @@ extends RefCounted
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const SEED := 4242
+const StreetMap := preload("res://tests/fixtures/street_map.gd")
 
 func run(t: TestRunner) -> void:
 	_test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t)
 	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
+	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
 
 ## **A vehicle parked at a curb heads the way the traffic beside it goes** (inbox #2332 in
 ## pebbly-otter), on each of the four sidewalks a street has:
@@ -80,3 +82,19 @@ func _test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t: TestR
 	var elsewhere := builder.place_at(def, far, rng, crowded)
 	t.check(far != Vector2i(-1, -1) and elsewhere != null,
 			"on a tile well clear of it, `place_at()` sites the row")
+
+## **A route keeps one block of the streets it crosses from the city's wall** (`room_along()`): on a lattice whose
+## streets up are seven wide and across six on blocks of eight (periods of 15 and 14 tiles), the 11 blocks make a map of
+## 172 by 160 tiles, and a route running up or down the screen leaves 14 tiles at its end, one running across it 15.
+func _test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t: TestRunner) -> void:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.seven_up_six_across(8, 2))
+	var builder := GamePlanBuilder.over(map)
+	t.check(map.size_in_tiles() == Vector2i(172, 160), "the map is %s tiles" % [map.size_in_tiles()])
+	t.check(builder.room_along(Vector2i(10, 10), Vector2i.DOWN) == 160 - 1 - 10 - 14,
+			"a route going down from y = 10 has room until 14 tiles short of the wall")
+	t.check(builder.room_along(Vector2i(100, 100), Vector2i.UP) == 100 - 14,
+			"and one going up from y = 100 until 14 tiles from the top")
+	t.check(builder.room_along(Vector2i(10, 10), Vector2i.RIGHT) == 172 - 1 - 10 - 15,
+			"one going across from x = 10 has room until 15 tiles short of the wall")
+	t.check(builder.room_along(Vector2i(100, 100), Vector2i.LEFT) == 100 - 15,
+			"and one going back from x = 100 until 15 tiles from the left")
