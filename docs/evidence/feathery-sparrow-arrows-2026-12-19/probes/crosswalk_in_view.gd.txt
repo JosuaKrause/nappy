@@ -1,0 +1,85 @@
+class_name ZzCrosswalkInView
+extends RefCounted
+## Scratch probe for the design feathery-sparrow-arrows (the critique's point 2): where the stripes are when her
+## thought "I shouldn't walk in the road. I'll use the crosswalk." may go up. Not a suite: it prints, and runs by name:
+##
+##     tools/test.sh probes/zz_crosswalk_in_view.gd
+##
+## For every carriageway tile of a street (a `ROAD` tile a street runs along, so no junction box) of the cities of
+## run seeds 1 to 12 that has a crosswalk within `NearestCrossing.SEARCH_TILES` (the thought's own test), it finds
+## the nearest stripes tile and asks whether that tile is whole inside a view of 640 by 360 centred on her tile
+## (the camera's lead of up to 28 px the way she walks is left out), whether any stripes tile is, and whether the
+## nearest stripes lie on her own street (no further across it than its own width) or round a corner.
+
+const VIEW_HALF := Vector2(320.0, 180.0)
+
+func run(t: TestRunner) -> void:
+	var reach := NearestCrossing.SEARCH_TILES
+	var tile_px := float(Tuning.TILE_SIZE)
+	var asked := 0
+	var near := 0
+	var nearest_off := 0
+	var none_on := 0
+	var on_her_street := 0
+	var off_and_on_her_street := 0
+	var off_by_axis := {"up the screen": 0, "across the screen": 0}
+	var near_by_axis := {"up the screen": 0, "across the screen": 0}
+	var px_sum := 0.0
+	var px_most := 0.0
+	for seed_value in range(1, 13):
+		var map := CityGenerator.generate(seed_value, Lattices.game())
+		var size := map.size_in_tiles()
+		var stripes := {}
+		for y in size.y:
+			for x in size.x:
+				if map.is_crossing(Vector2i(x, y)):
+					stripes[Vector2i(x, y)] = true
+		for y in size.y:
+			for x in size.x:
+				var tile := Vector2i(x, y)
+				if map.tile_at(tile) != GameEnums.TileType.ROAD:
+					continue
+				var runs := map.street_runs_along(tile)
+				if runs == Vector2i.ZERO:
+					continue
+				asked += 1
+				var best := Vector2i.ZERO
+				var best_d := INF
+				var any_on := false
+				for dy in range(-reach, reach + 1):
+					for dx in range(-reach, reach + 1):
+						if not stripes.has(tile + Vector2i(dx, dy)):
+							continue
+						var d := Vector2(float(dx), float(dy)).length()
+						if d < best_d:
+							best_d = d
+							best = Vector2i(dx, dy)
+						if absf(float(dx)) * tile_px + tile_px * 0.5 <= VIEW_HALF.x \
+								and absf(float(dy)) * tile_px + tile_px * 0.5 <= VIEW_HALF.y:
+							any_on = true
+				if best_d == INF:
+					continue
+				near += 1
+				var axis := "up the screen" if runs.y != 0 else "across the screen"
+				near_by_axis[axis] = int(near_by_axis[axis]) + 1
+				px_sum += best_d * tile_px
+				px_most = maxf(px_most, best_d * tile_px)
+				var whole_on := absf(float(best.x)) * tile_px + tile_px * 0.5 <= VIEW_HALF.x \
+						and absf(float(best.y)) * tile_px + tile_px * 0.5 <= VIEW_HALF.y
+				var across := absi(best.x) if runs.y != 0 else absi(best.y)
+				var hers := across <= 5
+				on_her_street += 1 if hers else 0
+				if not whole_on:
+					nearest_off += 1
+					off_by_axis[axis] = int(off_by_axis[axis]) + 1
+					off_and_on_her_street += 1 if hers else 0
+				if not any_on:
+					none_on += 1
+	print("CROSSWALK seeds 1 to 12: %d carriageway tiles of a street, %d with stripes within %d tiles" % [asked, near, reach])
+	print("CROSSWALK the nearest stripes: %.0f px away on average, %.0f px at most" % [px_sum / maxf(float(near), 1.0), px_most])
+	print("CROSSWALK the nearest stripes not whole in a view centred on her: %d of %d (%.1f%%); by the way her street runs: %s of %s" % [
+			nearest_off, near, 100.0 * float(nearest_off) / maxf(float(near), 1.0), off_by_axis, near_by_axis])
+	print("CROSSWALK no stripes tile whole in that view: %d of %d (%.1f%%)" % [none_on, near, 100.0 * float(none_on) / maxf(float(near), 1.0)])
+	print("CROSSWALK the nearest stripes on her own street (no more than 5 tiles across it): %d of %d; of those not in view: %d of %d" % [
+			on_her_street, near, off_and_on_her_street, nearest_off])
+	t.check(true, "a probe asserts nothing")

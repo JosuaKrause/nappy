@@ -17,6 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.dont_write_bytecode = True
+sys.path.append(str(Path(__file__).resolve().parent))  # the folder of the roofs loads this file from its own
 from graffiti import PAIRS, SIGNS, drawn_as  # noqa: E402
 
 FOLDER = Path(__file__).resolve().parent
