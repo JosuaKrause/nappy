@@ -4,10 +4,13 @@ extends RefCounted
 ##
 ## **The reference is rebuilt from the page and the manifest, never from the compositor.** Every
 ## expected picture here is fetched by region name out of `atlas.page_image(&"ground")` and
-## composed with `Image`'s own `blend_rect`/`rotate_90`, so a compositor that read the wrong
-## region, rotated a component the wrong way, or wrote a margin that lands a coordinate on its
-## neighbour's pixels fails by name. Calling `GroundLayers`' own helpers to build the reference
-## would make every one of those green.
+## composed with `Image`'s own `blend_rect`, so a compositor that read the wrong region or wrote a
+## margin that lands a coordinate on its neighbour's pixels fails by name. Calling `GroundLayers`'
+## own helpers to build the reference would make every one of those green.
+##
+## **The turn of a component is not this suite's.** Every build here is handed a recipe that
+## declares no component turned (`_Unturned`), so which way a component turns, and each family's
+## direction, is `tests/test_ground_layers.gd`'s alone and a wrong turn fails there and not here.
 ##
 ## **M163's rule holds here** (`docs/DECISIONS.md`, M163, the ground atlas test builds the same
 ## reference it compares): the source counts are asserted, `has_source()` is asked before
@@ -36,15 +39,30 @@ extends RefCounted
 const BakedRegions := preload("res://tests/baked_regions.gd")
 const AUTHORED_PATH := "res://assets/ground_tileset.tres"
 const AUTHORED_GROUND: TileSet = preload(AUTHORED_PATH)
-const MANIFEST_PATH := "res://assets/ground_layers.json"
 ## The region prefix a manifest component filename sits under, the one rule
 ## `GroundLayers._layer_image()` applies: `curbstone.png` is the region `tiles/layers/curbstone`.
 const LAYER_REGION_ROOT := "tiles/layers/"
 ## Below this the sweep has stopped asking about the ground at all rather than found it correct.
 const FEWEST_CREDIBLE_SOURCES := 50
 
+## The recipe the game reads, with no component turned: the stand-in for the turn that
+## `tests/test_ground_layers.gd` holds.
+class _Unturned:
+	extends GroundRecipe
+
+	## Overrides GroundRecipe.manifest.
+	func manifest() -> Dictionary:
+		var turned: Dictionary = super().duplicate(true)
+		var by_source: Dictionary = turned.get("source_layers", {})
+		for records: Variant in by_source.values():
+			for record: Variant in records as Array:
+				(record as Dictionary)["rotation_degrees"] = 0
+		return turned
+
 ## The library every build here reads its page through, fresh for this suite.
 var atlas := AtlasLibrary.new()
+## The recipe every build here composes from.
+var recipe := _Unturned.new()
 
 func run(t: TestRunner) -> void:
 	_test_the_authored_tile_set_names_regions_instead_of_pictures(t)
@@ -209,7 +227,7 @@ func _layer_region_name(filename: String) -> StringName:
 ## `resource_path` — the check that distinguishes "composed from the page" from "a picture that
 ## was loaded".
 func _test_the_ground_is_one_composed_sheet(t: TestRunner) -> void:
-	var composed := GroundLayers.build_tile_set(AUTHORED_GROUND, GroundRecipe.new(), atlas)
+	var composed := GroundLayers.build_tile_set(AUTHORED_GROUND, recipe, atlas)
 	t.check(composed != null, "the ground TileSet composes at all")
 	if composed == null:
 		return
@@ -287,7 +305,7 @@ func _test_every_tile_is_the_page_the_manifest_asked_for(t: TestRunner) -> void:
 	if page == null:
 		return
 	var manifest := _composition_recipe()
-	var composed := GroundLayers.build_tile_set(AUTHORED_GROUND, GroundRecipe.new(), atlas)
+	var composed := GroundLayers.build_tile_set(AUTHORED_GROUND, recipe, atlas)
 	if composed == null:
 		return
 	var twin_ids: Dictionary = {}
@@ -328,8 +346,8 @@ func _test_every_tile_is_the_page_the_manifest_asked_for(t: TestRunner) -> void:
 ## Two builds of the same authored TileSet are the same pixels: the day repaint starts from the
 ## authored file every time, so layers can never accumulate across days.
 func _test_a_repaint_composes_the_same_pixels_again(t: TestRunner) -> void:
-	var first := GroundLayers.build_tile_set(AUTHORED_GROUND, GroundRecipe.new(), atlas)
-	var second := GroundLayers.build_tile_set(AUTHORED_GROUND, GroundRecipe.new(), atlas)
+	var first := GroundLayers.build_tile_set(AUTHORED_GROUND, recipe, atlas)
+	var second := GroundLayers.build_tile_set(AUTHORED_GROUND, recipe, atlas)
 	if first == null or second == null:
 		t.check(false, "both repaints compose a TileSet")
 		return
@@ -389,7 +407,7 @@ func _expected_cells(page: Image, manifest: Dictionary, source_id: int, name: St
 		var overlay := _component(page, manifest, str(record.get("component", "")))
 		if overlay == null:
 			return []
-		overlays.append(_turned(overlay, int(record.get("rotation_degrees", 0))))
+		overlays.append(overlay)
 	return [_over(base, overlays)]
 
 ## The recipe the compositor is working from: the manifest for a default bake, `{}` for an SVG
@@ -398,15 +416,7 @@ func _expected_cells(page: Image, manifest: Dictionary, source_id: int, name: St
 func _composition_recipe() -> Dictionary:
 	if AtlasTable.baked().bake_mode() == "svg":
 		return {}
-	if not FileAccess.file_exists(MANIFEST_PATH):
-		return {}
-	var parser := JSON.new()
-	if parser.parse(FileAccess.get_file_as_string(MANIFEST_PATH)) != OK:
-		return {}
-	var data: Variant = parser.data
-	if not data is Dictionary or int((data as Dictionary).get("version", 0)) != 1:
-		return {}
-	var manifest: Dictionary = data
+	var manifest := recipe.manifest()
 	return manifest if int(manifest.get("tile_size", 0)) == GroundLayers.TILE_SIZE.x else {}
 
 func _layer(page: Image, _manifest: Dictionary, filename: String) -> Image:
@@ -434,17 +444,6 @@ func _over(base: Image, overlays: Array[Image]) -> Image:
 	var result: Image = base.duplicate()
 	for overlay in overlays:
 		result.blend_rect(overlay, Rect2i(Vector2i.ZERO, overlay.get_size()), Vector2i.ZERO)
-	return result
-
-func _turned(image: Image, degrees: int) -> Image:
-	var result: Image = image.duplicate()
-	match posmod(degrees, 360):
-		90:
-			result.rotate_90(CLOCKWISE)
-		180:
-			result.rotate_180()
-		270:
-			result.rotate_90(COUNTERCLOCKWISE)
 	return result
 
 ## One cell's own pixels, read the way the engine reads them: `get_tile_texture_region()` builds

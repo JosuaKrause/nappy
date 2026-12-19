@@ -59,9 +59,8 @@ Words used throughout:
 - **Every time and length the city's size sets moves with it** (section 4): the day's clock by
   what the walked days measure, the sleep meter's rate with it, the calm rate by the zone, the
   routes and the bar's fall by the period, the beats by the block, the crowd by the street it
-  stands on. **A noise that carries across the street carries further by the same factor; one that
-  stops short of the far sidewalk keeps doing so** (4.4; the player's answer gives a noise a shape
-  of its own in place of this split).
+  stands on. **A noise carries further along a block and as far across the street as
+  today, by one rule for every row but what chases her and the last day's explosion, which stay round** (4.4; the shape is the plan of azure-elk).
 - **The order**: one sheet of four pictures; the signed B to F with the generator's cuts and the
   front's grid; one flip; then the vehicles at real size at once, the day's proportions with them,
   and the kit beside them (section 5).
@@ -677,7 +676,7 @@ No day is walked at a block of 10: `j4_walked_days.sh` walks 8 and 12, and 10 li
 | The day's clock (`Tuning.DAY_LENGTH_SECONDS` 210, `CURFEW_DAY_LENGTH_SECONDS` 180) | measured; the period's 1.18 at most | set in T1 so that the walked days take the share of the clock they take today, on the sum over days 6 to 14 and three seeds, leaving out a day that does not finish on both lattices | no day is walked at a block of 10; the five walked days of `j4` are 1.06 times as long in sum at a block of 12. By arithmetic on the medians a day walked well (out, calm, back) is 41.9 s today, 45.3 s at a block of 10 with nothing moved (1.08) and 47.8 s with the calm rate moved (1.14) |
 | The sleep meter's rate on a street (`Tuning.SLEEPINESS_GAIN_WALKING` 0.42 a second) | the clock's, inverted | 0.42 x 210 / the new clock (0.368 at 240, 0.356 at 248) | a whole day of street alone reaches 88% of the meter, as its comment and `tests/test_meters.gd` hold it; at a clock of 240 with this kept it reaches 101% |
 | The calm zone's multiplier (`Tuning.SLEEPINESS_CALM_ZONE_MULTIPLIER` 21) | to the zone | the calm rate 7.14 a second: 17 at a street rate of 0.42, 20 at 0.356 | a zone fills in 14.0 s against 13.0 s to cross it: 1.07 laps (1.05 today); a block 1.42 (1.44); a strip 1.05 (1.05). Unmoved: 0.87 laps, one walk across fills the meter and three checks of `tests/test_generator.gd` fail (`t7`). At 18 a strip is filled by one walk. The calm rate goes from 8.82 to 7.14 a second, the zone's 1.21 and a little more |
-| The bar's fall while walking (`Tuning.EXCITEMENT_DECAY_WALKING` 6.0 a second) | to the period | 5.4, **in T3 with the reaches of 4.4 and never alone** | a period of quiet street gives back 18.4 points (18.5 today); unmoved, 21.8. The bar's net fall on a quiet street is 3.2 a second where it is 3.8: a full bar empties in 31 s where it takes 26. **Alone, the fall makes the protest a wall**: the protest's cost through its middle goes from 46.4 to 49.9 against the line at 48; a pass by the man who shouts costs 19% more and one by the street musician 21%. With 4.4's scaled rows the protest is 47.2 and no row changes its role. A row that is kept costs 0.6 points more for each second inside it: the dog walker 42.7 to 44.1. At 5.1 a period gives back 16.6, less than today |
+| The bar's fall while walking (`Tuning.EXCITEMENT_DECAY_WALKING` 6.0 a second) | to the period | 5.4, **in T3 with the shape of 4.4 and never alone** | a period of quiet street gives back 18.4 points (18.5 today); unmoved, 21.8. The bar's net fall on a quiet street is 3.2 a second where it is 3.8: a full bar empties in 31 s where it takes 26. **Alone, the fall makes the protest a wall**: the protest's cost through its middle goes from 46.4 to 49.9 against the line at 48; a pass by the man who shouts costs 19% more and one by the street musician 21%. With the peaks of 4.4 the protest is 46.6 and no row changes its role; the dog walker costs 46.8 through his middle, on the dearest line there is, 1.2 under the line. At 5.1 a period gives back 16.6, less than today |
 | The crowd's people (`Tuning.CROWD_PEDESTRIANS_PER_ACT` 200, 150, 42, 70) | 0.85 | 170, 128, 36, 60 | the same people on each px of street: the box round her holds 0.85 of the street. Unmoved, the sidewalks are 1.18 times as full and the quiet street's floor rises |
 | The crowd's cars (`Tuning.CROWD_CARS_PER_ACT` 34, 26, 8, 16) | measured | at G and at H | the signed plan measures the traffic at G and at H, where a car becomes its real length; this plan adds no factor |
 | The beat of the man who shouts and of the chatting mother (8 tiles each way, on their catalogue rows) | 5/4 | 10 tiles | from a sidewalk tile a beat of 8 passes a junction or a side route 100% of the time on a block of 8 and 84% on 10; a beat of 10 passes one 100% again (`t5`, 163,280 beats). One way takes 10.7 s where it takes 8.5 |
@@ -688,7 +687,7 @@ No day is walked at a block of 10: `j4_walked_days.sh` walks 8 and 12, and 10 li
 | The plaza in a shops' block (`CityGenerator.SQUARE_SIZE_TILES` 4) | kept | 4 | half a block of 10 is five rows, no even cut. At 4 the block keeps a row of buildings six rows deep along its whole side, two floors, and a piece of four rows beside the plaza; at 6 the row along the whole side is four rows deep and one floor. Measured at 4 (320 plazas, `t5`) |
 | The apartment court (`CityGenerator.APARTMENT_COURT_TILES` 10) | to the mass | 12 | crossed in 5.9 s against 7.0 s to fill, where its comment holds 4.9 against 5.7; six and eight rows of building north and south of it. Measured (39 courts of 12 by 12, `t5`). Kept at 10 it is crossed in 4.9 s against 7.0 |
 | The lights' cycle (by `Tuning.signal_cycle_seconds()`) | follows | 19.5 s from 17.1 | her longest wait to cross the main road 12.5 s from 10.1: 2.2 periods of walking from 2.1. At a wave of two blocks the cycle is 13.0 s and the main road's green 31% of it, from 47%. Measured at both at the flip |
-| A noise that carries across the street (14 catalogue rows) | 6/5 on the radii, about 0.87 on the peak, 6/5 on the telegraph where it is a walk out of the field | 4.4 | 4.4; the shape of a noise's reach is designed first (azure-elk) |
+| A noise's reach (the 42 rows that make one; what chases her and the explosion of the last day stay round) | the radii keep their values; a px inside a block counts 0.8, a px inside a street counts 1; a street row's peak about 0.88, its telegraph by the stretched walk out of the field | 4.4 | 4.4; the plan of azure-elk has the rule, the peaks row by row and the steps |
 | What reads the lattice by formula: where a task is put from its mark (`MarkReach`), a leg of a walk-on (`WayOn`), the draw band (`UnitDraw.draw_ahead()`), the trees' pits, a walker's look ahead, the outside's depth, a closure's rectangle | follows | | nothing is written; each asks `StreetLattice` |
 | How wide a street the hints ask about (`OpenStreet`), how many tiles make a junction's box on the route's line (`RouteLine`) | follows | 6 or 7; the box's own count | nothing is written; both ask `StreetLattice` |
 | The lesson's dog walker, sent seven tiles short of the street's end (`LESSON_WALKER_SEND_TILES`) | re-measured | | its record's own measurement, taken on the new street at the flip; the tutorial's other updates come after this entry (inbox #2356 in woolly-elk) |
@@ -717,8 +716,8 @@ two in its tests read it, and a value of T3 is checked against each (`r3_checks.
 - **Running past** (`tests/test_events_costs.gd`): running through a row costs more than walking
   through it, for every row but the crash of two cars. A row crosses where its mean emission on the
   line passes 29.6 a second at a fall of 6.0, and 28.3 at 5.4. The loose dog's is 28.8, and its
-  row's comment says so: 39 "is the loudest this field gets before that flips". **T3 takes its peak from 39 to 38**, the most at which its mean stays under the line (38.3).
-- **The cyclist's pass** (the same suite): pinned at 16.0 points, within 0.1. At 5.4 it is 17.2. **T3 takes his peak from 18 to about 17.2**, which gives 16.0 again.
+  row's comment says so: 39 "is the loudest this field gets before that flips". With its peak set by the plan of azure-elk (about 0.88) its mean is 25.3, and it needs no cut of its own.
+- **The cyclist's pass** (the same suite): pinned at 16.0 points, within 0.1. At 5.4 it is 17.2; with his peak set by the plan of azure-elk (a factor of 0.841) it is 16.0 again.
 
 So 5.4 has 0.4 points of room over the poster crews and 1.1 px under the food cart's lane. **A
 measured value of 5.0 or less re-sets those two rows in the same pull request or is not taken.**
@@ -732,7 +731,7 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 | A car's speeds (130 to 185), headway, gap, sights of 200 px; its field (38 and 104); the horn's radii | a vehicle; H works its body numbers out again from the footprint, as signed |
 | The horn's time (1.6 s; 2.2 s on a road of 96) | a road's width over her walking speed, by formula, as signed in F |
 | The side green (5 s) and the amber (2 s) | a person crossing a road of two cars' footprints; F holds their relations on both widths |
-| A pursuit's 30 s and its speeds; the two seconds of `AHEAD_LEAD_DISTANCE` (184 px); the telegraph of every row 4.4 keeps | a person's time to react, and a pursuer between her walk and her run |
+| A pursuit's 30 s and its speeds; the two seconds of `AHEAD_LEAD_DISTANCE` (184 px); the telegraph of a row that chases her | a person's time to react, and a pursuer between her walk and her run |
 | `OUT_OF_SIGHT` (420), the crowd's box (800), the events' stream (900 and 260), a guard's farthest stand (14 tiles) and the ring he moves in (3), how far ahead her way is drawn (10 tiles) | the screen, which shows people at their size: 640 by 360 px at the same zoom |
 | How far back she walks before the hint to turn round (6 tiles, "two seconds of walking"), how much nearer a target must be for the arrow to leave its own (4 tiles), the neighbor's walk home in seconds and its band of 8 tiles | a time at a person's pace |
 | A court inside a block (`CityGenerator.COURTYARD_SIZE_TILES` 4, both ways) | two bays of a front; the 16 tiles under which the escape's planner counts no place to rest (`FinalePlanner._SMALLEST_CALM_AREA`) |
@@ -745,14 +744,16 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 
 ### 4.4 How far noise carries
 
-**The player's word answers whether noise scales: it does** (inbox #2361 in sunny-dolphin).
-**Decided: a noise that already carries across the street carries 6/5 as far, at a pass's cost
-kept; a noise that stops short of the far sidewalk keeps stopping short. That narrows their word
-for 28 of the 42 rows that make noise: the 20 that stop short, and 8 that carry across and are
-kept for a reason of their own (the "Kept" bullet below). It was asked
-(`noise-on-longer-blocks`, section 7), and the player's answer replaces the split: a noise's reach is
-shaped to suit the game and need not be a circle (inbox #2389 in jolly-otter). The shape is designed in the
-entry azure-elk before the pull request that changes noise (T3) is built; the measurements below stay good.**
+**The player's word answers whether noise scales and how it is shaped: it scales, and its reach
+need not be a circle** (inbox #2361 in sunny-dolphin; inbox #2389 in jolly-otter). **Decided: the
+plan of azure-elk, `docs/todo/2026-12-14-azure-elk/plan.md`, holds the shape and T3's files, waits and checks.** On each axis a px
+inside a block counts as a share of it (0.8 in T3) and a px inside a street's width counts as 1; the
+radii of the catalogue keep their values. A noise is then heard further along a block and exactly
+as far across the street, and the man who shouts on his sidewalk is heard 210 to 262 px along it by
+where in the block he stands. What chases her (seven rows) and the explosion of the last day keep
+their round reach, and every row that makes no noise stays as it is. The peaks, the sixteen
+telegraphs and the dog walker's role are that plan's section 4, set in T3 from the cost table.
+What follows stays good under it.
 
 - **Why the two halves pull apart.** The blocks grow by a quarter and the street she crosses does not:
   its width is the vehicles' ("the road needs only be so large to fit the footprint of the cars
@@ -760,60 +761,28 @@ entry azure-elk before the pull request that changes noise (T3) is built; the me
   sidewalk the middle of the far one is 128 px on a street across, as today. And the far sidewalk
   is the way round a thing: "all obstacles should be routable around by eg crossing to the other
   side of the street" (PLAYTEST-69). A reach that stops short of the far sidewalk is therefore
-  tied to a vehicle's size, the one reason this section allows for keeping a number. A noise that
-  already carries across has no such tie.
+  tied to a vehicle's size, the one reason this section allows for keeping a number. Across a
+  street a px counts 1, so the reach across stays what it is.
 - **The game holds the same line on load.** The way-across bound of 4.2 (112 px) is what a slow
   walker on her sidewalk must stay under, "so that the far column is out of its reach from every
-  line of hers" (its comment in `event_def.gd`). The dog walker at 6/5 has a loud reach of 117 px and is refused.
+  line of hers" (its comment in `event_def.gd`). A reach stretched on both axes would give the dog
+  walker 117 px and be refused; the shape stretches along a block alone, and his loud reach stays
+  97.3 px, in a junction box too.
 - **Of the catalogue's 63 rows 42 make noise.** 22 of them reach the middle of the far sidewalk
-  today and 20 stop short; at 6/5, 8 of those 20 would reach it (the cat's dash, the
-  schoolchildren, the street chase, the two poster crews, the guard at a door and two who give
-  chase).
-- **Scaled**, the 14 rows that sound at a place or along a street and reach the far sidewalk's
-  middle today: the man who shouts, the street musician, the leaf blower, the ice cream truck,
-  the loudspeaker, the curfew's announcement, the protest, the police patrol, the army column,
-  the unmarked van, the night raid, the fire truck, the firefight, the truck backing in. Outer radius, a leaf blower's core reach and inner radius x6/5; the inner radius is kept where the core ends the day (the firefight, the truck backing in), as signed, since that is a body's.
-- **The peak comes down so that a pass costs what it costs today**: about x0.87, set row by row
-  from "The pass" at 20 px in `docs/COSTS.md` (0.85 to 0.90 over the 14). **The protest is set
-  first**: at 0.88, where its pass costs today's, its cost through its middle is 48.2 and over the
-  wall line; at 0.87 it is 47.2, 0.8 under the line where it is 1.6 under today, and its pass
-  costs 15.2 where it costs 15.7. No row changes its role (section 6).
-- **The telegraph follows where it is a walk out of the field**:
-  `Tuning.required_telegraph_time()` is that distance over her walk, and `EventDef.validate()`
-  refuses a row that warns for less. It also stretches the distance for a row that moves and
-  doubles it where the core ends the day (`r4_checks.out.txt` section 3). At 6/5 eleven of the 14 owe more than they warn for (what each warns for today in brackets): the street musician 1.89 s (1.7), the leaf blower 1.89 (1.8), the ice cream truck 2.50 (2.2), the curfew's announcement 2.15 (2.0), the police patrol 2.16 (1.97), the unmarked van 4.41 (4.4), the night raid 3.39 (3.0), the protest 3.00 (2.6), the army column 5.15 (4.43), the truck backing in 3.57 (3.0) and the firefight 7.93 (6.5). The man who shouts owes 2.29 and warns for 2.6, and the loudspeaker 2.15 and 3.0: theirs stand. The fire truck is warned of before it exists and owes a flat second, which
-  stands.
-- **Kept**: a noise that stops short of the far sidewalk (the dog walker 105 px, the
-  schoolchildren 120, the poster crew 110, the cyclist 90 and the rest), because crossing the
-  street is the way round it; what is sent at her or chases her (the loose dog, the pigeons, the
-  chases, the robber), tied to the screen and a person's reaction; day 14's explosion, a scene of
-  its own; every row that makes no noise. Two of the kept, the loose dog and the cyclist, keep
-  their reach and lose a little of their peak, for the two lines of 4.2.
-- **Measured effect** (arithmetic on a standing disc, a pulsing row at its mean; the cost table is
-  the measurement): the man who shouts covers 95% of a period (94% today, 80% with his radius
-  kept), the street musician 86% (85%, 72%). A pass at 20 px costs 14.2 points past the man who
-  shouts (14.5 today) and 11.8 past the musician (12.1). With the radii kept and the fall alone
-  moved they cost 17.2 and 14.6.
-- **What it costs: the far sidewalk gets dearer.** Past the man who shouts it costs 4.8 points
-  where it costs 1.2 (3.4 with his radius kept, since the slower fall is most of it); past the
-  musician 2.0 where the bar falls by 1.5 today. The curfew's announcement, a wall that does not
-  pulse, rises most: 47 where it is 33. T3 prints this column for every scaled row beside today's.
-- **Placement** is measured with it (`tests/probes/placement_rows.gd`, main and branch): a wider
-  field is refused more ground by a route's junctions, a calm area's inside and a region's doors
-  (`MastSites` reads the loudspeaker's own reach, and all six masts must still find a place). A beat of 10 tiles (320 px one way) is longer than the scaled loud reach of the man who shouts (218 px), as today's 256 is than his 183; whether his places still pass the rule that a beat
-  leaves her an opening (`PacingOpeningRule`) is part of that measurement.
+  today and 20 stop short (the dog walker 105 px, the schoolchildren 120, the poster crew 110, the
+  cyclist 90 and the rest); they do so after T3 as well.
+- **Placement** is measured with the shape (`tests/probes/placement_rows.gd`, main and branch), by
+  the plan's N3 and N4: a field is refused more ground along a block by a route's junctions, a calm
+  area's inside and a region's doors (`MastSites` reads the loudspeaker's own reach, and all six
+  masts must still find a place). Whether the places of the man who shouts, whose beat is 10 tiles
+  (320 px one way), still pass the rule that a beat leaves her an opening (`PacingOpeningRule`) is
+  part of that measurement.
 - **A street running up**: the two silent vans and the playground stop short of its far sidewalk
   (160 px) and cost nothing either way; the loose dog is sent at her. The truck backing in stands
   on no other kind of street: its field's place is 176 px from the far sidewalk's middle on the wide
-  road, its reach 175 today and 210 scaled, so scaled it still carries across. Nothing is lost
-  there.
+  road and its reach is 175, as today.
 - **A parked vehicle's field** keeps its point, the vehicle's own middle, which 3.4 moves 16 px
-  toward the house on both kinds of street; its radii are this section's.
-- **Weighed and not offered**: a field stretched along its street, longer along the block and no
-  wider across it, would keep both of the player's words for every row. A field has no street at
-  a junction, on a square or in a park, where the protest, the street musician and the
-  loudspeakers stand, and a field's shape is the player's own design (an ellipse by a thing's
-  speed).
+  toward the house on both kinds of street; its radii are the catalogue's.
 - **The noise pass after the sizes stays the player's** ("we can figure that out once we decide
   on the right sizes", inbox #2336 in amber-lemur): inbox #2361 says noise scales, not that their
   pass is done. The signed plan's list for it stands (its section 7).
@@ -833,8 +802,8 @@ entry azure-elk before the pull request that changes noise (T3) is built; the me
 - **T2**: the crowd's people, by the crowd's floor and its contacts (`tests/crowd_rig.gd`, and
   the four measurements of **balance**, "Crowd density"), after H, so that the cars are their real
   length.
-- **T3**: the fall and the reaches, by the cost table (`tools/cost-table.sh`, both passes of
-  every scaled row beside today's), the roles (section 6) and what a day places.
+- **T3**: the fall, the share and the peaks, by the cost table (`tools/cost-table.sh`, both passes
+  of every row beside today's), the roles (section 6) and what a day places.
 - **T4**: the routes and the two lengths in tiles, by what a day places.
 
 ## 5. The order of pull requests
@@ -857,7 +826,7 @@ data layer.
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
 | **I, J, K** | as signed, with the rule of 3.4 in I: every parked vehicle's footprint in the middle of its sidewalk, the four rows' pin to the curb taken off and the seal's pin read again, the repair van's site behind it on both kinds of street as a solid piece of its body, the one tile at a junction withheld from it, the checks "in the middle" and "a corner stays open" in the suite | as signed | as signed | as signed, and no van at a curb |
 | **T4** | **a length along the city covers the periods it covers today**: the routes, the patrol car's reach on the night of the raid, the hints' search for a crossing | `src/events/data/event_catalogue.gd`, `parts/route_spec.gd`, `src/resistance/happenings.gd`, `src/player/hints/nearest_crossing.gd` | G | a patrol that covers its blocks |
-| **T3** | **noise**: the bar's fall, the reaches, peaks and telegraphs of 4.4, and the two peaks of 4.2 | `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `docs/COSTS.md` | K, T2, T4, the design of a noise's shape (azure-elk) | noise that fills a block as it does today |
+| **T3** | **noise**: the bar's fall of 4.2 and the shape of 4.4: the share 0.8, the peaks, the sixteen telegraphs, the dog walker's role pinned (the azure-elk plan's T3) | `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `tests/test_events_catalogue.gd`, `docs/COSTS.md`, `docs/EVENTS.md`, `docs/MECHANICS.md` | K, T2, T4, and N0 to N7 of the azure-elk plan (`docs/todo/2026-12-14-azure-elk/plan.md`), which build the shape at a share of 1.0 and change nothing in play | noise that fills a block as it does today |
 | **M1 to M4** | **the kit, a family each**: M1 the script, the camera, the table (`CityKit`) and the fronts with their doors, shops, states, fire escapes, posters and front yards; M2 the ground; M3 roofs, a roof of one row among them for the houses north and south of a court, towers and their outlines, its sheet showing the tower at 113 px and a roof of two rows both bare and with a chimney and a skylight (3.5); M4 furniture and the one-of-a-kind buildings. Four building pull requests; each family is shown on the one gathering pull request with every part beside today's, where the player decides one by one (**illustrated-png**). **Left of M1**: the table (`CityKit`), the fronts as a family under `art/illustrated/` after the player's yes to their look (the review item azure-lynx), and the half bay of blank wall (3.3); the models, their script and camera and the pictures are in `docs/evidence/azure-lynx-all-the-fronts-2026-12-19/` (the record azure-lynx). **Left of M3**: the roofs' part of the table (`CityKit`), with each thing's foot and the outline of its shadow, and the roofs as a family under `art/illustrated/` after the player's yes to their look (the review items quiet-gecko and quiet-gecko-bouncy-marmot, the second on the low roofs); the models, their script and the pictures, the tower at 113 px among them, are in `docs/evidence/quiet-gecko-roofs-and-water-tower-2026-12-19/` | a direct PNG family under `art/illustrated/` and its evidence folder; nothing in `src/` but the generated table | 0; M2 to M4 after M1 | nothing in play |
 | **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts, her building and its front yards | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), the fire's views | L, G, M1 and the player's yes to it | doors she fits, shops of two bays |
 | **O** | the ground drawn from M2: sidewalk, curb, road, crossings, alleys | `src/city/ground_tiles.gd` and its tiles | G, M2 | the streets' ground at K |
@@ -876,7 +845,7 @@ data layer.
     off for three merges after G at most.
   - I, J and K before the noise, since the player's words put the sizes first, and I moves the
     place a parked vehicle's noise comes from, which T3 measures.
-  - T3 last, the one step that waits on a design of its own (the shape of a noise, azure-elk), so that nothing stands behind it. Until it, the
+  - T3 last, the one step that waits for N0 to N7 of the azure-elk plan, which can land at once, so that nothing stands behind it. Until it, the
     longer blocks give back more calm than today's, which makes a day easier and breaks nothing.
   - T4 waits only on G. It moves up where I, J or K is waiting for a model.
 - **No release is cut from G until T3, T4 and K are in**: between them the city is large and its
@@ -924,7 +893,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
   moved to keep a row on its side. It is set by the dog walker under it and the leaf blower over
   it, and is re-derived only if the measured cost table moves one of those two across it, as the
   **balance** skill asks of a rate that moves (`references/route-costs.md`); at the start values
-  they stand at 44.1 and 54.3, and it stays 48;
+  they stand at 46.8 and 54.2, and it stays 48;
 - **no row's loud reach crosses the far lane's 32 px or the way across's 112 px between main and
   T3, and no row's peak crosses the fall** (4.2);
 - running through a row costs more than walking through it for every row but the crash, and the
@@ -932,7 +901,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
   the suite's list of exceptions (4.2);
 - every scaled row's telegraph covers its walk out of its field (`EventDef.validate()`, on load),
   and the events' stream (`Tuning.EVENT_STREAM_RADIUS`, 900 px) stays wider than the widest
-  forward reach (the fire truck's, 658 px);
+  forward reach (the fire truck's 658 px, which the azure-elk plan's N5 holds against the widest field's bound, 685 px at a share of 0.8);
 - a roof part's picture stays inside its lot, and its foot's cells are the ones the layout
   reserved;
 - every front's reader gets bays and floors from `FrontGrid`, and none multiplies a tile itself;
@@ -944,53 +913,18 @@ Each is a relation a test holds on both lattices, not a setting restated:
 
 ## 7. For the player
 
-One question, answered. It was searched in the playtests and the records before it was written (noise, reach, the other side of
-the street), and its Context carries the closest of the player's words found.
+Both questions are answered.
 
 **Answered: `sidewalk-two-or-three-tiles`.** Two tiles on both kinds of street, with the block 10
 tiles long and every parked vehicle in the middle of its sidewalk
 (inbox #2369 in spotted-lark). Sections 2, 3.3, 3.4 and 4 carry it.
 
-### noise-on-longer-blocks
-
-- **Question:** does every noise carry further on the longer blocks, or only those that already
-  carry across the street? (blocks the step that changes noise; nothing else waits)
-- **Context:**
-  - **Your words:** "well timings and noise etc need to be scaled, too"
-    (inbox #2361 in sunny-dolphin). And earlier: "all obstacles should be routable around by eg
-    crossing to the other side of the street" (PLAYTEST-69).
-  - **They pull apart** because the blocks grow by a quarter and the street she crosses does not:
-    its width comes from the vehicles. A noise that carries a fifth further reaches the other
-    sidewalk more often.
-  - **Today** 42 things in the game make noise. 22 are heard in the middle of the other sidewalk
-    (the man who shouts on his beat, the street musician, the man with the leaf blower, the
-    loudspeakers on their masts, the fire truck). 20 are not (the man walking his dog on her
-    sidewalk, the schoolchildren who run down it, the crew pasting posters, the cyclist).
-  - **Option 1, what carries across the street today carries a fifth further; everything else
-    keeps its reach.** That is what stops short of the other sidewalk, and also what runs at her
-    or chases her, the pigeons and the last day's explosion. The man who shouts fills as much of a
-    block as today, and walking past him costs about what it does today (14.2 points of the bar's
-    100, where it is 14.5). The man walking his dog is still passed for free from the other
-    sidewalk. Passing the man who shouts from there costs about 5 points where it costs 1. What
-    keeps its reach costs a little more to pass, about 1.5 points for the man walking his dog,
-    because the bar falls more slowly on the longer blocks.
-  - **Option 2, every noise carries a fifth further.** For 8 more things, the schoolchildren and
-    the crew pasting posters among them, the other sidewalk is no longer out of earshot. The man
-    walking his dog stays just short of it, but the game's own check that the other sidewalk is
-    out of a slow walker's reach has to go for him.
-  - **Option 3, no noise carries further.** Only the quiet between two noises grows. A block has
-    more silent sidewalk than today, and each pass costs about 2 to 5 points more, because the bar
-    falls more slowly on the longer blocks: the man who shouts 17.2 where he costs 14.5, a police
-    car on patrol 8.1 where it costs 5.7, the unmarked van 8.6 where it costs 5.4. The protest,
-    where a resistance task sends her, is made a little quieter so that it stays on her routes.
-  - **Changing it later** costs one table of numbers and its measurement; no city and no save
-    changes.
-  - **My pick:** option 1. It scales noise as you asked wherever crossing the street is not what
-    saves her.
-  - **You:** the player's answer is inbox #2389 in jolly-otter: the noise is shaped to suit the game, "not
-    travel as far over the street or only in a certain direction", with fun first, consistency next
-    and realism last.
-  - **Me:** none of the three options is built as written; the shape is the entry azure-elk's.
+**Answered: `noise-on-longer-blocks`.** How far noise carries on the longer blocks is the player's
+to shape "in the way that suits the game", "not travel as far over the street or only in a certain
+direction", with fun first, consistency next and realism last (inbox #2389 in jolly-otter). None of
+the three options asked is built as written: the shape is the plan of azure-elk,
+`docs/todo/2026-12-14-azure-elk/plan.md`, which tells the player its two choices as built on a
+pick, open to their overturn (section 4.4).
 
 **Told, not asked.** One list, in the words the player is told it in. Each item is built on the
 pick and is theirs to overturn on sight. It begins with what the picture of four blocks shows and
@@ -1068,7 +1002,7 @@ in six with one floor.
 18. The two pieces beside her door are walled front yards, which reads "no building shall be only
     one tile high" as kept, since a yard is no building.
 
-**And one question only they could answer**, `noise-on-longer-blocks`, above, with their answer.
+**And the one question only they could answer**, `noise-on-longer-blocks`, above, with their answer; the plan of azure-elk tells what follows from it.
 
 **A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's: the step B3 of
 section 5, switched on by G.
@@ -1102,7 +1036,7 @@ as the record of what was measured there.
 
 Each folder's `README.md` says how its probes were run. `j1_numbers.out.txt` section 2 still
 prints the first draft's figures for noise (a pass taken as the cost through the middle, and rows
-counted whether or not they make noise); section 4.4 rests on the three later probes and not on it.
+counted whether or not they make noise); the measurements 4.4 keeps rest on the three later probes and not on it.
 `r3_checks.out.txt` section 4 leaves out the stretch and the double that `r4_checks.py` adds.
 
 ## 9. Not measured
@@ -1117,7 +1051,7 @@ counted whether or not they make noise); section 4.4 rests on the three later pr
   either. M3's sheet is where the roof is seen.
 - **Noise**: section 4.4's figures are arithmetic on the cost table over a standing disc, a
   pulsing row at its mean. No pass was walked, no day was placed, and no thought of the hints was
-  read with the scaled rows. T3 measures them.
+  read with the new shape. T3 measures them.
 - **The bar over a played day** at the scaled fall and crowd: T2 and T3.
 - **What a day places** on the new lattice, and the traffic: at G and H, as signed.
 - **Nothing of the kit is rendered.** The sizes of the door, the tower and the tree are measured
@@ -1191,7 +1125,7 @@ signed plan's own text carries that correction.**
 | The signed plan | Here |
 |---|---|
 | Section 1, "The map is 172 by 160 tiles" | 194 by 182 tiles: 11 blocks of 10 with streets of 7 across the map and of 6 down it. A junction box stays 7 by 6 |
-| Section 1, "No noise number moves"; section 2's row "no noise number moves; section 7 lists what the noise pass will touch"; section 7, "Noise: nothing moves." | section 4 here, after the player's later word (inbox #2361 in sunny-dolphin): the bar's fall and 14 rows' reaches move in T3. The signed section 7's list for the player's noise pass stands |
+| Section 1, "No noise number moves"; section 2's row "no noise number moves; section 7 lists what the noise pass will touch"; section 7, "Noise: nothing moves." | section 4 here, after the player's later word (inbox #2361 in sunny-dolphin): the bar's fall, the peaks and the telegraphs move in T3, and a noise's reach is measured by the shape of 4.4; no radius changes. The signed section 7's list for the player's noise pass stands |
 | Section 1, "The pull requests are B to K" | B to K stand; this plan adds 0, B2, B3, L, T1 to T4, M1 to M4, N, O, P, R1 and R2 (section 5). Saved runs are still dropped once, at G |
 | Section 2's row "The sidewalk a van blocks whole: Sidewalk 64 everywhere" | stands, and is the player's decision (inbox #2369 in spotted-lark) |
 | Section 2's row "the van should be placed in the middle ... unless curbside van is large enough", built as "At the curb where that shuts the sidewalk, else centered" | in the middle, always, by the footprint (3.4); the player's later words replace the exception (inbox #2369 in spotted-lark) |
@@ -1199,11 +1133,11 @@ signed plan's own text carries that correction.**
 | Section 3.1, "`BLOCK_SIZE` 8" and "the period per axis (15 tiles across the map, 14 down it)" | 10 from G on; 17 and 16 |
 | Section 3.3, "The lights' cycle is built along the main road (a block and a street running across, 448 px) and does not move" | the stretch is 512 px, so the cycle follows to 19.5 s from 17.1; G measures it at a wave of two blocks and of three (4.2) |
 | Section 3.5, "4.7 for a block and its street on a street running across (6.8 today), 6.3 on one running up" | a period is longer, so by the same arithmetic a lane holds 5.3 and 7.2 real-size cars; "the car count is not changed" stands, and H measures |
-| Section 4.2, "The field keeps its shape (a point) and its radii" | the shape and the place stand; the radii of the ice cream truck, the truck backing in and the night raid's vans are T3's (4.4) |
+| Section 4.2, "The field keeps its shape (a point) and its radii" | the shape (a point), the place and the radii stand; how a reach is measured along a block is 4.4's |
 | Section 4.2, "carries its field 16 px with it, and 9 px on one running up (its middle 25.1 from the curb, 16 today)" | 16 px on both kinds of street: its middle is 32 px from the road's line (3.4) |
 | Section 4.2, "A parked vehicle on the tile beside a junction stands where it is placed ... every row is offered and chooses the tiles it does today" | stands for every row but the repair van, which is not offered the tile beside a junction at its back (3.4) |
 | Section 1, "at the curb where that leaves under 28 to the house, otherwise in the middle of the sidewalk" | in the middle of the sidewalk, always, by the footprint (3.4) |
-| Section 9, Events, "no field moves" | stands for B to K; T3 moves 14 rows' fields and their warnings (4.4) |
+| Section 9, Events, "no field moves" | stands for B to K; T3 changes how a field's reach is measured along a block and the peaks and warnings that go with it (4.4) |
 | Section 5.1, rule 1, "if that leaves under 28 to the house, otherwise in the middle" | a vehicle parked on a sidewalk stands with the middle of its footprint on the sidewalk's middle line (3.4). Rules 2 and 3 stand |
 | Section 5.2, the column "After, street up" of the rows "Delivery van and truck", "Ice cream truck", "Riot van" and "Moving van" | centered: 6.9 / 6.9, 7.3 / 7.3, and by their measure for the two measured at their install |
 | Section 5.2, the row "Repair van with its hole", and the paragraph under the table, "beside the van on a street running across and behind it on one running up ... the van stands at the curb" | the van centered on both, 15.9 / 15.9 and 6.9 / 6.9, its work site behind it on both, centered too; the site is a solid piece of the body, and the row is offered no tile where the two shut a junction's corner (3.4) |
@@ -1224,7 +1158,7 @@ signed plan's own text carries that correction.**
 Nothing. The points open after round 2 were settled in rounds 3 and 4 (`discussion/r3-fable.md`,
 `discussion/r4-opus.md`):
 
-- how far noise carries: what carries across the street today carries 6/5 as far, what stops short keeps stopping short, and the player is asked (4.4, section 7);
+- how far noise carries: the player's answer shapes it, and the plan of azure-elk holds the shape (4.4, section 7);
 - the bar's fall moves only with the noise, with every row's role held (4.2, section 6);
 - the door's leaf has its head at 48 px (3.6);
 - the sidewalk question, answered by the player, and the flip waiting on no answer (section 7);
