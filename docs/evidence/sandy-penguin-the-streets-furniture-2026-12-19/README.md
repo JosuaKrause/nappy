@@ -13,11 +13,14 @@ group beside today's.
   (inbox #2445). So all that is new stays. The lights for people on
   foot stand at the main road's crossings only. Where each thing stands is planned apart before it goes into the game.
 - The oak of the park is the tree they like most, since it looks most realistic; the other trees are to look like trees as well, and which
-  stand where is decided after that (inbox #2444). Every other tree is modelled again for it: `street-trees.png` and `park-trees.png`.
+  stand where is decided after that (inbox #2444).
+- The trees look mostly good, but the birch is to be turned so that it does not look as if branches were cut on the side the player sees; up
+  there the trunk is to be mostly covered by leaves; and the large trees generally look better than the small ones (inbox #2451). The maple,
+  the two birches, the beech, the linden and the acacia are modelled again for it: `street-trees.png` and `park-trees.png`.
 - Hedges go in park by park, some with two ways in, some with four, some parks with none (inbox #2442).
 
-**What is open:** which trees stand where, once they are seen. The street tree is the small one of the plan; the player did not answer
-on its size, was told that the small one stays unless they object, and the tree of 5 meters is modelled and not used.
+**What is open:** which trees stand where. The street trees are the larger ones, 5 meters high, which is the pick made here, open to the
+player; `tree-sizes-upper.png` and `tree-sizes-lower.png` show them and the smaller ones, 4.2 meters high, on a whole screen.
 
 **Claim.** Each thing is a model at the plan's 25 pixels a meter, seen by the game's camera in the light of the new fronts and roofs, and
 each shadow is worked out from its model.
@@ -32,11 +35,11 @@ Sizes are width by height in pixels of the game, today's without their soft oval
 
 | Today | Size today | Here | Size here | Parts in `renders/` |
 |---|---|---|---|---|
-| Street tree, two kinds | 30 by 41, 24 by 49 | three kinds, newly planted, with an iron guard or two stakes | 50 by 80, 50 by 80, 47 by 80 | `street_linden`, `_acacia`, `_birch` |
-| none | | the tree of 5 meters, beside them, not used | 80 by 107 | `tall_linden` |
+| Street tree, two kinds | 30 by 41, 24 by 49 | three kinds of young tree, with an iron guard or two stakes | 74 by 109, 76 by 110, 59 by 110 | `street_linden`, `_acacia`, `_birch` |
+| none | | the same three smaller, not used | 61 by 95, 62 by 95, 52 by 95 | `less_linden`, `_acacia`, `_birch` |
 | The earth a tree stands in, with its grate | 32 by 32 | a cast grate in a stone rim | 32 by 27 | `pit` |
 | The same where a tree fell | the same picture, the grate whole | the earth torn up, no grate | 32 by 27 | `pit_torn` |
-| Tree in a park or the woods: the street's two, drawn 0.75 to 1.25 times as large | 18 to 38 wide | oak, maple and birch for parks; fir, beech and a low bush for the woods | 93 by 112, 60 by 98, 58 by 96; 61 by 109, 67 by 117, 46 by 27 | `park_*`, `wood_*`, `bush` |
+| Tree in a park or the woods: the street's two, drawn 0.75 to 1.25 times as large | 18 to 38 wide | oak, maple and birch for parks; fir, beech and a low bush for the woods | 93 by 112, 60 by 99, 58 by 96; 61 by 109, 68 by 117, 46 by 27 | `park_*`, `wood_*`, `bush` |
 | Traffic light: front, side, back, the lit lamp painted on | 10 by 42 | the same three views and the mirrored side, each lamp lit, and dark for a day with no power | 20 by 80 | `signal_<way>_<lamp>` |
 | Lantern at the quay | 12 by 74 | dark and lit | 22 by 94 | `quay_lantern`, `_lit` |
 | Rail at the quay | 32 by 17 | a piece of two tiles | 64 by 28 | `quay_rail` |
@@ -76,8 +79,9 @@ The game has no street signs, so there are none here.
 | `street.png`, `street-large.png` | A crossing on the main road with trees, lamps, traffic lights, lights for people on foot, a bin, her, walkers, cars and vans. Its streets are the ones the player has chosen: a sidewalk of 80 and a road of 128 running up (inbox #2427), 72 and 96 running across ("the cross looks good now", inbox #2434, said of a crossing of these sizes), with the vans of real size that stood in it |
 | `street-dusk.png` | The same at dusk with the lamps lit |
 | `park.png`, `park-large.png` | A park on a block of 320 by 320 with a hedge and a way in at each of its four paths, each between two gateposts |
-| `street-trees.png`, `street-trees-large.png` | The street trees and the tree of 5 meters in one row with the oak, named; the first models under them; what is under a tree; today's |
-| `park-trees.png`, `park-trees-large.png` | The trees of the parks and of the woods in one row with the oak, named; the first models under them; the woods; today's |
+| `street-trees.png`, `street-trees-large.png` | The street trees in both sizes in one row with the oak, named; the same before, with the linden of 5 meters there was; what is under a tree; today's |
+| `tree-sizes-upper.png`, `tree-sizes-lower.png` | A whole game screen with the larger street trees and the same with the smaller ones, while she walks on the upper sidewalk and on the lower one of a street running across. The linden on the upper sidewalk stands where the parked van is in the ground's pictures, with somebody passing behind it |
+| `park-trees.png`, `park-trees-large.png` | The trees of the parks and of the woods in one row with the oak, named; the same before; the woods; today's |
 | `lamps.png` | The lamps by day and lit at dusk, the quay's rail |
 | `signals.png`, `signals-large.png` | Traffic lights and lights for people on foot |
 | `square.png`, `square-large.png` | Fountain, statue, benches, bin, sacks, posts, litter |
@@ -88,25 +92,50 @@ The large ones are three times as large as on the screen.
 
 ## Trees
 
-- **What makes the oak read as real is in every tree now:** a trunk that widens at its foot and parts into limbs, the limbs seen under the crown,
-  and leaves in uneven heaps round the limbs' ends, light on top and dark below. The first models had a straight trunk and an even ball or
-  ring of leaves on it. `before/` keeps them, as they were at 5bd3ebdc0a9c27af24e8b0cd01adaea6bad4f2ad. The oak is unchanged to the byte.
-- **By the plan (3.7)** a street tree is 72 pixels high, its trunk bare up to 46 and its crown 44 by 26. These are that, give or take two: with
-  the dark line round them the crowns are 42 to 46 wide, and the thin limbs show from 40 up. The plan sized the crown so that it never hides a
-  whole person.
-- **The three kinds of street tree:** the linden dense and broad; the acacia on a leaning trunk that forks low, flat sprays of yellowish leaves with
-  the sky between them; the birch white, its trunk seen through a loose crown that hangs. The birch is the youngest and stands between two
-  stakes; the other two have a guard of iron bars.
-- **The tree of 5 meters hides far more**: its crown is about three times the area. It hides somebody who stands at the wall behind it whole.
-- **The parks' trees are grown ones**, so that a park looks older than the street round it: the oak; the maple, an upright dome on a low fork, the
-  lightest green; the birch, three white trunks from one foot under hanging leaves. An oak's crown hides 87 by 59 pixels of what is behind it,
-  more than anything does today.
-- **In the woods** the fir has boughs of uneven length that hang and lift at the tip, and the beech level sweeps of dark leaves on a smooth gray
-  trunk that parts high. The bush is low and loose.
-- Their pictures are within three pixels of the first models' size, so what the game works out from a tree's width comes out the same. The trunks
-  are up to 6 pixels wider at the foot. The
-  photographs looked at are `courtyard-park-01.jpg` (bare trees that part into limbs, and firs), `street-block-fronts-from-above-01.jpg` and
-  `street-corner-crosswalk-02.jpg` in `docs/reference/`.
+- **What makes the oak read as real is in every tree:** a trunk that widens at its foot and parts into limbs, and leaves in uneven heaps, light
+  on top and dark below, on the side toward the player as much as on the others, so that no fork and no end of a limb stands bare.
+- **Changed for it** (`before/` keeps them as they were at a1ae1a77f34f730d997a63dcf8144785cd93f93a):
+  - **The birches**, in the park and on the street: heaps of leaves hang before the trunk too. The white trunk shows below the crown and at
+    one or two places among the leaves. The park's three trunks part inside the crown; before, they stood bare under it like a fork, and the
+    middle one was seen up to the top.
+  - **The maple and the beech**: the crown comes down over the fork.
+  - **The linden and the acacia**: the fork is inside the crown.
+- **Not changed, to the byte**: the oak, whose fork shows a little under its crown and which is the tree the player likes most; the fir and the bush, which
+  have no bare fork.
+- **Why the larger ones look better**, the old small linden beside the old one of 5 meters: the small one's crown was a third of the tree (24 rows of
+  71), the larger one's nearly half (45 of 98), and the oak's is more; and its leaves were squeezed into heaps of about 20 pixels where the larger one's
+  have 45 and the oak's 150, so that no heap showed a light and a dark side. A small tree was the large one drawn small. The new linden has 30 to a heap, the smaller one 40.
+- **The street trees now** have their own shapes at each size, with fewer heaps on the smaller. Both crowns begin over a
+  walker's head (37 pixels; a crown begins at 49 or higher). The linden dense and broad; the acacia on a leaning trunk, flat
+  sprays of yellowish leaves; the birch slender. The birch is the youngest and stands between two stakes; the other two have a guard of iron
+  bars.
+- **The parks' trees** are the oak; the maple, an upright dome, the lightest green; the birch, three white trunks from one foot. An oak's crown hides 87 by 59 pixels
+  of what is behind it, more than anything does today. Their pictures are within a pixel of the size they had.
+- **In the woods** the fir has boughs of uneven length that hang and lift at the tip, and the beech dark leaves on a smooth gray trunk.
+  The bush is low and loose.
+- The photographs looked at are `storefront-row-taco-bell-02.jpg` and `street-block-fronts-from-above-01.jpg` (street trees in leaf from above: the leaves
+  hide the trunk but for its foot), `fire-trucks-from-above-02.jpg` (how a crown breaks into sprays), `courtyard-park-01.jpg` (bare trees that part into limbs, and firs) and `street-corner-crosswalk-02.jpg`
+  in `docs/reference/`. **There is no photograph of a birch there**; these are made from knowledge of the tree.
+
+### What a street tree hides
+
+`sizes.py` measures it: somebody of the crowd, 37 pixels high, walks behind the tree on every line of the sidewalk, along it and up it. A tree stands 57
+pixels from the wall on the upper sidewalk of a street running across. A step is 27 pixels. "Hidden" is nine tenths of somebody or more.
+
+| | Crown | Somebody hidden, walking along a street across | Walking up a street | Her with the pram, at most | A car, at most |
+|---|---|---|---|---|---|
+| Before: linden, acacia, birch | 42 to 46 by 21 to 24 | for 3 pixels at most | for 4 at most | 58% | 25% |
+| Smaller | 46 to 58 by 35 to 36 | for 25, 18 and 16 | for 16, 12 and 17 | 80% | 34% |
+| **Larger, the pick** | 69, 70 and 54 by 44 to 46 | for 19, 21 and 18 | for 28, 30 and 28 | 89% | 32% |
+
+- **The pick is the larger one.** It hides nobody whole for longer than a step (1.1 at most), and along a wall for about as long as the smaller one, since its
+  crown begins higher and the feet show under it. Half of somebody or more is hidden for 46 to 81 pixels, two to three steps; behind the smaller
+  ones for 36 to 67.
+- **It hides no door where its foot is 38 pixels or more beside it.** Straight before a door on the upper sidewalk it would hide the lowest 47 rows of the wall, where the
+  small one hid 18. In the pictures no tree stands before one.
+- **Nothing on the other sidewalk is hidden**: from the lower sidewalk a crown ends 7 pixels or more short of the upper curb.
+- **This departs from a number of the plan** (3.7), which has 72 pixels of height and a crown of 44 by 26 so that a whole person is never hidden. What the plan quotes, that trees make it harder to
+  spot what matters on a street, still holds: the trees stay rare.
 
 ## Does she see at a glance what she cannot walk through?
 
@@ -137,7 +166,11 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 - **From the side and from behind, the light for people on foot tells little**, and the traffic light's lamp from the side is 3 pixels wide, as
   it is today. The green figure's legs merge at the game's size.
 - **The bars of the guard round a young trunk** are a gray tangle at the game's size, and so is their shadow.
-- **The street trees' crowns are small and flat for their trunks**, which the plan's 44 by 26 makes them, so they look cut to shape.
+- **The street trees are a little higher than the parks' maple and birch**, and the linden's crown is wider than the maple's, so that a park no longer looks older than the street
+  round it but for its oaks.
+- **Two street trees close together hide much of a car between them**, as in `tree-sizes-upper.png`, where they stand 72 pixels apart. The game sets them much further apart.
+- **The white of the birches' trunk is a thin line among the leaves**, one or two pixels wide.
+- **The beech's crown narrows to a point** over its trunk.
 - **The fir's boughs reach the ground**, so it hides more than a leaf tree.
 - **The torn earth of a fallen tree** reads as a hole more than as earth.
 - **A hedge's way in on its east or west side** still looks smaller than one on the north side, though it is deeper.
@@ -146,7 +179,7 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 
 ## What nobody asked for
 
-- **Everything in the list with "none" under today**, but for the tree of 5 meters (the plan), the hedges (the entry feathery-hawk) and the
+- **Everything in the list with "none" under today**, but for the smaller street trees, the hedges (the entry feathery-hawk) and the
   flower beds and bins (the orchestrating session's list).
 - **The kinds of trees**, the guard, the stakes, the grate, and that parks and woods have trees of their own.
 - **Three tiles for a way in on the east and west sides**, and that the low hedge has no gateposts.
@@ -163,9 +196,18 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 ## What putting it into the game needs
 
 - **Numbers that are worked out from a picture's size today must be set first, or they change with it:** how far an event keeps from a street
-  tree (`TreePictures.widest_reach()`, 0.28 of the picture's width: from 11 to 14 pixels, or 22 with the tree of 5 meters), how far apart a park's trees stand
+  tree (`TreePictures.widest_reach()`, 0.28 of the picture's width: from 11 to 21 pixels), how far apart a park's trees stand
   (`City._min_tree_spacing()`: from 50 to 116 pixels, so ten no longer fit a park), the size of the place under the swings where day 12's task is
   done (`Prop.swing_frame_base()`), and a post's body (`Prop.bollard_shape()`).
+- **The trees**, each number in `renders/parts.json`:
+  - **The foot**: the middle of the trunk's foot is at (37, 102) on the linden's picture, (38, 103) on the acacia's, (29, 104) on the birch's.
+    The trunk and its guard cover 15 by 9 pixels of ground, the birch's stakes 19 by 6. Today's picture stands on its lower edge; these have 7, 7 and 6 rows under the foot's middle.
+  - **The reach**: a number of its own in place of 0.28 of the width. The ground a tree takes is its pit, 32 by 27, so 11 pixels, as today, is still right; the crown takes none.
+  - **What covers**: the crown is drawn over whoever is north of the foot, as today. **The mark over somebody's head is drawn with them** (`CrowdAgent._draw_mark()`), among
+    what stands on the street, so leaves hide it as they hide the head. With crowns this size it should be drawn over the trees (`DrawLayer`'s `WARNING`).
+  - **Doors**: `StreetTrees` plants by tile and knows no door. On the upper sidewalk of a street running across, a tree has to stand 38 pixels or more beside a door,
+    an alley and a way into a park; on the lower one it stands free.
+  - **The shadow**: the outlines of `parts.json`, 84 pixels to the west and 66 to the south at most, in place of the oval.
 - **A park tree is drawn 0.75 to 1.25 times its size today**, which would blur these. The three kinds take the place of that.
 - **The fountain's and the statue's body** made to fit the new foot, and both drawn from its middle as today.
 - **A street lamp, a light for people on foot, a bin, a flower bed and a hedge need a place**: no rule of the city puts one anywhere, and the player
@@ -177,10 +219,12 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 
 ## Make them again
 
-Made at 32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, with Blender 5.2.5 LTS, with no window. The streets and
-the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f. The ground is
-taken from a pull request that is not merged yet, 2410 at a09b67948439167e75b9d21fbd4bdd4375fd849f; once its folder is on main, the `git archive`
-line is not needed. From the root of the repository, `DIR` a folder outside it:
+The trees, the pages with trees and `sizes.py` were made at COMMIT of `refs/pull/PULL/head`, the rest at
+32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, all with Blender 5.2.5 LTS, with no window; what was made again was made twice and came out the same. The streets and
+the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f.
+
+The ground is taken from a pull request that is not merged yet, 2410, at two of its commits: `sheets.py` needs the streets' script of that day, a09b67948439167e75b9d21fbd4bdd4375fd849f, and fails with the later one;
+`sizes.py` needs the later one, with the streets in the player's sizes, 5b0b12f48143c266a8c6a04164c9bbfdfda038e1. From the root of the repository, `DIR` a folder outside it:
 
 ```bash
 here=docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19
@@ -190,11 +234,18 @@ tools/svg-preview.sh --scale 1 --out DIR art/props/{tree_a,tree_b,tree_pit,signa
     art/props/{quay_lantern,quay_rail,bollard,statue,fountain,swing_frame,garbage_sack,garbage_sacks_pile}.svg art/crowd/park_bench.svg
 blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/make.py -- --out $here/renders --card
 uv run python $here/sheets.py --today DIR
+
+rm -r docs/evidence/sandy-penguin-the-ground-2026-12-19
+git archive 5b0b12f48143c266a8c6a04164c9bbfdfda038e1 docs/evidence/sandy-penguin-the-ground-2026-12-19 | tar -x
+tools/svg-preview.sh --scale 1 --scale 4 --out DIR art/buildings/*.svg art/events/posters/*.svg art/props/door.svg art/props/civic_portico.svg
+uv run --with numpy python $here/sizes.py --today DIR
 ```
 
 `--card` renders on an NVIDIA card through CUDA; without it the processor does. `--only NAME ...` makes some things or pages alone.
 
 - `make.py` renders every thing with its shadow; `trees.py`, `lights.py`, `square.py` and `garden.py` have the models.
-- `before/` has the first models of the trees, for the rows of the two sheets that show them; their scripts are in the commit named under "Trees".
+- `before/` has the trees as they were, for the rows of the two sheets that show them; their scripts are in the commit named under "Trees".
+- `sizes.py` puts the two sizes of the street trees on a whole screen and prints what each hides. It moves one birch of the ground's `town.py` from 518 to 548 down
+  its street, since the larger crown there stands before an alley's mouth and `town.py` stops on it.
 - `stand.py` names where the camera, the light, the lines and the shadows come from: the folders of the first shop and of the roofs, unchanged.
 - `sheets.py` puts the pictures together. The people, the cars and the houses are those of the folders it names.
