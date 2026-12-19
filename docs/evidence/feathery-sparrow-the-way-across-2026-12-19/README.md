@@ -26,7 +26,7 @@ over the street.
 --invincible` on each commit; `SHEET_ONLY_TITLE="dog_walker, cross" tools/test.sh probes/olive_yak_thought_sheet.gd`
 for the composed clouds (cropped to the clouds).
 
-- **Source commit** (the pictures "after"): 49a119fe7c233dad3f6a43386dbcb40ab50845a3 (`refs/pull/PRNUMBER/head` holds
+- **Source commit** (the pictures "after"): 49a119fe7c233dad3f6a43386dbcb40ab50845a3 (`refs/pull/2452/head` holds
   it and the commits after it)
 - **Base commit** (the pictures "before", origin/main): 4b9adf7d4
 
