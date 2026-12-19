@@ -34,6 +34,7 @@ BURNT, BLACKENED = (0x2E, 0x2A, 0x2C), 0.72  # `Palette.burnt()`
 # Where the walls round a roof end on it, in pixels from its edges, and how far their own shadow reaches.
 FAR, SIDE, FRONT, WALL_SHADE = 10, 5, 10, 4
 RISE, FALL = 0.766, 0.5  # how much of a height the camera shows, and how far its shadow falls each way
+LEDGE = (-7, -2)  # the rows of a front's ledge that are its level top, from the head of its wall
 
 
 def roof_color(code, burnt=False):
@@ -75,6 +76,14 @@ def darkened(scene, mask):
     scene.alpha_composite(black)
 
 
+def start(corner, size):
+    """Where in the covering's pattern a house's roof begins, in whole tiles both ways, by where the house stands. So no
+    two houses beside each other have the same patches at the same place; a wall stands between them, and no seam has to
+    meet another."""
+    n = corner[0] // TILE
+    return (n * 7 + 5) * TILE % size[0], (n * 3 + corner[1] // TILE) * TILE % size[1]
+
+
 class Roof:
     """One house's roof, `wide` by `deep` pixels of the game, and what stands on it: (name, x, y), the middle of its foot
     from the roof's north-west corner."""
@@ -84,12 +93,13 @@ class Roof:
         self.things = sorted(things, key=lambda one: one[2])
 
     def surface(self, corner=(0, 0)):
-        """The covering and its edges. The covering repeats every eight tiles of the city, from `corner`."""
+        """The covering and its edges, for a roof whose corner is at `corner`."""
         end = "_burnt" if self.burnt else ""
         made = Image.new("RGBA", (self.wide, self.deep))
         tile = fronts.multiplied(self.kit.part(f"surface{end}"), roof_color(self.color, self.burnt), 1.0)
-        for x in range(-(corner[0] % tile.width), self.wide, tile.width):
-            for y in range(-(corner[1] % tile.height), self.deep, tile.height):
+        from_x, from_y = start(corner, tile.size)
+        for x in range(-from_x, self.wide, tile.width):
+            for y in range(-from_y, self.deep, tile.height):
                 kit.lay(made, tile, (x, y))
         if self.hole:
             hole, (dx, dy) = self.kit.part("hole_burnt"), self.kit.table["hole_burnt"]["foot"]
@@ -187,9 +197,14 @@ class Row:
     def lay(self, scene):
         for one in self.houses:
             house, bay, back, roof, _lot = one
-            roof.lay(scene, self.corner(one), self.times, self.from_beside(scene.size, one))
+            corner, beside = self.corner(one), self.from_beside(scene.size, one)
+            roof.lay(scene, corner, self.times, beside)
             made = first.larger(house.drawn(), self.times)
             kit.lay(scene, made, (bay * BAY * self.times, (self.line - back - house.foot) * self.times))
+            # The ledge of the front is drawn over the roof's near edge, and what falls across that edge falls on it too.
+            mask, head = ImageChops.lighter(roof.cast(scene.size, corner, self.times), beside), self.line - back - house.high
+            top = (corner[0], head + LEDGE[0], corner[0] + roof.wide, head + LEDGE[1])
+            darkened(scene, within(mask, top, self.times))
 
 
 class Street(fronts.Scene):
@@ -304,6 +319,11 @@ class Today:
             pen.rectangle(box, 255)
         return mask
 
+    @staticmethod
+    def blackened(code):
+        mixed = [int(code[i : i + 2], 16) * (1 - BLACKENED) + b * BLACKENED for i, b in zip((0, 2, 4), BURNT, strict=True)]
+        return "".join(f"{round(v):02x}" for v in mixed)
+
     def house(self, columns, floors, rows, color, things=(), times=ZOOM, over=0, burnt=False, walk=8):
         """A house of today: `things` as (name, x, y) from its roof's corner."""
         line = over + (floors + rows) * TILE
@@ -311,8 +331,7 @@ class Today:
         own = roof = fronts.WALLS[color]
         share = fronts.WALL_SHARE_TODAY
         if burnt:
-            mixed = [int(own[i : i + 2], 16) * (1 - BLACKENED) + b * BLACKENED for i, b in zip((0, 2, 4), BURNT, strict=True)]
-            roof = "".join(f"{round(v):02x}" for v in mixed)
+            roof = self.blackened(own)
         walkway = Image.open(sheet.police.ART / "tiles/sidewalk.png").convert("RGBA")
         for c in range(columns):
             x = c * TILE
@@ -347,9 +366,10 @@ class Today:
             self.put(scene, name, (x, over + y), times)
         return scene
 
-    def alone(self, name, color="straw", times=ZOOM, size=(64, 60)):
+    def alone(self, name, color="straw", times=ZOOM, size=(64, 60), burnt=False):
         """One thing of today on a piece of today's roof."""
-        tile = fronts.multiplied(self.tile("roof"), fronts.WALLS[color], 1.0)
+        own = self.blackened(fronts.WALLS[color]) if burnt else fronts.WALLS[color]
+        tile = fronts.multiplied(self.tile("roof"), own, 1.0)
         scene = Image.new("RGBA", size)
         for x in range(0, size[0], TILE):
             for y in range(0, size[1], TILE):
@@ -436,7 +456,7 @@ def low(roofs, parts, _today, out):
 
 
 def itself(roofs, parts, today, out):
-    """The roof alone: its covering, its edges, the joint between two houses, a roof of one row, the burnt one."""
+    """The roof alone: its covering, its edges, the joint between two houses, round a court, the burnt one."""
     for times, name in ((ZOOM, "roof"), (NEAR, "roof-large")):
         def new(bays, floors, color, rows, burnt=False, hole=None, at=0):
             house = plain(parts, bays, floors, color, None, burnt)
@@ -444,55 +464,81 @@ def itself(roofs, parts, today, out):
         bare = few(roofs, [new(4, 1, "clay", 5)], times=times)
         even = few(roofs, [new(2, 1, "clay", 4), new(2, 1, "dust", 4, at=2)], times=times)
         step = few(roofs, [new(2, 1, "straw", 4), new(2, 2, "umber", 2, at=2)], times=times)
-        one = few(roofs, [new(3, 1, "wheat", 1)], times=times)
         fire = few(roofs, [new(3, 1, "ash", 4, True, (118, 70))], times=times)
         rows = [
             [(today.house(6, 1, 4, "clay", times=times), "Today"), (bare, "New")],
             [(even, "Two houses side by side"), (step, "One higher than the other")],
-            [(one, "A roof of one row, beside a court"), (around(roofs, parts, times), "Around a court")],
+            [(around(roofs, parts, times), "A court in a block: one row of roof north and south of it")],
             [(fire, "Burnt")],
             [(today.house(6, 1, 4, "sand", times=times, burnt=True), "Today: burnt")],
         ]
         if times == NEAR:
-            rows = [[pair] for pair in (*rows[1], rows[2][1], rows[3][0])]
+            rows = [[pair] for pair in (*rows[1], rows[2][0], rows[3][0])]
         else:
             rows[3] += rows.pop()
         page(rows, out / f"{name}.png")
 
 
 def around(roofs, parts, times):
-    """A low house on three sides of a court, its roof laid cell by cell: an edge where the roof ends, a corner piece
-    where only the cell across the corner is missing."""
-    cells = {(c, r) for c in range(8) for r in range(5) if not (2 <= c <= 5 and r >= 2)}
-    high, color = 5 * TILE + FLOOR, "sand"
-    scene, paving = Image.new("RGBA", (8 * TILE, high + 14)), sheet.part("paving")
-    for x in range(0, scene.width, TILE):
+    """A block of ten by ten tiles with a court of four by four in it, as the plan has it: houses of one floor and one
+    row of roof north and south of the court, a wing on either side, and one passage in from the street. It is one roof,
+    laid cell by cell: an edge where it ends, a corner piece where only the cell across the corner is missing."""
+    court, passage, color = (2, 3, 6, 7), 4, "sand"
+    cells = {(c, r) for c in range(10) for r in range(8)}
+    cells -= {(c, r) for c in range(court[0], court[2]) for r in range(1, court[3])} | {(passage, court[3])}
+    wide, line = 10 * TILE, 10 * TILE
+    scene, paving = Image.new("RGBA", (wide, line + 14)), sheet.part("paving")
+    for x in range(0, wide, TILE):
         for y in range(0, scene.height, TILE):
             kit.lay(scene, paving, (x, y))
-    tile = fronts.multiplied(roofs.part("surface"), roof_color(fronts.WALLS[color]), 1.0)
+    scene = first.larger(scene, times)
+
+    def shaded(*rings):
+        mask = Image.new("L", scene.size)
+        for ring in rings:
+            ImageDraw.Draw(mask).polygon([(x * times, y * times) for x, y in ring], 255)
+        darkened(scene, mask)
+
+    def boxed(x0, y0, x1, y1):
+        e = 1 / times
+        return (x0, y0), (x1 - e, y0), (x1 - e, y1 - e), (x0, y1 - e)
+
+    x0, y0, x1, y1 = (v * TILE for v in court)
+    gap = passage * TILE
+    shaded(  # on the ground: one tile from every wall, and the passage, which is no wider
+        [(x0, y0), (x1, y0), (x1, y1), (gap + TILE, y1), (gap, y1 + TILE), (gap, y1), (x1 - TILE, y1), (x1 - TILE, y0 + TILE), (x0, y0 + TILE)],
+        [(gap + TILE, y1), (gap + TILE, line), (gap, line), (gap, y1 + TILE)],
+        boxed(0, line, wide, line + 14),
+    )  # fmt: skip
+    laid, tile = Image.new("RGBA", (wide, line + 14)), fronts.multiplied(roofs.part("surface"), roof_color(fronts.WALLS[color]), 1.0)
+    sides = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
     for c, r in sorted(cells):
         x, y = c * TILE, r * TILE
-        kit.lay(scene, tile.crop((x, y, x + TILE, y + TILE)), (x, y))
-        sides = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+        kit.lay(laid, tile.crop((x, y, x + TILE, y + TILE)), (x, y))
         there = {name: (c + dx, r + dy) in cells for name, (dx, dy) in sides.items()}
         for name in ("north", "west", "east", "south"):
             if not there[name]:
-                kit.lay(scene, roofs.part(f"edge_{name}"), (x, y))
+                kit.lay(laid, roofs.part(f"edge_{name}"), (x, y))
         for down, across in ((d, a) for d in ("north", "south") for a in ("west", "east")):
             corner = (c + sides[across][0], r + sides[down][1])
             if there[down] and there[across] and corner not in cells:
-                kit.lay(scene, roofs.part(f"inner_{down}_{across}"), (x, y))
-    scene = first.larger(scene, times)
-    shade = Image.new("L", scene.size)
-    pen = ImageDraw.Draw(shade)
-    for box in ((2 * TILE, 4 * TILE, 6 * TILE, 5 * TILE), (5 * TILE, 5 * TILE, 6 * TILE, high), (0, high, 8 * TILE, high + 14),
-                (5, 10, 251, 14), (247, 14, 251, 150), (55, 58, 59, 150)):  # fmt: skip
-        pen.rectangle(tuple(v * times for v in box), 255)
-    darkened(scene, shade)
-    for bays, x, y, row in ((2, 2 * TILE, 4 * TILE, "door_black lit_flowers"), (1, 0, high, "dark_plant"), (1, 6 * TILE, high, "lit_lamp")):
-        house = House(parts, bays, 1, color, pipes="")
+                kit.lay(laid, roofs.part(f"inner_{down}_{across}"), (x, y))
+    kit.lay(scene, first.larger(laid, times), (0, 0))
+    far, side, s, near = FAR, SIDE, WALL_SHADE, y1 + TILE - FRONT
+    shaded(  # on the roof, from the walls round it
+        boxed(side, far, wide - side, far + s), boxed(wide - side - s, far + s, wide - side, near),
+        boxed(x0 - side - s, TILE, x0 - side, y1 + far), boxed(x0 - side, y1 + far, gap - side, y1 + far + s),
+        boxed(gap - side - s, y1 + far + s, gap - side, near), boxed(gap + TILE + side, y1 + far, x1 + side, y1 + far + s),
+    )  # fmt: skip
+    for half_bays, x, foot, row in (
+        (4, x0, y0, "door_black lit_flowers"), (4, 0, line, "dark_plant lit_lamp"),
+        (5, gap + TILE, line, "door_green dark_drawn"),
+    ):  # fmt: skip
+        house = House(parts, math.ceil(half_bays / 2), 1, color, pipes="")  # half a bay is a blank wall
         house.row(row)
-        kit.lay(scene, first.larger(house.drawn(), times), (x * times, (y - house.foot) * times))
+        made = house.drawn().crop((0, 0, half_bays * TILE, house.high + 2 * house.ROOM))
+        made.paste((51, 46, 51, 255), (made.width - 1, house.ROOM, made.width, house.foot))
+        kit.lay(scene, first.larger(made, times), (x * times, (foot - house.foot) * times))
     return scene
 
 
@@ -517,10 +563,16 @@ def ducts(roofs, parts, today, out):
     page([pictures, large], out / "ducts.png")
 
 
-def burnt(roofs, _parts, _today, out):
-    """What stands on a burnt roof."""
+def burnt(roofs, _parts, today, out):
+    """What stands on a burnt roof, under what the game shows there today, which is the same as on any roof."""
     names = [n for n in roofs.table if n.endswith("_burnt") and n != "hole_burnt"]
-    page([[(alone(roofs, n, "sand"), NAMES[n.removesuffix("_burnt")]) for n in names]], out / "burnt-things.png")
+    old = [n for n in (one.removesuffix("_burnt") for one in names) if n in TODAY]
+    sizes = {"water_tower": (96, 104), "stair_house": (80, 84)}
+    rows = [[(today.alone(n, "sand", size=sizes.get(n, (80, 56)), burnt=True), f"Today: {NAMES[n].lower()}") for n in old],
+            [(alone(roofs, n, "sand"), NAMES[n.removesuffix("_burnt")]) for n in names]]  # fmt: skip
+    page(rows, out / "burnt-things.png")
+    large = [(alone(roofs, n, "sand", NEAR), NAMES[n.removesuffix("_burnt")]) for n in names]
+    page([large[:2], large[2:4], large[4:]], out / "burnt-things-large.png")
 
 
 # What stands on the streets' roofs, by the house's first bay.
@@ -574,9 +626,10 @@ def streets(roofs, parts, _today, out):
 
 
 def shade_by_height(roofs, parts, _today, out):
-    """The question of the houses' own shade: one tile, as the game has it, or as long as the house is high."""
+    """The houses' own shade: the one tile they keep, at the player's word, and for comparison the longer one that the
+    people's and the cars' rule gives, half as long each way as the house is high."""
     pictures = []
-    for longer, words in ((False, "A   One tile, as in the game"), (True, "B   As long as the house is high")):
+    for longer, words in ((False, "One tile, as it stays"), (True, "For comparison: half as long as the house is high")):
         size, line = (8 * BAY, 456), 264
         across = sheet.Band(line, line + 64, line + 128, line + 192)
         scene = sheet.ground(size, (0, line % TILE), [], [across], sheet.PLANNED, sheet.PARTS)

@@ -546,21 +546,22 @@ class StairHouse:
 # ---------------------------------------------------------------------------------- machines ---
 
 
-def fan(scene, at, r, blades=4, turn=0.3, deep=3.0, color=ZINC_DARK):
-    """A fan seen from above in its round opening, under a ring of wire."""
+def fan(scene, at, r, blades=4, turn=0.3, deep=1.6, color=ZINC_LIGHT):
+    """A fan seen from above in its round opening: broad blades, each wider toward its tip, with the dark between them,
+    and the motor in the middle."""
     x, y, z = at
     scene.thing(1, 1)
-    scene.turned((x, y, z - deep - 0.4), [(r, 0.0), (r, 0.3)], BLACK, 28)
+    scene.turned((x, y, z - deep - 3.4), [(r, 0.0), (r, 0.3)], BLACK, 28)
+    part = TAU / blades
     for k in range(blades):
-        a = turn + TAU * k / blades
-        ring = [(1.6, a - 0.5), (r * 0.92, a - 0.32), (r * 0.92, a + 0.30), (1.6, a + 0.5)]
-        lift = (0.0, 0.0, 1.5, 1.5)
+        a = turn + part * k
+        ring = [(1.4, a), (r * 0.6, a - part * 0.10), (r * 0.94, a - part * 0.06), (r * 0.94, a + part * 0.22),
+                (r * 0.94, a + part * 0.46), (r * 0.6, a + part * 0.42), (1.4, a + part * 0.6)]  # fmt: skip
+        lift = (0.0, 0.0, 0.0, 0.5, 1.0, 1.0, 1.0)
+        scene.thing(0, 0)
         scene.add([(x + q * math.cos(b), y + q * math.sin(b), z - deep + e) for (q, b), e in zip(ring, lift, strict=True)],
-                  [(0, 1, 2, 3)], color)  # fmt: skip
-    scene.turned((x, y, z - deep), [(2.0, 0.0), (2.0, 2.0), (0.02, 2.6)], IRON, 14)
-    scene.thing(0, 0)
-    path = round_the(scene, (x, y), r * 0.62, z + 0.5, 28)
-    scene.tube([*path, path[0]], 0.28, ZINC_LIGHT, 5)
+                  [tuple(range(7))], color)  # fmt: skip
+    scene.turned((x, y, z - deep), [(2.3, 0.0), (2.3, 1.8), (0.02, 2.2)], IRON, 16)
 
 
 def holed_top(scene, x0, x1, y0, y1, z0, z1, holes, color):
@@ -613,8 +614,8 @@ class Condenser:
                 scene.box((x, y, 5.0), (x + 2.2, y + 2.2, high - 2.0), SHEET, 0.3)
         louvres(scene, -w + 2.2, w - 2.2, -w + 0.8, 5.8, high - 3.0, 7, SHEET)
         scene.thing(3, 2)
-        holed_top(scene, -w - 0.4, w + 0.4, -w - 0.4, w + 0.4, high - 2.4, high, [(0.0, 0.0, 9.0)], SHEET)
-        fan(scene, (0, 0, high), 9.0)
+        holed_top(scene, -w - 0.4, w + 0.4, -w - 0.4, w + 0.4, high - 2.4, high, [(0.0, 0.0, 10.0)], SHEET)
+        fan(scene, (0, 0, high), 10.0)
         scene.thing(2, 1)
         scene.box((3.4, -w - 0.5, 15.0), (9.0, -w + 0.4, 20.5), SHEET_DARK, 0.2)
         scene.box((4.2, -w - 0.7, 17.4), (8.2, -w - 0.4, 19.6), CREAM)
@@ -655,11 +656,11 @@ class AirHandler:
         scene.frame(-4.0, w - 1.8, low + 3.0, high - 3.6, -d - 0.2, -d + 2.0, 1.3, SHEET_DARK, 0.2)
         louvres(scene, -2.8, w - 3.0, -d + 0.8, low + 4.4, high - 5.0, 8, ZINC_LIGHT)
         scene.thing(4, 2)
-        holed_top(scene, -w - 0.8, w + 0.8, -d - 0.8, d + 0.8, high - 2.4, high, [(-12.0, 0.0, 9.6), (12.0, 0.0, 9.6)], SHEET)
-        for x, turn in ((-12.0, 0.2), (12.0, 0.9)):
-            fan(scene, (x, 0.0, high), 9.6, 4, turn)
+        holed_top(scene, -w - 0.8, w + 0.8, -d - 0.8, d + 0.8, high - 2.4, high, [(-12.4, 0.0, 10.8), (12.4, 0.0, 10.8)], SHEET)
+        for x, turn in ((-12.4, 0.2), (12.4, 0.9)):
+            fan(scene, (x, 0.0, high), 10.8, 4, turn)
             scene.thing(2, 1)
-            rim = round_the(scene, (x, 0.0), 10.0, high + 0.3, 30)
+            rim = round_the(scene, (x, 0.0), 11.2, high + 0.3, 30)
             scene.tube([*rim, rim[0]], 0.7, ZINC, 6)
         rusted(scene, (4.0, -d - 0.85, high - 0.2), 7.0, 2.1, 8)
         rusted(scene, (-w + 0.3, -d - 0.1, low + 2.2), 8.0, 2.0, 9)
@@ -731,33 +732,41 @@ class Blower:
 
 
 class Mushroom:
-    """A low fan under a round hood, as over a bathroom's shaft."""
+    """A fan over a bathroom's shaft, as on the roofs of `docs/reference/firefighters-on-roof-01.jpg`: a plate on a curb,
+    a dark slot all round with ribs in it, over it a wide flat hood, and on that the low drum of the motor."""
+
+    ROUND = 15.0
 
     def __init__(self, scene):
         flat(scene)
-        flashing(scene, -9, 9, -9, 9)
+        flashing(scene, -11, 11, -11, 11)
         scene.thing(4, 2)
-        scene.box((-9, -9, 0.0), (9, 9, 6.0), CONCRETE, 0.4)
-        scene.box((-10, -10, 6.0), (10, 10, 7.4), ZINC_LIGHT, 0.3)
-        scene.thing(3, 2)
-        scene.turned((0, 0, 7.4), [(7.4, 0.0), (6.6, 1.0), (6.6, 6.4)], ZINC, 28)
-        scene.thing(1, 1)
-        scene.turned((0, 0, 13.0), [(7.2, 0.0), (7.2, 3.0)], BLACK, 28)
-        for k in range(12):
-            a = TAU * k / 12 + 0.13
-            scene.tube([(8.2 * math.cos(a), 8.2 * math.sin(a), 12.6), (8.2 * math.cos(a), 8.2 * math.sin(a), 16.4)], 0.5, ZINC_LIGHT, 6)
-        scene.thing(5, 2)
-        scene.turned((0, 0, 15.2), [(12.4, 0.0), (12.8, 0.4), (12.6, 1.6), (11.2, 4.4), (8.6, 6.8), (5.0, 8.4), (4.2, 8.6)], ZINC, 36)
+        scene.box((-11, -11, 0.0), (11, 11, 4.4), CONCRETE, 0.4)
         scene.thing(2, 1)
-        scene.turned((0, 0, 23.6), [(4.4, 0.0), (4.4, 1.4), (3.2, 2.4), (0.02, 2.8)], ZINC_LIGHT, 20)
+        scene.box((-13, -13, 4.4), (13, 13, 5.8), ZINC_LIGHT, 0.3)
+        r, low, high = self.ROUND, 5.8, 13.2
+        scene.thing(2, 1)
+        scene.turned((0, 0, low), [(r - 3.6, 0.0), (r - 3.6, high - low + 1.0)], BLACK, 32)
+        for k in range(14):
+            a = TAU * k / 14 + 0.11
+            x, y = (r - 2.9) * math.cos(a), (r - 2.9) * math.sin(a)
+            scene.tube([(x, y, low), (x, y, high + 0.6)], 0.6, ZINC_LIGHT, 6)
+        scene.thing(5, 2)
+        hood = [(r - 1.2, 0.0), (r, 0.0), (r, 1.5), (r - 1.6, 2.6), (r - 5.0, 4.0), (r - 6.6, 4.4)]
+        scene.turned((0, 0, high), hood, ZINC, 40)
+        for k in range(10):  # the seams of the hood
+            a = TAU * k / 10 + 0.2
+            path = [((q + 0.1) * math.cos(a), (q + 0.1) * math.sin(a), high + z + 0.1) for q, z in hood[2:]]
+            scene.thing(0, 0)
+            scene.tube(path, 0.32, ZINC_DARK, 5)
+        scene.thing(4, 2)
+        scene.turned((0, 0, high + 4.0), [(8.8, 0.0), (8.8, 0.8), (7.8, 1.0), (6.9, 5.4)], "8b9293", 28)
+        scene.thing(1, 1)
+        scene.turned((0, 0, high + 9.3), [(6.9, 0.0), (6.9, 0.7), (6.2, 0.9)], ZINC, 28)
         scene.thing(0, 0)
-        for a, b in ((-1.15, -0.6),):
-            ring = []
-            for t in range(5):
-                ring.append((a + (b - a) * t / 4, 12.72, 16.0))
-            for t in range(4, -1, -1):
-                ring.append((a + (b - a) * t / 4, 11.4 - 1.0 * (t % 2), 19.4 + 0.6 * (t % 2)))
-            scene.add([(q * math.cos(t), q * math.sin(t), z) for t, q, z in ring], [tuple(range(10))], RUST)
+        ring = [(a, r + 0.1, high + 1.3) for a in (-1.15, -1.0, -0.85, -0.7)]
+        ring += [(a, r + 0.1, high + z) for a, z in ((-0.7, 0.5), (-0.85, 0.1), (-1.0, 0.6), (-1.15, 0.2))]
+        scene.add([(q * math.cos(t), q * math.sin(t), z) for t, q, z in ring], [tuple(range(8))], RUST)
 
 
 class Flues:

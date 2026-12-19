@@ -19,12 +19,12 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bench  # noqa: E402
+import burnt  # noqa: E402
 import kit  # noqa: E402
 import roof  # noqa: E402
 import things  # noqa: E402
 from bench import S  # noqa: E402
 from drawing import Picture, save, smaller  # noqa: E402
-from houses import burnt_colors  # noqa: E402
 
 THINGS = {
     "water_tower": things.WaterTower,
@@ -41,29 +41,6 @@ THINGS = {
     "flues": things.Flues,
     "pipe_run": things.PipeRun,
 }
-
-
-def burnt(build, **how):
-    """A thing after a fire: no glass, no lamp, its colors gone to soot."""
-
-    def after(scene):
-        build(scene, **how)
-        kit.recolored(scene, lambda color, kind: None if kind in ("glass", "glow") else (color, kind),
-                      kinds=("glass", "glow"))  # fmt: skip
-        del scene.lamps[:]
-        burnt_colors(scene, share=0.6)
-
-    return after
-
-
-BURNT = {
-    "chimney_burnt": burnt(things.Chimney),
-    "skylight_long_burnt": burnt(things.LongSkylight, broken=True),
-    "skylight_small_burnt": burnt(things.PyramidSkylight, broken=True),
-    "stair_house_burnt": burnt(things.StairHouse),
-    "mushroom_burnt": burnt(things.Mushroom),
-    "water_tower_burnt": burnt(things.WaterTower),
-}
 EDGES = {
     "edge_north": lambda s: roof.north(s),
     "edge_south": lambda s: roof.south(s),
@@ -78,7 +55,7 @@ EDGES = {
     "inner_south_west": lambda s: roof.inner(s, True, False),
     "inner_south_east": lambda s: roof.inner(s, False, False),
 }
-SURFACE = (256, 256)
+SURFACE = (roof.ROLLS * roof.TILE, roof.LENGTH * roof.TILE)
 
 
 def foot(scene):
@@ -120,7 +97,7 @@ def main():
     options = parser.parse_args(argv)
     kit.Rendered.CARD = options.card
     ducts = {f"duct_{n:02d}": n for n in range(1, 16)}
-    stand = THINGS | BURNT
+    stand = THINGS | burnt.THINGS
     names = ["surface", "surface_burnt", "hole_burnt", *EDGES, *stand, *ducts]
     unknown = set(options.only or ()) - set(names)
     if unknown:

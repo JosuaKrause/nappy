@@ -127,7 +127,9 @@ def inner(scene, west, north_side):
 
 # ---------------------------------------------------------------------------------- the surface ---
 
-ROLLS, LENGTH = 8, 8  # the surface repeats every eight tiles both ways; a roll of the covering is a tile wide
+# The surface repeats every sixteen tiles across and every eight from north to south, more than the roof of a house on one
+# block is wide and deep. A roll of the covering is a tile wide.
+ROLLS, LENGTH = 16, 8
 
 
 def covering(ruined=False, seed=7):
@@ -148,7 +150,7 @@ def covering(ruined=False, seed=7):
             scene.thing(0, 0)
             tilt = [(x, y, 0.0), (x + TILE + 1.6, y, 0.9), (x + TILE + 1.6, y + deep + 1.0, 0.9), (x, y + deep + 1.0, 0.0)]
             lower = [(p, q, z - 0.8) for p, q, z in tilt]
-            scene.add(lower + tilt, [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5)], tones[k])
+            scene.add(lower + tilt, [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5)], tones[k % 8])
             # the tar pressed out of the lap, wider here and narrower there
             steps = len(seals[k])
             for j in range(steps):
@@ -175,9 +177,9 @@ def covering(ruined=False, seed=7):
         everywhere(lambda p, q: scene.add([(p + a, q + b, z) for a, b in ring], [tuple(range(sides))], color), x, y)
 
     stains = ("eaeaea", "fafafa", "e9e9e9", "fbfbfb") if not ruined else ("9c9c9c", "b4b4b4", "f6f6f6", "8c8c8c")
-    for n in range(15 if not ruined else 30):  # where water stood, and where it faded
+    for n in range(30 if not ruined else 60):  # where water stood, and where it faded
         blot(chance.uniform(0, wide), chance.uniform(0, deep), chance.uniform(5, 13), stains[n % 4], z=1.02 + n * 0.001)
-    for n in range(6 if not ruined else 3):  # a piece of new felt over a leak, tar round it
+    for n in range(11 if not ruined else 6):  # a piece of new felt over a leak, tar round it
         w, d = chance.uniform(6, 13), chance.uniform(6, 11) / S
         x, y = chance.uniform(0, wide), chance.uniform(0, deep)
         patch = "fbfbfb" if n % 2 else "e2e2e2"
@@ -187,7 +189,7 @@ def covering(ruined=False, seed=7):
             scene.box((p - w, q - d, 1.0), (p + w, q + d, 1.6), patch, 0.1)
 
         everywhere(mend, x, y)
-    for _ in range(150 if not ruined else 260):  # grit
+    for _ in range(300 if not ruined else 520):  # grit
         x, y, r = chance.uniform(0, wide), chance.uniform(0, deep), chance.uniform(0.35, 0.7)
         tone = chance.choice(("d4d4d4", "dddddd", "c8c8c8") if not ruined else ("707070", "ffffff", "8a8a8a"))
         everywhere(lambda p, q, r=r, t=tone: scene.box((p - r, q - r * 1.4, 1.0), (p + r, q + r * 1.4, 1.3), t), x, y)
