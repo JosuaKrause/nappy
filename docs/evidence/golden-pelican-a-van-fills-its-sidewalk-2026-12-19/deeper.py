@@ -4,10 +4,10 @@ Run by Blender, with no window and nothing installed beside it:
 
     blender --background --factory-startup --python-exit-code 1 --python deeper.py -- --vehicle car --size 1.9 --out DIR
 
-It is `sized.py` of `how-big-the-vehicles-are-2026-12-14`, with its options, and one thing more: the finished model, turned
-to its heading, is stretched along the ground away from the viewer by what the camera's tilt takes off it, 1 / 0.643.
-The camera stays as it is, 40 degrees down with no vanishing point, so a height shows as before, and a pixel of ground is
-a pixel of the picture both along the screen and up it.
+It is `sized.py` of `how-big-the-vehicles-are-2026-12-14`, with its options, and one thing more: the finished model,
+turned to its heading, is stretched along the ground away from the viewer by what the camera's tilt takes off it,
+1 / 0.643. The camera stays as it is, 40 degrees down with no vanishing point, so a height shows as before, and a pixel
+of ground is a pixel of the picture both along the screen and up it.
 """
 
 import math

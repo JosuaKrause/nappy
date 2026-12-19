@@ -166,9 +166,7 @@ def filled(way):
 def page(rows, path):
     """Pictures one under the other, each under its words, large enough for a phone."""
     margin, head = 20, 66
-    made = Image.new(
-        "RGB", (rows[0][0].width + 2 * margin, margin + sum(s.height + head for s, _w in rows)), kit.PAPER
-    )
+    made = Image.new("RGB", (rows[0][0].width + 2 * margin, margin + sum(s.height + head for s, _w in rows)), kit.PAPER)
     pen, y = ImageDraw.Draw(made), 0
     for scene, words in rows:
         kit.writer(36)(pen, (margin + 2, y + head // 2 + 4), words, "lm")

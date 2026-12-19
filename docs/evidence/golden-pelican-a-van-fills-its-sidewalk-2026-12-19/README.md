@@ -1,21 +1,61 @@
 # How a parked van fills its sidewalk
 
-Pictures for a decision in the queue entry `docs/todo/2026-12-14-golden-pelican/`: on a street running across the screen a parked van
-leaves a strip of its sidewalk empty on both sides, and the road looks narrow (inbox #2419). Nothing in the game changes.
+Pictures for the queue entry `docs/todo/2026-12-14-golden-pelican/`. As planned, a van parked on a street running across the screen
+leaves a strip of its sidewalk empty on both sides, and that street's road looks narrow (inbox #2419). Nothing in the game changes.
 
 | Picture | What it shows |
 |---|---|
-| `0-and-c.png` | One junction, as planned now and with the vehicles' ground drawn as long up the screen as the streets are |
+| `d-chosen.png` | **D, the player's choice**, put together from what they said (inbox #2425), as large as on the screen |
+| `d-chosen-large.png` | The piece of D with both parked vans and her, three times as large |
+| `0-and-c.png` | What was looked at before: 0, as planned, and C, with the vehicles drawn 1 / 0.643 times as deep and every road 96 wide |
 
-`deeper.py` renders the vehicles of C, `models/` has them, `ways.py` puts the pictures together.
+## What the player chose
+
+"use the new ground for the picture as well. C I like the street layout can you use that with the cars from 0? position each in the middle
+of the sidewalk/road", then "also the vertical road needs some more space" and "btw you can make the tiles rectangular instead of square"
+(inbox #2425).
+
+- **A tile is 32 wide and 24 deep.** Both kinds of street have two tiles of sidewalk, four of road and two of sidewalk: 64, 128 and 64
+  pixels on a street running up, 48, 96 and 48 on one running across. A street running across is 192 in all, as today. That four tiles of
+  road and a depth of 24 are what the words ask for is the orchestrating session's reading.
+- **The vehicles are those of 0.** The camera's tilt shows ground that runs up the screen at 0.643 of its length, so a tile as deep as the
+  tilt makes it would have 20.6.
+
+Free on each side of the ground under its tires, in pixels, printed by `chosen.py`; she needs 28 to pass:
+
+| Vehicle | Street running across | Street running up |
+|---|---|---|
+| Delivery van, in the middle of its sidewalk | 8.1 toward the house, 7.6 toward the road | 6.9 and 6.9 |
+| Car, in the middle of its half of the road | 7.9 and 10.1 | 8.6 and 8.6 |
+
+As planned the van leaves about 16 on a street running across.
+
+## What looks weak, and what is not shown
+
+- **Two people pass on a sidewalk 48 deep, but closely.** She and the walker beside her stand 24 apart, and his legs are partly behind her.
+- A vehicle driving across looks a little too far from the lower edge of its half, since its body is drawn up the screen from its tires.
+- **The ground is pressed, not rendered again**: the pieces of the modelled ground are laid in square tiles and made 0.75 times as deep,
+  so its joints and specks are a little softer. Those pieces are made for a road of 96 running up and one of 64 running across; the
+  crossings, the lines and the waiting bars are laid out here for four tiles from their own pixels. The curbs, the corners and the rest
+  are the same pieces, pressed.
+- The depth of a block is not settled and not shown. Ten rows of 24 are 240; thirteen are 312, the nearest to the 320 of before.
+- The roofs are the plain ones, and it is day. The picture is put together and not captured from a run.
 
 ## Make them again
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made from main at
-772757e4b64520b063c752d073571b05c7c6bf68.
+772757e4b64520b063c752d073571b05c7c6bf68, the ground from b99e017a2caa9ef5dbcffddbd7dfdae68bbc184b of `refs/pull/2410/head` and the fronts from
+f736e398283ff062cd9269e3dacbe797432fa666 of `refs/pull/2424/head`. `deeper.py` renders the vehicles of C, `models/` has them, `ways.py`
+puts 0 and C together and `chosen.py` D.
 
 ```bash
 here=docs/evidence/golden-pelican-a-van-fills-its-sidewalk-2026-12-19
+ground=docs/evidence/sandy-penguin-the-ground-2026-12-19 fronts=docs/evidence/azure-lynx-all-the-fronts-2026-12-19
+git fetch origin refs/pull/2410/head refs/pull/2424/head
+git archive b99e017a2caa9ef5dbcffddbd7dfdae68bbc184b $ground | tar -x -C DIR
+git archive f736e398283ff062cd9269e3dacbe797432fa666 $fronts | tar -x -C DIR
+uv run python $here/chosen.py --ground DIR/$ground --fronts DIR/$fronts
+
 for vehicle in car delivery_van; do
   blender --background --factory-startup --python-exit-code 1 --python $here/deeper.py -- \
     --vehicle $vehicle --size 1.9 --out DIR/$vehicle
