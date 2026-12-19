@@ -71,11 +71,14 @@ const ALLEY_CHANCE := {
 	GameEnums.BlockPurpose.BIG_BUILDING: 0.0,
 }
 
-## How many tiles a side the footing of a quiet square's statue or fountain covers: the middle two by
-## two of the lot, whose shared corner is the lot's centre on every lot a quiet square has (one block,
-## 8 tiles a side, or a zone of 22 by 8 or 22 by 22, all even). `Prop.MONUMENT_FOOTING_RADIUS` is the
-## circle on it that stops her body, drawn as the base's own ground circle, and it covers the middle of
-## each of the four tiles, so the tiles the map records as solid and the body she meets agree.
+## How many tiles a side the footing of a quiet square's statue or fountain covers: two by two, as
+## near the lot's middle as whole tiles let it stand (`_raise_the_monument()`). On a side of even length
+## (a lot of one block, 8 tiles, or of two blocks and a street running across, 22) the footing's shared
+## corner is the lot's centre; on a side of odd length (two blocks and a street running up, 23 on
+## streets seven tiles wide) no whole-tile footing of two has an exact middle, so it stands half a tile
+## to the low side of it. `Prop.MONUMENT_FOOTING_RADIUS` is the circle on it that stops her body, drawn
+## as the base's own ground circle, and it covers the middle of each of the four tiles, so the tiles
+## the map records as solid and the body she meets agree.
 const MONUMENT_FOOTING_TILES := 2
 
 ## A commercial block goes dark before anything else happens to it.
@@ -955,6 +958,7 @@ static func _build_blocks(map: CityMap, purposes: Dictionary,
 ## (the speckled-lemur entry's proposal), open to the player's overturn.
 static func _raise_the_monument(map: CityMap, block: Vector2i, lot: Rect2i,
 		layout: BlockLayout) -> void:
+	# The whole-tile division rounds toward the lot's low edge: half a tile off the middle on an odd side.
 	var side := Vector2i.ONE * MONUMENT_FOOTING_TILES
 	var footing := Rect2i(lot.position + (lot.size - side) / 2, side)
 	if not _the_square_stays_crossable(map, lot, footing):

@@ -26,17 +26,34 @@ const CACHED_SEEDS := 64
 
 var _cities := {}
 
+## The lattice the case being run lays its cities out on: `run()` stands each of `_lattices()` here in turn.
+var _lattice: StreetLattice = null
+
+## **The lattices every case here is run on**: the game's, and one of streets seven tiles wide up the
+## screen and six across it (`Lattices.seven_up_six_across()`), where a case that asks the wrong
+## direction's width, or counts a period or a middle in even tiles, finds a city that is not the one
+## it expected. Nothing is built on the second in the game; the generator has to make a whole city on it.
+func _lattices() -> Array[StreetLattice]:
+	return [Lattices.game(), Lattices.seven_up_six_across(8, 2)]
+
 ## The city for seed index `i`, generated once. Pristine: nothing in this file repaints, closes or
 ## holds anything on a generated map, which is what makes one copy safe to hand round.
 func _map(i: int) -> CityMap:
 	if i >= CACHED_SEEDS:
-		return CityGenerator.generate(_seed(i), Lattices.game())
+		return CityGenerator.generate(_seed(i), _lattice)
 	if not _cities.has(i):
-		_cities[i] = CityGenerator.generate(_seed(i), Lattices.game())
+		_cities[i] = CityGenerator.generate(_seed(i), _lattice)
 	var found: CityMap = _cities[i]
 	return found
 
 func run(t: TestRunner) -> void:
+	_test_each_direction_of_a_street_is_read_where_the_generator_picks_one(t)
+	for lattice in _lattices():
+		_lattice = lattice
+		_cities.clear()
+		_run_on_the_lattice(t)
+
+func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_a_blocks_buildings_are_what_its_holes_leave(t)
 	_test_layout_maths(t)
 	_test_guarantees_hold_across_seeds(t)
@@ -77,13 +94,16 @@ func run(t: TestRunner) -> void:
 ## clear of every hole, and the pieces and holes together are the lot's whole area.
 ## **A quiet square has a statue or a fountain at its centre, and she walks round its footing**
 ## (minty-hedgehog 11): across a sweep of seeds every quiet square has one, its footing the middle
-## `CityGenerator.MONUMENT_FOOTING_TILES` square of the lot, on no tile anybody can stand on, and the
+## `CityGenerator.MONUMENT_FOOTING_TILES` square of the lot (on a side of odd length, which a square of two
+## blocks and a street running up has on streets seven tiles wide, half a tile before its middle, as near as
+## whole tiles stand), on no tile anybody can stand on, and the
 ## rest of the square all reached from her doorstep, so the square stays crossable and the footing
 ## takes nothing from the way to it. No other open calm lot has one, and the seed gives both kinds.
 ## Whether the city's guarantees hold with the footings standing is
 ## `_test_guarantees_hold_across_seeds()`'s, since the generator raises them in every city.
 func _test_a_quiet_square_has_its_monument_at_its_centre(t: TestRunner) -> void:
 	var squares := 0
+	var odd_sides := 0
 	var kinds := {}
 	for i in 24:
 		var map := _map(i)
@@ -103,10 +123,13 @@ func _test_a_quiet_square_has_its_monument_at_its_centre(t: TestRunner) -> void:
 			squares += 1
 			kinds[layout.monument()] = true
 			var footing := layout.monument_rect()
+			var off := (Rect2(lot).get_center() - Rect2(footing).get_center()).abs()
 			t.check(footing.size == Vector2i.ONE * CityGenerator.MONUMENT_FOOTING_TILES
-					and Rect2(footing).get_center() == Rect2(lot).get_center(),
-					"seed %d lot %s: the footing %s stands at the centre of the square %s"
+					and off.x == (0.5 if lot.size.x % 2 == 1 else 0.0)
+					and off.y == (0.5 if lot.size.y % 2 == 1 else 0.0),
+					"seed %d lot %s: the footing %s stands at the centre of the square %s, half a tile off it on an odd side only"
 					% [_seed(i), block, footing, lot])
+			odd_sides += lot.size.x % 2 + lot.size.y % 2
 			var solid := 0
 			var reached := 0
 			var open := 0
@@ -120,6 +143,9 @@ func _test_a_quiet_square_has_its_monument_at_its_centre(t: TestRunner) -> void:
 					"seed %d lot %s: %d of the footing's %d tiles are solid, and %d of the square's other %d are reached from her doorstep"
 					% [_seed(i), block, solid, footing.get_area(), reached, open])
 	t.check(squares > 0, "the sweep had quiet squares to ask (%d)" % squares)
+	t.check((odd_sides > 0) == (_lattice.up().width() % 2 == 1),
+			"squares with a side of odd length (%d found) are those of a lattice whose streets running up are odd"
+			% odd_sides)
 	t.check(kinds.has(BlockLayout.Monument.STATUE) and kinds.has(BlockLayout.Monument.FOUNTAIN),
 			"the seed gives both a statue and a fountain across the sweep (%s)" % [kinds.keys()])
 
@@ -131,7 +157,7 @@ func _test_a_blocks_buildings_are_what_its_holes_leave(t: TestRunner) -> void:
 			if map.lot_blocks(block).size != Vector2i.ONE:
 				continue
 			var layout: BlockLayout = map.layout_of(block)
-			var lot := Lattices.game().block_rect(block)
+			var lot := _lattice.block_rect(block)
 			var holes: Array[Rect2i] = []
 			for hole: Rect2i in [layout.square_rect(), layout.alley_rect(), layout.passage_rect()]:
 				if hole.has_area():
@@ -200,14 +226,14 @@ func _overlaps(rects: Array[Rect2i]) -> bool:
 ## `StreetSection.period()` and `StreetLattice.block_rect()` written out a second time, and would only ever go
 ## red because somebody resized the city on purpose.
 func _test_layout_maths(t: TestRunner) -> void:
-	for street: StreetSection in [Lattices.up(), Lattices.across()]:
+	for street: StreetSection in [_lattice.up(), _lattice.across()]:
 		t.check(street.offset_at(0) == 0, "the map starts with a street corridor")
 		t.check(street.offset_at(street.width()) == -1,
 				"the first block starts where the corridor ends")
 		t.check(street.offset_at(street.period()) == 0, "corridors repeat every period")
 
-	var lot := Lattices.game().block_rect(Vector2i.ZERO)
-	t.check(lot.position == Vector2i(Lattices.up().width(), Lattices.across().width()),
+	var lot := _lattice.block_rect(Vector2i.ZERO)
+	t.check(lot.position == Vector2i(_lattice.up().width(), _lattice.across().width()),
 			"block 0 sits past the first street on each side")
 
 # --------------------------------------------------------------- guarantees ---
@@ -224,15 +250,15 @@ func _test_guarantees_hold_across_seeds(t: TestRunner) -> void:
 
 func _test_determinism(t: TestRunner) -> void:
 	for i in 5:
-		var first := CityGenerator.generate(_seed(i), Lattices.game())
-		var second := CityGenerator.generate(_seed(i), Lattices.game())
+		var first := CityGenerator.generate(_seed(i), _lattice)
+		var second := CityGenerator.generate(_seed(i), _lattice)
 		t.check(first.walk_tiles() == second.walk_tiles(),
 				"seed %d regenerates the identical map" % _seed(i))
 		t.check(first.home_tile_rect() == second.home_tile_rect(), "seed %d puts the home back" % _seed(i))
 		t.check(first.calm_blocks_now() == second.calm_blocks_now(), "seed %d keeps its parks" % _seed(i))
 
-	var a := CityGenerator.generate(_seed(1), Lattices.game())
-	var b := CityGenerator.generate(_seed(2), Lattices.game())
+	var a := CityGenerator.generate(_seed(1), _lattice)
+	var b := CityGenerator.generate(_seed(2), _lattice)
 	t.check(a.walk_tiles() != b.walk_tiles(), "different seeds produce different cities")
 
 func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
@@ -279,7 +305,7 @@ func _test_no_building_is_one_row_deep(t: TestRunner) -> void:
 ## the next seed rather than ship a one-row building: a one-row lot added to a generated city is
 ## named, and the city as generated names none.
 func _test_a_one_row_piece_is_a_validation_problem(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_seed(0), Lattices.game())
+	var map := CityGenerator.generate(_seed(0), _lattice)
 	var whole := CityGenerator.validation_problems(map)
 	t.check(whole.is_empty(), "the city as generated names no problem: %s" % [whole])
 	var shallow := Rect2i(Vector2i.ZERO, Vector2i(3, 1))
@@ -318,7 +344,7 @@ func _test_a_precincts_own_ground_is_never_built_over(t: TestRunner) -> void:
 	# The sweep's own cities, plus the one seed that is here by name rather than by index. Built as
 	# `[map, seed]` pairs rather than as a set of seed numbers so the forty come out of `_map()`,
 	# which the guarantee sweep above has already generated and kept.
-	var checked: Array = [[CityGenerator.generate(24757, Lattices.game()), 24757]]
+	var checked: Array = [[CityGenerator.generate(24757, _lattice), 24757]]
 	for i in seeds:
 		checked.append([_map(i), _seed(i)])
 	var precincts_found := 0
@@ -329,7 +355,7 @@ func _test_a_precincts_own_ground_is_never_built_over(t: TestRunner) -> void:
 		precincts_found += map.precinct_stretches().size()
 		big_buildings_found += map.big_building_pairs().size()
 		for span in map.precinct_stretches():
-			for tile in map.rect_tiles(Lattices.precinct_paving(span)):
+			for tile in map.rect_tiles(Lattices.precinct_paving(span, _lattice)):
 				t.check(map.is_walkable(tile),
 						"seed %d: %s in precinct %s is walkable" % [seed_value, tile, span])
 	t.check(precincts_found > 0,
@@ -510,7 +536,7 @@ func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, see
 	var absorbed := span.x * (span.y - 1) + span.y * (span.x - 1)
 	var built := 0
 	for key: Vector3i in map.blocked_segments():
-		if not Lattices.game().blocks_rect(footprint).encloses(map.street_network().by_key(key).tile_rect()):
+		if not _lattice.blocks_rect(footprint).encloses(map.street_network().by_key(key).tile_rect()):
 			continue
 		built += 1
 		t.check(map.is_hard_blocker(key),
@@ -551,9 +577,9 @@ func _test_a_calm_zone_is_a_route_rather_than_a_lap(t: TestRunner) -> void:
 	var zone_blocks := Tuning.CALM_ZONE_BLOCKS * Tuning.CALM_ZONE_BLOCKS
 	var fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(zone_blocks)
 	var block_fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(1)
-	var zone := (Tuning.CALM_ZONE_BLOCKS * Lattices.game().block() * Vector2i.ONE
-			+ (Tuning.CALM_ZONE_BLOCKS - 1) * Lattices.game().box_size()) * Tuning.TILE_SIZE
-	var block_px := Lattices.game().block() * Tuning.TILE_SIZE
+	var zone := (Tuning.CALM_ZONE_BLOCKS * _lattice.block() * Vector2i.ONE
+			+ (Tuning.CALM_ZONE_BLOCKS - 1) * _lattice.box_size()) * Tuning.TILE_SIZE
+	var block_px := _lattice.block() * Tuning.TILE_SIZE
 	var zone_cross := Vector2(zone).length() / Tuning.WALK_SPEED
 	var block_cross := sqrt(2.0) * block_px / Tuning.WALK_SPEED
 	t.check(zone_cross > fill * 0.25,
@@ -625,9 +651,9 @@ func _street_segments(map: CityMap) -> Array[Rect2i]:
 	for row in Tuning.CITY_BLOCKS.y + 1:
 		for column in Tuning.CITY_BLOCKS.x + 1:
 			if row < Tuning.CITY_BLOCKS.y:
-				segments.append(Lattices.game().street_rect(Vector2i(column, row), false))
+				segments.append(_lattice.street_rect(Vector2i(column, row), false))
 			if column < Tuning.CITY_BLOCKS.x:
-				segments.append(Lattices.game().street_rect(Vector2i(column, row), true))
+				segments.append(_lattice.street_rect(Vector2i(column, row), true))
 	return segments
 
 ## The streets `map` walled at one end, read off the ground the city says was built over
@@ -774,7 +800,7 @@ func _middle_block() -> Vector2i:
 ## A lattice with every street in it and every block housing, with its plans and carves written the
 ## way the generator writes them.
 func _drawn_lattice() -> CityMap:
-	var map := CityMap.new(Lattices.game())
+	var map := CityMap.new(_lattice)
 	for y in Tuning.CITY_BLOCKS.y:
 		for x in Tuning.CITY_BLOCKS.x:
 			var block := Vector2i(x, y)
@@ -844,7 +870,7 @@ func _test_a_big_building_joins_two_blocks(t: TestRunner) -> void:
 						"seed %d: and has nothing carved into it to repaint" % _seed(i))
 
 			# Solid across the whole footprint, the street between included.
-			for tile in map.rect_tiles(Lattices.game().blocks_rect(pair)):
+			for tile in map.rect_tiles(_lattice.blocks_rect(pair)):
 				t.check(not map.is_walkable(tile),
 						"seed %d: the mass at %s is solid at %s" % [_seed(i), pair, tile])
 
@@ -876,7 +902,7 @@ func _test_a_big_building_joins_two_blocks(t: TestRunner) -> void:
 			# Every junction round the pair is still a crossroads: what was removed is the road
 			# between two of them and not the grid around it.
 			for corner in map.rect_tiles(Rect2i(pair.position, pair.size + Vector2i.ONE)):
-				var junction: Vector2i = Lattices.game().box_rect(corner).get_center()
+				var junction: Vector2i = _lattice.box_rect(corner).get_center()
 				t.check(map.is_street(junction),
 						"seed %d: the junction at %s is still a junction" % [_seed(i), corner])
 
@@ -896,11 +922,11 @@ func _test_a_missing_arm_has_no_crossing_on_it(t: TestRunner) -> void:
 		var map := _map(i)
 		var footprints: Array[Rect2i] = []
 		for anchor: Vector2i in map.zone_anchors():
-			footprints.append(Lattices.game().blocks_rect(map.zone_footprint(anchor)))
+			footprints.append(_lattice.blocks_rect(map.zone_footprint(anchor)))
 		for key: Vector3i in map.streets_built_over():
 			footprints.append(map.streets_built_over()[key])
 		for footprint in footprints:
-			for tile in map.rect_tiles(footprint.grow(Lattices.game().sidewalk())):
+			for tile in map.rect_tiles(footprint.grow(_lattice.sidewalk())):
 				if footprint.has_point(tile) or not map.in_bounds(tile):
 					continue
 				t.check(map.tile_at(tile) != GameEnums.TileType.CROSSING,
@@ -923,7 +949,7 @@ func _test_nothing_goes_into_a_precinct(t: TestRunner) -> void:
 		t.check(not map.precinct_stretches().is_empty(),
 				"seed %d: a city has at least one precinct" % _seed(i))
 		for span in map.precinct_stretches():
-			for tile in map.rect_tiles(Lattices.precinct_paving(span)):
+			for tile in map.rect_tiles(Lattices.precinct_paving(span, _lattice)):
 				var type := map.tile_at(tile)
 				t.check(type != GameEnums.TileType.ROAD and type != GameEnums.TileType.CROSSING,
 						"seed %d: %s in precinct %s has no carriageway on it (found %s)"
@@ -945,13 +971,13 @@ func _test_nothing_goes_into_a_precinct(t: TestRunner) -> void:
 ## is still there.
 func _test_a_precincts_end_is_a_t_junction(t: TestRunner) -> void:
 	var seeds := 25
-	var sidewalk := Lattices.game().sidewalk()
+	var sidewalk := _lattice.sidewalk()
 	for i in seeds:
 		var map := _map(i)
 		for span in map.precinct_stretches():
 			var vertical := span.x == 1
-			var street := Lattices.game().streets(vertical)
-			var crossing := Lattices.game().cross_streets(vertical)
+			var street := _lattice.streets(vertical)
+			var crossing := _lattice.cross_streets(vertical)
 			var across_lo := street.start_of(span.y) + street.road_start()
 			var ends := [
 				{"box": crossing.start_of(span.z), "spur": crossing.road_end()},
@@ -992,8 +1018,8 @@ func _test_bollards_stand_where_the_paving_begins(t: TestRunner) -> void:
 		for span in map.precinct_stretches():
 			var vertical := span.x == 1
 			var corridor: int = span.y
-			var street := Lattices.game().streets(vertical)
-			var crossing := Lattices.game().cross_streets(vertical)
+			var street := _lattice.streets(vertical)
+			var crossing := _lattice.cross_streets(vertical)
 			var lo := crossing.start_of(span.z) + crossing.road_end()
 			var hi := crossing.start_of(span.w + 1) + crossing.road_start()
 			var rows := {}
@@ -1048,13 +1074,13 @@ func _test_an_alley_is_exactly_one_cell_wide(t: TestRunner) -> void:
 			if not alley.has_area():
 				continue
 			rolled += 1
-			var lot := Lattices.game().block_rect(block)
+			var lot := _lattice.block_rect(block)
 			var vertical := alley.size.x == Tuning.ALLEY_WIDTH_TILES
 			var offset := alley.position.x - lot.position.x if vertical \
 					else alley.position.y - lot.position.y
 			t.check(offset % 2 == 0, "seed %d: alley %s sits an even %d from the block's edge"
 					% [_seed(i), alley, offset])
-			t.check(offset >= 2 and offset <= Lattices.game().block() - Tuning.ALLEY_WIDTH_TILES - 2,
+			t.check(offset >= 2 and offset <= _lattice.block() - Tuning.ALLEY_WIDTH_TILES - 2,
 					"seed %d: alley %s leaves two tiles of building either side (offset %d)"
 					% [_seed(i), alley, offset])
 	t.check(rolled > 0, "some block's layout holds an alley (%d found)" % rolled)
@@ -1110,11 +1136,11 @@ func _test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t: Te
 					and (marked_junctions.has(segment.a) or marked_junctions.has(segment.b)):
 				blockers_beside += 1
 		for span in map.precinct_stretches():
-			var paving := Lattices.precinct_paving(span)
+			var paving := Lattices.precinct_paving(span, _lattice)
 			for kept in ground.paving_kept_off():
 				t.check(not kept.intersects(paving),
 						"seed %d: precinct %s paves nothing the tutorial keeps (%s)" % [_seed(i), span, kept])
-				if Lattices.game().with_the_streets_round(kept).intersects(paving):
+				if _lattice.with_the_streets_round(kept).intersects(paving):
 					precincts_beside += 1
 	t.check(blockers_beside > 0 and precincts_beside > 0,
 			("the sweep met hard-blocked streets (%d) and precinct paving (%d) beside the ground " +
@@ -1124,7 +1150,7 @@ func _test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t: Te
 ## marked street taken out of the lattice after the fact is a problem it names, and so is the second
 ## walk's own park street, which only the second walk's route stands on.
 func _test_the_second_opinion_sees_a_tutorial_street_gone(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_seed(0), Lattices.game())
+	var map := CityGenerator.generate(_seed(0), _lattice)
 	var whole := CityGenerator.validation_problems(map)
 	t.check(whole.is_empty(), "the city as generated holds every guarantee: %s" % [whole])
 	var key := map.tutorial_ground().marked_streets()[0]
@@ -1219,3 +1245,42 @@ func _test_no_two_calm_areas_are_in_each_others_ring(t: TestRunner) -> void:
 							owner[neighbour],
 							GameEnums.BlockPurpose.keys()[map.starting_purpose(owner[neighbour])],
 							member])
+
+# ----------------------------------------------------- a street's direction ---
+
+## **A lattice whose two directions differ in every number the generator picks between**: streets of 11 tiles
+## up the screen (period 19) and 6 across it (period 14) on blocks of 8, so that a pick of the wrong
+## direction's street lands on a different tile or a different count whichever way it is swapped. The
+## places are written out below by hand from those numbers, never taken from the generator's own answer.
+func _the_lattice_of_two_widths() -> StreetLattice:
+	return StreetLattice.new(8, 2, 2, 7)
+
+## **Two places where the generator picks a direction's street, and a lattice of equal widths cannot tell
+## the right pick from the wrong one**: how far from the home a calm footprint must stand, by the period of
+## the street running up for the blocks along the screen and of the one running across for the blocks down it
+## (`_too_near_the_home()`), and the tiles a precinct's paving owns, its street's width and its place from
+## the streets that cross it (`_precinct_rect()`).
+##
+## The home clearance is `ceil((30 + 8) / period)` blocks a direction: 38 over 19 is 2 along the screen, 38 over
+## 14 is 3 down it. A single block is near the home where it is closer than that in both, so one 1 along and
+## 2 down is near, and one 2 along and 1 down, or 1 along and 3 down, is not. The paving of a span (its
+## direction, its street, its first and last block) runs from the box before its first block to the box past
+## its last: a vertical span on street 2 over blocks 1 to 2 is the 11 wide street at 38 from 20 to 42 down;
+## a horizontal one the 6 tall street at 28 from 30 to 57 along.
+func _test_each_direction_of_a_street_is_read_where_the_generator_picks_one(t: TestRunner) -> void:
+	var lattice := _the_lattice_of_two_widths()
+	var home := CityGenerator.home_block()
+	for case: Array in [[Vector2i(1, 2), true], [Vector2i(2, 1), false], [Vector2i(1, 3), false],
+			[Vector2i(2, 2), false], [Vector2i(0, 0), true]]:
+		var away: Vector2i = case[0]
+		for toward: Vector2i in [Vector2i(1, 1), Vector2i(-1, -1)]:
+			var footprint := Rect2i(home + away * toward, Vector2i.ONE)
+			t.check(CityGenerator._too_near_the_home(footprint, lattice) == case[1],
+					"a block %s from the home is %s it on streets 11 up and 6 across"
+					% [away * toward, "near" if case[1] else "clear of"])
+	t.check(CityGenerator._precinct_rect(Vector4i(1, 2, 1, 2), lattice) == Rect2i(38, 20, 11, 22),
+			"a precinct running up on street 2 over blocks 1 to 2 paves 38, 20, 11 by 22 on streets 11 up and 6 across (%s)"
+			% CityGenerator._precinct_rect(Vector4i(1, 2, 1, 2), lattice))
+	t.check(CityGenerator._precinct_rect(Vector4i(0, 2, 1, 2), lattice) == Rect2i(30, 28, 27, 6),
+			"a precinct running across on street 2 over blocks 1 to 2 paves 30, 28, 27 by 6 on streets 11 up and 6 across (%s)"
+			% CityGenerator._precinct_rect(Vector4i(0, 2, 1, 2), lattice))
