@@ -3,16 +3,21 @@
 Pictures for the queue entry `docs/todo/2026-12-14-golden-pelican/`. As planned, a van parked on a street running across the screen
 leaves a strip of its sidewalk empty on both sides, and that street's road looks narrow (inbox #2419). Nothing in the game changes.
 
+**The streets as they stand now are `j-wider-van.png`**: a street running up has sidewalks of 80 pixels and a road of 128, a street
+running across sidewalks of 72 and a road of 96, and the delivery van is as big as a real one. The other pictures are the way there, each
+answered by the player before the next.
+
 | Picture | What it shows |
 |---|---|
-| `d-chosen.png` | **D, the player's choice**, put together from what they said (inbox #2425), as large as on the screen |
+| `j-wider-van.png`, `long-van.png` | J, the van of real size on those streets, parked and driving (inbox #2428), and beside G |
+| `d-chosen.png` | **D**, put together from what they said (inbox #2425), as large as on the screen |
 | `d-chosen-large.png` | The piece of D with both parked vans and her, three times as large |
 | `wider.png`, `e-72-54.png`, `f-80-60.png` | D with wider sidewalks, as the player asked (inbox #2427): E, 72 pixels running up and 54 across, 11 free on each side of a parked van; F, 80 and 60, 14 to 15 free. A walker is 18 to 20 wide and she needs 28. `wider.py` draws out the ground of D's sidewalks; the roads are D's |
 | `deeper-walks.png`, `g-80-72.png`, `h-80-80.png` | The player took F's street running up and found the sidewalk of the one running across still too narrow (inbox #2427): G, 72 deep, about 20 free on each side of a parked van; H, 80 deep, 24 free |
 | `d-beside-c.png`, `d-beside-0.png` | D beside each of the two looked at before, the same corner of the crossing at the same size (`beside.py`). D alone has the new ground, so the slabs and marks differ for that too |
 | `0-and-c.png` | What was looked at before: 0, as planned, and C, with the vehicles drawn 1 / 0.643 times as deep and every road 96 wide |
 
-## What the player chose
+## D: what the player chose first
 
 "use the new ground for the picture as well. C I like the street layout can you use that with the cars from 0? position each in the middle
 of the sidewalk/road", then "also the vertical road needs some more space" and "btw you can make the tiles rectangular instead of square"

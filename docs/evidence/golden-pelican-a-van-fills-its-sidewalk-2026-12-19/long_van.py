@@ -2,10 +2,10 @@
 
     blender --background --factory-startup --python long_van.py -- --out DIR
 
-Run by Blender. The people and the houses are 25 pixels a metre, and so is this van: 5.6 m long, 2.5 m high and 2.2 m wide
-over its tires, where the planned one is 3.4 m long, 1.8 m high and 2 m wide. The pieces are those of `van.py` (brisk-toad), the
-render and its shadow those of `sized.py` (how-big-the-vehicles-are); here are the measures, a hood in front of the
-windshield, the doors of the cab with their handles, and the doors of the hold.
+Run by Blender. The people and the houses are 25 pixels a metre, and so is this van: 5.6 m long, 2.5 m high and 2.2 m
+wide over its tires, where the planned one is 3.4 m long, 1.8 m high and 2 m wide. The pieces are those of `van.py`
+(brisk-toad), the render and its shadow those of `sized.py` (how-big-the-vehicles-are); here are the measures, a hood in
+front of the windshield, the doors of the cab with their handles, and the doors of the hold.
 """
 
 import argparse
