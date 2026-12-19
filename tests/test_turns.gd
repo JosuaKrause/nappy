@@ -91,10 +91,11 @@ func run(t: TestRunner) -> void:
 # ------------------------------------------------------------------ the numbers ---
 
 ## The speed of a turn and the tightest circle its streets have, stated as the relationships that make them right
-## rather than as the values (see `Tuning.CAR_TURN_SPEED`), on both lattices: the circle is the streets' own, 16 on
-## roads two tiles wide and 24 where the road up the screen is three, the nearer of the two lanes to its curb.
+## rather than as the values (see `Tuning.CAR_TURN_SPEED`), on streets of six both ways and of seven and six: the
+## circle is the streets' own, 16 on roads two tiles wide and 24 where the road up the screen is three, the nearer
+## of the two lanes to its curb.
 func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
-	for pair: Array in [[Lattices.game(), 16.0], [Lattices.seven_up_six_across(8, 2), 24.0]]:
+	for pair: Array in [[_six_each_way(), 16.0], [Lattices.seven_up_six_across(8, 2), 24.0]]:
 		var lattice: StreetLattice = pair[0]
 		var tightest := lattice.tightest_turn()
 		t.check(is_equal_approx(tightest, pair[1]),
@@ -114,6 +115,10 @@ func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
 	t.check(Tuning.CAR_TURN_SPEED < Tuning.CAR_SPEED.x,
 			"and a turn always slows the slowest car down rather than speeding it up")
 
+## Streets six tiles wide both ways, on blocks of eight with sidewalks of two.
+static func _six_each_way() -> StreetLattice:
+	return StreetLattice.new(8, 2, 2, 2)
+
 ## What of its length ground running up the screen is seen at, as the plan of the streets has it
 ## (golden-pelican): written here rather than read from the game.
 const SEEN_UP := 0.643
@@ -123,15 +128,15 @@ const SEEN_UP := 0.643
 ## the car's own curb takes the tightest circle its streets have; the other starts half a car (26px) into the box
 ## and ends half a car short of its far side, so that neither its tail nor its nose swings over a curb.
 ##
-## Game: both roads run from 512 to 576, their lanes down 528 and 560. Seven up, six across: the road up runs from
-## 544 to 640, its lanes down 568 (south) and 616 (north), and the road across is the game's, west along 528 and
+## Six each way: both roads run from 512 to 576, their lanes down 528 and 560. Seven up, six across: the road up runs from
+## 544 to 640, its lanes down 568 (south) and 616 (north), and the road across is the same, west along 528 and
 ## east along 560.
 func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> void:
 	var down := Vector2.DOWN
 	var up := Vector2.UP
 	var left := Vector2.LEFT
 	var right := Vector2.RIGHT
-	var game := [
+	var six := [
 		[down, left, Vector2(528, 517.712), Vector2(512, 528), 16.0],
 		[down, right, Vector2(528, 545.854), Vector2(550, 560), 22.0],
 		[up, right, Vector2(560, 570.288), Vector2(576, 560), 16.0],
@@ -140,7 +145,7 @@ func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> 
 		[right, up, Vector2(538, 560), Vector2(560, 545.854), 22.0],
 		[left, up, Vector2(576, 528), Vector2(560, 517.712), 16.0],
 		[left, down, Vector2(550, 528), Vector2(528, 542.146), 22.0]]
-	var odd := [
+	var seven := [
 		[down, left, Vector2(568, 512.568), Vector2(544, 528), 24.0],
 		[down, right, Vector2(568, 538), Vector2(602.215, 560), 34.215],
 		[up, right, Vector2(616, 575.432), Vector2(640, 560), 24.0],
@@ -149,7 +154,7 @@ func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> 
 		[right, up, Vector2(581.785, 560), Vector2(616, 538), 34.215],
 		[left, up, Vector2(640, 528), Vector2(616, 512.568), 24.0],
 		[left, down, Vector2(602.215, 528), Vector2(568, 550), 34.215]]
-	for pair: Array in [[Lattices.game(), game], [Lattices.seven_up_six_across(8, 2), odd]]:
+	for pair: Array in [[_six_each_way(), six], [Lattices.seven_up_six_across(8, 2), seven]]:
 		var lattice: StreetLattice = pair[0]
 		for row: Array in pair[1]:
 			var way: Vector2 = row[0]
@@ -201,12 +206,12 @@ func _check_the_circle(t: TestRunner, arc: CarTurn, starts: Vector2, ends: Vecto
 ## 49.8 of ground. And the road it swallows in front of where it starts (`CarTurn.about_face_reach()`) is the
 ## furthest a corner of the car gets from there.
 func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
-	var game := Lattices.game()
-	var odd := Lattices.seven_up_six_across(8, 2)
-	for row: Array in [[game, Vector2.DOWN, Vector2(528, 300), Vector2(560, 300), 16.0],
-			[game, Vector2.RIGHT, Vector2(300, 560), Vector2(300, 528), 24.883],
-			[odd, Vector2.UP, Vector2(616, 300), Vector2(568, 300), 24.0],
-			[odd, Vector2.LEFT, Vector2(300, 528), Vector2(300, 560), 24.883]]:
+	var six := _six_each_way()
+	var seven := Lattices.seven_up_six_across(8, 2)
+	for row: Array in [[six, Vector2.DOWN, Vector2(528, 300), Vector2(560, 300), 16.0],
+			[six, Vector2.RIGHT, Vector2(300, 560), Vector2(300, 528), 24.883],
+			[seven, Vector2.UP, Vector2(616, 300), Vector2(568, 300), 24.0],
+			[seven, Vector2.LEFT, Vector2(300, 528), Vector2(300, 560), 24.883]]:
 		var lattice: StreetLattice = row[0]
 		var way: Vector2 = row[1]
 		var starts: Vector2 = row[2]
@@ -232,7 +237,7 @@ func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 ## own**: southbound, turning east along 560 in both lattices, a px of ground wider than the tightest and a px
 ## tighter.
 func _test_a_turn_begun_late_is_tightened_to_the_streets_tightest(t: TestRunner) -> void:
-	for pair: Array in [[Lattices.game(), 528.0, 16.0], [Lattices.seven_up_six_across(8, 2), 568.0, 24.0]]:
+	for pair: Array in [[_six_each_way(), 528.0, 16.0], [Lattices.seven_up_six_across(8, 2), 568.0, 24.0]]:
 		var lattice: StreetLattice = pair[0]
 		var tightest: float = pair[2]
 		var late := CarTurn.into_an_arm(lattice, true, 1.0, 1, pair[1], 1,
@@ -569,7 +574,9 @@ func _test_a_queue_keeps_its_distance_behind_a_turning_car(t: TestRunner) -> voi
 			worst_jump = maxf(worst_jump, before[i].distance_to(followers[i].position))
 		for i in followers.size():
 			for j in range(i + 1, followers.size()):
-				closest = minf(closest, followers[i].position.distance_to(followers[j].position))
+				# One that has turned round drives back up the other lane, past the other.
+				if followers[i].lane_key() == followers[j].lane_key():
+					closest = minf(closest, followers[i].position.distance_to(followers[j].position))
 	t.check(turned, "the leader turned while the queue was behind it")
 	t.check(closest >= Tuning.CAR_STRIKE_HALF_LENGTH * 2.0,
 			"no two cars in the queue are inside each other (closest %.0fpx)" % closest)

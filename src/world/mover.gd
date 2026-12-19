@@ -39,7 +39,7 @@ const LANES_ACROSS := 128
 ## (`CityMap.clear_line()`), since a figure placed on a solid has to be able to leave it.
 const TODAY := CLOSED | SOFT_SEALS | BODIES
 ## Every layer the day's blocked record holds: the ones above and the cars' lanes, which stop no figure
-## on foot and no event car, whose way is asked tile by tile.
+## on foot. An event car is asked for tile by tile (`vehicle()`), and the lane it drives apart (`WayOn`).
 const ON_RECORD := TODAY | LANES_UP | LANES_ACROSS
 
 ## The layers that stop this mover, `GROUND | POSTS | ...`.

@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_enters_a_box_it_can_clear(t)
 	_test_a_car_turns_into_each_arm(t)
 	_test_a_car_turns_round_in_the_box(t)
+	_test_a_car_in_the_box_drives_on_past_a_booked_landing(t)
 
 ## The streets of a full map on that lattice, its main road the sixth street up.
 static func _map(precincts: Array[Vector4i] = []) -> CityMap:
@@ -431,3 +432,29 @@ func _test_a_car_turns_round_in_the_box(t: TestRunner) -> void:
 		t.check(stands[1].is_equal_approx(-way) and absf(across - back[way]) < 0.5,
 				"driving %s it comes back in the other lane, at %.1f: it is at %.1f, heading %s"
 				% [way, back[way], across, stands[1]])
+
+## **A car that has the box first drives on through it past the spot a turn has booked there**, and the turning car
+## follows. A car going down sees its way shut 256px off, so it books its turn with 64 still to go to a box 192px
+## deep, and waits for whoever is crossing: a car that stopped behind the booking would hold the box against it.
+func _test_a_car_in_the_box_drives_on_past_a_booked_landing(t: TestRunner) -> void:
+	var map := _map()
+	# The way on is shut, and the lane east by a body two tiles out of the box, which leaves the one west.
+	map.hold_segment(ARMS[Vector2.DOWN], HeldStreets.Why.SEAL)
+	map.obstruct_tiles(1, [Vector2i(39, 45)] as Array[Vector2i])
+	var crowd := a_crowd(t, map)
+	var turner := _a_car(crowd, Vector2(1048, 1216), Vector2.DOWN)
+	# Going west in the lane the turn joins, in the box when the turn is booked and short of the spot, 1024.
+	var crossing := _a_car(crowd, Vector2(1240, 1424), Vector2.LEFT)
+	var booked_at := INF
+	var turned := false
+	for frame in 480:
+		crowd.use_focus(FakeCrowdFocus.new(turner.position))
+		crowd.step(STEP)
+		if booked_at == INF and turner.is_turning():
+			booked_at = crossing.position.x
+		turned = turned or (booked_at != INF and not turner.is_turning())
+	t.check(booked_at > 1024.0 + 26.0 and booked_at < 1184.0 + 26.0,
+			"fixture: the crossing car is in the box and short of the spot when it is booked, at %.0f" % booked_at)
+	t.check(crossing.position.x < 960.0, "it drives on out of the box: it is at %.0f" % crossing.position.x)
+	t.check(turned, "and the turning car takes the box after it: it is at %s" % turner.position)
+	free_crowd(crowd)

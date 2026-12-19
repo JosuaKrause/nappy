@@ -1384,6 +1384,16 @@ func turn_lane_key() -> int:
 func turn_landing() -> float:
 	return _turn.landing() if _turn else 0.0
 
+## Whether a turning car has the box it turns in (`box_held()`), so that nothing stands between it and its landing
+## but its own arc: from when it is too close to stop short of the box, and from the start for a half turn in the
+## street, which waits for no box.
+func has_the_box_it_turns_in() -> bool:
+	if not _turn:
+		return false
+	var box := _turn.junction_box()
+	var held := box_held()
+	return box.x < 0 or (held.z != 0 and Vector2i(held.x, held.y) == box)
+
 ## Whether this agent has walked out of the patch of city that is being simulated — either off
 ## the map entirely, or out of the box that travels with the player.
 ##

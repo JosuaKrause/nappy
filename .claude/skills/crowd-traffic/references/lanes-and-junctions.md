@@ -67,6 +67,11 @@ re-rolls its position and finds bollards every time, so `LaneMover.setup()` pick
   both arms and its tail is still in the way after its nose has left. It claims it from the moment
   the arc begins and not from the moment it commits: holding it for the length of an approach
   empties the crossing street for no reason.
+- **The lane a turn joins makes room for it only once the turning car has the box**
+  (`LaneMover.has_the_box_it_turns_in()`). The landing is inside the box, so a crossing car that got
+  there first and stopped behind the booking holds the box against the car it waits for, and both
+  stand for good. A road three tiles wide shows it: the look-ahead is the wider street's, so a car
+  going up or down books its turn with two tiles still to go.
 
 The collision that gets through is deliberate and is **not** a catalogue row: it startles the cars
 it happened to, which composes by addition like every other body. An event nobody meets in a run is
