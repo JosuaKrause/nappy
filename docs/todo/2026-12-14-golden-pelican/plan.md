@@ -21,9 +21,7 @@ lattice's bands, lanes and turns of any width, what spans a street placed by ban
 timed from the car's nose.
 
 **Changed after the signature, by the fixer of the pull request's review**, so signed by neither
-planner and criticized by neither, each open to the player's overturn: a parked vehicle on the
-tile beside a junction stands where it is placed, as today (4.2), in place of the signed rule that
-offered it no tile near a box; the hard seal's wreck row (5.2); the repair van's work site wholly
+planner and criticized by neither, each open to the player's overturn: the hard seal's wreck row (5.2); the repair van's work site wholly
 on the sidewalk (5.2, the player's later word); the turn's least radius taken from the lattice
 (3.4); the note on the city's new scale above; and that the truck backing into a building stands
 only on streets running up the screen (4.2, 5.2 and 11), found by a later review; and that an
@@ -38,19 +36,16 @@ tires). She needs **28** px to pass (twice `Tuning.PLAYER_BODY_RADIUS`, 14).
 
 ## 1. In short
 
-- **Streets running up the screen are 7 tiles** (sidewalk 2, road 3, sidewalk 2); streets running
-  across stay 6. Tiles stay 32 px. The map is 172 by 160 tiles, a junction box 7 by 6.
+- **Streets running up are 7 tiles** (sidewalk 2, road 3, sidewalk 2), 80, 128 and 80 px; streets running across are 6, 72, 96 and 72 px. A block's tile is 32 px; a street's tiles share out their band's px. The map is 194 by 182 tiles, a junction box 7 by 6 tiles, 288 by 240 px.
 - **One object owns the lattice's arithmetic** (`StreetLattice`), handed to the map and to every
   caller with no map. A reader says which direction it means.
   A lattice of 7 and 6 is a test fixture (`tests/lattices.gd`).
 - **A vehicle's ground comes from its model**, in one generated table, and is worked out in the
   unshortened ground: the camera shows ground running away from it at 0.643 of its length, so the
   crowd's car stands on 88.5 by 30.1 heading across and on 46.7 by 56.9 heading up.
-- **A parked vehicle's solid body is its footprint**, at the curb where that leaves under 28 to the
-  house, otherwise in the middle of the sidewalk. One suite stands every sidewalk-blocking object on
+- **A parked vehicle's solid body is its footprint.** On a street running up it stands in the middle of its sidewalk; on one running across 27 px are free behind it and the rest in front. One suite stands every sidewalk-blocking object on
   both kinds of street and fails a gap of 28.
-- **The fairness numbers that move**: the horn is timed from the car's nose, 1.6 s on a road of 64
-  and 2.2 s on a road of 96. The amber stays 2.0 s. No noise number moves.
+- **The fairness numbers that move**: the horn is timed from the car's nose, 2.2 s on a road of 96 and 2.9 s on a road of 128 (the least fair are 2.09 and 2.78 s). The amber is 2.4 s. The watch is 581 px. No noise number moves.
 - **The pull requests are B to K.** B to E change nothing she sees but D's turns, each drawn as the
   screen's image of a circle on the ground; F moves when a horn starts; G is the wider streets; H to
   K bring the vehicles to real size. Saved runs are dropped once, at G.
@@ -63,12 +58,12 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 |---|---|
 | Real size beside people, 1.9 times | Every vehicle's model rendered at 1.9 |
 | Only footprints count; a roof may be drawn over what lies behind | Solid body, strike box and place in a lane are the footprint |
-| The road is two cars' footprints and the yellow line, no margin | Two footprints and the line come to 64.2 across (2 × 30.1 + 4) and 97.4 up (2 × 46.7 + 4), rounded to whole tiles, 64 and 96: two cars on their lane lines each overlap the 4 px yellow line slightly (by 1.05 px across and 1.35 up), so about 1.9 and 1.3 px of it shows between them. The player said no margin is needed: "we don't need to add the margins" (inbox #2348 in woolly-elk) |
-| The sidewalk a van blocks whole | Sidewalk 64 everywhere |
+| The road is two cars' footprints and the yellow line, no margin | 96 across and 128 up, the player's choice by eye (inbox #2425 in speckled-marmot): a car has 9.0 and 8.6 px free on each side of its half. The player said no margin is needed: "we don't need to add the margins" (inbox #2348 in woolly-elk) |
+| The sidewalk a van blocks whole | Sidewalk 80 on a street running up, 72 on one running across. On a street up a parked vehicle stands in the middle of its sidewalk; on one across 27 px are free behind it and the rest in front |
 | "if it's blocking it should actually block" | Section 5: under 28 left on both sides, by footprint, held by a suite |
-| "the van should be placed in the middle ... unless curbside van is large enough" | At the curb where that shuts the sidewalk, else centered; plan Q's 8 px is gone |
+| "the van should be placed in the middle ... unless curbside van is large enough" | In the middle of the sidewalk on a street running up; on one running across 27 px behind it and the rest in front (the player's later words, inbox #2428 in bouncy-llama); the entry curly-marmot's plan, section 5 |
 | "the car crash single pedestrian lane on each side is fine" | The crash keeps one lane a walker wide on each sidewalk |
-| Placement and blocked paths stay; noise after the sizes | No placement rule changes: every row is offered and chooses the tiles it does today, and where a body stands on its tile changes across its sidewalk by the row above. A parked vehicle on the tile beside a junction stands where it is placed, its end in the junction's corner (4.2). No noise number moves; section 7 lists what the noise pass will touch |
+| Placement and blocked paths stay; noise after the sizes | No placement rule changes: every row is offered and chooses the tiles it does today, and where a body stands on its tile changes across its sidewalk by the row above. A parked vehicle is offered no tile from whose middle it leaves under 28 px of the crossing street's sidewalk (4.2). No noise number moves; section 7 lists what the noise pass will touch |
 | Nothing with vehicles is judged before the sizes are right | The order puts the sizes before every vehicle scene |
 
 ## 3. Decisions: the city and the traffic
@@ -77,9 +72,7 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 
 The lattice is one object in the game; the record golden-pelican-busy-rabbit says how it was built.
 
-- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from four
-  numbers in `Tuning`: `BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2 (3 after
-  pull request G). It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
+- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from four counts in `Tuning` (`BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2, and 3 and a block of 10 after pull request G) and four widths in px (the sidewalk and the road of each direction), and it makes the `TileGrid`. It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
   bands, its road band, the lanes, the curbs.
 - It answers the period per axis (15 tiles across the map, 14 down it, after G), the map's size, a block's
   rect, a junction box's rect, and for a coordinate which street it is in and where across it.
@@ -92,8 +85,8 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
     (`EventDef.ahead_of_player_lead()`, `LaneMover.lookahead()`, `PendingWarning`'s two reaches), the narrower for a
     bound a reach stays under (`EventDef.is_heard_at_the_far_column()`); a distance said in blocks and streets follows
     the lattice too (where a task is put from its mark, `MarkReach`; a leg of a walk-on; the trees' pits);
-  - a number about how something feels keeps today's value and is listed for the noise pass
-    (`SeenThings.ON_HER_STREET_PX` 160 px, `RouteLine.OFF_THE_LINE_PX` 192 px).
+  - a number about how something feels is asked of the lattice and is listed for the noise pass
+    (`SeenThings.ON_HER_STREET_PX` and `RouteLine.OFF_THE_LINE_PX` ask the lattice: from her sidewalk's middle to her street's far edge, 204 px on a street running across and 248 on one running up, and the widest street, 288 px).
 
 ### 3.2 An odd street: the route search and the generator
 
@@ -109,22 +102,20 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 
 ### 3.3 Junctions, signals, the amber
 
-- A box is 224 by 192 px. Crosswalks over a street running up are 3 tiles long. The main road runs
-  up the screen, so its road is 96 and crossing it takes 1.04 s (0.70 s today).
-- The lights' cycle is built along the main road (a block and a street running across, 448 px) and
-  does not move. The side street's green (5.0 s) covers the 96 with the doubled margin (2.09 s).
-- **The amber stays 2.0 s.** What keeps cars apart in a box is the box rule
+- A box is 288 by 240 px. Crosswalks over a street running up are 3 tiles long. The main road runs
+  up the screen, so its road is 128 and crossing it takes 1.39 s.
+- The lights' cycle is built along 560 px of the main road and is 21.3 s. The side street's green (5.0 s) covers the 128 with the doubled margin (2.78 s).
+- **The amber is 2.4 s.** What keeps cars apart in a box is the box rule
   (`Crowd._give_way_at_junctions()` holds a car while the crossing arm is in the box, under a light
   too). What the amber owes her is stated in `tests/test_tuning_fairness.gd`, from
   `CarStrategy.braking_distance()`, the box's size along the main road and the footprint's
   half-length: the lethal front half of a main road car that commits as the amber begins is out of
-  the box before the side street's green. It is 1.90 s at Q and 1.88 s today.
+  the box before the side street's green. The relation gives 2.27 s at 240 px.
 
 ### 3.4 Lanes and turns
 
 - **A lane is a record the lattice hands out**: its line (px from the street's edge), its width, its
-  band, road or sidewalk, and for a sidewalk lane whether it is the inner one. On a street running
-  up the car lanes are 48 wide with lines 24 and 72 from the west curb. The sidewalk lanes spread by
+  band, road or sidewalk, and for a sidewalk lane whether it is the inner one. On a street running up the car lanes are 64 wide with lines 32 and 96 from the west curb; on one running across 48 wide with lines 24 and 72. The sidewalk lanes spread by
   inner and outer, not by an offset being odd. `StreetTrees` asks for the two inner sidewalk tiles.
 - **Which lane a standing body shuts**: a body shuts a lane when it covers the lane's line, or when
   its own middle stands in the lane's band. That is today's rule with "tile" read as "lane": on a
@@ -136,14 +127,10 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
   (`docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.out.txt`).
 - **A turn is built, advanced and checked in the unshortened ground**, where it is a circle and the
   screen shows its image. There a lane's line is 24.9 from its curb on a street running across,
-  and on one running up 16 until pull request G and 24 from G, so the tightest arc tangent to both
-  lanes is a circle of 16 until G and of 24 from G, and what is left over is driven straight.
-  **`CAR_TURN_RADIUS_MIN` is the lattice's answer, not a constant**: the nearer of the two lane
-  lines to its curb in the unshortened ground, 16 until G and 24 from G, so D changes no number and
+  and on one running up 16 until pull request G and 32 from G, so the tightest arc tangent to both lanes is a circle of 16 until G and of 32 from G, and what is left over is driven straight.
+  **`CAR_TURN_RADIUS_MIN` is the lattice's answer, not a constant**: the nearer of the two lane lines to its curb in the unshortened ground, 16 until G and 32 from G, so D changes no number and
   G moves it with the street. `tests/test_turns.gd` checks its relations at the lattice's answer on
-  both lattices: turn speed squared over the radius under `CAR_BRAKE` 320 (60² / 16 = 225 until G,
-  60² / 24 = 150 from G), and the radius over the car's half width (16 over today's 14; 24 over the
-  real-size car's 23.35 from H, which comes after G). The screen velocity is the image of the real
+  both lattices: turn speed squared over the radius under `CAR_BRAKE` 320 (60² / 16 = 225 until G, 60² / 32 = 112.5 from G), and the radius over the car's half width (16 over today's 14; 32 over the real-size car's 23.35 from H, which comes after G). The screen velocity is the image of the real
   one, so position and heading stay continuous into the lane the car joins.
 
 ### 3.5 The crowd's cars
@@ -151,7 +138,7 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 | | Today | Real size, heading across | heading up |
 |---|---|---|---|
 | Stands on (long by wide, as seen) | 52 by 28 | 88.5 by 30.1 | 56.9 by 46.7 |
-| Spare in its lane, each side | 2 | 1 | 0.6 |
+| Spare in its lane, each side | 2 | 9.0 | 8.6 |
 | Least gap in a queue (a length and a nose of 14) | 66 | 102.5 | 70.9 |
 | Middle to the stop line (half a length and 8) | 34 | 52.3 | 36.5 |
 
@@ -164,8 +151,7 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 - **Nothing pops in**: a vehicle is out of sight at `Tuning.OUT_OF_SIGHT` (420, 10 px past the far
   corner with the camera's look-ahead) plus its drawn half-length on its heading. That holds for
   the crowd's cars, the event vehicles and where a warned thing is created.
-- **The car count is not changed.** A lane holds fewer real-size cars: 4.7 for a block and its
-  street on a street running across (6.8 today), 6.3 on one running up (6.8 today). The pull request measures the mean speed, the stopped share,
+- **The car count is not changed.** A lane holds fewer real-size cars: 5.9 for a block and its street on a street running across and 7.9 on one running up, of cars of 3.5 m, the length the player kept (inbox #2442 in plush-yak). The pull request measures the mean speed, the stopped share,
   the gaps to cross in and the nearest pair in a lane, on main and on the branch.
 
 ### 3.6 The horn
@@ -173,12 +159,12 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 - **Timed from the nose**: her distance ahead less the footprint's half-length on the car's heading,
   as the event cars already do (`EventCarDriving`). Timed from the middle, as `Crowd._horn()` does
   today, 1.6 s leaves 1.26 s at real size against the 1.39 s a road of 64 asks.
-- **1.6 s on a road of 64, 2.2 s on a road of 96** (the least fair one is 2.09 s).
+- **2.2 s on a road of 96, 2.9 s on a road of 128** (the least fair are 2.09 and 2.78 s).
   `Tuning.required_horn_time()` takes the road's width.
 - **Whose road**: the time is asked for the road she stands on, the wider of the two in a junction
   box. It is the contract's wording, it is read once from her tile, and it covers both a car
   turning into a wide road and one driving straight across it.
-- The watch (`Crowd.CAR_HORN_SIGHT`, 296) becomes 452: the fastest car's travel over the longer horn
+- The watch (`Crowd.CAR_HORN_SIGHT`, 296) becomes 581: the fastest car's travel over the longer horn
   plus the longest half-length. The fairness suite checks the warning she gets, not the constant.
 - The police car, the fire truck and the unmarked van take the same times (`VehicleSpec`).
 
@@ -225,10 +211,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
   (`GroundShape.distance_to_spine()` is zero inside one), so a body that simply became a rectangle
   would carry its field further by its own half extents. Only what is solid changes; the crash
   already has the two apart (`BodySpec.declared_pieces()`).
-- **The field's point is the vehicle's own middle where it stands.** A van that moves from the curb
-  to the middle of a sidewalk on a street running across carries its field 16 px with it, and 9 px
-  on one running up (its middle 25.1 from the curb, 16 today). That move is the whole of its noise
-  change. The one exception is the truck backing in, whose footprint reaches into the building's
+- **The field's point is the vehicle's own middle where it stands.** A van that moves across its sidewalk to where its stance puts it (the entry curly-marmot's plan, section 5) carries its field with it. That move is the whole of its noise change. The one exception is the truck backing in, whose footprint reaches into the building's
   front: its field stays where it is today, on the sidewalk 48 from the curb.
 - **`EventDef.validate()`** asks, for a footprint body under a lethal core, her nearest approach
   (the body's smallest half-extent plus her 14) and not the half diagonal. Every other row keeps
@@ -243,27 +226,8 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 - **The role** (`EventScheduler.role_for()`, decided before any tile) is worked out from the row for
   both directions by the function that places the body, and `validate()` refuses a row whose two
   answers differ.
-- **A parked vehicle on the tile beside a junction stands where it is placed**, as today, with its
-  end in the junction's corner: centered on that tile at real size, the delivery truck reaches 27 px
-  into the corner on a street running across and 12 px on one running up (the repair van 28.6 and
-  12.7), where today's disc of 44 at the curb reaches about 6 (its radius of 22 against the 16 from
-  the box's edge to the tile's middle). It stays on its sidewalk, off the road. This is the reading
-  of "the overall placement logic will still stay the same and blocked paths will still be blocked
-  the same way" (inbox #2336 in amber-lemur): every row is offered and chooses the tiles it does
-  today, and nothing about the corner moves a choice. It is open to the player's overturn.
-  - **The two other answers, measured**
-    (`docs/evidence/golden-pelican-plans-2026-12-15/probes-review/corner_shift.out.txt`, over six
-    seeds and fourteen days of today's choices, main at ed56fc68d): 93 of 4,796 parked vehicles
-    stand on a tile beside a box. The rule both planners signed, offering such a vehicle no tile
-    that near, would place all 93 elsewhere. Moving the body along its sidewalk out of the box, on
-    today's tile, would stand 8 of the 93 where a rule that keeps her ground refuses them (6
-    footprints meet another body: moving vans, scaffolding, roadworks, market stalls; 2 fields come
-    within a checkpoint door's gap), so the dawn would place those 8 elsewhere. The 8 is a lower
-    bound: the other bodies were stood at today's size, and at real size they are larger.
-  - **Measured again in I**, which waits on the lattice of the entry sandy-penguin (the city drawn
-    and modelled at people's scale): when I is picked up, how far a parked vehicle's end reaches
-    into the corner on that lattice is measured with the task's full context, and only if it then
-    obstructs her at the corner does it go to the player, with the numbers.
+- **A junction's corner stays open by formula.** A parked vehicle is offered no tile from whose middle it leaves under 28 px of the crossing street's sidewalk (the entry curly-marmot's plan, section 5, has the formula). On the tile beside a junction that is a vehicle over 136 px long on a street running across and over 187 on one running up: of today's table the delivery van of 140 px alone, on a street running across. Every other row is offered and chooses the tiles it does today, which holds the player's word that placement and blocked paths stay the same (inbox #2336 in amber-lemur); the delivery van's tile is the one change, the plan's pick, open to the player's overturn.
+  - **The two other answers, measured** (`docs/evidence/golden-pelican-plans-2026-12-15/probes-review/corner_shift.out.txt`, over six seeds and fourteen days of today's choices, main at ed56fc68d): 93 of 4,796 parked vehicles stand on a tile beside a box. Moving the body along its sidewalk out of the box, on today's tile, would stand 8 of the 93 where a rule that keeps her ground refuses them (6 footprints meet another body: moving vans, scaffolding, roadworks, market stalls; 2 fields come within a checkpoint door's gap), so the dawn would place those 8 elsewhere after the body was accepted; the city's rule is to check before accepting.
 - "Solid at the width it is drawn" in **events** and in `docs/EVENTS.md` is rewritten for a vehicle
   (solid on its footprint) in the pull request that changes the bodies.
 
@@ -271,8 +235,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 
 ### 5.1 The rule
 
-1. **A vehicle parked at the curb** stands with its footprint on the curb line if that leaves under
-   28 to the house, otherwise in the middle of the sidewalk.
+1. **A parked vehicle** stands in the middle of its sidewalk on a street running up; on one running across 27 px are free behind it, up the screen, and the rest in front (the entry curly-marmot's plan, section 5, has the table and the exceptions).
 2. **Every other body the rules call sidewalk-blocking** stands where it does today and is refused
    on load if it leaves 28 or more on either side on either kind of street.
 3. **A row that leaves a lane on purpose** says so, and its lane is at least 28.
@@ -287,45 +250,38 @@ reaches over the curb or into the house.
 
 | Object (row) | Today | After, street across | After, street up |
 |---|---|---|---|
-| Delivery van and truck | disc 44 at the curb: -6 / 26 | centered: 15.9 / 15.9 | at the curb: 0 / 13.8 |
-| Ice cream truck | disc 48: -8 / 24 | centered: 16.1 / 16.1 | at the curb: 0 / 14.6 |
-| Repair van with its hole | disc 48: -8 / 24 | van at the curb, its work site beside it toward the house: 0 / 11.7 | van at the curb, its work site behind it: 0 / 13.8 |
-| Riot van | disc 88: -12 / -12 | by its measure (5.3) | at the curb |
-| Moving van | band 48: -8 / 24 | by its measure (5.3) | at the curb |
-| Truck backing in (on the pick of section 11) | disc 56 at the house: 20 / -12 | it stands on no such street | nose at the curb, 47 px in the building's front: 0 / 0 |
+| Delivery van and truck | disc 44 at the curb: -6 / 26 | the stance of the entry curly-marmot's plan, section 5 | the stance of that section |
+| Ice cream truck | disc 48: -8 / 24 | that stance | that stance |
+| Repair van with its hole | disc 48: -8 / 24 | that stance; its work site stays behind the van along the sidewalk, as wide as the van, so nothing is left beside it | that stance, the same site |
+| Riot van | disc 88: -12 / -12 | by its measure (5.3) | by its measure (5.3) |
+| Moving van | band 48: -8 / 24 | by its measure (5.3) | by its measure (5.3) |
+| Truck backing in (on the pick of section 11) | disc 56 at the house: 20 / -12 | it stands on no such street | its back in the wall, at most 27 px free at its nose and 3 px of its body in the wall; from I, at real size, its nose is at the curb |
 | A soft seal's pair of vans | two delivery vans | as the delivery van | as the delivery van |
-| Skip | disc 44 at the curb: -6 / 26 | unchanged | unchanged |
+| Skip | disc 44 at the curb: -6 / 26 | the vehicles' stance | the vehicles' stance |
 | Scaffolding, roadworks, checkpoint hut and post, impact crater | 64 across: 0 / 0 | unchanged | unchanged |
 | Market stall | 56: 4 / 4 | unchanged | unchanged |
 | Café tables | 48: 8 / 8 | unchanged | unchanged |
-| A hard seal's wreck on a sidewalk (`burnt_out_car`, which lies across its street) | 48: 8 / 8 | a car's footprint, placed by band (section 6): centered, lying across, 56.9 deep: 3.6 / 3.6 | a car's footprint, centered by band; lying across it would be 88.5 on a sidewalk of 64, so it lies along its street here, 46.7 deep: 8.7 / 8.7 |
-| The burning building's front | 60: 2 / 2 | unchanged | unchanged |
+| A hard seal's wreck on a sidewalk (`burnt_out_car`, which lies across its street) | 48: 8 / 8 | a car's footprint, placed by band (section 6), centered; the wrecks stand edge to edge across the street, 5 on 240 px and 6 on 288 and leave nothing free (4 today) | the same; where lying across would be longer than the sidewalk it lies along its street |
+ | 60: 2 / 2 | unchanged | unchanged |
 | A man with a leaf blower, each solid person | 22: 21 / 21 | unchanged | unchanged |
 | Steam vent, crater in a lane | 32: 16 / 16 | unchanged | unchanged |
-| A closure's barrier, a hard seal, a closing roadblock | the whole street | 192 | 224 |
+| A closure's barrier, a hard seal, a closing roadblock | the whole street | 240 | 288 |
 | The crash | two discs of 28 on the road | section 6 | |
 | Leaves a lane on purpose: food cart | disc 28 at the curb: 2 / 34 | unchanged | unchanged |
 | Leaves a lane on purpose: poster crew | 22 at the wall: 37 / 5 | unchanged | unchanged |
 
 **The repair van's work site stands wholly on the sidewalk.** Of the plan Q pictures, where the
 open manhole, its cones and its barrier stand partly over the curb and the road, the player said:
-"why is the manhole one partially on the kerb/street? just place it further in" (inbox #2348 in woolly-elk). In
-I the site is moved in toward the house on both kinds of street, beside the van on a street running
-across and behind it on one running up, with no part of it on the curb or the road; the van stands
-at the curb and shuts the sidewalk by itself, so the 28 rule holds as the table gives it. #2316's
+"why is the manhole one partially on the kerb/street? just place it further in" (inbox #2348 in woolly-elk). In I the site is moved in toward the house on both kinds of street, behind the van along the sidewalk and as wide as the van, so that nothing is left beside it and no part of it lies on the curb or the road; the van shuts the sidewalk with its stance, so the 28 rule holds as the table gives it. #2316's
 render of the site is made to that stance.
 
 ### 5.3 The two vehicles the rule decides at their install
 
-The riot van's and the moving van's footprints are measured when their models are installed. A
-footprint up to 36 deep as seen on a street running across (56 wide on the ground) leaves 28 or
-more at the curb and is centered there; a wider one stands at the curb on both kinds of street. A
-delivery truck's width (50.2) is centered. The rule is the same either way; the suite prints which.
+The riot van's and the moving van's footprints are measured when their models are installed. Each then takes the stance of the entry curly-marmot's plan, section 5; `EventDef.validate()` refuses a row whose body leaves 28 or more beside it, and the suite prints which rows stand where.
 
 ### 5.4 The suite
 
-`tests/test_sidewalk_is_shut.gd`, on a `CityMap` built from the 7-and-6 fixture, a street of each
-direction with real sidewalk tiles:
+`tests/test_sidewalk_is_shut.gd`, on a `CityMap` built from the fixture of the player's widths (`Lattices.the_players_streets()`), a street of each direction with real sidewalk tiles:
 
 - **which objects**: every row the scheduler makes a wall by where it stands, every body a seal or a
   door stands on a sidewalk, the city's own barriers. Asked of the rules, not listed in the test;
@@ -339,8 +295,7 @@ direction with real sidewalk tiles:
 
 ## 6. What sits in or across a street
 
-- **A body that spans its street takes its length from the street**: the roadblock 128 or 160, what
-  closes a street 192 or 224, the checkpoint's boom 64 or 96 (its body, not only its picture).
+- **A body that spans its street takes its length from the street**: the roadblock 168 or 208, what closes a street 240 or 288, the boom 96 or 128 (its body, not only its picture). A region wall's body on the road spans its road.
 - **What stands across a street is placed by band**: one body on each sidewalk's middle and one on
   the road's middle, asked of the section. On 224 an even spread lays four bodies and puts a
   checkpoint hut on the road (`docs/evidence/golden-pelican-plans-2026-12-15/probes-fable/across_224.out.txt`). The wall's guards are dropped for
@@ -350,7 +305,7 @@ direction with real sidewalk tiles:
   strip of 28 across the road, and on each sidewalk one lane, at least 28 and under 56.
 - **Pictures**: spreads drawn in segments need nothing. Scenes one picture wide (`fallen_tree`,
   `burst_water_main`, `collapsed_frontage`) and the closures' pictures under `art/closures/` are
-  fitted to 224 at the flip and redrawn when next touched. New: a road tile with the yellow line
+  fitted to 240 and 288 at the flip and redrawn when next touched. New: a road tile with the yellow line
   down its middle, three-tile crossings, the bridge and the tunnel at a road of 96. A precinct's
   bollards are counted from the band (seven on 96).
 
@@ -368,12 +323,10 @@ direction with real sidewalk tiles:
 - **What a day places** is measured on main and on the branch at G and at I
   (`tests/probes/placement_cells.gd`, `placement_rows.gd`). No cell of the declared table is changed.
 - **Noise: nothing moves.** For the player's pass afterwards:
-  - on a street running up the far lane's line is 104 from the middle of her sidewalk (80 today), at
-    the edge of a car's field (`CAR_OUTER_RADIUS` 104), so the main road is quieter on its sidewalks;
+    - the far lane's line is 136 px from the middle of her sidewalk on a street running up and 108 on one running across (80 today), both outside a car's field of 104 (`CAR_OUTER_RADIUS`), so the main road is quieter on its sidewalks;
   - a car's inner radius (38) lies inside its own body heading across (44.3 to its nose);
   - fewer cars fit a lane; the horn is 0.6 s longer on the wide roads and starts from the nose;
-  - a parked van's field moves with it across its sidewalk, 16 px on a street running across and 9
-    on one running up (4.2);
+    - a parked van's field moves with it across its sidewalk (4.2);
   - the café's field stops short of the far half of a wide road; a wide street has one more road
     tile of the road's decay; the third of the rules for readers with no street (3.1).
 - **The noise floor is measured before the flip.** Once the lanes are the lattice's (D), the floor
@@ -393,10 +346,10 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 |---|---|---|---|---|
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
-| F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
-| G | **Waits for the entry curly-marmot, whose plan changes the widths below (the tile counts and sizes of this row are replaced by it).** **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224 (the boom's arm, one scene of 90 px on a road of 96, the wide seal scenes' and the wall's: its bodies reach a tile each, so on a street of 7 tiles two holes of 16 px lie either side of its middle body, and from 8 tiles wide they are 32 px and more, which she passes), recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
+| F | **The horn is timed from the nose, by road width.** The horn's time is a formula of the road's px and the amber's relation one of the box's px. The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
+| G | **The streets and blocks take their sizes**, once: `ROAD_TILES_UP` 3, the block 10, the four widths 80, 128, 72 and 96, the amber 2.4 s, the horn 2.2 and 2.9 s with its watch of 581 px, the calm multiplier 16 and the beats of 10. Pictures one street wide fitted to 240 and 288; recipes converted; save 4; the docs' numbers; placements and the junction boxes measured. Waits for F, W2, W3, W4, E2, S, C, B3 of the entry curly-marmot's plan and for its picture A shown | the player's streets, longer blocks, a larger map; a 2.9 s horn on the roads running up; today's ground pictures and small vehicles on them | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
-| I | **Waits for the entry curly-marmot, whose plan fixes the sidewalk's width and where a vehicle stands in it (the vehicles stay as planned).** **A parked vehicle is its footprint.** The rectangle, the curb-or-middle rule, the field kept, the dawn reading it, the role, the corner measured again on the new lattice, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**; each parked vehicle at 1.9 | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
+| I | **A parked vehicle is its footprint.** Its place rule is step S of the entry curly-marmot's plan, before G. I brings the footprints, the field kept, the dawn reading them, the role, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**, each parked vehicle at real size | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
 | J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
 | K | **The crash and the wrecks at real size**, on both street widths; the crash's two cars cover two of the road's three tiles (`test_crowd_bodies`) | the whole game at one size | nothing | crash #2342, judged after it |
 
@@ -410,8 +363,8 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 | What gentle-plover parks along the street | D changes how `way_beside()` names a lane; I replaces "the body stays its own shape" with the footprint |
 | feature-taxis-in-the-traffic | in before H, which renders its model at 1.9 |
 | The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
-| #2341 men out of vehicles | parked until J; merged with main after the lattice, which takes the azure-elk noise steps in; its doors read the van's footprint; judged after J |
-| #2342 crash (art-crash-with-people-arguing) | rendered for 192 and 224; installed by K |
+| #2341 men out of vehicles | parked until J; merged with main after the lattice and T3 (the noise); its doors read the van's footprint; judged after J |
+| #2342 crash (art-crash-with-people-arguing) | rendered for 240 and 288; installed by K |
 | #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2328 backing truck, the riot van's branch | models and records, no code; each installed at 1.9 with or after I. #2316 needs its render with the hole behind |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |
 | #2338, #2339 (the size studies) | merged as records; this plan's numbers are theirs |
@@ -424,11 +377,11 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 | Guarantee (**city**) | What could break it | What holds it |
 |---|---|---|
 | The lattice is fixed; no purpose change moves a walkable tile | nothing: blocks do not move | `tests/test_blocks.gd` on the new map |
-| Two calm areas reachable, checked before each closure | a seal or a closure short of a wider street | `tests/routes_closures_rig.gd`'s three suites; E's check that a seal across 224 leaves no strip of 28 |
+| Two calm areas reachable, checked before each closure | a seal or a closure short of a wider street | `tests/routes_closures_rig.gd`'s three suites; E's check that a seal across 240 or 288 leaves no strip of 28 |
 | Closures only through `ClosurePlanner` | none added | `tools/check_closure_writers.py` |
 | Route searches take `blocked_segments()`; counting routes is a max flow | none: the junction graph is the same | `tests/test_routes_lattice.gd` |
 | The cells are the tile graph contracted | the 3-tile cell | `tests/test_reachability_grid.gd` and `tests/test_route_tree.gd` on both lattices (C) |
-| A day's narrow target stays reachable | bodies that grew; the door on 224 | `tests/test_resistance_reach_narrow.gd`, `tests/test_regions.gd`, `tests/test_checkpoints.gd` |
+| A day's narrow target stays reachable | bodies that grew; the door on 240 and 288 | `tests/test_resistance_reach_narrow.gd`, `tests/test_regions.gd`, `tests/test_checkpoints.gd` |
 | One main road, two precincts, every reader agreeing | a precinct running up has seven lanes | the lattice hands out the lanes to `GroundTiles`, `CrowdLanes`, `City.decay_multiplier()`, `TrafficSignals.has_lights()` |
 | No building one tile high; everything reachable from home | alleys and footings on an odd street | `tests/test_generator.gd` over its seeds on the fixture (B) and the new map (G); `tests/probes/no_one_tile_buildings.gd`'s fingerprints the same before and after A |
 
@@ -436,9 +389,9 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 
 | Guarantee (**crowd-traffic**) | What could break it | What holds it |
 |---|---|---|
-| The horn is long enough to walk the road | a road of 96; a longer car | F: `tests/test_tuning_fairness.gd`, the warning from the nose, for both roads |
-| The crowd watches far enough to sound it | 2.2 s of the fastest car and a half-length | the same suite, 452 |
-| On the main road the side street's green is the contract | the main road is 96 | 5.0 s against 2.09 s; the amber's front-half relation |
+| The horn is long enough to walk the road | a road of 128; a longer car | F: `tests/test_tuning_fairness.gd`, the warning from the nose, for both roads |
+| The crowd watches far enough to sound it | 2.9 s of the fastest car and a half-length | the same suite, 581 |
+| On the main road the side street's green is the contract | the main road is 128 | 5.0 s against 2.78 s; the amber's front-half relation |
 | Lethal only in front, while it drives | the box changes with heading | `tests/test_car_front.gd` on the mapped box |
 | Separation is positional; nothing enters a box it cannot leave | a longer car, a wider box | the gap and the box room read the footprint and the box's size; `tests/test_crowd_streets.gd`; the overlapping pairs the record round-plover measures, taken again at G and H |
 | A turn lands on a lane and keeps to the road | lanes of two widths | `tests/test_turns.gd` in the unshortened ground, on both lattices |
@@ -457,9 +410,7 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 
 ## 10. What this plan needs from the camera's design
 
-Nothing. A street running across is today's 192; a street running up is 224 of the screen's 640.
-One fact handed over: I measures how far the tallest parked vehicle's roof reaches up the screen
-from the far sidewalk of a street running across.
+A street running across is 240 of the screen's 360 px up it, and a street running up is 288 of its 640 across. From the middle of her sidewalk the outer 24 px of the far sidewalk of a street running across are off the screen. One fact handed over: I measures how far the tallest parked vehicle's roof reaches up the screen from the far sidewalk of a street running across.
 
 ## 11. For the player
 
@@ -485,7 +436,7 @@ placement (4.2).
     its back in the wall.
   - **Where it stands:** only on streets running up the screen, today as at real size, since it asks
     for a house wall to its east or west.
-  - **At real size** it is 110 px long, 47 more than the sidewalk.
+    - **At real size** it is 110 px long, 47 more than a sidewalk of 64 and 30 more than one of 80. On the player's sidewalks it keeps its back in the wall with at most 27 px free at its nose, and from I its nose is at the curb (the entry curly-marmot's plan, section 5).
   - **Option 1, nose at the curb, the rest inside the building's front.** Today's
     stance at real size: it stands where it does today, shuts its sidewalk and touches no lane.
     - 47 px of it are inside a wall that has no gate drawn (today about 12
@@ -513,16 +464,13 @@ placement (4.2).
 
 - saved runs are dropped when the streets change (G);
 - for one pull request small cars drive on the wide roads (G);
-- every horn starts from the car's nose (F), and is 2.2 s on the wide roads because the contract
-  asks it (G);
+- every horn starts from the car's nose (F), and is 2.2 s on a road of 96 and 2.9 s on one of 128 because the contract asks it (G);
 - a vehicle whose model is not installed yet is shown as its drawing at 1.9, with a thicker line,
   until the model replaces it;
-- a parked vehicle on the tile beside a junction stands where it is placed, its end 27 px into the
-  junction's corner on a street running across and 12 on one running up, so that every placement
-  stays as it is (I, 4.2);
+- the long delivery van is never parked on the first tile after a junction on a street running across, so that every corner stays open (S, 4.2);
 - a hard seal's wreck on a street running up lies along its street, since across it it is longer
   than the sidewalk (K, 5.2);
-- a van that stands in the middle of its sidewalk makes its noise from there (I);
+- a van that stands in the middle of its sidewalk makes its noise from there (S);
 - the truck backing in ends the day 16 px before she touches its side, where today it is 4, since
   its deadly core keeps its place and
   its size while the truck's side changes (I);

@@ -1,0 +1,112 @@
+# every tile 32 (no FAIL line; the first run was stopped by its time limit)
+-- test_car_front.gd                      12425 ms
+-- test_crowd_bodies.gd                    3076 ms
+-- test_crowd_bodies_on_a_real_day.gd    137073 ms
+-- test_crowd_streets.gd                 214537 ms
+-- test_give_way.gd                        3084 ms
+-- test_reachability_grid.gd              28311 ms
+-- test_route_tree.gd                     63795 ms
+-- test_route_tree_seven_and_six.gd       66374 ms
+-- test_shapes.gd                          1037 ms
+-- test_street_lattice.gd                    34 ms
+-- test_turns.gd                           9189 ms
+-- test_walk_field.gd                       765 ms
+-- test_walk_field_repair.gd                104 ms
+-- test_way_on.gd                         49391 ms
+# the player's widths
+-- test_car_front.gd                      12892 ms
+-- test_generator.gd                     502239 ms
+-- test_crowd_bodies.gd                    5333 ms
+-- test_crowd_bodies_on_a_real_day.gd     80392 ms
+-- test_reachability_grid.gd              25274 ms
+-- test_route_tree.gd                     66134 ms
+-- test_route_tree_seven_and_six.gd       58606 ms
+-- test_turns.gd                           8835 ms
+-- test_walk_field.gd                       374 ms
+-- test_walk_field_repair.gd                 96 ms
+FAIL  test_crowd_bodies.gd: and the whole-street band it replaces did carry one, so this is a real difference
+FAIL  test_crowd_bodies.gd: and the whole-street band it replaces did carry one, so this is a real difference
+FAIL  test_crowd_bodies.gd: a crash's two cars stand on the carriageway and nowhere else (offsets [0, 1])
+FAIL  test_crowd_bodies.gd: and the carriageway under it is shut to a car at offset 2
+FAIL  test_crowd_bodies.gd: and the carriageway under it is shut to a car at offset 4
+FAIL  test_crowd_bodies.gd: and the walker gets past the crash on its own pavement (reached 272, the cars end 320)
+FAIL  test_crowd_bodies.gd: a fallen tree takes every lane of the street, kerb to kerb (offsets [0, 1, 2, 3])
+FAIL  test_crowd_bodies.gd: and it is a wall to a car on the lane under it
+FAIL  test_crowd_bodies.gd: a car a body lands on is recycled out of her view, to somewhere else
+FAIL  test_crowd_bodies.gd: a car whose centre is on the next tile but whose body covers the covered one is recycled
+FAIL  test_turns.gd: the tightest circle is 16 on streets 6 and 6 wide, not 21.00
+FAIL  test_turns.gd: the tightest circle is 24 on streets 7 and 6 wide, not 32.00
+FAIL  test_turns.gd: 6 wide up, driving (0.0, 1.0) and turning (-1.0, 0.0): from (528.0, 517.712) to (512.0, 528.0), not (528.0, 578.497) to (507.0, 592.0)
+FAIL  test_turns.gd: 6 wide up, driving (0.0, 1.0) and turning (-1.0, 0.0): its wheels roll 25.13, not 32.99
+FAIL  test_turns.gd: 6 wide up, driving (0.0, 1.0) and turning (-1.0, 0.0): every point of it is 16 from the middle on the ground, at most 99.642 off
+FAIL  test_turns.gd: 6 wide up, driving (0.0, 1.0) and turning (1.0, 0.0): from (528.0, 545.854) to (550.0, 560.0), not (528.0, 616.209) to (565.0, 640.0)
+FAIL  test_turns.gd: 6 wide up, driving (0.0, 1.0) and turning (1.0, 0.0): its wheels roll 34.56, not 58.12
+FAIL  test_turns.gd: 6 wide up, driving (0.0, 1.0) and turning (1.0, 0.0): every point of it is 22 from the middle on the ground, at most 125.183 off
+FAIL  test_turns.gd: 6 wide up, driving (0.0, -1.0) and turning (1.0, 0.0): from (560.0, 570.288) to (576.0, 560.0), not (560.0, 653.503) to (581.0, 640.0)
+FAIL  test_turns.gd: 6 wide up, driving (0.0, -1.0) and turning (1.0, 0.0): its wheels roll 25.13, not 32.99
+FAIL  test_turns.gd: 6 wide up, driving (0.0, -1.0) and turning (1.0, 0.0): every point of it is 16 from the middle on the ground, at most 114.402 off
+FAIL  test_turns.gd: 6 wide up, driving (0.0, -1.0) and turning (-1.0, 0.0): from (560.0, 542.146) to (538.0, 528.0), not (560.0, 615.791) to (523.0, 592.0)
+FAIL  test_turns.gd: 6 wide up, driving (0.0, -1.0) and turning (-1.0, 0.0): its wheels roll 34.56, not 58.12
+FAIL  test_turns.gd: 6 wide up, driving (0.0, -1.0) and turning (-1.0, 0.0): every point of it is 22 from the middle on the ground, at most 94.627 off
+FAIL  test_turns.gd: 6 wide up, driving (1.0, 0.0) and turning (0.0, 1.0): from (512.0, 560.0) to (528.0, 570.288), not (592.0, 560.0) to (613.0, 573.503)
+FAIL  test_turns.gd: 6 wide up, driving (1.0, 0.0) and turning (0.0, 1.0): its wheels roll 25.13, not 32.99
+FAIL  test_turns.gd: 6 wide up, driving (1.0, 0.0) and turning (0.0, 1.0): every point of it is 16 from the middle on the ground, at most 85.124 off
+FAIL  test_turns.gd: 6 wide up, driving (1.0, 0.0) and turning (0.0, -1.0): from (538.0, 560.0) to (560.0, 545.854), not (618.0, 560.0) to (655.0, 536.209)
+FAIL  test_turns.gd: 6 wide up, driving (1.0, 0.0) and turning (0.0, -1.0): its wheels roll 34.56, not 58.12
+FAIL  test_turns.gd: 6 wide up, driving (1.0, 0.0) and turning (0.0, -1.0): every point of it is 22 from the middle on the ground, at most 95.958 off
+FAIL  test_turns.gd: 6 wide up, driving (-1.0, 0.0) and turning (0.0, -1.0): from (576.0, 528.0) to (560.0, 517.712), not (676.0, 528.0) to (655.0, 514.497)
+FAIL  test_turns.gd: 6 wide up, driving (-1.0, 0.0) and turning (0.0, -1.0): its wheels roll 25.13, not 32.99
+FAIL  test_turns.gd: 6 wide up, driving (-1.0, 0.0) and turning (0.0, -1.0): every point of it is 16 from the middle on the ground, at most 85.272 off
+FAIL  test_turns.gd: 6 wide up, driving (-1.0, 0.0) and turning (0.0, 1.0): from (550.0, 528.0) to (528.0, 542.146), not (650.0, 528.0) to (613.0, 551.791)
+FAIL  test_turns.gd: 6 wide up, driving (-1.0, 0.0) and turning (0.0, 1.0): its wheels roll 34.56, not 58.12
+FAIL  test_turns.gd: 6 wide up, driving (-1.0, 0.0) and turning (0.0, 1.0): every point of it is 22 from the middle on the ground, at most 80.391 off
+FAIL  test_turns.gd: 7 wide up, driving (0.0, 1.0) and turning (-1.0, 0.0): from (568.0, 512.568) to (544.0, 528.0), not (568.0, 571.424) to (536.0, 592.0)
+FAIL  test_turns.gd: 7 wide up, driving (0.0, 1.0) and turning (-1.0, 0.0): its wheels roll 37.70, not 50.27
+FAIL  test_turns.gd: 7 wide up, driving (0.0, 1.0) and turning (-1.0, 0.0): every point of it is 24 from the middle on the ground, at most 99.792 off
+FAIL  test_turns.gd: 7 wide up, driving (0.0, 1.0) and turning (1.0, 0.0): from (568.0, 538.0) to (602.215, 560.0), not (568.0, 594.99) to (638.0, 640.0)
+FAIL  test_turns.gd: 7 wide up, driving (0.0, 1.0) and turning (1.0, 0.0): its wheels roll 53.74, not 109.96
+FAIL  test_turns.gd: 7 wide up, driving (0.0, 1.0) and turning (1.0, 0.0): every point of it is 34 from the middle on the ground, at most 128.403 off
+FAIL  test_turns.gd: 7 wide up, driving (0.0, -1.0) and turning (1.0, 0.0): from (616.0, 575.432) to (640.0, 560.0), not (616.0, 660.576) to (648.0, 640.0)
+FAIL  test_turns.gd: 7 wide up, driving (0.0, -1.0) and turning (1.0, 0.0): its wheels roll 37.70, not 50.27
+FAIL  test_turns.gd: 7 wide up, driving (0.0, -1.0) and turning (1.0, 0.0): every point of it is 24 from the middle on the ground, at most 110.574 off
+FAIL  test_turns.gd: 7 wide up, driving (0.0, -1.0) and turning (-1.0, 0.0): from (616.0, 550.0) to (581.785, 528.0), not (616.0, 637.01) to (546.0, 592.0)
+FAIL  test_turns.gd: 7 wide up, driving (0.0, -1.0) and turning (-1.0, 0.0): its wheels roll 53.74, not 109.96
+FAIL  test_turns.gd: 7 wide up, driving (0.0, -1.0) and turning (-1.0, 0.0): every point of it is 34 from the middle on the ground, at most 105.362 off
+FAIL  test_turns.gd: 7 wide up, driving (1.0, 0.0) and turning (0.0, 1.0): from (544.0, 560.0) to (568.0, 575.432), not (624.0, 560.0) to (656.0, 580.576)
+FAIL  test_turns.gd: 7 wide up, driving (1.0, 0.0) and turning (0.0, 1.0): its wheels roll 37.70, not 50.27
+FAIL  test_turns.gd: 7 wide up, driving (1.0, 0.0) and turning (0.0, 1.0): every point of it is 24 from the middle on the ground, at most 88.285 off
+FAIL  test_turns.gd: 7 wide up, driving (1.0, 0.0) and turning (0.0, -1.0): from (581.785, 560.0) to (616.0, 538.0), not (650.0, 560.0) to (720.0, 514.99)
+FAIL  test_turns.gd: 7 wide up, driving (1.0, 0.0) and turning (0.0, -1.0): its wheels roll 53.74, not 109.96
+FAIL  test_turns.gd: 7 wide up, driving (1.0, 0.0) and turning (0.0, -1.0): every point of it is 34 from the middle on the ground, at most 108.557 off
+FAIL  test_turns.gd: 7 wide up, driving (-1.0, 0.0) and turning (0.0, -1.0): from (640.0, 528.0) to (616.0, 512.568), not (752.0, 528.0) to (720.0, 507.424)
+FAIL  test_turns.gd: 7 wide up, driving (-1.0, 0.0) and turning (0.0, -1.0): its wheels roll 37.70, not 50.27
+FAIL  test_turns.gd: 7 wide up, driving (-1.0, 0.0) and turning (0.0, -1.0): every point of it is 24 from the middle on the ground, at most 90.543 off
+FAIL  test_turns.gd: 7 wide up, driving (-1.0, 0.0) and turning (0.0, 1.0): from (602.215, 528.0) to (568.0, 550.0), not (726.0, 528.0) to (656.0, 573.01)
+FAIL  test_turns.gd: 7 wide up, driving (-1.0, 0.0) and turning (0.0, 1.0): its wheels roll 53.74, not 109.96
+FAIL  test_turns.gd: 7 wide up, driving (-1.0, 0.0) and turning (0.0, 1.0): every point of it is 34 from the middle on the ground, at most 94.212 off
+FAIL  test_turns.gd: 6 wide up, a half turn from driving (0.0, 1.0): from (528.0, 300.0) to (560.0, 300.0), not (528.0, 300.0) to (570.0, 300.0)
+FAIL  test_turns.gd: 6 wide up, a half turn from driving (0.0, 1.0): its wheels roll 50.27, not 65.97
+FAIL  test_turns.gd: 6 wide up, a half turn from driving (0.0, 1.0): every point of it is 16 from the middle on the ground, at most 10.000 off
+FAIL  test_turns.gd: 6 wide up, a half turn from driving (1.0, 0.0): from (300.0, 560.0) to (300.0, 528.0), not (300.0, 560.0) to (300.0, 512.0001)
+FAIL  test_turns.gd: 6 wide up, a half turn from driving (1.0, 0.0): its wheels roll 78.17, not 117.26
+FAIL  test_turns.gd: 6 wide up, a half turn from driving (1.0, 0.0): every point of it is 25 from the middle on the ground, at most 24.884 off
+FAIL  test_turns.gd: 7 wide up, a half turn from driving (0.0, -1.0): from (616.0, 300.0) to (568.0, 300.0), not (616.0, 300.0) to (552.0, 300.0)
+FAIL  test_turns.gd: 7 wide up, a half turn from driving (0.0, -1.0): its wheels roll 75.40, not 100.53
+FAIL  test_turns.gd: 7 wide up, a half turn from driving (0.0, -1.0): every point of it is 24 from the middle on the ground, at most 16.000 off
+FAIL  test_turns.gd: 7 wide up, a half turn from driving (-1.0, 0.0): from (300.0, 528.0) to (300.0, 560.0), not (300.0, 528.0) to (300.0, 576.0)
+FAIL  test_turns.gd: 7 wide up, a half turn from driving (-1.0, 0.0): its wheels roll 78.17, not 117.26
+FAIL  test_turns.gd: 7 wide up, a half turn from driving (-1.0, 0.0): every point of it is 25 from the middle on the ground, at most 24.884 off
+FAIL  test_turns.gd: a px wider than the tightest is taken, and lands on the lane: (669.4168, 640.0)
+FAIL  test_turns.gd: and a px tighter is refused, on streets 6 wide up
+FAIL  test_turns.gd: a px wider than the tightest is taken, and lands on the lane: (717.4168, 640.0)
+FAIL  test_turns.gd: and a px tighter is refused, on streets 7 wide up
+FAIL  test_turns.gd: the car reached its aim point and waited for the lane its half turn lands in rather than finding it empty
+FAIL  test_turns.gd: a car with less than a half turn's road at either end stands rather than reversing where it stands (222 reversals in six seconds)
+FAIL  test_turns.gd: it keeps the heading and the lane it had, so nothing slides it across the carriageway
+FAIL  test_turns.gd: and it does not drift across its own street (2.2px in a frame)
+FAIL  test_turns.gd: the planner knows why, rather than the car merely being stuck
+FAIL  test_turns.gd: the turn completed and the car took up the lane it had booked
+FAIL  test_turns.gd: a car with a turn planned still stops for somebody at the zebra
+FAIL  test_turns.gd: then takes its turn once the crossing is clear
+FAIL  test_walk_field.gd: day 7's stretch loads explicit context: ["context.size: must fit the street lattice", "context.trees: tile outside a street", "context.trees: tile outside a street", "context.trees: tile outside a street", "context.trees: tile outside
+993625 checks, 85 failures

@@ -1,0 +1,299 @@
+src/autoload/tuning.gd:199:const TILE_SIZE := 32
+src/autoload/tuning.gd:541:## — see `CityMap.wall_between()`. It has to stay **at most `TILE_SIZE`**, the
+src/autoload/tuning.gd:544:const WALL_SHIELD_DEPTH := float(TILE_SIZE)
+src/autoload/tuning.gd:552:const THIN_WALL_SHIELD_DEPTH := TILE_SIZE * 0.5
+src/autoload/tuning.gd:586:const BUMP_STEP_ASIDE := float(TILE_SIZE)
+src/resistance/cordon_tape.gd:33:var _length := Tuning.TILE_SIZE * 1.0
+src/resistance/happenings.gd:34:const NEIGHBOR_BESIDE_HER := 1.5 * Tuning.TILE_SIZE
+src/resistance/happenings.gd:53:const PARK_GROUND_AHEAD := 5.0 * Tuning.TILE_SIZE
+src/resistance/happenings.gd:567: return Tuning.TILE_SIZE * 0.5
+src/resistance/happenings.gd:571: return _map.size_in_tiles().y * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5
+src/resistance/happenings.gd:657:   roundi(walk / float(Tuning.TILE_SIZE)),
+src/player/hints/far_sidewalk.gd:13:const LANE := float(Tuning.TILE_SIZE)
+src/resistance/station_way.gd:94:   return _map.tile_to_world(tile) + Vector2(step) * (Tuning.TILE_SIZE * 0.5)
+src/resistance/resistance_director.gd:876:const DOOR_REACH := Tuning.TILE_SIZE * sqrt(0.5 * 0.5 + 1.5 * 1.5)
+src/resistance/resistance_director.gd:907: door = shell_at + Vector2.UP * Tuning.TILE_SIZE
+src/resistance/resistance_director.gd:1144: var span := ceili(farthest / Tuning.TILE_SIZE)
+src/resistance/resistance_director.gd:1166:   var ring := int((distance - band_edge) / Tuning.TILE_SIZE)
+src/resistance/resistance_director.gd:1207:const TASK_GUARD_FARTHEST_LEAST := 14.0 * Tuning.TILE_SIZE
+src/resistance/resistance_director.gd:1220: var ring := (ceilf(band_edge / Tuning.TILE_SIZE) + TASK_GUARD_RING_TILES) * Tuning.TILE_SIZE
+src/resistance/resistance_director.gd:1460:  var half := Tuning.TILE_SIZE * 0.5
+src/resistance/resistance_director.gd:1471: return clampf((at - near).dot(axis) - Tuning.TILE_SIZE * 0.5, 0.0, Tuning.TILE_SIZE)
+src/resistance/resistance_director.gd:1503: var highest := near.distance_to(far) - Tuning.TILE_SIZE * 0.5
+src/resistance/resistance_director.gd:1506: var step := Tuning.TILE_SIZE * 0.25
+src/resistance/resistance_director.gd:1894:const TASK_HALF_EXTENT := Vector2(3.0, 4.0) * Tuning.TILE_SIZE
+src/resistance/resistance_director.gd:2111:    lattice.across().period())).length() * Tuning.TILE_SIZE
+src/resistance/resistance_director.gd:2322: return map.power_station_door_position() + Vector2.UP * Tuning.TILE_SIZE
+src/resistance/resistance_director.gd:2549:## is floored at one tile (`Tuning.TILE_SIZE`, 32px) so a mast whose contact tile she already
+src/resistance/resistance_director.gd:2567:  var d := maxf(from.distance_to(_map.tile_to_world(tile)), float(Tuning.TILE_SIZE))
+src/resistance/resistance_director.gd:2675: return roundi(NEIGHBOR_WALK_HOME_SECONDS * _rows.neighbor_heading_home().speed() / Tuning.TILE_SIZE)
+src/resistance/resistance_director.gd:2740: var stride := float(WayConfirmation.STEP * Tuning.TILE_SIZE)
+src/player/hints/seen_things.gd:240:   and way.nearest_to(at).distance_to(frame.position()) > float(Tuning.TILE_SIZE)
+src/player/hints/seen_things.gd:310: var step := float(Tuning.TILE_SIZE) / float(BOX_SAMPLES_PER_TILE)
+src/player/hints/seen_things.gd:313:   var point := Vector2(box.position * Tuning.TILE_SIZE) + Vector2(float(x), float(y)) * step
+src/resistance/park_cordon.gd:117:const SEARCH_STEP := Tuning.TILE_SIZE * 0.5
+src/resistance/park_cordon.gd:132:const GAP_INSIDE := Tuning.TILE_SIZE * 0.75
+src/resistance/park_cordon.gd:138:const BESIDE := Tuning.TILE_SIZE * 1.5
+src/resistance/park_cordon.gd:141:const REAIM := Tuning.TILE_SIZE * 0.5
+src/resistance/park_cordon.gd:149:const EDGE_ROW_SLACK := Tuning.TILE_SIZE * 4.0
+src/resistance/park_cordon.gd:410:  var pieces := maxi(1, roundi(from.distance_to(to) / Tuning.TILE_SIZE))
+src/resistance/park_cordon.gd:423: var steps := maxi(1, ceili(stretch.length() / (Tuning.TILE_SIZE * 0.5)))
+src/resistance/park_cordon.gd:580: return (stretch.a + stretch.b) * 0.5 + Vector2(stretch.outward) * Tuning.TILE_SIZE
+src/resistance/park_cordon.gd:681: var kerb := door + Vector2(outward) * Tuning.TILE_SIZE
+src/resistance/park_cordon.gd:1374:  var steps := maxi(1, ceili(at.distance_to(point) / (Tuning.TILE_SIZE * 0.25)))
+src/resistance/park_cordon.gd:1454: post.set_out(CordonTape.Piece.POST, true, Tuning.TILE_SIZE * 1.0)
+src/player/hints/way_to_park_watcher.gd:97: return _doorstep != Vector2.INF and at.distance_to(_doorstep) > Tuning.TILE_SIZE
+src/interior/interior_tileset.gd:68: set.tile_size = Vector2i(Tuning.TILE_SIZE, Tuning.TILE_SIZE)
+src/player/hints/her_way.gd:16:const LOOK_PX := float(LOOK_TILES * Tuning.TILE_SIZE)
+src/player/hints/her_way.gd:144: return found.z < _length - 1.0 or Vector2(found.x, found.y).distance_to(point) <= Tuning.TILE_SIZE
+src/interior/interior_scene.gd:131:const TILE := float(Tuning.TILE_SIZE)
+src/telemetry/telemetry_observer.gd:85:const TRAIL_SAMPLE_DISTANCE := float(Tuning.TILE_SIZE)
+src/interior/interior_map_plan.gd:431:  local.append((point - Vector2(tile) - Vector2(0.5, 0.5)) * Tuning.TILE_SIZE)
+src/visuals/ground_layers.gd:48:const TILE_SIZE := Vector2i(32, 32)
+src/visuals/ground_layers.gd:151: if manifest.is_empty() or int(manifest.get("tile_size", 0)) != TILE_SIZE.x:
+src/visuals/ground_layers.gd:153:    % GroundRecipe.PATH + "recipe at %dpx tiles" % TILE_SIZE.x)
+src/visuals/ground_layers.gd:220:  for cell in picture.get_width() / TILE_SIZE.x:
+src/visuals/ground_layers.gd:350:   # given `picture.get_width() / TILE_SIZE.x` cells by `_upload_one_sheet()` — a kerb with
+src/visuals/ground_layers.gd:355:   elif plain.get_size() != TILE_SIZE:
+src/visuals/ground_layers.gd:357:      % [source.resource_name, plain.get_size(), TILE_SIZE])
+src/visuals/ground_layers.gd:366:  twin_source.texture_region_size = TILE_SIZE
+src/visuals/ground_layers.gd:391: var atlas := Image.create(TILE_SIZE.x * DAMAGE_VARIANTS, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
+src/visuals/ground_layers.gd:401:  atlas.blit_rect(composed, Rect2i(Vector2i.ZERO, TILE_SIZE), Vector2i(variant * TILE_SIZE.x, 0))
+src/visuals/ground_layers.gd:422: var atlas := Image.create(TILE_SIZE.x * GRASS_VARIANTS, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
+src/visuals/ground_layers.gd:425:  atlas.blit_rect(tile, Rect2i(Vector2i.ZERO, TILE_SIZE), Vector2i(variant * TILE_SIZE.x, 0))
+src/visuals/ground_layers.gd:439:  var max_at := TILE_SIZE - visible.size
+src/visuals/ground_layers.gd:486: return image if image != null and image.get_size() == TILE_SIZE else null
+src/events/model/event_scheduler.gd:295:## the two lane centres sit `TILE_SIZE * 0.5` either side of that middle — so the ground a
+src/events/model/event_scheduler.gd:324: return reach + Tuning.TILE_SIZE * 0.5
+src/events/model/event_scheduler.gd:495:## `(StreetLattice.sidewalk_px() - TILE_SIZE * 0.5) - 22 = 26px` to the frontage, narrower than the
+src/events/model/event_scheduler.gd:521:   return Tuning.TILE_SIZE * 0.5
+src/events/model/event_scheduler.gd:523:   return band - Tuning.TILE_SIZE * 0.5
+src/events/model/event_scheduler.gd:557: var reach := ceili(radius / float(Tuning.TILE_SIZE))
+src/ground_shape.gd:139: var tile := float(Tuning.TILE_SIZE)
+src/city/street_section.gd:53: return float(_width * Tuning.TILE_SIZE)
+src/city/street_section.gd:61: return float(_road * Tuning.TILE_SIZE)
+src/city/street_section.gd:114: return float(_period * Tuning.TILE_SIZE)
+src/city/street_section.gd:126: return float(index * _period * Tuning.TILE_SIZE)
+src/city/street_section.gd:134: return float((index * _period + _width) * Tuning.TILE_SIZE)
+src/city/street_section.gd:157: return floori(place / float(_period * Tuning.TILE_SIZE))
+src/dev/scene_recipe_runtime.gd:1677:const PICTURE_REACH := float(Tuning.TILE_SIZE)
+src/dev/scene_recipe_runtime.gd:1691:   if was.distance_to(at) > 2.0 * Tuning.TILE_SIZE \
+src/dev/dev_rig.gd:168:    door + Vector2.RIGHT * CityMap.POWER_STATION_DOOR_TILES * Tuning.TILE_SIZE)
+src/dev/dev_rig.gd:260:  return _nearest_walkable(map, hut.placed_at() - hut.faces() * Tuning.TILE_SIZE * 4.0)
+src/dev/dev_rig.gd:326:   var clearance := reach + Tuning.TILE_SIZE
+src/dev/dev_rig.gd:337:   var back := at - plan.faces() * (hold + Tuning.TILE_SIZE)
+src/dev/dev_rig.gd:358:    and other.placed_at().distance_to(plan.placed_at()) <= Tuning.TILE_SIZE * 3.0:
+src/city/shade_area.gd:12:const TILE := float(Tuning.TILE_SIZE)
+src/ui/danger_edge.gd:266: var label := Texts.DISTANCE_METRES % roundi(distance / Tuning.TILE_SIZE * 1.5)
+src/dev/route_rig.gd:95:## comfortably inside half `Tuning.TILE_SIZE` (16px) even measured from the tile's own centre, so a
+src/dev/route_rig.gd:123:const _TELEPORT_DISTANCE := Tuning.TILE_SIZE * 1.0
+src/dev/route_rig.gd:551:const _RETARGET_DISTANCE := Tuning.TILE_SIZE * 1.0
+src/dev/route_rig.gd:677:## past `Tuning.TILE_SIZE` (32px), so sliding a few px along whatever she is wedged against is
+src/city/sea_wall_splash.gd:20:const REACH := Tuning.TILE_SIZE / 8.0
+src/city/sea_wall_splash.gd:45: var foot := float(tile.y + 1) * Tuning.TILE_SIZE
+src/city/sea_wall_splash.gd:46: return Rect2(Vector2(float(tile.x) * Tuning.TILE_SIZE, foot - REACH),
+src/city/sea_wall_splash.gd:47:   Vector2(Tuning.TILE_SIZE, REACH))
+src/city/sea_wall_splash.gd:61: splash.set_shader_parameter("cell_size", float(Tuning.TILE_SIZE))
+src/dev/scene_recipe_draft.gd:106:     "height": roundi(building.height() / Tuning.TILE_SIZE),
+src/dev/building_walker.gd:30:const _JUMP_DISTANCE := Tuning.TILE_SIZE * 2.0
+src/dev/building_walker.gd:146: if here.distance_to(point) < Tuning.TILE_SIZE \
+src/city/scenery_ground.gd:7:const CHUNK_PX := CHUNK_TILES * Tuning.TILE_SIZE
+src/routes/park_closure.gd:103: var tile := float(Tuning.TILE_SIZE)
+src/routes/park_closure.gd:170: var world := Rect2(Vector2(rect.position) * Tuning.TILE_SIZE,
+src/routes/park_closure.gd:171:   Vector2(rect.size) * Tuning.TILE_SIZE)
+src/events/simulation/walk_siting.gd:115: _path_half_width = float(map.lattice().widest_street() - 1) * Tuning.TILE_SIZE
+src/events/simulation/walk_siting.gd:352: var reach := ceili(_path_half_width / Tuning.TILE_SIZE)
+src/events/simulation/walk_siting.gd:397:   Stroller.CAMERA_LOOK_AHEAD * Stroller.OBLIQUE_Y) + Vector2.ONE * Tuning.TILE_SIZE
+src/events/simulation/events_ahead.gd:501: var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
+src/events/simulation/events_ahead.gd:545: var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
+src/city/city_edge.gd:158: var depth := TUNNEL_DEPTH_TILES * float(Tuning.TILE_SIZE)
+src/city/city_edge.gd:180: var tile := float(Tuning.TILE_SIZE)
+src/city/city_edge.gd:182: var portal_rows := AtlasTable.baked().native_size(TUNNEL).y / Tuning.TILE_SIZE
+src/ui/home_arrow.gd:131: return player.global_position.distance_to(target) / Tuning.TILE_SIZE * 1.5
+src/events/data/event_def.gd:989:## chosen against the **32px** spacing between the two lanes of a sidewalk (`Tuning.TILE_SIZE`):
+src/events/data/event_def.gd:2084: return float(_lattice.narrowest_street() * Tuning.TILE_SIZE) - _lattice.sidewalk_px() - Tuning.TILE_SIZE * 0.5
+src/dev/route_rig_planner.gd:52:## `Tuning.TILE_SIZE`, 32px) that switching to the next waypoint never visibly overshoots the line
+src/dev/route_rig_planner.gd:60:## `Tuning.TILE_SIZE`, fine enough that a cut cannot skip clean over a one-tile obstruction.
+src/dev/route_rig_planner.gd:483:  var radius_tiles := ceili(reach / Tuning.TILE_SIZE) + 1
+src/dev/route_rig_planner.gd:497: var half := Tuning.TILE_SIZE / 2.0
+src/dev/route_rig_planner.gd:515:const _CAUGHT_CLEARANCE := Tuning.PLAYER_BODY_RADIUS + Tuning.TILE_SIZE * 0.5
+src/dev/route_rig_planner.gd:741:  var span := ceili(reach / Tuning.TILE_SIZE) + 1
+src/dev/route_rig_planner.gd:768: var span := ceili(reach / Tuning.TILE_SIZE) + 1
+src/dev/route_rig_planner.gd:778:   if axis != Vector2.ZERO and absf(offset.cross(axis)) <= Tuning.TILE_SIZE * 0.5 + 0.01:
+src/dev/route_rig_planner.gd:816:  var span := ceili((shape.reach() + margin) / Tuning.TILE_SIZE) + 1
+src/dev/route_rig_planner.gd:829: var span := ceili(margin / Tuning.TILE_SIZE) + 1
+src/dev/route_rig_planner.gd:1176: var pieces := _body_pieces_near(centre, Tuning.TILE_SIZE * 3.0)
+src/events/simulation/way_on.gd:35:const TURN_RADIUS := Tuning.TILE_SIZE * 0.5
+src/events/simulation/way_on.gd:42:const ASKED_EVERY := Tuning.TILE_SIZE * 0.5
+src/events/simulation/way_on.gd:47:const SWERVE := float(Tuning.TILE_SIZE)
+src/events/simulation/way_on.gd:386:  var aside := Vector2(-way.y, way.x) * swerve.z * float(Tuning.TILE_SIZE)
+src/events/simulation/way_on.gd:408: var tile := float(Tuning.TILE_SIZE)
+src/events/simulation/way_on.gd:444:  t += float(Tuning.TILE_SIZE) * 0.5
+src/events/simulation/way_on.gd:507:   at + Vector2(way) * float(tiles * Tuning.TILE_SIZE)]), mover)
+src/events/simulation/way_on.gd:508: if leg.size() < 2 or leg[0].distance_to(leg[1]) < float(LEAST_TILES * Tuning.TILE_SIZE):
+src/city/roof_silhouettes.gd:18:const TILE := float(Tuning.TILE_SIZE)
+src/events/model/day_units.gd:63:  var bounds := Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE,
+src/events/model/day_units.gd:64:    Vector2(tiles.size) * Tuning.TILE_SIZE)
+src/events/simulation/event_streaming.gd:221:  if plan.row_id() != id or plan.placed_at().distance_to(at) >= Tuning.TILE_SIZE:
+src/city/building.gd:41:const TILE := float(Tuning.TILE_SIZE)
+src/city/street_lattice.gd:93: return float(_sidewalk * Tuning.TILE_SIZE)
+src/city/street_lattice.gd:98: return float((_sidewalk - 1) * Tuning.TILE_SIZE)
+src/city/street_lattice.gd:109: return float(_widest * Tuning.TILE_SIZE)
+src/city/street_lattice.gd:117: return float(maxi(_up_period, _across_period) * Tuning.TILE_SIZE)
+src/city/street_lattice.gd:251: var offsets := offsets_at(Vector2i(floori(at.x / Tuning.TILE_SIZE), floori(at.y / Tuning.TILE_SIZE)))
+src/city/street_lattice.gd:260: var into := float(offset) + fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE)
+src/city/street_lattice.gd:264: return at + (Vector2.RIGHT if vertical else Vector2.DOWN) * (line - into) * Tuning.TILE_SIZE
+src/day/opening_shot.gd:102: var line: Array[Vector2] = [park.get_center() * Tuning.TILE_SIZE]
+src/day/opening_shot.gd:104:  line.append(lattice.box_middle(junctions[i]) * Tuning.TILE_SIZE)
+src/routes/region_planner.gd:629:## across — double an alley's own `ALLEY_WIDTH_TILES` × `Tuning.TILE_SIZE` (64px) — so the barrier
+src/routes/region_planner.gd:711:   Tuning.TILE_SIZE)
+src/routes/region_planner.gd:715:## `Tuning.TILE_SIZE`, which comes out at three across the street's own width (sidewalk,
+src/city/city.gd:746: var tile := float(Tuning.TILE_SIZE)
+src/city/city.gd:1121: return mini(tiles, cap) * float(Tuning.TILE_SIZE)
+src/city/city.gd:1144: return mini(tiles, cap) * float(Tuning.TILE_SIZE)
+src/city/city.gd:1735: var depth := _map.outside_depth() * float(Tuning.TILE_SIZE)
+src/city/city.gd:1815:   float(listed.height) * Tuning.TILE_SIZE)
+src/city/city_fronts.gd:87: return building.position + Vector2(x, -Tuning.TILE_SIZE * 0.5)
+src/dev/debug_layers.gd:385: var size := float(Tuning.TILE_SIZE)
+src/routes/tutorial_route.gd:395: var half := Vector2(band.size.x * 0.5 - Tuning.TILE_SIZE * 0.5, 0.0) if street.horizontal \
+src/routes/tutorial_route.gd:396:   else Vector2(0.0, band.size.y * 0.5 - Tuning.TILE_SIZE * 0.5)
+src/routes/tutorial_route.gd:417: var past := way[0] + way[1].direction_to(way[0]) * (Tuning.TILE_SIZE * float(CORNER_DEPTH_TILES))
+src/crowd/crowd.gd:638:    for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
+src/crowd/crowd.gd:645:     var distance := (tile + 0.5) * Tuning.TILE_SIZE
+src/events/model/body_stance.gd:207: var into := float(offset) + fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE)
+src/events/model/body_stance.gd:208: return at + across * (band_offset - into) * Tuning.TILE_SIZE
+src/crowd/car_turn.gd:242: return float(street.start_of(band) + offset) * float(Tuning.TILE_SIZE)
+src/events/simulation/event_spawner.gd:429: return room - Tuning.TILE_SIZE * 0.5
+src/city/traffic_light.gd:115: var inset := float(Tuning.TILE_SIZE) * 0.5
+src/city/traffic_light.gd:119: return lattice.box_middle(at_junction) * float(Tuning.TILE_SIZE) - heading * (half + inset) + right * curb
+src/events/model/mark_reach.gd:34: return float(lattice.block() * Tuning.TILE_SIZE) * 0.5
+src/events/simulation/set_off_watch.gd:78:   and _was.distance_to(here) <= Tuning.TILE_SIZE
+src/city/scenery_water.gd:36: var extent := Vector2(Tuning.TILE_SIZE, Tuning.TILE_SIZE)
+src/day/day_controller.gd:21:const FINALE_EXIT_DEPTH := Tuning.TILE_SIZE * 0.5
+src/city/quay_rail.gd:68:   Vector2(_length, Tuning.TILE_SIZE))
+src/routes/seal_planner.gd:503: var steps_in := maxi(ceili(field_reach / float(Tuning.TILE_SIZE) - 0.5),
+src/routes/seal_planner.gd:504:   ceili(_reach_of(rows, candidate) / float(Tuning.TILE_SIZE) - 0.5))
+src/routes/seal_planner.gd:578: var first := maxi(0, ceili(reach / float(Tuning.TILE_SIZE) - 0.5))
+src/routes/seal_planner.gd:842:  var tiles := int(ceil(reach / Tuning.TILE_SIZE))
+src/routes/seal_planner.gd:1066:## is overridden to a point of `Tuning.TILE_SIZE` (32px) for the same reason — the catalogue row's
+src/routes/seal_planner.gd:1085: # A solid body of a point of `Tuning.TILE_SIZE` is what a body this narrow actually is here,
+src/routes/seal_planner.gd:1087: sealed.body(candidate.body().reshaped(GroundShape.point(Tuning.TILE_SIZE)))
+src/routes/seal_planner.gd:1383:## `Tuning.TILE_SIZE` / 2 (32px). A seal's mouth row is never wider (`_widest_that_fits_a_mouth()`)
+src/routes/seal_planner.gd:1385:const ALLEY_MOUTH_BODY_REACH := Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE / 2.0
+src/routes/seal_planner.gd:1457: var mouth := float(Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE)
+src/crowd/crowd_field.gd:34:  radius = maxf(_stretch_box.size.x, _stretch_box.size.y) * 0.5 + Tuning.TILE_SIZE
+src/events/data/event_catalogue.gd:816: # width (`ALLEY_WIDTH_TILES · Tuning.TILE_SIZE`), so `_has_expired()` never cuts the dash short.
+src/events/data/event_catalogue.gd:1689:## *under* the 32px spacing between the two lanes of a two-tile sidewalk (`Tuning.TILE_SIZE`, a lane
+src/events/data/event_catalogue.gd:1873:## sidewalk (`Tuning.TILE_SIZE`), and 33px, just past it, was still too small. 48px reaches from
+src/events/data/event_catalogue.gd:2074:## placement`); pinned to the frontage lane's tile centre, `TILE_SIZE * 0.5` from the wall, it
+src/routes/route_cells.gd:94: return (Vector2(rect.position) + Vector2(rect.size) * 0.5) * Tuning.TILE_SIZE
+src/day/escape_walk_in.gd:38: var half_row := Tuning.TILE_SIZE * 0.5
+src/day/escape_walk_in.gd:41:    -(half_row + CityEdge.TUNNEL_DEPTH_TILES * float(Tuning.TILE_SIZE)))
+src/events/simulation/pending_warning.gd:159: var along := direction * Tuning.TILE_SIZE
+src/events/simulation/pending_warning.gd:160: var across := Vector2(-direction.y, direction.x) * Tuning.TILE_SIZE
+src/events/simulation/pending_warning.gd:179:  to: Vector2, in_view: VisibleView = null, step := Tuning.TILE_SIZE * 0.5) -> Vector2:
+src/events/simulation/pending_warning.gd:213:  var bounds := Rect2(Vector2.ZERO, map.world_size()).grow(-Tuning.TILE_SIZE * 0.5)
+src/events/simulation/pending_warning.gd:214:  while not bounds.has_point(behind) and behind.distance_to(place) > Tuning.TILE_SIZE:
+src/events/simulation/pending_warning.gd:215:   behind += direction * Tuning.TILE_SIZE
+src/events/simulation/pending_warning.gd:234: var step := direction * (Tuning.TILE_SIZE * 0.5)
+src/events/simulation/pending_warning.gd:260: var up := maxf(float(Tuning.TILE_SIZE), (stop - her).dot(travel))
+src/events/simulation/pending_warning.gd:270:const ROUTE_STEP := Tuning.TILE_SIZE * 0.25
+src/events/simulation/pending_warning.gd:307: return Vector2(Tuning.TILE_SIZE * 0.5, tiles * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5)
+src/city/building_shadows.gd:31:const TILE := float(Tuning.TILE_SIZE)
+src/crowd/walker_strategy.gd:100:## one footway are `Tuning.TILE_SIZE + 2 * CrowdLanes.SIDEWALK_LANE_SPREAD` (48px) apart and a walker
+src/crowd/walker_strategy.gd:284:   floori(along / float(Tuning.TILE_SIZE)))
+src/crowd/walker_strategy.gd:297:   floori(_lane.position_along() / float(Tuning.TILE_SIZE))))
+src/crowd/walker_strategy.gd:703: if room < float(Tuning.TILE_SIZE) * 0.5 and room_other > room:
+src/crowd/walker_strategy.gd:721:   floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
+src/crowd/walker_strategy.gd:729: var slack := float(Tuning.TILE_SIZE) * 0.5
+src/crowd/walker_strategy.gd:757: var tile := floori(along / Tuning.TILE_SIZE)
+src/crowd/walker_strategy.gd:1061: var along_tile := floori(along / float(Tuning.TILE_SIZE))
+src/crowd/walker_strategy.gd:1113: var offset := crossing.offset_at(floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
+src/events/simulation/event_director.gd:1308: if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+src/events/simulation/event_director.gd:1329: var reach := Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
+src/events/simulation/event_director.gd:1616: var nearest := maxf(def.nearest_crouch() if def else 0.0, Tuning.TILE_SIZE * 0.5)
+src/events/simulation/event_director.gd:1624: if start < nearest or start + finish < Tuning.TILE_SIZE:
+src/events/simulation/event_director.gd:1670: if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+src/events/simulation/event_director.gd:1706: var span := int(ceil(reach / Tuning.TILE_SIZE))
+src/events/simulation/event_director.gd:2003:   shift += Tuning.TILE_SIZE * 0.5
+src/events/simulation/event_director.gd:2084: if (short - place).dot(going) < Tuning.TILE_SIZE:
+src/events/simulation/event_director.gd:2085:  from = short - going * Tuning.TILE_SIZE
+src/events/simulation/event_director.gd:2119:  var laid := PackedVector2Array([place - going * float(back * Tuning.TILE_SIZE)])
+src/city/city_decals.gd:74:  var key := SceneryGround.key_for(Vector2i((entry.position / Tuning.TILE_SIZE).floor()))
+src/city/city_decals.gd:91:  if not retained.intersects(SceneryGround.bounds(key).grow(Tuning.TILE_SIZE)):
+src/city/city_decals.gd:98:    SceneryGround.bounds(key).grow(Tuning.TILE_SIZE)):
+src/city/city_decals.gd:101:   enqueue.call(SceneryGround.bounds(key).grow(Tuning.TILE_SIZE), _prepare_chunk.bind(key))
+src/events/simulation/views/spread_look.gd:297: return maxi(1, ceili(run[0].distance_to(run[1]) / Tuning.TILE_SIZE))
+src/city/south_water_tile.gd:64: var corner := cell * Tuning.TILE_SIZE
+src/city/south_water_tile.gd:66:   Vector2(Tuning.TILE_SIZE, Tuning.TILE_SIZE))
+src/crowd/lane_mover.gd:43: return float(_tiles_looked_ahead(lattice) * Tuning.TILE_SIZE)
+src/crowd/lane_mover.gd:634: _lane = _street_now.offset_at(floori(_cross() / Tuning.TILE_SIZE))
+src/crowd/lane_mover.gd:635: var offsets := _strategy.lane_offsets_at(floori(_along() / Tuning.TILE_SIZE))
+src/crowd/lane_mover.gd:824:const ENTRY_PICTURE_ROOM := 2.0 * Tuning.TILE_SIZE
+src/crowd/lane_mover.gd:963: var low := float(band * Tuning.TILE_SIZE)
+src/crowd/lane_mover.gd:966:   low + float(Tuning.TILE_SIZE) - 1.0)
+src/crowd/lane_mover.gd:1026: var tile_along := floori((along - half) / float(Tuning.TILE_SIZE))
+src/crowd/lane_mover.gd:1028:  tile_along = floori((along + half) / float(Tuning.TILE_SIZE))
+src/crowd/lane_mover.gd:1146:   var low := float(band * Tuning.TILE_SIZE)
+src/crowd/lane_mover.gd:1147:   return low if _direction > 0.0 else low + float(Tuning.TILE_SIZE) - 1.0
+src/crowd/lane_mover.gd:1588: ahead += (Vector2.DOWN if _vertical else Vector2.RIGHT) * signf(_direction) * Tuning.TILE_SIZE * 0.5
+src/crowd/lane_mover.gd:1604:  var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
+src/crowd/lane_mover.gd:1620:  _set_along((along_tile + 0.5) * Tuning.TILE_SIZE)
+src/crowd/walker_door_hold.gd:75: if _lattice.streets(vertical).offset_at(floori(across / float(Tuning.TILE_SIZE))) < 0:
+src/crowd/lane_strategy.gd:279: var room := float(Tuning.TILE_SIZE)
+src/events/model/dawn_phases/dawn_spoilers.gd:303: reach = maxf(reach / float(pool.size()), float(Tuning.TILE_SIZE))
+src/world/spawn_siting.gd:374: var reach := ceili(furthest / Tuning.TILE_SIZE) + 1
+src/events/model/dawn_phases/dawn_masts.gd:87:   if site.foot().distance_to(foot) < Tuning.TILE_SIZE:
+src/events/model/dawn_phases/dawn_masts.gd:131:    and (scar["position"] as Vector2).distance_to(foot) < Tuning.TILE_SIZE:
+src/events/model/way_confirmation.gd:48: return UnitDraw.draw_ahead(lattice) - STEP * Tuning.TILE_SIZE / 2.0
+src/crowd/car_strategy.gd:714: var needed := ceili((CarTurn.about_face_reach() + nose) / float(Tuning.TILE_SIZE))
+src/crowd/car_strategy.gd:935: var needed := ceili((CarTurn.about_face_reach() + nose) / float(Tuning.TILE_SIZE))
+src/crowd/car_strategy.gd:984: var here := floori(along / float(Tuning.TILE_SIZE))
+src/crowd/car_strategy.gd:986: var edge := float(tile * Tuning.TILE_SIZE)
+src/crowd/car_strategy.gd:988:  edge += float(Tuning.TILE_SIZE)
+src/crowd/car_strategy.gd:1016:const TURN_ROOM_MARGIN := float(Tuning.TILE_SIZE) - 2.0 * Tuning.CAR_STRIKE_HALF_WIDTH
+src/crowd/car_strategy.gd:1043: var north_room := float(Tuning.TILE_SIZE)
+src/crowd/car_strategy.gd:1053:const TUNNEL_ROOM := float(CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE) \
+src/crowd/car_strategy.gd:1072: return BRIDGE_RUN if south else _map.outside_depth() * float(Tuning.TILE_SIZE) \
+src/crowd/car_strategy.gd:1290:   floori(_lane.position_across() / float(Tuning.TILE_SIZE))):
+src/city/building_facade.gd:15:const TILE := float(Tuning.TILE_SIZE)
+src/city/city_map.gd:932: var reach := ceili(radius / float(Tuning.TILE_SIZE))
+src/city/city_map.gd:1273: var tile := float(Tuning.TILE_SIZE)
+src/city/city_map.gd:1462: return at - Vector2(inward) * (tiles_to_the_road * Tuning.TILE_SIZE)
+src/city/city_map.gd:1585: return Vector2(_size) * Tuning.TILE_SIZE
+src/city/city_map.gd:1625: return Vector2(notch.get_center().x, notch.position.y + Tuning.TILE_SIZE * 0.5)
+src/events/model/walk_ground.gd:137: _columns = ceili(float(map.size_in_tiles().x * Tuning.TILE_SIZE) / STEP) + 1
+src/events/model/walk_ground.gd:138: _rows = ceili(float(map.size_in_tiles().y * Tuning.TILE_SIZE) / STEP) + 1
+src/world/navigator.gd:30:const REACH_LIMIT := Tuning.TILE_SIZE * 0.5 - 1.0
+src/world/navigator.gd:196:## so no tile more than `longest / TILE_SIZE + 3` steps from `from` is gone on from (the last step
+src/world/navigator.gd:200: return _path_to(from, to, mover, avoid, 0.0, floori(longest / Tuning.TILE_SIZE) + 3)
+src/world/navigator.gd:251: var far := beyond + Tuning.TILE_SIZE
+src/world/navigator.gd:301:const REACH_STEP := Tuning.TILE_SIZE / 8.0
+src/crowd/car_free_start.gd:51: return CarFreeStart.new(ground, past, float(lattice.block() * Tuning.TILE_SIZE),
+src/crowd/car_free_start.gd:55: return Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE, Vector2(tiles.size) * Tuning.TILE_SIZE)
+src/crowd/crowd_lanes.gd:26:## lane centre, so the line with no contact on it is `TILE_SIZE - 2 * BUMP_RADIUS` wide — at tile
+src/crowd/crowd_lanes.gd:87: return (street.start_of(index) + offset + 0.5) * Tuning.TILE_SIZE
+src/crowd/crowd_lanes.gd:105: return street.street_at(floori(world_coordinate / Tuning.TILE_SIZE))
+src/city/street_trees.gd:223:  var low := ((tree.position - Vector2.ONE * radius) / float(Tuning.TILE_SIZE)).floor()
+src/city/street_trees.gd:224:  var high := ((tree.position + Vector2.ONE * radius) / float(Tuning.TILE_SIZE)).floor()
+src/city/street_trees.gd:297: var tiles_needed := _pit_spacing(lattice, horizontal) / float(Tuning.TILE_SIZE)
+src/city/street_trees.gd:357:   var along_world := (along_tile + 0.5) * float(Tuning.TILE_SIZE)
+src/events/model/dawn_phases/ruled_roadblock_ground.gd:140: var reach := plan.blocking_radius() + Tuning.TILE_SIZE * 1.5
+src/events/model/dawn_phases/ruled_roadblock_ground.gd:143: var span := ceili(reach / Tuning.TILE_SIZE)
+src/world/give_way.gd:29: var along_tile := floori(along / float(Tuning.TILE_SIZE))
+src/world/give_way.gd:92: var tile := float(Tuning.TILE_SIZE)
+src/world/give_way.gd:128: var tile := float(Tuning.TILE_SIZE)
+src/city/roof_shadows.gd:21:const TILE := float(Tuning.TILE_SIZE)
+src/world/walk_field.gd:101:  var within: float = float(target["reach"]) + Tuning.TILE_SIZE
+src/world/walk_field.gd:106:   var steps := maxi(1, ceili(from.distance_to(beat[i]) / Tuning.TILE_SIZE))
+src/world/walk_field.gd:116: var r := ceili(within / Tuning.TILE_SIZE)
+src/world/world_map.gd:90:## The tile a world point is on: tiles are `Tuning.TILE_SIZE` square from the world origin in both
+src/world/world_map.gd:93: return Vector2i(floori(world_position.x / Tuning.TILE_SIZE),
+src/world/world_map.gd:94:   floori(world_position.y / Tuning.TILE_SIZE))
+src/world/world_map.gd:98: return (Vector2(tile) + Vector2(0.5, 0.5)) * Tuning.TILE_SIZE
+src/world/world_map.gd:108: return Rect2(Vector2(rect.position) * Tuning.TILE_SIZE,
+src/world/world_map.gd:109:   Vector2(rect.size) * Tuning.TILE_SIZE)
+src/world/world_map.gd:243: var tile_size := float(Tuning.TILE_SIZE)
+src/world/world_map.gd:319:## `Tuning.TILE_SIZE`. A segment exactly the depth from open ground at its deepest is blocked.
+src/world/world_map.gd:324: var tile_size := float(Tuning.TILE_SIZE)
+src/world/world_map.gd:371: var tile_size := float(Tuning.TILE_SIZE)
