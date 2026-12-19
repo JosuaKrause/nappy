@@ -735,7 +735,7 @@ func _find_the_end_cell() -> Rect2i:
 	if edge == null or _junctions.is_empty():
 		return Rect2i()
 	for cell in edge.end_cells_at(_junctions[_junctions.size() - 1]):
-		var rect := CalmEdge.rect_of(cell)
+		var rect := _map.route_cells().rect_of(cell)
 		if _park_street == null or _park_street.tile_rect().encloses(rect):
 			return rect
 	return Rect2i()

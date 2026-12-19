@@ -113,6 +113,8 @@ var _zone_anchor := {}
 var _network: StreetNetwork
 ## The layout of its streets and blocks, as it was handed (`lattice()`).
 var _lattice: StreetLattice
+## The cells the route search walks on, the lattice's bands (`route_cells()`).
+var _route_cells: RouteCells
 ## Segment keys this city does not have at all: the streets a four-block calm zone was painted
 ## straight over. Fixed for the run, unlike `_closed_tiles`, and a fact about the **lattice**
 ## rather than about a day — the tiles are park, and the player walks on them quite happily.
@@ -479,6 +481,11 @@ func lattice() -> StreetLattice:
 ## The street lattice as a graph (`_network`).
 func street_network() -> StreetNetwork:
 	return _network
+
+## The cells the route search walks on (`RouteCells`): which cell a tile is in, and a cell as tiles.
+## The one every reader of a route's cells asks, whether it holds the day's tree, its grid or neither.
+func route_cells() -> RouteCells:
+	return _route_cells
 
 ## The corridor index of the main road, `-1` before generation (`_main_road`).
 func main_road_corridor() -> int:
@@ -1001,6 +1008,7 @@ func is_driveable_at(vertical: bool, tile: Vector2i) -> bool:
 func _init(street_lattice: StreetLattice, map_size: Vector2i = street_lattice.map_tiles()) -> void:
 	_lattice = street_lattice
 	_network = StreetNetwork.new(street_lattice)
+	_route_cells = RouteCells.new(street_lattice, map_size)
 	_size = map_size
 	_tiles = PackedByteArray()
 	_tiles.resize(_size.x * _size.y)

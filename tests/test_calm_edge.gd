@@ -42,7 +42,7 @@ func _test_the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides(t: Test
 	var in_a_box := false
 	var off_the_sidewalk := false
 	for tile in _touching_tiles(map, edge):
-		cells[tile / ReachabilityGrid.CELL] = true
+		cells[map.route_cells().cell_of(tile)] = true
 		in_a_box = in_a_box or Lattices.game().junction_at(tile) != Vector2i(-1, -1)
 		off_the_sidewalk = off_the_sidewalk or map.tile_at(tile) != GameEnums.TileType.SIDEWALK
 	t.check(cells.size() == 16, "the park's edge is sixteen cells (%d)" % cells.size())
@@ -69,7 +69,7 @@ func _test_an_end_cell_is_beside_a_corner_box_on_each_of_its_two_streets(t: Test
 		t.check(cells.size() == 2, "the corner %s has two end cells (%d)" % [corner, cells.size()])
 		var box := Lattices.game().box_rect(corner)
 		for cell in cells:
-			var rect := CalmEdge.rect_of(cell)
+			var rect := map.route_cells().rect_of(cell)
 			t.check(not rect.intersects(box) and rect.grow(1).intersects(box),
 					"the end cell %s at %s lies beside its box, outside it" % [rect, corner])
 			t.check(edge.touches(rect.position), "and touches the park")

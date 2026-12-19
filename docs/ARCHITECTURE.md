@@ -178,7 +178,9 @@ src/
   routes/
 	street_network.gd     the lattice as a graph: junctions, streets, distinct-route counts;
 	                      an instance per city map, read through the map it is handed
-	reachability_grid.gd  the tile graph contracted into two-tile cells; is there a walkable path
+	route_cells.gd        the cells a route is searched in, the bands of the street lattice: which cell a
+	                      tile is in, and a cell as tiles; the map makes them and hands them out
+	reachability_grid.gd  the tile graph contracted into those cells; is there a walkable path
 	reachability_flood.gd one flood of that grid taken a few keys at a time, so a flood owed to a
 	                      question is made ahead of it in a frame's spare time
 	road_closure.gd       one street shut for one day, and what shut it

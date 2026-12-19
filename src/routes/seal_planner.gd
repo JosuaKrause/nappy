@@ -602,10 +602,12 @@ static func _mouth_along_tile(segment: StreetNetwork.Segment, at_a: bool, reach:
 ## is what `plan_day` uses to check a position a seal has been stepped to in order to clear a street
 ## tree (`FinalePlanner.Plan.walks_the_street()`). `-1` is the midpoint, the same convention
 ## `_cross_section_tiles` already keeps.
-static func runs_through(segment: StreetNetwork.Segment, open_cells: Dictionary,
+##
+## `open_cells` are the chain's, as cells of `cells` (`CityMap.route_cells()`).
+static func runs_through(segment: StreetNetwork.Segment, cells: RouteCells, open_cells: Dictionary,
 		along: int = -1) -> bool:
 	for tile in _cross_section_tiles(segment, along):
-		if open_cells.has(tile / ReachabilityGrid.CELL):
+		if open_cells.has(cells.cell_of(tile)):
 			return true
 	return false
 

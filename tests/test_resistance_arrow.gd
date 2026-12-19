@@ -266,8 +266,7 @@ func _test_the_arrow_leaves_a_freed_instance_at_once(t: TestRunner) -> void:
 	_free_the_least()
 
 ## The cell centres of the day's longest route, from the doorstep end out: the walk she takes, as
-## `tests/test_route_bag.gd` walks it. A route names `ReachabilityGrid` cells, two tiles square, so
-## a cell's centre is half a tile past its first tile's centre on both axes.
+## `tests/test_route_bag.gd` walks it.
 func _longest_route_points() -> Array[Vector2]:
 	var longest: Array = []
 	for branch in _city.streets().route_tree().branches():
@@ -276,8 +275,7 @@ func _longest_route_points() -> Array[Vector2]:
 				longest = route
 	var points: Array[Vector2] = []
 	for i in range(longest.size() - 1, -1, -1):
-		points.append(_city.map().tile_to_world(longest[i] * ReachabilityGrid.CELL)
-				+ Vector2.ONE * (Tuning.TILE_SIZE * 0.5))
+		points.append(_city.map().route_cells().middle_of(longest[i]))
 	return points
 
 ## How many seconds the last `_walk_until_the_route_mast()` walked before the mast was put down.

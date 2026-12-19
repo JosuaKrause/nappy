@@ -128,7 +128,7 @@ func run(t: TestRunner) -> void:
 					unsealed_by_day[day] = int(unsealed_by_day.get(day, 0)) + 1
 			var cells := {}
 			for tile: Vector2i in touched:
-				cells[tile / ReachabilityGrid.CELL] = true
+				cells[map.route_cells().cell_of(tile)] = true
 			cells_by_day[day] = int(cells_by_day.get(day, 0)) + cells.size()
 	var walk_total := 0
 	var ends_total := 0

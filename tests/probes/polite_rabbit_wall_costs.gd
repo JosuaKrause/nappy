@@ -110,12 +110,10 @@ func _waypoints(map: CityMap, route: Array) -> PackedVector2Array:
 		var cell: Vector2i = route[i]
 		var sum := Vector2.ZERO
 		var count := 0
-		for dy in ReachabilityGrid.CELL:
-			for dx in ReachabilityGrid.CELL:
-				var tile := cell * ReachabilityGrid.CELL + Vector2i(dx, dy)
-				if map.is_walkable(tile):
-					sum += map.tile_to_world(tile)
-					count += 1
+		for tile in map.rect_tiles(map.route_cells().rect_of(cell)):
+			if map.is_walkable(tile):
+				sum += map.tile_to_world(tile)
+				count += 1
 		if count > 0:
 			points.append(sum / float(count))
 	return points

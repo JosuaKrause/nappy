@@ -122,12 +122,11 @@ func _bundled_cells(planned: Planned) -> int:
 	return found
 
 func _walkable_tile_of(planned: Planned, cell: Vector2i) -> Vector2i:
-	var origin := cell * ReachabilityGrid.CELL
-	for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-		var tile := origin + offset
+	var ground := planned.map.route_cells().rect_of(cell)
+	for tile in planned.map.rect_tiles(ground):
 		if planned.tree.reachability_grid().node_at(tile) >= 0:
 			return tile
-	return origin
+	return ground.position
 
 func _cells(branch: RouteTree.Branch) -> Array:
 	var found: Array = []
