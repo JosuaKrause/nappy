@@ -85,11 +85,11 @@ func _test_every_building_region_is_baked_on_its_group(t: TestRunner) -> void:
 func _test_building_acquires_and_releases_buildings(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	var pages := PageLog.new(atlas)
-	var a := Building.new()
+	var a := Building.new(FrontGrid.new())
 	a.equip(atlas, RoofDrawer.new(atlas), FrontDrawer.new(atlas))
 	t.add_child(a)
 	t.check(pages.held(&"buildings"), "the first building takes the page")
-	var b := Building.new()
+	var b := Building.new(FrontGrid.new())
 	b.equip(atlas, RoofDrawer.new(atlas), FrontDrawer.new(atlas))
 	t.add_child(b)
 	t.check(pages.loads(&"buildings") == 1,

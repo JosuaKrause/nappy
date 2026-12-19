@@ -16,6 +16,7 @@ func run(t: TestRunner) -> void:
 	_test_what_its_field_reaches(t)
 	_test_what_it_says_of_its_live_event_is_its_handles_answer(t)
 	_test_where_its_body_stands(t)
+	_test_a_plan_moved_to_another_street_is_the_row_for_that_street(t)
 	_test_a_plan_stands_where_a_candidate_was_judged(t)
 	_test_a_plan_turns_to_face(t)
 	_test_the_box_round_what_it_measures_from(t)
@@ -290,6 +291,47 @@ func _test_where_its_body_stands(t: TestRunner) -> void:
 	t.check(moved.body_at() == other_kerb, "a plan stood where another was judged stands on that one's kerb")
 	moved.came_at(lane)
 	t.check(moved.body_at() == kerb, "and a plan that came where she stands stands on that one's kerb")
+
+## **A plan's row is the row for the street it stands on, wherever it is moved to**
+## (`EventPlan.stand_where()`, `came_at()`): on a lattice whose streets are seven tiles wide up the screen
+## and six across it, a roadblock and a door's boom moved from a street running across to one running up
+## and back reach what each street gives them (half the street less a sidewalk's, half the road), and a
+## plan moved back to the widest street holds the catalogue's own row and one moved to the narrower
+## street the one copy the row makes for it, however often it moves, so that a move does not build a row
+## from a row.
+func _test_a_plan_moved_to_another_street_is_the_row_for_that_street(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+	var up := _road_tile_of(lattice, true)
+	var across := _road_tile_of(lattice, false)
+	for id: String in ["roadblock", "checkpoint_gate"]:
+		var catalogue_row := rows.by_id(id)
+		var plan := EventPlan.new(catalogue_row, across)
+		var narrow := plan.row()
+		t.check(narrow != catalogue_row and narrow.obstructs_within() < catalogue_row.obstructs_within(),
+				"%s: placed on the street of six it holds a row shorter than the catalogue's (%.0f of %.0f)"
+				% [id, narrow.obstructs_within(), catalogue_row.obstructs_within()])
+		plan.stand_where(EventPlan.new(catalogue_row, up))
+		t.check(plan.row() == catalogue_row,
+				"%s: moved by stand_where() to the widest street it holds the catalogue's own row" % id)
+		plan.came_at(across)
+		t.check(plan.row() == narrow,
+				"%s: moved back by came_at() to the street of six it holds the same copy as before" % id)
+		plan.stand_where(EventPlan.new(catalogue_row, up))
+		plan.came_at(up)
+		t.check(plan.row() == catalogue_row and is_equal_approx(plan.obstructs_within(),
+				catalogue_row.obstructs_within()),
+				"%s: and the catalogue's own row again on the widest street, reaching %.0f"
+				% [id, plan.obstructs_within()])
+
+## The middle of the first road tile of the street of `lattice` running up the screen where `vertical`,
+## across it where not, a block along from its first junction.
+func _road_tile_of(lattice: StreetLattice, vertical: bool) -> Vector2:
+	var street := lattice.streets(vertical)
+	var road_tile := street.start_of(1) + street.road_start()
+	var block_tile := lattice.streets(not vertical).end_of(1) + 2
+	var tile := Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
+	return (Vector2(tile) + Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE)
 
 func _test_a_plan_stands_where_a_candidate_was_judged(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("poster_crew")

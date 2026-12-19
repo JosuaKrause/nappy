@@ -271,7 +271,7 @@ func _test_a_move_is_laid_on_the_picture_at_its_middle(t: TestRunner, bubble: Th
 	var move := atlas.region(HintSign.MOVE)
 	await _show(t, bubble, recorder, picture)
 	var alone := recorder.rects()[1]
-	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.RIGHT))
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.RIGHT, true))
 	t.check(recorder.laid()[2] == move and recorder.turns() == ([0, 0, 0] as Array[int]),
 			"the slim arrow pointing right, as it is drawn, is laid unturned (%s)" % [recorder.turns()])
 	t.check(recorder.rects()[1] == alone, "the picture is the size it is alone: the sign takes no seat")
@@ -279,11 +279,11 @@ func _test_a_move_is_laid_on_the_picture_at_its_middle(t: TestRunner, bubble: Th
 			and recorder.rects()[2].get_center().distance_to(alone.get_center()) <= 0.5,
 			"the sign is at its own size, at the picture's middle (%s on %s)" % [recorder.rects()[2], alone])
 	t.check(alone.encloses(recorder.rects()[2]), "inside the picture")
-	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.DOWN))
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.DOWN, true))
 	t.check(recorder.turns()[2] == 1 and recorder.rects()[2].size == Vector2(move.get_size().y, move.get_size().x)
 			and _paper().encloses(recorder.rects()[2]),
 			"pointing down it is turned a quarter turn and fills its rectangle turned (%s)" % [recorder.rects()[2]])
-	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.LEFT))
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.LEFT, true))
 	t.check(recorder.turns()[2] == 2 and recorder.rects()[2].get_center().distance_to(alone.get_center()) <= 0.5,
 			"pointing left it is turned a half turn and still lies at the middle, not to the left")
 

@@ -493,7 +493,7 @@ door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) fo
 so the block reads the same however a run's own dice landed elsewhere. Her own building's four
 wall rows are more of its lot than a rolled building's own `MAX_HEIGHT_FRACTION` cap would allow,
 which is deliberate: she lives on the third floor (row index 3, ground floor is row 0), where the
-escape begins (PLAYTEST-131). `Building.neighbor_window_row()` boards that same floor for the
+escape begins (PLAYTEST-131). `Building.neighbor_window_floor()` boards that same floor for the
 neighbor too, down the hall from her own door — in frame from the first frame, since she starts just below her
 door with the view centred on her and the building's whole front above her (PLAYTEST-134, statement 4
 revisited). A roof this shallow (two rows on her own building, one on the other two) is
@@ -511,7 +511,7 @@ player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04)
 building has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
 `HOME_BUILDING_WALL_ROWS`), and that count is held equal. Its windows are drawn so the outside looks
 right on its own: a window in every column of every floor, the ground floor included, except the columns
-her street door stands in front of (`Building._column_under_door()`), so an eight-column front shows
+her street door stands in front of (`Building._bay_under_door()`), so an eight-column front shows
 eight windows on each upper floor and three each side of the door on the ground floor. The escape's
 hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
 a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows,
@@ -1956,7 +1956,7 @@ where she may walk, not a piece of the catalogue's variety.
 **hard** seal (the barricade, the fallen tree, the burst water main, the works fence, the car accident
 and the later acts' wreckage) stands as many bodies as its width needs across the street's whole width,
 sidewalk to sidewalk, so nothing gets past, the outer two flush with the street's edges so none
-reaches over the buildings either side (`SealPlanner.positions_across()`). A **soft** seal takes both pavements (`construction`,
+reaches over the buildings either side (`StreetSpread.by_reach()`). A **soft** seal takes both pavements (`construction`,
 `cafe_tables`, `market_stall` or `delivery_van`, one on each side) and leaves the carriageway open:
 the road is always still there, so a soft seal always costs time, never the day. A soft seal's
 street is open to the day's rows and the ground of its two bodies is not: no row stands within two
@@ -2260,8 +2260,8 @@ and whose body reaches its carriageway. The escape is exempt: it seals the main 
 
 **A door stands the same three-body geometry a wall would, passable instead of held.** A street
 door gets a `checkpoint_hut` on each pavement lane and a `checkpoint_gate` over the road between
-them, at the wall's own three positions (`SealPlanner.positions_across` at `Tuning.TILE_SIZE`,
-which comes out at three across a street), except on the main road, where all three stand
+them, at the wall's own three positions (`StreetSpread.by_bands()`: one on the middle of each sidewalk and
+one on the middle of the road, on a street of any width), except on the main road, where all three stand
 `RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles further in (`RegionPlanner.door_positions()`); an alley door gets a single `checkpoint_post` at
 each of its two mouths. `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies` build them
 alongside the wall's own bodies, among the region plan's door plans (`RegionPlan.door_plans()`). The toll is paid at a gatehouse or a post —
@@ -2858,7 +2858,7 @@ Top-down camera with a fake vertical extrusion:
   of `RESIDENTIAL` facades three floors tall or more carries a fire escape up one column, drawn
   as an overlay, after the wall, rather than replacing a texture the way a storefront does. A
   front seven columns wide or more that already carries one may also roll a second, its own
-  seeded share, kept at least `Building.FIRE_ESCAPE_GAP_COLUMNS` (4) columns from the first —
+  seeded share, kept at least `Building.FIRE_ESCAPES_APART` (120px) from the first —
   centre to centre, so at least 1.5 escape widths of wall (72px) separate the two pictures' own
   edges — and, like the first, off the corner columns. The escape is one picture per floor per
   column (`Building._fire_escape_landings()`): a balcony on every floor line from the top floor's
@@ -2873,13 +2873,20 @@ Top-down camera with a fake vertical extrusion:
   only the column it would have kept is dropped, so the bound moves no stream there either. The
   awning is the one piece of a front that leaves the wall plane; it stays inside the
   wall's own footprint rather than reaching over the pavement's walkable band.
+- **A front's columns and floors are one object's answer, and only whole ones count.** The city
+  makes one `FrontGrid` and hands it to every building (`Building._init()`): a bay, the width of one
+  window, and a floor are one tile each. A window, a door, a storefront, a portico and a fire
+  escape stand only in whole bays none of whose tiles is covered (`Building._bay_is_open()`), and
+  what a front leaves beside its whole bays is blank wall. The wall, the plinth, the roof and a
+  poster's cell stay in tiles whatever a bay is, and the distances between a front's pictures stay
+  in pixels.
 - **A multi-story front with no other way in has one entrance door**
-  (`Building._entrance_door_col()`), since a ground floor with no windows needs a way in. A
+  (`Building._entrance_door_bay()`), since a ground floor with no windows needs a way in. A
   storefront is a commercial front's way in and the portico a civic front's, so neither gets a
   second; her own block has her own door; a one-row facade keeps its
   windows and has no door; the power station draws its own. Everything else — every `RESIDENTIAL`
   and `INDUSTRIAL` front, and a `COMMERCIAL` front one column wide, too narrow for a storefront —
-  gets exactly one, an overlay standing on the ground line at its column's centre: the plain
+  gets exactly one, an overlay standing on the ground line at its bay's centre: the plain
   `entrance_door.svg`, or the steel `entrance_door_industrial.svg` on an `INDUSTRIAL` block.
   Its column is rolled from a stream of its own, so no window, style, storefront, awning, shutter
   or fire-escape roll moves because of it; it keeps off every fire escape's column and, wherever

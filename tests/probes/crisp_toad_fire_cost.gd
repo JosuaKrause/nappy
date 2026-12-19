@@ -78,7 +78,7 @@ func _print_the_cost(t: TestRunner, city: City, seed_value: int, tile: Vector2i)
 			smoke += area if of_smoke[i] else 0.0
 	var front := city.fronts().facade_behind(fire.global_position)
 	print("FIRE_COST seed %d tile %s | %d rows of wall, %s | %d pictures | %.2f screens, %.2f of them smoke"
-			% [seed_value, tile, roundi(-front.head() / BuildingFacade.TILE), front.open_runs(),
+			% [seed_value, tile, roundi(-front.head() / BuildingFacade.TILE), front.open_wall(),
 			shapes.size(), all, smoke])
 	fire.free()
 
@@ -103,7 +103,7 @@ func _print_the_reach(t: TestRunner) -> void:
 				continue
 			met[front.foot()] = true
 			fronts += 1
-			var cols: int = front.open_runs()[-1].y
+			var cols := roundi(front.open_wall()[-1].y / BuildingFacade.TILE)
 			widths[cols] = widths.get(cols, 0) + 1
 			var wall := cols * BuildingFacade.TILE
 			var reach := {}

@@ -17,6 +17,9 @@ from pathlib import Path
 from PIL import Image
 
 sys.dont_write_bytecode = True
+sys.path.append(str(Path(__file__).resolve().parent))  # the folder of the roofs loads this file from its own
+from graffiti import PAIRS, SIGNS, drawn_as  # noqa: E402
+
 FOLDER = Path(__file__).resolve().parent
 FIRST = FOLDER.parent / "azure-lynx-one-shop-one-door-2026-12-15" / "compose.py"
 spec = importlib.util.spec_from_file_location("first_compose", FIRST)
@@ -33,6 +36,7 @@ WALLS = {"sand": "c2a179", "clay": "b08968", "dust": "a8907a", "straw": "cbb391"
 WALLS["ash"] = "8c7a67"
 WALL_SHARE, WALL_SHARE_TODAY = 0.86, 0.58
 KINDS = {"grocer": "a", "cafe": "b", "pharmacy": "c", "signs": "d", "bread": None}
+SIGN_NAMES = {"sprout": "Sprout", "two_birds": "Two birds", "closed_eye": "Closed eye"}
 TITLES = {"grocer": "Greengrocer", "cafe": "Cafe", "pharmacy": "Pharmacy", "signs": "Sign maker", "bread": "Bread"}
 
 
@@ -53,9 +57,21 @@ class Parts:
     def part(self, name):
         return Image.open(self.renders / f"{name}.png").convert("RGBA")
 
+    def sign(self, name):
+        """A sign of the resistance as the game draws it today, `sign_<which>_<pair>`: its outline and then its fill,
+        each in its color, as `Building._draw_graffiti()` paints them."""
+        which, pair = name.removeprefix("sign_").rsplit("_", 1)
+        (fill, outline), drawing = PAIRS[int(pair)], drawn_as(which)
+        made = multiplied(self.drawn(f"{drawing}_outline"), outline, 1.0)
+        made.alpha_composite(multiplied(self.drawn(f"{drawing}_fill"), fill, 1.0))
+        return made
+
+    def foot(self, name):
+        return self.table[name]["foot"]
+
     def lay(self, scene, name, at):
         """Lays a part with its ground point, the west end of its bay on the foot of the wall, at a point."""
-        made, (dx, dy) = self.part(name), self.table[name]["foot"]
+        made, (dx, dy) = self.part(name), self.foot(name)
         kit.lay(scene, made, (round(at[0] - dx), round(at[1] - dy)))
 
     def wall(self, size, foot, color):
@@ -166,10 +182,13 @@ HER_DOOR = {"shut": "Her door", "open": "Open", "sealed": "Sealed", "sealed_open
 WINDOWS = [
     [("dark_plant", "Dark"), ("dark_cat", "Dark"), ("dark_drawn", "Dark"), ("lit_lamp", "Lit"), ("lit_kitchen", "Lit"),
      ("lit_books", "Lit"), ("lit_blind", "Lit")],
-    [("dark_bars", "Ground floor"), ("lit_bars", "Lit"), ("dark_flowers", "Flowers"), ("lit_flowers", "Lit"),
-     ("dark_cooler", "Cooler"), ("dark_shutters", "Shutters"), ("lit_shutters", "Lit")],
-    [("tall_dark", "Tall"), ("tall_lit", "Tall, lit"), ("burnt", "Burnt"), ("tall_burnt", "Tall, burnt"),
-     ("sealed", "Neighbor")],
+    [("dark_flowers", "Flowers"), ("lit_flowers", "Lit"), ("dark_cooler", "Cooler"), ("dark_shutters", "Shutters"),
+     ("lit_shutters", "Lit"), ("tall_dark", "Tall"), ("tall_lit", "Tall, lit"), ("sealed", "Neighbor")],
+    [("dark_plant_bars", "Ground floor"), ("dark_cat_bars", "Dark"), ("dark_drawn_bars", "Dark"),
+     ("lit_lamp_bars", "Lit"), ("lit_kitchen_bars", "Lit"), ("lit_books_bars", "Lit"), ("lit_blind_bars", "Lit")],
+    [("dark_flowers_bars", "Ground floor"), ("lit_flowers_bars", "Lit"), ("dark_cooler_bars", "Cooler"),
+     ("dark_shutters_bars", "Shutters"), ("lit_shutters_bars", "Lit")],
+    [("burnt", "Burnt"), ("tall_burnt", "Tall, burnt"), ("burnt_bars", "Ground floor")],
 ]  # fmt: skip
 OLD_WINDOWS = {
     "window_dark": "Today: dark", "window_lit": "Lit", "window_tall_dark": "Tall", "window_tall_lit": "Tall, lit",
@@ -212,6 +231,25 @@ def windows(parts, out):
     first.page([large[k : k + 5] for k in range(0, len(large), 5)], out / "windows-large.png")
 
 
+def machine(parts, out):
+    """The machine that cools a room, as it was first modelled and now."""
+    rows = []
+    for times in (ZOOM, NEAR):
+        row = [("window_dark_cooler_first", "Before"), ("window_dark_cooler", "Now"),
+               ("window_dark_cooler_bars", "On a ground floor")]  # fmt: skip
+        rows.append([(parts.alone(name, times=times), words) for name, words in row])
+    first.page(rows, out / "window-machine.png")
+
+
+def seam(parts, out):
+    """The box of bars round that machine, before there was a bar where it meets the flat grille and now."""
+    rows = []
+    for times in (ZOOM, NEAR):
+        row = [("window_dark_cooler_bars_loose", "Before"), ("window_dark_cooler_bars", "Now")]
+        rows.append([(parts.alone(name, times=times), words) for name, words in row])
+    first.page(rows, out / "cage-seam.png")
+
+
 class House:
     """One house, put together from the parts. Its picture has `ROOM` rows over its wall and under it."""
 
@@ -234,10 +272,26 @@ class House:
         return self
 
     def row(self, names, floor=0):
-        """A floor's windows and doors from the west, a blank for what is left out."""
+        """A floor's windows and doors from the west, a blank for what is left out. Every window of the ground floor
+        has its bars."""
         for bay, name in enumerate(names.split()):
             if name != "-":
-                self.put(name if name.split("_")[0] in ("door", "her", "shop") else f"window_{name}", bay, floor)
+                window = name.split("_")[0] not in ("door", "her", "shop")
+                self.put(f"window_{name}{'' if floor else '_bars'}" if window else name, bay, floor)
+        return self
+
+    def hang(self, *names, x=None, bay=None, lower=0, on="wall"):
+        """Sheets and signs on one place of the ground floor, the undermost first, their middle `x` pixels from the
+        house's west end or in the middle between a bay and the next. `on` is what they hang on, as `make.py` names it,
+        None for glass, which takes no paint. A sign over a sheet is sprayed on both."""
+        at, sheets = (bay + 0.5) if x is None else (x - BAY / 2) / BAY, []
+        for name in names:
+            if name.startswith("sign_"):
+                for what in [on] * (on is not None) + sheets:
+                    self.put(f"{name}_{what}", at, 0, lower)
+            else:
+                self.put(name, at, 0, lower)
+                sheets.append(name.removeprefix("poster_"))
         return self
 
     def lay(self, made, name, bay, floor=0, lower=0):
@@ -345,12 +399,12 @@ def ordinary(parts):
         "dark_cat lit_kitchen dark_plant dark_cooler lit_blind", 2
     )
     hers = House(parts, 5, 3, "clay")
-    hers.row("lit_bars dark_bars her_door_shut dark_bars dark_bars")
+    hers.row("lit_kitchen dark_plant her_door_shut dark_drawn dark_flowers")
     hers.row("dark_plant lit_kitchen dark_drawn dark_flowers lit_lamp", 1).row(
         "lit_books dark_cat dark_plant lit_blind dark_drawn", 2
     )
     east = House(parts, 5, 4, "umber")
-    east.row("shop_cafe - door_blue lit_bars dark_flowers")
+    east.row("shop_cafe - door_blue lit_kitchen dark_flowers")
     east.row("tall_dark tall_lit tall_dark tall_lit tall_dark", 1)
     east.row("dark_shutters lit_lamp dark_plant lit_shutters dark_drawn", 2).row(
         "dark_cat dark_drawn lit_books dark_plant dark_cooler", 3
@@ -368,25 +422,26 @@ def ordinary(parts):
     return made.drawn()
 
 
-def burnt_house(parts):
-    """A house of three bays and floors after a fire."""
-    burnt = House(parts, 3, 3, "ash", pipes="w", burnt=True)  # in the east the bells of its door hang
-    burnt.row("shop_burnt - door_burnt").row("burnt tall_burnt burnt", 1).row("burnt_top burnt_top burnt_top", 2)
-    return burnt
+def burnt_house(parts, window=True):
+    """A house of three floors after a fire, with a window on its ground floor or three bays wide without."""
+    burnt = House(parts, 3 + window, 3, "ash", pipes="we" if window else "w", burnt=True)  # else its door's bells
+    more = ("burnt", "burnt", "burnt_top") if window else ("", "", "")
+    burnt.row(f"shop_burnt - door_burnt {more[0]}").row(f"burnt tall_burnt burnt {more[1]}", 1)
+    return burnt.row(f"burnt_top burnt_top burnt_top {more[2]}", 2)
 
 
 def later(parts):
     """A street once the regime has it: shops shut and boarded up, a public building, a burnt house, posters. A sheet
     hangs on a wall only where 5 pixels stay free on each side of it: between two windows and beside the portico."""
     west = House(parts, 5, 3, "dust")
-    west.row("shop_pharmacy_shut - door_black dark_bars dark_drawn").row(
+    west.row("shop_pharmacy_shut - door_black dark_plant dark_drawn").row(
         "dark_shutters dark_shutters dark_drawn lit_shutters dark_shutters", 1
     )
     west.row("dark_drawn lit_blind dark_shutters dark_drawn dark_shutters", 2)
     public = House(parts, 4, 3, "wheat")
-    public.row("dark_bars - - dark_bars").put("portico", 1)
+    public.row("dark_plant - - dark_plant").put("portico", 1)
     public.row("tall_dark - - tall_lit", 1).row("dark_drawn lit_blind dark_drawn dark_drawn", 2)
-    burnt = burnt_house(parts)
+    burnt = burnt_house(parts, window=False)
     east = House(parts, 3, 4, "clay")
     east.row("door_steel shop_bread_boarded -").row("dark_shutters dark_drawn lit_shutters", 1)
     east.row("dark_plant dark_shutters dark_drawn", 2).row("dark_cat dark_drawn lit_blind", 3)
@@ -419,7 +474,7 @@ def piece(house, times=ZOOM, walk=14, over=House.LEDGE):
 def escape(parts):
     """Two bays of a house with its fire escape."""
     house = House(parts, 2, 4, "clay", pipes="")
-    house.row("door_black dark_bars").row("dark_plant lit_lamp", 1).row("lit_books dark_drawn", 2).row(
+    house.row("door_black dark_plant").row("dark_plant lit_lamp", 1).row("lit_books dark_drawn", 2).row(
         "dark_cat lit_kitchen", 3
     )
     for floor, name in ((1, "escape_landing_a"), (2, "escape_b"), (3, "escape_a")):
@@ -498,10 +553,10 @@ POSTERS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 
 
 def places_for_posters(parts):
-    """The four places a poster could hang at, each on four bays of a ground floor. Beside the house door there is no
-    room for one: 5 pixels have to stay free on each side of it."""
+    """The four places a poster could hang at, each on four bays of a ground floor: the player took the first three.
+    Beside the house door there is no room for one: 5 pixels have to stay free on each side of it."""
     a, b, c, d = (House(parts, 4, 1, "straw", pipes="") for _ in range(4))
-    a.row("lit_bars dark_plant dark_flowers door_green")
+    a.row("lit_kitchen dark_plant dark_flowers door_green")
     for bay, name in ((0.5, "leader"), (1.5, "rules")):
         a.put(f"poster_{name}", bay)
     b.row("shop_cafe_shut - shop_grocer_boarded -")
@@ -517,7 +572,7 @@ def places_for_posters(parts):
         (a, "A   Between windows; none fits by a door"),
         (b, "B   On shut shops"),
         (c, "C   On the windows of open shops"),
-        (d, "D   On the windows of houses"),
+        (d, "D   Not taken: on the windows of houses"),
     )
 
 
@@ -539,14 +594,156 @@ def posters(parts, out):
     )
 
 
+# ---------------------------------------------------------------------------------- the signs ---
+
+
+def places_for_signs(parts):
+    """Every place a sheet and a sign of the resistance can have on the new ground floors, each on six bays."""
+    wall, shut, opened = (House(parts, 6, 1, color, pipes="") for color in ("straw", "clay", "wheat"))
+    wall.row("lit_kitchen dark_plant dark_drawn dark_flowers lit_lamp dark_shutters")
+    wall.hang("poster_rules", bay=0).hang("sign_sprout_0", bay=1).hang("poster_leader", "sign_two_birds_1", bay=2)
+    wall.hang("sign_closed_eye_2", "poster_leader_torn", bay=3).hang("sign_closed_eye_3", bay=4)
+    shut.row("shop_grocer_shut - shop_cafe_boarded - shop_signs_shut -")
+    shut.hang("sign_two_birds_2", x=23, on="shutter").hang("poster_uniform", x=109)
+    shut.hang("sign_sprout_1", x=128 + 23, on="boards").hang("poster_rules", x=128 + 102)
+    shut.hang("poster_leader", "sign_closed_eye_0", x=256 + 23, on="shutter").hang("poster_wanted", x=256 + 109)
+    opened.row("shop_bread - shop_pharmacy - shop_cafe -")
+    over = (("poster_leader", "sign_small_sprout_3"), ("poster_rules", "sign_small_sprout_1"))
+    opened.hang("poster_rules", x=58, lower=6).hang(*over[0], x=128 + 58, lower=6, on=None)
+    opened.hang("poster_uniform", x=256 + 58, lower=6).hang(*over[1], x=256 + 110, lower=6, on=None)
+    return (
+        (wall, "On the wall, beside sheets, over one and under a torn one"),
+        (shut, "On shops that are shut or boarded up, beside their own scribbles"),
+        (opened, "On open shops: sheets, and a small sprout where there is a sheet under it"),
+    )
+
+
+def old_wall(parts, name, pair, times):
+    """A sign on today's wall, three cells wide, as the game stands it there."""
+    wide, foot = 3 * TILE, 2 * TILE
+    scene = Image.new("RGBA", (wide, foot + 8))
+    wall = multiplied(parts.drawn("wall"), WALLS["straw"], WALL_SHARE_TODAY)
+    walk = Image.open(sheet.police.ART / "tiles/sidewalk.png").convert("RGBA")
+    for x in range(0, wide, TILE):
+        for y in range(0, foot, TILE):
+            kit.lay(scene, wall, (x, y))
+        kit.lay(scene, parts.drawn("wall_base"), (x, foot - TILE))
+        kit.lay(scene, walk, (x, foot))
+    kit.lay(scene, parts.sign(f"sign_{name}_{pair}"), (TILE, foot - TILE - 4))
+    return first.larger(scene, times)
+
+
+def signs(parts, out):
+    """Where the resistance's signs stand on the new fronts, and the three signs in their four pairs of colors."""
+    for times, name in ((ZOOM, "signs-where"), (NEAR, "signs-where-large")):
+        first.page(
+            [[(piece(house, times=times), words)] for house, words in places_for_signs(parts)], out / f"{name}.png"
+        )
+    rows = [[(old_wall(parts, which, 0, ZOOM), f"Today: {SIGN_NAMES[which].lower()}") for which in SIGNS]]
+    for times in (ZOOM, NEAR):
+        for which in SIGNS if times == ZOOM else ():
+            house = House(parts, 5, 1, "straw", pipes="").row("dark_plant lit_lamp dark_drawn dark_cat lit_books")
+            for pair in range(len(PAIRS)):
+                house.hang(f"sign_{which}_{pair}", bay=pair)
+            rows.append([(piece(house, times=times), f"{SIGN_NAMES[which]}, in its four pairs of colors")])
+    first.page(rows, out / "signs.png")
+
+
+KINDS_OF_SHEETS = ("leader", "rules", "curfew", "uniform", "wanted")  # `PosterArt.Kind`, in its order
+
+
+class LateStreet:
+    """Thirty tiles of a street running across, two blocks of it with the street between them."""
+
+    WIDE, LINE, HIGH = 30 * TILE, 250, 400
+
+    def __init__(self, west, block, names, folder):
+        """The first block begins `west` tiles in and each is `block` tiles long. A street is six tiles wide."""
+        line, size = self.LINE, (self.WIDE, self.HIGH)
+        self.west = [west * TILE, (west + block + 6) * TILE]
+        ends = [self.west[0] - 6 * TILE, self.west[0] + block * TILE, self.west[1] + block * TILE]
+        ups = [sheet.Band(v, v + 64, v + 128, v + 192) for v in ends]
+        across = sheet.Band(line, line + 64, line + 128, line + 192)
+        self.scene = sheet.ground(size, (0, line % TILE), ups, [across], names, folder)
+        lots = [(x, -64, x + block * TILE, line) for x in self.west]
+        sheet.Shade(size).under(lots, (0, line % TILE)).fall(self.scene)
+
+    def drawn(self, at):
+        street = sheet.base.Street(self.scene, None)
+        parent(street, (at, self.LINE + 42), 2)
+        return street.drawn()
+
+
+def old_sheets(parts, flat, house, at):
+    """The sheets of a house of today, each on its cell. None of them hangs over another here."""
+    for one in house["sheets"]:
+        made = parts.drawn(f"poster_{KINDS_OF_SHEETS[one['kind']]}")
+        kit.lay(flat, made, (at[0] + round(one["x"]), at[1] + round(one["y"])))
+
+
+def old_street(parts):
+    """Two blocks of today's city on a late day as the game paints them, from what `today_street.gd` wrote down: the
+    pictures of each house, its sheets, and over them the signs of the resistance."""
+    told = json.loads((parts.renders / "today_street.json").read_text())["street"]
+    street = LateStreet(4, 8, sheet.TODAY, sheet.police.ART / "tiles")
+    flat = Image.new("RGBA", (street.WIDE, street.HIGH))
+    for house in told["houses"]:
+        at = (street.west[0] + round(house["x"]), street.LINE)
+        signs = [one for one in house["pictures"] if one["picture"].startswith("graffiti/")]
+        for painted in ([one for one in house["pictures"] if one not in signs], signs):
+            for one in painted:
+                made = multiplied(parts.drawn(one["picture"].split("/")[1]), one["color"], 1.0)
+                x, y = at[0] + round(one["x"]), at[1] + round(one["y"])
+                if one["standing"]:
+                    x, y = x - made.width // 2, y - made.height
+                kit.lay(flat, made, (x, y))
+            if painted is not signs:
+                old_sheets(parts, flat, house, at)
+    street.scene.alpha_composite(first.larger(flat, ZOOM))
+    return street.drawn(street.west[0] + 150)
+
+
+def new_street(parts):
+    """The same length of street in the bigger city, with the same two signs, one of them over a sheet, and a sheet on
+    nearly every place there is for one."""
+    west = House(parts, 5, 3, "clay")
+    west.row("lit_lamp dark_plant dark_drawn lit_books door_green")
+    west.row("dark_plant dark_drawn lit_kitchen dark_shutters dark_cat", 1)
+    west.row("dark_drawn lit_blind dark_shutters dark_cooler dark_drawn", 2)
+    west.hang("poster_leader", bay=0).hang("poster_leader", "sign_closed_eye_1", bay=1).hang("sign_two_birds_1", bay=2)
+    east = House(parts, 5, 3, "umber")
+    east.row("shop_bread - shop_cafe_shut - door_black")
+    east.row("dark_drawn dark_shutters dark_plant lit_lamp dark_drawn", 1)
+    east.row("dark_cat dark_drawn lit_shutters dark_drawn dark_plant", 2)
+    east.hang("poster_leader", x=58, lower=6).hang("poster_rules", x=110, lower=6)
+    east.hang("poster_leader", x=128 + 23).hang("poster_leader", x=128 + 110)
+    street = LateStreet(2, 10, sheet.PLANNED, sheet.PARTS)
+    for house, x in ((west, street.west[0]), (east, street.west[1])):
+        over = roof(house.wide)
+        kit.stand(street.scene, over, (x, street.LINE - house.high), (0, over.height))
+        house.stand(street.scene, (x, street.LINE))
+    return street.drawn(street.west[0] + 190)
+
+
+def late(parts, out):
+    """The two streets of a late day, one under the other."""
+    first.page(
+        [
+            [(old_street(parts), "Today, day 13, all seven tasks done: 13 sheets, 2 signs of the resistance")],
+            [(new_street(parts), "The new fronts: the same 2 signs, and 6 sheets")],
+        ],
+        out / "late-street.png",
+    )
+
+
 def streets(parts, out):
     for name, build in (("street", ordinary), ("street-later", later)):
         kit.keep(build(parts).convert("RGB"), out / f"{name}.png")
 
 
 PAGES = {
-    "shops": shops, "shut": shut, "doors": doors, "windows": windows, "iron": iron_and_stone, "burnt": burnt,
-    "posters": posters, "streets": streets,
+    "shops": shops, "shut": shut, "doors": doors, "windows": windows, "machine": machine, "seam": seam,
+    "iron": iron_and_stone, "burnt": burnt, "posters": posters, "signs": signs, "streets": streets, "late": late,
 }  # fmt: skip
 
 

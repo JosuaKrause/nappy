@@ -1,0 +1,54 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+H2 block 8, cities made 24 of 24; parks that could be hedged, per city: n 24 mean 1.2 median 1 p90 2 max 3  [3, 0, 1, 0, 0, 1, 2, 2, 2, 1, 1, 1, 0, 1, 1, 1, 0, 3, 1, 2, 1, 1, 2, 1]
+H2 == open
+H2   park days: 351
+H2   one route: 6
+H2   two routes: 345
+H2   two ways in: 345
+H2   fallbacks: 0
+H2   cells on another open park: 0
+H2   escapes: 24
+H2   chains: 48
+H2   incomplete: 0
+H2   stops: 102
+H2   hedged stops: 14
+H2   hedged stops left by the way she came: 14
+H2   nodes: n 48 mean 120.9 median 117 p90 176 max 211
+H2 == cor2opp
+H2   park days: 351
+H2   one route: 28
+H2   two routes: 323
+H2   two ways in: 323
+H2   fallbacks: 0
+H2   cells on another open park: 0
+H2   escapes: 24
+H2   chains: 48
+H2   incomplete: 0
+H2   stops: 102
+H2   hedged stops: 14
+H2   hedged stops left by the way she came: 12
+H2   nodes: n 48 mean 121.3 median 117 p90 176 max 211
+H2 == cor2adj
+H2   park days: 351
+H2   one route: 33
+H2   two routes: 318
+H2   two ways in: 318
+H2   fallbacks: 0
+H2   cells on another open park: 0
+H2   escapes: 24
+H2   chains: 48
+H2   incomplete: 0
+H2   stops: 102
+H2   hedged stops: 14
+H2   hedged stops left by the way she came: 11
+H2   nodes: n 48 mean 121.0 median 117 p90 176 max 211
+-- h2_two_routes_and_escape.gd           861602 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/h2_two_routes_and_escape.gd. Not a green build.
+
+real	14m32.105s
+user	14m29.865s
+sys	0m2.349s

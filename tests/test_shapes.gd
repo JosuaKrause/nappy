@@ -237,7 +237,7 @@ func _test_a_hard_seal_capsule_spans_the_street_not_the_kerb(t: TestRunner) -> v
 				"the map has a real %s street to check" % ("horizontal" if horizontal else "vertical"))
 		if not segment:
 			continue
-		var positions := SealPlanner.positions_across(map.tile_rect_to_world(segment.tile_rect()),
+		var positions := StreetSpread.by_reach(map.tile_rect_to_world(segment.tile_rect()),
 				segment.horizontal, def.obstructs_within())
 		t.check(positions.size() > 0, "the seal places at least one body on this street")
 		if positions.is_empty():
@@ -325,7 +325,7 @@ func _test_rect_collision_shape(t: TestRunner) -> void:
 ## stop a tile short of it.
 func _test_a_built_building_carries_its_own_footprint_as_its_body(t: TestRunner) -> void:
 	var footprint := Vector2(96.0, 160.0)
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	building.stand_on(Rect2i(), footprint, building.look_variant(), building.district(), building.height())
 	t.add_child(building)
 	# The body the physics engine reads: the building's collision child.

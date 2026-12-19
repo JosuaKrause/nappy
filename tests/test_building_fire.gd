@@ -33,6 +33,7 @@ func run(t: TestRunner) -> void:
 	_test_every_part_of_the_smoke_fades_at_both_its_ends(t)
 	_test_the_roof_burns_where_nothing_stands(t)
 	_test_a_covered_column_parts_the_fire(t)
+	_test_a_front_of_wide_bays_burns_where_its_windows_are(t)
 	_test_the_loops_run_round_and_out_of_step(t)
 
 ## A front `cols` wide and `wall` high under `roof` rows of roof, with a door in column `door` (none
@@ -276,6 +277,47 @@ func _test_a_covered_column_parts_the_fire(t: TestRunner) -> void:
 		if _place(piece).x == 2 * TILE:
 			t.check(String(piece.loop()) in ["window_c", "window_alight"],
 					"the last window before the covered columns has no big flame")
+	# Equipment on every column but the stretch's first leaves the hole no room inside it, and it does not
+	# reach over the covered columns for some.
+	var full: Array[Vector2i] = []
+	for col in range(7, 14):
+		full.append(Vector2i(col, 1))
+	t.check(_pieces(BuildingFire.new(_front(14, 3, 4, 1, false, false, open, full)), "roof").is_empty(),
+			"no hole reaches over the covered columns")
+
+## **The fire asks the front where its pictures are and how far its wall goes, never how it is divided**: on
+## a front of seven tiles whose three windows a floor stand 64 px apart with a blank tile of wall after the
+## last, each burns where it stands and none in the last bay leans past the wall; the hole in the roof and
+## the smoke are those of any wall seven tiles wide and four high, the blank tile's included; and a front of
+## two such bays, four tiles, is wide enough for the hole.
+func _test_a_front_of_wide_bays_burns_where_its_windows_are(t: TestRunner) -> void:
+	for front: Array in [[7, 3], [4, 2]]:
+		var cols: int = front[0]
+		var bays: int = front[1]
+		var windows: Dictionary[Vector2i, Vector2] = {}
+		for bay in bays:
+			windows[Vector2i(bay, 1)] = Vector2(bay * 64.0, -128.0)
+		var open: Array[Vector2i] = [Vector2i(0, cols)]
+		var fire := BuildingFire.new(BuildingFacade.new(Vector2.ZERO, 4, 4, open).with_windows(windows, false)
+				.with_an_entrance(80.0))
+		var places: Array[Vector2] = []
+		for piece in _pieces(fire, "window"):
+			places.append(_place(piece))
+			if _place(piece).x == (bays - 1) * 64.0:
+				t.check(piece.loop() in [&"window_c", &"window_alight"], "the last bay of %d has no big flame" % bays)
+		places.sort()
+		var wanted: Array[Vector2] = windows.values()
+		wanted.sort()
+		t.check(places == wanted, "every window of %d bays burns where it stands (%s)" % [bays, places])
+		var door := _pieces(fire, "door")
+		t.check(door.size() == 1 and _place(door[0]) == Vector2(80.0, -36.0), "the door burns where it is drawn")
+		var narrow := BuildingFire.new(_front(cols, 4))
+		t.check(_pieces(fire, "roof").size() == 1
+				and _place(_pieces(fire, "roof")[0]) == _place(_pieces(narrow, "roof")[0]),
+				"the roof burns as over any wall of %d tiles" % cols)
+		t.check(fire.smoke().map(func(part: BuildingFire.Smoke) -> Rect2: return part.rect())
+				== narrow.smoke().map(func(part: BuildingFire.Smoke) -> Rect2: return part.rect()),
+				"and so does the smoke over it")
 
 ## A loop goes on from its last picture into its first, the fire shows a new one ten times a second, no
 ## two windows beside each other show the same one, and the smoke rolls at half the pace.

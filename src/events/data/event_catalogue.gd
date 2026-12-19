@@ -252,19 +252,15 @@ func _draft(id: String) -> EventDraft:
 func sidewalk_spread_max() -> float:
 	return _lattice.sidewalk_px() * 0.5
 
-## **How far the roadblock's band reaches either way across its street from the kerb it stands on**
-## (`EventDef.stands_at_its_kerb()`): half of one sidewalk and the road, 64px, so the band covers
-## its own sidewalk and the road, 128px of the 192px street, and stops at the far kerb, leaving the
-## far sidewalk whole ("okay let's use the one sidewalk has to be open and match the roadblocks size
-## to one sidewalk + road", inbox #1465 in spry-plover). Its picture is drawn at the same width.
-func roadblock_reach() -> float:
-	return (_lattice.widest_street_px() - _lattice.sidewalk_px()) * 0.5
-
-## **How far the closing roadblock's band reaches either way from the middle of its street**: half
-## of the street, 96px, so the band covers all 192px of it, both sidewalks and the road
-## (`EventDef.stands_mid_street()`).
-func closing_roadblock_reach() -> float:
-	return _lattice.widest_street_px() * 0.5
+## **A body that takes its length from the street it stands on, written for the widest street**
+## (`BodySpec.spanning()`, `EventDef.on_the_street_at()`): `spec` as long as the widest street the
+## city has is wide, which a plan then fits to the street it stands on. The row's reach before it
+## stands anywhere (a placement's room, a rule's clearance) is the widest street's, the conservative
+## reading, and on a street of the widest width the row is its own copy.
+func _spanning_the_widest_street(spec: BodySpec, span: BodySpec.Span) -> BodySpec:
+	var widest := _lattice.up() if _lattice.up().width() >= _lattice.across().width() \
+			else _lattice.across()
+	return spec.spanning(span).on_a_street_of(widest, _lattice.sidewalk_px())
 
 ## Every heat level a run can reach. Progress runs 0..`RESISTANCE_GOAL`; a task completed past the
 ## goal adds nothing, because full heat is the qualification rather than the last errand. A
@@ -2209,9 +2205,11 @@ func _curfew_announce() -> EventDef:
 ## **Its band covers its own sidewalk and the road, and leaves the far sidewalk whole** ("okay let's
 ## use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road", inbox
 ## #1465 in spry-plover). It is placed on a carriageway lane and its body stands on the kerb beside
-## that lane (`EventDef.stands_at_its_kerb()`, `StreetLattice.curb_beside()`), from where its band
-## reaches `roadblock_reach()` (64px) either way across the street: to the frontage on its own side
-## and to the far kerb. So a roadblock on one of her routes' streets leaves her the far sidewalk to
+## that lane (`EventDef.stands_at_its_kerb()`, `StreetLattice.curb_beside()`), moved toward the road by
+## half of what the road is wider than a sidewalk (nothing on the game's streets, 16px on a road of
+## 96px: `BodyStance.stands_without_a_map()`), from where its band reaches half the street less a
+## sidewalk's (64px of a 192px street) either way across it: to the frontage on its own side and to
+## the far kerb, and no further. So a roadblock on one of her routes' streets leaves her the far sidewalk to
 ## pass on (`OneSidewalkOpenRule`), baiting the guard away if he hunts.
 ##
 ## **Radii measured from the body's spine.** The field is a capsule about the band, so
@@ -2271,13 +2269,13 @@ func _curfew_announce() -> EventDef:
 ## (`_test_a_hunts_row_wakes_up_at_its_own_threshold`) catches a row whose field sits under the
 ## trigger; this one is the row that found it.
 func _roadblock() -> EventDef:
-	var row := _roadblock_draft("roadblock", roadblock_reach(), EventDef.Look.ROADBLOCK)
+	var row := _roadblock_draft("roadblock", BodySpec.Span.KERB_AND_ROAD, EventDef.Look.ROADBLOCK)
 	row.drawn(2.0, 6)
 	return row.build()
 
 ## **The closing roadblock, beside the open one**: the same barrier and guards (`_roadblock()`),
-## standing on the middle of its street with a band that reaches `closing_roadblock_reach()` either
-## way, so it covers all 192px of the street and shuts both sidewalks ("there are two kinds of
+## standing on the middle of its street with a band that reaches half the street either
+## way (`BodySpec.Span.WHOLE_STREET`), so it covers all 192px of the street and shuts both sidewalks ("there are two kinds of
 ## roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur;
 ## "close the street fully", PLAYTEST-135 7). It has a picture and a badge of its own
 ## (`EventDef.Look.CLOSING_ROADBLOCK`): a lower barrier with a coil of razor wire along its top,
@@ -2298,22 +2296,22 @@ func _roadblock() -> EventDef:
 ## without it. Its `max_per_day` binds only a scene recipe's rows: the units draw it by its weight
 ## alone, at most one to a unit (`MarbleDraw`), and no daily cap bounds how many a day stands.
 func _closing_roadblock() -> EventDef:
-	var row := _roadblock_draft("closing_roadblock", closing_roadblock_reach(),
+	var row := _roadblock_draft("closing_roadblock", BodySpec.Span.WHOLE_STREET,
 			EventDef.Look.CLOSING_ROADBLOCK)
 	row.closing_its_street()
 	row.drawn(1.0, 4)
 	return row.build()
 
-## The roadblock row with a band reaching `reach` either way across its street from where its body
+## The roadblock row with a band reaching across its street as `span` says from where its body
 ## stands, drawn as `picture`: everything but how often it is drawn, which each row's own builder
 ## says.
-func _roadblock_draft(id: String, reach: float, picture: EventDef.Look) -> EventDraft:
+func _roadblock_draft(id: String, span: BodySpec.Span, picture: EventDef.Look) -> EventDraft:
 	var row := _draft(id)
 	row.look(LookSpec.of(picture))
-	row.body(BodySpec.solid(GroundShape.band(reach))
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.walked_round()
 			.going_on()
-			.as_a_spread())
+			.as_a_spread(), span))
 	# `GOES_ON` and not `PARKS`: his guard leaves his post and gives chase, and `validate()` refuses
 	# `PARKS` for a row that chases. The concrete band turns cars by its tiles.
 	row.from_day(7)
@@ -2948,14 +2946,16 @@ func _firefight() -> EventDef:
 # geometry (inner 40, outer 120, telegraph 0.9) rather than inventing one nothing reads.
 
 ## A hard seal: a tree down kerb to kerb, root plate at one end and crown at the other.
-## `obstructs_within()` 96 is exactly half the 192px street, so `SealPlanner._hard_positions` places a
-## single copy spanning it edge to edge, and `fallen_tree.svg` is authored wider than that so
-## `SpreadLook._draw_spread` draws that one copy rather than repeating a tree across the street.
+## `obstructs_within()` is half its street (`BodySpec.Span.WHOLE_STREET`: 96 of a street of 192px), so
+## `SealPlanner._hard_positions` places a single copy spanning it edge to edge on a street of any width,
+## and `fallen_tree.svg` is authored wider than that so `SpreadLook._draw_spread` draws that one copy
+## rather than repeating a tree across the street.
 func _fallen_tree() -> EventDef:
 	var row := _draft("fallen_tree")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.FALLEN_TREE))
-	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
+			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -2970,7 +2970,8 @@ func _fallen_tree() -> EventDef:
 ## parts below hold for both.
 ##
 ## **The one seal that is solid only in parts, and the one that emits** (PLAYTEST-63). Its shape is
-## the whole-street band: what the picture is fitted to, what the field is stated over, and the disc
+## the whole-street band (`BodySpec.Span.WHOLE_STREET`, so one scene on a street of any width, its two
+## cars stay where they were drawn until the crash is made of cars of its own, step K of the plan): what the picture is fitted to, what the field is stated over, and the disc
 ## every planner clears the street by. `BodySpec.in_pieces()` puts a body under each car and leaves the debris
 ## and the two sidewalks open. The price of walking through one of those gaps is the field, not a
 ## wall: see `CAR_ACCIDENT_INTENSITY`, which overturns *a closure is silent* for this row alone
@@ -2986,11 +2987,11 @@ func _car_accident() -> EventDef:
 	var row := _draft("car_accident")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.CAR_ACCIDENT))
-	row.body(BodySpec.solid(GroundShape.band(96.0))
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.in_pieces(_car_accident_parts())
 			.walked_round()
 			.parked()
-			.as_a_spread())
+			.as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	var gaps := FieldSpec.of(CAR_ACCIDENT_INTENSITY, GroundShape.BAND_RADIUS, 96.0)
 	row.field(gaps)
 	row.warning(WarningSpec.lasting(0.9))
@@ -3070,7 +3071,8 @@ func _burst_water_main() -> EventDef:
 	# The crater is sunk into the road, not standing above it, so the body and the barriers keep
 	# their ordinary geometry and only the shadow patch is refused (its look casts none).
 	row.look(LookSpec.of(EventDef.Look.BURST_MAIN).casting_no_shadow())
-	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
+			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -3091,7 +3093,8 @@ func _works_fence() -> EventDef:
 	# Mesh panels on feet cast thin lines, not a slab, so no body shadow patch goes under the
 	# picture, as under the burst main.
 	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE).casting_no_shadow())
-	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
+			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -3150,7 +3153,8 @@ func _collapsed_frontage() -> EventDef:
 	var row := _draft("collapsed_frontage")
 	row.scripted_on(0, 2)
 	row.look(LookSpec.of(EventDef.Look.COLLAPSED_FRONTAGE))
-	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
+			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -3212,15 +3216,17 @@ func _checkpoint_hut() -> EventDef:
 	return row.build()
 
 ## The lowered boom's body is the arm: a capsule laid across the street (`BodySpec.across_its_street()`),
-## its spine 20px either side of the gate's ground point and rounded by 12px. **Flat along the arm**:
-## her centre stands at most 18px off the street's middle between the two huts' bodies (each stands
-## 64px off and reaches 32, and her body is 14px), so every point she can press the arm at lies on its
-## straight side, where a 32px disc slid her round its edge toward the hut beside it. **Its reach is
-## 32px, the disc's**: the arm's ends are tangent to the huts' bodies as the disc was, every reach read
-## off the row (the planners' clearances, the rig's ground under the boom, how near the arm may be
-## to her before it stays up) is unchanged, and the two lane tiles the disc covered, whose centres lie
-## on the spine, stay covered. The drawn arm, post to post, is longer than the body (about 79px).
-const CHECKPOINT_BOOM_HALF_SPAN := 20.0
+## its spine reaching from either side of the gate's ground point to the rounding's start and rounded by 12px,
+## so it reaches half the road either way (`BodySpec.Span.ROAD`): 32px on a road of 64px, with a spine 20px
+## either side. **Flat along the arm**: her centre stands at most 18px off the street's middle between
+## the two huts' bodies (each stands 64px off and reaches 32, and her body is 14px), so every point she
+## can press the arm at lies on its straight side, where a 32px disc slid her round its edge toward the hut
+## beside it. **Its reach is half the road, the disc's**: the arm's ends are tangent to the huts' bodies as
+## the disc was, on whichever street the door stands, every reach read off the row (the planners'
+## clearances, the rig's ground under the boom, how near the arm may be to her before it stays up)
+## is unchanged on the road it was written for, and the lane tiles the disc covered, whose centres lie on
+## the spine, stay covered. The drawn arm, post to post, is one picture about 79px long, whatever the
+## road.
 const CHECKPOINT_BOOM_RADIUS := 12.0
 
 ## The boom over the roadway between a door's two huts. **It never inspects her**: a lowered boom is
@@ -3242,11 +3248,12 @@ func _checkpoint_gate() -> EventDef:
 	var row := _draft("checkpoint_gate")
 	row.scripted_on(0, 2)
 	row.look(LookSpec.of(EventDef.Look.CHECKPOINT_GATE))
-	row.body(BodySpec.solid(GroundShape.segment(CHECKPOINT_BOOM_HALF_SPAN, CHECKPOINT_BOOM_RADIUS))
+	row.body(_spanning_the_widest_street(BodySpec.solid(
+			GroundShape.segment(0.0, CHECKPOINT_BOOM_RADIUS))
 			.across_its_street()
 			.while_lowered()
 			.walked_round()
-			.parked())
+			.parked(), BodySpec.Span.ROAD))
 	row.field(FieldSpec.of(0.0, 84.0, 120.0).as_one_barrier())
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a district door has its own thought and its own warning (inbox #2066 in
