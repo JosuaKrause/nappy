@@ -383,15 +383,14 @@ direction with real sidewalk tiles:
 
 ## 8. The order of pull requests
 
-B, D and E are each tested on the 7-and-6 fixture as well as on the game's lattice. What failed on a wider street while the lattice was built is section 14, with the step that takes each.
+D and E are each tested on the 7-and-6 fixture as well as on the game's lattice. What failed on a wider street while the lattice was built is section 14, with the step that takes each.
 **Before the streets get two widths, every pick of a street's direction under `src/` is tried the wrong way round**, in a pull
 request of its own that changes tests only: a script swaps the direction at one pick at a time, and a pick
 no test notices gets a check or goes to the step that rebuilds it (the rethink on #2377). The letters are the signed plan's, whose
-A was the lattice as one object (section 3.1) and whose C the route search's cells (section 3.2).
+A was the lattice as one object (section 3.1) and whose B and C the generator and the route search's cells (section 3.2).
 
 | | Mechanism | She sees after it | Stays at today's size | Meets |
 |---|---|---|---|---|
-| B | **The generator on an odd lattice.** The footing's place | nothing | everything | none |
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
@@ -561,11 +560,10 @@ Nothing. The six points open after round 1 were settled in round 2 (`docs/eviden
 
 ## 14. What a run on the wider street showed
 
-Measured while the lattice was built (the pull request #2377). The rows of `test_generator`, `test_tutorial_route`, `test_seals`, `test_events_scheduler` and `test_events_placement` are from a run on the route search's cells as bands (#2386), where `test_route_tree` passes. The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what #2377 touched, until the time was up. 120 passed. Those that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
+Measured while the lattice was built (the pull request #2377). The rows of `test_tutorial_route`, `test_seals`, `test_events_scheduler` and `test_events_placement` are from a run on the route search's cells as bands (#2386), where `test_route_tree` passes. The streets running up were set to a road of three tiles (`Tuning.ROAD_TILES_UP` 3, not committed) and 170 suites were run on it, one at a time, 75 minutes in all: every suite that makes or lays a city, in the order of what #2377 touched, until the time was up. 120 passed. Those that fail are below, each with what its failing lines say and the step of the plan that takes it. None of them is one street's number taken for the other's, as far as the lines traced say.
 
 | Suite | Why it fails on three tiles | Step |
 |---|---|---|
-| `test_generator` | a square 23 tiles wide has no middle for a footing of two | B |
 | `test_tutorial_route` | a tile written for a street of six: on seven it is the road and not the park-side sidewalk | G |
 | `test_seals` | the one-tree street's tree is at a written tile | G |
 | `test_turns` | from a street running across, the turn over the far lane comes out as a turn round: the car drives back the way it came | D |
