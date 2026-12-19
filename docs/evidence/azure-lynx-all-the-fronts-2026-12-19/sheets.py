@@ -67,6 +67,7 @@ class Parts:
     def alone(self, name, color="straw", times=ZOOM):
         """One part on its piece of wall and sidewalk."""
         made, (dx, dy) = self.part(name), self.table[name]["foot"]
+        dy += self.table[name]["over"]  # the foot of the wall
         scene = self.wall(made.size, dy, color)
         if dy < made.height:
             walk, paving = Image.new("RGBA", made.size), Image.open(sheet.PARTS / "paving.png").convert("RGBA")
@@ -362,12 +363,120 @@ def later(parts):
     return made.drawn()
 
 
+def piece(house, times=ZOOM, walk=14):
+    """A house on its sidewalk, cut to its wall and `walk` rows of ground."""
+    top, wide = house.ROOM, house.wide
+    size = (wide, house.foot + walk)
+    scene, paving = Image.new("RGBA", size), sheet.part("paving")
+    for x in range(0, wide, TILE):
+        kit.lay(scene, paving, (x, house.foot))
+    scene.alpha_composite(Image.new("RGBA", size, (0, 0, 0, round(sheet.SHADE * 255))))
+    scene.alpha_composite(house.made.crop((0, 0, *size)))
+    return first.larger(scene.crop((0, top, *size)), times)
+
+
+def escape(parts):
+    """Two bays of a house with its fire escape."""
+    house = House(parts, 2, 4, "clay", pipes=False)
+    house.row("door_red dark_bars").row("dark_plant lit_lamp", 1).row("lit_books dark_drawn", 2).row(
+        "dark_cat lit_kitchen", 3
+    )
+    for floor, name in ((1, "escape_landing_a"), (2, "escape_b"), (3, "escape_a")):
+        house.put(name, 0, floor)
+    return house
+
+
+def old_escape(parts, times):
+    """Today's fire escape on two tiles of today's house."""
+    scene = Image.new("RGBA", (3 * TILE, 4 * TILE + 10))
+    for floor in range(4):
+        foot = 4 * TILE - floor * TILE
+        for column in range(3):
+            at = (column * TILE, foot - TILE)
+            kit.lay(scene, multiplied(parts.drawn("wall"), WALLS["clay"], WALL_SHARE_TODAY), at)
+            if floor:
+                kit.lay(scene, parts.drawn("window_lit" if (floor + column) % 3 == 0 else "window_dark"), at)
+            else:
+                kit.lay(scene, parts.drawn("wall_base"), at)
+                kit.lay(scene, Image.open(sheet.police.ART / "tiles/sidewalk.png").convert("RGBA"), (at[0], foot))
+    for floor, name in ((1, "fire_escape_platform_a"), (2, "fire_escape_b"), (3, "fire_escape_a")):
+        made = parts.drawn(name)
+        kit.lay(scene, made, (24, 4 * TILE - floor * TILE + (TILE if "platform" not in name else 8) - made.height))
+    return first.larger(scene, times)
+
+
+def iron_and_stone(parts, out):
+    """The fire escape, the portico and the two front yards."""
+    for times, name in ((ZOOM, "escape-portico-yards"), (NEAR, "escape-portico-yards-large")):
+        old = [(old_escape(parts, times), "Today"), (parts.today("civic_portico", times=times, rows=2), "Today")]
+        first.page(
+            [
+                [(piece(escape(parts), times=times), "Fire escape"), *old],
+                [(parts.alone("portico", "wheat", times), "Portico")],
+                [
+                    (parts.alone("yard_west", "clay", times), "Her front yards"),
+                    (parts.alone("yard_east", "clay", times), ""),
+                ],
+            ],
+            out / f"{name}.png",
+        )
+
+
+# ---------------------------------------------------------------------------------- the posters ---
+
+POSTERS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
+
+
+def places_for_posters(parts):
+    """The four places a poster could hang at, each on four bays of a ground floor."""
+    a, b, c, d = (House(parts, 4, 1, "straw", pipes=False) for _ in range(4))
+    a.row("lit_bars dark_plant dark_flowers lit_blind")
+    for bay, name in ((0.5, "leader"), (1.5, "rules"), (2.5, "uniform")):
+        a.put(f"poster_{name}", bay)
+    b.row("shop_cafe_shut - shop_grocer_boarded -")
+    for x, name in ((70, "leader"), (100, "rules"), (198, "uniform"), (228, "leader")):
+        b.put(f"poster_{name}", (x - 32) / BAY)
+    c.row("shop_bread - shop_pharmacy -")
+    for x, name in ((58, "leader"), (110, "rules"), (186, "uniform"), (238, "leader")):
+        c.put(f"poster_{name}", (x - 32) / BAY)
+    d.row("lit_lamp dark_plant lit_kitchen dark_drawn")
+    for bay, name in ((0, "leader"), (1, "rules"), (2, "uniform"), (3, "leader")):
+        d.put(f"poster_{name}", bay)
+    return (
+        (a, "A   On the wall, between the windows"),
+        (b, "B   On shut shops"),
+        (c, "C   On the windows of open shops"),
+        (d, "D   On the windows of houses"),
+    )
+
+
+def posters(parts, out):
+    """Where a poster hangs, as the question, and the sheets themselves beside today's."""
+    made = [(piece(house), words) for house, words in places_for_posters(parts)]
+    first.page([made[:2], made[2:]], out / "posters-where.png")
+    large = [[(piece(house, times=NEAR), words)] for house, words in places_for_posters(parts)]
+    first.page(large, out / "posters-where-large.png")
+    sheets = [(f"poster_{name}", "Torn" if name.endswith("torn") else "") for name in
+              (*POSTERS, "leader_torn", "rules_torn", "wanted_torn")]  # fmt: skip
+    first.page(
+        [
+            [(parts.today(f"poster_{name}", over=5), "Today" if name == "leader" else "") for name in POSTERS],
+            [(parts.alone(name), words) for name, words in sheets],
+            *([(parts.alone(name, times=NEAR), words) for name, words in sheets[k : k + 5]] for k in (0, 5)),
+        ],
+        out / "posters.png",
+    )
+
+
 def streets(parts, out):
     for name, build in (("street", ordinary), ("street-later", later)):
         kit.keep(build(parts).convert("RGB"), out / f"{name}.png")
 
 
-PAGES = {"shops": shops, "shut": shut, "doors": doors, "windows": windows, "streets": streets}
+PAGES = {
+    "shops": shops, "shut": shut, "doors": doors, "windows": windows, "iron": iron_and_stone, "posters": posters,
+    "streets": streets,
+}  # fmt: skip
 
 
 def main():

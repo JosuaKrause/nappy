@@ -60,6 +60,23 @@ A shop without an awning has a board over its window, carved with what it sells,
 **What is busy at the game's size:** the shelves at the back of the greengrocer, the cafe and the pharmacy are spots of color; the wares in
 front, the lamps and the tills read. The cafe is the weakest: its tables read as brown with white spots, and the cup over the door tells it.
 
+## Shut, boarded up, burnt
+
+| Picture | What it shows |
+|---|---|
+| `shops-shut.png` | Every shop shut and boarded up and the burnt one, as large as on the screen, under today's |
+| `shops-shut-large.png` | Three times as large |
+
+- **Shut:** a shutter of steel slats in its rails before the door and another before the window, each with its box, two handles and a lock;
+  a scrawl sprayed over the slats, another on each shop. The paint and the sign are bleached by the sun.
+- **Boarded up:** planks nailed over the window, two of them broken off, so that one sees the empty shop behind cracked glass; boards with
+  a brace over the door. The lamps are dead.
+- **Burnt:** the wood is charred, the awning hangs in rags from a bent bar, teeth of glass stand in the frames, beams lie in the room,
+  two planks are nailed over the door, and soot goes up the wall. One picture does for every kind, as today.
+
+**What looks weak:** every boarded up door is the same but for its wood, and the soot over the burnt shop stands in four points, like
+flames.
+
 ## Make them again
 
 Made from main at d586c93e78726caffbbcc49373672cbf30deb0d9 with Blender 5.2.5 LTS, with no window. From the root of the repository:

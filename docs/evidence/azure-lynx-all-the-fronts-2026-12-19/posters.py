@@ -65,7 +65,7 @@ class Poster:
         scene.thing(2, 1)
         groups = {}
         for j, i in zip(*np.nonzero(held), strict=True):
-            code = "".join(f"{round(round(c * 15) * 17):02x}" for c in paint[j, i, :3])
+            code = "".join(f"{round(round(c * 31) * 255 / 31):02x}" for c in paint[j, i, :3])
             groups.setdefault(code, []).append((j, i))
         for code, cells in groups.items():
             points, faces = [], []

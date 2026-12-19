@@ -168,7 +168,7 @@ def main():
     table = {}
     for name, (_build, west, foot, size) in PARTS.items():
         line = next((rows for part, rows in OVER.items() if name.startswith(part)), 0)
-        table[name] = {"foot": [-west, size[1] + foot - line]}
+        table[name] = {"foot": [-west, size[1] + foot - line], "over": line}
     (options.out / "parts.json").write_text(json.dumps(table, indent=1) + "\n")
 
 
