@@ -541,12 +541,13 @@ class Walk:
 		_t.add_child(watch)
 		watch.set_physics_process(false)
 		watch.use_player(_player)
-		watch.begin_walk(route)
+		var asked_route: TutorialRoute = null if OS.get_environment("WALK_NOROUTE") != "" else route
+		watch.begin_walk(asked_route)
 		_cross = CrossStreetWatcher.new(city.map(), _events, NearestCrossing.new(city.map()))
-		_cross.begin_walk(route)
+		_cross.begin_walk(asked_route)
 		_sights = SeenThings.new(_events, city.map(), NearestCrossing.new(city.map()),
 				OpenStreet.new(city.map(), WayBack.new(city.map())))
-		_sights.begin_walk(route)
+		_sights.begin_walk(asked_route)
 		var up := _on_up
 		var down := _on_down
 		var leaving := _on_leaving
@@ -1040,9 +1041,10 @@ class Walk:
 		if hint == &"walk_wide" and about == &"cross":
 			if direction != Vector2i.ZERO:
 				_arrow_up[thing] = direction
-				var against := heading.dot(Vector2(direction)) < 0.0
-				print("ARROW %s: at %.1f %s, way %s, manner %s, her heading %s%s" % [_tag(), _clock, row, direction, manner,
-						heading.snapped(Vector2(0.01, 0.01)), " AGAINST" if against else ""])
+				var against := heading.dot(Vector2(direction)) < -FarSidewalk.ACROSS_SLACK
+				print("ARROW %s: at %.1f %s, way %s, manner %s, her heading %s%s%s" % [_tag(), _clock, row, direction, manner,
+						heading.snapped(Vector2(0.01, 0.01)), " AGAINST" if against else "",
+						" BARE_ROAD" if _is_bare_road_across(direction) else ""])
 			elif _arrow_up.has(thing):
 				print("ARROWOFF %s: at %.1f %s, the arrow that went up %s came off: %s" % [_tag(), _clock, row,
 						_arrow_up[thing], _fact_that_took_it_off(thing)])
@@ -1050,6 +1052,22 @@ class Walk:
 		elif direction != Vector2i.ZERO and hint != &"cross_street" and hint != &"turn_back" and hint != &"back_to_route" \
 				and hint != &"way_to_park":
 			print("ARROWOTHER %s: at %.1f %s/%s carries %s" % [_tag(), _clock, hint, about, direction])
+
+	## Whether the way across from where she stands, `direction`, runs over no crosswalk's stripes before the far sidewalk: she
+	## would step onto bare road (the plan's "arrows over bare road", counted on a walk given no route).
+	func _is_bare_road_across(direction: Vector2i) -> bool:
+		var from := _player.global_position
+		var crossed_road := false
+		for step in range(1, 12 * Tuning.TILE_SIZE / 8):
+			var tile := _map.world_to_tile(from + Vector2(direction) * float(step * 8))
+			var type := _map.tile_at(tile)
+			if type == GameEnums.TileType.CROSSING:
+				return false
+			if type == GameEnums.TileType.ROAD:
+				crossed_road = true
+			elif crossed_road and type == GameEnums.TileType.SIDEWALK:
+				return true
+		return false
 
 	## Which of the three facts of the street turned false for the thing sorted *cross* with id `thing`.
 	func _fact_that_took_it_off(thing: int) -> String:

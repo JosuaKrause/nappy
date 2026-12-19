@@ -2,7 +2,7 @@ class_name SeenThing
 extends RefCounted
 ## **One thing in sight and what it is**: the live event, its case (`SeenCase`), whether it stands on her
 ## own sidewalk, how far from her it stands, the direction her way ran at its nearest point when it
-## was sorted and the street across her way there. A value made by `SeenThings` once a look and read by the watchers that name it.
+## was sorted, the street across her way there and whether it stood on her side of that street. A value made by `SeenThings` once a look and read by the watchers that name it.
 
 var _event: EventInstance
 var _id := 0
@@ -14,6 +14,7 @@ var _on_her_sidewalk := false
 var _distance := 0.0
 var _way := Vector2.DOWN
 var _place: HerPlace
+var _stood_on_her_side := false
 
 func _init(event: EventInstance, case: SeenCase.Kind, on_her_sidewalk: bool, distance: float,
 		way: Vector2, place: HerPlace) -> void:
@@ -27,6 +28,7 @@ func _init(event: EventInstance, case: SeenCase.Kind, on_her_sidewalk: bool, dis
 	_distance = distance
 	_way = way
 	_place = place
+	_stood_on_her_side = place.street().is_on_her_side(event.body_position())
 
 ## The id of its event, taken when it was sorted: what it is told apart by after it is gone.
 func id() -> int:
@@ -68,6 +70,11 @@ func way() -> Vector2:
 ## sorted, derived once a frame (`HerPlace`).
 func place() -> HerPlace:
 	return _place
+
+## Whether it stood on her side of its street when it was sorted: on her own sidewalk or the carriageway, and not on
+## the far sidewalk or off the street (an alley, a side street's tiles), as `FarSidewalk.is_on_her_side()` reads it.
+func stood_on_her_side() -> bool:
+	return _stood_on_her_side
 
 ## Whether its event is still in the world.
 func is_standing() -> bool:

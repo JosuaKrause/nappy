@@ -45,7 +45,7 @@ static func id_of(kind: Kind) -> StringName:
 			return &"fine_quiet"
 	return &""
 
-## The cases whose thing is one to avoid: its thought carries the sound lines.
+## The cases whose thing is one to avoid: its thought carries the sound lines, or for *cross* the arrow across the street.
 static func to_avoid() -> Array[Kind]:
 	return [Kind.CROSS, Kind.KEEP_AWAY, Kind.NOT_THAT_WAY]
 

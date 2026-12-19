@@ -839,12 +839,12 @@ func _test_a_thing_is_sorted_where_she_stands_only_on_a_sidewalk_of_a_street(t: 
 			"and on the carriageway of the street too, a thing the line reaches and the carriageway straight on does not")
 
 ## A thing to cross for on a street with a crosswalk, sorted *cross*: the real `SeenThings` over the stand-in map and
-## events, and the thing sorted. `run` is handed the thing the fake is (to move or silence), the map (to shut a tile) and
-## the real `SeenThings`.
-func _cross_thing(map: FakeStreetMap, tweak: Callable) -> bool:
+## events, and the thing sorted (at `at`, or by her side). `tweak` is called with the fake thing and the map after the
+## sorting, to move or silence the thing; answers whether the real `SeenThings` still holds it to cross for.
+func _cross_thing(map: FakeStreetMap, tweak: Callable, at := Vector2.INF) -> bool:
 	map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 + 6), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var thing := _thing(_her(7) + Vector2(-16.0, 0.0), 20.0, 200.0)
+	var thing := _thing(_her(7) + Vector2(-16.0, 0.0) if at == Vector2.INF else at, 20.0, 200.0)
 	thing.loudest_falls_off = true
 	thing.thought_spec = Shipped.rows().by_id("homeless_yeller").thought()
 	_everywhere(thing, events)
@@ -891,3 +891,7 @@ func _test_a_thing_that_is_gone_or_has_left_the_street_is_no_longer_to_cross_for
 	var turned_off := func(thing: FakeEvent, _map: FakeStreetMap) -> void:
 		thing.body_at = _her(7) + Vector2(-200.0, 0.0)
 	t.check(not _cross_thing(_street(), turned_off), "a thing that has left the street is not")
+	var as_sorted := func(_thing: FakeEvent, _map: FakeStreetMap) -> void: pass
+	var beside := _her(7) + Vector2(-100.0, 0.0)
+	t.check(_cross_thing(_street(), as_sorted, beside),
+			"a thing sorted from an alley beside her side, that never stood on the street, has none to leave: still to cross for")

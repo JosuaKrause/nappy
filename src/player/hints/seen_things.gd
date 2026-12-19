@@ -162,7 +162,8 @@ func give_back(thing: SeenThing) -> void:
 ## **Whether crossing is still the answer to `thing`, a thing sorted *cross***, as the arrow of its thought needs to know
 ## whether it is still true: the three facts that made it *cross*, asked again of the street it was sorted on, abreast of
 ## where the thing stands now (a dog walker walks, and the street's `FarSidewalk` is anchored where he was sorted):
-## the thing is still standing on her side of that street, neither gone over to the far sidewalk nor off the street;
+## the thing has not gone over to the far sidewalk, nor left her side of the street it stood on (a thing that never stood on
+## it, a noise down a side street, has none to leave);
 ## its noise still reaches her sidewalk (`_case_of()`'s test, at the lane abreast of it); and crossing still answers
 ## (`_crossing_answers()`). Her own heading and facing are never asked, so an arrow does not leave as she begins to
 ## obey it. This re-asks the test of *cross* here and nowhere else, the one place a thing's case is decided.
@@ -172,7 +173,7 @@ func is_still_to_cross_for(thing: SeenThing) -> bool:
 	var event := thing.event()
 	var street := thing.place().street()
 	var at := event.body_position()
-	if not street.is_on_her_side(at):
+	if street.stands_across(at) or (thing.stood_on_her_side() and not street.is_on_her_side(at)):
 		return false
 	if event.loudest_at(street.farthest_lane_abreast_of(at)) <= Tuning.EXCITEMENT_DECAY_WALKING:
 		return false
