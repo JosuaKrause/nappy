@@ -1,7 +1,7 @@
 class_name BuildingFacade
 extends RefCounted
 ## **What shows on the front of one building**, as plain numbers: how wide and how high its wall
-## is, which of its columns another building's roof covers, where each window stands, where its
+## is, which of it another building's roof covers, where each window stands, where its
 ## entrance and its shops are, what stands out from the wall, and what stands on the roof. The
 ## building answers it (`Building.facade()`) and the city's fronts find the one behind a sidewalk
 ## (`CityFronts.facade_behind()`), for whatever is drawn over a front without being part of it: the
@@ -9,8 +9,10 @@ extends RefCounted
 ## for, and holds no building.
 ##
 ## **Every place in it is measured from `foot()`**, the west end of the wall's ground line, x to the
-## east and y down the screen, so a point of the wall has a negative y. Rows are counted from the
-## ground, row 0 the ground floor, and columns from the west.
+## east and y down the screen, so a point of the wall has a negative y. The wall and the roof are
+## handed in lot tiles and answered in pixels, and a picture on the front is where it is drawn: how the
+## building divides its front into bays and floors (`FrontGrid`) is in none of it but the names of the
+## windows, so whatever is drawn over a front asks no grid of its own.
 
 const TILE := float(Tuning.TILE_SIZE)
 
@@ -44,7 +46,8 @@ var _standing_out: Array[Overlay] = []
 var _roof_units: Array[Vector2i] = []
 
 ## A front whose wall's ground line begins at `foot` in the world, `wall_rows` tiles of wall under
-## `roof_rows` tiles of roof, drawn over `open` (`open_runs()`).
+## `roof_rows` tiles of roof, drawn over the stretches of tile columns `open`, each from its first to
+## the one after its last (`open_wall()`).
 func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i]) -> void:
 	_foot = foot
 	_wall_rows = wall_rows
@@ -53,19 +56,19 @@ func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i])
 
 # ------------------------------------------------------------------- built with ---
 
-## The windows, each by its column and row with the top-left corner of its picture, and whether
+## The windows, each by its bay and floor with the top-left corner of its picture, and whether
 ## they are the tall ones. The front as it stands: only the windows that are drawn.
 func with_windows(windows: Dictionary[Vector2i, Vector2], tall: bool) -> BuildingFacade:
 	_windows = windows
 	_tall_windows = tall
 	return self
 
-## An entrance door in the column that begins at `west`.
+## An entrance door whose picture begins at `west`.
 func with_an_entrance(west: float) -> BuildingFacade:
 	_entrance = west
 	return self
 
-## Its shops, each two columns wide, by where each begins.
+## Its shops, by where each one's picture begins.
 func with_shops(wests: PackedFloat32Array) -> BuildingFacade:
 	_shops = wests
 	return self
@@ -94,12 +97,15 @@ func head() -> float:
 func roof_rows() -> int:
 	return _roof_rows
 
-## The stretches of the front that are drawn, each from its first column to the one after its last,
-## from the west: the whole width, or what another building's roof leaves of it.
-func open_runs() -> Array[Vector2i]:
-	return _open
+## The stretches of the wall that are drawn, each as its west end and its east end, from the west: the
+## whole width, or what another building's roof leaves of it.
+func open_wall() -> Array[Vector2]:
+	var stretches: Array[Vector2] = []
+	for run in _open:
+		stretches.append(Vector2(run) * TILE)
+	return stretches
 
-## Every window drawn on the wall: its column and row, and the top-left corner of its picture.
+## Every window drawn on the wall: its bay and floor, and the top-left corner of its picture.
 func windows() -> Dictionary[Vector2i, Vector2]:
 	return _windows
 
@@ -107,11 +113,11 @@ func windows() -> Dictionary[Vector2i, Vector2]:
 func has_tall_windows() -> bool:
 	return _tall_windows
 
-## Where the column of the entrance door begins, or `INF` with none.
+## Where the picture of the entrance door begins, or `INF` with none.
 func entrance() -> float:
 	return _entrance
 
-## Where each shop begins, two columns wide.
+## Where the picture of each shop begins.
 func shops() -> PackedFloat32Array:
 	return _shops
 
