@@ -89,7 +89,7 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 			< _distance_to_rect(door, _frontage_of(map, further)),
 			"both blocks are out of her sight and the first is nearer, or this test checks nothing")
 	var frontage := _frontage_of(map, further)
-	var cell := map.world_to_tile(frontage.get_center()) / ReachabilityGrid.CELL
+	var cell := map.route_cells().cell_of(map.world_to_tile(frontage.get_center()))
 	var tree := FakeRouteTree.new(map).set_cells_ahead({cell: 100.0})
 	t.check(frontage.has_point(tree.cell_centre(cell)),
 			"the cell the tree names lies in the further block's frontage")
@@ -318,7 +318,7 @@ func _test_the_market_waits_while_she_can_see_it(t: TestRunner) -> void:
 		state.begin_day(map.plans_by_block(), ResistanceHappenings.MARKET_DAY)
 		var block: Vector2i = [NEARER_MARKET, FURTHER_MARKET][which]
 		var her := _frontage_of(map, block).get_center()
-		var cell := map.world_to_tile(her) / ReachabilityGrid.CELL
+		var cell := map.route_cells().cell_of(map.world_to_tile(her))
 		var tree := FakeRouteTree.new(map).set_cells_ahead({cell: 100.0})
 		t.check(_frontage_of(map, block).has_point(tree.cell_centre(cell)),
 				"the cell the tree names lies in the block's frontage")

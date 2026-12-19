@@ -406,8 +406,7 @@ func _ground_by_cell(def: EventDef) -> Dictionary:
 	if not _by_cell.has(def):
 		var found := {}
 		for tile: Vector2i in _ground.tiles_of(def):
-			var cell := Vector2i(floori(tile.x / float(ReachabilityGrid.CELL)),
-					floori(tile.y / float(ReachabilityGrid.CELL)))
+			var cell := _map.route_cells().cell_of(tile)
 			if not found.has(cell):
 				found[cell] = [] as Array[Vector2i]
 			(found[cell] as Array[Vector2i]).append(tile)

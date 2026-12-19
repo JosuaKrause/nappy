@@ -11,6 +11,8 @@ description: Rules for the city — the lattice and what may change about it, ti
   it, and no purpose change moves a walkable tile.
 - **Where a street starts and how wide it is are asked of `StreetLattice`**, for the street that is
   meant (`CityMap.lattice()`). `tools/check_lattice_readers.py` holds it.
+- **Which route cell a tile is in, and how big that cell is, are asked of `CityMap.route_cells()`**:
+  a cell is one band of the lattice (`RouteCells`), so its tiles all lie in the same band of a street each way, or in the same block; whether they can be walked is asked tile by tile.
 - **Every day stays winnable**: at least two distinct calm areas stay reachable from home.
 - **Closures and events are checked before they are accepted, never repaired afterwards.**
 - **Anything new that closes a street goes through `ClosurePlanner`.** `tools/check_closure_writers.py` holds it.

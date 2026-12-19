@@ -167,7 +167,7 @@ func _note_exit_streets(seed_value: int, map: CityMap, plan: FinalePlanner.Plan,
 	for chain in plan.chains:
 		var streets: Array[Dictionary] = []
 		for segment in plan.open_streets:
-			if not SealPlanner.runs_through(segment, chain.cells):
+			if not SealPlanner.runs_through(segment, map.route_cells(), chain.cells):
 				continue
 			var rect := segment.tile_rect()
 			var world := map.tile_rect_to_world(rect).grow(1.0)

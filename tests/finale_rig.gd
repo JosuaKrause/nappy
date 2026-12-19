@@ -125,8 +125,8 @@ func _test_the_two_chains_part_at_the_door_and_never_meet_again(t: TestRunner) -
 		var plan: FinalePlanner.Plan = built["plan"]
 		t.check(plan.chains.size() == 2, "seed %d plans two chains" % seed_value)
 		var exit_map: CityMap = built["map"]
-		var door: Vector2i = exit_map.world_to_tile(FinalePlanner.service_exit_world_position(exit_map)) \
-				/ ReachabilityGrid.CELL
+		var door := exit_map.route_cells().cell_of(
+				exit_map.world_to_tile(FinalePlanner.service_exit_world_position(exit_map)))
 		var shared: Array[Vector2i] = []
 		for cell: Vector2i in plan.chains[0].cells:
 			if cell != door and plan.chains[1].cells.has(cell):
@@ -161,7 +161,7 @@ func _test_each_chain_passes_three_distinct_calm_areas(t: TestRunner) -> void:
 			for stop: FinalePlanner.CalmArea in chain.stops:
 				var reached := false
 				for tile: Vector2i in stop.tiles:
-					if chain.cells.has(tile / ReachabilityGrid.CELL):
+					if chain.cells.has(map.route_cells().cell_of(tile)):
 						reached = true
 						break
 				t.check(reached, "seed %d: the walk enters the calm it stops at" % seed_value)
@@ -178,7 +178,7 @@ func _test_each_chain_reaches_its_own_edge(t: TestRunner) -> void:
 			t.check(chain.complete, "seed %d: a chain is walkable end to end" % seed_value)
 			var exit := FinalePlanner.exit_tile(map, chain.exit_kind)
 			var name := "tunnel" if chain.exit_kind == CityExit.Kind.TUNNEL else "bridge"
-			t.check(chain.cells.has(exit / ReachabilityGrid.CELL),
+			t.check(chain.cells.has(map.route_cells().cell_of(exit)),
 					"seed %d: the %s chain reaches its own edge" % [seed_value, name])
 			t.check(Tile.is_road(map.tile_at(exit)),
 					"seed %d: the %s ends on the spine's own carriageway" % [seed_value, name])
@@ -236,7 +236,7 @@ func _test_every_street_off_the_chains_is_sealed(t: TestRunner) -> void:
 		for segment in map.street_network().segments():
 			if not map.has_street(segment.key()):
 				continue
-			if SealPlanner.runs_through(segment, plan.open_cells):
+			if SealPlanner.runs_through(segment, map.route_cells(), plan.open_cells):
 				continue
 			if hers and segment.key() == hers.key():
 				continue

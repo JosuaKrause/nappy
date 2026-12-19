@@ -612,7 +612,7 @@ func _allowed_mask(map: CityMap, route: Array, area_rect: Rect2i,
 	mask.resize(map.size_in_tiles().x * map.size_in_tiles().y)
 	mask.fill(0)
 	for cell: Vector2i in route:
-		var origin: Vector2i = cell * ReachabilityGrid.CELL
+		var origin: Vector2i = map.route_cells().rect_of(cell).position
 		var segment := map.street_network().segment_containing(origin)
 		if segment:
 			_add_street(mask, map, segment, with_carriageway)
@@ -620,9 +620,8 @@ func _allowed_mask(map: CityMap, route: Array, area_rect: Rect2i,
 		if Lattices.game().junction_at(origin) != Vector2i(-1, -1):
 			_add_junction(mask, map, Lattices.game().junction_at(origin))
 			continue
-		for slot in ReachabilityGrid.CELL * ReachabilityGrid.CELL:
-			_add_tile(mask, map, origin + Vector2i(slot % ReachabilityGrid.CELL,
-					slot / ReachabilityGrid.CELL))
+		for tile in map.rect_tiles(map.route_cells().rect_of(cell)):
+			_add_tile(mask, map, tile)
 
 	# Both ends, exempt from being charged for their own doorway.
 	var home := ClosurePlanner.home_street(map)
@@ -1101,14 +1100,14 @@ func _mid_block_crossings_of(map: CityMap, route: Array) -> Array[GameEnums.Stre
 		var after: Vector2i = route[i + 1]
 		if not _is_a_mid_block_road_cell(map, middle):
 			continue
-		var segment := map.street_network().segment_containing(middle * ReachabilityGrid.CELL)
+		var segment := map.street_network().segment_containing(map.route_cells().rect_of(middle).position)
 		if not segment:
 			continue
-		var one := _pavement_band(before * ReachabilityGrid.CELL, segment)
-		var other := _pavement_band(after * ReachabilityGrid.CELL, segment)
+		var one := _pavement_band(map.route_cells().rect_of(before).position, segment)
+		var other := _pavement_band(map.route_cells().rect_of(after).position, segment)
 		if one >= 0 and other >= 0 and one != other:
 			found.append(map.street_kind_at(not segment.horizontal,
-					middle * ReachabilityGrid.CELL))
+					map.route_cells().rect_of(middle).position))
 	return found
 
 ## Whether a route stands on the spine's own corridor anywhere — the context the mid-block count
@@ -1119,7 +1118,7 @@ func _touches_the_spine(map: CityMap, route: Array) -> bool:
 	if map.main_road_corridor() < 0:
 		return false
 	for cell: Vector2i in route:
-		var origin: Vector2i = cell * ReachabilityGrid.CELL
+		var origin: Vector2i = map.route_cells().rect_of(cell).position
 		if map.street_kind_at(true, origin) == GameEnums.StreetKind.MAIN:
 			return true
 	return false
@@ -1130,10 +1129,10 @@ func _road_stretches_of(map: CityMap, route: Array) -> String:
 	for cell: Vector2i in route:
 		if not _is_a_mid_block_road_cell(map, cell):
 			continue
-		var segment := map.street_network().segment_containing(cell * ReachabilityGrid.CELL)
+		var segment := map.street_network().segment_containing(map.route_cells().rect_of(cell).position)
 		if segment:
 			found["%s %s" % [segment.key(), GameEnums.StreetKind.keys()[
-					map.street_kind_at(not segment.horizontal, cell * ReachabilityGrid.CELL)]]] = true
+					map.street_kind_at(not segment.horizontal, map.route_cells().rect_of(cell).position)]]] = true
 	if found.is_empty():
 		return "no carriageway cell on the route at all"
 	var named: Array = found.keys()
@@ -1141,7 +1140,7 @@ func _road_stretches_of(map: CityMap, route: Array) -> String:
 			named.size(), "" if named.size() == 1 else "s"]
 
 func _is_a_mid_block_road_cell(map: CityMap, cell: Vector2i) -> bool:
-	var origin: Vector2i = cell * ReachabilityGrid.CELL
+	var origin: Vector2i = map.route_cells().rect_of(cell).position
 	var segment := map.street_network().segment_containing(origin)
 	return segment != null and _is_a_carriageway_tile(map, origin, segment.horizontal)
 

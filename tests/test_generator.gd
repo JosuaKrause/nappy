@@ -1022,10 +1022,9 @@ func _test_bollards_stand_where_the_paving_begins(t: TestRunner) -> void:
 					% [_seed(i), span, rows.size()])
 
 ## An alley is `ALLEY_WIDTH_TILES` (2) tiles wide, and its offset from the lot edge is rolled even
-## so it lands exactly on a cell boundary — one cell wide under `ReachabilityGrid`, never two. Both
-## the offset itself and the alley's absolute position have to be even: the offset is rolled from
-## the lot edge, and the lot edge is even by construction, so an even offset is what makes the
-## alley's own tile coordinate even too.
+## so it lands exactly on a cell's edge — one cell wide to the route search, never two. The cells of a
+## block are two tiles wide from the block's own edge (`RouteCells`), so an even offset is what starts
+## the alley on one.
 func _test_an_alley_is_exactly_one_cell_wide(t: TestRunner) -> void:
 	var checked := 0
 	for i in 40:
@@ -1033,9 +1032,10 @@ func _test_an_alley_is_exactly_one_cell_wide(t: TestRunner) -> void:
 		for alley in map.alley_lots():
 			checked += 1
 			var vertical := alley.size.x == Tuning.ALLEY_WIDTH_TILES
-			var offset_coordinate := alley.position.x if vertical else alley.position.y
-			t.check(offset_coordinate % ReachabilityGrid.CELL == 0,
-					"seed %d: alley %s starts on an even tile coordinate" % [_seed(i), alley])
+			var cell := map.route_cells().rect_of(map.route_cells().cell_of(alley.position))
+			var is_one_cell := cell.position.x == alley.position.x and cell.size.x == alley.size.x \
+					if vertical else cell.position.y == alley.position.y and cell.size.y == alley.size.y
+			t.check(is_one_cell, "seed %d: alley %s is one route cell wide (%s)" % [_seed(i), alley, cell])
 	t.check(checked > 0, "some generated city has an alley to check (%d found)" % checked)
 
 	# The roll behind it: the offset from the block's edge is even and leaves at least two tiles of

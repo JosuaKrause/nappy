@@ -56,8 +56,8 @@ func _measure(map: CityMap, day: int, c: Dictionary) -> void:
 		for route in branch.routes:
 			var met := {}
 			for cell: Vector2i in route:
-				var origin: Vector2i = cell * ReachabilityGrid.CELL
-				var at := map.tile_to_world(origin + Vector2i.ONE)
+				var ground := map.route_cells().rect_of(cell)
+				var at := map.tile_to_world(ground.position + Vector2i.ONE)
 				var view := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 				var live := 0
 				var shown := 0
@@ -66,8 +66,7 @@ func _measure(map: CityMap, day: int, c: Dictionary) -> void:
 						live += 1
 					if view.intersects(Rect2(carts[i] + PICTURE.position, PICTURE.size)):
 						shown += 1
-					var f := tiles[i] - origin
-					if f.x >= 0 and f.y >= 0 and f.x < ReachabilityGrid.CELL and f.y < ReachabilityGrid.CELL:
+					if ground.has_point(tiles[i]):
 						met[i] = true
 				c["live_max"] = maxi(int(c["live_max"]), live)
 				c["screen_max"] = maxi(int(c["screen_max"]), shown)

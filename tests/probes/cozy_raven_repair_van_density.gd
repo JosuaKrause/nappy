@@ -15,7 +15,7 @@ extends RefCounted
 ## inside `Tuning.EVENT_STREAM_RADIUS` of her at any cell, the most with their picture's box in her
 ## view (`Tuning.VIEW_HALF_EXTENT` about her) at any cell and the mean over every cell walked, the
 ## routes walked, the distinct vans a route meets (a van whose tile lies in one of the route's own
-## cells, `ReachabilityGrid.CELL` tiles square, so one sidewalk: the sidewalk she walks) and the share
+## cells (`RouteCells`), so one sidewalk: the sidewalk she walks) and the share
 ## of routes that meet one, the vans standing on a tile a route runs along (`Corridor.carries_a_route()`),
 ## and each crew's count: the picture a live van is drawn in, read off the tile its body stands on by
 ## the look itself (`LookSpec.variant_at()`, which `EventInstance` holds the answer of).
@@ -77,8 +77,8 @@ func _measure(map: CityMap, day: int, row: EventDef, c: Dictionary) -> void:
 		for route in branch.routes:
 			var met := {}
 			for cell: Vector2i in route:
-				var origin: Vector2i = cell * ReachabilityGrid.CELL
-				var at := map.tile_to_world(origin + Vector2i.ONE)
+				var ground := map.route_cells().rect_of(cell)
+				var at := map.tile_to_world(ground.position + Vector2i.ONE)
 				var view := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 				var live := 0
 				var shown := 0
@@ -87,8 +87,7 @@ func _measure(map: CityMap, day: int, row: EventDef, c: Dictionary) -> void:
 						live += 1
 					if view.intersects(Rect2(vans[i] + PICTURE.position, PICTURE.size)):
 						shown += 1
-					var f := tiles[i] - origin
-					if f.x >= 0 and f.y >= 0 and f.x < ReachabilityGrid.CELL and f.y < ReachabilityGrid.CELL:
+					if ground.has_point(tiles[i]):
 						met[i] = true
 				c["live_max"] = maxi(int(c["live_max"]), live)
 				c["screen_max"] = maxi(int(c["screen_max"]), shown)

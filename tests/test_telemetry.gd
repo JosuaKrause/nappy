@@ -495,7 +495,7 @@ func _test_the_map_picture_draws_the_corridor(t: TestRunner) -> void:
 
 	var missed := 0
 	for cell: Vector2i in on_the_tree:
-		var tile: Vector2i = cell * ReachabilityGrid.CELL
+		var tile := map.route_cells().rect_of(cell).position
 		var before := plain.get_pixel(tile.x * TelemetryMap.SCALE, tile.y * TelemetryMap.SCALE)
 		var after := drawn.get_pixel(tile.x * TelemetryMap.SCALE, tile.y * TelemetryMap.SCALE)
 		if after == before:
@@ -515,13 +515,13 @@ func _test_the_map_picture_draws_the_corridor(t: TestRunner) -> void:
 
 	var elsewhere := 0
 	var checked := 0
-	for cy in map.size_in_tiles().y / ReachabilityGrid.CELL:
-		for cx in map.size_in_tiles().x / ReachabilityGrid.CELL:
+	for cy in map.route_cells().count().y:
+		for cx in map.route_cells().count().x:
 			var cell := Vector2i(cx, cy)
 			if on_the_tree.has(cell):
 				continue
 			checked += 1
-			var tile := cell * ReachabilityGrid.CELL
+			var tile := map.route_cells().rect_of(cell).position
 			var before := plain.get_pixel(tile.x * TelemetryMap.SCALE, tile.y * TelemetryMap.SCALE)
 			var after := drawn.get_pixel(tile.x * TelemetryMap.SCALE, tile.y * TelemetryMap.SCALE)
 			if after != before:
@@ -1162,10 +1162,10 @@ class _FixedTree extends RouteTree:
 	## Three cells across the vertical street at corridor 3, from the top of the map to well down.
 	static func along_a_street() -> _FixedTree:
 		var tree := _FixedTree.new()
-		var first := Lattices.up().period() * 3 / ReachabilityGrid.CELL
-		for x in Lattices.up().width() / ReachabilityGrid.CELL:
+		var box := RouteCells.new(Lattices.game()).cell_of(Lattices.game().box_origin(Vector2i(3, 0)))
+		for x in 3:
 			for y in range(4, 30):
-				tree.footprint.append(Vector2i(first + x, y))
+				tree.footprint.append(Vector2i(box.x + x, y))
 		return tree
 
 	## Overrides RouteTree.cells.

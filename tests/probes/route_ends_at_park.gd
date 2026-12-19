@@ -52,9 +52,6 @@ static func _own_of(map: CityMap, area: ClosurePlanner.CalmArea) -> Own:
 				own.junctions[segment.b] = true
 	return own
 
-static func _origin_of(cell: Vector2i) -> Vector2i:
-	return cell * ReachabilityGrid.CELL
-
 static func _median(values: Array[int]) -> int:
 	if values.is_empty():
 		return 0
@@ -129,7 +126,7 @@ func run(t: TestRunner) -> void:
 					var visited := {}
 					for i in cells.size():
 						var cell: Vector2i = cells[i]
-						var tile := _origin_of(cell)
+						var tile := map.route_cells().rect_of(cell).position
 						if own.edge.touches(tile):
 							touching += 1
 						# A courtyard's end cell straddles its edge: part of the archway cell is
@@ -182,7 +179,7 @@ func run(t: TestRunner) -> void:
 							for i in range(1, route.size()):
 								var cell: Vector2i = route[i]
 								var segment := map.street_network().segment_containing(
-										_origin_of(cell))
+										map.route_cells().rect_of(cell).position)
 								if segment and segment.key() == key:
 									if branch == branch_here:
 										own_route = true

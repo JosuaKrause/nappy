@@ -556,7 +556,7 @@ func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
 			_put_node_of(tile, bars.ground)
 	var edge := CalmEdge.of(map, area.rect)
 	for cell in edge.cells():
-		for tile in _rect_tiles(CalmEdge.rect_of(cell)):
+		for tile in _rect_tiles(map.route_cells().rect_of(cell)):
 			_put_node_of(tile, bars.streets)
 	for key in edge.streets():
 		bars.street_keys[key] = true
@@ -886,9 +886,9 @@ func _ways_including_the_spine(node: int) -> Array:
 ## leaving its pavements and its road on the tree for a closure or a seal to find.
 ##
 ## **A junction box is kept whole — all nine cells of it — rather than the crosswalk tiles alone.**
-## The box is as wide as the two streets that cross there (`StreetLattice.box_rect()`), and where a
-## street's width and the period are both even (6 and 14) the box is exactly three by three `ReachabilityGrid` cells
-## and a cell is never half in it. Keeping the whole box is what the line is measured against —
+## The box is as wide as the two streets that cross there (`StreetLattice.box_rect()`), which is
+## three by three cells whatever their widths (`RouteCells`), and
+## a cell is never half in it. Keeping the whole box is what the line is measured against —
 ## `tests/probes/m129_zero_cost_line.gd` takes a junction box as ground in one piece, *"which is
 ## exactly where a zebra or a signalled line stands"* — and keeping only the crosswalk cells would
 ## refuse the two corner cells a route turning at that junction has to pass through.
@@ -1166,7 +1166,7 @@ func cells() -> Array[Vector2i]:
 ## Builds `_street_keys` the first time anything asks a segment-level question. A node's cell
 ## resolves to a segment exactly when the cell is wholly street — `StreetNetwork.segment_
 ## containing` already tells a street tile from a junction or a block-interior one, and a cell
-## never straddles that distinction (docs/TODO.md, "The cell is two tiles square").
+## never straddles that distinction (`RouteCells`).
 func _ensure_street_keys() -> void:
 	if _street_keys_built:
 		return
@@ -1232,7 +1232,7 @@ func end_tiles() -> Dictionary:
 		for node: int in _colours:
 			if _through.has(node):
 				continue
-			for tile in _map.rect_tiles(CalmEdge.rect_of(_grid.cell_of(node))):
+			for tile in _map.rect_tiles(_map.route_cells().rect_of(_grid.cell_of(node))):
 				_end_tiles[tile] = true
 		_end_tiles_built = true
 	return _end_tiles
@@ -1528,12 +1528,9 @@ func is_ahead(at: Vector2, heading: Vector2, position: Vector2) -> bool:
 		return true
 	return ahead.has(_cell_of(position))
 
-## The world centre of a cell `cells_ahead()` names. A cell is two tiles square and
-## `CityMap.tile_to_world` answers the centre of a tile, so the cell's centre is half a tile
-## further along both axes than its first tile's.
+## The world centre of a cell `cells_ahead()` names.
 func cell_centre(cell: Vector2i) -> Vector2:
-	return _map.tile_to_world(cell * ReachabilityGrid.CELL) \
-			+ Vector2.ONE * (Tuning.TILE_SIZE * 0.5)
+	return _map.route_cells().middle_of(cell)
 
 ## The cell of the grid that holds `position`, or `(-1, -1)` off the grid.
 func _cell_of(position: Vector2) -> Vector2i:

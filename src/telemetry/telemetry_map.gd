@@ -163,7 +163,7 @@ static func render(map: CityMap, closures: Array[RoadClosure] = [],
 	# Under the calm, the closures and the home on purpose: those three are what the corridor is
 	# drawn to be read *against* — where it arrives, what it had to go round, where it starts —
 	# and a plan that covers them would be answering its own question.
-	_mark_the_corridor(image, tree)
+	_mark_the_corridor(image, map, tree)
 	# Over the corridor, because a placement is read *against* it and the pair has to be seen at
 	# once — and under the four below for the same reason the corridor is: where she arrives, what
 	# was shut and where she starts are the picture's fixed points, and a hundred and twenty event
@@ -243,12 +243,11 @@ static func _mark_the_spine(image: Image, map: CityMap) -> void:
 ## in which nothing is shared is a tree that has quietly become a star* — and that has to be read
 ## somewhere else now: `tests/test_route_tree.gd`, which asserts the
 ## sharing directly rather than by eye.
-static func _mark_the_corridor(image: Image, tree: RouteTree) -> void:
+static func _mark_the_corridor(image: Image, map: CityMap, tree: RouteTree) -> void:
 	if not tree:
 		return
 	for cell in tree.cells():
-		var rect := Rect2i(cell * ReachabilityGrid.CELL, Vector2i.ONE * ReachabilityGrid.CELL)
-		_blend_tiles(image, rect, CORRIDOR_MARK, CORRIDOR_ALPHA)
+		_blend_tiles(image, map.route_cells().rect_of(cell), CORRIDOR_MARK, CORRIDOR_ALPHA)
 
 ## Everything the day sited, each carrying what it is: **colour is the role, shape is the effect,
 ## and a white pip is whether she actually met it.**

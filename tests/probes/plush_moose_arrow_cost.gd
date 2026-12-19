@@ -145,9 +145,7 @@ func _read_the_mark(t: TestRunner, city: City, run: RunState, day: int,
 	return director
 
 ## Walks the day's longest route until the bag the mark rigged is spent, the way
-## `tests/test_route_bag.gd` does, so what the rig puts on her route is in the day's plans. A route
-## names `ReachabilityGrid` cells, two tiles square, so a cell's centre is half a tile past its first
-## tile's centre on both axes.
+## `tests/test_route_bag.gd` does, so what the rig puts on her route is in the day's plans.
 func _walk_the_rigged_bag(city: City, player: Stroller) -> void:
 	var path := _the_longest_route(city)
 	if path.size() < 2:
@@ -183,8 +181,7 @@ func _the_longest_route(city: City) -> Array[Vector2]:
 				longest = route
 	var points: Array[Vector2] = []
 	for i in range(longest.size() - 1, -1, -1):
-		points.append(city.map().tile_to_world(longest[i] * ReachabilityGrid.CELL)
-				+ Vector2.ONE * (Tuning.TILE_SIZE * 0.5))
+		points.append(city.map().route_cells().middle_of(longest[i]))
 	return points
 
 func _positions(city: City, director: ResistanceDirector) -> Array[Vector2]:

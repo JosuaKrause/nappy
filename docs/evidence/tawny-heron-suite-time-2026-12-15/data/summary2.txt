@@ -1,0 +1,292 @@
+
+== spent_park: suite 275.544s wall 276.28 user 274.90 sys 0.42 load ['2.33']..['3.04']  fails: ('71977', '0')
+   alley_piles        n=    86 distinct=    43 rep=    43 ms=      63.7 rep_ms=      31.2 top_ms=0.0
+   attempt            n=    51 distinct=    42 rep=     9 ms=   15278.8 rep_ms=    2841.2 top_ms=0.0
+   build_day          n=    43 distinct=    43 rep=     0 ms=    6607.2 rep_ms=       0.0 top_ms=0.0
+   calm_of            n=    44 distinct=    43 rep=     1 ms=       2.5 rep_ms=       0.1 top_ms=2.5
+   city_build         n=     2 distinct=     1 rep=     1 ms=     148.8 rep_ms=      73.0 top_ms=0.0
+   city_start_day     n=     1 distinct=     1 rep=     0 ms=     719.2 rep_ms=       0.0 top_ms=719.2
+   closures           n=    74 distinct=    62 rep=    12 ms=    8256.8 rep_ms=    1316.5 top_ms=8148.3
+   draw_units         n=    43 distinct=    43 rep=     0 ms=   15390.5 rep_ms=       0.0 top_ms=0.0
+   ev_encounters      n=    27 distinct=     1 rep=    26 ms=       0.1 rep_ms=       0.1 top_ms=0.1
+   gamedawn_planned   n=    43 distinct=    43 rep=     0 ms=   22017.9 rep_ms=       0.0 top_ms=22017.9
+   gen                n=    50 distinct=    41 rep=     9 ms=   18003.3 rep_ms=    3314.3 top_ms=18003.3
+   masts              n=    10 distinct=     7 rep=     3 ms=     200.4 rep_ms=      53.8 top_ms=146.5
+   pass_ticks         n=     1 distinct=     1 rep=     0 ms=       0.1 rep_ms=       0.0 top_ms=0.1
+   physics_frames=26
+   process_frames=4
+   regions            n=    75 distinct=    63 rep=    12 ms=     609.0 rep_ms=     127.5 top_ms=10.0
+   route_tree         n=   504 distinct=   374 rep=   130 ms=  188778.7 rep_ms=   54161.7 top_ms=188417.3
+   row_ground         n=    43 distinct=     7 rep=    36 ms=       0.8 rep_ms=       0.7 top_ms=0.0
+   runcity_build      n=     2 distinct=     1 rep=     1 ms=     264.6 rep_ms=     129.7 top_ms=264.6
+   ticks_requested    n=     1 distinct=     0 rep=     0 ms=       0.0 rep_ms=       0.0 top_ms=0.0
+   union_ms=237729.8
+
+== seals: suite 258.165s wall 259.80 user 258.16 sys 1.57 load ['3.04']..['3.22']  fails: ('81747', '0')
+   alley_piles        n=    48 distinct=    24 rep=    24 ms=      27.5 rep_ms=      13.7 top_ms=0.0
+   attempt            n=    42 distinct=    24 rep=    18 ms=   13228.4 rep_ms=    5702.7 top_ms=0.0
+   build_day          n=    24 distinct=    24 rep=     0 ms=    2678.2 rep_ms=       0.0 top_ms=0.0
+   calm_of            n=    24 distinct=     6 rep=    18 ms=       1.2 rep_ms=       0.9 top_ms=1.2
+   closures           n=   168 distinct=   113 rep=    55 ms=   16782.0 rep_ms=    5146.7 top_ms=16782.0
+   draw_units         n=    24 distinct=    24 rep=     0 ms=   12369.7 rep_ms=       0.0 top_ms=0.0
+   gamedawn_planned   n=    24 distinct=    24 rep=     0 ms=   15050.0 rep_ms=       0.0 top_ms=15050.0
+   gen                n=    42 distinct=    24 rep=    18 ms=   15488.1 rep_ms=    6658.9 top_ms=15488.1
+   masts              n=     6 distinct=     6 rep=     0 ms=     128.6 rep_ms=       0.0 top_ms=128.6
+   physics_frames=0
+   process_frames=0
+   regions            n=   168 distinct=   113 rep=    55 ms=     513.6 rep_ms=     144.1 top_ms=144.4
+   route_tree         n=   270 distinct=   113 rep=   157 ms=  128555.3 rep_ms=   74857.9 top_ms=128555.3
+   row_ground         n=    24 distinct=     6 rep=    18 ms=       0.5 rep_ms=       0.4 top_ms=0.0
+   seals              n=   438 distinct=   165 rep=   273 ms=   28220.8 rep_ms=   19753.9 top_ms=28220.8
+   union_ms=204370.6
+
+== events_scheduler: suite 210.364s wall 211.35 user 210.80 sys 0.57 load ['3.22']..['3.09']  fails: ('9268', '0')
+   alley_piles        n=   334 distinct=    71 rep=   263 ms=     183.3 rep_ms=     143.6 top_ms=0.0
+   attempt            n=    27 distinct=    14 rep=    13 ms=    8351.7 rep_ms=    3985.5 top_ms=0.0
+   build_day          n=   167 distinct=    73 rep=    94 ms=   17483.3 rep_ms=   10620.9 top_ms=0.0
+   calm_of            n=   157 distinct=    16 rep=   141 ms=      10.1 rep_ms=       9.2 top_ms=1.4
+   draw_units         n=   162 distinct=    73 rep=    89 ms=   84980.0 rep_ms=   47371.5 top_ms=0.0
+   gamedawn_planned   n=   167 distinct=    73 rep=    94 ms=  185806.4 rep_ms=  104786.3 top_ms=185806.4
+   gen                n=    27 distinct=    14 rep=    13 ms=    9804.0 rep_ms=    4681.2 top_ms=9804.0
+   inst_step          n=   853 distinct=     1 rep=   852 ms=      15.0 rep_ms=      14.9 top_ms=15.0
+   masts              n=    34 distinct=    15 rep=    19 ms=     910.9 rep_ms=     370.4 top_ms=562.2
+   physics_frames=0
+   process_frames=0
+   route_tree         n=   172 distinct=    71 rep=   101 ms=   90932.7 rep_ms=   54961.4 top_ms=7975.0
+   row_ground         n=   168 distinct=    15 rep=   153 ms=       3.4 rep_ms=       3.1 top_ms=0.0
+   union_ms=204164.0
+
+== tutorial_dog_walkers: suite 195.88s wall 196.48 user 195.90 sys 0.71 load ['2.67']..['2.68']  fails: ('217', '0')
+   alley_piles        n=   216 distinct=    24 rep=   192 ms=       1.3 rep_ms=       1.1 top_ms=0.0
+   attempt            n=    72 distinct=    24 rep=    48 ms=   22960.0 rep_ms=   15511.8 top_ms=0.0
+   build_day          n=    72 distinct=    24 rep=    48 ms=   19390.4 rep_ms=   12990.8 top_ms=0.0
+   calm_of            n=    72 distinct=    24 rep=    48 ms=       2.8 rep_ms=       1.8 top_ms=0.0
+   city_build         n=    72 distinct=    24 rep=    48 ms=    5385.7 rep_ms=    3644.1 top_ms=0.0
+   city_start_day     n=    72 distinct=    24 rep=    48 ms=   51893.7 rep_ms=   34977.0 top_ms=0.0
+   closures           n=    72 distinct=    24 rep=    48 ms=    6430.7 rep_ms=    4343.4 top_ms=0.0
+   dawn_plan          n=    72 distinct=    24 rep=    48 ms=   24174.0 rep_ms=   16233.5 top_ms=0.0
+   ev_ahead           n= 31722 distinct=     1 rep= 31721 ms=   44569.8 rep_ms=   44315.7 top_ms=0.0
+   ev_encounters      n= 31722 distinct=     1 rep= 31721 ms=   18067.2 rep_ms=   18066.7 top_ms=0.0
+   gen                n=    72 distinct=    24 rep=    48 ms=   26921.1 rep_ms=   18162.2 top_ms=0.0
+   inst_step          n=1645648 distinct=     1 rep=1645647 ms=   11676.4 rep_ms=   11676.4 top_ms=0.0
+   masts              n=    72 distinct=    24 rep=    48 ms=    1361.5 rep_ms=     906.0 top_ms=0.0
+   physics_frames=0
+   process_frames=0
+   regions            n=    72 distinct=    24 rep=    48 ms=       0.8 rep_ms=       0.5 top_ms=0.0
+   route_tree         n=    72 distinct=    24 rep=    48 ms=   34389.9 rep_ms=   23159.7 top_ms=0.0
+   row_ground         n=    72 distinct=    24 rep=    48 ms=       2.6 rep_ms=       1.8 top_ms=0.0
+   runcity_build      n=    72 distinct=    24 rep=    48 ms=    9244.6 rep_ms=    6201.7 top_ms=0.0
+   seals              n=    72 distinct=    24 rep=    48 ms=    4743.5 rep_ms=    3214.7 top_ms=0.0
+   tut_walk           n=    72 distinct=    72 rep=     0 ms=  193884.1 rep_ms=       0.0 top_ms=193884.1
+   union_ms=193884.1
+
+== regions: suite 203.046s wall 203.88 user 203.51 sys 0.38 load ['3.09']..['3.07']  fails: ('508485', '0')
+   alley_piles        n=    16 distinct=     4 rep=    12 ms=      15.2 rep_ms=      11.5 top_ms=0.0
+   attempt            n=    11 distinct=    11 rep=     0 ms=    3308.8 rep_ms=       0.0 top_ms=0.0
+   build_day          n=     8 distinct=     4 rep=     4 ms=     992.9 rep_ms=     405.3 top_ms=0.0
+   calm_of            n=     8 distinct=     2 rep=     6 ms=       0.4 rep_ms=       0.3 top_ms=0.4
+   closures           n=   102 distinct=    60 rep=    42 ms=   10806.5 rep_ms=    4523.2 top_ms=10806.5
+   draw_units         n=     8 distinct=     4 rep=     4 ms=    3148.3 rep_ms=    1637.8 top_ms=0.0
+   gamedawn_planned   n=     8 distinct=     4 rep=     4 ms=    4143.2 rep_ms=    2044.7 top_ms=4143.2
+   gen                n=    11 distinct=    11 rep=     0 ms=    3911.1 rep_ms=       0.0 top_ms=3911.1
+   masts              n=     2 distinct=     2 rep=     0 ms=      38.4 rep_ms=       0.0 top_ms=38.4
+   physics_frames=0
+   process_frames=0
+   regions            n=   340 distinct=   114 rep=   226 ms=    2846.2 rep_ms=    2096.2 top_ms=2846.2
+   route_tree         n=   340 distinct=   114 rep=   226 ms=  153798.1 rep_ms=  102750.5 top_ms=153798.1
+   row_ground         n=     8 distinct=     2 rep=     6 ms=       0.1 rep_ms=       0.1 top_ms=0.0
+   seals              n=   132 distinct=    72 rep=    60 ms=    6328.8 rep_ms=    3036.9 top_ms=6328.8
+   union_ms=181872.7
+
+== routes_fallen_trees: suite 168.747s wall 169.66 user 169.13 sys 0.39 load ['3.07']..['3.03']  fails: ('771', '0')
+   attempt            n=    12 distinct=    12 rep=     0 ms=    3870.7 rep_ms=       0.0 top_ms=0.0
+   closures           n=   280 distinct=   168 rep=   112 ms=   30133.6 rep_ms=   12003.9 top_ms=30133.6
+   gen                n=    12 distinct=    12 rep=     0 ms=    4549.4 rep_ms=       0.0 top_ms=4549.4
+   physics_frames=0
+   process_frames=0
+   regions            n=   280 distinct=   168 rep=   112 ms=    1305.7 rep_ms=     521.1 top_ms=0.0
+   route_tree         n=   280 distinct=   168 rep=   112 ms=  128498.5 rep_ms=   50675.7 top_ms=128498.5
+   union_ms=163181.5
+
+== resistance_neighbor_walks: suite 158.082s wall 158.96 user 158.21 sys 0.59 load ['3.03']..['2.66']  fails: ('25', '0')
+   alley_piles        n=   224 distinct=    63 rep=   161 ms=     174.7 rep_ms=     125.7 top_ms=58.3
+   attempt            n=    40 distinct=    40 rep=     0 ms=   12050.7 rep_ms=       0.0 top_ms=0.0
+   build_day          n=    75 distinct=    63 rep=    12 ms=   12963.7 rep_ms=    1207.6 top_ms=0.0
+   calm_of            n=    75 distinct=    63 rep=    12 ms=       2.8 rep_ms=       0.5 top_ms=0.0
+   city_build         n=    78 distinct=    40 rep=    38 ms=    5850.1 rep_ms=    2869.0 top_ms=0.0
+   city_start_day     n=    75 distinct=    63 rep=    12 ms=   59599.2 rep_ms=    9381.7 top_ms=59599.2
+   closures           n=    75 distinct=    63 rep=    12 ms=    7800.7 rep_ms=    1321.1 top_ms=0.0
+   dawn_plan          n=    75 distinct=    63 rep=    12 ms=   16524.6 rep_ms=    1986.4 top_ms=16524.6
+   gen                n=    40 distinct=    40 rep=     0 ms=   14187.3 rep_ms=       0.0 top_ms=14187.3
+   inst_step          n= 36925 distinct=     1 rep= 36924 ms=     751.6 rep_ms=     751.6 top_ms=751.6
+   masts              n=    78 distinct=    40 rep=    38 ms=    1469.7 rep_ms=     712.2 top_ms=0.0
+   physics_frames=0
+   process_frames=0
+   regions            n=    75 distinct=    63 rep=    12 ms=     545.9 rep_ms=      11.3 top_ms=0.0
+   route_tree         n=    75 distinct=    63 rep=    12 ms=   34848.0 rep_ms=    5552.7 top_ms=0.0
+   row_ground         n=    75 distinct=    40 rep=    35 ms=       1.7 rep_ms=       0.8 top_ms=0.0
+   runcity_build      n=    78 distinct=    40 rep=    38 ms=    9876.5 rep_ms=    4787.1 top_ms=9876.5
+   seals              n=    75 distinct=    63 rep=    12 ms=    3524.2 rep_ms=     772.4 top_ms=0.0
+   union_ms=100997.5
+
+== scheduler_mouse_piles: suite 122.434s wall 123.11 user 122.88 sys 0.31 load ['2.66']..['2.90']  fails: ('2', '0')
+   alley_piles        n=   204 distinct=    12 rep=   192 ms=     187.7 rep_ms=     172.6 top_ms=15.1
+   attempt            n=    12 distinct=    12 rep=     0 ms=    3535.7 rep_ms=       0.0 top_ms=0.0
+   build_day          n=    96 distinct=    96 rep=     0 ms=    7640.7 rep_ms=       0.0 top_ms=0.0
+   calm_of            n=    96 distinct=    12 rep=    84 ms=       5.0 rep_ms=       4.4 top_ms=0.0
+   draw_units         n=    96 distinct=    96 rep=     0 ms=   54282.0 rep_ms=       0.0 top_ms=0.0
+   gamedawn_planned   n=    96 distinct=    96 rep=     0 ms=  114838.4 rep_ms=       0.0 top_ms=114838.4
+   gen                n=    12 distinct=    12 rep=     0 ms=    4209.0 rep_ms=       0.0 top_ms=4209.0
+   masts              n=    96 distinct=    12 rep=    84 ms=    1814.2 rep_ms=    1587.8 top_ms=0.0
+   physics_frames=0
+   process_frames=0
+   route_tree         n=    96 distinct=    12 rep=    84 ms=   51077.7 rep_ms=   44723.9 top_ms=0.0
+   row_ground         n=   108 distinct=    12 rep=    96 ms=       2.2 rep_ms=       2.0 top_ms=0.2
+   union_ms=119062.6
+
+== routes_closures_c: suite 120.113s wall 120.97 user 119.78 sys 1.15 load ['2.90']..['2.88']  fails: ('341', '0')
+   attempt            n=     6 distinct=     6 rep=     0 ms=    1970.3 rep_ms=       0.0 top_ms=0.0
+   closures           n=   156 distinct=   150 rep=     6 ms=   15745.2 rep_ms=     528.9 top_ms=15745.2
+   gen                n=     6 distinct=     6 rep=     0 ms=    2321.0 rep_ms=       0.0 top_ms=2321.0
+   physics_frames=0
+   process_frames=0
+   regions            n=   156 distinct=    90 rep=    66 ms=     509.6 rep_ms=       0.6 top_ms=0.0
+   route_tree         n=   180 distinct=    90 rep=    90 ms=   80189.2 rep_ms=   40534.0 top_ms=80189.2
+   union_ms=98255.4
+
+== events_placement: suite 138.919s wall 140.03 user 139.32 sys 0.59 load ['2.88']..['3.02']  fails: ('11187', '0')
+   alley_piles        n=   128 distinct=    48 rep=    80 ms=      68.8 rep_ms=      43.0 top_ms=0.0
+   attempt            n=    11 distinct=    10 rep=     1 ms=    3267.1 rep_ms=     307.4 top_ms=0.0
+   build_day          n=    64 distinct=    48 rep=    16 ms=    6821.1 rep_ms=    1497.1 top_ms=0.0
+   calm_of            n=   178 distinct=    11 rep=   167 ms=      10.7 rep_ms=      10.1 top_ms=7.1
+   closures           n=    16 distinct=    16 rep=     0 ms=    1637.2 rep_ms=       0.0 top_ms=1637.2
+   draw_units         n=    64 distinct=    48 rep=    16 ms=   33130.8 rep_ms=    9053.2 top_ms=0.0
+   gamedawn_planned   n=    64 distinct=    48 rep=    16 ms=   47813.8 rep_ms=   14164.9 top_ms=47813.8
+   gen                n=    11 distinct=    10 rep=     1 ms=    3858.2 rep_ms=     357.0 top_ms=3858.2
+   masts              n=    15 distinct=     8 rep=     7 ms=     304.4 rep_ms=     138.1 top_ms=304.4
+   physics_frames=0
+   process_frames=0
+   regions            n=    16 distinct=    16 rep=     0 ms=      71.4 rep_ms=       0.0 top_ms=71.4
+   route_tree         n=   131 distinct=    56 rep=    75 ms=   70903.7 rep_ms=   42036.3 top_ms=63054.8
+   row_ground         n=   171 distinct=    10 rep=   161 ms=       3.3 rep_ms=       3.1 top_ms=1.9
+   seals              n=    26 distinct=    16 rep=    10 ms=    1434.8 rep_ms=     551.8 top_ms=1434.8
+   union_ms=118183.5
+
+== main: suite 129.039s wall 129.91 user 93.57 sys 2.27 load ['3.02']..['2.55']  fails: ('304', '0')
+   alley_piles        n=    92 distinct=    15 rep=    77 ms=      10.3 rep_ms=       7.7 top_ms=0.8
+   attempt            n=    10 distinct=    10 rep=     0 ms=    3180.1 rep_ms=       0.0 top_ms=0.0
+   build_day          n=    32 distinct=    15 rep=    17 ms=    7727.9 rep_ms=    4441.1 top_ms=0.0
+   calm_of            n=    33 distinct=    16 rep=    17 ms=       1.5 rep_ms=       0.8 top_ms=0.1
+   city_build         n=    29 distinct=    11 rep=    18 ms=    1791.2 rep_ms=    1118.4 top_ms=1650.5
+   city_start_day     n=    32 distinct=    15 rep=    17 ms=   21450.7 rep_ms=   10631.3 top_ms=21450.7
+   closures           n=    28 distinct=    13 rep=    15 ms=    2552.7 rep_ms=    1303.9 top_ms=0.0
+   crowd_start_day    n=    29 distinct=     1 rep=    28 ms=    2441.0 rep_ms=    2355.4 top_ms=2441.0
+   dawn_plan          n=    32 distinct=    15 rep=    17 ms=   10147.6 rep_ms=    5714.2 top_ms=10147.6
+   director_tick      n=   430 distinct=     1 rep=   429 ms=       9.4 rep_ms=       9.4 top_ms=9.4
+   ev_ahead           n=   541 distinct=     1 rep=   540 ms=     245.1 rep_ms=     245.1 top_ms=245.1
+   ev_encounters      n=  1518 distinct=     1 rep=  1517 ms=     576.1 rep_ms=     576.1 top_ms=576.1
+   gen                n=    10 distinct=    10 rep=     0 ms=    3738.5 rep_ms=       0.0 top_ms=3738.5
+   happenings_tick    n=   430 distinct=     1 rep=   429 ms=       1.7 rep_ms=       1.7 top_ms=0.0
+   inst_step          n= 44667 distinct=     1 rep= 44666 ms=     441.8 rep_ms=     441.7 top_ms=0.0
+   masts              n=    29 distinct=    11 rep=    18 ms=     688.9 rep_ms=     364.4 top_ms=648.3
+   pass_ticks         n=     2 distinct=     2 rep=     0 ms=    6707.4 rep_ms=       0.0 top_ms=6707.4
+   physics_frames=2061
+   process_frames=7051
+   regions            n=    29 distinct=    14 rep=    15 ms=       0.3 rep_ms=       0.2 top_ms=0.0
+   route_tree         n=    29 distinct=    14 rep=    15 ms=   14696.3 rep_ms=    6999.8 top_ms=420.1
+   row_ground         n=    33 distinct=    11 rep=    22 ms=       1.5 rep_ms=       0.9 top_ms=0.0
+   runcity_build      n=     2 distinct=     1 rep=     1 ms=     247.6 rep_ms=     123.0 top_ms=247.6
+   seals              n=    32 distinct=    15 rep=    17 ms=    1991.7 rep_ms=    1058.3 top_ms=0.0
+   ticks_requested    n=   270 distinct=     0 rep=     0 ms=       0.0 rep_ms=       0.0 top_ms=0.0
+   union_ms=48283.2
+
+== park_cordon_seeds_a: suite 125.769s wall 126.54 user 126.11 sys 0.40 load ['2.55']..['2.97']  fails: ('394', '0')
+   alley_piles        n=    42 distinct=    14 rep=    28 ms=      38.8 rep_ms=      25.8 top_ms=13.0
+   attempt            n=    14 distinct=    14 rep=     0 ms=    4368.5 rep_ms=       0.0 top_ms=0.0
+   build_day          n=    14 distinct=    14 rep=     0 ms=    1404.5 rep_ms=       0.0 top_ms=0.0
+   calm_of            n=    14 distinct=    14 rep=     0 ms=       0.6 rep_ms=       0.0 top_ms=0.0
+   city_build         n=    14 distinct=    14 rep=     0 ms=    1019.1 rep_ms=       0.0 top_ms=0.0
+   city_start_day     n=    14 distinct=    14 rep=     0 ms=   10864.9 rep_ms=       0.0 top_ms=10864.9
+   closures           n=    14 distinct=    14 rep=     0 ms=    1490.0 rep_ms=       0.0 top_ms=0.0
+   cordon_play        n=    28 distinct=     1 rep=    27 ms=    6782.9 rep_ms=    6601.1 top_ms=6782.9
+   cordon_tick        n=110864 distinct=     1 rep=110863 ms=    8830.6 rep_ms=    8825.3 top_ms=0.0
+   cordon_tick_helper n=110850 distinct=     1 rep=110849 ms=    9551.9 rep_ms=    9551.7 top_ms=7979.1
+   dawn_plan          n=    14 distinct=    14 rep=     0 ms=    1896.1 rep_ms=       0.0 top_ms=1896.1
+   ev_encounters      n=    63 distinct=     1 rep=    62 ms=      38.0 rep_ms=      37.2 top_ms=38.0
+   gen                n=    14 distinct=    14 rep=     0 ms=    5135.3 rep_ms=       0.0 top_ms=5135.3
+   happenings_tick    n=    14 distinct=     1 rep=    13 ms=      94.5 rep_ms=      89.2 top_ms=94.5
+   inst_step          n= 90721 distinct=     1 rep= 90720 ms=    2640.0 rep_ms=    2639.9 top_ms=2608.1
+   masts              n=    14 distinct=    14 rep=     0 ms=     273.7 rep_ms=       0.0 top_ms=0.0
+   pass_ticks         n=    56 distinct=     1 rep=    55 ms=    1659.2 rep_ms=    1570.0 top_ms=1659.2
+   physics_frames=62
+   process_frames=55
+   regions            n=    14 distinct=    14 rep=     0 ms=     149.8 rep_ms=       0.0 top_ms=0.0
+   route_tree         n=    14 distinct=    14 rep=     0 ms=    5946.0 rep_ms=       0.0 top_ms=0.0
+   row_ground         n=    14 distinct=    14 rep=     0 ms=       0.4 rep_ms=       0.0 top_ms=0.0
+   runcity_build      n=    14 distinct=    14 rep=     0 ms=    1786.6 rep_ms=       0.0 top_ms=1786.6
+   seals              n=    14 distinct=    14 rep=     0 ms=     484.7 rep_ms=       0.0 top_ms=0.0
+   ticks_requested    n=    56 distinct=     0 rep=     0 ms=       0.0 rep_ms=       0.0 top_ms=0.0
+   union_ms=38857.7
+
+== park_cordon_seeds_c: suite 122.508s wall 123.21 user 122.89 sys 0.38 load ['2.97']..['3.04']  fails: ('395', '0')
+   alley_piles        n=    42 distinct=    14 rep=    28 ms=      35.6 rep_ms=      23.6 top_ms=11.9
+   attempt            n=    14 distinct=    14 rep=     0 ms=    4342.3 rep_ms=       0.0 top_ms=0.0
+   build_day          n=    14 distinct=    14 rep=     0 ms=    1387.0 rep_ms=       0.0 top_ms=0.0
+   calm_of            n=    14 distinct=    14 rep=     0 ms=       0.6 rep_ms=       0.0 top_ms=0.0
+   city_build         n=    14 distinct=    14 rep=     0 ms=    1003.5 rep_ms=       0.0 top_ms=0.0
+   city_start_day     n=    14 distinct=    14 rep=     0 ms=   10927.8 rep_ms=       0.0 top_ms=10927.8
+   closures           n=    14 distinct=    14 rep=     0 ms=    1518.6 rep_ms=       0.0 top_ms=0.0
+   cordon_play        n=    28 distinct=     1 rep=    27 ms=    5850.2 rep_ms=    5647.3 top_ms=5850.2
+   cordon_tick        n=111299 distinct=     1 rep=111298 ms=    8710.4 rep_ms=    8704.7 top_ms=0.0
+   cordon_tick_helper n=111285 distinct=     1 rep=111284 ms=    9432.6 rep_ms=    9432.4 top_ms=7907.1
+   dawn_plan          n=    14 distinct=    14 rep=     0 ms=    1878.4 rep_ms=       0.0 top_ms=1878.4
+   ev_encounters      n=    63 distinct=     1 rep=    62 ms=      35.1 rep_ms=      34.4 top_ms=35.1
+   gen                n=    14 distinct=    14 rep=     0 ms=    5117.3 rep_ms=       0.0 top_ms=5117.3
+   happenings_tick    n=    14 distinct=     1 rep=    13 ms=      91.2 rep_ms=      85.5 top_ms=91.2
+   inst_step          n= 92192 distinct=     1 rep= 92191 ms=    2726.6 rep_ms=    2726.6 top_ms=2697.0
+   masts              n=    14 distinct=    14 rep=     0 ms=     265.2 rep_ms=       0.0 top_ms=0.0
+   pass_ticks         n=    56 distinct=     1 rep=    55 ms=    1622.1 rep_ms=    1535.8 top_ms=1622.1
+   physics_frames=62
+   process_frames=55
+   regions            n=    14 distinct=    14 rep=     0 ms=     142.6 rep_ms=       0.0 top_ms=0.0
+   route_tree         n=    14 distinct=    14 rep=     0 ms=    6006.4 rep_ms=       0.0 top_ms=0.0
+   row_ground         n=    14 distinct=    14 rep=     0 ms=       0.3 rep_ms=       0.0 top_ms=0.0
+   runcity_build      n=    14 distinct=    14 rep=     0 ms=    1750.6 rep_ms=       0.0 top_ms=1750.6
+   seals              n=    14 distinct=    14 rep=     0 ms=     484.4 rep_ms=       0.0 top_ms=0.0
+   ticks_requested    n=    56 distinct=     0 rep=     0 ms=       0.0 rep_ms=       0.0 top_ms=0.0
+   union_ms=37888.6
+
+== routes_closures_a: suite 80.975s wall 81.96 user 81.46 sys 0.27 load ['3.04']..['3.01']  fails: ('1967', '0')
+   attempt            n=     6 distinct=     6 rep=     0 ms=    1993.2 rep_ms=       0.0 top_ms=0.0
+   closures           n=   108 distinct=    84 rep=    24 ms=   11542.6 rep_ms=    2526.0 top_ms=11542.6
+   gen                n=     6 distinct=     6 rep=     0 ms=    2346.8 rep_ms=       0.0 top_ms=2346.8
+   physics_frames=0
+   process_frames=0
+   regions            n=   108 distinct=    84 rep=    24 ms=     476.5 rep_ms=      83.3 top_ms=0.0
+   route_tree         n=   109 distinct=    84 rep=    25 ms=   50857.1 rep_ms=   12304.7 top_ms=50857.1
+   union_ms=64746.5
+
+== crowd_field: suite 88.96s wall 89.81 user 88.72 sys 0.51 load ['3.01']..['3.02']  fails: ('90', '0')
+   alley_piles        n=     3 distinct=     1 rep=     2 ms=       2.5 rep_ms=       1.6 top_ms=0.8
+   attempt            n=     2 distinct=     1 rep=     1 ms=     587.5 rep_ms=     285.7 top_ms=0.0
+   build_day          n=     1 distinct=     1 rep=     0 ms=     102.3 rep_ms=       0.0 top_ms=0.0
+   calm_of            n=     1 distinct=     1 rep=     0 ms=       0.0 rep_ms=       0.0 top_ms=0.0
+   city_build         n=     2 distinct=     1 rep=     1 ms=     134.2 rep_ms=      58.6 top_ms=0.0
+   city_start_day     n=     1 distinct=     1 rep=     0 ms=     799.0 rep_ms=       0.0 top_ms=799.0
+   closures           n=     1 distinct=     1 rep=     0 ms=     104.2 rep_ms=       0.0 top_ms=0.0
+   crowd_start_day    n=    45 distinct=     1 rep=    44 ms=    1111.9 rep_ms=    1023.2 top_ms=1111.9
+   crowd_step         n= 17890 distinct=     1 rep= 17889 ms=   56630.5 rep_ms=   56614.2 top_ms=56630.5
+   dawn_plan          n=     1 distinct=     1 rep=     0 ms=     130.2 rep_ms=       0.0 top_ms=130.2
+   ev_encounters      n=    34 distinct=     1 rep=    33 ms=       0.1 rep_ms=       0.1 top_ms=0.1
+   gen                n=     2 distinct=     1 rep=     1 ms=     685.4 rep_ms=     334.2 top_ms=685.4
+   masts              n=     2 distinct=     1 rep=     1 ms=      40.5 rep_ms=      20.3 top_ms=0.0
+   pass_ticks         n=     8 distinct=     1 rep=     7 ms=     238.5 rep_ms=     231.8 top_ms=238.5
+   physics_frames=34
+   process_frames=86
+   regions            n=     1 distinct=     1 rep=     0 ms=      11.1 rep_ms=       0.0 top_ms=0.0
+   route_tree         n=     1 distinct=     1 rep=     0 ms=     458.4 rep_ms=       0.0 top_ms=0.0
+   row_ground         n=     1 distinct=     1 rep=     0 ms=       0.0 rep_ms=       0.0 top_ms=0.0
+   runcity_build      n=     2 distinct=     1 rep=     1 ms=     246.8 rep_ms=      89.4 top_ms=246.8
+   seals              n=     1 distinct=     1 rep=     0 ms=      27.4 rep_ms=       0.0 top_ms=0.0
+   ticks_requested    n=     8 distinct=     0 rep=     0 ms=       0.0 rep_ms=       0.0 top_ms=0.0
+   union_ms=59843.4

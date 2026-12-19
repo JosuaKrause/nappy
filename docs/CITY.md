@@ -1257,6 +1257,24 @@ enter again) is neither a start nor a step. The lattice count (`StreetNetwork.ro
 route at either junction of a street the area opens onto already, which is the same sentence at the
 level of junctions.
 
+### A route's cell is one band of the lattice
+
+**The day's route tree, the escape's two chains and the floods of `ReachabilityGrid` walk cells, and a cell is one band of
+the street lattice each way** (`RouteCells`, which a map makes from its `StreetLattice` and hands out as
+`CityMap.route_cells()`): a whole sidewalk, a whole road, or two tiles of a block. On the game's
+streets every cell is two tiles square. A street with a road of three tiles has that road in one
+cell, three wide between its sidewalks of two, and a block with an odd side has one cell of three at
+its far end.
+
+Two things the search rests on follow from it, whatever the widths of the two directions' streets:
+**no cell straddles a sidewalk and a road, or a street and a block**, so a cell answers for every one
+of its tiles which street it is on, though not whether each can be walked; and **a junction's box is three by three cells**. An alley is as
+wide as a cell of a block and its offset is rolled in cells, so it is one cell wide too.
+
+`ReachabilityGrid` is the tiles contracted into those cells: one node for each group of a cell's
+walkable tiles that hang together side by side. Open tiles of one cell with a wall between them, or that
+touch only at a corner, are two nodes, and a route never steps from one to the other inside the cell.
+
 ### The graph the corridor grows on is smaller than the city
 
 **The corridor is grown on `ReachabilityGrid` cells, and a cell knows nothing about kerbs.** Left to
@@ -1278,9 +1296,8 @@ without them, and put back only for one that has none:
   excepted, so no route crosses a park she can still use or walks beside one on its way somewhere
   else. A branch, the trunk or the spur with no way without them is grown again with them in (below).
 
-**A junction box is kept whole**, all nine cells of it, and is out of none of the three. The box is
-six tiles square and both the street width and the lattice period are even, so it is exactly three by
-three cells and no cell is half in it; keeping only the crosswalk cells would refuse the corner cells a
+**A junction box is kept whole**, all nine cells of it, and is out of none of the three. No cell is
+half in it, a box being three by three cells; keeping only the crosswalk cells would refuse the corner cells a
 route turning at that junction has to pass through.
 
 **A probe to a park has the park's own cells out of its graph too**: its ground, its edge and
@@ -1658,7 +1675,7 @@ one. What siting it from her walk changes is *when* the tile is chosen, never wh
   crosses, a chokepoint *would* break the tree's two-ways-in guarantee. It is a bundle, and the
   design keeps at least two distinct paths standing by construction — which is the same thing the
   guarantee is protecting. Its **formulation**: *distinct* means **sharing no cell**
-  (`ReachabilityGrid.CELL`, two tiles square, the grain `RouteTree` grows on), and corridors that run
+  (`RouteCells`, the grain `RouteTree` grows on), and corridors that run
   together and then separate share plenty of street even so. The guarantee to keep is *"the calm is
   reachable and no single closure decides the day"*; cell-disjointness is one way to get it and is
   stricter than the design needs.

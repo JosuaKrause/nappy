@@ -27,17 +27,15 @@ static func walk(city: City, run: RunState, map: CityMap) -> Dictionary:
 			var seen := {}
 			var under := {}
 			for cell: Vector2i in route:
-				var origin: Vector2i = cell * ReachabilityGrid.CELL
-				var at := map.tile_to_world(origin + Vector2i.ONE)
+				var ground := map.route_cells().rect_of(cell)
+				var at := map.tile_to_world(ground.position + Vector2i.ONE)
 				var here := 0
 				for i in sheets.size():
 					var d := (sheets[i] - at).abs()
 					if d.x <= Tuning.VIEW_HALF_EXTENT.x and d.y <= Tuning.VIEW_HALF_EXTENT.y:
 						here += 1
 						seen[i] = true
-					var f := fronts[i] - origin
-					if f.x >= 0 and f.y >= 0 and f.x < ReachabilityGrid.CELL \
-							and f.y < ReachabilityGrid.CELL:
+					if ground.has_point(fronts[i]):
 						under[i] = true
 				found["cells"] += 1
 				found["with_sheet"] += 1 if here > 0 else 0
