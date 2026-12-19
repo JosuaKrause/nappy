@@ -493,7 +493,7 @@ door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) fo
 so the block reads the same however a run's own dice landed elsewhere. Her own building's four
 wall rows are more of its lot than a rolled building's own `MAX_HEIGHT_FRACTION` cap would allow,
 which is deliberate: she lives on the third floor (row index 3, ground floor is row 0), where the
-escape begins (PLAYTEST-131). `Building.neighbor_window_row()` boards that same floor for the
+escape begins (PLAYTEST-131). `Building.neighbor_window_floor()` boards that same floor for the
 neighbor too, down the hall from her own door — in frame from the first frame, since she starts just below her
 door with the view centred on her and the building's whole front above her (PLAYTEST-134, statement 4
 revisited). A roof this shallow (two rows on her own building, one on the other two) is
@@ -1773,7 +1773,7 @@ kind of closure rather than a catalogue row, the design's pick and open to the p
 closure goes through `ClosurePlanner`'s checks by construction, keeps the barriers at both mouths,
 and moves no event density. A street takes one (`RoadClosure.takes_a_crane()`) when it runs east to
 west and every tile of the block to its north that the tower stands over — the block's whole depth,
-across a strip `RoadClosure.CRANE_REACH_TILES` (7) tiles wide centred on the street's middle — is a
+across the whole bays of its fronts that cover `RoadClosure.CRANE_REACH` (7 tiles, 224 px) centred on the street's middle — is a
 building's lot, so the tower rises up the screen over roofs and never over ground anybody can stand
 on; on a north-south street it would rise over the street's own length and the junction box. Like
 the fallen tree it is offered by its street and is no marble of the act's bag
@@ -2858,7 +2858,7 @@ Top-down camera with a fake vertical extrusion:
   of `RESIDENTIAL` facades three floors tall or more carries a fire escape up one column, drawn
   as an overlay, after the wall, rather than replacing a texture the way a storefront does. A
   front seven columns wide or more that already carries one may also roll a second, its own
-  seeded share, kept at least `Building.FIRE_ESCAPE_GAP_COLUMNS` (4) columns from the first —
+  seeded share, kept at least `Building.FIRE_ESCAPE_GAP_BAYS` (4) bays from the first —
   centre to centre, so at least 1.5 escape widths of wall (72px) separate the two pictures' own
   edges — and, like the first, off the corner columns. The escape is one picture per floor per
   column (`Building._fire_escape_landings()`): a balcony on every floor line from the top floor's

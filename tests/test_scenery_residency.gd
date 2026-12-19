@@ -244,7 +244,7 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 		_check_roof_ownership(t, scene)
 	scene.poster_art.asked = 0
 	await _redraw(t, scene)
-	t.check(building.condition() == Building.Condition.BOARDED and building.neighbor_window_col() == 2
+	t.check(building.condition() == Building.Condition.BOARDED and building.neighbor_window_bay() == 2
 			and scene.poster_art.asked > 0, "changes while unloaded survive reconstruction: boarded, the "
 			+ "neighbor's window column, a sheet drawn")
 	# The power was switched off while the building stood loaded, and every eviction since leaves it

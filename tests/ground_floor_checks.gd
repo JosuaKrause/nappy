@@ -40,7 +40,7 @@ static func check_fire_escape(t: TestRunner, front: FrontReads, label: String) -
 		t.check(rows == landings, "%s: every escape on a front climbs the same floors (%s, %s)" % [label, rows, landings])
 	t.check(building.district() == GameEnums.BlockPurpose.RESIDENTIAL,
 			"%s: only a residential front carries a fire escape" % label)
-	t.check(building.wall_tiles() >= Building.FIRE_ESCAPE_MIN_WALL_ROWS,
+	t.check(building.wall_tiles() >= Building.FIRE_ESCAPE_MIN_FLOORS,
 			"%s: a front with a fire escape has three floors at least (%d)" % [label, building.wall_tiles()])
 	t.check(landings[0] == 1,
 			"%s: the lowest balcony is the first floor's, on the ground floor's top edge (row %d)"
@@ -53,10 +53,10 @@ static func check_fire_escape(t: TestRunner, front: FrontReads, label: String) -
 				"%s: a balcony on every floor between, so each flight lands on the next (%s)" % [label, landings])
 	t.check(escapes.size() <= 2, "%s: a front never carries more than two fire escapes (%d)" % [label, escapes.size()])
 	if escapes.size() == 2:
-		t.check(absi(escapes[0] - escapes[1]) >= Building.FIRE_ESCAPE_GAP_COLUMNS,
+		t.check(absi(escapes[0] - escapes[1]) >= Building.FIRE_ESCAPE_GAP_BAYS,
 				"%s: two escapes on one front keep the minimum gap (%s, need %d)"
-				% [label, escapes, Building.FIRE_ESCAPE_GAP_COLUMNS])
-		t.check(building.columns() >= Building.SECOND_FIRE_ESCAPE_MIN_COLUMNS,
+				% [label, escapes, Building.FIRE_ESCAPE_GAP_BAYS])
+		t.check(building.columns() >= Building.SECOND_FIRE_ESCAPE_MIN_BAYS,
 				"%s: a second escape only appears on a front wide enough for one (%d columns)"
 				% [label, building.columns()])
 	for col in escapes:

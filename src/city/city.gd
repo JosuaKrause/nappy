@@ -45,7 +45,7 @@ const MAX_HEIGHT_FRACTION := 0.55
 ## on every seed, and one for each floor of the escape's building from the street up: the lobby,
 ## which is the ground floor, and its three hallways above it (`tests/test_home_block.gd` counts them off the escape's own plan). The
 ## ground floor is row 0, so four rows reach the third floor, where she lives
-## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_row()`
+## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_floor()`
 ## boards the neighbor's window on, down the hall from her own door. It is in frame from the first
 ## frame, since she starts just below her door with the view centred on her and the building's
 ## whole front above her (PLAYTEST-134, statement 4 revisited). `_home_building_height()` does not apply
