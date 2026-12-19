@@ -149,7 +149,7 @@ Each of them is darker than its ground in the mean, on all three grounds. Today 
 
 ## How it is made
 
-From the commit @@ of `main`, with Blender 5.2.5 and no add-on. In this folder:
+From the commit 9fa7292381dac34051e818c0588adc87fb01245d of `main`, with Blender 5.2.5 and no add-on. In this folder:
 
 ```sh
 blender --background --factory-startup --threads 8 --python-exit-code 1 --python make.py -- --out renders [--card]

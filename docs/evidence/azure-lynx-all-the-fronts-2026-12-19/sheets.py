@@ -294,6 +294,13 @@ class House:
                 sheets.append(name.removeprefix("poster_"))
         return self
 
+    def climbed(self, bay, pots):
+        """A fire escape before this bay and the next. `pots` says for each floor over the ground floor whether a plant
+        stands on its balcony, `a` for none and `b` for one, the lowest first."""
+        for floor, pot in enumerate(pots, 1):
+            self.put(f"escape_{'landing_' if floor == 1 else ''}{pot}", bay, floor)
+        return self.put("escape_roof", bay, self.floors - 1)
+
     def lay(self, made, name, bay, floor=0, lower=0):
         self.parts.lay(made, name, (round(bay * BAY), self.foot - floor * FLOOR + lower))
 
@@ -405,12 +412,11 @@ def ordinary(parts):
     )
     east = House(parts, 5, 4, "umber")
     east.row("shop_cafe - door_blue lit_kitchen dark_flowers")
-    east.row("tall_dark tall_lit tall_dark tall_lit tall_dark", 1)
+    east.row("tall_dark tall_lit tall_dark lit_kitchen dark_plant", 1)
     east.row("dark_shutters lit_lamp dark_plant lit_shutters dark_drawn", 2).row(
-        "dark_cat dark_drawn lit_books dark_plant dark_cooler", 3
+        "dark_cat dark_cooler lit_books dark_plant dark_drawn", 3
     )
-    for floor, name in ((1, "escape_landing_a"), (2, "escape_b"), (3, "escape_a")):
-        east.put(name, 3, floor)
+    east.climbed(3, "aba")
     made = Scene([(west, 0, 0), (hers, 5, 64), (east, 10, 0)], [(parts, "yard_west", 5), (parts, "yard_east", 8)])
     street = made.street
     sheet.man(street, "father", made.at(7.5, -50), 6.0)
@@ -471,15 +477,38 @@ def piece(house, times=ZOOM, walk=14, over=House.LEDGE):
     return first.larger(scene.crop((0, top, *size)), times)
 
 
-def escape(parts):
-    """Two bays of a house with its fire escape."""
+def escape(parts, ground="door_black dark_plant", first=False):
+    """Two bays of a house with its fire escape, or with the `first` one, whose balconies hung at the floors."""
     house = House(parts, 2, 4, "clay", pipes="")
-    house.row("door_black dark_plant").row("dark_plant lit_lamp", 1).row("lit_books dark_drawn", 2).row(
-        "dark_cat lit_kitchen", 3
-    )
-    for floor, name in ((1, "escape_landing_a"), (2, "escape_b"), (3, "escape_a")):
+    house.row(ground).row("dark_plant lit_lamp", 1).row("lit_books dark_drawn", 2).row("dark_cat lit_kitchen", 3)
+    if not first:
+        return house.climbed(0, "aba")
+    for floor, name in ((1, "escape_landing_a_low"), (2, "escape_b_low"), (3, "escape_a_low")):
         house.put(name, 0, floor)
     return house
+
+
+HOOKS = 34  # so many rows over the wall's head show the whole ladder to the roof
+# The escape of the photograph that is seen from as high up as the game sees its houses, without the people under it.
+PHOTOGRAPH, ESCAPE_THERE = "street-fire-escape-yellow-cab-01.jpg", (936, 140, 1096, 480)
+
+
+def at_the_sill(parts, out):
+    """The fire escape as it was first modelled and now, on the same house, beside a photograph of a real one."""
+    real = Image.open(FOLDER.parents[1] / "reference" / PHOTOGRAPH).convert("RGB").crop(ESCAPE_THERE)
+    rows = []
+    for times in (ZOOM, NEAR):
+        row = [
+            (piece(escape(parts, first=True), times=times, over=HOOKS), "Before: at the floor"),
+            (piece(escape(parts), times=times, over=HOOKS), "Now: at the window sill"),
+        ]
+        if times == ZOOM:
+            row.append((piece(escape(parts, "shop_cafe -"), times=times, over=HOOKS), "Now, over a shop"))
+            high = row[0][0].height
+            size = (round(real.width * high / real.height), high)
+            row.append((real.resize(size, Image.Resampling.LANCZOS), "A real one"))
+        rows.append(row)
+    first.page(rows, out / "escape-at-the-sill.png")
 
 
 def old_escape(parts, times):
@@ -507,7 +536,7 @@ def iron_and_stone(parts, out):
         old = [(old_escape(parts, times), "Today"), (parts.today("civic_portico", times=times, rows=2), "Today")]
         first.page(
             [
-                [(piece(escape(parts), times=times), "Fire escape"), *old],
+                [(piece(escape(parts), times=times, over=HOOKS), "Fire escape"), *old],
                 [(parts.alone("portico", "wheat", times), "Portico")],
                 [
                     (parts.alone("yard_west", "clay", times), "Her front yards"),
@@ -743,7 +772,8 @@ def streets(parts, out):
 
 PAGES = {
     "shops": shops, "shut": shut, "doors": doors, "windows": windows, "machine": machine, "seam": seam,
-    "iron": iron_and_stone, "burnt": burnt, "posters": posters, "signs": signs, "streets": streets, "late": late,
+    "iron": iron_and_stone, "sill": at_the_sill, "burnt": burnt, "posters": posters, "signs": signs,
+    "streets": streets, "late": late,
 }  # fmt: skip
 
 

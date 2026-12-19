@@ -436,27 +436,34 @@
  "escape_a": {
   "foot": [
    -8,
-   28
+   44
   ],
   "over": 128
  },
  "escape_b": {
   "foot": [
    -8,
-   28
+   44
   ],
   "over": 128
  },
  "escape_landing_a": {
   "foot": [
-   -8,
-   96
+   0,
+   68
   ],
   "over": 128
  },
  "escape_landing_b": {
   "foot": [
-   -8,
+   0,
+   68
+  ],
+  "over": 128
+ },
+ "escape_roof": {
+  "foot": [
+   -40,
    96
   ],
   "over": 128
@@ -775,5 +782,26 @@
    66
   ],
   "over": 64
+ },
+ "escape_a_low": {
+  "foot": [
+   -8,
+   28
+  ],
+  "over": 128
+ },
+ "escape_b_low": {
+  "foot": [
+   -8,
+   28
+  ],
+  "over": 128
+ },
+ "escape_landing_a_low": {
+  "foot": [
+   -8,
+   96
+  ],
+  "over": 128
  }
 }
