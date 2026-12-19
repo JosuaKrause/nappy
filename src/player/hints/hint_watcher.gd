@@ -99,11 +99,12 @@ func show_given_back() -> void:
 func begin_walk(_route: TutorialRoute) -> void:
 	pass
 
-## **The way this hint names**: one of the four screen directions and how she goes it, a way she can walk
-## from where she stands, read from the world and never from the way she faces; `ThoughtWay.none()` where the
-## hint names no way or none is true now. **Read once, the tick the hint applies** (`HintWatch`), and the
-## arrow the cloud carries follows from it until `is_over()` says it has stopped being true. A watcher whose
-## hint is its arrow does not ask while this is none.
+## **The way this hint names for the thing it is asking about now**: one of the four screen directions and how
+## she goes it, a way she can walk from where she stands, read from the world and never from the way she faces;
+## `ThoughtWay.none()` where the hint names no way or none is true now. **Read the tick the hint applies**
+## (`HintWatch`), before `shown()`, and the arrow the cloud carries follows from it until `is_over()` says it
+## has stopped being true. A watcher whose hint is its arrow does not ask while this is none. It answers for the
+## candidate, the thing it asks about this tick; `is_over()` answers for the one that stands.
 func way() -> ThoughtWay:
 	return ThoughtWay.none()
 
@@ -115,8 +116,9 @@ func across_the_street() -> Vector2i:
 
 ## **Whether the arrow this hint's bubble carries has stopped being true**, so that `HintWatch` takes
 ## the arrow off the cloud that tick (an arrow is true or it is not there) and the bubble becomes
-## obsolete. An arrow she is following is true: it stays to the end. Asked each tick only of the
-## watcher whose bubble is up (`HintWatch`).
+## obsolete. An arrow she is following is true: it stays to the end. It judges the way that stands, the one
+## the cloud carries (`shown()`, or `stands_again()`), never the candidate `way()` answers for. Asked each
+## tick only of the watcher whose bubble is up (`HintWatch`).
 func is_over(_frame: HintFrame) -> bool:
 	return false
 
@@ -133,6 +135,13 @@ func is_obsolete(_frame: HintFrame) -> bool:
 func asks(_frame: HintFrame) -> bool:
 	return false
 
-## Called when this watcher's hint wins and goes up, so it can disarm.
+## Called when this watcher's hint wins and goes up, so it can disarm, and the way it stated that tick is the
+## one that stands.
 func shown() -> void:
+	pass
+
+## **Called when this watcher asks again while its own cloud stands** (the same hint, applying once more, as a
+## second press into a barrier does), so that the way it states now is the one that stands: the cloud takes it,
+## and `is_over()` judges it from then on. It disarms nothing and counts no show: it is the same cloud.
+func stands_again() -> void:
 	pass

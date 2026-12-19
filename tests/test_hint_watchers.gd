@@ -309,6 +309,7 @@ func run(t: TestRunner) -> void:
 	_test_it_does_not_ask_while_she_walks_the_arrows_way(t)
 	_test_turn_back_points_the_way_back_answers(t)
 	_test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t)
+	_test_turn_back_states_the_candidate_and_judges_the_press_that_stands(t)
 	_test_turn_back_comes_down_once_she_walks_away(t)
 	_test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the_arrow(t)
 	_test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t)
@@ -1239,6 +1240,8 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 			watcher.asks(_frame_at(tile, 0.1, heading))
 			t.check(watcher.way().direction() == entry[2],
 					"from %s the way across is %s whichever way she faces (%s)" % [tile, entry[2], watcher.way().direction()])
+			t.check(watcher.across_the_street() == entry[2],
+					"and the step across the street its crosswalk is laid by is the same (%s)" % [watcher.across_the_street()])
 	var map: _Ground = up
 	var her := Vector2i(corner.x, corner.y + 8)
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
@@ -1569,11 +1572,43 @@ func _test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t: TestRunner
 	watcher.asks(_frame_over(stopped, Vector2.DOWN, 0.2))
 	way.back = Vector2i.DOWN
 	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN, 0.2)), "the press completes after the answer changed: it asks")
+	watcher.shown()
 	t.check(not watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
 			"and its bubble is not over on the tick it goes up")
 	t.check(watcher.way().direction() == Vector2i.DOWN, "its arrow is the answer of the tick it went up")
 	way.back = Vector2i.UP
 	t.check(watcher.is_over(_frame_over(stopped, Vector2.DOWN)), "a later change still ends it")
+	mouth.free_all()
+
+## **`way()` answers for the press asked last and `is_over()` for the press the cloud stands with**: a second press
+## under the standing cloud (a head-on press after one from the side, or the other way round) states its own way at
+## once, and judges nothing until `stands_again()` says the cloud carries it, so a watch that has not taken it up does
+## not see the standing arrow over for the sake of a way it does not carry.
+func _test_turn_back_states_the_candidate_and_judges_the_press_that_stands(t: TestRunner) -> void:
+	var mouth := _SealedMouth.new()
+	var way := _southbound()
+	var watcher := _day_one_turn_back(mouth.map, mouth.events, way)
+	var body: Vector2 = mouth.bodies[0]
+	var stop_at := _SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
+	var head_on := body + Vector2.UP * stop_at
+	var beside := body + Vector2.RIGHT * stop_at + Vector2.DOWN * 3.0
+	watcher.asks(_frame_over(head_on, Vector2.DOWN))
+	watcher.asks(_frame_over(head_on, Vector2.DOWN))
+	watcher.shown()
+	t.check(watcher.way().direction() == Vector2i.UP and not watcher.is_over(_frame_over(head_on, Vector2.DOWN)),
+			"the first press, head-on, stands with the way back")
+	watcher.asks(_frame_over(head_on + Vector2.UP * 60.0, Vector2.DOWN))
+	watcher.asks(_frame_over(beside, Vector2.LEFT, 0.2))
+	t.check(watcher.asks(_frame_over(beside, Vector2.LEFT, 0.2)), "she is pressed into the body's side: it asks again")
+	t.check(watcher.way().direction() == Vector2i.ZERO,
+			"a second press from the side states no way: the candidate has none")
+	t.check(not watcher.is_over(_frame_over(beside, Vector2.LEFT)),
+			"and the cloud that stands is not over for it: the way back is still the first press's")
+	watcher.stands_again()
+	t.check(watcher.way().direction() == Vector2i.ZERO and not watcher.is_over(_frame_over(beside, Vector2.LEFT)),
+			"once the cloud carries the second press it stands with no arrow and has none to lose")
+	way.back = Vector2i.DOWN
+	t.check(not watcher.is_over(_frame_over(beside, Vector2.LEFT)), "a way back that appears does not give it one")
 	mouth.free_all()
 
 ## **The turn-back bubble comes down once she walks away and stands while she is held at the barrier**

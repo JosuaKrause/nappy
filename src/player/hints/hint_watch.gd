@@ -70,10 +70,13 @@ var _showing: HintWatcher = null
 var _winning_picture: HintPicture = null
 var _winning_sign: HintSign = null
 var _winning_way := ThoughtWay.none()
+## The way the standing watcher states this tick when it asks again while its cloud stands, null when it does not.
+var _standing_asks_again: ThoughtWay = null
 var _shown_picture: HintPicture = null
 var _shown_sign: HintSign = null
-## The way the showing watcher stated as the cloud went up, read once, and the direction its arrow
-## points now: the way's while the watcher says it is true, zero once it has stopped being.
+## The way the showing watcher stated as the cloud went up, or the one it stated when it asked again
+## under its own cloud, and the direction its arrow points now: the way's while the watcher says it is
+## true, zero once it has stopped being.
 var _shown_way := ThoughtWay.none()
 var _shown_direction := Vector2i.ZERO
 var _show_seconds := SHOW_SECONDS
@@ -206,10 +209,20 @@ func _physics_process(delta: float) -> void:
 		_lower_the_bubble()
 		return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing) or _must_wait_for_the_standing(winner)):
+		_follow_its_own_new_ask()
 		_keep_showing(frame)
 		return
 	if winner != null:
 		_put_up(winner)
+
+## The standing watcher asked again this tick (the same hint applying once more under its own cloud, a second
+## press into a barrier): the cloud carries the way it states now, and the watcher is told it stands, so that its
+## `is_over()` judges that way. The cloud is the same one: its picture, its show and its time stand.
+func _follow_its_own_new_ask() -> void:
+	if _standing_asks_again == null:
+		return
+	_showing.stands_again()
+	_shown_way = _standing_asks_again
 
 ## The first watcher whose hint applies this tick, has shows left and has a picture to show, or
 ## null; its picture, its way and the sign that follows from it are held as `_winning_picture`,
@@ -223,8 +236,11 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 	_winning_picture = null
 	_winning_sign = null
 	_winning_way = ThoughtWay.none()
+	_standing_asks_again = null
 	for watcher in _watchers:
 		var applies := watcher.asks(frame)
+		if applies and watcher == _showing:
+			_standing_asks_again = watcher.way()
 		if applies and winner == null and _has_shows_left(watcher) and not _must_rest(watcher):
 			var picture := _pictures.of(watcher.kind(), watcher.subject(), watcher.across_the_street())
 			if picture != null:
@@ -277,9 +293,10 @@ func _put_up(watcher: HintWatcher) -> void:
 			"" if about == &"" else ", case %s" % about])
 
 ## Stands the bubble on: down when its time is out or, once it is obsolete, its second is; with the
-## arrow of the way it went up with, kept until the watcher says it is untrue and off while it does, the
-## same picture; fading over the last `_fade_seconds` of its time. The way is not read again: an arrow
-## she is following stays to the end, and one that stopped being true was not re-pointed (**cues**).
+## arrow of the way it stands with, kept until the watcher says it is untrue and off while it does, the
+## same picture; fading over the last `_fade_seconds` of its time. The way is not read again under the
+## cloud, bar the one thing its own watcher asking again says (`_follow_its_own_new_ask()`): an arrow she
+## is following stays to the end, and one that stopped being true was not re-pointed (**cues**).
 func _keep_showing(frame: HintFrame) -> void:
 	_left -= frame.delta()
 	if _left <= 0.0:

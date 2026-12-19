@@ -1,8 +1,8 @@
 class_name ThoughtWay
 extends RefCounted
 ## **The way a thought of hers names, and how she goes it**: one of the four screen steps and a manner,
-## which is which arrow says it. A value: it is read once from a watcher when its cloud goes up, and the
-## arrow in the cloud follows from it (`HintSigns.of()`), so no second place works out what the arrow is.
+## which is which arrow says it. A value: it is read from a watcher when its cloud goes up (and again only
+## when that watcher asks again under its own cloud), and the arrow in the cloud follows from it (`HintSigns.of()`), so no second place works out what the arrow is.
 ##
 ## **A way she walks on** (`walk()`) is the slim arrow; **a way back** (`back()`) the U-turn arrow
 ## (**cues**: "the U-turn blue arrow says *go back that way*"). **An arrow is true or it is not there**

@@ -79,7 +79,7 @@ src/
 	                        (the hint's id and its arrow's direction, and its coming down) on the bus
 	  hint_watcher.gd       one hint's question: does it apply now, and the way it names when it does
 	  thought_way.gd        the way a thought names as one value: a screen step and how she goes it (on
-	                        along it or back), read once from the watcher as the cloud goes up
+	                        along it or back), read from the watcher as the cloud goes up
 	  hint_frame.gd         what a watcher is asked against, one tick: where she is, which way she faces
 	  hint_kind.gd          the eight hints and their ids
 	  hint_picture.gd       what a bubble shows: layers back to front, each a texture and its rect

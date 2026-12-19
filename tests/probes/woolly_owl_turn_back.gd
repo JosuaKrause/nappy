@@ -245,7 +245,7 @@ class _Tally:
 		if twin.here_asked:
 			if twin.here.is_over(twin.fed):
 				ends_at_once += 1
-			if twin.here.direction() != Vector2i.ZERO:
+			if twin.here.way().direction() != Vector2i.ZERO:
 				with_arrow += 1
 			else:
 				without_arrow += 1
@@ -374,7 +374,7 @@ func run(t: TestRunner) -> void:
 						plan.row_id(), body_tile, stop, came_from, against.main_asked])
 				continue
 			asking += 1
-			var arrow := against.here.direction()
+			var arrow := against.here.way().direction()
 			if arrow == Vector2i(came_from):
 				toward += 1
 				shortest_stand = minf(shortest_stand, _seconds_back_to_the_box(map, body_tile, stop,
@@ -678,7 +678,7 @@ func _press(twin: _Twin, counts: Dictionary, day: _Day, stand: Vector2, pressed:
 	twin.feed(HintFrame.new(stand, Vector2(pressed), 0.25))
 	twin.feed(HintFrame.new(stand, Vector2(pressed), 0.25))
 	_tally(case).record(twin)
-	var arrow := twin.here.direction() if twin.here_asked else Vector2i.ZERO
+	var arrow := twin.here.way().direction() if twin.here_asked else Vector2i.ZERO
 	if arrow == Vector2i.ZERO:
 		return
 	if arm == Vector2i.ZERO:
@@ -826,7 +826,7 @@ func _the_seals(day: _Day, counts: Dictionary) -> void:
 			twin.feed(HintFrame.new(stop + Vector2(came_from) * 96.0, -Vector2(came_from), 0.0))
 			twin.feed(HintFrame.new(stop, -Vector2(came_from), 0.25))
 			twin.feed(HintFrame.new(stop, -Vector2(came_from), 0.25))
-			var arrow := twin.here.direction() if twin.here_asked else Vector2i.ZERO
+			var arrow := twin.here.way().direction() if twin.here_asked else Vector2i.ZERO
 			if blocked or apart < TurnBackWatcher.HEAD_ON_PIXELS:
 				_tally("seal or wall end: another barrier stands between it and the box" if blocked
 						else "seal or wall end: the stop is within %d px of the body's middle" % int(TurnBackWatcher.HEAD_ON_PIXELS)).record(twin)

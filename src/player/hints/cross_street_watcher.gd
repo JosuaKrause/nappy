@@ -86,7 +86,7 @@ func way() -> ThoughtWay:
 func across_the_street() -> Vector2i:
 	return _direction
 
-## Whether the way across is no longer the one the bubble went up with (`way()`, read once as it went up).
+## Whether the way across is no longer the one the bubble went up with (`way()`, as it went up).
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
