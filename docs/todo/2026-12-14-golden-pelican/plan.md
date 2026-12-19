@@ -609,13 +609,14 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 suite notices is a pick that is right on the game's lattice by accident. `--list` prints the picks, `--suites` the suites and how the
 list is made, and a run is resumable and takes `--files`. A pick is held by a check on a lattice of two widths in the suite of the
 module that picks (`Lattices.seven_up_six_across()`, or the reverse), seen to fail swapped; the ones below are not, by file and what is
-picked.
+picked. `src/events/simulation/behaviours/event_car_driving.gd`, `src/events/simulation/way_on.gd`, `src/city/through_roads.gd`,
+`src/city/traffic_light.gd` and `src/world/give_way.gd` are held by their own suites and are listed for E and F, the steps that
+rebuild them.
 
 | File | What is picked | Left to |
 |---|---|---|
 | `src/crowd/` (every pick), `src/city/street_trees.gd` | the street, its crossing street and its period in the lanes, turns, fields and strategies of walkers and cars | D, lanes and turns |
 | `src/city/city_generator.gd` | the clearance in periods, the street and its crossing street of a carved block | the generator on an odd lattice |
-| `src/events/simulation/behaviours/event_car_driving.gd`, `src/events/simulation/way_on.gd`, `src/city/through_roads.gd`, `src/city/traffic_light.gd`, `src/world/give_way.gd` | held by their own suites; listed for the step that rebuilds them | E, F |
 | `src/city/city.gd` | the spine's middle and the bulkhead's lanterns, the exits' dressing, whether a column is the spine's carriageway | a generated city on two widths |
 | `src/events/model/mast_sites.gd` | the main road's column and the rows of its sites | none of its candidates reaches a public seam on a drawn map |
 | `src/city/recipe_city_builder.gd` | the street a moved tree crosses to the opposite curb | a generated city on two widths |
@@ -623,7 +624,6 @@ picked.
 | `src/resistance/resistance_director.gd` | the whole city's length in the search for a section, the width of a door's street | not yet checked |
 | `src/telemetry/telemetry_observer.gd` | the spine's offset in the trace's "signalled crossing" | not yet checked |
 | `src/dev/`, `src/telemetry/telemetry_map.gd` | a dev tool's and a map drawer's own arithmetic | no check is written for a tool |
-| `src/player/hints/way_back.gd` (three loops) | a period as the bound of a walk to the next junction box | equivalent: a box lies within a block and a street, and each loop ends at it |
-| `src/events/model/plan_builder.gd` (the route's end margin) | a period as the margin from the city's wall | equivalent: it equals `room_along()`'s margin on a map of 11 blocks |
+| `src/player/hints/way_back.gd` (three loops) | a period as the bound of a walk to the next junction box | equivalent: a box lies within a block and a street, and each loop ends at it, so either period is the longer |
 
-The script is run again with `uv run python tools/swap-street-picks.py --scratch <a folder on the Linux disk> --out <a folder> --redo --files <files>`.
+The script is run again with `uv run python tools/swap-street-picks.py --scratch <an empty folder on the Linux disk> --out <a folder> --files <files>`: a fresh folder, since a row made before the tree changed is only made again by a fresh folder or `--redo`.

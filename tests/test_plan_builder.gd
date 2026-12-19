@@ -113,14 +113,12 @@ func _test_a_route_cut_short_near_the_wall_behind_it_is_refused(t: TestRunner) -
 	var tile := Vector2i(8, 16)
 	var cut_short := Rect2i(Vector2i.ZERO, Vector2i(15, 160))
 	var room := Rect2i(Vector2i.ZERO, Vector2i(25, 160))
-	var asked := 0
-	for def in Shipped.rows().all():
-		if not def.moves() or def.route().kind() != RouteSpec.Kind.ALONG_STREET:
-			continue
-		asked += 1
+	for id: String in ["dog_walker", "homeless_yeller", "chatting_mother", "police_patrol", "abduction",
+			"military_convoy"]:
+		var def := Shipped.rows().by_id(id)
+		t.check(def.route().kind() == RouteSpec.Kind.ALONG_STREET, "%s goes along a street" % id)
 		t.check(builder.build(def, tile, rng, cut_short) == null,
 				"%s, cut short at x = 14, finishes 14 tiles from the wall and is refused" % def.id())
 		var sited := builder.build(def, tile, rng, room)
 		t.check(sited != null and map.world_to_tile(sited.walks()[1]).x >= 15,
 				"%s with room to x = 24 is sited, ending 15 or more tiles from the wall" % def.id())
-	t.check(asked > 0, "the catalogue has rows that go along a street")
