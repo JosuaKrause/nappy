@@ -18,7 +18,8 @@ extends RefCounted
 ##
 ## **The radius is geometry, not a dial.** An arc tangent to both lanes has one free parameter, and
 ## where the arc may lie fixes it: it starts no sooner than the near edge of the road the car comes to, and
-## ends no later than the edge of the road the car leaves, which keeps a turn inside the box it is taken in. Its
+## ends no later than the edge of the road the car leaves, each half a car further in for the turn over the far
+## lane, whose tail and nose would swing over a kerb there. That keeps a turn inside the box it is taken in. Its
 ## radius is the lesser of the two lengths of ground that leaves it, from there to the lane it joins and from its
 ## own lane to that edge, and what is left of the other is driven straight. So the near-side arm takes the
 ## tightest circle its street has, `StreetLattice.tightest_turn()`, and the far-side one a wider. An
@@ -85,17 +86,21 @@ static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float
 	# on the *along* axis: the arc has to reach it and be pointing along the new corridor there.
 	var lane_along := CrowdLanes.lane_centre(turn._exit_street, band, lane)
 	var entry := _carriageway_edge(turn._exit_street, band, direction)
+	var own_line := CrowdLanes.lane_centre(street, corridor, CrowdLanes.road_lane(street, direction))
+	var leaves_at := street.start_px(corridor) \
+			+ float((street.road_end() if turning > 0.0 else street.road_start()) * Tuning.TILE_SIZE)
 	# **A car's back swings to the outside of its turn**, and on the arm that turns *away* from its
 	# own kerb the outside is that kerb. Beginning the arc at the carriageway's edge then drags the
 	# tail over the pavement of the street it is still leaving — two pixels of it, measured, which is
 	# all a 28px body in a 32px lane has to give. So that arm waits until the tail is past the kerb,
-	# which is a body's half length into the junction, and takes the tighter arc that follows from
-	# it. The other arm swings its tail into the far lane, which is road, and starts at the edge.
+	# which is a body's half length into the junction. The other arm swings its tail into the far lane,
+	# which is road, and starts at the edge.
+	#
+	# **And its nose swings out over the far kerb of the street it joins as it straightens**, so the same
+	# arm is done turning while the nose is still inside the junction, a half length short of its edge.
 	if turning == -_kerb_side(street, CrowdLanes.road_lane(street, direction)):
 		entry += direction * Tuning.CAR_STRIKE_HALF_LENGTH
-	var own_line := CrowdLanes.lane_centre(street, corridor, CrowdLanes.road_lane(street, direction))
-	var leaves_at := street.start_px(corridor) \
-			+ float((street.road_end() if turning > 0.0 else street.road_start()) * Tuning.TILE_SIZE)
+		leaves_at -= turning * Tuning.CAR_STRIKE_HALF_LENGTH
 	turn._radius = minf(UnshortenedGround.length_of_seen(vertical, absf(lane_along - entry)),
 			UnshortenedGround.length_of_seen(not vertical, absf(leaves_at - own_line)))
 	turn._tightest = lattice.tightest_turn()

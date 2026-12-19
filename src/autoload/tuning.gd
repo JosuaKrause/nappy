@@ -680,8 +680,7 @@ const CAR_JUNCTION_SIGHT := 200.0
 ## radius or wider is refused, not squeezed.
 ##
 ## The speed is what makes a turn *read* as one. At the tightest arc the quarter turn is 25px of
-## road, so 60px/s spends 0.42s in it and the widest, off a street up the screen into the far-side lane, 0.9s — both
-## long enough to watch, where
+## road, so 60px/s spends 0.42s in it and the one over the far lane, a circle of 22, 0.58s — both long enough to watch, where
 ## a car taking the same corner at its 130px/s cruise is through it in 0.19s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
 ## StreetLattice.tightest_turn()` is 225px/s² of lateral acceleration, under `CarStrategy.CAR_BRAKE`'s 320 — a car is

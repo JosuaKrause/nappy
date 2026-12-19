@@ -12,25 +12,22 @@ a place and a heading are what is seen of it. A car therefore slows on the scree
 its wheels keeping their pace, and turns a little flatter than a circle drawn on the screen.
 
 **The free parameter in an arc tangent to two lanes is fixed by where the arc may lie, not by a
-constant**: no sooner than the near edge of the road the car comes to, and no further than the far
-edge of the road it leaves. The radius is the lesser of the two lengths of ground that gives, and
-what is left over of the other is driven straight. So the near-side arm takes the tightest circle its
-streets have, `StreetLattice.tightest_turn()`: the nearer of the two directions' lanes to its own
-curb, 16px on roads two tiles wide and 24 where the road up the screen is three. An about-face is
-half the ground between the two lanes, with no choice in it at all. **If you find yourself adding a
-turn-radius dial, that is the thing this entry exists to stop** — the number would have to agree
-with the lane geometry to land on a lane, so it is the geometry.
-
-**Both ends bound it, and the far one is the one a square box hides.** On streets of one width the
-run to the lane joined is always the shorter, so a turn stated by its start alone is right there; off
-a street across onto a road three tiles wide it is the longer, and the arc lands past the box, on the
-street it has not looked at.
+constant**: no sooner than the near edge of the road the car comes to, and no further than the edge
+of the road it leaves on the side it turns toward. The radius is the lesser of the two lengths of
+ground that gives, and what is left over of the other is driven straight. So the near-side arm takes
+the tightest circle its streets have, `StreetLattice.tightest_turn()`: the nearer of the two
+directions' lanes to its own curb, 16px on roads two tiles wide and 24 where the road up the screen is
+three. An about-face is half the ground between the two lanes, with no choice in it at all. **If you
+find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
+would have to agree with the lane geometry to land on a lane, so it is the geometry.
 
 The shape of it is easy to get wrong:
 
 - **A body swings to the outside of its turn.** A car has two pixels of slack in its lane, so a few
   degrees of rotation drags its tail over the kerb. The arm that turns *away* from its own kerb
   therefore cannot begin at the carriageway's edge; it waits until the tail is inside the junction.
+  **Its nose does the same at the other end**: straightening into the far lane it swings over the kerb
+  past the box, so that arm is done turning half a car short of the box's far side.
 - **A half turn between two lanes cannot be contained by their own street.** The body's corners
   reach further from the arc's centre than the kerb is. So an about-face is taken in a junction box,
   where the crossing street's carriageway is the room it needs — and the street version, the only

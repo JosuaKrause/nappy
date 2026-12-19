@@ -120,8 +120,8 @@ const SEEN_UP := 0.643
 
 ## **Every quarter turn at the second junction of each lattice, written out**: the way the car comes and the way it
 ## turns, where the arc starts and where it ends as seen, and the radius of its circle on the ground. A turn toward
-## the car's own curb takes the tightest circle its streets have; the other starts half a car into the box, so that
-## its tail clears the curb it swings toward, and ends inside the road it leaves however wide the road it joins is.
+## the car's own curb takes the tightest circle its streets have; the other starts half a car (26px) into the box
+## and ends half a car short of its far side, so that neither its tail nor its nose swings over a curb.
 ##
 ## Game: both roads run from 512 to 576, their lanes down 528 and 560. Seven up, six across: the road up runs from
 ## 544 to 640, its lanes down 568 (south) and 616 (north), and the road across is the game's, west along 528 and
@@ -133,9 +133,9 @@ func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> 
 	var right := Vector2.RIGHT
 	var game := [
 		[down, left, Vector2(528, 517.712), Vector2(512, 528), 16.0],
-		[down, right, Vector2(528, 538), Vector2(562.215, 560), 34.215],
+		[down, right, Vector2(528, 545.854), Vector2(550, 560), 22.0],
 		[up, right, Vector2(560, 570.288), Vector2(576, 560), 16.0],
-		[up, left, Vector2(560, 550), Vector2(525.785, 528), 34.215],
+		[up, left, Vector2(560, 542.146), Vector2(538, 528), 22.0],
 		[right, down, Vector2(512, 560), Vector2(528, 570.288), 16.0],
 		[right, up, Vector2(538, 560), Vector2(560, 545.854), 22.0],
 		[left, up, Vector2(576, 528), Vector2(560, 517.712), 16.0],
@@ -146,9 +146,9 @@ func _test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t: TestRunner) -> 
 		[up, right, Vector2(616, 575.432), Vector2(640, 560), 24.0],
 		[up, left, Vector2(616, 550), Vector2(581.785, 528), 34.215],
 		[right, down, Vector2(544, 560), Vector2(568, 575.432), 24.0],
-		[right, up, Vector2(570, 560), Vector2(616, 530.422), 46.0],
+		[right, up, Vector2(581.785, 560), Vector2(616, 538), 34.215],
 		[left, up, Vector2(640, 528), Vector2(616, 512.568), 24.0],
-		[left, down, Vector2(614, 528), Vector2(568, 557.578), 46.0]]
+		[left, down, Vector2(602.215, 528), Vector2(568, 550), 34.215]]
 	for pair: Array in [[Lattices.game(), game], [Lattices.seven_up_six_across(8, 2), odd]]:
 		var lattice: StreetLattice = pair[0]
 		for row: Array in pair[1]:
