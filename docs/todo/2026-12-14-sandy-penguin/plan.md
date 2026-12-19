@@ -873,7 +873,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
   the suite's list of exceptions (4.2);
 - every scaled row's telegraph covers its walk out of its field (`EventDef.validate()`, on load),
   and the events' stream (`Tuning.EVENT_STREAM_RADIUS`, 900 px) stays wider than the widest
-  forward reach (the fire truck's, 658 px with the radii scaled by 1.25; T3's check holds it);
+  forward reach (the fire truck's, 548 px today and 685 with the radii scaled by 1.25; T3's check holds it);
 - a roof part's picture stays inside its lot, and its foot's cells are the ones the layout
   reserved;
 - every front's reader gets bays and floors from `FrontGrid`, and none multiplies a tile itself;
