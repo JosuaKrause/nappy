@@ -974,7 +974,7 @@ func _has_room_to_land(turn: CarTurn) -> bool:
 	if not _traffic:
 		return true
 	return _traffic.room_at(LaneMover.make_lane_key(turn.exits_vertically(), turn.exit_corridor_index(),
-			turn.exit_lane_index(), turn.exit_heading()), turn.landing(), Tuning.CAR_GAP_MIN)
+			turn.exit_lane_index(), turn.exit_heading()), turn.landing() - turn.room_behind_landing(), Tuning.CAR_GAP_MIN)
 
 ## Holds the piece of road a committed turn is going to land on, once a frame for as long as the
 ## manoeuvre lasts.

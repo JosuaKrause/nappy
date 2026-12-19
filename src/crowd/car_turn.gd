@@ -271,6 +271,15 @@ static func about_face_reach(street: StreetSection) -> float:
 				+ heading.y * Tuning.CAR_STRIKE_HALF_WIDTH)
 	return reach
 
+## How much further behind its landing than the usual gap a half turn needs kept free, in px of queue: its swept
+## body reaches `about_face_reach()` back past the landing, and a car held `CAR_GAP_MIN` behind the landing has its
+## nose `CAR_GAP_MIN - CAR_STRIKE_HALF_LENGTH` from it. Nothing for a quarter turn, which sweeps no further back than a
+## car drives.
+func room_behind_landing() -> float:
+	if not is_about_face():
+		return 0.0
+	return maxf(0.0, about_face_reach(_exit_street) - (Tuning.CAR_GAP_MIN - Tuning.CAR_STRIKE_HALF_LENGTH))
+
 ## How many places of a quarter turn `about_face_reach()` asks the body's corner at: the corner's furthest is
 ## flat, so this many find it to a small part of a pixel.
 const REACH_ASKS := 32

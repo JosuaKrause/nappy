@@ -235,6 +235,13 @@ func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 		t.check(absf(furthest - CarTurn.about_face_reach(street)) < 0.1,
 				"%s: takes %.1fpx of road in front of it, not %.1f"
 				% [what, furthest, CarTurn.about_face_reach(street)])
+		# A car held `CAR_GAP_MIN` behind the landing has its nose `CAR_GAP_MIN - 26` from it: the lane keeps the rest of what the
+		# body sweeps free as well, and nothing more where the gap is enough.
+		var nose_gap := Tuning.CAR_GAP_MIN - Tuning.CAR_STRIKE_HALF_LENGTH
+		t.check(furthest <= nose_gap + arc.room_behind_landing() + 0.01
+				and arc.room_behind_landing() <= maxf(0.0, furthest - nose_gap) + 0.01,
+				"%s: sweeps %.1fpx back past the landing and the lane keeps %.1f free beyond the %.1f its gap leaves"
+				% [what, furthest, arc.room_behind_landing(), nose_gap])
 
 ## **A car past where its turn should have started takes what is left as a tighter circle, down to the streets'
 ## own**: southbound, turning east along 560 in both lattices, a px of ground wider than the tightest and a px

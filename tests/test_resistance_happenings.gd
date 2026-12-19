@@ -377,10 +377,10 @@ static func _drawn_city(lattice := Lattices.game()) -> CityMap:
 				GameEnums.BlockPurpose.BOARDED_UP, BOARDING_DAY, GameEnums.BlockCause.SCHEDULED))
 	return map
 
-## Day 13's column drives in a lane of the main road: its trucks stand on the road tile at the road's first or last
-## offset, going south or north respectively. On streets running up the screen seven tiles wide (road at offsets 2
-## to 4) and across it six, the main road at corridor 5 starts at x = 75, so the lanes are the middles of x = 77
-## and x = 79: 2480 px going south and 2544 px going north, and the middle of the road (2512 px) is neither's. The column is sent once she has walked a while within `COLUMN_WITHIN` of that middle.
+## Day 13's column drives in a lane of the main road: its trucks stand on the line of the lane that drives south or
+## north, which on a road of three tiles is half the road from its curb, 24 px in from each (a street's lanes are its
+## road's halves). The middle of the road is neither's. The column is sent once she has walked a while within
+## `COLUMN_WITHIN` of that middle.
 func _test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t: TestRunner) -> void:
 	var map := _drawn_city(Lattices.seven_up_six_across(8, 2))
 	var run_state := RunState.new()
@@ -389,9 +389,13 @@ func _test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t
 	var happenings := ResistanceHappenings.new()
 	happenings.setup(Shipped.rows(), map, run_state, events, DayStreets.new(), FakeCityFronts.new(), null, null)
 	var middle := float(map.size_in_tiles().y) * 0.5 * Tuning.TILE_SIZE
-	t.check(happenings.column_fits_at(Vector2(2480.0, middle), 1.0), "a column going south stands in the road's first lane, x = 2480")
-	t.check(happenings.column_fits_at(Vector2(2544.0, middle), -1.0), "and one going north in its last, x = 2544")
-	t.check(not happenings.column_fits_at(Vector2(2512.0, middle), 1.0), "and neither in the middle of the road")
+	var street := map.lattice().up()
+	var south := CrowdLanes.lane_centre(street, StreetMap.MAIN_ROAD, CrowdLanes.road_lane(street, 1.0))
+	var north := CrowdLanes.lane_centre(street, StreetMap.MAIN_ROAD, CrowdLanes.road_lane(street, -1.0))
+	t.check(south < north and happenings.column_fits_at(Vector2(south, middle), 1.0),
+			"a column going south stands in the road's first lane, x = %.0f" % south)
+	t.check(happenings.column_fits_at(Vector2(north, middle), -1.0), "and one going north in its last, x = %.0f" % north)
+	t.check(not happenings.column_fits_at(Vector2((south + north) * 0.5, middle), 1.0), "and neither in the middle of the road")
 	happenings.start_day(ResistanceHappenings.COLUMN_DAY)
 	var far := Vector2(2512.0 + ResistanceHappenings.COLUMN_WITHIN + 10.0, middle)
 	happenings.tick(EventDirector.ON_HER_WAY_AFTER, far, Vector2.UP * Tuning.WALK_SPEED)

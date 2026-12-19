@@ -1956,7 +1956,7 @@ where she may walk, not a piece of the catalogue's variety.
 **hard** seal (the barricade, the fallen tree, the burst water main, the works fence, the car accident
 and the later acts' wreckage) stands as many bodies as its width needs across the street's whole width,
 sidewalk to sidewalk, so nothing gets past, the outer two flush with the street's edges so none
-reaches over the buildings either side (`SealPlanner.positions_across()`). A **soft** seal takes both pavements (`construction`,
+reaches over the buildings either side (`StreetSpread.by_reach()`). A **soft** seal takes both pavements (`construction`,
 `cafe_tables`, `market_stall` or `delivery_van`, one on each side) and leaves the carriageway open:
 the road is always still there, so a soft seal always costs time, never the day. A soft seal's
 street is open to the day's rows and the ground of its two bodies is not: no row stands within two
@@ -2260,8 +2260,8 @@ and whose body reaches its carriageway. The escape is exempt: it seals the main 
 
 **A door stands the same three-body geometry a wall would, passable instead of held.** A street
 door gets a `checkpoint_hut` on each pavement lane and a `checkpoint_gate` over the road between
-them, at the wall's own three positions (`SealPlanner.positions_across` at `Tuning.TILE_SIZE`,
-which comes out at three across a street), except on the main road, where all three stand
+them, at the wall's own three positions (`StreetSpread.by_bands()`: one on the middle of each sidewalk and
+one on the middle of the road, on a street of any width), except on the main road, where all three stand
 `RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles further in (`RegionPlanner.door_positions()`); an alley door gets a single `checkpoint_post` at
 each of its two mouths. `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies` build them
 alongside the wall's own bodies, among the region plan's door plans (`RegionPlan.door_plans()`). The toll is paid at a gatehouse or a post —

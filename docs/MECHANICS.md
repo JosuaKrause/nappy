@@ -725,6 +725,12 @@ told anything, since they are driving away from it and a leader behind a car is 
 deadlocks. Nor is anybody until the turning car has its junction: the landing is inside the box, and a
 crossing car that stopped in the box behind it would be what the turning car is waiting for.
 
+**A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
+`Tuning.CAR_GAP_MIN` less its half length from it, 40px. A half turn's body sweeps back past its landing further than that
+where the road it is taken across is the wider one (a street running across: about 49px of the strike box, against 40
+up the screen), so the lane keeps the difference free as well (`CarTurn.room_behind_landing()`), for the follower's
+headway and for the landing the car books (`CarStrategy._has_room_to_land()`).
+
 **And the arrival is never moved off the end of its own arc.** A brake aims at a point and arrives
 late, so the follower that was holding back can settle a little inside the minimum gap rather than
 outside it — and a body too close *behind* an arrival is what the front-to-back resolve is for: it

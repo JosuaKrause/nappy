@@ -1385,6 +1385,10 @@ func turn_lane_key() -> int:
 func turn_landing() -> float:
 	return _turn.landing() if _turn else 0.0
 
+## How far behind its landing a turning car keeps the lane free, beyond the usual gap (`CarTurn.room_behind_landing()`).
+func turn_room_behind_landing() -> float:
+	return _turn.room_behind_landing() if _turn else 0.0
+
 ## Whether a turning car has the box it turns in (`box_held()`), so that nothing stands between it and its landing
 ## but its own arc: from when it is too close to stop short of the box, and from the start for a half turn in the
 ## street, which waits for no box.
