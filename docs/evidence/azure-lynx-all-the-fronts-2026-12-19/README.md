@@ -1,0 +1,80 @@
+# All the fronts of the bigger city, modelled in full
+
+Pictures for the queue entry `docs/todo/2026-12-15-azure-lynx/`: every front the game draws, made the way of the one shop and the one
+house door of `docs/evidence/azure-lynx-one-shop-one-door-2026-12-15/`, after the player's yes to those (inbox #2388).
+
+**Claim.** Each front below is a model with a room behind its glass, real frames and panes, and its light from inside; none is laid on as a
+flat drawing. Each is a part of its own, without its wall, that lies on a house of any color.
+
+**Limits.** Nothing here is in the game, in `art/` or on an atlas page. The pictures are put together and not captured from a run. It is day
+in all of them. What the panes mirror, how the glow of a lamp is drawn and what else is not modelled is as that folder's README says it.
+
+## The list
+
+What the game draws today, and what the plan's sizes make of it (a tile is 32 pixels; a floor and a bay are 64 pixels, where today both are
+one tile). Sizes are width by height in pixels.
+
+| Front | Today | At the plan's sizes | Parts here |
+|---|---|---|---|
+| Shop, open: greengrocer, cafe, pharmacy, sign maker; some with an awning | 64 by 36 | two bays, 128 by 64 | `shop_<kind>`, `shop_<kind>_board` (no awning) |
+| Bread shop | none: it is the planned corner's | the same | `shop_bread`, `shop_bread_board` |
+| Shop, shut: a shutter with a scrawl | 64 by 36 | the same, and the door has a shutter too | `shop_<kind>_shut` |
+| Shop, boarded up | none: a boarded up block has shut shops and shut window shutters | the same | `shop_<kind>_boarded` |
+| Shop, burnt | 64 by 36, one picture for all | the same, and soot up the wall | `shop_burnt` |
+| House door | 32 by 36, one color | an opening 32 by 54 in a bay of its own, its leaves 48 high | `door_green`, `door_red`, `door_blue` |
+| Workshop door | 32 by 36 | the same opening | `door_steel` |
+| House door, burnt | 32 by 36 | the same | `door_burnt` |
+| Her own door: shut, open, sealed after the raid, sealed and open | 26 by 34 | the same opening | `her_door_shut`, `_open`, `_sealed`, `_sealed_open` |
+| Window, dark or lit | one tile | 26 by 33, its sill 20 over the floor | `window_dark_<room>`, `window_lit_<room>` |
+| Window of a ground floor | none, but at her house: the ground floor is a bare wall | the same, some with a grille, flowers or a cooling machine | `window_dark_bars`, `window_lit_flowers` and so on |
+| Tall window, dark or lit | one tile | 26 by 44, with a rail before it | `window_tall_dark`, `window_tall_lit` |
+| Window behind shutters, dark or lit | one tile | 26 by 33 | `window_dark_shutters`, `window_lit_shutters` |
+| Window, burnt; tall window, burnt | one tile | the same, with soot | `window_burnt`, `window_tall_burnt` |
+| The neighbor's window, boarded up with a notice | one tile | 26 by 33 | `window_sealed` |
+| Fire escape with its flight, with or without a plant | 48 wide, a floor high | 92 wide, a floor high | `escape_a`, `escape_b` |
+| The same, a landing with no flight | 48 wide | 92 wide | `escape_landing_a`, `escape_landing_b` |
+| Portico of a public building | 32 by 48 | 84 wide and 84 high, over two bays | `portico` |
+| Front yards beside her doorstep | two low houses of one tile | a wall 32 high round a yard, two bays by two tiles each | `yard_west`, `yard_east` |
+| Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe` |
+| Posters on a wall | 20 by 22 | 20 by 22 | see the group of the posters |
+
+**Not here:** the power station's front, which is one of a kind and belongs to the plan's family M4, and the roofs, which are M3.
+
+## The shops
+
+| Picture | What it shows |
+|---|---|
+| `shops.png` | Every open shop as large as on the screen, with its awning and without, under today's four |
+| `shops-large.png` | Three times as large, beside today's |
+
+Each tells what it sells through its window; no word is on one, as on no shop of the game.
+
+- **Greengrocer:** crates of oranges, apples, lemons, pears and plums tipped to the street, cabbages, a garland of garlic, scales, jars.
+- **Cafe:** small round tables with cups, chairs, two cakes on stands, an urn, cups on a shelf; a cup and saucer hang over the door.
+- **Pharmacy:** three round bottles with colored water, a cross on a stand, a mortar, packages and small bottles.
+- **Sign maker:** a board, an arrow, a round sign and a triangle in the making, pots of paint, brushes.
+- **Bread:** the first shop's, unchanged.
+
+A shop without an awning has a board over its window, carved with what it sells, with two lamps reaching over it.
+
+**What is busy at the game's size:** the shelves at the back of the greengrocer, the cafe and the pharmacy are spots of color; the wares in
+front, the lamps and the tills read. The cafe is the weakest: its tables read as brown with white spots, and the cup over the door tells it.
+
+## Make them again
+
+Made from main at d586c93e78726caffbbcc49373672cbf30deb0d9 with Blender 5.2.5 LTS, with no window. From the root of the repository:
+
+```bash
+here=docs/evidence/azure-lynx-all-the-fronts-2026-12-19
+tools/svg-preview.sh --scale 1 --scale 4 --out /tmp/today \
+    art/buildings/*.svg art/events/posters/*.svg art/props/door.svg art/props/civic_portico.svg
+blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/make.py -- --out $here/renders --today /tmp/today
+uv run python $here/sheets.py --today /tmp/today
+```
+
+`make.py --only NAME ...` renders some parts alone.
+
+- `make.py` is the list of the parts and how each is cut out of its wall; `kit.py` has the wall, the cutting and the shapes the fronts share.
+- `shops.py` has the kinds of shop, `shut.py` their shutters, boards and fire, `houses.py` the doors, windows and the rest of a house.
+- `sheets.py` puts the pictures together from `renders/`.
+- `drawing.py` and `fronts.py`, which they build on, are run from the folder of the one shop and the one door, unchanged.
