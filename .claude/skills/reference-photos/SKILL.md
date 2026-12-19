@@ -180,10 +180,10 @@ length on stills of its frames. If something was pushed uncovered, the branch is
 commit without it, which needs the player's word, and nothing else is done unless they ask. What
 counts:
 
-- **A face is covered when somebody could recognize it at any enlargement**, however far off the
-  camera stood and whoever it is, a bystander's as much as the subject's, and a reflection's too;
-  one with no features left needs none. That is the player's test of recognizing (inbox #2211 in
-  woolly-yak); the enlarging is the proposal's.
+- **A face is covered when somebody could recognize it**, whoever it is, a bystander's as much as
+  the subject's, and a reflection's too. One the camera stood too far from to be recognized needs
+  none; both are the player's words (inbox #2211 in woolly-yak). Which of the two a far face is,
+  is judged on the picture enlarged, and that is the proposal's.
 - **A plate is covered when its characters can be read or guessed.** One that is a smear a few
   pixels wide needs nothing; a doubtful plate is covered, since a cover costs a rectangle and a leak
   cannot be taken back.
