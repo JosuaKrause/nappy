@@ -1,0 +1,15 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ROW door_guard pursues true passer_by false all_at_once false field true heard 120 reach 162 speed 130
+ROW robber_giving_chase pursues true passer_by false all_at_once true field true heard 200 reach 270 speed 130
+ROW van_guard_giving_chase pursues true passer_by false all_at_once true field true heard 120 reach 162 speed 130
+ROW policeman_giving_chase pursues true passer_by false all_at_once true field true heard 200 reach 270 speed 130
+ROW guardsman_giving_chase pursues true passer_by false all_at_once true field true heard 200 reach 270 speed 130
+ROW finale_explosion pursues false passer_by false all_at_once true field true heard 520 reach 520 speed 0
+ROW charging_dog pursues true passer_by false all_at_once false field true heard 182 reach 247 speed 130
+ROW alley_robbery pursues true passer_by false all_at_once false field true heard 245 reach 331 speed 130
+-- zz_azure_elk_r4.gd                      3071 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_azure_elk_r4.gd. Not a green build.
