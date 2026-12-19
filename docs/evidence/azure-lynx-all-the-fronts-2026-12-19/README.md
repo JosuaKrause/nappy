@@ -89,7 +89,7 @@ front, the lamps and the tills read. The cafe is the weakest: its tables read as
 | `burnt-house.png`, `burnt-house-large.png` | A burnt house whole, beside two of today's as the game paints them: one with shops, one with a house door, since no front has both today |
 
 - **The burnt house:** the ledge, the bands between the floors and the foot of the wall are black, each stone in a shade of its own, with
-  pieces broken out of the ledge and teeth gone under it; the rain pipes are bent and rusty. The soot over a top window runs out on the
+  pieces broken out of the ledge and teeth gone under it; the rain pipe is bent and rusty. The soot over a top window runs out on the
   ledge. Its wall is the sand colored house's, drained by the game's own rule (`Palette.burnt_wall()`). The one tall window is there to
   show that part.
 
@@ -143,8 +143,9 @@ windows there are 31 pixels of bare wall, so it fits with 5 free on each side, a
 | The bells of a house door and a window | 19 | none |
 | A shop, which fills its bays to the edge, and a window | 16 | none |
 | The last window and the end of the house | 16, and 9 to a rain pipe | none |
+| The last window and the half bay of blank wall that the plan gives a house of odd width (its section 3.3, a kit part not made yet), 32 px wide, at the end | 48, and 41 to a rain pipe | fits |
 
-So a house with two shops and a door, as the plan has it along a block (its section 3.3), offers no place on its wall at all, and the sheets
+So a house with two shops and a door, as the plan has it along a block (its section 3.3; five whole bays, so no half bay), offers no place on its wall at all, and the sheets
 there need its shops shut (B).
 
 **What the pictures say:** A and B read at once. On an open shop (C) two sheets hide half of what the window is for, and on a house
