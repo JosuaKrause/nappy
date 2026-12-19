@@ -13,8 +13,9 @@ extends RefCounted
 ## these rules come from; the front in its `clip-2.webp` is the fire the player said yes to, and this
 ## stands the same one on the same front.
 ##
-## Places are measured from the front's foot, as the facade's are, and a window's bay and floor, a
-## shop's width and a floor's height are the front's own `FrontGrid`'s (`BuildingFacade.grid()`).
+## Places are measured from the front's foot, as the facade's are, and every one is the facade's: where a
+## window, a door or a shop is drawn, and where the wall begins and ends. What is drawn over them is as
+## large as its own pictures, so nothing here counts a bay, a floor or a tile.
 
 ## How many pictures a loop has, and how many it shows in a second.
 const FRAMES := 8
@@ -34,8 +35,8 @@ const LOOPS: Dictionary[StringName, Vector2] = {
 	&"door": Vector2(0, 42), &"shop": Vector2(0, 42),
 }
 
-## How much higher the picture of a door or a shop is than the floor it stands on.
-const _GROUND_FLOOR_OVER := 4.0
+## How high the picture of a door or a shop is, from the ground line it stands on.
+const _GROUND_FLOOR_HEIGHT := 36.0
 
 # What burns on the roof: how far west of the middle of the front and how far over the wall's head the
 # hole is, how far its picture's foot reaches to each side of it, and what room it needs.
@@ -176,11 +177,11 @@ func _light_the_windows(facade: BuildingFacade) -> void:
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return a.y > b.y if a.y != b.y else a.x > b.x)
 	var style := "window_tall" if facade.has_tall_windows() else "window"
-	var last_columns: Array[int] = []
-	for run in facade.open_runs():
-		last_columns.append(run.y - 1)
+	var bays := {}
 	for cell in cells:
-		var kind := _kind_of(cell, last_columns.has(cell.x), cells.size() >= _QUIET_FROM)
+		bays[cell.x] = true
+	for cell in cells:
+		var kind := _kind_of(cell, not bays.has(cell.x + 1), cells.size() >= _QUIET_FROM)
 		_pieces.append(Piece.new(StringName("%s_%s" % [style, kind]), windows[cell],
 				3 * cell.x + 2 * cell.y))
 
@@ -202,12 +203,11 @@ static func _kind_of(cell: Vector2i, last: bool, may_be_quiet: bool) -> String:
 
 func _light_the_ground_floor(facade: BuildingFacade) -> void:
 	var lit := 0
-	var height := facade.grid().floor_height() + _GROUND_FLOOR_OVER
 	for west in facade.shops():
-		_pieces.append(Piece.new(&"shop", Vector2(west, -height), 3 * lit))
+		_pieces.append(Piece.new(&"shop", Vector2(west, -_GROUND_FLOOR_HEIGHT), 3 * lit))
 		lit += 1
 	if is_finite(facade.entrance()):
-		_pieces.append(Piece.new(&"door", Vector2(facade.entrance(), -height), 3 * lit))
+		_pieces.append(Piece.new(&"door", Vector2(facade.entrance(), -_GROUND_FLOOR_HEIGHT), 3 * lit))
 
 # ---------------------------------------------------------------------- the roof ---
 
@@ -215,17 +215,15 @@ func _light_the_ground_floor(facade: BuildingFacade) -> void:
 ## of the front, on the first row of the roof behind its parapet, where no equipment stands. `INF` on a front
 ## too narrow, whose smoke would lie on the neighbor's roof, or a roof too shallow, or full there.
 static func _hole_in(facade: BuildingFacade) -> Vector2:
-	var widest := Vector2i.ZERO
-	for run in facade.open_runs():
-		if run.y - run.x > widest.y - widest.x:
-			widest = run
-	var grid := facade.grid()
-	if widest.y - widest.x < grid.bays_covering(_HOLE_LEAST_WIDTH) \
-			or facade.roof_rows() < _HOLE_LEAST_ROWS:
+	var widest := Vector2.ZERO
+	for stretch in facade.open_wall():
+		if stretch.y - stretch.x > widest.y - widest.x:
+			widest = stretch
+	if widest.y - widest.x < _HOLE_LEAST_WIDTH or facade.roof_rows() < _HOLE_LEAST_ROWS:
 		return Vector2.INF
-	var west := grid.width_of(widest.x) + _HOLE_WEST
-	var east := grid.width_of(widest.y) - _HOLE_EAST
-	var middle := (widest.x + widest.y) * 0.5 * grid.bay_width() + _HOLE.x
+	var west := widest.x + _HOLE_WEST
+	var east := widest.y - _HOLE_EAST
+	var middle := (widest.x + widest.y) * 0.5 + _HOLE.x
 	for away in ceili((east - west) / _HOLE_STEP) + 1:
 		for side: float in [-1.0, 1.0]:
 			var x := middle + side * away * _HOLE_STEP
@@ -243,9 +241,9 @@ static func _hole_in(facade: BuildingFacade) -> Vector2:
 func _lay_the_smoke(facade: BuildingFacade, hole: Vector2) -> void:
 	var foot := facade.head() + _SMOKE_SINKS
 	var laid := 0
-	for run in facade.open_runs():
-		var first := facade.grid().width_of(run.x)
-		var last := facade.grid().width_of(run.y) - _LEANS_OVER
+	for stretch in facade.open_wall():
+		var first := stretch.x
+		var last := stretch.y - _LEANS_OVER
 		for side in _sides_of(first, last, hole.x):
 			var columns := maxi(1, roundi((side.y - side.x) / _COLUMN))
 			var long := minf(side.y - side.x, columns * _COLUMN)

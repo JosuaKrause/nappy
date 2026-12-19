@@ -33,7 +33,7 @@ func run(t: TestRunner) -> void:
 	_test_every_part_of_the_smoke_fades_at_both_its_ends(t)
 	_test_the_roof_burns_where_nothing_stands(t)
 	_test_a_covered_column_parts_the_fire(t)
-	_test_the_fire_follows_the_grid_when_a_bay_and_a_floor_are_two_tiles(t)
+	_test_a_front_of_wide_bays_burns_where_its_windows_are(t)
 	_test_the_loops_run_round_and_out_of_step(t)
 
 ## A front `cols` wide and `wall` high under `roof` rows of roof, with a door in column `door` (none
@@ -278,41 +278,39 @@ func _test_a_covered_column_parts_the_fire(t: TestRunner) -> void:
 			t.check(String(piece.loop()) in ["window_c", "window_alight"],
 					"the last window before the covered columns has no big flame")
 
-## On a grid whose bay and floor are two tiles each, every window burns at its bay's and its floor's
-## cell, a shop and the door burn a floor and four pixels over the ground, and the roof's hole needs
-## the same width of open front as on a grid of one tile: the numbers are the grid's, the fire's own
-## rules are kept.
-func _test_the_fire_follows_the_grid_when_a_bay_and_a_floor_are_two_tiles(t: TestRunner) -> void:
-	var grid := FrontGrid.new(2, 2)
-	var bays := 6
-	var floors := 3
-	var windows: Dictionary[Vector2i, Vector2] = {}
-	for bay in bays:
-		for level in range(1, floors):
-			windows[Vector2i(bay, level)] = grid.window_rect(bay, level).position
-	var shops := PackedFloat32Array([0.0, grid.width_of(2)])
-	var front := BuildingFacade.new(Vector2.ZERO, floors, 4, [Vector2i(0, bays)] as Array[Vector2i]) \
-			.with_grid(grid).with_windows(windows, false).with_shops(shops) \
-			.with_an_entrance(grid.width_of(4))
-	var fire := BuildingFire.new(front)
-	var burning := {}
-	for piece in _pieces(fire, "window"):
-		var corner := _place(piece)
-		burning[Vector2i(floori(corner.x / grid.bay_width()),
-				floori(-corner.y / grid.floor_height()) - 1)] = true
-	t.check(burning.size() == windows.size() and burning.keys().all(func(cell: Vector2i) -> bool:
-			return windows.has(cell)), "every window of the bays and floors burns in its own cell")
-	var ground: Array[BuildingFire.Piece] = _pieces(fire, "shop") + _pieces(fire, "door")
-	t.check(ground.size() == 3, "the two shops and the door burn")
-	for piece in ground:
-		t.check(is_equal_approx(_place(piece).y, -(grid.floor_height() + 4.0)),
-				"a shop or the door burns a floor and four pixels over the ground")
-	var roof := _pieces(fire, "roof")
-	t.check(roof.size() == 1 and _place(roof[0]).x > 0.0 and _place(roof[0]).x < grid.width_of(bays),
-			"the roof burns over the open front")
-	var narrow := BuildingFacade.new(Vector2.ZERO, floors, 4, [Vector2i(0, 1)] as Array[Vector2i]) \
-			.with_grid(grid)
-	t.check(_pieces(BuildingFire.new(narrow), "roof").is_empty(), "a front of one bay has no hole in its roof")
+## **The fire asks the front where its pictures are and how far its wall goes, never how it is divided**: on
+## a front of seven tiles whose three windows a floor stand 64 px apart with a blank tile of wall after the
+## last, each burns where it stands and none in the last bay leans past the wall; the hole in the roof and
+## the smoke are those of any wall seven tiles wide and four high, the blank tile's included; and a front of
+## two such bays, four tiles, is wide enough for the hole.
+func _test_a_front_of_wide_bays_burns_where_its_windows_are(t: TestRunner) -> void:
+	for front: Array in [[7, 3], [4, 2]]:
+		var cols: int = front[0]
+		var bays: int = front[1]
+		var windows: Dictionary[Vector2i, Vector2] = {}
+		for bay in bays:
+			windows[Vector2i(bay, 1)] = Vector2(bay * 64.0, -128.0)
+		var open: Array[Vector2i] = [Vector2i(0, cols)]
+		var fire := BuildingFire.new(BuildingFacade.new(Vector2.ZERO, 4, 4, open).with_windows(windows, false)
+				.with_an_entrance(80.0))
+		var places: Array[Vector2] = []
+		for piece in _pieces(fire, "window"):
+			places.append(_place(piece))
+			if _place(piece).x == (bays - 1) * 64.0:
+				t.check(piece.loop() in [&"window_c", &"window_alight"], "the last bay of %d has no big flame" % bays)
+		places.sort()
+		var wanted: Array[Vector2] = windows.values()
+		wanted.sort()
+		t.check(places == wanted, "every window of %d bays burns where it stands (%s)" % [bays, places])
+		var door := _pieces(fire, "door")
+		t.check(door.size() == 1 and _place(door[0]) == Vector2(80.0, -36.0), "the door burns where it is drawn")
+		var narrow := BuildingFire.new(_front(cols, 4))
+		t.check(_pieces(fire, "roof").size() == 1
+				and _place(_pieces(fire, "roof")[0]) == _place(_pieces(narrow, "roof")[0]),
+				"the roof burns as over any wall of %d tiles" % cols)
+		t.check(fire.smoke().map(func(part: BuildingFire.Smoke) -> Rect2: return part.rect())
+				== narrow.smoke().map(func(part: BuildingFire.Smoke) -> Rect2: return part.rect()),
+				"and so does the smoke over it")
 
 ## A loop goes on from its last picture into its first, the fire shows a new one ten times a second, no
 ## two windows beside each other show the same one, and the smoke rolls at half the pace.

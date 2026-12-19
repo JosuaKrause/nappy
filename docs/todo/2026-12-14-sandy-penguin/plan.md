@@ -1255,8 +1255,9 @@ decided here:
   picture is N's;
 - her building's wall is four rows of tiles (`HOME_BUILDING_WALL_ROWS`), which is two floors of two
   tiles, so the neighbor's boarded window on "the third floor of four" needs a rule of its own;
-- the strip of a front a crane reaches over grows from 7 tiles to 8, since it is covered by whole
-  bays; no street of the generated cities asked changes its answer;
+- the strip of a front a crane reaches over changes nothing at N: it is its tower's picture over the
+  building lots, which are tiles (`RoadClosure.CRANE_REACH_TILES`, 7), so it counts no bay and no
+  floor, and its width is the kit's number with the tower's;
 - the fire in a door or a shop is as high as a floor and 4 px more, so its pictures grow with the
   floor;
 - how many floors a fire escape asks for (`FIRE_ESCAPE_MIN_FLOORS`) and the lines its balconies

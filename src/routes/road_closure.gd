@@ -53,11 +53,10 @@ const KINDS := {
 ## which closes one street a day; the share measured is in the record
 ## `docs/decisions/2026-10-03-cozy-raven-tawny-chipmunk.md`.
 const CRANE_OFFER := 0.6
-## How wide, in pixels, the strip of the block north of a crane's street is at least that has to be
-## building lots whole: the width its tower may take (`ClosureMarker`'s tower picture is no wider),
-## centred on the street's middle. The strip is whole bays of the fronts it stands over
-## (`FrontGrid.bays_covering()`), so it is as wide as the bays that cover the picture.
-const CRANE_REACH := 7.0 * Tuning.TILE_SIZE
+## How wide, in tiles, the strip of the block north of a crane's street is that has to be building
+## lots whole: the width its tower may take (`ClosureMarker`'s tower picture is no wider), centred on
+## the street's middle.
+const CRANE_REACH_TILES := 7
 
 var _kind := Kind.ROADWORKS
 ## The street closed. Every reader outside this file asks the methods below.
@@ -95,11 +94,10 @@ static func offered_by_street(closure_kind: int) -> bool:
 ## north-south street it would rise over the street's own length and on over the junction box.
 ## Lots are fixed for the run (no purpose change moves a walkable tile), so the answer is the same on
 ## every day.
-static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment,
-		grid: FrontGrid = FrontGrid.new()) -> bool:
+static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
 	if not street.horizontal:
 		return false
-	var ground := _crane_ground(street, map.lattice(), grid)
+	var ground := _crane_ground(street, map.lattice())
 	if not Rect2i(Vector2i.ZERO, map.size_in_tiles()).encloses(ground):
 		return false
 	for tile in map.rect_tiles(ground):
@@ -108,15 +106,13 @@ static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment,
 	return true
 
 ## The tiles the tower of a crane on the east-west `street` stands over: the whole depth of the
-## block to its north, across every tile a strip of the whole bays of `grid` that cover
-## `CRANE_REACH`, centred on the street's middle, touches.
-static func _crane_ground(street: StreetNetwork.Segment, lattice: StreetLattice,
-		grid: FrontGrid) -> Rect2i:
+## block to its north, across every tile a strip `CRANE_REACH_TILES` wide centred on the street's
+## middle touches.
+static func _crane_ground(street: StreetNetwork.Segment, lattice: StreetLattice) -> Rect2i:
 	var rect := street.tile_rect()
 	var middle := rect.position.x + rect.size.x * 0.5
-	var reach := grid.tiles_of_bays(grid.bays_covering(CRANE_REACH))
-	var from := floori(middle - reach * 0.5)
-	var to := ceili(middle + reach * 0.5)
+	var from := floori(middle - CRANE_REACH_TILES * 0.5)
+	var to := ceili(middle + CRANE_REACH_TILES * 0.5)
 	return Rect2i(Vector2i(from, rect.position.y - lattice.block()),
 			Vector2i(to - from, lattice.block()))
 

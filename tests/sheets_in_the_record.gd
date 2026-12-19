@@ -1,10 +1,9 @@
 extends PosterArt
-## A poster art that writes each sheet a front asks it for into that front's own drawing record
-## (`tests/recording_front_drawer.gd`), in the order the front draws, and hands back a blank picture
-## to draw. A front paints its wall, its tags and its door through the front drawer it is handed, but
-## draws its sheets through the poster art it is handed (`Building.use_poster_art()`), so with this
-## handed in one record holds the order of everything the front drew: what lies under a sheet and
-## what over it. A helper, not a suite: the runner loads only `test_*.gd`.
+## A poster art that makes no picture: it hands back a blank one for each sheet a front asks it for,
+## so a front that draws through a recording drawer (`tests/recording_front_drawer.gd`) needs no page.
+## The drawer is told where the front hangs each sheet as it is told of every other picture, so one
+## record holds the order of everything the front drew: what lies under a sheet and what over it. A
+## helper, not a suite: the runner loads only `test_*.gd`.
 
 const RecordingFrontDrawer := preload("res://tests/recording_front_drawer.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
@@ -12,22 +11,16 @@ const FrontReads := preload("res://tests/front_reads.gd")
 const _Self := preload("res://tests/sheets_in_the_record.gd")
 
 ## What a sheet is written in the record as.
-const SHEET := &"sheet"
+const SHEET := RecordingFrontDrawer.SHEET
 
-var _drawer: RecordingFrontDrawer
-var _canvas: CanvasItem
 var _blank: ImageTexture
 
-func _init(drawer: RecordingFrontDrawer, canvas: CanvasItem) -> void:
-	_drawer = drawer
-	_canvas = canvas
+func _init() -> void:
 	_blank = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
 
-## Hands `building`, watched through a recording drawer (`FrontReads`), an art that writes its
-## sheets into the same record.
+## Hands `building`, watched through a recording drawer (`FrontReads`), an art of blank sheets.
 static func record_the_sheets_of(building: Building) -> void:
-	var drawer := FrontReads.look(building).drawer
-	building.use_poster_art(_Self.new(drawer, building))
+	building.use_poster_art(_Self.new())
 
 ## The entries of the last time `building` drew its own canvas, in order: its pictures as the
 ## recording drawer holds them, and each sheet as an entry whose picture is `SHEET`. A front can be
@@ -93,7 +86,4 @@ static func column_of(building: Building, map: CityMap, tile: Vector2i) -> int:
 
 ## Overrides PosterArt.texture_for.
 func texture_for(_atlas: AtlasLibrary, _kind: int, _tear: int, _neighbor_taken: bool) -> Texture2D:
-	_drawer.draws.append({"canvas": _canvas, "picture": SHEET, "at": Vector2.ZERO,
-			"colour": Color.WHITE, "standing": false, "mirrored": false,
-			"frame": Engine.get_process_frames()})
 	return _blank

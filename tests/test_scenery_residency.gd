@@ -130,7 +130,7 @@ func _scene_for(t: TestRunner, seed_value: int) -> Scene:
 		var lot := scene.map.tile_rect_to_world(rect)
 		var drawer := RecordingRoofDrawer.new()
 		drawer.real = RoofDrawer.new(scene.atlas)
-		var building := Building.new()
+		var building := Building.new(FrontGrid.new())
 		var front := RecordingFrontDrawer.new()
 		building.equip(scene.atlas, drawer, front)
 		building.use_scenery_clock(scene.ground)
@@ -482,7 +482,10 @@ func _check_what_the_front_is_told_survives_eviction(t: TestRunner, scene: Scene
 		scene.poster_art.asked = 0
 		scene.scenery.update(view, true)
 		await _redraw(t, scene)
-		t.check(_fronts_of(candidate).pictures() == in_the_dark,
+		var told := _fronts_of(candidate).pictures()
+		t.check(told.has(RecordingFrontDrawer.SHEET), "the sheet handed to it hangs on the rebuilt front")
+		told.erase(RecordingFrontDrawer.SHEET)
+		t.check(told == in_the_dark,
 				"the day and the power told while unloaded show in the rebuilt front: last day, every window dark")
 		t.check(scene.poster_art.asked > 0, "and the sheets handed over while unloaded are drawn")
 		# The tint and the roof's extension handed while the front is unloaded show in the rebuilt front too.

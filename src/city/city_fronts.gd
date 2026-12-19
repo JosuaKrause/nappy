@@ -75,7 +75,7 @@ func mark_the_burnt_frontage() -> void:
 			behind.show_condition(Building.Condition.BURNT)
 
 ## The way in of the building directly north of the sidewalk point `sidewalk` — the same lot
-## `mark_the_burnt_frontage()` burns behind a scar — as a world point half a floor up its ground
+## `mark_the_burnt_frontage()` burns behind a scar — as a world point half a tile up its ground
 ## floor, on the door (`Building.way_in_local_point()`, the one nearest `sidewalk` on a front with
 ## several storefronts). `Vector2.INF` with no building there. Day 8's red arrow and its task's
 ## contact end here: *"or better to the door"* (sandy-egret).

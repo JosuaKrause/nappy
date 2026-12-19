@@ -1,7 +1,7 @@
 class_name BuildingFacade
 extends RefCounted
 ## **What shows on the front of one building**, as plain numbers: how wide and how high its wall
-## is, which of its bays another building's roof covers, where each window stands, where its
+## is, which of it another building's roof covers, where each window stands, where its
 ## entrance and its shops are, what stands out from the wall, and what stands on the roof. The
 ## building answers it (`Building.facade()`) and the city's fronts find the one behind a sidewalk
 ## (`CityFronts.facade_behind()`), for whatever is drawn over a front without being part of it: the
@@ -9,10 +9,10 @@ extends RefCounted
 ## for, and holds no building.
 ##
 ## **Every place in it is measured from `foot()`**, the west end of the wall's ground line, x to the
-## east and y down the screen, so a point of the wall has a negative y. Floors are counted from the
-## ground, floor 0 the ground floor, and bays from the west; how wide a bay is and how high a floor
-## is, and so how many of them the wall has, is its `FrontGrid`'s (`grid()`). The roof is not a front
-## and stays in tiles: `TILE` is the width and depth of one cell of it.
+## east and y down the screen, so a point of the wall has a negative y. The wall and the roof are
+## handed in lot tiles and answered in pixels, and a picture on the front is where it is drawn: how the
+## building divides its front into bays and floors (`FrontGrid`) is in none of it but the names of the
+## windows, so whatever is drawn over a front asks no grid of its own.
 
 const TILE := float(Tuning.TILE_SIZE)
 
@@ -35,8 +35,7 @@ class Overlay extends RefCounted:
 		return _foot
 
 var _foot: Vector2
-var _grid := FrontGrid.new()
-var _floors: int
+var _wall_rows: int
 var _roof_rows: int
 var _open: Array[Vector2i] = []
 var _windows: Dictionary[Vector2i, Vector2] = {}
@@ -46,21 +45,16 @@ var _shops := PackedFloat32Array()
 var _standing_out: Array[Overlay] = []
 var _roof_units: Array[Vector2i] = []
 
-## A front whose wall's ground line begins at `foot` in the world, `floors` floors of wall under
-## `roof_rows` tiles of roof, drawn over the stretches `open` (`open_runs()`), on the grid every
-## front stands on today (`FrontGrid.new()`) until `with_grid()` says another.
-func _init(foot: Vector2, floors: int, roof_rows: int, open: Array[Vector2i]) -> void:
+## A front whose wall's ground line begins at `foot` in the world, `wall_rows` tiles of wall under
+## `roof_rows` tiles of roof, drawn over the stretches of tile columns `open`, each from its first to
+## the one after its last (`open_wall()`).
+func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i]) -> void:
 	_foot = foot
-	_floors = floors
+	_wall_rows = wall_rows
 	_roof_rows = roof_rows
 	_open = open
 
 # ------------------------------------------------------------------- built with ---
-
-## The grid its bays and floors are counted on.
-func with_grid(grid: FrontGrid) -> BuildingFacade:
-	_grid = grid
-	return self
 
 ## The windows, each by its bay and floor with the top-left corner of its picture, and whether
 ## they are the tall ones. The front as it stands: only the windows that are drawn.
@@ -69,12 +63,12 @@ func with_windows(windows: Dictionary[Vector2i, Vector2], tall: bool) -> Buildin
 	_tall_windows = tall
 	return self
 
-## An entrance door in the bay that begins at `west`.
+## An entrance door whose picture begins at `west`.
 func with_an_entrance(west: float) -> BuildingFacade:
 	_entrance = west
 	return self
 
-## Its shops, each `FrontGrid.shop_bays()` bays wide, by where each begins.
+## Its shops, by where each one's picture begins.
 func with_shops(wests: PackedFloat32Array) -> BuildingFacade:
 	_shops = wests
 	return self
@@ -95,22 +89,21 @@ func with_roof_units(cells: Array[Vector2i]) -> BuildingFacade:
 func foot() -> Vector2:
 	return _foot
 
-## How the front is divided into bays and floors.
-func grid() -> FrontGrid:
-	return _grid
-
 ## The y of the wall's head, where the roof begins.
 func head() -> float:
-	return -_grid.height_of(_floors)
+	return -_wall_rows * TILE
 
 ## How many rows of roof are drawn over the wall.
 func roof_rows() -> int:
 	return _roof_rows
 
-## The stretches of the front that are drawn, each from its first bay to the one after its last,
-## from the west: the whole width, or what another building's roof leaves of it.
-func open_runs() -> Array[Vector2i]:
-	return _open
+## The stretches of the wall that are drawn, each as its west end and its east end, from the west: the
+## whole width, or what another building's roof leaves of it.
+func open_wall() -> Array[Vector2]:
+	var stretches: Array[Vector2] = []
+	for run in _open:
+		stretches.append(Vector2(run) * TILE)
+	return stretches
 
 ## Every window drawn on the wall: its bay and floor, and the top-left corner of its picture.
 func windows() -> Dictionary[Vector2i, Vector2]:
@@ -120,11 +113,11 @@ func windows() -> Dictionary[Vector2i, Vector2]:
 func has_tall_windows() -> bool:
 	return _tall_windows
 
-## Where the bay of the entrance door begins, or `INF` with none.
+## Where the picture of the entrance door begins, or `INF` with none.
 func entrance() -> float:
 	return _entrance
 
-## Where each shop begins, `FrontGrid.shop_bays()` bays wide.
+## Where the picture of each shop begins.
 func shops() -> PackedFloat32Array:
 	return _shops
 

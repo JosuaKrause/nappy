@@ -690,9 +690,9 @@ func _test_the_front_rolls_replay_their_own_streams(t: TestRunner) -> void:
 			"a commercial front with no storefront drawn has a door of its own")
 	doored.free()
 
-## A front wide enough for two escapes (`Building.SECOND_FIRE_ESCAPE_MIN_BAYS`, 7 columns) may
+## A front wide enough for two escapes (`GroundFloorChecks.SECOND_ESCAPE_FROM`, 7 columns) may
 ## carry a second one, and every one the sweep meets keeps the minimum gap
-## (`Building.FIRE_ESCAPE_GAP_BAYS`, 4 columns centre to centre) and stays off the corner columns
+## (`GroundFloorChecks.ESCAPES_APART`, 4 columns centre to centre) and stays off the corner columns
 ## — the same checks `GroundFloorChecks.check_fire_escape()` already runs, asked again with a sweep built to meet the
 ## case reliably.
 func _test_a_wide_front_may_carry_a_second_escape_with_the_gap(t: TestRunner) -> void:
@@ -708,7 +708,7 @@ func _test_a_wide_front_may_carry_a_second_escape_with_the_gap(t: TestRunner) ->
 		var escapes: Array[int] = FrontReads.look(buildings[i]).escape_cols()
 		if escapes.size() == 2:
 			with_two += 1
-			t.check(absi(escapes[0] - escapes[1]) >= Building.FIRE_ESCAPE_GAP_BAYS,
+			t.check(absi(escapes[0] - escapes[1]) >= GroundFloorChecks.ESCAPES_APART,
 					"fixture %d: two escapes on a %d-column front keep the minimum gap (%s)" % [i, cols, escapes])
 			for col in escapes:
 				t.check(col > 0 and col < cols - 1,
@@ -716,15 +716,15 @@ func _test_a_wide_front_may_carry_a_second_escape_with_the_gap(t: TestRunner) ->
 		buildings[i].free()
 	t.check(with_two > 0, "the sweep met a front that carries two fire escapes (%d)" % with_two)
 
-## Nothing under `Building.SECOND_FIRE_ESCAPE_MIN_BAYS` (7 columns) ever carries a second escape:
+## Nothing under `GroundFloorChecks.SECOND_ESCAPE_FROM` (7 columns) ever carries a second escape:
 ## the interior range `[1, cols - 2]` a narrower front rolls from is not wide enough to fit two
-## columns `Building.FIRE_ESCAPE_GAP_BAYS` apart.
+## columns `GroundFloorChecks.ESCAPES_APART` apart.
 func _test_no_second_escape_on_a_front_too_narrow_for_one(t: TestRunner) -> void:
 	var with_escape := 0
 	var buildings: Array[Building] = []
 	for i in 400:
-		var cols := 3 + i % (Building.SECOND_FIRE_ESCAPE_MIN_BAYS - 3)
-		t.check(cols < Building.SECOND_FIRE_ESCAPE_MIN_BAYS,
+		var cols := 3 + i % (GroundFloorChecks.SECOND_ESCAPE_FROM - 3)
+		t.check(cols < GroundFloorChecks.SECOND_ESCAPE_FROM,
 				"fixture %d: the fixture itself stays under the width a second escape needs (%d)" % [i, cols])
 		buildings.append(_new_building(t, GameEnums.BlockPurpose.RESIDENTIAL,
 				Vector2(cols * Building.TILE, 224.0), 160.0, false, Vector2(i * 83.0, i * 101.0)))
@@ -861,7 +861,7 @@ func _test_setting_an_extension_late_rebuilds_the_roof_furniture(t: TestRunner) 
 	var footprint := Vector2(6 * Building.TILE, 7 * Building.TILE)
 	var at := Vector2(4321.0, 8765.0)
 	var extension: Array[int] = [0, 4, 4, 4, 4, 0]
-	var early := Building.new()
+	var early := Building.new(FrontGrid.new())
 	early.stand_on(Rect2i(), footprint, 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
 	early.position = at
 	early.extend_roof_over(extension)
@@ -1065,7 +1065,7 @@ func _test_a_covered_fire_escape_column_is_dropped_but_the_roll_is_unchanged(t: 
 		if expects_one:
 			rolled_plain += 1
 			# `.has(expected_col)` rather than `== [expected_col]`: a front wide enough
-			# (`SECOND_FIRE_ESCAPE_MIN_BAYS`) may also roll a second escape from its own
+			# (`GroundFloorChecks.SECOND_ESCAPE_FROM`) may also roll a second escape from its own
 			# `escape:` stream, which is not what this comparison is about.
 			t.check(FrontReads.look(plain).escape_cols().has(expected_col),
 					"fixture %d: an uncovered front keeps the escape column its own roll produced" % i)

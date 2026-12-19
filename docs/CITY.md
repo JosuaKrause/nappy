@@ -1773,7 +1773,7 @@ kind of closure rather than a catalogue row, the design's pick and open to the p
 closure goes through `ClosurePlanner`'s checks by construction, keeps the barriers at both mouths,
 and moves no event density. A street takes one (`RoadClosure.takes_a_crane()`) when it runs east to
 west and every tile of the block to its north that the tower stands over — the block's whole depth,
-across the whole bays of its fronts that cover `RoadClosure.CRANE_REACH` (7 tiles, 224 px) centred on the street's middle — is a
+across a strip `RoadClosure.CRANE_REACH_TILES` (7) tiles wide centred on the street's middle — is a
 building's lot, so the tower rises up the screen over roofs and never over ground anybody can stand
 on; on a north-south street it would rise over the street's own length and the junction box. Like
 the fallen tree it is offered by its street and is no marble of the act's bag
@@ -2858,7 +2858,7 @@ Top-down camera with a fake vertical extrusion:
   of `RESIDENTIAL` facades three floors tall or more carries a fire escape up one column, drawn
   as an overlay, after the wall, rather than replacing a texture the way a storefront does. A
   front seven columns wide or more that already carries one may also roll a second, its own
-  seeded share, kept at least `Building.FIRE_ESCAPE_GAP_BAYS` (4) bays from the first —
+  seeded share, kept at least `Building.FIRE_ESCAPES_APART` (120px) from the first —
   centre to centre, so at least 1.5 escape widths of wall (72px) separate the two pictures' own
   edges — and, like the first, off the corner columns. The escape is one picture per floor per
   column (`Building._fire_escape_landings()`): a balcony on every floor line from the top floor's
@@ -2873,6 +2873,13 @@ Top-down camera with a fake vertical extrusion:
   only the column it would have kept is dropped, so the bound moves no stream there either. The
   awning is the one piece of a front that leaves the wall plane; it stays inside the
   wall's own footprint rather than reaching over the pavement's walkable band.
+- **A front's columns and floors are one object's answer, and only whole ones count.** The city
+  makes one `FrontGrid` and hands it to every building (`Building._init()`): a bay, the width of one
+  window, and a floor are one tile each. A window, a door, a storefront, a portico and a fire
+  escape stand only in whole bays none of whose tiles is covered (`Building._bay_is_open()`), and
+  what a front leaves beside its whole bays is blank wall. The wall, the plinth, the roof and a
+  poster's cell stay in tiles whatever a bay is, and the distances between a front's pictures stay
+  in pixels.
 - **A multi-story front with no other way in has one entrance door**
   (`Building._entrance_door_col()`), since a ground floor with no windows needs a way in. A
   storefront is a commercial front's way in and the portico a civic front's, so neither gets a

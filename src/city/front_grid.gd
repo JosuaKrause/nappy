@@ -1,19 +1,28 @@
 class_name FrontGrid
 extends RefCounted
 ## **How a building's front is divided**: a **bay** is one window's width of it and a **floor** is one
-## level of wall, each a whole number of lot tiles. Everything drawn on or against a front asks this
-## what a bay's width is, how high a floor is, where the window of a bay on a floor stands and how many
-## bays and floors a front has, so none of them takes a tile for a bay or a row for a floor: a bay and
-## a floor are one tile each today, and what changes when they are not is these two numbers.
+## level of wall, each a whole number of lot tiles. `Building` asks this how wide a bay and how high a
+## floor is, which bay a tile is in, how many whole ones a front holds and where the window of a bay on
+## a floor stands, so nothing on a front takes a tile for a bay or a row for a floor: a bay and a floor
+## are one tile each today, and what changes when they are not is these two numbers.
+##
+## **What is a tile stays one, and is not asked here**: the wall and its plinth, which fill the lot's
+## own tiles; the sidewalk before it, and so the cell a poster hangs on, which is the tile she tears it
+## from (`Building.blank_ground_floor_cells()`); and the roof, with whatever stands on it or over it.
 ##
 ## **A front's places are measured from its foot**, the west end of the wall's ground line, x to the
 ## east and y down the screen, so a point on the wall has a negative y. Bays are counted from the west
 ## and floors from the ground, floor 0 the ground floor. A lot's tiles are counted the same way
-## (`bay_of_tile()`, `floor_of_tile()`), and a roof is not a front: it stays in tiles.
+## (`bay_of_tile()`, `floor_of_tile()`).
 ##
-## A value, handed to whatever reads a front (`Building.use_front_grid()`, `BuildingFacade`), which
-## holds no building. Its numbers are `BAY_TILES` and `FLOOR_TILES`, and a reader that is handed none
-## asks the grid with those.
+## **Only whole bays and whole floors count** (`bays_in()`, `floors_in()`): what is left of a front at
+## its east end, or of a wall under its head, is blank wall, as the plan of the city at people's scale
+## asks (docs/todo/2026-12-14-sandy-penguin/plan.md, 3.3: "Every odd width takes one half bay of blank
+## wall"). So no window, door or shop reaches past the wall it is in, and a front narrower than a bay is
+## blank.
+##
+## A value the city makes once and hands to every building it stands (`Building._init()`); no building
+## makes one of its own, so a city has one.
 
 const TILE := float(Tuning.TILE_SIZE)
 
@@ -51,31 +60,29 @@ func shop_bays() -> int:
 func width_of(bays: int) -> float:
 	return bays * bay_width()
 
-## How high `floors` floors are, in pixels.
-func height_of(floors: int) -> float:
-	return floors * floor_height()
-
 # ------------------------------------------------------------------------- counts ---
 
-## How many bays a lot `tiles` tiles wide has: at least one, a part of a bay counting as one.
+## How many bays a lot `tiles` tiles wide has: the whole ones, none on a lot narrower than a bay.
 func bays_in(tiles: int) -> int:
-	return maxi(1, ceili(float(tiles) / _bay_tiles))
+	return floori(float(tiles) / _bay_tiles)
 
-## How many floors a wall `rows` tiles high has: at least one, a part of a floor counting as one.
+## How many floors a wall `rows` tiles high has: the whole ones, none under a wall lower than a floor.
 func floors_in(rows: int) -> int:
-	return maxi(1, ceili(float(rows) / _floor_tiles))
+	return floori(float(rows) / _floor_tiles)
 
 ## How many tiles `bays` bays span.
 func tiles_of_bays(bays: int) -> int:
 	return bays * _bay_tiles
 
-## How many whole bays reach over a width of `width` pixels.
+## The fewest whole bays that are `width` pixels or more: how many bays apart two things stand that
+## keep a distance given in pixels, which is a size of their pictures and not of a bay.
 func bays_covering(width: float) -> int:
 	return ceili(width / bay_width() - 0.0001)
 
 # ---------------------------------------------------------------------- the tiles ---
 
-## The bay that tile column `column` of the lot, from its west edge, is in.
+## The bay that tile column `column` of the lot, from its west edge, is in. On a front that does not
+## come out even, the blank tiles at its east end answer the number after its last bay's.
 func bay_of_tile(column: int) -> int:
 	return floori(float(column) / _bay_tiles)
 
@@ -83,26 +90,14 @@ func bay_of_tile(column: int) -> int:
 func floor_of_tile(row: int) -> int:
 	return floori(float(row) / _floor_tiles)
 
-## Whether tile column `column` is the first of its bay.
-func starts_a_bay(column: int) -> bool:
-	return column % _bay_tiles == 0
-
-## Whether tile row `row` is the first of its floor.
-func starts_a_floor(row: int) -> bool:
-	return row % _floor_tiles == 0
-
-## The bay that the pixel `x`, measured from the west end of the wall, is in.
-func bay_at(x: float) -> int:
-	return floori(x / bay_width())
+## Whether tile row `row` is the last of its floor: the whole floor's wall stands once it does.
+func ends_a_floor(row: int) -> bool:
+	return (row + 1) % _floor_tiles == 0
 
 # ------------------------------------------------------------------------ places ---
 
-## The cell a window of `bay` on floor `level` stands in, from the front's foot: a bay wide and a floor high,
-## on the wall.
+## The cell a window of `bay` on floor `level` stands in, from the front's foot: a bay wide and a floor
+## high, on the wall.
 func window_rect(bay: int, level: int) -> Rect2:
 	return Rect2(Vector2(bay * bay_width(), -(level + 1) * floor_height()),
 			Vector2(bay_width(), floor_height()))
-
-## The cell a door of `bay` stands in, from the front's foot: the ground floor's cell of that bay.
-func door_rect(bay: int) -> Rect2:
-	return window_rect(bay, 0)

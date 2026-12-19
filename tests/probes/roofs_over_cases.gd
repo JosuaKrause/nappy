@@ -366,9 +366,9 @@ func _plan_a_fire(city: City) -> void:
 				or front.has_area() and front.size.x <= lot.size.x:
 			continue
 		var open := true
-		for col in building.columns():
+		for bay in building.bays():
 			open = open and map.pavement_inward(map.world_to_tile(Vector2(
-					building.bay_centre_x(col), lot.end.y + 16.0))) == Vector2i.UP
+					building.bay_centre_x(bay), lot.end.y + 16.0))) == Vector2i.UP
 		if open:
 			front = lot
 	if not front.has_area():
