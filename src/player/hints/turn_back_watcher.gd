@@ -176,8 +176,9 @@ func shown() -> void:
 ## A second press while the cloud stands is the press the cloud carries from then on, as the first was.
 ##
 ## Overrides HintWatcher.stands_again.
-func stands_again() -> void:
+func stands_again() -> bool:
 	_way_standing = _way_at_press
+	return true
 
 func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 	var step := _step_along(frame.heading())

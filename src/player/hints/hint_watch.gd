@@ -205,24 +205,27 @@ func _physics_process(delta: float) -> void:
 	var frame := HintFrame.new(_player.global_position, _player.facing_direction(), delta,
 			_player.steering_direction() != Vector2.ZERO, _player.is_led())
 	var winner := _asked_in_order(frame)
+	_follow_its_own_new_ask()
 	if _player.alert_level() != Stroller.Alert.NONE:
 		_lower_the_bubble()
 		return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing) or _must_wait_for_the_standing(winner)):
-		_follow_its_own_new_ask()
 		_keep_showing(frame)
 		return
 	if winner != null:
 		_put_up(winner)
 
 ## The standing watcher asked again this tick (the same hint applying once more under its own cloud, a second
-## press into a barrier): the cloud carries the way it states now, and the watcher is told it stands, so that its
-## `is_over()` judges that way. The cloud is the same one: its picture, its show and its time stand.
+## press into a barrier): it is told, and where it answers that the cloud's way moves with its asking
+## (`HintWatcher.stands_again()`), the cloud carries the way it states now and the watcher's `is_over()` judges that
+## way. Any other watcher's cloud keeps the way it went up with, since the way such a watcher states when it asks
+## again is not the one it judges. Run before the exclamation mark's return, so a press that completes under the
+## mark is not lost. The cloud is the same one: its picture, its show and its time stand.
 func _follow_its_own_new_ask() -> void:
 	if _standing_asks_again == null:
 		return
-	_showing.stands_again()
-	_shown_way = _standing_asks_again
+	if _showing.stands_again():
+		_shown_way = _standing_asks_again
 
 ## The first watcher whose hint applies this tick, has shows left and has a picture to show, or
 ## null; its picture, its way and the sign that follows from it are held as `_winning_picture`,

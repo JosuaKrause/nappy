@@ -34,6 +34,7 @@ class _Cue extends HintWatcher:
 	var _called := &""
 	var given_back := 0
 	var stood_again := 0
+	var _moves_its_way := false
 	var _per_thing := false
 	var _urgent := false
 	var _asks_no_move := false
@@ -119,8 +120,13 @@ class _Cue extends HintWatcher:
 		return _across
 
 	## Overrides HintWatcher.stands_again.
-	func stands_again() -> void:
+	func stands_again() -> bool:
 		stood_again += 1
+		return _moves_its_way
+
+	## Makes the watcher one whose cloud takes the way it states when it asks again, as turn back's does.
+	func move_its_way() -> void:
+		_moves_its_way = true
 
 	## Says the hint's arrow is no longer true, or is true.
 	func end(over := true) -> void:
@@ -336,6 +342,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_true_arrow_stays_to_the_end(t)
 	await _test_an_arrow_she_follows_stays_when_the_watcher_no_longer_points(t)
 	await _test_a_watcher_that_asks_again_under_its_cloud_re_points_it(t)
+	await _test_a_watcher_that_asks_again_with_a_cloud_that_stays_leaves_it_its_way(t)
 	await _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
 	await _test_a_thought_that_asks_a_move_takes_the_place_of_one_that_asks_none_at_once(t)
@@ -884,6 +891,7 @@ func _test_a_watcher_that_asks_again_under_its_cloud_re_points_it(t: TestRunner)
 	var bus := _BUS.new()
 	_listened_to(bus, told)
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
+	cue.move_its_way()
 	cue.point(Vector2i.LEFT)
 	var bubble := _Bubble.new()
 	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble, HintWatch.SHOW_SECONDS,
@@ -902,6 +910,32 @@ func _test_a_watcher_that_asks_again_under_its_cloud_re_points_it(t: TestRunner)
 	await _frames(t, 3)
 	t.check(told.size() == 2 and cue.stood_again == stood,
 			"and a watcher that no longer asks leaves the cloud as it stands (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+## **A watcher whose cloud does not move with its asking leaves the cloud its way**: the wrong-way watcher armed again
+## off the route, or a seen-thing watcher asking about another thing, states a way the cloud does not carry and its
+## `is_over()` does not judge. The cloud keeps the way it went up with, also after its arrow went off and came back.
+func _test_a_watcher_that_asks_again_with_a_cloud_that_stays_leaves_it_its_way(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE)
+	cue.point(Vector2i.LEFT)
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.point(Vector2i.RIGHT)
+	await _frames(t, 3)
+	cue.end()
+	await _frames(t, 3)
+	cue.end(false)
+	await _frames(t, 3)
+	var left := _up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT)
+	t.check(told == [left, _up(HintKind.Kind.BACK_TO_ROUTE), left],
+			"it asks again stating another way and is told, and the cloud keeps its own, off and back on (%s)" % [told])
 	_finish(her, watch)
 	bus.free()
 
