@@ -138,7 +138,7 @@ const MAST_CITY_SEED := 4245
 ## *"or better to the door but the acceptance radius centered at the door should have a large
 ## enough radius for half the sidewalk to be covered"* (sandy-egret). The shell has no body and
 ## draws nothing, so its own position is bare sidewalk. The door is read off the building behind the
-## shell (the lot `City` draws burnt) independently of `Building.way_in_local_x()`: its entrance
+## shell (the lot `City` draws burnt) independently of `Building.way_in_local_point()`: its entrance
 ## door's column centre when it has one (the column its door is drawn in), half a tile up its ground
 ## floor.
 func _check_the_task_is_at_the_burnt_buildings_door(t: TestRunner, director: ResistanceDirector) -> void:

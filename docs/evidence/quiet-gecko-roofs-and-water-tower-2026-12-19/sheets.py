@@ -441,7 +441,7 @@ def coolers(before, roofs, out):
 
 def tower(roofs, parts, today, out):
     """The water tower on a house of two floors, beside today's, and large."""
-    house = plain(parts, 4, 2, "clay", ["door_green", "lit_bars", "dark_flowers", "dark_plant"])
+    house = plain(parts, 4, 2, "clay", ["door_green", "lit_kitchen", "dark_flowers", "dark_plant"])
     roof = Roof(roofs, 4 * BAY, 6 * TILE, fronts.WALLS["clay"], [("water_tower", 152, 130)])
     old = today.house(8, 2, 6, "clay", [("water_tower", 152, 130)])
     page([[(few(roofs, [(house, 0, roof)]), "The water tower on a house of two floors"), (old, "Today")]], out / "tower.png")
@@ -457,7 +457,7 @@ def low(roofs, parts, _today, out):
     """The question: a roof of two rows, bare or not."""
     pictures = []
     for things_on_it, words in (((), "A   Bare"), (LOW, "B   With a chimney and a skylight")):
-        house = plain(parts, 4, 1, "straw", ["door_blue", "dark_bars", "lit_flowers", "dark_cooler"])
+        house = plain(parts, 4, 1, "straw", ["door_blue", "dark_plant", "lit_flowers", "dark_cooler"])
         pictures.append((few(roofs, [(house, 0, Roof(roofs, 4 * BAY, 2 * TILE, fronts.WALLS["straw"], things_on_it))]), words))
     page([pictures], out / "low-roofs.png")
 
@@ -563,7 +563,7 @@ RUN = {(1, 1), (2, 1), (3, 1), (3, 2), (3, 3), (4, 2), (5, 2), (6, 2), (6, 1)}
 
 def ducts(roofs, parts, today, out):
     """A net of ducts on a workshop's roof."""
-    house = plain(parts, 4, 1, "umber", ["door_steel", "dark_bars", "dark_drawn", "dark_bars"])
+    house = plain(parts, 4, 1, "umber", ["door_steel", "dark_plant", "dark_drawn", "dark_plant"])
     roof = Roof(roofs, 4 * BAY, 5 * TILE, fronts.WALLS["umber"], network(RUN))
     pictures = [(few(roofs, [(house, 0, roof)]), "Ducts on a workshop"), (today.alone("duct", "umber", size=(96, 64)), "Today: one picture, cut")]
     large = [(few(roofs, [(house, 0, roof)], times=NEAR).crop((0, 0, 8 * TILE * NEAR, 5 * TILE * NEAR)), "Three times as large")]
@@ -605,13 +605,13 @@ def with_tower(parts):
     """A street with houses of two floors on a whole block's depth, the ones that can carry a tower."""
     west = House(parts, 5, 2, "clay")
     west.row("shop_bread - door_black lit_flowers -").row("dark_plant lit_lamp dark_cat lit_books dark_drawn", 1)
-    west.put("window_dark_bars", 4)
+    west.put("window_dark_plant_bars", 4)
     middle = House(parts, 5, 3, "sand")
     middle.row("shop_pharmacy - door_green shop_cafe -")
     middle.row("lit_kitchen dark_drawn dark_flowers lit_blind dark_plant", 1)
     middle.row("dark_cat lit_books dark_drawn dark_cooler lit_lamp", 2)
     east = House(parts, 5, 2, "dust")
-    east.row("dark_bars door_steel dark_bars lit_bars dark_bars").row("dark_drawn dark_cooler dark_drawn lit_blind dark_drawn", 1)
+    east.row("dark_plant door_steel dark_plant lit_kitchen dark_plant").row("dark_drawn dark_cooler dark_drawn lit_blind dark_drawn", 1)
     made = Street([(west, 0, 0), (middle, 5, 0), (east, 10, 0)])
     street = made.street
     fronts.parent(street, made.at(3.2, 40), 2)
