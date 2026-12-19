@@ -231,23 +231,36 @@ var _absent := {}
 ## Kept even for a tree that grew nothing, since a seal still spares it (`street_it_starts_in()`).
 var _home_street: StreetNetwork.Segment = null
 
+## What a cell says of its street (`_band_facts_at()`), as bits.
+const _BAND_KNOWN := 1
+const _BAND_JUNCTION := 2
+const _BAND_MAIN := 4
+const _BAND_ROAD := 8
+## What `_is_off_the_growths_graph()` answered for a tile (`_off_graph`).
+const _TILE_ON := 1
+const _TILE_OFF := 2
+
 ## Node id -> the edges that remain after `_is_off_the_growths_graph`. The grid topology, the map's
 ## paint and its main-road position are all fixed for the tree's lifetime, so repeated probes can
 ## reuse the filtered edge order.
 var _ways_cache := {}
 ## Cell index -> the `_BAND_*` bits of the cell (`_band_facts_at()`), 0 for a cell not asked yet.
 var _band_facts := PackedByteArray()
-const _BAND_KNOWN := 1
-const _BAND_JUNCTION := 2
-const _BAND_MAIN := 4
-const _BAND_ROAD := 8
+## What `_is_off_the_growths_graph()` answered for a tile, `_TILE_ON` or `_TILE_OFF`, 0 for a tile not
+## asked yet: four planes of one byte a tile (the spine refused or not, R2 in force or not), the
+## plane being the question's. Two edges of the grid, one each way, cross the same tile, and so
+## do the edges of the several nodes a `_ways()` is made for.
+var _off_graph := PackedByteArray()
+## The map's width in tiles once `_off_graph` is made, which is a plane's row, and the tiles of a plane.
+var _off_graph_width := 0
+var _off_graph_plane_tiles := 0
 ## The same, for `_ways_including_the_spine` — the trunk's own fallback search.
 var _kerb_only_cache := {}
 ## Both caches for a probe grown without R2 (`_spares_open_areas` false).
 var _ways_cache_without_r2 := {}
-## `_steps_into()`, for a tree in each mode.
-var _steps_into_cache := []
-var _steps_into_cache_without_r2 := []
+## `_steps_into()`'s table: the graph's edges backwards, one table for each mode, empty until asked.
+var _steps_into_cache: Array[Array] = []
+var _steps_into_cache_without_r2: Array[Array] = []
 var _kerb_only_cache_without_r2 := {}
 
 ## The day's tutorial route (`for_day()`), or null.
@@ -544,8 +557,9 @@ func _reach_home(bars: AreaBars) -> void:
 	while head < queue.size():
 		var to: int = queue[head]
 		head += 1
-		# `_is_barred(bars, from, to, false)` for every `from` at once: what it asks of `to` alone
-		# bars all of them, and what is left is the box of `to`, which a step must start in.
+		# `_is_barred(bars, from, to, false)` for every `from` at once: the home, the ground and the
+		# streets are asked of `to` alone and bar every step into it or none, and what is left is
+		# the box: a step into a node that has a box must start in that same box.
 		var box_of_to := -1
 		if not _home.has(to):
 			if bars.ground.has(to) or bars.streets.has(to):
@@ -563,7 +577,7 @@ func _reach_home(bars: AreaBars) -> void:
 ## now): the graph's edges backwards, which every area's search home walks and which does not depend
 ## on the area. Made the first time it is asked, once for each mode (R2 in force, or not), and
 ## dropped with the `_ways()` it is made of.
-func _steps_into() -> Array:
+func _steps_into() -> Array[Array]:
 	var made := _steps_into_cache if _spares_open_areas else _steps_into_cache_without_r2
 	if not made.is_empty():
 		return made
@@ -672,6 +686,7 @@ func _grow_the_tutorial(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> 
 	_kerb_only_cache_without_r2.clear()
 	_steps_into_cache.clear()
 	_steps_into_cache_without_r2.clear()
+	_off_graph.clear()
 	return taught
 
 func _grow_the_tutorial_on_its_line(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> Vector2i:
@@ -943,6 +958,25 @@ func _ways_including_the_spine(node: int) -> Array:
 func _is_off_the_growths_graph(tile: Vector2i, refuse_the_spine: bool) -> bool:
 	if not _map:
 		return false
+	if _off_graph.is_empty():
+		var tiles := _map.lattice().map_tiles()
+		_off_graph_width = tiles.x
+		_off_graph_plane_tiles = tiles.x * tiles.y
+		_off_graph.resize(4 * _off_graph_plane_tiles)
+	var plane := (1 if refuse_the_spine else 0) + (2 if _spares_open_areas else 0)
+	var index := plane * _off_graph_plane_tiles + tile.y * _off_graph_width + tile.x
+	var known := _off_graph[index]
+	if known != 0:
+		return known == _TILE_OFF
+	var off := _is_off_the_growths_graph_at(tile, refuse_the_spine)
+	_off_graph[index] = _TILE_OFF if off else _TILE_ON
+	return off
+
+## What `_is_off_the_growths_graph()` works out for a tile the first time it is asked, from what is
+## the same for the tree's whole life: whether the tile is shut ground, the lattice's bands (the
+## `_BAND_*` bits of its cell), the nodes R2 spares (`_spared`, all made before the first `_ways()`
+## and the doorstep's own street excepted) and the tile's type.
+func _is_off_the_growths_graph_at(tile: Vector2i, refuse_the_spine: bool) -> bool:
 	# **A used calm area the tree has been told to leave alone is not a route, the trunk's fallback
 	# included.** *(PLAYTEST-140, statement 8: "no route of the day goes through it".)* Its ground
 	# stays open (`CityMap.shut_calm()`, `is_shut()`) — she is stopped by the events placed there, not
