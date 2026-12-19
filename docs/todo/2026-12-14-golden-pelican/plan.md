@@ -464,13 +464,14 @@ from the far sidewalk of a street running across.
 
 ## 11. For the player
 
-One question goes to the player: the reading the entry gentle-plover already told them, still
-unanswered, of whether their rule that parked vehicles stand along their street (inbox #2332 in
+One question went to the player and is answered: the truck stands across, so the rule does not
+cover it (inbox #2395 in jolly-otter). It was the reading the entry gentle-plover already told them,
+of whether their rule that parked vehicles stand along their street (inbox #2332 in
 pebbly-otter) covers the truck that backs into a building. Option 1 carries today's stance over to
 real size (nose at the curb, the rest inside the building's front, as today's picture already
 stands it), and the entry gentle-plover, now built, left the truck as it is, open to the player's
 overturn, so building option 1
-meanwhile reinterprets nothing; the question goes up because at real size that stance costs more
+meanwhile reinterprets nothing; the question went up because at real size that stance costs more
 than it does today, as its Context says. The horn on the wide roads and the drawings at 1.9 go on
 the pick and are told below, and so does a parked vehicle beside a junction, which keeps today's
 placement (4.2).
@@ -482,8 +483,7 @@ placement (4.2).
   - **The truck** stands across the sidewalk with its back to a house wall and ends the day of
     anybody who touches it.
   - **Your rule** that parked vehicles stand along their street (inbox #2332 in pebbly-otter) was
-    read as not covering it, and it stays as it is until you say (the entry gentle-plover, built); that
-    reading is still unanswered.
+    read as not covering it (the entry gentle-plover, built).
   - **Your word on this truck**: "the backing out lorry does not connect to the building making it
     hard to visually read", finding 15 of the playtest (PLAYTEST-07), which is why it stands with
     its back in the wall.
@@ -509,8 +509,9 @@ placement (4.2).
     left as it is until you say, and it keeps your words that placement and what is blocked stay the same
     (inbox #2336 in amber-lemur); what it changes is the picture and how early touching it ends
     the day, which you judge in play.
-  - **You:** 
-  - **Me:** 
+  - **You:** "obviously the truck that goes into the building is perpendicular to the street"
+    (inbox #2395 in jolly-otter).
+  - **Me:** it stands across the sidewalk, so option 4 is out; option 1, the pick, is built.
 
 **Told, not asked:**
 

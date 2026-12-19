@@ -60,13 +60,13 @@ Words used throughout:
   what the walked days measure, the sleep meter's rate with it, the calm rate by the zone, the
   routes and the bar's fall by the period, the beats by the block, the crowd by the street it
   stands on. **A noise that carries across the street carries further by the same factor; one that
-  stops short of the far sidewalk keeps doing so** (4.4, a question).
+  stops short of the far sidewalk keeps doing so** (4.4; the player's answer gives a noise a shape
+  of its own in place of this split).
 - **The order**: one sheet of four pictures; the signed B to F with the generator's cuts and the
   front's grid; one flip; then the vehicles at real size at once, the day's proportions with them,
   and the kit beside them (section 5).
-- **One question for the player** (section 7): whether every noise carries further or only those
-  that already cross the street, which one pull request waits for. The sidewalk's width is
-  answered.
+- **Both questions to the player are answered** (section 7): the sidewalk's width, and how far a
+  noise carries.
 - **The camera's entry is handed one rule**: on the lower sidewalk of a street running across, her
   sidewalk stays above the thumbs on the controls; the controls' lower place is what lets a camera
   keep it (3.9).
@@ -748,9 +748,10 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 **Decided: a noise that already carries across the street carries 6/5 as far, at a pass's cost
 kept; a noise that stops short of the far sidewalk keeps stopping short. That narrows their word
 for 28 of the 42 rows that make noise: the 20 that stop short, and 8 that carry across and are
-kept for a reason of their own (the "Kept" bullet below). So it is asked
-(`noise-on-longer-blocks`, section 7), and the pull request that changes noise (T3) is not built
-before the answer.**
+kept for a reason of their own (the "Kept" bullet below). It was asked
+(`noise-on-longer-blocks`, section 7), and the player's answer replaces the split: a noise's reach is
+shaped to suit the game and need not be a circle (inbox #2389 in jolly-otter). The shape is designed in the
+entry azure-elk before the pull request that changes noise (T3) is built; the measurements below stay good.**
 
 - **Why the two halves pull apart.** The blocks grow by a quarter and the street she crosses does not:
   its width is the vehicles' ("the road needs only be so large to fit the footprint of the cars
@@ -855,7 +856,7 @@ data layer.
 | **T2** | **the crowd's people** on each length of street | `src/autoload/tuning.gd`; measured by `tests/crowd_rig.gd` | G, H | sidewalks as full as today's |
 | **I, J, K** | as signed, with the rule of 3.4 in I: every parked vehicle's footprint in the middle of its sidewalk, the four rows' pin to the curb taken off and the seal's pin read again, the repair van's site behind it on both kinds of street as a solid piece of its body, the one tile at a junction withheld from it, the checks "in the middle" and "a corner stays open" in the suite | as signed | as signed | as signed, and no van at a curb |
 | **T4** | **a length along the city covers the periods it covers today**: the routes, the patrol car's reach on the night of the raid, the hints' search for a crossing | `src/events/data/event_catalogue.gd`, `parts/route_spec.gd`, `src/resistance/happenings.gd`, `src/player/hints/nearest_crossing.gd` | G | a patrol that covers its blocks |
-| **T3** | **noise**: the bar's fall, the reaches, peaks and telegraphs of 4.4, and the two peaks of 4.2 | `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `docs/COSTS.md` | K, T2, T4, the player's answer to `noise-on-longer-blocks` | noise that fills a block as it does today |
+| **T3** | **noise**: the bar's fall, the reaches, peaks and telegraphs of 4.4, and the two peaks of 4.2 | `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `docs/COSTS.md` | K, T2, T4, the design of a noise's shape (azure-elk) | noise that fills a block as it does today |
 | **M1 to M4** | **the kit, a family each**: M1 the script, the camera, the table (`CityKit`) and the fronts with their doors, shops, states, fire escapes, posters and front yards; M2 the ground; M3 roofs, a roof of one row among them for the houses north and south of a court, towers and their outlines, its sheet showing the tower at 113 px and a roof of two rows both bare and with a chimney and a skylight (3.5); M4 furniture and the one-of-a-kind buildings. Four building pull requests; each family is shown on the one gathering pull request with every part beside today's, where the player decides one by one (**illustrated-png**) | a direct PNG family under `art/illustrated/` and its evidence folder; nothing in `src/` but the generated table | 0; M2 to M4 after M1 | nothing in play |
 | **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts, her building and its front yards | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), the fire's views | L, G, M1 and the player's yes to it | doors she fits, shops of two bays |
 | **O** | the ground drawn from M2: sidewalk, curb, road, crossings, alleys | `src/city/ground_tiles.gd` and its tiles | G, M2 | the streets' ground at K |
@@ -942,8 +943,7 @@ Each is a relation a test holds on both lattices, not a setting restated:
 
 ## 7. For the player
 
-One question. It blocks one pull request, since its pick builds less than their word. It was
-searched in the playtests and the records before it was written (noise, reach, the other side of
+One question, answered. It was searched in the playtests and the records before it was written (noise, reach, the other side of
 the street), and its Context carries the closest of the player's words found.
 
 **Answered: `sidewalk-two-or-three-tiles`.** Two tiles on both kinds of street, with the block 10
@@ -986,8 +986,10 @@ tiles long and every parked vehicle in the middle of its sidewalk
     changes.
   - **My pick:** option 1. It scales noise as you asked wherever crossing the street is not what
     saves her.
-  - **You:** 
-  - **Me:** 
+  - **You:** the player's answer is inbox #2389 in jolly-otter: the noise is shaped to suit the game, "not
+    travel as far over the street or only in a certain direction", with fun first, consistency next
+    and realism last.
+  - **Me:** none of the three options is built as written; the shape is the entry azure-elk's.
 
 **Told, not asked.** One list, in the words the player is told it in. Each item is built on the
 pick and is theirs to overturn on sight. It begins with what the picture of four blocks shows and
@@ -1065,7 +1067,7 @@ in six with one floor.
 18. The two pieces beside her door are walled front yards, which reads "no building shall be only
     one tile high" as kept, since a yard is no building.
 
-**And one question only they can answer**, `noise-on-longer-blocks`, above.
+**And one question only they could answer**, `noise-on-longer-blocks`, above, with their answer.
 
 **A courtyard's second entrance** (PLAYTEST-24 1) is the entry minty-bunny's: the step B3 of
 section 5, switched on by G.
