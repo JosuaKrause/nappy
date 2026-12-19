@@ -374,12 +374,13 @@ func _hold_the_present(rate: float) -> void:
 		_series_held_rate = rate
 	_series_from = _Series.HELD
 
-## Only the future integral is reusable. Projecting the source forward by `velocity * t` and asking
-## its field at her own projected place is the same number as holding the source still and asking
-## at the pair's relative offset, so the field is asked at the translated point
-## (`_projected_field()`); **the field translates, a wall does not**, so the wall is asked between
-## the two bodies' own projected places. Each sample's rate, after the wall check, is also written into
-## the series `projected_series()` reads.
+## Only the future integral is reusable. Each sample asks the field at the two places the pair will
+## stand at that moment, where the source will be (`its_place`) and where she will be
+## (`her_place`), and `_projected_field()` prices them as it prices the pair at the present. The
+## walls are asked between the same two places (`WorldMap.wall_between()`): a wall stays where it is,
+## so it is asked about the two bodies themselves and never about a point slid to stand for one.
+## Each sample's rate, after the wall check, is also written into the series `projected_series()`
+## reads.
 func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> float:
 	var dt := SAMPLE_STEP
 	var steps := sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
@@ -391,10 +392,10 @@ func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> flo
 	var grid := wall_grid()
 	for i in steps:
 		var t := float(i + 1) * dt
-		var sample := player_position + _player_velocity * t - velocity * t
-		var rate := _projected_field(sample, velocity)
-		if rate > 0.0 and grid != null and grid.wall_between(from + velocity * t,
-				player_position + _player_velocity * t):
+		var its_place := from + velocity * t
+		var her_place := player_position + _player_velocity * t
+		var rate := _projected_field(its_place, her_place, velocity)
+		if rate > 0.0 and grid != null and grid.wall_between(its_place, her_place):
 			rate = 0.0
 		_series_sampled[i] = rate
 		integral += rate * dt
@@ -497,8 +498,10 @@ func _begin_the_projection(_velocity: Vector2) -> void:
 func _projection_key(_player_position: Vector2, _velocity: Vector2) -> Array:
 	return []
 
-## The field at a translated sample point, for the projection.
-func _projected_field(_sample: Vector2, _velocity: Vector2) -> float:
+## The field at one sample of the projection: the source at `its_place` moving at `velocity`, her
+## at `her_place`. A type whose field is priced by a distance between the two places asks them both;
+## one whose field lives in plain px may slide her by what the source has moved.
+func _projected_field(_its_place: Vector2, _her_place: Vector2, _velocity: Vector2) -> float:
 	return 0.0
 
 ## Whether this source's course puts her where it ends the day before the horizon is out, her

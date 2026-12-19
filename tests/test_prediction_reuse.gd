@@ -148,6 +148,7 @@ class ReferenceCrowd extends CrowdAgent:
 
 func run(t: TestRunner) -> void:
 	_test_catalogue_and_mutations(t)
+	_test_both_places_agree_with_sliding_far_from_the_origin(t)
 	_test_a_cored_row(t)
 	_test_crowd_mutations(t)
 	_test_event_key_fields(t)
@@ -161,6 +162,34 @@ func run(t: TestRunner) -> void:
 	_test_a_cached_series_is_a_fresh_one(t)
 	_test_consumer_order(t)
 	await _test_halo_and_removal(t)
+
+## **At a city's distances the two places give what sliding gives, to the rounding of a `Vector2`
+## there.** The parity above is bit for bit on places near the origin, where the sums are exact; the
+## game's places are thousands of px out, where one `Vector2` step is about half a thousandth of a
+## px, so the two ways of reaching the same distance differ in the last digits and nowhere else.
+func _test_both_places_agree_with_sliding_far_from_the_origin(t: TestRunner) -> void:
+	var far := Vector2(5000.0, 3000.0)
+	var worst := 0.0
+	var compared := 0
+	for definition: EventDef in CatalogueRows.every():
+		var source := _swept_event(t, definition, WhereSheIs.nowhere())
+		source.restore(EventSave.aged(4.0))
+		source.position += far
+		source.source().set_her_motion(Vector2(92.0, 0.0), 6.0, 0.8)
+		for offset: Vector2 in [Vector2(-170.0, 30.0), Vector2(20.0, 30.0), Vector2(120.0, -40.0)]:
+			var at := far + offset
+			source.source().expected_gross_at(at)
+			var series := source.source().projected_series()
+			var reference := Reference.event_series(source, at, Vector2(92.0, 0.0))
+			for i in maxi(series.size(), reference.size()):
+				var got := series[i] if i < series.size() else 0.0
+				var want := reference[i] if i < reference.size() else 0.0
+				worst = maxf(worst, absf(got - want))
+				compared += 1
+		source.free()
+	t.check(compared > 0, "there were samples to compare (%d)" % compared)
+	t.check(worst < 0.002, "no sample of any row's projection is further than a rounding from "
+			+ "sliding at a city's distances (%.6f)" % worst)
 
 func _same_bits(a: float, b: float) -> bool:
 	return var_to_bytes(a) == var_to_bytes(b)
