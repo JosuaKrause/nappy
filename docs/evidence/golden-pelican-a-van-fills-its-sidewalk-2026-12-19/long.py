@@ -43,12 +43,25 @@ def stand_vehicles(street):
             street.vehicle(one, (middle, at) if way in ("north", "south") else (at, middle), way, paint)
 
 
+def on_the_ground(shade):
+    """Shadows that end at the foot of a house, as in the game, where the houses are drawn over them."""
+
+    def made(scene, picture, corner):
+        before = scene.copy()
+        shade(scene, picture, corner)
+        for wall in ((0, 0, chosen.UP.begins, chosen.LINE), (chosen.UP.ends, 0, chosen.SIZE[0], chosen.LINE)):
+            box = tuple(side * chosen.ZOOM for side in wall)
+            scene.paste(before.crop(box), box[:2])
+
+    return made
+
+
 def crossing(options, long):
     wider.lay_out(WALKS)
     if not long:
         return chosen.crossing(options.ground, options.fronts)
-    before = chosen.stand_vehicles
-    chosen.stand_vehicles = stand_vehicles
+    before, shade = chosen.stand_vehicles, chosen.base.police.shade
+    chosen.stand_vehicles, chosen.base.police.shade = stand_vehicles, on_the_ground(shade)
     chosen.VEHICLES = [
         (name, way, 226 if (name, way) == ("delivery_van", "west") else at, edges, paint)
         for name, way, at, edges, paint in chosen.VEHICLES
@@ -62,7 +75,7 @@ def crossing(options, long):
     try:
         return chosen.crossing(options.ground, options.fronts)
     finally:
-        chosen.stand_vehicles = before
+        chosen.stand_vehicles, chosen.base.police.shade = before, shade
 
 
 def main():

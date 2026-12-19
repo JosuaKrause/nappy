@@ -5,7 +5,7 @@ leaves a strip of its sidewalk empty on both sides, and that street's road looks
 
 **The streets as they stand now are `j-wider-van.png`**: a street running up has sidewalks of 80 pixels and a road of 128, a street
 running across sidewalks of 72 and a road of 96, and the delivery van is as big as a real one. The other pictures are the way there, each
-answered by the player before the next.
+answered by the player before the next; of G (72) and H (80) they chose neither in words, and 72 is what the van was then drawn on.
 
 | Picture | What it shows |
 |---|---|
@@ -53,15 +53,15 @@ As planned the van leaves about 16 on a street running across.
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made from main at
 772757e4b64520b063c752d073571b05c7c6bf68, the ground from b99e017a2caa9ef5dbcffddbd7dfdae68bbc184b of `refs/pull/2410/head` and the fronts from
-f736e398283ff062cd9269e3dacbe797432fa666 of `refs/pull/2424/head`. `deeper.py` renders the vehicles of C, `models/` has them, `ways.py`
+d24b86fb88cb5acca0c144a2ef626c035786130b of main. `deeper.py` renders the vehicles of C, `models/` has them, `ways.py`
 puts 0 and C together and `chosen.py` D.
 
 ```bash
 here=docs/evidence/golden-pelican-a-van-fills-its-sidewalk-2026-12-19
 ground=docs/evidence/sandy-penguin-the-ground-2026-12-19 fronts=docs/evidence/azure-lynx-all-the-fronts-2026-12-19
-git fetch origin refs/pull/2410/head refs/pull/2424/head
+git fetch origin main refs/pull/2410/head
 git archive b99e017a2caa9ef5dbcffddbd7dfdae68bbc184b $ground | tar -x -C DIR
-git archive f736e398283ff062cd9269e3dacbe797432fa666 $fronts | tar -x -C DIR
+git archive d24b86fb88cb5acca0c144a2ef626c035786130b $fronts | tar -x -C DIR
 uv run python $here/chosen.py --ground DIR/$ground --fronts DIR/$fronts
 
 for vehicle in car delivery_van; do
@@ -80,10 +80,11 @@ panels along the hold; it is 140 pixels long and 55 wide where the planned one i
 crossing with G's sidewalks: `j-wider-van.png`, and beside G in `long-van.png`. On the street running across it stands 27
 pixels from the houses, which she cannot pass and the van hides, and 10 from the curb. One drives in
 each kind of street: 4 pixels are free on each side of it in its half of the road going up, 6 in the one going across, and
-its mirrors, which stand out 2 pixels, stay inside. Its pictures are in `models-long/`.
+its mirrors, which stand out 2 pixels, stay inside. Its pictures are in `models-long/`. Its folds are thin beams of the
+model itself, since Blender's line tool draws hidden edges through the hood (inbox #2434). Shadows end at the foot of the houses.
 
-    blender --background --factory-startup --python long_van.py -- --out DIR
-    docs/evidence/how-big-the-vehicles-are-2026-12-14/keep.sh DIR <this folder>/models-long/1.90/delivery_van
-    uv run python long.py --ground DIR --fronts DIR
+    blender --background --factory-startup --python $here/long_van.py -- --out DIR/van
+    docs/evidence/how-big-the-vehicles-are-2026-12-14/keep.sh DIR/van $here/models-long/1.90/delivery_van
+    uv run python $here/long.py --ground DIR/$ground --fronts DIR/$fronts
 
 The cars are short by the same measure: 3.5 m, where a real one is about 4.5.

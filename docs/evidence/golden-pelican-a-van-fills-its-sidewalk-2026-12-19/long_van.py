@@ -9,6 +9,8 @@ front of the windshield, the doors of the cab with their handles, and the doors 
 """
 
 import argparse
+import itertools
+import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +20,7 @@ EVIDENCE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(EVIDENCE / "brisk-toad-blender-delivery-van-2026-12-14"))
 
 import van  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 METRE = 25.0 / 1.9  # in the model's pixels, which are rendered 1.9 times as large
 
@@ -36,7 +39,7 @@ DELIVERY = LongVan(
     axle=1.72 * METRE,
     hood=1.22 * METRE,
     cab=2.0 * METRE,
-    corner=2.2,
+    corner=1.5,
     paint="707f92",
     roof="7d8a9a",
     ribs="6f7c8c",
@@ -52,9 +55,132 @@ LEFT, RIGHT = 1.0, -1.0
 CANVASES = van.headings(side=(78, 48, 0), aslant=(80, 80, 2), end=(38, 80, 2))
 
 
+CUT, BACK = 2.0, 0.9  # how broad the cut corners of the nose and the tail are, and how far they stand back
+
+
+def hull(root, stuff):
+    """The body as its outline from the side, drawn out across: every face is flat, so that no line is drawn inside one.
+
+    The outline stands a little back at both sides, the same at every height, which keeps the cut corners flat too."""
+    car, body = van.car, DELIVERY
+    nose, sill, (foot, top) = body.nose, car.SILL, body.windshield
+    front = [
+        (nose - 0.7, sill),
+        (nose, sill + 1.6),
+        (nose - 0.35, 0.93 * METRE),
+        (foot, body.hood),
+        (top, body.height - 1.2),
+    ]
+    rear = [(0.5 - nose, body.height - 1.2), (-nose, sill)]
+    spots = []
+    for y, back in ((-body.half, BACK), (CUT - body.half, 0.0), (body.half - CUT, 0.0), (body.half, BACK)):
+        spots += [(x - back, y, z) for x, z in front] + [(x + back, y, z) for x, z in rear]
+    count = len(front) + len(rear)
+    faces = [tuple(range(count)), tuple(range(3 * count, 4 * count))]
+    for strip in range(3):
+        for i in range(count):
+            near, far = strip * count + i, strip * count + (i + 1) % count
+            faces.append((near, far, far + count, near + count))
+    return car.add("body", spots, faces, stuff, root)
+
+
+def lines(root):
+    """Dark beams along the folds of the body: across it at the nose, the foot and the top of the windshield and the end
+    of the roof, and along both its sides."""
+    car, body = van.car, DELIVERY
+    dark, (foot, top) = car.material("fold", car.LINE_INSIDE, flat=True), body.windshield
+    folds = [
+        (body.nose - 0.35, 0.93 * METRE, 1),
+        (foot, body.hood, 1),
+        (top, body.height - 1.2, 1),
+        (0.5 - body.nose, body.height - 1.2, -1),
+    ]
+    half = body.half
+    paths = [
+        [(x - way * BACK, -half, z), (x, CUT - half, z), (x, half - CUT, z), (x - way * BACK, half, z)]
+        for x, z, way in folds
+    ]
+    for y in (-half, half):
+        paths.append([(x - way * BACK, y, z) for x, z, way in folds] + [(BACK - body.nose, y, 5.8)])
+    for path in paths:
+        for one, other in itertools.pairwise(path):
+            beam(root, Vector(one), Vector(other), dark)
+
+
+def beam(root, one, other, stuff, thick=0.19):
+    along = (other - one).normalized()
+    side = along.cross(Vector((0.31, 0.52, 0.79))).normalized()
+    up = along.cross(side)
+    spots = [
+        end + thick * (math.cos(turn) * side + math.sin(turn) * up)
+        for end in (one, other)
+        for turn in (math.tau * n / 8 for n in range(8))
+    ]
+    faces = [(n, (n + 1) % 8, 8 + (n + 1) % 8, 8 + n) for n in range(8)] + [tuple(range(8)), tuple(range(8, 16))]
+    van.unlined(van.car.add("fold", spots, faces, stuff, root))
+
+
+def built():
+    """The van of `van.py` with this body, its doors' windows set to it, and headlamps with the blinker outside."""
+    car, lamp = van.car, van.corner_lamp
+    loft, pane = car.loft, car.pane
+
+    def skin(name, rings, stuff, root):
+        return hull(root, stuff) if name == "body" else loft(name, rings, stuff, root)
+
+    def window(name, corners, stuff, root, *rest):
+        if name == "door_window":
+            rear, low, high, over = corners
+            corners = [rear, (low[0] - BACK, *low[1:]), (high[0] - BACK, *high[1:]), over]
+        return pane(name, corners, stuff, root, *rest)
+
+    def lit(body, root, out, side, up, deep, broad, stuff):
+        if out > 0.0 and up[0] > 8.0:  # the blinker wraps round the corner, a little proud of the headlamp
+            near, far = sorted((side * (body.half - 1.5), side * (body.half + 0.2)))
+            return car.box(
+                "lamp", (body.nose - 3.3, near, 7.0), (body.nose + 0.12, far, 10.6), stuff, root, lined=False
+            )
+        if out > 0.0:
+            up, deep, broad = (7.0, 10.6), 1.0, 5.0
+        return lamp(body, root, out, side, up, deep, broad, stuff)
+
+    car.loft, car.pane, van.corner_lamp = skin, window, lit
+    try:
+        root = van.build(DELIVERY)
+    finally:
+        car.loft, car.pane, van.corner_lamp = loft, pane, lamp
+    closed(root)
+    lines(root)
+    return root
+
+
+def closed(root):
+    """The body with no arches cut through it and its lines laid on as thin beams: the line tool draws hidden edges
+    through the hood. What is dark behind a wheel lies on the side instead, down to the sill."""
+    car, body = van.car, DELIVERY
+    dark, reach = car.material("arch", car.TYRE, flat=True), body.wheel + 0.6
+    for part in list(root.children):
+        if part.name.startswith("body"):
+            part.modifiers.clear()
+            van.unlined(part)
+        elif part.name.startswith("door_window"):
+            van.unlined(part)
+    low = math.asin((car.SILL - body.wheel) / reach)
+    turns = [low + (math.pi - 2 * low) * n / 24 for n in range(25)]
+    for x in (body.axle, -body.axle):
+        for side in (LEFT, RIGHT):
+            y = side * (body.half + 0.06)
+            rim = [(x + reach * math.cos(turn), y, body.wheel + reach * math.sin(turn)) for turn in turns]
+            van.unlined(car.add("arch_dark", rim, [tuple(range(len(rim)))], dark, root))
+
+
 def build():
-    root = van.build(DELIVERY)
+    root = built()
     car = van.car
+    dark, bar = car.material("mesh", car.GLASS_DARK, flat=True), car.material("bar", "8b98a8", flat=True)
+    nose, broad = DELIVERY.nose, DELIVERY.half - 5.6
+    car.box("grille", (nose - 1.0, -broad, 6.8), (nose + 0.1, broad, 10.8), dark, root, lined=False)
+    car.box("grille_bar", (nose - 1.0, -broad, 8.4), (nose + 0.16, broad, 9.2), bar, root, lined=False)
     line = car.material("door", car.LINE_INSIDE, flat=True)
     pale, crease = car.material("pale", REFLECTION, flat=True), car.material("crease", CREASE, flat=True)
     rail = car.material("handle", "221f28", flat=True)
