@@ -105,6 +105,18 @@ func _test_the_map_holds_what_a_body_shuts_until_it_goes(t: TestRunner) -> void:
 			"gone with the second, on this map and not on its copy")
 	twin.clear_day_obstructions()
 	t.check(twin.passable(lane, car), "and a new day clears it")
+	# A street running across has its own record of the lanes a body shuts, and gives them back the same way.
+	var across_lane := Vector2i(24, 16)
+	var across_car := Mover.in_a_lane(false)
+	var truck := GroundShape.point(26.6)
+	var truck_at := Vector2((24.5) * Tuning.TILE_SIZE, 528.0)
+	var truck_shut := ShutLanes.new(map.lattice())
+	truck_shut.shut_by(truck, truck_at, Vector2.DOWN)
+	map.obstruct_body(3, truck.tiles_under(truck_at), truck_shut)
+	t.check(not map.passable(across_lane, across_car) and map.passable(across_lane, Mover.in_a_lane(true)),
+			"a body in the street across shuts its lane to the cars of that street alone")
+	map.release_obstruction(3)
+	t.check(map.passable(across_lane, across_car), "and the lane opens when the body goes")
 
 ## Something known only by the tiles it stands on shuts the lanes those tiles name: the road's outer tiles, the
 ## middle one none.

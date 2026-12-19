@@ -53,6 +53,9 @@ class Manoeuvre extends RefCounted:
 	var seconds := 0.0
 	## The widest the actual travel direction and the reported heading ever disagreed, in radians.
 	var worst_drift := 0.0
+	## The widest the ground a frame covered and the speed `velocity()` reports disagreed in a turn, as a share
+	## of the speed reported (only frames well off both axes, where the arc is whole).
+	var worst_pace := 0.0
 
 func run(t: TestRunner) -> void:
 	_test_the_turn_constants_hold_their_relationships(t)
@@ -545,6 +548,9 @@ func _test_the_heading_is_the_direction_it_is_actually_travelling(t: TestRunner)
 	t.check(watched.worst_drift < deg_to_rad(6.0),
 			"the reported heading is the direction it actually moved, all through the curve "
 			+ "(worst %.1f°)" % rad_to_deg(watched.worst_drift))
+	t.check(watched.worst_pace < 0.1,
+			"and the speed it reports is the one it is seen to move at, the camera's shortening of a turn up the "
+			+ "screen included (worst %.0f%% off)" % (watched.worst_pace * 100.0))
 
 # ------------------------------------------------------- the rest of the traffic ---
 
@@ -877,6 +883,12 @@ func _watch(car: CrowdAgent, seconds: float, over_the_kerb := false) -> Manoeuvr
 			watched.worst_drift = maxf(watched.worst_drift,
 					absf(travelled.angle_to(car.heading())))
 		if car.is_turning():
+			# Only where the car is well off both axes: the frames either end of an arc are part arc and
+			# part straight street, which the camera does not shorten alike.
+			var seen_speed := car.velocity().length()
+			var heading := car.heading()
+			if seen_speed > 20.0 and absf(heading.x) > 0.2 and absf(heading.y) > 0.2:
+				watched.worst_pace = maxf(watched.worst_pace, absf(moved / STEP - seen_speed) / seen_speed)
 			if not was_turning:
 				watched.turned = true
 				started = float(frame) * STEP
