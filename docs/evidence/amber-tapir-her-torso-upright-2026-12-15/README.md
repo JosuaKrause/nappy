@@ -1,7 +1,8 @@
 # amber-tapir: the mother's torso upright from the side, before and after
 
 Evidence for the queue entry amber-tapir: what makes the modelled mother pushing the stroller look bent backwards from
-the side, and the same model with it corrected. Nothing here is in the game: no picture under `art/` is changed.
+the side, the same model with it corrected, and the game before and after it draws her so. The corrected pictures are the
+ones in `art/illustrated/mother/`.
 
 **Why.** The player's words, direct quotes: "I think the issue with the player wasn't that the head was too far forward
 it might have been that the torso is arching backwards." (inbox #2363 in silver-rabbit). Before it: "that player version
@@ -10,11 +11,18 @@ bit" (inbox #2262 in sandy-heron).
 
 **Claim.** Her pose was never bent back; the outline of her clothes was. With her hood flat on her back, her coat cut
 straighter and a little more lean into the push, her back runs nearly straight from the hem to the shoulders from the
-side, and her head is still over her shoulders. **Limits.** The clips are put together from the pictures and not captured
-from a run. Whether she reads as upright is the player's to say, and they have not seen these.
+side, and her head is still over her shoulders. The game draws her so in all 136 pictures of her pushing the stroller,
+and no other picture of it changed. **Limits.** `walk.webp` and `run.webp` are put together from the pictures;
+`in-game.png` and `in-game.webp` are captured from runs, on one street, from the side, with nothing able to end
+the day (`--invincible`). The player saw the before-and-after of the pictures and wrote "I like the new player
+model" (inbox #2388 in jolly-otter), which is read as the yes to her upright back. They have not seen the captures of the game.
 
 ## What is in the folder
 
+- `in-game.png`: the running game from the side, before and after: standing, and one step each of the walk and the run
+  going east and going west. A pixel of her pictures is six pixels here.
+- `in-game.webp`: the same walk before and after, three seconds of it: walking and running east, then walking and running
+  west. Each side shows its last captured picture at each moment, and the two are in step within about a tenth of a second.
 - `side.png`: from the side, before and after next to each other, six times the pictures' size, which is three times the
   size on screen: standing, two pictures of the walk and two of the run. Below, the same five at the size on screen.
 - `walk.webp`, `run.webp`: before and after side by side at the game's own speed and step rate, three times as large as on
@@ -23,8 +31,10 @@ from a run. Whether she reads as upright is the player's to say, and they have n
 - `cause.png`: the model's render from the side, finer than anything the game draws: before, after and the father. White goes
   from the hips by the shoulders to the head, and yellow along the back from the hem by the waist to the shoulder blades.
 - `upright.py`: the corrected model. `measure.py`: the leans below. `show.py`: the pictures and the checks.
+  `in_game.py`: the two from the running game.
 
-"Before" is the game's own picture, and "After" is made from the render as the game's pictures are made.
+"Before" is the game's picture at the commit under "Making it again", and "After" is made from the render as the game's
+pictures are made, which is the picture in the game.
 
 ## The cause
 
@@ -113,6 +123,47 @@ $BLENDER $HERE/measure.py -- --of $HEADS/his.py --out "$SCRATCH/him.json"
 uv run python $HERE/show.py --renders "$SCRATCH" --out "$SCRATCH/pictures"
 ```
 
-Two runs write the same bytes, renders and pictures both. `show.py` reads the game's pictures out of the repository's
-history, so it needs a checkout that has it. The game's own pictures would be made from `$SCRATCH/after` by
-`pictures.py` of `docs/evidence/golden-magpie-parents-in-game-2026-12-14/`, given as `--her`; the canvases stay as they are.
+Her pictures come out the same byte for byte each time. `show.py` reads the game's pictures of before out of the
+repository's history, so it needs a checkout that has it.
+
+## The pictures in the game
+
+With `$SCRATCH/after` from above, and the folder of the parents in the game for the rest:
+
+```sh
+GAME=docs/evidence/golden-magpie-parents-in-game-2026-12-14
+$BLENDER $GAME/strollers.py -- --out "$SCRATCH/strollers"
+$BLENDER $HEADS/his.py -- --out "$SCRATCH/father"
+uv run python $GAME/pictures.py --her "$SCRATCH/after" --him "$SCRATCH/father" --strollers "$SCRATCH/strollers" --out "$SCRATCH/made"
+cp "$SCRATCH"/made/mother/*.png art/illustrated/mother/
+tools/bake-atlases.sh
+```
+
+All 136 of the father's pictures, all 20 of the stroller's and `pictures.json` come out as the repository has them, byte
+for byte, so only hers are copied. Each of hers has the size it had, with the ground and the stroller's place where they
+were, and nothing differs in its lowest 15 rows, where the shoes and the shins are.
+
+| Her pictures the game draws | How many | From this model |
+|---|---|---|
+| Standing, walking and running with the stroller, `art/illustrated/mother/` | 136: eight directions of 1, 8 and 8 | Yes, all of them |
+| Carrying the baby in the escape, `art/rig/mother_carrying_*.svg` and their PNGs under `art/illustrated/svg-transfer/rig/` | 15 | No: drawn, not modelled, and unchanged. From the side their hood stands off her back as hers here did |
+
+Her hair, the bag and the stroller's shadow have no pictures of their own on her page: the hair is part of each picture,
+and her shadow is an oval the game draws.
+
+## The captures
+
+Before: `33620fa686cd5295a0bbb3f2512a63bdcbda86a1`, with the old pictures. After: the same commit with the pictures
+above, which is what the pull request carries (`refs/pull/2372/head`). On each, with `$W` `before` and then `after`:
+
+```sh
+tools/shot.sh "$SCRATCH/$W.png" 4.5 --seed 4242 --day 1 --parent mother --invincible --walk "2e5p"
+RESOLUTION=640x360 tools/shot.sh "$SCRATCH/$W-small.png" 6 --seed 4242 --day 1 --parent mother --invincible \
+  --walk "1.1p0.75e0.7E0.75w0.7W3p" --press snapshot_burst 1.2
+uv run python $HERE/in_game.py --captures "$SCRATCH" --out "$SCRATCH/in-game"
+```
+
+The burst's folder, named in the run's output, goes to `$SCRATCH/$W-burst`. The bursts used hold 36 pictures before and
+34 after in three seconds. The window of a burst is 640 by 360 so that writing its pictures keeps up with twelve a
+second; a busy machine takes fewer, and then the numbers of the frames in `in_game.py` are to be chosen again. The
+captures themselves are not kept: the picture and the clip hold the part of them that shows her.
