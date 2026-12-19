@@ -989,7 +989,8 @@ func speed() -> float:
 ## projected impact and expected approach both answer "nowhere" the way a stopped body's should.
 ##
 ## **In a turn it is the speed it is seen at**: the car's wheels keep their pace along an arc that the camera
-## shortens as it runs up the screen (`CarTurn.seen_pace_at()`).
+## shortens as it runs up the screen (`CarTurn.seen_pace_at()`), and at its whole pace again the frame the arc
+## ends, so the speed seen steps there where the arc meets a street running up the screen.
 func velocity() -> Vector2:
 	var pace := _turn.seen_pace_at(_turn.distance_travelled()) if _is_in_the_arc() else 1.0
 	return _strategy.paced_velocity(heading() * _speed * pace)

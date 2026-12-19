@@ -29,8 +29,8 @@ extends RefCounted
 ## The least a leg on foot may be, in tiles: under it the row has no way on.
 const LEAST_TILES := 2
 ## How many straight pieces a quarter turn is driven as. A car points along the piece it is on, so over the far lane
-## its nose swings out past the arc's own by what one piece turns: in three it reaches a px past the far curb, and
-## in four it stays on the road.
+## its nose swings out past the arc's own by what one piece turns: in three the middle of its nose reaches a px past
+## the far curb, and in four it stays on the road.
 const TURN_PIECES := 4
 ## The kinds of tile `_line_of_tiles_is()` asks about.
 const DRIVES_OVER := 0
@@ -478,7 +478,9 @@ static func _axis_of(piece: Vector2) -> Vector2:
 ## turn would begin behind it.
 ##
 ## **The turn is the one the crowd's cars take there** (`CarTurn.into_an_arm()`): a circle on the ground between the
-## two lanes, seen flat up the screen, whose nose and tail stay on the road it turns in.
+## two lanes, seen flat up the screen, whose nose's middle and tail's middle stay on the road it turns in. A corner of
+## the body can pass the far curb by a few px, where a precinct's paving can start: it touches no one, since the strike
+## asks for her on the carriageway.
 func _through(at: Vector2, way: Vector2i, box: Vector2i,
 		out: Vector2i) -> PackedVector2Array:
 	var vertical := way.y != 0

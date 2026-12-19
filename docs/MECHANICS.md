@@ -687,7 +687,11 @@ of the lane it was turning into rather than steering across to it afterwards.
 
 **The arc is a circle on the ground, and the screen shows its image.** The camera sees ground running
 up the screen at 0.643 of its length (`UnshortenedGround`), so a turn is drawn as a circle a little
-flattened, and a car slows on the screen as it swings up it while its wheels keep their pace.
+flattened, and a car slows on the screen as it swings up it while its wheels keep their pace. The slowing is not
+gradual at the ends of an arc that meets a street running up the screen: a car is seen at 0.643 of its pace
+heading up the screen in the arc and at its whole pace in the street, so the speed seen steps between the two in
+one frame (60 and 38.6px/s at the turn's own speed) as the arc begins or ends there. Its place and its heading
+stay continuous through the step.
 
 **The radius is the city's geometry rather than a dial.** An arc tangent to both lanes has one free
 parameter, and where the arc may lie fixes it: it begins and ends inside the junction it is taken

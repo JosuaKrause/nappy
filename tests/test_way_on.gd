@@ -349,9 +349,10 @@ func _round_the_second_box(map: CityMap, way: Vector2, out: Vector2) -> PackedVe
 	return _way_on(map).leg_out_by(_patrol, Vector2(lane, at.y) if way.x == 0.0 else Vector2(at.x, lane), way, out,
 			Vector2.INF)
 
-## **Its nose never goes past the far curb of the street it turns into**, where a precinct's paving can start: 24px
-## of car ahead of its middle, pointing along the piece of the leg it is on, at both ends of every piece. The far
-## curbs of the second box's roads are at 512 and 576, and at 544 and 640 across a road of three.
+## **The middle of its nose never goes past the far curb of the street it turns into**, where a precinct's paving can
+## start: a point 24px of car ahead of its middle, along the piece of the leg it is on, at both ends of every piece.
+## The body's corners are wider than that point and can pass the curb by a few px; the strike asks for her on the
+## carriageway, so it touches no one. The far curbs of the second box's roads are at 512 and 576, and at 544 and 640 across a road of three.
 func _test_a_car_keeps_its_nose_off_the_far_curb_round_a_corner(t: TestRunner) -> void:
 	var ways: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]
 	for pair: Array in [[_six_each_way(), Rect2(512, 512, 64, 64)], [_seven_up_six_across(), Rect2(544, 512, 96, 64)]]:
@@ -366,7 +367,7 @@ func _test_a_car_keeps_its_nose_off_the_far_curb_round_a_corner(t: TestRunner) -
 				for i in range(1, leg.size()):
 					furthest = maxf(furthest, (leg[i] + (leg[i] - leg[i - 1]).normalized() * 24.0).dot(way))
 				t.check(leg.size() > 4 and furthest <= curb,
-						"driving %s and turning %s its nose comes to %.1f of %.1f" % [way, out, furthest, curb])
+						"driving %s and turning %s the middle of its nose comes to %.1f of %.1f" % [way, out, furthest, curb])
 
 ## A row on foot walks straight on down its sidewalk, a street and a box (fourteen tiles), through the
 ## box it comes to; stopped short of a body; with no leg where a building or the map's edge is under
