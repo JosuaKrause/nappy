@@ -1137,7 +1137,7 @@ static func _corner_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> 
 ##
 ## **The offset is even, and that is not a style choice.** The lot is a whole block, and a block's
 ## route cells are two tiles each, counted from the block's own edge (`RouteCells`), wherever that
-## edge lies: its origin is even on the game's streets and odd on streets seven wide. `ALLEY_WIDTH_TILES`
+## edge lies: its origin is even on the game's streets and odd and even in turn on streets seven wide. `ALLEY_WIDTH_TILES`
 ## is 2, so an even offset from the lot's edge lands the alley exactly on a cell boundary and it
 ## comes out one cell wide, always. An odd offset would straddle two cell columns and the alley
 ## would be two cells wide one time in three, which is not the "two connections instead of four"
