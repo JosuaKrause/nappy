@@ -68,8 +68,10 @@ thing and the house on a street running up (sidewalk 80 wide) and on one running
 | Fire alarm | 16 by 39 | 1.48 | 10 by 6 | 10 by 6 | 64 | 60 |
 | Telephone | 22 by 49 | 2.08 | 9 by 4 | 17 by 6 | 65 | 60 |
 
-**None of them fits beside a parked van or truck**, which leaves 10 to 13 pixels toward the road (`golden-pelican-a-van-fills-its-sidewalk-2026-12-19`,
-`brisk-toad-a-mail-truck-2026-12-19`). A stretch of curb has the one or the other.
+**Beside a parked van or truck only four of them just fit.** It leaves 10 pixels toward the road on a street running across, and 12.5 (the van) or
+12.8 (the truck) on one running up (`golden-pelican-a-van-fills-its-sidewalk-2026-12-19`, `brisk-toad-a-mail-truck-2026-12-19`). Standing 6 pixels
+behind the edge of the road, the empty bicycle stand reaches 8.8 and 10.2 from it, the street sign 9.0 and 10.8, the parking meter 9.6 and 11.5, a
+hydrant's post alone 9.8 and 12.0. The other seven reach further, so a stretch of curb has the one or the other.
 
 ## Colors
 
