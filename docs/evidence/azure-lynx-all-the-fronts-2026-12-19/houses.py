@@ -590,7 +590,6 @@ class Window(SashWindow):
     def bars(self, before=None):
         """The grille of wrought iron of a ground floor: five round bars and three or four rails. Its foot bellies out;
         behind a box of flowers, which hangs on it, it is straight; a machine that cools the room stands in a cage."""
-        self.scene.sun = SIDE_SUN
         if before == "cooler":
             self.cage()
         elif before == "flowers":
@@ -607,6 +606,7 @@ class Window(SashWindow):
         in the sun and one in its own shade, so that it is seen to be round, and a rail is one; both stand in the
         middle of their pixels, since between two they would be a haze. They have no line round them, and are of a gray
         between a dark room and a lit one."""
+        self.scene.sun = SIDE_SUN
         scene, z0, high, half, bent = self.scene, self.z0, self.z1 - self.z0, self.WIDE / 2 - 1.0, dict(bent)
         for k in range(5):
             x, path = -half + half / 2 * k, []

@@ -32,7 +32,7 @@ What we find weak ourselves:
 - **A row of walls that all carry a poster or a sign** is busy between the barred windows.
 - **The public building's door** has a small window over it that the beam between the columns hides.
 
-Still drawn flat, and to be modelled later: the street the glass mirrors, the thickness of the glass, the glow of the lamps and the soot of a fire.
+Still drawn flat, and to be modelled later: the street the glass mirrors, the thickness of the glass, the glow of the lamps, the soot of a fire, and the grain of wood and stone.
 
 **New, and not asked for.** Any of them can go:
 

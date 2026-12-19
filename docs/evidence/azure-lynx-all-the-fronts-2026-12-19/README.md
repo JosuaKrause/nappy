@@ -15,8 +15,12 @@ in all of them.
 **What is still not a model** (the player asks for everything to be one, inbox #2426 in woolly-hedgehog; the entry `docs/todo/2026-12-19-mossy-toad/` has
 the rest of the work):
 
-- **The street in the glass:** the panes mirror a sidewalk and a road of plain strips.
+- **The street in the glass:** the panes mirror a sidewalk and a road of plain strips, with no houses, people or cars. The slanting shine is
+  sun let through gaps between houses, and the gaps are made up.
 - **The panes' thickness:** the panes are built with one, but what is behind them is rendered with the panes taken away, so it does not show.
+- **How strongly a pane mirrors:** one of four strengths set by hand, by how bright the thing in it is.
+- **Plain colors:** wood and stone have no grain, and wallpaper has only its stripes.
+- **Behind the doors at the back** of the rooms there is nothing.
 - **The glow of the lamps:** a globe and a lamp's shade are drawn in set colors. Their light on the room is worked out.
 - **The soot of a fire:** a flat shade on the wall, its edge cut by hand.
 - **The prints:** a sheet's print and a sign's paint are the game's own flat drawings. What they lie on is modelled.
@@ -133,7 +137,8 @@ flames.
   bars stand straight behind the box. Upper floors, tall windows, shop windows and doors have none.
 - **Round a cooling machine the bars are a box** (inbox #2426 in woolly-hedgehog) that stands 40 cm out of the wall: a front, a top, a floor and two
   sides, with the flat grille over it. One sees the front, a step lighter, the top, a step darker, and the box's shade on the wall, which is
-  what tells its depth. `docs/reference/` has no photograph of one; its fire escape and its brick fronts show machines without a cage, and one
+  what tells its depth. Its corners are two pixels wide like every other bar; the bars between them are one, for the machine to be seen, and so
+  one even color each. `docs/reference/` has no photograph of one; its fire escape and its brick fronts show machines without a cage, and one
   front bars that lie flat.
 - **The cooling machine in a window** (inbox #2415 in woolly-hedgehog): the sash is pushed up and rests on it, a folding panel closes the gap on each
   side, and two struts carry it. The camera looks down 40 degrees, so a level top as deep as the front is high shows nearly as large as the
