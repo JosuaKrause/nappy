@@ -12,9 +12,11 @@ priority: next
 
 **The question this settles.** A used park small enough to have one place for a danger can lose it, because the rule that keeps a quiet place across the street refuses every tile (1 such park over 24 cities on days 2 to 14). The park then stays without a danger that day. Nothing is forced into it: no route needs it shut.
 
+**What the plan of feathery-hawk settles for it** (step 1 of its `plan.md`, section 4; the plan's "Why rosy-swan is first"). This entry goes first and by itself, and waits for nothing but the pull request #2406, which changes the same file, `src/routes/route_tree.gd`; the player's answer on the hedges does not block it. The search the rule removes, the one run again without the rule (`_r2_fallbacks`), ran 0 times in 24 cities at blocks of 8 and in 16 at blocks of 10 (the plan's probes h1 and h2, in `docs/evidence/feathery-hawk-hedged-parks-plans-2026-12-19/`), so no city needs the generator changed to leave another way, and the last resort is not used anywhere measured. The route tree plans on ground with the posts left open, so it sees no hedge and must never plan across a lawn, which is why it comes before the hedges.
+
 **Items.**
 1. [take-the-last-ways-through-a-park-out-of-the-routes.md](take-the-last-ways-through-a-park-out-of-the-routes.md).
 
 **The band `next`** is the filer's proposal.
 
-**Proposed, not asked for:** that where a city leaves no other way, the generator lays the parks so that one exists, and the route is never let through as a last resort; and that the escape of the last day is held to the same rule.
+**Proposed, not asked for:** that the route is never let through a park as a last resort, since the measurement above shows no city needs it; that where a city did leave no other way, the generator would lay the parks so that one exists; and that the escape of the last day is held to the same rule.
