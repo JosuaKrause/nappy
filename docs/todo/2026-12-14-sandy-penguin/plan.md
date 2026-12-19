@@ -374,7 +374,8 @@ signed plan's 4.1; she needs 28):
   sidewalk, nose at the road's line and 47 px inside the building's front, and leaves nothing on
   either side. A footprint 110.6 px long has no middle on a sidewalk of 64 that keeps it off the
   road: centered, 23 px of it would stand in the near lane. The rule does not move it. Its stance
-  is the signed plan's question `backing-truck-across`, built on its pick.
+  is settled: across the sidewalk (inbox #2395 in jolly-otter), as option 1 of the signed plan's
+  `backing-truck-across`.
 - **The dawn's readers and the suite** read the footprint where it stands, as signed; nothing
   about them changes but the place.
 - **The clips are taken again** with the vans in the middle on both kinds of street.
@@ -687,7 +688,7 @@ No day is walked at a block of 10: `j4_walked_days.sh` walks 8 and 12, and 10 li
 | The plaza in a shops' block (`CityGenerator.SQUARE_SIZE_TILES` 4) | kept | 4 | half a block of 10 is five rows, no even cut. At 4 the block keeps a row of buildings six rows deep along its whole side, two floors, and a piece of four rows beside the plaza; at 6 the row along the whole side is four rows deep and one floor. Measured at 4 (320 plazas, `t5`) |
 | The apartment court (`CityGenerator.APARTMENT_COURT_TILES` 10) | to the mass | 12 | crossed in 5.9 s against 7.0 s to fill, where its comment holds 4.9 against 5.7; six and eight rows of building north and south of it. Measured (39 courts of 12 by 12, `t5`). Kept at 10 it is crossed in 4.9 s against 7.0 |
 | The lights' cycle (by `Tuning.signal_cycle_seconds()`) | follows | 19.5 s from 17.1 | her longest wait to cross the main road 12.5 s from 10.1: 2.2 periods of walking from 2.1. At a wave of two blocks the cycle is 13.0 s and the main road's green 31% of it, from 47%. Measured at both at the flip |
-| A noise that carries across the street (14 catalogue rows) | 6/5 on the radii, about 0.87 on the peak, 6/5 on the telegraph where it is a walk out of the field | 4.4 | 4.4; waits on the player's answer |
+| A noise that carries across the street (14 catalogue rows) | 6/5 on the radii, about 0.87 on the peak, 6/5 on the telegraph where it is a walk out of the field | 4.4 | 4.4; the shape of a noise's reach is designed first (azure-elk) |
 | What reads the lattice by formula: where a task is put from its mark (`MarkReach`), a leg of a walk-on (`WayOn`), the draw band (`UnitDraw.draw_ahead()`), the trees' pits, a walker's look ahead, the outside's depth, a closure's rectangle | follows | | nothing is written; each asks `StreetLattice` |
 | How wide a street the hints ask about (`OpenStreet`), how many tiles make a junction's box on the route's line (`RouteLine`) | follows | 6 or 7; the box's own count | nothing is written; both ask `StreetLattice` |
 | The lesson's dog walker, sent seven tiles short of the street's end (`LESSON_WALKER_SEND_TILES`) | re-measured | | its record's own measurement, taken on the new street at the flip; the tutorial's other updates come after this entry (inbox #2356 in woolly-elk) |
@@ -875,7 +876,7 @@ data layer.
     off for three merges after G at most.
   - I, J and K before the noise, since the player's words put the sizes first, and I moves the
     place a parked vehicle's noise comes from, which T3 measures.
-  - T3 last, the one step that waits on an answer, so that nothing stands behind it. Until it, the
+  - T3 last, the one step that waits on a design of its own (the shape of a noise, azure-elk), so that nothing stands behind it. Until it, the
     longer blocks give back more calm than today's, which makes a day easier and breaks nothing.
   - T4 waits only on G. It moves up where I, J or K is waiting for a model.
 - **No release is cut from G until T3, T4 and K are in**: between them the city is large and its
@@ -1034,8 +1035,8 @@ in six with one floor.
    it, and she cannot walk over it. The repair van is never placed on the first tile after a
    junction with its back to it, since van and hole together would shut the corner and with it
    the sidewalk of the crossing street.
-9. **The truck that backs into a building** is not moved by the middle rule. Its own question
-   stands (`backing-truck-across`).
+9. **The truck that backs into a building** is not moved by the middle rule. It stands
+   across the sidewalk, its nose at the curb, as the player says (inbox #2395 in jolly-otter).
 10. **An alley that runs across a block lies in the block's middle**, always; today it lies
     nearer one street or the other, by the roll.
 11. **About three houses in ten have one floor** (29% of the lots; a fifth at blocks of 12):
