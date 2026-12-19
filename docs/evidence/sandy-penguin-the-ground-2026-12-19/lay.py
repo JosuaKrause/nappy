@@ -1,11 +1,15 @@
-"""Lays the ground: the new one on the planned streets, and today's the way the game does it.
+"""Lays the ground: the new one on the streets the player chose, and today's the way the game does it.
 
-Places are in pixels of the game. The corner of the city's first junction is at (0, 0); a street running up is seven
-tiles wide and one running across six, and the block between two of them is ten by ten. A tile of a floor is the one its
-place in the city has on the floor's picture, so a floor runs on under everything without a seam.
+Places are in pixels of the game. The corner of the city's first junction is at (0, 0). A street is a row of bands, its
+sidewalk, its road and its other sidewalk, each cut into tiles that are as deep as the band needs: `Band` says where
+each tile begins. A street running up has sidewalks of 80 pixels and a road of 128, one running across 72 and 96; the
+block between two of them is ten tiles of 32 by ten. A floor is laid by its place in pixels and cut at the tile, so it
+runs on under everything without a seam. What lies along a street is laid on its band's line, a tile of 32 at a time, and
+a mark of one tile on the middle of its tile.
 """
 
 import functools
+import itertools
 import json
 import random
 from pathlib import Path
@@ -14,13 +18,14 @@ from PIL import Image
 
 TILE = 32
 BLOCK = 10
-UP, ACROSS = (2, 3, 2), (2, 2, 2)  # sidewalk, road, sidewalk
+UP, ACROSS = ((40, 40), (44, 40, 44), (40, 40)), ((36, 36), (48, 48), (36, 36))  # sidewalk, road, sidewalk
+SIDE, LINE, DRAIN = 8, 12, 16  # how deep the pieces are that lie on a curb, on a road's middle, and the drains
 ART = Path("art/illustrated/svg-transfer/tiles")
 TINT = (0xF2, 0xE0, 0x7A)  # `Palette.ROUTE_KERB_TINT`, laid on the curbs of her route's streets
 TINT_SHARE = 0.45  # `GroundLayers.ROUTE_KERB_TINT_ALPHA`
 # Where on the new curbs the yellow lies, as columns and rows: 3 pixels along the road, as wide as all of today's
 # curbstone. The rest of the stone, the joint behind it and its side in the shade keep their own color.
-TINTED = {"n": (0, 0, 64, 3), "s": (0, 26, 64, 29), "w": (0, 0, 3, 64), "e": (29, 0, 32, 64)}
+TINTED = {"n": (0, 0, 32, 3), "s": (0, 2, 32, 5), "w": (0, 0, 3, 32), "e": (5, 0, 8, 32)}
 
 
 def tinted(picture, box=None):
@@ -36,19 +41,54 @@ def tinted(picture, box=None):
 
 
 class Band:
-    """The streets along one axis: which tile of a street, or of the block after it, a tile is."""
+    """The streets along one axis and the blocks between them: where each of their tiles is. `parts` are the tiles of the
+    sidewalk, the road and the other sidewalk, each as deep as it is."""
 
     def __init__(self, parts, block):
-        self.parts, self.street, self.block = parts, sum(parts), block
-        self.road = range(parts[0], parts[0] + parts[1])
+        self.street, self.block = sum(len(part) for part in parts), block
+        self.road = range(len(parts[0]), len(parts[0]) + len(parts[1]))
+        self.lines = [0, *itertools.accumulate([*itertools.chain(*parts), *[TILE] * block])]
+        self.walk, self.wide = sum(parts[0]), sum(parts[1])
+        self.across, self.period = self.lines[self.street], self.lines[-1]  # a street, and a street with its block
 
     def of(self, tile):
         """The number of the street or block, and the tile's place: from 0 in a street, from 0 in a block."""
         number, at = divmod(tile, self.street + self.block)
         return number, at, at - self.street
 
-    def starts(self, number):
-        return number * (self.street + self.block)
+    def begins(self, number):
+        """Where a street begins."""
+        return number * self.period
+
+    def edge(self, tile):
+        number, at, _in_block = self.of(tile)
+        return self.begins(number) + self.lines[at]
+
+    def size(self, tile):
+        return self.edge(tile + 1) - self.edge(tile)
+
+    def tile(self, place):
+        """The tile a place is in."""
+        number, at = divmod(place, self.period)
+        return number * (self.street + self.block) + next(k for k, end in enumerate(self.lines[1:]) if at < end)
+
+    def tiles(self, begin, end):
+        return range(self.tile(begin), self.tile(end - 1) + 1)
+
+    def middle(self, at, size=TILE):
+        """Where a mark of so many pixels begins on the middle of a street's tile, from where the street begins."""
+        return (self.lines[at] + self.lines[at + 1] - size) // 2
+
+
+def paved(whole, x, y, wide, high):
+    """A piece of a floor by its place in the city. It is put together in parts where it crosses the picture's edge."""
+    made, a, b = Image.new("RGBA", (wide, high)), x % whole.width, y % whole.height
+    for dx in (0, whole.width):
+        for dy in (0, whole.height):
+            box = (max(a - dx, 0), max(b - dy, 0), min(a - dx + wide, whole.width), min(b - dy + high, whole.height))
+            if box[0] < box[2] and box[1] < box[3]:
+                made.paste(whole.crop(box), (box[0] + dx - a, box[1] + dy - b))
+    return made
 
 
 class Ground:
@@ -71,7 +111,7 @@ class Ground:
 
     @functools.cache
     def curb(self, name):
-        return tinted(self.picture(name), TINTED[name[-1]])
+        return tinted(self.picture(name), TINTED[name.split("_")[-2]])
 
     def floor_at(self, x, y):
         """The floor of a tile, or none where a house stands."""
@@ -109,20 +149,18 @@ class Ground:
             if cut[0] < cut[2] and cut[1] < cut[3]:
                 made.alpha_composite(picture.crop(cut), (max(0, at[0]), max(0, at[1])))
 
-        tiles = [(x, y) for x in range(x0 // TILE, -(-x1 // TILE)) for y in range(y0 // TILE, -(-y1 // TILE))]
-        for x, y in tiles:
-            floor = self.floor_at(x, y)
+        for x, y in itertools.product(self.UP.tiles(x0, x1), self.ACROSS.tiles(y0, y1)):
+            floor, at = self.floor_at(x, y), (self.UP.edge(x), self.ACROSS.edge(y))
+            size = (self.UP.size(x), self.ACROSS.size(y))
             if floor == "grass":
-                put(self.grass(x, y), x * TILE, y * TILE)
+                put(self.grass(x, y), *at)
             elif floor and floor != "doorstep":  # which is one picture, laid below
-                whole = self.picture(floor)
-                a, b = x * TILE % whole.width, y * TILE % whole.height
-                put(whole.crop((a, b, a + TILE, b + TILE)), x * TILE, y * TILE)
+                put(paved(self.picture(floor), *at, *size), *at)
                 harm = self.broken(x, y, floor)
                 if harm:
-                    put(harm, x * TILE, y * TILE)
-        for a in range(self.UP.of(x0 // TILE)[0] - 1, self.UP.of(x1 // TILE)[0] + 2):
-            for b in range(self.ACROSS.of(y0 // TILE)[0] - 1, self.ACROSS.of(y1 // TILE)[0] + 2):
+                    put(harm, *(v + (long - TILE) // 2 for v, long in zip(at, size, strict=True)))
+        for a in range(x0 // self.UP.period - 1, x1 // self.UP.period + 2):
+            for b in range(y0 // self.ACROSS.period - 1, y1 // self.ACROSS.period + 2):
                 self.junction(put, a, b)
                 self.along(put, a, b, False)
                 self.along(put, a, b, True)
@@ -130,12 +168,13 @@ class Ground:
                     self.park(put, a, b)
                 for floor, column, row, _wide, _high in self.lots.get((a, b), ()):
                     if floor == "doorstep":
-                        x, y = (
-                            self.UP.starts(a) + self.UP.street + column,
-                            self.ACROSS.starts(b) + self.ACROSS.street + row,
-                        )
-                        put(self.picture(floor), x * TILE, y * TILE)
+                        x, y = self.corner(a, b)
+                        put(self.picture(floor), x + column * TILE, y + row * TILE)
         return made
+
+    def corner(self, a, b):
+        """Where the block south-east of a junction begins."""
+        return self.UP.begins(a) + self.UP.across, self.ACROSS.begins(b) + self.ACROSS.across
 
     @functools.cache
     def grass(self, x, y):
@@ -183,51 +222,54 @@ class Ground:
 
     def junction(self, put, a, b):
         """The crossings round a junction's box and its four corners."""
-        x, y = self.UP.starts(a) * TILE, self.ACROSS.starts(b) * TILE
-        wide, high, side = UP[1] * TILE, ACROSS[1] * TILE, UP[0] * TILE
-        kind, end = "crossing_main" if a in self.main else "crossing", self.ends.get((a, b), "")
-        for far, arm in ((0, "n"), (side + high, "s")):
+        x, y, up, across = self.UP.begins(a), self.ACROSS.begins(b), self.UP, self.ACROSS
+        wide, high, east, south = up.wide, across.wide, up.walk + up.wide, across.walk + across.wide
+        main, end, worn = a in self.main, self.ends.get((a, b), ""), random.Random(f"worn {a} {b}")
+
+        def over(way):
+            letter = worn.choice("ab")
+            return self.picture(f"crossing_main_{way}" if main else f"crossing_{way}_{letter}")
+
+        for far, arm in ((0, "n"), (south, "s")):
             if arm != end:
-                put(self.picture(f"{kind}_up"), x + side, y + far)
-        for far, arm in ((0, "w"), (side + wide, "e")):
+                put(over("up"), x + up.walk, y + far)
+        for far, arm in ((0, "w"), (east, "e")):
             if arm != end:
-                put(self.picture(f"{kind}_across"), x + far, y + side)
+                put(over("across"), x + far, y + across.walk)
         # A corner is named by the sides of it that have a crossing.
-        for name, dx, dy in (
-            ("se", 0, 0),
-            ("sw", side + wide, 0),
-            ("ne", 0, side + high),
-            ("nw", side + wide, side + high),
-        ):
+        for name, dx, dy in (("se", 0, 0), ("sw", east, 0), ("ne", 0, south), ("nw", east, south)):
             # A crossing at a corner's north or south side goes over the street to its west or east, and the other way.
             open_to = [s for s, arm in ((name[0], "ew"[name[1] == "e"]), (name[1], "sn"[name[0] == "s"])) if arm != end]
-            put(self.picture(f"corner_{name}" if len(open_to) == 2 else f"ramp_{open_to[0]}"), x + dx, y + dy)
+            kind = f"corner{'_main' if main else ''}_{name}"
+            if len(open_to) == 1:
+                kind = f"ramp{'_main' if main and open_to[0] in 'we' else ''}_{open_to[0]}"
+            put(self.picture(kind), x + dx, y + dy)
         if end:  # the curb goes on where the street would be
-            curb, long = self.picture(f"curb_{dict(zip('nswe', 'snew', strict=True))[end]}"), 2 * TILE
+            curb = f"curb{'_main' if main and end in 'we' else ''}_{dict(zip('nswe', 'snew', strict=True))[end]}"
             at = {
-                "n": (side, side - TILE),
-                "s": (side, side + high),
-                "w": (side - TILE, side),
-                "e": (side + wide, side),
-            }
-            for far in range(0, wide if end in "ns" else high, long):
-                piece = curb.crop((0, 0, min(long, wide - far), TILE)) if end in "ns" else curb
-                put(piece, x + at[end][0] + (far if end in "ns" else 0), y + at[end][1] + (0 if end in "ns" else far))
+                "n": (up.walk, across.walk - SIDE),
+                "s": (up.walk, south),
+                "w": (up.walk - SIDE, across.walk),
+                "e": (east, across.walk),
+            }[end]
+            for k in range((wide if end in "ns" else high) // TILE):
+                far = k * TILE
+                piece = self.picture(f"{curb}_{'ab'[k % 2]}")
+                put(piece, x + at[0] + (far if end in "ns" else 0), y + at[1] + (0 if end in "ns" else far))
         if self.sparse:
             chance = random.Random(f"lid {a} {b}")
-            over, down = chance.randrange(16, wide - 15), chance.randrange(14, high - 13)
-            if chance.random() < 0.5:  # at one junction in two, anywhere in its box
-                put(self.picture("lid"), x + side + over - 16, y + side + down - 16)
-            if chance.random() < 0.3 and over < 50:
-                put(self.picture("seam_b"), x + side + 44, y + side)
+            column, row = chance.choice(up.road), chance.choice(across.road)
+            if chance.random() < 0.5:  # at one junction in two, on any tile of its box
+                put(self.picture("lid"), x + up.middle(column), y + across.middle(row))
+            if chance.random() < 0.3 and column != up.road[-1]:
+                put(self.picture("seam_b"), x + up.middle(up.road[-1]), y + across.walk)
 
     def along(self, put, a, b, up):
         """One street beside one block: its curbs, its dirt, its line, where cars wait, and what lies in it here and there.
         `up` is the street running up that begins at the block's west, else the one running across at its north."""
-        bands = self.UP if up else self.ACROSS
-        other = self.ACROSS if up else self.UP
-        begins, along = bands.starts(a if up else b) * TILE, (other.starts(b if up else a) + other.street) * TILE
-        walk, road, long = bands.parts[0] * TILE, bands.parts[1] * TILE, BLOCK * TILE
+        bands, other = (self.UP, self.ACROSS) if up else (self.ACROSS, self.UP)
+        begins, along = bands.begins(a if up else b), other.begins(b if up else a) + other.across
+        walk, road, long = bands.walk, bands.wide, BLOCK * TILE
         main = up and a in self.main
         dyed = ("up" if up else "across", a, b) in self.route
         first, second = ("e", "w") if up else ("s", "n")
@@ -236,39 +278,27 @@ class Ground:
             made = self.curb(name) if curb and dyed else self.picture(name)
             put(made, *((begins + over, along + far) if up else (along + far, begins + over)))
 
-        kind = "curb_main" if main else "curb"
-        for far in range(0, long, 2 * TILE):
-            at(walk - TILE, far, f"{kind}_{first}", True)
-            at(walk + road, far, f"{kind}_{second}", True)
-        for far in range(0, long, 4 * TILE):
-            for over, side in ((walk, second), (walk + road - TILE, first)):
-                name, rest = f"gutter_{side}", long - far
-                made = self.picture(name)
-                if rest < 4 * TILE:
-                    made = made.crop((0, 0, TILE, rest) if up else (0, 0, rest, TILE))
-                put(made, *((begins + over, along + far) if up else (along + far, begins + over)))
-        chance = random.Random(f"street {a} {b} {up}")
+        kind, line = ("curb_main", "line_main") if main else ("curb", "line_up" if up else "line_across")
+        for k in range(BLOCK):
+            far, two, four = k * TILE, "ab"[k % 2], "abcd"[k % 4]
+            at(walk - SIDE, far, f"{kind}_{first}_{two}", True)
+            at(walk + road, far, f"{kind}_{second}_{two}", True)
+            at(walk, far, f"gutter_{second}_{four}")
+            at(walk + road - SIDE, far, f"gutter_{first}_{four}")
         if self.sparse:
-            self.here_and_there(at, chance, walk, road, long, up)
-        for far in range(0, long, 2 * TILE):
-            if up:
-                at(walk + TILE, far, "line_main" if main else "line_up")
-            else:
-                at(walk, far, "line_across")
-        if self.stops and up:
-            at(walk, 0, "stop_north")
-            at(walk, long - TILE, "stop_south")
-        elif self.stops:
-            at(walk, 0, "stop_west")
-            at(walk, long - TILE, "stop_east")
+            self.here_and_there(at, random.Random(f"street {a} {b} {up}"), bands, long, up)
+        for k in range(BLOCK):
+            at(walk + (road - LINE) // 2, k * TILE, f"{line}_{'ab'[k % 2]}")
+        if self.stops:
+            near, far = ("stop_south", "stop_north") if up else ("stop_west", "stop_east")
+            # Cars keep to the right: on a street running up the western half drives down, so it waits at the block's
+            # lower end; on one running across the northern half drives west and waits at its west end.
+            at(walk, long - TILE if up else 0, near)
+            at(walk + road // 2, 0 if up else long - TILE, far)
 
     def park(self, put, a, b):
         """A park's low stone round the lawn, and its paths: one in from each side to a round place in the middle."""
-        x, y, long = (
-            (self.UP.starts(a) + self.UP.street) * TILE,
-            (self.ACROSS.starts(b) + self.ACROSS.street) * TILE,
-            BLOCK * TILE,
-        )
+        (x, y), long = self.corner(a, b), BLOCK * TILE
         for far in range(0, long, 2 * TILE):
             for side, dx, dy in (("n", far, 0), ("s", far, long - TILE), ("w", 0, far), ("e", long - TILE, far)):
                 put(self.picture(f"lawn_edge_{side}"), x + dx, y + dy)
@@ -279,9 +309,9 @@ class Ground:
             put(self.picture(f"mouth_{side}"), x + dx * TILE, y + dy * TILE)
         put(self.picture("clearing"), x + 2 * TILE, y + 2 * TILE)
 
-    def here_and_there(self, at, chance, walk, road, long, up):
+    def here_and_there(self, at, chance, bands, long, up):
         """One thing or two to a block, each in a place of its own along it."""
-        lanes = (walk, walk + road - TILE)
+        walk, lanes = bands.walk, (bands.middle(bands.road[0]), bands.middle(bands.road[-1]))
         spots = [0, 2, 4, 6] if up else [1, 3, 5, 7]
         chance.shuffle(spots)
         if chance.random() < 0.6:
@@ -297,18 +327,18 @@ class Ground:
             at(chance.choice(lanes), spots.pop() * TILE, chance.choice(("seam_a", "seam_b")))
         # The water runs to the street's lower end, so a drain is at the same end of a block, where there is one.
         drains = ("drain_w", "drain_e") if up else ("drain_n", "drain_s")
-        for over, name in zip(lanes, drains, strict=True):
+        for over, name in zip((walk, walk + bands.wide - DRAIN), drains, strict=True):
             if chance.random() < 0.6:
                 at(over, long - 2 * TILE, name)
         if chance.random() < 0.35:
-            at(chance.choice((0, walk + road + TILE)), chance.randrange(3, 7) * TILE, "plate")
+            at(bands.middle(chance.choice((0, bands.street - 1))), chance.randrange(3, 7) * TILE, "plate")
 
 
 class Today(Ground):
     """Today's ground on today's streets, each tile put together from its layers by the game's own table
     (`assets/ground_layers.json`), as `GroundLayers` does it."""
 
-    UP = ACROSS = Band((2, 2, 2), 8)
+    UP = ACROSS = Band(((32, 32), (32, 32), (32, 32)), 8)
     TABLE = json.loads(Path("assets/ground_layers.json").read_text())
     # The sources of `GroundTiles` that lie at the sides n, s, e, w.
     CURBS, CURBS_MAIN = dict(zip("nsew", (8, 9, 10, 11), strict=True)), dict(zip("nsew", (26, 27, 28, 29), strict=True))

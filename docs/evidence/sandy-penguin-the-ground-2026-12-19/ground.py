@@ -152,16 +152,19 @@ def asphalt(tiles=8):
     return scene
 
 
-ROWS = (0, 21, 42, 64)  # the joints of the sidewalk: slabs 1.28 m wide and 1.3 deep, three to two tiles
+# The joints of the sidewalk: slabs 1.28 m wide and 1.24 deep. A street and the block after it are 608 pixels one way and
+# 560 the other, so both lengths of a slab go into them whole and a street's joints lie at the same places everywhere.
+ROWS = (0, 20)
+FIRST = 14  # so that on the sidewalk north of a road a joint falls on the one behind the curb
 
 
-def slabs(scene, chance, wide, high, columns, rows, tones, joint, gap=1.0, bond=0.0, thick=0.5, cut=0.25):
+def slabs(scene, chance, wide, high, columns, rows, tones, joint, gap=1.0, bond=0.0, thick=0.5, cut=0.25, first=0):
     """Slabs in a grid: `columns` their width, `rows` the joints over one period, `bond` how far every second row is
-    shifted. Each has a shade of its own out of `tones`, and the same one past the edges."""
+    shifted, `first` the row of the lowest joint. Each has a shade of its own out of `tones`, and the same one past the edges."""
     scene.thing(0, 0)
     scene.plane(-BEYOND, wide + BEYOND, -BEYOND, high + BEYOND, joint, -thick * 0.9)
     period, along = rows[-1], round(wide / columns)
-    lines = [(k * period + a, k * period + b) for k in range(high // period) for a, b in itertools.pairwise(rows)]
+    lines = [(first + k * period + a, first + k * period + b) for k in range(high // period) for a, b in itertools.pairwise(rows)]
     for n, (low, top) in enumerate(lines):
         for k in range(along):
             tone = chance.choice(tones)
@@ -170,16 +173,17 @@ def slabs(scene, chance, wide, high, columns, rows, tones, joint, gap=1.0, bond=
                 scene.slab(a + gap, a + columns, b + gap, b + top - low, tone, 0.0, thick, cut)
 
 
-def sidewalk(tiles=8):
+def sidewalk(tiles=8, high=10 * TILE):
     """Cast slabs, each a shade of its own, with trodden spots and fine grit."""
     scene, chance, long = Ground(), random.Random(11), tiles * TILE
+    area = long * high // TILE**2
     tones = [SLAB] * 9 + [SLAB_LIGHT] * 4 + [SLAB_DARK] * 4
-    slabs(scene, chance, long, long, 32, ROWS, tones, JOINT)
-    grit(scene, chance, long, long, tiles * tiles * 26, (SLAB_DARK, SLAB_LIGHT, "8d7e6d"), (0.4, 0.9))
-    for _ in range(tiles * tiles // 2):  # trodden gum
-        x, r = chance.uniform(0, long), chance.uniform(0, long)
+    slabs(scene, chance, long, high, 32, ROWS, tones, JOINT, first=FIRST)
+    grit(scene, chance, long, high, area * 26, (SLAB_DARK, SLAB_LIGHT, "8d7e6d"), (0.4, 0.9))
+    for _ in range(area // 2):  # trodden gum
+        x, r = chance.uniform(0, long), chance.uniform(0, high)
         ring = blob(chance, 0, 0, chance.uniform(0.8, 1.5), chance.uniform(0.5, 0.9), 9)
-        for a, b in everywhere(x, r, long, long):
+        for a, b in everywhere(x, r, long, high):
             scene.shape([(a + p, b + q) for p, q in ring], "857766", 0.02)
     return scene
 

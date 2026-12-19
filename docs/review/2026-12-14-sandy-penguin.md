@@ -1,8 +1,16 @@
 # sandy-penguin — Is this the ground of the bigger city? · 2026-12-19
 
-You said yes to the new city scale and the detailed shops. This is the ground that goes under them: sidewalks, curbs, roads, crossings, alleys, squares, her doorstep and a park's paths, all modelled. Nothing of it is in the game yet.
+You said yes to the new city scale and the detailed shops, and you chose how wide the streets are. This is the ground at those sizes: sidewalks, curbs, roads, crossings, alleys, squares, her doorstep and a park's paths, all modelled. Nothing of it is in the game yet. The houses, the van, the mail truck, the trees and the lamps are the ones from the other pages.
 
-![One whole screen where two streets cross, new above and today's below](../evidence/sandy-penguin-the-ground-2026-12-19/crossing.png)
+![Four blocks round a crossing, with houses, a park, vans parked on the sidewalk and cars on the road](../evidence/sandy-penguin-the-ground-2026-12-19/four-blocks.webp)
+
+**What the wide streets do to the view.** This is one whole screen while she walks on the lower sidewalk of a street. The outer part of the upper sidewalk is off the top, and so are all the houses over there:
+
+![One screen with her on the lower sidewalk, the fronts over the street out of view](../evidence/sandy-penguin-the-ground-2026-12-19/screen-lower.png)
+
+The same street with her on the upper sidewalk. The van fills it, so she has to turn back or cross:
+
+![One screen with her on the upper sidewalk, a parked van ahead of her](../evidence/sandy-penguin-the-ground-2026-12-19/screen-upper.png)
 
 ![Her door with its steps between the front yards, beside today's](../evidence/sandy-penguin-the-ground-2026-12-19/home.png)
 
@@ -20,7 +28,7 @@ What we find weak ourselves:
 - **The lowered curbs on a corner's left and right** read by their pale pad, hardly by their slope.
 - **The curb** shows that it is a step only on the upper sidewalk of a street; on the other sides it is a pale band.
 - **The six-sided stones** of a quiet square look a little like scales.
-- **The worn spots** on the white bars are the same at every crossing.
+- **From the lower sidewalk** one sees mostly roofs below and no house over the street.
 
 **New, and not asked for.** Any of them can go too:
 
@@ -30,4 +38,4 @@ What we find weak ourselves:
 - covers, drains, patches and tar seams in the road;
 - longer yellow dashes, half as many, and two yellow lines down the main road in place of three.
 
-More of it beside today's: [the main road](../evidence/sandy-penguin-the-ground-2026-12-19/crossing-main-road.png), [sidewalks and corners](../evidence/sandy-penguin-the-ground-2026-12-19/sidewalks.png), [roads](../evidence/sandy-penguin-the-ground-2026-12-19/roads.png), [where a street ends](../evidence/sandy-penguin-the-ground-2026-12-19/street-ends.png), [cracks and holes on three days](../evidence/sandy-penguin-the-ground-2026-12-19/days.png), [alleys and squares](../evidence/sandy-penguin-the-ground-2026-12-19/floors.png), [her route's yellow curbs and the danger marks](../evidence/sandy-penguin-the-ground-2026-12-19/what-is-read.png), [the light of each act](../evidence/sandy-penguin-the-ground-2026-12-19/lights.png).
+More of it beside today's: [a crossing](../evidence/sandy-penguin-the-ground-2026-12-19/crossing.png), [the main road](../evidence/sandy-penguin-the-ground-2026-12-19/crossing-main-road.png), [sidewalks and corners](../evidence/sandy-penguin-the-ground-2026-12-19/sidewalks.png), [roads](../evidence/sandy-penguin-the-ground-2026-12-19/roads.png), [where a street ends](../evidence/sandy-penguin-the-ground-2026-12-19/street-ends.png), [cracks and holes on three days](../evidence/sandy-penguin-the-ground-2026-12-19/days.png), [alleys and squares](../evidence/sandy-penguin-the-ground-2026-12-19/floors.png), [her route's yellow curbs and the danger marks](../evidence/sandy-penguin-the-ground-2026-12-19/what-is-read.png), [the light of each act](../evidence/sandy-penguin-the-ground-2026-12-19/lights.png).

@@ -1,9 +1,10 @@
 """The pieces that lie on the floors: curbs, ramps, lines, crossings, covers, drains, patches, cracks, the doorstep
 and paths.
 
-`PIECES` has each by its name with the function that builds it and its size in pixels. A piece that stands at the end of
-a tile toward the road is named by the side of the sidewalk the road is on: `curb_s` is the curb of a sidewalk whose road
-is to its south.
+`PIECES` has each by its name with the function that builds it and its size in pixels. A piece that lies along a street is
+built longer and cut into lengths of one tile, `CUT` says how many, so that each goes on into the next; it is as deep as
+what is on it and lies on its band's line. A curb is named by the side of the sidewalk the road is on: `curb_s` is the curb
+of a sidewalk whose road is to its south.
 """
 
 import itertools
@@ -19,6 +20,9 @@ IRON, IRON_HIGH, IRON_LOW = "565254", "625d5f", "36333a"
 TOP = 3  # the rows of a curb's top on a street running across; on one running up it is `WIDE` across
 WIDE = 5
 GAP = 1  # the joint between the curb and the slabs
+DEEP = 8  # how deep the pieces are that lie along a curb
+WALK, ROW = 80, 72  # a block's corner: as wide as the sidewalk running up, as deep as the one running across
+ROAD_UP, ROAD_ACROSS = 128, 96  # how wide the roads are
 
 
 def clear(scene, wide, high, z=-0.02):
@@ -72,21 +76,21 @@ def curb(side, red=False):
                 along_south(scene, chance, a, b, 0, stones)
                 scene.plane(a, b, FACE + TOP, FACE + TOP + GAP, JOINT, -0.2)
             elif side == "n":
-                scene.box((a + 0.35, deep(TILE - TOP), -DROP), (b - 0.35, deep(TILE), 0.0), stones.top, 0.45)
-                scene.plane(a, b, TILE - TOP - GAP, TILE - TOP, JOINT, -0.2)
-                speckled(scene, chance, a + 2, b - 2, TILE - TOP + 0.6, TILE - 0.8, 0.03, 14, stones.flecks)
+                scene.box((a + 0.35, deep(DEEP - TOP), -DROP), (b - 0.35, deep(DEEP), 0.0), stones.top, 0.45)
+                scene.plane(a, b, DEEP - TOP - GAP, DEEP - TOP, JOINT, -0.2)
+                speckled(scene, chance, a + 2, b - 2, DEEP - TOP + 0.6, DEEP - 0.8, 0.03, 14, stones.flecks)
             else:
-                x0, x1 = (TILE - WIDE, TILE) if side == "e" else (0, WIDE)
+                x0, x1 = (DEEP - WIDE, DEEP) if side == "e" else (0, WIDE)
                 scene.box((x0, deep(a + 0.25), -DROP), (x1, deep(b - 0.25), 0.0), stones.top, 0.45)
                 edge = x0 - GAP if side == "e" else x1
                 scene.plane(edge, edge + GAP, a, b, JOINT, -0.2)
                 speckled(scene, chance, x0 + 0.8, x1 - 0.8, a + 2, b - 2, 0.03, 14, stones.flecks)
         # What is seen through the thin gaps between two stones.
-        low, high = {"s": (1, FACE + TOP), "n": (TILE - TOP, TILE)}.get(side, (0, 0))
+        low, high = {"s": (1, FACE + TOP), "n": (DEEP - TOP, DEEP)}.get(side, (0, 0))
         if high:
             scene.plane(-TILE, 3 * TILE, low, high, STONE_SIDE, -0.6)
         else:
-            x0, x1 = (TILE - WIDE, TILE) if side == "e" else (0, WIDE)
+            x0, x1 = (DEEP - WIDE, DEEP) if side == "e" else (0, WIDE)
             scene.plane(x0, x1, -TILE, 3 * TILE, STONE_SIDE, -0.6)
         return scene
 
@@ -96,7 +100,8 @@ def curb(side, red=False):
 # ---------------------------------------------------------------------------------- the ramps ---
 
 CAST, CAST_SIDE, CAST_FAR, PAD, PAD_HIGH = "a19381", "94856f", "887a66", "afa391", "bab09d"
-LONG = 2 * TILE  # a crossing is so wide, and so is the piece of sidewalk before it
+LONG = 2 * TILE
+OPENING = 28.0  # how wide a lowered curb is between its slopes, 1.1 m
 
 
 class Edge:
@@ -112,9 +117,9 @@ class Edge:
         if self.side == "s":
             return u, deep(v + lower), z
         if self.side == "n":
-            return u, deep(LONG - v + lower), z
+            return u, deep(ROW - v + lower), z
         if self.side == "e":
-            return LONG - v, deep(u + lower), z
+            return WALK - v, deep(u + lower), z
         return v, deep(u + lower), z
 
     def flat(self, scene, corners, color, kind="solid"):
@@ -126,7 +131,7 @@ class Edge:
         scene.add(points, [ring], color, kind=kind)
 
 
-def ramp(scene, side, a, b):
+def ramp(scene, side, a, b, stones):
     """A lowered curb from `a` to `b` along a side: a slab that goes down to the road between two slopes, and a pad of
     small domes at its foot."""
     edge = Edge(side)
@@ -145,7 +150,7 @@ def ramp(scene, side, a, b):
     # On a street running up, the far slope faces the light and the near one does not: the far one's own color is darker
     # by as much, so that both are seen in one shade.
     for u, out, side_color in ((a, -flare, CAST_SIDE), (b, flare, CAST_SIDE if across else CAST_FAR)):
-        edge.flat(scene, [(u, 0, low), (u + out, 0, 0.0), (u + out, stone, 0.0), (u, stone, low)], STONE)
+        edge.flat(scene, [(u, 0, low), (u + out, 0, 0.0), (u + out, stone, 0.0), (u, stone, low)], stones.top)
         edge.flat(scene, [(u, stone, low), (u + out, stone, 0.0), (u, top, 0.0)], side_color)
     # The pad, with its domes.
     first, last = stone + 1.0, stone + (6.5 if across else 9.0)
@@ -163,12 +168,12 @@ def ramp(scene, side, a, b):
     return a - flare, b + flare
 
 
-def stretch(scene, chance, side, u0, u1):
+def stretch(scene, chance, side, u0, u1, stones):
     """The curb beside a ramp, from `u0` to `u1`."""
     if u1 - u0 < 0.5:
         return
     scene.thing(0, 0)
-    edge, stones = Edge(side), Stones()
+    edge = Edge(side)
     thick = TOP if side in "ns" else WIDE
     start = FACE if side == "s" else 0
     if side == "s":
@@ -183,12 +188,12 @@ def stretch(scene, chance, side, u0, u1):
 ROUND = 15.0  # how far from a block's corner its curb begins to turn
 
 
-def rounded(scene, sides):
+def rounded(scene, sides, stones):
     """The curb's turn at a block's corner where both its sides are crossings, and the road outside the turn."""
     south, east = sides[0] == "s", sides[1] == "e"
     reach = ROUND / 0.643  # the turn as it lies on the ground, a quarter of a circle drawn out by the camera
-    cx = LONG - ROUND if east else ROUND
-    cr = ROUND + FACE if south else LONG - ROUND
+    cx = WALK - ROUND if east else ROUND
+    cr = ROUND + FACE if south else ROW - ROUND
     step, (sx, sr) = 16, (1 if east else -1, -1 if south else 1)
 
     def ring(grow, z):
@@ -205,49 +210,59 @@ def rounded(scene, sides):
         scene.add(points, faces, color)
 
     scene.thing(0, 0)
-    band(ring(0.0, 0.0), ring(-WIDE, 0.0), STONE)
+    band(ring(0.0, 0.0), ring(-WIDE, 0.0), stones.top)
     band(ring(-WIDE, -0.05), ring(-WIDE - GAP, -0.05), JOINT)
     if south:
-        band(ring(0.0, -DROP), ring(0.0, 0.0), STONE_SIDE)
+        band(ring(0.0, -DROP), ring(0.0, 0.0), stones.side)
     # The road outside it.
     outer = [(x, y, -DROP) for x, y, _z in ring(0.0, 0.0)]
     corner = (cx + sx * ROUND, deep(cr) + sr * reach, -DROP)
     scene.add([*outer, corner], [(k, k + 1, len(outer)) for k in range(step)], ASPHALT)
     if not south:  # the road lies lower, so more of it is seen past the curb's far edge
-        scene.plane(*sorted((cx, cx + sx * ROUND)), LONG - 0.5, LONG + 8, ASPHALT, -DROP)
+        scene.plane(*sorted((cx, cx + sx * ROUND)), ROW - 0.5, ROW + 8, ASPHALT, -DROP)
 
 
-def ramped(side):
-    """Two tiles of a block's corner with a ramp on one side, the curb going on to both ends."""
+def kinds(side, main):
+    """The stones of a side of a corner: the main road runs up the screen, and its curb is red."""
+    return Stones(main and side in "we")
+
+
+def ramped(side, main=False):
+    """A block's corner with a ramp on one side, the curb going on to both ends."""
 
     def build():
-        scene, chance = Ground(), random.Random(4)
+        scene, chance, stones = Ground(), random.Random(4), kinds(side, main)
         scene.thing(0, 0)
-        scene.plane(-70, 140, -70, 140, SLAB, -2 * DROP, "ground")
-        low, high = ramp(scene, side, 18.0, LONG - 18.0)
-        stretch(scene, chance, side, -20, low)
-        stretch(scene, chance, side, high, LONG + 20)
+        scene.plane(-70, 160, -70, 160, SLAB, -2 * DROP, "ground")
+        long = WALK if side in "ns" else ROW
+        low, high = ramp(scene, side, (long - OPENING) / 2, (long + OPENING) / 2, stones)
+        stretch(scene, chance, side, -20, low, stones)
+        stretch(scene, chance, side, high, long + 20, stones)
         return scene
 
     return build
 
 
-def corner(sides):
+def corner(sides, main=False):
     """A block's corner with a ramp on both its sides and the curb rounded between them. `sides` are, as letters, its
-    side to the north or south and its side to the west or east."""
+    side to the north or south and its side to the west or east. On the main road the curb is red along it and round the
+    turn."""
 
     def build():
         scene, chance = Ground(), random.Random(6)
         scene.thing(0, 0)
-        scene.plane(-70, 140, -70, 140, SLAB, -2 * DROP, "ground")
+        scene.plane(-70, 160, -70, 160, SLAB, -2 * DROP, "ground")
         for side, far in ((sides[0], sides[1] == "e"), (sides[1], sides[0] == "n")):
-            near, beyond = (8.0, 35.0) if side in "ns" else (9.0, 37.0)  # clear of the other side's ramp
-            low, high = ramp(scene, side, *((near, beyond) if far else (LONG - beyond, LONG - near)))
+            stones = kinds(side, main)
+            # As near to the middle of its crossing as the turn leaves room for.
+            long, near = (WALK, 24.0) if side in "ns" else (ROW, 17.0)
+            beyond = near + OPENING
+            low, high = ramp(scene, side, *((near, beyond) if far else (long - beyond, long - near)), stones)
             # The round end lies at the high end of a side when the other side is its east or its north.
             turn = ROUND + (FACE if sides[0] == "s" and side in "we" else 0)
-            stretch(scene, chance, side, -20 if far else turn, low)
-            stretch(scene, chance, side, high, LONG - turn if far else LONG + 20)
-        rounded(scene, sides)
+            stretch(scene, chance, side, -20 if far else turn, low, stones)
+            stretch(scene, chance, side, high, long - turn if far else long + 20, stones)
+        rounded(scene, sides, kinds(sides[1], main))
         return scene
 
     return build
@@ -270,9 +285,9 @@ def gutter(side):
                 ends = [(a, -0.5), (b, -0.5), (b, q), (a, p)]
                 ring = {
                     "s": ends,
-                    "n": [(u, TILE - v) for u, v in ends][::-1],
+                    "n": [(u, DEEP - v) for u, v in ends][::-1],
                     "w": [(v, u) for u, v in ends][::-1],
-                    "e": [(TILE - v, u) for u, v in ends],
+                    "e": [(DEEP - v, u) for u, v in ends],
                 }[side]
                 scene.shape(ring, gray, 0.02 + level * 0.02, "soot")
         return scene
@@ -317,15 +332,16 @@ def paint(wide, high, bars, color=PAINT, worn=PAINT_WORN, seed=1, wear=1.0):
     return build
 
 
-ACROSS_BARS = [(3, 61, 16 * k + 3, 16 * k + 12) for k in range(4)]  # on a road two tiles wide
-UP_BARS = [(24 * k + 5, 24 * k + 19, 3, 61) for k in range(4)]  # on one of three
+# Bars of one size and at one distance on either width of road, so a wider road has more of them.
+ACROSS_BARS = [(3, WALK - 3, 16 * k + 3, 16 * k + 12) for k in range(ROAD_ACROSS // 16)]
+UP_BARS = [(24 * k + 9, 24 * k + 23, 3, ROW - 3) for k in range(5)]
 
 
 def dots(wide, high, upright):
     """The two dotted lines a crossing of the main road has, one at each edge of the way over it."""
     if upright:
-        return [(x, x + 4, 16 * k + 5, 16 * k + 11) for x in (2, 58) for k in range(high // 16)]
-    return [(16 * k + 3, 16 * k + 12, r, r + 3) for r in (2, 59) for k in range(wide // 16)]
+        return [(x, x + 4, 16 * k + 5, 16 * k + 11) for x in (2, wide - 6) for k in range(high // 16)]
+    return [(16 * k + 3, 16 * k + 12, r, r + 3) for r in (2, high - 5) for k in range(wide // 16)]
 
 
 # ------------------------------------------------------------------------------- iron and tar ---
@@ -384,8 +400,8 @@ def drain(side):
     def build():
         scene = Ground()
         wide, high = (22.0, 10.0) if side in "ns" else (13.0, 17.0)
-        x0 = {"w": 1.0, "e": TILE - 1.0 - wide}.get(side, (TILE - wide) / 2)
-        r0 = {"s": 1.0, "n": TILE - 1.0 - high}.get(side, (TILE - high) / 2)
+        x0 = {"w": 1.0, "e": 2 * DEEP - 1.0 - wide}.get(side, (TILE - wide) / 2)
+        r0 = {"s": 1.0, "n": 2 * DEEP - 1.0 - high}.get(side, (TILE - high) / 2)
         x1, r1 = x0 + wide, r0 + high
         around(scene, x0, x1, r0, r1)
         rim = 1.5
@@ -735,35 +751,47 @@ def lawn_edge(side):
 # ---------------------------------------------------------------------------------- the list ---
 
 LIES, STANDS = (LONG, TILE), (TILE, LONG)  # two tiles along a street running across, and along one running up
-PIECES = {}
+PIECES, CUT = {}, {}
+
+
+def lengths(name, build, count, across, rows=DEEP):
+    """A piece that lies along a street, `count` tiles of it, cut into as many."""
+    PIECES[name] = (build, (count * TILE, rows) if across else (rows, count * TILE))
+    CUT[name] = count
+
+
 for where in "nsew":
     length = LIES if where in "ns" else STANDS
-    PIECES[f"curb_{where}"] = (curb(where), length)
+    lengths(f"curb_{where}", curb(where), 2, where in "ns")
+    PIECES[f"ramp_{where}"] = (ramped(where), (WALK, ROW))
     if where in "ew":  # the main road runs up the screen
-        PIECES[f"curb_main_{where}"] = (curb(where, True), length)
-    PIECES[f"ramp_{where}"] = (ramped(where), (LONG, LONG))
-    PIECES[f"gutter_{where}"] = (gutter(where), (4 * TILE, TILE) if where in "ns" else (TILE, 4 * TILE))
-    PIECES[f"drain_{where}"] = (drain(where), (TILE, TILE))
+        lengths(f"curb_main_{where}", curb(where, True), 2, False)
+        PIECES[f"ramp_main_{where}"] = (ramped(where, True), (WALK, ROW))
+    lengths(f"gutter_{where}", gutter(where), 4, where in "ns")
+    PIECES[f"drain_{where}"] = (drain(where), (TILE, 2 * DEEP) if where in "ns" else (2 * DEEP, TILE))
     PIECES[f"lawn_edge_{where}"] = (lawn_edge(where), length)
     PIECES[f"mouth_{where}"] = (mouth(where), length)
 for where in ("nw", "ne", "sw", "se"):
-    PIECES[f"corner_{where}"] = (corner(where), (LONG, LONG))
+    PIECES[f"corner_{where}"] = (corner(where), (WALK, ROW))
+    PIECES[f"corner_main_{where}"] = (corner(where, True), (WALK, ROW))
 GOLD = {"color": YELLOW, "worn": YELLOW_WORN}
-PIECES["line_across"] = (paint(64, 64, [(15, 49, 30, 34)], **GOLD, seed=51), (LONG, LONG))
-PIECES["line_up"] = (paint(32, 64, [(14, 18, 17, 47)], **GOLD, seed=52), STANDS)
-PIECES["line_main"] = (
-    paint(32, 64, [(12, 15, -9, 73), (17, 20, -9, 73)], **GOLD, seed=53, wear=0.6),
-    STANDS,
-)
-PIECES["crossing_across"] = (paint(64, 64, ACROSS_BARS, seed=66, wear=0.7), (LONG, LONG))
-PIECES["crossing_up"] = (paint(96, 64, UP_BARS, seed=65, wear=0.7), (3 * TILE, LONG))
-PIECES["crossing_main_up"] = (paint(96, 64, dots(96, 64, False), **GOLD, seed=56, wear=0.6), (3 * TILE, LONG))
-PIECES["crossing_main_across"] = (paint(64, 64, dots(64, 64, True), **GOLD, seed=57, wear=0.6), (LONG, LONG))
+MIDDLE = 12  # the pieces that lie on the middle of a road are so deep
+lengths("line_across", paint(64, MIDDLE, [(15, 49, 4, 8)], **GOLD, seed=51), 2, True, MIDDLE)
+lengths("line_up", paint(MIDDLE, 64, [(4, 8, 17, 47)], **GOLD, seed=52), 2, False, MIDDLE)
+lengths("line_main", paint(MIDDLE, 64, [(2, 5, -9, 73), (7, 10, -9, 73)], **GOLD, seed=53, wear=0.6), 2, False, MIDDLE)
+OVER_ACROSS, OVER_UP = (WALK, ROAD_ACROSS), (ROAD_UP, ROW)  # the ways over the street running across and the one running up
+for letter, seed in (("a", 66), ("b", 70)):
+    PIECES[f"crossing_across_{letter}"] = (paint(*OVER_ACROSS, ACROSS_BARS, seed=seed, wear=0.7), OVER_ACROSS)
+for letter, seed in (("a", 65), ("b", 69)):
+    PIECES[f"crossing_up_{letter}"] = (paint(*OVER_UP, UP_BARS, seed=seed, wear=0.7), OVER_UP)
+PIECES["crossing_main_up"] = (paint(*OVER_UP, dots(*OVER_UP, False), **GOLD, seed=56, wear=0.6), OVER_UP)
+PIECES["crossing_main_across"] = (paint(*OVER_ACROSS, dots(*OVER_ACROSS, True), **GOLD, seed=57, wear=0.6), OVER_ACROSS)
 # Where a car waits before a crossing, on its own half of the road, named by the way it drives.
-PIECES["stop_north"] = (paint(96, 32, [(54, 92, 25, 29)], seed=58), (3 * TILE, TILE))
-PIECES["stop_south"] = (paint(96, 32, [(4, 42, 3, 7)], seed=59), (3 * TILE, TILE))
-PIECES["stop_east"] = (paint(32, 64, [(24, 29, 4, 28)], seed=60), STANDS)
-PIECES["stop_west"] = (paint(32, 64, [(3, 8, 36, 60)], seed=61), STANDS)
+HALF_UP, HALF_ACROSS = ROAD_UP // 2, ROAD_ACROSS // 2
+PIECES["stop_north"] = (paint(HALF_UP, TILE, [(6, HALF_UP - 4, 25, 29)], seed=58), (HALF_UP, TILE))
+PIECES["stop_south"] = (paint(HALF_UP, TILE, [(4, HALF_UP - 6, 3, 7)], seed=59), (HALF_UP, TILE))
+PIECES["stop_east"] = (paint(TILE, HALF_ACROSS, [(24, 29, 4, HALF_ACROSS - 4)], seed=60), (TILE, HALF_ACROSS))
+PIECES["stop_west"] = (paint(TILE, HALF_ACROSS, [(3, 8, 4, HALF_ACROSS - 4)], seed=61), (TILE, HALF_ACROSS))
 PIECES["lid"] = (lid(), (TILE, TILE))
 PIECES["valve"] = (valve, (TILE, TILE))
 PIECES["plate"] = (plate, (TILE, TILE))
