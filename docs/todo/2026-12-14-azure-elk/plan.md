@@ -130,6 +130,21 @@ The man who shouts (reach 210) on blocks of 10 at a share of 0.8:
 
 ## 4. The numbers
 
+**The figures come from `docs/COSTS.md`, and T3 takes every peak from it and from nowhere else.**
+The table's "today" figures for the curfew's announcement and the protest are not the cost table's:
+that table gives the curfew's announcement 54.6 near and 23.3 far (the plan's copy said 73.0 and
+33.5) and the protest 26.0 and 13.7 (the copy said 22.9 and 11.4), the far figure being the
+column of the middle of the far sidewalk. The cause is that the copy left out that those two rows
+change in loudness as they last (`FieldSpec.swelling_by()`): the curfew's announcement fades to a fifth of
+itself over its 26 s, the protest grows to 1.9 times itself over its 150 s (the pigeon flock,
+which no street row below covers, fades to 0.4). The cost table measures a pass that begins as
+the row's telegraph ends (`M174Pass._pass_net()`: the telegraph, 0.05 s and a phase of the pulse), so
+its figure is the row **at the start of its life**: the curfew at its loudest, the protest at its
+quietest. **For a row that changes in loudness T3 says in its description at what age its peak is
+set**, and sets it at the start, the age the table measures. The factors and the figures of the
+two rows in the table below rest on the copy, so none of them is T3's input: it measures both rows
+again against the cost table's figures and keeps the factor only where the measurement agrees.
+
 **A street row's peak is set so that its near pass, averaged evenly over a whole period on a
 street across and on one up, is today's.** A row the catalogue
 never stands in a box (the café tables, the market stall, the ice cream truck, the food cart, the
@@ -138,16 +153,23 @@ box; the street musician on a block's own ground.
 
 | Row (today: near, far) | Factor | Near: in a block, in a box, by where it stands | Far, by where it stands | Through its middle |
 |---|---|---|---|---|
-| the curfew's announcement (73.0, 33.5) | 0.882 | 75.2, 69.5, 71.2 | 31.9 | a wall already |
+| the curfew's announcement (54.6, 23.3; the plan's copy said 73.0, 33.5) | 0.882 on the copy | 75.2, 69.5, 71.2 on the copy | 31.9 on the copy | a wall already |
 | the loudspeaker on its mast (14.5, 1.3) | 0.891 | 15.4, 13.2, 13.9 | 0.8 | 40.8 |
 | the man who shouts (10.9, 0.9) | 0.889 | 11.6, 9.7, 10.6 | 0.7 | 40.7 |
 | the man walking his dog (15.3, 0) | 0.882 | 16.4, 13.6, 15.3 | 0 | **46.8** |
-| the protest (22.9, 11.4) | 0.88 by hand | 21.4, 21.3, 21.3 | 9.8 | **46.6** |
+| the protest (26.0, 13.7; the plan's copy said 22.9, 11.4) | 0.88 by hand on the copy | 21.4, 21.3, 21.3 on the copy | 9.8 on the copy | **46.6** at its start |
 
 - **By where it stands** (the third figure) a loudspeaker or the curfew costs at most 4% under
   today's: most masts stand in a box (164 of 240 on blocks of 8, 87 of 144 on blocks of 10).
 - **The protest** set at its box is 49.0 through its middle, over the wall line, so it is set by
-  hand at 0.88, as the signed plan sets it first.
+  hand at 0.88, as the signed plan sets it first. **That line is read at the protest's start**:
+  `EventDef.walk_through_cost()` integrates the field at its start, before the swell, and the
+  protest ends 1.9 times as loud, so through its middle it is far over the line by the time it
+  has grown. The
+  line the protest is set by is where one hears it through a wall: T3 asks it knowing that the
+  row grows, says in its description what a pass costs at the start and at the end of the
+  150 s, and pins the role (a row friction at its start that is a wall at its end) by name in
+  `tests/test_events_catalogue.gd`, so that a later peak is not set by the start alone.
 - **The man walking his dog keeps 0.882**, 1.2 under the wall line. His cost reaches 48.0
   at a factor of 0.899. 46.8 is read on the dearest line there is, one lying whole inside a
   block; on a period's mean line he costs 42.8, where he costs 42.7 today. **T3 pins his
@@ -205,7 +227,17 @@ map's one method in the model.
   10 at 0.8), `tests/test_street_lattice.gd`, `tests/test_shapes.gd`, and every other suite that
   calls `StreetLattice.new()` (`test_generator.gd`, `test_her_way.gd`, `test_open_street.gd`,
   `test_reachability_grid.gd`; the lanes' branch and #2385 add more); `docs/EVENTS.md` ("The emission
-  model"), `docs/ARCHITECTURE.md` (the lattice's numbers).
+  model"), `docs/ARCHITECTURE.md` (the lattice's numbers); `tools/cost_table.gd` and
+  `tests/test_events_costs.gd` (below).
+- **The far column follows the street.** The sentence that `tools/cost_table.gd` prints under the
+  table, that a change to how far a noise reaches "shows in this column alone", is not true: the
+  offset is the lattice's own (`M174Pass.far_sidewalk_offset()`), so the column moves when a
+  street's width does, and a change to a noise's reach moves the near columns as well. N2 says
+  so in the sentence (the column is what a pass from the far sidewalk costs; a noise's change
+  shows in it beside the others, and a street's width in it alone), and a test in
+  `tests/test_events_costs.gd` holds that the far offset follows a street's width: two lattices
+  whose streets differ in width give offsets that differ as the distance between the two
+  sidewalks' middles does.
 - Waits for N1; the
   branch `feature-golden-pelican-lanes-and-turns` (`tuning.gd`, `street_lattice.gd`,
   `ground_shape.gd`, `world_map.gd`, `layer_map.py`, `test_street_lattice.gd`). It meets #2405
@@ -320,8 +352,9 @@ map's one method in the model.
 **G**, as signed. It does not touch the share.
 
 **T3, noise on the bigger city.** Balance.
-- The share 0.8, the fall 5.4, the peaks of section 4 measured row by row, the sixteen
-  telegraphs, the dog walker's role pinned.
+- The share 0.8, the fall 5.4, the peaks of section 4 taken from `docs/COSTS.md` and measured row by
+  row (a row that fades or swells, the curfew's announcement and the protest, at the age its
+  description names), the sixteen telegraphs, the dog walker's role pinned.
 - Files: `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`,
   `tests/test_events_catalogue.gd`, `docs/COSTS.md`, `docs/EVENTS.md`, `docs/MECHANICS.md`.
 - Waits for N0 to N7, the signed plan's order (after K, T2 and T4).
