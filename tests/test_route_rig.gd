@@ -857,7 +857,7 @@ func _test_task_target_resolves_for_the_neighbor_task_on_day_10(t: TestRunner) -
 	_free_fixture(fixture)
 
 ## The day 13 "no path to 'task'" regression: a contact standing on a solid row's own ground
-## (`roadblock`'s `obstructs_within()`, from `GroundShape.band(EventCatalogue.roadblock_reach())`) is
+## (`roadblock`'s `obstructs_within()`, a band of half its street less a sidewalk's) is
 ## exactly the ground every plan refuses, so the planner must never hand the rig a target sitting
 ## inside one. Day 10's neighbor stands on open ground, which is handed back unchanged; with its tile recorded obstructed
 ## (`CityMap.obstructed_tiles`, written here as `EventManager` records a body — `tests/probes/m110_bodies.gd`

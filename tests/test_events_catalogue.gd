@@ -43,6 +43,7 @@ func run(t: TestRunner) -> void:
 	_test_a_roadblock_covers_its_own_sidewalk_and_the_road(t)
 	_test_a_closing_roadblock_covers_all_of_its_street(t)
 	_test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t)
+	_test_nothing_that_spans_a_street_reaches_past_its_frontages(t)
 	_test_stationary_vehicles_have_a_side_and_an_end_picture(t)
 	_test_a_wide_scene_faces_its_street(t)
 	_test_a_crash_is_two_cars_solid_inside_the_street_it_closes(t)
@@ -715,6 +716,8 @@ func _test_a_roadblock_covers_its_own_sidewalk_and_the_road(t: TestRunner) -> vo
 						% [placed.dot(across), "a north-south" if across_x else "an east-west", section.width()]
 				t.check(_solid_across(shape, stands, axis, placed, across, own_edge + toward_far * 0.5),
 						"%s covers its own sidewalk to the frontage" % name)
+				t.check(not _solid_across(shape, stands, axis, placed, across, own_edge - toward_far * 0.5),
+						"%s stands nothing past its own frontage, over the buildings" % name)
 				var open_run := 0.0
 				var widest_open := 0.0
 				var at_own := own_edge + toward_far * 0.5
@@ -777,6 +780,9 @@ func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:
 						open += 1
 					at_across += 1.0
 				t.check(open == 0, "%s leaves %d px of its street open" % [name, open])
+				t.check(not _solid_across(shape, stands, axis, placed, across, -0.5)
+						and not _solid_across(shape, stands, axis, placed, across, street + 0.5),
+						"%s stands nothing past either frontage" % name)
 
 ## **What spans a street is as long as the street it stands on is wide**: on a lattice whose streets are
 ## seven tiles wide up the screen and six across it, a plan of the roadblock, the closing roadblock or the
@@ -815,6 +821,43 @@ func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is
 						+ Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE))
 				t.check(is_equal_approx(junction.obstructs_within(), row.obstructs_within()),
 						"%s: a plan in a junction box keeps the row as it is" % id)
+
+## **Nothing that spans a street reaches past its frontages**, whatever the street: every row of the
+## catalogue that takes its length from its street (`BodySpec.spans_a_street()`), as a plan of it
+## stands on a road lane of each street of each lattice (`SpanningStreets`, the widest one a lattice of
+## nine tiles up the screen and eight across it) and where its kind stands it (the kerb's, the
+## middle's, the street's middle for the rest), covers no more than the street's width from the frontage on one side to
+## the one on the other. A reach written for the widest street and left on a narrower one would read
+## over the buildings, which is what the loop over every spanning row hears first.
+func _test_nothing_that_spans_a_street_reaches_past_its_frontages(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := CityMap.new(lattice)
+		var off_the_corridor := lattice.widest_street() + 3
+		var spanning := 0
+		for across_x: bool in [true, false]:
+			var section := lattice.streets(across_x)
+			for lane: int in [section.road_start(), section.road_end() - 1]:
+				var tile := Vector2i(lane, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, lane)
+				var placed := map.tile_to_world(tile)
+				var across := Vector2.RIGHT if across_x else Vector2.DOWN
+				for def in CatalogueRows.of(rows):
+					if not def.body().spans_a_street():
+						continue
+					spanning += 1
+					var where := placed
+					if not def.stands_at_its_kerb() and not def.stands_mid_street():
+						where += across * (section.width_px() * 0.5 - placed.dot(across))
+					var plan := EventPlan.new(def, where)
+					var stands := BodyStance.of(map, plan.row(), where, Vector2.RIGHT).center()
+					var reach := plan.obstructs_within()
+					var low := stands.dot(across) - reach
+					var high := stands.dot(across) + reach
+					t.check(low >= -0.5 and high <= section.width_px() + 0.5,
+							"'%s' on a street of %d tiles (lane %d) covers %.0f to %.0f of its %.0fpx"
+							% [def.id(), section.width(), lane, low, high, section.width_px()])
+		t.check(spanning >= 12, "the rule covered the rows that span a street (%d)" % spanning)
 
 ## Whether `shape`, standing at `stands` with its spine along `axis`, is solid at the point on the
 ## line across the street through `placed` that lies `at_across` along `across`.

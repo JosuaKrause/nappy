@@ -5,10 +5,10 @@ extends RefCounted
 ## lays its own, and what a body across it covers. A helper, not a suite: the runner loads only `test_*.gd`.
 
 ## The lattices a body that spans its street is checked on: the game's, whose two directions are alike,
-## and one whose two differ, so a body that takes the other direction's width is right on the first and
-## wrong on the second.
+## one whose two differ, so a body that takes the other direction's width is right on the first and
+## wrong on the second, and one wider than seven tiles, so a length that holds for 224px only is heard.
 static func lattices() -> Array[StreetLattice]:
-	return [Lattices.game(), Lattices.seven_up_six_across(8, 2)]
+	return [Lattices.game(), Lattices.seven_up_six_across(8, 2), Lattices.nine_up_eight_across(8, 2)]
 
 ## A map of `lattice` three junction boxes across each way, its streets laid and nothing else on it.
 static func map_of(lattice: StreetLattice) -> CityMap:

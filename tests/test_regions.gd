@@ -669,7 +669,7 @@ func _test_alley_wall_bodies_post_one_guard_each(t: TestRunner) -> void:
 ## A crossing alley's own wall bodies draw and collide no wider than the alley's own paving — the
 ## defect `docs/playtests/PLAYTEST-57.md`, "Roofs" reported: a barrier band drawn over the roof
 ## edges of the lots either side of an alley mouth, because the wall's body kept the catalogue
-## `roadblock` row's own reach (`GroundShape.band(EventCatalogue.roadblock_reach())`, 128px across)
+## `roadblock` row's own reach (a band of half its street less a sidewalk's, 128px across on a street of 192px)
 ## rather than the alley's own 64px width (`Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE`).
 ## `RegionPlanner._alley_mouth_wall_body()` trims it to a point that draws and collides at exactly
 ## the alley's own width, so this checks the drawn extent (`2 * obstructs_within()`, what
@@ -1243,12 +1243,15 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 	t.check(checked > 0, "at least one street door's gate was measured (%d)" % checked)
 
 ## **The wall and a door stand one body on each sidewalk and one on the road, on a street of any width**,
-## whichever way it runs, on a street of six tiles and of seven (`SpanningStreets`): the bodies are
-## placed by the street's bands and not counted by a body's radius, which lays four on 224px and puts a
-## hut on the road. The road's wall body posts no guard, the sidewalks' keep theirs, a hut stands on a
-## sidewalk and the gate on the road, the boom reaches half the road either way, and the bodies leave no
-## strip of 28px across the street that nothing covers. The ground is a hand-laid map of each lattice,
-## since the case is the street's width and no seed lays a street seven tiles wide.
+## whichever way it runs, on the streets of `SpanningStreets`' lattices (six, seven, eight and nine tiles):
+## the bodies are placed by the street's bands and not counted by a body's radius, which lays four on 224px
+## and puts a hut on the road. The road's wall body posts no guard, the sidewalks' keep theirs, a hut stands
+## on a sidewalk and the gate on the road, the boom reaches half the road either way, and a door leaves no
+## strip of 28px across the street that nothing covers. The wall's bodies are a tile in reach each, so on a
+## street whose bands are wider than that it leaves the hole between them their own length leaves and
+## none besides: 16px on a street of seven tiles, which she cannot pass, and 32 and 48px on eight and nine,
+## which she can, the length and the picture being step G's. The ground is a hand-laid map of each lattice,
+## since the case is the street's width and no seed lays a street of every width.
 func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t: TestRunner) -> void:
 	for lattice in SpanningStreets.lattices():
 		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
@@ -1280,7 +1283,16 @@ func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t:
 			t.check(is_equal_approx(door[StreetSpread.ROAD].obstructs_within(), section.road_px() * 0.5),
 					"%s: the boom reaches half the road either way (%.0f of %.0f)"
 					% [name, door[StreetSpread.ROAD].obstructs_within(), section.road_px()])
+			# The wall's three bodies are one tile in reach each wherever they stand, so a street whose bands
+			# are wider than that leaves a hole between its bodies: what the bodies' own length leaves is
+			# all that may be open (the picture and the length are step G's of golden-pelican's plan).
+			var own_length := wall[0].obstructs_within()
+			var left_by_the_length := maxf(0.0, (section.middle() - section.sidewalk_middle(0))
+					* Tuning.TILE_SIZE - 2.0 * own_length)
 			for bodies: Array[EventPlan] in [wall, door]:
 				var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, bodies))
-				t.check(gap < 28.0, "%s: %s leaves no strip of 28px across it (%.0f)"
-						% [name, "the wall" if bodies == wall else "the door", gap])
+				var is_the_wall := bodies == wall
+				t.check(gap < 28.0 or (is_the_wall and is_equal_approx(gap, left_by_the_length)),
+						"%s: %s leaves no strip of 28px across it but what the wall's bodies' own length "
+						% [name, "the wall" if is_the_wall else "the door"]
+						+ "leaves (%.0f of %.0f)" % [gap, left_by_the_length])

@@ -394,11 +394,11 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 | D | **Lanes and turns of any width.** Lane records, the cars' record of standing bodies (held by the three bodies of `docs/evidence/golden-pelican-plans-2026-12-15/probes-opus/lane_rules_d1.py` stood on the fixture), inner and outer sidewalk lanes, the turn in the unshortened ground with its least radius the lattice's (16 until G) | the turns at junctions only: each is the screen's image of a circle on the ground, an arc a little flatter up the screen than today's, from the same lane to the same lane | everything | parked-along (`CrowdLanes.way_beside()` names a lane by its place in `StreetSection.road_lanes()`) |
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | F | **The horn is timed from the nose, by road width.** The horn, its watch, the event cars; the fairness relations (horn, watch, side green, the amber's front half) | a horn that starts 26 px of the car's travel earlier | everything | #2267's police car (merged) takes the same horn |
-| G | **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224, recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
+| G | **Streets running up are seven tiles.** `ROAD_TILES_UP` 3; the line tile, crossings, bridge and tunnel, pictures at 224 (the boom's arm, one scene of 90 px on a road of 96, the wide seal scenes' and the wall's: its bodies reach a tile each, so on a street of 7 tiles two holes of 16 px lie either side of its middle body, and from 8 tiles wide they are 32 px and more, which she passes), recipes converted, save 4, `docs/CITY.md` and the skills' numbers; placements and the junction boxes measured | roads one and a half times as wide on every street running up, the main road among them; a larger map; a 2.2 s horn there | every vehicle: for this one pull request small cars drive on wide roads | everything with a scene recipe or a pinned tile |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
 | I | **A parked vehicle is its footprint.** The rectangle, the curb-or-middle rule, the field kept, the dawn reading it, the role, the corner measured again on the new lattice, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**; each parked vehicle at 1.9 | vans a person fits into, and no sidewalk that looks open and is shut | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van's branch, each installed at 1.9 here or after |
 | J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
-| K | **The crash and the wrecks at real size**, on both street widths | the whole game at one size | nothing | crash #2342, judged after it |
+| K | **The crash and the wrecks at real size**, on both street widths; the crash's two cars cover two of the road's three tiles (`test_crowd_bodies`) | the whole game at one size | nothing | crash #2342, judged after it |
 
 After K: the noise pass (the player's), the camera (the entry leafy-moose, the camera moves
 smartly), and velvet-magpie's comparison for what is not a vehicle.
@@ -568,9 +568,9 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 | `test_seals` | the one-tree street's tree is at a written tile | G |
 | `test_turns` | from a street running across, the turn over the far lane comes out as a turn round: the car drives back the way it came | D |
 | `test_way_on` | box edges written for a street of six (G); a car swerves round a body by one tile, which is the middle tile of three and not the other lane, and a closure over the two lanes leaves that tile open (D) | D, G |
-| `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | E |
+| `test_crowd_bodies` | the crash's two cars cover two of the road's three tiles | K |
 | `test_regions` | the bodies across a street come out at four on 224 px, where the wall and the door count three, so the road's and the sidewalks' are mixed up | E |
-| `test_checkpoints` | the boom's arm is 90 px and the road 96; the huts stand off the sidewalks | E |
+| `test_checkpoints` | the boom's arm is 90 px and the road 96; six cases lay a door by hand at the tiles and the hut offsets of a street of six | G |
 | `test_events_catalogue` | one roadblock reach, from the widest street, also on the street of six: it leaves 48 of the far sidewalk's 64 px, and its picture is wider than its tile clears | E |
 | `test_police_car` | the patrol's horn warns 1.6 s before it reaches her and the wider road takes 2.1 s to walk off | F |
 | `test_crowd_streets` | the amber clears 260 px of a 276 px junction | F |
@@ -594,8 +594,8 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 - `WayOn._swerves_on()`: the other lane is one tile beside (D).
 - `CarTurn`, the turn over the far lane from a street running across: the arc ends as a turn round (D).
 - `RegionPlanner.door_positions()` and the wall: bodies 64 px apart across the street, counted as three (E).
-- The boom's arm, 90 px (E), and the roadblock's one reach for both streets, `EventCatalogue.roadblock_reach()` (E).
-- The 96 px bodies of the seals and the crash, half a street of six (E).
+- The boom's arm, one picture of 90 px, on a road of 96 (G), and the roadblock's one reach for both streets (E).
+- The 96 px bodies of the seals, half a street of six (E), and the crash's, whose two cars stand where they are drawn (K).
 - The horn, `Tuning.CAR_HORN_TIME` (1.6 s) and `Crowd.CAR_HORN_SIGHT` (296 px), each one number for roads of every width, and the amber, `Tuning.SIGNAL_AMBER_SECONDS` (2 s) (F).
 
 **Not run on the wider street**: 101 more suites that make or lay a city, when the time was up, among them the finales, the full runs, `test_balance`, `test_meters`, `test_interior`, `test_closure_planner`, `test_street_network`, `test_route_building`, `test_routes_closures_a` to `_c` and `test_resistance_arrow`. The 138 that name no city, lattice or street were left out on purpose.

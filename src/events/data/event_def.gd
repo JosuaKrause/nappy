@@ -1951,7 +1951,8 @@ func stands_on_its_band_middle() -> bool:
 ## than on the lane (`StreetLattice.curb_beside()`): a stationary solid body that spans the street
 ## (`spans_the_street()`) and that `_pavement_side` does not pin, the roadblock. From the kerb
 ## its band reaches across its own sidewalk and the road and stops at the far kerb, so the far
-## sidewalk stays whole. A region wall's bodies are pinned (`SealPlanner.sealed_variant()`) and
+## sidewalk stays whole (on a road wider than a sidewalk it stands half its run in from its own
+## frontage, so that the band starts at the frontage and ends at the far kerb). A region wall's bodies are pinned (`SealPlanner.sealed_variant()`) and
 ## stand where they are put. Read by `BodyStance.stands_without_a_map()`, the one place that
 ## moves a body there.
 func stands_at_its_kerb() -> bool:

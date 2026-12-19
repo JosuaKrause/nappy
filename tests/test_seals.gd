@@ -1039,14 +1039,17 @@ func _test_hard_seals_cover_the_street_edge_to_edge(t: TestRunner) -> void:
 					"hard seal %s's bodies %d and %d touch with no gap" % [candidate.id, i, i + 1])
 	t.check(checked >= 5, "and every hard candidate was checked, M64's four included (%d)" % checked)
 
-## **What shuts a street leaves no strip of 28px across it, on a street of any width**: every hard seal's
-## bodies and a closure's barrier, on a street of six tiles and of seven, running either way
-## (`SpanningStreets`). A hard seal's bodies are spread by their own reach over the street's width, so
-## the whole-scene rows (the fallen tree, 96px a side, half of 192) stand one body on 224px too and leave
-## 16px each side of it, which she cannot pass; the closure's barrier is as wide as its mouth, the
-## street's own width. Hand-laid ground, since the case is the street's width and no seed lays a street
-## seven tiles wide.
+## **What shuts a street leaves no strip of 28px across it, on a street of any width, and a whole scene
+## stands once**: every hard seal as the day's pass sites it (`SealPlanner.seal_street()`) and a closure's
+## barrier, on a street of each width of `SpanningStreets`' lattices running either way. The fallen tree,
+## the burst main, the works fence, the collapsed frontage and the crash are one picture across the whole
+## street (`BodySpec.Span.WHOLE_STREET`), so each stands exactly one body whatever the street's width,
+## where a reach written for the widest street and spread over a narrower would stand two scenes beside
+## each other; the others are spread by their own reach. Hand-laid ground, since the case is the street's
+## width and no seed lays a street of every width.
 func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: TestRunner) -> void:
+	var whole_scenes: Array[String] = ["fallen_tree", "car_accident", "burst_water_main", "works_fence",
+			"collapsed_frontage"]
 	for lattice in SpanningStreets.lattices():
 		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
 		var map := SpanningStreets.map_of(lattice)
@@ -1059,13 +1062,17 @@ func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: T
 			for candidate in SealPlanner.candidates():
 				if candidate.strength != SealPlanner.Strength.HARD:
 					continue
-				var def := rows.by_id(candidate.def_ids[0])
-				var reaches: Array[Vector2] = []
-				for at in _hard_positions(map, segment, def):
-					reaches.append(Vector2(SpanningStreets.across(map, segment, at), def.obstructs_within()))
-				var gap := SpanningStreets.widest_gap(segment, reaches)
-				t.check(gap < 28.0, "%s: the hard seal %s leaves no strip of 28px across it (%.0f)"
-						% [name, candidate.id, gap])
+				var seal := SealPlanner.seal_street(rows, map, segment, candidate, RouteSource.new(),
+						{}, [] as Array[Vector2i], false)
+				var bodies := seal.bodies()
+				var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, bodies))
+				t.check(not bodies.is_empty() and gap < 28.0,
+						"%s: the hard seal %s leaves no strip of 28px across it (%.0f of %d bodies)"
+						% [name, candidate.id, gap, bodies.size()])
+				if whole_scenes.has(candidate.def_ids[0]):
+					t.check(bodies.size() == 1,
+							"%s: %s is one scene across the street and stands one body (%d)"
+							% [name, candidate.def_ids[0], bodies.size()])
 				checked += 1
 			t.check(checked >= 5, "%s: every hard seal was checked (%d)" % [name, checked])
 			var barrier := RoadClosure.new(RoadClosure.Kind.ROADWORKS, segment)
@@ -1076,11 +1083,11 @@ func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: T
 					"%s: a closure's barrier is as wide as its mouth, the street (%.0f of %.0f)"
 					% [name, barrier.barrier_width(), section.width_px()])
 
-## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` are
-## authored at
-## `obstructs_within()` 96 — exactly half the 192px street — so `StreetSpread.by_reach()` places exactly one
-## body spanning it edge to edge, rather than repeating the scene several times across the street.
-## See each row's own class doc in `event_catalogue.gd`.
+## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` reach
+## half the street (`BodySpec.Span.WHOLE_STREET`: 96px of the game's 192px street), so
+## `StreetSpread.by_reach()` places exactly one body spanning it edge to edge, rather than repeating the
+## scene several times across the street. See each row's own class doc in `event_catalogue.gd`; the
+## street of any width is `_test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width()`.
 func _test_whole_scene_hard_seals_place_a_single_body(t: TestRunner) -> void:
 	var map := _maps[0]
 	var segment := _first_real_segment(map)

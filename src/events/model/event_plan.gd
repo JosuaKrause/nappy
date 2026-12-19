@@ -7,6 +7,9 @@ extends RefCounted
 ## is the question everything that reasons about geometry has to ask first.
 
 var _def: EventDef
+## The row the plan was made with, as its maker handed it: what `_def` is fitted from when the plan's
+## place moves (`_fit_to_its_street()`).
+var _declared: EventDef
 var _position: Vector2
 var _path := PackedVector2Array()
 ## Which way it is drawn facing, for a stationary event whose siting decided that. A mobile
@@ -66,6 +69,7 @@ var _lethal_and_standing := false
 
 func _init(definition: EventDef, at: Vector2,
 		route := PackedVector2Array()) -> void:
+	_declared = definition
 	_def = definition.on_the_street_at(at) if definition else null
 	_position = at
 	_path = route
@@ -280,9 +284,11 @@ func came_at(at: Vector2) -> void:
 
 ## **Takes the row as it is for the street the plan stands on** (`EventDef.on_the_street_at()`): a
 ## body that spans its street is as long as that street is wide, whichever street its place moved to.
+## Fitted from the row the plan was made with and never from the copy it holds, so a plan moved back to
+## the street the row is for holds the row itself, and each width has its one copy in the row's cache.
 func _fit_to_its_street() -> void:
-	if _def:
-		_def = _def.on_the_street_at(_position)
+	if _declared:
+		_def = _declared.on_the_street_at(_position)
 
 ## Turns the plan to face `direction`: a crew faces the wall it pastes, the plan builder backs a
 ## lorry in and heads a parked van along its street, the region planner sets a door body's axis.

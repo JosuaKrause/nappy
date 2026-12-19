@@ -2205,9 +2205,11 @@ func _curfew_announce() -> EventDef:
 ## **Its band covers its own sidewalk and the road, and leaves the far sidewalk whole** ("okay let's
 ## use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road", inbox
 ## #1465 in spry-plover). It is placed on a carriageway lane and its body stands on the kerb beside
-## that lane (`EventDef.stands_at_its_kerb()`, `StreetLattice.curb_beside()`), from where its band
-## reaches half the street less a sidewalk's (64px of a 192px street) either way across it: to the frontage on its own side
-## and to the far kerb. So a roadblock on one of her routes' streets leaves her the far sidewalk to
+## that lane (`EventDef.stands_at_its_kerb()`, `StreetLattice.curb_beside()`), moved toward the road by
+## half of what the road is wider than a sidewalk (nothing on the game's streets, 16px on a road of
+## 96px: `BodyStance.stands_without_a_map()`), from where its band reaches half the street less a
+## sidewalk's (64px of a 192px street) either way across it: to the frontage on its own side and to
+## the far kerb, and no further. So a roadblock on one of her routes' streets leaves her the far sidewalk to
 ## pass on (`OneSidewalkOpenRule`), baiting the guard away if he hunts.
 ##
 ## **Radii measured from the body's spine.** The field is a capsule about the band, so
@@ -2944,14 +2946,16 @@ func _firefight() -> EventDef:
 # geometry (inner 40, outer 120, telegraph 0.9) rather than inventing one nothing reads.
 
 ## A hard seal: a tree down kerb to kerb, root plate at one end and crown at the other.
-## `obstructs_within()` 96 is exactly half the 192px street, so `SealPlanner._hard_positions` places a
-## single copy spanning it edge to edge, and `fallen_tree.svg` is authored wider than that so
-## `SpreadLook._draw_spread` draws that one copy rather than repeating a tree across the street.
+## `obstructs_within()` is half its street (`BodySpec.Span.WHOLE_STREET`: 96 of a street of 192px), so
+## `SealPlanner._hard_positions` places a single copy spanning it edge to edge on a street of any width,
+## and `fallen_tree.svg` is authored wider than that so `SpreadLook._draw_spread` draws that one copy
+## rather than repeating a tree across the street.
 func _fallen_tree() -> EventDef:
 	var row := _draft("fallen_tree")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.FALLEN_TREE))
-	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
+			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -2966,7 +2970,8 @@ func _fallen_tree() -> EventDef:
 ## parts below hold for both.
 ##
 ## **The one seal that is solid only in parts, and the one that emits** (PLAYTEST-63). Its shape is
-## the whole-street band: what the picture is fitted to, what the field is stated over, and the disc
+## the whole-street band (`BodySpec.Span.WHOLE_STREET`, so one scene on a street of any width, its two
+## cars stay where they were drawn until the crash is made of cars of its own, step K of the plan): what the picture is fitted to, what the field is stated over, and the disc
 ## every planner clears the street by. `BodySpec.in_pieces()` puts a body under each car and leaves the debris
 ## and the two sidewalks open. The price of walking through one of those gaps is the field, not a
 ## wall: see `CAR_ACCIDENT_INTENSITY`, which overturns *a closure is silent* for this row alone
@@ -2982,11 +2987,11 @@ func _car_accident() -> EventDef:
 	var row := _draft("car_accident")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.CAR_ACCIDENT))
-	row.body(BodySpec.solid(GroundShape.band(96.0))
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.in_pieces(_car_accident_parts())
 			.walked_round()
 			.parked()
-			.as_a_spread())
+			.as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	var gaps := FieldSpec.of(CAR_ACCIDENT_INTENSITY, GroundShape.BAND_RADIUS, 96.0)
 	row.field(gaps)
 	row.warning(WarningSpec.lasting(0.9))
@@ -3066,7 +3071,8 @@ func _burst_water_main() -> EventDef:
 	# The crater is sunk into the road, not standing above it, so the body and the barriers keep
 	# their ordinary geometry and only the shadow patch is refused (its look casts none).
 	row.look(LookSpec.of(EventDef.Look.BURST_MAIN).casting_no_shadow())
-	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
+			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -3087,7 +3093,8 @@ func _works_fence() -> EventDef:
 	# Mesh panels on feet cast thin lines, not a slab, so no body shadow patch goes under the
 	# picture, as under the burst main.
 	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE).casting_no_shadow())
-	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
+			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -3146,7 +3153,8 @@ func _collapsed_frontage() -> EventDef:
 	var row := _draft("collapsed_frontage")
 	row.scripted_on(0, 2)
 	row.look(LookSpec.of(EventDef.Look.COLLAPSED_FRONTAGE))
-	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
+			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
