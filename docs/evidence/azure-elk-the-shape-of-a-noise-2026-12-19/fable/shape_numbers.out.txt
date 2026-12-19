@@ -1,0 +1,196 @@
+42 rows of the catalogue make a noise (a peak above zero); stretch 1.2 along, fall 5.4 (6 today)
+
+1. Both passes, today and with the shape on a street across (along x1.2, across x1), the peak set
+   so that the pass at 20 px costs today's. * = a row the plan of sandy-penguin scales; k = one it names as kept.
+   Left out: the 7 rows that chase her and the 2 of the building, which keep today's disc in this design.
+   ~ = a row that waits for her: the cost table has no pass for it, so this arithmetic is all there is; the flock of
+   pigeons is priced here as one disc, which reads it far too wide (EventDef.emission_at() sums its birds).
+   row                      outer  peak | 20 now far now | factor 20 new far new | thru now thru new | share of a period now, new
+  kcat_dash                   120  17.0 |   16.9     0.0 |  0.865   16.9     0.0 |     17.6     17.6 |  54%  53%
+  ~alley_mouse                 60  21.0 |   10.7     0.0 |  0.860   10.7     0.0 |     12.7     12.8 |  27%  26%
+  kdog_walker                 105  33.0 |   20.6     0.0 |  0.860   20.6     0.0 |     21.6     21.6 |  47%  46%
+   cafe_tables                 64  12.0 |    0.5     0.0 |  0.896    0.5     0.0 |      0.7      0.7 |  29%  28%
+  *homeless_yeller            210  20.0 |   14.5     1.2 |  0.877   14.5     0.7 |     14.7     14.7 |  94%  93%
+  *busker                     190  19.3 |   12.1    -1.5 |  0.878   12.1    -2.1 |     12.4     12.4 |  85%  84%
+  *fire_truck                 340  26.0 |   96.5    76.8 |  0.854   96.5    76.5 |     97.0     97.0 | 152% 150%
+   burnt_shell                 78   2.5 |   -6.8     0.0 |  1.048   -6.8     0.0 |     -6.9     -6.9 |  35%  34%
+  kloose_dog                  140  39.0 |   35.5    -3.3 |  0.856   35.5    -3.7 |     36.5     36.5 |  62%  62%
+  kschoolchildren             120  24.0 |   31.0     0.0 |  0.856   31.0     0.0 |     32.0     32.0 |  54%  53%
+  kstreet_chase               110  20.0 |   20.4     0.0 |  0.861   20.4     0.0 |     21.3     21.3 |  49%  49%
+   market_stall                64  14.0 |    1.9     0.0 |  0.887    1.9     0.0 |      2.2      2.2 |  29%  28%
+  *leaf_blower                190  19.3 |   22.7    -1.5 |  0.868   22.7    -2.3 |     23.8     23.8 |  85%  84%
+  ~pigeon_flock               168  42.0 |   86.7    18.1 |  0.847   86.7    17.4 |     88.3     88.3 |  75%  74%
+  kcyclist                     90  18.0 |   15.2     0.0 |  0.862   15.2     0.0 |     16.0     16.1 |  40%  40%
+  *ice_cream_van              240  13.0 |   -0.3    -6.3 |  0.901   -0.3    -6.8 |     -0.2     -0.2 | 107% 106%
+   food_cart                   38  10.0 |    0.7     0.0 |  0.891    0.7     0.0 |      1.7      1.8 |  17%  17%
+  *reversing_lorry            175  16.0 |    5.7    -5.1 |  0.887    5.7    -5.7 |      5.9      5.9 |  78%  77%
+   chatting_mother             70   4.5 |   -2.7     0.0 |  0.929   -2.7     0.0 |     -2.7     -2.7 |  31%  31%
+  *police_patrol              185  10.0 |    5.7    -4.8 |  0.887    5.7    -5.3 |      5.9      5.9 |  83%  82%
+  kposter_crew                110   5.0 |   -5.3     0.0 |  0.941   -5.3     0.0 |     -5.3     -5.3 |  49%  49%
+   poster_crew_square         110   5.0 |   -5.3     0.0 |  0.941   -5.3     0.0 |     -5.3     -5.3 |  49%  49%
+  *loudspeaker                210  20.0 |   14.5     1.2 |  0.877   14.5     0.7 |     14.7     14.7 |  94%  93%
+  *curfew_announce            210  30.0 |   72.9    33.3 |  0.851   72.9    32.8 |     73.7     73.7 |  94%  93%
+   checkpoint_hut              98   4.0 |   -4.6     0.0 |  0.939   -4.6     0.0 |     -4.7     -4.7 |  44%  43%
+   checkpoint_post             98   4.0 |   -4.6     0.0 |  0.939   -4.6     0.0 |     -4.7     -4.7 |  44%  43%
+  ~abduction                  250   9.5 |    5.4    -2.0 |  0.891    5.4    -2.4 |      5.5      5.5 | 112% 110%
+  *night_raid                 330  24.0 |   36.1    25.8 |  0.870   36.1    25.5 |     36.3     36.3 | 147% 146%
+  *military_convoy            300  22.0 |   68.3    50.3 |  0.858   68.3    50.0 |     68.6     68.6 | 134% 132%
+  *protest                    269  19.5 |   15.7     5.3 |  0.879   15.7     4.9 |     15.9     15.9 | 120% 119%
+  *firefight                  374  30.0 |   64.0    52.4 |  0.862   64.0    52.2 |     64.3     64.3 | 167% 165%
+   car_accident                96  50.0 |   62.7     0.0 |  0.844   62.7     0.0 |     65.7     65.8 |  43%  42%
+  kfinale_explosion           520  24.0 |  165.0   157.4 |  0.853  165.0   157.3 |    165.2    165.2 | 232% 229%
+   the peak factor: least 0.844, median 0.877, most 1.048
+
+2. The same rows where the reach is x1.2 both ways (a junction box, a park, a square), each at its factor of section 1.
+   row                      stands | 20 new far new | thru now thru new | the factor at which the pass at 20 px is today's here
+   cat_dash                 street |   17.1    -3.9 |     17.6     17.6 |  0.860
+   alley_mouse                open |   11.4     0.0 |     12.7     12.8 |  0.830
+   dog_walker               street |   20.9     0.0 |     21.6     21.6 |  0.852
+   cafe_tables              street |    0.5     0.0 |      0.7      0.7 |  0.890
+   homeless_yeller          street |   14.6     5.0 |     14.7     14.7 |  0.875
+   busker                     open |   12.2     2.2 |     12.4     12.4 |  0.876
+   fire_truck               placed |   96.7    83.3 |     97.0     97.0 |  0.854
+   burnt_shell              placed |   -6.8     0.0 |     -6.9     -6.9 |  1.057
+   loose_dog                street |   35.8     4.3 |     36.5     36.5 |  0.851
+   schoolchildren           street |   31.3    -2.1 |     32.0     32.0 |  0.850
+   street_chase             street |   20.7    -3.2 |     21.3     21.3 |  0.853
+   market_stall             street |    2.0     0.0 |      2.2      2.2 |  0.879
+   leaf_blower              street |   23.0     1.9 |     23.8     23.8 |  0.862
+   pigeon_flock             street |   87.2    36.7 |     88.3     88.3 |  0.843
+   cyclist                  street |   15.4     0.0 |     16.0     16.1 |  0.853
+   ice_cream_van            street |   -0.3    -4.7 |     -0.2     -0.2 |  0.900
+   food_cart                street |    1.1     0.0 |      1.7      1.8 |  0.828
+   reversing_lorry          street |    5.7    -2.5 |      5.9      5.9 |  0.885
+   chatting_mother          street |   -2.7     0.0 |     -2.7     -2.7 |  0.932
+   police_patrol            street |    5.7    -2.1 |      5.9      5.9 |  0.885
+   poster_crew              street |   -5.3    -3.6 |     -5.3     -5.3 |  0.939
+   poster_crew_square         open |   -5.3    -3.6 |     -5.3     -5.3 |  0.939
+   loudspeaker              placed |   14.6     5.0 |     14.7     14.7 |  0.875
+   curfew_announce          placed |   73.1    45.5 |     73.7     73.7 |  0.849
+   checkpoint_hut           placed |   -4.6     0.0 |     -4.7     -4.7 |  0.941
+   checkpoint_post          placed |   -4.6     0.0 |     -4.7     -4.7 |  0.941
+   abduction                street |    5.4     0.2 |      5.5      5.5 |  0.890
+   night_raid               street |   36.2    29.1 |     36.3     36.3 |  0.869
+   military_convoy          street |   68.4    56.3 |     68.6     68.6 |  0.857
+   protest                    open |   15.7     8.3 |     15.9     15.9 |  0.878
+   firefight                  open |   64.1    56.2 |     64.3     64.3 |  0.862
+   car_accident             placed |   63.6     0.0 |     65.7     65.8 |  0.834
+   finale_explosion         street |  165.1   159.8 |    165.2    165.2 |  0.853
+
+3. The far sidewalk: which rows are heard at its middle (128 px on a street across, 160 on one up at seven tiles)
+   today 22 of 42 are heard at 128 px and 20 stop short; with the shape, between two junctions, the same 22 and 20
+   on a street up at seven tiles 21 are heard at 160 px; no longer: loose_dog 140
+   every reach x1.2 (the plan's second option, and the shape inside a junction box): 8 more would be heard 128 px off: cat_dash 120->144, schoolchildren 120->144, street_chase 110->132, poster_crew 110->132, poster_crew_square 110->132, door_guard 120->144, van_guard_giving_chase 120->144, masked_pursuer 120->144
+
+4. The lines a reach is held against across the street (the level itself; the fall 5.4, each peak at its factor)
+   row                       loud now  loud new      x1.2  (the far lane 32, the way across 112)
+   cat_dash                     102.4     101.6     121.9  
+   dog_walker                    97.5      97.1     116.5  
+   schoolchildren               108.5     107.8     129.4  
+   street_chase                  96.3      95.6     114.7  
+   food_cart                     29.9      29.8      35.8  
+   door_guard                   103.1     105.0     126.0  
+   car_accident                  91.5      91.2     109.5  
+   van_guard_giving_chase       103.1     105.0     126.0  
+   masked_pursuer               103.1     105.0     126.0  
+   peaks at or under the fall today (never loud): burnt_shell 2.5, chatting_mother 4.5, poster_crew 5.0, poster_crew_square 5.0, checkpoint_hut 4.0, checkpoint_post 4.0
+   peaks at or under the new fall at their factor: burnt_shell 2.6, chatting_mother 4.2, poster_crew 4.7, poster_crew_square 4.7, checkpoint_hut 3.8, checkpoint_post 3.8
+
+5. The telegraph: the walk out of the field along its street (the band, or the whole reach of a row faster than she
+   walks, times the stretch ahead of a mover, twice where it ends the day), today and at x1.2
+   row                        warns    owes owes new  
+   cat_dash                    2.81    2.51     3.01  SHORT by 0.20 s
+   alley_mouse                 1.40    1.09     1.31  
+   dog_walker                  1.40    0.92     1.10  
+   cafe_tables                 1.60    0.28     0.34  
+   homeless_yeller             2.60    1.91     2.29  
+   busker                      1.70    1.58     1.90  SHORT by 0.20 s
+   fire_truck                  1.00    1.00     1.00  a flat minimum, no walk out
+   burnt_shell                 0.70    0.59     0.71  SHORT by 0.01 s
+   loose_dog                   1.00    2.07     2.48  met with its telegraph spent: held to no minimum
+   schoolchildren              1.00    1.72     2.06  met with its telegraph spent: held to no minimum
+   street_chase                1.00    1.71     2.05  met with its telegraph spent: held to no minimum
+   market_stall                1.70    0.28     0.34  
+   leaf_blower                 1.80    1.58     1.90  SHORT by 0.10 s
+   pigeon_flock                1.70    1.54     1.85  SHORT by 0.15 s
+   cyclist                     1.57    1.00     1.00  a flat minimum, no walk out
+   ice_cream_van               2.20    2.09     2.51  SHORT by 0.31 s
+   food_cart                   1.00    0.24     0.29  
+   reversing_lorry             3.00    2.80     3.56  SHORT by 0.56 s
+   charging_dog                4.50    1.50     1.50  a flat minimum, no walk out
+   chatting_mother             1.00    0.16     0.19  
+   police_patrol               1.97    1.80     2.16  SHORT by 0.19 s
+   poster_crew                 1.00    0.87     1.04  SHORT by 0.04 s
+   poster_crew_square          1.00    0.87     1.04  SHORT by 0.04 s
+   loudspeaker                 3.00    1.79     2.15  
+   curfew_announce             2.00    1.79     2.15  SHORT by 0.15 s
+   checkpoint_hut              1.00    0.15     0.18  
+   checkpoint_post             1.00    0.15     0.18  
+   door_guard                  0.00    0.00     0.00  a flat minimum, no walk out
+   abduction                   4.40    3.67     4.40  SHORT by 0.00 s
+   alley_robbery               1.80    1.50     1.50  a flat minimum, no walk out
+   night_raid                  3.00    2.83     3.40  SHORT by 0.40 s
+   military_convoy             4.43    4.29     5.15  SHORT by 0.72 s
+   protest                     2.60    2.50     3.00  SHORT by 0.40 s
+   firefight                   6.50    6.30     7.93  SHORT by 1.43 s
+   car_accident                0.90    0.78     0.94  SHORT by 0.04 s
+   robber_giving_chase         2.17    1.50     1.50  a flat minimum, no walk out
+   van_guard_giving_chase      2.15    1.50     1.50  a flat minimum, no walk out
+   policeman_giving_chase      2.17    1.50     1.50  a flat minimum, no walk out
+   guardsman_giving_chase      2.17    1.50     1.50  a flat minimum, no walk out
+   finale_explosion            1.00    1.00     1.00  a flat minimum, no walk out
+   masked_pursuer              1.70    1.00     1.00  a flat minimum, no walk out
+   basement_steam              1.20    0.72     0.86  
+   17 rows owe more than they warn for at x1.2 (what each warns for in brackets): cat_dash 3.01 (2.81), busker 1.90 (1.70), burnt_shell 0.71 (0.70), leaf_blower 1.90 (1.80), pigeon_flock 1.85 (1.70), ice_cream_van 2.51 (2.20), reversing_lorry 3.56 (3.00), police_patrol 2.16 (1.97), poster_crew 1.04 (1.00), poster_crew_square 1.04 (1.00), curfew_announce 2.15 (2.00), abduction 4.40 (4.40), night_raid 3.40 (3.00), military_convoy 5.15 (4.43), protest 3.00 (2.60), firefight 7.93 (6.50), car_accident 0.94 (0.90)
+
+5b. The cost through the middle as the row answers it (EventDef.walk_through_cost(): at the peak, no mean of the
+   beat), against the wall line of 48: today, at the factor of section 1, and the factor that keeps it
+   dog_walker                friction   42.7 ->   43.4 at 0.860; today's again at 0.850
+   homeless_yeller           friction   40.0 ->   41.3 at 0.877; today's again at 0.860
+   leaf_blower                   wall   52.9 ->   54.2 at 0.868; today's again at 0.855
+   pigeon_flock                  none   44.9 ->   44.2 at 0.847; today's again at 0.855
+   loudspeaker               friction   40.0 ->   41.3 at 0.877; today's again at 0.860
+   protest                   friction   46.4 ->   48.1 at 0.879  SIDE; today's again at 0.862
+   the protest at 0.88: through its middle 48.2, its pass at 20 px 15.8 (15.7 today)
+   the protest at 0.87: through its middle 47.2, its pass at 20 px 15.2 (15.7 today)
+   the protest at 0.86: through its middle 46.2, its pass at 20 px 14.5 (15.7 today)
+   running: a row is cheaper to run through where its mean on the line is over 29.6 at a fall of 6.0, 28.3 at 5.4
+   loose_dog                mean on its line 28.8 today, 24.6 at its factor 0.856
+   car_accident             mean on its line 37.5 today, 31.6 at its factor 0.844
+   schoolchildren           mean on its line 18.3 today, 15.6 at its factor 0.856
+   curfew_announce          mean on its line 22.1 today, 18.9 at its factor 0.851
+   fire_truck               mean on its line 19.1 today, 16.3 at its factor 0.854
+
+6. A row that comes at her is created outside its own field: its reach against the 180 px it is created at
+   loose_dog                reach   140 now,   168 along a street
+   schoolchildren           reach   120 now,   144 along a street
+   street_chase             reach   110 now,   132 along a street
+   cyclist                  reach    90 now,   108 along a street
+
+7. The widest reach ahead of a mover against the events' stream of 900 px (Tuning.EVENT_STREAM_RADIUS)
+   fire_truck: 548 px today, 658 px along a street
+   silent beyond ((level + 1) / (1 - 0.5), times 1.2): 750 px today and 900 px for the widest level of a row on a street (firefight 374); 1042 and 1250 for the escape's explosion (520)
+
+8. A thing in the last tiles before a junction box: how far across it is heard and is loud, at the fade (32 px)
+   dog_walker       80 px from the box: heard 105, loud 97; 48 px from the box: heard 105, loud 97; 16 px from the box: heard 116, loud 107; 0 px from the box: heard 126, loud 117
+   schoolchildren   80 px from the box: heard 120, loud 108; 48 px from the box: heard 120, loud 108; 16 px from the box: heard 132, loud 119; 0 px from the box: heard 144, loud 129
+   poster_crew      80 px from the box: heard 110, loud 0; 48 px from the box: heard 110, loud 0; 16 px from the box: heard 121, loud 0; 0 px from the box: heard 132, loud 0
+   cat_dash         80 px from the box: heard 120, loud 102; 48 px from the box: heard 120, loud 102; 16 px from the box: heard 132, loud 112; 0 px from the box: heard 144, loud 122
+   street_chase     80 px from the box: heard 110, loud 96; 48 px from the box: heard 110, loud 96; 16 px from the box: heard 121, loud 105; 0 px from the box: heard 132, loud 115
+
+9. What a thing in a junction box lands at today's edge across (the level / 1.2), as a share of its peak, and a second
+   homeless_yeller  38% of its peak, 4.2 a second at the mean of its beat (the fall is 5.4)
+   dog_walker       39% of its peak, 7.0 a second at the mean of its beat (the fall is 5.4)
+   schoolchildren   41% of its peak, 8.4 a second at the mean of its beat (the fall is 5.4)
+   military_convoy  40% of its peak, 7.5 a second at the mean of its beat (the fall is 5.4)
+   protest          35% of its peak, 3.8 a second at the mean of its beat (the fall is 5.4)
+
+10. A walk across the end of a thing's street: she walks the cross street, the thing stands on its own street
+    between two junctions, so many px up it from her line (walls left out, as in every pass here; with them she
+    hears it only in the street's mouth). Today | with the shape, the peak at its factor
+    homeless_yeller  80 px: 9.7 | 9.4; 120 px: 2.8 | 5.2; 160 px: -5.0 | -0.4; 208 px: -3.6 | -6.4; 240 px: 0.0 | -6.3
+    dog_walker       80 px: 2.1 | 6.1; 120 px: 0.0 | -2.7; 160 px: 0.0 | 0.0; 208 px: 0.0 | 0.0; 240 px: 0.0 | 0.0
+    leaf_blower      80 px: 7.1 | 7.0; 120 px: 0.0 | 2.6; 160 px: -6.7 | -2.8; 208 px: 0.0 | -6.6; 240 px: 0.0 | 0.0
+    curfew_announce  80 px: 58.8 | 53.0; 120 px: 38.2 | 41.0; 160 px: 12.9 | 24.5; 208 px: -3.5 | 3.5; 240 px: 0.0 | -4.7
+    schoolchildren   80 px: 11.0 | 14.6; 120 px: 0.0 | 0.4; 160 px: 0.0 | 0.0; 208 px: 0.0 | 0.0; 240 px: 0.0 | 0.0
+    loudspeaker      80 px: 9.7 | 9.4; 120 px: 2.8 | 5.2; 160 px: -5.0 | -0.4; 208 px: -3.6 | -6.4; 240 px: 0.0 | -6.3
