@@ -152,6 +152,9 @@ class AreaBars extends RefCounted:
 	## bars, worked out the first time a probe is grown (`_reach_home()`): where a probe may start
 	## and step.
 	var reach := PackedByteArray()
+	## Node id -> `_open_ways()` of the node for a step that is not the probe's first, made the first
+	## time it is asked and dropped with `reach`, which it is made of.
+	var steps_from := {}
 	var reach_is_known := false
 	## True for the witness (`for_the_run()`): nothing is barred.
 	var is_open := false
@@ -529,6 +532,7 @@ func _reach_home(bars: AreaBars) -> void:
 	if bars.reach_is_known:
 		return
 	bars.reach_is_known = true
+	bars.steps_from.clear()
 	bars.reach.resize(_grid.node_count())
 	bars.reach.fill(0)
 	var queue: Array[int] = []
@@ -633,11 +637,17 @@ func _open_ways(node: int, bars: AreaBars, from_start: bool) -> Array:
 	var ways := _ways(node)
 	if bars == null or bars.is_open:
 		return ways
+	if not from_start:
+		var made: Variant = bars.steps_from.get(node)
+		if made != null:
+			return made as Array
 	var found: Array = []
 	for edge: Array in ways:
 		var next: int = edge[0]
 		if bars.reach[next] == 1 and not _is_barred(bars, node, next, from_start):
 			found.append(edge)
+	if not from_start:
+		bars.steps_from[node] = found
 	return found
 
 ## **The tutorial park's branch is the tutorial route**, adopted before any other branch grows,
