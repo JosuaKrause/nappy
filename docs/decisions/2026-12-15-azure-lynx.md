@@ -6,7 +6,7 @@ The player asked whether the fronts of the bigger city were modelled or only pai
 
 **Left of M1**, built after the player's yes to the look: the table of the sizes (`CityKit`), the fronts as a family under `art/illustrated/`, and the half bay of blank wall that a front of odd width takes (the plan's section 3.3). The plan's line on M1 says so too. N, which puts the fronts into the game, waits on that and not on this alone.
 
-**Waits on the player:** the look of them, the review item of the same name. How the resistance's signs look on the new walls is asked there too.
+**The player's yes:** the graffiti and the posters on the new walls look good (inbox #2436 in bouncy-llama), and everything on the page of pictures goes into the game (inbox #2439 in bouncy-llama). The fire escape is modelled again after that, its landing at the window sill (inbox #2448).
 
 **Decided by the player on the pictures:**
 

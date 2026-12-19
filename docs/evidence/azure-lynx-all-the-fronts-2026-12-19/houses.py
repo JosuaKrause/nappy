@@ -911,7 +911,7 @@ class FireEscape:
 
     def brackets(self):
         scene, z = self.scene, self.z - 2.6
-        for x in (-44.6, 44.6):  # beside the stone over the windows below
+        for x in (-44.6, 44.6):  # their feet end just over the stone over the windows below
             scene.thing(3, 1)
             scene.tube([(x, -1.0, z - 19.0), (x, -self.OUT + 2.0, z)], 0.95, RAIL, 8)
             scene.box((x - 1.0, -1.4, z - 21.0), (x + 1.0, -0.4, z), RAIL_LIGHT, 0.2)

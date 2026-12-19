@@ -51,7 +51,7 @@ one tile). Sizes are width by height in pixels.
 | The neighbor's window, boarded up with a notice | one tile | 26 by 33 | `window_sealed` |
 | Fire escape with its flight, without a plant or with one | 48 wide, a floor high | 92 wide, over two bays, a floor high, its floor right under the window sills | `escape_a`, `escape_b` |
 | Its lowest landing, with no flight | 48 wide | the same 92, and west of it the ladder to the sidewalk, drawn up: 105 in all | `escape_landing_a`, `escape_landing_b` |
-| Its ladder from the top landing to the roof | none | 16 wide, from the top landing to 19 over the roof's ledge | `escape_roof` |
+| Its ladder from the top landing to the roof | none | 18 wide at its hooks, from the top landing to 19 over the roof's ledge | `escape_roof` |
 | Portico of a public building | 32 by 48 | 89 wide and 81 high, over two bays | `portico` |
 | Front yards beside her doorstep | two low houses of one tile | a wall 32 high round a yard, two bays by two tiles each | `yard_west`, `yard_east` |
 | Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe`, `pipe_on` |
@@ -178,7 +178,7 @@ windows beside have.
 
 What the model takes from them:
 
-- **The landing** is 16 rows over the house's floor line, where the sill ends, 19 deep (76 cm). Its front edge and brackets end beside the
+- **The landing** is 16 rows over the house's floor line, where the sill ends, 19 deep (76 cm). Its front edge and brackets end just over the
   stone over the window below and cover none of it.
 - **The rail** is 1.2 m high. The game's camera looks down, so it stands before the lowest 8 of the window's 33 rows, as in the two photographs from
   above; from the street it would be half the window. The window shows between its bars.
@@ -194,14 +194,15 @@ What the model takes from them:
   16 rows is in the pictures.
 - **From the lowest landing up**: a flight's picture has the landing below cut out of it, and the ladder to the roof the top one, so each is laid
   after that landing. The ladder to the roof goes over the roof's ledge, so after that too.
-- **The windows in its two bays are plain, shuttered, or have a cat or a plant inside.** No cooling machine and no box of flowers, which would stand on the
+- **The windows in its two bays, on the floors with a landing, are plain, shuttered, or have a cat or a plant inside.** No cooling machine and no box of flowers, which would stand on the
   landing in one's way, and no tall window, whose sill is 9 rows lower, under the landing. The house at the right of `street.png` has its machine
   and its tall windows in the other three bays.
 - **A pot on the landing** stands before the sill and hides no glass. **The cat** sits behind the rail's upper bar and is seen over it.
 - **Over a door, a ground floor window or a shop** it fits: nothing of it comes lower than 3 rows under the floor line, where the brackets' feet
   touch the top of a door's or a shop's ledge. The ladder stays drawn up there, over the ledge. Not over the portico, which is 17 rows higher than a floor.
 - **Sheets and signs** hang on the ground floor, all of them lower than it.
-- **At the west end of a house** the ladder to the sidewalk stands between the rain pipe and the window, clear of both. It keeps within its two bays.
+- **Not in the first bay beside a rain pipe at the west end of a house**: the ladder to the sidewalk is 10 wide, and only 8 are free there between the
+  pipe and the stone of the window. From the second bay on it stands free, and it keeps within its two bays.
 
 ## The posters
 

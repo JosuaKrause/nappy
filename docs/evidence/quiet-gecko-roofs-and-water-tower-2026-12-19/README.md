@@ -5,14 +5,10 @@ Pictures for the entry `docs/todo/2026-12-14-quiet-gecko/` and step M3 of `docs/
 **What the player is shown:** the roofs that belong over the new shops and houses, and everything that stands on them, each beside today's.
 The whole of it at the game's size is in `street.png`, `street-later.png` and `street-tower.png`.
 
-**What the player is asked:**
-
-1. Do these roofs and the things on them go into the game? Any one of them can be turned down alone.
-2. A roof with only two rows of tiles, about one roof in three: **A** bare, or **B** with a chimney and a skylight?
-   (`low-roofs.png`) Most of them are on houses of one floor, on lots four tiles deep beside an alley or a square. Most
-   of the others are on houses of two floors, on lots six tiles deep; a few are on houses of four floors, and on hers.
-
-Both are review items, `docs/review/2026-12-14-quiet-gecko.md` and `2026-12-14-quiet-gecko-bouncy-marmot.md`.
+**What the player decided** (inbox #2439 in bouncy-llama): the roofs and the things on them go into the game. A roof with only two rows
+of tiles, about one roof in three, stays bare (**A** in `low-roofs.png`), since a chimney and a skylight crowd it (**B**). Most of them are on
+houses of one floor, on lots four tiles deep beside an alley or a square. Most of the others are on houses of two floors, on lots six tiles deep;
+a few are on houses of four floors, and on hers.
 
 **What is no question:** a house throws one tile of shade on the street, at the player's word ("a one tile diagonal shadow from all
 buildings", PLAYTEST-66). `house-shade.png` has the longer one beside it for comparison, as section 3.2 of the plan asks: half as long each
