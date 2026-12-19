@@ -12,11 +12,11 @@ priority: next
 
 **The plan** is [plan.md](plan.md), for builders who read nothing else: the table of thoughts, how each arrow is kept true, the classes, the rule for where he stands, the gates and the steps. Its evidence is `docs/evidence/feathery-sparrow-arrows-2026-12-19/`, its record `tools/decisions.sh feathery-sparrow-frosty-osprey`.
 
-**The steps, and what each waits for** (one mechanism a pull request, one fresh builder each; A first, then A2 and B, C beside them, D last; the plan's section 7 holds the files, checks and what is shown):
+**The steps, and what each waits for** (one mechanism a pull request, one fresh builder each; A first, then B, then A2, C beside them, D last; the plan's section 7 holds the files, checks and what is shown):
 
 1. **A, a thought's way is one value, and its arrow follows from it.** Waits for nothing. One change shows on the screen: the wrong-way arrow stays while she follows it back onto the route.
 2. **B, "I'll cross the street" shows which way across.** Waits for A. Changes the **cues** skill, and the report to the player says so.
-3. **A2, the park's thought points the way on day 1.** Waits for A; beside B (both add rows to the sheet of clouds, the second to land merges main). Day 2 has none.
+3. **A2, the park's thought points the way on day 1.** Waits for B, whose wider seat for an arrow beside a picture it needs. Day 2 has none.
 4. **C, he stands and looks, and his dog barks.** The fifteen drawings first, shown to the player as a sheet before any code. Waits only for whoever holds `assets/atlases/membership.json` at the time, not for B: its drawings are made beside A and B, and it only runs the probe.
 5. **D, he stands whole in her view, and is sent a tile earlier where he comes up the screen.** Waits for B merged (A, B and D edit the by-seed probe, so D does not start before B is merged) and for C (the man who stands whole on the screen is the standing picture, not a walking figure held still), and for the player to have seen C's sheet. Its numbers are of today's streets; the entry sandy-penguin re-measures his send when the city's scale changes.
 
