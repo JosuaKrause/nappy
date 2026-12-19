@@ -1,0 +1,5 @@
+# The picture of the streets on rectangular tiles, shown first
+
+**What is asked.** The player has said how the streets should look: the vehicles as planned and not stretched, the road across as wide as in C (96 px), the road up with more room, each parked vehicle in the middle of its sidewalk and each driving one in the middle of its half of the road, and that the tiles may be rectangular (inbox #2425 in speckled-marmot). The item draws the crossing and the four blocks again on the new ground of the modelled streets, with tiles 32 px wide and 24 deep, so that a street running up is 64, 128 and 64 px and one running across 48, 96 and 48, the vehicles from 0 placed in the middle of each sidewalk and of each half of the road.
+
+**The picture comes first**, before any plan or build: the player judges it by eye and says yes, or names what to change, and the plan of the next item is written on that answer. The picture is made as the others of the page are, from the models (**svg-art**, **illustrated-png**, "Rendered from a model"); it changes nothing in the game.

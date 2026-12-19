@@ -1,0 +1,7 @@
+# The plan for tiles that are not square
+
+**What is asked.** A tile of the ground 32 px wide and, as the player allowed, less deep (the agent's pick is 24; inbox #2425 in speckled-marmot). Waits for the picture of the previous item to be answered.
+
+**Two designers write a section of a signed plan, as the other plans of the city were written**, and it changes the widths in the signed plans of golden-pelican (`docs/todo/2026-12-14-golden-pelican/plan.md`) and sandy-penguin (`docs/todo/2026-12-14-sandy-penguin/plan.md`). What reads a tile's size is large: `TILE_SIZE` stands in 88 files of `src/`. The plan has to say, for each of these, what a tile that is 32 wide and 24 deep does to it: the routes and walking times (a step up the screen is shorter than a step across), the blocks counted in rows, the lots, the crowd's lanes, the noise (`docs/todo/2026-12-14-azure-elk/plan.md`, whose distances count a px of a block as a share and a px of a street as 1), the closures, the junction boxes, the saves (the version and what a saved run holds), the pictures and their atlases, and the tests that hold a tile square. It names which step of each plan changes and how, and which pull request builds each.
+
+**What it must keep.** The vehicles stay as planned, not stretched. A parked vehicle stands in the middle of its sidewalk and a driving one in the middle of its half of the road. Every street is 2 tiles of sidewalk, 4 of road and 2 of sidewalk, unless the picture's answer says otherwise.

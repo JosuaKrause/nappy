@@ -1,6 +1,6 @@
-# Playtest speckled-marmot — Prop people with some motion, and a parked van that fills its sidewalk
+# Playtest speckled-marmot — Prop people with some motion, a parked van that fills its sidewalk, and every road in the middle
 
-2026-12-19, the afternoon. Two notes the player said in the chat while looking at the page of pictures #2231 (pull request): captured as inbox #2418 and #2419. The quote blocks are the player's words; everything else is the assistant's.
+2026-12-19, the afternoon. Three notes the player said in the chat while looking at the page of pictures #2231 (pull request): captured as inbox #2418, #2419 and #2425. The quote blocks are the player's words; everything else is the assistant's.
 
 ## #2418
 
@@ -15,6 +15,10 @@
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
    Every person (and animal) in the game who stands, sits or plays in one place as part of the scenery has at least a small motion of their own, today's and the ones being modelled: a blink, a breath, a turn of the head, a shifted leg. Those who share a picture do not move in step.
+
+4. **The assistant's comment:**
+
+   Filed in #2423. From here on the playtest file is the record; a later thought is a new note.
 
 ## #2419
 
@@ -93,3 +97,45 @@
 19. **The player's words.**
 
     > let's see how it looks
+
+20. **The assistant's comment:**
+
+    Filed in #2423. From here on the playtest file is the record; a later thought is a new note.
+
+## #2425
+
+1. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-19, of the picture `0-and-c.png` of pull request #2422, shown on the page #2231 under "Streets going across: the van and the road". 0 is the crossing as planned: vehicles squashed from front to back by the camera's tilt, the road of a street running across 64 px wide, that of a street running up 96. C has the vehicles drawn at the tiles' scale in both directions and both roads 96 px wide, sidewalks 64. It answers "Does C look right?", asked with the remark that cars driving up look long in C and cars driving across look tall. The new ground is the modelled ground of #2410. It follows inbox #2419 in speckled-marmot, which is filed and closed.
+
+2. **The note.**
+
+   > use the new ground for the picture as well. C I like the street layout can you use that with the cars from 0? position each in the middle of the sidewalk/road
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Every road is three tiles (96 px) and every sidewalk two (64 px), on both kinds of street, so every street is 224 px. The vehicles stay as they were planned (0), not stretched. A parked vehicle stands in the middle of its sidewalk; a driving one in the middle of its own half of the road. The picture is drawn again so, on the new ground.
+
+4. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-19 right after.
+
+5. **The player's words.**
+
+   > also the vertical road needs some more space
+
+6. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The road of a street running up gets wider than 96 px: two cars of about 47 px fill it with no room between. Four tiles (128 px) give each car a half of 64 with 17 px free, the same as a car gets on a street running across with a road of 96 (a half of 48, a car of 30, 18 free). The road across stays 96. This changes the reading above that every road is 96.
+
+7. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-19 right after, when told that the van would again leave about 16 px free on each side of a street running across with the vehicles from 0.
+
+8. **The player's words.**
+
+   > btw you can make the tiles rectangular instead of square
+
+9. **Read as:** (the assistant's interpretation, not the player's words)
+
+   A tile of the ground may be less deep up the screen than it is wide, as the camera's tilt shows ground. With tiles 32 wide and 24 deep both kinds of street have the same count of tiles, 2 sidewalk, 4 road, 2 sidewalk: a street running up is 64, 128, 64 px, one running across 48, 96, 48. That keeps the road across at the 96 the player liked, gives the road up more room, and a parked van leaves about 8 px on each side on both. 24 is the agent's pick: the tilt itself would give 20.6.
