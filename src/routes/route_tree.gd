@@ -232,6 +232,12 @@ var _home_street: StreetNetwork.Segment = null
 ## paint and its main-road position are all fixed for the tree's lifetime, so repeated probes can
 ## reuse the filtered edge order.
 var _ways_cache := {}
+## Cell index -> the `_BAND_*` bits of the cell (`_band_facts_at()`), 0 for a cell not asked yet.
+var _band_facts := PackedByteArray()
+const _BAND_KNOWN := 1
+const _BAND_JUNCTION := 2
+const _BAND_MAIN := 4
+const _BAND_ROAD := 8
 ## The same, for `_ways_including_the_spine` — the trunk's own fallback search.
 var _kerb_only_cache := {}
 ## Both caches for a probe grown without R2 (`_spares_open_areas` false).
@@ -934,21 +940,47 @@ func _is_off_the_growths_graph(tile: Vector2i, refuse_the_spine: bool) -> bool:
 	# calm_to_shut()` refuses to exclude an area whose exclusion would cut any ground off.
 	if _map.is_shut(tile):
 		return true
-	if _map.lattice().junction_at(tile) != Vector2i(-1, -1):
+	var facts := _band_facts_at(tile)
+	if facts & _BAND_JUNCTION:
 		return false
 	if _spares_open_areas and _is_another_areas(tile):
 		return true
-	if refuse_the_spine and _map.main_road_corridor() >= 0 \
-			and _map.street_kind_at(true, tile) == GameEnums.StreetKind.MAIN:
+	if refuse_the_spine and facts & _BAND_MAIN:
 		return true
-	var segment := _map.street_network().segment_containing(tile)
-	if not segment:
-		return false
-	var street := segment.section()
-	if not street.is_road(street.offset_at(tile.y if segment.horizontal else tile.x)):
+	if not facts & _BAND_ROAD:
 		return false
 	var type := _map.tile_at(tile)
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
+
+## What every tile of the cell `tile` is in answers alike (`RouteCells`: a cell is one band of the
+## lattice each way), as the `_BAND_*` bits: a junction's box, the main road's street, a street's
+## carriageway band. Asked of the lattice and the street network the first time a cell is asked,
+## which are the same for the tree's whole life; what stays a question of the tile is whether it is
+## shut and what type it is.
+func _band_facts_at(tile: Vector2i) -> int:
+	var cells := _map.route_cells()
+	var count := cells.count()
+	if _band_facts.is_empty():
+		_band_facts.resize(count.x * count.y)
+	var cell := cells.cell_of(tile)
+	var index := cell.y * count.x + cell.x
+	var known := _band_facts[index]
+	if known != 0:
+		return known
+	var facts := _BAND_KNOWN
+	if _map.lattice().junction_at(tile) != Vector2i(-1, -1):
+		facts |= _BAND_JUNCTION
+	else:
+		if _map.main_road_corridor() >= 0 \
+				and _map.street_kind_at(true, tile) == GameEnums.StreetKind.MAIN:
+			facts |= _BAND_MAIN
+		var segment := _map.street_network().segment_containing(tile)
+		if segment:
+			var street := segment.section()
+			if street.is_road(street.offset_at(tile.y if segment.horizontal else tile.x)):
+				facts |= _BAND_ROAD
+	_band_facts[index] = facts
+	return facts
 
 ## **R2: whether `tile` is the ground of an open calm area or on one of its streets**, the doorstep's own
 ## street excepted. *(inbox #1950 in lilac-koala, the player: a street adjacent to a park is not on a route.)* A
