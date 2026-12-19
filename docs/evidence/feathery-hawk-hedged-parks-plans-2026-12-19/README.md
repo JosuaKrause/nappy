@@ -12,7 +12,7 @@ numbers the amended plan quotes.
 **What it proves, and its limits.** Every figure is from a headless probe, a script run on a scratch copy of main
 outside the repository. None is from a played day, a suite of the repository or a drawn hedge (no hedge exists in the
 game), and a probe is a measurement, not a test. The probes lay the hedge by hand on the posts record and grow the
-day's route tree again to the gaps by their own code; the plan's section 5 says what that leaves unmeasured. Blocks of
+day's route tree again to the gaps by their own code; the plan's section 7 says what that leaves unmeasured. Blocks of
 10 are today's generator with its block size raised, on square tiles of 32 px, not the bigger city's lattice. The
 probes did not change the repository.
 
