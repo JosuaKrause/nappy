@@ -37,16 +37,16 @@ static func by_reach(world: Rect2, horizontal: bool, radius_in: float) -> Array[
 
 ## **One body on the middle of each sidewalk and one on the middle of the road**, the low sidewalk's first
 ## and the road's `ROAD`, whatever the street's width, asked of the street's section
-## (`StreetSection.sidewalk_middle()`, `middle()`) and not counted by a body's radius: what a region wall's
+## (`StreetSection.sidewalk_middle_px()`, `width_px()`) and not counted by a body's radius: what a region wall's
 ## and a door's three bodies are placed by. On a street of 192px these are the three places a 32px radius
 ## spreads over (`by_reach()`), so the game's own streets are unchanged; a street of 224px has the same
 ## three, a body each on the ground it is for, where an even spread by radius lays four and puts a hut on the
 ## road.
 static func by_bands(world: Rect2, horizontal: bool, street: StreetSection) -> Array[Vector2]:
 	var offsets: Array[float] = [
-		street.sidewalk_middle(0) * Tuning.TILE_SIZE,
-		street.middle() * Tuning.TILE_SIZE,
-		street.sidewalk_middle(street.width() - 1) * Tuning.TILE_SIZE,
+		street.sidewalk_middle_px(0),
+		street.width_px() * 0.5,
+		street.sidewalk_middle_px(street.width() - 1),
 	]
 	return _laid(world, horizontal, offsets)
 

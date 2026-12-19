@@ -1304,7 +1304,6 @@ func index_posts() -> void:
 ## posts she sees are one list.
 func post_positions() -> Array[Vector2]:
 	var positions: Array[Vector2] = []
-	var tile := float(Tuning.TILE_SIZE)
 	for span in _precinct_spans:
 		var vertical := span.x == 1
 		var street := _lattice.streets(vertical)
@@ -1318,9 +1317,10 @@ func post_positions() -> Array[Vector2]:
 		# ground itself changes.
 		var lo := crossing.start_of(span.z) + crossing.road_end()
 		var hi := crossing.start_of(span.w + 1) + crossing.road_start()
-		var band_start := (street.start_of(corridor) + street.road_start()) * tile
+		var band_start := street.px_of(street.start_of(corridor) + street.road_start())
+		var along := _lattice.grid().axis(vertical)
 		for along_tile: int in [lo, hi - 1]:
-			var along_px := (along_tile + 0.5) * tile
+			var along_px := along.middle_of(along_tile)
 			for i in count:
 				var across_px := band_start + margin + i * BOLLARD_SPACING
 				positions.append(Vector2(across_px, along_px) if vertical
@@ -1493,7 +1493,7 @@ func kerb_across_from(at: Vector2) -> Vector2:
 	var offset := offsets.x if inward.x != 0 else offsets.y
 	var tiles_to_the_road := (street.road_start() - offset if offset < street.road_start()
 			else offset - (street.road_end() - 1))
-	return at - Vector2(inward) * (tiles_to_the_road * Tuning.TILE_SIZE)
+	return at + (tile_to_world(tile - inward * tiles_to_the_road) - tile_to_world(tile))
 
 ## Walkable *and* open: what the player can actually use today. Anything choosing a place to
 ## put something — an event, a crowd agent, a resistance contact — wants this rather than
@@ -1614,9 +1614,6 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 func swing_position(playground: Rect2i) -> Vector2:
 	var world := tile_rect_to_world(playground)
 	return Vector2(world.get_center().x, world.end.y - 8.0)
-
-func world_size() -> Vector2:
-	return Vector2(_size) * Tuning.TILE_SIZE
 
 func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
 	return tile_at(world_to_tile(world_position))

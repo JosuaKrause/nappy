@@ -2114,8 +2114,8 @@ func _section_to_swap(def: EventDef, her: Vector2, paths: Dictionary) -> Section
 			_reachable_from_home, may_take.bind(paths))
 	if not section:
 		var lattice := _map.lattice()
-		var whole_city := Vector2(Tuning.CITY_BLOCKS * Vector2i(lattice.up().period(),
-				lattice.across().period())).length() * Tuning.TILE_SIZE
+		var whole_city := Vector2(Tuning.CITY_BLOCKS.x * lattice.up().period_px(),
+				Tuning.CITY_BLOCKS.y * lattice.across().period_px()).length()
 		var over_the_city := _paths_reach_between(her, 0.0, whole_city)
 		section = locations.nearest_section_in(PlacementView.View.ROUTE_ADJACENT, over_the_city,
 				_reachable_from_home, may_take.bind(over_the_city))

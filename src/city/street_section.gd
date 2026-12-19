@@ -16,6 +16,10 @@ extends RefCounted
 ## names. A road has two lanes whatever its width, each half of it, named by the tile against its own
 ## curb, so on a road three tiles wide the middle tile names none.
 ##
+## **Where its tiles lie in px is the section's own axis** (`TileAxis`: the tiles of one period, repeated along the
+## map), which the lattice joins with the other direction's into the map's grid (`StreetLattice.grid()`); every
+## width, edge and place in px below is asked of it.
+##
 ## Numbers and arithmetic only: it names no map, and what stands on a street is the map's answer.
 
 var _runs_up: bool
@@ -24,6 +28,8 @@ var _sidewalk: int
 var _road: int
 var _width: int
 var _period: int
+## The tiles of one period along the axis the width lies on, a street's first and then a block's.
+var _axis: TileAxis
 var _sidewalk_lanes: Array[int] = []
 var _road_lanes: Array[int] = []
 var _curb_lanes: Array[int] = []
@@ -40,13 +46,17 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> v
 	_road = road_tiles
 	_width = 2 * sidewalk_tiles + road_tiles
 	_period = block + _width
+	var sizes: Array[int] = []
+	sizes.resize(_period)
+	sizes.fill(Tuning.TILE_SIZE)
+	_axis = TileAxis.new(sizes)
 	_lanes.resize(_width)
 	for offset in _width:
 		_every_lane.append(offset)
 		if not is_road(offset):
 			_take(_sidewalk_lane(offset))
-	var low_curb := float(road_start() * Tuning.TILE_SIZE)
-	var high_curb := float(road_end() * Tuning.TILE_SIZE)
+	var low_curb := px_of(road_start())
+	var high_curb := px_of(road_end())
 	var between := (low_curb + high_curb) * 0.5
 	_take(StreetLane.new(road_start(), low_curb, between, true, -1.0))
 	_take(StreetLane.new(road_end() - 1, between, high_curb, true, 1.0))
@@ -54,7 +64,7 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> v
 ## The lane a sidewalk's tile is: the tile's own width, the one against the curb the inner one.
 func _sidewalk_lane(offset: int) -> StreetLane:
 	var on_the_low_side := offset < road_start()
-	return StreetLane.new(offset, float(offset * Tuning.TILE_SIZE), float((offset + 1) * Tuning.TILE_SIZE), false,
+	return StreetLane.new(offset, px_of(offset), px_of(offset + 1), false,
 			1.0 if on_the_low_side else -1.0, offset == (road_start() - 1 if on_the_low_side else road_end()))
 
 ## Takes `new_lane` in under the tile it is named by.
@@ -66,6 +76,10 @@ func _take(new_lane: StreetLane) -> void:
 		_sidewalk_lanes.append(new_lane.tile())
 	if new_lane.is_inner():
 		_curb_lanes.append(new_lane.tile())
+
+## The tiles of one period along the axis the width lies on, which the lattice lays out the map's grid with.
+func axis() -> TileAxis:
+	return _axis
 
 ## Whether these streets run up the screen, so that their width lies along `x`.
 func runs_up() -> bool:
@@ -79,7 +93,7 @@ func width() -> int:
 
 ## How wide a street is, in px.
 func width_px() -> float:
-	return float(_width * Tuning.TILE_SIZE)
+	return px_of(_width)
 
 ## How wide its road is, in tiles.
 func road() -> int:
@@ -87,7 +101,7 @@ func road() -> int:
 
 ## How wide its road is, in px: what she has to clear when a horn goes.
 func road_px() -> float:
-	return float(_road * Tuning.TILE_SIZE)
+	return px_of(road_end()) - px_of(road_start())
 
 ## The offset of the first tile of the road.
 func road_start() -> int:
@@ -118,10 +132,6 @@ func curb_lanes() -> Array[int]:
 func middle() -> float:
 	return _width * 0.5
 
-## Where the middle of the sidewalk that `offset` is on runs, in tiles from the street's low edge.
-func sidewalk_middle(offset: int) -> float:
-	return _sidewalk * 0.5 if offset < _sidewalk else float(_width) - _sidewalk * 0.5
-
 ## The sidewalk tiles across a street, each a lane a walker keeps to, the low sidewalk's first.
 ## Read only: the list is the section's own.
 func sidewalk_lanes() -> Array[int]:
@@ -145,7 +155,7 @@ func period() -> int:
 
 ## The same in px.
 func period_px() -> float:
-	return float(_period * Tuning.TILE_SIZE)
+	return px_of(_period)
 
 ## The coordinate street `index` starts at, its low edge.
 func start_of(index: int) -> int:
@@ -157,7 +167,7 @@ func block_middle(index: int) -> int:
 
 ## Where street `index` starts, in px.
 func start_px(index: int) -> float:
-	return float(index * _period * Tuning.TILE_SIZE)
+	return px_of(index * _period)
 
 ## The coordinate past street `index`, which is the first of the block after it.
 func end_of(index: int) -> int:
@@ -165,7 +175,7 @@ func end_of(index: int) -> int:
 
 ## Where street `index` ends, in px.
 func end_px(index: int) -> float:
-	return float((index * _period + _width) * Tuning.TILE_SIZE)
+	return px_of(index * _period + _width)
 
 ## Where the middle of street `index` runs, in px.
 func middle_px(index: int) -> float:
@@ -188,4 +198,23 @@ func street_at(coordinate: int) -> int:
 
 ## `index_at()` for a place in px.
 func index_at_px(place: float) -> int:
-	return floori(place / float(_period * Tuning.TILE_SIZE))
+	return index_at(coordinate_at(place))
+
+## The coordinate (the tile on the axis the width lies along) a place lies in: `x` for a street running up the
+## screen, `y` for one running across it.
+func coordinate_at(place: float) -> int:
+	return _axis.index_at(place)
+
+## Where the tile at `coordinate` starts on that axis, in px: from the map's low edge, or from a street's where
+## `coordinate` is an offset (`0` to `width()`), since every street starts at a whole period.
+func px_of(coordinate: int) -> float:
+	return _axis.start_of(coordinate)
+
+## How far into its street a place lies, in px, from the street's low edge to `place` on the axis the width lies
+## along; for a place in a street, and a distance past the block's edge for one in a block.
+func into_px(place: float) -> float:
+	return place - start_px(index_at_px(place))
+
+## Where the middle of the sidewalk that `offset` is on runs, in px from the street's low edge.
+func sidewalk_middle_px(offset: int) -> float:
+	return px_of(_sidewalk) * 0.5 if offset < _sidewalk else (px_of(road_end()) + px_of(_width)) * 0.5

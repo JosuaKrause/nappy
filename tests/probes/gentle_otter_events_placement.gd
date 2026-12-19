@@ -35,7 +35,7 @@ const DAYS: Array[int] = [1, 5, 8, 11, 14]
 ## row standing on a street beside a crossing cannot cover the box's own arm however close it
 ## stands.
 static func _a_junction_boxes_half_width() -> float:
-	return Lattices.game().narrowest_street() * Tuning.TILE_SIZE * 0.5
+	return Lattices.game().narrowest_street_px() * 0.5
 
 
 func run(t: TestRunner) -> void:

@@ -307,10 +307,11 @@ func _is_quiet_where_her_route_turns(event: EventInstance, way: HerWay, straight
 	var tile := _map.world_to_tile(straight.start() if corner == Vector2.INF else corner)
 	var junction := _map.junction_box_at(tile)
 	var box := Rect2i(tile, Vector2i.ONE) if junction == NO_BOX else _map.lattice().box_rect(junction)
-	var step := float(Tuning.TILE_SIZE) / float(BOX_SAMPLES_PER_TILE)
+	var ground := _map.tile_rect_to_world(box)
+	var step := ground.size / Vector2(box.size * BOX_SAMPLES_PER_TILE)
 	for x in range(0, box.size.x * BOX_SAMPLES_PER_TILE + 1):
 		for y in range(0, box.size.y * BOX_SAMPLES_PER_TILE + 1):
-			var point := Vector2(box.position * Tuning.TILE_SIZE) + Vector2(float(x), float(y)) * step
+			var point := ground.position + Vector2(float(x), float(y)) * step
 			if event.loudest_at(point) > Tuning.EXCITEMENT_DECAY_WALKING:
 				return false
 	return true

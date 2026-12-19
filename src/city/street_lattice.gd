@@ -18,7 +18,7 @@ extends RefCounted
 ##
 ## **The two directions need not be alike**, so nothing here answers "a street's width": a reader
 ## with a street asks that street's direction, one keeping a promise on whatever street it is kept
-## asks the street that binds (`widest_street()`, `narrowest_street()`).
+## asks the street that binds (`widest_street()`, `narrowest_street_px()`).
 ##
 ## Numbers and arithmetic only: no map, no node and nothing that stands on the ground. A `CityMap`
 ## is built with one and answers it (`WorldMap.lattice()`); a caller with no map is handed it. The
@@ -38,7 +38,8 @@ var _across_width: int
 var _across_period: int
 # The street that binds each way, held beside them for the same reason.
 var _widest: int
-var _narrowest: int
+## Where every tile of a map laid out on these streets lies, in px.
+var _grid: TileGrid
 
 ## The lattice the game is played on, as `Tuning` has it.
 static func of_the_game() -> StreetLattice:
@@ -57,7 +58,12 @@ func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int
 	_across_width = _across.width()
 	_across_period = _across.period()
 	_widest = maxi(_up_width, _across_width)
-	_narrowest = mini(_up_width, _across_width)
+	_grid = TileGrid.new(_up.axis(), _across.axis())
+
+## **Where every tile of a map on these streets lies, in px**: the streets running up lay the columns out and the
+## ones running across the rows, each as its section has them. A map hands it out as its own (`WorldMap.grid()`).
+func grid() -> TileGrid:
+	return _grid
 
 # ----------------------------------------------------------------- the two directions ---
 
@@ -88,14 +94,14 @@ func block() -> int:
 func sidewalk() -> int:
 	return _sidewalk
 
-## One sidewalk's width, in px.
+## One sidewalk's width, in px: the narrower of the two directions', which is the one that binds.
 func sidewalk_px() -> float:
-	return float(_sidewalk * Tuning.TILE_SIZE)
+	return minf(_up.px_of(_sidewalk), _across.px_of(_sidewalk))
 
 ## How far apart the two outer lanes of one sidewalk run, in px: from the middle of the tile
 ## against the buildings to the middle of the tile at the curb.
 func far_lane_px() -> float:
-	return float((_sidewalk - 1) * Tuning.TILE_SIZE)
+	return minf(_up.px_of(_sidewalk - 1), _across.px_of(_sidewalk - 1))
 
 # ----------------------------------------------------------------- the street that binds ---
 
@@ -106,15 +112,15 @@ func widest_street() -> int:
 
 ## The same in px.
 func widest_street_px() -> float:
-	return float(_widest * Tuning.TILE_SIZE)
+	return maxf(_up.width_px(), _across.width_px())
 
-## The narrowest a street is, in tiles: for a bound a reach has to stay under on every street.
-func narrowest_street() -> int:
-	return _narrowest
+## The narrowest a street is, in px: for a bound a reach has to stay under on every street.
+func narrowest_street_px() -> float:
+	return minf(_up.width_px(), _across.width_px())
 
 ## The longer of the two periods, in px: no street and block of the map are longer.
 func longest_period_px() -> float:
-	return float(maxi(_up_period, _across_period) * Tuning.TILE_SIZE)
+	return maxf(_up.period_px(), _across.period_px())
 
 # --------------------------------------------------------------------- on the map ---
 
@@ -258,7 +264,7 @@ func street_middle_beside(at: Vector2) -> Vector2:
 ## Shared by `curb_beside()` and `street_middle_beside()`: `at` moved across its street to the
 ## street's middle line, or to the curb on its own side.
 func _across_its_street(at: Vector2, to_the_middle: bool) -> Vector2:
-	var offsets := offsets_at(Vector2i(floori(at.x / Tuning.TILE_SIZE), floori(at.y / Tuning.TILE_SIZE)))
+	var offsets := offsets_at(_grid.tile_at(at))
 	if (offsets.x >= 0) == (offsets.y >= 0):
 		return at
 	var vertical := offsets.x >= 0
@@ -267,8 +273,8 @@ func _across_its_street(at: Vector2, to_the_middle: bool) -> Vector2:
 	if not street.is_road(offset):
 		return at
 	var coordinate := at.x if vertical else at.y
-	var into := float(offset) + fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE)
-	var line := street.middle() if to_the_middle \
-			else float(street.road_start()) if into < street.middle() \
-			else float(street.road_end())
-	return at + (Vector2.RIGHT if vertical else Vector2.DOWN) * (line - into) * Tuning.TILE_SIZE
+	var into := street.into_px(coordinate)
+	var line := street.width_px() * 0.5 if to_the_middle \
+			else street.px_of(street.road_start()) if into < street.width_px() * 0.5 \
+			else street.px_of(street.road_end())
+	return at + (Vector2.RIGHT if vertical else Vector2.DOWN) * (line - into)

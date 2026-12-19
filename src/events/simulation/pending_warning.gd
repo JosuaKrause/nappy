@@ -302,9 +302,8 @@ static func in_its_lane(row: EventDef, her: Vector2, lane: Vector2, going: Vecto
 ## it: half a tile in from the map's edges, where `in_its_lane()` holds a place.
 static func lane_ends(map: CityMap, going: Vector2) -> Vector2:
 	var vertical := absf(going.y) > absf(going.x)
-	var size := map.size_in_tiles()
-	var tiles := size.y if vertical else size.x
-	return Vector2(Tuning.TILE_SIZE * 0.5, tiles * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5)
+	var extent := map.world_size().y if vertical else map.world_size().x
+	return Vector2(Tuning.TILE_SIZE * 0.5, extent - Tuning.TILE_SIZE * 0.5)
 
 # ------------------------------------------------------- what a caller asks ---
 

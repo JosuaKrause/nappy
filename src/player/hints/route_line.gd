@@ -14,7 +14,7 @@ var _points := PackedVector2Array()
 
 ## The line of `route` through a city on `lattice`.
 func _init(route: TutorialRoute, lattice: StreetLattice) -> void:
-	_points = _lay(route, lattice.box_size())
+	_points = _lay(route, lattice)
 
 ## Whether the route has no line.
 func is_empty() -> bool:
@@ -50,9 +50,10 @@ func from(at: Vector2, length: float) -> PackedVector2Array:
 	return way
 
 ## One centre per step of the route, with a corner added where the line turns in a junction box: a step
-## holding a whole box's tiles, `box` of them, where a street's step has its sidewalk's lanes and the end cell's is
+## holding a whole box's tiles, `lattice.box_size()` of them, where a street's step has its sidewalk's lanes and the end cell's is
 ## smaller than any box.
-func _lay(route: TutorialRoute, box: Vector2i) -> PackedVector2Array:
+func _lay(route: TutorialRoute, lattice: StreetLattice) -> PackedVector2Array:
+	var box := lattice.box_size()
 	var by_step := {}
 	var ground := route.line_ground()
 	for key: Variant in ground.keys():
@@ -73,7 +74,7 @@ func _lay(route: TutorialRoute, box: Vector2i) -> PackedVector2Array:
 		var tiles: Array = by_step[step]
 		var centre := Vector2.ZERO
 		for tile: Vector2i in tiles:
-			centre += WorldMap.centre_of(tile)
+			centre += lattice.grid().middle_of(tile)
 		centres.append(centre / float(tiles.size()))
 		is_a_box.append(tiles.size() >= box.x * box.y)
 		var first: Vector2i = tiles[0]

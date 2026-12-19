@@ -116,9 +116,9 @@ func _test_the_whole_width_of_the_street_she_walks_is_asked(t: TestRunner) -> vo
 				var hers := first + across * (0 if near else far)
 				var map := FakeStreetMap.new(lattice)
 				map.lay_a_street(first, lattice.block(), down)
-				var way := HerWay.new(PackedVector2Array([WorldMap.centre_of(hers),
-						WorldMap.centre_of(hers + along * 6)]))
-				var thing := WorldMap.centre_of(hers + along * 5)
+				var way := HerWay.new(PackedVector2Array([map.tile_to_world(hers),
+						map.tile_to_world(hers + along * 6)]))
+				var thing := map.tile_to_world(hers + along * 5)
 				var open := OpenStreet.new(map, _ShutsEverything.new(map))
 				t.check(open.is_open_through(way, thing, Rect2()), "a street %d wide with nothing on it is open"
 						% street.width())

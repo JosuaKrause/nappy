@@ -132,23 +132,23 @@ func reach() -> float:
 ##
 ## **Exact for any `axis`**, cardinal or not: the tile centre is rotated into the shape's own frame
 ## and measured against the spine, the same `distance_to_spine()` the field is priced over, rather
-## than against the spine's axis-aligned bounding box.
+## than against the spine's axis-aligned bounding box. **The tiles are those of the even grid**
+## (`TileGrid.even()`), since the shape is handed no map.
 func tiles_under(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Array[Vector2i]:
 	var along := axis.normalized()
 	var core := _spine_half_extents(along)
-	var tile := float(Tuning.TILE_SIZE)
+	var grid := TileGrid.even()
 	var covered: Array[Vector2i] = []
-	covered.append(Vector2i(floori(at.x / tile), floori(at.y / tile)))
-	var low := Vector2i(floori((at.x - core.x - _radius) / tile),
-			floori((at.y - core.y - _radius) / tile))
-	var high := Vector2i(floori((at.x + core.x + _radius) / tile),
-			floori((at.y + core.y + _radius) / tile))
+	covered.append(grid.tile_at(at))
+	var reach := core + Vector2(_radius, _radius)
+	var low := grid.tile_at(at - reach)
+	var high := grid.tile_at(at + reach)
 	for y in range(low.y, high.y + 1):
 		for x in range(low.x, high.x + 1):
 			var here := Vector2i(x, y)
 			if here == covered[0]:
 				continue
-			if covers(Vector2((float(x) + 0.5) * tile, (float(y) + 0.5) * tile), at, along):
+			if covers(grid.middle_of(here), at, along):
 				covered.append(here)
 	return covered
 
