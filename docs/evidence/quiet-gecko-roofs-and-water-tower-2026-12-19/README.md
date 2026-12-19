@@ -95,7 +95,7 @@ legs. Where two shadows lie over each other it gets no darker. The low walls rou
 
 ## Make them again
 
-Made on the branch of pull request #PRNUM (`refs/pull/PRNUM/head`), from main at 7d22f1bd896b13b290c66024de5a4f43a5fe1441, with Blender
+Made on the branch of pull request #2408 (`refs/pull/2408/head`), from main at 7d22f1bd896b13b290c66024de5a4f43a5fe1441, with Blender
 5.2.5 LTS, with no window. From the root of the repository:
 
 ```bash
