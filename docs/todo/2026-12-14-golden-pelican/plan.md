@@ -603,3 +603,29 @@ Measured while the lattice was built (the pull request #2377). The rows of `test
 - The horn, `Tuning.CAR_HORN_TIME` (1.6 s) and `Crowd.CAR_HORN_SIGHT` (296 px), each one number for roads of every width, and the amber, `Tuning.SIGNAL_AMBER_SECONDS` (2 s) (F).
 
 **Not run on the wider street**: 101 more suites that make or lay a city, when the time was up, among them the finales, the full runs, `test_balance`, `test_meters`, `test_interior`, `test_closure_planner`, `test_street_network`, `test_route_building`, `test_routes_closures_a` to `_c` and `test_resistance_arrow`. The 138 that name no city, lattice or street were left out on purpose.
+
+### The picks of a street's direction that no check holds
+
+`tools/swap-street-picks.py` swaps every pick of a street's direction under `src/` (`up()` and `across()`, `streets()` and
+`cross_streets()`) one at a time in a scratch copy of the tree and runs the suites that stand on a lattice of two widths; a pick no
+suite notices is a pick that is right on the game's lattice by accident. `--list` prints the picks, `--suites` the suites and how the
+list is made, and a run is resumable and takes `--files`. A pick is held by a check on a lattice of two widths in the suite of the
+module that picks (`Lattices.seven_up_six_across()`, or the reverse), seen to fail swapped; the ones below are not, by file and what is
+picked.
+
+| File | What is picked | Left to |
+|---|---|---|
+| `src/crowd/` (every pick), `src/city/street_trees.gd` | the street, its crossing street and its period in the lanes, turns, fields and strategies of walkers and cars | D, lanes and turns |
+| `src/city/city_generator.gd` | the clearance in periods, the street and its crossing street of a carved block | the generator on an odd lattice |
+| `src/events/simulation/behaviours/event_car_driving.gd`, `src/events/simulation/way_on.gd`, `src/city/through_roads.gd`, `src/city/traffic_light.gd`, `src/world/give_way.gd` | held by their own suites; listed for the step that rebuilds them | E, F |
+| `src/city/city.gd` | the spine's middle and the bulkhead's lanterns, the exits' dressing, whether a column is the spine's carriageway | a generated city on two widths |
+| `src/events/model/mast_sites.gd` | the main road's column and the rows of its sites | none of its candidates reaches a public seam on a drawn map |
+| `src/city/recipe_city_builder.gd` | the street a moved tree crosses to the opposite curb | a generated city on two widths |
+| `src/resistance/happenings.gd` | the period that lets the neighbor choose his side | the real manager's plan builder and a power station |
+| `src/resistance/resistance_director.gd` | the whole city's length in the search for a section, the width of a door's street | not yet checked |
+| `src/telemetry/telemetry_observer.gd` | the spine's offset in the trace's "signalled crossing" | not yet checked |
+| `src/dev/`, `src/telemetry/telemetry_map.gd` | a dev tool's and a map drawer's own arithmetic | no check is written for a tool |
+| `src/player/hints/way_back.gd` (three loops) | a period as the bound of a walk to the next junction box | equivalent: a box lies within a block and a street, and each loop ends at it |
+| `src/events/model/plan_builder.gd` (the route's end margin) | a period as the margin from the city's wall | equivalent: it equals `room_along()`'s margin on a map of 11 blocks |
+
+The script is run again with `uv run python tools/swap-street-picks.py --scratch <a folder on the Linux disk> --out <a folder> --redo --files <files>`.
