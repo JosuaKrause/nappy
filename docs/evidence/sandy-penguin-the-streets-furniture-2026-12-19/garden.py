@@ -1,4 +1,5 @@
-"""What grows in a frame: hedges a tile deep in two heights, in pieces that join, and flower beds."""
+"""What grows in a frame: hedges a tile deep in two heights, in pieces that join, the stone post beside a way in, and
+flower beds."""
 
 import math
 import random
@@ -11,31 +12,38 @@ TAU = math.tau
 WEST, EAST, NORTH, SOUTH = 1, 2, 4, 8  # the sides a piece of hedge goes on at
 HALF_X, HALF_Y = 16.0, 12.0 / S  # half a tile: 32 wide and 24 rows deep
 HEIGHTS = {"hedge": 30.0, "hedge_low": 15.0}
-LEAVES = ("37503a", "45623f", "547248", "658452")
+BODY = "34492d"  # under the leaves
+TOP, SIDE = ("4a6a39", "5a7e44", "6d924f"), ("33502d", "3d5b34", "49693b")  # leaves, the dark ones first
+POST, POST_CAP, POST_LOW = "b7aa94", "c6baa4", "a1947f"
+ROOM_X, ROOM_Y = 14.0, 9.0 / S  # what a hedge leaves free of its last tile for a post
 EARTH, EARTH_DARK, EARTH_LIGHT = "5d4a3c", "483a30", "705a47"
 EDGE_STONE, EDGE_STONE_DARK = "a99f8d", "8f8675"
 
 
-def hedge(scene, links, high, seed=1):
+def hedge(scene, links, high, seed=1, gate=False):
     """A clipped hedge on a whole tile. At a side it goes on at, its leaves are those every other piece has there, so any
-    two pieces join."""
+    two pieces join. With `gate` it is the last one before a way in and stops short of its tile's end, where a post
+    stands."""
     flat(scene)
     over = 6.0
     x0, x1 = -HALF_X - (over if links & WEST else -1.2), HALF_X + (over if links & EAST else -1.2)
     y0, y1 = -HALF_Y - (over if links & SOUTH else -1.2), HALF_Y + (over if links & NORTH else -1.2)
+    if gate:
+        x0, x1 = x0 + ROOM_X * (links == EAST), x1 - ROOM_X * (links == WEST)
+        y0, y1 = y0 + ROOM_Y * (links == NORTH), y1 - ROOM_Y * (links == SOUTH)
     scene.thing(4, 0)
-    scene.box((x0 + 1, y0 + 1, 0.0), (x1 - 1, y1 - 1, high - 1.0), LEAVES[0], 2.5)
+    scene.box((x0 + 1, y0 + 1, 0.0), (x1 - 1, y1 - 1, high - 1.0), BODY, 2.5)
     groups, size = {}, 2.3
 
-    def leaf(chance, at, out, share):
-        roll = chance.random() * 0.5 + share * 0.5
-        tone = LEAVES[1] if roll < 0.30 else LEAVES[2] if roll < 0.72 else LEAVES[3]
+    def leaf(chance, at, out, tones):
+        roll = chance.random()
+        tone = tones[0 if roll < 0.2 else 1 if roll < 0.7 else 2]
         points, faces = groups.setdefault(tone, ([], []))
         first = len(points)
         points += tuft(chance, at, out, size * chance.uniform(0.85, 1.2))
         faces += [(first + i, first + (i + 1) % 4, first + 4) for i in range(4)]
 
-    def field(name, a0, a1, b0, b1, put, share, span):
+    def field(name, a0, a1, b0, b1, put, span):
         """Leaves over a flat, the ones near a tile's edge from a number every piece shares."""
         step = 1.75
         for i in range(math.ceil(a0 / step), math.floor(a1 / step) + 1):
@@ -55,7 +63,7 @@ def hedge(scene, links, high, seed=1):
                             out[1] + chance.uniform(-0.5, 0.5),
                             out[2] + chance.uniform(-0.3, 0.3),
                         ),
-                        share,
+                        SIDE,
                     )
 
     top_y = 2 * HALF_Y / 1.75
@@ -74,7 +82,7 @@ def hedge(scene, links, high, seed=1):
                     continue
                 down = 2.2 * max(0.0, 1 - rim / 2.6) ** 2
                 leaf(chance, (x, y, high - down + chance.uniform(-0.5, 0.5)),
-                     (chance.uniform(-0.5, 0.5), chance.uniform(-0.5, 0.5), 1.2), 0.62)  # fmt: skip
+                     (chance.uniform(-0.5, 0.5), chance.uniform(-0.5, 0.5), 1.2), TOP)  # fmt: skip
 
     top()
     if not links & SOUTH:
@@ -85,7 +93,6 @@ def hedge(scene, links, high, seed=1):
             0.6,
             high - 1.4,
             lambda a, b, o: ((a, y0 + o + 0.4, b), (0, -1.2, 0.25)),
-            0.25,
             HALF_X,
         )
     for side, x in ((WEST, x0), (EAST, x1)):
@@ -98,13 +105,27 @@ def hedge(scene, links, high, seed=1):
                 0.6,
                 high - 1.4,
                 lambda a, b, o, x=x, way=way: ((x - way * (o + 0.4), a, b), (way * 1.2, 0, 0.25)),
-                0.25,
                 HALF_Y,
             )
     for tone, (points, faces) in groups.items():
         scene.add(points, faces, tone)
     west, east = -16 - (0 if links & WEST else 2), 16 + (0 if links & EAST else 2)
     return west, -14, (east - west, math.ceil(high * 0.766) + 29)
+
+
+def gatepost(scene):
+    """A square stone post with a foot and a low pointed cap, higher than the hedge whose end it stands at."""
+    flat(scene)
+    scene.thing(4, 2)
+    high = HEIGHTS["hedge"] + 7
+    scene.box((-7, -7, 0), (7, 7, 5), POST_LOW, 0.8)
+    scene.box((-5.2, -5.2, 4), (5.2, 5.2, high), POST_LOW)
+    for k in range(4):
+        low, top = 5 + (high - 5) * k / 4, 5 + (high - 5) * (k + 1) / 4
+        scene.box((-5.8, -5.8, low + 0.5), (5.8, 5.8, top), POST, 0.6)
+    scene.box((-7.6, -7.6, high), (7.6, 7.6, high + 3), POST_CAP, 0.8)
+    ring = [(x, y, high + 3) for x, y in ((-6, -6), (6, -6), (6, 6), (-6, 6))]
+    scene.add([*ring, (0, 0, high + 7)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], POST_CAP)
 
 
 def stones(scene, outline, wide=4.4, high=3.0):
@@ -209,6 +230,7 @@ for _kind, _high in HEIGHTS.items():
     for _name, _links in PIECES.items():
         for _letter, _seed in (("_a", 1), ("_b", 2), ("_c", 3)) if _links in (3, 12) else (("", 1),):
             _full = f"{_kind}_{_name}{_letter}"
-            THINGS[_full] = lambda s, n=_links, h=_high, k=_seed: hedge(s, n, h, k)
+            _gate = _kind == "hedge" and _name.startswith("end_")
+            THINGS[_full] = lambda s, n=_links, h=_high, k=_seed, g=_gate: hedge(s, n, h, k, g)
             CUTS[_full] = (bool(_links & SOUTH), bool(_links & NORTH), HALF_Y)
-THINGS |= {"round_bed": round_bed, "long_bed": long_bed}
+THINGS |= {"gatepost": gatepost, "round_bed": round_bed, "long_bed": long_bed}

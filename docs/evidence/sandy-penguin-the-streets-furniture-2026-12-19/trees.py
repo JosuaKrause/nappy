@@ -11,12 +11,13 @@ TAU = math.tau
 BARK, BARK_LIGHT, BARK_DARK = "7a5f49", "917358", "5c4636"
 IRON, IRON_LIGHT, IRON_DARK = "474b4b", "666b69", "363839"
 # The leaves' colors, from those in the shade to those in the light.
-LINDEN = ("4d683d", "5c7a47", "69874f", "7b985b")
-ACACIA = ("637a42", "748e49", "859c55", "99ac64")
-BIRCH = ("5a7848", "6c8c52", "7f9d5f", "95ae70")
+LINDEN = ("42603a", "527343", "64894f", "7d9f60")
+ACACIA = ("566c36", "6d8841", "87a04f", "a3b867")
+BIRCH = ("50703f", "66884a", "7f9e57", "9bb56e")
+MAPLE = ("4a6431", "5e7d3c", "75944a", "8fab5d")
 OAK = ("3f5d35", "4c6e3c", "5a7d44", "698c4d")
-BEECH = ("34513a", "3f6040", "4b6e48", "597d51")
-NEEDLES = ("2c4a3c", "365646", "416450", "4f735b")
+BEECH = ("2f4d35", "3c6140", "4d744b", "628958")
+NEEDLES = ("233d33", "2f5040", "3e634e", "55795d")
 
 
 def tuft(chance, at, out, size):
@@ -120,6 +121,56 @@ def crown(scene, middle, size, colors, seed, rings, leaf=2.6, thick=1.0):
         clump(scene, chance, at, radii, shaded(colors, (at[2] - middle[2]) / size[2]), leaf, thick)
 
 
+def heads(chance, tips, box, small=(3, 5), squat=0.85, hang=0.0):
+    """The leaves at the ends of a tree's limbs: round each tip (x, y, z, how large) one heap and some smaller ones beside
+    it, so that the crown is uneven. All of them are then moved so that the crown is `box` in the picture: half its width,
+    its lowest row and its highest. `squat` is how high a heap is for its width, `hang` how far the small ones hang."""
+    made = []
+    for x, y, z, r in tips:
+        made.append([x, y, z, r, r * 0.8, r * squat])
+        turn, count = chance.uniform(0, TAU), chance.randint(*small)
+        for k in range(count):
+            a, share = turn + TAU * k / count + chance.uniform(-0.4, 0.4), chance.uniform(0.42, 0.72)
+            far, up = r * chance.uniform(0.75, 1.05), chance.uniform(-0.45, 0.6) - hang * chance.random()
+            made.append([x + far * math.cos(a), y + far * 0.75 * math.sin(a), z + r * squat * up,
+                         r * share, r * share * 0.85, r * share * squat])  # fmt: skip
+    half, low, high = box
+    west, east = min(m[0] - m[3] for m in made), max(m[0] + m[3] for m in made)
+    for _ in range(3):  # the heights move with the depths, so this closes in on the box
+        reach = [math.hypot(m[4] * S, m[5] * C) for m in made]
+        rows = [m[1] * S + m[2] * C for m in made]
+        under, over = (min(r - q for r, q in zip(rows, reach, strict=True)),
+                       max(r + q for r, q in zip(rows, reach, strict=True)))  # fmt: skip
+        for m, r in zip(made, rows, strict=True):
+            m[2] += (low + (r - under) * (high - low) / (over - under) - r) / C
+    for m in made:
+        m[0] = (m[0] - west) * 2 * half / (east - west) - half
+    return made
+
+
+def leaves(scene, chance, made, colors, leaf=2.2, thick=1.0, seam=0.9):
+    """The heaps of a crown: those on top and toward the sun in the light, those under them in the shade."""
+    low, high = min(m[2] for m in made), max(m[2] for m in made)
+    for x, y, z, a, b, c in sorted(made, key=lambda m: -m[1]):
+        up = 2 * (z - low) / (high - low) - 1 + chance.uniform(-0.22, 0.22) - y * 0.008
+        clump(scene, chance, (x, y, z), (a, b, c), shaded(colors, up), leaf, thick, seam)
+
+
+def limbs(scene, fork, made, count, thick, color, bend=0.35, thin=0.35):
+    """The limbs from a fork to the first `count` of the large heaps `made` lists, each rising first and then leaning
+    out, with a branch off it."""
+    scene.thing(4, 0)
+    large = sorted(made, key=lambda m: -m[3])[:count]
+    for n, (x, y, z, *_r) in enumerate(large):
+        a = fork[0], fork[1], fork[2] + (n % 3) * 2.5 - 2.5
+        path = []
+        for k in range(8):
+            t = k / 7
+            out, up = t ** (1 + bend), t ** (1 - bend * 0.4)
+            path.append((a[0] + (x - a[0]) * out, a[1] + (y - a[1]) * out, a[2] + (z - a[2]) * up))
+        scene.tube(path, [thick * (1 - t / 7) + thin * t / 7 for t in range(8)], color, 9)
+
+
 def guard(scene, r=5.9, high=25.0):
     """The guard round a young trunk: flat iron bars in a round between a hoop at the foot and one at the top."""
     for k in range(8):
@@ -147,62 +198,65 @@ def stakes(scene, high=44.0):
 
 
 def street_linden(scene):
-    """The round one, dense, a full head on a straight trunk inside its guard."""
+    """The dense one: a trunk that parts under the crown into four limbs, and on them one broad uneven head."""
     flat(scene)
-    trunk(scene, 70, 2.5, 1.7, seed=3)
-    scene.thing(3, 1)
-    for sx, up in ((-1, 9), (1, 11), (-0.35, 14)):
-        limb(scene, (0, 0, 58), (sx * 13, -2, 62 + up), 1.1, 0.6)
-    crown(scene, (0, 0, 76.6), (21.5, 15.0, 10.6), LINDEN, 11,
-          ((7, 0.66, -0.30, 0.36), (6, 0.52, 0.22, 0.42), (1, 0.0, 0.46, 0.50)), 2.2)  # fmt: skip
+    chance = random.Random(11)
+    trunk(scene, 54, 2.9, 2.1, seed=3, flare=2.1)
+    made = heads(chance, ((-13, 2, 72, 7.5), (12.5, 0, 74, 7.5), (-5, 6, 81, 7.5), (6, 6, 83, 7.0), (-7, -6, 75, 6.0),
+                          (5, -7, 77, 6.0), (0, 0, 80, 7.0)), (21.5, 46.5, 70.5))  # fmt: skip
+    limbs(scene, (0, 0, 50), made, 4, 1.5, BARK)
+    leaves(scene, chance, made, LINDEN, 1.9)
     guard(scene)
 
 
 def street_acacia(scene):
-    """The broad flat one: boughs in two tiers with the sky between them, on a trunk that forks low in its crown."""
+    """The airy one: a leaning trunk that forks low, long limbs, and flat sprays of fine leaves with sky between them."""
     flat(scene)
-    trunk(scene, 60, 2.3, 1.7, ("806a55", "97806a", "62503f"), seed=5, lean=1.5)
-    scene.thing(3, 1)
-    for x, y, z in ((-13, 1, 76), (14, 2, 77), (3, 5, 82)):
-        limb(scene, (1.5, 0, 58), (x, y, z), 0.95, 0.45, "806a55", 1.5)
+    bark = ("735c48", "927a60", "54422f")
     chance = random.Random(8)
-    for at, radii in (((8, 6, 81), (10.5, 6, 4.4)), ((-11, 5, 79.0), (10.5, 6.5, 4.2)), ((15.5, 0, 75.5), (6.6, 5.5, 3.6)),
-                      ((-2, -1, 84), (10.5, 6, 4.2)), ((-15.2, -3, 73.5), (6.8, 5.4, 3.6)), ((8, -6, 73.5), (9.0, 5.4, 3.8)),
-                      ((-4.5, -8, 74.6), (8.4, 5.0, 3.8))):  # fmt: skip
-        clump(scene, chance, at, radii, ACACIA, 1.9)
+    trunk(scene, 46, 2.7, 1.9, bark, seed=5, lean=1.5, flare=2.0)
+    made = heads(chance, ((-15, 1, 73, 7.0), (15, 2, 75, 7.0), (-6, 6, 81, 7.0), (7, 5, 84, 6.5), (4, -7, 73, 5.0),
+                          (-8, -6, 74, 4.5), (0, 1, 78, 5.0)), (21.5, 46.5, 71.0), (4, 6), 0.5)  # fmt: skip
+    limbs(scene, (1.5, 0, 43), made, 4, 1.1, bark[0], 0.45)
+    leaves(scene, chance, made, ACACIA, 1.6, 0.9, 0.6)
     guard(scene)
 
 
 def street_birch(scene):
-    """The light one: a white trunk with dark marks, a narrow loose crown, held by two stakes since it is the youngest."""
+    """The light one: a white trunk that runs up through a loose crown, thin limbs that climb and leaves that hang from
+    them, held by two stakes since it is the youngest."""
     flat(scene)
     white = ("d3cdbf", "e0dacd", "4a4642")
-    trunk(scene, 84, 1.9, 0.9, white, seed=9, flare=1.35)
+    trunk(scene, 84, 2.2, 0.8, white, seed=9, flare=1.9)
     chance = random.Random(4)
-    scene.thing(0, 0)
-    for _ in range(15):
-        z, a = chance.uniform(4, 62), chance.uniform(-2.6, -0.5)
-        r = 1.95 - z / 84
-        scene.tube([(r * math.cos(a + t), r * math.sin(a + t), z) for t in (-0.45, 0.0, 0.45)], 0.42, "4a4642", 5)
-    scene.thing(2, 1)
-    for x, y, z in ((-11, 0, 68), (10, -3, 70), (-6, -4, 77), (8, 3, 80), (-2, 2, 84)):
-        limb(scene, (0, 0, z - 13), (x, y, z), 0.75, 0.35, "8b8276", 1.0)
-    for at, radii in (((8.5, 5, 78), (7.5, 5.5, 5.0)), ((-8, 5, 76.5), (7.5, 5.5, 5.0)), ((0, 3, 85.5), (7.0, 5, 4.8)),
-                      ((14, -1, 71.5), (6.2, 5, 4.4)), ((-14.4, -1, 70.4), (6.2, 5, 4.4)), ((1.5, -5, 76), (8.4, 5, 5.2)),
-                      ((7, -7, 69), (6.0, 4.4, 3.8)), ((-6.4, -7, 69.4), (6.6, 4.4, 4.0))):  # fmt: skip
-        clump(scene, chance, at, radii, BIRCH, 1.9, 0.9)
+    marks(scene, chance, 18, 60, 0.0, 2.2, 0.8, 84)
+    made = heads(chance, ((-12, 1, 68, 4.8), (12, 2, 70, 4.8), (-8, 4, 76, 5.2), (8, 4, 78, 5.0), (0, 5, 82, 5.2),
+                          (0, 2, 89, 4.4), (6, -5, 70, 4.2), (-6, -5, 72, 4.2)), (21.0, 46.5, 72.0), (6, 8), 1.2, 0.9)  # fmt: skip
+    for n, z in enumerate((50, 54, 60, 64)):
+        limbs(scene, (0, 0, z), sorted(made, key=lambda m: -m[3])[n : n + 1], 1, 0.8, "b3ab9c", 0.3)
+    leaves(scene, chance, made, BIRCH, 1.5, 0.9, 0.4)
     stakes(scene)
+
+
+def marks(scene, chance, count, high, lean, foot, top, whole):
+    """The dark bands of a birch's bark, up to `high` on a trunk `whole` high."""
+    scene.thing(0, 0)
+    for _ in range(count):
+        z, a, long = chance.uniform(4, high), chance.uniform(-2.6, -0.5), chance.uniform(0.25, 0.6)
+        t = z / whole
+        r, x = foot + (top - foot) * t + 0.05, lean * t * t
+        scene.tube([(x + r * math.cos(a + u), r * math.sin(a + u), z) for u in (-long, 0.0, long)], 0.42, "4a4642", 5)
 
 
 def tall_linden(scene):
     """The street tree of five meters, its crown three meters across."""
     flat(scene)
-    trunk(scene, 92, 3.6, 2.4, seed=13)
-    scene.thing(3, 1)
-    for sx, up in ((-1, 14), (1, 18), (-0.4, 24), (0.5, 26)):
-        limb(scene, (0, 0, 60), (sx * 22, -3, 64 + up), 1.7, 0.8)
-    crown(scene, (0, 0, 93.0), (36.5, 24.0, 22.5), LINDEN, 21,
-          ((9, 0.70, -0.40, 0.29), (9, 0.68, 0.08, 0.32), (6, 0.44, 0.48, 0.35), (1, 0.0, 0.66, 0.36)), 2.7)  # fmt: skip
+    chance = random.Random(21)
+    trunk(scene, 60, 4.2, 3.0, seed=13, flare=1.8)
+    made = heads(chance, ((-24, 2, 80, 11), (23, 0, 83, 11), (-15, 8, 96, 12), (16, 8, 99, 11), (0, 5, 108, 12),
+                          (-13, -11, 88, 9), (12, -12, 91, 9), (0, -5, 97, 10), (-22, 4, 92, 8)), (36.5, 53.0, 96.5), (4, 6))  # fmt: skip
+    limbs(scene, (0, 0, 56), made, 5, 2.2, BARK)
+    leaves(scene, chance, made, LINDEN, 2.4)
     guard(scene, 6.9, 29)
 
 
@@ -218,94 +272,103 @@ def park_oak(scene):
 
 
 def park_maple(scene):
-    """The upright one of the parks, its crown an egg on its end, a shade lighter."""
+    """The upright one of the parks: strong limbs that climb from a low fork, and a high uneven dome on them."""
     flat(scene)
-    trunk(scene, 60, 4.0, 2.8, seed=24)
-    scene.thing(4, 1)
-    for x, y, z in ((-15, 0, 62), (15, -4, 64), (-5, -7, 70)):
-        limb(scene, (0, 0, 42), (x, y, z), 2.0, 0.9)
-    crown(scene, (0, 0, 80), (28, 21, 31), LINDEN, 41,
-          ((7, 0.62, -0.50, 0.31), (8, 0.66, -0.08, 0.33), (6, 0.52, 0.34, 0.33), (1, 0.0, 0.66, 0.36)), 2.8)  # fmt: skip
+    chance = random.Random(41)
+    trunk(scene, 44, 5.0, 3.8, ("6f5a48", "8a7159", "514033"), seed=24, flare=1.9)
+    made = heads(chance, ((-17, 2, 64, 9.0), (17, 0, 67, 9.0), (-15, 6, 80, 9.5), (15, 5, 83, 9.0), (-6, 6, 95, 9.5),
+                          (6, 4, 98, 9.0), (-8, -9, 75, 8.0), (8, -10, 79, 8.0), (0, -2, 88, 9.0)), (26.0, 38.0, 86.5), (4, 6))  # fmt: skip
+    limbs(scene, (0, 0, 41), made, 5, 2.6, "6f5a48", 0.25)
+    leaves(scene, chance, made, MAPLE, 2.4)
 
 
 def park_birch(scene):
-    """The young light one of the parks: the birch grown up, with three trunks from one foot."""
+    """The light one of the parks: the birch grown up, three white trunks from one foot, its leaves hanging in veils."""
     flat(scene)
     white = ("d3cdbf", "e0dacd", "4a4642")
     chance = random.Random(14)
-    for lean, high, seed in ((-21, 80, 3), (19, 84, 4), (1, 94, 5)):
-        trunk(scene, high, 2.3, 0.9, white, seed=seed, lean=lean, flare=1.3)
-        scene.thing(0, 0)
-        for _ in range(11):
-            t = chance.uniform(0.05, 0.7)
-            a, r = chance.uniform(-2.5, -0.6), 2.35 - 1.4 * t
-            x = lean * t * t
-            scene.tube(
-                [(x + r * math.cos(a + u), r * math.sin(a + u), high * t) for u in (-0.4, 0.0, 0.4)], 0.5, "4a4642", 5
-            )
-    crown(scene, (0, 0, 84), (27, 18, 25), BIRCH, 52,
-          ((7, 0.74, -0.52, 0.25), (8, 0.66, -0.02, 0.28), (5, 0.48, 0.48, 0.28), (1, 0.0, 0.80, 0.26)), 2.4, 0.95)  # fmt: skip
+    for lean, high, seed in ((-19, 88, 3), (17, 92, 4), (1, 104, 5)):
+        trunk(scene, high, 2.7, 0.7, white, seed=seed, lean=lean, flare=1.6)
+        marks(scene, chance, 13, 62, lean, 2.7, 0.7, high)
+    made = heads(chance, ((-19, 1, 70, 6.0), (19, 1, 73, 6.0), (-17, 4, 83, 6.2), (16, 4, 87, 6.0), (-8, 6, 94, 6.5),
+                          (8, 6, 97, 6.2), (0, 3, 107, 5.6), (-2, 7, 84, 6.5), (-9, -8, 76, 5.0), (9, -9, 79, 5.0)),
+                 (25.5, 41.0, 88.0), (7, 9), 1.25, 0.9)  # fmt: skip
+    leaves(scene, chance, made, BIRCH, 1.7, 0.9, 0.4)
 
 
 def wood_pine(scene):
-    """The needle tree of the woods: whorls of drooping boughs, each smaller than the one under it."""
+    """The needle tree of the woods: boughs of uneven length in loose rounds, each a feather that hangs and lifts again at
+    its tip, the trunk to be seen under the lowest."""
     flat(scene)
-    trunk(scene, 116, 4.4, 0.8, ("66503f", "7d644f", "49382c"), seed=31)
-    chance = random.Random(17)
-    tiers = 9
-    for n in range(tiers):
-        t = n / (tiers - 1)
-        z, reach = 24 + 94 * t, 26 * (1 - t) ** 0.85 + 3.0
-        boughs = max(7, round(13 * (1 - t) + 6))
-        spots = []
-        for k in range(boughs):
-            a = TAU * (k + 0.5 * (n % 2)) / boughs + chance.uniform(-0.12, 0.12)
-            spots.append((a, reach * chance.uniform(0.90, 1.06)))
-        scene.thing(4, 1.2)
-        tones = NEEDLES if n % 2 else (NEEDLES[0], *(blend(v, "ffffff", 0.03) for v in NEEDLES[1:]))
-        for a, long in sorted(spots, key=lambda s: -math.sin(s[0])):
-            spray(scene, chance, a, long, z, tones)
+    trunk(scene, 118, 4.6, 0.6, ("66503f", "7d644f", "49382c"), seed=31, flare=1.6)
+    chance = random.Random(37)
+    rounds = 12
+    for n in range(rounds):
+        t = n / (rounds - 1)
+        z, reach = 23 + 93 * t**0.94, 26 * (1 - t) ** 0.8 + 2.4
+        count = max(5, round(6 + 8 * (1 - t)))
+        turn = n * 2.4
+        for k in range(count):
+            a = turn + TAU * k / count + chance.uniform(-0.22, 0.22)
+            long = reach * chance.uniform(0.80, 1.03)
+            feather(scene, chance, a, long, z + chance.uniform(-2.2, 2.2), t)
+    scene.thing(3, 0.5)
+    scene.turned((0, 0, 114), [(1.3, 0.0), (0.9, 3.0), (0.1, 7.5)], NEEDLES[2], 8)
 
 
-def spray(scene, chance, a, long, z, tones):
-    """A bough of needles: a flat drooping feather, its spine lighter than its sides."""
-    c, s, wide = math.cos(a), math.sin(a), max(long * 0.34, 2.2)
-    steps = 5
-    ribs = []
-    for k in range(steps + 1):
+def feather(scene, chance, a, long, z, height):
+    """A bough of a fir: from its spine twigs of needles run out and forward, the outer ones in the light."""
+    scene.thing(3, 0.7)
+    c, s = math.cos(a), math.sin(a)
+    put = lambda x, y, h: (x * c - y * s, x * s + y * c, h)  # noqa: E731
+    drop = long * (0.58 - 0.22 * height)
+    spine = lambda t: z + 5.0 - drop * t + 3.2 * max(0.0, t - 0.65) ** 1.5 * long / 12  # noqa: E731
+    steps = max(4, round(long / 3.2))
+    groups, tone = {}, chance.choice((0, 0, 1))
+    for k in range(1, steps + 1):
         t = k / steps
-        half = wide * math.sin(math.pi * min(t * 0.78 + 0.16, 1.0)) * (1.0 if k % 2 == 0 else 0.78)
-        x, down = long * t, z + 7.5 - long * 0.42 * t - 2.0 * t * t
-        ribs.append(((x, 0.0, down + 1.3), (x, half, down - 1.0), (x, -half, down - 1.0)))
-    put = lambda p: (p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2])  # noqa: E731
-    tone = tones[chance.choice((1, 2, 2, 3))]
-    under = blend(tone, tones[0], 0.6)
-    for side in (1, 2):
-        points = [put(rib[i]) for rib in ribs for i in (0, side)]
-        faces = [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(steps)]
-        scene.add(points, faces, tone)
-        scene.add([(x, y, h - 0.8) for x, y, h in points], faces, under)
-    scene.tube([put((rib[0][0], 0.0, rib[0][2] + 0.1)) for rib in ribs[1:]], 0.3, tones[3], 5)
+        x, wide = long * t, long * 0.30 * math.sin(math.pi * min(0.18 + 0.74 * t, 1.0)) + 1.2
+        for side in (-1, 1):
+            far = wide * chance.uniform(0.8, 1.15)
+            tip = put(x + far * 0.62, side * far * 0.72, spine(t) - far * 0.30 + chance.uniform(-0.4, 0.4))
+            near, next_ = put(x - 2.3, 0.0, spine(t) + 0.5), put(x + 1.5, 0.0, spine(t) + 0.5)
+            middle = put(x + far * 0.10, side * far * 0.52, spine(t) - far * 0.10)
+            front = put(x + far * 0.58, side * far * 0.28, spine(t) - far * 0.08)
+            shade = NEEDLES[min(3, (1 if t < 0.45 else 2) + (tone and t > 0.3) + (k == steps))]
+            points, faces = groups.setdefault(shade, ([], []))
+            first = len(points)
+            points += [near, middle, tip, front, next_]
+            faces.append(tuple(first + i for i in ((4, 3, 2, 1, 0) if side > 0 else (0, 1, 2, 3, 4))))
+            dark, under = groups.setdefault(NEEDLES[0], ([], []))
+            first = len(dark)
+            dark += [(p, q, h - 1.1) for p, q, h in (near, middle, tip, front, next_)]
+            under.append(tuple(first + i for i in range(5)))
+    for shade, (points, faces) in groups.items():
+        scene.add(points, faces, shade)
 
 
 def wood_beech(scene):
-    """The leaf tree of the woods: tall on a bare gray trunk, dark, its crown high."""
+    """The leaf tree of the woods: a smooth gray trunk that parts high into steep limbs, dark leaves in level sweeps."""
     flat(scene)
-    trunk(scene, 84, 4.2, 2.6, ("7d776c", "938d80", "5e594f"), seed=37, lean=-2)
-    scene.thing(4, 1)
-    for x, y, z in ((-18, 0, 84), (16, -4, 86), (-6, -8, 92)):
-        limb(scene, (-1, 0, 62), (x, y, z), 2.0, 0.9, "7d776c")
-    crown(scene, (0, 0, 104), (31, 22, 29), BEECH, 61,
-          ((7, 0.66, -0.48, 0.30), (8, 0.68, 0.0, 0.32), (6, 0.48, 0.44, 0.33), (1, 0.0, 0.68, 0.34)), 2.8)  # fmt: skip
+    chance = random.Random(61)
+    trunk(scene, 62, 5.2, 3.4, ("7d776c", "938d80", "5e594f"), seed=37, lean=-2, flare=1.9)
+    made = heads(chance, ((-20, 2, 83, 10), (20, 1, 88, 10), (-14, 7, 97, 11), (14, 7, 103, 10.5), (-2, 5, 115, 10.5),
+                          (-9, -9, 91, 8.5), (9, -10, 96, 8.5), (0, -2, 105, 9.0), (-19, 4, 106, 6.5)),
+                 (29.5, 56.0, 104.5), (4, 6), 0.7)  # fmt: skip
+    limbs(scene, (-2, 0, 59), made, 5, 2.4, "7d776c", 0.15)
+    leaves(scene, chance, made, BEECH, 2.4)
 
 
 def bush(scene):
-    """The low growth between the trees of the woods."""
+    """The low growth between the trees of the woods: twigs from one foot, and loose uneven heaps of leaves on them."""
     flat(scene)
     chance = random.Random(71)
-    for at, radii in (((7, 5, 8), (9, 7, 8)), ((-8, 4, 7), (9, 7, 7)), ((0, -1, 10), (9, 7, 8)), ((12, -3, 5), (7, 5.5, 5.5)),
-                      ((-12, -4, 5), (7, 5.5, 5.5)), ((2, -7, 5), (8, 5.5, 5.5))):  # fmt: skip
-        clump(scene, chance, at, radii, BEECH, 2.2)
+    made = heads(chance, ((-10, 3, 9, 6.5), (9, 4, 11, 7.0), (0, 1, 13, 7.0), (-5, -5, 7, 4.5), (7, -5, 6, 4.8)),
+                 (20.0, -3.0, 18.5), (4, 6), 0.9)  # fmt: skip
+    scene.thing(3, 1)
+    for x, y, z in ((-9, -4, 10), (-3, -6, 9), (4, -6, 10), (10, -4, 9)):
+        limb(scene, (x * 0.3, -3.0, 0), (x, y, z), 0.8, 0.4, "66503f")
+    leaves(scene, chance, made, BEECH, 2.0, 1.0, 0.8)
 
 
 def pit(scene, broken=False):

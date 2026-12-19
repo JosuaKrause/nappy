@@ -3,10 +3,10 @@
     uv run python sheets.py --today DIR [--renders DIR] [--out DIR] [--only NAME ...]
 
 Run from the repository root. `--today` holds the game's drawings of today as `tools/svg-preview.sh --scale 1` writes
-them (the README has the command). The streets are those of `wider.py` in `golden-pelican-a-van-fills-its-sidewalk-
-2026-12-19`, the floors and a park's paths those of `sandy-penguin-the-ground-2026-12-19`, the houses, the people and the
-vehicles those of the folders these two load, all run from there. A picture has two pixels for each pixel of the game,
-the size on screen; the ones named `-large` have six.
+them (the README has the command). The streets and the vans are those of `long.py` in `golden-pelican-a-van-fills-its-
+sidewalk-2026-12-19`, the floors and a park's paths those of `sandy-penguin-the-ground-2026-12-19`, the houses, the people
+and the cars those of the folders these two load, all run from there. `before/` has the first models of the trees. A
+picture has two pixels for each pixel of the game, the size on screen; the ones named `-large` have six.
 """
 
 import argparse
@@ -33,12 +33,13 @@ def script(path, name):
     return made
 
 
-wider = script(STREETS / "wider.py", "wider")
-chosen = wider.chosen
+long = script(STREETS / "long.py", "long")
+chosen = long.chosen
 fronts, sheet, kit, base, ZOOM = chosen.fronts, chosen.sheet, chosen.kit, chosen.base, chosen.ZOOM
 first, lay = fronts.first, script(GROUND / "lay.py", "lay")
 ART = Path("art/illustrated/svg-transfer")
 SHADE = 0.22  # `Palette.SHADOW`
+NEAR, FAR = 5, 8  # where a post stands at a hedge's end, from the way in: at a side running up, at one running across
 DUSK = tuple(a * b for a, b in zip((0.82, 0.86, 0.95), (0.52, 0.54, 0.74), strict=True))  # the third act's, at dusk
 TILE = 32
 
@@ -46,12 +47,16 @@ TILE = 32
 class Kit:
     """The things as rendered, and the drawings of today."""
 
-    def __init__(self, renders, today):
-        self.renders, self.old_ones = renders, today
-        self.table = json.loads((renders / "parts.json").read_text())
+    def __init__(self, renders, today, others=None):
+        """`others` has the things that `renders` does not."""
+        self.renders, self.old_ones, self.others = renders, today, others
+        self.own = json.loads((renders / "parts.json").read_text())
+        self.table = (others.table if others else {}) | self.own
 
     @functools.cache  # noqa: B019
     def picture(self, name):
+        if name not in self.own:
+            return self.others.picture(name)
         return Image.open(self.renders / f"{name}.png").convert("RGBA")
 
     @functools.cache  # noqa: B019
@@ -188,42 +193,60 @@ def three(picture, box=None):
 # ---------------------------------------------------------------------------------- the groups ---
 
 
-def street_trees(parts, out):
-    def new(dusk=False):
-        made = Place(parts, floor("sidewalk", (544, 184)))
-        made.tree("street_linden", 60, 130).tree("street_acacia", 140, 130).tree("street_birch", 220, 130)
-        made.flat("pit", 288, 130).flat("pit_torn", 336, 130)
-        made.tree("tall_linden", 480, 130)
-        made.her(80, 104).walks(176, 136, "west", 5).walks(400, 134, "east", 1)
-        return made.drawn()
+def named(picture, names):
+    """A picture with a strip under it that names what stands in it, each name under the place it stands at."""
+    made = Image.new("RGB", (picture.width, picture.height + 30), kit.PAPER)
+    made.paste(picture, (0, 0))
+    for x, name in names:
+        kit.writer(20)(ImageDraw.Draw(made), (x * ZOOM, picture.height + 15), name, "mm")
+    return made
 
-    old = Place(parts, floor("today_sidewalk", (544, 96)))
-    for x, name in ((60, "tree_a"), (140, "tree_b")):
+
+def row_of_trees(parts, names, ground, high, foot, pits=()):
+    """Trees side by side, drawn and named. `names` are (thing, its name, where it stands)."""
+    made = Place(parts, floor(ground, (560, high)))
+    for thing, _name, x in names:
+        made.tree(thing, x, foot, thing in pits)
+    made.her(*HER)
+    return named(made.drawn(), [(x, name) for _thing, name, x in names])
+
+
+HER = (500, 130)
+STREET_TREES = [("park_oak", "Oak", 56), ("street_linden", "Linden", 146), ("street_acacia", "Acacia", 216),
+                ("street_birch", "Birch", 286), ("tall_linden", "Linden of 5 meters, not used", 390)]  # fmt: skip
+PARK_TREES = [("park_oak", "Oak", 52), ("park_maple", "Maple", 138), ("park_birch", "Birch", 206),
+              ("wood_pine", "Fir", 280), ("wood_beech", "Beech", 358), ("bush", "Bush", 424)]  # fmt: skip
+
+
+def street_trees(parts, out):
+    before, pits = Kit(FOLDER / "before", None, parts), [name for name, *_ in STREET_TREES[1:]]
+    new = row_of_trees(parts, STREET_TREES, "sidewalk", 176, 130, pits)
+    under = Place(parts, floor("sidewalk", (272, 60)))
+    under.flat("pit", 60, 30).flat("pit_torn", 130, 30).walks(200, 48, "east", 1)
+    old = Place(parts, floor("today_sidewalk", (272, 60)))
+    for x, name in ((60, "tree_a"), (130, "tree_b")):
         pit = parts.today("tree_pit")
-        kit.stand(old.scene, pit, (x, 72), (pit.width / 2, pit.height / 2))
-        old.old(name, x, 72, oval=parts.today(name).width * 0.28)
-    old.her(200, 76).walks(300, 72, "west", 5)
-    drawn = new()
+        kit.stand(old.scene, pit, (x, 44), (pit.width / 2, pit.height / 2))
+        old.old(name, x, 44, oval=parts.today(name).width * 0.28)
+    old.walks(200, 48, "west", 5)
     first.page(
         [
+            [(new, "New: the street's trees beside the oak of the parks")],
+            [(row_of_trees(before, STREET_TREES, "sidewalk", 176, 130, pits), "Before: the first models")],
             [
-                (
-                    drawn,
-                    "New: three kinds of street tree, the ground of one, what one leaves that fell, and the tree of 5 meters",
-                )
+                (under.drawn(), "New: the ground of one, and what one leaves that fell"),
+                (old.drawn(), "Today: two kinds"),
             ],
-            [(old.drawn(), "Today: two kinds")],
         ],
         out / "street-trees.png",
     )
-    kit.keep(three(drawn, (20, 40, 250, 180)), out / "street-trees-large.png")
+    kit.keep(three(new, (0, 24, 470, 191)), out / "street-trees-large.png")
 
 
 def park_trees(parts, out):
-    made = Place(parts, floor("grass", (544, 184)))
-    made.put("park_oak", 66, 136).put("park_maple", 176, 136).put("park_birch", 270, 136)
-    made.walks(124, 138, "west", 5).her(330, 136)
-    wood = Place(parts, floor("forest", (544, 184)))
+    before = Kit(FOLDER / "before", None, parts)
+    new = row_of_trees(parts, PARK_TREES, "grass", 176, 130)
+    wood = Place(parts, floor("forest", (560, 184)))
     chance = random.Random(3)
     for k, (x, y) in enumerate(
         ((60, 100), (150, 96), (236, 102), (500, 98), (100, 146), (196, 150), (290, 146), (452, 150))
@@ -232,19 +255,20 @@ def park_trees(parts, out):
         if chance.random() < 0.6:
             wood.put("bush", x + 44, y + 4)
     wood.her(356, 132)
-    old = Place(parts, floor("today_grass", (544, 80)))
+    old = Place(parts, floor("today_grass", (560, 80)))
     for x, name, size in ((60, "tree_a", 1.25), (130, "tree_b", 1.25), (190, "tree_a", 0.75), (236, "tree_b", 1.0)):
         old.old(name, x, 68, size, oval=parts.today(name).width * 0.28 * size)
     old.her(320, 68)
-    drawn, woods = made.drawn(), wood.drawn()
     first.page(
         [
-            [(drawn, "New: the trees of the parks, an oak, a maple and a birch")],
-            [(woods, "New: the woods, with fir, beech and low bushes")],
+            [(new, "New: the trees of the parks and of the woods beside the oak")],
+            [(row_of_trees(before, PARK_TREES, "grass", 176, 130), "Before: the first models")],
+            [(wood.drawn(), "New: the woods, with fir, beech and low bushes")],
             [(old.drawn(), "Today: the street's two trees, smaller and larger, in parks and woods")],
         ],
         out / "park-trees.png",
     )
+    kit.keep(three(new, (0, 8, 450, 191)), out / "park-trees-large.png")
 
 
 def lights(parts, out):
@@ -302,7 +326,7 @@ def lights(parts, out):
             [
                 (
                     signals,
-                    "New: traffic lights from the front, the sides and behind; at the right the lights for people on foot",
+                    "New: traffic lights from the front, the sides and behind; at the right the lights for people on foot, for the main road",
                 )
             ],
             [(old.drawn(), "Today: traffic lights alone")],
@@ -357,6 +381,10 @@ def playground(parts, out):
     )
 
 
+# Where the post stands in the last tile of a hedge, from its middle, by the side the hedge goes on at.
+POST_AT = {1: (16 - FAR, 0), 2: (FAR - 16, 0), 4: (0, 12 - NEAR), 8: (0, NEAR - 12)}
+
+
 def ring(place, x, y, columns, rows, gaps, kind="hedge"):
     """A hedge round a rectangle of tiles 32 wide and 24 deep, its north-west corner at a point. `gaps` are the tiles
     left open."""
@@ -370,21 +398,25 @@ def ring(place, x, y, columns, rows, gaps, kind="hedge"):
             bit for bit, (a, b) in ((1, (-1, 0)), (2, (1, 0)), (4, (0, -1)), (8, (0, 1))) if (c + a, r + b) in cells
         )
         letter = f"_{'abc'[(c + r * 2) % 3]}" if links in (3, 12) else ""
-        place.put(f"{kind}_{names[links]}{letter}", x + 32 * c + 16, y + 24 * r + 12)
+        at = x + 32 * c + 16, y + 24 * r + 12
+        place.put(f"{kind}_{names[links]}{letter}", *at)
+        if kind == "hedge" and links in POST_AT:
+            dx, dy = POST_AT[links]
+            place.put("gatepost", at[0] + dx, at[1] + dy, before=0.1)
 
 
 def hedges(parts, out):
-    made = Place(parts, floor("grass", (608, 224)))
-    ring(made, 16, 44, 8, 6, [(3, 5), (4, 5), (0, 2), (0, 3)])
-    ring(made, 336, 44, 8, 6, [(3, 5), (4, 5), (0, 2), (0, 3)], "hedge_low")
-    made.her(92, 116).walks(210, 208, "west", 5).her(412, 116).walks(530, 208, "west", 5)
-    made.put("round_bed", 190, 120).put("long_bed", 510, 120)
+    made, gaps = Place(parts, floor("grass", (608, 248))), [(3, 6), (4, 6), (0, 2), (0, 3), (0, 4)]
+    ring(made, 16, 44, 8, 7, gaps)
+    ring(made, 336, 44, 8, 7, gaps, "hedge_low")
+    made.her(92, 128).walks(210, 232, "west", 5).her(412, 128).walks(530, 232, "west", 5)
+    made.put("round_bed", 190, 132).put("long_bed", 510, 132)
     first.page(
         [
             [
                 (
                     made.drawn(),
-                    "Left a hedge of 1.2 meters, right one of 60 centimeters; flower beds. The game has none of these today",
+                    "Left a hedge of 1.2 meters with stone posts at its ways in, right one of 60 centimeters; flower beds. None is in the game",
                 )
             ]
         ],
@@ -396,9 +428,18 @@ def hedges(parts, out):
 
 
 def street(parts, out):
-    """The crossing of `wider.py`'s picture G with everything that stands on a sidewalk."""
-    wider.lay_out((80, 72))
+    """A crossing on the main road, its streets and its vans those of `long.py`'s picture J, with everything that stands
+    on a sidewalk."""
+    long.wider.lay_out(long.WALKS)
     up, down = chosen.UP, chosen.ACROSS
+    chosen.VEHICLES = [
+        (name, way, 226 if (name, way) == ("delivery_van", "west") else at, edges, paint)
+        for name, way, at, edges, paint in chosen.VEHICLES
+        if (name, way) != ("car", "south")
+    ] + [
+        ("delivery_van", "south", 100, (up.road, (up.road + up.far_walk) / 2), None),
+        ("delivery_van", "east", 150, ((down.road + down.far_walk) / 2, down.far_walk), None),
+    ]
 
     def made(dusk):
         scene = chosen.ground(GROUND)
@@ -409,7 +450,7 @@ def street(parts, out):
         place.tree("street_linden", 126, north).tree("street_birch", 250, south).tree(
             "street_acacia", up.far_walk + 16, 106
         )
-        place.put(f"street_lamp_south{on}", 290, down.road - 8).put(f"street_lamp_north{on}", 150, down.far_walk + 9)
+        place.put(f"street_lamp_south{on}", 312, down.road - 8).put(f"street_lamp_north{on}", 62, down.far_walk + 9)
         place.put(f"street_lamp_west{on}", up.far_walk + 9, 188).put(f"street_lamp_north{on}", 690, down.far_walk + 9)
         east, west = up.far_walk + 16, up.road - 16  # the sidewalks' tiles by the road
         # Heads for the traffic that comes from the south, the north, the west and the east, where the game has them.
@@ -417,12 +458,17 @@ def street(parts, out):
         place.put("signal_west_red", up.begins - 16, south - 4).put("signal_east_red", up.ends + 16, north + 4)
         place.put("walk_west_stop", east - 4, down.road - 22).put("walk_east_stop", west + 4, down.far_walk + 22)
         place.put("bin", 22, down.far_walk + 14)
-        chosen.stand_vehicles(place.street)
+        long.stand_vehicles(place.street)
         place.her(48, down.road - 22)
         place.walks(40, 226, "west", 5, sheet.places.OTHER_COAT)
         place.walks(up.begins + 30, 202, "north", 2).walks(up.far_walk + 52, 120, "south", 1, sheet.places.OTHER_COAT)
         place.walks(206, down.far_walk + 52, "east", 3)
+        for wall in ((0, 0, up.begins, chosen.LINE), (up.ends, 0, chosen.SIZE[0], chosen.LINE)):
+            place.cast.paste(0, tuple(side * ZOOM for side in wall))  # a shadow ends at the foot of a house
+        shade = chosen.base.police.shade
+        chosen.base.police.shade = long.on_the_ground(shade)
         whole = place.drawn().convert("RGBA")
+        chosen.base.police.shade = shade
         for x in (0, up.ends):
             kit.stand(whole, fronts.roof(320), (x, down.ends), (0, 0))
         return whole.convert("RGB")
@@ -446,21 +492,21 @@ def park(parts, out):
     ring(place, at, at + 4, 10, 13, [(4, 0), (5, 0), (4, 12), (5, 12), *((c, r) for c in (0, 9) for r in (5, 6, 7))])
     middle = at + 160
     place.put("round_bed", middle, middle)
-    place.put("bench_south", middle - 52, middle - 62).put("bench_south", middle + 52, middle - 62)
-    place.put("bench_east", middle - 36, at + 250).put("bench_west", middle + 36, at + 62)
+    place.put("bench_south", middle - 56, middle - 62).put("bench_south", middle + 52, middle - 62)
+    place.put("bench_west", at + 190, at + 238)
     place.put("bin", middle + 86, middle - 58)
-    place.put("park_lamp", middle - 30, at + 46).put("park_lamp", middle + 30, at + 284)
-    place.put("park_lamp", at + 52, middle + 30).put("park_lamp", at + 268, middle - 28)
-    place.put("park_oak", at + 76, at + 108).put("park_birch", at + 262, at + 112)
-    place.put("park_maple", at + 66, at + 262).put("swing", at + 242, at + 262)
-    place.put("long_bed", at + 92, at + 252)
-    place.her(middle - 74, middle + 34).walks(middle + 64, middle + 30, "west", 5).walks(
+    place.put("park_lamp", at + 134, at + 98).put("park_lamp", at + 134, at + 262)
+    place.put("park_lamp", at + 44, at + 128).put("park_lamp", at + 268, middle - 28)
+    place.put("park_oak", at + 70, at + 108).put("park_birch", at + 262, at + 112)
+    place.put("park_maple", at + 52, at + 264).put("swing", at + 242, at + 262)
+    place.put("long_bed", at + 94, at + 254)
+    place.her(middle - 74, middle + 26).walks(middle + 64, middle + 30, "west", 5).walks(
         middle + 4, at + 300, "north", 2
     )
     place.walks(at + 220, at + 356, "east", 3, sheet.places.OTHER_COAT)
     drawn = place.drawn()
     kit.keep(drawn, out / "park.png")
-    kit.keep(three(drawn, (at + 60, at + 60, at + 320, at + 290)), out / "park-large.png")
+    kit.keep(three(drawn, (at - 14, at + 96, at + 246, at + 326)), out / "park-large.png")
 
 
 PAGES = {"street-trees": street_trees, "park-trees": park_trees, "lights": lights, "square": things,

@@ -7,14 +7,17 @@ beside what the game draws today.
 **What the player is shown:** `street.png`, one whole crossing, and `park.png`, one whole park, both as large as on the screen; then each
 group beside today's.
 
-**What the player is asked:**
+**What the player has said:**
 
-1. Does anything look wrong, or like something else than it is? Any one thing can be turned down alone.
-2. The tree on a sidewalk: the small one of 72 pixels, which the plan has, or the one of 5 meters beside it (`street-trees.png`)?
-3. Which of the things the game does not have today are wanted at all: street lamps, park lamps, lights for people on foot, litter bins,
-   flower beds, the slide, the sandbox and the seesaw? (Whether some parks get hedges is a question of its own, the entry feathery-hawk.)
+- Everything on the page that showed these may go into the game (inbox #2439), and the new things are liked, the lights for people on foot
+  "for the main road", with the remark to be careful about placing them (inbox #2445). So all that is new stays. The lights for people on
+  foot stand at the main road's crossings only. Where each thing stands is planned apart before it goes into the game.
+- The oak of the park is the tree they like most, since it looks most realistic; the other trees are to look like trees as well, and which
+  stand where is decided after that (inbox #2444). Every other tree is modelled again for it: `street-trees.png` and `park-trees.png`.
+- Hedges go in park by park, some with two ways in, some with four, some parks with none (inbox #2442).
 
-The review items are `docs/review/2026-12-14-sandy-penguin-dusky-otter.md` and `2026-12-14-sandy-penguin-plucky-newt.md`.
+**What is open:** which trees stand where, once they are seen. The street tree is the small one of the plan; the player did not answer
+on its size, was told that the small one stays unless they object, and the tree of 5 meters is modelled and not used.
 
 **Claim.** Each thing is a model at the plan's 25 pixels a meter, seen by the game's camera in the light of the new fronts and roofs, and
 each shadow is worked out from its model.
@@ -29,11 +32,11 @@ Sizes are width by height in pixels of the game, today's without their soft oval
 
 | Today | Size today | Here | Size here | Parts in `renders/` |
 |---|---|---|---|---|
-| Street tree, two kinds | 30 by 41, 24 by 49 | three kinds, newly planted, with an iron guard or two stakes | 50 by 79 | `street_linden`, `_acacia`, `_birch` |
-| none | | the tree of 5 meters, beside them | 80 by 105 | `tall_linden` |
+| Street tree, two kinds | 30 by 41, 24 by 49 | three kinds, newly planted, with an iron guard or two stakes | 50 by 80, 50 by 80, 47 by 80 | `street_linden`, `_acacia`, `_birch` |
+| none | | the tree of 5 meters, beside them, not used | 80 by 107 | `tall_linden` |
 | The earth a tree stands in, with its grate | 32 by 32 | a cast grate in a stone rim | 28 by 22 | `pit` |
 | The same where a tree fell | the same picture, the grate whole | the earth torn up, no grate | 28 by 22 | `pit_torn` |
-| Tree in a park or the woods: the street's two, drawn 0.75 to 1.25 times as large | 18 to 38 wide | oak, maple and birch for parks; fir, beech and a low bush for the woods | 93 by 112, 58 by 98, 56 by 95; 64 by 111, 65 by 116, 44 by 29 | `park_*`, `wood_*`, `bush` |
+| Tree in a park or the woods: the street's two, drawn 0.75 to 1.25 times as large | 18 to 38 wide | oak, maple and birch for parks; fir, beech and a low bush for the woods | 93 by 112, 60 by 98, 58 by 96; 61 by 109, 67 by 117, 46 by 27 | `park_*`, `wood_*`, `bush` |
 | Traffic light: front, side, back, the lit lamp painted on | 10 by 42 | the same three views and the mirrored side, each lamp lit, and dark for a day with no power | 20 by 80 | `signal_<way>_<lamp>` |
 | Lantern at the quay | 12 by 74 | dark and lit | 22 by 94 | `quay_lantern`, `_lit` |
 | Rail at the quay | 32 by 17 | a piece of two tiles | 64 by 28 | `quay_rail` |
@@ -47,9 +50,10 @@ Sizes are width by height in pixels of the game, today's without their soft oval
 | none | | slide, sandbox, seesaw | 76 by 52, 60 by 43, 76 by 33 | `slide`, `sandbox`, `seesaw` |
 | none | | street lamp facing four ways, dark and lit | 18 to 35 by 88 to 99 | `street_lamp_<way>`, `_lit` |
 | none | | lamp for parks and squares, dark and lit | 20 by 85 | `park_lamp`, `_lit` |
-| none | | light for people on foot: stop, walk, dark, from four sides | 16 by 63 | `walk_<way>_<state>` |
+| none | | light for people on foot, for the main road's crossings: stop, walk, dark, from four sides | 16 by 63 | `walk_<way>_<state>` |
 | none | | litter bin | 22 by 33 | `bin` |
 | none | | hedge a whole tile deep, 1.2 meters high and 60 centimeters high, in pieces that join | a tile and what stands over it | `hedge_*`, `hedge_low_*` |
+| none | | stone gatepost, 1.76 meters high with its cap, at the ends of the high hedge beside a way in | 20 by 44 | `gatepost` |
 | none | | a round flower bed and a long one | 64 by 45, 70 by 29 | `round_bed`, `long_bed` |
 
 The game has no street signs, so there are none here.
@@ -69,11 +73,11 @@ The game has no street signs, so there are none here.
 
 | Picture | What it shows |
 |---|---|
-| `street.png`, `street-large.png` | A crossing with trees, lamps, traffic lights, a bin, her, walkers, cars and vans. Its streets are the ones the player has chosen: a sidewalk 80 wide and a road of 128 running up, one of 72 and 96 running across |
+| `street.png`, `street-large.png` | A crossing on the main road with trees, lamps, traffic lights, lights for people on foot, a bin, her, walkers, cars and vans. Its streets are the ones the player has chosen: a sidewalk of 80 and a road of 128 running up (inbox #2427), 72 and 96 running across ("the cross looks good now", inbox #2434, said of a crossing of these sizes), with the vans of real size that stood in it |
 | `street-dusk.png` | The same at dusk with the lamps lit |
-| `park.png`, `park-large.png` | A park on a block of 320 by 320 with a hedge and a way in at each of its four paths |
-| `street-trees.png`, `street-trees-large.png` | The street trees, what is under them, the tree of 5 meters |
-| `park-trees.png` | The trees of the parks and of the woods |
+| `park.png`, `park-large.png` | A park on a block of 320 by 320 with a hedge and a way in at each of its four paths, each between two gateposts |
+| `street-trees.png`, `street-trees-large.png` | The street trees and the tree of 5 meters in one row with the oak, named; the first models under them; what is under a tree; today's |
+| `park-trees.png`, `park-trees-large.png` | The trees of the parks and of the woods in one row with the oak, named; the first models under them; the woods; today's |
 | `lamps.png` | The lamps by day and lit at dusk, the quay's rail |
 | `signals.png`, `signals-large.png` | Traffic lights and lights for people on foot |
 | `square.png`, `square-large.png` | Fountain, statue, benches, bin, sacks, posts, litter |
@@ -84,18 +88,35 @@ The large ones are three times as large as on the screen.
 
 ## Trees
 
-- **By the plan (3.7)** a street tree is 72 pixels high, its trunk bare up to 46 and its crown 44 by 26. These are that, with the dark line
-  round them 46 by 28. The plan sized the crown so that it never hides a whole person.
-- **The three kinds have crowns of one size**: round and dense, broad and flat with the sky between its boughs, small and loose on a white
-  trunk. The last is the youngest and stands between two stakes; the other two have a guard of iron bars.
+- **What makes the oak read as real is in every tree now:** a trunk that widens at its foot and parts into limbs, the limbs seen under the crown,
+  and leaves in uneven heaps round the limbs' ends, light on top and dark below. The first models had a straight trunk and an even ball or
+  ring of leaves on it. `before/` keeps them, as they were at 5bd3ebdc0a9c27af24e8b0cd01adaea6bad4f2ad. The oak is unchanged to the byte.
+- **By the plan (3.7)** a street tree is 72 pixels high, its trunk bare up to 46 and its crown 44 by 26. These are that, give or take two: with
+  the dark line round them the crowns are 42 to 46 wide, and the thin limbs show from 40 up. The plan sized the crown so that it never hides a
+  whole person.
+- **The three kinds of street tree:** the linden dense and broad; the acacia on a leaning trunk that forks low, flat sprays of yellowish leaves with
+  the sky between them; the birch white, its trunk seen through a loose crown that hangs. The birch is the youngest and stands between two
+  stakes; the other two have a guard of iron bars.
 - **The tree of 5 meters hides far more**: its crown is about three times the area. It hides somebody who stands at the wall behind it whole.
-- **The parks' trees are grown ones**, so that a park looks older than the street round it. An oak's crown hides 87 by 59 pixels of what is
-  behind it, more than anything does today.
+- **The parks' trees are grown ones**, so that a park looks older than the street round it: the oak; the maple, an upright dome on a low fork, the
+  lightest green; the birch, three white trunks from one foot under hanging leaves. An oak's crown hides 87 by 59 pixels of what is behind it,
+  more than anything does today.
+- **In the woods** the fir has boughs of uneven length that hang and lift at the tip, and the beech level sweeps of dark leaves on a smooth gray
+  trunk that parts high. The bush is low and loose.
+- Their pictures are within three pixels of the first models' size, so what the game works out from a tree's width comes out the same. The trunks
+  are up to 6 pixels wider at the foot. The
+  photographs looked at are `courtyard-park-01.jpg` (bare trees that part into limbs, and firs), `street-block-fronts-from-above-01.jpg` and
+  `street-corner-crosswalk-02.jpg` in `docs/reference/`.
 
 ## Does she see at a glance what she cannot walk through?
 
-- **The high hedge reads as a wall**: its top is light, its side toward the street dark, and it fills its tile from edge to edge. The low one
-  has the same colors and half the height. Both fill the same ground, so they block the same.
+- **The high hedge reads as a wall**: its top is light, its side toward the street dark (about 103 and 71 of 255, as in the pictures of
+  `feathery-hawk-the-hedges-picture-2026-12-19`, pull request #2438, whose light and dark and gateposts it takes), and it fills its tile from edge to edge. The
+  low one has the same colors and half the height. Both fill the same ground, so they block the same.
+- **This is the hedge the game gets.** Beside a way in its last piece stops short of the tile's end, and a gatepost stands in what is left, so
+  that the way in keeps its whole width. The low hedge has no posts.
+- **A way in on the east or west side is three tiles deep**, 72 pixels, since two are hard to see: the hedge south of it stands up over 13 of them
+  and the gatepost there over 30. On the north and south sides it is two tiles wide, 64.
 - **The fountain and the statue stand on the four tiles that block today.** The fountain's foot is 64 by 41 pixels, the statue's 54 by 35,
   where the body she meets today is a round of 52. Both feet cover the middles of the four tiles.
 - **A post's ring of pale paint** shows that a row of posts is there. Today's are seen from above and read as buttons on the ground.
@@ -112,13 +133,14 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 ## What looks weak
 
 - **A crossing with all of it is crowded.** Four traffic lights, two lights for walkers and two lamps stand round one junction in `street.png`.
+  Where they stand there is picked by hand; the places are planned apart.
 - **From the side and from behind, the light for people on foot tells little**, and the traffic light's lamp from the side is 3 pixels wide, as
   it is today. The green figure's legs merge at the game's size.
 - **The bars of the guard round a young trunk** are a gray tangle at the game's size, and so is their shadow.
-- **The fir** is stiff, like a toy, and its boughs reach the ground, so it hides more than a leaf tree.
+- **The street trees' crowns are small and flat for their trunks**, which the plan's 44 by 26 makes them, so they look cut to shape.
+- **The fir's boughs reach the ground**, so it hides more than a leaf tree.
 - **The torn earth of a fallen tree** reads as a hole more than as earth.
-- **A hedge's way in on its east or west side looks smaller than it is**, since the hedge behind it stands up over it. Three tiles are open on those sides
-  in `park.png` and two in `hedges.png`.
+- **A hedge's way in on its east or west side** still looks smaller than one on the north side, though it is deeper.
 - **The lit lamps throw no light** on the ground round them.
 - The playground's blue and red are the brightest things in a park after the flowers.
 
@@ -127,41 +149,42 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 - **Everything in the list with "none" under today**, but for the tree of 5 meters (the plan), the hedges (the entry feathery-hawk) and the
   flower beds and bins (the orchestrating session's list).
 - **The kinds of trees**, the guard, the stakes, the grate, and that parks and woods have trees of their own.
+- **Three tiles for a way in on the east and west sides**, and that the low hedge has no gateposts.
 - **The street lamp's bent top** and that all lamps are dark green iron.
 - **The light for people on foot is a red figure over a green one**, as in much of Europe, since the traffic light has those colors already. In the
   United States it is an orange hand and a white figure.
 - **Square steps under the statue**, and the book. Today's round base is drawn as if seen from straight above.
 - **The bench's sizes are those of `dappled-gecko-bench-from-the-side-2026-12-19`** to the unit, so that the people who sit on that one sit on
   this; its look is now that of the new fronts.
-- **A hedge's tile is 32 wide and 24 deep**, the player's tile of the streets (inbox #2425).
+- **A hedge's tile is 32 wide and 24 deep.** The player said that tiles can be rectangular and liked what was shown (inbox #2425 and #2427); the
+  depth of 24 is the orchestrating session's pick.
 - **Litter at twice its true size**; at its true size a can is 3 pixels.
 
 ## What putting it into the game needs
 
 - **Numbers that are worked out from a picture's size today must be set first, or they change with it:** how far an event keeps from a street
-  tree (`TreePictures.widest_reach()`, 0.28 of the picture's width: from 8 to 14 pixels, or 22 with the tree of 5 meters), how far apart a park's trees stand
-  (`City._min_tree_spacing()`: from 38 to 116 pixels, so ten no longer fit a park), the size of the place under the swings where day 12's task is
+  tree (`TreePictures.widest_reach()`, 0.28 of the picture's width: from 11 to 14 pixels, or 22 with the tree of 5 meters), how far apart a park's trees stand
+  (`City._min_tree_spacing()`: from 50 to 116 pixels, so ten no longer fit a park), the size of the place under the swings where day 12's task is
   done (`Prop.swing_frame_base()`), and a post's body (`Prop.bollard_shape()`).
 - **A park tree is drawn 0.75 to 1.25 times its size today**, which would blur these. The three kinds take the place of that.
 - **The fountain's and the statue's body** made to fit the new foot, and both drawn from its middle as today.
-- **A street lamp, a light for people on foot, a bin, a flower bed and a hedge need a place**: no rule of the city puts one anywhere. A hedge also
-  blocks, which the entry feathery-hawk designs.
+- **A street lamp, a light for people on foot, a bin, a flower bed and a hedge need a place**: no rule of the city puts one anywhere, and the player
+  asks for care with it (inbox #2445), so where each stands, what it blocks, hides and crowds is planned apart first. The lights for people
+  on foot stand at the main road's crossings only. A hedge also blocks, which the entry feathery-hawk designs.
 - **A lit lamp drawn over the dusk.** The game's tint turns everything blue, the lamp's glass too; in the pictures the light is left out of it.
 - **The traffic light drawn whole for each lamp** in place of a painted patch, or the lamp cut out of these.
 - **Shadows from outlines**, as the roof things have them, in place of ovals.
 
 ## Make them again
 
-Made at 55cdbd1f31f36f03d682d27d734b6955b32c5313 of `refs/pull/2433/head`, with Blender 5.2.5 LTS, with no window. The streets
-and the ground are taken from two pull requests that are not merged yet: 2422 at ab0d38fa5f6105e46bf5da7299d5afd9c19568de and 2410
-at a09b67948439167e75b9d21fbd4bdd4375fd849f. Once their folders are on main, the two `git archive` lines are not needed. From the
-root of the repository, `DIR` a
-folder outside it:
+Made at PICTURES of `refs/pull/2433/head`, with Blender 5.2.5 LTS, with no window. The streets and
+the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f. The ground is
+taken from a pull request that is not merged yet, 2410 at a09b67948439167e75b9d21fbd4bdd4375fd849f; once its folder is on main, the `git archive`
+line is not needed. From the root of the repository, `DIR` a folder outside it:
 
 ```bash
 here=docs/evidence/sandy-penguin-the-streets-furniture-2026-12-19
-git fetch origin refs/pull/2422/head refs/pull/2410/head
-git archive ab0d38fa5f6105e46bf5da7299d5afd9c19568de docs/evidence/golden-pelican-a-van-fills-its-sidewalk-2026-12-19 | tar -x
+git fetch origin refs/pull/2410/head
 git archive a09b67948439167e75b9d21fbd4bdd4375fd849f docs/evidence/sandy-penguin-the-ground-2026-12-19 | tar -x
 tools/svg-preview.sh --scale 1 --out DIR art/props/{tree_a,tree_b,tree_pit,signal_head,signal_head_back,signal_head_side}.svg \
     art/props/{quay_lantern,quay_rail,bollard,statue,fountain,swing_frame,garbage_sack,garbage_sacks_pile}.svg art/crowd/park_bench.svg
@@ -172,5 +195,6 @@ uv run python $here/sheets.py --today DIR
 `--card` renders on an NVIDIA card through CUDA; without it the processor does. `--only NAME ...` makes some things or pages alone.
 
 - `make.py` renders every thing with its shadow; `trees.py`, `lights.py`, `square.py` and `garden.py` have the models.
+- `before/` has the first models of the trees, for the rows of the two sheets that show them; their scripts are in the commit named under "Trees".
 - `stand.py` names where the camera, the light, the lines and the shadows come from: the folders of the first shop and of the roofs, unchanged.
 - `sheets.py` puts the pictures together. The people, the cars and the houses are those of the folders it names.
