@@ -75,6 +75,8 @@ The game is laggy on a phone (the player's own words in `docs/TELEMETRY.md`, 202
 
 So the design counts redraws, a figure's idle costing: a blink two redraws every 3 to 6 s, a breath or a lean one redraw every 1.5 to 3.4 s, so under one redraw a second a figure; and **what has to be measured** before the second step is shipped: on a phone, with `?debug=1&framerecord=1` (`docs/TELEMETRY.md`, "Per-system frame records"), the `draw` and `render` buckets and the canvas-item and draw counts with a park of the most people the game places on screen, standing, once with and once without the idle motions. A park figure is one canvas with a body and a trim layer today and is not split into a static and a moving span as the busker is, so the first step's measurement decides whether a blink is a swap of the trim layer alone or a split.
 
+**Measured, for the pictures of the parks' people** (pull request #2432): the six figures' pictures come to about 0.6 MB of memory, beside the 14 held today for the people of the game, so their memory is no worry; the player's question whether the images wait until needed (inbox #2435 in bouncy-llama) is answered by that figure and asks for no work.
+
 ## The order of the steps
 
 First the kinds with no motion at all that she sees most; the player judges each kind as a clip and says yes or no before the next.
