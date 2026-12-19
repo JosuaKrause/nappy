@@ -177,7 +177,7 @@ the ground it covers and the thing's height. Where two shadows meet it gets no d
 
 ## Make them again
 
-Made at PICTURES of `refs/pull/2433/head`, with Blender 5.2.5 LTS, with no window. The streets and
+Made at 32a2bc68069924ae35a0bc10878a1a11e5f6b68d of `refs/pull/2433/head`, with Blender 5.2.5 LTS, with no window. The streets and
 the vans are those of `golden-pelican-a-van-fills-its-sidewalk-2026-12-19` as main has it at 90a8eaa0a77cfbdfb28dde8f205383820eb6e47f. The ground is
 taken from a pull request that is not merged yet, 2410 at a09b67948439167e75b9d21fbd4bdd4375fd849f; once its folder is on main, the `git archive`
 line is not needed. From the root of the repository, `DIR` a folder outside it:
