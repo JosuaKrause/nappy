@@ -21,8 +21,8 @@ group beside today's.
 
 **What is open:** which trees stand where, and which size the streets get. Two things the player has said pull apart here:
 
-- "also, trees make it harder to spot events like yeller, dog walker, etc." (PLAYTEST-58), the man who shouts and the dog walker, with trees to be
-  "quite rare" for it;
+- "also, trees make it harder to spot events like yeller, dog walker, etc." (PLAYTEST-58), the man who shouts and the dog walker, "so we need to be
+  careful about how many we are placing";
 - "also the big versions of the trees generally look better than the small versions." (inbox #2451), which says nothing of what a tree hides.
 
 **The larger ones, 5 meters high, are the orchestrating session's pick**, told to the player with what it costs: on a street running up, a
