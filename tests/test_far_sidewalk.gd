@@ -57,6 +57,7 @@ func run(t: TestRunner) -> void:
 	_test_a_point_stands_across_only_within_the_far_sidewalk(t)
 	_test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t)
 	_test_the_pass_is_summed_along_the_lane(t)
+	_test_the_far_sidewalk_lies_across_the_whole_carriageway_of_the_street(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -192,3 +193,25 @@ func _test_the_pass_is_summed_along_the_lane(t: TestRunner) -> void:
 		var net := street.pass_net_beside(thing, lane, along - 200.0, along + 200.0)
 		t.check((net > 0.0) == bool(one[2]), "a falling field %s nets %s (%.1f)" % [one[3], "a rise" if bool(one[2]) else "no rise", net])
 		thing.free()
+
+## **The far sidewalk lies past the whole carriageway of the street she is on**, which is as wide as that street's own:
+## streets running up the screen seven tiles wide (sidewalks at offsets 0 and 1 and at 5 and 6, road at 2 to 4) and across
+## it six (road at 2 and 3), on blocks of eight. On the street at x = 15 to 21 her line is the middle of her two lanes on its
+## left sidewalk (x = 16 tiles), and the far sidewalk's furthest lane from a thing in her left lane is the middle of tile
+## 21, 176 px across; on the one at y = 14 to 19, running across, it is the middle of tile 19, 144 px across.
+func _test_the_far_sidewalk_lies_across_the_whole_carriageway_of_the_street(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var down := FakeStreetMap.new(lattice)
+	down.lay_a_street(Vector2i(15, 20), 16, true)
+	var her := Vector2(16.0 * Tuning.TILE_SIZE, 30.0 * Tuning.TILE_SIZE)
+	var street := FarSidewalk.new(down, her, Vector2.DOWN)
+	t.check(street.has_a_far_side(), "a street running up the screen has a far side across its carriageway of three tiles")
+	t.close_to(street.farthest_far_lane_from(her + Vector2(-16.0, 0.0)).x - her.x, 176.0,
+			"and the furthest far lane from a thing in her left lane is 176 px across")
+	var across := FakeStreetMap.new(lattice)
+	across.lay_a_street(Vector2i(20, 14), 16, false)
+	var along := Vector2(30.0 * Tuning.TILE_SIZE, 15.0 * Tuning.TILE_SIZE)
+	var side := FarSidewalk.new(across, along, Vector2.RIGHT)
+	t.check(side.has_a_far_side(), "a street running across has one across its carriageway of two tiles")
+	t.close_to(side.farthest_far_lane_from(along + Vector2(0.0, -16.0)).y - along.y, 144.0,
+			"and the furthest far lane from a thing in her upper lane is 144 px across")

@@ -57,6 +57,7 @@ func run(t: TestRunner) -> void:
 	_test_the_day_hands_the_map_the_runs_fence_and_remembers_the_first_choice(t)
 	_test_the_start_flags_decide_only_a_walk_from_her_doorstep(t)
 	_test_the_start_hands_on_the_ways_out_of_the_world(t)
+	_test_the_start_hands_on_the_width_of_the_road_out(t)
 	_test_the_start_hands_the_clock_her_and_her_front_door(t)
 	_test_the_scenery_round_her_is_prepared_where_she_is_put_down(t)
 	_test_a_won_walk_home_lights_the_fire_she_never_met(t)
@@ -326,7 +327,7 @@ func _start(director: DayDirector, spec: DaySpec) -> Array[String]:
 ## two ways out (`EXITS`) on a walk out of the city. `scene` is an authored scene to play, or null.
 ## Returns the director and the parts a check reads.
 func _start_rig(t: TestRunner, spec: DaySpec, in_building := false, scene: AuthoredScene = null,
-		tutorial: TutorialRoute = null) -> Dictionary:
+		tutorial: TutorialRoute = null, lattice := Lattices.game()) -> Dictionary:
 	_run = RunState.new()
 	_run.start_run(SEED)
 	_asked.clear()
@@ -349,7 +350,7 @@ func _start_rig(t: TestRunner, spec: DaySpec, in_building := false, scene: Autho
 	else:
 		city = FakeCityDressing.new(_asked)
 		city.name = "City"
-		map = _FakeMap.new(Lattices.game(), Vector2i(8, 8))
+		map = _FakeMap.new(lattice, Vector2i(8, 8))
 		crowd = FakeCrowd.new(_asked)
 		posters = FakePosterWalls.new()
 		var home_map: CityMap = map if spec.goal_kind() == DaySpec.Goal.HOME else null
@@ -834,6 +835,17 @@ func _test_the_start_hands_on_the_ways_out_of_the_world(t: TestRunner) -> void:
 	t.check(not clock.is_running() and clock.exit_taken() == CityExit.Kind.TUNNEL,
 			"at the tunnel the world names, the section is won by the tunnel (%s, %d)"
 			% [clock.is_running(), clock.exit_taken()])
+	_put_the_start_away(rig)
+
+## **The road out is the spine's own width**: the walk out of the city is handed the width of the road its two ways out stand on,
+## which is the street running up the screen's, three tiles (96 px) on a lattice whose streets up are seven tiles wide and whose
+## streets across are six.
+func _test_the_start_hands_on_the_width_of_the_road_out(t: TestRunner) -> void:
+	var spec := DaySpec.for_section(DaySpec.Section.CITY, 180.0)
+	var rig := _start_rig(t, spec, false, null, null, Lattices.seven_up_six_across(8, 2))
+	var director: DayDirector = rig["director"]
+	director.start(spec)
+	t.check(is_equal_approx(spec.exit_road_px(), 96.0), "the road out is 96 px wide (%.0f)" % spec.exit_road_px())
 	_put_the_start_away(rig)
 
 ## **Her and her front door's map are the clock's from the world.** A day is won at her own front door

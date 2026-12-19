@@ -12,6 +12,7 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 func run(t: TestRunner) -> void:
 	_test_a_dark_junction_is_negotiated(t)
 	_test_amber_is_a_clearance_period(t)
+	_test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t)
 
 ## With no light, nothing but the crowd's own box rule decides a spine junction: a car with nobody
 ## crossing is let through on the spine exactly as on a side street, rather than held at a red that no
@@ -84,3 +85,20 @@ func _test_amber_is_a_clearance_period(t: TestRunner) -> void:
 	t.check(green_too_soon == 0,
 			"an arm turns green only an amber after the other left its green (%d samples)"
 			% green_too_soon)
+
+## **The cycle is built out of the distance between two junctions of the spine**, which is the period of the streets that
+## cross it, the ones running across the screen: on a lattice whose streets across are six tiles wide on blocks of eight
+## (14 tiles, 448 px between two junctions) and whose streets up are seven (15 tiles, 480 px), the main arm's green
+## from the top of the cycle lasts what 448 px gives, not what the spine's own period gives.
+func _test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t: TestRunner) -> void:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], Lattices.seven_up_six_across(8, 2))
+	var signals := TrafficSignals.new(map)
+	var junction := Vector2i(map.main_road_corridor(), 0)
+	var step := 0.01
+	var green := 0.0
+	while signals.green_for(junction, true) and green < 100.0:
+		signals.advance(step)
+		green += step
+	var expected := Tuning.signal_main_green_seconds(448.0)
+	t.check(absf(green - expected) <= 2.0 * step,
+			"the main arm is green for %.2f s, the 448 px between two junctions of the spine give %.2f s" % [green, expected])
