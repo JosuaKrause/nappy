@@ -106,7 +106,7 @@ func _test_a_crane_lies_down_the_screen_only(t: TestRunner) -> void:
 ## **A crane's tower fits the ground behind the street**, read off what the tower piece lays through
 ## the drawer it is handed (`draw_through()`, a recording drawer here) once it is resident and a frame
 ## has drawn it: one picture, the tower's, no wider than the strip of building lots the planner asks
-## for (`RoadClosure.CRANE_REACH_TILES`), its top no further up the screen than the far edge of the
+## for (`RoadClosure.CRANE_REACH`), its top no further up the screen than the far edge of the
 ## block north of the street, which is half the street's corridor and a block from the street's
 ## middle, and standing on the base above the street's middle rather than below it.
 func _test_a_crane_tower_fits_its_block(t: TestRunner) -> void:
@@ -127,7 +127,7 @@ func _test_a_crane_tower_fits_its_block(t: TestRunner) -> void:
 			"the tower lays one picture, the tower's (%d laid)" % shown.size())
 	if shown.size() == 1:
 		var tower: Rect2 = shown[0].rect
-		var strip := float(RoadClosure.CRANE_REACH_TILES * Tuning.TILE_SIZE)
+		var strip := RoadClosure.CRANE_REACH
 		t.check(tower.has_area() and tower.size.x <= strip,
 				"the tower (%.0fpx wide) is no wider than the strip of lots behind it (%.0fpx)"
 				% [tower.size.x, strip])

@@ -1245,3 +1245,19 @@ Nothing is left disagreed for a block of 10 either. Its round settled:
 - the start values of section 4, each worked out by both sides (4.2);
 - one told list, which begins with what the picture of four blocks shows that the game does not
   (section 7).
+
+## 13. What pull request N meets in the fronts
+
+Found while the grid was made one object (the record sandy-penguin-curly-otter); none of it is
+decided here:
+
+- a window's picture is one tile in its cell, and on a bay of two tiles the cell is two: the
+  picture is N's;
+- her building's wall is four rows of tiles (`HOME_BUILDING_WALL_ROWS`), which is two floors of two
+  tiles, so the neighbor's boarded window on "the third floor of four" needs a rule of its own;
+- the strip of a front a crane reaches over grows from 7 tiles to 8, since it is covered by whole
+  bays; no street of the generated cities asked changes its answer;
+- the fire in a door or a shop is as high as a floor and 4 px more, so its pictures grow with the
+  floor;
+- how many floors a fire escape asks for (`FIRE_ESCAPE_MIN_FLOORS`) and the lines its balconies
+  stand on are counted in floors, which are then twice as high.

@@ -368,7 +368,7 @@ func _plan_a_fire(city: City) -> void:
 		var open := true
 		for col in building.columns():
 			open = open and map.pavement_inward(map.world_to_tile(Vector2(
-					building.column_centre_x(col), lot.end.y + 16.0))) == Vector2i.UP
+					building.bay_centre_x(col), lot.end.y + 16.0))) == Vector2i.UP
 		if open:
 			front = lot
 	if not front.has_area():
@@ -418,7 +418,7 @@ func _plan_a_street_door(city: City) -> void:
 		var col: int = building.call("_entrance_door_col")
 		if col < 0:
 			continue
-		var at := Vector2(building.column_centre_x(col), building.position.y)
+		var at := Vector2(building.bay_centre_x(col), building.position.y)
 		if not map.is_walkable(map.world_to_tile(at + Vector2.DOWN * 16.0)):
 			continue
 		_cases.append(Case.new("street-door", at + Vector2(0.0, -24.0)) \

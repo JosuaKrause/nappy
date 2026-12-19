@@ -230,8 +230,7 @@ func setup(buildings: Array[Building], map: CityMap, run: RunState,
 		var cols: Array[int] = []
 		var tiles: Array[Vector2i] = []
 		for rect in building.blank_ground_floor_cells():
-			var col := roundi((rect.position.x + building.columns() * Building.TILE * 0.5)
-					/ Building.TILE)
+			var col := building.bay_of_cell(rect)
 			var front := map.world_to_tile(building.global_position
 					+ Vector2(rect.get_center().x, Building.TILE * 0.5))
 			if not _is_a_front(map, front):
