@@ -10,6 +10,8 @@ golden-pelican, "Real-size vehicles on footprint-sized streets"
 requests keep their letters B to K, and section 11 names every line of that plan this one replaces
 or corrects.
 
+**The widths of the streets in this plan wait for the plan of the entry curly-marmot** (tiles that are not square, and sidewalks wider than here), which changes them and the sections that count in tiles.
+
 Read against main at 3b96351b8. Every number is measured by a probe named beside it, or is a
 setting of main named with its value. A name invented in this design is said to be. The probes are
 in `docs/evidence/sandy-penguin-plans-2026-12-15/`, where every path of this plan that
@@ -258,6 +260,26 @@ block. Three is a size the city makes nowhere else.**
   block of 12 holds three shops.
 - **A floor's count never eats the roof**: floors are capped at (depth - 2) / 2 and are at least
   one, so a lot of three or four rows has one floor and one of six has two.
+- **Every house window of a ground floor has iron bars** (inbox #2412 in woolly-hedgehog), dark or lit,
+  with flowers or a cooling machine, hers, the public building's and a burnt house's too. Round a
+  machine they are a cage that stands out of the wall (inbox #2426 in woolly-hedgehog). Tall
+  windows, upper floors, shop windows and doors have none.
+- **A sheet hangs in three places** (inbox #2412 in woolly-hedgehog): on the wall between two windows, on a
+  shop that is shut or boarded up, and on an open shop's window; never on a house window, on any
+  floor. The wall between a window and a portico, and the half bay of blank wall at the end of a
+  house of odd width, count as wall between windows (the orchestrator's reading). On a wall 5 px
+  stay free on each side of a sheet, 30 with it. N does it.
+- **The resistance's signs go where the sheets go** (the orchestrator's pick, open to the player's
+  overturn), and N does that too: on the same walls, on the shutter of a shut shop's door, on the
+  boards over a boarded up shop's door, and over a sheet on an open shop's window, there the small
+  sprout, never on bare glass. Today a sign stands in a blank column one tile wide whose two
+  neighbors are blank as well (`PosterWalls.cells_for_tags()`). Here a window, a door, a
+  portico or the house's end is beside every place, so that rule finds none: N writes it anew and
+  measures how many places a day finds. N keeps the rest of it: no sign within `GRAFFITI_ALLEY_CLEARANCE` (3 tiles)
+  of an alley's ground, where the chalk mark stays the one sign, `GraffitiPlaces.SPACING` (12
+  tiles) between two, and no sheet and no sign on her own block. A sign shifts by 2 px to a side at
+  most, where today it is 6. The scribble on a shut shop's shutter is no sign
+  of the resistance: it stays, and it does not grow with her tasks (inbox #2412 in woolly-hedgehog).
 
 ### 3.4 A parked vehicle stands in the middle of its sidewalk
 
@@ -508,11 +530,15 @@ after the vehicles.**
   building answers about its front, `BuildingFacade`, which names its windows by column and row,
   its entrance, its shops and what stands out from the wall): the fire of the burning building
   (`BuildingFire`), the posters (`PosterWalls`), the doors a figure goes in at
-  (`EventInstance.go_in_at()`), the window the neighbor is at, the collapsed frontage, the fire
-  escapes and porticos, the scaffolding, whose picture stands against a front's floors, and the
-  crane's tower over a block (`RoadClosure.CRANE_REACH_TILES`, the width of its picture, which
-  comes from the kit's table). L is not ready while one of them reads a tile where it means a bay
-  or a floor, and N changes only the grid's numbers.
+  (`EventInstance.go_in_at()`), the window the neighbor is at, and the fire escapes and porticos.
+  L is not ready while one of them reads a tile where it means a bay or a floor, and N changes only
+  the grid's numbers.
+- **Not on the grid, though the first list named them: the collapsed frontage, the scaffolding and
+  the crane's tower over a block** (`RoadClosure.CRANE_REACH_TILES`, the width of its picture, which
+  comes from the kit's table). None of them counts a bay or a floor: the crane's strip is its
+  tower's picture over building lots, which are tiles, and the scaffolding's picture is made to the
+  floors' height by the kit (section 13). They ask `FrontGrid` nothing in L and are not in its files;
+  the record of L says that this departs from the plan as signed.
 - **On the sidewalk** (the stall, the café's tables, the skip, the checkpoint's hut, the works
   fence, the food cart): each keeps its body, which is balance, and its picture is modelled at K
   to stand on that body. The signed plan gives them to velvet-magpie's comparison, "for what is
@@ -819,7 +845,7 @@ data layer.
 | **B to F** | as signed | as signed | as signed | as signed |
 | **B2** | **every lot holds a floor and a roof**: the cuts of 3.3 over the one number, the rows beside a court from its block, the least rows asked of the lot by the cut, the join and the validation, the front yard's own kind, and the apartment court and the park's distance of 4.2 answered from the lattice the generator is handed. `MIN_BUILDING_ROWS` stays 2 until G: at 2 and a block of 8 every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`); tested at 4 on the fixture of 10 | `src/city/city_generator.gd`, `city_map.gd`, `block_layout.gd`; `tests/test_generator.gd`, `test_home_block.gd`, `test_blocks.gd` | B | nothing |
 | **B3** | **how many archways a courtyard has is one number**, 1 until G, so that every seed's city is what it is today (B2's fingerprints), and 2 tested on the fixture of 10: the entry minty-bunny, a courtyard has two entrances, with every reader of a courtyard's one archway. It is the orchestrator's addition to the signed steps | the files minty-bunny's item names | B2 | nothing |
-| **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it | `src/city/building.gd`, `building_facade.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`, `roof_shadows.gd`; `src/events/simulation/event_instance.gd`, `views/fire_look.gd`, `views/building_fire.gd`, `views/spread_look.gd`, `views/event_pictures.gd`; `src/routes/road_closure.gd` | A | nothing |
+| **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it, and what 3.8 leaves out of it (the crane, the scaffolding, the collapsed frontage) counts no bay | `src/city/front_grid.gd`, `building.gd`, `building_facade.gd`, `front_drawer.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`; `src/events/simulation/views/building_fire.gd`; `src/resistance/resistance_director.gd` | A | nothing |
 | **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 17 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B2, B3 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G | a day as long as its walks ask |
@@ -828,7 +854,7 @@ data layer.
 | **T4** | **a length along the city covers the periods it covers today**: the routes, the patrol car's reach on the night of the raid, the hints' search for a crossing | `src/events/data/event_catalogue.gd`, `parts/route_spec.gd`, `src/resistance/happenings.gd`, `src/player/hints/nearest_crossing.gd` | G | a patrol that covers its blocks |
 | **T3** | **noise**: the bar's fall of 4.2 and the shape of 4.4: the share 0.8, the peaks, the sixteen telegraphs, the dog walker's role pinned (the azure-elk plan's T3) | `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `tests/test_events_catalogue.gd`, `docs/COSTS.md`, `docs/EVENTS.md`, `docs/MECHANICS.md` | K, T2, T4, and N0 to N7 of the azure-elk plan (`docs/todo/2026-12-14-azure-elk/plan.md`), which build the shape at a share of 1.0 and change nothing in play | noise that fills a block as it does today |
 | **M1 to M4** | **the kit, a family each**: M1 the script, the camera, the table (`CityKit`) and the fronts with their doors, shops, states, fire escapes, posters and front yards; M2 the ground; M3 roofs, a roof of one row among them for the houses north and south of a court, towers and their outlines, its sheet showing the tower at 113 px and a roof of two rows both bare and with a chimney and a skylight (3.5); M4 furniture and the one-of-a-kind buildings. Four building pull requests; each family is shown on the one gathering pull request with every part beside today's, where the player decides one by one (**illustrated-png**). **Left of M1**: the table (`CityKit`), the fronts as a family under `art/illustrated/` after the player's yes to their look (the review item azure-lynx), and the half bay of blank wall (3.3); the models, their script and camera and the pictures are in `docs/evidence/azure-lynx-all-the-fronts-2026-12-19/` (the record azure-lynx). **Left of M3**: the roofs' part of the table (`CityKit`), with each thing's foot and the outline of its shadow, and the roofs as a family under `art/illustrated/` after the player's yes to their look (the review items quiet-gecko and quiet-gecko-bouncy-marmot, the second on the low roofs); the models, their script and the pictures, the tower at 113 px among them, are in `docs/evidence/quiet-gecko-roofs-and-water-tower-2026-12-19/` | a direct PNG family under `art/illustrated/` and its evidence folder; nothing in `src/` but the generated table | 0; M2 to M4 after M1 | nothing in play |
-| **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts, her building and its front yards | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), the fire's views | L, G, M1 and the player's yes to it | doors she fits, shops of two bays |
+| **N** | **a bay and a floor are two tiles**: the grid's numbers, heights in floors, M1's parts, her building and its front yards, and where the sheets and the resistance's signs go (3.3) | `FrontGrid`, `src/city/building.gd`, `building_facade.gd`, `city.gd` (`_HEIGHT_TILES`; `MAX_HEIGHT_FRACTION` goes), `poster_walls.gd`, `graffiti_places.gd`, the fire's views | L, G, M1 and the player's yes to it | doors she fits, shops of two bays |
 | **O** | the ground drawn from M2: sidewalk, curb, road, crossings, alleys | `src/city/ground_tiles.gd` and its tiles | G, M2 | the streets' ground at K |
 | **P** | roof things from M3, placed by their foot's cells, shadows from the table's outlines; the building's one tile kept | `src/city/building.gd` (`_roof_layout()`), `roof_drawer.gd`, `roof_shadows.gd`; `roof_silhouettes.gd` goes | N, M3 | the towers and their shadows |
 | **R1** | trees, lamps, signals, benches and the park's things from M4 | `src/city/tree_pictures.gd`, `street_trees.gd`, `traffic_light_drawer.gd`, `quay_lantern.gd`, `quay_rail.gd`, `scenery_drawer.gd` | M4 | the street's furniture in one style |
@@ -1179,3 +1205,24 @@ Nothing is left disagreed for a block of 10 either. Its round settled:
 - the start values of section 4, each worked out by both sides (4.2);
 - one told list, which begins with what the picture of four blocks shows that the game does not
   (section 7).
+
+## 13. What pull request N meets in the fronts
+
+Found while the grid was made one object (the record sandy-penguin-curly-otter); none of it is
+decided here:
+
+- a window's picture is one tile in its cell, and on a bay of two tiles the cell is two: the
+  picture is N's;
+- her building's wall is four rows of tiles (`HOME_BUILDING_WALL_ROWS`), which is two floors of two
+  tiles, so the neighbor's boarded window on "the third floor of four" needs a rule of its own;
+- the strip of a front a crane reaches over changes nothing at N: it is its tower's picture over the
+  building lots, which are tiles (`RoadClosure.CRANE_REACH_TILES`, 7), so it counts no bay and no
+  floor, and its width is the kit's number with the tower's;
+- the fire in a door or a shop stands as high as its own picture (36 px), so N's taller pictures
+  bring their own height;
+- a house one bay wide whose bay a fire escape stands in has no door: today a house one tile wide,
+  with bays of two tiles one of two or three;
+- the scaffolding's picture is made to the new floors' height by the kit; the scaffolding and the
+  collapsed frontage count no bay;
+- how many floors a fire escape asks for (`FIRE_ESCAPE_MIN_FLOORS`) and the lines its balconies
+  stand on are counted in floors, which are then twice as high.

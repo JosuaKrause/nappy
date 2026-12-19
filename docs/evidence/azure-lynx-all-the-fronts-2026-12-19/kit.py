@@ -22,6 +22,7 @@ sys.dont_write_bytecode = True
 EARLIER = Path(__file__).resolve().parent.parent / "azure-lynx-one-shop-one-door-2026-12-15"
 sys.path.insert(0, str(EARLIER))
 
+import drawing  # noqa: E402
 from drawing import EDGE, FINE, INK, Picture, Renders, Scene, outlines, rgb, seen, smaller, up  # noqa: E402
 from fronts import BAY, BEYOND, across, ground  # noqa: E402
 
@@ -98,7 +99,12 @@ class Rendered(Renders):
     def light(self, name, samples):
         if name == "lamps" and not self.scene.lamps:
             return np.zeros((self.size[1] * FINE, self.size[0] * FINE))
-        return super().light(name, samples)
+        # The sun of a scene of its own, for the bars: `drawing.py` has one that stands straight before every front.
+        ahead, drawing.LIGHT = drawing.LIGHT, getattr(self.scene, "sun", drawing.LIGHT)
+        try:
+            return super().light(name, samples)
+        finally:
+            drawing.LIGHT = ahead
 
 
 class Part:

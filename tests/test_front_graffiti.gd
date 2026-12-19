@@ -6,11 +6,10 @@ extends RefCounted
 ## burnt front.
 ##
 ## **The front draws through a drawer that records** (`tests/recording_front_drawer.gd`, handed in
-## by `FrontReads`, as the city hands the real one), **and its sheets through a poster art that
-## writes into the same record** (`tests/sheets_in_the_record.gd`, handed in by
-## `Building.use_poster_art()`, as the poster walls hand the real one), since a sheet is not painted
-## through the front drawer: one record holds the order of everything the front drew. Which tag
-## stands where, and whether over or beneath, is the poster walls' (`tests/test_posters.gd`); this
+## by `FrontReads`, as the city hands the real one), the sheets' pictures blank
+## (`tests/sheets_in_the_record.gd`, handed in by `Building.use_poster_art()`, as the poster walls
+## hand the real art): one record holds the order of everything the front drew. Which tag stands
+## where, and whether over or beneath, is the poster walls' (`tests/test_posters.gd`); this
 ## holds only how a front draws what it was handed.
 
 const FrontReads := preload("res://tests/front_reads.gd")
