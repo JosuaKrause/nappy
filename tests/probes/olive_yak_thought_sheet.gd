@@ -226,13 +226,27 @@ func _fixed(pictures: HintPictures, signs: HintSigns, words: HintWords, kind: Hi
 		subject: ThoughtPicture, direction: Vector2i, title: String, lesson: String, called := &"") -> _Cloud:
 	var cloud := _Cloud.new()
 	cloud.title = title
-	cloud.picture = pictures.of(kind, subject, direction)
-	cloud.sign = signs.of(kind, direction)
+	cloud.picture = pictures.of(kind, subject, direction if _lays_a_crosswalk(kind) else Vector2i.ZERO)
+	cloud.sign = signs.of(kind, _way_of(kind, direction))
 	cloud.sign_name = String(cloud.sign.region()) if not cloud.sign.is_none() else "none"
 	cloud.regions = ", ".join(subject.names()) if not subject.is_empty() else "the hint's own picture"
 	cloud.words = words.line_for(HintKind.id_of(kind), direction, &"", called)
 	cloud.lesson = lesson
 	return cloud
+
+## Whether the hint shows a crosswalk, which `direction` lays the way its street runs.
+func _lays_a_crosswalk(kind: HintKind.Kind) -> bool:
+	return kind == HintKind.Kind.CROSS_STREET or kind == HintKind.Kind.USE_ZEBRA
+
+## The way the hint names when its arrow points `direction`: one she walks on across the street, one back for
+## a barrier and the wrong way, none for any other.
+func _way_of(kind: HintKind.Kind, direction: Vector2i) -> ThoughtWay:
+	match kind:
+		HintKind.Kind.CROSS_STREET:
+			return ThoughtWay.walk(direction)
+		HintKind.Kind.TURN_BACK, HintKind.Kind.BACK_TO_ROUTE:
+			return ThoughtWay.back(direction)
+	return ThoughtWay.none()
 
 ## A thought about `def`'s thing in case `kind`, its picture `laid` where given (an alternative) and the row's own
 ## thought picture otherwise, titled `title` where given.
@@ -243,7 +257,7 @@ func _thing_seen(pictures: HintPictures, signs: HintSigns, words: HintWords, def
 	var cloud := _Cloud.new()
 	cloud.title = title if title != "" else "%s, %s" % [def.id(), String(SeenCase.id_of(kind))]
 	cloud.picture = pictures.of(hint, subject, Vector2i.ZERO)
-	cloud.sign = signs.of(hint)
+	cloud.sign = signs.of(hint, ThoughtWay.none())
 	cloud.sign_name = String(cloud.sign.region()) if not cloud.sign.is_none() else "none"
 	cloud.regions = ", ".join(subject.names())
 	cloud.words = words.line_for(HintKind.id_of(hint), Vector2i.ZERO, SeenCase.id_of(kind), def.thought().called_as())

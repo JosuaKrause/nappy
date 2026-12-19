@@ -60,22 +60,22 @@ func _init(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
 
 ## The picture hint `kind` shows, over `subject` where the watcher has one, each layer as the atlas draws it;
-## null where neither answers. `direction` is the way across the street for the two crosswalk hints,
-## which lay the crosswalk glyph the way its street runs on the screen: up or down (the street runs
-## across the screen) or left or right (it runs up the screen); zero, where none is known, lays it
-## upright.
-func of(kind: HintKind.Kind, subject: ThoughtPicture, direction := Vector2i.ZERO) -> HintPicture:
+## null where neither answers. `across` is the step across the street (`HintWatcher.across_the_street()`)
+## for the two crosswalk hints, which lay the crosswalk glyph the way its street runs on the screen: up or
+## down (the street runs across the screen) or left or right (it runs up the screen); zero, where none is
+## known, lays it upright.
+func of(kind: HintKind.Kind, subject: ThoughtPicture, across := Vector2i.ZERO) -> HintPicture:
 	if not subject.is_empty():
 		return _laid(subject)
 	match kind:
 		HintKind.Kind.WAY_TO_PARK, HintKind.Kind.BACK_TO_ROUTE:
 			return _alone(TreePictures.region(0))
 		HintKind.Kind.USE_ZEBRA:
-			if direction.y != 0:
+			if across.y != 0:
 				return _pram_on(CROSSWALK_BAND_STACKED, PRAM_FACES_STACKED, PRAM_FOOT_STACKED)
 			return _pram_on(CROSSWALK_BAND_UPRIGHT, PRAM_FACES_UPRIGHT, PRAM_FOOT_UPRIGHT)
 		HintKind.Kind.CROSS_STREET:
-			return _alone(CROSSWALK_STACKED if direction.y != 0 else CROSSWALK_UPRIGHT)
+			return _alone(CROSSWALK_STACKED if across.y != 0 else CROSSWALK_UPRIGHT)
 		HintKind.Kind.TURN_BACK:
 			return _closure()
 		HintKind.Kind.CHALK_MARK:
