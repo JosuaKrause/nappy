@@ -1,0 +1,19 @@
+priority: now
+
+# sandy-lynx — The van of real size, and what it changes in the vehicles' table · filed 2026-12-19
+
+**The player's words** (the playtest file is `docs/playtests/2026-12-19-bouncy-llama.md`). Of the delivery van drawn beside people on `deeper-walks.png` of pull request #2422, direct quote: "is that van human sized? I don't see a door and it looks like a person standing would be too small. I think the van is just too small horizontally. also, it should be placed further south to not give the impression you could squeeze by" (inbox #2428 in bouncy-llama). Of the van made longer (`i-long-van.png`), direct quote: "now that the truck is longer anyway can we make it a tad wider? is it still road width sized? we don't want to go wider than the road" (inbox #2428 in bouncy-llama).
+
+**Read as:**
+- The van is too short for a person to stand in. It is made of real size: 5.6 m long, 2.5 m high and 2.2 m wide over its tires, where the planned one was 3.4 m long and 1.8 m high (people and houses are 25 px a metre). It stands in the middle of its sidewalk, so that nothing looks passable beside it. The assistant has modelled it and shown it as `j-wider-van.png` on pull request #2422: parked on a street across, it stands 27 px from the house and 10 px from the curb, inside its half of the road with its mirrors, which is the answer to "road width sized". (The assistant's reading and its model, not the player's words.)
+- Every van and truck of the game is measured against a person the same way: the repair van, the unmarked van that takes people, the ice cream truck, the fire truck and the army truck; the riot van, the moving van and the truck backing in are read the same way, since the note names no vehicle but the delivery van. (The assistant's reading; the player named one van.)
+- **Open with the player:** whether the cars grow too, from 3.5 m long to the 4.5 m of a real one. It was asked in the chat ("Should the cars grow too?") and not answered. The widths stay in either answer. The question goes on the board.
+
+**Context.** The signed plan of golden-pelican (`docs/todo/2026-12-14-golden-pelican/plan.md`), section 4.1, holds the table of every vehicle's footprint, long by wide: the delivery van and truck 85.9 by 50.2, the ice cream truck 85.1 by 49.4, the repair van 89.3 by 50.2, the fire truck 111.3 by 53.2, the unmarked van 87.4 by 49.4, the army truck 106.4 by 49.4, a crowd car 88.5 by 46.7, the police car 82.8 by 46.7. The length of the delivery van at 85.9 is the 3.4 m the note finds short; at 5.6 m it is about 140 px. A vehicle's footprint is written into that table by the install of its model, so the table's numbers are the models'. Steps H (the crowd's cars at real size), I (a parked vehicle is its footprint) and J (the event vehicles that drive, at real size) of that plan build from the table, so they wait for what this entry settles. The entry curly-marmot, whose two planners are at work on the streets' widths and the sidewalk and where a vehicle stands in it, is left alone: nothing here edits its files.
+
+**Items.**
+1. [every-vehicle-measured-against-a-person.md](every-vehicle-measured-against-a-person.md).
+
+**The band `now`** is the filer's proposal: the item holds up steps H to J of golden-pelican's plan, which every vehicle's judging waits for ("judging the abduction or full argument (not only the animations) or anything right now needs the sizes to be fixed / correct", inbox #2336 in amber-lemur).
+
+**Proposed, not asked for:** that the work is a table of every vehicle's length, width and height beside a person, made before any model is changed, so that the models that need to change are found by a measurement and not one by one; and that the widths stay as the plan has them except where the table shows a vehicle wider than its lane.
