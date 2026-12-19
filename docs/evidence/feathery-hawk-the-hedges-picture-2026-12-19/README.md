@@ -1,21 +1,27 @@
 # Where a park's hedge is open
 
 Pictures for the queue entry `docs/todo/2026-12-19-feathery-hawk/`: a park with a hedge round it that she cannot walk through, open at two places
-alone (inbox #2388). The player chooses from them where those two places are. Nothing in the game changes.
+alone (inbox #2388). The player was shown them to choose where those two places are. Nothing in the game changes.
 
-**The question:** should some parks have a hedge she cannot walk through, with only two ways in? If so, A or B? The third answer is a park
-with no such hedge, open all round as today; it has no picture.
+**What the player decided** (inbox #2442): it depends on each park. Some have a hedge with two ways in, some with four, and some have no hedge.
+A park with ways in through a hedge has the street beside its way in on her route; only a park she can enter from elsewhere can leave that
+street off it. A and B are two such ways; a park with four has no picture here, nor has one without a hedge.
 
 | Picture | What it shows |
 |---|---|
-| `sheet.png` | All five, under a few words each |
+| `sheet.png` | All six, under a few words each |
 | `a-1-whole.png` | **A, the middle of two sides that meet**: the whole block |
 | `b-1-whole.png` | **B, two opposite corners**: the whole block |
 | `a-2-arrives.png` | A, one screen: she comes from the west to the park's corner. The yellow on the curbs, which marks the streets of her way, goes on beside the hedge to the opening, 4 tiles ahead and in view |
 | `b-2-arrives.png` | B, the same: the yellow ends where the crossing begins, and the opening is at the corner in front of her |
-| `c-closed-corner.png` | One screen, the worst place in either: hedge both ways and no opening in view. A has one such corner, B has two. Drawn with A's park |
+| `a-3-closed-corner.png` | A, one screen, the worst place in it: the south-west corner, hedge both ways and no opening in view. A has this one such corner |
+| `b-3-closed-corner.png` | B, the same spot: the next gatepost and the first 30 pixels of the opening are in view. B has two closed corners, and at both an opening comes into view as she walks |
 
-The five panels are as large as on the screen, two pixels to each of the game's. The sheet has them at the same size in 256 colors.
+In the two pictures of the closed corner the view is the game's once it has come to rest: 46 pixels ahead of her, the way she faces
+(`Stroller.CAMERA_LOOK_AHEAD`). While she walks it trails that by about 15. In the two where her way arrives she stands in the middle of the
+view; the game's would show 46 pixels more to the east, with everything named here still in it.
+
+The six panels are as large as on the screen, two pixels to each of the game's. The sheet has them at the same size in 256 colors.
 
 **Claim.** This is how big the two parks, their openings and her way to them are on one screen, and how a hedge of that height looks from the
 game's camera. **Limits.** The pictures are put together and not captured from a run. They say nothing about how the way round feels.
@@ -30,24 +36,31 @@ game's camera. **Limits.** The pictures are put together and not captured from a
 - **Stone gateposts**, higher than the hedge, stand at its ends beside an opening. **Gravel paths** run from the openings to the round bed,
   as wide as the opening there and about 40 pixels further in, with a row of dark stones where they leave the sidewalk.
 - **The lawn, the low stone round it and the bed** are modelled here too, in the colors of the modelled ground.
-- **The park is 320 by 320.** The streets have the sizes the player chose (inbox #2425 and #2427): sidewalks of 80 and a road of 128 where
-  one runs up the screen, 72 and 96 where it runs across.
+- **The park is 320 by 320.** The streets have the sizes the player chose: sidewalks of 80 and a road of 128 where one runs up the screen
+  (inbox #2427), 72 and 96 where it runs across ("the cross looks good now", inbox #2434, said of a crossing of these sizes).
 
 From other folders: the streets' ground, drawn out to those sizes; her, the walkers, the trees, the house and the bench.
 
 ## What looks weak
 
 - **An opening in an east or west side is hard to see.** It is 48 deep; the hedge south of it stands up
-  before it and hides a quarter, and the gatepost there hides more. An opening of three tiles, 72, would show about as much as the one to
-  the north. B's openings do not have this trouble.
+  before it and hides a quarter, and the gatepost there hides more. An opening of three tiles, 72, shows about as much as the one to
+  the north, and that is how the modelled hedge of `sandy-penguin-the-streets-furniture-2026-12-19` is drawn (pull request #2433). B's
+  openings do not have this trouble.
 - **The hedge on the north side hides the last 19 pixels of the sidewalk behind it**, so the legs of somebody who walks close to it are
   behind it.
-- **In B the closed corner is only just closed.** This park is half a screen wide: as she steps off the crossing the next gatepost is at the
-  edge of the view, and 16 pixels further the opening begins to show. In A no opening is in view from the middle of its closed corner;
-  the east one shows in the upper right of the view once she is within 32 pixels of the hedge's corner.
+- **The closed corner is A's trouble more than B's.** This park is half a screen wide and the view goes 46 pixels ahead of her. In B the
+  opening begins to show 30 pixels before she has left the crossing, about 15 before while the view trails her, and from the middle of the
+  corner the whole of it is in view. In A nothing shows from either spot: the east opening comes into the view's width once she is within
+  78 pixels of the hedge's corner, but the hedge in front of it still hides it from the middle of the sidewalk.
 - The yellow on the curbs is as faint as the game has it, and in the sheet made small it is hardly seen.
 - The slabs of the sidewalks are the 64 pixel ones drawn out to 80 and 72, so a few joints are soft.
 - One stretch of hedge looks like the next; no branch or bare place breaks it.
+
+## Which hedge the game gets
+
+The one of `sandy-penguin-the-streets-furniture-2026-12-19`: it comes in pieces that join and has the dark outline of the things beside it. It
+takes this one's light and dark and its gateposts. Tile and height are the same in both, so what these pictures say holds for it.
 
 ## Choices nobody asked for
 

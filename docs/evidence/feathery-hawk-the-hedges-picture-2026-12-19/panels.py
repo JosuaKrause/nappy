@@ -1,4 +1,4 @@
-"""Puts the park `park.py` made on its streets: five panels at the size on screen, and a sheet of them all.
+"""Puts the park `park.py` made on its streets: six panels at the size on screen, and a sheet of them all.
 
     uv run python panels.py --ground DIR/docs/evidence/sandy-penguin-the-ground-2026-12-19 [--out DIR]
 
@@ -43,6 +43,7 @@ PARK, MARGIN, SCREEN, SHADE = 320, 32, (640, 360), 0.22
 UP, ACROSS = (80, 128, 80), (72, 96, 72)  # sidewalk, road, sidewalk
 WIDE, HIGH = sum(UP), sum(ACROSS)
 PARTS = (2, 4, 2)  # the same in the tiles the ground is laid in
+LEAD = 46  # `Stroller.CAMERA_LOOK_AHEAD`: how far the game's view goes ahead of her, the way she faces
 TINT_ENDS = 192  # the far side of the north gap: there her route leaves the street
 
 WORDS = {
@@ -50,7 +51,8 @@ WORDS = {
     "b-1-whole": "B   Two opposite corners",
     "a-2-arrives": "A   Her way, the yellow on the curb, goes on along the hedge to the opening",
     "b-2-arrives": "B   Her way, the yellow on the curb, ends at the crossing, at the opening",
-    "c-closed-corner": "A and B   The worst place: a closed corner, no opening in sight",
+    "a-3-closed-corner": "A   The worst place: a closed corner, no opening in sight",
+    "b-3-closed-corner": "B   The same corner: the opening begins to show as she comes off the crossing",
 }
 
 
@@ -224,11 +226,11 @@ def arrives(city, name):
     return view
 
 
-def closed(city, name="a"):
-    """The south-west corner, closed in both. She has just crossed to it from the west: in B the post of the next gap
-    stands at the very edge of the view, and 16 pixels further the gap itself begins to show."""
+def closed(city, name):
+    """The south-west corner, closed in both. She has just crossed to it from the west and faces east, and the view is the
+    game's at rest, ahead of her. In B the post of the next gap and 30 pixels of the gap are in it."""
     x, y = -80, 362
-    view = View(city, name, (x - SCREEN[0] // 2, y - SCREEN[1] // 2))
+    view = View(city, name, (x + LEAD - SCREEN[0] // 2, y - SCREEN[1] // 2))
     view.house()
     view.trees()
     view.her(x, y)
@@ -239,15 +241,15 @@ BENCH = (127, 86, "east")
 
 
 def page(panels, path):
-    """The panels two by two, the last alone under them, each under its words."""
+    """The panels two by two, each under its words."""
     margin, head = 24, 62
-    rows = [panels[:2], panels[2:4], panels[4:]]
+    rows = list(itertools.batched(panels, 2))
     wide = 2 * SCREEN[0] * ZOOM + 3 * margin
     high = sum(row[0][1].height + head for row in rows) + margin
     made, y = Image.new("RGB", (wide, high), kit.PAPER), 0
     pen = ImageDraw.Draw(made)
     for row in rows:
-        left = margin if len(row) == 2 else (wide - row[0][1].width) // 2
+        left = margin
         for words, picture in row:
             kit.writer(34)(pen, (left + 2, y + head // 2 + 4), words, "lm")
             made.paste(picture, (left, y + head))
@@ -282,7 +284,8 @@ def main():
         "b-1-whole": whole(plain, "b"),
         "a-2-arrives": arrives(both, "a"),
         "b-2-arrives": arrives(west, "b"),
-        "c-closed-corner": closed(plain),
+        "a-3-closed-corner": closed(plain, "a"),
+        "b-3-closed-corner": closed(plain, "b"),
     }
     panels = []
     for name, view in views.items():
