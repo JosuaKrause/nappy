@@ -126,7 +126,7 @@ const FIRE_ESCAPE_PLATFORM_A := &"buildings/fire_escape_platform_a"
 const FIRE_ESCAPE_PLATFORM_B := &"buildings/fire_escape_platform_b"
 const CIVIC_PORTICO := &"props/civic_portico"
 ## The one way in a multi-story front with no storefront and no portico has — see
-## `_entrance_door_col()`. 32×36px, a whole wall cell wide and rising four pixels into the row above
+## `_entrance_door_bay()`. 32×36px, a whole wall cell wide and rising four pixels into the row above
 ## the way a storefront does, drawn standing on the ground line at its column's centre. An
 ## `INDUSTRIAL` front gets the heavier steel one; every other purpose that gets a door gets the
 ## plain one.
@@ -815,7 +815,7 @@ var _fire_escape_bays: Array[int] = []
 ## than once for the whole escape (`FIRE_ESCAPE_POT_SHARE`). Empty wherever `_fire_escape_bays` is.
 var _fire_escape_pots: Dictionary = {}
 ## The ground-floor column an entrance door would stand in, rolled for every building by
-## `_build_entrance()` whether or not it ends up with one — `_entrance_door_col()` is what decides
+## `_build_entrance()` whether or not it ends up with one — `_entrance_door_bay()` is what decides
 ## that, so the home flag and the district's own entrance can change without rolling anything.
 var _door_bay := 0
 ## The roof layout the roof layers draw (`_roof_layout()`, one entry per unit), cached at build
@@ -1121,7 +1121,7 @@ static func _second_escape_min_bays(gap: int) -> int:
 	return gap + 3
 
 ## The pure roll behind `_build_fire_escape_extras()`, split out as a function of its inputs the way
-## `_door_column_from()` already is. `gap` is `_escape_gap_bays()`, and `first_bay` is the bay `_build_front()`'s
+## `_door_bay_from()` already is. `gap` is `_escape_gap_bays()`, and `first_bay` is the bay `_build_front()`'s
 ## own `front:` stream already fixed; `landing_floors` is `_fire_escape_landings()`'s own floor list,
 ## the same for every escape on one front since it comes from `_floors()` alone. Returns
 ## `{"bays": Array[int], "pots": Dictionary}` — `bays` holds `first_bay` alone, or both, if the
@@ -1153,7 +1153,7 @@ static func _roll_pots(landing_floors: Array[int], rng: RandomNumberGenerator) -
 ## Which ground-floor bay the entrance door stands in. A seed of its own, distinct from
 ## `_build_windows()`'s and `_build_front()`'s, so the door moves no window, style, storefront,
 ## awning, shutter or fire-escape roll. Read after `_build_front()`, since the door keeps clear of
-## every fire escape the front has — see `_door_column_from()`. `_fire_escape_bays` already holds both
+## every fire escape the front has — see `_door_bay_from()`. `_fire_escape_bays` already holds both
 ## columns by the time this runs, since `_rebuild()` calls `_build_front()` first, so a second
 ## escape is avoided the same way the first always was and the door's own roll — its tiering and
 ## how many values it draws from the `door:` stream — is unchanged on any front that still has zero
@@ -1162,7 +1162,7 @@ static func _roll_pots(landing_floors: Array[int], rng: RandomNumberGenerator) -
 func _build_entrance() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("door:%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
-	_door_bay = _door_column_from(bays(), _open_bays(), _fire_escape_bays,
+	_door_bay = _door_bay_from(bays(), _open_bays(), _fire_escape_bays,
 			_grid.bays_covering(DOOR_CLEAR_OF_ESCAPE), rng)
 
 ## The door's bay, of the `bay_count` the front has, rolled from the first non-empty tier: an interior
@@ -1176,7 +1176,7 @@ func _build_entrance() -> void:
 ## than simply dropped — without spending a second `randi_range()` call: exactly one tier yields
 ## exactly one call, whatever it excludes. Returns -1 where every bay is covered, escaped or otherwise
 ## excluded from all three tiers — a front with no reachable bay has no door.
-static func _door_column_from(bay_count: int, open_bays: Array[int], escapes: Array[int],
+static func _door_bay_from(bay_count: int, open_bays: Array[int], escapes: Array[int],
 		clear_from: int, rng: RandomNumberGenerator) -> int:
 	var tiers: Array[Array] = [[], [], []]
 	for bay in open_bays:
@@ -1208,7 +1208,7 @@ static func _door_column_from(bay_count: int, open_bays: Array[int], escapes: Ar
 ## `_portico_is_drawn()`) rather than only whether one was rolled matters: a front whose only way
 ## in rolled entirely onto covered columns still needs its own door, on whatever reachable column
 ## `_door_bay` already is.
-func _entrance_door_col() -> int:
+func _entrance_door_bay() -> int:
 	if _power_station or _is_home_building or _floors() < 2:
 		return -1
 	if _district == GameEnums.BlockPurpose.CIVIC and _portico_is_drawn():
@@ -1218,12 +1218,12 @@ func _entrance_door_col() -> int:
 	return _door_bay
 
 ## Where this front's way in stands, as a local x on its ground line: the entrance door's column
-## (`_entrance_door_col()`), else the civic portico (`_portico_x()`),
+## (`_entrance_door_bay()`), else the civic portico (`_portico_x()`),
 ## else the drawn shop nearest `near` — and `near` itself on a front with none of them,
 ## a one-floor facade, which keeps its windows and has no door. Day 8's task ends at the burnt
 ## building's door (`CityFronts.way_in_behind()`): *"or better to the door"* (sandy-egret).
 func _way_in_local_x(near: float) -> float:
-	var door := _entrance_door_col()
+	var door := _entrance_door_bay()
 	if door >= 0:
 		return _bay_middle_x(door)
 	if _portico_is_drawn():
@@ -1324,7 +1324,7 @@ func facade() -> BuildingFacade:
 	var shown := BuildingFacade.new(global_position + Vector2(west, 0.0), wall_tiles(), roof_tiles(),
 			open).with_windows(windows, _shown_window_style() == _WindowStyle.TALL) \
 			.with_shops(shops).with_standing_out(_standing_out_from(west)).with_roof_units(units)
-	var door := _entrance_door_col()
+	var door := _entrance_door_bay()
 	return shown if door < 0 \
 			else shown.with_an_entrance(_bay_middle_x(door) - _DOOR_PICTURE_WIDTH * 0.5 - west)
 
@@ -1568,7 +1568,7 @@ func _bay_cell(bay: int, level: int) -> Vector2:
 func _window_corner(bay: int, level: int) -> Vector2:
 	var at := _bay_cell(bay, level)
 	if level == 1 and _GROUND_PICTURE_HEIGHT > _grid.floor_height() \
-			and (not _storefront_variant.is_empty() or _entrance_door_col() >= 0):
+			and (not _storefront_variant.is_empty() or _entrance_door_bay() >= 0):
 		at.y -= 2.0
 	return at
 
@@ -1620,7 +1620,7 @@ func _shop_is_drawn(first: int) -> bool:
 
 ## Whether this `COMMERCIAL` front's storefront draws anywhere at all — every rolled pair checked
 ## through `_shop_is_drawn()`, since a storefront that rolled but landed entirely on covered
-## columns offers no way in after all, and `_entrance_door_col()` reads this to decide whether
+## columns offers no way in after all, and `_entrance_door_bay()` reads this to decide whether
 ## the front still needs its own door.
 func _has_visible_storefront() -> bool:
 	for store in _storefront_variant.size():
@@ -1630,7 +1630,7 @@ func _has_visible_storefront() -> bool:
 
 ## Whether this `CIVIC` front's portico actually draws: every bay of `_civic_entrance_bays()`
 ## reachable, since one picture cannot show a door on one bay and no facade at all on its
-## covered neighbour, and none on a front too narrow for a bay. `_entrance_door_col()` reads this the
+## covered neighbour, and none on a front too narrow for a bay. `_entrance_door_bay()` reads this the
 ## same way it reads `_has_visible_storefront()`.
 func _portico_is_drawn() -> bool:
 	var entrance := _civic_entrance_bays()
@@ -1667,7 +1667,7 @@ func blank_ground_floor_cells() -> Array[Rect2]:
 	if _power_station or _is_home_building or _floors() < 2:
 		return result
 	var taken: Array[int] = _fire_escape_bays.duplicate()
-	taken.append(_entrance_door_col())
+	taken.append(_entrance_door_bay())
 	if _portico_is_drawn():
 		taken.append_array(_civic_entrance_bays())
 	for col in columns():
@@ -1756,9 +1756,9 @@ func window_texture(index: int) -> StringName:
 ## line `_cell`'s own row 0 already sits on, so `Sprites.draw_standing()`'s bottom-centre contract
 ## needs no offset math here.
 func _draw_front_overlay() -> void:
-	var door_col := _entrance_door_col()
-	if door_col >= 0:
-		_front_drawer.stand(self, _entrance_door_texture(), Vector2(_bay_middle_x(door_col), 0.0))
+	var door_bay := _entrance_door_bay()
+	if door_bay >= 0:
+		_front_drawer.stand(self, _entrance_door_texture(), Vector2(_bay_middle_x(door_bay), 0.0))
 	if not _fire_escape_bays.is_empty():
 		_draw_fire_escape()
 	if _portico_is_drawn():

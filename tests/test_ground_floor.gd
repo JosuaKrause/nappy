@@ -311,7 +311,7 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 ## — replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
 ## replays it. What the flag changes (M100, `docs/TODO.md`: "the home block carries no fire
 ## escape") is only whether the rolled column is *kept*: her own building drops it — she has a
-## stair inside instead — so its `_fire_escape_cols` stays empty and `_build_fire_escape_extras()`'s
+## stair inside instead — so its `_fire_escape_bays` stays empty and `_build_fire_escape_extras()`'s
 ## own `escape:` stream never runs, while a non-home front at the same seed keeps exactly what the
 ## replay below predicts.
 func _test_the_home_flag_changes_no_front_roll(t: TestRunner) -> void:
@@ -548,7 +548,7 @@ func _test_a_home_building_never_carries_a_fire_escape(t: TestRunner) -> void:
 ## A two-row front still rolls `_build_front()`'s fire-escape roll where a taller one does, so the
 ## `front:` stream is consumed the same way on every front of two rows or more; the front then
 ## carries none, and rolls no pots or second escape either, since `_build_fire_escape_extras()` only
-## ever runs once `_fire_escape_cols` already holds the first. Replayed the way
+## ever runs once `_fire_escape_bays` already holds the first. Replayed the way
 ## `_test_the_front_rolls_replay_their_own_streams` replays it.
 func _test_a_two_story_front_rolls_its_escape_and_carries_none(t: TestRunner) -> void:
 	var rolled := 0
@@ -964,7 +964,7 @@ func _test_the_furniture_pool_is_exactly_the_lip_free_interior(t: TestRunner) ->
 ## `_build_front()`'s own `front:` stream — the storefront bag, the awning and ambient-shutter
 ## rolls — reads nothing about `covered_ground_cols()`, so two otherwise-identical fronts, one fully
 ## covered and one not, roll it identically; only whether a pair actually draws
-## (`_pair_is_storefront()`) differs. A fully covered commercial front shows no storefront on any
+## (`_shop_is_drawn()`) differs. A fully covered commercial front shows no storefront on any
 ## column and, since nothing is visible, still has no door of its own — nobody can reach any of it.
 func _test_covered_columns_move_no_storefront_roll(t: TestRunner) -> void:
 	var at := Vector2(7777.0, 8888.0)
@@ -1034,7 +1034,7 @@ func _test_a_fully_covered_front_has_no_door(t: TestRunner) -> void:
 ## The same `front:`-stream comparison `_test_the_home_flag_changes_no_front_roll` already makes for
 ## the home flag, made for coverage instead: an uncovered front and an otherwise-identical fully
 ## covered one roll the exact same fire escape (replayed by hand, the way that test replays it);
-## only whether the result survives into `_fire_escape_cols` differs — no platform or brackets can
+## only whether the result survives into `_fire_escape_bays` differs — no platform or brackets can
 ## ever reach a column nobody can stand in front of.
 func _test_a_covered_fire_escape_column_is_dropped_but_the_roll_is_unchanged(t: TestRunner) -> void:
 	var rolled_plain := 0

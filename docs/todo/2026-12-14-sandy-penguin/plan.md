@@ -508,11 +508,15 @@ after the vehicles.**
   building answers about its front, `BuildingFacade`, which names its windows by column and row,
   its entrance, its shops and what stands out from the wall): the fire of the burning building
   (`BuildingFire`), the posters (`PosterWalls`), the doors a figure goes in at
-  (`EventInstance.go_in_at()`), the window the neighbor is at, the collapsed frontage, the fire
-  escapes and porticos, the scaffolding, whose picture stands against a front's floors, and the
-  crane's tower over a block (`RoadClosure.CRANE_REACH_TILES`, the width of its picture, which
-  comes from the kit's table). L is not ready while one of them reads a tile where it means a bay
-  or a floor, and N changes only the grid's numbers.
+  (`EventInstance.go_in_at()`), the window the neighbor is at, and the fire escapes and porticos.
+  L is not ready while one of them reads a tile where it means a bay or a floor, and N changes only
+  the grid's numbers.
+- **Not on the grid, though the first list named them: the collapsed frontage, the scaffolding and
+  the crane's tower over a block** (`RoadClosure.CRANE_REACH_TILES`, the width of its picture, which
+  comes from the kit's table). None of them counts a bay or a floor: the crane's strip is its
+  tower's picture over building lots, which are tiles, and the scaffolding's picture is made to the
+  floors' height by the kit (section 13). They ask `FrontGrid` nothing in L and are not in its files;
+  the record of L says that this departs from the plan as signed.
 - **On the sidewalk** (the stall, the café's tables, the skip, the checkpoint's hut, the works
   fence, the food cart): each keeps its body, which is balance, and its picture is modelled at K
   to stand on that body. The signed plan gives them to velvet-magpie's comparison, "for what is
@@ -819,7 +823,7 @@ data layer.
 | **B to F** | as signed | as signed | as signed | as signed |
 | **B2** | **every lot holds a floor and a roof**: the cuts of 3.3 over the one number, the rows beside a court from its block, the least rows asked of the lot by the cut, the join and the validation, the front yard's own kind, and the apartment court and the park's distance of 4.2 answered from the lattice the generator is handed. `MIN_BUILDING_ROWS` stays 2 until G: at 2 and a block of 8 every seed's city is what it is today (the fingerprints of `tests/probes/no_one_tile_buildings.gd`); tested at 4 on the fixture of 10 | `src/city/city_generator.gd`, `city_map.gd`, `block_layout.gd`; `tests/test_generator.gd`, `test_home_block.gd`, `test_blocks.gd` | B | nothing |
 | **B3** | **how many archways a courtyard has is one number**, 1 until G, so that every seed's city is what it is today (B2's fingerprints), and 2 tested on the fixture of 10: the entry minty-bunny, a courtyard has two entrances, with every reader of a courtyard's one archway. It is the orchestrator's addition to the signed steps | the files minty-bunny's item names | B2 | nothing |
-| **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it | `src/city/building.gd`, `building_facade.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`, `roof_shadows.gd`; `src/events/simulation/event_instance.gd`, `views/fire_look.gd`, `views/building_fire.gd`, `views/spread_look.gd`, `views/event_pictures.gd`; `src/routes/road_closure.gd` | A | nothing |
+| **L** | **one object owns a front's grid** (`FrontGrid`), one tile a bay and a floor for now. Every reader of 3.8's first list asks it, and what 3.8 leaves out of it (the crane, the scaffolding, the collapsed frontage) counts no bay | `src/city/front_grid.gd`, `building.gd`, `building_facade.gd`, `front_drawer.gd`, `city_fronts.gd`, `city.gd`, `poster_walls.gd`; `src/events/simulation/views/building_fire.gd`; `src/resistance/resistance_director.gd` | A | nothing |
 | **G** | **the flip**, as signed, and the lattice's numbers change once: the road three tiles on a street up, the block 10, the least rows 4, a courtyard's archways 2; with them the calm multiplier 17 and the beats of 10, which the suites ask for; saves and recipes once | as signed, and `src/autoload/tuning.gd`, `game_save.gd` (format 4), `src/city/city_generator.gd` (the one number), `src/events/data/event_catalogue.gd` (two beats), `src/events/simulation/event_director.gd` (the lesson walker's distance), the recipes by a script, `docs/CITY.md`, `docs/COSTS.md` | F, B2, B3 | wide roads up the screen, longer blocks, a larger map; for this pull request today's fronts on larger lots and small cars on wide roads |
 | **H** | the crowd's cars at real size, as signed | as signed | G | as signed |
 | **T1** | **the day's clock and the sleep meter** (4.5) | `src/autoload/tuning.gd`, `tests/test_meters.gd` | G | a day as long as its walks ask |

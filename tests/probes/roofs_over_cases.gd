@@ -415,10 +415,10 @@ func _plan_her_home(city: City) -> void:
 func _plan_a_street_door(city: City) -> void:
 	var map := city.map()
 	for building in city.buildings():
-		var col: int = building.call("_entrance_door_col")
-		if col < 0:
+		var bay: int = building.call("_entrance_door_bay")
+		if bay < 0:
 			continue
-		var at := Vector2(building.bay_centre_x(col), building.position.y)
+		var at := Vector2(building.bay_centre_x(bay), building.position.y)
 		if not map.is_walkable(map.world_to_tile(at + Vector2.DOWN * 16.0)):
 			continue
 		_cases.append(Case.new("street-door", at + Vector2(0.0, -24.0)) \

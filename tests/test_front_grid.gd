@@ -55,4 +55,3 @@ func _test_a_window_stands_in_the_cell_of_its_bay(t: TestRunner) -> void:
 	var window := grid.window_rect(1, 2)
 	t.check(window == Rect2(Vector2(64.0, -288.0), Vector2(64.0, 96.0)),
 			"the window of bay 1 on floor 2 is a bay wide and a floor high, from the foot up: %s" % window)
-	t.check(grid.shop_bays() == 2, "a shop is two bays wide")

@@ -511,7 +511,7 @@ player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04)
 building has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
 `HOME_BUILDING_WALL_ROWS`), and that count is held equal. Its windows are drawn so the outside looks
 right on its own: a window in every column of every floor, the ground floor included, except the columns
-her street door stands in front of (`Building._column_under_door()`), so an eight-column front shows
+her street door stands in front of (`Building._bay_under_door()`), so an eight-column front shows
 eight windows on each upper floor and three each side of the door on the ground floor. The escape's
 hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
 a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows,
@@ -2881,12 +2881,12 @@ Top-down camera with a fake vertical extrusion:
   poster's cell stay in tiles whatever a bay is, and the distances between a front's pictures stay
   in pixels.
 - **A multi-story front with no other way in has one entrance door**
-  (`Building._entrance_door_col()`), since a ground floor with no windows needs a way in. A
+  (`Building._entrance_door_bay()`), since a ground floor with no windows needs a way in. A
   storefront is a commercial front's way in and the portico a civic front's, so neither gets a
   second; her own block has her own door; a one-row facade keeps its
   windows and has no door; the power station draws its own. Everything else — every `RESIDENTIAL`
   and `INDUSTRIAL` front, and a `COMMERCIAL` front one column wide, too narrow for a storefront —
-  gets exactly one, an overlay standing on the ground line at its column's centre: the plain
+  gets exactly one, an overlay standing on the ground line at its bay's centre: the plain
   `entrance_door.svg`, or the steel `entrance_door_industrial.svg` on an `INDUSTRIAL` block.
   Its column is rolled from a stream of its own, so no window, style, storefront, awning, shutter
   or fire-escape roll moves because of it; it keeps off every fire escape's column and, wherever

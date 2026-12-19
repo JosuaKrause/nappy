@@ -94,8 +94,9 @@ static func _whole_bays(bay_tiles: int, cols: int, covered: Array[int]) -> Array
 
 ## What is wrong with how `front` is drawn, divided by a bay of `bay_tiles` and a floor of `floor_tiles`:
 ## a window in every whole open bay of every upper floor and nowhere else, after the wall under it and in
-## its bay's cell; a door, a shop and a portico on the wall and in whole open bays; wall and plinth in
-## every open tile; the facade it answers the same as what it draws.
+## its bay's cell; a door, a shop and a portico on the wall and in whole open bays, and no door, shop or
+## poster's place on a front of fewer than two floors; wall and plinth in every open tile; the facade it
+## answers the same as what it draws, the style of its windows included.
 static func _faults(front: FrontReads, bay_tiles: int, floor_tiles: int, covered: Array[int]) -> Array[String]:
 	var building := front.building
 	var cols := building.columns()
@@ -115,12 +116,18 @@ static func _faults(front: FrontReads, bay_tiles: int, floor_tiles: int, covered
 	answered.sort()
 	if answered != windows:
 		faults.append("the facade answers windows at %s" % [answered])
+	if not windows.is_empty() and facade.has_tall_windows() != (_tall_windows_drawn(front) == windows.size()):
+		faults.append("the facade says %s windows, the pictures drawn are not" % (
+				"tall" if facade.has_tall_windows() else "plain"))
 	if _wall_over_a_window(front, Vector2(bay_tiles, floor_tiles) * TILE):
 		faults.append("wall is painted over a window")
 	faults.append_array(_wall_faults(front, covered))
 	var doors := _places_of(front, FrontReads.door_pictures())
 	var shops := _places_of(front, _shop_pictures())
 	var porticos := _places_of(front, [Building.CIVIC_PORTICO])
+	# A front of fewer than two floors keeps its windows alone: no door, no shop, no place for a poster.
+	if floors < 2 and doors.size() + shops.size() + building.blank_ground_floor_cells().size() > 0:
+		faults.append("a front of %d floors has a door, a shop or a poster's place" % floors)
 	for door in doors:
 		if not bays.has(floori(door.x / (bay_tiles * TILE))) \
 				or not is_equal_approx(fposmod(door.x, bay_tiles * TILE), bay_tiles * TILE * 0.5):
@@ -144,6 +151,14 @@ static func _faults(front: FrontReads, bay_tiles: int, floor_tiles: int, covered
 	if bays.is_empty() and doors.size() + shops.size() + porticos.size() > 0:
 		faults.append("a way in and no bay")
 	return faults
+
+## How many of the windows `front` draws are the tall ones.
+static func _tall_windows_drawn(front: FrontReads) -> int:
+	var tall: Array[StringName] = [Building.WINDOW_TALL_DARK, Building.WINDOW_TALL_LIT, Building.WINDOW_TALL_BURNT]
+	var found := 0
+	for entry in front.painted():
+		found += int(tall.has(entry.picture))
+	return found
 
 ## Whether `front` paints a tile of wall over the cell, `cell` large, of a window it painted before.
 static func _wall_over_a_window(front: FrontReads, cell: Vector2) -> bool:
