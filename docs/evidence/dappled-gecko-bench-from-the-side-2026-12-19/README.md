@@ -30,9 +30,11 @@ pixels.
 - Nine wooden slats, five to sit on and four to lean on, bolted to three frames of cast iron with feet. The frames at the
   ends have arm rests, and a rod runs under the seat from end to end.
 - That rough bench has a seat of 52 cm, too high for the feet of who sits on it to reach the ground, and wooden arm rests. These are iron: from the side, wooden ones could not be told from the seat.
-- Two photographs in `docs/reference/` show benches, `courtyard-park-01.jpg` and, from further off, `courtyard-arcade-view-01.jpg`:
-  long stone slabs on blocks, with no back. They were not followed. This one keeps the wood and iron of today's bench and of the
-  rough one, and its back is what tells, from the side, which way it faces.
+- It was built after today's bench and the rough one, not after a photograph. Photographs in `docs/reference/` show two kinds.
+  On the sidewalk behind the taxi of `taxi-van-side-01.jpg` stands one much like this: wooden slats to sit and to lean on,
+  over dark iron legs, with a back that curves and no arm rests. In `courtyard-park-01.jpg`, `courtyard-storefront-row-01.jpg`
+  and, from further off, `courtyard-arcade-view-01.jpg` they are long stone slabs on blocks with no back. Those were not
+  followed: from the side, the back is what tells which way a bench faces.
 - A brace under each arm rest was taken out again: at the size on screen it only made the near end messy.
 
 ## Who sits on it
@@ -50,8 +52,8 @@ From the side a hand on the far thigh is drawn higher than one on the near thigh
 screen. With the hands apart on the two thighs, the far one came out just under the chin and looked like eating. So the hands
 are kept low and near the middle of the body.
 
-No photograph of somebody on a bench is among `docs/reference/`; the seated street musician there
-(`street-musician-guitar-01.jpg`) showed how the thighs and the shins lie.
+The man on the bench of `taxi-van-side-01.jpg` sits as who rests does here: thighs level, shins straight down, both hands
+over the lap. The seated street musician (`street-musician-guitar-01.jpg`) showed how the thighs and the shins lie.
 
 ## The ground each one blocks
 
