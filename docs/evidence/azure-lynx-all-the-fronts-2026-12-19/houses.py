@@ -628,10 +628,16 @@ class Window(SashWindow):
         """The grille of a window with a machine in it: a box of bars that stands out of the wall round the machine,
         with a front, a top, a floor and two sides, and over it the flat grille. One sees its front and, from above, its
         top, darker than the front; its depth to the side shows in the shade it throws on the wall. Its corners are
-        as thick as the bars of the flat grille, and the bars between are thin, for the machine to be seen."""
+        as thick as the bars of the flat grille, and the bars between are thin, for the machine to be seen. At the seam
+        lies a bar as thick and of the same iron as the grille's, as wide as the box: the grille's bars end in it, and
+        the box's top hangs from it. Like them it stands in the middle of its two rows of pixels."""
         scene, (foot, head, y), out = self.scene, self.MACHINE, 10.0
         low, high, half = self.shown(foot, y) - 2.2, self.shown(head, y) + 2.6, 15.0
-        self.grille([((high + 0.6 - self.z0) / (self.z1 - self.z0), 1.9), (0.97, 1.9)], (0.95,))
+        flat = 1.9  # how far out of the wall the flat grille stands
+        seam = (round(high * C - flat * S) + flat * S) / C
+        self.grille([((seam - self.z0) / (self.z1 - self.z0), flat), (0.97, flat)], (0.95,))
+        scene.thing(0, 0)
+        scene.tube([(-half, -flat, seam), (half, -flat, seam)], 1.0, BARS, 12)
         for x in (-half, -8.5, -2.5, 2.5, 8.5, half):
             thick = 1.0 if abs(x) == half else 0.55
             scene.thing(0, 0)
@@ -639,10 +645,13 @@ class Window(SashWindow):
                 scene.tube([(x, -0.4, z), (x, -out, z)], thick, CAGE_TOP, 8)
             scene.thing(0, 0)
             scene.tube([(x, -out, low), (x, -out, high)], thick, CAGE_FRONT, 8)
-        for z in (low, high):
-            for depth, thick, color in ((0.6, 0.6, CAGE_TOP), (out, 1.0, CAGE_FRONT)):
-                scene.thing(0, 0)
-                scene.tube([(-half, -depth, z), (half, -depth, z)], thick, color, 8)
+        for z, depth, thick, color in (
+            (low, 0.6, 0.6, CAGE_TOP),  # along the wall; the top has the seam there
+            (low, out, 1.0, CAGE_FRONT),
+            (high, out, 1.0, CAGE_FRONT),
+        ):
+            scene.thing(0, 0)
+            scene.tube([(-half, -depth, z), (half, -depth, z)], thick, color, 8)
         for side in (-half, half):
             scene.thing(0, 0)
             scene.tube([(side, -0.4, (low + high) / 2), (side, -out, (low + high) / 2)], 0.6, CAGE_FRONT, 8)

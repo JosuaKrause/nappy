@@ -108,6 +108,7 @@ run uv run python tools/test_field_answers.py
 run uv run python tools/test_field_to_method.py
 run uv run python tools/test_dead_code.py
 run uv run python tools/test_music_theory.py
+run uv run python tools/test_swap_street_picks.py
 
 if [[ $status -ne 0 ]]; then
     echo

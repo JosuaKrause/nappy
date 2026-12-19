@@ -17,6 +17,7 @@ func run(t: TestRunner) -> void:
 	_test_a_point_on_a_kerb_stays(t)
 	_test_no_kerb_outside_one_corridors_carriageway(t)
 	_test_a_lane_point_goes_to_the_middle_of_its_street(t)
+	_test_the_road_across_from_each_sidewalk_tile_where_the_two_directions_differ(t)
 
 ## `CityMap.kerb_across_from()` on a generated map: from each of the two sidewalk tiles beside a
 ## kerb, on either side of a corridor and along either axis, it is the road tile against that kerb,
@@ -57,6 +58,28 @@ func _test_the_road_across_from_each_sidewalk_tile(t: TestRunner) -> void:
 	t.check(asked.size() == 8, "all eight sidewalk offsets were found and asked (%d)" % asked.size())
 	var road := map.tile_to_world(_a_road_tile(map))
 	t.check(map.kerb_across_from(road) == Vector2.INF, "a point on the carriageway has no kerb across")
+
+## `kerb_across_from()` on streets seven tiles wide up the screen and six across it, hand-drawn: the street running
+## up at x = 15 to 21 (sidewalk 15 and 16, road 17 to 19, sidewalk 20 and 21) and the one across at y = 14 to 19
+## (sidewalk 14 and 15, road 16 and 17, sidewalk 18 and 19), each asked in a block's rows or columns. From both
+## sidewalk tiles beside a kerb it is the road tile against it, so the counts of tiles to the road are the
+## street's own and not the other direction's.
+func _test_the_road_across_from_each_sidewalk_tile_where_the_two_directions_differ(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.seven_up_six_across(8, 2))
+	Lattices.lay_a_street(map, Vector2i(15, 0), 12, true)
+	Lattices.lay_a_street(map, Vector2i(22, 14), 8, false)
+	var up_street := {15: 17, 16: 17, 20: 19, 21: 19}
+	for x: int in up_street:
+		var answered := map.world_to_tile(map.kerb_across_from(map.tile_to_world(Vector2i(x, 9))))
+		t.check(answered == Vector2i(up_street[x], 9),
+				"from the sidewalk at x = %d of a street seven wide the road is at x = %d (it answers %s)"
+				% [x, up_street[x], answered])
+	var across_street := {14: 16, 15: 16, 18: 17, 19: 17}
+	for y: int in across_street:
+		var answered := map.world_to_tile(map.kerb_across_from(map.tile_to_world(Vector2i(25, y))))
+		t.check(answered == Vector2i(25, across_street[y]),
+				"from the sidewalk at y = %d of a street six wide the road is at y = %d (it answers %s)"
+				% [y, across_street[y], answered])
 
 ## The first carriageway tile found by scanning from the map's corner.
 func _a_road_tile(map: CityMap) -> Vector2i:
