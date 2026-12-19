@@ -66,3 +66,17 @@ for vehicle in car delivery_van; do
 done
 uv run python $here/ways.py
 ```
+
+## A delivery van of real size
+
+The people and the houses are 25 pixels a metre. At that scale the planned delivery van is 3.4 m long and 1.8 m high, so
+nobody could stand in it. `long_van.py` models one 5.6 m long and 2.5 m high, with a hood, doors for the cab and three
+panels along the hold; it is 140 pixels long where the planned one is 86, and as wide as before. `long.py` puts it on the
+crossing with G's sidewalks: `i-long-van.png`, and beside G in `long-van.png`. On the street running across it stands 27
+pixels from the houses, which she cannot pass and the van hides, and 13 from the curb. Its pictures are in `models-long/`.
+
+    blender --background --factory-startup --python long_van.py -- --out DIR
+    docs/evidence/how-big-the-vehicles-are-2026-12-14/keep.sh DIR <this folder>/models-long/1.90/delivery_van
+    uv run python long.py --ground DIR --fronts DIR
+
+The cars are short by the same measure: 3.5 m, where a real one is about 4.5.
