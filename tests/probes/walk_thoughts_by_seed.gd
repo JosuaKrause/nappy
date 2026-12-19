@@ -139,8 +139,12 @@ class _Pictures extends HintPictures:
 
 ## Signs that are one dummy for every hint.
 class _Signs extends HintSigns:
+	## The manner of the way last asked for (`ARROW` lines read it as a thought goes up).
+	static var last_manner := ThoughtWay.Manner.NONE
+
 	## Overrides HintSigns.of.
 	func of(_kind: HintKind.Kind, way: ThoughtWay) -> HintSign:
+		last_manner = way.manner()
 		return HintSign.new(&"ui/hint_sign_noise", way.direction())
 
 func run(t: TestRunner) -> void:
@@ -375,6 +379,9 @@ class Walk:
 	var _cross: CrossStreetWatcher
 	var _sights: SeenThings
 	var _sighted := {}
+	## Each thing sorted *cross* by the probe's own look, by id, and the direction its thought's arrow went up with.
+	var _crossed_for := {}
+	var _arrow_up := {}
 	var _van_state := ""
 	## Her way: the waypoints left to walk and the one she walks to.
 	var _path: Array[Vector2] = []
@@ -939,6 +946,8 @@ class Walk:
 			if thing == null:
 				break
 			_sights.spend(thing)
+			if thing.case() == SeenCase.Kind.CROSS and not _crossed_for.has(thing.id()):
+				_crossed_for[thing.id()] = thing
 			if not _sighted.has(thing.id()):
 				_sighted[thing.id()] = true
 				_sorts.append({"id": thing.id(), "row": thing.row(), "case": thing.case(), "at": _clock})
@@ -978,6 +987,7 @@ class Walk:
 		_lines.append("%5.1f UP %s dir %s, %.0f px away, thing at %s, her at %s" % [_clock, _standing, direction, gap,
 				_map.world_to_tile(instance.body_position()) if instance != null else Vector2i.ZERO,
 				_map.world_to_tile(_player.global_position)])
+		_note_the_arrow(hint, direction, about, thing, row)
 		var same := hint == _thought_hint and about == _thought_case and thing == _thought_thing
 		_hud.the_thought_stands(hint, direction, about, thing, called)
 		if not same:
@@ -1017,6 +1027,44 @@ class Walk:
 			if _react <= 0.0:
 				_react_at = -1.0
 				_begin_the_crossing()
+
+	## **The arrow a thought went up with** (feathery-sparrow, step B), printed as `ARROW` for a thing to cross for: its second,
+	## the row, the direction and the manner (`WALK`, the slim arrow, or `BACK`, the U-turn arrow), her heading, and `AGAINST`
+	## where the heading has a part against the way across (the manner is then `BACK`, else `WALK`). `ARROWOFF` is an arrow
+	## that came off a cloud that stands, with the fact that took it off (`GONE_OVER`, `LEFT_THE_STREET`, `QUIET`,
+	## `NO_ANSWER`) read from the thing's own street. `ARROWOTHER` is a direction on any other thought bar the three that
+	## always carried one (cross the street, turn back, the wrong way) and the way to the park.
+	func _note_the_arrow(hint: StringName, direction: Vector2i, about: StringName, thing: int, row: String) -> void:
+		var heading := _player.velocity.normalized() if _player.velocity != Vector2.ZERO else Vector2.DOWN
+		var manner: String = ThoughtWay.Manner.keys()[WalkThoughtsBySeed._Signs.last_manner]
+		if hint == &"walk_wide" and about == &"cross":
+			if direction != Vector2i.ZERO:
+				_arrow_up[thing] = direction
+				var against := heading.dot(Vector2(direction)) < 0.0
+				print("ARROW %s: at %.1f %s, way %s, manner %s, her heading %s%s" % [_tag(), _clock, row, direction, manner,
+						heading.snapped(Vector2(0.01, 0.01)), " AGAINST" if against else ""])
+			elif _arrow_up.has(thing):
+				print("ARROWOFF %s: at %.1f %s, the arrow that went up %s came off: %s" % [_tag(), _clock, row,
+						_arrow_up[thing], _fact_that_took_it_off(thing)])
+				_arrow_up.erase(thing)
+		elif direction != Vector2i.ZERO and hint != &"cross_street" and hint != &"turn_back" and hint != &"back_to_route" \
+				and hint != &"way_to_park":
+			print("ARROWOTHER %s: at %.1f %s/%s carries %s" % [_tag(), _clock, hint, about, direction])
+
+	## Which of the three facts of the street turned false for the thing sorted *cross* with id `thing`.
+	func _fact_that_took_it_off(thing: int) -> String:
+		var seen: SeenThing = _crossed_for.get(thing)
+		if seen == null or not seen.is_standing():
+			return "GONE"
+		var at := seen.event().body_position()
+		var street := seen.place().street()
+		if street.stands_across(at):
+			return "GONE_OVER"
+		if not street.is_on_her_side(at):
+			return "LEFT_THE_STREET"
+		if seen.event().loudest_at(street.farthest_lane_abreast_of(at)) <= Tuning.EXCITEMENT_DECAY_WALKING:
+			return "QUIET"
+		return "NO_ANSWER"
 
 	## Begins the crossing his thought asked for, `WALK_REACT` seconds after it went up (she walks on along her way until
 	## then, as a player who reads the thought does).

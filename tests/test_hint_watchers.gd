@@ -353,6 +353,11 @@ func run(t: TestRunner) -> void:
 	_test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t)
 	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
 	_test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_street(t)
+	_test_a_thing_to_cross_for_names_the_way_across_slim_or_back_by_her_heading(t)
+	_test_no_other_case_of_a_thing_seen_names_a_way(t)
+	_test_the_arrow_of_a_thing_to_cross_for_is_over_when_crossing_is_no_longer_the_answer(t)
+	_test_the_arrow_of_a_thing_to_cross_for_stays_while_she_follows_it(t)
+	_test_the_arrow_stays_on_a_day_with_no_route_as_she_turns_toward_the_far_side(t)
 	_test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_junctions_stripes(t)
 	_test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_stripes(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
@@ -2050,4 +2055,111 @@ func _test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_strip
 			"on its stripes, headed across, it is obsolete")
 	t.check(not watcher.is_obsolete(HintFrame.new(on_stripes, Vector2.DOWN, 0.1, true)),
 			"on its stripes, walking along the street, it is not")
+	seen.free_all()
+
+## A dog walker to cross for, standing on her sidewalk ten rows down, a crosswalk across the street, and the watcher of
+## things to avoid on her sidewalk, asked on its first frame and a step on with her heading `heading`. The walk has a route
+## down her street (`with_route`), so that the thing is sorted against the route's line whichever way she faces.
+func _crossed_for(heading: Vector2, with_route := true) -> Array:
+	var dog := _seen_thing(_her_at(12) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	dog.loudest_reach = 100.0
+	dog.heard = 100.0
+	var her := _her_at(4)
+	var seen := _seeing(dog, her)
+	seen.map.lay(Vector2i(Lattices.up().period() + 2, Lattices.across().period() + 4 + 6), GameEnums.TileType.CROSSING)
+	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	if with_route:
+		var p := Lattices.game().box_origin(Vector2i.ONE)
+		var route := FakeLineRoute.new()
+		route.lay(Rect2i(p.x, p.y + 4, 2, 24), 0, Vector2i.DOWN, true)
+		watcher.begin_walk(route)
+	watcher.asks(HintFrame.new(her, heading, 0.1, true))
+	watcher.asks(HintFrame.new(her + Vector2(0.0, 4.0), heading, 0.1, true))
+	return [watcher, seen]
+
+## **A thing to cross for names the way across the street**: the screen step to the far sidewalk, a way she walks (the slim
+## arrow) where the far sidewalk is not behind the way she walks, and a way back (the U-turn arrow) where it is. Her heading
+## picks the manner and never the direction.
+func _test_a_thing_to_cross_for_names_the_way_across_slim_or_back_by_her_heading(t: TestRunner) -> void:
+	for one: Array in [[Vector2.DOWN, ThoughtWay.Manner.WALK, "walking along her street"],
+			[Vector2.RIGHT, ThoughtWay.Manner.WALK, "walking toward the far sidewalk"],
+			[Vector2(1.0, 1.0).normalized(), ThoughtWay.Manner.WALK, "walking diagonally toward it"],
+			[Vector2.LEFT, ThoughtWay.Manner.BACK, "walking away from it"],
+			[Vector2(-1.0, 1.0).normalized(), ThoughtWay.Manner.BACK, "walking diagonally away from it"]]:
+		var made := _crossed_for(one[0])
+		var watcher: SeenThingWatcher = made[0]
+		var way := watcher.way()
+		t.check(way.manner() == one[1] and way.direction() == Vector2i.RIGHT,
+				"%s: the way across is to the right, as a %s (%s)" % [one[2],
+				"way she walks" if one[1] == ThoughtWay.Manner.WALK else "way back", way.manner()])
+		var seen: _Seen = made[1]
+		seen.free_all()
+
+## **No other case names a way**: a thing to keep away from, a thing not that way and the harmless ones keep the sound
+## lines or the picture alone, and the watcher with nothing to name states none.
+func _test_no_other_case_of_a_thing_seen_names_a_way(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var seen := _seeing(loud, her)
+	var keep_away := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	t.check(keep_away.way().is_none(), "with nothing asked yet it names no way")
+	t.check(_asked_after_a_step(keep_away, her) and keep_away.way().is_none(),
+			"a thing to keep away from names none (no crosswalk to cross by)")
+	seen.free_all()
+	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
+	var plain := _seeing(quiet, her)
+	var fine := _harmless(plain)
+	t.check(_asked_after_a_step(fine, her) and fine.way().is_none(), "a harmless thing names none")
+	t.check(not fine.is_over(HintFrame.new(her, Vector2.DOWN, 0.1, true)), "and its arrow is never over")
+	plain.free_all()
+
+## **The arrow is over where crossing is no longer the answer**: the thing's noise has fallen under the walking decay
+## on her sidewalk, or the far sidewalk has been shut abreast of it, or it has gone over to the far sidewalk. The thing that
+## stands is judged and not the candidate the watcher asks about next.
+func _test_the_arrow_of_a_thing_to_cross_for_is_over_when_crossing_is_no_longer_the_answer(t: TestRunner) -> void:
+	var made := _crossed_for(Vector2.DOWN)
+	var watcher: SeenThingWatcher = made[0]
+	var seen: _Seen = made[1]
+	watcher.shown()
+	t.check(watcher.about() == &"cross", "the thing stands as a thing to cross for")
+	var frame := HintFrame.new(_her_at(4) + Vector2(0.0, 8.0), Vector2.DOWN, 0.1, true)
+	t.check(not watcher.is_over(frame), "as it went up, the arrow is not over")
+	seen.thing.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING - 1.0
+	t.check(watcher.is_over(frame), "the thing's noise fallen under the walking decay, the arrow is over")
+	seen.thing.loudest_rate = 10.0
+	t.check(not watcher.is_over(frame), "and true again where it is not: it is the street's facts that are read")
+	seen.map.close(Vector2i(Lattices.up().period() + 4, Lattices.across().period() + 4 + 12))
+	t.check(watcher.is_over(frame), "a tile of the far sidewalk shut abreast of it, the arrow is over")
+	seen.free_all()
+
+## **An arrow she is following stays**: crossing that street toward the far sidewalk, on its carriageway or stripes, and
+## across it on the far sidewalk, the arrow is not over though crossing is no longer the answer.
+func _test_the_arrow_of_a_thing_to_cross_for_stays_while_she_follows_it(t: TestRunner) -> void:
+	var made := _crossed_for(Vector2.DOWN)
+	var watcher: SeenThingWatcher = made[0]
+	var seen: _Seen = made[1]
+	watcher.shown()
+	t.check(watcher.about() == &"cross", "the thing stands as a thing to cross for")
+	seen.thing.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING - 1.0
+	var on_stripes := _her_at(6) + Vector2(1.5 * Tuning.TILE_SIZE, 0.0)
+	t.check(not watcher.is_over(HintFrame.new(on_stripes, Vector2.RIGHT, 0.1, true)),
+			"on its stripes, headed across, she follows the arrow")
+	var across := Vector2(float(Lattices.up().period() + 5) * Tuning.TILE_SIZE, _her_at(8).y)
+	t.check(not watcher.is_over(HintFrame.new(across, Vector2.DOWN, 0.1, true)), "and across the street, on its far sidewalk")
+	t.check(watcher.is_over(HintFrame.new(_her_at(5), Vector2.DOWN, 0.1, true)),
+			"back on her own side, with the noise fallen, it is over")
+	seen.free_all()
+
+## **On a day with no route she turns toward the far side and the arrow stays**: a heading is no part of whether the arrow
+## is true, so turning diagonally to cross, which re-sorts the thing as no case for a watcher that read her way again, takes
+## nothing off the cloud.
+func _test_the_arrow_stays_on_a_day_with_no_route_as_she_turns_toward_the_far_side(t: TestRunner) -> void:
+	var made := _crossed_for(Vector2.DOWN, false)
+	var watcher: SeenThingWatcher = made[0]
+	var seen: _Seen = made[1]
+	watcher.shown()
+	t.check(watcher.about() == &"cross", "the thing stands as a thing to cross for")
+	for heading: Vector2 in [Vector2(1.0, 1.0).normalized(), Vector2(1.0, 0.3).normalized(), Vector2.RIGHT]:
+		t.check(not watcher.is_over(HintFrame.new(_her_at(5), heading, 0.1, true)),
+				"turned to %s on her sidewalk, the arrow is not over" % [heading])
 	seen.free_all()
