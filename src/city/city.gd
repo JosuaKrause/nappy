@@ -164,6 +164,9 @@ func navigator() -> Navigator:
 ## closures and the region a siting reads. Made with the city, written only by the city's dawn
 ## (`_close_streets()`, `start_recipe_day()`), and handed to whoever asks (`streets()`).
 var _streets := DayStreets.new()
+## How every building's front is divided into bays and floors, handed to each as it is stood
+## (`Building.use_front_grid()`).
+var _front_grid := FrontGrid.new()
 ## The run's laid tutorial walks, worked out once for the run's city in the composition root and handed
 ## in before `build()` (`use_tutorial_walks()`), or null for a city handed none.
 var _tutorial_walks: TutorialWalks = null
@@ -871,6 +874,7 @@ func _spawn_buildings() -> void:
 		var world := _map.tile_rect_to_world(rect)
 		var building := Building.new()
 		building.equip(_atlas, roof_drawer, front_drawer)
+		building.use_front_grid(_front_grid)
 		building.use_scenery_clock(scenery_ground)
 		# Origin is the south edge centre of the lot (see building.gd).
 		building.position = Vector2(world.get_center().x, world.end.y)

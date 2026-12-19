@@ -138,6 +138,8 @@ src/
 	building_facade.gd    where a building's front has its wall, windows, entrance, shops and roof
 	                      equipment (`BuildingFacade`), a value the building answers of itself and
 	                      the city's fronts answer for the sidewalk before it
+	front_grid.gd         how a front is divided into bays and floors (`FrontGrid`), a value the city
+	                      hands each building and every reader of a front asks
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts

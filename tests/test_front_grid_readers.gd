@@ -38,6 +38,10 @@ static func _stand(t: TestRunner, grid: FrontGrid, district: int, footprint: Vec
 	t.add_child(building)
 	return building
 
+## How many floors the building's front has, by how high its wall's head stands.
+static func _floors_of(building: Building) -> int:
+	return roundi(-building.facade().head() / building.facade().grid().floor_height())
+
 static func _look(t: TestRunner, building: Building) -> FrontReads:
 	await UI.frames(t, 2)
 	return FrontReads.look(building)
@@ -49,9 +53,9 @@ func _test_a_front_lays_its_windows_and_door_out_on_bays_and_floors(t: TestRunne
 	var grid := FrontGrid.new(BAY, FLOOR)
 	var building := _stand(t, grid, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(256.0, 192.0), 128.0)
 	var front := await _look(t, building)
-	t.check(building.bays() == 4 and building.floors() == 2,
+	t.check(building.bays() == 4 and _floors_of(building) == 2,
 			"eight tiles of lot and four rows of wall are four bays and two floors (%d, %d)"
-			% [building.bays(), building.floors()])
+			% [building.bays(), _floors_of(building)])
 	var facade := building.facade()
 	t.check(facade.grid() == grid, "the facade is divided by the building's grid")
 	t.check(is_equal_approx(facade.head(), -grid.height_of(2)), "the wall's head is two floors up")
@@ -97,8 +101,8 @@ func _test_a_shop_is_as_wide_as_the_grid_says(t: TestRunner) -> void:
 	t.check(shops_drawn == ([0, 4] as Array[int]),
 			"a shop is drawn from the first tile of its first bay (%s)" % [shops_drawn])
 	var west := -building.columns() * Building.TILE * 0.5
-	t.check(is_equal_approx(building.way_in_local_x(west + 10.0), west + shop * 0.5)
-			and is_equal_approx(building.way_in_local_x(west + 250.0), west + shop * 1.5),
+	t.check(is_equal_approx(building.way_in_local_point(west + 10.0).x, west + shop * 0.5)
+			and is_equal_approx(building.way_in_local_point(west + 250.0).x, west + shop * 1.5),
 			"the way in is the middle of the nearer shop")
 	building.free()
 
@@ -140,7 +144,7 @@ func _test_a_fire_escape_stands_in_a_bay_on_the_floor_lines(t: TestRunner) -> vo
 			building.free()
 			continue
 		carrying += 1
-		var floors := building.floors()
+		var floors := _floors_of(building)
 		t.check(floors == 3 and overlays.size() % (floors - 1) == 0,
 				"a front of %d floors carries %d balconies to an escape (%d)" % [floors, floors - 1, overlays.size()])
 		for overlay in overlays:
@@ -168,7 +172,7 @@ func _test_the_neighbors_window_is_boarded_in_a_bay_on_a_floor(t: TestRunner) ->
 	var fronts := CityFronts.over(buildings, null, door, null, null, RunTrace.new())
 	fronts.board_neighbor_window()
 	var front := await _look(t, building)
-	t.check(building.floors() == 4 and building.neighbor_window_floor() == 3,
+	t.check(_floors_of(building) == 4 and building.neighbor_window_floor() == 3,
 			"the window is on the third floor of four (%d)" % building.neighbor_window_floor())
 	t.check(building.neighbor_window_bay() == 2 and building.has_window_at(3, 2),
 			"the window is in the bay nearest her door (%d)" % building.neighbor_window_bay())

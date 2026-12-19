@@ -18,8 +18,8 @@ func _test_a_bay_and_a_floor_are_as_many_tiles_as_the_grid_says(t: TestRunner) -
 			"a bay and a floor of two tiles are two tiles wide and high")
 	t.check(grid.width_of(3) == 6.0 * tile and grid.height_of(4) == 8.0 * tile,
 			"three bays are six tiles wide, four floors eight high")
-	t.check(grid.tiles_of_bays(3) == 6 and grid.tiles_of_floors(4) == 8,
-			"the same, counted in tiles")
+	t.check(grid.tiles_of_bays(3) == 6,
+			"three bays are six tiles")
 	var lanky := FrontGrid.new(3, 2)
 	t.check(lanky.bay_width() == 3.0 * tile and lanky.floor_height() == 2.0 * tile,
 			"a bay's width and a floor's height are each its own")

@@ -69,10 +69,6 @@ func floors_in(rows: int) -> int:
 func tiles_of_bays(bays: int) -> int:
 	return bays * _bay_tiles
 
-## How many tiles `floors` floors span.
-func tiles_of_floors(floors: int) -> int:
-	return floors * _floor_tiles
-
 ## How many whole bays reach over a width of `width` pixels.
 func bays_covering(width: float) -> int:
 	return ceili(width / bay_width() - 0.0001)
