@@ -4,8 +4,7 @@
 open items: an arrow in every thought of hers that names a way, and how the tutorial's dog walker looks while he stands. A
 Fable designer drew one design, an Opus critic read it against the code (18 points, 4 of them blocking), and a second Fable
 designer revised it. The revised design is the queue's `docs/todo/2026-12-08-feathery-sparrow/plan.md`; this folder is the
-evidence behind it. What was decided and set aside is the record `tools/decisions.sh feathery-sparrow` finds (the one
-named for the arrow).
+evidence behind it. What was decided and set aside is the record `tools/decisions.sh feathery-sparrow-frosty-osprey` finds.
 
 **What it proves, and its limits.** Every number comes from a walk of the real game through
 `tests/probes/walk_thoughts_by_seed.gd` on bare streets (no crowd), or from arithmetic over its output. The walks are day 1

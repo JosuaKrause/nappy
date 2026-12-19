@@ -4,8 +4,7 @@ The plan for two open items of the queue entry feathery-sparrow (his thought giv
 the line time to act): "the arrow in every thought that names a way" and "how he looks while he stands".
 It names the classes, the files and the gates for builders who read nothing else, and builds nothing. It was
 drawn by one designer, criticized against the code by another (18 points) and revised; what the critique
-changed and what was set aside is the record `tools/decisions.sh feathery-sparrow` finds (the one named
-for the arrow). Read against the `main` the evidence README names. **The evidence folder** is
+changed and what was set aside is the record `tools/decisions.sh feathery-sparrow-frosty-osprey` finds. Read against the `main` the evidence README names. **The evidence folder** is
 `docs/evidence/feathery-sparrow-arrows-2026-12-19/`: the critique, the runs and their readers, with a README
 saying what each is and how it was run; a `probes/...` below is a file in it.
 
@@ -19,8 +18,8 @@ saying what each is and how it was run; a `probes/...` below is a file in it.
 - **Earlier words that decide rows below**: the barrier and wrong-way bubbles "should have a reversing
   arrow *in the direction* the player should return to. other places the arrows would be okay if they
   actually give a sensible direction. for crossing the street we could do an arrow *on top of* the street
-  spelling out the move exactly" (inbox #1830 in jolly-llama); the chalk mark's arrow went (inbox #1771 in
-  spry-wombat); "'...the park must be on the left/right' how would she know this?" (inbox #2152 in
+  spelling out the move exactly" (inbox #1830 in jolly-llama); the chalk mark's arrow was asked about
+  (inbox #1771 in spry-wombat, a question to the player, not a ruling); "'...the park must be on the left/right' how would she know this?" (inbox #2152 in
   speckled-pelican); "making the player rely on things that won't exist after the tutorial doesn't teach
   anything" (inbox #1841 in merry-wombat); "the player can make and learn the connection by themselves by
   correlating the thought bubble and the halo" (inbox #2086 in merry-bison).
@@ -52,8 +51,8 @@ she has seen, six cases (`SeenCase`). **Slim arrow**: `art/ui/hint_sign_move.svg
 | 5 | the wrong way, a walk back (`back_to_route`) | "This doesn't look right. I'll try a different way." | U-turn arrow beside the park tree | Yes: the first step of the walk back to the route | unchanged (inbox #1830 in jolly-llama) |
 | 6 | the wrong way, no walk back | "I should find a park." | none | No | none |
 | 7 | use the crosswalk (`use_zebra`) | "I shouldn't walk in the road. I'll use the crosswalk." | none (the pram on a band of stripes) | **Open**: it names a thing to use, in sight; the way to it is two moves | none, built on the pick; asked on the board (`crosswalk-arrow`, section 8) |
-| 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | none (the park tree) | **Open, at each of its two moments**: it names a goal; an arrow designed for it was not built after inbox #1841 in merry-wombat | none at both moments, told in section 8 (the player's decision on this very arrow stands) |
-| 9 | the chalk mark (`chalk_mark`) | "Hmm, what is that chalk mark?" | question mark | No: a question, and its arrow went (inbox #1771 in spry-wombat) | unchanged |
+| 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | none (the park tree) | **Open, at each of its two moments**: it names a goal; an arrow designed for it was not built after inbox #1841 in merry-wombat | none at both moments: the orchestrating session's reading, built on the pick and open to the player's overturn (section 8) |
+| 9 | the chalk mark (`chalk_mark`) | "Hmm, what is that chalk mark?" | question mark | No: a question; the plan's reading is the question mark and no arrow (inbox #1771 in spry-wombat asked it) | unchanged |
 | 10 | walk through the hut (`walk_through_hut`) | "I can walk through the guard hut." | none | No: what she can do at a thing; an arrow would turn "I can" into "go" | none |
 | 11 | the same, a guard at an alley's post | "The guard will let me through." | none | No, the same | none |
 | 12 | a thing to keep away from (*keep away*) | "That loose dog is barking. I'd better keep away." | sound lines | No: away is every way but one | unchanged |
@@ -85,8 +84,9 @@ obsolete (one more second, then it fades); one she is following stays to the end
   thought goes up. On 3 of 60 day-1 cities (seeds 22, 37, 59) the man shouting's *cross* goes up as she
   steps onto the stripes of his street toward his side, and the far sidewalk is the one she has just left.
   The way is true and it is a way back, so the cloud takes the sign that says "go back that way", the
-  U-turn arrow, as the player asked of every return (inbox #1830 in jolly-llama). A slim arrow there says
-  "walk on" against her own walk; no arrow there would narrow the player's "whenever". Her heading picks
+  U-turn arrow. *Proposed, not asked for*: inbox #1830 in jolly-llama asks the reversing arrow on the barrier and
+  wrong-way bubbles, and the plan reads it as the sign of every way back, this one included. A slim arrow there
+  says "walk on" against her own walk; no arrow there would narrow the player's "whenever". Her heading picks
   the drawing only; the direction is the street's.
 - **Each look while the cloud stands** (every 0.1 s) the watcher answers whether the arrow is over:
   - she is crossing that street toward the far side or is across it (`HerPlace`): she follows it, it
@@ -215,6 +215,11 @@ does not change. `HintWatch` asks the watcher, the watcher `SeenThings`, `SeenTh
 
 The stop stays the tutorial's first dog walker's alone (inbox #2392 in jolly-otter). Nothing here reaches
 the catalogue's row or a later day.
+
+**Proposed, not asked for** (the designers', open to the player's overturn): the whole-box rule, the send a
+tile earlier from below, and the straining, barking dog with its taut lead. The player's words are that the stop
+stays for the first dog walker and "it'll have to look good" (inbox #2392 in jolly-otter); these are how the
+plan answers them.
 
 ### 5.1 He and his dog are drawn figures
 
@@ -446,7 +451,10 @@ In the pull requests, never in chat.
 
 ## 7. The steps
 
-One mechanism a pull request. A then B; C then D; the two pairs share one file, the by-seed probe.
+One mechanism a pull request. **A, then B, then C, then D.** A, B and D all change the by-seed probe
+(`tests/probes/walk_thoughts_by_seed.gd`: A where it stands in for the hint classes, B in the probes of 6.3, D the
+mark of the way he comes); C only runs it. **D does not start before B is merged**, so each starts from the
+previous one's probe and no two edit it at once.
 
 **A. A thought's way is one value, and its arrow follows from it.**
 
@@ -471,7 +479,7 @@ One mechanism a pull request. A then B; C then D; the two pairs share one file, 
   evidence folder.
 - **A skill changes**: **cues** then says sound lines stand beside a thing to keep away from or not on her
   way, that a thing to cross for carries the slim arrow toward the far sidewalk, or the U-turn arrow where
-  that lies behind her walk (inbox #2393 in jolly-otter, inbox #1830 in jolly-llama), and that her heading
+  that lies behind her walk (inbox #2393 in jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in jolly-llama), and that her heading
   picks that drawing and never the direction. The report to the player names it.
 - Waits for: A. Measured by: 6.3; shown: 6.5's stills.
 
@@ -498,8 +506,8 @@ One mechanism a pull request. A then B; C then D; the two pairs share one file, 
   `test_route_spec.gd`, `tests/dog_walker_tracks.gd` (a replay from each way); the by-seed probe (the
   mark of the way he comes, and the rows of 5.2's table, so `probes/stand_whole.py` is not needed
   again); `docs/EVENTS.md` ("The lessons on the tutorial route").
-- Waits for: C, so that the man who stands whole on the screen is the standing picture and not a walking
-  figure held still, which the entry rules out.
+- Waits for: B merged (the shared probe) and C, so that the man who stands whole on the screen is the
+  standing picture and not a walking figure held still, which the entry rules out.
 - Measured by: 6.1 on 450 seeds, bare and with touch; the game's run of seed 6 (6.2); shown: 6.5's
   bursts and clip.
 - Its numbers are of today's streets: eight tiles is the stall street's whole length. The queue entry
@@ -519,18 +527,20 @@ sign the cloud has today, so no step builds anything for them.
 
 Her thought "I should take her to a park. She'll sleep there." (the park tree, on the two tutorial days)
 shows no arrow: neither when the park first comes into view, nor on day 1 when she has stood eight seconds
-on her doorstep. This is the player's own decision about this very arrow, which stands and is not put to
-them again: an arrow designed for this cloud was not built after they said that what the tutorial teaches is
-how to work out the way to a park, and that "making the player rely on things that won't exist after the
-tutorial doesn't teach anything" (inbox #1841 in merry-wombat; the record `tools/decisions.sh
-speckled-egret-silver-kestrel` reads "The way to the park carries no arrow"). Their newer rule, an arrow
-"whenever the player has a thought about going a certain (defined) way" (inbox #2393 in jolly-otter), is
-general and names no cloud; their newest word on the tutorial, that a thing is done there only if it teaches
-a general lesson (inbox #2392 in jolly-otter), points the same way, since an arrow to the park teaches
-following an arrow, which no later day has. At the door the park is out of sight and her words once said
-left or right with nothing to know it by (inbox #2152 in speckled-pelican), and a player who sets off
-wrong gets the wrong-way cloud and its U-turn arrow, which they asked for (inbox #1951 in mossy-hare).
-Before that they had said a thought bubble "can be a direction to a park (on day 1)" (inbox #819 in
+on her doorstep. **This is the orchestrating session's reading, built on the pick and open to the player's
+overturn**, not a decision the player took about this arrow. It rests on inbox #1841 in merry-wombat: that
+what the tutorial teaches is how to work out the way to a park, and that "making the player rely on things
+that won't exist after the tutorial doesn't teach anything" (its words name no arrow; the record
+`tools/decisions.sh speckled-egret-silver-kestrel` reads them as "The way to the park carries no arrow", and
+an arrow designed for this cloud was not built). **Against it speak the newer words**: the rule "whenever
+the player has a thought about going a certain (defined) way we should use the arrow" (inbox #2393 in
+jolly-otter) names no cloud, and the player's reading that a thing may be done in the tutorial if it teaches a
+general lesson (inbox #2392 in jolly-otter) narrows #1841's "no aid that exists only in the tutorial". The
+plan's reason for the pick, a reading and not a ruling, is that an arrow to the park teaches following an
+arrow, which no later day has. At the door the park is out of sight and her words once said left or right with
+nothing to know it by (inbox #2152 in speckled-pelican), and a player who sets off wrong gets the wrong-way
+cloud, which tells her to change direction (inbox #1951 in mossy-hare), with the U-turn arrow of inbox #1830
+in jolly-llama. Before that they had said a thought bubble "can be a direction to a park (on day 1)" (inbox #819 in
 curly-moose). **Open to their overturn**; it costs one small pull request after step A for each moment:
 the park thought's watcher (`way_to_park_watcher.gd`) states the route's next step as a way, in sight or at
 the door, with its test of when the arrow stops being true (it is over where the route's next step is
@@ -549,11 +559,14 @@ another), its suite and the sheet.
   - **Without, as today:** the cloud says what to use and not where; the stripes are in sight.
   - **My pick:** no arrow. The thought names a thing to use that she can nearly always see, and the way to it is not one step. This is the narrower reading of your "whenever", which is why it is put to you and not only decided; the arrow can be added later without touching the rest.
 
-**Not put to the player, since their words answer them**: the U-turn arrow on turning back, on the wrong
-way, and on a thing to cross for whose far sidewalk is behind her (inbox #1830 in jolly-llama); the chalk
-mark's question mark and no arrow (inbox #1771 in spry-wombat); the stop staying the tutorial's first dog
-walker's (inbox #2392 in jolly-otter); how the standing man and the barking dog look, judged from the
-sheet, the bursts and the clip the entry already asks for.
+**Not put to the player, since their words answer them**: the U-turn arrow on turning back and on the wrong
+way (inbox #1830 in jolly-llama); the stop staying the tutorial's first dog walker's (inbox #2392 in
+jolly-otter); how the standing man and the barking dog look, judged from the sheet, the bursts and the clip
+the entry already asks for.
+
+**The plan's readings, *Proposed, not asked for*, open to the player's overturn**: the U-turn arrow beside a
+thing to cross for whose far sidewalk is behind her (2.1; #1830 speaks of the barrier and wrong-way bubbles);
+the chalk mark's question mark and no arrow (inbox #1771 in spry-wombat was a question to the player).
 
 ## 9. What this plan is least sure of
 
