@@ -2,7 +2,7 @@ priority: later
 
 # crisp-puffin — The route grid is built anew each day for the same city · filed 2026-12-15
 
-**What it is.** The orchestrating session's own finding, not asked for by the player. At each dawn the game works out the routes from home to the parks (`RouteTree.for_day()`). The repeated work inside the search is gone (the record `tools/decisions.sh crisp-puffin`); what is left is the grid the search runs on (`ReachabilityGrid`), built anew at each dawn although most of the city is as it was the day before: about a fifth of the time of a tree.
+**What it is.** The orchestrating session's own finding, not asked for by the player. At each dawn the game works out the routes from home to the parks (`RouteTree.for_day()`). The search itself works nothing out twice (the record `tools/decisions.sh crisp-puffin`); what is left is the grid the search runs on (`ReachabilityGrid`), built anew at each dawn although most of the city is as it was the day before: nearly a quarter of the time of a tree.
 
 **Item.** [the-route-grid-kept-between-days.md](the-route-grid-kept-between-days.md).
 
