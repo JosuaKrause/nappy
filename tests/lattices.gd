@@ -38,10 +38,11 @@ static func box_edge(junction: Vector2i, step: Vector2i) -> Array[Vector2i]:
 
 ## The paving of the precinct `span` (`CityMap.precinct_stretches()`: its direction, its street and its first and last
 ## block), from the box before its first block to the box past its last, as wide as its street.
-static func precinct_paving(span: Vector4i) -> Rect2i:
+static func precinct_paving(span: Vector4i, lattice: StreetLattice = null) -> Rect2i:
+	lattice = lattice if lattice != null else game()
 	var vertical := span.x == 1
-	var street := game().streets(vertical)
-	var crossing := game().cross_streets(vertical)
+	var street := lattice.streets(vertical)
+	var crossing := lattice.cross_streets(vertical)
 	var from := crossing.end_of(span.z)
 	var length := crossing.start_of(span.w + 1) - from
 	return Rect2i(street.start_of(span.y), from, street.width(), length) if vertical \
