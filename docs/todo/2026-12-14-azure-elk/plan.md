@@ -170,7 +170,11 @@ No new cue. The glow and the caret read the same distance as the meter.
 ## 6. The steps
 
 One mechanism a pull request, one fresh builder each. Each brief reads its file list again from
-`origin/main`. **Every step before T3 changes nothing in play, on today's streets or after G.**
+`origin/main`. **Pull request #2341 (men pop out of a vehicle) is parked until step J of the
+golden-pelican plan and no step here waits for it.** It writes `event_excitement.gd`,
+`event_instance.gd`, `warning_board.gd`, `test_excitement_source.gd`, `test_events_catalogue.gd` and
+`event_catalogue.gd`, which these steps change too, and it takes them in with its own merge of
+`main` when it is picked up. **Every step before T3 changes nothing in play, on today's streets or after G.**
 N0 to N7 are built on today's blocks of 8; only T3 waits for the bigger city.
 
 **N0, the cost table prints the pass from the far sidewalk.** Tools.
@@ -183,8 +187,7 @@ N0 to N7 are built on today's blocks of 8; only T3 waits for the bigger city.
   `src/crowd/crowd_excitement.gd` (its override takes the new arguments and still slides);
   `tests/test_excitement_source.gd`, `tests/test_prediction_reuse.gd`,
   `tests/fixtures/prediction_reference.gd`.
-- Waits for pull request #2341 (men pop out of a vehicle), which holds `event_excitement.gd` and
-  `test_excitement_source.gd`.
+- Waits for nothing.
 - Check: the reuse suite gives the numbers sliding gives, to a float's rounding. Must not
   change: the wall's question, already asked between the two projected places.
 
@@ -203,7 +206,7 @@ map's one method in the model.
   calls `StreetLattice.new()` (`test_generator.gd`, `test_her_way.gd`, `test_open_street.gd`,
   `test_reachability_grid.gd`; the lanes' branch and #2385 add more); `docs/EVENTS.md` ("The emission
   model"), `docs/ARCHITECTURE.md` (the lattice's numbers).
-- Waits for N1; #2341 (`event_instance.gd`, `warning_board.gd`, `event_excitement.gd`); the
+- Waits for N1; the
   branch `feature-golden-pelican-lanes-and-turns` (`tuning.gd`, `street_lattice.gd`,
   `ground_shape.gd`, `world_map.gd`, `layer_map.py`, `test_street_lattice.gd`). It meets #2405
   (one object owns a front's grid) in `layer_map.py` and #2385 (street picks tried the wrong way
@@ -281,7 +284,7 @@ map's one method in the model.
   both kinds of street). `bound()`: the stream radius against the widest field.
 - Files: `src/events/data/event_def.gd`, `src/autoload/tuning.gd`,
   `tests/test_events_catalogue.gd`, `tests/test_events_costs.gd`, `tests/test_event_manager.gd`.
-- Waits for N3 (`event_def.gd`) and #2341 (`test_events_catalogue.gd`); beside N4, which it meets
+- Waits for N3 (`event_def.gd`); beside N4, which it meets
   in `test_event_manager.gd`.
 - Checks: every row's figures as today. Rows drafted on the fixture at 0.8, one of each kind: a
   row with a noise owes the stretched telegraph, one whose core ends the day the stretched edge
@@ -321,8 +324,7 @@ map's one method in the model.
   telegraphs, the dog walker's role pinned.
 - Files: `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`,
   `tests/test_events_catalogue.gd`, `docs/COSTS.md`, `docs/EVENTS.md`, `docs/MECHANICS.md`.
-- Waits for N0 to N7, the signed plan's order (after K, T2 and T4) and #2341
-  (`event_catalogue.gd`).
+- Waits for N0 to N7, the signed plan's order (after K, T2 and T4).
 - Checks: the cost table, both passes of every row beside today's; no row changes its role; no
   loud reach crosses 32 or 112 px; all six masts find a place; no mark shows over her where she
   steps out; what a day places is measured beside main's. Must not change: any radius in the
