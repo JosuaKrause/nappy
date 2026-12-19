@@ -5,14 +5,11 @@ Pictures for the entry `docs/todo/2026-12-14-quiet-gecko/` and step M3 of `docs/
 **What the player is shown:** the roofs that belong over the new shops and houses, and everything that stands on them, each beside today's.
 The whole of it at the game's size is in `street.png`, `street-later.png` and `street-tower.png`.
 
-**What the player is asked:**
-
-1. Do these roofs and the things on them go into the game? Any one of them can be turned down alone.
-2. A roof with only two rows of tiles, about one roof in three: **A** bare, or **B** with a chimney and a skylight?
-   (`low-roofs.png`) Most of them are on houses of one floor, on lots four tiles deep beside an alley or a square. Most
-   of the others are on houses of two floors, on lots six tiles deep; a few are on houses of four floors, and on hers.
-
-Both are review items, `docs/review/2026-12-14-quiet-gecko.md` and `2026-12-14-quiet-gecko-bouncy-marmot.md`.
+**What the player decided** (inbox #2439 in bouncy-llama): the roofs and the things on them go into the game. The small house
+of one floor stays bare (**A** in `low-roofs.png`), since a chimney and a skylight would crowd it (**B**). We read that as every roof with only two
+rows of tiles, about one roof in three; that reading is ours and open to the player. Most of them are on
+houses of one floor, on lots four tiles deep beside an alley or a square. Most of the others are on houses of two floors, on lots six tiles deep;
+a few are on houses of four floors, and on hers.
 
 **What is no question:** a house throws one tile of shade on the street, at the player's word ("a one tile diagonal shadow from all
 buildings", PLAYTEST-66). `house-shade.png` has the longer one beside it for comparison, as section 3.2 of the plan asks: half as long each
@@ -71,7 +68,7 @@ under `art/illustrated/` and the game's code follow the player's yes.
 | `coolers.png` | The two coolers before and after the second review of #2408, at the game's size and three times as large |
 | `ducts.png` | Ducts on a workshop, beside today's |
 | `burnt-things.png`, `burnt-things-large.png` | What stands on a burnt roof, under today's |
-| `low-roofs.png` | Question 2 |
+| `low-roofs.png` | A roof of two rows: bare (**A**), and with a chimney and a skylight (**B**) |
 | `house-shade.png` | The shade of a house: the one tile it keeps, and the longer one for comparison |
 
 The large ones are three times as large as on the screen.
@@ -134,7 +131,8 @@ Today the game blackens the roof of a burnt house and leaves what stands on it a
 Made on the branch of pull request #2408 (`refs/pull/2408/head`), from main at 7d22f1bd896b13b290c66024de5a4f43a5fe1441, with Blender
 5.2.5 LTS, with no window. The pages with house fronts on them are drawn with the fronts of pull request #2424
 (`refs/pull/2424/head`), whose ground floor windows all have bars; `low-roofs.png` has the bars round its
-cooling machine as they are after inbox #2437. From the root of the repository:
+cooling machine as they are after inbox #2437, and `street.png` the fire escape at the window sills with its ladder to the roof
+(inbox #2448). From the root of the repository:
 
 ```bash
 here=docs/evidence/quiet-gecko-roofs-and-water-tower-2026-12-19

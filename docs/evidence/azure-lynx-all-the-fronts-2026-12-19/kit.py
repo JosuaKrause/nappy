@@ -99,6 +99,9 @@ class Rendered(Renders):
     def light(self, name, samples):
         if name == "lamps" and not self.scene.lamps:
             return np.zeros((self.size[1] * FINE, self.size[0] * FINE))
+        for made in self.objects:  # what only hides a part throws its shade in its own picture, and not in this one too
+            if made["kind"] == "ground" and made.pass_index in getattr(self.scene, "hiding", ()):
+                made.visible_shadow = made.visible_diffuse = False
         # The sun of a scene of its own, for the bars: `drawing.py` has one that stands straight before every front.
         ahead, drawing.LIGHT = drawing.LIGHT, getattr(self.scene, "sun", drawing.LIGHT)
         try:
