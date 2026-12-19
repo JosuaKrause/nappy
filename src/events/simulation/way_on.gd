@@ -28,8 +28,10 @@ extends RefCounted
 
 ## The least a leg on foot may be, in tiles: under it the row has no way on.
 const LEAST_TILES := 2
-## How many straight pieces a quarter turn is driven as.
-const TURN_PIECES := 3
+## How many straight pieces a quarter turn is driven as. A car points along the piece it is on, so over the far lane
+## its nose swings out past the arc's own by what one piece turns: in three it reaches a px past the far curb, and
+## in four it stays on the road.
+const TURN_PIECES := 4
 ## The kinds of tile `_line_of_tiles_is()` asks about.
 const DRIVES_OVER := 0
 const STOOD_ON := 1
@@ -471,12 +473,12 @@ static func _axis_of(piece: Vector2) -> Vector2:
 	return piece.normalized()
 
 ## The points from `at`, driving `way`, to where a car leaves `box` by `out`: straight to the box's
-## far edge in its own lane, or down its lane to a turn's radius short of where its lane meets the lane
-## that drives `out`, a quarter turn in `TURN_PIECES` straight pieces, and on in the new
-## lane to the box's edge on that side. Empty where the corner is already behind it.
+## far edge in its own lane, or down its lane to where the turn into the lane that drives `out` begins, the
+## turn in `TURN_PIECES` straight pieces, and on in the new lane to the box's edge on that side. Empty where the
+## turn would begin behind it.
 ##
-## **The corner is the tightest circle a car takes on these streets** (`StreetLattice.tightest_turn()`), a circle
-## on the ground, so it is seen flat up the screen (`UnshortenedGround`), and it fits both arms of a box.
+## **The turn is the one the crowd's cars take there** (`CarTurn.into_an_arm()`): a circle on the ground between the
+## two lanes, seen flat up the screen, whose nose and tail stay on the road it turns in.
 func _through(at: Vector2, way: Vector2i, box: Vector2i,
 		out: Vector2i) -> PackedVector2Array:
 	var vertical := way.y != 0
@@ -487,21 +489,22 @@ func _through(at: Vector2, way: Vector2i, box: Vector2i,
 		return PackedVector2Array([at, Vector2(at.x, edge) if vertical else Vector2(edge, at.y)])
 	var out_vertical := out.y != 0
 	var out_street := lattice.streets(out_vertical)
-	var lane := CrowdLanes.lane_centre(out_street, box.x if out_vertical else box.y,
-			CrowdLanes.road_lane(out_street, float(out.x + out.y)))
-	var meet := Vector2(at.x, lane) if vertical else Vector2(lane, at.y)
-	var d := Vector2(way)
-	var o := Vector2(out)
-	var radius := UnshortenedGround.seen(Vector2.ONE * lattice.tightest_turn())
-	var begins := meet - d * radius
-	if (begins - at).dot(d) < 0.0:
+	var turning := float(out.x + out.y)
+	var joins := CrowdLanes.road_lane(out_street, turning)
+	var lane := CrowdLanes.lane_centre(out_street, box.x if out_vertical else box.y, joins)
+	var direction := float(way.x + way.y)
+	var turn := CarTurn.into_an_arm(lattice, vertical, direction, box.x if vertical else box.y,
+			at.x if vertical else at.y, box.y if vertical else box.x, joins, turning, box)
+	var begins := turn.entry_point_along()
+	if (begins - (at.y if vertical else at.x)) * direction < 0.0:
 		return PackedVector2Array()
-	var centre := begins + o * radius
-	var leg := PackedVector2Array([at, begins])
+	# The arc's two ends are written on the lanes' own lines, so the straight either side of it is straight to
+	# the last digit.
+	var leg := PackedVector2Array([at, Vector2(at.x, begins) if vertical else Vector2(begins, at.y)])
 	for i in range(1, TURN_PIECES):
-		var turned := (PI * 0.5) * float(i) / float(TURN_PIECES)
-		leg.append(centre - o * radius * cos(turned) + d * radius * sin(turned))
-	leg.append(meet + o * radius)
+		leg.append(turn.point_at(turn.length() * float(i) / float(TURN_PIECES)))
+	var ends := turn.point_at(turn.length())
+	leg.append(Vector2(lane, ends.y) if out_vertical else Vector2(ends.x, lane))
 	var edge_out := JunctionBoxes.exit(lattice.cross_streets(out_vertical),
 			box.y if out_vertical else box.x, (out.x + out.y) > 0)
 	leg.append(Vector2(lane, edge_out) if out_vertical else Vector2(edge_out, lane))
