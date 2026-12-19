@@ -265,20 +265,6 @@
   ],
   "over": 64
  },
- "window_dark_bars": {
-  "foot": [
-   0,
-   66
-  ],
-  "over": 64
- },
- "window_lit_bars": {
-  "foot": [
-   0,
-   66
-  ],
-  "over": 64
- },
  "window_dark_flowers": {
   "foot": [
    0,
@@ -544,5 +530,103 @@
    54
   ],
   "over": 0
+ },
+ "window_burnt_bars": {
+  "foot": [
+   0,
+   90
+  ],
+  "over": 64
+ },
+ "window_dark_cat_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_dark_cooler_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_dark_cooler_first": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_dark_drawn_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_dark_flowers_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_dark_plant_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_dark_shutters_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_lit_blind_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_lit_books_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_lit_flowers_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_lit_kitchen_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_lit_lamp_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
+ },
+ "window_lit_shutters_bars": {
+  "foot": [
+   0,
+   66
+  ],
+  "over": 64
  }
 }

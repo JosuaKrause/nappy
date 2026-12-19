@@ -2,7 +2,8 @@
 
 Pictures for the record `docs/decisions/2026-12-15-azure-lynx.md`: the fronts the game draws, made the way of the one shop and the one
 house door of `docs/evidence/azure-lynx-one-shop-one-door-2026-12-15/`, after the player's yes to those (inbox #2388 in jolly-otter). The
-posters show the choice the entry `docs/todo/2026-12-19-polite-moose/` leaves open.
+player's two rules for them are kept: every house window of a ground floor has bars (inbox #2412 in woolly-hedgehog), and a poster hangs on
+a wall between windows, on a shop that is shut, or on an open shop's window, and on no house window (inbox #2412 in woolly-hedgehog).
 
 **Claim.** Each front below is a model with a room behind its glass, real frames and panes, and its light from inside; none is laid on as a
 flat drawing. Each is a part of its own, without its wall, that lies on a house of any color.
@@ -19,7 +20,7 @@ one tile). Sizes are width by height in pixels.
 |---|---|---|---|
 | Shop, open: greengrocer, cafe, pharmacy, sign maker; some with an awning | 64 by 36 | two bays, 128 by 64 | `shop_<kind>`, `shop_<kind>_board` (no awning) |
 | Bread shop | none: it is the planned corner's | the same | `shop_bread`, `shop_bread_board` |
-| Shop, shut: a shutter with a scrawl | 64 by 36 | the same, a scrawl of its own on each | `shop_<kind>_shut` |
+| Shop, shut: a shutter with a scribble | 64 by 36 | the same, a scribble of its own on each | `shop_<kind>_shut` |
 | Shop, boarded up | none: a boarded up block has shut shops and shut window shutters | the same | `shop_<kind>_boarded` |
 | Shop, burnt | 64 by 36, one picture for all | the same, and soot up the wall | `shop_burnt` |
 | House door | 32 by 36, one color | an opening 32 by 54 in a bay of its own, its leaves 48 high | `door_green`, `door_black`, `door_blue` |
@@ -27,10 +28,11 @@ one tile). Sizes are width by height in pixels.
 | House door, burnt | 32 by 36 | the same | `door_burnt` |
 | Her own door: shut, open, sealed after the raid, sealed and open | 26 by 34 | the same opening | `her_door_shut`, `_open`, `_sealed`, `_sealed_open` |
 | Window, dark or lit | one tile | 26 by 33, its sill 20 over the floor | `window_dark_<room>`, `window_lit_<room>` |
-| Window of a ground floor | at her house and on a front one floor high; every other ground floor is a bare wall | the same, some with a grille, flowers or a cooling machine | `window_dark_bars`, `window_lit_flowers` and so on |
+| Window of a ground floor | at her house and on a front one floor high; every other ground floor is a bare wall | the same 26 by 33, and iron bars before every one, whatever is in it or on its sill | `window_dark_<room>_bars`, `window_lit_<room>_bars`, and so with `_flowers`, `_cooler`, `_shutters` |
 | Tall window, dark or lit | one tile | 26 by 44, with a rail before it | `window_tall_dark`, `window_tall_lit` |
 | Window behind shutters, dark or lit | one tile | 26 by 33 | `window_dark_shutters`, `window_lit_shutters` |
-| Window, burnt; tall window, burnt | one tile | the same, with soot | `window_burnt`, `window_tall_burnt` |
+| Window with flowers or a cooling machine | none | 26 by 33 | `window_dark_flowers`, `window_lit_flowers`, `window_dark_cooler` |
+| Window, burnt; tall window, burnt; a burnt ground floor's | one tile | the same, with soot; on a ground floor rusty bars, two of them bent | `window_burnt`, `window_tall_burnt`, `window_burnt_bars` |
 | The neighbor's window, boarded up with a notice | one tile | 26 by 33 | `window_sealed` |
 | Fire escape with its flight, with or without a plant | 48 wide, a floor high | 92 wide, a floor high | `escape_a`, `escape_b` |
 | The same, a landing with no flight | 48 wide | 92 wide | `escape_landing_a`, `escape_landing_b` |
@@ -38,7 +40,8 @@ one tile). Sizes are width by height in pixels.
 | Front yards beside her doorstep | two low houses of one tile | a wall 32 high round a yard, two bays by two tiles each | `yard_west`, `yard_east` |
 | Wall, its foot, its edges | tiles | bricks that repeat every four bays and three floors; a foot of stone; a band of stone at each floor; a ledge at the roof; a rain pipe | `bricks`, `plinth`, `course`, `cornice`, `pipe`, `pipe_on` |
 | Charred edge of a burnt building's roof, two pictures in turn | one tile each | a charred ledge, two in turn, with a charred band, foot and rain pipe; soot over a top window that runs out on the ledge | `cornice_burnt_a`, `_b`, `course_burnt_a`, `_b`, `plinth_burnt`, `pipe_burnt`, `pipe_on_burnt`, `window_burnt_top` |
-| Posters on a wall | 20 by 22 | 20 by 22 | see the group of the posters |
+| Posters | 20 by 22 | 20 by 22 | see the posters below |
+| The resistance's signs: sprout, two birds, closed eye, in four pairs of colors | 26 to 30 wide, 28 high | the same: the game's own drawings, in its own colors | none: `sheets.py` lays `art/graffiti/` on the fronts |
 
 **Not here**, and where each is made (the steps are those of `docs/todo/2026-12-14-sandy-penguin/plan.md`, section 5):
 
@@ -47,8 +50,6 @@ one tile). Sizes are width by height in pixels.
   sizes (`CityKit`) and the family under `art/illustrated/`. This folder is M1's models and pictures alone.
 - **The flames of the burning building** (`art/illustrated/burning-building/`), cut to the windows, the door and the shop of today, which
   fit none of the openings here: N, which moves the fire to the bigger front.
-- **The resistance's tags**, three signs sprayed on the bare wall of a ground floor, over and under the posters (`art/graffiti/`): no step
-  of the plan yet. They want the same wall as the posters.
 
 ## The shops
 
@@ -78,7 +79,9 @@ front, the lamps and the tills read. The cafe is the weakest: its tables read as
 | `shops-shut-large.png` | Three times as large |
 
 - **Shut:** a shutter of steel slats in its rails before the door and another before the window, each with its box, two handles and a lock;
-  a scrawl sprayed over the slats, another on each shop. The paint and the sign are bleached by the sun.
+  a scribble sprayed over the slats, another on each shop. The paint and the board over the shop are bleached by the sun. **The scribbles are
+  ordinary ones and not the resistance's** (inbox #2412 in woolly-hedgehog): they belong to a shut shop's shutter, and the resistance's signs are
+  others, which grow with the tasks she does.
 - **Boarded up:** planks nailed over the window, two of them broken off, so that one sees the empty shop behind cracked glass; boards with
   a brace over the door. The lamps are dead.
 - **Burnt:** the wood is charred, the awning hangs in rags from a bent bar, teeth of glass stand in the frames, beams lie in the room,
@@ -90,7 +93,8 @@ front, the lamps and the tills read. The cafe is the weakest: its tables read as
 
 - **The burnt house:** the ledge, the bands between the floors and the foot of the wall are black, each stone in a shade of its own, with
   pieces broken out of the ledge and teeth gone under it; the rain pipe is bent and rusty. The soot over a top window runs out on the
-  ledge. Its wall is the sand colored house's, drained by the game's own rule (`Palette.burnt_wall()`). The one tall window is there to
+  ledge. Its ground floor window kept its bars, rusty, two of them bent. Its wall is the sand colored house's, drained
+  by the game's own rule (`Palette.burnt_wall()`). The one tall window is there to
   show that part.
 
 **What looks weak:** every boarded up door is the same but for its wood, and the soot over the burnt shop stands in four points, like
@@ -101,7 +105,8 @@ flames.
 | Picture | What it shows |
 |---|---|
 | `doors.png`, `doors-large.png` | The house doors, the workshop's, the burnt one, and hers in its four states |
-| `windows.png`, `windows-large.png` | The windows, upper floors, ground floors, tall ones, burnt ones and the neighbor's |
+| `windows.png`, `windows-large.png` | The windows of upper floors, the same behind the bars of a ground floor, tall ones, burnt ones and the neighbor's |
+| `window-machine.png` | The cooling machine in a window: the first model, the one that stands, and that one behind a ground floor's bars, as large as on the screen and three times as large |
 | `escape-portico-yards.png`, `escape-portico-yards-large.png` | A fire escape on its house, the portico, her two front yards |
 
 - **House doors:** the first one's model in three colors, none of them the brown red of hers. **The workshop's:** a steel leaf with a bar to push and a small pane with wire in
@@ -109,8 +114,15 @@ flames.
 - **Her door:** one sees the same hall through its glass as when it stands open. Sealed, it has the notice on one leaf and two strips of
   paper from the other leaf to the frame; open again, the strips are cut.
 - **Windows:** four rooms with a lamp on (an armchair, a kitchen table, shelves of books, a blind half down) and three without (a plant, a
-  cat under a blind, drawn curtains). A ground floor has the same windows, some behind a grille, with flowers or with a cooling machine.
-  Where a lamp is on behind shutters, its light comes out between the slats.
+  cat under a blind, drawn curtains). Where a lamp is on behind shutters, its light comes out between the slats.
+- **The bars of a ground floor** (inbox #2412 in woolly-hedgehog): six upright bars and three or four across, before every window there, dark or
+  lit, shuttered or burnt, hers and the public building's too. They are a lighter gray than the fire escape: darker ones turn a dark window
+  into one dark patch. With flowers they stand straight behind the box; round a cooling machine they stand out as a cage. Upper floors, tall
+  windows, shop windows and doors have none.
+- **The cooling machine in a window** (inbox #2415 in woolly-hedgehog): the sash is pushed up and rests on it, a folding panel closes the gap on each
+  side, and two struts carry it. The camera looks down 40 degrees, so a level top as deep as the front is high shows nearly as large as the
+  front: the first model stood far out and had a lighter top than front, and read as a box seen from above. This one stands out less, its
+  top is dark and its front light, with slats and a small panel, so the front is what one sees.
 - **Fire escape:** balconies with floors of bars one sees the house through, brackets, flights with treads and rails, a pot or none.
 - **Portico:** two columns in front of a porch, with steps, a pediment, and a pair of wooden doors at the back.
 - **Her front yards:** a brick wall with a stone cap, a hedge behind it, grass with flat stones, a bed with flowers along the house; a bench
@@ -127,30 +139,59 @@ the plant are small spots.
 
 | Picture | What it shows |
 |---|---|
-| `posters-where.png`, `posters-where-large.png` | The four places a poster can hang: A on the wall between the windows, B on shut shops, C on the windows of open shops, D on the windows of houses |
+| `posters-where.png`, `posters-where-large.png` | The places a poster hangs: A on the wall between the windows, B on shut and boarded up shops, C on the windows of open shops; and D, on the windows of houses, which is not taken |
 | `posters.png` | The six sheets, and three torn, beside today's |
 
-A sheet is 20 by 22 as today, printed from the game's own drawing on paper that waves a little, with a corner come off. Between two
-windows there are 31 pixels of bare wall, so it fits with 5 free on each side, and it hangs only where it has those 5.
+**Decided by the player** (inbox #2412 in woolly-hedgehog): A, B and C, and never D, on any floor. On a house window a sheet covers the glass nearly
+whole, and the house looks blind.
 
-**What A costs: few places.** A sheet and its margins take 30 pixels. Where they are free on a ground floor, and where not:
+A sheet is 20 by 22 as today, printed from the game's own drawing on paper that waves a little, with a corner come off. On a wall it hangs
+only where 5 pixels stay free on each side of it, 30 with the sheet.
 
-| Beside each other | Pixels free | A sheet |
-|---|---|---|
-| Two windows in bays side by side | 31 | fits |
-| A window and a portico | 35 | fits |
-| A window and the stones of a house door | 26 | none |
-| The bells of a house door and a window | 19 | none |
-| A shop, which fills its bays to the edge, and a window | 16 | none |
-| The last window and the end of the house | 16, and 9 to a rain pipe | none |
-| The last window and the half bay of blank wall that the plan gives a house of odd width (its section 3.3, a kit part not made yet), 32 px wide, at the end | 48, and 41 to a rain pipe | fits |
+## The signs of the resistance
 
-So a house with two shops and a door, as the plan has it along a block (its section 3.3; five whole bays, so no half bay), offers no place on its wall at all, and the sheets
-there need its shops shut (B).
+| Picture | What it shows |
+|---|---|
+| `signs-where.png`, `signs-where-large.png` | Signs and sheets together: on the wall between barred windows, on shut and boarded up shops, and on open shops |
+| `signs.png` | The three signs in their four pairs of colors between barred windows, under today's |
+| `late-street.png` | Two blocks of a street on day 13 with all seven tasks done: today's as the game paints it, and the new fronts with the same two signs |
 
-**What the pictures say:** A and B read at once. On an open shop (C) two sheets hide half of what the window is for, and on a house
-window (D) a sheet covers the glass nearly whole, so the house looks blind. They speak for A and B together, since A
-alone has no place on many houses. Which it is, is the player's to say.
+The signs are the game's own drawings (`art/graffiti/`) in its own colors (`Palette.GRAFFITI_PAIRS`) and at its own size, over a whole sheet and
+under a torn one, as the game does both. Nothing about them is new, so none is a danger cue or a task's mark here that is not one today.
+
+**A sign fits between two windows at today's size.** Its paint is 30 wide (the sprout's 26) and lies between the window's sill and the
+stone over it, where 38 pixels are free; so 4 stay free on each side. The game shifts a sign by up to 6 to a side; here it can be 4.
+
+| Beside each other | Free for a sheet, stones counted | A sheet, 20 and its margins | Free at a sign's height | A sign, 30 |
+|---|---|---|---|---|
+| Two windows in bays side by side | 31 | fits | 38 | fits |
+| A window and a portico | 35 | fits | 45 | fits |
+| A window and the stones of a house door | 26 | none | 29 | none |
+| The bells of a house door and a window | 19 | none | 22 | none |
+| A shop, which fills its bays to the edge, and a window | 16 | none | 19 | none |
+| The last window and the end of the house | 16, and 9 to a rain pipe | none | 19, and 12 to a rain pipe | none |
+| The last window and the half bay of blank wall that the plan gives a house of odd width (its section 3.3, a kit part not made yet), 32 px wide, at the end | 48, and 41 to a rain pipe | fits | 51, and 44 to a rain pipe | fits |
+
+So a house with two shops and a door, as the plan has it along a block (its section 3.3; five whole bays, so no half bay), offers no place on
+its wall at all, and what hangs there hangs on its shops.
+
+**On a shop**, the picks here, open to the player's overturn:
+
+- **Shut:** a sign goes on the shutter of the door, 31 wide, where no scribble is. The window's shutter has the scribble in its middle; a
+  sign there would lie across it.
+- **Boarded up:** a sign goes on the boards over the window. There is no scribble.
+- **Open:** a sign goes only over a sheet that hangs on the window, never on bare glass. The large signs hide the sheet and much of the
+  window, so it is the small sprout of the game's delivery truck (`sprout_truck`, 23 by 18), which stays on the sheet.
+
+**What a rule for the game has to answer.** Today a sign needs a place for a sheet on both sides of its own, and none stands on a shop.
+No ground floor here has three such places in a row, so today's rule would find none: step N of the plan writes a new one.
+
+**How many.** On day 13 with all seven tasks, over ten cities, the game has on average 526 sheets and 28 signs on 909 tiles of front:
+about nine sheets and half a sign on two blocks. Today's two blocks in `late-street.png` are the ones with the most of one city, 13 sheets
+and 2 signs. The two new blocks have the same 2 signs and 6 sheets, nearly all that fit, two of them on an open shop's window. `today_street.gd` counts them.
+
+**What looks weak:** with a sign in it, a wall between two windows is full, and a row of them is busy. The purple pair is dark on the brown
+wall, and the eye in orange under a torn sheet is hard to read; both are so today.
 
 ## The street
 
@@ -161,16 +202,20 @@ alone has no place on many houses. Which it is, is the player's to say.
 
 The sidewalk, the road, the roofs, the van and the people are not of this folder: they are the planned corner's and the game's. The roofs
 are all one color there, but for the burnt house's, which is blackened by the game's own rule (`Palette.burnt()`), and the house's shadow is
-the planned corner's. The neighbor's boarded up window is in neither street: it belongs over her own door, and `windows.png` shows it.
+the planned corner's. The people of `late-street.png` are left out but for her, so that the walls are seen.
+The neighbor's boarded up window is in neither street: it belongs over her own door, and `windows.png` shows it.
 
 ## Make them again
 
-Made on the branch of pull request #2399 (`refs/pull/2399/head`), from main at d586c93e78726caffbbcc49373672cbf30deb0d9, with Blender 5.2.5 LTS, with no window. From the root of the repository:
+Made on the branch of pull request #2399 (`refs/pull/2399/head`), from main at d586c93e78726caffbbcc49373672cbf30deb0d9; the bars, the cooling
+machine, the signs and the late street on the branch of pull request #PULL (`refs/pull/PULL/head`), from main at
+772757e4b64520b063c752d073571b05c7c6bf68. With Blender 5.2.5 LTS, with no window. From the root of the repository:
 
 ```bash
 here=docs/evidence/azure-lynx-all-the-fronts-2026-12-19
 tools/svg-preview.sh --scale 1 --scale 4 --out /tmp/today \
-    art/buildings/*.svg art/events/posters/*.svg art/props/door.svg art/props/civic_portico.svg
+    art/buildings/*.svg art/events/posters/*.svg art/props/door.svg art/props/civic_portico.svg \
+    art/graffiti/*_wall_*.svg art/graffiti/sprout_truck_*.svg
 blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/make.py -- --out $here/renders --today /tmp/today
 uv run python $here/sheets.py --today /tmp/today
 ```
@@ -184,9 +229,20 @@ TODAY_BURNT=$PWD/$here/renders/today_burnt.json tools/test.sh test_zz_today_burn
 rm tests/test_zz_today_burnt.gd*
 ```
 
+`renders/today_street.json` is the same for two blocks of today's city on day 13, with their sheets and signs, and `today_street.gd` writes it
+and prints the counts above:
+
+```bash
+cp $here/today_street.gd tests/test_zz_today_street.gd
+TODAY_STREET=$PWD/$here/renders/today_street.json tools/test.sh test_zz_today_street.gd
+rm tests/test_zz_today_street.gd*
+```
+
 `make.py --only NAME ...` renders some parts alone. The shops were rendered on the
 processor with `--samples 96`; the rest with 24, on the processor (the doors but the black one, and the windows but `window_burnt_top`) or with `--card` on an
-NVIDIA card through CUDA. Three parts rendered both ways differ by 1 in 255 at most at the game's size.
+NVIDIA card through CUDA. Three parts rendered both ways differ by 1 in 255 at most at the game's size. The windows
+with bars and the one with the cooling machine were rendered twice on the processor, and the files are the same. `window_dark_cooler_first.png` is
+the machine's first model, kept for `window-machine.png`; the scripts at 03a99bcf5be5d49051a1a698aa59f75fcd37010e make it.
 
 - `make.py` is the list of the parts and how each is cut out of its wall; `kit.py` has the wall, the cutting and the shapes the fronts share.
 - `shops.py` has the kinds of shop, `shut.py` their shutters, boards and fire, `houses.py` the doors, windows and the rest of a house.
